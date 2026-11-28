@@ -152,6 +152,18 @@ public final class ArmorLoreLines {
                 io.github.butterflysmp.rpg.core.combat.HealthRegen.perSecondFromPerFiveSeconds(authoredPerFiveSeconds)));
     }
 
+    /**
+     * T7 (the seat, 2026-11-28): Chronos's stat-block line on a chestplate, {@code "Cooldown Reduction: 30%"}, placed as
+     * Mana Bank's line is. The sheet's own word ({@code StatsSheetLines.COOLDOWN_REDUCTION_LABEL}). Wording SEAT PLACEHOLDER
+     * 2026-11-28.
+     */
+    public static final String COOLDOWN_REDUCTION_LABEL = StatsSheetLines.COOLDOWN_REDUCTION_LABEL;
+
+    /** T7: the value half, the percent the seam applies (clamped), whole: {@code 30 -> "30%"}. No sign: it is a reduction. */
+    public static String chronosValue(double percent) {
+        return StatsSheetLines.cooldownReduction(percent);
+    }
+
     /** The value half: {@code 8 -> "8"}. Coloured, where {@link #DEFENSE_LABEL} is not. */
     public static String defenseValue(double defense) {
         return trimNumber(defense);

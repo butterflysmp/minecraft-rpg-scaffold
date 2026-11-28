@@ -263,7 +263,13 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         Optional<Blinks.Effect> before = invisibility(player);
         Blinks.InvisibilityAtBlink invis = Blinks.invisibilityAtBlink(blink, before);
         blinked.begin(id, new BlinkedPlayers.State(now, now + blink.invisibilityTicks(), invis));
-        cooldowns.trigger(id, COOLDOWN_KEY, blink.cooldownTicks());
+        // CHRONOS (T4 (iv), 2026-11-28): through the one seam as an ACCESSORY cooldown, which it does not reduce (SEAT
+        // PLACEHOLDER, OPEN FOR BEN), and traced as every start is (T8), so a boot can read that the tome was left alone.
+        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start start =
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.start(blink.cooldownTicks(), 0.0,
+                        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ACCESSORY);
+        cooldowns.trigger(id, COOLDOWN_KEY, start.ticks());
+        if (trace.getAsBoolean()) log.info(start.line(player.getName(), COOLDOWN_KEY, now));
         if (invis.apply()) {
             player.removePotionEffect(PotionEffectType.INVISIBILITY);
             Blinks.Effect ours = Blinks.ours(blink);

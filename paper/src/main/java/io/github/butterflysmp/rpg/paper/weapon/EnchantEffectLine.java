@@ -210,6 +210,16 @@ public final class EnchantEffectLine {
                         + " " + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.HEALTH_REGEN_LABEL
                         + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.RATE_SUFFIX;
             }
+            case COOLDOWN_REDUCTION -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                // Chronos (the seat's T7, 2026-11-28): the percent off weapon and active cooldowns, as the seam applies it
+                // (clamped): "-30% Cooldowns". Wording SEAT PLACEHOLDER 2026-11-28.
+                double percent = EnchantCurve.valueAt(definition.valueByLevel(), level);
+                yield "-" + Math.round(io.github.butterflysmp.rpg.core.combat.CooldownReduction.clamp(percent)) + "% Cooldowns";
+            }
             case QUIVER_SIZE -> {
                 if (definition.gearClass() != heldClass) {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())

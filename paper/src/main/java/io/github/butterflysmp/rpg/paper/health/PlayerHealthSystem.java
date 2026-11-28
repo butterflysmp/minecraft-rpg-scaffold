@@ -417,6 +417,11 @@ public final class PlayerHealthSystem implements HealthListener {
                     fromAccessories.sources(AccessoryStat.HEALTH_REGEN), fromFragments.sources(AccessoryStat.HEALTH_REGEN),
                     fromLevel.sources(AccessoryStat.HEALTH_REGEN)));
 
+            // COOLDOWN REDUCTION (Chronos, the seat's T2, 2026-11-28): a percent off weapon and active cooldowns, off the
+            // worn chestplate. ONE source today, so ONE reconcile of its own; a later source is merged into this call.
+            // SILENT and VOID: the percent is read once, when a cooldown is started, so a change re-prices nothing.
+            stats.reconcileCooldownReductionModifiers(id, ChronosModifierItems.desiredModifiers(player, keys, enchants));
+
             // QUIVER SIZE: whole arrows added to the held weapon's authored magazine. SILENT and
             // VOID, like health regen -- but for a different reason, and the difference is worth
             // one line because the usual one does not apply.

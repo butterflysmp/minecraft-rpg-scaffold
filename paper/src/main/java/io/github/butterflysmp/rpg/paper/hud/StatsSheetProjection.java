@@ -135,7 +135,8 @@ public final class StatsSheetProjection {
                 .defense(stats.defenseValue(id))
                 .damage(damage)
                 .critChance(stats.critChanceValue(id))
-                .critDamageBonus(stats.critDamageValue(id));
+                .critDamageBonus(stats.critDamageValue(id))
+                .cooldownReduction(stats.cooldownReductionValue(id));   // T6: Chronos, unclamped; the line clamps
 
         WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)

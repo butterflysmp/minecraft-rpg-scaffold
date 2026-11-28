@@ -2462,7 +2462,12 @@ public final class RpgCommand {
         AbilityService.CastResult result = dev
                 ? abilityService.castUnchecked(caster, abilityId, aim)   // ruling 10: the BASE ability, no aspects
                 : abilityService.cast(caster, abilityId, aim, castable,
-                        adapters.stones().deriveFor(player.getUniqueId(), Optional.of(profile)));
+                        adapters.stones().deriveFor(player.getUniqueId(), Optional.of(profile)),
+                        // CHRONOS (T4): the kind of the SLOT the id is equipped in, as the stone's; OTHER if none.
+                        adapters.stones().equippedFor(player.getUniqueId(), Optional.of(profile))
+                                .flatMap(loadout -> loadout.slotOf(abilityId))
+                                .map(io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind::ofSlot)
+                                .orElse(io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.OTHER));
 
         switch (result) {
             case AbilityService.CastResult.Success success -> {

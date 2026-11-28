@@ -48,6 +48,25 @@ public final class AbilityService {
     }
 
     /**
+     * T8 (the seat, 2026-11-28): told of EVERY cooldown this service starts, reduced or not, with the key it is stored
+     * under and the {@link io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start} it was started from. Called on
+     * the caster's own thread, inside {@link #resolve}, after the tracker is written. The paper side writes the
+     * {@code COOLDOWN start} trace line from it. Java note: a functional interface is one with a single method, so a
+     * lambda can stand in for it.
+     */
+    @FunctionalInterface
+    public interface CooldownStarts {
+        void started(java.util.UUID caster, String key, io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start start);
+    }
+
+    private volatile CooldownStarts cooldownStarts = (caster, key, start) -> { };
+
+    /** Bind the T8 listener (once, at enable). */
+    public void onCooldownStart(CooldownStarts listener) {
+        this.cooldownStarts = listener == null ? (caster, key, start) -> { } : listener;
+    }
+
+    /**
      * A sealed interface lists exactly which types may implement it, so a switch
      * over a CastResult is checked for exhaustiveness by the compiler.
      */
@@ -161,6 +180,18 @@ public final class AbilityService {
      */
     public CastResult cast(CombatantSnapshot caster, String abilityId, Aim aim, Set<String> castable,
                            java.util.function.UnaryOperator<AbilityDefinition> derive) {
+        return cast(caster, abilityId, aim, castable, derive, io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.OTHER);
+    }
+
+    /**
+     * {@link #cast(CombatantSnapshot, String, Aim, Set, java.util.function.UnaryOperator)}, naming the KIND of the cooldown
+     * it starts (T4, 2026-11-28): the caller knows the slot the cast came from ({@code StoneCaster}: Left and Right are
+     * {@code ACTIVE}, Q is {@code ULTIMATE}). Decided by the slot, never by the ability id. The forms without a kind
+     * start {@code OTHER}, which Chronos never reduces.
+     */
+    public CastResult cast(CombatantSnapshot caster, String abilityId, Aim aim, Set<String> castable,
+                           java.util.function.UnaryOperator<AbilityDefinition> derive,
+                           io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind) {
         AbilityDefinition def = registry.find(abilityId).orElse(null);
         if (def == null) return new CastResult.UnknownAbility(abilityId);
 
@@ -169,7 +200,7 @@ public final class AbilityService {
         // moved it after them is what AbilityServiceTest's order-pinning test guards.
         if (!castable.contains(abilityId)) return new CastResult.Locked(abilityId);
 
-        return resolve(caster, derive.apply(def), aim, false, java.util.List.of());
+        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind);
     }
 
     /**
@@ -193,7 +224,9 @@ public final class AbilityService {
      */
     public CastResult fireTrigger(CombatantSnapshot caster, AbilityDefinition trigger, Aim aim,
                                   java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours) {
-        return resolve(caster, trigger, aim, true, behaviours);
+        // T4 (i): every weapon trigger is a WEAPON cooldown, whatever its class or cast shape (a summon's charge included).
+        return resolve(caster, trigger, aim, true, behaviours,
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.WEAPON);
     }
 
     /**
@@ -218,7 +251,8 @@ public final class AbilityService {
      * order-pinning mutation test guards both callers.
      */
     private CastResult resolve(CombatantSnapshot caster, AbilityDefinition def, Aim aim, boolean weaponTrigger,
-                               java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours) {
+                               java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours,
+                               io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind) {
         String id = def.id();
         if (!cooldowns.isReady(caster.id(), id)) {
             return new CastResult.OnCooldown(cooldowns.ticksRemaining(caster.id(), id));
@@ -261,10 +295,19 @@ public final class AbilityService {
         // afterwards is what makes an under-length cooldown unrepresentable rather than unlikely.
         int cooldownTicks = stampedCooldownTicks(def, behaviours, caster.attackSpeed());
 
+        // CHRONOS (the seat's T3 and T5, 2026-11-28): the percent LAST, after every flat change above (the tune, an
+        // aspect's change applied by the derive, attack speed, the in-flight floor), through the ONE seam, and only for a
+        // kind it reduces. The percent is the snapshot's, frozen at the press: read once, at the start. The in-flight
+        // floor is raised again after it, so a volley can never be re-pressed mid-burst (CC'S CALL).
+        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start start =
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.start(cooldownTicks,
+                        caster.cooldownReductionPercent(), kind, CastSpec.minimumCooldownTicks(def.cast()));
+
         // Consumed here, at call time -- not when the effects finally run. If it
         // were consumed at execution time, a player could spam-cast during the
         // hop onto the region thread.
-        cooldowns.trigger(caster.id(), id, cooldownTicks);
+        cooldowns.trigger(caster.id(), id, start.ticks());
+        cooldownStarts.started(caster.id(), id, start);
         return new CastResult.Success(def, caster, aim, weaponTrigger);
     }
 

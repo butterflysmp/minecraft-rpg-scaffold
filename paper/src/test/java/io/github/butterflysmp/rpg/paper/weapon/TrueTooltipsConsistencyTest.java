@@ -78,7 +78,7 @@ class TrueTooltipsConsistencyTest {
     private static final Logger LOG = Logger.getLogger(TrueTooltipsConsistencyTest.class.getName());
     private static final int[] SCORES = {100, 250};
     /** PINNED: the count of cases this walk generates over shipped content. Recount, never adjust: see the plan. */
-    static final int EXPECTED_CASES = 1644;   // weapons 618, armor 1008, shields 18 (582 unmoved), PREDICTED before the run, then read off its T13 line: 2026-11-28 + recovery (28 armor pieces x 3 levels x 2 scores = 168, all moved; 1476 at cdbd5766); 2026-11-27 + mana_battery (28 armor pieces x 3 levels x 2 scores = 168, all moved; 1308 at 07f03c6b); 2026-11-26 + drumming_beat (3 levels x 2 scores = 6, all unmoved: conditional, T8; 1302 at 921c953c);+ bone_club (sharpness 3 + unbreaking 3 + kinetic_tremors 3, x 2 scores = 18; unbreaking and kinetic_tremors 12 unmoved; 1284 at 305e1361); + cluster_bombs (3 levels x 2 scores, all moved); + fast_and_fungal (3 levels x 2 scores, all moved: the cooldown); + blast_fungus (attunement 3 + unbreaking 3, x 2 scores = 12; unbreaking 6 unmoved); 1260 at fcfbefbb
+    static final int EXPECTED_CASES = 1686;   // weapons 618, armor 1050, shields 18 (582 unmoved), PREDICTED before the run, then read off its T13 line: 2026-11-28 + chronos (7 chestplates x 3 levels x 2 scores = 42, all moved; 1644 at feat/recovery); 2026-11-28 + recovery (28 armor pieces x 3 levels x 2 scores = 168, all moved; 1476 at cdbd5766); 2026-11-27 + mana_battery (28 armor pieces x 3 levels x 2 scores = 168, all moved; 1308 at 07f03c6b); 2026-11-26 + drumming_beat (3 levels x 2 scores = 6, all unmoved: conditional, T8; 1302 at 921c953c);+ bone_club (sharpness 3 + unbreaking 3 + kinetic_tremors 3, x 2 scores = 18; unbreaking and kinetic_tremors 12 unmoved; 1284 at 305e1361); + cluster_bombs (3 levels x 2 scores, all moved); + fast_and_fungal (3 levels x 2 scores, all moved: the cooldown); + blast_fungus (attunement 3 + unbreaking 3, x 2 scores = 12; unbreaking 6 unmoved); 1260 at fcfbefbb
     private static final Pattern DAMAGE = Pattern.compile("^.* Damage: ([0-9.]+)( x ([0-9]+))?$");
     private static final Pattern CRIT = Pattern.compile("^Crit Chance: \\+([0-9]+)%$");
 
@@ -398,6 +398,11 @@ class TrueTooltipsConsistencyTest {
                                 : 0;
                         expectShown(mismatches, label, lore, ArmorLoreLines.HEALTH_REGEN_LABEL, recoveryPerSecond,
                                 "+" + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.perFiveSecondsBonus(recoveryPerSecond));
+                        // Chronos (T7, 2026-11-28): the chestplate's line, the percent the seam applies (clamped).
+                        double chronos = EnchantValues.totalFor(state, c.enchants(), EnchantEffect.COOLDOWN_REDUCTION);
+                        expectShown(mismatches, label, lore, ArmorLoreLines.COOLDOWN_REDUCTION_LABEL,
+                                io.github.butterflysmp.rpg.core.combat.CooldownReduction.clamp(chronos),
+                                Math.round(io.github.butterflysmp.rpg.core.combat.CooldownReduction.clamp(chronos)) + "%");
                         // U5: and each set-bonus regen line, against the reconcile's own value for it.
                         for (io.github.butterflysmp.rpg.core.weapon.ArmorSetBonus b : a.setBonus()) {
                             io.github.butterflysmp.rpg.core.accessory.AccessoryStat stat = switch (b.type()) {
@@ -414,7 +419,7 @@ class TrueTooltipsConsistencyTest {
                             setRegenLines++;
                         }
                         boolean moves = EnchantValues.totalFor(state, c.enchants(), EnchantEffect.DEFENSE) > 0
-                                || health > 0 || mana > 0 || regen > 0 || recovery > 0;
+                                || health > 0 || mana > 0 || regen > 0 || recovery > 0 || chronos > 0;
                         if (!moves) {
                             unmoved++;
                             if (!lore.equals(bare)) mismatches.add(label + ": the engine moves nothing, the tooltip moved " + lore);
