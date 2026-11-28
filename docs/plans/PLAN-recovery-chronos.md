@@ -319,3 +319,10 @@ reduced value should be re-snapped to the grid.
 6. T4: the message throttles on the same tracker are not traced.
 7. T4: a non-op's `/rpg cast` takes the kind of the slot the id is equipped in, else OTHER.
 8. T8: `reduction=` is the percent APPLIED (0 for a kind not reduced).
+
+## 3. THE GATE (THE ONE GATE BRANCH, `feat/recovery-chronos-gate`)
+
+**This is the pointer; the account is `docs/gates/GATE-recovery-chronos.md`.** One command reads the frozen -3 gates and
+this one: `/rpg selftest smolder-3+solar-flare-3+recovery-chronos`. ALL AUTO, no ask, 14 rows (RC1 to RC6, CH1 to CH8).
+SAFETY 8.000 for the whole command (RC3's one wound, EXECUTED). The Blink Tome's unreduced cooldown is the unit table's,
+and owed to the next gate that stages a blink.
