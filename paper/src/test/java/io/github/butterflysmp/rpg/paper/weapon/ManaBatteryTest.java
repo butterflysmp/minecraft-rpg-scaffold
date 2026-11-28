@@ -187,7 +187,7 @@ class ManaBatteryTest {
         var armor = new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor"));
         int checked = 0;
         for (ArmorDefinition a : armor.all()) {
-            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "unbreaking"),
+            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "unbreaking"),
                     EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
             assertEquals(List.of(), EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(a), EnchantRoll.Has.NOTHING,

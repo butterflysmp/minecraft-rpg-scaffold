@@ -408,8 +408,12 @@ public final class PlayerHealthSystem implements HealthListener {
             // ever accrued-but-unpaid for a rate change to re-price. Mana is LAZY-INTEGRATED
             // (amount + elapsed * rate, evaluated on read), so changing its rate re-prices ticks
             // that already passed. Eager versus lazy is the axis; having a current is not.
+            //
+            // RECOVERY (the seat's R3, 2026-11-28): the worn pieces' HEALTH_REGEN, merged into the FIRST (gear) argument
+            // beside the TEMP fixture and the armor set through the named merge, so it reaches this ONE reconcile.
             stats.reconcileHealthRegenModifiers(id, AccessoryContributions.merged(
-                    AccessoryContributions.merged(HealthRegenModifierItems.desiredModifiers(player, keys), fromSet.sources(AccessoryStat.HEALTH_REGEN)),
+                    AccessoryContributions.merged(HealthRegenModifierItems.desiredModifiers(player, keys),
+                            RecoveryModifierItems.desiredModifiers(player, keys, enchants), fromSet.sources(AccessoryStat.HEALTH_REGEN)),
                     fromAccessories.sources(AccessoryStat.HEALTH_REGEN), fromFragments.sources(AccessoryStat.HEALTH_REGEN),
                     fromLevel.sources(AccessoryStat.HEALTH_REGEN)));
 

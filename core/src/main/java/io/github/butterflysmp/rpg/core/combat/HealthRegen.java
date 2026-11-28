@@ -90,6 +90,20 @@ public final class HealthRegen {
     }
 
     /**
+     * A health-regen rate authored per FIVE SECONDS, the unit the stats sheet prints ({@link StatsSheetLines#perFiveSeconds}),
+     * as the per-second rate the STAT stores: the sheet's own window ({@link StatsSheetLines#RATE_WINDOW_SECONDS}), never a
+     * second literal 5. {@link ManaRegen#perSecondFromPerFiveSeconds}'s twin for this stat.
+     *
+     * <p><b>THE ONE CONVERSION FOR EVERY HEALTH-REGEN SOURCE AUTHORED IN THAT UNIT</b> (the seat's R3, 2026-11-28): the
+     * leather set's bonus ({@code ArmorSetBonus.engineValue}, Ben: "this is to the every 5s number") and Recovery
+     * ({@code RecoveryModifierItems}, Ben: "The same as mana battery but for health regen") both call it. Hoisted here
+     * from {@code engineValue}, where it was a private division, so the two cannot drift apart (CC'S CALL, PLAN-recovery-chronos.md).
+     */
+    public static double perSecondFromPerFiveSeconds(double perFiveSeconds) {
+        return perFiveSeconds / StatsSheetLines.RATE_WINDOW_SECONDS;
+    }
+
+    /**
      * How much custom HP to heal for one window of {@code periodTicks}, or {@code 0.0} for "nothing
      * happens".
      *

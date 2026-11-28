@@ -195,6 +195,21 @@ public final class EnchantEffectLine {
                         + " " + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.MANA_REGEN_LABEL
                         + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.RATE_SUFFIX;
             }
+            case HEALTH_REGEN -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                // Recovery (the seat's R4, 2026-11-28): Mana Battery's arm for the other regen stat, through the scan's own
+                // conversion and contribution and back out through the sheet's formatter: "+3 Health Regen/5s". Wording
+                // SEAT PLACEHOLDER 2026-11-28.
+                double perFiveSeconds = EnchantCurve.valueAt(definition.valueByLevel(), level);
+                yield "+" + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.perFiveSecondsAmount(
+                        io.github.butterflysmp.rpg.core.combat.HealthRegen.contribution(
+                                io.github.butterflysmp.rpg.core.combat.HealthRegen.perSecondFromPerFiveSeconds(perFiveSeconds)))
+                        + " " + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.HEALTH_REGEN_LABEL
+                        + io.github.butterflysmp.rpg.core.combat.StatsSheetLines.RATE_SUFFIX;
+            }
             case QUIVER_SIZE -> {
                 if (definition.gearClass() != heldClass) {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())

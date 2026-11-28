@@ -180,6 +180,11 @@ public final class ArmorItems {
         double battery = EnchantValues.totalFor(state, enchants, EnchantEffect.MANA_REGEN);
         if (battery > 0) bonuses.add(new ArmorLore.StatBonus(battery, ArmorLoreLines.MANA_REGEN_LABEL,
                 StatsBarText.MANA_COLOR, ArmorLoreLines.manaBatteryValue(battery)));
+        // Recovery (the seat's R4, 2026-11-28): Mana Battery's line for health regen, "Health Regen: +3/5s", in the health
+        // colour, by the same record. Placed after Mana Battery's (CC'S CALL: the regen lines adjacent).
+        double recovery = EnchantValues.totalFor(state, enchants, EnchantEffect.HEALTH_REGEN);
+        if (recovery > 0) bonuses.add(new ArmorLore.StatBonus(recovery, ArmorLoreLines.HEALTH_REGEN_LABEL,
+                StatsBarText.HEALTH_COLOR, ArmorLoreLines.recoveryValue(recovery)));
         return ArmorLore.build(armor, EnchantValues.totalFor(state, enchants, EnchantEffect.DEFENSE), bonuses, score);
     }
 

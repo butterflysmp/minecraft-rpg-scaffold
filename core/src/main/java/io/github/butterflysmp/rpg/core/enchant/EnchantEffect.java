@@ -124,6 +124,23 @@ public enum EnchantEffect {
     MANA_REGEN,
 
     /**
+     * Health per FIVE SECONDS added to the health REGENERATION of whoever wears the piece it sits on: Recovery (Ben,
+     * 2026-11-28: "The same as mana battery but for health regen"). {@link #MANA_REGEN} line for line, for the other
+     * regeneration stat. The mechanism is {@link io.github.butterflysmp.rpg.core.combat.HealthRegen} ({@code boosts},
+     * {@code contribution}, {@code perSecondFromPerFiveSeconds}), which already existed.
+     *
+     * <p><b>THE UNIT IS THE EFFECT'S:</b> every enchant with this effect is authored per five seconds, and
+     * {@code HealthRegen.perSecondFromPerFiveSeconds} is the one conversion to the per-second stat, the leather set's own.
+     *
+     * <p>Read off the WORN pieces as {@link #MANA_REGEN} is, summed per piece, and it enters the health-regen stat beside
+     * the leather set's bonus, the accessories', the fragments' and the level's through ONE reconcile
+     * ({@code reconcileHealthRegenModifiers}). Health regen is EAGER (paid every second by {@code HealthRegenSystem}), so a
+     * rate change re-prices nothing already paid. Saturation multiplies the WHOLE rate, this bonus included
+     * ({@code HealthRegen.healAmount}), exactly as it multiplies the leather set's.
+     */
+    HEALTH_REGEN,
+
+    /**
      * Whole arrows added to the MAGAZINE of the ranged weapon it sits on. The mechanism is
      * {@link io.github.butterflysmp.rpg.core.combat.QuiverSize}.
      *

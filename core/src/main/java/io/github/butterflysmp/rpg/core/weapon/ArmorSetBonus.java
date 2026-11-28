@@ -63,6 +63,9 @@ public record ArmorSetBonus(Type type, double value) {
 
     /** The value in the engine's unit: health regen per second, everything else as authored. */
     public double engineValue() {
-        return type == Type.HEALTH_REGEN ? value / HEALTH_REGEN_AUTHORED_SECONDS : value;
+        // R3 (2026-11-28): the conversion is HealthRegen's, shared with Recovery, so the two cannot drift. It divides by the
+        // sheet's window, which is HEALTH_REGEN_AUTHORED_SECONDS (RegenTooltipsSheetUnitTest pins both at 5).
+        return type == Type.HEALTH_REGEN
+                ? io.github.butterflysmp.rpg.core.combat.HealthRegen.perSecondFromPerFiveSeconds(value) : value;
     }
 }
