@@ -1,0 +1,36 @@
+# The sixth ARMOR stat enchant, and the first on armor's PIECE-SPECIFIC slot: Chronos (Ben, 2026-11-28).
+#
+# BEN, VERBATIM, IN ORDER:
+#   "Chronos - Decreases weapon and ability cooldowns by 10/20/30% (This does not include ultimate abilities)"
+#   "Chronos will be Chestplate only"
+#
+# `effect: cooldown_reduction` names core/combat/CooldownReduction.java: the ONE seam every cooldown passes through when
+# it is STARTED. The numbers below are PERCENT off. Read once, at the start: a cooldown already running never changes
+# when the chestplate comes off.
+#
+# WHAT THE NUMBERS DO (EXECUTED, CooldownReductionTest and ChronosCooldownTableTest), round half up, never under 4 ticks:
+#
+#   Blast Fungus 140 ticks           I 126   II 112   III 98
+#   with Fast and Fungal III (-60)   80 -> III 56     (the flat change first, then the percent)
+#   Solar Lance (an Active) 100      I 90    II 80    III 70
+#   Smolder (an Ultimate) 6000       6000 at every level: ultimates are not reduced (BEN)
+#
+# WHAT IT REDUCES: every weapon trigger's cooldown, any class (a staff, Blast Fungus, a bow's shot, the Bone Whistle's
+# summon), and the Ability Stone's two Actives (Left and Right). NOT the Ultimate (Q), NOT the Blink Tome's cooldown
+# (SEAT PLACEHOLDER, OPEN FOR BEN), and nothing that is not a cooldown: melee attack speed and charge, a reload, a draw,
+# a summon's cadence, a recast window.
+#
+# WHY armor_slot: chest -- Ben's "Chestplate only". It puts Chronos in slot 0 of every chestplate and of nothing else
+# (EnchantRoll.armorSlotPool). It is the only enchant there, and a one-candidate pool always offers its one candidate
+# (the cascade's last tier is chance 1.0), so EVERY chestplate's slot 0 offers it, with no `guaranteed:` (which the loader
+# refuses without a `weapon:`).
+#
+# The gear score does NOT move these numbers.
+display_name: "Chronos"
+# SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN. Cosmetic, and it defaults to enchanted_book when absent.
+icon: clock
+max_level: 3
+effect: cooldown_reduction
+class: armor
+armor_slot: chest
+value_by_level: [10, 20, 30]

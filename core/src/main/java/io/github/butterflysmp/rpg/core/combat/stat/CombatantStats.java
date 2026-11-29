@@ -668,6 +668,19 @@ public final class CombatantStats {
         ModifierReconciler.reconcile(state.quiverSizePercentTarget(), desired);
     }
 
+    /** T2 (2026-11-28): converge the cooldown-reduction modifiers (Chronos). Silent and void, as the quiver percent's. */
+    public void reconcileCooldownReductionModifiers(UUID id, Map<String, Double> desired) {
+        HealthState state = states.get(id);
+        if (state == null) return;
+        ModifierReconciler.reconcile(state.cooldownReductionTarget(), desired);
+    }
+
+    /** T2: the summed cooldown-reduction percent, UNCLAMPED (the reader clamps); 0.0 for an untracked caster. */
+    public double cooldownReductionValue(UUID id) {
+        HealthState state = states.get(id);
+        return state == null ? 0.0 : state.cooldownReductionValue();
+    }
+
     /** Q1: the resolved percent term; 0.0 for an untracked wielder, as the additive one. */
     public double quiverSizePercentValue(UUID id) {
         HealthState state = states.get(id);

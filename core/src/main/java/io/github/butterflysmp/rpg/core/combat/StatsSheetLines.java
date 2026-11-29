@@ -101,6 +101,18 @@ public final class StatsSheetLines {
     public static final String QUIVER_SIZE_LABEL = "Quiver";
     public static final String RELOAD_TIME_LABEL = "Reload";
 
+    /**
+     * T6 (the seat, 2026-11-28): Chronos's line, shown ONLY when the stat is above 0 (CC'S CALL: a sheet with no Chronos
+     * is the eight lines it is today; the alternative, always shown, reads "0%" for everyone). Longer than
+     * {@link #LABEL_WIDTH}, so {@link #label} leaves it unpadded. Wording SEAT PLACEHOLDER 2026-11-28.
+     */
+    public static final String COOLDOWN_REDUCTION_LABEL = "Cooldown Reduction";
+
+    /** T6: the stat as the seam applies it, clamped, a whole percent: {@code 30.0 -> "30%"}, {@code 120 -> "90%"}. */
+    public static String cooldownReduction(double percent) {
+        return Math.round(CooldownReduction.clamp(percent)) + "%";
+    }
+
     /** Width the labels are padded to, so the value column starts in one place. */
     static final int LABEL_WIDTH = 13;
 

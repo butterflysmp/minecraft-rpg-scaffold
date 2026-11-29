@@ -185,6 +185,11 @@ public final class ArmorItems {
         double recovery = EnchantValues.totalFor(state, enchants, EnchantEffect.HEALTH_REGEN);
         if (recovery > 0) bonuses.add(new ArmorLore.StatBonus(recovery, ArmorLoreLines.HEALTH_REGEN_LABEL,
                 StatsBarText.HEALTH_COLOR, ArmorLoreLines.recoveryValue(recovery)));
+        // Chronos (the seat's T7, 2026-11-28): "Cooldown Reduction: 30%", placed as Mana Bank's line is, by the same record.
+        // The percent as the seam applies it (clamped). Wording SEAT PLACEHOLDER 2026-11-28.
+        double chronos = EnchantValues.totalFor(state, enchants, EnchantEffect.COOLDOWN_REDUCTION);
+        if (chronos > 0) bonuses.add(new ArmorLore.StatBonus(chronos, ArmorLoreLines.COOLDOWN_REDUCTION_LABEL,
+                io.github.butterflysmp.rpg.paper.hud.StatsSheet.COOLDOWN_COLOR, ArmorLoreLines.chronosValue(chronos)));
         return ArmorLore.build(armor, EnchantValues.totalFor(state, enchants, EnchantEffect.DEFENSE), bonuses, score);
     }
 

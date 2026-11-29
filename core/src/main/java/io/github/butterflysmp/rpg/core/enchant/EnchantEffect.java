@@ -141,6 +141,18 @@ public enum EnchantEffect {
     HEALTH_REGEN,
 
     /**
+     * A PERCENT taken off the weapon and active cooldowns of whoever wears the piece it sits on: Chronos (Ben, 2026-11-28:
+     * "Decreases weapon and ability cooldowns by 10/20/30% (This does not include ultimate abilities)"; "Chronos will be
+     * Chestplate only"). The mechanism is {@link io.github.butterflysmp.rpg.core.combat.CooldownReduction}, new for it:
+     * the stat ({@code HealthState}'s cooldown reduction) is read once, when a cooldown is started, by the one seam.
+     *
+     * <p>Read off the WORN CHESTPLATE by the armor scan ({@code ChronosModifierItems}), a broken one nothing, a carried one
+     * never. Distinct from every stat above on this enum's standing rule: the content shape is shared, the destination
+     * (every cooldown start) is not.
+     */
+    COOLDOWN_REDUCTION,
+
+    /**
      * Whole arrows added to the MAGAZINE of the ranged weapon it sits on. The mechanism is
      * {@link io.github.butterflysmp.rpg.core.combat.QuiverSize}.
      *

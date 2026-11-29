@@ -56,6 +56,12 @@ public final class StatsSheet {
     private static final NamedTextColor QUIVER_COLOR = StatsBarText.DAMAGE_COLOR;
 
     /**
+     * Chronos's line (T6, 2026-11-28) and its chestplate's stat-block line wear AQUA. CC'S CALL, a SEAT PLACEHOLDER colour:
+     * no existing stat colour means "time", and the damage colour would read as a damage bonus.
+     */
+    public static final NamedTextColor COOLDOWN_COLOR = NamedTextColor.AQUA;
+
+    /**
      * The stat lines, in order, ready to send: eight always, plus the quiver pair when one is held.
      *
      * <p><b>ONE PARAMETER, AND THAT IS THE COMMIT.</b> This took eight positional {@code double}s and
@@ -116,6 +122,13 @@ public final class StatsSheet {
                 StatsSheetLines.critChance(v.critChance()), StatsBarText.CRIT_COLOR));
         lines.add(line(null, StatsSheetLines.CRIT_DAMAGE_LABEL,
                 StatsSheetLines.critDamage(v.critDamageBonus()), StatsBarText.CRIT_COLOR));
+
+        // CHRONOS (the seat's T6, 2026-11-28): one line, ONLY when the stat is above 0 (CC'S CALL), indented under the
+        // offensive group because a cooldown is how often he hits. "Cooldown Reduction: 30%", SEAT PLACEHOLDER wording.
+        if (v.hasCooldownReduction()) {
+            lines.add(line(null, StatsSheetLines.COOLDOWN_REDUCTION_LABEL,
+                    StatsSheetLines.cooldownReduction(v.cooldownReduction()), COOLDOWN_COLOR));
+        }
 
         // The quiver pair, only when one is held. SWORDS again rather than a third icon: a magazine
         // is an offensive stat and reads as part of that group, with the reload indented under it the

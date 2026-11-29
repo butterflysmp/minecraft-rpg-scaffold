@@ -35,7 +35,7 @@ class AspectWiringSignatureTest {
         String caster = code(CASTER, 100);
         assertTrue(caster.contains("abilityService.cast(caster, abilityId.get(), aim, castable,"),
                 "CONTROL: the stone's cast call is found");
-        assertTrue(caster.contains("stones.deriveFor(playerId, profile));"),
+        assertTrue(caster.contains("stones.deriveFor(playerId, profile),"),
                 "the stone casts through the player's derive");
     }
 
@@ -61,7 +61,7 @@ class AspectWiringSignatureTest {
         assertTrue(command.contains("? abilityService.castUnchecked(caster, abilityId, aim)"),
                 "CONTROL: the dev cast is found, and takes no derive (ruling 10)");
         assertTrue(command.contains(": abilityService.cast(caster, abilityId, aim, castable,")
-                        && command.contains("adapters.stones().deriveFor(player.getUniqueId(), Optional.of(profile)));"),
+                        && command.contains("adapters.stones().deriveFor(player.getUniqueId(), Optional.of(profile)),"),
                 "a non-op's /rpg cast goes through the player's derive");
     }
 

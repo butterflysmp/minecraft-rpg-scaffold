@@ -49,6 +49,9 @@ public final class StatsSheetValues {
     private final OptionalInt quiverSize;
     private final OptionalInt reloadTicks;
 
+    /** T6 (2026-11-28): the cooldown-reduction percent, UNCLAMPED; the sheet line clamps (StatsSheetLines.cooldownReduction). */
+    private final double cooldownReduction;
+
     private StatsSheetValues(Builder b) {
         this.maxHealth = b.maxHealth;
         this.healthRegenPerSecond = b.healthRegenPerSecond;
@@ -60,6 +63,7 @@ public final class StatsSheetValues {
         this.critDamageBonus = b.critDamageBonus;
         this.quiverSize = b.quiverSize;
         this.reloadTicks = b.reloadTicks;
+        this.cooldownReduction = b.cooldownReduction;
     }
 
     /** A fresh builder. Every value defaults to 0; the quiver pair defaults to absent. */
@@ -114,6 +118,11 @@ public final class StatsSheetValues {
     /** True when the quiver pair is present, so the sheet's two extra lines are rendered. */
     public boolean hasQuiver() { return quiverSize.isPresent(); }
 
+    public double cooldownReduction() { return cooldownReduction; }
+
+    /** T6: the line shows only when the stat is above 0 (CC'S CALL). */
+    public boolean hasCooldownReduction() { return CooldownReduction.clamp(cooldownReduction) > 0; }
+
     /**
      * Names every value at its call site. Each setter returns {@code this}.
      *
@@ -133,6 +142,7 @@ public final class StatsSheetValues {
         private double critDamageBonus;
         private OptionalInt quiverSize = OptionalInt.empty();
         private OptionalInt reloadTicks = OptionalInt.empty();
+        private double cooldownReduction;
 
         private Builder() {}
 
@@ -162,6 +172,8 @@ public final class StatsSheetValues {
 
         /** A BONUS: 1.0 means double damage. */
         public Builder critDamageBonus(double value) { this.critDamageBonus = value; return this; }
+
+        public Builder cooldownReduction(double value) { this.cooldownReduction = value; return this; }
 
         /**
          * Both quiver numbers, RESOLVED, in one call -- or neither.

@@ -1,0 +1,144 @@
+package io.github.butterflysmp.rpg.paper.weapon;
+
+import io.github.butterflysmp.rpg.core.ability.AbilityDefinition;
+import io.github.butterflysmp.rpg.core.ability.AbilityRegistry;
+import io.github.butterflysmp.rpg.core.ability.AbilityService;
+import io.github.butterflysmp.rpg.core.ability.CastSpec;
+import io.github.butterflysmp.rpg.core.combat.CooldownReduction;
+import io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour;
+import io.github.butterflysmp.rpg.core.weapon.TriggerBinding;
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.paper.content.AbilityLoader;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * CHRONOS OVER THE SHIPPED CONTENT, EXECUTED (the seat's T3 to T5 and T9, 2026-11-28), through the functions the press uses:
+ * the base is {@code AbilityService.stampedCooldownTicks} (the tune, attack speed 1.0, the in-flight floor: what the
+ * engine starts today), then {@link CooldownReduction#start} with the cast's in-flight floor, as {@code resolve} calls it.
+ * The gate's predictions (CH2 to CH6) are read off these rows.
+ */
+class ChronosCooldownTableTest {
+
+    private static final Logger LOG = Logger.getLogger("ChronosCooldownTableTest");
+
+    private static int at(AbilityDefinition def, List<ActiveBehaviour> beh, int percent, CooldownReduction.Kind kind) {
+        int base = AbilityService.stampedCooldownTicks(def, beh, 1.0);
+        return CooldownReduction.start(base, percent, kind, CastSpec.minimumCooldownTicks(def.cast())).ticks();
+    }
+
+    /**
+     * T4 (i): EVERY shipped weapon trigger, its base and its I / II / III. Pinned whole, so a content change to any weapon's
+     * cooldown shows here as a moved row. Read off this run before pinning (never predicted by hand).
+     */
+    @Test
+    void everyShippedWeaponTrigger() {
+        var c = TrueTooltipsConsistencyTest.load();
+        List<String> rows = new ArrayList<>();
+        for (WeaponDefinition w : c.weapons()) {
+            for (TriggerBinding t : w.triggers()) {
+                AbilityDefinition d = t.ability();
+                rows.add(w.id() + "/" + t.input() + " base=" + at(d, List.of(), 0, CooldownReduction.Kind.WEAPON)
+                        + " I=" + at(d, List.of(), 10, CooldownReduction.Kind.WEAPON)
+                        + " II=" + at(d, List.of(), 20, CooldownReduction.Kind.WEAPON)
+                        + " III=" + at(d, List.of(), 30, CooldownReduction.Kind.WEAPON)
+                        + " floor=" + CastSpec.minimumCooldownTicks(d.cast()));
+            }
+        }
+        rows.forEach(r -> System.out.println("CHRONOS WEAPON " + r));
+        assertEquals(EXPECTED_WEAPONS, rows);
+    }
+
+    /** T5 and CH4: Blast Fungus with Fast and Fungal III: the flat change first (140 - 60 = 80), then the percent: 56. */
+    @Test
+    void theOrder_flatFirstThenThePercent() {
+        var c = TrueTooltipsConsistencyTest.load();
+        WeaponDefinition fungus = c.weapons().stream().filter(w -> w.id().equals("blast_fungus")).findFirst().orElseThrow();
+        AbilityDefinition press = fungus.trigger("right_click").orElseThrow().ability();
+        List<ActiveBehaviour> fast3 = BehaviourItems.activeOf(TrueTooltipsConsistencyTest.activeAt("fast_and_fungal", 3),
+                fungus.id(), c.enchants()::find);
+        assertEquals(140, at(press, List.of(), 0, CooldownReduction.Kind.WEAPON), "CH2's base");
+        assertEquals(List.of(126, 112, 98), List.of(at(press, List.of(), 10, CooldownReduction.Kind.WEAPON),
+                at(press, List.of(), 20, CooldownReduction.Kind.WEAPON), at(press, List.of(), 30, CooldownReduction.Kind.WEAPON)),
+                "CH2 and CH3");
+        assertEquals(80, at(press, fast3, 0, CooldownReduction.Kind.WEAPON), "CH4's base: 140 - 60");
+        assertEquals(56, at(press, fast3, 30, CooldownReduction.Kind.WEAPON), "CH4: (140 - 60) x 0.7");
+        // The other order would read 140 x 0.7 - 60 = 38: the row can tell them apart.
+        assertEquals(38, CooldownReduction.reduce(140, 30) - 60);
+    }
+
+    /**
+     * T4 (ii) and (iii): every shipped build ability, as an ACTIVE and as an ULTIMATE, at III. An Ultimate is never reduced
+     * whatever it is; the gate's CH5 (Solar Lance, 100 -> 70) and CH6 (Smolder, 6000 -> 6000) are read here.
+     */
+    @Test
+    void theStonesAbilities() {
+        AbilityRegistry abilities = new AbilityLoader(LOG).loadAll(new File("src/main/resources/content/abilities"));
+        AbilityDefinition lance = abilities.find("solar_lance").orElseThrow();
+        AbilityDefinition smolder = abilities.find("smolder").orElseThrow();
+        AbilityDefinition flare = abilities.find("solar_flare").orElseThrow();
+        assertEquals(List.of(100, 90, 80, 70), List.of(at(lance, List.of(), 0, CooldownReduction.Kind.ACTIVE),
+                at(lance, List.of(), 10, CooldownReduction.Kind.ACTIVE), at(lance, List.of(), 20, CooldownReduction.Kind.ACTIVE),
+                at(lance, List.of(), 30, CooldownReduction.Kind.ACTIVE)), "CH5");
+        assertEquals(6000, at(smolder, List.of(), 30, CooldownReduction.Kind.ULTIMATE), "CH6");
+        assertEquals(4200, at(flare, List.of(), 30, CooldownReduction.Kind.ULTIMATE));
+        assertEquals(1200, CooldownReduction.start(1200, 30, CooldownReduction.Kind.ACCESSORY).ticks(), "the tome's kind");
+    }
+
+    /**
+     * A FINDING, RECORDED (NAME THE QUANTITY, the standing decision; PLAN-recovery-chronos.md 2.9): a HELD right click's
+     * real fire interval is the cooldown rounded UP to the 4-tick input grid, {@code ceil(n / 4) x 4} -- an UNTESTED
+     * EMPIRICAL FIT (standing-decisions.md), with one measurement: a held 14 fires every 16 (GATE-living-lantern HF1R3,
+     * 2026-11-22). Under that fit Chronos's held effect on a fast weapon is partly swallowed: the Boltor's 16 reduces to
+     * 14 / 13 / 11 and HOLDS at 16 / 16 / 12. A CLICKED press and a stone cast are not on the grid. This row computes the
+     * fit; it does not measure the client, and it asserts nothing Ben ruled.
+     */
+    @Test
+    void heldFire_underTheGridFit_isRecorded() {
+        int[][] boltor = {{16, 16}, {14, 16}, {13, 16}, {11, 12}};   // started, held interval under the fit
+        for (int[] r : boltor) assertEquals(r[1], (r[0] + 3) / 4 * 4, "ceil(" + r[0] + " / 4) x 4");
+        assertEquals(List.of(16, 14, 13, 11), List.of(CooldownReduction.reduce(16, 0), CooldownReduction.reduce(16, 10),
+                CooldownReduction.reduce(16, 20), CooldownReduction.reduce(16, 30)));
+    }
+
+    /** Read off the run of 2026-11-28 on feat/chronos, then pinned. */
+    static final List<String> EXPECTED_WEAPONS = List.of(
+            "blast_fungus/right_click base=140 I=126 II=112 III=98 floor=0",
+            "blaze_kings_staff/right_click base=8 I=7 II=6 III=6 floor=0",
+            "boltor/right_click base=16 I=14 II=13 III=11 floor=0",
+            "bone_club/left_click base=0 I=0 II=0 III=0 floor=0",
+            "bone_whistle/right_click base=200 I=180 II=160 III=140 floor=0",
+            "bone_whistle/left_click base=0 I=0 II=0 III=0 floor=0",
+            "bow/shot base=0 I=0 II=0 III=0 floor=0",
+            "breacher/right_click base=20 I=18 II=16 III=14 floor=0",
+            "broken_bottle/left_click base=0 I=0 II=0 III=0 floor=0",
+            "copper_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "crossbow/shot base=0 I=0 II=0 III=0 floor=0",
+            "crystal_shard_staff/right_click base=16 I=14 II=13 III=11 floor=0",
+            "cursed_emerald/right_click base=30 I=27 II=24 III=24 floor=24",
+            "diamond_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "dragons_breath/right_click base=32 I=29 II=26 III=22 floor=0",
+            "dragons_plume/draw base=0 I=0 II=0 III=0 floor=0",
+            "dragons_plume/tap1 base=8 I=7 II=6 III=6 floor=0",
+            "dragons_plume/tap2 base=8 I=7 II=6 III=6 floor=0",
+            "dragons_plume/tap3 base=8 I=7 II=6 III=6 floor=0",
+            "flint_staff/right_click base=24 I=22 II=19 III=17 floor=0",
+            "golden_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "iron_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "knell_beam/right_click base=48 I=43 II=38 III=34 floor=24",
+            "lapis_staff/right_click base=20 I=18 II=16 III=14 floor=0",
+            "living_lantern/right_click base=16 I=14 II=13 III=11 floor=0",
+            "locust/right_click base=12 I=11 II=10 III=8 floor=0",
+            "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "short_bow/right_click base=12 I=11 II=10 III=8 floor=0",
+            "stone_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "withered_shortbow/right_click base=16 I=14 II=13 III=11 floor=0",
+            "wooden_sword/left_click base=0 I=0 II=0 III=0 floor=0"
+    );
+}

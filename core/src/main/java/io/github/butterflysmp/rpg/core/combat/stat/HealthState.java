@@ -200,6 +200,14 @@ public final class HealthState {
     private final Stat quiverSizePercent = new Stat(0.0);
 
     /**
+     * T2 (the seat, 2026-11-28): COOLDOWN REDUCTION, a PERCENT (30 = 30% off), base 0.0, fed by Chronos off the worn
+     * chestplate and reconciled by the same mechanism in the same loop. Additive across sources (one today). Clamped to
+     * 0..90 where it is READ ({@code CooldownReduction.clamp}), never here. Silent and void, as the quiver percent is: a
+     * change re-prices nothing, because the percent is read once, when a cooldown is started.
+     */
+    private final Stat cooldownReduction = new Stat(0.0);
+
+    /**
      * The RELOAD-TIME bonus this combatant's gear grants, in WHOLE TICKS. Base 0.0 -- the entire
      * value is gear-contributed, like {@link #quiverSizeBonus} beside it.
      *
@@ -633,6 +641,11 @@ public final class HealthState {
         return quiverSizePercent.value();
     }
 
+    /** T2: the summed cooldown-reduction percent (30 = 30% off), UNCLAMPED; the reader clamps. */
+    public double cooldownReductionValue() {
+        return cooldownReduction.value();
+    }
+
     /** Set (or replace) the quiver-size modifier from {@code source}; true if the value changed. */
     public boolean setQuiverSizeModifier(String source, double amount) {
         return quiverSizeBonus.putModifier(source, amount);
@@ -969,6 +982,17 @@ public final class HealthState {
      * was reorganised to make unrepresentable. {@code CombatantStats.reconcileQuiverSizeModifiers}
      * returns void and is silent, like {@link #healthRegenTarget}'s.
      */
+    /** T2: the cooldown-reduction stat's own target, the quiver percent's shape. */
+    ModifierTarget cooldownReductionTarget() {
+        return new ModifierTarget() {
+            @Override public Set<String> sources() { return cooldownReduction.sources(); }
+            @Override public boolean setModifier(String source, double amount) {
+                return cooldownReduction.putModifier(source, amount);
+            }
+            @Override public boolean clearModifier(String source) { return cooldownReduction.removeModifier(source); }
+        };
+    }
+
     /** Q1: the percent term's own target, the additive one's shape. */
     ModifierTarget quiverSizePercentTarget() {
         return new ModifierTarget() {

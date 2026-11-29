@@ -113,3 +113,209 @@ tallies' distribution does not move; only `normalPool=` and which ids can appear
 | MR3 | `HealthRegen.perSecondFromPerFiveSeconds` divides by 1 | `RecoveryChainTest` x 4 (and leather's 0.4 with it) |
 | MR4 | **removed only `HealthRegen.contribution` from the tooltip: SURVIVED, an EQUIVALENT mutant** (`contribution` is the identity). Re-run as MR4b: the tooltip skips the conversion | MR4b: T13 (168 lines), `RecoveryTest` x 2 |
 | MR5 | Recovery's map dropped from the merge | `ArmorSetWiringSignatureTest` |
+
+## 2. CHRONOS (T1 TO T9)
+
+### T1 — THE FILE, `content/enchants/chronos.yml`, AND HOW ARMOR'S SLOT 0 IS OFFERED
+
+`display_name "Chronos"`, `icon: clock` (SEAT PLACEHOLDER 2026-11-28), `max_level 3`, `effect: cooldown_reduction`,
+`class: armor`, **`armor_slot: chest`**, `value_by_level [10, 20, 30]` in PERCENT. Not guaranteed.
+
+**READ, how armor's slot 0 is offered.** `EnchantRollItems.slotZeroKey(armor)` is `EnchantRoll.armorSlotPool(slot)`
+(`"armor_slot:chest"` for a chestplate), and an `armor_slot:` enchant's `Rollable.weapon` is that same key
+(`EnchantRollItems.roster`), so `EnchantRoll.weaponPoolFor` puts Chronos in the slot-0 pool of every chestplate and of
+nothing else. **READ, a one-candidate pool:** `EnchantRoll.roll` asks `cascade.count(min(remaining, 4))`, and
+`CandidateCascade.count` returns at least one for any non-empty pool, because the shipped cascade's last tier
+(`enchant_candidates.yml`, `candidates: 1`, `chance: 1.0`) always lands. **So every chestplate's slot 0 offers Chronos
+on every roll.** **READ, `guaranteed`:** `EnchantDefinition` refuses `guaranteed: true` without a `weapon:` (G1), and an
+`armor_slot:` enchant has none, so "guaranteed" means nothing for armor and is not used. **What makes it behave as
+Ben's piece-specific slot: `armor_slot: chest`, and nothing else** (EXECUTED, `ChronosTest`: the seven chestplates'
+slot-0 pool is `[chronos]`, the 21 other pieces' is empty; 500 rolls of an iron chestplate offer it 500 times, 500 of an
+iron helmet leave slot 0 empty 500 times, through the shipped cascade's own loader).
+
+### T2 — THE STAT, `cooldown_reduction`, AND ITS SCAN
+
+`HealthState.cooldownReduction = new Stat(0.0)`, a percent, its own target (the quiver percent's shape);
+`CombatantStats.reconcileCooldownReductionModifiers` / `cooldownReductionValue`. `EnchantEffect.COOLDOWN_REDUCTION`,
+held to `ARMOR_ONLY` (`EnchantDefinition`'s Gate switch), curved. The scan, `ChronosModifierItems`: a broken piece
+skipped first (D3'), absent-not-zeroed, key `chronos:CHEST`, one reconcile of its own in `PlayerHealthSystem` (one source
+today; a later source merges into that call). Additive (`Stat.value()`). **Clamped to 0..90 where it is READ**
+(`CooldownReduction.clamp`, called by the seam, the sheet and the tooltip), never in the stat.
+
+**CC'S CALL: the scan walks the CHEST slot only.** Chronos rolls on a chestplate's slot 0 and nowhere else, so that is
+the only place shipped play can put it. The alternative, the four armor slots as the other scans walk, would let two
+dev-staged pieces stack past anything a rolled piece can grant.
+
+### T3 — THE ONE SEAM, `core/combat/CooldownReduction`
+
+`reduce(base, percent) = min(base, max(4, round-half-up(base x (1 - clamp(percent) / 100))))`, the half-up made on
+integers (`(2n + 100) / 200`, `n = base x (100 - p)`) so no double sits one ULP off a half. `start(base, percent, kind,
+inFlightFloor)` is the only caller of `reduce` in main code: it reduces only a kind that is reduced, records the percent
+APPLIED, and raises the volley's in-flight floor again after the percent. **The percent is READ ONCE, AT THE START:** it
+rides `CombatantSnapshot.cooldownReductionPercent`, frozen by `BukkitCombatant.snapshot` on the caster's own thread at
+the press (as attack speed is), and the tracker stores only the tick the cooldown ends, so nothing recomputes a running
+cooldown (EXECUTED, `AbilityServiceChronosTest.aRunningCooldown_isNeverRecomputed`: 98 started, the chestplate off, a
+refused press 20 ticks later reads 78, never 120). `FLOOR_TICKS = 4` is a SEAT PLACEHOLDER (a guard).
+
+**T3's TABLE, EXECUTED (`CooldownReductionTest.theTable`):**
+
+| base | 0% | 10% | 20% | 30% | note |
+|---|---|---|---|---|---|
+| 140 | 140 | 126 | 112 | **98** | Blast Fungus (CH2, CH3) |
+| 80 | | | | **56** | Blast Fungus with Fast and Fungal III (CH4) |
+| 100 | 100 | 90 | 80 | **70** | Solar Lance (CH5) |
+| 16 | 16 | 14 | 13 | 11 | the Boltor (14.4, 12.8, 11.2) |
+| 12 | 12 | 11 | 10 | 8 | 10.8, 9.6, 8.4 |
+| 8 | 8 | 7 | 6 | 6 | 7.2, 6.4, 5.6 |
+| 5 | | 5 | | 4 | 4.5 -> 5 (HALF UP); 3.5 -> 4 |
+| 15 | | 14 | | 11 | 13.5 -> 14; 10.5 -> 11 |
+| 6 | | | | 4 | 4.2 -> 4; and at 90% 0.6 -> the floor, 4 |
+| 4 / 3 / 0 | | | | 4 / 3 / 0 | never above the base |
+| 100 | at 95% and 200%: 10 | | | | clamped to 90 |
+| 100 | at -10%: 100 | | | | never lengthens |
+
+### T4 — EVERY CALL THAT STARTS A COOLDOWN, PLACED (READ on this branch)
+
+The tracker's set call is `CooldownTracker.trigger`. Every call in main code, by `git grep -n -E
+"\b[a-zA-Z]+\.trigger\((caster\.id|id,|player\.getUniqueId|victim)" -- '*/src/main/java/*'`:
+
+| call | what starts it | placed |
+|---|---|---|
+| `AbilityService.java:309`, `resolve`, via `fireTrigger` | every weapon trigger: `WeaponService.fire` (`WeaponService.java:47`, `:56`, `:62`), called from `WeaponFire.java:231` (a summon cast: the Bone Whistle), `:236` (a direct summon order), `:238` (every other press: staves, Blast Fungus, bows' shots, the Boltor, the Plume's taps through `attemptFan` -> `attempt`) | **(i) WEAPON, reduced** |
+| `AbilityService.java:309`, via `cast(..., Kind)` from `StoneCaster.java:173` | the stone's Left and Right | **(ii) ACTIVE, reduced** (`Kind.ofSlot`) |
+| the same, from `StoneCaster.java:173` | the stone's Q | **(iii) ULTIMATE, not reduced** (`Kind.ofSlot`) |
+| the same, from `RpgCommand.java:2464` (a non-op's `/rpg cast <id>`) | an ability by id | the kind of the SLOT the id is equipped in (`Equipped.slotOf`), else **OTHER, not reduced** |
+| `BlinkTomes.java:271` | the Blink Tome's `accessory:blink` | **(iv) ACCESSORY, not reduced** (SEAT PLACEHOLDER), through the seam, traced |
+| `StoneNotice.java:74`, `NexusCollisionNotice.java:86`, `SummonNotice.java:25`, `ArmorBrokenNotice.java:28`, `BrokenNotice.java:103`, `PlumeNotice.java:179`, `QuiverNotice.java:154`, `ShieldBrokenNotice.java:77` | an action-bar message's throttle on the same tracker, under a reserved key | **(v) not a cooldown: unreduced, not traced** (CC'S CALL: they are message throttles; tracing them would flood the trace) |
+| `MeleeHits.java:131` | a per-VICTIM hit window on its own tracker (`windows`) | **(v) melee's, unreduced** |
+
+**Not a call to the tracker, listed so the set is closed:** `StoneCaster.java:160` and `RpgCommand.java:2463`
+(`castUnchecked`: a recast follow-up and a dev cast start no cooldown at all); a ranger's reload (`Quivers`' deadline;
+`QuiverSweep.java:129` draws its vanilla sweep); the Plume's draw (`PlumeDraw`); a summon's cadence; Updraft's recast
+window (`RecastTracker`); a status's clock; melee attack speed and charge (vanilla's, and a melee weapon's `left_click`
+trigger stamps 0); the selftest's timers (`SelfTestDrivers` resets vanilla's attack cooldown, and clears this tracker
+through `clear_state`); a mob's (the Phalanx's blink, `MobShooter`). **Nothing was left unplaced.**
+
+**T4 (i) OVER THE SHIPPED CONTENT, EXECUTED (`ChronosCooldownTableTest.everyShippedWeaponTrigger`, pinned whole):** 31
+triggers. Every melee `left_click`, `bow/shot`, `crossbow/shot` and `dragons_plume/draw` stamps 0 and stays 0. The rest:
+
+| trigger | base | I | II | III | in-flight floor |
+|---|---|---|---|---|---|
+| blast_fungus/right_click | 140 | 126 | 112 | 98 | 0 |
+| bone_whistle/right_click | 200 | 180 | 160 | 140 | 0 |
+| knell_beam/right_click | 48 | 43 | 38 | 34 | 24 |
+| dragons_breath/right_click | 32 | 29 | 26 | 22 | 0 |
+| **cursed_emerald/right_click** | 30 | 27 | **24** | **24** | **24** |
+| flint_staff/right_click | 24 | 22 | 19 | 17 | 0 |
+| breacher, lapis_staff | 20 | 18 | 16 | 14 | 0 |
+| boltor, crystal_shard_staff, living_lantern, withered_shortbow | 16 | 14 | 13 | 11 | 0 |
+| locust, short_bow | 12 | 11 | 10 | 8 | 0 |
+| blaze_kings_staff, dragons_plume/tap1..3 | 8 | 7 | 6 | 6 | 0 |
+
+**`cursed_emerald` is where the CC'S CALL below is visible:** its volley's in-flight floor is 24, so at II and III it
+stays at 24 (21 without the call).
+
+### T5 — THE ORDER: FLAT FIRST, THEN THE PERCENT
+
+`AbilityService.resolve` computes `stampedCooldownTicks` (the cast after every active tune; an aspect's change is already
+in the derived definition; attack speed on a basic attack; the in-flight floor), which is exactly what it started before
+Chronos, and hands THAT to the seam as the base. EXECUTED twice: through `resolve` with a Fast-and-Fungal-shaped tune
+(`AbilityServiceChronosTest.theOrder_inResolve`: `base=80 ... ticks=56`), and over the shipped Blast Fungus and Fast and
+Fungal III (`ChronosCooldownTableTest.theOrder_flatFirstThenThePercent`: 80, then 56; the other order would read 38).
+
+**CC'S CALL: the volley's in-flight floor is raised again AFTER the percent** (`CooldownReduction.start`'s
+`inFlightFloor`), so Chronos can never let a burst be re-pressed while its shots are still flying, as the floor is raised
+after attack speed today. The alternative, the percent last with no floor after it, puts `cursed_emerald` at 21 under a
+24-tick burst.
+
+### T6 — WHAT HE SEES
+
+- **The engine's "ready in N s" replies follow by themselves. READ:** the stone's action bar is
+  `StoneNotice.onCooldown(..., onCooldown.ticksRemaining())`, the weapon's chat reply is `RpgListeners`' `"On cooldown for
+  %.1fs".formatted(onCooldown.ticksRemaining() / 20.0)`, and `/rpg cast`'s is the same; `ticksRemaining` is
+  `CooldownTracker.ticksRemaining`, the stored end tick less now. A reduced start stores a nearer end tick, so every reply
+  reads the reduced time. No code changed for this.
+- **The stats sheet:** one line, `Cooldown Reduction` + `30%` (the label is wider than the column, so `StatsSheetLines
+  .label` leaves it unpadded and the plain text reads `  Cooldown Reduction30%`), after Crit Damage, in AQUA. **CC'S
+  CALL: shown only when above 0** (a sheet with no Chronos is the eight lines of today, and every gate that counts the
+  sheet's lines is unmoved); the alternative, always shown, reads `0%` for everyone. The colour is a CC'S CALL too (no
+  stat colour means "time"). Wording SEAT PLACEHOLDER. The Nexus stats head shows the same line (it renders
+  `StatsSheet.statLines`).
+- **A weapon's tooltip Cooldown line stays the item's own** (true tooltips: item-only). Unchanged: T13's weapon arm still
+  reads `stampedCooldownTicks`, which has no Chronos term.
+- **The Build screen's Cooldown figures stay the base.** Unchanged. SEAT PLACEHOLDER, OPEN FOR BEN.
+
+### T7 — THE CHESTPLATE'S TOOLTIP
+
+- Enchant block: `Chronos III` (EnchantLore, unchanged) with the suffix `(-30% Cooldowns)` (`EnchantEffectLine`'s
+  `COOLDOWN_REDUCTION` arm, the clamped percent). SEAT PLACEHOLDER.
+- Stat block: `Cooldown Reduction: 30%`, AQUA, placed as Mana Bank's line is (under Defense, after Mana Battery's and
+  Recovery's when they are on the same piece), by the same `ArmorLore.StatBonus`. SEAT PLACEHOLDER.
+- T13: a Chronos arm (the line equals the clamped percent the seam applies). **PREDICTED 1644 + 7 chestplates x 3
+  levels x 2 scores = 1686, all 42 moved. READ: 1686.** **`golden-lore.txt` PREDICTED unmodified (0 / 0)**: no rendering in
+  it carries an enchant. READ: unmodified.
+
+### T8 — THE TRACE LINE
+
+`COOLDOWN start player=<name> key=<the tracker's key> base=<ticks after flat changes> reduction=<percent APPLIED>
+ticks=<started> kind=<weapon|active|ultimate|accessory|other> tick=<server tick>`, written while trace is on for EVERY
+start the engine makes (`AbilityService.onCooldownStart`, bound in `RpgPlugin`, on the caster's own thread) and for the
+Blink Tome's (`BlinkTomes`, its own trace). **THE FORM CHOSEN (T8): `reduction=` is the percent APPLIED**, so an ultimate
+under Chronos III reads `base=6000 reduction=0 ticks=6000 kind=ultimate`. Pinned whole
+(`CooldownReductionTest.theTraceLine`, `AbilityServiceChronosTest`). The message throttles are not traced (T4).
+
+### T9 — RECOUNTS
+
+| recount | before | after | command / control |
+|---|---|---|---|
+| shipped enchants | 29 | **30** | `ls content/enchants/*.yml \| wc -l` = 30; the same five sites |
+| enchants naming no element or weapon | 13 | **14** | `grep -L -E '^(element\|weapon):' content/enchants/*.yml \| wc -l` = 14; Chronos counts here but rolls in slot 0 (`armor_slot:`), not the normal pool |
+| armor's normal pool | 6 | **6** | unchanged: Chronos is not a normal |
+| armor slot-0 pools by piece | all empty | **chestplate `[chronos]`, helmet / leggings / boots empty** | `ArmorPoolsTest`, `ManaBatteryTest`, `ChronosTest` (7 and 21) |
+| T13 cases | 1644 | **1686** | predicted, then read |
+| `golden-lore.txt` | | **0 / 0** | predicted, then read |
+
+### 2.9 — A FINDING FOR THE SEAT AND BEN: NAME THE QUANTITY (THE STANDING DECISION), HELD FIRE
+
+Named before the curve, as the standing decision asks. **The quantity is a cooldown in ticks.** (1) ARITHMETIC: it is
+continuous for a single press, a clicked press and a stone cast, and ROUNDED for a short cooldown (the table above, half
+up). **A HELD right click is QUANTISED:** its real fire interval is `ceil(n / 4) x 4`, an UNTESTED EMPIRICAL FIT
+(`standing-decisions.md`) with one measurement, a held 14 firing every 16 (GATE-living-lantern HF1R3, 2026-11-22). Under
+that fit Chronos's HELD effect on a fast weapon is partly or wholly swallowed: the Boltor's 16 reduces to 14 / 13 / 11 and
+HOLDS at 16 / 16 / 12, so I and II do nothing held and III gives 25%, not 30%. Recorded, not asserted as a measurement,
+by `ChronosCooldownTableTest.heldFire_underTheGridFit_isRecorded`. (2) ELIGIBILITY: every player has cooldowns to reduce
+(the stone's Actives), but a melee weapon's swing stamps 0 and gains nothing, as Ben's "weapon cooldowns" implies.
+**Not a STOP:** no ruling is contradicted (Ben's 10/20/30% are applied exactly at the cooldown the engine starts), and
+the seat ruled the arithmetic. **OPEN FOR THE SEAT AND BEN:** whether that is acceptable for held fire, or whether the
+reduced value should be re-snapped to the grid.
+
+### CHRONOS'S MUTATIONS (each: marker 1, original gone, delta against a pristine copy, restored by `cp`, markers left 0)
+
+| # | mutation | reddened |
+|---|---|---|
+| MC1 | half-up made `floor` (`n / 100`) | `CooldownReductionTest` x 2 |
+| MC2 | the 4-tick floor removed | `CooldownReductionTest` |
+| MC3 | the 90 clamp removed | `CooldownReductionTest`, `ChronosTest` (3) |
+| MC4 | `ULTIMATE` reduced | `CooldownReductionTest`, `AbilityServiceChronosTest`, `ChronosCooldownTableTest` (3) |
+| MC5 | `resolve` hands the seam the UNTUNED cooldown (the order) | `AbilityServiceChronosTest.theOrder_inResolve` |
+| MC6 | the in-flight floor not raised after the percent | `AbilityServiceChronosTest` (the core failure stopped the reactor, so the paper table never ran: **MC6b**, against the table alone, reddened it too: two guards) |
+| MC7 | the snapshot carries 0.0, not the stat | `ChronosModifierItemsTest` |
+| MC8 | the scan's broken check removed | `ChronosModifierItemsTest` |
+| MC9 | the stone passes `ACTIVE` for every slot | `ChronosModifierItemsTest.theKindIsTheSlots` |
+| MC10 | `COOLDOWN_REDUCTION -> MAIN_HAND_ONLY` (delta 2) | `ChronosTest` (6) |
+| MC11 | the chestplate's line shows a tenth of the percent | T13 (42 lines) |
+| MC12 | **first form a COMPILE ERROR** (the `//` marker commented out the closing brace; the helper reported it and counted nothing); MC12b: the sheet line shown at 0 | MC12b: `StatsSheetTest` x 3, `ChronosTest` |
+| MC13 | the tome's start made `WEAPON` | `BlinkTomesWiringTest` |
+| MC14 | the T8 listener not told | `AbilityServiceChronosTest` x 4 |
+| MC15 | a weapon trigger started as `OTHER` | `AbilityServiceChronosTest` x 4 |
+
+### EVERY CC'S CALL IN THIS PLAN
+
+1. R3: the leather set's conversion hoisted to `HealthRegen.perSecondFromPerFiveSeconds`, both callers on it.
+2. R4: Recovery's stat line after Mana Battery's.
+3. T2: the Chronos scan walks the CHEST slot only.
+4. T5: the volley's in-flight floor raised again after the percent.
+5. T6: the sheet's line shown only above 0; its colour AQUA (and the chestplate line's).
+6. T4: the message throttles on the same tracker are not traced.
+7. T4: a non-op's `/rpg cast` takes the kind of the slot the id is equipped in, else OTHER.
+8. T8: `reduction=` is the percent APPLIED (0 for a kind not reduced).

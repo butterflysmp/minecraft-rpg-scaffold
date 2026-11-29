@@ -221,8 +221,10 @@ class BlinkTomesWiringTest {
     void theCooldownIsTheEnginesStore_spentOnlyOnASuccessfulBlink() throws IOException {
         String blink = body("accessory/BlinkTomes.java", "private void blink(Player player, AccessoryBehaviour.Blink blink, Blinks.Trigger trigger, int now) {");
         int none = blink.indexOf("return;   // K3: nothing happens, the cooldown is NOT spent");
-        int spend = blink.indexOf("cooldowns.trigger(id, COOLDOWN_KEY, blink.cooldownTicks());");
+        int spend = blink.indexOf("cooldowns.trigger(id, COOLDOWN_KEY, start.ticks());");   // T4 (iv), 2026-11-28: through the seam
         assertTrue(none > 0 && spend > none, "the cooldown is spent only after a safe spot was found");
+        assertTrue(blink.indexOf("CooldownReduction.start(blink.cooldownTicks(), 0.0,") > none
+                        && blink.indexOf("CooldownReduction.Kind.ACCESSORY);") > none, "an ACCESSORY start of the tome's own length (unreduced)");
         assertEquals("accessory:blink", BlinkTomes.COOLDOWN_KEY);
         assertFalse(source("accessory/BlinkTomes.java").contains("ResourcePool"), "K9: no mana is read or spent");
     }

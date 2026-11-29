@@ -87,7 +87,8 @@ import java.util.UUID;
 public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                                 io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                                 double classDamageBonus, double enchantDamagePercent,
-                                double critMultiplier, double levelDamageBonus) {
+                                double critMultiplier, double levelDamageBonus,
+                                double cooldownReductionPercent) {
 
     public CombatantSnapshot {
         if (eyeHeight <= 0) {
@@ -95,6 +96,19 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
                     "eyeHeight must be > 0, was " + eyeHeight
                             + " -- 0.0 is not a neutral default here, it traces sight to the feet");
         }
+    }
+
+    /**
+     * Every caster before Chronos (2026-11-28): no cooldown reduction. {@code cooldownReductionPercent} is the caster's
+     * cooldown-reduction stat (percent, unclamped; {@code CooldownReduction} clamps it where it is read), frozen here on
+     * the caster's own thread at the press, so the percent a cooldown starts with is the one worn at that moment (T3).
+     */
+    public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
+                             double classDamageBonus, double enchantDamagePercent,
+                             double critMultiplier, double levelDamageBonus) {
+        this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
+                critMultiplier, levelDamageBonus, 0.0);
     }
 
     /**

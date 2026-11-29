@@ -731,6 +731,13 @@ public final class RpgPlugin extends JavaPlugin {
                         ? MANA_PER_TICK + ManaRegen.perTick(stats.manaRegenBonusValue(owner))
                         : MANA_PER_TICK);
         this.abilityService = new AbilityService(abilities, cooldowns, resources);
+        // CHRONOS'S TRACE (the seat's T8, 2026-11-28): EVERY cooldown the service starts, reduced or not, while trace is
+        // on (/rpg mobtrace, the selftest's `trace: on`). Called on the caster's own thread, inside resolve.
+        this.abilityService.onCooldownStart((caster, key, start) -> {
+            if (!adapters.mobTrace().getAsBoolean()) return;
+            org.bukkit.entity.Player who = Bukkit.getPlayer(caster);
+            getLogger().info(start.line(who == null ? caster.toString() : who.getName(), key, Bukkit.getCurrentTick()));
+        });
         // The reconcile loop pins the pool's current value when a max-mana modifier changes, so it
         // needs the pool. A second bind rather than a constructor param because the pool is built
         // AFTER the health system -- the same cycle-breaking two-step bind(stats) already uses.

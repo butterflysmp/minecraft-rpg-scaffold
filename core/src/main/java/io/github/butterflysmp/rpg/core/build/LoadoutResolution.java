@@ -131,6 +131,19 @@ public final class LoadoutResolution {
             });
         }
 
+        /**
+         * The slot an id is equipped in (T4, 2026-11-28: {@code /rpg cast} names a cooldown's kind by it), the Ultimate
+         * asked first; empty when it is equipped nowhere. A pool's Ultimates and Actives are separate lists, so an id
+         * is in at most one role.
+         */
+        public Optional<LoadoutSlot> slotOf(String id) {
+            if (id == null) return Optional.empty();
+            for (LoadoutSlot slot : new LoadoutSlot[] {LoadoutSlot.ULTIMATE, LoadoutSlot.ACTIVE_1, LoadoutSlot.ACTIVE_2}) {
+                if (id.equals(idFor(slot).orElse(null))) return Optional.of(slot);
+            }
+            return Optional.empty();
+        }
+
         /** Every equipped id, empties skipped: the castable set for the stone and a non-op's /rpg cast. */
         public List<String> ids() {
             List<String> ids = new ArrayList<>();

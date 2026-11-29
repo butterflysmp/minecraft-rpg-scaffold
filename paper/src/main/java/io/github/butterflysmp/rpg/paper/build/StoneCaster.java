@@ -168,8 +168,11 @@ public final class StoneCaster {
         }
         // THE PLAYER'S DERIVE (slice 5): their active aspects' changes, applied before the cost and cooldown, and
         // their behaviour fragments' appends (section 7.3).
+        // CHRONOS (T4, 2026-11-28): the cooldown's kind is the SLOT's -- Left and Right ACTIVE (reduced), Q ULTIMATE
+        // (never: BEN, "This does not include ultimate abilities").
         CastResult result = abilityService.cast(caster, abilityId.get(), aim, castable,
-                stones.deriveFor(playerId, profile));
+                stones.deriveFor(playerId, profile),
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ofSlot(slot));
 
         switch (result) {
             case CastResult.Success success -> {
