@@ -380,6 +380,14 @@ public final class BuildMenu extends Menu {
         if (!aspect.addOnCast().isEmpty()) {
             lore.add(MenuIcons.line("Adds " + aspect.addOnCast().size() + " cast visual(s)", NamedTextColor.BLUE));
         }
+        // U5 (Thrash; SEAT PLACEHOLDER wording, the existing lines' form): the replaced cost, and the landing's appends.
+        if (aspect.replaceCost() != null) {
+            lore.add(MenuIcons.line("Cost becomes " + io.github.butterflysmp.rpg.core.build.AspectLore.costText(
+                    aspect.replaceCost()), NamedTextColor.BLUE));
+        }
+        if (!aspect.addOnLand().isEmpty()) {
+            lore.add(MenuIcons.line("Adds " + aspect.addOnLand().size() + " effect(s) on landing", NamedTextColor.BLUE));
+        }
         if (aspect.recast() != null) {
             lore.add(MenuIcons.line("Recast within " + formatSeconds(aspect.recast().windowTicks()) + ": "
                     + plainName(abilities, aspect.recast().ability()), NamedTextColor.BLUE));

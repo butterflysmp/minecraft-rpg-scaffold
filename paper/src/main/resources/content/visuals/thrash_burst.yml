@@ -1,0 +1,16 @@
+# THRASH'S LANDING (the seat's U5, 2026-11-29). SEAT PLACEHOLDER, OPEN FOR BEN. Presented once where Sunder lands, after
+# Sunder's own slam: a dark-green burst the size of the 3.0 radius, and a heavy thud.
+
+steps:
+  - type: particle
+    particle: TRAIL
+    long_distance: true
+    count: 40
+    color: [0, 100, 0]
+    duration_ticks: 10
+    burst_radius: 3.0
+
+  - type: sound
+    key: entity.zombie.attack_wooden_door
+    volume: 2.0
+    pitch: 0.6

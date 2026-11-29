@@ -265,20 +265,56 @@ class PoolLoaderTest {
      * noticed: three cells and one class file (section 7.1), which is not a cell.
      *
      * <p>Was {@code exactlyTheTwoFirePoolsShip} until PLAN-melee-class.md slice M1 added {@code melee_fire.yml}.
-     * M2 added {@code melee.yml} to this list, and the cell count stayed three.
+     * M2 added {@code melee.yml} to this list, and the cell count stayed three. Was {@code exactlyTheThreeFireCellsShip}
+     * until U6 (2026-11-29) added {@code melee_undead.yml}, the first cell of another element: FOUR cells, three fire and
+     * one undead, beside the two class files.
      */
     @Test
-    void exactlyTheThreeFireCellsShip() throws IOException {
+    void exactlyTheShippedCellsShip() throws IOException {
         File shipped = new File("src/main/resources/content/builds");
         String[] names = shipped.list((d, n) -> n.endsWith(".yml"));
         assertNotNull(names, "the shipped builds directory must be readable");
         java.util.Arrays.sort(names);
-        assertEquals(List.of("mage_fire.yml", "melee.yml", "melee_fire.yml", "ranger.yml", "ranger_fire.yml"),
-                List.of(names));
+        assertEquals(List.of("mage_fire.yml", "melee.yml", "melee_fire.yml", "melee_undead.yml", "ranger.yml",
+                "ranger_fire.yml"), List.of(names));
         for (String name : names) copyBundled(name);
         PoolRegistry registry = load(BUNDLED_ABILITY);
         assertTrue(warnings.isEmpty(), warningText());
-        assertEquals(3, registry.size());
+        assertEquals(4, registry.size());
+    }
+
+    /**
+     * U6 (the seat, 2026-11-29): THE UNDEAD MELEE CELL, as shipped beside the class file. Harvester the ultimate; Hunger
+     * and the class-wide Sunder the actives; the shared five fragments and the two souls fragments (SEVEN for four
+     * slots); ONE aspect, Thrash, on Sunder; the default Harvester / [Sunder, Hunger]. And the Fire Melee offers neither
+     * souls fragment nor Thrash.
+     */
+    @Test
+    void theUndeadMeleeCellAsShipped() throws IOException {
+        copyBundled("melee.yml");
+        copyBundled("melee_fire.yml");
+        copyBundled("melee_undead.yml");
+        PoolRegistry registry = load(BUNDLED_ABILITY);
+        assertTrue(warnings.isEmpty(), warningText());
+        PoolDefinition undead = registry.find("melee", "undead").orElseThrow();
+        assertEquals("<dark_green>Undead Melee</dark_green>", undead.displayName());
+        assertEquals(List.of("harvester"), undead.ultimates());
+        assertTrue(undead.actives().containsAll(List.of("hunger", "sunder")) && undead.actives().size() == 2,
+                undead.actives().toString());
+        assertEquals(List.of("fragment_vigor", "fragment_focus", "fragment_keen", "fragment_mending", "fragment_ward",
+                "fragment_soul_vessel", "fragment_reaper"), undead.fragments());
+        assertEquals(List.of("thrash"), undead.aspects());
+        assertEquals(new io.github.butterflysmp.rpg.core.build.Loadout("harvester", "sunder", "hunger"), undead.defaultLoadout());
+        PoolDefinition fire = registry.find("melee", "fire").orElseThrow();
+        assertTrue(fire.fragments().stream().noneMatch(f -> f.equals("fragment_soul_vessel") || f.equals("fragment_reaper")),
+                "the souls fragments are offered ONLY by the Undead Melee: " + fire.fragments());
+        assertTrue(!fire.aspects().contains("thrash"), fire.aspects().toString());
+        // ONE aspect and SEVEN fragments through BuildRules: nothing counts them; the second aspect slot offers nothing
+        // once Thrash is held, and every fragment is offered to an empty slot.
+        assertEquals(List.of(), io.github.butterflysmp.rpg.core.build.BuildRules.aspectChoices(undead,
+                java.util.Arrays.asList("thrash", null), 1));
+        assertEquals(7, io.github.butterflysmp.rpg.core.build.BuildRules.fragmentChoices(undead,
+                java.util.Arrays.asList(null, null, null, null), 0).size());
     }
 
     // ------------------------------------------------------------------ section 7.1: the class file

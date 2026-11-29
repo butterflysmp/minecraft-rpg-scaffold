@@ -1,0 +1,30 @@
+# THRASH -- the Undead Melee's aspect, on Sunder (the seat's U5, 2026-11-29). BEN, verbatim:
+#   "5. Yes, For Sunder, Changes the cost to 20 souls and lands with a mini explosion dealing 200 Damage"
+#   "8. Thrash" (the aspect's name)        "9. On Top" (the 200 comes ON TOP of Sunder's own landing burst)
+#
+# THE COST: `replace_cost` REPLACES Sunder's 30 mana with 20 SOULS (resource and amount; a declared aspect field, no case
+# on "thrash" or "sunder"). Below 20 souls the cast is refused like any unaffordable cast, and no mana is spent.
+#
+# THE LANDING: `add_on_land` is APPENDED to Sunder's on_land, after its own burst, which is unchanged (20 kinetic in 3.0,
+# knockback 0.6). A second burst of 200 UNDEAD damage. Ordinary ability damage: the held weapon's score and enchants
+# scale it, and the cast's one crit roll applies to it as to Sunder's own. A passive body is spared (U1). No status (the
+# undead element declares none).
+#   radius 3.0 -- SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN (Sunder's own; Ben did not answer the size).
+#
+# Offered ONLY by the Undead Melee cell (builds/melee_undead.yml); Sunder is class-wide, so every melee cell offers
+# Sunder, but only the cell that lists this aspect offers Thrash (PoolLoader: an aspect's target must be in the cell's
+# merged pool). The display name's colour, the description and the visual are SEAT PLACEHOLDERS.
+# The id of this aspect is its filename: thrash.
+
+display_name: "<dark_green>Thrash</dark_green>"
+description: ["Sunder costs 20 souls, and its landing adds a 200 undead burst."]
+target: sunder
+replace_cost:
+  resource: souls
+  amount: 20
+add_on_land:
+  - type: burst
+    radius: 3.0
+    effects:
+      - { type: damage, amount: 200, element: undead }
+  - { type: visual, visual_id: thrash_burst }

@@ -1,0 +1,38 @@
+# THE UNDEAD MELEE'S POOL (the seat's U6, 2026-11-29). BEN, verbatim: "Let's build Undead Melee".
+#
+# Harvester is its ultimate (U3) and Hunger its own active (U4). SUNDER IS CLASS-WIDE (melee.yml), merged in at load, so
+# it is NOT listed below; the default still names it. Thrash (U5) is on Sunder, and is offered only here.
+#
+# FRAGMENTS: the shared five (as the Fire Melee offers them) and the two souls fragments, which ONLY this cell offers
+# (BEN: "make these both Fragments"; U2). So a Fire cell never offers Soul Vessel or Reaper. Seven fragments for four
+# slots, and ONE aspect for two slots: READ, BuildRules counts neither (choicesFrom filters the offered list by what is
+# held elsewhere), and the picker has 28 option slots (BuildMenuLayout.OPTION_SLOTS); the second aspect slot offers
+# nothing once Thrash is held.
+#
+# THE DEFAULT, as the Fire cells' (READ: their `default:` names no fragments and no aspects, so a new player's slots are
+# empty): ultimate Harvester, actives [Sunder, Hunger] (left = Sunder, as the Fire Melee's).
+#
+# The display name's colour (the undead element's dark_green) is a SEAT PLACEHOLDER, OPEN FOR BEN.
+
+class: melee
+element: undead
+display_name: "<dark_green>Undead Melee</dark_green>"
+
+ultimates:
+  - harvester
+actives:
+  - hunger                            # + sunder, class-wide (melee.yml)
+fragments:
+  - fragment_vigor
+  - fragment_focus
+  - fragment_keen
+  - fragment_mending
+  - fragment_ward
+  - fragment_soul_vessel              # U2: this cell only
+  - fragment_reaper                   # U2: this cell only
+aspects:
+  - thrash
+
+default:
+  ultimate: harvester
+  actives: [sunder, hunger]           # left, right

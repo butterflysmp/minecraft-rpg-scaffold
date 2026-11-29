@@ -16,13 +16,27 @@ import java.util.Set;
  *   <li>{@code addOnCast}: visuals appended to the target's {@code on_cast};</li>
  *   <li>{@code modify}: whitelisted number changes to the target's OWN effects ({@link AspectField}).</li>
  *   <li>{@code recast}: a follow-up ability the target's input casts shortly after it (section 7.4).</li>
+ *   <li>{@code replaceCost}: the target's cost REPLACED, resource and amount (the seat's U5, 2026-11-29; Thrash:
+ *       "Changes the cost to 20 souls"). Null: the target's own. Never a cost of {@code all}, and never beside a
+ *       {@code cost} modify in one aspect.</li>
+ *   <li>{@code addOnLand}: effects appended to the target's on_land (U5: "lands with a mini explosion dealing 200
+ *       Damage", "On Top" of Sunder's own, which is unchanged). The target must be a dash.</li>
  * </ul>
  *
  * <p>A record: an immutable value whose fields are fixed at construction.
  */
 public record AspectDefinition(String id, String displayName, List<String> description, String target,
                                List<EffectSpec> addOnHit, List<EffectSpec.Visual> addOnCast,
-                               List<NumberChange> modify, Recast recast) {
+                               List<NumberChange> modify, Recast recast,
+                               io.github.butterflysmp.rpg.core.ability.ResourceCost replaceCost,
+                               List<EffectSpec> addOnLand) {
+
+    /** An aspect with no cost replacement and no on_land append: every aspect before U5. */
+    public AspectDefinition(String id, String displayName, List<String> description, String target,
+                            List<EffectSpec> addOnHit, List<EffectSpec.Visual> addOnCast, List<NumberChange> modify,
+                            Recast recast) {
+        this(id, displayName, description, target, addOnHit, addOnCast, modify, recast, null, List.of());
+    }
 
     /**
      * RECAST (section 7.4, rulings 28-30): pressing the target's input again, from {@code fromTicks} to
@@ -53,7 +67,17 @@ public record AspectDefinition(String id, String displayName, List<String> descr
         addOnHit = addOnHit == null ? List.of() : List.copyOf(addOnHit);
         addOnCast = addOnCast == null ? List.of() : List.copyOf(addOnCast);
         modify = modify == null ? List.of() : List.copyOf(modify);
-        if (addOnHit.isEmpty() && addOnCast.isEmpty() && modify.isEmpty() && recast == null) {
+        addOnLand = addOnLand == null ? List.of() : List.copyOf(addOnLand);
+        if (replaceCost != null && replaceCost.all()) {
+            throw new IllegalArgumentException("aspect " + id + ": replace_cost cannot be 'all' (only a consumed_burst"
+                    + " reads N)");
+        }
+        if (replaceCost != null && modify.stream().anyMatch(c -> c.field() == AspectField.COST)) {
+            throw new IllegalArgumentException("aspect " + id + ": replace_cost and a cost modify in one aspect; write"
+                    + " the replaced amount instead");
+        }
+        if (addOnHit.isEmpty() && addOnCast.isEmpty() && modify.isEmpty() && recast == null && replaceCost == null
+                && addOnLand.isEmpty()) {
             throw new IllegalArgumentException("aspect " + id + " adds and changes nothing");
         }
         Set<AspectField> seen = new HashSet<>();
