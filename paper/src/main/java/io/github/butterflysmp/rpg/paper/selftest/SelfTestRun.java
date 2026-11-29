@@ -154,6 +154,9 @@ final class SelfTestRun {
                     + " world=" + (pad.isPresent() ? "pad" : "skipped"));
             if (pad.isPresent()) log(SelfTestStaging.lingerLine(endWork(pad.get()), endLingering(pad.get())));
             else log(SelfTestStaging.LINGER_SKIPPED);
+            // K2 (the seat, 2026-11-29): AND THE LAST ROW'S DROPS, items and orbs, inside the pad's region only; off the pad,
+            // nothing (P1): no line, as the linger pass's skipped line already says the world was not touched.
+            if (pad.isPresent()) log(SelfTestStaging.dropsClearedLine(clearRowDrops(pad.get())));
             // A ROW STARTS CLEAN OR SAYS SO (GATE-dragon-fix.md, C3). The removals above run on each mob's own
             // scheduler, a tick later, so the count waits for them; then every live body still in the row's radius
             // is named. The 2026-11-15 boot's rows staged beside mobs earlier rows had leaked, and no line said so.
@@ -214,6 +217,26 @@ final class SelfTestRun {
                         e.getPersistentDataContainer().has(service.keys().fused)))
                 .forEach(e -> {
                     types.add(((org.bukkit.entity.Item) e).getItemStack().getType().getKey().getKey());
+                    service.scheduler().onEntity(e, e::remove);
+                });
+        return types;
+    }
+
+    /**
+     * K2: remove every dropped item and experience orb a row left in the pad's region ({@link SelfTestStaging#rowDrop}, the
+     * bound checked in code on each entity's own position); each one's type, for the DROPS line.
+     */
+    private List<String> clearRowDrops(SelfTestPadShape.Stand pad) {
+        List<String> types = new java.util.ArrayList<>();
+        padEntities(pad).stream()
+                .filter(e -> SelfTestStaging.rowDrop(pad, e instanceof org.bukkit.entity.Item,
+                        e instanceof org.bukkit.entity.ExperienceOrb,
+                        e.getPersistentDataContainer().has(service.keys().markerEntity),
+                        e.getPersistentDataContainer().has(service.keys().fused),
+                        e.getLocation().getX(), e.getLocation().getY(), e.getLocation().getZ()))
+                .forEach(e -> {
+                    types.add(e instanceof org.bukkit.entity.Item i
+                            ? i.getItemStack().getType().getKey().getKey() : e.getType().getKey().getKey());
                     service.scheduler().onEntity(e, e::remove);
                 });
         return types;

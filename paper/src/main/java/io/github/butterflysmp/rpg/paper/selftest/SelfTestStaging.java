@@ -260,6 +260,22 @@ final class SelfTestStaging {
         return item && !marker && !fused;
     }
 
+    /**
+     * K2 (the seat, 2026-11-29): what the ROW-START CLEAN removes as a drop: a dropped item ({@link #droppedItem}) or an
+     * experience orb, AND only inside the pad's region ({@link SelfTestPadShape#inRegion}), checked here in code, never by
+     * a vanilla selector. An item one block outside it is untouched. A marker or fused body is never a drop.
+     */
+    static boolean rowDrop(SelfTestPadShape.Stand pad, boolean item, boolean orb, boolean marker, boolean fused,
+                           double x, double y, double z) {
+        boolean drop = droppedItem(item, marker, fused) || (orb && !marker && !fused);
+        return drop && SelfTestPadShape.inRegion(pad, x, y, z);
+    }
+
+    /** K2: the row-start clean's drop line, beside CLEAN: {@code DROPS cleared=2 pad [experience_orb x1, rotten_flesh x1]}. */
+    static String dropsClearedLine(List<String> types) {
+        return "DROPS cleared=" + types.size() + " pad " + itemTypes(types);
+    }
+
     /** R4: item types counted, sorted by name: {@code [bone x1, rotten_flesh x3]}, the same whatever the scan order. */
     static String itemTypes(List<String> types) {
         java.util.TreeMap<String, Integer> counts = new java.util.TreeMap<>();

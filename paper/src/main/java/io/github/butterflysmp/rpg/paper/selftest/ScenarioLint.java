@@ -119,7 +119,48 @@ final class ScenarioLint {
          * names whose entities it means. Applied to every gate but the ones it found when it was written
          * ({@link #KILL_RULE_PREDATES}, frozen readings).
          */
-        UNBOUNDED_KILL
+        UNBOUNDED_KILL,
+        /**
+         * THE SEAT'S K1 (2026-11-29): A PROBE IN A SWING'S OWN TICK IS HOLLOW. READ on the boot of {@code 1f93b036}
+         * (GATE-undead-melee UM4): a {@code swing}'s cast lands ONE TICK AFTER the press, where a right-click's lands in the
+         * press's tick. So a resource reading ({@link #readsResource}: {@code probe_mana}, a bare {@code rpg souls}) after a
+         * {@code swing} with no {@code wait:} of at least 1 between reads before the cost: equal whether or not it was spent.
+         * Applied to every gate but the ones it found when it was written ({@link #SWING_READ_RULE_PREDATES}, frozen).
+         */
+        READ_IN_SWING_TICK
+    }
+
+    /**
+     * K1: THE GATES READ_IN_SWING_TICK FOUND WHEN IT WAS WRITTEN (2026-11-29), by name; frozen, not re-staged here, OWED to
+     * the seat. Edited by NOBODY but a ruling. Pinned, with its count, by {@code SwingTickReadLintTest}.
+     */
+    static final java.util.Set<String> SWING_READ_RULE_PREDATES = java.util.Set.of("undead-melee");
+
+    /** K1: a step that reads a resource: {@code probe_mana}, or the dev reply {@code rpg souls} (a write is not a read). */
+    static boolean readsResource(Scenario.Step step) {
+        return step.verb() == Scenario.Verb.PROBE_MANA
+                || (step.verb() == Scenario.Verb.CMD && step.arg().trim().equals("rpg souls"));
+    }
+
+    /** READ_IN_SWING_TICK over one gate (K1). */
+    static void swingTickReads(String gate, List<Scenario> scenarios, List<Finding> out) {
+        if (SWING_READ_RULE_PREDATES.contains(gate)) return;
+        swingTickReadsIgnoringPredates(gate, scenarios, out);
+    }
+
+    /** The rule itself, for any gate (the predating list's own test runs it on the named gates). */
+    static void swingTickReadsIgnoringPredates(String gate, List<Scenario> scenarios, List<Finding> out) {
+        for (Scenario s : scenarios) {
+            boolean swungThisTick = false;   // a swing since the last wait of 1 or more, in this row
+            for (Scenario.Step st : s.steps()) {
+                if (st.verb() == Scenario.Verb.SWING) swungThisTick = true;
+                if (st.verb() == Scenario.Verb.WAIT && Long.parseLong(st.arg().trim()) >= 1) swungThisTick = false;
+                if (swungThisTick && readsResource(st)) {
+                    out.add(new Finding(gate, s.row(), Rule.READ_IN_SWING_TICK, describe(st.verb(), st.arg().trim())
+                            + " in a swing's own tick: the swing's cast lands a tick later, so wait at least 1 before reading"));
+                }
+            }
+        }
     }
 
     /**
@@ -461,6 +502,7 @@ final class ScenarioLint {
         padFirst(gate, scenarios, out);
         viewSet(gate, scenarios, out);
         unboundedKills(gate, scenarios, out);
+        swingTickReads(gate, scenarios, out);
         return List.copyOf(out);
     }
 
