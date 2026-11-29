@@ -464,7 +464,10 @@ public final class RpgCommand {
                 .then(Commands.literal("critchance")
                         .requires(source -> source.getSender().hasPermission(Permissions.DEV))
                         .executes(ctx -> critBoost(ctx, adapters, null, true))
-                        .then(Commands.argument("bonus", DoubleArgumentType.doubleArg(0.0, 1.0))
+                        // GATE-souls SO7 (CC'S CALL, 2026-11-28): the floor is -1.0, so a fixture can STAGE the crit away
+                        // (base + every source - 1, clamped by Crit.chance to 0 for any total up to 1). Dev tooling only;
+                        // nothing a player holds can carry a negative chance.
+                        .then(Commands.argument("bonus", DoubleArgumentType.doubleArg(-1.0, 1.0))
                                 .executes(ctx -> critBoost(ctx, adapters,
                                         DoubleArgumentType.getDouble(ctx, "bonus"), true))))
                 .then(Commands.literal("critdamage")

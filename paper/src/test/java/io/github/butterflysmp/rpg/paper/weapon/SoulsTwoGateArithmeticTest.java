@@ -1,0 +1,101 @@
+package io.github.butterflysmp.rpg.paper.weapon;
+
+import io.github.butterflysmp.rpg.core.enchant.CandidateCascade;
+import io.github.butterflysmp.rpg.core.enchant.EnchantRoll;
+import io.github.butterflysmp.rpg.core.enchant.EnchantState;
+import io.github.butterflysmp.rpg.core.weapon.ArmorDefinition;
+import io.github.butterflysmp.rpg.core.weapon.GearClass;
+import io.github.butterflysmp.rpg.paper.content.ArmorLoader;
+import io.github.butterflysmp.rpg.paper.content.EnchantCandidatesLoader;
+import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.SplittableRandom;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * GATE-souls-2 (the seat's G1, 2026-11-29): RC1R's and CH1R's figures for THIS stack, where armor's normal pool is SEVEN
+ * (soul_bank among them). EXECUTED, not carried from the six: the real roll, through the shipped cascade's own loader,
+ * on an iron helmet and an iron chestplate with this stack's roster.
+ */
+class SoulsTwoGateArithmeticTest {
+
+    private static final Logger LOG = Logger.getLogger("SoulsTwoGateArithmeticTest");
+
+    private static ArmorDefinition piece(String id) {
+        return new ArmorLoader(LOG).loadAll(new File("src/main/resources/content/armor")).find(id).orElseThrow();
+    }
+
+    /** The pool lines both rows read: the seven, in roster (file-name) order; a chestplate's slot 0 Chronos alone. */
+    @Test
+    void thePoolOfSeven() {
+        EnchantRegistry r = SoulBankTest.shipped();
+        var roster = EnchantRollItems.roster(r.all());
+        assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
+                EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
+                        .map(EnchantRoll.Rollable::enchantId).toList());
+    }
+
+    /**
+     * THE BANDS FOR A POOL OF SEVEN, EXECUTED. 200,000 real rolls of a normal slot of an iron helmet (this stack's roster,
+     * the shipped cascade): the share of each candidate count is read, and each is within 0.005 of the cascade's own true
+     * odds (10%, 36%, 37.8%, 16.2%): with seven candidates no tier is capped (the largest is 4). The ±3σ bands for 500
+     * rolls are then computed from those odds, and printed and pinned.
+     */
+    @Test
+    void theBandsForAPoolOfSeven_executedThroughTheRealRoll() {
+        EnchantRegistry r = SoulBankTest.shipped();
+        var roster = EnchantRollItems.roster(r.all());
+        CandidateCascade cascade = new EnchantCandidatesLoader(LOG).load(new File("src/main/resources/content/enchant_candidates.yml"));
+        SplittableRandom random = new SplittableRandom(20261129L);
+        int n = 200_000;
+        int[] counts = new int[8];
+        var helmetKey = EnchantRollItems.slotZeroKey(piece("iron_helmet"));   // once: the pool does not change per roll
+        for (int i = 0; i < n; i++) {
+            EnchantState s = EnchantRoll.roll(helmetKey, java.util.Optional.empty(),
+                    EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster, cascade, random::nextDouble);
+            counts[s.slots().get(2).candidates().size()]++;
+        }
+        double[] odds = {0.162, 0.378, 0.36, 0.10};   // 1, 2, 3, 4 candidates: the shipped cascade's true odds
+        for (int k = 1; k <= 4; k++) {
+            double share = (double) counts[k] / n;
+            System.out.printf("SO2 ROLL k=%d share=%.4f odds=%.4f%n", k, share, odds[k - 1]);
+            assertTrue(Math.abs(share - odds[k - 1]) < 0.005, "k=" + k + " share " + share);
+        }
+        assertEquals(0, counts[0] + counts[5] + counts[6] + counts[7], "no slot holds 0 or more than 4 candidates");
+        List<String> bands = new ArrayList<>();
+        for (int k = 4; k >= 1; k--) {
+            double p = odds[k - 1];
+            double mean = 500 * p;
+            double sigma = Math.sqrt(500 * p * (1 - p));
+            bands.add(k + "=[" + (int) Math.ceil(mean - 3 * sigma) + "," + (int) Math.floor(mean + 3 * sigma) + "]");
+        }
+        System.out.println("RC1R BANDS " + bands);
+        assertEquals(List.of("4=[30,70]", "3=[148,212]", "2=[157,221]", "1=[57,105]"), bands);
+    }
+
+    /** RC1R and CH1R's lores whole (unchanged by the stack: their rows' pieces carry Recovery or Chronos alone). */
+    @Test
+    void theTwoTooltipsWhole() {
+        EnchantRegistry r = SoulBankTest.shipped();
+        List<String> helmet = TrueTooltipsConsistencyTest.plain(EnchantLore.applied(ArmorItems.statLore(piece("iron_helmet"),
+                TrueTooltipsConsistencyTest.activeAt("recovery", 3), r, OptionalInt.of(100)),
+                EnchantLore.lines(TrueTooltipsConsistencyTest.activeAt("recovery", 3), r)));
+        List<String> chest = TrueTooltipsConsistencyTest.plain(EnchantLore.applied(ArmorItems.statLore(piece("iron_chestplate"),
+                TrueTooltipsConsistencyTest.activeAt("chronos", 3), r, OptionalInt.of(100)),
+                EnchantLore.lines(TrueTooltipsConsistencyTest.activeAt("chronos", 3), r)));
+        assertEquals(List.of("Recovery III", "", "Gear Score: 100", "Defense: 10", "Health Regen: +3/5s", "",
+                "Set Bonus (4 pieces):", "+100 Max Health", "", "Honest plate. It has no opinion about who wears it.", "",
+                "Common Helmet"), helmet);
+        assertEquals(List.of("Chronos III", "", "Gear Score: 100", "Defense: 16", "Cooldown Reduction: 30%", "",
+                "Set Bonus (4 pieces):", "+100 Max Health", "", "Honest plate. It has no opinion about who wears it.", "",
+                "Common Chestplate"), chest);
+    }
+}

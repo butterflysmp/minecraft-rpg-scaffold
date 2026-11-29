@@ -27,8 +27,16 @@ Which kills: **"4. Any mob you kill, no players and no summons"**. Kept on death
 The Soul Knife's damage, attack speed, rarity, look, sweep, loot only: **"1. 71 2. 0.6 3. Rare 4. Iron Sword material 5.
 No Sweep 6. yes"**.
 
-**NOT STATED by Ben:** whether a kill by his summon counts; what happens to souls above a fallen max; every wording,
-icon and colour. Each is a SEAT PLACEHOLDER, listed in section 5.
+**NOT STATED by Ben:** whether a kill by his summon counts; every wording, icon and colour. Each is a SEAT PLACEHOLDER,
+listed in `GATE-souls.md`'s OPEN FOR BEN. (This said "listed in section 5" until 2026-11-28: there is no section 5.)
+
+**RULED BY BEN, 2026-11-28, after the build (S2's placeholder is now his).** Asked whether souls above a fallen max are
+lost (A) or kept but hidden (B):
+
+> "A because keep inventory is on so you don't lose your armor when you die"
+
+So they are LOST, as built. The code comments that still call it a SEAT PLACEHOLDER (`SoulsTransition`, `soul_bank.yml`)
+are in #350 and #351, whose heads are frozen for review; they are OWED a one-line correction in the next code commit.
 
 ## 1. SOULS, THE RESOURCE (`feat/souls`, S1 TO S5, S8 TO S10)
 
@@ -62,7 +70,7 @@ A stat, `max_souls` (`HealthState.maxSouls`, base 0.0), built as the others: nam
   (absent, not 0) for every other element and for no element (BEN);
 - **every Soul Bank piece** (section 2; empty on this branch).
 
-**THE CLAMP (SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN).** `SoulsTransition.reconcile` converges both souls stats every
+**THE CLAMP (BEN'S RULING, 2026-11-28: "A because keep inventory is on so you don't lose your armor when you die"; it was a SEAT PLACEHOLDER when built).** `SoulsTransition.reconcile` converges both souls stats every
 pass (into locals: `ManaTransition`'s `||` trap) and, when the max changed, calls `ResourcePool.clampToCeiling`: if the
 STORED amount is above the new ceiling it WRITES the ceiling, once, and returns the change, which `SoulsService` traces
 as `SOULS clamp player= before= after= max= tick=`. **Why written, not left to the read:** rate 0 makes the read
@@ -322,3 +330,54 @@ The edits to the four count-carrying test files: 11 predicted, 11 made.
 
 1. The flavor's two lines (SEAT PLACEHOLDER).
 2. The tooltip line's place (under Attack Speed and any crit line) and colour (the souls colour).
+
+## 4. THE GATE (THE ONE GATE BRANCH, `feat/souls-gate`)
+
+**This is the pointer; the account is `docs/gates/GATE-souls.md`.** One command reads the frozen -3 gates,
+recovery-chronos and this one: `/rpg selftest smolder-3+solar-flare-3+recovery-chronos+souls`. Eight rows (SO1 to SO8),
+AUTO but for ONE ask (SO3's, 3600 ticks). SAFETY: this gate adds 0.000 (every mob a frozen NoAI zombie); the whole
+command's sum stays 8.000. R0 recounted: 31 enchants, 28 weapons, 62 gear definitions, 604 scenarios across 65 gates.
+
+**One dev-tooling change rides this branch, a CC'S CALL:** `rpg critchance`'s floor lowered from 0 to −1, so SO7 can
+stage the crit away (a −1 fixture in the off hand: the chance clamps to 0). Nothing a player holds can carry a negative
+chance.
+
+**OWED by the boot, listed in the gate:** souls kept through a death, a relog and a restart (unit-held); the Undead base
+20 (no row can set the element); the bar's absence at max 0 (his screen); a summon's kill (no row stages a summon).
+
+**Its mutation, MG1:** the floor put back to 0.0 reddened `SoulsGateCommandTest.theCritChanceFixtureAcceptsMinusOne`
+(marker 1, original 0, delta 1, restored by `cp`, markers left 0).
+
+**THE SEAT'S REVIEW, 2026-11-28, one defect fixed in place (the gate had never been approved):**
+- **D1:** the ten drop kills were spheres of 8 from F (`distance=..8`), reaching outside the pad's cleanup box; now each is
+  the volume `x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4` (x −0.5 .. 5.5, dy 0 .. 4, z −1.5 .. 3.5 from F), inside the box. The row-start
+  CLEAN could not do it instead (READ: it removes selftest-tagged entities only; the item clear is the pad step's, once per
+  setup, and takes no orbs).
+- **D2:** SO7's `kill @e[tag=t]` is `kill @e[tag=selftest,distance=..64]`, the other rows' form.
+- **D3:** a new lint rule, `UNBOUNDED_KILL`, with `UnboundedKillLintTest`; it flags one other gate, `summoner` (SM8C),
+  frozen and OWED. Mutations: **MU1** (the rule off) reddened the shipped-gate scan and the unit case; **MU2** (the D1 gate
+  put back from 811d5fef, as a probe) reddened `SoulsGateCommandTest`'s lint row, naming both kills.
+
+## 5. AFTER THE ABORTED BOOT OF 08e7d273 (2026-11-29): GATE-souls-2, THE PARSE CHECK, THE TWO COMMENTS
+
+**THE SEAT'S ERRORS, FOR THE RECORD (the seat's own words, 2026-11-29):**
+- The seat approved D1's command form from the diff without requiring a READ that vanilla accepts it.
+- The seat approved GATE-souls.md without noticing that #351 changes RC1's and CH1's pool lines for a stacked boot.
+
+(CC wrote both: the form was CC's proposal, and the omission CC's. The general rule is now in `verification.md`, under
+the R0 entries: *a gate written for a stacked boot restates every content-derived line of the earlier gates that the
+stack moves, rows included*.)
+
+- **G1, `GATE-souls-2`** (`.yml`, `.md`, index): SO1R to SO8R are SO1 to SO8 step for step but for the ten drop kills;
+  RC1R and CH1R are RC1 and CH1 step for step, re-predicted with this stack's pool of seven and the roll bands EXECUTED for
+  a pool of seven through the real roll (`SoulsTwoGateArithmeticTest`). Typed alone: `/rpg selftest souls-2`.
+- **G2, the drop kill** is `execute positioned ~-1 ~-1 ~-2 run kill @e[type=…,dx=5,dy=3,dz=4]`, READ by javap on the
+  deployed server jar (the three READs are in `GATE-souls-2.md`): the tested box is x −0.5 .. 5.5, dy 0 .. 4, z −1.5 ..
+  3.5 from F, inside the pad's box, containing the zombie's column.
+- **G3, the parse check, by the BOOTING STEP** (`booting.md` 5a), not at selftest load: READ, the Paper API's
+  parse-without-execute is `Commands.getDispatcher()` inside the lifecycle event (`RpgPlugin`) and its
+  `CommandSourceStack` has no public factory, so a parse at load needs more than the selftest package. Each vanilla
+  command is checked from the console as `execute if entity @s run …` (nothing executes), bracketed by `say` lines and a
+  failing control. The gate's table lists all 50 distinct commands; `SoulsTwoGateCommandTest` holds it to the file.
+- **G4:** `SoulsTransition`'s javadoc and `soul_bank.yml`'s comment now quote Ben's ruling ("A because keep inventory
+  is on so you don't lose your armor when you die"). Comment text only.

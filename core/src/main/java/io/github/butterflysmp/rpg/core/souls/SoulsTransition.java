@@ -16,8 +16,8 @@ import java.util.UUID;
  * Souls do not regenerate, so the pool's read is {@code min(max, stored)}: with max fallen to 10 a stored 25 already
  * READS 10. But the entry would still hold 25, so the moment the max rose again the read would say 25: taking a Soul
  * Bank piece off and putting it back would return the souls the clamp took. So the clamp WRITES the lowered value
- * ({@code ResourcePool.clampToCeiling}), once (SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN: the old game did this; taking
- * off Soul Bank armor loses the souls above the new max).
+ * ({@code ResourcePool.clampToCeiling}), once: taking off Soul Bank armor loses the souls above the new max. BEN'S RULING,
+ * 2026-11-28 (a seat placeholder when built): "A because keep inventory is on so you don't lose your armor when you die".
  *
  * <p><b>Compared against the STORED amount, not the read.</b> On respawn the stats are registered fresh, so for one pass
  * the max reads 0 and the current reads 0 with them; a "before" taken from the read would miss a clamp the stored
