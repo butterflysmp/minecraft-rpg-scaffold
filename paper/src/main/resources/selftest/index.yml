@@ -176,3 +176,6 @@ gates:
 # solar-flare-3 (2026-11-28, the same branch): Solar Flare's burst all orange with a deep boom (V2, V3), one row, one
 # ask; typed alone or LAST in the same command. docs/gates/GATE-solar-flare-3.md.
   - solar-flare-3
+# recovery-chronos (2026-11-28, feat/recovery-chronos-gate): Recovery (R1 to R5) and Chronos (T1 to T9), all AUTO, no ask;
+# typed LAST, as /rpg selftest smolder-3+solar-flare-3+recovery-chronos. docs/gates/GATE-recovery-chronos.md.
+  - recovery-chronos
