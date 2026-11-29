@@ -137,6 +137,7 @@ class ChronosCooldownTableTest {
             "locust/right_click base=12 I=11 II=10 III=8 floor=0",
             "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "short_bow/right_click base=12 I=11 II=10 III=8 floor=0",
+            "soul_knife/left_click base=0 I=0 II=0 III=0 floor=0",
             "stone_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "withered_shortbow/right_click base=16 I=14 II=13 III=11 floor=0",
             "wooden_sword/left_click base=0 I=0 II=0 III=0 floor=0"

@@ -233,6 +233,12 @@ public final class WeaponLore {
                     lore.add(GearLore.plain("Crit Chance: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(crit, NamedTextColor.RED)));
                 }
+                // S7 (2026-11-28): the soul harvesting this weapon grants while held, FLAT, under its speed (and crit), in
+                // the souls colour: "+1 Soul Harvesting". SEAT PLACEHOLDER 2026-11-28 wording. No line for one granting none.
+                String souls = WeaponLoreLines.soulHarvestingLine(weapon.soulHarvesting());
+                if (!souls.isBlank()) {
+                    lore.add(GearLore.plain(souls, io.github.butterflysmp.rpg.paper.hud.StatsBarText.SOULS_COLOR));
+                }
                 continue;
             }
             if (isBasicAttack) continue;

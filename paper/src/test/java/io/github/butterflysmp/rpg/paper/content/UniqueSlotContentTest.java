@@ -101,6 +101,7 @@ class UniqueSlotContentTest {
             "shears=unbreaking",
             "shield=bulwark,thorns,unbreaking",
             "short_bow=deft_hands,expanded_quiver,power,unbreaking",
+            "soul_knife=sharpness,unbreaking",   // 2026-11-28: NEW gear, not a change; a melee weapon's pool (undead has no element enchant)
             "stone_sword=sharpness,unbreaking",
             "ward_charm=",
             "withered_shortbow=deft_hands,expanded_quiver,power,unbreaking",
@@ -142,13 +143,13 @@ class UniqueSlotContentTest {
     @Test
     void theShippedSetIsRecountedWithAControl() {
         Loaded l = load();
-        assertEquals(27, l.weapons(), "2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; recount: ls content/weapons | wc -l = 27, 26 at 305e1361");
+        assertEquals(28, l.weapons(), "2026-11-28: + soul_knife (ls content/weapons/*.yml | wc -l = 28); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; recount: ls content/weapons | wc -l = 27, 26 at 305e1361");
         assertEquals(1, l.shields());
         assertEquals(28, l.armor());   // 2026-11-25: + copper (C1); grep -h "^    material:" content/armor/*.yml | wc -l = 28
         assertEquals(5, l.tools());
         assertEquals(8, l.accessories());   // 2026-11-26: + healing_tome; + blink_tome
-        assertEquals(69, l.gear().size());   // 2026-11-25: + bone_whistle; + the four copper pieces (C1); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
-        assertEquals(69, MASTER_POOLS.size(), "the snapshot covers the same 69");
+        assertEquals(70, l.gear().size());   // 2026-11-28: + soul_knife; 2026-11-25: + bone_whistle; + the four copper pieces (C1); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
+        assertEquals(70, MASTER_POOLS.size(), "the snapshot covers the same 70 (2026-11-28: + soul_knife)");
         assertEquals(31, l.real().size(), "2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); a real server (2026-11-25: + Sharpened Glass, 23 at 9a6ed020): the eleven, Kinetic Tremors, Airburst Flames, Lapis Crystal, (2026-11-24)"
                 + " Shatter Caps, (2026-11-24) Focused Beam (2026-11-24) the five guaranteed cast tunes, Wildfire and (F3) Mana Burn");
         assertEquals(31, l.dev().size(), "2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); a dev server: the same, since the dev example was deleted (W5); 2026-11-25: + sharpened_glass");
@@ -183,7 +184,7 @@ class UniqueSlotContentTest {
                 assertEquals(Optional.empty(), g.gearElement(), g.id() + " declares no element");
             }
         }
-        assertEquals(27, withElement); // 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons | wc -l = 27
+        assertEquals(28, withElement); // 2026-11-28: + soul_knife (undead); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons | wc -l = 27
     }
 
     private static final List<String> FIRE_MAGE = List.of("blaze_kings_staff", "flint_staff", "living_lantern");
@@ -249,7 +250,7 @@ class UniqueSlotContentTest {
                     ids(EnchantRoll.weaponPoolFor(g.id(), EnchantRollItems.has(g), cls, roster)), g.id());
             checked++;
         }
-        assertEquals(69, checked, "the control: every shipped gear was asked");   // 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
+        assertEquals(70, checked, "the control: every shipped gear was asked");   // 2026-11-28: + soul_knife; 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
     }
 
     /**

@@ -69,14 +69,14 @@ class BootCountLinesTest {
     @Test
     void theContentIsFound() {
         Boot boot = boot();
-        assertEquals(27, boot.allGear().stream().filter(g -> g instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition)
-                .count(), "R0c's Loaded line: 26 weapons (2026-11-25: + bone_whistle, PR 5; + broken_bottle, the bottle PR; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons/*.yml | wc -l = 27, 26 at 305e1361)");
+        assertEquals(28, boot.allGear().stream().filter(g -> g instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition)
+                .count(), "R0c's Loaded line: 28 weapons (2026-11-28: + soul_knife, ls content/weapons/*.yml | wc -l = 28; 2026-11-25: + bone_whistle, PR 5; + broken_bottle, the bottle PR; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons/*.yml | wc -l = 27, 26 at 305e1361)");
     }
 
     @Test
     void mintOnCraftIsMeasured() {
         Boot boot = boot();
-        assertEquals("Mint-on-craft: 42 indexed, 42 claiming, of 61 gear definitions",
+        assertEquals("Mint-on-craft: 42 indexed, 42 claiming, of 62 gear definitions",
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 
