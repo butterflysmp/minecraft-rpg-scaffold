@@ -85,7 +85,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.core.accessory.BlinkedPlayers blinked,
                              TargetGuard.Late targetGuard,
                              AttackSink.Late attacks,
-                             io.github.butterflysmp.rpg.core.combat.PulseRuns pulseRuns) {
+                             io.github.butterflysmp.rpg.core.combat.PulseRuns pulseRuns,
+                             SoulSink.Late souls) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -127,7 +128,9 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 new AttackSink.Late(),
                 // EVERY CASTER'S PULSES STILL TO FIRE (Smolder, the seat's Z5, 2026-11-27): a run outlives its cast, so one
                 // per server, on the orb's pattern.
-                new io.github.butterflysmp.rpg.core.combat.PulseRuns());
+                new io.github.butterflysmp.rpg.core.combat.PulseRuns(),
+                // WHERE A CAST'S SOULS GO (Hunger, the seat's U4, 2026-11-29): bound to the souls service at enable.
+                new SoulSink.Late());
     }
 
     /**

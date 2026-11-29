@@ -88,12 +88,26 @@ import java.util.UUID;
  * MOB-side body that is not a hostile kind and is not targeting a player at the capture. Read by the paper classifier
  * ({@code CombatSides.passive}) on the thread that owns the body, and asked ONLY by the sides table's area arm
  * ({@code MobHostility.harms}). False for a player and a summon, and for every snapshot built by the older constructors.
+ *
+ * <p>{@code maxHealth} (the seat's U4, 2026-11-29; Hunger: "less max health than the caster", "half of their max
+ * health"): the CUSTOM store's max at the capture, NaN for a body the store does not track (and from every older
+ * constructor), so a comparison against it is false and nothing is decided on a number nobody read.
  */
 public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                                 io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                                 double classDamageBonus, double enchantDamagePercent,
                                 double critMultiplier, double levelDamageBonus,
-                                double cooldownReductionPercent, boolean passive) {
+                                double cooldownReductionPercent, boolean passive, double maxHealth) {
+
+    /** Every snapshot before U4: max health unknown (NaN). */
+    public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
+                             double classDamageBonus, double enchantDamagePercent,
+                             double critMultiplier, double levelDamageBonus, double cooldownReductionPercent,
+                             boolean passive) {
+        this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
+                critMultiplier, levelDamageBonus, cooldownReductionPercent, passive, Double.NaN);
+    }
 
     /** Every snapshot before U1: not passive. */
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,

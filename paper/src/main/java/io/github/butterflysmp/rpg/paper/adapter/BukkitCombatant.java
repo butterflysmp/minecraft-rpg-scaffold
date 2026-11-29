@@ -157,7 +157,10 @@ public final class BukkitCombatant {
                 // Unclamped; CooldownReduction clamps it where it is read. 0.0 for a mob or an untracked entity.
                 stats.cooldownReductionValue(entity.getUniqueId()),
                 // U1 (the seat, 2026-11-29): passive, read HERE on the body's own thread, for the sides table's area arm.
-                CombatSides.passive(entity, keys));
+                CombatSides.passive(entity, keys),
+                // U4 (the seat, 2026-11-29): the CUSTOM max, read here at the capture; NaN for a body the store does not
+                // track (stats.max throws for one), so Hunger decides nothing on it.
+                stats.tracks(entity.getUniqueId()) ? stats.max(entity.getUniqueId()) : Double.NaN);
     }
 
     /** Dispatches onto the entity's own thread. Never reads the world, never returns state. */

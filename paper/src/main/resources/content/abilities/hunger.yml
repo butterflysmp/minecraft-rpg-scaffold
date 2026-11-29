@@ -1,0 +1,39 @@
+# HUNGER -- an Undead Melee ACTIVE (the seat's U4, 2026-11-29). BEN, verbatim:
+#   "2. Hunger (Undead Melee Active) - Gain 1 soul for every mob with less max health than the caster in a 8 block
+#    range. Those mobs lose 50% of their current health."
+#   "3. ... Hunger costs 40 Mana"     "3. 40 second cooldown"
+#   "4. Make it half of their max health so it can only be done twice"   (to "the same mob feeding a soul forever")
+#
+# AT THE CAST (CastSpec.Devour): every MOB-side, non-passive (U1) body within 8 blocks of his feet whose custom MAX health
+# is STRICTLY LESS than his, both read at the cast. For each, nearest first: he gains 1 soul (capped at his max; no
+# harvesting needed), THEN the body takes 50% of ITS max health as FLAT damage: no defence, no score, no enchant, no crit
+# (the DoT tick's path). It CAN kill, and the kill is credited to him by the engine's one credit, so Reaper or the Soul
+# Knife adds its soul through the existing gain. A body at or above his max health is untouched and gives nothing. At a
+# full bar the damage still lands. So a body is halved by the first cast and killed by the second ("only twice").
+#
+# Chronos reduces the 800-tick cooldown (an ACTIVE slot). cooldown_ticks is a multiple of 4.
+# THE LOOK: hunger_cast (SEAT PLACEHOLDER). The description is a SEAT PLACEHOLDER, OPEN FOR BEN; every number in it is
+# this file's own (HungerContentTest holds each).
+
+id: hunger
+display_name: "<dark_green>Hunger</dark_green>"
+element: undead
+cooldown_ticks: 800
+
+description:
+  - "Feed on every weaker foe within 8 blocks."
+  - "Gain 1 soul from each; each loses 50% of its max health."
+
+cost:
+  resource: mana
+  amount: 40
+
+cast:
+  type: devour
+  radius: 8.0
+  max_health_fraction: 0.5
+  souls_per_body: 1
+  element: undead
+  visual: hunger_cast
+
+on_hit: []

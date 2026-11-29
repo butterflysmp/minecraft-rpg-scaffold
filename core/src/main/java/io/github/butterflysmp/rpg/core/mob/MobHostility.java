@@ -95,6 +95,11 @@ public final class MobHostility {
          */
         CONSUMED_BURST(false, true),
         /**
+         * Hunger's selection ({@code CastSpec.Devour}; the seat's U4, 2026-11-29): "every MOB-side, non-passive body".
+         * SPARED for players (MOB side only), by area (a passive body spared, U1).
+         */
+        DEVOUR(false, true),
+        /**
          * An implosion. Its {@code affects:} setting is the CONTENT's choice of victims and is applied at its site before
          * this table is asked; for what that setting admits, a player's implosion lands on a player, as today.
          */

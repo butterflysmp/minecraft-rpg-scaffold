@@ -348,6 +348,22 @@ public interface CombatWorld {
      */
     void traceNamed(UUID casterId, java.util.function.BiFunction<String, Long, String> line);
 
+    /** A line about a caster and one body: his name, the body's kind (as PLAYERHIT names it), the server tick. */
+    @FunctionalInterface
+    interface NamedPair {
+        String line(String caster, String victim, long tick);
+    }
+
+    /** {@link #traceNamed}'s two-party form (U4's {@code HUNGER soul} and {@code HUNGER take}). Abstract, as it is. */
+    void traceNamed(UUID casterId, UUID victimId, NamedPair line);
+
+    /**
+     * GRANT SOULS (the seat's U4, 2026-11-29; Hunger: "Gain 1 soul for every mob..."): {@code amount} souls to this
+     * player, capped at his max, by the souls service's own gain and store, with no harvesting check. Returns his souls
+     * before and after ({@code after == before} at his max, or when he is not yet seeded). Abstract, so a fake answers.
+     */
+    ResourcePool.Change grantSouls(UUID playerId, int amount);
+
     /** Fire-and-forget presentation hook. Particles, sounds, damage numbers. */
     void present(Vec3 at, String visualId);
 

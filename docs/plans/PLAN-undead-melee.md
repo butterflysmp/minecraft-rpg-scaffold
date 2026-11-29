@@ -235,3 +235,77 @@ gains `CONSUMED_BURST -> false` (it went red, as it is meant to, when the path w
 
 Each restored, `cmp` identical, marker left 0. `MUTU3D`'s text occurs at three sites (3 -> 2), and the 1-line delta
 against the pristine copy is the single-site witness.
+
+## 5. U4: Hunger (PR E)
+
+**Ben:** "Gain 1 soul for every mob with less max health than the caster in a 8 block range. Those mobs lose 50% of
+their current health"; "Hunger costs 40 Mana"; "40 second cooldown"; "Make it half of their max health so it can only
+be done twice".
+
+- **`CastSpec.Devour(radius 8, max_health_fraction 0.5, souls_per_body 1, undead, visual)`**, `type: devour`. At the cast:
+  every body in a sphere of 8 from his feet, not him, alive, admitted by the table on the new `PvpPath.DEVOUR` (MOB side
+  only, spared for players, by area so a passive body is spared), whose custom MAX health is STRICTLY less than his
+  (`Devour.weaker`; NaN either side is no). Nearest first. **Per body, in this order:** his soul
+  (`CombatWorld.grantSouls`, capped, no harvesting), traced `HUNGER soul`; THEN the take, traced `HUNGER take`. One
+  `HUNGER cast` line follows its bodies' lines, because it carries their sum (`gained=`): CC'S CALL on the order.
+- **Max health on the snapshot.** `CombatantSnapshot.maxHealth`, the CUSTOM store's max at the capture
+  (`BukkitCombatant`: `stats.tracks(id) ? stats.max(id) : NaN`; `stats.max` throws for an untracked body). Both maxes are
+  read from snapshots taken at the cast.
+- **THE FLAT DAMAGE, READ, AND NO NEW SEAM.** `/rpg damage` calls `applyDamage(amount, player)`, whose defaults are
+  `CritState.NORMAL` and `DefenseRule.APPLIES` (defence applies). The DoT tick (`EntityScorchSink`) calls
+  `applyDamage(amount, applier, CritState.NORMAL, DefenseRule.BYPASSED, element, HitAccrual.inert())`. **Hunger uses the
+  DoT tick's existing call**, directly on the body's handle, not through the applier: no crit, no defence, no score, no
+  enchant, no accrual, no behavioural hit, no PLAYERHIT line. The damage request is UNCHANGED, so there is no shared
+  damage code for the seat to review here. The source id is his, so the engine's one credit makes a kill his; Reaper's
+  or the Soul Knife's soul follows by the existing gain (it lands a tick later: `applyDamage` dispatches to the body's
+  thread, READ in `RpgCommand`'s damage reply).
+- **The soul, through the souls service.** A new abstract port `CombatWorld.grantSouls`. Paper reaches `SoulsService`
+  through a late-bound `SoulSink` on `AdapterContext` (the `AttackSink.Late` pattern), bound at enable to the new
+  `SoulsService.grant`: the same `pool.gain` and `store` a kill takes, no harvesting check, nothing for an unseeded
+  player. **For the seat: this is the one new caller of the souls store.** The store and the profile code are unchanged.
+- **Ruled numbers:** mana 40, cooldown 800 (a multiple of 4; ACTIVE, so Chronos reduces it).
+
+### READ: who Hunger reaches, by health
+
+- **A player's max at level 1: 100** (`CombatantStats.DEFAULT_PLAYER_BASE` 100 + `LevelBonus.maxHealth(1)` = 0). At level
+  50: 100 + 5 x 48 + 10 = **350**. Gear adds to it (Vigor, health armor).
+- **A vanilla mob's custom max = vanilla max x 5 x GS/100** (`MobScaling.maxHealth`: `VANILLA_FACTOR` 5, a hostile's GS
+  over 100). Vanilla MAX_HEALTH READ with javap on the pinned 26.1.2 server jar (`createAttributes`):
+
+  | kind | vanilla | custom at GS 100 | reached at level 1 (max 100)? |
+  |---|---|---|---|
+  | silverfish, endermite | 8.0 | 40 | yes |
+  | cave spider | 12.0 (`createCaveSpider`) | 60 | yes |
+  | spider, piglin | 16.0 | 80 | yes |
+  | zombie, skeleton, creeper, blaze | none set: the attribute default **20.0** (READ, `Attributes.MAX_HEALTH`'s `RangedAttribute`; that these kinds take it is INFERRED) | 100 | **NO: equal is untouched** |
+  | witch | 26.0 | 130 | no |
+  | enderman | 40.0 | 200 | no |
+
+  A hostile mob's GS moves its max (above 100 GS a spider passes 100 at GS 125). Our custom mobs (READ, `max_health:`):
+  skreel 120, withered_mount 160, phalanx 240, knell 360, dark_mage 6000, ender_dragon 20000, each x GS/100. **So at
+  level 1 and GS 100 Hunger reaches spiders, cave spiders, piglins, silverfish and endermites, and not the zombie.**
+  Executed nowhere but this arithmetic: the products are 5 x the READ figures.
+
+### Tests and mutations
+
+`HungerTest` (core, 8): a weaker body loses half ITS max and he gains 1; the take is flat (a crit, enchants and a score
+staged on the caster, and none reaches it), defence bypassed, inert, credited to him; a second cast kills it; equal and
+above untouched, nothing gained; passive, player, summon, out of reach and the box corner spared; at a full bar the
+damage still lands and the gain is capped; the lines' order; NaN is never weaker. `HungerContentTest` (paper, 3).
+`SoulsServiceTest` gains the grant row. `SoulsWiringSignatureTest` gains the bind, the port's body and the snapshot's max
+read. `MobHostilityTableTest`'s per-path pin gains `DEVOUR -> false`. `CombatSidesPassiveTest`'s needle now ends in a
+comma (maxHealth follows it).
+
+| id | the change | red |
+|---|---|---|
+| `MUTU4A` | `<=` for `<` | `strictly less: equal is untouched ==> expected: <100.0> but was: <50.0>` |
+| `MUTU4B` | `DefenseRule.APPLIES` | `no defence ==> expected: <true> but was: <false>` |
+| `MUTU4C` | grant 0 souls | `expected: <1.0> but was: <0.0>` and the lines row |
+| `MUTU4D` | halve the CASTER's max | `exactly half of 60, nothing scaled ==> expected: <30.0> but was: <10.0>` |
+| `MUTU4E` | the bind removed | `aCastsSoulsReachTheServiceThroughTheBoundSink expected: <1> but was: <0>` |
+| `MUTU4F` | `grant`'s seed check `if (false)` | `not seeded yet: nothing ==> expected: <Change[before=0.0, after=0.0]> but was: <Change[before=0.0, after=1.0]>` |
+
+**Two defects in the mutation pass, both caught:** the first `MUTU4F` was MISPLACED (the needle occurs twice; it hit
+`reconcile`'s seed check at line 76, not `grant`'s), so its reds were discarded; at `grant`'s line the suite stayed
+**GREEN**, because the row was HOLLOW: an unseeded player also has max 0, so the cap answered `(0, 0)` either way. The
+row was restaged with the profile still loading (max 30, unseeded) and then reddened as above.

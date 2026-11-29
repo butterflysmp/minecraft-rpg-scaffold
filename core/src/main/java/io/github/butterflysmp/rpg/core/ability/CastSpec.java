@@ -8,6 +8,43 @@ import java.util.List;
 public sealed interface CastSpec {
 
     /**
+     * DEVOUR THE WEAKER (Hunger, the seat's U4, 2026-11-29). BEN: "Gain 1 soul for every mob with less max health than the
+     * caster in a 8 block range. Those mobs lose 50% of their current health"; then "Make it half of their max health so
+     * it can only be done twice".
+     *
+     * <p>At the cast, every body within {@code radius} (a sphere from his feet) that the table admits on
+     * {@code PvpPath.DEVOUR} (MOB side, not passive) and whose custom MAX health is STRICTLY LESS than his, both read at
+     * the cast. For each, in order of distance: he gains {@code soulsPerBody} souls (capped at his max; no harvesting
+     * needed), THEN the body takes {@code maxHealthFraction} of ITS max health as FLAT damage: no defence, no score, no
+     * enchant, no crit (the DoT tick's path, {@code DefenseRule.BYPASSED}, {@code HitAccrual.inert()}). It can kill; the
+     * kill is credited to him by the engine's one credit. A body at or above his max is untouched and gives nothing.
+     */
+    record Devour(double radius, double maxHealthFraction, int soulsPerBody, String element, String visual)
+            implements CastSpec {
+
+        public Devour {
+            if (!(radius > 0) || Double.isInfinite(radius)) {
+                throw new IllegalArgumentException("a devour's radius must be above 0, was " + radius);
+            }
+            if (!(maxHealthFraction > 0 && maxHealthFraction <= 1)) {
+                throw new IllegalArgumentException("a devour's max_health_fraction must be in (0, 1], was " + maxHealthFraction);
+            }
+            if (soulsPerBody < 0) throw new IllegalArgumentException("a devour's souls_per_body must be 0 or more");
+            if (element == null || element.isBlank()) throw new IllegalArgumentException("a devour needs an element");
+        }
+
+        /** Is this body the caster's to devour? Strictly less max health; a NaN on either side (untracked) is no. */
+        public static boolean weaker(double bodyMax, double casterMax) {
+            return bodyMax < casterMax;
+        }
+
+        /** The flat amount a body of this max takes. */
+        public double take(double bodyMax) {
+            return maxHealthFraction * bodyMax;
+        }
+    }
+
+    /**
      * ONE BURST PRICED BY WHAT THE COST CONSUMED (Harvester, the seat's U3, 2026-11-29). BEN: "Consumes all souls and deals
      * massive damage based on how many souls are consumed in an explosion (Radius is also dependent on Souls consumed)";
      * "30 Damage per soul, Radius 8 Plus + 1 Per 30 souls". Read with a cost of {@code all}: N is
@@ -1044,6 +1081,7 @@ public sealed interface CastSpec {
             case Summon ignored -> 0;
             case DirectSummon ignored -> 0;   // an order, never in flight
             case ConsumedBurst ignored -> 0;  // one burst at the cast, nothing in flight (U3)
+            case Devour ignored -> 0;         // one selection at the cast, nothing in flight (U4)
         };
     }
 }

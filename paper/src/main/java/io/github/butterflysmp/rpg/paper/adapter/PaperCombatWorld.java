@@ -716,6 +716,24 @@ public final class PaperCombatWorld implements CombatWorld {
         ctx.log().info(line.apply(p == null ? casterId.toString() : p.getName(), (long) org.bukkit.Bukkit.getCurrentTick()));
     }
 
+    /** U4: the two-party form. The body is named as PLAYERHIT names it: its type, "?" off this region, "gone". */
+    @Override
+    public void traceNamed(java.util.UUID casterId, java.util.UUID victimId,
+                           io.github.butterflysmp.rpg.core.combat.CombatWorld.NamedPair line) {
+        if (!ctx.mobTrace().getAsBoolean()) return;
+        org.bukkit.entity.Player p = org.bukkit.Bukkit.getPlayer(casterId);
+        Entity target = world.getEntity(victimId);
+        String type = target == null ? "gone"
+                : Bukkit.isOwnedByCurrentRegion(target) ? target.getType().key().value() : "?";
+        ctx.log().info(line.line(p == null ? casterId.toString() : p.getName(), type, Bukkit.getCurrentTick()));
+    }
+
+    /** U4: through the souls service's own gain and store (SoulSink, bound at enable). */
+    @Override
+    public io.github.butterflysmp.rpg.core.combat.ResourcePool.Change grantSouls(java.util.UUID playerId, int amount) {
+        return ctx.souls().grant(playerId, amount);
+    }
+
     /**
      * The project's only spawned entity: a thrown ember. A real Item launched from the caster
      * with {@code velocity}; vanilla physics flies and lands it, so it arcs, bounces, and rolls

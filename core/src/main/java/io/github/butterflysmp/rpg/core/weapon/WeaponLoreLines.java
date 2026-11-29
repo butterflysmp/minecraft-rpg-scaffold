@@ -384,6 +384,7 @@ public final class WeaponLoreLines {
             case CastSpec.Summon ignored -> 1;   // one summon per press (its on_hit is the summon's own hits, PR 4)
             case CastSpec.DirectSummon ignored -> 1;   // one order per press
             case CastSpec.ConsumedBurst ignored -> 1;  // one burst per press (U3)
+            case CastSpec.Devour ignored -> 1;         // one selection per press (U4)
         };
     }
 
