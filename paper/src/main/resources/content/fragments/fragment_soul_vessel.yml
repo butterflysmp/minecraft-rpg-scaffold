@@ -1,0 +1,18 @@
+# SOUL VESSEL (the seat's U2, 2026-11-29). BEN, verbatim: "4. Yes, Being Undead should give you 1 Soul Harvesting and 20
+# max Souls. Actually make these both Fragments"; to the name "Soul Vessel", "That's fine"; and "6. Yes" to "as fragments
+# nothing about souls is automatic and this replaces 'Undead players have 20 base'". So the undead element's base of 20 is
+# DELETED (core.souls.Souls) and this fragment is where 20 max souls comes from.
+#
+# A STAT fragment (PLAN-build-system.md section 2.3): POSITIVE-ONLY (ruling 21), FLAT. max_souls is whole souls on a base
+# of 0, merged with Soul Bank's pieces into the ONE max-souls reconcile (PlayerHealthSystem). Unslotting it with souls
+# above the new max lowers them to it, once (SoulsTransition's clamp; Ben's ruling A).
+#
+# OFFERED ONLY BY THE UNDEAD MELEE CELL (builds/melee_undead.yml, U6).
+# SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN: the icon and the description. The name and the number are Ben's.
+# The id of this fragment is its filename: fragment_soul_vessel.
+
+display_name: "<dark_green>Soul Vessel</dark_green>"
+icon: soul_lantern
+description: ["Hold up to 20 more souls."]
+modifiers:
+  max_souls: 20

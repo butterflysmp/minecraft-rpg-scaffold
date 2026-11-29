@@ -70,14 +70,19 @@ class SoulsWiringSignatureTest {
                 "ONE notion of killer");
     }
 
-    /** S2, S3: one souls reconcile per pass, fed the element's base and the main hand's weapon, broken or not. */
+    /**
+     * S2, S3 and U2: one souls reconcile per pass, fed Soul Bank and Soul Vessel for the max, and the main hand's weapon
+     * (broken or not) and Reaper for harvesting. No element base (U2 deleted it).
+     */
     @Test
     void theLoopReconcilesSoulsOnce() throws IOException {
         List<String> c = code(Path.of("health", "PlayerHealthSystem.java"));
         assertEquals(1, count(c, "souls.reconcile(id, player.getName(),"));
-        assertEquals(1, count(c, "io.github.butterflysmp.rpg.core.souls.Souls.elementBaseSources(element),"));
+        assertEquals(0, count(c, "elementBaseSources"));
+        assertEquals(1, count(c, "fromFragments.sources(AccessoryStat.MAX_SOULS)),"));
+        assertEquals(1, count(c, "fromFragments.sources(AccessoryStat.SOUL_HARVESTING)));"));
         assertEquals(1, count(c, "io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken("));
-        assertEquals(1, count(c, "player.getInventory().getItemInMainHand())));"));
+        assertEquals(1, count(c, "player.getInventory().getItemInMainHand())),"));
     }
 
     /** S10: dev servers only, gated as mining is; and S1: the mana refill clears mana ALONE. */

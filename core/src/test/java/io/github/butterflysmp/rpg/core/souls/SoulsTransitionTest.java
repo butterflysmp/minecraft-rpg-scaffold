@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * decision, and S4's victim rules.
  *
  * <p>Built on real objects, wired as {@code RpgPlugin} wires them: the pool's souls ceiling IS the max-souls stat.
- * Staged values never collide: bank III 30, bank I 10, the element base 20, souls 25 / 7.
+ * Staged values never collide: bank III 30, bank I 10, Soul Vessel 20 (U2), souls 25 / 7.
  */
 class SoulsTransitionTest {
 
@@ -54,7 +54,7 @@ class SoulsTransitionTest {
 
     /** S2: base 0 for a non-undead player, the bank adds, two pieces sum; the stat IS the pool's ceiling. */
     @Test
-    void maxSouls_isTheElementBasePlusEveryModifier() {
+    void maxSouls_isTheSumOfEveryModifier() {
         Rig r = new Rig();
         r.pass(Map.of(), Map.of());
         assertEquals(0.0, r.pool.max(HIM, Souls.RESOURCE), "no element, no bank: 0");
@@ -63,10 +63,83 @@ class SoulsTransitionTest {
         Map<String, Double> two = Map.of("soulbank:CHEST", 30.0, "soulbank:HEAD", 10.0);
         r.pass(two, Map.of());
         assertEquals(40.0, r.pool.max(HIM, Souls.RESOURCE), "two pieces sum");
-        Map<String, Double> undeadAndBank = new java.util.HashMap<>(Souls.elementBaseSources("undead"));
-        undeadAndBank.putAll(BANK_I);
-        r.pass(undeadAndBank, Map.of());
-        assertEquals(30.0, r.pool.max(HIM, Souls.RESOURCE), "undead 20 + bank I 10");
+        Map<String, Double> vesselAndBank = new java.util.HashMap<>(vessel().sources(
+                io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_SOULS));
+        vesselAndBank.putAll(BANK_I);
+        r.pass(vesselAndBank, Map.of());
+        assertEquals(30.0, r.pool.max(HIM, Souls.RESOURCE), "Soul Vessel 20 + bank I 10 (U2: it was the undead base)");
+    }
+
+    // --- U2 (the seat, 2026-11-29): the two FRAGMENTS replace the undead base; no element gives souls ---
+
+    private static io.github.butterflysmp.rpg.core.build.FragmentDefinition fragment(String id,
+            io.github.butterflysmp.rpg.core.accessory.AccessoryStat stat, double amount) {
+        return new io.github.butterflysmp.rpg.core.build.FragmentDefinition(id, id, "soul_lantern", java.util.List.of(),
+                Map.of(stat, amount));
+    }
+
+    private static final io.github.butterflysmp.rpg.core.build.FragmentDefinition SOUL_VESSEL =
+            fragment("fragment_soul_vessel", io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_SOULS, 20);
+    private static final io.github.butterflysmp.rpg.core.build.FragmentDefinition REAPER =
+            fragment("fragment_reaper", io.github.butterflysmp.rpg.core.accessory.AccessoryStat.SOUL_HARVESTING, 1);
+
+    /** The four slots holding these fragments, the rest empty, through the real contributions. */
+    private static io.github.butterflysmp.rpg.core.build.FragmentContributions slots(
+            io.github.butterflysmp.rpg.core.build.FragmentDefinition... in) {
+        java.util.List<io.github.butterflysmp.rpg.core.build.FragmentDefinition> four = new java.util.ArrayList<>(
+                java.util.Arrays.asList(new io.github.butterflysmp.rpg.core.build.FragmentDefinition[4]));
+        for (int i = 0; i < in.length; i++) four.set(i, in[i]);
+        return io.github.butterflysmp.rpg.core.build.FragmentContributions.of(four);
+    }
+
+    private static io.github.butterflysmp.rpg.core.build.FragmentContributions vessel() {
+        return slots(SOUL_VESSEL);
+    }
+
+    /** The loop's two maps for a player holding nothing that gives souls, beside these fragments (the loop's merge). */
+    private static Optional<SoulsTransition.Clamp> passWith(Rig r, Map<String, Double> bank, Map<String, Double> held,
+                                                             io.github.butterflysmp.rpg.core.build.FragmentContributions f) {
+        return r.pass(io.github.butterflysmp.rpg.core.accessory.AccessoryContributions.merged(bank,
+                        f.sources(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_SOULS)),
+                io.github.butterflysmp.rpg.core.accessory.AccessoryContributions.merged(held,
+                        f.sources(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.SOUL_HARVESTING)));
+    }
+
+    /** U2: no fragment, no bank, no soul weapon: max 0 and harvesting 0, WHATEVER his element (no input names it). */
+    @Test
+    void noFragment_maxZeroAndHarvestingZero() {
+        Rig r = new Rig();
+        passWith(r, Map.of(), Map.of(), slots());
+        assertEquals(0.0, r.pool.max(HIM, Souls.RESOURCE));
+        assertEquals(0.0, r.stats.soulHarvestingValue(HIM));
+    }
+
+    /** U2: Soul Vessel gives max 20; Reaper gives harvesting 1, so a kill with an iron sword gains 1; both sum with gear. */
+    @Test
+    void soulVesselIsTwentyMax_reaperIsOneHarvesting_andBothSum() {
+        Rig r = new Rig();
+        passWith(r, Map.of(), Map.of(), slots(SOUL_VESSEL, REAPER));
+        assertEquals(20.0, r.pool.max(HIM, Souls.RESOURCE));
+        assertEquals(1.0, r.stats.soulHarvestingValue(HIM));
+        SoulGain.Result gain = SoulGain.apply(r.pool, HIM, r.stats.soulHarvestingValue(HIM));
+        assertEquals(0.0, gain.before());
+        assertEquals(1.0, gain.after(), "Reaper alone, an iron sword in hand: one kill gains 1");
+        // with the Soul Knife (+1, the weapon's key) the stat sums: 2 a kill
+        passWith(r, BANK_III, KNIFE, slots(SOUL_VESSEL, REAPER));
+        assertEquals(50.0, r.pool.max(HIM, Souls.RESOURCE), "bank III 30 + Soul Vessel 20");
+        assertEquals(2.0, r.stats.soulHarvestingValue(HIM), "the Soul Knife 1 + Reaper 1");
+        assertEquals(3.0, SoulGain.apply(r.pool, HIM, r.stats.soulHarvestingValue(HIM)).after(), "1 + 2");
+    }
+
+    /** U2 and Ben's ruling A: unslotting Soul Vessel with souls held lowers them to the new max, once (the clamp). */
+    @Test
+    void unslottingSoulVessel_clampsHisSouls() {
+        Rig r = new Rig();
+        passWith(r, BANK_I, Map.of(), vessel());
+        r.pool.setCurrent(HIM, Souls.RESOURCE, 25);
+        assertEquals(25.0, r.souls());
+        assertEquals(Optional.of(new SoulsTransition.Clamp(25, 10, 10)), passWith(r, BANK_I, Map.of(), slots()));
+        assertEquals(10.0, r.souls());
     }
 
     /** S2, THE CLAMP: 25 at max 30, the bank to I (max 10): lowered to 10, one Clamp(25, 10, 10). The next pass: none. */

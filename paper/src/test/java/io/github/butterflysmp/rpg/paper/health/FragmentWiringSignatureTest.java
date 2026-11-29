@@ -30,11 +30,17 @@ class FragmentWiringSignatureTest {
             AccessoryStat.MANA_REGEN, AccessoryStat.CRIT_CHANCE, AccessoryStat.CRIT_DAMAGE,
             AccessoryStat.HEALTH_REGEN, AccessoryStat.DEFENSE);
 
+    /**
+     * U2 (2026-11-29): the souls pair, FRAGMENTS ONLY (an accessory carrying either is refused at load), so there is no
+     * accessory map to sit beside. Each is read ONCE, merged into the one souls reconcile with its gear source.
+     */
+    private static final List<AccessoryStat> FRAGMENT_ONLY = List.of(AccessoryStat.MAX_SOULS, AccessoryStat.SOUL_HARVESTING);
+
     @Test
     void everyMergePointCarriesTheFragmentsBesideTheAccessories() throws IOException {
         List<String> lines = Files.readAllLines(HEALTH, StandardCharsets.UTF_8);
         assertTrue(lines.size() > 300, "the scan must have read the file, read " + lines.size());
-        assertEquals(AccessoryStat.values().length - 1, MERGED.size(), "every stat but class_damage");
+        assertEquals(AccessoryStat.values().length - 1, MERGED.size() + FRAGMENT_ONLY.size(), "every stat but class_damage");
 
         int fragmentReads = 0;
         for (AccessoryStat stat : MERGED) {
@@ -52,8 +58,14 @@ class FragmentWiringSignatureTest {
                     stat + ": the fragments' map must be merged in the SAME call as the accessories' -- line "
                             + (site + 1) + ": " + lines.get(site).strip());
         }
+        for (AccessoryStat stat : FRAGMENT_ONLY) {
+            String fragments = "fromFragments.sources(AccessoryStat." + stat.name() + ")";
+            assertEquals(1, lines.stream().filter(l -> l.contains(fragments)).count(), stat + ": read once");
+            assertEquals(0, lines.stream().filter(l -> l.contains("fromAccessories.sources(AccessoryStat." + stat.name()))
+                    .count(), stat + ": no accessory source");
+        }
         for (String line : lines) if (line.contains("fromFragments.sources(")) fragmentReads++;
-        assertEquals(MERGED.size(), fragmentReads,
+        assertEquals(MERGED.size() + FRAGMENT_ONLY.size(), fragmentReads,
                 "exactly one fragment read per merged stat: a second read is a second reconcile's input");
     }
 }

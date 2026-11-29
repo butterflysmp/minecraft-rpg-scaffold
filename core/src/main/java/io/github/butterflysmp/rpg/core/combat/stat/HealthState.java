@@ -208,8 +208,8 @@ public final class HealthState {
     private final Stat cooldownReduction = new Stat(0.0);
 
     /**
-     * S2 (the seat, 2026-11-28): MAX SOULS, base 0.0 for every combatant. Its sources are all named modifiers: the Undead
-     * element's base 20 (key {@code element:undead}, {@code Souls.elementBaseSources}) and every Soul Bank piece. Whole
+     * S2 (the seat, 2026-11-28): MAX SOULS, base 0.0 for every combatant. Its sources are all named modifiers: every Soul
+     * Bank piece and a slotted Soul Vessel (U2, 2026-11-29: the Undead element's base 20 is deleted). Whole
      * numbers. The CURRENT lives in {@code ResourcePool} under {@code "souls"}, so the max-change transition is
      * {@code SoulsTransition}'s, never a clamp here.
      */

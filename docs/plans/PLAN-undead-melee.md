@@ -129,3 +129,44 @@ Tome's second clause, `keys.mobId`), and **not targeting a player** at the captu
   behavioural witness). Restored identical.
 - **A signature row moved:** `ChronosModifierItemsTest.theSnapshotCarriesTheStat` anchored on the snapshot's closing
   `));`, which the new last argument moved; its needle now ends `),`. Found by the full suite, red before the fix.
+
+## 3. U2: the two fragments, and the undead base deleted (PR C)
+
+**Ben:** "Actually make these both Fragments"; "6. Yes" (nothing about souls is automatic; this replaces the undead
+base); "That's fine Change Reaping to Reaper".
+
+- `fragment_soul_vessel.yml`: "Soul Vessel", `max_souls: 20`. `fragment_reaper.yml`: "Reaper", `soul_harvesting: 1`.
+  Both in `dark_green` (the undead element's colour, READ `elements/undead.yml`). **SEAT PLACEHOLDER, OPEN FOR BEN:**
+  icons (`soul_lantern`, `iron_hoe`) and descriptions. Offered by no pool in this PR; U6 offers them.
+- **The allowed stats.** `AccessoryStat` gains `MAX_SOULS` and `SOUL_HARVESTING` (the fragment loader's tokens ARE
+  that enum's). Positive-only holds by `FragmentDefinition`, unchanged. **CC'S CALL: the ACCESSORY loader refuses both**
+  by name ("only a fragment may carry"): no reconcile merges an accessory's souls, and the brief widened the fragment
+  loader only. `LevelBonus` grants neither (0.0). `AccessoryLoreLines` prints them as the sheet's labels: `+20 Max Souls`,
+  `+1 Soul Harvesting` (what the Build screen's fragment icon and the fragment sheet show).
+- **The wiring.** `PlayerHealthSystem`'s ONE souls reconcile: max = Soul Bank merged with the fragments' `MAX_SOULS`;
+  harvesting = the held weapon's merged with the fragments' `SOUL_HARVESTING`. So with Reaper, any credited kill gains
+  1 whatever he holds; with the Soul Knife too, 2 (`SoulGain` floors and caps, unchanged). Unslotting Soul Vessel lowers
+  the max and `SoulsTransition`'s clamp writes it once (Ben's ruling A, unchanged code).
+- **THE ELEMENT BASE IS DELETED**, not left dormant: `Souls.UNDEAD`, `UNDEAD_BASE`, `ELEMENT_SOURCE` and
+  `elementBaseSources` are gone, with the profile-element read in the loop. `grep -rn "elementBaseSources\|ELEMENT_SOURCE\|UNDEAD_BASE" core/src/main paper/src/main`
+  prints nothing. Four javadocs that described it are rewritten (`Souls`, `HealthState`, `SoulBankModifierItems`,
+  `SoulsService`).
+- **Its tests, replaced:** `SoulsPoolTest`'s element row is deleted (a comment names the replacements);
+  `SoulsTransitionTest` gains `noFragment_maxZeroAndHarvestingZero`, `soulVesselIsTwentyMax_reaperIsOneHarvesting_andBothSum`
+  and `unslottingSoulVessel_clampsHisSouls`, on the real `FragmentContributions`; the two paper signature rows read the
+  fragments' merge and assert no element base; `SoulBankModifierItemsTest`'s key-disjointness row now checks the
+  fragment slots' keys.
+- **A guard extended, not loosened:** `FragmentWiringSignatureTest` counted every `AccessoryStat` and expected an
+  accessory map beside each fragment read. The souls pair is a named `FRAGMENT_ONLY` list: each read once, no accessory
+  source. Found red by the full suite (`expected: <9> but was: <7>`).
+
+### Mutations
+
+| id | the change | red |
+|---|---|---|
+| `MUTU2A` | the loop drops Reaper's map (`Map.of()`) | `SoulsWiringSignatureTest.theLoopReconcilesSoulsOnce expected: <1> but was: <0>` |
+| `MUTU2B` | the accessory refusal `if (false)` | `theSoulsStatsAreRefusedOnAnAccessory: jar must not load` |
+| `MUTU2C` | `max_souls: 2` in the shipped file | `expected: <{MAX_SOULS=20.0}> but was: <{MAX_SOULS=2.0}>` |
+| `MUTU2D` | `sourceValue(MAX_SOULS)` -> 0.0 | three `SoulsTransitionTest` rows, e.g. `expected: <20.0> but was: <0.0>` |
+
+Each: marker 1, original 0, 1 line changed against the pristine copy, restored `cmp` identical, marker left 0.

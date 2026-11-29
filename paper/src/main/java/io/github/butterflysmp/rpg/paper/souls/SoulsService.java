@@ -67,8 +67,9 @@ public final class SoulsService {
      * ONE PASS of the reconcile loop for his souls: both stats converged (S2, S3), the max-fell clamp written and traced,
      * then, if he is not yet seeded and his profile has loaded, the seed.
      *
-     * @param desiredMax       his element's base ({@code Souls.elementBaseSources}) merged with every worn Soul Bank piece
-     * @param desiredHarvesting the main hand's weapon ({@code HeldWeaponSouls.sources})
+     * @param desiredMax       every worn Soul Bank piece merged with the slotted fragments' MAX_SOULS (U2)
+     * @param desiredHarvesting the main hand's weapon ({@code HeldWeaponSouls.sources}) merged with the fragments'
+     *                          SOUL_HARVESTING (U2)
      */
     public void reconcile(UUID id, String name, Map<String, Double> desiredMax, Map<String, Double> desiredHarvesting) {
         Optional<SoulsTransition.Clamp> clamp = SoulsTransition.reconcile(stats, pool, id, desiredMax, desiredHarvesting);

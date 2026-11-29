@@ -51,7 +51,7 @@ public final class AccessoryLoreLines {
             case HEALTH_REGEN, MANA_REGEN ->
                     sign + StatsSheetLines.perFiveSecondsBonus(Math.abs(amount)) + " " + stat.label();
             case CLASS_DAMAGE -> sign + plain(magnitude) + " " + classLabel + " " + stat.label();
-            case MAX_HEALTH, MAX_MANA, DEFENSE -> sign + plain(magnitude) + " " + stat.label();
+            case MAX_HEALTH, MAX_MANA, DEFENSE, MAX_SOULS, SOUL_HARVESTING -> sign + plain(magnitude) + " " + stat.label();
         };
     }
 

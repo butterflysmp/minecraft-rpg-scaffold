@@ -1,0 +1,17 @@
+# REAPER (the seat's U2, 2026-11-29). BEN, verbatim: "4. Yes, Being Undead should give you 1 Soul Harvesting and 20 max
+# Souls. Actually make these both Fragments"; and "7. That's fine Change Reaping to Reaper".
+#
+# A STAT fragment (PLAN-build-system.md section 2.3): POSITIVE-ONLY (ruling 21), FLAT. soul_harvesting is summed with the
+# held weapon's (the Soul Knife's +1) into the ONE soul-harvesting reconcile (PlayerHealthSystem), so with Reaper slotted
+# any kill the engine credits to him gains floor(1) = 1 soul whatever he holds, and with the Soul Knife in hand 2
+# (SoulGain floors and caps at his max). Max souls is 0 without Soul Vessel or Soul Bank, so Reaper alone gains nothing.
+#
+# OFFERED ONLY BY THE UNDEAD MELEE CELL (builds/melee_undead.yml, U6).
+# SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN: the icon and the description. The name and the number are Ben's.
+# The id of this fragment is its filename: fragment_reaper.
+
+display_name: "<dark_green>Reaper</dark_green>"
+icon: iron_hoe
+description: ["Every kill harvests a soul."]
+modifiers:
+  soul_harvesting: 1

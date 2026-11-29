@@ -173,6 +173,14 @@ class AccessoryLoaderTest {
         assertRefused(load("big", UNIVERSAL + "modifiers:\n  quiver_size: 2\n"), "big", "unknown stat");
     }
 
+    /** U2 (2026-11-29): the souls pair is a FRAGMENT's; an accessory carrying either is refused by name. */
+    @Test
+    void theSoulsStatsAreRefusedOnAnAccessory() throws IOException {
+        assertRefused(load("jar", UNIVERSAL + "modifiers:\n  max_souls: 20\n"), "jar", "only a fragment may carry");
+        assertRefused(load("scythe", UNIVERSAL + "modifiers:\n  soul_harvesting: 1\n"), "scythe",
+                "only a fragment may carry");
+    }
+
     @Test
     void aModifierThatIsNotANumberIsRefused() throws IOException {
         assertRefused(load("word", UNIVERSAL + "modifiers:\n  defense: lots\n"), "word", "not a number");

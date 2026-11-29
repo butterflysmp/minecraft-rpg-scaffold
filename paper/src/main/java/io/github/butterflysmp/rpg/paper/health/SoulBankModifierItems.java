@@ -23,8 +23,8 @@ import java.util.Map;
  *
  * <h2>It does NOT reconcile on its own</h2>
  *
- * Max souls has a second source, his element's base, and {@code ModifierReconciler} removes every source absent from the
- * map it is handed. So this map is MERGED with {@code Souls.elementBaseSources} into the one max-souls reconcile
+ * Max souls has a second source, the slotted fragments' Soul Vessel (U2; it was the undead element's base, deleted),
+ * and {@code ModifierReconciler} removes every source absent from the map it is handed. So this map is MERGED with the fragments' MAX_SOULS sources into the one max-souls reconcile
  * ({@code PlayerHealthSystem} -> {@code SoulsService.reconcile}), never a call of its own.
  */
 public final class SoulBankModifierItems {
