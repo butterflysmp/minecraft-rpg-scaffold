@@ -1,5 +1,7 @@
 package io.github.butterflysmp.rpg.core.combat;
 
+import io.github.butterflysmp.rpg.core.ability.ResourceCost;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -157,7 +159,7 @@ public final class ResourcePool {
         Map<String, Entry> owned = pools.get(owner);
         Entry entry = owned == null ? null : owned.get(resourceId);
         double ceiling = max.maxFor(owner, resourceId);
-        return entry == null ? ceiling : regenerated(entry, ceiling, regen.regenFor(owner, resourceId));
+        return entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, regen.regenFor(owner, resourceId));
     }
 
     /**
@@ -239,14 +241,96 @@ public final class ResourcePool {
         // that fits 2 -- verified, not theoretical.
         boolean[] consumed = {false};
         owned.compute(resourceId, (id, entry) -> {
-            double available = entry == null ? ceiling : regenerated(entry, ceiling, ratePerTick);
+            double available = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick);
             if (available < amount) {
-                return entry; // untouched; null stays absent, which reads as full
+                return entry; // untouched; null stays absent, which reads as full (as EMPTY for souls)
             }
             consumed[0] = true;
             return new Entry(available - amount, currentTick.getAsLong());
         });
         return consumed[0];
+    }
+
+    /**
+     * WHAT AN OWNER WITH NO ENTRY READS (the seat's S1, 2026-11-28). Mana's absent owner is FULL (the pool stores a spent
+     * amount, so dropping the entry is a refill). <b>A resource that {@link #startsEmpty} reads 0</b>: a player's souls
+     * start at 0, and "absent" is 0, never the max. The two reads of an absent entry ({@link #current} and
+     * {@link #tryConsume}'s) both come here, so "starts full" is not representable for souls by any route.
+     */
+    private static double absentValue(String resourceId, double ceiling) {
+        return startsEmpty(resourceId) ? 0.0 : ceiling;
+    }
+
+    /**
+     * Does this resource start EMPTY rather than full? True for {@link ResourceCost#SOULS} and nothing else. A fixed rule,
+     * not a constructor option, so no construction of the pool can make souls start full (S1).
+     */
+    public static boolean startsEmpty(String resourceId) {
+        return ResourceCost.SOULS.equals(resourceId);
+    }
+
+    /** What {@link #gain} or {@link #clampToCeiling} did: the value before and after. */
+    public record Change(double before, double after) {}
+
+    /**
+     * Add {@code amount} to this owner's resource, capped at their ceiling, as one atomic step (two kills on two threads
+     * cannot both read the same "before"). At the ceiling, or a ceiling of 0, nothing moves: {@code after == before}.
+     * A non-positive or non-finite amount moves nothing. The souls gain (S4) is its one caller.
+     */
+    public Change gain(UUID owner, String resourceId, double amount) {
+        double ceiling = max.maxFor(owner, resourceId);
+        double ratePerTick = regen.regenFor(owner, resourceId);
+        Map<String, Entry> owned = pools.computeIfAbsent(owner, id -> new ConcurrentHashMap<>());
+        double[] seen = new double[2];
+        owned.compute(resourceId, (id, entry) -> {
+            double before = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick);
+            double after = Double.isFinite(amount) && amount > 0 ? Math.max(before, Math.min(ceiling, before + amount)) : before;
+            seen[0] = before;
+            seen[1] = after;
+            if (after == before) return entry;   // nothing moved: an absent entry stays absent
+            return new Entry(after, currentTick.getAsLong());
+        });
+        return new Change(seen[0], seen[1]);
+    }
+
+    /**
+     * The amount last WRITTEN for this owner's resource, with no regeneration and NO CEILING applied; empty when there
+     * is no entry. For souls (rate 0) it is his souls whatever the ceiling reads this tick, which is what the save reads
+     * ({@code SoulsService}): on quit and on respawn the stats can be cleared or fresh for a pass, so {@link #current}
+     * reads {@code min(0, stored)} = 0, and saving THAT would erase souls he still has.
+     */
+    public java.util.OptionalDouble stored(UUID owner, String resourceId) {
+        Map<String, Entry> owned = pools.get(owner);
+        Entry entry = owned == null ? null : owned.get(resourceId);
+        return entry == null ? java.util.OptionalDouble.empty() : java.util.OptionalDouble.of(entry.amount());
+    }
+
+    /**
+     * THE MAX-FELL CLAMP, WRITTEN (the seat's S2, 2026-11-28): if the STORED amount is above the owner's ceiling now,
+     * write the ceiling, once, and say so; otherwise touch nothing. Compared against the stored amount, not the read,
+     * because the read is already {@code min(ceiling, stored)} and cannot show that a clamp is owed. Atomic.
+     */
+    public java.util.Optional<Change> clampToCeiling(UUID owner, String resourceId) {
+        double ceiling = max.maxFor(owner, resourceId);
+        Map<String, Entry> owned = pools.get(owner);
+        if (owned == null) return java.util.Optional.empty();
+        double[] seen = {Double.NaN, Double.NaN};
+        owned.computeIfPresent(resourceId, (id, entry) -> {
+            if (entry.amount() <= ceiling) return entry;
+            seen[0] = entry.amount();
+            seen[1] = ceiling;
+            return new Entry(ceiling, currentTick.getAsLong());
+        });
+        return Double.isNaN(seen[0]) ? java.util.Optional.empty() : java.util.Optional.of(new Change(seen[0], seen[1]));
+    }
+
+    /**
+     * Drop ONE resource for this owner. {@code /rpg mana refill} uses it for mana alone (S1): the all-resources
+     * {@link #clear(UUID)} would now also EMPTY his souls, because souls start empty.
+     */
+    public void clear(UUID owner, String resourceId) {
+        Map<String, Entry> owned = pools.get(owner);
+        if (owned != null) owned.remove(resourceId);
     }
 
     /**
@@ -256,6 +340,9 @@ public final class ResourcePool {
      * pool stores a spent amount and a tick to regenerate from rather than a current value. It drops
      * pools and nothing else -- the ceiling lives behind a {@link MaxResolver} the pool does not
      * own, so a refill cannot strip a player's Mana Bank.
+     *
+     * <p><b>For souls it EMPTIES, not refills</b> ({@link #startsEmpty}): the quit handler calls this only after his
+     * souls are written to his profile ({@code SoulsService.onQuit}), and {@code /rpg mana refill} clears mana alone.
      */
     public void clear(UUID owner) {
         pools.remove(owner);

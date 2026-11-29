@@ -38,7 +38,8 @@ public record WeaponDefinition(
         Optional<String> craftResult,
         boolean unscored,
         String ammo,
-        double critChance
+        double critChance,
+        double soulHarvesting
 ) implements GearDefinition {
     /** The item a weapon renders as when its content does not say otherwise: a sword. */
     public static final String DEFAULT_MATERIAL = "iron_sword";
@@ -69,6 +70,12 @@ public record WeaponDefinition(
      * 2026-11-25). The same 0-is-absent convention {@code sweep} and {@code quiver_size} use on this record.
      */
     public static final double NO_CRIT = 0.0;
+
+    /**
+     * A weapon that grants no soul harvesting while held: every weapon but the Soul Knife (the seat's S3 and S7,
+     * 2026-11-28). The same 0-is-absent convention {@code crit_chance} uses.
+     */
+    public static final double NO_SOUL_HARVESTING = 0.0;
 
     public WeaponDefinition {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("weapon id required");
@@ -168,10 +175,31 @@ public record WeaponDefinition(
         if (!(critChance >= 0.0 && critChance <= 1.0)) {
             throw new IllegalArgumentException("weapon '" + id + "' crit_chance must be in [0, 1], got: " + critChance);
         }
+        // S3/S7 (2026-11-28): the held weapon's soul harvesting, a whole number of souls per credited kill (BEN: "The Soul
+        // Knife has +1 Soul Harvesting (Every kill grants 1 soul)"). 0 is absent. Negative, fractional or non-finite is a
+        // content bug, refused by name: a fraction would print on the tooltip and grant floor() of it.
+        if (!(soulHarvesting >= 0.0) || soulHarvesting != Math.rint(soulHarvesting) || Double.isInfinite(soulHarvesting)) {
+            throw new IllegalArgumentException("weapon '" + id + "' soul_harvesting must be a whole number at or above 0, got: "
+                    + soulHarvesting);
+        }
         triggers = List.copyOf(triggers);
         // Optional authored prose for the tooltip -- absent is empty, never null.
         flavor = flavor == null ? List.of() : List.copyOf(flavor);
         craftResult = CraftResultToken.normalise(craftResult, "weapon", id);
+    }
+
+    /**
+     * The shape WITHOUT {@code soul_harvesting} (S3, 2026-11-28): every caller written before a weapon could grant soul
+     * harvesting, which grants none. The loader is the one caller that passes one.
+     */
+    public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
+                            WeaponClass weaponClass, String material, double attackDamage,
+                            double attackSpeed, double sweep, int quiverSize, int reloadTicks,
+                            List<TriggerBinding> triggers, List<String> flavor,
+                            Optional<String> craftResult, boolean unscored, String ammo, double critChance) {
+        this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance,
+                NO_SOUL_HARVESTING);
     }
 
     /**

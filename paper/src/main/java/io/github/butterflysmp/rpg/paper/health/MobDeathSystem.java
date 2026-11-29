@@ -58,6 +58,19 @@ public final class MobDeathSystem implements HealthListener {
         this.scheduler = scheduler;
     }
 
+    /** A kill this system credited to an online player (S4). Called on the MOB's thread, the victim still alive. */
+    @FunctionalInterface
+    public interface CreditedKill {
+        void onCreditedKill(Player killer, LivingEntity victim);
+    }
+
+    private volatile CreditedKill creditedKill;
+
+    /** Bound once in onEnable, after the souls service exists (built after this system). */
+    public void bindCreditedKill(CreditedKill creditedKill) {
+        this.creditedKill = creditedKill;
+    }
+
     @Override
     public void onChange(HealthChange change) {
         if (!shouldKill(change)) return;
@@ -74,6 +87,11 @@ public final class MobDeathSystem implements HealthListener {
         // dressed as a getter.
         EntityType killedType = mob.getType();
         if (killer != null) mob.setKiller(killer);
+
+        // THE ONE CREDIT, HANDED ON (the seat's S4, 2026-11-28): the souls gain reads THIS killer, never a second notion of
+        // one. On the mob's thread, before setHealth(0), so the victim is still alive to be read (its summon tag).
+        CreditedKill onKill = creditedKill;
+        if (killer != null && onKill != null) onKill.onCreditedKill(killer, mob);
 
         // REAL vanilla death via setHealth(0), NOT damage(): our own onPlayerMeleeAttack rider tokens
         // every player->mob EntityDamageByEntityEvent to 0.01, so a "lethal" damage kill gets neutered

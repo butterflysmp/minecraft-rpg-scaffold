@@ -135,6 +135,18 @@ public final class PlayerHealthSystem implements HealthListener {
         this.blinkTomes = blinkTomes;
     }
 
+    /** Souls (S2, S3, 2026-11-28): the sixth late bind, for the other five's reason (built after this system). */
+    private volatile io.github.butterflysmp.rpg.paper.souls.SoulsService souls;
+
+    public void bindSouls(io.github.butterflysmp.rpg.paper.souls.SoulsService souls) {
+        this.souls = souls;
+    }
+
+    /** The souls service, for the quit hook, the dev command and the selftest snapshot. Empty until bound. */
+    public java.util.Optional<io.github.butterflysmp.rpg.paper.souls.SoulsService> souls() {
+        return java.util.Optional.ofNullable(souls);
+    }
+
     /** The Blink's wiring, for its quit and death hooks and the selftest's clear. Empty until bound. */
     public java.util.Optional<io.github.butterflysmp.rpg.paper.accessory.BlinkTomes> blinkTomes() {
         return java.util.Optional.ofNullable(blinkTomes);
@@ -421,6 +433,22 @@ public final class PlayerHealthSystem implements HealthListener {
             // worn chestplate. ONE source today, so ONE reconcile of its own; a later source is merged into this call.
             // SILENT and VOID: the percent is read once, when a cooldown is started, so a change re-prices nothing.
             stats.reconcileCooldownReductionModifiers(id, ChronosModifierItems.desiredModifiers(player, keys, enchants));
+
+            // SOULS (the seat's S2 and S3, 2026-11-28): max souls is his profile ELEMENT's base (20 for undead, nothing
+            // otherwise) merged with every worn Soul Bank piece, ONE reconcile; soul harvesting is the MAIN HAND's weapon,
+            // not broken, ONE reconcile. SoulsTransition writes the max-fell clamp, and the first pass after his profile
+            // loads seeds the pool from it (SoulsService).
+            if (souls != null) {
+                String element = profiles == null ? null
+                        : profiles.profile(id).map(PlayerProfile::elementId).orElse(null);
+                souls.reconcile(id, player.getName(),
+                        io.github.butterflysmp.rpg.core.souls.Souls.elementBaseSources(element),
+                        io.github.butterflysmp.rpg.core.weapon.HeldWeaponSouls.sources(
+                                WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find),
+                                io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(
+                                        player.getInventory().getItemInMainHand())));
+            }
+
 
             // QUIVER SIZE: whole arrows added to the held weapon's authored magazine. SILENT and
             // VOID, like health regen -- but for a different reason, and the difference is worth

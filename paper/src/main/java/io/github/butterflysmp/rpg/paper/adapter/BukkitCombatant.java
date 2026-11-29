@@ -303,8 +303,18 @@ public final class BukkitCombatant {
                 // question, two reaches. This flag is what keeps them from overlapping.
                 boolean wasScorched = ctx.scorch().isScorched(entity.getUniqueId());
 
-                DamageOutcome outcome = ctx.stats().damage(entity.getUniqueId(), amount, sourceId,
-                        dealerIsPlayer, crit, defense, element);
+                // S4 (the seat, 2026-11-28): a SUMMON-side hit marks its victim for exactly this store call, inside which
+                // the whole death chain runs, so the souls rule can tell "his summon's kill" from his own (the credit is
+                // the owner's either way). Nothing else reads the mark; the hit itself is unchanged.
+                boolean summonBlow = attackerSide == io.github.butterflysmp.rpg.core.mob.MobHostility.Side.SUMMON;
+                if (summonBlow) ctx.summons().blowStarted(entity.getUniqueId());
+                DamageOutcome outcome;
+                try {
+                    outcome = ctx.stats().damage(entity.getUniqueId(), amount, sourceId,
+                            dealerIsPlayer, crit, defense, element);
+                } finally {
+                    if (summonBlow) ctx.summons().blowEnded(entity.getUniqueId());
+                }
 
                 // STACK ACCRUAL. This is the one site where the hit's PRE-mitigation magnitude and
                 // the POST-mitigation figure that actually landed are both in scope -- the applier

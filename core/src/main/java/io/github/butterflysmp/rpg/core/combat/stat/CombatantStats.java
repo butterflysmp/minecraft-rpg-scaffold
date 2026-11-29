@@ -675,6 +675,36 @@ public final class CombatantStats {
         ModifierReconciler.reconcile(state.cooldownReductionTarget(), desired);
     }
 
+    /**
+     * S2 (2026-11-28): converge the MAX-SOULS modifiers (the element's base and Soul Bank). Returns whether anything
+     * changed, as {@link #reconcileMaxManaModifiers} does and for its reason: the current lives in {@code ResourcePool},
+     * so the caller ({@code SoulsTransition}) needs to know a transition happened to clamp it.
+     */
+    public boolean reconcileMaxSoulsModifiers(UUID id, Map<String, Double> desired) {
+        HealthState state = states.get(id);
+        if (state == null) return false;
+        return ModifierReconciler.reconcile(state.maxSoulsTarget(), desired);
+    }
+
+    /** S2: max souls; 0.0 for an untracked combatant (total, as the pool's resolver needs). */
+    public double maxSoulsValue(UUID id) {
+        HealthState state = states.get(id);
+        return state == null ? 0.0 : state.maxSoulsValue();
+    }
+
+    /** S3 (2026-11-28): converge the SOUL-HARVESTING modifiers (the held Soul Knife). Silent and void. */
+    public void reconcileSoulHarvestingModifiers(UUID id, Map<String, Double> desired) {
+        HealthState state = states.get(id);
+        if (state == null) return;
+        ModifierReconciler.reconcile(state.soulHarvestingTarget(), desired);
+    }
+
+    /** S3: soul harvesting; 0.0 for an untracked combatant. */
+    public double soulHarvestingValue(UUID id) {
+        HealthState state = states.get(id);
+        return state == null ? 0.0 : state.soulHarvestingValue();
+    }
+
     /** T2: the summed cooldown-reduction percent, UNCLAMPED (the reader clamps); 0.0 for an untracked caster. */
     public double cooldownReductionValue(UUID id) {
         HealthState state = states.get(id);

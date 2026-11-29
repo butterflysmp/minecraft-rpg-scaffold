@@ -135,7 +135,7 @@ class SelfTestTomeStagingTest {
         String port = between(s, "private static SelfTestAccessorySlots.Port<", "static String accessoryName(");   // package-visible since V7 (a), 2026-11-27
         assertTrue(port.contains("return service.accessories(id);"), "read through the service");
         assertTrue(port.contains("return service.replace(id, record, ok -> { });"), "written through the service");
-        assertTrue(code("SelfTestRun.java").contains("service.stats(), service.adapters());"), "the run hands it the store");
+        assertTrue(code("SelfTestRun.java").contains("service.stats(), service.adapters(), service.souls());"), "the run hands it the store (and the souls service, S5 2026-11-28)");
         // Mutation: delete the accessorySlots.restore line -> reddens.
     }
 

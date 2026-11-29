@@ -2745,6 +2745,8 @@ public final class RpgListeners implements Listener {
         voidHits.forget(playerId);            // and any void mark the HURT line never took
         adapters.scorch().forget(playerId);   // and their burn
         WitherPotion.forgetAndStrip(adapters.wither(), event.getPlayer());   // their wither, and its potion
+        // S5 (2026-11-28): his souls into his cached profile BEFORE the pool is cleared and the profile saved below.
+        healthSystem.souls().ifPresent(s -> s.onQuit(playerId));
         resources.clear(playerId);
         profiles.onQuit(playerId);
         // Drop the cached vault. DELIBERATELY DOES NOT SAVE -- write-through already put every page

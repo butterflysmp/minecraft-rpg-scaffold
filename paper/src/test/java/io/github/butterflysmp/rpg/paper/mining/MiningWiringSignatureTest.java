@@ -90,7 +90,7 @@ class MiningWiringSignatureTest {
 
         List<String> plugin = lines("RpgPlugin.java");
         indexOf(plugin, "buildCommit(), devServer, ScenarioLoader.load(this::getResource), mobElements,");
-        indexOf(plugin, "fireCadence, vaults, mining, devServer);");
+        indexOf(plugin, "fireCadence, vaults, mining, souls, devServer);");   // souls joined the call, S10 2026-11-28
         // Mutations: give RpgCommand its own Boolean.getBoolean, or pass true to build() -> reddens.
     }
 

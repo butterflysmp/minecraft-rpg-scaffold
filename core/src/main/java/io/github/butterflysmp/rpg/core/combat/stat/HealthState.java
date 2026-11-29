@@ -208,6 +208,20 @@ public final class HealthState {
     private final Stat cooldownReduction = new Stat(0.0);
 
     /**
+     * S2 (the seat, 2026-11-28): MAX SOULS, base 0.0 for every combatant. Its sources are all named modifiers: the Undead
+     * element's base 20 (key {@code element:undead}, {@code Souls.elementBaseSources}) and every Soul Bank piece. Whole
+     * numbers. The CURRENT lives in {@code ResourcePool} under {@code "souls"}, so the max-change transition is
+     * {@code SoulsTransition}'s, never a clamp here.
+     */
+    private final Stat maxSouls = new Stat(0.0);
+
+    /**
+     * S3 (the seat, 2026-11-28): SOUL HARVESTING, base 0.0, the sum of its sources (the Soul Knife in the main hand, not
+     * broken, gives 1). Read at a credited kill ({@code SoulGain}).
+     */
+    private final Stat soulHarvesting = new Stat(0.0);
+
+    /**
      * The RELOAD-TIME bonus this combatant's gear grants, in WHOLE TICKS. Base 0.0 -- the entire
      * value is gear-contributed, like {@link #quiverSizeBonus} beside it.
      *
@@ -646,6 +660,16 @@ public final class HealthState {
         return cooldownReduction.value();
     }
 
+    /** S2: max souls, base plus every modifier (the element's base and Soul Bank). */
+    public double maxSoulsValue() {
+        return maxSouls.value();
+    }
+
+    /** S3: soul harvesting, the sum of its sources. */
+    public double soulHarvestingValue() {
+        return soulHarvesting.value();
+    }
+
     /** Set (or replace) the quiver-size modifier from {@code source}; true if the value changed. */
     public boolean setQuiverSizeModifier(String source, double amount) {
         return quiverSizeBonus.putModifier(source, amount);
@@ -982,6 +1006,28 @@ public final class HealthState {
      * was reorganised to make unrepresentable. {@code CombatantStats.reconcileQuiverSizeModifiers}
      * returns void and is silent, like {@link #healthRegenTarget}'s.
      */
+    /** S2: the max-souls target. No clamp here: the current lives in the pool (SoulsTransition clamps it). */
+    ModifierTarget maxSoulsTarget() {
+        return new ModifierTarget() {
+            @Override public Set<String> sources() { return maxSouls.sources(); }
+            @Override public boolean setModifier(String source, double amount) {
+                return maxSouls.putModifier(source, amount);
+            }
+            @Override public boolean clearModifier(String source) { return maxSouls.removeModifier(source); }
+        };
+    }
+
+    /** S3: the soul-harvesting target. */
+    ModifierTarget soulHarvestingTarget() {
+        return new ModifierTarget() {
+            @Override public Set<String> sources() { return soulHarvesting.sources(); }
+            @Override public boolean setModifier(String source, double amount) {
+                return soulHarvesting.putModifier(source, amount);
+            }
+            @Override public boolean clearModifier(String source) { return soulHarvesting.removeModifier(source); }
+        };
+    }
+
     /** T2: the cooldown-reduction stat's own target, the quiver percent's shape. */
     ModifierTarget cooldownReductionTarget() {
         return new ModifierTarget() {

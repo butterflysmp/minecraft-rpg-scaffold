@@ -140,6 +140,17 @@ public final class StatsSheet {
                     StatsSheetLines.reloadTime(v.resolvedReloadTicks().getAsInt()), QUIVER_COLOR));
         }
 
+        // SOULS (the seat's S8, 2026-11-28): LAST, each line ONLY when its whole figure is above 0, so a player with no
+        // souls reads the sheet of today. In the Undead element's colour (StatsBarText.SOULS_COLOR). SEAT PLACEHOLDER.
+        if (v.hasMaxSouls()) {
+            lines.add(line(StatsBarText.SKULL, StatsSheetLines.MAX_SOULS_LABEL,
+                    StatsSheetLines.souls(v.maxSouls()), StatsBarText.SOULS_COLOR));
+        }
+        if (v.hasSoulHarvesting()) {
+            lines.add(line(v.hasMaxSouls() ? null : StatsBarText.SKULL, StatsSheetLines.SOUL_HARVESTING_LABEL,
+                    StatsSheetLines.souls(v.soulHarvesting()), StatsBarText.SOULS_COLOR));
+        }
+
         return lines;
     }
 

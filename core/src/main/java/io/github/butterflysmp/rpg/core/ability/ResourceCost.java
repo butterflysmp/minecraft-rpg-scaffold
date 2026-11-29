@@ -14,6 +14,13 @@ public record ResourceCost(String resourceId, double amount) {
      */
     public static final String DEFAULT_RESOURCE = "mana";
 
+    /**
+     * SOULS (the seat's S1, 2026-11-28): the second resource, beside mana. A cost naming it is spent from the same pool
+     * by the same {@code tryConsume} (S9), and the action bar's souls field reads it. Unlike mana it STARTS EMPTY: an
+     * owner with no entry reads 0, never the max ({@code ResourcePool.startsEmpty}).
+     */
+    public static final String SOULS = "souls";
+
     /** The reserved free-trigger sentinel. Not a pool: nothing is ever spent or displayed for it. */
     public static final ResourceCost FREE = new ResourceCost("none", 0);
 }

@@ -136,7 +136,9 @@ public final class StatsSheetProjection {
                 .damage(damage)
                 .critChance(stats.critChanceValue(id))
                 .critDamageBonus(stats.critDamageValue(id))
-                .cooldownReduction(stats.cooldownReductionValue(id));   // T6: Chronos, unclamped; the line clamps
+                .cooldownReduction(stats.cooldownReductionValue(id))    // T6: Chronos, unclamped; the line clamps
+                .maxSouls(resources.max(id, ResourceCost.SOULS))      // S8: the pool's ceiling, the bar's own read
+                .soulHarvesting(stats.soulHarvestingValue(id));      // S8
 
         WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
