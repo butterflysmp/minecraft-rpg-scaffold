@@ -421,3 +421,108 @@ package` of this branch's working tree, 2026-11-29: **13 PRESENT / 0 ABSENT; 4 A
 lines), and `GATE-undead-melee-r0b.ps1` **16 / 0, 3 / 0, 2 / 0**. Both as predicted. (A reading of a local build, not
 of a boot.) **Re-read 2026-11-29 after D1** on a fresh `./mvnw clean package -DskipTests` of the new tree (the full suite
 had just run green on it): the same figures, 21 and 23 lines.
+
+## READINGS — THE BOOT OF `32238adb`, 2026-11-29 (written after the run; nothing above this heading was edited)
+
+**R0 PASSES. RR1 to RR6 and UM4R all PASS, every field as predicted.** Ben's one answer (RR5): **"yes"**.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's approval of `32238adba615` (2026-11-29); Ben's own word, "ready".
+2. The five heads on origin equal the seat's list; CI `build` success, push and pull_request, on `6e082258` (#362),
+   `cbbd27fa` (#363), `4d777a40` (#364), `32238adb` (#365) by `headSha` (#365's pull_request run passed on its second
+   attempt: the first died fetching the Maven wrapper, before any test). `git status --porcelain` empty (three
+   line-ending-only files, 0 content diff, were saved and restored from HEAD first); `HEAD` =
+   `32238adba6155e49dd4e2aefb83b3ed54fdf8700`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-11-29-pre-revenant-repeater`: `run\world files=193
+   copy=193`, `run\plugins\Rpg files=210 copy=210`; his player `.dat` 5795 bytes; build file 775 bytes sha256
+   `ECE78D65EC2486CB…`; accessory file 95 bytes `FF48C3A3E4FB4DD8…`; profile 354 bytes `C51DD4C447F32899…`,
+   `archetypeId=mage elementId=fire souls=0`.
+5. Saved difficulty `normal` (the decompressed `level.dat`'s `difficulty_settings`), before and after.
+6. `config line 12:   dev-pack-on-join: true`; `rpgfight exists: False`.
+7. "Booting now" sent in its own message; the boot ran on Ben's next message ("ok").
+8. Boot 09:11:38 as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; deployed jar
+   09:12:28 (after the boot's start); `latest.log` first line 09:12:29; `Done (8.264s)` at 09:12:36.
+9. R0 read at 09:13:35 with 0 `joined the game` lines; "R0 passed" sent in its own message. **His first join:
+   09:21:33**, after R0.
+10. After `/stop` (09:24:17; `Saving worlds`, `All dimensions are saved`, through `Awaiting termination of I/O pool`):
+    `java.exe count: 0`. Feeders before: 1; stopped with step 9a's `kill`; then step 9a's count printed **`0`**. Build
+    file 775 bytes `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step
+    4. Profile 354 bytes `8FCA18CA39F0F775…`: the ONLY difference from the backup is `lastSeenEpochMillis` (the quit
+    save); `archetypeId=mage elementId=fire souls=0`. His player `.dat` 6241 bytes.
+
+### R0 — PASS
+
+- R0a `[Rpg] Build: 32238adb`.
+- R0b on the deployed jar: `GATE-revenant-repeater-r0b.ps1` 13 PRESENT / 4 ABSENT / 2 PRESENT (21 lines);
+  `GATE-undead-melee-r0b.ps1` 16 / 3 / 2 (23 lines). *(CC's first tally of the second script read a jar path of `18`:
+  PowerShell's `$j` and `$J` are one variable, so the tally overwrote the path. An instrument defect; re-run alone.)*
+- R0c `Loaded 13 abilities, 58 visuals, 5 statuses, 7 elements, 31 enchants, 4 pools, 8 fragments, 7 aspects, 29
+  weapons, 1 shields, 28 armor, 5 tools, 8 accessories, 7 mobs, …`; `Mint-on-craft: 42 indexed, 42 claiming, of 63 gear
+  definitions`; `WARN]: [Rpg]` 0 (control `INFO]: [Rpg] Loaded` 7); `Refusing`, `Skipping`, `SEVERE`, `Exception` 0 each.
+- R0d one `[Rpg] Selftest: dev server, 625 scenarios across 68 gates [melee-cell, …, revenant-repeater]`;
+  `618 scenarios` 0, `67 gates` 0.
+- R0e `FIGHTWORLD sweep … folders=0`; `deleting` 0, `orphan` 0.
+- **R0f — PASS**, 0 players online, 51 lines fed in order (BEGIN, the control, the table's 27 wrapped vanilla and 21
+  player rows, END): **the control alone failed to parse** (`Expected double` / `…dz=4]<--[HERE]`). Tells in the slice:
+  `Unknown or incomplete command` 0, `Incorrect argument` 0, `Invalid` 0, `Expected` 1, `<--[HERE]` 1. The wrapped
+  vanilla rows printed nothing; the player rows replied `Players only.` x19, `Run this as a player.` x1 (`build`), `No
+  player was found` x1 (`rpg playerxp set @s 1 levels`). `[Server] PARSECHECK BEGIN` and `END` both logged at 09:13:35.
+- D2's lines: `CAPTURED … souls=0` and `RESTORED … souls=0`, **the two `builds=` fields EQUAL** (compared as strings,
+  216 characters); 0 `NOT-RESTORED`; `RESTORED … cell=mage/fire … accessories=[-,-,-,-]`; `BUILDS restore write settled
+  ok=true`. The run: `RUN START revenant-repeater rows=7 selftest=32238adb`, `RUN FINISHED`.
+- The setup: `PAD stood at=104.50 201.00 -3.50 yaw=-90.000 pitch=0.000`; **`PREFLIGHT ok box=-2..40 east -12..12 south
+  air=2150/2150 floor solid=1075/1075`**; `ITEMS cleared=3 pad [rotten_flesh x3]` (an earlier run's loot, as G2 read).
+
+### THE ROWS
+
+F is `104.50 201.00 -3.50`. Every PLAYERHIT below is `source=revenant_repeater/right_click … zombie element=undead
+sent=38.000 crit=false triggerScore=100` unless named otherwise; its target is the probed body's UUID. No status or DOT
+line in any row (the only `status=` lines in the log are the resource pack's, after the run).
+
+- **RR1 — PASS.** `DROPS cleared=0 pad []`; `HELDID slot=0 item=revenant_repeater offhand=gold_nugget`; **the lore
+  whole: `"Undead"; "Gear Score: 100"; ""; "Ranged Damage: 38"; "Attack Speed: 1.3"; "+1 Soul Harvesting"; ""; "It holds
+  no bolts."; "It fires what it has kept."; ""; "Rare Ranged Weapon"`** (no quiver line, no reload line); `current=0
+  max=0 harvesting=1`; **`Pool: power, unbreaking`**, **`Unique pool: `**, **`Weapon pool: `**.
+- **RR2 — PASS.** `DROPS cleared=0 pad []`; `current=0 max=30 harvesting=1`; `t` 1500.000/1500.000 d=8.000. The press at
+  0: **no COOLDOWN start, no PLAYERHIT**; `current=0`; `t` 1500.000. `souls set 1` gives `current=1 max=30`; the press
+  at once: **`COOLDOWN start … key=revenant_repeater/right_click base=16 reduction=0 ticks=16 kind=weapon tick=11114`**;
+  ONE PLAYERHIT on `t` (`e1bb4942`); `current=0 max=30`; `t` **1462.000/1500.000**. Chestplate off: `current=0 max=0
+  harvesting=1`; the press: **no COOLDOWN start, no PLAYERHIT**; `t` 1462.000. **One COOLDOWN start in the row.**
+- **RR3 — PASS.** `current=5 max=30`; `d` 1500.000 d=8.000; `COOLDOWN start … base=16 … kind=weapon tick=11240`; ONE
+  PLAYERHIT on `d` (`037cba7c`); **`current=4`**; `d` **1462.000/1500.000**.
+- **RR4 — PASS.** `current=10 max=30`. `h` 1500.000 d=16.492; `COOLDOWN start … tick=11325`; PLAYERHIT on `h`
+  (`7d30b6dd`); `h` **1462.000**. `m` 1500.000 d=18.358; `COOLDOWN start … tick=11386`; **no PLAYERHIT**; `m`
+  **1500.000**. `c` (cow) **50.000/50.000** d=6.708 and `p` 1500.000 d=16.492; `COOLDOWN start … tick=11447`; PLAYERHIT
+  on `p` (`6efb8982`), **none on `c`**; after, `c` **50.000/50.000**, `p` **1462.000**. Three COOLDOWN starts;
+  **`current=7`**.
+- **RR5 — PASS.** `current=4 max=30`; `w` 1500.000 d=14.560. **The four COOLDOWN starts: ticks 11532, 11548, 11564,
+  11580** = **T, T + 16, T + 32, T + 48** (T = 11532), each `base=16 reduction=0 ticks=16 kind=weapon`; **none at
+  T + 8 (11540) or T + 64 (11596)**, where the steps press (six `DRIVE use … yaw=-90.000 pitch=0.000` lines). **The press
+  at exactly T + 16 FIRED.** Four PLAYERHITs, all on `w` (`570cf1e7`). `current=3` read after the early press;
+  `current=0 max=30` after the last; `w` **1348.000/1500.000**. **THE ASK: `answer="yes" ticks=79`**, verbatim.
+  Predicted yes.
+- **RR6 — PASS.** `current=5 max=30`; `k` 5.000/5.000 d=8.000; `COOLDOWN start … tick=11761`; PLAYERHIT on `k`
+  (`0efecea1`); **`SOULS gain player=BaronVonYeetus victim=zombie harvesting=1 before=4 after=5 max=30 tick=11768`**;
+  **`current=5`**.
+- **UM4R — PASS.** `DROPS cleared=4 pad [experience_orb x3, rotten_flesh x1]` (the earlier rows' kills: K2 at work);
+  `CELL class=melee element=undead`; `Saved: Fragment 1 = Soul Vessel`, `Fragment 2 = Reaper`; **`current=0 max=50
+  harvesting=1`**; `Saved: Aspect 1 = Thrash`; `z` 1500.000 d=6.000.
+  - At 19 (`current=19 max=50`): **`MANA current=100.000` tick=11884, `MANA current=100.000` tick=11886** (T + 2); no
+    COOLDOWN start, no LANDING; `current=19`; `z` 1500.000.
+  - Thrash at 25 (`current=25 max=50`): **`MANA 100.000` tick=11890, `MANA 100.000` tick=11892**; **`COOLDOWN start …
+    key=sunder base=240 reduction=0 ticks=240 kind=active tick=11891`** (T + 1); `LANDING … how=LANDED slam=true
+    at=110.21 201.00 -3.50`; **PLAYERHIT `element=kinetic sent=20.000`** then **`element=undead sent=200.000`**;
+    **`current=5`**; `z` **1280.000/1500.000**. **Thrash spent 20 souls and 0 mana.**
+  - Plain (`Saved: Aspect 1 = (empty)`; a fresh `z` 1500.000; `current=25`): **`MANA 100.000` tick=11985, `MANA 70.050`
+    tick=11987**; `COOLDOWN start … key=sunder base=240 … tick=11986`; `LANDING … at=110.08 201.09 -3.50`; **ONE
+    PLAYERHIT `element=kinetic sent=20.000`**; **`current=25`**; `z` **1480.000/1500.000**. **Plain Sunder spent 30 mana
+    and 0 souls.**
+
+### OBSERVED, NOT PREDICTED
+
+- **`SOULS clamp … max=0` at three row starts** (RR4 `before=4 after=0 tick=11278`, RR5 `before=7`, UM4R `before=5`):
+  the row-start `clear_inventory` takes the Soul Bank chestplate off, so the souls the last row left clamp to the new max
+  0 before the row stages its own. Every row then set its souls itself; no prediction reads a carried soul.
+- `DROPS cleared=0` at RR1 to RR6's starts and `4` at UM4R's: no prediction read their counts beyond RR2's.
