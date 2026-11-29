@@ -166,13 +166,16 @@ class SoulsPoolTest {
                 Souls.clampLine("Ben", 25, 10, 10, 5002));
     }
 
-    /** S2: the element's base. Undead 20; every other element, no element and null: nothing at all (absent, not 0). */
+    // S2's element-base row was DELETED with the base (U2, 2026-11-29); its replacements are SoulsTransitionTest's
+    // noFragment_maxZeroAndHarvestingZero and soulVesselIsTwentyMax_reaperIsOneHarvesting_andBothSum.
+
+    /** U2: the line the Build screen and the fragment sheet print for each souls fragment (AccessoryLoreLines). */
     @Test
-    void theElementBase_undeadTwentyAndNothingElse() {
-        assertEquals(Map.of("element:undead", 20.0), Souls.elementBaseSources("undead"));
-        for (String other : new String[] {"fire", "water", "nature", "void", "kinetic", "wither", "none", null}) {
-            assertEquals(Map.of(), Souls.elementBaseSources(other), "element " + other);
-        }
+    void theFragmentLinesReadAsTheSheetsLabels() {
+        assertEquals("+20 Max Souls", io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines.modifier(
+                io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_SOULS, 20, null));
+        assertEquals("+1 Soul Harvesting", io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines.modifier(
+                io.github.butterflysmp.rpg.core.accessory.AccessoryStat.SOUL_HARVESTING, 1, null));
     }
 
     /** S4: floor(harvesting); 0 at or below 0 and for NaN. */

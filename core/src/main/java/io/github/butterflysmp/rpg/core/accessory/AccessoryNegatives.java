@@ -42,7 +42,7 @@ public final class AccessoryNegatives {
             case CRIT_CHANCE -> Crit.BASE_CHANCE;
             case CRIT_DAMAGE -> Crit.BASE_DAMAGE;
             case HEALTH_REGEN -> HealthRegen.BASE_PER_SECOND;
-            case MAX_HEALTH, MANA_REGEN, DEFENSE, CLASS_DAMAGE -> throw new IllegalArgumentException(
+            case MAX_HEALTH, MANA_REGEN, DEFENSE, CLASS_DAMAGE, MAX_SOULS, SOUL_HARVESTING -> throw new IllegalArgumentException(
                     stat.token() + " has no bound: its negatives are refused outright");
         };
     }

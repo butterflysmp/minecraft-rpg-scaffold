@@ -99,7 +99,7 @@ public record LevelBonus(int level, double maxHealth, double weaponDamage, doubl
             case HEALTH_REGEN -> healthRegenPerSecond;
             case DEFENSE -> defense;
             case CRIT_CHANCE -> critChance;
-            case MAX_MANA, MANA_REGEN, CRIT_DAMAGE, CLASS_DAMAGE -> 0.0;
+            case MAX_MANA, MANA_REGEN, CRIT_DAMAGE, CLASS_DAMAGE, MAX_SOULS, SOUL_HARVESTING -> 0.0;
         };
         if (amount == 0.0) return Map.of();
         return Map.of(SOURCE, AccessoryContributions.sourceValue(stat, amount));

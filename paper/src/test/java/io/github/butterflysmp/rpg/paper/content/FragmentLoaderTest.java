@@ -108,11 +108,46 @@ class FragmentLoaderTest {
             String text = Files.readString(f.toPath());
             if (f.getName().equals("fragment_ember_cache.yml")) {
                 assertTrue(text.contains("ruling 27") && !text.contains("PLACEHOLDER"), f.getName());
+            } else if (U2_FRAGMENTS.contains(f.getName())) {
+                // U2 (2026-11-29): the name and the number are BEN'S; only the icon and the description are the seat's.
+                assertTrue(text.contains("# SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN: the icon and the description."),
+                        f.getName() + " must carry the seat's placeholder marker, so a grep finds it");
             } else {
                 assertTrue(text.contains("# PLACEHOLDER -- Ben designs"),
                         f.getName() + " must carry the placeholder marker, so a grep finds it");
             }
         }
+    }
+
+    // ------------------------------------------------------------------ U2: the two souls fragments (2026-11-29)
+
+    private static final java.util.Set<String> U2_FRAGMENTS =
+            java.util.Set.of("fragment_soul_vessel.yml", "fragment_reaper.yml");
+
+    /** Ben's names and numbers, as shipped: Soul Vessel +20 max souls, Reaper +1 soul harvesting, each its one stat. */
+    @Test
+    void theShippedSoulFragmentsAreBensNamesAndNumbers() {
+        FragmentRegistry registry = new FragmentLoader(log, name -> true).loadAll(new File("src/main/resources/content/fragments"));
+        var vessel = registry.find("fragment_soul_vessel").orElseThrow(() -> new AssertionError(warningText()));
+        var reaper = registry.find("fragment_reaper").orElseThrow(() -> new AssertionError(warningText()));
+        assertEquals("<dark_green>Soul Vessel</dark_green>", vessel.displayName());
+        assertEquals("<dark_green>Reaper</dark_green>", reaper.displayName(), "Ben: \"Change Reaping to Reaper\"");
+        assertEquals(java.util.Map.of(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_SOULS, 20.0),
+                vessel.modifiers());
+        assertEquals(java.util.Map.of(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.SOUL_HARVESTING, 1.0),
+                reaper.modifiers());
+    }
+
+    /** Positive-only covers the new stats as every fragment (ruling 21): a negative max_souls is refused by name. */
+    @Test
+    void aNegativeSoulsModifierIsRefused() throws IOException {
+        write("bad_vessel.yml", "icon: red_dye\nmodifiers:\n  max_souls: -5\n");
+        write("bad_reaper.yml", "icon: red_dye\nmodifiers:\n  soul_harvesting: -1\n");
+        FragmentRegistry registry = load();
+        assertEquals(0, registry.size(), warningText());
+        assertTrue(warningText().contains("bad_vessel.yml") && warningText().contains("max_souls is -5.0"), warningText());
+        assertTrue(warningText().contains("bad_reaper.yml") && warningText().contains("soul_harvesting is -1.0"),
+                warningText());
     }
 
     // ------------------------------------------------------------------ section 7.3: behaviour fragments

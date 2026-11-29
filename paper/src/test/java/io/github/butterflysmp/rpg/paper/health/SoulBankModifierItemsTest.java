@@ -28,14 +28,16 @@ class SoulBankModifierItemsTest {
                 .filter(l -> !(l.trim().startsWith("//") || l.trim().startsWith("*") || l.trim().startsWith("/*"))).toList();
     }
 
-    /** The key never collides with the element's base, a bare slot, or Mana Bank's key. */
+    /** The key never collides with a fragment slot's (Soul Vessel, U2), a bare slot, or Mana Bank's key. */
     @Test
     void everyKey_isDisjoint() {
         assertFalse(SoulBankModifierItems.SOURCE_PREFIX.isEmpty());
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             String key = SoulBankModifierItems.SOURCE_PREFIX + slot.name();
             assertNotEquals(slot.name(), key);
-            assertNotEquals(io.github.butterflysmp.rpg.core.souls.Souls.ELEMENT_SOURCE, key);
+            for (int f = 0; f < io.github.butterflysmp.rpg.core.build.FragmentSlots.COUNT; f++) {
+                assertNotEquals(io.github.butterflysmp.rpg.core.build.FragmentSlots.sourceKey(f), key);
+            }
             assertNotEquals(ManaBankModifierItems.SOURCE_PREFIX + slot.name(), key);
         }
     }
@@ -57,16 +59,16 @@ class SoulBankModifierItemsTest {
         assertEquals(0, c.stream().filter(l -> l.contains("GearScore") || l.contains("score")).count(), "flat");
     }
 
-    /** ONE max-souls reconcile, its first argument the element's base merged with Soul Bank's map. */
+    /** ONE max-souls reconcile, its first argument Soul Bank's map merged with the fragments' MAX_SOULS (U2). */
     @Test
-    void theLoopMergesSoulBankWithTheElementsBase() throws IOException {
+    void theLoopMergesSoulBankWithTheFragments() throws IOException {
         List<String> c = code("PlayerHealthSystem.java");
-        assertEquals(1, c.stream().filter(l -> l.contains("SoulBankModifierItems.desiredModifiers(player, keys, enchants)),"))
-                .count());
+        assertEquals(1, c.stream().filter(l -> l.contains(
+                "AccessoryContributions.merged(SoulBankModifierItems.desiredModifiers(player, keys, enchants),")).count());
         int i = -1;
         for (int n = 0; n < c.size(); n++) if (c.get(n).contains("SoulBankModifierItems.desiredModifiers(")) i = n;
-        assertTrue(c.get(i - 1).contains(
-                "AccessoryContributions.merged(io.github.butterflysmp.rpg.core.souls.Souls.elementBaseSources(element),"),
-                "merged into the one call, beside the element's base: " + c.get(i - 1));
+        assertTrue(c.get(i + 1).contains("fromFragments.sources(AccessoryStat.MAX_SOULS)),"),
+                "merged into the one call, beside the fragments: " + c.get(i + 1));
+        assertEquals(0, c.stream().filter(l -> l.contains("elementBaseSources")).count(), "U2: no element base");
     }
 }

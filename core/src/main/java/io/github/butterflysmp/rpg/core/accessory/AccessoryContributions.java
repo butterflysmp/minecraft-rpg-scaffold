@@ -134,7 +134,7 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
         return switch (stat) {
             case MANA_REGEN -> ManaRegen.contribution(amount);
             case HEALTH_REGEN -> HealthRegen.contribution(amount);
-            case MAX_HEALTH, MAX_MANA, CRIT_CHANCE, CRIT_DAMAGE, DEFENSE, CLASS_DAMAGE -> amount;
+            case MAX_HEALTH, MAX_MANA, CRIT_CHANCE, CRIT_DAMAGE, DEFENSE, CLASS_DAMAGE, MAX_SOULS, SOUL_HARVESTING -> amount;
         };
     }
 

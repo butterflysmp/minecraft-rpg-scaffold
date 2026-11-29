@@ -61,6 +61,16 @@ public enum AccessoryStat {
     DEFENSE(StatsSheetLines.DEFENSE_LABEL, Negatives.REFUSED),
 
     /**
+     * FRAGMENTS ONLY (the seat's U2, 2026-11-29; Soul Vessel). Merged with Soul Bank's map into the ONE max-souls
+     * reconcile ({@code SoulsService.reconcile}'s first map). The accessory loader REFUSES it: no reconcile merges an
+     * accessory's souls (CC'S CALL: the brief widened the FRAGMENT loader's allowed stats, not the accessories').
+     */
+    MAX_SOULS(StatsSheetLines.MAX_SOULS_LABEL, Negatives.REFUSED),
+
+    /** FRAGMENTS ONLY (U2; Reaper). Merged with the held weapon's into the ONE soul-harvesting reconcile. As above. */
+    SOUL_HARVESTING(StatsSheetLines.SOUL_HARVESTING_LABEL, Negatives.REFUSED),
+
+    /**
      * Merged into {@code ClassDamageModifierItems}' equipped grants BEFORE
      * {@code ClassDamageModifiers.matching}, so the held-weapon-class gate applies to an accessory's
      * grant exactly as to a worn one (ruling Q3). CLASS accessories only; the grant's class is the

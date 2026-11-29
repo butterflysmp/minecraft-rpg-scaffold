@@ -434,20 +434,20 @@ public final class PlayerHealthSystem implements HealthListener {
             // SILENT and VOID: the percent is read once, when a cooldown is started, so a change re-prices nothing.
             stats.reconcileCooldownReductionModifiers(id, ChronosModifierItems.desiredModifiers(player, keys, enchants));
 
-            // SOULS (the seat's S2 and S3, 2026-11-28): max souls is his profile ELEMENT's base (20 for undead, nothing
-            // otherwise) merged with every worn Soul Bank piece, ONE reconcile; soul harvesting is the MAIN HAND's weapon,
-            // not broken, ONE reconcile. SoulsTransition writes the max-fell clamp, and the first pass after his profile
-            // loads seeds the pool from it (SoulsService).
+            // SOULS (the seat's S2 and S3, 2026-11-28; U2, 2026-11-29): max souls is every worn Soul Bank piece merged with
+            // the slotted fragments' MAX_SOULS (Soul Vessel), ONE reconcile; soul harvesting is the MAIN HAND's weapon, not
+            // broken, merged with the fragments' SOUL_HARVESTING (Reaper), ONE reconcile. NOTHING comes from his element:
+            // BEN, "Actually make these both Fragments", replaced the undead base of 20 (deleted, U2). SoulsTransition
+            // writes the max-fell clamp, and the first pass after his profile loads seeds the pool from it (SoulsService).
             if (souls != null) {
-                String element = profiles == null ? null
-                        : profiles.profile(id).map(PlayerProfile::elementId).orElse(null);
                 souls.reconcile(id, player.getName(),
-                        AccessoryContributions.merged(io.github.butterflysmp.rpg.core.souls.Souls.elementBaseSources(element),
-                                SoulBankModifierItems.desiredModifiers(player, keys, enchants)),   // S6: Soul Bank, worn
-                        io.github.butterflysmp.rpg.core.weapon.HeldWeaponSouls.sources(
-                                WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find),
-                                io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(
-                                        player.getInventory().getItemInMainHand())));
+                        AccessoryContributions.merged(SoulBankModifierItems.desiredModifiers(player, keys, enchants),   // S6
+                                fromFragments.sources(AccessoryStat.MAX_SOULS)),                                     // U2
+                        AccessoryContributions.merged(io.github.butterflysmp.rpg.core.weapon.HeldWeaponSouls.sources(
+                                        WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find),
+                                        io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(
+                                                player.getInventory().getItemInMainHand())),
+                                fromFragments.sources(AccessoryStat.SOUL_HARVESTING)));                              // U2
             }
 
 

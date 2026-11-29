@@ -54,6 +54,10 @@ import java.util.logging.Logger;
  */
 public final class AccessoryLoader {
 
+    /** The stats an accessory may NOT carry: the souls pair, fragments only (U2, 2026-11-29). */
+    static final java.util.Set<AccessoryStat> ACCESSORY_REFUSED =
+            java.util.EnumSet.of(AccessoryStat.MAX_SOULS, AccessoryStat.SOUL_HARVESTING);
+
     private final Logger log;
     private final double maxManaBase;
 
@@ -145,7 +149,12 @@ public final class AccessoryLoader {
                 if (stat == null) {
                     throw new IllegalArgumentException("accessory '" + id + "' modifies unknown stat '"
                             + key + "'; an accessory may modify only " + Arrays.stream(AccessoryStat.values())
+                            .filter(st -> !ACCESSORY_REFUSED.contains(st))
                             .map(AccessoryStat::token).toList());
+                }
+                if (ACCESSORY_REFUSED.contains(stat)) {
+                    throw new IllegalArgumentException("accessory '" + id + "' modifies " + stat.token()
+                            + ", which only a fragment may carry (no reconcile merges an accessory's souls; the seat's U2)");
                 }
                 if (!section.isDouble(key) && !section.isInt(key)) {
                     throw new IllegalArgumentException("accessory '" + id + "' modifier '" + key
