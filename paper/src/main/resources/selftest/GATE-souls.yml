@@ -1,0 +1,457 @@
+# GATE-souls (docs/gates/GATE-souls.md): SOULS (S1 to S5, S8 to S10), SOUL BANK (S6) and THE SOUL KNIFE (S7), 2026-11-28.
+# Typed LAST in the one command that also reads the -3 gates and recovery-chronos:
+#   /rpg selftest smolder-3+solar-flare-3+recovery-chronos+souls
+# SURVIVAL. On the pad, at NIGHT (18000), difficulty normal, no natural spawns, each put back by the run's restore; the
+# setup is GATE-recovery-chronos's (itself GATE-smolder-3's), step for step. ONE ASK (SO3's). EVERY ROW STAGES ITSELF:
+# level 1, an empty inventory and state, empty accessory slots, a mage, his four armour slots and his off hand emptied,
+# a full heal, then only the row's own pieces. A worn piece is enchanted in the hand and moved to its slot, as
+# GATE-recovery-chronos does. Every mob is a frozen NoAI zombie at ~2 east of F: a KILL zombie has max_health 1.0 (5
+# custom health: one hit of anything kills it), SO7's HIT zombie 200 (1000). No mob can act: NoAI. Every swing has his
+# view set one tick before it, after a full charge (40 ticks; the knife's 0.6 needs 34). SAFETY (the gate file): NO row
+# deals him damage.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 30 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# SO1, MAX 0: nothing worn, so max souls 0 (his element is not undead); the Soul Knife in hand gives harvesting 1, and a
+# credited kill gains nothing (SOULS gain ... after=before=0 max=0).
+SO1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg souls"
+  - cmd: "rpg stats"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "rpg souls"
+  - cmd: "rpg stats"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "kill @e[type=minecraft:item,distance=..8]"
+  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+
+# SO2, SOUL BANK I, II, III, TWO PIECES, BROKEN: an iron chestplate at I, II and III worn in turn; then an iron helmet at II
+# beside it (the two sum); then the helmet off and the chestplate broken in the hand and worn (none); then repaired (30).
+SO2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg souls"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 2"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 3"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - hold: empty
+  - cmd: "rpg give iron_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 2"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg durability set 100000"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+
+# SO3, THE GAIN, AND THE ONE ASK: Soul Bank III worn (max 30), the knife in hand, a credited kill: before 0 after 1. Then
+# the ask, while the piece is still worn and his bar reads 1/30. Then the piece off: the clamp, 1 to 0.
+SO3:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - probe_armor: ""
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "kill @e[type=minecraft:item,distance=..8]"
+  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - ask: "1 3600 Is there a soul counter (a skull) at the end of your action bar, and does it read 1/30? (yes / no / not sure)"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+
+# SO4, THE CONTROL: the same staging and kill with an IRON SWORD in hand (harvesting 0): the gain line reads no change.
+SO4:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "kill @e[type=minecraft:item,distance=..8]"
+  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+
+# SO5, THE CAP: Soul Bank I worn (max 10), set to 9, two knife kills: 9 to 10, then 10 to 10 (no gain past it). Then off.
+SO5:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "rpg souls set 9"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "kill @e[type=minecraft:item,distance=..8]"
+  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["m","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 40
+  - probe: m
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: m
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "kill @e[type=minecraft:item,distance=..8]"
+  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+
+# SO6, THE CLAMP: Soul Bank III worn, souls set to 25; the worn III REPLACED in one command by a chestplate at I (max 30 to
+# 10): one clamp, 25 to 10. Then the piece taken off (max 0): a second clamp, 10 to 0.
+SO6:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls set 25"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+
+# SO7, THE KNIFE'S TOOLTIP WHOLE AND ITS HIT: the crit staged away (a crit_chance_boost_TEMP of -1 in his off hand: chance
+# 0), the knife at score 100 with no enchant, the lore whole; one full-charge hit on a 1000-health frozen zombie:
+# PLAYERHIT sent=71.000 crit=false element=undead, and no status line.
+SO7:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - dump: held
+  - wait: 40
+  - cmd: "rpg stats"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 10
+  - probe: t
+  - wait: 5
+  - probe: t
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: t
+  - reset_charge: ""
+  - wait: 5
+  - probe: t
+  - cmd: "kill @e[tag=t]"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+
+# SO8, SOUL BANK'S TOOLTIP WHOLE AND THE POOL OVER 500 ROLLS: Soul Bank III on an iron helmet in hand, the lore whole, the
+# enchant show, the pools, and 500 rolls of the piece (written nowhere), as GATE-recovery-chronos RC1.
+SO8:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg enchant show"
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant rollstats 500"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"

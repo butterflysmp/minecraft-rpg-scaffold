@@ -1,0 +1,328 @@
+# GATE — SOULS, SOUL BANK, THE SOUL KNIFE (2026-11-28)
+
+**Status: NOT RUN.** The plan is `docs/plans/PLAN-souls.md`. The scenario is
+`paper/src/main/resources/selftest/GATE-souls.yml`. The stack, bottom up: #346 `feat/ultimates-3`, #347 `feat/recovery`,
+#348 `feat/chronos`, #349 `feat/recovery-chronos-gate` (all four FROZEN, NOT RUN), then `feat/souls`, `feat/soul-bank`,
+`feat/soul-knife`, and this, the ONE gate branch at the top, `feat/souls-gate`. **Every prediction below was written
+before any boot, and is frozen from the seat's approval.** No boot without Ben's own "ready" and the seat's approval of
+the code AND this gate from origin. The queue, the lint, the ask and the staging are held by `SoulsGateCommandTest`; every
+figure below is EXECUTED in `SoulsGateArithmeticTest` (and the unit tables it cites).
+
+**GAME MODE: SURVIVAL.** Every row is AUTO but one: **SO3 asks ONE question.**
+
+## WHAT BEN TYPES — ONE COMMAND, FOR THE -3 GATES, RECOVERY-CHRONOS AND THIS ONE
+
+```
+/rpg selftest smolder-3+solar-flare-3+recovery-chronos+souls
+```
+
+- `smolder-3`, `solar-flare-3` and `recovery-chronos` exactly as their own gate files list them (their rows and
+  predictions unchanged): **he answers their TWO questions, SM8's and SF12's.**
+- `souls`, this whole gate, **LAST**: its setup, then SO1 to SO8. **He answers ONE question, SO3's** (below). It runs after
+  every other row, so nothing it stages touches a row of the earlier gates.
+- He types it on the pad's server, standing anywhere; each setup takes him to the pad.
+- **No row picks into a build**, and none asks anything of his ground, position, inventory, builds or accessories: every
+  row stages and the run's restore puts back what it changed (his souls included: `souls=` on CAPTURED and RESTORED).
+
+**How long it runs (an ESTIMATE from the scenario's `wait:` steps, not a measurement):** this gate's waits sum to **645
+ticks** (setup 40; SO1 68, SO2 104, SO3 82, SO4 82, SO5 128, SO6 48, SO7 77, SO8 16; `awk` over the file's `- wait:` lines
+per row, 2026-11-28), about half a minute, with each row's CLEAN about half a minute more, plus his one answer.
+
+## SAFETY — 8.000 FOR THE WHOLE COMMAND; THIS GATE ADDS 0.000 (S-1 TO S-3)
+
+- **NO row of this gate wounds him.** No `rpg damage`, no `damage`, no `kill @s`, no SPAWN (asserted:
+  `SoulsGateCommandTest.oneAsk_noWound_everyMobFrozen`).
+- **Every mob is a frozen zombie it summons itself**: six `summon zombie ~2 ~ ~0 {NoAI:1b, ... Tags:[..., "selftest"]}`
+  (asserted, all six), two blocks east of him. **A NoAI mob runs no goals, so it never attacks** (the same staging, and
+  the same reading, as `GATE-bone-club.md`'s SAFETY: "NO row deals him damage"). At night (18000) none burns; a burning
+  zombie would not damage him either. No zombie lives past its row (each kill row kills it; SO7 `kill`s its own).
+- **No S-1 term to execute**: no dealer prices damage to him. S-3 has no dealer's score to seed.
+- **THE SUM: smolder-3 0.000 + solar-flare-3 0.000 + recovery-chronos 8.000 + souls 0.000 = 8.000, at or under 20.000**
+  (`SoulsGateArithmeticTest.safety_theWholeCommand`; recovery-chronos's 8.000 is its RC3 wound, EXECUTED in its own file).
+
+## CARRIED STATE — THE BOOTER'S CHECKLIST FOR THE WHOLE COMMAND, IN THIS ORDER (`.claude/rules/booting.md`)
+
+**This REPLACES `GATE-recovery-chronos.md`'s (and so `GATE-smolder-3.md`'s) checklist and R0 for a boot of THIS branch's
+head**, and carries their steps as written there. The loaded counts and the scenario totals change; each new figure is
+stated in R0 with how it was recounted.
+
+1. The seat's approval of the code AND this gate (and the frozen earlier gates) from origin; Ben's own "ready".
+2. **The heads:** `git ls-remote --heads origin` for `feat/ultimates-3`, `feat/recovery`, `feat/chronos`,
+   `feat/recovery-chronos-gate`, `feat/souls`, `feat/soul-bank`, `feat/soul-knife` and `feat/souls-gate`, each equal to
+   what the seat diffed; CI green on each, bound by `headSha`. `git status --porcelain` prints nothing and `git rev-parse
+   HEAD` equals `feat/souls-gate`'s head.
+3. **No JVM:** `Get-CimInstance Win32_Process -Filter "Name='java.exe'"` counts 0.
+4. **The backup**, to a NEW folder `C:\Users\Neb91\IdeaProjects\rpg-run-backups\<date>-pre-souls`: `run\world`,
+   `run\plugins\Rpg` with their file counts and copy counts, his player `.dat` with its bytes, **his build file's bytes
+   and hash, his accessory file's bytes and hash, and his profile's `archetypeId`, element and `souls` key (absent, or
+   its value) quoted before the boot.** The run puts his stored builds back whole (`CAPTURED … builds=[…]` and `RESTORED
+   … builds=[…]` equal); **his build file's bytes before the boot EQUAL its bytes after /stop.**
+5. **The world's saved difficulty,** read from the decompressed `level.dat`, before and after the run.
+6. **Config:** `dev-pack-on-join: true`. No `run\rpgfight`.
+7. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
+8. `./scripts/dev-server.sh --refresh-content`; the `Done` matched to a log newer than the deployed jar.
+9. R0 read on this boot's log; **"R0 PASSED" in its own message, before he logs in.** His first `joined the game` time
+   reported beside R0's.
+10. After his `/stop`: the clean-stop lines, no `java` process left; his build file, accessory file and profile read
+    again (step 4), **his profile's `souls` key equal to step 4's** (S5: kept through a stop).
+
+**His saturation and souls are CAPTURED at run start and put back** (`saturation=` and `souls=` on the RESTORED line).
+**Weather is not captured by the run** (READ: `SelfTestSnapshot` has no weather field); no row changes it.
+
+## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
+
+- **R0a:** `[Rpg] Build: <sha>`, `feat/souls-gate`'s head as `git ls-remote --heads origin feat/souls-gate` prints it,
+  shortened. Not `-dirty`, not `unknown`.
+- **R0b:** ALL THREE scripts on the DEPLOYED jar.
+  - `docs/gates/GATE-souls-r0b.ps1`: before `'--- absent'` **22 `PRESENT`, 0 `ABSENT`**; between `'--- absent'` and
+    `'--- controls'` **6 `ABSENT`, 0 `PRESENT`**; after `'--- controls'` **2 `PRESENT`, 0 `ABSENT`**. 32 lines in all.
+  - `docs/gates/GATE-recovery-chronos-r0b.ps1`: **14 / 0, 4 / 0, 2 / 0**, unchanged.
+  - `docs/gates/GATE-smolder-3-r0b.ps1`: **9 / 0, 5 / 0, 2 / 0**, unchanged.
+  - **Run before commit on a jar built from this tree: the bottom of this file.**
+- **D2's lines:** `SELFTEST RUN CAPTURED … builds=[…] souls=<s>` and `SELFTEST RUN RESTORED … souls=<s> …`, the two
+  `builds=` fields EQUAL, **the two `souls=` fields EQUAL** (row 9 of the brief), no `NOT-RESTORED=`. **<s> is his stored
+  souls at run start**: predicted **0** (his element is not undead and no Soul Bank item existed before this stack; if
+  step 4 quoted another value, <s> is that value).
+- **R0c:** `Loaded 11 abilities, 52 visuals, 5 statuses, 7 elements, 31 enchants, 3 pools, 6 fragments, 6 aspects, 28
+  weapons, 1 shields, 28 armor, 5 tools, 8 accessories, …` (**31 enchants**, was 30: + `soul_bank`, recounted `ls
+  paper/src/main/resources/content/enchants/*.yml | wc -l` = 31; **28 weapons**, was 27: + `soul_knife`, recounted `ls
+  .../content/weapons/*.yml | wc -l` = 28, held by `BootCountLinesTest`; every other count unchanged from
+  `GATE-recovery-chronos.md`'s R0c) and **`Mint-on-craft: 42 indexed, 42 claiming, of 62 gear definitions`** (was 61:
+  the knife is a gear definition that claims no craft; EXECUTED, `BootCountLinesTest.mintOnCraftIsMeasured`). **0**
+  `WARN]: [Rpg]` (control: `INFO]: [Rpg] Loaded` reads 1 or more); none of `Refusing`, `Skipping`, `SEVERE`, `Exception`.
+- **R0d:** exactly one **`[Rpg] Selftest: dev server, 604 scenarios across 65 gates [melee-cell, …, recovery-chronos,
+  souls]`**. Recount: 65 files, 669 keys (`cat GATE-*.yml | grep -cE '^[A-Za-z0-9_-]+:'`), 65 setups, so 604. Control:
+  660 + 9 (this gate's setup and SO1 to SO8) = 669 (held by `SelfTestScenariosTest`). Controls: `596 scenarios` ABSENT,
+  `64 gates` ABSENT.
+- **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
+
+## THE COORDINATE TABLE (pad coordinates from the stand column F = (0, 0): x east, z south)
+
+| what | where | inside the preflight `-2 -12 30 12` (GATE-recovery-chronos's) |
+|---|---|---|
+| him, every row | F (0, 0), block-centred, facing east (yaw −90, pitch 0) where a row swings | yes |
+| every zombie (`k`, `m`, `t`) | F + (2, 0), its feet at his feet's height | yes |
+| a swing's reach | the knife's and the sword's melee, 3.0 blocks, arc 120: the zombie at 2 | yes |
+| a dead zombie's drops (an item, an orb) | at F + (2, 0); each removed by the row (`kill @e[type=item|experience_orb,distance=..8]`) | yes |
+
+No row moves him otherwise; no row places a block.
+
+## THE CLOCK
+
+**The server tick.** A `wait: N` resumes exactly N ticks later, and steps with no wait between them run in one tick
+(READ, `SelfTestRun.advance`). **K** is the tick of a row's `attack:` (its `DRIVE attack` line). The melee hit reaches
+the store through `ctx.scheduler().onEntity(entity, …)` (READ, `BukkitCombatant.applyDamage`), which may run in the
+next tick, so **the `PLAYERHIT`, the death and the `SOULS gain` line carry K or K + 1** (a RANGE, not a control: the
+rows read the gain by its other fields). Inside that one store call the whole death chain runs synchronously on the
+mob's thread (READ, `applyNow`, `MobDeathSystem.onChange`), and the gain runs inline there (`SoulKills`, CC'S CALL, no
+hop), so **the `SOULS gain` line carries the same tick as the hit's `PLAYERHIT`**.
+A `SOULS clamp` line is written by the reconcile loop's first pass after the piece changes: **within 5 ticks** of the
+`item replace` (READ, `PlayerHealthSystem.RECONCILE_PERIOD_TICKS` = 5), so its `tick=` is one of the five after it; every
+row reads it after a `wait: 10`. A `REPLY` is ordered by P-R1 (`verification.md`): it belongs to the earliest unanswered
+command whose text it answers.
+
+## THE LINES (all written while trace is on: the setup turns it on)
+
+- **`SOULS gain player=<him> victim=zombie harvesting=<h> before=<b> after=<a> max=<m> tick=<K>`**: every credited kill
+  of a non-player, non-summon victim; a refusal reads `after == before`.
+- **`SOULS clamp player=<him> before=<b> after=<a> max=<m> tick=<t>`**: his stored souls lowered to a fallen max, once.
+- **`SOULS skip player=<him> victim=<type> reason=<player_victim|summon_victim|summon_kill> tick=<t>`**: a credited kill
+  refused before the harvesting check (CC'S CALL). **No row of this gate stages one** (no summon: OWED, below).
+- **The dev reply** (`rpg souls`, `rpg souls set <n>`): **`REPLY "SOULS player=<him> current=<c> max=<m> harvesting=<h>
+  seeded=true"`**, whole numbers, read by its named fields.
+
+## THE ROWS
+
+Each row's lines are those between `SELFTEST souls <row> START` and its `DONE`. **Every row is SURVIVAL, on the pad, and
+stages itself**: level 1 (`rpg playerxp set @s 1 levels`), `clear_inventory`, `clear_state`, `accessory: clear`, a mage
+(`class: mage`), his four armour slots and his off hand emptied, a full heal, and a 10-tick settle (two reconcile
+passes) before its first read. **His souls at every row start are 0**: the previous row's last step takes its pieces off
+(max 0, so any souls are clamped to 0) and SO1's first read checks it. A worn piece is enchanted in his HAND and moved to
+its slot by `item replace`, as `GATE-recovery-chronos.md` does, and read by `ARMOR slot=<s> item=<id> damage=<d> max=<m>
+broken=<b>`. **Every sheet figure is the `rpg stats` reply's line.** **Every swing has his view set one tick before it**
+(`tp @s ~ ~ ~ -90 0`, `wait: 1`) after a full charge: the knife's attack speed 0.6 needs 34 ticks (`20 / 0.6` = 33.3,
+the rule `GATE-bone-club.md` READ as 25 ticks at 0.8; DERIVED here, not read again), and every row waits 40 after the
+weapon is held.
+
+**THE KILL ZOMBIE:** `max_health 1.0`, hostile, score 100: **custom max 5** (EXECUTED, `MobScaling.maxHealth(1.0, false,
+true, 100)` = 5.0), read by **`PROBE tag=k <uuid> zombie customHP=5.000/5.000 …`** before the swing. One hit of the knife
+(71 at score 100) or the iron sword (23) kills it, crit or not, through any zombie defence. **The death is the engine's
+credited kill**: the hit is his (`dealerIsPlayer`), so `MobDeathSystem` resolves him as the killer and hands him to the
+gain.
+
+### SO1 — MAX 0: THE KNIFE IN HAND, A KILL, NOTHING GAINED (S2, S3, S4, S8)
+
+- At the start, nothing worn: **`REPLY "SOULS player=<him> current=0 max=0 harvesting=0 seeded=true"`**; the sheet has
+  **no `Max Souls` and no `Soul Harvesting` line** (its last line is `Crit Damage`'s; at max 0 and harvesting 0 the
+  sheet is today's eight lines).
+- `HELDID … item=soul_knife`. After 40: **`REPLY "SOULS … current=0 max=0 harvesting=1 seeded=true"`** (the knife in
+  his main hand, not broken: S3); the sheet's LAST line **`☠ Soul Harvesting1`** (the skull leads it because the Max
+  Souls line is absent), no `Max Souls` line.
+- The kill: `PROBE tag=k … customHP=5.000/5.000`; at K a `PLAYERHIT … source=soul_knife/left_click … element=undead …`
+  line, then **`SOULS gain player=<him> victim=zombie harvesting=1 before=0 after=0 max=0 tick=K`** (max 0: nothing).
+- After: **`REPLY "SOULS … current=0 max=0 harvesting=1 seeded=true"`**.
+- **The bar's souls field is ABSENT at max 0**: his screen, not read by this instrument; held by
+  `SoulsBarAndSheetTest.atMaxZero_theBarIsTodaysChildForChild` (all four layouts). **OWED as a screen reading** (below).
+
+### SO2 — SOUL BANK I, II, III; TWO PIECES SUM; BROKEN GIVES NONE (S2, S6, S8)
+
+- At the start: **`REPLY "SOULS … current=0 max=0 …"`**.
+- The iron chestplate with Soul Bank I worn: `ARMOR slot=CHEST item=iron_chestplate damage=0 max=240 broken=false`;
+  the sheet's last line **`☠ Max Souls    10`**; **`REPLY "SOULS … current=0 max=10 harvesting=0 …"`**.
+- Taken to the hand, set to II, worn: **`☠ Max Souls    20`**; **`max=20`**. Then III: **`☠ Max Souls    30`**;
+  **`max=30`**. **No `SOULS clamp` line in any of these** (his souls are 0: nothing is above any max).
+- The iron helmet with Soul Bank II worn beside it: `ARMOR slot=HEAD item=iron_helmet … broken=false` and `ARMOR
+  slot=CHEST … broken=false`; **`☠ Max Souls    50`**; **`max=50`** (the two pieces sum: 30 + 20).
+- The helmet off; the chestplate broken in the hand (`rpg durability set 100000`) and worn alone: **`ARMOR slot=CHEST
+  item=iron_chestplate damage=239 max=240 broken=true`**; **no `Max Souls` line**; **`max=0`** (a broken piece gives
+  none).
+- Repaired in the hand (`rpg durability set 0`) and worn: **`ARMOR … damage=0 … broken=false`**; **`max=30`** (the
+  control: the same piece, unbroken).
+- **The gear score does not move it** (S6: flat): unit-held, `SoulBankTest.theTooltip_addsOneMaxSoulsLine_flatAtEveryScore`
+  (the same +30 at 100 and 500), and the scan has no score term (`SoulBankModifierItemsTest`). **Carried gives none**:
+  unit-held (the scan walks the four armour slots only, `SoulBankModifierItemsTest`); no row carries a Soul Bank piece.
+
+### SO3 — THE GAIN, AND THE ONE ASK (S2, S3, S4, S8)
+
+- Soul Bank III worn, the knife in hand, after 40: `ARMOR slot=CHEST … broken=false`; **`REPLY "SOULS … current=0
+  max=30 harvesting=1 …"`**.
+- The kill: `PROBE tag=k … customHP=5.000/5.000`; at K **`SOULS gain player=<him> victim=zombie harvesting=1 before=0
+  after=1 max=30 tick=K`**. After: **`REPLY "SOULS … current=1 max=30 …"`**.
+- **THE ASK, 3600 ticks, while the piece is still worn and his bar shows the counter:** *"Is there a soul counter (a
+  skull) at the end of your action bar, and does it read 1/30? (yes / no / not sure)"* **PREDICTED: yes.** His bar then
+  reads, left to right, `❤ <hp>/<max>`, `⛨ <d>` (the chestplate's 16 at score 100, plus any of his own), `✦
+  <mana>/<max>`, and LAST **`☠ 1/30`** in dark green (the glyph and colour SEAT PLACEHOLDERS). The
+  AUTO half (the gain, before 0 after 1) is the line above; the screen half is his answer.
+- The piece taken off after his answer: within 5 ticks **`SOULS clamp player=<him> before=1 after=0 max=0 tick=<t>`**;
+  **`REPLY "SOULS … current=0 max=0 harvesting=1 …"`**.
+
+### SO4 — THE CONTROL: ANOTHER MELEE WEAPON IN HAND, NO GAIN (S3, S4)
+
+- Soul Bank III worn, an **iron sword** in hand (harvesting 0), after 40: **`REPLY "SOULS … current=0 max=30
+  harvesting=0 …"`**.
+- The kill (the sword's 23 kills the 5-health zombie): at K **`SOULS gain player=<him> victim=zombie harvesting=0
+  before=0 after=0 max=30 tick=K`** (the refusal reached the harvesting check). After: **`current=0 max=30`**.
+- The piece off: **no `SOULS clamp` line** (his souls are 0).
+- **SO3 and SO4 differ in exactly one staged term** (the weapon in the main hand), and read `after=1` against `after=0`.
+
+### SO5 — THE CAP (S4)
+
+- Soul Bank I worn (max 10), the knife in hand; **`rpg souls set 9`**: **`REPLY "SOULS … current=9 max=10 harvesting=1
+  …"`**.
+- First kill (`k`): **`SOULS gain … harvesting=1 before=9 after=10 max=10 tick=K1`**; **`REPLY "SOULS … current=10
+  max=10 …"`**.
+- Second kill (`m`, after a fresh 40-tick charge): **`SOULS gain … harvesting=1 before=10 after=10 max=10 tick=K2`** (at
+  max: no gain past it); **`REPLY "SOULS … current=10 max=10 …"`**.
+- The piece off: **`SOULS clamp … before=10 after=0 max=0`**.
+
+### SO6 — THE CLAMP (S2)
+
+- Soul Bank III worn; **`rpg souls set 25`**: **`REPLY "SOULS … current=25 max=30 harvesting=0 …"`**.
+- A second iron chestplate at Soul Bank I made in the hand, then **put in the chest slot in ONE command** (the III piece
+  replaced: max 30 to 10 in one change): `ARMOR slot=CHEST … broken=false`; within 5 ticks **`SOULS clamp player=<him>
+  before=25 after=10 max=10 tick=<t>`** (ONE line); **`REPLY "SOULS … current=10 max=10 …"`**.
+- The piece taken off (max 10 to 0): **`SOULS clamp … before=10 after=0 max=0`**; **`REPLY "SOULS … current=0 max=0
+  …"`**.
+- **That the clamp STAYS** (putting a higher piece back returns nothing): unit-held,
+  `SoulsTransitionTest.theClampStays_aRiseAfterItReturnsNothing` (MS2 kills it).
+
+### SO7 — THE KNIFE'S TOOLTIP WHOLE, AND ITS HIT (S7)
+
+- **The crit staged away (CC'S CALL):** `rpg critchance -1` mints a `crit_chance_boost_TEMP` of −1, moved to his OFF
+  hand; the crit-chance stat is then his base 0.15, plus any of his own sources, minus 1, which `Crit.chance` clamps to
+  **0**, and a chance of 0 crits on no roll (EXECUTED, `SoulsGateArithmeticTest.so7_theHitSum_andTheCritStagedAway`,
+  through the real store). The sheet's **`  Crit Chance  0%`**. (The command's floor was 0; it is −1 from this branch:
+  dev tooling only.)
+- `HELDID … item=soul_knife`; the DUMP of its lore, **whole, as EXECUTED** (`so7_theKnifesTooltipWhole`, score 100, no
+  enchant): **`Undead`, `Gear Score: 100`, `""`, `Melee Damage: 71`, `Attack Speed: 0.6`, `+1 Soul Harvesting`, `""`,
+  `Thin, cold, and patient.`, `What it cuts, it keeps.`, `""`, `Rare Melee Weapon`.** (`Undead` and `+1 Soul Harvesting`
+  in dark green.)
+- **THE SUM, every term:** `sent = ((71 x score/100) x enchantMultiplier + classDamageBonus + weaponLevelDamage) x
+  chargeScale x critMultiplier = ((71 x 100/100) x 1.0 + 0 + 0) x 1.0 x 1` = **71.000**: enchantMultiplier 1.0 (`rpg
+  enchant clear`; Sharpness could roll and is not active); classDamageBonus 0 (nothing worn, inventory cleared, his
+  accessory slots cleared); weaponLevelDamage 0 (level 1, EXECUTED `LevelBonus.at(1).weaponDamage()` = 0.0);
+  chargeScale 1.0 (a full charge, 40 ≥ 34, EXECUTED `AttackCharge.scale(FULL_CHARGE)` = 1.0); critMultiplier 1 (crit
+  staged to 0). **No second reading is allowed.**
+- The hit zombie `t` (max_health 200: **1000**, EXECUTED): two probes before the swing, 5 ticks apart, **EQUAL**
+  (`customHP=1000.000/1000.000` twice: the control that nothing else moves it; night, NoAI). At K: **`PLAYERHIT
+  caster=<him> source=soul_knife/left_click target=<t> zombie element=undead sent=71.000 crit=false triggerScore=100`**.
+  The probe after reads below 1000 (the zombie's own defence takes its share; not predicted to the point).
+- **No status line:** no `DOTTICK` and no `SCORCH` line naming `t` in the row (undead applies no status: BEN; held by
+  `SoulKnifeContentTest.undeadDamageAppliesNoStatus`).
+- **IF his own fragments add melee damage or crit damage** (they are his own and not staged), `sent=` reads 71 plus that
+  term; the sheet's `Damage` line read before the swing names it. The crit cannot return: −1 covers any chance up to 1.
+
+### SO8 — SOUL BANK'S TOOLTIP WHOLE, AND THE POOL OVER 500 ROLLS (S6)
+
+- `HELDID slot=<n> item=iron_helmet`.
+- The DUMP of its lore, **whole, as EXECUTED** (`so8_soulBanksTooltipWhole`, score 100, Soul Bank III active): **`Soul
+  Bank III`, `""`, `Gear Score: 100`, `Defense: 10`, `Max Souls: +30`, `""`, `Set Bonus (4 pieces):`, `+100 Max Health`,
+  `""`, `Honest plate. It has no opinion about who wears it.`, `""`, `Common Helmet`.** The `Max Souls` value in dark
+  green (asserted in `SoulBankTest`).
+- `rpg enchant show`: `"Iron Helmet -- 1 slot(s)"`, **`  Slot 0: [*soul_bank III]`**, **`  active: soul_bank III (+30
+  Max Souls)`**, `  raw: …`.
+- `rpg enchant pool`: **`Pool: growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking`**,
+  **`Unique pool: `**, **`Weapon pool: `** (a helmet's slot 0: nothing).
+- `rpg enchant rollstats 500`: **`ROLLSTATS iron_helmet element=none rolls=500 weaponPool=0 uniquePool=0 normalPool=7`**;
+  **`slot 0 (weapon): 0=500 1=0 2=0 3=0 4=0`**, **`slot 1 (unique): 0=500 1=0 2=0 3=0 4=0`**; slots 2 and 3 `0=0 1=<a>
+  2=<b> 3=<c> 4=<d>`, summing to 500, each inside its ±3σ band: **a ∈ [57, 105], b ∈ [157, 221], c ∈ [148, 212], d ∈
+  [30, 70]** (the shipped cascade's largest tier is 4, so a pool of seven fills it as six did: GATE-mana-battery MB1's
+  bands, EXECUTED there, re-read by `so8_theRollBands_areTheShippedCascadesOwn`); `ROLLSTATS true odds (before the pool
+  cap): 4=10.000% 3=36.000% 2=37.800% 1=16.200%`.
+
+### ROW 9 OF THE BRIEF — HIS SOULS CAPTURED AND RESTORED, EQUAL
+
+Not a row: the run's own lines (R0's D2 bullet). **`SELFTEST RUN CAPTURED … souls=<s>`** at the run's start and
+**`SELFTEST RUN RESTORED … souls=<s>`** at its end, **equal**, no `NOT-RESTORED`. The restore writes his profile's cache
+and the loop re-seeds his pool from it on its next pass, against the max his restored armour gives (`SoulsService
+.restore`; held by `SoulsServiceTest.theSelftestRestore_reseedsFromTheCapture`). A quit mid-run keeps the restored value
+(`aQuitWhileLoadedButUnseeded_keepsTheProfilesValue`).
+
+## OWED — WHAT A BOOT OF THIS GATE CANNOT SHOW
+
+- **KEPT through death, logout and restart (S5):** unit-held (`SoulsProfileTest` round trip, `SoulsServiceTest` quit and
+  stop saves, `SoulsTransitionTest.aFreshStatsRegistration_losesNothing` for respawn). Carried-state step 10 reads his
+  profile's `souls` key after `/stop`, which this run restores to <s>; **a death with souls held, a relog and a restart
+  with souls held are OWED to a later boot** (no row dies, quits or restarts).
+- **The base 20 for an Undead player (S2):** no row can set element undead (PLAN-souls.md S2's READ). **OWED to the first
+  Undead build.** Unit-held.
+- **The bar at max 0 (no souls field):** his screen; unit-held (`SoulsBarAndSheetTest`), not asked (one ask only).
+- **A summon's kill, a summon victim (S4's placeholder):** no row stages a summon. Unit-held (`SoulKillRule`,
+  `SummonBlowsTest`, the wiring). OWED to the next gate that stages a summon kill.
+- **A kill that finishes after the knife is put away, a Scorch burn's kill:** not staged (PLAN-souls.md S4's consequence).
+
+## CC'S CALLS (this gate's)
+
+1. **Kill zombies of `max_health 1.0` (5 custom health)** so any weapon's one hit kills, crit or not, and the iron-sword
+   control kills as the knife does.
+2. **The crit staged away by a −1 `crit_chance_boost_TEMP` in the off hand**; `rpg critchance`'s floor lowered from 0
+   to −1 for it (dev tooling only).
+3. **The ask placed after SO3's kill and before the piece comes off**, so the counter he is asked about is on his bar
+   while he answers.
+4. **SO6 swaps III for I in ONE `item replace`**, so the max falls 30 to 10 without passing through 0.
+5. **Each kill row removes the dead zombie's item and orb** (`kill @e[type=minecraft:item|experience_orb,distance=..8]`).
+
+## OPEN FOR BEN (every placeholder in this stack, in one list)
+
+- **What happens to souls above a fallen max:** lowered to the max and LOST (the old game's rule; SEAT PLACEHOLDER).
+- **A kill by his summon: does NOT count** (SEAT PLACEHOLDER); and the edge it leaves: a status his summon applied that
+  later kills is credited through the status and DOES count (PLAN-souls.md S4).
+- **Soul Bank's icon** (`soul_lantern`), **its stat line** (`Max Souls: +30`) and **its effect suffix** (`(+30 Max
+  Souls)`).
+- **The Soul Knife's reach and arc** (the swords' 3.0 and 120), **its flavor** (two lines), **its tooltip line** (`+1
+  Soul Harvesting`).
+- **The action bar's souls field:** the skull glyph `☠` and dark green (the Undead element's), LAST after mana, shown
+  only above max 0.
+- **The stats sheet's two lines** (`Max Souls`, `Soul Harvesting`), each shown only above 0, LAST.
+
+## R0b, RUN BEFORE COMMIT
+
+On `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (2026-11-28 21:20, `./mvnw -o -q package -DskipTests`,
+before the commit): **`GATE-souls-r0b.ps1` 22 `PRESENT` / 0 `ABSENT`, then 6 `ABSENT` / 0 `PRESENT`, then 2 `PRESENT`
+(32 lines), as predicted; `GATE-recovery-chronos-r0b.ps1` 14 / 0, 4 / 0, 2 / 0; `GATE-smolder-3-r0b.ps1` 9 / 0, 5 / 0,
+2 / 0.** **Its control, the jar the last boot deployed (`run/plugins`, 2026-11-28 01:08):** 22 `ABSENT`, 6 `ABSENT`, 2
+`ABSENT` (none of the new files exists there, so the controls, which read the new files, read ABSENT too). **Two defects
+in the script were found and fixed while writing it:** the Slot-0 needle first matched `soul_bank.yml`'s own comment
+("NO armor_slot:", a false presence; anchored to line start before any run), and the line-start needles printed a raw
+newline into their own output line (fixed to print `\n`; the second run, 32 lines, is the one quoted). This is a reading
+of jars on this machine, not of the deployed one: R0b proper is the deployed jar's.

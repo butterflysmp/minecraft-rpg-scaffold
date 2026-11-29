@@ -72,7 +72,7 @@ class GateDocumentSectionsTest {
     void everyShippedGateDocumentHasBothOrIsGrandfathered() throws IOException {
         List<String> gates = List.copyOf(ScenarioLoader.load(path -> GateDocumentSectionsTest.class.getClassLoader()
                 .getResourceAsStream(path)).gates().keySet());
-        assertEquals(64, gates.size(), "control: the 64 shipped gates were listed (recovery-chronos, 2026-11-28; true-tooltips; blast-fungus; bone-club; healing-tome; blink-tome; held-target, 2026-11-26; mana-battery, smolder, solar-flare, 2026-11-27; smolder-2, solar-flare-2, smolder-3, solar-flare-3, 2026-11-28)");
+        assertEquals(65, gates.size(), "control: the 65 shipped gates were listed (souls, 2026-11-28; recovery-chronos, 2026-11-28; true-tooltips; blast-fungus; bone-club; healing-tome; blink-tome; held-target, 2026-11-26; mana-battery, smolder, solar-flare, 2026-11-27; smolder-2, solar-flare-2, smolder-3, solar-flare-3, 2026-11-28)");
         List<String> lacking = new ArrayList<>();
         int both = 0;
         for (String g : gates) {

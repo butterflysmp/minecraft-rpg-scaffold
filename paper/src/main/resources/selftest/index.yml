@@ -179,3 +179,6 @@ gates:
 # recovery-chronos (2026-11-28, feat/recovery-chronos-gate): Recovery (R1 to R5) and Chronos (T1 to T9), all AUTO, no ask;
 # typed LAST, as /rpg selftest smolder-3+solar-flare-3+recovery-chronos. docs/gates/GATE-recovery-chronos.md.
   - recovery-chronos
+# souls (2026-11-28, feat/souls-gate): Souls, Soul Bank and the Soul Knife (S1 to S10), one ask (SO3's); typed LAST,
+# as /rpg selftest smolder-3+solar-flare-3+recovery-chronos+souls. docs/gates/GATE-souls.md.
+  - souls

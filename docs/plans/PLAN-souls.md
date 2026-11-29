@@ -322,3 +322,20 @@ The edits to the four count-carrying test files: 11 predicted, 11 made.
 
 1. The flavor's two lines (SEAT PLACEHOLDER).
 2. The tooltip line's place (under Attack Speed and any crit line) and colour (the souls colour).
+
+## 4. THE GATE (THE ONE GATE BRANCH, `feat/souls-gate`)
+
+**This is the pointer; the account is `docs/gates/GATE-souls.md`.** One command reads the frozen -3 gates,
+recovery-chronos and this one: `/rpg selftest smolder-3+solar-flare-3+recovery-chronos+souls`. Eight rows (SO1 to SO8),
+AUTO but for ONE ask (SO3's, 3600 ticks). SAFETY: this gate adds 0.000 (every mob a frozen NoAI zombie); the whole
+command's sum stays 8.000. R0 recounted: 31 enchants, 28 weapons, 62 gear definitions, 604 scenarios across 65 gates.
+
+**One dev-tooling change rides this branch, a CC'S CALL:** `rpg critchance`'s floor lowered from 0 to −1, so SO7 can
+stage the crit away (a −1 fixture in the off hand: the chance clamps to 0). Nothing a player holds can carry a negative
+chance.
+
+**OWED by the boot, listed in the gate:** souls kept through a death, a relog and a restart (unit-held); the Undead base
+20 (no row can set the element); the bar's absence at max 0 (his screen); a summon's kill (no row stages a summon).
+
+**Its mutation, MG1:** the floor put back to 0.0 reddened `SoulsGateCommandTest.theCritChanceFixtureAcceptsMinusOne`
+(marker 1, original 0, delta 1, restored by `cp`, markers left 0).
