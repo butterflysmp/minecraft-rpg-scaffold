@@ -1,0 +1,521 @@
+# GATE-revenant-repeater (the seat's brief of 2026-11-29: K3, R1 to R6). The Revenant Repeater, a Ranger crossbow with
+# no quiver whose every shot costs one soul: its tooltip and pool, the refusal at 0 souls, one shot, the homing wisp,
+# held fire (THE ONE ASK), a kill's soul, and UM4R (GATE-undead-melee UM4's re-read, K3). Typed ALONE:
+#   /rpg selftest revenant-repeater
+# Every row self-stages (level 1, cleared, class ranger or the Undead Melee cell, crit staged away, score 100) on the
+# pad, at night, with frozen (NoAI) bodies it summons itself. Predictions: docs/gates/GATE-revenant-repeater.md.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 40 12"     # CC'S CALL: souls-2's 30 widened east to 40, so the wisp's whole 32.5-block flight is measured
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# RR1 (R1, R3, R6): the tooltip WHOLE, his souls reply with the Repeater held (harvesting 1, max 0), the pools.
+RR1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 10
+  - dump: held
+  - cmd: "rpg souls"
+  - cmd: "rpg enchant pool"
+
+# RR2 (R2): at 0 souls (max 30) a press fires nothing and starts no cooldown; one soul then fires AT ONCE; at max 0, the same.
+RR2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 10
+  - cmd: "rpg souls set 0"
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~8 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: t
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 5
+  - cmd: "rpg souls"
+  - probe: t
+  - cmd: "rpg souls set 1"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - cmd: "rpg souls"
+  - probe: t
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+  - clear_state: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - cmd: "rpg souls"
+  - probe: t
+
+# RR3 (R2, R4): one shot at 5 souls on a frozen body dead ahead at 8: 4 after, the cooldown line, 38.000.
+RR3:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 10
+  - cmd: "rpg souls set 5"
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~8 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["d","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: d
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - cmd: "rpg souls"
+  - probe: d
+
+# RR4 (R4): the seek. A body 4 off the line at 16 is reached; one 9 off is not; a passive cow nearer is never chosen.
+RR4:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 10
+  - cmd: "rpg souls set 10"
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~16 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["h","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: "h 20"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - probe: "h 20"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~16 ~ ~9 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["m","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: "m 20"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - probe: "m 20"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon cow ~6 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Tags:["c","selftest"]}'
+  - cmd: 'summon zombie ~16 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["p","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: c
+  - probe: "p 20"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - probe: c
+  - probe: "p 20"
+  - cmd: "rpg souls"
+
+# RR5 (R2, R5; the seat's D1, 2026-11-29): AUTO, he only watches. Four souls, the driver presses: P0 at T fires; P1 at
+# T + 8 (on cooldown) must NOT fire; P2, P3, P4 at T + 16, T + 32, T + 48 fire; P5 at T + 64 (0 souls, off cooldown)
+# must NOT fire. His view is set one tick before EACH press. Then THE ONE ASK.
+RR5:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 10
+  - cmd: "rpg souls set 4"
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~14 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["w","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: w
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 7
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 1
+  - cmd: "rpg souls"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 15
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 15
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 15
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 1
+  - cmd: "rpg souls"
+  - wait: 30
+  - probe: w
+  - ask: "1 3600 Did the shots look like green wisps that curved toward the zombie, with no arrow? (yes / no / not sure)"
+
+# RR6 (R3): a kill with the Repeater in hand pays one soul back: 5, spend 1, gain 1, 5.
+RR6:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 10
+  - cmd: "rpg souls set 5"
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~8 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 30
+  - cmd: "rpg souls"
+
+# UM4R (K3): GATE-undead-melee UM4's steps, with souls staged WITHIN the max (Soul Vessel and Soul Bank III: max 50) and
+# each mana reading taken 2 ticks after the swing (READ: a swing's cast lands one tick after the press). It must READ:
+# Thrash spends 20 souls and 0 mana; plain Sunder spends 30 mana and 0 souls.
+UM4R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Undead"
+  - wait: 3
+  - click: "Fragment 1"
+  - wait: 3
+  - click: "Soul Vessel"
+  - wait: 3
+  - click: "Fragment 2"
+  - wait: 3
+  - click: "Reaper"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee undead"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+  - cmd: "build"
+  - wait: 3
+  - click: "Aspect 1"
+  - wait: 3
+  - click: "Thrash"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: z
+  - cmd: "rpg mana refill"
+  - cmd: "rpg souls set 19"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - swing: ""
+  - wait: 2
+  - probe_mana: ""
+  - wait: 3
+  - cmd: "rpg souls"
+  - probe: z
+  - cmd: "rpg souls set 25"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - swing: ""
+  - wait: 2
+  - probe_mana: ""
+  - wait: 38
+  - cmd: "rpg souls"
+  - probe: z
+  - return: ""
+  - wait: 5
+  - cmd: "build"
+  - wait: 3
+  - click: "Aspect 1"
+  - wait: 3
+  - click: "Empty this slot"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - clear_state: ""
+  - hold: stone
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: z
+  - cmd: "rpg mana refill"
+  - cmd: "rpg souls set 25"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - swing: ""
+  - wait: 2
+  - probe_mana: ""
+  - wait: 38
+  - cmd: "rpg souls"
+  - probe: z
+  - return: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
