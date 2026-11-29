@@ -808,6 +808,8 @@ public final class RpgPlugin extends JavaPlugin {
         this.souls = new io.github.butterflysmp.rpg.paper.souls.SoulsService(stats, resources, profiles,
                 getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick);
         this.healthSystem.bindSouls(souls);
+        // U4 (the seat, 2026-11-29): a cast's souls (Hunger) through the same service, gained, capped and stored as a kill's.
+        adapters.souls().bind(souls::grant);
         this.mobDeath.bindCreditedKill(new io.github.butterflysmp.rpg.paper.souls.SoulKills(stats, adapters.summons(),
                 adapters.keys().summonOwner, souls, getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick));
 

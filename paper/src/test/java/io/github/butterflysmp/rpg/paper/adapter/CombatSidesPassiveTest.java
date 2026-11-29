@@ -20,8 +20,9 @@ class CombatSidesPassiveTest {
     }
 
     /**
-     * THE WIRING, by signature (a live entity cannot be captured offline): the snapshot's last argument is the classifier,
-     * once, anchored at the closing paren and semicolon. Comment lines are filtered out, so prose cannot satisfy it.
+     * THE WIRING, by signature (a live entity cannot be captured offline): the snapshot carries the classifier as an
+     * argument, once, the whole line matched (U4 appended maxHealth after it, so the line ends with a comma). Comment
+     * lines are filtered out, so prose cannot satisfy it.
      */
     @Test
     void theSnapshotCarriesTheClassifier() throws java.io.IOException {
@@ -30,6 +31,6 @@ class CombatSidesPassiveTest {
                 java.nio.charset.StandardCharsets.UTF_8).stream()
                 .filter(l -> !(l.trim().startsWith("//") || l.trim().startsWith("*") || l.trim().startsWith("/*"))).toList();
         org.junit.jupiter.api.Assertions.assertTrue(code.size() > 50, "control: the file was read");
-        assertEquals(1, code.stream().filter(l -> l.trim().equals("CombatSides.passive(entity, keys));")).count());
+        assertEquals(1, code.stream().filter(l -> l.trim().equals("CombatSides.passive(entity, keys),")).count());
     }
 }

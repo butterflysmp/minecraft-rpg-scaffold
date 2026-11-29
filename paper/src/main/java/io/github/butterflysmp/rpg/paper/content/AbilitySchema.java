@@ -183,6 +183,10 @@ final class AbilitySchema {
             case "consumed_burst" -> new CastSpec.ConsumedBurst(reqDouble(s, "radius"), reqDouble(s, "radius_per_step"),
                     reqInt(s, "radius_step_every"), reqDouble(s, "damage_per_consumed"), req(s, "element"),
                     s.getString("visual"));
+            // DEVOUR THE WEAKER (Hunger, the seat's U4, 2026-11-29). Every number REQUIRED; `visual` optional, resolved by
+            // ContentValidator. CastSpec.Devour judges the values, by name.
+            case "devour" -> new CastSpec.Devour(reqDouble(s, "radius"), reqDouble(s, "max_health_fraction"),
+                    reqInt(s, "souls_per_body"), req(s, "element"), s.getString("visual"));
             default -> throw new IllegalArgumentException("Unknown cast type: " + type);
         };
     }
@@ -333,6 +337,8 @@ final class AbilitySchema {
                     "pulses already repeat on their own clock; a volley of them is a run of runs nobody has ruled");
             case CastSpec.ConsumedBurst ignored -> throw notRepeatable("consumed_burst",
                     "it is priced by what ONE cost consumed; a second shot would have consumed nothing");
+            case CastSpec.Devour ignored -> throw notRepeatable("devour",
+                    "it reads every weaker body once at the cast; a second shot would halve them again unruled");
         }
         return inner;
     }

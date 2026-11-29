@@ -115,6 +115,20 @@ public final class SoulsService {
     }
 
     /**
+     * U4 (the seat, 2026-11-29; Hunger): {@code amount} souls to him, capped at his max, with NO harvesting check, by the
+     * same gain and store a kill takes ({@link #onKill}'s, without its line: the caller traces). An unseeded player gains
+     * nothing (the seed would overwrite it).
+     */
+    public io.github.butterflysmp.rpg.core.combat.ResourcePool.Change grant(UUID id, int amount) {
+        if (!seeded.contains(id)) {
+            return new io.github.butterflysmp.rpg.core.combat.ResourcePool.Change(current(id), current(id));
+        }
+        io.github.butterflysmp.rpg.core.combat.ResourcePool.Change g = pool.gain(id, Souls.RESOURCE, amount);
+        if (g.after() > g.before()) store(id);
+        return g;
+    }
+
+    /**
      * S10, dev: set his souls to {@code n}, clamped to 0..max, and store it. Seeds him if the profile has loaded and he
      * was not yet seeded (a set before the first pass is a set, not a value the seed then overwrites).
      *

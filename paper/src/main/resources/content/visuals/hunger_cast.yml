@@ -1,0 +1,19 @@
+# HUNGER'S CAST (the seat's U4, 2026-11-29). SEAT PLACEHOLDER, OPEN FOR BEN. Presented once at his feet at the cast,
+# with Hunger's radius (8): an inward-reading dark-green spiral at that radius, and a low drink sound.
+
+steps:
+  - type: spiral
+    particle: DUST
+    color: [0, 100, 0]
+    size: 1.2
+    duration_ticks: 12
+    arms: 4
+    turns: 1.5
+    points_per_tick: 6
+    phase_degrees: 0
+    height: 0.8
+
+  - type: sound
+    key: entity.generic.drink
+    volume: 2.0
+    pitch: 0.5

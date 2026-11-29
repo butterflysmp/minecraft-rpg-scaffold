@@ -791,6 +791,13 @@ public final class ContentValidator {
                 }
                 checkEffect(new EffectSpec.Damage(1, burst.element()), ownerLabel + " consumed burst", problems);
             }
+            // A DEVOUR (Hunger, U4): the consumed burst's two checks, for the same reasons.
+            case CastSpec.Devour devour -> {
+                if (devour.visual() != null && visuals.find(devour.visual()).isEmpty()) {
+                    problems.add(ownerLabel + " names devour visual '" + devour.visual() + "', which no visual defines");
+                }
+                checkEffect(new EffectSpec.Damage(1, devour.element()), ownerLabel + " devour", problems);
+            }
             // A cone's front (2026-11-22, the Living Lantern): the id must name a visual, and that visual may hold no
             // sound. The ray beam's rule, with its own reason: the ray arm's message names chunk-column segments, which
             // is not why a front may not carry a sound.

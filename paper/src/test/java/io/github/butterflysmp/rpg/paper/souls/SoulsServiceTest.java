@@ -229,4 +229,27 @@ class SoulsServiceTest {
         assertEquals("SOULS player=Ben current=7 max=30 harvesting=1 seeded=true",
                 SoulsCommandLine.show("Ben", 7, 30, 1, true));
     }
+
+    /**
+     * U4 (Hunger): a cast's grant gains WITHOUT harvesting, capped at his max, and reaches the profile cache as a kill's
+     * gain does; an unseeded player gains nothing (the seed would overwrite it).
+     */
+    @Test
+    void aGrantGainsWithoutHarvesting_capsAndStores_andNeedsASeed() {
+        // NOT SEEDED, WITH ROOM: the profile is still loading, so the pass reconciles max 30 and seeds nothing. Staged so
+        // the seed rule and the cap give DIFFERENT answers (found 2026-11-29: an unseeded player at max 0 read (0, 0)
+        // either way, and MUTU4F, the seed check removed, stayed green).
+        Rig unseeded = new Rig(23, false);
+        unseeded.souls.reconcile(HIM, "Ben", BANK_III, Map.of());
+        assertEquals(30.0, unseeded.pool.max(HIM, Souls.RESOURCE), "control: there is room for a grant");
+        assertEquals(new ResourcePool.Change(0, 0), unseeded.souls.grant(HIM, 1), "not seeded yet: nothing");
+        assertEquals(0.0, unseeded.pool.current(HIM, Souls.RESOURCE));
+
+        Rig r = new Rig(23, true);
+        r.souls.reconcile(HIM, "Ben", BANK_III, Map.of());   // seeds 23 at max 30, harvesting 0
+        assertEquals(new ResourcePool.Change(23, 24), r.souls.grant(HIM, 1), "no harvesting needed");
+        assertEquals(24, r.cached(), "stored as a kill's gain is");
+        r.pool.setCurrent(HIM, Souls.RESOURCE, 30);
+        assertEquals(new ResourcePool.Change(30, 30), r.souls.grant(HIM, 1), "capped at his max");
+    }
 }

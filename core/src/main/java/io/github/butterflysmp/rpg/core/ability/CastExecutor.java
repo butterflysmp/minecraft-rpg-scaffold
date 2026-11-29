@@ -334,6 +334,9 @@ public final class CastExecutor {
             // HARVESTER (U3): one burst at his feet, priced by what the cost consumed (N, frozen at the cast).
             case CastSpec.ConsumedBurst burst -> consumedBurst(source, caster, burst, consumed);
 
+            // HUNGER (U4): every weaker body in reach, a soul each, then half its max as flat damage.
+            case CastSpec.Devour devour -> devour(caster, devour);
+
             case CastSpec.Orb orb -> throwOrb(ability, source, aim, orb);
 
             // A SUMMON CAST NEVER REACHES THE ENGINE (3a): the summon service decides the cap BEFORE the cast is charged
@@ -1825,6 +1828,7 @@ public final class CastExecutor {
             case CastSpec.Summon ignored -> throw new IllegalStateException(notRepeatable("summon"));
             case CastSpec.DirectSummon ignored -> throw new IllegalStateException(notRepeatable("direct_summon"));
             case CastSpec.ConsumedBurst ignored -> throw new IllegalStateException(notRepeatable("consumed_burst"));
+            case CastSpec.Devour ignored -> throw new IllegalStateException(notRepeatable("devour"));
         }
     }
 
@@ -1863,6 +1867,64 @@ public final class CastExecutor {
         List<Combatant> bodies = reached.stream().map(Reached::body).toList();
         effects.applyToSet(List.of(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Damage(at.damage(),
                 burst.element())), source, bodies, feet, Vec3.ZERO);
+    }
+
+    /**
+     * DEVOUR (Hunger, the seat's U4, 2026-11-29). At the cast: every body within the radius (a sphere from his feet), not
+     * him, admitted by the table on {@code PvpPath.DEVOUR} (MOB side, not passive), whose max health is STRICTLY less than
+     * his, both read from the snapshots taken at the cast. Nearest first. For EACH body, in this order:
+     *
+     * <ol>
+     *   <li>HIS SOUL: {@code soulsPerBody} through {@link CombatWorld#grantSouls} (capped; no harvesting), traced
+     *       {@code HUNGER soul};</li>
+     *   <li>THE TAKE: {@code maxHealthFraction x ITS max}, FLAT, by the DoT tick's existing path: no crit
+     *       ({@code CritState.NORMAL}), no defence ({@code DefenseRule.BYPASSED}), no accrual ({@code HitAccrual.inert()}),
+     *       and not through the applier, so no score, no enchant, no behavioural hit. Credited to him (his id), so a
+     *       kill is his and Reaper's or the Soul Knife's soul follows by the existing gain. Traced {@code HUNGER take}.</li>
+     * </ol>
+     * Then ONE {@code HUNGER cast} line, AFTER its bodies' lines because it carries their sum ({@code gained=}).
+     */
+    private void devour(CombatantSnapshot caster, CastSpec.Devour devour) {
+        Vec3 feet = caster.position();
+        double casterMax = caster.maxHealth();
+        if (devour.visual() != null) world.present(feet, devour.visual(), devour.radius());
+        double r2 = devour.radius() * devour.radius();
+        record Reached(Combatant body, double d2) {}
+        List<Reached> reached = new java.util.ArrayList<>();
+        for (Combatant c : world.combatantsNear(feet, devour.radius())) {
+            if (c.id().equals(caster.id()) || !c.state().alive()) continue;
+            double d2 = c.state().position().distanceSquared(feet);
+            if (d2 > r2) continue;
+            if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
+                    MobHostility.PvpPath.DEVOUR)) continue;
+            if (!CastSpec.Devour.weaker(c.state().maxHealth(), casterMax)) continue;
+            reached.add(new Reached(c, d2));
+        }
+        reached.sort(java.util.Comparator.comparingDouble(Reached::d2));
+        long gained = 0;
+        for (Reached r : reached) {
+            Combatant body = r.body();
+            io.github.butterflysmp.rpg.core.combat.ResourcePool.Change soul = world.grantSouls(caster.id(),
+                    devour.soulsPerBody());
+            gained += Math.round(soul.after() - soul.before());
+            world.traceNamed(caster.id(), body.id(), (name, victim, tick) -> "HUNGER soul player=" + name + " victim="
+                    + victim + " before=" + Math.round(soul.before()) + " after=" + Math.round(soul.after()) + " tick=" + tick);
+            double bodyMax = body.state().maxHealth();
+            double amount = devour.take(bodyMax);
+            body.handle().applyDamage(amount, caster.id(), io.github.butterflysmp.rpg.core.combat.CritState.NORMAL,
+                    io.github.butterflysmp.rpg.core.combat.DefenseRule.BYPASSED, devour.element(),
+                    io.github.butterflysmp.rpg.core.combat.HitAccrual.inert());
+            world.traceNamed(caster.id(), body.id(), (name, victim, tick) -> hungerTakeLine(victim, bodyMax, amount, tick));
+        }
+        long total = gained;
+        world.traceNamed(caster.id(), (name, tick) -> "HUNGER cast player=" + name + " casterMax=" + num(casterMax)
+                + " selected=" + reached.size() + " gained=" + total + " tick=" + tick);
+    }
+
+    /** The U4 take line: {@code HUNGER take victim= max= amount= tick=}, no crit and no defence by construction. */
+    public static String hungerTakeLine(String victim, double max, double amount, long tick) {
+        return "HUNGER take victim=" + victim + " max=" + num(max) + " amount=" + num(amount)
+                + " crit=none defense=bypassed tick=" + tick;
     }
 
     /** The U3 trace line: {@code HARVESTER cast player= souls= damage= radius= tick=}, damage and radius as authored. */

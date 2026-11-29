@@ -626,6 +626,27 @@ public final class FakeWorld implements CombatWorld {
         namedLines.add(line.apply("Dummy", now));
     }
 
+    /** The two-party form: the body is named by its index in {@link #entities} ("body2"), so a row can tell bodies apart. */
+    @Override public void traceNamed(UUID casterId, UUID victimId, NamedPair line) {
+        int index = -1;
+        for (int i = 0; i < entities.size(); i++) if (entities.get(i).snapshot().id().equals(victimId)) index = i;
+        namedLines.add(line.line("Dummy", "body" + index, now));
+    }
+
+    /** The souls pool {@link #grantSouls} gains into (U4): max {@link #soulsMax} for every owner, no regen. */
+    public double soulsMax = 20;
+    public final io.github.butterflysmp.rpg.core.combat.ResourcePool souls =
+            new io.github.butterflysmp.rpg.core.combat.ResourcePool(() -> now, (owner, id) -> soulsMax, (owner, id) -> 0.0);
+
+    /** Every grant, in order, as "amount before after" (U4). */
+    public final List<String> grants = new ArrayList<>();
+
+    @Override public io.github.butterflysmp.rpg.core.combat.ResourcePool.Change grantSouls(UUID playerId, int amount) {
+        var change = souls.gain(playerId, io.github.butterflysmp.rpg.core.ability.ResourceCost.SOULS, amount);
+        grants.add(amount + " " + change.before() + " " + change.after());
+        return change;
+    }
+
     @Override public void traceLanding(UUID casterId, String source, io.github.butterflysmp.rpg.core.build.Touchdown how,
                                        Vec3 feet) {
         landings.add(new TracedLanding(casterId, source, how, feet));
@@ -835,6 +856,9 @@ public final class FakeWorld implements CombatWorld {
         /** A PASSIVE mob-side body (U1; tests only): its snapshot carries it, and only the area arm of the table reads it. */
         public boolean passive = false;
 
+        /** The custom max health this dummy's snapshot carries (U4; Hunger compares and halves it). Default 100. */
+        public double maxHealth = 100;
+
         /** The side this dummy's snapshot carries. */
         public io.github.butterflysmp.rpg.core.mob.MobHostility.Side side() {
             return summon ? io.github.butterflysmp.rpg.core.mob.MobHostility.Side.SUMMON
@@ -1029,7 +1053,7 @@ public final class FakeWorld implements CombatWorld {
 
         public CombatantSnapshot snapshot() {
             return new CombatantSnapshot(id, pos, eyeHeight, health > 0, side(), attackSpeed, attackDamage,
-                    classDamageBonus, enchantDamagePercent, critMultiplier, levelDamageBonus, 0.0, passive);
+                    classDamageBonus, enchantDamagePercent, critMultiplier, levelDamageBonus, 0.0, passive, maxHealth);
         }
 
         /**

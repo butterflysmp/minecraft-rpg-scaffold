@@ -45,7 +45,9 @@ class MobHostilityTableTest {
                 // Z4 (the seat, 2026-11-27, Smolder; Ben: "No players for now"): SPARED.
                 Map.entry(PvpPath.PULSE, false),
                 // U3 (the seat, 2026-11-29, Harvester): "Sides as Smolder: MOB side only, PvpPath spared entry". SPARED.
-                Map.entry(PvpPath.CONSUMED_BURST, false));
+                Map.entry(PvpPath.CONSUMED_BURST, false),
+                // U4 (the seat, 2026-11-29, Hunger): "every MOB-side, non-passive body". SPARED.
+                Map.entry(PvpPath.DEVOUR, false));
         assertEquals(PvpPath.values().length, today.size(), "every path has a pinned verdict");
         for (PvpPath p : PvpPath.values()) {
             assertEquals(today.get(p), harms(Side.PLAYER, Side.PLAYER, false, false, p), p.name());
