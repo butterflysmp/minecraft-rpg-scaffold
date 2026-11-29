@@ -415,3 +415,142 @@ level 1 is **0** and a stone cast adds none (`Caster.weaponLevelDamage`), charge
 `powershell -File docs\gates\GATE-undead-melee-r0b.ps1 -JarPath paper\target\rpg-0.1.0-SNAPSHOT.jar` on a local
 package of this branch's tree, 2026-11-29: 16 PRESENT / 0 ABSENT; 3 ABSENT / 0 PRESENT; 2 PRESENT (23 lines), and
 `GATE-souls-2-r0b.ps1` 7 / 0, 2 / 0, 2 / 0. Both as predicted.
+
+## READINGS — THE BOOT OF `1f93b036`, 2026-11-29 (written after the run; nothing above this heading was edited)
+
+**R0 PASSES. UM1, UM2 and UM3 PASS. UM4 FAILS AS WRITTEN on three fields**: two staging defects in this gate, both
+read in the log, and nothing wrong in the code that the log shows (below). Ben's one answer (UM2): **"yes"**.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's approval of `1f93b036b5f5` (2026-11-29); Ben's own words, "good to boot".
+2. The nine heads on origin equal the seat's list; CI `build` success, twice, on each of the eight branch heads by
+   `headSha`; `git status --porcelain` empty; `HEAD` = `1f93b036b5f5e7d4eff11181b69bf451af6c2fb6`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-11-29-pre-undead-melee`: `run\world files=193 copy=193`,
+   `run\plugins\Rpg files=201 copy=201`; his player `.dat` 5798 bytes; build file 775 bytes sha256 `ECE78D65EC2486CB…`;
+   accessory file 95 bytes `FF48C3A3E4FB4DD8…`; profile 354 bytes `8179BE721227CF45…`, `archetypeId "mage"`,
+   `elementId "fire"`, `souls: 0`.
+5. Saved difficulty `normal` (the decompressed `level.dat`'s `difficulty_settings`), before and after.
+6. `config line 12:   dev-pack-on-join: true`; `rpgfight exists: False`.
+7. "Booting now" sent in its own message; the boot ran on Ben's next message ("ok").
+8. Boot 06:10:24 as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; deployed jar
+   06:11:10; `latest.log` first line 06:11:11; `Done (6.316s)` at 06:11:16.
+   > **A VOID FIRST WAIT, CC'S, 2026-11-29.** CC's first wait for `Done` tested the log against the jar BEFORE this boot
+   > had redeployed it, so it matched the PREVIOUS boot's log (`Build: d79366ad`, `Done` 00:40:51, jar 00:40:43). Its
+   > figures were discarded unused; the second wait required a jar newer than this boot's start (06:10:24) and a log
+   > newer than that jar. Every R0 line below is from the 06:11:11 log.
+9. R0 read at 06:11:59 with 0 `joined the game` lines; "R0 passed" sent in its own message. **His first join: 06:12:18**,
+   after R0.
+10. After `/stop` (06:13:13; the clean-stop lines through `Awaiting termination of I/O pool`): `java.exe count: 0`.
+    The console feeder was still running (`feeders before: 1`); stopped with step 9a's `kill`, then `ps -e | awk
+    '$NF=="/usr/bin/tail"' | wc -l` printed **`0`**. Build file 775 bytes `ECE78D65EC2486CB…` and accessory file 95
+    bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4. Profile 354 bytes `C51DD4C447F32899…`: the ONLY
+    difference from the backup is `lastSeenEpochMillis` (the quit save); `archetypeId "mage"`, `elementId "fire"`,
+    `souls: 0`, unchanged. His player `.dat` 5795 bytes.
+
+### R0 — PASS
+
+- R0a `[Rpg] Build: 1f93b036`.
+- R0b on the deployed jar (06:11:10): `GATE-undead-melee-r0b.ps1` 16 PRESENT / 3 ABSENT / 2 PRESENT (23 lines);
+  `GATE-souls-2-r0b.ps1` 7 / 2 / 2 (13 lines).
+- R0c `Loaded 13 abilities, 55 visuals, 5 statuses, 7 elements, 31 enchants, 4 pools, 8 fragments, 7 aspects, 28
+  weapons, 1 shields, 28 armor, 5 tools, 8 accessories, 7 mobs, …`; `Mint-on-craft: 42 indexed, 42 claiming, of 62 gear
+  definitions`; `WARN]: [Rpg]` 0 (control `INFO]: [Rpg] Loaded` 7); `Refusing`, `Skipping`, `SEVERE`, `Exception` 0 each.
+- R0d one `[Rpg] Selftest: dev server, 618 scenarios across 67 gates [melee-cell, …, souls-2, undead-melee]`;
+  `614 scenarios` 0, `66 gates` 0.
+- R0e `FIGHTWORLD sweep … folders=0`; `deleting` 0, `orphan` 0.
+- **R0f — PASS**, 0 players online, the 54 lines fed in order (BEGIN, the control, the table's 33 vanilla and 18 player
+  rows, END): **the control alone failed to parse** (`Expected double` / `…dz=4]<--[HERE]`). Tells in the slice:
+  `Unknown or incomplete command` 0, `Incorrect argument` 0, `Invalid` 0, `Expected` 1, `<--[HERE]` 1. The 33 wrapped
+  vanilla rows printed nothing; the 18 player rows replied `Players only.` x16, `Run this as a player.` x1 (`build`),
+  `No player was found` x1 (`rpg playerxp set @s 1 levels`: `@s` names nobody from the console; a resolution, not a
+  parse error). `[Server] PARSECHECK BEGIN` and `END` both in the log, logged after the other replies, as on the
+  souls-2 boot.
+- D2's lines: `CAPTURED … builds=[ranger/fire:…;melee/fire:…] souls=0` and `RESTORED … souls=0 … builds=[…]`, **both
+  fields EQUAL** (compared as strings); the CAPTURED `builds=` names **no `melee/undead` cell**; 0 `NOT-RESTORED`;
+  `BUILDS restore write settled ok=true`. The run: `START undead-melee rows=4 selftest=1f93b036`, `FINISHED`.
+- The setup: `PAD stood at=104.50 201.00 -3.50 yaw=-90.000`; `PREFLIGHT ok box=-2..30 east -12..12 south air=1650/1650
+  floor solid=825/825`; **`ITEMS cleared=1 pad [rotten_flesh x1]`**: an item the souls-2 run left on the pad, removed by
+  this run's pad step. **G2's READ, observed**: an item outlives its run on the pad and the next pad step clears it.
+
+### THE ROWS
+
+F is `104.50 201.00 -3.50`; G, `114.50 201.00 -3.50` (every UM2 and UM3 `Teleported` reply), so G = F + (10, 0).
+
+- **UM1 — PASS.** `CELL class=melee element=undead`; `current=0 max=0 harvesting=0 seeded=true`; Soul Vessel
+  (`Saved: Fragment 1 = Soul Vessel`): `current=0 max=20 harvesting=0`; Reaper: `current=0 max=20 harvesting=1`;
+  `HELDID slot=0 item=iron_sword offhand=gold_nugget` (W1: the fixture survived arrival); `PROBE tag=k … zombie
+  customHP=5.000/5.000 … d=2.000`; **`PLAYERHIT … source=iron_sword/left_click … zombie element=kinetic sent=23.000
+  crit=false triggerScore=100`**; **`SOULS gain player=BaronVonYeetus victim=zombie harvesting=1 before=0 after=1 max=20
+  tick=1545`**; `current=1 max=20 harvesting=1`; drop kills `Killed Rotten Flesh`, `Killed 2 entities`; Fragment 1
+  emptied: **ONE `SOULS clamp player=BaronVonYeetus before=1 after=0 max=0 tick=1557`**; `current=0 max=0 harvesting=1`.
+- **UM2 — PASS.** `current=0 max=50 harvesting=1` (Soul Bank III: `Slot 0 active: Soul Bank III (+30 Max Souls).`);
+  `PROBE tag=i … 1500.000/1500.000 … d=7.000`, `PROBE tag=o … 1500.000/1500.000 … d=9.000`.
+  - **Q at 0: REFUSED.** No `HARVESTER cast`, no `COOLDOWN start … key=harvester`, no PLAYERHIT before the `souls set
+    20`; the action bar `Harvester -- needs 1 souls, you have 0`.
+  - `current=20 max=50`; **`COOLDOWN start … key=harvester base=3600 reduction=0 ticks=3600 kind=ultimate tick=1648`**;
+    **`HARVESTER cast player=BaronVonYeetus souls=20 damage=600 radius=8 tick=1649`**; **ONE `PLAYERHIT … source=harvester
+    target=<i> zombie element=undead sent=600.000 crit=false triggerScore=100`**, none naming `o`; `current=0 max=50`;
+    `i` **900.000/1500.000**, `o` **1500.000/1500.000**.
+  - The bodies replaced: `i` 1500/1500 at `d=8.500`, `o` 1500/1500 at `d=9.500`; `current=35 max=50`; **`COOLDOWN start
+    … key=harvester base=3600 reduction=0 ticks=3600 kind=ultimate tick=1684`**; **`HARVESTER cast … souls=35
+    damage=1050 radius=9 tick=1685`**; **ONE `PLAYERHIT … target=<i> … sent=1050.000 crit=false`**, none naming `o`;
+    `current=0 max=50`; `i` **450.000/1500.000**, `o` **1500.000/1500.000**.
+  - **THE ASK: `answer="yes" ticks=114`**, verbatim. Predicted yes.
+  - The chestplate off: 0 `SOULS clamp` lines in the row; `current=0 max=20`.
+- **UM3 — PASS.** `current=0 max=20 harvesting=1`; `PROBE tag=a … zombie 50.000/50.000`, `tag=b … zombie
+  100.000/100.000`, `tag=c … cow 50.000/50.000`, each `d=3.000`.
+  - First cast: **`MANA current=100.000 max=100.000 tick=1903`**, **`MANA current=60.000 max=100.000 tick=1903`**;
+    **`COOLDOWN start … key=hunger base=800 reduction=0 ticks=800 kind=active tick=1903`**; **`HUNGER soul … victim=zombie
+    before=0 after=1 tick=1904`**, **`HUNGER take victim=zombie max=50 amount=25 crit=none defense=bypassed tick=1904`**,
+    **`HUNGER cast … casterMax=100 selected=1 gained=1 tick=1904`**; `a` **25.000/50.000**, `b` **100.000/100.000**, `c`
+    **50.000/50.000**; `current=1 max=20`; no PLAYERHIT from the cast.
+  - Second cast: `COOLDOWN start … key=hunger … tick=1909`; **`HUNGER soul … before=1 after=2 tick=1910`**, **`HUNGER take
+    … max=50 amount=25 … tick=1910`**, **`HUNGER cast … selected=1 gained=1 tick=1910`**; **`SOULS gain … victim=zombie
+    harvesting=1 before=2 after=3 max=20 tick=1910`**; `current=3 max=20`; `b` **100.000/100.000**, `c`
+    **50.000/50.000**. *Recorded:* Reaper's gain landed IN the take's tick (1910), not "a tick after" as the row's
+    parenthetical said; the predicted line carries no tick, and THE CLOCK states it as a range (the tick or one after).
+  - The mid-row drop kills (at G): `Killed Rotten Flesh`, `Killed 3 entities`.
+  - **The aimed swing:** **`PLAYERHIT … source=iron_sword/left_click target=<c> cow element=kinetic sent=23.000
+    crit=false triggerScore=100`**; `c` **27.000/50.000**.
+  - **G2:** the last kill `Killed 2 entities` (`b`, `c`); then the item drop kill **`Killed 2 entities`**, the orb drop
+    kill `No entity was found` (neither predicted; both parsed and ran).
+- **UM4 — FAILS AS WRITTEN on three fields; every other field as predicted.**
+  - `Saved: Aspect 1 = Thrash`; `PROBE tag=z … 1500.000/1500.000 … d=6.000`; `current=19 max=20`.
+  - **Left at 19: REFUSED** (as predicted): action bar `Sunder -- needs 20 souls, you have 19`; no `COOLDOWN start …
+    key=sunder`, no `LANDING`; `current=19`; `z` 1500.000/1500.000. `MANA 100.000` and `100.000` at tick 2063 (equal, as
+    predicted; but see (b): this pair is no witness).
+  - **With Thrash:** `rpg souls set 25` replied **`current=20 max=20`** (see (a)). `MANA 100.000`, `100.000` (tick 2069;
+    equal as predicted, and no witness, (b)); **`COOLDOWN start … key=sunder base=240 reduction=0 ticks=240 kind=active
+    tick=2070`**; **`LANDING … source=sunder how=LANDED slam=true at=110.21 201.00 -3.50`** (5.71 east of F; `z` then at
+    `d=0.689`); **`PLAYERHIT … source=sunder … element=kinetic sent=20.000 crit=false`** then **`PLAYERHIT … source=sunder
+    … element=undead sent=200.000 crit=false`** (Sunder's own first); `z` **1280.000/1500.000**. **After: `current=0`,
+    PREDICTED `current=5`: FAIL AS WRITTEN.** (20 spent: 20 − 20.)
+  - **Without Thrash:** `Saved: Aspect 1 = (empty)`; a fresh `z` 1500.000/1500.000; `rpg souls set 25` replied
+    **`current=20 max=20`**. **`MANA current=100.000` then `100.000` (tick 2164), PREDICTED `100.000` then `70.000`: FAIL AS
+    WRITTEN** (b). `COOLDOWN start … key=sunder base=240 … tick=2165`; `LANDING … at=110.21 201.00 -3.50`; **ONE
+    `PLAYERHIT … element=kinetic sent=20.000 crit=false`**, no undead one; `z` **1480.000/1500.000**. **After: `current=20`,
+    PREDICTED `current=25`: FAIL AS WRITTEN** (a); no souls were spent (20 before, 20 after).
+
+### UM4'S TWO CAUSES, READ IN THIS LOG (no code is changed by this commit)
+
+- **(a) THE STAGING ASKED FOR MORE SOULS THAN HIS MAX.** UM4 slots Soul Vessel (max 20) and no Soul Bank, and `rpg souls
+  set 25` is clamped to the max: its own reply reads `current=20 max=20`, twice. The row's `current=5` and `current=25`
+  assumed 25 was held. The mechanism the fields were for read as built: the Thrash press spent exactly 20 (20 → 0); the
+  plain press spent none (20 → 20).
+- **(b) A SWING'S CAST LANDS A TICK AFTER THE PRESS, SO A SAME-TICK `probe_mana` READS BEFORE IT.** Both UM4 presses:
+  `DRIVE swing` and both `MANA` lines at tick T, `COOLDOWN start … key=sunder` at T + 1 (2069 → 2070; 2164 → 2165).
+  UM3's `use: right_click` spent in the press's tick (`MANA 100 → 60` and `COOLDOWN start` all at 1903). So THE CLOCK's
+  sentence *"a `probe_mana` in the same tick as the press reads the spend exactly"* holds for `use` and NOT for `swing`.
+  **The two "MANA equal" readings (at 19, and with Thrash) are therefore HOLLOW in TIME**: they would read equal whether
+  or not mana was spent. **Not a reading, an observation by an instrument this gate did not name:** the action bar
+  showed `✦ 100/100` after the Thrash press and `✦ 70/100` after the plain one (then 71, 72 as mana regenerated).
+- **OWED, for the seat:** a re-read of UM4's souls and mana fields, staged within the max and with a mana read at least
+  a tick after a swing's press. Not built here.
+
+### OBSERVED, NOT PREDICTED
+
+- UM2's two kills (`Killed 2 entities`, twice) and UM4's two (`Killed Zombie`, twice) met live bodies and no drop kill
+  followed them; whether loot dropped was not read (G2's READ; OWED by the seat's boot message). The setup's `ITEMS cleared=1 pad [rotten_flesh x1]` is the souls-2 run's loot, cleared by this run's pad step.
+- The look of Hunger's cast and Thrash's landing: OWED, not asked.
