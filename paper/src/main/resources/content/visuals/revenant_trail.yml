@@ -1,0 +1,15 @@
+# THE REVENANT REPEATER'S WISP (R5, 2026-11-29): drawn each tick of its flight after the first. Particles only, no
+# arrow and no item body. SEAT PLACEHOLDER, OPEN FOR BEN: every particle and colour. 4 particles a tick.
+steps:
+  - type: particle
+    particle: SOUL
+    count: 1
+    spread: 0.04
+    speed: 0.0
+  - type: particle
+    particle: DUST
+    color: [40, 120, 50]
+    size: 1.3
+    count: 3
+    spread: 0.08
+    speed: 0.0    # inert for DUST
