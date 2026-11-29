@@ -381,3 +381,26 @@ stack moves, rows included*.)
   failing control. The gate's table lists all 50 distinct commands; `SoulsTwoGateCommandTest` holds it to the file.
 - **G4:** `SoulsTransition`'s javadoc and `soul_bank.yml`'s comment now quote Ben's ruling ("A because keep inventory
   is on so you don't lose your armor when you die"). Comment text only.
+
+## 6. THE MERGE OF #346 TO #353 (2026-11-29), AND WHAT WENT WRONG IN IT
+
+Ben, verbatim: "good to merge". The seat's merge approval of the same day, verified from origin. Squashed bottom-up by
+`.claude/skills/merge-procedure`: `03201906` (#346), `99442663` (#347), `342ef9cb` (#348), `6ea1f7da` (#349),
+`704c9f5d` (#350), `8b9ba7e2` (#351), `a02c0590` (#352), `95f04a00` (#353). Each squash's tree equals its branch's
+tree; master's tree after the last is `a11478e967100fbfa2e44961697ead59208a0b63`, the readings head's. Every
+`check-absorbed.sh` verdict (ABSORBED, control PASS) is in its PR's conversation. Each rebase was `--onto` master from
+the base's ORIGINAL tip, with patch ids and tree read equal before the push; each PR's checks were read against the
+head squashed. CI on master `95f04a00`: push run 46232799314, success.
+
+**DEFECTS, recorded because a squash body could not carry them (they happened during the merge):**
+
+1. **The first rebase script took the wrong "original" base for #348.** It read the base from `origin/feat/recovery`,
+   which was by then the REBASED tip `fc623295`, not `af6abd19`, the tip `feat/chronos` actually sat on. The patch-id
+   check fired (three ids before, one after) and the script STOPPED before pushing or deleting. Fixed by making the
+   original tip an explicit argument; #348 was then rebased from `af6abd19`, ids and tree equal.
+2. **And a filter decided an outcome.** The two scripts were chained as `step | grep && merge`, so `grep`'s exit status,
+   not the step's, let `merge.sh` run after the STOP. It tried to squash #348's un-rebased head; GitHub refused it
+   (`not mergeable`, mergeStateStatus DIRTY), so nothing merged. Every later step was chained on the step's own exit
+   status, unfiltered. This is verification.md's "never let a filtered command decide an outcome", met again.
+3. **Two squash subjects say "(NOT RUN)"**: #349's and #353's were taken from the PR titles, written before the boots.
+   Both gates RAN; their bodies say so and carry the readings. The subjects cannot be changed on master.
