@@ -190,3 +190,6 @@ gates:
 # fragments, Harvester, Hunger beside a passive cow, Thrash on Sunder; one ask (UM2's); typed ALONE as
 # /rpg selftest undead-melee. docs/gates/GATE-undead-melee.md.
   - undead-melee
+# revenant-repeater (2026-11-29, feat/revenant-repeater-gate): the Revenant Repeater (R1 to R6) and UM4R (K3); one ask
+# (RR5's); typed ALONE as /rpg selftest revenant-repeater. docs/gates/GATE-revenant-repeater.md.
+  - revenant-repeater

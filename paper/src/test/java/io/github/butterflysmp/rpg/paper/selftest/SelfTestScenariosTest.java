@@ -59,9 +59,9 @@ class SelfTestScenariosTest {
                         "loot-roll", "sword-tiers", "sword-smithing",
                         "sword-convert", "remove-dev-weapons", "crystal-shard-staff", "knell-beam", "living-lantern", "breacher", "breacher-rework",
                         "vanilla-bows", "boltor-recipe", "unique-enchant-slot", "enchant-columns", "enchant-changes", "shatter-caps",
-                        "focused-beam", "mage-guaranteed", "summoner", "armor-sets", "broken-bottle", "true-tooltips", "blast-fungus", "bone-club", "healing-tome", "blink-tome", "held-target", "mana-battery", "smolder", "solar-flare", "smolder-2", "solar-flare-2", "smolder-3", "solar-flare-3", "recovery-chronos", "souls", "souls-2", "undead-melee"),
+                        "focused-beam", "mage-guaranteed", "summoner", "armor-sets", "broken-bottle", "true-tooltips", "blast-fungus", "bone-club", "healing-tome", "blink-tome", "held-target", "mana-battery", "smolder", "solar-flare", "smolder-2", "solar-flare-2", "smolder-3", "solar-flare-3", "recovery-chronos", "souls", "souls-2", "undead-melee", "revenant-repeater"),
                 List.copyOf(loaded.gates().keySet()),
-                "the sixty-seven gates, in boot order (undead-melee LAST, 2026-11-29, a NEW gate after souls-2; souls-2 before it, 2026-11-29, a NEW gate after souls; souls before it, 2026-11-28, a NEW gate after recovery-chronos; recovery-chronos before it, 2026-11-28, a NEW gate after solar-flare-3; solar-flare-3 before it, 2026-11-28, a NEW gate after smolder-3; smolder-3 before it, 2026-11-28, a NEW gate after solar-flare-2; solar-flare-2 before it, 2026-11-28, a NEW gate after smolder-2; smolder-2 before it, 2026-11-28, a NEW gate after solar-flare; solar-flare before it, 2026-11-27, a NEW gate after smolder; smolder before it, 2026-11-27, a NEW gate after mana-battery; mana-battery before it, 2026-11-27, a NEW gate after held-target; held-target before it, 2026-11-26, a NEW gate after blink-tome; blink-tome before it, 2026-11-26, a NEW gate after healing-tome; healing-tome before it, 2026-11-26, a NEW gate after bone-club; bone-club before it, 2026-11-26, a NEW gate after blast-fungus; blast-fungus before it, 2026-11-26, a NEW gate after true-tooltips; true-tooltips before it, 2026-11-26, a NEW gate after broken-bottle; "
+                "the sixty-eight gates, in boot order (revenant-repeater LAST, 2026-11-29, a NEW gate after undead-melee; undead-melee before it, 2026-11-29, a NEW gate after souls-2; souls-2 before it, 2026-11-29, a NEW gate after souls; souls before it, 2026-11-28, a NEW gate after recovery-chronos; recovery-chronos before it, 2026-11-28, a NEW gate after solar-flare-3; solar-flare-3 before it, 2026-11-28, a NEW gate after smolder-3; smolder-3 before it, 2026-11-28, a NEW gate after solar-flare-2; solar-flare-2 before it, 2026-11-28, a NEW gate after smolder-2; smolder-2 before it, 2026-11-28, a NEW gate after solar-flare; solar-flare before it, 2026-11-27, a NEW gate after smolder; smolder before it, 2026-11-27, a NEW gate after mana-battery; mana-battery before it, 2026-11-27, a NEW gate after held-target; held-target before it, 2026-11-26, a NEW gate after blink-tome; blink-tome before it, 2026-11-26, a NEW gate after healing-tome; healing-tome before it, 2026-11-26, a NEW gate after bone-club; bone-club before it, 2026-11-26, a NEW gate after blast-fungus; blast-fungus before it, 2026-11-26, a NEW gate after true-tooltips; true-tooltips before it, 2026-11-26, a NEW gate after broken-bottle; "
                         + "broken-bottle before it, 2026-11-25, a NEW gate after armor-sets; armor-sets before it, 2026-11-25, a NEW gate after summoner; summoner before it,"
                         + " 2026-11-25, a NEW gate after mage-guaranteed;"
                         + " mage-guaranteed before it, the seat's brief of 2026-11-24, a NEW gate after focused-beam;"
@@ -394,7 +394,9 @@ class SelfTestScenariosTest {
         // so 614. Control: 669 + 11 (its setup, SO1R to SO8R, RC1R and CH1R) = 680. 604 was this line's value.
         // Then GATE-undead-melee.md (feat/undead-melee-gate, 2026-11-29), RECOUNTED: 67 gates, 685 keys (the same command), 67
         // setups, so 618. Control: 680 + 5 (its setup and UM1 to UM4) = 685. 614 was this line's value.
-        assertEquals(618, loaded.rows());
+        // Then GATE-revenant-repeater.md (feat/revenant-repeater-gate, 2026-11-29), RECOUNTED: 68 gates, 693 keys (the same
+        // command), 68 setups, so 625. Control: 685 + 8 (its setup, RR1 to RR6 and UM4R) = 693. 618 was this line's value.
+        assertEquals(625, loaded.rows());
     }
 
     /**
@@ -754,7 +756,7 @@ class SelfTestScenariosTest {
         }
         assertEquals(List.of("enchant-columns#setup", "enchant-changes#setup", "shatter-caps#setup", "focused-beam#setup",
                         "mage-guaranteed#setup", "summoner#setup", "armor-sets#setup", "broken-bottle#setup",
-                        "true-tooltips#setup", "blast-fungus#setup", "bone-club#setup", "healing-tome#setup", "blink-tome#setup", "held-target#setup", "mana-battery#setup", "smolder#setup", "solar-flare#setup", "smolder-2#setup", "solar-flare-2#setup", "smolder-3#setup", "solar-flare-3#setup", "recovery-chronos#setup", "souls#setup", "souls-2#setup", "undead-melee#setup"),
+                        "true-tooltips#setup", "blast-fungus#setup", "bone-club#setup", "healing-tome#setup", "blink-tome#setup", "held-target#setup", "mana-battery#setup", "smolder#setup", "solar-flare#setup", "smolder-2#setup", "solar-flare-2#setup", "smolder-3#setup", "solar-flare-3#setup", "recovery-chronos#setup", "souls#setup", "souls-2#setup", "undead-melee#setup", "revenant-repeater#setup"),
                 padGates, "only enchant-columns, (2026-11-23) enchant-changes, (2026-11-24) shatter-caps and (2026-11-24)"
                         + " focused-beam and (2026-11-24) mage-guaranteed opt in, each in its setup");
         Scenario changes = shipped().gates().get("enchant-changes").getFirst();
