@@ -47,15 +47,29 @@ public final class CritModifierItems {
     /** +1.0 on a base of 1.0 -> a resolved 2.0 bonus, i.e. a 3.0x crit rather than 2.0x. */
     public static final double DEFAULT_DAMAGE_BOOST = 1.0;
 
+    /**
+     * THE CHANCE FIXTURE'S MATERIAL: a gold nugget, NOT a golden sword (the seat's W1, 2026-11-29). READ in the boot of
+     * {@code d79366ad}: {@code /rpg critchance -1} gave the fixture as a GOLDEN_SWORD, and moving it to the off hand
+     * re-minted it through CONVERT ON ARRIVAL as a plain {@code golden_sword} weapon (content/weapons/golden_sword.yml
+     * claims the material), losing the boost. The fixture's PDC key is not a gear id, so the arrival rule sees an untagged
+     * claimed sword, which is exactly what it is for. <b>The fix is the fixture's</b>: it is a dev item, so it moves to a
+     * material no weapon claims, and the arrival rule gains no exemption. {@code CritFixtureArrivalTest} runs the arrival
+     * rule, built from the shipped content, against both fixtures' materials.
+     */
+    public static final Material CHANCE_MATERIAL = Material.GOLD_NUGGET;
+
+    /** The damage fixture's material. No weapon claims it today; {@code CritFixtureArrivalTest} holds that. */
+    public static final Material DAMAGE_MATERIAL = Material.GOLDEN_AXE;
+
     /** Mint a crit_chance_boost_TEMP granting {@code amount} crit chance while held or worn. */
     public static ItemStack mintChance(Keys keys, double amount) {
-        return mint(keys.critChanceBoost, amount, Material.GOLDEN_SWORD,
+        return mint(keys.critChanceBoost, amount, CHANCE_MATERIAL,
                 "<gold>Crit Chance <gray>(+" + amount + ")");
     }
 
     /** Mint a crit_damage_boost_TEMP granting {@code amount} crit BONUS while held or worn. */
     public static ItemStack mintDamage(Keys keys, double amount) {
-        return mint(keys.critDamageBoost, amount, Material.GOLDEN_AXE,
+        return mint(keys.critDamageBoost, amount, DAMAGE_MATERIAL,
                 "<gold>Crit Damage <gray>(+" + amount + ")");
     }
 
