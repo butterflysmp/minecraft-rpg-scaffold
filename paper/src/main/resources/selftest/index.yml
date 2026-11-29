@@ -186,3 +186,7 @@ gates:
 # that parses), and RC1R and CH1R re-predicted for this stack; one ask (SO3R's); typed ALONE as /rpg selftest souls-2.
 # docs/gates/GATE-souls-2.md.
   - souls-2
+# undead-melee (2026-11-29, feat/undead-melee-gate): the Undead Melee stack (U1 to U6) -- the cell and the two souls
+# fragments, Harvester, Hunger beside a passive cow, Thrash on Sunder; one ask (UM2's); typed ALONE as
+# /rpg selftest undead-melee. docs/gates/GATE-undead-melee.md.
+  - undead-melee

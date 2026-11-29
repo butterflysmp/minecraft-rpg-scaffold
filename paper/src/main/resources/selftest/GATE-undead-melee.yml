@@ -1,0 +1,415 @@
+# GATE-undead-melee (docs/gates/GATE-undead-melee.md): the Undead Melee stack, 2026-11-29 (the seat's U1 to U6). Typed
+# ALONE:
+#   /rpg selftest undead-melee
+# SURVIVAL. On the pad, at NIGHT (18000), difficulty normal, no natural spawns, each put back by the run's restore; the
+# setup is GATE-souls-2's, step for step. ONE ASK (UM2's, Harvester's burst and the counter emptying). EVERY ROW STAGES
+# ITS OWN BUILD: the Undead Melee cell, Soul Vessel in Fragment 1, Reaper in Fragment 2 (UM1 picks them one at a time, and
+# empties Fragment 1 at its end; UM4 fills and empties Aspect 1). The run puts his builds back. SAFETY (the gate file): NO row deals him damage; every mob is a frozen NoAI zombie or cow a row
+# summons itself. Every body stands inside the preflighted box and the pad's interior (the gate file's coordinate table).
+setup:
+  - pad: ""
+  - preflight: "-2 -12 30 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# UM1 (U2, U6): the Undead Melee cell picked; no fragment: max 0, harvesting 0; Soul Vessel: max 20; Reaper: harvesting
+# 1; a kill with an iron sword gains 1; Soul Vessel unslotted with that soul held: the clamp.
+UM1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Undead"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee undead"
+  - wait: 10
+  - cmd: "rpg souls"
+  - cmd: "build"
+  - wait: 3
+  - click: "Fragment 1"
+  - wait: 3
+  - click: "Soul Vessel"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - cmd: "rpg souls"
+  - cmd: "build"
+  - wait: 3
+  - click: "Fragment 2"
+  - wait: 3
+  - click: "Reaper"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - cmd: "rpg souls"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+  - cmd: "build"
+  - wait: 3
+  - click: "Fragment 1"
+  - wait: 3
+  - click: "Empty this slot"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - cmd: "rpg souls"
+
+# UM2 (U3): Harvester. Soul Vessel and Soul Bank III (max 50). At 0 souls Q is refused, and no cooldown starts. At 20 (N
+# below 30): radius 8, 600 to the body at 7, nothing to the one at 9. At 35 (N at or above 30, after a cleared cooldown):
+# radius 9, 1050 to the body at 8.5, nothing to the one at 9.5. Crit staged away (W1's fixture, -1). THE ASK.
+UM2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Undead"
+  - wait: 3
+  - click: "Fragment 1"
+  - wait: 3
+  - click: "Soul Vessel"
+  - wait: 3
+  - click: "Fragment 2"
+  - wait: 3
+  - click: "Reaper"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee undead"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "rpg souls set 0"
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - cmd: 'summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: i
+  - probe: o
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 5
+  - cmd: "rpg souls set 20"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 5
+  - cmd: "rpg souls"
+  - probe: i
+  - probe: o
+  - clear_state: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~8.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - cmd: 'summon zombie ~9.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: i
+  - probe: o
+  - cmd: "rpg souls set 35"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 5
+  - cmd: "rpg souls"
+  - probe: i
+  - probe: o
+  - ask: "1 3600 Did a dark-green burst go off around you, and did your soul counter drop from 35/50 to 0/50? (yes / no / not sure)"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+
+# UM3 (U4, U1): Hunger. Soul Vessel and Reaper (max 20, harvesting 1). A zombie under his max (50) loses half its max and
+# he gains 1; one at his max (100) is untouched; a frozen cow (50, passive) beside them is untouched. A second cast,
+# after a cleared cooldown, kills the zombie: Hunger's soul and Reaper's. Then the cow IS hit by an aimed swing.
+UM3:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Undead"
+  - wait: 3
+  - click: "Fragment 1"
+  - wait: 3
+  - click: "Soul Vessel"
+  - wait: 3
+  - click: "Fragment 2"
+  - wait: 3
+  - click: "Reaper"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee undead"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls set 0"
+  - cmd: "rpg souls"
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["a","selftest"],attributes:[{id:"minecraft:max_health",base:10.0}],Health:10.0f}'
+  - cmd: 'summon zombie ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["b","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}'
+  - cmd: 'summon cow ~0 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Tags:["c","selftest"]}'
+  - wait: 10
+  - probe: a
+  - probe: b
+  - probe: c
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: right_click
+  - probe_mana: ""
+  - wait: 5
+  - probe: a
+  - probe: b
+  - probe: c
+  - cmd: "rpg souls"
+  - clear_state: ""
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 5
+  - cmd: "rpg souls"
+  - probe: b
+  - probe: c
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "tp @s ~ ~ ~ 180 0"
+  - wait: 1
+  - attack: c
+  - reset_charge: ""
+  - wait: 5
+  - probe: c
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# UM4 (U5): Thrash on Sunder. At 19 souls the Left press is refused and no mana moves; at 25 it spends 20 souls and no
+# mana, and the landing reads Sunder's own burst AND the 200. Without Thrash (the slot emptied, a cleared cooldown): 30
+# mana, no souls, one burst.
+UM4:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Undead"
+  - wait: 3
+  - click: "Fragment 1"
+  - wait: 3
+  - click: "Soul Vessel"
+  - wait: 3
+  - click: "Fragment 2"
+  - wait: 3
+  - click: "Reaper"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee undead"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - cmd: "build"
+  - wait: 3
+  - click: "Aspect 1"
+  - wait: 3
+  - click: "Thrash"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: z
+  - cmd: "rpg mana refill"
+  - cmd: "rpg souls set 19"
+  - cmd: "rpg souls"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - swing: ""
+  - probe_mana: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - probe: z
+  - cmd: "rpg souls set 25"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - swing: ""
+  - probe_mana: ""
+  - wait: 40
+  - cmd: "rpg souls"
+  - probe: z
+  - return: ""
+  - wait: 5
+  - cmd: "build"
+  - wait: 3
+  - click: "Aspect 1"
+  - wait: 3
+  - click: "Empty this slot"
+  - wait: 3
+  - close: ""
+  - wait: 10
+  - clear_state: ""
+  - hold: stone
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - probe: z
+  - cmd: "rpg mana refill"
+  - cmd: "rpg souls set 25"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - swing: ""
+  - probe_mana: ""
+  - wait: 40
+  - cmd: "rpg souls"
+  - probe: z
+  - return: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
