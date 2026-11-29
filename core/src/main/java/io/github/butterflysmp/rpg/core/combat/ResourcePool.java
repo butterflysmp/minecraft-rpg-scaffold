@@ -252,6 +252,27 @@ public final class ResourcePool {
     }
 
     /**
+     * SPEND EVERYTHING (the seat's U3, 2026-11-29; a cost of {@code all}, Harvester). Takes this owner's whole current
+     * amount of the resource in ONE atomic step (the same {@code compute} {@link #tryConsume} uses, so two casts on two
+     * threads cannot both read the same amount) and returns the amount taken. Holding none (or nothing positive and
+     * finite) nothing is written and 0 is returned: the caller refuses the cast. An absent entry reads as
+     * {@link #absentValue} does, so a mana pool never charged would give its full ceiling and souls give 0.
+     */
+    public double consumeAll(UUID owner, String resourceId) {
+        double ceiling = max.maxFor(owner, resourceId);
+        double ratePerTick = regen.regenFor(owner, resourceId);
+        Map<String, Entry> owned = pools.computeIfAbsent(owner, id -> new ConcurrentHashMap<>());
+        double[] taken = {0};
+        owned.compute(resourceId, (id, entry) -> {
+            double available = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick);
+            if (!(available > 0) || Double.isInfinite(available)) return entry;   // nothing to take: untouched
+            taken[0] = available;
+            return new Entry(0, currentTick.getAsLong());
+        });
+        return taken[0];
+    }
+
+    /**
      * WHAT AN OWNER WITH NO ENTRY READS (the seat's S1, 2026-11-28). Mana's absent owner is FULL (the pool stores a spent
      * amount, so dropping the entry is a refill). <b>A resource that {@link #startsEmpty} reads 0</b>: a player's souls
      * start at 0, and "absent" is 0, never the max. The two reads of an absent entry ({@link #current} and

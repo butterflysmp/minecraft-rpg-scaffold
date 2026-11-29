@@ -6,6 +6,53 @@ import java.util.List;
 
 /** How the ability reaches its target. */
 public sealed interface CastSpec {
+
+    /**
+     * ONE BURST PRICED BY WHAT THE COST CONSUMED (Harvester, the seat's U3, 2026-11-29). BEN: "Consumes all souls and deals
+     * massive damage based on how many souls are consumed in an explosion (Radius is also dependent on Souls consumed)";
+     * "30 Damage per soul, Radius 8 Plus + 1 Per 30 souls". Read with a cost of {@code all}: N is
+     * {@code Success.consumed}, frozen at the cast. One burst, centred on the caster's feet at the cast:
+     *
+     * <pre>
+     *   damage = damagePerConsumed x N                     element {@code element}
+     *   radius = radius + radiusPerStep x floor(N / radiusStepEvery)
+     * </pre>
+     *
+     * No cap on either (Ben gave none). The damage is ORDINARY ability damage after that (score, enchants, the cast's one
+     * crit roll), dealt to every body within the radius that {@code MobHostility.PvpPath.CONSUMED_BURST} admits, a
+     * SPHERE measured from his feet (the server's search is a box; the cut is the executor's). {@code visual} is drawn
+     * at his feet, sized to the radius.
+     */
+    record ConsumedBurst(double radius, double radiusPerStep, int radiusStepEvery, double damagePerConsumed,
+                         String element, String visual) implements CastSpec {
+
+        public ConsumedBurst {
+            if (!(radius > 0) || Double.isInfinite(radius)) {
+                throw new IllegalArgumentException("a consumed burst's radius must be above 0, was " + radius);
+            }
+            if (!(radiusPerStep >= 0) || Double.isInfinite(radiusPerStep)) {
+                throw new IllegalArgumentException("a consumed burst's radius_per_step must be 0 or more, was " + radiusPerStep);
+            }
+            if (radiusStepEvery < 1) {
+                throw new IllegalArgumentException("a consumed burst's radius_step_every must be 1 or more, was "
+                        + radiusStepEvery);
+            }
+            if (!(damagePerConsumed > 0) || Double.isInfinite(damagePerConsumed)) {
+                throw new IllegalArgumentException("a consumed burst's damage_per_consumed must be above 0, was "
+                        + damagePerConsumed);
+            }
+            if (element == null || element.isBlank()) throw new IllegalArgumentException("a consumed burst needs an element");
+        }
+
+        /** The burst at N consumed. */
+        public record Resolved(long consumed, double damage, double radius) {}
+
+        /** THE ONE PURE FUNCTION: N's damage and radius. N below 0 or not finite is 0 (the cast is refused before this). */
+        public Resolved at(double consumed) {
+            long n = Double.isFinite(consumed) && consumed > 0 ? (long) Math.floor(consumed) : 0;
+            return new Resolved(n, damagePerConsumed * n, radius + radiusPerStep * (n / radiusStepEvery));
+        }
+    }
     record Self() implements CastSpec {}
 
     /**
@@ -996,6 +1043,7 @@ public sealed interface CastSpec {
             // A recast REPLACES its summon (D6: one per weapon), so nothing in flight can double up. No floor.
             case Summon ignored -> 0;
             case DirectSummon ignored -> 0;   // an order, never in flight
+            case ConsumedBurst ignored -> 0;  // one burst at the cast, nothing in flight (U3)
         };
     }
 }

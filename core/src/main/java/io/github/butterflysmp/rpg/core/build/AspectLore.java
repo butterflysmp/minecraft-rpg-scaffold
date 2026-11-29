@@ -28,8 +28,7 @@ public final class AspectLore {
         double derivedDamage = DamagePayload.headlineDamage(derived.onHit(), 0);
         if (derivedDamage > 0) lines.add(line("Damage", number(derivedDamage), number(baseDamage)));
         if (derived.cost() != null) {
-            lines.add(line("Cost", number(derived.cost().amount()),
-                    base.cost() == null ? null : number(base.cost().amount())));
+            lines.add(line("Cost", cost(derived.cost()), base.cost() == null ? null : cost(base.cost())));
         }
         lines.add(line("Cooldown", seconds(derived.cooldownTicks()), seconds(base.cooldownTicks())));
         return lines;
@@ -37,6 +36,19 @@ public final class AspectLore {
 
     private static Line line(String label, String value, String base) {
         return new Line(label, value, value.equals(base) ? null : base);
+    }
+
+    /**
+     * A cost as the Build screen shows it (the seat's U3 and U5, 2026-11-29; CC'S CALL, SEAT PLACEHOLDER): MANA bare, as
+     * every line before ("30"); any other resource NAMED ("20 souls"), because an aspect can now change the resource
+     * and "20 (30)" would not say which; a cost of ALL as "all souls".
+     */
+    static String cost(io.github.butterflysmp.rpg.core.ability.ResourceCost cost) {
+        if (cost.all()) return "all " + cost.resourceId();
+        if (io.github.butterflysmp.rpg.core.ability.ResourceCost.DEFAULT_RESOURCE.equals(cost.resourceId())) {
+            return number(cost.amount());
+        }
+        return number(cost.amount()) + " " + cost.resourceId();
     }
 
     /** "9", "10.2" -- no trailing zeros, no exponent. */

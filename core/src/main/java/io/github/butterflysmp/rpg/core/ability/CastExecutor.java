@@ -111,7 +111,7 @@ public final class CastExecutor {
         Caster source = commit(ability, success.caster(), success.aim(), charges, success.weaponTrigger());
         AbilityDefinition tuned = tuned(ability, success.caster(), source);
         dispatch(ability, tuned, success.caster(), tunedSource(ability, tuned, success.caster(), source), success.aim(),
-                charges, pressTick);
+                charges, pressTick, success.consumed());
     }
 
     /**
@@ -191,7 +191,8 @@ public final class CastExecutor {
             // does not care -- a yaw rotation needs no basis -- so this is carrying a field
             // across rather than fixing a live bug, and it is what stops a fanned SPREAD from
             // inheriting a basis that was quietly rebuilt from the wrong vector.
-            dispatch(ability, tuned, caster, source, aim.pointing(aim.direction().rotateAboutY(yaw)), charges, pressTick);
+            dispatch(ability, tuned, caster, source, aim.pointing(aim.direction().rotateAboutY(yaw)), charges, pressTick,
+                    success.consumed());
         }
     }
 
@@ -287,7 +288,7 @@ public final class CastExecutor {
      * starts billing five uses or playing five sounds.</b>
      */
     private void dispatch(AbilityDefinition base, AbilityDefinition ability, CombatantSnapshot caster, Caster source,
-                          Aim aim, boolean charges, long pressTick) {
+                          Aim aim, boolean charges, long pressTick, double consumed) {
         // `ability` is the TUNED cast (G4); `base` the weapon's own, which only a volley needs: it re-tunes at each shot
         // off the behaviours that shot reads (ruling 1), so it must start from the untuned one.
         switch (ability.cast()) {
@@ -329,6 +330,9 @@ public final class CastExecutor {
 
             // PULSES (Smolder, Z1): read no aim at all, only where the caster stands, at the cast and at each pulse.
             case CastSpec.Pulses pulses -> beginPulses(ability, source, caster, pulses);
+
+            // HARVESTER (U3): one burst at his feet, priced by what the cost consumed (N, frozen at the cast).
+            case CastSpec.ConsumedBurst burst -> consumedBurst(source, caster, burst, consumed);
 
             case CastSpec.Orb orb -> throwOrb(ability, source, aim, orb);
 
@@ -1820,7 +1824,56 @@ public final class CastExecutor {
             case CastSpec.Orb ignored -> throw new IllegalStateException(notRepeatable("orb"));
             case CastSpec.Summon ignored -> throw new IllegalStateException(notRepeatable("summon"));
             case CastSpec.DirectSummon ignored -> throw new IllegalStateException(notRepeatable("direct_summon"));
+            case CastSpec.ConsumedBurst ignored -> throw new IllegalStateException(notRepeatable("consumed_burst"));
         }
+    }
+
+    /**
+     * THE CONSUMED BURST (Harvester, the seat's U3, 2026-11-29). N is what the cost of ALL took, frozen at the cast; the
+     * damage and radius are {@link CastSpec.ConsumedBurst#at}'s. One burst at his FEET at the cast:
+     *
+     * <ul>
+     *   <li><b>Who:</b> every body the server's search returns within the radius, cut to a SPHERE from his feet (the
+     *       search is a box; READ: {@code PaperCombatWorld.combatantsNear}), never him, admitted by the one table on
+     *       {@code PvpPath.CONSUMED_BURST} (MOB side only; a passive body spared, U1). Nearest first.</li>
+     *   <li><b>What:</b> ORDINARY ability damage, a {@code Damage(30 x N, undead)} through the one applier: his held
+     *       weapon's score and enchants scale it and the cast's one crit roll applies to every body (the frozen
+     *       snapshot carries ONE multiplier). No status.</li>
+     *   <li><b>Trace:</b> one {@code HARVESTER cast} line before the hits ({@link #harvesterLine}); each hit's own line
+     *       follows from the applier.</li>
+     * </ul>
+     */
+    private void consumedBurst(Caster source, CombatantSnapshot caster, CastSpec.ConsumedBurst burst, double consumed) {
+        CastSpec.ConsumedBurst.Resolved at = burst.at(consumed);
+        Vec3 feet = caster.position();
+        world.traceNamed(caster.id(), (name, tick) -> harvesterLine(name, at, tick));
+        if (burst.visual() != null) world.present(feet, burst.visual(), at.radius());
+        double r2 = at.radius() * at.radius();
+        record Reached(Combatant body, double d2) {}
+        List<Reached> reached = new java.util.ArrayList<>();
+        for (Combatant c : world.combatantsNear(feet, at.radius())) {
+            if (c.id().equals(caster.id())) continue;
+            double d2 = c.state().position().distanceSquared(feet);
+            if (d2 > r2) continue;                                   // the sphere, not the search's box
+            if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
+                    MobHostility.PvpPath.CONSUMED_BURST)) continue;
+            reached.add(new Reached(c, d2));
+        }
+        reached.sort(java.util.Comparator.comparingDouble(Reached::d2));
+        List<Combatant> bodies = reached.stream().map(Reached::body).toList();
+        effects.applyToSet(List.of(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Damage(at.damage(),
+                burst.element())), source, bodies, feet, Vec3.ZERO);
+    }
+
+    /** The U3 trace line: {@code HARVESTER cast player= souls= damage= radius= tick=}, damage and radius as authored. */
+    public static String harvesterLine(String player, CastSpec.ConsumedBurst.Resolved at, long tick) {
+        return "HARVESTER cast player=" + player + " souls=" + at.consumed() + " damage=" + num(at.damage())
+                + " radius=" + num(at.radius()) + " tick=" + tick;
+    }
+
+    private static String num(double v) {
+        return v == Math.rint(v) && Math.abs(v) < 1e15 ? Long.toString((long) v)
+                : String.format(java.util.Locale.ROOT, "%.3f", v);
     }
 
     private static String notRepeatable(String type) {

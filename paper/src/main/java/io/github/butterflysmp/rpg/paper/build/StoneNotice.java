@@ -41,12 +41,21 @@ public final class StoneNotice {
                 .append(Component.text(" -- ready in %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY)));
     }
 
+    /**
+     * Not enough of the cost's RESOURCE. READ (2026-11-29, U3): until then the reply said "mana" whatever the cost, so a
+     * souls cost read "needs 20 mana". It now names the resource ({@link #notEnoughText}); a mana cost reads as before.
+     * The wording is a SEAT PLACEHOLDER, OPEN FOR BEN.
+     */
     public static void notEnoughMana(Player player, CooldownTracker cooldowns, String abilityDisplayName,
-                                     double required, double available) {
+                                     String resourceId, double required, double available) {
         if (!throttled(player, cooldowns, MANA_KEY)) return;
         player.sendActionBar(MiniMessage.miniMessage().deserialize(abilityDisplayName)
-                .append(Component.text(" -- needs %.0f mana, you have %.0f".formatted(required, available),
-                        NamedTextColor.GRAY)));
+                .append(Component.text(notEnoughText(resourceId, required, available), NamedTextColor.GRAY)));
+    }
+
+    /** {@code " -- needs 30 mana, you have 12"}; {@code " -- needs 1 souls, you have 0"} (a cost of all, U3). */
+    static String notEnoughText(String resourceId, double required, double available) {
+        return " -- needs %.0f %s, you have %.0f".formatted(required, resourceId, available);
     }
 
     /**

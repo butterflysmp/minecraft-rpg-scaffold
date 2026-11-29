@@ -43,7 +43,9 @@ class MobHostilityTableTest {
                 // F4 (the seat, 2026-11-26, the Blast Fungus; Ben: "Correct", mobs only): SPARED, as TRAVEL_END_BURST.
                 Map.entry(PvpPath.FUSED_BURST, false),
                 // Z4 (the seat, 2026-11-27, Smolder; Ben: "No players for now"): SPARED.
-                Map.entry(PvpPath.PULSE, false));
+                Map.entry(PvpPath.PULSE, false),
+                // U3 (the seat, 2026-11-29, Harvester): "Sides as Smolder: MOB side only, PvpPath spared entry". SPARED.
+                Map.entry(PvpPath.CONSUMED_BURST, false));
         assertEquals(PvpPath.values().length, today.size(), "every path has a pinned verdict");
         for (PvpPath p : PvpPath.values()) {
             assertEquals(today.get(p), harms(Side.PLAYER, Side.PLAYER, false, false, p), p.name());

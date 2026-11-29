@@ -34,6 +34,15 @@ public record AbilityDefinition(
         description = description == null ? List.of() : List.copyOf(description);
         onCast = onCast == null ? List.of() : List.copyOf(onCast);
         FusedPayload.check(id, cast, onHit);
+        // U3 (the seat, 2026-11-29): a burst priced by what its cost consumed needs a cost of ALL, or it would read N = 0;
+        // and a cost of ALL is refused on any other cast, which has nothing that reads N (CC'S CALL: strict both ways).
+        boolean all = cost != null && cost.all();
+        if (cast instanceof CastSpec.ConsumedBurst && !all) {
+            throw new IllegalArgumentException("ability " + id + ": a consumed_burst needs a cost of 'amount: all'");
+        }
+        if (all && !(cast instanceof CastSpec.ConsumedBurst)) {
+            throw new IllegalArgumentException("ability " + id + ": a cost of 'all' is read only by a consumed_burst cast");
+        }
     }
 
     /**

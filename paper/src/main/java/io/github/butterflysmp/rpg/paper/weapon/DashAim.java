@@ -52,7 +52,7 @@ public final class DashAim {
         // them -- which is the defect a named list has, and the reason the scan is now a walk.
         // weaponTrigger carried over: a weapon's dash is still a weapon hit (PLAN-level-bonuses.md, L1).
         return new CastResult.Success(success.ability(), success.caster(),
-                success.aim().pointing(direction), success.weaponTrigger());
+                success.aim().pointing(direction), success.weaponTrigger(), success.consumed());
     }
 
     /**

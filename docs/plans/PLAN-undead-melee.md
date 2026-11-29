@@ -170,3 +170,68 @@ base); "That's fine Change Reaping to Reaper".
 | `MUTU2D` | `sourceValue(MAX_SOULS)` -> 0.0 | three `SoulsTransitionTest` rows, e.g. `expected: <20.0> but was: <0.0>` |
 
 Each: marker 1, original 0, 1 line changed against the pristine copy, restored `cmp` identical, marker left 0.
+
+## 4. U3: Harvester (PR D)
+
+**Ben:** "Consumes all souls and deals massive damage based on how many souls are consumed in an explosion (Radius is
+also dependent on Souls consumed)"; "Harvester Costs all souls"; "30 Damage per soul, Radius 8 Plus + 1 Per 30 souls";
+"3 minute cooldown".
+
+- **The declared form.** `cost: {resource: souls, amount: all}` parses to `ResourceCost.allOf("souls")` (a third record
+  component, `all`); any other word is refused by name. `AbilityService` spends it with `ResourcePool.consumeAll`, ONE
+  `compute` step (the one `tryConsume` uses), and hands the cast N in `Success.consumed` (a new component; the old
+  four-argument constructor stays, and `DashAim`'s copy carries it). At N = 0 the result is
+  `InsufficientResource(souls, 1, 0)`: no cooldown, nothing consumed.
+- **The cast.** `CastSpec.ConsumedBurst(radius 8, radius_per_step 1, radius_step_every 30, damage_per_consumed 30,
+  undead, visual)`; `at(N)` is the one pure function. `CastExecutor.consumedBurst`: one `HARVESTER cast` line, the
+  visual at his feet at the radius, then a `Damage(30 x N, undead)` through the one applier to every body the table
+  admits on the new `PvpPath.CONSUMED_BURST` (spared for players, by area), nearest first. Ordinary ability damage:
+  score, enchants, the cast's ONE crit multiplier (the frozen snapshot carries one).
+- **The trace** goes through a new abstract port, `CombatWorld.traceNamed(casterId, (name, tick) -> line)`, so core
+  builds the line and paper supplies his name and the server tick (under the same `mobtrace` switch as PLAYERHIT).
+  `HARVESTER cast player=<name> souls=<N> damage=<30N> radius=<r> tick=<t>`; each hit's PLAYERHIT follows.
+- **Chronos:** the Q slot's kind is ULTIMATE (`CooldownReduction.Kind.ofSlot`, unchanged), so 3600 is never reduced.
+
+### READ
+
+- **The "not enough" reply for a souls cost** (`StoneNotice.notEnoughMana`, the stone's path): it said `-- needs %.0f
+  mana, you have %.0f` for EVERY cost. It now names the resource: `-- needs 1 souls, you have 0` at N = 0, `-- needs 20
+  souls, you have 19` for Thrash's Sunder; a mana cost reads as before. `/rpg cast`'s reply already named it ("Not enough
+  souls: 1 needed, 0 available"). **Wording: SEAT PLACEHOLDER, OPEN FOR BEN.**
+- **The Build screen's cost line** (`AspectLore.lines`, `BuildMenu`): `Cost: <amount>`, no resource. Harvester would
+  have read `Cost: 0`. It now reads `Cost: all souls`; a souls cost `Cost: 20 souls`; mana stays bare (`Cost: 30`), so
+  every existing line is unchanged. Harvester shows no Damage line (its damage is per soul; the description states it).
+- **The server's area search is a box** (`PaperCombatWorld.combatantsNear`, READ in FakeWorld's `boxSearch` note), so
+  the burst cuts a sphere itself; `HarvesterTest` proves it with a body at (6, 0, 6), inside the box of 8 and outside the
+  sphere (8.49).
+
+### CC'S CALLS
+
+- The burst is a **sphere** from his feet (3D distance), nearest first.
+- **Strict pairing**, in `AbilityDefinition`: a `consumed_burst` without a cost of all is refused, and a cost of all on
+  any other cast is refused (nothing else reads N). An aspect `cost` modify on a cost of all is refused at load and
+  leaves it untouched in derive. `WeaponLoreLines.isFree` no longer reads an all-cost (amount 0) as free.
+- **The visual** (`harvester_burst.yml`, SEAT PLACEHOLDER): a dark-green DUST spiral drawn at the burst's radius, a
+  long-distance TRAIL burst at a fixed 8 (a particle step takes no passed radius, and no visual code was changed), and
+  a sound.
+
+### Tests and mutations
+
+`HarvesterTest` (core, 11 rows): the table N = 1, 20, 29, 30, 59, 60, 140 -> 30/8, 600/8, 870/8, 900/9, 1770/9, 1800/10,
+4200/12; the refusal at 0 (no cooldown, nothing consumed); every soul taken, N handed on, 3600 started; `consumeAll` once;
+inside/outside 8 at N = 20 with the box corner spared; radius 9 at N = 35; a passive body, a player, a summon and the
+caster spared; one crit roll to every body; the pairing; the Build screen's cost text; an aspect cannot modify ALL.
+`HarvesterContentTest` (paper, 4): Ben's numbers from the file; the description's numbers are the file's; an unknown
+amount word refused; the visual loads. `StoneNoticeTextTest`: the three replies. `MobHostilityTableTest`'s per-path pin
+gains `CONSUMED_BURST -> false` (it went red, as it is meant to, when the path was added).
+
+| id | the change | red |
+|---|---|---|
+| `MUTU3A` | the radius step dropped | `radius at N=30 ==> expected: <9.0> but was: <8.0>` and the N = 35 row |
+| `MUTU3B` | the sphere cut removed | `a sphere, not the search's box ==> expected: <100000.0> but was: <99400.0>` |
+| `MUTU3C` | the zero refusal `if (false)` | `expected: <...InsufficientResource> but was: <...Success>` |
+| `MUTU3D` | the burst passes `false` for passive | `U1: a passive body is spared ==> expected: <100000.0> but was: <99700.0>` |
+| `MUTU3E` | the schema reads `all` as amount 0 | `HarvesterContentTest`: 1 failure, 1 error (the definition refuses the pairing) |
+
+Each restored, `cmp` identical, marker left 0. `MUTU3D`'s text occurs at three sites (3 -> 2), and the 1-line delta
+against the pristine copy is the single-site witness.
