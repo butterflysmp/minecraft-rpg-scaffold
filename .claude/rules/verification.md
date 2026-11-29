@@ -1755,6 +1755,21 @@ candidate for the same treatment. Measured against `CLAUDE.md` at `c5ee6a0`:
   > > member of that shape — a backgrounded build, a deploy, a remote query, a scheduled job. R0 is
   > > this rule's instrument for jars; a `headSha` filter is its instrument for CI. **Same rule, two
   > > instruments, one entry.**
+
+  > ### *** AND A GATE WRITTEN FOR A STACKED BOOT RESTATES EVERY CONTENT-DERIVED LINE THE STACK MOVES (the seat, 2026-11-29) ***
+  >
+  > **A gate written for a stacked boot restates every content-derived line of the earlier gates that the stack moves,
+  > rows included, not only R0's counts.** A frozen gate's predictions describe ITS head; a boot of a later head reads
+  > its rows on content the later branches changed.
+  >
+  > **2026-11-28, the boot of `08e7d273`.** `GATE-souls.md` restated R0's moved counts (31 enchants, 28 weapons) and not
+  > `GATE-recovery-chronos.md`'s RC1 and CH1 pool lines: #351's `soul_bank` made armor's normal pool seven, and both rows
+  > read `…, recovery, soul_bank, unbreaking` and `normalPool=7` against their frozen six. **FAIL AS WRITTEN, with nothing
+  > wrong in the code.** CC wrote the omission and the seat approved it. The re-predictions are `GATE-souls-2.md`'s RC1R
+  > and CH1R.
+  >
+  > **Practically:** for each later branch in the stack, list what it changes that a row reads (a pool, a count, a line
+  > on a sheet, a tooltip), grep the earlier gates for it, and restate each hit in the new gate.
 - **A GATE FILE DECLARES ITS GAME MODE, in the header and per row.** Measured across all 19
   `GATE-*.md` at `e9b3e0e` for `gamemode|survival|creative|adventure|spectator`: **only
   `GATE-quiver-ammo.md` and `GATE-crafting.md` declare one.** `GATE-nexus.md` and the two Plume files

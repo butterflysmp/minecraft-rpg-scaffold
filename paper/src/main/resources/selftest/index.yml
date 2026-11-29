@@ -182,3 +182,7 @@ gates:
 # souls (2026-11-28, feat/souls-gate): Souls, Soul Bank and the Soul Knife (S1 to S10), one ask (SO3's); typed LAST,
 # as /rpg selftest smolder-3+solar-flare-3+recovery-chronos+souls. docs/gates/GATE-souls.md.
   - souls
+# souls-2 (2026-11-29, feat/souls-gate): GATE-souls's SO1 to SO8 again as SO1R to SO8R (the drop kills in a form
+# that parses), and RC1R and CH1R re-predicted for this stack; one ask (SO3R's); typed ALONE as /rpg selftest souls-2.
+# docs/gates/GATE-souls-2.md.
+  - souls-2

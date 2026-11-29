@@ -357,3 +357,27 @@ chance.
 - **D3:** a new lint rule, `UNBOUNDED_KILL`, with `UnboundedKillLintTest`; it flags one other gate, `summoner` (SM8C),
   frozen and OWED. Mutations: **MU1** (the rule off) reddened the shipped-gate scan and the unit case; **MU2** (the D1 gate
   put back from 811d5fef, as a probe) reddened `SoulsGateCommandTest`'s lint row, naming both kills.
+
+## 5. AFTER THE ABORTED BOOT OF 08e7d273 (2026-11-29): GATE-souls-2, THE PARSE CHECK, THE TWO COMMENTS
+
+**THE SEAT'S ERRORS, FOR THE RECORD (the seat's own words, 2026-11-29):**
+- The seat approved D1's command form from the diff without requiring a READ that vanilla accepts it.
+- The seat approved GATE-souls.md without noticing that #351 changes RC1's and CH1's pool lines for a stacked boot.
+
+(CC wrote both: the form was CC's proposal, and the omission CC's. The general rule is now in `verification.md`, under
+the R0 entries: *a gate written for a stacked boot restates every content-derived line of the earlier gates that the
+stack moves, rows included*.)
+
+- **G1, `GATE-souls-2`** (`.yml`, `.md`, index): SO1R to SO8R are SO1 to SO8 step for step but for the ten drop kills;
+  RC1R and CH1R are RC1 and CH1 step for step, re-predicted with this stack's pool of seven and the roll bands EXECUTED for
+  a pool of seven through the real roll (`SoulsTwoGateArithmeticTest`). Typed alone: `/rpg selftest souls-2`.
+- **G2, the drop kill** is `execute positioned ~-1 ~-1 ~-2 run kill @e[type=…,dx=5,dy=3,dz=4]`, READ by javap on the
+  deployed server jar (the three READs are in `GATE-souls-2.md`): the tested box is x −0.5 .. 5.5, dy 0 .. 4, z −1.5 ..
+  3.5 from F, inside the pad's box, containing the zombie's column.
+- **G3, the parse check, by the BOOTING STEP** (`booting.md` 5a), not at selftest load: READ, the Paper API's
+  parse-without-execute is `Commands.getDispatcher()` inside the lifecycle event (`RpgPlugin`) and its
+  `CommandSourceStack` has no public factory, so a parse at load needs more than the selftest package. Each vanilla
+  command is checked from the console as `execute if entity @s run …` (nothing executes), bracketed by `say` lines and a
+  failing control. The gate's table lists all 50 distinct commands; `SoulsTwoGateCommandTest` holds it to the file.
+- **G4:** `SoulsTransition`'s javadoc and `soul_bank.yml`'s comment now quote Ben's ruling ("A because keep inventory
+  is on so you don't lose your armor when you die"). Comment text only.

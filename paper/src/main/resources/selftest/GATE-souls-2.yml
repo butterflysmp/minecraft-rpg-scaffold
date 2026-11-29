@@ -1,0 +1,506 @@
+# GATE-souls-2 (docs/gates/GATE-souls-2.md): the rows of GATE-souls (frozen) that the boot of 08e7d273 did not read, and
+# RC1 and CH1 of GATE-recovery-chronos (frozen) re-predicted for this stack, 2026-11-29. Typed ALONE:
+#   /rpg selftest souls-2
+# SURVIVAL. On the pad, at NIGHT (18000), difficulty normal, no natural spawns, each put back by the run's restore; the
+# setup is GATE-souls's, step for step. ONE ASK (SO3R's). SO1R to SO8R are SO1 to SO8 step for step, but for the ten
+# drop kills, which are now `execute positioned ~-1 ~-1 ~-2 run kill @e[type=...,dx=5,dy=3,dz=4]`: the box from his
+# feet's position plus (-1, -1, -2) to that plus (6, 4, 5), inside the pad's box (the gate file's coordinate table;
+# READ by javap, the gate file). RC1R and CH1R are RC1 and CH1 step for step. SAFETY (the gate file): NO row deals him
+# damage; every mob is a frozen NoAI zombie a row summons itself.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 30 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# SO1R: SO1 of GATE-souls, step for step but for the drop kills.
+SO1R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg souls"
+  - cmd: "rpg stats"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "rpg souls"
+  - cmd: "rpg stats"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+
+# SO2R: SO2 of GATE-souls, step for step but for the drop kills.
+SO2R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg souls"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 2"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 3"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - hold: empty
+  - cmd: "rpg give iron_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 2"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg durability set 100000"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg stats"
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s weapon.mainhand from entity @s armor.chest"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 2
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+
+# SO3R: SO3 of GATE-souls, step for step but for the drop kills.
+SO3R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - probe_armor: ""
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+  - ask: "1 3600 Is there a soul counter (a skull) at the end of your action bar, and does it read 1/30? (yes / no / not sure)"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+
+# SO4R: SO4 of GATE-souls, step for step but for the drop kills.
+SO4R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "rpg souls"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+
+# SO5R: SO5 of GATE-souls, step for step but for the drop kills.
+SO5R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "rpg souls set 9"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 10
+  - probe: k
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: k
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["m","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
+  - wait: 40
+  - probe: m
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: m
+  - reset_charge: ""
+  - wait: 5
+  - cmd: "rpg souls"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+
+# SO6R: SO6 of GATE-souls, step for step but for the drop kills.
+SO6R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls set 25"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg souls"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg souls"
+
+# SO7R: SO7 of GATE-souls, step for step but for the drop kills.
+SO7R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - hold: soul_knife
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - dump: held
+  - wait: 40
+  - cmd: "rpg stats"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 10
+  - probe: t
+  - wait: 5
+  - probe: t
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: t
+  - reset_charge: ""
+  - wait: 5
+  - probe: t
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+
+# SO8R: SO8 of GATE-souls, step for step but for the drop kills.
+SO8R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg enchant show"
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant rollstats 500"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+
+# RC1R: RC1 of GATE-recovery-chronos, step for step; re-predicted for this stack (armor's normal pool of seven).
+RC1R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 recovery"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg enchant show"
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant rollstats 500"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+
+# CH1R: CH1 of GATE-recovery-chronos, step for step; re-predicted for this stack (armor's normal pool of seven).
+CH1R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 chronos"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg enchant show"
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant rollstats 500"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant rollstats 500"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"

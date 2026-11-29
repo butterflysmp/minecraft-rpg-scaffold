@@ -28,6 +28,21 @@ whose line is missing from the report did not happen.
    **The wait for `Done` is matched to a log written after this boot's deploy, never to the first `Done` found:**
    `run/logs/latest.log`'s first line is timestamped after the deployed jar's mtime, and the `Done` read is in that
    file. A `Done` older than the deploy is the previous boot's.
+5a. **THE PARSE CHECK, BEFORE "R0 PASSED", WITH 0 PLAYERS ONLINE** (the seat's G3, 2026-11-29). Every distinct command
+   the gate sends that no boot has parsed is fed to the server's console and its reply read; **a parse error is an R0
+   failure.** The gate file carries the table (each command, and the console line for it) and predicts the replies.
+   - **The console is fed from a file:** the boot command is run as `tail -n +1 -f <file> | ./scripts/dev-server.sh
+     --refresh-content` (the server's console is its stdin: `exec java … --nogui`), and a line appended to the file is a
+     console command.
+   - **A vanilla command is checked as `execute if entity @s run <it>`, with absolute coordinates inside the pad's box in
+     place of `~`.** From the console `@s` is no entity, so NOTHING executes; the whole chain is parsed first.
+   - **Bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`**, whose `[Server]` lines prove the console was read,
+     and **one CONTROL row that must fail to parse** (the form that has failed before). Silence between them is a pass
+     only because the control spoke.
+   - **A parse proves a command can be read, never that it does what its row intends.**
+   > **WHY, 2026-11-28, THE BOOT OF `08e7d273`.** GATE-souls's drop kill `kill @e[type=minecraft:item,x=~-1,…]` had never
+   > been parsed by the server before Ben typed the command: a selector's `x` reads a plain double (READ, javap), so it
+   > aborted the run in SO1, with Ben logged in. Every unit test was green; nothing offline executes a vanilla command.
 6. **R0 read on THIS boot's log**: its `[Rpg] Build:` names the branch's head.
 7. ***"R0 PASSED", IN ITS OWN MESSAGE, SENT BEFORE BEN LOGS IN.*** Any R0 not as predicted: STOP, tell the seat, and
    tell Ben NOT to log in.
