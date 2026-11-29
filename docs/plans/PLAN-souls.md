@@ -233,3 +233,49 @@ under 256 back to bytes); the file's diff against HEAD then read 40 insertions, 
 6. A `SOULS skip` line for a refusal before the harvesting check; `victim=` is the entity type's key.
 7. The gain runs inline on the mob's thread (pool and profile cache, no Bukkit API), so its trace tick is the death's.
 8. The Soul Harvesting sheet line takes the skull when the Max Souls line is absent.
+
+## 2. SOUL BANK (`feat/soul-bank`, S6)
+
+`content/enchants/soul_bank.yml`: `display_name "Soul Bank"`, `icon: soul_lantern` (SEAT PLACEHOLDER), `max_level 3`,
+**`effect: max_souls`** (new, `EnchantEffect.MAX_SOULS`), `class: armor`, NO `armor_slot:` / `element:` / `weapon:`, not
+guaranteed, `value_by_level [10, 20, 30]` (BEN). So it rolls in armor's NORMAL slots of every piece, as Mana Bank does.
+
+- **The gate:** `MAX_SOULS -> Gate.ARMOR_ONLY` in `EnchantDefinition`, beside MAX_MANA, HEALTH_REGEN and
+  COOLDOWN_REDUCTION; curved; no levels list. Universal, a fighting class and shield are refused (`SoulBankTest`).
+- **The scan, `SoulBankModifierItems`**, `ManaBankModifierItems` line for line: the four `ARMOR_SLOTS`, a broken piece
+  skipped on the loop's first line, a carried piece never read, absent-not-zeroed, the authored value (no score term:
+  flat), key `soulbank:<SLOT>`. **Merged with `Souls.elementBaseSources` into the ONE max-souls reconcile** (the first
+  argument of `SoulsService.reconcile`), never a reconcile of its own. Two pieces sum (the reconciler's sum of keys).
+- **The tooltip:** the stat block gains `Max Souls: +30` (`ArmorLoreLines.MAX_SOULS_LABEL` = the sheet's word), the value
+  in `StatsBarText.SOULS_COLOR`, by `ArmorItems`' usual `addBonus`; **CC'S CALL: placed LAST** among the bonus lines.
+  The effect suffix (item hover, enchant table, `/rpg enchant show`): `(+30 Max Souls)`. All SEAT PLACEHOLDERS.
+
+### 2.1 — RECOUNTS (each recounted from source, the command beside it)
+
+| recount | before | after | command / control |
+|---|---|---|---|
+| shipped enchants | 30 | **31** | `ls paper/src/main/resources/content/enchants/*.yml \| wc -l` = 31; five assertion sites (`ArmorPoolsTest`, `EnchantLoaderTest`, `SummonerPoolsTest`, `UniqueSlotContentTest` x 2) |
+| enchants naming no element or weapon | 14 | **15** | `grep -L -E '^(element\|weapon):' .../enchants/*.yml \| wc -l` = 15 |
+| armor's normal pool | 6 | **7** | `growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking` on all 28 pieces; 3 list sites + 28 `MASTER_POOLS` rows; 37 replacements predicted, 37 made, 0 of the old forms left |
+| T13 cases | 1686 | **1854** | 28 pieces x 3 levels x 2 scores = 168, all moved: PREDICTED, then read `T13: 1854 cases (weapons 618, armor 1218, shields 18), 582 where the engine moves nothing` |
+| `golden-lore.txt` | | **0 / 0** | predicted unmodified (no rendering in it carries an enchant); `git status --porcelain` on it prints nothing |
+
+`ManaBatteryTest.armorsNormalPool_isFive_onEveryPiece` and `RecoveryTest.armorsNormalPool_isSix_onEveryPiece` asserted
+six before this branch and seven after it; both are renamed `armorsNormalPool_isTheShippedSeven_onEveryPiece` and their
+javadocs say since when. `ArmorDurabilityWiringTest`'s scanner list gains `SoulBankModifierItems.java`.
+
+### 2.2 — MUTATIONS (the same instrument and discipline as 1.1)
+
+| # | mutation | reddened (first failing assertion) |
+|---|---|---|
+| MB1 | `MAX_SOULS -> Gate.MAIN_HAND_ONLY` (delta 2: the case list spans lines) | `SoulBankTest` x 6: "refused: ... class: universal ==> expected: <0> but was: <1>"; the shipped file itself refused |
+| MB2 | the scan's broken skip removed | `SoulBankModifierItemsTest`, `ArmorDurabilityWiringTest`: "SoulBankModifierItems.java: a broken piece's enchant source is absent" |
+| MB3 | the scan walks the chest alone (pieces would not sum) | the same two |
+| MB4 | Soul Bank's map not merged into the max-souls reconcile | `SoulBankModifierItemsTest.theLoopMerges...`: "expected: <1> but was: <0>" (`SoulsWiringSignatureTest` stays green: it reads the element's base, not the merge) |
+| MB5 | the tooltip line not added | `SoulBankTest` (score 100 level 1), T13: "168 tooltip lines disagree with the engine" |
+| MB6 | the suffix reads `Max Mana` | `SoulBankTest`: "expected: < (+10 Max Souls)> but was: < (+10 Max Mana)>" |
+
+### 2.3 — CC'S CALLS (this section)
+
+1. The Max Souls stat line placed last among the bonus lines, in the souls colour.
+2. The two stale pool-size test names renamed rather than left asserting a number their names deny.

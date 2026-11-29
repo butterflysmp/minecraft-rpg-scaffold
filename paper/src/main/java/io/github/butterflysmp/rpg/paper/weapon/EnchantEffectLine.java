@@ -220,6 +220,16 @@ public final class EnchantEffectLine {
                 double percent = EnchantCurve.valueAt(definition.valueByLevel(), level);
                 yield "-" + Math.round(io.github.butterflysmp.rpg.core.combat.CooldownReduction.clamp(percent)) + "% Cooldowns";
             }
+            case MAX_SOULS -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                // Soul Bank (the seat's S6, 2026-11-28): Mana Bank's arm for the second resource, "+30 Max Souls" -- the
+                // CEILING, never a top-up (a rise moves no current souls). Wording SEAT PLACEHOLDER 2026-11-28.
+                double points = EnchantCurve.valueAt(definition.valueByLevel(), level);
+                yield String.format("+%.0f Max Souls", points);
+            }
             case QUIVER_SIZE -> {
                 if (definition.gearClass() != heldClass) {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())

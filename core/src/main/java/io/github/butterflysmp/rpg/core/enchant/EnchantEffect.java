@@ -153,6 +153,15 @@ public enum EnchantEffect {
     COOLDOWN_REDUCTION,
 
     /**
+     * Flat points of MAX SOULS for whoever wears the piece it sits on: Soul Bank (the seat's S6, 2026-11-28; Ben: build it
+     * now, the old game's armor enchant, +10 / 20 / 30, a normal slot like Mana Bank). {@link #MAX_MANA}'s shape for the
+     * second resource: read off the WORN pieces ({@code SoulBankModifierItems}), summed per piece, a broken piece nothing,
+     * a carried one never, the gear score nowhere. It enters the max-souls stat beside the Undead element's base through
+     * ONE reconcile, and a fall below his current souls lowers them once ({@code SoulsTransition}).
+     */
+    MAX_SOULS,
+
+    /**
      * Whole arrows added to the MAGAZINE of the ranged weapon it sits on. The mechanism is
      * {@link io.github.butterflysmp.rpg.core.combat.QuiverSize}.
      *

@@ -177,15 +177,15 @@ class RecoveryTest {
         assertEquals("Health Regen", ArmorLoreLines.HEALTH_REGEN_LABEL);
     }
 
-    /** R5: armor's normal pool is SIX, recovery among them; slots 0 and 1 stay as they are, for every shipped piece. */
+    /** R5: armor's normal pool is SIX, recovery among them (SEVEN since soul_bank, S6 2026-11-28); slots 0 and 1 as they are. */
     @Test
-    void armorsNormalPool_isSix_onEveryPiece() {
+    void armorsNormalPool_isTheShippedSeven_onEveryPiece() {
         EnchantRegistry r = shipped();
         var roster = EnchantRollItems.roster(r.all());
         var armor = new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor"));
         int checked = 0;
         for (ArmorDefinition a : armor.all()) {
-            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "unbreaking"),
+            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
                     EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
             assertEquals(List.of(), EnchantRoll.uniquePoolFor(a.gearElement(), EnchantRoll.Has.NOTHING, GearClass.ARMOR,
