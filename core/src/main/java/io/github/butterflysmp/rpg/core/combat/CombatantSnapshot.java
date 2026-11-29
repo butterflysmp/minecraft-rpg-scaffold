@@ -83,12 +83,26 @@ import java.util.UUID;
  * summand, 0.0 neutral. <b>Every snapshot carries it, and only a weapon hit adds it</b>: the snapshot
  * cannot know whether it will feed a weapon trigger or a stone cast, so the gate is on {@code Caster}
  * ({@code weaponLevelDamage}), not here.
+ *
+ * <p>{@code passive} (the seat's U1, 2026-11-29; Ben: "5. Yes", area abilities spare passive animals and villagers): a
+ * MOB-side body that is not a hostile kind and is not targeting a player at the capture. Read by the paper classifier
+ * ({@code CombatSides.passive}) on the thread that owns the body, and asked ONLY by the sides table's area arm
+ * ({@code MobHostility.harms}). False for a player and a summon, and for every snapshot built by the older constructors.
  */
 public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                                 io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                                 double classDamageBonus, double enchantDamagePercent,
                                 double critMultiplier, double levelDamageBonus,
-                                double cooldownReductionPercent) {
+                                double cooldownReductionPercent, boolean passive) {
+
+    /** Every snapshot before U1: not passive. */
+    public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
+                             double classDamageBonus, double enchantDamagePercent,
+                             double critMultiplier, double levelDamageBonus, double cooldownReductionPercent) {
+        this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
+                critMultiplier, levelDamageBonus, cooldownReductionPercent, false);
+    }
 
     public CombatantSnapshot {
         if (eyeHeight <= 0) {
@@ -108,7 +122,7 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
                              double classDamageBonus, double enchantDamagePercent,
                              double critMultiplier, double levelDamageBonus) {
         this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
-                critMultiplier, levelDamageBonus, 0.0);
+                critMultiplier, levelDamageBonus, 0.0, false);
     }
 
     /**

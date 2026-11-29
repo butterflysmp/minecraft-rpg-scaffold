@@ -297,7 +297,7 @@ public final class Ignite {
                 // killing-blow clause and RpgListeners' scorched death) pass the id the scorch stored, which is a
                 // player's (a weapon) or the dev command's, never a mob's: the engine's attacker.
                 if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(
-                        io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false,
+                        io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
                         io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.IGNITE_SPLASH)) continue;
                 // DefenseRule.APPLIES, deliberately, and NOT the burn's BYPASSED. The burn's
                 // exemption exists because it is a percent-of-max effect on a clock -- armour

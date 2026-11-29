@@ -395,7 +395,7 @@ public final class CastExecutor {
         for (ConeShell.Reached reached : ConeShell.reached(aim, cone.arcDegrees(), inner, outer, candidates,
                 caster.id(), struck)) {
             Combatant body = reached.combatant();
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, MobHostility.PvpPath.CONE)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, body.state().passive(), MobHostility.PvpPath.CONE)) continue;
             if (!world.lineOfSightClear(aim.origin(), body.state().sightPoint())) continue;
             struckNow.add(body.id());
             detonate(ability, caster, body, body.state().position());
@@ -534,7 +534,7 @@ public final class CastExecutor {
             if (c.id().equals(caster.id()) || struck.contains(c.id())) continue;
             double d = io.github.butterflysmp.rpg.core.combat.PulseFront.horizontal(origin, c.state().position());
             if (io.github.butterflysmp.rpg.core.combat.PulseFront.reachTick(d, spec.radius(), spec.travelTicks()) != t) continue;
-            if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, MobHostility.PvpPath.PULSE)) continue;
+            if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), MobHostility.PvpPath.PULSE)) continue;
             reached.add(new Reached(c, d));
         }
         reached.sort(java.util.Comparator.comparingDouble(Reached::dist));
@@ -1156,7 +1156,7 @@ public final class CastExecutor {
         List<Combatant> struck = new java.util.ArrayList<>();
         for (Combatant c : world.combatantsNear(centre, shot.radius())) {
             if (c.id().equals(caster.id())) continue;                     // never himself
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, MobHostility.PvpPath.CRYSTAL_SHOT)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), MobHostility.PvpPath.CRYSTAL_SHOT)) continue;
             if (!c.state().alive()) continue;
             if (c.state().position().distanceSquared(centre) > shot.radius() * shot.radius()) continue;   // the sphere
             if (!world.lineOfSightClear(centre, c.state().sightPoint())) continue;                        // a clear line
@@ -1491,7 +1491,7 @@ public final class CastExecutor {
             // PLAYER -> PLAYER: if Ben ever rules the ray spared, the ray still ends on him and lands untargeted.
             Combatant body = hit.get().combatant();
             boolean admitted = body == null
-                    || MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, MobHostility.PvpPath.RAY);
+                    || MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, body.state().passive(), MobHostility.PvpPath.RAY);
             detonate(ability, caster, admitted ? body : null, hit.get().point());
             return;
         }
@@ -1541,7 +1541,7 @@ public final class CastExecutor {
             for (RaySweep.Struck s : RaySweep.struck(line, ray.tolerance(), sweep.bodies())) {
                 UUID id = s.combatant().id();
                 if (struckNow.contains(id)) continue;
-                if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, s.combatant().state().side(), false,
+                if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, s.combatant().state().side(), false, s.combatant().state().passive(),
                         MobHostility.PvpPath.RAY)) continue;
                 if (!s.exact() && !world.lineOfSightClear(s.point(), s.combatant().state().sightPoint())) continue;
                 struckNow.add(id);
@@ -1598,7 +1598,7 @@ public final class CastExecutor {
 
         for (Combatant candidate : world.combatantsNear(aim.origin(), melee.reach())) {
             if (candidate.id().equals(casterId)) continue;
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false, MobHostility.PvpPath.SWING)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false, candidate.state().passive(), MobHostility.PvpPath.SWING)) continue;
 
             // The angle test is Aim.withinArc, shared with the cone cast (2026-11-22): the swing tests the FEET.
             if (!aim.withinArc(candidate.state().position(), melee.arcDegrees())) continue;

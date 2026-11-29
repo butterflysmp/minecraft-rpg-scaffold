@@ -144,7 +144,7 @@ public final class BehaviourHits {
         List<Combatant> struck = new ArrayList<>();
         for (Combatant c : world.combatantsNear(origin, radius)) {
             if (c.id().equals(self)) continue;          // never himself
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, MobHostility.PvpPath.SHOCKWAVE)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), MobHostility.PvpPath.SHOCKWAVE)) continue;
             if (!c.state().alive()) continue;
             // THE RADIUS IS A SPHERE, CENTRE TO CENTRE (feet to the struck mob's feet). READ: the server's combatantsNear
             // is World#getNearbyEntities(center, r, r, r), a BOX whose corners reach r x sqrt(3); without this a level-1

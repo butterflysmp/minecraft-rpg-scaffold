@@ -155,7 +155,9 @@ public final class BukkitCombatant {
                 // CHRONOS (the seat's T3, 2026-11-28): the cooldown-reduction percent, frozen HERE, at the press, on the
                 // caster's own thread, so the cooldown this cast starts is priced at what he wears now and never again.
                 // Unclamped; CooldownReduction clamps it where it is read. 0.0 for a mob or an untracked entity.
-                stats.cooldownReductionValue(entity.getUniqueId()));
+                stats.cooldownReductionValue(entity.getUniqueId()),
+                // U1 (the seat, 2026-11-29): passive, read HERE on the body's own thread, for the sides table's area arm.
+                CombatSides.passive(entity, keys));
     }
 
     /** Dispatches onto the entity's own thread. Never reads the world, never returns state. */

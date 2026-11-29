@@ -825,6 +825,9 @@ public final class FakeWorld implements CombatWorld {
         /** A FAKE SUMMON (the Summoner slice, 2a; tests only): its snapshot's side is SUMMON. Wins over player. */
         public boolean summon = false;
 
+        /** A PASSIVE mob-side body (U1; tests only): its snapshot carries it, and only the area arm of the table reads it. */
+        public boolean passive = false;
+
         /** The side this dummy's snapshot carries. */
         public io.github.butterflysmp.rpg.core.mob.MobHostility.Side side() {
             return summon ? io.github.butterflysmp.rpg.core.mob.MobHostility.Side.SUMMON
@@ -1019,7 +1022,7 @@ public final class FakeWorld implements CombatWorld {
 
         public CombatantSnapshot snapshot() {
             return new CombatantSnapshot(id, pos, eyeHeight, health > 0, side(), attackSpeed, attackDamage,
-                    classDamageBonus, enchantDamagePercent, critMultiplier, levelDamageBonus);
+                    classDamageBonus, enchantDamagePercent, critMultiplier, levelDamageBonus, 0.0, passive);
         }
 
         /**

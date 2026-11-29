@@ -192,7 +192,7 @@ public final class SummonGuard {
     /** Alive, within the give-up range of him, and a side a summon may harm (MOB only). */
     private static boolean eligible(SummonDefinition def, Vec3 him, Candidate c) {
         return c.alive() && distance(c.position(), him) <= def.giveUpRange()
-                && MobHostility.harms(MobHostility.Side.SUMMON, c.side(), false, null);
+                && MobHostility.harms(MobHostility.Side.SUMMON, c.side(), false, false, null);
     }
 
     private static Optional<Candidate> nearest(Vec3 him, List<Candidate> cs) {

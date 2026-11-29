@@ -58,49 +58,65 @@ public final class MobHostility {
      */
     public enum PvpPath {
         /** A player's swing ({@code CastSpec.Melee}). */
-        SWING(true),
+        SWING(true, false),
         /** A ray's struck bodies. */
-        RAY(true),
+        RAY(true, false),
         /** A projectile's first body. */
-        PROJECTILE(true),
+        PROJECTILE(true, false),
         /** A cone's bodies. */
-        CONE(true),
+        CONE(true, true),
         /** A burst ({@code EffectSpec.Burst}). */
-        BURST(true),
+        BURST(true, true),
         /** An area's pulses ({@code EffectSpec.Area}). */
-        AREA(true),
+        AREA(true, true),
         /** A dash's line ({@code SweptLine}): "mob-only: players are not hit". */
-        DASH_LINE(false),
+        DASH_LINE(false, true),
         /** A thrown or travel-end burst ({@code applyToNearbyMobs}). */
-        TRAVEL_END_BURST(false),
+        TRAVEL_END_BURST(false, true),
         /** The Tremors shockwave. */
-        SHOCKWAVE(false),
+        SHOCKWAVE(false, true),
         /** The Lapis Crystal's shot. */
-        CRYSTAL_SHOT(false),
+        CRYSTAL_SHOT(false, true),
         /** Ignite's blast. */
-        IGNITE_SPLASH(false),
+        IGNITE_SPLASH(false, true),
         /** A homing projectile's choice of whom to chase. */
-        HOMING_PICK(false),
+        HOMING_PICK(false, true),
         /** A FUSED projectile's detonation (the seat's F4, 2026-11-26, the Blast Fungus): SPARED, as TRAVEL_END_BURST. */
-        FUSED_BURST(false),
+        FUSED_BURST(false, true),
         /**
          * A PULSE's ring ({@code CastSpec.Pulses}; Smolder, the Fire Mage's ultimate, the seat's Z4, 2026-11-27): SPARED.
          * Ben, verbatim: "Every hostile. No Summons and No players for now just like the summoner weapon. We'll expand on
          * this during the PVP pass."
          */
-        PULSE(false),
+        PULSE(false, true),
         /**
          * An implosion. Its {@code affects:} setting is the CONTENT's choice of victims and is applied at its site before
          * this table is asked; for what that setting admits, a player's implosion lands on a player, as today.
          */
-        IMPLOSION(true),
+        IMPLOSION(true, true),
         /** A status a player's direct hit put on another player ticks on him (the tick itself is side-blind). */
-        STATUS_TICK(true);
+        STATUS_TICK(true, false);
 
         private final boolean landsToday;
+        private final boolean selectsByRadius;
 
-        PvpPath(boolean landsToday) {
+        /**
+         * @param selectsByRadius the path picks its victims by where they stand (a radius, a cone, a swept line, a homing
+         *                        search), not by what the caster aimed at: the AREA arm (U1) spares a passive body on it
+         */
+        PvpPath(boolean landsToday, boolean selectsByRadius) {
             this.landsToday = landsToday;
+            this.selectsByRadius = selectsByRadius;
+        }
+
+        /**
+         * Does this path select bodies by AREA? (the seat's U1, 2026-11-29). True for every path that picks victims by
+         * where they stand; FALSE for the three AIMED paths (a swing's target, a ray's or a projectile's direct hit) and
+         * for a status tick, which selects nobody. The classification of each constant is CC'S CALL where the brief did
+         * not name it (CONE, DASH_LINE, HOMING_PICK, CRYSTAL_SHOT), listed in PLAN-undead-melee.md section 2.
+         */
+        public boolean selectsByRadius() {
+            return selectsByRadius;
         }
 
         /** Does a player's hit by this path land on another player? TODAY'S BEHAVIOUR, UNRULED. */
@@ -112,18 +128,25 @@ public final class MobHostility {
     /**
      * THE TABLE. May a combatant on side {@code attacker} damage or target one on side {@code victim}?
      *
+     * <p><b>THE AREA ARM, PLAYER -> MOB (the seat's U1, 2026-11-29; Ben: "5. Yes", area abilities spare passive animals
+     * and villagers).</b> A PASSIVE mob-side body is not selected by a path that {@link PvpPath#selectsByRadius selects
+     * by area}; an AIMED path still lands on it ("he can still kill a cow"). Every other cell ignores {@code passive}.
+     * There is no per-ability flag: every area ability reaches this arm by asking this table.
+     *
      * @param victimExempt the victim is a player in creative or spectator (read only by the MOB row)
-     * @param path         which path is asking; read ONLY for PLAYER -> PLAYER, where it is required
+     * @param victimPassive the victim is a passive mob-side body ({@code CombatantSnapshot.passive}); read only by the area
+     *                      arm of PLAYER -> MOB
+     * @param path         which path is asking; read for PLAYER -> PLAYER, where it is required, and by the area arm
      * @throws IllegalArgumentException a PLAYER -> PLAYER question that names no path: there is no answer without one
      */
-    public static boolean harms(Side attacker, Side victim, boolean victimExempt, PvpPath path) {
+    public static boolean harms(Side attacker, Side victim, boolean victimExempt, boolean victimPassive, PvpPath path) {
         return switch (attacker) {
             case PLAYER -> switch (victim) {
                 case PLAYER -> {
                     if (path == null) throw new IllegalArgumentException("PLAYER -> PLAYER is per path; name one");
                     yield path.landsOnAPlayer();
                 }
-                case MOB -> true;
+                case MOB -> !(victimPassive && path != null && path.selectsByRadius());
                 case SUMMON -> false;
             };
             case MOB -> switch (victim) {
@@ -142,7 +165,7 @@ public final class MobHostility {
      */
     public static boolean refusedSummonCell(Side attacker, Side victim) {
         boolean summonInIt = attacker == Side.SUMMON || victim == Side.SUMMON;
-        return summonInIt && !harms(attacker, victim, false, null);
+        return summonInIt && !harms(attacker, victim, false, false, null);
     }
 
     /**
@@ -152,7 +175,7 @@ public final class MobHostility {
      * @param exemptMode the combatant is a player in creative or spectator
      */
     public static boolean hostileTo(Side side, boolean exemptMode) {
-        return harms(Side.MOB, side, exemptMode, null);
+        return harms(Side.MOB, side, exemptMode, false, null);
     }
 
     /**
