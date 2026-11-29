@@ -708,6 +708,14 @@ public final class PaperCombatWorld implements CombatWorld {
         ctx.log().info(how.line(casterId, source, feet));
     }
 
+    /** U3, U4: his name (his id when he is no online player) and the server's tick, handed to core's line. */
+    @Override
+    public void traceNamed(java.util.UUID casterId, java.util.function.BiFunction<String, Long, String> line) {
+        if (!ctx.mobTrace().getAsBoolean()) return;
+        org.bukkit.entity.Player p = org.bukkit.Bukkit.getPlayer(casterId);
+        ctx.log().info(line.apply(p == null ? casterId.toString() : p.getName(), (long) org.bukkit.Bukkit.getCurrentTick()));
+    }
+
     /**
      * The project's only spawned entity: a thrown ember. A real Item launched from the caster
      * with {@code velocity}; vanilla physics flies and lands it, so it arcs, bounces, and rolls

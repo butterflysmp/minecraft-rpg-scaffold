@@ -90,6 +90,11 @@ public final class MobHostility {
          */
         PULSE(false, true),
         /**
+         * A burst priced by what its cost consumed ({@code CastSpec.ConsumedBurst}; Harvester, the seat's U3, 2026-11-29):
+         * SPARED, "Sides as Smolder: MOB side only, PvpPath spared entry". By area, so a passive body is spared (U1).
+         */
+        CONSUMED_BURST(false, true),
+        /**
          * An implosion. Its {@code affects:} setting is the CONTENT's choice of victims and is applied at its site before
          * this table is asked; for what that setting admits, a player's implosion lands on a player, as today.
          */

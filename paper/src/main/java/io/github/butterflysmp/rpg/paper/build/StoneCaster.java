@@ -184,7 +184,7 @@ public final class StoneCaster {
                     StoneNotice.onCooldown(player, cooldowns, displayName(abilityId.get()), onCooldown.ticksRemaining());
             case CastResult.InsufficientResource lacking ->
                     StoneNotice.notEnoughMana(player, cooldowns, displayName(abilityId.get()),
-                            lacking.required(), lacking.available());
+                            lacking.resourceId(), lacking.required(), lacking.available());
             // A pool naming an ability nothing defines is refused at load (PoolLoader), so this is a
             // registry that changed after the pools loaded -- nothing in this build does that.
             case CastResult.UnknownAbility unknown ->

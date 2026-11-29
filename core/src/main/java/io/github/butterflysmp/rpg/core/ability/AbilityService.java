@@ -89,9 +89,19 @@ public final class AbilityService {
          * ability cast? The one fact the two paths still differ on here, carried so {@code CastExecutor} can mark the
          * {@code Caster} a weapon hit ({@code Caster.withWeaponHit}) -- the level damage bonus reaches weapon hits
          * only (PLAN-level-bonuses.md, seat ruling L1). A copy of a Success must carry it: see {@code DashAim}.
+         *
+         * <p>{@code consumed} (the seat's U3, 2026-11-29): what the cost took. For a cost of ALL it is N, the amount the
+         * one atomic spend took, FROZEN at the cast and read by the cast ({@code CastSpec.ConsumedBurst}); for a fixed
+         * cost it is the amount; for a copy (DashAim) it is carried.
          */
-        record Success(AbilityDefinition ability, CombatantSnapshot caster, Aim aim, boolean weaponTrigger)
-                implements CastResult {}
+        record Success(AbilityDefinition ability, CombatantSnapshot caster, Aim aim, boolean weaponTrigger,
+                       double consumed) implements CastResult {
+
+            /** A Success that spent nothing the cast reads: every construction before U3. */
+            public Success(AbilityDefinition ability, CombatantSnapshot caster, Aim aim, boolean weaponTrigger) {
+                this(ability, caster, aim, weaponTrigger, 0);
+            }
+        }
 
         record OnCooldown(long ticksRemaining) implements CastResult {}
 
@@ -263,9 +273,22 @@ public final class AbilityService {
         // player can immediately try again -- rather than eating the cooldown for
         // an ability that never fired.
         ResourceCost cost = def.cost();
-        if (!resources.tryConsume(caster.id(), cost.resourceId(), cost.amount())) {
-            return new CastResult.InsufficientResource(cost.resourceId(), cost.amount(),
-                    resources.current(caster.id(), cost.resourceId()));
+        double consumed;
+        if (cost.all()) {
+            // U3 (the seat, 2026-11-29): a cost of ALL, one atomic step; N is what was taken, frozen here for the cast.
+            // Holding none it is refused as any unaffordable cast is: no cooldown, nothing consumed. The refusal names a
+            // requirement of 1, the least that would have cast.
+            consumed = resources.consumeAll(caster.id(), cost.resourceId());
+            if (!(consumed > 0)) {
+                return new CastResult.InsufficientResource(cost.resourceId(), 1,
+                        resources.current(caster.id(), cost.resourceId()));
+            }
+        } else {
+            if (!resources.tryConsume(caster.id(), cost.resourceId(), cost.amount())) {
+                return new CastResult.InsufficientResource(cost.resourceId(), cost.amount(),
+                        resources.current(caster.id(), cost.resourceId()));
+            }
+            consumed = Math.max(0, cost.amount());
         }
 
         // A BASIC ATTACK's cadence is scaled by the caster's attack-speed stat; an ability's declared
@@ -308,7 +331,7 @@ public final class AbilityService {
         // hop onto the region thread.
         cooldowns.trigger(caster.id(), id, start.ticks());
         cooldownStarts.started(caster.id(), id, start);
-        return new CastResult.Success(def, caster, aim, weaponTrigger);
+        return new CastResult.Success(def, caster, aim, weaponTrigger, consumed);
     }
 
     /**

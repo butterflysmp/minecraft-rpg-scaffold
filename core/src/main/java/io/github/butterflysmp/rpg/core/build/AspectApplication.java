@@ -98,7 +98,7 @@ public final class AspectApplication {
         }
         ResourceCost cost = base.cost();
         List<NumberChange> costChanges = rewriter.changes.get(AspectField.COST);
-        if (costChanges != null && cost != null) {
+        if (costChanges != null && cost != null && !cost.all()) {   // U3: ALL has no amount to move (refused at load)
             cost = new ResourceCost(cost.resourceId(), NumberResolution.resolve(cost.amount(), costChanges).doubleValue());
         }
         List<EffectSpec> onHit = new ArrayList<>();
@@ -146,6 +146,8 @@ public final class AspectApplication {
                 case COST -> {
                     if (base.cost() == null) {
                         refusals.add(who + "cost matches nothing -- the target has no cost");
+                    } else if (base.cost().all()) {
+                        refusals.add(who + "cost is 'all' on the target, which has no amount to change (U3)");
                     } else {
                         NumberResolution.refusal(field, NumberResolution.resolve(base.cost().amount(), entry.getValue()),
                                 NumberResolution.Context.NONE).ifPresent(r -> refusals.add(who + r));

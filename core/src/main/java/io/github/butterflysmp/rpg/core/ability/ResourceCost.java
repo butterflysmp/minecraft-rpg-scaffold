@@ -1,6 +1,31 @@
 package io.github.butterflysmp.rpg.core.ability;
 
-public record ResourceCost(String resourceId, double amount) {
+/**
+ * What a cast spends: {@code amount} of {@code resourceId}, or, when {@code all} is set, EVERYTHING the caster holds of it.
+ *
+ * <p><b>ALL</b> (the seat's U3, 2026-11-29; Harvester, BEN: "Harvester Costs all souls"): a DECLARED form of the schema
+ * ({@code amount: all}), never a special case on an ability's id. The spend is one atomic step that takes his whole
+ * stored amount and hands the cast the number taken ({@code ResourcePool.consumeAll},
+ * {@code AbilityService.CastResult.Success.consumed}). Holding none, the cast is refused like any unaffordable one: no
+ * cooldown, nothing consumed. {@code amount} is 0 for an all-cost and is never read.
+ */
+public record ResourceCost(String resourceId, double amount, boolean all) {
+
+    /** A fixed amount: every cost before U3. */
+    public ResourceCost(String resourceId, double amount) {
+        this(resourceId, amount, false);
+    }
+
+    public ResourceCost {
+        if (all && amount != 0) {
+            throw new IllegalArgumentException("a cost of all " + resourceId + " carries no amount, was " + amount);
+        }
+    }
+
+    /** A cost of ALL of {@code resourceId} (U3). */
+    public static ResourceCost allOf(String resourceId) {
+        return new ResourceCost(resourceId, 0, true);
+    }
 
     /**
      * The resource an ability spends unless its content says otherwise, and the id anything

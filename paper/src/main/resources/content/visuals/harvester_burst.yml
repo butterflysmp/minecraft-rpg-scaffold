@@ -1,0 +1,33 @@
+# HARVESTER'S BURST (the seat's U3, 2026-11-29). SEAT PLACEHOLDER, OPEN FOR BEN: "a dark-green burst sized to the radius,
+# long_distance as the other ultimates".
+#
+# Presented ONCE at his feet at the cast, with the burst's radius (8 + floor(N / 30)): the SPIRAL steps are drawn at that
+# radius (a spiral step's own `radius:` is only the fallback when no radius is passed). The TRAIL step is long_distance
+# as Smolder's and Solar Flare's are, at a FIXED burst_radius (a particle step takes no passed radius), 8, the burst's
+# least radius. CC'S CALL: no visual code changed for this.
+
+steps:
+  # Dark green, the undead element's colour.
+  - type: spiral
+    particle: DUST
+    color: [0, 100, 0]
+    size: 1.6
+    duration_ticks: 16
+    arms: 6
+    turns: 1.0
+    points_per_tick: 8
+    phase_degrees: 0
+    height: 0.4
+
+  - type: particle
+    particle: TRAIL
+    long_distance: true
+    count: 80
+    color: [0, 100, 0]
+    duration_ticks: 12
+    burst_radius: 8.0
+
+  - type: sound
+    key: entity.wither.break_block
+    volume: 3.0
+    pitch: 0.6

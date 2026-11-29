@@ -782,6 +782,15 @@ public final class ContentValidator {
             // then no shipped content names a summon (none ships before PR 5).
             case CastSpec.Summon ignored -> { }
             case CastSpec.DirectSummon ignored -> { }   // names no visual
+            // A CONSUMED BURST (Harvester, U3): its visual is presented once at the cast (a sound belongs there), and its
+            // element is a damage effect's element, checked through the damage effect's own arm rather than a copy.
+            case CastSpec.ConsumedBurst burst -> {
+                if (burst.visual() != null && visuals.find(burst.visual()).isEmpty()) {
+                    problems.add(ownerLabel + " names consumed burst visual '" + burst.visual()
+                            + "', which no visual defines");
+                }
+                checkEffect(new EffectSpec.Damage(1, burst.element()), ownerLabel + " consumed burst", problems);
+            }
             // A cone's front (2026-11-22, the Living Lantern): the id must name a visual, and that visual may hold no
             // sound. The ray beam's rule, with its own reason: the ray arm's message names chunk-column segments, which
             // is not why a front may not carry a sound.

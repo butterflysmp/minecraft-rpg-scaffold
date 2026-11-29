@@ -340,6 +340,14 @@ public interface CombatWorld {
      */
     void traceLanding(UUID casterId, String source, Touchdown how, Vec3 feet);
 
+    /**
+     * Report ONE line about a cast by {@code casterId}, under the same switch as {@link #traceHit}, with his NAME and the
+     * server's tick supplied by the port (core knows neither): {@code line} is handed the two and returns the text (the
+     * seat's U3 and U4, 2026-11-29: {@code HARVESTER cast player=...}, {@code HUNGER cast player=...}). An unknown
+     * caster's name is his id. Abstract for {@link #traceHit}'s reason.
+     */
+    void traceNamed(UUID casterId, java.util.function.BiFunction<String, Long, String> line);
+
     /** Fire-and-forget presentation hook. Particles, sounds, damage numbers. */
     void present(Vec3 at, String visualId);
 

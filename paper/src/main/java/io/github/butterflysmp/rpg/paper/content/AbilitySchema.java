@@ -31,9 +31,20 @@ final class AbilitySchema {
         return v;
     }
 
+    /**
+     * {@code cost:}. {@code amount} is a number, or the word {@code all} (the seat's U3, 2026-11-29: Harvester, "Costs all
+     * souls"): a DECLARED form, {@link ResourceCost#allOf}, never a case on the ability's id. Any other word is refused by
+     * name rather than read as 0.
+     */
     static ResourceCost parseCost(ConfigurationSection s) {
         if (s == null) return ResourceCost.FREE;
-        return new ResourceCost(s.getString("resource", ResourceCost.DEFAULT_RESOURCE), s.getDouble("amount", 0));
+        String resource = s.getString("resource", ResourceCost.DEFAULT_RESOURCE);
+        if (s.isString("amount")) {
+            String word = s.getString("amount");
+            if ("all".equals(word)) return ResourceCost.allOf(resource);
+            throw new IllegalArgumentException("cost amount '" + word + "' is neither a number nor 'all'");
+        }
+        return new ResourceCost(resource, s.getDouble("amount", 0));
     }
 
     /**
@@ -166,6 +177,12 @@ final class AbilitySchema {
             case "pulses"     -> new CastSpec.Pulses(reqInt(s, "count"), reqInt(s, "interval_ticks"),
                     reqDouble(s, "radius"), reqInt(s, "travel_ticks"), s.getString("ring"), s.getString("pulse"),
                     parseSpiralArms(s.getConfigurationSection("spiral")));
+            // ONE BURST PRICED BY WHAT THE COST CONSUMED (Harvester, the seat's U3, 2026-11-29). Every number REQUIRED (a
+            // default would be a number nobody ruled); `visual` optional, resolved by ContentValidator. It reads N, so
+            // it needs a cost of `amount: all` (AbilityLoader refuses it otherwise).
+            case "consumed_burst" -> new CastSpec.ConsumedBurst(reqDouble(s, "radius"), reqDouble(s, "radius_per_step"),
+                    reqInt(s, "radius_step_every"), reqDouble(s, "damage_per_consumed"), req(s, "element"),
+                    s.getString("visual"));
             default -> throw new IllegalArgumentException("Unknown cast type: " + type);
         };
     }
@@ -314,6 +331,8 @@ final class AbilitySchema {
                             + " fronts nobody has ruled");
             case CastSpec.Pulses ignored -> throw notRepeatable("pulses",
                     "pulses already repeat on their own clock; a volley of them is a run of runs nobody has ruled");
+            case CastSpec.ConsumedBurst ignored -> throw notRepeatable("consumed_burst",
+                    "it is priced by what ONE cost consumed; a second shot would have consumed nothing");
         }
         return inner;
     }

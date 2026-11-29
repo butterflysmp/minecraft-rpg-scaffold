@@ -1,0 +1,49 @@
+# HARVESTER -- the Undead Melee's ULTIMATE (the seat's U3, 2026-11-29). BEN, verbatim:
+#   "1. Harvester (Undead Melee Ultimate) - Consumes all souls and deals massive damage based on how many souls are
+#    consumed in an explosion (Radius is also dependent on Souls consumed) ."
+#   "3. Harvester Costs all souls"
+#   "1. 30 Damage per soul, Radius 8 Plus + 1 Per 30 souls"   "2. 3 minute cooldown"
+#
+# THE COST IS ALL HIS SOULS, NO MANA: `amount: all` is a declared form of the schema (ResourceCost.allOf), one atomic
+# spend that hands the cast N, the number it took (AbilityService). Holding none, the cast is REFUSED like any
+# unaffordable cast: no cooldown, nothing consumed (the stone's "needs 1 souls, you have 0" reply).
+#
+# N IS FROZEN AT THE CAST. One burst at his feet (CastSpec.ConsumedBurst.at):
+#   damage = 30 x N, undead          radius = 8 + 1 x floor(N / 30)          no cap on either (Ben gave none)
+# EXECUTED (HarvesterTest): N = 1 -> 30 / 8; 20 -> 600 / 8; 29 -> 870 / 8; 30 -> 900 / 9; 59 -> 1770 / 9;
+# 60 -> 1800 / 10; 140 -> 4200 / 12.
+# It is ORDINARY ability damage after that: the held weapon's score and enchants scale it, and the cast's one crit roll
+# applies (one roll a cast). No status. The burst is a sphere from his feet.
+#
+# WHO IT HITS: as Smolder, MOB side only -- MobHostility.PvpPath.CONSUMED_BURST spares players, and PLAYER -> SUMMON is
+# "no". A PASSIVE body is spared too (U1). Never the caster.
+#
+# THE COOLDOWN: 3600 ticks = 180 s, a multiple of 4. The ultimate slot's (Q) kind is ULTIMATE, so Chronos never reduces
+# it (BEN, T4: "This does not include ultimate abilities").
+#
+# THE LOOK: harvester_burst (SEAT PLACEHOLDER). The description is a SEAT PLACEHOLDER, OPEN FOR BEN; every number in it
+# is this file's own (HarvesterContentTest holds each).
+
+id: harvester
+display_name: "<dark_green>Harvester</dark_green>"
+element: undead
+cooldown_ticks: 3600
+
+description:
+  - "Consume every soul you hold in one burst."
+  - "30 undead damage per soul, within 8 blocks, +1 per 30 souls."
+
+cost:
+  resource: souls
+  amount: all
+
+cast:
+  type: consumed_burst
+  radius: 8.0
+  radius_per_step: 1.0
+  radius_step_every: 30
+  damage_per_consumed: 30
+  element: undead
+  visual: harvester_burst
+
+on_hit: []

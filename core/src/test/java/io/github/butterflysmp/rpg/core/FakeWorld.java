@@ -619,6 +619,13 @@ public final class FakeWorld implements CombatWorld {
     /** Every landing reported to the LANDING trace, in order. */
     public final List<TracedLanding> landings = new ArrayList<>();
 
+    /** Every {@link #traceNamed} line, the caster named {@code "Dummy"}, at this fake's tick (U3, U4). */
+    public final List<String> namedLines = new ArrayList<>();
+
+    @Override public void traceNamed(UUID casterId, java.util.function.BiFunction<String, Long, String> line) {
+        namedLines.add(line.apply("Dummy", now));
+    }
+
     @Override public void traceLanding(UUID casterId, String source, io.github.butterflysmp.rpg.core.build.Touchdown how,
                                        Vec3 feet) {
         landings.add(new TracedLanding(casterId, source, how, feet));

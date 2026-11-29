@@ -383,11 +383,12 @@ public final class WeaponLoreLines {
             case CastSpec.Orb ignored -> 1;
             case CastSpec.Summon ignored -> 1;   // one summon per press (its on_hit is the summon's own hits, PR 4)
             case CastSpec.DirectSummon ignored -> 1;   // one order per press
+            case CastSpec.ConsumedBurst ignored -> 1;  // one burst per press (U3)
         };
     }
 
     private static boolean isFree(ResourceCost cost) {
-        return cost.amount() == 0 || cost.resourceId().equals("none");
+        return !cost.all() && (cost.amount() == 0 || cost.resourceId().equals("none"));   // U3: ALL is never free
     }
 
     /** A double with the trailing ".0" dropped: 12.0 -> "12", 12.5 -> "12.5". */
