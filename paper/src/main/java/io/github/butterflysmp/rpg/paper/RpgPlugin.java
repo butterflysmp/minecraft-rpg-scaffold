@@ -236,6 +236,7 @@ public final class RpgPlugin extends JavaPlugin {
     private ExecutorService storageIo;
     private PlayerRepository repository;
     private ProfileService profiles;
+    private io.github.butterflysmp.rpg.paper.souls.SoulsService souls;
     /** The Summoner slice (3b): content/summons, and the service that casts, owns and removes their bodies. */
     private io.github.butterflysmp.rpg.core.summon.SummonRegistry summonDefs = new io.github.butterflysmp.rpg.core.summon.SummonRegistry();
     private io.github.butterflysmp.rpg.paper.summon.SummonService summons;
@@ -723,12 +724,19 @@ public final class RpgPlugin extends JavaPlugin {
         // MANA_PER_TICK above for the ULP that makes those two different numbers. With no bonus,
         // ManaRegen.perTick(0.0) is exactly 0.0 and x + 0.0 == x, so an unenchanted player's rate is
         // bit-for-bit what shipped before this slice.
+        // SOULS (the seat's S1 and S2, 2026-11-28): the ceiling is his max-souls stat (the Undead element's base plus Soul
+        // Bank), whole numbers; the rate is 0: souls never regenerate and never drain. An owner with no souls entry reads 0
+        // (ResourcePool.startsEmpty), never this ceiling.
         this.resources = new ResourcePool(Bukkit::getCurrentTick,
                 (owner, resourceId) -> ResourceCost.DEFAULT_RESOURCE.equals(resourceId)
                         ? MAX_MANA + stats.maxManaBonusValue(owner)
+                        : ResourceCost.SOULS.equals(resourceId)
+                        ? stats.maxSoulsValue(owner)
                         : MAX_MANA,
                 (owner, resourceId) -> ResourceCost.DEFAULT_RESOURCE.equals(resourceId)
                         ? MANA_PER_TICK + ManaRegen.perTick(stats.manaRegenBonusValue(owner))
+                        : ResourceCost.SOULS.equals(resourceId)
+                        ? 0.0
                         : MANA_PER_TICK);
         this.abilityService = new AbilityService(abilities, cooldowns, resources);
         // CHRONOS'S TRACE (the seat's T8, 2026-11-28): EVERY cooldown the service starts, reduced or not, while trace is
@@ -793,6 +801,16 @@ public final class RpgPlugin extends JavaPlugin {
                 scheduler, adapters.keys(), adapters.blinked(), cooldowns, getLogger(), adapters.mobTrace(),
                 Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor, new java.util.SplittableRandom());
         this.healthSystem.bindBlinkTomes(blinkTomes);
+
+        // SOULS (the seat's brief, 2026-11-28): the live value in the pool, stored in his profile; the loop converges
+        // the two stats and seeds the pool, and the death system hands its ONE credited killer to the gain. Traced under
+        // /rpg mobtrace (the selftest's `trace: on`).
+        this.souls = new io.github.butterflysmp.rpg.paper.souls.SoulsService(stats, resources, profiles,
+                getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick);
+        this.healthSystem.bindSouls(souls);
+        this.mobDeath.bindCreditedKill(new io.github.butterflysmp.rpg.paper.souls.SoulKills(stats, adapters.summons(),
+                adapters.keys().summonOwner, souls, getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick));
+
         adapters.targetGuard().bind(blinkTomes);
         adapters.attacks().bind(blinkTomes);
 
@@ -860,6 +878,7 @@ public final class RpgPlugin extends JavaPlugin {
                 (p, mob, stage, gs, preAdd) -> io.github.butterflysmp.rpg.paper.command.RpgCommand.spawnFor(
                         p, mob, this.mobs, adapters, gs, stage, preAdd), beams, teleports, shooter, pouncer, fuser,
                 fireCadence, this);
+        selfTest.bindSouls(souls);   // S5: the run's snapshot captures and restores his souls
         selfTestDamage.bind(selfTest);
         // The dev fight fixture (GATE-fight-ring.md). The fight file is read at each start, so a reload is picked up.
         fightFixtures = new io.github.butterflysmp.rpg.paper.fight.FightFixtures(adapters,
@@ -965,7 +984,7 @@ public final class RpgPlugin extends JavaPlugin {
         // ONE handler, two nodes. A second registerEventHandler would be the sprawl the
         // banned-patterns table names; a second node inside this one is not.
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            var rpg = RpgCommand.build(abilities, abilityService, adapters, profiles, weapons, shields, armor, tools, mobs, nameplates, resources, fireCadence, vaults, mining, devServer);
+            var rpg = RpgCommand.build(abilities, abilityService, adapters, profiles, weapons, shields, armor, tools, mobs, nameplates, resources, fireCadence, vaults, mining, souls, devServer);
             rpg.addChild(SelfTestCommand.build(selfTest));   // /rpg selftest, without growing build()'s signature
             // /rpg loot roll|odds (PLAN-loot.md, the wiring order's first step): dev only, and it gives nothing.
             rpg.addChild(io.github.butterflysmp.rpg.paper.command.LootDevCommand.build(() -> this.loot, getLogger(),
@@ -1275,6 +1294,8 @@ OLD
         // PlayerQuitEvent is not guaranteed to fire for everyone on shutdown, so
         // flush whoever is left. Blocking is correct here: the server is stopping
         // and unwritten profiles are lost progress.
+        // S5: every seated player's souls into his cached profile first, so the save below carries them.
+        if (souls != null) souls.saveAll();
         if (profiles != null) {
             try {
                 profiles.saveAllAndClear().get(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -1339,6 +1360,7 @@ OLD
     public ArmorRegistry armor() { return armor; }
     public CooldownTracker cooldowns() { return cooldowns; }
     public ResourcePool resources() { return resources; }
+    public io.github.butterflysmp.rpg.paper.souls.SoulsService souls() { return souls; }
     public CombatantStats stats() { return stats; }
     public PlayerRepository repository() { return repository; }
     public ProfileService profiles() { return profiles; }

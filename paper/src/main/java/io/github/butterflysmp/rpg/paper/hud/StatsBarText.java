@@ -36,6 +36,17 @@ import java.util.List;
  *    Y        Y         7        6      health gap quiver gap defense gap mana
  * </pre>
  *
+ * <p><b>A THIRD conditional field, SOULS (the seat's S8, 2026-11-28; BEN: "On the action bar but only if you have more
+ * than 0 max souls"), and it goes LAST, after mana.</b> So it moves NO index in the table above: each layout gains two
+ * children at its end ({@code gap souls}), and mana keeps its index in all four. A player whose max souls is 0 gets a
+ * bar equal, child for child, to the bar before souls existed ({@link #showsSouls}).
+ *
+ * <pre>
+ * souls    children        souls at
+ *    -     3 / 5 / 5 / 7   (absent)
+ *    Y     5 / 7 / 7 / 9   last (2 / 4 / 4 / 6 is mana, then gap, then souls)
+ * </pre>
+ *
  * <p><b>*** THE TWO 5-CHILD LAYOUTS ARE DIFFERENT BARS WITH THE SAME SHAPE, AND INDEX 2 IS THE
  * FIELD THAT DIFFERS. ***</b> Before the quiver field, 5 children meant "armored" and nothing else,
  * and a test could read {@code part(bar, 2)} and call it defense. <b>That inference is now false.</b>
@@ -107,6 +118,9 @@ public final class StatsBarText {
      */
     public static final String ARROW = "➹";
 
+    /** S8: the Undead element's glyph ({@code content/elements/undead.yml}'s damage symbol). SEAT PLACEHOLDER 2026-11-28. */
+    public static final String SKULL = "☠";
+
     /**
      * THE STAT COLOURS ARE PUBLIC because item tooltips read them.
      *
@@ -171,6 +185,9 @@ public final class StatsBarText {
      */
     public static final NamedTextColor QUIVER_COLOR = NamedTextColor.AQUA;
 
+    /** S8: the Undead element's colour ({@code <dark_green>} in undead.yml). SEAT PLACEHOLDER 2026-11-28. */
+    public static final NamedTextColor SOULS_COLOR = NamedTextColor.DARK_GREEN;
+
     /**
      * The gap between fields. Wide enough that the fields read as separate on a background-less bar --
      * the only thing separating them, since none carries a bracket or a divider.
@@ -201,6 +218,17 @@ public final class StatsBarText {
     public static Component of(double currentHp, double maxHp,
                                int loadedRounds, int magazineCapacity, double defense,
                                double currentMana, double maxMana) {
+        return of(currentHp, maxHp, loadedRounds, magazineCapacity, defense, currentMana, maxMana, 0, 0);
+    }
+
+    /**
+     * The bar WITH the souls field (S8): {@code currentSouls/maxSouls}, whole numbers, LAST, after mana, and only when
+     * {@link #showsSouls} says his max is above 0. The seven-argument form above is this with no souls, so every bar
+     * drawn before souls existed is this bar at max 0.
+     */
+    public static Component of(double currentHp, double maxHp,
+                               int loadedRounds, int magazineCapacity, double defense,
+                               double currentMana, double maxMana, double currentSouls, double maxSouls) {
         Component health = Component.text(field(HEART, currentHp, maxHp), HEALTH_COLOR);
         Component mana = Component.text(field(SPARK, currentMana, maxMana), MANA_COLOR);
         Component gap = Component.text(FIELD_GAP);
@@ -222,6 +250,10 @@ public final class StatsBarText {
         }
         parts.add(gap);
         parts.add(mana);
+        if (showsSouls(maxSouls)) {
+            parts.add(gap);
+            parts.add(Component.text(field(SKULL, currentSouls, maxSouls), SOULS_COLOR));
+        }
         return Component.textOfChildren(parts.toArray(new Component[0]));
     }
 
@@ -258,6 +290,14 @@ public final class StatsBarText {
      * <p>The contract matches {@code WeaponLoreLines.quiverLine}, whose {@code (anything, 0) -> ""}
      * row is the tooltip's version of this predicate.
      */
+    /**
+     * S8: the souls field shows only when his max souls, as a whole number, is above 0 (BEN: "only if you have more than 0
+     * max souls"). Rounded as the field prints it, so the bar never reads {@code /0}.
+     */
+    static boolean showsSouls(double maxSouls) {
+        return Math.round(maxSouls) >= 1;
+    }
+
     static boolean showsQuiver(int magazineCapacity) {
         return magazineCapacity > 0;
     }

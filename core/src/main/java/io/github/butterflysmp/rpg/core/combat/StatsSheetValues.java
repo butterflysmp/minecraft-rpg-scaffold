@@ -52,6 +52,10 @@ public final class StatsSheetValues {
     /** T6 (2026-11-28): the cooldown-reduction percent, UNCLAMPED; the sheet line clamps (StatsSheetLines.cooldownReduction). */
     private final double cooldownReduction;
 
+    /** S8 (2026-11-28): max souls and soul harvesting; each line shows only above 0 (SEAT PLACEHOLDER). */
+    private final double maxSouls;
+    private final double soulHarvesting;
+
     private StatsSheetValues(Builder b) {
         this.maxHealth = b.maxHealth;
         this.healthRegenPerSecond = b.healthRegenPerSecond;
@@ -64,6 +68,8 @@ public final class StatsSheetValues {
         this.quiverSize = b.quiverSize;
         this.reloadTicks = b.reloadTicks;
         this.cooldownReduction = b.cooldownReduction;
+        this.maxSouls = b.maxSouls;
+        this.soulHarvesting = b.soulHarvesting;
     }
 
     /** A fresh builder. Every value defaults to 0; the quiver pair defaults to absent. */
@@ -123,6 +129,16 @@ public final class StatsSheetValues {
     /** T6: the line shows only when the stat is above 0 (CC'S CALL). */
     public boolean hasCooldownReduction() { return CooldownReduction.clamp(cooldownReduction) > 0; }
 
+    public double maxSouls() { return maxSouls; }
+
+    public double soulHarvesting() { return soulHarvesting; }
+
+    /** S8: the Max Souls line shows only when the WHOLE figure is above 0. */
+    public boolean hasMaxSouls() { return io.github.butterflysmp.rpg.core.souls.Souls.whole(maxSouls) > 0; }
+
+    /** S8: the Soul Harvesting line shows only when the WHOLE figure is above 0. */
+    public boolean hasSoulHarvesting() { return io.github.butterflysmp.rpg.core.souls.Souls.whole(soulHarvesting) > 0; }
+
     /**
      * Names every value at its call site. Each setter returns {@code this}.
      *
@@ -143,6 +159,8 @@ public final class StatsSheetValues {
         private OptionalInt quiverSize = OptionalInt.empty();
         private OptionalInt reloadTicks = OptionalInt.empty();
         private double cooldownReduction;
+        private double maxSouls;
+        private double soulHarvesting;
 
         private Builder() {}
 
@@ -174,6 +192,8 @@ public final class StatsSheetValues {
         public Builder critDamageBonus(double value) { this.critDamageBonus = value; return this; }
 
         public Builder cooldownReduction(double value) { this.cooldownReduction = value; return this; }
+        public Builder maxSouls(double value) { this.maxSouls = value; return this; }
+        public Builder soulHarvesting(double value) { this.soulHarvesting = value; return this; }
 
         /**
          * Both quiver numbers, RESOLVED, in one call -- or neither.

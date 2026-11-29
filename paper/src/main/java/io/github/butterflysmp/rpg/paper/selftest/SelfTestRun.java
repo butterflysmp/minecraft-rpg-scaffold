@@ -74,7 +74,7 @@ final class SelfTestRun {
 
     void start(String what) {
         snapshot = SelfTestSnapshot.take(player, service.profiles(), service.resources(), service.nameplates(),
-                service.stats(), service.adapters());
+                service.stats(), service.adapters(), service.souls());
         long rows = queue.stream().filter(s -> !s.row().equals(Scenario.SETUP)).count();
         service.log("SELFTEST RUN START " + what + " rows=" + rows + " selftest=" + service.build()
                 + " player=" + player.getUniqueId() + (snapshot.profileLoaded() ? "" : " PROFILE-NOT-LOADED"));

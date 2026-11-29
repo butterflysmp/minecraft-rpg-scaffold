@@ -169,7 +169,10 @@ public final class StatsBarSystem {
                     quiver.map(QuiverState::capacity).orElse(0),
                     stats.defenseValue(id),
                     resources.current(id, ResourceCost.DEFAULT_RESOURCE),
-                    resources.max(id, ResourceCost.DEFAULT_RESOURCE)));
+                    resources.max(id, ResourceCost.DEFAULT_RESOURCE),
+                    // S8 (2026-11-28): his souls, LAST; the field is absent while his max is 0.
+                    resources.current(id, ResourceCost.SOULS),
+                    resources.max(id, ResourceCost.SOULS)));
             return true; // never done: runs until the player quits or dies
         }, () -> tasks.remove(id));
 

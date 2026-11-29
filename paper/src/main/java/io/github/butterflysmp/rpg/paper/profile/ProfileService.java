@@ -497,6 +497,26 @@ public final class ProfileService {
         return true;
     }
 
+    /**
+     * Put his CURRENT SOULS into the cached profile (the seat's S5, 2026-11-28). <b>CACHE ONLY, NO DISK WRITE</b>, by
+     * {@link #addLifetimeXp}'s discipline and for its reason: a gain comes once per kill, and a file write per kill per
+     * player is the forty-player shape this project refuses. The cache reaches the disk with the next save of this
+     * profile: {@link #onQuit}, {@link #saveAllAndClear}, or any write-through setter (a cell pick, a level-up).
+     * <b>The accepted cost: a server that dies without running any of those loses the souls changed since the last save
+     * of his profile.</b>
+     *
+     * @return false if the profile is not loaded or could not be read; nothing is cached then.
+     */
+    public boolean setSouls(UUID playerId, int souls) {
+        CompletableFuture<PlayerProfile> loading = profiles.get(playerId);
+        if (loading == null || !loading.isDone() || loading.isCompletedExceptionally()) return false;
+        PlayerProfile current = loading.getNow(null);
+        if (current == null) return false;
+        if (current.souls() == Math.max(0, souls)) return true;
+        profiles.put(playerId, CompletableFuture.completedFuture(current.withSouls(souls)));
+        return true;
+    }
+
     /** The profile, if it has finished loading and did not fail. */
     public Optional<PlayerProfile> profile(UUID playerId) {
         CompletableFuture<PlayerProfile> loading = profiles.get(playerId);

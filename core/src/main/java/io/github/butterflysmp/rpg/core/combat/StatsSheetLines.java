@@ -113,6 +113,15 @@ public final class StatsSheetLines {
         return Math.round(CooldownReduction.clamp(percent)) + "%";
     }
 
+    /** S8 (the seat, 2026-11-28): the two souls lines' labels. Wording SEAT PLACEHOLDER 2026-11-28. */
+    public static final String MAX_SOULS_LABEL = "Max Souls";
+    public static final String SOUL_HARVESTING_LABEL = "Soul Harvesting";
+
+    /** S8: a souls figure, a whole number: {@code 30.0 -> "30"}. */
+    public static String souls(double value) {
+        return Long.toString(io.github.butterflysmp.rpg.core.souls.Souls.whole(value));
+    }
+
     /** Width the labels are padded to, so the value column starts in one place. */
     static final int LABEL_WIDTH = 13;
 

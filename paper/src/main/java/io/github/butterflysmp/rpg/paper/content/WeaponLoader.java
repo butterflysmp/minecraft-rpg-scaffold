@@ -159,7 +159,7 @@ public final class WeaponLoader {
     static final java.util.Set<String> KNOWN_KEYS = java.util.Set.of(
             "id", "display_name", "element", "rarity", "class", "material",
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
-            "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance");
+            "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting");
 
     /**
      * Every key a single {@code triggers:} entry may author -- a SEPARATE namespace from
@@ -435,9 +435,13 @@ public final class WeaponLoader {
         // outside [0, 1]. Accepted on any weapon; only the bottle authors one.
         double critChance = s.getDouble("crit_chance", WeaponDefinition.NO_CRIT);
 
+        // S3/S7 (2026-11-28, the Soul Knife): the souls a credited kill grants while this weapon is in the main hand, not
+        // broken. Absent -> 0 -> none, so no shipped file changes. WeaponDefinition refuses a fraction or a negative.
+        double soulHarvesting = s.getDouble("soul_harvesting", WeaponDefinition.NO_SOUL_HARVESTING);
+
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material,
                 attackDamage, attackSpeed, sweep, quiverSize, reloadTicks, bindings, flavor,
-                craftResult, unscored, ammo, critChance);
+                craftResult, unscored, ammo, critChance, soulHarvesting);
     }
 
     private static Rarity rarity(String raw) {

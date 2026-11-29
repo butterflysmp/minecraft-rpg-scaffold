@@ -145,4 +145,29 @@ public final class SummonStore {
     public synchronized List<Summon> all() {
         return List.copyOf(byBody.values());
     }
+
+    /**
+     * A SUMMON'S BLOW IN PROGRESS (the seat's S4, 2026-11-28): the victims a summon's hit is being applied to RIGHT NOW.
+     * READ: a summon's hit credits its OWNER ({@code applyDamageAs(SUMMON, ..., owner, ...)}), so the kill it lands
+     * reaches the death consumer as an ordinary player kill; the HealthChange carries no attacker side. The adapter marks
+     * the victim for exactly the store call of a SUMMON-side hit ({@code BukkitCombatant.applyNow}, try/finally), and the
+     * death chain runs synchronously inside that call, so the souls rule reads it at the death ("a kill by his summon does
+     * not count", SEAT PLACEHOLDER 2026-11-28). A count per victim, so two nested blows cannot unmark each other.
+     */
+    private final Map<UUID, Integer> blows = new HashMap<>();
+
+    /** A summon's hit on {@code victim} is being applied. Pair with {@link #blowEnded} in a finally. */
+    public synchronized void blowStarted(UUID victim) {
+        blows.merge(victim, 1, Integer::sum);
+    }
+
+    public synchronized void blowEnded(UUID victim) {
+        blows.computeIfPresent(victim, (k, n) -> n <= 1 ? null : n - 1);
+    }
+
+    /** Is a summon's hit on {@code victim} being applied right now? */
+    public synchronized boolean inSummonBlow(UUID victim) {
+        return blows.containsKey(victim);
+    }
+
 }

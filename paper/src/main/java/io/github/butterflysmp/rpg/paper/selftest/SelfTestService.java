@@ -433,6 +433,13 @@ public final class SelfTestService {
     CombatantStats stats() { return adapters.stats(); }
     ProfileService profiles() { return profiles; }
     ResourcePool resources() { return resources; }
+    /** S5 (2026-11-28): the souls service, bound in onEnable right after this service is built. */
+    java.util.Optional<io.github.butterflysmp.rpg.paper.souls.SoulsService> souls() { return java.util.Optional.ofNullable(souls); }
+
+    private volatile io.github.butterflysmp.rpg.paper.souls.SoulsService souls;
+
+    /** S5 (2026-11-28): the run's snapshot captures and restores his souls through it. */
+    public void bindSouls(io.github.butterflysmp.rpg.paper.souls.SoulsService souls) { this.souls = souls; }
     MobNameplateManager nameplates() { return nameplates; }
     MiningService mining() { return mining; }
 }

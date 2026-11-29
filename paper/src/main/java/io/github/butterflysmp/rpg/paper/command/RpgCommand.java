@@ -164,6 +164,7 @@ public final class RpgCommand {
                                                                FireCadence fireCadence,
                                                                VaultService vaults,
                                                                MiningService mining,
+                                                               io.github.butterflysmp.rpg.paper.souls.SoulsService souls,
                                                                boolean devServer) {
         return Commands.literal("rpg")
                 .then(Commands.literal("abilities")
@@ -220,6 +221,15 @@ public final class RpgCommand {
                         .then(Commands.literal("set")
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(ctx -> manaSet(ctx, resources,
+                                                IntegerArgumentType.getInteger(ctx, "amount"))))))
+                // SOULS (the seat's S10, 2026-11-28): DEV SERVERS ONLY, for the gate. "rpg souls" prints current, max and
+                // harvesting; "rpg souls set <n>" sets them, clamped to 0..max. Not a player feature. Gated as mining is.
+                .then(Commands.literal("souls")
+                        .requires(source -> MiningDevCommand.permitted(source.getSender().hasPermission(Permissions.DEV), devServer))
+                        .executes(ctx -> soulsShow(ctx, souls))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                        .executes(ctx -> soulsSet(ctx, souls,
                                                 IntegerArgumentType.getInteger(ctx, "amount"))))))
                 .then(Commands.literal("give")
                         .requires(source -> source.getSender().hasPermission(Permissions.GIVE))
@@ -1145,6 +1155,37 @@ public final class RpgCommand {
     }
 
     /**
+     * {@code /rpg souls} (S10, dev): one line, {@code SOULS player=<name> current=<n> max=<n> harvesting=<n>
+     * seeded=<true|false>}, read on the command's own thread (his), at once; a selftest row reads the reply.|false>}, read on the command's own thread (his), at once. Logged too, so a selftest row reads it.
+     */
+    private static int soulsShow(CommandContext<CommandSourceStack> ctx,
+                                 io.github.butterflysmp.rpg.paper.souls.SoulsService souls) {
+        if (!(ctx.getSource().getExecutor() instanceof Player player)) {
+            ctx.getSource().getSender().sendMessage(Component.text("Players only.", NamedTextColor.RED));
+            return 0;
+        }
+        java.util.UUID id = player.getUniqueId();
+        String line = io.github.butterflysmp.rpg.paper.souls.SoulsCommandLine.show(player.getName(), souls.current(id),
+                souls.max(id), souls.harvesting(id), souls.isSeeded(id));
+        player.sendMessage(Component.text(line, NamedTextColor.DARK_GREEN));
+        return 1;
+    }
+
+    /** {@code /rpg souls set <n>} (S10, dev): clamped to 0..max by the pool, stored in his profile cache, then shown. */
+    private static int soulsSet(CommandContext<CommandSourceStack> ctx,
+                                io.github.butterflysmp.rpg.paper.souls.SoulsService souls, int amount) {
+        if (!(ctx.getSource().getExecutor() instanceof Player player)) {
+            ctx.getSource().getSender().sendMessage(Component.text("Players only.", NamedTextColor.RED));
+            return 0;
+        }
+        if (souls.set(player.getUniqueId(), amount) < 0) {
+            player.sendMessage(Component.text(ProfileService.STILL_LOADING, NamedTextColor.RED));
+            return 0;
+        }
+        return soulsShow(ctx, souls);
+    }
+
+    /**
      * Refill the caller's mana to full.
      *
      * <p>Implemented as {@code ResourcePool.clear}, which is not a workaround but the pool's own
@@ -1153,17 +1194,16 @@ public final class RpgCommand {
      * IS a refill, and it needs no new core method and no second notion of "full" to drift from the
      * first.
      *
-     * <p>It clears EVERY resource this owner holds, not only mana. Today that is the same thing --
-     * mana is the only resource -- and this is dev tooling, so the broader sweep is acceptable. If a
-     * second resource ever lands, this becomes "refill everything" and should either be renamed or
-     * given a per-resource clear.
+     * <p>It clears MANA ONLY (the per-resource clear this paragraph once said a second resource would need). Souls are
+     * that second resource (2026-11-28), and they start EMPTY, so the old all-resources clear would have zeroed them.
      */
     private static int manaRefill(CommandContext<CommandSourceStack> ctx, ResourcePool resources) {
         if (!(ctx.getSource().getExecutor() instanceof Player player)) {
             ctx.getSource().getSender().sendMessage(Component.text("Players only.", NamedTextColor.RED));
             return 0;
         }
-        resources.clear(player.getUniqueId());
+        // MANA ALONE since souls (S1, 2026-11-28): the all-resources clear would now EMPTY his souls (they start empty).
+        resources.clear(player.getUniqueId(), ResourceCost.DEFAULT_RESOURCE);
         player.sendMessage(Component.text(
                 "Mana refilled to "
                         + Math.round(resources.max(player.getUniqueId(), ResourceCost.DEFAULT_RESOURCE))

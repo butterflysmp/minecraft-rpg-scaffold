@@ -140,6 +140,9 @@ final class SelfTestSnapshot {
     private final float saturation;
     /** C1: the STORED max_summons base with its own captured flag (SelfTestSummonsBase): not captured is never written. */
     private final SelfTestSummonsBase maxSummonsBase;
+    /** S5 (the seat, 2026-11-28): his STORED souls at run start, put back at its end; -1 when no souls service is bound. */
+    private final int souls;
+    private final java.util.Optional<io.github.butterflysmp.rpg.paper.souls.SoulsService> soulsService;
     /**
      * First-saved state per block, in save order; restored in reverse so an overlap ends at the oldest. Drained at
      * every unchained row start ({@link #restoreRowBlocks}), not only at the end of the run: run 2 of the
@@ -148,7 +151,10 @@ final class SelfTestSnapshot {
     private final SelfTestStaging.RowBlocks<Location, BlockState> blocks = new SelfTestStaging.RowBlocks<>();
 
     private SelfTestSnapshot(Player p, ProfileService profiles, ResourcePool resources, MobNameplateManager nameplates,
-                             CombatantStats stats, io.github.butterflysmp.rpg.paper.adapter.AdapterContext adapters) {
+                             CombatantStats stats, io.github.butterflysmp.rpg.paper.adapter.AdapterContext adapters,
+                             java.util.Optional<io.github.butterflysmp.rpg.paper.souls.SoulsService> soulsService) {
+        this.soulsService = soulsService;
+        this.souls = soulsService.map(s -> s.capture(p.getUniqueId())).orElse(-1);
         this.accessoryPort = accessoryPort(p.getUniqueId(), adapters);
         this.accessoryName = stored -> accessoryName(stored, adapters);
         this.accessorySlots = SelfTestAccessorySlots.capture(accessoryPort);
@@ -184,8 +190,9 @@ final class SelfTestSnapshot {
     }
 
     static SelfTestSnapshot take(Player p, ProfileService profiles, ResourcePool resources, MobNameplateManager nameplates,
-                                 CombatantStats stats, io.github.butterflysmp.rpg.paper.adapter.AdapterContext adapters) {
-        return new SelfTestSnapshot(p, profiles, resources, nameplates, stats, adapters);
+                                 CombatantStats stats, io.github.butterflysmp.rpg.paper.adapter.AdapterContext adapters,
+                                 java.util.Optional<io.github.butterflysmp.rpg.paper.souls.SoulsService> souls) {
+        return new SelfTestSnapshot(p, profiles, resources, nameplates, stats, adapters, souls);
     }
 
     /**
@@ -271,7 +278,12 @@ final class SelfTestSnapshot {
     /** W1: the CAPTURED line's fields, {@code armour=<n> offhand=<0|1>}. */
     String capturedFields() {
         return worn.fields() + " class=" + classId + " accessories=" + accessorySlots.fields(accessoryPort, accessoryName)
-                + " builds=" + builds.fields();
+                + " builds=" + builds.fields() + " souls=" + soulsField(souls);
+    }
+
+    /** S5: the souls field as both lines print it: the whole number, or {@code none} when no service was bound. */
+    static String soulsField(int souls) {
+        return souls < 0 ? "none" : Integer.toString(souls);
     }
 
     /**
@@ -420,6 +432,9 @@ final class SelfTestSnapshot {
         accessoriesLine += " builds=" + builds.fields() + buildsNot.map(why -> " NOT-RESTORED=" + why).orElse("");
         p.setSaturation(saturation);
         resources.setCurrent(id, ResourceCost.DEFAULT_RESOURCE, mana);
+        // S5: his souls back, through the souls service: the profile cache now, the pool re-seeded from it on the loop's
+        // next pass against the max his restored armour gives (SoulsService.restore). Not captured: never written.
+        boolean soulsBack = souls >= 0 && soulsService.map(s -> s.restore(id, souls)).orElse(false);
         // No setter for the trace: toggle until it reads what it read before (at most once).
         if (nameplates.tracing() != trace) nameplates.toggleTrace();
 
@@ -442,6 +457,7 @@ final class SelfTestSnapshot {
                 + " spawn_phantoms=" + spawnPhantoms
                 + " max_summons_base=" + (summons ? String.valueOf(maxSummonsBase.base()) : "NOT-RESTORED")
                 + " saturation=" + String.format(java.util.Locale.ROOT, "%.1f", saturation)
+                + " souls=" + (soulsBack ? soulsField(souls) : "NOT-RESTORED")
                 + accessoriesLine
                 + " " + wornLine;
     }
