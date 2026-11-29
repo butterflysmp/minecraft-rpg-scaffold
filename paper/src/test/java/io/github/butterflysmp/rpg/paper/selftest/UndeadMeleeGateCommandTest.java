@@ -98,11 +98,37 @@ class UndeadMeleeGateCommandTest {
                 String a = st.arg().trim();
                 boolean known = a.equals("kill @e[tag=selftest,distance=..64]")
                         || a.matches("kill @e\\[type=minecraft:[a-z]+,distance=\\.\\.64,tag=!selftest]")
-                        || a.matches("execute positioned ~-1 ~-1 ~-2 run kill @e\\[type=minecraft:(item|experience_orb),dx=5,dy=3,dz=4]");
+                        || a.matches("execute positioned ~-1 ~-1 ~-2 run kill @e\\[type=minecraft:(item|experience_orb),dx=5,dy=3,dz=4]")
+                        // G2 (the seat, 2026-11-29): UM3's last kill drops b's and the cow's loot at G + (0, +-3); this box
+                        // is his feet + (-1, -1, -4) to + (5, 3, 5), the same form widened in z to cover both columns.
+                        || a.matches("execute positioned ~-1 ~-1 ~-4 run kill @e\\[type=minecraft:(item|experience_orb),dx=5,dy=3,dz=8]");
                 assertTrue(known, s.row() + ": " + a);
                 assertFalse(a.matches(".*[\\[,][xyz]=.*"), s.row() + ": a selector position takes no ~ (READ: readDouble)");
             }
         }
+    }
+
+    /**
+     * G1 (the seat, 2026-11-29): Harvester's sphere of 9 and Hunger's of 8 leave the pad from F, so UM2 and UM3 cast from
+     * G = F + (10, 0), as GATE-smolder-3's SM8 stands him; UM1 and UM4 stay at F. G2: UM3's LAST kill (b's and the cow's
+     * loot) is followed by a bounded drop kill over both columns, item and orb.
+     */
+    @Test
+    void harvesterAndHungerCastFromG_andUM3sLastKillIsFollowedByItsDropKill() {
+        String atF = "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0";
+        String atG = "execute align xz positioned ~10.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0";
+        for (String r : List.of("UM1", "UM2", "UM3", "UM4")) {
+            List<String> st = steps(row(GATE, r));
+            boolean g = r.equals("UM2") || r.equals("UM3");
+            assertTrue(g ? st.contains("CMD " + atG) && !st.contains("CMD " + atF) : !st.contains("CMD " + atG),
+                    r + (g ? " stands at G" : " stays at F"));
+        }
+        List<String> um3 = steps(row(GATE, "UM3"));
+        int last = um3.lastIndexOf("CMD kill @e[tag=selftest,distance=..64]");
+        assertEquals(List.of("WAIT 2",
+                        "CMD execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:item,dx=5,dy=3,dz=8]",
+                        "CMD execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=8]"),
+                um3.subList(last + 1, um3.size()), "UM3 ends: its last kill, then the drop kill over b's and c's columns");
     }
 
     /**

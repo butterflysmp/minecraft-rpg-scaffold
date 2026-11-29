@@ -24,30 +24,56 @@ figure is EXECUTED in `UndeadMeleeGateArithmeticTest`; the mechanisms are unit-h
   builds back (`builds=` on the CAPTURED and RESTORED lines), and his souls (`souls=`). Nothing is asked of his ground,
   position, inventory, builds or accessories.
 
-**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 616 ticks, not a measurement):** about 31
-seconds, plus each row's CLEAN and his one answer.
+**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 618 ticks, not a measurement; 616 before G2's
+`wait: 2`, recounted 2026-11-29 by `awk '/^  - wait:/{s+=$3} END{print s}'` over the scenario):** about 31 seconds, plus each row's CLEAN and his one answer.
 
-## THE COORDINATE TABLE (pad coordinates from the stand column F = (0, 0): x east, z south; dy 0 is the floor's level)
+## THE COORDINATE TABLE (RESTATED 2026-11-29 FOR THE SEAT'S G1 AND G2)
 
-His feet stand block-centred at F (0.5, dy 1, 0.5). A summon at `~d ~ ~e` stands at (0.5 + d, dy 1, 0.5 + e), so its
-distance from his feet is exactly sqrt(d² + e²) (the bodies are on his level).
+**The frame: from his feet at F = (0, 0)**, x east, z south, in blocks; dy 0 is the floor's level and his feet stand at
+dy 1. F is the stand point, block-centred (`SelfTestPad.standLocation`: the stand column + 0.5). **Every row begins at F**
+(READ, `SelfTestRun.nextScenario`: the row-start clean teleports him to `stage()`, the pad's stand point), so UM3 does
+not inherit UM2's G, and UM4 starts at F. **G = F + (10, 0)**, block-centred, facing east: `execute align xz positioned
+~10.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` from F, the form `GATE-smolder-3.yml`'s SM8 uses. A summon at `~d ~ ~e` stands at
+his feet + (d, e), so its distance from him is exactly sqrt(d² + e²) (the bodies are on his level). **Every offset is
+kept relative to him, so no prediction moves.** (`ScenarioLint`'s GROUND rule reads a summon's offset from HIM, not from
+F, so it checks UM2's and UM3's bodies at their offsets from G; the table adds the 10.)
 
-| what | where | distance from his feet | inside the preflight `-2 -12 30 12` and the pad's box x −3 .. 46, z −14 .. 14? |
-|---|---|---|---|
-| him, every row | F (0.5, dy 1, 0.5), facing east (yaw −90) where a row casts | 0 | yes |
-| UM1 `k` | `~2 ~ ~0` | 2.0 (the swing's reach 3.0) | yes |
-| UM2 `i`, `o` at N = 20 | `~7`, `~9` | 7.0 (inside 8), 9.0 (outside 8) | yes |
-| UM2 `i`, `o` at N = 35 | `~8.5`, `~9.5` | 8.5 (inside 9), 9.5 (outside 9) | yes |
-| UM2 Harvester's reach | a sphere of 8, then 9, from his feet | to x 9.5, z ±9 | yes: x −8.5 .. 9.5 and z −9 .. 9 are inside x −3 .. 46? **NO on x below −3; NO body stands there, and the burst hits only bodies** |
-| UM3 `a` (zombie), `b` (zombie), `c` (cow) | `~3 ~ ~0`, `~0 ~ ~3`, `~0 ~ ~-3` | 3.0 each (Hunger's 8) | yes |
-| UM3 Hunger's reach | a sphere of 8 | x −7.5 .. 8.5, z ±8 | the bodies, yes; the reach past x −3 holds no body |
-| UM3's swing on `c` | facing north (yaw 180), `c` at 3.0 | 3.0 | yes |
-| UM4 `z` | `~6 ~ ~0` | 6.0 at the press; Sunder dashes him 5 east, so the landing is about 1 from `z` (Sunder's burst is a BOX of half-extent 3.0 at his live feet, READ `sunder.yml`) | yes; he lands near x 5.5 .. 6.5, inside |
-| the drop kills' tested box (UM1, UM3) | his feet + (−1, −1, −2) to that + (6, 4, 5): x −0.5 .. 5.5, dy 0 .. 4, z −1.5 .. 3.5 | | yes, whole |
+**The two boxes, in this frame.** The pad's INTERIOR is columns x −2 .. 45, z −13 .. 13 (READ, `SelfTestPadShape` X1,
+X2, Z1, Z2), so **x −2.5 .. 45.5, z −13.5 .. 13.5** from his feet; the BARRIER rim is the ring outside it. The
+`preflight: "-2 -12 30 12"` reads columns x −2 .. 30, z −12 .. 12 from his block at the setup (F), so **x −2.5 .. 30.5,
+z −12.5 .. 12.5**. Every row's reach must lie in both (the seat's D3, from the Smolder gate).
 
-**The two reaches past x −3 are areas, not bodies:** nothing stands west of him, the pad's cleanup kills every
-`selftest` body, and no block is placed or read there. The setup's `preflight` measures the ground he stands and the
-bodies stand on. UM4's `return:` puts him back at F after each dash.
+| row | what | where, from F | reach, from F | inside the interior (x −2.5 .. 45.5, z −13.5 .. 13.5)? | inside the preflight (x −2.5 .. 30.5, z −12.5 .. 12.5)? |
+|---|---|---|---|---|---|
+| UM1 | him | F (0, 0), facing east | | yes | yes |
+| UM1 | `k`, the swing's body | F + (2, 0) | the swing's reach 3.0: x ≤ 3 | yes | yes |
+| UM1 | the drop kills' box (`~-1 ~-1 ~-2`, `dx=5,dy=3,dz=4`) | his feet + (−1, −1, −2) to + (5, 3, 3) | x −1 .. 5, dy 0 .. 4, z −2 .. 3 | yes | yes |
+| UM2 | him, all three casts | **G = (10, 0)**, facing east | | yes | yes |
+| UM2 | `i`, `o` at N = 20 | G + (7, 0), G + (9, 0): **(17, 0), (19, 0)** | | yes | yes |
+| UM2 | Harvester at N = 20, a sphere of 8 | | **x 2 .. 18, z −8 .. 8** | yes | yes |
+| UM2 | `i`, `o` at N = 35 | G + (8.5, 0), G + (9.5, 0): **(18.5, 0), (19.5, 0)** (a zombie's half-width 0.3: to x 19.8) | | yes | yes |
+| UM2 | Harvester at N = 35, a sphere of 9 (and the refused cast at N = 0, which reaches nothing) | | **x 1 .. 19, z −9 .. 9** | yes | yes |
+| UM3 | him, both casts and the swing | **G = (10, 0)** | | yes | yes |
+| UM3 | `a` (zombie), `b` (zombie), `c` (cow) | G + (3, 0), G + (0, 3), G + (0, −3): **(13, 0), (10, 3), (10, −3)** | | yes | yes |
+| UM3 | Hunger, a sphere of 8 | | **x 2 .. 18, z −8 .. 8** | yes | yes |
+| UM3 | the swing on `c`, facing north (yaw 180) | `c` at 3.0 | | yes | yes |
+| UM3 | the mid-row drop kills' box (unchanged form, now at G): covers `a`'s death | G + (−1, −1, −2) to + (5, 3, 3) | **x 9 .. 15, dy 0 .. 4, z −2 .. 3** | yes | yes |
+| UM3 | **G2: the last drop kills' box** (`~-1 ~-1 ~-4`, `dx=5,dy=3,dz=8`): covers `b`'s and `c`'s columns | G + (−1, −1, −4) to + (5, 3, 5) | **x 9 .. 15, dy 0 .. 4, z −4 .. 5** | yes | yes |
+| UM4 | him, both presses | F (0, 0), facing east | | yes | yes |
+| UM4 | `z` | F + (6, 0) | | yes | yes |
+| UM4 | Sunder's dash, 5 east, and its landing bursts: Sunder's own (a BOX of half-extent 3.0 at his live feet, READ `sunder.yml`) and Thrash's (a burst of 3.0) | he lands near x 5 | **x 2 .. 8, z −3 .. 3** | yes | yes |
+
+A selector box is `(x, y, z)` to `(x + dx + 1, y + dy + 1, z + dz + 1)`, the form the old table used (+ (6, 4, 5) for
+`dx=5,dy=3,dz=4`); INFERRED from that table and not re-read here, and no prediction rests on its far edge.
+
+**VERTICAL, WHICH CANNOT BE MOVED.** A sphere reaches as far below his feet as beside him: Harvester's 9 to dy −8 (8
+below the floor), Hunger's 8 to dy −7, the landing's 3 to dy −2. **The preflight reads nothing below the floor**
+(READ, `SelfTestDrivers.preflight`: per column dy 0 and 1 from his block, his feet and head, and the floor beneath, pad
+dy 0; one layer of floor, and no cell under it). The pad's floor is one layer of stone at Y 200
+(`SelfTestPadShape.FLOOR_Y`); what is under it, to dy −8, was NOT READ (INFERRED air: the pad is built in open sky).
+The burst hits only bodies; it places and reads no block. **The seat accepts the reach below the floor for this gate
+because the pad stands at Y 200** (G1, 2026-11-29). **"Area reaches below the pad" is OWED, for the seat to rule
+generally** (OWED, below).
 
 ## SAFETY — 0.000 (S-1 TO S-3)
 
@@ -115,13 +141,13 @@ bodies stand on. UM4's `return:` puts him back at F after each dash.
   command's reply (a refusal of the console) is a pass when it is no parse error. **A parse proves a command can be
   read, never that it does what its row intends.**
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (48), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (51), AND HOW EACH IS CHECKED
 
 **W3, the seat's 2026-11-29: the console line IS the command, under the guard, `~` and all; nothing is substituted.**
 READ (javap, the pinned 26.1.2 jar): every coordinate argument parses from its `StringReader` alone
 (`Vec3Argument.parse`, `BlockPosArgument.parse`, `WorldCoordinate.parseDouble`), so the console reads a `~` as a player
 does. Counted from the file: `grep -oP '^\s+- cmd: ["'"'"']\K.*(?=["'"'"']\r?$)' GATE-undead-melee.yml | sort -u | wc -l`
-= 48 (30 vanilla, 18 `/rpg` or `/build`). `UndeadMeleeGateCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim`
+= 51 (33 vanilla, 18 `/rpg` or `/build`). `UndeadMeleeGateCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim`
 holds the table to the file, and each vanilla row's console line to the command verbatim.
 
 <!-- PARSE-TABLE-BEGIN -->
@@ -130,53 +156,56 @@ holds the table to the file, and each vanilla row's console line to the command 
 |---|---|---|
 | C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
 | 1 | `execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
-| 2 | `execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]` | `execute if entity @s run execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]` |
-| 3 | `execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]` | `execute if entity @s run execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]` |
-| 4 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
-| 5 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
-| 6 | `item replace entity @s armor.chest from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.chest from entity @s weapon.mainhand` |
-| 7 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
-| 8 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
-| 9 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
-| 10 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 11 | `item replace entity @s weapon.mainhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:air` |
-| 12 | `item replace entity @s weapon.offhand from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s weapon.offhand from entity @s weapon.mainhand` |
-| 13 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
-| 14 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 15 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
-| 16 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 17 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
-| 18 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 19 | `summon cow ~0 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Tags:["c","selftest"]}` | `execute if entity @s run summon cow ~0 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Tags:["c","selftest"]}` |
-| 20 | `summon zombie ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["b","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}` | `execute if entity @s run summon zombie ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["b","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}` |
-| 21 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}` |
-| 22 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["a","selftest"],attributes:[{id:"minecraft:max_health",base:10.0}],Health:10.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["a","selftest"],attributes:[{id:"minecraft:max_health",base:10.0}],Health:10.0f}` |
-| 23 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
-| 24 | `summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
-| 25 | `summon zombie ~8.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~8.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
-| 26 | `summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
-| 27 | `summon zombie ~9.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~9.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
-| 28 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 29 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 30 | `tp @s ~ ~ ~ 180 0` | `execute if entity @s run tp @s ~ ~ ~ 180 0` |
-| 31 | `build` | `build`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 32 | `rpg critchance -1` | `rpg critchance -1`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 33 | `rpg enchant active 0 0` | `rpg enchant active 0 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 34 | `rpg enchant candidate 0 soul_bank` | `rpg enchant candidate 0 soul_bank`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 35 | `rpg enchant clear` | `rpg enchant clear`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 36 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 37 | `rpg gearscore set 100` | `rpg gearscore set 100`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 38 | `rpg give iron_chestplate` | `rpg give iron_chestplate`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 39 | `rpg give iron_sword` | `rpg give iron_sword`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 40 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 41 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 42 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 43 | `rpg souls` | `rpg souls`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 44 | `rpg souls set 0` | `rpg souls set 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 45 | `rpg souls set 19` | `rpg souls set 19`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 46 | `rpg souls set 20` | `rpg souls set 20`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 47 | `rpg souls set 25` | `rpg souls set 25`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 48 | `rpg souls set 35` | `rpg souls set 35`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 2 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
+| 3 | `execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]` | `execute if entity @s run execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=4]` |
+| 4 | `execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]` | `execute if entity @s run execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]` |
+| 5 | `execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=8]` | `execute if entity @s run execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=8]` |
+| 6 | `execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:item,dx=5,dy=3,dz=8]` | `execute if entity @s run execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:item,dx=5,dy=3,dz=8]` |
+| 7 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 8 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 9 | `item replace entity @s armor.chest from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.chest from entity @s weapon.mainhand` |
+| 10 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 11 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 12 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 13 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 14 | `item replace entity @s weapon.mainhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:air` |
+| 15 | `item replace entity @s weapon.offhand from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s weapon.offhand from entity @s weapon.mainhand` |
+| 16 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
+| 17 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 18 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 19 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 20 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 21 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 22 | `summon cow ~0 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Tags:["c","selftest"]}` | `execute if entity @s run summon cow ~0 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,Tags:["c","selftest"]}` |
+| 23 | `summon zombie ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["b","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}` | `execute if entity @s run summon zombie ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["b","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}` |
+| 24 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["k","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}` |
+| 25 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["a","selftest"],attributes:[{id:"minecraft:max_health",base:10.0}],Health:10.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["a","selftest"],attributes:[{id:"minecraft:max_health",base:10.0}],Health:10.0f}` |
+| 26 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["z","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
+| 27 | `summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
+| 28 | `summon zombie ~8.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~8.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
+| 29 | `summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
+| 30 | `summon zombie ~9.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` | `execute if entity @s run summon zombie ~9.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}` |
+| 31 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 32 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 33 | `tp @s ~ ~ ~ 180 0` | `execute if entity @s run tp @s ~ ~ ~ 180 0` |
+| 34 | `build` | `build`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 35 | `rpg critchance -1` | `rpg critchance -1`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 36 | `rpg enchant active 0 0` | `rpg enchant active 0 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 37 | `rpg enchant candidate 0 soul_bank` | `rpg enchant candidate 0 soul_bank`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 38 | `rpg enchant clear` | `rpg enchant clear`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 39 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 40 | `rpg gearscore set 100` | `rpg gearscore set 100`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 41 | `rpg give iron_chestplate` | `rpg give iron_chestplate`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 42 | `rpg give iron_sword` | `rpg give iron_sword`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 43 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 44 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 45 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 46 | `rpg souls` | `rpg souls`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 47 | `rpg souls set 0` | `rpg souls set 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 48 | `rpg souls set 19` | `rpg souls set 19`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 49 | `rpg souls set 20` | `rpg souls set 20`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 50 | `rpg souls set 25` | `rpg souls set 25`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 51 | `rpg souls set 35` | `rpg souls set 35`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
 
 <!-- PARSE-TABLE-END -->
 
@@ -236,6 +265,9 @@ level 1 is **0** and a stone cast adds none (`Caster.weaponLevelDamage`), charge
 
 ### UM2 — HARVESTER: REFUSED AT 0; N = 20 (RADIUS 8); N = 35 (RADIUS 9); THE ONE ASK (U3)
 
+- **All three casts are made from G = F + (10, 0)** (G1; the coordinate table). Every body's offset from him is as it
+  was, so **no prediction below moved**, and the ask's wording is unchanged.
+
 - Soul Vessel and Reaper slotted, Soul Bank III worn (max 20 + 30): **`… current=0 max=50 harvesting=1 …`** after
   `rpg souls set 0`.
 - `PROBE tag=i … customHP=1500.000/1500.000`, `PROBE tag=o … 1500.000/1500.000` (EXECUTED: 300 x 5).
@@ -259,6 +291,9 @@ level 1 is **0** and a stone cast adds none (`Caster.weaponLevelDamage`), charge
 
 ### UM3 — HUNGER: HALF ITS MAX, A SOUL, A PASSIVE COW SPARED; THE SECOND CAST KILLS; THE COW TAKES AN AIMED SWING (U4, U1)
 
+- **Both casts and the swing are made from G = F + (10, 0)** (G1). Every body's offset from him is as it was, so **no
+  prediction below moved**.
+
 - Soul Vessel and Reaper (max 20, harvesting 1): **`… current=0 max=20 harvesting=1 …`**.
 - `PROBE tag=a … zombie customHP=50.000/50.000`, `PROBE tag=b … zombie 100.000/100.000`, `PROBE tag=c … cow
   50.000/50.000` (EXECUTED: 10 x 5; 20 x 5; the cow's vanilla 10 x 5, passive, its GS ignored).
@@ -275,6 +310,12 @@ level 1 is **0** and a stone cast adds none (`Caster.weaponLevelDamage`), charge
 - **THE AIMED SWING ON THE PASSIVE BODY:** the iron sword at score 100, after 40, facing north (yaw 180):
   **`PLAYERHIT … source=iron_sword/left_click target=<c> cow … sent=23.000 crit=false triggerScore=100`**; `c`
   **27.000/50.000** ("he can still kill a cow").
+- **G2: the row's last `kill @e[tag=selftest,…]` kills `b` and `c`, which drop their loot** at G + (0, 3) and G + (0, −3)
+  (a vanilla `kill` is a death, so the loot table runs; INFERRED, not read in the jar). After a `wait: 2`, a drop kill
+  over both columns, `execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:item,dx=5,dy=3,dz=8]` and the same for
+  `experience_orb` (GATE-souls-2's parsed form, widened in z): x 9 .. 15, z −4 .. 5 from F, inside both boxes. **Not
+  predicted**: whether any item or orb is there to remove (zombie loot can roll none; the cow was struck by him 5+ ticks
+  before, so it may drop experience, INFERRED). Its witness is that it parses (R0f) and that nothing fails.
 
 ### UM4 — THRASH ON SUNDER: REFUSED AT 19; 20 SOULS, NO MANA, BOTH BURSTS; WITHOUT THRASH, 30 MANA AND ONE (U5)
 
@@ -313,6 +354,36 @@ level 1 is **0** and a stone cast adds none (`Caster.weaponLevelDamage`), charge
 - **The other area paths** (cone, area, pulse, travel-end burst, fused burst, shockwave, ignite, implosion, crystal shot,
   homing pick) sparing a passive body: unit-held per path (`SparePassivesTest`); this gate reads Hunger's and Sunder's
   landing burst only.
+- **AREA REACHES BELOW THE PAD, FOR THE SEAT TO RULE GENERALLY** (G1, 2026-11-29). A sphere reaches as far below his
+  feet as beside him, and the preflight reads no cell under the floor (the coordinate table's VERTICAL). Accepted for
+  this gate by the seat because the pad stands at Y 200; no general rule exists for a gate whose reach could meet
+  ground or bodies beneath the floor.
+
+## G2'S READ: WHAT HAPPENS TO AN ITEM STILL LYING ON THE PAD WHEN A RUN ENDS (2026-11-29, source, not booted)
+
+- **It stays on the pad floor.** READ, `SelfTestRun.end` (the one funnel every exit passes): the restore
+  (`SelfTestSnapshot.restore`) removes, within 48 blocks of him, every `selftest`-TAGGED entity and every experience orb
+  in the pad's region (`removedOnRestore`); an ITEM is neither, so it is not removed. Then his summons, his fused
+  chunks, his blink, and the pad's chunk tickets are released. **Nothing at a run's end removes a dropped item, and
+  nothing removes the pad**: the floor and rim are taken away only by the dev command `/rpg selftest pad remove`
+  (`SelfTestPad.remove`, called only from `SelfTestService`; READ by `grep -rn "SelfTestPad.remove" paper/src/main/java`).
+- **It does not fall to his ground on its own**: the floor is still under it. **It falls only if the pad is removed while
+  its chunk is loaded** (INFERRED: an item entity with air beneath it falls), and it may despawn first (vanilla's item
+  age, INFERRED, not read).
+- **The next run clears it**: the PAD step's own item clear (`SelfTestRun.pad` → `clearDroppedItems`, every item in the
+  pad's region that is not one of our markers or fused chunks, logged on the `ITEMS` line) runs in every pad gate's
+  setup. **The row-start clean does NOT clear items** (READ, `nextScenario`: blocks, tagged mobs by `remove()`, summons,
+  fused chunks, pulses, drum, blink, and the linger pass over projectiles, clouds and markers), so an item dropped in one
+  row lies on the pad through the rest of the run.
+- **A row-start clean drops no loot**: it removes tagged mobs with `Entity.remove()`, not a death. **A scripted
+  `kill @e[tag=selftest,…]` IS a death** and drops loot (INFERRED from vanilla's `kill`: no `kill` path was read here).
+  **In this gate, besides UM3's last kill (now followed by G2's drop kill), four kills of live bodies are followed by no
+  drop kill, and are NOT fixed here** (the seat's G2 named the cow's): UM2's mid-row kill (`i` at 900/1500, `o`, at
+  (17, 0) and (19, 0)), UM2's kill after the ask (`i`, `o` at (18.5, 0), (19.5, 0)), and UM4's two (`z`, near (6, 0)).
+  Their loot lies on the pad until the next run's pad step. **UM4's second dash lands near x 5, within a block of the
+  first `z`'s loot**, so he may pick it up (INFERRED); no prediction reads his inventory, and the run's restore puts his
+  inventory back. Every other row's first `kill` meets no live body (the row-start clean has removed them). Older gates
+  were not swept and are not edited.
 
 ## THE STACK'S EARLIER GATES: WHAT A–F MOVE THAT THEY READ (the stacked-gate rule)
 
@@ -335,6 +406,9 @@ level 1 is **0** and a stone cast adds none (`Caster.weaponLevelDamage`), charge
 - UM1's first reading assumes a fresh Undead Melee build (the cell is new); the CAPTURED `builds=` is its witness.
 - Sunder's landing read by its two PLAYERHITs on one body near the landing, not by a position.
 - The bodies' healths staged so no two figures a row reads collide (5, 50, 100, 1500; 600, 1050, 25, 23, 20, 200).
+- **G2's drop kill (2026-11-29):** ONE box over both `b`'s and `c`'s columns (the seat named the cow's; `b` dies in the
+  same kill), the item AND orb pair as UM1 and UM3's mid-row drop kills send it, after a `wait: 2` (CC'S CALL: the
+  alternative is the same tick as the kill, which no reading needs).
 
 ## R0b, RUN BEFORE COMMIT
 

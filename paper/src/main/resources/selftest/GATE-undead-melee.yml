@@ -114,7 +114,8 @@ UM1:
 
 # UM2 (U3): Harvester. Soul Vessel and Soul Bank III (max 50). At 0 souls Q is refused, and no cooldown starts. At 20 (N
 # below 30): radius 8, 600 to the body at 7, nothing to the one at 9. At 35 (N at or above 30, after a cleared cooldown):
-# radius 9, 1050 to the body at 8.5, nothing to the one at 9.5. Crit staged away (W1's fixture, -1). THE ASK.
+# radius 9, 1050 to the body at 8.5, nothing to the one at 9.5. Crit staged away (W1's fixture, -1). THE ASK. Cast from
+# G = F + (10, 0), as SM8 stands him (the seat's G1, 2026-11-29): radius 9 from G reaches x 1 .. 19, inside the pad.
 UM2:
   - cmd: "rpg playerxp set @s 1 levels"
   - clear_inventory: ""
@@ -171,7 +172,7 @@ UM2:
   - wait: 2
   - cmd: "rpg souls set 0"
   - cmd: "rpg souls"
-  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
   - cmd: "kill @e[tag=selftest,distance=..64]"
   - cmd: 'summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["i","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
   - cmd: 'summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["o","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
@@ -215,7 +216,8 @@ UM2:
 
 # UM3 (U4, U1): Hunger. Soul Vessel and Reaper (max 20, harvesting 1). A zombie under his max (50) loses half its max and
 # he gains 1; one at his max (100) is untouched; a frozen cow (50, passive) beside them is untouched. A second cast,
-# after a cleared cooldown, kills the zombie: Hunger's soul and Reaper's. Then the cow IS hit by an aimed swing.
+# after a cleared cooldown, kills the zombie: Hunger's soul and Reaper's. Then the cow IS hit by an aimed swing. Cast
+# from G = F + (10, 0) (G1). The last kill drops b's and the cow's loot; a drop kill over their columns follows (G2).
 UM3:
   - cmd: "rpg playerxp set @s 1 levels"
   - clear_inventory: ""
@@ -260,7 +262,7 @@ UM3:
   - stone: ""
   - hold: stone
   - wait: 2
-  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
   - cmd: "kill @e[tag=selftest,distance=..64]"
   - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["a","selftest"],attributes:[{id:"minecraft:max_health",base:10.0}],Health:10.0f}'
   - cmd: 'summon zombie ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["b","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}'
@@ -306,6 +308,9 @@ UM3:
   - wait: 5
   - probe: c
   - cmd: "kill @e[tag=selftest,distance=..64]"
+  - wait: 2
+  - cmd: "execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:item,dx=5,dy=3,dz=8]"
+  - cmd: "execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=8]"
 
 # UM4 (U5): Thrash on Sunder. At 19 souls the Left press is refused and no mana moves; at 25 it spends 20 souls and no
 # mana, and the landing reads Sunder's own burst AND the 200. Without Thrash (the slot emptied, a cleared cooldown): 30

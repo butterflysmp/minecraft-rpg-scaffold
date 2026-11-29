@@ -386,3 +386,12 @@ gate moves, each RECOUNTED: `SelfTestScenariosTest` (618 scenarios; the gate lis
 (67 gates), `GateDocumentSectionsTest` (67). Mutations: `MUTGATE` (one console line put back in the substituted form:
 `expected: <[]> but was: <[tp @s ~ ~ ~ 180 0]>`) and `MUTCOW` (the cow's NoAI dropped: red in the safety row, the parse
 table and the lint's `MOB_ACT_UNSTAGED`).
+
+**The seat's G1 and G2, 2026-11-29 (the gate's two defects, fixed in place before any boot):** UM2 and UM3 cast from
+G = F + (10, 0), as SM8 stands him, every body's offset kept, so no prediction moved; UM3's last kill is followed by a
+bounded drop kill over `b`'s and `c`'s columns. The restated coordinate table, the vertical reach (OWED for the seat),
+and the READ of what happens to an item left on the pad are in the gate file. Held by
+`UndeadMeleeGateCommandTest.harvesterAndHungerCastFromG_andUM3sLastKillIsFollowedByItsDropKill`. Mutations, each
+1 line against a pristine copy, restored `cmp` identical: `MUTG1` (UM2's stance back to `~0.5`; `~10.5` count 2 -> 1):
+red, `UM2 stands at G ==> expected: <true> but was: <false>`; `MUTG2` (UM3's item drop kill deleted; its count 1 -> 0):
+red, `UM3 ends: its last kill, then the drop kill …` with the orb line alone left.
