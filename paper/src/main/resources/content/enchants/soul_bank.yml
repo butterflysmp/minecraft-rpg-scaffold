@@ -12,7 +12,8 @@
 #
 # THE TRANSITION RULES. Equipping is HEADROOM, never a top-up: a rise moves no current souls. Unequipping (or a piece
 # breaking, or changing to a lower level) LOWERS current souls to the new max, ONCE, and the souls above it are gone: the
-# old game's rule, a SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN. A broken piece gives none; a carried piece gives none; the
+# old game's rule, and BEN'S RULING, 2026-11-28 (a seat placeholder when built): "A because keep inventory is on so you
+# don't lose your armor when you die". A broken piece gives none; a carried piece gives none; the
 # gear score does not move it.
 #
 # NO armor_slot: and NO element: and NO weapon:, so it rolls in armor's NORMAL slots (2 and 3) of every piece, as Mana
