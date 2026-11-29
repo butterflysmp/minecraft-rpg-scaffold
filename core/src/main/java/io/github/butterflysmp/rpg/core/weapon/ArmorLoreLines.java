@@ -136,6 +136,22 @@ public final class ArmorLoreLines {
                 ManaRegen.contribution(ManaRegen.perSecondFromPerFiveSeconds(authoredPerFiveSeconds)));
     }
 
+    /**
+     * The stat a Recovery enchant raises (the seat's R4, 2026-11-28): {@code "Health Regen: +3/5s"}, Mana Battery's line for
+     * the other regen stat. The stats sheet's own word ({@code StatsSheetLines.HEALTH_REGEN_LABEL}). Wording SEAT
+     * PLACEHOLDER 2026-11-28.
+     */
+    public static final String HEALTH_REGEN_LABEL = StatsSheetLines.HEALTH_REGEN_LABEL;
+
+    /**
+     * Recovery's stat-block value (R4): the authored per-five-seconds total through the scan's own conversion and
+     * contribution ({@code RecoveryModifierItems}), back out through the sheet's formatter: {@code 3 -> "+3/5s"}.
+     */
+    public static String recoveryValue(double authoredPerFiveSeconds) {
+        return "+" + StatsSheetLines.perFiveSecondsBonus(io.github.butterflysmp.rpg.core.combat.HealthRegen.contribution(
+                io.github.butterflysmp.rpg.core.combat.HealthRegen.perSecondFromPerFiveSeconds(authoredPerFiveSeconds)));
+    }
+
     /** The value half: {@code 8 -> "8"}. Coloured, where {@link #DEFENSE_LABEL} is not. */
     public static String defenseValue(double defense) {
         return trimNumber(defense);

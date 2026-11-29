@@ -1,0 +1,36 @@
+# The fifth ARMOR stat enchant: Recovery (Ben, 2026-11-28).
+#
+# BEN, VERBATIM:
+#   "Recovery - The same as mana battery but for health regen"
+# So it is Mana Battery for the other regeneration stat (the seat's R1): the numbers below are health per FIVE SECONDS,
+# the unit the stats sheet's Health Regen line prints, and a NORMAL slot of every armor piece.
+#
+# `effect: health_regen` names core/combat/HealthRegen.java: the health-regen STAT, which is per SECOND. Every enchant
+# with this effect is authored per five seconds; HealthRegen.perSecondFromPerFiveSeconds is the one conversion, the
+# leather set's own, applied by the scan before the value becomes a modifier.
+#
+# WHAT THE NUMBERS DO. Per worn piece, summed across the four slots and added to every other health-regen source. On the
+# stats sheet's Health Regen line (EXECUTED, RecoveryChainTest), from a player's bare base:
+#
+#   bare                    1.00/5s
+#   one piece at III        1.00/5s -> 4.00/5s
+#   all four pieces at III  1.00/5s -> 13.00/5s
+#
+# While he has saturation, every health-regen source is multiplied by 5, this one included (HealthRegen.healAmount
+# multiplies the whole rate), exactly as the leather set's bonus is.
+#
+# The gear score does NOT move these numbers: an enchant's value is its level's entry here and nothing else, at any
+# score.
+#
+# WHY NO armor_slot: Mana Battery has none ("normal slot"), and Ben said "the same". Without one it rolls in armor's
+# NORMAL slots (2 and 3) of every piece, beside Growth, Mana Bank, Mana Battery, Protection and Unbreaking.
+#
+# `class: universal` WOULD BE THE DANGEROUS TYPO, and the loader refuses it: the scan only ever looks at the four armor
+# slots, so a universal Recovery would roll on every weapon and grant nothing there.
+display_name: "Recovery"
+# SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN. Cosmetic, and it defaults to enchanted_book when absent.
+icon: glistering_melon_slice
+max_level: 3
+effect: health_regen
+class: armor
+value_by_level: [1, 2, 3]

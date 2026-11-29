@@ -51,7 +51,12 @@ class ArmorSetWiringSignatureTest {
                         "AccessoryContributions.merged(AccessoryContributions.merged(ManaRegenModifierItems.desiredModifiers(player, keys),"),
                 "Mana Battery is merged beside the fixture, inside the one regen merge: " + (mana > 0 ? c.get(mana - 1) : "absent"));
         assertEquals(1, count(c, "ManaBatteryModifierItems.desiredModifiers("), "read once a pass, and never reconciled alone");
-        int regen = at(c, "AccessoryContributions.merged(HealthRegenModifierItems.desiredModifiers(player, keys), fromSet.sources(AccessoryStat.HEALTH_REGEN)),");
+        // 2026-11-28 (Recovery, the seat's R3): the worn pieces' HEALTH_REGEN joins the TEMP fixture in the same FIRST
+        // argument, before the set's, exactly as Mana Battery does: the opening line, then Recovery and the set.
+        int recovery = at(c, "RecoveryModifierItems.desiredModifiers(player, keys, enchants), fromSet.sources(AccessoryStat.HEALTH_REGEN)),");
+        int regen = recovery > 0 && c.get(recovery - 1).trim().equals(
+                "AccessoryContributions.merged(HealthRegenModifierItems.desiredModifiers(player, keys),") ? recovery - 1 : -1;
+        assertEquals(1, count(c, "RecoveryModifierItems.desiredModifiers("), "read once a pass, and never reconciled alone");
         assertTrue(max > 0 && def > 0 && mana > 0 && regen > 0,
                 "each bonus merges into its own stat's ONE reconcile: max=" + max + " def=" + def + " mana=" + mana
                         + " regen=" + regen);

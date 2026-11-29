@@ -67,7 +67,7 @@ class ArmorPoolsTest {
     void everyShippedArmorPieceHasTwoEmptyColumnsAndTheFiveNormals() {
         List<String> warnings = new ArrayList<>();
         EnchantRegistry r = enchants(Path.of("src", "main", "resources", "content", "enchants").toFile(), warnings);
-        assertEquals(28, r.all().size(), "2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
+        assertEquals(29, r.all().size(), "2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
         var roster = EnchantRollItems.roster(r.all());
         var armor = new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor"));
         int checked = 0;
@@ -78,7 +78,7 @@ class ArmorPoolsTest {
                     piece.id() + ": slot 0, piece-specific: none ships (E2)");
             assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(piece.gearElement(), EnchantRoll.Has.NOTHING,
                     GearClass.ARMOR, roster)), piece.id() + ": slot 1, element-specific: armor has no element (E2)");
-            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "unbreaking"),
+            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "unbreaking"),
                     ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster)), piece.id());
             checked++;
         }
