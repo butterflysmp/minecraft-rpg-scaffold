@@ -1,0 +1,49 @@
+# THE REVENANT REPEATER (the seat's R1 to R6, 2026-11-29). A Ranger weapon with NO QUIVER: every shot costs one soul.
+#
+# BEN, verbatim: "A new Ranger Weapon, Revenant Repeater - Instead of having a traditional Quiver, shots cost souls. This
+# means there's no reload time. The actually shots are a wisp like homing shot that have a moderate speed." His answers:
+# "1 Soul per shot", "38 Damage, 1.2 attack speed", "Crossbow material, Rare Rarity", at 0 souls "It doesn't fire", the
+# seat's flight placeholders "That's fine", loot only "Yes". "I want the shots to look more like a mage weapon than a
+# ranger weapon. Particle heavy, no arrows. Follow the undead theme".
+#
+# NO quiver_size, NO reload_ticks, NO ammo (R1): absent is WeaponDefinition.NO_QUIVER, the declared no-quiver state the
+# vanilla crossbow already ships in. So no quiver or reload line on the tooltip, no quiver field on the HUD, and the two
+# quiver enchants (Expanded Quiver, `requires: quiver`; Deft Hands, `requires: reload`) never roll on it (R6).
+# Loot only: no tier, no recipe, no world loot table yet.
+id: revenant_repeater
+display_name: "Revenant Repeater"   # BEN
+element: undead                     # BEN ("Follow the undead theme"); undead applies no status (undead.yml)
+rarity: rare                        # BEN
+class: ranger                       # BEN
+material: crossbow                  # BEN
+attack_damage: 38                   # BEN, scaled by the gear score as every weapon shot
+soul_harvesting: 1                  # SEAT PLACEHOLDER 2026-11-29 (R3), OPEN FOR BEN: the Soul Knife's field, main hand only. No max souls
+flavor:                             # SEAT PLACEHOLDER 2026-11-29
+  - "It holds no bolts."
+  - "It fires what it has kept."
+triggers:
+  right_click:
+    cooldown_ticks: 16              # BEN: "1.2 attack speed" = 16.67 ticks; SEAT'S RULING 16 (1.25 a second), on the 4-tick grid
+    cost:
+      resource: souls
+      amount: 1                     # BEN: "1 Soul per shot". Below 1 the press is refused: nothing fires, no cooldown, no soul moves
+    on_cast:
+      - type: visual
+        visual_id: revenant_cast    # SEAT PLACEHOLDER 2026-11-29: a soul's sigh, not the crossbow's
+    cast:
+      type: projectile              # no body, no item: the wisp is particles only (R5), the Living Lantern's path
+      speed: 1.25                   # SEAT PLACEHOLDER 2026-11-29: half the Dragon's Plume's 2.5, "moderate"
+      gravity: 0                    # SEAT PLACEHOLDER 2026-11-29
+      max_lifetime_ticks: 26        # SEAT PLACEHOLDER 2026-11-29: range 32; 26 segments of 1.25 reach 32.5 blocks
+      trail: revenant_trail         # SEAT PLACEHOLDER 2026-11-29: dark-green soul wisp
+      homing:
+        lerp: 0.45                  # CC'S CALL 2026-11-29 (RevenantWispHomingTest): 0.35 orbits; from 0.40 every body 0 to 6 off is reached
+        activation_blocks: 0        # SEAT PLACEHOLDER 2026-11-29: it seeks from the muzzle
+        search_radius: 6            # SEAT PLACEHOLDER 2026-11-29: "within 6 blocks of its path" (a BOX of half-extent 6 on the server)
+    on_hit:
+      - type: visual
+        visual_id: revenant_impact  # SEAT PLACEHOLDER 2026-11-29
+      - type: weapon_damage
+        element: undead
+      - type: knockback             # the standing ruling (2026-09-13): a travelling ranged weapon authors knockback
+        strength: 0.1               # CC'S CALL: the Short Bow's and the Withered Shortbow's

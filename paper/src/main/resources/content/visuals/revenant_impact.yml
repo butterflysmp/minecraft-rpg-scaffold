@@ -1,0 +1,19 @@
+# THE REVENANT REPEATER'S IMPACT (R5, 2026-11-29): where the wisp meets a body, a block, or the end of its range.
+# SEAT PLACEHOLDER, OPEN FOR BEN: every particle, colour and sound. 18 particles.
+steps:
+  - type: particle
+    particle: SOUL
+    count: 6
+    spread: 0.25
+    speed: 0.02
+  - type: particle
+    particle: DUST
+    color: [20, 90, 30]
+    size: 1.6
+    count: 12
+    spread: 0.3
+    speed: 0.0
+  - type: sound
+    key: entity.vex.death           # verified in SoundEvents.class on the pinned 26.1.2 server jar (2026-11-29)
+    volume: 0.7
+    pitch: 1.3

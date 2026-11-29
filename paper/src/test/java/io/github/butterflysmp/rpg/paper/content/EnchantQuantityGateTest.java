@@ -28,7 +28,9 @@ class EnchantQuantityGateTest {
      * shipped ranger weapon has both quantities. The Crossbow joins it in the content PR (2026-11-22): no reload and no
      * quiver, so it loses both, and its pool is power and unbreaking. The Bow has both and is unchanged.
      */
-    private static final Map<String, String> CHANGED = Map.of("crossbow", "deft_hands,expanded_quiver");
+    private static final Map<String, String> CHANGED = Map.of("crossbow", "deft_hands,expanded_quiver",
+            // 2026-11-29 (the seat's R6): the Revenant Repeater, no quiver and no reload, loses the same two.
+            "revenant_repeater", "deft_hands,expanded_quiver");
 
     /** Before (class alone) against after (the weapon's quantities), for EVERY shipped weapon. */
     @Test

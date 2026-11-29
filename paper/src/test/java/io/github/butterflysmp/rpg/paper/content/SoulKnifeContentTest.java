@@ -117,13 +117,15 @@ class SoulKnifeContentTest {
     void theHarvestingArrives_andNoOtherWeaponHasAny() {
         WeaponRegistry all = weapons(new ArrayList<>());
         assertEquals(Map.of("weapon:MAIN_HAND", 1.0), HeldWeaponSouls.sources(all.find("soul_knife"), false));
+        // 2026-11-29 (the seat's R3, a placeholder): the Revenant Repeater declares the same field, 1 (RevenantRepeaterContentTest).
+        assertEquals(Map.of("weapon:MAIN_HAND", 1.0), HeldWeaponSouls.sources(all.find("revenant_repeater"), false));
         int others = 0;
         for (WeaponDefinition w : all.all()) {
-            if (w.id().equals("soul_knife")) continue;
+            if (w.id().equals("soul_knife") || w.id().equals("revenant_repeater")) continue;
             assertEquals(0.0, w.soulHarvesting(), w.id());
             others++;
         }
-        assertEquals(27, others, "control: every other shipped weapon was asked (ls content/weapons/*.yml | wc -l = 28)");
+        assertEquals(27, others, "control: every other shipped weapon was asked (ls content/weapons/*.yml | wc -l = 29, 2026-11-29)");
         assertEquals("+1 Soul Harvesting", WeaponLoreLines.soulHarvestingLine(1.0), "the tooltip line, SEAT PLACEHOLDER");
         assertEquals("", WeaponLoreLines.soulHarvestingLine(0.0), "no line for a weapon granting none");
     }

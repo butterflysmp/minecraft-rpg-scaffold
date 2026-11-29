@@ -1,0 +1,11 @@
+# THE REVENANT REPEATER'S CAST (R5, 2026-11-29). SEAT PLACEHOLDER, OPEN FOR BEN: every sound below.
+# Not the crossbow's sound. Both keys verified in SoundEvents.class on the pinned 26.1.2 server jar (2026-11-29).
+steps:
+  - type: sound
+    key: entity.vex.charge          # a spirit's lunge
+    volume: 0.8
+    pitch: 0.7
+  - type: sound
+    key: particle.soul_escape       # a soul leaving
+    volume: 1.0
+    pitch: 1.2

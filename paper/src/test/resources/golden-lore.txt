@@ -241,6 +241,17 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- revenant_repeater
+   "Undead" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["38" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "+1 Soul Harvesting" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "It holds no bolts." color=#AAAAAA O=. B=. S=. U=. I=T
+   "It fires what it has kept." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Ranged Weapon" color=#5555FF O=. B=. S=. U=. I=F
 -- short_bow
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1196,6 +1207,17 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- revenant_repeater + power 3
+   "Undead" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["43.7" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "+1 Soul Harvesting" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "It holds no bolts." color=#AAAAAA O=. B=. S=. U=. I=T
+   "It fires what it has kept." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Ranged Weapon" color=#5555FF O=. B=. S=. U=. I=F
 -- short_bow + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1241,4 +1263,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 156 renderings ===
+=== 158 renderings ===
