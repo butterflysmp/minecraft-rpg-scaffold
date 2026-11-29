@@ -530,3 +530,20 @@ On `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (2026-11-29 00:11,
    without an abort.
 3. **The console feeder outlives the server**: `booting.md` step 5a should name stopping it as an after-stop step (CC
    stopped it here).
+
+### THE SEAT'S RULING ON THESE READINGS, 2026-11-29 (an addition; nothing above it is edited)
+
+Recorded in the first commit after the merge of #346 to #353, as the seat's merge approval asked.
+
+- **Boot of `08e7d273`:** SM8 PASS ("yes"), SF12 PASS ("yes"), RC2 to RC6 PASS, CH2 to CH8 PASS. RC1 and CH1 FAIL AS
+  WRITTEN on the pool lines; re-read as RC1R and CH1R on the boot of `d79366ad`: PASS. SO1 VOID, SO2 to SO8 NOT RUN;
+  re-read as SO1R to SO8R.
+- **Boot of `d79366ad`:** SO1R to SO6R PASS, SO8R PASS, RC1R PASS, CH1R PASS; SO3R's answer "yes".
+- **SO7R stays recorded FAIL AS WRITTEN. It does NOT block the merge, and no re-read of the 71.000 is owed.** The row's
+  rule is "the knife's hit is 71.000 undead at score 100 with no status". A hit that reads `crit=false sent=71.000` is
+  that reading whatever the chance was (a crit would read `crit=true` and twice the amount), and it was read on SO1
+  (boot 1), SO1R, SO3R and SO7R. **What failed is the FIXTURE:** `crit_chance_boost_TEMP` does not survive the arrival
+  rule. That is dev tooling, owed: find out whether POSITIVE boosts in older gates were affected the same way, and
+  report.
+- **The "Owed to the seat" item 1 under WHAT IT FOUND above is answered by this ruling**: no re-read of SO7R's 71.000.
+  Its staging half stands, as the dev-tooling item.
