@@ -1,0 +1,26 @@
+# SOUL BANK (the seat's S6, 2026-11-28; docs/plans/PLAN-souls.md section 2). Ben, asked whether to build the old game's
+# Soul Bank now (an armor enchant, +10 / 20 / 30 max souls, a normal slot like Mana Bank): "3. Yes".
+#
+# `effect: max_souls` names the max-souls stat (core/combat/stat HealthState.maxSouls). The mechanism is Java
+# (SoulBankModifierItems, SoulsTransition), the curve is here, and the loader REFUSES this effect on anything but armor.
+#
+# WHAT THE NUMBERS DO. Flat points of MAX souls, per piece, summed across the four armor slots by the reconcile loop,
+# beside the Undead element's base of 20 (no other element has a base):
+#
+#   one piece at I / II / III     0 -> 10 / 20 / 30
+#   two pieces at III             0 -> 60
+#
+# THE TRANSITION RULES. Equipping is HEADROOM, never a top-up: a rise moves no current souls. Unequipping (or a piece
+# breaking, or changing to a lower level) LOWERS current souls to the new max, ONCE, and the souls above it are gone: the
+# old game's rule, a SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN. A broken piece gives none; a carried piece gives none; the
+# gear score does not move it.
+#
+# NO armor_slot: and NO element: and NO weapon:, so it rolls in armor's NORMAL slots (2 and 3) of every piece, as Mana
+# Bank does. Not guaranteed. `class: universal` would be the dangerous typo (every weapon's pool), and the loader
+# refuses it.
+display_name: "Soul Bank"
+icon: soul_lantern   # SEAT PLACEHOLDER 2026-11-28
+max_level: 3
+effect: max_souls
+class: armor
+value_by_level: [10, 20, 30]

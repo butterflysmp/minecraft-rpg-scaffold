@@ -164,6 +164,12 @@ public final class ArmorLoreLines {
         return StatsSheetLines.cooldownReduction(percent);
     }
 
+    /**
+     * S6 (the seat, 2026-11-28): Soul Bank's stat-block line, {@code "Max Souls: +30"}, by the usual bonus record (its value
+     * {@code "+N"}). The sheet's own word ({@code StatsSheetLines.MAX_SOULS_LABEL}). Wording SEAT PLACEHOLDER 2026-11-28.
+     */
+    public static final String MAX_SOULS_LABEL = StatsSheetLines.MAX_SOULS_LABEL;
+
     /** The value half: {@code 8 -> "8"}. Coloured, where {@link #DEFENSE_LABEL} is not. */
     public static String defenseValue(double defense) {
         return trimNumber(defense);

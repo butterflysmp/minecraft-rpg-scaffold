@@ -81,7 +81,7 @@ class ArmorDurabilityWiringTest {
                 "the native sum still counts it (it is worn), then a broken piece contributes no Defense");
         // 2026-11-27: + Mana Battery (the seat's B2: a broken piece gives nothing). 2026-11-28: + Recovery (R2).
         for (String scanner : List.of("GrowthModifierItems.java", "ManaBankModifierItems.java", "ManaBatteryModifierItems.java",
-                "RecoveryModifierItems.java")) {
+                "RecoveryModifierItems.java", "SoulBankModifierItems.java")) {   // + Soul Bank (S6), 2026-11-28
             List<String> g = code(Path.of("health", scanner));
             int loop = at(g, "for (EquipmentSlot slot : DefenseModifierItems.ARMOR_SLOTS) {");
             assertTrue(loop > 0 && g.get(loop + 1).contains(

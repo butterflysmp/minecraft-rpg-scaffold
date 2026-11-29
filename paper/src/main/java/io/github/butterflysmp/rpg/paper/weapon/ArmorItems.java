@@ -190,6 +190,11 @@ public final class ArmorItems {
         double chronos = EnchantValues.totalFor(state, enchants, EnchantEffect.COOLDOWN_REDUCTION);
         if (chronos > 0) bonuses.add(new ArmorLore.StatBonus(chronos, ArmorLoreLines.COOLDOWN_REDUCTION_LABEL,
                 io.github.butterflysmp.rpg.paper.hud.StatsSheet.COOLDOWN_COLOR, ArmorLoreLines.chronosValue(chronos)));
+        // Soul Bank (the seat's S6, 2026-11-28): "Max Souls: +30", Mana Bank's line for the second resource, by the same
+        // helper, in the souls colour. Placed LAST (CC'S CALL: the newest line, as the souls field is last on the bar).
+        // Wording and colour SEAT PLACEHOLDERS 2026-11-28.
+        addBonus(bonuses, state, enchants, EnchantEffect.MAX_SOULS,
+                ArmorLoreLines.MAX_SOULS_LABEL, StatsBarText.SOULS_COLOR);
         return ArmorLore.build(armor, EnchantValues.totalFor(state, enchants, EnchantEffect.DEFENSE), bonuses, score);
     }
 

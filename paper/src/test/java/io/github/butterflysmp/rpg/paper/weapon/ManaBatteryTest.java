@@ -179,15 +179,15 @@ class ManaBatteryTest {
         assertTrue(EnchantEffectLine.of(d, 3, GearClass.MAGE).contains("inert"), "the control: off armor it says inert");
     }
 
-    /** B6: armor's normal pool is FIVE, mana_battery among them; slots 0 and 1 stay empty, for every shipped piece. */
+    /** B6: armor's normal pool is FIVE, mana_battery among them (SEVEN since recovery and soul_bank, 2026-11-28); slots 0 and 1 empty. */
     @Test
-    void armorsNormalPool_isFive_onEveryPiece() {
+    void armorsNormalPool_isTheShippedSeven_onEveryPiece() {
         EnchantRegistry r = shipped();
         var roster = EnchantRollItems.roster(r.all());
         var armor = new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor"));
         int checked = 0;
         for (ArmorDefinition a : armor.all()) {
-            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "unbreaking"),
+            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
                     EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
             assertEquals(a.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.CHEST ? List.of("chronos") : List.of(),   // 2026-11-28: + chronos (T1)

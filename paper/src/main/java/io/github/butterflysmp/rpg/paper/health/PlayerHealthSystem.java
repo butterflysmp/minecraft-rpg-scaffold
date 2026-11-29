@@ -442,7 +442,8 @@ public final class PlayerHealthSystem implements HealthListener {
                 String element = profiles == null ? null
                         : profiles.profile(id).map(PlayerProfile::elementId).orElse(null);
                 souls.reconcile(id, player.getName(),
-                        io.github.butterflysmp.rpg.core.souls.Souls.elementBaseSources(element),
+                        AccessoryContributions.merged(io.github.butterflysmp.rpg.core.souls.Souls.elementBaseSources(element),
+                                SoulBankModifierItems.desiredModifiers(player, keys, enchants)),   // S6: Soul Bank, worn
                         io.github.butterflysmp.rpg.core.weapon.HeldWeaponSouls.sources(
                                 WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find),
                                 io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(
