@@ -395,3 +395,44 @@ and the READ of what happens to an item left on the pad are in the gate file. He
 1 line against a pristine copy, restored `cmp` identical: `MUTG1` (UM2's stance back to `~0.5`; `~10.5` count 2 -> 1):
 red, `UM2 stands at G ==> expected: <true> but was: <false>`; `MUTG2` (UM3's item drop kill deleted; its count 1 -> 0):
 red, `UM3 ends: its last kill, then the drop kill …` with the orb line alone left.
+
+## 8. The merge (2026-11-29)
+
+**Ben, verbatim: "good to merge".** The seat's merge approval of the same day, verified from origin, for #354 to #361
+bottom-up. Eight squashes on master `95f04a00`, each with `--match-head-commit`, each read `build COMPLETED SUCCESS`
+twice on that exact head first, each followed by `check-absorbed.sh` (ABSORBED, control PASS; the verdict in the PR's
+conversation), the next PR retargeted to master BEFORE its base was deleted, and the next branch rebased `--onto` master
+from the ORIGINAL tip recorded before the first squash, with patch ids and tree checked equal before a leased push.
+
+| PR | squash | rebased head (from) |
+|---|---|---|
+| #354 | `2cb7708d` | not rebased (`e083b01e`) |
+| #355 | `5560d23d` | `afd32ea0` (`9f601c61`) |
+| #356 | `4ad52882` | `ebdc897e` (`d5135aec`) |
+| #357 | `db628099` | `cee53d0b` (`00ecf362`) |
+| #358 | `2f8b7ea7` | `f28f4c20` (`0b4d22d3`) |
+| #359 | `d6211662` | `0192b1a8` (`0ea91ae5`) |
+| #360 | `4bebd391` | `9d0a5a7b` (`bece0fec`) |
+| #361 | `7e9428fc` | `3808b9f4` (`900b72d8`, three commits) |
+
+**master `7e9428fc`, tree `bf99208ebadda0b4c6722bbb09d7e04ee3d9512a`, equal to the readings head's tree**, as the seat
+required. All eight branches deleted; `git ls-remote --heads origin` lists none of them. #361's title was changed before
+its squash so the subject does not say "(NOT RUN)".
+
+### THE STOP AT #359, AND ITS RULING
+
+- On `0192b1a8` (patch id and tree equal to the original `0ea91ae5`), the `push` run `46258258497` passed and the
+  `pull_request` run `46258262166` FAILED, so the PR read `UNSTABLE`. CC did not squash and reported first.
+- **The cause, READ in the failed step's log:** `./mvnw -B clean verify` died before any compile or test, at `wget:
+  Failed to fetch https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`
+  (exit 1): the wrapper's download of Maven, not the code.
+- **The seat's ruling (STANDING RULE 11):** a CI job that failed before any test ran may be re-run ONCE. CC re-ran only
+  `46258262166` on the same head (`gh run rerun --failed`; no push, no new commit): attempt 2 `success`. Both checks then
+  read SUCCESS on `0192b1a8`, and the merge continued. The allowance was not needed for #360 or #361.
+
+### DEFECTS OF THIS MERGE
+
+- #359's squash body says "CI green on the rebased head before the squash", which is true of the re-run and does not
+  name it; this section is its account.
+- One display filter (`| grep -v '^  '`) was put on the after-squash script's output for #355; it decided nothing (the
+  script's own status was read from `PIPESTATUS`), and it was not used again.

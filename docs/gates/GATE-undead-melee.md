@@ -554,3 +554,18 @@ F is `104.50 201.00 -3.50`; G, `114.50 201.00 -3.50` (every UM2 and UM3 `Telepor
 - UM2's two kills (`Killed 2 entities`, twice) and UM4's two (`Killed Zombie`, twice) met live bodies and no drop kill
   followed them; whether loot dropped was not read (G2's READ; OWED by the seat's boot message). The setup's `ITEMS cleared=1 pad [rotten_flesh x1]` is the souls-2 run's loot, cleared by this run's pad step.
 - The look of Hunger's cast and Thrash's landing: OWED, not asked.
+
+### THE SEAT'S RULING ON THESE READINGS, 2026-11-29 (an addition after the merge; nothing above is edited)
+
+- **R0 PASS** (R0f: the control alone failed to parse). **UM1 PASS. UM2 PASS**, Ben's answer "yes". **UM3 PASS.**
+- **UM4 stays recorded FAIL AS WRITTEN on its three fields, and does NOT block the merge:**
+  - **(a)** the two souls fields missed because the row set 25 souls at a max of 20. What they were for was read:
+    Thrash refused at 19, spent exactly 20 (20 -> 0), and the plain press spent none (20 -> 20).
+  - **(b)** the mana fields were probed in the swing's own tick, a tick before its cost; they are HOLLOW and prove
+    nothing either way. **Not read by this boot:** "Thrash spends no mana" and "plain Sunder spends 30". The seat
+    accepts the merge without them: an ability carries ONE cost and `replace_cost` replaces it (`AspectApplication`,
+    read by the seat), `ThrashTest` holds it, and plain Sunder's cost is unchanged shipped code.
+- **The seat's own error:** it read UM4 and did the sum 25 − 20 = 5 without checking the row's max of 20.
+- **OWED** (the seat briefs): UM4's re-read, souls staged within the max and mana read at least a tick after a swing's
+  press; a lint or a `verification.md` note so a probe in a swing's own tick is not written again; and a sweep of the
+  older gates for the same hollow same-tick mana probe after a swing.
