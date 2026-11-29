@@ -34,8 +34,12 @@ whose line is missing from the report did not happen.
    - **The console is fed from a file:** the boot command is run as `tail -n +1 -f <file> | ./scripts/dev-server.sh
      --refresh-content` (the server's console is its stdin: `exec java … --nogui`), and a line appended to the file is a
      console command.
-   - **A vanilla command is checked as `execute if entity @s run <it>`, with absolute coordinates inside the pad's box in
-     place of `~`.** From the console `@s` is no entity, so NOTHING executes; the whole chain is parsed first.
+   - **A vanilla command is checked VERBATIM under the guard: `execute if entity @s run <the command, ~ and all>`** (the
+     seat's W3, 2026-11-29). From the console `@s` is no entity, so NOTHING executes; the whole chain is parsed first.
+     **No coordinate is substituted:** the string parsed is the string Ben types. READ (javap, the pinned 26.1.2 server
+     jar): `Vec3Argument.parse` and `BlockPosArgument.parse` take only a `StringReader`, and `WorldCoordinate.parseDouble`
+     reads `~` off the reader alone, so a console source parses a `~` or `^` form exactly as a player's does. *(Until
+     2026-11-29 this step put absolute coordinates in place of `~`, which checked a different string from the one sent.)*
    - **Bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`**, whose `[Server]` lines prove the console was read,
      and **one CONTROL row that must fail to parse** (the form that has failed before). Silence between them is a pass
      only because the control spoke.
@@ -49,6 +53,15 @@ whose line is missing from the report did not happen.
 8. **His login is checked against it:** the first `joined the game` line's time is reported beside the time R0 was
    read. If he joined first, that goes in the gate as a dated note, with whose omission it was.
 9. After his `/stop`: the gate's after-run steps, the clean-stop lines, no `java` process left.
+9a. **THE CONSOLE FEEDER IS STOPPED, AND READ STOPPED** (the seat's W2, 2026-11-29). Step 5a's `tail -n +1 -f <file>`
+   outlives the server: it learns its reader is gone only when it next writes, and nothing more is appended. In Git
+   Bash, stop it with **`kill $(ps -e | awk '$NF=="/usr/bin/tail"{print $1}')`**, then the reading that proves none is
+   left, in the report beside the `java` line: **`ps -e | awk '$NF=="/usr/bin/tail"' | wc -l` prints `0`.** A count
+   above 0 is a feeder still holding the file. (It matches every `tail`; nothing else in a boot runs one.)
+   > **CONTROLLED 2026-11-29, AND THE FIRST DRAFT FAILED IT.** A scratch `tail -n +1 -f` read `1` live and `0` after the
+   > kill. The first draft, `pkill -f` and `ps -ef | grep -c '[t]ail -n +1 -f'`, failed twice: Git Bash has no
+   > `pkill`, and `ps -ef` shows the shell's own command line, which contains the pattern, so the grep read 3 live and
+   > 4 after. The `awk` reads only the program column.
 
 > **WHY THIS IS A CHECKLIST, 2026-11-18, THE SECOND BOOT OF `GATE-fight-arena.md`.** Steps 4 and 7 were in that
 > gate's carried state, in capitals, and both were skipped: the boot command ran in the same turn as the reminder not

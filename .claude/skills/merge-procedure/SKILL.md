@@ -26,6 +26,18 @@ gh pr view <n> --json headRefOid,mergeStateStatus,statusCheckRollup \
 > broke. But a squash taken on a red or unfinished check is decided by luck, and on #222 nobody had looked. Recorded by
 > the seat's handoff of 2026-11-21 and added here in `feat/dev-weapons-owed`.
 
+## A STEP THAT DOES NOT GO AS WRITTEN IS A STOP, AND A REPORT, BEFORE THE NEXT STEP (the seat's W3, 2026-11-29)
+
+**Any step of a merge that does not go as written (a rebase, a patch-id check, a push, a squash, a delete) is a STOP.
+Report it to the seat BEFORE the next step runs, even when nothing was pushed and even when you can see the fix.** The
+fix comes after the report, never instead of it.
+
+> **WHY, 2026-11-29, THE MERGE OF #346 TO #353.** The first rebase script read #348's "original" base from the rebased
+> tip, and the patch-id check stopped it (`PLAN-souls.md` section 6). It was then fixed and continued in the same run,
+> and the report came afterwards. **The result was right; the order was not.** A fix made before the report is a
+> decision the seat never saw, and a run that continues past its own STOP is the shape that, the same night, let a
+> filtered chain attempt a squash after one.
+
 ## Squash-merge bodies — the squash outlives everything it was made from
 
 A squash body is the only durable account of a branch. The commits are gone, and once the branch is
