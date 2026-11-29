@@ -261,7 +261,9 @@ RR4:
   - probe: "p 20"
   - cmd: "rpg souls"
 
-# RR5 (R2, R5): HELD FIRE, by Ben, with 4 souls: 4 shots 16 ticks apart, then nothing. THE ONE ASK.
+# RR5 (R2, R5; the seat's D1, 2026-11-29): AUTO, he only watches. Four souls, the driver presses: P0 at T fires; P1 at
+# T + 8 (on cooldown) must NOT fire; P2, P3, P4 at T + 16, T + 32, T + 48 fire; P5 at T + 64 (0 souls, off cooldown)
+# must NOT fire. His view is set one tick before EACH press. Then THE ONE ASK.
 RR5:
   - cmd: "rpg playerxp set @s 1 levels"
   - clear_inventory: ""
@@ -296,7 +298,7 @@ RR5:
   - hold: empty
   - cmd: "rpg give revenant_repeater"
   - wait: 2
-  - hold_only: revenant_repeater
+  - hold: revenant_repeater
   - probe_held: ""
   - cmd: "rpg gearscore set 100"
   - cmd: "rpg enchant clear"
@@ -310,10 +312,32 @@ RR5:
   - probe: w
   - cmd: "tp @s ~ ~ ~ -90 0"
   - wait: 1
-  - tell: "HOLD RIGHT-CLICK with the Revenant Repeater for about 5 seconds, without turning: a zombie stands ahead and to your right. It is the only thing in your hotbar: do not scroll. You have 10 seconds."
-  - wait: 200
-  - probe_held: ""
+  - use: right_click
+  - wait: 7
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 1
   - cmd: "rpg souls"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 15
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 15
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 15
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: right_click
+  - wait: 1
+  - cmd: "rpg souls"
+  - wait: 30
   - probe: w
   - ask: "1 3600 Did the shots look like green wisps that curved toward the zombie, with no arrow? (yes / no / not sure)"
 

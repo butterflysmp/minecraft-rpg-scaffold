@@ -9,7 +9,8 @@ staging and the parse table are held by `RevenantRepeaterGateCommandTest`; every
 `RevenantRepeaterGateArithmeticTest`; the mechanisms are unit-held in `RevenantRepeaterContentTest`,
 `RevenantShotCostTest`, `RevenantWispHomingTest`, `SwingTickReadLintTest` and `RowStartDropClearTest`.
 
-**GAME MODE: SURVIVAL.** Every row is AUTO but RR5, **which is Ben's (he holds right-click) and asks ONE question.**
+**GAME MODE: SURVIVAL.** **Every row is AUTO** (the seat's D1, 2026-11-29: RR5 was Ben's held fire, and is now driven);
+**RR5 asks ONE question**, of what he watched.
 
 ## WHAT BEN TYPES
 
@@ -19,14 +20,14 @@ staging and the parse table are held by `RevenantRepeaterGateCommandTest`; every
 ```
 
 - Typed ALONE. Its setup takes him to the pad; he may stand anywhere when he types it.
-- **RR5 asks him to HOLD RIGHT-CLICK for about 5 seconds without turning**, then **ONE question** (below). Then `/stop`.
+- **He presses nothing.** In RR5 he watches the driver's six presses, then answers **ONE question** (below). Then `/stop`.
 - Rows set his class to ranger (`class:`), and UM4R picks the Undead Melee cell, two fragments and an aspect in his
   Build screen; the run's restore puts his builds (`builds=`), his class and his souls (`souls=`) back. Nothing is asked
   of his ground, position, inventory, builds or accessories.
 
-**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 966 ticks, not a measurement;
-`awk '/^  - wait:/{s+=$3} END{print s}'` over the scenario, 2026-11-29):** about 48 seconds, plus each row's CLEAN and
-his one answer.
+**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 861 ticks, not a measurement;
+`awk '/^  - wait:/{s+=$3} END{print s}'` over the scenario, recounted 2026-11-29 after D1; 966 before it, when RR5
+waited 200 for his hands):** about 43 seconds, plus each row's CLEAN and his one answer.
 
 ## THE COORDINATE TABLE
 
@@ -50,7 +51,7 @@ x 32.5 + 6 = **38.5**, z **−6 .. 6** off a straight flight.
 | RR4 | `h` (zombie) | (16, 4) | | yes | yes |
 | RR4 | `m` (zombie), never reached | (16, 9) | the missing wisp flies to **x 32.5**; its seek box to **x 38.5, z −6 .. 6** | yes | yes |
 | RR4 | `c` (cow, passive), `p` (zombie) | (6, −3), (16, 4) | | yes | yes |
-| RR5 | `w` | (14, 4) | four wisps, each stopped in `w` | yes | yes |
+| RR5 | `w`; him at F, his view set east (yaw −90, pitch 0) one tick before each of the six presses | (14, 4) | four wisps, each stopped in `w`; the two refused presses fire nothing | yes | yes |
 | any | a wisp that hits nothing | | x ≤ 32.5 (and its impact visual there); seek to x 38.5 | yes | yes |
 | UM4R | `z`; Sunder's dash and its two landing bursts (half-extent 3.0 and 3.0) | (6, 0); he lands near x 5.7 | **x 2 .. 9, z −3 .. 3** | yes | yes |
 
@@ -263,17 +264,33 @@ server's box shape** (`RevenantWispHomingTest.theGatesBodies`, `FakeWorld.boxSea
   **1462.000/1500.000**.
 - **THREE `COOLDOWN start … key=revenant_repeater/right_click`**; after: **`… current=7 …`**.
 
-### RR5 — HELD FIRE, BY BEN: FOUR SOULS, FOUR SHOTS 16 TICKS APART, THEN NOTHING; THE ONE ASK (R2, R5)
+### RR5 — DRIVEN: FOUR SOULS, FOUR SHOTS 16 TICKS APART, AN EARLY PRESS AND A LAST PRESS THAT FIRE NOTHING; THE ONE ASK (R2, R5)
 
-**AUTO-PARTIAL.** The server's half is AUTO; the held input is Ben's (the instrument never witnesses the input decode).
-- `HELDID … item=revenant_repeater` (the only thing in his hotbar: `hold_only`); **`… current=4 max=30 …`**; `PROBE
-  tag=w … 1500.000/1500.000 … d=14.560`.
-- He holds right-click: **exactly FOUR `COOLDOWN start … key=revenant_repeater/right_click base=16 … kind=weapon`**, their
-  ticks **T, T + 16, T + 32, T + 48** (16 is on the 4-tick held grid: READ, `GATE-living-lantern.md` HF1R3 measured a
-  held 14 firing every 16, and the Boltor's 16 fires every 16), and **no fifth** (he has 0 souls). **FOUR PLAYERHITs
-  `target=<w> … sent=38.000`** if each wisp reaches `w` (14 out, 4 off: inside the band). After: `HELDID … item=revenant_repeater`;
-  **`… current=0 …`**; `w` **1348.000/1500.000** (1500 − 4 × 38).
-- **What he sees at 0 under held fire: nothing** (RR2's READ): no chat line, no sound, no visual each tick.
+**AUTO** (the seat's D1, 2026-11-29; **rewritten in place before any boot**, as the seat directed: it was never approved).
+He presses nothing and is told nothing; no `tell:`, no `hold_only:`. Staged as before: max 30 (Soul Bank III), **4
+souls**, the frozen `w` off the aim line at (14, 4). **His view is set one tick before EACH press** (`tp @s ~ ~ ~ -90 0`,
+`wait: 1`, then `use: right_click`). **T is the first press's tick.** A right-click's cast and its cost land IN the press's
+tick (THE CLOCK); each souls reading is still taken a tick after its press.
+
+| press | tick | souls before | cooldown | PREDICTED |
+|---|---|---|---|---|
+| P0 | **T** | 4 | ready (the row's `clear_state`) | **FIRES**: `COOLDOWN start … key=revenant_repeater/right_click base=16 reduction=0 ticks=16 kind=weapon tick=T`; souls 3 |
+| P1 | **T + 8** | 3 | 8 of 16 left | **REFUSED, on cooldown**: no `COOLDOWN start`, no soul spent, nothing shown (a basic attack's refusal is silent) |
+| — | T + 9 | | | **`rpg souls`: `… current=3 max=30 …`** |
+| P2 | **T + 16** | 3 | ready at exactly + 16 (EXECUTED, `RevenantShotCostTest.heldFire_…`: presses 16 apart both fire) | **FIRES**, `… tick=T+16`; souls 2 |
+| P3 | **T + 32** | 2 | ready | **FIRES**, `… tick=T+32`; souls 1 |
+| P4 | **T + 48** | 1 | ready | **FIRES**, `… tick=T+48`; souls 0 |
+| P5 | **T + 64** | 0 | ready (16 since P4) | **REFUSED, 0 souls**: no `COOLDOWN start`, nothing spent, nothing shown |
+| — | T + 65 | | | **`rpg souls`: `… current=0 max=30 …`** |
+
+- Before: `HELDID … item=revenant_repeater offhand=gold_nugget`; **`… current=4 max=30 …`**; `PROBE tag=w …
+  1500.000/1500.000 … d=14.560`.
+- **In the row: exactly FOUR `COOLDOWN start … key=revenant_repeater/right_click base=16 reduction=0 ticks=16
+  kind=weapon`, at T, T + 16, T + 32, T + 48, each 16 after the last; none at T + 8 or T + 64.** **FOUR PLAYERHITs
+  `target=<w> zombie element=undead sent=38.000 crit=false triggerScore=100`** (14 out, 4 off: inside the band;
+  EXECUTED in the box shape for (16, 4), and (14, 4) is nearer). **Souls 4 → 3 → 3 → 0.**
+- After, 30 ticks past P5 (every wisp landed: 14.6 blocks at 1.25 is 12 ticks): **`w` 1348.000/1500.000** (1500 − 4 ×
+  38, EXECUTED).
 - **THE ASK, 3600 ticks:** *"Did the shots look like green wisps that curved toward the zombie, with no arrow? (yes / no /
   not sure)"* **PREDICTED: yes.** Answer logged verbatim; "not sure" or none is NOT STATED. The look is a SEAT PLACEHOLDER.
 
@@ -307,6 +324,8 @@ T + 1). Predictions restated in full.
 ## WHAT ONLY THE BOOT CAN SHOW
 
 - The wisp as drawn (RR5's ask): particles only, dark green and soul, no arrow, no item; the cast and impact sounds.
+- That RR5's driven presses reach the same press path a click does from the Bukkit event down (`verification.md`, AN
+  AUTO READING: the driver never witnesses the input decode), and that four wisps in flight at once each reach `w`.
 - That the wisp, leaving his eye 1.62 above a zombie's feet and steering at the feet, meets the body's box before the
   floor (INFERRED: a pursuit path falls to its target only at the target; the box is 1.95 tall). The unit fixture flies
   at the bodies' height.
@@ -316,9 +335,16 @@ T + 1). Predictions restated in full.
 
 ## OWED (rows a boot cannot stage here, listed, not skipped)
 
+- **HELD FIRE UNDER A REAL HELD RIGHT-CLICK IS NOT READ BY THIS GATE** (the seat's D1, 2026-11-29). RR5 drives six single
+  presses; whether a held button delivers one press every 16 ticks on the Repeater is the client's input, which no
+  driver reaches. **OWED, with the earlier held-fire grid finding** (`PLAN-recovery-chronos.md` section 2.9: held fire on
+  the 4-tick grid swallows Chronos on fast weapons), **for the seat to rule how a hold is ever driven.** The Repeater's
+  16 is on the grid (a held 14 was measured firing every 16, `GATE-living-lantern.md` HF1R3), so a hold is INFERRED to
+  fire every 16.
+
 - **The HUD's quiver field absent while he holds the Repeater**: the action bar is client-rendered, and no instrument
   here reads it. Unit-held: `StatsBarSystem.heldMagazine` filters on `hasQuiver`, which is false
-  (`RevenantRepeaterContentTest.itLoadsWithBensNumbers_andNoQuiver`). Ben sees it in RR5 but is not asked.
+  (`RevenantRepeaterContentTest.itLoadsWithBensNumbers_andNoQuiver`). Ben sees it in RR5 while he watches, but is not asked.
 - **The particle count Ben's client receives**: the server sends normal-range particles (READ, `PaperCombatWorld.particles`:
   `spawnParticle(…, longDistance=false)`; the trail and impact author no `long_distance`), so players within the vanilla
   range (INFERRED 32 blocks) are sent them.
@@ -359,7 +385,7 @@ T + 1). Predictions restated in full.
   muzzle and the impact (and at the range's end: `expired` → `at(null, point)` → the `Visual` arm). Nothing in the path
   is class-gated (the Living Lantern's shape).
 - **Particle counts — EXECUTED from the files.** Trail 4 a tick (1 SOUL, 3 DUST) on up to 25 ticks: **at most 100 a
-  shot**; impact 18 (6 SOUL, 12 DUST); cast 0 (two sounds). **At most 118 a shot; at the held 1.25 shots a second, at
+  shot**; impact 18 (6 SOUL, 12 DUST); cast 0 (two sounds). **At most 118 a shot; at the 16-tick cadence (1.25 shots a second), at
   most 147.5 a second** (a hit stops the trail early).
 - **The enchant exclusion — READ.** `EnchantRollItems.has` builds `Has(hasReload, hasQuiver)`; `expanded_quiver`
   `requires: quiver`, `deft_hands` `requires: reload`; the pool filter is `Requires.metBy`.
@@ -372,7 +398,8 @@ T + 1). Predictions restated in full.
   strength).
 - The three visuals' every particle, colour and sound key (seat placeholders).
 - RR4's offsets: 4 in, 9 out, the cow at (6, −3) off the line on the far side; probes at reach 20.
-- RR5's 4 souls, so the stop at 0 falls inside the window whatever his start; one gate, one ask.
+- RR5 (D1): presses at T, T + 8, T + 16, T + 32, T + 48, T + 64; the early press at the cooldown's half; the souls read
+  a tick after the early press and after the last; one gate, one ask.
 - UM4R reads mana at T + 2, not T + 1 (the cast and the read would share T + 1 in an order not read).
 - K1's reading set: `probe_mana` and a bare `rpg souls`; a `swing` only (not `attack`: no reading shows its tick).
 - K2's line `DROPS cleared=<n> pad [...]`, its own line after LINGER; off the pad, none.
@@ -392,4 +419,5 @@ T + 1). Predictions restated in full.
 `powershell -File docs\gates\GATE-revenant-repeater-r0b.ps1 -JarPath paper\target\rpg-0.1.0-SNAPSHOT.jar` on a local `./mvnw clean
 package` of this branch's working tree, 2026-11-29: **13 PRESENT / 0 ABSENT; 4 ABSENT / 0 PRESENT; 2 PRESENT** (21
 lines), and `GATE-undead-melee-r0b.ps1` **16 / 0, 3 / 0, 2 / 0**. Both as predicted. (A reading of a local build, not
-of a boot.)
+of a boot.) **Re-read 2026-11-29 after D1** on a fresh `./mvnw clean package -DskipTests` of the new tree (the full suite
+had just run green on it): the same figures, 21 and 23 lines.

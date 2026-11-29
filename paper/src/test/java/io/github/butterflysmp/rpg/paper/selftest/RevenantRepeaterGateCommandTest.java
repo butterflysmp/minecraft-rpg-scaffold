@@ -136,6 +136,36 @@ class RevenantRepeaterGateCommandTest {
         assertEquals(3, swings);
     }
 
+    /**
+     * D1 (the seat, 2026-11-29): RR5 IS AUTO and asks nothing of his hands. No tell, no hold_only. The driver presses at
+     * T, T + 8 (on cooldown), T + 16, T + 32, T + 48 and T + 64 (at 0 souls), each a tick after a view-setting tp; the
+     * souls are read a tick after the early press and a tick after the last; then the one ask.
+     */
+    @Test
+    void rr5IsAuto_sixPressesAtTheirTicks_eachAfterItsView() {
+        List<Scenario.Step> st = row(GATE, "RR5").steps();
+        assertTrue(st.stream().noneMatch(s -> s.verb() == Scenario.Verb.TELL || s.verb() == Scenario.Verb.HOLD_ONLY),
+                "nothing asked of his hands");
+        List<Long> presses = new ArrayList<>();
+        List<Long> soulReads = new ArrayList<>();
+        long t = 0;
+        Long first = null;
+        for (int i = 0; i < st.size(); i++) {
+            Scenario.Step s = st.get(i);
+            if (s.verb() == Scenario.Verb.WAIT) t += Long.parseLong(s.arg().trim());
+            if (s.verb() == Scenario.Verb.USE) {
+                if (first == null) first = t;
+                presses.add(t - first);
+                assertEquals("CMD tp @s ~ ~ ~ -90 0", st.get(i - 2).verb() + " " + st.get(i - 2).arg(), "the view set before press " + presses.size());
+                assertEquals("WAIT 1", st.get(i - 1).verb() + " " + st.get(i - 1).arg(), "one tick before press " + presses.size());
+            }
+            if (first != null && s.verb() == Scenario.Verb.CMD && s.arg().trim().equals("rpg souls")) soulReads.add(t - first);
+        }
+        assertEquals(List.of(0L, 8L, 16L, 32L, 48L, 64L), presses);
+        assertEquals(List.of(9L, 65L), soulReads);
+        assertEquals(Scenario.Verb.ASK, st.getLast().verb(), "the ask comes last");
+    }
+
     /** W3: every distinct command the gate sends is in GATE-revenant-repeater.md's PARSE CHECK table, verbatim. */
     @Test
     void everyCommandTheGateSendsIsInTheParseCheckTable_verbatim() throws IOException {
