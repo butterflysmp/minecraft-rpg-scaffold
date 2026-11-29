@@ -373,3 +373,25 @@ cells; it went red at four, as written). `AspectLoaderTest`'s shipped-aspects pi
 | `MUTU6A` | `fragment_reaper` removed from the cell | `theUndeadMeleeCellAsShipped: expected: <[..., fragment_reaper]>` |
 
 Each: needle 1 site, marker 1, original 0, 1 line against the pristine copy, restored `cmp` identical.
+
+## 7. The gate (PR G)
+
+`docs/gates/GATE-undead-melee.md` and `selftest/GATE-undead-melee.yml`: ONE gate for the stack (CC'S CALL), typed alone
+as `/rpg selftest undead-melee`, one ask (UM2: Harvester's burst and the counter emptying). Rows: UM1 (U2, U6), UM2
+(U3), UM3 (U4 with U1's cow, both halves), UM4 (U5). Every row stages its own cell and slots: the lint's SELF_STAGED
+rule refused the first draft's `after:` chains (found by `UndeadMeleeGateCommandTest`'s lint row, before any boot).
+`UndeadMeleeGateCommandTest` (5: queue, lint, setup = GATE-souls-2's, safety shape, bounded kills, the parse table with
+each vanilla console line VERBATIM, W3) and `UndeadMeleeGateArithmeticTest` (6: every figure executed). The pins a new
+gate moves, each RECOUNTED: `SelfTestScenariosTest` (618 scenarios; the gate list; the pad setups), `UnboundedKillLintTest`
+(67 gates), `GateDocumentSectionsTest` (67). Mutations: `MUTGATE` (one console line put back in the substituted form:
+`expected: <[]> but was: <[tp @s ~ ~ ~ 180 0]>`) and `MUTCOW` (the cow's NoAI dropped: red in the safety row, the parse
+table and the lint's `MOB_ACT_UNSTAGED`).
+
+**The seat's G1 and G2, 2026-11-29 (the gate's two defects, fixed in place before any boot):** UM2 and UM3 cast from
+G = F + (10, 0), as SM8 stands him, every body's offset kept, so no prediction moved; UM3's last kill is followed by a
+bounded drop kill over `b`'s and `c`'s columns. The restated coordinate table, the vertical reach (OWED for the seat),
+and the READ of what happens to an item left on the pad are in the gate file. Held by
+`UndeadMeleeGateCommandTest.harvesterAndHungerCastFromG_andUM3sLastKillIsFollowedByItsDropKill`. Mutations, each
+1 line against a pristine copy, restored `cmp` identical: `MUTG1` (UM2's stance back to `~0.5`; `~10.5` count 2 -> 1):
+red, `UM2 stands at G ==> expected: <true> but was: <false>`; `MUTG2` (UM3's item drop kill deleted; its count 1 -> 0):
+red, `UM3 ends: its last kill, then the drop kill …` with the orb line alone left.
