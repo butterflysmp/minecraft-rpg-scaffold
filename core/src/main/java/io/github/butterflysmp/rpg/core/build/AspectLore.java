@@ -28,7 +28,7 @@ public final class AspectLore {
         double derivedDamage = DamagePayload.headlineDamage(derived.onHit(), 0);
         if (derivedDamage > 0) lines.add(line("Damage", number(derivedDamage), number(baseDamage)));
         if (derived.cost() != null) {
-            lines.add(line("Cost", cost(derived.cost()), base.cost() == null ? null : cost(base.cost())));
+            lines.add(line("Cost", costText(derived.cost()), base.cost() == null ? null : costText(base.cost())));
         }
         lines.add(line("Cooldown", seconds(derived.cooldownTicks()), seconds(base.cooldownTicks())));
         return lines;
@@ -43,7 +43,7 @@ public final class AspectLore {
      * every line before ("30"); any other resource NAMED ("20 souls"), because an aspect can now change the resource
      * and "20 (30)" would not say which; a cost of ALL as "all souls".
      */
-    static String cost(io.github.butterflysmp.rpg.core.ability.ResourceCost cost) {
+    public static String costText(io.github.butterflysmp.rpg.core.ability.ResourceCost cost) {
         if (cost.all()) return "all " + cost.resourceId();
         if (io.github.butterflysmp.rpg.core.ability.ResourceCost.DEFAULT_RESOURCE.equals(cost.resourceId())) {
             return number(cost.amount());

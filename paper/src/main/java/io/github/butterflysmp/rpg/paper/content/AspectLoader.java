@@ -103,7 +103,13 @@ public final class AspectLoader {
         return new AspectDefinition(id, s.getString("display_name"), s.getStringList("description"), target,
                 AbilitySchema.parseEffects(s.getMapList("add_on_hit")),
                 AbilitySchema.parseCastVisuals(s.getMapList("add_on_cast")),
-                modify, parseRecast(s.getConfigurationSection("recast")));
+                modify, parseRecast(s.getConfigurationSection("recast")),
+                // U5 (the seat, 2026-11-29; Thrash): `replace_cost:` is a cost block in the abilities' own grammar (absent:
+                // null, the target's own); `add_on_land:` an effect list in the on_hit grammar, appended to a dash's
+                // on_land. Both DECLARED fields: no case on the aspect's or the target's id.
+                s.isConfigurationSection("replace_cost")
+                        ? AbilitySchema.parseCost(s.getConfigurationSection("replace_cost")) : null,
+                AbilitySchema.parseEffects(s.getMapList("add_on_land")));
     }
 
     /** Section 7.4: {@code recast: { ability, from_ticks, window_ticks }}, all three required. Null when absent. */

@@ -309,3 +309,67 @@ comma (maxHealth follows it).
 `reconcile`'s seed check at line 76, not `grant`'s), so its reds were discarded; at `grant`'s line the suite stayed
 **GREEN**, because the row was HOLLOW: an unseeded player also has max 0, so the cap answered `(0, 0)` either way. The
 row was restaged with the profile still loading (max 30, unseeded) and then reddened as above.
+
+## 6. U5: Thrash, and U6: the Undead Melee cell (PR F)
+
+**Ben:** "For Sunder, Changes the cost to 20 souls and lands with a mini explosion dealing 200 Damage"; "8. Thrash";
+"9. On Top".
+
+### READ: what aspects could and could not do
+
+- **Could** (`AspectField`, `AspectApplication`): move the target's own numbers (`cooldown_ticks`, `cost` AMOUNT,
+  `damage.amount`, `heal.amount`, `knockback.strength`, `burst.radius`, `area.radius`, `area.duration_ticks`,
+  `status.duration_ticks`), append to `on_hit` (`add_on_hit`; `fragment_ember_cache` appends an `on_hit` as a behaviour
+  fragment), append cast visuals (`add_on_cast`), grant a recast.
+- **Could not:** change a cost's RESOURCE (`COST` rebuilt `new ResourceCost(cost.resourceId(), ...)`), or touch a dash's
+  `on_land` (the rewriter walks `on_hit` only; `base.cast()` was passed through untouched).
+
+### Built: two DECLARED aspect fields, no case on "thrash" or "sunder"
+
+- **`replace_cost:`** (a cost block in the abilities' grammar): the target's cost REPLACED, resource and amount.
+  Refused: `all` (only a consumed burst reads N); beside a `cost` modify in one aspect; two aspects replacing one
+  target's cost together (the loader's pair check).
+- **`add_on_land:`** (an effect list): appended to a DASH's `on_land`, AFTER its own (Ben: "On Top"). Refused at load on
+  a target that is not a dash ("add_on_land matches nothing"). The validator walks it as it walks `add_on_hit`.
+- **Thrash** (`aspects/thrash.yml`): `replace_cost: {souls, 20}`, `add_on_land: [burst 3.0 {damage 200 undead},
+  visual thrash_burst]`. The landing detonates with the cast's frozen `Caster` (READ, `CastExecutor.slam`: "the source
+  Caster is the one frozen at cast"), so the 200 is ordinary ability damage with the cast's ONE crit roll, through the
+  burst path (so U1 spares a passive body). **Radius 3.0: SEAT PLACEHOLDER, OPEN FOR BEN.**
+- **The Build screen shows the changed cost** (READ, `AspectLore.lines` on the DERIVED definition): `Cost: 20 souls (30)`;
+  the aspect's own icon gains `Cost becomes 20 souls` and `Adds 2 effect(s) on landing` (SEAT PLACEHOLDER wording, the
+  existing lines' form).
+- **READ: an aspect may target a class-wide ability, from one cell only.** `PoolLoader` refuses an aspect whose target
+  is not in the cell's MERGED pool (own actives plus the class file's); Sunder is merged into every melee cell, and the
+  aspect list is per cell, so only `melee_undead.yml`, which lists Thrash, offers it.
+
+### U6: `builds/melee_undead.yml`
+
+Class melee, element undead, `<dark_green>Undead Melee</dark_green>` (SEAT PLACEHOLDER colour); ultimates [harvester];
+actives [hunger] + sunder (class-wide); fragments the shared five + `fragment_soul_vessel` + `fragment_reaper`; aspects
+[thrash]; default ultimate harvester, actives [sunder, hunger]. **Default fragments and aspects: none, as the Fire
+cells** (READ: no cell's `default:` names any; `PoolLoader` reads only `ultimate` and `actives` there).
+
+- **READ: one aspect and seven fragments load and show.** `BuildRules.fragmentChoices` / `aspectChoices` filter the
+  offered list by what is held elsewhere and count nothing; the picker has 28 option slots
+  (`BuildMenuLayout.OPTION_SLOTS`). With Thrash held, the second aspect slot offers nothing (fillers). No STOP.
+- **Ben will see** Melee offering two elements in the Nexus (`BuildRules.elementsFor`: fire and undead), and only the
+  Undead Melee offering Soul Vessel, Reaper and Thrash. The Fire cells are untouched.
+
+### Tests and mutations
+
+`ThrashTest` (core, 9): the derived Sunder costs 20 souls and lands both bursts, its own first; without Thrash, its own;
+refused at 19 souls with no mana spent; at 25 it spends 20 souls and no mana; without Thrash 30 mana and no souls; the
+landing deals 20 x 2 and 200 x 2 with the cast's crit, sparing a passive body; the refusals; the Build screen's
+`20 souls (30)`. `ThrashContentTest` (paper): the shipped aspect survives the shipped pools and carries Ben's words.
+`PoolLoaderTest.theUndeadMeleeCellAsShipped`, and its shipped-cells pin renamed `exactlyTheShippedCellsShip` (FOUR
+cells; it went red at four, as written). `AspectLoaderTest`'s shipped-aspects pin: seven, Thrash's markers.
+
+| id | the change | red |
+|---|---|---|
+| `MUTU5A` | the replacement not applied | `Changes the cost to 20 souls ==> expected: <...souls, 20.0...> but was: <...mana, 30.0...>` (and two more rows) |
+| `MUTU5B` | the on_land append dropped | `"On Top": Sunder's own, unchanged, first` and `expected: <9560.0> but was: <9960.0>` |
+| `MUTU5C` | the loader drops `replace_cost` | `ThrashContentTest: expected: <...souls...> but was: <null>` |
+| `MUTU5D` | the non-dash refusal `if (false)` | `[] ==> expected: <1> but was: <0>` |
+| `MUTU6A` | `fragment_reaper` removed from the cell | `theUndeadMeleeCellAsShipped: expected: <[..., fragment_reaper]>` |
+
+Each: needle 1 site, marker 1, original 0, 1 line against the pristine copy, restored `cmp` identical.

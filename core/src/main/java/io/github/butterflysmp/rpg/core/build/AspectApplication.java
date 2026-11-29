@@ -112,7 +112,23 @@ public final class AspectApplication {
         }
         // 3. The behaviour fragments' appends, LAST, in fragment-slot order (section 7.3).
         for (FragmentDefinition fragment : myFragments) onHit.addAll(fragment.addOnHit());
-        return new AbilityDefinition(base.id(), base.displayName(), base.element(), cooldown, cost, base.cast(),
+
+        // 4. U5 (the seat, 2026-11-29; Thrash): a REPLACED cost (resource and amount), and effects APPENDED to a dash's
+        // on_land, after its own (Ben: "On Top"). Two aspects replacing one cost, or an on_land append on a cast that is
+        // not a dash, are refused at load (refusals); here the last replacement wins and a non-dash is left alone.
+        for (AspectDefinition aspect : mine) {
+            if (aspect.replaceCost() != null) cost = aspect.replaceCost();
+        }
+        CastSpec cast = base.cast();
+        List<EffectSpec> landAppends = new ArrayList<>();
+        for (AspectDefinition aspect : mine) landAppends.addAll(aspect.addOnLand());
+        if (!landAppends.isEmpty() && cast instanceof CastSpec.Dash dash) {
+            List<EffectSpec> onLand = new ArrayList<>(dash.onLand());
+            onLand.addAll(landAppends);
+            cast = new CastSpec.Dash(dash.distance(), dash.speed(), dash.lift(), dash.direction(), dash.safeLanding(),
+                    onLand);
+        }
+        return new AbilityDefinition(base.id(), base.displayName(), base.element(), cooldown, cost, cast,
                 onHit, base.description(), onCast);
     }
 
@@ -161,6 +177,13 @@ public final class AspectApplication {
             }
         }
         for (String r : rewriter.refusals) refusals.add(who + r);
+        // U5: a replacement and an on_land append each need something to act on, and two replacements cannot both stand.
+        if (mine.stream().filter(a -> a.replaceCost() != null).count() > 1) {
+            refusals.add(who + "replace_cost is set by more than one aspect; only one can stand");
+        }
+        if (mine.stream().anyMatch(a -> !a.addOnLand().isEmpty()) && !(base.cast() instanceof CastSpec.Dash)) {
+            refusals.add(who + "add_on_land matches nothing -- the target is not a dash, so it never lands");
+        }
         return refusals;
     }
 

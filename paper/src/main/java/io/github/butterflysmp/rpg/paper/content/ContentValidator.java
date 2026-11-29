@@ -109,6 +109,10 @@ public final class ContentValidator {
             for (EffectSpec effect : aspect.addOnCast()) {
                 checkEffect(effect, "aspect '" + aspect.id() + "' add_on_cast", problems);
             }
+            // U5 (Thrash): an on_land append dangles a visual_id or element exactly as on_hit does.
+            for (EffectSpec effect : aspect.addOnLand()) {
+                checkEffect(effect, "aspect '" + aspect.id() + "' add_on_land", problems);
+            }
         }
         return problems;
     }

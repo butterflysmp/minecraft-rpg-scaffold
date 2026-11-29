@@ -222,7 +222,7 @@ class AspectLoaderTest {
     void theShippedAspectsLoadPassAndAreMarkedPlaceholders() throws IOException {
         File shipped = new File("src/main/resources/content/aspects");
         File[] files = shipped.listFiles((d, n) -> n.endsWith(".yml"));
-        assertTrue(files != null && files.length == 6, "six shipped aspects");
+        assertTrue(files != null && files.length == 7, "seven shipped aspects (U5, 2026-11-29: + thrash)");
         AspectRegistry parsed = new AspectLoader(log).loadAll(shipped);
         PoolRegistry pools = new PoolRegistry();
         pools.register(new PoolDefinition(new CellKey("ranger", "fire"), "Fire Ranger",
@@ -238,14 +238,21 @@ class AspectLoaderTest {
                 List.of("active_placeholder_melee_thrust", "active_placeholder_melee"),
                 new Loadout("ultimate_placeholder_melee", "active_placeholder_melee_thrust", "active_placeholder_melee"),
                 List.of(), List.of("keen_arc", "restless_quake")));
+        // U6: the Undead Melee, Sunder (class-wide) merged in, offering Thrash.
+        pools.register(new PoolDefinition(new CellKey("melee", "undead"), "Undead Melee", List.of("harvester"),
+                List.of("hunger", "sunder"), new Loadout("harvester", "sunder", "hunger"), List.of(), List.of("thrash")));
         AspectRegistry kept = checked(parsed, pools);
-        assertEquals(6, kept.size(), "every shipped aspect passes: " + warningText());
+        assertEquals(7, kept.size(), "every shipped aspect passes: " + warningText());
         assertFalse(warningText().contains("Refusing"), warningText());
         // Every shipped aspect is a placeholder EXCEPT updraft, which is RULED (rulings 28-30) and says so.
         for (File f : files) {
             String text = Files.readString(f.toPath());
             if (f.getName().equals("updraft.yml")) {
                 assertTrue(text.contains("ruling 29") && !text.contains("PLACEHOLDER"), f.getName());
+            } else if (f.getName().equals("thrash.yml")) {
+                // U5: the name, the cost and the 200 are BEN'S; the radius is the seat's placeholder, marked on one line.
+                assertTrue(text.contains("SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN") && text.contains("\"8. Thrash\""),
+                        f.getName());
             } else {
                 assertTrue(text.contains("# PLACEHOLDER -- Ben designs"), f.getName());
             }
