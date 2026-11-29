@@ -279,3 +279,46 @@ javadocs say since when. `ArmorDurabilityWiringTest`'s scanner list gains `SoulB
 
 1. The Max Souls stat line placed last among the bonus lines, in the souls colour.
 2. The two stale pool-size test names renamed rather than left asserting a number their names deny.
+
+## 3. THE SOUL KNIFE (`feat/soul-knife`, S7)
+
+`content/weapons/soul_knife.yml`, shaped as `bone_club.yml`: `display_name "Soul Knife"`, `class melee`, `element
+undead`, `rarity rare`, `material iron_sword` (BEN, all six); `attack_damage 71`, `attack_speed 0.6` (BEN); **no `sweep`
+key** (BEN: "No Sweep"); no tier, no recipe, no `craft_result` (BEN: loot only); in no loot table (the world loot pass is
+not built); `left_click` melee, `weapon_damage` element `undead`, reach 3.0 and arc 120 (the swords', SEAT PLACEHOLDER);
+**`soul_harvesting: 1`** (BEN), the declared field S3 reads, no special case on the id anywhere; flavor two lines, SEAT
+PLACEHOLDER (*"Thin, cold, and patient."* / *"What it cuts, it keeps."*). No guaranteed enchant. **Undead damage applies
+no status** (BEN): `undead.yml` authors no `applies_status` and gains none (asserted with an anchored needle and its
+control on `fire.yml`).
+
+**The tooltip** gains one line under Attack Speed: `+1 Soul Harvesting`, in the souls colour (`WeaponLoreLines
+.soulHarvestingLine`, the declared field, whole; no line for a weapon granting none). SEAT PLACEHOLDER.
+
+**The iron sword wears and can break**, and a broken knife harvests nothing (S3).
+
+### 3.1 — RECOUNTS
+
+| recount | before | after | command / control |
+|---|---|---|---|
+| shipped weapons | 27 | **28** | `ls paper/src/main/resources/content/weapons/*.yml \| wc -l` = 28; `BootCountLinesTest` (R0c's Loaded line), `UniqueSlotContentTest` (`weapons()`, `withElement`) |
+| gear definitions (Mint-on-craft line) | 61 | **62** | `Mint-on-craft: 42 indexed, 42 claiming, of 62 gear definitions` (no claim: 42 unchanged) |
+| shipped gear asked (`UniqueSlotContentTest`) | 69 | **70** | `MASTER_POOLS` gains `soul_knife=sharpness,unbreaking` (a melee pool; undead has no element enchant) |
+| `ChronosCooldownTableTest.everyShippedWeaponTrigger` | 31 rows | **32** | `soul_knife/left_click base=0 I=0 II=0 III=0 floor=0`: a melee swing stamps 0 |
+| T13 cases | 1854 | **1866** | sharpness 3 + unbreaking 3, x 2 scores = 12. **READ off the run's T13 line FIRST and then reconciled by that arithmetic: not a prediction.** `T13: 1866 cases (weapons 630, armor 1218, shields 18), 588 where the engine moves nothing` |
+| `golden-lore.txt` | 154 renderings | **156** | **PREDICTED +23 / −1** (an 11-line base block, an 11-line `soul_knife + sharpness 3` block, the footer modified) and **READ +23 / −1**; `REGENERATED` printed and `git status` shows the file modified |
+
+The edits to the four count-carrying test files: 11 predicted, 11 made.
+
+### 3.2 — MUTATIONS
+
+| # | mutation | reddened (first failing assertion) |
+|---|---|---|
+| MK1 | the loader never reads `soul_harvesting` | `SoulKnifeContentTest` x 2: "BEN: +1 Soul Harvesting ==> expected: <1.0> but was: <0.0>" |
+| MK2 | the tooltip line not added | `GoldenLoreTest`: "A shipped tooltip changed." |
+| MK3 | `undead.yml` gains `applies_status: scorch` (an INSERTION: the original text survives inside it, so "original left" is 1 by construction and the marker grep cannot speak; one line added) | `SoulKnifeContentTest.undeadDamageAppliesNoStatus`: "no applies_status key at column 0" |
+| MK4 | `soul_knife.yml` gains `sweep: 0.5` (an insertion, as MK3) | `SoulKnifeContentTest.itDoesNotSweep`: "expected: <0.0> but was: <0.5>" |
+
+### 3.3 — CC'S CALLS (this section)
+
+1. The flavor's two lines (SEAT PLACEHOLDER).
+2. The tooltip line's place (under Attack Speed and any crit line) and colour (the souls colour).

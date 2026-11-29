@@ -252,6 +252,17 @@
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- soul_knife
+   "Undead" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["71" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "+1 Soul Harvesting" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Thin, cold, and patient." color=#AAAAAA O=. B=. S=. U=. I=T
+   "What it cuts, it keeps." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Melee Weapon" color=#5555FF O=. B=. S=. U=. I=F
 -- stone_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1196,6 +1207,17 @@ armor.slotNoun(FEET) = Boots
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- soul_knife + sharpness 3
+   "Undead" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["81.65" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "+1 Soul Harvesting" color=#00AA00 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Thin, cold, and patient." color=#AAAAAA O=. B=. S=. U=. I=T
+   "What it cuts, it keeps." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Melee Weapon" color=#5555FF O=. B=. S=. U=. I=F
 -- stone_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1219,4 +1241,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 154 renderings ===
+=== 156 renderings ===

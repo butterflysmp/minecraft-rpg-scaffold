@@ -221,6 +221,16 @@ public final class WeaponLoreLines {
     }
 
     /**
+     * S7 (the seat, 2026-11-28): the soul harvesting a weapon grants while held, as its tooltip line, {@code "+1 Soul
+     * Harvesting"}, or "" for a weapon that grants none, and the caller drops the line. The declared field, whole, flat:
+     * the same number {@code HeldWeaponSouls} hands the stat. Wording SEAT PLACEHOLDER 2026-11-28, open for Ben.
+     */
+    public static String soulHarvestingLine(double soulHarvesting) {
+        if (soulHarvesting <= WeaponDefinition.NO_SOUL_HARVESTING) return "";
+        return "+" + Math.round(soulHarvesting) + " Soul Harvesting";
+    }
+
+    /**
      * How many payloads ONE PRESS of this cast delivers, or empty when there is no multiplier worth
      * printing.
      *

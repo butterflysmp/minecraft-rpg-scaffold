@@ -1,0 +1,45 @@
+# THE SOUL KNIFE (the seat's S7, 2026-11-28; docs/plans/PLAN-souls.md section 3). Ben, verbatim: "7. I'd like to build the
+# Soul Knife side by side with this work" / "2. The Soul Knife has +1 Soul Harvesting (Every kill grants 1 soul)" / asked
+# its damage, attack speed, rarity, look, sweep and whether it is loot only: "1. 71 2. 0.6 3. Rare 4. Iron Sword material
+# 5. No Sweep 6. yes".
+#
+# WHAT EACH KEY DOES HERE (shaped as bone_club.yml):
+#   attack_damage 71      BEN. Scaled by the gear score as a sword's is: 71 x score / 100.
+#   attack_speed 0.6      BEN. The wielder's attack-speed attribute while it is held.
+#   NO sweep key          BEN ("No Sweep"). Absent is 0, and the sweep rider cancels a sweep from a weapon whose share is 0.
+#   NO crit_chance        none stated.
+#   soul_harvesting 1     BEN. A DECLARED field, read by the soul-harvesting stat while this weapon is in the MAIN HAND and
+#                         not broken (HeldWeaponSouls); nothing anywhere special-cases this id. Every credited kill while
+#                         it is held grants floor(1) = 1 soul, capped at his max souls (0 unless Undead or Soul Bank).
+#   element undead        BEN ("element undead"). Undead damage applies NO status (BEN: "6. Undead doesn't have a status
+#                         effect, it's identity lies with souls"): undead.yml authors no applies_status, and gains none.
+#   NO craft_result       BEN ("yes", loot only): no tier, no recipe, no vanilla craft mints it.
+#   material iron_sword   BEN ("Iron Sword material"). It has durability, so it wears and can BREAK; a broken knife
+#                         harvests nothing (HeldWeaponSouls).
+#
+# OBTAINED: ONLY BY /rpg give until the world-loot pass. It is in NO loot table yet (the world loot pass is not built).
+#
+# Reach 3.0 and arc 120 are the swords' (SEAT PLACEHOLDER 2026-11-28, as bone_club). The flavor is a SEAT PLACEHOLDER
+# 2026-11-28, open for Ben. The tooltip's "+1 Soul Harvesting" line is a SEAT PLACEHOLDER 2026-11-28, open for Ben.
+
+id: soul_knife
+display_name: "Soul Knife"
+element: undead
+rarity: rare
+class: melee
+material: iron_sword
+attack_damage: 71
+attack_speed: 0.6
+soul_harvesting: 1
+flavor:
+  - "Thin, cold, and patient."       # SEAT PLACEHOLDER 2026-11-28
+  - "What it cuts, it keeps."        # SEAT PLACEHOLDER 2026-11-28
+triggers:
+  left_click:
+    cast:
+      type: melee
+      reach: 3.0          # SEAT PLACEHOLDER 2026-11-28: the swords'
+      arc_degrees: 120    # SEAT PLACEHOLDER 2026-11-28: the swords'
+    on_hit:
+      - type: weapon_damage
+        element: undead
