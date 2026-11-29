@@ -279,7 +279,7 @@ public final class EffectApplier {
             if (im.affects() == EffectSpec.Affects.MOBS ? side != MobHostility.Side.MOB : side == MobHostility.Side.MOB) {
                 continue;
             }
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, side, false, MobHostility.PvpPath.IMPLOSION)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, side, false, c.state().passive(), MobHostility.PvpPath.IMPLOSION)) continue;
             if (!im.shape().inReach(origin, c.state().position())) continue;   // the port may hand back a cube
             if (im.damage() != null) {
                 double share = im.shape().share(Math.sqrt(origin.distanceSquared(c.state().position())));
@@ -370,7 +370,7 @@ public final class EffectApplier {
     private void applyToNearby(List<EffectSpec.Targeted> effects, Caster caster,
                                Vec3 origin, double radius, MobHostility.PvpPath path) {
         applyToEach(effects, caster, world.combatantsNear(origin, radius).stream()
-                .filter(c -> MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, path)).toList(), origin);
+                .filter(c -> MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), path)).toList(), origin);
     }
 
     /**
@@ -415,7 +415,7 @@ public final class EffectApplier {
                                    Vec3 origin, double radius) {
         for (Combatant c : world.combatantsNear(origin, radius)) {
             if (c.id().equals(caster.id())) continue;
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, MobHostility.PvpPath.TRAVEL_END_BURST)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), MobHostility.PvpPath.TRAVEL_END_BURST)) continue;
             for (EffectSpec.Targeted t : effects) {
                 applyTargeted(t, caster, c, origin);
             }

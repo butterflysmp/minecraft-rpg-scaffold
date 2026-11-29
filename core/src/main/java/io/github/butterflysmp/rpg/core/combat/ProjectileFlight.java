@@ -240,7 +240,7 @@ public final class ProjectileFlight {
             // PvpPath.PROJECTILE, for PLAYER -> PLAYER: if Ben rules it spared, the shot ends on him, untargeted.
             Combatant body = hit.get().combatant();
             boolean admitted = body == null || io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER,
-                    body.state().side(), false, io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
+                    body.state().side(), false, body.state().passive(), io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
             onImpact.at(admitted ? body : null, hit.get().point());
             return;
         }
@@ -448,7 +448,7 @@ public final class ProjectileFlight {
         double bestDistanceSquared = Double.POSITIVE_INFINITY;
         for (Combatant candidate : world.combatantsNear(from, radius)) {
             if (candidate.id().equals(caster.id())) continue;
-            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false,
+            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false, candidate.state().passive(),
                     io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.HOMING_PICK)) continue;   // R2: the one table
             double distanceSquared = candidate.state().position().distanceSquared(from);
             if (distanceSquared >= bestDistanceSquared) continue;
@@ -518,7 +518,7 @@ public final class ProjectileFlight {
                     touch = FuseRules.Touch.BLOCK;
                     met = hit.get().point();
                 } else if (io.github.butterflysmp.rpg.core.mob.MobHostility.harms(
-                        io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false,
+                        io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, body.state().passive(),
                         io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.FUSED_BURST)) {
                     touch = FuseRules.Touch.MOB;
                     met = hit.get().point();

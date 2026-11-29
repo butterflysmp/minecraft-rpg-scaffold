@@ -41,7 +41,7 @@ public final class SweptLine {
         for (Combatant candidate : candidates) {
             CombatantSnapshot state = candidate.state();
             if (candidate.id().equals(excludeId)) continue;   // never the caster
-            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(attacker, state.side(), false,
+            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(attacker, state.side(), false, state.passive(),
                     io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.DASH_LINE)) continue;   // the one table
 
             Vec3 toCandidate = state.position().subtract(origin);

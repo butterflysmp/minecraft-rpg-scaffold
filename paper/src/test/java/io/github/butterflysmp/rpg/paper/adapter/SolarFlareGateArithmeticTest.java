@@ -212,10 +212,10 @@ class SolarFlareGateArithmeticTest {
 
     @Test
     void safety_theRingAndIgniteSpareHim_andTheRingRefusesHisWolf() {
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, MobHostility.PvpPath.PULSE));
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false, MobHostility.PvpPath.PULSE));
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false,
                 MobHostility.PvpPath.IGNITE_SPLASH));
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.SUMMON, false, MobHostility.PvpPath.PULSE));
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.SUMMON, false, false, MobHostility.PvpPath.PULSE));
     }
 
     // ---------------------------------------------------------------- SF1

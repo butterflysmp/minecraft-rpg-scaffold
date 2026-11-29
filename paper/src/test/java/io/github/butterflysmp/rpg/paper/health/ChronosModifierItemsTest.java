@@ -68,6 +68,6 @@ class ChronosModifierItemsTest {
     @Test
     void theSnapshotCarriesTheStat() throws IOException {
         List<String> c = code("adapter", "BukkitCombatant.java");
-        assertEquals(1, c.stream().filter(l -> l.contains("stats.cooldownReductionValue(entity.getUniqueId()));")).count());
+        assertEquals(1, c.stream().filter(l -> l.contains("stats.cooldownReductionValue(entity.getUniqueId()),")).count());
     }
 }
