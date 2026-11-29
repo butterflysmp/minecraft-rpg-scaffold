@@ -408,3 +408,125 @@ On `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (2026-11-29 00:11,
 7 `ABSENT`, 2 `ABSENT`, and of the controls `soul_bank.yml`'s `value_by_level` PRESENT (that file shipped then) and
 `SO1R:` ABSENT. **One figure was corrected while running it:** the prediction first read "11 lines"; the script prints
 13 (its two separator lines). This is a reading of jars on this machine; R0b proper is the deployed jar's.
+
+## THE BOOT OF d79366ad, 2026-11-29: READINGS (written after the boot; nothing above is edited)
+
+**The run FINISHED** (`SELFTEST RUN START souls-2 rows=10`, all ten rows `START` and `DONE`, `SELFTEST RUN FINISHED`).
+**Nine rows PASS; SO7R FAILS AS WRITTEN on its staged crit** (below). Ben's one answer: **"yes"**.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's approval of `d79366ad` (2026-11-29); Ben's own "ready".
+2. The nine heads on origin equal the seat's; CI on `d79366ad` `push=success pull_request=success`; `git status
+   --porcelain` empty; `HEAD` = `d79366addde6cb1aef77397479190c4ab698c65c`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-11-29-pre-souls-2`: `run\world files=193 copy=193`,
+   `run\plugins\Rpg files=201 copy=201`; his player `.dat` 5817 bytes; build file 775 bytes sha256 `ECE78D65EC2486CB…`;
+   accessory file 95 bytes `FF48C3A3E4FB4DD8…`; profile 340 bytes `E0344D2A2A11B286…`, `archetypeId=mage
+   elementId=fire`, **no `souls` key**.
+5. Saved difficulty `normal` before and after.
+6. `config line 12:   dev-pack-on-join: true`; `rpgfight exists: False`.
+7. "Booting now" sent in its own message; the boot ran on Ben's next message.
+8. Boot 00:39:58 as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; deployed
+   jar 00:40:43; `latest.log` first line 00:40:44; `Done (7.584s)` at 00:40:51.
+9. R0 read at 00:41:18 with 0 `joined the game` lines; "R0 passed" sent in its own message. **His first join: 00:45:27**,
+   after R0.
+10. After `/stop` (00:46:21; the clean-stop lines through `Awaiting termination of I/O pool`): `java.exe count: 0`.
+    **The console feeder was still running** (`tail.exe`, PID 32352, its command line naming `console.txt`): CC stopped
+    it (`Stop-Process`); then `feeders left: 0`, `java.exe count: 0`. Build file 775 bytes `ECE78D65EC2486CB…` and
+    accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4. **The profile now carries a `souls`
+    key: `souls: 0`** (354 bytes, `8179BE721227CF45…`; before: no key). **Equal by value** (absent reads 0); the key was
+    written because the run's `rpg souls set` and clamps went through the profile cache and the quit save carried it.
+
+### R0 — PASS
+
+- R0a `[Rpg] Build: d79366ad`.
+- R0b on the deployed jar (00:40:43): `GATE-souls-2-r0b.ps1` 7 PRESENT / 2 ABSENT / 2 PRESENT (13 lines);
+  `GATE-souls-r0b.ps1` 22 / 6 / 2 (32 lines).
+- R0c `Loaded 11 abilities, 52 visuals, 5 statuses, 7 elements, 31 enchants, …, 28 weapons, …`; `Mint-on-craft: 42
+  indexed, 42 claiming, of 62 gear definitions`; `WARN]: [Rpg]` 0 (control `INFO]: [Rpg] Loaded` 7); `Refusing`,
+  `Skipping`, `SEVERE`, `Exception` 0 each.
+- R0d one `[Rpg] Selftest: dev server, 614 scenarios across 66 gates [… souls, souls-2]`; `604 scenarios` 0, `65 gates` 0.
+- R0e `FIGHTWORLD sweep … folders=0`; `deleting` 0, `orphan` 0.
+- **R0f — PASS**, 0 players online, the table's 33 console lines fed in order: **the control alone failed to parse**
+  (`Expected double` / `x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`); the five `/rpg` rows each replied `Players only.`;
+  the 25 wrapped vanilla rows printed nothing (no parse error); `[Server] PARSECHECK BEGIN` and `[Server] PARSECHECK END`
+  both in the log. **Recorded, not predicted:** the two `say` lines were logged AFTER the other replies (a `say` goes
+  through the chat path); both present, so the positive control holds.
+- D2's lines: `CAPTURED … builds=[ranger/fire:…;melee/fire:…] souls=0` and `RESTORED … souls=0 … builds=[…]`, both fields
+  EQUAL; no `NOT-RESTORED`. (No `BUILDS restore write settled` line: no row picks a build, so nothing was rewritten; the
+  gate did not predict one.)
+
+### THE ROWS
+
+- **SO1R — PASS.** `REPLY "SOULS player=BaronVonYeetus current=0 max=0 harvesting=0 seeded=true"`; the sheet's last
+  line `  Crit Damage  2.00x`, no souls line; `HELDID … item=soul_knife`; `current=0 max=0 harvesting=1`; the sheet's
+  last line `☠ Soul Harvesting1` [dark_green, gray, dark_green]; `PROBE tag=k … customHP=5.000/5.000`; `PLAYERHIT …
+  source=soul_knife/left_click … element=undead sent=71.000 crit=false triggerScore=100`; **`SOULS gain
+  player=BaronVonYeetus victim=zombie harvesting=1 before=0 after=0 max=0 tick=5787`**; `current=0 max=0 harvesting=1`.
+  **Drop kills:** item `Killed Rotten Flesh`; orb `Killed Experience Orb`.
+- **SO2R — PASS.** Start `current=0 max=0`; chestplate I worn `ARMOR slot=CHEST item=iron_chestplate damage=0 max=240
+  broken=false`, `☠ Max Souls    10`, `max=10`; II `☠ Max Souls    20`, `max=20`; III `☠ Max Souls    30`, `max=30`; the
+  helmet at II beside it `ARMOR slot=HEAD item=iron_helmet damage=0 max=165 broken=false`, `☠ Max Souls    50`, `max=50`;
+  broken alone `1/240 uses left (damage 239) -- BROKEN`, `ARMOR … damage=239 max=240 broken=true`, no Max Souls line,
+  `max=0`; repaired `240/240 uses left (damage 0)`, `ARMOR … damage=0 … broken=false`, `max=30`. No `SOULS clamp` line.
+- **SO3R — PASS.** III worn, the knife: `current=0 max=30 harvesting=1`; `PROBE … customHP=5.000/5.000`; `PLAYERHIT …
+  sent=71.000 crit=false`; **`SOULS gain … harvesting=1 before=0 after=1 max=30 tick=5975`**; `current=1 max=30`. **Drop
+  kills:** item `Killed Rotten Flesh`; orb `Killed Experience Orb`. **ASK 1, verbatim: `answer="yes"`** to "Is there a
+  soul counter (a skull) at the end of your action bar, and does it read 1/30?". The piece off: **`SOULS clamp
+  player=BaronVonYeetus before=1 after=0 max=0 tick=6086`**; `current=0 max=0 harvesting=1`.
+- **SO4R — PASS.** III worn, the iron sword: `current=0 max=30 harvesting=0`; `PLAYERHIT … source=iron_sword/left_click …
+  element=kinetic sent=23.000 crit=false`; **`SOULS gain … harvesting=0 before=0 after=0 max=30 tick=6167`**;
+  `current=0 max=30`; the piece off: no `SOULS clamp` line. **Drop kills:** item `No entity was found` (that zombie
+  dropped no flesh); orb `Killed 2 entities`.
+- **SO5R — PASS.** I worn; `rpg souls set 9`: `current=9 max=10 harvesting=1`; first kill **`SOULS gain … before=9
+  after=10 max=10 tick=6255`**, `current=10 max=10`; second kill **`SOULS gain … before=10 after=10 max=10 tick=6317`**,
+  `current=10 max=10`; the piece off **`SOULS clamp … before=10 after=0 max=0 tick=6326`**. **Drop kills:** after the
+  first, item `No entity was found`, orb `Killed Experience Orb`; after the second, item `Killed Rotten Flesh`, orb
+  `Killed 2 entities`.
+- **SO6R — PASS.** III worn; `rpg souls set 25`: `current=25 max=30 harvesting=0`; III replaced by I in one command:
+  **ONE `SOULS clamp … before=25 after=10 max=10 tick=6366`**, `ARMOR slot=CHEST … broken=false`, `current=10 max=10`; off:
+  **`SOULS clamp … before=10 after=0 max=0 tick=6376`**, `current=0 max=0`.
+- **SO7R — FAIL AS WRITTEN (the staged crit); every other line as predicted.**
+  - **MISSED: the sheet read `  Crit Chance  15%`**, predicted `0%`. **The cause, READ in this boot's log:** `rpg
+    critchance -1` replied `Gave crit_chance_boost_TEMP (+-1.0 -> 0% crit rate)`, and in the same tick `ARRIVAL minted
+    player=BaronVonYeetus slot=0 material=golden_sword weapon=golden_sword wear=0 vanilla_enchants=0 score=100
+    via=slot-change`: **the fixture is a golden sword, and the arrival rule re-minted it as a plain `golden_sword`
+    weapon.** INFERRED: the re-mint replaced the fixture's crit tag, so the −1 never reached the stat. `HELDID …
+    item=soul_knife offhand=golden_sword`. **CC's staging defect, written for GATE-souls's SO7 and carried into SO7R;
+    no unit test exercises the arrival rule against the fixture.**
+  - **Read, as predicted:** the lore whole `"Undead" [dark_green]; "Gear Score: 100"; ""; "Melee Damage: 71"; "Attack
+    Speed: 0.6"; "+1 Soul Harvesting" [dark_green]; ""; "Thin, cold, and patient." italic; "What it cuts, it keeps."
+    italic; ""; "Rare Melee Weapon" [blue]`; the two probes before the swing equal (`customHP=1000.000/1000.000`
+    twice); **`PLAYERHIT … source=soul_knife/left_click … zombie element=undead sent=71.000 crit=false
+    triggerScore=100`**; the probe after `customHP=929.000/1000.000`; no `DOTTICK` and no `SCORCH` line; `t` removed
+    (`Killed Zombie`).
+  - **`crit=false` is NOT a reading of the staging**: the chance was 15%, so the hit missed the crit by the roll. The
+    71.000 is the sum's value with critMultiplier 1, which this hit happened to have.
+- **SO8R — PASS.** Lore whole `"Soul Bank III"; ""; "Gear Score: 100"; "Defense: 10"; "Max Souls: +30" [gray,
+  dark_green]; ""; "Set Bonus (4 pieces):"; "+100 Max Health"; ""; "Honest plate…" italic; ""; "Common Helmet"`; `  Slot 0:
+  [*soul_bank III]`; `  active: soul_bank III (+30 Max Souls)`; `Pool: growth, mana_bank, mana_battery, protection,
+  recovery, soul_bank, unbreaking`; `Unique pool: `; `Weapon pool: `; `ROLLSTATS iron_helmet element=none rolls=500
+  weaponPool=0 uniquePool=0 normalPool=7`; slots 0 and 1 `0=500`; slot 2 `1=77 2=169 3=200 4=54`, slot 3 `1=78 2=184
+  3=187 4=51`, all inside the bands; the odds line.
+- **RC1R — PASS.** Lore whole as predicted (`Health Regen: +3/5s` [gray, red]); `  Slot 0: [*recovery III]`; `  active:
+  recovery III (+3 Health Regen/5s)`; **`Pool: growth, mana_bank, mana_battery, protection, recovery, soul_bank,
+  unbreaking`**; `Unique pool: `; `Weapon pool: `; **`… normalPool=7`**; slots 0 and 1 `0=500`; slot 2 `1=90 2=175
+  3=179 4=56`, slot 3 `1=97 2=173 3=170 4=60`, inside the bands.
+- **CH1R — PASS.** Lore whole as predicted (`Cooldown Reduction: 30%` [gray, aqua]); `  Slot 0: [*chronos III]`; `  active:
+  chronos III (-30% Cooldowns)`; the seven-enchant `Pool:` line; `Weapon pool: chronos`; `ROLLSTATS iron_chestplate …
+  weaponPool=1 … normalPool=7`; slot 0 `0=0 1=500`; slot 1 `0=500`; slot 2 `1=82 2=215 3=166 4=37`, slot 3 `1=90 2=184
+  3=185 4=41`; the helmet control: the seven `Pool:` line, `Weapon pool: `, `weaponPool=0 … normalPool=7`, slot 0 `0=500`,
+  slot 2 `1=82 2=177 3=192 4=49`, slot 3 `1=86 2=204 3=167 4=43`. All inside the bands.
+
+### WHAT IT FOUND
+
+1. **THE CRIT FIXTURE DOES NOT SURVIVE ARRIVAL** (SO7R): a `crit_chance_boost_TEMP` is minted as a golden sword, and the
+   arrival rule re-mints a golden sword that enters his inventory as the `golden_sword` weapon, so the fixture's
+   bonus is lost (READ: the `ARRIVAL minted … material=golden_sword` line in the fixture's tick; the bonus's loss
+   INFERRED from the unchanged sheet). **Owed to the seat:** a staging that survives arrival, or the crit arm accepted
+   as a second reading as GATE-bone-club did; a row to re-read SO7R's 71.000 with the crit controlled.
+2. **The parse check worked as built**: the control failed, nothing else did, and the drop kills then ran on Ben's run
+   without an abort.
+3. **The console feeder outlives the server**: `booting.md` step 5a should name stopping it as an after-stop step (CC
+   stopped it here).
