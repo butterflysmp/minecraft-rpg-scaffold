@@ -70,8 +70,8 @@ SO1:
   - reset_charge: ""
   - wait: 5
   - cmd: "rpg souls"
-  - cmd: "kill @e[type=minecraft:item,distance=..8]"
-  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
+  - cmd: "kill @e[type=minecraft:experience_orb,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
 
 # SO2, SOUL BANK I, II, III, TWO PIECES, BROKEN: an iron chestplate at I, II and III worn in turn; then an iron helmet at II
 # beside it (the two sum); then the helmet off and the chestplate broken in the hand and worn (none); then repaired (30).
@@ -214,8 +214,8 @@ SO3:
   - reset_charge: ""
   - wait: 5
   - cmd: "rpg souls"
-  - cmd: "kill @e[type=minecraft:item,distance=..8]"
-  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
+  - cmd: "kill @e[type=minecraft:experience_orb,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
   - ask: "1 3600 Is there a soul counter (a skull) at the end of your action bar, and does it read 1/30? (yes / no / not sure)"
   - cmd: "item replace entity @s armor.chest with minecraft:air"
   - wait: 10
@@ -267,8 +267,8 @@ SO4:
   - reset_charge: ""
   - wait: 5
   - cmd: "rpg souls"
-  - cmd: "kill @e[type=minecraft:item,distance=..8]"
-  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
+  - cmd: "kill @e[type=minecraft:experience_orb,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
   - cmd: "item replace entity @s armor.chest with minecraft:air"
   - wait: 10
 
@@ -317,8 +317,8 @@ SO5:
   - reset_charge: ""
   - wait: 5
   - cmd: "rpg souls"
-  - cmd: "kill @e[type=minecraft:item,distance=..8]"
-  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
+  - cmd: "kill @e[type=minecraft:experience_orb,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
   - cmd: "kill @e[tag=selftest,distance=..64]"
   - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["m","selftest"],attributes:[{id:"minecraft:max_health",base:1.0}],Health:1.0f}'
   - wait: 40
@@ -329,8 +329,8 @@ SO5:
   - reset_charge: ""
   - wait: 5
   - cmd: "rpg souls"
-  - cmd: "kill @e[type=minecraft:item,distance=..8]"
-  - cmd: "kill @e[type=minecraft:experience_orb,distance=..8]"
+  - cmd: "kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
+  - cmd: "kill @e[type=minecraft:experience_orb,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]"
   - cmd: "item replace entity @s armor.chest with minecraft:air"
   - wait: 10
 
@@ -427,7 +427,7 @@ SO7:
   - reset_charge: ""
   - wait: 5
   - probe: t
-  - cmd: "kill @e[tag=t]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
   - cmd: "item replace entity @s weapon.offhand with minecraft:air"
 
 # SO8, SOUL BANK'S TOOLTIP WHOLE AND THE POOL OVER 500 ROLLS: Soul Bank III on an iron helmet in hand, the lore whole, the

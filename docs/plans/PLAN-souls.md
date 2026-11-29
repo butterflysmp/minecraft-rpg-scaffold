@@ -27,8 +27,16 @@ Which kills: **"4. Any mob you kill, no players and no summons"**. Kept on death
 The Soul Knife's damage, attack speed, rarity, look, sweep, loot only: **"1. 71 2. 0.6 3. Rare 4. Iron Sword material 5.
 No Sweep 6. yes"**.
 
-**NOT STATED by Ben:** whether a kill by his summon counts; what happens to souls above a fallen max; every wording,
-icon and colour. Each is a SEAT PLACEHOLDER, listed in section 5.
+**NOT STATED by Ben:** whether a kill by his summon counts; every wording, icon and colour. Each is a SEAT PLACEHOLDER,
+listed in `GATE-souls.md`'s OPEN FOR BEN. (This said "listed in section 5" until 2026-11-28: there is no section 5.)
+
+**RULED BY BEN, 2026-11-28, after the build (S2's placeholder is now his).** Asked whether souls above a fallen max are
+lost (A) or kept but hidden (B):
+
+> "A because keep inventory is on so you don't lose your armor when you die"
+
+So they are LOST, as built. The code comments that still call it a SEAT PLACEHOLDER (`SoulsTransition`, `soul_bank.yml`)
+are in #350 and #351, whose heads are frozen for review; they are OWED a one-line correction in the next code commit.
 
 ## 1. SOULS, THE RESOURCE (`feat/souls`, S1 TO S5, S8 TO S10)
 
@@ -62,7 +70,7 @@ A stat, `max_souls` (`HealthState.maxSouls`, base 0.0), built as the others: nam
   (absent, not 0) for every other element and for no element (BEN);
 - **every Soul Bank piece** (section 2; empty on this branch).
 
-**THE CLAMP (SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN).** `SoulsTransition.reconcile` converges both souls stats every
+**THE CLAMP (BEN'S RULING, 2026-11-28: "A because keep inventory is on so you don't lose your armor when you die"; it was a SEAT PLACEHOLDER when built).** `SoulsTransition.reconcile` converges both souls stats every
 pass (into locals: `ManaTransition`'s `||` trap) and, when the max changed, calls `ResourcePool.clampToCeiling`: if the
 STORED amount is above the new ceiling it WRITES the ceiling, once, and returns the change, which `SoulsService` traces
 as `SOULS clamp player= before= after= max= tick=`. **Why written, not left to the read:** rate 0 makes the read
@@ -339,3 +347,13 @@ chance.
 
 **Its mutation, MG1:** the floor put back to 0.0 reddened `SoulsGateCommandTest.theCritChanceFixtureAcceptsMinusOne`
 (marker 1, original 0, delta 1, restored by `cp`, markers left 0).
+
+**THE SEAT'S REVIEW, 2026-11-28, one defect fixed in place (the gate had never been approved):**
+- **D1:** the ten drop kills were spheres of 8 from F (`distance=..8`), reaching outside the pad's cleanup box; now each is
+  the volume `x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4` (x −0.5 .. 5.5, dy 0 .. 4, z −1.5 .. 3.5 from F), inside the box. The row-start
+  CLEAN could not do it instead (READ: it removes selftest-tagged entities only; the item clear is the pad step's, once per
+  setup, and takes no orbs).
+- **D2:** SO7's `kill @e[tag=t]` is `kill @e[tag=selftest,distance=..64]`, the other rows' form.
+- **D3:** a new lint rule, `UNBOUNDED_KILL`, with `UnboundedKillLintTest`; it flags one other gate, `summoner` (SM8C),
+  frozen and OWED. Mutations: **MU1** (the rule off) reddened the shipped-gate scan and the unit case; **MU2** (the D1 gate
+  put back from 811d5fef, as a probe) reddened `SoulsGateCommandTest`'s lint row, naming both kills.

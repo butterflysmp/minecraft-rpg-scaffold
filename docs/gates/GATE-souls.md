@@ -35,7 +35,7 @@ per row, 2026-11-28), about half a minute, with each row's CLEAN about half a mi
 - **Every mob is a frozen zombie it summons itself**: six `summon zombie ~2 ~ ~0 {NoAI:1b, ... Tags:[..., "selftest"]}`
   (asserted, all six), two blocks east of him. **A NoAI mob runs no goals, so it never attacks** (the same staging, and
   the same reading, as `GATE-bone-club.md`'s SAFETY: "NO row deals him damage"). At night (18000) none burns; a burning
-  zombie would not damage him either. No zombie lives past its row (each kill row kills it; SO7 `kill`s its own).
+  zombie would not damage him either. No zombie lives past its row (each kill row kills it; SO7 removes its own with `kill @e[tag=selftest,distance=..64]`, the other rows' form: D2, 2026-11-28).
 - **No S-1 term to execute**: no dealer prices damage to him. S-3 has no dealer's score to seed.
 - **THE SUM: smolder-3 0.000 + solar-flare-3 0.000 + recovery-chronos 8.000 + souls 0.000 = 8.000, at or under 20.000**
   (`SoulsGateArithmeticTest.safety_theWholeCommand`; recovery-chronos's 8.000 is its RC3 wound, EXECUTED in its own file).
@@ -103,7 +103,7 @@ stated in R0 with how it was recounted.
 | him, every row | F (0, 0), block-centred, facing east (yaw −90, pitch 0) where a row swings | yes |
 | every zombie (`k`, `m`, `t`) | F + (2, 0), its feet at his feet's height | yes |
 | a swing's reach | the knife's and the sword's melee, 3.0 blocks, arc 120: the zombie at 2 | yes |
-| a dead zombie's drops (an item, an orb) | at F + (2, 0); each removed by the row (`kill @e[type=item|experience_orb,distance=..8]`) | yes |
+| a dead zombie's drops (an item, an orb) | at F + (2, 0); each removed by the row with a BOUNDED volume, `x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4` from his feet at F: x −0.5 .. 5.5, dy 0 .. 4 (floor to four above), z −1.5 .. 3.5 (the selector's box is its corner plus d + 1 on each axis) | yes: inside the pad's cleanup box x −3 .. 46, z −14 .. 14, dy −1 .. 16 (the seat's D1) |
 
 No row moves him otherwise; no row places a block.
 
@@ -291,6 +291,13 @@ and the loop re-seeds his pool from it on its next pass, against the max his res
   `SummonBlowsTest`, the wiring). OWED to the next gate that stages a summon kill.
 - **A kill that finishes after the knife is put away, a Scorch burn's kill:** not staged (PLAN-souls.md S4's consequence).
 
+- **THE LINT THAT NOW HOLDS D1 (the seat's D3, 2026-11-28): `UNBOUNDED_KILL`.** After a pad step, a `kill @e[...]` that
+  names a `type=` with no `tag=` and no volume (`dx=`/`dy=`/`dz=`) is a finding (`ScenarioLint.unboundedKill`,
+  `UnboundedKillLintTest`). The lint did not catch D1 before it. Run over every shipped gate it flags ONE other:
+  **`summoner#SM8C`, `kill @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest]`**, frozen, listed by name in
+  `KILL_RULE_PREDATES` and OWED to the seat's ruling. The setups' `tag=!selftest` mob sweeps at `distance=..64` carry a
+  tag and are not this rule's (they too reach past the pad's box: a question for the seat, not built here).
+
 ## CC'S CALLS (this gate's)
 
 1. **Kill zombies of `max_health 1.0` (5 custom health)** so any weapon's one hit kills, crit or not, and the iron-sword
@@ -300,11 +307,10 @@ and the loop re-seeds his pool from it on its next pass, against the max his res
 3. **The ask placed after SO3's kill and before the piece comes off**, so the counter he is asked about is on his bar
    while he answers.
 4. **SO6 swaps III for I in ONE `item replace`**, so the max falls 30 to 10 without passing through 0.
-5. **Each kill row removes the dead zombie's item and orb** (`kill @e[type=minecraft:item|experience_orb,distance=..8]`).
+5. **Each kill row removes the dead zombie's item and orb inside a volume bounded to the pad's box** (`x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4`, the coordinate table). **CORRECTED 2026-11-28 (the seat's D1):** the first form was a sphere of 8 from F (`distance=..8`), which reaches x −8 and 8 below the floor, outside the pad's box. The row-start CLEAN cannot do it instead (READ, `SelfTestRun`): it removes selftest-TAGGED entities only (`SelfTestStaging.removedAtRowStart`), and the dropped-item clear (`clearDroppedItems`) is the PAD step's own, once per setup, and takes items, never orbs. **An orb may reach him before it is removed** (an orb is drawn to a player within a few blocks, and the zombie dies two blocks away): his XP is restored by the run's snapshot and every row sets his level, so it changes no reading.
 
 ## OPEN FOR BEN (every placeholder in this stack, in one list)
 
-- **What happens to souls above a fallen max:** lowered to the max and LOST (the old game's rule; SEAT PLACEHOLDER).
 - **A kill by his summon: does NOT count** (SEAT PLACEHOLDER); and the edge it leaves: a status his summon applied that
   later kills is credited through the status and DOES count (PLAN-souls.md S4).
 - **Soul Bank's icon** (`soul_lantern`), **its stat line** (`Max Souls: +30`) and **its effect suffix** (`(+30 Max

@@ -109,7 +109,57 @@ final class ScenarioLint {
          * before it in the row. Applied to every gate but the ones it found when it was written
          * ({@link #VIEW_RULE_PREDATES}, frozen readings), so no new gate can ship without it.
          */
-        VIEW_UNSET
+        VIEW_UNSET,
+        /**
+         * THE SEAT'S D3 (2026-11-28, GATE-souls's review: "every cleanup is bounded to the pad's box"): after a {@code pad:}
+         * step, a {@code kill @e[...]} that names an entity {@code type=} and carries NO {@code tag=} and NO volume
+         * ({@code dx=}/{@code dy=}/{@code dz=}) is a finding: a distance sphere from his feet reaches past the pad's box
+         * (8 from F reaches x -8 and 8 below the floor), so it can remove what is not the row's. A selector with any
+         * {@code tag=} (the setups' {@code tag=!selftest} mob sweeps, a row's {@code tag=selftest}) is NOT this rule's: it
+         * names whose entities it means. Applied to every gate but the ones it found when it was written
+         * ({@link #KILL_RULE_PREDATES}, frozen readings).
+         */
+        UNBOUNDED_KILL
+    }
+
+    /**
+     * D3: THE GATES UNBOUNDED_KILL FOUND WHEN IT WAS WRITTEN (2026-11-28), by name; frozen, not re-staged here, OWED to the
+     * seat's ruling. Edited by NOBODY but a ruling. Pinned, with its count, by {@code UnboundedKillLintTest}.
+     */
+    static final java.util.Set<String> KILL_RULE_PREDATES = java.util.Set.of("summoner");
+
+    /** D3: a {@code kill @e[...]} selector's inside, or null for any other command. */
+    private static final Pattern KILL_SELECTOR = Pattern.compile("^kill @e\\[(.*)]$");
+
+    /** D3: an untagged, volume-less kill of an entity type: the shape UNBOUNDED_KILL flags. */
+    static boolean unboundedKill(String command) {
+        var m = KILL_SELECTOR.matcher(command.trim());
+        if (!m.find()) return false;
+        String sel = m.group(1);
+        return sel.contains("type=") && !sel.contains("tag=")
+                && !sel.contains("dx=") && !sel.contains("dy=") && !sel.contains("dz=");
+    }
+
+    /** UNBOUNDED_KILL over one gate: every such kill after its setup's pad step (and in every row of a pad gate). */
+    static void unboundedKills(String gate, List<Scenario> scenarios, List<Finding> out) {
+        if (KILL_RULE_PREDATES.contains(gate)) return;
+        unboundedKillsIgnoringPredates(gate, scenarios, out);
+    }
+
+    /** The rule itself, for any gate (the predating list's own test runs it on every gate). */
+    static void unboundedKillsIgnoringPredates(String gate, List<Scenario> scenarios, List<Finding> out) {
+        boolean padSeen = false;
+        for (Scenario s : scenarios) {
+            boolean setup = s.row().equals(Scenario.SETUP);
+            for (Scenario.Step st : s.steps()) {
+                if (st.verb() == Scenario.Verb.PAD) padSeen = true;
+                if (!padSeen || (setup && st.verb() == Scenario.Verb.PAD)) continue;
+                if (st.verb() == Scenario.Verb.CMD && unboundedKill(st.arg())) {
+                    out.add(new Finding(gate, s.row(), Rule.UNBOUNDED_KILL, "'" + st.arg().trim()
+                            + "' kills an entity type with no tag and no volume: bound it inside the pad's box"));
+                }
+            }
+        }
     }
 
     /** X6 (b): a view-setting step at most this many ticks before an act that reads his look (the seat's "two ticks"). */
@@ -410,6 +460,7 @@ final class ScenarioLint {
         accessoryArmedAtClear(gate, scenarios, out);
         padFirst(gate, scenarios, out);
         viewSet(gate, scenarios, out);
+        unboundedKills(gate, scenarios, out);
         return List.copyOf(out);
     }
 
