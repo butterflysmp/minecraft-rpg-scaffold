@@ -707,6 +707,15 @@ So:
   worded by the seat, 2026-11-24. The instance and the READ of the server's three phases: `PLAN-enchant-columns.md`
   section 19.)*
 
+  > **CORRECTED 2026-11-29 (the seat's K1): A SWING'S CAST LANDS ONE TICK AFTER THE PRESS; A RIGHT-CLICK'S LANDS IN THE
+  > PRESS'S TICK.** `GATE-undead-melee.md`'s CLOCK said *"a `probe_mana` in the same tick as the press reads the spend
+  > exactly"*. READ on the boot of `1f93b036`: true for `use: right_click` (UM3: `MANA 100 -> 60` and `COOLDOWN start`
+  > all at tick 1903) and FALSE for `swing` (UM4: `DRIVE swing` and both `MANA` lines at T, `COOLDOWN start` at T + 1),
+  > so UM4's two "MANA equal" readings were hollow in TIME. **A resource reading after a swing waits at least 1 tick**;
+  > `ScenarioLint`'s `READ_IN_SWING_TICK` enforces it on every gate but the one it found (`undead-melee`, frozen, OWED
+  > its re-read: `GATE-revenant-repeater.md` UM4R). **And a mana reading a tick later carries regeneration** (0.05 a
+  > tick, `RpgPlugin.MANA_PER_TICK`): predict the figure executed, not "30 less".
+
 - **A MEASUREMENT OUTLIVES ITS FIXTURE, BUT ONLY IF THE RECORD SAYS THE FIXTURE IS GONE.** Deleting
   the thing a reading was taken on does not falsify the reading — it makes the reading
   **unverifiable, and indistinguishable from a stale one.** Restate the reading before removing its
