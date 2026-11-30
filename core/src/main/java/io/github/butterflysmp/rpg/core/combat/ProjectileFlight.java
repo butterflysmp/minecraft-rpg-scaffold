@@ -241,6 +241,15 @@ public final class ProjectileFlight {
             Combatant body = hit.get().combatant();
             boolean admitted = body == null || io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER,
                     body.state().side(), false, body.state().passive(), io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
+            // H3's trace (2026-11-29): one line on every HOMING hit, read off the struck body's snapshot (captured by
+            // castRay on this tick). hitY is the RayHit's point: where this tick's segment ENTERS the body's box (READ,
+            // PaperCombatWorld.castRay: RayTraceResult.getHitPosition, RAY_SIZE 0). Under mobtrace only (traceNamed).
+            if (seek != null && admitted && body != null) {
+                CombatantSnapshot s = body.state();
+                double hitY = hit.get().point().y();
+                world.traceNamed(caster.id(), body.id(), (shooter, victim, tick) -> homingHitLine(shooter, victim,
+                        s.bodyAimPoint().y(), s.position().y(), s.bodyHeight(), hitY, tick));
+            }
             onImpact.at(admitted ? body : null, hit.get().point());
             return;
         }
@@ -305,6 +314,11 @@ public final class ProjectileFlight {
         //   the other     the bolt is aimed, then gravity droops it every tick, so it chronically
         //                 undershoots a target it is looking straight at -- a homing arrow that
         //                 always lands at the feet.
+        //
+        // AND UNTIL H1 (2026-11-29) IT LANDED AT THE FEET ANYWAY, BY THE OTHER ROUTE: the order above was
+        // right, and the point steered AT was the target's position(), which is its FEET. Ben: "They are
+        // home to the feet of the target and it doesn't look good." The order was never the fix for that;
+        // the aim point is (steer, below: bodyAimPoint).
         Vec3 nextVelocity = steer(world, caster, spawn, next,
                 velocity.add(new Vec3(0, -gravity, 0)), seek);
         world.schedule(next, 1, () ->
@@ -373,7 +387,9 @@ public final class ProjectileFlight {
         Combatant target = nearestMob(world, caster, from, seek.searchRadius());
         if (target == null) return velocity;                     // nothing to chase: §3.3, it falls
 
-        Vec3 toTarget = target.state().position().subtract(from).normalize();
+        // H1: toward the BODY AIM POINT (the middle of the body), never its position (the feet). Only the DIRECTION
+        // moves: which body is chosen is nearestMob's, still measured to the feet (H2).
+        Vec3 toTarget = target.state().bodyAimPoint().subtract(from).normalize();
         if (toTarget.equals(Vec3.ZERO)) return velocity;         // sitting on top of it; no direction
 
         double speed = velocity.length();
@@ -460,6 +476,16 @@ public final class ProjectileFlight {
             best = candidate;
         }
         return best;
+    }
+
+    /**
+     * H3's trace line, pinned by {@code HomingAimPointTest}: {@code HOMING hit shooter= victim= aimY= feetY= height=
+     * hitY= tick=}. Heights to three places; a height the snapshot does not carry prints {@code NaN}.
+     */
+    public static String homingHitLine(String shooter, String victim, double aimY, double feetY, double height,
+                                       double hitY, long tick) {
+        return String.format(java.util.Locale.ROOT, "HOMING hit shooter=%s victim=%s aimY=%.3f feetY=%.3f height=%.3f hitY=%.3f tick=%d",
+                shooter, victim, aimY, feetY, height, hitY, tick);
     }
 
     /** Where a fused chunk went off, and why ({@code fuse} or {@code touch}). */

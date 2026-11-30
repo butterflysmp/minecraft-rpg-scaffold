@@ -149,6 +149,36 @@ public final class FakeWorld implements CombatWorld {
      */
     public boolean surfaceHits = false;
 
+    /**
+     * When true (H1, 2026-11-29), {@link #castRay} models every body as the SERVER does: its bounding BOX, {@code width}
+     * wide on x and z about its feet and {@code height} tall from them, met by the segment (a slab test), and the hit
+     * point is where the segment ENTERS the box (READ: {@code PaperCombatWorld.castRay} reports
+     * {@code RayTraceResult.getHitPosition} of a trace with {@code RAY_SIZE} 0, the exact box). Off by default: the
+     * sphere at the feet every row before it assumes. Walls and the chunk-column filter are the same in both modes.
+     */
+    public boolean boxHits = false;
+
+    /** Where the segment from {@code from} along unit {@code direction}, {@code length} long, enters the dummy's box. */
+    private static double boxEntry(Dummy d, Vec3 from, Vec3 direction, double length) {
+        double half = d.width / 2;
+        double[] lo = {d.position().x() - half, d.position().y(), d.position().z() - half};
+        double[] hi = {d.position().x() + half, d.position().y() + d.height, d.position().z() + half};
+        double[] o = {from.x(), from.y(), from.z()};
+        double[] v = {direction.x(), direction.y(), direction.z()};
+        double enter = 0, exit = length;
+        for (int axis = 0; axis < 3; axis++) {
+            if (v[axis] == 0) {
+                if (o[axis] < lo[axis] || o[axis] > hi[axis]) return Double.NaN;
+                continue;
+            }
+            double t1 = (lo[axis] - o[axis]) / v[axis];
+            double t2 = (hi[axis] - o[axis]) / v[axis];
+            enter = Math.max(enter, Math.min(t1, t2));
+            exit = Math.min(exit, Math.max(t1, t2));
+        }
+        return enter <= exit ? enter : Double.NaN;
+    }
+
     @Override public Collection<Combatant> combatantsNear(Vec3 center, double radius) {
         double r2 = radius * radius;
         return entities.stream()
@@ -222,6 +252,16 @@ public final class FakeWorld implements CombatWorld {
             if (io.github.butterflysmp.rpg.core.mob.MobHostility.refusedSummonCell(attacker, candidate.side())) continue;
             if (!visibleColumns.contains(columnKey(candidate.position()))) continue;
 
+            if (boxHits) {
+                double enter = boxEntry(candidate, from, direction, length);
+                if (Double.isNaN(enter)) continue;                  // the segment misses the box
+                if (enter < nearestDistance) {
+                    nearestDistance = enter;
+                    nearest = candidate;
+                }
+                continue;
+            }
+
             Vec3 toCandidate = candidate.position().subtract(from);
             double projected = toCandidate.dot(direction);       // distance along the ray
             if (projected < 0 || projected > length) continue;   // behind us, or past the end
@@ -241,6 +281,7 @@ public final class FakeWorld implements CombatWorld {
             return Optional.of(RayHit.ofBlock(from.add(direction.scale(wallAt))));
         }
         if (nearest == null) return Optional.empty();
+        if (boxHits) return Optional.of(RayHit.ofCombatant(from.add(direction.scale(nearestDistance)), pair(nearest)));
         if (surfaceHits) {
             // Where the segment first comes within hitRadius of the body's centre: a point ON its surface, as the
             // server's box trace reports, never the body's own position.
@@ -1032,6 +1073,14 @@ public final class FakeWorld implements CombatWorld {
         public double height = 1.95;
 
         /**
+         * The BODY HEIGHT this dummy's snapshot carries (H1, 2026-11-29): what {@code bodyAimPoint} reads. NaN by default,
+         * so the aim point is the FEET and every row written before H1 steers where it always did: this fixture's default
+         * {@link FakeWorld#castRay} models a body as a sphere AT ITS FEET, and an aim lifted off it would be a fixture
+         * miss, not a finding. A row about the aim sets it (usually to {@link #height}) and turns on {@code boxHits}.
+         */
+        public double bodyHeight = Double.NaN;
+
+        /**
          * Which way this dummy is LOOKING -- the direction half of {@link FakeWorld#aimOf}.
          *
          * <p>Defaults to +X, the same direction {@code CastExecutorTest.FORWARD} aims, so every
@@ -1053,7 +1102,8 @@ public final class FakeWorld implements CombatWorld {
 
         public CombatantSnapshot snapshot() {
             return new CombatantSnapshot(id, pos, eyeHeight, health > 0, side(), attackSpeed, attackDamage,
-                    classDamageBonus, enchantDamagePercent, critMultiplier, levelDamageBonus, 0.0, passive, maxHealth);
+                    classDamageBonus, enchantDamagePercent, critMultiplier, levelDamageBonus, 0.0, passive, maxHealth,
+                    bodyHeight);
         }
 
         /**
