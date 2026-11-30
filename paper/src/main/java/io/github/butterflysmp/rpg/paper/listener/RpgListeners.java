@@ -2479,6 +2479,25 @@ public final class RpgListeners implements Listener {
                 io.github.butterflysmp.rpg.core.accessory.AccessoryRefusals.SHELF, NamedTextColor.RED));
     }
 
+    /**
+     * N2 (the seat, 2026-11-30): A SMITHING TABLE NEVER SPENDS ONE OF OUR ACCESSORIES. READ: lapis lazuli is in
+     * {@code trim_materials}, the addition every armor-trim recipe takes, so a Mana Necklace in the addition slot beside a
+     * trim template and a plain armor piece would be consumed as lapis. {@link #onPrepareSmithing} (HIGH) acts only on a
+     * minted WEAPON base and leaves a plain base to vanilla, so this runs AFTER it (HIGHEST) and empties the result when any
+     * input is an accessory: nothing can be taken and nothing is spent. Silent, as the crafting guards are. A plain lapis
+     * still trims. See {@code AccessoryVanillaUses}.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onAccessorySmithing(org.bukkit.event.inventory.PrepareSmithingEvent event) {
+        org.bukkit.inventory.SmithingInventory inv = event.getInventory();
+        if (io.github.butterflysmp.rpg.paper.accessory.AccessoryVanillaUses.refusesSmithing(
+                io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(inv.getInputTemplate(), adapters.keys()),
+                io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(inv.getInputEquipment(), adapters.keys()),
+                io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(inv.getInputMineral(), adapters.keys()))) {
+            event.setResult(null);
+        }
+    }
+
     /** H12: nor does a hopper (or a hopper minecart) move one into a chiseled bookshelf. A plain book still moves. */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onAccessoryHoppered(org.bukkit.event.inventory.InventoryMoveItemEvent event) {

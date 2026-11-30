@@ -62,7 +62,41 @@
   CRIT_CHANCE is a main-hand read in percent points; DEFENSE composes into the piece; MAX_SOULS is refused on accessories;
   the rest have no accessory stat or are behaviours.
 
+## N1, THE MANA NECKLACE (`feat/mana-necklace`)
+
+`content/accessories/mana_necklace.yml`: "Mana Necklace", common, `lapis_lazuli`, universal, `enchants: [{ id: mana_bank,
+starts_at: 1 }]`, no modifiers, no behaviour, no recipe, no loot table. Mana Bank's file is unchanged, so +10 / +20 / +30
+at I / II / III, and armor still rolls it (`ArmorPoolsTest`, untouched). Held by `ManaNecklaceContentTest`, which loads the
+SHIPPED content with the SHIPPED enchants. `AccessoryLoaderTest`'s shipped-roster row now loads with the shipped enchants
+and counts NINE; its eight pinned items are unchanged. `golden-lore.txt` is unchanged: `GoldenLoreTest` loads with no
+enchants, so it renders the eight exactly as before and skips the necklace, whose whole tooltip is pinned in
+`ManaNecklaceContentTest` instead (CC'S CALL).
+
+## N2, LAPIS IS NOT INERT: EVERY USE, AND WHAT CLOSES IT (READ, the 26.1.2 build 74 server jar, 2026-11-30)
+
+**The instrument.** `jar xf` of `run/versions/26.1.2/paper-26.1.2.jar` (MANIFEST `Implementation-Version: 26.1.2-74-e4e17fc`,
+`paper.version` 26.1.2.build.74-stable); `grep -rl lapis_lazuli data/minecraft` (24 files); `grep -rl LAPIS_LAZULI` over
+every `net/minecraft` and `org/bukkit/craftbukkit` class (13); `javap -c -p` on each runtime one. The `net/minecraft/data/**`
+hits are the data generators (they write the JSON read below) and do not run on a server.
+
+| use | READ | closed by |
+|---|---|---|
+| vanilla enchanting table fuel | `EnchantmentMenu$3.mayPlace` is `stack.is(Items.LAPIS_LAZULI)`; `EnchantmentMenu` reads its fuel the same way | the ENCHANTING_TABLE block is hijacked (`RpgListeners.hijackedBlocks`); no code of ours calls `openEnchanting`; our `EnchantMenu.inputSlots()` is `{INPUT_SLOT}`, no fuel slot. It takes the necklace as the item being enchanted (E4) |
+| blue dye | `recipe/blue_dye.json`, shapeless, one lapis | `CraftMatrixScreen.isGear` knows `accessory_id`; `onPrepareCraft` (2x2 and table) and `onCrafterCraft` refuse CONTAINS_GEAR |
+| lapis block | `recipe/lapis_block.json`, 3x3 | the same |
+| armor trim material | `tags/item/trim_materials.json` lists it; the ten `*_smithing_trim` recipes take `#minecraft:trim_materials` as their addition | **NEW: `RpgListeners.onAccessorySmithing`** (`PrepareSmithingEvent`, HIGHEST, after `onPrepareSmithing`): any accessory input empties the result (`AccessoryVanillaUses.refusesSmithing`). The weapon listener before it left a plain base to vanilla, so this use was OPEN |
+| villager | `villager_trade/cleric/2/emerald_lapis_lazuli.json` wants an emerald and GIVES lapis; `VillagerTrades` builds it with `TradeCost(EMERALD)` and the lapis as the result | not a use. `onAccessoryTrade` would refuse one anyway |
+| `SmithingTemplateItem` | the template tooltip's empty-slot ICON list | display only, not a use |
+| dyes, loom, collars, beacon, brewing, compost, fuel | no `lapis_lazuli` in any tag; no other runtime class names it | nothing to close |
+
+**No use needed a guard outside the accessory package's existing one**, so no STOP: the smithing rule is one more row in
+`AccessoryVanillaUses`, the shape the Healing Tome's trade and shelf rows took.
+
 ## OPEN FOR BEN, AND THE PLACEHOLDERS
+
+- **The necklace's flavour**: "A deep blue stone on a fine chain." / "It holds what you spend." SEAT PLACEHOLDER
+  2026-11-30 (CC's words), OPEN FOR BEN.
+- **The smithing refusal is silent** (the result slot stays empty), as the crafting guards are. CC'S CALL, OPEN FOR BEN.
 
 - **Two necklaces worn (E5): each contributes**, so two at III are +60. PLAN-accessories Q2 allows two of one universal.
   SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.

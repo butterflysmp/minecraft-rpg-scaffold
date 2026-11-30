@@ -73,11 +73,14 @@ class AccessoryLoaderTest {
     void theShippedRosterLoads_allEight_withTheRuledNumbers() {
         File shipped = new File("src/main/resources/content/accessories");
         assertTrue(shipped.isDirectory(), "expected " + shipped.getAbsolutePath());
-        AccessoryRegistry registry = new AccessoryLoader(capturing(), MANA).loadAll(shipped, id -> false);
+        // WITH THE SHIPPED ENCHANTS since the Mana Necklace (2026-11-30, E1): its declared mana_bank must be a loaded enchant.
+        EnchantRegistry enchants = ManaNecklaceContentTest.shippedEnchants();
+        AccessoryRegistry registry = new AccessoryLoader(capturing(), MANA, enchants::find).loadAll(shipped, id -> false);
 
-        // ZERO IS A DEFECT; and EIGHT is the ruled roster (Q2 six, the Healing Tome and the Blink Tome, Ben 2026-11-26), so a skipped
-        // file is a short count. The six load UNCHANGED (H1): each is pinned below exactly as before, and none has a behaviour.
-        assertEquals(8, registry.size(), "the ruled roster is eight; warnings: " + warnings);
+        // ZERO IS A DEFECT; and NINE is the ruled roster (Q2 six, the Healing Tome and the Blink Tome, Ben 2026-11-26; the
+        // Mana Necklace, Ben 2026-11-30, pinned in ManaNecklaceContentTest), so a skipped file is a short count. The six
+        // load UNCHANGED (H1): each is pinned below exactly as before, and none has a behaviour.
+        assertEquals(9, registry.size(), "the ruled roster is nine; warnings: " + warnings);
         assertTrue(warnings.isEmpty(), "no shipped file may warn: " + warnings);
 
         assertUniversal(registry, "ward_charm", "Ward Charm", Map.of(AccessoryStat.DEFENSE, 3.0));
