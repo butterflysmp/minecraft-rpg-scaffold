@@ -2098,6 +2098,13 @@ row existed to read (a THIRD press on an empty magazine) was never reached. **Th
 both rows without seeing it** (the seat's own words in the ruling). Nothing in either row was wrong on its own; the
 fault was in the seam between them, which is where a row-by-row read does not look.
 
+> **AND SOULS CROSS THE SEAM TOO, 2026-11-29, THE BOOT OF `32238adb` (`GATE-revenant-repeater.md`).** The seat's
+> ruling on the readings. Three rows (RR4, RR5, UM4R) began with an unpredicted `SOULS clamp … max=0` line: the
+> row-start clear takes the Soul Bank piece off, the max falls to 0, and Ben's ruling A clamps the souls the last row
+> left. No prediction read them, so it was accepted as observed. **For later gates: a row that follows one which left
+> souls predicts this line, or the row's own end sets souls to 0 first.** Same shape as the cooldown above: state that
+> is per player, not per item, and that the row-start clean does not reset.
+
 ### SAFETY: EVERY TERM OF A SUM THAT PRICES DAMAGE TO BEN IS EXECUTED, NOT DERIVED
 
 **This is the account. The pointer is `CLAUDE.md`'s VERIFICATION index.** The seat's standing rule of 2026-11-25, after
