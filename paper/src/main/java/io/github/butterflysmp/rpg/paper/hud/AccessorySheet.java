@@ -45,8 +45,11 @@ public final class AccessorySheet {
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             occupied.add(stored.get().item(slot).isPresent());
         }
+        // E5: each slot's guaranteed enchant is named on its line ("Mana Necklace: Mana Bank II, +20 Max Mana").
+        List<List<String>> enchantParts = accessories.enchantParts(playerId)
+                .orElse(java.util.Collections.nCopies(AccessorySlots.COUNT, List.of()));
         List<String> text = AccessoryLoreLines.sheetBlock(worn, occupied, profileClass,
-                AccessorySheet::plainName, AccessoryLore::classLabel);
+                AccessorySheet::plainName, AccessoryLore::classLabel, enchantParts);
 
         List<Component> lines = new ArrayList<>();
         for (int i = 0; i < text.size(); i++) {

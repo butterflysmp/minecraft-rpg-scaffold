@@ -325,7 +325,8 @@ public final class RpgPlugin extends JavaPlugin {
         this.tools = new ToolLoader(getLogger()).loadAll(new File(contentDir, "tools"));
         // AFTER the four other gear kinds, because it refuses an id any of them already holds -- a
         // REFUSAL, not the warning the loops below give the other four. See AccessoryLoader.
-        this.accessoryRegistry = new AccessoryLoader(getLogger(), MAX_MANA).loadAll(
+        // AFTER the enchants too (the seat's E1, 2026-11-30): an accessory's declared enchant must name a loaded one.
+        this.accessoryRegistry = new AccessoryLoader(getLogger(), MAX_MANA, enchants::find).loadAll(
                 new File(contentDir, "accessories"),
                 id -> weapons.find(id).isPresent() || shields.find(id).isPresent()
                         || armor.find(id).isPresent() || tools.find(id).isPresent());
@@ -672,7 +673,7 @@ public final class RpgPlugin extends JavaPlugin {
         this.accessories = new Accessories(accessoryRegistry,
                 new AccessoryService(new FileAccessoryRepository(
                         new File(getDataFolder(), "accessories").toPath(), storageIo), getLogger()),
-                keys);
+                keys, enchants);   // E5: a worn enchantable accessory's enchant curve and cap
 
         // The build store (PLAN-build-system.md section 2.1): one saved loadout per (class, element) cell,
         // in builds/<uuid>.json. The SAME storageIo for the accessories' reason above, and write-through,

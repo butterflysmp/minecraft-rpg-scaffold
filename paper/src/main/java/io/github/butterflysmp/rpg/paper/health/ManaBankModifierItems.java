@@ -5,7 +5,6 @@ import io.github.butterflysmp.rpg.core.enchant.ManaBank;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
-import io.github.butterflysmp.rpg.paper.weapon.EnchantValues;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
@@ -59,11 +58,11 @@ public final class ManaBankModifierItems {
             // D3' (2026-11-25): a broken piece's enchants are off; its source is absent, so the reconciler removes it
             // exactly as it does when the piece comes off (HealthState's clamp included).
             if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(equipment.getItem(slot))) continue;
-            double bonus = EnchantValues.totalFor(
-                    EnchantItems.read(equipment.getItem(slot), keys), enchants,
-                    EnchantEffect.MAX_MANA);
-            if (ManaBank.boosts(bonus)) {
-                desired.put(SOURCE_PREFIX + slot.name(), ManaBank.contribution(bonus));
+            // E5 (the seat, 2026-11-30): THE one function, shared with a worn accessory's Mana Bank (Accessories).
+            double contribution = io.github.butterflysmp.rpg.paper.weapon.WearerStatEnchants.contribution(
+                    EnchantItems.read(equipment.getItem(slot), keys), enchants, EnchantEffect.MAX_MANA);
+            if (ManaBank.boosts(contribution)) {
+                desired.put(SOURCE_PREFIX + slot.name(), contribution);
             }
         }
         return desired;

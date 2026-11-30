@@ -66,8 +66,67 @@ public final class AccessoryLoader {
      *                    the number and passes it, rather than core keeping a second copy.
      */
     public AccessoryLoader(Logger log, double maxManaBase) {
+        this(log, maxManaBase, enchantId -> java.util.Optional.empty());
+    }
+
+    /**
+     * @param enchants the LOADED enchants, by id (the seat's E1/E2, 2026-11-30): an accessory's {@code enchants:} entry must
+     *                 name one, at a {@code starts_at} no higher than its {@code max_level}, whose effect may sit on an
+     *                 accessory ({@code EnchantEffect.wearerStat}). The two-argument form loads none, so any declared
+     *                 enchant is refused there.
+     */
+    public AccessoryLoader(Logger log, double maxManaBase,
+                           java.util.function.Function<String, java.util.Optional<EnchantDefinition>> enchants) {
         this.log = log;
         this.maxManaBase = maxManaBase;
+        this.enchants = enchants;
+    }
+
+    private final java.util.function.Function<String, java.util.Optional<EnchantDefinition>> enchants;
+
+    /**
+     * The optional {@code enchants:} list (E1): each entry {@code id} and {@code starts_at}. More than
+     * {@code AccessoryDefinition.MAX_ENCHANTS} entries skips the registry checks, so the definition's own refusal (which
+     * quotes Ben) is the one the boot log names.
+     */
+    java.util.List<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> parseEnchants(String id, ConfigurationSection s) {
+        if (!s.contains("enchants")) return java.util.List.of();
+        if (!s.isList("enchants")) {
+            throw new IllegalArgumentException("accessory '" + id + "' has 'enchants:' that is not a list of"
+                    + " { id, starts_at } entries");
+        }
+        java.util.List<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> out = new java.util.ArrayList<>();
+        for (Map<?, ?> entry : s.getMapList("enchants")) {
+            Object enchantId = entry.get("id");
+            Object startsAt = entry.get("starts_at");
+            if (!(enchantId instanceof String name) || name.isBlank()) {
+                throw new IllegalArgumentException("accessory '" + id + "' has an enchants entry with no id: " + entry);
+            }
+            if (!(startsAt instanceof Integer level)) {
+                throw new IllegalArgumentException("accessory '" + id + "' enchant '" + name
+                        + "' has starts_at " + startsAt + "; it must be a whole number");
+            }
+            try {
+                out.add(new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant(name.trim(), level));
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalArgumentException("accessory '" + id + "': " + ex.getMessage());
+            }
+        }
+        if (out.size() > io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition.MAX_ENCHANTS) return out;
+        for (io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant declared : out) {
+            EnchantDefinition def = enchants.apply(declared.enchantId()).orElseThrow(() -> new IllegalArgumentException(
+                    "accessory '" + id + "' declares enchant '" + declared.enchantId() + "', which is not a loaded enchant"));
+            if (declared.startsAt() > def.maxLevel()) {
+                throw new IllegalArgumentException("accessory '" + id + "' starts enchant '" + declared.enchantId()
+                        + "' at " + declared.startsAt() + ", above its max_level " + def.maxLevel());
+            }
+            if (def.effect().wearerStat() == null) {
+                throw new IllegalArgumentException("accessory '" + id + "' declares enchant '" + declared.enchantId()
+                        + "', whose effect " + def.effect().name().toLowerCase(java.util.Locale.ROOT) + " may not sit on an"
+                        + " accessory: only a plain stat of the wearer may (EnchantEffect.wearerStat, the seat's E2)");
+            }
+        }
+        return out;
     }
 
     /**
@@ -175,7 +234,7 @@ public final class AccessoryLoader {
         }
 
         return new AccessoryDefinition(id, displayName, rarity, s.getString("material"), slot,
-                accessoryClass, type, modifiers, s.getStringList("flavor"), parseBehaviour(id, s));
+                accessoryClass, type, modifiers, s.getStringList("flavor"), parseBehaviour(id, s), parseEnchants(id, s));
     }
 
     /**

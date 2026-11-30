@@ -91,8 +91,18 @@ public final class AccessoryLoreLines {
      */
     public static String sheetLine(String plainName, AccessoryDefinition accessory, boolean active,
                                    String classLabel) {
+        return sheetLine(plainName, accessory, active, classLabel, List.of());
+    }
+
+    /**
+     * {@link #sheetLine(String, AccessoryDefinition, boolean, String)} with the slot's guaranteed-enchant parts first (the
+     * seat's E5, 2026-11-30: a named source the sheet shows beside the other accessory sources), e.g.
+     * {@code "Mana Necklace: Mana Bank II, +20 Max Mana"}. Wording SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
+     */
+    public static String sheetLine(String plainName, AccessoryDefinition accessory, boolean active,
+                                   String classLabel, List<String> enchantParts) {
         if (!active) return plainName + ": inactive (requires " + className(accessory) + ")";
-        List<String> parts = new ArrayList<>();
+        List<String> parts = new ArrayList<>(enchantParts);
         if (accessory.behaviour() != null) parts.add(accessory.behaviour().name());   // H11: "Healing Tome: Radiant Pulse"
         parts.addAll(modifiers(accessory, classLabel));
         return plainName + ": " + String.join(", ", parts);
@@ -144,6 +154,16 @@ public final class AccessoryLoreLines {
                                           String profileClass,
                                           java.util.function.Function<AccessoryDefinition, String> plainName,
                                           java.util.function.Function<AccessoryDefinition, String> classLabel) {
+        return sheetBlock(worn, occupied, profileClass, plainName, classLabel,
+                java.util.Collections.nCopies(AccessorySlots.COUNT, List.of()));
+    }
+
+    /** {@link #sheetBlock} with each slot's guaranteed-enchant parts ({@link #sheetLine} with five arguments). */
+    public static List<String> sheetBlock(List<AccessoryDefinition> worn, List<Boolean> occupied,
+                                          String profileClass,
+                                          java.util.function.Function<AccessoryDefinition, String> plainName,
+                                          java.util.function.Function<AccessoryDefinition, String> classLabel,
+                                          List<List<String>> enchantParts) {
         List<String> lines = new ArrayList<>();
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             if (!occupied.get(slot)) continue;
@@ -153,7 +173,8 @@ public final class AccessoryLoreLines {
                 continue;
             }
             lines.add(sheetLine(plainName.apply(accessory), accessory,
-                    AccessorySlots.contributes(accessory, profileClass), classLabel.apply(accessory)));
+                    AccessorySlots.contributes(accessory, profileClass), classLabel.apply(accessory),
+                    enchantParts.get(slot)));
         }
         if (lines.isEmpty()) return lines;
         lines.add(0, SHEET_HEADER);

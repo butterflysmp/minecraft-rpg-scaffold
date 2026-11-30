@@ -54,6 +54,16 @@ public record EnchantState(List<EnchantSlot> slots) {
     }
 
     /**
+     * ONE slot holding ONE candidate, {@code enchantId}, ACTIVE at {@code level}: an enchantable accessory's state from its
+     * mint (the seat's E3, 2026-11-30; {@code GuaranteedEnchant}). Built directly, never through {@link #withLevel} and
+     * {@link #withActive}, because nothing was unlocked: the enchant comes with the item. {@code level} must be 1 or more,
+     * which {@code EnchantSlot} requires of an active candidate.
+     */
+    public static EnchantState guaranteed(String enchantId, int level) {
+        return new EnchantState(List.of(new EnchantSlot(List.of(new EnchantCandidate(enchantId, level)), 0)));
+    }
+
+    /**
      * Offer {@code enchantId} on {@code slot}, LOCKED at level 0.
      *
      * {@code slot} may be an existing slot or exactly one past the end, which appends a new slot.
