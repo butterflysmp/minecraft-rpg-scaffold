@@ -295,6 +295,45 @@ class HomingAimPointTest {
         assertTrue(steered.z() > 0, "turned toward A, the nearer by the feet: " + steered);
     }
 
+    /**
+     * GATE-homing-aim's FLIGHTS, EXECUTED (the gate's rows stand on this one): his eye 1.62 above the feet every body
+     * stands on, facing +x; each body its server box (READ, javap: a zombie 0.6 x 1.95, a baby zombie 0.49 x 0.99, a cow
+     * 0.9 x 1.4). HA1 h (16, 4), HA2 the Lantern at l (12, 4), HA3 the baby b (16, 4), HA4 m (16, 9) never reached and
+     * the passive cow c (6, -3) never chosen with p (16, 4) hit, HA5 four shots at w (14, 4). Every hit inside its
+     * body's band, and on the flight's own clock: a Repeater hit by its 26th segment, the Lantern's by its 80th.
+     */
+    @Test
+    void theGatesFlights() {
+        record Row(String name, Flight f, Vec3 feet, double height, double width) {}
+        List<Row> hits = List.of(
+                new Row("HA1 h", REPEATER, new Vec3(16, 0, 4), ZOMBIE, 0.6),
+                new Row("HA2 l", LANTERN, new Vec3(12, 0, 4), ZOMBIE, 0.6),
+                new Row("HA3 b", REPEATER, new Vec3(16, 0, 4), BABY_ZOMBIE, BABY_WIDTH),
+                new Row("HA5 w", REPEATER, new Vec3(14, 0, 4), ZOMBIE, 0.6));
+        for (Row r : hits) {
+            var body = mob(r.feet(), r.height(), r.width());
+            var world = shoot(r.f(), world(body));
+            Hit hit = hitOf(world);
+            long tick = Long.parseLong(world.namedLines.stream().filter(l -> l.startsWith("HOMING")).findFirst()
+                    .orElseThrow().replaceAll(".* tick=", ""));
+            System.out.println(String.format(Locale.ROOT, "HOMING-AIM-GATE %s: %s tick=%d", r.name(), hit, tick));
+            assertInTheBody(hit, 0.0, r.height(), r.name());
+            assertTrue(tick >= 0 && tick < r.f().lifetime(), r.name() + ": on the flight's clock, " + tick);
+            assertTrue(body.health < 100, r.name() + ": the body was dealt the hit");
+        }
+        var m = mob(new Vec3(16, 0, 9), ZOMBIE);
+        var mWorld = shoot(REPEATER, world(m));
+        assertEquals(null, hitOf(mWorld), "HA4 m: no HOMING line");
+        assertEquals(100.0, m.health, "HA4 m: untouched");
+        var cow = mob(new Vec3(6, 0, -3), 1.4, 0.9);
+        cow.passive = true;
+        var p = mob(new Vec3(16, 0, 4), ZOMBIE);
+        Hit pHit = hitOf(shoot(REPEATER, world(cow, p)));
+        assertEquals(100.0, cow.health, "HA4 c: the cow is not chosen");
+        assertTrue(pHit != null && pHit.victim().equals("body1"), "HA4 p: the zombie past it is: " + pHit);
+        assertInTheBody(pHit, 0.0, ZOMBIE, "HA4 p");
+    }
+
     // ---------------------------------------------------------------- H3: the trace
 
     /** The trace line, pinned field by field (the gate reads it by NAMED FIELDS). */
