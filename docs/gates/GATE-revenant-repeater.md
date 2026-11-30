@@ -526,3 +526,31 @@ line in any row (the only `status=` lines in the log are the resource pack's, af
   the row-start `clear_inventory` takes the Soul Bank chestplate off, so the souls the last row left clamp to the new max
   0 before the row stages its own. Every row then set its souls itself; no prediction reads a carried soul.
 - `DROPS cleared=0` at RR1 to RR6's starts and `4` at UM4R's: no prediction read their counts beyond RR2's.
+
+## THE SEAT'S RULING ON THE READINGS, 2026-11-29 (appended after the merge; nothing above was edited)
+
+- **R0 PASS** (R0f: the control alone failed to parse). **RR1 to RR6 PASS. UM4R PASS.** Ben's one answer (RR5): "yes".
+- **UM4R closes the re-read owed from `GATE-undead-melee.md` UM4:** Thrash 25 -> 5 souls with mana 100.000 -> 100.000 at
+  T+2; plain Sunder mana 100.000 -> 70.050 with souls 25 -> 25.
+- **The three unpredicted `SOULS clamp … max=0` lines at row starts are ACCEPTED as observed:** the row-start clear takes
+  the Soul Bank piece off and Ben's ruling A clamps. No prediction read them. For later gates: a row that follows one
+  which left souls predicts this line, or the row's own end sets souls to 0 first. Recorded as a dated note in
+  `.claude/rules/verification.md`, under *A ROW BEGINS FROM A CLEARED COOLDOWN, OR SAYS WHY NOT*.
+
+## THE MERGE OF #362 TO #365, 2026-11-29
+
+Ben, verbatim: **"good to merge"**, with the seat's merge approval and addendum of the same day. Origin read before the
+first squash: master `7e9428fcf318`; original tips #362 `6e0822589045`, #363 `cbbd27fa4863`, #364 `4d777a4026c2`,
+#365 `4d61ee959f87`, all as the seat listed. Bottom-up, each squash bound by `--match-head-commit`, each PR's checks read
+on that head immediately before (`build` COMPLETED SUCCESS, push and pull_request), each rebase `--onto` from the
+ORIGINAL tip with patch ids equal and the tree equal, each next PR retargeted to master before its base was deleted.
+
+| PR | squashed head | squash | check-absorbed.sh |
+|---|---|---|---|
+| #362 | `6e082258` (no rebase) | `0b8f84df` | control PASS; ABSORBED at `0b8f84df` |
+| #363 | `b333f50c` (from `cbbd27fa`, 1 commit) | `90236d03` | control PASS; ABSORBED at `90236d03` |
+| #364 | `dc80959a` (from `4d777a40`, 1 commit) | `51d69a51` | control PASS; ABSORBED at `51d69a51` |
+| #365 | `30c1e1fd` (from `4d61ee95`, 3 commits) | `33cc5da1` | control PASS; ABSORBED at `33cc5da1` |
+
+**`origin/master^{tree}` = `16cbc1690192d86c73d8657f94ee1eff19b1dfdb`, the readings head's tree.** No CI run was
+re-run. **Merge defects: none found**; every step went as written, and no STOP was raised.
