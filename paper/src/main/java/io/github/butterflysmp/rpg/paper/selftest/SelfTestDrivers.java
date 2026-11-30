@@ -174,6 +174,7 @@ final class SelfTestDrivers {
                 run.log("DRIVE drag_tick on=" + run.dragTrace().on());
                 yield Optional.empty();
             }
+            case VANILLA_USE -> vanillaUse(p, a);
             case NOTE -> { run.log("NOTE " + a); yield Optional.empty(); }
             case CLEAR_INVENTORY -> clearInventory(p);
             case CLEAR_STATE -> clearState(p);
@@ -380,7 +381,10 @@ final class SelfTestDrivers {
             return Optional.of("the store refused the write");
         }
         p.getInventory().setItemInMainHand(null);
-        run.log("STAGE accessory equip slot=" + slot + " id=" + accessoryId.get() + " tick=" + org.bukkit.Bukkit.getCurrentTick());
+        // E6's witness (the Mana Necklace's gate, 2026-11-30): " stored=" is the slot's text as the snapshot names it, so an
+        // enchantable accessory's stored level is printed ("mana_necklace(mana_bank=3)"); the eight print their bare id.
+        run.log("STAGE accessory equip slot=" + slot + " id=" + accessoryId.get() + " tick=" + org.bukkit.Bukkit.getCurrentTick()
+                + " stored=" + SelfTestSnapshot.accessoryName(text, run.adapters()));
         return Optional.empty();
     }
 
@@ -1040,6 +1044,8 @@ final class SelfTestDrivers {
             ItemStack item = view.getItem(raw);
             if (item == null || item.isEmpty() || WeaponItems.weaponId(item, keys)   // armor too: GATE-armor-sets AS13, 2026-11-25
                     .or(() -> io.github.butterflysmp.rpg.paper.weapon.ArmorItems.armorId(item, keys))
+                    // an accessory too: GATE-mana-necklace, 2026-11-30 (into the table, and out of the Equipment screen)
+                    .or(() -> io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(item, keys))
                     .filter(f[1]::equals).isEmpty()) continue;
             run.log("DRIVE shift-click InventoryClickEvent SHIFT_LEFT MOVE_TO_OTHER_INVENTORY " + f[0] + " slot=" + raw
                     + " " + f[1] + " x" + item.getAmount());
@@ -1048,6 +1054,57 @@ final class SelfTestDrivers {
             return Optional.empty();
         }
         return Optional.of("no " + f[0] + " slot of " + top.getHolder().getClass().getSimpleName() + " holds " + f[1]);
+    }
+
+    /**
+     * VANILLA_USE (N2, the Mana Necklace's gate): one lapis use on a REAL vanilla view, its inputs built here (a COPY of
+     * the main hand for {@code held}, plain lapis for {@code plain}), the result read, every input emptied, the view closed.
+     * See {@link Scenario.Verb#VANILLA_USE}. His inventory is never read from or written to beyond the copy.
+     */
+    private Optional<String> vanillaUse(Player p, String arg) {
+        String[] f = arg.trim().split("\\s+");
+        String use = f[0];
+        boolean held = f[1].equals("held");
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (held && (hand == null || hand.isEmpty())) return Optional.of("vanilla_use held: his main hand is empty");
+        ItemStack input = held ? hand.clone() : new ItemStack(Material.LAPIS_LAZULI);
+        input.setAmount(1);
+        String inputName = held ? itemId(hand) : "lapis_lazuli";
+        ItemStack result;
+        if (use.equals("trim")) {
+            InventoryView view = p.openSmithingTable(p.getLocation(), true);
+            if (view == null || !(view.getTopInventory() instanceof org.bukkit.inventory.SmithingInventory smith)) {
+                return Optional.of("vanilla_use: no smithing view opened");
+            }
+            smith.setInputTemplate(new ItemStack(Material.COAST_ARMOR_TRIM_SMITHING_TEMPLATE));
+            smith.setInputEquipment(new ItemStack(Material.IRON_CHESTPLATE));
+            smith.setInputMineral(input);
+            result = smith.getResult();
+            smith.setInputMineral(null);
+            smith.setInputEquipment(null);
+            smith.setInputTemplate(null);
+        } else {
+            InventoryView view = p.openWorkbench(p.getLocation(), true);
+            if (view == null || !(view.getTopInventory() instanceof org.bukkit.inventory.CraftingInventory grid)) {
+                return Optional.of("vanilla_use: no crafting view opened");
+            }
+            ItemStack[] matrix = new ItemStack[9];
+            if (use.equals("blue_dye")) {
+                matrix[0] = input;
+            } else {
+                matrix[0] = input;
+                for (int i = 1; i < 9; i++) matrix[i] = new ItemStack(Material.LAPIS_LAZULI);
+            }
+            grid.setMatrix(matrix);
+            result = grid.getResult();
+            grid.setMatrix(new ItemStack[9]);
+        }
+        String shown = result == null || result.isEmpty() ? "none" : result.getType() + " x" + result.getAmount()
+                + (result.getItemMeta() instanceof org.bukkit.inventory.meta.ArmorMeta armor && armor.hasTrim()
+                ? " trim=" + armor.getTrim().getMaterial().key().value() : "");
+        p.closeInventory();
+        run.log("VANILLA use=" + use + " input=" + inputName + " result=" + shown);
+        return Optional.empty();
     }
 
     private Optional<String> dump(Player p, String what) {

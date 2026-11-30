@@ -375,6 +375,8 @@ final class SelfTestStaging {
                     : java.util.Optional.of("class takes melee, ranger, mage or none, got '" + arg + "'");
             case ACCESSORY -> arg.trim().matches("clear|equip [0-3]") ? java.util.Optional.empty()
                     : java.util.Optional.of("accessory takes 'equip <0-3>' or 'clear', got '" + arg + "'");
+            case VANILLA_USE -> arg.trim().matches("(blue_dye|lapis_block|trim) (held|plain)") ? java.util.Optional.empty()
+                    : java.util.Optional.of("vanilla_use takes '<blue_dye|lapis_block|trim> <held|plain>', got '" + arg + "'");
             case SATURATION -> saturationArg(arg) ? java.util.Optional.empty()
                     : java.util.Optional.of("saturation takes a number from 0 to 20, got '" + arg + "'");
             case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, STONE -> arg.isBlank() ? java.util.Optional.empty()

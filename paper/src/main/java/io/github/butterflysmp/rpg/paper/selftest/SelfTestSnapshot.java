@@ -339,11 +339,29 @@ final class SelfTestSnapshot {
         };
     }
 
-    /** A stored slot's accessory id, or {@code unreadable} when its text does not decode to one of ours. */
+    /**
+     * A stored slot's accessory id, or {@code unreadable} when its text does not decode to one of ours. An ENCHANTABLE
+     * accessory's id carries its stored level (the seat's E6, 2026-11-30: "the run's CAPTURED and RESTORED lines carry
+     * it"): {@code mana_necklace(mana_bank=3)}, the level the worn read honours ({@code AccessoryItems.honoured}). Every
+     * other accessory prints its bare id, as before.
+     */
     static String accessoryName(String stored, io.github.butterflysmp.rpg.paper.adapter.AdapterContext adapters) {
-        return io.github.butterflysmp.rpg.paper.vault.VaultCodec.decode(stored)
-                .flatMap(item -> io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(item, adapters.keys()))
-                .orElse("unreadable");
+        java.util.Optional<ItemStack> item = io.github.butterflysmp.rpg.paper.vault.VaultCodec.decode(stored);
+        java.util.Optional<String> id = item.flatMap(
+                i -> io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(i, adapters.keys()));
+        if (id.isEmpty()) return "unreadable";
+        java.util.Optional<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> declared = adapters.accessories()
+                .registry().find(id.get()).flatMap(io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition::guaranteedEnchant);
+        if (declared.isEmpty()) return id.get();
+        int level = io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.honoured(declared.get(),
+                io.github.butterflysmp.rpg.paper.weapon.EnchantItems.read(item.get(), adapters.keys()), adapters)
+                .activeLevel(declared.get().enchantId());
+        return enchantedName(id.get(), declared.get().enchantId(), level);
+    }
+
+    /** {@code mana_necklace(mana_bank=3)}: the pure half of {@link #accessoryName}, pinned by a unit row. */
+    static String enchantedName(String accessoryId, String enchantId, int level) {
+        return accessoryId + "(" + enchantId + "=" + level + ")";
     }
 
     private static boolean emptyItem(ItemStack item) {
