@@ -392,3 +392,118 @@ clean package` of this branch's working tree (the full suite green on it: core 2
 `GATE-revenant-repeater-r0b.ps1` **13 / 0, 4 / 0, 2 / 0** (21 lines). Both as predicted. (A reading of a local build, not
 of a boot.) **The one ABSENT needle's positive control:** the same text is in master's `crystal_shard_staff.yml`
 (`git show master:… | grep -cF` prints 1; the branch's prints 0), so its absence is the edit's, not the needle's.
+
+## READINGS — THE BOOT OF `432d8cd2`, 2026-11-29 (written after the run; nothing above this heading was edited)
+
+**R0 PASSES. HA1 to HA5 all PASS, every field as predicted.** Ben's one answer (HA5): **"yes"**. His feet read **y
+201.00** (`SELF … at=104.50 201.00 -3.50`), so every printed figure stands as written.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's approval of `432d8cd21746` (2026-11-29); Ben's own word, "ready".
+2. The four heads on origin equal the seat's list: master `33cc5da169b6`, #366 `d70d615e3e51`, #367 `a6a56cc959c3`, #368
+   `432d8cd21746`; CI `build` success, push and pull_request, on `d70d615e`, `a6a56cc9`, `432d8cd2` by `headSha`. `git
+   status --porcelain` empty; `HEAD` = `432d8cd21746e2d2ace4a868bb32d586a01c00a9`.
+3. `java.exe count: 0`; feeders (`tail`) 0.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-11-29-pre-homing-aim`: `run\world files=193 copy=193`,
+   `run\plugins\Rpg files=214 copy=214`; his player `.dat` 6241 bytes; build file 775 bytes sha256 `ECE78D65EC2486CB…`;
+   accessory file 95 bytes `FF48C3A3E4FB4DD8…`; profile 354 bytes `8FCA18CA39F0F775…`, `archetypeId=mage elementId=fire
+   souls=0`.
+5. Saved difficulty `normal` (the decompressed `level.dat`), before and after.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "Booting now" sent in its own message, with "do NOT log in until I tell you R0 passed"; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; deployed jar 22:19:30;
+   `latest.log` first line 22:19:31; `Done (6.655s)` at 22:19:37. *(CC's first wait loop tested a jar name that does not
+   exist, fell through at once, and read the previous boot's log (first line 09:12:29, `Build: 32238adb`, 625/68). Those
+   lines were recognised as the morning's by their times and voided before any verdict; every R0 line below is from the
+   22:19:31 log. An instrument defect, the trap step 5 names.)*
+9. R0 read by 22:20:12 with 0 `joined the game` lines. **His first join: 22:20:18, BEFORE "R0 passed" was sent** (it went
+   out after the parse check's tally). Dated note, 2026-11-29: every R0 line, R0f included, predates his join by 6 s or
+   more; the warning not to log in had been sent; the "R0 passed" message was late, CC's omission in pace. The readings
+   are offered under the 2026-11-18 ruling (`GATE-fight-arena.md`), for the seat to confirm.
+10. After `/stop` (`Saving players` 22:23:04, `All dimensions are saved` 22:23:05, through `Awaiting termination of I/O
+    pool`): `java.exe count: 0`. Feeders before: 1; stopped with step 9a's `kill`; then step 9a's count printed **`0`**.
+    Build file 775 bytes `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to
+    step 4. Profile 354 bytes `E25760089F8900A9…`, `archetypeId=mage elementId=fire`: it differs from the backup in
+    `lastSeenEpochMillis` (the quit save), **`souls` 0 → 9 and `lifetimeXp` 712601 → 712611**, both from his own play
+    BEFORE the run (below); D2 restored what it captured. His player `.dat` 6227 bytes.
+
+### R0 — PASS
+
+- R0a `[Rpg] Build: 432d8cd2`.
+- R0b on the deployed jar: `GATE-homing-aim-r0b.ps1` **7 PRESENT / 1 ABSENT / 2 PRESENT** (12 lines);
+  `GATE-revenant-repeater-r0b.ps1` 13 / 4 / 2 (21 lines), unchanged.
+- R0c `Loaded 13 abilities, 58 visuals, 5 statuses, 7 elements, 31 enchants, 4 pools, 8 fragments, 7 aspects, 29
+  weapons, 1 shields, 28 armor, 5 tools, 8 accessories, 7 mobs, …`; `Mint-on-craft: 42 indexed, 42 claiming, of 63 gear
+  definitions`; `WARN]: [Rpg]` 0 (control `INFO]: [Rpg] Loaded` 7); `Refusing`, `Skipping`, `SEVERE`, `Exception` 0 each.
+- R0d one `[Rpg] Selftest: dev server, 630 scenarios across 69 gates [melee-cell, …, revenant-repeater, homing-aim]`;
+  `625 scenarios` 0, `68 gates` 0.
+- R0e `FIGHTWORLD sweep … folders=0`; `deleting` 0, `orphan` 0.
+- **R0f — PASS**, 0 players online, 45 lines fed in order (BEGIN, the control, the table's 25 wrapped vanilla and 17
+  player rows, END), extracted from the table's console column: **the control alone failed to parse** (`Expected double`
+  / `…dz=4]<--[HERE]`). Tells in the slice: `Unknown or incomplete command` 0, `Incorrect argument` 0, `Invalid` 0,
+  `Expected` 1, `<--[HERE]` 1. The wrapped vanilla rows printed nothing; the player rows replied `Players only.` x15, `Run
+  this as a player.` x1, `No player was found` x1. `[Server] PARSECHECK BEGIN` and `END` both logged at 22:20:12.
+- D2's lines: `CAPTURED … souls=9` and `RESTORED … souls=9`, **the two `builds=` fields EQUAL** (compared as strings,
+  216 characters); 0 `NOT-RESTORED`; `RESTORED … cell=mage/fire … difficulty=NORMAL … accessories=[-,-,-,-]`. The run:
+  `RUN START homing-aim rows=5 selftest=432d8cd2`, `RUN FINISHED`.
+- **The souls rule's HA1-start line, as predicted for a capture above 0:** `SOULS clamp player=BaronVonYeetus before=9
+  after=0 max=0 tick=3384`; no other `SOULS clamp` line in the log.
+- The setup: `PAD stood at=104.50 201.00 -3.50 yaw=-90.000 pitch=0.000`; **`PREFLIGHT ok box=-2..40 east -12..12 south
+  air=2150/2150 floor solid=1075/1075`**; `DIFFICULTY found=NORMAL set=NORMAL`; `ITEMS cleared=1 pad [rotten_flesh x1]`.
+
+### THE ROWS
+
+Every HOMING line reads `shooter=BaronVonYeetus victim=zombie`. Every PLAYERHIT is `… zombie element=undead sent=38.000
+crit=false triggerScore=100` (`source=revenant_repeater/right_click`) unless named otherwise; its target is the probed
+body's UUID. **The fraction** is (hitY − feetY) / height, EXECUTED: where the impact sits up the body.
+
+| row | COOLDOWN tick T | HOMING hit line (aimY feetY height hitY tick) | t − T | fraction | PLAYERHIT | body before → after |
+|---|---|---|---|---|---|---|
+| HA1 `h` | 3478 | `aimY=201.975 feetY=201.000 height=1.950 hitY=202.023 tick=3492` | 14 | 0.5246 | `target=7f606d7b…` 38.000 | 1500.000 → **1462.000** |
+| HA2 `l` | 3549 (`living_lantern`) | `aimY=201.975 feetY=201.000 height=1.950 hitY=202.004 tick=3586` | 37 | 0.5149 | `source=living_lantern/right_click target=77f669c2… element=fire sent=45.000` | 1500.000 → not probed (fire) |
+| HA3 `b` | 3694 | `aimY=201.495 feetY=201.000 height=0.990 hitY=201.564 tick=3708` | 14 | 0.5697 | `target=3b8a608b…` 38.000 | 1500.000 → **1462.000** |
+| HA4 `p` | 3840 | `aimY=201.975 feetY=201.000 height=1.950 hitY=202.023 tick=3854` | 14 | 0.5246 | `target=f4e7979f…` 38.000 | 1500.000 → **1462.000** |
+| HA5 `w` #0 | 3925 | `… hitY=202.023 tick=3938` | 13 | 0.5246 | `target=b9d63414…` | |
+| HA5 `w` #1 | 3945 | `… hitY=202.023 tick=3958` | 13 | 0.5246 | `target=b9d63414…` | |
+| HA5 `w` #2 | 3965 | `… hitY=202.023 tick=3978` | 13 | 0.5246 | `target=b9d63414…` | |
+| HA5 `w` #3 | 3985 | `… hitY=202.023 tick=3998` | 13 | 0.5246 | `target=b9d63414…` | 1500.000 → **1348.000** |
+
+(HA5's cells elide `aimY=201.975 feetY=201.000 height=1.950`, which each line carries.) Every `COOLDOWN start` reads
+`base=16 reduction=0 ticks=16 kind=weapon`. **8 `HOMING hit` lines in the log, 8 PLAYERHITs, every hitY inside its band.**
+
+- **HA1 — PASS.** `HELDID slot=0 item=revenant_repeater offhand=gold_nugget`; `current=1 max=30 harvesting=1`; `PROBE
+  tag=h … customHP=1500.000/1500.000 … d=16.492 dy=0.000`; one COOLDOWN, one HOMING (hitY 202.023 in (201.4875,
+  202.950]; the fixture's figure exactly), one PLAYERHIT; after `1462.000/1500.000`; `current=0`; `souls set 0`,
+  `current=0`.
+- **HA2 — PASS.** `HELDID slot=0 item=living_lantern offhand=gold_nugget`; `Mana refilled to 100.`; `PROBE tag=l …
+  1500.000/1500.000 … d=12.649`; one COOLDOWN (`living_lantern/right_click`), one HOMING (hitY 202.004 in the band; the
+  fixture read 202.006), one PLAYERHIT `element=fire sent=45.000`. Two `DOTTICK … status=scorch … sent=22.500` on `l`
+  after (fire's, not read, as written). No souls line.
+- **HA3 — PASS.** `current=1`; `PROBE tag=b … 1500.000/1500.000 … d=16.492`; one COOLDOWN, **one HOMING at the baby's own
+  middle: aimY=201.495 height=0.990**, hitY 201.564 in (201.2475, 201.990] (the fixture's figure exactly), one
+  PLAYERHIT; after `1462.000/1500.000` (the baby's seed equals the adult's, as INFERRED); `current=0`, `current=0`.
+- **HA4 — PASS.** `current=2`. `m`: `PROBE tag=m … 1500.000/1500.000 … d=18.358`; COOLDOWN at 3779; **no HOMING line and
+  no PLAYERHIT between it and the next press**; `m` `1500.000/1500.000` after. `c` and `p`: `PROBE tag=c … cow
+  customHP=50.000/50.000 … d=6.708`, `PROBE tag=p … d=16.492`; COOLDOWN at 3840; one HOMING (`victim=zombie`; the
+  PLAYERHIT's target is `p`'s UUID); **0 lines with `victim=cow`, 0 PLAYERHITs naming `c` or `m`**; after `c`
+  `50.000/50.000`, `p` `1462.000/1500.000`. Two COOLDOWNs in the row; `current=0`, `current=0`.
+- **HA5 — PASS.** `HELDID slot=0 item=revenant_repeater offhand=gold_nugget`; `current=4`; `PROBE tag=w …
+  1500.000/1500.000 … d=14.560`; **four COOLDOWNs at T, T + 20, T + 40, T + 60** (3925, 3945, 3965, 3985); four HOMING
+  lines, the i-th at T + 20i + 13, each before the next press; four PLAYERHITs; after `1348.000/1500.000`; `current=0`,
+  `current=0`. **THE ASK:** `ASK 1 question="Did the wisps fly into the zombie's body instead of its feet?" answer="yes"
+  ticks=67`. **Ben: "yes".**
+
+### OBSERVED, NOT PREDICTED
+
+- **Every hit landed one tick later than the fixture's figure** (T + 14 against T + 13; the Lantern's T + 37 against
+  T + 36; HA5's T + 20i + 13 against + 12), inside every predicted range. The same one-tick offset in all eight; not
+  explained here. *(A reading for the seat, not a miss: the prediction was the range.)*
+- **The fraction sits above one half on every body** (0.5246, 0.5149, 0.5697): a shot coming down from his eye (202.620)
+  and turning toward the middle meets the box's face before the middle, so the impact is at or above it, as THE LINES
+  say (`hitY` is where the segment enters the box, INFERRED; the fixture models that and read the same figures).
+- **His own play before the run** (22:20:23 to 22:22:26, between his join and `/rpg selftest homing-aim`): `/gamemode
+  survival`, then `/rpg souls set 30`, `/rpg spawn knell` (died 22:21:37), `/give … cooked_beef 54`, `/rpg spawn knell
+  500` (died 22:22:02). That is where `CAPTURED … souls=9`, the profile's `souls=9` and `lifetimeXp +10` came from; the
+  gate's HA1-start clamp took the 9 to 0 as predicted, and D2 restored 9.
