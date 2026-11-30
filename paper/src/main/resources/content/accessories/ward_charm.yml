@@ -18,3 +18,11 @@ modifiers:
 
 flavor:
   - "A little of the blow goes elsewhere."
+
+# DEV ITEM, SLATED FOR DELETION (the seat's D1, 2026-11-30). BEN, 2026-11-30, verbatim, his spelling:
+# "First I'd like to mark the following accessories as dev items and slated for deletion: Keen Charm, Ward Charm,
+# Mending Charm, Brawler's Guantlet, Fletcher's Quiver, and Sage's Scroll."
+# Loaded ONLY on a dev server (D2); no loot table may name it (D3); its tooltip ends "Dev item" (D4). Nothing else
+# about it changes. The id is unchanged, because frozen gates and scenarios name it. The deletion is OWED, not done:
+# PLAN-dev-accessories.md, SLATED FOR DELETION.
+dev_item: true

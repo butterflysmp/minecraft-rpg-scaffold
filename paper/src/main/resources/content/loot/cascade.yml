@@ -44,10 +44,15 @@ sources: {}
 # pool, which holds four. knell_beam (2026-11-21, feat/knell-beam) is the first EPIC item, so "no content is epic
 # today" above is no longer true; it joins NO pool (Ben: "It will be a dragon drop later"), so this source still has no
 # epic pool and an epic that lands is still skipped.
+# 2026-11-30 (the seat's D3): the six accessories Ben marked as dev items slated for deletion ("First I'd like to mark the
+# following accessories as dev items and slated for deletion") left this source: no loot table may name a dev item, and
+# LootLoader refuses the WHOLE file for one, BY NAME. Until then the rare pool held brawlers_gauntlet, fletchers_quiver
+# and sages_scroll beside locust, and the uncommon pool keen_charm, mending_charm and ward_charm. The Mana Necklace and the
+# two tomes were never in it.
 dev_sources:
   dev_example_not_a_drop:
     pools:
       legendary: [blaze_kings_staff, dragons_breath, dragons_plume]
-      rare: [locust, brawlers_gauntlet, fletchers_quiver, sages_scroll]
-      uncommon: [boltor, cursed_emerald, lapis_staff, withered_shortbow, keen_charm, mending_charm, ward_charm]
+      rare: [locust]
+      uncommon: [boltor, cursed_emerald, lapis_staff, withered_shortbow]
       common: [flint_staff, short_bow]

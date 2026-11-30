@@ -226,8 +226,11 @@ class LootLoaderTest {
         // And ember_staff, a dev weapon deleted 2026-11-21 on Ben's word (feat/ember-staff-deleted): the rare pool's
         // first entry until then, so the pool went from five to four.
         assertTrue(ex.pools().values().stream().noneMatch(p -> p.contains("ember_staff")), "no deleted dev weapon: ember_staff");
-        assertEquals(List.of("locust", "brawlers_gauntlet", "fletchers_quiver", "sages_scroll"),
-                ex.pools().get(Rarity.RARE), "the rare pool, four entries, as written");
+        // 2026-11-30 (the seat's D3): the six dev accessories left the source, so the rare pool went from four to one and the
+        // uncommon pool from seven to four. DevAccessoriesTest holds the refusal; this pins what the file now says.
+        assertEquals(List.of("locust"), ex.pools().get(Rarity.RARE), "the rare pool, one entry, as written");
+        assertEquals(List.of("boltor", "cursed_emerald", "lapis_staff", "withered_shortbow"), ex.pools().get(Rarity.UNCOMMON),
+                "the uncommon pool, four entries, as written");
     }
 
     @Test

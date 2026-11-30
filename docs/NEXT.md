@@ -11593,3 +11593,19 @@ Staff's body is a real `SmallFireball`, driven along core's flight (`PaperCombat
 - **ACCEPTED by the seat, not fixed.** There is no `Scheduler.onEntityLater`, and a scheduled removal is the second
   mechanism the Plume plan rejected as *"the one that rots"*. A healthy build never produces an orphan, so **no
   gate row can stage one** (`GATE-legacy-b.md`, *WHAT THIS GATE CANNOT SEE*).
+
+## SLATED FOR DELETION (Ben, 2026-11-30) — SIX DEV ACCESSORIES. THE POINTER; THE ACCOUNT IS `PLAN-dev-accessories.md` SECTION 4
+
+Ben, verbatim, his spelling: *"First I'd like to mark the following accessories as dev items and slated for deletion: Keen
+Charm, Ward Charm, Mending Charm, Brawler's Guantlet, Fletcher's Quiver, and Sage's Scroll."*
+
+- **The six:** `keen_charm`, `ward_charm`, `mending_charm`, `brawlers_gauntlet`, `fletchers_quiver`, `sages_scroll`. Each
+  declares `dev_item: true` (`feat/dev-accessories`, D1): loaded only on a dev server, named by no loot table, tooltip ends
+  "Dev item". **Their ids do not change. NOTHING IS DELETED YET.**
+- **Never cite one for a new accessory's numbers**, as with the dev weapons. **Do not add a reference to one** in new content,
+  a new test or a new scenario: every one raises the deletion's cost.
+- **What still depends on them**, with counts per id and per file: the plan's section 4 (frozen gates 9 files, 1 frozen
+  scenario, 9 plans, 12 test files, golden lore, 8 comment lines in main code; and the code only they exercise: drawbacks,
+  accessory class damage, three type tokens, four materials).
+- **Owed to the seat before the deletion:** how a frozen scenario that wears one is retired (`GATE-mana-necklace.yml` MN6),
+  and whether that code goes with them. The plan's 4.4 lists all five questions.

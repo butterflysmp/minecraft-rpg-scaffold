@@ -36,6 +36,12 @@ public final class AccessoryLoreLines {
 
     private AccessoryLoreLines() {}
 
+    /**
+     * The LAST line of a dev item's tooltip (the seat's D4, 2026-11-30): SEAT PLACEHOLDER, OPEN FOR BEN (wording, colour,
+     * place). The colour is the paper side's (dark grey); only the text is here.
+     */
+    public static final String DEV_ITEM_LINE = "Dev item";
+
     /** A modifier's text, sign included: {@code +3 Defense}, {@code -10 Max Mana}. */
     public static String modifier(AccessoryStat stat, double amount, String classLabel) {
         String sign = amount < 0 ? "-" : "+";
