@@ -196,3 +196,6 @@ gates:
 # homing-aim (2026-11-29, feat/homing-aim-gate): homing shots aim at the middle of the body (H1 to H3); one ask (HA5's);
 # typed ALONE as /rpg selftest homing-aim. docs/gates/GATE-homing-aim.md.
   - homing-aim
+# mana-necklace (2026-11-30, feat/mana-necklace-gate): enchantable accessories and the Mana Necklace (E1 to E7, N1, N2); one
+# ask (MN3's); typed ALONE as /rpg selftest mana-necklace. docs/gates/GATE-mana-necklace.md.
+  - mana-necklace

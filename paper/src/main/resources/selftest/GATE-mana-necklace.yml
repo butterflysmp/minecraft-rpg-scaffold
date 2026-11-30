@@ -1,0 +1,286 @@
+# GATE-mana-necklace (the seat's brief of 2026-11-30: E1 to E7, N1, N2). Enchantable accessories and the Mana Necklace,
+# Mana Bank I minted, II and III bought at the table. Typed ALONE:
+#   /rpg selftest mana-necklace
+# SURVIVAL. On the pad, at night (18000), difficulty normal. Every row stages itself (level, an empty inventory and state,
+# empty accessory slots, a class, his armour emptied). No mob is summoned. SAFETY 0.000: no row deals him damage. ONE ASK
+# (MN3's, at the table). Predictions: docs/gates/GATE-mana-necklace.md.
+setup:
+  - pad: ""
+  - preflight: "0 -2 2 2"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# MN1 (E3, E7, N1): three fresh mints, each held and dumped: the tooltip whole, Mana Bank I, "Mana: +10", no modifiers
+# block, and the three identical.
+MN1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+
+# MN2 (E5): carried, worn, taken off. Held in his hand: max 100. Worn in universal slot 1: max 110, and the sheet names it.
+# Taken off through the Equipment screen's own shift-click (/gear): max 100, and the necklace is back in his inventory.
+MN2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "rpg mana refill"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - cmd: "gear"
+  - wait: 3
+  - shift_click: "top mana_necklace"
+  - wait: 10
+  - close: ""
+  - wait: 10
+  - probe_mana: ""
+  - hold: mana_necklace
+  - cmd: "rpg stats"
+
+# MN3 (E4): at the table (/enchanting, bookshelf power 0), on a staged vanilla wallet. I is shown active; II is bought for
+# 910 (wallet 910 -> 0); with 2727 the upgrade to III (2920) is refused and nothing changes; with 2920 it is bought (-> 0);
+# at III a further click does nothing and charges nothing (wallet 55 stays 55). Then the ONE ASK.
+MN3:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - tell: "Watch the enchanting table: the Mana Necklace's Mana Bank goes from I to II, is refused once, then goes to III."
+  - wait: 40
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom mana_necklace"
+  - wait: 2
+  - dump: menu
+  - wait: 40
+  - click: "Mana Bank"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "xp set @s 39 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 40
+  - click: "Mana Bank"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 40
+  - click: "Mana Bank"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 40
+  - click: "Mana Bank"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - wait: 40
+  - close: ""
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+  - ask: "1 3600 Did the enchanting table show the Mana Necklace with Mana Bank, and did it go from I to II and then to III?"
+
+# MN4 (E6), SELF-STAGED: a fresh necklace bought to III at the table (II on 25 levels, III on 40). Worn in slot 2: max
+# 130, its stored level printed; taken off through /gear: still III in his hand; worn again in slot 3: max 130 again.
+MN4:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom mana_necklace"
+  - wait: 2
+  - click: "Mana Bank"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - click: "Mana Bank"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: mana_necklace
+  - accessory: "equip 2"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - cmd: "gear"
+  - wait: 3
+  - shift_click: "top mana_necklace"
+  - wait: 10
+  - close: ""
+  - wait: 10
+  - probe_mana: ""
+  - hold: mana_necklace
+  - dump: held
+  - accessory: "equip 3"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 10
+
+# MN5 (N2): every lapis use a row can stage, on a REAL vanilla view: the necklace (a copy of the one in his hand) is
+# refused in each, and plain lapis beside it is accepted.
+MN5:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - vanilla_use: "blue_dye held"
+  - wait: 2
+  - vanilla_use: "blue_dye plain"
+  - wait: 2
+  - vanilla_use: "lapis_block held"
+  - wait: 2
+  - vanilla_use: "lapis_block plain"
+  - wait: 2
+  - vanilla_use: "trim held"
+  - wait: 2
+  - vanilla_use: "trim plain"
+  - wait: 2
+  - probe_held: ""
+
+# MN6 (E1, E2: unchanged): the Keen Charm's tooltip and its +5% crit on the sheet, exactly as before; armor's Mana Bank:
+# the iron chestplate's pool still offers mana_bank, and Mana Bank III worn on it is max 130.
+MN6:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give keen_charm"
+  - wait: 2
+  - hold: keen_charm
+  - dump: held
+  - accessory: "equip 1"
+  - wait: 10
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 mana_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - dump: held
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - probe_mana: ""
+
+# MN7 (E5, OPEN FOR BEN): two necklaces at I worn in slots 1 and 2: each contributes, max 120, two sheet lines.
+MN7:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - accessory: "equip 1"
+  - wait: 6
+  - hold: mana_necklace
+  - accessory: "equip 2"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 10
+  - probe_mana: ""

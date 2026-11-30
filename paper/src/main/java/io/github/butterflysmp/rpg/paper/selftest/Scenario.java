@@ -412,6 +412,19 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * server's reading, never the client's: what he LOOKS like is not read here.
          */
         PROBE_INVISIBILITY,
+        /**
+         * {@code "<blue_dye|lapis_block|trim> <held|plain>"} (the Mana Necklace's gate, N2, 2026-11-30): open a REAL vanilla
+         * view on him ({@code HumanEntity#openWorkbench} or {@code #openSmithingTable}, at his feet, forced) and place the
+         * inputs one lapis use takes, built by the driver: {@code held} uses a COPY of his main-hand item where the lapis
+         * goes, {@code plain} a plain {@code lapis_lazuli} (the control). blue dye: the copy in the grid's first cell; lapis
+         * block: the copy and eight plain lapis (or nine plain); trim: a coast trim template, a plain iron chestplate and
+         * the copy as the addition. READ (javap, 26.1.2 build 74): a crafting cell's {@code setItem} calls
+         * {@code slotsChanged} at once, and a smithing input's {@code setChanged} runs {@code createResult}, so every
+         * listener's prepare verdict lands before the read. Logs {@code VANILLA use=<u> input=<held id|lapis_lazuli>
+         * result=<MATERIAL xN|none>}, then EMPTIES every input before closing the view, so nothing is handed back and his
+         * inventory is untouched. It never judges.
+         */
+        VANILLA_USE,
         /** A line for the reader. Changes nothing. */
         NOTE
     }
