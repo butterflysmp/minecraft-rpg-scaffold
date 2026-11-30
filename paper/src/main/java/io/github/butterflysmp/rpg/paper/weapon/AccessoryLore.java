@@ -22,6 +22,35 @@ public final class AccessoryLore {
 
     private AccessoryLore() {}
 
+    /**
+     * THE TOOLTIP OF AN ENCHANTABLE ACCESSORY (the seat's E7, 2026-11-30): its enchant "the way armor shows one". So the
+     * enchant block on top ({@code EnchantLore.lines}, "Mana Bank I"), its blank, then armor's own stat line for that
+     * effect ({@code GearLore.appendFlatBonus} with {@code ArmorLoreLines.MAX_MANA_LABEL}: "Mana: +10", in the mana
+     * colour), then the slot line, flavour and rarity footer, as for every accessory. NO modifiers block (an enchantable
+     * accessory has none, E1). An accessory that declares no enchant renders by {@link #build(AccessoryDefinition)}
+     * exactly as before: the eight are byte for byte unchanged (GoldenLoreTest). Wording and order SEAT PLACEHOLDER
+     * 2026-11-30, OPEN FOR BEN.
+     */
+    public static List<Component> build(AccessoryDefinition accessory, io.github.butterflysmp.rpg.core.enchant.EnchantState state,
+                                        io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
+        if (accessory.guaranteedEnchant().isEmpty()) return build(accessory);
+        List<Component> base = new ArrayList<>();
+        for (io.github.butterflysmp.rpg.core.enchant.ActiveEnchant active : state.effective()) {
+            io.github.butterflysmp.rpg.paper.content.EnchantDefinition def =
+                    enchants == null ? null : enchants.find(active.enchantId()).orElse(null);
+            if (def == null) continue;
+            double points = EnchantValues.totalFor(state, enchants, def.effect());
+            if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MAX_MANA) {
+                GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MAX_MANA_LABEL,
+                        io.github.butterflysmp.rpg.paper.hud.StatsBarText.MANA_COLOR);
+            }
+        }
+        base.add(GearLore.plain(AccessoryLoreLines.slotLine(accessory), NamedTextColor.GRAY));
+        GearLore.appendFlavor(base, accessory);
+        GearLore.appendRarityFooter(base, accessory.rarity(), "Accessory");
+        return EnchantLore.applied(base, EnchantLore.lines(state, enchants));
+    }
+
     public static List<Component> build(AccessoryDefinition accessory) {
         List<Component> lore = new ArrayList<>();
         String classLabel = classLabel(accessory);

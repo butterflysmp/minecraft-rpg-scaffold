@@ -103,8 +103,13 @@ public enum EnchantEffect {
      * <p>That difference is why this one needed a slice rather than wiring. Growth rode machinery
      * that already existed; this effect's first version had to build the per-player ceiling,
      * {@code ResourcePool.MaxResolver}, and the max-change transition that goes with it.
+     *
+     * <p><b>A WEARER STAT ({@link #wearerStat()}), and the one effect that is (the seat's E2, 2026-11-30):</b> an
+     * accessory may declare a max-mana enchant, and it reaches the stat through the accessory contribution path's own
+     * {@link io.github.butterflysmp.rpg.core.accessory.AccessoryStat#MAX_MANA}, the target ManaBank's armor scan already
+     * merges into.
      */
-    MAX_MANA,
+    MAX_MANA(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_MANA),
 
     /**
      * Mana per FIVE SECONDS added to the mana REGENERATION of whoever wears the piece it sits on: Mana Battery (Ben,
@@ -281,6 +286,42 @@ public enum EnchantEffect {
      * MAIN_HAND_ONLY. Its source is its own key, so it ADDS to the held weapon's own crit chance (K2).
      */
     CRIT_CHANCE;
+
+    /**
+     * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list
+     * of enchant ids. Non-null only for an effect that is a plain STAT of the WEARER which the accessory contribution path
+     * already carries, IN THE SAME UNIT, through an identity seam. READ, per effect (2026-11-30, at 8733fec2):
+     * <ul>
+     *   <li>{@code MAX_MANA}: QUALIFIES. Flat points; {@code AccessoryStat.MAX_MANA} is points; {@code ManaBank.contribution}
+     *       is the identity. The one that declares it.</li>
+     *   <li>{@code MAX_HEALTH}: the same shape (points; {@code Growth.contribution} the identity), NOT DECLARED (CC'S CALL):
+     *       no enchant asks for it, and declaring it would route Growth's armor scan through the shared function too,
+     *       which no ruling covers.</li>
+     *   <li>{@code MANA_REGEN}, {@code HEALTH_REGEN}: a DIFFERENT UNIT. The enchant is authored per five seconds and the
+     *       accessory stat per second (the seat's C3), so carrying one is a conversion, not a plain stat.</li>
+     *   <li>{@code CRIT_CHANCE}: read off the MAIN HAND only (MAIN_HAND_ONLY), in percent points where the accessory stat is
+     *       a fraction: not a stat of the wearer.</li>
+     *   <li>{@code DEFENSE}: composed INTO the piece's own Defense ({@code Protection.effectiveDefense}), not a wearer sum.</li>
+     *   <li>{@code MAX_SOULS}: the accessory loader refuses that stat (the seat's U2). {@code COOLDOWN_REDUCTION},
+     *       {@code DURABILITY}, {@code DAMAGE}, {@code BLOCK_DR}, {@code REFLECT}, {@code QUIVER_SIZE},
+     *       {@code RELOAD_TIME}: no accessory stat. Every behaviour: not a stat.</li>
+     * </ul>
+     * An enchant whose effect returns null here is refused on an accessory by name ({@code AccessoryLoader}).
+     */
+    private final io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat;
+
+    EnchantEffect() {
+        this(null);
+    }
+
+    EnchantEffect(io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat) {
+        this.wearerStat = wearerStat;
+    }
+
+    /** The accessory stat this effect reaches when it sits on a WORN accessory, or null when it may not sit on one (E2). */
+    public io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat() {
+        return wearerStat;
+    }
 
     /**
      * Case-insensitive lookup for the content loader. Returns null on a miss so the CALLER decides

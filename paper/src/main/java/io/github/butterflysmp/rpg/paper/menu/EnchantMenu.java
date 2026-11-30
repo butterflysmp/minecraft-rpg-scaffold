@@ -5,6 +5,7 @@ import io.github.butterflysmp.rpg.core.enchant.EnchantCost;
 import io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines;
 import io.github.butterflysmp.rpg.core.enchant.EnchantSlot;
 import io.github.butterflysmp.rpg.core.enchant.EnchantState;
+import io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition;
 import io.github.butterflysmp.rpg.core.weapon.GearClass;
 import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
 import io.github.butterflysmp.rpg.core.weapon.ShieldDefinition;
@@ -240,9 +241,14 @@ public final class EnchantMenu extends Menu {
         // Ruling A4, EXPLICIT: accessories take no part in enchanting. acceptsInput refuses one at
         // the door as well; this arm is here so a placed accessory can never resolve to gear by any
         // other route, and so the refusal is a decision rather than an absence from the chain below.
+        // E4 (the seat, 2026-11-30): EXCEPT one that declares a guaranteed enchant, which the table levels.
         if (AccessoryItems.isAccessory(placed, adapters.keys())) {
-            say(AccessoryRefusals.ENCHANT, NamedTextColor.GRAY);
-            return null;
+            AccessoryDefinition enchantable = enchantableAccessory(placed);
+            if (enchantable == null) {
+                say(AccessoryRefusals.ENCHANT, NamedTextColor.GRAY);
+                return null;
+            }
+            return new PlacedGear(enchantable.id(), enchantable);
         }
 
         String weaponId = WeaponItems.weaponId(placed, adapters.keys()).orElse(null);
@@ -293,6 +299,29 @@ public final class EnchantMenu extends Menu {
     }
 
     /**
+     * The accessory on {@code item} when it DECLARES a guaranteed enchant (E4), else null: a plain accessory, an accessory
+     * whose content file is gone, or not an accessory at all. The one question both doors ask.
+     */
+    private AccessoryDefinition enchantableAccessory(ItemStack item) {
+        return AccessoryItems.accessoryId(item, adapters.keys())
+                .flatMap(id -> adapters.accessories().registry().find(id))
+                .filter(def -> AccessoryTable.accepts(def))
+                .orElse(null);
+    }
+
+    /**
+     * The state this screen reads and writes for {@code placed}: the item's own, except for an enchantable accessory,
+     * whose state is read through {@code AccessoryItems.honoured} (E6), so a malformed blob is levelled from starts_at.
+     */
+    private EnchantState stateOf(PlacedGear gear, ItemStack placed) {
+        EnchantState raw = EnchantItems.read(placed, adapters.keys());
+        if (gear.gear() instanceof AccessoryDefinition accessory && accessory.guaranteedEnchant().isPresent()) {
+            return AccessoryItems.honoured(accessory.guaranteedEnchant().get(), raw, adapters);
+        }
+        return raw;
+    }
+
+    /**
      * Three checks, all against the cursor, all before the place is permitted -- so a refusal is a
      * click that did nothing and the item never leaves the player's hand.
      */
@@ -300,11 +329,14 @@ public final class EnchantMenu extends Menu {
     protected boolean acceptsInput(ItemStack cursor) {
         // Ruling A4, and FIRST: the check below would also refuse an accessory, in the words "not
         // one of your weapons...", which is false -- it IS one of ours. Say the true reason.
-        if (AccessoryItems.isAccessory(cursor, adapters.keys())) {
+        // E4: an accessory that declares a guaranteed enchant is taken, as the item being enchanted (this screen has one
+        // input slot and no fuel slot; inputSlots()).
+        boolean enchantable = enchantableAccessory(cursor) != null;
+        if (AccessoryItems.isAccessory(cursor, adapters.keys()) && !enchantable) {
             say(AccessoryRefusals.ENCHANT, NamedTextColor.GRAY);
             return false;
         }
-        if (WeaponItems.weaponId(cursor, adapters.keys()).isEmpty()
+        if (!enchantable && WeaponItems.weaponId(cursor, adapters.keys()).isEmpty()
                 && ShieldItems.shieldId(cursor, adapters.keys()).isEmpty()
                 && ArmorItems.armorId(cursor, adapters.keys()).isEmpty()
                 && ToolItems.toolId(cursor, adapters.keys()).isEmpty()) {
@@ -420,7 +452,7 @@ public final class EnchantMenu extends Menu {
                         MenuIcons.line("Swapping keeps the level you paid for.",
                                 NamedTextColor.DARK_GRAY))));
 
-        renderCandidates(EnchantItems.read(placed, adapters.keys()), gear.gearClass());
+        renderCandidates(stateOf(gear, placed), gear.gearClass());
     }
 
     /**
@@ -535,7 +567,8 @@ public final class EnchantMenu extends Menu {
         int describedLevel = Math.max(1, candidate.level());
 
         List<Component> lore = new ArrayList<>();
-        lore.add(MenuIcons.line(EnchantEffectLine.bare(definition, describedLevel, heldClass, adapters.weapons()::find),
+        lore.add(MenuIcons.line(EnchantEffectLine.bare(definition, describedLevel,
+                        AccessoryTable.lineClass(heldClass, definition), adapters.weapons()::find),
                 NamedTextColor.GRAY));
         lore.add(MenuIcons.blank());
         if (locked) {
@@ -661,7 +694,7 @@ public final class EnchantMenu extends Menu {
         PlacedGear gear = resolveGear(input);
         if (gear == null) return;
 
-        EnchantState before = EnchantItems.read(input, adapters.keys());
+        EnchantState before = stateOf(gear, input);
         if (slotIndex >= before.slots().size()) return;                   // filler, not a refusal
         EnchantSlot slot = before.slots().get(slotIndex);
         if (candidateIndex >= slot.candidates().size()) return;           // filler, not a refusal
@@ -763,7 +796,8 @@ public final class EnchantMenu extends Menu {
                                String enchantId, GearClass heldClass, int cost) {
         EnchantDefinition enchant = adapters.enchants().find(enchantId).orElse(null);
         int level = after.activeLevel(enchantId);
-        String effect = EnchantEffectLine.of(enchant, Math.max(1, level), heldClass, adapters.weapons()::find);
+        String effect = EnchantEffectLine.of(enchant, Math.max(1, level), AccessoryTable.lineClass(heldClass, enchant),
+                adapters.weapons()::find);
 
         return switch (intent) {
             // The spend is named on the two arms that spend, and NOT on ACTIVATE -- whose silence

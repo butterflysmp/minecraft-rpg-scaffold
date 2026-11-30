@@ -29,8 +29,11 @@ class TooltipRedrawSitesTest {
 
     static final int WINDOW = 3;
     /** PINNED, recounted from this scan at 91a8de1c + this slice: RpgCommand 2, AnvilMenu 2, EnchantMenu 1, GrindstoneMenu 1,
-     *  GearScoreDevCommand 1, EnchantRollItems 1, GearScoreItems.stampOnAcquire 1. */
-    static final int EXPECTED_SITES = 9;
+     *  GearScoreDevCommand 1, EnchantRollItems 1, GearScoreItems.stampOnAcquire 1.
+     *  RECOUNTED 2026-11-30 from this scan's own T9 lines on feat/accessory-enchants: 11, the two new ones
+     *  AccessoryItems.mint (a declared enchant's minted state) and AccessoryItems.remint (its honoured level), each read
+     *  and each followed by refreshLore. */
+    static final int EXPECTED_SITES = 11;
 
     private static final Pattern WRITE = Pattern.compile(
             "(EnchantItems|GearScoreItems)\\.(write|clear)\\(|^\\s*write\\(meta, rolled,");

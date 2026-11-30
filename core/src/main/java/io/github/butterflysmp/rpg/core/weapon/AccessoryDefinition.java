@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.core.weapon;
 
 import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
+import io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant;
 import io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryStat;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryType;
@@ -53,8 +54,15 @@ public record AccessoryDefinition(
         AccessoryType type,
         Map<AccessoryStat, Double> modifiers,
         List<String> flavor,
-        AccessoryBehaviour behaviour
+        AccessoryBehaviour behaviour,
+        List<AccessoryEnchant> enchants
 ) implements GearDefinition {
+
+    /**
+     * Ben, 2026-11-30, answering "can several guaranteed enchants all be active": "2. We'll come back to this later". The
+     * declaration is a LIST so that lifting this cap is the only change later; nothing here builds multi-enchant behaviour.
+     */
+    public static final int MAX_ENCHANTS = 1;
 
     /**
      * The only base materials an accessory may mint onto -- see the class note for what makes each
@@ -76,7 +84,19 @@ public record AccessoryDefinition(
     public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
                                WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
                                List<String> flavor) {
-        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, null);
+        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, null, List.of());
+    }
+
+    /** Every shipped accessory before the Mana Necklace: no declared enchant (the eight, E1: "Leave them alone for now"). */
+    public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
+                               WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
+                               List<String> flavor, AccessoryBehaviour behaviour) {
+        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, behaviour, List.of());
+    }
+
+    /** The one guaranteed enchant, or empty for every accessory that declares none. */
+    public Optional<AccessoryEnchant> guaranteedEnchant() {
+        return enchants.isEmpty() ? Optional.empty() : Optional.of(enchants.get(0));
     }
 
     public AccessoryDefinition {
@@ -122,8 +142,20 @@ public record AccessoryDefinition(
             }
         }
         if (modifiers == null) modifiers = Map.of();
+        enchants = enchants == null ? List.of() : List.copyOf(enchants);
+        // E1 (the seat, 2026-11-30): at most ONE declared enchant, and an accessory that declares one declares nothing else.
+        if (enchants.size() > MAX_ENCHANTS) {
+            throw new IllegalArgumentException("accessory '" + id + "' declares " + enchants.size() + " enchants; an"
+                    + " accessory carries ONE guaranteed enchant for now (Ben: \"2. We'll come back to this later\")");
+        }
+        if (!enchants.isEmpty() && (!modifiers.isEmpty() || behaviour != null)) {
+            throw new IllegalArgumentException("accessory '" + id + "' declares an enchant AND "
+                    + (!modifiers.isEmpty() ? "modifiers" : "a behaviour") + "; an enchantable accessory carries its enchant"
+                    + " only (Ben: \"3. The enchants are the only thing right now\")");
+        }
         // H1 (the seat, 2026-11-26): no modifiers is allowed ONLY beside a behaviour, which is then what the tooltip shows.
-        if (modifiers.isEmpty() && behaviour == null) {
+        // E1: or beside a declared enchant, which is then what the tooltip shows.
+        if (modifiers.isEmpty() && behaviour == null && enchants.isEmpty()) {
             throw new IllegalArgumentException("accessory '" + id + "' has no modifiers -- an"
                     + " accessory that changes nothing has nothing to show on its tooltip");
         }

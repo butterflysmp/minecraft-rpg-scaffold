@@ -86,6 +86,24 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
      * {@code ClassDamageModifiers.matching} can still gate it on the held weapon (ruling Q3).
      */
     public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass) {
+        return of(slots, profileClass, java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
+    }
+
+    /**
+     * {@link #of(List, String)} with each slot's GUARANTEED ENCHANT value beside it (the seat's E5, 2026-11-30):
+     * {@code enchantStats.get(slot)} is what that slot's enchant grants, per stat, already computed by the one function
+     * armor's Mana Bank uses ({@code WearerStatEnchants} in paper, which holds the curve). It contributes under the slot's
+     * own source key, by the SAME gate as a modifier: the item is of the slot's kind and, for a class item, the class
+     * matches. An enchantable accessory declares no modifiers (E1), so the key carries one source only.
+     *
+     * <p>Two copies of one universal worn in two slots (PLAN-accessories Q2): two keys, so EACH contributes.
+     */
+    public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass,
+                                            List<Map<AccessoryStat, Double>> enchantStats) {
+        if (enchantStats.size() != AccessorySlots.COUNT) {
+            throw new IllegalArgumentException("expected " + AccessorySlots.COUNT
+                    + " enchant entries, got " + enchantStats.size());
+        }
         if (slots.size() != AccessorySlots.COUNT) {
             throw new IllegalArgumentException("expected " + AccessorySlots.COUNT
                     + " accessory slots, got " + slots.size());
@@ -108,6 +126,14 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
                 } else {
                     byStat.computeIfAbsent(modifier.getKey(), s -> new HashMap<>())
                             .put(key, sourceValue(modifier.getKey(), modifier.getValue()));
+                }
+            }
+            Map<AccessoryStat, Double> enchanted = enchantStats.get(slot);
+            if (enchanted != null) {
+                for (Map.Entry<AccessoryStat, Double> e : enchanted.entrySet()) {
+                    if (e.getValue() == null || e.getValue() == 0.0) continue;
+                    // The value is ALREADY the stat modifier (WearerStatEnchants applied the effect's seam); not re-seamed.
+                    byStat.computeIfAbsent(e.getKey(), s -> new HashMap<>()).put(key, e.getValue());
                 }
             }
         }
