@@ -70,7 +70,7 @@ class ManaNecklaceContentTest {
         List<String> warnings = new ArrayList<>();
         AccessoryRegistry all = shippedAccessories(warnings);
         assertEquals(List.of(), warnings, "every shipped accessory loads");
-        assertEquals(9, all.size(), "the eight and the necklace (ls content/accessories/*.yml | wc -l)");
+        assertEquals(10, all.size(), "the eight, the necklace and the Clump of Gold (ls content/accessories/*.yml | wc -l)");
         AccessoryDefinition n = all.find("mana_necklace").orElseThrow();
         assertEquals("Mana Necklace", n.displayName());
         assertEquals(Rarity.COMMON, n.rarity(), "Ben: \"7. Common\"");

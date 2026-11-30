@@ -39,6 +39,15 @@ public final class WearerStatEnchants {
             // called here. ManaRegen.boosts is strictly > 0, so a locked or absent enchant writes NO source.
             case MANA_REGEN -> ManaRegen.boosts(bonus)
                     ? ManaRegen.contribution(ManaRegen.perSecondFromPerFiveSeconds(bonus)) : ManaRegen.NONE;
+            // G3 (the seat, 2026-11-30): Growth, flat max health, armor's scan's expression moved here unchanged.
+            case MAX_HEALTH -> io.github.butterflysmp.rpg.core.enchant.Growth.boosts(bonus)
+                    ? io.github.butterflysmp.rpg.core.enchant.Growth.contribution(bonus) : 0.0;
+            // G3: Recovery, authored per FIVE seconds; the one conversion (HealthRegen.perSecondFromPerFiveSeconds), then the
+            // one seam, exactly armor's scan's expression before it called here.
+            case HEALTH_REGEN -> io.github.butterflysmp.rpg.core.combat.HealthRegen.boosts(bonus)
+                    ? io.github.butterflysmp.rpg.core.combat.HealthRegen.contribution(
+                            io.github.butterflysmp.rpg.core.combat.HealthRegen.perSecondFromPerFiveSeconds(bonus))
+                    : 0.0;
             default -> throw new IllegalStateException(effect + " declares a wearer stat and has no seam here");
         };
     }

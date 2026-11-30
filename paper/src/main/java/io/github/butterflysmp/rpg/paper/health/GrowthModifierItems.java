@@ -5,7 +5,6 @@ import io.github.butterflysmp.rpg.core.enchant.Growth;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
-import io.github.butterflysmp.rpg.paper.weapon.EnchantValues;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
@@ -66,11 +65,12 @@ public final class GrowthModifierItems {
             // D3' (2026-11-25): a broken piece's enchants are off; its source is absent, so the reconciler removes it
             // exactly as it does when the piece comes off (HealthState's clamp included).
             if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(equipment.getItem(slot))) continue;
-            double bonus = EnchantValues.totalFor(
-                    EnchantItems.read(equipment.getItem(slot), keys), enchants,
-                    EnchantEffect.MAX_HEALTH);
-            if (Growth.boosts(bonus)) {
-                desired.put(SOURCE_PREFIX + slot.name(), Growth.contribution(bonus));
+            // G3 (the seat, 2026-11-30): THE one function, shared with a worn accessory's Growth (Accessories), as Mana
+            // Bank's is. The arithmetic this loop held, unchanged: the summed curve value through Growth's seam.
+            double contribution = io.github.butterflysmp.rpg.paper.weapon.WearerStatEnchants.contribution(
+                    EnchantItems.read(equipment.getItem(slot), keys), enchants, EnchantEffect.MAX_HEALTH);
+            if (Growth.boosts(contribution)) {
+                desired.put(SOURCE_PREFIX + slot.name(), contribution);
             }
         }
         return desired;

@@ -5,7 +5,6 @@ import io.github.butterflysmp.rpg.core.enchant.EnchantEffect;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
-import io.github.butterflysmp.rpg.paper.weapon.EnchantValues;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
@@ -47,15 +46,14 @@ public final class RecoveryModifierItems {
         // in the form ArmorDurabilityWiringTest reads off every armor enchant scanner).
         for (EquipmentSlot slot : DefenseModifierItems.ARMOR_SLOTS) {
             if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(equipment.getItem(slot))) continue;
-            double bonus = EnchantValues.totalFor(EnchantItems.read(equipment.getItem(slot), keys), enchants,
-                    EnchantEffect.HEALTH_REGEN);
+            // G3 (the seat, 2026-11-30): THE one function, shared with a worn accessory's Recovery (Accessories). It holds
+            // the arithmetic this loop held, unchanged: authored per FIVE SECONDS (R3), the one conversion
+            // (HealthRegen's), then the one seam, to per second.
+            double contribution = io.github.butterflysmp.rpg.paper.weapon.WearerStatEnchants.contribution(
+                    EnchantItems.read(equipment.getItem(slot), keys), enchants, EnchantEffect.HEALTH_REGEN);
             // HealthRegen.boosts is strictly > 0: an absent enchant writes NO source.
-            if (HealthRegen.boosts(bonus)) {
-                // R3 (the seat, 2026-11-28): authored per FIVE SECONDS; the stat is per second. The one conversion is the
-                // leather set's own (HealthRegen.perSecondFromPerFiveSeconds), before the one seam a bonus becomes a
-                // modifier (HealthRegen.contribution).
-                desired.put(SOURCE_PREFIX + slot.name(),
-                        HealthRegen.contribution(HealthRegen.perSecondFromPerFiveSeconds(bonus)));
+            if (HealthRegen.boosts(contribution)) {
+                desired.put(SOURCE_PREFIX + slot.name(), contribution);
             }
         }
         return desired;

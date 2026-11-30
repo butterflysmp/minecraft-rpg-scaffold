@@ -28,6 +28,28 @@ public interface TargetGuard {
     /** Refuse {@code mob} taking {@code target}: true when refused, and the refusal is logged (once per mob per blink). */
     boolean refuses(Entity mob, LivingEntity target);
 
+    /**
+     * THE NAMED RULES, ASKED AS ONE (the seat's G2a, 2026-11-30: "extend it by a named rule; do not add a second listener
+     * for the same event"): hidden when any rule hides, refused when any rule refuses, in order. Each rule logs its own
+     * refusal. Bound at enable as {@code all(blinkTomes, oneOfUs)}.
+     */
+    static TargetGuard all(TargetGuard... rules) {
+        java.util.List<TargetGuard> list = java.util.List.of(rules);
+        return new TargetGuard() {
+            @Override
+            public boolean hides(Entity entity) {
+                for (TargetGuard g : list) if (g.hides(entity)) return true;
+                return false;
+            }
+
+            @Override
+            public boolean refuses(Entity mob, LivingEntity target) {
+                for (TargetGuard g : list) if (g.refuses(mob, target)) return true;
+                return false;
+            }
+        };
+    }
+
     /** Bound once at enable (the guard needs the context); until then, and in a unit test, nothing is hidden. */
     final class Late implements TargetGuard {
         private volatile TargetGuard to;

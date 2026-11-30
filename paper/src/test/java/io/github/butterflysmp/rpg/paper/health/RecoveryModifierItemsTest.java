@@ -51,11 +51,14 @@ class RecoveryModifierItemsTest {
                 .count(), "the four armor slots: a piece in his inventory or hand is never read");
         assertEquals(0, c.stream().filter(l -> l.contains("EquipmentSlot.values()")).count(), "never every slot");
         assertTrue(c.stream().anyMatch(l -> l.contains("EnchantEffect.HEALTH_REGEN);")), "bound by effect");
-        assertTrue(c.stream().anyMatch(l -> l.contains("if (HealthRegen.boosts(bonus)) {")), "absent, not zeroed");
+        assertTrue(c.stream().anyMatch(l -> l.contains("if (HealthRegen.boosts(contribution)) {")), "absent, not zeroed");
         // R3: authored per FIVE SECONDS, converted by the leather set's own conversion BEFORE the one seam a health-regen
-        // bonus becomes a modifier. Mutation: the conversion skipped -> reddens (here, and RecoveryTest's sheet row).
-        assertTrue(c.stream().anyMatch(l -> l.contains(
-                        "HealthRegen.contribution(HealthRegen.perSecondFromPerFiveSeconds(bonus)));")),
-                "the one conversion, then the one seam");
+        // bonus becomes a modifier. G3 (the seat, 2026-11-30): that expression now lives in the ONE function armor and the
+        // accessory share (WearerStatEnchants), and this scan writes what it returns; ClumpOfGoldPaperTest.g3_* executes it.
+        assertTrue(c.stream().anyMatch(l -> l.contains("desired.put(SOURCE_PREFIX + slot.name(), contribution);")),
+                "the shared function's value, written as is");
+        String shared = java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/java/io/github/butterflysmp/rpg/paper/weapon/WearerStatEnchants.java"));
+        assertTrue(shared.contains("HealthRegen.perSecondFromPerFiveSeconds(bonus))"), "the one conversion, then the one seam");
     }
 }

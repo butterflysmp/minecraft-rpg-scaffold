@@ -239,7 +239,7 @@ class AccessoryMultiEnchantTest {
     void m6_maxManaAndManaRegenDeclareAWearerStat_andNothingElse() {
         EnumSet<EnchantEffect> declaring = EnumSet.noneOf(EnchantEffect.class);
         for (EnchantEffect e : EnchantEffect.values()) if (e.wearerStat() != null) declaring.add(e);
-        assertEquals(EnumSet.of(EnchantEffect.MAX_MANA, EnchantEffect.MANA_REGEN), declaring);
+        assertEquals(EnumSet.of(EnchantEffect.MAX_MANA, EnchantEffect.MANA_REGEN, EnchantEffect.MAX_HEALTH, EnchantEffect.HEALTH_REGEN), declaring); // + G3
         assertSame(AccessoryStat.MANA_REGEN, EnchantEffect.MANA_REGEN.wearerStat());
         assertTrue(EnchantEffect.values().length > 20, "control: the sweep covered the effects");
         // Mutation: MANA_REGEN declared with no argument -> reddens.

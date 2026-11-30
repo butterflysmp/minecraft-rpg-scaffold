@@ -80,7 +80,7 @@ class AccessoryLoaderTest {
         // ZERO IS A DEFECT; and NINE is the ruled roster (Q2 six, the Healing Tome and the Blink Tome, Ben 2026-11-26; the
         // Mana Necklace, Ben 2026-11-30, pinned in ManaNecklaceContentTest), so a skipped file is a short count. The six
         // load UNCHANGED (H1): each is pinned below exactly as before, and none has a behaviour.
-        assertEquals(9, registry.size(), "the ruled roster is nine; warnings: " + warnings);
+        assertEquals(10, registry.size(), "the ruled roster is ten (+ the Clump of Gold, G4); warnings: " + warnings);
         assertTrue(warnings.isEmpty(), "no shipped file may warn: " + warnings);
 
         assertUniversal(registry, "ward_charm", "Ward Charm", Map.of(AccessoryStat.DEFENSE, 3.0));
