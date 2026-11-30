@@ -199,3 +199,7 @@ gates:
 # mana-necklace (2026-11-30, feat/mana-necklace-gate): enchantable accessories and the Mana Necklace (E1 to E7, N1, N2); one
 # ask (MN3's); typed ALONE as /rpg selftest mana-necklace. docs/gates/GATE-mana-necklace.md.
   - mana-necklace
+# accessory-stack (2026-11-30, feat/accessory-stack-gate): the ONE gate for #374, #375 and #376 (dev accessories; several
+# enchants and Mana Battery on the necklace; the Clump of Gold and an ability hit's provocation); one ask (CG6's); typed
+# ALONE as /rpg selftest accessory-stack. docs/gates/GATE-accessory-stack.md.
+  - accessory-stack

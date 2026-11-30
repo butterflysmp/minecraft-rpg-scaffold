@@ -1,0 +1,524 @@
+# GATE — THE ACCESSORY STACK: DEV ACCESSORIES, SEVERAL ENCHANTS AND THE MANA NECKLACE, THE CLUMP OF GOLD (2026-11-30)
+
+**Status: NOT RUN.** The ONE gate for three pieces, from the review seat's briefs of 2026-11-30: #374
+`feat/dev-accessories` (D1 to D5: DA1), #375 `feat/accessory-multi-enchant` (M1 to M8: MM1 to MM5), #376
+`feat/clump-of-gold` (G1 to G6 with the amendment, G2a to G2f, G5 extended, P1 to P6: CG1 to CG9). The stack, each on the
+one before: master `d762c4529124`, #373, #374, #375, #376, and this gate's branch, `feat/accessory-stack-gate`, last. The
+scenario is `paper/src/main/resources/selftest/GATE-accessory-stack.yml`. **Every prediction below was written before any
+boot.** No boot without Ben's own "ready" and the seat's approval of this gate from origin. The queue, the lint, SAFETY's
+shape, the one ask, CG7's cells and controls, CG8's timing and the parse table are held by `AccessoryStackGateCommandTest`;
+every printed figure is EXECUTED in `AccessoryStackGateArithmeticTest` (on the SHIPPED content). Plans:
+`PLAN-dev-accessories.md`, `PLAN-accessory-multi-enchant.md`, `PLAN-clump-of-gold.md`.
+
+Ben, verbatim: *"I want to do two things  1. Add Mana Battery to the Lapis Necklace  2. Bring the Clump of Gold over
+reworked"*; *"First column, One of Us - Piglins wont attack you unless provoked, Piglins Brutes won't attack you unless
+provoked, level 3 Gain Fire Resistance when near Piglins. Second Column, Growth, Third Column Recovery"*; *"Swap the Fire
+Resistance with the Piglin brutes"*.
+
+**GAME MODE: SURVIVAL.** **Every row is AUTO**: every click, press and hit is driven; he presses nothing. **CG6 asks ONE
+question**, of what he watched at the table.
+
+## WHAT BEN TYPES
+
+```
+/gamemode survival
+/rpg selftest accessory-stack
+```
+
+- Typed ALONE. Its setup takes him to the pad; he may stand anywhere when he types it.
+- **He presses nothing.** In CG6 he looks at the enchanting table (a gold TELL line says when), then answers **ONE
+  question**. Then `/stop`.
+- Rows set his class, his RPG level, his vanilla XP bar, his accessory slots and his armour; the run's restore puts back
+  his builds, class, souls, accessories (with their stored levels), XP bar, inventory, the blocks CG7 saved, **the time of
+  day and the weather** (both NEW on the CAPTURED and RESTORED lines). Nothing is asked of his ground, position, inventory,
+  builds, accessories or hands.
+- **Piglins and piglin brutes appear on the pad**, three blocks or more from him, unarmed and unable to move. None can
+  reach or hurt him (SAFETY). CG8 steps him 27 blocks east and back.
+
+**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 2322 ticks, not a measurement;
+`awk '/^  - wait:/{s+=$3} END{print s}'` over the scenario, 2026-11-30):** about two minutes, plus each row's CLEAN and his
+one answer.
+
+## THE COORDINATE TABLE
+
+**The frame: from his feet at F = (0, 0)**, x east, z south, in blocks. **Every row begins at F** (the row-start clean
+teleports him to the pad's stand point). The pad's INTERIOR is **x −2.5 .. 45.5, z −13.5 .. 13.5** (`SelfTestPadShape`);
+the `preflight: "0 -3 6 3"` is **x −0.5 .. 6.5, z −3.5 .. 3.5**.
+
+| row | what | where, from F (block centre) | interior? | preflight? |
+|---|---|---|---|---|
+| all | him | F (0, 0) | yes | yes |
+| CG2 | piglin `cg2c` (the control), then piglin `cg2p` | (3, 0) | yes | yes |
+| CG2 | brute `cg2b` | (3, 2) | yes | yes |
+| CG3 | piglin `cg3p`, then brute `cg3b` | (3, 0) | yes | yes |
+| CG4 | brute `cg4b` | (3, 0) | yes | yes |
+| CG7 | furnace, blast furnace, furnace, blast furnace (saved first, set to air after) | (3, 3), (4, 3), (5, 3), (6, 3) | yes | yes |
+| CG7 | piglin `cg7p`, and the two drops at its feet | (3, −2) | yes | yes |
+| CG8 | piglin `cg8p` | (4, 0) | yes | yes |
+| CG8 | him, stepped away and back | (27, 0), then F | yes | no (the pad's floor, which PAD builds) |
+| CG9 | piglin `cg9p` | (3, 0) | yes | yes |
+
+**Every body stands at least 3 blocks from him on one axis** (`AccessoryStackGateCommandTest` asserts it of every summon).
+
+## SAFETY — 0.000 (S-1 TO S-3)
+
+**This gate needs piglins and brutes WITH their AI, so it proves behaviour by READING THE MOB'S CHOICE** (its target, its
+`ANGRY_AT`, the `ONEOFUS` and `ANGER` lines), never by letting a body reach him.
+
+- **S-1, every term EXECUTED (`AccessoryStackGateArithmeticTest.safety_S1_*`):**
+  - **No weapon.** Every body is summoned WITH an NBT argument. READ (javap, `SummonCommand`): that form passes `false`,
+    which skips `Mob.finalizeSpawn`, the call that equips a piglin's crossbow or golden sword and a brute's golden axe.
+    **So no body can shoot, and none holds an item with an `AttackRange`.**
+  - **No reach.** A bare-handed mob's melee box is its own box inflated on x and z by `Mob.DEFAULT_ATTACK_REACH`. READ:
+    `Math.sqrt(2.04f) − 0.6f`. Executed with both bodies 0.6 wide, it touches at **1.428** blocks centre to centre; the
+    nearest body stands **3**. Every body has **`movement_speed` 0** in its NBT, so it never closes the gap.
+  - **No damage.** Every body has **`attack_damage` 0** in its NBT (lint rule 4d: what a mob with its AI can deal is
+    written). Two independent guards.
+  - **THE SUM: 0.000.**
+- **S-2: no row wounds him.** No `rpg damage`, no `damage`, no `kill @s`, no SPAWN, no press (asserted). His one melee hit
+  (CG4) and his one ability-path hit (CG8) land on the bodies.
+- **S-3: no gear score prices any of it**: no dealer prices damage to him.
+- **What a piglin does in the overworld (READ):** it zombifies after `AbstractPiglin.CONVERSION_TIME = 300` ticks. Every
+  body carries **`IsImmuneToZombification:1b`** (READ: the NBT key `AbstractPiglin` reads), so none converts, not even in
+  CG8, which keeps one for over 760 ticks. Gold admiring and hoglin hunting are their own; there is no hoglin.
+- **The kills:** the setup's `kill @e[tag=selftest,distance=..64]`, and each body's own `kill @e[tag=<its tag>,distance=..16]`.
+- **If the control (CG2's first piglin choosing him) does not read `target=self`, the row is VOID, not a pass.** Nothing is
+  staged to wound him to prove it.
+
+## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`)
+
+1. The seat's approval of this gate from origin; Ben's own "ready".
+2. **The heads:** `git ls-remote --heads origin` for the six branches (#373, #374, #375, #376, this one) and master, equal to
+   what the seat diffed; CI green on each by `headSha`. `git status --porcelain` prints nothing; `git rev-parse HEAD`
+   equals `feat/accessory-stack-gate`'s.
+3. **No JVM:** `Get-CimInstance Win32_Process -Filter "Name='java.exe'"` counts 0.
+4. **The backup**, to a NEW folder `C:\Users\Neb91\IdeaProjects\rpg-run-backups\<date>-pre-accessory-stack`: `run\world`,
+   `run\plugins\Rpg` with their file and copy counts; his player `.dat` with its bytes; **his build file's and accessory
+   file's bytes and hash; his profile's `archetypeId`, element and `souls` key.** His build file's and accessory file's
+   bytes before the boot EQUAL their bytes after /stop.
+5. **The world's saved difficulty**, read from the decompressed `level.dat`, before and after. **And the world's time and
+   weather** (`DayTime`, `raining`, `thundering`), before and after.
+6. **Config:** `dev-pack-on-join: true`. No `run\rpgfight`.
+7. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
+8. **THE BOOT, WITH ITS CONSOLE FED FROM A FILE** (step 5a): `tail -n +1 -f <scratchpad>/console.txt |
+   ./scripts/dev-server.sh --refresh-content`. **The deployed jar's mtime and `run/logs/latest.log`'s first-line time are
+   read and recorded BEFORE any other line** (the first precedes the second); the `Done` is read in that log.
+9. R0 read on this boot's log, R0f included; **"R0 PASSED" in its own message, the moment the last R0 line is read, before
+   any tally, and before he logs in.** His first `joined the game` time reported beside R0's; a join before ANY R0 line
+   voids R0.
+10. After his `/stop`: the clean-stop lines, no `java` process left; **the feeder stopped and read stopped (step 9a)**;
+    his build file, accessory file and profile read again; `level.dat`'s difficulty, time and weather read again.
+
+## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
+
+- **R0a:** `[Rpg] Build: <sha>`, `feat/accessory-stack-gate`'s head, shortened. Not `-dirty`, not `unknown`.
+- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-accessory-stack-r0b.ps1` **15 `PRESENT`, 0 `ABSENT`; then 2 `ABSENT`, 0
+  `PRESENT`; then 2 `PRESENT`** (21 lines, the two separators included); `docs/gates/GATE-mana-necklace-r0b.ps1` **11 / 0,
+  1 / 0, 2 / 0**, unchanged. Read offline before commit: see *R0b, RUN BEFORE COMMIT*.
+- **D2's lines:** `SELFTEST RUN CAPTURED … accessories=[…] builds=[…] souls=<s> time=<t> weather=<w>` and `SELFTEST RUN
+  RESTORED … time=<t> weather=<w> … accessories=[…] … builds=[…] souls=<s>`. The `accessories=`, `builds=`, `souls=`,
+  **`time=` and `weather=`** fields EQUAL between the two lines, no `NOT-RESTORED`. An enchantable accessory prints with
+  EVERY declared enchant's stored level (`mana_necklace(mana_bank=<n>,mana_battery=<m>)`,
+  `clump_of_gold(one_of_us=<n>,growth=<m>,recovery=<k>)`).
+- **R0c, RECOUNTED** (`ls content/<d>/*.yml | wc -l`, 2026-11-30: the stack adds TWO content files,
+  `content/accessories/clump_of_gold.yml` and `content/enchants/one_of_us.yml`): `Loaded 13 abilities, 58 visuals, 5
+  statuses, 7 elements, 32 enchants, 4 pools, 8 fragments, 7 aspects, 29 weapons, 1 shields, 28 armor, 5 tools, 10
+  accessories, 7 mobs, …` (**`32 enchants`, was 31; `10 accessories`, was 9**; the rest as GATE-mana-necklace's boot read
+  them) and `Mint-on-craft: 42 indexed, 42 claiming, of 63 gear definitions`, UNCHANGED. **0** `WARN]: [Rpg]` (control:
+  `INFO]: [Rpg] Loaded` 1 or more); none of `Refusing`, `Skipping`, `SEVERE`, `Exception`. **A `Skipping malformed` line
+  naming `clump_of_gold.yml` or `one_of_us.yml` is an R0 failure.** On a dev server **no** `Dev-only accessories not loaded`
+  line (#374's R0c).
+- **R0d:** exactly one **`[Rpg] Selftest: dev server, 652 scenarios across 71 gates [melee-cell, …, mana-necklace,
+  accessory-stack]`**. Recount: 71 files, 723 keys (`cat GATE-*.yml | grep -cE '^[A-Za-z0-9_-]+:'`), 71 setups, so 652.
+  Control: mana-necklace's 707 + this gate's 16 (its setup, DA1, MM1 to MM5, CG1 to CG9) = 723. Controls: `637 scenarios`
+  ABSENT, `70 gates` ABSENT.
+- **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
+- **R0f, THE PARSE CHECK (`booting.md` step 5a, W3's VERBATIM form):** with **0 players online**, after `Done` and BEFORE
+  "R0 passed", every line of the console column below is appended to the console file, in order, between `say
+  PARSECHECK BEGIN` and `say PARSECHECK END`. **PREDICTED:** `[Server] PARSECHECK BEGIN` and `END` both in the log; **the
+  control row alone produces a parse error** (`Expected double` at the `~`, with `<--[HERE]`); no other line between BEGIN
+  and END carries a parse error's tells (`Unknown or incomplete command`, `Incorrect argument`, `Expected`, `Invalid`,
+  `<--[HERE]`). **Any parse error but the control's is an R0 failure: STOP, and Ben does not log in.** The wrapped vanilla
+  rows print nothing (a `summon`'s NBT and a `setblock` are parsed under the guard, nothing executes); the player rows
+  reply as a refusal of the console, a pass when it is no parse error. **A parse proves a command can be read, never that
+  it does what its row intends.**
+
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (69), AND HOW EACH IS CHECKED
+
+Counted from the file: `grep -oP '^\s+- cmd: ["'"'"']\K.*(?=["'"'"']\r?$)' GATE-accessory-stack.yml | sed 's/\\"/"/g' | sort -u
+| wc -l` = 69 (45 vanilla, 24 of ours: 22 `/rpg`, `enchanting` and `gear`; `AccessoryStackGateCommandTest` asserts the 69).
+**New to this stack:** every `summon minecraft:piglin…` and `summon minecraft:piglin_brute…` form (the NBT is parsed by
+the server's own reader here, before any row sends it), the four `setblock` furnace forms and their air forms, `tp @s ~27 ~
+~`, `xp set @s 0|15|16 levels`, `rpg mobdamage 1`, `rpg give clump_of_gold`, `rpg enchant candidate 0 mana_battery`, and the
+dev accessories' gives.
+
+<!-- PARSE-TABLE-BEGIN -->
+
+| # | the command (verbatim) | the console line |
+|---|---|---|
+| C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
+| 1 | `enchanting` | `enchanting`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 2 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 3 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 4 | `gear` | `gear`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 5 | `item replace entity @s armor.chest from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.chest from entity @s weapon.mainhand` |
+| 6 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 7 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 8 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 9 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 10 | `item replace entity @s weapon.mainhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:air` |
+| 11 | `kill @e[tag=cg2b,distance=..16]` | `execute if entity @s run kill @e[tag=cg2b,distance=..16]` |
+| 12 | `kill @e[tag=cg2c,distance=..16]` | `execute if entity @s run kill @e[tag=cg2c,distance=..16]` |
+| 13 | `kill @e[tag=cg2p,distance=..16]` | `execute if entity @s run kill @e[tag=cg2p,distance=..16]` |
+| 14 | `kill @e[tag=cg3b,distance=..16]` | `execute if entity @s run kill @e[tag=cg3b,distance=..16]` |
+| 15 | `kill @e[tag=cg3p,distance=..16]` | `execute if entity @s run kill @e[tag=cg3p,distance=..16]` |
+| 16 | `kill @e[tag=cg4b,distance=..16]` | `execute if entity @s run kill @e[tag=cg4b,distance=..16]` |
+| 17 | `kill @e[tag=cg7p,distance=..16]` | `execute if entity @s run kill @e[tag=cg7p,distance=..16]` |
+| 18 | `kill @e[tag=cg8p,distance=..16]` | `execute if entity @s run kill @e[tag=cg8p,distance=..16]` |
+| 19 | `kill @e[tag=cg9p,distance=..16]` | `execute if entity @s run kill @e[tag=cg9p,distance=..16]` |
+| 20 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 21 | `rpg enchant active 0 0` | `rpg enchant active 0 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 22 | `rpg enchant candidate 0 mana_battery` | `rpg enchant candidate 0 mana_battery`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 23 | `rpg enchant clear` | `rpg enchant clear`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 24 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 25 | `rpg enchant pool` | `rpg enchant pool`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 26 | `rpg gearscore set 100` | `rpg gearscore set 100`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 27 | `rpg give brawlers_gauntlet` | `rpg give brawlers_gauntlet`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 28 | `rpg give clump_of_gold` | `rpg give clump_of_gold`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 29 | `rpg give fletchers_quiver` | `rpg give fletchers_quiver`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 30 | `rpg give healing_tome` | `rpg give healing_tome`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 31 | `rpg give iron_chestplate` | `rpg give iron_chestplate`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 32 | `rpg give keen_charm` | `rpg give keen_charm`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 33 | `rpg give mana_necklace` | `rpg give mana_necklace`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 34 | `rpg give mending_charm` | `rpg give mending_charm`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 35 | `rpg give sages_scroll` | `rpg give sages_scroll`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 36 | `rpg give ward_charm` | `rpg give ward_charm`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 37 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 38 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 39 | `rpg mobdamage 1` | `rpg mobdamage 1`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 40 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 41 | `rpg playerxp set @s 10 levels` | `rpg playerxp set @s 10 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 42 | `rpg stats` | `rpg stats`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 43 | `setblock ~3 ~ ~3 minecraft:air` | `execute if entity @s run setblock ~3 ~ ~3 minecraft:air` |
+| 44 | `setblock ~3 ~ ~3 minecraft:furnace` | `execute if entity @s run setblock ~3 ~ ~3 minecraft:furnace` |
+| 45 | `setblock ~4 ~ ~3 minecraft:air` | `execute if entity @s run setblock ~4 ~ ~3 minecraft:air` |
+| 46 | `setblock ~4 ~ ~3 minecraft:blast_furnace` | `execute if entity @s run setblock ~4 ~ ~3 minecraft:blast_furnace` |
+| 47 | `setblock ~5 ~ ~3 minecraft:air` | `execute if entity @s run setblock ~5 ~ ~3 minecraft:air` |
+| 48 | `setblock ~5 ~ ~3 minecraft:furnace` | `execute if entity @s run setblock ~5 ~ ~3 minecraft:furnace` |
+| 49 | `setblock ~6 ~ ~3 minecraft:air` | `execute if entity @s run setblock ~6 ~ ~3 minecraft:air` |
+| 50 | `setblock ~6 ~ ~3 minecraft:blast_furnace` | `execute if entity @s run setblock ~6 ~ ~3 minecraft:blast_furnace` |
+| 51 | `summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg2c"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg2c"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 52 | `summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg2p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg2p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 53 | `summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg3p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg3p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 54 | `summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg9p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin ~3 ~ ~ {Tags:["selftest","cg9p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 55 | `summon minecraft:piglin ~3 ~ ~-2 {Tags:["selftest","cg7p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin ~3 ~ ~-2 {Tags:["selftest","cg7p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 56 | `summon minecraft:piglin ~4 ~ ~ {Tags:["selftest","cg8p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin ~4 ~ ~ {Tags:["selftest","cg8p"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 57 | `summon minecraft:piglin_brute ~3 ~ ~ {Tags:["selftest","cg3b"],IsImmuneToZombification:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin_brute ~3 ~ ~ {Tags:["selftest","cg3b"],IsImmuneToZombification:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 58 | `summon minecraft:piglin_brute ~3 ~ ~ {Tags:["selftest","cg4b"],IsImmuneToZombification:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin_brute ~3 ~ ~ {Tags:["selftest","cg4b"],IsImmuneToZombification:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 59 | `summon minecraft:piglin_brute ~3 ~ ~2 {Tags:["selftest","cg2b"],IsImmuneToZombification:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon minecraft:piglin_brute ~3 ~ ~2 {Tags:["selftest","cg2b"],IsImmuneToZombification:1b,attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 60 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 61 | `tp @s ~27 ~ ~` | `execute if entity @s run tp @s ~27 ~ ~` |
+| 62 | `xp query @s levels` | `execute if entity @s run xp query @s levels` |
+| 63 | `xp set @s 0 levels` | `execute if entity @s run xp set @s 0 levels` |
+| 64 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
+| 65 | `xp set @s 15 levels` | `execute if entity @s run xp set @s 15 levels` |
+| 66 | `xp set @s 16 levels` | `execute if entity @s run xp set @s 16 levels` |
+| 67 | `xp set @s 25 levels` | `execute if entity @s run xp set @s 25 levels` |
+| 68 | `xp set @s 40 levels` | `execute if entity @s run xp set @s 40 levels` |
+| 69 | `xp set @s 5 levels` | `execute if entity @s run xp set @s 5 levels` |
+
+<!-- PARSE-TABLE-END -->
+
+
+## THE CLOCK
+
+The server tick; a `wait: N` resumes exactly N ticks later; steps with no wait between them run in one tick. The reconcile
+pass runs every 5 ticks, so every max-mana, max-health, regen and Fire Resistance reading is taken **10 ticks or more after**
+what moved it (two passes or more). **A piglin or brute's target is read 60 ticks after it is summoned** (READ: its sensors
+scan on their own period; `StartAttacking` runs each tick it has none), and **40 ticks after his hit** (CG4, CG8). The
+anger an ability hit writes ends **600 ticks after the hit** (`AngerLedger.VANILLA_ANGER_DURATION_TICKS`, READ from
+`PiglinAi.ANGER_DURATION`), so CG8 waits 600 before its third read. A `REPLY` belongs to the earliest unanswered command
+whose text it answers (P-R1).
+
+## THE LINES (trace is on: the setup turns it on)
+
+- **`HELD <id> <MATERIAL> x<n> name=<styled> lore=[<styled>; …]`** (`dump: held`): predicted as the PLAIN text, in order.
+- **`SCREEN EnchantMenu …`, then `SLOT <raw> <MATERIAL> name=… lore=[…]`** (`dump: menu`): **4** the input, **10, 12, 14**
+  the first cells of columns 1, 2, 3 (`EnchantMenuLayout.rawSlotFor(c, 0)`), 7, 8, 48, 49 the chrome.
+- **`MANA current=<c> max=<m> tick=<t>`**: `max=` is the reading.
+- **`SELF customHP=<cur>/<max> …`** and **`REGEN rate=<per second> …`**: his max health and his health regen, the store's.
+- **`STAGE accessory equip slot=<s> id=<id> tick=<t> stored=<name>`**: `stored=` names EVERY declared enchant and its
+  stored level, in column order, a locked one at 0 (#375).
+- **`TARGET tag=<t> <uuid> type=<type> target=<self|none|type uuid> dead=<b> angry_at=<self|none|uuid>`** (`probe_target`):
+  **`angry_at=` is NEW (this gate), for piglins and brutes only**: the brain's `ANGRY_AT`, the server's own "provoked".
+  `target=` is the brain's `ATTACK_TARGET` (READ: `AbstractPiglin.getTarget()` reads it).
+- **`FIRERES present=<b> ticks=<n> ambient=<b> particles=<b>`** (`probe_fire_resistance`, NEW): his Fire Resistance as the
+  server holds it. One of Us's is ambient with no particles.
+- **`ONEOFUS refuse mob=<u> kind=<piglin|piglin_brute> player=<him> level=<L> provoked=false tick=<t>`**, once per mob per
+  change of verdict; **`ONEOFUS allow mob=<u> kind=… player=<him> level=<L> provoked=true by=<angry_at|universal_anger>
+  tick=<t>`** when a start is allowed because he is provoked; **`ONEOFUS fire player=<him> near=<n> <on|off> tick=<t>`** on
+  each change (#376 G2f).
+- **`ANGER set mob=<u> kind=<k> player=<him> until=<tick>`** and **`ANGER clear mob=<u> player=<uuid> reason=<expired|unload|
+  disable|died|removed|load|replaced-by-other> tick=<t>`** (#376 P6).
+- **`VANILLA use=raw_gold_block input=<clump_of_gold|raw_gold> result=<MATERIAL xN|none>`**; **`VANILLA furnace_load at=…
+  block=<TYPE> input=<id>`**; **`VANILLA furnace_read at=… block=<TYPE> input=<id|none> fuel=<TYPE xN|none> result=<TYPE
+  xN|none> burn=<t> cook=<t>`**; **`VANILLA pickup item=<id> dropped=<uuid> at=<mob>`**; **`VANILLA pickup_read tag=<t>
+  item=<uuid> present=<b> mob=<uuid> mainhand=<TYPE xN|none> offhand=<TYPE xN|none>`** (all NEW).
+- **The `rpg stats` reply**: its `Accessories` block, one line per ACTIVE enchant of an enchantable accessory, each under
+  the accessory's name (#375 M7); its `Mana Regen` line in the sheet's unit.
+- **The table's chat replies** (REPLY): `Unlocked <E> I and made it active for <c> XP.<effect>`, `<E> is now <N> for <c>
+  XP.<effect>`, `<E> costs <c> XP; you have <w>.`, `<E> is already at its maximum.`
+
+## THE ROWS AND THEIR PREDICTIONS
+
+Each row's lines are those between `SELFTEST accessory-stack <row> START` and its `DONE`. **Every row stages itself**: his
+RPG level, `clear_inventory`, `clear_state`, `accessory: clear`, a class, a wait of 6. His armour was emptied by the setup;
+only MM5 wears a piece.
+
+**THE TOOLTIPS (EXECUTED, `AccessoryStackGateArithmeticTest`):** the tail of the necklace's is `"Universal accessory"`, `""`,
+`"A deep blue stone on a fine chain."`, `"It holds what you spend."`, `""`, `"Common Accessory"`; the Clump's the same with
+`"A lump of gold still in its rock."`, `"Piglins know their own."`.
+- **N(1,0)** = `"Mana Bank I"`, `""`, `"Mana: +10"`, tail. **Byte-identical to GATE-mana-necklace's T(I).**
+- **N(2,3)** = `"Mana Bank II"`, `"Mana Battery III"`, `""`, `"Mana: +20"`, `"Mana Regen: +3/5s"`, tail.
+- **N(3,3)** = `"Mana Bank III"`, `"Mana Battery III"`, `""`, `"Mana: +30"`, `"Mana Regen: +3/5s"`, tail.
+- **C(1)** = `"One of Us I"`, `""`, `"Piglins are neutral"`, Clump tail.
+
+### DA1 — THE SIX GIVE WITH "DEV ITEM" LAST; THE KEEN CHARM WORN, UNCHANGED; THE NECKLACE WITHOUT IT (#374)
+
+As `PLAN-dev-accessories.md` predicts it, word for word: six `HELD` lines, each the golden lore ending **`"Dev item"`**
+(brawlers_gauntlet NETHERITE_SCRAP, fletchers_quiver SHULKER_SHELL, mending_charm ECHO_SHARD, sages_scroll
+PRISMARINE_CRYSTALS, ward_charm ECHO_SHARD, keen_charm ECHO_SHARD); the Keen Charm worn: `stored=keen_charm`, the reply's
+**`  Keen Charm: +5% Crit Chance`**; the necklace: `HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace"`, lore **N(1,0)**,
+**no** `"Dev item"`. (The order of the six differs from the plan's table only in the gives' order; each line is the same.)
+
+### MM1 — THREE FRESH NECKLACES, IDENTICAL; MANA BANK I ACTIVE; MANA BATTERY LOCKED AND NOT ON THE ITEM (#375)
+
+Three `HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace"`, lore **N(1,0)**, byte-identical after the timestamp. **No**
+`"Mana Battery"`, no `"Locked"`, no `"Mana Regen"` line.
+
+### MM2 — WORN FRESH: MAX MANA 110; MANA REGEN EXACTLY AS WITH NOTHING WORN (#375)
+
+1. Held: **`MANA … max=100.000`**; `rpg stats`: no `Accessories` line; its `Mana Regen` line = **R** (his bare reading).
+2. **`STAGE accessory equip slot=1 id=mana_necklace tick=<t> stored=mana_necklace(mana_bank=1,mana_battery=0)`**;
+   **`MANA … max=110.000`**; `rpg stats`: `Accessories`, then **exactly one** line **`  Mana Necklace: Mana Bank I, +10 Max
+   Mana`**; `Mana Regen` **= R**, unchanged. (R = `5.00/5s` is INFERRED, `StatsSheetTest`'s bare reading; **the binding
+   prediction is that the two readings are EQUAL**.)
+
+### MM3 — AT THE TABLE, EACH COLUMN ON ITS OWN (#375)
+
+The Nexus `/enchanting` screen, **bookshelf power 0**. Wallets staged at 0 points (EXECUTED: 15 levels = 315, 16 = 352, 25 =
+910, 40 = 2920, 5 = 55).
+1. At 15 levels, into the table: `SLOT 4 LAPIS_LAZULI name="Mana Necklace"`, lore N(1,0); **`SLOT 10 LAPIS_LAZULI
+   name="Mana Bank I"`**, lore `"+10 Max Mana"`, `""`, `"Active on this item."`, `"Click to raise its level -- 910 XP."`;
+   **`SLOT 12 REDSTONE_BLOCK name="Mana Battery"`**, lore `"+1 Mana Regen/5s"`, `""`, `"Locked. Click to unlock at I -- 352
+   XP."`; **no** SLOT 14 or 16, **no** `No weapon enchant` or `No unique enchant`.
+2. The click on Mana Battery at 15: REPLY **`Mana Battery costs 352 XP; you have 315.`**; SLOT 12 unchanged; `xp query`
+   **15**.
+3. At 16: REPLY **`Unlocked Mana Battery I and made it active for 352 XP. (+1 Mana Regen/5s)`**; SLOT 12 `"Mana Battery I"`,
+   lore `"+1 Mana Regen/5s"`, `""`, `"Active on this item."`, `"Click to raise its level -- 910 XP."`; **SLOT 10 unchanged**;
+   `xp query` **0**.
+4. At 25: REPLY **`Mana Battery is now II for 910 XP. (+2 Mana Regen/5s)`**. At 40: **`Mana Battery is now III for 2920 XP.
+   (+3 Mana Regen/5s)`**, SLOT 12 with no price line; `xp query` **0**.
+5. At 25, Mana Bank: **`Mana Bank is now II for 910 XP. (+20 Max Mana)`**; **SLOT 12 unchanged** (`"Mana Battery III"`).
+6. At 5, Mana Battery: **`Mana Battery is already at its maximum.`**; `xp query` **5** (nothing charged).
+7. Closed: **`HELD mana_necklace …`, lore N(2,3)**.
+
+### MM4 — BOTH AT III, WORN; OFF; ON AGAIN (#375)
+
+Bought on its own wallets (no dump between: the last `dump: menu` shows SLOT 10 `"Mana Bank III"` and SLOT 12 `"Mana
+Battery III"`). The first `rpg stats` (nothing worn): its Mana Regen line = **R**.
+1. **`STAGE accessory equip slot=2 … stored=mana_necklace(mana_bank=3,mana_battery=3)`**; **`MANA … max=130.000`**; `rpg
+   stats`: **`  Mana Necklace: Mana Bank III, +30 Max Mana`** and **`  Mana Necklace: Mana Battery III, +3/5s Mana Regen`**;
+   Mana Regen **R + 3.00/5s** (EXECUTED: the III moves the line by `3.00/5s`; INFERRED `8.00/5s`).
+2. Off through `/gear` (raw 28): `ACCESSORY menu unequip … slot=2 …`; **`max=100.000`**; Mana Regen **R**; **`HELD …` lore
+   N(3,3)**.
+3. **`STAGE accessory equip slot=3 … stored=mana_necklace(mana_bank=3,mana_battery=3)`**; `max=130.000`; both sheet lines.
+
+### MM5 — UNCHANGED: ARMOR'S MANA BATTERY, AND THE HEALING TOME (#375)
+
+1. The iron chestplate: REPLY **`Pool: growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking`** (as
+   GATE-mana-necklace MN6 read it); its `HELD` lore carries **`"Mana Battery III"`** and **`"Mana Regen: +3/5s"`** (armor's
+   line). Worn: the `rpg stats` Mana Regen line **R + 3.00/5s**. The three `REGEN rate=` readings (health regen) are
+   **EQUAL**: Mana Battery moves mana, not health (a control).
+2. The Healing Tome: its `HELD` lore **byte-identical to `golden-lore.txt`** at this branch (no enchant, no `"Dev item"`).
+
+### CG1 — THREE FRESH CLUMPS, IDENTICAL; ONE OF US I ACTIVE; GROWTH AND RECOVERY LOCKED AND NOT ON THE ITEM (#376 G4)
+
+Three **`HELD clump_of_gold RAW_GOLD x1 name="Clump of Gold"`**, lore **C(1)**, byte-identical after the timestamp. **No**
+`"Growth"`, `"Recovery"`, `"Health"` or `"Locked"` line.
+
+### CG2 — LEVEL I: THE CONTROL CHOOSES HIM; WITH THE CLUMP A PIGLIN'S START IS REFUSED; A BRUTE CHOOSES HIM; NO FIRE RESISTANCE
+
+1. **THE CONTROL (no Clump):** **`TARGET tag=cg2c <u> type=piglin target=self dead=false angry_at=none`**. *If it reads
+   `target=none`, the row is VOID.*
+2. With the Clump: **`STAGE accessory equip slot=1 id=clump_of_gold … stored=clump_of_gold(one_of_us=1,growth=0,recovery=0)`**.
+3. Piglin `cg2p`: one **`ONEOFUS refuse mob=<cg2p> kind=piglin player=<him> level=1 provoked=false tick=<t>`** (exactly one
+   for that mob: the verdict never changes); **`TARGET tag=cg2p … type=piglin target=none dead=false angry_at=none`**, 60
+   ticks after it was summoned.
+4. **`FIRERES present=false ticks=0 ambient=false particles=false`**: a piglin within 16, and no Fire Resistance at I.
+5. Brute `cg2b`: **`TARGET tag=cg2b … type=piglin_brute target=self dead=false angry_at=none`** (a brute chooses him at I);
+   **no** `ONEOFUS` line names `cg2b`.
+
+### CG3 — LEVEL II: FIRE RESISTANCE ON WITH A PIGLIN WITHIN 16, OFF AFTER; A BRUTE STILL CHOOSES HIM
+
+1. At the table (25 levels): REPLY **`One of Us is now II for 910 XP. (Piglins are neutral, Fire Resistance near
+   Piglins)`**. Worn: `stored=clump_of_gold(one_of_us=2,growth=0,recovery=0)`; **`FIRERES present=false …`** (none near).
+2. Piglin `cg3p`, 20 ticks: **`ONEOFUS fire player=<him> near=1 on tick=<t>`**; **`FIRERES present=true ticks=<210..220>
+   ambient=true particles=false`** (CC'S CALL: 220, refreshed below 210 on the 5-tick pass).
+3. Killed, 20 ticks: **`ONEOFUS fire player=<him> near=0 off tick=<t>`**, within 5 ticks of the body dying (dead bodies
+   do not count); **`FIRERES present=false ticks=0 …`**.
+4. Brute `cg3b`: **`TARGET tag=cg3b … type=piglin_brute target=self …`** (Ben's amendment: a brute STILL attacks at II);
+   **`FIRERES present=true …`** and an `on` line (a brute within 16 gives it too). Killed: `off`, `present=false`.
+
+### CG4 — LEVEL III: A BRUTE'S START IS REFUSED; HIS MELEE HIT PROVOKES IT: ALLOWED, PROVOKED=TRUE
+
+1. At the table: II (25 levels, 910) then **`One of Us is now III for 2920 XP. (Piglins are neutral, Fire Resistance near
+   Piglins, Piglin Brutes are neutral)`**; SLOT 10 `"One of Us III"`. Worn: `stored=clump_of_gold(one_of_us=3,…)`.
+2. Brute `cg4b`: **`ONEOFUS refuse mob=<cg4b> kind=piglin_brute player=<him> level=3 provoked=false tick=<t>`**; **`TARGET
+   tag=cg4b … target=none … angry_at=none`**; **`FIRERES present=true …`** (Fire Resistance as at II).
+3. **His melee hit**, aimed one tick before (`aim: cg4b`, `attack: cg4b`, `Player#attack`; READ: `PiglinBruteAi.wasHurtBy` → `maybeRetaliate` writes
+   `ANGRY_AT` for 600): **`ONEOFUS allow mob=<cg4b> kind=piglin_brute player=<him> level=3 provoked=true by=angry_at
+   tick=<t>`**; **`TARGET tag=cg4b … target=self … angry_at=self`**. **No** `ANGER set` line (melee is vanilla's).
+
+### CG5 — GROWTH AND RECOVERY: LOCKED AT MINT; UNLOCKED AND RAISED; WORN; OFF (#376 G3, G6)
+
+1. Bare: `SELF customHP=<h>/<M>`, `REGEN rate=<r>`. **Worn fresh**: **`SELF customHP=…/<M>`** (the same max) and **`REGEN
+   rate=<r>`** (the same rate): locked Growth and Recovery grant nothing. `rpg stats`: exactly **`  Clump of Gold: One of Us
+   I, Piglins are neutral`**.
+2. At the table (16, then 25, then 16 levels): REPLIES **`Unlocked Growth I and made it active for 352 XP. (+10 Max
+   Health)`**, **`Growth is now II for 910 XP. (+20 Max Health)`**, **`Unlocked Recovery I and made it active for 352 XP.
+   (+1 Health Regen/5s)`**; `xp query` **0** after each. The dump: SLOT 10 `"One of Us I"`, SLOT 12 `"Growth II"`, SLOT 14
+   `"Recovery I"`.
+3. **Worn** (slot 2): **`SELF customHP=<h'>/<M + 20.000>`**; **`REGEN rate=<r + 0.200>`** (EXECUTED: Recovery I adds 0.2 per
+   second); `rpg stats`: **`  Clump of Gold: One of Us I, Piglins are neutral`**, **`  Clump of Gold: Growth II, +20 Max
+   Health`**, **`  Clump of Gold: Recovery I, +1/5s Health Regen`**.
+4. **Off** (`accessory: clear`): **`SELF customHP=<h''>/<M>`**, `h''` at most `M` (READ, `HealthState`: a fall in max
+   clamps current down); **`REGEN rate=<r>`**.
+
+### CG6 — THE TABLE SHOWS THREE COLUMNS FOR THE CLUMP; THE ONE ASK (#376 G6)
+
+1. At 0 levels: `SLOT 4 RAW_GOLD name="Clump of Gold"`, lore C(1); **`SLOT 10 GOLD_INGOT name="One of Us I"`**, lore
+   `"Piglins are neutral"`, `""`, `"Active on this item."`, `"Click to raise its level -- 910 XP."`; **`SLOT 12 GOLDEN_APPLE
+   name="Growth"`**, lore `"+10 Max Health"`, `""`, `"Locked. Click to unlock at I -- 352 XP."`; **`SLOT 14
+   GLISTERING_MELON_SLICE name="Recovery"`**, lore `"+1 Health Regen/5s"`, `""`, `"Locked. Click to unlock at I -- 352 XP."`;
+   **no** SLOT 16, no empty marker.
+2. **THE ONE ASK** (3600 ticks): `ASK 1 … Did the table show One of Us, Growth and Recovery in three columns for the Clump of
+   Gold? -> <his words, verbatim>`. **PREDICTED: "yes".** Its Ben half is what his client DREW.
+
+### CG7 — RAW GOLD SAFETY: EACH USE REFUSES THE CLUMP, A PLAIN RAW GOLD ACCEPTED BESIDE IT (#376 G5)
+
+| line | predicted |
+|---|---|
+| `VANILLA use=raw_gold_block input=clump_of_gold result=` | **`none`** (the crafting guard: CONTAINS_GEAR) |
+| `VANILLA use=raw_gold_block input=raw_gold result=` | **`RAW_GOLD_BLOCK x1`**, the control |
+| `VANILLA furnace_read at=3,0,3 block=FURNACE` | **`input=clump_of_gold fuel=COAL x1 result=none burn=0 cook=0`** (never lit, no fuel spent: `FurnaceBurnEvent` refused) |
+| `VANILLA furnace_read at=4,0,3 block=BLAST_FURNACE` | **`input=clump_of_gold fuel=COAL x1 result=none burn=0 cook=0`** |
+| `VANILLA furnace_read at=5,0,3 block=FURNACE` | **`input=none fuel=none result=GOLD_INGOT x1`**, `burn` above 0 (the control: lit, 200 ticks, smelted) |
+| `VANILLA furnace_read at=6,0,3 block=BLAST_FURNACE` | **`input=none fuel=none result=GOLD_INGOT x1`**, `burn` above 0 (100 ticks) |
+| `VANILLA pickup_read tag=cg7p` (the Clump) | **`present=true`**, `mainhand=none offhand=none` (the pickup guard) |
+| `VANILLA pickup_read tag=cg7p` (plain raw gold) | **`present=false`** (picked up, the control); `offhand=RAW_GOLD x1` is INFERRED (raw gold is `piglin_loved`, admired in the off hand) |
+
+*If a control reads as refused, its row is VOID, not a pass.* The four cells are set to air afterwards, and the run's
+restore puts back what `save_blocks` saved.
+
+### CG8 — AN ABILITY-PATH HIT PROVOKES A PIGLIN FOR 600 TICKS (#376 P1, P2)
+
+1. With the Clump at I, piglin `cg8p`: **`ONEOFUS refuse mob=<cg8p> kind=piglin … level=1 provoked=false`**; **`TARGET
+   tag=cg8p … target=none … angry_at=none`**.
+2. **ONE ability-path hit**: aimed, `rpg mobdamage 1` (the dev command routes through `BukkitCombatant.applyDamage`, THE
+   entry point abilities use, credited to him; CC'S CALL: a weapon's shot would likely kill a piglin outright). **`ANGER set
+   mob=<cg8p> kind=piglin player=<him> until=<t + 600>`**; **`ONEOFUS allow mob=<cg8p> … provoked=true by=angry_at`**;
+   REPLY `PIGLIN damaged: <c>/<m> custom HP`; **`TARGET tag=cg8p … target=self … angry_at=self`**. **This is the row that
+   fails without P1.**
+3. 600 ticks later: **`ANGER clear mob=<cg8p> player=<his uuid> reason=expired tick=<until>`**; **`TARGET tag=cg8p …
+   target=self … angry_at=none`** (G2c: the fight goes on; the anger memory is gone).
+4. He steps 27 blocks east (beyond the piglin's sensing; INFERRED: its fight then ends) and back: **`ONEOFUS refuse
+   mob=<cg8p> …`** (a NEW verdict line: allow → refuse); **`TARGET tag=cg8p … target=none … angry_at=none`**.
+
+### CG9 — THE ACCEPTED EDGE: A PIGLIN ALREADY TARGETING HIM WHEN THE CLUMP GOES ON KEEPS ITS TARGET (#376 G2c)
+
+1. No Clump: **`TARGET tag=cg9p … target=self …`**.
+2. The Clump put on: `stored=clump_of_gold(one_of_us=1,…)`; 60 ticks later **`TARGET tag=cg9p … target=self …`** STILL, and
+   **no** `ONEOFUS` line names `cg9p` (no START is raised while it holds its target). OPEN FOR BEN.
+
+## WHAT ONLY THE BOOT CAN SHOW
+
+- That a real piglin's brain picks him in 60 ticks (the control), and that the refusal holds over the window.
+- The Fire Resistance pass on a real player: its icon, its length, its removal within one pass.
+- The furnace and pickup guards on real blocks and a real piglin.
+- The CAPTURED and RESTORED weather and time, read against `level.dat` before and after.
+
+## OWED (a boot cannot stage these here; unit-held, listed, not skipped)
+
+- **A chunk unload, a world unload, a server stop and a crash, each with a pending anger clear** (#376 P3): held by
+  `AbilityAngerTest`; that Paper raises `EntityRemoveEvent` on unload before it saves the entity is UNVERIFIED (the
+  load-time marker closes the path either way).
+- **A hit on a piglin beside a brute provoking the brute** (INFERRED, `PLAN-clump-of-gold.md`): not staged.
+- **A chest or gold block NOT provoking a brute** (READ): not staged (it would need a container and a piglin group).
+- **Universal anger** (`provoked=true by=universal_anger`): unit-held (`OneOfUsTest`, `ClumpOfGoldPaperTest`); the gamerule
+  is not changed on his world.
+- **The multiplayer edge** (G2e): needs a second player.
+- **Mana regen at I and II on the sheet** (#375's plan row 3 step 7): the boot reads III (MM4); I and II are EXECUTED
+  (`AccessoryMultiEnchantPaperTest.m6_*`).
+
+## THE STACK'S EARLIER GATES: WHAT THIS STACK MOVES THAT THEY READ (the stacked-gate rule)
+
+- **`GATE-mana-necklace` (frozen):** a re-run would read the same T(I) (a locked Mana Battery is not on the item), the same
+  MN3 cells for column 1, but **`stored=mana_necklace(mana_bank=<n>,mana_battery=0)`** where it read
+  `mana_necklace(mana_bank=<n>)`, and **10 accessories, 32 enchants** at R0c, and its MN6 Keen Charm with one more lore line
+  (#374's `"Dev item"`). Nothing in it is edited.
+- **Every gate that summons a piglin or brute and hits it with an ability:** none does (`git grep -l piglin` over
+  `selftest/*.yml` before this gate: 0).
+- **Every gate whose run restores the world's time:** unchanged; the weather is now restored too.
+
+## READS (READ / INFERRED / UNVERIFIED)
+
+The jar READs (piglin neutrality, the target seam, brute targeting and provocation, `getTarget()` on brain mobs, the saved
+memory, Fire Resistance, raw gold's uses, the overworld) are `PLAN-clump-of-gold.md` §2; those this gate adds:
+- **READ:** `/summon` with NBT skips `finalizeSpawn` (`SummonCommand.spawnEntity(..., false)`), so no equipment.
+- **READ:** `Mob.DEFAULT_ATTACK_REACH = Math.sqrt(2.04f) − 0.6f`; the attack box is the body's box inflated by it on x and z.
+- **READ:** the NBT keys `IsImmuneToZombification` (`AbstractPiglin`) and `CanPickUpLoot` (`Mob`).
+- **READ:** a cancelled `FurnaceBurnEvent` leaves the furnace unlit with its fuel; a cancelled `FurnaceSmeltEvent` takes
+  nothing.
+- **INFERRED:** a piglin's sensor drops a player 27 blocks away and its fight ends (CG8 step 4).
+- **INFERRED:** a picked-up raw gold is held in the off hand while admired (CG7's offhand field; `present=false` binds).
+
+## CC'S CALLS
+
+1. The ask is CG6's (the seat's suggestion), on the Clump's table.
+2. Bodies are summoned with NBT (unarmed), `attack_damage` 0 and `movement_speed` 0, at 3 or 4 blocks: the choice is read,
+   the body never reaches him.
+3. CG8's ability-path hit is `rpg mobdamage 1`, the entry point abilities use, not a weapon (a shot would likely kill the
+   piglin and leave nothing to read). Stated plainly so the seat can rule otherwise.
+4. CG8 steps him 27 blocks east to end the fight before reading a NEW start.
+5. CG4 is staged as melee class, so his fist hit is a melee hit with nothing in hand.
+6. MM3 reads the cells and replies; the worn mana-regen readings are MM4's at III (not between purchases).
+7. `probe_target`'s `angry_at=` is appended for piglins and brutes only, so every other mob's `TARGET` line keeps its shape.
+8. The weather is captured and restored with the time (storm, thunder, and the three durations).
+
+## OPEN FOR BEN (every placeholder, one list)
+
+From #375: the tooltip's wording and order with two enchants; the sheet line wording; three spellings of one number
+(`"Mana Regen: +3/5s"`, `"+3 Mana Regen/5s"`, `"+3/5s Mana Regen"`); two necklaces each contributing.
+From #376: a mob already attacking him keeps attacking (G2c); a refused piglin targets nobody where vanilla would fall
+through to a farther player (G2e); a spell hit riles one, a sword hit riles the group (P4); what provokes a brute; what
+Fire Resistance does not cover (Scorch, fire-element hits, a ghast fireball's explosion); no mob picks up ANY accessory;
+the Clump's rarity, "near" (16), Growth's and Recovery's numbers, the flavour, the icon, every One of Us line.
+From #374: the `"Dev item"` line's wording, colour and place.
+
+## R0b, RUN BEFORE COMMIT
+
+On the jar `./mvnw package` built from this tree: `powershell -File docs/gates/GATE-accessory-stack-r0b.ps1 -JarPath
+paper/target/<jar>` and `GATE-mana-necklace-r0b.ps1` beside it. Their readings are recorded in this branch's report.
+
+**READ OFFLINE, 2026-11-30, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (`./mvnw package`):**
+`GATE-accessory-stack-r0b.ps1` printed **15 PRESENT, 0 ABSENT; then 2 ABSENT, 0 PRESENT; then 2 PRESENT** (21 lines);
+`GATE-mana-necklace-r0b.ps1` printed **11 / 0, 1 / 0, 2 / 0** (16 lines). As predicted.
+
+## THE BRANCH'S MUTATIONS (2026-11-30, on the working tree; restored by `cp`, `cmp` identical)
+
+| mutation | edit | red |
+|---|---|---|
+| D-WEATHER | `weatherField` returns `clear` | `AccessoryStackGateCommandTest.theNewGrammar` *"expected <thunder> but was <clear>"* |
+| D-GRAMMAR | the `furnace_read` form dropped from `vanillaUseArg` | the scenario is REFUSED at load (`Refusing … #CG7: vanilla_use takes …`): 7 command-test rows, both `SelfTestScenariosTest` count rows (652 → 651), and `theNewGrammar` |
+| D-SAFETY | CG8's piglin summoned at `~2` instead of `~4` | `safety_everyBodyIsUnarmedStillAndOutOfReach…` *"at least 3 blocks out on an axis"*; the parse table row. (The first try put a marker inside the summon's text, so the SHAPE check fired, not the distance check: discarded and redone with no marker; marker grep not applicable, byte delta 0.) |

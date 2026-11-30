@@ -1,0 +1,633 @@
+# GATE-accessory-stack (the seat's briefs of 2026-11-30): the ONE gate for #374 (dev accessories, DA1), #375 (several
+# enchants on an accessory; Mana Battery on the Mana Necklace) and #376 (the Clump of Gold: One of Us, Growth, Recovery; an
+# ability hit's provocation). Typed ALONE:
+#   /rpg selftest accessory-stack
+# SURVIVAL. On the pad, at night (18000), difficulty normal. Every row stages itself. Every piglin and brute is SUMMONED WITH
+# NBT (READ: /summon with an NBT argument skips finalizeSpawn, so it holds NO weapon), immune to zombification, with
+# attack_damage 0 and movement_speed 0, at least 3 blocks east of him: it can CHOOSE him and can never reach him (a mob's
+# melee box reaches about 1.43 blocks, READ). SAFETY 0.000. ONE ASK (CG6's, at the table). Predictions:
+# docs/gates/GATE-accessory-stack.md.
+setup:
+  - pad: ""
+  - preflight: "0 -3 6 3"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# DA1 (#374, PLAN-dev-accessories): the six give with the "Dev item" last line; the Keen Charm worn, its stat unchanged; the
+# Mana Necklace without the line.
+DA1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give brawlers_gauntlet"
+  - wait: 2
+  - hold: brawlers_gauntlet
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give fletchers_quiver"
+  - wait: 2
+  - hold: fletchers_quiver
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give mending_charm"
+  - wait: 2
+  - hold: mending_charm
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give sages_scroll"
+  - wait: 2
+  - hold: sages_scroll
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give ward_charm"
+  - wait: 2
+  - hold: ward_charm
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give keen_charm"
+  - wait: 2
+  - hold: keen_charm
+  - dump: held
+  - accessory: "equip 1"
+  - wait: 10
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 6
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+
+# MM1 (#375 M2, M7, M8): three fresh necklaces, identical; Mana Bank I active, Mana Battery locked and not on the item.
+MM1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+
+# MM2 (#375 M3, M6): worn fresh: max mana 110; mana regen EXACTLY as with nothing worn.
+MM2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "rpg mana refill"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 6
+
+# MM3 (#375 M4, M7): at the table, each column on its own: Mana Battery refused at 15 levels, unlocked at 16 (352), II at 25
+# (910), III at 40 (2920); Mana Bank II at 25 (910) leaves Mana Battery; a click at III charges nothing.
+MM3:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "xp set @s 15 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom mana_necklace"
+  - wait: 2
+  - dump: menu
+  - click: "Mana Battery"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - click: "Mana Battery"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - click: "Mana Battery"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - click: "Mana Battery"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - click: "Mana Bank"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - click: "Mana Battery"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - close: ""
+  - wait: 2
+  - hold: mana_necklace
+  - dump: held
+
+# MM4 (#375 M3, M5, M7): both at III, worn: max mana 130 and regen +3.00/5s, each a sheet line; off: both gone; on again:
+# both back, levels kept (stored= shows both).
+MM4:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "rpg stats"
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom mana_necklace"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mana Bank"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mana Bank"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mana Battery"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mana Battery"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mana Battery"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: mana_necklace
+  - accessory: "equip 2"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - cmd: "gear"
+  - wait: 3
+  - shift_click: "top mana_necklace"
+  - wait: 10
+  - close: ""
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - hold: mana_necklace
+  - dump: held
+  - accessory: "equip 3"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 6
+
+# MM5 (#375): unchanged: armor's Mana Battery on an iron chestplate, value and pool; the Healing Tome's lore.
+MM5:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant pool"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 mana_battery"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - dump: held
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_regen: ""
+  - cmd: "rpg stats"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - probe_regen: ""
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - dump: held
+
+# CG1 (#376 G4, G1): three fresh Clumps, identical: One of Us I active, Growth and Recovery locked and not on the item.
+CG1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - dump: held
+
+# CG2 (#376 G2, level I): the control first (no Clump: a piglin chooses him); then with the Clump at I: a piglin's start is
+# refused over 60 ticks, a brute chooses him, and no Fire Resistance with a piglin within 16.
+CG2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "summon minecraft:piglin ~3 ~ ~ {Tags:[\"selftest\",\"cg2c\"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg2c"
+  - cmd: "kill @e[tag=cg2c,distance=..16]"
+  - wait: 4
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - accessory: "equip 1"
+  - wait: 10
+  - cmd: "summon minecraft:piglin ~3 ~ ~ {Tags:[\"selftest\",\"cg2p\"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg2p"
+  - probe_fire_resistance: ""
+  - cmd: "summon minecraft:piglin_brute ~3 ~ ~2 {Tags:[\"selftest\",\"cg2b\"],IsImmuneToZombification:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg2b"
+  - cmd: "kill @e[tag=cg2p,distance=..16]"
+  - cmd: "kill @e[tag=cg2b,distance=..16]"
+  - accessory: "clear"
+  - wait: 6
+
+# CG3 (#376 G2, level II): bought to II at the table (25 levels, 910); worn: Fire Resistance on with a piglin within 16,
+# off after it is gone; a brute STILL chooses him, and its presence gives Fire Resistance too.
+CG3:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom clump_of_gold"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "One of Us"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: clump_of_gold
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_fire_resistance: ""
+  - cmd: "summon minecraft:piglin ~3 ~ ~ {Tags:[\"selftest\",\"cg3p\"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 20
+  - probe_fire_resistance: ""
+  - cmd: "kill @e[tag=cg3p,distance=..16]"
+  - wait: 20
+  - probe_fire_resistance: ""
+  - cmd: "summon minecraft:piglin_brute ~3 ~ ~ {Tags:[\"selftest\",\"cg3b\"],IsImmuneToZombification:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg3b"
+  - probe_fire_resistance: ""
+  - cmd: "kill @e[tag=cg3b,distance=..16]"
+  - wait: 20
+  - probe_fire_resistance: ""
+  - accessory: "clear"
+  - wait: 6
+
+# CG4 (#376 G2, level III): bought to III (25 then 40 levels); a brute's start is refused; his MELEE hit on it provokes it
+# (READ: PiglinBruteAi.wasHurtBy writes ANGRY_AT): the start is allowed, provoked=true. Fire Resistance as at II.
+CG4:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "melee"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom clump_of_gold"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "One of Us"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "One of Us"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: clump_of_gold
+  - accessory: "equip 1"
+  - wait: 10
+  - hold: empty
+  - cmd: "summon minecraft:piglin_brute ~3 ~ ~ {Tags:[\"selftest\",\"cg4b\"],IsImmuneToZombification:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg4b"
+  - probe_fire_resistance: ""
+  - aim: "cg4b"
+  - wait: 1
+  - attack: "cg4b"
+  - wait: 40
+  - probe_target: "cg4b"
+  - cmd: "kill @e[tag=cg4b,distance=..16]"
+  - accessory: "clear"
+  - wait: 6
+
+# CG5 (#376 G3, G6): Growth and Recovery locked at mint (worn: health and regen unchanged); Growth unlocked (16, 352) and
+# raised to II (25, 910), Recovery unlocked (16, 352); worn: +20 max health and +1/5s regen, each a sheet line; off: gone.
+CG5:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg heal 1000000"
+  - wait: 6
+  - probe_self: ""
+  - probe_regen: ""
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_self: ""
+  - probe_regen: ""
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 6
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom clump_of_gold"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Growth"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Growth"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Recovery"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: clump_of_gold
+  - accessory: "equip 2"
+  - wait: 10
+  - probe_self: ""
+  - probe_regen: ""
+  - cmd: "rpg stats"
+  - accessory: "clear"
+  - wait: 10
+  - probe_self: ""
+  - probe_regen: ""
+
+# CG6 (#376 G6): the table shows three columns for the Clump: One of Us, Growth, Recovery. THE ONE ASK.
+CG6:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - cmd: "xp set @s 0 levels"
+  - cmd: "xp set @s 0 points"
+  - tell: "Look at the enchanting table: the Clump of Gold's columns."
+  - wait: 40
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom clump_of_gold"
+  - wait: 2
+  - dump: menu
+  - wait: 100
+  - close: ""
+  - wait: 2
+  - ask: "1 3600 Did the table show One of Us, Growth and Recovery in three columns for the Clump of Gold?"
+
+# CG7 (#376 G5): raw gold safety: the 3x3 raw gold block, a furnace and a blast furnace, and a piglin's pickup, each refusing
+# the Clump with a plain raw gold control accepted beside it.
+CG7:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - vanilla_use: "raw_gold_block held"
+  - vanilla_use: "raw_gold_block plain"
+  - save_blocks: "3 0 3 6 0 3"
+  - cmd: "setblock ~3 ~ ~3 minecraft:furnace"
+  - cmd: "setblock ~4 ~ ~3 minecraft:blast_furnace"
+  - cmd: "setblock ~5 ~ ~3 minecraft:furnace"
+  - cmd: "setblock ~6 ~ ~3 minecraft:blast_furnace"
+  - wait: 2
+  - vanilla_use: "furnace_load held 3 0 3"
+  - vanilla_use: "furnace_load held 4 0 3"
+  - vanilla_use: "furnace_load plain 5 0 3"
+  - vanilla_use: "furnace_load plain 6 0 3"
+  - wait: 220
+  - vanilla_use: "furnace_read 3 0 3"
+  - vanilla_use: "furnace_read 4 0 3"
+  - vanilla_use: "furnace_read 5 0 3"
+  - vanilla_use: "furnace_read 6 0 3"
+  - cmd: "setblock ~3 ~ ~3 minecraft:air"
+  - cmd: "setblock ~4 ~ ~3 minecraft:air"
+  - cmd: "setblock ~5 ~ ~3 minecraft:air"
+  - cmd: "setblock ~6 ~ ~3 minecraft:air"
+  - accessory: "equip 1"
+  - wait: 10
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - cmd: "summon minecraft:piglin ~3 ~ ~-2 {Tags:[\"selftest\",\"cg7p\"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 20
+  - vanilla_use: "pickup held cg7p"
+  - wait: 40
+  - vanilla_use: "pickup_read cg7p"
+  - vanilla_use: "pickup plain cg7p"
+  - wait: 40
+  - vanilla_use: "pickup_read cg7p"
+  - cmd: "kill @e[tag=cg7p,distance=..16]"
+  - accessory: "clear"
+  - wait: 6
+
+# CG8 (#376 P1, P2): with the Clump at I a piglin's start is refused; ONE ABILITY-PATH hit on it (rpg mobdamage, the entry
+# point abilities use, credited to him) writes ANGRY_AT: the start is allowed, provoked=true. 600 ticks later the anger is
+# cleared (reason=expired); he steps 27 blocks away so the fight ends, and back: a new start is refused again.
+CG8:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - accessory: "equip 1"
+  - wait: 10
+  - cmd: "summon minecraft:piglin ~4 ~ ~ {Tags:[\"selftest\",\"cg8p\"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg8p"
+  - aim: "cg8p"
+  - cmd: "rpg mobdamage 1"
+  - wait: 40
+  - probe_target: "cg8p"
+  - wait: 600
+  - probe_target: "cg8p"
+  - cmd: "tp @s ~27 ~ ~"
+  - wait: 60
+  - return: ""
+  - wait: 60
+  - probe_target: "cg8p"
+  - cmd: "kill @e[tag=cg8p,distance=..16]"
+  - accessory: "clear"
+  - wait: 6
+
+# CG9 (#376 G2c, the accepted edge): a piglin ALREADY targeting him when he puts the Clump on keeps its target.
+CG9:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: empty
+  - cmd: "summon minecraft:piglin ~3 ~ ~ {Tags:[\"selftest\",\"cg9p\"],IsImmuneToZombification:1b,CanPickUpLoot:1b,attributes:[{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]}"
+  - wait: 60
+  - probe_target: "cg9p"
+  - hold: clump_of_gold
+  - accessory: "equip 1"
+  - wait: 60
+  - probe_target: "cg9p"
+  - cmd: "kill @e[tag=cg9p,distance=..16]"
+  - accessory: "clear"
+  - wait: 6

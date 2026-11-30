@@ -112,6 +112,12 @@ final class SelfTestSnapshot {
     /** The world's difficulty at RUN START, put back by the one restore (GATE-dragon-fix.md, C5). */
     private final org.bukkit.Difficulty difficulty;
     private final long time;
+    /** The seat's brief (2026-11-30): his world's WEATHER at capture, put back on the run's one restore with the time. */
+    private final boolean storm;
+    private final boolean thundering;
+    private final int weatherDuration;
+    private final int thunderDuration;
+    private final int clearWeatherDuration;
     private final boolean trace;
     private final double mana;
     /**
@@ -185,6 +191,11 @@ final class SelfTestSnapshot {
         this.immediateRespawn = world.getGameRuleValue(GameRules.IMMEDIATE_RESPAWN);
         this.difficulty = world.getDifficulty();
         this.time = world.getTime();
+        this.storm = world.hasStorm();
+        this.thundering = world.isThundering();
+        this.weatherDuration = world.getWeatherDuration();
+        this.thunderDuration = world.getThunderDuration();
+        this.clearWeatherDuration = world.getClearWeatherDuration();
         this.trace = nameplates.tracing();
         this.mana = resources.current(id, ResourceCost.DEFAULT_RESOURCE);
     }
@@ -278,7 +289,13 @@ final class SelfTestSnapshot {
     /** W1: the CAPTURED line's fields, {@code armour=<n> offhand=<0|1>}. */
     String capturedFields() {
         return worn.fields() + " class=" + classId + " accessories=" + accessorySlots.fields(accessoryPort, accessoryName)
-                + " builds=" + builds.fields() + " souls=" + soulsField(souls);
+                + " builds=" + builds.fields() + " souls=" + soulsField(souls)
+                + " time=" + time + " weather=" + weatherField(storm, thundering);
+    }
+
+    /** The weather field both lines print: {@code thunder}, {@code rain} (a storm without thunder) or {@code clear}. */
+    static String weatherField(boolean storm, boolean thundering) {
+        return storm && thundering ? "thunder" : storm ? "rain" : "clear";
     }
 
     /** S5: the souls field as both lines print it: the whole number, or {@code none} when no service was bound. */
@@ -478,11 +495,16 @@ final class SelfTestSnapshot {
             if (keepInventory != null) world.setGameRule(GameRules.KEEP_INVENTORY, keepInventory);
             if (immediateRespawn != null) world.setGameRule(GameRules.IMMEDIATE_RESPAWN, immediateRespawn);
             world.setTime(time);
+            world.setStorm(storm);
+            world.setThundering(thundering);
+            world.setWeatherDuration(weatherDuration);
+            world.setThunderDuration(thunderDuration);
+            world.setClearWeatherDuration(clearWeatherDuration);
             if (difficulty != null) world.setDifficulty(difficulty);
         });
         return "RESTORED xp=" + (xp ? lifetimeXp : "NOT-RESTORED") + " cell=" + (cell ? classId + "/" + elementId : "NOT-RESTORED")
                 + " gamemode=" + gameMode + " held=" + heldSlot + " mana=" + String.format("%.1f", mana)
-                + " trace=" + nameplates.tracing() + " spawn_mobs=" + spawnMobs + " time=" + time
+                + " trace=" + nameplates.tracing() + " spawn_mobs=" + spawnMobs + " time=" + time + " weather=" + weatherField(storm, thundering)
                 + " blocks=" + blocks.total() + " " + blocksBack + " mobsRemoved=" + mobs + " orbsRemoved=" + orbs
                 + " keep_inventory=" + keepInventory + " immediate_respawn=" + immediateRespawn
                 + " difficulty=" + difficulty + " health=" + fmtHealth(health)

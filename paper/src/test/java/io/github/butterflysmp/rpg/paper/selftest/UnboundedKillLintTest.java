@@ -86,6 +86,6 @@ class UnboundedKillLintTest {
         lines.forEach(l -> System.out.println("UNBOUNDED_KILL " + l));
         assertEquals(new TreeSet<>(KNOWN), flagged, "exactly the known gates");
         assertEquals(new TreeSet<>(KNOWN), new TreeSet<>(ScenarioLint.KILL_RULE_PREDATES), "the lint's own list is the same");
-        assertEquals(70, loaded.gates().size(), "control: every shipped gate was asked (70 with mana-necklace, 2026-11-30; 69 with homing-aim, 2026-11-29; 68 with revenant-repeater, 2026-11-29; 67 with undead-melee)");
+        assertEquals(71, loaded.gates().size(), "control: every shipped gate was asked (71 with accessory-stack, 2026-11-30; 70 with mana-necklace, 2026-11-30; 69 with homing-aim, 2026-11-29; 68 with revenant-repeater, 2026-11-29; 67 with undead-melee)");
     }
 }

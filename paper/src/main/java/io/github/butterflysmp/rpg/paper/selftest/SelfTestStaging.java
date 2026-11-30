@@ -306,6 +306,22 @@ final class SelfTestStaging {
     /** V7 (a): his store is not loaded or unusable, so nothing was read or written; the restore says the same (H15). */
     static final String ACCESSORIES_NOT_LOADED = "ACCESSORIES cleared=0 pad not-loaded";
 
+    /** VANILLA_USE's argument: the lapis uses (N2) and the raw-gold uses (G5, 2026-11-30). Offsets are whole blocks, within 16. */
+    static boolean vanillaUseArg(String arg) {
+        String a = arg.trim();
+        String off = "-?(1[0-6]|[0-9])";
+        return a.matches("(blue_dye|lapis_block|trim|raw_gold_block) (held|plain)")
+                || a.matches("furnace_load (held|plain) " + off + " " + off + " " + off)
+                || a.matches("furnace_read " + off + " " + off + " " + off)
+                || a.matches("pickup (held|plain) [A-Za-z0-9_]+")
+                || a.matches("pickup_read [A-Za-z0-9_]+");
+    }
+
+    /** PROBE_FIRE_RESISTANCE's line (the Clump of Gold's gate). {@code ticks} is the remaining duration, -1 infinite, 0 none. */
+    static String fireResistanceLine(boolean present, int ticks, boolean ambient, boolean particles) {
+        return "FIRERES present=" + present + " ticks=" + ticks + " ambient=" + ambient + " particles=" + particles;
+    }
+
     /** PROBE_INVISIBILITY's line (the Blink Tome's gate). {@code ticks} is the remaining duration, -1 infinite, 0 none. */
     static String invisibilityLine(boolean present, int ticks, int amplifier, boolean particles, boolean blinked) {
         return "INVIS present=" + present + " ticks=" + ticks + " amp=" + amplifier + " particles=" + particles
@@ -375,11 +391,13 @@ final class SelfTestStaging {
                     : java.util.Optional.of("class takes melee, ranger, mage or none, got '" + arg + "'");
             case ACCESSORY -> arg.trim().matches("clear|equip [0-3]") ? java.util.Optional.empty()
                     : java.util.Optional.of("accessory takes 'equip <0-3>' or 'clear', got '" + arg + "'");
-            case VANILLA_USE -> arg.trim().matches("(blue_dye|lapis_block|trim) (held|plain)") ? java.util.Optional.empty()
-                    : java.util.Optional.of("vanilla_use takes '<blue_dye|lapis_block|trim> <held|plain>', got '" + arg + "'");
+            case VANILLA_USE -> vanillaUseArg(arg) ? java.util.Optional.empty()
+                    : java.util.Optional.of("vanilla_use takes '<blue_dye|lapis_block|trim|raw_gold_block> <held|plain>',"
+                            + " 'furnace_load <held|plain> <dx> <dy> <dz>', 'furnace_read <dx> <dy> <dz>', 'pickup <held|plain>"
+                            + " <tag>' or 'pickup_read <tag>', got '" + arg + "'");
             case SATURATION -> saturationArg(arg) ? java.util.Optional.empty()
                     : java.util.Optional.of("saturation takes a number from 0 to 20, got '" + arg + "'");
-            case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, STONE -> arg.isBlank() ? java.util.Optional.empty()
+            case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE -> arg.isBlank() ? java.util.Optional.empty()
                     : java.util.Optional.of(verb.name().toLowerCase(java.util.Locale.ROOT) + " takes nothing, got '"
                             + arg + "'");
             case PREFLIGHT -> SelfTestPreflight.parse(arg).isPresent() ? java.util.Optional.empty()

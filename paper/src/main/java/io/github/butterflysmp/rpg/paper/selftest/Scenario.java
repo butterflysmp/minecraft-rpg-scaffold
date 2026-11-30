@@ -413,6 +413,12 @@ public record Scenario(String gate, String row, List<Step> steps) {
          */
         PROBE_INVISIBILITY,
         /**
+         * {@code ""} (the Clump of Gold's gate, 2026-11-30): his Fire Resistance as the server holds it:
+         * {@code FIRERES present=<b> ticks=<remaining|-1 infinite|0 none> ambient=<b> particles=<b>}. One of Us's effect is
+         * ambient with no particles (core OneOfUs); a potion's is not. The server's reading, never the client's.
+         */
+        PROBE_FIRE_RESISTANCE,
+        /**
          * {@code "<blue_dye|lapis_block|trim> <held|plain>"} (the Mana Necklace's gate, N2, 2026-11-30): open a REAL vanilla
          * view on him ({@code HumanEntity#openWorkbench} or {@code #openSmithingTable}, at his feet, forced) and place the
          * inputs one lapis use takes, built by the driver: {@code held} uses a COPY of his main-hand item where the lapis
