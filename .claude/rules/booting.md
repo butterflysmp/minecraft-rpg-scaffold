@@ -72,3 +72,16 @@ whose line is missing from the report did not happen.
 > **THE TWO LINES UNDER STEPS 3 AND 5, 2026-11-23, `GATE-enchant-columns.md`** (accepted as worded by the seat). The
 > first boot that day read `Build: 004ba1cc-dirty`: a dated note the seat asked for was written into the gate and not
 > committed before the boot, and the boot was void. On the same boot the first `Done` matched was the previous boot's.
+
+> **TWO RULES FROM THE BOOT OF `432d8cd2`, 2026-11-29, `GATE-homing-aim.md` (the seat's ruling on its readings).**
+>
+> - **"R0 PASSED" IS SENT THE MOMENT THE LAST R0 LINE IS READ, BEFORE ANY TALLYING OR WRITE-UP** (step 7). On that boot
+>   R0f was read by 22:20:12 and Ben joined at 22:20:18, while the tally was being written; "R0 passed" went out after.
+>   The readings stood because every R0 line predated his join. **If a `joined the game` line precedes ANY R0 line, R0
+>   is VOID and the boot is repeated.**
+> - **THE LOG IS MATCHED TO THE JAR BEFORE ANY OTHER LINE IS READ, AS A NAMED STEP WITH ITS OWN RECORDED READING** (step
+>   5). Read the deployed jar's mtime (`stat` on the file `ls` lists in `run/plugins`, never a glob that may match
+>   nothing) and `run/logs/latest.log`'s first-line time; the first must precede the second, and both go in the report
+>   before `Done` or any R0 line is read. **On that boot the first wait tested a jar name that does not exist, fell
+>   through at once, and read the morning's log** (`Build: 32238adb`), voided by its times before any verdict. It was the
+>   fourth time a previous boot's log was nearly read.

@@ -507,3 +507,36 @@ body's UUID. **The fraction** is (hitY − feetY) / height, EXECUTED: where the 
   survival`, then `/rpg souls set 30`, `/rpg spawn knell` (died 22:21:37), `/give … cooked_beef 54`, `/rpg spawn knell
   500` (died 22:22:02). That is where `CAPTURED … souls=9`, the profile's `souls=9` and `lifetimeXp +10` came from; the
   gate's HA1-start clamp took the 9 to 0 as predicted, and D2 restored 9.
+
+## THE SEAT'S RULING ON THE READINGS, 2026-11-29 (appended after the merge; nothing above was edited)
+
+- **R0 PASS** (R0f: the control alone failed to parse). **HA1 to HA5 PASS**, every hitY inside its band (fractions
+  0.5246, 0.5149, 0.5697, 0.5246, and 0.5246 four times). Ben's one answer (HA5): **"yes"**.
+- **BEN JOINED AT 22:20:18, BEFORE "R0 passed" WAS SENT. THE READINGS STAND**, on the recorded facts: every R0 line, the
+  parse check's BEGIN and END included, was logged by 22:20:12 with 0 `joined the game` lines before it; the run itself
+  was typed after his login. What the order rule protects (R0 read with nobody online, and no reading taken before his
+  login) held. **What was breached is the message order, and it is recorded as such, not waved away.** The rule for the
+  next boot is in `.claude/rules/booting.md`, the dated note of 2026-11-29 at its end.
+- **Observed and accepted, no miss:** every hit one tick later than the fixture's figure, inside the predicted window
+  (**OWED: explain the one tick**); impacts a little above the middle (the shot meets the box's face first); Ben's own
+  play before the run (souls 9 captured, 9 restored).
+- **The faulty first wait loop** (a jar name that does not exist; the morning's log read and voided) is the **fourth**
+  time a previous boot's log was nearly read. Its named step is in the same `booting.md` note.
+
+## THE MERGE OF #366 TO #368, 2026-11-29
+
+Ben, verbatim: **"good to merge"**, with the seat's merge approval of the same day. Origin read before the first squash:
+master `33cc5da169b6`; original tips #366 `d70d615e3e51`, #367 `a6a56cc959c3`, #368 `a8a466451e69`, all as the seat
+listed. Bottom-up, each squash bound by `--match-head-commit`, each PR's checks read on that head immediately before
+(`build` COMPLETED SUCCESS, push and pull_request), each rebase `--onto` from the ORIGINAL tip (recorded before the first
+squash) with patch ids equal and the tree equal, each next PR retargeted to master before its base was deleted.
+
+| PR | squashed head | squash | check-absorbed.sh |
+|---|---|---|---|
+| #366 | `d70d615e` (no rebase) | `b970da90` | control PASS; ABSORBED at `b970da90` |
+| #367 | `e59bce9f` (from `a6a56cc9`, 2 commits) | `39448ddd` | control PASS; ABSORBED at `39448ddd` |
+| #368 | `5210daf2` (from `a8a46645`, 2 commits) | `928290b3` | control PASS; ABSORBED at `928290b3` |
+
+**`origin/master^{tree}` = `1bed24adbc697bcfb329c26ca14f1ec050702558`, the readings head's tree.** #368's squash
+subject carries no "(NOT RUN)". No CI run was re-run. **Merge defects: none found**; every step went as written, and no
+STOP was raised.
