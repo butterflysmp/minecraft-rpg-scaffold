@@ -388,3 +388,109 @@ run.** Not the deployed jar: the boot reads that one.
 - `GATE-mana-necklace-r0b.ps1`: **11 PRESENT, 0 ABSENT; then 1 ABSENT, 0 PRESENT; then 2 PRESENT**, 16 lines. As predicted.
 - `GATE-homing-aim-r0b.ps1`: **7 / 0, 1 / 0, 2 / 0**, 12 lines. Unchanged.
 - `GATE-revenant-repeater-r0b.ps1`: **13 / 0, 4 / 0, 2 / 0**, 21 lines. Unchanged.
+
+## READINGS — THE BOOT OF `f6aa7940`, 2026-11-30 (written after the run; nothing above this heading was edited)
+
+**R0 PASSES. MN1 to MN7 all PASS on every named field; no row is VOID.** Ben's one answer (MN3), verbatim: **"yes"**.
+**One defect in this gate's own prose, not in the build:** MN1 predicts a `HELDID … item=mana_necklace` line three times,
+and MN1's scenario never asks for one (it has `hold` and `dump: held`, no `held_id`), so no `HELDID` line exists in MN1.
+The hand is carried by `DRIVE hold … item=mana_necklace` instead. Recorded here for the seat to rule; MN1's subject (three
+identical HELD lines at T(I)) reads as predicted.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval of `f6aa7940dbec` (2026-11-30); Ben's own word, "ready".
+2. The heads on origin equal the seat's list: #369 `8733fec2`, #370 `40eb2b18`, #371 `12a7759b`, #372 `f6aa7940`; CI
+   success, push and pull_request, on `40eb2b18`, `12a7759b`, `f6aa7940` by `headSha`. `git status --porcelain` empty;
+   `HEAD` = `f6aa7940dbece795e63367751f3f3e744bd3b05f`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-11-30-pre-mana-necklace` (a new folder): `run\world files=193
+   copy=193`, `run\plugins\Rpg files=214 copy=214`; his player `.dat` 6227 bytes; build file 775 bytes sha256
+   `ECE78D65EC2486CB…`; accessory file 95 bytes `FF48C3A3E4FB4DD8…` (`"entries": []`); profile 354 bytes
+   `E25760089F8900A9…`, `archetypeId=mage elementId=fire souls=9 lifetimeXp=712611`. His XP bar (the `.dat`): `XpLevel
+   114`, `XpP 0.2108295`, `XpTotal 6122`.
+5. Saved difficulty `normal` (the decompressed `level.dat`), before and after.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "Booting now" sent in its own message, with "do NOT log in until I tell you R0 passed"; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; **deployed jar 02:40:34**
+   (3077653 bytes), **`latest.log` first line 02:40:35**, read first; `Done (7.312s)` at 02:40:42.
+9. R0 read by 02:41:16 with 0 `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in. His first
+   join: 02:46:57.**
+10. After `/stop` (02:47:44; `Saving players` 02:47:44, `All dimensions are saved` 02:47:45, through `Awaiting termination
+    of I/O pool`): `java.exe count: 0`. The feeder stopped with step 9a's `kill` (the boot's background task then
+    reported its exit); step 9a's count printed **`0`**. Build file 775 bytes `ECE78D65EC2486CB…` and accessory file 95
+    bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4. Profile 354 bytes `E35944C288018BF9…`,
+    `archetypeId=mage elementId=fire souls=9 lifetimeXp=712611`: it differs from the backup **only** in
+    `lastSeenEpochMillis` (the quit save; `Compare-Object` prints that one line each way). **His XP bar after: `XpLevel
+    114`, `XpP 0.2108295`, `XpTotal 6122`, EQUAL to the backup's.**
+
+### R0 — PASS
+
+- R0a `[Rpg] Build: f6aa7940`.
+- R0b on the deployed jar: `GATE-mana-necklace-r0b.ps1` **11 PRESENT / 0 ABSENT, 1 ABSENT / 0 PRESENT, 2 PRESENT / 0
+  ABSENT** (16 lines); `GATE-homing-aim-r0b.ps1` 7 / 1 / 2 (12 lines) and `GATE-revenant-repeater-r0b.ps1` 13 / 4 / 2
+  (21 lines), unchanged.
+- R0c `… 9 accessories …`; `Mint-on-craft: 42 indexed, 42 claiming, of 63 gear definitions`; `WARN]: [Rpg]` 0 (control
+  `INFO]: [Rpg] Loaded` 7); `Refusing`, `Skipping`, `SEVERE`, `Exception` 0 each.
+- R0d one `[Rpg] Selftest: dev server, 637 scenarios across 70 gates […, mana-necklace]`; `630 scenarios` 0, `69 gates` 0.
+- R0e `FIGHTWORLD sweep … folders=0`; `deleting` 0, `orphan` 0.
+- **R0f — PASS**, 0 players online, 34 lines fed between BEGIN and END (the control and the table's 33), logged at
+  02:41:16: **the control alone failed to parse** (`Expected double` / `…dz=4]<--[HERE]`). Tells: `Unknown or incomplete
+  command` 0, `Incorrect argument` 0, `Invalid` 0, `Expected` 1, `<--[HERE]` 1. The 16 player rows replied `Players
+  only.` x13, `Run this as a player.` x1, `No player was found` x2 (16). *(The parse output is logged in the same tick as,
+  and BEFORE, the `say PARSECHECK BEGIN` line; the slice read was the log's lines 84 to 104.)*
+- D2's lines: `RUN START mana-necklace rows=7 selftest=f6aa7940`; `CAPTURED … class=mage accessories=[-,-,-,-] … souls=9`
+  and `RESTORED xp=712611 cell=mage/fire gamemode=SURVIVAL … difficulty=NORMAL … vanilla_xp=114+0.211 … souls=9
+  accessories=[-,-,-,-]`, **the two `builds=` fields EQUAL** (compared as strings, 216 characters); 0 `NOT-RESTORED`;
+  `RUN FINISHED`.
+- The setup: `SOULS clamp player=BaronVonYeetus before=9 after=0 max=0` (the only one); `PAD stood at=104.50 201.00 -3.50
+  yaw=-90.000 pitch=0.000`; `PREFLIGHT ok box=0..2 east -2..2 south air=30/30 floor solid=15/15`; `DIFFICULTY found=NORMAL
+  set=NORMAL`; `ITEMS cleared=0`, `ACCESSORIES cleared=0 pad [-,-,-,-]`; `SELF customHP=100.000/100.000`.
+
+### THE ROWS
+
+T(N) is the tooltip above. Every row's START/DONE pair is present (MN1 18 ticks, MN2 57, MN3 396, MN4 82, MN5 26, MN6 58,
+MN7 40). No menu event but the driver's appears in the log, and every SCREEN dump is the predicted one: no row is VOID.
+
+| row | named field | read | verdict |
+|---|---|---|---|
+| MN1 | the three `HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace"` lines | lore T(I) each; **byte-identical** after the timestamp (`sort -u` of the three: 1 line); no II, III or `Locked` | **PASS** (the `HELDID` clause: the prose defect above) |
+| MN2 | held: `MANA … max=` / sheet | `max=100.000`; no `Accessories` block | **PASS** |
+| | worn: `STAGE … stored=` / `MANA` / sheet | `slot=1 id=mana_necklace … stored=mana_necklace(mana_bank=1)`; `max=110.000`; `Accessories`, `  Mana Necklace: Mana Bank I, +10 Max Mana` | |
+| | off: unequip / `MANA` / hand / sheet | `shift-click … top slot=19 mana_necklace x1`; `ACCESSORY menu unequip player=BaronVonYeetus slot=1 item=mana_necklace`; `max=100.000`; `DRIVE hold … item=mana_necklace`; no `Accessories` block | |
+| MN3 | step 1 wallet | `25` levels, `0` points; the TELL | **PASS** |
+| | step 2 dump | SLOT 4 T(I); **SLOT 10 `"Mana Bank I"`, `"+10 Max Mana"`, `""`, `"Active on this item."`, `"Click to raise its level -- 910 XP."`**; slots present 4, 7 (`Bookshelf Power 0/30`), 8 (`Enchanting`), 10, 48, 49 and no other; no empty marker | |
+| | step 3 click | `Mana Bank is now II for 910 XP. (+20 Max Mana)`; SLOT 10 `"Mana Bank II"`, `"+20 Max Mana"`, …, `"Click to raise its level -- 2920 XP."`; SLOT 4 T(II); wallet `0` / `0` | |
+| | step 4 click at 39 | `Mana Bank costs 2920 XP; you have 2727.`; SLOTS 10 and 4 unchanged (II); wallet `39` / `0` | |
+| | step 5 click at 40 | `Mana Bank is now III for 2920 XP. (+30 Max Mana)`; SLOT 10 `"Mana Bank III"`, `"+30 Max Mana"`, `""`, `"Active on this item."` (no price line); SLOT 4 T(III); wallet `0` / `0` | |
+| | step 6 click at 5 | `Mana Bank is already at its maximum.`; SLOTS 10 and 4 unchanged (III); wallet `5` / `0` | |
+| | step 7 closed | `HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace"`, T(III) | |
+| | **the ASK** | `ASK 1 question="Did the enchanting table show the Mana Necklace with Mana Bank, and did it go from I to II and then to III?" answer="yes" ticks=125`; chat `<BaronVonYeetus> yes` 02:47:31 | |
+| MN4 | the self-staged buy | `Mana Bank is now II for 910 XP. (+20 Max Mana)`, `Mana Bank is now III for 2920 XP. (+30 Max Mana)`; SLOT 10 `"Mana Bank III"` | **PASS** |
+| | equip slot 2 | `stored=mana_necklace(mana_bank=3)`; `max=130.000`; `  Mana Necklace: Mana Bank III, +30 Max Mana` | |
+| | off | `shift-click … top slot=28`; `ACCESSORY menu unequip … slot=2 item=mana_necklace`; `max=100.000`; HELD T(III) | |
+| | equip slot 3 | `stored=mana_necklace(mana_bank=3)`; `max=130.000`; the sheet line as in slot 2; then `accessory clear cleared=1` | |
+| MN5 | the six `VANILLA` lines, in order | `blue_dye`/necklace `none`; `blue_dye`/lapis **`BLUE_DYE x1`**; `lapis_block`/necklace `none`; `lapis_block`/lapis **`LAPIS_BLOCK x1`**; `trim`/necklace `none`; `trim`/lapis **`IRON_CHESTPLATE x1 trim=lapis`** (every control accepted) | **PASS** |
+| | the hand after | `HELDID slot=0 item=mana_necklace offhand=empty` | |
+| MN6 | the Keen Charm | `HELD keen_charm ECHO_SHARD x1 name="Keen Charm"`, `"+5% Crit Chance"`, `"Universal accessory"`, `""`, `"It finds the gap for you."`, `""`, `"Uncommon Accessory"`; `stored=keen_charm`; `  Keen Charm: +5% Crit Chance` | **PASS** |
+| | armor's pool and value | `HELDID … item=iron_chestplate`; `Pool: growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking`; HELD lore `"Mana Bank III"`, `"Mana: +30"`; worn `max=130.000`, off `max=100.000` | |
+| MN7 | two worn | `slot=1 … stored=mana_necklace(mana_bank=1)`, `slot=2 … stored=mana_necklace(mana_bank=1)`; `max=120.000`; `  Mana Necklace: Mana Bank I, +10 Max Mana` **twice**; after `accessory clear cleared=2`, `max=100.000` | **PASS** |
+
+### OBSERVED, NOT PREDICTED
+
+- **Ben typed `/weather clear` (02:47:02) before `/gamemode survival`**, outside the instructions. No row reads the
+  weather, and the run does not capture or restore it, so the world is left clear.
+- **19 `MOBREMOVE <uuid>` lines** (one at 02:47:07, eighteen at 02:47:15), outside any row's lines and with no selftest
+  entity spawned (every `LEFTOVER living=0`). INFERRED, not read: the nameplate manager logging the mobs around his
+  login spot (-109, 63, 15) as their chunks unloaded once the setup moved him to the pad.
+- `current=` in every `MANA` line sits above 100 by the regeneration since the equip (100.300, 100.450, 100.350, 100.550),
+  at most `max`, as THE LINES say; not predicted.
+- RESTORED reads `spawn_mobs=false spawn_phantoms=true time=1000`; CAPTURED prints no gamerules, so this run has no line
+  to compare them against.
+
+### OPEN FOR BEN, ADDED (the seat's boot approval, 2026-11-30; written here because nothing above this heading is edited)
+
+- **`RpgListeners.onAccessorySmithing` refuses ANY accessory in ANY smithing slot, the eight included**, not only the
+  necklace in the trim's material slot. Today no accessory has a smithing use, so nothing is lost; whether that breadth
+  stands is Ben's call.
