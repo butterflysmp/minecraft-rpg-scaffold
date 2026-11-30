@@ -34,7 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the box also meets the body's own box (half-width 0.3), so the server reaches 6.3 off the line; this fixture compares
  * centres and reaches 6.0. The fixture is the stricter of the two. Bodies stand at the wisp's height (y 0), as
  * {@code CrystalShardCatchAngleTest}'s do; on the server the wisp leaves his eye 1.62 above a zombie's feet and steers at
- * the feet (INFERRED to reach the box: the box is 1.95 tall).
+ * the feet (INFERRED to reach the box: the box is 1.95 tall). SINCE H1 (2026-11-29) it steers at the middle of the body;
+ * these bodies carry no height, so their aim point is still their feet and this grid is unchanged by H1. The same grid in
+ * the server's geometry, under the new aim, is {@code HomingAimPointTest}'s, and reads the same band.
  */
 class RevenantWispHomingTest {
 

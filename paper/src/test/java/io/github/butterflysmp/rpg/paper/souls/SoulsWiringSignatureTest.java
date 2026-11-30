@@ -94,7 +94,8 @@ class SoulsWiringSignatureTest {
         assertEquals(1, count(code(Path.of("RpgPlugin.java")), "adapters.souls().bind(souls::grant);"));
         assertEquals(1, count(code(Path.of("adapter", "PaperCombatWorld.java")), "return ctx.souls().grant(playerId, amount);"));
         assertEquals(1, count(code(Path.of("adapter", "BukkitCombatant.java")),
-                "stats.tracks(entity.getUniqueId()) ? stats.max(entity.getUniqueId()) : Double.NaN);"));
+                // H1 (2026-11-29) appended bodyHeight after it, so the line now ends in a comma: anchored there, not loosened.
+                "stats.tracks(entity.getUniqueId()) ? stats.max(entity.getUniqueId()) : Double.NaN,"));
     }
 
     /** S10: dev servers only, gated as mining is; and S1: the mana refill clears mana ALONE. */

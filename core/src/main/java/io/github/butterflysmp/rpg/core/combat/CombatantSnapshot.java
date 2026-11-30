@@ -92,12 +92,34 @@ import java.util.UUID;
  * <p>{@code maxHealth} (the seat's U4, 2026-11-29; Hunger: "less max health than the caster", "half of their max
  * health"): the CUSTOM store's max at the capture, NaN for a body the store does not track (and from every older
  * constructor), so a comparison against it is false and nothing is decided on a number nobody read.
+ *
+ * <p>{@code bodyHeight} (the seat's H1, 2026-11-29; Ben: "They are home to the feet of the target and it doesn't look
+ * good"): the HEIGHT OF THE BODY'S BOUNDING BOX at the capture, in blocks, read by the adapter on the body's own thread.
+ * Asked only by {@link #bodyAimPoint}, which a homing flight steers at. NaN from every older constructor, and NaN (or 0,
+ * or below) decides nothing: the aim point falls back to the feet, which is where every flight steered before H1. It is
+ * NOT derived from {@code eyeHeight} (H1): an eye is not a body's middle (a player's 1.62 of 1.8).
  */
 public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                                 io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                                 double classDamageBonus, double enchantDamagePercent,
                                 double critMultiplier, double levelDamageBonus,
-                                double cooldownReductionPercent, boolean passive, double maxHealth) {
+                                double cooldownReductionPercent, boolean passive, double maxHealth, double bodyHeight) {
+
+    /**
+     * H1's AIM FRACTION: how far up the body, from the feet, a homing shot aims. 0.5 is the middle. SEAT PLACEHOLDER
+     * 2026-11-29, OPEN FOR BEN. The ONE value: there is no per-weapon one (H1).
+     */
+    public static final double AIM_FRACTION = 0.5;
+
+    /** Every snapshot before H1: body height unknown (NaN), so {@link #bodyAimPoint} is the feet. */
+    public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
+                             double classDamageBonus, double enchantDamagePercent,
+                             double critMultiplier, double levelDamageBonus, double cooldownReductionPercent,
+                             boolean passive, double maxHealth) {
+        this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
+                critMultiplier, levelDamageBonus, cooldownReductionPercent, passive, maxHealth, Double.NaN);
+    }
 
     /** Every snapshot before U4: max health unknown (NaN). */
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
@@ -155,6 +177,21 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
      */
     public Vec3 sightPoint() {
         return position.add(new Vec3(0, eyeHeight, 0));
+    }
+
+    /**
+     * THE BODY AIM POINT (H1): the point a homing shot steers TOWARD, {@code feet + (0, bodyHeight x AIM_FRACTION, 0)}.
+     *
+     * <p>A {@code bodyHeight} that is not a finite number above 0 (NaN from an older constructor, 0, a negative, an
+     * infinity) decides nothing: the answer is the feet, {@link #position()}, exactly what the steer aimed at before H1.
+     * Only the height moves; x and z are the feet's.
+     *
+     * <p><b>NOT {@link #sightPoint()}, and the two are not to be merged.</b> The sight point is where a line of sight
+     * ends (the eye, vanilla's rule); this is where a shot goes. H2 keeps the sight line exactly as it was.
+     */
+    public Vec3 bodyAimPoint() {
+        if (!(bodyHeight > 0 && Double.isFinite(bodyHeight))) return position;
+        return position.add(new Vec3(0, bodyHeight * AIM_FRACTION, 0));
     }
 
     /** Is this combatant a PLAYER? Derived from its side (the Summoner slice's 2a: the boolean became a side). */

@@ -160,7 +160,10 @@ public final class BukkitCombatant {
                 CombatSides.passive(entity, keys),
                 // U4 (the seat, 2026-11-29): the CUSTOM max, read here at the capture; NaN for a body the store does not
                 // track (stats.max throws for one), so Hunger decides nothing on it.
-                stats.tracks(entity.getUniqueId()) ? stats.max(entity.getUniqueId()) : Double.NaN);
+                stats.tracks(entity.getUniqueId()) ? stats.max(entity.getUniqueId()) : Double.NaN,
+                // H1 (the seat, 2026-11-29): the body's HEIGHT, from its bounding box, read here on its own thread. Only
+                // CombatantSnapshot.bodyAimPoint asks for it: a homing shot steers at feet + height x AIM_FRACTION.
+                entity.getBoundingBox().getHeight());
     }
 
     /** Dispatches onto the entity's own thread. Never reads the world, never returns state. */
