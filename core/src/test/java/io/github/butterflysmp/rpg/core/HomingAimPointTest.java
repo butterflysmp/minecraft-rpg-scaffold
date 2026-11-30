@@ -50,7 +50,9 @@ class HomingAimPointTest {
 
     private static final double EYE = 1.62;
     private static final double ZOMBIE = 1.95;
-    private static final double BABY_ZOMBIE = 0.975;
+    private static final double BABY_ZOMBIE = 0.99;      // READ, javap: Zombie.BABY_DIMENSIONS = scalable(0.49f, 0.99f)
+    private static final double BABY_WIDTH = 0.49;
+    private static final double SILVERFISH_WIDTH = 0.4; // READ, javap: EntityType silverfish sized(0.4f, 0.3f)
     private static final double SILVERFISH = 0.3;
 
     /** The shipped flights (content/weapons/*.yml at the branch's base; RevenantWispHomingTest has the wisp's). */
@@ -76,7 +78,7 @@ class HomingAimPointTest {
                 // height,                   expected y above the feet
                 {ZOMBIE,                     0.975},     // a zombie (and a skeleton): 1.95
                 {1.8,                        0.9},       // a player
-                {BABY_ZOMBIE,                0.4875},    // a baby zombie: half a zombie
+                {BABY_ZOMBIE,                0.495},     // a baby zombie: 0.99 (NOT half a zombie: READ)
                 {0.5,                        0.25},      // a 0.5-high body
                 {SILVERFISH,                 0.15},      // a silverfish
                 {0.0,                        0.0},       // height 0: the feet
@@ -117,8 +119,14 @@ class HomingAimPointTest {
     }
 
     static FakeWorld.Dummy mob(Vec3 feet, double height) {
+        return mob(feet, height, 0.6);
+    }
+
+    /** A body of the server's box: {@code width} on x and z about its feet, {@code height} up; the snapshot carries it. */
+    static FakeWorld.Dummy mob(Vec3 feet, double height, double width) {
         var d = new FakeWorld.Dummy(feet);
         d.height = height;
+        d.width = width;
         d.bodyHeight = height;
         return d;
     }
@@ -193,10 +201,10 @@ class HomingAimPointTest {
     /** Gate row 3: short bodies, the eye well above them. The shot must not pass over them, and aims at THEIR middle. */
     @Test
     void shortBodiesAreHitAtTheirOwnMiddle() {
-        Hit baby = hitOf(shoot(REPEATER, world(mob(new Vec3(16, 0, 4), BABY_ZOMBIE))));
+        Hit baby = hitOf(shoot(REPEATER, world(mob(new Vec3(16, 0, 4), BABY_ZOMBIE, BABY_WIDTH))));
         System.out.println(String.format(Locale.ROOT, "HOMING-AIM repeater baby zombie (16,0,4): %s", baby));
         assertInTheBody(baby, 0.0, BABY_ZOMBIE, "repeater, baby zombie");
-        Hit fish = hitOf(shoot(REPEATER, world(mob(new Vec3(16, 0, 4), SILVERFISH))));
+        Hit fish = hitOf(shoot(REPEATER, world(mob(new Vec3(16, 0, 4), SILVERFISH, SILVERFISH_WIDTH))));
         System.out.println(String.format(Locale.ROOT, "HOMING-AIM repeater silverfish (16,0,4): %s", fish));
         assertTrue(fish != null, "the silverfish is hit, not flown over");
         assertEquals(SILVERFISH * CombatantSnapshot.AIM_FRACTION, fish.aimY(), 6e-4);
