@@ -193,3 +193,6 @@ gates:
 # revenant-repeater (2026-11-29, feat/revenant-repeater-gate): the Revenant Repeater (R1 to R6) and UM4R (K3); one ask
 # (RR5's); typed ALONE as /rpg selftest revenant-repeater. docs/gates/GATE-revenant-repeater.md.
   - revenant-repeater
+# homing-aim (2026-11-29, feat/homing-aim-gate): homing shots aim at the middle of the body (H1 to H3); one ask (HA5's);
+# typed ALONE as /rpg selftest homing-aim. docs/gates/GATE-homing-aim.md.
+  - homing-aim
