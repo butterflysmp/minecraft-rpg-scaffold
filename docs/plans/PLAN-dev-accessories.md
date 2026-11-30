@@ -26,6 +26,24 @@ shipped *"Brawler's Gauntlet"* (`brawlers_gauntlet`).
 (`git diff --numstat`), one `"Dev item" color=#555555 … I=F` line at the foot of each of the six. Every other line, the three
 untouched accessories' included, is byte for byte unchanged.
 
+**THE MUTATIONS, ONE PER RULE (2026-11-30, on the working tree before `0ef5d30c`).** Each was a single-site `perl` edit of
+a literal string from a pristine scratchpad copy. Every one read `sites before=1; marker present=1; original gone=0`, with the
+line count unchanged and the byte delta equal to the replacement's length change. Each was restored by `cp`, `cmp` read
+identical, and `git grep MUT_D` afterwards counted 0. Run: `DevAccessoriesTest, DevItemTest, GoldenLoreTest,
+ManaNecklaceGateArithmeticTest, LootLoaderTest` (28 tests).
+
+| mutation | edit | red (the first failing assertion each) |
+|---|---|---|
+| **D1** the mark never read | `AccessoryLoader.parse`: `s.getBoolean("dev_item", false)` → `false` | 6 red: `d1_theSixDeclareTheMark…` *"brawlers_gauntlet declares dev_item: true ==> expected: <true> but was: <false>"*; both `d2_*`, `d4_each…`, `ManaNecklaceGateArithmeticTest`, `GoldenLoreTest` |
+| **D2** dev items load everywhere | `AccessoryLoader.loadAll`: `if (!devServer)` → `if (false)` | 1 red: `d2_offADevServer…` *"only the three load; log: [] ==> expected: <[blink_tome, mana_necklace, healing_tome]> but was: <[brawlers_gauntlet, …"* |
+| **D3** loot ignores the mark | `LootLoader.pools`: `if (devItem.test(item))` → `if (false)` | 2 red: `d3_aLootTable…` *"refused whole, dev=true"*; `d3_aDevSource…` (the file loaded with 2 sources) |
+| **D3b** the by-name refusal only when the item is loaded (the off-dev axis, which D3's loop stopped short of) | `… && itemRarity.apply(item).isPresent()` | 1 red: `d3_aLootTable…` *"Refusing loot 't' … names an unknown item 'keen_charm'"*: it named "unknown", not "dev item" |
+| **D4** the line never added | `AccessoryLore.appendDevItemLine`: `if (accessory.devItem())` → `if (false)` | 3 red: `d4_each…` *"brawlers_gauntlet ==> expected: <Dev item> but was: <Rare Accessory>"*; `ManaNecklaceGateArithmeticTest`; `GoldenLoreTest` |
+| **D4b** the line on every accessory | the same, → `if (true)` | 4 red: `d4_each…` (the line above is no longer the unmarked tooltip), `d4_theThreeCarryNoDevItemLine` *"blink_tome"*, `ManaNecklaceGateArithmeticTest` (the necklace's T(I)), `GoldenLoreTest` |
+
+**Not held by any test: `RpgPlugin` passing `devServer` to the loader** (wiring; CC's call 7). R0c's 9 on a dev server is its
+only reading.
+
 **Nothing else about the six changes:** stats, slots, classes, materials, rarities, flavour, the stats-sheet lines
 (`AccessoryLoreLines.sheetLine` is not touched; `Keen Charm: +5% Crit Chance` is still pinned in
 `ManaNecklaceGateArithmeticTest`).
