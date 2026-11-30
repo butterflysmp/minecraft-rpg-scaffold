@@ -25,8 +25,34 @@ package io.github.butterflysmp.rpg.paper.accessory;
  *       ({@code AccessoryRefusals})</td></tr>
  * </table>
  *
+ * <h2>N2 (the seat, 2026-11-30): WHAT LAPIS LAZULI DOES IN VANILLA, AND WHAT STOPS IT FOR THE MANA NECKLACE</h2>
+ *
+ * <table>
+ *   <caption>Lapis lazuli's vanilla uses on 26.1.2 build 74 (READ: every server class naming {@code LAPIS_LAZULI}, by
+ *   javap, and every data file naming {@code lapis_lazuli})</caption>
+ *   <tr><th>use</th><th>READ</th><th>what stops it for a minted accessory</th></tr>
+ *   <tr><td>the vanilla enchanting table's fuel</td><td>{@code EnchantmentMenu$3.mayPlace}: {@code is(Items.LAPIS_LAZULI)},
+ *       and {@code EnchantmentMenu} reads the fuel the same way</td><td>already: the ENCHANTING_TABLE block is hijacked
+ *       ({@code RpgListeners.hijackedBlocks}), so the vanilla menu never opens, and no code of ours opens one; our
+ *       {@code EnchantMenu} has ONE input ({@code INPUT_SLOT}) and no fuel slot, and takes the necklace as the item being
+ *       enchanted (E4)</td></tr>
+ *   <tr><td>crafting: blue dye (shapeless), lapis block (3x3)</td><td>{@code recipe/blue_dye.json},
+ *       {@code recipe/lapis_block.json}</td><td>already: {@code CraftMatrixScreen.isGear} knows {@code accessory_id}, and
+ *       every crafting surface refuses CONTAINS_GEAR (the 2x2, the table, the crafter)</td></tr>
+ *   <tr><td>smithing: an armor trim's material</td><td>{@code tags/item/trim_materials.json} lists
+ *       {@code minecraft:lapis_lazuli}; the ten {@code *_smithing_trim} recipes take that tag as their addition</td>
+ *       <td>{@link #refusesSmithing}, at {@code PrepareSmithingEvent} ({@code RpgListeners.onAccessorySmithing}): the result
+ *       is emptied, so nothing can be taken and no input is spent. NEW for the necklace: the smithing listener before it
+ *       acted only on a minted WEAPON base, so a trim of plain armor would have taken the necklace</td></tr>
+ *   <tr><td>a villager</td><td>{@code villager_trade/cleric/2/emerald_lapis_lazuli.json} WANTS an emerald and GIVES lapis;
+ *       no trade wants lapis</td><td>nothing to stop; {@link #refusesTrade} would refuse one anyway</td></tr>
+ *   <tr><td>dyes, loom, collars, brewing, composting, beacon, furnace fuel</td><td>no {@code lapis_lazuli} in any tag or
+ *       in any other runtime class</td><td>nothing to stop</td></tr>
+ * </table>
+ *
  * <p>Pure, so each rule is a unit row ({@code AccessoryVanillaUsesTest}); the listeners in {@code RpgListeners}
- * ({@code onAccessoryTrade}, {@code onAccessoryShelved}, {@code onAccessoryHoppered}) read the items and ask here.
+ * ({@code onAccessoryTrade}, {@code onAccessoryShelved}, {@code onAccessoryHoppered}, {@code onAccessorySmithing}) read the
+ * items and ask here.
  */
 public final class AccessoryVanillaUses {
 
@@ -40,5 +66,10 @@ public final class AccessoryVanillaUses {
     /** Putting an item into a chiseled bookshelf is refused when the item is one of our accessories. */
     public static boolean refusesShelf(boolean intoChiseledBookshelf, boolean itemIsAccessory) {
         return intoChiseledBookshelf && itemIsAccessory;
+    }
+
+    /** N2: a smithing result is emptied when ANY of its three inputs (template, base, addition) is one of our accessories. */
+    public static boolean refusesSmithing(boolean templateIsAccessory, boolean baseIsAccessory, boolean additionIsAccessory) {
+        return templateIsAccessory || baseIsAccessory || additionIsAccessory;
     }
 }

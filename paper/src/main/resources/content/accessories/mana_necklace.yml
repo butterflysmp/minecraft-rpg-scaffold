@@ -1,0 +1,32 @@
+# THE MANA NECKLACE: the first ENCHANTABLE accessory (the seat's brief of 2026-11-30, N1). A universal accessory, worn in
+# any of slots 1-3, by any class.
+#
+# BEN, 2026-11-30: "Let's bring the Mana Necklace over" / "each accessory has only guaranteed enchants. The Mana Necklace
+# has Mana Bank to start." / "1. It comes with Mana Bank 1 and you can upgrade it to 2 and 3" / "3. The enchants are the
+# only thing right now" / "5. Same numbers" / "6. Any class" / "7. Common" / "8. Loot only" / "9. Lapis Lazuli material".
+#
+# NO MODIFIERS AND NO BEHAVIOUR, on purpose (E1): an accessory that declares an enchant declares nothing else.
+#
+# LOOT ONLY: no recipe, and no world loot table yet (the world loot pass is not built). Until then it is obtainable only by
+# /rpg give mana_necklace.
+
+display_name: "Mana Necklace"
+rarity: common
+
+# lapis_lazuli: Ben's material. NOT inert (PLAN-accessories chose inert materials on purpose). READ on 26.1.2 build 74:
+# the vanilla enchanting table's fuel slot, the blue_dye and lapis_block recipes, and the trim_materials tag (smithing).
+# Each is closed for a minted accessory only; see AccessoryVanillaUses (N2) and PLAN-accessory-enchants.md.
+material: lapis_lazuli
+
+slot: universal
+
+# The guaranteed enchant (E1). Mana Bank's own file sets the numbers: +10 / +20 / +30 max mana at I / II / III, the same
+# as on armor (Ben: "Same numbers"). It is levelled at the enchanting table, for XP, like any enchant (E4).
+enchants:
+  - id: mana_bank
+    starts_at: 1
+
+# SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
+flavor:
+  - "A deep blue stone on a fine chain."
+  - "It holds what you spend."

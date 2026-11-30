@@ -76,9 +76,19 @@ public record AccessoryDefinition(
      * ACCESSORY ONLY, never for a plain book: the merchant and chiseled-bookshelf guards in {@code RpgListeners}
      * ({@code onAccessoryTrade}, {@code onAccessoryShelved}), the crafting guards' {@code isGear} (which knows
      * {@code accessory_id}), and the three hijacked stations' A4 refusals. {@code PLAN-healing-tome.md} H12 has the table.
+     *
+     * <p><b>{@code lapis_lazuli} is the second that is NOT inert</b> (the Mana Necklace, Ben's material, 2026-11-30: "9.
+     * Lapis Lazuli material"; the seat's N2). READ in the 26.1.2 build 74 server jar, every RUNTIME use: the vanilla
+     * enchanting table's fuel slot ({@code EnchantmentMenu$3.mayPlace}: {@code is(Items.LAPIS_LAZULI)}); two crafting
+     * recipes ({@code recipe/blue_dye.json}, {@code recipe/lapis_block.json}); the {@code trim_materials} tag, which every
+     * {@code *_smithing_trim} recipe takes as its addition. NOT a use: the cleric's level-2 trade SELLS lapis for an emerald
+     * (it never takes one); it is in no dye, loom or collar tag. Each use is closed FOR A MINTED ACCESSORY ONLY: the
+     * enchanting table block is hijacked into our menu (which has one input slot and no fuel slot), the crafting guards'
+     * {@code isGear} knows {@code accessory_id}, and {@code RpgListeners.onAccessorySmithing} empties a smithing result
+     * that would take one. {@code PLAN-accessory-enchants.md} N2 has the table.
      */
     public static final Set<String> MATERIALS =
-            Set.of("echo_shard", "netherite_scrap", "shulker_shell", "prismarine_crystals", "book");
+            Set.of("echo_shard", "netherite_scrap", "shulker_shell", "prismarine_crystals", "book", "lapis_lazuli");
 
     /** Every shipped accessory before the Healing Tome: modifiers only, no behaviour. */
     public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
