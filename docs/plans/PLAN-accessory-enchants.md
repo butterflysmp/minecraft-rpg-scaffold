@@ -9,6 +9,9 @@
 | `feat/mana-necklace` | N1, N2, the content and its lapis guard |
 | `feat/mana-necklace-gate` | `GATE-mana-necklace.md`, its r0b script, its arithmetic test. The one gate branch |
 
+> **2026-11-30, LATER: E1's one-enchant cap (`MAX_ENCHANTS`) and E6's whole-state read are SUPERSEDED** by the seat's M1 and
+> M5 (Ben: *"Lift the cap generally"*); the account is `PLAN-accessory-multi-enchant.md`. The rows below are the record.
+
 ## Ben, verbatim, in order (spelling his)
 
 - "Let's bring the Mana Necklace over"

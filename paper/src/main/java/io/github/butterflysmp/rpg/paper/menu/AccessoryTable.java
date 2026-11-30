@@ -27,19 +27,25 @@ import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
  * class check would read Mana Bank (class armor) on an accessory as "inert: an Armor enchant on an Accessory", which is
  * false: the accessory's declaration is the permission (E2). So the cell reads "+10 Max Mana" at I.
  *
+ * <p><b>SEVERAL ENCHANTS (the seat's M1 to M4, 2026-11-30):</b> declared entry N is the state's slot N, so it renders in
+ * column N at candidate 0 (Ben: "First Column Mana Bank, second Mana Battery"). Every one of those slots holds a candidate,
+ * so no empty marker is painted, and a column past the last declared entry is never rendered at all. The paragraph above
+ * about column 1 is the record of the one-enchant shape; it still holds for column 1.
+ *
  * <h2>The click</h2>
  *
- * The SAME click and price as every enchant: the one candidate is unlocked and active, so {@code EnchantClickIntent} is
- * LEVEL_UP below the cap and AT_MAX at it ("is already at its maximum", nothing charged). UNLOCK and ACTIVATE cannot
- * arise (one candidate, active, level at least 1), and the table has no deactivate.
+ * The SAME click and price as every enchant, per column, each on its own: an active candidate is LEVEL_UP below the cap
+ * and AT_MAX at it ("is already at its maximum", nothing charged); a LOCKED one (starts_at 0, M2) is UNLOCK, which the menu
+ * runs as level I and active in one click, at {@code EnchantCost.xpPoints(1, power)}. ACTIVATE cannot arise (one candidate
+ * per slot: an unlocked one is the active one), and the table has no deactivate.
  */
 public final class AccessoryTable {
 
     private AccessoryTable() {}
 
-    /** True for an accessory the table levels: one that declares a guaranteed enchant. */
+    /** True for an accessory the table levels: one that declares guaranteed enchants. */
     public static boolean accepts(AccessoryDefinition accessory) {
-        return accessory != null && accessory.guaranteedEnchant().isPresent();
+        return accessory != null && accessory.enchantable();
     }
 
     /** The class an enchant's effect line is described on: the enchant's own on an accessory, else the gear's. */

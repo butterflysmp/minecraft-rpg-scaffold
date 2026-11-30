@@ -79,7 +79,9 @@ class ManaNecklaceContentTest {
         assertNull(n.accessoryClass());
         assertEquals(Map.of(), n.modifiers(), "Ben: \"3. The enchants are the only thing right now\"");
         assertNull(n.behaviour());
-        assertEquals(List.of(new AccessoryEnchant("mana_bank", 1)), n.enchants(),
+        // M8 (the seat, 2026-11-30): Mana Battery joins, locked, in column 2 (Ben: "First Column Mana Bank, second Mana
+        // Battery"; "only the first column enchant starts"). It was Mana Bank alone until then.
+        assertEquals(List.of(new AccessoryEnchant("mana_bank", 1), new AccessoryEnchant("mana_battery", 0)), n.enchants(),
                 "Ben: \"It comes with Mana Bank 1 and you can upgrade it to 2 and 3\"");
     }
 

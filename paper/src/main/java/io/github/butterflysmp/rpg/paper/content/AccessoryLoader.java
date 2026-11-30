@@ -112,9 +112,10 @@ public final class AccessoryLoader {
     }
 
     /**
-     * The optional {@code enchants:} list (E1): each entry {@code id} and {@code starts_at}. More than
-     * {@code AccessoryDefinition.MAX_ENCHANTS} entries skips the registry checks, so the definition's own refusal (which
-     * quotes Ben) is the one the boot log names.
+     * The optional {@code enchants:} list (E1; several since M1): each entry {@code id} and {@code starts_at}, in column
+     * order. More entries than the table has columns ({@code EnchantRoll.SLOTS}, M1) skips the registry checks, so the
+     * definition's own refusal is the one the boot log names; the definition also refuses an id twice, and a first entry
+     * that does not start or a later one that does (M2, quoting Ben).
      */
     java.util.List<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> parseEnchants(String id, ConfigurationSection s) {
         if (!s.contains("enchants")) return java.util.List.of();
@@ -139,7 +140,7 @@ public final class AccessoryLoader {
                 throw new IllegalArgumentException("accessory '" + id + "': " + ex.getMessage());
             }
         }
-        if (out.size() > io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition.MAX_ENCHANTS) return out;
+        if (out.size() > io.github.butterflysmp.rpg.core.enchant.EnchantRoll.SLOTS) return out;
         for (io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant declared : out) {
             EnchantDefinition def = enchants.apply(declared.enchantId()).orElseThrow(() -> new IllegalArgumentException(
                     "accessory '" + id + "' declares enchant '" + declared.enchantId() + "', which is not a loaded enchant"));

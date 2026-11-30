@@ -104,7 +104,8 @@ public enum EnchantEffect {
      * that already existed; this effect's first version had to build the per-player ceiling,
      * {@code ResourcePool.MaxResolver}, and the max-change transition that goes with it.
      *
-     * <p><b>A WEARER STAT ({@link #wearerStat()}), and the one effect that is (the seat's E2, 2026-11-30):</b> an
+     * <p><b>A WEARER STAT ({@link #wearerStat()}), the first effect that was (the seat's E2, 2026-11-30; {@link #MANA_REGEN}
+     * the second, M6):</b> an
      * accessory may declare a max-mana enchant, and it reaches the stat through the accessory contribution path's own
      * {@link io.github.butterflysmp.rpg.core.accessory.AccessoryStat#MAX_MANA}, the target ManaBank's armor scan already
      * merges into.
@@ -125,8 +126,13 @@ public enum EnchantEffect {
      * beside the golden set's bonus and the accessories' through ONE reconcile ({@code ManaTransition}), so a rate
      * change pins the pool and never re-prices ticks already elapsed. Distinct from {@link #MAX_MANA} for this enum's
      * standing reason: the same content shape, a different destination (the slope, not the ceiling).
+     *
+     * <p><b>A WEARER STAT ({@link #wearerStat()}) since the seat's M6, 2026-11-30</b> (Mana Battery joins the Mana
+     * Necklace): it reaches {@link io.github.butterflysmp.rpg.core.accessory.AccessoryStat#MANA_REGEN}, which is per
+     * SECOND, through the ONE conversion armor's scan uses ({@code ManaRegen.perSecondFromPerFiveSeconds}), applied in the
+     * one function armor and the accessory share ({@code WearerStatEnchants.contribution} in paper).
      */
-    MANA_REGEN,
+    MANA_REGEN(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MANA_REGEN),
 
     /**
      * Health per FIVE SECONDS added to the health REGENERATION of whoever wears the piece it sits on: Recovery (Ben,
@@ -297,8 +303,10 @@ public enum EnchantEffect {
      *   <li>{@code MAX_HEALTH}: the same shape (points; {@code Growth.contribution} the identity), NOT DECLARED (CC'S CALL):
      *       no enchant asks for it, and declaring it would route Growth's armor scan through the shared function too,
      *       which no ruling covers.</li>
-     *   <li>{@code MANA_REGEN}, {@code HEALTH_REGEN}: a DIFFERENT UNIT. The enchant is authored per five seconds and the
-     *       accessory stat per second (the seat's C3), so carrying one is a conversion, not a plain stat.</li>
+     *   <li>{@code MANA_REGEN}: DECLARED since the seat's M6 (2026-11-30). A DIFFERENT UNIT (the enchant is authored per
+     *       five seconds, the accessory stat per second, the seat's C3), so it is carried through the one existing
+     *       conversion, {@code ManaRegen.perSecondFromPerFiveSeconds}, inside the one shared function.</li>
+     *   <li>{@code HEALTH_REGEN}: the same different unit; NOT DECLARED (no ruling asks for it).</li>
      *   <li>{@code CRIT_CHANCE}: read off the MAIN HAND only (MAIN_HAND_ONLY), in percent points where the accessory stat is
      *       a fraction: not a stat of the wearer.</li>
      *   <li>{@code DEFENSE}: composed INTO the piece's own Defense ({@code Protection.effectiveDefense}), not a wearer sum.</li>

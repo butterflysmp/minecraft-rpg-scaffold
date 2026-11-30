@@ -5,7 +5,6 @@ import io.github.butterflysmp.rpg.core.enchant.EnchantEffect;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
-import io.github.butterflysmp.rpg.paper.weapon.EnchantValues;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
@@ -45,14 +44,15 @@ public final class ManaBatteryModifierItems {
         // in the form ArmorDurabilityWiringTest reads off all three armor enchant scanners).
         for (EquipmentSlot slot : DefenseModifierItems.ARMOR_SLOTS) {
             if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(equipment.getItem(slot))) continue;
-            double bonus = EnchantValues.totalFor(EnchantItems.read(equipment.getItem(slot), keys), enchants,
-                    EnchantEffect.MANA_REGEN);
+            // M6 (the seat, 2026-11-30): THE one function, shared with a worn accessory's Mana Battery (Accessories), as Mana
+            // Bank's is. It holds the arithmetic this loop held until then, unchanged: the summed curve value, authored per
+            // FIVE SECONDS (C2, Ben's "B"), through the one conversion (ManaRegen's) and the one seam, to per second.
+            double contribution = io.github.butterflysmp.rpg.paper.weapon.WearerStatEnchants.contribution(
+                    EnchantItems.read(equipment.getItem(slot), keys), enchants, EnchantEffect.MANA_REGEN);
             // ManaRegen.boosts is strictly > 0: an absent enchant writes NO source, because a source written every pass
             // would pin the pool every pass and stop mana regenerating at all (ManaTransition's freeze guard).
-            if (ManaRegen.boosts(bonus)) {
-                // C2 (the seat, 2026-11-27): the enchant's value is authored per FIVE SECONDS (Ben's "B"); the stat is
-                // per second. The one conversion is ManaRegen's, before the one seam a bonus becomes a modifier.
-                desired.put(SOURCE_PREFIX + slot.name(), ManaRegen.contribution(ManaRegen.perSecondFromPerFiveSeconds(bonus)));
+            if (ManaRegen.boosts(contribution)) {
+                desired.put(SOURCE_PREFIX + slot.name(), contribution);
             }
         }
         return desired;

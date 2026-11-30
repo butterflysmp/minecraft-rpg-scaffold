@@ -4,7 +4,6 @@ import io.github.butterflysmp.rpg.core.accessory.AccessoryContributions;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryStat;
-import io.github.butterflysmp.rpg.core.accessory.GuaranteedEnchant;
 import io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines;
 import io.github.butterflysmp.rpg.core.enchant.EnchantState;
 import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
@@ -53,11 +52,19 @@ public final class Accessories {
     private final Keys keys;
 
     /**
-     * One decode of a stored record: the four definitions and, per slot, what its guaranteed enchant grants
-     * ({@code enchantStats}) and how the sheet names it ({@code enchantParts}); both empty for a slot with none.
+     * One decode of a stored record: the four definitions and, per slot, what its guaranteed enchants grant
+     * ({@code enchantStats}) and how the sheet names them ({@code enchantParts}: one parts list per ACTIVE enchant, M7);
+     * both empty for a slot with none.
      */
     private record Decoded(PlayerAccessories from, List<AccessoryDefinition> worn,
-                           List<Map<AccessoryStat, Double>> enchantStats, List<List<String>> enchantParts) {}
+                           List<Map<AccessoryStat, Double>> enchantStats, List<List<List<String>>> enchantParts) {}
+
+    /**
+     * What one worn enchantable accessory grants: per accessory stat, the summed value of its active enchants for that
+     * stat (what {@code AccessoryContributions.of} files under the slot's own key), and per ACTIVE enchant, in column
+     * order, the stats sheet's parts ("Mana Bank II", "+20 Max Mana"). A locked enchant grants nothing and has no line.
+     */
+    public record WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts) {}
 
     private final Map<UUID, Decoded> decoded = new ConcurrentHashMap<>();
 
@@ -88,8 +95,8 @@ public final class Accessories {
         return memo(playerId).map(Decoded::worn);
     }
 
-    /** Per slot, the sheet's parts for its guaranteed enchant ("Mana Bank II", "+20 Max Mana"); empty lists otherwise. */
-    public Optional<List<List<String>>> enchantParts(UUID playerId) {
+    /** Per slot, the sheet's parts for each ACTIVE guaranteed enchant ({@link WornEnchants#sheetParts}); empty otherwise. */
+    public Optional<List<List<List<String>>>> enchantParts(UUID playerId) {
         return memo(playerId).map(Decoded::enchantParts);
     }
 
@@ -126,37 +133,52 @@ public final class Accessories {
     private Decoded decode(PlayerAccessories stored) {
         List<AccessoryDefinition> slots = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, null));
         List<Map<AccessoryStat, Double>> stats = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
-        List<List<String>> parts = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, List.of()));
+        List<List<List<String>>> parts = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, List.of()));
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             Optional<ItemStack> item = stored.item(slot).flatMap(VaultCodec::decode);
             Optional<AccessoryDefinition> def = item.flatMap(i -> AccessoryItems.accessoryId(i, keys)).flatMap(registry::find);
             if (def.isEmpty()) continue;
             slots.set(slot, def.get());
-            Optional<AccessoryEnchant> declared = def.get().guaranteedEnchant();
-            if (declared.isEmpty() || enchants == null) continue;
-            enchantOf(declared.get(), EnchantItems.read(item.get(), keys), stats, parts, slot);
+            if (!def.get().enchantable() || enchants == null) continue;
+            WornEnchants worn = wornEnchants(def.get().enchants(), EnchantItems.read(item.get(), keys), enchants);
+            stats.set(slot, worn.stats());
+            parts.set(slot, worn.sheetParts());
         }
         return new Decoded(stored, Collections.unmodifiableList(slots), Collections.unmodifiableList(stats),
                 Collections.unmodifiableList(parts));
     }
 
     /**
-     * One slot's guaranteed enchant: its honoured state ({@code GuaranteedEnchant.read}, E6: a missing or unreadable
-     * level is starts_at, never above), its value by THE one function armor's Mana Bank uses
-     * ({@link WearerStatEnchants#contribution}, E5), and the sheet's two parts. An enchant with no definition grants
-     * nothing (the loader refused such an accessory at boot; this is the same fail-soft as {@code EnchantValues}).
+     * One worn accessory's guaranteed enchants: the honoured state ({@code AccessoryItems.honoured}, M5: slot by slot, a
+     * missing or unreadable slot reads as minted, never above its cap), each stat's value by THE one function armor uses
+     * ({@link WearerStatEnchants#contribution}, E5 and M6), and one sheet line's parts per ACTIVE enchant in column order
+     * (M7). An enchant with no definition, or whose effect is not a wearer stat, grants nothing (the loader refused such an
+     * accessory at boot; this is the same fail-soft as {@code EnchantValues}).
+     *
+     * <p>Each STAT is computed once over the whole state (so two enchants with one effect would sum, as armor's scan sums a
+     * piece), and each LINE's value over that enchant alone. Both shipped enchants have distinct effects, so the two agree.
      */
-    private void enchantOf(AccessoryEnchant declared, EnchantState carried, List<Map<AccessoryStat, Double>> stats,
-                           List<List<String>> parts, int slot) {
-        EnchantDefinition def = enchants.find(declared.enchantId()).orElse(null);
-        if (def == null || def.effect().wearerStat() == null) return;
-        EnchantState state = GuaranteedEnchant.read(declared, carried, def.maxLevel());
-        double value = WearerStatEnchants.contribution(state, enchants, def.effect());
-        int level = state.activeLevel(declared.enchantId());
-        if (value != 0.0) stats.set(slot, Map.of(def.effect().wearerStat(), value));
-        List<String> p = new ArrayList<>();
-        p.add(EnchantLoreLines.label(def.displayName(), level, def.maxLevel()));
-        if (value != 0.0) p.add(AccessoryLoreLines.modifier(def.effect().wearerStat(), value, ""));
-        parts.set(slot, List.copyOf(p));
+    public static WornEnchants wornEnchants(List<AccessoryEnchant> declared, EnchantState carried, EnchantRegistry enchants) {
+        EnchantState state = AccessoryItems.honoured(declared, carried, enchants);
+        Map<AccessoryStat, Double> stats = new java.util.EnumMap<>(AccessoryStat.class);
+        List<List<String>> parts = new ArrayList<>();
+        for (AccessoryEnchant e : declared) {
+            EnchantDefinition def = enchants.find(e.enchantId()).orElse(null);
+            if (def == null || def.effect().wearerStat() == null) continue;
+            AccessoryStat stat = def.effect().wearerStat();
+            if (!stats.containsKey(stat)) {
+                double total = WearerStatEnchants.contribution(state, enchants, def.effect());
+                if (total != 0.0) stats.put(stat, total);
+            }
+            int level = state.activeLevel(e.enchantId());
+            if (level < 1) continue;   // locked (M2): not active, no line
+            double value = WearerStatEnchants.contribution(EnchantState.guaranteed(e.enchantId(), level), enchants,
+                    def.effect());
+            List<String> p = new ArrayList<>();
+            p.add(EnchantLoreLines.label(def.displayName(), level, def.maxLevel()));
+            if (value != 0.0) p.add(AccessoryLoreLines.modifier(stat, value, ""));
+            parts.add(List.copyOf(p));
+        }
+        return new WornEnchants(Collections.unmodifiableMap(stats), List.copyOf(parts));
     }
 }

@@ -311,12 +311,13 @@ public final class EnchantMenu extends Menu {
 
     /**
      * The state this screen reads and writes for {@code placed}: the item's own, except for an enchantable accessory,
-     * whose state is read through {@code AccessoryItems.honoured} (E6), so a malformed blob is levelled from starts_at.
+     * whose state is read through {@code AccessoryItems.honoured} (E6, and slot by slot since M5), so a malformed slot is
+     * levelled from its starts_at and every state a click produces is one that read keeps.
      */
     private EnchantState stateOf(PlacedGear gear, ItemStack placed) {
         EnchantState raw = EnchantItems.read(placed, adapters.keys());
-        if (gear.gear() instanceof AccessoryDefinition accessory && accessory.guaranteedEnchant().isPresent()) {
-            return AccessoryItems.honoured(accessory.guaranteedEnchant().get(), raw, adapters);
+        if (gear.gear() instanceof AccessoryDefinition accessory && accessory.enchantable()) {
+            return AccessoryItems.honoured(accessory.enchants(), raw, adapters);
         }
         return raw;
     }

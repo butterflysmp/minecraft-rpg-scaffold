@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -48,11 +49,11 @@ public final class AccessoryItems {
             meta.displayName(WeaponItems.displayName(accessory.displayName(), accessory.rarity()));
             meta.getPersistentDataContainer().set(keys.accessoryId, PersistentDataType.STRING, accessory.id());
             meta.setMaxStackSize(1);   // an accessory is always a single item
-            // E3 (the seat, 2026-11-30): an ENCHANTABLE accessory is minted with its one enchant already active at
-            // starts_at. GuaranteedEnchant BUILDS that state; nothing is drawn, rolled or unlocked. The eight declare none
-            // and take neither branch below, so their mint is byte for byte what it was.
-            accessory.guaranteedEnchant().ifPresent(declared ->
-                    EnchantItems.write(meta, GuaranteedEnchant.minted(declared), keys));
+            // E3 and M2 (the seat, 2026-11-30): an ENCHANTABLE accessory is minted with one slot per declared enchant, the
+            // first active at its starts_at and every later one LOCKED. GuaranteedEnchant BUILDS that state; nothing is
+            // drawn, rolled or unlocked. The eight declare none and take neither branch below, so their mint is byte for
+            // byte what it was.
+            if (accessory.enchantable()) EnchantItems.write(meta, GuaranteedEnchant.minted(accessory.enchants()), keys);
             refreshLore(meta, accessory, adapters);
         });
         return item;
@@ -70,23 +71,33 @@ public final class AccessoryItems {
         if (oldMeta == null) return fresh;
         fresh.editMeta(meta -> {
             GearItems.carryTag(oldMeta, meta, adapters.keys().accessoryId);
-            // E6: the level BOUGHT rides the re-mint (the table's level-up re-mints through here). The old item's state is
-            // read through the one rule, GuaranteedEnchant.read: a missing or unreadable one becomes starts_at, never above.
-            current.guaranteedEnchant().ifPresent(declared -> {
+            // E6 and M5: every level BOUGHT rides the re-mint (the table's unlock and level-up re-mint through here). The old
+            // item's state is read through the one rule, GuaranteedEnchant.read, slot by slot: a missing or unreadable slot
+            // reads as minted, never above its cap.
+            if (current.enchantable()) {
+                List<AccessoryEnchant> declared = current.enchants();
                 EnchantItems.write(meta, honoured(declared, EnchantItems.read(oldMeta, adapters.keys()), adapters),
                         adapters.keys());
                 refreshLore(meta, current, adapters);
-            });
+            }
         });
         return fresh;
     }
 
-    /** The state an enchantable accessory's item is honoured at: {@link GuaranteedEnchant#read} under its enchant's cap. */
-    public static EnchantState honoured(AccessoryEnchant declared, EnchantState stored, AdapterContext adapters) {
-        int maxLevel = adapters.enchants().find(declared.enchantId())
+    /** The state an enchantable accessory's item is honoured at: {@link GuaranteedEnchant#read}, each slot under its cap. */
+    public static EnchantState honoured(List<AccessoryEnchant> declared, EnchantState stored, AdapterContext adapters) {
+        return honoured(declared, stored, adapters.enchants());
+    }
+
+    /**
+     * {@link #honoured(List, EnchantState, AdapterContext)} against {@code enchants}: each declared enchant's cap is its
+     * loaded {@code max_level}; an enchant with no definition is capped at its own {@code starts_at} (never above it).
+     */
+    public static EnchantState honoured(List<AccessoryEnchant> declared, EnchantState stored,
+                                        io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
+        return GuaranteedEnchant.read(declared, stored, e -> enchants.find(e.enchantId())
                 .map(io.github.butterflysmp.rpg.paper.content.EnchantDefinition::maxLevel)
-                .orElse(declared.startsAt());   // no definition: never above starts_at
-        return GuaranteedEnchant.read(declared, stored, maxLevel);
+                .orElse(e.startsAt()));
     }
 
     public static void refreshLore(ItemMeta meta, AccessoryDefinition accessory, AdapterContext adapters) {
@@ -94,11 +105,11 @@ public final class AccessoryItems {
     }
 
     private static void applyLore(ItemMeta meta, AccessoryDefinition accessory, AdapterContext adapters) {
-        if (accessory.guaranteedEnchant().isEmpty()) {
+        if (!accessory.enchantable()) {
             meta.lore(AccessoryLore.build(accessory));   // the eight: unchanged
             return;
         }
-        EnchantState state = honoured(accessory.guaranteedEnchant().get(), EnchantItems.read(meta, adapters.keys()), adapters);
+        EnchantState state = honoured(accessory.enchants(), EnchantItems.read(meta, adapters.keys()), adapters);
         meta.lore(AccessoryLore.build(accessory, state, adapters.enchants()));
         // The glint armor gives an enchanted piece (ArmorItems.applyLore), driven by the same state (E7: "the way armor
         // shows one"). CC'S CALL, OPEN FOR BEN.
