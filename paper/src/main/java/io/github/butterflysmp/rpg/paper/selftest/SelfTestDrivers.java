@@ -139,7 +139,7 @@ final class SelfTestDrivers {
                 run.log(line);
                 yield Optional.empty();
             }
-            case CLICK -> click(p, a, item -> plain(item.effectiveName()).startsWith(a), "name^=\"" + a + "\"");
+            case CLICK -> clickNamed(p, a);
             case CLICK_MATERIAL -> click(p, a, item -> item.getType().name().equalsIgnoreCase(a), "material=" + a);
             case SHIFT_CLICK -> shiftClick(p, a);
             case CLOSE -> { p.closeInventory(); run.log("DRIVE close"); yield Optional.empty(); }
@@ -1021,6 +1021,31 @@ final class SelfTestDrivers {
         for (int i = 0; i < 9; i++) if (inv.getItem(i) != null && !inv.getItem(i).isEmpty()) left++;
         run.log("STAGE hold_only hotbar items=" + left + " offhand=" + itemId(inv.getItemInOffHand()));
         return hold(p, weaponId);
+    }
+
+    /**
+     * R2 (the seat, 2026-12-01): CLICK by a NAME. Every top-menu slot whose plain name starts with the label is a match; more
+     * than one is refused ({@link SelfTestClick#ambiguity}), logged as {@code DRIVE click AMBIGUOUS …}, and the row is
+     * SKIPPED with that line. Exactly one is clicked by {@link #click}.
+     */
+    private Optional<String> clickNamed(Player p, String a) {
+        InventoryView view = p.getOpenInventory();
+        Inventory top = view.getTopInventory();
+        if (top.getHolder() instanceof Menu) {
+            List<SelfTestClick.Match> matches = new ArrayList<>();
+            for (int raw = 0; raw < top.getSize(); raw++) {
+                ItemStack item = top.getItem(raw);
+                if (item == null || item.isEmpty()) continue;
+                String name = plain(item.effectiveName());
+                if (name.startsWith(a)) matches.add(new SelfTestClick.Match(raw, name));
+            }
+            Optional<String> refused = SelfTestClick.ambiguity(a, matches);
+            if (refused.isPresent()) {
+                run.log("DRIVE click AMBIGUOUS " + refused.get());
+                return refused;
+            }
+        }
+        return click(p, a, item -> plain(item.effectiveName()).startsWith(a), "name^=\"" + a + "\"");
     }
 
     /** A plain left click, routed exactly as the client's is: {@code RpgListeners.onMenuClick} → {@code Menu.handleClick}. */

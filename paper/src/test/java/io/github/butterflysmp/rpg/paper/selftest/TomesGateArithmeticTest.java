@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TomesGateArithmeticTest {
 
-    private static EnchantRegistry r() {
+    static EnchantRegistry r() {
         return ManaNecklaceContentTestAccess.shippedEnchants();
     }
 
@@ -44,7 +44,7 @@ class TomesGateArithmeticTest {
         return String.format(Locale.ROOT, "%.3f", v);
     }
 
-    private static List<String> styled(List<Component> lore) {
+    static List<String> styled(List<Component> lore) {
         List<String> out = new ArrayList<>();
         for (Component c : lore) out.add(SelfTestLines.styled(c));
         return out;
@@ -64,7 +64,7 @@ class TomesGateArithmeticTest {
                 styled(AccessoryLore.build(tome, GuaranteedEnchant.minted(tome.enchants()), r())));
     }
 
-    private static io.github.butterflysmp.rpg.core.enchant.EnchantState at(List<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> declared,
+    static io.github.butterflysmp.rpg.core.enchant.EnchantState at(List<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> declared,
                                                                          int... levels) {
         io.github.butterflysmp.rpg.core.enchant.EnchantState s = GuaranteedEnchant.minted(declared);
         if (levels[0] > 1) s = s.withLevel(0, 0, levels[0]);
@@ -217,7 +217,7 @@ class TomesGateArithmeticTest {
 
     // ---- AREA REACH (the seat's D1 and D3: every reach inside the preflighted box AND the pad's interior) ----
 
-    private static org.bukkit.configuration.file.YamlConfiguration content(String path) {
+    static org.bukkit.configuration.file.YamlConfiguration content(String path) {
         return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                 java.nio.file.Path.of("src", "main", "resources", "content", path).toFile());
     }
@@ -229,7 +229,7 @@ class TomesGateArithmeticTest {
     }
 
     /** From his feet, the frame of the coordinate table: the interior x -2.5..45.5, z -13.5..13.5; the preflight the same. */
-    private static boolean insideBothBoxes(double cx, double cz, double r) {
+    static boolean insideBothBoxes(double cx, double cz, double r) {
         double[] interior = {-2.5, 45.5, -13.5, 13.5};
         double[] preflight = {-2 - 0.5, 45 + 0.5, -13 - 0.5, 13 + 0.5};   // "-2 -13 45 13": whole blocks from his feet block
         for (double[] b : List.of(interior, preflight)) {
@@ -322,7 +322,7 @@ class TomesGateArithmeticTest {
         }
     };
 
-    private static Blinks.Terms atRange(int range) {
+    static Blinks.Terms atRange(int range) {
         return new Blinks.Terms(5, range, 5, 120, 1200, 1);
     }
 
