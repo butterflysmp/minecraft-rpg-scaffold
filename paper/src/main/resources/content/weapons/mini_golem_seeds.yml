@@ -1,0 +1,49 @@
+# THE MINI GOLEM SEEDS (the third summoner weapon; the seat's brief of 2026-12-01). Ben, verbatim: "let's do the Mini
+# Golem Seeds"; "3. Kinetic 4. 45 mana 20 seconds"; "7. Yes" (left-click sends the golem at the mob he points at);
+# "8. Common, same recipe" (the old game's: a carved pumpkin over four iron ingots, recipes/mini_golem_seeds.yml).
+#
+# WHAT EACH KEY DOES HERE (shaped as bone_whistle.yml; the summon's own numbers are summons/mini_golem.yml's):
+#   element kinetic         BEN. The summon hits in the WEAPON's element (E1).
+#   rarity common           BEN ("8. Common").
+#   material pumpkin_seeds  The old game's item. Every vanilla use of a pumpkin seed is refused for THIS minted item
+#                           only (MintedSeedsUse): it plants nothing, composts nothing, feeds no chicken, tames no parrot.
+#   cooldown_ticks 400      BEN ("20 seconds"); a multiple of 4.
+#   cost 45 mana            BEN.
+#   reach 32                SEAT PLACEHOLDER 2026-12-01, the whistle's.
+#
+# THE CAP (Ben's D6, standing; re-affirmed 2026-12-01: "B"): with another summon weapon's summon alive at max_summons 1,
+# the cast is REFUSED. A recast of THIS weapon replaces its own golem at full cost.
+#
+# SEAT PLACEHOLDERS 2026-12-01, OPEN FOR BEN: the flavor, both ability names and both descriptions (their numbers are
+# real: the summon file's, at score 100).
+id: mini_golem_seeds
+display_name: "Mini Golem Seeds"
+element: kinetic
+rarity: common
+class: summoner
+material: pumpkin_seeds
+flavor:
+  - "Plant iron, reap a guardian."                  # SEAT PLACEHOLDER 2026-12-01
+triggers:
+  right_click:
+    name: "Raise the Golem"                         # SEAT PLACEHOLDER 2026-12-01
+    description:                                    # SEAT PLACEHOLDER 2026-12-01 wording; the numbers are the summon file's
+      - "Summons a small iron golem: 320 health."
+      - "It strikes for 50 and knocks the mob up,"
+      - "and fires a bolt of 25 every 3s from afar"
+      - "(x gear score / 100). Recast to replace it."
+    cooldown_ticks: 400                             # BEN: "45 mana 20 seconds"
+    cost:
+      resource: mana
+      amount: 45                                    # BEN
+    cast:
+      type: summon
+      summon: mini_golem
+  left_click:
+    name: "Charge"                                  # SEAT PLACEHOLDER 2026-12-01
+    description:                                    # SEAT PLACEHOLDER 2026-12-01
+      - "Sends your golem at the mob you point at"
+      - "(up to 32 blocks)."
+    cast:
+      type: direct_summon
+      reach: 32                                     # SEAT PLACEHOLDER 2026-12-01 (the whistle's)

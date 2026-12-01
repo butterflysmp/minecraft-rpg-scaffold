@@ -173,6 +173,10 @@ public final class SummonService {
             Vec3 point = io.github.butterflysmp.rpg.core.summon.SummonSentry.hoverPoint(sentry, him,
                     him.add(new Vec3(facing.getZ(), 0, -facing.getX())));
             at = new Location(at.getWorld(), point.x(), point.y(), point.z(), at.getYaw(), 0);
+        } else if (def.kind() instanceof SummonDefinition.Vanguard) {
+            // CC'S CALL (the Mini Golem Seeds brief): a vanguard is born VANGUARD_BIRTH blocks on his LEFT, level with his
+            // feet (not in his feet, which pushed him for the wolf, V7 (b); not in front of his aim). Alternative: his feet.
+            at = at.clone().add(leftOf(owner).multiply(VANGUARD_BIRTH));
         }
         Optional<SummonStore.Summon>[] replaced = new Optional[] {Optional.empty()};
         SummonStore.Summon[] placed = new SummonStore.Summon[1];
@@ -213,8 +217,8 @@ public final class SummonService {
         switch (def.kind()) {
             case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));
             case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body, scaledEye[0]));
-            // P3 of the Mini Golem Seeds stack: unreachable until the loader reads the kind (P4), which wires its goal here.
-            case SummonDefinition.Vanguard v -> throw new IllegalStateException("summon '" + def.id() + "': the vanguard kind is not wired");
+            case SummonDefinition.Vanguard v -> Bukkit.getMobGoals().addGoal(body, 0,
+                    new SummonVanguardGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));
         }
         replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));
     }
@@ -251,6 +255,17 @@ public final class SummonService {
             }
             case KEEP -> { }
         }
+    }
+
+    /** CC'S CALL: how far on his left a vanguard is born, blocks. */
+    static final double VANGUARD_BIRTH = 2.0;
+
+    /** His left, level: the unit vector (facing.z, 0, -facing.x) of his flat facing (east facing: north). */
+    private static org.bukkit.util.Vector leftOf(Player owner) {
+        org.bukkit.util.Vector facing = owner.getLocation().getDirection().setY(0);
+        if (facing.lengthSquared() < 1e-9) facing = new org.bukkit.util.Vector(1, 0, 0);
+        facing.normalize();
+        return new org.bukkit.util.Vector(facing.getZ(), 0, -facing.getX());
     }
 
     static Vec3 vec(Location l) {

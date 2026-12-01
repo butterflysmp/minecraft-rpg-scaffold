@@ -1,0 +1,13 @@
+# The Mini Golem Seeds' golem: each bolt in flight, drawn once per tick at its live position (the seat's brief G5,
+# 2026-12-01: "Look: red dust, SEAT PLACEHOLDER, visuals of its own"). Id is the filename: mini_golem_bolt_trail.
+#
+# Its own file: a shared visual is a coupling invisible at both ends (flint_trail.yml).
+
+steps:
+  - type: particle
+    particle: DUST
+    color: [200, 40, 40]     # red; SEAT PLACEHOLDER 2026-12-01
+    size: 1.0
+    count: 2
+    spread: 0.05
+    speed: 0.0               # inert for DUST; authored so its absence is not read as a choice

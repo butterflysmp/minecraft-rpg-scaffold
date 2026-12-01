@@ -1,0 +1,13 @@
+# THE MINI GOLEM SEEDS' RECIPE (Ben, 2026-12-01: "8. Common, same recipe"; the old game's, read by the seat): a carved
+# pumpkin over four iron ingots, as a golem is built. The side cells of the top and bottom rows are empty.
+#
+# NO VANILLA CLASH (READ, the pinned 26.1.2 server jar's 1,515 recipe files): only jack_o_lantern names carved_pumpkin
+# (with a torch); the two vanilla grids with an "III" row and iron (anvil, blast_furnace) differ in their other rows.
+mints: mini_golem_seeds
+shape:
+  - " P "
+  - "III"
+  - " I "
+ingredients:
+  P: carved_pumpkin
+  I: iron_ingot

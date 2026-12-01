@@ -39,7 +39,7 @@ class SummonLoaderSentryTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "blaze")::contains);
+        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem")::contains);
     }
 
     private static final Path SHIPPED = Path.of("src", "main", "resources", "content", "summons");
@@ -106,10 +106,10 @@ class SummonLoaderSentryTest {
     @Test
     void aKeyOfTheOtherKind_isRefused_bothWays() throws IOException {
         for (String key : SummonLoader.GUARD_ONLY) {
-            refuses(Files.readString(BLAZE) + key + ": 8\n", "declares '" + key + "', which only a guard has");
+            refuses(Files.readString(BLAZE) + key + ": 8\n", "declares '" + key + "', which only a guard");
         }
         for (String key : SummonLoader.SENTRY_ONLY) {
-            refuses(Files.readString(WOLF) + key + ": 8\n", "declares '" + key + "', which only a sentry has");
+            refuses(Files.readString(WOLF) + key + ": 8\n", "declares '" + key + "', which only a sentry");
         }
     }
 

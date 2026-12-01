@@ -137,6 +137,8 @@ class ChronosCooldownTableTest {
             "lapis_staff/right_click base=20 I=18 II=16 III=14 floor=0",
             "living_lantern/right_click base=16 I=14 II=13 III=11 floor=0",
             "locust/right_click base=12 I=11 II=10 III=8 floor=0",
+            "mini_golem_seeds/right_click base=400 I=360 II=320 III=280 floor=0",
+            "mini_golem_seeds/left_click base=0 I=0 II=0 III=0 floor=0",
             "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "revenant_repeater/right_click base=16 I=14 II=13 III=11 floor=0",   // 2026-11-29
             "short_bow/right_click base=12 I=11 II=10 III=8 floor=0",

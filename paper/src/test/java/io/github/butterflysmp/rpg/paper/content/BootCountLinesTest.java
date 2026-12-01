@@ -69,15 +69,17 @@ class BootCountLinesTest {
     @Test
     void theContentIsFound() {
         Boot boot = boot();
-        assertEquals(30, boot.allGear().stream().filter(g -> g instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition)
-                .count(), "R0c's Loaded line: 30 weapons (2026-12-01: + blaze_lantern, ls content/weapons/*.yml | wc -l = 30; 2026-11-29: + revenant_repeater, ls content/weapons/*.yml | wc -l = 29; 2026-11-28: + soul_knife, ls content/weapons/*.yml | wc -l = 28; 2026-11-25: + bone_whistle, PR 5; + broken_bottle, the bottle PR; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons/*.yml | wc -l = 27, 26 at 305e1361)");
+        assertEquals(31, boot.allGear().stream().filter(g -> g instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition)
+                .count(), "R0c's Loaded line: 31 weapons (2026-12-01: + mini_golem_seeds, ls content/weapons/*.yml | wc -l = 31; 2026-12-01: + blaze_lantern, ls content/weapons/*.yml | wc -l = 30; 2026-11-29: + revenant_repeater, ls content/weapons/*.yml | wc -l = 29; 2026-11-28: + soul_knife, ls content/weapons/*.yml | wc -l = 28; 2026-11-25: + bone_whistle, PR 5; + broken_bottle, the bottle PR; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons/*.yml | wc -l = 27, 26 at 305e1361)");
     }
 
     @Test
     void mintOnCraftIsMeasured() {
         Boot boot = boot();
+        // 2026-12-01: + mini_golem_seeds, 65 gear definitions; its recipe does not populate the material axis (BoltorRecipeTest),
+        // so indexed and claiming stay 42.
         // 2026-12-01: + blaze_lantern, 64 gear definitions; it has NO recipe (Ben), so indexed and claiming stay 42.
-        assertEquals("Mint-on-craft: 42 indexed, 42 claiming, of 64 gear definitions",
+        assertEquals("Mint-on-craft: 42 indexed, 42 claiming, of 65 gear definitions",
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 

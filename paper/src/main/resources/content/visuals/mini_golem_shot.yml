@@ -1,0 +1,10 @@
+# The Mini Golem Seeds' golem firing one bolt, played at its eye as the bolt leaves (the seat's brief G5, 2026-12-01;
+# SEAT PLACEHOLDER 2026-12-01). Id is the filename: mini_golem_shot.
+#
+# A golem's throw: vanilla's snow golem shot, lower, so it reads as the heavier golem.
+
+steps:
+  - type: sound
+    key: entity.snow_golem.shoot
+    volume: 0.7
+    pitch: 0.6

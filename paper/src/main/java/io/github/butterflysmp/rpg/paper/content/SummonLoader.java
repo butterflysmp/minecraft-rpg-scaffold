@@ -38,6 +38,10 @@ import java.util.logging.Logger;
  * misplaced number is named rather than silently ignored ({@code teleport_back} belongs to both). {@code scale:} is
  * optional for either (absent: the body's own size).
  *
+ * <p><b>A THIRD KIND, {@code vanguard} (the Mini Golem Seeds brief's G2, 2026-12-01)</b>, declares
+ * {@link #VANGUARD_REQUIRED} and {@link #VANGUARD_VISUALS}. A key some other kind declares and this kind does not is
+ * refused by name, naming every kind that does declare it ({@link #foreign}).
+ *
  * <pre>
  *   kind: sentry
  *   entity: blaze
@@ -72,6 +76,42 @@ public final class SummonLoader {
             "lost_sight_ticks", "prefer_radius", "range", "bolt_speed", "follow_radius", "hover_height", "hover_standoff",
             "hover_speed", "bolt_trail", "shot_visual");
 
+    /**
+     * The numbers a VANGUARD file must declare (the Mini Golem Seeds brief's G2), and its two visual ids. Each is required:
+     * no default is invented. {@code guard_radius}, {@code give_up_range}, {@code damaged_window_ticks} and
+     * {@code teleport_back} are a guard's keys too; {@code bolt_speed}, {@code bolt_trail} and {@code shot_visual} a
+     * sentry's.
+     */
+    static final List<String> VANGUARD_REQUIRED = List.of("health", "damage", "guard_radius", "melee_radius",
+            "melee_leave_radius", "screen_distance", "threat_radius", "bolt_range", "bolt_speed", "bolt_every_ticks",
+            "bolt_fraction", "melee_cadence_ticks", "give_up_range", "teleport_back", "damaged_window_ticks", "knock_up");
+
+    static final List<String> VANGUARD_VISUALS = List.of("bolt_trail", "shot_visual");
+
+    /** Every key each kind declares (its numbers and its visuals), in the order the kinds are named. */
+    private static final java.util.Map<String, java.util.Set<String>> OWN = new java.util.LinkedHashMap<>();
+    static {
+        OWN.put("guard", java.util.Set.copyOf(REQUIRED));
+        java.util.Set<String> sentry = new java.util.HashSet<>(SENTRY_REQUIRED);
+        sentry.addAll(SENTRY_VISUALS);
+        OWN.put("sentry", java.util.Set.copyOf(sentry));
+        java.util.Set<String> vanguard = new java.util.HashSet<>(VANGUARD_REQUIRED);
+        vanguard.addAll(VANGUARD_VISUALS);
+        OWN.put("vanguard", java.util.Set.copyOf(vanguard));
+    }
+
+    /**
+     * A key some OTHER kind declares and this kind does not: refused, naming every kind that does declare it (so a key
+     * a guard and a vanguard share reads "which only a guard or a vanguard has"). Empty when the key is not foreign.
+     */
+    static java.util.Optional<String> foreign(String kind, String key) {
+        if (OWN.get(kind).contains(key)) return java.util.Optional.empty();
+        List<String> owners = OWN.entrySet().stream().filter(e -> e.getValue().contains(key)).map(e -> "a " + e.getKey())
+                .toList();
+        return owners.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of("declares '" + key + "', which only "
+                + String.join(" or ", owners) + " has; this summon is a " + kind);
+    }
+
     private final Logger log;
     private final Predicate<String> knownEntity;
 
@@ -102,12 +142,15 @@ public final class SummonLoader {
 
     SummonDefinition parse(String id, ConfigurationSection s) {
         String kind = s.getString("kind", "guard");
-        boolean sentry = switch (kind) {
-            case "guard" -> false;
-            case "sentry" -> true;
-            default -> throw new IllegalArgumentException("unknown kind '" + kind + "'; a summon is a guard or a sentry");
+        List<String> required = switch (kind) {
+            case "guard" -> REQUIRED;
+            case "sentry" -> SENTRY_REQUIRED;
+            case "vanguard" -> VANGUARD_REQUIRED;
+            default -> throw new IllegalArgumentException("unknown kind '" + kind
+                    + "'; a summon is a guard, a sentry or a vanguard");
         };
-        for (String key : sentry ? SENTRY_REQUIRED : REQUIRED) {
+        boolean sentry = kind.equals("sentry");
+        for (String key : required) {
             if (!s.isInt(key) && !s.isDouble(key)) {
                 throw new IllegalArgumentException("'" + key + "' is missing or not a number; it has no default");
             }
@@ -118,11 +161,9 @@ public final class SummonLoader {
                 throw new IllegalArgumentException("'" + key + "' must be a whole number of shots, was " + s.get(key));
             }
         }
-        for (String key : sentry ? GUARD_ONLY : SENTRY_ONLY) {
-            if (s.contains(key)) {
-                throw new IllegalArgumentException("declares '" + key + "', which only a " + (sentry ? "guard" : "sentry")
-                        + " has; this summon is a " + kind);
-            }
+        for (String key : s.getKeys(false)) {
+            java.util.Optional<String> refused = foreign(kind, key);
+            if (refused.isPresent()) throw new IllegalArgumentException(refused.get());
         }
         String entity = s.getString("entity");
         if (entity == null || !knownEntity.test(entity)) {
@@ -138,14 +179,23 @@ public final class SummonLoader {
             }
             scale = OptionalDouble.of(s.getDouble("scale"));
         }
-        if (!sentry) {
+        if (kind.equals("guard")) {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
                     s.getInt("damaged_window_ticks")));
         }
-        for (String key : SENTRY_VISUALS) {
+        for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
             if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
+        }
+        if (!sentry) {
+            return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
+                    scale, new SummonDefinition.Vanguard(s.getDouble("guard_radius"), s.getDouble("melee_radius"),
+                    s.getDouble("melee_leave_radius"), s.getDouble("screen_distance"), s.getDouble("threat_radius"),
+                    s.getDouble("bolt_range"), s.getDouble("bolt_speed"), s.getInt("bolt_every_ticks"),
+                    s.getDouble("bolt_fraction"), s.getInt("melee_cadence_ticks"), s.getDouble("give_up_range"),
+                    s.getDouble("teleport_back"), s.getInt("damaged_window_ticks"), s.getDouble("knock_up"),
+                    s.getString("bolt_trail"), s.getString("shot_visual")));
         }
         return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                 scale, new SummonDefinition.Sentry(s.getInt("burst_shots"), s.getInt("burst_every_ticks"),
