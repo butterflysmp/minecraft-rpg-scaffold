@@ -143,7 +143,9 @@ class SelfTestBuildsTest {
                 StandardCharsets.UTF_8).replace("\r", "");
         int ctor = s.indexOf("private SelfTestSnapshot(Player p,");
         assertTrue(s.indexOf("this.builds = SelfTestBuilds.capture(buildPort);", ctor) > ctor);
-        assertTrue(s.contains("+ \" builds=\" + builds.fields() + \" souls=\" + soulsField(souls);"), "CAPTURED carries builds= (and souls=, S5 2026-11-28)");
+        assertTrue(s.contains("+ \" builds=\" + builds.fields() + \" souls=\" + soulsField(souls)\n"
+                        + "                + \" time=\" + time + \" weather=\" + weatherField(storm, thundering);"),
+                "CAPTURED carries builds= (and souls=, S5 2026-11-28; time= and weather=, the accessory-stack gate 2026-11-30)");
         int restore = s.indexOf("boolean cell = classId == null || profiles.setCell(id, classId, elementId);");
         int put = s.indexOf("java.util.Optional<String> buildsNot = builds.restore(buildPort);", restore);
         assertTrue(restore > 0 && put > restore, "after the cell");

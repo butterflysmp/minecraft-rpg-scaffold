@@ -248,6 +248,12 @@ final class SelfTestDrivers {
                         run.stats().healthRegenValue(id), p.getSaturation(), run.stats().current(id), run.stats().max(id)));
                 yield Optional.empty();
             }
+            case PROBE_FIRE_RESISTANCE -> {
+                org.bukkit.potion.PotionEffect e = p.getPotionEffect(org.bukkit.potion.PotionEffectType.FIRE_RESISTANCE);
+                run.log(SelfTestStaging.fireResistanceLine(e != null, e == null ? 0 : (e.isInfinite() ? -1 : e.getDuration()),
+                        e != null && e.isAmbient(), e != null && e.hasParticles()));
+                yield Optional.empty();
+            }
             case PROBE_INVISIBILITY -> {
                 org.bukkit.potion.PotionEffect e = p.getPotionEffect(org.bukkit.potion.PotionEffectType.INVISIBILITY);
                 run.log(SelfTestStaging.invisibilityLine(e != null,
@@ -757,8 +763,15 @@ final class SelfTestDrivers {
             String who = target == null ? "none"
                     : target.getUniqueId().equals(p.getUniqueId()) ? "self"
                     : target.getType().getKey().getKey() + " " + target.getUniqueId();
+            // The Clump of Gold's gate (2026-11-30): a piglin's or brute's brain ANGRY_AT, the server's own "provoked"
+            // (G2b), appended for those kinds alone, so every other mob's TARGET line keeps its shape.
+            String anger = "";
+            if (mob instanceof org.bukkit.entity.PiglinAbstract) {
+                java.util.UUID angry = mob.getMemory(org.bukkit.entity.memory.MemoryKey.ANGRY_AT);
+                anger = " angry_at=" + (angry == null ? "none" : angry.equals(p.getUniqueId()) ? "self" : angry.toString());
+            }
             run.log("TARGET tag=" + tag + " " + mob.getUniqueId() + " type=" + mob.getType().getKey().getKey()
-                    + " target=" + who + " dead=" + mob.isDead());
+                    + " target=" + who + " dead=" + mob.isDead() + anger);
         }
         return Optional.empty();
     }
@@ -1064,6 +1077,7 @@ final class SelfTestDrivers {
     private Optional<String> vanillaUse(Player p, String arg) {
         String[] f = arg.trim().split("\\s+");
         String use = f[0];
+        if (GOLD_USES.contains(use)) return vanillaUseGold(p, f);
         boolean held = f[1].equals("held");
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (held && (hand == null || hand.isEmpty())) return Optional.of("vanilla_use held: his main hand is empty");
@@ -1105,6 +1119,114 @@ final class SelfTestDrivers {
         p.closeInventory();
         run.log("VANILLA use=" + use + " input=" + inputName + " result=" + shown);
         return Optional.empty();
+    }
+
+    /** The Clump of Gold's raw-gold uses (G5, 2026-11-30); the lapis uses above are unchanged. */
+    private static final java.util.Set<String> GOLD_USES =
+            java.util.Set.of("raw_gold_block", "furnace_load", "furnace_read", "pickup", "pickup_read");
+
+    /** pickup: the item each tag's drop left, for its pickup_read. */
+    private final java.util.Map<String, java.util.UUID> dropped = new java.util.HashMap<>();
+
+    /**
+     * VANILLA_USE, raw gold (G5): {@code raw_gold_block <held|plain>} on a real workbench view (the copy and eight plain raw
+     * gold, or nine plain); {@code furnace_load <held|plain> <dx> <dy> <dz>} puts the input and one coal into the furnace,
+     * smoker or blast furnace at that cell from his block; {@code furnace_read <dx> <dy> <dz>} logs that furnace's three
+     * slots and its burn and cook times, then EMPTIES it (nothing drops when the cell is restored); {@code pickup <held|plain>
+     * <tag>} drops the input at the nearest tagged mob's feet with no velocity and no pickup delay; {@code pickup_read <tag>}
+     * logs whether that item still lies there and what the mob holds, then removes the item. {@code held} is a COPY of his
+     * main hand; {@code plain} a plain raw gold (the control). His inventory is never written to.
+     */
+    private Optional<String> vanillaUseGold(Player p, String[] f) {
+        String use = f[0];
+        if (use.equals("furnace_read")) {
+            org.bukkit.block.Block b = p.getLocation().getBlock().getRelative(Integer.parseInt(f[1]), Integer.parseInt(f[2]),
+                    Integer.parseInt(f[3]));
+            if (!(b.getState(false) instanceof org.bukkit.block.Furnace furnace)) {
+                return Optional.of("vanilla_use furnace_read: no furnace at " + f[1] + "," + f[2] + "," + f[3]);
+            }
+            org.bukkit.inventory.FurnaceInventory inv = furnace.getInventory();
+            run.log("VANILLA furnace_read at=" + f[1] + "," + f[2] + "," + f[3] + " block=" + b.getType()
+                    + " input=" + slotName(inv.getSmelting()) + " fuel=" + stackName(inv.getFuel())
+                    + " result=" + stackName(inv.getResult()) + " burn=" + furnace.getBurnTime() + " cook=" + furnace.getCookTime());
+            inv.clear();
+            return Optional.empty();
+        }
+        if (use.equals("pickup_read")) {
+            java.util.UUID id = dropped.remove(f[1]);
+            Entity item = id == null ? null : org.bukkit.Bukkit.getEntity(id);
+            boolean present = item != null && item.isValid();
+            LivingEntity mob = nearestTaggedLiving(p, f[1]);
+            String hands = mob == null ? "mob=none" : "mob=" + mob.getUniqueId()
+                    + " mainhand=" + stackName(mob.getEquipment() == null ? null : mob.getEquipment().getItemInMainHand())
+                    + " offhand=" + stackName(mob.getEquipment() == null ? null : mob.getEquipment().getItemInOffHand());
+            run.log("VANILLA pickup_read tag=" + f[1] + " item=" + id + " present=" + present + " " + hands);
+            if (present) item.remove();
+            return Optional.empty();
+        }
+        boolean held = f[1].equals("held");
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (held && (hand == null || hand.isEmpty())) return Optional.of("vanilla_use " + use + " held: his main hand is empty");
+        ItemStack input = held ? hand.clone() : new ItemStack(Material.RAW_GOLD);
+        input.setAmount(1);
+        String inputName = held ? itemId(hand) : "raw_gold";
+        switch (use) {
+            case "raw_gold_block" -> {
+                InventoryView view = p.openWorkbench(p.getLocation(), true);
+                if (view == null || !(view.getTopInventory() instanceof org.bukkit.inventory.CraftingInventory grid)) {
+                    return Optional.of("vanilla_use: no crafting view opened");
+                }
+                ItemStack[] matrix = new ItemStack[9];
+                matrix[0] = input;
+                for (int i = 1; i < 9; i++) matrix[i] = new ItemStack(Material.RAW_GOLD);
+                grid.setMatrix(matrix);
+                ItemStack result = grid.getResult();
+                grid.setMatrix(new ItemStack[9]);
+                p.closeInventory();
+                run.log("VANILLA use=raw_gold_block input=" + inputName + " result=" + stackName(result));
+            }
+            case "furnace_load" -> {
+                org.bukkit.block.Block b = p.getLocation().getBlock().getRelative(Integer.parseInt(f[2]), Integer.parseInt(f[3]),
+                        Integer.parseInt(f[4]));
+                if (!(b.getState(false) instanceof org.bukkit.block.Furnace furnace)) {
+                    return Optional.of("vanilla_use furnace_load: no furnace at " + f[2] + "," + f[3] + "," + f[4]);
+                }
+                furnace.getInventory().setSmelting(input);
+                furnace.getInventory().setFuel(new ItemStack(Material.COAL));
+                run.log("VANILLA furnace_load at=" + f[2] + "," + f[3] + "," + f[4] + " block=" + b.getType() + " input=" + inputName);
+            }
+            case "pickup" -> {
+                LivingEntity mob = nearestTaggedLiving(p, f[2]);
+                if (mob == null) return Optional.of("vanilla_use pickup: no mob tagged " + f[2] + " within " + (int) REACH);
+                org.bukkit.entity.Item item = mob.getWorld().dropItem(mob.getLocation(), input);
+                item.setVelocity(new org.bukkit.util.Vector());
+                item.setPickupDelay(0);
+                dropped.put(f[2], item.getUniqueId());
+                run.log("VANILLA pickup item=" + inputName + " dropped=" + item.getUniqueId() + " at=" + mob.getUniqueId());
+            }
+            default -> {
+                return Optional.of("vanilla_use: unknown use " + use);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static String stackName(ItemStack s) {
+        return s == null || s.isEmpty() ? "none" : s.getType() + " x" + s.getAmount();
+    }
+
+    private String slotName(ItemStack s) {
+        return s == null || s.isEmpty() ? "none" : itemId(s);
+    }
+
+    private LivingEntity nearestTaggedLiving(Player p, String tag) {
+        LivingEntity best = null;
+        for (Entity e : p.getNearbyEntities(REACH, REACH, REACH)) {
+            if (!(e instanceof LivingEntity l) || !e.getScoreboardTags().contains(tag) || l.isDead()) continue;
+            if (best == null || e.getLocation().distanceSquared(p.getLocation())
+                    < best.getLocation().distanceSquared(p.getLocation())) best = l;
+        }
+        return best;
     }
 
     private Optional<String> dump(Player p, String what) {
