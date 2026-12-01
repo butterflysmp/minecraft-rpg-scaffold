@@ -271,10 +271,10 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // G1 (the seat, 2026-11-30): an ACCESSORY BEHAVIOUR runs off the WORN accessory that declares it, so it must be
             // class: accessory, which no roll pool ever offers (EnchantRoll.normalPoolFor returns nothing for an accessory).
             // T1 (2026-12-01): Radiant Pulse and its three modifiers, for the same reason.
-            case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND -> Gate.ACCESSORY_ONLY;
+            case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> Gate.ACCESSORY_ONLY;
         };
         boolean curved = switch (effect) {
-            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND -> true;
+            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US                                  -> false;
         };
 
@@ -530,9 +530,11 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     : -1;
             // T1: Radiant Pulse carries its radiant_pulse: block (radius, interval, look); it has no per-level list, so any
             // max_level fits it. Its three modifiers are curves alone and declare no block.
+            // B1 (2026-12-01): Blink carries its blink: block, likewise with no per-level list; Mirage and Displacement none.
+            case BLINK -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink ? maxLevel : -1;
             case RADIANT_PULSE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse
                     ? maxLevel : -1;
-            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND -> null;
+            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE -> null;
         };
         if (levels == null) {
             if (behaviour != null) {

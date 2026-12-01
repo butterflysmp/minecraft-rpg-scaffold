@@ -35,7 +35,7 @@ class AccessoryMultiEnchantTest {
 
     private static AccessoryDefinition declaring(List<AccessoryEnchant> enchants) {
         return new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "lapis_lazuli",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of(), null, enchants);
+                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of(), enchants);
     }
 
     private static String refusal(Runnable r) {
@@ -92,7 +92,7 @@ class AccessoryMultiEnchantTest {
     @Test
     void m1_anEnchantBesideModifiersOrABehaviourIsStillRefused_withSeveral() {
         String m = refusal(() -> new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "lapis_lazuli",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(AccessoryStat.MAX_MANA, 5.0), List.of(), null, NECKLACE));
+                AccessorySlotKind.UNIVERSAL, null, null, Map.of(AccessoryStat.MAX_MANA, 5.0), List.of(), NECKLACE));
         assertTrue(m.contains("The enchants are the only thing right now"), m);
     }
 

@@ -136,12 +136,9 @@ final class SelfTestRun {
             int drum = drumStreaks.of(player.getUniqueId()).n();
             drumStreaks.forget(player.getUniqueId());
             // AND HIS BLINK (the Blink Tome's K9, 2026-11-26): its state ends (BLINK END reason=cleared, taking off only the
-            // invisibility it applied) and its cooldown, ONE key, is reset; his other cooldowns are clear_state's to clear.
+            // invisibility it applied) and its CHARGES go with it (B2, 2026-12-01: CLEARED drops them in BlinkTomes); his cooldowns are clear_state's to clear.
             boolean blink = service.adapters().blinked().isBlinked(player.getUniqueId());
             service.adapters().attacks().attacked(player, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);
-            if (cooldowns() != null) {
-                cooldowns().reset(player.getUniqueId(), io.github.butterflysmp.rpg.paper.accessory.BlinkTomes.COOLDOWN_KEY);
-            }
             // P1 (the seat, 2026-11-27, after CC's F5 stop): BEFORE A PAD STEP HAS PLACED HIM, A RUN TOUCHES NOTHING IN THE
             // WORLD. Everything above is HIS OWN state (his blocks put back, his inventory, his summons and fused chunks, his
             // drum, blink and cooldown) and runs either way; the linger pass below reaches the world, so it runs only on the
@@ -761,13 +758,9 @@ final class SelfTestRun {
                 player.getUniqueId(), io.github.butterflysmp.rpg.core.summon.SummonRemoval.CLEAR);
         restored += " fused=" + io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAllOf(service.adapters(), player.getUniqueId(), "selftest");   // F2: no chunk outlives a run
         // NO BLINK OUTLIVES A RUN (the Blink Tome's K9): on every exit his blinked state ends, taking off only what it
-        // applied, and the blink's cooldown key is reset (the run started him with whatever he had; a run's blink is the
-        // run's).
+        // applied, and its charges are dropped by the same CLEARED (B2): a run's blinks are the run's.
         boolean blinkLive = service.adapters().blinked().isBlinked(player.getUniqueId());
         service.adapters().attacks().attacked(player, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);
-        if (cooldowns() != null) {
-            cooldowns().reset(player.getUniqueId(), io.github.butterflysmp.rpg.paper.accessory.BlinkTomes.COOLDOWN_KEY);
-        }
         restored += " blink=" + (blinkLive ? "ended" : "none");
         // THE MIRROR (2026-11-22): the restore may have put back a mirror from RUN START; drawn again from what he holds
         // now, so no restore leaves arrows where his star should be. The quit and disable paths then put the star back.

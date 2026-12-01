@@ -315,6 +315,24 @@ public final class EnchantLoader {
                         : new IllegalArgumentException("enchant '" + id + "' radiant_pulse: " + ex.getMessage(), ex);
             }
         }
+        // blink (the Blink Tome's, the seat's B1, 2026-12-01): every number REQUIRED and named when missing, validated by
+        // the record; the look optional, the particle a real one. No element, no weapon: it sits on an accessory. Its
+        // charges are the file's value_by_level.
+        if (name.equals("blink")) {
+            String particle = b.getString("particle");
+            if (particle != null && !particle.isBlank() && !AccessoryLoader.isParticle(particle)) {
+                throw new IllegalArgumentException("enchant '" + id + "' blink: unknown particle '" + particle + "'");
+            }
+            try {
+                return new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(
+                        requiredDouble(b, "trigger_radius", id), requiredDouble(b, "range", id),
+                        requiredDouble(b, "clear_radius", id), requiredInt(b, "invisibility_ticks", id),
+                        requiredInt(b, "recharge_ticks", id), particle, b.getInt("particle_count", 0), b.getString("sound"));
+            } catch (IllegalArgumentException ex) {
+                throw ex.getMessage().startsWith("enchant '") ? ex
+                        : new IllegalArgumentException("enchant '" + id + "' blink: " + ex.getMessage(), ex);
+            }
+        }
         String element = requiredString(b, "element", id);
         if (!elementExists.test(element)) {
             throw new IllegalArgumentException("enchant '" + id + "' " + name + ": element '" + element
@@ -511,7 +529,7 @@ public final class EnchantLoader {
     /** Every behaviour block a file may declare, one at most (B1). */
     private static final java.util.List<String> BEHAVIOUR_BLOCKS = java.util.List.of("shockwave", "airburst", "shatter",
             "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat",
-            "radiant_pulse");
+            "radiant_pulse", "blink");
 
     /**
      * FOCUSED BEAM'S WEAPON, refused by name (the seat's brief of 2026-11-24): the enchant must be weapon-specific, its

@@ -48,7 +48,7 @@ public final class RadiantPulseTerms {
                 pulse = def;
                 level = l;
             } else if (def.effect().modifies() == EnchantEffect.RADIANT_PULSE) {
-                modifiers.add(new RadiantPulse.Modifier(def.effect().modifierTerm(), def.valueByLevel(), l));
+                modifiers.add(new RadiantPulse.Modifier((RadiantPulse.Term) def.effect().modifierTerm(), def.valueByLevel(), l));
             }
         }
         if (pulse == null || !(pulse.behaviour() instanceof EnchantBehaviour.RadiantPulse spec)) return Optional.empty();
@@ -78,7 +78,7 @@ public final class RadiantPulseTerms {
 
     /** A modifier's own line at {@code level}, alone (the table's cell, and the item's line). */
     public static String modifierLine(EnchantDefinition def, int level) {
-        return RadiantPulse.modifierLine(def.effect().modifierTerm(),
+        return RadiantPulse.modifierLine((RadiantPulse.Term) def.effect().modifierTerm(),
                 (int) io.github.butterflysmp.rpg.core.enchant.EnchantCurve.valueAt(def.valueByLevel(), level));
     }
 

@@ -1,9 +1,10 @@
 package io.github.butterflysmp.rpg.paper.accessory;
 
 import io.github.butterflysmp.rpg.core.Vec3;
-import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
-import io.github.butterflysmp.rpg.core.accessory.AccessoryContributions.ActiveBehaviour;
+import io.github.butterflysmp.rpg.core.accessory.AccessoryContributions.EnchantedSlot;
 import io.github.butterflysmp.rpg.core.accessory.Blinks;
+import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
+import io.github.butterflysmp.rpg.paper.content.ManaNecklaceContentTestAccess;
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,9 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Blink's wiring (K1, K4, K5, K7, K9, K12). Its DECISIONS are core's tables ({@code BlinksTest}); what can only be
- * read here is which function each seam calls, the line formats, and the block classification. A Bukkit-free test cannot
- * run a tick or teleport anybody, so the clock's behaviour is witnessed by the gate; these rows pin its shape.
+ * The Blink's wiring (K1, K4, K5, K7, K9, K12; since 2026-12-01 the seat's B1 to B4). Its DECISIONS are core's tables
+ * ({@code BlinksTest}, {@code BlinkChargesTest}); what can only be read here is which function each seam calls, the line
+ * formats, and the block classification. A Bukkit-free test cannot run a tick or teleport anybody, so the clock's behaviour
+ * is witnessed by the gate; these rows pin its shape.
  */
 class BlinkTomesWiringTest {
 
@@ -44,15 +48,17 @@ class BlinkTomesWiringTest {
         return src.substring(at, end);
     }
 
-    // --- K12: the trace lines, whole ----------------------------------------------------------------------------------
+    // --- K12 and B2: the trace lines, whole -----------------------------------------------------------------------------
 
     @Test
     void theTraceLines() {
         UUID z = UUID.fromString("00000000-0000-0000-0000-00000000000a");
         assertEquals("BLINK wearer=Ben tick=1000 trigger=zombie 00000000-0000-0000-0000-00000000000a dist=3.000"
-                        + " from=200.500 201.000 0.500 to=210.500 201.000 -4.500 safe=412 forgot=1",
+                        + " from=200.500 201.000 0.500 to=210.500 201.000 -4.500 safe=412 forgot=1 charges=0/1 range=16"
+                        + " invisibility=120",
                 BlinkTomes.blinkLine("Ben", 1000, "zombie " + z, 3.0, new Vec3(200.5, 201, 0.5), new Vec3(210.5, 201, -4.5),
-                        412, 1));
+                        412, 1, 0, 1, 16.0, 120));
+        assertEquals("BLINK recharge player=Ben charges=1/3 tick=2200", BlinkTomes.rechargeLine("Ben", 1, 3, 2200));
         assertEquals("BLINK NONE-SAFE wearer=Ben tick=1000 trigger=zombie " + z + " searched=3985",
                 BlinkTomes.noneSafeLine("Ben", 1000, "zombie " + z, 3985));
         assertEquals("BLINK REFUSED-TARGET mob=zombie " + z + " tick=1005", BlinkTomes.refusedLine("zombie", z, 1005));
@@ -63,14 +69,21 @@ class BlinkTomesWiringTest {
                 Stream.of(Blinks.EndReason.values()).map(Blinks.EndReason::token).toList(), "K12's five and the selftest's clear");
     }
 
+    /** B1 (T2's mechanism): the Blink is found on a worn item's OWN levels, through the shipped files; nothing else is. */
     @Test
-    void blinkOfFindsTheBlink_andNothingElse() {
-        // Since 2026-12-01 the Blink is the only accessory behaviour type (the Healing Tome's pulse is an enchant, T6), so the
-        // "and nothing else" half has no other type to be handed.
-        AccessoryBehaviour blink = new AccessoryBehaviour.Blink("B", 5, 16, 5, 160, 1200, null, 0, null);
-        assertTrue(BlinkTomes.blinkOf(List.of()).isEmpty());
-        assertEquals("blink_tome", BlinkTomes.blinkOf(List.of(new ActiveBehaviour(0, "blink_tome", blink)))
-                .orElseThrow().accessoryId());
+    void blinkOfFindsTheBlink_onOneItemsLevels() {
+        EnchantRegistry r = ManaNecklaceContentTestAccess.shippedEnchants();
+        assertTrue(BlinkTomes.blinkOf(List.of(), r::find).isEmpty());
+        Map<String, Integer> tome = new LinkedHashMap<>();
+        tome.put("blink", 2);
+        tome.put("blink_range", 3);
+        BlinkTomes.Found f = BlinkTomes.blinkOf(List.of(new EnchantedSlot(0, "blink_tome", tome)), r::find).orElseThrow();
+        assertEquals("blink_tome", f.accessoryId());
+        assertEquals(new Blinks.Terms(5, 28, 5, 120, 1200, 2), f.blink().terms());
+        assertTrue(BlinkTomes.blinkOf(List.of(new EnchantedSlot(0, "healing_tome", Map.of("radiant_pulse", 1))), r::find)
+                .isEmpty(), "the Healing Tome is no blink");
+        assertTrue(BlinkTomes.blinkOf(List.of(new EnchantedSlot(0, "x", Map.of("mirage", 3))), r::find).isEmpty(),
+                "a modifier alone is no blink");
     }
 
     // --- K3: the block classification ---------------------------------------------------------------------------------
@@ -101,44 +114,61 @@ class BlinkTomesWiringTest {
     @Test
     void theClockIsReconciledFromTheOneReading_andReChecksThroughIt() throws IOException {
         String h = source("health/PlayerHealthSystem.java");
-        assertTrue(h.contains("if (blinkTomes != null) blinkTomes.reconcile(player, fromAccessories.behaviours());"),
-                "the reconcile pass hands its ONE reading's behaviours");
-        String start = body("accessory/BlinkTomes.java", "private void startClock(Player player, ActiveBehaviour active) {");
-        assertTrue(start.contains("blinkOf(contributions.apply(id).behaviours())"), "each check re-asks the same function");
+        assertTrue(h.contains("if (blinkTomes != null) blinkTomes.reconcile(player, fromAccessories.enchantedSlots());"),
+                "the reconcile pass hands its ONE reading's per-item levels");
+        String start = body("accessory/BlinkTomes.java", "private void startClock(Player player, Found active) {");
+        assertTrue(start.contains("blinkOf(contributions.apply(id).enchantedSlots(), enchants)"),
+                "each check re-asks the same function, the item's levels at that check");
         assertTrue(start.contains("Blinks.CHECK_PERIOD_TICKS"));
         assertEquals(5, Blinks.CHECK_PERIOD_TICKS, "CC'S CALL: within the brief's 10");
         String src = source("accessory/BlinkTomes.java");
-        for (String store : List.of("accessories()", "AccessoryService", "readSlot", ".slots(")) {
-            assertFalse(src.contains(store), "BlinkTomes reads no slot: " + store);
+        for (String store : List.of("accessories()", "AccessoryService", "readSlot", ".slots(", "CooldownTracker")) {
+            assertFalse(src.contains(store), "BlinkTomes reads no slot and no cooldown store: " + store);
         }
         String rp = source("RpgPlugin.java");
-        assertTrue(rp.contains("healthSystem::accessoryContributionsFor, new java.util.SplittableRandom());"));
+        assertTrue(rp.contains("adapters.blinked(), id -> this.adapters.enchants().find(id), getLogger(),"));
         assertTrue(rp.contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs));") /* G2a: the blink is one named rule of the one guard */ && rp.contains("adapters.attacks().bind(blinkTomes);"));
     }
 
-    // --- K4, K5: the state's end ----------------------------------------------------------------------------------------
+    // --- K4, K5 and B4: the state's end -------------------------------------------------------------------------------
 
-    /** K5: the ONE place a trigger fires past its gates, and only for a non-summoner weapon. */
+    /**
+     * B4 (the seat, 2026-12-01): THE ONE PLACE A CAST ENDS IT is AbilityService's accept path, through its cast-accepted
+     * listener, bound once in RpgPlugin; exempt by the cast TYPE ({@code endsBlink}), never a weapon's class. WeaponFire no
+     * longer has a site of its own.
+     */
     @Test
-    void aCastEndsIt_atTheFireSeam_neverForASummonerWeapon() throws IOException {
-        String fire = source("weapon/WeaponFire.java");
-        int success = fire.indexOf("if (r instanceof CastResult.Success success) {");
-        int hook = fire.indexOf("adapters.attacks().attacked(player, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CAST);");
-        int summon = fire.indexOf("CastSpec.Summon summonCast) {");
-        int direct = fire.indexOf("CastSpec.DirectSummon direct) {");
-        assertTrue(success > 0 && hook > success, "inside the Success branch, past the cooldown and mana gates");
-        assertTrue(summon > 0 && direct > 0 && summon < success && direct < success,
-                "the summon and the direct order return before the Success branch is reached");
-        String guard = fire.substring(fire.lastIndexOf("if (", hook), hook);
-        assertTrue(guard.contains("weapon.weaponClass() != io.github.butterflysmp.rpg.core.weapon.WeaponClass.SUMMONER"),
-                "a summoner weapon's trigger is not an attack: " + guard);
-        assertEquals(1, count(fire, "Blinks.EndReason.CAST"), "one place");
-        // Mutation: drop the SUMMONER condition -> reddens.
+    void b4_aCastEndsIt_atTheServicesOneAcceptPath_exemptByCastType() throws IOException {
+        String rp = source("RpgPlugin.java");
+        int bind = rp.indexOf("this.abilityService.onCastAccepted((caster, ability) -> {");
+        assertTrue(bind > 0, "bound once");
+        String listener = rp.substring(bind, rp.indexOf("});", bind));
+        assertTrue(listener.contains("if (!ability.cast().endsBlink()) return;"), "the declared exemption");
+        assertTrue(listener.contains("adapters.attacks().attacked(who, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CAST);"));
+        assertFalse(listener.contains("weaponClass") || listener.contains("SUMMONER"), "never the weapon's class");
+        assertEquals(1, count(rp, "onCastAccepted("));
+        assertEquals(0, count(source("weapon/WeaponFire.java"), "Blinks.EndReason.CAST"), "WeaponFire's own site is gone");
+        int casts = 0;
+        try (Stream<Path> files = Files.walk(Path.of(P))) {
+            for (Path p : files.filter(x -> x.toString().endsWith(".java")).toList()) {
+                casts += count(Files.readString(p, StandardCharsets.UTF_8), "Blinks.EndReason.CAST");
+            }
+        }
+        assertEquals(1, casts, "one place in paper names CAST: the listener");
+        // Mutation: drop the endsBlink() check -> the whistle would end it (core AbilityServiceCastAcceptedTest holds the type).
     }
 
-    /** K5: the ONE place his melee hit lands, after the broken weapon's cancel and the summon refusal. */
+    /**
+     * K5: THE MELEE RULE STAYS ITS OWN, so there are two rules (B4's READ, 2026-12-01). A vanilla-driven melee swing never
+     * reaches AbilityService: {@code WeaponFire} returns empty for {@code BasicMelee.isVanillaDriven} before any trigger
+     * fires, and the hit lands through vanilla's attack, so no accepted cast exists to tell. The CAST rule covers every
+     * accepted cast; this one covers his melee HIT where it lands, after the summon refusal and the broken cancel.
+     */
     @Test
-    void aMeleeHitEndsIt_whereItLands() throws IOException {
+    void aMeleeHitEndsIt_whereItLands_aRuleOfItsOwn() throws IOException {
+        assertTrue(source("weapon/WeaponFire.java").contains(
+                        "if (BasicMelee.isVanillaDriven(binding.get().ability())) return Optional.empty();"),
+                "READ: a vanilla-driven swing leaves WeaponFire before the service");
         String melee = body("listener/RpgListeners.java", "public void onPlayerMeleeAttack(EntityDamageByEntityEvent event) {");
         int hook = melee.indexOf("adapters.attacks().attacked(attacker, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.MELEE);");
         assertTrue(hook > melee.indexOf("if (refusedForPlayer(victim, event)) return;"), "after the summon refusal");
@@ -148,14 +178,19 @@ class BlinkTomesWiringTest {
     }
 
     @Test
-    void deathAndQuitEndIt() throws IOException {
-        String l = source("listener/RpgListeners.java");
+    void deathAndQuitEndIt_andQuitDropsTheCharges() throws IOException {
         assertTrue(body("listener/RpgListeners.java", "public void onPlayerDeath(PlayerDeathEvent event) {")
                 .contains("healthSystem.blinkTomes().ifPresent(b -> b.onDeath(event.getPlayer()));"));
         String quit = body("listener/RpgListeners.java", "public void onQuit(PlayerQuitEvent event) {");
         int hook = quit.indexOf("healthSystem.blinkTomes().ifPresent(b -> b.onQuit(event.getPlayer()));");
         assertTrue(hook > 0 && hook < quit.indexOf("healthSystem.onQuit(playerId);"), "while he is valid, before the store drops him");
-        assertTrue(l.contains("cooldowns.clear(playerId);"), "READ: the cooldown store is cleared on quit (K9's CC'S CALL)");
+        assertTrue(body("accessory/BlinkTomes.java", "public void onQuit(Player player) {").contains("charges.remove(id);"),
+                "B2: a relog refills, the old cooldown's quit-clear");
+        assertFalse(body("accessory/BlinkTomes.java", "public void onDeath(Player player) {").contains("charges"),
+                "B2: death keeps them");
+        String attacked = body("accessory/BlinkTomes.java", "public void attacked(Player player, Blinks.EndReason reason) {");
+        assertTrue(attacked.contains("if (reason == Blinks.EndReason.CLEARED) {") && attacked.contains("charges.remove("),
+                "B2: the selftest's clears drop them, as they cleared the cooldown");
     }
 
     // --- K7: the targeting seams ----------------------------------------------------------------------------------------
@@ -214,18 +249,23 @@ class BlinkTomesWiringTest {
                 "a shot already flying at him keeps him: damage on its way still reaches him");
     }
 
-    // --- K9: the cooldown -----------------------------------------------------------------------------------------------
+    // --- B2: the charges --------------------------------------------------------------------------------------------------
 
     @Test
-    void theCooldownIsTheEnginesStore_spentOnlyOnASuccessfulBlink() throws IOException {
-        String blink = body("accessory/BlinkTomes.java", "private void blink(Player player, AccessoryBehaviour.Blink blink, Blinks.Trigger trigger, int now) {");
-        int none = blink.indexOf("return;   // K3: nothing happens, the cooldown is NOT spent");
-        int spend = blink.indexOf("cooldowns.trigger(id, COOLDOWN_KEY, start.ticks());");   // T4 (iv), 2026-11-28: through the seam
-        assertTrue(none > 0 && spend > none, "the cooldown is spent only after a safe spot was found");
-        assertTrue(blink.indexOf("CooldownReduction.start(blink.cooldownTicks(), 0.0,") > none
-                        && blink.indexOf("CooldownReduction.Kind.ACCESSORY);") > none, "an ACCESSORY start of the tome's own length (unreduced)");
-        assertEquals("accessory:blink", BlinkTomes.COOLDOWN_KEY);
+    void b2_aChargeIsSpentOnlyOnASuccessfulBlink_rechargeThroughTheSeam() throws IOException {
+        String blink = body("accessory/BlinkTomes.java",
+                "private void blink(Player player, BlinkTerms.Resolved resolved, Blinks.Trigger trigger, int now) {");
+        int none = blink.indexOf("return;   // K3 and B3: nothing happens, NO charge is spent");
+        int spend = blink.indexOf("BlinkCharges.spend(was, blink.maxCharges(), start.ticks(), now);");
+        assertTrue(none > 0 && spend > none, "a charge is spent only after a safe spot was found");
+        String recharge = body("accessory/BlinkTomes.java",
+                "static io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start recharge(Blinks.Terms t) {");
+        assertTrue(recharge.contains("CooldownReduction.start(t.rechargeTicks(), 0.0,") && recharge.contains("Kind.ACCESSORY);"),
+                "an ACCESSORY start of the recharge's own length: Chronos does not reduce it");
+        assertTrue(body("accessory/BlinkTomes.java", "private void check(Player player, BlinkTerms.Resolved blink) {")
+                .contains("BlinkCharges.State held = settled(player, blink.terms(), now);"), "settled at every check");
         assertFalse(source("accessory/BlinkTomes.java").contains("ResourcePool"), "K9: no mana is read or spent");
+        assertEquals(1200, BlinkTomes.recharge(new Blinks.Terms(5, 16, 5, 120, 1200, 1)).ticks(), "unreduced");
     }
 
     private static int count(String s, String needle) {

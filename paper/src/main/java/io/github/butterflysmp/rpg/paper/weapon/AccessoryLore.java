@@ -71,7 +71,7 @@ public final class AccessoryLore {
             }
             // T8 (the seat, 2026-12-01): Radiant Pulse's line with the numbers ALL the item's current levels give, and each of
             // its modifiers' at its own level, gold as One of Us's are. WORDING SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
-            for (String line : io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.itemLines(def, active.level(),
+            for (String line : io.github.butterflysmp.rpg.paper.accessory.AccessoryEnchantLines.itemLines(def, active.level(),
                     io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.levels(state), enchants::find)) {
                 base.add(GearLore.plain(line, NamedTextColor.GOLD));
             }
@@ -91,15 +91,6 @@ public final class AccessoryLore {
     public static List<Component> build(AccessoryDefinition accessory) {
         List<Component> lore = new ArrayList<>();
         String classLabel = classLabel(accessory);
-
-        // H11: a behaviour's lines go where the modifier lines are, above them: its name in gold (a weapon ability's name
-        // colour), then what it does in gray. The text is AccessoryLoreLines.behaviour, every number from the YAML.
-        if (accessory.behaviour() != null) {
-            List<String> lines = AccessoryLoreLines.behaviour(accessory.behaviour());
-            for (int i = 0; i < lines.size(); i++) {
-                lore.add(GearLore.plain(lines.get(i), i == 0 ? NamedTextColor.GOLD : NamedTextColor.GRAY));
-            }
-        }
 
         List<Map.Entry<AccessoryStat, Double>> ordered = new ArrayList<>(accessory.modifiers().entrySet());
         // Bonuses first, drawbacks last -- the same order AccessoryLoreLines.modifiers gives.

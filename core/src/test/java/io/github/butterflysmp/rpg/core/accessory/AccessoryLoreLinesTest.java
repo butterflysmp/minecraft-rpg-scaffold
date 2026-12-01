@@ -111,45 +111,16 @@ class AccessoryLoreLinesTest {
     }
 
     /**
-     * H11: the sheet line names the behaviour when active, and keeps the existing inactive wording. The Blink Tome since
-     * 2026-12-01: the Healing Tome's Radiant Pulse is an enchant now (the seat's T6), named on the sheet by its enchant parts.
+     * H11 and K13, since 2026-12-01: neither tome carries a behaviour (the seat's T6 and B7: each ability is an enchant), so
+     * the sheet line is its enchant parts, and the inactive wording is unchanged. The Blink's lines are its enchant's
+     * ({@code BlinksTest.b8_*}); this file's behaviour lines were deleted with AccessoryBehaviour.
      */
     @Test
-    void theTomesSheetLine() {
+    void theTomesSheetLine_isItsEnchantParts() {
         AccessoryDefinition tome = AccessoryFixtures.blinkTome();
-        assertEquals("Blink Tome: Blink", AccessoryLoreLines.sheetLine("Blink Tome", tome, true, "Magic"));
+        assertEquals("Blink Tome: Blink I", AccessoryLoreLines.sheetLine("Blink Tome", tome, true, "Magic", List.of("Blink I")));
         assertEquals("Blink Tome: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Blink Tome", tome, false, "Magic"));
         assertEquals("Mage class accessory", AccessoryLoreLines.slotLine(tome));
         assertEquals(List.of(), AccessoryLoreLines.modifiers(tome, "Magic"), "it carries no modifier line");
-    }
-
-    /**
-     * K13 (SEAT PLACEHOLDER 2026-11-26 wording): the Blink's lines, every number from the YAML. Predicted whole, from the
-     * brief's quoted wording, before the code was written.
-     */
-    @Test
-    void theBlinksLines_fromItsOwnNumbers() {
-        assertEquals(List.of("Blink",
-                        "When a hostile mob targeting you comes within 5 blocks,",
-                        "you teleport to safety and turn invisible for 8s.",
-                        "Attacking ends the invisibility.",
-                        "Cooldown: 60s"),
-                AccessoryLoreLines.behaviour(AccessoryFixtures.blink()));
-        AccessoryBehaviour.Blink other = new AccessoryBehaviour.Blink("Shift", 3.5, 12, 4, 50, 90, null, 0, null);
-        assertEquals(List.of("Shift",
-                        "When a hostile mob targeting you comes within 3.5 blocks,",
-                        "you teleport to safety and turn invisible for 2.5s.",
-                        "Attacking ends the invisibility.",
-                        "Cooldown: 4.5s"),
-                AccessoryLoreLines.behaviour(other), "every number is read from the behaviour");
-    }
-
-    /** K13: the sheet line names the Blink when active. */
-    @Test
-    void theBlinkTomesSheetLine() {
-        AccessoryDefinition tome = AccessoryFixtures.blinkTome();
-        assertEquals("Blink Tome: Blink", AccessoryLoreLines.sheetLine("Blink Tome", tome, true, "Magic"));
-        assertEquals("Blink Tome: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Blink Tome", tome, false, "Magic"));
-        assertEquals("Mage class accessory", AccessoryLoreLines.slotLine(tome));
     }
 }

@@ -28,10 +28,9 @@ class AccessoryEnchantsTest {
 
     private static final AccessoryEnchant MANA_BANK_1 = new AccessoryEnchant("mana_bank", 1);
 
-    private static AccessoryDefinition necklace(List<AccessoryEnchant> enchants, Map<AccessoryStat, Double> modifiers,
-                                                AccessoryBehaviour behaviour) {
+    private static AccessoryDefinition necklace(List<AccessoryEnchant> enchants, Map<AccessoryStat, Double> modifiers) {
         return new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "echo_shard",
-                AccessorySlotKind.UNIVERSAL, null, null, modifiers, List.of(), behaviour, enchants);
+                AccessorySlotKind.UNIVERSAL, null, null, modifiers, List.of(), enchants);
     }
 
     private static String refusal(Runnable r) {
@@ -42,7 +41,7 @@ class AccessoryEnchantsTest {
 
     @Test
     void e1_oneDeclaredEnchantAndNothingElseLoads() {
-        AccessoryDefinition d = necklace(List.of(MANA_BANK_1), Map.of(), null);
+        AccessoryDefinition d = necklace(List.of(MANA_BANK_1), Map.of());
         assertEquals(List.of(MANA_BANK_1), d.enchants());
     }
 
@@ -50,15 +49,11 @@ class AccessoryEnchantsTest {
     // generally"). Its replacements are AccessoryMultiEnchantTest's m1_* rows: the column cap, and the same id twice.
 
     @Test
-    void e1_anEnchantBesideModifiersOrABehaviourIsRefusedQuotingBen() {
-        String withModifiers = refusal(() -> necklace(List.of(MANA_BANK_1), Map.of(AccessoryStat.MAX_MANA, 5.0), null));
+    void e1_anEnchantBesideModifiersIsRefusedQuotingBen() {
+        String withModifiers = refusal(() -> necklace(List.of(MANA_BANK_1), Map.of(AccessoryStat.MAX_MANA, 5.0)));
         assertTrue(withModifiers.contains("modifiers") && withModifiers.contains("The enchants are the only thing"),
                 withModifiers);
-        String withBehaviour = refusal(() -> new AccessoryDefinition("t", "T", Rarity.RARE, "book",
-                AccessorySlotKind.CLASS, io.github.butterflysmp.rpg.core.weapon.WeaponClass.MAGE, AccessoryType.TOME,
-                Map.of(), List.of(), AccessoryFixtures.blink(), List.of(MANA_BANK_1)));
-        assertTrue(withBehaviour.contains("a behaviour") && withBehaviour.contains("The enchants are the only thing"),
-                withBehaviour);
+        // The behaviour half was deleted with AccessoryBehaviour (the seat's B7, 2026-12-01): there is no behaviour to declare.
     }
 
     @Test
@@ -68,13 +63,12 @@ class AccessoryEnchantsTest {
         assertTrue(refusal(() -> new AccessoryEnchant("mana_bank", 4)).contains("starts_at 4"));
         assertTrue(refusal(() -> new AccessoryEnchant(" ", 1)).contains("needs an id"));
         // The eight's rule is untouched: no modifiers, no behaviour and no enchant is "changes nothing".
-        assertTrue(refusal(() -> necklace(List.of(), Map.of(), null)).contains("has no modifiers"));
+        assertTrue(refusal(() -> necklace(List.of(), Map.of())).contains("has no modifiers"));
     }
 
     @Test
     void e1_theShippedShapesDeclareNoEnchant() {
         assertEquals(List.of(), AccessoryFixtures.wardCharm().enchants());
-        assertTrue(AccessoryFixtures.blinkTome().enchants().isEmpty());
     }
 
     // ---- E2: which effects may sit on an accessory, a property of the EFFECT ----
@@ -139,7 +133,7 @@ class AccessoryEnchantsTest {
 
     @Test
     void e5_aWornNecklaceContributesItsValueUnderItsSlotsKey_andTwoCopiesEachContribute() {
-        AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of(), null);
+        AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
         List<AccessoryDefinition> slots = Arrays.asList(null, n, null, n);
         AccessoryContributions c = AccessoryContributions.of(slots, "mage", enchants(Map.of(1, 10.0, 3, 30.0)));
         assertEquals(Map.of("accessory:1", 10.0, "accessory:3", 30.0), c.sources(AccessoryStat.MAX_MANA),
@@ -149,7 +143,7 @@ class AccessoryEnchantsTest {
 
     @Test
     void e5_theSameGateAsAModifier_aSlotOfTheWrongKindContributesNothing() {
-        AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of(), null);
+        AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
         // Slot 0 is the CLASS slot; a universal item there is not honoured, enchant included.
         List<AccessoryDefinition> slots = Arrays.asList(n, null, null, null);
         AccessoryContributions c = AccessoryContributions.of(slots, "mage", enchants(Map.of(0, 10.0)));
@@ -170,7 +164,7 @@ class AccessoryEnchantsTest {
 
     @Test
     void e5_theSheetLineNamesTheEnchantSource() {
-        AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of(), null);
+        AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
         List<String> block = AccessoryLoreLines.sheetBlock(Arrays.asList(null, n, null, null),
                 List.of(false, true, false, false), "mage", a -> "Mana Necklace", a -> "",
                 List.of(List.of(), List.of(List.of("Mana Bank II", "+20 Max Mana")), List.of(), List.of()));

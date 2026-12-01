@@ -320,7 +320,25 @@ public enum EnchantEffect {
     OVERFLOW(RADIANT_PULSE, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term.ALLY_HEAL),
 
     /** REFUND (T2; Ben: "Self Heals for an extra 5/10/15 every pulse"): HP added to the wearer's heal only. Nothing alone. */
-    REFUND(RADIANT_PULSE, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term.SELF_HEAL);
+    REFUND(RADIANT_PULSE, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term.SELF_HEAL),
+
+    /**
+     * BLINK (the seat's B1, 2026-12-01; Ben: "Levels 2 and 3 add one extra charge to it for a total of 3"): the Blink Tome's
+     * first column, an ACCESSORY BEHAVIOUR as {@link #RADIANT_PULSE} is. Its value_by_level is the number of CHARGES; its
+     * file's {@code blink:} block declares the trigger radius, the range, the clear radius, the invisibility, the recharge
+     * and the look ({@link EnchantBehaviour.Blink}). The decisions are {@code core.accessory.Blinks} and
+     * {@code BlinkCharges}; the clock is paper's {@code BlinkTomes}. Modified by {@link #MIRAGE} and {@link #BLINK_RANGE}.
+     */
+    BLINK(null, true),
+
+    /** MIRAGE (B1; Ben: "Increases invisibility time by 2s/4s/6s"): ticks added to Blink's INVISIBILITY. Nothing alone. */
+    MIRAGE(BLINK, io.github.butterflysmp.rpg.core.accessory.Blinks.Term.INVISIBILITY),
+
+    /**
+     * DISPLACEMENT, id {@code blink_range} (B1 and its amendment; Ben: "Increases the range of Blink by 4/8/12 blocks", "Use
+     * Displacement instead"): blocks added to Blink's RANGE. Nothing alone.
+     */
+    BLINK_RANGE(BLINK, io.github.butterflysmp.rpg.core.accessory.Blinks.Term.RANGE);
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list
@@ -375,7 +393,7 @@ public enum EnchantEffect {
      * the behaviour it modifies, and moves ONE term of it. An accessory that declares it without declaring
      * {@code modifies} is refused by name ({@code AccessoryLoader}).
      */
-    EnchantEffect(EnchantEffect modifies, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term term) {
+    EnchantEffect(EnchantEffect modifies, io.github.butterflysmp.rpg.core.accessory.ModifierTerm term) {
         this.wearerStat = null;
         this.accessoryBehaviour = true;
         this.modifies = modifies;
@@ -386,7 +404,7 @@ public enum EnchantEffect {
     private final EnchantEffect modifies;
 
     /** T2: the term of {@link #modifies} this effect moves; null exactly when {@link #modifies} is. */
-    private final io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term modifierTerm;
+    private final io.github.butterflysmp.rpg.core.accessory.ModifierTerm modifierTerm;
 
     /** T2: which behaviour this effect modifies, or null when it modifies none. */
     public EnchantEffect modifies() {
@@ -394,7 +412,7 @@ public enum EnchantEffect {
     }
 
     /** T2: which term of {@link #modifies()} it moves, or null. */
-    public io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term modifierTerm() {
+    public io.github.butterflysmp.rpg.core.accessory.ModifierTerm modifierTerm() {
         return modifierTerm;
     }
 

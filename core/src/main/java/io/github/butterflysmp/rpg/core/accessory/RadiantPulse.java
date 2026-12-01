@@ -45,7 +45,7 @@ public final class RadiantPulse {
     private RadiantPulse() {}
 
     /** Which term of a pulse a modifier moves: a declared property of the modifier's effect (T2). */
-    public enum Term {
+    public enum Term implements ModifierTerm {
         /** Ticks taken OFF the interval (Pulsar). */
         INTERVAL,
         /** HP added to EVERY heal, his included (Overflow: "Increases Healing Output"). */

@@ -326,7 +326,7 @@ public final class EquipmentMenu extends Menu {
     }
 
     private void unequip(int index, String text, boolean toCursor) {
-        Optional<ItemStack> item = VaultCodec.decode(text);
+        Optional<ItemStack> item = io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.fromStore(text, adapters);   // F1b: re-minted at the read
         if (item.isEmpty()) return;   // unreadable -- refused above, and never overwritten
         if (!toCursor && viewer.getInventory().firstEmpty() == -1) {
             say("There is no room in your inventory.");
@@ -467,7 +467,7 @@ public final class EquipmentMenu extends Menu {
                 continue;
             }
             Optional<AccessoryDefinition> def = readable(index);
-            Optional<ItemStack> item = VaultCodec.decode(text.get());
+            Optional<ItemStack> item = io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.fromStore(text.get(), adapters);   // F1b
             if (def.isEmpty() || item.isEmpty()) {
                 getInventory().setItem(slot, MenuIcons.icon(Material.BARRIER,
                         MenuIcons.line("Unreadable item", NamedTextColor.RED),

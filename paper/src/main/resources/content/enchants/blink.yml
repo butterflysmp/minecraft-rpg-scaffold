@@ -1,0 +1,33 @@
+# BLINK: the Blink Tome's first column, an ACCESSORY BEHAVIOUR (the seat's B1 and B2, 2026-12-01).
+#
+# BEN, 2026-11-26 (the tome's first design, still in force): "when an enemy gets to close, teleports you to somewhere safe
+# nearby ... losing all aggression"; "Any mob within 5 blocks radius"; "Any hostile mob that's targeting you"; "Somewhere
+# within 16 blocks that is safe (no mobs within 5 blocks)"; "60s cooldown"; "Casting a spell does, a summon whistle does
+# not"; "Bosses are NOT exempt". BEN, 2026-12-01: "Levels 2 and 3 add one extra charge to it for a total of 3 (change the
+# invisibility time to 6s)"; "Everything the same"; a stone ability "should" end the invisibility.
+#
+# Its value_by_level is the CHARGES. A blink spends one; with none, no blink. While below max ONE recharge runs for
+# recharge_ticks and returns ONE charge (SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN). Charges live as the old cooldown did:
+# kept through death, unequip and re-equip; refilled by a relog. A search that finds nowhere safe spends no charge.
+# Its modifiers are mirage.yml and blink_range.yml (EnchantEffect.modifies). The decisions are core Blinks and BlinkCharges;
+# the clock is paper BlinkTomes.
+#
+# `class: accessory`: no roll pool ever offers it (ruling A4).
+display_name: "Blink"
+# Cosmetic. SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: ender_pearl
+max_level: 3
+effect: blink
+class: accessory
+value_by_level: [1, 2, 3]   # CHARGES (Ben: "for a total of 3")
+blink:
+  trigger_radius: 5         # Ben: "Any mob within 5 blocks radius", feet to feet
+  range: 16                 # Ben: "Somewhere within 16 blocks", before Displacement
+  clear_radius: 5           # Ben: "no mobs within 5 blocks" of the landing
+  invisibility_ticks: 120   # Ben: "change the invisibility time to 6s", before Mirage
+  recharge_ticks: 1200      # Ben: "60s cooldown", now the time ONE charge takes to come back
+  # K11, SEAT PLACEHOLDER 2026-11-26: a puff and the enderman's teleport sound where he leaves and where he arrives; moved
+  # here from the tome's behaviour block. Nothing is shown for the charges (OPEN FOR BEN).
+  particle: poof
+  particle_count: 12
+  sound: entity.enderman.teleport

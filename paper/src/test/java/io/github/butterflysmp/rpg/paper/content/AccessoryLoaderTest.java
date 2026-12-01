@@ -1,6 +1,5 @@
 package io.github.butterflysmp.rpg.paper.content;
 
-import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
 import io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryStat;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryType;
@@ -96,10 +95,6 @@ class AccessoryLoaderTest {
         assertClassItem(registry, "sages_scroll", "Sage's Scroll", WeaponClass.MAGE,
                 AccessoryType.SCROLL, "prismarine_crystals", Map.of(AccessoryStat.CLASS_DAMAGE, 3.0,
                         AccessoryStat.MAX_MANA, 20.0, AccessoryStat.CRIT_CHANCE, -0.03));
-        for (String id : List.of("ward_charm", "keen_charm", "mending_charm", "brawlers_gauntlet", "fletchers_quiver",
-                "sages_scroll")) {
-            assertEquals(null, registry.find(id).orElseThrow().behaviour(), id + " carries no behaviour");
-        }
 
         // THE HEALING TOME, every field Ben ruled (2026-11-26) and the seat's placeholders, from the shipped file.
         AccessoryDefinition tome = registry.find("healing_tome").orElseThrow(() -> new AssertionError("the tome did not load"));
@@ -111,8 +106,7 @@ class AccessoryLoaderTest {
         assertEquals(AccessoryType.TOME, tome.type());
         assertEquals(Map.of(), tome.modifiers(), "Ben: it's only the healing pulse");
         assertEquals(List.of(), tome.flavor());
-        // 2026-12-01 (the seat's T6): no behaviour block; Radiant Pulse and its three modifiers are its enchants.
-        assertEquals(null, tome.behaviour());
+        // 2026-12-01 (the seat's T6): Radiant Pulse and its three modifiers are its enchants.
         assertEquals(List.of(new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("radiant_pulse", 1),
                 new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("pulsar", 0),
                 new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("overflow", 0),
@@ -128,8 +122,10 @@ class AccessoryLoaderTest {
         assertEquals(AccessoryType.TOME, blink.type());
         assertEquals(Map.of(), blink.modifiers(), "Ben: no other stats");
         assertEquals(List.of(), blink.flavor());
-        assertEquals(new AccessoryBehaviour.Blink("Blink", 5.0, 16.0, 5.0, 160, 1200, "poof", 12, "entity.enderman.teleport"),
-                blink.behaviour());
+        // 2026-12-01 (the seat's B7): Blink, Mirage and Displacement are its enchants; its numbers are blink.yml's.
+        assertEquals(List.of(new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("blink", 1),
+                new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("mirage", 0),
+                new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("blink_range", 0)), blink.enchants());
         // Mutation: change any ruled number in a shipped file -> reddens.
     }
 
@@ -208,41 +204,23 @@ class AccessoryLoaderTest {
     private static final String TOME = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: class\nclass: mage\ntype: tome\n";
 
     /**
-     * H1: a behaviour and no modifiers loads; neither is refused; a malformed behaviour refuses the file by name. On the
-     * Blink since 2026-12-01: {@code healing_pulse} was deleted with the Healing Tome's rework (the seat's T6), and a file
-     * still naming it is refused as an unknown type. The Blink's own field refusals are the next test's.
+     * B7 (the seat, 2026-12-01): THE `behaviour:` BLOCK IS GONE. Every accessory ability is an enchant, AccessoryBehaviour
+     * was deleted, and a file that still writes the block is refused BY NAME, whatever it holds (the two types it once
+     * held, and a block beside modifiers). Without the block, no modifiers and no enchant is still "changes nothing".
      */
     @Test
-    void aBehaviourBlockLoads_andItsRefusalsAreNamed() throws IOException {
-        assertTrue(load("t1", TOME + BLINK).find("t1").isPresent(), "warnings: " + warnings);
-        assertRefused(load("t2", TOME), "t2", "no modifiers");
-        assertRefused(load("t3", TOME + BLINK.replace("type: blink", "type: fireworks")), "t3", "unknown behaviour type");
-        assertRefused(load("t9", TOME + "behaviour:\n  type: healing_pulse\n  name: \"P\"\n  heal_per_level: 1\n"
-                + "  interval_ticks: 80\n  radius: 8\n  targets: players\n"), "t9", "unknown behaviour type 'healing_pulse'");
-        // A behaviour beside modifiers loads too: the two are independent.
-        assertTrue(load("t10", TOME + BLINK + "modifiers:\n  max_mana: 5\n").find("t10").isPresent(),
-                "warnings: " + warnings);
-        // Mutation: make parseBehaviour return null -> t1 reddens ("no modifiers").
-    }
-
-    private static final String BLINK = "behaviour:\n  type: blink\n  name: \"B\"\n  trigger_radius: 5\n  range: 16\n"
-            + "  clear_radius: 5\n  invisibility_ticks: 160\n  cooldown_ticks: 1200\n";
-
-    /** K1: a blink block loads; each malformed field refuses the file by name. */
-    @Test
-    void aBlinkBlockLoads_andItsRefusalsAreNamed() throws IOException {
-        AccessoryRegistry ok = load("b1", TOME + BLINK);
-        assertEquals(new AccessoryBehaviour.Blink("B", 5, 16, 5, 160, 1200, null, 0, null),
-                ok.find("b1").orElseThrow(() -> new AssertionError("warnings: " + warnings)).behaviour());
-        assertRefused(load("b2", TOME + BLINK.replace("  range: 16\n", "")), "b2", "range");
-        assertRefused(load("b3", TOME + BLINK.replace("trigger_radius: 5", "trigger_radius: 0")), "b3", "trigger_radius");
-        assertRefused(load("b4", TOME + BLINK.replace("invisibility_ticks: 160", "invisibility_ticks: 160.5")), "b4",
-                "whole number");
-        assertRefused(load("b5", TOME + BLINK.replace("cooldown_ticks: 1200", "cooldown_ticks: -1")), "b5", "cooldown_ticks");
-        assertRefused(load("b6", TOME + BLINK + "  particle: not_a_particle\n  particle_count: 3\n"), "b6", "particle");
-        assertRefused(load("b7", TOME + BLINK.replace("clear_radius: 5", "clear_radius: near")), "b7", "not a number");
-        assertRefused(load("b8", TOME + BLINK.replace("type: blink", "type: teleport")), "b8", "expected blink");
-        // Mutation: make parseBehaviour ignore "blink" -> b1 reddens.
+    void aBehaviourBlockIsRefusedByName() throws IOException {
+        String blink = "behaviour:\n  type: blink\n  name: \"B\"\n  trigger_radius: 5\n  range: 16\n"
+                + "  clear_radius: 5\n  invisibility_ticks: 160\n  cooldown_ticks: 1200\n";
+        String pulse = "behaviour:\n  type: healing_pulse\n  name: \"P\"\n  heal_per_level: 1\n"
+                + "  interval_ticks: 80\n  radius: 8\n  targets: players\n";
+        assertRefused(load("t1", TOME + blink), "t1", "behaviour:, removed 2026-12-01: an ability is now an enchant");
+        assertRefused(load("t2", TOME + pulse), "t2", "behaviour:, removed 2026-12-01");
+        assertRefused(load("t3", TOME + blink + "modifiers:\n  max_mana: 5\n"), "t3", "behaviour:, removed 2026-12-01");
+        assertRefused(load("t4", TOME), "t4", "no modifiers");
+        assertTrue(load("t5", TOME + "modifiers:\n  max_mana: 5\n").find("t5").isPresent(),
+                "control: modifiers stay (the six dev accessories use them): " + warnings);
+        // Mutation: drop refuseBehaviour's call -> t1 to t3 load (or refuse for "no modifiers"), and redden.
     }
 
     /** An id another gear kind holds is REFUSED -- the other four kinds only warn. */

@@ -39,7 +39,6 @@ import java.util.Map;
  */
 public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat,
                                      Map<String, ClassGrant> classGrants,
-                                     List<ActiveBehaviour> behaviours,
                                      // G1 (the seat, 2026-11-30): each ACCESSORY-BEHAVIOUR enchant (One of Us) active on a
                                      // CONTRIBUTING slot, at the highest level any such slot holds it (the max rule
                                      // EnchantState.effective keeps: a duplicate is never a gain). Read by OneOfUsGuard.
@@ -47,15 +46,9 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
                                      // T2 (the seat, 2026-12-01): each CONTRIBUTING slot whose item carries an active
                                      // accessory-behaviour enchant, with ITS OWN levels by enchant id, so a behaviour and its
                                      // modifiers are read from the SAME worn item (never the max across slots). Read by
-                                     // TomePulses.
+                                     // TomePulses and BlinkTomes. (The list of active accessory BEHAVIOURS, H3's, was deleted
+                                     // with AccessoryBehaviour on 2026-12-01, the seat's B7: every ability is an enchant now.)
                                      List<EnchantedSlot> enchantedSlots) {
-
-    /**
-     * A behaviour that is ACTIVE this pass (the seat's H3): its accessory is in {@code slot} and contributes by the same
-     * rule as every stat here. Read by {@code TomePulses} from the reconcile pass's one reading, never a second reading
-     * of the slot.
-     */
-    public record ActiveBehaviour(int slot, String accessoryId, AccessoryBehaviour behaviour) {}
 
     /**
      * One contributing slot's active accessory-behaviour enchants (T2): the slot, its accessory's id, and each such enchant's
@@ -69,20 +62,13 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
 
     /** Every caller before T2: no per-item reading. */
     public AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat, Map<String, ClassGrant> classGrants,
-                                  List<ActiveBehaviour> behaviours,
                                   Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer> enchantBehaviours) {
-        this(byStat, classGrants, behaviours, enchantBehaviours, List.of());
-    }
-
-    /** Every caller before behaviours existed: no behaviour active. */
-    public AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat, Map<String, ClassGrant> classGrants) {
-        this(byStat, classGrants, List.of(), Map.of());
+        this(byStat, classGrants, enchantBehaviours, List.of());
     }
 
     /** Every caller before accessory-behaviour enchants (G1): none active. */
-    public AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat, Map<String, ClassGrant> classGrants,
-                                  List<ActiveBehaviour> behaviours) {
-        this(byStat, classGrants, behaviours, Map.of());
+    public AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat, Map<String, ClassGrant> classGrants) {
+        this(byStat, classGrants, Map.of());
     }
 
     /** The prefix every accessory source key carries. */
@@ -97,7 +83,6 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
         byStat.forEach((stat, sources) -> copy.put(stat, Map.copyOf(sources)));
         byStat = Collections.unmodifiableMap(copy);
         classGrants = Map.copyOf(classGrants);
-        behaviours = List.copyOf(behaviours);
         enchantBehaviours = Map.copyOf(enchantBehaviours);
         enchantedSlots = List.copyOf(enchantedSlots);
     }
@@ -184,15 +169,11 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
         }
         Map<AccessoryStat, Map<String, Double>> byStat = new EnumMap<>(AccessoryStat.class);
         Map<String, ClassGrant> grants = new HashMap<>();
-        List<ActiveBehaviour> behaviours = new java.util.ArrayList<>();
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             AccessoryDefinition accessory = slots.get(slot);
             if (accessory == null) continue;
             if (accessory.slot() != AccessorySlots.kindOf(slot)) continue;
             if (!AccessorySlots.contributes(accessory, profileClass)) continue;
-            if (accessory.behaviour() != null) {
-                behaviours.add(new ActiveBehaviour(slot, accessory.id(), accessory.behaviour()));
-            }
             String key = sourceKey(slot);
             for (Map.Entry<AccessoryStat, Double> modifier : accessory.modifiers().entrySet()) {
                 if (modifier.getKey() == AccessoryStat.CLASS_DAMAGE) {
@@ -215,7 +196,7 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
                 }
             }
         }
-        return new AccessoryContributions(byStat, grants, behaviours, levels, slotsWithBehaviours);
+        return new AccessoryContributions(byStat, grants, levels, slotsWithBehaviours);
     }
 
     /**

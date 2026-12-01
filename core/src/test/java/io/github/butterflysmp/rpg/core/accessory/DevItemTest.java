@@ -20,7 +20,7 @@ class DevItemTest {
 
     private static AccessoryDefinition charm(boolean devItem) {
         return new AccessoryDefinition("x", "X", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.UNIVERSAL, null, null,
-                Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), null, List.of(), devItem);
+                Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of(), devItem);
     }
 
     /** D1: declared, and carried as declared. Every constructor that predates the mark builds a definition WITHOUT it. */
@@ -31,7 +31,7 @@ class DevItemTest {
         assertFalse(AccessoryFixtures.wardCharm().devItem(), "the nine-argument form: not a dev item");
         assertFalse(AccessoryFixtures.healingTome().devItem(), "the ten-argument form: not a dev item");
         assertFalse(new AccessoryDefinition("x", "X", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.UNIVERSAL, null,
-                null, Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), null, List.of()).devItem(),
+                null, Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of()).devItem(),
                 "the eleven-argument form: not a dev item");
     }
 

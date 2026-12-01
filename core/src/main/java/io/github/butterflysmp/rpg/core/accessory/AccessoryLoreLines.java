@@ -109,28 +109,8 @@ public final class AccessoryLoreLines {
                                    String classLabel, List<String> enchantParts) {
         if (!active) return plainName + ": inactive (requires " + className(accessory) + ")";
         List<String> parts = new ArrayList<>(enchantParts);
-        if (accessory.behaviour() != null) parts.add(accessory.behaviour().name());   // H11: "Blink Tome: Blink"
         parts.addAll(modifiers(accessory, classLabel));
         return plainName + ": " + String.join(", ", parts);
-    }
-
-    /**
-     * A behaviour's tooltip lines (the seat's H11; SEAT PLACEHOLDER 2026-11-26 wording), every number read from the
-     * behaviour itself so none is typed twice: its name, then what it does.
-     * {@code Blink} / then what it does (the Healing Tome's Radiant Pulse is an enchant since 2026-12-01).
-     */
-    public static List<String> behaviour(AccessoryBehaviour behaviour) {
-        return switch (behaviour) {
-            // K13 (SEAT PLACEHOLDER 2026-11-26, the brief's wording): the radius, the invisibility and the cooldown from
-            // the YAML. The range and the clear radius are not printed (the wording names neither).
-            case AccessoryBehaviour.Blink b -> List.of(
-                    b.name(),
-                    "When a hostile mob targeting you comes within " + plain(BigDecimal.valueOf(b.triggerRadius()))
-                            + " blocks,",
-                    "you teleport to safety and turn invisible for " + seconds(b.invisibilityTicks()) + "s.",
-                    "Attacking ends the invisibility.",
-                    "Cooldown: " + seconds(b.cooldownTicks()) + "s");
-        };
     }
 
     /** The heading of the stats-sheet block. */
@@ -195,10 +175,5 @@ public final class AccessoryLoreLines {
 
     private static String plain(BigDecimal value) {
         return value.stripTrailingZeros().toPlainString();
-    }
-
-    /** Ticks as seconds at 20 a second, exactly ("8", "60", "2.5"). */
-    private static String seconds(int ticks) {
-        return plain(BigDecimal.valueOf(ticks).divide(BigDecimal.valueOf(20)));
     }
 }

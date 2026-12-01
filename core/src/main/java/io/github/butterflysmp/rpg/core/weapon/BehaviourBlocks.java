@@ -121,6 +121,7 @@ public final class BehaviourBlocks {
             case EnchantBehaviour.ScorchBoost ignored -> Optional.empty();  // Mana Burn: a scorch the hit applies
             // Radiant Pulse sits on an accessory only (class: accessory), never on a weapon: no ability of its to rewrite.
             case EnchantBehaviour.RadiantPulse ignored -> Optional.empty();
+            case EnchantBehaviour.Blink ignored -> Optional.empty();   // the Blink Tome's, likewise accessory-only
         };
     }
 

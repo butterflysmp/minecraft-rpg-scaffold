@@ -13,7 +13,7 @@ import java.util.List;
 public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, EnchantBehaviour.Airburst,
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
-        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse {
+        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink {
 
     /**
      * {@code effect: drumming_beat} (Drumming Beat, the Bone Club's; the seat's M3 to M8, 2026-11-26). Ben: "every
@@ -431,6 +431,41 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
             if (sound != null && sound.isBlank()) sound = null;
             if (particle != null && particleCount < 1) {
                 throw new IllegalArgumentException("radiant_pulse particle_count must be 1 or more with a particle, was "
+                        + particleCount);
+            }
+        }
+    }
+
+    /**
+     * {@code effect: blink}'s block (the seat's B1, 2026-12-01): the named fields beside its value_by_level (the CHARGES).
+     * {@code triggerRadius} (Ben: "Any mob within 5 blocks radius"), {@code range} (Ben: "Somewhere within 16 blocks"),
+     * {@code clearRadius} (Ben: "no mobs within 5 blocks"), all feet to feet; {@code invisibilityTicks} before Mirage (Ben:
+     * "change the invisibility time to 6s", 120); {@code rechargeTicks} for ONE charge to come back (Ben's "60s cooldown",
+     * 1200). The look where he leaves and arrives, as the tome's behaviour block declared it before 2026-12-01: a
+     * {@code particle} x {@code particleCount} and a {@code sound} (K11, SEAT PLACEHOLDER 2026-11-26); each may be null.
+     */
+    record Blink(double triggerRadius, double range, double clearRadius, int invisibilityTicks, int rechargeTicks,
+                 String particle, int particleCount, String sound) implements EnchantBehaviour {
+        public Blink {
+            if (!(triggerRadius > 0) || Double.isInfinite(triggerRadius)) {
+                throw new IllegalArgumentException("blink trigger_radius must be above 0, was " + triggerRadius);
+            }
+            if (!(range > 0) || Double.isInfinite(range)) {
+                throw new IllegalArgumentException("blink range must be above 0, was " + range);
+            }
+            if (!(clearRadius >= 0) || Double.isInfinite(clearRadius)) {
+                throw new IllegalArgumentException("blink clear_radius must be 0 or more, was " + clearRadius);
+            }
+            if (invisibilityTicks < 1) {
+                throw new IllegalArgumentException("blink invisibility_ticks must be 1 or more, was " + invisibilityTicks);
+            }
+            if (rechargeTicks < 1) {
+                throw new IllegalArgumentException("blink recharge_ticks must be 1 or more, was " + rechargeTicks);
+            }
+            if (particle != null && particle.isBlank()) particle = null;
+            if (sound != null && sound.isBlank()) sound = null;
+            if (particle != null && particleCount < 1) {
+                throw new IllegalArgumentException("blink particle_count must be 1 or more with a particle, was "
                         + particleCount);
             }
         }

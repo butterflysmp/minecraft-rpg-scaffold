@@ -19,7 +19,7 @@ import java.util.random.RandomGenerator;
  * A mob fires it when it is of the sides table's MOB side (never a player, Ben: "Other players don't count until we do a
  * pvp pass"; never a summon), its current target is the wearer, it is alive, in his world, and its feet are within
  * {@code trigger_radius} of his feet in three dimensions (inclusive, CC'S CALL). The wearer must be alive, not in creative
- * or spectator, not already blinked, off cooldown, and not inside the 20-tick wait after a search that found nowhere safe.
+ * or spectator, not already blinked, holding a charge (B2), and not inside the 20-tick wait after a search that found nowhere safe.
  * The nearest such mob is the trigger (the first found on a tie).
  *
  * <h2>K3, the destination: a bounded search</h2>
@@ -54,13 +54,90 @@ public final class Blinks {
     /** K3: after a search that found no safe spot, the next search is at least this many ticks later. */
     public static final int NONE_SAFE_RETRY_TICKS = 20;
 
+    // --- B3: A BLINK'S TERMS (the seat, 2026-12-01) ---------------------------------------------------------------------
+
+    /** Which term of a blink a modifier moves, declared on the modifier's effect (T2's mechanism, B1). */
+    public enum Term implements ModifierTerm {
+        /** Ticks ADDED to the invisibility (Mirage: "Increases invisibility time by 2s/4s/6s"). */
+        INVISIBILITY,
+        /** Blocks ADDED to the range (Displacement: "Increases the range of Blink by 4/8/12 blocks"). */
+        RANGE
+    }
+
+    /** One modifier on the worn item: its term, its curve (from its own file), its level there (0 = locked). */
+    public record Modifier(Term term, List<Integer> curve, int level) {
+        public Modifier {
+            curve = List.copyOf(curve);
+        }
+    }
+
+    /**
+     * A blink's terms, as every decision here reads them. {@code triggerRadius} and {@code clearRadius} never move;
+     * {@code range} and {@code invisibilityTicks} are the block's plus their modifiers; {@code maxCharges} is Blink's level
+     * through its curve; {@code rechargeTicks} is the block's.
+     */
+    public record Terms(double triggerRadius, double range, double clearRadius, int invisibilityTicks, int rechargeTicks,
+                        int maxCharges) {}
+
+    /**
+     * THE ONE FUNCTION (B3): a blink's terms from the block's numbers, Blink's charges curve and level, and its modifiers'.
+     * Empty when Blink is at level 0 (locked or absent): no blink.
+     * <pre>
+     * invisibility = invisibility_ticks + Mirage   120 / 160 / 200 / 240
+     * range        = range + Displacement           16 / 20 / 24 / 28
+     * </pre>
+     */
+    public static Optional<Terms> terms(double triggerRadius, double range, double clearRadius, int invisibilityTicks,
+                                        int rechargeTicks, List<Integer> chargesCurve, int blinkLevel,
+                                        List<Modifier> modifiers) {
+        if (blinkLevel < 1) return Optional.empty();
+        double r = range;
+        int invisibility = invisibilityTicks;
+        for (Modifier m : modifiers) {
+            int v = (int) io.github.butterflysmp.rpg.core.enchant.EnchantCurve.valueAt(m.curve(), m.level());
+            switch (m.term()) {
+                case INVISIBILITY -> invisibility += v;
+                case RANGE -> r += v;
+            }
+        }
+        int charges = (int) io.github.butterflysmp.rpg.core.enchant.EnchantCurve.valueAt(chargesCurve, blinkLevel);
+        if (charges < 1) throw new IllegalArgumentException("blink at level " + blinkLevel + " has " + charges + " charges");
+        return Optional.of(new Terms(triggerRadius, r, clearRadius, invisibility, rechargeTicks, charges));
+    }
+
+    // --- B8: THE WORDING. SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN (K13's sentences, with the numbers B3 gives) ---------
+
+    /** Blink's lines on the item and the sheet, with the numbers ALL the item's current levels give. */
+    public static List<String> lines(Terms t) {
+        return List.of(
+                "When a hostile mob targeting you comes within " + plain(t.triggerRadius()) + " blocks,",
+                "you teleport up to " + plain(t.range()) + " blocks to safety and turn invisible for "
+                        + RadiantPulse.seconds(t.invisibilityTicks()) + "s.",
+                "Casting or attacking ends the invisibility.",
+                t.maxCharges() == 1
+                        ? "1 charge, back " + RadiantPulse.seconds(t.rechargeTicks()) + "s after use"
+                        : t.maxCharges() + " charges, each back " + RadiantPulse.seconds(t.rechargeTicks()) + "s after use");
+    }
+
+    /** A modifier's own line, at the value its level gives. */
+    public static String modifierLine(Term term, int value) {
+        return switch (term) {
+            case INVISIBILITY -> "+" + RadiantPulse.seconds(value) + "s Blink invisibility";
+            case RANGE -> "+" + value + " blocks Blink range";
+        };
+    }
+
+    private static String plain(double v) {
+        return java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString();
+    }
+
     // --- K2: THE TRIGGER ----------------------------------------------------------------------------------------------
 
     /**
      * The wearer at a check: his world and feet, alive, in creative or spectator ({@code exemptMode}), already blinked,
-     * the cooldown's remaining ticks, and whether a search that found nowhere safe still holds him.
+     * the charges he holds now (B2, settled at the check), and whether a search that found nowhere safe still holds him.
      */
-    public record Wearer(String world, Vec3 feet, boolean alive, boolean exemptMode, boolean blinked, long cooldownRemaining,
+    public record Wearer(String world, Vec3 feet, boolean alive, boolean exemptMode, boolean blinked, int charges,
                          boolean retryHeld) {}
 
     /** One living entity near him, as the trigger sees it: its side, whether its current target is HIM, where it is. */
@@ -77,13 +154,13 @@ public final class Blinks {
         if (!w.alive()) return Held.DEAD;
         if (w.exemptMode()) return Held.EXEMPT;
         if (w.blinked()) return Held.BLINKED;
-        if (w.cooldownRemaining() > 0) return Held.COOLDOWN;
+        if (w.charges() < 1) return Held.COOLDOWN;   // B2: no charge left (the token kept: at level I it is the old cooldown)
         if (w.retryHeld()) return Held.RETRY;
         return Held.NONE;
     }
 
     /** Does this entity, on its own, fire the blink for a wearer who is not held? */
-    public static boolean triggers(AccessoryBehaviour.Blink blink, Wearer w, Near n) {
+    public static boolean triggers(Terms blink, Wearer w, Near n) {
         return n.side() == MobHostility.Side.MOB
                 && n.targetsHim()
                 && n.alive()
@@ -92,7 +169,7 @@ public final class Blinks {
     }
 
     /** The trigger, if the wearer is not held and any entity fires it: the nearest, the first found on a tie. */
-    public static Optional<Trigger> trigger(AccessoryBehaviour.Blink blink, Wearer w, List<Near> nearby) {
+    public static Optional<Trigger> trigger(Terms blink, Wearer w, List<Near> nearby) {
         if (held(w) != Held.NONE) return Optional.empty();
         Near best = null;
         double bestSq = Double.MAX_VALUE;
@@ -145,7 +222,7 @@ public final class Blinks {
      * THE SEARCH. Listed x, then z, then y ascending, so a seeded choice is a fixed spot. {@code hostiles} are the feet of
      * every hostile mob the paper side found near him (the trigger among them).
      */
-    public static Search search(AccessoryBehaviour.Blink blink, Vec3 from, Ground ground, List<Vec3> hostiles) {
+    public static Search search(Terms blink, Vec3 from, Ground ground, List<Vec3> hostiles) {
         int bx = (int) Math.floor(from.x());
         int by = (int) Math.floor(from.y());
         int bz = (int) Math.floor(from.z());
@@ -213,7 +290,7 @@ public final class Blinks {
     }
 
     /** The blink's own effect: invisibility_ticks, amplifier 0, not ambient, NO particles, its icon shown (CC'S CALL). */
-    public static Effect ours(AccessoryBehaviour.Blink blink) {
+    public static Effect ours(Terms blink) {
         return new Effect(blink.invisibilityTicks(), 0, false, false, true);
     }
 
@@ -225,7 +302,7 @@ public final class Blinks {
      * applied. Otherwise ours replaces his shorter one (remembered, given back at the end): the paper side removes his and
      * adds ours, so vanilla's merging of two instances never decides what the end removes.
      */
-    public static InvisibilityAtBlink invisibilityAtBlink(AccessoryBehaviour.Blink blink, Optional<Effect> current) {
+    public static InvisibilityAtBlink invisibilityAtBlink(Terms blink, Optional<Effect> current) {
         if (current.isPresent()
                 && (current.get().infinite() || current.get().durationTicks() >= blink.invisibilityTicks())) {
             return new InvisibilityAtBlink(false, current);

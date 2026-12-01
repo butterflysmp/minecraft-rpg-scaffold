@@ -327,7 +327,7 @@ public final class PlayerHealthSystem implements HealthListener {
             // second reading of the slot. Null until bound, which is the same "nothing active" an unloaded store gives.
             if (tomePulses != null) tomePulses.reconcile(player, fromAccessories.enchantedSlots());
             // THE BLINK (K1): its check clock starts and stops on the SAME reading, never a second reading of the slot.
-            if (blinkTomes != null) blinkTomes.reconcile(player, fromAccessories.behaviours());
+            if (blinkTomes != null) blinkTomes.reconcile(player, fromAccessories.enchantedSlots());
             if (oneOfUs != null) oneOfUs.reconcileFire(player,
                     fromAccessories.enchantBehaviourLevel(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.ONE_OF_US));
             FragmentContributions fromFragments = fragmentContributions(id);

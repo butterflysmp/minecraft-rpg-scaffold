@@ -159,7 +159,7 @@ class TomePulsesWiringTest {
 
     private AccessoryContributions contributions() {
         List<EnchantedSlot> slots = worn.isEmpty() ? List.of() : List.of(new EnchantedSlot(0, "healing_tome", worn));
-        return new AccessoryContributions(Map.of(), Map.of(), List.of(), Map.of(), slots);
+        return new AccessoryContributions(Map.of(), Map.of(), Map.of(), slots);
     }
 
     private void wear(int radiant, int pulsar, int overflow, int refund) {

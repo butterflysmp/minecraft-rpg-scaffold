@@ -1,12 +1,11 @@
 package io.github.butterflysmp.rpg.paper.accessory;
 
 import io.github.butterflysmp.rpg.core.Vec3;
-import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryContributions;
-import io.github.butterflysmp.rpg.core.accessory.AccessoryContributions.ActiveBehaviour;
+import io.github.butterflysmp.rpg.core.accessory.BlinkCharges;
 import io.github.butterflysmp.rpg.core.accessory.BlinkedPlayers;
 import io.github.butterflysmp.rpg.core.accessory.Blinks;
-import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
+import io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
 import io.github.butterflysmp.rpg.paper.adapter.CombatSides;
 import io.github.butterflysmp.rpg.paper.adapter.EntityTaskTarget;
@@ -68,7 +67,7 @@ import java.util.random.RandomGenerator;
  * <ol>
  *   <li><b>The trigger</b> ({@link Blinks#trigger}): the living entities within {@code trigger_radius} of his feet, each
  *       with its side ({@link CombatSides#of}) and whether {@code Mob#getTarget} is HIM. Held in creative and spectator,
- *       while blinked, on cooldown, and for 20 ticks after a search found nowhere safe.</li>
+ *       while blinked, holding no charge (B2), and for 20 ticks after a search found nowhere safe.</li>
  *   <li><b>The destination</b> ({@link Blinks#search}): the world read through {@link #ground}; the hostiles are every
  *       {@link Mob} of the MOB side within {@code range + clear_radius} of him that is hostile ({@link Enemy}), one of
  *       our own mobs ({@code mob_id}), or targeting anyone now. A passive animal minding its own business does not block
@@ -79,8 +78,8 @@ import java.util.random.RandomGenerator;
  *       thread, never inside this call; on Folia it is the cross-region teleport the API exists for (INFERRED: Folia's
  *       contract, not read here). The spot's chunk is already loaded (the search never reads an unloaded one). Facing as
  *       he was; fall distance cleared before the call and again when it lands.</li>
- *   <li><b>The state</b> ({@link BlinkedPlayers}), the invisibility ({@link Blinks#invisibilityAtBlink}), the cooldown
- *       ({@link CooldownTracker}, the engine's one cooldown store, key {@link #COOLDOWN_KEY}), the forget pass, the
+ *   <li><b>The state</b> ({@link BlinkedPlayers}), the invisibility ({@link Blinks#invisibilityAtBlink}), ONE CHARGE
+ *       ({@link BlinkCharges}, B2, its recharge traced under {@link #COOLDOWN_KEY}), the forget pass, the
  *       feedback at both ends, and the expiry scheduled on his own thread {@code invisibility_ticks} later.</li>
  * </ol>
  *
@@ -97,7 +96,7 @@ import java.util.random.RandomGenerator;
  */
 public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg.paper.adapter.AttackSink {
 
-    /** K9: the blink's cooldown in the engine's one cooldown store. Cleared on quit (that store's rule) and by clear_state. */
+    /** The key a recharge's COOLDOWN start line names (T8's trace). Since B2 (2026-12-01) no cooldown is stored under it: the charges are. */
     public static final String COOLDOWN_KEY = "accessory:blink";
 
     /** K7 (CC'S CALL): how far from where he stood the forget pass looks for mobs targeting him. */
@@ -126,7 +125,7 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
     private final Scheduler scheduler;
     private final Keys keys;
     private final BlinkedPlayers blinked;
-    private final CooldownTracker cooldowns;
+    private final Function<String, Optional<io.github.butterflysmp.rpg.paper.content.EnchantDefinition>> enchants;
     private final Logger log;
     private final BooleanSupplier trace;
     private final IntSupplier tick;
@@ -136,14 +135,21 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
     private final Map<UUID, TaskHandle> running = new ConcurrentHashMap<>();
     /** K3: the tick before which no search runs again for him, after one found nowhere safe. */
     private final Map<UUID, Integer> retryAt = new ConcurrentHashMap<>();
+    /**
+     * B2: HIS CHARGES, held for the lifetime the old cooldown had (the seat's ruling, 2026-12-01): dropped on quit
+     * ({@link #onQuit}, so a relog refills, OPEN FOR BEN) and by the selftest's clears ({@link #attacked} with CLEARED);
+     * kept through death, unequip and re-equip. In memory only, as the cooldown store was. Absent = full.
+     */
+    private final Map<UUID, BlinkCharges.State> charges = new ConcurrentHashMap<>();
 
-    public BlinkTomes(Scheduler scheduler, Keys keys, BlinkedPlayers blinked, CooldownTracker cooldowns, Logger log,
-                      BooleanSupplier trace, IntSupplier tick, Function<UUID, AccessoryContributions> contributions,
-                      RandomGenerator random) {
+    public BlinkTomes(Scheduler scheduler, Keys keys, BlinkedPlayers blinked,
+                      Function<String, Optional<io.github.butterflysmp.rpg.paper.content.EnchantDefinition>> enchants,
+                      Logger log, BooleanSupplier trace, IntSupplier tick,
+                      Function<UUID, AccessoryContributions> contributions, RandomGenerator random) {
         this.scheduler = scheduler;
         this.keys = keys;
         this.blinked = blinked;
-        this.cooldowns = cooldowns;
+        this.enchants = enchants;
         this.log = log;
         this.trace = trace;
         this.tick = tick;
@@ -151,20 +157,25 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         this.random = random;
     }
 
-    /** The first blink among a reading's active behaviours, if any. */
-    static Optional<ActiveBehaviour> blinkOf(List<ActiveBehaviour> active) {
-        for (ActiveBehaviour a : active) {
-            if (a.behaviour() instanceof AccessoryBehaviour.Blink) return Optional.of(a);
+    /** One worn item's active Blink: its slot, its accessory, and its resolved terms (T2's mechanism, B1). */
+    record Found(int slot, String accessoryId, BlinkTerms.Resolved blink) {}
+
+    /** The first contributing item whose Blink is active, read from that item's own levels. */
+    static Optional<Found> blinkOf(List<AccessoryContributions.EnchantedSlot> slots,
+                                   Function<String, Optional<io.github.butterflysmp.rpg.paper.content.EnchantDefinition>> enchants) {
+        for (AccessoryContributions.EnchantedSlot s : slots) {
+            Optional<BlinkTerms.Resolved> r = BlinkTerms.of(s.levelsById(), enchants);
+            if (r.isPresent()) return Optional.of(new Found(s.slot(), s.accessoryId(), r.get()));
         }
         return Optional.empty();
     }
 
     // --- THE CLOCK (K1, K2) -------------------------------------------------------------------------------------------
 
-    /** Called by the reconcile pass, on his thread, with what its one reading found active. */
-    public void reconcile(Player player, List<ActiveBehaviour> active) {
+    /** Called by the reconcile pass, on his thread, with what its one reading found. */
+    public void reconcile(Player player, List<AccessoryContributions.EnchantedSlot> slots) {
         UUID id = player.getUniqueId();
-        Optional<ActiveBehaviour> b = blinkOf(active);
+        Optional<Found> b = blinkOf(slots, enchants);
         TaskHandle current = running.get(id);
         if (b.isEmpty() || player.isDead()) {
             if (current != null) stopClock(id, "inactive");
@@ -180,15 +191,16 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         return t != null && t.isRunning();
     }
 
-    private void startClock(Player player, ActiveBehaviour active) {
+    private void startClock(Player player, Found active) {
         UUID id = player.getUniqueId();
         TaskHandle[] self = new TaskHandle[1];
         TaskHandle task = RepeatingTask.start(new EntityTaskTarget(player, scheduler, log), Blinks.CHECK_PERIOD_TICKS,
                 "blink-check", () -> {
-                    // THE CHECK-TIME RE-CHECK, through the reconcile's own function (K1): inactive now is no check, and the end.
-                    Optional<ActiveBehaviour> still = blinkOf(contributions.apply(id).behaviours());
+                    // THE CHECK-TIME RE-CHECK, through the reconcile's own function (K1): inactive now is no check, and the
+                    // end. The levels are the worn item's AT THIS CHECK (T2's mechanism).
+                    Optional<Found> still = blinkOf(contributions.apply(id).enchantedSlots(), enchants);
                     if (still.isEmpty()) return false;
-                    check(player, (AccessoryBehaviour.Blink) still.get().behaviour());
+                    check(player, still.get().blink());
                     return true;
                 }, () -> {
                     if (running.remove(id, self[0]) && trace.getAsBoolean()) {
@@ -214,16 +226,39 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         }
     }
 
+    /**
+     * B2: the recharge length through the one cooldown seam as an ACCESSORY cooldown, which Chronos does not reduce (T4 (iv),
+     * SEAT PLACEHOLDER), so the seat's "Chronos does not reduce it" is the seam's own rule, not a second one.
+     */
+    static io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start recharge(Blinks.Terms t) {
+        return io.github.butterflysmp.rpg.core.combat.CooldownReduction.start(t.rechargeTicks(), 0.0,
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ACCESSORY);
+    }
+
+    /** B2: his charges settled at {@code now}, each charge that came back logged at the tick it did; stored. */
+    private BlinkCharges.State settled(Player player, Blinks.Terms t, int now) {
+        UUID id = player.getUniqueId();
+        BlinkCharges.Settled s = BlinkCharges.settle(charges.getOrDefault(id, BlinkCharges.fresh(t.maxCharges())),
+                t.maxCharges(), recharge(t).ticks(), now);
+        charges.put(id, s.state());
+        if (trace.getAsBoolean()) {
+            int n = s.state().charges() - s.returnedAt().size();
+            for (long at : s.returnedAt()) log.info(rechargeLine(player.getName(), ++n, t.maxCharges(), at));
+        }
+        return s.state();
+    }
+
     /** One check, on his thread. */
-    private void check(Player player, AccessoryBehaviour.Blink blink) {
+    private void check(Player player, BlinkTerms.Resolved blink) {
         UUID id = player.getUniqueId();
         int now = tick.getAsInt();
         Location feet = player.getLocation();
+        BlinkCharges.State held = settled(player, blink.terms(), now);
         Blinks.Wearer wearer = new Blinks.Wearer(player.getWorld().getName(), vec(feet), !player.isDead(),
                 player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR,
-                blinked.isBlinked(id), cooldowns.ticksRemaining(id, COOLDOWN_KEY), now < retryAt.getOrDefault(id, 0));
+                blinked.isBlinked(id), held.charges(), now < retryAt.getOrDefault(id, 0));
         if (Blinks.held(wearer) != Blinks.Held.NONE) return;   // the cheap answer first: no entity is read
-        double r = blink.triggerRadius();
+        double r = blink.terms().triggerRadius();
         List<Blinks.Near> nearby = new ArrayList<>();
         for (Entity e : player.getNearbyEntities(r, r, r)) {
             if (!(e instanceof LivingEntity l)) continue;
@@ -231,15 +266,17 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
             nearby.add(new Blinks.Near(l.getUniqueId(), l.getType().getKey().getKey(), CombatSides.of(l, keys), targetsHim,
                     l.getWorld().getName(), vec(l.getLocation()), l.isValid() && !l.isDead()));
         }
-        Optional<Blinks.Trigger> trigger = Blinks.trigger(blink, wearer, nearby);
+        Optional<Blinks.Trigger> trigger = Blinks.trigger(blink.terms(), wearer, nearby);
         if (trigger.isEmpty()) return;
         blink(player, blink, trigger.get(), now);
     }
 
     // --- THE BLINK (K3, K4, K6, K7, K9, K11, K12) ---------------------------------------------------------------------
 
-    private void blink(Player player, AccessoryBehaviour.Blink blink, Blinks.Trigger trigger, int now) {
+    private void blink(Player player, BlinkTerms.Resolved resolved, Blinks.Trigger trigger, int now) {
         UUID id = player.getUniqueId();
+        Blinks.Terms blink = resolved.terms();
+        EnchantBehaviour.Blink look = resolved.spec();
         World world = player.getWorld();
         Location from = player.getLocation();
         double reach = blink.range() + blink.clearRadius();
@@ -253,7 +290,7 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         if (spot.isEmpty()) {
             retryAt.put(id, now + Blinks.NONE_SAFE_RETRY_TICKS);
             if (trace.getAsBoolean()) log.info(noneSafeLine(player.getName(), now, triggerText, search.tried()));
-            return;   // K3: nothing happens, the cooldown is NOT spent
+            return;   // K3 and B3: nothing happens, NO charge is spent
         }
         retryAt.remove(id);
         Location to = new Location(world, spot.get().feet().x(), spot.get().feet().y(), spot.get().feet().z(),
@@ -263,13 +300,15 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         Optional<Blinks.Effect> before = invisibility(player);
         Blinks.InvisibilityAtBlink invis = Blinks.invisibilityAtBlink(blink, before);
         blinked.begin(id, new BlinkedPlayers.State(now, now + blink.invisibilityTicks(), invis));
-        // CHRONOS (T4 (iv), 2026-11-28): through the one seam as an ACCESSORY cooldown, which it does not reduce (SEAT
-        // PLACEHOLDER, OPEN FOR BEN), and traced as every start is (T8), so a boot can read that the tome was left alone.
-        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start start =
-                io.github.butterflysmp.rpg.core.combat.CooldownReduction.start(blink.cooldownTicks(), 0.0,
-                        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ACCESSORY);
-        cooldowns.trigger(id, COOLDOWN_KEY, start.ticks());
-        if (trace.getAsBoolean()) log.info(start.line(player.getName(), COOLDOWN_KEY, now));
+        // B2: ONE CHARGE SPENT. A recharge starts only if none runs; its length is the one seam's ACCESSORY cooldown, which
+        // Chronos does not reduce, traced as every start is (T8) when it starts.
+        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start start = recharge(blink);
+        BlinkCharges.State was = charges.getOrDefault(id, BlinkCharges.fresh(blink.maxCharges()));
+        BlinkCharges.State after = BlinkCharges.spend(was, blink.maxCharges(), start.ticks(), now);
+        charges.put(id, after);
+        if (trace.getAsBoolean() && was.rechargeEnd() == BlinkCharges.NONE && after.rechargeEnd() != BlinkCharges.NONE) {
+            log.info(start.line(player.getName(), COOLDOWN_KEY, now));
+        }
         if (invis.apply()) {
             player.removePotionEffect(PotionEffectType.INVISIBILITY);
             Blinks.Effect ours = Blinks.ours(blink);
@@ -285,15 +324,16 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
             scheduler.onEntity(m, () -> forget(m, player));
         }
 
-        feedback(player, from, blink);
+        feedback(player, from, look);
         player.setFallDistance(0f);
         player.teleportAsync(to).thenAccept(ok -> {
             player.setFallDistance(0f);
-            feedback(player, player.getLocation(), blink);
+            feedback(player, player.getLocation(), look);
         });
         if (trace.getAsBoolean()) {
             log.info(blinkLine(player.getName(), now, triggerText, trigger.distance(), vec(from), spot.get().feet(),
-                    search.safe().size(), forgot));
+                    search.safe().size(), forgot, after.charges(), blink.maxCharges(), blink.range(),
+                    blink.invisibilityTicks()));
         }
         // K4: the expiry, on his own thread; it ends only THIS blink (a cancelled one and a new one are told apart).
         scheduler.onEntityLater(player, () -> end(player, Blinks.EndReason.EXPIRED, now), blink.invisibilityTicks());
@@ -334,6 +374,12 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
     @Override
     public void attacked(Player player, Blinks.EndReason reason) {
         if (blinked.isBlinked(player.getUniqueId())) end(player, reason, -1);
+        // B2: the selftest's clears (clear_state, a run's start and end) reach here as CLEARED, the old cooldown's clears:
+        // his charges go with them, and the next read finds him full.
+        if (reason == Blinks.EndReason.CLEARED) {
+            charges.remove(player.getUniqueId());
+            retryAt.remove(player.getUniqueId());
+        }
     }
 
     /** K4: death. */
@@ -347,11 +393,13 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         if (blinked.isBlinked(id)) end(player, Blinks.EndReason.QUIT, -1);
         stopClock(id, "quit");
         retryAt.remove(id);
+        charges.remove(id);   // B2: a relog refills, as the old cooldown's quit-clear did (OPEN FOR BEN)
     }
 
     /** K9: the selftest's clear_state and row-start clean. The cooldown is cleared by its own store's clear. */
     public boolean clear(Player player) {
         retryAt.remove(player.getUniqueId());
+        charges.remove(player.getUniqueId());
         if (!blinked.isBlinked(player.getUniqueId())) return false;
         end(player, Blinks.EndReason.CLEARED, -1);
         return true;
@@ -401,7 +449,7 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
 
     // --- K11: FEEDBACK -----------------------------------------------------------------------------------------------
 
-    private void feedback(Player player, Location at, AccessoryBehaviour.Blink blink) {
+    private void feedback(Player player, Location at, EnchantBehaviour.Blink blink) {
         if (blink.particle() != null) {
             at.getWorld().spawnParticle(Particle.valueOf(blink.particle().toUpperCase(Locale.ROOT)), at.clone().add(0, 1.0, 0),
                     blink.particleCount(), 0.3, 0.5, 0.3, 0.02);
@@ -458,10 +506,17 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
 
     // --- K12: THE TRACE LINES, pinned by BlinkTomesWiringTest ----------------------------------------------------------
 
-    static String blinkLine(String wearer, int tick, String trigger, double dist, Vec3 from, Vec3 to, int safe, int forgot) {
+    static String blinkLine(String wearer, int tick, String trigger, double dist, Vec3 from, Vec3 to, int safe, int forgot,
+                            int charges, int max, double range, int invisibility) {
         return String.format(Locale.ROOT, "BLINK wearer=%s tick=%d trigger=%s dist=%.3f from=%.3f %.3f %.3f to=%.3f %.3f %.3f"
-                        + " safe=%d forgot=%d", wearer, tick, trigger, dist, from.x(), from.y(), from.z(), to.x(), to.y(), to.z(),
-                safe, forgot);
+                        + " safe=%d forgot=%d charges=%d/%d range=%s invisibility=%d", wearer, tick, trigger, dist, from.x(),
+                from.y(), from.z(), to.x(), to.y(), to.z(), safe, forgot, charges, max,
+                java.math.BigDecimal.valueOf(range).stripTrailingZeros().toPlainString(), invisibility);
+    }
+
+    /** B2: one line per charge come back, stamped with the tick it came back (logged at the first check that sees it). */
+    static String rechargeLine(String player, int charges, int max, long tick) {
+        return "BLINK recharge player=" + player + " charges=" + charges + "/" + max + " tick=" + tick;
     }
 
     static String noneSafeLine(String wearer, int tick, String trigger, int searched) {

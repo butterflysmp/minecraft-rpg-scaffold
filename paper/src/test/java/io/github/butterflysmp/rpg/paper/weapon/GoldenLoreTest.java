@@ -172,8 +172,8 @@ class GoldenLoreTest {
         // THE ACCESSORIES (added with the Healing Tome, 2026-11-26, H11): every shipped accessory's tooltip. The tome's
         // rendering was predicted before this section was first generated; the other six were RECORDED, not predicted.
         // NOT EVERY ONE: this loader is given no enchants, so an ENCHANTABLE accessory is refused here and absent from the
-        // dump (the Mana Necklace, the Clump of Gold, and since 2026-12-01 the Healing Tome). Their tooltips are pinned
-        // whole in their own tests (HealingTomeEnchantsTest.t8_* for the tome).
+        // dump (the Mana Necklace, the Clump of Gold, and since 2026-12-01 the Healing Tome and the Blink Tome). Their tooltips are pinned
+        // whole in their own tests (HealingTomeEnchantsTest.t8_*, BlinkTomeEnchantsTest.b8_*).
         List<io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition> accessories = new ArrayList<>(
                 new io.github.butterflysmp.rpg.paper.content.AccessoryLoader(LOG, 100.0)
                         .loadAll(new File("src/main/resources/content/accessories"), id -> false).all());

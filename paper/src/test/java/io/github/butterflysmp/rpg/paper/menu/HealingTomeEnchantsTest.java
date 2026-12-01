@@ -239,7 +239,6 @@ class HealingTomeEnchantsTest {
         assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.CLASS, t.slot());
         assertEquals(WeaponClass.MAGE, t.accessoryClass());
         assertEquals(AccessoryType.TOME, t.type());
-        assertNull(t.behaviour(), "the behaviour block is gone");
         assertEquals(Map.of(), t.modifiers());
         assertEquals(DECLARED, t.enchants(), "Radiant Pulse active at I, then Pulsar, Overflow, Refund locked");
     }

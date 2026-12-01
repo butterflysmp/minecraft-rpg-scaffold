@@ -1,6 +1,5 @@
 package io.github.butterflysmp.rpg.core.weapon;
 
-import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant;
 import io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryStat;
@@ -54,7 +53,6 @@ public record AccessoryDefinition(
         AccessoryType type,
         Map<AccessoryStat, Double> modifiers,
         List<String> flavor,
-        AccessoryBehaviour behaviour,
         List<AccessoryEnchant> enchants,
         // THE DEV MARK (the seat's D1, 2026-11-30): a dev item slated for deletion, DECLARED in its file (dev_item: true),
         // never a list of ids in code; the ids do not change. Off a dev server the loader does not register one (D2), no loot
@@ -100,25 +98,18 @@ public record AccessoryDefinition(
             Set.of("echo_shard", "netherite_scrap", "shulker_shell", "prismarine_crystals", "book", "lapis_lazuli",
                     "raw_gold");
 
-    /** Every shipped accessory before the Healing Tome: modifiers only, no behaviour. */
+    /** Every shipped accessory before the Healing Tome: modifiers only. */
     public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
                                WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
                                List<String> flavor) {
-        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, null, List.of());
-    }
-
-    /** Every shipped accessory before the Mana Necklace: no declared enchant (the eight, E1: "Leave them alone for now"). */
-    public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
-                               WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
-                               List<String> flavor, AccessoryBehaviour behaviour) {
-        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, behaviour, List.of());
+        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, List.of());
     }
 
     /** Every accessory before the dev mark (D1, 2026-11-30): NOT a dev item. */
     public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
                                WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
-                               List<String> flavor, AccessoryBehaviour behaviour, List<AccessoryEnchant> enchants) {
-        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, behaviour, enchants, false);
+                               List<String> flavor, List<AccessoryEnchant> enchants) {
+        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, enchants, false);
     }
 
     /** True for an accessory that declares guaranteed enchants (the table takes it, E4); false for the eight. */
@@ -200,14 +191,14 @@ public record AccessoryDefinition(
             }
         }
         // E1: an accessory that declares an enchant declares nothing else.
-        if (!enchants.isEmpty() && (!modifiers.isEmpty() || behaviour != null)) {
+        if (!enchants.isEmpty() && !modifiers.isEmpty()) {
             throw new IllegalArgumentException("accessory '" + id + "' declares an enchant AND "
-                    + (!modifiers.isEmpty() ? "modifiers" : "a behaviour") + "; an enchantable accessory carries its enchant"
+                    + "modifiers; an enchantable accessory carries its enchant"
                     + " only (Ben: \"3. The enchants are the only thing right now\")");
         }
-        // H1 (the seat, 2026-11-26): no modifiers is allowed ONLY beside a behaviour, which is then what the tooltip shows.
-        // E1: or beside a declared enchant, which is then what the tooltip shows.
-        if (modifiers.isEmpty() && behaviour == null && enchants.isEmpty()) {
+        // E1: no modifiers is allowed ONLY beside a declared enchant, which is then what the tooltip shows. (H1's other case, a
+        // behaviour block, was deleted 2026-12-01 with AccessoryBehaviour, the seat's B7: an ability is now an enchant.)
+        if (modifiers.isEmpty() && enchants.isEmpty()) {
             throw new IllegalArgumentException("accessory '" + id + "' has no modifiers -- an"
                     + " accessory that changes nothing has nothing to show on its tooltip");
         }

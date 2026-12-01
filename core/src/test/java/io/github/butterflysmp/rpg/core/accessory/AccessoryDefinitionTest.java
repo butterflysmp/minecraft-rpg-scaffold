@@ -116,19 +116,18 @@ class AccessoryDefinitionTest {
                 .contains("finite, non-zero"));
     }
 
-    /** H1: an accessory with a behaviour and no modifiers LOADS; with neither it is still refused. */
+    /**
+     * E1 (H1's behaviour case deleted with AccessoryBehaviour, the seat's B7, 2026-12-01): an accessory with enchants and no
+     * modifiers LOADS; with neither it is still refused.
+     */
     @Test
-    void noModifiersLoadsOnlyWithABehaviour() {
-        AccessoryBehaviour pulse = AccessoryFixtures.blink();
-        AccessoryDefinition tome = new AccessoryDefinition("t", "T", Rarity.RARE, "book", AccessorySlotKind.CLASS,
-                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), pulse);
+    void noModifiersLoadsOnlyWithAnEnchant() {
+        AccessoryDefinition tome = AccessoryFixtures.blinkTome();
         assertTrue(tome.modifiers().isEmpty());
-        assertEquals(pulse, tome.behaviour());
+        assertEquals(3, tome.enchants().size());
         assertTrue(refusal(() -> new AccessoryDefinition("t", "T", Rarity.RARE, "book", AccessorySlotKind.CLASS,
-                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), null)).contains("no modifiers"));
-        // The nine-argument form (every shipped modifier accessory) carries no behaviour.
-        assertEquals(null, AccessoryFixtures.wardCharm().behaviour());
-        // Mutation: drop the "&& behaviour == null" from the empty-modifiers refusal -> the tome line reddens.
+                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), List.of())).contains("no modifiers"));
+        // Mutation: drop the "&& enchants.isEmpty()" from the empty-modifiers refusal -> the tome line reddens.
     }
 
     @Test

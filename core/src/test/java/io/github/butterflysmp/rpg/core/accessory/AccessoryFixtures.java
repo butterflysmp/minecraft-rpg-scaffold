@@ -46,20 +46,19 @@ final class AccessoryFixtures {
      */
     static AccessoryDefinition healingTome() {
         return new AccessoryDefinition("healing_tome", "Healing Tome", Rarity.RARE, "book", AccessorySlotKind.CLASS,
-                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), null, List.of(
+                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), List.of(
                         new AccessoryEnchant("radiant_pulse", 1), new AccessoryEnchant("pulsar", 0),
                         new AccessoryEnchant("overflow", 0), new AccessoryEnchant("refund", 0)));
     }
 
-    /** The Blink Tome's Blink as shipped (blink_tome.yml). */
-    static AccessoryBehaviour.Blink blink() {
-        return new AccessoryBehaviour.Blink("Blink", 5.0, 16.0, 5.0, 160, 1200, "poof", 12,
-                "entity.enderman.teleport");
-    }
-
+    /**
+     * The Blink Tome as shipped since 2026-12-01 (blink_tome.yml, the seat's B7): no modifiers, no behaviour block, and three
+     * enchants in column order, Blink ACTIVE at I and Mirage and Displacement LOCKED.
+     */
     static AccessoryDefinition blinkTome() {
         return new AccessoryDefinition("blink_tome", "Blink Tome", Rarity.RARE, "book", AccessorySlotKind.CLASS,
-                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), blink());
+                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), List.of(new AccessoryEnchant("blink", 1),
+                        new AccessoryEnchant("mirage", 0), new AccessoryEnchant("blink_range", 0)));
     }
 
     static WeaponClass ranger() {

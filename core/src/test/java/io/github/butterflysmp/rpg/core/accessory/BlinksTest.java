@@ -30,9 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BlinksTest {
 
-    private static final AccessoryBehaviour.Blink BLINK = AccessoryFixtures.blink();
+    private static final Blinks.Terms BLINK = new Blinks.Terms(5, 16, 5, 160, 1200, 1);   // the K-tables' numbers: one charge
     private static final Vec3 HERE = new Vec3(0.5, 65, 0.5);
-    private static final Wearer READY = new Wearer("world", HERE, true, false, false, 0, false);
+    private static final Wearer READY = new Wearer("world", HERE, true, false, false, 1, false);
 
     private static Near mob(String name, Side side, boolean targetsHim, String world, double dx, boolean alive) {
         return new Near(UUID.nameUUIDFromBytes(name.getBytes()), "zombie", side, targetsHim, world,
@@ -71,11 +71,11 @@ class BlinksTest {
         assertEquals(Held.NONE, Blinks.held(READY));
         record Row(Wearer w, Held why) {}
         for (Row r : List.of(
-                new Row(new Wearer("world", HERE, false, false, false, 0, false), Held.DEAD),
-                new Row(new Wearer("world", HERE, true, true, false, 0, false), Held.EXEMPT),
-                new Row(new Wearer("world", HERE, true, false, true, 0, false), Held.BLINKED),
-                new Row(new Wearer("world", HERE, true, false, false, 1, false), Held.COOLDOWN),
-                new Row(new Wearer("world", HERE, true, false, false, 0, true), Held.RETRY))) {
+                new Row(new Wearer("world", HERE, false, false, false, 1, false), Held.DEAD),
+                new Row(new Wearer("world", HERE, true, true, false, 1, false), Held.EXEMPT),
+                new Row(new Wearer("world", HERE, true, false, true, 1, false), Held.BLINKED),
+                new Row(new Wearer("world", HERE, true, false, false, 0, false), Held.COOLDOWN),
+                new Row(new Wearer("world", HERE, true, false, false, 1, true), Held.RETRY))) {
             assertEquals(r.why(), Blinks.held(r.w()));
             assertTrue(Blinks.trigger(BLINK, r.w(), List.of(close)).isEmpty(), r.why().name());
         }
@@ -314,14 +314,86 @@ class BlinksTest {
 
     @Test
     void theBlinksRefusals() {
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink(" ", 5, 16, 5, 160, 1200, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink("B", 0, 16, 5, 160, 1200, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink("B", 5, 0, 5, 160, 1200, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink("B", 5, 16, -1, 160, 1200, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink("B", 5, 16, 5, 0, 1200, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink("B", 5, 16, 5, 160, -1, null, 0, null));
-        assertThrows(IllegalArgumentException.class, () -> new AccessoryBehaviour.Blink("B", 5, 16, 5, 160, 1200, "portal", 0, null));
-        new AccessoryBehaviour.Blink("B", 5, 16, 0, 1, 0, null, 0, null);   // the least it accepts
+        // The block's record since 2026-12-01 (B1): EnchantBehaviour.Blink, the tome's old numbers but recharge for cooldown.
+        assertThrows(IllegalArgumentException.class, () -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(0, 16, 5, 120, 1200, null, 0, null));
+        assertThrows(IllegalArgumentException.class, () -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(5, 0, 5, 120, 1200, null, 0, null));
+        assertThrows(IllegalArgumentException.class, () -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(5, 16, -1, 120, 1200, null, 0, null));
+        assertThrows(IllegalArgumentException.class, () -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(5, 16, 5, 0, 1200, null, 0, null));
+        assertThrows(IllegalArgumentException.class, () -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(5, 16, 5, 120, 0, null, 0, null));
+        assertThrows(IllegalArgumentException.class, () -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(5, 16, 5, 120, 1200, "portal", 0, null));
+        new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink(5, 16, 0, 1, 1, null, 0, null);   // the least it accepts
+    }
+
+    // --- B3: A BLINK'S TERMS (the seat, 2026-12-01) -------------------------------------------------------------------
+
+    private static final List<Integer> CHARGES = List.of(1, 2, 3);
+    private static final List<Integer> MIRAGE = List.of(40, 80, 120);
+    private static final List<Integer> DISPLACEMENT = List.of(4, 8, 12);
+
+    private static java.util.Optional<Blinks.Terms> at(int blink, int mirage, int displacement) {
+        return Blinks.terms(5, 16, 5, 120, 1200, CHARGES, blink, List.of(
+                new Blinks.Modifier(Blinks.Term.INVISIBILITY, MIRAGE, mirage),
+                new Blinks.Modifier(Blinks.Term.RANGE, DISPLACEMENT, displacement)));
+    }
+
+    /** Every one of the 64 combinations, and the named rows written out. trigger and clear never move. */
+    @Test
+    void b3_theTerms_table() {
+        int[] inv = {120, 160, 200, 240};
+        int[] range = {16, 20, 24, 28};
+        for (int b = 0; b <= 3; b++) for (int m = 0; m <= 3; m++) for (int d = 0; d <= 3; d++) {
+            var t = at(b, m, d);
+            if (b == 0) {
+                assertTrue(t.isEmpty(), "Blink locked: no blink");
+                continue;
+            }
+            assertEquals(new Blinks.Terms(5, range[d], 5, inv[m], 1200, b), t.orElseThrow(), "" + b + m + d);
+        }
+        assertEquals(new Blinks.Terms(5, 16, 5, 120, 1200, 1), at(1, 0, 0).orElseThrow(), "level I as minted");
+        assertEquals(new Blinks.Terms(5, 16, 5, 240, 1200, 1), at(1, 3, 0).orElseThrow(), "Mirage III alone: 240 ticks");
+        assertEquals(new Blinks.Terms(5, 28, 5, 120, 1200, 1), at(1, 0, 3).orElseThrow(), "Displacement III alone: 28");
+        assertEquals(new Blinks.Terms(5, 28, 5, 240, 1200, 3), at(3, 3, 3).orElseThrow(), "all III");
+        assertEquals(new Blinks.Terms(5, 20, 5, 200, 1200, 2), at(2, 2, 1).orElseThrow(), "no two terms swapped");
+        assertEquals(240.0, at(1, 3, 0).orElseThrow().invisibilityTicks(), "the effect ours() applies");
+        assertEquals(240, Blinks.ours(at(1, 3, 0).orElseThrow()).durationTicks());
+    }
+
+    /** B3: THE SEARCH'S BOUND AT RANGE 28, EXECUTED: the columns and spots it may read, and it reads no unloaded chunk. */
+    @Test
+    void b3_theSearchsBound_atRange28_andItNeverReadsAnUnloadedChunk() {
+        Blinks.Terms far = at(1, 0, 3).orElseThrow();
+        int columns = 0;
+        for (int dx = -28; dx <= 28; dx++) for (int dz = -28; dz <= 28; dz++) if (dx * dx + dz * dz <= 784) columns++;
+        assertEquals(2453, columns, "the disc of radius 28 (EXECUTED by the loop above; pi x 784 is 2463)");
+        Blinks.Search s = Blinks.search(far, HERE, new Flat(), List.of());
+        assertEquals(2453, s.columns());
+        assertEquals(2453 * 5, s.tried(), "12,265 spots at most, five a column");
+        // The bound at every range Displacement can give: 16, 20, 24, 28.
+        List<Integer> spots = new ArrayList<>();
+        for (int d = 0; d <= 3; d++) spots.add(Blinks.search(at(1, 0, d).orElseThrow(), HERE, new Flat(), List.of()).tried());
+        assertEquals(List.of(3985, 6285, 8965, 12265), spots);   // EXECUTED (first written 6305 and 9065 by hand: wrong)
+        // Nothing unloaded is ever read, at 28: a ground that throws on a block read in an unloaded column.
+        Blinks.Ground half = new Blinks.Ground() {
+            private final Flat flat = new Flat();
+            @Override public boolean loaded(int x, int z) { return x < 8; }
+            @Override public boolean insideBorder(int x, int z) { return true; }
+            @Override public Blinks.Floor floor(int x, int y, int z) {
+                if (x >= 8) throw new AssertionError("read an unloaded column at x " + x);
+                return flat.floor(x, y, z);
+            }
+            @Override public Blinks.Body body(int x, int y, int z) {
+                if (x >= 8) throw new AssertionError("read an unloaded column at x " + x);
+                return flat.body(x, y, z);
+            }
+        };
+        Blinks.Search partial = Blinks.search(far, HERE, half, List.of());
+        assertTrue(partial.safe().stream().allMatch(sp -> sp.x() < 8), "every spot in a loaded chunk");
+        assertTrue(Blinks.search(far, HERE, new Blinks.Ground() {
+            @Override public boolean loaded(int x, int z) { return false; }
+            @Override public boolean insideBorder(int x, int z) { return true; }
+            @Override public Blinks.Floor floor(int x, int y, int z) { throw new AssertionError("read"); }
+            @Override public Blinks.Body body(int x, int y, int z) { throw new AssertionError("read"); }
+        }, List.of()).safe().isEmpty(), "nothing loaded: nothing safe, nothing read");
     }
 
     /** The spots are listed in one fixed order (x, then z, then y), so a seeded choice is a fixed spot. */
@@ -331,5 +403,44 @@ class BlinksTest {
         List<Spot> sorted = new ArrayList<>(safe);
         sorted.sort(java.util.Comparator.comparingInt(Spot::x).thenComparingInt(Spot::z).thenComparingInt(Spot::y));
         assertEquals(sorted, safe);
+    }
+
+    // --- B1 and B8 (the seat, 2026-12-01) -----------------------------------------------------------------------------
+
+    @Test
+    void b1_theTwoModifiersAreDeclaredOnTheirEffects() {
+        var E = io.github.butterflysmp.rpg.core.enchant.EnchantEffect.class;
+        assertEquals(null, io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK.modifies(), "the behaviour");
+        assertTrue(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK.accessoryBehaviour());
+        assertEquals(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK,
+                io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MIRAGE.modifies());
+        assertEquals(Blinks.Term.INVISIBILITY, io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MIRAGE.modifierTerm());
+        assertEquals(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK,
+                io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK_RANGE.modifies());
+        assertEquals(Blinks.Term.RANGE, io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK_RANGE.modifierTerm());
+        List<io.github.butterflysmp.rpg.core.enchant.EnchantEffect> mods = new ArrayList<>();
+        for (var e : E.getEnumConstants()) if (e.modifies() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK) mods.add(e);
+        assertEquals(List.of(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MIRAGE,
+                io.github.butterflysmp.rpg.core.enchant.EnchantEffect.BLINK_RANGE), mods, "exactly two modifiers of Blink");
+    }
+
+    /** B8 (SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN): the lines, with the numbers the levels give. Predicted whole. */
+    @Test
+    void b8_theLines() {
+        Blinks.Terms mint = at(1, 0, 0).orElseThrow();
+        assertEquals(List.of("When a hostile mob targeting you comes within 5 blocks,",
+                        "you teleport up to 16 blocks to safety and turn invisible for 6s.",
+                        "Casting or attacking ends the invisibility.",
+                        "1 charge, back 60s after use"),
+                Blinks.lines(mint));
+        assertEquals(List.of("When a hostile mob targeting you comes within 5 blocks,",
+                        "you teleport up to 28 blocks to safety and turn invisible for 12s.",
+                        "Casting or attacking ends the invisibility.",
+                        "3 charges, each back 60s after use"),
+                Blinks.lines(at(3, 3, 3).orElseThrow()));
+        assertEquals("+2s Blink invisibility", Blinks.modifierLine(Blinks.Term.INVISIBILITY, 40));
+        assertEquals("+12 blocks Blink range", Blinks.modifierLine(Blinks.Term.RANGE, 12));
+        assertEquals("you teleport up to 16 blocks to safety and turn invisible for 8.5s.",
+                Blinks.lines(new Blinks.Terms(5, 16, 5, 170, 1200, 1)).get(1), "a non-whole second is not rounded away");
     }
 }

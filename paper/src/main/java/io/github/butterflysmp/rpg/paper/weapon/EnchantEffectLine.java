@@ -338,6 +338,8 @@ public final class EnchantEffectLine {
             // (the item's tooltip composes them, RadiantPulseTerms.itemLines). Accessory-only, so no "inert" arm. WORDING:
             // SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
             case RADIANT_PULSE -> io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.aloneLine(definition, level);
+            case BLINK -> io.github.butterflysmp.rpg.paper.accessory.BlinkTerms.aloneLine(definition, level);   // B8, likewise
+            case MIRAGE, BLINK_RANGE -> io.github.butterflysmp.rpg.paper.accessory.BlinkTerms.modifierLine(definition, level);
             case PULSAR, OVERFLOW, REFUND ->
                     io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.modifierLine(definition, level);
             // MANA BURN (F3): the level's percent, as authored. WORDING: SEAT PLACEHOLDER 2026-11-24, OPEN FOR BEN.

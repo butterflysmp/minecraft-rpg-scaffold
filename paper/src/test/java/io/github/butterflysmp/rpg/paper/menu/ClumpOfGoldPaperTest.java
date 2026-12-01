@@ -117,7 +117,7 @@ class ClumpOfGoldPaperTest {
     private static OneOfUsGuard guardAtLevel(int level) {
         Map<EnchantEffect, Integer> levels = new EnumMap<>(EnchantEffect.class);
         if (level > 0) levels.put(EnchantEffect.ONE_OF_US, level);
-        AccessoryContributions c = new AccessoryContributions(Map.of(), Map.of(), List.of(), levels);
+        AccessoryContributions c = new AccessoryContributions(Map.of(), Map.of(), levels);
         return new OneOfUsGuard(id -> c, Logger.getAnonymousLogger(), () -> false, () -> 0);
     }
 
@@ -307,7 +307,6 @@ class ClumpOfGoldPaperTest {
         assertEquals(List.of(new AccessoryEnchant("one_of_us", 1), new AccessoryEnchant("growth", 0),
                 new AccessoryEnchant("recovery", 0)), c.enchants(), "Ben: One of Us, Growth, Recovery, in that order");
         assertEquals(Map.of(), c.modifiers());
-        assertEquals(null, c.behaviour(), "One of Us is an ENCHANT; the Clump declares enchants only");
     }
 
     @Test

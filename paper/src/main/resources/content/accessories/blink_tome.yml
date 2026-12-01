@@ -1,19 +1,20 @@
-# The SECOND mage class accessory with a behaviour -- worn only in slot 0, only by a profile whose class is mage.
+# The SECOND mage class accessory -- worn only in slot 0, only by a profile whose class is mage.
 #
 # BEN, 2026-11-26: "Let's do the Blink tome. Same situation with the healing tome. Reworking it to a mage class accessory.
 # It's ability: Blink, when an enemy gets to close, teleports you to somewhere safe nearby with 8 seconds of invisibility,
-# losing all aggression. Attacking cancels the invisibility" / "1. Any mob within 5 blocks radius 2. Any hostile mob that's
-# targeting you. Other players don't count until we do a pvp pass. 3. Somewhere within 16 blocks that is safe (no mobs
-# within 5 blocks) 4. 60s cooldown 5. Casting a spell does, a summon whistle does not 6. That is correct. Bosses are NOT
-# exempt [...] 8. Yes" (rare book, no other stats, no scaling, loot only).
+# losing all aggression. Attacking cancels the invisibility" (rare book, no other stats, no scaling, loot only).
 #
-# NOT STATED BY BEN, so SEAT PLACEHOLDER 2026-11-26: no mana cost; taking damage does NOT end the invisibility; a passive
-# animal does not block a landing spot; no line of sight is needed; the feedback below.
+# REWORKED INTO ENCHANTS, 2026-12-01 (the seat's B7). BEN: "we'll do the Blink Tome next"; "Levels 2 and 3 add one extra
+# charge"; "Column 2: Mirage"; column 3, "Use Displacement instead"; "3. Everything the same"; and still in force, "only
+# the first column enchant starts". Blink is an ENCHANT now (blink.yml: charges, radii, range, invisibility, recharge, the
+# look), and Mirage and Displacement modify it. The behaviour block is gone.
 #
-# LOOT ONLY (K15): no source is built. Until the loot pass it is obtainable only by /rpg give blink_tome. (The old game's
-# BLINK_TOME sat in end city treasure at 0.06: a reference, not a ruling.)
+# NOT STATED BY BEN, so SEAT PLACEHOLDER 2026-11-26, unchanged: no mana cost; taking damage does NOT end the invisibility; a
+# passive animal does not block a landing spot; no line of sight is needed.
 #
-# NO MODIFIERS, on purpose (Ben: no other stats): an accessory may carry no modifiers only because it carries a behaviour.
+# LOOT ONLY (K15): no source is built. Until the loot pass it is obtainable only by /rpg give blink_tome.
+#
+# NO MODIFIERS AND NO BEHAVIOUR (E1): the enchants are the only thing it carries.
 
 display_name: "Blink Tome"
 rarity: rare
@@ -26,16 +27,12 @@ slot: class
 class: mage
 type: tome
 
-behaviour:
-  type: blink
-  name: "Blink"                # Ben's name for the ability
-  trigger_radius: 5            # Ben: "Any mob within 5 blocks radius", feet to feet
-  range: 16                    # Ben: "Somewhere within 16 blocks", feet to feet
-  clear_radius: 5              # Ben: "no mobs within 5 blocks" of the landing
-  invisibility_ticks: 160      # Ben: "8 seconds of invisibility" (20 ticks a second)
-  cooldown_ticks: 1200         # Ben: "60s cooldown"
-  # K11, SEAT PLACEHOLDER 2026-11-26: a small puff of particles and the enderman's teleport sound where he leaves and
-  # where he arrives. Nothing is shown for the cooldown.
-  particle: poof
-  particle_count: 12
-  sound: entity.enderman.teleport
+# The guaranteed enchants, in COLUMN ORDER (M1). Blink comes ACTIVE at I; Mirage and Displacement come LOCKED (M2) and are
+# unlocked at the table. A tome minted before 2026-12-01 carries no enchant state and reads as this (M5).
+enchants:
+  - id: blink
+    starts_at: 1
+  - id: mirage
+    starts_at: 0
+  - id: blink_range
+    starts_at: 0
