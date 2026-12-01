@@ -155,7 +155,7 @@ public final class EnchantLoader {
     }
 
     private EnchantDefinition parse(String id, ConfigurationSection s) {
-        GearClass gearClass = gearClass(s.getString("class"), id);
+        GearClass gearClass = gearClass(s.getString("class"), id, effect(s.getString("effect"), id));
         String element = element(s.getString("element"), id);
         String weapon = weapon(s.getString("weapon"), id, gearClass);
         // Both element: and weapon: is refused by the RECORD (EnchantDefinition), by name: one place owns that rule.
@@ -711,7 +711,7 @@ public final class EnchantLoader {
      * Note the token is {@code ranger}, matching the enum and every weapon yml; "Ranged" is only the
      * tooltip's label for it.
      */
-    private static GearClass gearClass(String raw, String id) {
+    private static GearClass gearClass(String raw, String id, EnchantEffect effect) {
         if (raw == null) {
             throw new IllegalArgumentException("enchant '" + id + "' is missing required 'class'"
                     + " (universal, or one of " + Arrays.toString(GearClass.values()) + ")");
@@ -728,7 +728,9 @@ public final class EnchantLoader {
         // EnchantDefinition is an allowlist and would refuse it anyway -- in a gate's words, for a
         // gate's reason. This says the true one: accessories take no part in enchanting.
         // EnchantLoaderTest asserts THIS text, which is the only reading deleting this line reddens.
-        if (parsed == GearClass.ACCESSORY) {
+        // G1 (the seat, 2026-11-30): the ONE exception is an effect that declares itself an ACCESSORY BEHAVIOUR
+        // (EnchantEffect.accessoryBehaviour, One of Us alone): class: accessory is what keeps it out of every pool.
+        if (parsed == GearClass.ACCESSORY && (effect == null || !effect.accessoryBehaviour())) {
             throw new IllegalArgumentException("enchant '" + id + "': " + AccessoryRefusals.ENCHANT_CLASS);
         }
         return parsed;

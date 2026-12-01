@@ -330,6 +330,10 @@ public final class EnchantEffectLine {
             // SHARPENED GLASS (K9, 2026-11-25): the level's REAL number (B5), FLAT. WORDING: SEAT PLACEHOLDER 2026-11-25, OPEN FOR
             // BEN.
             case CRIT_CHANCE -> "+" + number(EnchantCurve.valueAt(definition.valueByLevel(), level)) + "% Crit Chance";
+            // ONE OF US (the seat's G2, amended): what the level grants, in level order (core OneOfUs.lines). Accessory-only
+            // (class: accessory, read on its own class by AccessoryTable.lineClass), so it has no "inert" arm. WORDING:
+            // SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
+            case ONE_OF_US -> io.github.butterflysmp.rpg.core.accessory.OneOfUs.effectLine(level);
             // MANA BURN (F3): the level's percent, as authored. WORDING: SEAT PLACEHOLDER 2026-11-24, OPEN FOR BEN.
             case SCORCH_BOOST -> {
                 if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ScorchBoost b)) {

@@ -298,6 +298,49 @@ public final class RpgListeners implements Listener {
         this.arrivals = java.util.Objects.requireNonNull(claims);
     }
 
+    /** P1 to P3 (the seat, 2026-11-30): an ability hit's anger, and One of Us. Until bound, neither is told anything. */
+    private io.github.butterflysmp.rpg.paper.adapter.AbilityAnger abilityAnger;
+    private io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard oneOfUs;
+
+    public void bindAnger(io.github.butterflysmp.rpg.paper.adapter.AbilityAnger anger,
+                          io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard guard) {
+        this.abilityAnger = java.util.Objects.requireNonNull(anger);
+        this.oneOfUs = java.util.Objects.requireNonNull(guard);
+    }
+
+    /**
+     * P3: a mob leaving the world. Cause UNLOAD (its chunk, or its world) applies its pending clear now; DEATH and every
+     * other cause drop it. MONITOR: it changes nothing the event carries. READ: Paper raises it with these causes
+     * ({@code EntityRemoveEvent.Cause}: DEATH, DESPAWN, ..., UNLOAD, DISCARD).
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onAngerHolderRemoved(org.bukkit.event.entity.EntityRemoveEvent event) {
+        if (abilityAnger == null) return;
+        org.bukkit.event.entity.EntityRemoveEvent.Cause cause = event.getCause();
+        abilityAnger.onRemoved(event.getEntity(), cause == org.bukkit.event.entity.EntityRemoveEvent.Cause.UNLOAD,
+                cause == org.bukkit.event.entity.EntityRemoveEvent.Cause.DEATH);
+        oneOfUs.forget(event.getEntity().getUniqueId());
+    }
+
+    /** P3: a world unloading applies every pending clear on a mob in it. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAngerWorldUnload(org.bukkit.event.world.WorldUnloadEvent event) {
+        if (abilityAnger != null) abilityAnger.onWorldUnload(event.getWorld().getEntities());
+    }
+
+    /** P3, the crash path: a mob loaded carrying our anger marker and no pending clear is cleared. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onAngerHolderLoaded(org.bukkit.event.world.EntitiesLoadEvent event) {
+        if (abilityAnger == null) return;
+        for (org.bukkit.entity.Entity e : event.getEntities()) abilityAnger.onLoaded(e);
+    }
+
+    /** One of Us: a leaving player's Fire Resistance stops being ours to remove (it lapses on its own). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onOneOfUsQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        if (oneOfUs != null) oneOfUs.forgetPlayer(event.getPlayer().getUniqueId());
+    }
+
     /**
      * CONVERT ON ARRIVAL, EVERY LIVE ROUTE (the seat's brief, part h). READ, the pinned server jar:
      * {@code ServerPlayer$2.slotChanged} is the {@code ContainerListener} that {@code ServerPlayer.initMenu} attaches to
@@ -2495,6 +2538,36 @@ public final class RpgListeners implements Listener {
                 io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(inv.getInputEquipment(), adapters.keys()),
                 io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(inv.getInputMineral(), adapters.keys()))) {
             event.setResult(null);
+        }
+    }
+
+    /** G5 (the seat, 2026-11-30): no entity but a player picks up an accessory of ours. Silent. {@code AccessoryVanillaUses}. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onAccessoryPickedUp(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        if (io.github.butterflysmp.rpg.paper.accessory.AccessoryVanillaUses.refusesPickup(
+                event.getEntity() instanceof org.bukkit.entity.Player,
+                io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(event.getItem().getItemStack(), adapters.keys()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** G5: a furnace kind never LIGHTS for an accessory input (no fuel is spent). {@code AccessoryVanillaUses}. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onAccessoryFurnaceBurn(org.bukkit.event.inventory.FurnaceBurnEvent event) {
+        if (event.getBlock().getState(false) instanceof org.bukkit.block.Furnace furnace
+                && io.github.butterflysmp.rpg.paper.accessory.AccessoryVanillaUses.refusesFurnace(
+                        io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(
+                                furnace.getInventory().getSmelting(), adapters.keys()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** G5: nor does a lit one cook an accessory (the input is not taken, no result is made). {@code AccessoryVanillaUses}. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onAccessoryFurnaceSmelt(org.bukkit.event.inventory.FurnaceSmeltEvent event) {
+        if (io.github.butterflysmp.rpg.paper.accessory.AccessoryVanillaUses.refusesFurnace(
+                io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.isAccessory(event.getSource(), adapters.keys()))) {
+            event.setCancelled(true);
         }
     }
 

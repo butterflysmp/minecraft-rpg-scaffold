@@ -292,8 +292,8 @@ class EnchantLoaderTest {
     @Test
     void noElementKeyIsANormalEnchant() throws IOException {
         EnchantRegistry r = shippedElementsLoader().loadAll(shippedEnchantsDir());
-        assertEquals(31, r.size(), "2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); the twenty-four shipped enchants (recounted: ls content/enchants/*.yml | wc -l; 23 before sharpened_glass, 2026-11-25; 22 before mana_burn, 21 before wildfire, 16 before the five cast tunes, 2026-11-24)");
-        assertEquals(15, r.all().stream().filter(e -> e.element() == null && e.weapon() == null).count(), "fifteen name no element or weapon (2026-11-28: + soul_bank; + chronos, whose armor_slot puts it in slot 0, not the normal pool; + recovery; 2026-11-27: + mana_battery; grep -L -E '^(element|weapon):' content/enchants/*.yml | wc -l)");
+        assertEquals(32, r.size(), "2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); the twenty-four shipped enchants (recounted: ls content/enchants/*.yml | wc -l; 23 before sharpened_glass, 2026-11-25; 22 before mana_burn, 21 before wildfire, 16 before the five cast tunes, 2026-11-24)");
+        assertEquals(16, r.all().stream().filter(e -> e.element() == null && e.weapon() == null).count(), "sixteen name no element or weapon (2026-11-30: + one_of_us, class: accessory, in no pool; 2026-11-28: + soul_bank; + chronos, whose armor_slot puts it in slot 0, not the normal pool; + recovery; 2026-11-27: + mana_battery; grep -L -E '^(element|weapon):' content/enchants/*.yml | wc -l)");
         assertEquals(List.of("airburst_flames", "cluster_bombs", "drumming_beat", "early_toll", "echo_beam", "fast_and_fungal", "focused_beam", "lapis_crystal", "large_sparks", "polished_scepter", "sharp_crystals", "sharpened_glass", "shatter_caps", "wildfire"), r.all().stream().filter(EnchantDefinition::isWeaponSpecific)
                 .map(EnchantDefinition::id).sorted().toList(), "the fourteen weapon-specific enchants (nine of them guaranteed; 2026-11-26: + drumming_beat (guaranteed), 13 / 8 at 921c953c; 2026-11-25: + sharpened_glass; 2026-11-26: + fast_and_fungal, + cluster_bombs (not guaranteed); grep -lE '^weapon:' content/enchants/*.yml | wc -l)");
         assertEquals("living_lantern", r.find("airburst_flames").orElseThrow().weapon());
@@ -924,7 +924,11 @@ class EnchantLoaderTest {
      */
     @Test
     void classAccessoryIsRefusedWithTheA4Message_forEveryEffect(@TempDir Path dir) throws IOException {
+        // G1 (the seat, 2026-11-30): the ONE exception is an effect that declares itself an accessory behaviour (One of Us),
+        // which MUST be class: accessory (ClumpOfGoldPaperTest.g1_*). Every other effect is still refused for A4's reason.
+        int exempt = 0;
         for (EnchantEffect effect : EnchantEffect.values()) {
+            if (effect.accessoryBehaviour()) { exempt++; continue; }
             Path enchants = Files.createDirectory(dir.resolve("enchants-" + effect.name()));
             Files.writeString(enchants.resolve("acc.yml"), "display_name: \"Acc\"\nmax_level: 3\neffect: "
                     + effect.name().toLowerCase() + "\nclass: accessory\nvalue_by_level: [1, 2, 3]\n");
@@ -945,6 +949,7 @@ class EnchantLoaderTest {
                             io.github.butterflysmp.rpg.core.accessory.AccessoryRefusals.ENCHANT_CLASS)),
                     effect + ": refused for the A4 REASON, not a gate's -- got " + warnings);
         }
+        assertEquals(1, exempt, "control: exactly one effect (One of Us) is the G1 exception");
         // Mutation: delete the `parsed == GearClass.ACCESSORY` arm in EnchantLoader.gearClass ->
         // every file is still skipped (by its gate), but the A4 text is gone -> reddens.
     }

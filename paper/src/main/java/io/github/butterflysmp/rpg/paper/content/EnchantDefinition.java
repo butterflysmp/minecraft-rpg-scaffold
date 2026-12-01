@@ -268,10 +268,13 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT -> Gate.MAIN_HAND_ONLY;
             // K9 (2026-11-25): read off the MAIN HAND, as DAMAGE is, and every fighting class's hit rolls crit.
             case CRIT_CHANCE -> Gate.MAIN_HAND_ONLY;
+            // G1 (the seat, 2026-11-30): an ACCESSORY BEHAVIOUR runs off the WORN accessory that declares it, so it must be
+            // class: accessory, which no roll pool ever offers (EnchantRoll.normalPoolFor returns nothing for an accessory).
+            case ONE_OF_US -> Gate.ACCESSORY_ONLY;
         };
         boolean curved = switch (effect) {
             case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE -> true;
-            case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT                                  -> false;
+            case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US                                  -> false;
         };
 
         // The two rules are shared rather than copied per arm: three effects now hold the same curve
@@ -322,7 +325,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     }
 
     /** Which gates an effect's mechanism can actually be read through. See {@link #requireGate}. */
-    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY }
+    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY }
 
     /**
      * A file may not claim a control it does not have -- the rule the durability arm has enforced
@@ -429,6 +432,13 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                                         ? " (universal would put it in every weapon's pool, inert)"
                                         : ", was class: " + gearClass.name().toLowerCase());
             }
+            // G1 (the seat, 2026-11-30): an accessory behaviour runs off the worn accessory declaring it and nothing else.
+            // class: accessory is what keeps it out of every pool: the roll offers an accessory nothing (ruling A4).
+            case ACCESSORY_ONLY -> gearClass == GearClass.ACCESSORY ? null
+                    : "must be class: accessory -- it runs while the accessory declaring it is worn, and nothing else"
+                            + " reads it" + (gearClass == null
+                                    ? " (universal would put it in every weapon's pool, inert)"
+                                    : ", was class: " + gearClass.name().toLowerCase());
         };
 
         if (complaint != null) {
@@ -517,7 +527,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     ? (g.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Orb o && o.shot() != null
                             ? o.shot().percentByLevel().size() : maxLevel)   // D3: an orb's shot has one percent per level
                     : -1;
-            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE -> null;
+            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, CRIT_CHANCE, ONE_OF_US -> null;
         };
         if (levels == null) {
             if (behaviour != null) {

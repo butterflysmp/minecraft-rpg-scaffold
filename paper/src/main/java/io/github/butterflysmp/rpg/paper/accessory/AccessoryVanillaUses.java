@@ -72,4 +72,24 @@ public final class AccessoryVanillaUses {
     public static boolean refusesSmithing(boolean templateIsAccessory, boolean baseIsAccessory, boolean additionIsAccessory) {
         return templateIsAccessory || baseIsAccessory || additionIsAccessory;
     }
+
+    /**
+     * G5, EXTENDED (the seat, 2026-11-30): NO MOB PICKS UP AN ACCESSORY. Any entity but a player is refused any accessory
+     * of ours ({@code EntityPickupItemEvent}, raised before the item is taken: READ, {@code PiglinAi.pickUpItem} and every
+     * {@code Mob.pickUpItem}). It covers a piglin admiring a dropped Clump (raw gold is {@code piglin_loved}) and a zombie
+     * taking a necklace. A player still picks one up.
+     */
+    public static boolean refusesPickup(boolean pickerIsPlayer, boolean itemIsAccessory) {
+        return !pickerIsPlayer && itemIsAccessory;
+    }
+
+    /**
+     * G5: no furnace, smoker or blast furnace takes an accessory as its INPUT (raw gold smelts and blasts into a gold
+     * ingot). READ, {@code AbstractFurnaceBlockEntity}: a cancelled {@code FurnaceBurnEvent} skips lighting and fuel, and
+     * a cancelled {@code FurnaceSmeltEvent} returns before the input is taken or the result made; both are refused, so a
+     * furnace that is already lit cooks nothing either. A plain raw gold still smelts.
+     */
+    public static boolean refusesFurnace(boolean inputIsAccessory) {
+        return inputIsAccessory;
+    }
 }

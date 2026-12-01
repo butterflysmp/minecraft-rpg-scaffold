@@ -66,6 +66,8 @@ public final class PlayerHealthSystem implements HealthListener {
     private Stones stones;
     private volatile io.github.butterflysmp.rpg.paper.accessory.TomePulses tomePulses;
     private volatile io.github.butterflysmp.rpg.paper.accessory.BlinkTomes blinkTomes;
+    /** One of Us's Fire Resistance pass (the seat's G2, amended: level II), run beside the Tomes. */
+    private volatile io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard oneOfUs;
 
     public PlayerHealthSystem(Scheduler scheduler, Keys keys, WeaponRegistry weapons,
                               EnchantRegistry enchants,
@@ -131,6 +133,10 @@ public final class PlayerHealthSystem implements HealthListener {
     }
 
     /** The Blink's check clocks (the Blink Tome, 2026-11-26), bound after the accessories, the pulse's reason. */
+    public void bindOneOfUs(io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard guard) {
+        this.oneOfUs = guard;
+    }
+
     public void bindBlinkTomes(io.github.butterflysmp.rpg.paper.accessory.BlinkTomes blinkTomes) {
         this.blinkTomes = blinkTomes;
     }
@@ -322,6 +328,8 @@ public final class PlayerHealthSystem implements HealthListener {
             if (tomePulses != null) tomePulses.reconcile(player, fromAccessories.behaviours());
             // THE BLINK (K1): its check clock starts and stops on the SAME reading, never a second reading of the slot.
             if (blinkTomes != null) blinkTomes.reconcile(player, fromAccessories.behaviours());
+            if (oneOfUs != null) oneOfUs.reconcileFire(player,
+                    fromAccessories.enchantBehaviourLevel(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.ONE_OF_US));
             FragmentContributions fromFragments = fragmentContributions(id);
             // THE LEVEL, a fourth source (PLAN-level-bonuses.md): Ben's bonuses as a pure function of the
             // EFFECTIVE level, re-derived from lifetime XP every pass, so nothing is stored. Merged AFTER the

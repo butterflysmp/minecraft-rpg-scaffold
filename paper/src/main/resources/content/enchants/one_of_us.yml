@@ -1,0 +1,25 @@
+# ONE OF US: the first ACCESSORY-BEHAVIOUR enchant (the seat's G1 and G2, 2026-11-30), the Clump of Gold's first column.
+#
+# BEN, 2026-11-30: "First column, One of Us - Piglins wont attack you unless provoked, Piglins Brutes won't attack you unless
+# provoked, level 3 Gain Fire Resistance when near Piglins", then his amendment: "Swap the Fire Resistance with the Piglin
+# brutes". So, each level keeping the ones below:
+#
+#   I    piglins do not START attacking him unless provoked
+#   II   the vanilla Fire Resistance effect while a living piglin or piglin brute is within 16 blocks of him
+#   III  piglin brutes do not START attacking him unless provoked
+#
+# At level II a brute still attacks him, and a brute within 16 blocks still gives him Fire Resistance.
+#
+# PROVOKED is the server's own state (the seat's G2b): the mob's ANGRY_AT names him, or universal anger is on. His melee hit
+# writes it (vanilla), and so does his ability hit (the seat's P1, AbilityAnger), each for 600 ticks. One of Us adds nothing.
+# A mob already attacking him when he puts it on keeps attacking (G2c, OPEN FOR BEN). The rules are core OneOfUs.
+#
+# `effect: one_of_us` declares itself an ACCESSORY BEHAVIOUR (EnchantEffect.accessoryBehaviour), so it must be
+# `class: accessory`, which no roll pool ever offers (EnchantRoll.normalPoolFor returns nothing for an accessory, ruling A4):
+# it can only sit on an accessory that declares it. No value_by_level: its levels are rules, not numbers.
+display_name: "One of Us"
+# Cosmetic, and it defaults to enchanted_book when absent. CC'S CALL, OPEN FOR BEN.
+icon: gold_ingot
+max_level: 3
+effect: one_of_us
+class: accessory

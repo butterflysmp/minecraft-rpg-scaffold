@@ -85,7 +85,7 @@ class AccessoryEnchantsTest {
         EnumSet<EnchantEffect> declaring = EnumSet.noneOf(EnchantEffect.class);
         for (EnchantEffect e : EnchantEffect.values()) if (e.wearerStat() != null) declaring.add(e);
         // MAX_MANA alone until the seat's M6 (2026-11-30) declared MANA_REGEN too (AccessoryMultiEnchantTest.m6_*).
-        assertEquals(EnumSet.of(EnchantEffect.MAX_MANA, EnchantEffect.MANA_REGEN), declaring);
+        assertEquals(EnumSet.of(EnchantEffect.MAX_MANA, EnchantEffect.MANA_REGEN, EnchantEffect.MAX_HEALTH, EnchantEffect.HEALTH_REGEN), declaring); // + G3
         assertSame(AccessoryStat.MAX_MANA, EnchantEffect.MAX_MANA.wearerStat());
         // Control: the sweep saw every effect (an empty values() would pass the equality above only if MAX_MANA were absent).
         assertTrue(EnchantEffect.values().length > 20, "control: the sweep covered the effects");

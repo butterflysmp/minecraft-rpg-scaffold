@@ -449,7 +449,7 @@ public final class BukkitCombatant {
                         && !entity.equals(attacker)) {
                     // Through the engine's one targeting seam (the Blink Tome's K7): a blinked attacker is hidden, so a
                     // hit credited to him (his summon's, his burning ground's) does not turn the mob back onto him.
-                    MobTargets.set(mob, attacker, ctx.targetGuard());
+                    MobTargets.set(mob, attacker, ctx.targetGuard(), ctx.provocation());
                 }
 
                 // Manual red hurt flash for the ability path (no vanilla event fired). The i-frame

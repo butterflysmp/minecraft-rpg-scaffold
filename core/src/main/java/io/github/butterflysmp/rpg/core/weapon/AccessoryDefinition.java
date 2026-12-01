@@ -86,8 +86,19 @@ public record AccessoryDefinition(
      * {@code isGear} knows {@code accessory_id}, and {@code RpgListeners.onAccessorySmithing} empties a smithing result
      * that would take one. {@code PLAN-accessory-enchants.md} N2 has the table.
      */
+    /*
+     * raw_gold is the third that is NOT inert (the Clump of Gold, Ben's material, 2026-11-30: "Any slot, Raw Gold, Loot
+     * only"; the seat's G5). READ in the 26.1.2 build 74 server jar, every runtime use: smelting and blasting into a gold
+     * ingot (recipe/gold_ingot_from_smelting_raw_gold.json, ..._blasting_raw_gold.json); the 3x3 raw_gold_block recipe;
+     * the piglin_loved tag (a piglin wants, picks up and admires one). NOT a use: recipe/raw_gold.json TAKES the block;
+     * the block tags (guarded_by_piglins, mineable, needs_iron_tool) name the BLOCK; a hand-over is refused by vanilla
+     * (PiglinAi.mobInteract takes only barter currency). Each use is closed FOR ANY MINTED ACCESSORY: the furnace guard
+     * (RpgListeners.onAccessoryFurnace*: FurnaceBurnEvent and FurnaceSmeltEvent), the crafting guards' isGear, and the
+     * pickup guard (no entity but a player picks up an accessory). AccessoryVanillaUses holds each rule.
+     */
     public static final Set<String> MATERIALS =
-            Set.of("echo_shard", "netherite_scrap", "shulker_shell", "prismarine_crystals", "book", "lapis_lazuli");
+            Set.of("echo_shard", "netherite_scrap", "shulker_shell", "prismarine_crystals", "book", "lapis_lazuli",
+                    "raw_gold");
 
     /** Every shipped accessory before the Healing Tome: modifiers only, no behaviour. */
     public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,

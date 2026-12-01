@@ -46,6 +46,13 @@ class DevAccessoriesTest {
     /** The three NOT marked (D4: untouched). */
     static final List<String> THE_THREE = List.of("blink_tome", "healing_tome", "mana_necklace");
 
+    /** Every shipped accessory NOT marked dev: the three, and the Clump of Gold since G4 (2026-11-30). */
+    static Set<String> theNonDev() {
+        java.util.Set<String> s = new java.util.HashSet<>(THE_THREE);
+        s.add("clump_of_gold");
+        return Set.copyOf(s);
+    }
+
     @TempDir
     Path dir;
 
@@ -73,7 +80,7 @@ class DevAccessoriesTest {
     @Test
     void d1_theSixDeclareTheMark_theThreeDoNot() {
         AccessoryRegistry all = shippedLoader(true).loadAll(SHIPPED, id -> false);
-        assertEquals(9, all.size(), lines.toString());
+        assertEquals(10, all.size(), lines.toString());   // nine, + the Clump of Gold (G4, 2026-11-30)
         for (String id : THE_SIX) assertTrue(all.find(id).orElseThrow().devItem(), id + " declares dev_item: true");
         for (String id : THE_THREE) assertFalse(all.find(id).orElseThrow().devItem(), id + " is not a dev item");
     }
@@ -116,7 +123,7 @@ class DevAccessoriesTest {
     void d2_offADevServer_theSixAreNotLoaded_andOneLineNamesThem() {
         AccessoryLoader loader = shippedLoader(false);
         AccessoryRegistry r = loader.loadAll(SHIPPED, id -> false);
-        assertEquals(Set.copyOf(THE_THREE), Set.copyOf(r.all().stream().map(AccessoryDefinition::id).toList()),
+        assertEquals(theNonDev(), Set.copyOf(r.all().stream().map(AccessoryDefinition::id).toList()),
                 "only the three load; log: " + lines);
         assertEquals(List.of("INFO Dev-only accessories not loaded (not a dev server): [brawlers_gauntlet,"
                 + " fletchers_quiver, keen_charm, mending_charm, sages_scroll, ward_charm]"), lines, "exactly one line");
@@ -128,7 +135,7 @@ class DevAccessoriesTest {
     void d2_onADevServer_allNineLoad_andNothingIsSaid() {
         AccessoryLoader loader = shippedLoader(true);
         AccessoryRegistry r = loader.loadAll(SHIPPED, id -> false);
-        assertEquals(9, r.size());
+        assertEquals(10, r.size());   // nine, + the Clump of Gold (G4, 2026-11-30)
         assertEquals(List.of(), lines, "no line on a dev server");
         assertEquals(Set.copyOf(THE_SIX), loader.devItems());
     }

@@ -86,7 +86,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              TargetGuard.Late targetGuard,
                              AttackSink.Late attacks,
                              io.github.butterflysmp.rpg.core.combat.PulseRuns pulseRuns,
-                             SoulSink.Late souls) {
+                             SoulSink.Late souls,
+                             Provocation.Late provocation) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -130,7 +131,9 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // per server, on the orb's pattern.
                 new io.github.butterflysmp.rpg.core.combat.PulseRuns(),
                 // WHERE A CAST'S SOULS GO (Hunger, the seat's U4, 2026-11-29): bound to the souls service at enable.
-                new SoulSink.Late());
+                new SoulSink.Late(),
+                // AN ABILITY HIT'S PROVOCATION (the seat's P1, 2026-11-30): MobTargets.set tells it; bound to AbilityAnger.
+                new Provocation.Late());
     }
 
     /**

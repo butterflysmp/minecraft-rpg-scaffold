@@ -473,6 +473,13 @@ public final class Keys {
     public final NamespacedKey buildStone;
 
     /**
+     * P3 (the seat, 2026-11-30): on a piglin or brute whose ANGRY_AT an ABILITY HIT wrote through the API (which writes no
+     * expiry), the attacking player's UUID. Saved with the mob, so a mob saved angry by an autosave and loaded after a
+     * crash, with no clear pending, is cleared on load ({@code AbilityAnger}). Removed whenever that anger is cleared.
+     */
+    public final NamespacedKey angerMark;
+
+    /**
      * KEPT, and only for {@link #quiverReloadGroup}. Every other key in this class is a fixed name
      * settled at construction; that one is parameterised by a weapon id, which is CONTENT and
      * therefore unbounded, so it cannot be a field and has to be able to build a key on demand.
@@ -535,6 +542,7 @@ public final class Keys {
         this.attackSpeedOverride = new NamespacedKey(plugin, "attack_speed_override");
         this.nexus = new NamespacedKey(plugin, "nexus");
         this.buildStone = new NamespacedKey(plugin, "build_stone");
+        this.angerMark = new NamespacedKey(plugin, "anger_mark");
     }
 
     /**

@@ -148,10 +148,11 @@ public final class AccessoryLoader {
                 throw new IllegalArgumentException("accessory '" + id + "' starts enchant '" + declared.enchantId()
                         + "' at " + declared.startsAt() + ", above its max_level " + def.maxLevel());
             }
-            if (def.effect().wearerStat() == null) {
+            if (!def.effect().onAccessory()) {   // E2, and G1: a wearer stat or an accessory behaviour
                 throw new IllegalArgumentException("accessory '" + id + "' declares enchant '" + declared.enchantId()
                         + "', whose effect " + def.effect().name().toLowerCase(java.util.Locale.ROOT) + " may not sit on an"
-                        + " accessory: only a plain stat of the wearer may (EnchantEffect.wearerStat, the seat's E2)");
+                        + " accessory: only a plain stat of the wearer (EnchantEffect.wearerStat, the seat's E2) or an accessory behaviour"
+                        + " (EnchantEffect.accessoryBehaviour, G1) may");
             }
         }
         return out;

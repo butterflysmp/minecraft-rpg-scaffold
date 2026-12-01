@@ -4,6 +4,7 @@ import io.github.butterflysmp.rpg.core.accessory.AccessoryContributions;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryStat;
+import io.github.butterflysmp.rpg.core.enchant.EnchantEffect;
 import io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines;
 import io.github.butterflysmp.rpg.core.enchant.EnchantState;
 import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
@@ -57,14 +58,23 @@ public final class Accessories {
      * both empty for a slot with none.
      */
     private record Decoded(PlayerAccessories from, List<AccessoryDefinition> worn,
-                           List<Map<AccessoryStat, Double>> enchantStats, List<List<List<String>>> enchantParts) {}
+                           List<Map<AccessoryStat, Double>> enchantStats, List<List<List<String>>> enchantParts,
+                           List<Map<EnchantEffect, Integer>> enchantBehaviours) {}
 
     /**
      * What one worn enchantable accessory grants: per accessory stat, the summed value of its active enchants for that
-     * stat (what {@code AccessoryContributions.of} files under the slot's own key), and per ACTIVE enchant, in column
-     * order, the stats sheet's parts ("Mana Bank II", "+20 Max Mana"). A locked enchant grants nothing and has no line.
+     * stat (what {@code AccessoryContributions.of} files under the slot's own key), per ACTIVE enchant, in column order,
+     * the stats sheet's parts ("Mana Bank II", "+20 Max Mana"), and each ACTIVE accessory-behaviour enchant's level (G1:
+     * One of Us). A locked enchant grants nothing and has no line.
      */
-    public record WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts) {}
+    public record WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts,
+                               Map<EnchantEffect, Integer> behaviours) {
+
+        /** Every caller before accessory-behaviour enchants: none. */
+        public WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts) {
+            this(stats, sheetParts, Map.of());
+        }
+    }
 
     private final Map<UUID, Decoded> decoded = new ConcurrentHashMap<>();
 
@@ -121,7 +131,7 @@ public final class Accessories {
      */
     public AccessoryContributions contributions(UUID playerId, String profileClass) {
         return memo(playerId)
-                .map(d -> AccessoryContributions.of(d.worn(), profileClass, d.enchantStats()))
+                .map(d -> AccessoryContributions.of(d.worn(), profileClass, d.enchantStats(), d.enchantBehaviours()))
                 .orElse(AccessoryContributions.NONE);
     }
 
@@ -134,6 +144,7 @@ public final class Accessories {
         List<AccessoryDefinition> slots = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, null));
         List<Map<AccessoryStat, Double>> stats = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
         List<List<List<String>>> parts = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, List.of()));
+        List<Map<EnchantEffect, Integer>> behaviourLevels = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             Optional<ItemStack> item = stored.item(slot).flatMap(VaultCodec::decode);
             Optional<AccessoryDefinition> def = item.flatMap(i -> AccessoryItems.accessoryId(i, keys)).flatMap(registry::find);
@@ -143,9 +154,10 @@ public final class Accessories {
             WornEnchants worn = wornEnchants(def.get().enchants(), EnchantItems.read(item.get(), keys), enchants);
             stats.set(slot, worn.stats());
             parts.set(slot, worn.sheetParts());
+            behaviourLevels.set(slot, worn.behaviours());
         }
         return new Decoded(stored, Collections.unmodifiableList(slots), Collections.unmodifiableList(stats),
-                Collections.unmodifiableList(parts));
+                Collections.unmodifiableList(parts), Collections.unmodifiableList(behaviourLevels));
     }
 
     /**
@@ -162,9 +174,20 @@ public final class Accessories {
         EnchantState state = AccessoryItems.honoured(declared, carried, enchants);
         Map<AccessoryStat, Double> stats = new java.util.EnumMap<>(AccessoryStat.class);
         List<List<String>> parts = new ArrayList<>();
+        Map<EnchantEffect, Integer> behaviours = new java.util.EnumMap<>(EnchantEffect.class);
         for (AccessoryEnchant e : declared) {
             EnchantDefinition def = enchants.find(e.enchantId()).orElse(null);
-            if (def == null || def.effect().wearerStat() == null) continue;
+            if (def == null || !def.effect().onAccessory()) continue;
+            // G1: an ACCESSORY BEHAVIOUR (One of Us) grants no stat: its level is recorded, and its sheet line names what
+            // the level grants (core OneOfUs.lines, joined). A locked one: nothing.
+            if (def.effect().accessoryBehaviour()) {
+                int bl = state.activeLevel(e.enchantId());
+                if (bl < 1) continue;
+                behaviours.merge(def.effect(), bl, Math::max);
+                parts.add(List.of(EnchantLoreLines.label(def.displayName(), bl, def.maxLevel()),
+                        io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(def, bl, def.gearClass())));
+                continue;
+            }
             AccessoryStat stat = def.effect().wearerStat();
             if (!stats.containsKey(stat)) {
                 double total = WearerStatEnchants.contribution(state, enchants, def.effect());
@@ -179,6 +202,6 @@ public final class Accessories {
             if (value != 0.0) p.add(AccessoryLoreLines.modifier(stat, value, ""));
             parts.add(List.copyOf(p));
         }
-        return new WornEnchants(Collections.unmodifiableMap(stats), List.copyOf(parts));
+        return new WornEnchants(Collections.unmodifiableMap(stats), List.copyOf(parts), Collections.unmodifiableMap(behaviours));
     }
 }

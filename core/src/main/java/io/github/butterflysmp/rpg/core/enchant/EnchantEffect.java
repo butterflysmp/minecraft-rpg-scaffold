@@ -89,7 +89,7 @@ public enum EnchantEffect {
      * feeds {@code HealthState.max}, the only reconciled stat that can TAKE health away, since
      * lowering max clamps current down while raising it only grants headroom.
      */
-    MAX_HEALTH,
+    MAX_HEALTH(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_HEALTH),
 
     /**
      * Flat points added to the MAX MANA of whoever wears the piece it sits on. The mechanism is
@@ -149,7 +149,7 @@ public enum EnchantEffect {
      * rate change re-prices nothing already paid. Saturation multiplies the WHOLE rate, this bonus included
      * ({@code HealthRegen.healAmount}), exactly as it multiplies the leather set's.
      */
-    HEALTH_REGEN,
+    HEALTH_REGEN(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.HEALTH_REGEN),
 
     /**
      * A PERCENT taken off the weapon and active cooldowns of whoever wears the piece it sits on: Chronos (Ben, 2026-11-28:
@@ -291,7 +291,18 @@ public enum EnchantEffect {
      * block. Read off the main hand, like {@link #DAMAGE}, and every fighting class's hits roll crit, so the gate is
      * MAIN_HAND_ONLY. Its source is its own key, so it ADDS to the held weapon's own crit chance (K2).
      */
-    CRIT_CHANCE;
+    CRIT_CHANCE,
+
+    /**
+     * ONE OF US (the seat's G1 and G2, 2026-11-30; Ben: "Piglins wont attack you unless provoked ... level 3 Gain Fire
+     * Resistance when near Piglins" with his amendment "Swap the Fire Resistance with the Piglin brutes"). The first
+     * ACCESSORY BEHAVIOUR ({@link #accessoryBehaviour()}): it runs while its accessory is worn and its enchant active, by
+     * level, and it has no curve and no stat. The rules per level are {@code core.accessory.OneOfUs}; the mechanism is
+     * paper's ({@code OneOfUsGuard}: a refused target START through the one TargetGuard, and the vanilla Fire Resistance
+     * effect). Accessory-only: its enchant file is {@code class: accessory}, which no roll pool ever offers
+     * ({@code EnchantRoll.normalPoolFor} returns nothing for an accessory, ruling A4).
+     */
+    ONE_OF_US(null, true);
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list
@@ -300,13 +311,13 @@ public enum EnchantEffect {
      * <ul>
      *   <li>{@code MAX_MANA}: QUALIFIES. Flat points; {@code AccessoryStat.MAX_MANA} is points; {@code ManaBank.contribution}
      *       is the identity. The one that declares it.</li>
-     *   <li>{@code MAX_HEALTH}: the same shape (points; {@code Growth.contribution} the identity), NOT DECLARED (CC'S CALL):
-     *       no enchant asks for it, and declaring it would route Growth's armor scan through the shared function too,
-     *       which no ruling covers.</li>
+     *   <li>{@code MAX_HEALTH}: DECLARED since the seat's G3 (2026-11-30, Growth on the Clump of Gold): points;
+     *       {@code Growth.contribution} the identity; Growth's armor scan now calls the one shared function.</li>
      *   <li>{@code MANA_REGEN}: DECLARED since the seat's M6 (2026-11-30). A DIFFERENT UNIT (the enchant is authored per
      *       five seconds, the accessory stat per second, the seat's C3), so it is carried through the one existing
      *       conversion, {@code ManaRegen.perSecondFromPerFiveSeconds}, inside the one shared function.</li>
-     *   <li>{@code HEALTH_REGEN}: the same different unit; NOT DECLARED (no ruling asks for it).</li>
+     *   <li>{@code HEALTH_REGEN}: DECLARED since the seat's G3 (Recovery on the Clump): the same different unit, through
+     *       {@code HealthRegen.perSecondFromPerFiveSeconds}, inside the one shared function.</li>
      *   <li>{@code CRIT_CHANCE}: read off the MAIN HAND only (MAIN_HAND_ONLY), in percent points where the accessory stat is
      *       a fraction: not a stat of the wearer.</li>
      *   <li>{@code DEFENSE}: composed INTO the piece's own Defense ({@code Protection.effectiveDefense}), not a wearer sum.</li>
@@ -318,12 +329,35 @@ public enum EnchantEffect {
      */
     private final io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat;
 
+    /**
+     * G1 (the seat, 2026-11-30): true for an effect that is an ACCESSORY BEHAVIOUR, something that runs while its
+     * accessory is worn and its enchant is active, by level ({@link #ONE_OF_US} alone). A declared property of the EFFECT,
+     * beside {@link #wearerStat}, never a list of ids. Such an effect is accessory-only: its enchant must be
+     * {@code class: accessory} ({@code EnchantDefinition}'s ACCESSORY_ONLY gate), which no roll pool offers.
+     */
+    private final boolean accessoryBehaviour;
+
     EnchantEffect() {
-        this(null);
+        this(null, false);
     }
 
     EnchantEffect(io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat) {
+        this(wearerStat, false);
+    }
+
+    EnchantEffect(io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat, boolean accessoryBehaviour) {
         this.wearerStat = wearerStat;
+        this.accessoryBehaviour = accessoryBehaviour;
+    }
+
+    /** G1: may this effect sit on an accessory as a BEHAVIOUR (and only there)? */
+    public boolean accessoryBehaviour() {
+        return accessoryBehaviour;
+    }
+
+    /** E2 and G1 together: may an enchant with this effect be declared by an accessory at all? */
+    public boolean onAccessory() {
+        return wearerStat != null || accessoryBehaviour;
     }
 
     /** The accessory stat this effect reaches when it sits on a WORN accessory, or null when it may not sit on one (E2). */

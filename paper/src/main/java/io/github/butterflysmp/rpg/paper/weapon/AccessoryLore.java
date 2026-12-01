@@ -51,6 +51,24 @@ public final class AccessoryLore {
             }
             // M7 (the seat, 2026-11-30): Mana Battery's line as armor shows it (ArmorItems.statLore), in the sheet's unit,
             // "Mana Regen: +3/5s", by armor's own formatter (ArmorLoreLines.manaBatteryValue).
+            // G3 (the seat, 2026-11-30): Growth and Recovery as armor shows them (ArmorItems.statLore): "Health: +N" and
+            // "Health Regen: +N/5s", by armor's own labels and formatter.
+            if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MAX_HEALTH) {
+                GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MAX_HEALTH_LABEL,
+                        io.github.butterflysmp.rpg.paper.hud.StatsBarText.HEALTH_COLOR);
+            }
+            if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.HEALTH_REGEN) {
+                GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.HEALTH_REGEN_LABEL,
+                        io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.recoveryValue(points),
+                        io.github.butterflysmp.rpg.paper.hud.StatsBarText.HEALTH_COLOR);
+            }
+            // G2 (amended): One of Us's lines for the level it is active at, in level order (core OneOfUs.lines), gold as
+            // a behaviour's name is. WORDING SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
+            if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.ONE_OF_US) {
+                for (String line : io.github.butterflysmp.rpg.core.accessory.OneOfUs.lines(active.level())) {
+                    base.add(GearLore.plain(line, NamedTextColor.GOLD));
+                }
+            }
             if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MANA_REGEN) {
                 GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MANA_REGEN_LABEL,
                         io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.manaBatteryValue(points),

@@ -247,6 +247,9 @@ public final class RpgPlugin extends JavaPlugin {
     private PopupEntityIds fakeEntityIds;
     private MiningService mining;
     private Accessories accessories;
+    /** One of Us and an ability hit's anger (the seat's G2, P1 to P3, 2026-11-30); built at enable. */
+    private io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard oneOfUs;
+    private io.github.butterflysmp.rpg.paper.adapter.AbilityAnger abilityAnger;
 
     @Override
     public void onEnable() {
@@ -816,8 +819,18 @@ public final class RpgPlugin extends JavaPlugin {
         this.mobDeath.bindCreditedKill(new io.github.butterflysmp.rpg.paper.souls.SoulKills(stats, adapters.summons(),
                 adapters.keys().summonOwner, souls, getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick));
 
-        adapters.targetGuard().bind(blinkTomes);
+        // ONE OF US (the seat's G2 as amended, G2a to G2f): a named rule of the ONE target guard (asked at the one listener,
+        // RpgListeners.onHiddenTarget), and the Fire Resistance pass the reconcile loop runs. Traced under /rpg mobtrace.
+        this.oneOfUs = new io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard(healthSystem::accessoryContributionsFor,
+                getLogger(), adapters.mobTrace(), Bukkit::getCurrentTick);
+        this.healthSystem.bindOneOfUs(oneOfUs);
+        adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs));
         adapters.attacks().bind(blinkTomes);
+        // AN ABILITY HIT'S PROVOCATION (the seat's P1 to P3): MobTargets.set tells it; the listeners and onDisable apply its
+        // pending clears. Traced under /rpg mobtrace.
+        this.abilityAnger = new io.github.butterflysmp.rpg.paper.adapter.AbilityAnger(scheduler, adapters.keys(), getLogger(),
+                adapters.mobTrace(), Bukkit::getCurrentTick);
+        adapters.provocation().bind(abilityAnger::record);
 
         // The vault rides the SAME storageIo, and that is the design rather than reuse for its own
         // sake. One serialised queue means a player's profile write and their vault write cannot
@@ -927,6 +940,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindVoidRule(worldDamage.voidShare(), voidHits);
         listeners.bindSmithing(smithing);   // the seat's brief, part g: the smithing table's upgrades
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
+        listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
         selfTest.bindVoidHits(voidHits);
         getServer().getPluginManager().registerEvents(listeners, this);
 
@@ -1262,6 +1276,9 @@ OLD
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAll(adapters);   // F2: every fused chunk at stop, cause=stop
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.PulseRemovals.endAll(adapters);   // Smolder, Z5: every pending pulse at stop
         if (adapters != null) io.github.butterflysmp.rpg.paper.summon.SummonRemovals.removeAll(adapters);   // 3b, D7: stop
+        // P3 (the seat, 2026-11-30): every pending clear of an ability hit's anger, applied before the worlds save (READ, the
+        // note above: MinecraftServer#stopServer disables plugins first). A memory written by the API has no expiry.
+        if (abilityAnger != null) abilityAnger.onDisable(Bukkit::getEntity);
         // THE MIRROR IS NEVER SAVED (2026-11-22): after the selftest's own restore, every online player's Nexus slot goes back
         // to the star before the server writes the inventories.
         if (adapters != null) {
