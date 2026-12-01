@@ -799,3 +799,55 @@ dead=false angry_at=none`** STILL; no ONEOFUS line names `40748b0f`.
   this gate summoned (`MOBSEED … source=rolled` 9, each with a `MOBREMOVE`), one per `kill`.
 - The 15 rows' `DONE ticks=` sum to **2663** (`grep "DONE ticks=" | grep -v setup`, summed), the setup's 48 more; the
   gate's estimate was the waits' 2322 alone, so the difference is each row's CLEAN and staging, as that estimate said.
+
+## THE SEAT'S RULING ON THE READINGS, 2026-11-30 (appended after the merge; nothing above was edited)
+
+The seat verified from origin: master `d762c4529124`; #373 `ec3fe844c984`, #374 `4794df0f6e20`, #375 `d32dbd29400c`, #376
+`243746bf366b`, #377 `d7a0522f7925` (the readings commit, +230 / -0 in this file only, on `d0d6eb03b772`); the readings
+head's tree `0300b4e35e15e5e5690aa6ba07f99de3d772ef42`; each head an ancestor of the next; 0 carriage returns; 0 words
+deleted by the readings commit.
+
+- **R0 PASS** ("R0 PASSED" sent before his join at 20:46:57; the control alone failed to parse). **DA1, MM1 to MM5 and CG1
+  to CG9 PASS on every named field; no row VOID; no `HURT` or `PLAYERHIT` line in the run.** Ben's one answer (CG6): "yes".
+  **CG8 (e), the step read from the jar, PASS on a real piglin.**
+- **The three points raised with the readings, none a failed reading, are ruled PROSE defects of a gate the seat approved
+  without catching:**
+  1. **MM5's prose names three `REGEN` readings where the scenario takes two** (both 0.200): the row is PASS.
+  2. **CG3 step 2's band 210..220 is narrower than the refresh rule allows (205..220)**; it read 219: PASS. **For the next
+     gate that reads this effect, the band is the rule's.**
+  3. **R0f's BEGIN and END bracket held no lines**, because the two `say` lines go out through chat and log after the
+     replies. The check itself was read whole (72 lines, the control alone failing): **R0f is PASS. OWED: make the bracket
+     real (a marker that logs in order) or drop the claim that it brackets; the seat will rule.**
+- **Ben's XP bar differing from the backup is his own play after the run** (eight purchases, 12194 points by `XpCurve`); the
+  run's own restore read exact. **Accepted.**
+
+## THE MERGE OF #373 TO #377, 2026-11-30
+
+Ben, verbatim: **"good to merge"**, with the seat's merge approval of the same day. Origin read before the first squash:
+master `d762c452`; original tips #373 `ec3fe844`, #374 `4794df0f`, #375 `d32dbd29`, #376 `243746bf`, #377 `d7a0522f`, all
+as the seat listed, recorded before the first squash. Bottom-up, each squash bound by `--match-head-commit`, each PR's checks
+read on that head immediately before (`build` COMPLETED SUCCESS, push and pull_request), each rebase `--onto` from the
+ORIGINAL tip with patch ids equal and the tree equal, each next PR retargeted to master before its base was deleted.
+
+| PR | squashed head | squash | check-absorbed.sh |
+|---|---|---|---|
+| #373 | `ec3fe844` (no rebase, tree `356ecdf4`) | `124061bf` | control PASS; ABSORBED at `124061bf` |
+| #374 | `986ad070` (from `4794df0f`, 2 commits, tree `584842d0`) | `deb029fd` | control PASS; ABSORBED at `deb029fd` |
+| #375 | `4e7c7d6d` (from `d32dbd29`, 1 commit, tree `635624fd`) | `dfc561a0` | control PASS; ABSORBED at `dfc561a0` |
+| #376 | `37b32b5e` (from `243746bf`, 1 commit, tree `35a74b50`) | `1de4cc7e` | control PASS; ABSORBED at `1de4cc7e` |
+| #377 | `f2c6fa8c` (from `d7a0522f`, 3 commits) | `6fcc2eb7` | control PASS; ABSORBED at `6fcc2eb7` |
+
+**`origin/master^{tree}` = `0300b4e35e15e5e5690aa6ba07f99de3d772ef42`, the readings head's tree.** #377's squash subject
+carries no "(NOT RUN)". No CI run was re-run. The five branches are deleted; `git ls-remote --heads origin` listed master
+alone. CI on master `6fcc2eb7`: `build` push, completed, success (run 46572703178). **Merge defects: none found**; every step went as written, and no STOP was raised.
+
+## OWED AFTER THE MERGE (the seat will brief; nothing here is built)
+
+1. R0f's bracket (above).
+2. Anger: an ability hit then a melee hit ending vanilla's newer anger early; a hit beside a brute (INFERRED);
+   unload-before-save unverified; anger passed to nearby adults on an ability hit (not built, OPEN FOR BEN).
+3. The deletion of the six dev accessories (`PLAN-dev-accessories.md` section 4: five questions for the seat).
+4. Unit-held only: relog, restart, death; a non-dev server's load line.
+5. From before: the one-tick hit gap; other homing weapons on a boot; real held fire; area reaches below the pad; summoner
+   SM8C's wolf kill; the setups' `distance=..64` mob sweeps; the Blink Tome under Chronos; souls kept through death, relog
+   and restart; a summon's kill row; the looks of Hunger and Thrash.
