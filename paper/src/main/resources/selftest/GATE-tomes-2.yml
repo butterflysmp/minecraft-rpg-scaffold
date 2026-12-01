@@ -1,0 +1,262 @@
+# GATE-tomes-2 (docs/gates/GATE-tomes-2.md): THE RE-READ of GATE-tomes (frozen) after the boot of 45b93314, the seat's brief
+# of 2026-12-01. Typed ALONE:  /rpg selftest tomes-2
+# SURVIVAL, on the pad, at night (18000), difficulty normal, no natural spawns. EVERY ROW STAGES ITSELF. ONE ASK (TB3R, at
+# its end). SAFETY 0.000: no row wounds him; TH6cR hurts him only by raising his level (no wound).
+#
+# R3, A TRIGGER THE ROW CONTROLS: no hostile mob exists near him until the step meant to trigger the blink, which SUMMONS
+# the trigger zombie (WITH its AI, unarmed, attack_damage 0, movement_speed 0) three blocks east of him and targets it at
+# him in the same tick. Before every trigger he is back at (20, 0), and the previous trigger is killed, so the next one is
+# always three blocks from him (mob_target's 16-block search, which fails loudly, never depends on where he landed).
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-8 -28 48 28 -3 1"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# TB3R (B2, re-read: GATE-tomes TB3 was VOID). Blink raised I -> II -> III at the table by clicks that name the CELL
+# ("Blink I", then "Blink II"). Worn at (20, 0) with no mob near: no blink. Three triggers, each summoned at its step, each
+# after the last blink ended and he is back at (20, 0): charges 2/3, 1/3, 0/3. A fourth trigger: refused (no charge). That
+# trigger killed, nothing near him: ONE charge back at 1200 from the first spend (charges=1/3), the SECOND at 2400
+# (charges=2/3), one at a time. A fifth trigger spends one: charges=1/3. Then the ask.
+TB3R:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom blink_tome"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Blink I"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Blink II"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - close: ""
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+  - cmd: "tp @s ~20 ~ ~"
+  - tell: "Watch: you will blink three times in a row, about eight seconds apart."
+  - accessory: "equip 0"
+  - wait: 40
+  - probe_invisibility: ""
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tr1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tr1
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 130
+  - cmd: "kill @e[tag=tr1,distance=..48]"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tr2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tr2
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 130
+  - cmd: "kill @e[tag=tr2,distance=..48]"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tr3","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tr3
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 130
+  - cmd: "kill @e[tag=tr3,distance=..48]"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tr4","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tr4
+  - wait: 20
+  - probe_target: tr4
+  - probe_invisibility: ""
+  - cmd: "kill @e[tag=tr4,distance=..48]"
+  - wait: 800
+  - probe_invisibility: ""
+  - wait: 1200
+  - probe_invisibility: ""
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tr5","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tr5
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 130
+  - cmd: "kill @e[tag=tr5,distance=..48]"
+  - ask: "1 3600 Did you blink three times in a row?"
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH6cR (T3, re-read: GATE-tomes TH6c was FAIL AS WRITTEN on its before= bound). Refund I alone: 240, ally 10, self 15. His
+# level is raised to 5 (100 of 120, no wound) AFTER the wolf's wound and its kill and in the equip's own tick, so the window
+# from the raise to the fire holds no settling kill: the bound on before= is computed from the row's own steps
+# (TomesGate2ArithmeticTest.th6cR_*), not estimated.
+TH6cR:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom healing_tome"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Refund"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw8","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw8,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw8,distance=..16]"
+  - probe_summon: "16"
+  - hold: healing_tome
+  - cmd: "rpg playerxp set @s 5 levels"
+  - accessory: "equip 0"
+  - wait: 250
+  - probe_summon: "16"
+  - probe_regen: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TB5R (B4, re-read with its mana read: GATE-tomes TB5's spend was NOT READ). As TB5, with the trigger summoned at its step
+# after the equip, and a probe_mana before and one tick after each press and around the move: 0 spent on the refused press
+# and on the move, 40 on the whistle, 80 on the accepted Smolder at G = F + (10, 0).
+TB5R:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Mage"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Q: "
+  - wait: 3
+  - click: "Smolder"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "mage fire"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - stone: ""
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb5r","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tb5r
+  - wait: 8
+  - probe_invisibility: ""
+  - hold: stone
+  - cmd: "rpg mana set 0"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - drop: selected
+  - wait: 1
+  - probe_mana: ""
+  - wait: 1
+  - probe_invisibility: ""
+  - hold: bone_whistle
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - wait: 1
+  - probe_invisibility: ""
+  - hold: stone
+  - cmd: "rpg mana refill"
+  - probe_mana: ""
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 1
+  - probe_invisibility: ""
+  - probe_mana: ""
+  - drop: selected
+  - wait: 1
+  - probe_mana: ""
+  - wait: 1
+  - probe_invisibility: ""
+  - wait: 110
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tb5r,distance=..48]"

@@ -397,9 +397,12 @@ final class SelfTestStaging {
                             + " <tag>' or 'pickup_read <tag>', got '" + arg + "'");
             case SATURATION -> saturationArg(arg) ? java.util.Optional.empty()
                     : java.util.Optional.of("saturation takes a number from 0 to 20, got '" + arg + "'");
-            case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE -> arg.isBlank() ? java.util.Optional.empty()
+            case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE, OLD_FORM, PROBE_ACCESSORIES -> arg.isBlank() ? java.util.Optional.empty()
                     : java.util.Optional.of(verb.name().toLowerCase(java.util.Locale.ROOT) + " takes nothing, got '"
                             + arg + "'");
+            case PREFLIGHT_VOID -> SelfTestVoid.parse(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("preflight_void takes '<east from> <south from> <east to> <south to> <dy from> <dy to>',"
+                            + " whole blocks within 64 (dy within 8), from <= to, got '" + arg + "'");
             case PREFLIGHT -> SelfTestPreflight.parse(arg).isPresent() ? java.util.Optional.empty()
                     : java.util.Optional.of("preflight takes '<east from> <south from> <east to> <south to>', whole"
                             + " blocks within 64, from <= to, got '" + arg + "'");

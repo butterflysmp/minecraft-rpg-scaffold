@@ -127,7 +127,48 @@ final class ScenarioLint {
          * {@code swing} with no {@code wait:} of at least 1 between reads before the cost: equal whether or not it was spent.
          * Applied to every gate but the ones it found when it was written ({@link #SWING_READ_RULE_PREDATES}, frozen).
          */
-        READ_IN_SWING_TICK
+        READ_IN_SWING_TICK,
+        /**
+         * R2 (the seat, 2026-12-01, after GATE-tomes TB3): a {@code click:} label that is a PREFIX of the name of an item the
+         * row put in the open menu itself ({@code shift_click: "bottom <id>"}, until a {@code close:}). {@code click:} matches
+         * by prefix, so the label can match the item before the cell it names. Not in {@link #lint}: it needs the items'
+         * names, which only content knows ({@link #clickLabels}). The run refuses the same click at run time
+         * ({@code SelfTestClick}), where the menu's real names are known.
+         */
+        CLICK_LABEL_PREFIX
+    }
+
+    /**
+     * R2's static half: for each row, the names of the items it put in the open menu with {@code shift_click: "bottom <id>"}
+     * (forgotten at a {@code close:}), and every {@code click:} label that is a prefix of one. {@code nameOf} gives an item's
+     * plain name from its id, or empty when it cannot be known statically; an unknown name is not judged.
+     */
+    static List<Finding> clickLabels(String gate, List<Scenario> scenarios,
+                                     java.util.function.Function<String, Optional<String>> nameOf) {
+        List<Finding> out = new ArrayList<>();
+        for (Scenario s : scenarios) {
+            Map<String, String> inMenu = new java.util.LinkedHashMap<>();
+            for (Scenario.Step st : s.steps()) {
+                switch (st.verb()) {
+                    case SHIFT_CLICK -> {
+                        if (st.arg().startsWith("bottom ")) {
+                            String id = st.arg().substring(7).trim();
+                            nameOf.apply(id).ifPresent(n -> inMenu.put(id, n));
+                        }
+                    }
+                    case CLOSE -> inMenu.clear();
+                    case CLICK -> inMenu.forEach((id, name) -> {
+                        if (name.startsWith(st.arg())) {
+                            out.add(new Finding(gate, s.row(), Rule.CLICK_LABEL_PREFIX, "click \"" + st.arg()
+                                    + "\" is a prefix of \"" + name + "\", which the row put in the menu (shift_click bottom "
+                                    + id + ")"));
+                        }
+                    });
+                    default -> { }
+                }
+            }
+        }
+        return List.copyOf(out);
     }
 
     /**

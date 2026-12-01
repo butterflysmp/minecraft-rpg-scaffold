@@ -203,3 +203,9 @@ gates:
 # enchants and Mana Battery on the necklace; the Clump of Gold and an ability hit's provocation); one ask (CG6's); typed
 # ALONE as /rpg selftest accessory-stack. docs/gates/GATE-accessory-stack.md.
   - accessory-stack
+# tomes (2026-12-01, feat/tomes-gate): the ONE gate for #379 (the Healing Tome reworked into enchants) and #380 (the
+# Blink Tome reworked into enchants, and F1). Typed ALONE as /rpg selftest tomes. docs/gates/GATE-tomes.md.
+  - tomes
+# tomes-2 (2026-12-01, feat/tomes-gate): the re-read of GATE-tomes after the boot of 45b93314 (TB3R, TH6cR, TB5R), the
+# seat's brief of 2026-12-01. Typed ALONE as /rpg selftest tomes-2. docs/gates/GATE-tomes-2.md.
+  - tomes-2

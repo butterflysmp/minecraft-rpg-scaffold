@@ -1,0 +1,801 @@
+# GATE-tomes (docs/gates/GATE-tomes.md): THE TOMES REWORKED INTO ENCHANTS, the Healing Tome (#379: TH1 to TH8) and the Blink
+# Tome (#380: TB1 to TB6), with F1 (an old-form tome's tooltip). The ONE gate branch of the stack, last. Typed as ONE command:
+#   /rpg selftest tomes
+# SURVIVAL. On the pad, at night (18000), difficulty normal, no natural spawns, each put back by the run's restore. EVERY ROW
+# STAGES ITSELF: his RPG level, an empty inventory and state, EMPTY ACCESSORY SLOTS, his class (mage), saturation 0, full
+# health, 40 ticks for the reconcile. ONE ASK (TH5).
+#
+# SAFETY 15.000 (the gate, S-1 to S-3): TH4's rpg damage 15 is the ONLY wound to him. TH5, TH6c and TH8 hurt him by RAISING
+# HIS MAX (his RPG level), which is no wound. Every zombie that hits the wolf is NoAI and hits it by selector. The Blink's
+# trigger zombies keep their AI (the brief) but have attack_damage 0 and movement_speed 0, carry no weapon, and stand 3
+# blocks from him: no reach (1.428, READ), and a reached hit would be priced at 0 (its seeded attack, 5 x 0, READ).
+#
+# THE LANDING (TomesGateArithmeticTest.landing_*): every blink row stands him at (20, 0) from the pad's stand with its
+# trigger three east, (23, 0). The setup's PREFLIGHT_VOID reads, at run time, that no column OUTSIDE the pad's footprint
+# within the box holds a solid block at any height a landing's floor could take (dy -3..1 from his feet); so at every range
+# the Blink can have (16 to 28) every spot it can choose is on the pad's interior floor, inside the PREFLIGHT's box.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-8 -28 48 28 -3 1"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# TH1 (T6, T8, F1): the Healing Tome's tooltip WHOLE at mint, twice, identical. An OLD-FORM tome carried: its old lore, then
+# /rpg refresh (the join's own GearRefresher), then the mint's. An OLD-FORM tome equipped: it pulses as Radiant Pulse I (its
+# PULSE start), the /gear menu shows the mint's tooltip at raw 10, and it comes off (shift-click) with the mint's tooltip.
+TH1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - dump: held
+  - clear_inventory: ""
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - dump: held
+  - old_form: ""
+  - dump: held
+  - cmd: "rpg refresh"
+  - wait: 2
+  - hold: healing_tome
+  - dump: held
+  - old_form: ""
+  - dump: held
+  - accessory: "equip 0"
+  - wait: 10
+  - probe_accessories: ""
+  - cmd: "gear"
+  - wait: 3
+  - dump: menu
+  - probe_accessories: ""
+  - shift_click: "top healing_tome"
+  - wait: 10
+  - close: ""
+  - wait: 2
+  - hold: healing_tome
+  - dump: held
+
+# TH2 (T5): nobody hurt. Worn at level 1, full health, nobody else near: one PULSE start, and NO PULSE fire over two steps.
+TH2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 500
+  - probe_regen: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH3 (T3, T4): level I, HIS SUMMON hurt. The wolf, wounded once by a NoAI zombie's priced hit (50 of its 100), healed by
+# exactly 10 at the next step; he, unhurt, gains nothing.
+TH3:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - probe_summon: "16"
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw,distance=..16]"
+  - probe_summon: "16"
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 250
+  - probe_summon: "16"
+  - probe_regen: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH4 (T3, T5): HE is hurt, the gate's ONE wound (rpg damage 15, priced), after the clock starts: at the next step he is
+# healed exactly 10.
+TH4:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - cmd: "rpg damage 15"
+  - probe_regen: ""
+  - wait: 245
+  - probe_regen: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH5 (T7, T3, T4, T8): AT THE TABLE, four columns; each raised or unlocked and raised by its own click at the existing
+# prices; then ALL AT III worn: interval 180, ally 45, self 60. His wolf (wounded to 50) gains 45; he (hurt by a max raise
+# to 140, no wound) is filled; two consecutive pulses 180 apart. THE ONE ASK.
+TH5:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom healing_tome"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Radiant Pulse"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Radiant Pulse"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Pulsar"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Pulsar"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Pulsar"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Overflow"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Overflow"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Overflow"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Refund"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Refund"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Refund"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp query @s levels"
+  - close: ""
+  - wait: 2
+  - hold: healing_tome
+  - dump: held
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg playerxp set @s 9 levels"
+  - wait: 10
+  - probe_regen: ""
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw5","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw5,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw5,distance=..16]"
+  - probe_summon: "16"
+  - tell: "Watch yourself and your wolf: within 9 seconds a pulse of light heals you both."
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 370
+  - probe_summon: "16"
+  - probe_regen: ""
+  - ask: "1 3600 Did you see the pulse heal you and your wolf?"
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH6a (T3): PULSAR I alone moves only the interval: 220, ally 10, self 10; two fires 220 apart on the wolf.
+TH6a:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom healing_tome"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Pulsar"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw6","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw6,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw6,distance=..16]"
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 450
+  - probe_summon: "16"
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH6b (T3): OVERFLOW I alone moves both heals: 240, ally 15, self 15; the wolf gains 15.
+TH6b:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom healing_tome"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Overflow"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw7","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw7,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw7,distance=..16]"
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 250
+  - probe_summon: "16"
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH6c (T3): REFUND I alone moves only his: 240, ally 10, self 15. He is hurt by a max raise (level 5: 100 of 120, no
+# wound) and gains 15; the wolf gains 10.
+TH6c:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom healing_tome"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Refund"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "rpg heal 1000000"
+  - wait: 10
+  - cmd: "rpg playerxp set @s 5 levels"
+  - wait: 10
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw8","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw8,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw8,distance=..16]"
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 250
+  - probe_summon: "16"
+  - probe_regen: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# TH7 (T4): a frozen zombie and a cow, each hurt, three blocks from him: never healed. He is full and has no summon, so no
+# PULSE fire; each mob's custom health after equals its control pair before.
+TH7:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tz7","selftest"]}'
+  - cmd: 'summon cow ~0 ~ ~3 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["tc7","selftest"]}'
+  - wait: 10
+  - cmd: "damage @e[tag=tz7,distance=..8,limit=1] 4 minecraft:generic"
+  - cmd: "damage @e[tag=tc7,distance=..8,limit=1] 2 minecraft:generic"
+  - wait: 10
+  - probe: "tz7 8"
+  - probe: "tc7 8"
+  - wait: 20
+  - probe: "tz7 8"
+  - probe: "tc7 8"
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 500
+  - probe: "tz7 8"
+  - probe: "tc7 8"
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tz7,distance=..16]"
+  - cmd: "kill @e[tag=tc7,distance=..16]"
+
+# TH8 (T5): taken off before its first step: PULSE stop reason=inactive, and no PULSE fire after, though he is hurt (a max
+# raise, level 5: no wound).
+TH8:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "rpg playerxp set @s 5 levels"
+  - wait: 10
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 100
+  - accessory: "clear"
+  - wait: 300
+  - probe_regen: ""
+  - clear_state: ""
+
+# TB1 (B7, B8, F1): the Blink Tome's tooltip WHOLE at mint, twice, identical; an OLD-FORM tome carried, refreshed; an
+# OLD-FORM tome equipped (its BLINK START: it blinks as Blink I), shown in /gear at raw 10 and taken off, with the mint's.
+TB1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+  - clear_inventory: ""
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+  - old_form: ""
+  - dump: held
+  - cmd: "rpg refresh"
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+  - old_form: ""
+  - dump: held
+  - accessory: "equip 0"
+  - wait: 10
+  - probe_accessories: ""
+  - cmd: "gear"
+  - wait: 3
+  - dump: menu
+  - probe_accessories: ""
+  - shift_click: "top blink_tome"
+  - wait: 10
+  - close: ""
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+
+# TB2 (B2, B3, B6's unchanged half): LEVEL I. A zombie WITH its AI three east, targeting him: ONE blink (charges=0/1,
+# range=16, invisibility=120, its effect read), the zombie forgot him. Back at the stand inside 1200 ticks, targeted again:
+# NO blink. At 1200 after the first, BLINK recharge charges=1/1, and the next check blinks again (charges=0/1).
+TB2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: 'summon zombie ~23 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - mob_target: tb2
+  - wait: 8
+  - probe_invisibility: ""
+  - probe_target: tb2
+  - wait: 130
+  - probe_invisibility: ""
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - wait: 2
+  - mob_target: tb2
+  - wait: 20
+  - probe_target: tb2
+  - wait: 1060
+  - probe_invisibility: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tb2,distance=..48]"
+
+# TB3 (B2): LEVEL III, three charges. Three blinks without a recharge (2/3, 1/3, 0/3), each after the last one's state ended;
+# a fourth trigger held; then ONE charge back at 1200 after the first (charges=1/3), not three, and one more blink (0/3).
+TB3:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom blink_tome"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Blink"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Blink"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: 'summon zombie ~23 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb3","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - cmd: "tp @s ~20 ~ ~"
+  - hold: blink_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - mob_target: tb3
+  - wait: 130
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - wait: 2
+  - mob_target: tb3
+  - wait: 130
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - wait: 2
+  - mob_target: tb3
+  - wait: 130
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - wait: 2
+  - mob_target: tb3
+  - wait: 20
+  - probe_target: tb3
+  - wait: 800
+  - probe_invisibility: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tb3,distance=..48]"
+
+# TB4 (B3): MIRAGE III and DISPLACEMENT III, Blink at I: invisibility 240 (its effect read), and the BLINK line's range 28,
+# its to= on the pad's interior floor.
+TB4:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom blink_tome"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mirage"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mirage"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Mirage"
+  - wait: 2
+  - cmd: "xp set @s 16 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Displacement"
+  - wait: 2
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Displacement"
+  - wait: 2
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Displacement"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+  - cmd: 'summon zombie ~23 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb4","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - cmd: "tp @s ~20 ~ ~"
+  - hold: blink_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - mob_target: tb4
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 240
+  - probe_invisibility: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tb4,distance=..48]"
+
+# TB5 (B4): WHILE BLINKED, a REFUSED stone cast (no mana) does not end it; the summon whistle (accepted) does not; an
+# ACCEPTED stone cast (Smolder, his Q) ends it in the cast's own tick. His cell is staged mage fire, Smolder on Q, through the
+# Build screen (as GATE-smolder-3 SM8); the run restores his builds. The refused press and the whistle are pressed where the
+# blink landed him (neither has an area reach). THE SEAT'S D1: the accepted press is made at G = F + (10, 0), where
+# GATE-smolder-3 casts (its rings reach x -2..22, z -12..12, inside the preflight and the interior): the run's return to F,
+# then a command teleport to G with his view set, then an invisibility read (a teleport is not a cast), then the press.
+# The wait of 110 after it outlasts the last front (4 pulses 30 apart, 15 of travel: 105 ticks) before anything moves him.
+TB5:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Mage"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Q: "
+  - wait: 3
+  - click: "Smolder"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "mage fire"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: 'summon zombie ~23 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb5","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - stone: ""
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - mob_target: tb5
+  - wait: 8
+  - probe_invisibility: ""
+  - hold: stone
+  - cmd: "rpg mana set 0"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 2
+  - probe_invisibility: ""
+  - hold: bone_whistle
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - probe_invisibility: ""
+  - hold: stone
+  - cmd: "rpg mana refill"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 1
+  - probe_invisibility: ""
+  - drop: selected
+  - wait: 2
+  - probe_invisibility: ""
+  - wait: 110
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tb5,distance=..48]"
+
+# TB6 (B6, unchanged): a hostile zombie three east that is NOT targeting him (NoAI: it holds no target) blinks nothing over
+# 40 ticks; the same zombie staged as targeting him blinks him, and forgets him.
+TB6:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: 'summon zombie ~23 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb6","selftest"]}'
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - accessory: "equip 0"
+  - wait: 40
+  - probe_target: tb6
+  - probe_invisibility: ""
+  - mob_target: tb6
+  - wait: 8
+  - probe_target: tb6
+  - probe_invisibility: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+  - cmd: "kill @e[tag=tb6,distance=..48]"
