@@ -611,13 +611,6 @@
    "" color=- O=. B=. S=. U=. I=F
    "Rare Accessory" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
--- healing_tome
-   "Radiant Pulse" color=#FFAA00 O=. B=. S=. U=. I=F
-   "Every 4s, heals hurt players within 8 blocks" color=#AAAAAA O=. B=. S=. U=. I=F
-   "for 1 health per your level" color=#AAAAAA O=. B=. S=. U=. I=F
-   "Mage class accessory" color=#AAAAAA O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
-   "Rare Accessory" color=#5555FF O=. B=. S=. U=. I=F
 -- keen_charm
    "+5% Crit Chance" color=#55FF55 O=. B=. S=. U=. I=F
    "Universal accessory" color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1269,4 +1262,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 158 renderings ===
+=== 157 renderings ===

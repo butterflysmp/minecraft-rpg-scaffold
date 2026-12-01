@@ -795,11 +795,12 @@ public final class RpgPlugin extends JavaPlugin {
         this.healthSystem.bindAccessories(accessories, profiles);
         // And the current cell's fragments (slice 4), read through the same Stones the stone casts from.
         this.healthSystem.bindFragments(adapters.stones());
-        // THE HEALING PULSE (the Healing Tome, 2026-11-26): one clock per wearer, started and stopped by the reconcile pass's
-        // own accessory reading, and re-checked at each pulse through the same function. Traced under /rpg mobtrace.
-        this.healthSystem.bindTomePulses(new io.github.butterflysmp.rpg.paper.accessory.TomePulses(scheduler, stats, profiles,
-                adapters.keys(), getLogger(), adapters.mobTrace(), Bukkit::getCurrentTick,
-                healthSystem::accessoryContributionsFor));
+        // RADIANT PULSE (the Healing Tome's, an enchant since 2026-12-01): one clock per wearer, started and stopped by the
+        // reconcile pass's own accessory reading, and re-checked at each pulse through the same function. It reads the
+        // enchants as loaded now, and the summon store to know a summon. Traced under /rpg mobtrace.
+        this.healthSystem.bindTomePulses(new io.github.butterflysmp.rpg.paper.accessory.TomePulses(scheduler, stats,
+                adapters.summons(), id -> this.adapters.enchants().find(id), getLogger(), adapters.mobTrace(),
+                Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor));
         // THE BLINK (the Blink Tome, 2026-11-26): one check clock per wearer, started and stopped by the same reading; its
         // state is the engine's (adapters.blinked()), and it is the guard every target choice asks and the sink every attack
         // tells. Traced under /rpg mobtrace. The random source is the server's own, unseeded.

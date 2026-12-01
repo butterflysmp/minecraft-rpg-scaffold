@@ -59,10 +59,10 @@ class AccessoryContributionsTest {
      */
     @Test
     void aBehaviourIsActiveExactlyWhenItsAccessoryContributes() {
-        AccessoryDefinition tome = AccessoryFixtures.healingTome();
+        AccessoryDefinition tome = AccessoryFixtures.blinkTome();
         AccessoryContributions mage = AccessoryContributions.of(slots(tome, ward, null, null), "mage");
-        assertEquals(List.of(new AccessoryContributions.ActiveBehaviour(0, "healing_tome",
-                AccessoryFixtures.radiantPulse())), mage.behaviours());
+        assertEquals(List.of(new AccessoryContributions.ActiveBehaviour(0, "blink_tome",
+                AccessoryFixtures.blink())), mage.behaviours());
         assertTrue(mage.byStat().values().stream().noneMatch(m -> m.containsKey("accessory:0")),
                 "the tome grants no stat");
         for (String profile : Arrays.asList("ranger", "melee", "none", null, "Mage")) {
@@ -168,5 +168,30 @@ class AccessoryContributionsTest {
         assertEquals(Map.of("accessory:0", 3.0), ClassDamageModifiers.matching(WeaponClass.RANGER, merged));
         assertEquals(Map.of("HEAD", 2.0), ClassDamageModifiers.matching(WeaponClass.MAGE, merged));
         assertEquals(Map.of(), ClassDamageModifiers.matching(null, merged), "an empty hand gets nothing");
+    }
+
+    /**
+     * T2 (the seat, 2026-12-01): the pulse reads Radiant Pulse and its modifiers FROM THE SAME WORN ITEM. Each contributing
+     * slot's own levels by enchant id, in column order, by the same gate as a modifier; never merged across slots.
+     */
+    @Test
+    void t2_eachContributingItemCarriesItsOwnBehaviourLevels() {
+        AccessoryDefinition tome = AccessoryFixtures.healingTome();
+        java.util.LinkedHashMap<String, Integer> tomeLevels = new java.util.LinkedHashMap<>();
+        tomeLevels.put("radiant_pulse", 2);
+        tomeLevels.put("pulsar", 1);
+        List<Map<String, Integer>> ids = List.of(tomeLevels, Map.of(), Map.of(), Map.of());
+        List<Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer>> none = List.of(Map.of(), Map.of(), Map.of(), Map.of());
+        List<Map<AccessoryStat, Double>> noStats = List.of(Map.of(), Map.of(), Map.of(), Map.of());
+        AccessoryContributions mage = AccessoryContributions.of(slots(tome, ward, null, null), "mage", noStats, none, ids);
+        assertEquals(List.of(new AccessoryContributions.EnchantedSlot(0, "healing_tome", tomeLevels)), mage.enchantedSlots());
+        assertEquals(List.of("radiant_pulse", "pulsar"), List.copyOf(mage.enchantedSlots().get(0).levelsById().keySet()),
+                "column order kept");
+        assertTrue(AccessoryContributions.of(slots(tome, ward, null, null), "ranger", noStats, none, ids)
+                .enchantedSlots().isEmpty(), "a class item on the wrong class: nothing");
+        assertTrue(AccessoryContributions.of(slots(null, tome, null, null), "mage", noStats, none,
+                List.of(Map.of(), tomeLevels, Map.of(), Map.of())).enchantedSlots().isEmpty(), "a class item in a universal slot");
+        assertTrue(AccessoryContributions.NONE.enchantedSlots().isEmpty());
+        // Mutation: add the EnchantedSlot before the contributes() check -> the ranger row reddens.
     }
 }

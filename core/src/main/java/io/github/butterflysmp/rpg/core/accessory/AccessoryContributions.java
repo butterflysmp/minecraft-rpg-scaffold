@@ -43,7 +43,12 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
                                      // G1 (the seat, 2026-11-30): each ACCESSORY-BEHAVIOUR enchant (One of Us) active on a
                                      // CONTRIBUTING slot, at the highest level any such slot holds it (the max rule
                                      // EnchantState.effective keeps: a duplicate is never a gain). Read by OneOfUsGuard.
-                                     Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer> enchantBehaviours) {
+                                     Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer> enchantBehaviours,
+                                     // T2 (the seat, 2026-12-01): each CONTRIBUTING slot whose item carries an active
+                                     // accessory-behaviour enchant, with ITS OWN levels by enchant id, so a behaviour and its
+                                     // modifiers are read from the SAME worn item (never the max across slots). Read by
+                                     // TomePulses.
+                                     List<EnchantedSlot> enchantedSlots) {
 
     /**
      * A behaviour that is ACTIVE this pass (the seat's H3): its accessory is in {@code slot} and contributes by the same
@@ -51,6 +56,23 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
      * of the slot.
      */
     public record ActiveBehaviour(int slot, String accessoryId, AccessoryBehaviour behaviour) {}
+
+    /**
+     * One contributing slot's active accessory-behaviour enchants (T2): the slot, its accessory's id, and each such enchant's
+     * level on THAT item, by enchant id, in column order.
+     */
+    public record EnchantedSlot(int slot, String accessoryId, Map<String, Integer> levelsById) {
+        public EnchantedSlot {
+            levelsById = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(levelsById));
+        }
+    }
+
+    /** Every caller before T2: no per-item reading. */
+    public AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat, Map<String, ClassGrant> classGrants,
+                                  List<ActiveBehaviour> behaviours,
+                                  Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer> enchantBehaviours) {
+        this(byStat, classGrants, behaviours, enchantBehaviours, List.of());
+    }
 
     /** Every caller before behaviours existed: no behaviour active. */
     public AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byStat, Map<String, ClassGrant> classGrants) {
@@ -77,6 +99,7 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
         classGrants = Map.copyOf(classGrants);
         behaviours = List.copyOf(behaviours);
         enchantBehaviours = Map.copyOf(enchantBehaviours);
+        enchantedSlots = List.copyOf(enchantedSlots);
     }
 
     /** G1: the level an accessory-behaviour enchant is active at on a contributing slot, or 0 when none is. */
@@ -127,6 +150,24 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
     public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass,
                                             List<Map<AccessoryStat, Double>> enchantStats,
                                             List<Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer>> enchantBehaviours) {
+        return of(slots, profileClass, enchantStats, enchantBehaviours,
+                java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
+    }
+
+    /**
+     * The five-argument form (T2, 2026-12-01): {@code enchantIds.get(slot)} is that slot's active accessory-behaviour
+     * enchants by ID, with their levels on that item, in column order ({@code Accessories.WornEnchants.behaviourIds}); a
+     * contributing slot with any becomes one {@link EnchantedSlot}, by the SAME gate as a modifier.
+     */
+    public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass,
+                                            List<Map<AccessoryStat, Double>> enchantStats,
+                                            List<Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer>> enchantBehaviours,
+                                            List<Map<String, Integer>> enchantIds) {
+        if (enchantIds.size() != AccessorySlots.COUNT) {
+            throw new IllegalArgumentException("expected " + AccessorySlots.COUNT + " enchant id entries, got "
+                    + enchantIds.size());
+        }
+        List<EnchantedSlot> slotsWithBehaviours = new java.util.ArrayList<>();
         if (enchantBehaviours.size() != AccessorySlots.COUNT) {
             throw new IllegalArgumentException("expected " + AccessorySlots.COUNT
                     + " enchant behaviour entries, got " + enchantBehaviours.size());
@@ -163,6 +204,8 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
             }
             Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer> slotBehaviours = enchantBehaviours.get(slot);
             if (slotBehaviours != null) slotBehaviours.forEach((e, l) -> { if (l != null && l >= 1) levels.merge(e, l, Math::max); });
+            Map<String, Integer> ids = enchantIds.get(slot);
+            if (ids != null && !ids.isEmpty()) slotsWithBehaviours.add(new EnchantedSlot(slot, accessory.id(), ids));
             Map<AccessoryStat, Double> enchanted = enchantStats.get(slot);
             if (enchanted != null) {
                 for (Map.Entry<AccessoryStat, Double> e : enchanted.entrySet()) {
@@ -172,7 +215,7 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
                 }
             }
         }
-        return new AccessoryContributions(byStat, grants, behaviours, levels);
+        return new AccessoryContributions(byStat, grants, behaviours, levels, slotsWithBehaviours);
     }
 
     /**

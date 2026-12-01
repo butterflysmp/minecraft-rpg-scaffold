@@ -111,8 +111,12 @@ class AccessoryLoaderTest {
         assertEquals(AccessoryType.TOME, tome.type());
         assertEquals(Map.of(), tome.modifiers(), "Ben: it's only the healing pulse");
         assertEquals(List.of(), tome.flavor());
-        assertEquals(new AccessoryBehaviour.HealingPulse("Radiant Pulse", 1.0, 80, 8.0, AccessoryBehaviour.Targets.PLAYERS,
-                "happy_villager", 6, "heart", "block.amethyst_block.chime"), tome.behaviour());
+        // 2026-12-01 (the seat's T6): no behaviour block; Radiant Pulse and its three modifiers are its enchants.
+        assertEquals(null, tome.behaviour());
+        assertEquals(List.of(new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("radiant_pulse", 1),
+                new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("pulsar", 0),
+                new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("overflow", 0),
+                new io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant("refund", 0)), tome.enchants());
 
         // THE BLINK TOME, every field Ben ruled (2026-11-26) and the seat's placeholders (the feedback), from the shipped file.
         AccessoryDefinition blink = registry.find("blink_tome").orElseThrow(() -> new AssertionError("the blink tome did not load"));
@@ -202,22 +206,21 @@ class AccessoryLoaderTest {
     }
 
     private static final String TOME = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: class\nclass: mage\ntype: tome\n";
-    private static final String PULSE = "behaviour:\n  type: healing_pulse\n  name: \"P\"\n  heal_per_level: 1\n"
-            + "  interval_ticks: 80\n  radius: 8\n  targets: players\n";
 
-    /** H1: a behaviour and no modifiers loads; neither is refused; a malformed behaviour refuses the file by name. */
+    /**
+     * H1: a behaviour and no modifiers loads; neither is refused; a malformed behaviour refuses the file by name. On the
+     * Blink since 2026-12-01: {@code healing_pulse} was deleted with the Healing Tome's rework (the seat's T6), and a file
+     * still naming it is refused as an unknown type. The Blink's own field refusals are the next test's.
+     */
     @Test
     void aBehaviourBlockLoads_andItsRefusalsAreNamed() throws IOException {
-        assertTrue(load("t1", TOME + PULSE).find("t1").isPresent(), "warnings: " + warnings);
+        assertTrue(load("t1", TOME + BLINK).find("t1").isPresent(), "warnings: " + warnings);
         assertRefused(load("t2", TOME), "t2", "no modifiers");
-        assertRefused(load("t3", TOME + PULSE.replace("healing_pulse", "fireworks")), "t3", "unknown behaviour type");
-        assertRefused(load("t4", TOME + PULSE.replace("  radius: 8\n", "")), "t4", "radius");
-        assertRefused(load("t5", TOME + PULSE.replace("players", "mobs")), "t5", "targets");
-        assertRefused(load("t6", TOME + PULSE.replace("interval_ticks: 80", "interval_ticks: 0")), "t6", "interval_ticks");
-        assertRefused(load("t7", TOME + PULSE + "  particle: not_a_particle\n  particle_count: 3\n"), "t7", "particle");
-        assertRefused(load("t8", TOME + PULSE.replace("heal_per_level: 1", "heal_per_level: lots")), "t8", "not a number");
+        assertRefused(load("t3", TOME + BLINK.replace("type: blink", "type: fireworks")), "t3", "unknown behaviour type");
+        assertRefused(load("t9", TOME + "behaviour:\n  type: healing_pulse\n  name: \"P\"\n  heal_per_level: 1\n"
+                + "  interval_ticks: 80\n  radius: 8\n  targets: players\n"), "t9", "unknown behaviour type 'healing_pulse'");
         // A behaviour beside modifiers loads too: the two are independent.
-        assertTrue(load("t10", TOME + PULSE + "modifiers:\n  max_mana: 5\n").find("t10").isPresent(),
+        assertTrue(load("t10", TOME + BLINK + "modifiers:\n  max_mana: 5\n").find("t10").isPresent(),
                 "warnings: " + warnings);
         // Mutation: make parseBehaviour return null -> t1 reddens ("no modifiers").
     }
@@ -238,7 +241,7 @@ class AccessoryLoaderTest {
         assertRefused(load("b5", TOME + BLINK.replace("cooldown_ticks: 1200", "cooldown_ticks: -1")), "b5", "cooldown_ticks");
         assertRefused(load("b6", TOME + BLINK + "  particle: not_a_particle\n  particle_count: 3\n"), "b6", "particle");
         assertRefused(load("b7", TOME + BLINK.replace("clear_radius: 5", "clear_radius: near")), "b7", "not a number");
-        assertRefused(load("b8", TOME + BLINK.replace("type: blink", "type: teleport")), "b8", "healing_pulse or blink");
+        assertRefused(load("b8", TOME + BLINK.replace("type: blink", "type: teleport")), "b8", "expected blink");
         // Mutation: make parseBehaviour ignore "blink" -> b1 reddens.
     }
 

@@ -127,6 +127,8 @@ public final class BehaviourHits {
                 case EnchantBehaviour.ScorchBoost ignored -> { }
                 // Cluster Bombs acts on the PRESS (CastExecutor.launchCluster), never on a hit; its blasts are hits.
                 case EnchantBehaviour.ClusterBombs ignored -> { }
+                // Radiant Pulse is an ACCESSORY behaviour (TomePulses' clock), never on a weapon, never a hit.
+                case EnchantBehaviour.RadiantPulse ignored -> { }
             }
         }
     }

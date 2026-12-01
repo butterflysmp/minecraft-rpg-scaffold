@@ -155,6 +155,32 @@ public final class AccessoryLoader {
                         + " (EnchantEffect.accessoryBehaviour, G1) may");
             }
         }
+        // T2 (the seat, 2026-12-01): a MODIFIER (EnchantEffect.modifies) does nothing by itself, so the accessory must declare
+        // an enchant with the effect it modifies. Read off the effect, never a list of ids.
+        java.util.Set<io.github.butterflysmp.rpg.core.enchant.EnchantEffect> declaredEffects =
+                java.util.EnumSet.noneOf(io.github.butterflysmp.rpg.core.enchant.EnchantEffect.class);
+        for (io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant declared : out) {
+            declaredEffects.add(enchants.apply(declared.enchantId()).orElseThrow().effect());
+        }
+        for (io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant declared : out) {
+            io.github.butterflysmp.rpg.core.enchant.EnchantEffect effect = enchants.apply(declared.enchantId()).orElseThrow().effect();
+            if (effect.modifies() != null && !declaredEffects.contains(effect.modifies())) {
+                String behaviour = effect.modifies().name().toLowerCase(java.util.Locale.ROOT);
+                throw new IllegalArgumentException("accessory '" + id + "' declares enchant '" + declared.enchantId()
+                        + "', which modifies " + behaviour + ", but no enchant with effect " + behaviour
+                        + "; a modifier does nothing by itself");
+            }
+        }
+        // T3: every column at its top level must still give a pulse of 1 tick or more (refused, never floored).
+        java.util.Map<String, Integer> top = new java.util.LinkedHashMap<>();
+        for (io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant declared : out) {
+            top.put(declared.enchantId(), enchants.apply(declared.enchantId()).orElseThrow().maxLevel());
+        }
+        try {
+            io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.of(top, enchants);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("accessory '" + id + "' at every column's top level: " + ex.getMessage());
+        }
         return out;
     }
 
@@ -291,21 +317,9 @@ public final class AccessoryLoader {
 
     /**
      * The optional {@code behaviour:} block (the seat's H1, 2026-11-26): ONE behaviour, its type and parameters. Absent is
-     * null. A malformed block refuses the file by name, as a bad modifier does.
-     *
-     * <pre>
-     * behaviour:
-     *   type: healing_pulse
-     *   name: "Radiant Pulse"
-     *   heal_per_level: 1
-     *   interval_ticks: 80
-     *   radius: 8
-     *   targets: players
-     *   particle: happy_villager    # optional feedback, each may be omitted
-     *   particle_count: 6
-     *   heart_particle: heart
-     *   sound: block.amethyst_block.chime
-     * </pre>
+     * null. A malformed block refuses the file by name, as a bad modifier does. One type since 2026-12-01: {@code blink}
+     * ({@link #parseBlink}). {@code healing_pulse} was deleted when the Healing Tome's Radiant Pulse became an enchant
+     * (the seat's T6), and a file still naming it is refused as an unknown type.
      */
     static AccessoryBehaviour parseBehaviour(String id, ConfigurationSection s) {
         ConfigurationSection b = s.getConfigurationSection("behaviour");
@@ -313,30 +327,8 @@ public final class AccessoryLoader {
         String typeToken = b.getString("type");
         String type = typeToken == null ? "" : typeToken.trim().toLowerCase(java.util.Locale.ROOT);
         if (type.equals("blink")) return parseBlink(id, b);
-        if (!"healing_pulse".equals(type)) {
-            throw new IllegalArgumentException("accessory '" + id + "' has unknown behaviour type '" + typeToken
-                    + "'; expected healing_pulse or blink");
-        }
-        String targetsToken = b.getString("targets");
-        AccessoryBehaviour.Targets targets = AccessoryBehaviour.Targets.fromName(targetsToken);
-        if (targets == null) {
-            throw new IllegalArgumentException("accessory '" + id + "' healing_pulse has targets '" + targetsToken
-                    + "'; expected players");
-        }
-        String particle = b.getString("particle");
-        String heart = b.getString("heart_particle");
-        for (String p : new String[] {particle, heart}) {
-            if (p != null && !p.isBlank() && !isParticle(p)) {
-                throw new IllegalArgumentException("accessory '" + id + "' healing_pulse has unknown particle '" + p + "'");
-            }
-        }
-        try {
-            return new AccessoryBehaviour.HealingPulse(b.getString("name"),
-                    number(id, b, "heal_per_level"), (int) number(id, b, "interval_ticks"), number(id, b, "radius"),
-                    targets, particle, b.getInt("particle_count", 0), heart, b.getString("sound"));
-        } catch (IllegalArgumentException ex) {
-            throw new IllegalArgumentException("accessory '" + id + "': " + ex.getMessage());
-        }
+        throw new IllegalArgumentException("accessory '" + id + "' has unknown behaviour type '" + typeToken
+                + "'; expected blink");
     }
 
     /**
@@ -381,10 +373,6 @@ public final class AccessoryLoader {
         return b.getInt(key);
     }
 
-    private static double number(String id, ConfigurationSection b, String key) {
-        return number(id, b, "healing_pulse", key);
-    }
-
     private static double number(String id, ConfigurationSection b, String type, String key) {
         if (!b.isDouble(key) && !b.isInt(key)) {
             throw new IllegalArgumentException("accessory '" + id + "' " + type + " " + key + " is not a number: "
@@ -394,7 +382,7 @@ public final class AccessoryLoader {
     }
 
     /** A Bukkit particle by its name, as {@code MobLoader} resolves one. */
-    private static boolean isParticle(String name) {
+    static boolean isParticle(String name) {
         try {
             org.bukkit.Particle.valueOf(name.trim().toUpperCase(java.util.Locale.ROOT));
             return true;

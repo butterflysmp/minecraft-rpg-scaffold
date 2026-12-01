@@ -325,7 +325,7 @@ public final class PlayerHealthSystem implements HealthListener {
             AccessoryContributions fromAccessories = accessoryContributions(id);
             // THE HEALING PULSE (the seat's H3): its clock starts and stops on THIS reading's active behaviours, never a
             // second reading of the slot. Null until bound, which is the same "nothing active" an unloaded store gives.
-            if (tomePulses != null) tomePulses.reconcile(player, fromAccessories.behaviours());
+            if (tomePulses != null) tomePulses.reconcile(player, fromAccessories.enchantedSlots());
             // THE BLINK (K1): its check clock starts and stops on the SAME reading, never a second reading of the slot.
             if (blinkTomes != null) blinkTomes.reconcile(player, fromAccessories.behaviours());
             if (oneOfUs != null) oneOfUs.reconcileFire(player,

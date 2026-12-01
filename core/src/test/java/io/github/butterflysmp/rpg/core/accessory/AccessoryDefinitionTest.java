@@ -119,8 +119,7 @@ class AccessoryDefinitionTest {
     /** H1: an accessory with a behaviour and no modifiers LOADS; with neither it is still refused. */
     @Test
     void noModifiersLoadsOnlyWithABehaviour() {
-        AccessoryBehaviour pulse = new AccessoryBehaviour.HealingPulse("Radiant Pulse", 1.0, 80, 8.0,
-                AccessoryBehaviour.Targets.PLAYERS, null, 0, null, null);
+        AccessoryBehaviour pulse = AccessoryFixtures.blink();
         AccessoryDefinition tome = new AccessoryDefinition("t", "T", Rarity.RARE, "book", AccessorySlotKind.CLASS,
                 WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), pulse);
         assertTrue(tome.modifiers().isEmpty());

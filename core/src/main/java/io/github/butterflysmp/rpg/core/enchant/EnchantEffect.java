@@ -302,7 +302,25 @@ public enum EnchantEffect {
      * effect). Accessory-only: its enchant file is {@code class: accessory}, which no roll pool ever offers
      * ({@code EnchantRoll.normalPoolFor} returns nothing for an accessory, ruling A4).
      */
-    ONE_OF_US(null, true);
+    ONE_OF_US(null, true),
+
+    /**
+     * RADIANT PULSE (the seat's T1 and T2, 2026-12-01; Ben: "Heals 10/20/30 HP to each ally in an 8 Block Radius every
+     * 12s"): the Healing Tome's first column, an ACCESSORY BEHAVIOUR as {@link #ONE_OF_US} is. Its value_by_level is the
+     * heal; its file's {@code radiant_pulse:} block declares the radius, the interval and the look
+     * ({@link EnchantBehaviour.RadiantPulse}). The decision is {@code core.accessory.RadiantPulse}; the clock is paper's
+     * {@code TomePulses}. Modified by {@link #PULSAR}, {@link #OVERFLOW} and {@link #REFUND}.
+     */
+    RADIANT_PULSE(null, true),
+
+    /** PULSAR (T2; Ben: "Decreases the cooldown of Radiant Pulse by 1s/2s/3s"): ticks off its INTERVAL. Nothing alone. */
+    PULSAR(RADIANT_PULSE, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term.INTERVAL),
+
+    /** OVERFLOW (T2; Ben: "Increases Healing Output by 5/10/15 HP"): HP added to every heal of it. Nothing alone. */
+    OVERFLOW(RADIANT_PULSE, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term.ALLY_HEAL),
+
+    /** REFUND (T2; Ben: "Self Heals for an extra 5/10/15 every pulse"): HP added to the wearer's heal only. Nothing alone. */
+    REFUND(RADIANT_PULSE, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term.SELF_HEAL);
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list
@@ -331,7 +349,7 @@ public enum EnchantEffect {
 
     /**
      * G1 (the seat, 2026-11-30): true for an effect that is an ACCESSORY BEHAVIOUR, something that runs while its
-     * accessory is worn and its enchant is active, by level ({@link #ONE_OF_US} alone). A declared property of the EFFECT,
+     * accessory is worn and its enchant is active, by level ({@link #ONE_OF_US}; since 2026-12-01 {@link #RADIANT_PULSE} and its three modifiers). A declared property of the EFFECT,
      * beside {@link #wearerStat}, never a list of ids. Such an effect is accessory-only: its enchant must be
      * {@code class: accessory} ({@code EnchantDefinition}'s ACCESSORY_ONLY gate), which no roll pool offers.
      */
@@ -348,6 +366,36 @@ public enum EnchantEffect {
     EnchantEffect(io.github.butterflysmp.rpg.core.accessory.AccessoryStat wearerStat, boolean accessoryBehaviour) {
         this.wearerStat = wearerStat;
         this.accessoryBehaviour = accessoryBehaviour;
+        this.modifies = null;
+        this.modifierTerm = null;
+    }
+
+    /**
+     * A MODIFIER of an accessory behaviour (the seat's T2, 2026-12-01): it does nothing by itself, is accessory-only like
+     * the behaviour it modifies, and moves ONE term of it. An accessory that declares it without declaring
+     * {@code modifies} is refused by name ({@code AccessoryLoader}).
+     */
+    EnchantEffect(EnchantEffect modifies, io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term term) {
+        this.wearerStat = null;
+        this.accessoryBehaviour = true;
+        this.modifies = modifies;
+        this.modifierTerm = term;
+    }
+
+    /** T2: the behaviour this effect modifies, a declared property of the effect; null for every effect but a modifier. */
+    private final EnchantEffect modifies;
+
+    /** T2: the term of {@link #modifies} this effect moves; null exactly when {@link #modifies} is. */
+    private final io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term modifierTerm;
+
+    /** T2: which behaviour this effect modifies, or null when it modifies none. */
+    public EnchantEffect modifies() {
+        return modifies;
+    }
+
+    /** T2: which term of {@link #modifies()} it moves, or null. */
+    public io.github.butterflysmp.rpg.core.accessory.RadiantPulse.Term modifierTerm() {
+        return modifierTerm;
     }
 
     /** G1: may this effect sit on an accessory as a BEHAVIOUR (and only there)? */

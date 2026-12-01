@@ -65,13 +65,12 @@ class BlinkTomesWiringTest {
 
     @Test
     void blinkOfFindsTheBlink_andNothingElse() {
-        AccessoryBehaviour pulse = new AccessoryBehaviour.HealingPulse("P", 1, 80, 8, AccessoryBehaviour.Targets.PLAYERS,
-                null, 0, null, null);
+        // Since 2026-12-01 the Blink is the only accessory behaviour type (the Healing Tome's pulse is an enchant, T6), so the
+        // "and nothing else" half has no other type to be handed.
         AccessoryBehaviour blink = new AccessoryBehaviour.Blink("B", 5, 16, 5, 160, 1200, null, 0, null);
         assertTrue(BlinkTomes.blinkOf(List.of()).isEmpty());
-        assertTrue(BlinkTomes.blinkOf(List.of(new ActiveBehaviour(0, "healing_tome", pulse))).isEmpty());
-        assertEquals("blink_tome", BlinkTomes.blinkOf(List.of(new ActiveBehaviour(0, "healing_tome", pulse),
-                new ActiveBehaviour(0, "blink_tome", blink))).orElseThrow().accessoryId());
+        assertEquals("blink_tome", BlinkTomes.blinkOf(List.of(new ActiveBehaviour(0, "blink_tome", blink)))
+                .orElseThrow().accessoryId());
     }
 
     // --- K3: the block classification ---------------------------------------------------------------------------------

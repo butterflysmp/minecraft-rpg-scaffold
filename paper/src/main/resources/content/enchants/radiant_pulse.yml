@@ -1,0 +1,29 @@
+# RADIANT PULSE: the Healing Tome's first column, an ACCESSORY BEHAVIOUR (the seat's T1 and T2, 2026-12-01).
+#
+# BEN, 2026-12-01: "Radiant Pulse - Heals 10/20/30 HP to each ally in an 8 Block Radius every 12s"; "Yes it's the same"
+# (only when someone is hurt, no mana); "Don't forget it should heal friendly summons too".
+#
+# Every PULSE heals each HURT ally within `radius` blocks (feet to feet): the wearer, every other player, and every summon
+# a player owns (SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN, until a party system exists). Never a mob, an animal or a
+# villager. FLAT: not the wearer's level, gear score, stats or a crit; never above a body's max health. No pulse while
+# nobody in range is hurt. Its modifiers are pulsar.yml, overflow.yml and refund.yml (EnchantEffect.modifies).
+# The decision is core RadiantPulse; the clock is paper TomePulses.
+#
+# `class: accessory`: no roll pool ever offers it (ruling A4); it sits only on an accessory that declares it.
+display_name: "Radiant Pulse"
+# Cosmetic, and it defaults to enchanted_book when absent. SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: beacon
+max_level: 3
+effect: radiant_pulse
+class: accessory
+# The heal, in HP, per level (Ben: "10/20/30 HP").
+value_by_level: [10, 20, 30]
+radiant_pulse:
+  radius: 8              # Ben: "8 Block Radius", feet to feet, inclusive
+  interval_ticks: 240    # Ben: "every 12s" (20 ticks a second), before Pulsar
+  # The look on each body actually healed: the Healing Tome's own, moved here from its behaviour block (H9, SEAT
+  # PLACEHOLDER 2026-11-26, the old game's). Nothing is shown when nobody is healed. The sound plays to a healed player.
+  particle: happy_villager
+  particle_count: 6
+  heart_particle: heart
+  sound: block.amethyst_block.chime

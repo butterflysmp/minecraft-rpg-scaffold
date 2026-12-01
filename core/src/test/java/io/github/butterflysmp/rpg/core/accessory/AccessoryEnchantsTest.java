@@ -56,7 +56,7 @@ class AccessoryEnchantsTest {
                 withModifiers);
         String withBehaviour = refusal(() -> new AccessoryDefinition("t", "T", Rarity.RARE, "book",
                 AccessorySlotKind.CLASS, io.github.butterflysmp.rpg.core.weapon.WeaponClass.MAGE, AccessoryType.TOME,
-                Map.of(), List.of(), AccessoryFixtures.radiantPulse(), List.of(MANA_BANK_1)));
+                Map.of(), List.of(), AccessoryFixtures.blink(), List.of(MANA_BANK_1)));
         assertTrue(withBehaviour.contains("a behaviour") && withBehaviour.contains("The enchants are the only thing"),
                 withBehaviour);
     }
@@ -74,7 +74,6 @@ class AccessoryEnchantsTest {
     @Test
     void e1_theShippedShapesDeclareNoEnchant() {
         assertEquals(List.of(), AccessoryFixtures.wardCharm().enchants());
-        assertEquals(List.of(), AccessoryFixtures.healingTome().enchants());
         assertTrue(AccessoryFixtures.blinkTome().enchants().isEmpty());
     }
 

@@ -111,25 +111,14 @@ class AccessoryLoreLinesTest {
     }
 
     /**
-     * H11 (SEAT PLACEHOLDER 2026-11-26 wording): the behaviour's lines, from the YAML's own numbers -- no number typed
-     * twice. Predicted whole before the code was written.
+     * H11: the sheet line names the behaviour when active, and keeps the existing inactive wording. The Blink Tome since
+     * 2026-12-01: the Healing Tome's Radiant Pulse is an enchant now (the seat's T6), named on the sheet by its enchant parts.
      */
     @Test
-    void theRadiantPulsesLines_fromItsOwnNumbers() {
-        assertEquals(List.of("Radiant Pulse", "Every 4s, heals hurt players within 8 blocks", "for 1 health per your level"),
-                AccessoryLoreLines.behaviour(AccessoryFixtures.radiantPulse()));
-        AccessoryBehaviour.HealingPulse other = new AccessoryBehaviour.HealingPulse("Glow", 0.5, 30, 6.5,
-                AccessoryBehaviour.Targets.PLAYERS, null, 0, null, null);
-        assertEquals(List.of("Glow", "Every 1.5s, heals hurt players within 6.5 blocks", "for 0.5 health per your level"),
-                AccessoryLoreLines.behaviour(other), "every number is read from the behaviour");
-    }
-
-    /** H11: the sheet line names the behaviour when active, and keeps the existing inactive wording. */
-    @Test
     void theTomesSheetLine() {
-        AccessoryDefinition tome = AccessoryFixtures.healingTome();
-        assertEquals("Healing Tome: Radiant Pulse", AccessoryLoreLines.sheetLine("Healing Tome", tome, true, "Magic"));
-        assertEquals("Healing Tome: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Healing Tome", tome, false, "Magic"));
+        AccessoryDefinition tome = AccessoryFixtures.blinkTome();
+        assertEquals("Blink Tome: Blink", AccessoryLoreLines.sheetLine("Blink Tome", tome, true, "Magic"));
+        assertEquals("Blink Tome: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Blink Tome", tome, false, "Magic"));
         assertEquals("Mage class accessory", AccessoryLoreLines.slotLine(tome));
         assertEquals(List.of(), AccessoryLoreLines.modifiers(tome, "Magic"), "it carries no modifier line");
     }

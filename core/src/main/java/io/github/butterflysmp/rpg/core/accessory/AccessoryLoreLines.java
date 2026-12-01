@@ -109,7 +109,7 @@ public final class AccessoryLoreLines {
                                    String classLabel, List<String> enchantParts) {
         if (!active) return plainName + ": inactive (requires " + className(accessory) + ")";
         List<String> parts = new ArrayList<>(enchantParts);
-        if (accessory.behaviour() != null) parts.add(accessory.behaviour().name());   // H11: "Healing Tome: Radiant Pulse"
+        if (accessory.behaviour() != null) parts.add(accessory.behaviour().name());   // H11: "Blink Tome: Blink"
         parts.addAll(modifiers(accessory, classLabel));
         return plainName + ": " + String.join(", ", parts);
     }
@@ -117,15 +117,10 @@ public final class AccessoryLoreLines {
     /**
      * A behaviour's tooltip lines (the seat's H11; SEAT PLACEHOLDER 2026-11-26 wording), every number read from the
      * behaviour itself so none is typed twice: its name, then what it does.
-     * {@code Radiant Pulse} / {@code Every 4s, heals hurt players within 8 blocks} / {@code for 1 health per your level}.
+     * {@code Blink} / then what it does (the Healing Tome's Radiant Pulse is an enchant since 2026-12-01).
      */
     public static List<String> behaviour(AccessoryBehaviour behaviour) {
         return switch (behaviour) {
-            case AccessoryBehaviour.HealingPulse p -> List.of(
-                    p.name(),
-                    "Every " + plain(BigDecimal.valueOf(p.intervalTicks()).divide(BigDecimal.valueOf(20))) + "s, heals hurt "
-                            + p.targets().token() + " within " + plain(BigDecimal.valueOf(p.radius())) + " blocks",
-                    "for " + plain(BigDecimal.valueOf(p.healPerLevel())) + " health per your level");
             // K13 (SEAT PLACEHOLDER 2026-11-26, the brief's wording): the radius, the invisibility and the cooldown from
             // the YAML. The range and the clear radius are not printed (the wording names neither).
             case AccessoryBehaviour.Blink b -> List.of(
