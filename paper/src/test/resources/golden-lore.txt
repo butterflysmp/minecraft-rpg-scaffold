@@ -24,6 +24,22 @@
    "It has not gone out since." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Legendary Magic Weapon" color=#FFAA00 O=. B=. S=. U=. I=F
+-- blaze_lantern
+   "Fire" color=#FF5555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Kindle the Blaze" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a small blaze beside you: 160 health." color=#AAAAAA O=. B=. S=. U=. I=F
+   "It fires 3 bolts of 30 fire damage every 2.5s" color=#AAAAAA O=. B=. S=. U=. I=F
+   "(x gear score / 100). Recast to summon it anew." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Mark" color=#FFAA00 O=. B=. S=. U=. I=F ["  Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Turns your blaze's fire on the mob you point at" color=#AAAAAA O=. B=. S=. U=. I=F
+   "(up to 32 blocks). It does not leave your side." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- boltor
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1253,4 +1269,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 156 renderings ===
+=== 157 renderings ===

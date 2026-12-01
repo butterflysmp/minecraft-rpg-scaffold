@@ -1,0 +1,124 @@
+package io.github.butterflysmp.rpg.paper.content;
+
+import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
+import io.github.butterflysmp.rpg.core.summon.SummonRegistry;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * M2 (the Blaze Lantern brief, the seat, 2026-12-01): A SUMMON DECLARES ITS KIND. The shipped Blaze loads every number;
+ * each refusal of the sentry schema is CAUSED on a copy of the shipped file and read by its words; a key of the other
+ * kind is refused both ways; the wolf's file (no {@code kind:}) is still a guard.
+ */
+class SummonLoaderSentryTest {
+
+    @TempDir
+    Path dir;
+
+    private final List<String> warnings = new ArrayList<>();
+
+    private SummonLoader loader() {
+        Logger log = Logger.getLogger("SummonLoaderSentryTest-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        log.addHandler(new Handler() {
+            @Override public void publish(LogRecord r) { warnings.add(r.getMessage()); }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+        return new SummonLoader(log, Set.of("wolf", "blaze")::contains);
+    }
+
+    private static final Path SHIPPED = Path.of("src", "main", "resources", "content", "summons");
+    private static final Path BLAZE = SHIPPED.resolve("blaze_lantern_blaze.yml");
+    private static final Path WOLF = SHIPPED.resolve("bone_whistle_wolf.yml");
+
+    /** Exactly the numbers the file declares, each with whose it is (the summon file's comments). */
+    static SummonDefinition shippedBlaze() {
+        return new SummonDefinition("blaze_lantern_blaze", "blaze", "{owner}'s Blaze", 160, 30, OptionalDouble.of(0.5),
+                new SummonDefinition.Sentry(3, 50, 4, 20, 12, 24, 1.2, 4, 1.5, 2.0, 0.6, 16,
+                        "blaze_lantern_bolt_trail", "blaze_lantern_shot"));
+    }
+
+    @Test
+    void theShippedBlazeLoadsEveryNumber_andIsASentry() {
+        SummonRegistry r = loader().loadAll(SHIPPED.toFile());
+        assertEquals(List.of(), warnings, "both shipped files load clean");
+        assertEquals(shippedBlaze(), r.find("blaze_lantern_blaze").orElseThrow());
+        SummonDefinition wolf = r.find("bone_whistle_wolf").orElseThrow();
+        assertTrue(wolf.kind() instanceof SummonDefinition.Guard, "no kind: key is a guard");
+        assertEquals(OptionalDouble.empty(), wolf.scale(), "no scale: key is no scale");
+    }
+
+    private void refuses(String yaml, String why) throws IOException {
+        warnings.clear();
+        Files.writeString(dir.resolve("bad.yml"), yaml);
+        SummonRegistry r = loader().loadAll(dir.toFile());
+        assertEquals(0, r.size(), why);
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("bad.yml") && w.contains(why)), why + ": " + warnings);
+    }
+
+    /** The file with one key's line replaced (or removed, {@code value} null), comments and all kept. */
+    private static String with(Path file, String key, String value) throws IOException {
+        StringBuilder out = new StringBuilder();
+        boolean found = false;
+        for (String line : Files.readAllLines(file)) {
+            if (line.startsWith(key + ":")) {
+                found = true;
+                if (value != null) out.append(key).append(": ").append(value).append('\n');
+            } else {
+                out.append(line).append('\n');
+            }
+        }
+        if (!found) throw new IllegalStateException("the fixture has no '" + key + "' line: the row would be hollow");
+        return out.toString();
+    }
+
+    @Test
+    void eachSentryRefusalIsCausedAndNamed() throws IOException {
+        refuses(with(BLAZE, "kind", "turret"), "unknown kind 'turret'");
+        for (String key : SummonLoader.SENTRY_REQUIRED) {
+            refuses(with(BLAZE, key, null), "'" + key + "' is missing");
+        }
+        for (String key : SummonLoader.SENTRY_VISUALS) {
+            refuses(with(BLAZE, key, null), "'" + key + "' is missing; it names a visual");
+        }
+        refuses(with(BLAZE, "burst_every_ticks", "50.5"), "must be a whole number of ticks");
+        refuses(with(BLAZE, "burst_shots", "2.5"), "must be a whole number of shots");
+        refuses(with(BLAZE, "scale", "big"), "'scale' is not a number");
+        refuses(with(BLAZE, "scale", "0"), "scale must be more than 0");
+        refuses(with(BLAZE, "prefer_radius", "30"), "is beyond its range");   // the record's own refusal reaches the file
+    }
+
+    @Test
+    void aKeyOfTheOtherKind_isRefused_bothWays() throws IOException {
+        for (String key : SummonLoader.GUARD_ONLY) {
+            refuses(Files.readString(BLAZE) + key + ": 8\n", "declares '" + key + "', which only a guard has");
+        }
+        for (String key : SummonLoader.SENTRY_ONLY) {
+            refuses(Files.readString(WOLF) + key + ": 8\n", "declares '" + key + "', which only a sentry has");
+        }
+    }
+
+    @Test
+    void theKeyListsAreDisjointExceptWhatBothKindsDeclare() {
+        // teleport_back, health and damage belong to both; nothing else may sit in a kind's required list and in the
+        // OTHER kind's only-list, or a valid file would be refused.
+        for (String k : SummonLoader.SENTRY_REQUIRED) assertTrue(!SummonLoader.GUARD_ONLY.contains(k), k);
+        for (String k : SummonLoader.REQUIRED) assertTrue(!SummonLoader.SENTRY_ONLY.contains(k), k);
+        assertTrue(SummonLoader.REQUIRED.contains("teleport_back") && SummonLoader.SENTRY_REQUIRED.contains("teleport_back"));
+    }
+}

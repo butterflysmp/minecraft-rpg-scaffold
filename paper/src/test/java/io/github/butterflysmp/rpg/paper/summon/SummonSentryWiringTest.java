@@ -1,0 +1,119 @@
+package io.github.butterflysmp.rpg.paper.summon;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE SENTRY'S WIRING, read from the source (the goal, the bolt and the body need a server). The Blaze Lantern brief's M1,
+ * M4, M6 and M7, and addendum 1:
+ * <ul>
+ *   <li>M6: the bolt's hit is the WOLF'S CALL, verbatim; it flies as SUMMON, so the souls rule's {@code inSummonBlow}
+ *       (marked in {@code applyNow} for an explicit SUMMON side) covers its kill exactly as the wolf's (M7);</li>
+ *   <li>M4 and addendum 1: never {@code setTarget}, never the pathfinder; gravity off and the scale at spawn;</li>
+ *   <li>M2: the goal is chosen by the KIND, the guard's being the wolf's {@link SummonGoal}, as before;</li>
+ *   <li>M7: the cast path takes no class (a mage may use it: no player can choose the summoner class), and the removal
+ *       hooks name no kind (owner death, quit and world change remove a sentry as they remove a guard);</li>
+ *   <li>M1: no code line in the summon code or the summon loader names a blaze, a lantern or this weapon.</li>
+ * </ul>
+ */
+class SummonSentryWiringTest {
+
+    private static final Path PAPER = Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper");
+    private static final Path CORE = Path.of("..", "core", "src", "main", "java", "io", "github", "butterflysmp", "rpg",
+            "core");
+
+    /** The file's CODE: comment lines dropped, and a trailing {@code //} comment cut off its line. */
+    private static List<String> code(Path file) throws IOException {
+        return Files.readAllLines(file, StandardCharsets.UTF_8).stream()
+                .filter(l -> !(l.trim().startsWith("//") || l.trim().startsWith("*") || l.trim().startsWith("/*")))
+                .map(l -> l.contains("//") && !l.contains("\"") ? l.substring(0, l.indexOf("//")) : l)
+                .toList();
+    }
+
+    /** The code joined and every run of whitespace made one space, so a call wrapped across lines reads as one. */
+    private static String flat(Path file) throws IOException {
+        return String.join(" ", code(file)).replaceAll("\\s+", " ");
+    }
+
+    private static final String WOLF_HIT = "applyDamageAs(MobHostility.Side.SUMMON, summon.damage(), summon.owner(),"
+            + " CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon())";
+
+    @Test
+    void theBoltsHit_isTheWolfsCall_verbatim() throws IOException {
+        assertTrue(flat(PAPER.resolve("summon/SummonGoal.java")).contains(WOLF_HIT), "control: the wolf makes it");
+        String sentry = flat(PAPER.resolve("summon/SummonSentryGoal.java"));
+        assertTrue(sentry.contains(WOLF_HIT), "the sentry's bolt makes the same call");
+        assertEquals(1, sentry.split("applyDamageAs\\(", -1).length - 1, "and no second damage call");
+        assertTrue(sentry.contains("ProjectileFlight.launch(world, caster, MobHostility.Side.SUMMON,"),
+                "the bolt flies as SUMMON: through players and summons, onto mobs");
+        assertTrue(!sentry.contains("primaryHit"), "never an enchant hit (B4)");
+    }
+
+    @Test
+    void theSentry_neverTargets_neverPaths() throws IOException {
+        String sentry = flat(PAPER.resolve("summon/SummonSentryGoal.java"));
+        assertTrue(!sentry.contains("setTarget("), "a target switches the vanilla lift on (READ)");
+        assertTrue(!sentry.contains("getPathfinder("), "its only motion is our velocity");
+        assertTrue(sentry.contains("body.setVelocity("), "control: it does steer");
+        assertTrue(flat(PAPER.resolve("summon/SummonGoal.java")).contains("getPathfinder("),
+                "control: the scan sees a pathfinder call where one is");
+    }
+
+    @Test
+    void theSpawn_choosesTheGoalByKind_gravityOffForASentry_andAppliesTheScale() throws IOException {
+        String service = flat(PAPER.resolve("summon/SummonService.java"));
+        assertTrue(service.contains("case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal("));
+        assertTrue(service.contains("case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal("));
+        assertTrue(service.contains("if (def.kind() instanceof SummonDefinition.Sentry) mob.setGravity(false);"),
+                "gravity off for a sentry only");
+        assertTrue(service.contains("mob.getAttribute(Attribute.SCALE)"), "the scale reaches the body");
+        assertEquals(1, service.split("setGravity\\(", -1).length - 1, "one gravity write, the sentry's");
+    }
+
+    @Test
+    void theCastPathTakesNoClass_andTheRemovalHooksNameNoKind() throws IOException {
+        String service = flat(PAPER.resolve("summon/SummonService.java"));
+        assertTrue(service.contains("public CastResult cast(Player player, WeaponDefinition weapon, CastSpec.Summon spec, int score, Supplier<CastResult> charge)"),
+                "the cast's whole input: no class");
+        String removals = flat(PAPER.resolve("summon/SummonRemovals.java"));
+        assertTrue(removals.contains("SummonRemoval"), "control: the file was read");
+        assertTrue(!removals.contains("Sentry") && !removals.contains("Guard") && !removals.contains("kind()"),
+                "every removal is kind-blind");
+    }
+
+    @Test
+    void noSummonCodeNamesABlazeALanternOrThisWeapon() throws IOException {
+        List<Path> roots = List.of(PAPER.resolve("summon"), CORE.resolve("summon"));
+        List<String> named = new java.util.ArrayList<>();
+        int read = 0;
+        for (Path root : roots) {
+            try (Stream<Path> files = Files.walk(root)) {
+                for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                    read++;
+                    for (String line : code(f)) {
+                        String low = line.toLowerCase();
+                        if (low.contains("blaze") || low.contains("lantern")) named.add(f.getFileName() + ": " + line.trim());
+                    }
+                }
+            }
+        }
+        for (String line : code(PAPER.resolve("content/SummonLoader.java"))) {
+            String low = line.toLowerCase();
+            if (low.contains("blaze") || low.contains("lantern")) named.add("SummonLoader.java: " + line.trim());
+        }
+        assertEquals(List.of(), named);
+        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 6; ls core/.../core/summon/*.java | wc -l = 12.
+        assertEquals(18, read, "control: the summon code was walked");
+        assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
+                .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
+    }
+}

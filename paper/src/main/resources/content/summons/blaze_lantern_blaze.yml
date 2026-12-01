@@ -1,0 +1,30 @@
+# THE BLAZE LANTERN'S BLAZE (the seat's brief M1 to M5 and addendum 1, 2026-12-01). The entity comes from here; no Java
+# names a blaze. A SENTRY: it holds itself beside him and never chases; its hit is in the WEAPON's element (E1).
+# Ben: "it shoots a three round burst at the nearest target. Each shot deals 30 damage. The cooldown on this attack is
+# 2.5s"; "it should follow the caster much more than the wolf as it is a more 'sentry' style summon"; "if it loses line
+# of sight of it's current target for more than a second it should switch targets. If there is a target within 12 blocks
+# it should prefer that target(s) over anything outside that range"; "8. 50% instead of 60".
+#
+# Every distance a targeting rule reads is FROM THE BLAZE (SEAT PLACEHOLDER, OPEN FOR BEN); follow, snap-back and the
+# hover are from HIM. Its goal runs on every other server tick (READ), so "more than a second" is decided at the first
+# goal tick past 20 unseen: 22 ticks after it was last seen (addendum 1).
+kind: sentry
+entity: blaze
+name: "{owner}'s Blaze"         # SEAT PLACEHOLDER 2026-12-01
+health: 160                     # BEN
+damage: 30                      # BEN: PER SHOT ("The shots should be 30 not 25")
+scale: 0.5                      # BEN: "50% instead of 60"
+burst_shots: 3                  # BEN
+burst_every_ticks: 50           # BEN: "2.5s", counted from the burst's first shot
+shot_gap_ticks: 4               # SEAT PLACEHOLDER 2026-12-01
+lost_sight_ticks: 20            # BEN: "more than a second"
+prefer_radius: 12               # BEN
+range: 24                       # SEAT PLACEHOLDER 2026-12-01: a bolt flies 24 blocks (20 ticks at 1.2)
+bolt_speed: 1.2                 # SEAT PLACEHOLDER 2026-12-01: the old game's, blocks a tick
+follow_radius: 4                # SEAT PLACEHOLDER 2026-12-01
+hover_height: 1.5               # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: its feet 1.5 above his, so its body is at his head
+hover_standoff: 2.0             # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: 2 beside him, level, on the side it is already
+hover_speed: 0.6                # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: its fastest flight back to him, blocks a tick
+teleport_back: 16               # SEAT PLACEHOLDER 2026-12-01: beyond 16 of him it is put back beside him, target or not
+bolt_trail: blaze_lantern_bolt_trail   # SEAT PLACEHOLDER 2026-12-01
+shot_visual: blaze_lantern_shot        # SEAT PLACEHOLDER 2026-12-01
