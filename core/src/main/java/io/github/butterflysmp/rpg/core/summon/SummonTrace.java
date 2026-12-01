@@ -73,8 +73,18 @@ public final class SummonTrace {
     }
 
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
+        return hit(s, at, victim, authored, s.damage(), element, tick);
+    }
+
+    /**
+     * A hit whose sent amount is not the summon's own {@code damage} (the Mini Golem Seeds brief's G6: a bolt sends
+     * damage x its fraction). {@code authored} is the term before the score, {@code sent} what reached the call. The same
+     * fields, in the same order, as every hit line before.
+     */
+    public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, double sent, String element,
+                             long tick) {
         return String.format(Locale.ROOT, "SUMMON hit %s victim=%s authored=%.3f score=%d sent=%.3f crit=none class=0"
-                + " level=0 element=%s tick=%d", where(s, at), victim, authored, s.score(), s.damage(), element, tick);   // X2: the server tick
+                + " level=0 element=%s tick=%d", where(s, at), victim, authored, s.score(), sent, element, tick);   // X2: the server tick
     }
 
     public static String teleport(SummonStore.Summon s, Vec3 to, Vec3 from) {

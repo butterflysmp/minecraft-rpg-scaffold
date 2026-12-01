@@ -157,6 +157,17 @@ public record SummonDefinition(String id, String entity, String name, double hea
         }
     }
 
+    /**
+     * S1 (the Mini Golem Seeds brief, 2026-12-01): the eye height a bolt of this summon leaves from, above its feet: the
+     * body's UNSCALED eye (read once at the spawn, before the scale is set) x the declared scale. READ: the server's cached
+     * eye height stays unscaled through the body's first tick ({@code refreshDirtyAttributes} runs at the END of
+     * {@code LivingEntity.tick}, after the goals), so reading it there sent the Blaze's first bolt from 204.03, not 203.26.
+     * Executed in {@code SummonEyeHeightTest}.
+     */
+    public double eyeHeight(double unscaledEye) {
+        return unscaledEye * (scale.isPresent() ? scale.getAsDouble() : 1.0);
+    }
+
     /** The guard's numbers. A sentry has none: asking is a wiring defect, said by name. */
     public Guard guard() {
         if (kind instanceof Guard g) return g;
