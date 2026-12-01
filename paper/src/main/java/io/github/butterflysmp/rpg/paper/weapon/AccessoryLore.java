@@ -48,6 +48,7 @@ public final class AccessoryLore {
         base.add(GearLore.plain(AccessoryLoreLines.slotLine(accessory), NamedTextColor.GRAY));
         GearLore.appendFlavor(base, accessory);
         GearLore.appendRarityFooter(base, accessory.rarity(), "Accessory");
+        appendDevItemLine(base, accessory);
         return EnchantLore.applied(base, EnchantLore.lines(state, enchants));
     }
 
@@ -78,7 +79,16 @@ public final class AccessoryLore {
 
         GearLore.appendFlavor(lore, accessory);
         GearLore.appendRarityFooter(lore, accessory.rarity(), "Accessory");
+        appendDevItemLine(lore, accessory);
         return lore;
+    }
+
+    /**
+     * D4 (the seat, 2026-11-30): a dev item's tooltip ends with ONE line, {@link AccessoryLoreLines#DEV_ITEM_LINE}, in dark
+     * grey, below the rarity footer. SEAT PLACEHOLDER, OPEN FOR BEN (wording, colour, place). Nothing for any other item.
+     */
+    private static void appendDevItemLine(List<Component> lore, AccessoryDefinition accessory) {
+        if (accessory.devItem()) lore.add(GearLore.plain(AccessoryLoreLines.DEV_ITEM_LINE, NamedTextColor.DARK_GRAY));
     }
 
     /**

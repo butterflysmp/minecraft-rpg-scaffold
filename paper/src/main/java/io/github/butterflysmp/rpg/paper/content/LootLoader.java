@@ -47,10 +47,24 @@ public final class LootLoader {
      *                   empty for an unknown id
      */
     public LootLoader(Logger log, Function<String, Optional<Rarity>> itemRarity, boolean dev) {
+        this(log, itemRarity, dev, id -> false);
+    }
+
+    /**
+     * @param devItem true for an id declared a dev item slated for deletion ({@code AccessoryLoader.devItems}, the seat's
+     *                D3, 2026-11-30). A pool naming one refuses the WHOLE file BY NAME, in {@code sources:} and
+     *                {@code dev_sources:} alike, on a dev server (where the item is loaded) and off one (where it is not,
+     *                and would otherwise read as merely unknown).
+     */
+    public LootLoader(Logger log, Function<String, Optional<Rarity>> itemRarity, boolean dev,
+                      java.util.function.Predicate<String> devItem) {
         this.log = log;
         this.itemRarity = itemRarity;
         this.dev = dev;
+        this.devItem = devItem;
     }
+
+    private final java.util.function.Predicate<String> devItem;
 
     public Map<String, LootContent> loadAll(File dir) {
         Map<String, LootContent> out = new LinkedHashMap<>();
@@ -159,6 +173,11 @@ public final class LootLoader {
             Rarity r = rarity("source '" + sid + "' pools", key);
             List<String> items = p.getStringList(key);
             for (String item : items) {
+                // D3, checked BEFORE the unknown-item refusal, so it names the reason on every kind of server.
+                if (devItem.test(item)) {
+                    throw new IllegalArgumentException("source '" + sid + "' pool " + key + " names '" + item + "', a dev"
+                            + " item slated for deletion: no loot table may name one (the seat's D3, 2026-11-30)");
+                }
                 Optional<Rarity> own = itemRarity.apply(item);
                 if (own.isEmpty()) {
                     throw new IllegalArgumentException("source '" + sid + "' pool " + key + " names an unknown item '"

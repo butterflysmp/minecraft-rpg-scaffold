@@ -37,6 +37,7 @@ import java.util.logging.Logger;
  *   health_regen: -0.04          # a drawback -- see AccessoryNegatives
  * flavor:
  *   - "..."
+ * dev_item: true                 # optional: a dev item slated for deletion (D1, 2026-11-30); dev servers only
  * </pre>
  *
  * <h2>What this adds to the definition's own refusals</h2>
@@ -77,12 +78,38 @@ public final class AccessoryLoader {
      */
     public AccessoryLoader(Logger log, double maxManaBase,
                            java.util.function.Function<String, java.util.Optional<EnchantDefinition>> enchants) {
+        this(log, maxManaBase, enchants, true);
+    }
+
+    /**
+     * @param devServer {@code SelfTestGuard.DEV_PROPERTY}, read ONCE in {@code RpgPlugin}: the one dev-server marker the dev
+     *                  enchants and the loot's dev sources also take (the seat's D2, 2026-11-30). Off a dev server an
+     *                  accessory declaring {@code dev_item: true} is parsed but NOT registered, and one INFO line names
+     *                  every such id. The shorter constructors pass {@code true}: they are the tests' shape, which load
+     *                  every shipped file; {@code RpgPlugin} is the one caller that passes the marker.
+     */
+    public AccessoryLoader(Logger log, double maxManaBase,
+                           java.util.function.Function<String, java.util.Optional<EnchantDefinition>> enchants,
+                           boolean devServer) {
         this.log = log;
         this.maxManaBase = maxManaBase;
         this.enchants = enchants;
+        this.devServer = devServer;
     }
 
     private final java.util.function.Function<String, java.util.Optional<EnchantDefinition>> enchants;
+    private final boolean devServer;
+    /** Every id whose file declared {@code dev_item: true} at the last {@link #loadAll}, registered or not. */
+    private final java.util.Set<String> devItems = new java.util.TreeSet<>();
+
+    /**
+     * The ids the last {@link #loadAll} read as dev items (D3): on a dev server they are loaded, off one they are not, and
+     * the loot loader refuses any table naming one BY NAME either way, which a registry lookup alone cannot do off a dev
+     * server (there the id is simply unknown).
+     */
+    public java.util.Set<String> devItems() {
+        return java.util.Collections.unmodifiableSet(devItems);
+    }
 
     /**
      * The optional {@code enchants:} list (E1): each entry {@code id} and {@code starts_at}. More than
@@ -139,6 +166,8 @@ public final class AccessoryLoader {
 
         Arrays.sort(files); // deterministic load order across filesystems
         int skipped = 0;
+        devItems.clear();
+        java.util.List<String> devOnly = new java.util.ArrayList<>();
         for (File f : files) {
             try {
                 String id = idOf(f);
@@ -147,7 +176,16 @@ public final class AccessoryLoader {
                             + " armour piece or tool; /rpg give would mint that instead. Rename the"
                             + " accessory -- ids are unique across all five gear kinds");
                 }
-                registry.register(parse(id, YamlConfiguration.loadConfiguration(f)));
+                AccessoryDefinition def = parse(id, YamlConfiguration.loadConfiguration(f));
+                // D2: parsed first (a malformed dev file is still named as malformed), then held back off a dev server.
+                if (def.devItem()) {
+                    devItems.add(id);
+                    if (!devServer) {
+                        devOnly.add(id);
+                        continue;
+                    }
+                }
+                registry.register(def);
             } catch (RuntimeException ex) {
                 skipped++;
                 log.warning("Skipping malformed accessory '" + f.getName() + "': " + ex.getMessage());
@@ -156,6 +194,10 @@ public final class AccessoryLoader {
         if (skipped > 0) {
             log.warning(skipped + " accessory file(s) were skipped. The server is still running, "
                     + "but those accessories are not loaded.");
+        }
+        // D2: the dev enchants' line, in their shape: INFO, not a warning, because on a real server this is the expected case.
+        if (!devOnly.isEmpty()) {
+            log.info("Dev-only accessories not loaded (not a dev server): " + devOnly);
         }
         return registry;
     }
@@ -233,8 +275,16 @@ public final class AccessoryLoader {
                     + "(one '- ' item per line). Ignoring it.");
         }
 
+        // D1 (the seat, 2026-11-30): the dev mark, declared in the file. Absent is false; anything but a boolean refuses the
+        // file by name, since a mark that silently read as false would put a dev item in front of players.
+        if (s.contains("dev_item") && !s.isBoolean("dev_item")) {
+            throw new IllegalArgumentException("accessory '" + id + "' has dev_item: " + s.get("dev_item")
+                    + "; it must be true or false");
+        }
+
         return new AccessoryDefinition(id, displayName, rarity, s.getString("material"), slot,
-                accessoryClass, type, modifiers, s.getStringList("flavor"), parseBehaviour(id, s), parseEnchants(id, s));
+                accessoryClass, type, modifiers, s.getStringList("flavor"), parseBehaviour(id, s), parseEnchants(id, s),
+                s.getBoolean("dev_item", false));
     }
 
     /**

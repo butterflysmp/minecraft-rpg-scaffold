@@ -55,7 +55,12 @@ public record AccessoryDefinition(
         Map<AccessoryStat, Double> modifiers,
         List<String> flavor,
         AccessoryBehaviour behaviour,
-        List<AccessoryEnchant> enchants
+        List<AccessoryEnchant> enchants,
+        // THE DEV MARK (the seat's D1, 2026-11-30): a dev item slated for deletion, DECLARED in its file (dev_item: true),
+        // never a list of ids in code; the ids do not change. Off a dev server the loader does not register one (D2), no loot
+        // table may name one (D3), and its tooltip ends "Dev item" (D4). Nothing else reads it: stats, slots and classes are
+        // the same for a marked accessory as for any other.
+        boolean devItem
 ) implements GearDefinition {
 
     /**
@@ -102,6 +107,13 @@ public record AccessoryDefinition(
                                WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
                                List<String> flavor, AccessoryBehaviour behaviour) {
         this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, behaviour, List.of());
+    }
+
+    /** Every accessory before the dev mark (D1, 2026-11-30): NOT a dev item. */
+    public AccessoryDefinition(String id, String displayName, Rarity rarity, String material, AccessorySlotKind slot,
+                               WeaponClass accessoryClass, AccessoryType type, Map<AccessoryStat, Double> modifiers,
+                               List<String> flavor, AccessoryBehaviour behaviour, List<AccessoryEnchant> enchants) {
+        this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, behaviour, enchants, false);
     }
 
     /** The one guaranteed enchant, or empty for every accessory that declares none. */

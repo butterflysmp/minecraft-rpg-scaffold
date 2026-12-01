@@ -326,7 +326,9 @@ public final class RpgPlugin extends JavaPlugin {
         // AFTER the four other gear kinds, because it refuses an id any of them already holds -- a
         // REFUSAL, not the warning the loops below give the other four. See AccessoryLoader.
         // AFTER the enchants too (the seat's E1, 2026-11-30): an accessory's declared enchant must name a loaded one.
-        this.accessoryRegistry = new AccessoryLoader(getLogger(), MAX_MANA, enchants::find).loadAll(
+        // D2 (the seat, 2026-11-30): a dev_item accessory loads only on a dev server, by the SAME marker as the dev enchants.
+        AccessoryLoader accessoryLoader = new AccessoryLoader(getLogger(), MAX_MANA, enchants::find, devServer);
+        this.accessoryRegistry = accessoryLoader.loadAll(
                 new File(contentDir, "accessories"),
                 id -> weapons.find(id).isPresent() || shields.find(id).isPresent()
                         || armor.find(id).isPresent() || tools.find(id).isPresent());
@@ -340,7 +342,7 @@ public final class RpgPlugin extends JavaPlugin {
             if (g.isEmpty()) g = tools.find(id);
             if (g.isEmpty()) g = accessoryRegistry.find(id);
             return g.map(io.github.butterflysmp.rpg.core.weapon.GearDefinition::rarity);
-        }, devServer).loadAll(new File(contentDir, "loot"));
+        }, devServer, accessoryLoader.devItems()::contains).loadAll(new File(contentDir, "loot")); // D3: no table names a dev item
         // A mob's element must name a loaded element, so elements load first (above) and the mob loader asks.
         this.mobs = new MobLoader(getLogger(), id -> elements.find(id).isPresent(),
                 RpgPlugin::soundKnown, k -> org.bukkit.Material.matchMaterial(k) != null)
