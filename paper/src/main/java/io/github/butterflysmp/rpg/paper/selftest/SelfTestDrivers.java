@@ -179,6 +179,7 @@ final class SelfTestDrivers {
             case CLEAR_INVENTORY -> clearInventory(p);
             case CLEAR_STATE -> clearState(p);
             case PREFLIGHT -> Optional.empty();   // the run measures it and may end there; it never reaches a driver
+            case PREFLIGHT_VOID -> Optional.empty();   // the run measures it, as PREFLIGHT
             case PAD -> Optional.empty();         // the run builds it and moves him; it never reaches a driver
             case TELL -> {
                 p.sendMessage(net.kyori.adventure.text.Component.text(a,
@@ -235,6 +236,8 @@ final class SelfTestDrivers {
             case CLASS -> stageClass(p, a);
             case ACCESSORY -> stageAccessory(p, a);
             case STONE -> stageStone(p);
+            case OLD_FORM -> stageOldForm(p);
+            case PROBE_ACCESSORIES -> probeAccessories(p);
             case SATURATION -> {
                 float before = p.getSaturation();
                 p.setSaturation(Float.parseFloat(a.trim()));   // the loader refused anything but a number in 0..20
@@ -1329,6 +1332,73 @@ final class SelfTestDrivers {
             }
         }
         return t;
+    }
+
+    /**
+     * PREFLIGHT_VOID (the tomes' gate, 2026-12-01): every column of the box OUTSIDE the pad's footprint, from his block,
+     * into a {@link SelfTestVoid.Tally}: a column in an unloaded chunk is counted and never read (reading a block there
+     * would load it); in a loaded one each height of the box is read for a SOLID block. The run decides what follows.
+     */
+    SelfTestVoid.Tally preflightVoid(Player p, SelfTestVoid.Box box) {
+        Block base = p.getLocation().getBlock();
+        org.bukkit.World w = p.getWorld();
+        SelfTestVoid.Tally t = new SelfTestVoid.Tally(box);
+        for (int dx = box.x1(); dx <= box.x2(); dx++) {
+            for (int dz = box.z1(); dz <= box.z2(); dz++) {
+                if (!SelfTestVoid.outsideFootprint(dx, dz)) continue;
+                int x = base.getX() + dx;
+                int z = base.getZ() + dz;
+                boolean loaded = w.isChunkLoaded(x >> 4, z >> 4);
+                t.column(loaded);
+                if (!loaded) continue;
+                for (int dy = box.dy1(); dy <= box.dy2(); dy++) {
+                    Block b = base.getRelative(dx, dy, dz);
+                    t.block(dx, dz, dy, b.getType().isSolid(), name(b));
+                }
+            }
+        }
+        return t;
+    }
+
+    /**
+     * OLD_FORM (the tomes' gate, the seat's F1c): the accessory in his main hand made into an OLD-FORM item, as every tome
+     * minted before 2026-12-01 is: no enchant state and no rolled mark, its lore one line, {@code (old form)}. The id stays.
+     */
+    private Optional<String> stageOldForm(Player p) {
+        ItemStack held = p.getInventory().getItemInMainHand();
+        Optional<String> id = io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(held, keys);
+        if (id.isEmpty()) return Optional.of("old_form: his main hand holds no accessory of ours");
+        held.editMeta(meta -> {
+            meta.getPersistentDataContainer().remove(keys.enchantData);
+            meta.getPersistentDataContainer().remove(keys.enchantRolled);
+            meta.setEnchantmentGlintOverride(null);
+            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("(old form)")));
+        });
+        p.getInventory().setItemInMainHand(held);
+        ItemStack now = p.getInventory().getItemInMainHand();
+        boolean none = io.github.butterflysmp.rpg.paper.weapon.EnchantItems.read(now, keys).slots().isEmpty();
+        run.log("STAGE old_form id=" + id.get() + " enchant_state=" + (none ? "none" : "present") + " lore=" + lore(now));
+        return Optional.empty();
+    }
+
+    /** PROBE_ACCESSORIES (F1c): each slot's stored text, measured, never decoded and never written. */
+    private Optional<String> probeAccessories(Player p) {
+        Optional<io.github.butterflysmp.rpg.storage.PlayerAccessories> stored =
+                run.adapters().accessories().service().accessories(p.getUniqueId());
+        if (stored.isEmpty()) return Optional.of("his accessory store is not loaded or unusable");
+        for (int s = 0; s < io.github.butterflysmp.rpg.core.accessory.AccessorySlots.COUNT; s++) {
+            run.log(storeLine(s, stored.get().item(s)));
+        }
+        return Optional.empty();
+    }
+
+    /** One stored slot as PROBE_ACCESSORIES logs it: empty, or its UTF-8 length and CRC-32. */
+    static String storeLine(int slot, Optional<String> text) {
+        if (text.isEmpty()) return "ACCSTORE slot=" + slot + " empty";
+        byte[] bytes = text.get().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(bytes);
+        return String.format(Locale.ROOT, "ACCSTORE slot=%d bytes=%d crc=%08x", slot, bytes.length, crc.getValue());
     }
 
     private static String name(Block b) {

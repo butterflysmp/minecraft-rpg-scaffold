@@ -431,6 +431,29 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * inventory is untouched. It never judges.
          */
         VANILLA_USE,
+        /**
+         * {@code "<east from> <south from> <east to> <south to> <dy from> <dy to>"}, whole blocks from the player's block, in a
+         * gate's {@code setup:} after its pad (the tomes' gate, the seat's landing rule for a blink at range up to 28): MEASURE
+         * that no column OUTSIDE the pad's footprint (its interior and rim, {@link SelfTestPadShape}) holds a SOLID block at
+         * those heights, which is every floor a blink's landing could stand on there ({@code Blinks.search} needs a solid
+         * floor). A column in an UNLOADED chunk is counted and never read (the search never lands in one either). Any solid
+         * block runs NO row, as PREFLIGHT's failure does. Logs {@code PREFLIGHT void …} with the counts
+         * ({@link SelfTestVoid}).
+         */
+        PREFLIGHT_VOID,
+        /**
+         * {@code ""} (the tomes' gate, the seat's F1c): make the accessory in his main hand an OLD-FORM item, as every tome
+         * minted before 2026-12-01 is: its enchant state and rolled mark removed, its lore replaced by one line,
+         * {@code (old form)}. Its accessory id is kept. Logs {@code STAGE old_form id=<id> enchant_state=<none|present>
+         * lore=[…]}. A hand that is not one of our accessories is logged and changes nothing.
+         */
+        OLD_FORM,
+        /**
+         * {@code ""} (the tomes' gate, the seat's F1c: "the store's bytes are unchanged by merely looking"): for each of his
+         * four accessory slots, the STORED text's length and CRC-32, read from the store without decoding it. Logs
+         * {@code ACCSTORE slot=<s> empty} or {@code ACCSTORE slot=<s> bytes=<n> crc=<8 hex>}. It reads, never writes.
+         */
+        PROBE_ACCESSORIES,
         /** A line for the reader. Changes nothing. */
         NOTE
     }

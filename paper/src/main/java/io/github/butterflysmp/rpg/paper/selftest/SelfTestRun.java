@@ -387,6 +387,23 @@ final class SelfTestRun {
                     }
                     continue;
                 }
+                if (step.verb() == Scenario.Verb.PREFLIGHT_VOID) {
+                    // THE VOID BESIDE THE PAD (the tomes' gate, 2026-12-01): a solid block where a blink could land runs NO
+                    // row, as the PREFLIGHT's failure; a pass logs its counts and goes on.
+                    SelfTestVoid.Tally t = drivers.preflightVoid(player, SelfTestVoid.parse(step.arg()).orElseThrow(
+                            () -> new IllegalStateException("preflight_void: the loader admitted '" + step.arg() + "'")));
+                    log(t.logLine());
+                    if (!t.ok()) {
+                        List<String> tell = t.tell();
+                        player.sendMessage(net.kyori.adventure.text.Component.text(tell.get(0),
+                                net.kyori.adventure.text.format.NamedTextColor.RED));
+                        player.sendMessage(net.kyori.adventure.text.Component.text(tell.get(1),
+                                net.kyori.adventure.text.format.NamedTextColor.GOLD));
+                        end("ABORTED preflight_void: a solid block beside the pad, no row ran");
+                        return;
+                    }
+                    continue;
+                }
                 if (step.verb() == Scenario.Verb.STRIKE_AT_AGE) {
                     strikeAtAge(SelfTestStrike.parseAtAge(step.arg()).orElseThrow(
                             () -> new IllegalStateException("strike_at_age: the loader admitted '" + step.arg() + "'")), 0);
