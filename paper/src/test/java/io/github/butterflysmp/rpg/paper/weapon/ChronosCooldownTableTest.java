@@ -115,7 +115,7 @@ class ChronosCooldownTableTest {
             "blaze_lantern/left_click base=0 I=0 II=0 III=0 floor=0",
             "boltor/right_click base=16 I=14 II=13 III=11 floor=0",
             "bone_club/left_click base=0 I=0 II=0 III=0 floor=0",
-            "bone_whistle/right_click base=200 I=180 II=160 III=140 floor=0",
+            "bone_whistle/right_click base=400 I=360 II=320 III=280 floor=0",
             "bone_whistle/left_click base=0 I=0 II=0 III=0 floor=0",
             "bow/shot base=0 I=0 II=0 III=0 floor=0",
             "breacher/right_click base=20 I=18 II=16 III=14 floor=0",

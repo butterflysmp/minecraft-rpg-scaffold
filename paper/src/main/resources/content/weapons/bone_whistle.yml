@@ -17,7 +17,7 @@ triggers:
     description:                                    # SEAT PLACEHOLDER wording; the numbers are the summon file's
       - "Summons a wolf: 100 health, 20 damage"
       - "(x gear score / 100). Recast to replace it."
-    cooldown_ticks: 200                             # BEN: "10s cooldown"
+    cooldown_ticks: 400                             # BEN, 2026-12-01: "Up the bone whistle to 20s as well" (was 200, "10s cooldown")
     cost:
       resource: mana
       amount: 40                                    # BEN
