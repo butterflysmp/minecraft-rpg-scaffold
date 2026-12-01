@@ -703,3 +703,219 @@ identical.
 
 **MV-BOX reddens only the staging row**, because `TomesGateArithmeticTest` holds its own copy of the box: the staging row is
 what binds the scenario's box to the one the landing was executed on.
+
+## READINGS — THE BOOT OF `45b93314`, 2026-12-01 (written after the run; nothing above this heading was edited)
+
+The seat's boot approval of `45b9331408cd` (2026-12-01); Ben's own word, "ready", then "ok" for the boot. Every line below
+is from `run/logs/latest.log` of this boot. F, the stand point, is **(104.5, 201, −3.5)** in the world (`DRIVE return
+104.50 201.00 -3.50`); G is (114.5, 201, −3.5).
+
+### FIRST: EVERY HURT LINE NAMING BEN
+
+**One, TH4's:** `HURT before=15.000 after=15.000 defense=0.000 dealer=self dealerType=self`. No other `HURT` line in the
+run. SAFETY 15.000, as predicted.
+
+### FOUND OUTSIDE THE RUN: HIS SOUL BANK CHESTPLATE CAME OFF BEFORE THE RUN, AND HIS SOULS WENT 9 → 0
+
+- The backup (taken before the boot) has an iron chestplate carrying **Soul Bank III** in his chest slot, and his profile
+  reads `souls=9`.
+- **`SELFTEST RUN CAPTURED` (03:30:05) already read `armour=0` and `souls=0`**, eleven seconds after his join (03:29:54),
+  before the setup's armour strip ran. `RESTORED` read `armour=0 … souls=0`: **the run captured and restored them equal.**
+- After `/stop`: the chestplate is in his inventory, **slot 18** (READ, the `.dat`), and his profile reads `souls=0`.
+- **INFERRED:** he took the chestplate off between joining and typing the command; with no Soul Bank piece his maximum souls
+  is 0, and the Soul Bank clamp (ruling A) took his souls to 0. Trace was off at the join, so no `SOULS` line exists.
+  **UNVERIFIED: whether he moved it, or something at the join did.** Nothing in the log between 03:29:54 and 03:30:05 but the
+  pack lines and his `/gamemode survival`.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval of `45b9331408cd`; Ben's own "ready".
+2. The heads on origin equal the seat's list: master `6fcc2eb7`, #378 `2698c12d`, #379 `b7fa389c`, #380 `1b8a42fa`, #381
+   `45b93314`; CI success on each by commit (push, and pull_request on the four branches). `git status --porcelain` empty;
+   `HEAD` = `45b9331408cd03f97987752492025185430bd8a5`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-01-pre-tomes` (a new folder): `run\world files=194 copy=194`,
+   `run\plugins\Rpg files=217 copy=217`; his player `.dat` 6481 bytes `D8442D41788A5EB8…`; build file 775 bytes
+   `ECE78D65EC2486CB…`; accessory file 95 bytes `FF48C3A3E4FB4DD8…` (`"entries": []`); profile 354 bytes
+   `B2B73DCEC43E3EAC…`, `archetypeId=mage elementId=fire souls=9 lifetimeXp=712611`. His XP bar (the `.dat`): `XpLevel 98`,
+   `XpP 0.9019337`, `XpTotal 6122`.
+5. Saved difficulty `normal`; overworld `total_ticks=25000`; `raining=0 thundering=0 rain_time=1 thunder_time=1
+   clear_weather_time=141312`.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "Booting now" sent in its own message, with "do NOT log in until I tell you R0 passed"; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`, sent 03:14:31; **deployed
+   jar 03:15:26** (3161453 bytes), **`latest.log` first line 03:15:28**, read first; `Done (7.727s)` at 03:15:35.
+9. R0 read by 03:16:24 with 0 `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in. His
+   first join: 03:29:54.**
+10. After `/stop` (03:35:24; `Saving players` 03:35:24, `All dimensions are saved` 03:35:25, through `Awaiting termination
+    of I/O pool`): `java.exe count: 0`. Step 9a: one `tail` before the kill, **`0`** after. Build file 775 bytes
+    `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4. Profile 354 bytes
+    `1B9E54180200D613…`; it differs from the backup in `lastSeenEpochMillis` and **`souls` 9 → 0** (see FOUND OUTSIDE THE
+    RUN). Difficulty `normal`; `total_ticks=25000`, EQUAL; `raining=0 thundering=0`, EQUAL (`clear_weather_time=123821`,
+    counted down). **His XP bar after: `XpLevel 98`, `XpP 0.9019337`, `XpTotal 6122`, EQUAL.**
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: 45b93314`.
+- **R0b:** on the deployed jar, `GATE-tomes-r0b.ps1` **21 PRESENT, 0 ABSENT; 4 ABSENT, 0 PRESENT; 2 PRESENT** (29 lines).
+- **R0c:** `Loaded 13 abilities, 58 visuals, 5 statuses, 7 elements, 39 enchants, 4 pools, 8 fragments, 7 aspects, 29
+  weapons, 1 shields, 28 armor, 5 tools, 10 accessories, 7 mobs, …`; `Mint-on-craft: 42 indexed, 42 claiming, of 63 gear
+  definitions`. `WARN]: [Rpg]` **0** (control: `INFO]: [Rpg] Loaded` 7). `Refusing` 0, `Skipping` 0, `SEVERE` 0,
+  `Exception` 0, `declares behaviour:` 0, `Dev-only accessories not loaded` 0.
+- **R0d:** `Selftest: dev server, 668 scenarios across 72 gates [… tomes]`; `652 scenarios` 0, `71 gates` 0.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; `deleting` 0, `orphan` 0.
+- **R0f:** 68 console lines (the control and the 67) between the two `say` lines. **The control alone failed to parse:**
+  `Expected double`, `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`. The 16 player commands replied as refusals of
+  the console (11 `Players only.`, 4 `No player was found`, 1 `Run this as a player.`); the 51 wrapped vanilla lines printed
+  nothing. **The replies are logged at 03:16:23, BEFORE the `[Server] PARSECHECK BEGIN` line** (a `say` broadcast is logged
+  after the command replies), so the window read is every line from 03:16:23 to END (log lines 86 to 105), not only the
+  lines between the markers.
+
+### THE RUN'S OWN LINES
+
+- `SELFTEST RUN START tomes rows=16 selftest=45b93314`.
+- **PREFLIGHT:** `PREFLIGHT ok box=-2..45 east -13..13 south air=2592/2592 floor solid=1296/1296`; **`PREFLIGHT void ok
+  box=-8..48 east -28..28 south dy=-3..1 outside=1799 unloaded=0 read=8995 solid=0`**. Both as predicted, `unloaded=0`
+  included.
+- **CAPTURED** `armour=0 offhand=0 class=mage accessories=[-,-,-,-] builds=[ranger/fire:…;melee/fire:…] souls=0 time=1000
+  weather=clear`; **RESTORED** `… time=1000 weather=clear … difficulty=NORMAL health=122.000 vanilla_xp=98+0.902 …
+  saturation=0.0 souls=0 accessories=[-,-,-,-] builds=[…the same…] armour=0 offhand=0 summons=0 fused=0 blink=none`.
+  `accessories=`, `builds=`, `souls=`, `time=` and `weather=` EQUAL; no `NOT-RESTORED`.
+- 15 rows DONE, **TB3 SKIPPED**; `SELFTEST RUN FINISHED` 03:35:20.
+- **Ben's answer to the ONE ask (TH5), verbatim: "Yes".**
+
+### THE ROWS
+
+**THREE DEFECTS IN HOW THE GATE WAS WRITTEN, FOUND BY THE READINGS (none is in the code):**
+1. **TB3's clicks.** `click: "Blink"` matched slot 4, the INPUT `"Blink Tome"`, before the cell `"Blink I"` (slot 10):
+   `DRIVE click … PICKUP_ALL slot=4 "Blink Tome"`, twice. The tome stayed at Blink I and the row SKIPPED (below).
+   **TB2, TB4 and TB5 carry the same latent hazard:** an AI trigger chooses him by itself at the equip, he blinks before
+   `mob_target`, and `mob_target`'s 16-block search finds no zombie if he landed farther than 16 from it. They read only
+   because their landings were within 16.
+2. **TH6c's `before=` range.** I predicted 100.000 to 102.600 (at most 13 regeneration payments of 0.2); it read
+   **103.000** (15 payments). The bound was estimated, never executed.
+3. **TB5's `MANA` spend.** I predicted a `MANA` line; only `probe_mana` writes one, and TB5 has no `probe_mana`. NOT READ.
+
+And one in the written form of a prediction, not in any reading: **the `HELD` and `SLOT` names print as `"Healing Tome"
+[white, blue] italic`** (the `effectiveName` wrapper), where I wrote `"Healing Tome" [blue]`. The text and the blue are as
+predicted; the earlier gates predicted names as plain text.
+
+**The two UNVERIFIED items, read:** **summons do not regenerate on the store** (TH3's wolf held exactly 50.000 for 240
+ticks: `before=50.000` at the heal); **the wolf never bit the NoAI zombie before the scripted hit** (0 `SUMMON hit` lines in
+TH3, TH5, TH6a, TH6b, TH6c; every wound priced exactly 50).
+
+**TH1 — PASS.** Two `HELD healing_tome BOOK x1`, each H(1,0,0,0) WHOLE (lore), identical. `STAGE old_form id=healing_tome
+enchant_state=none lore=["(old form)" []]`; `HELD` OLD WHOLE; `Refreshed 1 item(s) from current content.`; `HELD`
+H(1,0,0,0). Second `old_form`, `HELD` OLD; `STAGE accessory equip slot=0 id=healing_tome tick=17511
+stored=healing_tome(radiant_pulse=1,pulsar=0,overflow=0,refund=0)`; `PULSE start … interval=240 tick=17513` (E + 2). **F1c:
+`ACCSTORE slot=0 bytes=296 crc=b8681b72` before the look and `bytes=296 crc=b8681b72` after**, slots 1 to 3 `empty` both
+times; `SLOT 10 BOOK` H(1,0,0,0) WHOLE. `ACCESSORY menu unequip … slot=0 item=healing_tome tick=17524`; `PULSE stop …
+reason=inactive tick=17528`; `HELD` H(1,0,0,0) WHOLE.
+
+**TH2 — PASS.** `PULSE start … interval=240 tick=17588` (E 17584 + 4); **no `PULSE fire`, no `PULSE heal`** to E + 500;
+`REGEN rate=0.200 saturation=0.0 customHP=100.000/100.000`.
+
+**TH3 — PASS.** `SUMMON spawn … health=100.000`; `SUMMONPROBE … health=100.000/100.000`; the hit's reply `Target is
+invulnerable to the given damage type`; **`SUMMONPROBE … health=50.000/100.000`**. `PULSE start … interval=240 tick=18183`
+(E 18179 + 4); **`PULSE fire … interval=240 ally=10 self=10 healed=1 tick=18423`** (T0 + 240); **`PULSE heal target=…'s Wolf
+kind=summon amount=10.000 before=50.000 after=60.000 tick=18424`**; no `kind=self`; `SUMMONPROBE … 60.000/100.000`; `REGEN
+… 100.000/100.000`.
+
+**TH4 — PASS.** `PULSE start … tick=18488` (E 18483 + 5); **`HURT before=15.000 after=15.000 defense=0.000`**; `REGEN …
+85.000/100.000`; **`PULSE fire … ally=10 self=10 healed=1 tick=18728`** (T0 + 240); **`PULSE heal target=… kind=self
+amount=10.000 before=87.200 after=97.200`** (b in 85.000 .. 87.400); `REGEN … 97.400/100.000`.
+
+**TH5 — PASS.** The table (level 10): `SLOT 4` H(1,0,0,0); `SLOT 10 BEACON "Radiant Pulse I"` … `"Click to raise its level
+-- 910 XP."`; `SLOT 12 "Pulsar"`, `14 "Overflow"`, `16 "Refund"`, each `"Locked. Click to unlock at I -- 352 XP."`. Each
+wallet staged by `xp set @s <16|25|40> levels` and `xp set @s 0 points` before its click (352, 910, 2920 points); the eleven
+replies **verbatim as predicted**: `Radiant Pulse is now II for 910 XP. (Heals allies within 8 blocks for 20 every 12s)`,
+`… III for 2920 XP. (… for 30 every 12s)`; `Unlocked Pulsar I and made it active for 352 XP. (-1s Radiant Pulse cooldown)`,
+`Pulsar is now II for 910 XP. (-2s …)`, `… III for 2920 XP. (-3s …)`; the same for Overflow (`+5`, `+10`, `+15 Radiant Pulse
+healing`) and Refund (`+5`, `+10`, `+15 Radiant Pulse self-heal`). The second dump: SLOT 10, 12, 14, 16 at III, no price
+line. **`xp query`: `has 0 experience levels`.** `HELD` **H(3,3,3,3) WHOLE**. `REGEN … 100.000/140.000`; `SUMMONPROBE …
+50.000/100.000`. `PULSE start … interval=180 tick=18853` (E 18848 + 5); **`PULSE fire … interval=180 ally=45 self=60
+healed=2 tick=19033`** (T0 + 180); **`PULSE heal target=… kind=self amount=37.600 before=102.400 after=140.000`** (b at the
+top of 100.000 .. 102.400); **`PULSE heal target=…'s Wolf kind=summon amount=45.000 before=50.000 after=95.000`**; **the
+second `PULSE fire … healed=1 tick=19213`**, 180 after, **wolf `amount=5.000 before=95.000 after=100.000`**. `SUMMONPROBE
+… 100.000/100.000`; `REGEN … 140.000/140.000`. **ASK: "Yes".**
+
+**TH6a — PASS.** `Unlocked Pulsar I and made it active for 352 XP. (-1s Radiant Pulse cooldown)`. `PULSE start …
+interval=220 tick=19403`; **`PULSE fire … interval=220 ally=10 self=10 healed=1` at 19623 and 19843** (T0 + 220, + 440);
+wolf **`amount=10.000 before=50.000 after=60.000`**, then **`before=60.000 after=70.000`**; `SUMMONPROBE … 70.000/100.000`.
+
+**TH6b — PASS.** `Unlocked Overflow I … (+5 Radiant Pulse healing)`. `PULSE start … interval=240 tick=19933`; **`PULSE fire
+… interval=240 ally=15 self=15 healed=1 tick=20173`**; wolf **`amount=15.000 before=50.000 after=65.000`**.
+
+**TH6c — FAIL AS WRITTEN, ONE FIELD (defect 2 above).** `Unlocked Refund I … (+5 Radiant Pulse self-heal)`. `PULSE start …
+interval=240 tick=20273`; **`PULSE fire … interval=240 ally=10 self=15 healed=2 tick=20513`** as predicted; **`PULSE heal
+target=… kind=self amount=15.000 before=103.000 after=118.000`**: the amount and `after = before + 15` as predicted, **the
+`before=` outside the predicted 100.000 .. 102.600**; wolf **`amount=10.000 before=50.000 after=60.000`** as predicted;
+`REGEN … 118.000/120.000`.
+
+**TH7 — PASS.** The control pairs: `PROBE tag=tz7 … customHP=80.000/100.000` twice, `PROBE tag=tc7 … customHP=40.000/50.000`
+twice, 20 ticks apart, EQUAL. `PULSE start … tick=20618`; **no `PULSE fire`**; after: tz7 `80.000/100.000`, tc7
+`40.000/50.000`, EQUAL to the controls.
+
+**TH8 — PASS.** `PULSE start … tick=21218` (E 21217 + 1); cleared at E + 100: **`PULSE stop … reason=inactive tick=21318`**;
+**no `PULSE fire`** after; `REGEN … 104.000/120.000` (hurt).
+
+**TB1 — PASS.** Two `HELD blink_tome` B(1,0,0) WHOLE, identical; `STAGE old_form id=blink_tome enchant_state=none` OLD;
+`HELD` OLD; `Refreshed 1 item(s) from current content.`; `HELD` B(1,0,0); second `old_form`, OLD; `STAGE accessory equip …
+stored=blink_tome(blink=1,mirage=0,blink_range=0)`; **`BLINK START wearer=BaronVonYeetus accessory=blink_tome slot=0
+tick=21673`**. **F1c: `ACCSTORE slot=0 bytes=288 crc=c94af17a` before and after the look**; `SLOT 10 BOOK` B(1,0,0) WHOLE;
+`ACCESSORY menu unequip … item=blink_tome`; `HELD` B(1,0,0) WHOLE. No `BLINK wearer=` line. (Not predicted: `BLINK STOP …
+reason=ended` at the unequip.)
+
+**TB2 — PASS.** Trigger `MOBSEED … zombie gs=100 … at=127.50 201.00 -3.50`; him at (124.5, −3.5) = F + (20, 0). E 21742;
+M 21752. **`BLINK wearer=BaronVonYeetus tick=21753 trigger=zombie … dist=3.000 from=124.500 201.000 -3.500 to=133.500 201.000
+-9.500 safe=662 forgot=1 charges=0/1 range=16 invisibility=120`**: **the landing is (29, −6) from F, inside the interior**;
+`COOLDOWN start … key=accessory:blink … ticks=1200 … tick=21753`. At M + 8 **`INVIS present=true ticks=113 … blinked=true`**
+(120 − 7); **`TARGET tag=tb2 … target=none`**. **`BLINK END … tick=21873 reason=expired`** (B + 120); `INVIS present=false
+ticks=0 … blinked=false`. Back at F + (20, 0), `mob_target` at 21894: **`TARGET … target=self`**, **no second `BLINK
+wearer=`**. **`BLINK recharge player=BaronVonYeetus charges=1/1 tick=22953`** (B + 1200); **`BLINK wearer=… tick=22953 …
+to=117.500 201.000 9.500 safe=662 forgot=1 charges=0/1 range=16 invisibility=120`**: **the landing is (13, 13) from F,
+inside the interior** (z 13 is its edge row); **`INVIS present=true ticks=99 … blinked=true`**.
+
+**TB3 — VOID: SKIPPED by a gate defect (defect 1 above), NOT READ.** The table read `SLOT 10 ENDER_PEARL "Blink I"` …
+`"Click to raise its level -- 910 XP."`; both clicks went to slot 4, the input; the second dump still reads `"Blink I"`.
+Worn at Blink I: `BLINK START … tick=23028`; the AI zombie chose him at once: **`BLINK wearer=… tick=23033 … from=124.500
+201.000 -3.500 to=110.500 201.000 -5.500 safe=662 forgot=1 charges=0/1 range=16 invisibility=120`** (the landing (6, −2)
+from F, inside the interior); then `DRIVE mob_target tag=tb3 none within 16 blocks` (he stood 17 from it) and `SKIPPED no
+mob tagged tb3 within 16 blocks`. **Level III's three charges, the refused fourth and the one-charge recharge are UNREAD.**
+
+**TB4 — PASS.** The six replies verbatim: `Unlocked Mirage I and made it active for 352 XP. (+2s Blink invisibility)`,
+`Mirage is now II for 910 XP. (+4s …)`, `… III for 2920 XP. (+6s …)`; `Unlocked Displacement I … (+4 blocks Blink range)`,
+`… II … (+8 …)`, `… III … (+12 blocks Blink range)`. `HELD` **B(1,3,3) WHOLE**. `stored=blink_tome(blink=1,mirage=3,
+blink_range=3)`. The AI zombie chose him at the equip: **`BLINK wearer=… tick=23073 … dist=3.000 from=124.500 201.000 -3.500
+to=133.500 201.000 -12.500 safe=1213 forgot=1 charges=0/1 range=28 invisibility=240`**: **the landing is (29, −9) from F,
+inside the interior**; the later `mob_target` was refused (`BLINK REFUSED-TARGET mob=zombie … tick=23075`). **`INVIS
+present=true ticks=230 … blinked=true`**; **`BLINK END … tick=23313 reason=expired`** (B + 240); `INVIS present=false`.
+
+**TB5 — PASS (its mana spend NOT READ: defect 3).** The Build screen: `Class: Mage`, `Mage`, `Element: Fire`, `Fire`, `Q:
+Smolder`, `Smolder`, `Saved: Q = Smolder`; `expect_cell` passed (the row ran). **`BLINK wearer=… tick=23428 … to=125.500
+201.000 -16.500 safe=662 forgot=1 charges=0/1 range=16 invisibility=120`**: **the landing is (21, −13) from F, inside the
+interior** (its edge row); `mob_target` refused (`BLINK REFUSED-TARGET … tick=23432`). `INVIS present=true ticks=108 …
+blinked=true`. **The refused press** at the landing: `Mana set to 0.`; `actionbar "Smolder -- needs 80 mana, you have 0"`;
+no Smolder `COOLDOWN start`, **no `BLINK END`**; `INVIS present=true ticks=105 … blinked=true`. **The whistle** at the
+landing: `COOLDOWN start … key=bone_whistle/right_click`; `SUMMON spawn … at=125.50 201.00 -16.50`; **no `BLINK END`**;
+`INVIS present=true ticks=102 … blinked=true`. **The move:** `Mana refilled to 100.`; `DRIVE return 104.50 201.00 -3.50`;
+**`Teleported BaronVonYeetus to 114.500000, 201.000000, -3.500000`** (G); **`INVIS present=true ticks=99 … blinked=true`,
+no `BLINK END`**. **The accepted press at G:** **`COOLDOWN start … key=smolder base=6000 … kind=ultimate tick=23449`** and
+**`BLINK END wearer=BaronVonYeetus tick=23449 reason=cast`**, the same tick; `INVIS present=false ticks=0 … blinked=false`.
+**Smolder:** `SMOLDER cast … tick=23450`; **`SMOLDER pulse n=1..4` at 23450, 23480, 23510, 23540, every one
+`origin=114.500 201.000 -3.500`** (G); **no ring hit line**. The last front ends at 23555; the row's clean at 23563 (`BLINK
+STOP … tick=23563`). Not predicted: **his wolf bit the trigger zombie three times** (`SUMMON hit … victim=<the trigger>
+sent=20.000`, its own AI), which no prediction read.
+
+**TB6 — PASS.** Over 40 ticks: no `BLINK wearer=`; **`TARGET tag=tb6 … target=none`**; **`INVIS present=false`**.
+`mob_target` at 23675: **`BLINK wearer=… tick=23678 … to=122.500 201.000 -11.500 safe=662 forgot=1 charges=0/1 range=16
+invisibility=120`**: **the landing is (18, −8) from F, inside the interior**; **`TARGET … target=none`** (forgot); `INVIS
+present=true ticks=115 … blinked=true`.
+
+**EVERY LANDING, FROM F:** TB2 (29, −6) and (13, 13); TB3 (6, −2); TB4 (29, −9); TB5 (21, −13); TB6 (18, −8). **All seven
+inside the interior** (x −2 .. 45, z −13 .. 13), on its floor (y 201, the feet's).
+
+**TALLY: 14 PASS (TH1 to TH5, TH6a, TH6b, TH7, TH8, TB1, TB2, TB4, TB5, TB6), 1 FAIL AS WRITTEN on one field (TH6c), 1 VOID
+(TB3, a gate defect).** OWED to the next boot: TB3 re-read (its clicks on the cell, not the input; its triggers safe from a
+self-chosen early blink); TH6c's `before=` re-predicted from an executed bound; TB5's mana spend with a `probe_mana`.
