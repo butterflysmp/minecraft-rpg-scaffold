@@ -9,7 +9,7 @@
 # docs/gates/GATE-accessory-stack.md.
 setup:
   - pad: ""
-  - preflight: "0 -3 6 3"
+  - preflight: "0 -3 28 3"
   - difficulty: normal
   - trace: on
   - cmd: "time set 18000"
@@ -577,7 +577,8 @@ CG7:
 
 # CG8 (#376 P1, P2): with the Clump at I a piglin's start is refused; ONE ABILITY-PATH hit on it (rpg mobdamage, the entry
 # point abilities use, credited to him) writes ANGRY_AT: the start is allowed, provoked=true. 600 ticks later the anger is
-# cleared (reason=expired); he steps 27 blocks away so the fight ends, and back: a new start is refused again.
+# cleared (reason=expired). He steps 27 blocks east (READ: past the piglin's 16-block follow-range sensing box, so its fight
+# ends) and back: a new start is refused again. The preflight covers (27, 0) and the column each side (seat D1).
 CG8:
   - cmd: "rpg playerxp set @s 1 levels"
   - clear_inventory: ""

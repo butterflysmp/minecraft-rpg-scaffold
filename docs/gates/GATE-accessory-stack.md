@@ -36,14 +36,22 @@ question**, of what he watched at the table.
   reach or hurt him (SAFETY). CG8 steps him 27 blocks east and back.
 
 **How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 2322 ticks, not a measurement;
-`awk '/^  - wait:/{s+=$3} END{print s}'` over the scenario, 2026-11-30):** about two minutes, plus each row's CLEAN and his
+`awk '/^  - wait:/{s+=$3} END{print s}'` over the scenario, 2026-11-30; recounted after the seat's D1 and D2, 2322, as no
+wait changed; nor did any command, so the PARSE CHECK table is unchanged):** about two minutes, plus each row's CLEAN and his
 one answer.
 
 ## THE COORDINATE TABLE
 
 **The frame: from his feet at F = (0, 0)**, x east, z south, in blocks. **Every row begins at F** (the row-start clean
 teleports him to the pad's stand point). The pad's INTERIOR is **x −2.5 .. 45.5, z −13.5 .. 13.5** (`SelfTestPadShape`);
-the `preflight: "0 -3 6 3"` is **x −0.5 .. 6.5, z −3.5 .. 3.5**.
+the `preflight: "0 -3 28 3"` is **x −0.5 .. 28.5, z −3.5 .. 3.5**. **Widened 2026-11-30 (the seat's D1)** from `"0 -3 6 3"`,
+which did not cover CG8's step to (27, 0). THE STANDING RULE: every cell a row puts him on is inside the preflighted box
+AND the pad's interior; for a step, the column each side of it too. `AccessoryStackGateCommandTest.d1_…` holds it for every
+`tp` the gate sends.
+
+**What the wider preflight reads** (setup, once, after `pad`; 29 x 7 = 203 columns, two body cells each, executed in
+`SelfTestDrivers.preflight`): **`PREFLIGHT ok box=0..28 east -3..3 south air=406/406 floor solid=203/203`**. Any other
+line ends the run before a row (`ABORTED preflight`).
 
 | row | what | where, from F (block centre) | interior? | preflight? |
 |---|---|---|---|---|
@@ -55,7 +63,8 @@ the `preflight: "0 -3 6 3"` is **x −0.5 .. 6.5, z −3.5 .. 3.5**.
 | CG7 | furnace, blast furnace, furnace, blast furnace (saved first, set to air after) | (3, 3), (4, 3), (5, 3), (6, 3) | yes | yes |
 | CG7 | piglin `cg7p`, and the two drops at its feet | (3, −2) | yes | yes |
 | CG8 | piglin `cg8p` | (4, 0) | yes | yes |
-| CG8 | him, stepped away and back | (27, 0), then F | yes | no (the pad's floor, which PAD builds) |
+| CG8 | him, stepped away (x 26 .. 28, z −1 .. 1 round it) | (27, 0) | yes | yes |
+| CG8 | him, back | F (0, 0) | yes | yes |
 | CG9 | piglin `cg9p` | (3, 0) | yes | yes |
 
 **Every body stands at least 3 blocks from him on one axis** (`AccessoryStackGateCommandTest` asserts it of every summon).
@@ -423,17 +432,49 @@ restore puts back what `save_blocks` saved.
 
 ### CG8 — AN ABILITY-PATH HIT PROVOKES A PIGLIN FOR 600 TICKS (#376 P1, P2)
 
-1. With the Clump at I, piglin `cg8p`: **`ONEOFUS refuse mob=<cg8p> kind=piglin … level=1 provoked=false`**; **`TARGET
-   tag=cg8p … target=none … angry_at=none`**.
-2. **ONE ability-path hit**: aimed, `rpg mobdamage 1` (the dev command routes through `BukkitCombatant.applyDamage`, THE
-   entry point abilities use, credited to him; CC'S CALL: a weapon's shot would likely kill a piglin outright). **`ANGER set
-   mob=<cg8p> kind=piglin player=<him> until=<t + 600>`**; **`ONEOFUS allow mob=<cg8p> … provoked=true by=angry_at`**;
-   REPLY `PIGLIN damaged: <c>/<m> custom HP`; **`TARGET tag=cg8p … target=self … angry_at=self`**. **This is the row that
-   fails without P1.**
-3. 600 ticks later: **`ANGER clear mob=<cg8p> player=<his uuid> reason=expired tick=<until>`**; **`TARGET tag=cg8p …
-   target=self … angry_at=none`** (G2c: the fight goes on; the anger memory is gone).
-4. He steps 27 blocks east (beyond the piglin's sensing; INFERRED: its fight then ends) and back: **`ONEOFUS refuse
-   mob=<cg8p> …`** (a NEW verdict line: allow → refuse); **`TARGET tag=cg8p … target=none … angry_at=none`**.
+**RESTATED 2026-11-30 (the seat's D2), before any boot.** Every prediction below is BINDING and rests on a READ; the
+step's READ is (e)'s, below it.
+
+- **(a) Before the hit**, with the Clump at I: **`ONEOFUS refuse mob=<cg8p> kind=piglin … level=1 provoked=false`**, and
+  **`TARGET tag=cg8p … target=none … angry_at=none`**.
+- **(b) The hit**, ONE ability-path hit: aimed, `rpg mobdamage 1` (the dev command routes through
+  `BukkitCombatant.applyDamage`, THE entry point abilities use, credited to him; CC'S CALL, accepted). **`ANGER set
+  mob=<cg8p> kind=piglin player=<him> until=<hit tick + 600>`**; REPLY `PIGLIN damaged: <c>/<m> custom HP`. **This is the
+  row that fails without P1.**
+- **(c) After it**: **`ONEOFUS allow mob=<cg8p> … provoked=true by=angry_at`**, and (40 ticks after the hit) **`TARGET
+  tag=cg8p … target=self … angry_at=self`**.
+- **(d) At until** (the `wait: 600`): **`ANGER clear mob=<cg8p> player=<his uuid> reason=expired tick=<until>`**, and the
+  mob's `ANGRY_AT` read directly as EMPTY: **`TARGET tag=cg8p … angry_at=none`**. `angry_at=` is
+  `Mob.getMemory(MemoryKey.ANGRY_AT)`, the API's memory read, already in `probe_target` (no new probe). Its `target=` is
+  **`self`** (G2c: nothing ends a fight while he is in reach; (e)'s READ, its last step).
+- **(e) The step away and back**: `tp @s ~27 ~ ~`, 60 ticks, `return`, 60 ticks: **`ONEOFUS refuse mob=<cg8p> kind=piglin …
+  level=1 provoked=false`** (a NEW verdict line, allow → refuse, printed only when a START is raised, which a brain raises
+  only with no target), and **`TARGET tag=cg8p … target=none … angry_at=none`**.
+
+**(e)'s READ: WHERE A PIGLIN'S FIGHT ENDS** (javap, `run/versions/26.1.2/paper-26.1.2.jar`, 2026-11-30):
+1. `PiglinAi.initFightActivity` stops attacking through `StopAttackingIfTargetInvalid.create(condition)`, whose condition
+   is `!isNearestValidAttackTarget(level, piglin, target)`; that compares the target with `findNearestValidAttackTarget`.
+2. `findNearestValidAttackTarget` returns him only from: `ANGRY_AT` (empty after (d)); `UNIVERSAL_ANGER` with
+   `NEAREST_VISIBLE_ATTACKABLE_PLAYER` (no universal anger is set); `NEAREST_VISIBLE_NEMESIS` (no wither skeleton); or
+   `NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD` when `Sensor.isEntityAttackable`. Otherwise `Optional.empty()`.
+3. `PiglinSpecificSensor.doTick` builds that memory from `NEAREST_VISIBLE_LIVING_ENTITIES` and writes it every scan as an
+   `Optional`, empty when he is not in the list (`Brain.setMemory(type, Optional)`).
+4. `NearestLivingEntitySensor.doTick` fills the list from the piglin's bounding box **inflated by its own
+   `FOLLOW_RANGE`** on all three axes. **A piglin's `FOLLOW_RANGE` is 16**: `Piglin.createAttributes` does not set it, and
+   `Mob.createMobAttributes` adds it at 16.0. The gate's summon sets only `attack_damage` and `movement_speed`.
+5. So the box reaches x 4 ± (0.3 + 16) = **−12.3 .. 20.3**. Standing at 27 his box is x 26.7 .. 27.3: **outside by 6.4**.
+   (Independently, `TargetingConditions.test` caps the attack range at `range × visibility ≤ 16`; he is 23 away.)
+6. Both sensors scan every **20 ticks** (`Sensor()` is `Sensor(20)`; Paper's `tick-rates.sensor` sets only the villager's
+   `secondarypoisensor` here, READ in `run/config/paper-world-defaults.yml`). The list is refreshed within 20 ticks of his
+   arrival and the memory within 20 more: **the fight ends within 40 ticks; he waits 60.**
+7. The forget raises a target event with a NULL target (`TargetReason.TARGET_INVALID`, the condition's arm); every listener of
+   ours returns on a null target, so none cancels it (READ: `RpgListeners.onHiddenTarget`, `onSidesTarget`,
+   `onShotTargeted`, `onPairTargeted`, `onStationaryTarget`).
+8. Back at F (4 blocks off) the sensors find him within 40 ticks; with no target, `StartAttacking` raises its START, and
+   One of Us refuses it (`refusesStart`, level 1, not provoked). He waits 60.
+
+**The step is 27 because the box ends at 20.3** (the smallest whole step clear of it with a block to spare is 22); 27 is
+kept, so no command changes, and the preflight now covers it (D1).
 
 ### CG9 — THE ACCEPTED EDGE: A PIGLIN ALREADY TARGETING HIM WHEN THE CLUMP GOES ON KEEPS ITS TARGET (#376 G2c)
 
@@ -444,6 +485,8 @@ restore puts back what `save_blocks` saved.
 ## WHAT ONLY THE BOOT CAN SHOW
 
 - That a real piglin's brain picks him in 60 ticks (the control), and that the refusal holds over the window.
+- That a real piglin's fight ends within the 60 ticks he stands at (27, 0), and a new START is raised and refused within
+  the 60 after he is back (CG8 (e); READ, timed from the sensors' 20-tick scans, not measured).
 - The Fire Resistance pass on a real player: its icon, its length, its removal within one pass.
 - The furnace and pickup guards on real blocks and a real piglin.
 - The CAPTURED and RESTORED weather and time, read against `level.dat` before and after.
@@ -480,7 +523,8 @@ memory, Fire Resistance, raw gold's uses, the overworld) are `PLAN-clump-of-gold
 - **READ:** the NBT keys `IsImmuneToZombification` (`AbstractPiglin`) and `CanPickUpLoot` (`Mob`).
 - **READ:** a cancelled `FurnaceBurnEvent` leaves the furnace unlit with its fuel; a cancelled `FurnaceSmeltEvent` takes
   nothing.
-- **INFERRED:** a piglin's sensor drops a player 27 blocks away and its fight ends (CG8 step 4).
+- **READ (was INFERRED until the seat's D2, 2026-11-30):** a piglin's sensor drops a player 27 blocks away and its fight
+  ends within 40 ticks; the eight steps are CG8's *(e)'s READ*.
 - **INFERRED:** a picked-up raw gold is held in the off hand while admired (CG7's offhand field; `present=false` binds).
 
 ## CC'S CALLS
@@ -490,7 +534,8 @@ memory, Fire Resistance, raw gold's uses, the overworld) are `PLAN-clump-of-gold
    the body never reaches him.
 3. CG8's ability-path hit is `rpg mobdamage 1`, the entry point abilities use, not a weapon (a shot would likely kill the
    piglin and leave nothing to read). Stated plainly so the seat can rule otherwise.
-4. CG8 steps him 27 blocks east to end the fight before reading a NEW start.
+4. CG8 steps him 27 blocks east to end the fight before reading a NEW start: the piglin's sensing box ends at x 20.3 (READ),
+   and the preflight covers x 0 .. 28 (the seat's D1).
 5. CG4 is staged as melee class, so his fist hit is a melee hit with nothing in hand.
 6. MM3 reads the cells and replies; the worn mana-regen readings are MM4's at III (not between purchases).
 7. `probe_target`'s `angry_at=` is appended for piglins and brutes only, so every other mob's `TARGET` line keeps its shape.
@@ -522,3 +567,5 @@ paper/target/<jar>` and `GATE-mana-necklace-r0b.ps1` beside it. Their readings a
 | D-WEATHER | `weatherField` returns `clear` | `AccessoryStackGateCommandTest.theNewGrammar` *"expected <thunder> but was <clear>"* |
 | D-GRAMMAR | the `furnace_read` form dropped from `vanillaUseArg` | the scenario is REFUSED at load (`Refusing … #CG7: vanilla_use takes …`): 7 command-test rows, both `SelfTestScenariosTest` count rows (652 → 651), and `theNewGrammar` |
 | D-SAFETY | CG8's piglin summoned at `~2` instead of `~4` | `safety_everyBodyIsUnarmedStillAndOutOfReach…` *"at least 3 blocks out on an axis"*; the parse table row. (The first try put a marker inside the summon's text, so the SHAPE check fired, not the distance check: discarded and redone with no marker; marker grep not applicable, byte delta 0.) |
+| D1-PREFLIGHT (the seat's D1) | the preflight back to `"0 -3 6 3"` | `d1_everyCellHeStandsOn_andTheColumnEachSide…` *"(26, -1) at his stand (27, 0) is inside box=0..6 east -3..3 south"*. Marker present 1, original gone 0, delta 1 line |
+| D1-COLUMN (the seat's D1) | the preflight one column short, `"0 -3 27 3"` (his cell covered, the column east of it not) | the same row, *"(28, -1) at his stand (27, 0) is inside box=0..27 east …"*. Marker present 1, original gone 0, delta 1 line |

@@ -144,6 +144,42 @@ class AccessoryStackGateCommandTest {
         assertTrue(st.indexOf("CMD tp @s ~27 ~ ~") > st.indexOf("WAIT 600") && st.indexOf("RETURN ") > st.indexOf("CMD tp @s ~27 ~ ~"));
     }
 
+    /**
+     * THE SEAT'S D1 (2026-11-30): every coordinate a row puts him on, AND the column each side of it, is inside the
+     * preflighted box and the pad's interior. "PAD builds the floor" is not the rule; the preflight is the check that it
+     * did. His stand F is (0, 0); a {@code tp @s ~X ~ ~Z} moves him to (X, Z); RETURN puts him back on F.
+     */
+    @Test
+    void d1_everyCellHeStandsOn_andTheColumnEachSide_isPreflightedAndOnThePad() {
+        Scenario setup = loaded().gates().get(GATE).stream().filter(s -> s.row().equals(Scenario.SETUP)).findFirst()
+                .orElseThrow();
+        SelfTestPreflight.Box box = setup.steps().stream().filter(st -> st.verb() == Scenario.Verb.PREFLIGHT)
+                .map(st -> SelfTestPreflight.parse(st.arg()).orElseThrow()).findFirst().orElseThrow();
+        Pattern tp = Pattern.compile("tp @s ~(-?\\d*) ~ ~(-?\\d*)");
+        List<int[]> stands = new ArrayList<>(List.of(new int[]{0, 0}));
+        for (Scenario.Step st : all()) {
+            if (st.verb() != Scenario.Verb.CMD || !st.arg().startsWith("tp ")) continue;
+            Matcher m = tp.matcher(st.arg());
+            assertTrue(m.matches(), "a tp this test can read: " + st.arg());
+            stands.add(new int[]{m.group(1).isEmpty() ? 0 : Integer.parseInt(m.group(1)),
+                    m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2))});
+        }
+        assertEquals(2, stands.size(), "CONTROL: F and CG8's one step were both found");
+        for (int i = 0; i < stands.size(); i++) {
+            int[] s = stands.get(i);
+            int side = i == 0 ? 0 : 1;   // F is the cell itself (the box starts at its column); a step adds the column each side
+            for (int dx = -side; dx <= side; dx++) {
+                for (int dz = -side; dz <= side; dz++) {
+                    int x = s[0] + dx, z = s[1] + dz;
+                    String at = "(" + x + ", " + z + ") at his stand (" + s[0] + ", " + s[1] + ")";
+                    assertTrue(x >= SelfTestPadShape.X1 && x <= SelfTestPadShape.X2
+                            && z >= SelfTestPadShape.Z1 && z <= SelfTestPadShape.Z2, at + " is on the pad's interior");
+                    assertTrue(x >= box.x1() && x <= box.x2() && z >= box.z1() && z <= box.z2(), at + " is inside " + box.label());
+                }
+            }
+        }
+    }
+
     /** W3: every distinct command the gate sends is in GATE-accessory-stack.md's PARSE CHECK table, verbatim. */
     @Test
     void everyCommandTheGateSendsIsInTheParseCheckTable_verbatim() throws IOException {
