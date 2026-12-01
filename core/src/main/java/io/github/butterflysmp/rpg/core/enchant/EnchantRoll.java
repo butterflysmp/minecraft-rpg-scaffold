@@ -189,23 +189,33 @@ public final class EnchantRoll {
         /** A reload: {@code reload_ticks} above 0 ({@code deft_hands}). */
         RELOAD,
         /** A quiver: {@code quiver_size} above 0 ({@code expanded_quiver}). */
-        QUIVER;
+        QUIVER,
+        /**
+         * RULING K (the seat's addendum 1 to the Mini Golem Seeds brief, 2026-12-01; Ben, addendum 2: <i>"That's fine for
+         * now"</i>): a hit by the WIELDER that counts as an enchant hit. A weapon whose every trigger is a summon or an order
+         * to one has none: its hits are its summon's, never an enchant hit ({@code kinetic_tremors}).
+         */
+        WIELDER_HIT;
 
         public boolean metBy(Has held) {
             return switch (this) {
                 case NONE -> true;
                 case RELOAD -> held.reload();
                 case QUIVER -> held.quiver();
+                case WIELDER_HIT -> held.wielderHit();
             };
         }
     }
 
-    /** The quantities the held gear has, as {@link Requires} reads them. */
-    public record Has(boolean reload, boolean quiver) {
+    /**
+     * The quantities the held gear has, as {@link Requires} reads them. ({@code wielderHit} joined on 2026-12-01, ruling K:
+     * every whole-value comparison of a {@code Has} now names it.)
+     */
+    public record Has(boolean reload, boolean quiver, boolean wielderHit) {
         /** Every quantity: the pool is the class filter alone (how every pool was built before ruling H). */
-        public static final Has EVERY = new Has(true, true);
-        /** No quantity: armour, shields, tools, and a weapon with no magazine and no reload. */
-        public static final Has NOTHING = new Has(false, false);
+        public static final Has EVERY = new Has(true, true, true);
+        /** No quantity: armour, shields, tools (which roll no enchant that requires one). */
+        public static final Has NOTHING = new Has(false, false, false);
     }
 
     /**

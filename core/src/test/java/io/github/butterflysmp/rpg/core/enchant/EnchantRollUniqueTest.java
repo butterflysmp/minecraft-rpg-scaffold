@@ -74,7 +74,7 @@ class EnchantRollUniqueTest {
         assertEquals(List.of("k_any"),
                 ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"), Has.NOTHING, GearClass.RANGER, ROSTER)));
         assertEquals(List.of("k_any", "k_quiver"),
-                ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"), new Has(false, true), GearClass.RANGER, ROSTER)));
+                ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"), new Has(false, true, true), GearClass.RANGER, ROSTER)));
     }
 
     /** An accessory rolls nothing, unique included (ruling A4). */

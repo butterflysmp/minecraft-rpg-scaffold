@@ -76,9 +76,9 @@ class EnchantQuantityGateTest {
                 io.github.butterflysmp.rpg.core.weapon.GearClass.RANGER, EnchantRoll.Requires.RELOAD)), roll.roster().toString());
         assertTrue(roll.roster().contains(new EnchantRoll.Rollable("expanded_quiver",
                 io.github.butterflysmp.rpg.core.weapon.GearClass.RANGER, EnchantRoll.Requires.QUIVER)), roll.roster().toString());
-        assertEquals(new EnchantRoll.Has(true, true),
+        assertEquals(new EnchantRoll.Has(true, true, true),
                 io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("boltor").orElseThrow()));
-        assertEquals(EnchantRoll.Has.NOTHING,
+        assertEquals(new EnchantRoll.Has(false, false, true),   // ruling K: a sword has a wielder's hit
                 io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("wooden_sword").orElseThrow()));
     }
 
@@ -114,7 +114,7 @@ class EnchantQuantityGateTest {
     @Test
     void anUnknownRequirementIsRefusedByName() {
         var thrown = assertThrows(IllegalArgumentException.class, () -> EnchantLoader.requires("reloads", "x"));
-        assertTrue(thrown.getMessage().contains("reload or quiver"), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains("reload, quiver or wielder_hit"), thrown.getMessage());
         assertEquals(EnchantRoll.Requires.NONE, EnchantLoader.requires(null, "x"));
         assertEquals(EnchantRoll.Requires.RELOAD, EnchantLoader.requires("Reload", "x"));
         assertEquals(EnchantRoll.Requires.QUIVER, EnchantLoader.requires("quiver", "x"));
