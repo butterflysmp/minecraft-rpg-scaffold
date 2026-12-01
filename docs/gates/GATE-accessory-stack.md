@@ -569,3 +569,233 @@ paper/target/<jar>` and `GATE-mana-necklace-r0b.ps1` beside it. Their readings a
 | D-SAFETY | CG8's piglin summoned at `~2` instead of `~4` | `safety_everyBodyIsUnarmedStillAndOutOfReach…` *"at least 3 blocks out on an axis"*; the parse table row. (The first try put a marker inside the summon's text, so the SHAPE check fired, not the distance check: discarded and redone with no marker; marker grep not applicable, byte delta 0.) |
 | D1-PREFLIGHT (the seat's D1) | the preflight back to `"0 -3 6 3"` | `d1_everyCellHeStandsOn_andTheColumnEachSide…` *"(26, -1) at his stand (27, 0) is inside box=0..6 east -3..3 south"*. Marker present 1, original gone 0, delta 1 line |
 | D1-COLUMN (the seat's D1) | the preflight one column short, `"0 -3 27 3"` (his cell covered, the column east of it not) | the same row, *"(28, -1) at his stand (27, 0) is inside box=0..27 east …"*. Marker present 1, original gone 0, delta 1 line |
+
+## READINGS — THE BOOT OF `d0d6eb03`, 2026-11-30 (written after the run; nothing above this heading was edited)
+
+**R0 PASSES. All fifteen rows (DA1, MM1 to MM5, CG1 to CG9) PASS on every named field; no row is VOID.** Ben's one
+answer (CG6), verbatim: **"yes"**. **No `HURT` line names him; no `HURT` or `PLAYERHIT` line of any kind is in the run.**
+
+**Three things for the seat to rule, none a reading that failed:**
+1. **MM5's prediction names "three `REGEN rate=` readings"; its scenario takes two** (two `probe_regen` steps). Both read
+   `rate=0.200`, EQUAL. A defect of this gate's prose, the shape of GATE-mana-necklace's MN1 `HELDID` one.
+2. **CG3 step 2's band `ticks=<210..220>` is narrower than the mechanism.** The effect is refreshed when it is below 210 on
+   the 5-tick pass, so between passes a read can land on 205..220. Step 2 read `219` (inside the band). Step 4, the brute,
+   read `209`, and CG4 read `208`; both predict only `present=true`. The band passed by the timing of the read.
+3. **R0f's bracket held no lines.** Both `say PARSECHECK` lines were logged after every reply, in the same second
+   (20:45:15), so nothing sits between BEGIN and END; the replies are in this boot's log after `Done`. Read below.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval of `d0d6eb03b772` (2026-11-30); Ben's own word, "ready".
+2. The heads on origin equal the seat's list: master `d762c452`, #373 `ec3fe844`, #374 `4794df0f`, #375 `d32dbd29`, #376
+   `243746bf`, #377 `d0d6eb03`; CI success, push and pull_request, on each by commit. `git status --porcelain` empty;
+   `HEAD` = `d0d6eb03b772165c9345e90fd00da37b06e20ded`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-11-30-pre-accessory-stack` (a new folder): `run\world
+   files=193 copy=193`, `run\plugins\Rpg files=215 copy=215`; his player `.dat` 6230 bytes `BB30B9A1BD19C30B…`; build
+   file 775 bytes `ECE78D65EC2486CB…`; accessory file 95 bytes `FF48C3A3E4FB4DD8…` (`"entries": []`); profile 354 bytes
+   `E35944C288018BF9…`, `archetypeId=mage elementId=fire souls=9 lifetimeXp=712611`. His XP bar (the `.dat`): `XpLevel 114`,
+   `XpP 0.2108295`, `XpTotal 6122`.
+5. Saved difficulty `normal` (the decompressed `level.dat`), before and after. **Time and weather are not in `level.dat` on
+   26.1** (`DayTime`, `raining`, `thundering` all ABSENT there, READ): the overworld clock is
+   `dimensions/minecraft/overworld/data/minecraft/world_clocks.dat` and the weather is `…/weather.dat` beside it. Before:
+   overworld `total_ticks=25000` (time of day 1000); `raining=0 thundering=0 rain_time=1 thunder_time=1
+   clear_weather_time=144804`.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "Booting now" sent in its own message, with "do NOT log in until I tell you R0 passed"; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; **deployed jar 20:44:48**
+   (3117910 bytes), **`latest.log` first line 20:44:49**, read first; `Done (7.358s)` at 20:44:56. (Two waits written to
+   catch `Done` fired on the PREVIOUS boot's jar and log, 02:40:34 / 02:40:35, while Maven was still building; both were
+   read as stale by their times and discarded before any R0 line was read.)
+9. R0 read by 20:45:15 with 0 `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in. His
+   first join: 20:46:57.**
+10. After `/stop` (20:50:06; `Saving players` 20:50:06, `All dimensions are saved` 20:50:07, through `Awaiting termination
+    of I/O pool`): `java.exe count: 0`. The feeder stopped with step 9a's `kill`; step 9a's count printed **`0`**. Build
+    file 775 bytes `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4.
+    Profile 354 bytes `B2B73DCEC43E3EAC…`, `archetypeId=mage elementId=fire souls=9 lifetimeXp=712611`; it differs from the
+    backup **only** in `lastSeenEpochMillis` (`Compare-Object` prints that one line each way). Difficulty `normal`;
+    overworld `total_ticks=25000`, EQUAL; `raining=0 thundering=0`, EQUAL (`clear_weather_time=141312`, counted down).
+    **His XP bar after: `XpLevel 98`, `XpP 0.9019337`, `XpTotal 6122` — NOT the backup's, and not the run's doing:** the
+    run's `RESTORED` read `vanilla_xp=114+0.211` at 20:49:22, equal to the backup. **After the run, Ben played:** he
+    typed `/rpg give clump_of_gold` (20:49:36), equipped it (`ACCESSORY menu equip … slot=1 item=clump_of_gold`
+    20:49:58) and unequipped it (20:50:03); his saved inventory holds a Clump whose `rpg:enchant_data` reads
+    `v1;one_of_us=3:0;growth=3:0;recovery=3:0` (READ, the `.dat`), so he bought all three to III at the table (trace
+    was off after the restore, so the purchases are not logged). **The drop is exactly those eight purchases,
+    EXECUTED:** `XpCurve.totalPoints(114, 0.2108295)` = 42360, `XpCurve.totalPoints(98, 0.9019337)` = 30166, a drop of
+    12194; One of Us I→II→III (910 + 2920), Growth and Recovery each 0→III (352 + 910 + 2920) = 12194. `XpTotal` did
+    not move (READ); the table writes its spend through `setLevel` / `setExp` from a points wallet (READ, `EnchantMenu`'s
+    spend), and that those two leave `XpTotal` alone is INFERRED.
+
+### R0 — PASS
+
+- R0a `[Rpg] Build: d0d6eb03`.
+- R0b on the deployed jar: `GATE-accessory-stack-r0b.ps1` **15 PRESENT / 0 ABSENT, 2 ABSENT / 0 PRESENT, 2 PRESENT / 0
+  ABSENT** (21 lines); `GATE-mana-necklace-r0b.ps1` **11 / 1 / 2** (16 lines), unchanged.
+- R0c `Loaded 13 abilities, 58 visuals, 5 statuses, 7 elements, 32 enchants, 4 pools, 8 fragments, 7 aspects, 29 weapons,
+  1 shields, 28 armor, 5 tools, 10 accessories, 7 mobs, 1 mob elements, 8 recipes, 1 ores, 4 vein sizes`; `Mint-on-craft:
+  42 indexed, 42 claiming, of 63 gear definitions`; `WARN]: [Rpg]` 0 (control `INFO]: [Rpg] Loaded` 7); `Refusing`,
+  `Skipping`, `SEVERE`, `Exception` 0 each; `Dev-only accessories not loaded` 0.
+- R0d one `[Rpg] Selftest: dev server, 652 scenarios across 71 gates […, accessory-stack]`; `637 scenarios` 0, `70 gates` 0.
+- R0e `FIGHTWORLD sweep … folders=0`; `deleting` 0, `orphan` 0.
+- **R0f — PASS**, 0 players online, 72 lines fed (BEGIN, the control, the table's 69, END), all logged at 20:45:15:
+  **the control alone failed to parse** (`Expected double` / `…x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`). Over every
+  line of the log after `Done`: `Unknown or incomplete command` 0, `Incorrect argument` 0, `Invalid` 0, `Expected` 1,
+  `<--[HERE]` 1 (both the control's). The 24 player rows replied as console refusals: 21 `Players only.`, 1 `Run this as
+  a player.`, 2 `No player was found` (the two `rpg playerxp set @s …` rows: `@s` from the console names no player, a
+  selector that parsed and matched nobody). The 45 wrapped vanilla rows printed nothing. **The bracket:** `[Server]
+  PARSECHECK BEGIN` and `END` are both in the log, but AFTER the 25 replies, not around them; a `say` goes out through
+  the chat broadcast, the replies do not. That the console read all 72 lines is shown by the 25 replies (the control's
+  and the 24 player rows', every non-silent line) and by both `say` lines.
+
+### THE ROWS
+
+**DA1 — PASS.** Six `HELD` lines, each ending `"Dev item" [dark_gray]`: `brawlers_gauntlet NETHERITE_SCRAP`,
+`fletchers_quiver SHULKER_SHELL`, `mending_charm ECHO_SHARD`, `sages_scroll PRISMARINE_CRYSTALS`, `ward_charm ECHO_SHARD`,
+`keen_charm ECHO_SHARD`. Worn: `STAGE accessory equip slot=1 id=keen_charm tick=2677 stored=keen_charm`; `rpg stats`
+`Accessories` / **`  Keen Charm: +5% Crit Chance`** (and `Crit Chance  20%` against MM2's bare `15%`). The necklace:
+`HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace"`, lore `"Mana Bank I"`, `""`, `"Mana: +10"`, `"Universal accessory"`,
+`""`, `"A deep blue stone on a fine chain."`, `"It holds what you spend."`, `""`, `"Common Accessory"` = **N(1,0)**, no
+`"Dev item"`.
+
+**MM1 — PASS.** Three `HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace"`, each lore **N(1,0)**, identical after the
+timestamp; no `"Mana Battery"`, `"Locked"` or `"Mana Regen"`.
+
+**MM2 — PASS.** Held: `MANA current=100.000 max=100.000 tick=2737`; `rpg stats`: no `Accessories` line, `Mana Regen
+5.00/5s` (R). Worn: `STAGE accessory equip slot=1 id=mana_necklace tick=2737
+stored=mana_necklace(mana_bank=1,mana_battery=0)`; `MANA current=100.350 max=110.000 tick=2747`; `rpg stats`: `Accessories`
+/ exactly one line **`  Mana Necklace: Mana Bank I, +10 Max Mana`**; `Mana Regen   5.00/5s` = R, EQUAL.
+
+**MM3 — PASS.** Bookshelf power 0 (`SLOT 7 … "Bookshelf Power 0/30"`). Wallets and replies, in order:
+- At 15: `SLOT 4` lore N(1,0); **`SLOT 10 LAPIS_LAZULI name="Mana Bank I"`** `"+10 Max Mana"`, `""`, `"Active on this item."`,
+  `"Click to raise its level -- 910 XP."`; **`SLOT 12 REDSTONE_BLOCK name="Mana Battery"`** `"+1 Mana Regen/5s"`, `""`,
+  `"Locked. Click to unlock at I -- 352 XP."`; no SLOT 14 or 16, no `No weapon enchant` / `No unique enchant` (count 0).
+  Click: **`Mana Battery costs 352 XP; you have 315.`**; SLOT 12 unchanged; `xp query` **15**.
+- At 16: **`Unlocked Mana Battery I and made it active for 352 XP. (+1 Mana Regen/5s)`**; SLOT 12 `"Mana Battery I"`, `"+1
+  Mana Regen/5s"`, `""`, `"Active on this item."`, `"Click to raise its level -- 910 XP."`; SLOT 10 unchanged; `xp query`
+  **0**.
+- At 25: **`Mana Battery is now II for 910 XP. (+2 Mana Regen/5s)`** (SLOT 12 price now 2920); at 40: **`Mana Battery is now
+  III for 2920 XP. (+3 Mana Regen/5s)`**, SLOT 12 with no price line; `xp query` **0**.
+- At 25, Mana Bank: **`Mana Bank is now II for 910 XP. (+20 Max Mana)`**; SLOT 12 `"Mana Battery III"`, unchanged.
+- At 5: **`Mana Battery is already at its maximum.`**; `xp query` **5**.
+- Closed: `HELD mana_necklace …` lore `"Mana Bank II"`, `"Mana Battery III"`, `""`, `"Mana: +20"`, `"Mana Regen: +3/5s"`, tail
+  = **N(2,3)**.
+
+**MM4 — PASS.** Nothing worn: `Mana Regen   5.00/5s` (R). Bought on its own wallets (Bank II, III; Battery I, II, III,
+each reply as MM3's); the dump: SLOT 10 `"Mana Bank III"`, SLOT 12 `"Mana Battery III"`, both with no price line.
+1. `STAGE accessory equip slot=2 id=mana_necklace tick=2829 stored=mana_necklace(mana_bank=3,mana_battery=3)`; `MANA
+   current=100.720 max=130.000`; **`  Mana Necklace: Mana Bank III, +30 Max Mana`**, **`  Mana Necklace: Mana Battery III,
+   +3/5s Mana Regen`**; `Mana Regen   8.00/5s` = R + 3.00.
+2. Off through `/gear` (top slot 28): `ACCESSORY menu unequip player=BaronVonYeetus slot=2 item=mana_necklace tick=2842`;
+   `MANA current=100.000 max=100.000`; `Mana Regen   5.00/5s` = R; `HELD` lore **N(3,3)**.
+3. `STAGE accessory equip slot=3 … stored=mana_necklace(mana_bank=3,mana_battery=3)`; `max=130.000`; both sheet lines;
+   `Mana Regen   8.00/5s`.
+
+**MM5 — PASS** (with the prose defect above). REPLY **`Pool: growth, mana_bank, mana_battery, protection, recovery,
+soul_bank, unbreaking`**; the chestplate's `HELD` lore carries `"Mana Battery III"` and `"Mana Regen: +3/5s"`; worn: `Mana
+Regen   8.00/5s` = R + 3.00. `REGEN rate=0.200` twice, EQUAL. The Healing Tome: `HELD healing_tome BOOK x1 name="Healing
+Tome"`, lore `"Radiant Pulse"`, `"Every 4s, heals hurt players within 8 blocks"`, `"for 1 health per your level"`, `"Mage class
+accessory"`, `""`, `"Rare Accessory"`: line for line `golden-lore.txt`'s `-- healing_tome` block; no enchant, no `"Dev
+item"`.
+
+**CG1 — PASS.** Three `HELD clump_of_gold RAW_GOLD x1 name="Clump of Gold"`, identical after the timestamp, lore `"One of Us
+I"`, `""`, `"Piglins are neutral" [gold]`, `"Universal accessory"`, `""`, `"A lump of gold still in its rock."`, `"Piglins know
+their own."`, `""`, `"Common Accessory"` = **C(1)**; `Growth`, `Recovery`, `Health`, `Locked` 0.
+
+**CG2 — PASS.**
+1. Control: **`TARGET tag=cg2c 7860cb67… type=piglin target=self dead=false angry_at=none`**.
+2. `STAGE accessory equip slot=1 id=clump_of_gold tick=3032 stored=clump_of_gold(one_of_us=1,growth=0,recovery=0)`.
+3. **`ONEOFUS refuse mob=9eefdac6… kind=piglin player=BaronVonYeetus level=1 provoked=false tick=3057`**, the only ONEOFUS
+   line for that mob; **`TARGET tag=cg2p 9eefdac6… type=piglin target=none dead=false angry_at=none`**.
+4. **`FIRERES present=false ticks=0 ambient=false particles=false`**.
+5. **`TARGET tag=cg2b 5e232463… type=piglin_brute target=self dead=false angry_at=none`**; no ONEOFUS line names `5e232463`.
+
+**CG3 — PASS.**
+1. **`One of Us is now II for 910 XP. (Piglins are neutral, Fire Resistance near Piglins)`**; `stored=clump_of_gold(one_of_us=2,
+   growth=0,recovery=0)`; `FIRERES present=false ticks=0`.
+2. Piglin `50555ea0…`: **`ONEOFUS fire player=BaronVonYeetus near=1 on tick=3245`**; **`FIRERES present=true ticks=219
+   ambient=true particles=false`**.
+3. Killed: **`ONEOFUS fire … near=0 off tick=3265`**, in the kill's tick; **`FIRERES present=false ticks=0`**.
+4. Brute `8f943e58…`: `on tick=3305`; **`TARGET tag=cg3b … type=piglin_brute target=self dead=false angry_at=none`**;
+   **`FIRERES present=true ticks=209 ambient=true particles=false`**. Killed: `off tick=3365`; `FIRERES present=false`.
+
+**CG4 — PASS.**
+1. **`One of Us is now II for 910 XP. …`**, then **`One of Us is now III for 2920 XP. (Piglins are neutral, Fire Resistance
+   near Piglins, Piglin Brutes are neutral)`**; `SLOT 10 GOLD_INGOT name="One of Us III"`; `stored=clump_of_gold(one_of_us=3,
+   growth=0,recovery=0)`.
+2. Brute `b323dc28…`: `ONEOFUS fire … on tick=3445`; **`ONEOFUS refuse mob=b323dc28… kind=piglin_brute … level=3
+   provoked=false tick=3452`**; **`TARGET tag=cg4b … target=none dead=false angry_at=none`**; `FIRERES present=true
+   ticks=208 ambient=true`.
+3. `DRIVE aim … d=3.000`, `DRIVE attack Player#attack … charge=1.000`; **`ONEOFUS allow mob=b323dc28… kind=piglin_brute …
+   level=3 provoked=true by=angry_at tick=3503`**; **`TARGET tag=cg4b … target=self dead=false angry_at=self`**. No `ANGER
+   set` line in the row (the run's only `ANGER` lines are CG8's).
+
+**CG5 — PASS.**
+1. Bare: `SELF customHP=145.000/145.000`, `REGEN rate=0.400`. Worn fresh: `stored=clump_of_gold(one_of_us=1,growth=0,
+   recovery=0)`; `SELF customHP=145.000/145.000`, `REGEN rate=0.400`, both EQUAL; `rpg stats` `Accessories` / exactly
+   **`  Clump of Gold: One of Us I, Piglins are neutral`**.
+2. **`Unlocked Growth I and made it active for 352 XP. (+10 Max Health)`**, **`Growth is now II for 910 XP. (+20 Max
+   Health)`**, **`Unlocked Recovery I and made it active for 352 XP. (+1 Health Regen/5s)`**; `xp query` **0** after each;
+   SLOT 10 `"One of Us I"`, SLOT 12 `"Growth II"`, SLOT 14 `"Recovery I"`.
+3. Worn (`slot=2 … stored=clump_of_gold(one_of_us=1,growth=2,recovery=1)`): **`SELF customHP=145.600/165.000`** (M + 20);
+   **`REGEN rate=0.600`** (r + 0.200); `rpg stats` **`  Clump of Gold: One of Us I, Piglins are neutral`**, **`  Clump of
+   Gold: Growth II, +20 Max Health`**, **`  Clump of Gold: Recovery I, +1/5s Health Regen`** (`Max Health 165`, `Health
+   Regen 3.00/5s`).
+4. Off: **`SELF customHP=145.000/145.000`** (145.600 clamped to the new max); **`REGEN rate=0.400`**.
+
+**CG6 — PASS.** At 0 levels: `SLOT 4 RAW_GOLD name="Clump of Gold"` lore C(1); **`SLOT 10 GOLD_INGOT name="One of Us I"`**
+`"Piglins are neutral"`, `""`, `"Active on this item."`, `"Click to raise its level -- 910 XP."`; **`SLOT 12 GOLDEN_APPLE
+name="Growth"`** `"+10 Max Health"`, `""`, `"Locked. Click to unlock at I -- 352 XP."`; **`SLOT 14 GLISTERING_MELON_SLICE
+name="Recovery"`** `"+1 Health Regen/5s"`, `""`, `"Locked. Click to unlock at I -- 352 XP."`; no SLOT 16 (count 0). **THE
+ONE ASK:** `ASK 1 question="Did the table show One of Us, Growth and Recovery in three columns for the Clump of Gold?"
+answer="yes" ticks=111`; his chat line `<BaronVonYeetus> yes`. **Ben, verbatim: "yes".**
+
+**CG7 — PASS.** Each use refused for the Clump and accepted for plain raw gold beside it:
+
+| line | read |
+|---|---|
+| `VANILLA use=raw_gold_block input=clump_of_gold` | `result=none` |
+| `VANILLA use=raw_gold_block input=raw_gold` (control) | `result=RAW_GOLD_BLOCK x1` |
+| `furnace_read at=3,0,3 block=FURNACE` | `input=clump_of_gold fuel=COAL x1 result=none burn=0 cook=0` |
+| `furnace_read at=4,0,3 block=BLAST_FURNACE` | `input=clump_of_gold fuel=COAL x1 result=none burn=0 cook=0` |
+| `furnace_read at=5,0,3 block=FURNACE` (control) | `input=none fuel=none result=GOLD_INGOT x1 burn=1381 cook=0` |
+| `furnace_read at=6,0,3 block=BLAST_FURNACE` (control) | `input=none fuel=none result=GOLD_INGOT x1 burn=581 cook=0` |
+| `pickup_read tag=cg7p` (the Clump) | `present=true … mainhand=none offhand=none` |
+| `pickup_read tag=cg7p` (plain raw gold, control) | `present=false … mainhand=none offhand=RAW_GOLD x1` (the INFERRED offhand, read) |
+
+The four cells: `STAGE saved 4 blocks for the restore, box=3 0 3 6 0 3`; set to air at the row's end; **put back by CG8's
+row-start clean, `CLEAN blocks=4 blocksBack=4/4`.**
+
+**CG8 — PASS, (a) to (e).**
+- (a) **`ONEOFUS refuse mob=45ecde59… kind=piglin … level=1 provoked=false tick=4325`**; **`TARGET tag=cg8p … target=none
+  dead=false angry_at=none`**.
+- (b) `DRIVE aim … d=4.000`, `CMD /rpg mobdamage 1`: **`ANGER set mob=45ecde59… kind=piglin player=BaronVonYeetus
+  until=4971`** (the hit's tick 4371, + 600); REPLY **`PIGLIN damaged: 79/80 custom HP`**.
+- (c) **`ONEOFUS allow mob=45ecde59… kind=piglin … level=1 provoked=true by=angry_at tick=4371`**; **`TARGET tag=cg8p …
+  target=self dead=false angry_at=self`**.
+- (d) **`ANGER clear mob=45ecde59… player=b6ae27e9… reason=expired tick=4971`** (= until); **`TARGET tag=cg8p …
+  target=self dead=false angry_at=none`**.
+- (e) `tp @s ~27 ~ ~` → `Teleported BaronVonYeetus to 131.500000, 201.000000, -3.500000`; `DRIVE return 104.50 201.00
+  -3.50`; **`ONEOFUS refuse mob=45ecde59… kind=piglin … level=1 provoked=false tick=5085`** (a NEW verdict line, allow →
+  refuse); **`TARGET tag=cg8p … target=none dead=false angry_at=none`**. The step's READ held: a START was raised again,
+  which a brain raises only with no target, so the fight had ended at 27.
+
+**CG9 — PASS.** **`TARGET tag=cg9p 40748b0f… type=piglin target=self dead=false angry_at=none`**; `STAGE accessory equip
+slot=1 … tick=5230 stored=clump_of_gold(one_of_us=1,growth=0,recovery=0)`; 60 ticks later **`TARGET tag=cg9p … target=self
+dead=false angry_at=none`** STILL; no ONEOFUS line names `40748b0f`.
+
+### THE RUN'S OWN LINES
+
+- `SELFTEST RUN START accessory-stack rows=15 selftest=d0d6eb03`; setup: `PAD … interior=-2..45 east -13..13 south
+  cells=7250 placed=0 repaired=0 ok=7250`; **`PREFLIGHT ok box=0..28 east -3..3 south air=406/406 floor solid=203/203`**,
+  as predicted; `DIFFICULTY found=NORMAL set=NORMAL`.
+- **CAPTURED:** `armour=1 offhand=0 class=mage accessories=[-,-,-,-] builds=[ranger/fire:…;melee/fire:…] souls=9 time=1000
+  weather=clear`. **RESTORED:** `xp=712611 cell=mage/fire gamemode=SURVIVAL … time=1000 weather=clear blocks=4
+  blocksBack=0/0 … difficulty=NORMAL health=116.000 vanilla_xp=114+0.211 … souls=9 accessories=[-,-,-,-]
+  builds=[…the same…] armour=1 offhand=0`. `accessories=`, `builds=`, `souls=`, `time=` and `weather=` EQUAL; no
+  `NOT-RESTORED`.
+- **27 `MOBREMOVE` lines:** 18 at 20:47:16, about 10 s after the setup moved him to the pad (the shape of
+  GATE-mana-necklace's burst, read there as far chunks unloading; not re-read here), and 9 that are exactly the 9 bodies
+  this gate summoned (`MOBSEED … source=rolled` 9, each with a `MOBREMOVE`), one per `kill`.
+- The 15 rows' `DONE ticks=` sum to **2663** (`grep "DONE ticks=" | grep -v setup`, summed), the setup's 48 more; the
+  gate's estimate was the waits' 2322 alone, so the difference is each row's CLEAN and staging, as that estimate said.
