@@ -494,3 +494,62 @@ MN7 40). No menu event but the driver's appears in the log, and every SCREEN dum
 - **`RpgListeners.onAccessorySmithing` refuses ANY accessory in ANY smithing slot, the eight included**, not only the
   necklace in the trim's material slot. Today no accessory has a smithing use, so nothing is lost; whether that breadth
   stands is Ben's call.
+
+## THE SEAT'S RULING ON THE READINGS, 2026-11-30 (appended after the merge; nothing above was edited)
+
+The seat verified from origin: master `928290b3aea2`; #369 `8733fec2a1bc`, #370 `40eb2b18cb36`, #371 `12a7759be695`, #372
+`ff59041d27e7` (the readings commit, +106 / -0 in this file only, on `f6aa7940dbec`); the readings head's tree
+`9ec79a9a306caab9fa89eec7baf585388cd01b9f`; each head an ancestor of the next; 0 carriage returns; 0 words deleted.
+
+- **R0 PASS** ("R0 PASSED" sent before his join; the control alone failed to parse). **MN1 to MN7 PASS, no row VOID.**
+  Ben's one answer (MN3): "yes".
+- **MN1's stray clause** (a `HELDID` line predicted three times that the row's steps never request) is a defect in the
+  gate's PROSE, which the seat approved without catching. The row's instrument (three HELD dumps, byte-identical, Mana Bank
+  I, "Mana: +10") read as predicted: **MN1 is PASS; the clause is recorded as a prose defect, not a miss.**
+- **Observed, accepted:** Ben's `/weather clear` before the run (weather is not captured or restored; no reading uses it).
+- **NOT accepted as explained: the 19 `MOBREMOVE` lines outside every row. A guess is not a reading.** Owed item 1 of the
+  merge approval; READ below.
+
+## THE MERGE OF #369 TO #372, 2026-11-30
+
+Ben, verbatim: **"good to merge"**, with the seat's merge approval of the same day. Origin read before the first squash:
+master `928290b3aea2`; original tips #369 `8733fec2a1bc`, #370 `40eb2b18cb36`, #371 `12a7759be695`, #372 `ff59041d27e7`,
+all as the seat listed, recorded before the first squash. Bottom-up, each squash bound by `--match-head-commit`, each PR's
+checks read on that head immediately before (`build` COMPLETED SUCCESS, push and pull_request), each rebase `--onto` from
+the ORIGINAL tip with patch ids equal and the tree equal, each next PR retargeted to master before its base was deleted.
+
+| PR | squashed head | squash | check-absorbed.sh |
+|---|---|---|---|
+| #369 | `8733fec2` (no rebase) | `868379fc` | control PASS; ABSORBED at `868379fc` |
+| #370 | `4c22eb73` (from `40eb2b18`, 1 commit, tree `10ff7e77`) | `f715dd02` | control PASS; ABSORBED at `f715dd02` |
+| #371 | `8e56ac5e` (from `12a7759b`, 1 commit, tree `60f532b2`) | `601cdd0e` | control PASS; ABSORBED at `601cdd0e` |
+| #372 | `f6e5b51f` (from `ff59041d`, 2 commits) | `d762c452` | control PASS; ABSORBED at `d762c452` |
+
+**`origin/master^{tree}` = `9ec79a9a306caab9fa89eec7baf585388cd01b9f`, the readings head's tree.** #372's squash subject
+carries no "(NOT RUN)". No CI run was re-run. The four branches are deleted; `git ls-remote --heads origin` lists master
+alone. CI on master `d762c452`: `build` push, completed, success. **Merge defects: none found**; every step went as written, and no STOP was raised.
+
+## OWED ITEM 1, READ: THE 19 `MOBREMOVE` LINES (2026-11-30, after the merge)
+
+- **What writes the line (READ, source):** `MobNameplateManager.onMobRemove` logs `MOBREMOVE <uuid>` when its trace is on,
+  and is called only from `RpgListeners.onEntityRemove`, on Paper's `EntityRemoveFromWorldEvent` for any non-player
+  `LivingEntity`: a death, a despawn, a chunk unload, a `/kill`, or anything else that takes an entity out of the world.
+  The selftest's setup turns the trace on (`SelfTestDrivers`, `DRIVE trace on=true` at 02:47:05) and restores it at the
+  end (`SelfTestSnapshot`), so every removal anywhere on the server from 02:47:05 on was logged. **The line names a
+  removal from the world, never a kill.**
+- **Which bodies, and where they are now (READ, his world's entity files, by UUID).** A scan of every chunk of
+  `dimensions/minecraft/overworld/entities/*.mca` for each UUID's 16 bytes, after the stop and in the backup (control:
+  every chunk read decompressed and carried a `minecraft:` id, 699 and 700 chunks):
+  - **18 of 19** (the 02:47:15 burst) **are saved in his world after the stop**, in the same chunks as in the backup, all
+    in regions `r.-1.-1` and `r.-1.0`, chunks x -19..-8, z -4..12: the ring around his login spot (-109, 63, 15; chunk
+    -7, 0). One sits one chunk over (-16, 6 to -17, 6): it walked while loaded. **They were unloaded, not removed: the
+    setup moved him about 213 blocks to the pad at 02:47:05, and these chunks unloaded about 10 s later.**
+  - **1 of 19** (02:47:07, `80abfe53…`, the bee seeded at 02:47:06 `at=218.02 67.12 105.36`, chunk 13, 6) **is gone from the
+    entity file** (the backup has it there; the chunk has no entity data after the stop). **In the block file of the same
+    chunk, a `bee_nest` / `beehive` held 2 stored bees (`entity_data` x2) in the backup and 3 after.** INFERRED: the bee
+    entered its nest; the setup sets `time 18000` (night), when bees go home. A stored bee keeps no UUID, so the identity
+    is inferred from the chunk, the species and the counts, not read.
+- **Did the selftest remove bodies outside the pad's box? No, on this reading.** No body of his world was destroyed; the
+  setup's own sweep (`kill @e[tag=selftest,distance=..64]`) killed nothing (`SETTLED dying=0`), and it ran at 02:47:05, before
+  any of the 19 lines; every one of the 19 was over 200 blocks from the stand (the bee `stand_d=206.55`), outside that
+  64-block radius. Tags were not read.
