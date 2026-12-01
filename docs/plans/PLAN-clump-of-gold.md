@@ -144,9 +144,50 @@ marker closes the path either way). G6 has no mutation of its own: it is the M4 
   dropped Mana Necklace or Tome. Visible for the three real accessories too.
 - The rarity (common), "near" (16 blocks), Growth's and Recovery's numbers (armor's), the flavour, the icon, and every
   tooltip and table line for One of Us ("Piglins are neutral", "Fire Resistance near Piglins", "Piglin Brutes are neutral").
+- **2026-12-01, RULED, OFF THIS LIST: the rarity is UNCOMMON.** Ben, verbatim: *"One side note before the next slice, I'd
+  like to increase the rarity of the Clump of Gold to Uncommon"*. Built in `feat/clump-uncommon` (section 6). The line
+  above, written when it was a placeholder, is kept as written.
 
 ## 5. OWED (a boot or a restart only)
 
 - A chunk unload, a world unload and a server stop each applying a pending clear (`AbilityAngerTest` holds the component;
   that `EntityRemoveEvent` fires on unload before the save is UNVERIFIED, and the load-time marker closes it either way).
 - A crash between an autosave and the clear (`onLoaded`, unit-held).
+
+## 6. THE CLUMP BECOMES UNCOMMON (`feat/clump-uncommon`, 2026-12-01, the seat's small brief; stacks on `feat/tomes-gate`)
+
+Ben, verbatim: *"One side note before the next slice, I'd like to increase the rarity of the Clump of Gold to Uncommon"*.
+He chose to keep stacking: the tomes do not merge yet; the stack's next gate carries tomes-2's rows and the row below.
+
+**C1, BUILT:** `clump_of_gold.yml` `rarity: common` -> `rarity: uncommon`; the "SEAT PLACEHOLDER" comment replaced by Ben's
+words with the date. Nothing else in the file changed (`+2 -2`).
+
+**C2, READ: what an accessory's rarity drives.** Every reader of `.rarity()` in `core` and `paper`:
+- **The name's colour** (`WeaponItems.displayName` through `RarityColors.of`): COMMON white -> **UNCOMMON green**.
+- **The tooltip's rarity line** (`GearLore.appendRarityFooter`, from `AccessoryLore`): `"Common Accessory"` [white] ->
+  **`"Uncommon Accessory"` [green]**.
+- **Loot pools** (`LootLoader.pools`): a pool lists its items by hand and may name only items of its own rarity. **No loot
+  file names the Clump** (`content/loot/cascade.yml` does not), so nothing moves; a pool that named it would now have to be
+  the uncommon one.
+- **A PRICE: none.** The anvil prices by the TARGET's rarity (`AnvilTransfer`: `AnvilCost.xpPoints(rarity)`), and **refuses
+  every accessory first** (`AnvilMenu`, ruling A4: `AccessoryRefusals.ANVIL`), so an accessory's rarity never reaches it.
+  The enchanting table's prices read no rarity. **Ben asked for a rarity, and only a rarity moves.**
+
+**C3, RE-PINNED:** `ClumpOfGoldPaperTest.g4_theShippedClump` (the rarity, now UNCOMMON with Ben's words) and
+`g4_theTooltip_atMint_andRaised` (the footer, at mint and at III: `+3 -3`). **One row retired:**
+`AccessoryStackGateArithmeticTest.theClumpTooltip_CG1` executed frozen GATE-accessory-stack CG1's `"Common Accessory"`; its
+prediction stays true of that gate's head, so the row is retired with the reason in the class's javadoc (as #380 retired
+BT1's). The golden lore holds no Clump (`grep -c "Clump of Gold" golden-lore.txt` = 0). **Frozen and NOT edited:**
+`GATE-accessory-stack.md` (its C(1) tail, CG1, CG5 and its readings, which predicted and read "Common Accessory").
+
+**C4:** `ClumpUncommonRowTest.c4_theShippedClumpIsUncommon`, with its mutation (the file put back to `common`).
+
+### THE ROW FOR THE STACK'S NEXT GATE (predicted here; the gate is not opened)
+
+**CU1 — THE CLUMP'S TOOLTIP WHOLE AT MINT, UNCOMMON.** AUTO, no ask. Staged: his level, `clear_inventory`, `clear_state`,
+`accessory: clear`, a class; `rpg give clump_of_gold`, held; `dump: held`, twice from two gives.
+- Each: **`HELD clump_of_gold RAW_GOLD x1 name="Clump of Gold" [white, green] italic`** (the HELD line's `effectiveName`
+  wrapper around the mint's **`"Clump of Gold" [green]`**), lore, whole and in order: `"One of Us I" [gray]`, `"" []`,
+  `"Piglins are neutral" [gold]`, `"Universal accessory" [gray]`, `"" []`, `"A lump of gold still in its rock." [gray]
+  italic`, `"Piglins know their own." [gray] italic`, `"" []`, **`"Uncommon Accessory" [green]`**. The two identical.
+- EXECUTED: `ClumpUncommonRowTest.theNextGatesRow_theTooltipWholeAtMint` (the mint's name and the lore).

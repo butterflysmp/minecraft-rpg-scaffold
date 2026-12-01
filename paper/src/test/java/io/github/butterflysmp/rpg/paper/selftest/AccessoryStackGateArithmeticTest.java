@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * GATE-accessory-stack: every figure its predictions print, EXECUTED on the SHIPPED content (the seat's rule: a number in a
  * prediction is executed, never derived), and the SAFETY sum's terms (S-1).
+ *
+ * <p><b>ONE ROW RETIRED 2026-12-01</b> (the Clump of Gold made uncommon, Ben's word): CG1's HELD line executed the
+ * Clump's tooltip at mint, ending "Common Accessory". That prediction describes the code at the gate's own head
+ * (GATE-accessory-stack.md, frozen, read PASS) and stays true of that head. The uncommon tooltip is
+ * {@code ClumpOfGoldPaperTest.g4_theTooltip_atMint_andRaised}, and the stack's next gate reads it.
  */
 class AccessoryStackGateArithmeticTest {
 
@@ -55,8 +60,6 @@ class AccessoryStackGateArithmeticTest {
 
     private static final List<String> NECKLACE_TAIL = List.of("Universal accessory", "", "A deep blue stone on a fine chain.",
             "It holds what you spend.", "", "Common Accessory");
-    private static final List<String> CLUMP_TAIL = List.of("Universal accessory", "", "A lump of gold still in its rock.",
-            "Piglins know their own.", "", "Common Accessory");
 
     private static List<String> join(List<String> head, List<String> tail) {
         List<String> out = new ArrayList<>(head);
@@ -74,14 +77,6 @@ class AccessoryStackGateArithmeticTest {
                 plain(AccessoryLore.build(n, raise(n, 2, 3), e())), "T(2,3): MM3's last HELD");
         assertEquals(join(List.of("Mana Bank III", "Mana Battery III", "", "Mana: +30", "Mana Regen: +3/5s"), NECKLACE_TAIL),
                 plain(AccessoryLore.build(n, raise(n, 3, 3), e())), "T(3,3): MM4's HELD after the unequip");
-    }
-
-    /** CG1: the Clump at mint. */
-    @Test
-    void theClumpTooltip_CG1() {
-        AccessoryDefinition c = a("clump_of_gold");
-        assertEquals(join(List.of("One of Us I", "", "Piglins are neutral"), CLUMP_TAIL),
-                plain(AccessoryLore.build(c, GuaranteedEnchant.minted(c.enchants()), e())));
     }
 
     /** MM3, MM4, CG3 to CG6: the table's cell lines and replies, and every wallet at 0 points. */
