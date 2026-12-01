@@ -41,6 +41,35 @@ public final class SummonTrace {
                 + " reason=" + d.reason() + " tick=" + tick;
     }
 
+    /**
+     * THE SENTRY'S CHANGE OF TARGET (the Blaze Lantern brief's M3): one line per change, every field always present, in
+     * this order: the target held now (or none), whether it is his order, the Blaze-to-target distance (or {@code -}),
+     * why a held target was let go ({@code -} when none was), why his order was refused ({@code -}), the reason
+     * ({@link SummonSentry.Decision#reason}), and the tick it was decided on.
+     */
+    public static String sentry(SummonStore.Summon s, Vec3 at, SummonSentry.Decision d, java.util.OptionalDouble dist,
+                                long tick) {
+        return "SUMMON sentry " + where(s, at) + " target=" + d.target().map(UUID::toString).orElse("none")
+                + " directed=" + d.held().map(SummonSentry.Held::directed).orElse(false)
+                + " dist=" + (dist.isPresent() ? String.format(Locale.ROOT, "%.3f", dist.getAsDouble()) : "-")
+                + " dropped=" + d.dropped().map(SummonSentry.Reason::token).orElse("-")
+                + " order_dropped=" + d.orderDropped().map(SummonSentry.Reason::token).orElse("-")
+                + " reason=" + d.reason() + " tick=" + tick;
+    }
+
+    /** One bolt leaving the Blaze (M5): shot n of the burst that began at {@code burst}, and where it was aimed. */
+    public static String shot(SummonStore.Summon s, Vec3 at, UUID victim, int n, int shots, long burst, Vec3 aim,
+                              long tick) {
+        return String.format(Locale.ROOT, "SUMMON shot %s victim=%s n=%d/%d burst=%d aim=%.2f %.2f %.2f tick=%d",
+                where(s, at), victim, n, shots, burst, aim.x(), aim.y(), aim.z(), tick);
+    }
+
+    /** A burst cut short (M5): its target dead, gone, dropped or switched; the unfired shots are fired at nobody. */
+    public static String burstEnd(SummonStore.Summon s, Vec3 at, SummonSentry.Burst b, int shots, long tick) {
+        return String.format(Locale.ROOT, "SUMMON burst_end %s victim=%s fired=%d/%d burst=%d tick=%d", where(s, at),
+                b.target(), b.fired(), shots, b.start(), tick);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return String.format(Locale.ROOT, "SUMMON hit %s victim=%s authored=%.3f score=%d sent=%.3f crit=none class=0"
                 + " level=0 element=%s tick=%d", where(s, at), victim, authored, s.score(), s.damage(), element, tick);   // X2: the server tick

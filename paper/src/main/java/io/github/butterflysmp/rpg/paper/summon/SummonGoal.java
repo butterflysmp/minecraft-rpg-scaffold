@@ -31,11 +31,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * THE SUMMON'S ONE GOAL (the seat's 4b, 2026-11-24): the guard on the server. Every tick, on the body's own thread (a
- * Paper goal ticks with its mob), it builds the candidates near HIM, asks {@link SummonGuard#decide}, and executes:
+ * THE SUMMON'S ONE GOAL (the seat's 4b, 2026-11-24): the guard on the server. On each tick it runs, on the body's own
+ * thread (a Paper goal ticks with its mob), it builds the candidates near HIM, asks {@link SummonGuard#decide}, and executes:
  * paths to the target and, in reach, applies OUR hit every {@code attack_cadence_ticks}; idle, walks back within the guard
  * radius; beyond the teleport distance, teleports to him. No vanilla attack exists to fire (every vanilla goal is gone and
  * its attack attribute is 0); the swing is a visual only.
+ *
+ * <p><b>IT RUNS EVERY OTHER SERVER TICK, NOT EVERY TICK</b> (READ 2026-12-01, javap on the pinned 26.1.2 build 74 server
+ * jar; corrected from "every tick", the seat's addendum 1 to the Blaze Lantern brief): {@code PaperCustomGoal} never
+ * overrides {@code requiresUpdateEveryTick} (default false), and {@code Mob.serverAiStep} calls
+ * {@code tickRunningGoals(false)}, which skips such a goal, whenever {@code (tickCount + getId()) % 2 != 0}. The cadence
+ * of 20 is even, so the hits still land 20 apart; this corrects the words only.
  *
  * <p><b>THE HIT (D3):</b> {@code applyDamageAs(SUMMON, damage, owner, NORMAL, APPLIES, weapon element, weapon accrual)}:
  * the authored damage x the score it was cast at / 100, fixed; the weapon's element; the victim's defence applies; the
