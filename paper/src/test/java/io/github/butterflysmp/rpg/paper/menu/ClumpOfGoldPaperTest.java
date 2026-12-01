@@ -303,7 +303,7 @@ class ClumpOfGoldPaperTest {
         assertEquals("Clump of Gold", c.displayName());
         assertEquals("raw_gold", c.material(), "Ben: \"Raw Gold\"");
         assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.UNIVERSAL, c.slot(), "Ben: \"Any slot\"");
-        assertEquals(Rarity.COMMON, c.rarity(), "SEAT PLACEHOLDER");
+        assertEquals(Rarity.UNCOMMON, c.rarity(), "Ben, 2026-12-01: \"increase the rarity of the Clump of Gold to Uncommon\"");
         assertEquals(List.of(new AccessoryEnchant("one_of_us", 1), new AccessoryEnchant("growth", 0),
                 new AccessoryEnchant("recovery", 0)), c.enchants(), "Ben: One of Us, Growth, Recovery, in that order");
         assertEquals(Map.of(), c.modifiers());
@@ -315,13 +315,13 @@ class ClumpOfGoldPaperTest {
         AccessoryDefinition c = clump();
         List<String> mint = plain(AccessoryLore.build(c, GuaranteedEnchant.minted(c.enchants()), r));
         assertEquals(List.of("One of Us I", "", "Piglins are neutral", "Universal accessory", "",
-                "A lump of gold still in its rock.", "Piglins know their own.", "", "Common Accessory"), mint);
+                "A lump of gold still in its rock.", "Piglins know their own.", "", "Uncommon Accessory"), mint);
         EnchantState top = GuaranteedEnchant.minted(c.enchants()).withLevel(0, 0, 3)
                 .withLevel(1, 0, 3).withActive(1, 0).withLevel(2, 0, 3).withActive(2, 0);
         assertEquals(List.of("One of Us III", "Growth III", "Recovery III", "", "Piglins are neutral",
                         "Fire Resistance near Piglins", "Piglin Brutes are neutral", "Health: +30", "Health Regen: +3/5s",
                         "Universal accessory", "", "A lump of gold still in its rock.", "Piglins know their own.", "",
-                        "Common Accessory"),
+                        "Uncommon Accessory"),
                 plain(AccessoryLore.build(c, top, r)));
     }
 

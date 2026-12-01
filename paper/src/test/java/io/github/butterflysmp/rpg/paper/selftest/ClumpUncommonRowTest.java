@@ -1,0 +1,40 @@
+package io.github.butterflysmp.rpg.paper.selftest;
+
+import io.github.butterflysmp.rpg.core.accessory.GuaranteedEnchant;
+import io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition;
+import io.github.butterflysmp.rpg.core.weapon.Rarity;
+import io.github.butterflysmp.rpg.paper.content.ManaNecklaceContentTestAccess;
+import io.github.butterflysmp.rpg.paper.weapon.AccessoryLore;
+import io.github.butterflysmp.rpg.paper.weapon.WeaponItems;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * THE CLUMP OF GOLD BECOMES UNCOMMON (Ben, 2026-12-01: "I'd like to increase the rarity of the Clump of Gold to
+ * Uncommon"). C4: the shipped Clump is uncommon. And the row the stack's NEXT gate carries (PLAN-clump-of-gold.md section
+ * 6), EXECUTED here: the Clump's name and its tooltip WHOLE at mint, styled as the run's HELD line prints them.
+ */
+class ClumpUncommonRowTest {
+
+    @Test
+    void c4_theShippedClumpIsUncommon() {
+        assertEquals(Rarity.UNCOMMON, ManaNecklaceContentTestAccess.shippedAccessory("clump_of_gold").rarity());
+    }
+
+    /** The next gate's row: the name's colour and the whole tooltip at mint, the rarity line last. */
+    @Test
+    void theNextGatesRow_theTooltipWholeAtMint() {
+        AccessoryDefinition c = ManaNecklaceContentTestAccess.shippedAccessory("clump_of_gold");
+        assertEquals(NAME, SelfTestLines.styled(WeaponItems.displayName(c.displayName(), c.rarity())));
+        assertEquals(LORE, TomesGateArithmeticTest.styled(AccessoryLore.build(c, GuaranteedEnchant.minted(c.enchants()),
+                TomesGateArithmeticTest.r())));
+    }
+
+    static final String NAME = "\"Clump of Gold\" [green]";
+    static final List<String> LORE = List.of("\"One of Us I\" [gray]", "\"\" []", "\"Piglins are neutral\" [gold]",
+            "\"Universal accessory\" [gray]", "\"\" []", "\"A lump of gold still in its rock.\" [gray] italic",
+            "\"Piglins know their own.\" [gray] italic", "\"\" []", "\"Uncommon Accessory\" [green]");
+}

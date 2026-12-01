@@ -8,8 +8,8 @@
 # LOOT ONLY: no recipe, and no world loot table yet. Until then it is obtainable only by /rpg give clump_of_gold.
 
 display_name: "Clump of Gold"
-# SEAT PLACEHOLDER 2026-11-30 (the old game's rarity), OPEN FOR BEN.
-rarity: common
+# BEN, 2026-12-01: "I'd like to increase the rarity of the Clump of Gold to Uncommon" (was common, a seat placeholder).
+rarity: uncommon
 
 # raw_gold: Ben's material. NOT inert. READ on 26.1.2 build 74: smelting and blasting, the 3x3 raw gold block recipe, and
 # the piglin_loved tag. Each is closed for any minted accessory (AccessoryVanillaUses; the seat's G5).
