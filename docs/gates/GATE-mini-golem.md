@@ -402,11 +402,11 @@ m7 at (15, 0), NoAI, of MG6's kind (it neither hurt nor targets him). His left c
 10. **The gate:** the gear score 120; the AI threats at 16 and 8; m7 at 15 (aim's 16 with a block of margin); MG4's binding
     read at M + 150 with an earlier REPORTED one; MG7's 200-tick window.
 
-## OPEN FOR BEN (SEAT PLACEHOLDERS 2026-12-01, and two findings)
+## OPEN FOR BEN (SEAT PLACEHOLDERS 2026-12-01, two findings and one report)
 
 The leave radius 14, screen distance 6, threat radius 20, bolt range 20, bolt speed 1.2, melee cadence 20, give-up 32,
 teleport back 24, damaged window 100, reach 32; the knock-up 0.4 (vanilla's); the bolt's red dust and its sound; both
-ability names and descriptions and the flavor; the summon's name. **And two findings no ruling covers, for the seat:**
+ability names and descriptions and the flavor; the summon's name. **And two findings no ruling covers, and one report, for the seat:**
 
 - **THE GOLEM'S DEATH DROPS IRON.** READ: the `iron_golem` loot table drops 3 to 5 iron ingots and 0 to 2 poppies with no
   `killed_by_player` condition, and no code of ours clears a summon's drops (only a shot's and a player's). A golem killed
@@ -419,11 +419,28 @@ ability names and descriptions and the flavor; the summon's name. **And two find
 
 ## R0b, RUN BEFORE COMMIT
 
-R0B-PLACEHOLDER
+**READ OFFLINE, 2026-12-01, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (`./mvnw clean package`, the
+suite green: 2973 core (1 skipped), 108 storage, 2785 paper):** `GATE-mini-golem-r0b.ps1` printed **14 PRESENT, 0 ABSENT; 1
+ABSENT, 0 PRESENT; 3 PRESENT** (20 lines), as predicted. The absence needle (the whistle's old `    cooldown_ticks: 200`)
+has its control: the same `ValueLine` form finds the lantern's `    cooldown_ticks: 400`. The class needles are the two new
+trace lines' own prefixes (`SUMMON stance `, `SUMMON knockup `), not a fragment that may already appear in the class.
 
 ## THE BRANCH'S MUTATIONS
 
-MUTATIONS-PLACEHOLDER
+2026-12-01, on the committed tree (`51fef43d`). Each: one edit, its `git diff --numstat` (added/removed), the gate's two test
+classes run, restored by `git checkout`, `git status` clean after all eight. The code's own mutations are #387's (1),
+#388's (2), #389's (6) and #390's (8).
+
+| mutation | rule | edit | +/- | red |
+|---|---|---|---|---|
+| ARMED | an AI threat is unarmed (SAFETY) | m4's `attack_damage` 0.0 to 2.0 | 1/1 | SAFETY's shape *"unarmed and still"*; the parse table |
+| SAMETICK | a threat is targeted in its own summon's tick | a `wait: 1` before `mob_target: m5` | 1/0 | SAFETY's shape *"targeted in its own summon's tick"* |
+| PRESSGAP | MG1's second press 20 after the first | `wait: 9` to `8` | 1/1 | `mg1_…` *"expected: <20> but was: <19>"* |
+| MG4READ | MG4's read at M + 150 | `wait: 100` to `90` | 1/1 | `mg4_…` *"expected: <150> but was: <140>"* |
+| TB3RRWAIT | TB3RR's read after B1 + 1200 | `wait: 960` to `900` | 1/1 | `tb3RR_…` *"the waits from the first trigger to the read"* |
+| AIMREACH | aim's reach with a block of margin | m7 at `~15` to `~16` | 1/1 | the lint's `PROBE_REACH`; the parse table |
+| PARSEROW | every command in the parse table | the `weather clear` row removed | 0/1 | `everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` *"[weather clear]"* |
+| ASKTEXT | the one ask, verbatim | its words changed | 1/1 | SAFETY's shape: the ask |
 
 **Not mutable offline:** every reading of a live body (the walk, the sight line, a bolt in a world, the knock-up's height).
 The boot reads them.
