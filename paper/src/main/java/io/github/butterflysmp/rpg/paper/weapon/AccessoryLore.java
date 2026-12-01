@@ -30,10 +30,15 @@ public final class AccessoryLore {
      * accessory has none, E1). An accessory that declares no enchant renders by {@link #build(AccessoryDefinition)}
      * exactly as before: the eight are byte for byte unchanged (GoldenLoreTest). Wording and order SEAT PLACEHOLDER
      * 2026-11-30, OPEN FOR BEN.
+     *
+     * <p><b>Several enchants (M7):</b> every ACTIVE enchant's name in the top block and its stat line below, both in column
+     * order (the state's {@code effective()} order). A LOCKED enchant is not shown, which is how gear shows a locked
+     * candidate today (READ: {@code EnchantLore.lines} lists {@code effective()} only). Wording and order SEAT PLACEHOLDER
+     * 2026-11-30, OPEN FOR BEN.
      */
     public static List<Component> build(AccessoryDefinition accessory, io.github.butterflysmp.rpg.core.enchant.EnchantState state,
                                         io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
-        if (accessory.guaranteedEnchant().isEmpty()) return build(accessory);
+        if (!accessory.enchantable()) return build(accessory);
         List<Component> base = new ArrayList<>();
         for (io.github.butterflysmp.rpg.core.enchant.ActiveEnchant active : state.effective()) {
             io.github.butterflysmp.rpg.paper.content.EnchantDefinition def =
@@ -42,6 +47,13 @@ public final class AccessoryLore {
             double points = EnchantValues.totalFor(state, enchants, def.effect());
             if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MAX_MANA) {
                 GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MAX_MANA_LABEL,
+                        io.github.butterflysmp.rpg.paper.hud.StatsBarText.MANA_COLOR);
+            }
+            // M7 (the seat, 2026-11-30): Mana Battery's line as armor shows it (ArmorItems.statLore), in the sheet's unit,
+            // "Mana Regen: +3/5s", by armor's own formatter (ArmorLoreLines.manaBatteryValue).
+            if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MANA_REGEN) {
+                GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MANA_REGEN_LABEL,
+                        io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.manaBatteryValue(points),
                         io.github.butterflysmp.rpg.paper.hud.StatsBarText.MANA_COLOR);
             }
         }

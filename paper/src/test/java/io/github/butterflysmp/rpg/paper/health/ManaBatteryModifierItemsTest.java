@@ -50,13 +50,17 @@ class ManaBatteryModifierItemsTest {
                 .count(), "the four armor slots: a piece in his inventory or hand is never read");
         assertEquals(0, c.stream().filter(l -> l.contains("EquipmentSlot.values()")).count(), "never every slot");
         assertTrue(c.stream().anyMatch(l -> l.contains("EnchantEffect.MANA_REGEN);")), "bound by effect");
-        assertTrue(c.stream().anyMatch(l -> l.contains("if (ManaRegen.boosts(bonus)) {")),
+        assertTrue(c.stream().anyMatch(l -> l.contains("if (ManaRegen.boosts(contribution)) {")),
                 "absent, not zeroed: no source written for no bonus (a source every pass would pin the pool every pass)");
         // C2 (2026-11-27): authored per FIVE SECONDS, converted by ManaRegen's one conversion BEFORE the one seam a
-        // mana-regen bonus becomes a modifier. Mutation: the conversion skipped -> reddens.
-        assertTrue(c.stream().anyMatch(l -> l.contains(
-                        "desired.put(SOURCE_PREFIX + slot.name(), ManaRegen.contribution(ManaRegen.perSecondFromPerFiveSeconds(bonus)));")),
-                "the one conversion, then the one seam");
+        // mana-regen bonus becomes a modifier. Since the seat's M6 (2026-11-30) that expression lives in the ONE function
+        // armor and the accessory share (WearerStatEnchants), and this scan writes what it returns; the conversion's own
+        // rows are AccessoryMultiEnchantPaperTest's m6_*. Mutation: the conversion skipped there -> those rows redden.
+        assertTrue(c.stream().anyMatch(l -> l.contains("desired.put(SOURCE_PREFIX + slot.name(), contribution);")),
+                "the shared function's value, written as is");
+        String shared = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/weapon/WearerStatEnchants.java"));
+        assertTrue(shared.contains("ManaRegen.contribution(ManaRegen.perSecondFromPerFiveSeconds(bonus))"),
+                "the one conversion, then the one seam, in the shared function");
         assertEquals(List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET),
                 List.of(DefenseModifierItems.ARMOR_SLOTS), "the control: ARMOR_SLOTS is the four worn slots, no hand");
     }

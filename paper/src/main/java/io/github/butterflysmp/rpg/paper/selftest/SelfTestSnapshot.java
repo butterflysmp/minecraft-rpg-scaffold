@@ -350,18 +350,33 @@ final class SelfTestSnapshot {
         java.util.Optional<String> id = item.flatMap(
                 i -> io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(i, adapters.keys()));
         if (id.isEmpty()) return "unreadable";
-        java.util.Optional<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> declared = adapters.accessories()
-                .registry().find(id.get()).flatMap(io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition::guaranteedEnchant);
+        java.util.List<io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant> declared = adapters.accessories()
+                .registry().find(id.get()).map(io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition::enchants)
+                .orElse(java.util.List.of());
         if (declared.isEmpty()) return id.get();
-        int level = io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.honoured(declared.get(),
-                io.github.butterflysmp.rpg.paper.weapon.EnchantItems.read(item.get(), adapters.keys()), adapters)
-                .activeLevel(declared.get().enchantId());
-        return enchantedName(id.get(), declared.get().enchantId(), level);
+        io.github.butterflysmp.rpg.core.enchant.EnchantState honoured = io.github.butterflysmp.rpg.paper.weapon.AccessoryItems
+                .honoured(declared, io.github.butterflysmp.rpg.paper.weapon.EnchantItems.read(item.get(), adapters.keys()),
+                        adapters);
+        // M7 (2026-11-30): EVERY declared enchant, in column order, a locked one at 0 ("mana_bank=3,mana_battery=0").
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        java.util.List<Integer> levels = new java.util.ArrayList<>();
+        for (io.github.butterflysmp.rpg.core.accessory.AccessoryEnchant e : declared) {
+            ids.add(e.enchantId());
+            levels.add(honoured.activeLevel(e.enchantId()));
+        }
+        return enchantedName(id.get(), ids, levels);
     }
 
-    /** {@code mana_necklace(mana_bank=3)}: the pure half of {@link #accessoryName}, pinned by a unit row. */
+    /** {@code mana_necklace(mana_bank=3)}: the pure half of {@link #accessoryName} for one enchant, pinned by a unit row. */
     static String enchantedName(String accessoryId, String enchantId, int level) {
-        return accessoryId + "(" + enchantId + "=" + level + ")";
+        return enchantedName(accessoryId, java.util.List.of(enchantId), java.util.List.of(level));
+    }
+
+    /** {@code mana_necklace(mana_bank=3,mana_battery=0)}: every declared enchant and its level, in column order. */
+    static String enchantedName(String accessoryId, java.util.List<String> enchantIds, java.util.List<Integer> levels) {
+        java.util.StringJoiner each = new java.util.StringJoiner(",", accessoryId + "(", ")");
+        for (int i = 0; i < enchantIds.size(); i++) each.add(enchantIds.get(i) + "=" + levels.get(i));
+        return each.toString();
     }
 
     private static boolean emptyItem(ItemStack item) {

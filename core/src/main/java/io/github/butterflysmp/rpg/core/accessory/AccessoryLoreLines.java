@@ -164,12 +164,17 @@ public final class AccessoryLoreLines {
                 java.util.Collections.nCopies(AccessorySlots.COUNT, List.of()));
     }
 
-    /** {@link #sheetBlock} with each slot's guaranteed-enchant parts ({@link #sheetLine} with five arguments). */
+    /**
+     * {@link #sheetBlock} with each slot's guaranteed enchants: per slot, one parts list per ACTIVE enchant, in column order
+     * (e.g. {@code [["Mana Bank III", "+30 Max Mana"], ["Mana Battery I", "+1/5s Mana Regen"]]}), and the slot gets ONE
+     * LINE PER ENCHANT, each under the accessory's name (the seat's M7, 2026-11-30: "one source line per active enchant").
+     * A slot with none, or an inactive one, gets its one line as before. Wording SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
+     */
     public static List<String> sheetBlock(List<AccessoryDefinition> worn, List<Boolean> occupied,
                                           String profileClass,
                                           java.util.function.Function<AccessoryDefinition, String> plainName,
                                           java.util.function.Function<AccessoryDefinition, String> classLabel,
-                                          List<List<String>> enchantParts) {
+                                          List<List<List<String>>> enchantParts) {
         List<String> lines = new ArrayList<>();
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             if (!occupied.get(slot)) continue;
@@ -178,9 +183,15 @@ public final class AccessoryLoreLines {
                 lines.add(unreadableLine(slot));
                 continue;
             }
-            lines.add(sheetLine(plainName.apply(accessory), accessory,
-                    AccessorySlots.contributes(accessory, profileClass), classLabel.apply(accessory),
-                    enchantParts.get(slot)));
+            boolean active = AccessorySlots.contributes(accessory, profileClass);
+            List<List<String>> perEnchant = enchantParts.get(slot);
+            if (!active || perEnchant.isEmpty()) {
+                lines.add(sheetLine(plainName.apply(accessory), accessory, active, classLabel.apply(accessory), List.of()));
+                continue;
+            }
+            for (List<String> parts : perEnchant) {
+                lines.add(sheetLine(plainName.apply(accessory), accessory, true, classLabel.apply(accessory), parts));
+            }
         }
         if (lines.isEmpty()) return lines;
         lines.add(0, SHEET_HEADER);

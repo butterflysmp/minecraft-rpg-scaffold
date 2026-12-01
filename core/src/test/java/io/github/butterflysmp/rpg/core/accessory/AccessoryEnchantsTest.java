@@ -44,15 +44,10 @@ class AccessoryEnchantsTest {
     void e1_oneDeclaredEnchantAndNothingElseLoads() {
         AccessoryDefinition d = necklace(List.of(MANA_BANK_1), Map.of(), null);
         assertEquals(List.of(MANA_BANK_1), d.enchants());
-        assertEquals(MANA_BANK_1, d.guaranteedEnchant().orElseThrow());
     }
 
-    @Test
-    void e1_moreThanOneIsRefusedByNameQuotingBen() {
-        String m = refusal(() -> necklace(List.of(MANA_BANK_1, new AccessoryEnchant("growth", 1)), Map.of(), null));
-        assertTrue(m.contains("mana_necklace") && m.contains("2. We'll come back to this later"), m);
-        // Mutation: MAX_ENCHANTS = 2 -> reddens.
-    }
+    // e1_moreThanOneIsRefusedByNameQuotingBen was REMOVED with MAX_ENCHANTS (the seat's M1, 2026-11-30; Ben: "Lift the cap
+    // generally"). Its replacements are AccessoryMultiEnchantTest's m1_* rows: the column cap, and the same id twice.
 
     @Test
     void e1_anEnchantBesideModifiersOrABehaviourIsRefusedQuotingBen() {
@@ -68,7 +63,8 @@ class AccessoryEnchantsTest {
 
     @Test
     void e1_startsAtOutsideTheModelIsRefusedAndNothingAtAllIsStillRefused() {
-        assertTrue(refusal(() -> new AccessoryEnchant("mana_bank", 0)).contains("starts_at 0"));
+        // starts_at 0 is a model value since M2 (LOCKED); the definition refuses it on entry 1 (AccessoryMultiEnchantTest).
+        assertTrue(refusal(() -> new AccessoryEnchant("mana_bank", -1)).contains("starts_at -1"));
         assertTrue(refusal(() -> new AccessoryEnchant("mana_bank", 4)).contains("starts_at 4"));
         assertTrue(refusal(() -> new AccessoryEnchant(" ", 1)).contains("needs an id"));
         // The eight's rule is untouched: no modifiers, no behaviour and no enchant is "changes nothing".
@@ -79,16 +75,17 @@ class AccessoryEnchantsTest {
     void e1_theShippedShapesDeclareNoEnchant() {
         assertEquals(List.of(), AccessoryFixtures.wardCharm().enchants());
         assertEquals(List.of(), AccessoryFixtures.healingTome().enchants());
-        assertTrue(AccessoryFixtures.blinkTome().guaranteedEnchant().isEmpty());
+        assertTrue(AccessoryFixtures.blinkTome().enchants().isEmpty());
     }
 
     // ---- E2: which effects may sit on an accessory, a property of the EFFECT ----
 
     @Test
-    void e2_exactlyMaxManaDeclaresAWearerStat_andItIsTheAccessoryMaxManaStat() {
+    void e2_maxManaDeclaresAWearerStat_andItIsTheAccessoryMaxManaStat() {
         EnumSet<EnchantEffect> declaring = EnumSet.noneOf(EnchantEffect.class);
         for (EnchantEffect e : EnchantEffect.values()) if (e.wearerStat() != null) declaring.add(e);
-        assertEquals(EnumSet.of(EnchantEffect.MAX_MANA), declaring, "READ 2026-11-30: MAX_MANA alone qualifies");
+        // MAX_MANA alone until the seat's M6 (2026-11-30) declared MANA_REGEN too (AccessoryMultiEnchantTest.m6_*).
+        assertEquals(EnumSet.of(EnchantEffect.MAX_MANA, EnchantEffect.MANA_REGEN), declaring);
         assertSame(AccessoryStat.MAX_MANA, EnchantEffect.MAX_MANA.wearerStat());
         // Control: the sweep saw every effect (an empty values() would pass the equality above only if MAX_MANA were absent).
         assertTrue(EnchantEffect.values().length > 20, "control: the sweep covered the effects");
@@ -124,8 +121,9 @@ class AccessoryEnchantsTest {
                 "past the enchant's max_level: never above");
         EnchantState locked = EnchantState.empty().addCandidate(0, "mana_bank");
         assertEquals(minted, GuaranteedEnchant.read(MANA_BANK_1, locked, 3), "inactive / locked");
+        // M5 (2026-11-30): an extra stored slot is DROPPED and the declared slot kept; it read as minted until then.
         EnchantState twoSlots = EnchantState.guaranteed("mana_bank", 3).addCandidate(1, "mana_bank");
-        assertEquals(minted, GuaranteedEnchant.read(MANA_BANK_1, twoSlots, 3), "a second slot");
+        assertEquals(level3, GuaranteedEnchant.read(MANA_BANK_1, twoSlots, 3), "a second slot is dropped");
         assertEquals(EnchantState.guaranteed("mana_bank", 2),
                 GuaranteedEnchant.read(new AccessoryEnchant("mana_bank", 2), EnchantState.guaranteed("mana_bank", 1), 3),
                 "CC'S CALL: below starts_at reads as starts_at");
@@ -176,7 +174,7 @@ class AccessoryEnchantsTest {
         AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of(), null);
         List<String> block = AccessoryLoreLines.sheetBlock(Arrays.asList(null, n, null, null),
                 List.of(false, true, false, false), "mage", a -> "Mana Necklace", a -> "",
-                List.of(List.of(), List.of("Mana Bank II", "+20 Max Mana"), List.of(), List.of()));
+                List.of(List.of(), List.of(List.of("Mana Bank II", "+20 Max Mana")), List.of(), List.of()));
         assertEquals(List.of("Accessories", "Mana Necklace: Mana Bank II, +20 Max Mana"), block);
     }
 }

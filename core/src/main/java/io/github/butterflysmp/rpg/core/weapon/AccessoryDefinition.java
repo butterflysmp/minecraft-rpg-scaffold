@@ -64,12 +64,6 @@ public record AccessoryDefinition(
 ) implements GearDefinition {
 
     /**
-     * Ben, 2026-11-30, answering "can several guaranteed enchants all be active": "2. We'll come back to this later". The
-     * declaration is a LIST so that lifting this cap is the only change later; nothing here builds multi-enchant behaviour.
-     */
-    public static final int MAX_ENCHANTS = 1;
-
-    /**
      * The only base materials an accessory may mint onto -- see the class note for what makes each
      * inert. A new material joins here with its reason in {@code PLAN-accessories.md} §3.7's table.
      *
@@ -116,9 +110,9 @@ public record AccessoryDefinition(
         this(id, displayName, rarity, material, slot, accessoryClass, type, modifiers, flavor, behaviour, enchants, false);
     }
 
-    /** The one guaranteed enchant, or empty for every accessory that declares none. */
-    public Optional<AccessoryEnchant> guaranteedEnchant() {
-        return enchants.isEmpty() ? Optional.empty() : Optional.of(enchants.get(0));
+    /** True for an accessory that declares guaranteed enchants (the table takes it, E4); false for the eight. */
+    public boolean enchantable() {
+        return !enchants.isEmpty();
     }
 
     public AccessoryDefinition {
@@ -165,11 +159,36 @@ public record AccessoryDefinition(
         }
         if (modifiers == null) modifiers = Map.of();
         enchants = enchants == null ? List.of() : List.copyOf(enchants);
-        // E1 (the seat, 2026-11-30): at most ONE declared enchant, and an accessory that declares one declares nothing else.
-        if (enchants.size() > MAX_ENCHANTS) {
-            throw new IllegalArgumentException("accessory '" + id + "' declares " + enchants.size() + " enchants; an"
-                    + " accessory carries ONE guaranteed enchant for now (Ben: \"2. We'll come back to this later\")");
+        // M1 (the seat, 2026-11-30; Ben: "Lift the cap generally"): entry 1 is column 1, entry 2 column 2, and so on, so
+        // there are at most as many entries as the table has enchant columns. The count is READ from EnchantRoll.SLOTS, which
+        // EnchantMenuLayoutTest holds equal to the table's EnchantMenuLayout.SLOTS (paper): no second number is written here.
+        if (enchants.size() > io.github.butterflysmp.rpg.core.enchant.EnchantRoll.SLOTS) {
+            throw new IllegalArgumentException("accessory '" + id + "' declares " + enchants.size() + " enchants; the"
+                    + " enchanting table has " + io.github.butterflysmp.rpg.core.enchant.EnchantRoll.SLOTS
+                    + " enchant columns, one enchant each");
         }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < enchants.size(); i++) {
+            AccessoryEnchant e = enchants.get(i);
+            if (!seen.add(e.enchantId())) {
+                throw new IllegalArgumentException("accessory '" + id + "' declares enchant '" + e.enchantId()
+                        + "' twice; each column holds a different enchant");
+            }
+            // M2 (Ben: "only the first column enchant starts"): entry 1 is active from the mint, every later entry is
+            // LOCKED (starts_at 0) until it is unlocked at the table. A content rule, so the files cannot drift from it; it
+            // is these two arms to lift when he rules otherwise.
+            if (i == 0 && e.startsAt() == 0) {
+                throw new IllegalArgumentException("accessory '" + id + "' starts its first enchant '" + e.enchantId()
+                        + "' at starts_at 0; the first column's enchant comes active, at 1 or more"
+                        + " (Ben: \"only the first column enchant starts\")");
+            }
+            if (i > 0 && e.startsAt() != 0) {
+                throw new IllegalArgumentException("accessory '" + id + "' starts enchant " + (i + 1) + " '" + e.enchantId()
+                        + "' at starts_at " + e.startsAt() + "; every enchant after the first starts LOCKED, starts_at 0"
+                        + " (Ben: \"only the first column enchant starts\")");
+            }
+        }
+        // E1: an accessory that declares an enchant declares nothing else.
         if (!enchants.isEmpty() && (!modifiers.isEmpty() || behaviour != null)) {
             throw new IllegalArgumentException("accessory '" + id + "' declares an enchant AND "
                     + (!modifiers.isEmpty() ? "modifiers" : "a behaviour") + "; an enchantable accessory carries its enchant"

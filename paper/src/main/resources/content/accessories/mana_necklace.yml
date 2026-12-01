@@ -20,11 +20,23 @@ material: lapis_lazuli
 
 slot: universal
 
-# The guaranteed enchant (E1). Mana Bank's own file sets the numbers: +10 / +20 / +30 max mana at I / II / III, the same
-# as on armor (Ben: "Same numbers"). It is levelled at the enchanting table, for XP, like any enchant (E4).
+# The guaranteed enchants (E1; several since the seat's M1, 2026-11-30), in COLUMN ORDER: entry 1 is the table's column 1,
+# entry 2 column 2 (Ben, 2026-11-30: "1. Add Mana Battery to the Lapis Necklace" / "Yes i meant the Mana Necklace" /
+# "First Column Mana Bank, second Mana Battery" / "only the first column enchant starts").
+#
+# Mana Bank comes ACTIVE at I. Its own file sets the numbers: +10 / +20 / +30 max mana at I / II / III, the same as on armor
+# (Ben: "Same numbers").
+#
+# Mana Battery comes LOCKED (starts_at 0: every entry after the first must, M2): unlocked at the table to I, then II, then
+# III. Its own file sets the numbers: +1 / +2 / +3 mana regen per 5 seconds, the same as on armor.
+#
+# Each is unlocked and levelled at the enchanting table, for XP, in its own column, on its own (E4, M4); both are active
+# together once unlocked (M3).
 enchants:
   - id: mana_bank
     starts_at: 1
+  - id: mana_battery
+    starts_at: 0
 
 # SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
 flavor:

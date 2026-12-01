@@ -109,10 +109,12 @@ class AccessoryEnchantsPaperTest {
     }
 
     @Test
-    void e1_twoEntriesAreRefusedQuotingBen_andAModifierBesideOneToo() throws IOException {
-        load(HEAD + "enchants:\n  - id: mana_bank\n    starts_at: 1\n  - id: mana_bank\n    starts_at: 2\n",
+    void e1_theSameEnchantTwiceIsRefused_andAModifierBesideOneToo() throws IOException {
+        // Refused as "two entries" (MAX_ENCHANTS, Ben's "2. We'll come back to this later") until the seat's M1 lifted the
+        // cap, 2026-11-30; refused now because it is the same enchant twice (AccessoryMultiEnchantPaperTest m1_*).
+        load(HEAD + "enchants:\n  - id: mana_bank\n    starts_at: 1\n  - id: mana_bank\n    starts_at: 0\n",
                 registry(manaBank()));
-        assertTrue(onlyWarning().contains("2. We'll come back to this later"), onlyWarning());
+        assertTrue(onlyWarning().contains("declares enchant 'mana_bank' twice"), onlyWarning());
         warnings.clear();
         load(HEAD + "modifiers:\n  max_mana: 5\nenchants:\n  - id: mana_bank\n    starts_at: 1\n", registry(manaBank()));
         assertTrue(onlyWarning().contains("The enchants are the only thing right now"), onlyWarning());
