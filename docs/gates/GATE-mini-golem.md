@@ -1,0 +1,429 @@
+# GATE — THE MINI GOLEM SEEDS (MG1 TO MG7), THE WHISTLE AT 20 S (BW1), AND THE OWED RE-READS (TB3RR, BL2R, BL3RA, BL3RB) (2026-12-01)
+
+**Status: NOT RUN. NEVER APPROVED: editable until the seat approves it.** The one gate for the Mini Golem Seeds stack (the
+seat's brief of 2026-12-01): #387 `feat/whistle-cooldown-20s`, #388 `feat/sentry-first-shot-eye`, #389
+`feat/summon-vanguard-core`, #390 `feat/mini-golem-seeds`, and this branch, `feat/mini-golem-gate`, all on #386
+`docs/blaze-lantern-merge-notes`. The scenario is `paper/src/main/resources/selftest/GATE-mini-golem.yml`. **Every
+prediction below was written before any boot.** No boot without the seat's approval from origin and Ben's own "ready". The
+queue, the lint, SAFETY's shape, the press pattern and the parse table are held by `MiniGolemGateCommandTest`. Every
+BINDING figure is EXECUTED in `MiniGolemGateArithmeticTest`, on the SHIPPED content and on the scenario's own waits (the
+ticks between two steps are summed from the file, never typed). **No frozen gate is edited** (GATE-blaze-lantern,
+GATE-tomes-2, GATE-summoner, GATE-armor-sets); the lines of them this stack moves are restated below.
+
+**A TRACE LINE IS PREDICTED ONLY FROM A READ OF THE CODE THAT WRITES IT** (the lesson of TB3R). Each row names the writer.
+
+**GAME MODE: SURVIVAL.** **Every row is AUTO** (an AUTO reading is a reading of the server, never of the client). **ONE
+ASK**, at the end (MG7).
+
+## WHAT BEN TYPES
+
+```
+/gamemode survival
+/rpg selftest mini-golem
+```
+
+- Typed ALONE, as one command. Its setup takes him to the pad. He may stand anywhere when he types it.
+- **He presses nothing.** A gold TELL line in MG4 says what to watch. At the very end he answers **ONE question**: "Did a
+  small Iron Golem stand between you and a zombie, then run in and knock one into the air?" (1200 ticks to answer). Then
+  `/stop`.
+- Rows set his class (mage), his RPG level, his max summons (reset to 1), and the gear score of what they give. The setup
+  empties his armour slots and sets night and clear weather. The run's restore puts back his inventory, class, level,
+  summons cap, accessories, builds, time of day and weather.
+- **Zombies, his wolf, a small Blaze and a small iron golem appear on the pad.** Every zombie is NoAI except the four that
+  must target him (TB3RR's two triggers, MG4's and MG5's threats), which keep their AI with **attack 0 and speed 0**: they
+  cannot move or hurt him.
+
+**How long it runs (an ESTIMATE, the sum of this scenario's `wait:` steps, 2616 ticks, not a measurement;
+`tr -d '\r' < GATE-mini-golem.yml | awk '/^  - wait:/{s+=$3} END{print s}'`, 2026-12-01):** about two and a quarter
+minutes, plus up to 40 ticks of settle after each of its 8 tagged kills (at most 320), each row's CLEAN and his answer
+(up to 1200). **THE GATE'S TOTAL TICKS: 2616 of waits; at most 2616 + 320 + 1200 = 4136 with every settle and the whole
+answer window** (the CLEANs not counted).
+
+## THE COORDINATE TABLE
+
+**The frame: from his feet at F = (0, 0)**, x east, z south, y up from his feet. **Every row begins at F, facing east.** The
+interior is **x −2 .. 45, z −13 .. 13**, and the setup's `preflight: "-2 -13 45 13"` is the whole interior. G = F + (20, 0).
+**His golem is born 2 on his LEFT, level** (facing east, so north): **F + (0, 0, −2)** (`SummonService`, CC'S CALL). His
+Blaze at its hover point **F + (0, 1.5, −2)**.
+
+| row | his stand | the mobs (feet, from his feet) | the summon's box | the reach box | interior? | preflight? |
+|---|---|---|---|---|---|---|
+| TB3RR | G (20, 0) | tq1, tq2 at G + (3, 0) | none (no summon) | none (a blink lands on the floor: GATE-tomes-2's LANDING) | yes | yes |
+| BL2R | G | none | his wolf, within 8 of G: x 12..28, z −8..8 | none (no bolt) | yes | yes |
+| BL3RA | F | b3a (6, −2) | the Blaze, within 4: x −4..4, z −4..4, y 0..4 | x −28..28, z −28..28 | yes | yes |
+| BL3RB | F | b3b (6, −2) | as BL3RA | as BL3RA | yes | yes |
+| BW1 | F | none | his wolf, within 8: x −8..8, z −8..8 | none | yes | yes |
+| MG1 | F | none | the golem, within 8: x −8..8, z −8..8 | none (no target) | yes | yes |
+| MG2 | F | none | none | none | yes | yes |
+| MG4 | F | m4 (16, 0), AI | within 8 of him | x −28..36, z −28..28 (bolt range 20 from x −8..16) | yes | yes |
+| MG5 | F | m5 (8, 0), AI | to m5: x −8..9, z −8..8 | none (no bolt while charging) | yes | yes |
+| MG6 | F | m6 (6, 3), NoAI | within 8 of him | none (never a target) | yes | yes |
+| MG7 | F | m7 (15, 0), NoAI | to m7: x −8..16, z −8..8 | none (charging) | yes | yes |
+
+### THE REACH (as ruled for GATE-blaze-lantern)
+
+EXECUTED, `MiniGolemGateArithmeticTest.theReach_…`. The golem's box over every row: within its guard radius 8 of him, and
+out to MG7's m7 at 15 east; a bolt flies `bolt_range` 20 from it: **x −28..35, z −28..28**. The Blaze's (BL3RA, BL3RB):
+**x −28..28, z −28..28**. The setup's **`preflight_void: "-28 -28 48 28 -8 8"`** (GATE-blaze-lantern's) reads every column
+outside the pad's footprint over that x and z: **yes**, for every row.
+
+**THE TOOL CANNOT COVER Y, AND BY HOW MUCH:** `SelfTestVoid.parse` refuses a height beyond 8 of his feet (the test's
+control: `-9` is refused). The golem's bolt reach in y is ±20 of its box (y 0..2), so **−20..22**: covered from **−8 to
++8**, **short by 12 below and 14 above**. The Blaze's, as GATE-blaze-lantern: **short by 16 below and 20 above**. The pad
+floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not read.
+
+## SAFETY — 0.000 (S-1 TO S-3), EVERY TERM EXECUTED (`MiniGolemGateArithmeticTest.safety_…`)
+
+- **S-1, no row wounds him** (asserted, `MiniGolemGateCommandTest`): no `rpg damage`, no `damage`, no `kill @s`.
+- **Every mob is NoAI, or unarmed and still** (asserted on every `summon`): the four with AI are summoned with
+  `attack_damage` 0 and `movement_speed` 0, each targeted in its own summon's tick; **their seeded attack is 0.000**
+  (EXECUTED, `MobScaling.attackDamage` on `MeleeSeed.attack(0.0)`); the nearest stands 3 from him, **contact needs 1.428**
+  (EXECUTED).
+- **His wolf, Blaze and golem cannot hurt him** (EXECUTED): `harms(SUMMON, PLAYER)` is false, and a bolt PASSES THROUGH him
+  (`refusedSummonCell(SUMMON, PLAYER)`). The golem has no vanilla attack (every goal removed, `ATTACK_DAMAGE` 0, never a
+  target: READ, G7 b).
+- **S-2:** no wound, so nothing is executed against his health. **S-3:** the pad's score, 120, in every row.
+- **THE SUM: 0.000** (≤ 20.000).
+
+## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`)
+
+1. The seat's approval of this gate AND the code from origin; Ben's own "ready".
+2. **The heads:** `git ls-remote --heads origin` for master, #386, #387, #388, #389, #390 and `feat/mini-golem-gate`, each
+   equal to what the seat diffed; CI green on each by `headSha`. `git status --porcelain` prints nothing; `git rev-parse
+   HEAD` equals `feat/mini-golem-gate`'s.
+3. **No JVM:** `Get-CimInstance Win32_Process -Filter "Name='java.exe'"` counts 0.
+4. **The backup**, to a NEW folder `C:\Users\Neb91\IdeaProjects\rpg-run-backups\<date>-pre-mini-golem`: `run\world`,
+   `run\plugins\Rpg` with their file and copy counts; his player `.dat` with its bytes, **and what he wears**; his build
+   file's and accessory file's bytes and hash; his profile's `archetypeId`, element, `souls` and `lifetimeXp`; his XP bar.
+5. **The world's saved difficulty, time and weather** (`level.dat`; **the dimension's**
+   `world/dimensions/minecraft/overworld/data/minecraft/world_clocks.dat`, never the stale top-level one; `weather.dat`),
+   before and after.
+6. **Config:** `dev-pack-on-join: true`. No `run\rpgfight`.
+7. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
+8. **THE BOOT, WITH ITS CONSOLE FED FROM A FILE** (step 5a); **the deployed jar's mtime and `latest.log`'s first-line time
+   read and recorded BEFORE any other line.**
+9. R0 read on this boot's log, R0f included; **"R0 PASSED" in its own message the moment the last R0 line is read.** His
+   first `joined the game` time reported beside R0's.
+10. After his `/stop`: the clean-stop lines, no `java` process; the feeder stopped and counted (step 9a); his files and
+    the world read again.
+
+## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
+
+- **R0a:** `[Rpg] Build: <sha>`, `feat/mini-golem-gate`'s head, shortened. Not `-dirty`, not `unknown`.
+- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-mini-golem-r0b.ps1` **14 `PRESENT`, 0 `ABSENT`; then 1 `ABSENT`, 0
+  `PRESENT`; then 3 `PRESENT`** (20 lines).
+- **The snapshot's lines:** `CAPTURED` and `RESTORED`, `accessories=`, `builds=`, `souls=`, `time=` and `weather=` EQUAL,
+  `summons=` as the run left it, no `NOT-RESTORED`.
+- **R0c, RESTATED (this stack moves it):** `Loaded 13 abilities, **62** visuals, 5 statuses, 7 elements, 39 enchants, 4
+  pools, 8 fragments, 7 aspects, **31** weapons, 1 shields, 28 armor, 5 tools, 10 accessories, 7 mobs, …`; **`Loaded 3
+  summon(s)`**; the recipes **9** (was 8; `BoltorRecipeTest`); `Mint-on-craft: 42 indexed, 42 claiming, of **65** gear
+  definitions` (a recipe never populates the material axis, so 42 and 42 stand; `BootCountLinesTest`). **0** `WARN]:
+  [Rpg]`; none of `Refusing`, `Skipping`, `SEVERE`, `Exception`, `declares behaviour:`, `Dev-only accessories not loaded`.
+- **R0d, RECOUNTED:** exactly one **`[Rpg] Selftest: dev server, 692 scenarios across 75 gates [melee-cell, …,
+  blaze-lantern, mini-golem]`**. 75 files, 767 keys (`cat GATE-*.yml | tr -d '\r' | grep -cE '^[A-Za-z0-9_-]+:'`), 75
+  setups, so 692. Control: 755 + this gate's 12 (its setup and 11 rows) = 767. Controls: `681 scenarios` ABSENT, `74
+  gates` ABSENT.
+- **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
+- **R0f, THE PARSE CHECK:** as GATE-blaze-lantern's R0f, over this gate's table. **The replies are logged BEFORE the
+  `[Server] PARSECHECK BEGIN` line**, so the window read is every line from the first reply to END. **PREDICTED:** the
+  control row alone fails to parse (`Expected double` … `<--[HERE]`); the player commands reply as refusals of the
+  console; the wrapped vanilla lines print nothing.
+
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (51), AND HOW EACH IS CHECKED
+
+Counted from the file: `tr -d '\r' < GATE-mini-golem.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 51 (37 vanilla, 14 of ours: 12 `/rpg`, and `enchanting`
+and `recipes`, which open our screens; `MiniGolemGateCommandTest` asserts the 51; the rows generated from the same list).
+
+<!-- PARSE-TABLE-BEGIN -->
+| # | the command (verbatim) | the console line |
+|---|---|---|
+| C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
+| 1 | `enchanting` | `enchanting`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 2 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 3 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 4 | `give @s minecraft:carved_pumpkin 1` | `execute if entity @s run give @s minecraft:carved_pumpkin 1` |
+| 5 | `give @s minecraft:iron_ingot 4` | `execute if entity @s run give @s minecraft:iron_ingot 4` |
+| 6 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 7 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 8 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 9 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 10 | `kill @e[tag=b3a,distance=..48]` | `execute if entity @s run kill @e[tag=b3a,distance=..48]` |
+| 11 | `kill @e[tag=b3b,distance=..48]` | `execute if entity @s run kill @e[tag=b3b,distance=..48]` |
+| 12 | `kill @e[tag=m4,distance=..48]` | `execute if entity @s run kill @e[tag=m4,distance=..48]` |
+| 13 | `kill @e[tag=m5,distance=..48]` | `execute if entity @s run kill @e[tag=m5,distance=..48]` |
+| 14 | `kill @e[tag=m6,distance=..48]` | `execute if entity @s run kill @e[tag=m6,distance=..48]` |
+| 15 | `kill @e[tag=m7,distance=..48]` | `execute if entity @s run kill @e[tag=m7,distance=..48]` |
+| 16 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 17 | `kill @e[tag=tq1,distance=..48]` | `execute if entity @s run kill @e[tag=tq1,distance=..48]` |
+| 18 | `kill @e[tag=tq2,distance=..48]` | `execute if entity @s run kill @e[tag=tq2,distance=..48]` |
+| 19 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 20 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 21 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 22 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 23 | `recipes` | `recipes`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 24 | `rpg gearscore set 120` | `rpg gearscore set 120`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 25 | `rpg give blaze_lantern` | `rpg give blaze_lantern`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 26 | `rpg give blink_tome` | `rpg give blink_tome`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 27 | `rpg give bone_whistle` | `rpg give bone_whistle`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 28 | `rpg give mini_golem_seeds` | `rpg give mini_golem_seeds`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 29 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 30 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 31 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 32 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 33 | `rpg playerxp set @s 10 levels` | `rpg playerxp set @s 10 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 34 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 35 | `rpg playerxp set @s 3 levels` | `rpg playerxp set @s 3 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 36 | `summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 37 | `summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
+| 38 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 39 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 40 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 41 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 42 | `summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 43 | `summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
+| 44 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 45 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 46 | `tp @s ~20 ~ ~` | `execute if entity @s run tp @s ~20 ~ ~` |
+| 47 | `tp @s ~20 ~ ~ -90 0` | `execute if entity @s run tp @s ~20 ~ ~ -90 0` |
+| 48 | `weather clear` | `execute if entity @s run weather clear` |
+| 49 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
+| 50 | `xp set @s 25 levels` | `execute if entity @s run xp set @s 25 levels` |
+| 51 | `xp set @s 40 levels` | `execute if entity @s run xp set @s 40 levels` |
+<!-- PARSE-TABLE-END -->
+
+## THE CLOCK
+
+- **U** is a row's press (its `DRIVE use` line, and the cast's `COOLDOWN start … tick=U`: a right-click's cast lands in the
+  press's tick, K1). **M** a `mob_target`'s tick (its `DRIVE mob_target` line); **S** a summon command's tick.
+- **Every summon's goal runs on EVERY OTHER server tick** (READ, GATE-blaze-lantern's notes: a Paper goal is ticked only when
+  `(tickCount + getId()) % 2 == 0`, **except while `tickCount <= 1`, when it runs on either parity**). Every rule here is
+  time-based against the tick, so a decision, a shot, a bolt and a hit each land on a goal tick of one parity, after the
+  body's first tick.
+- **A** is a summon's first decision that sees its target: the first goal tick at or after the mob appears (or is
+  targeted), **A ∈ [S, S + 1]** or **[M, M + 1]**.
+- **A kill step settles** up to 40 ticks until no dying body is left (`SelfTestRun`).
+
+## THE ROWS AND THEIR PREDICTIONS
+
+Each row's lines are those between `SELFTEST mini-golem <row> START` and its `DONE`. Every row stages itself (its level, an
+empty inventory, cleared state, cooldowns and summons (`clear_state` removes his summons, READ: `SummonRemoval.CLEAR`),
+empty accessory slots, a mage, max summons 1, the gear score 120).
+
+### TB3RR — THE BLINK RECHARGE AS IT REALLY TRACES (GATE-blaze-lantern's notes, OWED; no ask)
+
+The writers, READ at `3d58ee9b` (GATE-blaze-lantern's "TWO READS"): `COOLDOWN start … key=accessory:blink` is written ONLY by
+`BlinkTomes`' spend path, and only when that spend STARTS a recharge (`was.rechargeEnd() == NONE && after.rechargeEnd() !=
+NONE`); a charge coming back is logged by `BlinkTomes.settled` as `BLINK recharge` alone, and `BlinkCharges.settle` rolls
+the next recharge on inside the state with no `COOLDOWN start`.
+
+1. **To Blink III at the table, as TB3R** (GATE-tomes-2 TB3R steps 1 to 4, the same clicks and the same lines, read there).
+2. **Two triggers at G** (tq1 at M1 = E + 40, tq2 at M2, 140 plus a settle after): **`BLINK wearer=<him> … charges=2/3 …`**
+   at B1 ∈ [M1, M1 + 5], then **`charges=1/3`** at B2 ∈ [M2, M2 + 5].
+3. **EXACTLY ONE `COOLDOWN start … key=accessory:blink … ticks=1200 … tick=B1`** in the row: at the first spend; **NONE at
+   the second spend** (a recharge already runs; EXECUTED through `BlinkCharges`).
+4. **EXACTLY ONE `BLINK recharge player=<him> charges=2/3 tick=B1+1200`**, and **NO `COOLDOWN start` at that tick** (the next
+   recharge rolls on inside the state).
+5. **The read at M1 + 1240** (EXECUTED from the file's waits; plus the two kills' settles, 0 to 80): after B1 + 1200 at the
+   latest first blink (M1 + 5 + 1200 = M1 + 1205), before B1 + 2400 at the longest settles (M1 + 1320): **`INVIS
+   present=false`**, and **no second `BLINK recharge` line**. The row stops there (the second recharge was read on
+   2026-12-01).
+
+### BL2R — THE CAP'S NOTICE IN ITS REAL CHANNEL (OWED), at G, max_summons 1
+
+The writer, READ: `SummonNotice.notify` sends `player.sendMessage(Component.text(notice, NamedTextColor.RED))`: a chat REPLY,
+red; the text is `SummonService.notice` (EXECUTED by reflection).
+
+1. The whistle at t_a: `SUMMON spawn … weapon=bone_whistle … summon=bone_whistle_wolf score=120 health=120.000
+   damage=24.000`; at t_a + 5 ONE `SUMMONPROBE weapon=bone_whistle … alive=true … entity=wolf scale=1.000`.
+2. The lantern at t_r: `MANA current=100.000 … tick=t_r−1`; **`SUMMON refused owner=<him> weapon=blaze_lantern
+   verdict=REFUSED_FULL max=1`**; **`REPLY "You cannot summon more (max 1)." [red]`**; **no `COOLDOWN start …
+   key=blaze_lantern/right_click`**; **`MANA current=100.000 … tick=t_r+1`**; ONE SUMMONPROBE, the wolf's, `alive=true`,
+   no blaze.
+
+### BL3RA — THE BURST, THE BLAZE STANDING WHEN ITS MOB APPEARS (OWED, case a)
+
+The writer, READ: `SummonSentryGoal.shoot` logs `SUMMON shot … at=<the bolt's origin> … tick=<now>`; the origin is
+`SummonBolt.eye`: the Blaze's feet + its SCALED eye (#388, S1).
+
+1. Cast at U; the Blaze stands 10 ticks (EXECUTED); b3a summoned at S = U + 10.
+2. **`SUMMON sentry … target=<b3a> … reason=acquired:nearest tick=A`**, **A ∈ [S, S + 1]**.
+3. **`SUMMON shot … victim=<b3a> n=1/3 burst=A … tick=A`, `n=2/3 … tick=A+4`, `n=3/3 … tick=A+8`; `n=1/3 burst=A+50 …
+   tick=A+50`, `n=2/3 … tick=A+54`** (EXECUTED on alternate ticks for A = S and A = S + 1).
+4. **Every `SUMMON shot` line's `at=` y reads `203.26`** (the Blaze's feet 202.50, his + 1.5, + its eye 1.53 x 0.5;
+   EXECUTED). Binding as long as the SUMMONPROBE's `at=` y reads 202.50 (its hover height, unchanged by #388).
+5. REPORTED: `PROBE tag=b3a … customHP=` (1000 − 36 x the hits before it; its count of hits is not predicted, the read
+   falling near the fifth bolt's flight).
+
+### BL3RB — THE BURST, THE MOB ALREADY THERE (OWED, case b)
+
+1. b3b summoned; the cast at U, 3 ticks later (EXECUTED: the mob first).
+2. **`SUMMON sentry … target=<b3b> … reason=acquired:nearest tick=U`** (the Blaze's first tick: its goal runs at
+   `tickCount <= 1` on either parity, READ).
+3. **The shots, on the goal's one parity after its first tick** (EXECUTED both ways): **either `U, U+4, U+8; U+50, U+54`
+   or `U, U+5, U+9; U+51, U+55`** — the first decision tick at or after each due tick; the boot of 6c024c70 read the second.
+   Which one is decided by the body's entity id, so it is not predicted; **the five ticks must be one of the two lists**.
+4. **Every `SUMMON shot` `at=` y reads `203.26`, THE FIRST INCLUDED** (S1: the boot of 6c024c70 read the first at 204.03).
+5. REPORTED: `PROBE tag=b3b … customHP=`.
+
+### BW1 — THE WHISTLE AT 20 S (W1)
+
+1. **`HELD bone_whistle BONE x1 name="Bone Whistle"`**, its lore as `golden-lore.txt`'s block with `"Gear Score: 120"`
+   after its element, and **`"Cooldown: 20.0s | Mana Cost: 40"`** (EXECUTED: 400 / 20).
+2. The cast at U: `COOLDOWN start … key=bone_whistle/right_click base=400 … tick=U`; `SUMMON spawn … summon=bone_whistle_wolf
+   score=120 health=120.000`; **`MANA current=100.000` → `60.050`** (EXECUTED through the real pool).
+3. **The second press at U + 20** (EXECUTED from the file's waits): `MANA current=100.000 … tick=U+19`; **`REPLY "On
+   cooldown for 19.0s"`** (400 − 20 = 380 ticks; EXECUTED); no second `SUMMON spawn`, no second `COOLDOWN start`; **`MANA
+   current=100.000 … tick=U+21`**.
+
+### MG1 — THE ITEM AND THE CAST
+
+1. **`HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`**. Its lore by named lines (the roll at acquisition
+   may add one enchant line: its pools are `unbreaking` and its element's `kinetic_tremors`): first **`"Kinetic"`**, then
+   **`"Gear Score: 120"`**; **`"Raise the Golem  Right-Click"`** and its four description lines; **`"Cooldown: 20.0s | Mana
+   Cost: 45"`**; `"Charge  Left-Click"` and its two lines; the flavor; last **`"Common Summoner Weapon"`** (the golden lore's
+   block).
+2. **The cast at U:** `MANA current=100.000 … tick=U−1`; `COOLDOWN start … key=mini_golem_seeds/right_click base=400 …
+   tick=U`; **`SUMMON spawn … weapon=mini_golem_seeds … summon=mini_golem score=120 health=384.000 damage=60.000`**;
+   **`MANA current=55.050 … tick=U+1`**: **45 spent** (EXECUTED).
+3. At U + 10: **`SUMMONPROBE weapon=mini_golem_seeds … alive=true health=384.000/384.000 … within=4.0:true target=none
+   tier=none vanilla_target=none directed=none entity=iron_golem scale=0.500`**. ONE SUMMONPROBE line. No `SUMMON stance`
+   line in the row (IDLE from birth).
+4. **The second press at U + 20**: **`REPLY "On cooldown for 19.0s"`**; no second `SUMMON spawn`, no second `COOLDOWN
+   start`; `MANA current=100.000 … tick=U+21`; the same ONE SUMMONPROBE body.
+
+### MG2 — THE RECIPE MINTS IT
+
+The Boltor recipe gate's route (READ there): `/recipes` offers what he can craft now; a click crafts it through
+`InventoryCraft.craft` → `commitCraft`, logged `CRAFT minted`.
+
+1. Before: **`INVENTORY mini_golem_seeds`** none. The menu's dump: **an entry named `"Mini Golem Seeds"`**.
+2. **`DRIVE click … "Mini Golem Seeds"`**; **`CRAFT minted … mini_golem_seeds`**; after: **one slot holding
+   `mini_golem_seeds`**; `HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`, lore as MG1's (its gear score
+   as minted, not predicted).
+
+### MG3 — A VANILLA USE IS REFUSED: NOT STAGED (A FINDING; THE SEAT'S TO RULE)
+
+**No verb drives a right click on a block.** READ: `USE` is a synthetic `PlayerInteractEvent RIGHT_CLICK_AIR` (Scenario's
+verb list); a vanilla planting happens in `ServerPlayerGameMode.useItemOn`, which paper-api cannot call without NMS (the
+brief's STOP line). The refusal is UNIT-HELD instead: `MintedSeedsUseTest` (the decisions, and the listener's wiring in
+either hand, the composter by click and hopper, the chicken and parrot through the entity guard's summoner clause) and the
+placement guard every minted weapon already has (`onWeaponPlace`). **Options for the seat:** (a) leave it unit-held;
+(b) a new verb that fires a synthetic `RIGHT_CLICK_BLOCK` and `BlockPlaceEvent` and reads their verdicts (a reading of OUR
+listeners, not of vanilla); (c) one hand row for Ben (the brief allows nothing asked of his hands).
+
+### MG4 — SCREEN: A THREAT BEYOND 12 TARGETING HIM
+
+m4 at (16, 0), its AI on, attack 0, speed 0; targeted at M (its summon's tick). Custom 1000 (200 x 5 at gs 100).
+
+1. **`SUMMON target … target=<m4> why=targeting reason=acquired:targeting tick=A`**, A ∈ [M, M + 1] (the guard's decision on
+   the golem's numbers: within the threat radius 20 of him; EXECUTED). Writer: `SummonVanguardGoal`, `SummonTrace.target`.
+2. **`SUMMON stance … stance=screen from=idle target=<m4> directed=false dist_him=16.000 tick=A`** (EXECUTED: 16 of him,
+   beyond 12). Writer: `SummonTrace.stance`.
+3. **`SUMMON bolt … victim=<m4> … tick=A`, `tick=A+60`, `tick=A+120`** (the first as soon as it may: 16.125 from where it
+   was born, inside 20; EXECUTED on alternate ticks). Three **`SUMMON hit … victim=<m4> authored=25.000 score=120
+   sent=30.000 crit=none class=0 level=0 element=kinetic`** by M + 150 (the third bolt ≤ M + 121 flies ≤ 17 ticks; the
+   fourth is not before M + 180; EXECUTED). Writer: `SummonBolt.launch`.
+4. **No melee**: no `SUMMON hit … authored=50.000`, no `SUMMON knockup` in the row.
+5. **At M + 150: `SUMMONPROBE … within=8.0:true target=<m4> tier=targeting … entity=iron_golem`**, and its `at=` within
+   **2.0** (the stated tolerance: ARRIVE 1.0 + a node's half-diagonal 0.707 = 1.707; EXECUTED) **of F + (6, 0, 0)** in x and
+   z (the screening point: min(6, 16 / 2) toward m4, level; EXECUTED). At M + 50 the same line is REPORTED (how far it has
+   walked is not predicted).
+6. **`PROBE tag=m4 … customHP=910.000/1000.000`** at M + 150 (1000 − 3 x 30; EXECUTED).
+7. Allowed, not predicted: a `SUMMON target … reason=kept` line (if m4's own AI turns to the golem, its targeting reason
+   lapses and the guard KEEPS it, G1).
+
+### MG5 — CHARGE: A THREAT INSIDE 12 TARGETING HIM
+
+m5 at (8, 0), its AI on, attack 0, speed 0; targeted at M.
+
+1. **`SUMMON target … target=<m5> why=targeting reason=acquired:targeting tick=A`**; **`SUMMON stance … stance=charge
+   from=idle target=<m5> directed=false dist_him=8.000 tick=A`** (EXECUTED: inside 12).
+2. **Melee hits: `SUMMON hit … victim=<m5> authored=50.000 score=120 sent=60.000 crit=none class=0 level=0 element=kinetic
+   tick=H1`**, then H1 + 20, H1 + 40, … (EXECUTED: 20 apart once in reach); **each followed by `SUMMON knockup … victim=<m5>
+   strength=0.400 tick=<the same tick>`** (the file's `knock_up`; EXECUTED). Writer: `SummonVanguardGoal.strike`. H1 (when it
+   first reaches it) is REPORTED.
+3. **No `SUMMON bolt`** in the row (no bolt while charging; EXECUTED).
+4. **`PROBE tag=m5 … customHP=`** = 1000 − 60 x (the `SUMMON hit … victim=<m5>` lines before it) (EXECUTED for 0 to 6).
+5. **REPORTED, not binding: `AT tag=m5 … y=`** at M + 60 and M + 64 (its height after a knock-up; vanilla's 0.4 is scaled by
+   its knockback resistance, ours is not: READ, G6).
+
+### MG6 — NEVER A MOB THAT NEITHER HURT NOR TARGETS HIM (BEN: "6. A")
+
+m6 at (6, 3), NoAI (it targets nobody), for 100 ticks after the golem's first 20:
+
+- **No `SUMMON target`, no `SUMMON stance`, no `SUMMON bolt`, no `SUMMON hit` line in the row** (EXECUTED: the guard
+  acquires nothing); **`SUMMONPROBE … target=none tier=none`**; **`PROBE tag=m6 … customHP=1000.000/1000.000`**.
+
+### MG7 — HIS ORDER: A CHARGE BEYOND 12; THE ONE ASK
+
+m7 at (15, 0), NoAI, of MG6's kind (it neither hurt nor targets him). His left click (`aim: m7`, 2 ticks, `reload`).
+
+1. `DRIVE reload`; **`SUMMON target … target=<m7> why=directed reason=acquired:directed`**; **`SUMMON stance … stance=charge
+   from=idle target=<m7> directed=true dist_him=15.000`** (EXECUTED).
+2. **At least one `SUMMON hit … victim=<m7> authored=50.000 … sent=60.000 … element=kinetic` and its `SUMMON knockup …
+   strength=0.400`** before the read at R + 200; **`PROBE tag=m7 … customHP=`** = 1000 − 60 x those hits.
+3. **THE ONE ASK: "Did a small Iron Golem stand between you and a zombie, then run in and knock one into the air?"** His
+   answer, verbatim, is the gate's Ben half.
+
+## WHAT THIS STACK MOVES IN THE FROZEN GATES (restated here; none is edited)
+
+- **GATE-blaze-lantern:** R0c `60 visuals` → **62**, `30 weapons` → **31**, `Loaded 2 summon(s)` → **3**, `of 64 gear
+  definitions` → **65**; R0d `681 scenarios across 74 gates` → **692 across 75**. **BL2 (c)** pressed the whistle 219 ticks
+  after its first use, past 200: at 400 it would meet the whistle's own cooldown before the cap (its arithmetic test now
+  pins the 200 as booted, a preserved reading). **BL3's first shot from 204.03** is #388's fix: a re-run reads 203.26.
+- **GATE-summoner SM1R** (a second whistle press 202 ticks on) and **GATE-armor-sets AS4** (215): at 400 neither replays as
+  written. No test pins them.
+- **GATE-tomes-2:** nothing it reads moved (its R0c is superseded by any later stack's).
+- **The whistle's 20.0 s**, the golden lore (158 renderings), the Chronos table and the tooltip cases (1896) are restated in
+  their tests.
+
+## OWED (unit-held, listed, not staged)
+
+- **The bolt withheld without line of sight** (`SummonVanguardTest`: `bolt(…, inSight=false, …)` is false).
+- **The leave radius 14** (`SummonVanguardTest`: a charge held to 14.0, back to SCREEN at 14.001, on the same mob only).
+- **The cap with the golem** (G8: a wolf or a Blaze alive refuses the seeds, and the reverse; a recast replaces its own:
+  `MiniGolemSeedsContentTest`).
+- **Give-up 32 and teleport-back 24** (the guard's own rules on the golem's numbers: `SummonVanguardTest`).
+- **No souls from a summon's kill; removal on owner death, quit, world change** (kind-blind: `SummonVanguardWiringTest`).
+- **MG3** (above).
+
+## CC'S CALLS (each with its alternative)
+
+1. **The kind's name, `vanguard`.** Alt: any other name.
+2. **Born 2 on his left, level.** Alt: his feet (the wolf's; it pushed him, V7 (b)).
+3. **The leave radius holds a charge only on the same mob.** Alt: on any mob.
+4. **The screening point level at his feet, on the flat line.** Alt: a 3D point.
+5. **ARRIVE 1.0 and REACH 2.0 (the wolf's) in Java.** Alt: content keys.
+6. **The swing is `EntityEffect.ENTITY_ATTACK`** (vanilla's attack event, READ). Alt: `swingMainHand` (UNVERIFIED on a golem).
+7. **A summon body never takes a vanilla target**, kind-blind (READ: `IronGolem.doPush`). Alt: leave the inert target.
+8. **S1's fix: the eye read once at the spawn, x the scale.** Alt: hold the first shot to the body's second tick.
+9. **The seeds' vanilla uses refused by `MintedSeedsUse`, the mushroom's form.** Alt: the bone's entity-only form.
+10. **The gate:** the gear score 120; the AI threats at 16 and 8; m7 at 15 (aim's 16 with a block of margin); MG4's binding
+    read at M + 150 with an earlier REPORTED one; MG7's 200-tick window.
+
+## OPEN FOR BEN (SEAT PLACEHOLDERS 2026-12-01, and two findings)
+
+The leave radius 14, screen distance 6, threat radius 20, bolt range 20, bolt speed 1.2, melee cadence 20, give-up 32,
+teleport back 24, damaged window 100, reach 32; the knock-up 0.4 (vanilla's); the bolt's red dust and its sound; both
+ability names and descriptions and the flavor; the summon's name. **And two findings no ruling covers, for the seat:**
+
+- **THE GOLEM'S DEATH DROPS IRON.** READ: the `iron_golem` loot table drops 3 to 5 iron ingots and 0 to 2 poppies with no
+  `killed_by_player` condition, and no code of ours clears a summon's drops (only a shot's and a player's). A golem killed
+  by mobs would drop iron for 45 mana. Nothing is built. Proposal: a summon's death drops nothing and no XP, kind-blind.
+- **KINETIC TREMORS CAN ROLL ON THE SEEDS.** Its element's unique pool is `kinetic_tremors` on every kinetic weapon
+  (`UniqueSlotContentTest`); a summoner weapon's hits are its golem's, never an enchant hit (NAME THE QUANTITY, the
+  eligibility half). Nothing is built.
+- **Cracks:** READ, `IronGolem.getCrackiness` reads its vanilla health over its vanilla max (100); our HP is custom, so
+  (INFERRED) it never looks cracked until it dies.
+
+## R0b, RUN BEFORE COMMIT
+
+R0B-PLACEHOLDER
+
+## THE BRANCH'S MUTATIONS
+
+MUTATIONS-PLACEHOLDER
+
+**Not mutable offline:** every reading of a live body (the walk, the sight line, a bolt in a world, the knock-up's height).
+The boot reads them.
