@@ -30,12 +30,13 @@ class SummonDropsWiringTest {
                 + " PersistentDataType.STRING);"), "keyed on the marker, not the store");
         assertTrue(l.contains("io.github.butterflysmp.rpg.core.summon.SummonDrops.clear(owner != null, event.getDrops(),"
                 + " event.getDroppedExp())"), "the event's own list");
-        assertTrue(l.contains("event.setDroppedExp(0);"), "no XP");
-        assertTrue(l.contains("io.github.butterflysmp.rpg.core.summon.SummonTrace.dropsCleared(owner,"), "one line");
         assertEquals(1, l.split("SummonDrops\\.clear\\(", -1).length - 1, "one listener");
         int at = l.indexOf("public void onSummonDeathDrops");
         String body = l.substring(at, l.indexOf("@EventHandler", at));
         assertTrue(!body.contains("Sentry") && !body.contains("Vanguard") && !body.contains("kind()"), "kind-blind");
+        assertTrue(body.contains("event.setDroppedExp(0);"), "no XP, in THIS listener (two other death listeners write the same line)");
+        assertTrue(body.contains("io.github.butterflysmp.rpg.core.summon.SummonTrace.dropsCleared(owner,"), "one line");
+        assertEquals(3, l.split("event\\.setDroppedExp\\(0\\);", -1).length - 1, "control: the needle exists in two other listeners too");
     }
 
     /** The READ: a KILL on a summon is cancelled and the body removed, so no death event and no loot table follow. */
