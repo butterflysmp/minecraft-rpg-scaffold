@@ -117,8 +117,8 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
 ## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
 
 - **R0a:** `[Rpg] Build: <sha>`, `feat/mini-golem-gate`'s head, shortened. Not `-dirty`, not `unknown`.
-- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-mini-golem-r0b.ps1` **14 `PRESENT`, 0 `ABSENT`; then 1 `ABSENT`, 0
-  `PRESENT`; then 3 `PRESENT`** (20 lines).
+- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-mini-golem-r0b.ps1` **19 `PRESENT`, 0 `ABSENT`; then 1 `ABSENT`, 0
+  `PRESENT`; then 4 `PRESENT`** (26 lines; addendum 1 added rulings D and K, MG8 and one control).
 - **The snapshot's lines:** `CAPTURED` and `RESTORED`, `accessories=`, `builds=`, `souls=`, `time=` and `weather=` EQUAL,
   `summons=` as the run left it, no `NOT-RESTORED`.
 - **R0c, RESTATED (this stack moves it):** `Loaded 13 abilities, **62** visuals, 5 statuses, 7 elements, 39 enchants, 4
@@ -468,15 +468,18 @@ seeds; the tooltip's numbers at score 100.
 ## R0b, RUN BEFORE COMMIT
 
 **READ OFFLINE, 2026-12-01, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (`./mvnw clean package`, the
-suite green: 2973 core (1 skipped), 108 storage, 2785 paper):** `GATE-mini-golem-r0b.ps1` printed **14 PRESENT, 0 ABSENT; 1
-ABSENT, 0 PRESENT; 3 PRESENT** (20 lines), as predicted. The absence needle (the whistle's old `    cooldown_ticks: 200`)
+suite green: 2978 core (1 skipped), 108 storage, 2788 paper, on #393 and this branch after addendum 1):**
+`GATE-mini-golem-r0b.ps1` printed **19 PRESENT, 0 ABSENT; 1 ABSENT, 0 PRESENT; 4 PRESENT** (26 lines), as predicted. (The
+first draft's reading, on `3a693671`: 14 / 0, 1 / 0, 3 / 0, 20 lines.) The `requires` needle has its own control
+(`deft_hands.yml`'s `requires: reload`). The absence needle (the whistle's old `    cooldown_ticks: 200`)
 has its control: the same `ValueLine` form finds the lantern's `    cooldown_ticks: 400`. The class needles are the two new
 trace lines' own prefixes (`SUMMON stance `, `SUMMON knockup `), not a fragment that may already appear in the class.
 
 ## THE BRANCH'S MUTATIONS
 
 2026-12-01, on the committed tree (`51fef43d`). Each: one edit, its `git diff --numstat` (added/removed), the gate's two test
-classes run, restored by `git checkout`, `git status` clean after all eight. The code's own mutations are #387's (1),
+classes run, restored by `git checkout`, `git status` clean after all eight. MG8KILL and MG8READ: 2026-12-01, on `e03c0e93`
+(addendum 1), the same way. The code's own for rulings D and K: #392's (3) and #393's (3). The code's own mutations are #387's (1),
 #388's (2), #389's (6) and #390's (8).
 
 | mutation | rule | edit | +/- | red |
@@ -489,6 +492,8 @@ classes run, restored by `git checkout`, `git status` clean after all eight. The
 | AIMREACH | aim's reach with a block of margin | m7 at `~15` to `~16` | 1/1 | the lint's `PROBE_REACH`; the parse table |
 | PARSEROW | every command in the parse table | the `weather clear` row removed | 0/1 | `everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` *"[weather clear]"* |
 | ASKTEXT | the one ask, verbatim | its words changed | 1/1 | SAFETY's shape: the ask |
+| MG8KILL | MG8's death by a hit, never `/kill` (ruling D's READ) | the `damage` line → `kill @e[type=minecraft:iron_golem,distance=..8]` | 1/1 | `mg8_…` *"no step CMD damage"*; the parse table |
+| MG8READ | MG8's read 10 after the hit | `wait: 10` → `1` | 1/1 | `mg8_…` *"expected: <10> but was: <1>"* |
 
 **Not mutable offline:** every reading of a live body (the walk, the sight line, a bolt in a world, the knock-up's height).
 The boot reads them.
