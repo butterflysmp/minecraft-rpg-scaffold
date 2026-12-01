@@ -1,0 +1,176 @@
+package io.github.butterflysmp.rpg.paper.content;
+
+import io.github.butterflysmp.rpg.core.ability.AbilityDefinition;
+import io.github.butterflysmp.rpg.core.ability.CastSpec;
+import io.github.butterflysmp.rpg.core.combat.HitAccrual;
+import io.github.butterflysmp.rpg.core.summon.SummonCap;
+import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
+import io.github.butterflysmp.rpg.core.summon.SummonStore;
+import io.github.butterflysmp.rpg.core.weapon.GearScore;
+import io.github.butterflysmp.rpg.core.weapon.Rarity;
+import io.github.butterflysmp.rpg.core.weapon.TriggerBinding;
+import io.github.butterflysmp.rpg.core.weapon.WeaponClass;
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.paper.adapter.ElementAccrual;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.UUID;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE BLAZE LANTERN AS SHIPPED (the seat's brief M1, M6, M7 and addenda 1 and 2, 2026-12-01). Its file as loaded with
+ * Ben's numbers; no recipe and no loot source, each absence with a control; the summon's visuals exist; the scaling by
+ * the cast score, EXECUTED; Scorch by the element, the fire bolt scorching and the nature wolf not, both from the SHIPPED
+ * elements; and the cap (D6, Ben's "B"): another weapon's summon alive at max 1 refuses the cast.
+ */
+class BlazeLanternContentTest {
+
+    private static final File CONTENT = Path.of("src", "main", "resources", "content").toFile();
+
+    private static Logger quiet(List<String> into) {
+        Logger log = Logger.getLogger("BlazeLanternContentTest-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        log.addHandler(new Handler() {
+            @Override public void publish(LogRecord r) { into.add(r.getMessage()); }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+        return log;
+    }
+
+    private static WeaponDefinition lantern(List<String> warnings) {
+        return new WeaponLoader(quiet(warnings)).loadAll(new File(CONTENT, "weapons")).find("blaze_lantern")
+                .orElseThrow(() -> new AssertionError("blaze_lantern did not load: " + warnings));
+    }
+
+    private static AbilityDefinition trigger(WeaponDefinition w, String input) {
+        return w.triggers().stream().filter(t -> t.input().equals(input)).map(TriggerBinding::ability).findFirst()
+                .orElseThrow(() -> new AssertionError("no " + input));
+    }
+
+    @Test
+    void itLoadsWithBensNumbers_andNoWarning() {
+        List<String> warnings = new ArrayList<>();
+        WeaponDefinition w = lantern(warnings);
+        assertEquals(List.of(), warnings.stream().filter(m -> m.contains("blaze_lantern")).toList());
+        assertEquals("Blaze Lantern", w.displayName());
+        assertEquals(WeaponClass.SUMMONER, w.weaponClass());
+        assertEquals(Rarity.UNCOMMON, w.rarity(), "\"Same as before\": the old game's, read by the seat");
+        assertEquals("fire", w.element(), "BEN");
+        assertEquals("lantern", w.material(), "\"Same as before\"");
+        assertEquals(0.0, w.attackDamage(), "a direct_summon weapon carries no attack (P-2)");
+        AbilityDefinition right = trigger(w, "right_click");
+        assertEquals(400, right.cooldownTicks(), "BEN: 20 s");
+        assertEquals(0, right.cooldownTicks() % 4, "on the 4-tick grid");
+        assertEquals("mana", right.cost().resourceId());
+        assertEquals(60.0, right.cost().amount(), "BEN");
+        assertEquals(new CastSpec.Summon("blaze_lantern_blaze"), right.cast());
+        CastSpec.DirectSummon left = assertInstanceOf(CastSpec.DirectSummon.class, trigger(w, "left_click").cast());
+        assertEquals(32.0, left.reach(), "SEAT PLACEHOLDER, the whistle's");
+        assertEquals(2, w.triggers().size(), "a right and a left, nothing else");
+    }
+
+    @Test
+    void itsDescription_promisesNothingAboutAnotherWeaponsSummon() throws IOException {
+        // Addendum 2: the cap REFUSES with another weapon's summon alive (D6); the text must not say it replaces one.
+        String file = Files.readString(new File(CONTENT, "weapons/blaze_lantern.yml").toPath(), StandardCharsets.UTF_8);
+        List<String> description = file.lines().filter(l -> l.trim().startsWith("- \"")).toList();
+        assertTrue(description.size() >= 5, "control: the quoted lines were read, " + description);
+        for (String l : description) {
+            assertFalse(l.toLowerCase().contains("replace"), l);
+            assertFalse(l.toLowerCase().contains("wolf"), l);
+        }
+    }
+
+    private static List<Path> files(String dir) throws IOException {
+        try (Stream<Path> s = Files.list(new File(CONTENT, dir).toPath())) {
+            return s.filter(p -> p.toString().endsWith(".yml")).toList();
+        }
+    }
+
+    private static boolean names(Path file, String id) {
+        try {
+            return Files.readString(file, StandardCharsets.UTF_8).contains(id);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** BEN: "Same as before minus the crafting recipe". The soul knife's form: no recipe, in no loot table. */
+    @Test
+    void itIsObtainedByNoRecipeAndNoLootSource() throws IOException {
+        WeaponDefinition w = lantern(new ArrayList<>());
+        assertEquals(Optional.empty(), w.craftResult(), "no vanilla craft mints it");
+        List<Path> recipes = files("recipes");
+        assertTrue(recipes.stream().anyMatch(p -> names(p, "bone_whistle")), "control: a recipe names the whistle");
+        for (Path p : recipes) assertFalse(names(p, "blaze_lantern"), p.getFileName() + " names it");
+        List<Path> loot = files("loot");
+        assertTrue(loot.stream().anyMatch(p -> names(p, "flint_staff")), "control: the loot walk finds a pooled weapon");
+        for (Path p : loot) assertFalse(names(p, "blaze_lantern"), p.getFileName() + " names it");
+    }
+
+    @Test
+    void theSummonsVisualsExist_asShippedVisualFiles() {
+        SummonDefinition.Sentry s = SummonLoaderSentryTest.shippedBlaze().sentry();
+        for (String id : List.of(s.boltTrail(), s.shotVisual())) {
+            assertTrue(new File(CONTENT, "visuals/" + id + ".yml").isFile(), id);
+        }
+        assertTrue(new File(CONTENT, "visuals/flint_trail.yml").isFile(), "control: the walk finds a shipped visual");
+    }
+
+    /** M7, EXECUTED: health and damage scale by the cast score / 100, the score read at the cast and fixed. */
+    @Test
+    void healthAndDamageScaleByTheCastScore() {
+        SummonDefinition blaze = SummonLoaderSentryTest.shippedBlaze();
+        UUID him = new UUID(1, 1), body = new UUID(1, 2);
+        SummonStore.Summon at100 = SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, 100, "fire");
+        assertEquals(160.0, at100.health());
+        assertEquals(30.0, at100.damage(), "PER SHOT");
+        SummonStore.Summon at120 = SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, 120, "fire");
+        assertEquals(GearScore.scaledDamage(160, 120), at120.health());
+        assertEquals(192.0, at120.health(), "EXECUTED: 160 x 120 / 100");
+        assertEquals(36.0, at120.damage(), "EXECUTED: 30 x 120 / 100");
+        assertEquals(30.0, at120.authoredDamage(), "the authored figure the hit line prints");
+        assertEquals("fire", at120.element(), "the WEAPON's element (E1)");
+    }
+
+    /** M6: Scorch by the element, from the SHIPPED elements and statuses, with the same accrual the hit passes. */
+    @Test
+    void theFireBoltScorches_andTheNatureWolfDoesNot_bySameRoute() {
+        var elements = new ElementLoader(quiet(new ArrayList<>())).loadAll(new File(CONTENT, "elements"));
+        var statuses = new StatusLoader(quiet(new ArrayList<>())).loadAll(new File(CONTENT, "statuses"));
+        var rule = HitAccrual.weapon().rule();
+        assertTrue(ElementAccrual.accruesScorch(elements, statuses, "fire", rule), "the lantern's element: Scorch");
+        assertFalse(ElementAccrual.accruesScorch(elements, statuses, "nature", rule), "the whistle's element: none");
+        assertFalse(ElementAccrual.accruesScorch(elements, statuses, "fire", HitAccrual.inert().rule()),
+                "control: the rule is read (an inert hit accrues nothing)");
+    }
+
+    /** Addendum 2, Ben's "B": D6 stands. At max 1, the other weapon's summon alive refuses; its own replaces. */
+    @Test
+    void theCap_refusesAcrossWeapons_andReplacesItsOwn() {
+        OptionalInt one = OptionalInt.of(1);
+        assertEquals(SummonCap.Verdict.REFUSED_FULL, SummonCap.decide("blaze_lantern", Set.of("bone_whistle"), one));
+        assertEquals(SummonCap.Verdict.REFUSED_FULL, SummonCap.decide("bone_whistle", Set.of("blaze_lantern"), one));
+        assertEquals(SummonCap.Verdict.REPLACE, SummonCap.decide("blaze_lantern", Set.of("blaze_lantern"), one));
+        assertEquals(SummonCap.Verdict.NEW, SummonCap.decide("blaze_lantern", Set.of(), one));
+    }
+}

@@ -67,4 +67,21 @@ class SummonerPoolsTest {
         // filter and not an empty roster.
         assertTrue(ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.MAGE, roster)).contains("attunement"));
     }
+
+    /**
+     * THE BLAZE LANTERN (2026-12-01): a FIRE summoner weapon. Its summon's hit is never an enchant "hit" (B4), so a fire
+     * enchant that keyed on hits would roll onto it and advertise a number the player never receives (CLAUDE.md, NAME THE
+     * QUANTITY: the eligibility half). Measured: its three pools, against the same roster.
+     */
+    @Test
+    void theBlazeLanternsPools_holdNoFireEnchant() {
+        var roster = roster();
+        assertEquals(List.of("unbreaking"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster)));
+        assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(Optional.of("fire"), EnchantRoll.Has.NOTHING,
+                GearClass.SUMMONER, roster)), "slot 1: no fire enchant rolls on a summoner weapon");
+        assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor("blaze_lantern", EnchantRoll.Has.NOTHING, GearClass.SUMMONER,
+                roster)), "slot 0: no enchant names it");
+        assertTrue(!ids(EnchantRoll.uniquePoolFor(Optional.of("fire"), EnchantRoll.Has.NOTHING, GearClass.MAGE, roster)).isEmpty(),
+                "control: the same roster gives a FIRE MAGE weapon a unique pool, so the empty one is the class filter");
+    }
 }

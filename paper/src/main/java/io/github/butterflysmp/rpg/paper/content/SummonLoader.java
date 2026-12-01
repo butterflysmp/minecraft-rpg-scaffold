@@ -8,6 +8,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -30,12 +31,46 @@ import java.util.logging.Logger;
  * <p>REFUSED, the file named and skipped: an unknown entity, an `element:` key (E1: the hit is the WEAPON's element), a non-positive health or damage, and a missing D4
  * number (every one of the six is required: no default is invented). The entity check is injected so a
  * test can run without a server's registries.
+ *
+ * <p><b>THE KIND (the Blaze Lantern brief's M2, the seat, 2026-12-01).</b> {@code kind:} is {@code guard} (the default:
+ * absent is a guard, so the wolf's file is unchanged) or {@code sentry}. A sentry declares {@link #SENTRY_REQUIRED}
+ * instead of the guard's numbers, none defaulted, and each kind REFUSES a key only the other kind declares, so a
+ * misplaced number is named rather than silently ignored ({@code teleport_back} belongs to both). {@code scale:} is
+ * optional for either (absent: the body's own size).
+ *
+ * <pre>
+ *   kind: sentry
+ *   entity: blaze
+ *   name: "{owner}'s Blaze"
+ *   health: 160                   # authored; x gear score / 100 at the cast
+ *   damage: 30                    # PER SHOT; x gear score / 100 at the cast
+ *   scale: 0.5
+ *   burst_shots: 3                # and burst_every_ticks, shot_gap_ticks, lost_sight_ticks, prefer_radius, range,
+ *   ...                           # bolt_speed, follow_radius, hover_height, hover_standoff, hover_speed,
+ *                                 # teleport_back, bolt_trail, shot_visual
+ * </pre>
  */
 public final class SummonLoader {
 
-    /** The D4 numbers a file must declare. */
+    /** The D4 numbers a GUARD file must declare (health and damage too, which every kind declares). */
     static final List<String> REQUIRED = List.of("health", "damage", "guard_radius", "trigger_radius", "give_up_range",
             "teleport_back", "attack_cadence_ticks", "damaged_window_ticks");
+
+    /** The numbers a SENTRY file must declare (M2), and its two visual ids. */
+    static final List<String> SENTRY_REQUIRED = List.of("health", "damage", "burst_shots", "burst_every_ticks",
+            "shot_gap_ticks", "lost_sight_ticks", "prefer_radius", "range", "bolt_speed", "follow_radius", "hover_height",
+            "hover_standoff", "hover_speed", "teleport_back");
+
+    static final List<String> SENTRY_VISUALS = List.of("bolt_trail", "shot_visual");
+
+    /** The keys only a guard declares: refused in a sentry file. */
+    static final List<String> GUARD_ONLY = List.of("guard_radius", "trigger_radius", "give_up_range",
+            "attack_cadence_ticks", "damaged_window_ticks");
+
+    /** The keys only a sentry declares: refused in a guard file. */
+    static final List<String> SENTRY_ONLY = List.of("burst_shots", "burst_every_ticks", "shot_gap_ticks",
+            "lost_sight_ticks", "prefer_radius", "range", "bolt_speed", "follow_radius", "hover_height", "hover_standoff",
+            "hover_speed", "bolt_trail", "shot_visual");
 
     private final Logger log;
     private final Predicate<String> knownEntity;
@@ -66,12 +101,27 @@ public final class SummonLoader {
     }
 
     SummonDefinition parse(String id, ConfigurationSection s) {
-        for (String key : REQUIRED) {
+        String kind = s.getString("kind", "guard");
+        boolean sentry = switch (kind) {
+            case "guard" -> false;
+            case "sentry" -> true;
+            default -> throw new IllegalArgumentException("unknown kind '" + kind + "'; a summon is a guard or a sentry");
+        };
+        for (String key : sentry ? SENTRY_REQUIRED : REQUIRED) {
             if (!s.isInt(key) && !s.isDouble(key)) {
                 throw new IllegalArgumentException("'" + key + "' is missing or not a number; it has no default");
             }
             if (key.endsWith("_ticks") && !s.isInt(key)) {
                 throw new IllegalArgumentException("'" + key + "' must be a whole number of ticks, was " + s.get(key));
+            }
+            if (key.equals("burst_shots") && !s.isInt(key)) {
+                throw new IllegalArgumentException("'" + key + "' must be a whole number of shots, was " + s.get(key));
+            }
+        }
+        for (String key : sentry ? GUARD_ONLY : SENTRY_ONLY) {
+            if (s.contains(key)) {
+                throw new IllegalArgumentException("declares '" + key + "', which only a " + (sentry ? "guard" : "sentry")
+                        + " has; this summon is a " + kind);
             }
         }
         String entity = s.getString("entity");
@@ -81,9 +131,27 @@ public final class SummonLoader {
         if (s.contains("element")) {
             throw new IllegalArgumentException("declares an element; a summon hits in its WEAPON's element (E1)");
         }
-        return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"),
-                s.getDouble("damage"), s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
-                s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
-                s.getInt("damaged_window_ticks"));
+        OptionalDouble scale = OptionalDouble.empty();
+        if (s.contains("scale")) {
+            if (!s.isInt("scale") && !s.isDouble("scale")) {
+                throw new IllegalArgumentException("'scale' is not a number, was " + s.get("scale"));
+            }
+            scale = OptionalDouble.of(s.getDouble("scale"));
+        }
+        if (!sentry) {
+            return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
+                    scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
+                    s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
+                    s.getInt("damaged_window_ticks")));
+        }
+        for (String key : SENTRY_VISUALS) {
+            if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
+        }
+        return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
+                scale, new SummonDefinition.Sentry(s.getInt("burst_shots"), s.getInt("burst_every_ticks"),
+                s.getInt("shot_gap_ticks"), s.getInt("lost_sight_ticks"), s.getDouble("prefer_radius"),
+                s.getDouble("range"), s.getDouble("bolt_speed"), s.getDouble("follow_radius"),
+                s.getDouble("hover_height"), s.getDouble("hover_standoff"), s.getDouble("hover_speed"),
+                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual")));
     }
 }

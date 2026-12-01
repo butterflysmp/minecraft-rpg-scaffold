@@ -222,6 +222,7 @@ public record Scenario(String gate, String row, List<Step> steps) {
         PROBE_TARGET,
         /**
          * {@code "<reach>"} (the Summoner slice, 4d): for each summon of HIS the store owns, one line
+         * (Since GATE-blaze-lantern, 2026-12-01, the line ENDS {@code entity=<type> scale=<v|none>}, after every older field.)
          * {@code SUMMONPROBE weapon=<w> body=<u> alive=<b> health=<cur>/<max> at=x y z dist_him=<d> within=<reach>:<b>
          * target=<u|none> directed=<u|none>}. The reach is the row's own radius for a MOVING summon, so the line reads
          * the same wherever it happens to stand inside it (the lint requires a number). It never judges.

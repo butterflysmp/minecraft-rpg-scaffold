@@ -61,10 +61,13 @@ public final class SummonSentry {
     /**
      * The tick's answer. {@code dropped}: why the held target was let go this tick; {@code orderDropped}: why his order was
      * refused this tick (once: the caller forgets it, {@code clearDirected}); {@code via}: {@code nearest},
-     * {@code directed} or {@code nearer} for an acquisition or a switch; {@code teleport}: beyond the snap-back of him.
+     * {@code directed} or {@code nearer} for an acquisition or a switch; {@code teleport}: beyond the snap-back of him;
+     * {@code droppedSeen}: the tick the target let go this tick was LAST SEEN (GATE-blaze-lantern BL5 reads a sight drop
+     * as {@code tick - dropped_seen = 22} on the trace, 2026-12-01), empty when nothing was let go.
      */
     public record Decision(Optional<Held> held, Change change, Optional<Reason> dropped, Optional<Reason> orderDropped,
-                           Optional<String> via, boolean clearDirected, boolean teleport) {
+                           Optional<String> via, boolean clearDirected, boolean teleport,
+                           java.util.OptionalLong droppedSeen) {
 
         public Optional<UUID> target() { return held.map(Held::id); }
 
@@ -90,6 +93,14 @@ public final class SummonSentry {
 
     public static Decision decide(SummonDefinition.Sentry def, Vec3 him, Vec3 summonAt, Optional<UUID> directed,
                                   Optional<Held> held, List<Candidate> candidates, long now) {
+        Decision d = choose(def, him, summonAt, directed, held, candidates, now);
+        if (d.dropped().isEmpty() || held.isEmpty()) return d;
+        return new Decision(d.held(), d.change(), d.dropped(), d.orderDropped(), d.via(), d.clearDirected(), d.teleport(),
+                java.util.OptionalLong.of(held.get().lastSeen()));
+    }
+
+    private static Decision choose(SummonDefinition.Sentry def, Vec3 him, Vec3 summonAt, Optional<UUID> directed,
+                                   Optional<Held> held, List<Candidate> candidates, long now) {
         // 1. The held target: dropped, or kept with its sight clock brought up to now.
         Optional<Reason> dropped = Optional.empty();
         Optional<Held> kept = Optional.empty();
@@ -162,7 +173,7 @@ public final class SummonSentry {
         // M4: beyond the snap-back of HIM it teleports, target or not (the sentry never chases, so a target is no reason
         // to stay away). Strictly beyond: at exactly teleportBack it stays.
         boolean teleport = distance(summonAt, him) > def.teleportBack();
-        return new Decision(held, change, dropped, orderDropped, via, clearDirected, teleport);
+        return new Decision(held, change, dropped, orderDropped, via, clearDirected, teleport, java.util.OptionalLong.empty());
     }
 
     /** Why an order on this body cannot be shot now; empty when it can. In the order the brief lists them. */

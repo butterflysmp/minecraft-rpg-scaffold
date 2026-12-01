@@ -1,0 +1,55 @@
+# THE BLAZE LANTERN (the second summoner weapon; the seat's brief and its two addenda, 2026-12-01). Ben, verbatim:
+# "Let's bring over the blaze lantern as the next summoner weapon"; "1. 160 Health, 25 Damage 2. Only the Ranged Attack
+# with a rework ... a three round burst at the nearest target. Each shot deals 30 damage. The cooldown on this attack is
+# 2.5s 3. Fire element, yes it applies scorch 4. 60 Mana, 20 second cooldown. 5. Kind of, it changes targets but
+# doesn't chase the target down ... 7. Same as before minus the crafting recipe. 8. 50% instead of 60"; and asked what
+# the 25 is for: "The shots should be 30 not 25". (The 25 appears nowhere: OPEN FOR BEN, the seat's reading.)
+#
+# WHAT EACH KEY DOES HERE (shaped as bone_whistle.yml; the summon's own numbers are blaze_lantern_blaze.yml's):
+#   element fire          BEN. The summon hits in the WEAPON's element (E1), and fire accrues Scorch by the element
+#                         (elements/fire.yml applies_status scorch), so the bolts scorch with no step authored here.
+#   rarity uncommon       "Same as before" (the old game's, read by the seat).
+#   material lantern      "Same as before".
+#   NO recipe file        BEN ("minus the crafting recipe").
+#   cooldown_ticks 400    BEN ("20 second cooldown"); a multiple of 4.
+#   cost 60 mana          BEN.
+#   reach 32              SEAT PLACEHOLDER 2026-12-01, the whistle's.
+#
+# THE CAP (Ben's D6, standing; addendum 2: "B"): with another summon weapon's summon alive at max_summons 1, the cast is
+# REFUSED, as the whistle's is. A recast of THIS weapon replaces its own Blaze at full cost. The description below does
+# not promise anything about another weapon's summon.
+#
+# OBTAINED: ONLY BY /rpg give until the world-loot pass, in the form soul_knife.yml uses: in NO loot table, no recipe.
+#
+# SEAT PLACEHOLDERS 2026-12-01, OPEN FOR BEN: the flavor, both ability names and both descriptions (their numbers are
+# real: the summon file's, at score 100).
+id: blaze_lantern
+display_name: "Blaze Lantern"
+element: fire
+rarity: uncommon
+class: summoner
+material: lantern
+flavor:
+  - "Something small and bright keeps watch inside."   # SEAT PLACEHOLDER 2026-12-01
+triggers:
+  right_click:
+    name: "Kindle the Blaze"                        # SEAT PLACEHOLDER 2026-12-01
+    description:                                    # SEAT PLACEHOLDER 2026-12-01 wording; the numbers are the summon file's
+      - "Summons a small blaze beside you: 160 health."
+      - "It fires 3 bolts of 30 fire damage every 2.5s"
+      - "(x gear score / 100). Recast to summon it anew."
+    cooldown_ticks: 400                             # BEN: "20 second cooldown"
+    cost:
+      resource: mana
+      amount: 60                                    # BEN
+    cast:
+      type: summon
+      summon: blaze_lantern_blaze
+  left_click:
+    name: "Mark"                                    # SEAT PLACEHOLDER 2026-12-01
+    description:                                    # SEAT PLACEHOLDER 2026-12-01
+      - "Turns your blaze's fire on the mob you point at"
+      - "(up to 32 blocks). It does not leave your side."
+    cast:
+      type: direct_summon
+      reach: 32                                     # SEAT PLACEHOLDER 2026-12-01 (the whistle's)

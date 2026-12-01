@@ -1,0 +1,11 @@
+# The Blaze Lantern's Blaze firing one bolt, played at its eye as each bolt leaves (the seat's brief M5, 2026-12-01;
+# SEAT PLACEHOLDER 2026-12-01). Id is the filename: blaze_lantern_shot.
+#
+# The key is vanilla's blaze shot, already shipped in blaze_fireball_cast.yml and flint_cast.yml. Quieter and higher than
+# the Blaze King's Staff's (1.0 / 1.2), because it plays three times in half a second beside his head.
+
+steps:
+  - type: sound
+    key: entity.blaze.shoot
+    volume: 0.6
+    pitch: 1.5

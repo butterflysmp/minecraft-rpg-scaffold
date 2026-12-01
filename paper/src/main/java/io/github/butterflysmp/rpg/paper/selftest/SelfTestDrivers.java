@@ -696,6 +696,13 @@ final class SelfTestDrivers {
     }
 
     /** PROBE_TARGET: what each tagged mob's AI is after. {@code self} is the run's player. */
+    /** The body's {@code Attribute.SCALE} value to three places, or {@code none} (no body, or no such attribute). */
+    static String scaleOf(Entity body) {
+        if (!(body instanceof LivingEntity l)) return "none";
+        org.bukkit.attribute.AttributeInstance a = l.getAttribute(org.bukkit.attribute.Attribute.SCALE);
+        return a == null ? "none" : String.format(java.util.Locale.ROOT, "%.3f", a.getValue());
+    }
+
     /** PROBE_SUMMON (4d): one line per summon of his the store owns; the row's reach is printed, never judged. */
     private Optional<String> probeSummon(Player p, String arg) {
         double reach = Double.parseDouble(arg.trim());
@@ -718,7 +725,11 @@ final class SelfTestDrivers {
                     + " target=" + adapters.summons().current(s.body()).map(java.util.UUID::toString).orElse("none")   // R3: OUR guard's
                     + " tier=" + adapters.summons().currentTier(s.body()).map(w -> w.name().toLowerCase(java.util.Locale.ROOT)).orElse("none")   // G7: the tier it holds it at
                     + " vanilla_target=" + (target == null ? "none" : target.getUniqueId())   // the body's own, kept
-                    + " directed=" + adapters.summons().directed(s.body()).map(java.util.UUID::toString).orElse("none"));
+                    + " directed=" + adapters.summons().directed(s.body()).map(java.util.UUID::toString).orElse("none")
+                    // GATE-blaze-lantern (2026-12-01): which body and its size, as the server holds them. LAST, so every
+                    // older field reads as before. The scale is the attribute's VALUE (what the body is drawn at).
+                    + " entity=" + (body == null ? "unknown" : body.getType().getKey().getKey())
+                    + " scale=" + scaleOf(body));
         }
         if (n == 0) run.log("SUMMONPROBE none owner=" + p.getUniqueId() + " store=" + adapters.summons().all().size());
         return Optional.empty();

@@ -125,7 +125,7 @@ class SoulKnifeContentTest {
             assertEquals(0.0, w.soulHarvesting(), w.id());
             others++;
         }
-        assertEquals(27, others, "control: every other shipped weapon was asked (ls content/weapons/*.yml | wc -l = 29, 2026-11-29)");
+        assertEquals(28, others, "control: every other shipped weapon was asked (ls content/weapons/*.yml | wc -l = 30, 2026-12-01: + blaze_lantern; 29, 2026-11-29)");
         assertEquals("+1 Soul Harvesting", WeaponLoreLines.soulHarvestingLine(1.0), "the tooltip line, SEAT PLACEHOLDER");
         assertEquals("", WeaponLoreLines.soulHarvestingLine(0.0), "no line for a weapon granting none");
     }

@@ -54,6 +54,8 @@ public final class SummonTrace {
                 + " dist=" + (dist.isPresent() ? String.format(Locale.ROOT, "%.3f", dist.getAsDouble()) : "-")
                 + " dropped=" + d.dropped().map(SummonSentry.Reason::token).orElse("-")
                 + " order_dropped=" + d.orderDropped().map(SummonSentry.Reason::token).orElse("-")
+                + " last_seen=" + d.held().map(h -> Long.toString(h.lastSeen())).orElse("-")
+                + " dropped_seen=" + (d.droppedSeen().isPresent() ? Long.toString(d.droppedSeen().getAsLong()) : "-")
                 + " reason=" + d.reason() + " tick=" + tick;
     }
 

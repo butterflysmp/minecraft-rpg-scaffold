@@ -163,6 +163,17 @@ public final class SummonService {
             return;
         }
         Location at = owner.getLocation();
+        if (def.kind() instanceof SummonDefinition.Sentry sentry) {
+            // M4, CC'S CALL: a sentry is born at its hover point on his LEFT (so it does not stand in his feet and push
+            // him, as the wolf's spawn did in V7 (b), nor in front of his aim). Alternative: at his feet, as the wolf.
+            org.bukkit.util.Vector facing = owner.getLocation().getDirection().setY(0);
+            if (facing.lengthSquared() < 1e-9) facing = new org.bukkit.util.Vector(1, 0, 0);
+            facing.normalize();
+            Vec3 him = vec(at);
+            Vec3 point = io.github.butterflysmp.rpg.core.summon.SummonSentry.hoverPoint(sentry, him,
+                    him.add(new Vec3(facing.getZ(), 0, -facing.getX())));
+            at = new Location(at.getWorld(), point.x(), point.y(), point.z(), at.getYaw(), 0);
+        }
         Optional<SummonStore.Summon>[] replaced = new Optional[] {Optional.empty()};
         SummonStore.Summon[] placed = new SummonStore.Summon[1];
         Mob body = (Mob) at.getWorld().spawn(at, type.getEntityClass(), e -> {
@@ -175,6 +186,14 @@ public final class SummonService {
             }
             AttributeInstance attack = mob.getAttribute(Attribute.ATTACK_DAMAGE);
             if (attack != null) attack.setBaseValue(0.0);
+            // M2: the optional scale (READ: Attribute.SCALE, registered by LivingEntity.createLivingAttributes).
+            if (def.scale().isPresent()) {
+                AttributeInstance scale = mob.getAttribute(Attribute.SCALE);
+                if (scale != null) scale.setBaseValue(def.scale().getAsDouble());
+                else ctx.warnOnce("Summon '" + def.id() + "' declares a scale its entity does not carry");
+            }
+            // M4: a sentry holds itself in the air by our velocity; with gravity on, a goal-less blaze sinks (READ).
+            if (def.kind() instanceof SummonDefinition.Sentry) mob.setGravity(false);
             mob.customName(Component.text(def.name().replace("{owner}", owner.getName())));
             mob.setCustomNameVisible(true);
             placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element);
@@ -186,7 +205,11 @@ public final class SummonService {
                 owner.getUniqueId().toString());
         ctx.log().info(SummonTrace.spawn(placed[0], vec(body.getLocation())));
         // 4b: ITS ONE GOAL, keyed in our namespace (O3), added once the store owns it and it is tagged.
-        Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));
+        // M2: the goal its KIND declares. A guard's is the wolf's SummonGoal, exactly as before.
+        switch (def.kind()) {
+            case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));
+            case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body));
+        }
         replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));
     }
 

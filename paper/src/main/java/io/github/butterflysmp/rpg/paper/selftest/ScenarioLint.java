@@ -410,7 +410,8 @@ final class ScenarioLint {
      * X1: the entity selectors that name a shipped summon, one per summon entity (`SummonLintSelectorsTest` pins it equal to
      * the shipped summons' entities). CC'S CALL: a fixed list, so the lint stays pure (the alternative: pass the registry).
      */
-    static final java.util.Set<String> SUMMON_SELECTORS = java.util.Set.of("type=minecraft:wolf");
+    static final java.util.Set<String> SUMMON_SELECTORS = java.util.Set.of("type=minecraft:wolf",
+            "type=minecraft:blaze");   // GATE-blaze-lantern, 2026-12-01: the Blaze Lantern's Blaze
 
     /** X1: does this step read a summon: a {@code probe_summon}, or a command whose selector names a summon's entity. */
     static boolean usesSummon(Scenario.Verb v, String a) {

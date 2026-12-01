@@ -1,0 +1,13 @@
+# The Blaze Lantern's Blaze: each bolt in flight, drawn once per tick at its live position (the seat's brief M5,
+# 2026-12-01: "fire particles, your choice from the existing visuals form"; SEAT PLACEHOLDER 2026-12-01).
+# Id is the filename: blaze_lantern_bolt_trail.
+#
+# Its own file, not flint_trail or ember_trail: a shared visual is a coupling invisible at both ends (flint_trail.yml).
+# Shaped as flint_trail (flame and a little smoke) with no smoke, since the bolt has no body to trail it.
+
+steps:
+  - type: particle
+    particle: FLAME
+    count: 2
+    spread: 0.05
+    speed: 0.0

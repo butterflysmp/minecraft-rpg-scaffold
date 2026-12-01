@@ -375,15 +375,15 @@ class SummonSentryTest {
     }
 
     /**
-     * BL7's BOUND, EXECUTED. He is moved 8 east; the Blaze stood at its hover point 2 WEST of his old place. A decision
-     * every 2 ticks sets the hover velocity; between decisions the body flies on at {@code f} of its speed per tick.
-     * Vanilla's air friction is NOT read here (INFERRED near 0.91), so the bound is taken at the WORST case, f = 0 (it
-     * moves one tick per decision), and the expected case f = 0.91 is printed beside it. Within the follow radius (4) of
-     * him by: f = 0 -> the tick returned; the gate reads at BL7_READ_TICKS, past both.
+     * BL7's BOUND, EXECUTED, ON THE GATE'S OWN GEOMETRY. The Blaze spawned at its hover point on his LEFT: facing east, 2
+     * north, 1.5 up, (0, 1.5, -2). He is moved 8 east, to (8, 0, 0). A decision every 2 ticks sets the hover velocity;
+     * between decisions the body flies on at {@code f} of its speed per tick. Vanilla's air friction is NOT read here
+     * (INFERRED near 0.91), so the bound is taken at the WORST case, f = 0 (it moves one tick per decision), and the
+     * expected case f = 0.91 beside it. The gate reads at {@link #BL7_READ_TICKS}, past the worst case.
      */
     static int ticksToWithinFollow(double friction) {
         Vec3 him = new Vec3(8, 0, 0);
-        Vec3 at = new Vec3(-2, 1.5, 0);
+        Vec3 at = new Vec3(0, 1.5, -2);
         Vec3 v = Vec3.ZERO;
         for (int t = 0; t < 400; t++) {
             if (SummonSentry.distance(at, him) <= S.followRadius()) return t;
@@ -393,15 +393,18 @@ class SummonSentryTest {
         return -1;
     }
 
-    static final int BL7_READ_TICKS = 40;
+    static final int BL7_READ_TICKS = 30;
 
     @Test
     void bl7_theFollowBound_executedAtWorstAndExpectedFriction() {
         int worst = ticksToWithinFollow(0.0);
         int expected = ticksToWithinFollow(0.91);
-        assertEquals(21, worst, "the worst case, every second tick still (EXECUTED; 19 was predicted first, wrongly)");
-        assertEquals(11, expected, "air friction 0.91 (INFERRED)");
-        assertTrue(worst < BL7_READ_TICKS, "the gate's read comes after the worst case");
+        // EXECUTED on the gate's geometry (2026-12-01). The first draft's geometry (a Blaze 2 WEST) gave 21 and 11, and a
+        // prediction of 19 written before that run was wrong; these are read off this run, not predicted.
+        assertEquals(15, worst, "the worst case, every second tick still");
+        assertEquals(8, expected, "air friction 0.91 (INFERRED)");
+        // The move can land up to 2 ticks before the goal's first tick after it (the goal runs on alternate ticks).
+        assertTrue(worst + 2 < BL7_READ_TICKS, "the gate's read comes after the worst case and the goal's phase");
     }
 
     // --- THE DEFINITION -----------------------------------------------------------------------------------------------
@@ -445,6 +448,22 @@ class SummonSentryTest {
         String line = SummonTrace.sentry(s, B, d, OptionalDouble.of(11), 1234);
         assertEquals("SUMMON sentry owner=00000000-0000-0001-0000-000000000001 weapon=blaze_lantern"
                 + " body=00000000-0000-0001-0000-000000000002 at=0.00 1.50 2.00 target=" + C + " directed=false"
-                + " dist=11.000 dropped=- order_dropped=- reason=switched:nearer tick=1234", line);
+                + " dist=11.000 dropped=- order_dropped=- last_seen=1000 dropped_seen=- reason=switched:nearer tick=1234",
+                line);
+        Decision sight = decide(Optional.empty(), Optional.of(new Held(A, false, 1000)), List.of(blind(A, 6)), 1022);
+        assertTrue(SummonTrace.sentry(s, B, sight, OptionalDouble.empty(), 1022)
+                .endsWith(" dist=- dropped=sight order_dropped=- last_seen=- dropped_seen=1000 reason=dropped:sight tick=1022"),
+                "BL5's witness: tick - dropped_seen = 22");
+    }
+
+    @Test
+    void droppedSeen_isTheLetGoTargetsLastSight_andEmptyWhenNothingIsLetGo() {
+        Decision kept = decide(Optional.empty(), Optional.of(new Held(A, false, 1000)), List.of(blind(A, 6)), 1020);
+        assertEquals(java.util.OptionalLong.empty(), kept.droppedSeen());
+        Decision dropped = decide(Optional.empty(), Optional.of(new Held(A, false, 1000)), List.of(blind(A, 6)), 1022);
+        assertEquals(java.util.OptionalLong.of(1000), dropped.droppedSeen());
+        Decision dead = decide(Optional.empty(), Optional.of(new Held(A, false, 996)),
+                List.of(new Candidate(A, Side.MOB, B.add(new Vec3(5, 0, 0)), false, false, true)), 1000);
+        assertEquals(java.util.OptionalLong.of(996), dead.droppedSeen(), "any drop, not only sight");
     }
 }
