@@ -116,8 +116,8 @@ class SummonVanguardWiringTest {
             if (low.contains("golem") || low.contains("seeds") || low.contains("pumpkin")) named.add("SummonLoader: " + line.trim());
         }
         assertEquals(List.of(), named);
-        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8; ls core/.../core/summon/*.java | wc -l = 13.
-        assertEquals(21, read, "control: the summon code was walked");
+        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8; ls core/.../core/summon/*.java | wc -l = 14 (+ SummonDrops, ruling D).
+        assertEquals(22, read, "control: the summon code was walked");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "mini_golem.yml"))
                 .toLowerCase().contains("golem"), "control: the needle matches where the name IS (content)");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "weapons", "mini_golem_seeds.yml"))
