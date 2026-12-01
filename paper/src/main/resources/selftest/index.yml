@@ -209,3 +209,7 @@ gates:
 # tomes-2 (2026-12-01, feat/tomes-gate): the re-read of GATE-tomes after the boot of 45b93314 (TB3R, TH6cR, TB5R), the
 # seat's brief of 2026-12-01. Typed ALONE as /rpg selftest tomes-2. docs/gates/GATE-tomes-2.md.
   - tomes-2
+# blaze-lantern (2026-12-01, feat/blaze-lantern-gate): the ONE gate for #383 and #384 (the Blaze Lantern, the second
+# summoner weapon) and the Clump's CU1 (#382). Typed after tomes-2 as /rpg selftest tomes-2+blaze-lantern.
+# docs/gates/GATE-blaze-lantern.md.
+  - blaze-lantern
