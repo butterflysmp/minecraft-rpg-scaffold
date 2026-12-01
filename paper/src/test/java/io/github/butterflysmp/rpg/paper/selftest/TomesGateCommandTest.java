@@ -137,10 +137,61 @@ class TomesGateCommandTest {
             assertEquals("CMD tp @s ~20 ~ ~", st.get(summon + 1), r + ": then he steps to (20, 0)");
             for (int i = 0; i < st.size(); i++) {
                 if (st.get(i).equals("RETURN ")) {
-                    assertEquals("CMD tp @s ~20 ~ ~", st.get(i + 2), r + ": every return is followed back to (20, 0)");
+                    String next = st.get(i + 2);
+                    assertTrue(next.equals("CMD tp @s ~20 ~ ~") || (r.equals("TB5") && next.equals(G_TP)),
+                            r + ": every return is followed back to (20, 0), or (TB5's D1) to G: " + next);
                 }
             }
             assertEquals(1, st.stream().filter(x -> x.startsWith("CMD summon")).count(), r + ": one mob, the trigger");
+        }
+    }
+
+    /** G = F + (10, 0), where GATE-smolder-3 casts: the one place an area reach in this gate is centred on, besides (20, 0). */
+    static final String G_TP = "CMD tp @s ~10 ~ ~ -90 0";
+
+    /**
+     * THE SEAT'S D1 (2026-12-01): an AREA CAST is never made from an un-pinned position. Every accepted stone press (a
+     * {@code drop: selected} whose last mana step was a refill) is made at G, reached by the run's return to F and the
+     * command teleport, with an invisibility read between the teleport and the press; and nothing moves him, nor does the
+     * row end, until Smolder's last front has finished (105 ticks, executed in TomesGateArithmeticTest).
+     */
+    @Test
+    void d1_everyAreaCastIsPinnedAtG_andOutlivesItsLastFront() {
+        int casts = 0;
+        for (String r : ROWS) {
+            List<String> st = steps(row(r));
+            String mana = "";
+            for (int i = 0; i < st.size(); i++) {
+                if (st.get(i).startsWith("CMD rpg mana ")) mana = st.get(i);
+                if (!st.get(i).equals("DROP selected") || !mana.equals("CMD rpg mana refill")) continue;
+                casts++;
+                assertEquals(List.of("RETURN ", "WAIT 2", G_TP, "WAIT 1", "PROBE_INVISIBILITY "), st.subList(i - 5, i),
+                        r + ": the press at G, his view set one tick before, the invisibility read after the move");
+                int waited = 0;
+                for (int j = i + 1; j < st.size(); j++) {
+                    String s = st.get(j);
+                    assertFalse(s.equals("RETURN ") || s.startsWith("CMD tp ") || s.startsWith("CMD rpg playerxp"),
+                            r + ": nothing moves him after the cast: " + s);
+                    if (s.startsWith("WAIT ")) waited += Integer.parseInt(s.substring(5).trim());
+                    if (s.startsWith("ACCESSORY ")) break;
+                }
+                assertTrue(waited >= TomesGateArithmeticTest.smolderLastFrontTicks(),
+                        r + ": " + waited + " ticks after the cast before the row's clean, under the last front");
+            }
+        }
+        assertEquals(1, casts, "control: TB5's accepted Smolder is found (the refused one, at mana 0, is not an area cast)");
+    }
+
+    /** The pulse's 8 (TH rows) and the Blink's trigger 5 (TB1) are centred on G, so both reaches lie inside both boxes. */
+    @Test
+    void areaReach_everyTomeWornAtFIsWornAtG() {
+        for (String r : List.of("TH1", "TH2", "TH3", "TH4", "TH5", "TH6a", "TH6b", "TH6c", "TH7", "TH8", "TB1")) {
+            List<String> st = steps(row(r));
+            int g = st.indexOf(G_TP);
+            int equip = st.indexOf("ACCESSORY equip 0");
+            assertTrue(g >= 0 && g < equip, r + ": moved to G before the tome goes on");
+            assertTrue(st.subList(g + 1, st.size()).stream().noneMatch(s -> s.equals("RETURN ")
+                    || (s.startsWith("CMD tp ") && !s.equals("CMD tp @s ~ ~ ~ -90 0"))), r + ": and never moved again");
         }
     }
 

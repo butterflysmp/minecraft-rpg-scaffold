@@ -48,6 +48,7 @@ TH1:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: "rpg give healing_tome"
@@ -89,6 +90,7 @@ TH2:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: "rpg give healing_tome"
@@ -110,6 +112,7 @@ TH3:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: "rpg give bone_whistle"
@@ -149,6 +152,7 @@ TH4:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: "rpg give healing_tome"
@@ -174,6 +178,7 @@ TH5:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - wait: 6
   - hold: empty
   - cmd: "rpg give healing_tome"
@@ -275,6 +280,7 @@ TH6a:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - wait: 6
   - hold: empty
   - cmd: "rpg give healing_tome"
@@ -324,6 +330,7 @@ TH6b:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - wait: 6
   - hold: empty
   - cmd: "rpg give healing_tome"
@@ -374,6 +381,7 @@ TH6c:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - wait: 6
   - hold: empty
   - cmd: "rpg give healing_tome"
@@ -427,6 +435,7 @@ TH7:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tz7","selftest"]}'
@@ -462,6 +471,7 @@ TH8:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: "rpg playerxp set @s 5 levels"
@@ -485,6 +495,7 @@ TB1:
   - accessory: "clear"
   - class: "mage"
   - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - cmd: "rpg heal 1000000"
   - wait: 40
   - cmd: "rpg give blink_tome"
@@ -683,7 +694,12 @@ TB4:
   - cmd: "kill @e[tag=tb4,distance=..48]"
 
 # TB5 (B4): WHILE BLINKED, a REFUSED stone cast (no mana) does not end it; the summon whistle (accepted) does not; an
-# ACCEPTED stone cast (Smolder, his Q) ends it in the cast's own tick. His cell is staged mage fire, Smolder on Q, through the Build screen (as GATE-smolder-3 SM8); the run restores his builds.
+# ACCEPTED stone cast (Smolder, his Q) ends it in the cast's own tick. His cell is staged mage fire, Smolder on Q, through the
+# Build screen (as GATE-smolder-3 SM8); the run restores his builds. The refused press and the whistle are pressed where the
+# blink landed him (neither has an area reach). THE SEAT'S D1: the accepted press is made at G = F + (10, 0), where
+# GATE-smolder-3 casts (its rings reach x -2..22, z -12..12, inside the preflight and the interior): the run's return to F,
+# then a command teleport to G with his view set, then an invisibility read (a teleport is not a cast), then the press.
+# The wait of 110 after it outlasts the last front (4 pulses 30 apart, 15 of travel: 105 ticks) before anything moves him.
 TB5:
   - cmd: "rpg playerxp set @s 1 levels"
   - clear_inventory: ""
@@ -741,11 +757,15 @@ TB5:
   - probe_invisibility: ""
   - hold: stone
   - cmd: "rpg mana refill"
-  - cmd: "tp @s ~ ~ ~ -90 0"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~10 ~ ~ -90 0"
   - wait: 1
+  - probe_invisibility: ""
   - drop: selected
   - wait: 2
   - probe_invisibility: ""
+  - wait: 110
   - accessory: "clear"
   - wait: 6
   - clear_state: ""

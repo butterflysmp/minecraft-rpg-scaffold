@@ -215,6 +215,71 @@ class TomesGateArithmeticTest {
         }
     }
 
+    // ---- AREA REACH (the seat's D1 and D3: every reach inside the preflighted box AND the pad's interior) ----
+
+    private static org.bukkit.configuration.file.YamlConfiguration content(String path) {
+        return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                java.nio.file.Path.of("src", "main", "resources", "content", path).toFile());
+    }
+
+    /** Smolder's last front ends this many ticks after the cast: (count - 1) x interval + travel, from smolder.yml. */
+    static int smolderLastFrontTicks() {
+        var y = content("abilities/smolder.yml");
+        return (y.getInt("cast.count") - 1) * y.getInt("cast.interval_ticks") + y.getInt("cast.travel_ticks");
+    }
+
+    /** From his feet, the frame of the coordinate table: the interior x -2.5..45.5, z -13.5..13.5; the preflight the same. */
+    private static boolean insideBothBoxes(double cx, double cz, double r) {
+        double[] interior = {-2.5, 45.5, -13.5, 13.5};
+        double[] preflight = {-2 - 0.5, 45 + 0.5, -13 - 0.5, 13 + 0.5};   // "-2 -13 45 13": whole blocks from his feet block
+        for (double[] b : List.of(interior, preflight)) {
+            if (cx - r < b[0] || cx + r > b[1] || cz - r < b[2] || cz + r > b[3]) return false;
+        }
+        return true;
+    }
+
+    @Test
+    void areaReach_everyCastAndPulseCentredOnGOrTheStand_isInsideBothBoxes() {
+        assertEquals(105, smolderLastFrontTicks(), "4 pulses, 30 apart, 15 of travel");
+        double smolder = content("abilities/smolder.yml").getDouble("cast.radius");
+        double pulse = content("enchants/radiant_pulse.yml").getDouble("radiant_pulse.radius");
+        double trigger = content("enchants/blink.yml").getDouble("blink.trigger_radius");
+        double clear = content("enchants/blink.yml").getDouble("blink.clear_radius");
+        assertEquals(List.of(12.0, 8.0, 5.0, 5.0), List.of(smolder, pulse, trigger, clear), "the shipped radii");
+        // TB5's accepted Smolder at G = (10, 0): x -2..22, z -12..12.
+        assertTrue(insideBothBoxes(10, 0, smolder), "Smolder at G");
+        assertFalse(insideBothBoxes(0, 0, smolder), "control: Smolder at F reaches x -12");
+        // The trigger zombie at (23, 0) is 13 from G: outside the 12.
+        assertTrue(Math.hypot(23 - 10, 0) > smolder, "the trigger zombie is outside the rings");
+        // The pulse's 8 at G (TH rows): x 2..18, z -8..8. At F it would reach x -8 (the control: why the rows move).
+        assertTrue(insideBothBoxes(10, 0, pulse), "Radiant Pulse at G");
+        assertFalse(insideBothBoxes(0, 0, pulse), "control: the pulse at F reaches x -8");
+        // The Blink's trigger 5 at (20, 0) (TB2 to TB6, before a blink) and at G (TB1).
+        assertTrue(insideBothBoxes(20, 0, trigger) && insideBothBoxes(10, 0, trigger), "the trigger at (20, 0) and at G");
+        assertFalse(insideBothBoxes(0, 0, trigger), "control: the trigger at F reaches x -5");
+    }
+
+    /**
+     * THE REACH THAT IS NOT INSIDE, STATED (for the seat): the Blink's trigger check after a landing, and its clear check
+     * around each spot the search weighs, are centred on pad floor cells up to the interior's edge, so they read up to 5
+     * past it. Both only READ hostile mobs (one refuses a spot, the other needs a mob already targeting him); neither acts
+     * on anything. The figure, executed over the range-28 search's own spots.
+     */
+    @Test
+    void areaReach_theBlinksChecksAroundALanding_reachPastThePad() {
+        Blinks.Search s = Blinks.search(atRange(28), FROM, PROVED, List.of(TRIGGER));
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        for (Blinks.Spot sp : s.safe()) {
+            minX = Math.min(minX, sp.x()); maxX = Math.max(maxX, sp.x());
+            minZ = Math.min(minZ, sp.z()); maxZ = Math.max(maxZ, sp.z());
+        }
+        double r = content("enchants/blink.yml").getDouble("blink.clear_radius");
+        assertEquals("spots x -2..45 z -13..13; reach x -7..50 z -18..18",
+                String.format(Locale.ROOT, "spots x %.0f..%.0f z %.0f..%.0f; reach x %.0f..%.0f z %.0f..%.0f",
+                        minX, maxX, minZ, maxZ, minX - r, maxX + r, minZ - r, maxZ + r));
+        assertFalse(insideBothBoxes(minX, minZ, r), "not inside: stated, not hidden");
+    }
+
     // ---- THE LANDING ----
 
     /** His feet at every blink row's stand point, in the pad's frame (y 0 the floor): (20, 1, 0) from the stand. */

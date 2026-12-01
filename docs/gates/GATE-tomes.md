@@ -36,10 +36,10 @@ ONE question**, of what he watched.
   levels), XP bar, inventory, saturation, the time of day and the weather. Nothing is asked of his ground, position,
   inventory, builds, accessories or hands.
 - **Zombies, a cow and his own wolf appear on the pad.** The Blink rows' zombies keep their AI and cannot move or hurt him
-  (SAFETY). The Blink rows step him 20 blocks east; a blink moves him up to 28 blocks, always onto the pad's floor (THE
-  LANDING).
+  (SAFETY). The Healing rows and TB1 step him 10 blocks east (G); the Blink rows step him 20 blocks east; a blink moves him
+  up to 28 blocks, always onto the pad's floor (THE LANDING); TB5 casts Smolder at G.
 
-**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 6992 ticks, not a measurement;
+**How long it runs (an ESTIMATE, the sum of the scenario's `wait:` steps, 7104 ticks, not a measurement;
 `tr -d '\r' < GATE-tomes.yml | awk '/^  - wait:/{s+=$3} END{print s}'`, 2026-12-01):** about six minutes, plus each row's
 CLEAN and his one answer.
 
@@ -47,9 +47,16 @@ CLEAN and his one answer.
 
 **The frame: from his feet at F = (0, 0)**, x east, z south, in blocks, F the stand point's block centre (READ:
 `SelfTestPad.standLocation`, block + 0.5, feet at the floor + 1). **Every row begins at F** (the row-start clean teleports
-him to the stand). The pad's INTERIOR is **x −2 .. 45, z −13 .. 13** in whole blocks (`SelfTestPadShape`); the setup's
-`preflight: "-2 -13 45 13"` is **the whole interior**. THE STANDING RULE: every cell a row puts him on is inside the
-preflighted box AND the pad's interior. `TomesGateCommandTest.theLandingsStaging` holds the blink rows' steps.
+him to the stand). The pad's INTERIOR is **x −2 .. 45, z −13 .. 13** in whole blocks (`SelfTestPadShape`), so **x −2.5 ..
+45.5, z −13.5 .. 13.5 from his feet**; the setup's `preflight: "-2 -13 45 13"` is **the whole interior**. THE STANDING
+RULES: every cell a row puts him on, and **every area reach** (a ring, a burst, a pulse, any check that selects by radius),
+is inside the preflighted box AND the pad's interior (D3, from GATE-smolder). `TomesGateCommandTest.theLandingsStaging`
+holds the blink rows' steps; `d1_everyAreaCastIsPinnedAtG_…` and `areaReach_everyTomeWornAtFIsWornAtG` hold the places the
+reaches are centred on; `TomesGateArithmeticTest.areaReach_*` executes each reach from the shipped content's own radius.
+
+**G = F + (10, 0)**, where GATE-smolder-3 casts. The Healing rows and TB1 are moved there by `tp @s ~10 ~ ~ -90 0` right after
+their staging, before anything is summoned or worn; TB5 reaches it from wherever the blink landed him by the run's `return`
+to F and the same command.
 
 **What the preflight reads** (setup, once, after `pad`; 48 x 27 = 1296 columns, two body cells each):
 **`PREFLIGHT ok box=-2..45 east -13..13 south air=2592/2592 floor solid=1296/1296`**. Any other line ends the run before a
@@ -65,13 +72,42 @@ INFERRED: every chunk within his view distance is loaded; an unloaded column is 
 
 | row | what | where, from F | interior? | preflight? |
 |---|---|---|---|---|
-| all | him | F (0, 0) | yes | yes |
-| TH3, TH5, TH6a-c | his wolf (whistled at F, facing east) | near F, read by `probe_summon: "16"` | its own (it moves) | — |
-| TH3, TH5, TH6a-c | the NoAI zombie that hits the wolf by selector | (4, 3) | yes | yes |
-| TH7 | NoAI zombie `tz7`; NoAI cow `tc7` | (3, 0); (0, 3) | yes | yes |
-| TB2-TB6 | him, stepped (and after each `return`, stepped again) | **(20, 0)** | yes | yes |
+| all | him, at each row's start | F (0, 0) | yes | yes |
+| TH1-TH8, TB1 | him, stepped after the staging, for the whole row | **G (10, 0)** | yes | yes |
+| TH3, TH5, TH6a-c | his wolf (whistled at G, facing east) | near G, read by `probe_summon: "16"` | its own (it moves) | — |
+| TH3, TH5, TH6a-c | the NoAI zombie that hits the wolf by selector | (14, 3) | yes | yes |
+| TH7 | NoAI zombie `tz7`; NoAI cow `tc7` | (13, 0); (10, 3) | yes | yes |
+| TB2-TB6 | him, stepped (and after each `return`, stepped again, but TB5's last) | **(20, 0)** | yes | yes |
 | TB2-TB6 | the trigger zombie (TB2-TB5 WITH its AI; TB6 NoAI) | **(23, 0)**, 3 east of him | yes | yes |
 | TB2-TB6 | him, after a blink: any spot the search can choose | THE LANDING, below | yes, every one | yes, every one |
+| TB5 | him, for the refused press and the whistle | where the blink landed him (neither has an area reach) | yes (THE LANDING) | yes |
+| TB5 | him, for the accepted Smolder press and its 105 ticks | **G (10, 0)**, by `return` then `tp @s ~10 ~ ~ -90 0` | yes | yes |
+| TB5 | his wolf, whistled at the landing | near the landing; never struck by Smolder (READ: `harms(PLAYER, SUMMON)` is false) | its own | — |
+
+**THE AREA REACHES** (EXECUTED, `TomesGateArithmeticTest.areaReach_*`, each radius read from its shipped content file;
+from his feet, x .. x, z .. z):
+
+| row | what selects by radius | radius (content) | centred on | reach | interior? | preflight? |
+|---|---|---|---|---|---|---|
+| **TB5** | **Smolder's four rings** (4 pulses, 30 apart, 15 of travel: the last front ends **105** ticks after the cast) | 12 (`smolder.yml` `cast.radius`) | **G (10, 0)**, where he stands through all 105 ticks | **x −2 .. 22, z −12 .. 12** | **yes** | **yes** |
+| TH1-TH8 | Radiant Pulse's heal | 8 (`radiant_pulse.yml` `radiant_pulse.radius`) | G (10, 0) | x 2 .. 18, z −8 .. 8 | yes | yes |
+| TB2-TB6 | the Blink's trigger, before a blink | 5 (`blink.yml` `trigger_radius`) | (20, 0) | x 15 .. 25, z −5 .. 5 | yes | yes |
+| TB1 | the Blink's trigger (the old-form tome, worn) | 5 | G (10, 0) | x 5 .. 15, z −5 .. 5 | yes | yes |
+| TB2-TB6 | **the Blink's trigger after a landing, and its clear check around each spot it weighs** | 5 (`trigger_radius`, `clear_radius`) | a pad floor cell, x −2 .. 45, z −13 .. 13 | **x −7 .. 50, z −18 .. 18** | **NO** | **NO** |
+
+- **The trigger zombie at (23, 0) is 13 from G, outside Smolder's 12** (executed): no ring reaches a body, so TB5 predicts
+  **no hit line**. His wolf is inside but is never struck (READ, above).
+- **The controls:** Smolder at F reaches x −12, the pulse at F x −8, the trigger at F x −5: none is inside, which is why the
+  rows that wear a tome or cast move to G first (executed, the same test).
+- **THE LAST ROW IS NOT INSIDE, AND IT IS STATED, NOT HIDDEN** (`areaReach_theBlinksChecksAroundALanding_reachPastThePad`,
+  executed over the range-28 search's own 1213 spots). Both checks only READ hostile mobs: the clear check refuses a spot,
+  and the trigger needs a hostile mob already targeting him. Neither acts on anything, and neither can move him off the pad
+  (THE LANDING). What they could read past the pad is emptied by the setup's four stray-hostile kills (64 blocks) and no
+  natural spawns, so `safe=` is as predicted. A hostile out there could only LOWER `safe=` or start a blink that lands on
+  the pad. **This is the seat's to rule** (OPEN FOR THE SEAT, below): `clear_radius` and `trigger_radius` are content, and
+  the pad's edge cells are spots the search may choose.
+- The instruments that read by radius (`probe_summon: "16"`, `probe: "<tag> 8"`, `probe_target`'s 16) read only his own
+  summon or a tagged body; they act on nothing and are not area reaches.
 
 ### THE LANDING (the seat's rule: every spot a blink could choose is inside the preflighted box AND the pad's interior)
 
@@ -200,14 +236,14 @@ WORST: a safe floor and a clear body), from his feet at (20.5, 1, 0.5) with the 
   rows reply as a refusal of the console, a pass when it is no parse error. **A parse proves a command can be read, never
   that it does what its row intends.**
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (66), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (67), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-tomes.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //; s/^\"(.*)\"$/\1/;
-s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 66 (50 vanilla, 16 of ours: 13 `/rpg`, `build`, `enchanting` and `gear`;
-`TomesGateCommandTest` asserts the 66, and generated this table's rows from the same list). **New to this stack:** every
+s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 67 (51 vanilla, 16 of ours: 13 `/rpg`, `build`, `enchanting` and `gear`;
+`TomesGateCommandTest` asserts the 67, and generated this table's rows from the same list). **New to this stack:** every
 `summon zombie …` with this gate's tags (the wolf-hitters' `attack_damage` 10, the triggers' 0 and `movement_speed` 0), the
 five `damage @e[type=minecraft:wolf,…] … by @e[tag=…]` forms, TH7's two `damage` forms, `tp @s ~20 ~ ~`, `rpg refresh`,
-`rpg mana set 0` and `xp set @s 16|25|40 levels` (the last as GATE-accessory-stack's).
+`rpg mana set 0`, `tp @s ~10 ~ ~ -90 0` (the move to G: GATE-smolder-3 parsed `tp @s ~ ~ ~ -90 0`, not this form) and `xp set @s 16|25|40 levels` (the last as GATE-accessory-stack's).
 
 <!-- PARSE-TABLE-BEGIN -->
 | # | the command (verbatim) | the console line |
@@ -273,12 +309,13 @@ five `damage @e[type=minecraft:wolf,…] … by @e[tag=…]` forms, TH7's two `d
 | 58 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw8","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw8","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}` |
 | 59 | `time set 18000` | `execute if entity @s run time set 18000` |
 | 60 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 61 | `tp @s ~20 ~ ~` | `execute if entity @s run tp @s ~20 ~ ~` |
-| 62 | `xp query @s levels` | `execute if entity @s run xp query @s levels` |
-| 63 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
-| 64 | `xp set @s 16 levels` | `execute if entity @s run xp set @s 16 levels` |
-| 65 | `xp set @s 25 levels` | `execute if entity @s run xp set @s 25 levels` |
-| 66 | `xp set @s 40 levels` | `execute if entity @s run xp set @s 40 levels` |
+| 61 | `tp @s ~10 ~ ~ -90 0` | `execute if entity @s run tp @s ~10 ~ ~ -90 0` |
+| 62 | `tp @s ~20 ~ ~` | `execute if entity @s run tp @s ~20 ~ ~` |
+| 63 | `xp query @s levels` | `execute if entity @s run xp query @s levels` |
+| 64 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
+| 65 | `xp set @s 16 levels` | `execute if entity @s run xp set @s 16 levels` |
+| 66 | `xp set @s 25 levels` | `execute if entity @s run xp set @s 25 levels` |
+| 67 | `xp set @s 40 levels` | `execute if entity @s run xp set @s 40 levels` |
 <!-- PARSE-TABLE-END -->
 
 ## THE CLOCK
@@ -499,16 +536,45 @@ name="Blink Tome" [blue]` lore B(1,0,0); shift-clicked out, `HELD blink_tome …
 
 ### TB5 — WHILE BLINKED: A REFUSED CAST DOES NOT END IT; THE WHISTLE DOES NOT; AN ACCEPTED CAST ENDS IT IN ITS TICK (B4)
 
-1. The cell staged through the Build screen (Class → Mage, Element → Fire, Q → Smolder, as GATE-smolder-3 SM8); **then
-   `expect_cell: "mage fire"`** (a row whose cell did not take is SKIPPED, not read).
-2. Blinked: `BLINK wearer=… charges=0/1`; at M + 8 `INVIS present=true … blinked=true`.
-3. **The REFUSED cast:** `rpg mana set 0`, the stone's Q: Smolder's refusal (80 mana; a refusal starts no cooldown); **no
-   `BLINK END` line**; `INVIS present=true … blinked=true` 2 ticks later.
-4. **The whistle (accepted, a summon: `CastSpec.endsBlink()` false):** the wolf's `SUMMON` line; **no `BLINK END`**; `INVIS
-   present=true … blinked=true`.
-5. **The ACCEPTED cast:** `rpg mana refill`, Q: Smolder's `MANA` spend and `COOLDOWN start` at the cast tick C, and **`BLINK
-   END wearer=<him> tick=C reason=cast`** (READ: `AbilityService` calls `CastAccepted` in `resolve`, in the cast's own tick);
-   2 ticks later `INVIS present=false … blinked=false`.
+**Restated in full for the seat's D1 (2026-12-01): the accepted press is made at G, not where the blink landed him.**
+
+**The steps** (the scenario, in order; **E** the equip's tick, **M** the `mob_target`'s, M = E + 10):
+
+| # | step | tick | where he is |
+|---|---|---|---|
+| 1 | staging (level 1, inventory, state, slots, class mage, saturation 0) | — | F |
+| 2 | `build`; click Class, Mage, Element, Fire, `Q: `, Smolder (3 ticks apart); `close`; `expect_cell: "mage fire"` | — | F |
+| 3 | `rpg heal 1000000`, wait 40; the trigger zombie at `~23 ~ ~0`; `tp @s ~20 ~ ~` | — | (20, 0) |
+| 4 | `rpg give bone_whistle`, held, `rpg gearscore set 100`; `stone`; `rpg give blink_tome`, held, `accessory: equip 0` | E | (20, 0) |
+| 5 | wait 10, `mob_target: tb5`, wait 8, `probe_invisibility` | M, M + 8 | the landing |
+| 6 | hold the stone, `rpg mana set 0`, `tp @s ~ ~ ~ -90 0`, wait 1, `drop: selected` (**the refused press**), wait 2, `probe_invisibility` | M + 9, M + 11 | the landing |
+| 7 | hold the whistle, `rpg mana refill`, `tp @s ~ ~ ~ -90 0`, wait 1, `use` (**the whistle**), wait 2, `probe_invisibility` | M + 12, M + 14 | the landing |
+| 8 | hold the stone, `rpg mana refill`, **`return`**, wait 2 | M + 16 | F |
+| 9 | **`tp @s ~10 ~ ~ -90 0`**, wait 1, **`probe_invisibility`** | M + 17 | **G** |
+| 10 | **`drop: selected` (the accepted press)**, wait 2, `probe_invisibility` | C = M + 17, M + 19 | G |
+| 11 | **wait 110** (covers the last front: C + 105 = M + 122 ≤ M + 129) | M + 129 | G |
+| 12 | `accessory: clear`, wait 6, `clear_state`, `kill @e[tag=tb5,distance=..48]` | M + 129 .. | G |
+
+**The predictions:**
+1. The cell: the Build screen's lines as GATE-smolder-3 SM8 read them; **`expect_cell` passes** (a row whose cell did not
+   take is SKIPPED, not read).
+2. Blinked: **`BLINK wearer=<him> … dist=3.000 … safe=662 forgot=1 charges=0/1 range=16 invisibility=120`**, B ∈ [E, M + 5];
+   at M + 8 **`INVIS present=true … blinked=true`**. His invisibility ends no earlier than B + 120 ≥ M + 110, after every read
+   below (THE CLOCK).
+3. **The REFUSED press** (mana 0; Smolder costs 80): Smolder's refusal for mana, **no `MANA` spend and no `COOLDOWN start`**
+   (a refusal starts no cooldown); **no `BLINK END`**; at M + 11 **`INVIS present=true … blinked=true`**. No area reach.
+4. **The whistle** (accepted, a summon: `CastSpec.endsBlink()` false): the wolf's `SUMMON` line; **no `BLINK END`**; at
+   M + 14 **`INVIS present=true … blinked=true`**. No area reach.
+5. **The move:** `DRIVE return <F's x y z>`; the teleport's reply `Teleported <him> to <F.x + 10> <F.y> <F.z>` (its
+   decimals as the reply prints them); at M + 17, **after the move and before the press, `INVIS present=true …
+   blinked=true` and no `BLINK END`**: a command teleport, and the run's return, are not casts.
+6. **The ACCEPTED press at G:** Smolder's **`MANA` spend of 80** and **`COOLDOWN start`** at the cast tick C, and **`BLINK
+   END wearer=<him> tick=C reason=cast`** (READ: `AbilityService` calls `CastAccepted` in `resolve`, in the cast's own
+   tick). At M + 19 **`INVIS present=false … blinked=false`**. So the invisibility ended at the CAST, not at the move.
+7. **Smolder's four pulses**, at C, C + 30, C + 60, C + 90, each from his position, **G**, its front out to 12 over 15
+   ticks: **reach x −2 .. 22, z −12 .. 12** (THE AREA REACHES). **No hit line**: the trigger zombie at (23, 0) is 13 from G,
+   outside 12 (executed); his wolf is never struck (READ: `harms(PLAYER, SUMMON)` is false). The last front ends at
+   C + 105; the row's clean comes at M + 129.
 
 ### TB6 — A HOSTILE NOT TARGETING HIM BLINKS NOTHING; TARGETING HIM, IT DOES (B6, UNCHANGED)
 
@@ -584,6 +650,19 @@ safe=662 forgot=1`**; at M + 8 `TARGET … target=none` (forgot), `INVIS present
   line of lore), so the rows can show F1's two triggers without a tome minted on old code.
 8. **The setup strips his armour and kills stray vanilla hostiles** (as GATE-smolder-3), so no armour moves his health and no
   natural zombie triggers a blink.
+9. **(The seat's D1, 2026-12-01.)** TB5's refused press and its whistle stay where the blink landed him: neither has an area
+  reach. Only the accepted Smolder moves to G.
+10. **(Found while restating the area reaches for D1.)** Radiant Pulse's 8 from F reached x −8, and the Blink trigger's 5
+  from F (TB1) reached x −5: both past the interior's −2.5. **The Healing rows and TB1 now stand at G** (`tp @s ~10 ~ ~ -90
+  0` after their staging, before anything is summoned or worn). Their bodies move with him (every summon is relative to
+  him); no prediction's figure moves.
+
+## OPEN FOR THE SEAT
+
+- **The Blink's checks around a landing reach past the pad** (THE AREA REACHES, its last row: x −7 .. 50, z −18 .. 18).
+  They only read hostile mobs and act on nothing; the setup empties the area of them. Keeping them inside both boxes would
+  need a smaller `clear_radius` and `trigger_radius` (content) or spots kept 5 from the interior's edge (not what the
+  search does). Not changed; the seat's to rule.
 
 ## OPEN FOR BEN (every placeholder, one list)
 
@@ -598,7 +677,7 @@ On the jar `./mvnw package` built from this tree: `powershell -File docs/gates/G
 paper/target/<jar>`. Its reading is recorded here and in this branch's report.
 
 **READ OFFLINE, 2026-12-01, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this tree (`./mvnw clean package`, the
-suite green: 2927 core (1 skipped), 108 storage, 2696 paper):** `GATE-tomes-r0b.ps1` printed **21 PRESENT, 0 ABSENT; then 4
+suite green: 2927 core (1 skipped), 108 storage, 2700 paper; re-read after the seat's D1 fix, the needles unchanged):** `GATE-tomes-r0b.ps1` printed **21 PRESENT, 0 ABSENT; then 4
 ABSENT, 0 PRESENT; then 2 PRESENT** (29 lines). As predicted.
 
 ## THE BRANCH'S MUTATIONS (2026-12-01, on the working tree; restored by `cp`, `cmp` identical)
@@ -618,6 +697,9 @@ identical.
 | MF1C | F1c | TH1's first `probe_accessories` → `probe_self` (marker 1 → 2, original 4 → 3: a first-match edit beside an existing `probe_self`) | `f1c_theStoreReadAroundEachLook` *"TH1: read before the look"* |
 | MSTORE | F1c's instrument | `storeLine`: CRC over no bytes | `theStoreLine` *"crc=352441c2 but was crc=00000000"* |
 | MASK | ONE ASK, 3600 | TH5's ask at `1200` | `safety_…` *"expected <1 3600 Did you see …>"* |
+| **MD1-TELEPORT** (the seat's) | D1: an area cast is pinned at G | TB5's `tp @s ~10 ~ ~ -90 0` → `tp @s ~ ~ ~ -90 0` (the teleport removed, the view kept) | `d1_everyAreaCastIsPinnedAtG_…` *"TB5: the press at G, his view set one tick before, the invisibility read after the move"*; `theLandingsStaging` |
+| MD1-WAIT | D1: nothing moves him until the last front ends | TB5's `wait: 110` → `100` | `d1_…` *"TB5: 102 ticks after the cast before the row's clean, under the last front"* |
+| MREACH-TH3 | the pulse's reach inside both boxes | TH3's move to G → `tp @s ~ ~ ~ -90 0` | `areaReach_everyTomeWornAtFIsWornAtG` *"TH3: moved to G before the tome goes on"* |
 
 **MV-BOX reddens only the staging row**, because `TomesGateArithmeticTest` holds its own copy of the box: the staging row is
 what binds the scenario's box to the one the landing was executed on.
