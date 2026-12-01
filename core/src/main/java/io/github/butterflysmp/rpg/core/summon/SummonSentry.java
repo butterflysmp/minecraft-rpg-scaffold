@@ -88,7 +88,7 @@ public final class SummonSentry {
         }
     }
 
-    public static Decision decide(SummonDefinition.Sentry def, Vec3 him, Vec3 blaze, Optional<UUID> directed,
+    public static Decision decide(SummonDefinition.Sentry def, Vec3 him, Vec3 summonAt, Optional<UUID> directed,
                                   Optional<Held> held, List<Candidate> candidates, long now) {
         // 1. The held target: dropped, or kept with its sight clock brought up to now.
         Optional<Reason> dropped = Optional.empty();
@@ -98,7 +98,7 @@ public final class SummonSentry {
             Optional<Candidate> c = find(h.id(), candidates);
             if (c.isEmpty()) dropped = Optional.of(Reason.GONE);
             else if (!c.get().alive()) dropped = Optional.of(Reason.DEAD);
-            else if (distance(blaze, c.get().position()) > def.range()) dropped = Optional.of(Reason.RANGE);
+            else if (distance(summonAt, c.get().position()) > def.range()) dropped = Optional.of(Reason.RANGE);
             else if (c.get().inSight()) kept = Optional.of(new Held(h.id(), h.directed(), now));
             else if (now - h.lastSeen() > def.lostSightTicks()) dropped = Optional.of(Reason.SIGHT);
             else kept = Optional.of(h);
@@ -112,20 +112,20 @@ public final class SummonSentry {
             if (kept.isPresent() && kept.get().id().equals(d)) {
                 if (!kept.get().directed()) {
                     Held next = new Held(d, true, kept.get().lastSeen());
-                    return finish(def, him, blaze, Optional.of(next), Change.DIRECTED, dropped, orderDropped,
+                    return finish(def, him, summonAt, Optional.of(next), Change.DIRECTED, dropped, orderDropped,
                             Optional.empty(), false);
                 }
             } else if (held.isPresent() && held.get().id().equals(d) && dropped.isPresent()) {
                 clearDirected = true;   // the order ends with its target; the drop says why
             } else {
-                Optional<Reason> refused = refusal(def, blaze, find(d, candidates));
+                Optional<Reason> refused = refusal(def, summonAt, find(d, candidates));
                 if (refused.isPresent()) {
                     clearDirected = true;
                     orderDropped = refused;
                 } else {
                     Held next = new Held(d, true, now);
                     Change change = kept.isPresent() ? Change.SWITCHED : Change.ACQUIRED;
-                    return finish(def, him, blaze, Optional.of(next), change, dropped, orderDropped,
+                    return finish(def, him, summonAt, Optional.of(next), change, dropped, orderDropped,
                             Optional.of("directed"), false);
                 }
             }
@@ -134,51 +134,51 @@ public final class SummonSentry {
         // 3. A held mob he did not order, beyond the prefer radius, gives way to an eligible mob inside it.
         if (kept.isPresent()) {
             Held h = kept.get();
-            if (!h.directed() && distance(blaze, find(h.id(), candidates).orElseThrow().position()) > def.preferRadius()) {
-                Optional<Candidate> nearer = nearest(blaze, candidates.stream()
-                        .filter(c -> !c.id().equals(h.id()) && eligible(def, blaze, c)
-                                && distance(blaze, c.position()) <= def.preferRadius()).toList());
+            if (!h.directed() && distance(summonAt, find(h.id(), candidates).orElseThrow().position()) > def.preferRadius()) {
+                Optional<Candidate> nearer = nearest(summonAt, candidates.stream()
+                        .filter(c -> !c.id().equals(h.id()) && eligible(def, summonAt, c)
+                                && distance(summonAt, c.position()) <= def.preferRadius()).toList());
                 if (nearer.isPresent()) {
-                    return finish(def, him, blaze, Optional.of(new Held(nearer.get().id(), false, now)), Change.SWITCHED,
+                    return finish(def, him, summonAt, Optional.of(new Held(nearer.get().id(), false, now)), Change.SWITCHED,
                             dropped, orderDropped, Optional.of("nearer"), clearDirected);
                 }
             }
-            return finish(def, him, blaze, kept, Change.NONE, dropped, orderDropped, Optional.empty(), clearDirected);
+            return finish(def, him, summonAt, kept, Change.NONE, dropped, orderDropped, Optional.empty(), clearDirected);
         }
 
         // 4. Nothing held: the nearest eligible.
-        Optional<Candidate> pick = nearest(blaze, candidates.stream().filter(c -> eligible(def, blaze, c)).toList());
+        Optional<Candidate> pick = nearest(summonAt, candidates.stream().filter(c -> eligible(def, summonAt, c)).toList());
         if (pick.isPresent()) {
-            return finish(def, him, blaze, Optional.of(new Held(pick.get().id(), false, now)), Change.ACQUIRED, dropped,
+            return finish(def, him, summonAt, Optional.of(new Held(pick.get().id(), false, now)), Change.ACQUIRED, dropped,
                     orderDropped, Optional.of("nearest"), clearDirected);
         }
-        return finish(def, him, blaze, Optional.empty(), dropped.isPresent() ? Change.DROPPED : Change.NONE, dropped,
+        return finish(def, him, summonAt, Optional.empty(), dropped.isPresent() ? Change.DROPPED : Change.NONE, dropped,
                 orderDropped, Optional.empty(), clearDirected);
     }
 
-    private static Decision finish(SummonDefinition.Sentry def, Vec3 him, Vec3 blaze, Optional<Held> held, Change change,
+    private static Decision finish(SummonDefinition.Sentry def, Vec3 him, Vec3 summonAt, Optional<Held> held, Change change,
                                    Optional<Reason> dropped, Optional<Reason> orderDropped, Optional<String> via,
                                    boolean clearDirected) {
         // M4: beyond the snap-back of HIM it teleports, target or not (the sentry never chases, so a target is no reason
         // to stay away). Strictly beyond: at exactly teleportBack it stays.
-        boolean teleport = distance(blaze, him) > def.teleportBack();
+        boolean teleport = distance(summonAt, him) > def.teleportBack();
         return new Decision(held, change, dropped, orderDropped, via, clearDirected, teleport);
     }
 
     /** Why an order on this body cannot be shot now; empty when it can. In the order the brief lists them. */
-    static Optional<Reason> refusal(SummonDefinition.Sentry def, Vec3 blaze, Optional<Candidate> c) {
+    static Optional<Reason> refusal(SummonDefinition.Sentry def, Vec3 summonAt, Optional<Candidate> c) {
         if (c.isEmpty()) return Optional.of(Reason.GONE);
         Candidate x = c.get();
         if (!x.alive()) return Optional.of(Reason.DEAD);
         if (!MobHostility.harms(MobHostility.Side.SUMMON, x.side(), false, x.passive(), null)) return Optional.of(Reason.SIDE);
         if (x.passive()) return Optional.of(Reason.PASSIVE);
-        if (distance(blaze, x.position()) > def.range()) return Optional.of(Reason.RANGE);
+        if (distance(summonAt, x.position()) > def.range()) return Optional.of(Reason.RANGE);
         if (!x.inSight()) return Optional.of(Reason.SIGHT);
         return Optional.empty();
     }
 
-    static boolean eligible(SummonDefinition.Sentry def, Vec3 blaze, Candidate c) {
-        return refusal(def, blaze, Optional.of(c)).isEmpty();
+    static boolean eligible(SummonDefinition.Sentry def, Vec3 summonAt, Candidate c) {
+        return refusal(def, summonAt, Optional.of(c)).isEmpty();
     }
 
     private static Optional<Candidate> find(UUID id, List<Candidate> cs) {
@@ -250,9 +250,9 @@ public final class SummonSentry {
      * through him to reach a fixed side; due east of him when it is right above him), {@code hoverHeight} above his feet.
      * Target or no target: it never chases.
      */
-    public static Vec3 hoverPoint(SummonDefinition.Sentry def, Vec3 him, Vec3 blaze) {
-        double dx = blaze.x() - him.x();
-        double dz = blaze.z() - him.z();
+    public static Vec3 hoverPoint(SummonDefinition.Sentry def, Vec3 him, Vec3 summonAt) {
+        double dx = summonAt.x() - him.x();
+        double dz = summonAt.z() - him.z();
         double flat = Math.hypot(dx, dz);
         if (flat < 1e-6) {
             dx = 1;
@@ -264,8 +264,8 @@ public final class SummonSentry {
     }
 
     /** The velocity the goal sets this decision: toward the hover point, {@code min(hoverSpeed, HOVER_GAIN x gap)}. */
-    public static Vec3 hoverVelocity(SummonDefinition.Sentry def, Vec3 him, Vec3 blaze) {
-        Vec3 gap = hoverPoint(def, him, blaze).subtract(blaze);
+    public static Vec3 hoverVelocity(SummonDefinition.Sentry def, Vec3 him, Vec3 summonAt) {
+        Vec3 gap = hoverPoint(def, him, summonAt).subtract(summonAt);
         double len = gap.length();
         if (len < 1e-9) return Vec3.ZERO;
         return gap.scale(Math.min(def.hoverSpeed(), HOVER_GAIN * len) / len);
