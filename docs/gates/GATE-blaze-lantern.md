@@ -403,3 +403,154 @@ answer nothing; the line delta (1 each, against the pristine copy) is the readin
 
 **Not mutable offline:** every reading of a live body (the hover, the sight line, a bolt in a world, the probe's `scale=`).
 The boot reads them.
+
+## THE BOOT OF `6c024c7045ca`, 2026-12-01: THE READINGS (appended; no prediction above is edited)
+
+Typed by Ben, once, after `tomes-2` in the same command: `/rpg selftest tomes-2+blaze-lantern` (`SELFTEST RUN START
+tomes-2+blaze-lantern rows=13 selftest=6c024c70`, 07:25:34). Every row ran: no `SKIPPED`, no `ABORT`. The lines are read
+from `run/logs/latest.log` of this boot, by their named fields. GATE-tomes-2's readings are in that file.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval of `6c024c7045ca`; Ben's own "ready".
+2. The heads on origin equal the seat's list: master `6fcc2eb77512`, #378 `2698c12d918a`, #379 `b7fa389ce481`, #380
+   `1b8a42faf702`, #381 `9c4d98fb6ddf`, #382 `6b5b0b261473`, #383 `528089967fc2`, #384 `ab2e83de79e8`, #385 `6c024c7045ca`;
+   CI `build completed success` on each by `headSha`. `git status --porcelain` empty; `HEAD` = `6c024c7045ca`. Before the
+   boot, `check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text
+   fixture still flagged; the sweep is not blind`; `swept 2128 files … 94 LF, 2034 CRLF, 0 MIXED`; `CLEAN`.
+3. `java.exe count: 0`.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-01-pre-blaze-lantern` (a new folder): `run\world files=194
+   copy=194`, `run\plugins\Rpg files=224 copy=224`; his player `.dat` 6554 bytes `5E97AD423A0E27F3…`, **wearing nothing**
+   (its `equipment` compound empty); build file 775 bytes `ECE78D65EC2486CB…`; accessory file 95 bytes `FF48C3A3E4FB4DD8…`
+   (`"entries": []`); profile 354 bytes `1B9E54180200D613…`, `archetypeId=mage elementId=fire souls=0 lifetimeXp=712611`.
+   His XP bar (the `.dat`): `XpLevel 98`, `XpP 0.9019337`, `XpTotal 6122`.
+5. Saved difficulty `normal`; overworld `total_ticks=25000` (`world/dimensions/minecraft/overworld/data/minecraft/
+   world_clocks.dat`); `raining=0 thundering=0 rain_time=1 thunder_time=1 clear_weather_time=123821`. **A first reading
+   took the top-level `world/data/minecraft/world_clocks.dat`, last written 2026-07-09 and reading 0: a stale file, not the
+   live clock.** Recorded so the next booter reads the dimension's file.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "Booting now" sent in its own message, with "do NOT log in until I tell you R0 passed"; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/console.txt | ./scripts/dev-server.sh --refresh-content`; **deployed jar 07:01:18**
+   (3205635 bytes), **`latest.log` first line 07:01:19**, read first; `Done (7.251s)` at 07:01:26.
+9. R0 read by 07:02:10 with 0 `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in. His first
+   join: 07:25:24.**
+10. After `/stop` (07:29:43; `Saving players` 07:29:43, `All dimensions are saved` 07:29:44, through `Awaiting termination
+    of I/O pool`): `java.exe count: 0`. Step 9a: one `tail` before the kill, **`0`** after. Build file 775 bytes
+    `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4. Profile 354 bytes
+    `8B8D0D98B1C18352…`: it differs from the backup in `lastSeenEpochMillis` alone. Difficulty `normal`; `total_ticks=25000`,
+    EQUAL; `raining=0 thundering=0`, EQUAL (`clear_weather_time=94811`, counted down). **His XP bar after: `XpLevel 98`,
+    `XpP 0.9019337`, `XpTotal 6122`, EQUAL.**
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: 6c024c70`.
+- **R0b:** on the deployed jar, `GATE-blaze-lantern-r0b.ps1` **12 PRESENT, 0 ABSENT; 1 ABSENT, 0 PRESENT; 3 PRESENT** (18
+  lines). `GATE-tomes-2-r0b.ps1` **6 / 0, 1 / 0, 3 / 0** (12); `GATE-tomes-r0b.ps1` **21 / 0, 4 / 0, 2 / 0** (29).
+- **R0c:** `Loaded 13 abilities, 60 visuals, 5 statuses, 7 elements, 39 enchants, 4 pools, 8 fragments, 7 aspects, 30
+  weapons, 1 shields, 28 armor, 5 tools, 10 accessories, 7 mobs, …`; `Loaded 2 summon(s)`; `Mint-on-craft: 42 indexed, 42
+  claiming, of 64 gear definitions`. `WARN]: [Rpg]` **0**. `Refusing` 0, `Skipping` 0, `SEVERE` 0, `Exception` 0,
+  `declares behaviour:` 0, `Dev-only accessories not loaded` 0.
+- **R0d:** exactly one `Selftest: dev server, 681 scenarios across 74 gates [melee-cell, …, tomes, tomes-2,
+  blaze-lantern]`; `671 scenarios` and `73 gates` 0.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; `deleting` 0, `orphan` 0.
+- **R0f:** both gates' tables fed together: 75 distinct commands (tomes-2's 47 and this gate's 45, 17 shared) and the
+  control, between the two `say` lines. **The control alone failed to parse:** `Expected double`,
+  `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`. The 17 player commands replied as refusals of the console (11
+  `Players only.`, 4 `No player was found`, 2 `Run this as a player.`); the 58 wrapped vanilla lines printed nothing. The
+  replies logged at 07:02:10, before `[Server] PARSECHECK BEGIN`, as GATE-tomes-2's R0f predicted.
+
+### THE RUN'S OWN LINES
+
+- The setup: `PREFLIGHT ok box=-2..45 east -13..13 south air=2592/2592 floor solid=1296/1296`; **`PREFLIGHT void ok
+  box=-28..48 east -28..28 south dy=-8..8 outside=2939 unloaded=0 read=49963 solid=0`**; `Set the weather to clear`; `Set
+  minecraft:overworld to 18000 tick(s)`; `DIFFICULTY found=NORMAL set=NORMAL`.
+- **`RUN RESTORED`:** `time=1000 weather=clear accessories=[-,-,-,-] souls=0 summons=0` and `builds=` EQUAL to `RUN
+  CAPTURED`; `difficulty=NORMAL`; no `NOT-RESTORED`.
+- **Every `SUMMON sentry` line names a staged body:** its eight targets are the eight zombies the rows summoned (b3, b4f,
+  b4n, b5a, b5b, b6n, b6f, b7), each with its own `MOBSEED … zombie` line. No body outside the rows was named.
+
+### THE ROWS, AS READ
+
+| row | verdict | what was read |
+|---|---|---|
+| CU1 | **AUTO PASS** (selftest 6c024c70) | two `HELD clump_of_gold RAW_GOLD x1 name="Clump of Gold" [white, green] italic` lines, identical, lore as predicted word for word, last `"Uncommon Accessory" [green]` |
+| BL1 | **AUTO PASS** | below |
+| BL2 | **AUTO PASS but one clause: FAIL AS WRITTEN on the notice's CHANNEL** | below |
+| BL3 | **FAIL AS WRITTEN on the shot ticks**; every other clause as written | below |
+| BL4 | **AUTO PASS** | below |
+| BL5 | **AUTO PASS** | below |
+| BL6 | **AUTO PASS** | below |
+| BL7 | **AUTO PASS on its binding clauses; its approximate figure NOT as written** | below |
+| BL8 | **AUTO PASS** | below |
+| BL9 | **AUTO PASS**, and Ben's answer | below |
+
+**BL1.** `HELD blaze_lantern LANTERN x1 name="Blaze Lantern" [white, green] italic`, lore: `"Fire" [red]`, `"Gear Score:
+120" [gray, aqua]`, `""`, `"Kindle the Blaze  Right-Click" [gold, yellow]`, the three description lines, `"Cooldown: 20.0s |
+Mana Cost: 60" [dark_gray]`, `""`, `"Mark  Left-Click" [gold, yellow]` and its two lines, `""`, the flavor `[gray] italic`,
+`""`, `"Uncommon Summoner Weapon" [green]` (no Unbreaking line rolled). `MANA current=100.000 … tick=32474`; `COOLDOWN start …
+key=blaze_lantern/right_click base=400 … tick=32475` (U); **`SUMMON spawn … at=104.50 202.50 -5.50 summon=blaze_lantern_blaze
+score=120 health=192.000 damage=36.000`** (F + (0, 1.5, −2)); **`MANA current=40.050 … tick=32476`**; **`SUMMONPROBE … alive=true
+health=192.000/192.000 … dist_him=2.50 within=4.0:true target=none tier=none vanilla_target=none directed=none entity=blaze
+scale=0.500`**; `ENTITIES SMALL_FIREBALL count=0`. The second press: `MANA current=100.000 … tick=32494`; **`REPLY "On cooldown
+for 19.0s"`**; `MANA current=100.000 … tick=32496`; no second spawn, no second `COOLDOWN start`; the same body.
+
+**BL2** (at G, `x=124.50`). (a) `COOLDOWN start … key=bone_whistle/right_click … tick=32547`; `SUMMON spawn … weapon=bone_whistle
+… summon=bone_whistle_wolf score=120 health=120.000 damage=24.000`; `SUMMONPROBE … entity=wolf scale=1.000`. The lantern:
+`MANA current=100.000 … tick=32553`; **`SUMMON refused owner=<him> weapon=blaze_lantern verdict=REFUSED_FULL max=1`**; **`REPLY
+"You cannot summon more (max 1)." [red]`**; `MANA current=100.000 … tick=32555`; no lantern `COOLDOWN start`; one SUMMONPROBE,
+the wolf's, `alive=true`. (b) `SUMMON removed … weapon=bone_whistle … cause=killed`; `REPLY "Killed <him>'s Wolf"`;
+**`SUMMONPROBE none owner=<him> store=0`**; `COOLDOWN start … key=blaze_lantern/right_click … tick=32559` (t_b); `SUMMON spawn …
+health=192.000`; `MANA 100.000 → 40.050`. (c) at 32766 (t_a + 219): **`SUMMON refused owner=<him> weapon=bone_whistle
+verdict=REFUSED_FULL max=1`**, the same `REPLY`; no whistle `COOLDOWN start`; `MANA 100.000` both; the blaze `alive=true`. (d)
+`COOLDOWN start … tick=32969` (**t_b + 410**); **`SUMMON spawn … body=6ca35b48…` then `SUMMON removed … body=0b1d64ee…
+cause=replace`**; `MANA 100.000 → 40.050`; one SUMMONPROBE, the new body.
+**NOT AS WRITTEN:** the gate predicted the notice as `actionbar "You cannot summon more (max 1)."`; it read as a CHAT line,
+`REPLY "You cannot summon more (max 1)." [red]`, both times. The text is as predicted; the channel is not.
+
+**BL3.** `MOBSEED … zombie gs=100 source=rolled max=200`; `PROBE tag=b3 … customHP=200.000/200.000 fireTicks=0`. U = 33025.
+`SUMMON sentry … target=<b3> directed=false dist=6.185 dropped=- order_dropped=- last_seen=33025 dropped_seen=-
+reason=acquired:nearest tick=33025` (A = U). The hits, each `authored=30.000 score=120 sent=36.000 crit=none class=0 level=0
+element=fire`, at 33030 (H1 = U + 5), 33034, 33038. **At U + 20: `PROBE tag=b3 … customHP=92.000/200.000 fireTicks=113`.**
+**`DOTTICK <b3> zombie status=scorch applier=<him> sent=10.000 cap=18.000`** at 33050 (H1 + 20) and 33070 (H1 + 40). The
+second burst's hits at 33080 and 33084: it died on the 5th hit; **`SUMMON sentry … target=none … dropped=dead …
+dropped_seen=33082 reason=dropped:dead tick=33084`**; **`SUMMON burst_end … victim=<b3> fired=2/3 burst=33076 tick=33084`**;
+no `n=3/3 … burst=33076`. At U + 80: `PROBE tag=b3 none within 16 blocks`; `SUMMONPROBE … target=none`.
+**NOT AS WRITTEN, THE SHOT TICKS:** predicted A, A + 4, A + 8 and A + 50, A + 54; read `n=1/3 tick=33025` (A), **`n=2/3
+tick=33030` (A + 5)**, **`n=3/3 tick=33034` (A + 9)**, **`n=1/3 burst=33076 tick=33076` (A + 51)**, **`n=2/3 tick=33080` (A +
+55)**. Read beside it: the first shot's `at=104.50 204.03 -5.50`, every later shot's `at=104.50 203.26 -5.50`; the first bolt
+hit 5 ticks after it left, the later ones 4. In BL4, BL5 and BL6 (the Blaze already standing when the mob appeared) the bursts
+read +0, +4, +8 exactly (BL4: 33164, 33168, 33172; BL5: 33298, 33302, 33306; 33348, 33352, 33356).
+
+**BL4.** The press at 33154; b4f summoned at 33164: **`SUMMON sentry … target=<b4f> directed=false dist=17.066 …
+reason=acquired:nearest tick=33164`**; its shots 33164, 33168, 33172. b4n summoned 20 later: **`SUMMON sentry … target=<b4n>
+directed=false dist=7.953 … reason=switched:nearer tick=33184`**; no `burst_end` at the switch; `SUMMONPROBE … target=<b4n>`.
+`PROBE tag=b4f … customHP=892.000/1000.000 fireTicks=107 dead=false`; `PROBE tag=b4n … customHP=1000.000/1000.000 dead=false`.
+(After the reads, the row's own kills: b4n's next burst began at 33214 = 33164 + 50, then `dropped:dead` and `burst_end
+fired=1/3`.)
+
+**BL5.** `SUMMON sentry … target=<b5a> dist=8.139 … reason=acquired:nearest tick=33298`. b5b summoned, not taken.
+`STAGE saved 20 blocks for the restore, box=4 0 -4 4 3 0`; `Successfully filled 20 block(s)` at W = 33312. **At W + 18:
+`SUMMONPROBE … target=<b5a>`.** **`SUMMON sentry … target=<b5b> directed=false dist=10.112 dropped=sight order_dropped=-
+last_seen=33332 dropped_seen=33310 reason=dropped:sight,acquired:nearest tick=33332`**: dropped_seen = W − 2, **tick −
+dropped_seen = 22**. At W + 28: `SUMMONPROBE … target=<b5b>`. No shot at b5a after W (its last hit, 33312, was the third
+shot of the burst fired before the wall).
+
+**BL6.** `SUMMON sentry … target=<b6n> dist=5.220 … reason=acquired:nearest`. `DRIVE aim … target=<b6f> zombie d=14.866`;
+`DRIVE reload held=blaze_lantern`; **`SUMMON sentry … target=<b6f> directed=true dist=15.724 … reason=switched:directed
+tick=33451`**; at R + 4 and R + 44: **`SUMMONPROBE … dist_him=2.50 within=4.0:true target=<b6f> tier=directed
+directed=<b6f>`**; no `SUMMON sentry` line between them.
+
+**BL7.** `SUMMON sentry … target=<b7> dist=6.874 … reason=acquired:nearest`; before the move `SUMMONPROBE … dist_him=2.50
+within=4.0:true target=<b7>`. `Teleported <him> to 112.500000, 201.000000, -3.500000`. **At M + 1: `SUMMONPROBE …
+at=105.08 202.50 -5.35 dist_him=7.79 within=4.0:false target=<b7>`.** **At M + 30: `SUMMONPROBE … at=110.56 202.50 -3.99
+dist_him=2.50 within=4.0:true target=<b7>`.** No `SUMMON teleport`.
+**NOT AS WRITTEN, THE APPROXIMATE FIGURE:** M + 1's `dist_him` was predicted `≈8.38` (from its spawn point) and read **7.79**;
+the same line's `at=105.08` is 0.58 east of the spawn point's 104.50.
+
+**BL8.** In the row: **0 `SUMMON sentry` lines and 0 `SUMMON shot` lines**; `SUMMONPROBE … target=none`; **`PROBE tag=c8 … cow
+customHP=50.000/50.000 fireTicks=0 dead=false`**.
+
+**BL9.** **10 `ENTITIES SMALL_FIREBALL` lines in the gate, every one `count=0`** (nine at radius 48, BL9's at 64; the text above
+counted "8, and BL9's": BL3 carries two). **Ben's answer, verbatim:** `ASK 1 question="Did a small Blaze stay beside you and fire
+three bolts at a time?" answer="yes"`.
