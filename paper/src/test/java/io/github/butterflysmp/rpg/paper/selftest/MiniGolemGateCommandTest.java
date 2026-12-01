@@ -27,13 +27,17 @@ class MiniGolemGateCommandTest {
 
     static final String GATE = "mini-golem";
     static final List<String> ROWS = List.of("TB3RR", "BL2R", "BL3RA", "BL3RB", "BW1", "MG1", "MG2", "MG4", "MG5", "MG6",
-            "MG7");
-    static final List<String> GOLEM_ROWS = List.of("MG1", "MG4", "MG5", "MG6", "MG7");
-    static final List<String> PRESS_ROWS = List.of("BL2R", "BL3RA", "BL3RB", "BW1", "MG1", "MG4", "MG5", "MG6", "MG7");
+            "MG8", "MG7");
+    static final List<String> GOLEM_ROWS = List.of("MG1", "MG4", "MG5", "MG6", "MG8", "MG7");
+    static final List<String> PRESS_ROWS = List.of("BL2R", "BL3RA", "BL3RB", "BW1", "MG1", "MG4", "MG5", "MG6", "MG8", "MG7");
     static final String AI_THREAT_TAIL = ",\"selftest\"],attributes:[{id:\"minecraft:max_health\",base:200.0},"
             + "{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}],Health:200.0f}";
     static final String AI_TRIGGER_TAIL = ",\"selftest\"],attributes:[{id:\"minecraft:attack_damage\",base:0.0},"
             + "{id:\"minecraft:movement_speed\",base:0.0}]}";
+
+    /** MG8's one hit: a NoAI zombie's mob_attack on HIS GOLEM, by type and within 8 of him (ruling D). */
+    static final String GOLEM_WOUND = "CMD damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1"
+            + " minecraft:mob_attack by @e[tag=k8,limit=1]";
 
     static ScenarioLoader.Loaded loaded() {
         ScenarioLoader.Loaded l = ScenarioLoader.load(path -> MiniGolemGateCommandTest.class.getClassLoader()
@@ -96,6 +100,8 @@ class MiniGolemGateCommandTest {
         List<String> all = all();
         for (int i = 0; i < all.size(); i++) {
             String c = all.get(i);
+            // MG8 (ruling D): the ONE damage command, and its target is his golem by type, never him.
+            if (c.equals(GOLEM_WOUND)) continue;
             assertFalse(c.startsWith("CMD rpg damage") || c.startsWith("CMD kill @s") || c.startsWith("CMD damage "), c);
             if (c.startsWith("CMD summon ")) {
                 assertTrue(c.contains("\"selftest\"]"), c);

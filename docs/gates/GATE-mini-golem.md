@@ -2,8 +2,10 @@
 
 **Status: NOT RUN. NEVER APPROVED: editable until the seat approves it.** The one gate for the Mini Golem Seeds stack (the
 seat's brief of 2026-12-01): #387 `feat/whistle-cooldown-20s`, #388 `feat/sentry-first-shot-eye`, #389
-`feat/summon-vanguard-core`, #390 `feat/mini-golem-seeds`, and this branch, `feat/mini-golem-gate`, all on #386
-`docs/blaze-lantern-merge-notes`. The scenario is `paper/src/main/resources/selftest/GATE-mini-golem.yml`. **Every
+`feat/summon-vanguard-core`, #390 `feat/mini-golem-seeds`, #392 `feat/summon-drops-cleared` (ruling D), #393
+`feat/kinetic-tremors-wielder-hit` (ruling K), and this branch, `feat/mini-golem-gate`, all on #386
+`docs/blaze-lantern-merge-notes`. **Addendum 1 (the seat, 2026-12-01) and addendum 2 (Ben's words) win where they differ:
+MG8 added, MG1's tooltip predicted whole, MG3 ruled OWED, every count restated.** The scenario is `paper/src/main/resources/selftest/GATE-mini-golem.yml`. **Every
 prediction below was written before any boot.** No boot without the seat's approval from origin and Ben's own "ready". The
 queue, the lint, SAFETY's shape, the press pattern and the parse table are held by `MiniGolemGateCommandTest`. Every
 BINDING figure is EXECUTED in `MiniGolemGateArithmeticTest`, on the SHIPPED content and on the scenario's own waits (the
@@ -33,11 +35,13 @@ ASK**, at the end (MG7).
   must target him (TB3RR's two triggers, MG4's and MG5's threats), which keep their AI with **attack 0 and speed 0**: they
   cannot move or hurt him.
 
-**How long it runs (an ESTIMATE, the sum of this scenario's `wait:` steps, 2616 ticks, not a measurement;
-`tr -d '\r' < GATE-mini-golem.yml | awk '/^  - wait:/{s+=$3} END{print s}'`, 2026-12-01):** about two and a quarter
-minutes, plus up to 40 ticks of settle after each of its 8 tagged kills (at most 320), each row's CLEAN and his answer
-(up to 1200). **THE GATE'S TOTAL TICKS: 2616 of waits; at most 2616 + 320 + 1200 = 4136 with every settle and the whole
-answer window** (the CLEANs not counted).
+**How long it runs (an ESTIMATE, the sum of this scenario's `wait:` steps, 2691 ticks, not a measurement;
+`tr -d '\r' < GATE-mini-golem.yml | awk '/^  - wait:/{s+=$3} END{print s}'`, 2026-12-01, after addendum 1's MG8):** about
+two and a quarter minutes, plus up to 40 ticks of settle after each of its **14** kill steps (`grep -c '^  - cmd: "kill '`;
+at most 560), each row's CLEAN and his answer (up to 1200). **THE GATE'S TOTAL TICKS: 2691 of waits; at most 2691 + 560 +
+1200 = 4451 with every settle and the whole answer window** (the CLEANs not counted). *Corrected 2026-12-01: the first
+draft counted "8 tagged kills (at most 320)"; it had 13 kill steps (the setup's five included), so its bound was short by
+200.*
 
 ## THE COORDINATE TABLE
 
@@ -58,6 +62,7 @@ Blaze at its hover point **F + (0, 1.5, −2)**.
 | MG4 | F | m4 (16, 0), AI | within 8 of him | x −28..36, z −28..28 (bolt range 20 from x −8..16) | yes | yes |
 | MG5 | F | m5 (8, 0), AI | to m5: x −8..9, z −8..8 | none (no bolt while charging) | yes | yes |
 | MG6 | F | m6 (6, 3), NoAI | within 8 of him | none (never a target) | yes | yes |
+| MG8 | G (20, 0) | k8 G + (4, 3), NoAI, attack 80 | the golem, within 8 of G: x 12..28, z −8..8; its selector `distance=..8` | none (it dies; the item read: 12 of G, x 8..32, z −12..12) | yes | yes |
 | MG7 | F | m7 (15, 0), NoAI | to m7: x −8..16, z −8..8 | none (charging) | yes | yes |
 
 ### THE REACH (as ruled for GATE-blaze-lantern)
@@ -74,7 +79,9 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
 
 ## SAFETY — 0.000 (S-1 TO S-3), EVERY TERM EXECUTED (`MiniGolemGateArithmeticTest.safety_…`)
 
-- **S-1, no row wounds him** (asserted, `MiniGolemGateCommandTest`): no `rpg damage`, no `damage`, no `kill @s`.
+- **S-1, no row wounds him** (asserted, `MiniGolemGateCommandTest`): no `rpg damage`, no `kill @s`, and no `damage` but
+  MG8's ONE, whose target is his golem by type (`@e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest]`),
+  dealt by k8, a NoAI zombie (it cannot act on him; its attack 80 reaches only the golem, through that command).
 - **Every mob is NoAI, or unarmed and still** (asserted on every `summon`): the four with AI are summoned with
   `attack_damage` 0 and `movement_speed` 0, each targeted in its own summon's tick; **their seeded attack is 0.000**
   (EXECUTED, `MobScaling.attackDamage` on `MeleeSeed.attack(0.0)`); the nearest stands 3 from him, **contact needs 1.428**
@@ -119,77 +126,81 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
   summon(s)`**; the recipes **9** (was 8; `BoltorRecipeTest`); `Mint-on-craft: 42 indexed, 42 claiming, of **65** gear
   definitions` (a recipe never populates the material axis, so 42 and 42 stand; `BootCountLinesTest`). **0** `WARN]:
   [Rpg]`; none of `Refusing`, `Skipping`, `SEVERE`, `Exception`, `declares behaviour:`, `Dev-only accessories not loaded`.
-- **R0d, RECOUNTED:** exactly one **`[Rpg] Selftest: dev server, 692 scenarios across 75 gates [melee-cell, …,
-  blaze-lantern, mini-golem]`**. 75 files, 767 keys (`cat GATE-*.yml | tr -d '\r' | grep -cE '^[A-Za-z0-9_-]+:'`), 75
-  setups, so 692. Control: 755 + this gate's 12 (its setup and 11 rows) = 767. Controls: `681 scenarios` ABSENT, `74
-  gates` ABSENT.
+- **R0d, RECOUNTED:** exactly one **`[Rpg] Selftest: dev server, 693 scenarios across 75 gates [melee-cell, …,
+  blaze-lantern, mini-golem]`**. 75 files, 768 keys (`cat GATE-*.yml | tr -d '\r' | grep -cE '^[A-Za-z0-9_-]+:'`), 75
+  setups, so 693. Control: 755 + this gate's 13 (its setup and 12 rows) = 768. Controls: `681 scenarios` and
+  `692 scenarios` ABSENT, `74 gates` ABSENT.
 - **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
 - **R0f, THE PARSE CHECK:** as GATE-blaze-lantern's R0f, over this gate's table. **The replies are logged BEFORE the
   `[Server] PARSECHECK BEGIN` line**, so the window read is every line from the first reply to END. **PREDICTED:** the
   control row alone fails to parse (`Expected double` … `<--[HERE]`); the player commands reply as refusals of the
   console; the wrapped vanilla lines print nothing.
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (51), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (54), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-mini-golem.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
-s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 51 (37 vanilla, 14 of ours: 12 `/rpg`, and `enchanting`
-and `recipes`, which open our screens; `MiniGolemGateCommandTest` asserts the 51; the rows generated from the same list).
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 54 (40 vanilla, 14 of ours: 12 `/rpg`, and `enchanting`
+and `recipes`, which open our screens; `MiniGolemGateCommandTest` asserts the 54; MG8 added three: its zombie, its
+`damage` and its kill; the rows generated from the same list).
 
 <!-- PARSE-TABLE-BEGIN -->
 | # | the command (verbatim) | the console line |
 |---|---|---|
 | C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
-| 1 | `enchanting` | `enchanting`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 2 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
-| 3 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
-| 4 | `give @s minecraft:carved_pumpkin 1` | `execute if entity @s run give @s minecraft:carved_pumpkin 1` |
-| 5 | `give @s minecraft:iron_ingot 4` | `execute if entity @s run give @s minecraft:iron_ingot 4` |
-| 6 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
-| 7 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
-| 8 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
-| 9 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 10 | `kill @e[tag=b3a,distance=..48]` | `execute if entity @s run kill @e[tag=b3a,distance=..48]` |
-| 11 | `kill @e[tag=b3b,distance=..48]` | `execute if entity @s run kill @e[tag=b3b,distance=..48]` |
-| 12 | `kill @e[tag=m4,distance=..48]` | `execute if entity @s run kill @e[tag=m4,distance=..48]` |
-| 13 | `kill @e[tag=m5,distance=..48]` | `execute if entity @s run kill @e[tag=m5,distance=..48]` |
-| 14 | `kill @e[tag=m6,distance=..48]` | `execute if entity @s run kill @e[tag=m6,distance=..48]` |
-| 15 | `kill @e[tag=m7,distance=..48]` | `execute if entity @s run kill @e[tag=m7,distance=..48]` |
-| 16 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 17 | `kill @e[tag=tq1,distance=..48]` | `execute if entity @s run kill @e[tag=tq1,distance=..48]` |
-| 18 | `kill @e[tag=tq2,distance=..48]` | `execute if entity @s run kill @e[tag=tq2,distance=..48]` |
-| 19 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
-| 20 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 21 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
-| 22 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 23 | `recipes` | `recipes`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 24 | `rpg gearscore set 120` | `rpg gearscore set 120`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 25 | `rpg give blaze_lantern` | `rpg give blaze_lantern`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 26 | `rpg give blink_tome` | `rpg give blink_tome`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 27 | `rpg give bone_whistle` | `rpg give bone_whistle`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 28 | `rpg give mini_golem_seeds` | `rpg give mini_golem_seeds`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 29 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 30 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 31 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 32 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 33 | `rpg playerxp set @s 10 levels` | `rpg playerxp set @s 10 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 34 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 35 | `rpg playerxp set @s 3 levels` | `rpg playerxp set @s 3 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 36 | `summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 37 | `summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
-| 38 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
-| 39 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
-| 40 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 41 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 42 | `summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 43 | `summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
-| 44 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 45 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 46 | `tp @s ~20 ~ ~` | `execute if entity @s run tp @s ~20 ~ ~` |
-| 47 | `tp @s ~20 ~ ~ -90 0` | `execute if entity @s run tp @s ~20 ~ ~ -90 0` |
-| 48 | `weather clear` | `execute if entity @s run weather clear` |
-| 49 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
-| 50 | `xp set @s 25 levels` | `execute if entity @s run xp set @s 25 levels` |
-| 51 | `xp set @s 40 levels` | `execute if entity @s run xp set @s 40 levels` |
+| 1 | `damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k8,limit=1]` | `execute if entity @s run damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k8,limit=1]` |
+| 2 | `enchanting` | `enchanting`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 3 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 4 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 5 | `give @s minecraft:carved_pumpkin 1` | `execute if entity @s run give @s minecraft:carved_pumpkin 1` |
+| 6 | `give @s minecraft:iron_ingot 4` | `execute if entity @s run give @s minecraft:iron_ingot 4` |
+| 7 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 8 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 9 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 10 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 11 | `kill @e[tag=b3a,distance=..48]` | `execute if entity @s run kill @e[tag=b3a,distance=..48]` |
+| 12 | `kill @e[tag=b3b,distance=..48]` | `execute if entity @s run kill @e[tag=b3b,distance=..48]` |
+| 13 | `kill @e[tag=k8,distance=..48]` | `execute if entity @s run kill @e[tag=k8,distance=..48]` |
+| 14 | `kill @e[tag=m4,distance=..48]` | `execute if entity @s run kill @e[tag=m4,distance=..48]` |
+| 15 | `kill @e[tag=m5,distance=..48]` | `execute if entity @s run kill @e[tag=m5,distance=..48]` |
+| 16 | `kill @e[tag=m6,distance=..48]` | `execute if entity @s run kill @e[tag=m6,distance=..48]` |
+| 17 | `kill @e[tag=m7,distance=..48]` | `execute if entity @s run kill @e[tag=m7,distance=..48]` |
+| 18 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 19 | `kill @e[tag=tq1,distance=..48]` | `execute if entity @s run kill @e[tag=tq1,distance=..48]` |
+| 20 | `kill @e[tag=tq2,distance=..48]` | `execute if entity @s run kill @e[tag=tq2,distance=..48]` |
+| 21 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 22 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 23 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 24 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 25 | `recipes` | `recipes`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 26 | `rpg gearscore set 120` | `rpg gearscore set 120`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 27 | `rpg give blaze_lantern` | `rpg give blaze_lantern`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 28 | `rpg give blink_tome` | `rpg give blink_tome`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 29 | `rpg give bone_whistle` | `rpg give bone_whistle`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 30 | `rpg give mini_golem_seeds` | `rpg give mini_golem_seeds`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 31 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 32 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 33 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 34 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 35 | `rpg playerxp set @s 10 levels` | `rpg playerxp set @s 10 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 36 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 37 | `rpg playerxp set @s 3 levels` | `rpg playerxp set @s 3 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 38 | `summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 39 | `summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
+| 40 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 41 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}` |
+| 42 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` |
+| 43 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 44 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 45 | `summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 46 | `summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
+| 47 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 48 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 49 | `tp @s ~20 ~ ~` | `execute if entity @s run tp @s ~20 ~ ~` |
+| 50 | `tp @s ~20 ~ ~ -90 0` | `execute if entity @s run tp @s ~20 ~ ~ -90 0` |
+| 51 | `weather clear` | `execute if entity @s run weather clear` |
+| 52 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
+| 53 | `xp set @s 25 levels` | `execute if entity @s run xp set @s 25 levels` |
+| 54 | `xp set @s 40 levels` | `execute if entity @s run xp set @s 40 levels` |
 <!-- PARSE-TABLE-END -->
 
 ## THE CLOCK
@@ -278,11 +289,17 @@ The writer, READ: `SummonSentryGoal.shoot` logs `SUMMON shot … at=<the bolt's 
 
 ### MG1 — THE ITEM AND THE CAST
 
-1. **`HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`**. Its lore by named lines (the roll at acquisition
-   may add one enchant line: its pools are `unbreaking` and its element's `kinetic_tremors`): first **`"Kinetic"`**, then
-   **`"Gear Score: 120"`**; **`"Raise the Golem  Right-Click"`** and its four description lines; **`"Cooldown: 20.0s | Mana
-   Cost: 45"`**; `"Charge  Left-Click"` and its two lines; the flavor; last **`"Common Summoner Weapon"`** (the golden lore's
-   block).
+1. **`HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`**, its lore WHOLE, in order (the golden lore's
+   block, with the score line the give adds): **`"Kinetic"`**, **`"Gear Score: 120"`**, `""`, **`"Raise the Golem
+   Right-Click"`**, `"Summons a small iron golem: 320 health."`, `"It strikes for 50 and knocks the mob up,"`, `"and fires a
+   bolt of 25 every 3s from afar"`, `"(x gear score / 100). Recast to replace it."`, **`"Cooldown: 20.0s | Mana Cost:
+   45"`**, `""`, **`"Charge  Left-Click"`**, `"Sends your golem at the mob you point at"`, `"(up to 32 blocks)."`, `""`,
+   `"Plant iron, reap a guardian."` (italic), `""`, last **`"Common Summoner Weapon"`**.
+   **WHAT THE ROLL AT ACQUISITION CAN ADD, AFTER RULING K (#393):** its unique slot has NO candidate (`kinetic_tremors`
+   requires a wielder's hit, which the seeds lack); its normal slots offer `unbreaking` alone; no weapon-specific enchant.
+   So **AT MOST ONE extra line can appear, an `Unbreaking` line (I, II or III)**, placed as GATE-blaze-lantern BL1's
+   (the same pool). **It CANNOT carry `Kinetic Tremors`, or any other enchant line.** (EXECUTED: `UniqueSlotContentTest`
+   and `MASTER_POOLS`.)
 2. **The cast at U:** `MANA current=100.000 … tick=U−1`; `COOLDOWN start … key=mini_golem_seeds/right_click base=400 …
    tick=U`; **`SUMMON spawn … weapon=mini_golem_seeds … summon=mini_golem score=120 health=384.000 damage=60.000`**;
    **`MANA current=55.050 … tick=U+1`**: **45 spent** (EXECUTED).
@@ -302,15 +319,17 @@ The Boltor recipe gate's route (READ there): `/recipes` offers what he can craft
    `mini_golem_seeds`**; `HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`, lore as MG1's (its gear score
    as minted, not predicted).
 
-### MG3 — A VANILLA USE IS REFUSED: NOT STAGED (A FINDING; THE SEAT'S TO RULE)
+### MG3 — A VANILLA USE IS REFUSED: NOT STAGED, OWED (RULED: the seat's addendum 1, option (a))
 
-**No verb drives a right click on a block.** READ: `USE` is a synthetic `PlayerInteractEvent RIGHT_CLICK_AIR` (Scenario's
-verb list); a vanilla planting happens in `ServerPlayerGameMode.useItemOn`, which paper-api cannot call without NMS (the
-brief's STOP line). The refusal is UNIT-HELD instead: `MintedSeedsUseTest` (the decisions, and the listener's wiring in
-either hand, the composter by click and hopper, the chicken and parrot through the entity guard's summoner clause) and the
-placement guard every minted weapon already has (`onWeaponPlace`). **Options for the seat:** (a) leave it unit-held;
-(b) a new verb that fires a synthetic `RIGHT_CLICK_BLOCK` and `BlockPlaceEvent` and reads their verdicts (a reading of OUR
-listeners, not of vanilla); (c) one hand row for Ben (the brief allows nothing asked of his hands).
+**NO BOOT HAS READ A VANILLA REFUSAL OF THE SEEDS.** Not this gate's, and none before it: planting, the composter, a
+chicken's food and a parrot's taming are refused only as the unit tests and the source read them.
+
+**Why it is not staged:** no verb drives a right click on a block. READ: `USE` is a synthetic `PlayerInteractEvent
+RIGHT_CLICK_AIR` (Scenario's verb list); a vanilla planting happens in `ServerPlayerGameMode.useItemOn`, which paper-api
+cannot call without NMS. **UNIT-HELD:** `MintedSeedsUseTest` (the decisions; the listener's wiring in either hand; the
+composter by click and by hopper; the chicken and the parrot through the entity guard's summoner clause) and the
+placement guard every minted weapon already has (`onWeaponPlace`). **A block-click driver is OWED TOOLING**, not this
+stack's (the seat, addendum 1).
 
 ### MG4 — SCREEN: A THREAT BEYOND 12 TARGETING HIM
 
@@ -355,6 +374,31 @@ m6 at (6, 3), NoAI (it targets nobody), for 100 ticks after the golem's first 20
 - **No `SUMMON target`, no `SUMMON stance`, no `SUMMON bolt`, no `SUMMON hit` line in the row** (EXECUTED: the guard
   acquires nothing); **`SUMMONPROBE … target=none tier=none`**; **`PROBE tag=m6 … customHP=1000.000/1000.000`**.
 
+### MG8 — A SUMMON'S DEATH DROPS NOTHING (RULING D; Ben: "1. Yes, no item drops"), at G
+
+**THE DEATH IS STAGED BY A HIT, NOT `/kill`, BY THE READ (#392):** vanilla's `LivingEntity.kill` is
+`hurtServer(genericKill)`, cause KILL, which `onSummonDamaged` CANCELS before removing the body (`SUMMON removed …
+cause=killed`): no `EntityDeathEvent` fires and no loot table runs, so a `/kill` row would read `count=0` whatever the
+listener did (a HOLLOW row). A summon's customHP reaching 0 is a REAL vanilla death (`MobDeathSystem`: `setHealth(0)`),
+which runs the iron golem's loot table (3 to 5 iron, 0 to 2 poppies, no player condition).
+
+The writers, READ: `RpgListeners.onSummonDeathDrops` (HIGHEST) writes `SUMMON drops_cleared`; `onSummonBodyDeath`
+(MONITOR) removes it from the store, `SummonRemovals.remove(…, SummonRemoval.DEATH)`, logging `SUMMON removed … cause=death`.
+
+1. The cast at U at G (`tp ~20`); k8 (NoAI, `attack_damage` 80) summoned at U + 20 at G + (4, 3); at U + 22 **`SUMMONPROBE
+   weapon=mini_golem_seeds … alive=true health=384.000/384.000 … entity=iron_golem`** (the control: it lives).
+2. **The one hit at D:** `damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by
+   @e[tag=k8,limit=1]`, priced at k8's seeded attack, **400.000 ≥ 384.000** (EXECUTED, as the wolf's wound of 50 was):
+   **its customHP reaches 0.000.**
+3. **`SUMMON drops_cleared owner=<him> body=<the golem> entity=iron_golem stacks=<1 or 2> xp=<n> tick=D…`**: 1 stack (the
+   iron) or 2 (and the poppies; a count of 0 drops no stack, INFERRED). `xp=` is REPORTED (0 INFERRED: an iron golem has
+   no XP reward and no player hurt it).
+4. **`SUMMON removed owner=<him> weapon=mini_golem_seeds body=<the golem> … cause=death`** (NOT `killed`).
+5. At D + 10: **`SUMMONPROBE none owner=<him> store=0`**; **`ENTITIES ITEM count=0 radius=12`** and **`ENTITIES
+   EXPERIENCE_ORB count=0 radius=12`** (12 of G is x 8..32, z −12..12: wholly inside the pad; EXECUTED). **A SAMPLED
+   CHECK:** it sees an item alive at that tick within 12; the drops_cleared line's `stacks=` is the count of what was there
+   to drop.
+
 ### MG7 — HIS ORDER: A CHARGE BEYOND 12; THE ONE ASK
 
 m7 at (15, 0), NoAI, of MG6's kind (it neither hurt nor targets him). His left click (`aim: m7`, 2 ticks, `reload`).
@@ -369,14 +413,16 @@ m7 at (15, 0), NoAI, of MG6's kind (it neither hurt nor targets him). His left c
 ## WHAT THIS STACK MOVES IN THE FROZEN GATES (restated here; none is edited)
 
 - **GATE-blaze-lantern:** R0c `60 visuals` → **62**, `30 weapons` → **31**, `Loaded 2 summon(s)` → **3**, `of 64 gear
-  definitions` → **65**; R0d `681 scenarios across 74 gates` → **692 across 75**. **BL2 (c)** pressed the whistle 219 ticks
+  definitions` → **65**; R0d `681 scenarios across 74 gates` → **693 across 75**. **BL2 (c)** pressed the whistle 219 ticks
   after its first use, past 200: at 400 it would meet the whistle's own cooldown before the cap (its arithmetic test now
   pins the 200 as booted, a preserved reading). **BL3's first shot from 204.03** is #388's fix: a re-run reads 203.26.
 - **GATE-summoner SM1R** (a second whistle press 202 ticks on) and **GATE-armor-sets AS4** (215): at 400 neither replays as
   written. No test pins them.
 - **GATE-tomes-2:** nothing it reads moved (its R0c is superseded by any later stack's).
-- **The whistle's 20.0 s**, the golden lore (158 renderings), the Chronos table and the tooltip cases (1896) are restated in
-  their tests.
+- **The whistle's 20.0 s**, the golden lore (158 renderings; unmoved by rulings D and K), the Chronos table and the tooltip
+  cases (**1890**: 1896 with the seeds, then −6 by ruling K, kinetic_tremors' 3 levels x 2 scores) are restated in their
+  tests. **Ruling K moves the wooden sword's `Has` pin** (`EnchantQuantityGateTest`: a sword HAS a wielder's hit) and no
+  pool of any shipped gear but the seeds' unique slot.
 
 ## OWED (unit-held, listed, not staged)
 
@@ -386,7 +432,9 @@ m7 at (15, 0), NoAI, of MG6's kind (it neither hurt nor targets him). His left c
   `MiniGolemSeedsContentTest`).
 - **Give-up 32 and teleport-back 24** (the guard's own rules on the golem's numbers: `SummonVanguardTest`).
 - **No souls from a summon's kill; removal on owner death, quit, world change** (kind-blind: `SummonVanguardWiringTest`).
-- **MG3** (above).
+- **MG3, every vanilla use of the seeds** (above): no boot has read one; a block-click driver is owed tooling.
+- **A summon killed by `/kill` drops nothing** (no death follows: `SummonDropsWiringTest`, the READ); **a non-summon's
+  drops untouched** (`SummonDropsTest`). Not staged: MG8 stages the death that runs the loot table.
 
 ## CC'S CALLS (each with its alternative)
 
@@ -402,20 +450,20 @@ m7 at (15, 0), NoAI, of MG6's kind (it neither hurt nor targets him). His left c
 10. **The gate:** the gear score 120; the AI threats at 16 and 8; m7 at 15 (aim's 16 with a block of margin); MG4's binding
     read at M + 150 with an earlier REPORTED one; MG7's 200-tick window.
 
-## OPEN FOR BEN (SEAT PLACEHOLDERS 2026-12-01, two findings and one report)
+## OPEN FOR BEN (SEAT PLACEHOLDERS 2026-12-01), AND THE TWO FINDINGS AS RULED
 
 The leave radius 14, screen distance 6, threat radius 20, bolt range 20, bolt speed 1.2, melee cadence 20, give-up 32,
 teleport back 24, damaged window 100, reach 32; the knock-up 0.4 (vanilla's); the bolt's red dust and its sound; both
-ability names and descriptions and the flavor; the summon's name. **And two findings no ruling covers, and one report, for the seat:**
+ability names and descriptions and the flavor; the summon's name. **And, the seat's addendum 1 (OPEN FOR BEN):** the
+golem's uncracked look (READ: `IronGolem.getCrackiness` reads its vanilla health over its vanilla max, 100; our HP is
+custom, so, INFERRED, it never looks cracked until it dies); the chickens and parrots that follow him while he holds the
+seeds; the tooltip's numbers at score 100.
 
-- **THE GOLEM'S DEATH DROPS IRON.** READ: the `iron_golem` loot table drops 3 to 5 iron ingots and 0 to 2 poppies with no
-  `killed_by_player` condition, and no code of ours clears a summon's drops (only a shot's and a player's). A golem killed
-  by mobs would drop iron for 45 mana. Nothing is built. Proposal: a summon's death drops nothing and no XP, kind-blind.
-- **KINETIC TREMORS CAN ROLL ON THE SEEDS.** Its element's unique pool is `kinetic_tremors` on every kinetic weapon
-  (`UniqueSlotContentTest`); a summoner weapon's hits are its golem's, never an enchant hit (NAME THE QUANTITY, the
-  eligibility half). Nothing is built.
-- **Cracks:** READ, `IronGolem.getCrackiness` reads its vanilla health over its vanilla max (100); our HP is custom, so
-  (INFERRED) it never looks cracked until it dies.
+- **RULING D, THE DROPS (#392, MG8):** a summon's death drops nothing and gives no XP, every kind. **The items are Ben's,
+  verbatim (addendum 2): "1. Yes, no item drops".** **No XP is the SEAT'S ruling, OPEN FOR BEN** (he did not speak to it).
+- **RULING K, KINETIC TREMORS (#393, MG1):** an enchant that acts on the wielder's hit is barred from a weapon whose hits are
+  its summon's. **Ben, verbatim (addendum 2): "2. That's fine for now".** The seeds now roll no unique enchant;
+  `unbreaking` in the normal slots.
 
 ## R0b, RUN BEFORE COMMIT
 

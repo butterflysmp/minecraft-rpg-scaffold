@@ -1,7 +1,8 @@
 # GATE-mini-golem R0b (2026-12-01, feat/mini-golem-gate): the deployed jar carries the whistle at 20 s (#387), S1 and the
 # shared bolt (#388), the vanguard (#389), the Mini Golem Seeds and its golem (#390), and this gate.
-# Prediction: before '--- absent', 14 PRESENT and 0 ABSENT; between '--- absent' and '--- controls', 1 ABSENT and 0
-# PRESENT; after '--- controls', 3 PRESENT and 0 ABSENT. 20 lines (the two separators included).
+# and (addendum 1) ruling D (#392) and ruling K (#393).
+# Prediction: before '--- absent', 19 PRESENT and 0 ABSENT; between '--- absent' and '--- controls', 1 ABSENT and 0
+# PRESENT; after '--- controls', 4 PRESENT and 0 ABSENT. 26 lines (the two separators included).
 # Run: powershell -File <this> [-JarPath <jar>]
 param([string]$JarPath = 'run\plugins\rpg-0.1.0-SNAPSHOT.jar')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -18,6 +19,9 @@ $lantern = Bytes 'content/weapons/blaze_lantern.yml'
 $wolf = Bytes 'content/summons/bone_whistle_wolf.yml'
 $trace = Bytes 'io/github/butterflysmp/rpg/core/summon/SummonTrace.class'
 $lint = Bytes 'io/github/butterflysmp/rpg/paper/selftest/ScenarioLint.class'
+$listeners = Bytes 'io/github/butterflysmp/rpg/paper/listener/RpgListeners.class'
+$tremors = Bytes 'content/enchants/kinetic_tremors.yml'
+$deft = Bytes 'content/enchants/deft_hands.yml'
 Entry 'selftest/GATE-mini-golem.yml'
 ValueLine $ix '  - mini-golem' 'selftest/index.yml'
 Entry 'content/weapons/mini_golem_seeds.yml'
@@ -31,6 +35,11 @@ Has $trace 'SUMMON stance ' 'SummonTrace.class (G4: the stance line)'
 Has $trace 'SUMMON knockup ' 'SummonTrace.class (G6: the knock-up line)'
 ValueLine $whistle '    cooldown_ticks: 400' 'bone_whistle.yml (W1: 20 s)'
 Has $lint 'type=minecraft:iron_golem' 'ScenarioLint.class (the lint knows the golem)'
+Entry 'io/github/butterflysmp/rpg/core/summon/SummonDrops.class'
+Has $trace 'SUMMON drops_cleared ' 'SummonTrace.class (ruling D: the drops-cleared line)'
+Has $listeners 'onSummonDeathDrops' 'RpgListeners.class (ruling D: the one listener)'
+ValueLine $tremors 'requires: wielder_hit' 'kinetic_tremors.yml (ruling K)'
+ValueLine $gate '  - cmd: "damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k8,limit=1]"' 'GATE-mini-golem.yml (MG8: the death by a hit, not /kill)'
 ValueLine $gate '  - ask: "1 1200 Did a small Iron Golem stand between you and a zombie, then run in and knock one into the air?"' 'GATE-mini-golem.yml (the one ask)'
 '--- absent'
 ValueLine $whistle '    cooldown_ticks: 200' 'bone_whistle.yml (the old 10 s is gone)'
@@ -38,4 +47,5 @@ ValueLine $whistle '    cooldown_ticks: 200' 'bone_whistle.yml (the old 10 s is 
 Has $gate "`nMG7:" 'GATE-mini-golem.yml (a line-start needle finds a row that is there)'
 ValueLine $wolf 'entity: wolf' 'bone_whistle_wolf.yml (an anchored needle finds a key that is there)'
 ValueLine $lantern '    cooldown_ticks: 400' 'blaze_lantern.yml (the absent needle''s own form finds a cooldown line that is there)'
+ValueLine $deft 'requires: reload' 'deft_hands.yml (the requires needle''s own form finds a key that is there)'
 $zip.Dispose()

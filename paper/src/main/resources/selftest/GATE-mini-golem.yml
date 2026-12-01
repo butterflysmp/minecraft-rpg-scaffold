@@ -362,6 +362,38 @@ MG6:
   - probe: "m6 16"
   - cmd: "kill @e[tag=m6,distance=..48]"
 
+# MG8 (RULING D; Ben: "1. Yes, no item drops"): A SUMMON'S DEATH DROPS NOTHING. At G, the golem alive; a NoAI zombie with
+# attack_damage 80 hits it ONCE by selector (TH6cR's form): priced 400 >= its 384, so its customHP reaches 0 and it dies a
+# REAL vanilla death (MobDeathSystem), which runs the iron golem's loot table. NOT /kill: a KILL on a summon is cancelled
+# before any death (READ), so it would test nothing. The drops cleared and counted; no item and no orb within 12 of G.
+MG8:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}'
+  - wait: 2
+  - probe_summon: "8"
+  - cmd: "damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k8,limit=1]"
+  - wait: 10
+  - probe_summon: "8"
+  - probe_entities: "item 12"
+  - probe_entities: "experience_orb 12"
+  - cmd: "kill @e[tag=k8,distance=..48]"
+
 # MG7: HIS ORDER (BEN: "7. Yes"). A NoAI zombie of MG6's kind, 15 east (beyond 12; aim reaches 16): his left click on it makes it the
 # golem's directed target, stance charge, and a melee hit lands. Then THE ONE ASK.
 MG7:

@@ -4,11 +4,13 @@ import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.accessory.BlinkCharges;
 import io.github.butterflysmp.rpg.core.mob.MeleeSeed;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
+import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
 import io.github.butterflysmp.rpg.core.mob.MobScaling;
 import io.github.butterflysmp.rpg.core.summon.SummonCap;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonGuard;
+import io.github.butterflysmp.rpg.core.summon.SummonHitPrice;
 import io.github.butterflysmp.rpg.core.summon.SummonSentry;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonVanguard;
@@ -317,6 +319,33 @@ class MiniGolemGateArithmeticTest {
                 Optional.of(new SummonVanguard.Target(m7, new Vec3(15, 0, 0), true)), SummonVanguard.Stance.IDLE,
                 Optional.empty()), "his order: a charge beyond 12");
         assertTrue(15 < 16 - 0.999, "aim's reach 16 with a block of margin (the lint's PROBE_REACH)");
+    }
+
+    // ---- MG8: RULING D ----
+
+    /**
+     * MG8 (ruling D; Ben: "1. Yes, no item drops"): one hit by selector from a NoAI zombie with attack_damage 80, priced as
+     * the wolf's wound was (READ: onSummonDamaged, SummonHitPrice.of(melee=true) = the dealer's seeded attack), on the
+     * golem's 384 with defence 0: its customHP reaches 0, the real death that runs the loot table. Removed as
+     * {@code cause=death} (onSummonBodyDeath), never {@code killed} (that is /kill's, which no death follows).
+     */
+    @Test
+    void mg8_oneHitKillsTheGolem_aRealDeath_insideThePad() {
+        double hit = SummonHitPrice.of(true, MobScaling.attackDamage(MeleeSeed.attack(80.0, List.of()).attack(), false,
+                true, 100), 1.0, null);
+        assertEquals("400.000", f(hit));
+        SummonStore.Summon g = SummonStore.Summon.cast(new UUID(1, 1), "mini_golem_seeds", new UUID(1, 2), golem(), SCORE,
+                "kinetic");
+        CombatantStats stats = new CombatantStats();
+        stats.register(g.body(), g.health(), false);
+        stats.damage(g.body(), hit, UUID.randomUUID(), false);
+        assertEquals("0.000/384.000", f(stats.current(g.body())) + "/" + f(stats.max(g.body())), "one hit: dead");
+        assertEquals("death", io.github.butterflysmp.rpg.core.summon.SummonRemoval.DEATH.token());
+        // At G = (20, 0): the golem's selector (distance ..8) and the item read (12) wholly inside the interior.
+        assertTrue(20 - 12 >= -2 && 20 + 12 <= 45 && 12 <= 13, "x 8..32, z -12..12 inside x -2..45, z -13..13");
+        List<String> st = steps("MG8");
+        assertEquals(10, BlazeLanternGateArithmeticTest.ticksBetween(st, indexOfPrefix(st, "CMD damage "),
+                st.lastIndexOf("PROBE_SUMMON 8")), "read 10 ticks after the hit");
     }
 
     // ---- SAFETY ----
