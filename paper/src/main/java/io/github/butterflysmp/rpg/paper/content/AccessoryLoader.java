@@ -1,6 +1,5 @@
 package io.github.butterflysmp.rpg.paper.content;
 
-import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryNegatives;
 import io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryStat;
@@ -178,6 +177,7 @@ public final class AccessoryLoader {
         }
         try {
             io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.of(top, enchants);
+            io.github.butterflysmp.rpg.paper.accessory.BlinkTerms.of(top, enchants);   // B3: likewise
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("accessory '" + id + "' at every column's top level: " + ex.getMessage());
         }
@@ -310,75 +310,22 @@ public final class AccessoryLoader {
                     + "; it must be true or false");
         }
 
+        refuseBehaviour(id, s);
         return new AccessoryDefinition(id, displayName, rarity, s.getString("material"), slot,
-                accessoryClass, type, modifiers, s.getStringList("flavor"), parseBehaviour(id, s), parseEnchants(id, s),
+                accessoryClass, type, modifiers, s.getStringList("flavor"), parseEnchants(id, s),
                 s.getBoolean("dev_item", false));
     }
 
     /**
-     * The optional {@code behaviour:} block (the seat's H1, 2026-11-26): ONE behaviour, its type and parameters. Absent is
-     * null. A malformed block refuses the file by name, as a bad modifier does. One type since 2026-12-01: {@code blink}
-     * ({@link #parseBlink}). {@code healing_pulse} was deleted when the Healing Tome's Radiant Pulse became an enchant
-     * (the seat's T6), and a file still naming it is refused as an unknown type.
+     * THE `behaviour:` BLOCK IS GONE (the seat's B7, 2026-12-01): after the Healing Tome (T6) and the Blink Tome (B7), every
+     * accessory ability is an ENCHANT, and AccessoryBehaviour was deleted. A file that still writes the block is refused by
+     * name, never read as a block nothing reads. {@code modifiers:} stays (the six dev accessories use it).
      */
-    static AccessoryBehaviour parseBehaviour(String id, ConfigurationSection s) {
-        ConfigurationSection b = s.getConfigurationSection("behaviour");
-        if (b == null) return null;
-        String typeToken = b.getString("type");
-        String type = typeToken == null ? "" : typeToken.trim().toLowerCase(java.util.Locale.ROOT);
-        if (type.equals("blink")) return parseBlink(id, b);
-        throw new IllegalArgumentException("accessory '" + id + "' has unknown behaviour type '" + typeToken
-                + "'; expected blink");
-    }
-
-    /**
-     * {@code type: blink} (the Blink Tome, the seat's K1, 2026-11-26). Every number required; the feedback optional.
-     *
-     * <pre>
-     * behaviour:
-     *   type: blink
-     *   name: "Blink"
-     *   trigger_radius: 5
-     *   range: 16
-     *   clear_radius: 5
-     *   invisibility_ticks: 160
-     *   cooldown_ticks: 1200
-     *   particle: poof              # optional feedback at both ends
-     *   particle_count: 12
-     *   sound: entity.enderman.teleport
-     * </pre>
-     */
-    static AccessoryBehaviour parseBlink(String id, ConfigurationSection b) {
-        String particle = b.getString("particle");
-        if (particle != null && !particle.isBlank() && !isParticle(particle)) {
-            throw new IllegalArgumentException("accessory '" + id + "' blink has unknown particle '" + particle + "'");
+    static void refuseBehaviour(String id, ConfigurationSection s) {
+        if (s.contains("behaviour")) {
+            throw new IllegalArgumentException("accessory '" + id + "' declares behaviour:, removed 2026-12-01: an ability"
+                    + " is now an enchant (declare it under enchants:)");
         }
-        try {
-            return new AccessoryBehaviour.Blink(b.getString("name"), number(id, b, "blink", "trigger_radius"),
-                    number(id, b, "blink", "range"), number(id, b, "blink", "clear_radius"),
-                    wholeTicks(id, b, "invisibility_ticks"), wholeTicks(id, b, "cooldown_ticks"),
-                    particle, b.getInt("particle_count", 0), b.getString("sound"));
-        } catch (IllegalArgumentException ex) {
-            if (ex.getMessage() != null && ex.getMessage().startsWith("accessory '")) throw ex;
-            throw new IllegalArgumentException("accessory '" + id + "': " + ex.getMessage());
-        }
-    }
-
-    /** A tick count must be a whole number: 160.5 ticks is a typo, not a duration. */
-    private static int wholeTicks(String id, ConfigurationSection b, String key) {
-        if (!b.isInt(key)) {
-            throw new IllegalArgumentException("accessory '" + id + "' blink " + key + " is not a whole number of ticks: "
-                    + b.get(key));
-        }
-        return b.getInt(key);
-    }
-
-    private static double number(String id, ConfigurationSection b, String type, String key) {
-        if (!b.isDouble(key) && !b.isInt(key)) {
-            throw new IllegalArgumentException("accessory '" + id + "' " + type + " " + key + " is not a number: "
-                    + b.get(key));
-        }
-        return b.getDouble(key);
     }
 
     /** A Bukkit particle by its name, as {@code MobLoader} resolves one. */

@@ -126,7 +126,7 @@ class RadiantPulseTest {
         assertEquals(EnchantEffect.RADIANT_PULSE, EnchantEffect.REFUND.modifies());
         assertEquals(Term.SELF_HEAL, EnchantEffect.REFUND.modifierTerm());
         List<EnchantEffect> modifiers = new ArrayList<>();
-        for (EnchantEffect e : EnchantEffect.values()) if (e.modifies() != null) modifiers.add(e);
+        for (EnchantEffect e : EnchantEffect.values()) if (e.modifies() == EnchantEffect.RADIANT_PULSE) modifiers.add(e);
         assertEquals(List.of(EnchantEffect.PULSAR, EnchantEffect.OVERFLOW, EnchantEffect.REFUND), modifiers,
                 "exactly three modifiers, all of Radiant Pulse");
         for (EnchantEffect e : modifiers) {

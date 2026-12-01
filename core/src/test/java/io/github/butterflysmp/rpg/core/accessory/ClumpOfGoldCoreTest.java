@@ -28,7 +28,8 @@ class ClumpOfGoldCoreTest {
         for (EnchantEffect e : EnchantEffect.values()) if (e.accessoryBehaviour()) behaviours.add(e);
         // 2026-12-01 (the seat's T1 and T2): the Healing Tome's four join One of Us, Radiant Pulse and its three modifiers.
         assertEquals(EnumSet.of(EnchantEffect.ONE_OF_US, EnchantEffect.RADIANT_PULSE, EnchantEffect.PULSAR,
-                EnchantEffect.OVERFLOW, EnchantEffect.REFUND), behaviours);
+                EnchantEffect.OVERFLOW, EnchantEffect.REFUND, EnchantEffect.BLINK, EnchantEffect.MIRAGE, EnchantEffect.BLINK_RANGE),
+                behaviours, "and (B1) Blink and its two modifiers");
         assertNull(EnchantEffect.ONE_OF_US.wearerStat(), "a behaviour, not a stat");
         assertTrue(EnchantEffect.ONE_OF_US.onAccessory());
         assertFalse(EnchantEffect.DEFENSE.onAccessory(), "control: a non-stat, non-behaviour effect stays refused");
@@ -44,7 +45,7 @@ class ClumpOfGoldCoreTest {
     @Test
     void g4_theClumpsShape_rawGold_universal_threeColumns_onlyTheFirstStarts() {
         AccessoryDefinition c = new AccessoryDefinition("clump_of_gold", "Clump of Gold", Rarity.COMMON, "raw_gold",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of(), null, CLUMP);
+                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of(), CLUMP);
         assertEquals("raw_gold", c.material());
         EnchantState minted = GuaranteedEnchant.minted(c.enchants());
         assertEquals(1, minted.activeLevel("one_of_us"));

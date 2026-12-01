@@ -198,7 +198,7 @@ public final class Accessories {
                 behaviours.merge(def.effect(), bl, Math::max);
                 behaviourIds.putIfAbsent(e.enchantId(), bl);
                 // T8 (2026-12-01): Radiant Pulse's line carries the numbers ALL this item's levels give; a modifier's, its own.
-                List<String> pulseLines = RadiantPulseTerms.itemLines(def, bl, itemLevels, enchants::find);
+                List<String> pulseLines = AccessoryEnchantLines.itemLines(def, bl, itemLevels, enchants::find);
                 List<String> p = new ArrayList<>();
                 p.add(EnchantLoreLines.label(def.displayName(), bl, def.maxLevel()));
                 if (pulseLines.isEmpty()) {

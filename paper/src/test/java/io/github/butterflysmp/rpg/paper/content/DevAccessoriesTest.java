@@ -231,7 +231,7 @@ class DevAccessoriesTest {
             assertEquals(TextDecoration.State.FALSE, last.decoration(TextDecoration.ITALIC), id + ": not italic");
             AccessoryDefinition unmarked = new AccessoryDefinition(marked.id(), marked.displayName(), marked.rarity(),
                     marked.material(), marked.slot(), marked.accessoryClass(), marked.type(), marked.modifiers(),
-                    marked.flavor(), marked.behaviour(), marked.enchants(), false);
+                    marked.flavor(), marked.enchants(), false);
             assertEquals(AccessoryLore.build(unmarked), lore.subList(0, lore.size() - 1),
                     id + ": everything above the new line is the unmarked tooltip, byte for byte");
         }

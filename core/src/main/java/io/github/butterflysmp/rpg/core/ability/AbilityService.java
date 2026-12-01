@@ -67,6 +67,25 @@ public final class AbilityService {
     }
 
     /**
+     * THE BLINK'S B4 (the seat, 2026-12-01): told of EVERY cast this service ACCEPTS, a weapon trigger or a stone's cast,
+     * active or ultimate, and a recast's follow-up through {@link #castUnchecked}; never of a refused one (on cooldown,
+     * no mana, no souls, locked, unknown). Called on the caster's own thread after the cooldown and the cost are taken,
+     * before the {@code Success} is returned. The paper side ends a blinked state from it when the cast's
+     * {@code CastSpec.endsBlink()}: the ONE place a cast ends the invisibility.
+     */
+    @FunctionalInterface
+    public interface CastAccepted {
+        void accepted(java.util.UUID caster, AbilityDefinition ability);
+    }
+
+    private volatile CastAccepted castAccepted = (caster, ability) -> { };
+
+    /** Bind the B4 listener (once, at enable). */
+    public void onCastAccepted(CastAccepted listener) {
+        this.castAccepted = listener == null ? (caster, ability) -> { } : listener;
+    }
+
+    /**
      * A sealed interface lists exactly which types may implement it, so a switch
      * over a CastResult is checked for exhaustiveness by the compiler.
      */
@@ -252,6 +271,7 @@ public final class AbilityService {
     public CastResult castUnchecked(CombatantSnapshot caster, String abilityId, Aim aim) {
         AbilityDefinition def = registry.find(abilityId).orElse(null);
         if (def == null) return new CastResult.UnknownAbility(abilityId);
+        castAccepted.accepted(caster.id(), def);   // B4: a stone's recast follow-up is an accepted cast too
         return new CastResult.Success(def, caster, aim, false);
     }
 
@@ -331,6 +351,7 @@ public final class AbilityService {
         // hop onto the region thread.
         cooldowns.trigger(caster.id(), id, start.ticks());
         cooldownStarts.started(caster.id(), id, start);
+        castAccepted.accepted(caster.id(), def);   // B4: after every gate, before the Success leaves
         return new CastResult.Success(def, caster, aim, weaponTrigger, consumed);
     }
 

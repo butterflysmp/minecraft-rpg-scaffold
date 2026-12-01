@@ -1,7 +1,6 @@
 package io.github.butterflysmp.rpg.paper.selftest;
 
 import io.github.butterflysmp.rpg.core.Vec3;
-import io.github.butterflysmp.rpg.core.accessory.AccessoryBehaviour;
 import io.github.butterflysmp.rpg.core.accessory.Blinks;
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BlinkPadLandingTest {
 
-    static final AccessoryBehaviour.Blink BLINK = new AccessoryBehaviour.Blink("Blink", 5, 16, 5, 160, 1200, "poof", 12,
-            "entity.enderman.teleport");
+    static final io.github.butterflysmp.rpg.core.accessory.Blinks.Terms BLINK =
+            new io.github.butterflysmp.rpg.core.accessory.Blinks.Terms(5, 16, 5, 160, 1200, 1);   // the frozen gate's numbers
 
     /** His feet at a blink row's stand point. */
     static final Vec3 FROM = new Vec3(20.5, 1, 0.5);

@@ -78,7 +78,6 @@ class ManaNecklaceContentTest {
         assertEquals(AccessorySlotKind.UNIVERSAL, n.slot(), "Ben: \"6. Any class\"");
         assertNull(n.accessoryClass());
         assertEquals(Map.of(), n.modifiers(), "Ben: \"3. The enchants are the only thing right now\"");
-        assertNull(n.behaviour());
         // M8 (the seat, 2026-11-30): Mana Battery joins, locked, in column 2 (Ben: "First Column Mana Bank, second Mana
         // Battery"; "only the first column enchant starts"). It was Mana Bank alone until then.
         assertEquals(List.of(new AccessoryEnchant("mana_bank", 1), new AccessoryEnchant("mana_battery", 0)), n.enchants(),

@@ -50,8 +50,8 @@ class SelfTestBlinkStagingTest {
         String r = source("SelfTestRun.java");
         assertEquals(2, count(r, "attacks().attacked(player, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);"),
                 "the CLEAN and the run's end");
-        assertEquals(2, count(r, "cooldowns().reset(player.getUniqueId(), io.github.butterflysmp.rpg.paper.accessory.BlinkTomes.COOLDOWN_KEY);"),
-                "each resets the blink's cooldown key, and only it");
+        assertEquals(0, count(r, "BlinkTomes.COOLDOWN_KEY"),
+                "B2 (2026-12-01): no cooldown key to reset; the CLEARED above drops his charges (BlinkTomes.attacked)");
         assertTrue(r.contains("+ \" drum=\" + drum + \" blink=\" + (blink ? \"ended\" : \"none\")"), "the CLEAN line's field (then world=, P1)");
         assertTrue(r.contains("restored += \" blink=\" + (blinkLive ? \"ended\" : \"none\");"), "the RESTORED line's field");
     }

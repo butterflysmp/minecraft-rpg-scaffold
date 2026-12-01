@@ -84,6 +84,26 @@ public final class AccessoryItems {
         return fresh;
     }
 
+    /**
+     * F1b (the seat, 2026-12-01): AN EQUIPPED ACCESSORY IS RE-MINTED AT THE READ. The ONE function every place an equipped
+     * accessory's stored item leaves the store toward his eyes or his inventory passes through (READ, the only two:
+     * {@code EquipmentMenu}'s render, which the selftest's SCREEN dump reads, and its unequip, to the cursor or by
+     * shift-click to the inventory): the stored text decoded, then re-minted by {@link #remint} against the definition
+     * loaded now (the honoured state, M5's read, and the current lore). Empty when the text does not decode. A decoded item
+     * whose id has no definition is returned exactly as decoded (as {@code GearRefresher} leaves a dangling id).
+     *
+     * <p><b>Nothing is written.</b> The stored text stays as it is until the store is next written for its own reasons (an
+     * equip, an unequip, a purchase), when the re-minted item is what gets written; {@code AccessoryService.write} is never
+     * called to fix lore. What contributes while worn never read the lore: it is {@code Accessories.decode}'s honoured read.
+     */
+    public static Optional<ItemStack> fromStore(String stored, AdapterContext adapters) {
+        Optional<ItemStack> decoded = io.github.butterflysmp.rpg.paper.vault.VaultCodec.decode(stored);
+        if (decoded.isEmpty()) return decoded;
+        Optional<AccessoryDefinition> def = accessoryId(decoded.get(), adapters.keys())
+                .flatMap(id -> adapters.accessories().registry().find(id));
+        return def.isEmpty() ? decoded : Optional.of(remint(decoded.get(), def.get(), adapters));
+    }
+
     /** The state an enchantable accessory's item is honoured at: {@link GuaranteedEnchant#read}, each slot under its cap. */
     public static EnchantState honoured(List<AccessoryEnchant> declared, EnchantState stored, AdapterContext adapters) {
         return honoured(declared, stored, adapters.enchants());

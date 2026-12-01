@@ -8,6 +8,16 @@ import java.util.List;
 public sealed interface CastSpec {
 
     /**
+     * THE BLINK'S B4 (the seat, 2026-12-01; Ben: "Casting a spell does, a summon whistle does not"): does an ACCEPTED cast of
+     * this shape end a blinked state? A declared property of the cast type, never a weapon's class or id: every shape says
+     * yes except the two a summon whistle presses, {@link Summon} and {@link DirectSummon}. Read at the one accept path
+     * ({@code AbilityService}'s cast-accepted listener).
+     */
+    default boolean endsBlink() {
+        return true;
+    }
+
+    /**
      * DEVOUR THE WEAKER (Hunger, the seat's U4, 2026-11-29). BEN: "Gain 1 soul for every mob with less max health than the
      * caster in a 8 block range. Those mobs lose 50% of their current health"; then "Make it half of their max health so
      * it can only be done twice".
@@ -244,6 +254,11 @@ public sealed interface CastSpec {
      * arm for it throws, so a summon cast that reaches the engine is a wiring defect, named.
      */
     record Summon(String summonId) implements CastSpec {
+        /** A summon whistle does not end a blink (Ben). */
+        @Override public boolean endsBlink() {
+            return false;
+        }
+
         public Summon {
             if (summonId == null || summonId.isBlank()) {
                 throw new IllegalArgumentException("a summon cast must name its summon ('summon: <id>')");
@@ -258,6 +273,11 @@ public sealed interface CastSpec {
      * never runs one: the summon service picks before the cast is charged.
      */
     record DirectSummon(double reach) implements CastSpec {
+        /** The whistle's left click, likewise. */
+        @Override public boolean endsBlink() {
+            return false;
+        }
+
         public DirectSummon {
             if (!(reach > 0 && Double.isFinite(reach))) {
                 throw new IllegalArgumentException("a direct_summon's reach must be more than 0 blocks, was " + reach);

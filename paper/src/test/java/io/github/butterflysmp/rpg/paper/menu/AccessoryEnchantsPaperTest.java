@@ -176,7 +176,7 @@ class AccessoryEnchantsPaperTest {
 
     private static AccessoryDefinition necklace() {
         return new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "echo_shard",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of("probe flavour"), null,
+                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of("probe flavour"),
                 List.of(new AccessoryEnchant("mana_bank", 1)));
     }
 

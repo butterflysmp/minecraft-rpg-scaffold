@@ -129,6 +129,8 @@ public final class BehaviourHits {
                 case EnchantBehaviour.ClusterBombs ignored -> { }
                 // Radiant Pulse is an ACCESSORY behaviour (TomePulses' clock), never on a weapon, never a hit.
                 case EnchantBehaviour.RadiantPulse ignored -> { }
+                // Blink is an ACCESSORY behaviour too (BlinkTomes' clock), never on a weapon, never a hit.
+                case EnchantBehaviour.Blink ignored -> { }
             }
         }
     }

@@ -1,0 +1,13 @@
+# MIRAGE: the Blink Tome's second column, a MODIFIER of Blink (the seat's B1, 2026-12-01).
+#
+# BEN, 2026-12-01: "Column 2: Mirage - Increases invisibility time by 2s/4s/6s".
+#
+# Ticks ADDED to Blink's invisibility_ticks (120): 160 / 200 / 240. It does nothing by itself, and an accessory that
+# declares it without blink is refused by name (EnchantEffect.modifies; AccessoryLoader).
+display_name: "Mirage"
+# SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: phantom_membrane
+max_level: 3
+effect: mirage
+class: accessory
+value_by_level: [40, 80, 120]   # ticks: 2s / 4s / 6s

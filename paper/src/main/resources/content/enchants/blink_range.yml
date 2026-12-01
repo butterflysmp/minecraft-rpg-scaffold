@@ -1,0 +1,16 @@
+# DISPLACEMENT (id blink_range): the Blink Tome's third column, a MODIFIER of Blink (the seat's B1 and its amendment,
+# 2026-12-01).
+#
+# BEN, 2026-12-01: "Column 3: I don't have a name yet, any suggestions, Increases the range of Blink by 4/8/12 blocks";
+# then, offered Farstride, Long Step, Slipstream, Displacement and Vanishing Point: "Use Displacement instead". The id is
+# blink_range ON PURPOSE (the seat): neutral, and not renamed to match the display name.
+#
+# Blocks ADDED to Blink's range (16): 20 / 24 / 28. The search stays bounded (12,265 spots at 28, BlinksTest.b3_*). It does
+# nothing by itself, and an accessory that declares it without blink is refused by name.
+display_name: "Displacement"
+# SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: chorus_fruit
+max_level: 3
+effect: blink_range
+class: accessory
+value_by_level: [4, 8, 12]   # blocks

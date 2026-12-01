@@ -805,8 +805,9 @@ public final class RpgPlugin extends JavaPlugin {
         // state is the engine's (adapters.blinked()), and it is the guard every target choice asks and the sink every attack
         // tells. Traced under /rpg mobtrace. The random source is the server's own, unseeded.
         io.github.butterflysmp.rpg.paper.accessory.BlinkTomes blinkTomes = new io.github.butterflysmp.rpg.paper.accessory.BlinkTomes(
-                scheduler, adapters.keys(), adapters.blinked(), cooldowns, getLogger(), adapters.mobTrace(),
-                Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor, new java.util.SplittableRandom());
+                scheduler, adapters.keys(), adapters.blinked(), id -> this.adapters.enchants().find(id), getLogger(),
+                adapters.mobTrace(), Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor,
+                new java.util.SplittableRandom());
         this.healthSystem.bindBlinkTomes(blinkTomes);
 
         // SOULS (the seat's brief, 2026-11-28): the live value in the pool, stored in his profile; the loop converges
@@ -827,6 +828,15 @@ public final class RpgPlugin extends JavaPlugin {
         this.healthSystem.bindOneOfUs(oneOfUs);
         adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs));
         adapters.attacks().bind(blinkTomes);
+        // B4 (the seat, 2026-12-01): THE ONE PLACE A CAST ENDS THE INVISIBILITY: every cast the ability service ACCEPTS (a
+        // weapon trigger or a stone, active or ultimate, a recast's follow-up), unless its cast type declares it does not (the
+        // summon whistle's two, CastSpec.endsBlink). A refused cast is never told. On the caster's own thread; a mob's cast
+        // finds no player and does nothing.
+        this.abilityService.onCastAccepted((caster, ability) -> {
+            if (!ability.cast().endsBlink()) return;
+            org.bukkit.entity.Player who = Bukkit.getPlayer(caster);
+            if (who != null) adapters.attacks().attacked(who, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CAST);
+        });
         // AN ABILITY HIT'S PROVOCATION (the seat's P1 to P3): MobTargets.set tells it; the listeners and onDisable apply its
         // pending clears. Traced under /rpg mobtrace.
         this.abilityAnger = new io.github.butterflysmp.rpg.paper.adapter.AbilityAnger(scheduler, adapters.keys(), getLogger(),
