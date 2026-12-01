@@ -59,7 +59,7 @@ public final class Accessories {
      */
     private record Decoded(PlayerAccessories from, List<AccessoryDefinition> worn,
                            List<Map<AccessoryStat, Double>> enchantStats, List<List<List<String>>> enchantParts,
-                           List<Map<EnchantEffect, Integer>> enchantBehaviours) {}
+                           List<Map<EnchantEffect, Integer>> enchantBehaviours, List<Map<String, Integer>> enchantIds) {}
 
     /**
      * What one worn enchantable accessory grants: per accessory stat, the summed value of its active enchants for that
@@ -68,11 +68,17 @@ public final class Accessories {
      * One of Us). A locked enchant grants nothing and has no line.
      */
     public record WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts,
-                               Map<EnchantEffect, Integer> behaviours) {
+                               Map<EnchantEffect, Integer> behaviours, Map<String, Integer> behaviourIds) {
 
         /** Every caller before accessory-behaviour enchants: none. */
         public WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts) {
             this(stats, sheetParts, Map.of());
+        }
+
+        /** Every caller before T2 (2026-12-01): no levels by id. */
+        public WornEnchants(Map<AccessoryStat, Double> stats, List<List<String>> sheetParts,
+                            Map<EnchantEffect, Integer> behaviours) {
+            this(stats, sheetParts, behaviours, Map.of());
         }
     }
 
@@ -131,7 +137,8 @@ public final class Accessories {
      */
     public AccessoryContributions contributions(UUID playerId, String profileClass) {
         return memo(playerId)
-                .map(d -> AccessoryContributions.of(d.worn(), profileClass, d.enchantStats(), d.enchantBehaviours()))
+                .map(d -> AccessoryContributions.of(d.worn(), profileClass, d.enchantStats(), d.enchantBehaviours(),
+                        d.enchantIds()))
                 .orElse(AccessoryContributions.NONE);
     }
 
@@ -145,6 +152,7 @@ public final class Accessories {
         List<Map<AccessoryStat, Double>> stats = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
         List<List<List<String>>> parts = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, List.of()));
         List<Map<EnchantEffect, Integer>> behaviourLevels = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
+        List<Map<String, Integer>> behaviourIds = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             Optional<ItemStack> item = stored.item(slot).flatMap(VaultCodec::decode);
             Optional<AccessoryDefinition> def = item.flatMap(i -> AccessoryItems.accessoryId(i, keys)).flatMap(registry::find);
@@ -155,9 +163,11 @@ public final class Accessories {
             stats.set(slot, worn.stats());
             parts.set(slot, worn.sheetParts());
             behaviourLevels.set(slot, worn.behaviours());
+            behaviourIds.set(slot, worn.behaviourIds());
         }
         return new Decoded(stored, Collections.unmodifiableList(slots), Collections.unmodifiableList(stats),
-                Collections.unmodifiableList(parts), Collections.unmodifiableList(behaviourLevels));
+                Collections.unmodifiableList(parts), Collections.unmodifiableList(behaviourLevels),
+                Collections.unmodifiableList(behaviourIds));
     }
 
     /**
@@ -175,6 +185,8 @@ public final class Accessories {
         Map<AccessoryStat, Double> stats = new java.util.EnumMap<>(AccessoryStat.class);
         List<List<String>> parts = new ArrayList<>();
         Map<EnchantEffect, Integer> behaviours = new java.util.EnumMap<>(EnchantEffect.class);
+        Map<String, Integer> behaviourIds = new java.util.LinkedHashMap<>();
+        Map<String, Integer> itemLevels = RadiantPulseTerms.levels(state);
         for (AccessoryEnchant e : declared) {
             EnchantDefinition def = enchants.find(e.enchantId()).orElse(null);
             if (def == null || !def.effect().onAccessory()) continue;
@@ -184,8 +196,17 @@ public final class Accessories {
                 int bl = state.activeLevel(e.enchantId());
                 if (bl < 1) continue;
                 behaviours.merge(def.effect(), bl, Math::max);
-                parts.add(List.of(EnchantLoreLines.label(def.displayName(), bl, def.maxLevel()),
-                        io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(def, bl, def.gearClass())));
+                behaviourIds.putIfAbsent(e.enchantId(), bl);
+                // T8 (2026-12-01): Radiant Pulse's line carries the numbers ALL this item's levels give; a modifier's, its own.
+                List<String> pulseLines = RadiantPulseTerms.itemLines(def, bl, itemLevels, enchants::find);
+                List<String> p = new ArrayList<>();
+                p.add(EnchantLoreLines.label(def.displayName(), bl, def.maxLevel()));
+                if (pulseLines.isEmpty()) {
+                    p.add(io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(def, bl, def.gearClass()));
+                } else {
+                    p.addAll(pulseLines);
+                }
+                parts.add(List.copyOf(p));
                 continue;
             }
             AccessoryStat stat = def.effect().wearerStat();
@@ -202,6 +223,7 @@ public final class Accessories {
             if (value != 0.0) p.add(AccessoryLoreLines.modifier(stat, value, ""));
             parts.add(List.copyOf(p));
         }
-        return new WornEnchants(Collections.unmodifiableMap(stats), List.copyOf(parts), Collections.unmodifiableMap(behaviours));
+        return new WornEnchants(Collections.unmodifiableMap(stats), List.copyOf(parts), Collections.unmodifiableMap(behaviours),
+                Collections.unmodifiableMap(behaviourIds));
     }
 }

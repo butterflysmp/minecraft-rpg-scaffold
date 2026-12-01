@@ -334,6 +334,12 @@ public final class EnchantEffectLine {
             // (class: accessory, read on its own class by AccessoryTable.lineClass), so it has no "inert" arm. WORDING:
             // SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
             case ONE_OF_US -> io.github.butterflysmp.rpg.core.accessory.OneOfUs.effectLine(level);
+            // RADIANT PULSE and its three modifiers (the seat's T8, 2026-12-01): a cell shows the enchant ALONE at the level
+            // (the item's tooltip composes them, RadiantPulseTerms.itemLines). Accessory-only, so no "inert" arm. WORDING:
+            // SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+            case RADIANT_PULSE -> io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.aloneLine(definition, level);
+            case PULSAR, OVERFLOW, REFUND ->
+                    io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.modifierLine(definition, level);
             // MANA BURN (F3): the level's percent, as authored. WORDING: SEAT PLACEHOLDER 2026-11-24, OPEN FOR BEN.
             case SCORCH_BOOST -> {
                 if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ScorchBoost b)) {

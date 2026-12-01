@@ -40,15 +40,15 @@ final class AccessoryFixtures {
                 AccessoryStat.CRIT_CHANCE, -0.03));
     }
 
-    /** The Healing Tome as shipped (healing_tome.yml): no modifiers, one Radiant Pulse. */
-    static AccessoryBehaviour.HealingPulse radiantPulse() {
-        return new AccessoryBehaviour.HealingPulse("Radiant Pulse", 1.0, 80, 8.0, AccessoryBehaviour.Targets.PLAYERS,
-                "happy_villager", 6, "heart", "block.amethyst_block.chime");
-    }
-
+    /**
+     * The Healing Tome as shipped since 2026-12-01 (healing_tome.yml, the seat's T6): no modifiers, no behaviour block, and
+     * four enchants in column order, Radiant Pulse ACTIVE at I and three LOCKED.
+     */
     static AccessoryDefinition healingTome() {
         return new AccessoryDefinition("healing_tome", "Healing Tome", Rarity.RARE, "book", AccessorySlotKind.CLASS,
-                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), radiantPulse());
+                WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), null, List.of(
+                        new AccessoryEnchant("radiant_pulse", 1), new AccessoryEnchant("pulsar", 0),
+                        new AccessoryEnchant("overflow", 0), new AccessoryEnchant("refund", 0)));
     }
 
     /** The Blink Tome's Blink as shipped (blink_tome.yml). */

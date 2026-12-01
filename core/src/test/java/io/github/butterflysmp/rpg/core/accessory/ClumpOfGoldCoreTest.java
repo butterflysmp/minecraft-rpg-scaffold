@@ -26,7 +26,9 @@ class ClumpOfGoldCoreTest {
     void g1_exactlyOneOfUsIsAnAccessoryBehaviour_aDeclaredPropertyOfTheEffect() {
         EnumSet<EnchantEffect> behaviours = EnumSet.noneOf(EnchantEffect.class);
         for (EnchantEffect e : EnchantEffect.values()) if (e.accessoryBehaviour()) behaviours.add(e);
-        assertEquals(EnumSet.of(EnchantEffect.ONE_OF_US), behaviours);
+        // 2026-12-01 (the seat's T1 and T2): the Healing Tome's four join One of Us, Radiant Pulse and its three modifiers.
+        assertEquals(EnumSet.of(EnchantEffect.ONE_OF_US, EnchantEffect.RADIANT_PULSE, EnchantEffect.PULSAR,
+                EnchantEffect.OVERFLOW, EnchantEffect.REFUND), behaviours);
         assertNull(EnchantEffect.ONE_OF_US.wearerStat(), "a behaviour, not a stat");
         assertTrue(EnchantEffect.ONE_OF_US.onAccessory());
         assertFalse(EnchantEffect.DEFENSE.onAccessory(), "control: a non-stat, non-behaviour effect stays refused");

@@ -1,0 +1,14 @@
+# REFUND: the Healing Tome's fourth column, a MODIFIER of Radiant Pulse (the seat's T1 and T2, 2026-12-01).
+#
+# BEN, 2026-12-01: "Refund - Self Heals for an extra 5/10/15 every pulse".
+#
+# HP added to the WEARER'S heal only, never another player's or a summon's. Like every heal of the pulse it lands only when
+# he is hurt and never past his max. It does nothing by itself, and an accessory that declares it without radiant_pulse
+# is refused by name.
+display_name: "Refund"
+# SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: glow_berries
+max_level: 3
+effect: refund
+class: accessory
+value_by_level: [5, 10, 15]   # HP

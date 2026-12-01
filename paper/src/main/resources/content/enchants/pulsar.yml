@@ -1,0 +1,14 @@
+# PULSAR: the Healing Tome's second column, a MODIFIER of Radiant Pulse (the seat's T1 and T2, 2026-12-01).
+#
+# BEN, 2026-12-01: "Pulsar - Decreases the cooldown of Radiant Pulse by 1s/2s/3s".
+#
+# Ticks taken OFF Radiant Pulse's interval_ticks (240): 220 / 200 / 180. It does nothing by itself, and an accessory that
+# declares it without radiant_pulse is refused by name (EnchantEffect.modifies; AccessoryLoader). A changed interval
+# applies from the pulse after the one already due (TomePulses). Chronos does not touch it.
+display_name: "Pulsar"
+# SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: recovery_compass
+max_level: 3
+effect: pulsar
+class: accessory
+value_by_level: [20, 40, 60]   # ticks: 1s / 2s / 3s

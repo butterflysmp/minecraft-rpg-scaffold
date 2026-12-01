@@ -13,7 +13,7 @@ import java.util.List;
 public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, EnchantBehaviour.Airburst,
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
-        EnchantBehaviour.DrummingBeat {
+        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse {
 
     /**
      * {@code effect: drumming_beat} (Drumming Beat, the Bone Club's; the seat's M3 to M8, 2026-11-26). Ben: "every
@@ -407,6 +407,33 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
             }
         }
         return List.copyOf(values);
+    }
+
+    /**
+     * {@code effect: radiant_pulse}'s block (the seat's T1, 2026-12-01): the named fields beside its value_by_level (the
+     * heal). {@code radius} in blocks, feet to feet (Ben: "8 Block Radius"); {@code intervalTicks} the pulse's interval
+     * before Pulsar (Ben: "every 12s", 240). The look on each body actually healed, as the tome's behaviour block declared
+     * it before 2026-12-01: {@code particle} x {@code particleCount}, a {@code heartParticle} once, and a {@code sound} to a
+     * healed player (H9, SEAT PLACEHOLDER 2026-11-26). Each look field may be null for none. No per-level list: it has no
+     * levels of its own, so any max_level fits it.
+     */
+    record RadiantPulse(double radius, int intervalTicks, String particle, int particleCount, String heartParticle,
+                        String sound) implements EnchantBehaviour {
+        public RadiantPulse {
+            if (!(radius > 0) || Double.isInfinite(radius)) {
+                throw new IllegalArgumentException("radiant_pulse radius must be above 0, was " + radius);
+            }
+            if (intervalTicks < 1) {
+                throw new IllegalArgumentException("radiant_pulse interval_ticks must be 1 or more, was " + intervalTicks);
+            }
+            if (particle != null && particle.isBlank()) particle = null;
+            if (heartParticle != null && heartParticle.isBlank()) heartParticle = null;
+            if (sound != null && sound.isBlank()) sound = null;
+            if (particle != null && particleCount < 1) {
+                throw new IllegalArgumentException("radiant_pulse particle_count must be 1 or more with a particle, was "
+                        + particleCount);
+            }
+        }
     }
 
     private static int clamp(int level, int levels) {

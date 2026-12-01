@@ -119,6 +119,8 @@ public final class BehaviourBlocks {
             case EnchantBehaviour.DrummingBeat ignored -> Optional.empty(); // Drumming Beat: a streak of charged hits (M9)
             case EnchantBehaviour.Shockwave ignored -> Optional.empty();    // Kinetic Tremors: three hits in a window
             case EnchantBehaviour.ScorchBoost ignored -> Optional.empty();  // Mana Burn: a scorch the hit applies
+            // Radiant Pulse sits on an accessory only (class: accessory), never on a weapon: no ability of its to rewrite.
+            case EnchantBehaviour.RadiantPulse ignored -> Optional.empty();
         };
     }
 

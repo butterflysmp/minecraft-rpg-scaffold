@@ -69,6 +69,12 @@ public final class AccessoryLore {
                     base.add(GearLore.plain(line, NamedTextColor.GOLD));
                 }
             }
+            // T8 (the seat, 2026-12-01): Radiant Pulse's line with the numbers ALL the item's current levels give, and each of
+            // its modifiers' at its own level, gold as One of Us's are. WORDING SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+            for (String line : io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.itemLines(def, active.level(),
+                    io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.levels(state), enchants::find)) {
+                base.add(GearLore.plain(line, NamedTextColor.GOLD));
+            }
             if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MANA_REGEN) {
                 GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MANA_REGEN_LABEL,
                         io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.manaBatteryValue(points),

@@ -295,6 +295,26 @@ public final class EnchantLoader {
                         : new IllegalArgumentException("enchant '" + id + "' drumming_beat: " + ex.getMessage(), ex);
             }
         }
+        // radiant_pulse (the Healing Tome's, the seat's T1, 2026-12-01): radius and interval_ticks REQUIRED and validated by
+        // the record (radius > 0, interval >= 1), named here when missing; the look optional, each particle a real one. No
+        // element and no weapon: it sits on an accessory. Its heal is the file's value_by_level.
+        if (name.equals("radiant_pulse")) {
+            String particle = b.getString("particle");
+            String heart = b.getString("heart_particle");
+            for (String p : new String[] {particle, heart}) {
+                if (p != null && !p.isBlank() && !AccessoryLoader.isParticle(p)) {
+                    throw new IllegalArgumentException("enchant '" + id + "' radiant_pulse: unknown particle '" + p + "'");
+                }
+            }
+            try {
+                return new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse(
+                        requiredDouble(b, "radius", id), requiredInt(b, "interval_ticks", id), particle,
+                        b.getInt("particle_count", 0), heart, b.getString("sound"));
+            } catch (IllegalArgumentException ex) {
+                throw ex.getMessage().startsWith("enchant '") ? ex
+                        : new IllegalArgumentException("enchant '" + id + "' radiant_pulse: " + ex.getMessage(), ex);
+            }
+        }
         String element = requiredString(b, "element", id);
         if (!elementExists.test(element)) {
             throw new IllegalArgumentException("enchant '" + id + "' " + name + ": element '" + element
@@ -490,7 +510,8 @@ public final class EnchantLoader {
 
     /** Every behaviour block a file may declare, one at most (B1). */
     private static final java.util.List<String> BEHAVIOUR_BLOCKS = java.util.List.of("shockwave", "airburst", "shatter",
-            "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat");
+            "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat",
+            "radiant_pulse");
 
     /**
      * FOCUSED BEAM'S WEAPON, refused by name (the seat's brief of 2026-11-24): the enchant must be weapon-specific, its

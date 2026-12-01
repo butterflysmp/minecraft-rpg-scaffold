@@ -1,0 +1,13 @@
+# OVERFLOW: the Healing Tome's third column, a MODIFIER of Radiant Pulse (the seat's T1 and T2, 2026-12-01).
+#
+# BEN, 2026-12-01: "Overflow - Increases Healing Output by 5/10/15 HP".
+#
+# HP added to EVERY heal of Radiant Pulse: each ally's and the wearer's (his is an ally's plus Refund). It does nothing by
+# itself, and an accessory that declares it without radiant_pulse is refused by name.
+display_name: "Overflow"
+# SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
+icon: honey_bottle
+max_level: 3
+effect: overflow
+class: accessory
+value_by_level: [5, 10, 15]   # HP
