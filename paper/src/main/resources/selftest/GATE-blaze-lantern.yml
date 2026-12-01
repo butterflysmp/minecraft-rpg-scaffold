@@ -1,0 +1,364 @@
+# GATE-blaze-lantern (docs/gates/GATE-blaze-lantern.md): THE BLAZE LANTERN (the seat's brief of 2026-12-01 and its addenda 1
+# and 2), the last gate of the stack #378-#385, typed after tomes-2 in ONE command:
+#   /rpg selftest tomes-2+blaze-lantern
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF. ONE ASK (BL9, at the end). SAFETY 0.000: every mob is NoAI, and neither his wolf nor
+# his Blaze can hurt him (SUMMON -> PLAYER is refused; a bolt passes through him).
+#
+# THE FRAME: every row begins at F, facing east. His Blaze is born at its hover point on his LEFT: F + (0, 1.5, -2).
+# Every zombie is NoAI. The gear score is 120 throughout, so a shot sends 36.000 and the Blaze holds 192.000 (no row reads a
+# value that equals its authored one).
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# CU1 (PLAN-clump-of-gold.md section 6; #382): the Clump of Gold's tooltip whole at mint, UNCOMMON, from two gives.
+CU1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - dump: held
+  - clear_inventory: ""
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - hold: clump_of_gold
+  - dump: held
+
+# BL1, THE ITEM AND THE CAST: a lantern, Uncommon, Fire; a cast takes 60 mana and leaves ONE blaze with 160 x 120/100 =
+# 192 health and scale 0.5; a second use 20 ticks later is refused (On cooldown for 19.0s), spending nothing.
+BL1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - wait: 9
+  - probe_summon: "4"
+  - probe_entities: "small_fireball 48"
+  - cmd: "rpg mana refill"
+  - wait: 9
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - probe_summon: "4"
+
+# BL2, THE CAP (D6 stands, Ben's "B", addendum 2), at G = F + (20, 0), max_summons 1: (a) the whistle's wolf alive, the
+# lantern REFUSED (no mana, no cooldown, the wolf alive, no blaze); (b) the wolf removed by the row inside the pad's box,
+# the lantern casts (one blaze, 60 mana: no cooldown was started); (c) the reverse: the blaze alive, the whistle REFUSED,
+# the blaze alive; (d) the lantern again after its 400 ticks: REPLACE, one blaze, 60 mana.
+BL2:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 120"
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - probe_summon: "8"
+  - hold: blaze_lantern
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - probe_summon: "8"
+  - cmd: "execute positioned ~-8 ~-1 ~-8 run kill @e[type=minecraft:wolf,dx=16,dy=4,dz=16]"
+  - wait: 2
+  - probe_summon: "8"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - wait: 4
+  - probe_summon: "4"
+  - hold: bone_whistle
+  - wait: 200
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - probe_summon: "4"
+  - hold: blaze_lantern
+  - wait: 200
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - wait: 4
+  - probe_summon: "4"
+  - probe_entities: "small_fireball 48"
+
+# BL3, ONE MOB IN SIGHT: b3 (custom 200 at gs 100) 6 east of the Blaze's line. Three hits of 36 fire, 4 ticks apart; the
+# next burst 50 after the first shot; Scorch on it (10 a burn: min(5% of 200, 36 x 0.5)). Read at U+20: 200 - 3 x 36 = 92,
+# no burn yet. It dies on the 5th hit (200, 164, 128, 92, burns to 82 and 72, then 36, 0): the burst ENDS, fired 2/3.
+BL3:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: 'summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3","selftest"],attributes:[{id:"minecraft:max_health",base:40.0}],Health:40.0f}'
+  - wait: 2
+  - probe: "b3 16"
+  - tell: "Watch: a small Blaze will hover beside you and fire its bolts in threes."
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe: "b3 16"
+  - probe_entities: "small_fireball 48"
+  - wait: 60
+  - probe: "b3 16"
+  - probe_summon: "4"
+  - probe_entities: "small_fireball 48"
+  - cmd: "kill @e[tag=b3,distance=..48]"
+
+# BL4, THE PREFER RADIUS: b4f 17 east of the Blaze (beyond 12) is taken; then b4n, inside 12 and OFF b4f's firing line, is
+# summoned: SWITCHED, reason nearer.
+BL4:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~17 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b4f","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 20
+  - probe_summon: "4"
+  - cmd: 'summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b4n","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 4
+  - probe_summon: "4"
+  - wait: 10
+  - probe: "b4f 24"
+  - probe: "b4n 16"
+  - probe_entities: "small_fireball 48"
+  - cmd: "kill @e[tag=b4f,distance=..48]"
+  - cmd: "kill @e[tag=b4n,distance=..48]"
+
+# BL5, LOST SIGHT: b5a 8 east on the Blaze's line is held; b5b, visible, 10 away, is not taken (b5a is inside 12). A stone
+# wall (saved, inside the pad, put back) goes up between the Blaze and b5a: still held at W+18; dropped for SIGHT at the
+# first goal tick past 20 unseen (tick - dropped_seen = 22), b5b acquired in the same decision.
+BL5:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~8 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b5a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 10
+  - cmd: 'summon zombie ~ ~ ~8 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b5b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 4
+  - probe_summon: "4"
+  - save_blocks: "4 0 -4 4 3 0"
+  - cmd: "fill ~4 ~ ~-4 ~4 ~3 ~ minecraft:stone"
+  - wait: 18
+  - probe_summon: "4"
+  - wait: 10
+  - probe_summon: "4"
+  - probe_entities: "small_fireball 48"
+  - cmd: "kill @e[tag=b5a,distance=..48]"
+  - cmd: "kill @e[tag=b5b,distance=..48]"
+
+# BL6, HIS ORDER: b6n 5 east is held; his left click on b6f (14 east, 5 south: beyond 12) directs it: SWITCHED, directed,
+# and KEPT against b6n inside 12 for 40 ticks; the Blaze stays within 4 of him (it does not chase).
+BL6:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~5 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b6n","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: 'summon zombie ~14 ~ ~5 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b6f","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 10
+  - probe_summon: "4"
+  - aim: "b6f"
+  - wait: 2
+  - reload: ""
+  - wait: 4
+  - probe_summon: "4"
+  - wait: 40
+  - probe_summon: "4"
+  - probe_entities: "small_fireball 48"
+  - cmd: "kill @e[tag=b6n,distance=..48]"
+  - cmd: "kill @e[tag=b6f,distance=..48]"
+
+# BL7, IT FOLLOWS HIM: holding b7, he is moved 8 east; at M+1 the Blaze is beyond 4 of him; by M+30 (the executed bound:
+# at worst 15 ticks from the goal's first tick after the move, plus its phase, 2) it is back within 4, still holding b7.
+BL7:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~3 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 10
+  - probe_summon: "4"
+  - cmd: "tp @s ~8 ~ ~"
+  - wait: 1
+  - probe_summon: "4"
+  - wait: 29
+  - probe_summon: "4"
+  - probe_entities: "small_fireball 48"
+  - cmd: "kill @e[tag=b7,distance=..48]"
+
+# BL8, NEVER A PASSIVE BODY: a NoAI cow 5 east, alone, for 100 ticks: never acquired, no shot.
+BL8:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: 'summon cow ~5 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["c8","selftest"]}'
+  - wait: 2
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 100
+  - probe_summon: "4"
+  - probe: "c8 16"
+  - probe_entities: "small_fireball 48"
+  - cmd: "kill @e[tag=c8,distance=..48]"
+
+# BL9, NO VANILLA FIREBALL, ACROSS THE GATE (read from every row's probe_entities line), and THE ONE ASK.
+BL9:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 6
+  - probe_entities: "small_fireball 64"
+  - ask: "1 1200 Did a small Blaze stay beside you and fire three bolts at a time?"

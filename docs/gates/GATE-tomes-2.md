@@ -367,3 +367,67 @@ identical.
 
 **Not mutable offline:** `SelfTestDrivers.clickNamed`'s call into `SelfTestClick` (it needs a live menu). R0b reads its
 string in the jar; a boot that hits an ambiguous label is its witness.
+
+## THE BOOT OF `6c024c7045ca` (feat/blaze-lantern-gate), 2026-12-01: THE READINGS (appended on that branch; no prediction above is edited)
+
+This gate ran FIRST in `/rpg selftest tomes-2+blaze-lantern` (`SELFTEST RUN START tomes-2+blaze-lantern rows=13
+selftest=6c024c70`). The checklist, R0 (R0c and R0d as GATE-blaze-lantern restates them, R0f over both tables) and the
+run's restore are recorded in GATE-blaze-lantern.md's readings, the same boot. **This gate's own R0 lines that this stack
+moved were read as restated there, not as written above** (`60 visuals`, `30 weapons`, `of 64 gear definitions`, `681
+scenarios across 74 gates`). R0b: `GATE-tomes-2-r0b.ps1` **6 PRESENT, 0 ABSENT; 1 ABSENT, 0 PRESENT; 3 PRESENT** (12 lines);
+`GATE-tomes-r0b.ps1` **21 / 0, 4 / 0, 2 / 0** (29). Every row ran: no `SKIPPED`, no `ABORT`.
+
+| row | verdict |
+|---|---|
+| TB3R | **every clause as written but ONE: the two `COOLDOWN start` lines predicted beside the recharges were not written** |
+| TH6cR | **AUTO PASS** (selftest 6c024c70) |
+| TB5R | **AUTO PASS** |
+
+**TB3R** (`DONE ticks=2779`). The table: `SLOT 10 ENDER_PEARL name="Blink I" [white, green] italic lore=["1 charge, back 60s
+after use" [gray]; "" []; "Active on this item." [green]; "Click to raise its level -- 910 XP." [gray]]`; `SLOT 12 …
+"Mirage"` and `SLOT 14 … "Displacement"`, each `"Locked. Click to unlock at I -- 352 XP."`. **`DRIVE click … slot=10 "Blink
+I"`**; **`REPLY "Blink is now II for 910 XP. (2 charges, each back 60s after use)"`**; `SLOT 10 … "Blink II"`, `"Click to raise
+its level -- 2920 XP."`. **`DRIVE click … slot=10 "Blink II"`**; **`REPLY "Blink is now III for 2920 XP. (3 charges, each back
+60s after use)"`**; `SLOT 10 … "Blink III"`, no price line. `REPLY "<him> has 0 experience levels"`. **No `AMBIGUOUS` line.**
+`HELD blink_tome BOOK x1 …` with `"Blink III" [gray]` and **`"3 charges, each back 60s after use" [gold]`**. `STAGE accessory
+equip slot=0 id=blink_tome tick=29037 stored=blink_tome(blink=3,mirage=0,blink_range=0)`; `BLINK START …`; at E + 40 no
+blink, `INVIS present=false`.
+- **The three triggers** (`DRIVE mob_target … tick=` M1 29077, M2 29237, M3 29397): **`BLINK wearer=<him> tick=29079 …
+  dist=3.000 … safe=662 forgot=1 charges=2/3 range=16 invisibility=120`**, then `tick=29239 … charges=1/3`, then
+  `tick=29399 … charges=0/3`: each Bk = Mk + 2, inside [Mk, Mk + 5]. At each Mk + 8: **`INVIS present=true ticks=114 …
+  blinked=true`** (120 − 6). `BLINK END … tick=29199`, `29359`, `29519` (each Bk + 120) `reason=expired`. **ONE `COOLDOWN
+  start … key=accessory:blink base=1200 … ticks=1200 … tick=29079`** (B1), at the first blink only. The landings, from F
+  (104.5, −3.5): (21, −5), (6, −3), (14, −9), and the fifth's (6, −1): on the interior's floor, each more than 5 from its
+  trigger at (23, 0).
+- **The fourth trigger** (M4 29557): **`TARGET tag=tr4 … type=zombie target=self dead=false`**; **no fourth `BLINK wearer=`
+  line**; `INVIS present=false`.
+- **The recharges:** **`BLINK recharge player=<him> charges=1/3 tick=30279`** (B1 + 1200) and **`BLINK recharge … charges=2/3
+  tick=31479`** (B1 + 2400); no other `BLINK recharge` line in the row; `INVIS present=false` at both reads.
+- **NOT AS WRITTEN:** step 8 predicted **`COOLDOWN start … tick=B1+1200`** beside the first recharge and **`COOLDOWN start …
+  tick=B1+2400`** beside the second. **Neither line exists**: the row's window holds exactly ONE `COOLDOWN start`, B1's.
+  The recharges themselves read exactly 1200 apart, one at a time.
+- **The fifth trigger** (M5 31597): **`BLINK wearer=<him> tick=31599 … charges=1/3 range=16 invisibility=120 safe=662
+  forgot=1`**, **no `COOLDOWN start`**; at M5 + 8 `INVIS present=true ticks=114 … blinked=true`.
+- **THE ONE ASK, Ben's answer verbatim:** `ASK 1 question="Did you blink three times in a row?" answer="yes"`.
+
+**TH6cR.** `REPLY "Unlocked Refund I and made it active for 352 XP. (+5 Radiant Pulse self-heal)"`; `SUMMON spawn …
+summon=bone_whistle_wolf score=100 health=100.000`; `REPLY "Target is invulnerable to the given damage type"`; **`SUMMONPROBE …
+health=50.000/100.000`**. `rpg playerxp set @s 5 levels` then **`STAGE accessory equip slot=0 id=healing_tome tick=31865
+stored=healing_tome(radiant_pulse=1,pulsar=0,overflow=0,refund=1)`**; **`PULSE start … interval=240 tick=31869`** (T0 = E + 4).
+**`PULSE fire … interval=240 ally=10 self=15 healed=2 tick=32109`** (T0 + 240); **`PULSE heal target=<him> kind=self
+amount=15.000 before=102.400 after=117.400`** (b inside the computed 102.200 to 102.600); **`PULSE heal target=<him>'s Wolf
+kind=summon amount=10.000 before=50.000 after=60.000`**; `REGEN rate=0.200 saturation=0.0 customHP=117.400/120.000`.
+
+**TB5R.** `CELL class=mage element=fire`; each click names its cell (`"Class: Mage"`, `"Mage"`, `"Element: Fire"`, `"Fire"`, `"Q:
+Smolder"`, `"Smolder"`), no `AMBIGUOUS`. `STAGE accessory equip … tick=32194 stored=blink_tome(blink=1,…)`; `BLINK START`;
+`DRIVE mob_target … tick=32204` (M = E + 10); **`BLINK wearer=<him> tick=32204 … dist=3.000 … safe=662 forgot=1 charges=0/1
+range=16 invisibility=120`**; `INVIS present=true ticks=112 … blinked=true`. **The refused press:** `REPLY "Mana set to 0."`;
+**`MANA current=0.050 … tick=32213`**; `REPLY actionbar "Smolder -- needs 80 mana, you have 0"`; no Smolder `COOLDOWN start`;
+**`MANA current=0.100 … tick=32214`**; no `BLINK END`; `INVIS present=true`. **The whistle:** `MANA current=100.000 …
+tick=32216`; `COOLDOWN start … key=bone_whistle/right_click …`; `SUMMON spawn …`; **`MANA current=60.050 … tick=32217`**;
+`INVIS present=true`. **The move:** `MANA current=100.000 … tick=32218`; `DRIVE return 104.50 201.00 -3.50`; `Teleported … to
+114.500000, 201.000000, -3.500000`; `INVIS present=true`; **`MANA current=100.000 … tick=32221`**. **The accepted press at C =
+32221:** **`COOLDOWN start … key=smolder base=6000 … tick=32221`**; **`BLINK END … tick=32221 reason=cast`**; **`MANA
+current=20.050 … tick=32222`**; `INVIS present=false … blinked=false`. **Smolder:** `SMOLDER cast … tick=32222`; `SMOLDER pulse
+n=1..4` at 32222, 32252, 32282, 32312, every `origin=114.500 201.000 -3.500` (G); **no ring hit line**; three `SUMMON hit …
+victim=<the trigger>` from his wolf.
