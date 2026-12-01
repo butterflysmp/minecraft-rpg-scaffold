@@ -144,6 +144,20 @@ public final class ProjectileFlight {
     public static void launch(CombatWorld world, Caster caster, Vec3 origin, Vec3 velocity,
                               double gravity, int maxLifetimeTicks, Look look, Seek seek,
                               java.util.function.BooleanSupplier live, Impact onImpact) {
+        launch(world, caster, io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, origin, velocity, gravity,
+                maxLifetimeTicks, look, seek, live, onImpact);
+    }
+
+    /**
+     * As above, flown for an explicit ATTACKER SIDE (the Blaze Lantern brief's M5, the seat's addendum 1, 2026-12-01): a
+     * SUMMON's bolt. The side is what the trace passes to {@link CombatWorld#castRay} (so it passes through a body the one
+     * table refuses to that side: a player or a summon, to a summon) and what the struck body is admitted by. Every launch
+     * before this overload flies as {@link io.github.butterflysmp.rpg.core.mob.MobHostility#ENGINE_ATTACKER}, unchanged.
+     * The homing search ({@code seek}) still asks as the engine's attacker; no summon bolt seeks.
+     */
+    public static void launch(CombatWorld world, Caster caster, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker,
+                              Vec3 origin, Vec3 velocity, double gravity, int maxLifetimeTicks, Look look, Seek seek,
+                              java.util.function.BooleanSupplier live, Impact onImpact) {
         // THE BODY IS SPAWNED ON THE LAUNCH FRAME, AT THE AIM ORIGIN -- which for a weapon is the
         // caster's eye, the very position step() below REFUSES to draw the trail at.
         //
@@ -192,7 +206,7 @@ public final class ProjectileFlight {
         } else {
             markerId = null;
         }
-        step(world, caster, origin, origin, velocity, gravity, maxLifetimeTicks, 0, look, seek,
+        step(world, caster, attacker, origin, origin, velocity, gravity, maxLifetimeTicks, 0, look, seek,
                 markerId, live, onImpact);
     }
 
@@ -201,7 +215,8 @@ public final class ProjectileFlight {
      * endpoint, or a fast projectile tunnels through a target thinner than its per-tick step.
      * The first step runs inline on the launch frame, exactly as before the extraction.
      */
-    private static void step(CombatWorld world, Caster caster, Vec3 spawn, Vec3 position,
+    private static void step(CombatWorld world, Caster caster,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker, Vec3 spawn, Vec3 position,
                              Vec3 velocity, double gravity, int maxLifetimeTicks, int elapsed,
                              Look look, Seek seek, UUID markerId, java.util.function.BooleanSupplier live,
                              Impact onImpact) {
@@ -233,13 +248,14 @@ public final class ProjectileFlight {
 
         Vec3 next = position.add(velocity);
 
-        Optional<RayHit> hit = world.castRay(position, next, caster.id(), io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER);
+        Optional<RayHit> hit = world.castRay(position, next, caster.id(), attacker);
         if (hit.isPresent()) {
             resolve(world, markerId);
             // THE ONE TABLE: a summon never reaches here (Q3: castRay passes through it). What this reads is
             // PvpPath.PROJECTILE, for PLAYER -> PLAYER: if Ben rules it spared, the shot ends on him, untargeted.
+            // A SUMMON's bolt (the attacker overload) is admitted by its own row: a mob, passive or not.
             Combatant body = hit.get().combatant();
-            boolean admitted = body == null || io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER,
+            boolean admitted = body == null || io.github.butterflysmp.rpg.core.mob.MobHostility.harms(attacker,
                     body.state().side(), false, body.state().passive(), io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
             // H3's trace (2026-11-29): one line on every HOMING hit, read off the struck body's snapshot (captured by
             // castRay on this tick). hitY is the RayHit's point: where this tick's segment ENTERS the body's box (READ,
@@ -322,7 +338,7 @@ public final class ProjectileFlight {
         Vec3 nextVelocity = steer(world, caster, spawn, next,
                 velocity.add(new Vec3(0, -gravity, 0)), seek);
         world.schedule(next, 1, () ->
-                step(world, caster, spawn, next, nextVelocity, gravity, maxLifetimeTicks, nextElapsed,
+                step(world, caster, attacker, spawn, next, nextVelocity, gravity, maxLifetimeTicks, nextElapsed,
                         look, seek, markerId, live, onImpact));
     }
 
