@@ -987,6 +987,11 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
         selfTest.bindVoidHits(voidHits);
+        // GATE-parties: PROBE_SIDEBAR reads his last-sent lines; the run's restore leaves a party a row left him in, by the
+        // book's own leave (its listener refreshes his sidebar and says any promotion as any leave would).
+        selfTest.bindSidebar(sidebar::lastSent);
+        selfTest.bindLeaveParty(id -> parties.book().leave(id).outcome()
+                == io.github.butterflysmp.rpg.core.party.PartyBook.Outcome.NOT_IN_PARTY ? "none" : "left");
         getServer().getPluginManager().registerEvents(listeners, this);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE
         // before CREATE (SidebarService's READ), so this is safe on either.

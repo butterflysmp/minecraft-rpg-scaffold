@@ -1,0 +1,222 @@
+# GATE-parties (docs/gates/GATE-parties.md): THE SIDEBAR, THEN PARTIES ON TOP OF IT (the seat's brief of 2026-12-02),
+# the ONE gate of the stack #402-#408, typed by Ben ALONE:
+#   /rpg selftest parties
+# ONE PLAYER IS ONLINE. No row reads a rule that needs two players (immunity between members, a heal withheld from an
+# outsider, a summon defending a member, invite, join, kick, the cap of 6, promotion, offline removal): those are held by
+# unit tests and are OWED to a two-player gate.
+#
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF. ONE ASK, at the end of PT3. SAFETY 15.000: PT3's rpg damage 15 is the ONLY wound to
+# him; PT3's two zombies are NoAI, and his wolf cannot hurt him.
+#
+# THE FRAME: every row begins at F, facing east. PT3 works at F + (10, 0), its zombies 4 east of him. Nothing is asked of
+# his hands: TL1AR's craft goes through the Recipe Book (/recipes, a click).
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "party leave"
+  - wait: 40
+  - probe_self: ""
+
+# SB1: THE SIDEBAR, NO PARTY: every line of S1 in order, on a staged state: lifetime 21214 (level 13, 1234 into 2770, a bar
+# of 4), his vanilla XP 5 levels and 0 points (55), nothing worn or held (Gear Score 0). No Coins line; no Party section.
+SB1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 21214 xp"
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 40
+  - probe_sidebar: ""
+
+# SB2: IT FOLLOWS HIM: the SB1 state, read; then a scored weapon held (Gear Score 0 -> 16), read 21 ticks on; then 36
+# vanilla points (55 -> 91), read 21 ticks on. Each change moves exactly one line, within one refresh (20 ticks).
+SB2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 21214 xp"
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 40
+  - probe_sidebar: ""
+  - cmd: "rpg give boltor"
+  - wait: 2
+  - hold: boltor
+  - cmd: "rpg gearscore set 100"
+  - wait: 21
+  - probe_sidebar: ""
+  - cmd: "xp add @s 36 points"
+  - wait: 21
+  - probe_sidebar: ""
+  - clear_inventory: ""
+
+# PT1: /party create: the reply; the sidebar gains "Party" and "★ <him> ❤100/100" (OUR health, full at level 1); a
+# second create is refused in the old words. Ends by taking him out (disband).
+PT1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - probe_sidebar: ""
+  - cmd: "party create"
+  - wait: 2
+  - probe_sidebar: ""
+  - cmd: "party create"
+  - wait: 2
+  - cmd: "party disband"
+  - wait: 2
+  - probe_sidebar: ""
+
+# PT2: ALONE, THE REFUSALS BY WORD, then /party leave and /party disband each end a party and the section goes.
+PT2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "party"
+  - cmd: "party join BaronVonYeetus"
+  - cmd: "party kick BaronVonYeetus"
+  - cmd: "party leave"
+  - cmd: "party invite Nobody"
+  - wait: 2
+  - cmd: "party create"
+  - cmd: "party invite BaronVonYeetus"
+  - cmd: "party kick BaronVonYeetus"
+  - cmd: "party kick Nobody"
+  - wait: 2
+  - probe_sidebar: ""
+  - cmd: "party leave"
+  - wait: 2
+  - probe_sidebar: ""
+  - cmd: "party create"
+  - wait: 2
+  - probe_sidebar: ""
+  - cmd: "party disband"
+  - wait: 2
+  - probe_sidebar: ""
+
+# TL1AR (OWED, GATE-tools ruling 1): the stone pickaxe craft again, with NAMED ABSENCES only: no CRAFT minted line; the
+# Recipe Book's SLOT for "Stone Pickaxe" reads ONE blank before its footer (the owed code of #403, RULING L).
+TL1AR:
+  - cmd: "rpg playerxp set @s 3 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 40
+  - hold: empty
+  - cmd: "give @s minecraft:cobblestone 3"
+  - cmd: "give @s minecraft:stick 2"
+  - wait: 2
+  - probe_inventory: stone_pickaxe
+  - cmd: "recipes"
+  - wait: 3
+  - dump: menu
+  - click: "Stone Pickaxe"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - probe_inventory: stone_pickaxe
+  - hold: stone_pickaxe
+  - wait: 2
+  - dump: held
+  - clear_inventory: ""
+
+# PT3: A PARTY OF ONE CHANGES NOTHING HE FIGHTS WITH. In a party of one: (a) his wolf still defends him: a NoAI zombie
+# made to target him is acquired at the targeting tier (GATE-held-target S2's line); (b) the Healing Tome still heals him
+# and his summon: the wolf wounded to 50 by a NoAI zombie's priced hit (GATE-tomes TH3), he wounded 15 (TH4's one wound),
+# and the next pulse heals both by 10 (TH3's and TH4's lines). THE ONE ASK. Ends by taking him out (leave).
+PT3:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - cmd: "rpg heal 1000000"
+  - wait: 40
+  - cmd: "party create"
+  - wait: 2
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 6
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - probe_summon: "16"
+  - cmd: 'summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["pz","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 2
+  - mob_target: pz
+  - wait: 3
+  - probe_summon: "8"
+  - cmd: "kill @e[tag=pz,distance=..16]"
+  - wait: 20
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw","selftest"],attributes:[{id:"minecraft:attack_damage",base:10.0}]}'
+  - wait: 2
+  - cmd: "damage @e[type=minecraft:wolf,distance=..12,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=tw,limit=1]"
+  - wait: 5
+  - cmd: "kill @e[tag=tw,distance=..16]"
+  - probe_summon: "16"
+  - cmd: "rpg give healing_tome"
+  - wait: 2
+  - hold: healing_tome
+  - accessory: "equip 0"
+  - wait: 10
+  - cmd: "rpg damage 15"
+  - probe_regen: ""
+  - wait: 245
+  - probe_regen: ""
+  - probe_summon: "16"
+  - wait: 1
+  - probe_sidebar: ""
+  - ask: "1 3600 Is there a sidebar on the right with your level, gear score, XP and a Party list with your name?"
+  - cmd: "party leave"
+  - wait: 2
+  - probe_sidebar: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""

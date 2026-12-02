@@ -462,6 +462,13 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * {@code ACCSTORE slot=<s> empty} or {@code ACCSTORE slot=<s> bytes=<n> crc=<8 hex>}. It reads, never writes.
          */
         PROBE_ACCESSORIES,
+        /**
+         * {@code ""} (GATE-parties, 2026-12-02, the seat's new tooling): HIS sidebar as he was last SENT it
+         * ({@code SidebarService.lastSent}), every line in order, by named fields: {@code SIDEBAR lines=<n>
+         * l0="<text>" [<colour>[ bold], ...] l1=...}, one colour per span, left to right; a blank line reads {@code ""
+         * []}. {@code SIDEBAR none} when nothing was sent. It reads, never sends.
+         */
+        PROBE_SIDEBAR,
         /** A line for the reader. Changes nothing. */
         NOTE
     }

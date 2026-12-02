@@ -440,6 +440,19 @@ public final class SelfTestService {
 
     /** S5 (2026-11-28): the run's snapshot captures and restores his souls through it. */
     public void bindSouls(io.github.butterflysmp.rpg.paper.souls.SoulsService souls) { this.souls = souls; }
+
+    private volatile java.util.function.Function<java.util.UUID, java.util.Optional<java.util.List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>>> sidebar = id -> java.util.Optional.empty();
+    private volatile java.util.function.Function<java.util.UUID, String> leaveParty = id -> "none";
+
+    /** GATE-parties (2026-12-02): PROBE_SIDEBAR reads what his sidebar was last sent through it. */
+    public void bindSidebar(java.util.function.Function<java.util.UUID, java.util.Optional<java.util.List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>>> lastSent) { this.sidebar = lastSent; }
+
+    /** GATE-parties: the run's restore takes him out of a party a row left him in: "left", or "none". */
+    public void bindLeaveParty(java.util.function.Function<java.util.UUID, String> leave) { this.leaveParty = leave; }
+
+    java.util.function.Function<java.util.UUID, java.util.Optional<java.util.List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>>> sidebar() { return sidebar; }
+
+    String leaveParty(java.util.UUID id) { return leaveParty.apply(id); }
     MobNameplateManager nameplates() { return nameplates; }
     MiningService mining() { return mining; }
 }

@@ -779,6 +779,9 @@ final class SelfTestRun {
         boolean blinkLive = service.adapters().blinked().isBlinked(player.getUniqueId());
         service.adapters().attacks().attacked(player, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);
         restored += " blink=" + (blinkLive ? "ended" : "none");
+        // NO PARTY OUTLIVES A RUN (GATE-parties, 2026-12-02): a row that left him in one (an aborted row) is ended here, by
+        // the book's own leave. "left" when it acted, "none" when he was in none. Parties are in memory: nothing to restore.
+        restored += " party=" + service.leaveParty(player.getUniqueId());
         // THE MIRROR (2026-11-22): the restore may have put back a mirror from RUN START; drawn again from what he holds
         // now, so no restore leaves arrows where his star should be. The quit and disable paths then put the star back.
         io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, service.adapters().keys());
@@ -826,6 +829,8 @@ final class SelfTestRun {
     io.github.butterflysmp.rpg.paper.adapter.DragTrace dragTrace() { return service.dragTrace(); }
     ProfileService profiles() { return service.profiles(); }
     CombatantStats stats() { return service.stats(); }
+    /** GATE-parties: what his sidebar was last sent (PROBE_SIDEBAR). */
+    java.util.function.Function<java.util.UUID, java.util.Optional<java.util.List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>>> sidebar() { return service.sidebar(); }
     io.github.butterflysmp.rpg.core.combat.ResourcePool resources() { return service.resources(); }
     SelfTestService.Spawner spawner() { return service.spawner(); }
     io.github.butterflysmp.rpg.paper.scheduler.Scheduler scheduler() { return service.scheduler(); }

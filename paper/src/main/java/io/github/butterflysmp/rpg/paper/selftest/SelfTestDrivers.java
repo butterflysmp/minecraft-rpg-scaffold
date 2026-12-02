@@ -176,6 +176,10 @@ final class SelfTestDrivers {
             }
             case VANILLA_USE -> vanillaUse(p, a);
             case NOTE -> { run.log("NOTE " + a); yield Optional.empty(); }
+            case PROBE_SIDEBAR -> {
+                run.log(sidebarLine(run.sidebar().apply(p.getUniqueId())));
+                yield Optional.empty();
+            }
             case CLEAR_INVENTORY -> clearInventory(p);
             case CLEAR_STATE -> clearState(p);
             case PREFLIGHT -> Optional.empty();   // the run measures it and may end there; it never reaches a driver
@@ -1640,6 +1644,25 @@ final class SelfTestDrivers {
     /** {@code ATTRIBUTE <key> value=<v> base=<b>}, three decimals, Locale.ROOT. Pure, pinned. */
     static String attributeLine(String key, double value, double base) {
         return String.format(Locale.ROOT, "ATTRIBUTE %s value=%.3f base=%.3f", key, value, base);
+    }
+
+    /**
+     * PROBE_SIDEBAR's line (GATE-parties): {@code SIDEBAR lines=<n> l0="<text>" [<colour>[ bold], ...] ...}, or
+     * {@code SIDEBAR none}. Pure, pinned ({@code SidebarProbeLineTest}).
+     */
+    static String sidebarLine(Optional<List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>> sent) {
+        if (sent.isEmpty()) return "SIDEBAR none";
+        List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line> lines = sent.get();
+        StringBuilder b = new StringBuilder("SIDEBAR lines=").append(lines.size());
+        for (int i = 0; i < lines.size(); i++) {
+            List<String> spans = new ArrayList<>();
+            for (var s : lines.get(i).spans()) {
+                spans.add(s.colour().name().toLowerCase(Locale.ROOT) + (s.bold() ? " bold" : ""));
+            }
+            b.append(" l").append(i).append("=\"").append(lines.get(i).plain()).append("\" [")
+                    .append(String.join(", ", spans)).append("]");
+        }
+        return b.toString();
     }
 
     private Optional<String> probeSelf(Player p) {
