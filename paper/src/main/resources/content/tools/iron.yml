@@ -46,10 +46,10 @@ tools:
     rarity: common
     # MINT ON CRAFT. Crafting a vanilla iron pickaxe hands the player THIS one instead.
     #
-    # OPT-IN, PER ENTRY. That is what makes it a real feature rather than "tools mint now": no
-    # other tier ships, so crafting a DIAMOND pickaxe still gives a plain vanilla one, because
-    # nothing claims it. Boot refuses a claim that does not equal the material, and refuses one
-    # on a material with no durability.
+    # OPT-IN, PER ENTRY. That is what makes it a real feature rather than "tools mint now": a
+    # tool with no claim is crafted plain. (This said a DIAMOND pickaxe was crafted plain until
+    # 2026-12-02, when the other tiers shipped with claims of their own.) Boot refuses a claim
+    # that does not equal the material, and refuses one on a material with no durability.
     craft_result: iron_pickaxe
 
   iron_axe:

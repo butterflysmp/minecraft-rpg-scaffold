@@ -124,7 +124,7 @@ class SelfTestWeaponIdsTest {
     @org.junit.jupiter.api.Test
     void armorAndToolIdsLoad() {
         Set<String> ids = armorAndToolIds();
-        org.junit.jupiter.api.Assertions.assertEquals(33, ids.size(), ids.toString());
+        org.junit.jupiter.api.Assertions.assertEquals(53, ids.size(), ids.toString());   // 2026-12-02: + the twenty crafted tools (28 armor + 25 tools)
         org.junit.jupiter.api.Assertions.assertTrue(ids.contains("iron_chestplate"));
         org.junit.jupiter.api.Assertions.assertTrue(ids.contains("iron_pickaxe"));
     }
