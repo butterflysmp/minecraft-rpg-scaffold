@@ -556,3 +556,94 @@ readings, appended.** The log lines are CC's reading, by their named fields; the
 4. **The first `Done` wait matched the previous boot's log** (checklist step 8): the condition `latest.log newer than the
    jar` holds for the OLD log against the OLD jar while a build runs. Caught before any line was read. **Owed to
    `booting.md` step 5:** the jar must be newer than the boot command's own start.
+
+## NOTES AFTER THE MERGE OF #394 TO #400, 2026-12-02 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE BOOT OF `36dd94e4` (2026-12-02), AS GIVEN
+
+The seat verified `feat/tools-gate` at `731c4cf98fec` (tree `52a567fbe2aa3481eb5ddb5afad75dcede4f08f0`) from origin:
+`36dd94e4565a` its ancestor, one commit, one file, `docs/gates/GATE-tools.md` +92/−0, 0 carriage returns, 0 deleted words,
+every other head unchanged. **The log lines are CC's reading; the seat says so to Ben.**
+
+1. **TL1A: FAIL AS WRITTEN on one clause** ("nothing else writes in this row"; one `MOBREMOVE` of a bee). Every predicted
+   line read. **The clause came from the seat's instruction to list every line a row's waits can reach; as a blanket it
+   binds a row to the world's noise. THE SEAT WITHDRAWS THAT FORM: from now on a row binds (a) its named lines and (b) named
+   absences of a stated KIND of line ("no `CRAFT minted`", "no second `SUMMON shot` burst"), never "nothing else". The
+   check on a row's waits stays, for the kinds the row names (BL3RA's lesson).**
+2. **MG8R: PASS.** Its predictions all read, the drops line at D + 1. The list that omitted the row-start clean was
+   description, not a prediction. **MG8's rule is CLOSED; no MG8RR.**
+3. **TL1B, TL2, TL3, TL4, TL5, TL6, BL3RAR: PASS. BL3's rule is CLOSED.** No ask in this gate.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-02: Ben, in his own words, "good to merge"; the seat's merge approval of #394, #395, #396, #397,
+#398, #399 and #400, bottom-up, by `.claude/skills/merge-procedure`.** Each PR's checks were read on the head squashed
+(`--match-head-commit`), every one `build COMPLETED SUCCESS`; each next PR was retargeted to master before its base was
+deleted, and rebased `--onto origin/master` from its base's ORIGINAL tip (given explicitly), its patch ids and its tree
+EQUAL to the original's. `delete_branch_on_merge` is `false`; every deletion was `git push origin --delete`.
+
+| PR | squash | ABSORBED (each: `control: PASS -- known-present tree found at <squash>; the search is not blind`) | head squashed | its original tip |
+|---|---|---|---|---|
+| #394 | `4bb801c535b1` | `ABSORBED at 4bb801c535b197f6763fc51f9d420b3b889c07c5` | `9ef4428f3db4` (not rebased) | `9ef4428f3db4` |
+| #395 | `ca8d34fa998a` | `ABSORBED at ca8d34fa998aa5fe3829730a7a39dd25e80473b0` | `6381de9c4a8a` | `3e7a0232fe2a` |
+| #396 | `f6dd3ef7aca3` | `ABSORBED at f6dd3ef7aca36502156b40664217fe95bcb8a5a6` | `c213f50098b0` | `f520a6506ff7` |
+| #397 | `0bb74ef58e17` | `ABSORBED at 0bb74ef58e17952dd37b2c1dd4e32cae3888de26` | `b651dcf564e6` | `43411c83c28c` |
+| #398 | `e39e9b5cec44` | `ABSORBED at e39e9b5cec442fd57d029aee46680ee4562cda22` | `60782083144a` | `5f03882228ae` |
+| #399 | `ca96ffe9fa9a` | `ABSORBED at ca96ffe9fa9a33825c00f081e5e4435cc45f62df` | `754808ef1a50` | `ca6a4111b037` |
+| #400 | `368be7de187f` | `ABSORBED at 368be7de187f9e8878cb64c5776723e1e9768fce` | `58dbfdf7a8ae` | `731c4cf98fec` |
+
+**Master's head `368be7de187f9e8878cb64c5776723e1e9768fce`, tree `52a567fbe2aa3481eb5ddb5afad75dcede4f08f0`: EQUAL to the
+tree the seat named.** Every merged branch deleted; `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**A STEP NOT AS WRITTEN, AT #396: A MERGE-SCRIPT DEFECT.** The squash subject was built by `gh pr view --json title` run
+from the scratchpad, which is not a git repo; the call failed and the subject passed to `gh pr merge` was ` (#396)`. GitHub
+landed the branch commit's own subject instead (read: `No flavour line on any tool: the five iron entries lose theirs (Ben:
+"c none ... remove the lines from the iron tools too") (#396)`), with the body as written. **STOPPED and reported before the
+next step.** The seat's ruling: the STOP was right, the history is sound, nothing is redone. **The fix, accepted and used
+for #397 to #400:** the subject is built inside the repo, printed, and refused if it is empty, only `(#N)`, or says `(NOT
+RUN)`; its control, four cases, read as intended (` (#396)`, empty and a `(NOT RUN)` subject STOP; a real one passes).
+#400's subject was given explicitly, since its PR title carried `(NOT RUN)`.
+
+**ONE CI RUN DIED BEFORE ANY TEST RAN, AND WAS RE-RUN ONCE (as the approval allows, once per PR).** On #399's rebased head
+`754808ef` (`pull_request` run 46876100115): `wget: Failed to fetch
+https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`, in `Build and test`,
+the test steps `skipped`; the `push` run on the same commit was `success`. The squash script STOPPED on it (`build COMPLETED
+FAILURE`); attempt 2 was waited on by the run itself (`attempt=2 completed success`, `headSha` `754808ef…`), then the squash.
+
+### OWED FOR THE NEXT GATE (a NEW gate file)
+
+- **TL1AR:** the craft row again, with named absences only (no `CRAFT minted`; one `SLOT` named `"Stone Pickaxe"`), never
+  "nothing else writes" (ruling 1).
+
+### OWED CODE, FIRST IN THE NEXT STACK
+
+- **The Recipe Book's preview of a tool shows two blank lines before its footer** (read in TL1A and TL1B's `SLOT` lines):
+  one rule with RULING L, at its own writer (the menu's block, then a tool's lore opening with its footer's blank).
+- **A trim on minted armor is dropped by every refresh** (READ; the netherite upgrade drops it by the same carry).
+
+### OWED RULES, THE FIRST PR OF THE NEXT STACK (not this notes branch)
+
+- **`booting.md` step 5:** the deployed jar's time must be newer than the boot's own start before any log line is read (the
+  near-miss on this boot: the first `Done` wait matched the previous boot's log while this boot built).
+- **The merge-procedure skill:** the squash subject is built inside the repo, printed, and refused if empty, only `(#N)`,
+  or saying `(NOT RUN)` (the stop at #396).
+
+### OWED TOOLING
+
+- **A block-click driver** (a right click on a block, through vanilla's `useItemOn`, without NMS), **then MG3**.
+
+### OWED CODE, CARRIED
+
+- The void check's height (`SelfTestVoid` reads ±8 of his feet).
+- The snap-back's free-space check.
+- Tooltips unscaled by gear score: the lantern's, the seeds', the whistle's.
+- Peaceful and the Blaze.
+
+### OPEN FOR BEN
+
+- **An anvil rename is lost by an upgrade**, every kind (the upgrade's name is rebuilt from its definition).
+- **Plain tools and armor of the crafted tiers arriving from the world stay plain** (only weapons claim by `craft_result` on
+  arrival; RULING P covers upgrade results only).
+- Carried from GATE-mini-golem's notes: XP from a summon's death (none, the seat's ruling); the knock-up's 0.4 (read 0.290
+  above the floor nine ticks after a hit); Kinetic Tremors on the seeds (barred, "That's fine for now"); the golem's
+  uncracked look; the placeholders of that brief.
