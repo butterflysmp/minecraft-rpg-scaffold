@@ -25,6 +25,8 @@ max_level: 3                               # SEAT PLACEHOLDER 2026-11-23: three 
 effect: shockwave
 class: universal                           # with the element below: every kinetic weapon of the three classes (BEN)
 element: kinetic                           # BEN: "Any kinetic weapon"; makes it UNIQUE (slot 1)
+requires: wielder_hit                      # RULING K, the seat, 2026-12-01 (Ben: "That's fine for now"): never on a weapon whose
+                                           # hits are its summon's (the Mini Golem Seeds), which are never an enchant hit
 shockwave:
   hits: 3                                  # BEN: "3 hits rolling"
   window_ticks: 60                         # BEN: "within 3 seconds". A hit 59 ticks old counts, 60 does not (SEAT PLACEHOLDER: the boundary)

@@ -383,6 +383,18 @@ public record WeaponDefinition(
     }
 
     /**
+     * RULING K (the seat's addendum 1 to the Mini Golem Seeds brief, 2026-12-01; Ben: <i>"That's fine for now"</i>): does
+     * the WIELDER land a hit that counts as an enchant hit? Yes unless EVERY trigger is a summon or an order to one (a
+     * {@code summon} or {@code direct_summon} cast): then its hits are its summon's, which never count (B4). Read off the
+     * content, so the next summoner weapon needs no edit. The QUANTITY {@code kinetic_tremors} requires.
+     */
+    public boolean hasWielderHit() {
+        return triggers.stream().map(t -> t.ability().cast()).anyMatch(c ->
+                !(c instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon)
+                        && !(c instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.DirectSummon));
+    }
+
+    /**
      * Does this weapon reload at all? The QUANTITY deft_hands reads exists (the seat's ruling H, 2026-11-22). A presence
      * question, not the duration: the duration is read only where {@code QuiversSignatureTest} lists.
      */

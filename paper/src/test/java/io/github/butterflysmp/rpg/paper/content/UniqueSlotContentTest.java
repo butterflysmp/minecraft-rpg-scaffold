@@ -197,12 +197,21 @@ class UniqueSlotContentTest {
         var roster = EnchantRollItems.roster(l.dev().all());
         int kinetic = 0;
         int fireMage = 0;   // MANA BURN (F3, 2026-11-24): element fire AND class mage, the three fire mage weapons
+        List<String> tremorKinetic = new java.util.ArrayList<>();
+        List<String> barredKinetic = new java.util.ArrayList<>();
         for (GearDefinition g : l.gear()) {
             var cls = GearItems.gearClassOf(g);
             List<String> pool = cls == null ? List.of()
                     : ids(EnchantRoll.uniquePoolFor(g.gearElement(), EnchantRollItems.has(g), cls, roster));
             if (g.gearElement().equals(Optional.of("kinetic"))) {
-                assertEquals(List.of("kinetic_tremors"), pool, g.id());
+                // RULING K (2026-12-01; Ben: "That's fine for now"): never on a weapon with no wielder's hit.
+                if (EnchantRollItems.has(g).wielderHit()) {
+                    assertEquals(List.of("kinetic_tremors"), pool, g.id());
+                    tremorKinetic.add(g.id());
+                } else {
+                    assertEquals(List.of(), pool, g.id() + ": its hits are its summon's");
+                    barredKinetic.add(g.id());
+                }
                 kinetic++;
             } else if (FIRE_MAGE.contains(g.id())) {
                 assertEquals(List.of("mana_burn"), pool, g.id());
@@ -212,13 +221,20 @@ class UniqueSlotContentTest {
             }
         }
         assertEquals(18, kinetic, "the kinetic weapons (2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
+        assertEquals(List.of("mini_golem_seeds"), barredKinetic, "ruling K bars exactly the seeds");
+        // grep -l '^element: kinetic' content/weapons/*.yml, 2026-12-01: 18, of which every one but the seeds.
+        assertEquals(List.of("boltor", "bone_club", "bow", "breacher", "broken_bottle", "copper_sword", "crossbow",
+                "crystal_shard_staff", "cursed_emerald", "diamond_sword", "golden_sword", "iron_sword", "lapis_staff",
+                "netherite_sword", "short_bow", "stone_sword", "wooden_sword"), tremorKinetic.stream().sorted().toList(),
+                "every OTHER kinetic weapon keeps it");
         assertEquals(3, fireMage, "blaze_kings_staff, flint_staff, living_lantern; dragons_breath is fire but ranger");
         // And on a REAL server the same: Tremors is real content, not a dev fixture.
         var realRoster = EnchantRollItems.roster(l.real().all());
         for (GearDefinition g : l.gear()) {
             var cls = GearItems.gearClassOf(g);
             if (cls == null) continue;
-            assertEquals(g.gearElement().equals(Optional.of("kinetic")) ? List.of("kinetic_tremors")
+            boolean tremors = g.gearElement().equals(Optional.of("kinetic")) && EnchantRollItems.has(g).wielderHit();   // K
+            assertEquals(tremors ? List.of("kinetic_tremors")
                             : FIRE_MAGE.contains(g.id()) ? List.of("mana_burn") : List.of(),
                     ids(EnchantRoll.uniquePoolFor(g.gearElement(), EnchantRollItems.has(g), cls, realRoster)), g.id());
         }

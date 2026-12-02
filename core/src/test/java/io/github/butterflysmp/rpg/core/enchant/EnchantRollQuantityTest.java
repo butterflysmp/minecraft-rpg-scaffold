@@ -21,7 +21,7 @@ class EnchantRollQuantityTest {
     private static final List<EnchantRoll.Rollable> ROSTER = List.of(DEFT, QUIVER, POWER, SHARP, UNBREAKING);
 
     private static List<EnchantRoll.Rollable> pool(boolean reload, boolean quiver, GearClass c) {
-        return EnchantRoll.normalPoolFor(new EnchantRoll.Has(reload, quiver), c, ROSTER);
+        return EnchantRoll.normalPoolFor(new EnchantRoll.Has(reload, quiver, true), c, ROSTER);
     }
 
     @Test
@@ -47,7 +47,7 @@ class EnchantRollQuantityTest {
     void everyIsTheClassFilterAlone() {
         assertEquals(List.of(DEFT, QUIVER, POWER, UNBREAKING),
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, GearClass.RANGER, ROSTER));
-        assertTrue(EnchantRoll.Has.NOTHING.equals(new EnchantRoll.Has(false, false)));
+        assertTrue(EnchantRoll.Has.NOTHING.equals(new EnchantRoll.Has(false, false, false)));
     }
 
     /** The two-argument Rollable needs nothing, so every enchant built that way is unaffected. */
@@ -55,5 +55,24 @@ class EnchantRollQuantityTest {
     void aRollableWithoutARequirementNeedsNothing() {
         assertEquals(EnchantRoll.Requires.NONE, new EnchantRoll.Rollable("x", null).requires());
         assertEquals(EnchantRoll.Requires.NONE, new EnchantRoll.Rollable("x", null, null).requires());
+    }
+
+    /**
+     * RULING K (2026-12-01; Ben: "That's fine for now"): an enchant that requires the WIELDER'S hit is in the unique pool of
+     * a weapon that has one and absent from one that has none, and nothing else about the pool moves.
+     */
+    @Test
+    void aWielderHitRequirement_barsAWeaponWhoseHitsAreItsSummons() {
+        EnchantRoll.Rollable tremors = new EnchantRoll.Rollable("tremors", null, EnchantRoll.Requires.WIELDER_HIT, "kinetic");
+        EnchantRoll.Rollable other = new EnchantRoll.Rollable("other", null, EnchantRoll.Requires.NONE, "kinetic");
+        List<EnchantRoll.Rollable> roster = List.of(tremors, other);
+        java.util.Optional<String> kinetic = java.util.Optional.of("kinetic");
+        assertEquals(List.of(tremors, other), EnchantRoll.uniquePoolFor(kinetic, new EnchantRoll.Has(false, false, true),
+                GearClass.MELEE, roster), "a sword: both");
+        assertEquals(List.of(other), EnchantRoll.uniquePoolFor(kinetic, new EnchantRoll.Has(false, false, false),
+                GearClass.SUMMONER, roster), "the seeds: the requirement alone is the difference");
+        assertTrue(EnchantRoll.Requires.WIELDER_HIT.metBy(EnchantRoll.Has.EVERY));
+        assertTrue(!EnchantRoll.Requires.WIELDER_HIT.metBy(new EnchantRoll.Has(true, true, false)),
+                "a reload and a quiver are not a wielder's hit");
     }
 }

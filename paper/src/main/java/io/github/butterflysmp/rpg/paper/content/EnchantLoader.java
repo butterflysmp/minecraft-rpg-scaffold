@@ -712,8 +712,9 @@ public final class EnchantLoader {
         return switch (raw.trim().toLowerCase(java.util.Locale.ROOT)) {
             case "reload" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.RELOAD;
             case "quiver" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.QUIVER;
+            case "wielder_hit" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.WIELDER_HIT;
             default -> throw new IllegalArgumentException("enchant '" + id + "' declares requires: '" + raw
-                    + "'; it must be reload or quiver, or absent");
+                    + "'; it must be reload, quiver or wielder_hit, or absent");
         };
     }
 

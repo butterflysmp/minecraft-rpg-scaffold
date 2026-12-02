@@ -172,7 +172,7 @@ class RevenantRepeaterContentTest {
         List<String> mine = pools(all.find("revenant_repeater").orElseThrow(), all);
         List<String> boltor = pools(all.find("boltor").orElseThrow(), all);
         System.out.println("RR1 POOLS " + mine + " BOLTOR " + boltor);
-        assertEquals(new EnchantRoll.Has(false, false), EnchantRollItems.has(all.find("revenant_repeater").orElseThrow()));
+        assertEquals(new EnchantRoll.Has(false, false, true), EnchantRollItems.has(all.find("revenant_repeater").orElseThrow()));
         assertFalse(mine.getFirst().contains("expanded_quiver") || mine.getFirst().contains("deft_hands"), mine.getFirst());
         assertTrue(boltor.getFirst().contains("expanded_quiver") && boltor.getFirst().contains("deft_hands"),
                 "CONTROL: both roll on the Boltor: " + boltor.getFirst());
