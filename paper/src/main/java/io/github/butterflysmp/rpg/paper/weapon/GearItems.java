@@ -257,5 +257,23 @@ public final class GearItems {
         carryEnchants(from, to, keys);
         QuiverItems.carry(from, to, keys);
         GearScoreItems.carry(from, to, keys);
+        carryTrim(from, to);
+    }
+
+    /**
+     * AN ARMOR TRIM (the seat's owed code, 2026-12-02): carried by every re-mint and by the upgrade, which both reach
+     * {@link #carryInstanceData}. Before this a trim applied at a smithing table was dropped on his next join (the
+     * refresh re-mints) and by a netherite upgrade (it re-mints the result through the same carry).
+     *
+     * <p>READ, javap, the pinned paper-api 26.1.2.build.74: {@code ArmorMeta} has {@code hasTrim()}, {@code getTrim()}
+     * and {@code setTrim(ArmorTrim)}; {@code ArmorTrim} is an immutable value (material and pattern, both final getters,
+     * {@code equals} by value), so the same object is handed across. Only an armor meta on BOTH sides is touched; a
+     * source with no trim leaves the destination as the mint made it (a mint sets none).
+     */
+    static void carryTrim(ItemMeta from, ItemMeta to) {
+        if (from instanceof org.bukkit.inventory.meta.ArmorMeta a && a.hasTrim()
+                && to instanceof org.bukkit.inventory.meta.ArmorMeta b) {
+            b.setTrim(a.getTrim());
+        }
     }
 }
