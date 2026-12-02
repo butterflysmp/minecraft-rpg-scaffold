@@ -15,6 +15,12 @@ whose line is missing from the report did not happen.
 1. **The seat's word and Ben's.** The seat has diffed the code AND the gate from origin, and approved this boot.
    **Ben has said "ready" in his own words.** Neither stands in for the other.
 2. **The heads.** `git ls-remote --heads origin <branch>` equals what the seat diffed. If it has moved, STOP.
+2a. **THE LINE-ENDING SWEEP, BEFORE THE BACKUP** (the seat's B1, 2026-12-02). Run `./scripts/check-crlf.sh` on the
+   checked-out head, and quote two of its lines in the report: its `control:` line and its `CLEAN` line. Anything but
+   `CLEAN` (a MIXED file, or `BLIND` with exit 3) is a STOP: every CR reading the boot or its report takes would be a
+   number that is neither. **A bare `CLEAN` without the `control:` line is not the step**, because the script refuses a
+   verdict only when its own control fails, and the control line is what shows it ran. *(Until 2026-12-02 the sweep was
+   a rule in `verification.md` with no named place in a boot, so it was run when someone remembered.)*
 3. **The gate's own CARRIED STATE**, in its order (no JVM, the backup and its counts, the config line, the staged or
    absent folders).
    **The tree is clean and pushed before the boot command:** `git status --porcelain` prints nothing, and `git
