@@ -4,12 +4,6 @@ import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import io.github.butterflysmp.rpg.core.Vec3;
-import io.github.butterflysmp.rpg.core.combat.Caster;
-import io.github.butterflysmp.rpg.core.combat.CritState;
-import io.github.butterflysmp.rpg.core.combat.DefenseRule;
-import io.github.butterflysmp.rpg.core.combat.HitAccrual;
-import io.github.butterflysmp.rpg.core.combat.ProjectileFlight;
-import io.github.butterflysmp.rpg.core.mob.MobHostility;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonGuard;
 import io.github.butterflysmp.rpg.core.summon.SummonSentry;
@@ -19,7 +13,6 @@ import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.BukkitCombatant;
 import io.github.butterflysmp.rpg.paper.adapter.CombatSides;
 import io.github.butterflysmp.rpg.paper.adapter.LiveTargets;
-import io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -53,7 +46,9 @@ import java.util.UUID;
  * {@code Mob#setTarget}: a target would switch the vanilla lift back on (READ), and there is no vanilla fireball to start
  * (every {@code SmallFireball} is in {@code Blaze$BlazeAttackGoal}, which {@code removeAllGoals} removes; READ).
  *
- * <p><b>THE BOLT (M5):</b> OURS. The pure {@link ProjectileFlight}, flown as {@code SUMMON} (the attacker overload): no
+ * <p><b>THE BOLT (M5):</b> OURS, flown by the shared {@link SummonBolt} (moved there for the Mini Golem Seeds brief's G5,
+ * 2026-12-01, so the golem's bolt is not a second copy; its origin is the SCALED eye, S1). The pure
+ * {@code ProjectileFlight}, flown as {@code SUMMON} (the attacker overload): no
  * vanilla entity, no gravity, no homing, a straight line from the Blaze's eye to the target's {@code bodyAimPoint()} as it
  * leaves, stopped by blocks, ended after {@code range} blocks ({@link SummonDefinition.Sentry#boltLifetimeTicks}). It
  * passes through players and summons (the one table, Q3) and strikes the first mob on its path, a passive one included
@@ -78,15 +73,19 @@ public final class SummonSentryGoal implements Goal<Mob> {
     private final SummonDefinition.Sentry def;
     private final Mob body;
     private final GoalKey<Mob> key;
+    /** S1: the eye height a bolt leaves from, above its feet: the unscaled eye read at the spawn x the declared scale. */
+    private final double scaledEye;
     private Optional<SummonSentry.Held> held = Optional.empty();
     private Optional<SummonSentry.Burst> burst = Optional.empty();
     private long lastStart = SummonSentry.NEVER;
 
-    SummonSentryGoal(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Sentry def, Mob body) {
+    SummonSentryGoal(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Sentry def, Mob body,
+                     double scaledEye) {
         this.ctx = ctx;
         this.summon = summon;
         this.def = def;
         this.body = body;
+        this.scaledEye = scaledEye;
         this.key = GoalKey.of(Mob.class, goalKey(ctx));
     }
 
@@ -157,29 +156,17 @@ public final class SummonSentryGoal implements Goal<Mob> {
         if (target != null) body.lookAt(target); else body.lookAt(owner);
     }
 
-    /** One bolt (M5), and its hit (M6). */
+    /**
+     * One bolt (M5), and its hit (M6): the shared {@link SummonBolt}, from the SCALED eye (S1, the Mini Golem Seeds brief,
+     * 2026-12-01: the first bolt of the boot of 6c024c70 left from the unscaled eye of the body's first tick).
+     */
     private void shoot(Player owner, LivingEntity victim, int n, long burstStart, long now) {
-        Location eye = body.getEyeLocation();
-        Vec3 from = vec(eye);
+        Vec3 from = SummonBolt.eye(body, scaledEye);
         Vec3 aim = BukkitCombatant.of(victim, ctx).state().bodyAimPoint();
-        Vec3 along = aim.subtract(from);
-        if (along.lengthSquared() < 1e-12) return;
-        Vec3 velocity = along.normalize().scale(def.boltSpeed());
-        PaperCombatWorld world = new PaperCombatWorld(body.getWorld(), ctx);
-        world.present(from, def.shotVisual());
+        if (aim.subtract(from).lengthSquared() < 1e-12) return;
         ctx.log().info(SummonTrace.shot(summon, from, victim.getUniqueId(), n, def.shots(), burstStart, aim, now));
-        Caster caster = Caster.of(BukkitCombatant.of(body, ctx).state());
-        UUID bodyId = body.getUniqueId();
-        ProjectileFlight.launch(world, caster, MobHostility.Side.SUMMON, from, velocity, 0.0, def.boltLifetimeTicks(),
-                new ProjectileFlight.Look(def.boltTrail(), null), null, () -> ctx.summons().owns(bodyId),
-                (struck, point) -> {
-                    if (struck == null) return;
-                    struck.handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),
-                            summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
-                    Entity self = Bukkit.getEntity(bodyId);   // FOLIA DEBT: read off the body's region; correct on Paper
-                    ctx.log().info(SummonTrace.hit(summon, self == null ? null : vec(self.getLocation()), struck.id(),
-                            summon.authoredDamage(), summon.element(), Bukkit.getCurrentTick()));
-                });
+        SummonBolt.launch(ctx, summon, body, from, aim, def.boltSpeed(), def.boltLifetimeTicks(), def.boltTrail(),
+                def.shotVisual(), summon.damage(), summon.authoredDamage());
     }
 
     /**

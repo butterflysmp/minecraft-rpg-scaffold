@@ -47,15 +47,24 @@ class SummonSentryWiringTest {
     private static final String WOLF_HIT = "applyDamageAs(MobHostility.Side.SUMMON, summon.damage(), summon.owner(),"
             + " CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon())";
 
+    /**
+     * The bolt moved to the shared {@link SummonBolt} (the Mini Golem Seeds brief's G5, 2026-12-01): its call is the wolf's
+     * with the caller's {@code amount} in the damage's place, and the sentry passes {@code summon.damage()}.
+     */
     @Test
     void theBoltsHit_isTheWolfsCall_verbatim() throws IOException {
         assertTrue(flat(PAPER.resolve("summon/SummonGoal.java")).contains(WOLF_HIT), "control: the wolf makes it");
-        String sentry = flat(PAPER.resolve("summon/SummonSentryGoal.java"));
-        assertTrue(sentry.contains(WOLF_HIT), "the sentry's bolt makes the same call");
-        assertEquals(1, sentry.split("applyDamageAs\\(", -1).length - 1, "and no second damage call");
-        assertTrue(sentry.contains("ProjectileFlight.launch(world, caster, MobHostility.Side.SUMMON,"),
+        String bolt = flat(PAPER.resolve("summon/SummonBolt.java"));
+        assertTrue(bolt.contains(WOLF_HIT.replace("summon.damage()", "amount")), "the bolt makes the same call, its amount priced by the caller");
+        assertEquals(1, bolt.split("applyDamageAs\\(", -1).length - 1, "and no second damage call");
+        assertTrue(bolt.contains("ProjectileFlight.launch(world, caster, MobHostility.Side.SUMMON,"),
                 "the bolt flies as SUMMON: through players and summons, onto mobs");
-        assertTrue(!sentry.contains("primaryHit"), "never an enchant hit (B4)");
+        assertTrue(!bolt.contains("primaryHit"), "never an enchant hit (B4)");
+        String sentry = flat(PAPER.resolve("summon/SummonSentryGoal.java"));
+        assertTrue(sentry.contains("SummonBolt.launch(ctx, summon, body, from, aim, def.boltSpeed(), def.boltLifetimeTicks(),"
+                + " def.boltTrail(), def.shotVisual(), summon.damage(), summon.authoredDamage());"), "the sentry sends its whole damage");
+        assertEquals(0, sentry.split("applyDamageAs\\(", -1).length - 1, "and makes no damage call of its own");
+        assertTrue(!sentry.contains("ProjectileFlight.launch("), "nor a second launch");
     }
 
     @Test
@@ -111,8 +120,8 @@ class SummonSentryWiringTest {
             if (low.contains("blaze") || low.contains("lantern")) named.add("SummonLoader.java: " + line.trim());
         }
         assertEquals(List.of(), named);
-        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 6; ls core/.../core/summon/*.java | wc -l = 12.
-        assertEquals(18, read, "control: the summon code was walked");
+        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 7 (SummonBolt, S1/G5); ls core/.../core/summon/*.java | wc -l = 12.
+        assertEquals(19, read, "control: the summon code was walked");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
                 .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
     }

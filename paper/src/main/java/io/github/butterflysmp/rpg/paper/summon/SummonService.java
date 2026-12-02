@@ -176,8 +176,12 @@ public final class SummonService {
         }
         Optional<SummonStore.Summon>[] replaced = new Optional[] {Optional.empty()};
         SummonStore.Summon[] placed = new SummonStore.Summon[1];
+        double[] scaledEye = new double[1];
         Mob body = (Mob) at.getWorld().spawn(at, type.getEntityClass(), e -> {
             Mob mob = (Mob) e;
+            // S1 (READ): the eye the constructor cached, UNSCALED, read before the scale is set; the server keeps it
+            // unscaled through the body's first tick, so every bolt is sent from this x the scale, never the cache.
+            scaledEye[0] = def.eyeHeight(mob.getEyeHeight());
             mob.setPersistent(false);
             Bukkit.getMobGoals().removeAllGoals(mob);
             if (mob instanceof Tameable t) {
@@ -208,7 +212,7 @@ public final class SummonService {
         // M2: the goal its KIND declares. A guard's is the wolf's SummonGoal, exactly as before.
         switch (def.kind()) {
             case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));
-            case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body));
+            case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body, scaledEye[0]));
         }
         replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));
     }
