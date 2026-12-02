@@ -64,6 +64,15 @@ class SidebarServiceTest {
         return lines.stream().anyMatch(l -> l.trim().equals(exact) || l.trim().startsWith(exact + "   //"));
     }
 
+    /** The XP line reads the wallet from his screen (XpCurve), never getTotalExperience, which drifts. */
+    @Test
+    void theXpLineReadsTheScreensPointsNotTheDriftingTotal() throws IOException {
+        List<String> s = source("hud", "SidebarService.java");
+        assertTrue(statement(s, "return io.github.butterflysmp.rpg.core.xp.XpCurve.totalPoints(player.getLevel(), player.getExp());"));
+        assertTrue(s.stream().anyMatch(l -> l.contains("GearScoreItems.averageOf(player, ctx.keys(), weapons), vanillaXp(player),")));
+        assertFalse(s.stream().anyMatch(l -> l.contains("player.getTotalExperience()")), "the drifting field is never read");
+    }
+
     @Test
     void joinMakesItQuitDropsItAndThePluginBindsAndTicksIt() throws IOException {
         List<String> listeners = source("listener", "RpgListeners.java");

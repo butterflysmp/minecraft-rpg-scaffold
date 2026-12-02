@@ -150,7 +150,7 @@ public final class SidebarService {
         var profile = profiles.profile(id);
         if (profile.isEmpty()) return;
         List<Sidebar.Line> now = Sidebar.lines(new Sidebar.Input(clock, profile.get().lifetimeXp(),
-                GearScoreItems.averageOf(player, ctx.keys(), weapons), player.getTotalExperience(), party.apply(player)));
+                GearScoreItems.averageOf(player, ctx.keys(), weapons), vanillaXp(player), party.apply(player)));
         List<Integer> changed = SidebarDiff.changed(before, now);
         List<Integer> removed = SidebarDiff.removed(before, now);
         if (changed.isEmpty() && removed.isEmpty()) return;
@@ -163,6 +163,17 @@ public final class SidebarService {
         if (tracing.getAsBoolean()) {
             ctx.log().info(SidebarDiff.traceLine(player.getName(), now.size(), changed, removed, Bukkit.getCurrentTick()));
         }
+    }
+
+    /**
+     * "XP: his vanilla XP total" (S1), IN POINTS FROM THE TWO NUMBERS ON HIS SCREEN: {@code XpCurve.totalPoints(level,
+     * bar)}, the anvil's wallet reading (READ, {@code AnvilMenu.decide}: "{@code Player.getTotalExperience()} is never the
+     * input: it does not track spends and drifts from what the client displays"; GATE-tools' carried state read
+     * {@code XpLevel 98} beside {@code XpTotal 6152}). CC'S CALL, 2026-12-02 (GATE-parties): the first draft read
+     * {@code getTotalExperience()}, which would show him a figure his XP bar contradicts. Alternative: that field.
+     */
+    static int vanillaXp(Player player) {
+        return io.github.butterflysmp.rpg.core.xp.XpCurve.totalPoints(player.getLevel(), player.getExp());
     }
 
     private static void send(Player player, PacketWrapper<?> packet) {
