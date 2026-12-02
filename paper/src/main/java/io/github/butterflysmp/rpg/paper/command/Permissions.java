@@ -34,4 +34,7 @@ public final class Permissions {
      * absent one cannot be taken away, only worked around.
      */
     public static final String MENU = "rpg.command.menu";
+
+    /** {@code /party} and every subcommand (the seat's C, 2026-12-02). Granted to everyone by default. */
+    public static final String PARTY = "rpg.command.party";
 }

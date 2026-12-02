@@ -301,6 +301,13 @@ public final class RpgListeners implements Listener {
         this.sidebar = java.util.Objects.requireNonNull(sidebar);
     }
 
+    /** The parties (the seat's P-5): a quit starts a member's offline clock, a join stops it. Until bound, nothing. */
+    private io.github.butterflysmp.rpg.paper.party.PartyService parties;
+
+    public void bindParties(io.github.butterflysmp.rpg.paper.party.PartyService parties) {
+        this.parties = java.util.Objects.requireNonNull(parties);
+    }
+
     /** Binds the arrival claims. Until bound, nothing converts. */
     public void bindArrivals(io.github.butterflysmp.rpg.core.weapon.ArrivalClaims claims) {
         this.arrivals = java.util.Objects.requireNonNull(claims);
@@ -951,6 +958,7 @@ public final class RpgListeners implements Listener {
         // a content update. Already on the joining player's own thread; no scheduler hop needed.
         GearRefresher.refresh(event.getPlayer(), weapons, shields, armor, tools, adapters);
         // THE SIDEBAR (S3): the objective is made now; its lines arrive once his profile has loaded (refresh skips until).
+        if (parties != null) parties.joined(event.getPlayer());   // P-5: back before 6000, so not removed
         if (sidebar != null) sidebar.join(event.getPlayer());
         // CONVERT ON ARRIVAL'S BACKSTOP (the seat's brief, part h): a plain claimed sword already held converts here. After
         // the refresh, which leaves untagged items alone, so the two never touch one item.
@@ -2923,6 +2931,7 @@ public final class RpgListeners implements Listener {
         // A quit inside a fight's world: he is out of it, his return kept for the next login (step F8b).
         fights.onQuit(event.getPlayer());
         if (sidebar != null) sidebar.quit(event.getPlayer());   // S3: dropped at quit
+        if (parties != null) parties.quit(event.getPlayer());   // P-5: his offline clock starts
         // His behavioural enchants' records go with him (Kinetic Tremors: "forgotten ... on his quit", 2026-11-23).
         adapters.behaviourHits().streaks().forgetPlayer(event.getPlayer().getUniqueId());
         // And his Wildfire chains (2026-11-24: "forgotten on ... his quit").

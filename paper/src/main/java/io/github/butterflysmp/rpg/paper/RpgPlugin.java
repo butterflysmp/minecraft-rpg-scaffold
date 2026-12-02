@@ -217,6 +217,7 @@ public final class RpgPlugin extends JavaPlugin {
     private PlayerHealthSystem healthSystem;
     private MobNameplateManager nameplates;
     private io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar;
+    private io.github.butterflysmp.rpg.paper.party.PartyService parties;
     private StatsBarSystem statsBar;
     private HealthRegenSystem healthRegen;
     private DamagePopupManager popups;
@@ -955,6 +956,17 @@ public final class RpgPlugin extends JavaPlugin {
             scheduler.onGlobalLater(sidebarTick[0], io.github.butterflysmp.rpg.paper.hud.SidebarService.PERIOD_TICKS);
         };
         scheduler.onGlobalLater(sidebarTick[0], io.github.butterflysmp.rpg.paper.hud.SidebarService.PERIOD_TICKS);
+        // PARTIES (the seat's P-1 to P-6): the one book, in memory; its changes refresh the touched sidebars at once (S3).
+        // Ticked EVERY tick, so an offline removal lands at exactly 6000 (P-5); invites expire as they are read.
+        this.parties = new io.github.butterflysmp.rpg.paper.party.PartyService(adapters, sidebar, nameplates::tracing);
+        sidebar.bindParty(parties::sidebarView);
+        Runnable[] partyTick = new Runnable[1];
+        partyTick[0] = () -> {
+            if (!isEnabled()) return;
+            parties.tick();
+            scheduler.onGlobalLater(partyTick[0], 1);
+        };
+        scheduler.onGlobalLater(partyTick[0], 1);
         RpgListeners listeners = new RpgListeners(cooldowns, fireCadence, resources, profiles, weapons, shields, armor, tools, weaponService, adapters,
                 healthSystem, nameplates, statsBar, healthRegen,
                 this, recipes, vaults, stoneCaster, mining, selfTest, mobElements, beams, shooter, pouncer, fuser,
@@ -967,6 +979,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
+        listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
         selfTest.bindVoidHits(voidHits);
         getServer().getPluginManager().registerEvents(listeners, this);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE
@@ -1041,6 +1054,9 @@ public final class RpgPlugin extends JavaPlugin {
                     devServer));
             rpg.addChild(io.github.butterflysmp.rpg.paper.fight.FightCommand.build(fightFixtures, devServer)); // /rpg fight
             event.registrar().register(rpg, "RPG commands");
+            // /party, its own top-level command (the seat's C), beside /rpg in this one handler; its labels are logged (R0).
+            getLogger().info("Party command /party registered as " + event.registrar().register(
+                    io.github.butterflysmp.rpg.paper.party.PartyCommand.build(parties), "Parties"));
             // /menu, NOT /rpg menu -- Ben's ruling, for reach. It is the door to the hub and the
             // ONLY route to it once a player turns the Nexus star off, which is why it ships in
             // the same slice as the toggle rather than after it.
