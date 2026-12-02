@@ -1,0 +1,34 @@
+# Golden tools (the seat's brief of 2026-12-02; Ben: "we will bring the rest of the tools over").
+#
+# Authored in the form iron.yml already has, and its header is the design: the filename names nothing,
+# every key is per entry, the section key is the id and the material. No stat key (a tool's digging,
+# harvest level and durability are vanilla's) and no flavor (Ben: "c none").
+#
+# RARITY, BEN ("1. yes"): wooden, stone, copper, golden COMMON; diamond and netherite UNCOMMON, as the
+# old game and today's swords. MINT ON CRAFT: crafting the vanilla item hands the player this one.
+
+tools:
+
+  golden_pickaxe:
+    kind: pickaxe
+    display_name: "Golden Pickaxe"
+    rarity: common
+    craft_result: golden_pickaxe
+
+  golden_axe:
+    kind: axe
+    display_name: "Golden Axe"
+    rarity: common
+    craft_result: golden_axe
+
+  golden_shovel:
+    kind: shovel
+    display_name: "Golden Shovel"
+    rarity: common
+    craft_result: golden_shovel
+
+  golden_hoe:
+    kind: hoe
+    display_name: "Golden Hoe"
+    rarity: common
+    craft_result: golden_hoe

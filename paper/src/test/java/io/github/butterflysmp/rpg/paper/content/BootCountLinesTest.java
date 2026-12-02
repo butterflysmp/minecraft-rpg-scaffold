@@ -76,10 +76,11 @@ class BootCountLinesTest {
     @Test
     void mintOnCraftIsMeasured() {
         Boot boot = boot();
+        // 2026-12-02: + the twenty crafted tools, each claiming its own material: 85 gear definitions, 62 indexed and claiming.
         // 2026-12-01: + mini_golem_seeds, 65 gear definitions; its recipe does not populate the material axis (BoltorRecipeTest),
         // so indexed and claiming stay 42.
         // 2026-12-01: + blaze_lantern, 64 gear definitions; it has NO recipe (Ben), so indexed and claiming stay 42.
-        assertEquals("Mint-on-craft: 42 indexed, 42 claiming, of 65 gear definitions",
+        assertEquals("Mint-on-craft: 62 indexed, 62 claiming, of 85 gear definitions",
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 
