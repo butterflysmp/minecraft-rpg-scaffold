@@ -430,6 +430,12 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * listener's prepare verdict lands before the read. Logs {@code VANILLA use=<u> input=<held id|lapis_lazuli>
          * result=<MATERIAL xN|none>}, then EMPTIES every input before closing the view, so nothing is handed back and his
          * inventory is untouched. It never judges.
+         *
+         * <p>{@code "netherite <held|plain>"} (GATE-tools, 2026-12-02): the netherite upgrade on the same smithing table: the
+         * netherite template, the base (a COPY of his main-hand item, or for {@code plain} an unminted item of its material,
+         * logged {@code input=plain:<material>}) and one netherite ingot. Its line adds the offer, whole: {@code id=<weapon
+         * or tool id|none> wear=<damage>/<max> enchant_data=<raw|null> name=<styled> lore=[…]}. The offer is what the table
+         * shows, never a take, so no SMITH line follows.
          */
         VANILLA_USE,
         /**

@@ -306,11 +306,11 @@ final class SelfTestStaging {
     /** V7 (a): his store is not loaded or unusable, so nothing was read or written; the restore says the same (H15). */
     static final String ACCESSORIES_NOT_LOADED = "ACCESSORIES cleared=0 pad not-loaded";
 
-    /** VANILLA_USE's argument: the lapis uses (N2) and the raw-gold uses (G5, 2026-11-30). Offsets are whole blocks, within 16. */
+    /** VANILLA_USE's argument: the lapis uses (N2) and the raw-gold uses (G5, 2026-11-30), and the netherite upgrade (GATE-tools, 2026-12-02). Offsets are whole blocks, within 16. */
     static boolean vanillaUseArg(String arg) {
         String a = arg.trim();
         String off = "-?(1[0-6]|[0-9])";
-        return a.matches("(blue_dye|lapis_block|trim|raw_gold_block) (held|plain)")
+        return a.matches("(blue_dye|lapis_block|trim|raw_gold_block|netherite) (held|plain)")
                 || a.matches("furnace_load (held|plain) " + off + " " + off + " " + off)
                 || a.matches("furnace_read " + off + " " + off + " " + off)
                 || a.matches("pickup (held|plain) [A-Za-z0-9_]+")
@@ -392,7 +392,7 @@ final class SelfTestStaging {
             case ACCESSORY -> arg.trim().matches("clear|equip [0-3]") ? java.util.Optional.empty()
                     : java.util.Optional.of("accessory takes 'equip <0-3>' or 'clear', got '" + arg + "'");
             case VANILLA_USE -> vanillaUseArg(arg) ? java.util.Optional.empty()
-                    : java.util.Optional.of("vanilla_use takes '<blue_dye|lapis_block|trim|raw_gold_block> <held|plain>',"
+                    : java.util.Optional.of("vanilla_use takes '<blue_dye|lapis_block|trim|raw_gold_block|netherite> <held|plain>',"
                             + " 'furnace_load <held|plain> <dx> <dy> <dz>', 'furnace_read <dx> <dy> <dz>', 'pickup <held|plain>"
                             + " <tag>' or 'pickup_read <tag>', got '" + arg + "'");
             case SATURATION -> saturationArg(arg) ? java.util.Optional.empty()

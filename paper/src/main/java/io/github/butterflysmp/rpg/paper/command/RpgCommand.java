@@ -1935,9 +1935,11 @@ public final class RpgCommand {
             // dev commands a weapon is.
             if (WeaponItems.weaponId(held, adapters.keys()).isEmpty()
                     && ShieldItems.shieldId(held, adapters.keys()).isEmpty()
-                    && ArmorItems.armorId(held, adapters.keys()).isEmpty()) {
+                    && ArmorItems.armorId(held, adapters.keys()).isEmpty()
+                    && ToolItems.toolId(held, adapters.keys()).isEmpty()) {
+                // A minted tool since 2026-12-02 (GATE-tools TL3 stages a worn diamond pickaxe before the smithing table).
                 player.sendMessage(Component.text(
-                        "Hold one of our weapons, shields or armor pieces.", NamedTextColor.RED));
+                        "Hold one of our weapons, shields, armor pieces or tools.", NamedTextColor.RED));
                 return;
             }
 
