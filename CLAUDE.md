@@ -238,6 +238,14 @@ the opposite because the material suggests it.**
   the measurements, and why the clause was withdrawn) is `.claude/rules/standing-decisions.md`, under
   its top heading: the entry beginning **NEW CONTENT CITES THE BOLTOR**.*
 
+- **EVERY PR HAS A TIER, AND ONLY A FULL PR GETS GATE ROWS.** Ben, 2026-12-02: *"1, 2 and 3 have
+  my approval"*. His 1 is the tier rule and its FULL list. His 2 is a LIGHT PR's review and merge:
+  one review after the boot, and his "good to merge" kept. His 3 is the failed-clause rule.
+  **To lower a PR's tier, the seat recommends it and Ben rules it.**
+  *This is the pointer. The rule is `.claude/rules/gate-tiers.md`; the failed-clause rule is
+  `.claude/rules/gate-rows.md`, section `### A FAILED CLAUSE IS RE-RUN ONLY WHEN THE GAME WAS
+  WRONG OR THE ROW WAS VOID`.*
+
 ### NAME THE QUANTITY, AND NAME THE SET OF THINGS THAT HAVE IT
 
 **Before writing any `value_by_level` or any modifier, name the quantity it moves, and answer BOTH
