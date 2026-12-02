@@ -217,3 +217,7 @@ gates:
 # and the owed re-reads of GATE-blaze-lantern and GATE-tomes-2 (TB3RR, BL2R, BL3RA, BL3RB). Typed alone. See
 # docs/gates/GATE-mini-golem.md.
   - mini-golem
+# tools (2026-12-02, feat/tools-gate): the rest of the tools (the twenty crafted ones and the four netherite ones at the
+# smithing table), no flavour on any tool, and the owed re-reads of GATE-mini-golem (BL3RAR, MG8R). Typed alone. See
+# docs/gates/GATE-tools.md.
+  - tools
