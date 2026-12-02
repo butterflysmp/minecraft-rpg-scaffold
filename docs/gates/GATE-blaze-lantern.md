@@ -554,3 +554,86 @@ customHP=50.000/50.000 fireTicks=0 dead=false`**.
 **BL9.** **10 `ENTITIES SMALL_FIREBALL` lines in the gate, every one `count=0`** (nine at radius 48, BL9's at 64; the text above
 counted "8, and BL9's": BL3 carries two). **Ben's answer, verbatim:** `ASK 1 question="Did a small Blaze stay beside you and fire
 three bolts at a time?" answer="yes"`.
+
+## NOTES AFTER THE MERGE OF #378 TO #385, 2026-12-01 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE BOOT OF `6c024c70` (2026-12-01)
+
+1. **TB3R (GATE-tomes-2): FAIL AS WRITTEN on one clause**, the two `COOLDOWN start` lines predicted beside the recharges.
+   The RULE it stood for is READ: `BLINK recharge` at B1 + 1200 and B1 + 2400, one at a time; three blinks, the fourth
+   refused, the fifth at 1/3. The seat accepted a prediction of a trace line that nothing executed; the seat's miss. **The
+   merge condition (a boot reads TB3R) was met.**
+2. **BL2: FAIL AS WRITTEN on the notice's channel** (a chat `REPLY`, not the actionbar). Every rule read. The channel is the
+   existing notice's, unchanged; OPEN FOR BEN.
+3. **BL3: FAIL AS WRITTEN on the shot ticks** (A, A + 5, A + 9; A + 51, A + 55). Read with it: hits of 36.000, 92.000 at U +
+   20, burns of 10, the death on the 5th hit, `burst_end fired=2/3`. BL4 and BL5 read +0, +4, +8 and +50 exactly. The
+   seat's reading: the time-based rule fired at the first goal tick at or after its due tick, with the first decision on
+   the other parity. A defect noted: the first shot left from y 204.03, the later ones from 203.26.
+4. **BL7: PASS.** Its binding clauses read; the ≈8.38 was an approximate figure, not binding.
+
+All other rows of both gates PASS as recorded. Both of Ben's answers: "yes".
+
+### THE MERGE (Ben: "good to merge", given with the seat's merge approval, 2026-12-01)
+
+Squashed bottom-up, each with its checks read on its head immediately before (every check `build COMPLETED SUCCESS`),
+`--match-head-commit`, `scripts/check-absorbed.sh` ABSORBED with its control PASS (each verdict in its PR's conversation),
+the next PR retargeted to master before its base was deleted, and rebased with `--onto` from its base's ORIGINAL tip with
+patch ids and tree equal:
+
+| PR | squash | tree |
+|---|---|---|
+| #378 | `5cb893ccc0e4955c194e96b5dcb636e24627e193` | `bd7ea8422ba4bd8734989332818cd9f2c27ad57e` |
+| #379 | `499f46a39696518bba3ac4d62f3071ba3e9e9d6a` | `bc6e33ffb0c2b2b250f687df9cfa6eb6b6c591ba` |
+| #380 | `8dd9bd297745c786a26d21a4d50e20079d6e951b` | `272d32cedfc0704cce3c0c23081e5d592a06c422` |
+| #381 | `6a919c46421d5c0839c2164c6e40a2df58058136` | `40027ace3843c515f3bcb4f1c50e0139176b4661` |
+| #382 | `56bc87c4726f2b9b06ed178cafd67cb1095d3778` | `419689aa2a01f2c0c43251a0097cdea6ea9a6718` |
+| #383 | `26c69a946095a9bd76adada5aa28d361caa99cb3` | `d74552d9ae3b9464a6a8e14c67e70b355f4be0b9` |
+| #384 | `cb7032e6609289e4b00cad3441f33ec7f08dfe96` | `449cfd5e8e14d0b9181b2f4951aa3d4804cbca39` |
+| #385 | `3d58ee9beec24419ba0dfc2bb03b2e6dc7ae30c9` | `64ab4f19d8545279b4914752ebe5e0d111617151` |
+
+**Master's tree after the last squash equals `64ab4f19d8545279b4914752ebe5e0d111617151`**, as the seat required. Every
+branch of the stack is deleted from origin (`git ls-remote --heads origin <branch>` empty for each).
+
+### TWO READS THE RULINGS ASKED FOR
+
+**Which code writes `COOLDOWN start … key=accessory:blink`, and why none is written at a recharge (READ, the source at
+`3d58ee9b`).** Its only writer is `BlinkTomes`' blink path (the charge spent, under `B2: ONE CHARGE SPENT`): `start.line(…,
+COOLDOWN_KEY, now)` is logged only when that spend STARTS a recharge, `was.rechargeEnd() == BlinkCharges.NONE &&
+after.rechargeEnd() != BlinkCharges.NONE`. A charge coming back is settled by `BlinkTomes.settled`, which logs only
+`BLINK recharge` lines (`rechargeLine`), and `BlinkCharges.settle` rolls the next recharge on inside the state with no
+`COOLDOWN start`. So on TB3R the one `COOLDOWN start` is B1's (the spend that began the first recharge); the two recharges
+write none; and the fifth blink (a recharge already running) writes none, as TB3R step 9 predicted.
+
+**The goal's first tick after `addGoal` (the parity in BL3).** READ, javap on the pinned 26.1.2 build 74 server jar,
+`Mob.serverAiStep`: the goals tick through `tickRunningGoals(false)` (which skips our goal) only when BOTH `(tickCount +
+getId()) % 2 != 0` AND `tickCount > 1` (`getfield tickCount; iconst_1; if_icmple` to `goalSelector.tick()`). **While
+`tickCount <= 1`, `goalSelector.tick()` runs on either parity**, and it ticks running goals with `tickRunningGoals(true)`.
+INFERRED from that and the readings: the Blaze cast with b3 already in sight made its first decision at its first entity
+tick (U = 33025, `tickCount <= 1`), on the parity it would not keep; from `tickCount 2` on, the goal ran on one parity
+only, so shot 2 (due 33029) fired at 33030 and shot 3 (due 33033) at 33034, the next burst (due 33075) at 33076. In BL4 and
+BL5 the Blaze had stood for 10 ticks before its target appeared, so every decision was already on one parity: +0, +4, +8.
+
+### OWED FOR THE NEXT STACK'S GATE (re-predicted from the executed facts above, in a NEW gate file; no frozen row edited)
+
+- **TB3RR:** the recharge clause as it really traces: ONE `COOLDOWN start … key=accessory:blink` at the spend that starts
+  a recharge, NONE at a recharge's return, and the `BLINK recharge` lines.
+- **BL2R:** the refusal notice's real channel: `REPLY "You cannot summon more (max 1)." [red]`.
+- **BL3R:** the burst ticks, predicted from the READ, in two cases: (a) the Blaze already standing when its mob appears
+  (+0, +4, +8, +50 exactly), and (b) the cast with the mob already there (the first shot at the spawn tick, the next on the
+  goal's parity: the first decision tick at or after each due tick).
+
+### OWED CODE
+
+- **The first shot's origin** when a sentry fires in its spawn tick: it left from y 204.03 (the eye before the scale took
+  effect), the rest from 203.26.
+- **The void check's height** against a 24-block reach: it reads ±8 only, short by 16 below and 20 above.
+- **The snap-back teleport's free-space check:** none today; it can place the Blaze in a block.
+- **The tooltip's unscaled 160 and 30** at any gear score (as the whistle's).
+- **Peaceful removes a Blaze** (READ: `blaze` is `notInPeaceful`; `Mob.checkDespawn` discards it).
+  `Mob.setDespawnInPeacefulOverride(TriState)` would exempt one body. OPEN FOR BEN.
+
+### THE BOOTER'S NOTE (found on this boot)
+
+**Read the clock from the dimension's file, `world/dimensions/minecraft/overworld/data/minecraft/world_clocks.dat`, never
+the top-level `world/data/minecraft/world_clocks.dat`**, which was last written 2026-07-09 and reads `total_ticks=0`: a
+stale file, not the live clock.
