@@ -464,3 +464,95 @@ record of what this gate found:**
    template, a minted piece with a trim template has no rule and would be REFUSED, so trimming minted armor would stop
    working. Alternative: refuse it (no trims on minted armor, which finding 4 already makes short-lived). `decide` is
    unchanged, so weapons and tools are refused at any template with no rule, as before.
+
+## READINGS — THE BOOT OF `36dd94e4565a`, 2026-12-02 (appended; nothing above is edited)
+
+**Approved by the seat's second diff (2026-12-02); this gate is FROZEN from that approval, and this section is its
+readings, appended.** The log lines are CC's reading, by their named fields; the seat says so to Ben.
+
+### THE CHECKLIST, TICKED (`.claude/rules/booting.md` as #395 amends it)
+
+1. The seat's boot approval of `36dd94e4565a`; **Ben's own "ready"**.
+2. The heads on origin equal the seat's list: master `7064bc97876e`, #394 `9ef4428f3db4`, #395 `3e7a0232fe2a`, #396
+   `f520a6506ff7`, #397 `43411c83c28c`, #398 `5f03882228ae`, #399 `ca6a4111b037`, #400 `36dd94e4565a`; CI on each head's own
+   commit (`gh run list --commit <sha>`): `pull_request:completed/success` and `push:completed/success`, every one. `git
+   status --porcelain` empty; `git rev-parse HEAD` = `git ls-remote --heads origin feat/tools-gate` =
+   `36dd94e4565a4ddc792d09664c503996067d7729`.
+   2a. **`./scripts/check-crlf.sh`, before the backup:** `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary
+   fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 2172 files … 52 LF, 2120 CRLF, 0
+   MIXED`; **`CLEAN -- no file in the sweep is mixed.`**
+3. `java.exe` count: **0**.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-02-pre-tools` (a new folder): `run\world` **194 files, 194
+   copied**; `run\plugins\Rpg` **233 files, 233 copied**. His player `.dat` 6740 bytes `331606C2628BA2EB…` (SHA-256), **wearing
+   nothing** (no `equipment` compound); build file 775 bytes `ECE78D65EC2486CB…`; accessory file 95 bytes
+   `FF48C3A3E4FB4DD8…`; profile 354 bytes `7B674C046EC4709E…`, `archetypeId=mage elementId=fire souls=0 lifetimeXp=712641`.
+   His XP bar: `XpLevel 98`, `XpP 0.9433703`, `XpTotal 6152`. (Read by a read-only NBT reader in the scratchpad; its control:
+   the three XP figures equal GATE-mini-golem's after-run reading.)
+5. Saved difficulty `normal`; the overworld's `world_clocks.dat`: `total_ticks=25000` and `total_ticks=20417`; `raining=0
+   thundering=0 clear_weather_time=90722`.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/feed.txt | ./scripts/dev-server.sh --refresh-content`. **The first wait matched the
+   PREVIOUS boot's log** (`latest.log` from 01:08:53, newer than the previous jar of 01:08:52) while this boot was still
+   building; nothing was read from it, and the wait was redone requiring the jar to be newer than this boot's feed file
+   (created 06:00:41). **Deployed jar `run/plugins/rpg-0.1.0-SNAPSHOT.jar` 06:01:50.07** (3250299 bytes), **`latest.log`
+   first line `[06:01:51]`**, read first; `Done (8.019s)` at 06:01:58.
+9. R0 read by 06:02:20 with **0** `joined the game` lines (0 again at 06:02:27); **"R0 PASSED" sent in its own message
+   before he logged in. His first join: 06:15:02.**
+10. His `/stop` at 06:15:53: `Stopping server`, `Saving players`, `All dimensions are saved` (06:15:54), through
+    `Awaiting termination of I/O pool`; `java.exe` count **0**. Step 9a: **`1`** `tail` live, killed, **`0`** after. Build
+    file 775 bytes `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4;
+    profile 354 bytes `238E309589CE9552…` (differs in its hash; `archetypeId=mage`, `souls=0`, `lifetimeXp=712641` EQUAL; the
+    other field that moves on a session, `lastSeenEpochMillis`, not read); his `.dat` 6796 bytes, **no `equipment`
+    compound**, `XpLevel 98`, `XpP 0.9433703`, `XpTotal 6152`, EQUAL. Difficulty `normal`; `total_ticks=25000` and `20417`,
+    EQUAL; `raining=0 thundering=0`, EQUAL (`clear_weather_time=74531`, counted down).
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: 36dd94e4`.
+- **R0b**, on the deployed jar: **27 `PRESENT`, 0 `ABSENT`; then 5 `ABSENT`, 0 `PRESENT`; then 6 `PRESENT`** (40 lines).
+- **The snapshot's lines:** `SELFTEST RUN CAPTURED` (06:15:21) and `SELFTEST RUN RESTORED` (06:15:47): `accessories=[-,-,-,-]`,
+  `builds=[…]`, `souls=0`, `time=1000`, `weather=clear`, each **EQUAL**; `summons=0` on RESTORED (the run's store left
+  empty); **0** `NOT-RESTORED`. RESTORED `xp=712641`, `vanilla_xp=98+0.943`.
+- **R0c:** `Loaded 13 abilities, 62 visuals, 5 statuses, 7 elements, 39 enchants, 4 pools, 8 fragments, 7 aspects, 31 weapons,
+  1 shields, 28 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 9 recipes, 1 ores, 4 vein sizes`; `Loaded 3
+  summon(s)`; **`Loaded smithing: 9 upgrades [...]`, the line whole as predicted**; **`Mint-on-craft: 62 indexed, 62
+  claiming, of 89 gear definitions`**; **`Convert-on-arrival: 17 materials {...}`, whole as predicted**; `Custom recipes: 9
+  registered, 0 replaced, 0 refused, of 9 authored`. **0** `WARN]: [Rpg]`; 0 each of `Refusing`, `Skipping`, `SEVERE`,
+  `Exception`, `declares behaviour:`, `Dev-only accessories not loaded`.
+- **R0d:** exactly one `[Rpg] Selftest: dev server, 702 scenarios across 76 gates [melee-cell, …, mini-golem, tools]` (76
+  names, `tools` last); `700 scenarios`, `693 scenarios`, `75 gates` ABSENT.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; 0 `deleting`, 0 `orphan`.
+- **R0f, THE PARSE CHECK** (54 lines fed): between the first reply and `[Server] PARSECHECK END` (06:02:20): **one**
+  `<--[HERE]`, the control's `Expected double … dx=5,dy=3,dz=4]<--[HERE]`; our 25 replied as console refusals (21 `Players
+  only.`, 1 `Run this as a player.`, 3 `No player was found`, 21 + 1 + 3 = 25); the 26 wrapped vanilla lines printed nothing.
+
+### THE ROWS (`SELFTEST RUN START tools rows=9 selftest=36dd94e4`; every row START to DONE; `RUN FINISHED` 06:15:47)
+
+| row | verdict | the lines, by named fields |
+|---|---|---|
+| TL1A | **AS PREDICTED; DIFFERS: ONE UNLISTED LINE** | `INVENTORY stone_pickaxe slots=[]`; `SCREEN RecipeBrowserMenu title="Recipes"`, **one** `SLOT` named `"Stone Pickaxe"` (slot 3; 8 entries in all, REPORTED); the click `slot=3 "Stone Pickaxe"`; **0 `CRAFT minted` lines**; `INVENTORY stone_pickaxe slots=[0x1]`; **`HELD stone_pickaxe STONE_PICKAXE x1 name="Stone Pickaxe" [white] italic lore=["" []; "Common Pickaxe" [white]]`**, word for word. **DIFFERS:** the clause "nothing else writes in this row" did not hold: one `MOBREMOVE 48391b9c…` (a bee this boot had seeded; writer READ, `MobNameplateManager.onMobRemove`, trace on: "death, despawn, chunk-unload", which of the three not read). |
+| TL1B | AS PREDICTED | `INVENTORY diamond_pickaxe slots=[]`, then `[0x1]`; one `SLOT` named `"Diamond Pickaxe"` (slot 3; a `Diamond Sword` offered, not clicked); 0 `CRAFT minted`; **`HELD diamond_pickaxe DIAMOND_PICKAXE x1 name="Diamond Pickaxe" [white, green] italic lore=["" []; "Uncommon Pickaxe" [green]]`**. |
+| TL2 | AS PREDICTED | **`HELD iron_pickaxe IRON_PICKAXE x1 name="Iron Pickaxe" [white] italic lore=["" []; "Common Pickaxe" [white]]`**; the old form `HELD iron_pickaxe IRON_PICKAXE x1 name="Iron Pickaxe" [white] lore=["" []; "Bites stone like it owes it money." []; "" []; "Common Pickaxe" []]` (the four texts in order; name and styling REPORTED); **`Refreshed 1 item(s) from current content.`**; after: **the line of step 1, exactly**. |
+| TL3 | AS PREDICTED | The four replies word for word (`Slot 0 active: Unbreaking II (consumes durability on 33% of uses).`), `1424/1561 uses left (damage 137)`, show `raw: v1;unbreaking=2:0`; **`HELD … "Diamond Pickaxe" [white, green] italic lore=["Unbreaking II" [gray]; "" []; "Uncommon Pickaxe" [green]]`** (ONE blank, RULING L); **`VANILLA use=netherite input=diamond_pickaxe result=NETHERITE_PICKAXE x1 id=netherite_pickaxe wear=137/2031 enchant_data=v1;unbreaking=2:0 rolled=true name="Netherite Pickaxe" [white, green] italic lore=["Unbreaking II" [gray]; "" []; "Uncommon Pickaxe" [green]] input_wear=137/1561 input_enchant_data=v1;unbreaking=2:0 input_rolled=true`**, every field; the control `input=plain:diamond_pickaxe … id=none wear=0/2031 enchant_data=null rolled=false name="Netherite Pickaxe" [white] lore=[] input_wear=0/1561 input_enchant_data=null input_rolled=false`; `INVENTORY diamond_pickaxe slots=[0x1]`, `INVENTORY netherite_pickaxe slots=[]`; 0 `SMITH took`; 0 `MOBREMOVE`. |
+| TL4 | AS PREDICTED (19 unlisted `MOBREMOVE`, no clause excluded them) | **`VANILLA use=netherite input=diamond_sword result=NETHERITE_SWORD x1 id=netherite_sword wear=211/2031 enchant_data=v1;:-1;kinetic_tremors=0:-1;unbreaking=0:-1;sharpness=0,unbreaking=0:-1 rolled=true name="Netherite Sword" [white, green] italic lore=["Kinetic" [white]; "Gear Score: 100" [gray, aqua]; "" []; "Melee Damage: 31" [gray, red]; "Attack Speed: 1.6" [gray, red]; "" []; "Uncommon Melee Weapon" [green]] input_wear=211/1561 input_enchant_data=v1;:-1;kinetic_tremors=0:-1;unbreaking=0:-1;sharpness=0,unbreaking=0:-1 input_rolled=true`**: the two enchant byte strings EQUAL, `rolled` EQUAL, the footer last. Before its first step, **19 `MOBREMOVE`** of ids never seeded in this log (REPORTED; cause not read). |
+| TL5 | AS PREDICTED | `Slot 0 active: Protection I (+3 Defense).`, `355/528 uses left (damage 173)`, `raw: v1;protection=1:0`; **`HELD diamond_chestplate DIAMOND_CHESTPLATE x1 name="Diamond Chestplate" [white, green] italic lore=["Protection I" [gray]; "" []; "Gear Score: 100" [gray, aqua]; "Defense: 27" [gray, green]; "" []; "Set Bonus (4 pieces):" [gold]; "+20 Defense" [gray]; "" []; "Cut from a single lattice, and cold to the touch." [gray] italic; "" []; "Uncommon Chestplate" [green]]`**; **`VANILLA use=netherite input=diamond_chestplate result=NETHERITE_CHESTPLATE x1 id=netherite_chestplate wear=173/592 enchant_data=v1;protection=1:0 rolled=true name="Netherite Chestplate" [white, green] italic lore=["Protection I" [gray]; "" []; "Gear Score: 100" [gray, aqua]; "Defense: 27" [gray, green]; "" []; "Set Bonus (4 pieces):" [gold]; "+40 Defense" [gray]; "" []; "Salvaged from something that did not survive the fall." [gray] italic; "" []; "Uncommon Chestplate" [green]] input_wear=173/528 input_enchant_data=v1;protection=1:0 input_rolled=true`**; the control `input=plain:diamond_chestplate … id=none wear=0/592 enchant_data=null rolled=false name="Netherite Chestplate" [white] lore=[] input_wear=0/528 input_enchant_data=null input_rolled=false`; the last `HELD` equal to the first; 0 `SMITH took`; 0 `MOBREMOVE`. |
+| TL6 | AS PREDICTED | **`ARRIVAL minted player=BaronVonYeetus slot=0 material=netherite_pickaxe weapon=netherite_pickaxe wear=0 vanilla_enchants=0 score=null via=slot-change`**; `INVENTORY netherite_pickaxe slots=[0x1]`; **`HELD netherite_pickaxe NETHERITE_PICKAXE x1 name="Netherite Pickaxe" [white, green] italic lore=["" []; "Uncommon Pickaxe" [green]]`**; **`ARRIVAL minted … slot=0 material=netherite_chestplate weapon=netherite_chestplate wear=0 vanilla_enchants=0 score=100 via=slot-change`** (`score=100` REPORTED); **`HELD netherite_chestplate NETHERITE_CHESTPLATE x1 name="Netherite Chestplate" [white, green] italic lore=["Gear Score: 100" [gray, aqua]; "Defense: 24" [gray, green]; "" []; "Set Bonus (4 pieces):" [gold]; "+40 Defense" [gray]; "" []; "Salvaged from something that did not survive the fall." [gray] italic; "" []; "Uncommon Chestplate" [green]]`**. One `ARRIVAL` each. |
+| BL3RAR | AS PREDICTED | `COOLDOWN start … key=blaze_lantern/right_click … tick=16364` (U); the mob at S = U + 10 = 16374; **`SUMMON sentry … reason=acquired:nearest tick=16375`** (A = S + 1); **six `SUMMON shot`: `n=1/3 burst=16375 tick=16375`, `n=2/3 tick=16379`, `n=3/3 tick=16383`, `n=1/3 burst=16425 tick=16425`, `n=2/3 tick=16429`, `n=3/3 tick=16433`** (A, +4, +8, +50, +54, +58), **every `at=` y `203.26`**; **six `SUMMON hit … authored=30.000 score=120 sent=36.000 … element=fire`** at 16379, 16383, 16387, 16429, 16433, 16437 (each its shot + 4); **three `DOTTICK … status=scorch … sent=18.000 cap=18.000`** at **16399, 16419, 16439**; `SUMMONPROBE weapon=blaze_lantern … alive=true`; **`PROBE tag=b3a … customHP=730.000/1000.000`**; after the kill, **one `SUMMON sentry … target=none … reason=dropped:dead tick=16449`**, `MOBREMOVE` of b3a; no shot, hit or `DOTTICK` after the read. |
+| MG8R | **AS PREDICTED; DIFFERS: THE WAITS' LIST** | `COOLDOWN start … mini_golem_seeds/right_click … tick=16517` (U), at G; k8 at U + 20; **`SUMMONPROBE … alive=true health=384.000/384.000 … entity=iron_golem`**; the hit, D = U + 22 = 16539; **`SUMMON drops_cleared … entity=iron_golem stacks=2 xp=0 tick=16540`** (**D + 1**); **`SUMMON removed … weapon=mini_golem_seeds … cause=death`**; the reply **`Target is invulnerable to the given damage type`**; at D + 10 **`SUMMONPROBE none … store=0`**, **`ENTITIES ITEM count=0 radius=12 dying=0 types=[]`**, **`ENTITIES EXPERIENCE_ORB count=0 radius=12 dying=0`**. **DIFFERS:** the list of lines its waits can reach left out the row-start clean's: `SUMMON removed … weapon=blaze_lantern … cause=clear` (BL3RAR's Blaze), `DROPS cleared=1 pad [rotten_flesh x1]` (b3a's drop) and their `MOBREMOVE`s. |
+
+### WHAT IT FOUND (for the seat)
+
+1. **TL1A and MG8R, two clauses that did not read as written** (above): an unlisted `MOBREMOVE` in a row whose clause said
+   nothing else writes, and the row-start clean's lines missing from MG8R's list. Nothing in either row's predicted lines
+   moved. **Owed in the next gate:** a row's list of reachable lines names the row-start clean and `MOBREMOVE` (trace on).
+2. **NEW, PLAYER-VISIBLE: A TOOL'S RECIPE BOOK PREVIEW SHOWS TWO BLANK LINES** before its footer (TL1A, TL1B `SLOT` lines:
+   `"Uses items from your inventory" [dark_gray]; "" []; "" []; "Common Axe" [white]`). The Recipe Book adds a blank under its
+   own block, and a tool's lore opens with its footer's blank: RULING L's shape, in the menu's code, not in
+   `EnchantLore.applied`. A weapon's preview reads one blank. Not fixed; not this boot's to fix.
+3. **The rows read the netherite chestplate's set bonus as `+40 Defense`** (TL5's offer, TL6's arrival) against the diamond's
+   `+20 Defense`: the netherite file's own numbers, as RULING A said.
+4. **The first `Done` wait matched the previous boot's log** (checklist step 8): the condition `latest.log newer than the
+   jar` holds for the OLD log against the OLD jar while a build runs. Caught before any line was read. **Owed to
+   `booting.md` step 5:** the jar must be newer than the boot command's own start.
