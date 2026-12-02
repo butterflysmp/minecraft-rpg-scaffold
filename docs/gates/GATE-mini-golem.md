@@ -597,3 +597,110 @@ and a zombie, then run in and knock one into the air?" answer="yes" ticks=141`.
   path from the hit to `setHealth(0)` was taken for this).
 - **MG7's height:** none was staged; only the PROBE's `dy=0.000` was read.
 - **MG3:** OWED, unchanged.
+
+## NOTES AFTER THE MERGE OF #386 TO #393, 2026-12-02 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE BOOT OF `95d2c76d` (2026-12-02), AS GIVEN
+
+The seat verified `feat/mini-golem-gate` at `bf53288cfe08` (tree `40ed43558085a6b4611e8cccc03ed9298b7ad542`) from origin:
+`95d2c76d401b` its ancestor, one commit, one file, +100/−0, 0 carriage returns, 0 deleted words, every other head
+unchanged. **The log lines are CC's reading; the seat says so to Ben.**
+
+1. **BL3RA, BL3RB: FAIL AS WRITTEN on two clauses.** (a) The sixth shot at +58: the file's wait of 64 reaches it, and the
+   seat approved a list of five without doing that sum (the seat's miss). **THE RULE IS READ:** bursts of three at +0, +4,
+   +8 and +50, +54, +58, every shot from 203.26, the first included. **S1 is CLOSED.** (b) The health form left out
+   Scorch: 1000 − 6 x 36 − 2 x 18 = 748 is consistent with both rules.
+2. **MG8: FAIL AS WRITTEN on the tick** (D + 1, not D). **THE RULE IS READ:** drops cleared (`stacks=2`, `xp=0`),
+   `cause=death`, no item, no orb. **Ruling D is CLOSED.**
+3. **TB3RR, BL2R, BW1, MG1, MG2, MG4, MG5, MG6, MG7: PASS.** Ben's answer: "yes".
+4. **MG3: NOT STAGED, OWED**, as ruled.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-02: Ben, in his own words, "good to merge"; the seat's merge approval of #386, #387, #388, #389,
+#390, #392, #393 and #391, bottom-up, by `.claude/skills/merge-procedure`.** Each PR's checks were read on the head
+squashed (`--match-head-commit`), every one `build COMPLETED SUCCESS`; each next PR was retargeted to master before its
+base was deleted, and rebased `--onto origin/master` from its base's ORIGINAL tip (given explicitly), its patch ids and
+its tree EQUAL to the original's. `delete_branch_on_merge` is `false`; every deletion was `git push origin --delete`.
+
+| PR | squash | ABSORBED (each: `control: PASS -- known-present tree found at <squash>; the search is not blind`) | rebased head squashed | its original tip |
+|---|---|---|---|---|
+| #386 | `bf09a6e104be` | `ABSORBED at bf09a6e104be94e3b83397a49f1c2e2ce0301677` | `72073b2acd9f` (not rebased) | `72073b2acd9f` |
+| #387 | `972cb05f1094` | `ABSORBED at 972cb05f1094af1ad32b5da28da2cac55b7e276c` | `a32c403127b9` | `ee846153d06a` |
+| #388 | `d433046dd885` | `ABSORBED at d433046dd8851bbe6edc1e2308d039de7a47df62` | `bb759acf04a1` | `a65212dfea95` |
+| #389 | `1f2114871208` | `ABSORBED at 1f2114871208f46552c865b45874c39881011081` | `f017cad2d38f` | `9e13e7c06c61` |
+| #390 | `bda2ad7aaa37` | `ABSORBED at bda2ad7aaa3710589257d3098e388450caebd349` | `69c66e4b0d40` | `0bf030db2a96` |
+| #392 | `4ddb35df0aca` | `ABSORBED at 4ddb35df0acad262411ee67b2d76c76dd5a071fe` | `a26cc5b3c415` | `41f65e85c89d` |
+| #393 | `8cff80758eab` | `ABSORBED at 8cff80758eab699c80760b7f2374842752b0ce04` | `239b21f78500` | `53876a9efcba` |
+| #391 | `7064bc97876e` | `ABSORBED at 7064bc97876e5a40d8a19215f2b46b91461eb351` | `1fbd43c5a74c` | `bf53288cfe08` |
+
+**Master's head `7064bc97876e5a40d8a19215f2b46b91461eb351`, tree `40ed43558085a6b4611e8cccc03ed9298b7ad542`: EQUAL to the
+tree the seat named.** Every merged branch deleted; `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**TWO CI RUNS DIED BEFORE ANY TEST RAN, AND EACH WAS RE-RUN ONCE (as the approval allows, once per PR).** On #388's
+rebased head (`pull_request` run 46826518222) and #393's (run 46827829827): `wget: Failed to fetch
+https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`, in `Build and
+test`, the test steps `skipped`. Both re-runs (attempt 2) completed `success`. **A FINDING OF THE BOOTER'S OWN TOOL:** on
+#388, the PR's check rollup read `build COMPLETED SUCCESS` (one check) while attempt 2 was still `in_progress`, so the
+first wait read a stale green; the wait was redone on the RUNS by `headSha` (`gh run list --commit`), and the squash
+waited for attempt 2's own `completed success`. No squash was taken on the stale reading.
+
+### THE READ: FROM MG8'S HIT TO `setHealth(0)` TO THE DEATH EVENT (why `drops_cleared` logged at D + 1)
+
+At `7064bc97`:
+
+1. **READ:** the `damage … minecraft:mob_attack by @e[tag=k8]` command raises an `EntityDamageEvent` on the golem at D.
+   `RpgListeners.onSummonDamaged` takes the `MOB_HIT` arm: it **cancels** the event and prices the hit (`SummonHitPrice`,
+   400.000), then calls `BukkitCombatant…handle().applyDamageAs(MOB, priced, …)`.
+2. **READ:** `applyDamageAs` does not apply the damage. It is `ctx.scheduler().onEntity(entity, () -> applyNow(…))`, and
+   the shipped scheduler is `PaperScheduler` (`RpgPlugin`: `new PaperScheduler(this)`), whose `onEntity` is
+   `entity.getScheduler().run(plugin, t -> task.run(), null)`.
+3. **READ (the pinned paper-api 26.1.2 build 74 sources, `EntityScheduler.run`'s javadoc):** *"Schedules a task to execute
+   on the next tick."* So `applyNow` runs at **D + 1**.
+4. **READ:** in `applyNow`, `ctx.stats().damage` drains the custom health; the comment at that call records that it
+   "fires the ENTIRE death chain synchronously -- seam -> MobDeathSystem.onChange -> setHealth(0) -> EntityDeathEvent ->
+   RpgListeners" before it returns. `MobDeathSystem.onChange` calls `mob.setHealth(0)` (READ).
+5. **INFERRED, not re-read today:** that `setHealth(0)` raises `EntityDeathEvent` inside that call (the code's own comment
+   and the scorch flag that depends on it; no javap of `CraftLivingEntity.setHealth` was taken for this note).
+
+**So the whole death runs at D + 1: `drops_cleared … tick=4245` for the hit at 4244 is the hop of step 3, one tick.**
+Every mob hit on a summon goes through the same hop, so MG8R predicts the line at D + 1.
+
+### OWED FOR THE NEXT GATE (a NEW gate file; each predicted only from executed facts and READs)
+
+- **BL3RAR** (one case is enough): every shot the file's waits reach (bursts at +0, +4, +8 and +50, +54, +58 from the
+  first decision, every `at=` y 203.26), and the health WITH Scorch: each `DOTTICK … status=scorch` on the mob counted
+  in the sum beside the bolts.
+- **MG8R:** the drops line at the tick the READ above gives, **D + 1**; `stacks=`, `xp=0`, `cause=death`, items 0, orbs 0.
+
+### OWED TOOLING
+
+- **A block-click driver** (a right click on a block, through vanilla's `useItemOn`, without NMS), **then MG3**: no boot
+  has read a vanilla refusal of the seeds.
+
+### OWED CODE, CARRIED
+
+- The void check's height (`SelfTestVoid` reads ±8 of his feet; the golem's bolt reach in y is −20..22, short by 12 below and 14 above: THE REACH, above).
+- The snap-back's free-space check.
+- Tooltips unscaled by gear score: the lantern's, the seeds', the whistle's (they print the authored numbers; the
+  summons hit for `x gear score / 100`).
+- Peaceful and the Blaze.
+
+### OPEN FOR BEN
+
+- **XP from a summon's death:** none, the seat's ruling (`xp=0` read in MG8).
+- **The knock-up's 0.4:** read as **0.290** above the floor nine ticks after a hit (MG5), on the floor four ticks later.
+- **Kinetic Tremors on the seeds:** barred, Ben's "That's fine for now".
+- **The golem's uncracked look.**
+- **The placeholders of the brief.**
+
+### THE BOOTER'S NOTE: `check-crlf.sh` IS NOT IN THE GATE CHECKLIST
+
+`.claude/rules/booting.md` and this gate's CARRIED STATE do not name `scripts/check-crlf.sh`, and on this boot it was not
+run before the boot command; it was run for the readings commit (`CLEAN -- no file in the sweep is mixed.`; its
+`control:` line was not kept, because the output was piped through `tail -4`). **CC's view: it should be a step, step 3
+of booting.md beside `git status --porcelain`, with its control line and its CLEAN line quoted in the report.** Why: a
+boot's report and readings commit quote byte-shape figures (0 carriage returns in a changed blob, the gate's own CR
+count), and `CLAUDE.md` makes the guard a REQUIRED STEP before any CR reading; GATE-blaze-lantern's boot ran it and
+recorded both lines. Alternative: leave it to the readings commit alone, where the CR readings are taken. **For the
+seat.**
