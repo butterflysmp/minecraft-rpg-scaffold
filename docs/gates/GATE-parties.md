@@ -401,3 +401,94 @@ CC's, from `run/logs/latest.log`; the seat verifies them from origin.
    sidebar reads neither this field nor anything derived from it (#408); nothing shown to Ben moved. Not fixed.
 3. **Step 9a's `tail` count read 2**: one was CC's own log monitor, which the rule's count cannot separate from the feeder.
    Both stopped; 0 after.
+
+## NOTES AFTER THE MERGE OF #401 TO #408, 2026-12-02 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE BOOT OF `c09e402f` (2026-12-02), AS GIVEN
+
+The seat verified `feat/parties-gate` at `2ca6c6ea4a7d` (tree `ea04c3fbafd5f6418b625dc1221efb171f70ab2f`) from origin:
+`c09e402f9052` its ancestor, one commit, one file, `docs/gates/GATE-parties.md` +84/−0, 0 carriage returns, 0 deleted
+words, every other head unchanged. **The log lines are CC's reading; the seat says so to Ben.**
+
+1. **SB1, PT1, PT2, PT3, TL1AR: PASS. TL1's rule is CLOSED.** Ben's answer to the ask: "YES".
+2. **SB2: PASS on every predicted line; ONE CLAUSE NOT READ** (the 21-tick bound from the command: the `CMD` line carries no
+   tick). Not a failure of the game: the seat approved a bound against a line with no tick, which is the seat's miss.
+   **Re-predicted as SB2R in the next gate, against a line that carries a tick.**
+3. **The two-player rules remain UNREAD BY ANY BOOT**, as the gate says.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-02: Ben, in his own words, "good to merge"; the seat's merge approval of #401 to #408, bottom-up,
+by `.claude/skills/merge-procedure` as #402 amends it.** The squash-subject check's control was run first, inside the repo
+(three STOPs, a real title passes). Each PR's checks were read on the head squashed (`--match-head-commit`), every one
+`build COMPLETED SUCCESS`, and each rebased head's own `push` and `pull_request` runs were waited on, `completed success`.
+Each next PR was retargeted to master before its base was deleted, and rebased `--onto origin/master` from its base's
+ORIGINAL tip (given explicitly), its patch ids and its tree EQUAL to the original's. `delete_branch_on_merge` is `false`;
+every deletion was `git push origin --delete`. No CI run died; none was re-run.
+
+| PR | squash | ABSORBED (each: `control: PASS -- known-present tree found at <squash>; the search is not blind`) | head squashed | its original tip |
+|---|---|---|---|---|
+| #401 | `6ac568330b90` | `ABSORBED at 6ac568330b90dd8dc71581c4cb64fd327a9c534d` | `534faa48006e` (not rebased) | `534faa48006e` |
+| #402 | `06065d27d735` | `ABSORBED at 06065d27d73529f48a6e08effc4448f47d01e8d0` | `1dfcbbf2dc5a` | `a23681bb28ea` |
+| #403 | `ed113813d9f8` | `ABSORBED at ed113813d9f88e0a77b356820f5668f120509988` | `9db3560380a7` | `dee7a40f30cb` |
+| #404 | `5f4426aecfb9` | `ABSORBED at 5f4426aecfb9e5ec0b7490dc6116762ec9291cdd` | `74f9ec8e4a5a` | `d5cb691c13bc` |
+| #405 | `09852a541112` | `ABSORBED at 09852a54111272c4f66ca69c771928d572a9263a` | `19bb5d46b982` | `703242775857` |
+| #406 | `7df59da09de8` | `ABSORBED at 7df59da09de864429ebba08dac007b7fef6a8849` | `5771fff4a28a` | `7d3089a9633e` |
+| #407 | `42dec54b4446` | `ABSORBED at 42dec54b4446fad9c6b1a14478e813fb039cd5b1` | `9ef96c1ef5ee` | `9510280aa698` |
+| #408 | `35023596ebeb` | `ABSORBED at 35023596ebebe4347d15797f30a7698bbacb8d13` | `148b570f19f3` | `2ca6c6ea4a7d` |
+
+**Master's head `35023596ebebe4347d15797f30a7698bbacb8d13`, tree `ea04c3fbafd5f6418b625dc1221efb171f70ab2f`: EQUAL to the
+tree the seat named.** Every merged branch deleted; `git ls-remote --heads origin` read `refs/heads/master` alone after.
+#408's subject was given explicitly, since its PR title carried `(NOT RUN)`.
+
+**A STEP NOT AS WRITTEN, AT #406: A MANGLED SUBJECT.** Squash `7df59da09de864429ebba08dac007b7fef6a8849` landed with the
+subject **`C:/Program Files/Git/party and the party lifecycle (#406)`**; **the true title is `/party and the party
+lifecycle`**. The cause was upstream of the merge: #406 was created from Git Bash with `--title "/party and the party
+lifecycle"`, and MSYS path conversion rewrote the leading `/` into a Windows path before `gh` saw it; CC reported the
+title from memory and never read it back. The subject check copied the PR title and passed it (neither empty, nor only
+`(#N)`, nor `(NOT RUN)`). **STOPPED and reported before the next step.** The seat's ruling: the STOP was right; **master's
+history is not rewritten** (no force-push to master, ever, for a subject line); the squash's body and its tree are right.
+**#406's PR title was corrected on GitHub** (`MSYS_NO_PATHCONV=1 gh pr edit 406 --title …`, read back from the remote:
+`/party and the party lifecycle`). For #407 and #408 the squash script also refused a subject carrying a drive path (its
+control: the mangled subject STOPs, the true one passes), and each title was read from the remote before its squash.
+
+### OWED FOR THE NEXT GATE (a NEW gate file)
+
+- **SB2R:** the sidebar's refresh bound, predicted against a line that carries a tick (ruling 2).
+
+### OWED RULES, THE FIRST PR OF THE NEXT STACK (not this notes branch)
+
+- **The merge-procedure skill:** the subject check also refuses a subject containing a drive path (`Program Files`, or a
+  letter, a colon and a slash); a PR title that starts with `/` is created with `MSYS_NO_PATHCONV=1`; **every PR title is
+  read back from the remote after creation and again before its squash**; and **a report states a title only as read
+  from the remote, never from memory** (the seat's addition).
+- **`booting.md` step 9a:** the count is of the console feeder alone, or the booter names his own log monitor and stops it
+  first (this boot read `2`, the second CC's own `tail -F`).
+
+### OWED TOOLING
+
+- **The run's restore puts back his vanilla `XpTotal`** as well as his level and bar (this run left it +36).
+- **A block-click driver**, then MG3 (carried).
+
+### OWED: A TWO-PLAYER GATE
+
+For immunity between members, a heal withheld from an outsider, a summon defending a member, invite, join, kick, the cap of
+6, promotion and offline removal. Ben has deferred it "for a few days".
+
+### OWED CODE, CARRIED
+
+- The void check's height (`SelfTestVoid` reads ±8 of his feet).
+- The snap-back's free-space check.
+- Tooltips unscaled by gear score: the lantern's, the seeds', the whistle's.
+- Peaceful and the Blaze.
+
+### OPEN FOR BEN
+
+- **The sidebar's Gear Score rule** (one definition, `GearScore.averageOf`: a lone score-100 weapon shows 16).
+- **The sidebar's 15-row limit** (a party of 5 or 6 drops the blanks from the bottom).
+- **Damage no guard sees between allies** (TNT, lava, fire he lit).
+- **A potion's effects on an ally.**
+- **A status ticking when two players become allies.**
+- **Whether XP is shared.**
+- **The three new messages' wording** (full, promoted, removed for being offline).
+- The items already open in GATE-tools's notes.
