@@ -216,6 +216,7 @@ public final class RpgPlugin extends JavaPlugin {
     private CombatantStats stats;
     private PlayerHealthSystem healthSystem;
     private MobNameplateManager nameplates;
+    private io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar;
     private StatsBarSystem statsBar;
     private HealthRegenSystem healthRegen;
     private DamagePopupManager popups;
@@ -943,6 +944,17 @@ public final class RpgPlugin extends JavaPlugin {
             scheduler.onGlobalLater(summonBackstop[0], io.github.butterflysmp.rpg.core.summon.SummonBackstop.PERIOD_TICKS);
         };
         scheduler.onGlobalLater(summonBackstop[0], io.github.butterflysmp.rpg.core.summon.SummonBackstop.PERIOD_TICKS);
+        // THE SIDEBAR (the seat's S2, S3, 2026-12-02): recomputed every SidebarService.PERIOD_TICKS, self-rescheduling on the
+        // global scheduler as the backstop above; each player's own refresh runs on his thread. Traced on mobtrace.
+        this.sidebar = new io.github.butterflysmp.rpg.paper.hud.SidebarService(adapters, profiles, weapons,
+                nameplates::tracing, java.time.Clock.systemUTC());
+        Runnable[] sidebarTick = new Runnable[1];
+        sidebarTick[0] = () -> {
+            if (!isEnabled()) return;
+            sidebar.tick();
+            scheduler.onGlobalLater(sidebarTick[0], io.github.butterflysmp.rpg.paper.hud.SidebarService.PERIOD_TICKS);
+        };
+        scheduler.onGlobalLater(sidebarTick[0], io.github.butterflysmp.rpg.paper.hud.SidebarService.PERIOD_TICKS);
         RpgListeners listeners = new RpgListeners(cooldowns, fireCadence, resources, profiles, weapons, shields, armor, tools, weaponService, adapters,
                 healthSystem, nameplates, statsBar, healthRegen,
                 this, recipes, vaults, stoneCaster, mining, selfTest, mobElements, beams, shooter, pouncer, fuser,
@@ -954,8 +966,14 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindSmithing(smithing);   // the seat's brief, part g: the smithing table's upgrades
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
+        listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         selfTest.bindVoidHits(voidHits);
         getServer().getPluginManager().registerEvents(listeners, this);
+        // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE
+        // before CREATE (SidebarService's READ), so this is safe on either.
+        for (org.bukkit.entity.Player online : getServer().getOnlinePlayers()) {
+            scheduler.onEntity(online, () -> sidebar.join(online));
+        }
 
         // MOBS ALREADY LOADED BEFORE THE LISTENER ABOVE EXISTED GET SEEDED TOO (PLAN-mob-scaling.md
         // §6 F7). The seed rides EntityAddToWorldEvent, so a mob that was added before registerEvents

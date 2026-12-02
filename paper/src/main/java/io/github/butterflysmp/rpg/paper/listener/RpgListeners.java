@@ -294,6 +294,13 @@ public final class RpgListeners implements Listener {
                     java.util.List.of(), p -> { }), new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of()),
                     p -> { });
 
+    /** The sidebar (the seat's S3, 2026-12-02): created at join, dropped at quit. Until bound, nothing is sent. */
+    private io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar;
+
+    public void bindSidebar(io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar) {
+        this.sidebar = java.util.Objects.requireNonNull(sidebar);
+    }
+
     /** Binds the arrival claims. Until bound, nothing converts. */
     public void bindArrivals(io.github.butterflysmp.rpg.core.weapon.ArrivalClaims claims) {
         this.arrivals = java.util.Objects.requireNonNull(claims);
@@ -943,6 +950,8 @@ public final class RpgListeners implements Listener {
         // covers both the stale emberblade (deleted 2026-11) you come back to and the live player logging in after
         // a content update. Already on the joining player's own thread; no scheduler hop needed.
         GearRefresher.refresh(event.getPlayer(), weapons, shields, armor, tools, adapters);
+        // THE SIDEBAR (S3): the objective is made now; its lines arrive once his profile has loaded (refresh skips until).
+        if (sidebar != null) sidebar.join(event.getPlayer());
         // CONVERT ON ARRIVAL'S BACKSTOP (the seat's brief, part h): a plain claimed sword already held converts here. After
         // the refresh, which leaves untagged items alone, so the two never touch one item.
         convertArrivalsOnJoin(event.getPlayer());
@@ -2913,6 +2922,7 @@ public final class RpgListeners implements Listener {
         io.github.butterflysmp.rpg.paper.nexus.NexusMirror.restoreStar(event.getPlayer(), adapters.keys());
         // A quit inside a fight's world: he is out of it, his return kept for the next login (step F8b).
         fights.onQuit(event.getPlayer());
+        if (sidebar != null) sidebar.quit(event.getPlayer());   // S3: dropped at quit
         // His behavioural enchants' records go with him (Kinetic Tremors: "forgotten ... on his quit", 2026-11-23).
         adapters.behaviourHits().streaks().forgetPlayer(event.getPlayer().getUniqueId());
         // And his Wildfire chains (2026-11-24: "forgotten on ... his quit").
