@@ -34,6 +34,15 @@ whose line is missing from the report did not happen.
    **The wait for `Done` is matched to a log written after this boot's deploy, never to the first `Done` found:**
    `run/logs/latest.log`'s first line is timestamped after the deployed jar's mtime, and the `Done` read is in that
    file. A `Done` older than the deploy is the previous boot's.
+   **AND THE JAR IS NEWER THAN THE BOOT'S OWN START** (the seat's ruling, 2026-12-02). Before the boot command, write
+   a start mark the wait can compare against (a scratchpad file created by `touch`, or the console feeder's file of
+   step 5a); the wait accepts the deployed jar only when its mtime is NEWER than that mark, and only then reads
+   `latest.log`'s first line and matches it to the jar. **Both comparisons go in the report, with their three times:
+   the start mark, the jar, the log's first line.** "The log is newer than the jar" alone is not the step: while this
+   boot is still building, the OLD log is newer than the OLD jar, and the wait passes on the previous boot.
+   > **WHY, 2026-12-02, THE BOOT OF `36dd94e4` (`GATE-tools.md`).** The first `Done` wait matched the previous boot's
+   > log (`latest.log` 01:08:53, newer than the previous jar of 01:08:52) while this boot was still building. Nothing
+   > was read from it; the wait was redone requiring the jar to be newer than the feed file (06:00:41).
 5a. **THE PARSE CHECK, BEFORE "R0 PASSED", WITH 0 PLAYERS ONLINE** (the seat's G3, 2026-11-29). Every distinct command
    the gate sends that no boot has parsed is fed to the server's console and its reply read; **a parse error is an R0
    failure.** The gate file carries the table (each command, and the console line for it) and predicts the replies.
