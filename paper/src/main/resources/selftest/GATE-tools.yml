@@ -153,6 +153,56 @@ TL4:
   - wait: 2
   - vanilla_use: "netherite held"
 
+# TL5 (RULING A): THE SMITHING TABLE FOR ARMOR. A minted Diamond Chestplate given into his empty hand, its enchant state
+# staged exactly (Protection I, active) and its wear 173; the table's offer read whole beside its base; then a PLAIN
+# diamond chestplate's offer (vanilla's). Nothing taken: the chestplate still in his hand.
+TL5:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give diamond_chestplate"
+  - wait: 2
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 protection"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 1"
+  - wait: 2
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg durability set 173"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - wait: 2
+  - dump: held
+  - vanilla_use: "netherite held"
+  - vanilla_use: "netherite plain"
+  - wait: 2
+  - dump: held
+
+# TL6 (RULING P): A PLAIN NETHERITE TOOL AND A PLAIN NETHERITE ARMOR PIECE REACHING HIM CONVERT, by the path the plain
+# netherite sword takes: a vanilla give into his empty hand raises PlayerInventorySlotChangeEvent; the conversion lands
+# on his next tick (one ARRIVAL line each).
+TL6:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "give @s minecraft:netherite_pickaxe 1"
+  - wait: 3
+  - probe_inventory: netherite_pickaxe
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "give @s minecraft:netherite_chestplate 1"
+  - wait: 3
+  - dump: held
+
 # BL3RAR (GATE-mini-golem's notes, OWED): the Blaze standing when its mob appears, ONE case. The read is moved to 74 ticks
 # after the mob (BL3RA read at 64, which a third Scorch tick could share): six shots and six hits before it, three Scorch
 # ticks, the fourth Scorch tick and the next burst after it, for either goal parity.

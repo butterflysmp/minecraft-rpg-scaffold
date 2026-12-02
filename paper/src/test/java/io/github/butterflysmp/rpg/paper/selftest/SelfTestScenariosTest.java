@@ -413,7 +413,8 @@ class SelfTestScenariosTest {
         // Then GATE-mini-golem's MG8 (addendum 1, ruling D, 2026-12-01): 768 keys, 693. 692 was this line's value.
         // Then GATE-tools.md (feat/tools-gate, 2026-12-02), RECOUNTED: 76 gates, 776 keys (the same command), 76 setups,
         // so 700. Control: 768 + 8 (its setup, TL1A, TL1B, TL2, TL3, TL4, BL3RAR, MG8R) = 776. 693 was this line's value.
-        assertEquals(700, loaded.rows());
+        // Then GATE-tools TL5 and TL6 (the seat's addendum 1, RULINGS A and P, 2026-12-02): 778 keys, 702. 700 was this line's value.
+        assertEquals(702, loaded.rows());
     }
 
     /**

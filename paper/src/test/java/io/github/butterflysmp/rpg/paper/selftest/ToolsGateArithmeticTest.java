@@ -118,16 +118,80 @@ class ToolsGateArithmeticTest {
         EnchantRegistry enchants = new EnchantLoader(log, e -> true, true).loadAll(content("enchants"));
         ToolDefinition nether = t.find("netherite_pickaxe").orElseThrow();
         assertEquals("Netherite Pickaxe", nether.displayName());
-        // A FINDING, PRE-EXISTING, NOT THIS STACK'S (for the seat): an ENCHANTED tool's lore has TWO blank lines between
-        // its enchant block and its footer. EnchantLore.applied adds one after the block, and a tool's base lore opens
-        // with the footer's own (GearLore.appendRarityFooter). The iron tools had it before this stack too, with the
-        // flavour block between. Executed, so TL3 predicts it as it is; an unenchanted tool (TL1, TL2) has one.
-        assertEquals("[\"Unbreaking II\" [gray]; \"\" []; \"\" []; \"Uncommon Pickaxe\" [green]]",
+        // RULING L (the seat's addendum 1, 2026-12-02): ONE blank between the enchant block and the footer. (This row read
+        // two until then: EnchantLore.applied added its separator over the footer's own blank; a finding, now fixed.)
+        assertEquals("[\"Unbreaking II\" [gray]; \"\" []; \"Uncommon Pickaxe\" [green]]",
                 lore(EnchantLore.applied(ToolLore.build(nether), EnchantLore.lines(tl3State(), enchants))),
-                "the offer's lore: its enchant block, a blank, the footer's blank, the footer");
+                "the offer's lore: its enchant block, one blank, the footer");
         // Wear: READ (the pinned server jar, ToolMaterial): DIAMOND 1561, NETHERITE 2031; the carry clamps to the NEW max.
         assertEquals(137, Durability.clamp(137, 2031), "TL3: wear=137/2031 beside input_wear=137/1561");
         assertEquals(211, Durability.clamp(211, 2031), "TL4: wear=211/2031 beside input_wear=211/1561");
+    }
+
+    // ---- TL5, TL6 (the seat's addendum 1, RULINGS A and P) ----
+
+    @Test
+    void tl5_theArmorsOffer_executed() {
+        Logger log = quiet();
+        io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor =
+                new io.github.butterflysmp.rpg.paper.content.ArmorLoader(log).loadAll(content("armor"));
+        WeaponRegistry weapons = new WeaponLoader(log).loadAll(content("weapons"));
+        ToolRegistry t = tools();
+        SmithingUpgrades up = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> t.find(id).isPresent(),
+                id -> armor.find(id).map(a -> a.slot().name().toLowerCase(Locale.ROOT)), name -> true)
+                .load(content("smithing.yml"));
+        String template = "netherite_upgrade_smithing_template";
+        assertEquals(new SmithingUpgrades.Decision(SmithingUpgrades.Kind.UPGRADE, "netherite_chestplate"),
+                up.decide("diamond_chestplate", template, "netherite_ingot"));
+        assertTrue(up.declaresTemplate(template), "the table asks the armor id at this template");
+        EnchantState state = EnchantState.empty().addCandidate(0, "protection").withLevel(0, 0, 1).withActive(0, 0);
+        assertEquals("v1;protection=1:0", EnchantCodec.encode(state), "enchant_data and input_enchant_data, the same bytes");
+        EnchantRegistry enchants = new EnchantLoader(log, e -> true, true).loadAll(content("enchants"));
+        assertEquals("[\"Protection I\" [gray]]", lore(EnchantLore.lines(state, enchants)), "the lore's first entry");
+        io.github.butterflysmp.rpg.core.weapon.ArmorDefinition chest = armor.find("netherite_chestplate").orElseThrow();
+        assertEquals("Netherite Chestplate", chest.displayName());
+        assertEquals(io.github.butterflysmp.rpg.core.weapon.Rarity.UNCOMMON, chest.rarity());
+        List<Component> footer = new ArrayList<>();
+        io.github.butterflysmp.rpg.paper.weapon.GearLore.appendRarityFooter(footer, chest.rarity(),
+                io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.slotNoun(chest.slot()));
+        assertEquals("[\"\" []; \"Uncommon Chestplate\" [green]]", lore(footer), "the lore's last two entries");
+        // Wear: READ (the pinned server jar): ArmorMaterials DIAMOND 33, NETHERITE 37, x ArmorType.CHESTPLATE's 16.
+        assertEquals(528, 33 * 16);
+        assertEquals(592, 37 * 16);
+        assertEquals(173, Durability.clamp(173, 592), "TL5: wear=173/592 beside input_wear=173/528");
+        // The figures above are the FILE's staging, read from it (not only typed here): its wear and its enchant.
+        List<String> t5 = steps("TL5");
+        assertTrue(t5.contains("CMD rpg durability set 173") && t5.contains("CMD rpg enchant candidate 0 protection")
+                && t5.contains("CMD rpg enchant level 0 0 1") && t5.contains("CMD rpg enchant active 0 0"), t5.toString());
+        List<String> t3 = steps("TL3");
+        assertTrue(t3.contains("CMD rpg durability set 137") && t3.contains("CMD rpg enchant candidate 0 unbreaking")
+                && t3.contains("CMD rpg enchant level 0 0 2") && t3.contains("CMD rpg enchant active 0 0"), t3.toString());
+        assertTrue(steps("TL4").contains("CMD rpg durability set 211"));
+    }
+
+    @Test
+    void tl6_aPlainNetheritePickaxeAndChestplate_areClaimed_andThePickaxesLoreWhole() {
+        Logger log = quiet();
+        io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor =
+                new io.github.butterflysmp.rpg.paper.content.ArmorLoader(log).loadAll(content("armor"));
+        WeaponRegistry weapons = new WeaponLoader(log).loadAll(content("weapons"));
+        ToolRegistry t = tools();
+        SmithingUpgrades up = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> t.find(id).isPresent(),
+                id -> armor.find(id).map(a -> a.slot().name().toLowerCase(Locale.ROOT)), name -> true)
+                .load(content("smithing.yml"));
+        List<io.github.butterflysmp.rpg.core.weapon.GearDefinition> gear = new ArrayList<>(weapons.all());
+        gear.addAll(armor.all());
+        gear.addAll(t.all());
+        io.github.butterflysmp.rpg.core.weapon.CraftResultIndex crafts =
+                io.github.butterflysmp.rpg.core.weapon.CraftResultIndex.build(gear, List.of(), log::warning, d -> false);
+        io.github.butterflysmp.rpg.core.weapon.ArrivalClaims claims =
+                io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.build(gear, crafts, up, log::warning);
+        for (String id : List.of("netherite_pickaxe", "netherite_chestplate")) {
+            assertEquals(new io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.Decision(
+                    io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.Kind.MINT, id), claims.decide(false, id), id);
+        }
+        assertEquals("[\"\" []; \"Uncommon Pickaxe\" [green]]", lore(ToolLore.build(t.find("netherite_pickaxe").orElseThrow())),
+                "TL6's pickaxe, held: rolled on arrival, but no candidate is active, so no enchant block");
     }
 
     // ---- BL3RAR ----

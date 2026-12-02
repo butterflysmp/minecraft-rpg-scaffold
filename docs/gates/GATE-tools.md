@@ -1,10 +1,12 @@
-# GATE — THE REST OF THE TOOLS (TL1A TO TL4), AND THE OWED RE-READS OF GATE-mini-golem (BL3RAR, MG8R) (2026-12-02)
+# GATE — THE REST OF THE TOOLS (TL1A TO TL6), AND THE OWED RE-READS OF GATE-mini-golem (BL3RAR, MG8R) (2026-12-02)
 
 **Status: NOT RUN. NEVER APPROVED: editable until the seat approves it.** The one gate for the tools stack (the seat's brief
 of 2026-12-02, "THE REST OF THE TOOLS (24), NO FLAVOUR ON ANY TOOL, NETHERITE TOOLS AT THE SMITHING TABLE"): #395
 `docs/booting-check-crlf` (B1, a rules file only), #396 `feat/tools-no-flavour` (T1), #397 `feat/tools-crafted-twenty`
-(T2, T4), #398 `feat/tools-netherite-smithing` (T3), #399 `feat/tools-selftest-drivers` (the tooling this gate drives), and
-this branch, `feat/tools-gate`, all on #394 `docs/mini-golem-merge-notes`. The scenario is
+(T2, T4), #398 `feat/tools-netherite-smithing` (T3, and the addendum's RULINGS A, P and L), #399
+`feat/tools-selftest-drivers` (the tooling this gate drives), and this branch, `feat/tools-gate`, all on #394
+`docs/mini-golem-merge-notes`. **ADDENDUM 1 (the seat, 2026-12-02) wins where it differs:** TL3's tooltip follows RULING L;
+TL5 (RULING A, armor at the table) and TL6 (RULING P, an arrival) are added; every count restated. The scenario is
 `paper/src/main/resources/selftest/GATE-tools.yml`. **Every prediction below was written before any boot.** No boot without
 the seat's approval from origin and Ben's own "ready". The queue, the lint, SAFETY's shape, the press pattern, the craft and
 smithing rows' shape and the parse table are held by `ToolsGateCommandTest`. Every BINDING figure is EXECUTED in
@@ -34,16 +36,18 @@ colours as seen) is NOT READ by this gate.**
   summons cap, accessories, builds, time of day and weather.
 - **The smithing table is the driver's own view** (`vanilla_use netherite`): it opens on him, is filled with COPIES and
   built items, read, emptied and closed in one tick, so nothing of his is taken and nothing is handed back. He may see it
-  flicker.
+  flicker. TL5 does this with a diamond chestplate in his hand: it is never worn.
+- **TL6 gives him a plain netherite pickaxe, then a plain netherite chestplate**, each converted into ours on the next tick
+  (as a plain netherite sword is). The run's restore takes them back with the rest of the inventory.
 - **Two zombies appear**, both NoAI: BL3RAR's (his Blaze shoots it) and MG8R's (it hits his golem once, by a command). A
   small Blaze and a small iron golem of his appear in those two rows.
 
-**How long it runs (an ESTIMATE, the sum of this scenario's `wait:` steps, 378 ticks, not a measurement;
-`tr -d '\r' < GATE-tools.yml | awk '/^  - wait:/{s+=$3} END{print s}'`, 2026-12-02):** about nineteen seconds, plus up to 40
-ticks of settle after each of its **7** kill steps (`grep -c '^  - cmd: "kill '`; at most 280) and each row's CLEAN. **THE
-GATE'S TOTAL TICKS: 378 of waits; at most 378 + 280 = 658 with every settle** (the CLEANs not counted; no answer window,
-since there is no ask). Per row (the same awk, per section): setup 40, TL1A 52, TL1B 52, TL2 8, TL3 18, TL4 6, BL3RAR 127,
-MG8R 75; the parts add to 378.
+**How long it runs (an ESTIMATE, the sum of this scenario's `wait:` steps, 404 ticks, not a measurement;
+`tr -d '\r' < GATE-tools.yml | awk '/^  - wait:/{s+=$3} END{print s}'`, 2026-12-02, after addendum 1's TL5 and TL6):** about
+twenty seconds, plus up to 40 ticks of settle after each of its **7** kill steps (`grep -c '^  - cmd: "kill '`; at most 280)
+and each row's CLEAN. **THE GATE'S TOTAL TICKS: 404 of waits; at most 404 + 280 = 684 with every settle** (the CLEANs not
+counted; no answer window, since there is no ask). Per row (the same awk, per section): setup 40, TL1A 52, TL1B 52, TL2 8,
+TL3 18, TL4 6, TL5 18, TL6 8, BL3RAR 127, MG8R 75; the parts add to 404. *(It read 378 and 658 before TL5 and TL6.)*
 
 ## THE COORDINATE TABLE
 
@@ -59,6 +63,8 @@ His golem is born 2 on his LEFT, level: **F + (0, 0, −2)** (GATE-mini-golem's 
 | TL2 | F | none | none | none | yes | yes |
 | TL3 | F | none | none | none (the smithing view is a menu, at his feet, placing no block) | yes | yes |
 | TL4 | F | none | none | none | yes | yes |
+| TL5 | F | none | none | none (the smithing view; the chestplate stays in his hand, never worn) | yes | yes |
+| TL6 | F | none | none | none (two gives into his hand) | yes | yes |
 | BL3RAR | F | b3a (6, −2), NoAI | the Blaze, within 4: x −4..4, z −4..4, y 0..4 | x −28..28, z −28..28 | yes | yes |
 | MG8R | G (20, 0) | k8 G + (4, 3), NoAI, attack 80 | the golem, within 8 of G: x 12..28, z −8..8; its selector `distance=..8` | none (it dies; the item read: 12 of G, x 8..32, z −12..12) | yes | yes |
 
@@ -81,7 +87,7 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
 - **His Blaze and golem cannot hurt him** (EXECUTED, `MiniGolemGateArithmeticTest.safety_…`, re-run): `harms(SUMMON,
   PLAYER)` is false, and a bolt PASSES THROUGH him (`refusedSummonCell(SUMMON, PLAYER)`).
 - **The tool rows touch no health**: a craft, a give, a refresh, an enchant edit, `rpg durability set` on the item in his
-  hand, and the smithing view.
+  hand, and the smithing view; TL6's two gives of a plain netherite item, converted.
 - **S-2:** no wound, so nothing is executed against his health. **S-3:** the pad's score, 120, where a row sets one.
 - **THE SUM: 0.000** (≤ 20.000).
 
@@ -113,9 +119,10 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
 ## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
 
 - **R0a:** `[Rpg] Build: <sha>`, `feat/tools-gate`'s head, shortened. Not `-dirty`, not `unknown`.
-- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-tools-r0b.ps1` **18 `PRESENT`, 0 `ABSENT`; then 3 `ABSENT`, 0 `PRESENT`;
-  then 4 `PRESENT`** (27 lines). **READ OFFLINE, 2026-12-02**, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this
-  branch's tree (`./mvnw clean package -DskipTests`): exactly that, 18 / 3 / 4. That reading is of a jar this boot does not
+- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-tools-r0b.ps1` **27 `PRESENT`, 0 `ABSENT`; then 5 `ABSENT`, 0 `PRESENT`;
+  then 6 `PRESENT`** (40 lines; addendum 1 added RULINGS A, P and L, TL5 and TL6; it read 18 / 3 / 4 before). **READ
+  OFFLINE, 2026-12-02**, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this branch's tree (`./mvnw clean package
+  -DskipTests`): exactly that, 27 / 5 / 6. That reading is of a jar this boot does not
   deploy; the boot's own reading is the R0b.
 - **The snapshot's lines:** `CAPTURED` and `RESTORED`, `accessories=`, `builds=`, `souls=`, `time=` and `weather=` EQUAL,
   `summons=` as the run left it, no `NOT-RESTORED`.
@@ -126,20 +133,21 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
     wooden 4). Every other figure on the line as GATE-mini-golem's R0c.
   - **`Mint-on-craft: 62 indexed, 62 claiming, of 89 gear definitions`** (was 42, 42, 65: + the twenty crafted tools, each
     claiming its own material; + the four netherite tools, which claim nothing; `BootCountLinesTest`, measured).
-  - **`Loaded smithing: 5 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword,
-    diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe +
-    netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel +
-    netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe +
-    netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe]`** (one line; `SmithingToolsLoaderTest`
-    asserts it whole). No `Refusing smithing upgrade` line.
-  - UNMOVED: `Loaded 3 summon(s)`; the recipes 9; **`Convert-on-arrival: 9 materials {…}`** (ArrivalClaims claims only
-    smithing results that are WEAPONS, READ; `BootCountLinesTest`).
+  - **`Loaded smithing: 9 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword, diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel + netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe, diamond_helmet + netherite_upgrade_smithing_template + netherite_ingot -> netherite_helmet, diamond_chestplate + netherite_upgrade_smithing_template + netherite_ingot -> netherite_chestplate, diamond_leggings + netherite_upgrade_smithing_template + netherite_ingot -> netherite_leggings, diamond_boots + netherite_upgrade_smithing_template + netherite_ingot -> netherite_boots]`** (one line, whole; `SmithingToolsLoaderTest` asserts it whole, built from the nine results). No `Refusing smithing
+    upgrade` line. *(5 upgrades before RULING A.)*
+  - **`Convert-on-arrival: 17 materials {bow=bow, copper_sword=copper_sword, crossbow=crossbow, diamond_sword=diamond_sword,
+    golden_sword=golden_sword, iron_sword=iron_sword, netherite_axe=netherite_axe, netherite_boots=netherite_boots,
+    netherite_chestplate=netherite_chestplate, netherite_helmet=netherite_helmet, netherite_hoe=netherite_hoe,
+    netherite_leggings=netherite_leggings, netherite_pickaxe=netherite_pickaxe, netherite_shovel=netherite_shovel,
+    netherite_sword=netherite_sword, stone_sword=stone_sword, wooden_sword=wooden_sword}`** (RULING P: every upgrade's
+    result claims arrival; was 9; `BootCountLinesTest`, measured). No `Refusing arrival claim` line.
+  - UNMOVED: `Loaded 3 summon(s)`; the recipes 9.
   - **0** `WARN]: [Rpg]`; none of `Refusing`, `Skipping`, `SEVERE`, `Exception`, `declares behaviour:`, `Dev-only
     accessories not loaded`.
-- **R0d, RECOUNTED:** exactly one **`[Rpg] Selftest: dev server, 700 scenarios across 76 gates [melee-cell, …,
-  mini-golem, tools]`**. 76 files, 776 keys (`cat GATE-*.yml | tr -d '\r' | grep -cE '^[A-Za-z0-9_-]+:'`), 76 setups, so
-  700. Control: GATE-mini-golem's 768 + this gate's 8 (its setup and 7 rows) = 776. Controls: `693 scenarios` ABSENT,
-  `75 gates` ABSENT.
+- **R0d, RECOUNTED:** exactly one **`[Rpg] Selftest: dev server, 702 scenarios across 76 gates [melee-cell, …,
+  mini-golem, tools]`**. 76 files, 778 keys (`cat GATE-*.yml | tr -d '\r' | grep -cE '^[A-Za-z0-9_-]+:'`), 76 setups, so
+  702. Control: GATE-mini-golem's 768 + this gate's 10 (its setup and 9 rows) = 778. Controls: `700 scenarios` ABSENT (the
+  count before TL5 and TL6), `693 scenarios` ABSENT, `75 gates` ABSENT.
 - **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
 - **R0f, THE PARSE CHECK:** as GATE-mini-golem's R0f, over this gate's table. **The replies are logged BEFORE the
   `[Server] PARSECHECK BEGIN` line**, so the window read is every line from the first reply to END. **PREDICTED:** the
@@ -148,11 +156,11 @@ floats at floor y 200 (`SelfTestPadShape.FLOOR_Y`), which the check does not rea
   components) has never been parsed by a boot in this exact form**; GATE-armor-sets AS14's give of the same shape parsed and
   read as predicted.
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (45), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (51), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-tools.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
-s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 45 (24 vanilla, 21 of ours: 20 `/rpg`, and `recipes`, which
-opens our screen; `ToolsGateCommandTest` asserts the 45; the rows generated from the same list, the YAML's `\"` written
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 51 (26 vanilla, 25 of ours: 24 `/rpg`, and `recipes`, which
+opens our screen; `ToolsGateCommandTest` asserts the 51; addendum 1 added six: TL5's give, protection, level, wear, and TL6's two gives; the rows generated from the same list, the YAML's `\"` written
 as `"`, as the loader reads it).
 
 <!-- PARSE-TABLE-BEGIN -->
@@ -165,45 +173,51 @@ as `"`, as the loader reads it).
 | 4 | `give @s minecraft:cobblestone 3` | `execute if entity @s run give @s minecraft:cobblestone 3` |
 | 5 | `give @s minecraft:diamond 3` | `execute if entity @s run give @s minecraft:diamond 3` |
 | 6 | `give @s minecraft:iron_pickaxe[custom_data={PublicBukkitValues:{"rpg:tool_id":"iron_pickaxe"}},lore=["","Bites stone like it owes it money.","","Common Pickaxe"]]` | `execute if entity @s run give @s minecraft:iron_pickaxe[custom_data={PublicBukkitValues:{"rpg:tool_id":"iron_pickaxe"}},lore=["","Bites stone like it owes it money.","","Common Pickaxe"]]` |
-| 7 | `give @s minecraft:stick 2` | `execute if entity @s run give @s minecraft:stick 2` |
-| 8 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
-| 9 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
-| 10 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
-| 11 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 12 | `kill @e[tag=b3a,distance=..48]` | `execute if entity @s run kill @e[tag=b3a,distance=..48]` |
-| 13 | `kill @e[tag=k8,distance=..48]` | `execute if entity @s run kill @e[tag=k8,distance=..48]` |
-| 14 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 15 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
-| 16 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 17 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
-| 18 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 19 | `recipes` | `recipes`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 20 | `rpg durability set 137` | `rpg durability set 137`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 21 | `rpg durability set 211` | `rpg durability set 211`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 22 | `rpg enchant active 0 0` | `rpg enchant active 0 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 23 | `rpg enchant candidate 0 unbreaking` | `rpg enchant candidate 0 unbreaking`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 24 | `rpg enchant clear` | `rpg enchant clear`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 25 | `rpg enchant level 0 0 2` | `rpg enchant level 0 0 2`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 26 | `rpg enchant show` | `rpg enchant show`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 27 | `rpg gearscore set 120` | `rpg gearscore set 120`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 28 | `rpg give blaze_lantern` | `rpg give blaze_lantern`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 29 | `rpg give diamond_pickaxe` | `rpg give diamond_pickaxe`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 30 | `rpg give diamond_sword` | `rpg give diamond_sword`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 31 | `rpg give iron_pickaxe` | `rpg give iron_pickaxe`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 32 | `rpg give mini_golem_seeds` | `rpg give mini_golem_seeds`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 33 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 34 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 35 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 36 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 37 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 38 | `rpg playerxp set @s 3 levels` | `rpg playerxp set @s 3 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 39 | `rpg refresh` | `rpg refresh`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 40 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` |
-| 41 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 42 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 43 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 44 | `tp @s ~20 ~ ~ -90 0` | `execute if entity @s run tp @s ~20 ~ ~ -90 0` |
-| 45 | `weather clear` | `execute if entity @s run weather clear` |
+| 7 | `give @s minecraft:netherite_chestplate 1` | `execute if entity @s run give @s minecraft:netherite_chestplate 1` |
+| 8 | `give @s minecraft:netherite_pickaxe 1` | `execute if entity @s run give @s minecraft:netherite_pickaxe 1` |
+| 9 | `give @s minecraft:stick 2` | `execute if entity @s run give @s minecraft:stick 2` |
+| 10 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 11 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 12 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 13 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 14 | `kill @e[tag=b3a,distance=..48]` | `execute if entity @s run kill @e[tag=b3a,distance=..48]` |
+| 15 | `kill @e[tag=k8,distance=..48]` | `execute if entity @s run kill @e[tag=k8,distance=..48]` |
+| 16 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 17 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 18 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 19 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 20 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 21 | `recipes` | `recipes`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 22 | `rpg durability set 137` | `rpg durability set 137`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 23 | `rpg durability set 173` | `rpg durability set 173`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 24 | `rpg durability set 211` | `rpg durability set 211`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 25 | `rpg enchant active 0 0` | `rpg enchant active 0 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 26 | `rpg enchant candidate 0 protection` | `rpg enchant candidate 0 protection`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 27 | `rpg enchant candidate 0 unbreaking` | `rpg enchant candidate 0 unbreaking`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 28 | `rpg enchant clear` | `rpg enchant clear`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 29 | `rpg enchant level 0 0 1` | `rpg enchant level 0 0 1`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 30 | `rpg enchant level 0 0 2` | `rpg enchant level 0 0 2`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 31 | `rpg enchant show` | `rpg enchant show`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 32 | `rpg gearscore set 120` | `rpg gearscore set 120`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 33 | `rpg give blaze_lantern` | `rpg give blaze_lantern`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 34 | `rpg give diamond_chestplate` | `rpg give diamond_chestplate`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 35 | `rpg give diamond_pickaxe` | `rpg give diamond_pickaxe`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 36 | `rpg give diamond_sword` | `rpg give diamond_sword`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 37 | `rpg give iron_pickaxe` | `rpg give iron_pickaxe`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 38 | `rpg give mini_golem_seeds` | `rpg give mini_golem_seeds`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 39 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 40 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 41 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 42 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 43 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 44 | `rpg playerxp set @s 3 levels` | `rpg playerxp set @s 3 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 45 | `rpg refresh` | `rpg refresh`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 46 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` |
+| 47 | `summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 48 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 49 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 50 | `tp @s ~20 ~ ~ -90 0` | `execute if entity @s run tp @s ~20 ~ ~ -90 0` |
+| 51 | `weather clear` | `execute if entity @s run weather clear` |
 <!-- PARSE-TABLE-END -->
 
 ## THE CLOCK
@@ -291,10 +305,10 @@ rebuilt from its definition: **an anvil rename does not cross the table** (for t
    suffix>.`** (the suffix REPORTED); the durability reply REPORTED. `rpg enchant show`: slot 0, Unbreaking II, active
    (its exact text REPORTED).
 2. Held: **`HELD diamond_pickaxe DIAMOND_PICKAXE x1 name="Diamond Pickaxe" [white, green] italic lore=["Unbreaking II"
-   [gray]; "" []; "" []; "Uncommon Pickaxe" [green]]`** (EXECUTED; the TWO blanks are a PRE-EXISTING finding, below).
+   [gray]; "" []; "Uncommon Pickaxe" [green]]`** (EXECUTED; ONE blank, RULING L: two until the addendum).
 3. **The offer (EXECUTED):** **`VANILLA use=netherite input=diamond_pickaxe result=NETHERITE_PICKAXE x1 id=netherite_pickaxe
    wear=137/2031 enchant_data=v1;unbreaking=2:0 rolled=true name="Netherite Pickaxe" [white, green] italic
-   lore=["Unbreaking II" [gray]; "" []; "" []; "Uncommon Pickaxe" [green]] input_wear=137/1561
+   lore=["Unbreaking II" [gray]; "" []; "Uncommon Pickaxe" [green]] input_wear=137/1561
    input_enchant_data=v1;unbreaking=2:0 input_rolled=true`**. **THE CARRY IS READ AS EQUALITY ON THIS ONE LINE:**
    `enchant_data` = `input_enchant_data`, `rolled` = `input_rolled`, the wear's damage 137 = 137 under the new maximum
    (2031, READ: `ToolMaterial.NETHERITE`; the diamond's 1561). Uncommon by its footer and its name's colour.
@@ -318,6 +332,62 @@ weapon arm (`WeaponItems.upgrade`, unchanged; `SmithingSourceTest`).
    enchant_data=<E> rolled=true name="Netherite Sword" [white, green] italic lore=[…; "Uncommon Melee Weapon" [green]]
    input_wear=211/1561 input_enchant_data=<E> input_rolled=true`**: the two `<E>` the SAME bytes (its roll, REPORTED), the
    lore's last entry the footer (the rest REPORTED: its stat lines and gear score).
+
+### TL5 — THE SMITHING TABLE FOR ARMOR: A MINTED DIAMOND CHESTPLATE BECOMES A MINTED NETHERITE CHESTPLATE (RULING A)
+
+The writers, READ: as TL3's, and since RULING A: `RpgListeners.smithableIdOf` asks a minted ARMOR piece's id at a template
+the table declares (`SmithingUpgrades.declaresTemplate`; the netherite template is one), `upgradeOf`'s armor arm,
+`ArmorItems.upgrade` (re-mint through `GearItems.carryInstanceData`, then `armor_id` restamped). The chestplate is given
+into his empty hand (GATE-armor-sets AS14's form), so it is never worn. Both durabilities READ (the pinned server jar):
+`ArmorMaterials` DIAMOND 33 and NETHERITE 37, times `ArmorType.CHESTPLATE`'s 16: **528** and **592**.
+
+**WHAT ARMOR HAS THAT A SWORD LACKS, READ:** a TRIM is not carried (a vanilla component; the fresh mint has none; and
+every existing refresh already drops a trim from minted armor, pre-existing); a DYE is leather's alone, and no leather
+piece has a row; the ROLLED mark is carried (the enchant carry moves both keys); the gear score is carried.
+
+1. The staging replies (READ, `RpgCommand.enchant`): **`Enchant data cleared -- both keys removed.`**, **`Slot 0 candidate
+   0: Protection (locked).`**, **`Slot 0: Protection unlocked to I.`**, **`Slot 0 active: Protection I<its effect
+   suffix>.`** (the suffix REPORTED); the durability reply and the show REPORTED.
+2. Held: **`HELD diamond_chestplate DIAMOND_CHESTPLATE x1 name="Diamond Chestplate" [white, green] italic
+   lore=["Protection I" [gray]; "" []; …; "" []; "Uncommon Chestplate" [green]]`**: the enchant block, ONE blank (its base
+   begins with a stat line), then its gear score, defense, set and flavour lines (REPORTED), and the footer last (the
+   first and last entries EXECUTED).
+3. **The offer (EXECUTED):** **`VANILLA use=netherite input=diamond_chestplate result=NETHERITE_CHESTPLATE x1
+   id=netherite_chestplate wear=173/592 enchant_data=v1;protection=1:0 rolled=true name="Netherite Chestplate" [white,
+   green] italic lore=["Protection I" [gray]; "" []; …; "" []; "Uncommon Chestplate" [green]] input_wear=173/528
+   input_enchant_data=v1;protection=1:0 input_rolled=true`**: the netherite id, and the carry as equality on one line.
+4. **The control, the same tick:** **`VANILLA use=netherite input=plain:diamond_chestplate result=NETHERITE_CHESTPLATE x1
+   id=none wear=0/592 enchant_data=null rolled=false name=<vanilla's, REPORTED> lore=[] input_wear=0/528
+   input_enchant_data=null input_rolled=false`** (an unminted piece has no armor id to ask: vanilla's).
+5. Nothing taken: **the line of step 2 again**. **No `SMITH took` line.**
+
+The lines its waits can reach: the give, the four enchant replies, the durability reply, the show, the two `HELD` lines,
+the two `VANILLA` lines; nothing else writes in this row. **That the upgraded piece STAYS netherite at the next refresh** is
+held by unit tests (`UpgradeResultsArriveAndRefreshTest`: the refresh re-mints by `armor_id`, which the upgrade restamps to
+`netherite_chestplate`, whose definition mints on the netherite material); no row takes the offer, so no row refreshes it.
+
+### TL6 — A PLAIN NETHERITE TOOL AND A PLAIN NETHERITE ARMOR PIECE CONVERT ON ARRIVAL (RULING P)
+
+**THE PATH, READ AND NAMED** (the plain netherite sword's, unchanged): a vanilla `give` raises
+`PlayerInventorySlotChangeEvent` (READ in `RpgListeners.onInventorySlotChange`'s own account: `ServerPlayer$2.slotChanged`);
+`onInventorySlotChange` asks `ArrivalClaims.decide`, which since RULING P claims every upgrade's RESULT's material; the
+conversion runs on his next entity tick in `convertArrival` (the slot re-checked), through `ArrivalConverter.convert`
+(`GearItems.mint`, the wear carried, the enchant roll, the score stamp), logging one `ARRIVAL minted … via=slot-change`.
+The `weapon=` field names the gear id (its name predates tools and armor; CC'S CALL, kept for the frozen gates that read
+it).
+
+1. The pickaxe, at the give's next tick: **`ARRIVAL minted player=<him> slot=<his held slot> material=netherite_pickaxe
+   weapon=netherite_pickaxe wear=0 vanilla_enchants=0 score=null via=slot-change`** (`score=null`: a tool is unscoreable,
+   READ `GearScoreItems.stampOnAcquire`). Then **`INVENTORY netherite_pickaxe slots=[<his held slot>x1]`** and **`HELD
+   netherite_pickaxe NETHERITE_PICKAXE x1 name="Netherite Pickaxe" [white, green] italic lore=["" []; "Uncommon Pickaxe"
+   [green]]`** (EXECUTED: rolled, but nothing active, so no enchant block).
+2. The chestplate: **`ARRIVAL minted player=<him> slot=<his held slot> material=netherite_chestplate
+   weapon=netherite_chestplate wear=0 vanilla_enchants=0 score=<T> via=slot-change`** (`<T>` banded on his average,
+   REPORTED). Then **`HELD netherite_chestplate NETHERITE_CHESTPLATE x1 name="Netherite Chestplate" [white, green] italic
+   lore=[…; "" []; "Uncommon Chestplate" [green]]`** (the rest REPORTED).
+
+The lines its waits can reach: each give's reply, each `ARRIVAL minted` (one each: the converted item is tagged, so the
+slot change it causes is left), the probe and the two `HELD` lines.
 
 ### BL3RAR — THE BURST, THE BLAZE STANDING WHEN ITS MOB APPEARS (GATE-mini-golem's OWED, one case)
 
@@ -367,23 +437,30 @@ EVENT*: the hit at D is applied at D + 1 (`EntityScheduler.run`), and the whole 
 The lines its waits can reach: the cast's (`COOLDOWN start`, `SUMMON spawn`), the probes, the hit's reply, the two death
 lines, the reads, k8's kill. The golem shoots nothing (k8 is never its target before the hit; MG8 read no shot).
 
-## FOUND WHILE WRITING THIS GATE, NOT FIXED (for the seat)
+## FOUND WHILE WRITING THIS GATE (for the seat)
 
-1. **AN ENCHANTED TOOL'S TOOLTIP HAS TWO BLANK LINES** between its enchant block and its footer (EXECUTED,
-   `ToolsGateArithmeticTest.tl3_…`; TL3 predicts it as it is). `EnchantLore.applied` adds a blank after the block, and a
-   tool's base lore opens with the footer's own blank. **Pre-existing**: an enchanted iron tool had it before this stack,
-   with the flavour block between the two blanks. INFERRED, not executed: any enchanted gear whose base lore opens with a
-   blank (a shield with flavour) has it too. The fix is shared lore code, outside this brief.
-2. **A MINTED DIAMOND ARMOR PIECE UPGRADED AT THE SMITHING TABLE KEEPS THE DIAMOND PIECE'S ID** (READ, not changed: the
-   brief says change nothing about armor). Armor is not asked by the table (`smithableIdOf`), so it is `NOT_OURS` and
-   vanilla smiths it; vanilla copies the base's whole component patch (`TransmuteRecipe.createWithOriginalComponents`), so
-   the netherite chestplate carries `armor_id=diamond_chestplate`, its name and its lore. **The next refresh (his join, or
-   `/rpg refresh`) re-mints it from `diamond_chestplate`'s definition, on that definition's material: a diamond chestplate
-   again** (READ: `ArmorItems.mint` builds `new ItemStack(materialOf(armor.material(), …))`; the vanishing ingot is
-   INFERRED from that, not booted). And netherite armor's `craft_result` claims are unreachable: mint-on-craft runs only
-   through the crafting menu (`RecipeProbe.claimedBy`), and no crafting recipe makes netherite armor (INFERRED, vanilla).
-   **Netherite armor arrives minted only through `/rpg give`.** The same hazard stood for a minted diamond TOOL between
-   #397 and #398, which is why the two merge together.
-3. **A PLAIN NETHERITE TOOL STAYS PLAIN** (vanilla's smith of an unminted diamond tool, TL3's control, or loot): only
-   weapons convert on arrival (`ArrivalClaims`, Ben's answer 5 was the swords'). A plain netherite sword converts; a plain
-   netherite pickaxe does not. Not covered by the brief; Ben would see it.
+**The first draft's three findings were each RULED by the seat's addendum 1 and are FIXED in #398; they are kept here as the
+record of what this gate found:**
+
+1. **AN ENCHANTED TOOL'S TOOLTIP HAD TWO BLANK LINES** between its enchant block and its footer. **RULING L, fixed:**
+   `EnchantLore.applied` (the one line every kind's lore passes) now adds its separator only when the base does not
+   already begin with a blank. Measured before the fix (`EnchantLoreOneBlankTest`): tools alone; none of the four shipped
+   enchantable accessories at its minted state showed two blanks in a row. Weapons, shields and armor begin with a stat
+   or score line and are unchanged (the golden lore did not move).
+2. **A MINTED DIAMOND ARMOR PIECE SMITHED TO NETHERITE KEPT THE DIAMOND ID**, and the next refresh turned it back into
+   diamond. **RULING A, fixed:** armor joins the one upgrade mechanism (four rows; TL5).
+3. **A PLAIN NETHERITE TOOL STAYED PLAIN.** **RULING P, fixed:** every upgrade's result claims arrival (TL6); a plain
+   netherite armor piece converts too.
+
+**NEW, FROM RULING A (not fixed; for the seat):**
+
+4. **A TRIM ON A MINTED ARMOR PIECE IS LOST AT EVERY REFRESH** (READ, pre-existing, not this stack's): vanilla's trim copies
+   the piece's components and adds the trim, so the trimmed piece keeps its `armor_id`; the next join or `/rpg refresh`
+   re-mints it (`ArmorItems.remint` → `mint`, a fresh item), and `GearItems.carryInstanceData` carries no trim. The
+   netherite upgrade (RULING A) drops a trim the same way, by the same carry. Carrying it would be a sixth thing in the
+   carry, for every kind; not done.
+5. **CC'S CALL, A TRIM ON A MINTED PIECE STAYS VANILLA'S:** the table asks a minted armor piece's id only at a template it
+   declares (the netherite template), because armor alone has a vanilla smithing use besides the upgrade. Asked at any
+   template, a minted piece with a trim template has no rule and would be REFUSED, so trimming minted armor would stop
+   working. Alternative: refuse it (no trims on minted armor, which finding 4 already makes short-lived). `decide` is
+   unchanged, so weapons and tools are refused at any template with no rule, as before.

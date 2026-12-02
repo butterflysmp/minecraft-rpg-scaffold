@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ToolsGateCommandTest {
 
     static final String GATE = "tools";
-    static final List<String> ROWS = List.of("TL1A", "TL1B", "TL2", "TL3", "TL4", "BL3RAR", "MG8R");
+    static final List<String> ROWS = List.of("TL1A", "TL1B", "TL2", "TL3", "TL4", "TL5", "TL6", "BL3RAR", "MG8R");
     static final List<String> PRESS_ROWS = List.of("BL3RAR", "MG8R");
 
     /** MG8R's one hit: a NoAI zombie's mob_attack on HIS GOLEM, by type and within 8 of him (ruling D). */
@@ -148,6 +148,31 @@ class ToolsGateCommandTest {
         assertTrue(t4.indexOf("HOLD diamond_sword") < t4.indexOf("CMD rpg durability set 211"));
         assertTrue(all().stream().noneMatch(c -> c.startsWith("CLICK ") && c.toLowerCase().contains("netherite")),
                 "no click takes a smithing result");
+    }
+
+    /** TL5 (RULING A): the armor base given into his empty hand, staged, offered, its control; still his after. */
+    @Test
+    void tl5_theArmorsOffer_throughTheDriversViewOnly() {
+        List<String> t5 = steps("TL5");
+        int give = t5.indexOf("CMD rpg give diamond_chestplate");
+        assertEquals("HOLD empty", t5.get(give - 1), "the chestplate lands in his empty hand (AS14's form)");
+        int held = t5.indexOf("VANILLA_USE netherite held");
+        assertEquals("VANILLA_USE netherite plain", t5.get(held + 1), "the unminted control, the same tick");
+        assertTrue(t5.indexOf("CMD rpg durability set 173") < held && t5.indexOf("DUMP held") < held);
+        assertEquals("DUMP held", t5.getLast(), "nothing taken: still in his hand");
+    }
+
+    /** TL6 (RULING P): a plain netherite tool, then a plain netherite chestplate, each given into an empty hand and read. */
+    @Test
+    void tl6_aPlainNetheritePieceArrives_twice() {
+        List<String> t6 = steps("TL6");
+        int pick = t6.indexOf("CMD give @s minecraft:netherite_pickaxe 1");
+        int chest = t6.indexOf("CMD give @s minecraft:netherite_chestplate 1");
+        assertEquals("HOLD empty", t6.get(pick - 1));
+        assertEquals("HOLD empty", t6.get(chest - 1));
+        assertEquals(List.of("WAIT 3", "PROBE_INVENTORY netherite_pickaxe", "DUMP held"), t6.subList(pick + 1, pick + 4),
+                "read after the next tick, when the conversion lands");
+        assertEquals(List.of("WAIT 3", "DUMP held"), t6.subList(chest + 1, chest + 3));
     }
 
     /** The view set one tick before every press; no probe in a press's own tick. */
