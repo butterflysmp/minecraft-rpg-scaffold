@@ -948,8 +948,10 @@ final class SelfTestDrivers {
             case "empty" -> item -> item == null || item.isEmpty();
             case "stone" -> item -> item != null && StoneItems.isStone(item, keys);
             // An accessory by its id too (the Healing Tome's gate, 2026-11-26): an accessory carries no weapon id.
+            // And a minted tool by its tool id (GATE-tools, 2026-12-02).
             default -> item -> item != null && (WeaponItems.weaponId(item, keys).filter(what::equals).isPresent()
-                    || io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(item, keys).filter(what::equals).isPresent());
+                    || io.github.butterflysmp.rpg.paper.weapon.AccessoryItems.accessoryId(item, keys).filter(what::equals).isPresent()
+                    || io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(item, keys).filter(what::equals).isPresent());
         };
         int slot = -1;
         for (int i = 0; i < 9 && slot < 0; i++) if (match.test(inv.getItem(i))) slot = i;
@@ -1120,9 +1122,12 @@ final class SelfTestDrivers {
         boolean held = f[1].equals("held");
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (held && (hand == null || hand.isEmpty())) return Optional.of("vanilla_use held: his main hand is empty");
-        ItemStack input = held ? hand.clone() : new ItemStack(Material.LAPIS_LAZULI);
+        // netherite plain: an UNMINTED item of his held material (GATE-tools TL3's control), so it needs a held item too.
+        if (use.equals("netherite") && (hand == null || hand.isEmpty())) return Optional.of("vanilla_use netherite: his main hand is empty");
+        ItemStack input = held ? hand.clone()
+                : use.equals("netherite") ? new ItemStack(hand.getType()) : new ItemStack(Material.LAPIS_LAZULI);
         input.setAmount(1);
-        String inputName = held ? itemId(hand) : "lapis_lazuli";
+        String inputName = held ? itemId(hand) : use.equals("netherite") ? "plain:" + hand.getType().getKey().getKey() : "lapis_lazuli";
         ItemStack result;
         if (use.equals("trim")) {
             InventoryView view = p.openSmithingTable(p.getLocation(), true);
@@ -1132,6 +1137,20 @@ final class SelfTestDrivers {
             smith.setInputTemplate(new ItemStack(Material.COAST_ARMOR_TRIM_SMITHING_TEMPLATE));
             smith.setInputEquipment(new ItemStack(Material.IRON_CHESTPLATE));
             smith.setInputMineral(input);
+            result = smith.getResult();
+            smith.setInputMineral(null);
+            smith.setInputEquipment(null);
+            smith.setInputTemplate(null);
+        } else if (use.equals("netherite")) {
+            // GATE-tools TL3 and TL4 (2026-12-02): the netherite upgrade on the same REAL smithing table. The base is the
+            // input (a copy of his held item, or a plain one of its material); the template and the ingot are built here.
+            InventoryView view = p.openSmithingTable(p.getLocation(), true);
+            if (view == null || !(view.getTopInventory() instanceof org.bukkit.inventory.SmithingInventory smith)) {
+                return Optional.of("vanilla_use: no smithing view opened");
+            }
+            smith.setInputTemplate(new ItemStack(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+            smith.setInputEquipment(input);
+            smith.setInputMineral(new ItemStack(Material.NETHERITE_INGOT));
             result = smith.getResult();
             smith.setInputMineral(null);
             smith.setInputEquipment(null);
@@ -1155,9 +1174,38 @@ final class SelfTestDrivers {
         String shown = result == null || result.isEmpty() ? "none" : result.getType() + " x" + result.getAmount()
                 + (result.getItemMeta() instanceof org.bukkit.inventory.meta.ArmorMeta armor && armor.hasTrim()
                 ? " trim=" + armor.getTrim().getMaterial().key().value() : "");
+        if (use.equals("netherite") && result != null && !result.isEmpty()) shown += offer(result, input);
         p.closeInventory();
         run.log("VANILLA use=" + use + " input=" + inputName + " result=" + shown);
         return Optional.empty();
+    }
+
+    /**
+     * The smithing table's OFFER, whole (GATE-tools TL3, TL4, TL5): {@code id=<weapon, tool or armor id|none> wear=<damage>/<max>
+     * enchant_data=<the raw container|null> rolled=<true|false> name=<styled> lore=[...]}, read off the result slot, never
+     * off a taken item; then the BASE it was offered for, {@code input_wear=<damage>/<max> input_enchant_data=<raw|null>
+     * input_rolled=<true|false>}, so the carry reads as equality on one line.
+     */
+    private String offer(ItemStack result, ItemStack input) {
+        return " id=" + WeaponItems.weaponId(result, keys)
+                        .or(() -> io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(result, keys))
+                        .or(() -> io.github.butterflysmp.rpg.paper.weapon.ArmorItems.armorId(result, keys)).orElse("none")
+                + " wear=" + wearOf(result) + " enchant_data=" + enchantDataOf(result)
+                + " rolled=" + io.github.butterflysmp.rpg.paper.weapon.EnchantItems.isRolled(result, keys)
+                + " name=" + SelfTestLines.styled(result.effectiveName()) + " lore=" + lore(result)
+                + " input_wear=" + wearOf(input) + " input_enchant_data=" + enchantDataOf(input)
+                + " input_rolled=" + io.github.butterflysmp.rpg.paper.weapon.EnchantItems.isRolled(input, keys);
+    }
+
+    private static String wearOf(ItemStack item) {
+        return (item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : -1)
+                + "/" + item.getType().getMaxDurability();
+    }
+
+    private String enchantDataOf(ItemStack item) {
+        org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+        return meta == null ? null : meta.getPersistentDataContainer().get(keys.enchantData,
+                org.bukkit.persistence.PersistentDataType.STRING);
     }
 
     /** The Clump of Gold's raw-gold uses (G5, 2026-11-30); the lapis uses above are unchanged. */
@@ -1512,7 +1560,10 @@ final class SelfTestDrivers {
         ItemStack[] contents = p.getInventory().getContents();
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
-            if (item != null && WeaponItems.weaponId(item, keys).filter(weaponId::equals).isPresent()) {
+            // A weapon by its weapon id, and since 2026-12-02 a minted tool by its tool id (GATE-tools).
+            if (item != null && WeaponItems.weaponId(item, keys)
+                    .or(() -> io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(item, keys))
+                    .filter(weaponId::equals).isPresent()) {
                 slots.add(i + "x" + item.getAmount());
             }
         }

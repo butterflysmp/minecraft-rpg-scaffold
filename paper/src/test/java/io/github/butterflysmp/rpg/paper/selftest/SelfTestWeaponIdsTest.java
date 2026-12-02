@@ -107,6 +107,16 @@ class SelfTestWeaponIdsTest {
         return ids;
     }
 
+    /** Every shipped tool's id, by the loader the server uses (a HOLD or PROBE_INVENTORY may name one, GATE-tools). */
+    static Set<String> toolIds() {
+        java.util.logging.Logger quiet = java.util.logging.Logger.getLogger("SelfTestWeaponIdsTest-tools-" + System.nanoTime());
+        quiet.setUseParentHandlers(false);
+        Set<String> ids = new TreeSet<>();
+        new io.github.butterflysmp.rpg.paper.content.ToolLoader(quiet).loadAll(CONTENT.resolve("tools").toFile())
+                .all().forEach(t -> ids.add(t.id()));
+        return ids;
+    }
+
     /** Every shipped armor piece's and tool's id, by the loaders the server uses. */
     static Set<String> armorAndToolIds() {
         java.util.logging.Logger quiet = java.util.logging.Logger.getLogger("SelfTestWeaponIdsTest-" + System.nanoTime());
@@ -166,8 +176,11 @@ class SelfTestWeaponIdsTest {
                 boolean shift = step.verb() == Scenario.Verb.SHIFT_CLICK;
                 // A HOLD may name an accessory since 2026-11-26 (the driver matches accessory_id, GATE-healing-tome).
                 boolean holdAccessory = step.verb() == Scenario.Verb.HOLD && accessoryIds().contains(bare);
+                // A HOLD or PROBE_INVENTORY may name a tool since 2026-12-02 (both drivers match tool_id, GATE-tools).
+                boolean holdOrProbeTool = (step.verb() == Scenario.Verb.HOLD || step.verb() == Scenario.Verb.PROBE_INVENTORY)
+                        && toolIds().contains(bare);
                 boolean ok = weapons.contains(bare) || ((give || shift) && otherGear.contains(bare));
-                ok = ok || holdAccessory;
+                ok = ok || holdAccessory || holdOrProbeTool;
                 if (!ok) bad.add(s.gate() + "#" + s.row() + " " + step.verb() + " " + bare);
             }
         }
@@ -246,5 +259,17 @@ class SelfTestWeaponIdsTest {
         assertEquals(List.of("probe#X1 CMD emberblade", "probe#X1 HOLD emberblade", "probe#X1 PROBE_INVENTORY emberblade",
                         "probe#X1 SHIFT_CLICK emberblade"),
                 unresolved(List.of(s), weapons, fileNamedGearIds(), new ArrayList<>()));
+    }
+
+    /** 2026-12-02 (GATE-tools): a HOLD or PROBE_INVENTORY may name a shipped tool; armor is still refused there. */
+    @Test
+    void aHoldOrProbeMayNameAToolButNotArmor() {
+        Scenario s = new Scenario("probe", "X2", List.of(
+                new Scenario.Step(Scenario.Verb.HOLD, "diamond_pickaxe"),
+                new Scenario.Step(Scenario.Verb.PROBE_INVENTORY, "netherite_pickaxe"),
+                new Scenario.Step(Scenario.Verb.HOLD, "diamond_helmet")));
+        assertEquals(List.of("probe#X2 HOLD diamond_helmet"),
+                unresolved(List.of(s), weaponIds(), fileNamedGearIds(), new ArrayList<>()));
+        // Mutation: drop the tool arm from the resolver -> the two tool steps are reported -> reddens.
     }
 }
