@@ -221,3 +221,7 @@ gates:
 # smithing table), no flavour on any tool, and the owed re-reads of GATE-mini-golem (BL3RAR, MG8R). Typed alone. See
 # docs/gates/GATE-tools.md.
   - tools
+# parties (2026-12-02, feat/parties-gate): the sidebar and parties (the seat's brief of 2026-12-02), the ONE gate of the
+# stack #402-#408, with the owed TL1AR. One player online: every two-player rule is OWED. Typed alone. See
+# docs/gates/GATE-parties.md.
+  - parties
