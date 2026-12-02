@@ -91,6 +91,20 @@ class MenuIconsTest {
     }
 
     @Test
+    void RULING_L_aToolsLoreAlreadyOpensWithItsFootersBlank_SoTheChromeAddsNone() {
+        // The Recipe Book's preview of a tool read TWO blanks before its footer (GATE-tools TL1A, TL1B's SLOT lines:
+        // "Uses items from your inventory"; ""; ""; "Common Axe"). A tool's lore is [blank, footer]
+        // (GearLore.appendRarityFooter), so the separator is added only when the lore does not already open with a blank.
+        List<String> tool = plain(MenuIcons.chromeOver(List.of(CHROME_A, CHROME_B),
+                List.of(MenuIcons.blank(), Component.text("Common Axe"))));
+        assertEquals(List.of("Craft 4 more", "Uses items from your inventory", "", "Common Axe"), tool);
+        // A weapon's lore opens with a stat line: its one separator is unchanged.
+        assertEquals(List.of("Craft 4 more", "", "Damage Reduction: 35%", "Common Shield"),
+                plain(MenuIcons.chromeOver(List.of(CHROME_A), List.of(ITEM_A, ITEM_B))));
+        // Mutation: always add the separator -> the tool reads two blanks -> reddens.
+    }
+
+    @Test
     void NOTrailingBlankWhenTheItemHasNoLoreOfItsOwn() {
         // THE case worth naming, and the reason this is not EnchantLore.applied. That method guards
         // on the PREPENDED block being empty; this one guards on the UNDERNEATH being empty, so

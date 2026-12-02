@@ -132,9 +132,18 @@ public final class MenuIcons {
 
         List<Component> out = new ArrayList<>(chrome.size() + 1 + existing.size());
         out.addAll(chrome);
-        out.add(blank());
+        // RULING L, at this writer (the seat's owed code, 2026-12-02): ONE blank, never two. A tool's lore opens with its
+        // footer's own blank (GearLore.appendRarityFooter), so the separator is added only when the item's lore does not
+        // already open with one -- EnchantLore.applied's rule, for the same reason. A weapon's opens with a stat line.
+        if (!opensWithBlank(existing)) out.add(blank());
         out.addAll(existing);
         return out;
+    }
+
+    /** A first line that renders as nothing (plain text empty), as {@code EnchantLore.applied} reads it. */
+    private static boolean opensWithBlank(List<Component> lore) {
+        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(lore.get(0)).isEmpty();
     }
 
     /** A display item: a material, a name, and lore. No behaviour, no PDC, nothing to carry. */
