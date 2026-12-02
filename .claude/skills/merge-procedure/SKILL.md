@@ -38,6 +38,37 @@ fix comes after the report, never instead of it.
 > decision the seat never saw, and a run that continues past its own STOP is the shape that, the same night, let a
 > filtered chain attempt a squash after one.
 
+## THE SQUASH SUBJECT IS BUILT INSIDE THE REPO, PRINTED, AND REFUSED WHEN IT SAYS NOTHING (the seat's ruling, 2026-12-02)
+
+**Build the subject with the working directory INSIDE this repo, print it, and STOP on any of three shapes: empty, only
+`(#N)`, or containing `(NOT RUN)`.** A subject given explicitly (because the PR title carries `(NOT RUN)` or is not the
+squash's account) passes through the same check.
+
+```bash
+subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run from the repo root.
+  local n="$1" s="${2:-$(gh pr view "$1" --json title --jq .title) (#$1)}"
+  printf 'SUBJECT #%s: [%s]\n' "$n" "$s"
+  case "$s" in
+    ''|' '*'(#'"$n"')'|'(#'"$n"')') echo "STOP: empty subject for #$n"; return 1 ;;
+    *'(NOT RUN)'*) echo "STOP: subject for #$n says (NOT RUN)"; return 1 ;;
+  esac
+  [ "$(printf '%s' "$s" | sed 's/ *(#[0-9]*)$//' | tr -d ' ')" = "" ] && { echo "STOP: subject for #$n is only (#N)"; return 1; }
+  return 0
+}
+```
+
+- **Its control, run before the first squash of a session:** `subject_for 396 ' (#396)'`, `subject_for 396 '(#396)'`
+  and `subject_for 400 'Gate rows (NOT RUN) (#400)'` each print `STOP`; `subject_for 396` run from OUTSIDE the repo
+  (the #396 shape: the title call fails) prints `SUBJECT #396: [ (#396)]` and `STOP`; a real title passes and prints
+  it. **A control whose STOP cases do not print `STOP` is a STOP.** (An explicit `''` is not a case: it falls back to
+  the title.) *Run 2026-12-02 when this was written: all four STOPs printed, the real title passed.*
+- **The printed `SUBJECT` line goes in the report**, beside the checks line, before `gh pr merge` runs.
+
+> **WHY, 2026-12-02, THE MERGE OF #394 TO #400 (`GATE-tools.md`'s merge record).** The subject for #396 was built by
+> `gh pr view --json title` run from the scratchpad, which is not a git repo: the call failed, and the subject handed to
+> `gh pr merge` was ` (#396)`. GitHub landed the branch commit's own subject instead. The STOP was right and nothing was
+> redone; this check was used for #397 to #400.
+
 ## Squash-merge bodies — the squash outlives everything it was made from
 
 A squash body is the only durable account of a branch. The commits are gone, and once the branch is
