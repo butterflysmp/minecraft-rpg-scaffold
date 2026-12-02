@@ -1,0 +1,29 @@
+# Netherite tools (the seat's brief of 2026-12-02; Ben: "3. yes").
+#
+# In iron.yml's form, as the other tiers, with one difference: NO craft_result. A netherite tool is made at
+# the smithing table from the minted diamond one (content/smithing.yml), as the Netherite Sword is from the
+# Diamond Sword, by the same upgrade code; there is no crafting recipe to claim.
+#
+# RARITY, BEN ("1. yes"): UNCOMMON, as diamond and as the Netherite Sword. No stat key, no flavor.
+
+tools:
+
+  netherite_pickaxe:
+    kind: pickaxe
+    display_name: "Netherite Pickaxe"
+    rarity: uncommon
+
+  netherite_axe:
+    kind: axe
+    display_name: "Netherite Axe"
+    rarity: uncommon
+
+  netherite_shovel:
+    kind: shovel
+    display_name: "Netherite Shovel"
+    rarity: uncommon
+
+  netherite_hoe:
+    kind: hoe
+    display_name: "Netherite Hoe"
+    rarity: uncommon

@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * NETHERITE AT THE SMITHING TABLE (PLAN-weapon-tiers.md 1.2, Ben's answer 4: "Yes"; the seat's brief, part g). The pure
- * mapping "base weapon id + template + addition -> the upgrade's weapon id, or refuse", from {@code content/smithing.yml}.
+ * mapping "base gear id + template + addition -> the upgrade's gear id, or refuse", from {@code content/smithing.yml}.
  *
  * <ul>
  *   <li><b>UPGRADE:</b> a minted base with a declared rule. The Paper side mints the upgrade and carries the base's
@@ -38,7 +38,7 @@ public final class SmithingUpgrades {
     /** What the smithing table does with these inputs. */
     public enum Kind { UPGRADE, REFUSE, NOT_OURS }
 
-    /** The decision; {@code result} is the upgrade's weapon id for UPGRADE, else null. */
+    /** The decision; {@code result} is the upgrade's gear id (a weapon's or a tool's) for UPGRADE, else null. */
     public record Decision(Kind kind, String result) {}
 
     private final Map<String, Upgrade> byKey = new LinkedHashMap<>();
@@ -59,15 +59,27 @@ public final class SmithingUpgrades {
     }
 
     /**
-     * @param baseWeaponId the base item's weapon id, or null for an unminted item
+     * @param baseGearId the base item's gear id (a minted weapon's or tool's), or null for any other item
      * @param template     the template slot's material token, or null if empty
      * @param addition     the addition slot's material token, or null if empty
      */
-    public Decision decide(String baseWeaponId, String template, String addition) {
-        if (baseWeaponId == null) return new Decision(Kind.NOT_OURS, null);
+    public Decision decide(String baseGearId, String template, String addition) {
+        if (baseGearId == null) return new Decision(Kind.NOT_OURS, null);
         if (template == null || addition == null) return new Decision(Kind.REFUSE, null);
-        Upgrade u = byKey.get(key(baseWeaponId, CraftResultToken.token(template), CraftResultToken.token(addition)));
+        Upgrade u = byKey.get(key(baseGearId, CraftResultToken.token(template), CraftResultToken.token(addition)));
         return u == null ? new Decision(Kind.REFUSE, null) : new Decision(Kind.UPGRADE, u.result());
+    }
+
+    /**
+     * Whether some declared upgrade uses this template (normalised as {@link #decide}'s). RULING A (the seat's addendum 1 to
+     * the tools brief, 2026-12-02): armor joins the table, and armor alone has a vanilla smithing use besides the upgrade, a
+     * trim. The Paper side asks a minted armor piece's id only at a template the table declares, so a trim stays vanilla's.
+     * False for an empty slot and for an empty table.
+     */
+    public boolean declaresTemplate(String template) {
+        if (template == null) return false;
+        String t = CraftResultToken.token(template);
+        return byKey.values().stream().anyMatch(u -> u.template().equals(t));
     }
 
     /** Every declared upgrade, in content order. */

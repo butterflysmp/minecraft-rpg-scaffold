@@ -58,7 +58,7 @@ class ArrivalSourceTest {
         int set = c.indexOf("player.getInventory().setItem(slot, minted);");
         assertTrue(recheck > 0 && convert > recheck && set > convert, c);
         String m = body(code("weapon/ArrivalConverter.java"),
-                "public static ItemStack convert(ItemStack plain, WeaponDefinition weapon, Player player, AdapterContext adapters)");
+                "public static ItemStack convert(ItemStack plain, GearDefinition weapon, Player player, AdapterContext adapters)");   // RULING P, 2026-12-02: any upgrade result
         int mint = m.indexOf("ItemStack minted = GearItems.mint(weapon, adapters);");
         int wear = m.indexOf("GearItems.carryWear(old, meta, minted.getType())");
         int roll = m.indexOf("EnchantRollItems.rollOnAcquire(minted, weapon, adapters);");
@@ -81,7 +81,7 @@ class ArrivalSourceTest {
     @Test
     void theClaimsAreBuiltAndBound() throws IOException {
         String p = code("RpgPlugin.java");
-        assertTrue(p.contains("ArrivalClaims.build(weapons.all(), craftResults, smithing,"));
+        assertTrue(p.contains("ArrivalClaims.build(allGear, craftResults, smithing,"));   // RULING P, 2026-12-02: every kind's upgrade result (was weapons.all())
         int bind = p.indexOf("listeners.bindArrivals(arrivals);");
         int reg = p.indexOf("getServer().getPluginManager().registerEvents(listeners, this);");
         assertTrue(bind > 0 && reg > bind);

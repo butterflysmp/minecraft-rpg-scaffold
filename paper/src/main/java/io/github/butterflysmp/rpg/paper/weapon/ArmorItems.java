@@ -127,6 +127,21 @@ public final class ArmorItems {
     }
 
     /**
+     * NETHERITE AT THE SMITHING TABLE, FOR AN ARMOR PIECE (RULING A, the seat's addendum 1 to the tools brief, 2026-12-02).
+     * {@link WeaponItems#upgrade}'s shape, by the seat's ruling of ONE mechanism: the base re-minted AS the upgrade (the carry
+     * is {@code GearItems.carryInstanceData}: wear clamped to the new material, enchants and the rolled mark as raw bytes,
+     * the gear score), then the id restamped to the upgrade's, since the carry copied the base's. Name and lore are the
+     * upgrade's. NOT carried, because the carry never carried them: an armor TRIM (a vanilla component; the fresh mint has
+     * none) and a leather piece's dye (no leather piece has an upgrade row).
+     */
+    public static ItemStack upgrade(ItemStack base, ArmorDefinition into, AdapterContext adapters) {
+        ItemStack fresh = remint(base, into, adapters);
+        fresh.editMeta(meta -> meta.getPersistentDataContainer().set(adapters.keys().armorId,
+                org.bukkit.persistence.PersistentDataType.STRING, into.id()));
+        return fresh;
+    }
+
+    /**
      * Write this item's whole lore: current content, plus the enchant block THIS ITEM's own state
      * calls for. Rebuilds rather than appends, so no edit path can double the block.
      *

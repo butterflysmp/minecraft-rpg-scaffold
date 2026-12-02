@@ -78,6 +78,7 @@ import io.github.butterflysmp.rpg.paper.weapon.WeaponDurability;
 import io.github.butterflysmp.rpg.paper.weapon.ShieldBlock;
 import io.github.butterflysmp.rpg.paper.weapon.ShieldDurability;
 import io.github.butterflysmp.rpg.paper.weapon.ShieldItems;
+import io.github.butterflysmp.rpg.paper.weapon.ToolItems;
 import io.github.butterflysmp.rpg.paper.weapon.WeaponItems;
 import io.github.butterflysmp.rpg.paper.weapon.GearRefresher;
 import net.kyori.adventure.text.Component;
@@ -283,7 +284,7 @@ public final class RpgListeners implements Listener {
     /** Which store hit was the void's, for the selftest's HURT line ({@code cause=void}). */
     private io.github.butterflysmp.rpg.paper.health.VoidHits voidHits = new io.github.butterflysmp.rpg.paper.health.VoidHits();
 
-    /** The smithing table's upgrades of minted weapons ({@code content/smithing.yml}; the seat's brief, part g). */
+    /** The smithing table's upgrades of minted weapons and tools ({@code content/smithing.yml}; the seat's brief, part g). */
     private io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing =
             new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of());
 
@@ -373,7 +374,7 @@ public final class RpgListeners implements Listener {
         if (again.kind() != io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.Kind.MINT || !weaponId.equals(again.weaponId())) {
             return;
         }
-        weapons.find(weaponId).ifPresent(weapon -> {
+        gearOf(weaponId).ifPresent(weapon -> {   // RULING P: any upgrade result, not only a weapon
             int wear = current.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : 0;
             int vanillaEnchants = current.getEnchantments().size();
             ItemStack minted = io.github.butterflysmp.rpg.paper.weapon.ArrivalConverter.convert(current, weapon, player, adapters);
@@ -384,6 +385,15 @@ public final class RpgListeners implements Listener {
                             adapters.keys().gearScore, org.bukkit.persistence.PersistentDataType.INTEGER)
                     + " via=" + via);
         });
+    }
+
+    /**
+     * The gear an arrival claim names (RULING P, the seat's addendum 1 to the tools brief, 2026-12-02): a weapon, a tool or
+     * an armor piece, by its id; the claims never name a shield or an accessory.
+     */
+    private java.util.Optional<io.github.butterflysmp.rpg.core.weapon.GearDefinition> gearOf(String id) {
+        return weapons.find(id).<io.github.butterflysmp.rpg.core.weapon.GearDefinition>map(w -> w)
+                .or(() -> tools.find(id)).or(() -> armor.find(id));
     }
 
     /** THE BACKSTOP: on join, every plain claimed item already in his inventory converts (part h: "converts on join"). */
@@ -400,7 +410,7 @@ public final class RpgListeners implements Listener {
         }
     }
 
-    /** Binds the smithing upgrades. Until bound, every minted weapon is refused at the table (never silently lost). */
+    /** Binds the smithing upgrades. Until bound, every minted weapon and tool is refused at the table (never silently lost). */
     public void bindSmithing(io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades upgrades) {
         this.smithing = java.util.Objects.requireNonNull(upgrades);
     }
@@ -410,6 +420,32 @@ public final class RpgListeners implements Listener {
         if (item == null || !item.hasItemMeta()) return null;
         return item.getItemMeta().getPersistentDataContainer().get(adapters.keys().weaponId,
                 org.bukkit.persistence.PersistentDataType.STRING);
+    }
+
+    /**
+     * The id a smithing upgrade is declared by (the seat's brief of 2026-12-02, T3, and its addendum's RULING A: one
+     * mechanism for weapons, tools and armor): a minted weapon's, else a minted tool's, else a minted ARMOR piece's, but the
+     * armor piece's only at a template the table declares ({@code SmithingUpgrades.declaresTemplate}), because armor alone
+     * has a vanilla use besides the upgrade: a trim stays vanilla's. Null for any other item. Shields and accessories are not
+     * asked.
+     */
+    private String smithableIdOf(ItemStack item, String template) {
+        String weapon = weaponIdOf(item);
+        if (weapon != null) return weapon;
+        String tool = ToolItems.toolId(item, adapters.keys()).orElse(null);
+        if (tool != null) return tool;
+        return smithing.declaresTemplate(template)
+                ? io.github.butterflysmp.rpg.paper.weapon.ArmorItems.armorId(item, adapters.keys()).orElse(null) : null;
+    }
+
+    /** The upgrade's result, minted from the base by its own kind's upgrade; null (no result) if the id names none. */
+    private ItemStack upgradeOf(ItemStack base, String resultId) {
+        var weapon = weapons.find(resultId);
+        if (weapon.isPresent()) return WeaponItems.upgrade(base, weapon.get(), adapters);
+        var tool = tools.find(resultId);
+        if (tool.isPresent()) return ToolItems.upgrade(base, tool.get(), adapters);
+        return armor.find(resultId)
+                .map(piece -> io.github.butterflysmp.rpg.paper.weapon.ArmorItems.upgrade(base, piece, adapters)).orElse(null);
     }
 
     private static String materialTokenOf(ItemStack item) {
@@ -422,7 +458,7 @@ public final class RpgListeners implements Listener {
      * exposes {@code getInputTemplate}, {@code getInputEquipment} and {@code getInputMineral}. Core decides:
      * <ul>
      *   <li>UPGRADE: the result is the base re-minted as the upgrade, carrying enchants, wear (clamped) and gear score;</li>
-     *   <li>REFUSE: a minted weapon with no declared upgrade has NO result, so nothing can be taken and no ingot is
+     *   <li>REFUSE: a minted weapon or tool with no declared upgrade has NO result, so nothing can be taken and no ingot is
      *       spent (the survey's 2e: it used to lose its identity silently);</li>
      *   <li>NOT_OURS: a plain item, left to vanilla.</li>
      * </ul>
@@ -431,13 +467,13 @@ public final class RpgListeners implements Listener {
     public void onPrepareSmithing(org.bukkit.event.inventory.PrepareSmithingEvent event) {
         org.bukkit.inventory.SmithingInventory inv = event.getInventory();
         ItemStack base = inv.getInputEquipment();
-        io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades.Decision decision = smithing.decide(weaponIdOf(base),
-                materialTokenOf(inv.getInputTemplate()), materialTokenOf(inv.getInputMineral()));
+        String template = materialTokenOf(inv.getInputTemplate());
+        io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades.Decision decision = smithing.decide(smithableIdOf(base, template),
+                template, materialTokenOf(inv.getInputMineral()));
         switch (decision.kind()) {
             case NOT_OURS -> { }
             case REFUSE -> event.setResult(null);
-            case UPGRADE -> event.setResult(weapons.find(decision.result())
-                    .map(into -> WeaponItems.upgrade(base, into, adapters)).orElse(null));
+            case UPGRADE -> event.setResult(upgradeOf(base, decision.result()));
         }
     }
 
@@ -445,8 +481,9 @@ public final class RpgListeners implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSmithItem(org.bukkit.event.inventory.SmithItemEvent event) {
         ItemStack result = event.getInventory().getResult();
-        String from = weaponIdOf(event.getInventory().getInputEquipment());
-        String to = weaponIdOf(result);
+        String template = materialTokenOf(event.getInventory().getInputTemplate());
+        String from = smithableIdOf(event.getInventory().getInputEquipment(), template);
+        String to = smithableIdOf(result, template);
         if (from == null || to == null) return;
         var pdc = result.getItemMeta().getPersistentDataContainer();
         int wear = result.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : -1;

@@ -372,10 +372,12 @@ public final class RpgPlugin extends JavaPlugin {
         // which the void stays the server's own.
         this.worldDamage = new io.github.butterflysmp.rpg.paper.content.WorldDamageLoader(getLogger())
                 .load(new File(contentDir, "world_damage.yml"));
-        // The smithing table's upgrades of minted weapons (the seat's brief, part g). One Loaded line, or a Refusing line
-        // per bad row; a minted weapon with no upgrade is refused at the table rather than silently lost.
+        // The smithing table's upgrades of minted weapons, tools and armor (the seat's brief, part g; tools and armor 2026-12-02). One Loaded line, or a Refusing line
+        // per bad row; a minted weapon or tool with no upgrade is refused at the table rather than silently lost.
         this.smithing = new io.github.butterflysmp.rpg.paper.content.SmithingLoader(getLogger(),
-                id -> weapons.find(id).isPresent(), name -> Material.matchMaterial(name) != null)
+                id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(),
+                id -> armor.find(id).map(a -> a.slot().name().toLowerCase(java.util.Locale.ROOT)),
+                name -> Material.matchMaterial(name) != null)
                 .load(new File(contentDir, "smithing.yml"));
         getLogger().info("Loaded " + abilities.size() + " abilities, "
                 + visuals.size() + " visuals, " + statuses.size() + " statuses, "
@@ -578,7 +580,7 @@ public final class RpgPlugin extends JavaPlugin {
         // CONVERT ON ARRIVAL (the seat's ruling, 2026-11-20): the materials weapons claim when a plain item reaches a
         // player, from the craft index (its contests applied) and the smithing upgrades' results (the netherite sword).
         // A material two weapons claim is refused by name and claims nothing.
-        this.arrivals = io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.build(weapons.all(), craftResults, smithing,
+        this.arrivals = io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.build(allGear, craftResults, smithing,
                 problem -> getLogger().warning(problem));
         getLogger().info(io.github.butterflysmp.rpg.paper.content.BootLines.convertOnArrival(arrivals));
 

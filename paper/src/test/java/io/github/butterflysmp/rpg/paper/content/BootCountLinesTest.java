@@ -52,16 +52,19 @@ class BootCountLinesTest {
     private static Boot boot() {
         Logger log = quiet();
         WeaponRegistry weapons = new WeaponLoader(log).loadAll(content("weapons"));
+        io.github.butterflysmp.rpg.core.weapon.ToolRegistry tools = new ToolLoader(log).loadAll(content("tools"));
+        io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor = new ArmorLoader(log).loadAll(content("armor"));
         RecipeRegistry recipes = new RecipeLoader(log).loadAll(content("recipes"));
-        SmithingUpgrades smithing = new SmithingLoader(log, id -> weapons.find(id).isPresent(), name -> true)
+        SmithingUpgrades smithing = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(),
+                SmithingToolsLoaderTest.armorSlots(armor), name -> true)
                 .load(content("smithing.yml"));
         List<GearDefinition> allGear = new ArrayList<>();
         allGear.addAll(weapons.all());
         allGear.addAll(new ShieldLoader(log).loadAll(content("shields")).all());
-        allGear.addAll(new ArmorLoader(log).loadAll(content("armor")).all());
-        allGear.addAll(new ToolLoader(log).loadAll(content("tools")).all());
+        allGear.addAll(armor.all());
+        allGear.addAll(tools.all());
         CraftResultIndex crafts = CraftResultIndex.build(allGear, recipes.all(), log::warning, definition -> false);
-        ArrivalClaims arrivals = ArrivalClaims.build(weapons.all(), crafts, smithing, log::warning);
+        ArrivalClaims arrivals = ArrivalClaims.build(allGear, crafts, smithing, log::warning);   // RULING P: as the plugin passes it
         return new Boot(allGear, crafts, arrivals);
     }
 
@@ -76,18 +79,26 @@ class BootCountLinesTest {
     @Test
     void mintOnCraftIsMeasured() {
         Boot boot = boot();
+        // 2026-12-02: + the four netherite tools, which claim no craft (the smithing table makes them): 89 gear definitions,
+        // indexed and claiming stay 62.
         // 2026-12-02: + the twenty crafted tools, each claiming its own material: 85 gear definitions, 62 indexed and claiming.
         // 2026-12-01: + mini_golem_seeds, 65 gear definitions; its recipe does not populate the material axis (BoltorRecipeTest),
         // so indexed and claiming stay 42.
         // 2026-12-01: + blaze_lantern, 64 gear definitions; it has NO recipe (Ben), so indexed and claiming stay 42.
-        assertEquals("Mint-on-craft: 62 indexed, 62 claiming, of 85 gear definitions",
+        assertEquals("Mint-on-craft: 62 indexed, 62 claiming, of 89 gear definitions",
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 
     @Test
     void convertOnArrivalIsMeasured() {
-        assertEquals("Convert-on-arrival: 9 materials {bow=bow, copper_sword=copper_sword, crossbow=crossbow, "
+        // 2026-12-02 (RULING P): every upgrade's RESULT claims arrival, so the four netherite tools and the four netherite
+        // armor pieces join the netherite sword: 17 (was 9). Counted over smithing.yml's rows in UpgradeResultsArriveAndRefreshTest.
+        assertEquals("Convert-on-arrival: 17 materials {bow=bow, copper_sword=copper_sword, crossbow=crossbow, "
                         + "diamond_sword=diamond_sword, golden_sword=golden_sword, iron_sword=iron_sword, "
+                        + "netherite_axe=netherite_axe, netherite_boots=netherite_boots, "
+                        + "netherite_chestplate=netherite_chestplate, netherite_helmet=netherite_helmet, "
+                        + "netherite_hoe=netherite_hoe, netherite_leggings=netherite_leggings, "
+                        + "netherite_pickaxe=netherite_pickaxe, netherite_shovel=netherite_shovel, "
                         + "netherite_sword=netherite_sword, stone_sword=stone_sword, wooden_sword=wooden_sword}",
                 BootLines.convertOnArrival(boot().arrivals()));
     }
