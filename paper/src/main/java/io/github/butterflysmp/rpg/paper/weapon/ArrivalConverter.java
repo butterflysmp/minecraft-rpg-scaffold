@@ -1,6 +1,6 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
-import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import org.bukkit.entity.Player;
@@ -24,8 +24,8 @@ public final class ArrivalConverter {
 
     private ArrivalConverter() {}
 
-    /** Mint {@code plain} as {@code weapon} for {@code player}. */
-    public static ItemStack convert(ItemStack plain, WeaponDefinition weapon, Player player, AdapterContext adapters) {
+    /** Mint {@code plain} as {@code weapon} for {@code player}: a weapon, or since RULING P (2026-12-02) any upgrade's result. */
+    public static ItemStack convert(ItemStack plain, GearDefinition weapon, Player player, AdapterContext adapters) {
         ItemStack minted = GearItems.mint(weapon, adapters);
         ItemMeta old = plain.getItemMeta();
         if (old != null) minted.editMeta(meta -> GearItems.carryWear(old, meta, minted.getType()));

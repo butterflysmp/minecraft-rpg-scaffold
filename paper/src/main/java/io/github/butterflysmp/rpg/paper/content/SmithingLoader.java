@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
- * {@code content/smithing.yml}: the upgrades the smithing table makes of minted weapons and tools (the seat's brief, part g; core's
+ * {@code content/smithing.yml}: the upgrades the smithing table makes of minted weapons, tools and armor (the seat's brief, part g; core's
  * {@link SmithingUpgrades}). One {@code Loaded smithing} line names every upgrade. A bad row gets a {@code Refusing smithing
  * upgrade <n>} line naming why, and the rest load. A minted weapon or tool with no upgrade is refused at the table, so a refused
  * row here costs a smith and never an item.
@@ -21,6 +21,7 @@ public final class SmithingLoader {
     private final Logger log;
     private final Predicate<String> weaponExists;
     private final Predicate<String> toolExists;
+    private final java.util.function.Function<String, java.util.Optional<String>> armorSlotOf;
     private final Predicate<String> materialExists;
 
     /** Weapons only: a row naming a tool is refused by name (as any id that is neither kind is). */
@@ -35,16 +36,29 @@ public final class SmithingLoader {
      */
     public SmithingLoader(Logger log, Predicate<String> weaponExists, Predicate<String> toolExists,
                           Predicate<String> materialExists) {
+        this(log, weaponExists, toolExists, id -> java.util.Optional.empty(), materialExists);
+    }
+
+    /**
+     * RULING A (the seat's addendum 1 to the tools brief, 2026-12-02): ARMOR JOINS THE ONE MECHANISM. {@code armorSlotOf}
+     * names an armor piece's slot (empty for an id that is not armor); a base and its result must be the same kind, and for
+     * armor the same slot, since the result is minted from the base's item.
+     */
+    public SmithingLoader(Logger log, Predicate<String> weaponExists, Predicate<String> toolExists,
+                          java.util.function.Function<String, java.util.Optional<String>> armorSlotOf,
+                          Predicate<String> materialExists) {
         this.log = log;
         this.weaponExists = weaponExists;
         this.toolExists = toolExists;
+        this.armorSlotOf = armorSlotOf;
         this.materialExists = materialExists;
     }
 
-    /** "weapon", "tool", or null for an id that is neither. Weapon first, as the table asks. */
+    /** "a weapon", "a tool", "an armor piece (slot)", or null for an id that is none of them. Weapon first, as the table asks. */
     private String kindOf(String id) {
-        if (weaponExists.test(id)) return "weapon";
-        return toolExists.test(id) ? "tool" : null;
+        if (weaponExists.test(id)) return "a weapon";
+        if (toolExists.test(id)) return "a tool";
+        return armorSlotOf.apply(id).map(slot -> "an armor piece (" + slot + ")").orElse(null);
     }
 
     public SmithingUpgrades load(File file) {
@@ -66,11 +80,11 @@ public final class SmithingLoader {
             if (base == null || template == null || addition == null || result == null) {
                 why = "it needs base, template, addition and result";
             } else if (kindOf(base) == null) {
-                why = "base '" + base + "' is not a weapon or a tool";
+                why = "base '" + base + "' is not a weapon, a tool or an armor piece";
             } else if (kindOf(result) == null) {
-                why = "result '" + result + "' is not a weapon or a tool";
+                why = "result '" + result + "' is not a weapon, a tool or an armor piece";
             } else if (!kindOf(base).equals(kindOf(result))) {
-                why = "base '" + base + "' is a " + kindOf(base) + " but result '" + result + "' is a " + kindOf(result);
+                why = "base '" + base + "' is " + kindOf(base) + " but result '" + result + "' is " + kindOf(result);
             } else if (!materialExists.test(template)) {
                 why = "template '" + template + "' is not a material";
             } else if (!materialExists.test(addition)) {

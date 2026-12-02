@@ -21,8 +21,13 @@ import java.util.function.Consumer;
  *       {@code Refusing arrival claim '<m>'}.</li>
  * </ul>
  *
- * <p>Only weapons claim on arrival. A shield's, armour piece's or tool's {@code craft_result} still mints on craft only;
- * part h is the swords'.
+ * <p>Only WEAPONS claim by {@code craft_result} on arrival. A shield's, armour piece's or tool's {@code craft_result} still
+ * mints on craft only; part h is the swords'.
+ *
+ * <p><b>RULING P (the seat's addendum 1 to the tools brief, 2026-12-02): AN UPGRADE'S RESULT CLAIMS ARRIVAL FOR EVERY KIND
+ * OF GEAR</b>, as the Netherite Sword's did. One rule: a plain netherite pickaxe or chestplate converts by the path the plain
+ * netherite sword takes. The decision's {@code weaponId} is the GEAR id it names (the component's name predates tools and
+ * armor).
  */
 public final class ArrivalClaims {
 
@@ -39,23 +44,23 @@ public final class ArrivalClaims {
     }
 
     /**
-     * @param weapons   every weapon definition
+     * @param gear      every gear definition; only the WEAPONS among them claim by {@code craft_result}
      * @param crafts    the craft index (its contests and refusals already applied)
-     * @param upgrades  the smithing upgrades; each result weapon claims its own material
+     * @param upgrades  the smithing upgrades; each result, of ANY kind, claims its own material (RULING P)
      * @param onProblem called once per contested material, naming it
      */
-    public static ArrivalClaims build(Collection<WeaponDefinition> weapons, CraftResultIndex crafts,
+    public static ArrivalClaims build(Collection<? extends GearDefinition> gear, CraftResultIndex crafts,
                                       SmithingUpgrades upgrades, Consumer<String> onProblem) {
         Map<String, List<String>> claimants = new LinkedHashMap<>();
-        for (WeaponDefinition w : weapons) {
-            if (w.craftResult().isEmpty()) continue;
+        for (GearDefinition g0 : gear) {
+            if (!(g0 instanceof WeaponDefinition w) || w.craftResult().isEmpty()) continue;
             String material = w.craftResult().get();
             crafts.forResult(material).filter(g -> g.id().equals(w.id()))
                     .ifPresent(g -> add(claimants, material, w.id()));
         }
         for (SmithingUpgrades.Upgrade u : upgrades.all()) {
-            for (WeaponDefinition w : weapons) {
-                if (w.id().equals(u.result())) add(claimants, CraftResultToken.token(w.material()), w.id());
+            for (GearDefinition g : gear) {
+                if (g.id().equals(u.result())) add(claimants, CraftResultToken.token(g.material()), g.id());
             }
         }
         Map<String, String> resolved = new LinkedHashMap<>();
@@ -63,7 +68,7 @@ public final class ArrivalClaims {
             if (e.getValue().size() == 1) {
                 resolved.put(e.getKey(), e.getValue().get(0));
             } else {
-                onProblem.accept("Refusing arrival claim '" + e.getKey() + "': weapons " + e.getValue()
+                onProblem.accept("Refusing arrival claim '" + e.getKey() + "': gear " + e.getValue()
                         + " all claim it, so neither is minted on arrival.");
             }
         }

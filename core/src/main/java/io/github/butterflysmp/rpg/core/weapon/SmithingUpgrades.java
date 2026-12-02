@@ -70,6 +70,18 @@ public final class SmithingUpgrades {
         return u == null ? new Decision(Kind.REFUSE, null) : new Decision(Kind.UPGRADE, u.result());
     }
 
+    /**
+     * Whether some declared upgrade uses this template (normalised as {@link #decide}'s). RULING A (the seat's addendum 1 to
+     * the tools brief, 2026-12-02): armor joins the table, and armor alone has a vanilla smithing use besides the upgrade, a
+     * trim. The Paper side asks a minted armor piece's id only at a template the table declares, so a trim stays vanilla's.
+     * False for an empty slot and for an empty table.
+     */
+    public boolean declaresTemplate(String template) {
+        if (template == null) return false;
+        String t = CraftResultToken.token(template);
+        return byKey.values().stream().anyMatch(u -> u.template().equals(t));
+    }
+
     /** Every declared upgrade, in content order. */
     public List<Upgrade> all() {
         return List.copyOf(byKey.values());

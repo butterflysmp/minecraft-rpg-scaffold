@@ -42,7 +42,10 @@ class SmithingSourceTest {
         // 2026-12-02 (T3, one mechanism for weapons and tools): the base is asked by smithableIdOf (a weapon's id first,
         // then a tool's) and the result minted by upgradeOf, whose weapon arm is WeaponItems.upgrade as before; both
         // halves are pinned in SmithingToolsSourceTest. Until then this read weaponIdOf(base) and the upgrade inline.
-        assertTrue(h.contains("smithing.decide(smithableIdOf(base),\n                materialTokenOf(inv.getInputTemplate()),"
+        // 2026-12-02 (RULING A): the template is read once and passed to smithableIdOf, which asks armor only at a template
+        // the table declares; the decision's three inputs are the same three.
+        assertTrue(h.contains("String template = materialTokenOf(inv.getInputTemplate());"), h);
+        assertTrue(h.contains("smithing.decide(smithableIdOf(base, template),\n                template,"
                 + " materialTokenOf(inv.getInputMineral()));"), h);
         assertTrue(h.contains("case NOT_OURS -> { }"), h);
         assertTrue(h.contains("case REFUSE -> event.setResult(null);"), h);

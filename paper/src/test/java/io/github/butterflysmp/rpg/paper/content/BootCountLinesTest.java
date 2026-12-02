@@ -53,16 +53,18 @@ class BootCountLinesTest {
         Logger log = quiet();
         WeaponRegistry weapons = new WeaponLoader(log).loadAll(content("weapons"));
         io.github.butterflysmp.rpg.core.weapon.ToolRegistry tools = new ToolLoader(log).loadAll(content("tools"));
+        io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor = new ArmorLoader(log).loadAll(content("armor"));
         RecipeRegistry recipes = new RecipeLoader(log).loadAll(content("recipes"));
-        SmithingUpgrades smithing = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(), name -> true)
+        SmithingUpgrades smithing = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(),
+                SmithingToolsLoaderTest.armorSlots(armor), name -> true)
                 .load(content("smithing.yml"));
         List<GearDefinition> allGear = new ArrayList<>();
         allGear.addAll(weapons.all());
         allGear.addAll(new ShieldLoader(log).loadAll(content("shields")).all());
-        allGear.addAll(new ArmorLoader(log).loadAll(content("armor")).all());
+        allGear.addAll(armor.all());
         allGear.addAll(tools.all());
         CraftResultIndex crafts = CraftResultIndex.build(allGear, recipes.all(), log::warning, definition -> false);
-        ArrivalClaims arrivals = ArrivalClaims.build(weapons.all(), crafts, smithing, log::warning);
+        ArrivalClaims arrivals = ArrivalClaims.build(allGear, crafts, smithing, log::warning);   // RULING P: as the plugin passes it
         return new Boot(allGear, crafts, arrivals);
     }
 
@@ -89,8 +91,14 @@ class BootCountLinesTest {
 
     @Test
     void convertOnArrivalIsMeasured() {
-        assertEquals("Convert-on-arrival: 9 materials {bow=bow, copper_sword=copper_sword, crossbow=crossbow, "
+        // 2026-12-02 (RULING P): every upgrade's RESULT claims arrival, so the four netherite tools and the four netherite
+        // armor pieces join the netherite sword: 17 (was 9). Counted over smithing.yml's rows in UpgradeResultsArriveAndRefreshTest.
+        assertEquals("Convert-on-arrival: 17 materials {bow=bow, copper_sword=copper_sword, crossbow=crossbow, "
                         + "diamond_sword=diamond_sword, golden_sword=golden_sword, iron_sword=iron_sword, "
+                        + "netherite_axe=netherite_axe, netherite_boots=netherite_boots, "
+                        + "netherite_chestplate=netherite_chestplate, netherite_helmet=netherite_helmet, "
+                        + "netherite_hoe=netherite_hoe, netherite_leggings=netherite_leggings, "
+                        + "netherite_pickaxe=netherite_pickaxe, netherite_shovel=netherite_shovel, "
                         + "netherite_sword=netherite_sword, stone_sword=stone_sword, wooden_sword=wooden_sword}",
                 BootLines.convertOnArrival(boot().arrivals()));
     }

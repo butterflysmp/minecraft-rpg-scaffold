@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.content;
 
+import io.github.butterflysmp.rpg.core.weapon.ArmorRegistry;
 import io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades;
 import io.github.butterflysmp.rpg.core.weapon.ToolRegistry;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
@@ -14,7 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -23,10 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * T3 (the seat's brief of 2026-12-02; Ben: "3. yes"): NETHERITE TOOLS AT THE SMITHING TABLE, by the ONE upgrade mechanism
- * the Netherite Sword uses (RULING: not a second copy). The loader now takes a row whose base and result are both tools
- * as it takes one whose base and result are both weapons; a row mixing the two kinds is refused by name, since its result
- * would be minted from the other kind's item.
+ * T3 (the seat's brief of 2026-12-02; Ben: "3. yes") and RULING A (its addendum 1): NETHERITE TOOLS AND ARMOR AT THE
+ * SMITHING TABLE, by the ONE upgrade mechanism the Netherite Sword uses. A row's base and result must be the same kind, and
+ * for armor the same slot, since the result is minted from the base's item; any other row is refused by name.
  */
 class SmithingToolsLoaderTest {
 
@@ -56,37 +60,45 @@ class SmithingToolsLoaderTest {
 
     private String text() { return String.join("\n", lines); }
 
-    /** The shipped file, against the shipped registries: the sword's row first and unchanged, then the four tool rows. */
+    /** The shipped armor registry's slot lookup, as RpgPlugin passes it. */
+    static Function<String, Optional<String>> armorSlots(ArmorRegistry armor) {
+        return id -> armor.find(id).map(a -> a.slot().name().toLowerCase(Locale.ROOT));
+    }
+
+    /** The shipped file, against the shipped registries: the sword's row first and unchanged, then the tools, then armor. */
     @Test
-    void theShippedFileDeclaresTheSwordAndTheFourTools() {
+    void theShippedFileDeclaresTheSwordTheFourToolsAndTheFourArmorPieces() {
         Logger quiet = Logger.getAnonymousLogger();
         quiet.setUseParentHandlers(false);
         WeaponRegistry weapons = new WeaponLoader(quiet).loadAll(content("weapons"));
         ToolRegistry tools = new ToolLoader(quiet).loadAll(content("tools"));
+        ArmorRegistry armor = new ArmorLoader(quiet).loadAll(content("armor"));
         SmithingUpgrades u = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(),
-                name -> true).load(content("smithing.yml"));
-        assertEquals(List.of(
-                new SmithingUpgrades.Upgrade("diamond_sword", T, I, "netherite_sword"),
-                new SmithingUpgrades.Upgrade("diamond_pickaxe", T, I, "netherite_pickaxe"),
-                new SmithingUpgrades.Upgrade("diamond_axe", T, I, "netherite_axe"),
-                new SmithingUpgrades.Upgrade("diamond_shovel", T, I, "netherite_shovel"),
-                new SmithingUpgrades.Upgrade("diamond_hoe", T, I, "netherite_hoe")), u.all());
-        assertEquals(List.of("INFO Loaded smithing: 5 upgrades [diamond_sword + " + T + " + " + I + " -> netherite_sword, "
-                + "diamond_pickaxe + " + T + " + " + I + " -> netherite_pickaxe, "
-                + "diamond_axe + " + T + " + " + I + " -> netherite_axe, "
-                + "diamond_shovel + " + T + " + " + I + " -> netherite_shovel, "
-                + "diamond_hoe + " + T + " + " + I + " -> netherite_hoe]"), lines, "no Refusing line");
+                armorSlots(armor), name -> true).load(content("smithing.yml"));
+        List<String> results = List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots");
+        List<SmithingUpgrades.Upgrade> expected = new ArrayList<>();
+        StringBuilder named = new StringBuilder();
+        for (String r : results) {
+            expected.add(new SmithingUpgrades.Upgrade("diamond_" + r, T, I, "netherite_" + r));
+            if (!named.isEmpty()) named.append(", ");
+            named.append("diamond_").append(r).append(" + ").append(T).append(" + ").append(I).append(" -> netherite_").append(r);
+        }
+        assertEquals(expected, u.all());
+        assertEquals(List.of("INFO Loaded smithing: 9 upgrades [" + named + "]"), lines, "no Refusing line");
     }
 
     private SmithingUpgrades load(String yaml) throws IOException {
         Path file = dir.resolve("smithing.yml");
         Files.writeString(file, yaml, StandardCharsets.UTF_8);
+        Map<String, String> slots = Map.of("diamond_helmet", "head", "netherite_helmet", "head",
+                "diamond_chestplate", "chest", "netherite_chestplate", "chest");
         return new SmithingLoader(log, Set.of("diamond_sword", "netherite_sword")::contains,
-                Set.of("diamond_pickaxe", "netherite_pickaxe")::contains, Set.of(T, I)::contains).load(file.toFile());
+                Set.of("diamond_pickaxe", "netherite_pickaxe")::contains, id -> Optional.ofNullable(slots.get(id)),
+                Set.of(T, I)::contains).load(file.toFile());
     }
 
     @Test
-    void aRowMixingAWeaponAndAToolIsRefusedByName_andTheRestLoad() throws IOException {
+    void aRowMixingKindsOrArmorSlotsIsRefusedByName_andTheRestLoad() throws IOException {
         SmithingUpgrades u = load("""
                 upgrades:
                   - base: diamond_pickaxe
@@ -97,35 +109,54 @@ class SmithingToolsLoaderTest {
                     template: netherite_upgrade_smithing_template
                     addition: netherite_ingot
                     result: netherite_pickaxe
-                  - base: diamond_pickaxe
-                    template: netherite_upgrade_smithing_template
-                    addition: netherite_ingot
-                    result: netherite_pickaxe
-                """);
-        assertEquals(List.of(new SmithingUpgrades.Upgrade("diamond_pickaxe", T, I, "netherite_pickaxe")), u.all(), text());
-        assertTrue(text().contains("Refusing smithing upgrade 1: base 'diamond_pickaxe' is a tool but result 'netherite_sword'"
-                + " is a weapon"), text());
-        assertTrue(text().contains("Refusing smithing upgrade 2: base 'diamond_sword' is a weapon but result 'netherite_pickaxe'"
-                + " is a tool"), text());
-        // Mutation: drop the kind-agreement arm -> rows 1 and 2 load -> reddens.
-    }
-
-    @Test
-    void aRowNamingNeitherKindIsRefusedNamingBoth() throws IOException {
-        SmithingUpgrades u = load("""
-                upgrades:
                   - base: diamond_helmet
                     template: netherite_upgrade_smithing_template
                     addition: netherite_ingot
+                    result: netherite_chestplate
+                  - base: diamond_chestplate
+                    template: netherite_upgrade_smithing_template
+                    addition: netherite_ingot
                     result: netherite_pickaxe
                   - base: diamond_pickaxe
+                    template: netherite_upgrade_smithing_template
+                    addition: netherite_ingot
+                    result: netherite_pickaxe
+                  - base: diamond_helmet
                     template: netherite_upgrade_smithing_template
                     addition: netherite_ingot
                     result: netherite_helmet
                 """);
+        assertEquals(List.of(new SmithingUpgrades.Upgrade("diamond_pickaxe", T, I, "netherite_pickaxe"),
+                new SmithingUpgrades.Upgrade("diamond_helmet", T, I, "netherite_helmet")), u.all(), text());
+        assertTrue(text().contains("Refusing smithing upgrade 1: base 'diamond_pickaxe' is a tool but result 'netherite_sword'"
+                + " is a weapon"), text());
+        assertTrue(text().contains("Refusing smithing upgrade 2: base 'diamond_sword' is a weapon but result 'netherite_pickaxe'"
+                + " is a tool"), text());
+        assertTrue(text().contains("Refusing smithing upgrade 3: base 'diamond_helmet' is an armor piece (head) but result"
+                + " 'netherite_chestplate' is an armor piece (chest)"), text());
+        assertTrue(text().contains("Refusing smithing upgrade 4: base 'diamond_chestplate' is an armor piece (chest) but result"
+                + " 'netherite_pickaxe' is a tool"), text());
+        // Mutation: drop the kind-agreement arm -> rows 1 to 4 load -> reddens.
+        // Mutation: an armor piece's kind without its slot -> row 3 loads -> reddens.
+    }
+
+    @Test
+    void aRowNamingNoKindIsRefusedNamingAllThree() throws IOException {
+        SmithingUpgrades u = load("""
+                upgrades:
+                  - base: shield
+                    template: netherite_upgrade_smithing_template
+                    addition: netherite_ingot
+                    result: netherite_pickaxe
+                  - base: diamond_pickaxe
+                    template: netherite_upgrade_smithing_template
+                    addition: netherite_ingot
+                    result: netherite_shield
+                """);
         assertEquals(0, u.size(), text());
-        assertTrue(text().contains("Refusing smithing upgrade 1: base 'diamond_helmet' is not a weapon or a tool"), text());
-        assertTrue(text().contains("Refusing smithing upgrade 2: result 'netherite_helmet' is not a weapon or a tool"), text());
+        assertTrue(text().contains("Refusing smithing upgrade 1: base 'shield' is not a weapon, a tool or an armor piece"), text());
+        assertTrue(text().contains("Refusing smithing upgrade 2: result 'netherite_shield' is not a weapon, a tool or an armor"
+                + " piece"), text());
     }
 
     /** The three-argument form (weapons only) refuses a tool row by name rather than loading it as something else. */
@@ -142,6 +173,7 @@ class SmithingToolsLoaderTest {
         SmithingUpgrades u = new SmithingLoader(log, Set.of("diamond_sword")::contains, Set.of(T, I)::contains)
                 .load(file.toFile());
         assertEquals(0, u.size());
-        assertTrue(text().contains("Refusing smithing upgrade 1: base 'diamond_pickaxe' is not a weapon or a tool"), text());
+        assertTrue(text().contains("Refusing smithing upgrade 1: base 'diamond_pickaxe' is not a weapon, a tool or an armor piece"),
+                text());
     }
 }

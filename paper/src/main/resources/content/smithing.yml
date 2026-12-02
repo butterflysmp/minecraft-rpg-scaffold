@@ -1,4 +1,4 @@
-# THE SMITHING TABLE'S UPGRADES OF MINTED WEAPONS AND TOOLS (PLAN-weapon-tiers.md; the seat's brief, part g). Read by
+# THE SMITHING TABLE'S UPGRADES OF MINTED WEAPONS, TOOLS AND ARMOR (PLAN-weapon-tiers.md; the seat's brief, part g). Read by
 # SmithingLoader; one "Loaded smithing" line names every upgrade, and a bad row is refused by name.
 #
 # Ben, 2026-11-19 (PLAN-weapon-tiers.md 1.2, answer 4), asked whether netherite comes from a smithing-table upgrade of a
@@ -32,3 +32,23 @@ upgrades:
     template: netherite_upgrade_smithing_template
     addition: netherite_ingot
     result: netherite_hoe
+
+# THE ARMOR (the seat's addendum 1, RULING A, 2026-12-02): the same upgrade, by the same code, one row a slot. A
+# base and its result are the same kind and the same slot. The table asks a minted armor piece only at a template
+# declared here, so a trim stays vanilla's.
+  - base: diamond_helmet
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_helmet
+  - base: diamond_chestplate
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_chestplate
+  - base: diamond_leggings
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_leggings
+  - base: diamond_boots
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_boots
