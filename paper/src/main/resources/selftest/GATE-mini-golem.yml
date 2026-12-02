@@ -1,0 +1,425 @@
+# GATE-mini-golem (docs/gates/GATE-mini-golem.md): THE MINI GOLEM SEEDS (the seat's brief of 2026-12-01), the last gate
+# of the stack #387-#390, typed by Ben ALONE:
+#   /rpg selftest mini-golem
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF. ONE ASK (MG7, at the end). SAFETY 0.000: every mob is NoAI except a threat that must
+# target him, which keeps its AI with attack_damage 0 and movement_speed 0; no summon of his can hurt him.
+#
+# THE FRAME: every row begins at F, facing east. His golem is born 2 on his LEFT, level: F + (0, 0, -2); his Blaze at its
+# hover point F + (0, 1.5, -2). The gear score is 120 throughout (384 health, a melee of 60, a bolt of 30; no row reads a
+# value that equals its authored one). MG3 (a vanilla use on farmland) is NOT STAGED: no verb drives a right click on a
+# block (the .md, MG3).
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# TB3RR (GATE-blaze-lantern's notes, OWED): the Blink recharge as it really traces. TB3R's own steps to Blink III and its
+# first two triggers, at G = F + (20, 0); then nothing near him past B1 + 1200. ONE `COOLDOWN start key=accessory:blink`
+# (at B1), none at the second spend, none at the recharge; `BLINK recharge charges=2/3 tick=B1+1200`. No ask.
+TB3RR:
+  - cmd: "rpg playerxp set @s 10 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - saturation: "0"
+  - wait: 6
+  - hold: empty
+  - cmd: "rpg give blink_tome"
+  - wait: 2
+  - hold: blink_tome
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom blink_tome"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 25 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Blink I"
+  - wait: 2
+  - dump: menu
+  - cmd: "xp set @s 40 levels"
+  - cmd: "xp set @s 0 points"
+  - click: "Blink II"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: blink_tome
+  - dump: held
+  - cmd: "tp @s ~20 ~ ~"
+  - accessory: "equip 0"
+  - wait: 40
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq1","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tq1
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 130
+  - cmd: "kill @e[tag=tq1,distance=..48]"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~20 ~ ~"
+  - cmd: 'summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tq2","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}]}'
+  - mob_target: tq2
+  - wait: 8
+  - probe_invisibility: ""
+  - wait: 130
+  - cmd: "kill @e[tag=tq2,distance=..48]"
+  - return: ""
+  - wait: 2
+  - wait: 960
+  - probe_invisibility: ""
+  - accessory: "clear"
+  - wait: 6
+  - clear_state: ""
+
+# BL2R (OWED): the cap's notice in its REAL channel, a chat REPLY, red. At G, max_summons 1: the whistle's wolf alive, the
+# lantern REFUSED (no mana, no cooldown, the wolf alive, no blaze). The next row's clear_state removes the wolf.
+BL2R:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 120"
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - probe_summon: "8"
+  - hold: blaze_lantern
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - probe_summon: "8"
+
+# BL3RA (OWED, case a): the Blaze STANDING when its mob appears. Cast, 10 ticks, then b3a at (6, -2) (custom 1000, lives):
+# the burst at A, A + 4, A + 8, the next at A + 50, A in [S, S + 1]; every shot from the SCALED eye (S1).
+BL3RA:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 64
+  - probe_summon: "4"
+  - probe: "b3a 16"
+  - cmd: "kill @e[tag=b3a,distance=..48]"
+
+# BL3RB (OWED, case b): the mob ALREADY THERE when he casts. The first shot in the Blaze's first tick (U), the next on the
+# goal's parity: U + 4 or U + 5, then 4 later; the next burst at U + 50 or U + 51, on that same parity. Every shot from the
+# SCALED eye, the FIRST included (S1: the boot of 6c024c70 read the first from 204.03).
+BL3RB:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: 'summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 2
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 64
+  - probe_summon: "4"
+  - probe: "b3b 16"
+  - cmd: "kill @e[tag=b3b,distance=..48]"
+
+# BW1 (W1): the whistle at 20 s. Its tooltip reads "Cooldown: 20.0s"; a second use 20 ticks after the first is refused,
+# "On cooldown for 19.0s" (400 - 20 = 380 ticks), spending nothing.
+BW1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 120"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "rpg mana refill"
+  - wait: 18
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+
+# MG1: THE ITEM AND THE CAST. Pumpkin seeds, Common, Kinetic; a cast takes 45 mana and leaves ONE iron golem with
+# 320 x 120/100 = 384 health and scale 0.5; a second use 20 ticks later is refused (On cooldown for 19.0s), spending nothing.
+MG1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - wait: 9
+  - probe_summon: "4"
+  - cmd: "rpg mana refill"
+  - wait: 9
+  - probe_mana: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - probe_mana: ""
+  - probe_summon: "4"
+
+# MG2: THE RECIPE MINTS IT (the Boltor recipe gate's form). A carved pumpkin and four iron ingots: the Recipe Book offers the
+# Mini Golem Seeds; one click; the CRAFT minted line; held. The Crafting screens unlock at level 3.
+MG2:
+  - cmd: "rpg playerxp set @s 3 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 20
+  - hold: empty
+  - cmd: "give @s minecraft:carved_pumpkin 1"
+  - cmd: "give @s minecraft:iron_ingot 4"
+  - wait: 2
+  - probe_inventory: mini_golem_seeds
+  - cmd: "recipes"
+  - wait: 3
+  - dump: menu
+  - click: "Mini Golem Seeds"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - probe_inventory: mini_golem_seeds
+  - hold: mini_golem_seeds
+  - wait: 2
+  - dump: held
+
+# MG4: SCREEN. A threat 16 east (beyond 12 of him, inside the threat radius 20) targeting him: the golem walks to its
+# screening point, 6 east of him on the line toward the threat, and fires bolts of 30 (50 x 0.5 x 120/100), 60 apart; no
+# melee hit. The threat keeps its AI (it must target him) with attack 0 and speed 0.
+MG4:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - tell: "Watch: a small iron golem will stand between you and a zombie, then charge one that comes close."
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~16 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - mob_target: m4
+  - wait: 50
+  - probe_summon: "8"
+  - wait: 100
+  - probe: "m4 24"
+  - probe_summon: "8"
+  - cmd: "kill @e[tag=m4,distance=..48]"
+
+# MG5: CHARGE. A threat 8 east (inside 12 of him) targeting him: stance charge; melee hits of 60 (50 x 120/100), 20 apart;
+# each with its knock-up line, strength 0.400. The victim's height after a hit is REPORTED (probe_at), not binding.
+MG5:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~8 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - mob_target: m5
+  - wait: 60
+  - probe_at: m5
+  - wait: 4
+  - probe_at: m5
+  - wait: 56
+  - probe: "m5 16"
+  - probe_summon: "12"
+  - cmd: "kill @e[tag=m5,distance=..48]"
+
+# MG6: NEVER A MOB THAT NEITHER HURT NOR TARGETS HIM (BEN: "6. A"). A NoAI zombie 6 east, 3 south (inside 12 of him), for
+# 100 ticks: never a target, no bolt, no hit, no stance change.
+MG6:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 100
+  - probe_summon: "8"
+  - probe: "m6 16"
+  - cmd: "kill @e[tag=m6,distance=..48]"
+
+# MG8 (RULING D; Ben: "1. Yes, no item drops"): A SUMMON'S DEATH DROPS NOTHING. At G, the golem alive; a NoAI zombie with
+# attack_damage 80 hits it ONCE by selector (TH6cR's form): priced 400 >= its 384, so its customHP reaches 0 and it dies a
+# REAL vanilla death (MobDeathSystem), which runs the iron golem's loot table. NOT /kill: a KILL on a summon is cancelled
+# before any death (READ), so it would test nothing. The drops cleared and counted; no item and no orb within 12 of G.
+MG8:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}'
+  - wait: 2
+  - probe_summon: "8"
+  - cmd: "damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k8,limit=1]"
+  - wait: 10
+  - probe_summon: "8"
+  - probe_entities: "item 12"
+  - probe_entities: "experience_orb 12"
+  - cmd: "kill @e[tag=k8,distance=..48]"
+
+# MG7: HIS ORDER (BEN: "7. Yes"). A NoAI zombie of MG6's kind, 15 east (beyond 12; aim reaches 16): his left click on it makes it the
+# golem's directed target, stance charge, and a melee hit lands. Then THE ONE ASK.
+MG7:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~15 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 2
+  - aim: m7
+  - wait: 2
+  - reload: ""
+  - wait: 200
+  - probe_summon: "24"
+  - probe: "m7 24"
+  - cmd: "kill @e[tag=m7,distance=..48]"
+  - ask: "1 1200 Did a small Iron Golem stand between you and a zombie, then run in and knock one into the air?"

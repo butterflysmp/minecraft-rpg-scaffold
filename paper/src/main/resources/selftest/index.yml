@@ -213,3 +213,7 @@ gates:
 # summoner weapon) and the Clump's CU1 (#382). Typed after tomes-2 as /rpg selftest tomes-2+blaze-lantern.
 # docs/gates/GATE-blaze-lantern.md.
   - blaze-lantern
+# mini-golem (2026-12-01, feat/mini-golem-gate): the Mini Golem Seeds (the third summoner weapon), the whistle at 20 s,
+# and the owed re-reads of GATE-blaze-lantern and GATE-tomes-2 (TB3RR, BL2R, BL3RA, BL3RB). Typed alone. See
+# docs/gates/GATE-mini-golem.md.
+  - mini-golem
