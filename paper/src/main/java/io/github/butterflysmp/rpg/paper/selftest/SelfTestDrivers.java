@@ -1174,7 +1174,7 @@ final class SelfTestDrivers {
         String shown = result == null || result.isEmpty() ? "none" : result.getType() + " x" + result.getAmount()
                 + (result.getItemMeta() instanceof org.bukkit.inventory.meta.ArmorMeta armor && armor.hasTrim()
                 ? " trim=" + armor.getTrim().getMaterial().key().value() : "");
-        if (use.equals("netherite") && result != null && !result.isEmpty()) shown += offer(result);
+        if (use.equals("netherite") && result != null && !result.isEmpty()) shown += offer(result, input);
         p.closeInventory();
         run.log("VANILLA use=" + use + " input=" + inputName + " result=" + shown);
         return Optional.empty();
@@ -1182,17 +1182,29 @@ final class SelfTestDrivers {
 
     /**
      * The smithing table's OFFER, whole (GATE-tools TL3, TL4): {@code id=<weapon or tool id|none> wear=<damage>/<max>
-     * enchant_data=<the raw container|null> name=<styled> lore=[...]}. Read off the result slot, never off a taken item.
+     * enchant_data=<the raw container|null> rolled=<true|false> name=<styled> lore=[...]}, read off the result slot, never
+     * off a taken item; then the BASE it was offered for, {@code input_wear=<damage>/<max> input_enchant_data=<raw|null>
+     * input_rolled=<true|false>}, so the carry reads as equality on one line.
      */
-    private String offer(ItemStack result) {
-        org.bukkit.inventory.meta.ItemMeta meta = result.getItemMeta();
+    private String offer(ItemStack result, ItemStack input) {
         return " id=" + WeaponItems.weaponId(result, keys)
                         .or(() -> io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(result, keys)).orElse("none")
-                + " wear=" + (meta instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : -1)
-                + "/" + result.getType().getMaxDurability()
-                + " enchant_data=" + (meta == null ? null : meta.getPersistentDataContainer().get(keys.enchantData,
-                        org.bukkit.persistence.PersistentDataType.STRING))
-                + " name=" + SelfTestLines.styled(result.effectiveName()) + " lore=" + lore(result);
+                + " wear=" + wearOf(result) + " enchant_data=" + enchantDataOf(result)
+                + " rolled=" + io.github.butterflysmp.rpg.paper.weapon.EnchantItems.isRolled(result, keys)
+                + " name=" + SelfTestLines.styled(result.effectiveName()) + " lore=" + lore(result)
+                + " input_wear=" + wearOf(input) + " input_enchant_data=" + enchantDataOf(input)
+                + " input_rolled=" + io.github.butterflysmp.rpg.paper.weapon.EnchantItems.isRolled(input, keys);
+    }
+
+    private static String wearOf(ItemStack item) {
+        return (item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : -1)
+                + "/" + item.getType().getMaxDurability();
+    }
+
+    private String enchantDataOf(ItemStack item) {
+        org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+        return meta == null ? null : meta.getPersistentDataContainer().get(keys.enchantData,
+                org.bukkit.persistence.PersistentDataType.STRING);
     }
 
     /** The Clump of Gold's raw-gold uses (G5, 2026-11-30); the lapis uses above are unchanged. */

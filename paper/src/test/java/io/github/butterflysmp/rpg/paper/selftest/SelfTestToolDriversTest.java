@@ -85,9 +85,10 @@ class SelfTestToolDriversTest {
                 && arm.indexOf("smith.setInputTemplate(null);") > r, "every input emptied after the read: " + arm);
         assertTrue(v.contains("ItemStack input = held ? hand.clone()\n                : use.equals(\"netherite\") ? new ItemStack(hand.getType())"
                 + " : new ItemStack(Material.LAPIS_LAZULI);"), "plain is an unminted item of his held material: " + v);
-        assertTrue(v.contains("if (use.equals(\"netherite\") && result != null && !result.isEmpty()) shown += offer(result);"), v);
-        String offer = body(code("selftest/SelfTestDrivers.java"), "private String offer(ItemStack result)");
-        for (String field : new String[] {"\" id=\"", "\" wear=\"", "\" enchant_data=\"", "\" name=\"", "\" lore=\""}) {
+        assertTrue(v.contains("if (use.equals(\"netherite\") && result != null && !result.isEmpty()) shown += offer(result, input);"), v);
+        String offer = body(code("selftest/SelfTestDrivers.java"), "private String offer(ItemStack result, ItemStack input)");
+        for (String field : new String[] {"\" id=\"", "\" wear=\"", "\" enchant_data=\"", "\" rolled=\"", "\" name=\"", "\" lore=\"",
+                "\" input_wear=\"", "\" input_enchant_data=\"", "\" input_rolled=\""}) {
             assertTrue(offer.contains(field), field + " in " + offer);
         }
         // Mutation: read the result before the ingot is placed -> the order assertion reddens.

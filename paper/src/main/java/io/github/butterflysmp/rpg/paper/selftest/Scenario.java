@@ -434,7 +434,8 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * <p>{@code "netherite <held|plain>"} (GATE-tools, 2026-12-02): the netherite upgrade on the same smithing table: the
          * netherite template, the base (a COPY of his main-hand item, or for {@code plain} an unminted item of its material,
          * logged {@code input=plain:<material>}) and one netherite ingot. Its line adds the offer, whole: {@code id=<weapon
-         * or tool id|none> wear=<damage>/<max> enchant_data=<raw|null> name=<styled> lore=[…]}. The offer is what the table
+         * or tool id|none> wear=<damage>/<max> enchant_data=<raw|null> rolled=<b> name=<styled> lore=[…]}, then the base's
+         * {@code input_wear=<damage>/<max> input_enchant_data=<raw|null> input_rolled=<b>}. The offer is what the table
          * shows, never a take, so no SMITH line follows.
          */
         VANILLA_USE,
