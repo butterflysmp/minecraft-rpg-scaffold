@@ -38,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BlazeLanternGateArithmeticTest {
 
     static final int SCORE = 120;
+    /** The whistle's cooldown when this gate was booted (6c024c70): a preserved reading; today's content is 400 (BL2). */
+    static final int WHISTLE_COOLDOWN_AT_BOOT = 200;
     /** The Blaze's hover point from his feet, facing east: 2 on his LEFT (north), 1.5 up (SummonService's spawn). */
     static final Vec3 BLAZE = new Vec3(0, 1.5, -2);
 
@@ -123,11 +125,17 @@ class BlazeLanternGateArithmeticTest {
         List<String> st = BlazeLanternGateCommandTest.steps("BL2");
         List<Integer> uses = indexes(st, "USE ");
         int a = uses.get(0), r = uses.get(1), b = uses.get(2), c = uses.get(3), d = uses.get(4);
-        // (c) presses the whistle again: its cooldown (200, the weapon file) must be over. The kill between (a) and (c)
-        // settles 0 to 40 ticks (SelfTestStaging), which only lengthens the gap, so the waits alone are the bound.
-        assertEquals(200, cooldown("bone_whistle"));
+        // (c) presses the whistle again: its cooldown (200 AT THIS GATE'S BOOT, the weapon file) must be over. The kill
+        // between (a) and (c) settles 0 to 40 ticks (SelfTestStaging), which only lengthens the gap, so the waits alone
+        // are the bound.
+        // A PRESERVED READING: this gate was booted and read on 6c024c70 with the whistle at 200. Ben moved it to 400 on
+        // 2026-12-01 ("Up the bone whistle to 20s as well"), so the frozen row's (c) no longer replays on today's content:
+        // its whistle would meet its own cooldown before the cap. Pinned both ways so neither can be read as the other.
+        assertTrue(ticksBetween(st, a, c) >= WHISTLE_COOLDOWN_AT_BOOT, "(c) after the whistle's cooldown AS BOOTED: "
+                + ticksBetween(st, a, c));
+        assertEquals(400, cooldown("bone_whistle"), "today's content (Ben, 2026-12-01)");
+        assertTrue(ticksBetween(st, a, c) < cooldown("bone_whistle"), "control: on today's content (c) would meet its cooldown");
         assertEquals(400, cooldown("blaze_lantern"));
-        assertTrue(ticksBetween(st, a, c) >= cooldown("bone_whistle"), "(c) after the whistle's cooldown: " + ticksBetween(st, a, c));
         assertTrue(ticksBetween(st, b, d) >= cooldown("blaze_lantern"), "(d) after the lantern's cooldown: " + ticksBetween(st, b, d));
         assertEquals(410, ticksBetween(st, b, d), "no kill between (b) and (d): exact");
         assertTrue(ticksBetween(st, b, c) < cooldown("blaze_lantern"), "control: at (c) the lantern's own cooldown still runs");
