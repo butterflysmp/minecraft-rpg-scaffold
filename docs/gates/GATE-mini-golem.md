@@ -497,3 +497,103 @@ classes run, restored by `git checkout`, `git status` clean after all eight. MG8
 
 **Not mutable offline:** every reading of a live body (the walk, the sight line, a bolt in a world, the knock-up's height).
 The boot reads them.
+
+## THE BOOT OF `95d2c76d401b`, 2026-12-02: THE READINGS (appended; no prediction above is edited)
+
+Typed by Ben: `/gamemode survival`, then `/rpg selftest mini-golem` (`SELFTEST RUN START mini-golem rows=12
+selftest=95d2c76d`, 01:10:21). Every row ran: no `SKIPPED`, no `ABORT`. The lines are read from `run/logs/latest.log` of
+this boot, by their named fields. **Approved by the seat's second diff (2026-12-01); this gate is FROZEN from that
+approval, and this section is its readings, appended.**
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval of `95d2c76d401b`; **Ben's own "ready"**.
+2. The heads on origin equal the seat's list: master `3d58ee9beec2`, #386 `72073b2acd9f`, #387 `ee846153d06a`, #388
+   `a65212dfea95`, #389 `9e13e7c06c61`, #390 `0bf030db2a96`, #392 `41f65e85c89d`, #393 `53876a9efcba`, #391
+   `95d2c76d401b`; CI `build completed success` on each by `headSha` (two runs each). `git status --porcelain` empty;
+   `git rev-parse HEAD` = `git ls-remote --heads origin feat/mini-golem-gate` = `95d2c76d401b36623d33d251b9b2b9280d8248c7`.
+   **`check-crlf.sh` was NOT run before this boot** (no step of this gate's checklist names it); it was run for this
+   readings commit.
+3. `java.exe` count: **0**.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-02-pre-mini-golem` (a new folder): `run\world` **194 files,
+   194 copied**; `run\plugins\Rpg` **228 files, 228 copied**. His player `.dat` 6552 bytes `0AD02B974AD4CF76…`, **wearing
+   nothing** (its `equipment` compound empty); build file 775 bytes `ECE78D65EC2486CB…`; accessory file 95 bytes
+   `FF48C3A3E4FB4DD8…`; profile 354 bytes `8B8D0D98B1C18352…`, `archetypeId=mage elementId=fire souls=0
+   lifetimeXp=712611`. His XP bar: `XpLevel 98`, `XpP 0.90193372964859`, `XpTotal 6122`.
+5. Saved difficulty `normal`; the overworld's `world_clocks.dat`: `total_ticks=25000` and `total_ticks=20417` (two tags of
+   that name, both printed); `raining=0 thundering=0 clear_weather_time=94811`.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+8. Boot as `tail -n +1 -f <scratchpad>/feed.txt | ./scripts/dev-server.sh --refresh-content`; **deployed jar
+   `run/plugins/rpg-0.1.0-SNAPSHOT.jar` 01:08:52.42** (3239624 bytes), **`latest.log` first line `[01:08:53]`**, read
+   first; `Done (7.560s)` at 01:09:00.
+9. R0 read by 01:09:20 with **0** `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in. His
+   first join: 01:10:13.**
+10. After his `/stop` (01:14:59; `Saving players` 01:14:59, `All dimensions are saved` 01:15:00, through `Awaiting
+    termination of I/O pool`): `java.exe` count **0**. Step 9a: the feeder killed, **`0`** `tail` left. Build file 775
+    bytes `ECE78D65EC2486CB…` and accessory file 95 bytes `FF48C3A3E4FB4DD8…`, **both byte-identical** to step 4.
+    Difficulty `normal`; `total_ticks=25000` and `20417`, EQUAL; `raining=0 thundering=0`, EQUAL
+    (`clear_weather_time=90722`, counted down). **His XP bar after: `XpLevel 98`, `XpP 0.943370282649994`, `XpTotal 6152`;
+    profile `lifetimeXp=712641` (it differs from the backup in that and `lastSeenEpochMillis` alone); his `.dat` 6740 bytes
+    with no `equipment` compound.** **These are not the run's:** `RUN RESTORED` read `xp=712611 vanilla_xp=98+0.902` at
+    01:12:56, and after it Ben played on: one `/rpg give mini_golem_seeds` (01:13:01) and seven `/rpg spawn knell`, which
+    his golem fought (`Knell died`, 01:13:16, and on). The +30 XP is from that play.
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: 95d2c76d`.
+- **R0b:** on the deployed jar, `GATE-mini-golem-r0b.ps1` **19 PRESENT, 0 ABSENT; 1 ABSENT, 0 PRESENT; 4 PRESENT** (26
+  lines), as predicted.
+- **R0c:** `Loaded 13 abilities, 62 visuals, 5 statuses, 7 elements, 39 enchants, 4 pools, 8 fragments, 7 aspects, 31
+  weapons, 1 shields, 28 armor, 5 tools, 10 accessories, 7 mobs, 1 mob elements, 9 recipes, 1 ores, 4 vein sizes`;
+  `Loaded 3 summon(s)`; `Mint-on-craft: 42 indexed, 42 claiming, of 65 gear definitions`. `WARN]: [Rpg]` **0**.
+  `Refusing` 0, `Skipping` 0, `SEVERE` 0, `Exception` 0, `declares behaviour:` 0, `Dev-only accessories not loaded` 0.
+- **R0d:** exactly one `Selftest: dev server, 693 scenarios across 75 gates [melee-cell, …, mini-golem]`; `681
+  scenarios` 0, `692 scenarios` 0, `74 gates` 0.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; `deleting` 0, `orphan` 0.
+- **R0f:** the table's 54 commands and the control, between the two `say` lines, at 01:09:20 with 0 players online. **The
+  control alone failed to parse:** `Expected double`, `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`. The 14
+  commands of ours replied as refusals of the console (9 `Players only.`, 1 `Run this as a player.`, 4 `No player was
+  found`); the 40 wrapped vanilla lines printed nothing. The replies logged before `[Server] PARSECHECK BEGIN`, as
+  predicted.
+
+### THE RUN'S OWN LINES
+
+- The setup: `PREFLIGHT ok box=-2..45 east -13..13 south air=2592/2592 floor solid=1296/1296`; **`PREFLIGHT void ok
+  box=-28..48 east -28..28 south dy=-8..8 outside=2939 unloaded=0 read=49963 solid=0`**; `Set the weather to clear`; `Set
+  minecraft:overworld to 18000 tick(s)`; `DIFFICULTY found=NORMAL set=NORMAL`.
+- **`RUN RESTORED`:** `time=1000 weather=clear accessories=[-,-,-,-] souls=0` and `builds=` EQUAL to `RUN CAPTURED`;
+  `summons=1` (MG7's golem, as the run left it); `difficulty=NORMAL`; `armour=0 offhand=0`; no `NOT-RESTORED`.
+
+### THE ROWS, AS READ
+
+**THE GATE GOVERNS: three clauses did not read as written, and each is reported as it read (marked DIFFERS).**
+
+| row | verdict | what was read |
+|---|---|---|
+| TB3RR | AS PREDICTED | Blink III reached at the table (`HELD blink_tome … "Blink III"`; `STAGE accessory equip … blink=3`). `DRIVE mob_target … tag=tq1 tick=1729` (M1); **`BLINK … charges=2/3 … tick=1733`** (B1 = M1 + 4); `tag=tq2 tick=1889` (M2); **`charges=1/3 … tick=1893`** (M2 + 4). **EXACTLY ONE `COOLDOWN start … key=accessory:blink … ticks=1200 … tick=1733`** in the row, none at the second spend. **EXACTLY ONE `BLINK recharge … charges=2/3 tick=2933`** (B1 + 1200), no `COOLDOWN start` at 2933. Then `INVIS present=false`, logged after the recharge line and before `BLINK STOP … tick=3013`; no second `BLINK recharge`. |
+| BL2R | AS PREDICTED | `COOLDOWN start … bone_whistle/right_click base=400 … tick=3066`; `SUMMON spawn … summon=bone_whistle_wolf score=120 health=120.000 damage=24.000`; `SUMMONPROBE … alive=true … entity=wolf scale=1.000`. `MANA current=100.000 … tick=3072`; **`SUMMON refused … weapon=blaze_lantern verdict=REFUSED_FULL max=1`**; **`REPLY "You cannot summon more (max 1)." [red]`**; no `blaze_lantern/right_click` line (0); `MANA current=100.000 … tick=3074`; one SUMMONPROBE, the wolf's, `alive=true`, no blaze (two probe lines in the row, one at each read). |
+| BL3RA | AS PREDICTED; DIFFERS: A SIXTH SHOT, AND THE HP SUM | `COOLDOWN start … tick=3123` (U); b3a at S = 3133; **`SUMMON sentry … reason=acquired:nearest tick=3133`** (A = S). **Shots `n=1/3 burst=3133 tick=3133`, `n=2/3 tick=3137`, `n=3/3 tick=3141`; `n=1/3 burst=3183 tick=3183`, `n=2/3 tick=3187`** (A, +4, +8, +50, +54). **DIFFERS: a sixth, `n=3/3 burst=3183 tick=3191` (A + 58), logged before the read;** the clause listed five ticks. **Every `SUMMON shot` `at=` y reads `203.26`**; the SUMMONPROBE's `at=` y `202.50`. REPORTED: `PROBE tag=b3a … customHP=748.000/1000.000 fireTicks=118`. **DIFFERS: the stated form, `1000 − 36 x the hits before it`, gives 784 for its six hits (3137 … 3195); the other 36 are two `DOTTICK … status=scorch … sent=18.000` lines on b3a (3157, 3177): 1000 − 6 x 36 − 2 x 18 = 748.** |
+| BL3RB | AS PREDICTED; DIFFERS: A SIXTH SHOT, AND THE HP SUM | b3b first; `COOLDOWN start … tick=3268` (U); **`SUMMON sentry … reason=acquired:nearest tick=3268`** (U). **Shots at 3268, 3272, 3276; 3318, 3322: the FIRST list (`U, U+4, U+8; U+50, U+54`).** DIFFERS: a sixth, `n=3/3 burst=3318 tick=3326`, before the read. **Every `at=` y reads `203.26`, THE FIRST INCLUDED.** REPORTED: `customHP=748.000/1000.000`; DIFFERS as BL3RA: six bolts and two Scorch ticks (3292, 3312). |
+| BW1 | AS PREDICTED | `HELD bone_whistle BONE x1 name="Bone Whistle"`, lore `"Nature"`, `"Gear Score: 120"`, …, **`"Cooldown: 20.0s \| Mana Cost: 40"`**, …, `"Common Summoner Weapon"`. `MANA current=100.000 … tick=3403`; `COOLDOWN start … bone_whistle/right_click base=400 … tick=3404` (U); `SUMMON spawn … score=120 health=120.000`; **`MANA current=60.050 … tick=3405`**. The second press: `MANA current=100.000 … tick=3423` (U + 19); **`REPLY "On cooldown for 19.0s"`**; no second spawn (1 in the row), no second `COOLDOWN start`; `MANA current=100.000 … tick=3425` (U + 21). |
+| MG1 | AS PREDICTED | **`HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`**, lore WHOLE, in order: `"Kinetic"`, `"Gear Score: 120"`, `""`, `"Raise the Golem  Right-Click"`, `"Summons a small iron golem: 320 health."`, `"It strikes for 50 and knocks the mob up,"`, `"and fires a bolt of 25 every 3s from afar"`, `"(x gear score / 100). Recast to replace it."`, `"Cooldown: 20.0s \| Mana Cost: 45"`, `""`, `"Charge  Left-Click"`, `"Sends your golem at the mob you point at"`, `"(up to 32 blocks)."`, `""`, `"Plant iron, reap a guardian."` (italic), `""`, `"Common Summoner Weapon"`. **No enchant line: no `Unbreaking`, no `Kinetic Tremors`.** `MANA current=100.000 … tick=3476`; `COOLDOWN start … mini_golem_seeds/right_click base=400 … tick=3477` (U); **`SUMMON spawn … summon=mini_golem score=120 health=384.000 damage=60.000`**; **`MANA current=55.050 … tick=3478`**. **`SUMMONPROBE … alive=true health=384.000/384.000 … within=4.0:true target=none tier=none vanilla_target=none directed=none entity=iron_golem scale=0.500`**. No `SUMMON stance` in the row (0). The second press: **`REPLY "On cooldown for 19.0s"`**; 1 spawn in the row; `MANA current=100.000 … tick=3498` (U + 21); the same body's SUMMONPROBE. |
+| MG2 | AS PREDICTED | `INVENTORY mini_golem_seeds slots=[]`; the menu's `SLOT 0 PUMPKIN_SEEDS name="Mini Golem Seeds"` (`"Needs:"`, `"  Carved Pumpkin"`, `"  4x Iron Ingot"`); **`DRIVE click … slot=0 "Mini Golem Seeds"`**; **`CRAFT minted … weapon=mini_golem_seeds material=pumpkin_seeds score=100`**; `INVENTORY mini_golem_seeds slots=[0x1]`; `HELD mini_golem_seeds PUMPKIN_SEEDS x1 name="Mini Golem Seeds"`, lore as MG1's with `"Gear Score: 100"` (as minted), no enchant line. |
+| MG3 | NOT STAGED, OWED | As ruled. **No boot has read a vanilla refusal of the seeds; this one did not either.** |
+| MG4 | AS PREDICTED | `DRIVE mob_target … tag=m4 tick=3605` (M); **`SUMMON target … why=targeting reason=acquired:targeting tick=3605`** (A = M); **`SUMMON stance … stance=screen from=idle … directed=false dist_him=16.000 tick=3605`**. **`SUMMON bolt … dist=16.125 tick=3605`, `tick=3665`, `tick=3725`** (A, A + 60, A + 120); three **`SUMMON hit … authored=25.000 score=120 sent=30.000 crit=none class=0 level=0 element=kinetic`**, at 3618, 3673, 3733. **No melee: `authored=50` and `knockup` lines, 0.** At M + 150: **`SUMMONPROBE … at=109.92 201.00 -3.59 … within=8.0:true target=<m4> tier=targeting … entity=iron_golem`**: F is (104.50, −3.50) (the golem born at −5.50, 2 to his left), so the screening point F + (6, 0, 0) is (110.50, −3.50), and the read is **0.587** from it (≤ 2.0). REPORTED at M + 50: the same `at=109.92 201.00 -3.59`. **`PROBE tag=m4 … customHP=910.000/1000.000`**. No `reason=kept` line. |
+| MG5 | AS PREDICTED | `DRIVE mob_target … tag=m5 tick=3844` (M); **`SUMMON target … reason=acquired:targeting tick=3845`** (A = M + 1); **`SUMMON stance … stance=charge from=idle … directed=false dist_him=8.000 tick=3845`**. **Hits `authored=50.000 score=120 sent=60.000 crit=none class=0 level=0 element=kinetic` at 3895 (H1, REPORTED: M + 51), 3915, 3935, 3955**, each with **`SUMMON knockup … strength=0.400`** at the same tick. **No `SUMMON bolt`** (0). **`PROBE tag=m5 … customHP=760.000/1000.000`** (1000 − 4 x 60), `dy=0.290`. **THE HEIGHTS (REPORTED, as asked): `AT tag=m5 … x=112.500 y=201.290 z=-3.500` at M + 60 (3904, nine ticks after H1's knock-up), `x=112.852 y=201.000 z=-3.456` at M + 64 (3908): 0.290 above the floor (y 201.000), then on it.** |
+| MG6 | AS PREDICTED | `SUMMON target`, `stance`, `bolt` and `hit` lines in the row: **0** each. `SUMMONPROBE … target=none tier=none`; **`PROBE tag=m6 … customHP=1000.000/1000.000`**. |
+| MG8 | AS PREDICTED; DIFFERS: THE TICK | `COOLDOWN start … mini_golem_seeds/right_click … tick=4222` (U), at G (`SUMMON spawn … at=124.50 201.00 -5.50`); k8 at U + 20 = 4242; at U + 22 = 4244, **`SUMMONPROBE … alive=true health=384.000/384.000 … entity=iron_golem`**, then in the same tick the hit (D = 4244, from the file's waits). **`SUMMON drops_cleared owner=<him> body=<the golem> entity=iron_golem stacks=2 xp=0 tick=4245`**: **`stacks=2`, `xp=0`, as read.** DIFFERS: the clause wrote `tick=D…`; it read **D + 1**. **`SUMMON removed … weapon=mini_golem_seeds … cause=death`** (not `killed`). At D + 10: **`SUMMONPROBE none owner=<him> store=0`**; **`ENTITIES ITEM count=0 radius=12 dying=0 types=[]`**; **`ENTITIES EXPERIENCE_ORB count=0 radius=12 dying=0`**. |
+| MG7 | AS PREDICTED | `DRIVE reload held=mini_golem_seeds`; **`SUMMON target … why=directed reason=acquired:directed tick=4347`**; **`SUMMON stance … stance=charge from=idle … directed=true dist_him=15.000 tick=4347`**. **Five hits `authored=50.000 … sent=60.000 … element=kinetic`** at 4447, 4467, 4487, 4507, 4527, each with **`SUMMON knockup … strength=0.400`** at the same tick. `SUMMONPROBE … within=24.0:true … tier=directed … directed=<m7> entity=iron_golem`; **`PROBE tag=m7 … customHP=700.000/1000.000`** (1000 − 5 x 60), **`dy=0.000`**. **THE HEIGHT (as asked): this row stages no `at` read; the one height field is the PROBE's `dy=0.000` at the read, twenty ticks after the last knock-up.** |
+
+**THE ONE ASK, BEN'S ANSWER VERBATIM:** `SELFTEST mini-golem MG7 ASK 1 question="Did a small Iron Golem stand between you
+and a zombie, then run in and knock one into the air?" answer="yes" ticks=141`.
+
+### WHAT THIS READ DOES NOT SETTLE (for the seat)
+
+- **BL3RA and BL3RB, the sixth shot and the Scorch ticks:** the clauses named five shots and a sum of bolts alone; each
+  read carries a sixth shot before the read and two Scorch ticks in `customHP`. Reported as read; not explained away.
+- **MG8's tick:** `drops_cleared` at D + 1. Why one tick after the hit and not in it is **UNVERIFIED** (no read of the
+  path from the hit to `setHealth(0)` was taken for this).
+- **MG7's height:** none was staged; only the PROBE's `dy=0.000` was read.
+- **MG3:** OWED, unchanged.
