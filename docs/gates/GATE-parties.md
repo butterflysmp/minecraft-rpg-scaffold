@@ -317,3 +317,87 @@ heal` of any target but him and his wolf.
 
 **READ OFFLINE, 2026-12-02**, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this branch's working tree (`./mvnw clean package -DskipTests`, before the gate's commit): **26 `PRESENT`, 0 `ABSENT`; then 4 `ABSENT`, 0 `PRESENT`; then 4 `PRESENT`; 36 lines**, exactly as predicted (counted by a PowerShell filter over the script's own output). That reading is of a jar this boot does not deploy; the boot's own reading is the R0b. Rules and skill files (#402) are not in a jar and are read from origin by the seat.
 
+
+## THE BOOT OF `c09e402f`, 2026-12-02 (dated readings; appended; nothing above is edited)
+
+**The seat's boot approval of `c09e402f9052` (2026-12-02); Ben's own "ready", then "ok" to the boot.** The readings are
+CC's, from `run/logs/latest.log`; the seat verifies them from origin.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's approval and Ben's "ready", both in this context.
+2. Heads, `git ls-remote --heads origin`: master `368be7de187f`, #401 `534faa48006e`, #402 `a23681bb28ea`, #403
+   `dee7a40f30cb`, #404 `d5cb691c13bc`, #405 `703242775857`, #406 `7d3089a9633e`, #407 `9510280aa698`, #408
+   `c09e402f9052`: each EQUAL to the seat's. CI by `headSha`: on each head a `push` and a `pull_request` run, `completed
+   success`. `git status --porcelain` printed nothing; `git rev-parse HEAD` = `c09e402f905254d283ebb22442bed12a1753c21a` =
+   the wire. #404's PR BODY corrected (the XP line) as the seat asked; its head read `d5cb691c` before and after.
+2a. `./scripts/check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed
+   text fixture still flagged; the sweep is not blind`; `swept 2198 files … 64 LF, 2134 CRLF, 0 MIXED`; **`CLEAN -- no file
+   in the sweep is mixed.`**
+3. `java.exe` count: **0**.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-02-pre-parties` (a new folder): `run\world` **194 files, 194
+   copied**; `run\plugins\Rpg` **239 files, 239 copied**. His `.dat` 6796 bytes `2F176435FB30095A…` (SHA-256), **no
+   `equipment` compound**, `XpLevel 98`, `XpP 0.9433703`, `XpTotal 6152`; build file 775 bytes `ECE78D65EC2486CB…`;
+   accessory file 95 bytes `FF48C3A3E4FB4DD8…`; profile 354 bytes `238E309589CE9552…`, `archetypeId=mage elementId=fire
+   souls=0 lifetimeXp=712641`. (NBT read by the pinned server jar's own `NbtIo`, from copies in the scratchpad; its control:
+   the XP figures equal GATE-tools' after-run reading.)
+5. Difficulty `normal` (`level.dat` `difficulty_settings`); `world_clocks.dat` `total_ticks=25000` and `20417`;
+   `weather.dat` `raining=0 thundering=0 clear_weather_time=74531`.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`. 6a. **The New York date: `Dec 2, 2026`** (09:02), and
+   `Dec 2` at his stop.
+7. "BOOTING NOW", in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+8. The start mark, the feed file, created **09:37:11.87**; boot as `tail -n +1 -f <feed> | ./scripts/dev-server.sh
+   --refresh-content`. **Deployed jar `run/plugins/rpg-0.1.0-SNAPSHOT.jar` 09:38:19.73, NEWER than the mark; `latest.log`
+   first line `[09:38:21]`, after the jar**; read before any other line. `Done (6.188s)` at 09:38:26.
+9. R0 read by **09:39:08** (R0f's END), with **0** `joined the game` lines before, between and after the R0 reads; **"R0
+   PASSED" sent in its own message before he logged in. His first join: 09:59:47.**
+10. His `/stop` at 10:01:05: `Stopping server`, `Saving players`, `All dimensions are saved`, through `Awaiting
+    termination of I/O pool`; `java.exe` count **0**. Step 9a: **`2`** `tail` live, killed, **`0`** after. **NOT AS THE
+    STEP EXPECTS: the second `tail` was CC's own milestone monitor (`tail -F latest.log`)**, which the `/usr/bin/tail`
+    count cannot tell from the feeder. After: build file 775 bytes `ECE78D65EC2486CB…` and accessory file 95 bytes
+    `FF48C3A3E4FB4DD8…`, **byte-identical** to step 4; profile 354 bytes `20F5FFDFCC4B36C2…` (differs in its hash;
+    `archetypeId`, `elementId`, `souls=0`, `lifetimeXp=712641` EQUAL); his `.dat` 6789 bytes, **no `equipment` compound**,
+    `XpLevel 98`, `XpP 0.9433703` EQUAL, **`XpTotal 6188` (was 6152: +36, SB2's `xp add @s 36 points`; the run's restore
+    puts back level and bar, never this field)**. Difficulty `normal`; `total_ticks=25000` and `20417` EQUAL; `raining=0
+    thundering=0` EQUAL (`clear_weather_time=48251`, counted down).
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: c09e402f`.
+- **R0b**, on the deployed jar: **26 `PRESENT`, 0 `ABSENT`; then 4 `ABSENT`, 0 `PRESENT`; then 4 `PRESENT`** (36 lines).
+- **The snapshot's lines:** `CAPTURED` and `RESTORED`: `accessories=[-,-,-,-]`, `builds=[…]`, `souls=0`, `time=1000`,
+  `weather=clear`, each **EQUAL**; `summons=0`; **`party=none`**; **0** `NOT-RESTORED`. **He was left in no party after the
+  run.**
+- **R0c:** the `Loaded 13 abilities …`, `Mint-on-craft`, `Loaded smithing`, `Convert-on-arrival`, `Custom recipes` and
+  `Loaded 3 summon(s)` lines each **EQUAL, whole, to the boot of `36dd94e4`'s** (compared line by line against
+  `run/logs/2026-12-02-2.log.gz`). **`[Rpg] Party command /party registered as [rpg:party, party]`**, exactly one. **0**
+  `WARN]: [Rpg]`; 0 each of `Refusing`, `Skipping`, `SEVERE`, `Exception`, `declares behaviour:`, `Dev-only accessories not
+  loaded`.
+- **R0d:** exactly one `[Rpg] Selftest: dev server, 708 scenarios across 77 gates [melee-cell, …, mini-golem, tools,
+  parties]`; `702 scenarios` and `76 gates` ABSENT.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; 0 `deleting`, 0 `orphan`.
+- **R0f, THE PARSE CHECK** (49 lines fed): between `Done` and `[Server] PARSECHECK END` (09:39:08): **one** `<--[HERE]`,
+  the control's `…dx=5,dy=3,dz=4]<--[HERE]`; our 21 replied: **1 `Usage: /party …`** (bare `party`), **16 `Players only.`**,
+  1 `Run this as a player.`, 3 `No player was found` (1 + 16 + 1 + 3 = 21); the 25 wrapped vanilla lines printed nothing.
+
+### THE ROWS (`SELFTEST RUN START parties rows=6 selftest=c09e402f`; every row START to DONE; `RUN FINISHED` 10:00:42)
+
+| row | verdict | the lines, by named fields |
+|---|---|---|
+| SB1 | AS PREDICTED | **`SIDEBAR lines=9 l0="Dec 2, 2026" [gray] l1="" [] l2="Level" [white bold] l3="Lv: 13 1,234/2,770" [aqua, gray] l4="■■■■■■■■■■" [aqua, dark_gray] l5="Gear Score: 0" [light_purple, white] l6="" [] l7="Resources" [white bold] l8="XP: 55" [white, green]`**, word for word. No `Coins`; no `Party`. (The `playerxp` reply: `Set 21214 XP for BaronVonYeetus (now level 13, 1234/2770 into it, 21214 lifetime).`) |
+| SB2 | **AS PREDICTED; ONE CLAUSE NOT READABLE AS WRITTEN** | The first `SIDEBAR`: SB1's line exactly. Then **one** `SIDEBAR sent … lines=9 changed=[5] removed=[] tick=25980`; **`l5="Gear Score: 16"`**, every other field EQUAL. Then **one** `SIDEBAR sent … changed=[8] removed=[] tick=26000`; **`l8="XP: 91"`**, every other field EQUAL. No send in the row named a row other than 5 or 8 after the first reading (the next, `changed=[3,4,5,8] tick=26020`, is after `PT1 START`). **NOT READ AS WRITTEN: "t no more than 21 after the `xp add`'s `CMD` tick". The instrument's `CMD` line carries no tick** (`CMD /xp add @s 36 points`, at 10:00:05), so the bound has no reading. The send's tick 26000 is the next 20-tick refresh after the send of 25980 (REPORTED). |
+| PT1 | AS PREDICTED | Before: `SIDEBAR lines=9 … l3="Lv: 1 0/1,000" [aqua, gray] l4="■■■■■■■■■■" [dark_gray] … l8="XP: 55"`. **`Party created. Use /party invite <player> to invite members.`** [green]; **`PARTY created party=1 subject=BaronVonYeetus leader=BaronVonYeetus members=[BaronVonYeetus] promoted=none tick=26058`**; **`SIDEBAR sent … lines=12 changed=[9,10,11] removed=[] tick=26059`** (s − c = 1); **`SIDEBAR lines=12 … l9="" [] l10="Party" [white bold] l11="★ BaronVonYeetus ❤100/100" [gold, white, red, white]`**, l0 to l8 as before. **`You are already in a party.`** [red], no second `PARTY created`. **`The party has been disbanded.`** [yellow]; **`PARTY disbanded party=1 … leader=none members=[] promoted=none tick=26062`**; `SIDEBAR sent … changed=[] removed=[9,10,11] tick=26063`; `SIDEBAR lines=9`, the first line exactly. |
+| PT2 | AS PREDICTED | The replies, in order: **`Usage: /party <create\|invite\|join\|leave\|disband\|kick>`** [yellow]; **`No active invite from BaronVonYeetus.`**; **`Only the party leader can kick members.`**; **`You are not in a party.`**; **`Player not found: Nobody`**; the created reply; **`You can't invite yourself.`**; **`Use /party disband to dissolve your own party.`**; **`No party member named 'Nobody'.`**; `SIDEBAR lines=12 … l11="★ BaronVonYeetus ❤100/100"` (h = 100, REPORTED); **`You left the party.`** [yellow] with **`PARTY left party=2 … leader=none members=[] promoted=none tick=26114`** and `SIDEBAR lines=9`; created (`party=3`), `SIDEBAR lines=12`; **`The party has been disbanded.`**, `SIDEBAR lines=9`. Exactly two `PARTY created`; no `PARTY` line for any refusal; no `joined`, `kicked` or `went_offline`. |
+| TL1AR | AS PREDICTED | `INVENTORY stone_pickaxe slots=[]`; exactly one `SLOT` named `"Stone Pickaxe"` (slot 3): **`lore=["Craft 1 more" [gray]; "Needs:" [gray]; "  3x Cobblestone or Blackstone or Cobbled Deepslate" [dark_gray]; "  2x Stick" [dark_gray]; "Uses items from your inventory" [dark_gray]; "" []; "Common Pickaxe" [white]]`**, ONE blank before the footer (TL1A read two); **no `CRAFT minted`**; `INVENTORY stone_pickaxe slots=[0x1]`; **`HELD stone_pickaxe STONE_PICKAXE x1 name="Stone Pickaxe" [white] italic lore=["" []; "Common Pickaxe" [white]]`**, TL1A's line exactly. |
+| PT3 | AS PREDICTED | `PARTY created party=4 …`. The whistle's `SUMMONPROBE … alive=true health=100.000/100.000`; **`DRIVE mob_target <pz> tag=pz tick=26242`**; **`SUMMON target … why=targeting reason=acquired:targeting tick=26242`** (the same tick); `SUMMONPROBE … tier=targeting`; the kill: `dropped:dead tick=26246`. **`Target is invulnerable to the given damage type`**; **`SUMMONPROBE … health=50.000/100.000`**. **`PULSE start … interval=240 tick=26319`**; **`HURT before=15.000 after=15.000 defense=0.000 dealer=self`**; `REGEN … customHP=85.000/100.000`. At **26559 = T0 + 240**: **`PULSE fire player=BaronVonYeetus interval=240 ally=10 self=10 healed=2`**; **`PULSE heal target=BaronVonYeetus kind=self amount=10.000 before=87.200 after=97.200`** (b inside 85.000 to 87.400); **`PULSE heal target=BaronVonYeetus's Wolf kind=summon amount=10.000 before=50.000 after=60.000`**; `SUMMONPROBE … health=60.000/100.000`. `SIDEBAR lines=12 … l11="★ BaronVonYeetus ❤97/100"` (h = 97, REPORTED). **THE ASK, verbatim: `ASK 1 question="Is there a sidebar on the right with your level, gear score, XP and a Party list with your name?" answer="YES" ticks=148`.** `You left the party.`, `PARTY left party=4 …`, `SIDEBAR lines=9`. No `ALLY refused`; no `PULSE heal` of any other target. One `HURT` in the whole run. |
+
+### WHAT IT FOUND (for the seat)
+
+1. **SB2's tick bound is not readable as written**: the instrument's `CMD` line carries no tick. Every predicted line read;
+   the bound itself has no reading. Owed in a next gate: a bound against a line that carries a tick, or a `CMD` line that
+   carries one.
+2. **The run leaves his vanilla `XpTotal` moved** (6152 → 6188, +36): the restore puts back `XpLevel` and `XpP` only. The
+   sidebar reads neither this field nor anything derived from it (#408); nothing shown to Ben moved. Not fixed.
+3. **Step 9a's `tail` count read 2**: one was CC's own log monitor, which the rule's count cannot separate from the feeder.
+   Both stopped; 0 after.
