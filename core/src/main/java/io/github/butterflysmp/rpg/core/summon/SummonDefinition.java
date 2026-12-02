@@ -31,8 +31,8 @@ import java.util.OptionalDouble;
 public record SummonDefinition(String id, String entity, String name, double health, double damage,
                                OptionalDouble scale, Kind kind) {
 
-    /** What a summon DOES: the wolf's guard, or the Blaze's sentry. */
-    public sealed interface Kind permits Guard, Sentry {}
+    /** What a summon DOES: the wolf's guard, the Blaze's sentry, or the golem's vanguard. */
+    public sealed interface Kind permits Guard, Sentry, Vanguard {}
 
     /** THE GUARD (D4, G1 to G8): the wolf's numbers, as they always were. */
     public record Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
@@ -65,10 +65,55 @@ public record SummonDefinition(String id, String entity, String name, double hea
          * up. Executed in {@code SummonSentryTest}.
          */
         public int boltLifetimeTicks() {
-            double q = range / boltSpeed;
-            long whole = Math.round(q);
-            return (int) (Math.abs(q - whole) < 1e-6 ? whole : Math.ceil(q));
+            return flightTicks(range, boltSpeed);
         }
+    }
+
+    /**
+     * THE VANGUARD (the Mini Golem Seeds brief's G2 to G6; the seat, 2026-12-01): it SCREENS him from a threat with bolts,
+     * and CHARGES a threat that comes close or that he points at. Whose each number is:
+     * <ul>
+     *   <li>{@code guardRadius} 8 ("in 8 blocks"), {@code meleeRadius} 12 ("within 12 blocks of the player", from HIM),
+     *       {@code boltEveryTicks} 60 ("every 3 seconds") and {@code boltFraction} 0.5 ("half that": a bolt deals the
+     *       summon's damage x 0.5) are BEN's.</li>
+     *   <li>{@code meleeLeaveRadius} 14 (a charge he did not order ends when the mob is beyond it, from HIM),
+     *       {@code screenDistance} 6 (how far from him it stands toward the threat), {@code threatRadius} 20 (the guard's
+     *       trigger radius), {@code boltRange} 20 (from it), {@code boltSpeed} 1.2, {@code meleeCadenceTicks} 20,
+     *       {@code giveUpRange} 32, {@code teleportBack} 24 and {@code damagedWindowTicks} 100 are SEAT PLACEHOLDERS.</li>
+     *   <li>{@code knockUp}: the upward push of its melee hit, blocks a tick (vanilla's golem's is 0.4, READ; SEAT
+     *       PLACEHOLDER, OPEN FOR BEN). {@code boltTrail} and {@code shotVisual}: visual ids, SEAT PLACEHOLDERS.</li>
+     * </ul>
+     * WHOM IT FIGHTS is the guard's decision with these numbers ({@link #asGuard}), reused, not copied (G3).
+     */
+    public record Vanguard(double guardRadius, double meleeRadius, double meleeLeaveRadius, double screenDistance,
+                           double threatRadius, double boltRange, double boltSpeed, int boltEveryTicks,
+                           double boltFraction, int meleeCadenceTicks, double giveUpRange, double teleportBack,
+                           int damagedWindowTicks, double knockUp, String boltTrail, String shotVisual) implements Kind {
+
+        /**
+         * G3: the guard's numbers this kind's target choice reads, so {@link SummonGuard#decide} is called as it is: its
+         * trigger radius is the threat radius, its attack cadence the melee cadence.
+         */
+        public Guard asGuard() {
+            return new Guard(guardRadius, threatRadius, giveUpRange, teleportBack, meleeCadenceTicks, damagedWindowTicks);
+        }
+
+        /** How many ticks a bolt flies before it ends: the fewest whole ticks at {@code boltSpeed} that cover the range. */
+        public int boltLifetimeTicks() {
+            return flightTicks(boltRange, boltSpeed);
+        }
+    }
+
+    /**
+     * The fewest whole ticks at {@code speed} that cover {@code range} (the brief's M5: "ended after 24 blocks travelled
+     * (20 ticks at 1.2)"). {@code 24 / 1.2} is not exactly 20 in doubles, so a quotient within one millionth of a whole
+     * number IS that number, and only a real remainder rounds up. Executed in {@code SummonSentryTest} and
+     * {@code SummonVanguardTest}.
+     */
+    static int flightTicks(double range, double speed) {
+        double q = range / speed;
+        long whole = Math.round(q);
+        return (int) (Math.abs(q - whole) < 1e-6 ? whole : Math.ceil(q));
     }
 
     /** THE WOLF'S CONSTRUCTOR, unchanged in shape: a guard with no scale, as every summon file was before the sentry. */
@@ -94,6 +139,7 @@ public record SummonDefinition(String id, String entity, String name, double hea
         switch (kind) {
             case Guard g -> checkGuard(id, g);
             case Sentry s -> checkSentry(id, s);
+            case Vanguard v -> checkVanguard(id, v);
         }
     }
 
@@ -168,6 +214,49 @@ public record SummonDefinition(String id, String entity, String name, double hea
         return unscaledEye * (scale.isPresent() ? scale.getAsDouble() : 1.0);
     }
 
+    private static void checkVanguard(String id, Vanguard v) {
+        positive(id, "guard_radius", v.guardRadius());
+        positive(id, "melee_radius", v.meleeRadius());
+        positive(id, "melee_leave_radius", v.meleeLeaveRadius());
+        positive(id, "screen_distance", v.screenDistance());
+        positive(id, "threat_radius", v.threatRadius());
+        positive(id, "bolt_range", v.boltRange());
+        positive(id, "bolt_speed", v.boltSpeed());
+        positive(id, "bolt_every_ticks", v.boltEveryTicks());
+        positive(id, "bolt_fraction", v.boltFraction());
+        positive(id, "melee_cadence_ticks", v.meleeCadenceTicks());
+        positive(id, "give_up_range", v.giveUpRange());
+        positive(id, "teleport_back", v.teleportBack());
+        positive(id, "damaged_window_ticks", v.damagedWindowTicks());
+        positive(id, "knock_up", v.knockUp());
+        // The guard's own rules, on the numbers it will be called with (G3): give-up at least the threat radius, and the
+        // snap-back beyond the guard radius.
+        checkGuard(id, v.asGuard());
+        // A charge must not end where it may begin, or a mob between the two radii would flicker the stance.
+        if (v.meleeLeaveRadius() < v.meleeRadius()) {
+            throw new IllegalArgumentException("summon '" + id + "' melee_leave_radius " + v.meleeLeaveRadius()
+                    + " is below its melee_radius " + v.meleeRadius() + ": a charge would end where it begins");
+        }
+        // Its screening point is clamped to the guard radius; a screen distance beyond it would never be reached.
+        if (v.screenDistance() > v.guardRadius()) {
+            throw new IllegalArgumentException("summon '" + id + "' screen_distance " + v.screenDistance()
+                    + " is beyond its guard_radius " + v.guardRadius() + ": it would never stand there");
+        }
+        if (v.boltTrail() == null || v.boltTrail().isBlank()) {
+            throw new IllegalArgumentException("summon '" + id + "' names no bolt_trail");
+        }
+        if (v.shotVisual() == null || v.shotVisual().isBlank()) {
+            throw new IllegalArgumentException("summon '" + id + "' names no shot_visual");
+        }
+    }
+
+    /** The vanguard's numbers. Another kind has none: asking is a wiring defect, said by name. */
+    public Vanguard vanguard() {
+        if (kind instanceof Vanguard v) return v;
+        throw new IllegalStateException("summon '" + id + "' is a " + kind.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT)
+                + ", not a vanguard: it has no vanguard numbers");
+    }
+
     /** The guard's numbers. A sentry has none: asking is a wiring defect, said by name. */
     public Guard guard() {
         if (kind instanceof Guard g) return g;
@@ -178,7 +267,8 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /** The sentry's numbers. A guard has none: asking is a wiring defect, said by name. */
     public Sentry sentry() {
         if (kind instanceof Sentry s) return s;
-        throw new IllegalStateException("summon '" + id + "' is a guard, not a sentry: it has no sentry numbers");
+        throw new IllegalStateException("summon '" + id + "' is a " + kind.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT)
+                + ", not a sentry: it has no sentry numbers");
     }
 
     public double guardRadius() { return guard().guardRadius(); }

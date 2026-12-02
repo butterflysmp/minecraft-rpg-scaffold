@@ -59,6 +59,32 @@ public final class SummonTrace {
                 + " reason=" + d.reason() + " tick=" + tick;
     }
 
+    /**
+     * THE VANGUARD'S STANCE CHANGE (the Mini Golem Seeds brief's G4): one line per change, every field always present, in
+     * this order: the stance now, the one it left, the target held (or none), whether it is his order, the target's
+     * distance from HIM (or {@code -}), and the tick it was decided on.
+     */
+    public static String stance(SummonStore.Summon s, Vec3 at, SummonVanguard.Stance from, SummonVanguard.Stance to,
+                                java.util.Optional<UUID> target, boolean directed, java.util.OptionalDouble distHim,
+                                long tick) {
+        return "SUMMON stance " + where(s, at) + " stance=" + to.token() + " from=" + from.token()
+                + " target=" + target.map(UUID::toString).orElse("none") + " directed=" + directed
+                + " dist_him=" + (distHim.isPresent() ? String.format(Locale.ROOT, "%.3f", distHim.getAsDouble()) : "-")
+                + " tick=" + tick;
+    }
+
+    /** One vanguard bolt leaving it (G5): from where ({@code at}), at whom, aimed where, the distance from it, the tick. */
+    public static String bolt(SummonStore.Summon s, Vec3 at, UUID victim, Vec3 aim, double dist, long tick) {
+        return String.format(Locale.ROOT, "SUMMON bolt %s victim=%s aim=%.2f %.2f %.2f dist=%.3f tick=%d", where(s, at),
+                victim, aim.x(), aim.y(), aim.z(), dist, tick);
+    }
+
+    /** One knock-up (G6): its melee hit's victim and the declared strength sent to the knockback call. */
+    public static String knockUp(SummonStore.Summon s, Vec3 at, UUID victim, double strength, long tick) {
+        return String.format(Locale.ROOT, "SUMMON knockup %s victim=%s strength=%.3f tick=%d", where(s, at), victim,
+                strength, tick);
+    }
+
     /** One bolt leaving the Blaze (M5): shot n of the burst that began at {@code burst}, and where it was aimed. */
     public static String shot(SummonStore.Summon s, Vec3 at, UUID victim, int n, int shots, long burst, Vec3 aim,
                               long tick) {

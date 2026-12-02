@@ -213,6 +213,8 @@ public final class SummonService {
         switch (def.kind()) {
             case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));
             case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body, scaledEye[0]));
+            // P3 of the Mini Golem Seeds stack: unreachable until the loader reads the kind (P4), which wires its goal here.
+            case SummonDefinition.Vanguard v -> throw new IllegalStateException("summon '" + def.id() + "': the vanguard kind is not wired");
         }
         replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));
     }
