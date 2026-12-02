@@ -24,6 +24,8 @@ unit tests are a 2-second loop.
 
 New plans and gates go in `docs/plans/` and `docs/gates/`.
 
+Before planning a PR, decide its tier: `.claude/rules/gate-tiers.md`.
+
 ## Environment (verify before assuming)
 
 | Thing | Value |
@@ -123,21 +125,25 @@ explanation has become an account: cut it back.**
 > 428 lines this file was no longer readable in one sitting. So the long accounts under
 > *Standing decisions*, and the upgrade procedure's ordered steps, now live in path-scoped
 > `.claude/rules/*.md` files, which load when a file matching their `paths:` is open. Each block
-> moved WORD FOR WORD and left a pointer here that passes both tests above. **The split is the one
-> `verification.md` already uses: the pointer here, the account in a rules file, each saying which
-> it is.** `NEXT.md` stays the home of the dated instances. A rules file with no honest path does
+> moved WORD FOR WORD and left a pointer here that passes both tests above. **The split: the
+> pointer here, the account in a rules file, each saying which it is.** *(2026-12-02: `verification.md`
+> went one step further. Its rules file is now the checklist, and its account is
+> `docs/accounts/verification-accounts.md`, which nothing loads.)* `NEXT.md` stays the home of the dated instances. A rules file with no honest path does
 > not get one: an unscoped file loads every session, and the rule it holds stays here.
 
-## VERIFICATION — THE NAMES. THE ACCOUNT IS `.claude/rules/verification.md`
+## VERIFICATION — THE NAMES. THE CHECKLISTS ARE `.claude/rules/verification.md` AND `gate-rows.md`
 
-**A check that did not run looks exactly like a check that passed.** The account — every mechanism,
-every measurement, every dated instance — is `.claude/rules/verification.md`. It loads on its own
-whenever you open a file under `**/src/test/**` or `scripts/**`. **When you are about to verify
-something and are NOT in one of those paths, open it yourself: nothing will do it for you.**
+**A check that did not run looks exactly like a check that passed.** The checklist — what to do —
+is `.claude/rules/verification.md`. It loads on its own whenever you open a file under
+`**/src/test/**` or `scripts/**`. **When you are about to verify something and are NOT in one of
+those paths, open it yourself: nothing will do it for you.** The last seven rows below are in
+`.claude/rules/gate-rows.md`, which loads with `docs/gates/**` and the selftest scenarios. **The
+account** — every mechanism, measurement and dated instance — is
+`docs/accounts/verification-accounts.md`, under the same headings, and nothing loads it.
 
 **This index is NAMES, and that is the whole job.** The name is what makes someone think *this is a
-hollow fixture*; the account is what they read next. **Each name is a SECTION heading in that file,
-so it is greppable** — and none of them is reproduced here, because two accounts drift.
+hollow fixture*; the checklist is what they read next. **Each name is a SECTION heading in those
+files, so it is greppable** — and none of them is reproduced here, because two accounts drift.
 
 | family | reach for it when |
 |---|---|
@@ -155,8 +161,8 @@ so it is greppable** — and none of them is reproduced here, because two accoun
 | **THE EIGHT WAYS A MUTATION LIES, AND EACH GUARD IS BLIND TO THE NEXT** | you are running a mutation and about to believe the marker grep |
 | **AND THE ARM THAT MOST EARNS ITS KEEP IS THE ONE MOST LIKELY TO BE UNREACHABLE** | you are writing a guard for a case no shipped content can produce |
 | **A HOLLOW FIXTURE** | a row may never present the condition it claims to test — in SPACE, TIME, KIND or OBSERVABILITY |
-| **THE CREATIVE-DIVERGENCE REGISTER — THE BENCH IS NOT THE GAME** | you are writing or reading a `GATE-*.md` at all: R0, the declared game mode, the standing debt |
 | **THREE THINGS THAT DO NOT ANNOUNCE THEIR OWN ABSENCE** | a planned guard silently failed to land, or a comment names a hazard and is being read as a guard against it |
+| **THE CREATIVE-DIVERGENCE REGISTER — THE BENCH IS NOT THE GAME** | you are writing or reading a `GATE-*.md` at all: R0, the declared game mode, the standing debt |
 | **AN AUTO READING IS A READING OF THE SERVER, NEVER OF THE CLIENT** | a row was read by `/rpg selftest`, or you are amending a gate's witness so that it can be |
 | **PREDICT DAMAGE AGAINST THE HURT LINE, NEVER AGAINST A HEALTH FIGURE THAT REGENERATION CAN MOVE** | a gate row predicts what a hit does to a player |
 | **A ROW THAT READS A MOB'S HEALTH IN DAYLIGHT NEEDS NIGHT, A HELMET, OR A CONTROL** | a gate row reads a mob's health under open sky (a NoAI zombie burns at noon) |
