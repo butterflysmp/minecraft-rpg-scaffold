@@ -22,8 +22,13 @@
 # WHAT A MINTED TOOL DOES NOT CHANGE: mining speed, harvest level, durability, and vanilla's own
 # tooltip lines. ToolItems.mint pins no attribute modifier and sets no item flag, so a minted
 # iron pickaxe digs exactly as a plain one does. There is no stat key here because there is no
-# stat -- a tool's whole mechanical content is vanilla's, and we add rarity, a name, flavour and
-# an enchant container on top of an item that already worked.
+# stat -- a tool's whole mechanical content is vanilla's, and we add rarity, a name and an
+# enchant container on top of an item that already worked.
+#
+# NO FLAVOUR LINE ON ANY TOOL (Ben, 2026-12-02: "none ... remove the lines from the iron tools
+# too"). `flavor:` is still a legal key -- a future tool may carry one -- but none ships, so a
+# tool's tooltip is its footer alone. An iron tool minted with the old lines loses them at the
+# existing refresh (join and /rpg refresh), which re-sets the whole lore from this file.
 
 tools:
 
@@ -46,32 +51,24 @@ tools:
     # nothing claims it. Boot refuses a claim that does not equal the material, and refuses one
     # on a material with no durability.
     craft_result: iron_pickaxe
-    flavor:
-      - "Bites stone like it owes it money."
 
   iron_axe:
     kind: axe
     display_name: "Iron Axe"
     rarity: common
     craft_result: iron_axe
-    flavor:
-      - "Fells trees. Has opinions about doors."
 
   iron_shovel:
     kind: shovel
     display_name: "Iron Shovel"
     rarity: common
     craft_result: iron_shovel
-    flavor:
-      - "Every hole starts as someone's good idea."
 
   iron_hoe:
     kind: hoe
     display_name: "Iron Hoe"
     rarity: common
     craft_result: iron_hoe
-    flavor:
-      - "Underestimated by everyone except the wheat."
 
   # THE UNTIERED ONE, and the reason the loader reads a flat list.
   #
@@ -86,5 +83,3 @@ tools:
     display_name: "Shears"
     rarity: common
     craft_result: shears
-    flavor:
-      - "Two knives that learned to cooperate."
