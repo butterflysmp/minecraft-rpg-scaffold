@@ -1326,6 +1326,20 @@ public final class RpgListeners implements Listener {
     }
 
     /**
+     * A SUMMON BODY NEVER TAKES A VANILLA TARGET (the Mini Golem Seeds brief's G7 b, 2026-12-01). READ: with every goal
+     * removed, one vanilla path still sets one: {@code IronGolem.doPush} gives a pushed {@code Enemy} (not a creeper) a
+     * 1-in-20 chance to become its target, through the {@code setTarget(LivingEntity, TargetReason)} overload (the one
+     * that raises this event: INFERRED from its signature). Nothing acts on such a target (no goal reads it), but its
+     * {@code aiStep} would then hold vanilla anger ({@code updatePersistentAnger}) and the probe would read
+     * {@code vanilla_target}. OUR goals never set one (no summon goal calls {@code setTarget}). CC'S CALL, kind-blind:
+     * the wolf and the Blaze have no such path, so nothing of theirs changes. Alternative: leave it (inert).
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onSummonTargets(org.bukkit.event.entity.EntityTargetEvent event) {
+        if (event.getTarget() != null && isSummon(event.getEntity())) event.setCancelled(true);
+    }
+
+    /**
      * THE ONE ENTITY GUARD FOR A MINTED BONE (the Bone Club's M2, 2026-11-26; it REPLACES PR 5's
      * {@code onSummonerWeaponEntityInteract}). READ: {@code Wolf.mobInteract} reads {@code Items.BONE} and calls
      * {@code tryToTame} after {@code consume(1)}; a real right click on an entity raises {@code PlayerInteractAtEntityEvent}
@@ -2471,6 +2485,41 @@ public final class RpgListeners implements Listener {
                 at.getBlock().getType().getKey().getKey())) {
             event.setCancelled(true);
         }
+    }
+
+    /**
+     * G1 (2026-12-01, the Mini Golem Seeds): a right click with MINTED pumpkin seeds, in either hand, never plants or
+     * composts them. The main hand's cast already cancels the whole interaction ({@link #onRightClick}); this covers the
+     * OFF hand. A plain pumpkin seed is untouched. Chickens and parrots: {@link #onMintedItemEntityInteract}. READs on
+     * {@code MintedSeedsUse}.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onMintedSeedsUse(PlayerInteractEvent event) {
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+        if (!mintedSeeds(event.getItem())) return;
+        event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        Block clicked = event.getClickedBlock();
+        if (action == Action.RIGHT_CLICK_BLOCK && clicked != null
+                && io.github.butterflysmp.rpg.paper.weapon.MintedSeedsUse.denyBlock(clicked.getType().getKey().getKey())) {
+            event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        }
+    }
+
+    /** G1: a hopper never composts minted pumpkin seeds ({@code CompostItemEvent} cannot be cancelled, READ). */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onMintedSeedsMove(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
+        org.bukkit.Location at = event.getDestination().getLocation();
+        if (at == null) return;
+        if (io.github.butterflysmp.rpg.paper.weapon.MintedSeedsUse.refuseMoveInto(mintedSeeds(event.getItem()),
+                at.getBlock().getType().getKey().getKey())) {
+            event.setCancelled(true);
+        }
+    }
+
+    private boolean mintedSeeds(org.bukkit.inventory.ItemStack item) {
+        return item != null && io.github.butterflysmp.rpg.paper.weapon.MintedSeedsUse.isMintedSeeds(
+                WeaponItems.weaponId(item, adapters.keys()).isPresent(), item.getType().getKey().getKey());
     }
 
     private boolean mintedMushroom(org.bukkit.inventory.ItemStack item) {

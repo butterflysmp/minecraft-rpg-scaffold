@@ -120,8 +120,8 @@ class SummonSentryWiringTest {
             if (low.contains("blaze") || low.contains("lantern")) named.add("SummonLoader.java: " + line.trim());
         }
         assertEquals(List.of(), named);
-        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 7 (SummonBolt, S1/G5); ls core/.../core/summon/*.java | wc -l = 13 (SummonVanguard).
-        assertEquals(20, read, "control: the summon code was walked");
+        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8 (SummonBolt, S1/G5; SummonVanguardGoal); ls core/.../core/summon/*.java | wc -l = 13 (SummonVanguard).
+        assertEquals(21, read, "control: the summon code was walked");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
                 .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
     }

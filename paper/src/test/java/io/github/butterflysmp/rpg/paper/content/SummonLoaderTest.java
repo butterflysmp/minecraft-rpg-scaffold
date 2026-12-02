@@ -34,7 +34,7 @@ class SummonLoaderTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "zombie", "blaze")::contains);
+        return new SummonLoader(log, Set.of("wolf", "zombie", "blaze", "iron_golem")::contains);
     }
 
     private static final Path FIXTURE = Path.of("src", "test", "resources", "fixtures", "summons", "test_wolf.yml");
@@ -53,7 +53,7 @@ class SummonLoaderTest {
         // 3a said "no summon ships"; PR 5 (2026-11-25) ships one. Recount: ls content/summons/*.yml | wc -l = 1.
         SummonRegistry shipped = loader().loadAll(Path.of("src", "main", "resources", "content", "summons").toFile());
         assertEquals(List.of(), warnings, "the shipped file loads clean");
-        assertEquals(2, shipped.size(), "2026-12-01: + blaze_lantern_blaze (ls content/summons/*.yml | wc -l = 2)");
+        assertEquals(3, shipped.size(), "2026-12-01: + blaze_lantern_blaze; + mini_golem (ls content/summons/*.yml | wc -l = 3)");
         assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 100, 20, 8, 30, 72, 48, 20, 100),
                 shipped.find("bone_whistle_wolf").orElseThrow(), "Ben's 100 and 20, 8 and 30, and 72 (G3); the seat's placeholders");
         assertEquals(0, loader().loadAll(dir.resolve("absent").toFile()).size(), "a missing directory is no summons");

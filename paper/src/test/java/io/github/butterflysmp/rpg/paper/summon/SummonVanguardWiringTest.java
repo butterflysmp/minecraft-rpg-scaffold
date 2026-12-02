@@ -1,0 +1,126 @@
+package io.github.butterflysmp.rpg.paper.summon;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE VANGUARD'S WIRING, read from the source (the goal and the body need a server). The Mini Golem Seeds brief's G1, G3,
+ * G5, G6 and G8:
+ * <ul>
+ *   <li>G3: whom it fights is {@code SummonGuard.decide} on {@code SummonVanguard.guardView}, called as it is;</li>
+ *   <li>G6: the melee is THE WOLF'S CALL, verbatim; the knock-up the existing {@code applyKnockback}, straight up, its
+ *       strength the file's; a bolt is the shared {@code SummonBolt}, sending damage x fraction;</li>
+ *   <li>it never {@code setTarget}s; it moves only by the pathfinder; the spawn wires it by kind and hands it the eye;</li>
+ *   <li>G8: the removal hooks name no kind; a summon body never takes a vanilla target (kind-blind);</li>
+ *   <li>G1: no code line in the summon code or the summon loader names a golem, a seed or this weapon.</li>
+ * </ul>
+ */
+class SummonVanguardWiringTest {
+
+    private static final Path PAPER = Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper");
+    private static final Path CORE = Path.of("..", "core", "src", "main", "java", "io", "github", "butterflysmp", "rpg",
+            "core");
+
+    private static List<String> code(Path file) throws IOException {
+        return Files.readAllLines(file, StandardCharsets.UTF_8).stream()
+                .filter(l -> !(l.trim().startsWith("//") || l.trim().startsWith("*") || l.trim().startsWith("/*")))
+                .map(l -> l.contains("//") && !l.contains("\"") ? l.substring(0, l.indexOf("//")) : l)
+                .toList();
+    }
+
+    private static String flat(Path file) throws IOException {
+        return String.join(" ", code(file)).replaceAll("\\s+", " ");
+    }
+
+    private static final String WOLF_HIT = "applyDamageAs(MobHostility.Side.SUMMON, summon.damage(), summon.owner(),"
+            + " CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon())";
+
+    @Test
+    void whomItFights_isTheGuardsDecision_calledAsItIs() throws IOException {
+        String goal = flat(PAPER.resolve("summon/SummonVanguardGoal.java"));
+        assertTrue(goal.contains("this.guardView = SummonVanguard.guardView(def);"));
+        assertTrue(goal.contains("SummonGuard.decide(guardView, him, at, directed, current, candidates(owner, directed), now)"));
+        assertTrue(!goal.contains("SummonSentry."), "not the sentry's any-hostile rule (BEN: 6. A)");
+    }
+
+    @Test
+    void theMeleeIsTheWolfsCall_theKnockUpTheExistingCall_theBoltTheSharedOne() throws IOException {
+        String goal = flat(PAPER.resolve("summon/SummonVanguardGoal.java"));
+        assertTrue(flat(PAPER.resolve("summon/SummonGoal.java")).contains(WOLF_HIT), "control: the wolf makes it");
+        assertTrue(goal.contains(WOLF_HIT), "the melee makes the same call");
+        assertEquals(1, goal.split("applyDamageAs\\(", -1).length - 1, "and the goal makes no other damage call");
+        assertTrue(goal.contains("BukkitCombatant.of(victim, ctx).handle().applyKnockback(UP, v.knockUp());"),
+                "the knock-up: the existing call, its strength the file's");
+        assertTrue(goal.contains("static final Vec3 UP = new Vec3(0, 1, 0);"), "straight up");
+        assertTrue(goal.contains("ctx.log().info(SummonTrace.knockUp(summon, vec(body.getLocation()), victim.getUniqueId(), v.knockUp(), now));"),
+                "one line per knock-up");
+        assertTrue(goal.contains("SummonBolt.launch(ctx, summon, body, from, aim, v.boltSpeed(), v.boltLifetimeTicks(), v.boltTrail(),"
+                + " v.shotVisual(), SummonVanguard.boltAmount(v, summon), SummonVanguard.boltAuthored(v, def));"));
+        assertTrue(goal.contains("Vec3 from = SummonBolt.eye(body, scaledEye);"), "S1: from the scaled eye");
+        assertTrue(!goal.contains("ProjectileFlight") && !goal.contains("primaryHit"), "no second launch; never an enchant hit");
+    }
+
+    @Test
+    void itNeverTargets_movesByThePathfinder_andIsWiredByKind() throws IOException {
+        String goal = flat(PAPER.resolve("summon/SummonVanguardGoal.java"));
+        assertTrue(!goal.contains("setTarget("), "never a vanilla target");
+        assertTrue(!goal.contains("setVelocity("), "it walks: no velocity of ours");
+        assertTrue(goal.contains("body.getPathfinder().moveTo("), "control: it does move");
+        String service = flat(PAPER.resolve("summon/SummonService.java"));
+        assertTrue(service.contains("case SummonDefinition.Vanguard v -> Bukkit.getMobGoals().addGoal(body, 0,"
+                + " new SummonVanguardGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));"));
+        assertEquals(1, service.split("setGravity\\(", -1).length - 1, "gravity stays on for it: one write, the sentry's");
+    }
+
+    @Test
+    void theRemovalsAreKindBlind_andASummonNeverTakesAVanillaTarget() throws IOException {
+        String removals = flat(PAPER.resolve("summon/SummonRemovals.java"));
+        assertTrue(removals.contains("SummonRemoval"), "control: the file was read");
+        assertTrue(!removals.contains("Vanguard") && !removals.contains("kind()"), "every removal is kind-blind");
+        String listeners = flat(PAPER.resolve("listener/RpgListeners.java"));
+        assertTrue(listeners.contains("public void onSummonTargets(org.bukkit.event.entity.EntityTargetEvent event) {"
+                + " if (event.getTarget() != null && isSummon(event.getEntity())) event.setCancelled(true); }"));
+        // G8, no souls from a summon's kill: the sentry's M7 wiring (SummonSentryWiringTest) covers any SUMMON-side hit;
+        // the vanguard's hits are SUMMON-side by the same call, asserted above.
+    }
+
+    @Test
+    void noSummonCodeNamesAGolemASeedOrThisWeapon() throws IOException {
+        List<String> named = new ArrayList<>();
+        int read = 0;
+        for (Path root : List.of(PAPER.resolve("summon"), CORE.resolve("summon"))) {
+            try (Stream<Path> files = Files.walk(root)) {
+                for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+                    read++;
+                    for (String line : code(f)) {
+                        String low = line.toLowerCase();
+                        if (low.contains("golem") || low.contains("seeds") || low.contains("pumpkin")) {
+                            named.add(f.getFileName() + ": " + line.trim());
+                        }
+                    }
+                }
+            }
+        }
+        for (String line : code(PAPER.resolve("content/SummonLoader.java"))) {
+            String low = line.toLowerCase();
+            if (low.contains("golem") || low.contains("seeds") || low.contains("pumpkin")) named.add("SummonLoader: " + line.trim());
+        }
+        assertEquals(List.of(), named);
+        // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8; ls core/.../core/summon/*.java | wc -l = 13.
+        assertEquals(21, read, "control: the summon code was walked");
+        assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "mini_golem.yml"))
+                .toLowerCase().contains("golem"), "control: the needle matches where the name IS (content)");
+        assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "weapons", "mini_golem_seeds.yml"))
+                .toLowerCase().contains("seeds"), "control: and the narrowed 'seeds' needle too ('seed' hit seededAttack)");
+    }
+}

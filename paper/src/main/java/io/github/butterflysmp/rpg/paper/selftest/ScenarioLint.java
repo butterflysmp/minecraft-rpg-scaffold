@@ -411,7 +411,8 @@ final class ScenarioLint {
      * the shipped summons' entities). CC'S CALL: a fixed list, so the lint stays pure (the alternative: pass the registry).
      */
     static final java.util.Set<String> SUMMON_SELECTORS = java.util.Set.of("type=minecraft:wolf",
-            "type=minecraft:blaze");   // GATE-blaze-lantern, 2026-12-01: the Blaze Lantern's Blaze
+            "type=minecraft:blaze",   // GATE-blaze-lantern, 2026-12-01: the Blaze Lantern's Blaze
+            "type=minecraft:iron_golem");   // GATE-mini-golem, 2026-12-01: the Mini Golem Seeds' golem
 
     /** X1: does this step read a summon: a {@code probe_summon}, or a command whose selector names a summon's entity. */
     static boolean usesSummon(Scenario.Verb v, String a) {
