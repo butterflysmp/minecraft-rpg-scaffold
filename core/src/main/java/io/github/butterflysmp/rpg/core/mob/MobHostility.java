@@ -143,18 +143,26 @@ public final class MobHostility {
      * by area}; an AIMED path still lands on it ("he can still kill a cow"). Every other cell ignores {@code passive}.
      * There is no per-ability flag: every area ability reaches this arm by asking this table.
      *
+     * <p><b>ALLEGIANCE, PLAYER -> PLAYER (the seat's A2, 2026-12-02; Ben: "No party members cannot hurt each other").</b>
+     * An ALLIED victim (the same player, or the same party: {@code core.party.Allegiance}) is refused WHATEVER the path; a
+     * victim who is not allied gets {@code path.landsOnAPlayer()}, UNCHANGED (Ben: "2. A", party protection only). No other
+     * cell reads it: the three SUMMON cells stay as they are (Ben: "3. A"), and no mob is ever anyone's ally. Every caller
+     * passes it from the port; none decides it.
+     *
      * @param victimExempt the victim is a player in creative or spectator (read only by the MOB row)
      * @param victimPassive the victim is a passive mob-side body ({@code CombatantSnapshot.passive}); read only by the area
      *                      arm of PLAYER -> MOB
+     * @param victimAllied the port's answer for (attacker, victim) ({@code Allegiance.allied}); read only by PLAYER -> PLAYER
      * @param path         which path is asking; read for PLAYER -> PLAYER, where it is required, and by the area arm
      * @throws IllegalArgumentException a PLAYER -> PLAYER question that names no path: there is no answer without one
      */
-    public static boolean harms(Side attacker, Side victim, boolean victimExempt, boolean victimPassive, PvpPath path) {
+    public static boolean harms(Side attacker, Side victim, boolean victimExempt, boolean victimPassive,
+                                boolean victimAllied, PvpPath path) {
         return switch (attacker) {
             case PLAYER -> switch (victim) {
                 case PLAYER -> {
                     if (path == null) throw new IllegalArgumentException("PLAYER -> PLAYER is per path; name one");
-                    yield path.landsOnAPlayer();
+                    yield !victimAllied && path.landsOnAPlayer();
                 }
                 case MOB -> !(victimPassive && path != null && path.selectsByRadius());
                 case SUMMON -> false;
@@ -175,7 +183,18 @@ public final class MobHostility {
      */
     public static boolean refusedSummonCell(Side attacker, Side victim) {
         boolean summonInIt = attacker == Side.SUMMON || victim == Side.SUMMON;
-        return summonInIt && !harms(attacker, victim, false, false, null);
+        return summonInIt && !harms(attacker, victim, false, false, false, null);
+    }
+
+    /**
+     * THE SUMMON ROW of {@link #harms}: may a summon damage or target this victim? It takes NO allegiance input because no
+     * SUMMON cell reads one (Ben: "3. A": no summon hurts any player, mobs only), so there is nothing for a caller to pass.
+     * CC'S CALL (2026-12-02): the three summon-side callers ask this instead of {@link #harms}, so the decisions they feed
+     * are not edited. The day the PvP pass makes a SUMMON cell read allegiance, this method gains the input and the
+     * compiler names every caller.
+     */
+    public static boolean summonHarms(Side victim, boolean victimPassive) {
+        return harms(Side.SUMMON, victim, false, victimPassive, false, null);
     }
 
     /**
@@ -185,7 +204,7 @@ public final class MobHostility {
      * @param exemptMode the combatant is a player in creative or spectator
      */
     public static boolean hostileTo(Side side, boolean exemptMode) {
-        return harms(Side.MOB, side, exemptMode, false, null);
+        return harms(Side.MOB, side, exemptMode, false, false, null);   // a mob is no one's ally (A2)
     }
 
     /**

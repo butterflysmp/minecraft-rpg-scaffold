@@ -48,10 +48,16 @@ class SummonHoldsTargetWiringTest {
     @Test
     void theScanIsTheGiveUpRange_andAnotherWorldIsGone() throws IOException {
         String g = read("summon/SummonGoal.java");
-        int scan = g.indexOf("private List<SummonGuard.Candidate> candidates(Player owner, Optional<UUID> directed) {");
-        String body = g.substring(scan, g.indexOf("\n    }\n", scan));
-        assertTrue(body.contains("double r = def.giveUpRange();"), "the one named value");
-        assertTrue(body.contains("current.map(SummonGuard.Held::id).map(Bukkit::getEntity).ifPresent(near::add);"),
+        // 2026-12-02 (A6): the scan moved to the ONE builder, SummonCandidates.guard, shared with the vanguard; the wolf
+        // hands it the one named value and its held target. The three facts below are the same, read where they now are.
+        assertTrue(g.contains("return SummonCandidates.guard(ctx, feeds, body, owner, def.giveUpRange(), directed, "
+                + "current.map(SummonGuard.Held::id));"), "the one named value, and the held target by id");
+        String b = read("summon/SummonCandidates.java");
+        int scan = b.indexOf("static List<SummonGuard.Candidate> guard(");
+        String body = b.substring(scan, b.indexOf("\n    }\n", scan));
+        assertTrue(body.contains("List<Entity> near = new ArrayList<>(owner.getNearbyEntities(range, range, range));"),
+                "the scan is that range, around HIM");
+        assertTrue(body.contains("held.map(Bukkit::getEntity).ifPresent(near::add);"),
                 "a held body beyond the scan is still found by id, so it is dropped for RANGE, not GONE");
         assertTrue(body.contains("if (!l.getWorld().equals(owner.getWorld())) continue;"), "another world reads as gone");
         assertTrue(g.contains("if (d.teleport()) {"), "the teleport is the guard's (G4: never while holding)");

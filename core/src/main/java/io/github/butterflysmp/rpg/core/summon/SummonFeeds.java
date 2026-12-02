@@ -45,6 +45,20 @@ public final class SummonFeeds implements HealthListener {
         return at == null ? OptionalLong.empty() : OptionalLong.of(at);
     }
 
+    /**
+     * A6 (the seat, 2026-12-02; Ben: "summons belong to the party just the same as their caster"): the LATEST tick this mob
+     * damaged ANY of these players (the owner and his online party members), read from each one's own record exactly as
+     * {@link #damagedAt} reads the owner's. No new state: every player's record was already kept.
+     */
+    public OptionalLong damagedAnyAt(Iterable<UUID> players, UUID mob) {
+        long best = Long.MIN_VALUE;
+        for (UUID p : players) {
+            OptionalLong at = damagedAt(p, mob);
+            if (at.isPresent() && at.getAsLong() > best) best = at.getAsLong();
+        }
+        return best == Long.MIN_VALUE ? OptionalLong.empty() : OptionalLong.of(best);
+    }
+
     /** His quit: nothing of his is kept. */
     public void forget(UUID player) {
         byPlayer.remove(player);

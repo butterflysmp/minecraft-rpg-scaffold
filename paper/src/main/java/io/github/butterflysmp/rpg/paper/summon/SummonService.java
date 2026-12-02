@@ -140,8 +140,7 @@ public final class SummonService {
 
     /** D5: only a body the summon may harm can be ordered: a MOB, by the one table (never a player, never a summon). */
     static boolean directable(io.github.butterflysmp.rpg.core.mob.MobHostility.Side side) {
-        return io.github.butterflysmp.rpg.core.mob.MobHostility.harms(
-                io.github.butterflysmp.rpg.core.mob.MobHostility.Side.SUMMON, side, false, false, null);
+        return io.github.butterflysmp.rpg.core.mob.MobHostility.summonHarms(side, false);
     }
 
     /**

@@ -450,6 +450,14 @@ public final class FakeWorld implements CombatWorld {
         return pulseRuns;
     }
 
+    /** The allegiance port (A1): SELF_ONLY, as before any party exists, unless a test sets it. */
+    public io.github.butterflysmp.rpg.core.party.Allegiance allegiance =
+            io.github.butterflysmp.rpg.core.party.Allegiance.SELF_ONLY;
+
+    @Override public io.github.butterflysmp.rpg.core.party.Allegiance allegiance() {
+        return allegiance;
+    }
+
     /** Every pulse line, with the tick it was written on (the adapter's two additions, faked: type "dummy"). */
     public record TracedPulse(io.github.butterflysmp.rpg.core.combat.PulseLine line, long tick) {
         public String text() {

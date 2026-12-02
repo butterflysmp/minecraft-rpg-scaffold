@@ -18,15 +18,15 @@ class MobHostilityTableTest {
     @Test
     void theEightPlainCells() {
         for (PvpPath path : new PvpPath[] {null, PvpPath.RAY, PvpPath.SHOCKWAVE}) {   // the plain cells ignore the path
-            assertTrue(harms(Side.PLAYER, Side.MOB, false, false, path), "PLAYER -> MOB yes");
-            assertFalse(harms(Side.PLAYER, Side.SUMMON, false, false, path), "PLAYER -> SUMMON no");
-            assertTrue(harms(Side.MOB, Side.PLAYER, false, false, path), "MOB -> PLAYER yes");
-            assertFalse(harms(Side.MOB, Side.PLAYER, true, false, path), "MOB -> an exempt PLAYER no");
-            assertFalse(harms(Side.MOB, Side.MOB, false, false, path), "MOB -> MOB no");
-            assertTrue(harms(Side.MOB, Side.SUMMON, false, false, path), "MOB -> SUMMON yes (Ben's Phage ruling)");
-            assertFalse(harms(Side.SUMMON, Side.PLAYER, false, false, path), "SUMMON -> PLAYER no");
-            assertTrue(harms(Side.SUMMON, Side.MOB, false, false, path), "SUMMON -> MOB yes");
-            assertFalse(harms(Side.SUMMON, Side.SUMMON, false, false, path), "SUMMON -> SUMMON no");
+            assertTrue(harms(Side.PLAYER, Side.MOB, false, false, false, path), "PLAYER -> MOB yes");
+            assertFalse(harms(Side.PLAYER, Side.SUMMON, false, false, false, path), "PLAYER -> SUMMON no");
+            assertTrue(harms(Side.MOB, Side.PLAYER, false, false, false, path), "MOB -> PLAYER yes");
+            assertFalse(harms(Side.MOB, Side.PLAYER, true, false, false, path), "MOB -> an exempt PLAYER no");
+            assertFalse(harms(Side.MOB, Side.MOB, false, false, false, path), "MOB -> MOB no");
+            assertTrue(harms(Side.MOB, Side.SUMMON, false, false, false, path), "MOB -> SUMMON yes (Ben's Phage ruling)");
+            assertFalse(harms(Side.SUMMON, Side.PLAYER, false, false, false, path), "SUMMON -> PLAYER no");
+            assertTrue(harms(Side.SUMMON, Side.MOB, false, false, false, path), "SUMMON -> MOB yes");
+            assertFalse(harms(Side.SUMMON, Side.SUMMON, false, false, false, path), "SUMMON -> SUMMON no");
         }
     }
 
@@ -50,9 +50,9 @@ class MobHostilityTableTest {
                 Map.entry(PvpPath.DEVOUR, false));
         assertEquals(PvpPath.values().length, today.size(), "every path has a pinned verdict");
         for (PvpPath p : PvpPath.values()) {
-            assertEquals(today.get(p), harms(Side.PLAYER, Side.PLAYER, false, false, p), p.name());
+            assertEquals(today.get(p), harms(Side.PLAYER, Side.PLAYER, false, false, false, p), p.name());
         }
-        assertThrows(IllegalArgumentException.class, () -> harms(Side.PLAYER, Side.PLAYER, false, false, null),
+        assertThrows(IllegalArgumentException.class, () -> harms(Side.PLAYER, Side.PLAYER, false, false, false, null),
                 "a PvP question with no path has no answer");
     }
 
@@ -72,7 +72,7 @@ class MobHostilityTableTest {
     void hostileToIsTheMobRow() {
         for (Side v : Side.values()) {
             for (boolean exempt : new boolean[] {false, true}) {
-                assertEquals(harms(Side.MOB, v, exempt, false, null), MobHostility.hostileTo(v, exempt), v + " " + exempt);
+                assertEquals(harms(Side.MOB, v, exempt, false, false, null), MobHostility.hostileTo(v, exempt), v + " " + exempt);
             }
         }
         assertTrue(MobHostility.hostileTo(Side.SUMMON, false), "a mob's blast hurts a summon");

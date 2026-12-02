@@ -153,7 +153,12 @@ class TomesGateArithmeticTest {
 
     private static RadiantPulse.Decision pulse(RadiantPulse.Terms t, double hisHealth, double hisMax, double wolf) {
         UUID him = UUID.nameUUIDFromBytes("him".getBytes());
-        return RadiantPulse.decide(t, 8, him, "world", new Vec3(0, 1, 0), List.of(
+        UUID hisWolf = UUID.nameUUIDFromBytes("wolf".getBytes());
+        // A5 (2026-12-02): the real rule with NO party: him and HIS wolf (a summon is its owner), nobody else.
+        var noParty = io.github.butterflysmp.rpg.core.party.Allegiance.of(
+                new io.github.butterflysmp.rpg.core.party.PartyBook(() -> 0, n -> 0, c -> { }),
+                id -> id.equals(hisWolf) ? java.util.Optional.of(him) : java.util.Optional.empty());
+        return RadiantPulse.decide(t, 8, him, "world", new Vec3(0, 1, 0), noParty, List.of(
                 new RadiantPulse.Candidate(him, "Ben", RadiantPulse.Kind.PLAYER, "world", new Vec3(0, 1, 0), true, false,
                         hisHealth, hisMax),
                 new RadiantPulse.Candidate(UUID.nameUUIDFromBytes("wolf".getBytes()), "Ben's Wolf", RadiantPulse.Kind.SUMMON,

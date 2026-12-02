@@ -2003,6 +2003,27 @@ public final class RpgListeners implements Listener {
     }
 
     /**
+     * A3, THE VANILLA ALLY GUARD (the seat, 2026-12-02; Ben: "No party members cannot hurt each other"): a vanilla hit whose
+     * causing entity is a player, on another player he is allied with, is cancelled HERE, at LOWEST, before every rider
+     * (each is ignoreCancelled), so neither vanilla's damage nor ours lands. The READ of what each vanilla hit does today,
+     * and what no guard sees, is {@code AllyGuard}'s. A stranger's hit is untouched (Ben: "2. A").
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onAlliedVanillaHit(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player victim)) return;
+        Entity causing = event.getDamageSource().getCausingEntity();
+        if (!io.github.butterflysmp.rpg.paper.party.AllyGuard.refuses(causing == null ? null : causing.getUniqueId(),
+                causing instanceof Player, victim.getUniqueId(), true, adapters.allegiance())) {
+            return;
+        }
+        event.setCancelled(true);
+        if (adapters.mobTrace().getAsBoolean()) {
+            adapters.log().info(io.github.butterflysmp.rpg.paper.party.AllyGuard.traceLine(causing.getName(), victim.getName(),
+                    event.getCause().name(), Bukkit.getCurrentTick()));
+        }
+    }
+
+    /**
      * 2b, THE SIDES GUARD ON TARGETING (H4, H5): a targeting the one table refuses is cancelled. Today that is only a
      * summon targeting a player or a summon; a mob may target a summon (H5). A summon's own choice of target is PR 3's.
      */

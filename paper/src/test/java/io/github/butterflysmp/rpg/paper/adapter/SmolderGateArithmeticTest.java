@@ -247,11 +247,11 @@ class SmolderGateArithmeticTest {
 
     @Test
     void safety_neitherThePulseNorAnIgniteBlastCanHarmAPlayer() {
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false, false,
                 MobHostility.PvpPath.PULSE), "PULSE: spared");
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false, false,
                 MobHostility.PvpPath.IGNITE_SPLASH), "IGNITE_SPLASH: spared");
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.SUMMON, false, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.SUMMON, false, false, false,
                 MobHostility.PvpPath.PULSE), "his wolf: refused");
     }
 

@@ -32,9 +32,11 @@ import java.util.UUID;
  *
  * <h2>Who is an ally (T4): {@link #isAlly}</h2>
  * Within {@code radius} blocks of his feet (feet to feet, inclusive), in his world, alive (custom health above 0), not a
- * spectator, and a {@link Kind#PLAYER} (him included) or a {@link Kind#SUMMON} (a body the summon store owns, whose owner
- * is a player: his or another player's; SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN, until a party system exists). Never a
- * mob, an animal, a villager or an armour stand.
+ * spectator, a {@link Kind#PLAYER} (him included) or a {@link Kind#SUMMON} (a body the summon store owns), AND ALLIED WITH
+ * HIM by the one port (the seat's A5, 2026-12-02; Ben: "4. Yes, only party members"): himself, his party's members, and the
+ * summons of any of them. A player outside his party and that player's summon are NOT healed. Never a mob, an animal, a
+ * villager or an armour stand. (Until 2026-12-02 every player and every player's summon was an ally: a SEAT PLACEHOLDER
+ * "until a party system exists".)
  *
  * <h2>When it fires (T5): {@link Decision#fires}</h2>
  * Only when at least one ally is hurt (health below its max). Then each hurt ally is healed; an ally at full health gains
@@ -129,10 +131,14 @@ public final class RadiantPulse {
         }
     }
 
-    /** Is this body an ally the pulse counts (T4)? Hurt or not is decided after. */
-    public static boolean isAlly(double radius, String wearerWorld, Vec3 wearerFeet, Candidate c) {
+    /**
+     * Is this body an ally the pulse counts (T4, A5)? Hurt or not is decided after.
+     *
+     * @param allied the allegiance port's answer for (the wearer, this body)
+     */
+    public static boolean isAlly(double radius, String wearerWorld, Vec3 wearerFeet, Candidate c, boolean allied) {
         boolean allowedKind = c.kind() == Kind.PLAYER || c.kind() == Kind.SUMMON;
-        return allowedKind
+        return allowedKind && allied
                 && c.world() != null && c.world().equals(wearerWorld)
                 && c.feet().distanceSquared(wearerFeet) <= radius * radius
                 && c.alive() && c.health() > 0
@@ -144,13 +150,13 @@ public final class RadiantPulse {
      * other ally {@code allyHeal}; each capped at what it misses. A full ally gains nothing.
      */
     public static Decision decide(Terms terms, double radius, UUID wearer, String wearerWorld, Vec3 wearerFeet,
-                                  List<Candidate> nearby) {
+                                  io.github.butterflysmp.rpg.core.party.Allegiance allegiance, List<Candidate> nearby) {
         Set<UUID> seen = new HashSet<>();
         int allies = 0;
         List<Heal> heals = new ArrayList<>();
         for (Candidate c : nearby) {
             if (!seen.add(c.id())) continue;
-            if (!isAlly(radius, wearerWorld, wearerFeet, c)) continue;
+            if (!isAlly(radius, wearerWorld, wearerFeet, c, allegiance.allied(wearer, c.id()))) continue;
             allies++;
             if (!(c.health() < c.max())) continue;   // full: nothing
             boolean self = c.id().equals(wearer);

@@ -24,6 +24,26 @@ class SummonFeedsTest {
                 90, 100, false, false, null, amount);
     }
 
+    /** A6: a mob that hurt ANY defended player (him or a member), the latest such tick; never another's record. */
+    @Test
+    void damagedAnyAtIsTheLatestAcrossTheDefended() {
+        AtomicLong tick = new AtomicLong(500);
+        SummonFeeds feeds = new SummonFeeds(tick::get);
+        UUID member = new UUID(0, 9), stranger = new UUID(0, 8);
+        feeds.onChange(damage(member, true, MOB, false, 10));
+        tick.set(530);
+        feeds.onChange(damage(stranger, true, MOB, false, 10));
+        assertEquals(OptionalLong.of(500), feeds.damagedAnyAt(java.util.List.of(HIM, member), MOB),
+                "the member's record, not the stranger's later one");
+        tick.set(540);
+        feeds.onChange(damage(HIM, true, MOB, false, 3));
+        // The member (500) FIRST and him (540) second: "the first record found" would read 500, "the latest" 540. (Listed
+        // him-first, the two coincided and a first-found mutation survived: ANYAT, 2026-12-02.)
+        assertEquals(OptionalLong.of(540), feeds.damagedAnyAt(java.util.List.of(member, HIM), MOB), "the latest");
+        assertEquals(OptionalLong.empty(), feeds.damagedAnyAt(java.util.List.of(HIM, member), OTHER));
+        assertEquals(OptionalLong.empty(), feeds.damagedAnyAt(java.util.List.of(), MOB));
+    }
+
     @Test
     void aMobsDamageToAPlayerIsRecordedAtItsTick() {
         AtomicLong tick = new AtomicLong(500);

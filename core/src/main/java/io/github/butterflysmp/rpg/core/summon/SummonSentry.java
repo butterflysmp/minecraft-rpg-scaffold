@@ -181,7 +181,7 @@ public final class SummonSentry {
         if (c.isEmpty()) return Optional.of(Reason.GONE);
         Candidate x = c.get();
         if (!x.alive()) return Optional.of(Reason.DEAD);
-        if (!MobHostility.harms(MobHostility.Side.SUMMON, x.side(), false, x.passive(), null)) return Optional.of(Reason.SIDE);
+        if (!MobHostility.summonHarms(x.side(), x.passive())) return Optional.of(Reason.SIDE);
         if (x.passive()) return Optional.of(Reason.PASSIVE);
         if (distance(summonAt, x.position()) > def.range()) return Optional.of(Reason.RANGE);
         if (!x.inSight()) return Optional.of(Reason.SIGHT);

@@ -802,9 +802,11 @@ public final class RpgPlugin extends JavaPlugin {
         // RADIANT PULSE (the Healing Tome's, an enchant since 2026-12-01): one clock per wearer, started and stopped by the
         // reconcile pass's own accessory reading, and re-checked at each pulse through the same function. It reads the
         // enchants as loaded now, and the summon store to know a summon. Traced under /rpg mobtrace.
-        this.healthSystem.bindTomePulses(new io.github.butterflysmp.rpg.paper.accessory.TomePulses(scheduler, stats,
-                adapters.summons(), id -> this.adapters.enchants().find(id), getLogger(), adapters.mobTrace(),
-                Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor));
+        io.github.butterflysmp.rpg.paper.accessory.TomePulses tomePulses = new io.github.butterflysmp.rpg.paper.accessory.TomePulses(
+                scheduler, stats, adapters.summons(), id -> this.adapters.enchants().find(id), getLogger(), adapters.mobTrace(),
+                Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor);
+        tomePulses.bindAllegiance(adapters.allegiance());   // A5: his party and its summons only (bound below, with parties)
+        this.healthSystem.bindTomePulses(tomePulses);
         // THE BLINK (the Blink Tome, 2026-11-26): one check clock per wearer, started and stopped by the same reading; its
         // state is the engine's (adapters.blinked()), and it is the guard every target choice asks and the sink every attack
         // tells. Traced under /rpg mobtrace. The random source is the server's own, unseeded.
@@ -960,6 +962,10 @@ public final class RpgPlugin extends JavaPlugin {
         // Ticked EVERY tick, so an offline removal lands at exactly 6000 (P-5); invites expire as they are read.
         this.parties = new io.github.butterflysmp.rpg.paper.party.PartyService(adapters, sidebar, nameplates::tracing);
         sidebar.bindParty(parties::sidebarView);
+        // ALLEGIANCE (the seat's A1): ONE port, over the one book and the summon store (a summon is its owner). Every engine
+        // harms caller, the vanilla ally guard, Radiant Pulse and the summons' defence all read it through this Late.
+        adapters.allegiance().bind(io.github.butterflysmp.rpg.core.party.Allegiance.of(parties.book(),
+                id -> adapters.summons().of(id).map(io.github.butterflysmp.rpg.core.summon.SummonStore.Summon::owner)));
         Runnable[] partyTick = new Runnable[1];
         partyTick[0] = () -> {
             if (!isEnabled()) return;

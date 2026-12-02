@@ -137,6 +137,13 @@ public interface CombatWorld {
     PulseRuns pulseRuns();
 
     /**
+     * THE ALLEGIANCE PORT (the seat's A1, 2026-12-02): every harms caller in the engine asks it for (attacker, victim) and
+     * passes the answer to {@code MobHostility.harms}. ABSTRACT, not {@code default}: an implementor that does not answer
+     * cannot compile (the {@code triggerScoreOf} precedent), so no fixture can stay silent about it.
+     */
+    io.github.butterflysmp.rpg.core.party.Allegiance allegiance();
+
+    /**
      * A pulse trace line (Z10), written while trace is on. The adapter adds the target's type and the tick
      * ({@link PulseLine#format}).
      */
