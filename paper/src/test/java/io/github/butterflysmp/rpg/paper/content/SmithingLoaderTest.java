@@ -54,12 +54,17 @@ class SmithingLoaderTest {
 
     @Test
     void theShippedFileDeclaresTheNetheriteUpgrade() {
-        SmithingUpgrades u = new SmithingLoader(log, WEAPONS::contains, MATERIALS::contains)
+        // 2026-12-02: the file also carries the four tool rows (T3), whole in SmithingToolsLoaderTest; this row reads the
+        // sword's, first and unchanged, and that nothing is refused. (It said "1 upgrades [...]" whole until then.)
+        SmithingUpgrades u = new SmithingLoader(log, WEAPONS::contains,
+                Set.of("diamond_pickaxe", "netherite_pickaxe", "diamond_axe", "netherite_axe", "diamond_shovel",
+                        "netherite_shovel", "diamond_hoe", "netherite_hoe")::contains, MATERIALS::contains)
                 .load(Path.of("src/main/resources/content/smithing.yml").toFile());
-        assertEquals(List.of(new SmithingUpgrades.Upgrade("diamond_sword", "netherite_upgrade_smithing_template",
-                "netherite_ingot", "netherite_sword")), u.all());
-        assertEquals(List.of("INFO Loaded smithing: 1 upgrades [diamond_sword + netherite_upgrade_smithing_template"
-                + " + netherite_ingot -> netherite_sword]"), lines);
+        assertEquals(new SmithingUpgrades.Upgrade("diamond_sword", "netherite_upgrade_smithing_template",
+                "netherite_ingot", "netherite_sword"), u.all().get(0));
+        assertEquals(1, lines.size(), "one Loaded line, no Refusing line: " + lines);
+        assertTrue(lines.get(0).startsWith("INFO Loaded smithing: 5 upgrades [diamond_sword + netherite_upgrade_smithing_template"
+                + " + netherite_ingot -> netherite_sword, "), lines.get(0));
     }
 
     @Test

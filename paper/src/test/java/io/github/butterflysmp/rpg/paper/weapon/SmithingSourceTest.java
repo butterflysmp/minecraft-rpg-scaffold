@@ -39,11 +39,14 @@ class SmithingSourceTest {
     void thePrepareHandlerObeysCoresThreeArms() throws IOException {
         String h = body(code("listener/RpgListeners.java"),
                 "public void onPrepareSmithing(org.bukkit.event.inventory.PrepareSmithingEvent event)");
-        assertTrue(h.contains("smithing.decide(weaponIdOf(base),\n                materialTokenOf(inv.getInputTemplate()),"
+        // 2026-12-02 (T3, one mechanism for weapons and tools): the base is asked by smithableIdOf (a weapon's id first,
+        // then a tool's) and the result minted by upgradeOf, whose weapon arm is WeaponItems.upgrade as before; both
+        // halves are pinned in SmithingToolsSourceTest. Until then this read weaponIdOf(base) and the upgrade inline.
+        assertTrue(h.contains("smithing.decide(smithableIdOf(base),\n                materialTokenOf(inv.getInputTemplate()),"
                 + " materialTokenOf(inv.getInputMineral()));"), h);
         assertTrue(h.contains("case NOT_OURS -> { }"), h);
         assertTrue(h.contains("case REFUSE -> event.setResult(null);"), h);
-        assertTrue(h.contains(".map(into -> WeaponItems.upgrade(base, into, adapters)).orElse(null));"), h);
+        assertTrue(h.contains("case UPGRADE -> event.setResult(upgradeOf(base, decision.result()));"), h);
     }
 
     /** The upgrade IS a re-mint (the carry of enchants, wear, quiver and score), then the id is the upgrade's. */

@@ -1,4 +1,4 @@
-# THE SMITHING TABLE'S UPGRADES OF MINTED WEAPONS (PLAN-weapon-tiers.md; the seat's brief, part g). Read by
+# THE SMITHING TABLE'S UPGRADES OF MINTED WEAPONS AND TOOLS (PLAN-weapon-tiers.md; the seat's brief, part g). Read by
 # SmithingLoader; one "Loaded smithing" line names every upgrade, and a bad row is refused by name.
 #
 # Ben, 2026-11-19 (PLAN-weapon-tiers.md 1.2, answer 4), asked whether netherite comes from a smithing-table upgrade of a
@@ -12,3 +12,23 @@ upgrades:
     template: netherite_upgrade_smithing_template
     addition: netherite_ingot
     result: netherite_sword
+
+# THE TOOLS (the seat's brief of 2026-12-02, T3; Ben: "3. yes"): the same upgrade, by the same code, one row a
+# kind. RULING: one upgrade mechanism for every kind of gear, not a second copy. A row's base and result are both
+# weapons or both tools; a row mixing them is refused at load.
+  - base: diamond_pickaxe
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_pickaxe
+  - base: diamond_axe
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_axe
+  - base: diamond_shovel
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_shovel
+  - base: diamond_hoe
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_hoe

@@ -173,4 +173,18 @@ public final class ToolItems {
         });
         return fresh;
     }
+
+    /**
+     * NETHERITE AT THE SMITHING TABLE, FOR A TOOL (the seat's brief of 2026-12-02, T3; Ben: "3. yes"). The same shape as
+     * {@link WeaponItems#upgrade}, by the seat's ruling of ONE mechanism: the base re-minted AS the upgrade (so the carry
+     * is {@code GearItems.carryInstanceData}, the code every kind's re-mint uses: wear clamped to the new material,
+     * enchants as raw bytes, quiver and score), then the id restamped to the upgrade's, since the carry copied the base's.
+     * The name and lore are the upgrade's, rebuilt from its definition.
+     */
+    public static ItemStack upgrade(ItemStack base, ToolDefinition into, AdapterContext adapters) {
+        ItemStack fresh = remint(base, into, adapters);
+        fresh.editMeta(meta -> meta.getPersistentDataContainer().set(adapters.keys().toolId,
+                org.bukkit.persistence.PersistentDataType.STRING, into.id()));
+        return fresh;
+    }
 }

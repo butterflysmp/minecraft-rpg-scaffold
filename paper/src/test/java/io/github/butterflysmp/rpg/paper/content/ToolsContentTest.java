@@ -92,7 +92,7 @@ class ToolsContentTest {
     @Test
     void everyShippedToolsKindRarityAndClaimFollowTheRules() {
         ToolRegistry tools = shipped();
-        assertEquals(25, tools.all().size(), "entries in content/tools (iron 5, wooden/stone/copper/golden/diamond 4 each)");
+        assertEquals(29, tools.all().size(), "entries in content/tools (iron 5, wooden/stone/copper/golden/diamond/netherite 4 each)");
         int uncommon = 0;
         for (ToolDefinition t : tools.all()) {
             String id = t.id();
@@ -107,7 +107,7 @@ class ToolsContentTest {
             assertEquals(tier.equals("netherite") ? java.util.Optional.empty() : java.util.Optional.of(id), t.craftResult(),
                     id + ": the claim");
         }
-        assertEquals(4, uncommon, "the control: the uncommon arm is reached (the four diamond tools)");
+        assertEquals(8, uncommon, "the control: the uncommon arm is reached (the four diamond and four netherite tools)");
         // Mutation: author diamond_pickaxe rarity: common -> reddens. Mutation: drop a craft_result -> reddens.
     }
 
