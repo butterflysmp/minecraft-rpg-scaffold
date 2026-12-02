@@ -1,0 +1,210 @@
+# GATE-tools (docs/gates/GATE-tools.md): THE REST OF THE TOOLS (the seat's brief of 2026-12-02), the last gate of the
+# stack #395-#400, typed by Ben ALONE:
+#   /rpg selftest tools
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF. NO ASK. SAFETY 0.000: no step deals him damage; the only mobs are BL3RAR's NoAI zombie
+# and MG8R's NoAI zombie, and his Blaze and golem cannot hurt him.
+#
+# THE FRAME: every row begins at F, facing east; MG8R stands at G = F + (20, 0). Nothing is asked of his hands: the crafts
+# go through the Recipe Book (/recipes, a click), the smithing table is the driver's own real view (vanilla_use netherite),
+# which reads what the table OFFERS and empties every input, so nothing is taken from him or handed back.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# TL1A: A CRAFTED COMMON TOOL MINTS. Three cobblestone and two sticks, the Recipe Book (level 3), "Stone Pickaxe" clicked;
+# then held, its tooltip whole: "Stone Pickaxe" in the common colour, the footer "Common Pickaxe", no flavour line.
+TL1A:
+  - cmd: "rpg playerxp set @s 3 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 40
+  - hold: empty
+  - cmd: "give @s minecraft:cobblestone 3"
+  - cmd: "give @s minecraft:stick 2"
+  - wait: 2
+  - probe_inventory: stone_pickaxe
+  - cmd: "recipes"
+  - wait: 3
+  - dump: menu
+  - click: "Stone Pickaxe"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - probe_inventory: stone_pickaxe
+  - hold: stone_pickaxe
+  - wait: 2
+  - dump: held
+
+# TL1B: A CRAFTED DIAMOND TOOL MINTS UNCOMMON. Three diamonds and two sticks, "Diamond Pickaxe" clicked; held: "Diamond
+# Pickaxe" in the uncommon colour, the footer "Uncommon Pickaxe".
+TL1B:
+  - cmd: "rpg playerxp set @s 3 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 40
+  - hold: empty
+  - cmd: "give @s minecraft:diamond 3"
+  - cmd: "give @s minecraft:stick 2"
+  - wait: 2
+  - probe_inventory: diamond_pickaxe
+  - cmd: "recipes"
+  - wait: 3
+  - dump: menu
+  - click: "Diamond Pickaxe"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - probe_inventory: diamond_pickaxe
+  - hold: diamond_pickaxe
+  - wait: 2
+  - dump: held
+
+# TL2: THE IRON PICKAXE WHOLE, NO FLAVOUR LINE; THEN AN OLD-FORM IRON PICKAXE (tagged, carrying the four lore lines it was
+# minted with before this stack), refreshed by /rpg refresh, the join's own GearRefresher.refresh: the line is gone.
+TL2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - dump: held
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "give @s minecraft:iron_pickaxe[custom_data={PublicBukkitValues:{\"rpg:tool_id\":\"iron_pickaxe\"}},lore=[\"\",\"Bites stone like it owes it money.\",\"\",\"Common Pickaxe\"]]"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg refresh"
+  - wait: 2
+  - dump: held
+
+# TL3: THE SMITHING TABLE. A minted Diamond Pickaxe, its enchant state staged exactly (Unbreaking II, active) and its wear
+# 137; the table's offer for it read whole, and its base on the same line; then a PLAIN diamond pickaxe's offer (the
+# control: vanilla's own smith). Nothing taken: the diamond pickaxe still his, no netherite pickaxe.
+TL3:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give diamond_pickaxe"
+  - wait: 2
+  - hold: diamond_pickaxe
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 2"
+  - wait: 2
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg durability set 137"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - wait: 2
+  - dump: held
+  - vanilla_use: "netherite held"
+  - vanilla_use: "netherite plain"
+  - wait: 2
+  - probe_inventory: diamond_pickaxe
+  - probe_inventory: netherite_pickaxe
+
+# TL4: THE NETHERITE SWORD'S UPGRADE STILL READS AS ITS OWN GATE READ IT (GATE-sword-smithing SSA2): one offer line, the
+# same code path, its id netherite_sword, its enchants and wear the base's.
+TL4:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give diamond_sword"
+  - wait: 2
+  - hold: diamond_sword
+  - cmd: "rpg durability set 211"
+  - wait: 2
+  - vanilla_use: "netherite held"
+
+# BL3RAR (GATE-mini-golem's notes, OWED): the Blaze standing when its mob appears, ONE case. The read is moved to 74 ticks
+# after the mob (BL3RA read at 64, which a third Scorch tick could share): six shots and six hits before it, three Scorch
+# ticks, the fourth Scorch tick and the next burst after it, for either goal parity.
+BL3RAR:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 74
+  - probe_summon: "4"
+  - probe: "b3a 16"
+  - cmd: "kill @e[tag=b3a,distance=..48]"
+
+# MG8R (GATE-mini-golem's notes, OWED): the golem's death by one hit, at G. The drops line and the removal at D + 1 (the
+# READ: applyDamageAs hops one tick, EntityScheduler.run); cause=death; at D + 10 no item and no orb.
+MG8R:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k8","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}'
+  - wait: 2
+  - probe_summon: "8"
+  - cmd: "damage @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k8,limit=1]"
+  - wait: 10
+  - probe_summon: "8"
+  - probe_entities: "item 12"
+  - probe_entities: "experience_orb 12"
+  - cmd: "kill @e[tag=k8,distance=..48]"
