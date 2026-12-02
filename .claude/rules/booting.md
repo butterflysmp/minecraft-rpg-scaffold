@@ -20,7 +20,7 @@ whose line is missing from the report did not happen.
    `CLEAN` (a MIXED file, or `BLIND` with exit 3) is a STOP: every CR reading the boot or its report takes would be a
    number that is neither. **A bare `CLEAN` without the `control:` line is not the step**, because the script refuses a
    verdict only when its own control fails, and the control line is what shows it ran. *(Until 2026-12-02 the sweep was
-   a rule in `verification.md` with no named place in a boot, so it was run when someone remembered.)*
+   a rule in `verification.md` (its account is now `docs/accounts/verification-accounts.md`) with no named place in a boot, so it was run when someone remembered.)*
 3. **The gate's own CARRIED STATE**, in its order (no JVM, the backup and its counts, the config line, the staged or
    absent folders).
    **The tree is clean and pushed before the boot command:** `git status --porcelain` prints nothing, and `git

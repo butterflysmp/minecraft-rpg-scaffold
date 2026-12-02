@@ -16,7 +16,7 @@ gh pr view <n> --json headRefOid,mergeStateStatus,statusCheckRollup \
 
 - **Bind it to the head**: `headRefOid` must equal the head you are squashing (`--match-head-commit`). A check read
   before a push is a reading of a commit that is no longer the PR (the wrong-CI-run binding failure in
-  `.claude/rules/verification.md`).
+  `docs/accounts/verification-accounts.md`).
 - **The report line is generated, never written:** each check's name, status and conclusion, as printed, beside the
   head sha.
 - **`mergeStateStatus` is not the check.** `UNSTABLE` means a check is not green yet; `CLEAN` is not read as proof that
