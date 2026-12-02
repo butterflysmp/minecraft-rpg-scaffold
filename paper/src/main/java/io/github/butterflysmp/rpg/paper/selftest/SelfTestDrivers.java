@@ -1181,14 +1181,15 @@ final class SelfTestDrivers {
     }
 
     /**
-     * The smithing table's OFFER, whole (GATE-tools TL3, TL4): {@code id=<weapon or tool id|none> wear=<damage>/<max>
+     * The smithing table's OFFER, whole (GATE-tools TL3, TL4, TL5): {@code id=<weapon, tool or armor id|none> wear=<damage>/<max>
      * enchant_data=<the raw container|null> rolled=<true|false> name=<styled> lore=[...]}, read off the result slot, never
      * off a taken item; then the BASE it was offered for, {@code input_wear=<damage>/<max> input_enchant_data=<raw|null>
      * input_rolled=<true|false>}, so the carry reads as equality on one line.
      */
     private String offer(ItemStack result, ItemStack input) {
         return " id=" + WeaponItems.weaponId(result, keys)
-                        .or(() -> io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(result, keys)).orElse("none")
+                        .or(() -> io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(result, keys))
+                        .or(() -> io.github.butterflysmp.rpg.paper.weapon.ArmorItems.armorId(result, keys)).orElse("none")
                 + " wear=" + wearOf(result) + " enchant_data=" + enchantDataOf(result)
                 + " rolled=" + io.github.butterflysmp.rpg.paper.weapon.EnchantItems.isRolled(result, keys)
                 + " name=" + SelfTestLines.styled(result.effectiveName()) + " lore=" + lore(result)

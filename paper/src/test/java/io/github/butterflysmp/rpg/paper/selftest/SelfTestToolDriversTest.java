@@ -91,6 +91,9 @@ class SelfTestToolDriversTest {
                 "\" input_wear=\"", "\" input_enchant_data=\"", "\" input_rolled=\""}) {
             assertTrue(offer.contains(field), field + " in " + offer);
         }
+        // RULING A (2026-12-02): the offer's id names an armor piece too (GATE-tools TL5), after a weapon's and a tool's.
+        assertTrue(offer.contains(".or(() -> io.github.butterflysmp.rpg.paper.weapon.ToolItems.toolId(result, keys))\n"
+                + "                        .or(() -> io.github.butterflysmp.rpg.paper.weapon.ArmorItems.armorId(result, keys)).orElse(\"none\")"), offer);
         // Mutation: read the result before the ingot is placed -> the order assertion reddens.
     }
 
