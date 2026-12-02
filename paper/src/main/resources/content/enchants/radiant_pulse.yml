@@ -3,9 +3,10 @@
 # BEN, 2026-12-01: "Radiant Pulse - Heals 10/20/30 HP to each ally in an 8 Block Radius every 12s"; "Yes it's the same"
 # (only when someone is hurt, no mana); "Don't forget it should heal friendly summons too".
 #
-# Every PULSE heals each HURT ally within `radius` blocks (feet to feet): the wearer, every other player, and every summon
-# a player owns (SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN, until a party system exists). Never a mob, an animal or a
-# villager. FLAT: not the wearer's level, gear score, stats or a crit; never above a body's max health. No pulse while
+# Every PULSE heals each HURT ally within `radius` blocks (feet to feet): the wearer, his party's members, and the summons
+# of any of them (Ben, 2026-12-02: "4. Yes, only party members"; core RadiantPulse asks the one allegiance port). A player
+# outside his party and that player's summon are not healed. (Until 2026-12-02: every player and every player's summon, a
+# SEAT PLACEHOLDER "until a party system exists".) Never a mob, an animal or a villager. FLAT: not the wearer's level, gear score, stats or a crit; never above a body's max health. No pulse while
 # nobody in range is hurt. Its modifiers are pulsar.yml, overflow.yml and refund.yml (EnchantEffect.modifies).
 # The decision is core RadiantPulse; the clock is paper TomePulses.
 #
