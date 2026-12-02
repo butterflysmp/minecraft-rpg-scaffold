@@ -80,9 +80,18 @@ public final class EnchantLore {
 
         List<Component> out = new ArrayList<>(enchantLines.size() + 1 + base.size());
         out.addAll(enchantLines);
-        out.add(Component.empty().decoration(TextDecoration.ITALIC, false));
+        // RULING L (the seat's addendum 1 to the tools brief, 2026-12-02): ONE blank, never two. A tool's base begins with
+        // its footer's own blank (GearLore.appendRarityFooter), so the separator is added only when the base does not
+        // already begin with one. A weapon's, shield's and armor piece's base begins with a stat or score line: unchanged.
+        if (!beginsWithBlank(base)) out.add(Component.empty().decoration(TextDecoration.ITALIC, false));
         out.addAll(base);
         return out;
+    }
+
+    /** A first line that renders as nothing: no text and no children (GearLore.blank's shape). */
+    private static boolean beginsWithBlank(List<Component> base) {
+        return !base.isEmpty() && net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(base.get(0)).isEmpty();
     }
 
     /** "unbreaking" -> "Unbreaking", for an id whose content file has gone missing. */
