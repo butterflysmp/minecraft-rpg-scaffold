@@ -118,6 +118,16 @@ public final class SummonTrace {
                 from.z());
     }
 
+    /**
+     * RULING D: a summon's death, its drops cleared. Keyed on the body's summon MARKER, not the store (the store may
+     * already have let it go), so the owner is the marker's text ({@code -} when it names none). By named fields: how
+     * many stacks and how much XP were cleared, and the tick.
+     */
+    public static String dropsCleared(String owner, UUID body, String entity, SummonDrops.Cleared c, long tick) {
+        return String.format(Locale.ROOT, "SUMMON drops_cleared owner=%s body=%s entity=%s stacks=%d xp=%d tick=%d", owner,
+                body, entity, c.stacks(), c.xp(), tick);
+    }
+
     public static String removed(SummonStore.Summon s, Vec3 at, SummonRemoval cause) {
         return "SUMMON removed " + where(s, at) + " cause=" + cause.token();
     }

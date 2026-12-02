@@ -1319,6 +1319,31 @@ public final class RpgListeners implements Listener {
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.DEATH);
     }
 
+    /**
+     * RULING D (the seat's addendum 1 to the Mini Golem Seeds brief, 2026-12-01): A SUMMON'S DEATH DROPS NOTHING AND GIVES
+     * NO XP, every kind, however it dies. The items are Ben's (addendum 2: <i>"1. Yes, no item drops"</i>); the XP is the
+     * seat's, OPEN FOR BEN. Keyed on our summon MARKER (the {@code summonOwner} tag), not the store, which
+     * {@link #onSummonBodyDeath} lets go of at MONITOR. HIGHEST, so it clears after any other listener has added a drop.
+     *
+     * <p>READ: paper-api's {@code EntityDeathEvent} carries a mutable {@code getDrops()} and {@code setDroppedExp}. A
+     * summon's customHP reaching 0 is a real vanilla death ({@code MobDeathSystem}: {@code setHealth(0)}), which runs the
+     * loot table: the iron golem's drops iron with no player condition. {@code /kill} does NOT reach here: vanilla's
+     * {@code LivingEntity.kill} is {@code hurtServer(genericKill)}, cause KILL, which {@link #onSummonDamaged} cancels
+     * before removing the body ({@code cause=killed}), so no death event fires and no loot table runs.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSummonDeathDrops(EntityDeathEvent event) {
+        String owner = event.getEntity().getPersistentDataContainer().get(adapters.keys().summonOwner,
+                PersistentDataType.STRING);
+        io.github.butterflysmp.rpg.core.summon.SummonDrops.clear(owner != null, event.getDrops(), event.getDroppedExp())
+                .ifPresent(c -> {
+                    event.setDroppedExp(0);
+                    adapters.log().info(io.github.butterflysmp.rpg.core.summon.SummonTrace.dropsCleared(owner,
+                            event.getEntity().getUniqueId(), event.getEntity().getType().getKey().getKey(), c,
+                            Bukkit.getCurrentTick()));
+                });
+    }
+
     /** D1: untamed and ownerless, so every interaction is refused: feeding, a bone, a dye, a name tag, sitting. */
     @EventHandler(ignoreCancelled = true)
     public void onSummonInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {
