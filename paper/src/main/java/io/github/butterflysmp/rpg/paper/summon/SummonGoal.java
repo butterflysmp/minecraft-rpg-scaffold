@@ -140,20 +140,8 @@ public final class SummonGoal implements Goal<Mob> {
      * it as gone (CC'S CALL: reported as {@code dropped:gone}).
      */
     private List<SummonGuard.Candidate> candidates(Player owner, Optional<UUID> directed) {
-        List<SummonGuard.Candidate> out = new ArrayList<>();
-        java.util.Set<UUID> seen = new java.util.HashSet<>();
-        double r = def.giveUpRange();
-        List<Entity> near = new ArrayList<>(owner.getNearbyEntities(r, r, r));
-        directed.map(Bukkit::getEntity).ifPresent(near::add);
-        current.map(SummonGuard.Held::id).map(Bukkit::getEntity).ifPresent(near::add);
-        for (Entity e : near) {
-            if (!(e instanceof LivingEntity l) || l.equals(body) || l.equals(owner) || !seen.add(l.getUniqueId())) continue;
-            if (!l.getWorld().equals(owner.getWorld())) continue;   // G1: another world is gone
-            out.add(new SummonGuard.Candidate(l.getUniqueId(), CombatSides.of(l, ctx.keys()), vec(l), LiveTargets.isLive(l),
-                    feeds.damagedAt(owner.getUniqueId(), l.getUniqueId()),
-                    l instanceof Mob m && owner.equals(m.getTarget())));
-        }
-        return out;
+        // A6: the ONE builder, shared with the other guarding summon; the radius is still measured from HIM.
+        return SummonCandidates.guard(ctx, feeds, body, owner, def.giveUpRange(), directed, current.map(SummonGuard.Held::id));
     }
 
     private static Vec3 vec(Entity e) {

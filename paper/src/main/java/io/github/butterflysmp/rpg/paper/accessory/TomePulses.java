@@ -103,6 +103,20 @@ public final class TomePulses {
         this.trace = trace;
         this.tick = tick;
         this.contributions = contributions;
+        // A5 until bound: NO PARTY, him and his own summons (a summon is its owner, through the store this already holds).
+        this.allegiance = (a, b) -> {
+            if (a == null || b == null) return false;
+            UUID x = summons.of(a).map(SummonStore.Summon::owner).orElse(a);
+            UUID y = summons.of(b).map(SummonStore.Summon::owner).orElse(b);
+            return x.equals(y);
+        };
+    }
+
+    /** A5 (the seat, 2026-12-02): who the pulse may heal. {@code RpgPlugin} binds the one party-aware port at enable. */
+    private volatile io.github.butterflysmp.rpg.core.party.Allegiance allegiance;
+
+    public void bindAllegiance(io.github.butterflysmp.rpg.core.party.Allegiance allegiance) {
+        this.allegiance = java.util.Objects.requireNonNull(allegiance);
     }
 
     /** One worn item's active Radiant Pulse: its slot, its accessory, and its resolved terms. */
@@ -228,7 +242,7 @@ public final class TomePulses {
             nearby.add(candidate(living));
             bodies.put(living.getUniqueId(), living);
         }
-        RadiantPulse.Decision d = RadiantPulse.decide(terms, r, wearerId, world, vec(feet), nearby);
+        RadiantPulse.Decision d = RadiantPulse.decide(terms, r, wearerId, world, vec(feet), allegiance, nearby);
         if (!d.fires()) return;   // nobody hurt: no heal, no line
         if (trace.getAsBoolean()) log.info(fireLine(wearer.getName(), terms, d.heals().size(), tick.getAsInt()));
         for (RadiantPulse.Heal h : d.heals()) {

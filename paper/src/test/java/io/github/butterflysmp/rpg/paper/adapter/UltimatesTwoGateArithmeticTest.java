@@ -54,13 +54,13 @@ class UltimatesTwoGateArithmeticTest {
 
     @Test
     void safety_thePulseAndIgniteSparePlayersAndThePulseRefusesHisWolf() {
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false, false,
                 MobHostility.PvpPath.PULSE), "PULSE (Smolder's rings, Solar Flare's bursts): players spared");
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.PLAYER, false, false, false,
                 MobHostility.PvpPath.IGNITE_SPLASH), "IGNITE_SPLASH: spared");
-        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.SUMMON, false, false,
+        assertFalse(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.SUMMON, false, false, false,
                 MobHostility.PvpPath.PULSE), "his wolf: refused");
-        assertTrue(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.MOB, false, false,
+        assertTrue(MobHostility.harms(MobHostility.ENGINE_ATTACKER, MobHostility.Side.MOB, false, false, false,
                 MobHostility.PvpPath.PULSE), "CONTROL: a mob is struck");
     }
 

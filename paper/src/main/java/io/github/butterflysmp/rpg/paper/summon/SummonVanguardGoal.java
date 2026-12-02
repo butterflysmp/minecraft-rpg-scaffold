@@ -198,20 +198,8 @@ public final class SummonVanguardGoal implements Goal<Mob> {
      * candidates, on this summon's give-up range: a body in ANOTHER WORLD is left out, so the guard reads it as gone.
      */
     private List<SummonGuard.Candidate> candidates(Player owner, Optional<UUID> directed) {
-        List<SummonGuard.Candidate> out = new ArrayList<>();
-        Set<UUID> seen = new HashSet<>();
-        double r = guardView.giveUpRange();
-        List<Entity> near = new ArrayList<>(owner.getNearbyEntities(r, r, r));
-        directed.map(Bukkit::getEntity).ifPresent(near::add);
-        current.map(SummonGuard.Held::id).map(Bukkit::getEntity).ifPresent(near::add);
-        for (Entity e : near) {
-            if (!(e instanceof LivingEntity l) || l.equals(body) || l.equals(owner) || !seen.add(l.getUniqueId())) continue;
-            if (!l.getWorld().equals(owner.getWorld())) continue;
-            out.add(new SummonGuard.Candidate(l.getUniqueId(), CombatSides.of(l, ctx.keys()), vec(l.getLocation()),
-                    LiveTargets.isLive(l), feeds.damagedAt(owner.getUniqueId(), l.getUniqueId()),
-                    l instanceof Mob m && owner.equals(m.getTarget())));
-        }
-        return out;
+        // A6: the ONE builder, shared with the other guarding summon; the radius is still measured from HIM.
+        return SummonCandidates.guard(ctx, feeds, body, owner, guardView.giveUpRange(), directed, current.map(SummonGuard.Held::id));
     }
 
     private static Vec3 vec(Location l) {

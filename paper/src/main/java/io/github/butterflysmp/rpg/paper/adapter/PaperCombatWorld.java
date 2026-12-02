@@ -320,6 +320,12 @@ public final class PaperCombatWorld implements CombatWorld {
         return ctx.pulseRuns();
     }
 
+    /** A1: the one port, bound at enable over the party book and the summon store ({@code RpgPlugin}). */
+    @Override
+    public io.github.butterflysmp.rpg.core.party.Allegiance allegiance() {
+        return ctx.allegiance();
+    }
+
     /** A pulse line (Z10), while {@code /rpg mobtrace} is on: the target's entity type (or {@code gone}) and the tick. */
     @Override
     public void tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine line) {

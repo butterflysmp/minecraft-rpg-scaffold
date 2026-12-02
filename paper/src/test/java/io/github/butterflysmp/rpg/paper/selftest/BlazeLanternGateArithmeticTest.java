@@ -313,7 +313,7 @@ class BlazeLanternGateArithmeticTest {
 
     @Test
     void bl8_theCowIsPassive_andNeverEligible() {
-        assertTrue(MobHostility.harms(MobHostility.Side.SUMMON, MobHostility.Side.MOB, false, true, null),
+        assertTrue(MobHostility.harms(MobHostility.Side.SUMMON, MobHostility.Side.MOB, false, true, false, null),
                 "the table would let a bolt strike a cow on its path (unchanged, reported)");
         SummonSentry.Decision d = SummonSentry.decide(sentry(), Vec3.ZERO, BLAZE, Optional.empty(), Optional.empty(),
                 List.of(new SummonSentry.Candidate(new UUID(8, 1), MobHostility.Side.MOB, new Vec3(5, 0, -2), true, true, true)),
@@ -327,7 +327,7 @@ class BlazeLanternGateArithmeticTest {
 
     @Test
     void safety_everyTermExecuted_theSumIs0() {
-        assertFalse(MobHostility.harms(MobHostility.Side.SUMMON, MobHostility.Side.PLAYER, false, false, null),
+        assertFalse(MobHostility.harms(MobHostility.Side.SUMMON, MobHostility.Side.PLAYER, false, false, false, null),
                 "his summon's hit on him: refused (the wolf's and the Blaze's)");
         assertTrue(MobHostility.refusedSummonCell(MobHostility.Side.SUMMON, MobHostility.Side.PLAYER),
                 "a bolt PASSES THROUGH him (castRay, Q3)");

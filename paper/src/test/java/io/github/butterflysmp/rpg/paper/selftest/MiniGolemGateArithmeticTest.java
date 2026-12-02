@@ -352,7 +352,7 @@ class MiniGolemGateArithmeticTest {
 
     @Test
     void safety_everyTermExecuted_theSumIs0() {
-        assertFalse(MobHostility.harms(MobHostility.Side.SUMMON, MobHostility.Side.PLAYER, false, false, null),
+        assertFalse(MobHostility.harms(MobHostility.Side.SUMMON, MobHostility.Side.PLAYER, false, false, false, null),
                 "his summon's hit on him: refused");
         assertTrue(MobHostility.refusedSummonCell(MobHostility.Side.SUMMON, MobHostility.Side.PLAYER),
                 "a bolt PASSES THROUGH him");

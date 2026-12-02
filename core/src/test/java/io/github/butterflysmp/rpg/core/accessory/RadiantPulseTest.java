@@ -141,6 +141,12 @@ class RadiantPulseTest {
     private static final Vec3 HERE = new Vec3(0, 64, 0);
     private static final Terms ALL_ONE = new Terms(220, 15, 20);
 
+    /**
+     * The rows below test radius, world, kind, life and the amounts, so every body in them is HIS or his party's (A5's
+     * allegiance answers yes for all). Who is NOT his is {@link #a5_anOutsiderAndHisSummonAreNotHealed}'s.
+     */
+    private static final io.github.butterflysmp.rpg.core.party.Allegiance ALL_HIS = (a, b) -> true;
+
     private static Candidate c(String name, Kind kind, double dx, double health, double max) {
         UUID id = name.equals("ben") ? HIM : UUID.nameUUIDFromBytes(name.getBytes());
         return new Candidate(id, name, kind, "world", new Vec3(dx, 64, 0), true, false, health, max);
@@ -161,8 +167,8 @@ class RadiantPulseTest {
                 new Row("a hurt animal (a cow)", c("cow", Kind.MOB, 3, 3, 10), false, 0),
                 new Row("an armour stand", c("stand", Kind.ARMOR_STAND, 3, 1, 10), false, 0),
                 new Row("anything else (a villager)", c("villager", Kind.OTHER, 3, 1, 20), false, 0))) {
-            assertEquals(row.ally(), RadiantPulse.isAlly(8, "world", HERE, row.c()), row.why());
-            Decision d = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, List.of(row.c()));
+            assertEquals(row.ally(), RadiantPulse.isAlly(8, "world", HERE, row.c(), true), row.why());
+            Decision d = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, ALL_HIS, List.of(row.c()));
             assertEquals(row.ally(), d.fires(), row.why() + ": fires only with a hurt ally");
             if (row.ally()) {
                 assertEquals(1, d.heals().size(), row.why());
@@ -175,21 +181,49 @@ class RadiantPulseTest {
 
     @Test
     void t4_theKindOfEachHeal() {
-        Decision d = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, List.of(
+        Decision d = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, ALL_HIS, List.of(
                 c("ben", Kind.PLAYER, 0, 50, 100), c("amy", Kind.PLAYER, 2, 50, 100), c("wolf", Kind.SUMMON, 2, 50, 100)));
         assertEquals(List.of("self", "player", "summon"), d.heals().stream().map(h -> h.kind().token()).toList());
         assertEquals(List.of(20.0, 15.0, 15.0), d.heals().stream().map(RadiantPulse.Heal::amount).toList());
+    }
+
+    /**
+     * A5 (the seat, 2026-12-02; Ben: "4. Yes, only party members"): the wearer, his party's members and the summons of any
+     * of them are healed; a player outside his party and that player's summon are not, however hurt and however near.
+     */
+    @Test
+    void a5_anOutsiderAndHisSummonAreNotHealed() {
+        var book = new io.github.butterflysmp.rpg.core.party.PartyBook(() -> 0, n -> 0, ch -> { });
+        Candidate amy = c("amy", Kind.PLAYER, 2, 50, 100), amysWolf = c("amysWolf", Kind.SUMMON, 2, 50, 100),
+                cy = c("cy", Kind.PLAYER, 2, 50, 100), cysWolf = c("cysWolf", Kind.SUMMON, 2, 50, 100),
+                bensWolf = c("bensWolf", Kind.SUMMON, 2, 50, 100);
+        java.util.Map<UUID, UUID> owners = java.util.Map.of(amysWolf.id(), amy.id(), cysWolf.id(), cy.id(),
+                bensWolf.id(), HIM);
+        var allegiance = io.github.butterflysmp.rpg.core.party.Allegiance.of(book,
+                id -> java.util.Optional.ofNullable(owners.get(id)));
+        List<Candidate> near = List.of(c("ben", Kind.PLAYER, 0, 50, 100), amy, amysWolf, cy, cysWolf, bensWolf);
+
+        // NO PARTY: him and his own wolf only.
+        assertEquals(List.of("ben", "bensWolf"),
+                RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, allegiance, near).heals().stream().map(h -> h.name()).toList());
+        // IN A PARTY WITH AMY: Amy and her wolf too; Cy and his wolf never.
+        book.create(HIM);
+        book.invite(HIM, amy.id());
+        book.join(amy.id(), HIM);
+        Decision d = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, allegiance, near);
+        assertEquals(List.of("ben", "amy", "amysWolf", "bensWolf"), d.heals().stream().map(h -> h.name()).toList());
+        assertEquals(4, d.allies());
     }
 
     // ---- T5: it fires only when an ally is hurt ----
 
     @Test
     void t5_nobodyHurt_noFire_andAHurtMobDoesNotMakeItFire() {
-        Decision full = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, List.of(
+        Decision full = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, ALL_HIS, List.of(
                 c("ben", Kind.PLAYER, 0, 100, 100), c("wolf", Kind.SUMMON, 2, 40, 40), c("zombie", Kind.MOB, 2, 1, 100)));
         assertFalse(full.fires());
         assertEquals(2, full.allies(), "two allies counted, neither hurt");
-        Decision summonHurt = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, List.of(
+        Decision summonHurt = RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, ALL_HIS, List.of(
                 c("ben", Kind.PLAYER, 0, 100, 100), c("wolf", Kind.SUMMON, 2, 30, 40)));
         assertTrue(summonHurt.fires(), "a hurt SUMMON alone makes it fire");
         assertEquals(1, summonHurt.heals().size(), "he, unhurt, gains nothing");
@@ -202,9 +236,9 @@ class RadiantPulseTest {
         Candidate zero = new Candidate(UUID.randomUUID(), "zero", Kind.SUMMON, "world", HERE, true, false, 0, 100);
         Candidate spec = new Candidate(UUID.randomUUID(), "spec", Kind.PLAYER, "world", HERE, true, true, 50, 100);
         Candidate nether = new Candidate(UUID.randomUUID(), "nether", Kind.PLAYER, "world_nether", HERE, true, false, 50, 100);
-        for (Candidate x : List.of(dead, zero, spec, nether)) assertFalse(RadiantPulse.isAlly(8, "world", HERE, x), x.name());
+        for (Candidate x : List.of(dead, zero, spec, nether)) assertFalse(RadiantPulse.isAlly(8, "world", HERE, x, true), x.name());
         Candidate amy = c("amy", Kind.PLAYER, 2, 50, 100);
-        assertEquals(1, RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, List.of(amy, amy)).heals().size(), "once each");
+        assertEquals(1, RadiantPulse.decide(ALL_ONE, 8, HIM, "world", HERE, ALL_HIS, List.of(amy, amy)).heals().size(), "once each");
     }
 
     // ---- T8: the wording (SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN) ----

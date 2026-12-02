@@ -48,21 +48,21 @@ class SparePassivesTest {
     @Test
     void theAreaArmSparesAPassiveMobAndOnlyThatCell() {
         for (PvpPath p : PvpPath.values()) {
-            assertEquals(AIMED.contains(p), MobHostility.harms(Side.PLAYER, Side.MOB, false, true, p),
+            assertEquals(AIMED.contains(p), MobHostility.harms(Side.PLAYER, Side.MOB, false, true, false, p),
                     "PLAYER -> a PASSIVE mob on " + p);
-            assertTrue(MobHostility.harms(Side.PLAYER, Side.MOB, false, false, p), "PLAYER -> a hostile mob on " + p);
+            assertTrue(MobHostility.harms(Side.PLAYER, Side.MOB, false, false, false, p), "PLAYER -> a hostile mob on " + p);
             // passive changes no other cell
             for (Side attacker : Side.values()) {
                 for (Side victim : Side.values()) {
                     if (attacker == Side.PLAYER && victim == Side.MOB) continue;
-                    assertEquals(MobHostility.harms(attacker, victim, false, false, p),
-                            MobHostility.harms(attacker, victim, false, true, p), attacker + " -> " + victim + " on " + p);
+                    assertEquals(MobHostility.harms(attacker, victim, false, false, false, p),
+                            MobHostility.harms(attacker, victim, false, true, false, p), attacker + " -> " + victim + " on " + p);
                 }
             }
         }
         // the mob row, which names no path, is untouched by a passive victim
-        assertEquals(MobHostility.harms(Side.MOB, Side.MOB, false, false, null),
-                MobHostility.harms(Side.MOB, Side.MOB, false, true, null));
+        assertEquals(MobHostility.harms(Side.MOB, Side.MOB, false, false, false, null),
+                MobHostility.harms(Side.MOB, Side.MOB, false, true, false, null));
     }
 
     // --- the engine, through FakeWorld: no flag on the ability, only the table ---

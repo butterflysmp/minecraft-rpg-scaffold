@@ -256,7 +256,7 @@ public final class ProjectileFlight {
             // A SUMMON's bolt (the attacker overload) is admitted by its own row: a mob, passive or not.
             Combatant body = hit.get().combatant();
             boolean admitted = body == null || io.github.butterflysmp.rpg.core.mob.MobHostility.harms(attacker,
-                    body.state().side(), false, body.state().passive(), io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
+                    body.state().side(), false, body.state().passive(), world.allegiance().allied(caster.id(), body.id()), io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
             // H3's trace (2026-11-29): one line on every HOMING hit, read off the struck body's snapshot (captured by
             // castRay on this tick). hitY is the RayHit's point: where this tick's segment ENTERS the body's box (READ,
             // PaperCombatWorld.castRay: RayTraceResult.getHitPosition, RAY_SIZE 0). Under mobtrace only (traceNamed).
@@ -480,7 +480,7 @@ public final class ProjectileFlight {
         double bestDistanceSquared = Double.POSITIVE_INFINITY;
         for (Combatant candidate : world.combatantsNear(from, radius)) {
             if (candidate.id().equals(caster.id())) continue;
-            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false, candidate.state().passive(),
+            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false, candidate.state().passive(), world.allegiance().allied(caster.id(), candidate.id()),
                     io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.HOMING_PICK)) continue;   // R2: the one table
             double distanceSquared = candidate.state().position().distanceSquared(from);
             if (distanceSquared >= bestDistanceSquared) continue;
@@ -560,7 +560,7 @@ public final class ProjectileFlight {
                     touch = FuseRules.Touch.BLOCK;
                     met = hit.get().point();
                 } else if (io.github.butterflysmp.rpg.core.mob.MobHostility.harms(
-                        io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, body.state().passive(),
+                        io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, body.state().side(), false, body.state().passive(), world.allegiance().allied(caster.id(), body.id()),
                         io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.FUSED_BURST)) {
                     touch = FuseRules.Touch.MOB;
                     met = hit.get().point();
