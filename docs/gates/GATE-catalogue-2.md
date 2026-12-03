@@ -126,3 +126,88 @@ package -DskipTests`, before this gate's commit): **8 `PRESENT`, 0 `ABSENT`; the
 separators). **Its control, the jar the boot of `8f8b2720` deployed** (`run\plugins\rpg-0.1.0-SNAPSHOT.jar`, copied before
 the build): **0 `PRESENT`, 8 `ABSENT`; then 3 `PRESENT`; then 1 `PRESENT`, 2 `ABSENT`**: every needle tells the two builds
 apart. That reading is of a jar this boot does not deploy; the boot's own reading is the R0b.
+
+
+## THE BOOT OF `b6f98fc2`, 2026-12-03 (dated readings; appended; nothing above is edited)
+
+**The seat's boot approval of `b6f98fc29b11` (2026-12-03); Ben's own "ready", then "ok" to the boot, "ok" at R0, "done" at
+his stop.** The readings are CC's, from `run/logs/latest.log`; the seat verifies them from origin. **J1R READ AS PREDICTED,
+every clause.**
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval and Ben's "ready", both in this context.
+2. Heads, `git ls-remote --heads origin`: master `64105cefaf05`, #411 `541c6a123c11`, #412 `e60c9c2d3d2a`, #413
+   `bd0f6835a209`, #414 `57178c78dd4a`, #415 `3845868359b2`, #416 `616d477ca693`, #417 `4e47e060d984`, #418 `751c3506f36b`,
+   #419 `b6f98fc29b11`: each EQUAL to the seat's. CI by the head commit (`gh run list --commit`), #416 to #419: a `push` and
+   a `pull_request` run on each, `completed success` (#411 to #415's as read for GATE-catalogue). `git status --porcelain`
+   printed nothing; `git rev-parse HEAD` = `b6f98fc29b11ae0e50dd5a48a89114f383de030e` = the wire.
+2a. `./scripts/check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed
+   text fixture still flagged; the sweep is not blind`; `swept 2244 files … 84 LF, 2160 CRLF, 0 MIXED`; **`CLEAN -- no file
+   in the sweep is mixed.`**
+3. `java.exe` count: **0** (and again before the boot: 0).
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-03-pre-catalogue-2` (a new folder), TAKEN FIRST: `run\world`
+   **194 files, 194 copied**; `run\plugins\Rpg` **240 files, 240 copied**. His `.dat` 6785 bytes `6903B6F2ADF934D1…`
+   (SHA-256), **the file this gate's counts were read from**; read by the server jar's own `NbtIo` from a copy in the
+   scratchpad (the reader run from the scratchpad): **the nine gear items in storage slots 9 to 19 exactly as predicted**
+   (`bone_whistle`, `flint_staff`, `blink_tome`, `blast_fungus`, `healing_tome`, `clump_of_gold`, `revenant_repeater`,
+   `iron_chestplate`, `mini_golem_seeds`), **no `equipment` compound**, `XpLevel 98`, `XpP 0.9433703`, `XpTotal 6188`. His
+   accessory and vault files `entries: []` (95 bytes each, `FF48C3A3E4FB4DD8…`). **The counts stood as written.**
+5. **THE STAGE:** `run\plugins\Rpg\discoveries\b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.json` **MOVED** to
+   `…\2026-12-03-pre-catalogue-2\staged\b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.json`: 283 bytes `F6C53545A4C4EFDF…`, ids
+   `blast_fungus, blink_tome, bone_whistle, clump_of_gold, flint_staff, healing_tome, iron_chestplate, mini_golem_seeds,
+   revenant_repeater`. **The live path read ABSENT; the folder held 0 files.**
+6. Difficulty `normal`; the overworld's `total_ticks=25000` and `20417`; `raining=0 thundering=0 clear_weather_time=45691`;
+   `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`.
+7. "BOOTING NOW", in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+8. The start mark, the feed file, created **04:39:47.09**; boot as `tail -n +1 -f <feed> | ./scripts/dev-server.sh
+   --refresh-content`. **Deployed jar 04:41:15.21, NEWER than the mark; `latest.log` first line `[04:41:16]`, after the
+   jar**; read before any other line. `Done (8.153s)` at 04:41:23.
+9. R0 read with **0** `joined the game` lines in the log; **"R0 PASSED" sent in its own message before he logged in. His
+   join: 04:42:16.** J1R read; **"I have the reading" sent in one message** (he had opened `/catalogue` at 04:42:36, after
+   his join's lines were written and before the message was read; nothing in J1R follows his join's tick).
+10. His `/stop` at 04:43:40 (his only commands: `/catalogue` at 04:42:36, `/stop`): `Stopping server`, `Saving players`, `All
+    dimensions are saved`, through `Awaiting termination of I/O pool`; `java.exe` count **0**. Step 9a: no `tail` of CC's own
+    was started; **`1` `tail` live (the feeder), killed, `0` after.** After: his accessory and vault files 95 bytes
+    `FF48C3A3E4FB4DD8…`, byte-identical to step 4; his `.dat` 6780 bytes `B914A576BB354881…` (its hash differs), **the same
+    nine gear ids**, no `equipment`, `XpLevel 98`, `XpP 0.9433703`, `XpTotal 6188` EQUAL; difficulty `normal`;
+    `total_ticks=25000` and `20417` EQUAL; `raining=0 thundering=0` EQUAL (`clear_weather_time=42966`, counted down).
+11. **J1R did not fail; nothing was restored.** The staged file stays in the backup folder as the record.
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: b6f98fc2`.
+- **R0b**, on the deployed jar: **8 `PRESENT`, 0 `ABSENT`; then 3 `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (16 lines).
+- **R0c:** the `Loaded 13 abilities …`, `Mint-on-craft`, `Loaded smithing`, `Convert-on-arrival`, `Loaded 3 summon(s)`, `Custom
+  recipes`, `Party command`, **`Catalogue: 93 entries listed of 99 gear definitions`** and **`Screen command /catalogue`**
+  lines, each exactly one and **EQUAL, whole, to the boot of `8f8b2720`'s** (`run/logs/2026-12-03-1.log.gz`). **0**
+  `WARN]: [Rpg]`; 0 each of `Refusing`, `Skipping`, `SEVERE`, `Exception`, `declares behaviour:`, `Dev-only accessories not
+  loaded` (and 0 `Exception` in the whole log, his join and stop included).
+- **R0d:** exactly one `[Rpg] Selftest: dev server, 714 scenarios across 78 gates […, parties, catalogue]`.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; 0 `deleting`, 0 `orphan`.
+- **R0f:** no parse check; the gate sent no command.
+
+### J1R — AS PREDICTED, EVERY CLAUSE
+
+All at **04:42:16**, his join's second:
+
+1. **No exception from the catalogue:** no `generated an exception` line; no `half failed`; no `failed:` in a CATCHUP line.
+2. **`CATALOGUE CATCHUP player=BaronVonYeetus inventory=9`, then `CATALOGUE CATCHUP player=BaronVonYeetus accessories=0`, then
+   `CATALOGUE CATCHUP player=BaronVonYeetus vault=0`**, exactly one each (the vault's last).
+3. **Nine `CATALOGUE DISCOVERED player=BaronVonYeetus id=<id> via=join-inventory total=<k>`**, before the `inventory=9` line,
+   in slot order: `bone_whistle` 1, `flint_staff` 2, `blink_tome` 3, `blast_fungus` 4, `healing_tome` 5, `clump_of_gold` 6,
+   `revenant_repeater` 7, `iron_chestplate` 8, `mini_golem_seeds` 9.
+4. **Named absences, to his `/stop`:** no `CATALOGUE DISCOVERED` line with `via=join-accessories`, `via=join-vault` or
+   `via=slot-change`; no `Failed to load Catalogue discoveries`. (`CATALOGUE` lines in the whole log: these twelve.)
+5. **No "Added to your Catalogue" chat line, AS THE GATE STATES IT:** shown by 4's absence of any `via=slot-change` line,
+   the ONE path that announces (READ: `Catalogue.Late.possess` passes `announce=true`; the catch-up's three halves pass
+   `false`); **not read directly**, since no instrument reads his chat outside a selftest run.
+6. **After his `/stop`:** `run\plugins\Rpg\discoveries\<his uuid>.json` 283 bytes `F6C53545A4C4EFDF…`, `schemaVersion` 1,
+   **its nine ids EQUAL, id by id and in order, to the file moved aside** (`blast_fungus`, `blink_tome`, `bone_whistle`,
+   `clump_of_gold`, `flint_staff`, `healing_tome`, `iron_chestplate`, `mini_golem_seeds`, `revenant_repeater`), **and the
+   file byte-identical to it** (the same SHA-256).
+
+### WHAT IT FOUND
+
+Nothing not as written. Ben opened `/catalogue` to look at F3; what he saw is not a reading here (F3 is held by unit tests).
