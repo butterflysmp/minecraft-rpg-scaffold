@@ -228,3 +228,6 @@ gates:
 # catalogue (2026-12-03, feat/catalogue-gate): the Catalogue (the seat's brief of 2026-12-03), the ONE gate of the stack
 # #411-#416, with the owed SB2R. Typed alone. See docs/gates/GATE-catalogue.md.
   - catalogue
+# pylons (2026-12-03, feat/pylons-gate): Rifts and Pylons (the seat's brief of 2026-12-03 and its ruling (b) on the Rift),
+# the ONE gate of the stack. One player online: every two-player rule is UNREAD. Typed alone. See docs/gates/GATE-pylons.md.
+  - pylons

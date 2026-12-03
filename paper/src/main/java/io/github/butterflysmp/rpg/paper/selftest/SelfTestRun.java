@@ -782,6 +782,9 @@ final class SelfTestRun {
         // NO PARTY OUTLIVES A RUN (GATE-parties, 2026-12-02): a row that left him in one (an aborted row) is ended here, by
         // the book's own leave. "left" when it acted, "none" when he was in none. Parties are in memory: nothing to restore.
         restored += " party=" + service.leaveParty(player.getUniqueId());
+        // NO PYLON, RIFT OR CHANNEL OF HIS OUTLIVES A RUN (GATE-pylons, 2026-12-03): what it did, or "none". In memory:
+        // nothing to restore. Before stopFight below, so the Rift goes by this, not by its instance's end.
+        restored += " waypoints=" + service.clearWaypoints(player.getUniqueId());
         // THE MIRROR (2026-11-22): the restore may have put back a mirror from RUN START; drawn again from what he holds
         // now, so no restore leaves arrows where his star should be. The quit and disable paths then put the star back.
         io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, service.adapters().keys());

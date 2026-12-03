@@ -352,6 +352,23 @@ public final class WaypointService {
         return line;
     }
 
+    /**
+     * THE SELFTEST RUN'S RESTORE (GATE-pylons): no channel, pylon or Rift of his outlives a run. Waypoints are in memory,
+     * so there is nothing to put back. Returns what it did, comma-joined in this order ({@code channel}, {@code pylon},
+     * {@code rift}), or {@code none}.
+     */
+    public String clearFor(UUID player) {
+        java.util.List<String> did = new java.util.ArrayList<>();
+        channels.cancel(player).ifPresent(c -> {
+            did.add("channel");
+            trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%d why=SELFTEST tick=%d",
+                    PartyService.name(player), c.waypoint(), Bukkit.getCurrentTick()));
+        });
+        if (book.removePylon(player)) did.add("pylon");
+        if (book.rift().filter(r -> r.owner().equals(player)).isPresent() && book.removeRift()) did.add("rift");
+        return did.isEmpty() ? "none" : String.join(",", did);
+    }
+
     /** A fight ended by any of its ends (the fight tells this). */
     public void instanceEnded(UUID instance) {
         book.instanceEnded(instance);

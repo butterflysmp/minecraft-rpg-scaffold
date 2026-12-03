@@ -86,9 +86,13 @@ public final class WaypointDevCommand {
             return w == null ? new int[]{0, 0} : service.markers().countInWorld(pylon.get().id(), w);
         }).orElse(new int[]{0, 0});
         Optional<Waypoint> rift = service.book().rift();
+        int[] riftCounts = rift.flatMap(Waypoint::place).map(pl -> {
+            World w = Bukkit.getWorld(pl.world());
+            return w == null ? new int[]{0, 0} : service.markers().countInWorld(rift.get().id(), w);
+        }).orElse(new int[]{0, 0});
         return String.format(Locale.ROOT, "WAYPOINTPROBE player=%s pylon=%s uses=%s ticks_left=%s at=%s frames=%d"
-                        + " labels=%d frames_all=%d rift=%s rift_uses=%s rift_instance=%s rift_dragon=%s channel=%s"
-                        + " mana=%.3f tick=%d", p.getName(),
+                        + " labels=%d frames_all=%d rift=%s rift_uses=%s rift_instance=%s rift_dragon=%s rift_at=%s"
+                        + " rift_frames=%d rift_labels=%d channel=%s mana=%.3f tick=%d", p.getName(),
                 pylon.map(w -> String.valueOf(w.id())).orElse("none"),
                 pylon.map(w -> String.valueOf(w.usesLeft())).orElse("none"),
                 pylon.map(w -> String.valueOf(w.ticksLeft(now))).orElse("none"),
@@ -99,6 +103,9 @@ public final class WaypointDevCommand {
                 rift.map(w -> String.valueOf(w.usesLeft())).orElse("none"),
                 rift.flatMap(Waypoint::instance).map(UUID::toString).orElse("none"),
                 rift.map(w -> String.valueOf(w.withDragon())).orElse("none"),
+                rift.flatMap(Waypoint::place).map(pl -> String.format(Locale.ROOT, "%s %.3f %.3f %.3f", pl.world(),
+                        pl.x(), pl.y(), pl.z())).orElse("none"),
+                riftCounts[0], riftCounts[1],
                 service.channels().of(p.getUniqueId()).map(c -> String.valueOf(c.waypoint())).orElse("none"),
                 resources.current(p.getUniqueId(), ResourceCost.DEFAULT_RESOURCE), now);
     }

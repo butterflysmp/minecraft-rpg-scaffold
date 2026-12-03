@@ -1046,6 +1046,7 @@ public final class RpgPlugin extends JavaPlugin {
         selfTest.bindSidebar(sidebar::lastSent);
         selfTest.bindLeaveParty(id -> parties.book().leave(id).outcome()
                 == io.github.butterflysmp.rpg.core.party.PartyBook.Outcome.NOT_IN_PARTY ? "none" : "left");
+        selfTest.bindClearWaypoints(waypoints::clearFor);   // GATE-pylons: the restore's waypoints= field
         getServer().getPluginManager().registerEvents(listeners, this);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE
         // before CREATE (SidebarService's READ), so this is safe on either.

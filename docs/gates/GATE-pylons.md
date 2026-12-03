@@ -1,0 +1,358 @@
+# GATE — RIFTS AND PYLONS (PY1 TO PY6, RF1) (2026-12-03)
+
+> **ONE PLAYER IS ONLINE FOR THIS GATE, SO NO BOOT OF IT READS A RULE THAT NEEDS TWO. UNREAD, each held by a unit test:**
+>
+> | rule | held by |
+> |---|---|
+> | an ally sees and uses the owner's pylon (allied AT THE MOMENT OF USE, by the Allegiance port) | `WaypointBookTest.anAllyAtTheMomentOfUseMayUseItAndLeavingRemovesNothing`, `theListIsRiftsFirstThenPylonsEachHeMayUse` |
+> | an outsider is refused, uses left or not | `WaypointBookTest.anOutsiderIsRefusedEvenWithUsesLeft`, `aSoloPlayerUsesHisOwnAndNobodyElses` |
+> | the Rift used by a second party member | `WaypointBookTest.theRiftAbidesByThePylonRules` |
+> | two travellers and one use left: the second is refused and keeps nothing spent | `WaypointBookTest.twoTravellersAndOneUseLeft_theSecondIsRefusedAndKeepsNothing`, `aUseHeldThenReleasedComesBackForTheNextTraveller` |
+> | leaving, a kick or a disband removes no pylon | `WaypointBookTest.anAllyAtTheMomentOfUseMayUseItAndLeavingRemovesNothing` |
+> | the notices fall at 5 minutes and 1 minute left, once each | `WaypointBookTest.theTwoNoticesFallAtFiveMinutesAndOneMinuteLeftOnce` (PY5's 40-tick staging reaches neither) |
+> | an instance's end takes its Rift and no other | `WaypointBookTest.theInstanceEndingTakesTheRiftAndNoOtherInstanceDoes`, `FightRiftSourceTest.anInstanceEndingByAnyRouteTellsTheWaypointsFirst` |
+> | a refused Rift arrival spends nothing | `FightRiftSourceTest.theRiftSpendsItsUseOnlyWhenEnterTookHimIn`, `WaypointBookTest.aReleasedUseIsNotSpent` |
+> | death and a quit end a channel | `WaypointPaperTest.damageDeathAndQuitAreWired`, `ChannelBookTest.damageDeathAndQuitCancelFromOutside` |
+> | a marker is never saved (READ-M1) | `WaypointPaperTest.theMarkerIsNeverSaved`; READ-M1 in `WaypointMarkers`' javadoc |
+
+**Status: NOT RUN. NEVER APPROVED: editable until the seat approves it.** The one gate for the Rifts-and-Pylons stack (the
+seat's brief "RIFTS AND PYLONS" of 2026-12-03 and its ruling (b) on the Rift), on #420 `docs/catalogue-merge-notes`:
+`feat/waypoint-book` (W1, W3 pure; LIGHT), `feat/pylons` (W2, W3, W5 to W7; FULL), `feat/rift` (W4; FULL) and this
+branch, `feat/pylons-gate` (the restore's field, the probe's Rift fields, this gate; LIGHT). **The stack's LIGHT PRs:
+`feat/waypoint-book` and `feat/pylons-gate`** (numbers in the PR bodies). The scenario is
+`paper/src/main/resources/selftest/GATE-pylons.yml`. **Every prediction below was written before any boot.** No boot
+without the seat's approval from origin and Ben's own "ready". The queue, the lint, SAFETY's shape, the one ask, RF1's
+order and the parse table are held by `PylonsGateCommandTest`. Every BINDING figure is EXECUTED in
+`PylonsGateArithmeticTest` (the fight test package), on the shipped classes and content and on the scenario's own literals
+and waits.
+
+**A TRACE LINE IS PREDICTED ONLY FROM A READ OF THE CODE THAT WRITES IT.** Each is named below. **A row binds its NAMED
+lines and NAMED ABSENCES of a stated kind.**
+
+**GAME MODE: SURVIVAL**, every row. **Every row is AUTO** (a reading of the server, never of the client) **except the one
+ask at the end of PY6**, whose answer is Ben's: how the pylon LOOKS (the frame, its lit and moving face, its size, the name
+above it) is the ask's, never the instrument's. The instrument reads that ONE frame and ONE name stand there.
+
+## WHAT BEN TYPES
+
+```
+/gamemode survival
+/rpg selftest pylons
+```
+
+- Typed ALONE, as one command. Its setup takes him to the pad.
+- **He presses nothing.** Every screen click is the instrument's. At the end of PY6 the run asks him one question in chat,
+  standing 3 blocks west of his pylon and facing it; he answers it. Then `/stop`.
+- **He is taken into the Dragon Fight's own world once (RF1), WITHOUT the dragon**, for 16 ticks, and brought back to the
+  pad by the fight's own leave. Nothing there can hurt him in that time (SAFETY).
+- Rows set his level (1), his mana (37 in PY1), empty his inventory, place and remove pylons, and wound him once (15, PY3,
+  healed at once). The run's restore puts back his inventory, levels, mana, accessories, builds, time and weather, and
+  removes any pylon, Rift or channel of his (`waypoints=`).
+
+**THE GATE'S TOTAL TICKS: 1457 of waits** (setup 40, PY1 46, PY2 354, PY3 98, PY4 354, PY5 88, RF1 426, PY6 51; EXECUTED,
+`PylonsGateArithmeticTest.theTotalTicks_1457`), **at most 1457 + 200 = 1657 with every settle** (5 kill steps in the
+setup, up to 40 each), the row-start CLEANs not counted, **plus the ask's window, up to 3600 ticks**, ended by his answer.
+
+## THE COORDINATE TABLE
+
+**The frame: from his feet at F = (0, 0)**, x east, z south, y up from his feet. **Every row begins at F, facing east.**
+The interior is **x −2 .. 45, z −13 .. 13**, the setup's `preflight: "-2 -13 45 13"`.
+
+| row | where he is put | his pylon | interior? | preflight? |
+|---|---|---|---|---|
+| PY1, PY5 | F | F | yes | yes |
+| PY2, PY4 | F, then F + (20, 0), then sent to F | F | yes | yes |
+| PY3 | F, then F + (10, 0), then F + (10.6, 0) | F | yes | yes |
+| PY6 | F, then F + (3, 0), then F | F, then F + (3, 0) | yes | yes |
+| RF1 | F, then the fight world's C (`entry (0.0, 0.0)`, on its floor), then F (his saved way back) | none; the Rift has no place until he arrives, then C | F: yes. C: **off the pad, by the brief** (the fight world's rules, below) | F: yes. C: not covered |
+
+No reach acts by radius in any row. The setup's `preflight_void: "-28 -28 48 28 -8 8"` is GATE-catalogue's box, kept.
+
+**THE FIGHT WORLD, RF1 (the brief: "restate the landing and SAFETY rules the existing fight gates used for that world").**
+- **Landing:** enter's own path puts him at C + `entry_offset_blocks` = C + (0, 0), at C's ground, the generated arena's
+  floor top + 1 (READ, `FightFixtures.join`; `ArenaSite`'s centre is `groundY`; `GATE-fight-end` read `arena built … floor
+  y 64`, so he stands at y 65 on end stone). The floor is a 56-block disc; he never moves on it.
+- **What can hurt him there, READ from the frozen arena gates:** the ring's STRIKE (first at fight tick 40, every 40;
+  `GATE-fight-arena` AE3R2 read `STRIKE t=40`; inside the border it is `k=0 … damage=0.000 inside`, AE2R2), a Mage (only
+  after `rpg fight land`: none here) and the dragon (`nodragon`: none). **No mob spawns there: `FightWorlds.create` sets
+  `SPAWN_MOBS` false (READ).**
+- **His time inside: 16 fight ticks** (he arrives 300 + 4 ticks after the click; the row's 320-tick wait ends and he leaves
+  in that tick), **so no STRIKE falls at all: 16 < 40** (EXECUTED, `PylonsGateArithmeticTest.rf1_noStrikeFallsWhileHeIsInside`,
+  on the shipped `dragon.yml`'s `strike_interval_ticks` and `FightFixtures.END_CHECK_DELAY_TICKS`).
+
+## SAFETY — 15.000 (S-1 TO S-3), EVERY TERM EXECUTED
+
+- **S-1, THE ONE WOUND: PY3's `rpg damage 15`.** EXECUTED, `PylonsGateArithmeticTest.safety_theOneWound_15`: the store's
+  player base 100, level 1's max-health bonus 0, `stats.damage(him, 15, him, true)` at defence 0 (naked): **`before=15.000
+  after=15.000`**, he reads **85.000/100.000**; healed by the row's next `rpg heal 1000000`. `safety_theSum_is15`: one
+  `rpg damage` in the file.
+- **S-2: he is wounded only by that execution.** No mob is summoned in any row (`PylonsGateCommandTest.safety_theOneWound_inPy3`).
+  **RF1: 0.000** — no STRIKE can fall in his 16 ticks (EXECUTED, above), no dragon, no landing, no mob.
+- **S-3: the pad's worst score.** No mob is seeded; nothing priced by a score reaches him.
+- **THE SUM: 15.000** (≤ 20.000).
+
+## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`)
+
+1. The seat's approval of this gate AND the code from origin; Ben's own "ready".
+2. **The heads:** `git ls-remote --heads origin` for master, #420 and the four branches, each equal to what the seat diffed;
+   CI green on each by `headSha`. `git status --porcelain` prints nothing; `git rev-parse HEAD` equals
+   `feat/pylons-gate`'s.
+2a. **THE LINE-ENDING SWEEP, BEFORE THE BACKUP:** `./scripts/check-crlf.sh`, its `control:` line and its `CLEAN` line
+   quoted. Anything else is a STOP.
+3. **No JVM:** `Get-CimInstance Win32_Process -Filter "Name='java.exe'"` counts 0.
+4. **The backup**, to a NEW folder `C:\Users\Neb91\IdeaProjects\rpg-run-backups\<date>-pre-pylons`: `run\world`,
+   `run\plugins\Rpg` with their file and copy counts; his player `.dat` with its bytes; his profile's `lifetimeXp`.
+5. **The world's saved difficulty, time and weather**, before and after.
+6. **Config:** `dev-pack-on-join: true` (the pack carries the marker's models: without it he sees the missing-model cube,
+   READ-M2, and the ask cannot be answered). **No `run\rpgfight` folder** and no `dimensions\rpgfight` folder (R0e).
+7. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
+8. **THE BOOT, WITH ITS CONSOLE FED FROM A FILE** (step 5a), the feed file created before the boot command as the start
+   mark; the deployed jar's mtime NEWER than the mark, then `latest.log`'s first-line time, all three recorded BEFORE any
+   other line.
+9. R0 read on this boot's log, R0f included; **"R0 PASSED" in its own message the moment the last R0 line is read.** His
+   first `joined the game` time reported beside R0's.
+10. After his `/stop`: the clean-stop lines, no `java` process; the feeder stopped and counted (step 9a); **no
+    `dimensions\rpgfight\fight_*` folder left** (RF1's world deleted).
+
+## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
+
+- **R0a:** `[Rpg] Build: <sha>`, `feat/pylons-gate`'s head, shortened. Not `-dirty`, not `unknown`.
+- **R0b:** on the DEPLOYED jar: `docs/gates/GATE-pylons-r0b.ps1` **30 `PRESENT`, 0 `ABSENT`; then 4 `ABSENT`, 0
+  `PRESENT`; then 4 `PRESENT`** (40 lines). **READ OFFLINE**: see *THE OFFLINE R0b* at the end of this file.
+- **The snapshot's lines:** `CAPTURED` and `RESTORED`, no `NOT-RESTORED`. **NEW FIELD: `RESTORED … waypoints=pylon`**
+  (PY6's pylon still stands at the run's end; writer `SelfTestRun.end` → `WaypointService.clearFor`, READ: `channel`,
+  `pylon`, `rift` comma-joined in that order, or `none`), beside `party=none`.
+- **R0c (no content count moves):** every `Loaded …` line as GATE-catalogue read it. **NEW: exactly one `[Rpg] Pylon
+  command /pylon registered as [<labels>]`, the labels `pylon` and `rpg:pylon` in either order** (writer `RpgPlugin`'s
+  COMMANDS handler); **exactly one `[Rpg] Screen command /rifts registered as [<labels>]`, `rifts` and `rpg:rifts`**;
+  **exactly one `[Rpg] WAYPOINT marker sweep at enable removed=0`** (READ-M1: no marker was ever saved). **0** `WARN]:
+  [Rpg]`; none of `Refusing`, `Skipping`, `SEVERE`, `Exception`.
+- **R0d, RECOUNTED:** exactly one **`[Rpg] Selftest: dev server, 721 scenarios across 79 gates [melee-cell, …, catalogue,
+  pylons]`**. 79 gates (`grep -cE '^  - ' index.yml`), 800 top-level keys over their files, 79 setups, so 721. Control:
+  GATE-catalogue's 792 + this gate's 8 (its setup, PY1 to PY6, RF1) = 800 (`SelfTestScenariosTest`). Controls: `714
+  scenarios` ABSENT, `78 gates` ABSENT.
+- **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
+- **R0f, THE PARSE CHECK:** as GATE-catalogue's R0f, over this gate's table. **PREDICTED:** the control row alone fails to
+  parse (`Expected double` … `<--[HERE]`); the 20 wrapped vanilla lines print nothing; our 16 reply from the console as
+  console refusals (`Players only.` from `/pylon`, `/rifts`, `/party` and every `/rpg` node; not predicted one by one).
+  **Never parsed by a boot: `rifts`, `pylon place`, `pylon remove`, `rpg fight rift nodragon`, `rpg fight rift remove`,
+  `rpg waypoint probe`, `rpg waypoint uses pylon 1`, `rpg waypoint ticks pylon 40`, `rpg mana set 37`, and the four `tp`
+  forms not read before (`~0.6`, `~10`, `~20`, `~3`, `~-3`).**
+
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (36), AND HOW EACH IS CHECKED
+
+Counted from the file: `tr -d '\r' < GATE-pylons.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 36 (20 vanilla, 16 of ours; `PylonsGateCommandTest`
+asserts the 36; the rows generated from the same list).
+
+<!-- PARSE-TABLE-BEGIN -->
+| # | the command (verbatim) | the console line |
+|---|---|---|
+| C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
+| 1 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 2 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 3 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 4 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 5 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 6 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 7 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
+| 8 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 9 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 10 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 11 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 12 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 13 | `party leave` | `party leave`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 14 | `pylon place` | `pylon place`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 15 | `pylon remove` | `pylon remove`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 16 | `rifts` | `rifts`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 17 | `rpg damage 15` | `rpg damage 15`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 18 | `rpg fight leave` | `rpg fight leave`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 19 | `rpg fight probe` | `rpg fight probe`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 20 | `rpg fight rift nodragon` | `rpg fight rift nodragon`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 21 | `rpg fight rift remove` | `rpg fight rift remove`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 22 | `rpg fight worlds` | `rpg fight worlds`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 23 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 24 | `rpg mana set 37` | `rpg mana set 37`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 25 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 26 | `rpg waypoint probe` | `rpg waypoint probe`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 27 | `rpg waypoint ticks pylon 40` | `rpg waypoint ticks pylon 40`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 28 | `rpg waypoint uses pylon 1` | `rpg waypoint uses pylon 1`, as it is: a player command; its reply is predicted in R0f, only that it carries no parse error |
+| 29 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 30 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 31 | `tp @s ~-3 ~ ~ -90 0` | `execute if entity @s run tp @s ~-3 ~ ~ -90 0` |
+| 32 | `tp @s ~0.6 ~ ~ -90 0` | `execute if entity @s run tp @s ~0.6 ~ ~ -90 0` |
+| 33 | `tp @s ~10 ~ ~ -90 0` | `execute if entity @s run tp @s ~10 ~ ~ -90 0` |
+| 34 | `tp @s ~20 ~ ~ -90 0` | `execute if entity @s run tp @s ~20 ~ ~ -90 0` |
+| 35 | `tp @s ~3 ~ ~ -90 0` | `execute if entity @s run tp @s ~3 ~ ~ -90 0` |
+| 36 | `weather clear` | `execute if entity @s run weather clear` |
+
+<!-- PARSE-TABLE-END -->
+
+## THE CLOCK
+
+- **The waypoint tick** (`RpgPlugin`'s `waypointTick`, every tick on the global scheduler): the book's clock, then each
+  channel's step. **A channel started at tick C completes at C + 300** (`ChannelBook.CHANNEL_TICKS`), the first step with
+  300 elapsed; its countdown is said at C + 20 … C + 280 (14 down to 1). A cancel by a move is read by the first step after
+  it: **at the move's tick or the next**. A cancel by damage is synchronous, **in the wound's own tick** (the store's seam).
+- **A pylon arrival** completes `teleportAsync` within the pad's loaded chunks; the use is SPENT in its completion,
+  scheduled on his own thread (`scheduler.onEntity`): **at C + 300 or C + 301**.
+- **A staged closing tick** (`/rpg waypoint ticks pylon 40` at T): gone at **T + 40 exactly** (EXECUTED,
+  `PylonsGateArithmeticTest.py5_theTimerFallsInsideTheWait`).
+- **The Rift's arrival:** C + 300, then the END world's check `END_CHECK_DELAY_TICKS` = 4 later (enter's own path).
+- **A marker** is spawned on the tick AFTER its waypoint is placed or its Rift starts (`ensureSoon`, `onRegion`).
+
+## THE ROWS AND THEIR PREDICTIONS
+
+Each row's lines are those between `SELFTEST pylons <row> START` and its `DONE`. **THE WRITERS, READ:**
+- **`WAYPOINT <event> id=<n> kind=<pylon|rift> owner=<name> at=<world x y z, 3 places | none> uses=<u> held=<h>
+  ticks_left=<t> instance=<uuid|none> dragon=<bool> tick=<k>`** → `WaypointService.traceLine`, one per book change; the
+  events `placed`, `rift_opened`, `rift_started`, `spent`, `staged`, `gone_replaced`, `gone_removed`, `gone_used_up`,
+  `gone_expired`, `gone_instance_ended` (a `gone_*` line carries the waypoint as it was).
+- **`PYLON placed player= id= mana_before=<3 places> mana_after=<3 places> replaced=<id|none>`** → `WaypointService.place`.
+- **`CHANNEL start player= waypoint= kind= at= replaced= tick=`**, **`CHANNEL bar player= text="<the line>" tick=`** (every
+  action-bar line, verbatim), **`CHANNEL cancel player= waypoint= why=<MOVED|DAMAGED|…> tick=`**, **`CHANNEL complete
+  player= waypoint= kind= held=1 tick=`**, **`CHANNEL sent player= waypoint= to=<world x y z> [instance=<uuid>] tick=`**,
+  **`CHANNEL failed … spent=no`** → `WaypointService`.
+- **`MARKER spawned id= kind= frame=<uuid> label=<uuid> at=<world x y z> model=rpg:waypoint/<pylon|rift> persistent=false
+  tick=`**, **`MARKER removed id= entities=<n> tick=`** → `WaypointMarkers`.
+- **`WAYPOINTPROBE player= pylon= uses= ticks_left= at= frames= labels= frames_all= rift= rift_uses= rift_instance=
+  rift_dragon= rift_at= rift_frames= rift_labels= channel= mana= tick=`** → `WaypointDevCommand.probe`; frames and labels
+  are COUNTED OFF THE WORLD (entities carrying the tag), never off the book.
+- **`WAYPOINTDEV <uses|ticks> pylon id= n= done=true tick=`** → `WaypointDevCommand`. **`RIFT open player= dragon=
+  reply="<the reply>" tick=`**, **`RIFT remove player= reply= tick=`** → `WaypointService`.
+- Chat replies and notices are the instrument's `REPLY` lines. `F` below is his pad stand's x y z.
+
+**NAMED ABSENCES, EVERY ROW:** no `CHANNEL failed` line; no `CHANNEL refused` line; no `WARN]: [Rpg]` line.
+
+### PY1 — PLACING (SURVIVAL)
+
+1. `rpg mana set 37` → `REPLY Mana set to 37.`
+2. `pylon place`, in the same tick: **`WAYPOINT placed id=<a> kind=pylon owner=BaronVonYeetus at=world <F> uses=6 held=0
+   ticks_left=24000 instance=none dragon=false tick=P`**; **`REPLY BaronVonYeetus deployed a Pylon.`** (the old game's
+   notice, to him: he is allied with himself); **`PYLON placed player=BaronVonYeetus id=<a> mana_before=37.000
+   mana_after=0.000 replaced=none`**; **`REPLY Pylon placed. It used all your mana.`**
+3. **`MARKER spawned id=<a> kind=pylon … at=world <F + (0, 1.2, 0)> model=rpg:waypoint/pylon persistent=false tick=P+1`.**
+4. The probe (P + 3): **`pylon=<a> uses=6 ticks_left=23997 at=world <F> frames=1 labels=1 frames_all=1 rift=none
+   channel=none`** (EXECUTED, `py1_theProbesFigures`). Its `mana=` is NOT bound (it carries 3 ticks of regeneration).
+5. `rifts`, the dump: **`SCREEN RiftsAndPylonsMenu`**; **`SLOT 0 CRYING_OBSIDIAN name=BaronVonYeetus's Pylon lore=[Where:
+   world <F's blocks>, Time left: 20:00, Uses left: 6, Click to travel: stand still for 15 s]`**; `SLOT 18` Back, **`SLOT
+   21 AMETHYST_CLUSTER name=Place my Pylon here lore=[Uses all your mana., Replaces your Pylon at world <F's blocks>.]`**,
+   **`SLOT 23 BARRIER name=Remove my Pylon`**, `SLOT 26` Close.
+
+*If the rule is deleted:* no mana write reads `mana_after=37.000`; a marker not spawned reads `frames=0`.
+
+### PY2 — TRAVEL (SURVIVAL)
+
+1. `pylon place` at F: `WAYPOINT placed id=<b>`, `PYLON placed … replaced=none`, `MARKER spawned id=<b>`.
+2. `tp @s ~20 ~ ~ -90 0`; **`SELF … at=<F + (20, 0, 0)>`**.
+3. The click: **`CHANNEL start player=BaronVonYeetus waypoint=<b> kind=pylon at=world <F + (20, 0, 0)> replaced=none
+   tick=C`** and **`CHANNEL bar … text="Channeling teleport — stand still!" tick=C`**.
+4. **Fourteen `CHANNEL bar … text="Teleporting in <n>s — stand still"`**, n = 14 down to 1, at **C + 20, C + 40, … C +
+   280** (`ChannelBookTest.theCountdownIsAnnouncedOnceASecond_14Down_to_1`).
+5. **`CHANNEL complete player=BaronVonYeetus waypoint=<b> kind=pylon held=1 tick=C+300`**; then, at C + 300 or C + 301:
+   **`WAYPOINT spent id=<b> … uses=5 held=0`**, **`CHANNEL bar … text="Teleported to BaronVonYeetus's Pylon"`**,
+   **`CHANNEL sent … to=world <F>`**.
+6. **`SELF … at=<F>`**; the probe: **`pylon=<b> uses=5 … frames=1 labels=1 frames_all=1 channel=none`**.
+
+**Named absence:** no `CHANNEL cancel` line in the row. *If the channel's end is deleted:* he reads F + (20, 0, 0), uses 6.
+
+### PY3 — IT CANCELS (SURVIVAL; one wound, 15)
+
+1. `pylon place` at F (`id=<c>`); `tp @s ~10 ~ ~ -90 0`.
+2. **(a) The move:** the click, `CHANNEL start … waypoint=<c> … at=world <F + (10, 0, 0)> tick=C1`; 20 ticks on, `tp @s
+   ~0.6 ~ ~ -90 0` at M; **`CHANNEL bar … text="Teleport cancelled — you moved." tick=t`** and **`CHANNEL cancel
+   player=BaronVonYeetus waypoint=<c> why=MOVED tick=t`**, **M ≤ t ≤ M + 1**. **`SELF … at=<F + (10.6, 0, 0)>`**; the
+   probe **`uses=6 … channel=none`**.
+3. **(b) The wound:** the click, `CHANNEL start … at=world <F + (10.6, 0, 0)> replaced=none tick=C2`; 20 ticks on, `rpg
+   damage 15` at D: **`HURT before=15.000 after=15.000 defense=0.000`** (S-1), **`CHANNEL bar … text="Teleport cancelled —
+   you took damage." tick=D`**, **`CHANNEL cancel … why=DAMAGED tick=D`**. **`SELF … at=<F + (10.6, 0, 0)>`**; the probe
+   **`uses=6 … channel=none`**.
+
+**Named absences:** no `CHANNEL complete`, no `WAYPOINT spent`, no `CHANNEL sent` in the row. *If either cancel is
+deleted:* a complete at C + 300 cannot fall (the row ends first), but `channel=` reads the waypoint, not `none`.
+
+### PY4 — THE LAST USE (SURVIVAL)
+
+1. `pylon place` at F (`id=<d>`); `rpg waypoint uses pylon 1`: **`WAYPOINTDEV uses pylon id=<d> n=1 done=true`**,
+   **`WAYPOINT staged id=<d> … uses=1 held=0`**.
+2. `tp @s ~20 ~ ~ -90 0`; the click; the channel as PY2's (3) to (5) to **`CHANNEL complete … waypoint=<d> … tick=C+300`**.
+3. Then, in the arrival: **`WAYPOINT spent id=<d> … uses=0 held=0`**, **`WAYPOINT gone_used_up id=<d> … uses=0`**,
+   **`MARKER removed id=<d> entities=2`**, **`REPLY BaronVonYeetus's Pylon has no uses left and has closed.`**, **`CHANNEL
+   bar … text="Teleported to BaronVonYeetus's Pylon"`**, **`CHANNEL sent … to=world <F>`**.
+4. **`SELF … at=<F>`**; the probe: **`pylon=none uses=none … frames=0 labels=0 frames_all=0`**.
+
+### PY5 — THE TIMER (SURVIVAL)
+
+1. `pylon place` at F (`id=<e>`); `rpg waypoint ticks pylon 40` at T: **`WAYPOINTDEV ticks pylon id=<e> n=40 done=true
+   tick=T`**, **`WAYPOINT staged id=<e> … ticks_left=40 … tick=T`**.
+2. **`WAYPOINT gone_expired id=<e> … uses=6 held=0 ticks_left=0 … tick=T+40`**, **`MARKER removed id=<e> entities=2
+   tick=T+40`**, **`REPLY BaronVonYeetus's Pylon has closed.`**
+3. The probe (T + 45): **`pylon=none … frames=0 labels=0 frames_all=0`**.
+
+**Named absences:** no `REPLY … expires in 5 minutes.` and no `… expires in 1 minute.` (staged to 40 left, neither tick
+falls). *If the clock is deleted:* `pylon=<e>` at T + 45.
+
+### RF1 — THE RIFT (SURVIVAL; into the fight world without the dragon, 16 ticks)
+
+1. `rpg fight rift remove`: **`RIFT remove … reply="No Rift is open."`**, `REPLY No Rift is open.`
+2. `rpg fight rift nodragon`: **`WAYPOINT rift_opened id=<r> kind=rift owner=BaronVonYeetus at=none uses=6 held=0
+   ticks_left=24000 instance=none dragon=false`**; **`RIFT open player=BaronVonYeetus dragon=false reply="Rift opened for
+   BaronVonYeetus, without the dragon: 6 uses, 20 minutes. The fight begins at the first arrival."`** and its REPLY.
+3. **NO INSTANCE RUNS:** `rpg fight probe` → **`REPLY No fight fixture is running.`**; **`FIGHTWORLDS loaded=0 folders=0
+   marked=0 you=world`**; the probe **`rift=<r> rift_uses=6 rift_instance=none rift_dragon=false rift_at=none rift_frames=0
+   rift_labels=0`**.
+4. The dump: **`SLOT 0 END_PORTAL_FRAME name=BaronVonYeetus's Rift lore=[Where: the Dragon Fight (it begins at the first
+   arrival), Time left: 20:00, Uses left: 6, Click to travel: stand still for 15 s]`**.
+5. The click: `CHANNEL start … waypoint=<r> kind=rift … tick=C`, the 14 countdown bars, **`CHANNEL complete … waypoint=<r>
+   kind=rift held=1 tick=C+300`**.
+6. **The fight's own entry lines** (enter's path, READ `FightFixtures.enterPath` and `finishEndStart`; as GATE-fight-end
+   read them): **`REPLY Preparing an End world for the fight; you enter once vanilla's dragon fight is checked inert.`**
+   (C + 300); `FIGHTWORLD end-config …`, `FIGHTWORLD created name=<w> … environment=THE_END`; four ticks later
+   **`FIGHTWORLD end-check name=<w> inert=true …`**, `FIGHTWORLD arena built name=<w> …`, **`FIGHT start world=<w> … site=arena`**
+   with **no `FIGHT dragon spawned` line**, **`FIGHTWORLD entered player=BaronVonYeetus world=<w> return=world <F, 2 places>
+   mode=SURVIVAL`**; then **`WAYPOINT rift_started id=<r> … at=<w> 0.500 65.000 0.500 uses=6 held=1 instance=<i>`**,
+   **`WAYPOINT spent id=<r> … uses=5 held=0 … instance=<i>`**, **`CHANNEL bar … text="Teleported to BaronVonYeetus's
+   Rift"`**, **`CHANNEL sent … to=<w> 0.500 65.000 0.500 instance=<i>`**, **`REPLY Entered the fight in <w>.`**; and the
+   next tick **`MARKER spawned id=<r> kind=rift … at=<w> 0.500 66.200 0.500 model=rpg:waypoint/rift persistent=false`**.
+7. He is inside (C + 320): **`FIGHTWORLDS loaded=1 folders=1 marked=1 you=<w>`**; the probe **`rift=<r> rift_uses=5
+   rift_instance=<i> rift_dragon=false rift_at=<w> 0.500 65.000 0.500 rift_frames=1 rift_labels=1`**; **`SELF … at=0.50
+   65.00 0.50`**.
+8. **A SECOND OPEN IS REFUSED:** **`RIFT open … reply="A Dragon Fight is running or being prepared; no Rift opened."`** and
+   its REPLY; no second `WAYPOINT rift_opened` line.
+9. **The fight's existing leave:** `FIGHTWORLD left player=BaronVonYeetus world=<w> why=leave`, **`FIGHTWORLD returned
+   player=BaronVonYeetus to=world <F, 2 places> why=left`**, `REPLY You left the fight.`; the next loop tick **`FIGHT nobody
+   inside t=<k> outcome=RUNNING`**, `FIGHT ended reason=nobody-inside-RUNNING`, then (its end, before the world goes)
+   **`WAYPOINT gone_instance_ended id=<r> … uses=5 … instance=<i>`**, **`MARKER removed id=<r> entities=2`**, then
+   `ARENAPROBE when=end …`, `FIGHTWORLD unloaded`, `deleting`, `deleted`.
+10. After 60: **`FIGHTWORLDS loaded=0 folders=0 marked=0 you=world`**; the probe **`rift=none … frames_all=0`**; the dump
+    **`SLOT 4 BARRIER name=No Rift or Pylon you can use`**, no `SLOT 0`.
+
+**Named absences:** no `STRIKE` line and no `HURT` line in the row (S-2); no `FIGHT dragon spawned`; no `FIGHT land`.
+*If ruling (b)'s door is deleted:* `CHANNEL failed … why=no-door spent=no`, `rift_uses=6`, and he never leaves F.
+
+### PY6 — REPLACING, THEN THE ONE ASK (SURVIVAL)
+
+1. `pylon place` at F: `WAYPOINT placed id=<g>`, `MARKER spawned id=<g> … at=world <F + (0, 1.2, 0)>`.
+2. `tp @s ~3 ~ ~ -90 0`; `pylon place`: **`WAYPOINT gone_replaced id=<g>`**, **`MARKER removed id=<g> entities=2`**,
+   **`WAYPOINT placed id=<h> … at=world <F + (3, 0, 0)>`**, `REPLY BaronVonYeetus deployed a Pylon.`, **`PYLON placed …
+   id=<h> … replaced=<g>`**, **`REPLY Pylon moved here. It used all your mana.`**; then **`MARKER spawned id=<h> … at=world
+   <F + (3, 1.2, 0)>`**.
+3. The probe: **`pylon=<h> uses=6 … at=world <F + (3, 0, 0)> frames=1 labels=1 frames_all=1`**: **exactly one marker, at the
+   new place.**
+4. `tp @s ~-3 ~ ~ -90 0`: he stands at F facing east, the pylon 3 blocks in front of him. **THE ONE ASK: "Does the pylon
+   look like a small glowing portal?"** (`yesno`, up to 3600 ticks). His answer, verbatim.
+
+## LINES FOR `docs/PLAYTEST.md`
+
+- Open the Nexus and click **Rifts and Pylons** (or type `/rifts`). Place a pylon, walk away, click it in the list and stand
+  still for 15 seconds. Try moving, or taking a hit, during the countdown.
+- Join a party with someone and check that you each see the other's pylon in the list.
+- With the pack off (`dev-pack-on-join: false`), look at a pylon: you should see a stretched purple-and-black cube.
+
+## THE OFFLINE R0b
+
+Run on a jar built by `./mvnw clean package` from this branch's committed head, from the repo root:
+`powershell -File docs\gates\GATE-pylons-r0b.ps1 -JarPath paper\target\<the jar>`. That reading is of a jar this boot
+does not deploy; the boot's own reading is the R0b.
+
+**NOT YET READ.** Written in the next commit, against this commit's jar.
