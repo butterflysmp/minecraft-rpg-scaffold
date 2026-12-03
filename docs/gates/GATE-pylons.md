@@ -592,3 +592,62 @@ from the base's ORIGINAL tip, patch ids and tree equal; CI waited on the new hea
 - The missing-model cube a player without the pack sees.
 - Every SEAT PLACEHOLDER word (`WaypointWords`; the Rift command's replies; the screen's lines; the notices "has closed"
   and "has no uses left and has closed").
+
+## NOTES AFTER THE MERGE OF #425 AND #426, AND BEN'S RULINGS, 2026-12-03 (CC)
+
+### THE MERGE RECORD OF #425 AND #426
+
+On Ben's "good to merge" and the seat's approval, 2026-12-03, bottom-up by `.claude/skills/merge-procedure`. Read back
+from the remote on 2026-12-03 for this note: each PR's head, its merge commit, and the `check-absorbed.sh` verdict posted
+in its conversation.
+
+| PR | head squashed | its tree | squash | `check-absorbed.sh` |
+|---|---|---|---|---|
+| #425 | `65c8717c0569` | `896d9eedec50…` | `170ec952cf3647740ed830ff66e5a2f088a05d5f` | `ABSORBED at 170ec952…` (control PASS) |
+| #426 | `df7fef52de63` (rebased `--onto` master from #425's original tip `65c8717c`; patch id and tree equal) | `80be3efa43f7…` | `3bd464004fcb2a650919857774bbd03fdfbf56d2` | `ABSORBED at 3bd46400…` (control PASS) |
+
+- **Master is `3bd464004fcb`, tree `80be3efa43f75777a08f0cd3ab46718d3aa3d2b8`, equal to the tree the seat named.** Both
+  branches are gone from the wire: `git ls-remote --heads origin` printed `master` alone on 2026-12-03.
+- **One CI re-run, #426's `pull_request` build on `df7fef52`:** it died fetching Maven itself (`wget: Failed to fetch …
+  apache-maven-3.9.9-bin.zip`), before any test ran; its one re-run (attempt 2) passed.
+
+### BEN'S WORDS, VERBATIM
+
+The seat asked four things: a pylon's facing (the exact angle, as built, or snapped to a compass direction); "Ranged
+Weapon" or "Ranger Weapon" on tooltips; whether to add the fight's code folder to the FULL list; the Rift's 20 minutes
+(from when it opens, as built, or from the first entry). Ben:
+
+> "Pylon Facing. Exact angle
+> Ranger Weapon
+> The rift, from when it opens"
+
+The seat then asked "may I add the fight's code folder to the list of paths that always get a full gate?" Ben: **"sure"**.
+
+The seat told him mage weapons say "Magic Weapon" and would stay so until he said otherwise. Ben: **"Also change it to
+Mage Weapon"**.
+
+Then, reversing both: **"I've already sent CC these blocks but i've changed my mine on Ranger and Mage, keep Ranged and
+Magic"**.
+
+### CLOSED
+
+1. **A pylon's yaw: EXACT, AS BUILT** (#426: the placer's yaw at the placing, unsnapped). Ben: "Pylon Facing. Exact angle".
+2. **The Rift's 20 minutes run FROM ITS OPENING, AS BUILT.** Ben: "The rift, from when it opens". This closes the item
+   "The Rift's 20 minutes from its OPENING (built) or from the fight's start" in the list above.
+3. **`paper/**/fight/**` IS IN `gate-tiers.md` LIST 1**, added by this PR. Ben: "sure". This closes the OWED item "the
+   seat's request, awaiting Ben's word" above.
+4. **THE FOOTER'S WORDS: CLOSED AS THEY ARE ON MASTER `3bd464004fcb`** — "Ranged Weapon", "Magic Weapon". His three
+   statements, in order: "Ranger Weapon"; "Also change it to Mage Weapon"; "I've already sent CC these blocks but i've
+   changed my mine on Ranger and Mage, keep Ranged and Magic". **So nothing changed:** the footer PR was withdrawn by the
+   seat before any of it was written (no branch, no commit, no edit to `GearLore.footerNoun`, a test or the golden file).
+   The Catalogue's category words (Melee, Ranged, Magic, Summon) therefore already agree with the footers; that is not
+   open.
+
+The fixed facing (the OWED item "N2" above) is #426, merged.
+
+### STILL OPEN FOR BEN
+
+- **The Rift's facing** (built: its arrival's yaw, 0, so south; SEAT PLACEHOLDER).
+- **The portal's thickness edge-on** (built: a thin dark sliver of about 0.15 x 2.4 blocks).
+
+The other items of the OPEN FOR BEN list above are not touched by this note.
