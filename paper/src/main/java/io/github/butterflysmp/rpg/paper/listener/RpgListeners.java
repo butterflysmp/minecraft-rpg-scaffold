@@ -350,6 +350,31 @@ public final class RpgListeners implements Listener {
         for (org.bukkit.entity.Entity e : event.getEntities()) abilityAnger.onLoaded(e);
     }
 
+    /** Binds the waypoints (the seat's W3, W5). Until bound, nothing here touches a channel or a marker. */
+    public void bindWaypoints(io.github.butterflysmp.rpg.paper.waypoint.WaypointService waypoints) {
+        this.waypoints = java.util.Objects.requireNonNull(waypoints);
+    }
+
+    private io.github.butterflysmp.rpg.paper.waypoint.WaypointService waypoints;
+
+    /** W5: a chunk loaded; a waypoint standing in it gets its marker back (a marker is never saved). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWaypointChunkLoad(org.bukkit.event.world.ChunkLoadEvent event) {
+        if (waypoints != null) waypoints.onChunkLoad(event.getChunk());
+    }
+
+    /** W3: a quit ends his channel. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWaypointQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        if (waypoints != null) waypoints.onQuit(event.getPlayer());
+    }
+
+    /** W3: a death ends his channel (a cancelled death, inside a fight, is no death; no channel runs there). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWaypointDeath(PlayerDeathEvent event) {
+        if (waypoints != null) waypoints.onDeath(event.getPlayer());
+    }
+
     /** One of Us: a leaving player's Fire Resistance stops being ours to remove (it lapses on its own). */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onOneOfUsQuit(org.bukkit.event.player.PlayerQuitEvent event) {

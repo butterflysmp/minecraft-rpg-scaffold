@@ -56,7 +56,7 @@ class MenuNavigationSignatureTest {
             Map.entry("CraftingMenu.java", 1), Map.entry("EnchantMenu.java", 1), Map.entry("EquipmentMenu.java", 1),
             Map.entry("GrindstoneMenu.java", 1), Map.entry("LevelMenu.java", 1), Map.entry("NexusMenu.java", 1),
             Map.entry("NexusSlotPickerMenu.java", 1), Map.entry("NexusVaultMenu.java", 1),
-            Map.entry("SettingsMenu.java", 1)));
+            Map.entry("RiftsAndPylonsMenu.java", 1), Map.entry("SettingsMenu.java", 1)));
 
     // ------------------------------------------------------------------ Menu.navigateTo
 
@@ -140,21 +140,38 @@ class MenuNavigationSignatureTest {
         }
         assertTrue(files.size() > 40, "the scan must have listed the menu package, found " + files.size());
 
+        Map<String, Integer> actions = new TreeMap<>();
         for (Path f : files) {
             List<String> lines = read(f, 0);
             for (int i = 0; i < lines.size(); i++) {
                 if (isComment(lines.get(i)) || !lines.get(i).contains("closeInventory")) continue;
-                found.merge(f.getFileName().toString(), 1, Integer::sum);
 
                 assertEquals("viewer.closeInventory();", lines.get(i).trim(), f.getFileName() + ":" + (i + 1));
                 assertEquals("return;", nextCode(lines, i).trim(),
                         f.getFileName() + ":" + (i + 1) + " a close is followed by return, never by a hop");
-                assertTrue(previousCode(lines, i).contains("CLOSE_SLOT"),
+                String before = previousCode(lines, i).trim();
+                if (ACTION_CLOSE_ACTS.contains(before)) {
+                    actions.merge(f.getFileName().toString(), 1, Integer::sum);
+                    continue;
+                }
+                found.merge(f.getFileName().toString(), 1, Integer::sum);
+                assertTrue(before.contains("CLOSE_SLOT"),
                         f.getFileName() + ":" + (i + 1) + " a close sits under a CLOSE_SLOT branch, so it is a Close button");
             }
         }
         assertEquals(CLOSE_BUTTONS, found, "the census of closeInventory() calls in the menu package");
+        assertEquals(ACTION_CLOSES, actions, "the census of action closes: each follows one of its listed acts");
     }
+
+    /**
+     * THE SECOND KIND OF CLOSE, AND THE ONLY ONE (the seat's W6, 2026-12-03: "a click starts the channel and closes the
+     * screen"): a click that ACTS through the waypoint service, then closes, then returns. Never a hop. Listed by file
+     * and by the exact act it follows, so a new action close is a decision made here, not a pattern copied.
+     */
+    private static final Map<String, Integer> ACTION_CLOSES = new TreeMap<>(Map.of("RiftsAndPylonsMenu.java", 3));
+
+    private static final java.util.Set<String> ACTION_CLOSE_ACTS = java.util.Set.of(
+            "s.place(viewer);", "s.remove(viewer);", "s.startChannel(viewer, shown.get(index.getAsInt()).id());");
 
     // ------------------------------------------------------------------ the scanner's own controls
 

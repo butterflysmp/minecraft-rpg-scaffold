@@ -218,6 +218,9 @@ public final class RpgPlugin extends JavaPlugin {
     private MobNameplateManager nameplates;
     private io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar;
     private io.github.butterflysmp.rpg.paper.party.PartyService parties;
+
+    /** Pylons and the Rift (the seat's brief of 2026-12-03): the book, the channel and the markers. */
+    private io.github.butterflysmp.rpg.paper.waypoint.WaypointService waypoints;
     private StatsBarSystem statsBar;
     private HealthRegenSystem healthRegen;
     private DamagePopupManager popups;
@@ -942,7 +945,15 @@ public final class RpgPlugin extends JavaPlugin {
                 () -> this.mobs, profiles,
                 new io.github.butterflysmp.rpg.paper.fight.FightWorlds(adapters.scheduler(), getLogger()),
                 actionBarHolds, new File(getDataFolder(), "arenas").toPath());
-        fightHits.bind(fightFixtures::onHealthChange);
+        // PYLONS AND THE RIFT (the seat's brief of 2026-12-03): the one book and the one channel, in memory. The store's ear
+        // feeds the fight AND the channel (W3: any damage taken ends his channel, whatever dealt it).
+        this.waypoints = new io.github.butterflysmp.rpg.paper.waypoint.WaypointService(adapters, resources, actionBarHolds,
+                nameplates::tracing);
+        adapters.waypoints().bind(waypoints);
+        fightHits.bind(change -> {
+            fightFixtures.onHealthChange(change);
+            waypoints.onHealthChange(change);
+        });
         selfTest.bindAttackNames(fightFixtures::attackNameFor); // F9b: a HURT from a fight's dragon names its attack
         // THE ORPHAN SWEEP (step F8b): a fight world a crash left behind is deleted, if and only if it passes all four
         // of FightFolders' tests; every refusal is logged and the folder left alone. It must never stop the enable.
@@ -993,6 +1004,17 @@ public final class RpgPlugin extends JavaPlugin {
             scheduler.onGlobalLater(partyTick[0], 1);
         };
         scheduler.onGlobalLater(partyTick[0], 1);
+        // WAYPOINTS (W1, W3): ticked EVERY tick, so a pylon closes and its two notices fall on their exact ticks, and a
+        // channel's 300 ticks are counted on the server's clock. FOLIA DEBT: the step reads each channeller's location here.
+        Runnable[] waypointTick = new Runnable[1];
+        waypointTick[0] = () -> {
+            if (!isEnabled()) return;
+            waypoints.tick();
+            scheduler.onGlobalLater(waypointTick[0], 1);
+        };
+        scheduler.onGlobalLater(waypointTick[0], 1);
+        // W5: no waypoint survives a restart, so any tagged marker found now is an orphan (READ-M1 says there are none).
+        getLogger().info("WAYPOINT marker sweep at enable removed=" + waypoints.sweepOrphans());
         RpgListeners listeners = new RpgListeners(cooldowns, fireCadence, resources, profiles, weapons, shields, armor, tools, weaponService, adapters,
                 healthSystem, nameplates, statsBar, healthRegen,
                 this, recipes, vaults, stoneCaster, mining, selfTest, mobElements, beams, shooter, pouncer, fuser,
@@ -1006,6 +1028,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
+        listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
         selfTest.bindVoidHits(voidHits);
         // GATE-parties: PROBE_SIDEBAR reads his last-sent lines; the run's restore leaves a party a row left him in, by the
         // book's own leave (its listener refreshes his sidebar and says any promotion as any leave would).
@@ -1084,10 +1107,15 @@ public final class RpgPlugin extends JavaPlugin {
             rpg.addChild(io.github.butterflysmp.rpg.paper.command.LootDevCommand.build(() -> this.loot, getLogger(),
                     devServer));
             rpg.addChild(io.github.butterflysmp.rpg.paper.fight.FightCommand.build(fightFixtures, devServer)); // /rpg fight
+            // /rpg waypoint (W7): staging, dev only.
+            rpg.addChild(io.github.butterflysmp.rpg.paper.waypoint.WaypointDevCommand.build(waypoints, resources, devServer));
             event.registrar().register(rpg, "RPG commands");
             // /party, its own top-level command (the seat's C), beside /rpg in this one handler; its labels are logged (R0).
             getLogger().info("Party command /party registered as " + event.registrar().register(
                     io.github.butterflysmp.rpg.paper.party.PartyCommand.build(parties), "Parties"));
+            // /pylon place|remove (W6), its own top-level command beside /party; its labels are logged (R0).
+            getLogger().info("Pylon command /pylon registered as " + event.registrar().register(
+                    io.github.butterflysmp.rpg.paper.waypoint.PylonCommand.build(waypoints), "Place or remove your Pylon"));
             // /menu, NOT /rpg menu -- Ben's ruling, for reach. It is the door to the hub and the
             // ONLY route to it once a player turns the Nexus star off, which is why it ships in
             // the same slice as the toggle rather than after it.

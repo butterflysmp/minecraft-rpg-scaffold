@@ -37,4 +37,7 @@ public final class Permissions {
 
     /** {@code /party} and every subcommand (the seat's C, 2026-12-02). Granted to everyone by default. */
     public static final String PARTY = "rpg.command.party";
+
+    /** {@code /pylon place|remove} (the seat's W6, 2026-12-03). Granted to everyone by default. */
+    public static final String PYLON = "rpg.command.pylon";
 }

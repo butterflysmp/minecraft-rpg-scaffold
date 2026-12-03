@@ -79,3 +79,9 @@ permissions:
   rpg.command.catalogue:
     description: Open the Catalogue with /catalogue. Everyone, no level (Ben, 2026-12-03).
     default: true
+  rpg.command.rifts:
+    description: Open Rifts and Pylons with /rifts. Everyone, no level (the seat's W6, 2026-12-03).
+    default: true
+  rpg.command.pylon:
+    description: Place and remove your Pylon with /pylon place|remove. Everyone (the seat's W6, 2026-12-03).
+    default: true

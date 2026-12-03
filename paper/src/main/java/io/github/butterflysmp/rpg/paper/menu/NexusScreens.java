@@ -61,7 +61,12 @@ public final class NexusScreens {
         GRINDSTONE("grindstone", "Open the Nexus grindstone", NexusStationGate.Station.GRINDSTONE),
         SETTINGS("settings", "Open the Nexus settings", null),
         /** THE CATALOGUE (the seat's brief K4, 2026-12-03; Ben: "no no level requirement"): no station gate, so level 1. */
-        CATALOGUE("catalogue", "Open the Catalogue: every item, and which you have found", null);
+        CATALOGUE("catalogue", "Open the Catalogue: every item, and which you have found", null),
+        /**
+         * RIFTS AND PYLONS (the seat's W6, 2026-12-03; Ben: "The tab can be called Rifts and Pylons"): no level gate. The
+         * command's word is CC'S CALL, a SEAT PLACEHOLDER ({@code /pylon place|remove} is the acts' own command).
+         */
+        RIFTS("rifts", "Open Rifts and Pylons: travel to your own and your party's", null);
 
         private final String command;
         private final String description;
@@ -133,6 +138,7 @@ public final class NexusScreens {
             case GRINDSTONE -> new GrindstoneMenu(player, weapons, shields, armor, tools, adapters, hub);
             case SETTINGS -> new SettingsMenu(player, adapters, profiles, hub);
             case CATALOGUE -> new CatalogueMenu(player, adapters, recipes, hub);
+            case RIFTS -> new RiftsAndPylonsMenu(player, adapters, hub);
         };
         menu.open();
     }

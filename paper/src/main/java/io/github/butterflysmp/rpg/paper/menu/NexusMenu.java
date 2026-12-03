@@ -319,6 +319,14 @@ public final class NexusMenu extends Menu {
                                     recipes, shields, armor, tools, vaults)).open());
             return;
         }
+        if (click.slot() == NexusMenuLayout.RIFTS_SLOT) {
+            // Hop a tick, no explicit close: neither the hub nor Rifts and Pylons holds input slots.
+            adapters.scheduler().onEntity(viewer, () ->
+                    new RiftsAndPylonsMenu(viewer, adapters,
+                            () -> new NexusMenu(viewer, adapters, profiles, weapons, resources,
+                                    recipes, shields, armor, tools, vaults)).open());
+            return;
+        }
 
         if (click.slot() == NexusMenuLayout.STATS_SLOT) {
             // THE HEAD OPENS THE LEVEL SCREEN (Ben, 2026-09-29; PLAN-level-bonuses.md). It was unbuilt
@@ -434,6 +442,12 @@ public final class NexusMenu extends Menu {
                 MenuIcons.name("Catalogue"),
                 List.of(MenuIcons.line("Every item, and which you have found.", NamedTextColor.DARK_GRAY),
                         NexusScreens.alsoVia(NexusScreens.Screen.CATALOGUE))));
+        // RIFTS AND PYLONS, row 3, right of the Catalogue. Ungated (the seat's W6). Name: Ben's.
+        getInventory().setItem(NexusMenuLayout.RIFTS_SLOT, MenuIcons.icon(
+                Material.CRYING_OBSIDIAN,
+                MenuIcons.name("Rifts and Pylons"),
+                List.of(MenuIcons.line("Travel to your own and your party's.", NamedTextColor.DARK_GRAY),
+                        NexusScreens.alsoVia(NexusScreens.Screen.RIFTS))));
         getInventory().setItem(NexusMenuLayout.BUILD_SLOT, MenuIcons.icon(
                 Material.LECTERN,
                 MenuIcons.name("Build"),
