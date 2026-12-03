@@ -92,7 +92,8 @@ class FightArenaSourceTest {
         String fixtures = code(FIGHT.resolve("FightFixtures.java"));
         // F9: enter(Player) now delegates to enter(Player, boolean withDragon); F9c: which ends in join(), where the
         // return is saved and he is sent in (an END world's first entrant reaches join() after its self-check).
-        String enter = body(fixtures, "private String join(Player p, ArenaFight a, FightContent f)");
+        // (2026-12-03: join also tells the Rift's door, through a trailing parameter; the prefix still names it.)
+        String enter = body(fixtures, "private String join(Player p, ArenaFight a, FightContent f,");
         int save = enter.indexOf("profiles.setFightReturn(");
         int go = enter.indexOf("p.teleportAsync(entry)");
         assertTrue(save > 0 && go > save, "saved through the profile BEFORE the teleport: " + enter);

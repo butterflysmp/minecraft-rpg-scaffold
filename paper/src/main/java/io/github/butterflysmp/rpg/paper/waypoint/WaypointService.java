@@ -76,12 +76,12 @@ public final class WaypointService {
         void enter(Player player, boolean withDragon, Consumer<Arrival> done);
     }
 
-    /** What enter's path did with a Rift traveller. */
+    /** What enter's path did with a Rift traveller. Enter's own lines are told to him by the door, never here. */
     public sealed interface Arrival {
-        /** He is inside {@code instance}, whose way in is {@code at}; {@code line} is enter's own reply. */
-        record Entered(UUID instance, Location at, String line) implements Arrival {}
+        /** He is inside {@code instance}, whose way in is {@code at}. */
+        record Entered(UUID instance, Location at) implements Arrival {}
 
-        /** He was not taken in; {@code line} is enter's own refusal. */
+        /** He was not taken in; {@code line} is enter's own refusal (for the trace). */
         record Refused(String line) implements Arrival {}
     }
 
@@ -302,16 +302,12 @@ public final class WaypointService {
                                 + now.get().instance().map(UUID::toString).orElse("none") + " entered=" + e.instance());
                     }
                     book.confirm(held);
-                    p.sendMessage(Component.text(e.line(), NamedTextColor.GRAY));
                     bar(p, WaypointWords.teleportedTo(label));
                     trace(String.format(Locale.ROOT, "CHANNEL sent player=%s waypoint=%d to=%s %.3f %.3f %.3f"
                                     + " instance=%s tick=%d", p.getName(), held.waypoint(), e.at().getWorld().getName(),
                             e.at().getX(), e.at().getY(), e.at().getZ(), e.instance(), Bukkit.getCurrentTick()));
                 }
-                case Arrival.Refused f -> {
-                    p.sendMessage(Component.text(f.line(), NamedTextColor.GRAY));
-                    failed(p, held, "enter-refused");
-                }
+                case Arrival.Refused f -> failed(p, held, "enter-refused line=\"" + f.line() + "\"");
             }
         });
     }
@@ -325,9 +321,35 @@ public final class WaypointService {
 
     // ------------------------------------------------------------------------------------------------ the Rift
 
-    /** The ruling's dev command: a Rift for him, no instance; empty when one exists already. */
-    public Optional<Waypoint> openRift(Player owner, boolean withDragon) {
-        return book.openRift(owner.getUniqueId(), withDragon);
+    /**
+     * The ruling's dev command ({@code /rpg fight rift [nodragon]}): a Rift for him, starting no instance and sending
+     * nobody anywhere. ONE AT A TIME: refused while a Rift exists, or an arena fight is running or being prepared, or no
+     * fight is loaded. Returns the reply (SEAT PLACEHOLDER wording), also logged.
+     *
+     * @param arenaBusy an arena fight is running or its world is being prepared
+     * @param loaded    the fight file is loaded
+     */
+    public String openRift(Player owner, boolean withDragon, boolean arenaBusy, boolean loaded) {
+        String line;
+        if (!loaded) line = "No Dragon Fight is loaded (see the startup log); no Rift opened.";
+        else if (arenaBusy) line = "A Dragon Fight is running or being prepared; no Rift opened.";
+        else {
+            Optional<Waypoint> r = book.openRift(owner.getUniqueId(), withDragon);
+            line = r.map(w -> "Rift opened for " + owner.getName() + (withDragon ? ", with the dragon" : ", without the"
+                    + " dragon") + ": " + WaypointBook.USES + " uses, " + WaypointBook.LIFE_TICKS / 1200 + " minutes."
+                    + " The fight begins at the first arrival.")
+                    .orElse("A Rift is already open; no Rift opened.");
+        }
+        logAlways("RIFT open player=" + owner.getName() + " dragon=" + withDragon + " reply=\"" + line + "\" tick="
+                + Bukkit.getCurrentTick());
+        return line;
+    }
+
+    /** {@code /rpg fight rift remove}: the Rift goes. A running fight is NOT ended by it (the ruling). */
+    public String removeRift(Player by) {
+        String line = book.removeRift() ? "Rift removed. A fight it began carries on." : "No Rift is open.";
+        logAlways("RIFT remove player=" + by.getName() + " reply=\"" + line + "\" tick=" + Bukkit.getCurrentTick());
+        return line;
     }
 
     /** A fight ended by any of its ends (the fight tells this). */
