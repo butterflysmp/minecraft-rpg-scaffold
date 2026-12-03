@@ -194,3 +194,89 @@ reading is the R0b.
   after the first pass's max, then 300 of 350 at the restore, all within the pass the restore runs in when the loads are
   as fast as they have been. Whether Ben can see a flicker is his to say, through `docs/PLAYTEST.md`.
 - **A respawn is now at his max** (it was 100 of his max). Ben sees that on his next death; `docs/PLAYTEST.md` asks.
+
+**Status, appended 2026-12-03: BOOTED on `c8cda11b`, one join and Ben's `/stop`. R0 AS PREDICTED; LH1 AS PREDICTED, every
+clause (clause 5's k is bounded below only: see its reading). His profile put back (step 12). For the seat's ruling.**
+
+## THE BOOT OF `c8cda11b`, 2026-12-03 (dated readings; appended; nothing above is edited)
+
+**The seat's boot approval of `c8cda11bdfee` (2026-12-03); Ben's own "ready", then "ok" to the boot, "ok" at R0, "done" at
+his stop.** The readings are CC's, from `run/logs/latest.log` and the files named; the seat verifies them from origin.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval and Ben's "ready", both in this context.
+2. Heads, `git ls-remote --heads origin`: master `e8d804b86183`, #431 `5afffe80b751`, #432 `8fc045eca43e`, #433
+   `3702aff278ac`, #434 `c8cda11bdfee`: each EQUAL to the seat's. CI by the head commit (`gh run list --commit`): a `push`
+   and a `pull_request` `build` run on each of the four, `completed success`. `git status --porcelain` printed nothing; `git
+   rev-parse HEAD` = `c8cda11bdfee4355f39527ee9352448636befe14` = the wire.
+2a. `./scripts/check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed
+   text fixture still flagged; the sweep is not blind`; `swept 2298 files … 61 LF, 2237 CRLF, 0 MIXED`; **`CLEAN -- no file
+   in the sweep is mixed.`**
+3. `java.exe` count: **0**.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-03-pre-login-health` (a new folder), TAKEN FIRST: `run\world`
+   **194 files, 194 copied**; `run\plugins\Rpg` **243 files, 243 copied**. His profile 354 bytes `A4034640824637CD…`: mage,
+   fire, `lifetimeXp 712641`, `souls 0`, **no `health` key**; accessories `entries: []`; build cells `ranger`, `melee` only;
+   `.dat` 6765 bytes `14B3D02678987676…`, read by the server jar's `NbtIo` from a scratchpad copy: `equipment=null`,
+   `SelectedItemSlot 6`, **0 entries in slot 6**, `foodSaturationLevel 0.0`, `playerGameType 0`. **As predicted.**
+5. M re-executed on the backup's copies (`FilePlayerRepository`, `LevelBonus`, `LoadoutResolution`, `CombatantStats`):
+   `effective level=50`, `MAX_HEALTH {level=250.0}`, fragments `[null, null, null, null]`, **M=350.0 V=300.0**: EQUAL.
+6. THE STAGE: `"health": 300.0` after `"souls": 0`; marker 1; `diff` against the backup: that line and its comma only; 373
+   bytes `45F482F05ABA4394…`; read back through `FilePlayerRepository.load`: **`savedHealth=OptionalDouble[300.0]`**.
+7. Difficulty `normal` (`level.dat`); the overworld's `weather.dat` `raining 0b`, `thundering 0b`, `clear_weather_time
+   31242`; `world_clocks.dat` `7E0D689CA04C6BE5`; config line 12 `dev-pack-on-join: true`; no `run\rpgfight`;
+   `world\dimensions\rpgfight` present and empty.
+8. "BOOTING NOW", in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+9. Start mark (the feed file) **13:43:07.22**; boot as `tail -n +1 -f <feed> | ./scripts/dev-server.sh --refresh-content`.
+   **Deployed jar 13:44:21.96, NEWER than the mark; `latest.log` first line `[13:44:23]`, after the jar**; `Done (6.693s)`
+   at 13:44:29.
+10. R0 read with **0** `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in. His join:
+    13:46:49.** LH1's join clauses read; **"I have the reading. You may type /stop now." sent in one message.**
+11. His `/stop` at 13:47:40 (his only command); `Stopping server`, `Saving players`, `All dimensions are saved` (13:47:41),
+    `All RegionFile I/O tasks to complete`, through `Awaiting termination of I/O pool`; `java.exe` count **0**. Step 9a: no
+    `tail` of CC's own was started; **`1` live (the feeder), killed, `0` after.**
+12. **His profile file read after the stop: `"health": 350.0`** (373 bytes `766F621C9DA69C0A…`). **The key REMOVED** (a
+    scripted edit; `"health"` count 0 after), and the file compared with the backup's FIELD BY FIELD: **14 fields each side;
+    13 EQUAL** (`schemaVersion 5`, `playerId`, `archetypeId mage`, `elementId fire`, `level 1`, `experience 0`,
+    `unlockedAbilities []`, `nexusSlot 8`, `lifetimeXp 712641`, `starEnabled true`, `vaultMigrated true`, `stoneEnabled
+    true`, `souls 0`); **`lastSeenEpochMillis` alone DIFFERS** (1796317441902 → 1796323660714), as step 12 predicts.
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: c8cda11b`.
+- **R0b**, on the deployed jar: **12 `PRESENT`, 0 `ABSENT`; then 2 `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (19 lines).
+- **R0c:** the nine lines (`Loaded 13 abilities, 64 visuals, …`, `Mint-on-craft`, `Loaded smithing`, `Convert-on-arrival`,
+  `Loaded 3 summon(s)`, `Custom recipes`, `Party command`, `Catalogue: 97 entries listed of 103 gear definitions`, `Screen
+  command /catalogue`), each exactly one and **EQUAL, whole, to the boot of `c321578a`'s** (`run/logs/2026-12-03-*.log.gz`,
+  timestamps stripped, sorted, `diff` silent). **0** `WARN]: [Rpg]`; 0 each of `Refusing`, `Skipping`, `SEVERE`,
+  `Exception`.
+- **R0d:** exactly one `[Rpg] Selftest: dev server, 728 scenarios across 80 gates [… pylons, wither-rot]`.
+- **R0e:** `FIGHTWORLD sweep path=…\run\world\dimensions\rpgfight folders=0`; 0 `deleting`, 0 `orphan`.
+- **R0f:** no parse check; the gate sent no command.
+- **R0g:** before his join, **0** `PROFILE LOADED`, **0** `HEALTH ARRIVAL`, **0** `HEALTH SAVE`.
+
+### LH1 — AS PREDICTED, EVERY CLAUSE
+
+1. **`[13:46:49] [rpg-storage-io/INFO]: [Rpg] PROFILE LOADED player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 health=300.000`**,
+   exactly one (log line 94, on the storage thread, before the `joined the game` line 95).
+2. **`[13:46:49] [Rpg] HEALTH ARRIVAL player=BaronVonYeetus cause=join target=300.000 max=350.000 net=0.000 result=300.000
+   tick=2793`**, exactly one (line 100), after line 1. `net=0.000`.
+3. **`[13:46:49] [Rpg] HEALTH ARRIVAL RENDER player=BaronVonYeetus current=300.000 max=350.000 vanillaHealth=22.286
+   vanillaMax=26.000 tick=2793`**, exactly one (line 101), the same tick as line 2, after it.
+4. **Named absences, his join to his `/stop`:** no `cause=respawn`; no second `HEALTH ARRIVAL player=`; no `Failed to load
+   profile`; **no `HEALTH SAVE` line before `Stopping server`** (the whole log holds one `HEALTH SAVE`, line 109).
+5. **`[13:47:40] [Rpg] HEALTH SAVE player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 state=live current=350.000 writes=350.000
+   tick=3825`**, exactly one, after `Stopping server` (line 107) and before `Saving players` and `left the game` (111,
+   113): the `onDisable` path (`saveAllAndClear`), not the quit. **`current=` and `writes=` EQUAL.** **The arithmetic:** ts −
+   ta = 3825 − 2793 = 1032 ticks, so k is 51 or 52; 300 + 2 × 51 = 402 > 350, so **S = min(350, 402 or 404) = 350.000**,
+   as written. **WHAT IT DOES NOT SHOW:** he stood 51 s, past the 25 payments that fill him, so the reading shows the cap
+   and that the regen paid at least 25 times; it cannot tell k = 51 from any k ≥ 25. The clause holds as written; its
+   sharpness was Ben's to choose, as the gate said.
+6. **His profile file after `/stop`: `"health": 350.0`** (checklist 12), equal to S.
+
+### WHAT IT FOUND
+
+Nothing not as written. The one save at the stop is logged before `Saving players` and `left the game`, so it is read as
+`onDisable`'s `saveAllAndClear`, one of the two paths the gate named (an inference from the log's order; Paper's stop
+sequence was not read).
