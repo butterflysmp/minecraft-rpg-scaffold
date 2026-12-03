@@ -361,3 +361,171 @@ does not deploy; the boot's own reading is the R0b.
 `PRESENT`.** The counts were taken by PowerShell off the script's own output, split at its two separators. This commit adds
 only this paragraph, so the jar of the branch's head carries the same bytes the script reads (the gate document is not in
 the jar).
+
+## THE BOOT OF `1133a459`, 2026-12-03 — READ
+
+**FROZEN from the seat's approval of this boot.** Nothing above is edited; below are the readings, each beside its
+prediction by row, and the dated notes. Every line was read on this boot's `run/logs/latest.log` (first line 07:24:02).
+
+### THE BOOTER'S CHECKLIST, AS RUN
+
+- **1.** The seat's approval of `1133a45977f9`; Ben's "ready", in his own words, twice (the second after the seat's ruling
+  on step 2a's ordering).
+- **2.** `git ls-remote --heads origin`: master `4c5b8be9…`, `docs/catalogue-merge-notes` `0cefd96a…`, `feat/waypoint-book`
+  `5ad5752d…`, `feat/pylons` `fc7fe1bd…`, `feat/rift` `e321e6dc…`, `feat/pylons-gate` `1133a459…`: each as the seat diffed.
+  CI `build`, push and pull_request, **success** on each by its own head SHA. `git status --porcelain`: nothing; `HEAD`
+  `1133a45977f9973a8712d191696eae2176b1d853`.
+- **2a.** `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+  flagged; the sweep is not blind`; `swept 2270 files … 70 LF, 2200 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is
+  mixed.` **The ordering, as it happened:** the sweep was started just before the backup; the backup folder was created at
+  07:17:14; the sweep's verdict was written at 07:22:14 and read before anything after the backup. The seat ruled it sound
+  (the sweep reads the repo, the backup copies run data).
+- **3.** No JVM: `java.exe` count 0. Backup `rpg-run-backups\2026-12-03-pre-pylons`: `run\world` 194 files, copy 194;
+  `run\plugins\Rpg` 240, copy 240. His player file `b6ae27e9-….dat` 6780 bytes; his profile `archetypeId mage`,
+  `lifetimeXp 712641`, **no `fightReturn`**.
+- **5.** The world's saved state before: `level.dat` `difficulty_settings` `difficulty "normal"`, `locked 0`, `hardcore 0`;
+  `world_clocks.dat` sha256 `D8E475E3EEC0978A`; the overworld's `weather.dat` `thundering 0`, `raining 0`,
+  `clear_weather_time 42966`.
+- **6.** `dev-pack-on-join: true`. No `run\rpgfight`. **`run\world\dimensions\rpgfight` EXISTS, EMPTY** (0 entries, last
+  written 2026-11-24): see the dated note.
+- **7.** "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed."
+- **8.** The start mark (the feed file) 07:22:46; the deployed jar 07:24:00, newer; `latest.log`'s first line 07:24:02,
+  newer than the jar. `Done (7.419s)` at 07:24:08 in that log.
+- **9.** R0 read; **"R0 PASSED" sent in its own message, at 07:25:13**; his first `joined the game` at **07:30:30**, after it.
+- **10.** His `/stop` at 07:32:36; `java.exe` count 0 after; no `NOT-RESTORED` line in the log. **The feeder (9a):** no
+  `tail` of CC's own ran; `ps -e | awk '$NF=="/usr/bin/tail"' | wc -l` read **1** before the kill and **0** after.
+  `dimensions\rpgfight` again EMPTY (0 entries): **RF1's world folder is not left.**
+
+### R0, READ
+
+- **R0a: AS PREDICTED.** `[Rpg] Build: 1133a459` (07:24:07).
+- **R0b: AS PREDICTED.** On the deployed `run\plugins\rpg-0.1.0-SNAPSHOT.jar`: 40 lines; 30 `PRESENT`, 0 `ABSENT`; then 4
+  `ABSENT`, 0 `PRESENT`; then 4 `PRESENT`.
+- **The snapshot's lines: AS PREDICTED.** `CAPTURED` (07:30:38) and `RESTORED` (07:32:17), **0 `NOT-RESTORED`**;
+  `RESTORED … party=none waypoints=pylon drag_tick=false`, with `difficulty=NORMAL time=1000 weather=clear`.
+- **R0c: AS PREDICTED.** The `Loaded 13 abilities`, `Mint-on-craft`, `Loaded smithing`, `Convert-on-arrival`, `Loaded 3
+  summon(s)`, `Custom recipes`, `Catalogue:` and `Loaded fight 'dragon'` lines each **EQUAL, whole, to the boot of
+  `b6f98fc2`'s** (`run/logs/2026-12-03-2.log.gz`). Exactly one each: **`[Rpg] Pylon command /pylon registered as [pylon,
+  rpg:pylon]`**, **`[Rpg] Screen command /rifts registered as [rifts, rpg:rifts]`**, **`[Rpg] WAYPOINT marker sweep at
+  enable removed=0`**. 0 `WARN]: [Rpg]` in the whole log; 0 `Refusing`, `Skipping`, `SEVERE`, `Exception`.
+- **R0d: AS PREDICTED.** `[Rpg] Selftest: dev server, 721 scenarios across 79 gates [melee-cell, …, parties, catalogue,
+  pylons]`; `714 scenarios` and `78 gates` ABSENT.
+- **R0e: AS PREDICTED.** `FIGHTWORLD sweep path=…\run\world\dimensions\rpgfight folders=0`; no `deleting`, no `orphan`.
+- **R0f: AS PREDICTED in what it binds; the brackets' order is a note.** All 39 console lines in the tick 07:24:16. **The
+  control alone failed to parse** (`Expected double`, `…dx=5,dy=3,dz=4]<--[HERE]`); no other parse error. The 20 wrapped
+  vanilla lines printed nothing. Ours: 15 `Players only.` and one `No player was found` (the 13th of the sorted list, `rpg
+  playerxp set @s 1 levels`: the selector parsed and found no player from the console, a run-time reply, not a parse
+  error). See the note on the brackets.
+
+### THE ROWS, READ (`SELFTEST pylons <row> START` … `DONE`; F = world 104.500 201.000 −3.500)
+
+- **PY1 (SURVIVAL): AS PREDICTED.** `WAYPOINT placed id=1 … at=world 104.500 201.000 -3.500 uses=6 held=0 ticks_left=24000
+  … tick=7878`; `REPLY BaronVonYeetus deployed a Pylon.` [gold]; **`PYLON placed … id=1 mana_before=37.000 mana_after=0.000
+  replaced=none`**; `REPLY Pylon placed. It used all your mana.` [green]; **`MARKER spawned id=1 kind=pylon … at=world
+  104.500 202.200 -3.500 model=rpg:waypoint/pylon persistent=false tick=7879`** (P+1); the probe at 7881 (P+3) **`pylon=1
+  uses=6 ticks_left=23997 at=world 104.500 201.000 -3.500 frames=1 labels=1 frames_all=1 rift=none … channel=none`**. The
+  dump: `SCREEN RiftsAndPylonsMenu`; **`SLOT 0 CRYING_OBSIDIAN name="BaronVonYeetus's Pylon" … lore=["Where: world 104 201
+  -4"; "Time left: 20:00"; "Uses left: 6"; "Click to travel: stand still for 15 s"]`**; `SLOT 21 AMETHYST_CLUSTER name="Place
+  my Pylon here" lore=["Uses all your mana."; "Replaces your Pylon at world 104 201 -4."]`; `SLOT 23 BARRIER name="Remove my
+  Pylon"`; SLOT 18 Back; SLOT 26 Close.
+- **PY2 (SURVIVAL): AS PREDICTED.** `placed id=2` (7930), `MARKER spawned id=2` (7931); `SELF … at=124.50 201.00 -3.50`; the
+  click: **`CHANNEL start … waypoint=2 kind=pylon at=world 124.500 201.000 -3.500 replaced=none tick=7939`** and the
+  "Channeling teleport — stand still!" bar at 7939; **fourteen "Teleporting in <n>s — stand still" bars, n 14 to 1, at 7959,
+  7979, … 8219** (C+20 … C+280); **`CHANNEL complete … held=1 tick=8239`** (C+300); at **8240** (C+301): **`WAYPOINT spent
+  id=2 … uses=5 held=0`**, the "Teleported to BaronVonYeetus's Pylon" bar, **`CHANNEL sent … to=world 104.500 201.000
+  -3.500`**; `SELF … at=104.50 201.00 -3.50`; the probe **`pylon=2 uses=5 … frames=1 labels=1 frames_all=1 channel=none`**.
+  No `CHANNEL cancel`. Unnamed by the row and expected from its staging: the row-start `pylon remove` took PY1's pylon
+  (`MARKER removed id=1 entities=2`, `WAYPOINT gone_removed id=1`, `REPLY Your Pylon was removed.`), as each later row's
+  took the one before.
+- **PY3 (SURVIVAL; one wound): AS PREDICTED in every named field; the tick clauses are a note.** `placed id=3` (8290).
+  (a) **`CHANNEL start … at=world 114.500 201.000 -3.500 … tick=8299`**; **`CHANNEL bar … "Teleport cancelled — you moved."
+  tick=8320`**, **`CHANNEL cancel … waypoint=3 why=MOVED tick=8320`**; `SELF … at=115.10 201.00 -3.50`; the probe **`uses=6
+  … channel=none`**. (b) **`CHANNEL start … at=world 115.100 201.000 -3.500 … tick=8325`**; **`HURT before=15.000
+  after=15.000 defense=0.000 dealer=self dealerType=self`**; **`CHANNEL bar … "Teleport cancelled — you took damage."
+  tick=8345`**, **`CHANNEL cancel … why=DAMAGED tick=8345`**; `SELF customHP=85.000/100.000 at=115.10 201.00 -3.50`; the
+  probe **`uses=6 … channel=none`**. No `CHANNEL complete`, `WAYPOINT spent` or `CHANNEL sent` in the row.
+- **PY4 (SURVIVAL): AS PREDICTED.** `placed id=4` (8394); **`WAYPOINT staged id=4 … uses=1 held=0 … tick=8397`**,
+  **`WAYPOINTDEV uses pylon id=4 n=1 done=true tick=8397`**; `CHANNEL start … at=world 124.500 … tick=8403`; fourteen
+  countdown bars, 8423 … 8683; **`CHANNEL complete … tick=8703`**; at 8704: **`WAYPOINT spent id=4 … uses=0 held=0`**,
+  **`MARKER removed id=4 entities=2`**, **`WAYPOINT gone_used_up id=4 … uses=0`**, the Teleported bar, **`CHANNEL sent …
+  to=world 104.500 201.000 -3.500`**; **`REPLY BaronVonYeetus's Pylon has no uses left and has closed.`** [gold]; `SELF …
+  at=104.50 201.00 -3.50`; the probe **`pylon=none uses=none … frames=0 labels=0 frames_all=0`**.
+- **PY5 (SURVIVAL): AS PREDICTED.** `placed id=5` (8754); **`WAYPOINT staged id=5 … ticks_left=40 … tick=8757`**,
+  **`WAYPOINTDEV ticks pylon id=5 n=40 done=true tick=8757`** (T); **`MARKER removed id=5 entities=2 tick=8797`**, **`WAYPOINT
+  gone_expired id=5 … uses=6 held=0 ticks_left=0 … tick=8797`** (T+40 exactly); **`REPLY BaronVonYeetus's Pylon has
+  closed.`**; the probe at 8802 (T+45) **`pylon=none … frames=0 labels=0 frames_all=0`**. No "expires in" line.
+- **RF1 (SURVIVAL): AS PREDICTED, (1) to (10).** (1) `RIFT remove … reply="No Rift is open."`. (2) **`WAYPOINT rift_opened
+  id=6 kind=rift owner=BaronVonYeetus at=none uses=6 held=0 ticks_left=24000 instance=none dragon=false tick=8848`**;
+  **`RIFT open … dragon=false reply="Rift opened for BaronVonYeetus, without the dragon: 6 uses, 20 minutes. The fight begins
+  at the first arrival."`**. (3) **`REPLY No fight fixture is running.`**; **`FIGHTWORLDS loaded=0 folders=0 marked=0
+  you=world`**; the probe **`rift=6 rift_uses=6 rift_instance=none rift_dragon=false rift_at=none rift_frames=0
+  rift_labels=0`**. (4) **`SLOT 0 END_PORTAL_FRAME name="BaronVonYeetus's Rift" … lore=["Where: the Dragon Fight (it begins at
+  the first arrival)"; "Time left: 20:00"; "Uses left: 6"; …]`**. (5) `CHANNEL start … waypoint=6 kind=rift … tick=8851`;
+  fourteen countdown bars, 8871 … 9131; **`CHANNEL complete … waypoint=6 kind=rift held=1 tick=9151`**. (6) **`REPLY
+  Preparing an End world for the fight; you enter once vanilla's dragon fight is checked inert.`**; `FIGHTWORLD end-config …
+  fight_7fbe92fb …`; **`FIGHTWORLD created name=rpgfight_fight_7fbe92fb … environment=THE_END`**; **`FIGHTWORLD end-check
+  … inert=true …`**; `FIGHTWORLD arena built … blocks=30615 end_stone=29535 obsidian=1080`; **`FIGHT start
+  world=rpgfight_fight_7fbe92fb centre=0.5 65.0 0.5 … site=arena`**, no `FIGHT dragon spawned`; **`FIGHTWORLD entered
+  player=BaronVonYeetus world=rpgfight_fight_7fbe92fb return=world 104.50 201.00 -3.50 mode=SURVIVAL`**; at **9155**
+  (C+300+4): **`WAYPOINT rift_started id=6 … at=rpgfight_fight_7fbe92fb 0.500 65.000 0.500 uses=6 held=1 …
+  instance=ec859aea-…`**, **`WAYPOINT spent id=6 … uses=5 held=0`**, the "Teleported to BaronVonYeetus's Rift" bar,
+  **`CHANNEL sent … to=rpgfight_fight_7fbe92fb 0.500 65.000 0.500 instance=ec859aea-…`**; **`REPLY Entered the fight in
+  rpgfight_fight_7fbe92fb.`**; **`MARKER spawned id=6 kind=rift … at=rpgfight_fight_7fbe92fb 0.500 66.200 0.500
+  model=rpg:waypoint/rift persistent=false tick=9156`**. (7) **`FIGHTWORLDS loaded=1 folders=1 marked=1
+  you=rpgfight_fight_7fbe92fb`**; the probe **`rift_uses=5 rift_instance=ec859aea-… rift_at=rpgfight_fight_7fbe92fb 0.500
+  65.000 0.500 rift_frames=1 rift_labels=1`**; **`SELF … at=0.50 65.00 0.50`**. (8) **`RIFT open … reply="A Dragon Fight is
+  running or being prepared; no Rift opened." tick=9171`**; no second `rift_opened`. (9) `FIGHTWORLD left … why=leave`,
+  **`FIGHTWORLD returned … to=world 104.50 201.00 -3.50 why=left`**, `REPLY You left the fight.`; **`FIGHT nobody inside t=17
+  outcome=RUNNING`**, `FIGHT ended reason=nobody-inside-RUNNING`, **`MARKER removed id=6 entities=2 tick=9172`**, **`WAYPOINT
+  gone_instance_ended id=6 … uses=5 …`**, `ARENAPROBE when=end … crystals=0 dragons=0`, `FIGHTWORLD unloaded`, `deleting`,
+  **`deleted … fight_7fbe92fb entries=17`**. (10) **`FIGHTWORLDS loaded=0 folders=0 marked=0 you=world`**; the probe
+  **`rift=none … frames_all=0`**; **`SLOT 4 BARRIER name="No Rift or Pylon you can use"`**, no SLOT 0. **Named absences: 0
+  `STRIKE`, 0 `HURT`, 0 `FIGHT dragon spawned`, 0 `FIGHT land` in the row.** He was inside from fight tick 0 to 16 (9155 to
+  9171), as `PylonsGateArithmeticTest.rf1_noStrikeFallsWhileHeIsInside` executed.
+- **PY6 (SURVIVAL): AS PREDICTED.** `placed id=7 … at=world 104.500 …` (9280), `MARKER spawned id=7 … 202.200 …` (9281);
+  after `tp ~3`, at 9285: **`MARKER removed id=7 entities=2`**, **`WAYPOINT gone_replaced id=7`**, **`WAYPOINT placed id=8 …
+  at=world 107.500 201.000 -3.500`**, `REPLY BaronVonYeetus deployed a Pylon.`, **`PYLON placed … id=8 mana_before=0.250
+  mana_after=0.000 replaced=7`**, **`REPLY Pylon moved here. It used all your mana.`**; **`MARKER spawned id=8 … at=world
+  107.500 202.200 -3.500 …`** (9286); the probe **`pylon=8 uses=6 ticks_left=23997 at=world 107.500 201.000 -3.500 frames=1
+  labels=1 frames_all=1`**: one marker, at the new place.
+- **THE ONE ASK (Ben's reading), verbatim:** `ASK 1 question="Does the pylon look like a small glowing portal?" answer="yes but
+  it rotates with the player, that's not how ravenguards works" ticks=482`.
+
+### THE NAMED ABSENCES OF EVERY ROW: READ
+
+0 `CHANNEL failed`, 0 `CHANNEL refused`, 0 `WARN]: [Rpg]` in the whole log.
+
+### AFTER THE RUN (the seat's three reports)
+
+- **No marker is left in the world.** The restore took PY6's pylon (`waypoints=pylon`); its removal is the book's
+  (`WaypointService.clearFor` → `removePylon` → `changed` → `WaypointMarkers.remove`), untraced because the restore had
+  already put tracing back off. **Read off the saved world after the `/stop`:** every region file under `run\world` (143
+  files, 38888 chunks) decoded and searched: **`waypoint_marker` in 0 chunks; `minecraft:item_display` 0;
+  `minecraft:text_display` 0.** Controls, the same instrument: `DataVersion` 38888, `Entities` 1317, `rpg:` 283 (our own tags
+  on saved things are seen).
+- **No fight world folder is left:** `run\world\dimensions\rpgfight` holds 0 entries (`deleted … fight_7fbe92fb
+  entries=17` at 07:31:47).
+- **His FightReturn is cleared:** his profile carries no `fightReturn` after the run, as before it (READ, `FightFixtures.
+  returnPlayer` clears it on `leave`); `lifetimeXp 712641` and `archetypeId mage`, unchanged.
+- The world's saved state after: `difficulty "normal"`; `world_clocks.dat` sha256 `D8E475E3EEC0978A`, unchanged; `weather.dat`
+  `thundering 0`, `raining 0`, `clear_weather_time 34794` (the run's `weather clear` set a new spell; `RESTORED …
+  weather=clear`).
+
+### DATED NOTES, 2026-12-03 (CC)
+
+1. **CARRIED STATE 6 WAS WRONG ABOUT AN EMPTY FOLDER.** It said "no `dimensions\rpgfight` folder"; the namespace folder
+   exists, EMPTY (0 entries since 2026-11-24), the fight's own (`FightWorlds.namespaceDir`). R0e's `folders=0` counts its
+   children and read as predicted. CC's prediction error; nothing was deleted.
+2. **PY3's TICK CLAUSES NAME TICKS NO LINE CARRIES.** "M ≤ t ≤ M + 1" binds against M, the `tp`'s tick, and "in the wound's
+   own tick" against D; the CMD and HURT lines carry no tick. Against lines that do: t = 8320 = the start's 8299 + 21, and t =
+   8345 = the start's 8325 + 20, which the rows' 20-tick waits give (M = 8319, D = 8345 by the waits, not by a line). The
+   cancels' facts (why, the bar, no use spent, not sent) read as written. **For the seat to rule.** CC's error in writing
+   the clause (gate-rows: a tick bound is written only against a line that carries a tick).
+3. **A MARKER'S `removed` LINE PRECEDES ITS WAYPOINT'S `gone_*` LINE in the same tick** (PY2 to PY6, RF1). READ:
+   `WaypointService.changed` removes the marker before it writes the trace. No clause bound the order.
+4. **R0f's brackets were logged after the replies**, all in the tick 07:24:16: the replies to the 37 lines stand just above
+   `PARSECHECK BEGIN`, not between it and END. The `say` lines prove the console was read; the control spoke. A fact about the
+   instrument, for the next gate's R0f.
+5. **Ben's answer goes against a call of CC's:** the frame turns to face each viewer (`Display.Billboard.VERTICAL`,
+   `WaypointMarkers.ensure`); Ben: "that's not how ravenguards works". OPEN FOR BEN AND THE SEAT: a fixed facing (which way)
+   instead.
