@@ -211,3 +211,77 @@ All at **04:42:16**, his join's second:
 ### WHAT IT FOUND
 
 Nothing not as written. Ben opened `/catalogue` to look at F3; what he saw is not a reading here (F3 is held by unit tests).
+
+
+## NOTES AFTER THE MERGE OF #411 TO #419, 2026-12-03 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS, AS GIVEN
+
+1. **J1R: PASS on every clause. J1's behaviour failure is CLOSED.**
+2. **GATE-catalogue stands as ruled on 2026-12-03:** SB2R, CT1, CT2, CT3, CT4, CT5, CT7 PASS (SB2's bound closed: T 2562, S
+   2580, bound 2583); the names' wrapper closed by its dated note; CT6 UNREAD, held by `FileDiscoveryRepositoryTest` and by
+   his discoveries file read after two stops.
+3. (2026-12-03, on GATE-catalogue's ask) **From now an ask asks ONE thing.**
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-03: Ben, in his own words, "good to merge"; the seat's merge approval of #411 to #419, bottom-up, by
+`.claude/skills/merge-procedure` as #411 amends it.** The squash-subject check's control was run first, inside the repo (the
+empty, `(#N)`-only, `(NOT RUN)` and drive-path subjects each STOP; the true `/party` title passes). Each PR's title was read
+back from the remote and its checks read on the head squashed (`--match-head-commit`), every one `build COMPLETED SUCCESS`;
+#416's and #419's subjects were given explicitly (their titles say NOT RUN). Each next PR was retargeted to master before its
+base was deleted, and rebased `--onto origin/master` from its base's ORIGINAL tip, its patch ids and its tree EQUAL; each
+rebased head's own `push` and `pull_request` runs `completed success`. No CI run in the merge died; none was re-run.
+`delete_branch_on_merge` is `false`; every deletion was `git push origin --delete`.
+
+| PR | squash | ABSORBED (each: `control: PASS -- known-present tree found at <squash>; the search is not blind`) | head squashed | its original tip |
+|---|---|---|---|---|
+| #411 | `ecf120601a7f` | `ABSORBED at ecf120601a7f279953181742915654bf39339a2e` | `541c6a123c11` (not rebased) | `541c6a123c11` |
+| #412 | `65e096caa536` | `ABSORBED at 65e096caa53612d1900dd5e4f5652ccbac4fb9a8` | `200b55e4c7ee` | `e60c9c2d3d2a` |
+| #413 | `400a2e6da475` | `ABSORBED at 400a2e6da4757bc1a922df5832035cd21e8791fa` | `445efc5fec9d` | `bd0f6835a209` |
+| #414 | `a09dc8a3a77f` | `ABSORBED at a09dc8a3a77f9efe24ba98705353972e2f28b489` | `ec45aa4637d9` | `57178c78dd4a` |
+| #415 | `0333352cb70f` | `ABSORBED at 0333352cb70ff48434f5e5b9f190810ff1d7aba9` | `ecc93b8b8298` | `3845868359b2` |
+| #416 | `c0c04f91aece` | `ABSORBED at c0c04f91aeced64dd5cb187ea67508b4ef5da816` | `c8d5ece3e5d2` | `616d477ca693` |
+| #417 | `5ec50042bc0b` | `ABSORBED at 5ec50042bc0b627a39bf00e92cfe30f9369067b3` | `a6f128871d7b` | `4e47e060d984` |
+| #418 | `8d7e08642acc` | `ABSORBED at 8d7e08642acc019adcfab11ca38bb4604f5d1de8` | `6a7f5fe0c602` | `751c3506f36b` |
+| #419 | `4c5b8be96004` | `ABSORBED at 4c5b8be96004d1049cacc7ea5f380f95d7d9a6eb` | `1fb1c8859625` | `09e7b845401c` |
+
+**Master's head `4c5b8be96004d1049cacc7ea5f380f95d7d9a6eb`, tree `b6e1a8ae7377815ba71f69c9343e3c0f61b77179`: EQUAL to the tree
+the seat named.** Every merged branch deleted; `git ls-remote --heads origin` read `refs/heads/master` alone after. **One step
+not as written, harmless:** the merge script's local `git branch -D` of each merged base ran while that branch was still checked
+out, so seven local copies outlived their remote branches; each was read `ABSORBED` again and deleted after the last squash.
+
+### `docs/PLAYTEST.md`
+
+Gains its first lines: the four Catalogue lines and the dye line, as written in the stack's reports.
+
+### OWED TOOLING
+
+- **A verb that reads a saved file mid-run**, then CT6 read by a row.
+- **A way to read his chat outside a selftest run** (J1R's clause 5 was shown by an absence, not read).
+- **A block-click driver**, then MG3 (carried).
+
+### OWED: A TWO-PLAYER GATE
+
+The party rules GATE-parties lists (immunity between members, a heal withheld from an outsider, a summon defending a member,
+invite, join, kick, the cap of 6, promotion, offline removal). Ben deferred it "for a few days".
+
+### OWED CODE, CARRIED
+
+- The void check's height (`SelfTestVoid` reads ±8 of his feet).
+- The snap-back's free-space check.
+- Tooltips unscaled by gear score: the lantern's, the seeds', the whistle's.
+- Peaceful and the Blaze.
+
+### OPEN FOR BEN
+
+- **The footer: "Ranged Weapon" against "Ranger Weapon"** (Ben's example; the game writes "Ranged"; nothing changed until he
+  rules, and `GearLore.footerNoun` is the one place it would change).
+- **The dye table** (Common white, Uncommon lime, Rare blue, Epic purple, Legendary orange, Exotic light blue; each the nearest
+  by RGB to its rarity's name colour; Rare's blue only just ahead of purple).
+- **The list's order** (by name within a rarity: the leather set reads Boots, Cap, Pants, Tunic; netherite armour sits among
+  the diamond, both Uncommon).
+- **A filter change returning to page 1.**
+- **The hub slot** (23, right of Equipment) **and the chat line's wording** ("Added to your Catalogue: <name>").
+- **Filters counting undiscovered entries** (built: a filter treats a found and an unfound entry alike).
+- The items already open in GATE-parties' notes.
