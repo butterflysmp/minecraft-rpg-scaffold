@@ -529,3 +529,66 @@ prediction by row, and the dated notes. Every line was read on this boot's `run/
 5. **Ben's answer goes against a call of CC's:** the frame turns to face each viewer (`Display.Billboard.VERTICAL`,
    `WaypointMarkers.ensure`); Ben: "that's not how ravenguards works". OPEN FOR BEN AND THE SEAT: a fixed facing (which way)
    instead.
+
+## NOTES AFTER THE MERGE, 2026-12-03 (CC)
+
+### THE SEAT'S RULINGS ON THE BOOT OF `1133a459`
+
+1. **PY1, PY2, PY4, PY5, PY6, RF1: PASS, every clause.**
+2. **PY3: PASS.** Note 2 (tick clauses bound to lines that carry no tick) is **a wrong prediction, the game right**, by the
+   readings against lines that do carry a tick (the cancels at start + 21 and start + 20, which the file's 20-tick waits
+   give) and the executed channel tests. **Closed by the dated note; no new row.** `gate-rows.md` already says a tick
+   bound is written only against a line that carries a tick.
+3. **Notes 1, 3 and 4:** recorded; no clause bound them; nothing to re-run.
+4. **Ben's answer**, verbatim: "yes but it rotates with the player, that's not how ravenguards works". The ask is answered
+   yes. **THE FRAME TURNING TO FACE THE VIEWER IS RULED OUT BY BEN.** A fixed facing follows in its own PR (N2).
+
+### THE MERGE RECORD
+
+On Ben's "good to merge" and the seat's approval, 2026-12-03, bottom-up by `.claude/skills/merge-procedure`. The subject
+check's control ran first (every STOP case printed STOP; a real title passed). Each PR: its checks read bound to its head;
+its subject built inside the repo and printed; `--match-head-commit`; `check-absorbed.sh` after the squash, its verdict
+posted in the PR's conversation; the next PR retargeted to master BEFORE its base was deleted; rebased `--onto` master
+from the base's ORIGINAL tip, patch ids and tree equal; CI waited on the new head commit itself.
+
+| PR | head squashed | its tree | squash | `check-absorbed.sh` |
+|---|---|---|---|---|
+| #420 | `0cefd96acf9d` | `eacfe90f0738…` | `9471827063328bef263aea6250dade1877a12296` | `ABSORBED at 94718270…` (control PASS) |
+| #421 | `f6b7eb831250` (rebased from `5ad5752d`) | `ad031a210a95…` | `7b3757a22b0a585646dde3d4e2b751871a594e3e` | `ABSORBED at 7b3757a2…` (control PASS) |
+| #422 | `b45c29b635be` (from `fc7fe1bd`) | `88ba2836296e…` | `38beb3bd9951b807e7aab93c7bcfb93e7690460e` | `ABSORBED at 38beb3bd…` (control PASS) |
+| #423 | `6733befe6934` (from `e321e6dc`) | `cdc13433add8…` | `4cd052d281575595c1a7bb7e1c696bbaab38ccba` | `ABSORBED at 4cd052d2…` (control PASS) |
+| #424 | `111c85c64595` (from `c77ea009`; three commits) | `bb08b9c4134e…` | `a813edd3d544fedaa317f9bb6d101811f2aa76f9` | `ABSORBED at a813edd3…` (control PASS) |
+
+- **Master is `a813edd3d544`, tree `bb08b9c4134e091b9b8f6956c7ed9105c2aff547`, equal to the tree the seat named.** Every
+  stack branch is deleted on the wire (`git ls-remote --heads origin` empty for each after its delete).
+- **#424's subject was given explicitly** (its title says "(NOT RUN)"; the title's own check refused it): "GATE-pylons: PY1
+  to PY6 and RF1, booted on 1133a459, every row read as predicted, Ben's answer recorded (#424)".
+- **One CI re-run, #424's `push` build on `111c85c6`:** it died fetching Maven itself (`wget: Failed to fetch …
+  apache-maven-3.9.9-bin.zip`), before any test ran; its one re-run (attempt 2) passed. Its `pull_request` build passed
+  first time.
+- **THE SLIP, AND THE STOP AFTER #420** (the seat's ruling: nothing redone). Rule: `verification.md`, *the file passed to
+  `-F` or `--body-file` is written by a file tool; no `printf`, `echo` or heredoc anywhere in the chain.* Done instead: #420's
+  verdict comment was posted from a file built with `echo` and `sed`. The posted text was read back from the remote and
+  is the verdict, whole. CC stopped before the next step and reported; the seat ruled the comment stays. From #421 on,
+  every such file was written by the Write tool and read back from the remote after posting (equal but for a trailing
+  newline the read adds).
+
+### OWED
+
+- **A TWO-PLAYER GATE** for parties (GATE-parties' list) AND for shared pylons and the Rift: an ally seeing and using the
+  owner's pylon, an outsider refused, the Rift used by a second member, two travellers and one use left, a leave or a kick
+  removing no pylon, the notices reaching every ally.
+- **The seat's request, awaiting Ben's word:** add `paper/**/fight/**` to `gate-tiers.md` list 1 (#423 touched no list-1
+  path and was raised to FULL by hand).
+- **The fixed facing** (Ben's ruling): N2, on top of this PR.
+
+### OPEN FOR BEN
+
+- The art (the frame, the lit face, the Rift's tint).
+- 0 mana placing a pylon (built: any amount, 0 included).
+- The Rift's 20 minutes from its OPENING (built) or from the fight's start (his "2. A").
+- The 0.5-block movement bound.
+- `/rifts` and hub slot 24; the icons (crying obsidian, an end portal frame).
+- The missing-model cube a player without the pack sees.
+- Every SEAT PLACEHOLDER word (`WaypointWords`; the Rift command's replies; the screen's lines; the notices "has closed"
+  and "has no uses left and has closed").

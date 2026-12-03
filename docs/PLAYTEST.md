@@ -7,3 +7,6 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Catalogue) Click a found item: a crafted one shows its recipe, a netherite piece its smithing inputs.
 - (Catalogue) Step each filter with left and right clicks.
 - (Catalogue, F3) Open `/catalogue` and check that each "???" is dyed by its rarity and names its rarity and type.
+- (Pylons, #421-#424) Open the Nexus and click Rifts and Pylons (or `/rifts`). Place a pylon, walk away, click it in the list and stand still for 15 seconds; try moving, or taking a hit, during the countdown.
+- (Pylons) With someone in your party, check that you each see the other's pylon in the list.
+- (Pylons) With the pack off, a pylon should show as a stretched purple-and-black cube.
