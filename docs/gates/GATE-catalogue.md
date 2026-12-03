@@ -379,3 +379,128 @@ clean package -DskipTests`, before the gate's commit): **27 `PRESENT`, 0 `ABSENT
 `PRESENT`; 37 lines**, exactly as predicted (counted by a PowerShell filter over the script's own output, split at its
 two separators). That reading is of a jar this boot does not deploy; the boot's own reading is the R0b. Rules and skill
 files (#411) are not in a jar and are read from origin by the seat.
+
+
+## THE BOOT OF `8f8b2720`, 2026-12-03 (dated readings; appended; nothing above is edited)
+
+**The seat's boot approval of `8f8b27209071` (2026-12-03); Ben's own "Ready", then "ok" to the boot, then "done".** The
+readings are CC's, from `run/logs/latest.log`; the seat verifies them from origin. **THE GATE GOVERNS: two clauses did not
+read as written, and each is reported as it read** (*WHAT IT FOUND*, at the end).
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval and Ben's "Ready", both in this context.
+2. Heads, `git ls-remote --heads origin`: master `64105cefaf05`, #411 `541c6a123c11`, #412 `e60c9c2d3d2a`, #413
+   `bd0f6835a209`, #414 `57178c78dd4a`, #415 `3845868359b2`, #416 `8f8b27209071`: each EQUAL to the seat's. CI by the head
+   commit (`gh run list --commit`): on each head a `push` and a `pull_request` run, `completed success` (#412's
+   `pull_request` at attempt 2: the first died fetching Maven, before any test). `git status --porcelain` printed nothing;
+   `git rev-parse HEAD` = `8f8b2720907152432ba04fc295388085a906b6f9` = the wire.
+2a. `./scripts/check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed
+   text fixture still flagged; the sweep is not blind`; `swept 2240 files … 80 LF, 2160 CRLF, 0 MIXED`; **`CLEAN -- no file
+   in the sweep is mixed.`**
+3. `java.exe` count: **0** (and again before the boot: 0).
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-03-pre-catalogue` (a new folder): `run\world` **194 files,
+   194 copied**; `run\plugins\Rpg` **239 files, 239 copied**. **`run\plugins\Rpg\discoveries` ABSENT, as predicted.** His
+   `.dat` 6789 bytes `9D77227FE4FBAB08…` (SHA-256), **no `equipment` compound**, `XpLevel 98`, `XpP 0.9433703`, **`XpTotal
+   6188`** (GATE-parties' run left it +36); build file 775 bytes `ECE78D65EC2486CB…`; accessory file 95 bytes
+   `FF48C3A3E4FB4DD8…`; vault file 95 bytes, the same hash; profile 354 bytes `20F5FFDFCC4B36C2…`, `archetypeId=mage
+   elementId=fire souls=0 lifetimeXp=712641`. (NBT read by the pinned server jar's own `NbtIo`, from copies in the
+   scratchpad; its control: the GATE-parties backup's `.dat` read `XpTotal 6152`, that gate's own record.)
+5. Difficulty `normal` (`level.dat` `difficulty_settings`); the overworld's `world_clocks.dat` `total_ticks=25000` and
+   `20417`; its `weather.dat` `raining=0 thundering=0 clear_weather_time=48251`: each EQUAL to GATE-parties' after-run reading.
+6. `config line 12:   dev-pack-on-join: true`; no `run\rpgfight`. **A deviation, corrected before the boot:** the NBT
+   reader, run from the repo root, left an empty `logs/latest.log` there (the server jar's log4j writes it relative to the
+   working directory); removed, and `git status --porcelain` read again: nothing.
+7. "BOOTING NOW", in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+8. The start mark, the feed file, created **03:26:09.44**; boot as `tail -n +1 -f <feed> | ./scripts/dev-server.sh
+   --refresh-content`. **Deployed jar `run/plugins/rpg-0.1.0-SNAPSHOT.jar` 03:27:07.92, NEWER than the mark; `latest.log`
+   first line `[03:27:08]`, after the jar**; read before any other line. `Done (5.749s)` at 03:27:14.
+9. R0 read by **03:27:23** (R0f's END), with **0** `joined the game` lines before, between and after the R0 reads; **"R0
+   PASSED" sent in its own message before he logged in. His first join: 03:28:41.**
+10. His `/stop` at 03:30:27: `Stopping server`, `Saving players`, `All dimensions are saved`, through `Awaiting termination
+    of I/O pool`; `java.exe` count **0**. Step 9a: **no `tail` of CC's own was started this boot; `1` `tail` live (the
+    feeder), killed, `0` after.** After: build file 775 bytes `ECE78D65EC2486CB…`, accessory and vault files 95 bytes
+    `FF48C3A3E4FB4DD8…`, **byte-identical** to step 4; profile 354 bytes `1C6A659A2CEA7876…` (its hash differs; `archetypeId`,
+    `elementId`, `souls=0`, `lifetimeXp=712641` EQUAL); his `.dat`: no `equipment`, `XpLevel 98`, `XpP 0.9433703`, **`XpTotal
+    6188`, EQUAL to the backup** (SB2R added 36 points; the restore wrote it back); **`run\plugins\Rpg\discoveries\<his
+    uuid>.json` 283 bytes, 9 ids, EQUAL to CAPTURED's `discoveries=9`** (`blast_fungus`, `blink_tome`, `bone_whistle`,
+    `clump_of_gold`, `flint_staff`, `healing_tome`, `iron_chestplate`, `mini_golem_seeds`, `revenant_repeater`). Difficulty
+    `normal`; `total_ticks=25000` and `20417` EQUAL; `raining=0 thundering=0` EQUAL (`clear_weather_time=45691`, counted down).
+
+### R0 — PASS
+
+- **R0a:** `[Rpg] Build: 8f8b2720`.
+- **R0b**, on the deployed jar: **27 `PRESENT`, 0 `ABSENT`; then 4 `ABSENT`, 0 `PRESENT`; then 4 `PRESENT`** (37 lines).
+- **The snapshot's lines (CT7):** `CAPTURED … accessories=[-,-,-,-] discoveries=9 vanilla_total=6188 builds=[…] souls=0
+  time=1000 weather=clear`; `RESTORED … souls=0 vanilla_total=6188 discoveries=9 accessories=[-,-,-,-] builds=[…] …
+  party=none`: `accessories=`, `builds=`, `souls=`, `time=`, `weather=`, **`vanilla_total=` and `discoveries=` EQUAL**;
+  `summons=0`; **0** `NOT-RESTORED` in the whole log.
+- **R0c:** the `Loaded 13 abilities …`, `Mint-on-craft`, `Loaded smithing`, `Convert-on-arrival`, `Loaded 3 summon(s)`,
+  `Custom recipes` and `Party command /party registered as [rpg:party, party]` lines each **EQUAL, whole, to the boot of
+  `c09e402f`'s** (compared line by line against `run/logs/2026-12-02-3.log.gz`). **`[Rpg] Catalogue: 93 entries listed of 99
+  gear definitions`**, exactly one. **`[Rpg] Screen command /catalogue registered as [rpg:catalogue, catalogue]`**, exactly
+  one. **0** `WARN]: [Rpg]`; 0 each of `Refusing`, `Skipping`, `SEVERE`, `Exception`, `declares behaviour:`, `Dev-only
+  accessories not loaded` (read before his join; see J1 for the exception after it).
+- **R0d:** exactly one `[Rpg] Selftest: dev server, 714 scenarios across 78 gates [melee-cell, …, tools, parties,
+  catalogue]`; `708 scenarios` and `77 gates` ABSENT.
+- **R0e:** `FIGHTWORLD sweep path=…\rpgfight folders=0`; 0 `deleting`, 0 `orphan`.
+- **R0f, THE PARSE CHECK** (31 lines fed): between `Done` and `[Server] PARSECHECK END` (03:27:23): **one** `<--[HERE]`,
+  the control's `…dx=5,dy=3,dz=4]<--[HERE]` (`Expected double`); our 11 replied: **10 `Players only.`**, **1 `No player was
+  found`** (`rpg playerxp set @s 1 levels`: no `@s` on the console); the 17 wrapped vanilla lines printed nothing. (The two
+  `say` lines reach the log after the replies of their tick.)
+
+### J1 — HIS JOIN'S CATCH-UP: NOT AS WRITTEN
+
+At 03:28:41, his join: **`[Rpg] Entity task for Rpg v0.1.0-SNAPSHOT generated an exception java.lang.NullPointerException`
+at `Objects.requireNonNull` ← `ImmutableCollections.listFromArray` ← `List.of` ← `Catalogue.carried(Catalogue.java:234)` ←
+`Catalogue.lambda$onJoin$1(Catalogue.java:199)`**, then **`CATALOGUE CATCHUP player=BaronVonYeetus vault=0`**, the ONE catch-up
+line. **No `CATALOGUE CATCHUP … inventory=<a> accessories=<b>` line** (clause 1 NOT READ AS WRITTEN; c = 0 as REPORTED), **no
+`via=join-*` line** (clause 2: a + b + c = 0 lines, against what he carried). No `Failed to load Catalogue discoveries`. At
+03:28:51, ten seconds later, as his `/gamemode survival` re-sent his inventory: **nine `CATALOGUE DISCOVERED … via=slot-change`
+lines, `total=1` to `9`** (`bone_whistle`, `flint_staff`, `blink_tome`, `blast_fungus`, `healing_tome`, `clump_of_gold`,
+`revenant_repeater`, `iron_chestplate`, `mini_golem_seeds`), each announced in chat (the slot-change path's chat line):
+**clause 4 reads `discoveries=9`, but by the slot-change path, not by the catch-up.**
+
+### THE ROWS (`SELFTEST RUN START catalogue rows=6 selftest=8f8b2720`; every row START to DONE; `RUN FINISHED` 03:30:22)
+
+**Every SLOT and DRIVE name below reads with the item's WRAPPER first** (a colour and `italic`; *WHAT IT FOUND*, finding 2):
+e.g. `name="Category: All" [white, green] italic`, `"Close" [light_purple, red] italic`, `"Catalogue" [light_purple, green]
+italic`, `"Knell Beam" [yellow, dark_purple] italic`, `"Iron Helmet" [white] italic`, `"???" [white, gray] italic`. The table
+gives each name's text and its own colour (the last) as read; **every lore line and every REPLY reads exactly as predicted,
+colours included.**
+
+| row | verdict | the lines, by named fields |
+|---|---|---|
+| SB2R | **AS PREDICTED** | `SIDEBAR lines=9 … l3="Lv: 1 0/1,000" [aqua, gray] … l8="XP: 55" [white, green]`; **`MANA current=100.000 max=100.000 tick=2562`** (T); `CMD /xp add @s 36 points` in that tick; **exactly one `SIDEBAR sent player=BaronVonYeetus lines=9 changed=[8] removed=[] tick=2580`** (S = 2580: T ≤ S ≤ T + 21 = 2583); `SIDEBAR lines=9 … l8="XP: 91" [white, green]`, every other field EQUAL. No other `SIDEBAR sent` between the MANA line and the second probe. **SB2's owed bound is READ.** |
+| CT1 | AS PREDICTED, the names' form apart | `CMD /catalogue`, then **no REPLY**; **`SCREEN CatalogueMenu title="Catalogue" [dark_gray]`**; the footer: `SLOT 46 CHEST "Category: All"`, `47 AMETHYST_SHARD "Rarity: All"`, `48 IRON_SWORD "Class: All"`, each `lore=["Left click: next" [dark_gray]; "Right click: previous" [dark_gray]]`; **`SLOT 49 PAPER "Discovered 9 / 93" lore=["Page 1 of 3" [dark_gray]]`** (x = 9 = CAPTURED); `50 BLAZE_POWDER "Element: All"`; `51 ARROW "Back to the Nexus" lore=[]`; `52 BARRIER "Close" lore=[]`; `53 ARROW "Next page" lore=["Page 2" [dark_gray]]`; no `SLOT 45`. Slots 0 to 44: 44 `???` and `SLOT 13 IRON_CHESTPLATE "Iron Chestplate"` (his own, REPORTED). `CMD /menu`; **`DRIVE click InventoryClickEvent LEFT PICKUP_ALL slot=23 "Catalogue"`**; the same `SCREEN` and footer. |
+| CT2 | AS PREDICTED, the names' form apart | **`REPLY "CATALOGUE clear was=9 now=0" [gray]`** (n = 9 = CAPTURED); **`REPLY "CATALOGUE list count=0 ids=" [gray]`**; `SCREEN CatalogueMenu`; **`SLOT 0` to `SLOT 44`, 45 lines, each `GRAY_DYE name="???" … lore=["Undiscovered" [dark_gray]]`**; the footer with **`"Discovered 0 / 93"`, `"Page 1 of 3"`**. No name in 0 to 44 but `???`. |
+| CT4 | AS PREDICTED, the names' form apart | **`REPLY "CATALOGUE add id=iron_helmet new=true count=1" [gray]`** (`via=dev total=1`); **`DRIVE click … LEFT PICKUP_ALL slot=46 "Category: All"`**; **29 entry lines, `SLOT 0` to `SLOT 28`: `SLOT 14 IRON_HELMET "Iron Helmet" lore=["Click for details" [dark_gray]; "" []; "Defense: 10" …]`, 28 `???`; no `SLOT 29` to `44`**; `SLOT 46 "Category: Armor"`; **`"Discovered 1 / 29"`, `"Page 1 of 1"`; no `SLOT 45`, no `SLOT 53`**. **`DRIVE click … RIGHT PICKUP_HALF slot=46 "Category: Armor"`**; **45 entry lines, `SLOT 14` the Iron Helmet, 44 `???`**; `SLOT 46 "Category: All"`; **`"Discovered 1 / 93"`, `"Page 1 of 3"`, `SLOT 53 "Next page"`**. No `Added to your Catalogue` REPLY. |
+| CT5 | AS PREDICTED, the names' form apart | Three `CATALOGUE add … new=true count=1,2,3` REPLYs. **`DRIVE click … slot=14 "Iron Helmet"`**; `SCREEN CatalogueDetailMenu title="Catalogue" [dark_gray]`; `SLOT 11 IRON_HELMET "Iron Helmet"`; **`SLOT 15 CRAFTING_TABLE "Crafting recipe" lore=["Needs:" [gray]; "  5x Iron Ingot" [dark_gray]]`**; `SLOT 18 ARROW "Back to the Catalogue" lore=[]`; `SLOT 26 BARRIER "Close" lore=[]`. **`DRIVE click … slot=18`, then `slot=27 "Netherite Helmet"`**; `SLOT 11 NETHERITE_HELMET "Netherite Helmet"`; **`SLOT 15 SMITHING_TABLE "Smithing table" lore=["Needs:" [gray]; "  Netherite Upgrade Smithing Template" [dark_gray]; "  Diamond Helmet" [dark_gray]; "  Netherite Ingot" [dark_gray]]`**. `slot=18`; four `slot=46` clicks reading `"Category: All"`, `"Armor"`, `"Melee"`, `"Ranged"`; **`DRIVE click … slot=6 "Knell Beam"`**; **`SLOT 11 ECHO_SHARD "Knell Beam"`, `SLOT 18`, `SLOT 26`, and NO `SLOT 15`** (exactly two `SLOT 15` lines in the row). No `Added to your Catalogue` REPLY. |
+| CT3 | AS PREDICTED, the names' form apart | **`REPLY "CATALOGUE clear was=3 now=0" [gray]`**; the list: **`SLOT 14 GRAY_DYE "???"`, `"Discovered 0 / 93"`**. `CMD /rpg give iron_helmet`: **exactly one `CATALOGUE DISCOVERED player=BaronVonYeetus id=iron_helmet via=slot-change total=1`** and **exactly one `REPLY "Added to your Catalogue: Iron Helmet" [gray, white]`** (`REPLY "Given Iron Helmet" [aqua, white]`, give's own). The second give: `REPLY "Given Iron Helmet"`, **no second DISCOVERED line, no second Added REPLY** (one each in the row). **`REPLY "CATALOGUE list count=1 ids=iron_helmet" [gray]`**; the list: **`SLOT 14 IRON_HELMET "Iron Helmet" lore=["Click for details" …]`, `"Discovered 1 / 93"`**. **THE ASK, verbatim: `ASK 1 question="Did the Catalogue show ??? for things you have not found, and the real item once you had it?" answer="confusing wording, yes the catalogue shows. Items i don't have do not, items I do have, do." ticks=891`.** |
+
+**CT6: UNREAD,** as the gate states; the after-run file read (step 10) holds CAPTURED's 9 ids. **CT7: AS PREDICTED** (R0's
+snapshot clause, and step 10: `XpTotal` and the discoveries file EQUAL).
+
+### WHAT IT FOUND (for the seat; the failed-clause rule asks the seat to rule each)
+
+1. **J1, clauses 1 and 2: a NullPointerException in the join's catch-up, so the inventory and accessory catch-up never ran.**
+   **READ, the code:** `Catalogue.carried` (`Catalogue.java:233-235`) builds its list with `List.of(inv.getContents())` and
+   `List.of(inv.getArmorContents())`; `List.of` refuses a null element (the trace: `ImmutableCollections.listFromArray` →
+   `Objects.requireNonNull`), and the throw is at line 234, the armour array, whose empty slots are null (CAPTURED: `armour=0`).
+   **READ, the tests:** no unit test reaches `carried`: no `ItemStack` or `PlayerInventory` can be built in this module
+   (`CatalogueDiscoverTest`'s note), and `CatalogueWiringSignatureTest` reads only the join's ORDER. The vault half (its own
+   lambda) ran. **His 9 items were found anyway**, by the slot-change path, when `/gamemode survival` re-sent his inventory
+   10 seconds later, each with the chat line (the catch-up is meant to be silent). **CC's reading for the seat: a behaviour
+   failure (the game was wrong); the fix is a null-tolerant list in `carried`, and J1 re-read in a new row.**
+2. **Every SLOT and DRIVE name: the prediction omitted the wrapper.** **READ, the instrument:** `SelfTestDrivers.dump` and
+   `click` print `SelfTestLines.styled(item.effectiveName())`, and `effectiveName()` wraps the custom name in the item's
+   rarity colour and italic (BARRIER and KNOWLEDGE_BOOK carry a non-white rarity, hence `light_purple`); `styled` collects
+   the wrapper's colour and its italic before the child's. **EXECUTED:**
+   `MintedNamesAreNotSlantedTest.theInstrumentReportsTheWrappersItalic_notWhatIsDrawn` reproduces the wrapper reading
+   (`"Blink Tome" [white, blue] italic`) and holds that the child the client draws says upright itself; every earlier gate
+   read a name this way (GATE-parties TL1AR: `name="Stone Pickaxe" [white] italic`). The text and each name's own colour
+   (the last) read as predicted everywhere. **CC's reading for the seat: a wrong prediction (the game was right), closed by
+   this note, its source the executed test.**
+3. **Ben's answer opens "confusing wording".** His answer is yes on both halves. The question's wording was CC's (the
+   brief's words); it is Ben's to rule whether it is asked differently next time.
