@@ -280,3 +280,96 @@ his stop.** The readings are CC's, from `run/logs/latest.log` and the files name
 Nothing not as written. The one save at the stop is logged before `Saving players` and `left the game`, so it is read as
 `onDisable`'s `saveAllAndClear`, one of the two paths the gate named (an inference from the log's order; Paper's stop
 sequence was not read).
+
+**Status, appended 2026-12-03: PASS (the seat's ruling, LH1 every clause). MERGED: #431 `b8d71649`, #432 `77f17da1`, #433
+`fa78e637`, #434 `8bf67c84`; master's tree `48d104e3`. See *NOTES AFTER THE MERGE* below.**
+
+## NOTES AFTER THE MERGE OF #431 TO #434, 2026-12-03 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS, AS GIVEN
+
+1. **LH1: PASS, every clause. The bug Ben reported is CLOSED for a join.**
+2. **Clause 5 read at its cap** (350 after 1032 ticks). It witnesses the save, the cap and that regeneration paid, not the
+   count k. As written it passes; the note of its weakness stands in the record. No re-run.
+3. **Which save wrote the line** (the shutdown's, by the log's order) is INFERRED.
+4. **Step 12:** his file put back, 13 of 14 fields equal, `lastSeenEpochMillis` as predicted.
+5. **UNREAD, as the gate lists:** the respawn at full; the cap when his maximum fell; the carried net change; a quit
+   while dead. Each held by its named test.
+6. (Before the boot) R1 (no schema bump), R5 (the build gates his max too), R6 (the two new lines, always logged) and
+   CC's calls 1 to 7 accepted; call 7 (a restore to 0 kills him) told to Ben; R9 (mana) put to Ben, nothing changed.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-03:** Ben, in his own words, "good to merge"; the seat's merge approval of #431 to #434,
+bottom-up, by `.claude/skills/merge-procedure`.
+- The squash-subject check's control was run first, inside the repo. The empty, `(#N)`-only, `(NOT RUN)` and drive-path
+  subjects each printed `STOP`; outside the repo the title call failed into `STOP`; a real title passed.
+- Each PR's title was read back from the remote, and its checks read on the head squashed (`--match-head-commit`), every
+  one `build COMPLETED SUCCESS`. #434's title says NOT RUN, so its subject was given explicitly, after the title's own
+  subject printed `STOP`.
+- Each next PR was retargeted to master before its base was deleted, and rebased `--onto origin/master` from its base's
+  ORIGINAL tip, its patch ids and its tree EQUAL, the counts read. Each rebased head's own `push` and `pull_request` runs
+  completed success. No CI run died; none was re-run.
+- `delete_branch_on_merge` is `false`; every deletion was `git push origin --delete`, the wire read after.
+
+| PR | squash | ABSORBED (each: `control: PASS -- known-present tree found at <squash>; the search is not blind`) | head squashed | its original tip |
+|---|---|---|---|---|
+| #431 | `b8d71649549d` | `ABSORBED at b8d71649549d8c98594f389a7cf8f6dae1a8ce87` | `5afffe80b751` (not rebased) | `5afffe80b751` |
+| #432 | `77f17da14d4d` | `ABSORBED at 77f17da14d4d3f33338cb255a016853a61f86696` | `932e5fa25937` | `8fc045eca43e` |
+| #433 | `fa78e637f06a` | `ABSORBED at fa78e637f06a4270814d0e30f8281689fa86d37b` | `106c0ebab3c9` | `3702aff278ac` |
+| #434 | `8bf67c8479e5` | `ABSORBED at 8bf67c8479e534900b38effa8cbfe8e210bc0fe7` | `302a8e920613` | `88ab86cd3d86` |
+
+The rebases, each read:
+- #432: 1 and 1 commits, patch ids EQUAL, tree `24b91d14` both. CI on `932e5fa25937`: both runs success.
+- #433: 2 and 2 commits, patch ids EQUAL, tree `276ae1fc` both. CI on `106c0ebab3c9`: runs `47197781161` (push) and
+  `47197790283` (pull_request), success.
+- #434: 2 and 2 commits, patch ids EQUAL, tree `48d104e3` both. CI on `302a8e920613`: runs `47198270311` (push) and
+  `47198283463` (pull_request), success.
+
+**Master's head `8bf67c8479e534900b38effa8cbfe8e210bc0fe7`, tree `48d104e31c93bc6e43172b2fe811457acd7dd605`: EQUAL to the
+tree the seat named.** `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**ONE STEP NOT AS WRITTEN, STOPPED AND REPORTED BEFORE THE NEXT STEP (the seat's ruling: the STOP was right).**
+- **What was run.** #433's first rebase was `git rebase --onto origin/master 932e5fa2 feat/login-health-restore`. That
+  base is #432's REBASED tip, not its ORIGINAL tip `8fc045eca43e`.
+- **What git did.** `932e5fa2` is not an ancestor of #433, so git took four commits (#431's, #432's and #433's two) and
+  dropped the first two as already upstream.
+- **What caught it.** The commit counts read 4 and 2, and the patch-id diff was not EQUAL (two extra lines on the old
+  side). The tree was equal (`276ae1fc`), which alone would have passed it.
+- **Nothing was pushed:** the wire was read unchanged after the stop.
+- **The fix, on the seat's ruling.** The local result was discarded (reset to the original `3702aff2`) and the rebase
+  was redone from `8fc045eca43e`: 2 and 2 commits, patch ids EQUAL, tree `276ae1fc`.
+- **The lesson.** The base of a rebase `--onto` is the tip the next PR was BUILT ON, recorded before the base's own
+  rebase. The tip the base was rebased TO is a different commit. A tree check alone cannot see the difference; the count
+  and the patch ids can.
+
+### OPEN FOR BEN
+
+- **MANA at a join and at a respawn.** At a join his mana reads full against the BASE ceiling, and the first reconcile
+  pass pins it there when he wears anything that raises max mana, so he is not full against his real maximum. At a
+  respawn it is not reset (the pool is cleared only at quit). **Put to him as:**
+  - **a)** what he logged out with (a saved field, as health now is);
+  - **b)** full against his real maximum at a join and a respawn;
+  - **c)** leave it.
+- **The login flicker:** the bar shows 100 of 100 at the register, then 100 of his maximum after the first pass, then
+  his saved health at the restore, all within the first pass or two. `docs/PLAYTEST.md` asks him to watch for it.
+- **A death on arrival:** if direct damage (not vanilla's, which is refused until his client loads) in the window before
+  his restore exceeds his saved health, the restore's clamp to 0 kills him. This is H2's rule (CC's call 7, accepted).
+- The items already open in GATE-wither-rot's notes (*OPEN FOR BEN*), which carry GATE-pylons'.
+
+### OWED TOOLING
+
+- **A staged respawn without a wound**, so a gate can read the respawn at full: today it needs his death, which SAFETY
+  forbids. What a gate would need:
+  - a dev verb, or a selftest step, that drives the death-and-respawn path, its register and its restore, without any
+    damage to him (for example: set his custom health to 0 through the store with no dealer, under a guard that only a
+    running selftest may call it, and drive the respawn);
+  - his inventory, XP and position put back by the run's snapshot, as they are today;
+  - the `HEALTH ARRIVAL … cause=respawn target=full` line as the row's witness.
+  This needs the seat's ruling on whether a staged death is a wound under S-2.
+- And the tools already owed: `itemId` reading an armour id; `probe_target` taking a radius; a cause on `MOBREMOVE`; a
+  saved file read mid-run; his chat outside a run; a block-click driver.
+
+### OWED
+
+- **THE TWO-PLAYER GATE:** parties, shared pylons, the Rift (GATE-pylons' OWED list).
