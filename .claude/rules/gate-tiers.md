@@ -17,7 +17,8 @@ It is not worth paying for a new recipe. So each PR is given a tier, and only FU
 **The tier is per PR, not per stack.** Measured on the 181 PRs merged 2026-11-22 to 2026-12-02
 (29 stacks): list 1 below marks 91 PRs FULL, 74 LIGHT and 16 with no main sources. Applied per
 stack it would mark 27 of the 29 stacks FULL and change almost nothing. *(Revised 2026-12-02
-after the seat's review added four paths; the first draft's list marked 75, 90 and 16.)*
+after the seat's review added four paths; the first draft's list marked 75, 90 and 16.)* *(A
+reading of 2026-12-02, taken before `paper/**/fight/**` was added on 2026-12-03; not recomputed.)*
 
 ### 1. Decide the tier from the PR's own diff
 
@@ -31,6 +32,8 @@ Run `git diff --name-only <the PR's base>...HEAD` (in a stack, the base is the P
    - `paper/**/health/**`, `paper/**/scheduler/**`, `paper/**/packet/**`
    - `paper/**/adapter/**`, `paper/**/summon/**`
    - `paper/**/profile/**`, `paper/**/vault/**`
+   - `paper/**/fight/**` *(added 2026-12-03 on Ben's word, "sure", after #423 had to be raised
+     to FULL by hand: the fight's entry path saves `FightReturn`)*
    - `paper/**/listener/RpgListeners.java`, `paper/**/menu/MenuRouting.java`
 2. It changes the shape of a player's saved data, or adds a migration.
 3. It adds a PacketEvents listener, or schedules work off the main thread, anywhere.

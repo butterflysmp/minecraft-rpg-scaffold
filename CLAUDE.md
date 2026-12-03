@@ -248,6 +248,7 @@ the opposite because the material suggests it.**
   my approval"*. His 1 is the tier rule and its FULL list. His 2 is a LIGHT PR's review and merge:
   one review after the boot, and his "good to merge" kept. His 3 is the failed-clause rule.
   **To lower a PR's tier, the seat recommends it and Ben rules it.**
+  **2026-12-03: `paper/**/fight/**` joined the FULL list on Ben's word ("sure").**
   *This is the pointer. The rule is `.claude/rules/gate-tiers.md`; the failed-clause rule is
   `.claude/rules/gate-rows.md`, section `### A FAILED CLAUSE IS RE-RUN ONLY WHEN THE GAME WAS
   WRONG OR THE ROW WAS VOID`.*
