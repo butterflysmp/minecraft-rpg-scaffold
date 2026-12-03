@@ -31,14 +31,19 @@ public final class ArmorCoverage {
     public static List<String> problems(Map<String, ArmorSlot> serverArmor, Collection<ArmorDefinition> pieces,
                                         Set<String> excluded) {
         List<String> problems = new ArrayList<>();
+        // A1 (2026-12-03): keyed on the pieces whose ID IS their material. A second set on the same items (Wither Rot on
+        // netherite) names ids of its own, and the A3 lookup resolves an UNTAGGED item by its material token as an id, so
+        // a material held only by a piece with another id would resolve to nothing. Before A1 every id was its material,
+        // so this is the same map it always was.
         Map<String, ArmorDefinition> byMaterial = new HashMap<>();
-        for (ArmorDefinition p : pieces) byMaterial.put(p.material(), p);
+        for (ArmorDefinition p : pieces) if (p.id().equals(p.material())) byMaterial.put(p.material(), p);
 
         for (Map.Entry<String, ArmorSlot> armor : serverArmor.entrySet()) {
             if (excluded.contains(armor.getKey())) continue;
             if (!byMaterial.containsKey(armor.getKey())) {
                 problems.add("the server's armor '" + armor.getKey() + "' (" + armor.getValue()
-                        + ") has no content piece: it keeps vanilla's points and belongs to no set");
+                        + ") has no content piece whose id is its material: an untagged one keeps vanilla's points"
+                        + " and belongs to no set");
             }
         }
         for (ArmorDefinition p : pieces) {

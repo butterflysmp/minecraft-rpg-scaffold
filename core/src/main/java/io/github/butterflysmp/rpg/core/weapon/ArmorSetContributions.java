@@ -39,33 +39,44 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
         return SOURCE_PREFIX + setId;
     }
 
+    /** One set, or none: the shape before A2, kept for its callers. */
     public static ArmorSetContributions of(Optional<ArmorSetDecision.ActiveSet> active) {
+        return of(active.stream().toList());
+    }
+
+    /**
+     * A2 (2026-12-03): every active set's LIVE entries ({@link ArmorSetDecision#active} carries only those), each set under
+     * its own key, so two sets live at once (two 2-piece sets) are two sources and neither overwrites the other.
+     */
+    public static ArmorSetContributions of(List<ArmorSetDecision.ActiveSet> active) {
         if (active.isEmpty()) return NONE;
-        String key = sourceKey(active.get().id());
         Map<AccessoryStat, Map<String, Double>> byStat = new EnumMap<>(AccessoryStat.class);
         int summons = 0;
         Map<String, Double> quiverPercent = new java.util.HashMap<>();
-        for (ArmorSetBonus bonus : active.get().bonuses()) {
-            AccessoryStat stat = switch (bonus.type()) {
-                case HEALTH_REGEN -> AccessoryStat.HEALTH_REGEN;
-                case MANA_REGEN -> AccessoryStat.MANA_REGEN;
-                case MAX_HEALTH -> AccessoryStat.MAX_HEALTH;
-                case DEFENSE -> AccessoryStat.DEFENSE;
-                case MAX_SUMMONS, QUIVER_SIZE_PERCENT -> null;
-            };
-            if (bonus.type() == ArmorSetBonus.Type.QUIVER_SIZE_PERCENT) {
-                // Q1: the quiver's own percent term, under the same one key, merged nowhere else.
-                quiverPercent.merge(key, bonus.engineValue(), Double::sum);
-                continue;
+        for (ArmorSetDecision.ActiveSet set : active) {
+            String key = sourceKey(set.id());
+            for (ArmorSetBonus bonus : set.bonuses()) {
+                AccessoryStat stat = switch (bonus.type()) {
+                    case HEALTH_REGEN -> AccessoryStat.HEALTH_REGEN;
+                    case MANA_REGEN -> AccessoryStat.MANA_REGEN;
+                    case MAX_HEALTH -> AccessoryStat.MAX_HEALTH;
+                    case DEFENSE -> AccessoryStat.DEFENSE;
+                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT -> null;
+                };
+                if (bonus.type() == ArmorSetBonus.Type.QUIVER_SIZE_PERCENT) {
+                    // Q1: the quiver's own percent term, under the same one key, merged nowhere else.
+                    quiverPercent.merge(key, bonus.engineValue(), Double::sum);
+                    continue;
+                }
+                if (stat == null) {
+                    summons += (int) bonus.engineValue();
+                    continue;
+                }
+                // Through the same per-stat seam an accessory's modifier goes through (HealthRegen.contribution and
+                // ManaRegen.contribution for the two rates), so a future cap or curve on either reaches the set too.
+                byStat.computeIfAbsent(stat, s -> new java.util.HashMap<>())
+                        .merge(key, AccessoryContributions.sourceValue(stat, bonus.engineValue()), Double::sum);
             }
-            if (stat == null) {
-                summons += (int) bonus.engineValue();
-                continue;
-            }
-            // Through the same per-stat seam an accessory's modifier goes through (HealthRegen.contribution and
-            // ManaRegen.contribution for the two rates), so a future cap or curve on either reaches the set too.
-            byStat.computeIfAbsent(stat, s -> new java.util.HashMap<>())
-                    .merge(key, AccessoryContributions.sourceValue(stat, bonus.engineValue()), Double::sum);
         }
         return new ArmorSetContributions(byStat, summons, quiverPercent);
     }

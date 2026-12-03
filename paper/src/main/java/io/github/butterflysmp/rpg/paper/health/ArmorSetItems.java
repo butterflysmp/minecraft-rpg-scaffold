@@ -14,7 +14,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * B2 and B3 (the seat, 2026-11-25): the four armor slots, read into the pure set decision, and the active set's
@@ -32,9 +31,10 @@ public final class ArmorSetItems {
 
     private ArmorSetItems() {}
 
-    public static Optional<ArmorSetDecision.ActiveSet> active(Player player, Keys keys, ArmorRegistry armor) {
+    /** A2 (2026-12-03): every set with a live entry, each carrying only its live entries ({@link ArmorSetDecision#active}). */
+    public static java.util.List<ArmorSetDecision.ActiveSet> active(Player player, Keys keys, ArmorRegistry armor) {
         EntityEquipment equipment = player.getEquipment();
-        if (equipment == null || armor == null) return Optional.empty();
+        if (equipment == null || armor == null) return java.util.List.of();
         Map<ArmorSlot, ArmorSetDecision.Worn> worn = new EnumMap<>(ArmorSlot.class);
         for (ArmorSlot slot : ArmorSlot.values()) {
             ItemStack item = equipment.getItem(EquipmentSlot.valueOf(slot.name()));

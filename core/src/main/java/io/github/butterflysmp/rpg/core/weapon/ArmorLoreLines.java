@@ -95,6 +95,30 @@ public final class ArmorLoreLines {
     public static final String SET_BONUS_HEADER = "Set Bonus (4 pieces):";
 
     /**
+     * A2 (the seat, 2026-12-03): the header over one TIER of a set's bonus, by the count its entries need. The existing
+     * header's own wording with the count put in, so a set whose entries all need four (every set before A2) renders
+     * {@link #SET_BONUS_HEADER} byte for byte. "1 piece", singular, for a count of one. Wording SEAT PLACEHOLDER
+     * 2026-12-03.
+     */
+    public static String setBonusHeader(int pieces) {
+        return "Set Bonus (" + pieces + (pieces == 1 ? " piece):" : " pieces):");
+    }
+
+    /**
+     * A2: a set's entries grouped by the count they need, LOWEST count first, each group in declared order. The tooltip
+     * writes one {@link #setBonusHeader} per group, so a two-tier set shows both tiers, each under its count. STATIC: the
+     * tooltip describes the item, not what else is worn, so no tier is highlighted (CC'S CALL; the alternative, a
+     * highlight of the tier being worn, needs a re-render on every equip change and two players would see one item
+     * differently).
+     */
+    public static java.util.SortedMap<Integer, java.util.List<ArmorSetBonus>> setBonusTiers(
+            java.util.List<ArmorSetBonus> entries) {
+        java.util.SortedMap<Integer, java.util.List<ArmorSetBonus>> tiers = new java.util.TreeMap<>();
+        for (ArmorSetBonus b : entries) tiers.computeIfAbsent(b.pieces(), k -> new java.util.ArrayList<>()).add(b);
+        return tiers;
+    }
+
+    /**
      * B8: one line per set bonus entry, with real numbers. Wording SEAT PLACEHOLDER 2026-11-25, OPEN FOR BEN. An
      * exhaustive switch: a new type is a compile error here, not a blank line.
      *

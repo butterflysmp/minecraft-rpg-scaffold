@@ -372,4 +372,62 @@ class ArmorLoaderTest {
         assertEquals(java.util.Optional.of("plain"), r.find("p_helmet").orElseThrow().set());
         assertTrue(r.find("p_helmet").orElseThrow().setBonus().isEmpty());
     }
+
+    // --- A2 (the seat, 2026-12-03): pieces: on a set_bonus entry ---------------------------------
+
+    @Test
+    void anEntryParsesItsPiecesAndAbsentIsFour() throws IOException {
+        ArmorRegistry r = load("t.yml", withBonus("set_bonus:\n  - type: defense\n    value: 7\n    pieces: 2\n"
+                + "  - type: defense\n    value: 11\n"));
+        assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 7, 2),
+                new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 11, 4)), r.find("t_helmet").orElseThrow().setBonus());
+        // Mutation: default an absent pieces to 2 -> the second entry reads 2 -> reddens.
+    }
+
+    @Test
+    void aBadPiecesRefusesTheWholeTier() throws IOException {
+        for (String p : new String[] {"0", "5", "2.5", "two"}) {
+            assertEquals(0, load("t.yml", withBonus("set_bonus:\n  - type: defense\n    value: 7\n    pieces: " + p
+                    + "\n")).size(), "pieces " + p);
+        }
+        // POSITIVE CONTROL: pieces 1 and 4 load.
+        assertEquals(4, load("t.yml", withBonus("set_bonus:\n  - type: defense\n    value: 7\n    pieces: 1\n")).size());
+        assertEquals(4, load("t.yml", withBonus("set_bonus:\n  - type: defense\n    value: 7\n    pieces: 4\n")).size());
+    }
+
+    // --- A1 (the seat, 2026-12-03): a piece may name its own id ----------------------------------
+
+    @Test
+    void aPieceNamingAnIdTakesItAndTheRestKeepTheirMaterial() throws IOException {
+        String body = fourSlots("t").replace("    material: t_helmet\n", "    material: t_helmet\n    id: rot_helmet\n");
+        ArmorRegistry r = load("t.yml", tier("rare", body));
+        assertEquals(4, r.size());
+        ArmorDefinition helmet = r.find("rot_helmet").orElseThrow();
+        assertEquals("t_helmet", helmet.material(), "the material is unchanged");
+        assertTrue(r.find("t_helmet").isEmpty(), "the material is not also its id");
+        assertTrue(r.find("t_boots").isPresent(), "a piece naming no id keeps its material as its id");
+    }
+
+    @Test
+    void aSecondTierOnTheSameMaterialsLoadsBesideTheFirstOnlyWithIdsOfItsOwn() throws IOException {
+        load("a.yml", tier("common", fourSlots("t")));
+        // Same four materials, no ids: the registry refuses the duplicate, and the whole second tier is skipped.
+        ArmorRegistry clash = load("b.yml", tier("rare", fourSlots("t")));
+        assertEquals(4, clash.size(), "one tier of four, the other skipped");
+        // With ids of its own, both load: eight pieces, and each material still finds the FIRST tier's piece.
+        String ids = fourSlots("t").replace("    material: t_helmet\n", "    material: t_helmet\n    id: b_helmet\n")
+                .replace("    material: t_chestplate\n", "    material: t_chestplate\n    id: b_chestplate\n")
+                .replace("    material: t_leggings\n", "    material: t_leggings\n    id: b_leggings\n")
+                .replace("    material: t_boots\n", "    material: t_boots\n    id: b_boots\n");
+        ArmorRegistry both = load("b.yml", tier("rare", ids));
+        assertEquals(8, both.size());
+        assertEquals(java.util.Optional.of("a"), both.find("t_helmet").orElseThrow().set());
+        assertEquals(java.util.Optional.of("b"), both.find("b_helmet").orElseThrow().set());
+    }
+
+    @Test
+    void aBlankIdRefusesTheWholeTier() throws IOException {
+        String body = fourSlots("t").replace("    material: t_helmet\n", "    material: t_helmet\n    id: \"\"\n");
+        assertEquals(0, load("t.yml", tier("rare", body)).size());
+    }
 }

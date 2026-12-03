@@ -164,4 +164,18 @@ class ArmorLoreLinesTest {
         // Mutation: print the AUTHORED value for mana regen (the old line) -> "+2 Mana Regen/5s" -> reddens.
         assertEquals("Set Bonus (4 pieces):", ArmorLoreLines.SET_BONUS_HEADER);
     }
+
+    @Test
+    void a2TheHeaderPerCountIsTheExistingWordingAndTheTiersAreLowestFirst() {
+        assertEquals(ArmorLoreLines.SET_BONUS_HEADER, ArmorLoreLines.setBonusHeader(4), "every pre-A2 set, byte for byte");
+        assertEquals("Set Bonus (2 pieces):", ArmorLoreLines.setBonusHeader(2));
+        assertEquals("Set Bonus (1 piece):", ArmorLoreLines.setBonusHeader(1));
+        ArmorSetBonus four = new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 9, 4);
+        ArmorSetBonus two = new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 3, 2);
+        ArmorSetBonus twoB = new ArmorSetBonus(ArmorSetBonus.Type.MAX_HEALTH, 5, 2);
+        var tiers = ArmorLoreLines.setBonusTiers(java.util.List.of(four, two, twoB));
+        assertEquals(java.util.List.of(2, 4), java.util.List.copyOf(tiers.keySet()));
+        assertEquals(java.util.List.of(two, twoB), tiers.get(2), "declared order within a tier");
+        assertEquals(java.util.List.of(four), tiers.get(4));
+    }
 }

@@ -46,4 +46,15 @@ class ArmorSetBonusTest {
         assertNull(ArmorSetBonus.Type.fromToken("regen"));
         assertNull(ArmorSetBonus.Type.fromToken(null));
     }
+
+    @Test
+    void aCountOutsideOneToFourIsRefused() {
+        for (int bad : new int[] {0, 5, -1}) {
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 5, bad), "pieces " + bad);
+        }
+        for (int good = 1; good <= 4; good++) {
+            org.junit.jupiter.api.Assertions.assertEquals(good, new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 5, good).pieces());
+        }
+    }
 }

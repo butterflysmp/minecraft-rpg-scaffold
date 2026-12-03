@@ -41,6 +41,20 @@ class ArmorCoverageTest {
     }
 
     @Test
+    void aMaterialHeldOnlyByAPieceWithAnotherIdIsNamed() {
+        // A1 (2026-12-03): a second set's piece on copper_helmet, id of its own, does not cover the material, because an
+        // UNTAGGED copper helmet resolves by its material as an id (ArmorDefenseSource's A3 lookup) and would find nothing.
+        ArmorDefinition other = new ArmorDefinition("rot_helmet", "rot", Rarity.RARE, "copper_helmet", ArmorSlot.HEAD,
+                5, List.of());
+        List<String> p = ArmorCoverage.problems(server(), List.of(other, piece("copper_boots", ArmorSlot.FEET)), NO_TURTLE);
+        assertEquals(1, p.size(), p.toString());
+        assertTrue(p.get(0).contains("'copper_helmet'") && p.get(0).contains("whose id is its material"), p.get(0));
+        // And beside the material's own piece, it is no problem at all.
+        assertEquals(List.of(), ArmorCoverage.problems(server(), List.of(other, piece("copper_helmet", ArmorSlot.HEAD),
+                piece("copper_boots", ArmorSlot.FEET)), NO_TURTLE));
+    }
+
+    @Test
     void aServerArmorMaterialWithNoContentPieceIsNamed() {
         List<String> p = ArmorCoverage.problems(server(), List.of(piece("copper_helmet", ArmorSlot.HEAD)), NO_TURTLE);
         assertEquals(1, p.size(), p.toString());

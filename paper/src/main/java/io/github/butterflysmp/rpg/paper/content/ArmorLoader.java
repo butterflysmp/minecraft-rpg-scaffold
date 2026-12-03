@@ -170,14 +170,35 @@ public final class ArmorLoader {
                 throw new IllegalArgumentException("armor tier '" + tier + "' has a set_bonus " + type.token()
                         + " whose value is missing or not a number: " + map.get("value"));
             }
+            int pieces = pieces(tier, type, map.get(PIECES_NEEDED));
             try {
-                bonuses.add(new ArmorSetBonus(type, value.doubleValue()));
+                bonuses.add(new ArmorSetBonus(type, value.doubleValue(), pieces));
             } catch (IllegalArgumentException ex) {
                 throw new IllegalArgumentException("armor tier '" + tier + "': " + ex.getMessage());
             }
         }
         return bonuses;
     }
+
+    /** A2: the key of the count a set_bonus entry needs. */
+    static final String PIECES_NEEDED = "pieces";
+
+    /**
+     * A2 (the seat, 2026-12-03): {@code pieces:} on one set_bonus entry. Absent is {@link ArmorSetBonus#FULL_SET}, so every
+     * file written before it reads as before. Refused by name: a non-number, or a number that is not whole (YAML's
+     * {@code 2.5} would otherwise be cut to 2). The range, 1 to 4, is {@link ArmorSetBonus}'s.
+     */
+    static int pieces(String tier, ArmorSetBonus.Type type, Object raw) {
+        if (raw == null) return ArmorSetBonus.FULL_SET;
+        if (!(raw instanceof Number n) || n.doubleValue() != Math.rint(n.doubleValue())) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a set_bonus " + type.token()
+                    + " whose pieces is not a whole number: " + raw);
+        }
+        return n.intValue();
+    }
+
+    /** A per-piece id, for a tier whose pieces share a material with another tier's (the seat's A1, 2026-12-03). */
+    static final String PIECE_ID = "id";
 
     private ArmorDefinition parsePiece(String tier, ArmorSlot slot, ConfigurationSection s,
                                        Rarity rarity, List<String> flavor, List<ArmorSetBonus> setBonus) {
@@ -212,7 +233,21 @@ public final class ArmorLoader {
         // `s` is the slot's own section, the same one `material` above came from.
         Optional<String> craftResult = Optional.ofNullable(s.getString("craft_result"));
 
-        return new ArmorDefinition(material, displayName, rarity, material, slot, defense, flavor,
+        // THE ID IS THE MATERIAL UNLESS THE PIECE NAMES ONE (A1, 2026-12-03, the Wither Rot set). A second set on the same
+        // items (Wither Rot on netherite) cannot take the material as its id: the registry refuses a duplicate, so the
+        // whole tier would be skipped. It names its own, and the material's tier keeps the material as its id, which is
+        // what lets an UNTAGGED item resolve by its material to that tier and never to the second (ArmorDefenseSource's
+        // A3 lookup; ArmorCoverage reports a material no piece holds as its id). Blank is refused, not defaulted.
+        String id = material;
+        if (s.contains(PIECE_ID)) {
+            id = s.getString(PIECE_ID);
+            if (id == null || id.isBlank()) {
+                throw new IllegalArgumentException("armor tier '" + tier + "' piece '"
+                        + slot.name().toLowerCase(java.util.Locale.ROOT) + "' has a blank 'id:'");
+            }
+        }
+
+        return new ArmorDefinition(id, displayName, rarity, material, slot, defense, flavor,
                 craftResult, Optional.of(tier), setBonus);
     }
 
