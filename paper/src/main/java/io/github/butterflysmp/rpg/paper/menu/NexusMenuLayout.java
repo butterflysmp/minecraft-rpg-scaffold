@@ -154,6 +154,12 @@ final class NexusMenuLayout {
     static final int BUILD_SLOT = 21;
 
     /**
+     * The Catalogue (the seat's brief K4, 2026-12-03; slot SEAT PLACEHOLDER): row 3, "other features", <b>directly right
+     * of {@link #EQUIPMENT_SLOT}</b>, mirroring Build on its left. Ungated (Ben: "no no level requirement").
+     */
+    static final int CATALOGUE_SLOT = 23;
+
+    /**
      * The vault. <b>Row 4, column 2 -- and it is 29, which the row above says was reserved for it.</b>
      *
      * <h2>THE ROW IS FIVE OF FIVE, AND THE GAP THIS JAVADOC WARNED ABOUT IS CLOSED</h2>
@@ -223,7 +229,7 @@ final class NexusMenuLayout {
     static final Set<Integer> PAINTED_SLOTS = Set.of(
             CLOSE_SLOT, SETTINGS_SLOT, STATS_SLOT,
             VAULT_SLOT, ANVIL_SLOT, CRAFTING_SLOT, ENCHANT_SLOT, GRINDSTONE_SLOT,
-            EQUIPMENT_SLOT, BUILD_SLOT);
+            EQUIPMENT_SLOT, BUILD_SLOT, CATALOGUE_SLOT);
 
     /**
      * *** THE SUBTRACTION READS {@link #PAINTED_SLOTS}. IT USED TO RESTATE IT BY HAND. ***

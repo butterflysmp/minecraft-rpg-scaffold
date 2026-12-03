@@ -76,3 +76,6 @@ permissions:
   rpg.command.settings:
     description: Open the Nexus settings with /settings.
     default: true
+  rpg.command.catalogue:
+    description: Open the Catalogue with /catalogue. Everyone, no level (Ben, 2026-12-03).
+    default: true

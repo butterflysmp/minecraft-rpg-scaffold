@@ -66,6 +66,7 @@ public final class Catalogue {
     private final Set<String> listedIds;
     private final Map<String, GearDefinition> byId;
     private final List<String> elementIds;
+    private final io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing;
     private final DiscoveryService discoveries;
     private final Keys keys;
     private final Scheduler scheduler;
@@ -74,9 +75,12 @@ public final class Catalogue {
     /**
      * @param gear       every definition of the five registries (weapons, armor, shields, tools, accessories)
      * @param elementIds every element id the game declares, in its load order
+     * @param smithing   the smithing table's upgrades ({@code content/smithing.yml}), for the detail screen
      */
-    public Catalogue(List<? extends GearDefinition> gear, List<String> elementIds, DiscoveryService discoveries,
+    public Catalogue(List<? extends GearDefinition> gear, List<String> elementIds,
+                     io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing, DiscoveryService discoveries,
                      Keys keys, Scheduler scheduler, Logger log) {
+        this.smithing = smithing;
         this.listing = CatalogueListing.of(gear);
         Set<String> ids = new HashSet<>();
         for (CatalogueEntry e : listing) ids.add(e.id());
@@ -101,6 +105,15 @@ public final class Catalogue {
     public Optional<GearDefinition> definition(String id) { return Optional.ofNullable(byId.get(id)); }
 
     public DiscoveryService discoveries() { return discoveries; }
+
+    /**
+     * The smithing upgrade whose RESULT is {@code id}, if the table declares one (a netherite piece): its three inputs
+     * are what the detail screen shows (SEAT PLACEHOLDER). Read from {@code content/smithing.yml}, never typed.
+     */
+    public Optional<io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades.Upgrade> smithingFor(String id) {
+        for (var upgrade : smithing.all()) if (upgrade.result().equals(id)) return Optional.of(upgrade);
+        return Optional.empty();
+    }
 
     /** His discovered ids, or empty when his file is not loaded. */
     public Set<String> discoveredBy(UUID playerId) {

@@ -312,6 +312,14 @@ public final class NexusMenu extends Menu {
                                     recipes, shields, armor, tools, vaults)).open());
             return;
         }
+        if (click.slot() == NexusMenuLayout.CATALOGUE_SLOT) {
+            adapters.scheduler().onEntity(viewer, () ->
+                    new CatalogueMenu(viewer, adapters, recipes,
+                            () -> new NexusMenu(viewer, adapters, profiles, weapons, resources,
+                                    recipes, shields, armor, tools, vaults)).open());
+            return;
+        }
+
         if (click.slot() == NexusMenuLayout.STATS_SLOT) {
             // THE HEAD OPENS THE LEVEL SCREEN (Ben, 2026-09-29; PLAN-level-bonuses.md). It was unbuilt
             // from slice 3 until the level slice. Hop a tick, no explicit close: neither screen holds
@@ -421,6 +429,11 @@ public final class NexusMenu extends Menu {
                         NexusScreens.alsoVia(NexusScreens.Screen.GEAR))));
 
         // THE BUILD SCREEN, row 3, directly left of Equipment. Ungated, like Equipment (ruling 16).
+        getInventory().setItem(NexusMenuLayout.CATALOGUE_SLOT, MenuIcons.icon(
+                Material.KNOWLEDGE_BOOK,
+                MenuIcons.name("Catalogue"),
+                List.of(MenuIcons.line("Every item, and which you have found.", NamedTextColor.DARK_GRAY),
+                        NexusScreens.alsoVia(NexusScreens.Screen.CATALOGUE))));
         getInventory().setItem(NexusMenuLayout.BUILD_SLOT, MenuIcons.icon(
                 Material.LECTERN,
                 MenuIcons.name("Build"),

@@ -191,7 +191,18 @@ final class IngredientLore {
     }
 
     /** OAK_PLANKS -> "Oak Planks". */
-    private static String pretty(Material material) {
+    /**
+     * The same "Needs:" lines for inputs that are not a crafting recipe's choices: the Catalogue's smithing detail
+     * (the seat's brief K4, 2026-12-03), so the Recipe Book's writer stays the one writer. Every label is listable.
+     */
+    static List<Component> ofLabels(List<String> labels) {
+        List<Slot> slots = new ArrayList<>(labels.size());
+        for (String label : labels) slots.add(new Slot(label, true));
+        return linesOf(slots);
+    }
+
+    /** A material's name as the "Needs:" lines write it ("Netherite Ingot"). */
+    static String pretty(Material material) {
         StringBuilder out = new StringBuilder(material.name().length());
         for (String word : material.name().split("_")) {
             if (word.isEmpty()) continue;

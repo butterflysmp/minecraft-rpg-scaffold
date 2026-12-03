@@ -59,7 +59,9 @@ public final class NexusScreens {
         RECIPES("recipes", "Browse what you can craft now", NexusStationGate.Station.CRAFTING),
         ENCHANTING("enchanting", "Open the Nexus enchanting table", NexusStationGate.Station.ENCHANTING),
         GRINDSTONE("grindstone", "Open the Nexus grindstone", NexusStationGate.Station.GRINDSTONE),
-        SETTINGS("settings", "Open the Nexus settings", null);
+        SETTINGS("settings", "Open the Nexus settings", null),
+        /** THE CATALOGUE (the seat's brief K4, 2026-12-03; Ben: "no no level requirement"): no station gate, so level 1. */
+        CATALOGUE("catalogue", "Open the Catalogue: every item, and which you have found", null);
 
         private final String command;
         private final String description;
@@ -130,6 +132,7 @@ public final class NexusScreens {
             case ENCHANTING -> new EnchantMenu(player, weapons, shields, armor, tools, adapters, hub);
             case GRINDSTONE -> new GrindstoneMenu(player, weapons, shields, armor, tools, adapters, hub);
             case SETTINGS -> new SettingsMenu(player, adapters, profiles, hub);
+            case CATALOGUE -> new CatalogueMenu(player, adapters, recipes, hub);
         };
         menu.open();
     }

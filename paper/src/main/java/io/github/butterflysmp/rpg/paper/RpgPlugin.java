@@ -876,7 +876,7 @@ public final class RpgPlugin extends JavaPlugin {
         catalogueGear.addAll(accessoryRegistry.all());
         adapters.catalogue().bind(new io.github.butterflysmp.rpg.paper.catalogue.Catalogue(catalogueGear,
                 elements.all().stream().map(io.github.butterflysmp.rpg.paper.content.ElementDefinition::id).toList(),
-                discoveries, keys, scheduler, getLogger()));
+                smithing, discoveries, keys, scheduler, getLogger()));
         getLogger().info("Catalogue: " + adapters.catalogue().get().map(c -> c.listing().size()).orElse(0)
                 + " entries listed of " + catalogueGear.size() + " gear definitions");
 
