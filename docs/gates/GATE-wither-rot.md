@@ -1,6 +1,10 @@
 # GATE-wither-rot — the Wither Rot set and its strike
 
-**Status: NOT RUN.** Written 2026-12-03 on `gate/wither-rot`, before any boot. Every prediction below was written before
+**Status at `c321578a` (booted 2026-12-03, one run, typed by Ben alone): R0 AS PREDICTED; WR2, WR4, WR5, WR6 and
+WR-LOOK AS PREDICTED; WR1 AS PREDICTED but for one instrument field (a wrong prediction, closed by a note with its
+READ); WR3 AS PREDICTED but for one clause the instrument could not reach (B's and C's `TARGET` lines), for the seat to
+rule. Ben's answer: "yes". The readings are in *THE BOOT OF `c321578a`, READ* below.** Written 2026-12-03 on
+`gate/wither-rot`, before any boot. Every prediction below was written before
 any row was read. The gate is editable until the seat approves its boot and FROZEN from that approval; readings go
 beside their predictions.
 
@@ -259,6 +263,117 @@ Chestplate`** (`#5555FF`). Every line after the score line is `golden-lore.txt`'
 struck=<1>,<2>`**, within S + 40 to S + 44; then the ask, logged with his answer verbatim:
 **"Did the lightning come from you and not from the sky?"** The instrument does not judge the answer. Then
 `STRIKEDEV ready none`.
+
+## THE BOOT OF `c321578a`, READ (2026-12-03)
+
+**The checklist, ticked.**
+1. The seat approved the boot of `c321578a`; Ben's "ready" in this context.
+2. `git ls-remote`: master `7c1f70ac`, `feat/set-bonus-pieces` `c7cc1eda`, `feat/wither-rot` `ea8682b8`,
+   `gate/wither-rot` `c321578a`. CI `success` on each head's own push and pull_request runs. `git rev-parse HEAD` =
+   `c321578a`; `git status --porcelain` printed nothing.
+2a. Read before the backup: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed
+   text fixture still flagged; the sweep is not blind` and `CLEAN -- no file in the sweep is mixed.` (2286 files, exit 0).
+3. `java.exe count=0`. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-03-pre-wither-rot`: world 194/194
+   files, `Rpg` 240/240. His player `.dat` 6746 bytes; `lifetimeXp` 712641. `level.dat` difficulty `normal`;
+   `world_clocks.dat` sha256 `7E0D689CA04C6BE5`; the overworld's `weather.dat` `thundering 0`, `raining 0`.
+   `dev-pack-on-join: true`; no `run\rpgfight`; `world\dimensions\rpgfight` present and EMPTY (the fight's own namespace
+   folder, as GATE-pylons recorded).
+4. "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed."
+5. Start mark 11:58:23.48; the deployed jar 11:59:22.54 (newer); `latest.log`'s first line 11:59:23 (newer); `Done
+   (5.624s)` 11:59:28.
+6. R0 read on this log (below). "R0 PASSED" sent in its own message at once after R0f (12:00:09).
+7. **His first `joined the game`: 12:00:40**, after R0's last line (12:00:09).
+8. `/stop` 12:04:01; the stop lines through `All RegionFile I/O tasks to complete`; `java.exe count=0`; the feeder
+   stopped, `ps -e | awk '$NF=="/usr/bin/tail"' | wc -l`: 1 before the kill (the feeder alone: no tail of mine ran),
+   **0** after. After the run: difficulty `normal`; `world_clocks.dat` `7E0D689CA04C6BE5`, unchanged; `thundering 0`,
+   `raining 0`; `lifetimeXp` 712641, unchanged; his player `.dat` 6765 bytes (rewritten by his own login, run and relog).
+
+**R0: AS PREDICTED.**
+- R0a `[Rpg] Build: c321578a`.
+- R0b on the deployed jar: 35 lines, 25 PRESENT / 0 ABSENT, 5 ABSENT / 0 PRESENT, 3 PRESENT.
+- The preflights: `PREFLIGHT ok box=-2..45 east -13..13 south air=2592/2592 floor solid=1296/1296`; **`PREFLIGHT void ok
+  box=-28..48 east -28..28 south dy=-8..8 outside=2939 unloaded=0 read=49963 solid=0`**. `CAPTURED armour=0 offhand=0
+  …`, `RESTORED … armour=0 offhand=0 summons=0 party=none waypoints=none mobsRemoved=2 …`, no `NOT-RESTORED`.
+- R0c: `Loaded 13 abilities, 64 visuals, …, 32 armor, …`; `Mint-on-craft: 62 indexed, 62 claiming, of 93 gear
+  definitions`; `Catalogue: 97 entries listed of 103 gear definitions`; `Loaded smithing: 9 upgrades`; `Convert-on-arrival:
+  17 materials`, each `netherite_<slot>=netherite_<slot>`; `Loaded 3 summon(s)`. 0 `WARN]: [Rpg]`; 0 `Refusing`,
+  `Skipping`, `SEVERE`, `Exception`; 0 `armor set 'wither_rot' strike`.
+- R0d `728 scenarios across 80 gates [… pylons, wither-rot]`; `721 scenarios` 0, `79 gates` 0.
+- R0e `FIGHTWORLD sweep path=…\run\world\dimensions\rpgfight folders=0`; no `deleting`, no `orphan`.
+- R0f all in the tick 12:00:09: three `Run it as a player.`; the control alone failed (`Expected double`,
+  `…:zombie,x=~-1]<--[HERE]`); the 21 wrapped vanilla lines printed nothing. The replies stand just above `PARSECHECK
+  BEGIN`, as on GATE-pylons' boot (its note 4): an instrument fact, not a clause.
+
+**WR1: AS PREDICTED, one field excepted.** `HELD netherite_chestplate NETHERITE_CHESTPLATE x1 name="Wither Rot
+Chestplate" [white, blue] italic lore=["Gear Score: 100" [gray, aqua]; "Defense: 18" [gray, green]; "" []; "Set Bonus (2
+pieces):" [gold]; "Wither Strike: 80 damage, 8 blocks, chains to 5, every 15s" [gray]; "Set Bonus (4 pieces):" [gold];
+"Wither Strike: 120 damage, 12 blocks, chains to 5, every 10s" [gray]; "" []; "It does not glow. It spreads." [gray]
+italic; "" []; "Rare Chestplate" [blue]]`.
+> **NOTE, 2026-12-03 (a wrong prediction, closed):** predicted `HELDID … item=wither_rot_chestplate`; read
+> `HELDID slot=0 item=netherite_chestplate`. READ, `SelfTestDrivers.itemId`: a stone, else an accessory id, else a WEAPON
+> id, else the material key. It never reads `armor_id`, so every armour piece prints its material. The game is right
+> (the name and lore are the Wither Rot piece's). The same READ closes every `ARMOR slot=… item=` field below, predicted
+> as `wither_rot_*` and read as `netherite_*`.
+
+**WR2: AS PREDICTED.** `DRIVE mob_target 1a7f34ab… tag=wr2t`; `TARGET … target=self`; `PROBE … 500.000/500.000 … d=5.000`.
+No `ARMORSTRIKE` before staging. `STRIKEDEV ready n=40 tier=2 last=1527 tick=1787`. **`ARMORSTRIKE player=BaronVonYeetus
+tier=2 damage=80 element=wither first=1a7f34ab… why=targeting count=1 struck=1a7f34ab… tick=1827`** (S + 40). Five
+`DOTTICK … sent=25.000 cap=40.000` at 1868 … 2028 (P1 + 201). **`customHP=295.000/500.000`.** **Strike 2 `tick=2127`
+(P1 + 300)**, none between. Five more `DOTTICK`, 2168 … 2328. **`customHP=90.000/500.000`.** `STRIKEDEV ready none
+tick=2357`.
+
+**WR3: AS PREDICTED, one clause unwitnessed.** `TARGET tag=wr3a fc855fc2… target=self`; PROBEs `d=10.000`, `d=17.000`,
+`d=24.000`, each `500.000/500.000`. `STRIKEDEV ready n=40 tier=4 last=2296 tick=2456`. **`ARMORSTRIKE … tier=4
+damage=120 element=wither first=fc855fc2… why=targeting count=3 struck=fc855fc2…,620fed51…,6a531f0c… tick=2497`**
+(S + 41), A, B, C in order. **Each `customHP=380.000/500.000`.** `DOTTICK … sent=25.000 cap=60.000`. **Strike 2
+`tick=2697` (P1 + 200)**, the same three in the same order, none between. `STRIKEDEV ready none tick=2726`.
+> **NOTE, 2026-12-03 (FOR THE SEAT: a void clause or a note):** predicted `TARGET tag=wr3b <B> … target=none` and the
+> same for `wr3c`; read `TARGET tag=wr3b none within 16 blocks` and `TARGET tag=wr3c none within 16 blocks`. READ,
+> `SelfTestDrivers.probeTarget`: it searches `p.getNearbyEntities(REACH, REACH, REACH)` with `REACH` 16, and B and C
+> stand at 17 and 24. The instrument could not reach them, so "B and C were not targeting him" is UNWITNESSED by this run.
+> What bears on it: nothing in the row sets their target (no `mob_target` names them; they are NoAI), and the chain does
+> not read a chained body's target at all (`ArmorStrikes.chain`; `ArmorStrikesTest.theChainJumps…`).
+
+**WR4: AS PREDICTED.** `TARGET tag=wr4h 8b3c0d82… target=none`; `PROBE … 500.000/500.000 … d=2.500`. `STRIKEDEV ready n=0
+tier=4 last=2625 tick=2825`; **no `ARMORSTRIKE` until 3077** (210 ticks ready, nothing fired); `TARGET … target=none`,
+`500.000/500.000`. `STRIKEDEV ready n=40 tier=4 last=2875 tick=3035`. `PLAYERHIT … source=iron_sword/left_click
+target=8b3c0d82… element=kinetic sent=6.043`; `PROBE … 493.957/500.000`. The unbound `TARGET` after the hit read
+`target=self` (the hit's aggro, R-AGGRO). `DRIVE mob_target 8b3c0d82… tag=wr4h clear`; `TARGET … target=none`. **`ARMORSTRIKE
+… tier=4 damage=120 element=wither first=8b3c0d82… why=hit count=1 struck=8b3c0d82… tick=3077`** (S + 42). **`PROBE …
+373.957/500.000`**, 120.000 below 493.957, no `DOTTICK` between. `STRIKEDEV ready none tick=3098`.
+
+**WR5: AS PREDICTED.** `TARGET wr5a ef096532… target=self`; `TARGET wr5cow 4394afe8… type=cow target=none`; `TARGET wr5z
+97db62d2… target=none`; cow `50.000/50.000` (`MOBSEED … cow gs=- source=passive max=50`); Z `500.000/500.000`. `STRIKEDEV
+ready n=20 tier=4 last=3017 tick=3197`. **`ARMORSTRIKE … tier=4 … first=ef096532… why=targeting count=2
+struck=ef096532…,97db62d2… tick=3217`** (S + 20). **Cow `50.000/50.000`**, equal; **Z `380.000/500.000`**. `STRIKEDEV ready
+none tick=3237`.
+
+**WR6: AS PREDICTED.** `TARGET wr6t e98302bb… target=self`. (a) `ARMOR` HEAD only; **`STRIKEDEV ready none tick=3300`**; no
+`ARMORSTRIKE` in the next 60. (b) `STRIKEDEV ready n=20 tier=4 last=3196 tick=3376`; **strike 1 `tier=4 … tick=3397`**
+(S + 21); `ARMOR` HEAD and CHEST worn, LEGS and FEET empty; then all four worn; **strike 2 `tier=4 … tick=3597`**
+(P1 + 200); none between. `STRIKEDEV ready none tick=3645`.
+
+**WR-LOOK: AS PREDICTED.** `STRIKEDEV ready n=40 tier=4 last=3584 tick=3744`; **`ARMORSTRIKE … tier=4 … first=71def8de…
+why=targeting count=2 struck=71def8de…,760af455… tick=3787`**. **`ASK 1 question="Did the lightning come from you and not
+from the sky?" answer="yes" ticks=79`**; his chat line `<BaronVonYeetus> yes`. `STRIKEDEV ready none tick=3893`.
+
+**What the seat asked to be reported.**
+- **An `ARMORSTRIKE` naming a body no row staged: NONE.** 9 `ARMORSTRIKE` lines (WR2 2, WR3 2, WR4 1, WR5 1, WR6 2,
+  WR-LOOK 1); every id in every `struck=` is one of the run's own `MOBSEED`s.
+- **Entities the run left: none.** Every row's `LEFTOVER living=0 radius=16`. The run staged 11 bodies (10 zombies, the
+  cow); row cleans removed 9 (`removed=1`, `3`, `1`, `3`, `1`) and the restore 2 (`mobsRemoved=2`).
+- **The world's animals.** The run's own kills removed NOTHING: 11 `REPLY "No entity was found"`, 0 `Killed`. The
+  strike struck only staged bodies. 29 `MOBREMOVE` lines in the log: 8 zombie and 1 cow (the run's own, by `MOBSEED`);
+  **1 bee** (`dd86bc7d…`, seeded at 12:00:50 at 218.58 67.35 104.35, `stand_d=206.18`, removed at 12:00:51); and **19 of
+  no type in this log**, all in the tick 12:01:00 in WR2, with no command in that tick. Those 19 have no `MOBSEED` here
+  (seeded before the trace was on). READ, `MobNameplateManager.onMobRemove`: `MOBREMOVE` is written for any removal
+  (death, despawn, chunk unload) and carries no cause. **What this log can show:** none of the 20 was within reach of a
+  run command (every sweep is `distance=..64` of the pad or the run's tag; the bee was 206 out at y 67). **What it
+  cannot show:** their cause, or the 19's types. It does not prove no animal of the world was removed; it shows the run
+  removed none it can name.
+- **His armour after the restore:** `RESTORED … armour=0 offhand=0`, as `CAPTURED armour=0 offhand=0`.
+
+**Ben's answer, verbatim and whole:** "yes".
 
 ## Lines for `docs/PLAYTEST.md` (owed when the stack merges)
 
