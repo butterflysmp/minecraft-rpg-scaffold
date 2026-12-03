@@ -355,4 +355,9 @@ Run on a jar built by `./mvnw clean package` from this branch's committed head, 
 `powershell -File docs\gates\GATE-pylons-r0b.ps1 -JarPath paper\target\<the jar>`. That reading is of a jar this boot
 does not deploy; the boot's own reading is the R0b.
 
-**NOT YET READ.** Written in the next commit, against this commit's jar.
+**READ 2026-12-03, AS PREDICTED,** on the jar `./mvnw clean package -DskipTests` built from `7930d47e` with a clean tree
+(`git status --porcelain` printed nothing), `paper\target\rpg-0.1.0-SNAPSHOT.jar`: **40 lines; before `--- absent` 30
+`PRESENT`, 0 `ABSENT`; between `--- absent` and `--- controls` 4 `ABSENT`, 0 `PRESENT`; after `--- controls` 4
+`PRESENT`.** The counts were taken by PowerShell off the script's own output, split at its two separators. This commit adds
+only this paragraph, so the jar of the branch's head carries the same bytes the script reads (the gate document is not in
+the jar).
