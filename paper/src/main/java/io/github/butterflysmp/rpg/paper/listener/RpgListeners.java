@@ -371,6 +371,10 @@ public final class RpgListeners implements Listener {
     public void onInventorySlotChange(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event) {
         ItemStack now = event.getNewItemStack();
         if (now == null || now.getType().isAir()) return;
+        // THE CATALOGUE (K3): the ONE place a discovery is decided. A minted item reaching any slot of his own inventory
+        // (armour and off hand included) is discovered; a plain claimed item is minted below and discovered on the
+        // slot change that minting causes. See Catalogue's class note for what this event does and does not see.
+        adapters.catalogue().possess(event.getPlayer(), now, "slot-change");
         var decision = arrivals.decide(io.github.butterflysmp.rpg.paper.weapon.ArrivalConverter.tagged(now, adapters.keys()),
                 materialTokenOf(now));
         if (decision.kind() != io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.Kind.MINT) return;
@@ -982,6 +986,9 @@ public final class RpgListeners implements Listener {
         // And their accessories, the same way. Until the read lands they contribute nothing, which
         // the reconcile loop below picks up on its first pass after it does.
         adapters.accessories().service().onJoin(event.getPlayer().getUniqueId());
+        // And their Catalogue discoveries (K3), AFTER the vault and the accessories: the three load in order on the one
+        // storage thread, and once the discoveries settle the catch-up reads his inventory, accessories and vault.
+        adapters.catalogue().onJoin(event.getPlayer(), vaults, adapters.accessories().service());
         // And their build (PLAN-build-system.md section 2.1), the same way. When it settles, the stone's
         // lore is re-rendered: the stone may already be in the hand showing the pool default, and the
         // saved loadout is only known now. The callback runs on the storage I/O thread, hence the hop.
@@ -2999,6 +3006,8 @@ public final class RpgListeners implements Listener {
         // And the cached accessories, for the vault's reason: every equip and unequip was written
         // through when it happened, so there is nothing to save here.
         adapters.accessories().service().onQuit(playerId);
+        // And the cached Catalogue discoveries (K3), for the vault's reason: each was written through when made.
+        adapters.catalogue().onQuit(playerId);
         // And the cached build, for the same reason: every change was written through.
         adapters.stones().builds().onQuit(playerId);
         adapters.accessories().forget(playerId);

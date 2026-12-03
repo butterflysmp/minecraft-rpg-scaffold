@@ -246,6 +246,8 @@ public final class RpgPlugin extends JavaPlugin {
     private io.github.butterflysmp.rpg.core.summon.SummonFeeds summonFeeds;
     private VaultRepository vaultRepository;
     private VaultService vaults;
+    /** The Catalogue's discoveries (K3): held here for the flush at disable, beside the vault's. */
+    private io.github.butterflysmp.rpg.paper.catalogue.DiscoveryService discoveries;
     private PopupEntityIds fakeEntityIds;
     private MiningService mining;
     private Accessories accessories;
@@ -860,6 +862,24 @@ public final class RpgPlugin extends JavaPlugin {
                 new File(getDataFolder(), "vaults").toPath(), storageIo);
         this.vaults = new VaultService(vaultRepository, getLogger());
 
+        // THE CATALOGUE (the seat's brief K3, 2026-12-03): each player's discoveries in discoveries/<uuid>.json, beside
+        // vaults/, on the SAME storageIo for the vault's reason; write-through, flushed at disable like the vault. The
+        // listing is derived once from the five registries, which are immutable after load.
+        this.discoveries = new io.github.butterflysmp.rpg.paper.catalogue.DiscoveryService(
+                new io.github.butterflysmp.rpg.storage.FileDiscoveryRepository(
+                        new File(getDataFolder(), "discoveries").toPath(), storageIo), getLogger());
+        java.util.List<io.github.butterflysmp.rpg.core.weapon.GearDefinition> catalogueGear = new java.util.ArrayList<>();
+        catalogueGear.addAll(weapons.all());
+        catalogueGear.addAll(armor.all());
+        catalogueGear.addAll(shields.all());
+        catalogueGear.addAll(tools.all());
+        catalogueGear.addAll(accessoryRegistry.all());
+        adapters.catalogue().bind(new io.github.butterflysmp.rpg.paper.catalogue.Catalogue(catalogueGear,
+                elements.all().stream().map(io.github.butterflysmp.rpg.paper.content.ElementDefinition::id).toList(),
+                discoveries, keys, scheduler, getLogger()));
+        getLogger().info("Catalogue: " + adapters.catalogue().get().map(c -> c.listing().size()).orElse(0)
+                + " entries listed of " + catalogueGear.size() + " gear definitions");
+
         // The one and only registerEvents call. Keep it that way.
         //
         // HELD IN A LOCAL SINCE SLICE 10, because /menu needs the SAME RecipeCatalogue this builds.
@@ -1408,6 +1428,19 @@ OLD
                 getLogger().warning("Interrupted while saving vaults on shutdown");
             } catch (Exception e) {
                 getLogger().log(Level.SEVERE, "Failed to save all vaults on shutdown", e);
+            }
+        }
+
+        // AND THE CATALOGUE'S DISCOVERIES (K3), for the vault's reason above: the last write issued and awaited
+        // before storageIo drains.
+        if (discoveries != null) {
+            try {
+                discoveries.saveAllAndClear().get(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                getLogger().warning("Interrupted while saving Catalogue discoveries on shutdown");
+            } catch (Exception e) {
+                getLogger().log(Level.SEVERE, "Failed to save all Catalogue discoveries on shutdown", e);
             }
         }
 

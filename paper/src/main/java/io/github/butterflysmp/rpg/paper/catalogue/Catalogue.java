@@ -1,0 +1,245 @@
+package io.github.butterflysmp.rpg.paper.catalogue;
+
+import io.github.butterflysmp.rpg.core.catalogue.CatalogueEntry;
+import io.github.butterflysmp.rpg.core.catalogue.CatalogueListing;
+import io.github.butterflysmp.rpg.core.catalogue.Discoveries;
+import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
+import io.github.butterflysmp.rpg.paper.accessory.AccessoryService;
+import io.github.butterflysmp.rpg.paper.adapter.Keys;
+import io.github.butterflysmp.rpg.paper.scheduler.Scheduler;
+import io.github.butterflysmp.rpg.paper.vault.VaultCodec;
+import io.github.butterflysmp.rpg.paper.vault.VaultService;
+import io.github.butterflysmp.rpg.paper.weapon.WeaponItems;
+import io.github.butterflysmp.rpg.storage.AccessoryEntry;
+import io.github.butterflysmp.rpg.storage.PlayerAccessories;
+import io.github.butterflysmp.rpg.storage.PlayerDiscoveries;
+import io.github.butterflysmp.rpg.storage.VaultEntry;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.logging.Logger;
+
+/**
+ * THE CATALOGUE (the seat's brief, 2026-12-03; Ben: "I'd like to do the Catalogue next"): the listing, the element ids
+ * the element filter steps through, and each player's discoveries.
+ *
+ * <h2>WHERE A DISCOVERY IS DECIDED: ONE PLACE</h2>
+ *
+ * <p>{@link #possess} is called from the existing slot-change path ({@code RpgListeners.onInventorySlotChange}) and
+ * from the join's catch-up, and nowhere else. It reads the gear id off the item ({@link GearIds}) and asks the pure
+ * rule ({@link Discoveries#newlyDiscovered}). <b>READ 2026-12-03</b>, in the 26.1.2 server jar: the slot-change event
+ * is fired by {@code ServerPlayer$2.slotChanged}, the listener on every menu the player opens, for any changed slot
+ * whose container is his own {@code Inventory}, result slots excepted; and {@code ServerPlayer} broadcasts only its
+ * CURRENT menu ({@code containerMenu.broadcastChanges} in {@code tick} and {@code take}). So:
+ * <ul>
+ *   <li><b>armour slots and the off hand: YES</b>, they are his {@code Inventory}; while a chest-type screen is open they
+ *       are not in that screen's slots, and the change is broadcast when his own inventory menu is current again;</li>
+ *   <li><b>a craft result taken: YES, once it lands in his inventory</b> (the result slot itself is excepted); one held
+ *       on the cursor and dropped outside the window never reaches him, and discovers nothing;</li>
+ *   <li><b>a pickup: YES</b> ({@code take} broadcasts the current menu, which always holds his inventory slots);</li>
+ *   <li><b>an accessory equipped: NO EVENT, and none is needed</b>: the accessory slots are a store of ours, not his
+ *       {@code Inventory}, but an equip takes the item from his cursor, which it reached from his inventory, so it was
+ *       discovered there. Equipped accessories are read at join by the catch-up.</li>
+ * </ul>
+ * No periodic scan.
+ *
+ * <h2>THE CATCH-UP AT JOIN</h2>
+ *
+ * <p>Once his discoveries file has loaded: his inventory, armour and off hand; his equipped accessories; and his vault.
+ * Silent (no chat line); one trace line per discovery, as always.
+ */
+public final class Catalogue {
+
+    private final List<CatalogueEntry> listing;
+    private final Set<String> listedIds;
+    private final Map<String, GearDefinition> byId;
+    private final List<String> elementIds;
+    private final DiscoveryService discoveries;
+    private final Keys keys;
+    private final Scheduler scheduler;
+    private final Logger log;
+
+    /**
+     * @param gear       every definition of the five registries (weapons, armor, shields, tools, accessories)
+     * @param elementIds every element id the game declares, in its load order
+     */
+    public Catalogue(List<? extends GearDefinition> gear, List<String> elementIds, DiscoveryService discoveries,
+                     Keys keys, Scheduler scheduler, Logger log) {
+        this.listing = CatalogueListing.of(gear);
+        Set<String> ids = new HashSet<>();
+        for (CatalogueEntry e : listing) ids.add(e.id());
+        this.listedIds = Set.copyOf(ids);
+        Map<String, GearDefinition> defs = new LinkedHashMap<>();
+        for (GearDefinition g : gear) defs.putIfAbsent(g.id(), g);
+        this.byId = Map.copyOf(defs);
+        this.elementIds = List.copyOf(elementIds);
+        this.discoveries = discoveries;
+        this.keys = keys;
+        this.scheduler = scheduler;
+        this.log = log;
+    }
+
+    /** Every listed entry, in the list's order. */
+    public List<CatalogueEntry> listing() { return listing; }
+
+    /** The element ids the element filter steps through. */
+    public List<String> elementIds() { return elementIds; }
+
+    /** The definition behind a listed id. */
+    public Optional<GearDefinition> definition(String id) { return Optional.ofNullable(byId.get(id)); }
+
+    public DiscoveryService discoveries() { return discoveries; }
+
+    /** His discovered ids, or empty when his file is not loaded. */
+    public Set<String> discoveredBy(UUID playerId) {
+        return discoveries.discoveries(playerId).map(d -> Set.copyOf(d.ids())).orElse(Set.of());
+    }
+
+    // --- the one place a discovery is decided -------------------------------------------------------------------
+
+    /**
+     * {@code item} is in {@code player}'s possession: discover its gear if it is listed and new. Announced with one chat
+     * line when {@code announce}; the trace line is written either way.
+     *
+     * @return true when this was a new discovery
+     */
+    public boolean possess(Player player, ItemStack item, String via, boolean announce) {
+        Optional<String> carried = GearIds.idOf(item, keys);
+        if (carried.isEmpty()) return false;                        // the common case, first: not one of ours
+        Optional<GearDefinition> fresh = discover(player.getUniqueId(), player.getName(), carried, via);
+        if (fresh.isPresent() && announce) player.sendMessage(chatLine(fresh.get()));
+        return fresh.isPresent();
+    }
+
+    /**
+     * The item-free half of {@link #possess}, so a unit test can drive it: decide, record, trace.
+     *
+     * @return the newly discovered definition, or empty
+     */
+    Optional<GearDefinition> discover(UUID playerId, String playerName, Optional<String> carried, String via) {
+        Optional<PlayerDiscoveries> have = discoveries.discoveries(playerId);
+        if (have.isEmpty()) return Optional.empty();                 // not loaded: the catch-up reads him at settle
+        Optional<String> fresh = Discoveries.newlyDiscovered(carried, listedIds, new HashSet<>(have.get().ids()));
+        if (fresh.isEmpty() || !discoveries.add(playerId, fresh.get())) return Optional.empty();
+        int total = discoveries.discoveries(playerId).map(PlayerDiscoveries::size).orElse(-1);
+        log.info(traceLine(playerName, fresh.get(), via, total));
+        return definition(fresh.get());
+    }
+
+    /** The trace line, by named fields: {@code CATALOGUE DISCOVERED player=Ben id=boltor via=slot-change total=12}. */
+    static String traceLine(String playerName, String id, String via, int total) {
+        return "CATALOGUE DISCOVERED player=" + playerName + " id=" + id + " via=" + via + " total=" + total;
+    }
+
+    /**
+     * The chat line on a new discovery (SEAT PLACEHOLDER, CC's wording): "Added to your Catalogue: " in gray, then the
+     * item's name in its rarity's colour, through the one place every minted name is coloured.
+     */
+    static Component chatLine(GearDefinition def) {
+        return Component.text("Added to your Catalogue: ", NamedTextColor.GRAY)
+                .decoration(TextDecoration.ITALIC, false)
+                .append(WeaponItems.displayName(def.displayName(), def.rarity()));
+    }
+
+    // --- the catch-up at join -----------------------------------------------------------------------------------
+
+    /**
+     * Start his discoveries loading, and once they settle read what he carries, wears and keeps. Called from the join
+     * handler AFTER the vault's and the accessories' {@code onJoin}: all three load on the one storage executor, in
+     * order, so the accessories have settled by the time his discoveries have. The vault is waited on by its own
+     * {@code whenSettled}.
+     */
+    public void onJoin(Player player, VaultService vaults, AccessoryService accessories) {
+        UUID id = player.getUniqueId();
+        discoveries.onJoin(id);
+        discoveries.whenSettled(id, loaded -> {
+            if (loaded.isEmpty()) return;                            // a failed load is logged SEVERE by the service
+            scheduler.onEntity(player, () -> {
+                int fromInventory = 0;
+                for (ItemStack item : carried(player.getInventory())) {
+                    if (possess(player, item, "join-inventory", false)) fromInventory++;
+                }
+                String worn;
+                Optional<PlayerAccessories> equipped = accessories.accessories(id);
+                if (equipped.isPresent()) {
+                    int fromAccessories = 0;
+                    for (AccessoryEntry e : equipped.get().entries()) {
+                        Optional<ItemStack> item = VaultCodec.decode(e.item());
+                        if (item.isPresent() && possess(player, item.get(), "join-accessories", false)) fromAccessories++;
+                    }
+                    worn = Integer.toString(fromAccessories);
+                } else {
+                    worn = "unloaded";
+                }
+                log.info("CATALOGUE CATCHUP player=" + player.getName() + " inventory=" + fromInventory
+                        + " accessories=" + worn);
+            });
+            vaults.whenSettled(id, vault -> scheduler.onEntity(player, () -> {
+                if (vault.isEmpty()) {
+                    log.info("CATALOGUE CATCHUP player=" + player.getName() + " vault=unloaded");
+                    return;
+                }
+                int fromVault = 0;
+                for (VaultEntry e : vault.get().entries()) {
+                    Optional<ItemStack> item = VaultCodec.decode(e.item());
+                    if (item.isPresent() && possess(player, item.get(), "join-vault", false)) fromVault++;
+                }
+                log.info("CATALOGUE CATCHUP player=" + player.getName() + " vault=" + fromVault);
+            }));
+        });
+    }
+
+    /** Every item he carries: the inventory's contents, then the four armour slots and the off hand, named. */
+    private static List<ItemStack> carried(PlayerInventory inv) {
+        List<ItemStack> out = new ArrayList<>(List.of(inv.getContents()));
+        out.addAll(List.of(inv.getArmorContents()));
+        out.add(inv.getItemInOffHand());
+        return out;
+    }
+
+    // --- the late binding ---------------------------------------------------------------------------------------
+
+    /**
+     * {@code AdapterContext}'s handle on the Catalogue, bound at enable once the five registries and the storage
+     * executor exist (the {@code Allegiance.Late} pattern). Until bound, every call is a no-op and {@link #get} is empty.
+     */
+    public static final class Late {
+        private volatile Catalogue to;
+
+        public void bind(Catalogue catalogue) {
+            this.to = catalogue;
+        }
+
+        public Optional<Catalogue> get() {
+            return Optional.ofNullable(to);
+        }
+
+        /** {@link Catalogue#possess}, announced, from the slot-change path. */
+        public void possess(Player player, ItemStack item, String via) {
+            Catalogue c = to;
+            if (c != null) c.possess(player, item, via, true);
+        }
+
+        public void onJoin(Player player, VaultService vaults, AccessoryService accessories) {
+            Catalogue c = to;
+            if (c != null) c.onJoin(player, vaults, accessories);
+        }
+
+        public void onQuit(UUID playerId) {
+            Catalogue c = to;
+            if (c != null) c.discoveries().onQuit(playerId);
+        }
+    }
+}
