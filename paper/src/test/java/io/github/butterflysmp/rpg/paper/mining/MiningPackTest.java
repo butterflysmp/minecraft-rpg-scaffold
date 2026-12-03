@@ -62,8 +62,9 @@ class MiningPackTest {
     void theFileListIsExactlyTheTree() throws IOException {
         assertEquals(new TreeSet<>(treeFiles()), new TreeSet<>(MiningPack.FILES),
                 "MiningPack.FILES must name every file under resourcepack/ and nothing else");
-        assertEquals(19, MiningPack.FILES.size(),
-                "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)");
+        assertEquals(28, MiningPack.FILES.size(),
+                "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)"
+                        + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations");
     }
 
     @Test
@@ -76,7 +77,7 @@ class MiningPackTest {
     @Test
     void everyItemDefinitionResolvesToAModelAndEveryModelToATexture() throws IOException {
         Pattern model = Pattern.compile("\"model\":\\s*\"rpg:([^\"]+)\"");
-        Pattern texture = Pattern.compile("\"(?:face|particle)\":\\s*\"rpg:([^\"]+)\"");
+        Pattern texture = Pattern.compile("\"(?:face|particle|frame)\":\\s*\"rpg:([^\"]+)\"");
         int items = 0, textures = 0;
         for (String f : MiningPack.FILES) {
             if (!f.startsWith("assets/rpg/items/")) continue;
@@ -92,8 +93,9 @@ class MiningPackTest {
                 assertTrue(Files.isRegularFile(ROOT.resolve(png)), modelFile + " -> missing " + png);
             }
         }
-        assertEquals(6, items);
-        assertEquals(12, textures, "a face and a particle texture per model");
+        assertEquals(8, items, "6 mining, 2 waypoint");
+        assertEquals(18, textures, "a face and a particle texture per mining model; a frame, a face and a particle per"
+                + " waypoint model");
     }
 
     @Test
@@ -141,7 +143,7 @@ class MiningPackTest {
                 if (by == '\r') { withCr.add(f); break; }
             }
         }
-        assertEquals(13, checked, "the scan reached every text file");
+        assertEquals(19, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint)");
         assertEquals(List.of(), withCr);
     }
 

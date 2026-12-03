@@ -278,6 +278,13 @@ public final class Keys {
     public final NamespacedKey summonOwner;
 
     /**
+     * THE WAYPOINT MARKER'S TAG (the seat's W5, 2026-12-03): a display carrying it (LONG, its waypoint's id) is a pylon's
+     * or the Rift's marker. Set only by {@code WaypointMarkers}, on non-persistent displays; any found at enable is an
+     * orphan and is removed.
+     */
+    public final NamespacedKey waypointMarker;
+
+    /**
      * An item's whole custom-enchant state (a STRING): every slot, every candidate, every unlocked
      * level and every active choice, in one versioned blob. Grammar lives in {@code EnchantCodec}.
      * Per ITEM, never per player -- the enchant is on the weapon, not on whoever holds it.
@@ -529,6 +536,7 @@ public final class Keys {
         this.pounceRoot = new NamespacedKey(plugin, "pounce_root");
         this.nameplateOptOut = new NamespacedKey(plugin, "nameplate_opt_out");
         this.summonOwner = new NamespacedKey(plugin, "summon_owner");
+        this.waypointMarker = new NamespacedKey(plugin, "waypoint_marker");
         this.enchantData = new NamespacedKey(plugin, "enchant_data");
         this.enchantRolled = new NamespacedKey(plugin, "enchant_rolled");
         this.quiverLoaded = new NamespacedKey(plugin, "quiver_loaded");

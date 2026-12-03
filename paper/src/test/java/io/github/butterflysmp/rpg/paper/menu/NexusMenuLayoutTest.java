@@ -49,6 +49,11 @@ class NexusMenuLayoutTest {
         assertTrue(NexusMenuLayout.PAINTED_SLOTS.contains(NexusMenuLayout.CATALOGUE_SLOT)
                         && !NexusMenuLayout.FILLER_SLOTS.contains(NexusMenuLayout.CATALOGUE_SLOT),
                 "the Catalogue's button is painted, never filler");
+        assertEquals(24, NexusMenuLayout.RIFTS_SLOT,
+                "Rifts and Pylons is row 3, column 7 -- directly right of the Catalogue (SEAT PLACEHOLDER, 2026-12-03)");
+        assertTrue(NexusMenuLayout.PAINTED_SLOTS.contains(NexusMenuLayout.RIFTS_SLOT)
+                        && !NexusMenuLayout.FILLER_SLOTS.contains(NexusMenuLayout.RIFTS_SLOT),
+                "the Rifts and Pylons button is painted, never filler");
         assertEquals(13, NexusMenuLayout.STATS_SLOT,
                 "the stats head is slot 13 -- the CENTRE of row 2 (slots 9-17), Ben's ruling. It "
                         + "was 20 under a withdrawn rule that made it the start of a left-to-right "
@@ -251,8 +256,9 @@ class NexusMenuLayoutTest {
         //
         // The count and the noun move together or this comment lies, which is why the message says
         // neither. See the partition row for the paint list's own size.
-        assertEquals(NexusMenuLayout.SIZE - 11, NexusMenuLayout.FILLER_SLOTS.size(),
-                "every slot except the two buttons, the head, the stations, Equipment, Build and the Catalogue is filler");
+        assertEquals(NexusMenuLayout.SIZE - 12, NexusMenuLayout.FILLER_SLOTS.size(),
+                "every slot except the two buttons, the head, the stations, Equipment, Build, the Catalogue and Rifts"
+                        + " and Pylons is filler");
         for (int slot = 0; slot < NexusMenuLayout.SIZE; slot++) {
             boolean isButton = slot == NexusMenuLayout.CLOSE_SLOT
                     || slot == NexusMenuLayout.SETTINGS_SLOT
@@ -264,7 +270,8 @@ class NexusMenuLayoutTest {
                     || slot == NexusMenuLayout.GRINDSTONE_SLOT
                     || slot == NexusMenuLayout.EQUIPMENT_SLOT
                     || slot == NexusMenuLayout.BUILD_SLOT
-                    || slot == NexusMenuLayout.CATALOGUE_SLOT;
+                    || slot == NexusMenuLayout.CATALOGUE_SLOT
+                    || slot == NexusMenuLayout.RIFTS_SLOT;
             assertEquals(!isButton, NexusMenuLayout.FILLER_SLOTS.contains(slot),
                     "slot " + slot + " filler membership");
         }
@@ -306,9 +313,9 @@ class NexusMenuLayoutTest {
 
         // AND THE PAINT LIST IS NOT EMPTY, without which the partition is satisfied by "everything
         // is filler" -- the blank-screen reading the cardinality row above also guards against.
-        assertEquals(11, NexusMenuLayout.PAINTED_SLOTS.size(),
+        assertEquals(12, NexusMenuLayout.PAINTED_SLOTS.size(),
                 "Close, Settings, the head, the five stations -- vault, anvil, crafting, "
-                        + "enchanting, grindstone -- Equipment, Build and the Catalogue (2026-12-03)");
+                        + "enchanting, grindstone -- Equipment, Build, the Catalogue and Rifts and Pylons (2026-12-03)");
         // Mutation: drop GRINDSTONE_SLOT from PAINTED_SLOTS -> slot 33 is neither -> reddens.
         // THAT MUTATION IS THE SHIPPED DEFECT, and nothing in this file reddened on it before.
     }

@@ -131,7 +131,11 @@ class FightDragonSourceTest {
         String plugin = code("RpgPlugin.java");
         int tap = plugin.indexOf("selfTestDamage, fightHits, mobDeath, summonFeeds,");   // the summon feed (4b), then (2026-11-25) the armor wear listener, appended after
         assertTrue(tap > 0, "the tap is in the composite, before mobDeath");
-        assertTrue(plugin.contains("fightHits.bind(fightFixtures::onHealthChange);"), "and bound to the fights");
+        // Since the waypoints (2026-12-03) the tap's one sink feeds the fights AND the channel: the fights' call is first.
+        int bind = plugin.indexOf("fightHits.bind(change -> {");
+        assertTrue(bind > 0, "the tap is bound once, to one sink");
+        String sink = plugin.substring(bind, plugin.indexOf("});", bind));
+        assertTrue(sink.contains("fightFixtures.onHealthChange(change);"), "and bound to the fights: " + sink);
         String h = body(instance(), "public void onHealthChange(");
         assertTrue(h.contains("FIGHTHIT t=%d target=%s") && h.contains("crossings.observe("), h);
     }

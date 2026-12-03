@@ -69,7 +69,17 @@ public final class MiningPack {
             "assets/rpg/textures/item/mining/iron_patch_medium.png",
             "assets/rpg/textures/item/mining/iron_patch_large.png",
             "assets/rpg/textures/item/mining/iron_patch_extra_large.png",
-            "assets/rpg/textures/item/mining/spot.png");
+            "assets/rpg/textures/item/mining/spot.png",
+            // THE WAYPOINT MARKER (the seat's W5, 2026-12-03): a frame with a lit, moving face; SEAT PLACEHOLDER art.
+            "assets/rpg/items/waypoint/pylon.json",
+            "assets/rpg/items/waypoint/rift.json",
+            "assets/rpg/models/item/waypoint/pylon.json",
+            "assets/rpg/models/item/waypoint/rift.json",
+            "assets/rpg/textures/item/waypoint/frame.png",
+            "assets/rpg/textures/item/waypoint/pylon_face.png",
+            "assets/rpg/textures/item/waypoint/pylon_face.png.mcmeta",
+            "assets/rpg/textures/item/waypoint/rift_face.png",
+            "assets/rpg/textures/item/waypoint/rift_face.png.mcmeta");
 
     static final String PATH = "/rpg-pack.zip";
     static final UUID PACK_ID = UUID.nameUUIDFromBytes("rpg-project-pack".getBytes(StandardCharsets.UTF_8));

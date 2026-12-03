@@ -25,7 +25,7 @@ class ScreenPermissionsTest {
     @Test
     void theCommandsAreExactlyBensNames() {
         assertEquals(List.of("level", "build", "gear", "vault", "anvil", "craft", "recipes", "enchanting",
-                        "grindstone", "settings", "catalogue"),
+                        "grindstone", "settings", "catalogue", "rifts"),
                 Arrays.stream(NexusScreens.Screen.values()).map(NexusScreens.Screen::command).toList(),
                 "and /menu, which already exists. Not /enchant: that is vanilla's root (javap, EnchantCommand)");
     }
@@ -43,7 +43,8 @@ class ScreenPermissionsTest {
         assertEquals(10, NexusScreens.Screen.ENCHANTING.unlockLevel());
         assertEquals(13, NexusScreens.Screen.GRINDSTONE.unlockLevel());
         for (NexusScreens.Screen ungated : List.of(NexusScreens.Screen.LEVEL, NexusScreens.Screen.BUILD,
-                NexusScreens.Screen.GEAR, NexusScreens.Screen.SETTINGS, NexusScreens.Screen.CATALOGUE)) {
+                NexusScreens.Screen.GEAR, NexusScreens.Screen.SETTINGS, NexusScreens.Screen.CATALOGUE,
+                NexusScreens.Screen.RIFTS)) {
             assertEquals(1, ungated.unlockLevel(), ungated + " has no gate, as its hub button has none");
         }
     }
