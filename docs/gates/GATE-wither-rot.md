@@ -67,21 +67,34 @@ WR6 402, WR-LOOK 163.
 
 ## Coordinates (from the pad's stand point F, east +x; every mob at z 0, y of F)
 
-| what | where | inside the preflighted box `-2 -13 45 13` and the pad interior |
-|---|---|---|
-| him, every row | F, facing east | yes |
-| WR2 T | +5 | yes |
-| WR3 A, B, C | +10, +17, +24 | yes |
-| WR4 H | +2.5 | yes |
-| WR5 A, cow, Z | +6, +9, +13 | yes |
-| WR6 T | +5 | yes |
-| WR-LOOK 1, 2 | +6, +12 | yes |
+| what | where | inside the preflighted box `-2 -13 45 13` and the pad interior | the chain's bound (x; z −8 to 8; y within 8) | inside the `preflight_void` box `-28 -28 48 28 -8 8` |
+|---|---|---|---|---|
+| him, every row | F, facing east | yes | | |
+| WR2 T | +5 | yes | −3 to 13 | yes |
+| WR3 A, B, C | +10, +17, +24 | yes | 2 to 32 | yes |
+| WR4 H | +2.5 | yes | −5.5 to 10.5 | yes |
+| WR5 A, cow, Z | +6, +9, +13 | yes | −2 to 21 | yes |
+| WR6 T | +5 | yes | −3 to 13 | yes |
+| WR-LOOK 1, 2 | +6, +12 | yes | −2 to 20 | yes |
 
-**A REACH THAT ACTS BEYOND THE PAD, FOR THE SEAT TO RULE:** the strike's chain at 4 pieces may reach **12 + 4 × 8 = 44**
-blocks from him in any direction (2 pieces: 8 + 4 × 8 = 40), which leaves the pad's z ±13. Every body it could act on
-must be a mob the strike admits within 8 of a body struck. The pad is a floating platform at y 200 (`SelfTestPadShape`),
-and the setup kills every zombie, skeleton, spider, creeper and cow within 64 that is not the run's. `preflight_void`
-measures landing floors, not mobs, so it does not cover this. **OPEN FOR THE SEAT.**
+**THE CHAIN'S REACH: THE SEAT'S BOUND FOR THIS GATE** (2026-12-03, under THE PAD RULES, "where a reach cannot fit the
+pad"). The chain at 4 pieces could reach 12 + 4 × 8 = 44 blocks from him, past the pad's z ±13. It is bounded this way:
+
+- **Every FIRST target and every staged body is on the pad** (x 2.5 to 24, z 0, the table above).
+- **A body the run did not stage can enter a chain only within the jump range (8) of a staged body:** x −5.5 to 32, z −8
+  to 8, y within 8. That is all inside the `preflight_void` box (the table's last two columns, per row).
+- **The `preflight_void` box holds no solid block, so nothing that walks can stand in it.** READ (`SelfTestVoid`,
+  `SelfTestDrivers.preflightVoid`): it checks **blocks, not entities**. For every column of the box OUTSIDE the pad's
+  footprint (its interior and one-block rim, x −3 to 46, z −14 to 14), at every height dy −8 to 8, it asks
+  `getType().isSolid()`. A column in an unloaded chunk is counted and never read. Any solid block fails the run before
+  any row. It never looks at an entity.
+- **Phantoms are off** by the setup's `gamerule spawn_phantoms false`.
+- **A flying or falling body is NOT excluded.** Nothing measures the air for entities.
+- **Any `ARMORSTRIKE` line whose `first=` or `struck=` names a body no row staged is reported with that body's type and
+  place** (a `PROBE` or the log's `MOBSEED` for that uuid), as a finding. The run is not stopped for it.
+
+The setup's four hostile sweeps (`kill @e[type=…,distance=..64,tag=!selftest]`) are the existing owed item and are left
+as every gate carries them. No other cleanup reaches beyond the pad's box or the run's own tag.
 
 ## WHAT BEN TYPES
 
@@ -104,9 +117,14 @@ your hands. At the end one question appears in chat: answer it in chat. Then typ
 ## R0 — THE BUILD. IF ANY R0 FAILS, STOP
 
 - **R0a:** `[Rpg] Build: <sha>`, `gate/wither-rot`'s head, shortened. Not `-dirty`, not `unknown`.
-- **R0b:** on the DEPLOYED jar, `powershell -File docs\gates\GATE-wither-rot-r0b.ps1`: **24 `PRESENT`, 0 `ABSENT`; then 4
-  `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (33 lines). **READ OFFLINE**: see *THE OFFLINE R0b* at the end.
+- **R0b:** on the DEPLOYED jar, `powershell -File docs\gates\GATE-wither-rot-r0b.ps1`: **25 `PRESENT`, 0 `ABSENT`; then 5
+  `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (35 lines; 33 before the seat's G1 and G2 added a needle each). **READ
+  OFFLINE**: see *THE OFFLINE R0b* at the end.
 - **The snapshot's lines:** `CAPTURED` and `RESTORED`, no `NOT-RESTORED`.
+- **The setup's two preflights** (G2, 2026-12-03): `PREFLIGHT ok box=-2..45 east -13..13 south air=2592/2592 floor
+  solid=1296/1296` and **`PREFLIGHT void ok box=-28..48 east -28..28 south dy=-8..8 outside=2939 unloaded=0 read=49963
+  solid=0`**, each as GATE-blaze-lantern and GATE-mini-golem read them on this pad. 2939 = 77 × 57 − 50 × 29 columns
+  outside the footprint; 49963 = 2939 × 17 heights. `unloaded=0` is their reading, not derived.
 - **R0c, the content counts:** the `Loaded …` line reads **`64 visuals`** (62 + `wither_rot_bolt`, `wither_rot_strike`;
   `ls content/visuals/*.yml | wc -l`) and **`32 armor`** (28 + the four Wither Rot pieces). **`Mint-on-craft: 62 indexed,
   62 claiming, of 93 gear definitions`** (`BootCountLinesTest`; 89 before). **`Catalogue: 97 entries listed of 103 gear
@@ -127,12 +145,11 @@ your hands. At the end one question appears in chat: answer it in chat. Then typ
 
 | # | the command, verbatim |
 |---|---|
-| P1 | `kill @e[type=minecraft:cow,distance=..64,tag=!selftest]` |
-| P2 | `data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr2t","selftest"]}`, and the same with each of `wr3a`, `wr3b`, `wr3c`, `wr4h`, `wr5a`, `wr5z`, `wr6t`, `wrl1`, `wrl2` (10 rows) |
-| P3 | `tp @e[tag=wr2t,limit=1] ~5 ~ ~0`, `tp @e[tag=wr3a,limit=1] ~10 ~ ~0`, `tp @e[tag=wr3b,limit=1] ~17 ~ ~0`, `tp @e[tag=wr3c,limit=1] ~24 ~ ~0`, `tp @e[tag=wr4h,limit=1] ~2.5 ~ ~0`, `tp @e[tag=wr5a,limit=1] ~6 ~ ~0`, `tp @e[tag=wr5z,limit=1] ~13 ~ ~0`, `tp @e[tag=wr6t,limit=1] ~5 ~ ~0`, `tp @e[tag=wrl1,limit=1] ~6 ~ ~0`, `tp @e[tag=wrl2,limit=1] ~12 ~ ~0` (10 rows) |
-| P4 | `summon cow ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr5cow","selftest"]}` |
-| P5 | `rpg strike ready 40`, `rpg strike ready 20`, `rpg strike ready 0` (fed bare: ours, not vanilla) |
-| CONTROL | `kill @e[type=minecraft:cow,x=~-1]` (a selector's `x` reads a plain double: the form that aborted SO1) |
+| P1 | `data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr2t","selftest"]}`, and the same with each of `wr3a`, `wr3b`, `wr3c`, `wr4h`, `wr5a`, `wr5z`, `wr6t`, `wrl1`, `wrl2` (10 rows) |
+| P2 | `tp @e[tag=wr2t,limit=1] ~5 ~ ~0`, `tp @e[tag=wr3a,limit=1] ~10 ~ ~0`, `tp @e[tag=wr3b,limit=1] ~17 ~ ~0`, `tp @e[tag=wr3c,limit=1] ~24 ~ ~0`, `tp @e[tag=wr4h,limit=1] ~2.5 ~ ~0`, `tp @e[tag=wr5a,limit=1] ~6 ~ ~0`, `tp @e[tag=wr5z,limit=1] ~13 ~ ~0`, `tp @e[tag=wr6t,limit=1] ~5 ~ ~0`, `tp @e[tag=wrl1,limit=1] ~6 ~ ~0`, `tp @e[tag=wrl2,limit=1] ~12 ~ ~0` (10 rows) |
+| P3 | `summon cow ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr5cow","selftest"]}` |
+| P4 | `rpg strike ready 40`, `rpg strike ready 20`, `rpg strike ready 0` (fed bare: ours, not vanilla) |
+| CONTROL | `kill @e[type=minecraft:zombie,x=~-1]` (a selector's `x` reads a plain double: the form that aborted SO1) |
 
 ## THE ROWS
 
@@ -255,6 +272,8 @@ struck=<1>,<2>`**, within S + 40 to S + 44; then the ask, logged with his answer
 Run on a jar built by `./mvnw clean package` from this branch's committed head, from the repo root:
 `powershell -File docs\gates\GATE-wither-rot-r0b.ps1 -JarPath paper\target\rpg-0.1.0-SNAPSHOT.jar`. That reading is of a
 jar this boot does not deploy; the boot's own reading is the R0b.
+
+**SUPERSEDED by the seat's G1 and G2** (the script gained two needles); kept as the record of the first reading:
 
 **READ 2026-12-03, AS PREDICTED,** on the jar `./mvnw clean package -DskipTests` built from `c23d4175` with a clean tree
 (`git status --porcelain` printed nothing), `paper\target\rpg-0.1.0-SNAPSHOT.jar` (3492898 bytes): **33 lines; before

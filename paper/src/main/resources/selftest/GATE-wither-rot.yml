@@ -15,10 +15,15 @@
 # THE CLOCK IS STAGED by /rpg strike ready <n> (the seat's allowance, as W7 for the pylons): the strike live at his last
 # pass is made ready n ticks later, and fires on the first reconcile pass at or after that (5-tick passes).
 #
+# THE CHAIN'S REACH (the seat's bound for this gate, 2026-12-03): every first target and every staged body is on the pad
+# (x 2.5 to 24, z 0); a body the run did not stage can join a chain only within 8 of a staged body (x -5.5 to 32, z -8 to 8,
+# y within 8), all inside the preflight_void box, which holds no solid block. See the gate file's coordinate table.
+#
 # ONE ASK, at the end of WR-LOOK, the last row, after a strike he can watch.
 setup:
   - pad: ""
   - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
   - difficulty: normal
   - trace: on
   - cmd: "time set 18000"
@@ -30,7 +35,6 @@ setup:
   - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
   - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
   - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
-  - cmd: "kill @e[type=minecraft:cow,distance=..64,tag=!selftest]"
   - cmd: "kill @e[tag=selftest,distance=..64]"
   - cmd: "rpg heal 1000000"
   - cmd: "item replace entity @s armor.head with minecraft:air"

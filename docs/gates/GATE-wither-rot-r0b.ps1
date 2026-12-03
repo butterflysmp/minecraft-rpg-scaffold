@@ -1,7 +1,8 @@
 # GATE-wither-rot R0b (2026-12-03, gate/wither-rot): the deployed jar carries the stack: a set bonus's pieces and a
 # piece's own id (feat/set-bonus-pieces, #428), the Wither Rot set and its strike (feat/wither-rot, #429), and this gate.
-# Prediction: before '--- absent', 24 PRESENT and 0 ABSENT; between '--- absent' and '--- controls', 4 ABSENT and 0
-# PRESENT; after '--- controls', 3 PRESENT and 0 ABSENT. 33 lines (the two separators included).
+# Prediction: before '--- absent', 25 PRESENT and 0 ABSENT; between '--- absent' and '--- controls', 5 ABSENT and 0
+# PRESENT; after '--- controls', 3 PRESENT and 0 ABSENT. 35 lines (the two separators included). (2026-12-03, the seat's
+# G1 and G2: + the void box, + the cow sweep's absence; it read 24, 4, 3 and 33 before.)
 # Class bytes are read as Latin-1.
 # Run: powershell -File <this> [-JarPath <jar>]
 param([string]$JarPath = 'run\plugins\rpg-0.1.0-SNAPSHOT.jar')
@@ -49,7 +50,9 @@ Has $plugin 'Expected 32 pieces from eight tier files.' 'RpgPlugin.class (the em
 Has $plugin 'ArmorStrikeDevCommand' 'RpgPlugin.class (/rpg strike registered)'
 Has $gate "`nWR6:" 'GATE-wither-rot.yml (WR6)'
 Has $gate "`nWR-LOOK:" 'GATE-wither-rot.yml (the last row, with the ask)'
+Has $gate 'preflight_void: "-28 -28 48 28 -8 8"' 'GATE-wither-rot.yml (G2: the void box bounds the chain)'
 '--- absent'
+Has $gate 'type=minecraft:cow,distance=..64' 'GATE-wither-rot.yml (G1: no cow sweep beyond the run''s tag)'
 Has $driver 'strikeLightning' 'ArmorStrikeDriver.class (no vanilla lightning bolt)'
 Has $driver 'ArmorStand' 'ArmorStrikeDriver.class (no stand)'
 Has $plugin 'Expected 28 pieces from seven tier files.' 'RpgPlugin.class (the old count)'
