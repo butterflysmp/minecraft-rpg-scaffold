@@ -1,0 +1,436 @@
+# GATE-wither-rot (docs/gates/GATE-wither-rot.md): THE WITHER ROT SET AND ITS STRIKE (the seat's brief of 2026-12-03),
+# the ONE gate of the stack #428 (FULL) and #429 (FULL), typed by Ben ALONE:
+#   /rpg selftest wither-rot
+#
+# SURVIVAL, on the pad, at night (18000: a NoAI zombie under open sky does not burn), weather clear, difficulty normal,
+# no natural spawns; each put back by the run's restore. EVERY ROW STAGES ITSELF: it clears his storage, state,
+# accessories and FOUR armour slots, heals him, kills the run's own mobs, faces east, and wears its own pieces. A minted
+# piece is worn as GATE-armor-sets does: hand empty, /rpg give (it lands in the hand), item replace armor.<slot> from
+# weapon.mainhand, the hand emptied. Every row ENDS with his armour cleared, so no strike outlives its row.
+#
+# EVERY MOB IS NoAI (the pad rule: a mob that must not hurt him), a GS-500 zombie (rpg spawn zombie 500, max 500) or a
+# NoAI cow, at z 0 east of him, so each distance is exact. "Targeting him" is STAGED by mob_target (a NoAI mob keeps the
+# target it is given); nothing is hoped for. NOTHING WOUNDS HIM: no mob acts, no rpg damage (SAFETY: nothing to price).
+#
+# THE CLOCK IS STAGED by /rpg strike ready <n> (the seat's allowance, as W7 for the pylons): the strike live at his last
+# pass is made ready n ticks later, and fires on the first reconcile pass at or after that (5-tick passes).
+#
+# THE CHAIN'S REACH (the seat's bound for this gate, 2026-12-03): every first target and every staged body is on the pad
+# (x 2.5 to 24, z 0); a body the run did not stage can join a chain only within 8 of a staged body (x -5.5 to 32, z -8 to 8,
+# y within 8), all inside the preflight_void box, which holds no solid block. See the gate file's coordinate table.
+#
+# ONE ASK, at the end of WR-LOOK, the last row, after a strike he can watch.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "party leave"
+  - wait: 40
+  - probe_self: ""
+
+# WR1: A PIECE'S TOOLTIP, WHOLE. The chestplate at score 100, dumped: its name, Rare, Defense 18, both tiers with counts.
+WR1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 5
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - dump: held
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+
+# WR2: TWO PIECES, ONE MOB TARGETING HIM AT 5. He wears head and chest AFTER the mob targets him, and 40 ticks pass with
+# no strike (the clock starts on cooldown). Staged ready in 40: ONE strike, tier 2, 80, why=targeting; the next exactly
+# 300 after it. The mob's health at stage+300 (295) and stage+560 (90), each after all five Withering ticks of the strike
+# before it and before the next strike (GateWitherRotArithmeticTest.wr2).
+WR2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr2t","selftest"]}'
+  - cmd: "tp @e[tag=wr2t,limit=1] ~5 ~ ~0"
+  - wait: 5
+  - mob_target: wr2t
+  - probe_target: wr2t
+  - probe: wr2t
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 40
+  - probe_armor: ""
+  - cmd: "rpg strike ready 40"
+  - wait: 300
+  - probe: wr2t
+  - wait: 260
+  - probe: wr2t
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
+
+# WR3: FOUR PIECES, THE REACH AND THE CHAIN. A (targeting him) at 10: beyond 8, inside 12. B at 17 and C at 24, NOT
+# targeting him: B is 7 from A, C is 7 from B and 24 from him (beyond 12). Staged ready in 40: ONE strike, tier 4, 120,
+# struck=A,B,C in that order; each reads 380 at stage+50 (before any Withering tick). The next strike exactly 200 later.
+WR3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr3a","selftest"]}'
+  - cmd: "tp @e[tag=wr3a,limit=1] ~10 ~ ~0"
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr3b","selftest"]}'
+  - cmd: "tp @e[tag=wr3b,limit=1] ~17 ~ ~0"
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr3c","selftest"]}'
+  - cmd: "tp @e[tag=wr3c,limit=1] ~24 ~ ~0"
+  - wait: 5
+  - mob_target: wr3a
+  - probe_target: wr3a
+  - probe_target: wr3b
+  - probe_target: wr3c
+  - probe: "wr3a 32"
+  - probe: "wr3b 32"
+  - probe: "wr3c 32"
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 40
+  - probe_armor: ""
+  - cmd: "rpg strike ready 40"
+  - wait: 50
+  - probe: "wr3a 32"
+  - probe: "wr3b 32"
+  - probe: "wr3c 32"
+  - wait: 210
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
+
+# WR4: WHOM. Four pieces; H, a hostile GS-500 zombie at 6, neither targeting him nor hit by him. Staged ready now: across
+# 210 ticks (a full 200 cooldown and a pass) NO strike. Then the clock is pushed 40 out, he hits H ONCE with an iron
+# sword (the driver's Player#attack), and H's target, which his hit set (the aggro), is CLEARED: H is now "hit" and not
+# "targeting". The strike 40 out takes H with why=hit.
+WR4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr4h","selftest"]}'
+  - cmd: "tp @e[tag=wr4h,limit=1] ~2.5 ~ ~0"
+  - wait: 5
+  - probe_target: wr4h
+  - probe: wr4h
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 40
+  - probe_armor: ""
+  - cmd: "rpg strike ready 0"
+  - wait: 210
+  - probe_target: wr4h
+  - probe: wr4h
+  - cmd: "rpg strike ready 40"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - aim: wr4h
+  - wait: 1
+  - attack: wr4h
+  - wait: 3
+  - probe: wr4h
+  - probe_target: wr4h
+  - mob_target: "wr4h clear"
+  - wait: 2
+  - probe_target: wr4h
+  - wait: 45
+  - probe: wr4h
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
+
+# WR5: A PASSIVE ANIMAL IN THE CHAIN'S REACH IS NOT STRUCK. Four pieces; A (targeting him) at 6; a NoAI COW at 9 (3 from
+# A); Z, a zombie not targeting him, at 13 (7 from A, 4 from the cow). Staged ready in 20: struck=A,Z (the cow, closer
+# to A than Z, is skipped). The cow's health unmoved.
+WR5:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr5a","selftest"]}'
+  - cmd: "tp @e[tag=wr5a,limit=1] ~6 ~ ~0"
+  - cmd: 'summon cow ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr5cow","selftest"]}'
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr5z","selftest"]}'
+  - cmd: "tp @e[tag=wr5z,limit=1] ~13 ~ ~0"
+  - wait: 5
+  - mob_target: wr5a
+  - probe_target: wr5a
+  - probe_target: wr5cow
+  - probe_target: wr5z
+  - probe: wr5cow
+  - probe: wr5z
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 40
+  - cmd: "rpg strike ready 20"
+  - wait: 30
+  - probe: wr5cow
+  - probe: wr5z
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
+
+# WR6: ONE PIECE, NO STRIKE; AND 4 -> 2 -> 4 INSIDE A COOLDOWN, NO EARLY STRIKE. T targets him at 5. (a) The helmet
+# alone: the staging command finds no live strike (STRIKEDEV ready none) and 60 ticks pass with no strike. (b) All four,
+# staged ready in 20: strike 1 (tier 4). 30 later legs and feet come off (2 pieces: still live, the clock kept); 60
+# later two fresh pieces go back on (4 pieces). The next strike is exactly 200 after strike 1, never earlier.
+WR6:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr6t","selftest"]}'
+  - cmd: "tp @e[tag=wr6t,limit=1] ~5 ~ ~0"
+  - wait: 5
+  - mob_target: wr6t
+  - probe_target: wr6t
+  - note: "(a) the helmet alone"
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - cmd: "rpg strike ready 0"
+  - wait: 60
+  - note: "(b) four, then two, then four"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 20"
+  - wait: 55
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - wait: 50
+  - hold: empty
+  - cmd: "rpg give wither_rot_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - wait: 130
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
+
+# WR-LOOK: THE ONE ASK. Four pieces; a zombie targeting him at 6, a second at 12 (6 from it). Staged ready in 40, so he
+# watches the bolt leave him and jump. Then the question, while still wearing the set; the row ends by clearing it.
+WR-LOOK:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wrl1","selftest"]}'
+  - cmd: "tp @e[tag=wrl1,limit=1] ~6 ~ ~0"
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wrl2","selftest"]}'
+  - cmd: "tp @e[tag=wrl2,limit=1] ~12 ~ ~0"
+  - wait: 5
+  - mob_target: wrl1
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 40
+  - cmd: "rpg strike ready 40"
+  - wait: 60
+  - ask: "1 3600 Did the lightning come from you and not from the sky?"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
