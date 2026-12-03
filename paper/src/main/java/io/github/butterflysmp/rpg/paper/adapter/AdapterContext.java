@@ -88,7 +88,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.core.combat.PulseRuns pulseRuns,
                              SoulSink.Late souls,
                              Provocation.Late provocation,
-                             io.github.butterflysmp.rpg.core.party.Allegiance.Late allegiance) {
+                             io.github.butterflysmp.rpg.core.party.Allegiance.Late allegiance, io.github.butterflysmp.rpg.paper.catalogue.Catalogue.Late catalogue) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -136,7 +136,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // AN ABILITY HIT'S PROVOCATION (the seat's P1, 2026-11-30): MobTargets.set tells it; bound to AbilityAnger.
                 new Provocation.Late(),
                 // WHO IS ON ONE SIDE (the seat's A1, 2026-12-02): bound over the party book and the summon store at enable.
-                new io.github.butterflysmp.rpg.core.party.Allegiance.Late());
+                new io.github.butterflysmp.rpg.core.party.Allegiance.Late(), new io.github.butterflysmp.rpg.paper.catalogue.Catalogue.Late());   // THE CATALOGUE (K3, 2026-12-03): bound at enable
     }
 
     /**
