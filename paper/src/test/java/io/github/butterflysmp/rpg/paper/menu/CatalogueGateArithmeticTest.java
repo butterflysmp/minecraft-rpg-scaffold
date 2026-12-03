@@ -1,0 +1,171 @@
+package io.github.butterflysmp.rpg.paper.menu;
+
+import io.github.butterflysmp.rpg.core.catalogue.CatalogueCategory;
+import io.github.butterflysmp.rpg.core.catalogue.CatalogueEntry;
+import io.github.butterflysmp.rpg.core.catalogue.CatalogueFilter;
+import io.github.butterflysmp.rpg.core.catalogue.Discoveries;
+import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
+import io.github.butterflysmp.rpg.core.weapon.PageMath;
+import io.github.butterflysmp.rpg.core.xp.XpCurve;
+import io.github.butterflysmp.rpg.paper.content.CatalogueShippedContent;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * GATE-catalogue's BINDING FIGURES, EXECUTED on the shipped content and the scenario's own literals and waits (the pad
+ * rules: every binding number is executed). Each test names the row whose figure it holds.
+ */
+class CatalogueGateArithmeticTest {
+
+    private static final Path CONTENT = Path.of("src", "main", "resources", "content");
+    private static final List<CatalogueEntry> ALL = CatalogueShippedContent.listing();
+
+    private static String yml() throws IOException {
+        return Files.readString(Path.of("src", "main", "resources", "selftest", "GATE-catalogue.yml"),
+                StandardCharsets.UTF_8).replace("\r", "");
+    }
+
+    private static List<String> ids(List<CatalogueEntry> entries) {
+        return entries.stream().map(CatalogueEntry::id).toList();
+    }
+
+    private static GearDefinition def(String id) {
+        return CatalogueShippedContent.gear().stream().filter(g -> g.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** CT2: 93 listed, 3 pages of 45; the first page is entries 0 to 44, all "???" when nothing is found: 0 / 93. */
+    @Test
+    void ct2_93Listed_threePages_theFirstIs45() {
+        assertEquals(93, ALL.size());
+        assertEquals(3, PageMath.pageCount(ALL.size(), CatalogueLayout.ENTRIES_PER_PAGE));
+        assertEquals(45, PageMath.endIndex(0, CatalogueLayout.ENTRIES_PER_PAGE, ALL.size()));
+        assertEquals("chainmail_boots", ALL.get(0).id(), "slot 0");
+        assertEquals("withered_shortbow", ALL.get(44).id(), "slot 44");
+        assertEquals("Discovered 0 / 93", CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of()), ALL.size()));
+    }
+
+    /** CT3 and CT5: the Iron Helmet is entry 14 (slot 14, page 1); the Netherite Helmet 27; one found reads 1 / 93. */
+    @Test
+    void ct3_theIronHelmetIsSlot14_andOneFoundIs1Of93() {
+        assertEquals(14, ids(ALL).indexOf("iron_helmet"));
+        assertEquals(14, (int) CatalogueLayout.ENTRY_SLOTS.get(14));
+        assertEquals(27, ids(ALL).indexOf("netherite_helmet"));
+        assertEquals("Discovered 1 / 93",
+                CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of("iron_helmet")), ALL.size()));
+        assertEquals("Iron Helmet", def("iron_helmet").displayName());
+        assertEquals("Netherite Helmet", def("netherite_helmet").displayName());
+    }
+
+    /**
+     * CT4: one LEFT click on Category is Armor: 29 shown, one page, the helmet still slot 14, 1 / 29; one RIGHT click
+     * back is All, the 93 again in the same order, 1 / 93.
+     */
+    @Test
+    void ct4_armorIs29_andBackIsThe93() {
+        CatalogueFilter armor = CatalogueMenu.stepped(CatalogueFilter.ALL, CatalogueLayout.CATEGORY_SLOT, +1, List.of());
+        assertEquals(Optional.of(CatalogueCategory.ARMOR), armor.category());
+        List<CatalogueEntry> shown = armor.apply(ALL);
+        assertEquals(29, shown.size());
+        assertEquals(1, PageMath.pageCount(shown.size(), CatalogueLayout.ENTRIES_PER_PAGE));
+        assertEquals(14, ids(shown).indexOf("iron_helmet"));
+        assertEquals("netherite_leggings", shown.get(28).id(), "slot 28, the last");
+        assertEquals("Discovered 1 / 29", CatalogueMenu.countText(Discoveries.discoveredAmong(shown, Set.of("iron_helmet")),
+                shown.size()));
+        CatalogueFilter back = CatalogueMenu.stepped(armor, CatalogueLayout.CATEGORY_SLOT, -1, List.of());
+        assertEquals(CatalogueFilter.ALL, back);
+        assertEquals(ALL, back.apply(ALL));
+        assertEquals("Category: Armor", CatalogueMenu.categoryLabel(armor.category()));
+        assertEquals("Category: All", CatalogueMenu.categoryLabel(back.category()));
+    }
+
+    /**
+     * CT5: four LEFT clicks on Category are Magic: 8 shown, the Knell Beam entry 6 (slot 6). It is LOOT-ONLY: no
+     * craft_result, no recipe file mints it, and no smithing upgrade results in it.
+     */
+    @Test
+    void ct5_theKnellBeamIsLootOnly_slot6OfMagic() throws IOException {
+        CatalogueFilter f = CatalogueFilter.ALL;
+        for (int i = 0; i < 4; i++) f = CatalogueMenu.stepped(f, CatalogueLayout.CATEGORY_SLOT, +1, List.of());
+        assertEquals(Optional.of(CatalogueCategory.MAGIC), f.category());
+        List<CatalogueEntry> magic = f.apply(ALL);
+        assertEquals(8, magic.size());
+        assertEquals(6, ids(magic).indexOf("knell_beam"));
+        assertEquals("Knell Beam", def("knell_beam").displayName());
+
+        assertTrue(def("knell_beam").craftResult().isEmpty(), "no craft_result");
+        try (Stream<Path> recipes = Files.list(CONTENT.resolve("recipes"))) {
+            for (Path r : recipes.toList()) {
+                assertTrue(!Files.readString(r).replace("\r", "").contains("mints: knell_beam"), r + " mints it");
+            }
+        }
+        assertTrue(smithingUpgrades().stream().noneMatch(u -> "knell_beam".equals(u.get("result"))), "a smithing result");
+    }
+
+    /** CT5: the Iron Helmet is crafted (it claims the vanilla iron_helmet's result); 5 iron ingots in the vanilla shape. */
+    @Test
+    void ct5_theIronHelmetIsCrafted() {
+        assertEquals(Optional.of("iron_helmet"), def("iron_helmet").craftResult());
+    }
+
+    /**
+     * CT5: the Netherite Helmet is the smithing table's: its three inputs, named as the "Needs:" lines name them, in the
+     * table's order (template, the base by its own name, the addition).
+     */
+    @Test
+    void ct5_theNetheriteHelmetsThreeInputs() {
+        Map<?, ?> upgrade = smithingUpgrades().stream().filter(u -> "netherite_helmet".equals(u.get("result")))
+                .findFirst().orElseThrow();
+        assertEquals("diamond_helmet", upgrade.get("base"));
+        assertEquals(List.of("Netherite Upgrade Smithing Template", "Diamond Helmet", "Netherite Ingot"), List.of(
+                CatalogueDetailMenu.materialLabel((String) upgrade.get("template")),
+                def((String) upgrade.get("base")).displayName(),
+                CatalogueDetailMenu.materialLabel((String) upgrade.get("addition"))));
+    }
+
+    /** SB2R: 5 levels and 0 points is 55; 36 more is 91, level 7 exactly. */
+    @Test
+    void sb2r_55Then91() throws IOException {
+        assertEquals(55, XpCurve.totalPoints(5, 0.0));
+        assertEquals(91, XpCurve.totalPoints(7, 0.0));
+        assertEquals(7, XpCurve.levelFor(91));
+        assertTrue(yml().contains("  - probe_mana: \"\"\n  - cmd: \"xp add @s 36 points\"\n  - wait: 21\n"),
+                "the change is in the probe's tick (no wait between), read 21 ticks on");
+    }
+
+    /** The gate's total waits, summed from the file, and each row's. */
+    @Test
+    void theTotalTicks() throws IOException {
+        int total = 0;
+        Map<String, Integer> per = new LinkedHashMap<>();
+        String row = null;
+        for (String line : yml().split("\n")) {
+            if (line.matches("^[A-Za-z0-9]+:$")) row = line.substring(0, line.length() - 1);
+            if (line.startsWith("  - wait: ")) {
+                int w = Integer.parseInt(line.substring(10).trim());
+                total += w;
+                per.merge(row, w, Integer::sum);
+            }
+        }
+        assertEquals(Map.of("setup", 40, "SB2R", 61, "CT1", 51, "CT2", 45, "CT4", 49, "CT5", 62, "CT3", 56), per);
+        assertEquals(364, total);
+    }
+
+    private static List<Map<?, ?>> smithingUpgrades() {
+        return YamlConfiguration.loadConfiguration(new File(CONTENT.toFile(), "smithing.yml")).getMapList("upgrades");
+    }
+}

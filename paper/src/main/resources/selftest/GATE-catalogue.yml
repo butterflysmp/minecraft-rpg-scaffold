@@ -1,0 +1,180 @@
+# GATE-catalogue (docs/gates/GATE-catalogue.md): THE CATALOGUE (the seat's brief of 2026-12-03), the ONE gate of the
+# stack #411-#416, with the owed SB2R, typed by Ben ALONE:
+#   /rpg selftest catalogue
+#
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF and stands at F, facing east. No mob is summoned and nothing wounds him: SAFETY 0.000.
+# Nothing is asked of his hands: every click is the instrument's. ONE ASK, at the end of CT3, the last row, with the
+# Catalogue open on one found item and the rest "???".
+#
+# HIS REAL CATALOGUE IS NOT TOUCHED: the run's snapshot captures his discoveries (CAPTURED discoveries=) and the restore
+# puts them back, read back (RESTORED discoveries=); each row stages its own with /rpg catalogue clear and add.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "party leave"
+  - wait: 40
+  - probe_self: ""
+
+# SB2R (OWED by GATE-parties' notes, ruling 2): THE SIDEBAR'S REFRESH BOUND, AGAINST A LINE THAT CARRIES A TICK. His vanilla
+# XP staged at 5 levels 0 points (55), read; then probe_mana (its line ends tick=T) and, in the SAME tick (no wait between:
+# SelfTestRun.advance runs every step up to the next wait in one tick), xp add 36 points; read 21 ticks on (91). The one
+# SIDEBAR sent line between them carries tick=S, and T <= S <= T + 21.
+SB2R:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 40
+  - probe_sidebar: ""
+  - probe_mana: ""
+  - cmd: "xp add @s 36 points"
+  - wait: 21
+  - probe_sidebar: ""
+
+# CT1: IT OPENS: /catalogue at level 1 with no refusal; and from the hub's Catalogue button.
+CT1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "catalogue"
+  - wait: 3
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: "menu"
+  - wait: 3
+  - click: "Catalogue"
+  - wait: 3
+  - dump: menu
+  - close: ""
+
+# CT2: STAGED EMPTY, every entry on the first page reads "???", and the count is Discovered 0 / 93.
+CT2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "rpg catalogue clear"
+  - wait: 2
+  - cmd: "rpg catalogue list"
+  - cmd: "catalogue"
+  - wait: 3
+  - dump: menu
+  - close: ""
+
+# CT4: ONE FILTER NARROWS THE LIST AS THE EXECUTED LISTING SAYS, AND STEPPING BACK RESTORES IT. One discovery staged (the
+# Iron Helmet). Category: a LEFT click (All -> Armor: 29 shown, Discovered 1 / 29), then a RIGHT click (Armor -> All: 93
+# shown, Discovered 1 / 93).
+CT4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "rpg catalogue clear"
+  - cmd: "rpg catalogue add iron_helmet"
+  - wait: 2
+  - cmd: "catalogue"
+  - wait: 3
+  - click: "Category:"
+  - wait: 2
+  - dump: menu
+  - click_right: "Category:"
+  - wait: 2
+  - dump: menu
+  - close: ""
+
+# CT5: THE DETAIL. A crafted item (the Iron Helmet) shows its recipe; a smithing result (the Netherite Helmet) its three
+# inputs; a loot-only item (the Knell Beam, reached through Category: Magic, four left clicks) shows NOTHING more.
+CT5:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "rpg catalogue clear"
+  - cmd: "rpg catalogue add iron_helmet"
+  - cmd: "rpg catalogue add netherite_helmet"
+  - cmd: "rpg catalogue add knell_beam"
+  - wait: 2
+  - cmd: "catalogue"
+  - wait: 3
+  - click: "Iron Helmet"
+  - wait: 3
+  - dump: menu
+  - click: "Back to the Catalogue"
+  - wait: 3
+  - click: "Netherite Helmet"
+  - wait: 3
+  - dump: menu
+  - click: "Back to the Catalogue"
+  - wait: 3
+  - click: "Category:"
+  - click: "Category:"
+  - click: "Category:"
+  - click: "Category:"
+  - wait: 2
+  - click: "Knell Beam"
+  - wait: 3
+  - dump: menu
+  - close: ""
+
+# CT3: AN ITEM REACHING HIM IS DISCOVERED ONCE. Staged empty and read ("???"); then two Iron Helmets by /rpg give, the
+# shipped path into his inventory; one CATALOGUE DISCOVERED line, via=slot-change, total=1, and none for the second; then
+# the list read again (the entry its preview, Discovered 1 / 93). THE ONE ASK, with that screen open. Ends emptied.
+CT3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "rpg catalogue clear"
+  - wait: 2
+  - cmd: "catalogue"
+  - wait: 3
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: "rpg give iron_helmet"
+  - wait: 3
+  - cmd: "rpg give iron_helmet"
+  - wait: 3
+  - cmd: "rpg catalogue list"
+  - cmd: "catalogue"
+  - wait: 3
+  - dump: menu
+  - ask: "1 3600 Did the Catalogue show ??? for things you have not found, and the real item once you had it?"
+  - close: ""
+  - clear_inventory: ""

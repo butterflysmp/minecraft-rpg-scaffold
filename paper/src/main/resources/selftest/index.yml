@@ -225,3 +225,6 @@ gates:
 # stack #402-#408, with the owed TL1AR. One player online: every two-player rule is OWED. Typed alone. See
 # docs/gates/GATE-parties.md.
   - parties
+# catalogue (2026-12-03, feat/catalogue-gate): the Catalogue (the seat's brief of 2026-12-03), the ONE gate of the stack
+# #411-#416, with the owed SB2R. Typed alone. See docs/gates/GATE-catalogue.md.
+  - catalogue
