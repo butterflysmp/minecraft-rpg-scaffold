@@ -72,7 +72,11 @@ whose line is missing from the report did not happen.
    outlives the server: it learns its reader is gone only when it next writes, and nothing more is appended. In Git
    Bash, stop it with **`kill $(ps -e | awk '$NF=="/usr/bin/tail"{print $1}')`**, then the reading that proves none is
    left, in the report beside the `java` line: **`ps -e | awk '$NF=="/usr/bin/tail"' | wc -l` prints `0`.** A count
-   above 0 is a feeder still holding the file. (It matches every `tail`; nothing else in a boot runs one.)
+   above 0 is a feeder still holding the file. **It matches every `tail`, so the booter first stops any `tail` of his
+   own** (a log monitor he started to watch the boot), names it in the report, and only then takes the count: the
+   count is then of the console feeder alone. *(2026-12-02, `GATE-parties.md`: the count read `2`, and one was CC's
+   own `tail -F`, which the count could not separate from the feeder. Until then this line said nothing else in a boot
+   runs a `tail`.)*
    > **CONTROLLED 2026-11-29, AND THE FIRST DRAFT FAILED IT.** A scratch `tail -n +1 -f` read `1` live and `0` after the
    > kill. The first draft, `pkill -f` and `ps -ef | grep -c '[t]ail -n +1 -f'`, failed twice: Git Bash has no
    > `pkill`, and `ps -ef` shows the shell's own command line, which contains the pattern, so the grep read 3 live and

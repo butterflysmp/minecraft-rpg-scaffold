@@ -40,9 +40,9 @@ fix comes after the report, never instead of it.
 
 ## THE SQUASH SUBJECT IS BUILT INSIDE THE REPO, PRINTED, AND REFUSED WHEN IT SAYS NOTHING (the seat's ruling, 2026-12-02)
 
-**Build the subject with the working directory INSIDE this repo, print it, and STOP on any of three shapes: empty, only
-`(#N)`, or containing `(NOT RUN)`.** A subject given explicitly (because the PR title carries `(NOT RUN)` or is not the
-squash's account) passes through the same check.
+**Build the subject with the working directory INSIDE this repo, print it, and STOP on any of four shapes: empty, only
+`(#N)`, containing `(NOT RUN)`, or containing a drive path.** A subject given explicitly (because the PR title carries
+`(NOT RUN)` or is not the squash's account) passes through the same check.
 
 ```bash
 subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run from the repo root.
@@ -51,6 +51,7 @@ subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run fro
   case "$s" in
     ''|' '*'(#'"$n"')'|'(#'"$n"')') echo "STOP: empty subject for #$n"; return 1 ;;
     *'(NOT RUN)'*) echo "STOP: subject for #$n says (NOT RUN)"; return 1 ;;
+    *'Program Files'*|[A-Za-z]:/*|*' '[A-Za-z]:/*) echo "STOP: subject for #$n carries a drive path"; return 1 ;;
   esac
   [ "$(printf '%s' "$s" | sed 's/ *(#[0-9]*)$//' | tr -d ' ')" = "" ] && { echo "STOP: subject for #$n is only (#N)"; return 1; }
   return 0
@@ -61,8 +62,24 @@ subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run fro
   and `subject_for 400 'Gate rows (NOT RUN) (#400)'` each print `STOP`; `subject_for 396` run from OUTSIDE the repo
   (the #396 shape: the title call fails) prints `SUBJECT #396: [ (#396)]` and `STOP`; a real title passes and prints
   it. **A control whose STOP cases do not print `STOP` is a STOP.** (An explicit `''` is not a case: it falls back to
-  the title.) *Run 2026-12-02 when this was written: all four STOPs printed, the real title passed.*
+  the title.) *Run 2026-12-02 when this was written: all four STOPs printed, the real title passed.* **And the
+  drive-path pair** (added 2026-12-03): `subject_for 406 'C:/Program Files/Git/party and the party lifecycle (#406)'`
+  prints `STOP`, and `subject_for 406 '/party and the party lifecycle (#406)'` passes. The drive-path case matches a
+  letter, a colon and a slash only at the start or after a space, so a URL's `http://` is not a drive path.
 - **The printed `SUBJECT` line goes in the report**, beside the checks line, before `gh pr merge` runs.
+
+### PR TITLES ARE READ FROM THE REMOTE, NEVER FROM MEMORY (owed by `GATE-parties.md`'s notes, 2026-12-02)
+
+- **A PR title that starts with `/` is created with `MSYS_NO_PATHCONV=1`** (`MSYS_NO_PATHCONV=1 gh pr create --title
+  "/party ..."`). Git Bash otherwise rewrites the leading `/` into `C:/Program Files/Git/` before `gh` sees it.
+- **Every PR title is read back from the remote** (`gh pr view <n> --json title --jq .title`) **after the PR is
+  created, and again before its squash.**
+- **A report states a title only as read back from the remote**, never from memory or from the command that set it.
+
+> **WHY, 2026-12-02, #406.** Created from Git Bash with `--title "/party and the party lifecycle"`, it landed on
+> master as `C:/Program Files/Git/party and the party lifecycle (#406)`. The title was reported from memory and never
+> read back, and the subject check of that day had no drive-path case. Master's history was not rewritten; the PR
+> title was corrected on GitHub.
 
 > **WHY, 2026-12-02, THE MERGE OF #394 TO #400 (`GATE-tools.md`'s merge record).** The subject for #396 was built by
 > `gh pr view --json title` run from the scratchpad, which is not a git repo: the call failed, and the subject handed to
