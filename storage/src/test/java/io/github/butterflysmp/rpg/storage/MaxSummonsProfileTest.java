@@ -54,7 +54,7 @@ class MaxSummonsProfileTest {
             Class<?>[] types = m.getParameterTypes();
             for (int i = 0; i < args.length; i++) {
                 Class<?> t = types[i];
-                args[i] = t == int.class ? 3 : t == long.class ? 7L : t == boolean.class ? Boolean.TRUE
+                args[i] = t == int.class ? 3 : t == long.class ? 7L : t == boolean.class ? Boolean.TRUE : t == double.class ? 3.0
                         : t == String.class ? "x"
                         : t == FightReturn.class ? new FightReturn("world", 0, 64, 0, 0f, 0f) : null;
             }
