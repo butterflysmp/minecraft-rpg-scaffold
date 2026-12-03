@@ -123,9 +123,8 @@ class HealthArrivalsTest {
         arrivals.begin(HIM, HealthArrival.Cause.JOIN);
         assertEquals(OptionalDouble.empty(), pass(true));
         assertEquals(0, lines.size());
-        assertEquals(PlayerProfile.fresh(HIM).withSavedHealth(42.0),
-                arrivals.liveFields(HIM).apply(PlayerProfile.fresh(HIM).withSavedHealth(42.0)),
-                "unrestored: the live fields leave the stored value alone");
+        PlayerProfile stored = PlayerProfile.fresh(HIM).withSavedHealth(42.0);   // ONE instance: fresh() stamps the clock
+        assertEquals(stored, arrivals.liveFields(HIM).apply(stored), "unrestored: the live fields leave the stored value alone");
     }
 
     @Test
@@ -230,6 +229,33 @@ class HealthArrivalsTest {
         stats.damage(HIM, 80.0, null, false);
         profiles.saveAllAndClear().join();
         assertEquals(OptionalDouble.of(140.0), repo.saved.get(HIM).savedHealth());
+    }
+
+    /**
+     * THE SAVE'S LINE, so a gate can read what a save wrote against the store's current at that moment: one per save of a
+     * tracked player, by named fields; none for a player in no state.
+     */
+    @Test
+    void everySaveOfATrackedPlayerWritesOneLine() {
+        join(150.0);
+        PlayerProfile any = PlayerProfile.fresh(HIM).withSavedHealth(9.0);
+        arrivals.liveFields(HIM);
+        assertEquals("HEALTH SAVE player=" + HIM + " state=pending current=100.000 writes=kept tick=1000", lines.get(0));
+        pass(true);
+        stats.damage(HIM, 12.5, null, false);
+        tick = 1200;
+        arrivals.liveFields(HIM).apply(any);
+        assertEquals("HEALTH SAVE player=" + HIM + " state=live current=137.500 writes=137.500 tick=1200", lines.get(2));
+        arrivals.hold(HIM, 137.5);
+        arrivals.liveFields(HIM);
+        assertEquals("HEALTH SAVE player=" + HIM + " state=held current=137.500 writes=kept tick=1200", lines.get(3));
+        arrivals.release(HIM);
+        stats.damage(HIM, 500.0, null, false);
+        arrivals.liveFields(HIM);
+        assertEquals("HEALTH SAVE player=" + HIM + " state=live current=0.000 writes=none tick=1200", lines.get(4));
+        arrivals.forget(HIM);
+        arrivals.liveFields(HIM);
+        assertEquals(5, lines.size(), "no line for a player in no state");
     }
 
     /** H4: a mob is never registered here, and a change to anyone without a window is ignored. */

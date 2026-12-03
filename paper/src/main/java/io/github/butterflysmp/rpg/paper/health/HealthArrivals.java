@@ -108,11 +108,29 @@ public final class HealthArrivals {
      * the value is read NOW and the operator holds it.
      */
     public UnaryOperator<PlayerProfile> liveFields(UUID id) {
-        if (states.get(id) != State.LIVE || !stats.tracks(id)) return UnaryOperator.identity();
+        State state = states.get(id);
+        if (state == null) return UnaryOperator.identity();
+        boolean tracked = stats.tracks(id);
+        if (state != State.LIVE || !tracked) {
+            log.accept(saveLine(id, state, tracked ? HealthArrival.fmt(stats.current(id)) : "untracked", "kept"));
+            return UnaryOperator.identity();
+        }
         double now = stats.current(id);
+        log.accept(saveLine(id, state, HealthArrival.fmt(now), now > 0.0 ? HealthArrival.fmt(now) : "none"));
         // At 0 (he quit dead) this stores ABSENT: PlayerProfile.withSavedHealth stores no key for 0, and that one rule is
         // the only one (a second "now > 0" test here was measured redundant by mutation and removed).
         return p -> p.withSavedHealth(now);
+    }
+
+    /**
+     * ONE LINE PER SAVE of a tracked player's profile, by named fields:
+     * {@code HEALTH SAVE player=<uuid> state=<live|pending|held> current=<the store's|untracked> writes=<v|none|kept>
+     * tick=<t>}. {@code kept} means the save carries the cached value unchanged. The uuid, not the name: a save point
+     * holds only the id.
+     */
+    private String saveLine(UUID id, State state, String current, String writes) {
+        return "HEALTH SAVE player=" + id + " state=" + state.name().toLowerCase(java.util.Locale.ROOT)
+                + " current=" + current + " writes=" + writes + " tick=" + tick.getAsLong();
     }
 
     /**

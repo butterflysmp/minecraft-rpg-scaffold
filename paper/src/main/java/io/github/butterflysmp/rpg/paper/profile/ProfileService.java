@@ -58,6 +58,12 @@ public final class ProfileService {
                     + "; their data will not be touched this session", error);
             return null;
         });
+        // H3 (2026-12-03): ONE LINE when the load succeeds, with the health his file held, so a reading can place his
+        // restore after it. On the I/O thread: a log call, no Bukkit, so no tick (the log's own time orders it).
+        loading.thenAccept(profile -> log.info("PROFILE LOADED player=" + playerId + " health="
+                + (profile.savedHealth().isPresent()
+                        ? io.github.butterflysmp.rpg.core.combat.stat.HealthArrival.fmt(profile.savedHealth().getAsDouble())
+                        : "none")));
 
         profiles.put(playerId, loading);
     }

@@ -6,6 +6,7 @@ import io.github.butterflysmp.rpg.storage.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -158,6 +159,32 @@ class ProfileServiceHealthTest {
         service.setSavedHealth(him, OptionalDouble.of(41.0));
         service.onQuit(him);
         assertEquals(OptionalDouble.of(41.0), savedOnDisk());
+    }
+
+    /** A LOAD WRITES ONE LINE with what his file held, so a gate can order the restore after it; a failed load writes none. */
+    @Test
+    void aLoadWritesOneLineWithHisSavedHealth() {
+        List<String> seen = new java.util.ArrayList<>();
+        Logger logger = Logger.getLogger("ProfileServiceHealthLoadLine");   // not a child of setUp's silenced logger
+        logger.setUseParentHandlers(false);
+        logger.setLevel(Level.ALL);
+        logger.addHandler(new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord r) { seen.add(r.getMessage()); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        });
+        ProfileService s = new ProfileService(repo, logger, () -> 1L);
+        UUID a = UUID.fromString("00000000-0000-0000-0000-0000000000d7");
+        UUID b = UUID.fromString("00000000-0000-0000-0000-0000000000d8");
+        repo.saved.put(a, PlayerProfile.fresh(a).withSavedHealth(300.0));
+        s.onJoin(a);
+        s.onJoin(b);
+        assertEquals(List.of("PROFILE LOADED player=" + a + " health=300.000",
+                "PROFILE LOADED player=" + b + " health=none"), seen);
+        repo.pendingLoad = new CompletableFuture<>();
+        s.onJoin(UUID.fromString("00000000-0000-0000-0000-0000000000d9"));
+        repo.pendingLoad.completeExceptionally(new IllegalStateException("newer server"));
+        assertEquals(2, seen.stream().filter(m -> m.startsWith("PROFILE LOADED")).count(), "a failed load: no line");
     }
 
     @Test
