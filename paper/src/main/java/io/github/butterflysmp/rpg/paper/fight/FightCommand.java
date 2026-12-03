@@ -28,15 +28,31 @@ import java.util.function.Function;
  *   <li>{@code mage-die}: the Mage is killed through the store.</li>
  *   <li>{@code probe}: one FIGHTPROBE line, the instrument's reading of the Mage and the crystals.</li>
  *   <li>{@code stop}: the fixture ends; nothing it made remains.</li>
+ *   <li>{@code rift [nodragon] | rift remove}: the Rift (the seat's W4 and ruling (b), 2026-12-03); see {@link RiftOps}.</li>
  * </ul>
  */
 public final class FightCommand {
 
     private FightCommand() {}
 
-    public static LiteralCommandNode<CommandSourceStack> build(FightFixtures fixtures, boolean devServer) {
+    /**
+     * THE RIFT'S DEV COMMAND (the seat's W4 and its ruling (b), 2026-12-03): {@code rift} opens a Rift for the caller (with
+     * the dragon; {@code rift nodragon} without), starting NO instance and sending nobody anywhere; {@code rift remove}
+     * removes it. Bound by the waypoints, so this package does not know them.
+     */
+    public interface RiftOps {
+        String open(Player caller, boolean withDragon);
+
+        String remove(Player caller);
+    }
+
+    public static LiteralCommandNode<CommandSourceStack> build(FightFixtures fixtures, RiftOps rifts, boolean devServer) {
         return Commands.literal("fight")
                 .requires(source -> source.getSender().hasPermission(Permissions.DEV))
+                .then(Commands.literal("rift").executes(ctx -> reply(ctx, devServer, p -> rifts.open(p, true)))
+                        .then(Commands.literal("nodragon").executes(ctx -> reply(ctx, devServer,
+                                p -> rifts.open(p, false))))
+                        .then(Commands.literal("remove").executes(ctx -> reply(ctx, devServer, rifts::remove))))
                 .then(Commands.literal("start").executes(ctx -> reply(ctx, devServer,
                         p -> fixtures.start(p, ctx.getSource().getLocation()))))
                 .then(Commands.literal("probe").executes(ctx -> reply(ctx, devServer, p -> fixtures.probe())))

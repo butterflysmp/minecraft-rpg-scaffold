@@ -137,30 +137,105 @@ public final class FightFixtures {
      * they were predicted against. Joining a fight that already runs ignores it.
      */
     public String enter(Player p, boolean withDragon) {
+        // THE RIFT'S RULING (the seat's (b), 2026-12-03). READ, this class: with a Rift open and no instance yet, enter
+        // would START an arena the Rift is not bound to, which the Rift's first traveller would then join through
+        // runningArena(); with its instance running, enter would join it and spend none of its uses. Both collide.
+        if (riftOpen.getAsBoolean()) return RIFT_OPEN;
+        return enterPath(p, withDragon, NO_ONE);
+    }
+
+    /** The command's refusal while a Rift is open (the seat's ruling (b)); SEAT PLACEHOLDER wording. */
+    static final String RIFT_OPEN = "A Rift is open: enter through it (Rifts and Pylons), or remove it with"
+            + " /rpg fight rift remove.";
+
+    /** What enter's path did, for the Rift's door: told exactly once, now or after the END world's check. */
+    public sealed interface Entry {
+        /** He is inside {@code instance}, whose way in is {@code at}. */
+        record Entered(UUID instance, Location at) implements Entry {}
+
+        /** He was not taken in, and {@code line} says why. */
+        record Refused(String line) implements Entry {}
+    }
+
+    private static final java.util.function.Consumer<Entry> NO_ONE = e -> { };
+
+    /** Whether a Rift exists; bound by the waypoints at enable (none until then). */
+    private java.util.function.BooleanSupplier riftOpen = () -> false;
+
+    /** Told with each fight's id when it ends by any route, before its arena's people are moved. */
+    private java.util.function.Consumer<UUID> ended = id -> { };
+
+    public void bindRiftOpen(java.util.function.BooleanSupplier open) {
+        this.riftOpen = open;
+    }
+
+    public void bindEnded(java.util.function.Consumer<UUID> listener) {
+        this.ended = listener;
+    }
+
+    /** The ruling's "one Rift at a time": an arena fight running, or a world being prepared for one. */
+    public boolean arenaBusy() {
+        return runningArena() != null || preparing != null;
+    }
+
+    /** Whether the fight file is loaded (a Rift into a fight that cannot start is refused at its opening). */
+    public boolean loaded() {
+        return fight.get().isPresent();
+    }
+
+    /**
+     * THE RIFT'S DOOR (the seat's ruling (b)): {@code enter}'s own path, every line it says told to him as the command
+     * tells them, and {@code done} told once with what came of it. The first traveller starts the instance (the END
+     * world's 4-tick check included) and is its first entrant; every later one joins it. A refusal moves nobody.
+     */
+    public void enterByRift(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
+        boolean[] pending = {true};
+        String line = enterPath(p, withDragon, e -> {
+            // A refusal AFTER this call returned (the END world's check) has nobody else to tell him; an arrival then
+            // is told by finishEndStart, as the command's is.
+            if (!pending[0] && e instanceof Entry.Refused r && p.isOnline()) tell(p, r.line());
+            done.accept(e);
+        });
+        pending[0] = false;
+        tell(p, line);
+    }
+
+    private static void tell(Player p, String line) {
+        p.sendMessage(net.kyori.adventure.text.Component.text(line, net.kyori.adventure.text.format.NamedTextColor.GRAY));
+    }
+
+    /** {@code enter}'s path, unchanged, with {@code done} told of each final outcome. Returns the line to say now. */
+    private String enterPath(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
         Optional<FightContent> content = fight.get();
-        if (content.isEmpty()) return "No fight '" + FIGHT_ID + "' is loaded (see the startup log).";
-        if (FightWorlds.isFightWorld(p.getWorld())) return "You are already in a fight world.";
+        if (content.isEmpty()) return refused(done, "No fight '" + FIGHT_ID + "' is loaded (see the startup log).");
+        if (FightWorlds.isFightWorld(p.getWorld())) return refused(done, "You are already in a fight world.");
         if (profiles.profile(p.getUniqueId()).isEmpty()) {
-            return "Your profile is not loaded yet, so your way back cannot be saved; try again in a moment.";
+            return refused(done, "Your profile is not loaded yet, so your way back cannot be saved; try again in a moment.");
         }
         FightContent f = content.get();
         ArenaFight a = runningArena();
         if (a == null) {
-            if (preparing != null) return "The fight's world is being prepared; try again in a moment.";
+            if (preparing != null) return refused(done, "The fight's world is being prepared; try again in a moment.");
             World w = worlds.create(f.arena());
-            if (w == null) return "The fight's world could not be created (see the log).";
+            if (w == null) return refused(done, "The fight's world could not be created (see the log).");
             if (w.getEnvironment() == World.Environment.THE_END) {
                 // F9c: an END world is checked before anything is built in it or anyone enters it (section 3 c).
                 preparing = w;
                 UUID who = p.getUniqueId();
-                adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon), END_CHECK_DELAY_TICKS);
+                adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, done),
+                        END_CHECK_DELAY_TICKS);
                 return "Preparing an End world for the fight; you enter once vanilla's dragon fight is checked inert.";
             }
             a = startArena(p, f, w, withDragon);
         } else {
             a.site().addEntrant(p.getUniqueId());
         }
-        return join(p, a, f);
+        return join(p, a, f, done);
+    }
+
+    private static String refused(java.util.function.Consumer<Entry> done, String line) {
+        done.accept(new Entry.Refused(line));
+        return line;
     }
 
     /** F9c: ticks between an END world's creation and its self-check (READ: its fight ticks from the first tick). */
@@ -174,7 +249,8 @@ public final class FightFixtures {
      * enters. NOT inert: a loud line, that world ended through the normal unload-and-delete, and a NORMAL world made
      * instead, so a fight never runs beside vanilla's. Gone or already fighting meanwhile: the world is ended unused.
      */
-    private void finishEndStart(UUID who, FightContent f, World w, boolean withDragon) {
+    private void finishEndStart(UUID who, FightContent f, World w, boolean withDragon,
+                                java.util.function.Consumer<Entry> done) {
         preparing = null;
         io.github.butterflysmp.rpg.core.fight.EndFightCheck.Reading r = worlds.endSelfCheck(w, f.arena().shape());
         String line = io.github.butterflysmp.rpg.core.fight.EndFightCheck.line(w.getName(), r);
@@ -186,17 +262,22 @@ public final class FightFixtures {
                     + " instead, so the fight never runs beside vanilla's");
             worlds.unloadAndDeleteNow(w, FightWorlds.folderOf(w));
             use = worlds.create(f.arena(), FightContent.Environment.NORMAL);
-            if (use == null) return;
+            if (use == null) {
+                // SEAT PLACEHOLDER wording: said only through a Rift's door (the command path's done tells no one).
+                done.accept(new Entry.Refused("The fight's world could not be created (see the log)."));
+                return;
+            }
         }
         Player p = Bukkit.getPlayer(who);
         if (p == null || !p.isOnline() || runningArena() != null || FightWorlds.isFightWorld(p.getWorld())) {
             adapters.log().info("FIGHTWORLD prepared but unused name=" + use.getName()
                     + " (the player left or a fight began meanwhile)");
             worlds.unloadAndDeleteNow(use, FightWorlds.folderOf(use));
+            done.accept(new Entry.Refused("The fight's world was prepared but could not be used; try again."));
             return;
         }
         ArenaFight a = startArena(p, f, use, withDragon);
-        p.sendMessage(net.kyori.adventure.text.Component.text(join(p, a, f),
+        p.sendMessage(net.kyori.adventure.text.Component.text(join(p, a, f, done),
                 net.kyori.adventure.text.format.NamedTextColor.GRAY));
     }
 
@@ -253,20 +334,21 @@ public final class FightFixtures {
     }
 
     /** Saves his way back and sends him in. */
-    private String join(Player p, ArenaFight a, FightContent f) {
+    private String join(Player p, ArenaFight a, FightContent f, java.util.function.Consumer<Entry> done) {
         Location from = p.getLocation();
         // F9d d: the mode he entered in travels with his way back.
         FightReturn back = new FightReturn(from.getWorld().getName(), from.getX(), from.getY(), from.getZ(),
                 from.getYaw(), from.getPitch(), p.getGameMode().name());
         if (!profiles.setFightReturn(p.getUniqueId(), back)) {
             a.site().removeEntrant(p.getUniqueId());
-            return "Your way back could not be saved; not entering.";
+            return refused(done, "Your way back could not be saved; not entering.");
         }
         Location entry = new Location(a.world(), a.site().centre().getX() + f.arena().entryDxBlocks(),
                 a.site().centre().getY(), a.site().centre().getZ() + f.arena().entryDzBlocks());
         p.teleportAsync(entry);
         adapters.log().info(String.format(Locale.ROOT, "FIGHTWORLD entered player=%s world=%s return=%s mode=%s",
                 p.getName(), a.world().getName(), where(back), back.entryMode()));
+        done.accept(new Entry.Entered(a.fight().id(), entry.clone()));
         return "Entered the fight in " + a.world().getName() + ".";
     }
 
@@ -493,6 +575,9 @@ public final class FightFixtures {
 
     /** A fight ended by any route: it is no longer held, and an arena's people go home and its world goes. */
     private void forget(FightInstance ended) {
+        // THE RIFT'S RULING: its instance ending, by ANY route, takes its Rift (told before anyone is moved or the world
+        // unloads, so the Rift's marker is removed from a world that is still loaded).
+        this.ended.accept(ended.id());
         fights.remove(ended.id());
         if (current == ended) current = null;
         ArenaFight a = arenas.remove(ended.id());

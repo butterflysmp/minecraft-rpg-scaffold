@@ -93,10 +93,11 @@ class FightEndSourceTest {
         int normal = f.indexOf("use = worlds.create(f.arena(), FightContent.Environment.NORMAL);");
         int start = f.indexOf("startArena(p, f, use, withDragon);");
         assertTrue(check > 0 && inert > check && end > inert && normal > end && start > normal, f);
-        String e = body(code("fight/FightFixtures.java"), "public String enter(Player p, boolean withDragon)");
+        // (2026-12-03: enter's path is enterPath, shared with the Rift's door; it carries the door's done.)
+        String e = body(code("fight/FightFixtures.java"), "private String enterPath(Player p, boolean withDragon,");
         assertTrue(e.contains("if (w.getEnvironment() == World.Environment.THE_END) {")
-                && e.contains("adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon),"
-                + " END_CHECK_DELAY_TICKS);"), "an END world is checked before anything is built: " + e);
+                && e.contains("adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, done),")
+                && e.contains("END_CHECK_DELAY_TICKS);"), "an END world is checked before anything is built: " + e);
     }
 
     /** A crystal's fire in a fight world is cancelled; outside one it is not ours to touch. */

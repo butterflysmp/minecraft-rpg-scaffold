@@ -954,6 +954,17 @@ public final class RpgPlugin extends JavaPlugin {
             fightFixtures.onHealthChange(change);
             waypoints.onHealthChange(change);
         });
+        // THE RIFT (the seat's ruling (b)): its traveller goes in by enter's own path; /rpg fight enter is refused while one
+        // is open; its instance's end, by any route, takes it.
+        waypoints.bindRiftDoor((p, withDragon, done) -> fightFixtures.enterByRift(p, withDragon, e -> done.accept(
+                switch (e) {
+                    case io.github.butterflysmp.rpg.paper.fight.FightFixtures.Entry.Entered x ->
+                            new io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Arrival.Entered(x.instance(), x.at());
+                    case io.github.butterflysmp.rpg.paper.fight.FightFixtures.Entry.Refused r ->
+                            new io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Arrival.Refused(r.line());
+                })));
+        fightFixtures.bindRiftOpen(() -> waypoints.book().rift().isPresent());
+        fightFixtures.bindEnded(waypoints::instanceEnded);
         selfTest.bindAttackNames(fightFixtures::attackNameFor); // F9b: a HURT from a fight's dragon names its attack
         // THE ORPHAN SWEEP (step F8b): a fight world a crash left behind is deleted, if and only if it passes all four
         // of FightFolders' tests; every refusal is logged and the folder left alone. It must never stop the enable.
@@ -1106,7 +1117,16 @@ public final class RpgPlugin extends JavaPlugin {
             // /rpg loot roll|odds (PLAN-loot.md, the wiring order's first step): dev only, and it gives nothing.
             rpg.addChild(io.github.butterflysmp.rpg.paper.command.LootDevCommand.build(() -> this.loot, getLogger(),
                     devServer));
-            rpg.addChild(io.github.butterflysmp.rpg.paper.fight.FightCommand.build(fightFixtures, devServer)); // /rpg fight
+            rpg.addChild(io.github.butterflysmp.rpg.paper.fight.FightCommand.build(fightFixtures,
+                    new io.github.butterflysmp.rpg.paper.fight.FightCommand.RiftOps() {
+                        @Override public String open(org.bukkit.entity.Player caller, boolean withDragon) {
+                            return waypoints.openRift(caller, withDragon, fightFixtures.arenaBusy(), fightFixtures.loaded());
+                        }
+
+                        @Override public String remove(org.bukkit.entity.Player caller) {
+                            return waypoints.removeRift(caller);
+                        }
+                    }, devServer)); // /rpg fight, with W4's rift
             // /rpg waypoint (W7): staging, dev only.
             rpg.addChild(io.github.butterflysmp.rpg.paper.waypoint.WaypointDevCommand.build(waypoints, resources, devServer));
             event.registrar().register(rpg, "RPG commands");
