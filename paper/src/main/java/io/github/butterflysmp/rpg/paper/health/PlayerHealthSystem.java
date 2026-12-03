@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.ability.ResourceCost;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
 import io.github.butterflysmp.rpg.core.combat.ManaTransition;
 import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
+import io.github.butterflysmp.rpg.core.combat.stat.HealthArrival;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthChange;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthListener;
 import io.github.butterflysmp.rpg.core.progression.LevelBonus;
@@ -155,6 +156,42 @@ public final class PlayerHealthSystem implements HealthListener {
         this.souls = souls;
     }
 
+    /** Login health (H1, H3, 2026-12-03): the seventh late bind, for the other six's reason (built after this system). */
+    private volatile HealthArrivals arrivals;
+
+    public void bindArrivals(HealthArrivals arrivals) {
+        this.arrivals = arrivals;
+    }
+
+    /** The arrivals, for the selftest's hold and release (H6). Empty until bound. */
+    public java.util.Optional<HealthArrivals> arrivals() {
+        return java.util.Optional.ofNullable(arrivals);
+    }
+
+    /**
+     * H3: were his profile, his accessories and his build all LOADED? Read at the START of a pass, so a restore that
+     * follows it has every source of his max behind it: the profile (his level), the accessories, and the build (a
+     * fragment such as {@code fragment_vigor} grants max health, and a still-loading build reads as the pool default).
+     * A store that failed to load is not loaded: nothing is restored that session.
+     */
+    private boolean arrivalInputsLoaded(UUID id) {
+        return profiles != null && profiles.profile(id).isPresent()
+                && accessories != null && accessories.service().accessories(id).isPresent()
+                && stones != null && stones.builds().build(id).isPresent();
+    }
+
+    /**
+     * H3: the hearts rendered from the restore's result, on his own thread (the loop's), and ONE line reading back what
+     * the vanilla bar now holds: {@code HEALTH ARRIVAL RENDER player= current= max= vanillaHealth= vanillaMax= tick=}.
+     */
+    private void renderArrival(Player player) {
+        UUID id = player.getUniqueId();
+        renderer.render(new EntityHeartBar(player), stats.current(id), stats.max(id));
+        org.bukkit.attribute.AttributeInstance vanillaMax = player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+        log.info(HealthArrival.renderLine(player.getName(), stats.current(id), stats.max(id), player.getHealth(),
+                vanillaMax == null ? Double.NaN : vanillaMax.getValue(), Bukkit.getCurrentTick()));
+    }
+
     /** The souls service, for the quit hook, the dev command and the selftest snapshot. Empty until bound. */
     public java.util.Optional<io.github.butterflysmp.rpg.paper.souls.SoulsService> souls() {
         return java.util.Optional.ofNullable(souls);
@@ -241,6 +278,9 @@ public final class PlayerHealthSystem implements HealthListener {
     @Override
     public void onChange(HealthChange change) {
         if (!change.targetIsPlayer()) return;
+        // H3: his window, if one is open, sees every change -- the killing one included -- before anything else here.
+        HealthArrivals open = arrivals;
+        if (open != null) open.observe(change);
         Player player = Bukkit.getPlayer(change.target());
         if (player == null) return;
         if (change.reachedZero()) {
@@ -254,33 +294,47 @@ public final class PlayerHealthSystem implements HealthListener {
     /**
      * Register the player at base 100 full, render once (resetting a vanilla bar left stale from a
      * previous session), and start the reconcile loop that tracks their equipped +HP items.
+     *
+     * <p><b>THE 100 IS NOT WHAT HE KEEPS</b> (H1 to H3, 2026-12-03; BEN: "B, what you log out with"). His max is not
+     * known here: his level, accessories and build load on their own clocks. So his arrival window opens now, and the
+     * first reconcile pass that has all three behind it restores what he logged out with
+     * ({@link HealthArrivals#afterPass}).
      */
     public void onJoin(Player player) {
         UUID id = player.getUniqueId();
         stats.register(id, CombatantStats.DEFAULT_PLAYER_BASE, true);
+        if (arrivals != null) arrivals.begin(id, io.github.butterflysmp.rpg.core.combat.stat.HealthArrival.Cause.JOIN);
         scheduler.onEntity(player, () ->
                 renderer.render(new EntityHeartBar(player), stats.current(id), stats.max(id)));
         startReconcileLoop(player);
     }
 
-    /** Drop the player's health state on logout, so no modifier or entry leaks across sessions. */
+    /**
+     * Drop the player's health state on logout, so no modifier or entry leaks across sessions. AFTER
+     * {@code ProfileService.onQuit}, which has already captured his live health for the save (H1).
+     */
     public void onQuit(UUID id) {
+        if (arrivals != null) arrivals.forget(id);
         stats.clear(id);
         if (tomePulses != null) tomePulses.onQuit(id);   // H4: his pulse clock stops on quit
         if (armorStrikes != null) armorStrikes.onQuit(id);   // A4: a join starts the strike on cooldown; his hits go
     }
 
     /**
-     * Respawn after a custom-HP death: reset to full base and RESTART the reconcile loop. Mirrors
+     * Respawn after a custom-HP death: register at base and RESTART the reconcile loop. Mirrors
      * {@link #onJoin}. The reset is owned here because onQuit does not run on death -- custom HP sat at 0
      * through the death screen. The loop restart is the load-bearing part: it self-cancelled on the death
      * screen (EntityTaskTarget is inactive while dead), so without this a respawned player would never
-     * track gear +HP again. Equipment headroom re-applies on the loop's next tick (the bar may show full
-     * base for a tick, then dip as gear reconciles). Profile is NOT reloaded -- it persists across death.
+     * track gear +HP again. Profile is NOT reloaded -- it persists across death.
+     *
+     * <p><b>A RESPAWN IS AT FULL: HIS MAX, NOT 100</b> (H3, 2026-12-03; the seat's assumption, which Ben did not
+     * object to). The register's 100 is a placeholder: the window opens here and the loop's first pass restores him to
+     * his max ({@link HealthArrivals#afterPass}, cause respawn). Until that pass the bar shows 100 of 100.
      */
     public void onRespawn(Player player) {
         UUID id = player.getUniqueId();
         stats.register(id, CombatantStats.DEFAULT_PLAYER_BASE, true);
+        if (arrivals != null) arrivals.begin(id, io.github.butterflysmp.rpg.core.combat.stat.HealthArrival.Cause.RESPAWN);
         if (armorStrikes != null) armorStrikes.forget(id);   // A4: a respawn starts the strike on cooldown
         scheduler.onEntity(player, () ->
                 renderer.render(new EntityHeartBar(player), stats.current(id), stats.max(id)));
@@ -331,6 +385,8 @@ public final class PlayerHealthSystem implements HealthListener {
             // that stat's one reconcile -- the rule the two paragraphs above state, applied to a third
             // source. AccessoryContributions.merged is a named two-argument merge for the reason the
             // quiver-size note below records: an inline putAll here was once deleted and nothing reddened.
+            // H3: read FIRST, before any source of his max is read, so "loaded" can only understate what this pass used.
+            boolean arrivalInputsLoaded = arrivalInputsLoaded(id);
             AccessoryContributions fromAccessories = accessoryContributions(id);
             // THE HEALING PULSE (the seat's H3): its clock starts and stops on THIS reading's active behaviours, never a
             // second reading of the slot. Null until bound, which is the same "nothing active" an unloaded store gives.
@@ -541,6 +597,12 @@ public final class PlayerHealthSystem implements HealthListener {
                     fromAccessories.sources(AccessoryStat.DEFENSE), fromFragments.sources(AccessoryStat.DEFENSE),
                     fromLevel.sources(AccessoryStat.DEFENSE)));
             ArmorBarOverride.apply(player, keys, stats.defenseValue(id), worn.nativeArmor());
+
+            // H3, LAST: every stat of this pass has converged, his max among them. Once per join and once per respawn.
+            HealthArrivals arriving = arrivals;
+            if (arriving != null && arriving.afterPass(id, player.getName(), arrivalInputsLoaded).isPresent()) {
+                renderArrival(player);
+            }
             return true;
         }, () -> { });
     }

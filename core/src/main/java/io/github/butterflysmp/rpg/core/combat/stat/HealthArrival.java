@@ -62,6 +62,17 @@ public final class HealthArrival {
                 + " max=" + fmt(max) + " net=" + fmt(net) + " result=" + fmt(result) + " tick=" + tick;
     }
 
+    /**
+     * The line that reads back the hearts the restore rendered, by named fields:
+     * {@code HEALTH ARRIVAL RENDER player=<name> current=<c> max=<m> vanillaHealth=<h> vanillaMax=<vm> tick=<t>}. The
+     * vanilla pair is READ off the player after the render, never computed here.
+     */
+    public static String renderLine(String player, double current, double max, double vanillaHealth, double vanillaMax,
+                                    long tick) {
+        return "HEALTH ARRIVAL RENDER player=" + player + " current=" + fmt(current) + " max=" + fmt(max)
+                + " vanillaHealth=" + fmt(vanillaHealth) + " vanillaMax=" + fmt(vanillaMax) + " tick=" + tick;
+    }
+
     public static String fmt(double v) {
         return String.format(Locale.ROOT, "%.3f", v);
     }

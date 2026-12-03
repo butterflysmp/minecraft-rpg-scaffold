@@ -1024,7 +1024,8 @@ public final class RpgListeners implements Listener {
                         adapters.stones().refreshLore(joining, profiles.profile(joining.getUniqueId()));
                     }
                 }));
-        // Register custom health at base 100, render the heart bar, and start the equip reconcile loop.
+        // Register custom health at base 100, render the heart bar, and start the equip reconcile loop, whose first pass
+        // with his profile, accessories and build loaded restores the health he logged out with (H3, 2026-12-03).
         healthSystem.onJoin(event.getPlayer());
         // Start this viewer's per-viewer mob-nameplate LOS loop.
         nameplates.onViewerJoin(event.getPlayer());
@@ -3124,7 +3125,7 @@ public final class RpgListeners implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         // A death inside a fight's world: he respawns at his return location (step F8b).
         fights.onPlayerRespawn(event);
-        healthSystem.onRespawn(event.getPlayer());     // reset to base 100, render, restart the reconcile loop
+        healthSystem.onRespawn(event.getPlayer());     // register at base, render, restart the loop: its first pass fills him to his max (H3)
         // The join note's mechanism, arriving through the other door: ServerPlayer.restoreFrom never
         // mentions ItemCooldowns, so respawning also drops the overlay while the item's deadline runs
         // on. Re-derived rather than remembered.

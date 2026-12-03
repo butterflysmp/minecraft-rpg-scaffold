@@ -75,6 +75,11 @@ final class SelfTestRun {
     void start(String what) {
         snapshot = SelfTestSnapshot.take(player, service.profiles(), service.resources(), service.nameplates(),
                 service.stats(), service.adapters(), service.souls());
+        // H6 (2026-12-03): his SAVED health is held at the value just captured, so no row's wound reaches his profile file
+        // (a write-through mid-run, a stop, a quit) before the run's delayed health write; released by that write.
+        if (!Double.isNaN(snapshot.health())) {
+            service.arrivals().ifPresent(a -> a.hold(player.getUniqueId(), snapshot.health()));
+        }
         long rows = queue.stream().filter(s -> !s.row().equals(Scenario.SETUP)).count();
         service.log("SELFTEST RUN START " + what + " rows=" + rows + " selftest=" + service.build()
                 + " player=" + player.getUniqueId() + (snapshot.profileLoaded() ? "" : " PROFILE-NOT-LOADED"));
@@ -790,7 +795,8 @@ final class SelfTestRun {
         io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, service.adapters().keys());
         // HIS HEALTH, last and later (2026-11-22, the seat's brief, PR 1): after the XP restore above has had two
         // reconcile passes to raise his max. Logged as "SELFTEST RUN HEALTH ...", after the RESTORED line.
-        snapshot.restoreHealthLater(player, service.stats(), scheduler, line -> service.log("SELFTEST RUN " + line));
+        snapshot.restoreHealthLater(player, service.stats(), scheduler, line -> service.log("SELFTEST RUN " + line),
+                () -> service.arrivals().ifPresent(a -> a.release(player.getUniqueId())));   // H6: live again
         // The drag's per-tick instrument is a scenario step's, never the server's: off at every run's end (it starts off).
         service.dragTrace().set(false);
         restored += " drag_tick=" + service.dragTrace().on();

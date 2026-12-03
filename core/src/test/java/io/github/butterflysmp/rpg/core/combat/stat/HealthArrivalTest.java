@@ -149,4 +149,10 @@ class HealthArrivalTest {
         assertEquals("HEALTH ARRIVAL player=Ben cause=respawn target=full max=237.500 net=-12.250 result=225.250 tick=9",
                 HealthArrival.line("Ben", HealthArrival.Cause.RESPAWN, FULL, 237.5, -12.25, 225.25, 9L));
     }
+
+    @Test
+    void theRenderLineCarriesEveryNamedField() {
+        assertEquals("HEALTH ARRIVAL RENDER player=Ben current=150.000 max=200.000 vanillaHealth=15.000 vanillaMax=20.000 tick=812",
+                HealthArrival.renderLine("Ben", 150.0, 200.0, 15.0, 20.0, 812L));
+    }
 }
