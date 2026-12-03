@@ -504,3 +504,26 @@ snapshot clause, and step 10: `XpTotal` and the discoveries file EQUAL).
    this note, its source the executed test.**
 3. **Ben's answer opens "confusing wording".** His answer is yes on both halves. The question's wording was CC's (the
    brief's words); it is Ben's to rule whether it is asked differently next time.
+
+
+## DATED NOTES AFTER THE SEAT'S RULING ON THE BOOT OF `8f8b2720`, 2026-12-03 (appended; nothing above is edited)
+
+### RULING 2: THE NAMES' WRAPPER, A WRONG PREDICTION, CLOSED BY THIS NOTE
+
+**What was predicted:** every SLOT and DRIVE name in its own colour alone, upright: e.g. `name="Category: All" [green]`,
+`"Close" [red]`, `"Catalogue" [green]`, `"Knell Beam" [dark_purple]`, `"Iron Helmet" [white]`, `"???" [gray]`.
+**What was read:** each with the item's wrapper first, a colour and `italic`: `"Category: All" [white, green] italic`, `"Close"
+[light_purple, red] italic`, `"Catalogue" [light_purple, green] italic`, `"Knell Beam" [yellow, dark_purple] italic`, `"Iron
+Helmet" [white] italic`, `"???" [white, gray] italic`; the text and the name's own colour (the last) as predicted, every lore
+line and every REPLY exactly as predicted. **The source that shows the game right, EXECUTED:**
+`MintedNamesAreNotSlantedTest.theInstrumentReportsTheWrappersItalic_notWhatIsDrawn` (the instrument prints
+`SelfTestLines.styled(item.effectiveName())`, and `effectiveName()` wraps a custom name in the item's rarity colour and
+italic; the child the client draws says upright itself). **The seat's ruling 2: a wrong prediction, the game right; no new
+row.** A name predicted in a later gate is predicted in the instrument's form.
+
+### A CORRECTION TO *WHAT IT FOUND* 1, FOUND WHILE FIXING IT
+
+The readings said the throw was "at line 234, the armour array". **Line 234 is `List.of(inv.getContents())`**, the inventory's
+own contents (line 233 is the method's signature); `Catalogue.java` was unchanged between `8f8b2720` and this fix. The
+mechanism is as stated: `CraftInventory.asCraftMirror` turns every empty slot into `null` (READ, the 26.1.2 jar), in
+`getContents` and `getArmorContents` alike, and `List.of` refuses a null. The ruling (a behaviour failure) is unchanged.
