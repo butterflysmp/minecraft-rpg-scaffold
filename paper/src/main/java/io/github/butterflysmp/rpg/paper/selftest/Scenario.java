@@ -114,6 +114,12 @@ public record Scenario(String gate, String row, List<Step> steps) {
         /** The same, on the first slot of this material. */
         CLICK_MATERIAL,
         /**
+         * {@link #CLICK} with a RIGHT click ({@code InventoryClickEvent RIGHT PICKUP_HALF}), on the one slot whose name starts
+         * with the label (ambiguity refused, as {@code click:}'s). Added 2026-12-03 (the Catalogue): a filter button's
+         * right click is "previous", and only a right click reads it.
+         */
+        CLICK_RIGHT,
+        /**
          * {@code "<top|bottom> <weapon id>"}: a synthetic {@code InventoryClickEvent SHIFT_LEFT MOVE_TO_OTHER_INVENTORY}
          * on the first slot of that half of the open view holding that weapon. {@code MenuRouting} PERFORMS a shift-move
          * itself ({@code shiftMove}: clear the source, write the destination), so this moves the item for real, on the

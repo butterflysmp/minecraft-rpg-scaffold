@@ -133,6 +133,11 @@ final class SelfTestSnapshot {
      */
     private final int vanillaLevel;
     private final float vanillaProgress;
+    /** His vanilla XpTotal (OWED by GATE-parties' notes: the restore put back level and bar only, and left it +36). */
+    private final int vanillaTotal;
+    /** K5 (the Catalogue, 2026-12-03): his discovered ids at capture; empty when his file was not loaded then. */
+    private final java.util.Optional<java.util.List<String>> discoveries;
+    private final java.util.Optional<io.github.butterflysmp.rpg.paper.catalogue.Catalogue> catalogue;
     private final String classId;
     private final String elementId;
     /** H15 (the seat, 2026-11-26): his four accessory slots, exactly; and the store they are read from and written to. */
@@ -172,6 +177,10 @@ final class SelfTestSnapshot {
         this.health = stats.tracks(id) ? stats.current(id) : Double.NaN;
         this.vanillaLevel = p.getLevel();
         this.vanillaProgress = p.getExp();
+        this.vanillaTotal = p.getTotalExperience();
+        this.catalogue = adapters.catalogue().get();
+        this.discoveries = catalogue.flatMap(c -> c.discoveries().discoveries(p.getUniqueId()))
+                .map(io.github.butterflysmp.rpg.storage.PlayerDiscoveries::ids);
         PlayerProfile profile = profiles.profile(id).orElse(null);
         this.lifetimeXp = profile == null ? -1 : profile.lifetimeXp();
         this.classId = profile == null ? null : profile.archetypeId();
@@ -289,6 +298,7 @@ final class SelfTestSnapshot {
     /** W1: the CAPTURED line's fields, {@code armour=<n> offhand=<0|1>}. */
     String capturedFields() {
         return worn.fields() + " class=" + classId + " accessories=" + accessorySlots.fields(accessoryPort, accessoryName)
+                + " discoveries=" + SelfTestDiscoveries.field(discoveries) + " vanilla_total=" + vanillaTotal
                 + " builds=" + builds.fields() + " souls=" + soulsField(souls)
                 + " time=" + time + " weather=" + weatherField(storm, thundering);
     }
@@ -471,6 +481,17 @@ final class SelfTestSnapshot {
         // The vanilla wallet, written back as the table writes it (setLevel then setExp), never through giveExp.
         p.setLevel(vanillaLevel);
         p.setExp(vanillaProgress);
+        // And his XpTotal, LAST (READ, the 26.1.2 jar: CraftPlayer.setTotalExperience writes ServerPlayer.totalExperience
+        // and nothing else, so it moves neither the level nor the bar written above). Read back onto the line.
+        p.setTotalExperience(vanillaTotal);
+        String totalLine = SelfTestDiscoveries.totalField(vanillaTotal, p.getTotalExperience());
+        // K5: his discoveries, whole, through the service; then READ BACK. After the inventory, so any slot change the
+        // restored contents cause is already queued behind this write and discovers only what he held at capture.
+        boolean discoveriesWritten = discoveries.isPresent() && catalogue.isPresent()
+                && catalogue.get().discoveries().replace(id, discoveries.get(), ok -> { });
+        java.util.Optional<String> discoveriesNot = SelfTestDiscoveries.notRestored(discoveries, discoveriesWritten,
+                catalogue.flatMap(c -> c.discoveries().discoveries(id))
+                        .map(io.github.butterflysmp.rpg.storage.PlayerDiscoveries::ids));
         boolean cell = classId == null || profiles.setCell(id, classId, elementId);
         boolean summons = maxSummonsBase.writes() && profiles.setMaxSummonsBase(id, maxSummonsBase.base());
         // H15: his accessory slots, whole, through the service; then READ BACK. After the cell, so his class is his own again.
@@ -513,6 +534,9 @@ final class SelfTestSnapshot {
                 + " max_summons_base=" + (summons ? String.valueOf(maxSummonsBase.base()) : "NOT-RESTORED")
                 + " saturation=" + String.format(java.util.Locale.ROOT, "%.1f", saturation)
                 + " souls=" + (soulsBack ? soulsField(souls) : "NOT-RESTORED")
+                + " " + totalLine
+                + " discoveries=" + SelfTestDiscoveries.field(discoveries)
+                + discoveriesNot.map(why -> " NOT-RESTORED=discoveries(" + why + ")").orElse("")
                 + accessoriesLine
                 + " " + wornLine;
     }

@@ -231,6 +231,18 @@ public final class RpgCommand {
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(ctx -> soulsSet(ctx, souls,
                                                 IntegerArgumentType.getInteger(ctx, "amount"))))))
+                // THE CATALOGUE'S STAGING (the seat's brief K5, 2026-12-03): list, clear and add the executor's discoveries,
+                // for a gate. DEV SERVERS ONLY and op, as souls and mining are: clear wipes a player's progress.
+                .then(Commands.literal("catalogue")
+                        .requires(source -> MiningDevCommand.permitted(source.getSender().hasPermission(Permissions.DEV), devServer))
+                        .then(Commands.literal("list")
+                                .executes(ctx -> io.github.butterflysmp.rpg.paper.catalogue.CatalogueDevCommand.list(ctx, adapters)))
+                        .then(Commands.literal("clear")
+                                .executes(ctx -> io.github.butterflysmp.rpg.paper.catalogue.CatalogueDevCommand.clear(ctx, adapters)))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("id", StringArgumentType.word())
+                                        .executes(ctx -> io.github.butterflysmp.rpg.paper.catalogue.CatalogueDevCommand.add(ctx,
+                                                adapters, StringArgumentType.getString(ctx, "id"))))))
                 .then(Commands.literal("give")
                         .requires(source -> source.getSender().hasPermission(Permissions.GIVE))
                         // ONE argument for both gear types rather than `give weapon|shield <id>`.

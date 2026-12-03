@@ -157,7 +157,7 @@ final class ScenarioLint {
                         }
                     }
                     case CLOSE -> inMenu.clear();
-                    case CLICK -> inMenu.forEach((id, name) -> {
+                    case CLICK, CLICK_RIGHT -> inMenu.forEach((id, name) -> {
                         if (name.startsWith(st.arg())) {
                             out.add(new Finding(gate, s.row(), Rule.CLICK_LABEL_PREFIX, "click \"" + st.arg()
                                     + "\" is a prefix of \"" + name + "\", which the row put in the menu (shift_click bottom "
@@ -443,7 +443,7 @@ final class ScenarioLint {
      */
     static boolean changesHeld(Scenario.Verb v, String arg) {
         return switch (v) {
-            case HOLD, HOLD_ONLY, CLEAR_INVENTORY, DROP, CLICK, CLICK_MATERIAL, SHIFT_CLICK -> true;
+            case HOLD, HOLD_ONLY, CLEAR_INVENTORY, DROP, CLICK, CLICK_RIGHT, CLICK_MATERIAL, SHIFT_CLICK -> true;
             case CMD -> {
                 String c = arg.trim();
                 yield c.startsWith("rpg give ") || c.startsWith("give ") || c.startsWith("clear ") || c.equals("clear")
