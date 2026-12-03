@@ -256,4 +256,7 @@ Run on a jar built by `./mvnw clean package` from this branch's committed head, 
 `powershell -File docs\gates\GATE-wither-rot-r0b.ps1 -JarPath paper\target\rpg-0.1.0-SNAPSHOT.jar`. That reading is of a
 jar this boot does not deploy; the boot's own reading is the R0b.
 
-*(Reading appended below by the commit that records it.)*
+**READ 2026-12-03, AS PREDICTED,** on the jar `./mvnw clean package -DskipTests` built from `c23d4175` with a clean tree
+(`git status --porcelain` printed nothing), `paper\target\rpg-0.1.0-SNAPSHOT.jar` (3492898 bytes): **33 lines; before
+`--- absent` 24 `PRESENT`, 0 `ABSENT`; between `--- absent` and `--- controls` 4 `ABSENT`, 0 `PRESENT`; after
+`--- controls` 3 `PRESENT`, 0 `ABSENT`.** It is a reading of a jar this boot will not deploy.
