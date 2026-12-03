@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -120,6 +121,44 @@ class WaypointPaperTest {
         assertTrue(listeners.contains("waypoints.onQuit(event.getPlayer());"));
         assertTrue(listeners.contains("waypoints.onDeath(event.getPlayer());"));
         assertTrue(listeners.contains("waypoints.onChunkLoad(event.getChunk());"));
+    }
+
+    // ---- THE FIXED FACING (Ben, 2026-12-03: "it rotates with the player, that's not how ravenguards works")
+
+    /**
+     * The FRAME stands at ONE yaw, its waypoint's, and never turns to the viewer: billboard FIXED (READ-F1, the client
+     * jar: the FIXED arm of {@code DisplayRenderer.calculateOrientation} rotates by the entity's own yaw and pitch, the
+     * other three by the camera's). The NAME above it still faces the viewer (CENTER): a label, not the frame.
+     */
+    @Test
+    void theFrameStandsAtItsWaypointsYaw_andOnlyTheNameFacesTheViewer() throws IOException {
+        String m = src("waypoint/WaypointMarkers.java");
+        int frame = m.indexOf("ItemDisplay frame = at.getWorld().spawn(");
+        int label = m.indexOf("TextDisplay label = at.getWorld().spawn(");
+        assertTrue(frame > 0 && label > frame);
+        String frameBlock = m.substring(frame, label);
+        assertTrue(frameBlock.contains("d.setBillboard(Display.Billboard.FIXED);"), "the frame is FIXED");
+        assertTrue(frameBlock.contains("d.setRotation(yaw, 0f);"), "at its waypoint's yaw, level");
+        assertEquals(0, m.split(java.util.regex.Pattern.quote("Billboard.VERTICAL"), -1).length - 1,
+                "nothing turns on its vertical axis to the viewer");
+        assertTrue(m.substring(label).contains("d.setBillboard(Display.Billboard.CENTER);"), "the name faces the viewer");
+        int ensure = m.indexOf("void ensure(long id)");
+        assertTrue(m.indexOf("float yaw = w.place().orElseThrow().yaw();", ensure) > ensure,
+                "the yaw is read off the waypoint, every re-creation, never off a player");
+        assertFalse(m.contains("org.bukkit.entity.Player"), "the markers know no player, so no yaw comes from one");
+        assertEquals(1, m.split(java.util.regex.Pattern.quote("getYaw()"), -1).length - 1,
+                "one read of a yaw: the MARKER line's read-back off the spawned frame");
+        assertTrue(m.contains("frame.getLocation().getYaw()"), "and it is the frame's own");
+    }
+
+    /** A PYLON's yaw is the placer's at the placing, exact; the Rift's is its arrival's. */
+    @Test
+    void aPlacingTakesThePlacersYaw_andTheRiftItsArrivals() throws IOException {
+        String s = src("waypoint/WaypointService.java");
+        assertTrue(s.contains("return new Place(at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw());"),
+                "placeOf carries the location's yaw, exact");
+        assertTrue(s.contains("book.placePylon(id, placeOf(at));"), "the placing's location is his");
+        assertTrue(s.contains("book.riftStarted(e.instance(), placeOf(e.at()));"), "the Rift's is the arrival's");
     }
 
     @Test

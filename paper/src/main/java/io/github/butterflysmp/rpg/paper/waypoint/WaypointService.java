@@ -438,7 +438,7 @@ public final class WaypointService {
     // ------------------------------------------------------------------------------------------------ helpers
 
     static Place placeOf(Location at) {
-        return new Place(at.getWorld().getName(), at.getX(), at.getY(), at.getZ());
+        return new Place(at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw());
     }
 
     static ChannelBook.At atOf(Location at) {

@@ -54,8 +54,19 @@ public final class WaypointBook {
 
     public enum Kind { PYLON, RIFT }
 
-    /** A place in a world: the world's name as the server knows it, and blocks. */
-    public record Place(String world, double x, double y, double z) {}
+    /**
+     * A place in a world: the world's name as the server knows it, blocks, and the FIXED FACING of the marker that stands
+     * there (degrees, the server's yaw convention). Ben, 2026-12-03: the frame does not turn with the viewer ("that's not
+     * how ravenguards works"). The yaw is set ONCE, at the placing (a pylon: the placer's yaw, exact) or at the arrival (the
+     * Rift: the arrival's), and carried by the book through every change; nothing reads it again from a player.
+     */
+    public record Place(String world, double x, double y, double z, float yaw) {
+
+        /** A place given no facing: yaw 0, facing south. */
+        public Place(String world, double x, double y, double z) {
+            this(world, x, y, z, 0f);
+        }
+    }
 
     /**
      * One waypoint, immutable; the book replaces it on every change.

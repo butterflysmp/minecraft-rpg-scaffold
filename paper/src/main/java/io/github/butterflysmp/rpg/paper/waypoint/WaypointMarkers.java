@@ -104,11 +104,16 @@ public final class WaypointMarkers {
         if (p != null && valid(p.frame()) && valid(p.label())) return;
         remove(id);
         String name = WaypointService.name(w);
+        // THE FIXED FACING (Ben, 2026-12-03: "it rotates with the player, that's not how ravenguards works"): the frame
+        // stands at its waypoint's yaw, set once at the placing or the arrival and read from the book on every
+        // re-creation (a chunk load included), never from a player. READ-F1: billboard FIXED orients by this yaw alone.
+        float yaw = w.place().orElseThrow().yaw();
         ItemDisplay frame = at.getWorld().spawn(at.clone().add(0.0, HEIGHT / 2.0, 0.0), ItemDisplay.class, d -> {
             d.setPersistent(false);
             d.setItemStack(modelItem(modelOf(w.kind())));
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            d.setBillboard(Display.Billboard.VERTICAL);
+            d.setBillboard(Display.Billboard.FIXED);
+            d.setRotation(yaw, 0f);
             d.setBrightness(new Display.Brightness(15, 15));
             d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
                     new Vector3f(WIDTH, HEIGHT, WIDTH), new AxisAngle4f()));
@@ -123,9 +128,10 @@ public final class WaypointMarkers {
         live.put(id, new Pair(frame.getUniqueId(), label.getUniqueId()));
         Location f = frame.getLocation();
         trace.accept(String.format(Locale.ROOT, "MARKER spawned id=%d kind=%s frame=%s label=%s at=%s %.3f %.3f %.3f"
-                        + " model=%s persistent=%s tick=%d", id, w.kind().name().toLowerCase(Locale.ROOT),
-                frame.getUniqueId(), label.getUniqueId(), f.getWorld().getName(), f.getX(), f.getY(), f.getZ(),
-                modelOf(w.kind()), frame.isPersistent(), Bukkit.getCurrentTick()));
+                        + " model=%s persistent=%s billboard=%s yaw=%.3f tick=%d", id,
+                w.kind().name().toLowerCase(Locale.ROOT), frame.getUniqueId(), label.getUniqueId(), f.getWorld().getName(),
+                f.getX(), f.getY(), f.getZ(), modelOf(w.kind()), frame.isPersistent(), frame.getBillboard(),
+                frame.getLocation().getYaw(), Bukkit.getCurrentTick()));
     }
 
     /** Its entities removed, if any are still in the world. */

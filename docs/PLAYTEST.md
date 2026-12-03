@@ -10,3 +10,4 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Pylons, #421-#424) Open the Nexus and click Rifts and Pylons (or `/rifts`). Place a pylon, walk away, click it in the list and stand still for 15 seconds; try moving, or taking a hit, during the countdown.
 - (Pylons) With someone in your party, check that you each see the other's pylon in the list.
 - (Pylons) With the pack off, a pylon should show as a stretched purple-and-black cube.
+- (Pylons, fixed facing) Place a pylon, then walk around it: the frame stays still, its lit face square to where you stood when you placed it, and from the side it is a thin dark edge; only the name above it turns to face you.
