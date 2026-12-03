@@ -1,0 +1,128 @@
+# GATE — THE CATALOGUE, 2: J1R, HIS JOIN'S CATCH-UP RE-READ (2026-12-03)
+
+**Status: NOT RUN. NEVER APPROVED: editable until the seat approves its boot, and FROZEN from that approval.** One reading,
+**J1R**, re-running GATE-catalogue's J1, which the seat ruled a behaviour failure (a `NullPointerException` in the join's
+catch-up; *WHAT IT FOUND* 1 there, and its correction). The code: #417 `fix/catalogue-catchup` (F1, the fix), #418
+`feat/catalogue-rarity-dye` (F3, Ben's change of 2026-12-03), and this branch, `feat/catalogue-gate-2` (#419: this document
+and its R0b script), on #416 `616d477c`. **Every prediction below was written before any boot.** No boot without the
+seat's approval from origin and Ben's own "ready". **The stack #411-#419 does not merge until J1R reads.**
+
+**THE TIERS (gate-tiers.md):** #417 LIGHT, #418 LIGHT (held by unit tests: no row), #419 LIGHT (a document). J1R exists
+because a running server alone can show the catch-up against a real inventory: no unit test can build one
+(`CatalogueCatchUpTest`'s note).
+
+**A TRACE LINE IS PREDICTED ONLY FROM A READ OF THE CODE THAT WRITES IT.** **GAME MODE: SURVIVAL** (his, as the last run
+restored it: `RESTORED … gamemode=SURVIVAL`). **No pad, no rows, no scenario, no ask. SAFETY: nothing** (no mob, no damage,
+no command sent by the gate).
+
+## WHAT BEN TYPES
+
+**Nothing, to start.** He logs in after "R0 PASSED". CC reads his join and tells him "I have it". Then he may type
+`/catalogue` to look at F3 (each `???` dyed by its rarity, its lore naming its rarity and type), and then `/stop`.
+**He types no `/gamemode`** (on the last boot it re-sent his inventory, which is how the slot-change path found the nine).
+
+## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`)
+
+1. The seat's approval of this gate AND the code from origin; Ben's own "ready".
+2. **The heads:** `git ls-remote --heads origin` for master and #411 to #419, each equal to what the seat diffed; CI green on
+   each by its head commit (`gh run list --commit`). `git status --porcelain` prints nothing; `git rev-parse HEAD` equals
+   `feat/catalogue-gate-2`'s.
+2a. **`./scripts/check-crlf.sh`**, its `control:` line and its `CLEAN` line quoted. Anything else is a STOP.
+3. **No JVM:** `java.exe` count 0.
+4. **The backup**, to a NEW folder `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-03-pre-catalogue-2`: `run\world`
+   and `run\plugins\Rpg`, with their file and copy counts; his `.dat`'s bytes and hash, and **its inventory and equipment
+   read by the server jar's own `NbtIo`** (from a copy in the scratchpad, the reader run from the scratchpad); his
+   accessory and vault files' `entries`. **PREDICTED, from the files as they stood after the last boot's `/stop`** (read
+   2026-12-03, `.dat` SHA-256 `6903B6F2ADF934D1…`): **nine of our gear items in his storage slots, each a different id,
+   each listed**, in slot order: slot 9 `bone_whistle`, 11 `flint_staff`, 12 `blink_tome`, 13 `blast_fungus`, 14
+   `healing_tome`, 15 `clump_of_gold`, 17 `revenant_repeater`, 18 `iron_chestplate`, 19 `mini_golem_seeds` (and an echo
+   shard, a nether star and two cooked beef, which carry no gear id); **no `equipment` compound** (nothing worn, nothing in
+   the off hand); his accessory file `entries: []`; his vault file `entries: []`. **If the backup taken at the boot shows
+   anything else, the counts below follow THAT backup and are written into this gate BEFORE the seat's approval, never
+   after.**
+5. **THE STAGE, after the backup:** his discoveries file `run\plugins\Rpg\discoveries\b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.json`
+   **MOVED** (not copied) into the backup folder as `staged\b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.json`, its bytes and hash
+   recorded. **Its nine ids, as the last boot's `/stop` left it (283 bytes, SHA-256 `F6C53545A4C4EFDF…`):** `blast_fungus`,
+   `blink_tome`, `bone_whistle`, `clump_of_gold`, `flint_staff`, `healing_tome`, `iron_chestplate`, `mini_golem_seeds`,
+   `revenant_repeater`. **Then `run\plugins\Rpg\discoveries\<his uuid>.json` reads ABSENT**, so his discoveries load empty
+   and the catch-up has nine items to find.
+6. The world's saved difficulty, time and weather; config `dev-pack-on-join: true`; no `run\rpgfight`.
+7. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
+8. **THE BOOT, WITH ITS CONSOLE FED FROM A FILE** (step 5a, though no parse check is fed: see R0f), the feed file created as
+   the start mark; the deployed jar's mtime NEWER than the mark, then `latest.log`'s first-line time; all three recorded
+   before any other line.
+9. R0 read; **"R0 PASSED" in its own message**; his first `joined the game` time reported beside it; **J1R read, then
+   "I have it" sent to Ben.**
+10. After his `/stop`: the clean-stop lines; `java.exe` 0; the booter's own `tail` named and stopped first, then the
+    feeder stopped and counted (step 9a); **his discoveries file read: the SAME nine ids as the one moved aside**; his
+    `.dat` and the world read again.
+11. **IF J1R FAILS IN ANY WAY:** his discoveries file is restored from `staged\` in the backup folder (moved back, its hash
+    read equal), and the report says so.
+
+## R0 — THE BUILD, FOR A BOOT OF THIS BRANCH. IF ANY R0 FAILS, STOP
+
+- **R0a:** `[Rpg] Build: <sha>`, `feat/catalogue-gate-2`'s head, shortened, compared to the branch tip; not `-dirty`, not
+  `unknown` (UNBOUND: STOP). The tree it names is this branch's working tree (step 2).
+- **R0b:** on the DEPLOYED jar's own bytes: `docs/gates/GATE-catalogue-2-r0b.ps1` **8 `PRESENT`, 0 `ABSENT`; then 3
+  `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (16 lines). **READ OFFLINE**: see the end of this file.
+- **R0c (no content file moves):** the `Loaded 13 abilities …`, `Mint-on-craft`, `Loaded smithing`, `Convert-on-arrival`,
+  `Loaded 3 summon(s)`, `Custom recipes`, `Party command`, **`Catalogue: 93 entries listed of 99 gear definitions`** and
+  **`Screen command /catalogue registered as […]`** lines, each EQUAL, whole, to the boot of `8f8b2720`'s (the labels of a
+  `registered as` line in either order). **0** `WARN]: [Rpg]`; 0 each of `Refusing`, `Skipping`, `SEVERE`, `Exception`,
+  `declares behaviour:`, `Dev-only accessories not loaded`, read before his join.
+- **R0d:** exactly one `[Rpg] Selftest: dev server, 714 scenarios across 78 gates […, parties, catalogue]` (this gate adds no
+  scenario).
+- **R0e:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
+- **R0f:** **no parse check: the gate sends no command.** `/catalogue` and `/stop` are typed by Ben, and `/catalogue` was
+  parsed (and used) on the boot of `8f8b2720`.
+- **If R0 fails, STOP. No other reading is readable.**
+
+## J1R — HIS JOIN'S CATCH-UP, RE-READ (read at his join, before he types anything)
+
+**THE WRITERS, READ (#417):** `Catalogue.onJoin`: his discoveries load on the storage thread after the vault and the
+accessories (`RpgListeners.onJoin`'s order, `CatalogueWiringSignatureTest`); once settled, ONE task on his own thread runs
+the **inventory half** (`present(player.getInventory().getContents(), ItemStack::isEmpty)`, the 36 storage slots then the
+equipment slots, in slot order, a null or air slot skipped) and then the **accessories half**; the **vault half** runs in
+its own task once his vault settles. **Each half writes its own line through `catchUpLine`:** `CATALOGUE CATCHUP
+player=<name> <half>=<n|unloaded|failed:<exception>>`. Each new discovery writes `Catalogue.traceLine`: `CATALOGUE
+DISCOVERED player=<name> id=<id> via=<via> total=<k>`. **The catch-up passes `announce=false`** (`possess(…, "join-…",
+false)`), so it sends no chat line; **only the slot-change path announces** (`Catalogue.Late.possess`, `announce=true`).
+
+1. **No exception from the catalogue at his join:** no `generated an exception` line whose trace names
+   `io.github.butterflysmp.rpg.paper.catalogue`; no `Catalogue catch-up's … half failed` line; no `failed:` in a CATCHUP line.
+2. **Exactly one `CATALOGUE CATCHUP player=BaronVonYeetus inventory=9`, then exactly one `CATALOGUE CATCHUP
+   player=BaronVonYeetus accessories=0`** (the same task, in that order), **and exactly one `CATALOGUE CATCHUP
+   player=BaronVonYeetus vault=0`** (its own task, before or after them).
+3. **Nine `CATALOGUE DISCOVERED player=BaronVonYeetus id=<id> via=join-inventory total=<k>`, k = 1 to 9, in slot order:**
+   `bone_whistle` 1, `flint_staff` 2, `blink_tome` 3, `blast_fungus` 4, `healing_tome` 5, `clump_of_gold` 6,
+   `revenant_repeater` 7, `iron_chestplate` 8, `mini_golem_seeds` 9; all before the `inventory=9` line (each is written as it
+   is found).
+4. **Named absences, at his join and until his `/stop`:** no `CATALOGUE DISCOVERED` line with `via=join-accessories`,
+   `via=join-vault` or **`via=slot-change`**; no `Failed to load Catalogue discoveries`.
+5. **No "Added to your Catalogue" chat line. HOW THIS IS READ, AND WHAT IS NOT:** no instrument reads his chat outside a
+   selftest run (the selftest's `ReplyReader` is attached only while a run is live, and the server log does not record a
+   system message sent to a player). **The chat line's absence is witnessed by 4's absence of any `via=slot-change` line**
+   (the only path that announces, READ above), **not read directly.**
+6. **After his `/stop`** (carried state 10): `run\plugins\Rpg\discoveries\<his uuid>.json` holds **exactly the nine ids of
+   the file moved aside**, `schemaVersion` 1.
+
+**If the rule is deleted** (the fix reverted): the `NullPointerException` at his join, no `inventory=` line, and no
+`via=join-inventory` line, as on the boot of `8f8b2720`.
+
+## WHAT THIS GATE DOES NOT READ
+
+- **F3 is held by unit tests, so it has no row** (`CatalogueRarityDyeTest`: each rarity's dye, the nearest by RGB, executed;
+  the footer by the one writer; the footer unchanged for every shipped item). Ben may look at it in `/catalogue`; what he
+  says is not a reading here.
+- **The chat line's absence directly** (5).
+- **The footer's wording for a ranger weapon** ("Ranged Weapon" today; Ben's example said "Ranger"): OPEN FOR BEN through
+  the seat; F3 changed nothing in the footer.
+
+## THE OFFLINE R0b
+
+**READ OFFLINE, 2026-12-03**, on `paper/target/rpg-0.1.0-SNAPSHOT.jar` built from this branch's working tree (`./mvnw clean
+package -DskipTests`, before this gate's commit): **8 `PRESENT`, 0 `ABSENT`; then 3 `ABSENT`, 0 `PRESENT`; then 3
+`PRESENT`; 16 lines**, exactly as predicted (counted by a PowerShell filter over the script's own output, split at its two
+separators). **Its control, the jar the boot of `8f8b2720` deployed** (`run\plugins\rpg-0.1.0-SNAPSHOT.jar`, copied before
+the build): **0 `PRESENT`, 8 `ABSENT`; then 3 `PRESENT`; then 1 `PRESENT`, 2 `ABSENT`**: every needle tells the two builds
+apart. That reading is of a jar this boot does not deploy; the boot's own reading is the R0b.
