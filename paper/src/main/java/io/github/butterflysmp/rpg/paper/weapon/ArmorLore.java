@@ -176,7 +176,7 @@ public final class ArmorLore {
         // The NOUN is the slot's, not the material's, so a Leather Cap reads "Common Helmet". The
         // footer says what KIND of gear this is -- the same job "Rare Melee Weapon" does -- rather
         // than repeating the item's own name two lines above it.
-        GearLore.appendRarityFooter(lore, armor.rarity(), ArmorLoreLines.slotNoun(armor.slot()));
+        GearLore.appendRarityFooter(lore, armor);
 
         return lore;
     }

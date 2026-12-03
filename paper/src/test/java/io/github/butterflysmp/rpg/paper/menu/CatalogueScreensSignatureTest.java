@@ -75,7 +75,11 @@ class CatalogueScreensSignatureTest {
         assertTrue(read("RecipeBrowserMenu.java").contains("GearItems.mint(claimed.get(), adapters)"),
                 "control: it IS the function the Recipe Book previews with");
         assertTrue(icon.contains("MenuIcons.line(\"???\", NamedTextColor.GRAY)"), "the undiscovered name, gray");
-        assertTrue(icon.contains("MenuIcons.line(\"Undiscovered\", NamedTextColor.DARK_GRAY)"), "its lore, dark gray");
+        // F3 (Ben, 2026-12-03): its dye by its rarity, its lore the footer then "Undiscovered" (CatalogueRarityDyeTest).
+        assertTrue(icon.contains("undiscoveredDye(entry.rarity())"), "the undiscovered icon, by its rarity");
+        assertTrue(icon.contains("undiscoveredLore("), "the undiscovered lore");
+        assertTrue(read("CatalogueMenu.java").contains("lore.add(MenuIcons.line(\"Undiscovered\", NamedTextColor.DARK_GRAY));"),
+                "\"Undiscovered\", dark gray, still");
     }
 
     /**

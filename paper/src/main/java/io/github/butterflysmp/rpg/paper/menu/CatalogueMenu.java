@@ -47,8 +47,35 @@ public final class CatalogueMenu extends Menu {
         static final View START = new View(0, CatalogueFilter.ALL);
     }
 
-    /** The undiscovered entry's icon (SEAT PLACEHOLDER). */
-    static final Material UNDISCOVERED_ICON = Material.GRAY_DYE;
+    /**
+     * THE UNDISCOVERED ENTRY'S DYE, ONE PER RARITY (Ben, 2026-12-03: "Change the color of the dye to match the rarity"):
+     * the dye nearest, by RGB distance, the colour the game already gives that rarity's name ({@code RarityColors}),
+     * EXECUTED in {@code CatalogueRarityDyeTest}. SEAT PLACEHOLDER, OPEN FOR BEN. Declared HERE and nowhere else; an
+     * exhaustive switch with no default arm, so a new rarity is a compile error until it is given a dye, and none falls
+     * back to gray.
+     */
+    static Material undiscoveredDye(io.github.butterflysmp.rpg.core.weapon.Rarity rarity) {
+        return switch (rarity) {
+            case COMMON -> Material.WHITE_DYE;          // white FFFFFF
+            case UNCOMMON -> Material.LIME_DYE;         // green 55FF55
+            case RARE -> Material.BLUE_DYE;             // blue 5555FF
+            case EPIC -> Material.PURPLE_DYE;           // dark purple AA00AA
+            case LEGENDARY -> Material.ORANGE_DYE;      // gold FFAA00
+            case EXOTIC -> Material.LIGHT_BLUE_DYE;     // aqua 55FFFF
+        };
+    }
+
+    /**
+     * An undiscovered entry's lore (Ben, 2026-12-03: "make sure the description shows the rarity [and] type"): the item's
+     * own footer line, the line its real tooltip ends with, by the ONE function that writes it there
+     * ({@code GearLore.footerLine}), then "Undiscovered" in dark gray. Nothing else: not its name, element, stats or recipe.
+     */
+    static List<net.kyori.adventure.text.Component> undiscoveredLore(Optional<io.github.butterflysmp.rpg.core.weapon.GearDefinition> def) {
+        List<net.kyori.adventure.text.Component> lore = new java.util.ArrayList<>();
+        def.ifPresent(d -> lore.add(io.github.butterflysmp.rpg.paper.weapon.GearLore.footerLine(d)));
+        lore.add(MenuIcons.line("Undiscovered", NamedTextColor.DARK_GRAY));
+        return List.copyOf(lore);
+    }
 
     private final AdapterContext adapters;
     private final RecipeCatalogue recipes;
@@ -273,8 +300,8 @@ public final class CatalogueMenu extends Menu {
     /** A discovered entry: the item's own preview, with one line of chrome on top. Undiscovered: "???". */
     private ItemStack iconFor(CatalogueEntry entry, boolean isDiscovered) {
         if (!isDiscovered) {
-            return MenuIcons.icon(UNDISCOVERED_ICON, MenuIcons.line("???", NamedTextColor.GRAY),
-                    List.of(MenuIcons.line("Undiscovered", NamedTextColor.DARK_GRAY)));
+            return MenuIcons.icon(undiscoveredDye(entry.rarity()), MenuIcons.line("???", NamedTextColor.GRAY),
+                    undiscoveredLore(catalogue.flatMap(c -> c.definition(entry.id()))));
         }
         return catalogue.flatMap(c -> c.definition(entry.id()))
                 .map(def -> {
