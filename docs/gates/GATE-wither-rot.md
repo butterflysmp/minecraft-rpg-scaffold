@@ -279,3 +279,8 @@ jar this boot does not deploy; the boot's own reading is the R0b.
 (`git status --porcelain` printed nothing), `paper\target\rpg-0.1.0-SNAPSHOT.jar` (3492898 bytes): **33 lines; before
 `--- absent` 24 `PRESENT`, 0 `ABSENT`; between `--- absent` and `--- controls` 4 `ABSENT`, 0 `PRESENT`; after
 `--- controls` 3 `PRESENT`, 0 `ABSENT`.** It is a reading of a jar this boot will not deploy.
+
+**READ 2026-12-03, AFTER G1 AND G2, AS PREDICTED,** on the jar `./mvnw clean package -DskipTests` built from `c6a59d13`
+with a clean tree (`git status --porcelain` printed nothing), `paper\target\rpg-0.1.0-SNAPSHOT.jar` (3493067 bytes):
+**35 lines; before `--- absent` 25 `PRESENT`, 0 `ABSENT`; between `--- absent` and `--- controls` 5 `ABSENT`, 0
+`PRESENT`; after `--- controls` 3 `PRESENT`, 0 `ABSENT`.** It is a reading of a jar this boot will not deploy.
