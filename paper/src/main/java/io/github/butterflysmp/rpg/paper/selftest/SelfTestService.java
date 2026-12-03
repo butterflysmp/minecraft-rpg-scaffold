@@ -453,6 +453,13 @@ public final class SelfTestService {
     java.util.function.Function<java.util.UUID, java.util.Optional<java.util.List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>>> sidebar() { return sidebar; }
 
     String leaveParty(java.util.UUID id) { return leaveParty.apply(id); }
+
+    private volatile java.util.function.Function<java.util.UUID, String> clearWaypoints = id -> "none";
+
+    /** GATE-pylons (2026-12-03): the run's restore ends his channel and removes his pylon and any Rift he owns. */
+    public void bindClearWaypoints(java.util.function.Function<java.util.UUID, String> clear) { this.clearWaypoints = clear; }
+
+    String clearWaypoints(java.util.UUID id) { return clearWaypoints.apply(id); }
     MobNameplateManager nameplates() { return nameplates; }
     MiningService mining() { return mining; }
 }

@@ -1,0 +1,215 @@
+# GATE-pylons (docs/gates/GATE-pylons.md): RIFTS AND PYLONS (the seat's brief of 2026-12-03 and its ruling (b) on the
+# Rift), the ONE gate of the stack, typed by Ben ALONE:
+#   /rpg selftest pylons
+#
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF and starts at F, facing east, with no pylon of his (pylon remove). Nothing is asked of
+# his hands: every click is the instrument's. ONE wound, PY3's "rpg damage 15" (SAFETY 15.000). RF1 takes him into the
+# Dragon Fight's own world WITHOUT the dragon and brings him back by the fight's own leave. ONE ASK, at the end of PY6,
+# the last row, standing 3 west of his pylon, facing it.
+#
+# NO PYLON, RIFT OR CHANNEL OF HIS OUTLIVES THE RUN: the restore's waypoints= field (SelfTestRun.end).
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "party leave"
+  - cmd: "pylon remove"
+  - cmd: "rpg fight rift remove"
+  - wait: 40
+  - probe_self: ""
+
+# PY1: PLACING. His mana staged at 37, then /pylon place: the PYLON placed line reads mana_before=37.000 mana_after=0.000;
+# ONE frame and ONE name stand at his place (the probe, read off the world); the screen lists his pylon with 6 uses.
+PY1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg mana set 37"
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "rpg waypoint probe"
+  - cmd: "rifts"
+  - wait: 3
+  - dump: menu
+  - close: ""
+
+# PY2: TRAVEL. Placed at F; he is put 20 east; the screen's click starts the channel; 300 ticks later he stands at F.
+# Uses read 5. Both ends inside the pad.
+PY2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 3
+  - probe_self: ""
+  - cmd: "rifts"
+  - wait: 3
+  - click: "BaronVonYeetus's Pylon"
+  - wait: 305
+  - probe_self: ""
+  - cmd: "rpg waypoint probe"
+
+# PY3: IT CANCELS. Placed at F; he is put 10 east. (a) A channel, then a driven move of 0.6 east: cancelled, "you moved".
+# (b) A second channel from there, then ONE wound (rpg damage 15): cancelled, "you took damage". Neither sends him;
+# neither spends a use (6 after each). Healed after the wound.
+PY3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg heal 1000000"
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "tp @s ~10 ~ ~ -90 0"
+  - wait: 3
+  - cmd: "rifts"
+  - wait: 3
+  - click: "BaronVonYeetus's Pylon"
+  - wait: 20
+  - cmd: "tp @s ~0.6 ~ ~ -90 0"
+  - wait: 3
+  - probe_self: ""
+  - cmd: "rpg waypoint probe"
+  - cmd: "rifts"
+  - wait: 3
+  - click: "BaronVonYeetus's Pylon"
+  - wait: 20
+  - cmd: "rpg damage 15"
+  - wait: 3
+  - probe_self: ""
+  - cmd: "rpg waypoint probe"
+  - cmd: "rpg heal 1000000"
+
+# PY4: THE LAST USE. Placed at F and staged to 1 use; he is put 20 east and travels: the use is spent, and the pylon and
+# its marker are gone.
+PY4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "rpg waypoint uses pylon 1"
+  - cmd: "tp @s ~20 ~ ~ -90 0"
+  - wait: 3
+  - cmd: "rifts"
+  - wait: 3
+  - click: "BaronVonYeetus's Pylon"
+  - wait: 305
+  - probe_self: ""
+  - cmd: "rpg waypoint probe"
+
+# PY5: THE TIMER. Placed at F and staged to 40 ticks left at tick T: the pylon and its marker go at T + 40 exactly.
+PY5:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "rpg waypoint ticks pylon 40"
+  - wait: 45
+  - cmd: "rpg waypoint probe"
+
+# RF1: THE RIFT (the seat's ruling (b)). Opened WITHOUT the dragon: no instance runs (the fight's probe); listed with 6
+# uses. His channel from F ends with the fight's own entry lines and he is inside; uses read 5; a second open is refused
+# while it runs. He is brought back by the fight's existing leave; the fight ends (nobody inside) and its end removes the
+# Rift from the screen.
+RF1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "rpg fight rift remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg fight rift nodragon"
+  - cmd: "rpg fight probe"
+  - cmd: "rpg fight worlds"
+  - cmd: "rpg waypoint probe"
+  - cmd: "rifts"
+  - wait: 3
+  - dump: menu
+  - click: "BaronVonYeetus's Rift"
+  - wait: 320
+  - cmd: "rpg fight worlds"
+  - cmd: "rpg waypoint probe"
+  - probe_self: ""
+  - cmd: "rpg fight rift nodragon"
+  - cmd: "rpg fight leave"
+  - wait: 60
+  - cmd: "rpg fight worlds"
+  - cmd: "rpg waypoint probe"
+  - cmd: "rifts"
+  - wait: 3
+  - dump: menu
+  - close: ""
+
+# PY6: REPLACING, THEN THE ONE ASK. Placed at F; he is put 3 east and places again: exactly one marker, at the new place.
+# He is put back 3 west, facing it (east), and asked.
+PY6:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "tp @s ~3 ~ ~ -90 0"
+  - wait: 2
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "rpg waypoint probe"
+  - cmd: "tp @s ~-3 ~ ~ -90 0"
+  - wait: 3
+  - ask: "1 3600 Does the pylon look like a small glowing portal?"
