@@ -1,0 +1,11 @@
+# THE WITHER ROT STRIKE'S SOUND (the seat's A6, 2026-12-03): played once per strike, at his chest. SEAT PLACEHOLDERS:
+# the wither's shot, pitched up and quiet, over a short crackle. Ben judges by ear.
+steps:
+  - type: sound
+    key: entity.wither.shoot
+    volume: 0.8
+    pitch: 1.4
+  - type: sound
+    key: entity.lightning_bolt.impact
+    volume: 0.6
+    pitch: 1.6

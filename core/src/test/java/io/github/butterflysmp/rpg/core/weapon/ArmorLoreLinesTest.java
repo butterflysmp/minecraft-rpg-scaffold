@@ -166,6 +166,15 @@ class ArmorLoreLinesTest {
     }
 
     @Test
+    void a3AStrikesLineCarriesItsOwnNumbers() {
+        assertEquals("Wither Strike: 80 damage, 8 blocks, chains to 5, every 15s", ArmorLoreLines.setBonusLine(
+                ArmorSetBonus.strike(new ArmorStrike(8, 80, 300, "wither", 5, 8, 200, "b", "s"), 2)));
+        // Every number distinct from the row above, so a field read from the wrong place reddens.
+        assertEquals("Fire Strike: 120 damage, 12 blocks, chains to 3, every 7.5s", ArmorLoreLines.setBonusLine(
+                ArmorSetBonus.strike(new ArmorStrike(12, 120, 150, "fire", 3, 6, 100, "b", "s"), 4)));
+    }
+
+    @Test
     void a2TheHeaderPerCountIsTheExistingWordingAndTheTiersAreLowestFirst() {
         assertEquals(ArmorLoreLines.SET_BONUS_HEADER, ArmorLoreLines.setBonusHeader(4), "every pre-A2 set, byte for byte");
         assertEquals("Set Bonus (2 pieces):", ArmorLoreLines.setBonusHeader(2));

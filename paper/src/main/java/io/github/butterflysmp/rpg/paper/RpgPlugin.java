@@ -247,6 +247,10 @@ public final class RpgPlugin extends JavaPlugin {
     private io.github.butterflysmp.rpg.paper.summon.SummonService summons;
     /** 4b: "a mob that damaged him", fed from the store's health changes. */
     private io.github.butterflysmp.rpg.core.summon.SummonFeeds summonFeeds;
+    /** A4 (2026-12-03): "a mob he hit", the strike's second fact; fed by the store like summonFeeds. */
+    private io.github.butterflysmp.rpg.core.combat.PlayerHits playerHits;
+    /** A4: the armor set's strike, one clock per wearer, asked by the reconcile pass. */
+    private io.github.butterflysmp.rpg.paper.health.ArmorStrikeDriver armorStrikes;
     private VaultRepository vaultRepository;
     private VaultService vaults;
     /** The Catalogue's discoveries (K3): held here for the flush at disable, beside the vault's. */
@@ -434,13 +438,13 @@ public final class RpgPlugin extends JavaPlugin {
         // And again on content/armor, which this slice adds. Newest directory, same reasoning as
         // shields: an existing run/ data folder predates it entirely, and saveResource never
         // overwrites, so the only thing that puts the six tier files on disk is the jar
-        // enumeration finding them. Twenty-eight is the expected count -- seven tiers (copper joined
-        // 2026-11-25, C1), four slots -- and a number below that means a tier file was skipped, which
+        // enumeration finding them. Thirty-two is the expected count -- eight tiers (copper joined
+        // 2026-11-25, C1; wither_rot 2026-12-03), four slots -- and a number below that means a tier file was skipped, which
         // its own warning will have said out loud.
         if (armor.size() == 0) {
             getLogger().warning("No armor loaded from content/armor -- /rpg give can mint no armor, "
                     + "every worn piece falls back to vanilla's armor points instead of its authored "
-                    + "Defense (A1), and no armor set exists. Expected 28 pieces from seven tier files.");
+                    + "Defense (A1), and no armor set exists. Expected 32 pieces from eight tier files.");
         }
 
         // ONE ID, THREE REGISTRIES. /rpg give resolves weapons, then shields, then armor, so a
@@ -659,8 +663,10 @@ public final class RpgPlugin extends JavaPlugin {
         // Before mobDeath, though order does not matter for correctness: the mirror skips the killing
         // change, so it can never revive what mobDeath is about to kill.
         this.summonFeeds = new io.github.butterflysmp.rpg.core.summon.SummonFeeds(org.bukkit.Bukkit::getCurrentTick);   // 4b
+        this.playerHits = new io.github.butterflysmp.rpg.core.combat.PlayerHits(org.bukkit.Bukkit::getCurrentTick);   // A4
         this.stats = new CombatantStats(new CompositeHealthListener(
                 healthSystem, nameplates, popups, new MobVanillaMirror(), selfTestDamage, fightHits, mobDeath, summonFeeds,
+                playerHits,
                 // D2' (PLAN-armor-sets.md, 2026-11-25): armor wears on every hit Defense prices; the tracker is read late.
                 new io.github.butterflysmp.rpg.paper.health.ArmorWearListener(scheduler, keys, armor, () -> cooldowns)));
         this.healthSystem.bind(stats);
@@ -812,6 +818,12 @@ public final class RpgPlugin extends JavaPlugin {
                 Bukkit::getCurrentTick, healthSystem::accessoryContributionsFor);
         tomePulses.bindAllegiance(adapters.allegiance());   // A5: his party and its summons only (bound below, with parties)
         this.healthSystem.bindTomePulses(tomePulses);
+        // THE ARMOR SET'S STRIKE (the Wither Rot brief, A4 to A6, 2026-12-03): one clock per wearer, asked by the same
+        // reconcile pass with that pass's one reading of the four slots. Deals through the adapters' handles; traced under
+        // /rpg mobtrace (ARMORSTRIKE).
+        this.armorStrikes = new io.github.butterflysmp.rpg.paper.health.ArmorStrikeDriver(adapters, playerHits,
+                Bukkit::getCurrentTick);
+        this.healthSystem.bindArmorStrikes(armorStrikes);
         // THE BLINK (the Blink Tome, 2026-11-26): one check clock per wearer, started and stopped by the same reading; its
         // state is the engine's (adapters.blinked()), and it is the guard every target choice asks and the sink every attack
         // tells. Traced under /rpg mobtrace. The random source is the server's own, unseeded.
@@ -1130,6 +1142,9 @@ public final class RpgPlugin extends JavaPlugin {
                     }, devServer)); // /rpg fight, with W4's rift
             // /rpg waypoint (W7): staging, dev only.
             rpg.addChild(io.github.butterflysmp.rpg.paper.waypoint.WaypointDevCommand.build(waypoints, resources, devServer));
+            // /rpg strike ready <ticks> (the Wither Rot gate's clock staging, as W7): dev only.
+            rpg.addChild(io.github.butterflysmp.rpg.paper.health.ArmorStrikeDevCommand.build(armorStrikes, getLogger(),
+                    devServer));
             event.registrar().register(rpg, "RPG commands");
             // /party, its own top-level command (the seat's C), beside /rpg in this one handler; its labels are logged (R0).
             getLogger().info("Party command /party registered as " + event.registrar().register(
@@ -1314,6 +1329,8 @@ OLD
         // ability's can, and is checked the same walk. Naming the file at boot beats a
         // silent no-visual the first time someone swings it.
         problems.addAll(validator.validateWeapons(weapons.all()));
+        // A3 (2026-12-03): an armor set's strike dangles an element or a visual the same way.
+        problems.addAll(validator.validateArmorStrikes(armor.all()));
         // A weapon's ammo must name an item a player can carry (the seat's ruling 1, 2026-11-22). The same resolver the
         // reload uses, QuiverAmmo.carriable, so the warning and the reload cannot disagree.
         problems.addAll(io.github.butterflysmp.rpg.paper.content.ContentValidator.validateAmmo(weapons.all(),

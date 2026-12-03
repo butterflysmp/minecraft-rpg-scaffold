@@ -149,6 +149,36 @@ public final class ContentValidator {
      *
      * @return every problem found, each naming the weapon and trigger at fault. Empty is good.
      */
+    /**
+     * A3 (2026-12-03): an armor set's STRIKE names an element and two visuals, each of which can dangle as an ability's
+     * does. Checked once per set (its four pieces carry the same list), naming the set. The bolt is drawn along segments,
+     * so a SOUND step in it would play once per segment, and is named as a problem, as a beam's is.
+     */
+    public List<String> validateArmorStrikes(Collection<io.github.butterflysmp.rpg.core.weapon.ArmorDefinition> armor) {
+        List<String> problems = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (io.github.butterflysmp.rpg.core.weapon.ArmorDefinition piece : armor) {
+            if (piece.set().isEmpty() || !seen.add(piece.set().get())) continue;
+            for (io.github.butterflysmp.rpg.core.weapon.ArmorSetBonus b : piece.setBonus()) {
+                if (b.strike().isEmpty()) continue;
+                var s = b.strike().get();
+                String label = "armor set '" + piece.set().get() + "' strike (" + b.pieces() + " pieces)";
+                checkElement(s.element(), label, problems);
+                VisualDefinition bolt = visuals.find(s.boltVisual()).orElse(null);
+                if (bolt == null) {
+                    problems.add(label + " names bolt_visual '" + s.boltVisual() + "', which no visual defines");
+                } else if (bolt.steps().stream().anyMatch(step -> !(step instanceof VisualSpec.Particles))) {
+                    problems.add(label + "'s bolt_visual '" + s.boltVisual() + "' has a step that is not particles;"
+                            + " it is drawn once per segment, so only particles are drawn");
+                }
+                if (visuals.find(s.soundVisual()).isEmpty()) {
+                    problems.add(label + " names sound_visual '" + s.soundVisual() + "', which no visual defines");
+                }
+            }
+        }
+        return problems;
+    }
+
     public List<String> validateWeapons(Collection<WeaponDefinition> weapons) {
         List<String> problems = new ArrayList<>();
         for (WeaponDefinition weapon : weapons) {

@@ -61,8 +61,10 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
                     case MANA_REGEN -> AccessoryStat.MANA_REGEN;
                     case MAX_HEALTH -> AccessoryStat.MAX_HEALTH;
                     case DEFENSE -> AccessoryStat.DEFENSE;
-                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT -> null;
+                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT, STRIKE -> null;
                 };
+                // A3: a strike is no stat and no source; it acts, through ArmorStrikeDriver, which reads the live entry.
+                if (bonus.type() == ArmorSetBonus.Type.STRIKE) continue;
                 if (bonus.type() == ArmorSetBonus.Type.QUIVER_SIZE_PERCENT) {
                     // Q1: the quiver's own percent term, under the same one key, merged nowhere else.
                     quiverPercent.merge(key, bonus.engineValue(), Double::sum);

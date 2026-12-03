@@ -1,0 +1,87 @@
+# THE WITHER ROT SET (the old Goldrot, reworked; the seat's brief A1 to A6, 2026-12-03).
+#
+# Ben, verbatim: "1. Keeping the Rare rarity and switching from Diamond to Netherite material. No trims with a name
+# change. Wither Rot" / "3. Still a mage set" / "4. ... the set bonus will periodically strike the closest target within
+# 12 blocks with a Wither lightning strike. The origin of this lightning strike should be from the player, not the sky.
+# it should be able to chain just like the old repo. I want a 2 piece and 4 piece set bonus. 5. drop it 6. loot only for
+# now". Then: "1. 54 total 14/18/12/10 2. Nope only defense and the set bonus 3. The lightning strike. 8 block radius
+# (Chains can exceed this range), 80 damage to each target hit. 15 second cooldown 4. An upgraded version of the
+# lightning strike. 12 block radius, 120 damage to each target hit. 10 second cooldown 5. Only at mobs that are targeting
+# you or that you've hit 6. Yes".
+#
+# ON NETHERITE ITEMS, WITH IDS OF ITS OWN (A1). Every other tier's ids are its materials; these cannot be, because
+# netherite.yml's pieces hold the netherite materials as their ids. So an UNTAGGED netherite piece (crafted, smithed,
+# arriving from the world) resolves to the NETHERITE set and never to this one; only a minted Wither Rot piece, tagged
+# with its own id, is one of these. No craft_result (nothing vanilla mints it), no smithing row (a Wither Rot piece at
+# the netherite template is refused, as every minted piece with no upgrade is), in NO loot table yet.
+#
+# LOOT ONLY (BEN: "6. loot only for now"), in the form the loot-only gear uses (soul_knife.yml, revenant_repeater.yml):
+# no tier recipe, no world loot table. Until the loot pass, obtainable only by /rpg give wither_rot_helmet (and _chestplate,
+# _leggings, _boots).
+#
+# "STILL A MAGE SET" IS NOT ENFORCED, AND THAT IS OPEN FOR BEN: armor has no class gate today (ArmorDefinition: "No
+# class. Nothing gates armor by melee/ranger/mage."), so none was invented. Anyone can wear it.
+#
+# NO TRIM (BEN). The Elite version is dropped (BEN: "5. drop it").
+
+rarity: rare                       # BEN ("Keeping the Rare rarity")
+
+flavor:
+  - "It does not glow. It spreads."   # SEAT PLACEHOLDER 2026-12-03
+
+# THE SET BONUS (A2, A3): two tiers of ONE kind, so only the highest the wearer meets is live: 2 or 3 pieces strike at
+# 8 for 80 every 300 ticks; 4 pieces strike at 12 for 120 every 200 ticks; never both. ONE clock for both tiers.
+#
+#   radius            from HIM, the first target's reach                       BEN
+#   damage            to EACH body struck, before its Defense; no falloff      BEN ("to each target hit")
+#   cooldown_ticks    300 = 15 s, 200 = 10 s                                   BEN
+#   element           wither: Withering lands by the element                   BEN ("Wither lightning strike")
+#   max_targets       bodies in all, the first included                        SEAT PLACEHOLDER (the old game's 5)
+#   jump_range        each link's reach, from the body before it              SEAT PLACEHOLDER (the old game's 8)
+#   hit_memory_ticks  how long "you've hit" lasts                              SEAT PLACEHOLDER
+#   bolt_visual / sound_visual: the look, particles and a sound only            SEAT PLACEHOLDER (Ben judges by eye)
+set_bonus:
+  - type: strike
+    pieces: 2
+    radius: 8
+    damage: 80
+    cooldown_ticks: 300
+    element: wither
+    max_targets: 5
+    jump_range: 8
+    hit_memory_ticks: 200
+    bolt_visual: wither_rot_bolt
+    sound_visual: wither_rot_strike
+  - type: strike
+    pieces: 4
+    radius: 12
+    damage: 120
+    cooldown_ticks: 200
+    element: wither
+    max_targets: 5
+    jump_range: 8
+    hit_memory_ticks: 200
+    bolt_visual: wither_rot_bolt
+    sound_visual: wither_rot_strike
+
+pieces:
+  head:
+    id: wither_rot_helmet
+    material: netherite_helmet
+    display_name: "Wither Rot Helmet"       # BEN ("6. Yes")
+    defense: 14                             # BEN
+  chest:
+    id: wither_rot_chestplate
+    material: netherite_chestplate
+    display_name: "Wither Rot Chestplate"   # BEN
+    defense: 18                             # BEN
+  legs:
+    id: wither_rot_leggings
+    material: netherite_leggings
+    display_name: "Wither Rot Leggings"     # BEN
+    defense: 12                             # BEN
+  feet:
+    id: wither_rot_boots
+    material: netherite_boots
+    display_name: "Wither Rot Boots"        # BEN
+    defense: 10                             # BEN

@@ -51,12 +51,12 @@ class CatalogueGateArithmeticTest {
     /** CT2: 93 listed, 3 pages of 45; the first page is entries 0 to 44, all "???" when nothing is found: 0 / 93. */
     @Test
     void ct2_93Listed_threePages_theFirstIs45() {
-        assertEquals(93, ALL.size());
+        assertEquals(97, ALL.size());   // 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
         assertEquals(3, PageMath.pageCount(ALL.size(), CatalogueLayout.ENTRIES_PER_PAGE));
         assertEquals(45, PageMath.endIndex(0, CatalogueLayout.ENTRIES_PER_PAGE, ALL.size()));
         assertEquals("chainmail_boots", ALL.get(0).id(), "slot 0");
-        assertEquals("withered_shortbow", ALL.get(44).id(), "slot 44");
-        assertEquals("Discovered 0 / 93", CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of()), ALL.size()));
+        assertEquals("breacher", ALL.get(44).id(), "slot 44 (2026-12-03: four armor entries ahead of it, READ off the run; GATE-catalogue read withered_shortbow)");
+        assertEquals("Discovered 0 / 97", CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of()), ALL.size()));
     }
 
     /** CT3 and CT5: the Iron Helmet is entry 14 (slot 14, page 1); the Netherite Helmet 27; one found reads 1 / 93. */
@@ -65,7 +65,7 @@ class CatalogueGateArithmeticTest {
         assertEquals(14, ids(ALL).indexOf("iron_helmet"));
         assertEquals(14, (int) CatalogueLayout.ENTRY_SLOTS.get(14));
         assertEquals(27, ids(ALL).indexOf("netherite_helmet"));
-        assertEquals("Discovered 1 / 93",
+        assertEquals("Discovered 1 / 97",
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of("iron_helmet")), ALL.size()));
         assertEquals("Iron Helmet", def("iron_helmet").displayName());
         assertEquals("Netherite Helmet", def("netherite_helmet").displayName());
@@ -80,11 +80,11 @@ class CatalogueGateArithmeticTest {
         CatalogueFilter armor = CatalogueMenu.stepped(CatalogueFilter.ALL, CatalogueLayout.CATEGORY_SLOT, +1, List.of());
         assertEquals(Optional.of(CatalogueCategory.ARMOR), armor.category());
         List<CatalogueEntry> shown = armor.apply(ALL);
-        assertEquals(29, shown.size());
+        assertEquals(33, shown.size());   // 2026-12-03: + the four wither_rot pieces; GATE-catalogue read 29
         assertEquals(1, PageMath.pageCount(shown.size(), CatalogueLayout.ENTRIES_PER_PAGE));
         assertEquals(14, ids(shown).indexOf("iron_helmet"));
         assertEquals("netherite_leggings", shown.get(28).id(), "slot 28, the last");
-        assertEquals("Discovered 1 / 29", CatalogueMenu.countText(Discoveries.discoveredAmong(shown, Set.of("iron_helmet")),
+        assertEquals("Discovered 1 / 33", CatalogueMenu.countText(Discoveries.discoveredAmong(shown, Set.of("iron_helmet")),
                 shown.size()));
         CatalogueFilter back = CatalogueMenu.stepped(armor, CatalogueLayout.CATEGORY_SLOT, -1, List.of());
         assertEquals(CatalogueFilter.ALL, back);

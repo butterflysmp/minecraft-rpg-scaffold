@@ -166,6 +166,15 @@ public final class ArmorLoader {
                         + typeToken + "'; expected one of " + java.util.Arrays.stream(ArmorSetBonus.Type.values())
                         .map(ArmorSetBonus.Type::token).toList());
             }
+            if (type == ArmorSetBonus.Type.STRIKE) {
+                int pieces = pieces(tier, type, map.get(PIECES_NEEDED));
+                try {
+                    bonuses.add(ArmorSetBonus.strike(strike(tier, map), pieces));
+                } catch (IllegalArgumentException ex) {
+                    throw new IllegalArgumentException("armor tier '" + tier + "': " + ex.getMessage());
+                }
+                continue;
+            }
             if (!(map.get("value") instanceof Number value)) {
                 throw new IllegalArgumentException("armor tier '" + tier + "' has a set_bonus " + type.token()
                         + " whose value is missing or not a number: " + map.get("value"));
@@ -195,6 +204,44 @@ public final class ArmorLoader {
                     + " whose pieces is not a whole number: " + raw);
         }
         return n.intValue();
+    }
+
+    /**
+     * A3 (the seat, 2026-12-03): one {@code type: strike} entry's terms. Every key is REQUIRED, none defaulted: a missing
+     * number would be a strike the file never asked for. Whole numbers where the engine counts (ticks, targets), refused
+     * by name otherwise; the ranges are {@code ArmorStrike}'s. No {@code value:} (its damage is {@code damage:}).
+     */
+    static io.github.butterflysmp.rpg.core.weapon.ArmorStrike strike(String tier, java.util.Map<?, ?> m) {
+        return new io.github.butterflysmp.rpg.core.weapon.ArmorStrike(
+                number(tier, m, "radius"), number(tier, m, "damage"), whole(tier, m, "cooldown_ticks"),
+                text(tier, m, "element"), whole(tier, m, "max_targets"), number(tier, m, "jump_range"),
+                whole(tier, m, "hit_memory_ticks"), text(tier, m, "bolt_visual"), text(tier, m, "sound_visual"));
+    }
+
+    private static double number(String tier, java.util.Map<?, ?> m, String key) {
+        if (!(m.get(key) instanceof Number n)) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a strike whose " + key
+                    + " is missing or not a number: " + m.get(key));
+        }
+        return n.doubleValue();
+    }
+
+    private static int whole(String tier, java.util.Map<?, ?> m, String key) {
+        double v = number(tier, m, key);
+        if (v != Math.rint(v) || Math.abs(v) > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a strike whose " + key
+                    + " is not a whole number: " + m.get(key));
+        }
+        return (int) v;
+    }
+
+    private static String text(String tier, java.util.Map<?, ?> m, String key) {
+        Object v = m.get(key);
+        if (!(v instanceof String s) || s.isBlank()) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a strike whose " + key
+                    + " is missing or blank: " + v);
+        }
+        return s.trim();
     }
 
     /** A per-piece id, for a tier whose pieces share a material with another tier's (the seat's A1, 2026-12-03). */

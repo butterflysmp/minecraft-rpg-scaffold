@@ -84,7 +84,7 @@ class ArmorPoolsTest {
                     ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster)), piece.id());
             checked++;
         }
-        assertEquals(28, checked, "the control: every shipped piece was asked");
+        assertEquals(32, checked, "the control: every shipped piece was asked (2026-12-03: + wither_rot)");
     }
 
     private void write(String name, String yaml) throws IOException {

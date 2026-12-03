@@ -138,7 +138,22 @@ public final class ArmorLoreLines {
             case DEFENSE -> value + " Defense";
             // Q3: the PERCENT, since the resolved number depends on the weapon held. Wording a SEAT PLACEHOLDER.
             case QUIVER_SIZE_PERCENT -> "+" + trimNumber(bonus.value()) + "% Quiver Size";
+            // A3: the strike's own numbers, all from content. Wording SEAT PLACEHOLDER 2026-12-03.
+            case STRIKE -> strikeLine(bonus.strike().orElseThrow());
         };
+    }
+
+    /**
+     * A3: a strike's line, {@code "Wither Strike: 80 damage, 8 blocks, chains to 5, every 15s"}: the element's token
+     * capitalised (core knows no element's display name), the damage to each body, the first target's radius, the bodies
+     * in all, and the cooldown in seconds, trimmed. Who it picks (a mob targeting him or that he hit) is not on the line.
+     * Wording SEAT PLACEHOLDER 2026-12-03, OPEN FOR BEN.
+     */
+    public static String strikeLine(ArmorStrike s) {
+        String element = s.element().isEmpty() ? s.element()
+                : Character.toUpperCase(s.element().charAt(0)) + s.element().substring(1);
+        return element + " Strike: " + trimNumber(s.damage()) + " damage, " + trimNumber(s.radius()) + " blocks, chains to "
+                + s.maxTargets() + ", every " + trimNumber(s.cooldownTicks() / 20.0) + "s";
     }
 
     /**
