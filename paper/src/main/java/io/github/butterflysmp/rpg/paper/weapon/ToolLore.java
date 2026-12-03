@@ -48,7 +48,7 @@ public final class ToolLore {
 
         GearLore.appendFlavor(lore, tool);
 
-        GearLore.appendRarityFooter(lore, tool.rarity(), ToolLoreLines.kindNoun(tool.kind()));
+        GearLore.appendRarityFooter(lore, tool);
 
         return lore;
     }

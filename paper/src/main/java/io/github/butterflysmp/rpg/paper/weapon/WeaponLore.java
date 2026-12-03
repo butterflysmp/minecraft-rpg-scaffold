@@ -294,8 +294,7 @@ public final class WeaponLore {
         GearLore.appendFlavor(lore, weapon);
 
         // Rarity + class footer at the very bottom, coloured by tier: "Rare Magic Weapon".
-        GearLore.appendRarityFooter(lore, weapon.rarity(),
-                WeaponClassLabel.of(weapon.weaponClass()) + " Weapon");
+        GearLore.appendRarityFooter(lore, weapon);
 
         return lore;
     }

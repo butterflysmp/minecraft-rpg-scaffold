@@ -96,7 +96,7 @@ public final class ShieldLore {
         GearLore.appendFlavor(lore, shield);
 
         // Rarity footer at the very bottom, coloured by tier: "Common Shield".
-        GearLore.appendRarityFooter(lore, shield.rarity(), "Shield");
+        GearLore.appendRarityFooter(lore, shield);
 
         return lore;
     }

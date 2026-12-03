@@ -168,6 +168,41 @@ public final class GearLore {
      */
     public static void appendRarityFooter(List<Component> lore, Rarity rarity, String noun) {
         lore.add(blank());
-        lore.add(plain(titleCase(rarity.name()) + " " + noun, RarityColors.of(rarity)));
+        lore.add(footerLine(rarity, noun));
+    }
+
+    /**
+     * {@link #appendRarityFooter(List, Rarity, String)} for a definition: its rarity and its {@link #footerNoun}. Every
+     * gear tooltip's footer is written through this, so the noun is decided in ONE place (the Catalogue's brief, F3,
+     * 2026-12-03: an undiscovered entry shows the same line, from {@link #footerLine(GearDefinition)}).
+     */
+    public static void appendRarityFooter(List<Component> lore, GearDefinition gear) {
+        appendRarityFooter(lore, gear.rarity(), footerNoun(gear));
+    }
+
+    /** The footer's line alone, "Uncommon Pickaxe" in the tier's colour: the last line of the item's own tooltip. */
+    public static Component footerLine(GearDefinition gear) {
+        return footerLine(gear.rarity(), footerNoun(gear));
+    }
+
+    private static Component footerLine(Rarity rarity, String noun) {
+        return plain(titleCase(rarity.name()) + " " + noun, RarityColors.of(rarity));
+    }
+
+    /**
+     * WHAT KIND OF GEAR THIS IS, the footer's noun: a weapon's class and "Weapon" ("Ranged Weapon"), an armor piece's slot
+     * ("Chestplate"), "Shield", a tool's kind ("Pickaxe"), "Accessory". An exhaustive switch over the sealed kinds: a sixth
+     * kind is a compile error here until it is given a noun.
+     */
+    public static String footerNoun(GearDefinition gear) {
+        return switch (gear) {
+            case io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon ->
+                    WeaponClassLabel.of(weapon.weaponClass()) + " Weapon";
+            case io.github.butterflysmp.rpg.core.weapon.ArmorDefinition armor -> ArmorLoreLines.slotNoun(armor.slot());
+            case io.github.butterflysmp.rpg.core.weapon.ShieldDefinition shield -> "Shield";
+            case io.github.butterflysmp.rpg.core.weapon.ToolDefinition tool ->
+                    io.github.butterflysmp.rpg.core.weapon.ToolLoreLines.kindNoun(tool.kind());
+            case io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition accessory -> "Accessory";
+        };
     }
 }

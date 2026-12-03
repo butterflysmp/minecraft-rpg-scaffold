@@ -83,7 +83,7 @@ public final class AccessoryLore {
         }
         base.add(GearLore.plain(AccessoryLoreLines.slotLine(accessory), NamedTextColor.GRAY));
         GearLore.appendFlavor(base, accessory);
-        GearLore.appendRarityFooter(base, accessory.rarity(), "Accessory");
+        GearLore.appendRarityFooter(base, accessory);
         appendDevItemLine(base, accessory);
         return EnchantLore.applied(base, EnchantLore.lines(state, enchants));
     }
@@ -105,7 +105,7 @@ public final class AccessoryLore {
         lore.add(GearLore.plain(AccessoryLoreLines.slotLine(accessory), NamedTextColor.GRAY));
 
         GearLore.appendFlavor(lore, accessory);
-        GearLore.appendRarityFooter(lore, accessory.rarity(), "Accessory");
+        GearLore.appendRarityFooter(lore, accessory);
         appendDevItemLine(lore, accessory);
         return lore;
     }
