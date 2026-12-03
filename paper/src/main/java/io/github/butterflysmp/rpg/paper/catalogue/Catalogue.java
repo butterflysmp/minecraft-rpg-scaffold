@@ -151,6 +151,21 @@ public final class Catalogue {
         return definition(fresh.get());
     }
 
+    /** True for an id the Catalogue lists. */
+    public boolean isListed(String id) {
+        return listedIds.contains(id);
+    }
+
+    /**
+     * STAGING ONLY ({@code /rpg catalogue add}, K5): discover {@code id} for him as if he had held it, through the same
+     * decision and trace line, {@code via=dev}, with no chat line.
+     *
+     * @return true when this was a new discovery
+     */
+    public boolean addByDev(UUID playerId, String playerName, String id) {
+        return discover(playerId, playerName, Optional.of(id), "dev").isPresent();
+    }
+
     /** The trace line, by named fields: {@code CATALOGUE DISCOVERED player=Ben id=boltor via=slot-change total=12}. */
     static String traceLine(String playerName, String id, String via, int total) {
         return "CATALOGUE DISCOVERED player=" + playerName + " id=" + id + " via=" + via + " total=" + total;

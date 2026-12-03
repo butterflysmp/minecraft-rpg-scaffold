@@ -140,6 +140,7 @@ final class SelfTestDrivers {
                 yield Optional.empty();
             }
             case CLICK -> clickNamed(p, a);
+            case CLICK_RIGHT -> clickNamed(p, a, ClickType.RIGHT, InventoryAction.PICKUP_HALF);
             case CLICK_MATERIAL -> click(p, a, item -> item.getType().name().equalsIgnoreCase(a), "material=" + a);
             case SHIFT_CLICK -> shiftClick(p, a);
             case CLOSE -> { p.closeInventory(); run.log("DRIVE close"); yield Optional.empty(); }
@@ -1046,6 +1047,11 @@ final class SelfTestDrivers {
      * SKIPPED with that line. Exactly one is clicked by {@link #click}.
      */
     private Optional<String> clickNamed(Player p, String a) {
+        return clickNamed(p, a, ClickType.LEFT, InventoryAction.PICKUP_ALL);
+    }
+
+    /** {@link #clickNamed(Player, String)} with the click and action given: LEFT PICKUP_ALL, or RIGHT PICKUP_HALF. */
+    private Optional<String> clickNamed(Player p, String a, ClickType type, InventoryAction action) {
         InventoryView view = p.getOpenInventory();
         Inventory top = view.getTopInventory();
         if (top.getHolder() instanceof Menu) {
@@ -1062,20 +1068,27 @@ final class SelfTestDrivers {
                 return refused;
             }
         }
-        return click(p, a, item -> plain(item.effectiveName()).startsWith(a), "name^=\"" + a + "\"");
+        return click(p, a, item -> plain(item.effectiveName()).startsWith(a), "name^=\"" + a + "\"", type, action);
     }
 
     /** A plain left click, routed exactly as the client's is: {@code RpgListeners.onMenuClick} → {@code Menu.handleClick}. */
     private Optional<String> click(Player p, String arg, Predicate<ItemStack> match, String label) {
+        return click(p, arg, match, label, ClickType.LEFT, InventoryAction.PICKUP_ALL);
+    }
+
+    /** {@link #click(Player, String, Predicate, String)} with the click and action given. */
+    private Optional<String> click(Player p, String arg, Predicate<ItemStack> match, String label, ClickType type,
+                                   InventoryAction action) {
         InventoryView view = p.getOpenInventory();
         Inventory top = view.getTopInventory();
         if (!(top.getHolder() instanceof Menu)) return Optional.of("no menu is open to click " + label);
         for (int raw = 0; raw < top.getSize(); raw++) {
             ItemStack item = top.getItem(raw);
             if (item == null || item.isEmpty() || !match.test(item)) continue;
-            run.log("DRIVE click InventoryClickEvent LEFT PICKUP_ALL slot=" + raw + " " + SelfTestLines.styled(item.effectiveName()));
+            run.log("DRIVE click InventoryClickEvent " + type + " " + action + " slot=" + raw + " "
+                    + SelfTestLines.styled(item.effectiveName()));
             Bukkit.getPluginManager().callEvent(new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, raw,
-                    ClickType.LEFT, InventoryAction.PICKUP_ALL));
+                    type, action));
             return Optional.empty();
         }
         return Optional.of("no slot of " + top.getHolder().getClass().getSimpleName() + " matches " + label);
