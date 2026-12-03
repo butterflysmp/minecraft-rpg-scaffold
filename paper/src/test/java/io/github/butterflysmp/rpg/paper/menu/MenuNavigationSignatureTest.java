@@ -52,7 +52,7 @@ class MenuNavigationSignatureTest {
      * changed by this slice (the seat's ruling 4).
      */
     private static final Map<String, Integer> CLOSE_BUTTONS = new TreeMap<>(Map.ofEntries(
-            Map.entry("AnvilMenu.java", 1), Map.entry("BuildMenu.java", 1), Map.entry("BuildPickerMenu.java", 1),
+            Map.entry("AnvilMenu.java", 1), Map.entry("BuildMenu.java", 1), Map.entry("BuildPickerMenu.java", 1), Map.entry("CatalogueDetailMenu.java", 1), Map.entry("CatalogueMenu.java", 1),
             Map.entry("CraftingMenu.java", 1), Map.entry("EnchantMenu.java", 1), Map.entry("EquipmentMenu.java", 1),
             Map.entry("GrindstoneMenu.java", 1), Map.entry("LevelMenu.java", 1), Map.entry("NexusMenu.java", 1),
             Map.entry("NexusSlotPickerMenu.java", 1), Map.entry("NexusVaultMenu.java", 1),

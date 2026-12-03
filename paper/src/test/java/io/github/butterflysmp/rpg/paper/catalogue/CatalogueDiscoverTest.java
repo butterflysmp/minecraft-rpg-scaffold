@@ -42,7 +42,7 @@ class CatalogueDiscoverTest {
     @BeforeEach
     void setUp() {
         service = new DiscoveryService(new DiscoveryServiceTest.FakeRepository(), DiscoveryServiceTest.capturing(lines));
-        catalogue = new Catalogue(GEAR, List.of("fire"), service, null, null, DiscoveryServiceTest.capturing(lines));
+        catalogue = new Catalogue(GEAR, List.of("fire"), new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(List.of()), service, null, null, DiscoveryServiceTest.capturing(lines));
         service.onJoin(ben);
     }
 

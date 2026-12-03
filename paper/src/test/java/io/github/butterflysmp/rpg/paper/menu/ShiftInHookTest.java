@@ -72,10 +72,12 @@ class ShiftInHookTest {
         assertTrue(names.contains("AnvilMenu"), "control: the scan found a known subclass -- " + names);
         assertEquals(Set.of("AnvilMenu", "CraftingMenu", "EnchantMenu", "GrindstoneMenu", "NexusMenu",
                         "NexusSlotPickerMenu", "SettingsMenu", "RecipeBrowserMenu", "NexusVaultMenu",
-                        "EquipmentMenu", "BuildMenu", "BuildPickerMenu", "LevelMenu"), names,
-                "the nine existing menus, the Equipment screen, the Build screen and its picker, and the level"
-                        + " screen (which keep the default: they hold nothing, so a shift-in moves nothing) -- a"
-                        + " new menu must be added here with its verdict");
+                        "EquipmentMenu", "BuildMenu", "BuildPickerMenu", "LevelMenu",
+                        "CatalogueMenu", "CatalogueDetailMenu"), names,
+                "the nine existing menus, the Equipment screen, the Build screen and its picker, the level"
+                        + " screen and the Catalogue's two screens (which keep the default: they hold nothing, so a"
+                        + " shift-in moves nothing; the Catalogue, 2026-12-03) -- a new menu must be added here with"
+                        + " its verdict");
 
         for (Class<?> m : menus) {
             boolean expected = m == EquipmentMenu.class;
