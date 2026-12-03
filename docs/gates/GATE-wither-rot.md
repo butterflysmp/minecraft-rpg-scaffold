@@ -8,6 +8,9 @@ rule. Ben's answer: "yes". The readings are in *THE BOOT OF `c321578a`, READ* be
 any row was read. The gate is editable until the seat approves its boot and FROZEN from that approval; readings go
 beside their predictions.
 
+**Status, appended 2026-12-03 (the seat's ruling): PASS, every row (WR1 to WR6, WR-LOOK). MERGED: #428 `9c9fb3c7`, #429
+`ed29aa6e`, #430 `e8d804b8`; master's tree `c976aae3`. See *NOTES AFTER THE MERGE* at the end.**
+
 **The stack:** #428 `feat/set-bonus-pieces` (FULL) → #429 `feat/wither-rot` (FULL) → this gate (`gate/wither-rot`). No
 LIGHT PR. **Typed by Ben, ALONE:** `/rpg selftest wither-rot`. **Game mode: SURVIVAL, every row** (the pad rules). One
 player online.
@@ -399,3 +402,70 @@ jar this boot does not deploy; the boot's own reading is the R0b.
 with a clean tree (`git status --porcelain` printed nothing), `paper\target\rpg-0.1.0-SNAPSHOT.jar` (3493067 bytes):
 **35 lines; before `--- absent` 25 `PRESENT`, 0 `ABSENT`; between `--- absent` and `--- controls` 5 `ABSENT`, 0
 `PRESENT`; after `--- controls` 3 `PRESENT`, 0 `ABSENT`.** It is a reading of a jar this boot will not deploy.
+
+## NOTES AFTER THE MERGE, 2026-12-03 (CC)
+
+Dated notes, appended after the freeze. No prediction, row or reading above is edited.
+
+### THE SEAT'S RULINGS ON THE BOOT OF `c321578a` (by gate-rows.md's failed-clause rule)
+
+1. **WR1: PASS.** The `HELDID` / `ARMOR item=` field: **A WRONG PREDICTION, the game right**, by the READ of
+   `SelfTestDrivers.itemId` (it never reads the armour id) and the dumped name and lore. **Closed by this note.**
+2. **WR3: PASS on every clause read.** "B and C were not targeting him" was NOT WITNESSED there (`probe_target` reaches
+   16; they stood at 17 and 24). **The rule that clause stood for, a chained body need not be targeting him, IS witnessed
+   in this same boot by WR5:** `TARGET tag=wr5z 97db62d2… type=zombie target=none` at 13 blocks, then `ARMORSTRIKE …
+   count=2 struck=ef096532…,97db62d2…`; and by the READ of `ArmorStrikes.chain`, which never reads a chained body's
+   target. **Closed by this note. No new row.**
+3. **WR2, WR4, WR5, WR6: PASS.** WR-LOOK: PASS. **Ben's answer: "yes".**
+4. **The `MOBREMOVE` lines** (a bee at 206 blocks, 19 with no type in one tick): no run command reaches them. Recorded as
+   read, with its limit: the log cannot show their cause or the 19's types.
+
+**THE STATUS-LINE DEVIATION.** The readings commit (`bf76abd4`) REPLACED the header's `Status: NOT RUN …` with the
+booted status. No prediction or row was edited, so the readings stand. But after the freeze, anything that is not a
+reading beside its prediction is a DATED NOTE: **from now on a gate's status changes by a line APPENDED under the old
+one, never by replacing it** (the seat's ruling). The status line above this file's predictions is appended that way.
+The readings commit is not rewritten.
+
+### THE MERGE RECORD (merge-procedure, every step; Ben: "good to merge"; the seat's approval)
+
+| PR | squashed head | squash | check-absorbed |
+|---|---|---|---|
+| #428 `feat/set-bonus-pieces` | `c7cc1eda` | `9c9fb3c7` | `control: PASS`; `ABSORBED at 9c9fb3c76e89b5f7178adf93ada51658a919bcdb` |
+| #429 `feat/wither-rot` | `42a3e37a` (rebased from `ea8682b8`: patch id `39109460…` both sides; tree `a8af3838` both) | `ed29aa6e` | `control: PASS`; `ABSORBED at ed29aa6ec95df47a1dddfc872dd4e6033d2384aa` |
+| #430 `gate/wither-rot` | `333b5c39` (rebased from `bf76abd4`: five patch ids equal; tree `c976aae3` both) | `e8d804b8` | `control: PASS`; `ABSORBED at e8d804b8618318075504637eecb70f6505e73089` |
+
+- **Master `e8d804b8618318075504637eecb70f6505e73089`, tree `c976aae3bb4c52f799b717cf402ac2031547e468`**, the tree the
+  seat verified.
+- Each squash: the PR's checks read on the head it squashed (`build COMPLETED SUCCESS` ×2), `--match-head-commit`, the
+  subject built in the repo and printed. #430's subject was given explicitly (its title says NOT RUN): `GATE-wither-rot:
+  WR1 to WR6 and the one ask, booted on c321578a, every row PASS (#430)`.
+- Each next PR retargeted to master BEFORE its base was deleted; each rebase from the ORIGINAL tip recorded first; CI on
+  each rebased head's own commit (push and pull_request, `success`), no re-run needed.
+- **One slip, in the record:** the #430 rebase printed `patch-ids: 4 equal`, a literal typed into the command, while the
+  range holds 5. The comparison itself (a `diff` of both lists) was over all five; the counts were then read (5 and 5) and
+  printed side by side before the push.
+
+### OWED TOOLING
+
+- **The instrument's `itemId` reads an armour id** (`SelfTestDrivers.itemId`: accessory, weapon, then material; never
+  `armor_id`), so a gate can read a minted armour piece by its id.
+- **`probe_target` takes a radius**, as `probe` does (`"<tag> <reach>"`), instead of a fixed 16.
+- **`MOBREMOVE` carries a cause** (death, despawn, unload), so a removal elsewhere in the world can be told from the
+  run's.
+- And the tools already owed: a saved file read mid-run; his chat outside a run; a block-click driver.
+
+### OWED
+
+- **THE TWO-PLAYER GATE:** parties, shared pylons, the Rift (GATE-pylons' OWED list).
+
+### OPEN FOR BEN
+
+- Armor has no class gate, against "Still a mage set": the set is mage-themed only; anyone can wear it.
+- A passive animal he hit is still spared by the strike.
+- His own strike and its Withering ticks keep a mob a valid target ("he hit it").
+- The strike's up-to-4-tick lag (it rides the 5-tick reconcile pass).
+- Starting on cooldown (putting the set on, joining, respawning).
+- Max targets 5, jump range 8, hit memory 200 ticks (the seat's placeholders).
+- The tooltip's wording ("Wither Strike: 80 damage, 8 blocks, chains to 5, every 15s"), the bolt, the sound, the
+  flavor line ("It does not glow. It spreads.").
+- The items already open in GATE-pylons' notes (*OPEN FOR BEN* and *STILL OPEN FOR BEN*).
