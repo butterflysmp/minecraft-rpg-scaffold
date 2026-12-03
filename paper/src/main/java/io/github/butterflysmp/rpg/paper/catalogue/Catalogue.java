@@ -19,7 +19,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -194,46 +193,71 @@ public final class Catalogue {
         discoveries.onJoin(id);
         discoveries.whenSettled(id, loaded -> {
             if (loaded.isEmpty()) return;                            // a failed load is logged SEVERE by the service
+            // THE THREE HALVES (the seat's F1, 2026-12-03): each runs, and each writes its own CATCHUP line, even if
+            // another throws. The boot of 8f8b2720 lost the inventory and accessory halves to one exception.
             scheduler.onEntity(player, () -> {
-                int fromInventory = 0;
-                for (ItemStack item : carried(player.getInventory())) {
-                    if (possess(player, item, "join-inventory", false)) fromInventory++;
-                }
-                String worn;
-                Optional<PlayerAccessories> equipped = accessories.accessories(id);
-                if (equipped.isPresent()) {
-                    int fromAccessories = 0;
+                log.info(catchUpLine(player.getName(), "inventory", () -> {
+                    int n = 0;
+                    for (ItemStack item : present(player.getInventory().getContents(), ItemStack::isEmpty)) {
+                        if (possess(player, item, "join-inventory", false)) n++;
+                    }
+                    return Integer.toString(n);
+                }, log));
+                log.info(catchUpLine(player.getName(), "accessories", () -> {
+                    Optional<PlayerAccessories> equipped = accessories.accessories(id);
+                    if (equipped.isEmpty()) return "unloaded";
+                    int n = 0;
                     for (AccessoryEntry e : equipped.get().entries()) {
                         Optional<ItemStack> item = VaultCodec.decode(e.item());
-                        if (item.isPresent() && possess(player, item.get(), "join-accessories", false)) fromAccessories++;
+                        if (item.isPresent() && possess(player, item.get(), "join-accessories", false)) n++;
                     }
-                    worn = Integer.toString(fromAccessories);
-                } else {
-                    worn = "unloaded";
-                }
-                log.info("CATALOGUE CATCHUP player=" + player.getName() + " inventory=" + fromInventory
-                        + " accessories=" + worn);
+                    return Integer.toString(n);
+                }, log));
             });
-            vaults.whenSettled(id, vault -> scheduler.onEntity(player, () -> {
-                if (vault.isEmpty()) {
-                    log.info("CATALOGUE CATCHUP player=" + player.getName() + " vault=unloaded");
-                    return;
-                }
-                int fromVault = 0;
-                for (VaultEntry e : vault.get().entries()) {
-                    Optional<ItemStack> item = VaultCodec.decode(e.item());
-                    if (item.isPresent() && possess(player, item.get(), "join-vault", false)) fromVault++;
-                }
-                log.info("CATALOGUE CATCHUP player=" + player.getName() + " vault=" + fromVault);
-            }));
+            vaults.whenSettled(id, vault -> scheduler.onEntity(player, () ->
+                    log.info(catchUpLine(player.getName(), "vault", () -> {
+                        if (vault.isEmpty()) return "unloaded";
+                        int n = 0;
+                        for (VaultEntry e : vault.get().entries()) {
+                            Optional<ItemStack> item = VaultCodec.decode(e.item());
+                            if (item.isPresent() && possess(player, item.get(), "join-vault", false)) n++;
+                        }
+                        return Integer.toString(n);
+                    }, log))));
         });
     }
 
-    /** Every item he carries: the inventory's contents, then the four armour slots and the off hand, named. */
-    private static List<ItemStack> carried(PlayerInventory inv) {
-        List<ItemStack> out = new ArrayList<>(List.of(inv.getContents()));
-        out.addAll(List.of(inv.getArmorContents()));
-        out.add(inv.getItemInOffHand());
+    /**
+     * ONE HALF OF THE CATCH-UP, and its line: {@code CATALOGUE CATCHUP player=<name> <half>=<value>}. A half that throws
+     * is logged SEVERE with its exception and its line reads {@code <half>=failed:<exception class>}, so the other
+     * halves still run and still write theirs.
+     */
+    static String catchUpLine(String playerName, String half, java.util.function.Supplier<String> body, Logger log) {
+        String value;
+        try {
+            value = body.get();
+        } catch (RuntimeException e) {
+            log.log(java.util.logging.Level.SEVERE, "Catalogue catch-up's " + half + " half failed for " + playerName, e);
+            value = "failed:" + e.getClass().getSimpleName();
+        }
+        return "CATALOGUE CATCHUP player=" + playerName + " " + half + "=" + value;
+    }
+
+    /**
+     * EVERY ITEM IN {@code items} THAT IS THERE: a null element and an empty one (air) are skipped, never passed on.
+     *
+     * <p><b>READ, the 26.1.2 jar:</b> {@code CraftInventoryPlayer.getContents} returns {@code Inventory.getContents}, which
+     * is the 36 storage slots followed by every equipment slot ({@code EQUIPMENT_SLOTS_SORTED_BY_INDEX}: the armour and
+     * the off hand); {@code CraftInventory.asCraftMirror} turns each empty stack into {@code null}. So {@code getContents}
+     * alone is everything he carries, and it holds nulls; {@code List.of} over it threw on the boot of 8f8b2720.
+     * Generic over the element, so a unit test can hand it nulls and "air" without a server.
+     */
+    static <T> List<T> present(T[] items, java.util.function.Predicate<T> empty) {
+        List<T> out = new ArrayList<>();
+        if (items == null) return out;
+        for (T item : items) {
+            if (item != null && !empty.test(item)) out.add(item);
+        }
         return out;
     }
 
