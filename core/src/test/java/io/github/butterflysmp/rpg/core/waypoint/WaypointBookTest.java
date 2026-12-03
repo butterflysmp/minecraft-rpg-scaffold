@@ -244,6 +244,38 @@ class WaypointBookTest {
                 "staged to 40 left: neither notice, they fall only on their own tick");
     }
 
+    // ---- THE FIXED FACING (Ben, 2026-12-03: "it rotates with the player, that's not how ravenguards works")
+
+    @Test
+    void aPlacesYawIsKeptWithItAndAPlaceWithoutOneFacesSouth() {
+        assertEquals(0f, new Place("world", 1, 2, 3).yaw(), "a place given no yaw faces 0 (south)");
+        Place facing = new Place("world", 1, 2, 3, -37.25f);
+        assertEquals(-37.25f, facing.yaw(), "exact, not snapped to a compass point");
+    }
+
+    @Test
+    void thePylonsYawIsTheOneItWasPlacedWith_throughEveryChange() {
+        Place at = new Place("world", 10.5, 64, -3.5, 123.5f);
+        book.placePylon(A, at);
+        long id = book.pylonOf(A).orElseThrow().id();
+        book.setUses(id, 3);
+        book.setTicksLeft(id, 500);
+        Reserve.Held held = (Reserve.Held) book.reserve(id, A, allied);
+        book.confirm(held);
+        assertEquals(123.5f, book.find(id).orElseThrow().place().orElseThrow().yaw(),
+                "set once at the placing; staging and spending never touch it");
+        book.placePylon(A, new Place("world", 0, 64, 0, -90f));
+        assertEquals(-90f, book.pylonOf(A).orElseThrow().place().orElseThrow().yaw(), "a new placing, a new yaw");
+    }
+
+    @Test
+    void theRiftsYawIsTheArrivalsAndIsBoundOnce() {
+        book.openRift(A, false);
+        book.riftStarted(new UUID(9, 9), new Place("rpgfight:f", 0.5, 65, 0.5, 0f));
+        book.riftStarted(new UUID(8, 8), new Place("rpgfight:g", 0.5, 65, 0.5, 90f));
+        assertEquals(0f, book.rift().orElseThrow().place().orElseThrow().yaw());
+    }
+
     @Test
     void stagingUsesToZeroTakesIt() {
         book.placePylon(A, HERE);
