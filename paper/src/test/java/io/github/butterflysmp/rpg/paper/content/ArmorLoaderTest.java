@@ -46,7 +46,7 @@ class ArmorLoaderTest {
 
     /** The seven tiers that ship (copper joined 2026-11-25, C1). Used only to assert the DISCOVERED set matches. */
     private static final List<String> SHIPPED_TIERS =
-            List.of("chainmail", "copper", "diamond", "golden", "iron", "leather", "netherite");
+            List.of("chainmail", "copper", "diamond", "golden", "iron", "leather", "netherite", "wither_rot");
 
     @TempDir
     Path dir;
@@ -127,7 +127,13 @@ class ArmorLoaderTest {
             assertFalse(piece.displayName().isBlank(), piece.id() + " has a blank display name");
             assertNotNull(piece.slot(), piece.id() + " has no slot");
             assertTrue(piece.defense() >= 0, piece.id() + " has a negative defense");
-            // The id IS the material token -- the divergence this loader makes on purpose.
+            // The id IS the material token -- the divergence this loader makes on purpose. EXCEPT a tier that names ids
+            // of its own (A1, 2026-12-03): Wither Rot, on netherite items, whose ids are wither_rot_<slot noun>.
+            if (piece.set().equals(java.util.Optional.of("wither_rot"))) {
+                assertEquals("wither_rot_" + piece.material().substring("netherite_".length()), piece.id(), piece.id());
+                assertTrue(piece.material().startsWith("netherite_"), piece.id() + " is on netherite (BEN)");
+                continue;
+            }
             assertEquals(piece.material(), piece.id(),
                     "an armor piece's id is its material token, not its filename");
         }
@@ -150,6 +156,7 @@ class ArmorLoaderTest {
         ben.put("iron", new double[] {10, 16, 14, 8});
         ben.put("diamond", new double[] {15, 24, 21, 12});
         ben.put("netherite", new double[] {15, 24, 21, 12});
+        ben.put("wither_rot", new double[] {14, 18, 12, 10});   // BEN 2026-12-03
         String[] pieces = {"helmet", "chestplate", "leggings", "boots"};
         int checked = 0;
         for (var tier : ben.entrySet()) {
@@ -160,8 +167,8 @@ class ArmorLoaderTest {
                 checked++;
             }
         }
-        assertEquals(28, checked, "the control: seven sets of four were each read");
-        assertEquals(28, registry.size(), "and no piece ships outside Ben's table");
+        assertEquals(32, checked, "the control: eight sets of four were each read (2026-12-03: + wither_rot)");
+        assertEquals(32, registry.size(), "and no piece ships outside Ben's table");
         // Mutation: swap leather's 8 and 7 in the content file -> reddens on the chestplate row.
     }
 
@@ -320,15 +327,28 @@ class ArmorLoaderTest {
         ben.put("diamond", new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 20));
         ben.put("netherite", new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 40));
         ben.put("chainmail", new ArmorSetBonus(ArmorSetBonus.Type.QUIVER_SIZE_PERCENT, 50));   // Q3, 2026-11-25
+        // 2026-12-03 (A3): Wither Rot's two strike tiers, every number as wither_rot.yml authors it (BEN and the seat's
+        // placeholders).
+        List<ArmorSetBonus> witherRot = List.of(
+                ArmorSetBonus.strike(new io.github.butterflysmp.rpg.core.weapon.ArmorStrike(8, 80, 300, "wither", 5, 8, 200,
+                        "wither_rot_bolt", "wither_rot_strike"), 2),
+                ArmorSetBonus.strike(new io.github.butterflysmp.rpg.core.weapon.ArmorStrike(12, 120, 200, "wither", 5, 8, 200,
+                        "wither_rot_bolt", "wither_rot_strike"), 4));
         int checked = 0;
         for (ArmorDefinition piece : registry.all()) {
-            String tier = piece.id().substring(0, piece.id().indexOf('_'));
+            // The tier is the id's prefix up to the slot noun (wither_rot_helmet -> wither_rot; diamond_helmet -> diamond).
+            String tier = piece.id().substring(0, piece.id().lastIndexOf('_'));
             assertEquals(java.util.Optional.of(tier), piece.set(), piece.id() + ": its set is its tier file");
+            if (tier.equals("wither_rot")) {
+                assertEquals(witherRot, piece.setBonus(), piece.id());
+                checked++;
+                continue;
+            }
             ArmorSetBonus expected = ben.get(tier);
             assertEquals(expected == null ? List.of() : List.of(expected), piece.setBonus(), piece.id());
             checked++;
         }
-        assertEquals(28, checked, "the control: every shipped piece was read");
+        assertEquals(32, checked, "the control: every shipped piece was read (2026-12-03: + wither_rot)");
         assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.QUIVER_SIZE_PERCENT, 50)),
                 registry.find("chainmail_helmet").orElseThrow().setBonus(),
                 "chainmail's +50% quiver (Q3, 2026-11-25; STOPPED before it)");
@@ -393,6 +413,35 @@ class ArmorLoaderTest {
         // POSITIVE CONTROL: pieces 1 and 4 load.
         assertEquals(4, load("t.yml", withBonus("set_bonus:\n  - type: defense\n    value: 7\n    pieces: 1\n")).size());
         assertEquals(4, load("t.yml", withBonus("set_bonus:\n  - type: defense\n    value: 7\n    pieces: 4\n")).size());
+    }
+
+    // --- A3 (the seat, 2026-12-03): type: strike -------------------------------------------------
+
+    private static final String STRIKE = "  - type: strike\n    pieces: 2\n    radius: 8\n    damage: 80\n"
+            + "    cooldown_ticks: 300\n    element: wither\n    max_targets: 5\n    jump_range: 8\n"
+            + "    hit_memory_ticks: 200\n    bolt_visual: b\n    sound_visual: s\n";
+
+    @Test
+    void aStrikeEntryParsesEveryTerm() throws IOException {
+        ArmorRegistry r = load("t.yml", withBonus("set_bonus:\n" + STRIKE));
+        assertEquals(List.of(ArmorSetBonus.strike(new io.github.butterflysmp.rpg.core.weapon.ArmorStrike(8, 80, 300,
+                "wither", 5, 8, 200, "b", "s"), 2)), r.find("t_helmet").orElseThrow().setBonus());
+    }
+
+    @Test
+    void aStrikeMissingOrMisTypingAnyTermRefusesTheWholeTier() throws IOException {
+        String[] keys = {"radius", "damage", "cooldown_ticks", "element", "max_targets", "jump_range", "hit_memory_ticks",
+                "bolt_visual", "sound_visual"};
+        for (String key : keys) {
+            String missing = STRIKE.replaceAll("    " + key + ": [^\\n]*\\n", "");
+            assertEquals(0, load("t.yml", withBonus("set_bonus:\n" + missing)).size(), "missing " + key);
+        }
+        assertEquals(0, load("t.yml", withBonus("set_bonus:\n" + STRIKE.replace("cooldown_ticks: 300",
+                "cooldown_ticks: 300.5"))).size(), "a fractional tick");
+        assertEquals(0, load("t.yml", withBonus("set_bonus:\n" + STRIKE.replace("damage: 80", "damage: lots"))).size());
+        assertEquals(0, load("t.yml", withBonus("set_bonus:\n" + STRIKE.replace("radius: 8", "radius: -1"))).size());
+        // POSITIVE CONTROL: the whole entry loads.
+        assertEquals(4, load("t.yml", withBonus("set_bonus:\n" + STRIKE)).size());
     }
 
     // --- A1 (the seat, 2026-12-03): a piece may name its own id ----------------------------------

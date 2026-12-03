@@ -1057,4 +1057,43 @@ class ContentValidatorTest {
         assertTrue(validator(visualsWith("void_implosion"), statusesWith())
                 .validateMobs(phage.apply("void_implosion"), EXISTS, LIVING).isEmpty());
     }
+
+    // ---- A3 (2026-12-03): an armor set's strike. No shipped content reaches these arms; this test causes each. ----
+
+    private static List<io.github.butterflysmp.rpg.core.weapon.ArmorDefinition> setWithStrike(String element, String bolt,
+                                                                                               String sound) {
+        var strike = io.github.butterflysmp.rpg.core.weapon.ArmorSetBonus.strike(
+                new io.github.butterflysmp.rpg.core.weapon.ArmorStrike(8, 80, 300, element, 5, 8, 200, bolt, sound), 2);
+        List<io.github.butterflysmp.rpg.core.weapon.ArmorDefinition> pieces = new java.util.ArrayList<>();
+        for (var slot : io.github.butterflysmp.rpg.core.weapon.ArmorSlot.values()) {
+            String id = "t_" + slot.name().toLowerCase();
+            pieces.add(new io.github.butterflysmp.rpg.core.weapon.ArmorDefinition(id, id,
+                    io.github.butterflysmp.rpg.core.weapon.Rarity.RARE, id, slot, 1, List.of(), java.util.Optional.empty(),
+                    java.util.Optional.of("t"), List.of(strike)));
+        }
+        return pieces;
+    }
+
+    @Test
+    void anArmorStrikesDanglingElementOrVisualsAreEachNamedOncePerSet() {
+        var problems = validator(visualsWith("bolt", "sound"), statusesWith())
+                .validateArmorStrikes(setWithStrike("plazma", "bolt_typo", "sound_typo"));
+        assertEquals(3, problems.size(), "once per SET, not per piece: " + problems);
+        assertTrue(problems.get(0).contains("element 'plazma'"), problems.toString());
+        assertTrue(problems.get(1).contains("bolt_visual 'bolt_typo'"), problems.toString());
+        assertTrue(problems.get(2).contains("sound_visual 'sound_typo'"), problems.toString());
+        // POSITIVE CONTROL: the same set with every reference resolving has no problem.
+        assertEquals(List.of(), validator(visualsWith("bolt", "sound"), statusesWith())
+                .validateArmorStrikes(setWithStrike("wither", "bolt", "sound")));
+    }
+
+    @Test
+    void anArmorStrikesBoltWithASoundStepIsNamed() {
+        var visuals = visualsWith("sound");
+        visuals.register(new VisualDefinition("bolt", List.of(new VisualSpec.Sound("entity.blaze.shoot",
+                NamespacedKey.minecraft("entity.blaze.shoot"), 1.0f, 1.0f))));
+        var problems = validator(visuals, statusesWith()).validateArmorStrikes(setWithStrike("wither", "bolt", "sound"));
+        assertEquals(1, problems.size(), problems.toString());
+        assertTrue(problems.get(0).contains("not particles"), problems.toString());
+    }
 }

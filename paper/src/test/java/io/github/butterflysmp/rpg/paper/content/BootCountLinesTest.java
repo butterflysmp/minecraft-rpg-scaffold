@@ -85,7 +85,8 @@ class BootCountLinesTest {
         // 2026-12-01: + mini_golem_seeds, 65 gear definitions; its recipe does not populate the material axis (BoltorRecipeTest),
         // so indexed and claiming stay 42.
         // 2026-12-01: + blaze_lantern, 64 gear definitions; it has NO recipe (Ben), so indexed and claiming stay 42.
-        assertEquals("Mint-on-craft: 62 indexed, 62 claiming, of 89 gear definitions",
+        // 2026-12-03: + the four wither_rot pieces, which claim no craft (loot only): 93 gear definitions, 62 indexed and claiming.
+        assertEquals("Mint-on-craft: 62 indexed, 62 claiming, of 93 gear definitions",
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 

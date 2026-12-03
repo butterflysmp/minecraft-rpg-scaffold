@@ -21,7 +21,7 @@ import java.util.Locale;
  * a STOP for that stat alone. Absent from the enum, an authored {@code quiver_size_percent} is refused as unknown, so no
  * chainmail tooltip can advertise a bonus nothing delivers.
  */
-public record ArmorSetBonus(Type type, double value, int pieces) {
+public record ArmorSetBonus(Type type, double value, int pieces, java.util.Optional<ArmorStrike> strike) {
 
     /**
      * THE COUNT AN ENTRY NEEDS WHEN IT DECLARES NONE (the seat's A2, 2026-12-03, the Wither Rot brief): the whole set, so
@@ -31,7 +31,17 @@ public record ArmorSetBonus(Type type, double value, int pieces) {
 
     /** An entry that needs the whole set: every caller before A2. */
     public ArmorSetBonus(Type type, double value) {
-        this(type, value, FULL_SET);
+        this(type, value, FULL_SET, java.util.Optional.empty());
+    }
+
+    /** A stat entry at a count (A2). */
+    public ArmorSetBonus(Type type, double value, int pieces) {
+        this(type, value, pieces, java.util.Optional.empty());
+    }
+
+    /** A3: a STRIKE entry at a count. Its {@code value} is its damage, so the record's own checks hold for it. */
+    public static ArmorSetBonus strike(ArmorStrike strike, int pieces) {
+        return new ArmorSetBonus(Type.STRIKE, strike.damage(), pieces, java.util.Optional.of(strike));
     }
 
     /**
@@ -62,7 +72,9 @@ public record ArmorSetBonus(Type type, double value, int pieces) {
     public enum Type {
         HEALTH_REGEN, MANA_REGEN, MAX_SUMMONS, MAX_HEALTH, DEFENSE,
         /** Q3 (2026-11-25): a percent of the held weapon's quiver (50 = +50%), its own term of the quiver stat (Q1). */
-        QUIVER_SIZE_PERCENT;
+        QUIVER_SIZE_PERCENT,
+        /** A3 (2026-12-03): a STRIKE that acts (ArmorStrike); its value is its damage, and it is no stat. */
+        STRIKE;
 
         /** The YAML token: {@code health_regen}. */
         public String token() {
@@ -88,6 +100,12 @@ public record ArmorSetBonus(Type type, double value, int pieces) {
         if (pieces < 1 || pieces > FULL_SET) {
             throw new IllegalArgumentException("set bonus " + type.token() + " needs " + pieces
                     + " pieces; it must be 1 to " + FULL_SET);
+        }
+        // A3: a strike carries its terms, and only a strike does.
+        strike = strike == null ? java.util.Optional.empty() : strike;
+        if ((type == Type.STRIKE) != strike.isPresent()) {
+            throw new IllegalArgumentException("set bonus " + type.token() + (type == Type.STRIKE
+                    ? " needs its strike terms" : " cannot carry strike terms"));
         }
         if (type == Type.MAX_SUMMONS && value != Math.rint(value)) {
             throw new IllegalArgumentException("set bonus max_summons has value " + value + "; it must be a whole number");

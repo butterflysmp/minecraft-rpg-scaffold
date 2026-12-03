@@ -47,6 +47,58 @@ class ArmorSetBonusTest {
         assertNull(ArmorSetBonus.Type.fromToken(null));
     }
 
+    // ---- A3 (2026-12-03): the STRIKE kind ----
+
+    static ArmorStrike strike() {
+        return new ArmorStrike(8, 80, 300, "wither", 5, 8, 200, "bolt", "sound");
+    }
+
+    @Test
+    void aStrikeEntryCarriesItsTermsItsDamageAsValueAndOnlyAStrikeDoes() {
+        ArmorSetBonus s = ArmorSetBonus.strike(strike(), 2);
+        org.junit.jupiter.api.Assertions.assertEquals(ArmorSetBonus.Type.STRIKE, s.type());
+        org.junit.jupiter.api.Assertions.assertEquals(80, s.value(), 1e-12);
+        org.junit.jupiter.api.Assertions.assertEquals(2, s.pieces());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Optional.of(strike()), s.strike());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ArmorSetBonus(ArmorSetBonus.Type.STRIKE, 80, 2), "a strike with no terms");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 80, 2, java.util.Optional.of(strike())),
+                "a stat with strike terms");
+        org.junit.jupiter.api.Assertions.assertEquals(ArmorSetBonus.Type.STRIKE, ArmorSetBonus.Type.fromToken("strike"));
+    }
+
+    @Test
+    void aStrikeRefusesEveryOutOfRangeTerm() {
+        Runnable[] bad = {
+                () -> new ArmorStrike(0, 80, 300, "wither", 5, 8, 200, "b", "s"),
+                () -> new ArmorStrike(Double.NaN, 80, 300, "wither", 5, 8, 200, "b", "s"),
+                () -> new ArmorStrike(8, 0, 300, "wither", 5, 8, 200, "b", "s"),
+                () -> new ArmorStrike(8, 80, 0, "wither", 5, 8, 200, "b", "s"),
+                () -> new ArmorStrike(8, 80, 300, " ", 5, 8, 200, "b", "s"),
+                () -> new ArmorStrike(8, 80, 300, "wither", 0, 8, 200, "b", "s"),
+                () -> new ArmorStrike(8, 80, 300, "wither", 5, Double.POSITIVE_INFINITY, 200, "b", "s"),
+                () -> new ArmorStrike(8, 80, 300, "wither", 5, 8, -1, "b", "s"),
+                () -> new ArmorStrike(8, 80, 300, "wither", 5, 8, 200, "", "s"),
+                () -> new ArmorStrike(8, 80, 300, "wither", 5, 8, 200, "b", null),
+        };
+        for (int i = 0; i < bad.length; i++) {
+            Runnable r = bad[i];
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, r::run, "row " + i);
+        }
+        // POSITIVE CONTROL: the edge values that are legal (a hit memory of 0).
+        new ArmorStrike(8, 80, 1, "wither", 1, 8, 0, "b", "s");
+    }
+
+    @Test
+    void aStrikeIsNoStatSourceAndTheStatBesideItStillAdds() {
+        var c = ArmorSetContributions.of(java.util.Optional.of(new ArmorSetDecision.ActiveSet("t", 4, java.util.List.of(
+                ArmorSetBonus.strike(strike(), 4), new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 5)))));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of("armorset:t", 5.0),
+                c.sources(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.DEFENSE));
+        org.junit.jupiter.api.Assertions.assertEquals(0, c.maxSummons(), "the strike's value is not counted as summons");
+    }
+
     @Test
     void aCountOutsideOneToFourIsRefused() {
         for (int bad : new int[] {0, 5, -1}) {

@@ -1,0 +1,22 @@
+# THE WITHER ROT STRIKE'S BOLT (the seat's A6, 2026-12-03): drawn along each short segment of a jagged bolt, from his
+# chest to the first body, then from each body to the next (ArmorStrikeDriver; the kinks are ArmorStrikes.bolt's).
+# Particles only: Ben's concern was an entity, and none is spawned. In the wither element's colours (its glyph is
+# dark_gray): a near-black core and a dim violet-grey edge. Colours and density are SEAT PLACEHOLDERS; Ben judges by eye.
+# No sound step: a sound here would play once per segment. The sound is wither_rot_strike's, played once per strike.
+steps:
+  - type: particle
+    particle: DUST
+    color: [25, 20, 30]
+    size: 1.3
+    count: 1
+    spread: 0.0
+    speed: 0.0             # inert for DUST
+    samples_per_block: 5
+  - type: particle
+    particle: DUST
+    color: [95, 80, 110]
+    size: 0.7
+    count: 1
+    spread: 0.0
+    speed: 0.0             # inert for DUST
+    samples_per_block: 2

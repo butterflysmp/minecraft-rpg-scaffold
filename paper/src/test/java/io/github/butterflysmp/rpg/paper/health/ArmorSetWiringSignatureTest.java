@@ -39,7 +39,11 @@ class ArmorSetWiringSignatureTest {
     void theLoopReadsTheSetOnceAndMergesItIntoFourReconcilesFirstArguments() throws IOException {
         List<String> c = code(Path.of("health", "PlayerHealthSystem.java"));
         assertTrue(c.size() > 150, "control: the loop's file was read (198 code lines, comments filtered, 2026-11-25), " + c.size() + " lines");
-        assertEquals(1, count(c, "fromSet = ArmorSetItems.contributions(player, keys, armor);"), "ONE read per pass");
+        // 2026-12-03 (A2/A4): the slots are read ONCE into activeSets, and both readers take that one reading.
+        assertEquals(1, count(c, "ArmorSetItems.active(player, keys, armor);"), "ONE read per pass");
+        assertEquals(0, count(c, "ArmorSetItems.contributions("), "and no second read beside it");
+        assertEquals(1, count(c, "ArmorSetContributions.of(activeSets);"), "the stat bonuses from that reading");
+        assertEquals(1, count(c, "armorStrikes.pass(player, activeSets);"), "the strike from that same reading");
         assertEquals(4, count(c, "fromSet.sources(AccessoryStat."), "exactly the four Stat-path bonuses");
 
         int max = at(c, "stats.reconcileMaxModifiers(id, AccessoryContributions.merged(AccessoryContributions.merged(desiredMax, fromSet.sources(AccessoryStat.MAX_HEALTH)),");

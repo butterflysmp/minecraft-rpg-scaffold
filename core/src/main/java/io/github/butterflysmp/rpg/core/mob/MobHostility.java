@@ -105,7 +105,13 @@ public final class MobHostility {
          */
         IMPLOSION(true, true),
         /** A status a player's direct hit put on another player ticks on him (the tick itself is side-blind). */
-        STATUS_TICK(true, false);
+        STATUS_TICK(true, false),
+        /**
+         * A set bonus's STRIKE, its first target and every link of its chain ({@code core.combat.ArmorStrikes}; the seat's
+         * A4, 2026-12-03): SPARED for players ("Never a player or a summon: an area path that spares players today"), and
+         * by area, so a passive body is spared (U1; Ben's WR5).
+         */
+        ARMOR_STRIKE(false, true);
 
         private final boolean landsToday;
         private final boolean selectsByRadius;

@@ -132,6 +132,13 @@ public final class PlayerHealthSystem implements HealthListener {
         this.tomePulses = tomePulses;
     }
 
+    /** The armor set's STRIKE (A4, 2026-12-03), bound after the adapters it deals through. */
+    private volatile ArmorStrikeDriver armorStrikes;
+
+    public void bindArmorStrikes(ArmorStrikeDriver armorStrikes) {
+        this.armorStrikes = armorStrikes;
+    }
+
     /** The Blink's check clocks (the Blink Tome, 2026-11-26), bound after the accessories, the pulse's reason. */
     public void bindOneOfUs(io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard guard) {
         this.oneOfUs = guard;
@@ -260,6 +267,7 @@ public final class PlayerHealthSystem implements HealthListener {
     public void onQuit(UUID id) {
         stats.clear(id);
         if (tomePulses != null) tomePulses.onQuit(id);   // H4: his pulse clock stops on quit
+        if (armorStrikes != null) armorStrikes.onQuit(id);   // A4: a join starts the strike on cooldown; his hits go
     }
 
     /**
@@ -273,6 +281,7 @@ public final class PlayerHealthSystem implements HealthListener {
     public void onRespawn(Player player) {
         UUID id = player.getUniqueId();
         stats.register(id, CombatantStats.DEFAULT_PLAYER_BASE, true);
+        if (armorStrikes != null) armorStrikes.forget(id);   // A4: a respawn starts the strike on cooldown
         scheduler.onEntity(player, () ->
                 renderer.render(new EntityHeartBar(player), stats.current(id), stats.max(id)));
         startReconcileLoop(player);
@@ -339,7 +348,13 @@ public final class PlayerHealthSystem implements HealthListener {
             // THE ARMOR SET, a fifth source (B3, PLAN-armor-sets.md 3): the active set's bonuses, merged into the FIRST (gear)
             // argument of each stat's ONE reconcile through a named merge -- never a second reconcile, never an inline putAll. Off
             // is absence: the set's one key ("armorset:<tier>") is missing from the next pass and the reconciler drops it.
-            io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions fromSet = ArmorSetItems.contributions(player, keys, armor);
+            // A2/A4 (2026-12-03): the four slots are READ ONCE a pass, and both readers take that one reading: the stat
+            // bonuses (merged below) and the set's STRIKE, whose clock is asked on this same thread.
+            java.util.List<io.github.butterflysmp.rpg.core.weapon.ArmorSetDecision.ActiveSet> activeSets =
+                    ArmorSetItems.active(player, keys, armor);
+            io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions fromSet =
+                    io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions.of(activeSets);
+            if (armorStrikes != null) armorStrikes.pass(player, activeSets);
             // Its weapon damage is the exception, and has its own stat: no AccessoryStat reaches weapon hits
             // only. Inert until a Caster is marked a weapon hit (seat ruling L1).
             stats.reconcileLevelDamageModifiers(id, fromLevel.weaponDamageSources());

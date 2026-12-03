@@ -47,7 +47,10 @@ class MobHostilityTableTest {
                 // U3 (the seat, 2026-11-29, Harvester): "Sides as Smolder: MOB side only, PvpPath spared entry". SPARED.
                 Map.entry(PvpPath.CONSUMED_BURST, false),
                 // U4 (the seat, 2026-11-29, Hunger): "every MOB-side, non-passive body". SPARED.
-                Map.entry(PvpPath.DEVOUR, false));
+                Map.entry(PvpPath.DEVOUR, false),
+                // A4 (the seat, 2026-12-03, the Wither Rot strike): "Never a player or a summon: an area path that spares
+                // players today". SPARED.
+                Map.entry(PvpPath.ARMOR_STRIKE, false));
         assertEquals(PvpPath.values().length, today.size(), "every path has a pinned verdict");
         for (PvpPath p : PvpPath.values()) {
             assertEquals(today.get(p), harms(Side.PLAYER, Side.PLAYER, false, false, false, p), p.name());

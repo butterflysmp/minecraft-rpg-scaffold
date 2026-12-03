@@ -109,7 +109,7 @@ class AccessorySourceKeysTest {
         }
         others.add(io.github.butterflysmp.rpg.core.progression.LevelBonus.SOURCE);
         File[] tiers = new File("src/main/resources/content/armor").listFiles((d, n) -> n.endsWith(".yml"));
-        assertTrue(tiers != null && tiers.length == 7, "control: the seven shipped tiers are found");
+        assertTrue(tiers != null && tiers.length == 8, "control: the eight shipped tiers are found (2026-12-03: + wither_rot)");
         assertTrue(others.contains("level") && others.contains("accessory:0") && others.contains("CHEST"),
                 "control: the level, accessory and slot keys are in the list");
         for (File f : Objects.requireNonNull(tiers)) {
