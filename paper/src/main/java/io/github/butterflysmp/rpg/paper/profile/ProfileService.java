@@ -12,7 +12,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
+import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -36,6 +38,8 @@ public final class ProfileService {
     private final Logger log;
     private final LongSupplier clock;
     private final Map<UUID, CompletableFuture<PlayerProfile>> profiles = new ConcurrentHashMap<>();
+    /** H1: see {@link #bindLiveFields}. Volatile: bound once in onEnable, read on every save. */
+    private volatile Function<UUID, UnaryOperator<PlayerProfile>> liveFields = id -> UnaryOperator.identity();
 
     public ProfileService(PlayerRepository repository, Logger log, LongSupplier clock) {
         this.repository = repository;
@@ -62,7 +66,9 @@ public final class ProfileService {
         CompletableFuture<PlayerProfile> loading = profiles.remove(playerId);
         if (loading == null) return;
 
-        loading.thenCompose(profile -> repository.save(profile.withLastSeen(clock.getAsLong())))
+        // H1: his live fields CAPTURED NOW, on the quit's own thread, though the save may run later on the I/O thread.
+        UnaryOperator<PlayerProfile> live = live(playerId);
+        loading.thenCompose(profile -> repository.save(live.apply(profile).withLastSeen(clock.getAsLong())))
                 .exceptionally(error -> {
                     log.log(Level.SEVERE, "Failed to save profile for " + playerId, error);
                     return null;
@@ -204,7 +210,7 @@ public final class ProfileService {
         PlayerProfile current = loading.getNow(null);
         if (current == null) return false;
 
-        PlayerProfile updated = current.withNexusSlot(slot);
+        PlayerProfile updated = live(playerId).apply(current.withNexusSlot(slot));
         profiles.put(playerId, CompletableFuture.completedFuture(updated));
         repository.save(updated).exceptionally(error -> {
             log.log(Level.SEVERE, "Failed to persist Nexus slot change for " + playerId, error);
@@ -269,9 +275,11 @@ public final class ProfileService {
         long after = PlayerLevel.plus(before, amount);
 
         PlayerProfile updated = current.withLifetimeXp(after);
+        boolean levelled = PlayerLevel.levelFor(before) != PlayerLevel.levelFor(after);
+        if (levelled) updated = live(playerId).apply(updated);   // H1: a write-through carries his live fields
         profiles.put(playerId, CompletableFuture.completedFuture(updated));
 
-        if (PlayerLevel.levelFor(before) != PlayerLevel.levelFor(after)) {
+        if (levelled) {
             repository.save(updated).exceptionally(error -> {
                 log.log(Level.SEVERE, "Failed to persist level-up for " + playerId, error);
                 return null;
@@ -312,7 +320,7 @@ public final class ProfileService {
         PlayerProfile current = loading.getNow(null);
         if (current == null) return false;
 
-        PlayerProfile updated = current.withLifetimeXp(Math.max(0L, lifetimeXp));
+        PlayerProfile updated = live(playerId).apply(current.withLifetimeXp(Math.max(0L, lifetimeXp)));
         profiles.put(playerId, CompletableFuture.completedFuture(updated));
         repository.save(updated).exceptionally(error -> {
             log.log(Level.SEVERE, "Failed to persist lifetime XP change for " + playerId, error);
@@ -364,7 +372,7 @@ public final class ProfileService {
         PlayerProfile current = loading.getNow(null);
         if (current == null) return false;
 
-        PlayerProfile updated = current.withVaultMigrated(true);
+        PlayerProfile updated = live(playerId).apply(current.withVaultMigrated(true));
         profiles.put(playerId, CompletableFuture.completedFuture(updated));
         repository.save(updated).exceptionally(error -> {
             log.log(Level.SEVERE, "Failed to persist the vault migration stamp for " + playerId
@@ -383,7 +391,7 @@ public final class ProfileService {
         PlayerProfile current = loading.getNow(null);
         if (current == null) return false;
 
-        PlayerProfile updated = current.withStarEnabled(enabled);
+        PlayerProfile updated = live(playerId).apply(current.withStarEnabled(enabled));
         profiles.put(playerId, CompletableFuture.completedFuture(updated));
         repository.save(updated).exceptionally(error -> {
             log.log(Level.SEVERE, "Failed to persist Nexus star toggle for " + playerId, error);
@@ -488,7 +496,7 @@ public final class ProfileService {
         PlayerProfile current = loading.getNow(null);
         if (current == null) return false;
 
-        PlayerProfile updated = change.apply(current);
+        PlayerProfile updated = live(playerId).apply(change.apply(current));
         profiles.put(playerId, CompletableFuture.completedFuture(updated));
         repository.save(updated).exceptionally(error -> {
             log.log(Level.SEVERE, "Failed to persist " + what + " for " + playerId, error);
@@ -515,6 +523,38 @@ public final class ProfileService {
         if (current.souls() == Math.max(0, souls)) return true;
         profiles.put(playerId, CompletableFuture.completedFuture(current.withSouls(souls)));
         return true;
+    }
+
+    /**
+     * Put his SAVED HEALTH into the cached profile (the seat's H1, 2026-12-03): a value, or empty for "none saved" (the
+     * next join is at full). <b>CACHE ONLY, NO DISK WRITE</b>, {@link #setSouls}' discipline. Its callers are the
+     * respawn (empty: a respawn is at full) and the selftest's hold; the live value reaches every save through
+     * {@link #bindLiveFields}.
+     *
+     * @return false if the profile is not loaded or could not be read; nothing is cached then.
+     */
+    public boolean setSavedHealth(UUID playerId, java.util.OptionalDouble health) {
+        CompletableFuture<PlayerProfile> loading = profiles.get(playerId);
+        if (loading == null || !loading.isDone() || loading.isCompletedExceptionally()) return false;
+        PlayerProfile current = loading.getNow(null);
+        if (current == null) return false;
+        PlayerProfile updated = health.isPresent() ? current.withSavedHealth(health.getAsDouble()) : current.withoutSavedHealth();
+        profiles.put(playerId, CompletableFuture.completedFuture(updated));
+        return true;
+    }
+
+    /**
+     * H1: WHAT EVERY SAVE OF A LIVE PLAYER'S PROFILE CARRIES THAT THE CACHE DOES NOT (his current health, from
+     * {@code HealthArrivals.liveFields}). Asked ON THE CALLER'S THREAD at each save point, and the operator it returns
+     * holds the values read at that moment, so a save that runs later on the I/O thread reads nothing live. The save
+     * points, READ: {@link #onQuit}, {@link #saveAllAndClear}, and every write-through setter. Identity until bound.
+     */
+    public void bindLiveFields(Function<UUID, UnaryOperator<PlayerProfile>> liveFields) {
+        this.liveFields = liveFields;
+    }
+
+    private UnaryOperator<PlayerProfile> live(UUID playerId) {
+        return liveFields.apply(playerId);
     }
 
     /** The profile, if it has finished loading and did not fail. */
@@ -555,8 +595,9 @@ public final class ProfileService {
                 .map(id -> {
                     CompletableFuture<PlayerProfile> loading = profiles.remove(id);
                     if (loading == null) return CompletableFuture.completedFuture(null);
+                    UnaryOperator<PlayerProfile> live = live(id);   // H1: captured now, as onQuit does
                     return loading
-                            .thenCompose(p -> repository.save(p.withLastSeen(clock.getAsLong())))
+                            .thenCompose(p -> repository.save(live.apply(p).withLastSeen(clock.getAsLong())))
                             .exceptionally(error -> {
                                 log.log(Level.SEVERE, "Failed to save profile for " + id
                                         + " during shutdown", error);

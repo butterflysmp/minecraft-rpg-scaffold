@@ -441,6 +441,15 @@ public final class SelfTestService {
     /** S5 (2026-11-28): the run's snapshot captures and restores his souls through it. */
     public void bindSouls(io.github.butterflysmp.rpg.paper.souls.SoulsService souls) { this.souls = souls; }
 
+    private volatile io.github.butterflysmp.rpg.paper.health.HealthArrivals arrivals;
+
+    /** H6 (2026-12-03): a run HOLDS his saved health at its start's value until its restore writes the store back. */
+    public void bindArrivals(io.github.butterflysmp.rpg.paper.health.HealthArrivals arrivals) { this.arrivals = arrivals; }
+
+    java.util.Optional<io.github.butterflysmp.rpg.paper.health.HealthArrivals> arrivals() {
+        return java.util.Optional.ofNullable(arrivals);
+    }
+
     private volatile java.util.function.Function<java.util.UUID, java.util.Optional<java.util.List<io.github.butterflysmp.rpg.core.hud.Sidebar.Line>>> sidebar = id -> java.util.Optional.empty();
     private volatile java.util.function.Function<java.util.UUID, String> leaveParty = id -> "none";
 

@@ -810,6 +810,13 @@ public final class RpgPlugin extends JavaPlugin {
         this.healthSystem.bindAccessories(accessories, profiles);
         // And the current cell's fragments (slice 4), read through the same Stones the stone casts from.
         this.healthSystem.bindFragments(adapters.stones());
+        // LOGIN HEALTH (the seat's H1 to H3, 2026-12-03; BEN: "B, what you log out with"): restored once per join and
+        // once per respawn by the loop above, and saved at every save of his profile through the live fields. ALWAYS
+        // LOGGED, not under /rpg mobtrace: one line per join or respawn, and a gate reads it without typing anything.
+        io.github.butterflysmp.rpg.paper.health.HealthArrivals healthArrivals = new io.github.butterflysmp.rpg.paper.health.HealthArrivals(
+                stats, profiles, getLogger()::info, Bukkit::getCurrentTick);
+        this.healthSystem.bindArrivals(healthArrivals);
+        profiles.bindLiveFields(healthArrivals::liveFields);
         // RADIANT PULSE (the Healing Tome's, an enchant since 2026-12-01): one clock per wearer, started and stopped by the
         // reconcile pass's own accessory reading, and re-checked at each pulse through the same function. It reads the
         // enchants as loaded now, and the summon store to know a summon. Traced under /rpg mobtrace.
@@ -949,6 +956,7 @@ public final class RpgPlugin extends JavaPlugin {
                         p, mob, this.mobs, adapters, gs, stage, preAdd), beams, teleports, shooter, pouncer, fuser,
                 fireCadence, this);
         selfTest.bindSouls(souls);   // S5: the run's snapshot captures and restores his souls
+        healthSystem.arrivals().ifPresent(selfTest::bindArrivals);   // H6: a run holds his saved health
         selfTestDamage.bind(selfTest);
         // The dev fight fixture (GATE-fight-ring.md). The fight file is read at each start, so a reload is picked up.
         fightFixtures = new io.github.butterflysmp.rpg.paper.fight.FightFixtures(adapters,

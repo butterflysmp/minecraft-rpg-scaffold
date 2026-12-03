@@ -235,13 +235,22 @@ final class SelfTestSnapshot {
         return target > current ? target : Double.NaN;
     }
 
+    /** His custom health at run start, or NaN when the store did not track him: the value the run HOLDS as saved (H6). */
+    double health() {
+        return health;
+    }
+
     /**
      * Put his custom health back, {@link #HEALTH_RESTORE_DELAY_TICKS} after the restore, on his own thread, and log
-     * {@code HEALTH saved=<s> customHP=<c>/<m> wrote=<w|none>} through {@code log}. At a server stop (the inline
-     * scheduler) the delayed task is REFUSED and named by the caller's NOT-RESTORED line: his health is not saved with
-     * him (a join registers him at full, {@code PlayerHealthSystem.onJoin}), so nothing is lost.
+     * {@code HEALTH saved=<s> customHP=<c>/<m> wrote=<w|none>} through {@code log}; then run {@code afterWrite} (H6: the
+     * arrivals' release, so his saves carry his live health again).
+     *
+     * <p><b>AT A SERVER STOP OR A QUIT</b> the delayed task is REFUSED (the caller's NOT-RESTORED line names a stop). His
+     * health IS saved with him since 2026-12-03 (H1), and what is saved is the value the run HELD from its start
+     * ({@code HealthArrivals.hold}), never a mid-run wound: the release never ran, so the hold stands through the save.
      */
-    void restoreHealthLater(Player p, CombatantStats stats, Scheduler scheduler, java.util.function.Consumer<String> log) {
+    void restoreHealthLater(Player p, CombatantStats stats, Scheduler scheduler, java.util.function.Consumer<String> log,
+                            Runnable afterWrite) {
         scheduler.onEntityLater(p, () -> {
             if (!stats.tracks(id)) {
                 log.accept("HEALTH saved=" + fmtHealth(health) + " untracked: nothing written");
@@ -249,6 +258,7 @@ final class SelfTestSnapshot {
             }
             double target = healthToRestore(health, stats.current(id), stats.max(id));
             if (!Double.isNaN(target)) stats.setCurrent(id, target, id, true);
+            afterWrite.run();
             log.accept("HEALTH saved=" + fmtHealth(health) + " customHP=" + fmtHealth(stats.current(id)) + "/"
                     + fmtHealth(stats.max(id)) + " wrote=" + (Double.isNaN(target) ? "none" : fmtHealth(target)));
         }, HEALTH_RESTORE_DELAY_TICKS);

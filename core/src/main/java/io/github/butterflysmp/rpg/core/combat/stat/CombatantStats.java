@@ -355,6 +355,31 @@ public final class CombatantStats {
         }
     }
 
+    /**
+     * H3 (2026-12-03): his arrival health written at a join or a respawn ({@code HealthArrival}), clamped to [0, max].
+     * One change, a HEAL up or a DAMAGE down, with <b>NO DEALER</b>, which is the whole difference from
+     * {@link #setCurrent}: that method emits a fall as DAMAGE dealt by himself, and {@code DamagePopupManager} draws a
+     * number for every DAMAGE with a player dealer, so a login below 100 would have shown him a damage number. Not
+     * through Defense, so armour does not wear. A write to 0 is a transition (he dies, as H2's clamp rules). Nothing
+     * moved, or a NaN, writes and emits nothing. No-op on an untracked combatant.
+     */
+    public void restoreCurrent(UUID id, double value) {
+        HealthState state = states.get(id);
+        if (state == null || Double.isNaN(value)) return;
+        double before = state.current();
+        double target = Math.max(0.0, Math.min(state.max(), value));
+        if (target == before) return;
+        if (target > before) {
+            state.heal(target - before);
+            listener.onChange(new HealthChange(id, state.player(), HealthChange.Kind.HEAL, target - before,
+                    null, false, state.current(), state.max(), false));
+        } else {
+            boolean zero = state.damage(before - target);
+            listener.onChange(new HealthChange(id, state.player(), HealthChange.Kind.DAMAGE, before - target,
+                    null, false, state.current(), state.max(), zero));
+        }
+    }
+
     /** Heal {@code id} by {@code amount}, capped at max. No-op on an untracked combatant. */
     public void heal(UUID id, double amount, UUID dealer, boolean dealerIsPlayer) {
         HealthState state = states.get(id);
