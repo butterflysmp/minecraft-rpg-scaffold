@@ -161,12 +161,18 @@ public final class ArmorLore {
         // else is worn). A blank, the header, one line per entry with Ben's real number in his unit. Placement, wording
         // and colours are SEAT PLACEHOLDERS 2026-11-25, OPEN FOR BEN. A piece with no set bonus adds nothing at all, so
         // a set without one (chainmail, STOPPED) renders exactly as before.
+        //
+        // A2 (2026-12-03): ONE HEADER PER TIER, lowest count first, each tier's lines under it. A set whose entries all
+        // need four has one tier and renders exactly as before (the header is SET_BONUS_HEADER). One blank above the block,
+        // none between tiers (CC'S CALL; the alternative, a blank between tiers, is one line longer).
         if (!armor.setBonus().isEmpty()) {
             lore.add(GearLore.blank());
-            lore.add(GearLore.plain(ArmorLoreLines.SET_BONUS_HEADER, NamedTextColor.GOLD));
-            for (var entry : armor.setBonus()) {
-                lore.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry), NamedTextColor.GRAY));
-            }
+            ArmorLoreLines.setBonusTiers(armor.setBonus()).forEach((pieces, entries) -> {
+                lore.add(GearLore.plain(ArmorLoreLines.setBonusHeader(pieces), NamedTextColor.GOLD));
+                for (var entry : entries) {
+                    lore.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry), NamedTextColor.GRAY));
+                }
+            });
         }
 
         GearLore.appendFlavor(lore, armor);

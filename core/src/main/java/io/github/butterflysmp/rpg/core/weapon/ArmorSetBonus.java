@@ -21,7 +21,35 @@ import java.util.Locale;
  * a STOP for that stat alone. Absent from the enum, an authored {@code quiver_size_percent} is refused as unknown, so no
  * chainmail tooltip can advertise a bonus nothing delivers.
  */
-public record ArmorSetBonus(Type type, double value) {
+public record ArmorSetBonus(Type type, double value, int pieces) {
+
+    /**
+     * THE COUNT AN ENTRY NEEDS WHEN IT DECLARES NONE (the seat's A2, 2026-12-03, the Wither Rot brief): the whole set, so
+     * every file written before {@code pieces:} existed reads exactly as it did (B2, Ben: "Full set only").
+     */
+    public static final int FULL_SET = 4;   // ArmorSlot.values().length; a constant expression so it can be read in a switch
+
+    /** An entry that needs the whole set: every caller before A2. */
+    public ArmorSetBonus(Type type, double value) {
+        this(type, value, FULL_SET);
+    }
+
+    /**
+     * A2: WHICH OF A SET'S ENTRIES ARE LIVE, a pure function of how many of its pieces are worn. An entry is live when
+     * its {@code pieces} is met; and for a KIND ({@link Type}) declared at more than one count, ONLY THE HIGHEST COUNT
+     * MET is live (Ben, of the 4-piece strike: "An upgraded version"), so 2 or 3 pieces give the 2-piece entry and 4 give
+     * the 4-piece entry, never both. Entries of different kinds are independent and still add as before. Two entries of
+     * one kind at the SAME count are both live, as before A2 (where every entry was at 4). Declared order is kept.
+     *
+     * @param worn how many of the set's pieces are worn, each in its own slot (a broken piece counts: B2)
+     */
+    public static java.util.List<ArmorSetBonus> live(java.util.List<ArmorSetBonus> declared, int worn) {
+        java.util.Map<Type, Integer> highest = new java.util.EnumMap<>(Type.class);
+        for (ArmorSetBonus b : declared) {
+            if (b.pieces() <= worn) highest.merge(b.type(), b.pieces(), Math::max);
+        }
+        return declared.stream().filter(b -> b.pieces() <= worn && b.pieces() == highest.get(b.type())).toList();
+    }
 
     /**
      * Ben's unit for health regen: "the every 5s number". The stats sheet's own window
@@ -55,6 +83,11 @@ public record ArmorSetBonus(Type type, double value) {
         if (!Double.isFinite(value) || value == 0) {
             throw new IllegalArgumentException("set bonus " + type.token() + " has value " + value
                     + "; it must be a finite, non-zero number");
+        }
+        // A2: one to four pieces. A count above the slot count could never be met, and one below 1 always would be.
+        if (pieces < 1 || pieces > FULL_SET) {
+            throw new IllegalArgumentException("set bonus " + type.token() + " needs " + pieces
+                    + " pieces; it must be 1 to " + FULL_SET);
         }
         if (type == Type.MAX_SUMMONS && value != Math.rint(value)) {
             throw new IllegalArgumentException("set bonus max_summons has value " + value + "; it must be a whole number");
