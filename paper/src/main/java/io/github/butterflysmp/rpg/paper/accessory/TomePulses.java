@@ -279,10 +279,10 @@ public final class TomePulses {
     private void feedback(LivingEntity target, EnchantBehaviour.RadiantPulse spec) {
         Location at = target.getLocation().add(0, 1.0, 0);
         if (spec.particle() != null) {
-            target.getWorld().spawnParticle(particle(spec.particle()), at, spec.particleCount(), 0.4, 0.5, 0.4, 0.0);
+            target.getWorld().spawnParticle(particle(spec.particle()), at, spec.particleCount(), 0.4, 0.5, 0.4, 0.0, null, true);
         }
         if (spec.heartParticle() != null) {
-            target.getWorld().spawnParticle(particle(spec.heartParticle()), at.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0.0);
+            target.getWorld().spawnParticle(particle(spec.heartParticle()), at.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0.0, null, true);
         }
         boolean sound = spec.sound() != null && target instanceof Player;
         if (sound) ((Player) target).playSound(target.getLocation(), spec.sound(), 0.6f, 1.2f);

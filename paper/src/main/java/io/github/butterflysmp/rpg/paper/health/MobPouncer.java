@@ -396,7 +396,7 @@ public final class MobPouncer {
     private void warn(Pair p) {
         Location mid = p.mount.getLocation().add(0, p.mount.getHeight() * 0.5, 0);
         p.mount.getWorld().spawnParticle(Particle.valueOf(p.pounce.windupParticle().toUpperCase(Locale.ROOT)), mid,
-                p.pounce.windupParticleCount(), 0.6, 0.4, 0.6, 0.1);
+                p.pounce.windupParticleCount(), 0.6, 0.4, 0.6, 0.1, null, true);
     }
 
     private void launch(Pair p, Vec3 feet) {
