@@ -82,14 +82,30 @@ import java.util.function.Supplier;
  * {@code EntityDataTypes.INT}, whose id at V_26_1 is 1 in its own {@code entity_data_serializer} mapping (executed from
  * its pinned jar). {@link #selfCheck} logs the index, the type's id for the running server, and the server version, so
  * a protocol change shows in R0 and not in play.
+ *
+ * <p><b>RE-READ FOR 26.3, 2026-12-04 (the seat's S3; docs/accounts/reads-26.3.md).</b> On the 26.3 server jar
+ * ({@code paper-26.3}, build 273) every class's {@code static {}} counts the same: {@code Entity} 8, {@code LivingEntity}
+ * 7, {@code Mob} 1, {@code PathfinderMob} and {@code Monster} none, and {@code Creeper.DATA_SWELL_DIR} is still
+ * Creeper's first, with Creeper still extending Monster: the index is still 16. Vanilla still registers
+ * {@code EntityDataSerializers.INT} second (id 1). PacketEvents 2.14.0 names the 26.3 server {@code V_26_3}
+ * (protocol 777). Its own id for {@code INT} on 26.3 was NOT executed (its API is null outside a server): the
+ * self-check logs it at R0, where the gate reads it.
  */
 public final class PhageFuser {
 
-    /** READ: the creeper's swell-direction synched-data index on the pinned 26.1.2 server (class javadoc). */
+    /** READ: the creeper's swell-direction synched-data index, on 26.1.2 and again on 26.3 (class javadoc). */
     public static final int SWELL_DIR_INDEX = 16;
 
-    /** The server version the index was read for: PacketEvents' name for the pinned server's protocol (775). */
-    static final String READ_FOR = "V_26_1";
+    /**
+     * The server version the index was read for: PacketEvents' name for the pinned server, {@code V_26_3} (protocol
+     * 777; was {@code V_26_1}, 775, until the 26.3 update).
+     */
+    static final String READ_FOR = "V_26_3";
+
+    /** Is this PacketEvents server name one the index was read for? The self-check's one comparison. */
+    static boolean readFor(String serverVersionName) {
+        return serverVersionName.startsWith(READ_FOR);
+    }
 
     /** Vanilla's {@code SwellGoal} priority, READ ({@code Creeper#registerGoals}: {@code addGoal(2, new SwellGoal)}). */
     static final int HOLD_PRIORITY = 2;
@@ -128,7 +144,7 @@ public final class PhageFuser {
             int typeId = EntityDataTypes.INT.getId(version.toClientVersion());
             String line = "Phage swell packet: index=" + SWELL_DIR_INDEX + " type=int typeId=" + typeId + " server="
                     + version.name() + " readFor=" + READ_FOR;
-            return version.name().startsWith(READ_FOR) ? line
+            return readFor(version.name()) ? line
                     : "UNVERIFIED " + line + ": the index was READ for " + READ_FOR + "; re-read it before trusting a swell";
         } catch (RuntimeException e) {
             return "UNVERIFIED Phage swell packet: PacketEvents could not answer (" + e + ")";
