@@ -111,7 +111,8 @@ class FightDragonSourceTest {
 
     /**
      * VANILLA'S PER-PART SCALING IS NEVER APPLIED TO OUR NUMBER (the seat: our store's number is the number). READ, the
-     * pinned jar: a hit on any part but the head is scaled to amount/4 + min(amount, 1) before the damage event. The
+     * pinned jar: a hit on any part but the head is scaled to amount/4 + min(amount, 1) before the damage event (on 26.3,
+     * any part but the head AND THE NECK: READ, {@code EnderDragon.hurt}, 2026-12-04). The
      * melee rider TOKENS that amount and lands the weapon's own figure, so the scaling touches only the token: the
      * rider must never read the event's amount.
      */

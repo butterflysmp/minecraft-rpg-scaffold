@@ -14,7 +14,8 @@ import java.util.function.IntUnaryOperator;
  * {@code .minecraft/versions/26.1.2/26.1.2.jar}, the server {@code run/versions/26.1.2/paper-26.1.2.jar}):
  * <ul>
  *   <li><b>THE ADD (2026-11-18, feat/drag-additive):</b> the drag reaches a player as a {@code ClientboundExplodePacket}
- *       whose {@code playerKnockback} the client hands to {@code Entity#addDeltaMovement}, which is
+ *       whose {@code playerKnockback} the client hands to {@code Entity#addDeltaMovement} (on 26.3, to
+ *       {@code pushFromExplosion}, then {@code push(DDD)}, the same add: READ 2026-12-04), which is
  *       {@code setDeltaMovement(getDeltaMovement().add(v))} ({@code ClientPacketListener#handleExplosion}; no override
  *       in {@code LocalPlayer}, {@code AbstractClientPlayer}, {@code Player} or {@code LivingEntity}). So it is ADDED to
  *       his momentum, whatever it is, and it is applied BEFORE his next tick ({@code Minecraft#runTick}:
