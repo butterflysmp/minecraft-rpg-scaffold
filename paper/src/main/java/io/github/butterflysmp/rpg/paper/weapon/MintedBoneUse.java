@@ -28,6 +28,8 @@ package io.github.butterflysmp.rpg.paper.weapon;
  * <p>Nothing else (READ): the constant-pool search finds {@code Items.BONE} only in {@code Wolf}, {@code BegGoal},
  * {@code Items}, {@code CreativeModeTabs} and the data generators (loot tables that DROP bones, the recipe, an
  * advancement). No block class, no dispenser behaviour, no composter entry, no fuel, no brewing, no trade, no tag names it.
+ * (On 26.3 two more data files name it, both loot tables that only DROP bones: {@code barrels/abandoned_camp_barrel} and
+ * {@code chests/abandoned_camp_common_chest}. No new use. READ 2026-12-04.)
  * The bone has no use of its own (registered with {@code registerItem(String)}: a plain {@code Item}), so a right click in
  * the air or on a block does nothing.
  */

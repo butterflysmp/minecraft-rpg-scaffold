@@ -435,7 +435,9 @@ C080 | class | api | org.bukkit.inventory.meta.trim.ArmorTrim | paper/src/main/j
 C081 | cpref | server | net/minecraft/world/item/Items#GLASS_BOTTLE | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- every class naming Items.GLASS_BOTTLE
 C082 | method | server | net.minecraft.world.item.BottleItem#use | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- water source and dragon's breath cloud
 C084 | class | server | net.minecraft.core.cauldron.CauldronInteractions | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- WATER cauldron takes a glass bottle
-C087 | class | server | net.minecraft.core.dispenser.DispenseItemBehavior$10 | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- dispenser fills bottle; BlockDispenseEvent first
+# C087 RE-ADDRESSED 2026-12-04 (the seat): on 26.3 the glass bottle's dispenser behaviour is $9 ($10 is the respawn
+# anchor). Addressed as on 26.3, the next update's OLD jar; against 26.1.2 this line compares a different class.
+C087 | class | server | net.minecraft.core.dispenser.DispenseItemBehavior$9 | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- dispenser fills bottle; BlockDispenseEvent first
 C088 | method | server | net.minecraft.world.inventory.BrewingStandMenu$PotionSlot#mayPlaceItem | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- glass bottle may sit in potion slot
 C089 | resgrep | server | data/minecraft/recipe/#glass_bottle | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedBottleUse.java:10 -- honey_bottle crafting only; no smelting takes it
 C090 | cpref | server | net/minecraft/world/item/Items#PUMPKIN_SEEDS | paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedSeedsUse.java:8, paper/src/main/java/io/github/butterflysmp/rpg/paper/weapon/MintedSeedsUse.java:9 -- every class naming PUMPKIN_SEEDS
