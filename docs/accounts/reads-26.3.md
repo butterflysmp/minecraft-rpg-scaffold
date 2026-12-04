@@ -1688,3 +1688,74 @@ checks no damage type. Entering a fight world and leaving it are such teleports.
 | our abilities' and mobs' own damage (beams, shots, implosions, Knell, our shapes) | **ours**: our health store, not `hurtServer` | **no** |
 
 On 26.1.2 the window opened only on respawn and at login. **Nothing is built.** His to accept.
+
+## STEP 1B, PART 3, 2026-12-04: P2, BEN CHOSE (B). APPENDED
+
+**Ben's words, 2026-12-04 (relayed by the seat, verbatim),** on the two fixes for P2, (A) kill it again so it dies in
+place, (B) refuse its hits and let it fly to its podium and die there:
+
+> "B is good, just keep in mind our current arena doesn't have a podium"
+
+### P2, STEP 1: WHERE THE DYING DRAGON GOES IN OUR ARENA (READ, the 26.3 server jar, and our code)
+
+1. **Where it flies.** The DYING phase (`DragonDeathPhase.doServerTick`) aims at
+   `getHeightmapPos(MOTION_BLOCKING, dragon.getPodium())`: the top of the column at its podium.
+   - **Our fight sets the podium** (`FightInstance.spawnDragon`: `e.setPodium(podium)`) to the arena's centre, (0, 0)
+     of the fight world (`dragon.yml`, `arena.centre_x 0`, `centre_z 0`).
+   - **There is no vanilla podium**: our arena is the generated end-stone disc, radius 56, top block y 64. So the point
+     is **the top of the disc at the centre, (0.5, 65, 0.5)** (READ for the method; INFERRED for the height, from the
+     generated disc, with no execution).
+   - It depends on the heightmap at the centre column. On the generated arena that column is the disc. A `template`
+     arena, which is not shipped, could put something else there.
+2. **Can it reach it, and when does the death animation start?** The point is inside the arena, on its floor. Each tick
+   of flight the phase keeps its health at 1. It sets health 0, which starts the animation, as soon as one of these is
+   true (READ):
+   - it is within 10 blocks of the point;
+   - it is more than 150 blocks from it;
+   - it collides with anything, horizontally or vertically (a pillar included).
+
+   The arena's radius is 56, so the 150-block case can't arise inside it. **Nothing READ sends it toward the void.**
+3. **Ticks of flight and of animation, kill to our 200-tick removal.**
+   - **Best:** killed within 10 blocks of the centre point. The animation starts on the next tick, and he sees about
+     199 ticks of it before we remove it (the animation itself runs 200).
+   - **Worst: UNVERIFIED.** The flight time depends on where it was and how it was turning when killed. It flies at the
+     DYING phase's speed (`getFlySpeed` 3.0, five times the 0.6 of most phases) through the dragon's own steering, which
+     no static read turns into a tick count.
+   - **If the flight took more than 200 ticks, he would see only flight before our removal.** J1 logs what happens.
+4. **On arrival.**
+   - Its health goes to 0 and the 200-tick animation plays: particles, a slow rise.
+   - No XP: `expToDrop` is the death event's dropped XP, which our win sets to 0.
+   - No block changes: `MOB_GRIEFING` is off in the fight world.
+   - No exit portal or egg, unless the dragon has a vanilla `dragonFight`. INFERRED: ours does not, since vanilla's fight
+     is made inert in our worlds.
+   - No second death event: `die()` is not called again.
+   - The death sound goes to the players in range, as on 26.1.2.
+   - **Before (B)'s fix, its wings and head could strike him on the way; with it, nothing it touches is hurt or
+     pushed.**
+
+**Branch taken:** the read shows no leaving of the arena, no void and no animation that can never start. So step 2 was
+built.
+
+### P2, STEP 2: THE FIX (`fix/dragon-death-26.3`, Tier FULL)
+
+From the tick the win is recorded (`FightInstance.onDragonDeath`, where `won` becomes true) until `removeDragon`:
+
+| clause | the event (26.3, READ) | the refusal |
+|---|---|---|
+| a. it deals no damage | its wing and head hits are `hurtServer(mobAttack(dragon))`, which raise `EntityDamageByEntityEvent` (damager: the dragon; its breath cloud's damager is the cloud, whose source is the dragon) | `RpgListeners.onWonDragonDeals`, LOWEST: cancelled before any health moves and before our pricing (HIGH, `ignoreCancelled`) |
+| b. it pushes nobody | its wing's push is `Entity.push(…, dragon)`, which raises `EntityPushedByEntityAttackEvent` (`getPushedBy()` = the dragon) and returns before moving anyone when cancelled | `RpgListeners.onWonDragonPushes`, LOWEST |
+| c. it takes no damage | vanilla: `EntityDamageEvent` on it; ours: the store's entry | the dragon's `DamageGate` rule is KEPT, never damageable (`FightInstance.wonGate`), where the win used to release it: `onGatedDamage` (LOWEST) and `BukkitCombatant` refuse; `removeDragon` releases it |
+| d. vanilla otherwise alone | none | nothing in the fix sets its health, phase, velocity or position |
+
+- **One line per refusal:** `FIGHT won-dragon refused kind=<deal|push|take> t=<fight tick> dragon=<uuid>
+  other=<name or source> amount=<%.3f>`, written by `core.fight.WonDragon.line`.
+- **Our old comment that "the wing's push is not an event" was wrong,** on 26.1.2 as on 26.3. It is corrected.
+
+### OPEN FOR BEN: THE DYING DRAGON IN AN ARENA WITH NO PODIUM
+
+- **What he will see on 26.3:** after the kill, the dragon flies to the middle of the arena floor, harmlessly. Within
+  10 blocks of it, or on hitting a pillar on the way, it plays vanilla's death animation (the rise and the light), and
+  our 200-tick return removes it.
+- **If it is far from the middle when killed,** he may see more flight and less of the animation, possibly none of it,
+  before he is sent home.
+- **Whether he later wants a real podium or a fixed point** for it to fly to is his.
