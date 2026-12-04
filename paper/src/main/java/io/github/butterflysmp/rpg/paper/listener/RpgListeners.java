@@ -3638,6 +3638,31 @@ public final class RpgListeners implements Listener {
     }
 
     /**
+     * P2 on 26.3 (Ben's (B)): A WON FIGHT'S DRAGON DEALS NO HIT. Its wing and head hits ({@code hurtServer(mobAttack)})
+     * and its breath cloud's raise this event; cancelled at LOWEST, before any health moves and before our pricing
+     * (HIGH, {@code ignoreCancelled}) sees it. {@code FightInstance.refusesWonDragon} logs the line.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onWonDragonDeals(EntityDamageByEntityEvent event) {
+        if (fights.refusesWonDragon(io.github.butterflysmp.rpg.core.fight.WonDragon.Kind.DEAL, event.getDamager(),
+                event.getEntity(), event.getDamage())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * P2 on 26.3 (Ben's (B)): A WON FIGHT'S DRAGON PUSHES NOBODY. Its wing's push is {@code Entity.push(…, dragon)},
+     * which raises this event and moves nobody when it is cancelled (READ, javap, the 26.3 server jar).
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onWonDragonPushes(io.papermc.paper.event.entity.EntityPushedByEntityAttackEvent event) {
+        if (fights.refusesWonDragon(io.github.butterflysmp.rpg.core.fight.WonDragon.Kind.PUSH, event.getPushedBy(),
+                event.getEntity(), event.getKnockback().length())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
      * EVERY OTHER WAY THE WORLD CAN HURT A TRACKED COMBATANT -- the damage half of the boundary
      * {@link VanillaHealPolicy} states and only half enforces.
      *
