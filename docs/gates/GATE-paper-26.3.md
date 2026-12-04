@@ -11,7 +11,9 @@ PacketEvents 2.14.0; `docs/accounts/reads-26.3.md`; base `docs/login-health-note
 97.1) → #439 `fix/phage-readfor-26.3` `f46600a3` (S3: `PhageFuser.READ_FOR = "V_26_3"`) → #440 `docs/reads-26.3-step1b`
 `b51146fd` (the remaining reads; docs only) → #441 `fix/particle-force-26.3` `d38d8bc0` (P1: the 13 `World.spawnParticle`
 calls pass `force=true`, 26.1.2's reach) → #442 `test/homing-baby-0.98` `74e4248f` (P3: a test and a note) → #443
-`docs/stale-26.3-comments` `526b1e44` (comments only, and the account's part 2) → this branch, `gate/paper-26.3` (this
+`docs/stale-26.3-comments` `526b1e44` (comments only, and the account's part 2) → #445 `fix/dragon-death-26.3`
+`7f460311` (P2, Ben's (B): a won fight's dragon deals, pushes and takes nothing until removed; the account's part 3)
+→ this branch, `gate/paper-26.3` (this
 document, its R0b script, its notes, its scenario, one `index.yml` line, the five test registrations, and the
 `docs/PLAYTEST.md` lines).
 
@@ -27,9 +29,12 @@ document, its R0b script, its notes, its scenario, one `index.yml` line, the fiv
 | #441 | FULL (`paper/**/health/**`, `paper/**/adapter/**`) |
 | #442 | LIGHT (a test and a gate note) |
 | #443 | FULL by list 1, comment lines only; the seat asked for LIGHT, which is Ben's to rule |
+| #445 | FULL (`paper/**/fight/**`, `RpgListeners.java`) |
 
-**OPEN AND HELD:** P2, the fight dragon's revival on 26.3, is a STOP for Ben (two fixes differ in what he sees;
-`reads-26.3.md`, STEP 1B PART 2). Nothing of it is built, and **J1 below is held with it**.
+**P2, RULED:** Ben chose (B). His words, 2026-12-04, relayed by the seat, verbatim: *"B is good, just keep in mind
+our current arena doesn't have a podium"*. #445 builds it: from the win until its removal the fight's dragon deals,
+pushes and takes nothing, and vanilla is otherwise left alone, so it flies to the arena's centre floor and dies there
+(`reads-26.3.md`, STEP 1B PART 3). **J1, the row that would read it, is a SAFETY STOP** (below, UNREAD).
 
 **GAME MODE: SURVIVAL, every row** (the pad rules; his `.dat` read `playerGameType 0` at GATE-login-health's carried
 state 4). **Typed by Ben, ALONE, after his join is read:** `/rpg selftest paper-26.3`. One player online.
@@ -56,7 +61,7 @@ prediction rested on 26.1.2 behaviour that `reads-26.3.md` marks CHANGED, the cl
 | The pack declares 97.1, whole | read in the jar by R0b; the client's verdict on it is the ask | `MiningPackTest` |
 | A held left button on a sword, in air, at a mob and on a block (26.3's client sends one punch per press in air, one per tick while mining) | he is asked for ONE press (LC1); the rest is feel | `docs/PLAYTEST.md` (this gate's lines) |
 | `PlayerArmSwingEvent` from a drop (26.3: none) — the stone's Q-swing guard | a drop is a hand act | READ only (`RpgListeners.onStoneSwing`'s javadoc, the 26.3 client jar); no test |
-| **J1: the fight's win on 26.3, recorded once, with no second death line, no drop, no XP** | **HELD with P2.** READ (`reads-26.3.md` STEP 1B PART 2, P2): on 26.3 a dragon killed in flight is revived at health 1 in phase DYING and, flying, can strike what it touches, him included, with hits our pricing prices. **SAFETY S-2 forbids a row that may wound him by a sum nobody executed**, and P2's fix (Ben's choice of two) changes what this row predicts. Once Ben rules and the fix lands, the row copies GATE-fight-dragon's newest passed win row. | `FightDragonSourceTest`; the win's once-only: `onDragonDeath`'s `if (won) return;` and `LivingEntity.die`'s `dead` guard (READ) |
+| **J1: the fight's win on 26.3, recorded once, with no second death line, no drop, no XP** | **A SAFETY STOP (the seat's ruling 3 for J1).** The row to copy is GATE-fight-dragon DA7 (read as predicted, 2026-11-19), the newest passed fight-dragon win row. Its scenario: enter, `fight dragon phase hover` 10 ticks later, then `fight dragon kill`. **DA7 predates the SAFETY rules and carries no executed sum for the dragon's hits before the kill.** It only staged `rpg heal 1000000`, and its dragon is CIRCLING (set at spawn) for those first 10 ticks. **By S-1, that unexecuted term counts at its worst READ bound: a bite, `dragon.yml` `bite: 80.0` at gear score 100, 80.000.** With DM2 that is over 20.000. That the dragon cannot reach him (it hovers 20 blocks above the entry point) is INFERRED from geometry, not executed. After the kill the dragon's term is 0.000, by #445 (`FightWonDragonSourceTest` a and b, `WonDragonTest`). **The seat rules how J1 is made safe**; nothing here chooses. | `FightDragonSourceTest` (the win's lines, drops and XP zeroed, the 200-tick return); `FightWonDragonSourceTest` a to d; `WonDragonTest`; the win's once-only: `onDragonDeath`'s `if (won) return;` and `LivingEntity.die`'s `dead` guard (READ) |
 | **J2: the client-load window after entering the fight world (log only)** | **No instrument.** Nothing of ours logs when his client reports loaded. Paper 26.3 has `PlayerClientLoadedWorldEvent`, and logging it is a new listener, which this stack does not build. Owed tooling: a dev-only log line of that event, beside the fight's entry line. | READ only (`ServerPlayer.teleport` → `restartClientLoadTimerAfterRespawn` on a change of dimension; `isInvulnerableTo`) |
 | **J3: the refused in-window hit and item blocking** | **Not reachable by anything of ours.** That branch of `hurtServer` raises no damage event, so `ShieldBlock` (which reads the event's BLOCKING modifier) never sees it. The one vanilla side effect, the blocking item's wear, is cancelled for every `shield_id` item by `RpgListeners.onShieldItemDamage`. | READ only (`LivingEntity.hurtServer`'s in-window branch and `applyItemBlocking`) |
 | J4, J5 of *j.* | J4 is a rule for every melee row, applied below; J5 is #441 | that section |
@@ -110,6 +115,9 @@ that REPLY is absent, every REPLY clause in this gate is VOID (the instrument fa
 | row | dealer | sum (each term EXECUTED, GATE-paper-26.3-notes.md §1) | at score 100 | at the worst READ score (S-3) |
 |---|---|---|---|---|
 | DM2 | a NoAI vanilla `zombie`, `attack_damage` 0.002, via `damage @s 0.2 minecraft:mob_attack by` it | `MobScaling.attackDamage(0.002, false, true, gs)` then `Defense.applyDefense(·, 0)` (defence 0: level 1, nothing worn) | **0.010** | **0.050** at `GearScore.HARD_CAP` 500 (a vanilla-summoned pad zombie with no stored score rolls 100: GATE-summoner S-3, READ) |
+
+**J1 is not a row (a SAFETY STOP, UNREAD above):** copying DA7 would add the dragon's unexecuted pre-kill term, whose
+worst READ bound (a bite, 80.000) exceeds 20.000. After the kill the dragon's term is 0.000 by #445's tests.
 
 **Total at most 0.050 ≤ 20.000.** The scripted 0.2 and the difficulty are not terms: the event's amount is tokened and
 our store prices the mob's attack stat (READ, `RpgListeners.onMobMeleeAttack`; GATE-summoner R1) **[26.3: S7,
@@ -607,11 +615,16 @@ The stack under this gate now includes PR E (#440), P1 (#441), P3 (#442) and the
 R0 count:** none touches content or a scenario. P1 touches only the 13 `World.spawnParticle` calls, and no row reads
 one. The stack line and R0a's sha are this branch's.
 
-- **J1, the fight's win on 26.3: HELD, listed UNREAD above.** P2 is Ben's to rule: two fixes differ in what he sees, and
-  either changes this row's predictions. As 26.3 stands, the revived dragon may strike him by an unexecuted sum
-  (SAFETY S-2). When the fix lands, J1 copies the newest passed fight-dragon win row and binds:
-  - the win recorded once;
-  - NAMED absences of a second `FIGHT win` line, a drop and an XP line.
+- **J1, the fight's win on 26.3: a SAFETY STOP, listed UNREAD above.** Ben ruled P2 (B) and #445 builds it. Its row
+  would copy DA7 (GATE-fight-dragon) and bind:
+  - the win recorded once (`FIGHT win`, exactly one);
+  - NAMED absences of a second win line, a second death line, a drop line, an XP line, and any HURT with the dragon as
+    dealer after the kill's tick;
+  - LOGGED only: the phase from `DRAGONPROBE` after the kill. No existing probe reads its position, so its position is
+    not logged.
+
+  It is held because DA7 has no executed pre-kill sum, and S-1's worst bound (80.000) exceeds 20.000. The seat rules
+  the way forward.
 - **J2, the client-load window after entering the fight world: UNREAD above.** There is no instrument for "his client
   reported loaded"; it is owed tooling.
 - **J3, the refused in-window hit and item blocking: UNREAD above.** It cannot reach `ShieldBlock` or our shields' wear.

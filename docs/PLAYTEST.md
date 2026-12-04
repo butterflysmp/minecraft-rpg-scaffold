@@ -18,3 +18,4 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Paper 26.3) Hold each of your own weapons and tools in turn, in first person and in third person (F5): each should show its own model, not a purple-and-black cube or a plain vanilla item.
 - (Paper 26.3) Hold a sword and keep the left button held down in the air, then while hitting a mob, then while breaking a block: one swing from one press in the air and at a mob, and a held button on a block keeps swinging, as on 26.1.2. Does it feel the same?
 - (Paper 26.3) Stand well back (more than 32 blocks) from a mob that shoots a beam or a trail, and from a pylon's or a tome's effects: they should still draw, as they did on 26.1.2.
+- (Paper 26.3, the dragon fight, #445) After you kill the dragon, watch it: it should fly to the middle of the arena floor without hurting or pushing you, and die there. Tell us if it looks wrong for an arena with no podium.
