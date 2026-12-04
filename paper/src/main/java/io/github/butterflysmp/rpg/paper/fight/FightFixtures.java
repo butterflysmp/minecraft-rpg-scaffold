@@ -835,6 +835,18 @@ public final class FightFixtures {
         return line;
     }
 
+    /**
+     * A hit dealt or a push given by a WON fight's dragon (P2 on 26.3, Ben's (B)): refused, and logged by that fight.
+     * Any other entity's, or a dragon whose fight is not won, is untouched.
+     */
+    public boolean refusesWonDragon(io.github.butterflysmp.rpg.core.fight.WonDragon.Kind kind,
+                                    org.bukkit.entity.Entity dragonSide, org.bukkit.entity.Entity other, double amount) {
+        for (FightInstance f : new ArrayList<>(fights.values())) {
+            if (f.refusesWonDragon(kind, dragonSide, other, amount)) return true;
+        }
+        return false;
+    }
+
     /** A vanilla hit: refused if it is a fight's dragon hitting that fight's own Mage (F9b, section 7). */
     public boolean refusesDragonOnMage(org.bukkit.entity.Entity damager, org.bukkit.entity.Entity victim) {
         for (FightInstance f : new ArrayList<>(fights.values())) {
