@@ -1221,7 +1221,8 @@ public final class RpgListeners implements Listener {
      *
      * <p><b>"Any deaths" (Ben) is every cause that reaches this event</b>: a player, another mob, a fall, fire, the
      * void, {@code /kill} ({@code LivingEntity#kill} hurts with {@code genericKill}, and the death event is raised from
-     * {@code LivingEntity#dropAllDeathLoot} on the death path; javap, build 74). <b>Not a death, and so never a
+     * {@code LivingEntity#dropAllDeathLoot} on the death path; javap, build 74; on 26.3 {@code LivingEntity#die} raises it,
+     * right after {@code dropAllDeathLoot}, READ 2026-12-04). <b>Not a death, and so never a
      * split:</b> a {@code remove()} ({@code CraftEntity#remove} is {@code discard(PLUGIN)}), a despawn
      * ({@code Mob#checkDespawn} is {@code discard(DESPAWN)}), a chunk unload, and a vanilla creeper's own explosion
      * ({@code discard(EXPLODE)}, section 7 F-C). R3's detonation will remove the Phage the same way, without a split.
@@ -2560,7 +2561,10 @@ public final class RpgListeners implements Listener {
         }
     }
 
-    /** K7: a dispenser never fills a minted bottle (READ: {@code DispenseItemBehavior$10} fires this event first). */
+    /**
+     * K7: a dispenser never fills a minted bottle (READ: {@code DispenseItemBehavior$10} fires this event first; on 26.3
+     * the glass bottle's behaviour is {@code $9}, which fires it inside each fill branch, still before the fill).
+     */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onMintedBottleDispense(org.bukkit.event.block.BlockDispenseEvent event) {
         if (mintedBottle(event.getItem())) event.setCancelled(true);

@@ -5,7 +5,8 @@ package io.github.butterflysmp.rpg.paper.selftest;
  *
  * <p><b>Why this is Java and not {@code tp @s ~ ~ ~ facing entity <e> eyes}.</b> That command's {@code eyes} is the
  * TARGET's anchor only. The player's own anchor is the command source's, and a player's source stack is built with
- * {@code Anchor.FEET} (javap, Paper 26.1.2 build 74: {@code CommandSourceStack}'s 9-argument constructor,
+ * {@code Anchor.FEET} (javap, Paper 26.1.2 build 74: {@code CommandSourceStack}'s 9-argument constructor; on 26.3,
+ * {@code ServerPlayer.createCommandSourceStack}'s 7-argument constructor, which still passes FEET, READ 2026-12-04;
  * {@code LookAt$LookAtEntity.perform}, {@code Entity.lookAt}). So the rotation was computed from the FEET, and every
  * look ray -- which starts at the eyes -- ran parallel to the intended one, 1.62 blocks higher: over a zombie at 8
  * blocks. The 2026-10-14 boot logged {@code pitch=-12.271}; from the eye it is -0.859.

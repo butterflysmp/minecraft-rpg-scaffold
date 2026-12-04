@@ -15,8 +15,9 @@ import java.util.Set;
  *   <li>{@code CauldronInteractions}: a WATER cauldron (the WATER dispatcher's entry). {@code BeehiveBlock.useItemOn}: a
  *       full beehive or bee nest (a honey bottle; it fires no Bukkit event of its own). Both are the BLOCK's interaction:
  *       {@code ServerPlayerGameMode.useItemOn} reads {@code useInteractedBlock()} before {@code BlockState.useItemOn}.</li>
- *   <li>{@code DispenseItemBehavior$10}: a dispenser holding one fills it from water or a beehive in front of it; it
- *       fires {@code BlockDispenseEvent} first.</li>
+ *   <li>{@code DispenseItemBehavior$10} ({@code $9} on 26.3): a dispenser holding one fills it from water or a beehive
+ *       in front of it; it fires {@code BlockDispenseEvent} first (on 26.3, inside each fill branch, still before the
+ *       fill).</li>
  *   <li>{@code BrewingStandMenu$PotionSlot.mayPlaceItem}: a glass bottle may sit in a potion slot. Brewing it is inert
  *       (INFERRED: a mix needs potion contents), and a brew with a minted item in the stand is cancelled anyway.</li>
  *   <li>Crafting ({@code honey_bottle.json}) is the screen every minted item already has ({@code CraftMatrixScreen},

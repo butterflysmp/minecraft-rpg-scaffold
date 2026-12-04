@@ -170,7 +170,9 @@ public final class VisualLoader {
      * <p><b>DUST IS THE ONE EXCEPTION, AND THE GATE IS OPENED BY DATA TYPE RATHER THAN BY NAME.</b>
      * Enumerated from the pinned API rather than recalled: on paper-api 26.1.2.build.74-stable,
      * eighteen particles declare a non-Void data type, spread across ten classes -- Spell, Color,
-     * DustOptions, ItemStack, BlockData, Float, DustTransition, Vibration, Integer and Trail.
+     * DustOptions, ItemStack, BlockData, Float, DustTransition, Vibration, Integer and Trail. (On paper-api
+     * 26.3.build.273-stable: twenty-two, across twelve, adding {@code Particle$Geyser} for GEYSER and GEYSER_PLUME and
+     * {@code Particle$GeyserBase} for GEYSER_BASE and GEYSER_POOF; still one DustOptions and one Trail. READ 2026-12-04.)
      * EXACTLY ONE of those classes is DustOptions, and exactly one particle carries it. So
      * comparing against {@code DustOptions.class} admits DUST and nothing else, today or after a
      * Paper bump, whereas relaxing the check to "has some data object" would silently admit
