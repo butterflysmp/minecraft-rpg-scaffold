@@ -532,7 +532,7 @@ public final class MobShooter implements ShotSink {
     private static void puff(MobBlink b, Location at) {
         Location mid = at.clone().add(0, 1.0, 0);
         at.getWorld().spawnParticle(Particle.valueOf(b.particle().toUpperCase(java.util.Locale.ROOT)), mid,
-                b.particleCount(), 0.4, 0.8, 0.4, 0.02);
+                b.particleCount(), 0.4, 0.8, 0.4, 0.02, null, true);
         playSounds(at.getWorld(), at, b.sounds());
     }
 
@@ -833,10 +833,10 @@ public final class MobShooter implements ShotSink {
         MobShot.ShotLook look = s.owner.shot.look();
         Vec3 p = s.state.position();
         world.spawnParticle(Particle.DUST, p.x(), p.y(), p.z(), 1, 0, 0, 0, 0,
-                new Particle.DustOptions(Color.fromRGB(look.trailRgb()), (float) look.trailSize()));
+                new Particle.DustOptions(Color.fromRGB(look.trailRgb()), (float) look.trailSize()), true);
         if (look.flashes(s.state.age())) {
             world.spawnParticle(Particle.DUST, p.x(), p.y(), p.z(), 3, 0.1, 0.1, 0.1, 0,
-                    new Particle.DustOptions(Color.fromRGB(look.flashRgb()), (float) look.flashSize()));
+                    new Particle.DustOptions(Color.fromRGB(look.flashRgb()), (float) look.flashSize()), true);
         }
     }
 

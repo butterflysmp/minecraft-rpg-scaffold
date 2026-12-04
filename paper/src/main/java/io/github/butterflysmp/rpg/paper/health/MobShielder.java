@@ -84,7 +84,7 @@ public final class MobShielder implements ShieldSink {
                         (float) s.pitch());
             }
             entity.getWorld().spawnParticle(Particle.valueOf(shield.particle().toUpperCase(Locale.ROOT)),
-                    entity.getLocation().add(0, entity.getHeight() / 2, 0), shield.particleCount(), 0.3, 0.4, 0.3, 0.05);
+                    entity.getLocation().add(0, entity.getHeight() / 2, 0), shield.particleCount(), 0.3, 0.4, 0.3, 0.05, null, true);
         }
         log.info(String.format(Locale.ROOT, "SHIELD absorbed mob=%s id=%s tick=%d amount=%.3f by=%s",
                 mobIdOf(entity), entity.getUniqueId(), tick, amount, by));

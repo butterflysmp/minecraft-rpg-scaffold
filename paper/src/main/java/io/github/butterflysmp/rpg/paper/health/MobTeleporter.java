@@ -225,8 +225,8 @@ public final class MobTeleporter implements MobBeamer.Listener {
      */
     private static void puff(World world, Location at) {
         Location mid = at.clone().add(0, 1.0, 0);
-        world.spawnParticle(Particle.SOUL, mid, 12, 0.4, 0.8, 0.4, 0.02);
-        world.spawnParticle(Particle.SOUL_FIRE_FLAME, mid, 12, 0.4, 0.8, 0.4, 0.02);
+        world.spawnParticle(Particle.SOUL, mid, 12, 0.4, 0.8, 0.4, 0.02, null, true);
+        world.spawnParticle(Particle.SOUL_FIRE_FLAME, mid, 12, 0.4, 0.8, 0.4, 0.02, null, true);
         world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_STEP, SoundCategory.HOSTILE, 1.0f, 1.0f);
     }
 

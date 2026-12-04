@@ -410,7 +410,7 @@ public final class MobBeamer {
     private static void drawLine(World world, BeamLine line, Particle.DustOptions dust) {
         for (double s = 0; s <= line.length(); s += PARTICLE_STEP) {
             Vec3 p = line.at(s);
-            world.spawnParticle(Particle.DUST, p.x(), p.y(), p.z(), 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, p.x(), p.y(), p.z(), 1, 0, 0, 0, 0, dust, true);
         }
     }
 
