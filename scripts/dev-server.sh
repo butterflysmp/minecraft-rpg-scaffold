@@ -28,8 +28,8 @@ RUN_DIR="run"
 PLUGINS_DIR="$RUN_DIR/plugins"
 
 # Keep in step with paper.version in pom.xml. A different build is a different API.
-PAPER_BUILD="26.1.2.build.74"
-PACKETEVENTS_VERSION="2.13.0"
+PAPER_BUILD="26.3.build.273"
+PACKETEVENTS_VERSION="2.14.0"
 
 DO_BUILD=1
 SETUP_ONLY=0
