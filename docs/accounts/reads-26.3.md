@@ -1556,3 +1556,135 @@ The no-`force` `World.spawnParticle` overloads now default to **force=false**. O
 | D114 | SAME in fact | `EndCrystal.tick`: if `level` is a ServerLevel with `getDragonFight() != null` and the block is air, then `callBlockIgniteEvent(level, pos, this)`, and if not cancelled, set fire. Unchanged; only a local now holds the ServerLevel. | |
 | D116 | SAME in fact | `ItemStack.hurtAndBreak(...,boolean)` still calls `processDurabilityChange`, raises `PlayerItemDamageEvent` and returns on cancel. `applyDamage(..., Consumer)`, the break, stays in the same call. Diffs: `Consumer<ItemStack>` and the mirror renames. | |
 | D119 | SAME in fact | `isInvulnerableToBase` now calls `isInvulnerable()` = `permanentlyInvulnerable` OR `invulnerableTime>0` (new, set by conversions, skeleton trap, cushion). `CraftEntity.setInvulnerable` sets the permanent flag. The bypass is still the tag {out_of_world, generic_kill} or `isCreativePlayer`. | |
+
+## STEP 1B, PART 2, 2026-12-04: THE SEAT'S RULINGS ON P1 TO P3, AND WHAT IS OPEN FOR BEN. APPENDED
+
+### A CORRECTION TO STEP 1'S S1: WHAT THE DEAD SWING PACKET ACTUALLY COST
+
+Step 1 said every `left_click` weapon was dead on 26.3 without #437, naming every sword. **That overstated the swords.**
+
+- **The 10 melee weapons are not driven by the swing.** All seven swords, `bone_club`, `broken_bottle` and
+  `soul_knife` author a `left_click` whose cast is `melee` with a basic `weapon_damage` hit. That makes them
+  vanilla-driven (`BasicMelee.isVanillaDriven`): their damage comes from vanilla's attack event, and
+  `WeaponFire.attempt` returns empty for them on the swing path. For them the swing path only ever wrote the
+  broken-weapon notice.
+- **What 26.3 would have lost without #437:**
+  - the three swing-cast `direct_summon` triggers: `blaze_lantern`, `bone_whistle`, `mini_golem_seeds`;
+  - the left-click RELOAD of all eight quiver weapons (`Quivers.tryReloadHeldWeapon`): `boltor`, `bow`, `breacher`,
+    `dragons_breath`, `dragons_plume`, `locust`, `short_bow`, `withered_shortbow`;
+  - the broken-weapon notice on the 10 melee weapons.
+- **Sword damage never depended on the swing.**
+- **READ, the same day: only `handlePunch` builds `PlayerArmSwingEvent` on 26.3.** `swingAndResetAttackStrength`
+  (now used by `handleUseItem` and `handleInteract`) and `LivingEntity.swing` raise no event. So a right-click use or
+  interact never fires a `left_click` through #437's listener.
+
+### P1, PARTICLE REACH: OPEN FOR BEN (not built)
+
+#441 restores 26.1.2's reach exactly: every one of the 13 calls passes `force=true`. **Ben may later want some of them
+short-range.** Each would then pass `false`, his call per effect:
+- `BlinkTomes:454`, the blink burst;
+- `TomePulses:282` and `285`, a tome's pulse and its heart;
+- `PaperCombatWorld:1531`, a shape's spiral arms;
+- `DamagePopupManager:87`, the crit popup;
+- `MobBeamer:413`, a mob beam;
+- `MobPouncer:398`, a pounce wind-up;
+- `MobShielder:86`, a mob's shield;
+- `MobShooter:534`, `835` and `838`, a shot's cast, trail and flash;
+- `MobTeleporter:228` and `229`, the teleport's souls.
+
+### P2: THE FIGHT DRAGON'S DEATH ON 26.3 (READ, both jars). A STOP FOR BEN; NO CODE
+
+**What our kill is.** `MobDeathSystem` sets the dragon's health to 0 through the Bukkit API. On both servers
+`CraftLivingEntity.setHealth(0)` sets the vanilla health to 0 and calls `LivingEntity.die(generic)`. `die` raises
+`EntityDeathEvent`, and our `FightInstance.onDragonDeath` records the win: XP and drops zeroed, the Mage removed,
+crystals cleared, and `finish("win")` scheduled `win_return_ticks` (200, `dragon.yml`) later. At the finish,
+`removeDragon` removes it.
+
+**What 26.3 does next.** After the event, 26.3's `die` runs a lambda ending in `handleKillingBlow()`. For a dragon whose
+phase is not sitting, that sets its health back to 1 and its phase to DYING. 26.1.2 had that step only inside
+`EnderDragon.hurt`, which our kill never enters.
+
+- **a. Can the revived dragon be damaged, and can a second `EntityDeathEvent` reach `onDragonDeath`?**
+  - **Vanilla damage: no.** `EnderDragon.hurt` returns at once in phase DYING.
+  - **A second death event: no.** `die` opens with `if (isRemoved() || dead) return;`. `dead` is reset to false only
+    when the death event is cancelled, so after our kill it stays true, and no further `die()` raises the event.
+  - The DYING phase's own later `setHealth(0)` only sets health; it calls no `die()`.
+  - Our own pipeline could still apply a store hit to it (it is alive again in Bukkit's eyes); that would set health
+    0 at once and start the death animation. No second event either way.
+- **b. If `onDragonDeath` ran twice?** It opens with `if (won) return;`, so a second run would change nothing: no
+  second win, no second timer, no reward. It returns before zeroing XP and drops, but (a) makes a second run
+  unreachable.
+- **c. Can the DYING dragon hurt him or move him? YES, on 26.3.**
+  - On 26.1.2 a dead dragon (health 0) takes `aiStep`'s `isDeadOrDying()` branch: particles, then the end of the
+    method. No phase tick, no movement, no contact.
+  - On 26.3 the revived dragon (health 1) runs the whole of `aiStep`, phase DYING included. Its wings' `knockBack`
+    and its head and neck `hurt` run every tick it has not been hurt recently. Those are vanilla hits on whatever they
+    touch, and our pricing prices vanilla hits on him.
+- **d. What vanilla's DYING phase does to the fight world before our timer removes it.**
+  - **It flies.** `DragonDeathPhase.doServerTick` steers to the podium (`getPodium`, top of the heightmap). It holds
+    health at 1 until it is within 10 blocks of that point, more than 150 away, or collides; then it sets health 0.
+  - **Then the death animation.** `tickDeath` runs 200 ticks:
+    - particles, and a slow rise;
+    - XP orbs of `expToDrop`, which is the death event's dropped XP, which our handler set to 0, so none;
+    - `setDragonKilled` (the exit portal and the egg) only if the dragon has a `dragonFight`;
+    - removal at tick 200.
+  - **No block changes.** `checkWalls` runs only under `MOB_GRIEFING`, which `FightWorlds` sets false.
+  - **No second `die()`.**
+  - **Against `win_return_ticks` = 200:** our `finish("win")` removes the dragon 200 ticks after the kill, whatever it
+    is doing. The flight's length depends on where it died, so it may be removed mid-flight or partway through the
+    animation.
+- **e. What Ben saw on 26.1.2 in the same wait.** The dragon stopped where it died and played vanilla's death
+  animation there (the rise, the light beams) for the 200 ticks, and was gone when he was returned. **On 26.3, AS
+  READ:** it comes back to life at 1 health, flies toward the podium, striking whatever it touches on the way, and
+  starts its death animation only on arrival or collision, or is removed by our timer first.
+
+**THE SEAT'S INVARIANTS, ON 26.3 AS READ:**
+
+| invariant | holds? |
+|---|---|
+| the win recorded exactly once | yes (`dead` stays true; `won`) |
+| nothing drops, no XP | yes (zeroed in the event; `expToDrop` follows it) |
+| no block of the fight world changes | yes (`MOB_GRIEFING` false) |
+| the win timer untouched | yes |
+| **the dragon neither takes nor deals damage after our kill** | **NO: it can deal its contact hits while it flies** |
+
+**Two fixes restore that invariant, and they differ in what he SEES, so this is a STOP for Ben:**
+- **(A) As 26.1.2.** One tick after our kill, set the dragon's health to 0 again through the Bukkit API, which ends
+  its revival. It dies where it was killed and plays the death animation in place. It would be alive, and able to
+  strike, for that one tick.
+- **(B) As 26.3.** Leave vanilla's revival alone, and refuse every hit the fight's dragon deals once the fight is won.
+  He watches it fly toward the podium and die there.
+
+### OPEN FOR BEN: DROP, USE AND INTERACT NOW RESET THE ATTACK CHARGE
+
+- **How our melee damage uses the charge** (READ, `WeaponFire.landVanillaMelee`): the hit's damage is multiplied by
+  `AttackCharge.scale(charge)`, which is `MIN_SCALE + charge² × CHARGED_SHARE`. `charge` is vanilla's attack cooldown
+  just before the hit, so an uncharged hit lands at the minimum scale.
+- **What resets it on 26.3** (READ):
+  - pressing Q to drop (`ServerPlayer.drop` ends with `resetAttackStrengthTicker`);
+  - a successful item use or entity interaction (`handleUseItem` and `handleInteract` now call
+    `swingAndResetAttackStrength`).
+- **Which shipped weapons can both right-click and deal a left-click melee hit:** none author a `right_click` trigger.
+  The 10 melee weapons (seven swords, `bone_club`, `broken_bottle`, `soul_knife`) have no successful item use of
+  their own: a sword has none, and the bottle's and the bone's vanilla uses are refused by our guards
+  (`MintedBottleUse`, `MintedBoneUse`).
+- **So on 26.3, with any of the 10, his next hit lands uncharged after:**
+  - a Q-drop;
+  - a right-click on an entity that succeeds (a villager's trade screen, an armour stand, a mount).
+
+  On 26.1.2 neither reset the charge.
+- **Nothing is built.** His to accept, or to ask for a change.
+
+### OPEN FOR BEN: THE CLIENT-LOAD WINDOW AFTER A DIMENSION CHANGE
+
+**The rule.** On 26.3, `ServerPlayer.teleport` to another dimension restarts the client-load timer. Until his client
+reports loaded (at most 60 ticks), `ServerPlayer.isInvulnerableTo` returns true for every source. It is
+`Player.isInvulnerableTo || (isChangingDimension && not an ender pearl) || !hasClientLoaded`, and the client-load arm
+checks no damage type. Entering a fight world and leaving it are such teleports.
+
+| damage to him on entering a fight | whose | refused in the window? |
+|---|---|---|
+| a mob's melee, the dragon's wing and head, a breath cloud, an arrow, fire, a fall, the void | **vanilla's**: `hurtServer`, which our listeners price at its `EntityDamageEvent` | **yes**: `hurtServer` returns before any event, so we price nothing |
+| our abilities' and mobs' own damage (beams, shots, implosions, Knell, our shapes) | **ours**: our health store, not `hurtServer` | **no** |
+
+On 26.1.2 the window opened only on respawn and at login. **Nothing is built.** His to accept.
