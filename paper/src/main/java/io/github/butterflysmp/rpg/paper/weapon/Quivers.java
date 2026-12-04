@@ -26,8 +26,8 @@ import java.util.OptionalLong;
  * knows what the stored values MEAN together, and it is where the lazy reload lives.
  *
  * <p>Every method here must run on the thread that owns the player: they read and write the main
- * hand. Both call sites ({@code WeaponFire.attempt}, {@code WeaponSwingListener.onSwing} past its
- * Netty hop) already are.
+ * hand. Both call sites ({@code WeaponFire.attempt}, {@code WeaponLeftClickListener.onSwing}, a
+ * Bukkit event handler) already are.
  *
  * <h2>THE RELOAD IS EVALUATED ON READ. ONE TASK IS SCHEDULED, AND IT NOW SETTLES</h2>
  *

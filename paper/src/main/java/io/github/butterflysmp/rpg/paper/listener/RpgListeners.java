@@ -1847,7 +1847,7 @@ public final class RpgListeners implements Listener {
                     // right_click only so that binding it suppresses the vanilla draw; mechanically
                     // it is a swing, and a player holding down fire is spamming an attack, not
                     // repeatedly deciding to cast something. Chatting at them once per rejected
-                    // shot is the spam WeaponSwingListener.onSwing already refuses to produce for
+                    // shot is the spam WeaponLeftClickListener.onSwing already refuses to produce for
                     // exactly the same reason. A costed special (emberblade's (deleted 2026-11) Fireball, the staff's
                     // bolt) is a real decision and keeps its feedback.
                     //
@@ -2409,12 +2409,13 @@ public final class RpgListeners implements Listener {
      * THE ABILITY STONE'S LEFT CLICK: a main-hand arm swing with the stone held casts Active 1
      * (PLAN-build-system.md section 2.5).
      *
-     * <p><b>{@code PlayerArmSwingEvent}, not the packet {@code WeaponSwingListener} reads</b>, because the
-     * Q-swing guard must be ordered against the DROP events, and those are Bukkit events on this thread.
-     * {@code ServerGamePacketListenerImpl.handleAnimate} fires it for every swing packet (quoted from the
-     * pinned jar, section 1.7) -- in air, on a block and on an entity -- and CLAUDE.md prefers the Bukkit
-     * API over packets. {@code WeaponSwingListener} is untouched; the stone has no {@code weapon_id}, so
-     * it ignores the stone by construction.
+     * <p><b>{@code PlayerArmSwingEvent}</b>, because the Q-swing guard must be ordered against the DROP
+     * events, and those are Bukkit events on this thread. On 26.1.2 {@code handleAnimate} fired it for every
+     * swing packet, a Q drop's included; on 26.3 {@code ServerGamePacketListenerImpl.handlePunch} fires it
+     * (HAND) for every punch, and the client sends a punch only from {@code Minecraft.startAttack} and
+     * {@code continueAttack}, never for a drop (READ, the 26.3 client jar, 2026-12-04), so the guard now
+     * has nothing to catch and is kept. {@code WeaponLeftClickListener} handles the same event; the stone
+     * has no {@code weapon_id}, so it ignores the stone by construction.
      *
      * <p>Registered on {@code PlayerAnimationEvent}, whose HandlerList {@code PlayerArmSwingEvent}
      * inherits (it declares none of its own -- read from the pinned paper-api), and narrowed by
