@@ -540,3 +540,19 @@ squash) with patch ids equal and the tree equal, each next PR retargeted to mast
 **`origin/master^{tree}` = `1bed24adbc697bcfb329c26ca14f1ec050702558`, the readings head's tree.** #368's squash
 subject carries no "(NOT RUN)". No CI run was re-run. **Merge defects: none found**; every step went as written, and no
 STOP was raised.
+
+## NOTE, 2026-12-04: HA3'S FIGURES ARE 26.1.2'S GEOMETRY (appended; nothing above is edited; no new row)
+
+The update to 26.3 (the seat's P3). **HA3's predicted and read figures stand as they were, for 26.1.2:**
+`height=0.990`, `aimY=201.495`, and the band 201.2475 to 201.990.
+
+**On 26.3 the baby zombie is 0.98 tall.** READ, javap, `Zombie.<clinit>` of the 26.3 server jar (Paper 26.3 build 273):
+`BABY_DIMENSIONS = scalable(0.49f, 0.98f)`, eye height 0.775 unchanged. 26.1.2 read `0.99f`.
+
+**Re-executed for 26.3** in `HomingAimGateArithmeticTest` (branch `test/homing-baby-0.98`):
+`aimY=201.490 feetY=201.000 height=0.980`, and the band 201.2450 to 201.980. The test reads the figures by running the
+same expressions at `0.98f`.
+
+**Our code holds no 0.99.** Homing aim reads the body's height live (`CombatantSnapshot.bodyHeight`, from the entity's
+box), so only these figures move. **HA3's 0.564 hit still lies inside the 26.3 band.** Nothing above is re-run or
+re-ruled.
