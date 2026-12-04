@@ -67,11 +67,22 @@ class MiningPackTest {
                         + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations");
     }
 
+    /**
+     * EXACTLY 97.1, WHAT 26.3 EXPECTS, AND NOTHING REACHING BACK (the seat's ruling on S2, 2026-12-04: the server is 26.3
+     * only). READ, the 26.3 jars: {@code SharedConstants.RESOURCE_PACK_FORMAT_MAJOR = 97}, {@code _MINOR = 1};
+     * {@code PackFormat.fullCodec} reads a format as an int (major only, the minor defaulting to 0 in {@code min_format}
+     * and to {@code Integer.MAX_VALUE} in {@code max_format}) or as {@code [major, minor]}, so a bare {@code 97} as the
+     * max would declare 97.0 to 97.max. Above {@code lastPreMinorVersion} (64 for resources) only {@code min_format}
+     * and {@code max_format} are read; {@code pack_format} and {@code supported_formats} are the old fields.
+     */
     @Test
-    void packMcmetaCarriesFormat84() {
-        String mcmeta = read("pack.mcmeta");
-        assertTrue(mcmeta.contains("\"min_format\": 84"), mcmeta);
-        assertTrue(mcmeta.contains("\"max_format\": 84"), mcmeta);
+    void packMcmetaDeclaresExactly97Point1() {
+        String mcmeta = read("pack.mcmeta").replace("\r", "");
+        assertTrue(mcmeta.contains("\"min_format\": [97, 1]"), mcmeta);
+        assertTrue(mcmeta.contains("\"max_format\": [97, 1]"), mcmeta);
+        for (String old : new String[] {"pack_format", "supported_formats", ": 84"}) {
+            assertFalse(mcmeta.contains(old), "no " + old + ": " + mcmeta);
+        }
     }
 
     @Test
