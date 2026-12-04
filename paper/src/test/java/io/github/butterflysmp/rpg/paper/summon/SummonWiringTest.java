@@ -150,7 +150,7 @@ class SummonWiringTest {
     void aRefusedSummonsNoticeIsThrottledByTheExistingMechanism() throws IOException {
         assertTrue(at(code(Path.of("listener", "RpgListeners.java")),
                 "SummonNotice.notify(event.getPlayer(), cooldowns, refused.notice());", 0) > 0);
-        assertTrue(at(code(Path.of("packet", "WeaponSwingListener.java")),
+        assertTrue(at(code(Path.of("listener", "WeaponLeftClickListener.java")),
                 "SummonNotice.notify(player, cooldowns, refused.notice());", 0) > 0);
         List<String> n = code(Path.of("summon", "SummonNotice.java"));
         int ready = at(n, "if (!cooldowns.isReady(player.getUniqueId(), KEY)) return;", 0);

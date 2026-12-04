@@ -79,7 +79,7 @@ public final class SelfTestService {
 
     /** Binds the lookup the HURT line names a dragon's attack by ({@code FightFixtures.attackNameFor}). */
     /**
-     * RELOAD's route, bound late by {@code RpgPlugin} once {@code WeaponSwingListener} exists: the shipped left-click
+     * RELOAD's route, bound late by {@code RpgPlugin} once {@code WeaponLeftClickListener} exists: the shipped left-click
      * handler's own method. Unbound, a RELOAD logs that it drove nothing, never a silent no-op.
      */
     private java.util.function.Consumer<org.bukkit.entity.Player> leftClick =

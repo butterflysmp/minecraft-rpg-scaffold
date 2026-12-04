@@ -15,9 +15,10 @@ import org.bukkit.entity.Player;
  * and for good reasons that a per-action message would trample:
  *
  * <ul>
- *   <li>{@code WeaponSwingListener.onSwing} discards its result -- "a swing that lands nothing
+ *   <li>{@code WeaponLeftClickListener.onSwing} discards its result -- "a swing that lands nothing
  *       because you are mid-cooldown or out of mana does not deserve chat spam". Holding
- *       left-click is one swing per tick.</li>
+ *       left-click while it mines a block is one swing per tick (READ, both clients:
+ *       {@code Minecraft.continueAttack}); held in air it is one swing per press.</li>
  *   <li>{@code RpgListeners.onRightClick} silences refusals when the press IS a basic attack, which
  *       the hunters_bow's (deleted 2026-11) shot is. Holding fire is attacking, not repeatedly deciding to cast.</li>
  * </ul>
