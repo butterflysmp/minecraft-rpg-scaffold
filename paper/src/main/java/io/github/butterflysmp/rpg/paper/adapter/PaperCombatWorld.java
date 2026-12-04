@@ -1529,7 +1529,7 @@ public final class PaperCombatWorld implements CombatWorld {
         for (int arm = 0; arm < shape.arms(); arm++) {
             for (Vec3 off : shape.arm(radius, tick, arm)) {
                 world.spawnParticle(sp.particle(), origin.getX() + off.x(), y, origin.getZ() + off.z(), 1,
-                        0.0, 0.0, 0.0, 0.0, sp.dust());
+                        0.0, 0.0, 0.0, 0.0, sp.dust(), true);
             }
         }
         if (tick + 1 < shape.durationTicks()) {
