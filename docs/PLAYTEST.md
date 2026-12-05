@@ -20,3 +20,8 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Paper 26.3) Hold a sword and keep the left button held down in the air, then while hitting a mob, then while breaking a block: one swing from one press in the air and at a mob, and a held button on a block keeps swinging, as on 26.1.2. Does it feel the same?
 - (Paper 26.3) Stand well back (more than 32 blocks) from a mob that shoots a beam or a trail, and from a pylon's or a tome's effects: they should still draw, as they did on 26.1.2.
 - (Paper 26.3, the dragon fight, #445) After you kill the dragon, watch it: it should fly to the middle of the arena floor without hurting or pushing you, and die there. Tell us if it looks wrong for an arena with no podium.
+- (Ranger rework, the stack #454-#461) Draw the Short Bow (`/rpg give short_bow`, reload it first) and hold it: its bow picture finishes pulling at 0.6 s and the shot is full power then, but your arm and the zoom keep going until 1.0 s, as vanilla's do. Same with the Withered Shortbow at 0.8 s. Does a fast bow feel right like that?
+- (Ranger rework) Carry some arrows and right-click the Crossbow: does it flicker into a charge pose for a moment before the shot? Then with no arrows on you.
+- (Ranger rework) Reload a bow with only 3 arrows on you: it should load 3 and take all 3. Then with none: it should refuse and tell you.
+- (Ranger rework) Draw the Dragon's Plume and let go early: the shot is weaker and slower, and now it homes and makes the full-draw sound. Does it feel right?
+- (Ranger rework) With the pack off, every bow should show as a purple-and-black cube.

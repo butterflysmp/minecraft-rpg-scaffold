@@ -574,3 +574,32 @@ Every fork a read leaves open. Each option is one plain sentence. **Nothing here
 **F18. The recipe-clash instrument (R7).**
 - (a) The scratch grid checker becomes a `JarFacts` kind, so the clash result is re-runnable.
 - (b) The agent's reading stands as recorded.
+
+## STEP 2 (2026-12-05): BEN'S WORDS, AND WHAT BECAME DEAD (T9)
+
+**Ben's words, relayed by the seat, verbatim:**
+
+> On per-bow draw times with the arm and zoom left on 20 ticks (F1 a) or every bow at 20 ticks (F1 b): "1. We'll see if i
+> like A"
+
+> On the Revenant Repeater, asked "keep it soul-fed as the one exception, or give it a magazine like the rest?": "2. Yes"
+
+The seat reads this as *stays soul-fed*. The question was the seat's own two-part wording, Ben has been told the reading,
+and he may reverse it. Built soul-fed (`ranger_exception: soul_fed`).
+
+> On the Breacher: "3. Keep cobblestone"
+
+**T9: what the stack made dead, with its remaining callers. Nothing is removed.** Every item below is either still
+called by shipped code or is a writer whose lines a frozen gate cites, and T9 says to leave it and say so.
+
+| what | remaining callers (READ at the stack's tip, `git grep` over `paper/src/main` and `core/src/main`) | why it stays |
+|---|---|---|
+| the `shot` trigger: `WeaponDefinition.SHOT_TRIGGER`, `validateShot`, `vanillaShotTrigger()`, `CastSpec.Vanilla`, `AbilitySchema`'s `vanilla` cast | no shipped content binds it since PR F; code: `VanillaShots` (3 sites), `WeaponDefinition`, `CastExecutor` (2 arms), `WeaponLoreLines`, `ContentValidator`, `AbilitySchema` | still called; and `GATE-vanilla-bows.md`'s R0 cites `CastSpec$Vanilla.class` `Vanilla` and `bow.yml`'s `type: vanilla` |
+| `VanillaShots.onShot`, `land`, `stamped`, `cancelsVanillaWear`, `mintedWeapon` (the vanilla-shot path) | `RpgListeners.onVanillaShot`, `onVanillaShotHit`, `onVanillaShotWeaponWear`, `onEnvironmentalDamage`; reach only a weapon that binds `shot`, which none now does | a frozen gate's cited writer: `GATE-vanilla-bows.md` reads `VANILLASHOT` and `CROSSBOWCHARGE` (`VanillaShots.class`) |
+| the give-back of his own arrow (`VanillaShot.of`'s refund, the `PLAIN_ARROW` row of R5's table) | inside `VanillaShots.onShot` (above) | the same cited writer; and a draw-managed bow never reaches it, because the release is cleared before vanilla's `draw()` |
+| `dragons_plume_cast_tap1/2/3.yml` (the three tap release sounds) | none: no binding names them since PR C | `GATE-release-sounds.md` (READ, frozen) names them |
+
+**Still live, not dead:** `VanillaShots.crossbowLoadCancelled` (`RpgListeners.onWeaponCrossbowLoad`: now cancels every
+minted crossbow's load, since all six bind `right_click`); `VanillaShots.restoreTakenNexus` and `RpgListeners.onMirrorShot`
+(a plain, unminted vanilla bow that takes the Nexus mirror); `PlumeDraw.suppressManagedBowShot` (the loud guard, now every
+bow's); `PlumeNotice.noArrow` (a draw vanilla refused for want of an arrow, F3's STOP).
