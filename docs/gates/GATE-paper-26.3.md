@@ -957,3 +957,164 @@ customHP=350.000/350.000 wrote=350.000`.
 **Status, appended 2026-12-05: READ, ONE BOOT, at `c2b9bbe2`.** R0 read (R0h's clause ruled, note C); every row's lines
 above; one clause DIFFERS and is unruled (CG1 clause 2, `WHITE_DYE` for the predicted `GRAY_DYE`); Ben's answer to the
 one ask: "yes".
+
+## NOTES AFTER THE MERGE, 2026-12-05 (appended; nothing above edited)
+
+### THE SEAT'S RULINGS ON THE READINGS (2026-12-05)
+
+**GATE-paper-26.3: PASS.**
+1. R0: PASS (R0h's clause by dated note C). AR1, LC1, LC2, DM1, DM2, SM1, SU1, WR1 and PY1: PASS, every clause. The
+   ask: Ben's "yes".
+2. **CG1 clause 2** (predicted `SLOT 14 GRAY_DYE`; read `SLOT 14 WHITE_DYE name="???"`): A WRONG PREDICTION WHERE THE
+   GAME WAS RIGHT. **CG1: PASS.** SOURCE, a READ by the seat from origin: `CatalogueMenu.undiscoveredDye`, `case COMMON
+   -> Material.WHITE_DYE`, Ben's rule of 2026-12-03 ("Change the color of the dye to match the rarity"), executed in
+   `CatalogueRarityDyeTest`; `content/armor/iron.yml` reads `rarity: common`. The line was copied from CT3, written
+   before that rule; the seat approved it stale, the seat's error. No new row. The lore read, "Common Helmet" then
+   "Undiscovered", is the rule working.
+3. DM1's unpredicted `DRIVE reset_charge …` line: not a clause (the row binds named lines and named absences, and it
+   is neither). Recorded only.
+4. The reply instrument's bursts: no clause is void. OWED: read why, and whether a tick-bounded REPLY can be misread;
+   build nothing. **Read below, *THE REPLY INSTRUMENT'S BURSTS*.**
+5. The step-16 slip (the `.fields.tmp` written into `run\` and the BACKUP, both deleted, the backup re-measured equal):
+   recorded. **THE LESSON: a comparison command never writes beside what it compares, and never into a backup.**
+6. J1 stays UNREAD and owed, as dated note D says.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-05:** Ben, in his own words, "good to merge"; the seat's approval of #435 to #445, bottom-up
+(#435, #436, #437, #438, #439, #440, #441, #442, #443, #445, #444), by `.claude/skills/merge-procedure`.
+- Every original tip was recorded before the first squash (`git ls-remote`), each EQUAL to the seat's list.
+- The squash-subject check's control ran first, inside the repo: the empty, `(#N)`-only, `(NOT RUN)` and drive-path
+  subjects each printed `STOP`; outside the repo the title call failed into `STOP`; two real titles passed.
+- Each PR's title was read back from the remote and its checks read on the head squashed (`--match-head-commit`): every
+  squashed head showed `build COMPLETED SUCCESS` twice (push and pull_request).
+- Each next PR was retargeted to master before its base was deleted, and rebased `--onto origin/master` FROM THE
+  ORIGINAL TIP OF THE PR BELOW IT; counts, patch ids and tree read each time, all EQUAL. A script refused to push on any
+  reading that differed; none did.
+- `delete_branch_on_merge` is `false`; every deletion was `git push origin --delete`, the wire read before and after.
+- Every squash body was written by a file tool and read back (its line count, first and last line) before `gh pr merge`.
+
+| PR | original tip | rebase readings (commits, patch ids, tree) | head squashed | CI on it (push / pull_request) | squash |
+|---|---|---|---|---|---|
+| #435 | `b0ab696488e9` | not rebased (base master) | `b0ab696488e9` | `47198904479` / `47198915647` | `47140f8d74d0` |
+| #436 | `1e01d0dd55d8` | 3 and 3, EQUAL, `90d846b4` both | `1fb24b01423f` | `47531556585` / `47531560927` | `4e6e77676d0b` |
+| #437 | `f03b1307b69a` | 1 and 1, EQUAL, `79654782` both | `c65939f48f8b` | `47531798709` / `47531803887` | `a30c3d0689d9` |
+| #438 | `c13f43a8f35c` | 1 and 1, EQUAL, `98961d27` both | `ff8758cb957d` | `47532010232` / `47532017094` | `7e5f41777af7` |
+| #439 | `f46600a3523e` | 1 and 1, EQUAL, `f97c6069` both | `f346cd760de9` | `47532197155` / `47532202807` | `cffad4f1e589` |
+| #440 | `b51146fdb031` | 1 and 1, EQUAL, `3611f953` both | `c2f55f721a40` | `47532408004` / `47532412148` | `492f68f8b5f3` |
+| #441 | `d38d8bc0eff0` | 1 and 1, EQUAL, `aec89075` both | `fd143938efe9` | `47532617175` / `47532623021` | `a882f0ee8ca2` |
+| #442 | `74e4248f5171` | 1 and 1, EQUAL, `004e029f` both | `f73c7542f6aa` | `47532806142` (attempt 2) / `47532811116` | `54baafbc6a6c` |
+| #443 | `526b1e44b770` | 2 and 2, EQUAL, `5992f284` both | `f333e3da52c2` | `47533178924` / `47533182370` | `2f3340746019` |
+| #445 | `7f4603111b8f` | 2 and 2, EQUAL, `23ce564c` both | `b5c57e33128a` | `47533339033` / `47533343412` | `6ccf2c32d311` |
+| #444 | `78ed15f1b2f7` | 3 and 3, EQUAL, `e6bb16b3` both | `44489c890e2a` | `47533535439` / `47533538934` | `5d6009ea486c` |
+
+**check-absorbed after each squash:** every one printed `control: PASS -- known-present tree found at <the squash>; the
+search is not blind` and `ABSORBED at <the squash's full sha>`, exit 0, for all eleven.
+
+**Master's head `5d6009ea486c862a6d897c46b7548f6e6b2ef616`, tree `e6bb16b3aa9327b68d4c06e678b8823a7750e85f`: EQUAL to the
+tree the seat named.** `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**WHAT DID NOT GO AS A STRAIGHT LINE (each recorded; the first two are within the procedure as written):**
+- **#442's push run died before any test ran:** `wget: Failed to fetch
+  https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip` in `Build and
+  test`; the jar and tests-ran steps skipped. The squash script STOPPED on the red check. Re-run ONCE, as the approval
+  allows for a run that died before any test ran: attempt 2 completed success (core 3151, storage 124, paper 3043
+  tests, 0 failures). Only then was #442 squashed.
+- **#444's GitHub base was `docs/stale-26.3-comments`, not #445's branch.** When the gate branch was rebased onto #445
+  (2026-12-04), the PR's base on GitHub was never moved. So #443's branch carried two stacked PRs, and both #445 and
+  #444 were retargeted to master before it was deleted. The order of squashes and the rebase bases were unaffected (the
+  rebase base is the ORIGINAL TIP of the PR below, #445's `7f460311`).
+- **The squash script's first run for #436 stopped before any merge call:** `jq: command not found`. Its head check
+  failed closed (`STOP: head is not …`). It was rewritten on `gh --jq` and re-run; nothing had been merged.
+- **The subjects:** the titles of #436 to #443 and #445 end `(no boot)` or `…, no boot)`, written before the boot; the
+  stack was booted, so the squash subjects drop those words and are otherwise the title, each printed and checked. #444's
+  title says `(NOT RUN)`: its title-built subject printed `STOP`, and it was given explicitly as `GATE-paper-26.3: the
+  first boot on 26.3, booted on c2b9bbe2, R0 PASS, every row PASS, Ben's yes (#444)`.
+
+The subjects as landed (read back from master):
+- `47140f8d` Notes after the login-health merge: the seat's rulings, the merge record and its one stop, open for Ben, owed (#435)
+- `4e6e7767` Paper 26.3 build 273 and PacketEvents 2.14.0: pins and the re-read of every pinned fact (step 1) (#436)
+- `a30c3d06` S1: left-click from PlayerArmSwingEvent(HAND) on 26.3, the swing packet listener deleted (step 1b PR B) (#437)
+- `7e5f4177` S2: the resource pack declares exactly 97.1 for 26.3 (step 1b PR C) (#438)
+- `cffad4f1` S3: the Phage swell index is read for 26.3, READ_FOR V_26_3 (step 1b PR D) (#439)
+- `492f68f8` reads-26.3 step 1b: every remaining CHANGED/GONE row read, three new STOPs (step 1b PR E) (#440)
+- `a882f0ee` P1: every World.spawnParticle passes force=true, restoring 26.1.2's particle reach (#441)
+- `54baafbc` P3: the baby zombie is 0.98 tall on 26.3; homing test re-executed, HA3 noted (#442)
+- `2f334074` 26.3 stale comments brought to the truth; account part 2 (P2 answers, OPEN FOR BEN) (#443)
+- `6ccf2c32` P2: a won fight's dragon deals, pushes and takes nothing until removed (Ben's B) (#445)
+- `5d6009ea` GATE-paper-26.3: the first boot on 26.3, booted on c2b9bbe2, R0 PASS, every row PASS, Ben's yes (#444)
+
+### THE REPLY INSTRUMENT'S BURSTS (the seat's ruling 4: READ, nothing built)
+
+- **WHY, READ (the source, `selftest/ReplyReader.java` and `selftest/SelfTestRun.java`):** `ReplyReader` copies each
+  `SYSTEM_CHAT_MESSAGE` and `ACTION_BAR` packet into a queue on the Netty thread and logs nothing. `SelfTestRun.drainReplies`
+  writes the `REPLY` lines, on the player's thread, at fixed points only: before each step, after each driver step, at
+  the row's end (and again `ROW_END_REDRAIN_TICKS` later), and at the run's end. **A `wait:` step does not drain.** So
+  every reply sent during a wait is logged when the next step starts, stamped with that time, in the order it was sent.
+- **NOT NEW WITH PACKETEVENTS 2.14.0 OR 26.3. Read on 26.1.2's logs (in the backup):** GATE-breacher-rework RW9
+  (`2026-11-22-6.log.gz`): `TELL 30 seconds with the Breacher …` at 21:00:46, its `REPLY "30 seconds with the Breacher …"`
+  at 21:01:16, with the action-bar REPLYs of the wait beside it. GATE-vanilla-bows VX1: `TELL THE CROSSBOW …` at 21:01:59,
+  its REPLY at 21:02:19. The same shape as LC1's 15 s on 26.3.
+- **CAN A ROW THAT BOUNDS A REPLY BY TICKS BE MISREAD: YES.** A `REPLY` line carries no tick, and its log position and
+  time are the next drain's, not the send's. So:
+  - the ORDER of REPLY lines among themselves is the send order (one queue, drained in order): a clause like LC1's
+    "the notice after the TELL's REPLY" reads truly;
+  - the order of a REPLY against a line logged DIRECTLY (a `SWING`, `PLAYERHIT`, `HURT`, a trace line) is NOT the send
+    order across a `wait:`: in LC1 the notice was sent with the swing (08:52:59) and logged at 08:53:11, after it;
+  - any clause that puts a REPLY within N ticks of an event, or before a directly-logged line, reads the drain cadence
+    of the scenario, not the game. Such a clause holds only when no `wait:` falls between the send and the next step.
+- **What a fix would need (not built):** a send tick on each `REPLY`, taken where the packet is copied without touching
+  the Bukkit API from the Netty thread (CLAUDE.md's threading rule), or a drain on every tick of a wait. The seat rules
+  whether it is wanted.
+
+### OPEN FOR BEN
+
+- **The dragon's death as he sees it with no podium:** after a kill, on 26.3, the dragon flies to the middle of the
+  arena floor, harmless, and dies there; from far out he may see more flight and less of the animation before our
+  200-tick return. `docs/PLAYTEST.md` carries the line.
+- **Whether he wants a podium or a fixed point** for it to fly to.
+- **Whether any of the 13 particle effects should be short-range** (#441 restored 26.1.2's reach on all 13; it chose
+  nothing).
+- **26.3's attack-charge reset after Q or an entity interact** (a drop, a use or an interact now resets the charge).
+- **The 60-tick window after entering a fight world** (vanilla damage refused for up to 60 ticks after a dimension
+  change).
+- **And the items already open in GATE-login-health's notes** (*OPEN FOR BEN*): mana at a join and a respawn (a, b or
+  c); the login flicker; a death on arrival; and the items those notes carry from GATE-wither-rot's and GATE-pylons'.
+
+### OWED TOOLING
+
+- **J1:** a dragon-win row that is safe by an executed sum (a dragon staged hovering or NoAI from its first tick, or a
+  kill with him outside every READ reach), and a probe of the dragon's position.
+- **J2:** the client-loaded log line.
+- **A tick on the `SWING` line** (LC1 clause 5 could log the swing only to the second).
+- **The REPLY send tick** (ruling 4; read above, nothing built).
+- **And the list already owed** (GATE-login-health's notes): a staged respawn without a wound (with the seat's S-2
+  question); `itemId` reading an armour id; `probe_target` taking a radius; a cause on `MOBREMOVE`; a saved file read
+  mid-run; his chat outside a run; a block-click driver; and the two-player gate (now also: 26.3's command-spam kick for
+  a non-op second player).
+
+### THE RULES AND DOCS THAT STILL SAY 26.1.2 (listed for the seat; none changed here)
+
+Searched: `git grep -n -E '26\.1\.2|build 74|\b74\b' -- CLAUDE.md '.claude/rules/**' 'scripts/**'` on master
+`5d6009ea` (control: `26.3.build.273` is found in `pom.xml`). `CLAUDE.md`: **0 lines.** The hits, each with the 26.3
+fact beside it:
+
+| where | the line | the 26.3 fact |
+|---|---|---|
+| `.claude/rules/booting.md`, step 5a | "READ (javap, the pinned 26.1.2 server jar): `Vec3Argument.parse` and `BlockPosArgument.parse` take only a `StringReader` …" | The pinned server is 26.3 build 273. The read is dated and stays true of 26.1.2; R0k's parse check of 2026-12-05 parsed every `~` form of GATE-paper-26.3 on 26.3, but `Vec3Argument`/`BlockPosArgument` were not re-read on the 26.3 jar. |
+| `scripts/reread-jar-facts.sh`, lines 25 to 27 | `OLD_SERVER="run/versions/26.1.2/paper-26.1.2.jar"`, `OLD_API=…/paper-api/26.1.2.build.74-stable/…`, `OLD_CLIENT=…/versions/26.1.2/26.1.2.jar` | By design the OLD side of the last update; its header says to set `OLD_*` to the current pins first. For the next update the OLD side is `run/versions/26.3/paper-26.3.jar` (present), `paper-api 26.3.build.273-stable`, and the 26.3 client jar. |
+| `scripts/reread-jar-facts.sh`, line 11; `scripts/JarFacts.java`, lines 26 and 47; `scripts/jar-facts.txt`, lines 4, 16, 439 | "Written for 26.1.2 -> 26.3 (2026-12-04) …" and dated READs of 26.1.2 against 26.3 | History, dated; no pin is claimed. Line 439 already says the next update's OLD jar is 26.3. |
+
+**Not a pin (a false presence, listed so it is not re-found):** `.claude/rules/gate-tiers.md`'s "91 PRs FULL, 74 LIGHT"
+is a count of PRs, not build 74.
+
+### THE BACKUP
+
+`C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-05-pre-paper-26.3-run` (1035 files, 439184642 bytes; the 26.1.2
+jar `1D70B1DAB9CF4A6DE615209A536F3A45A2186240253C428213CE2188AB95E5F7`) is KEPT. It is the only way back to 26.1.2 (the
+ROLLBACK section above). **Nothing deletes it without Ben's word.**
+
+### NEXT
+
+Recorded with Ben's words of 2026-12-04, exactly: "1. A but when you respawn I want mana and health to be full. I'm not
+sure if this is how it works right now so it could be that already." Nothing of it is built here.
