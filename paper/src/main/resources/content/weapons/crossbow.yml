@@ -31,7 +31,7 @@
 #   - THE FLIGHT, READ on 26.3 (CrossbowItem.getShootingPower: 3.15f for an arrow; AbstractArrow: gravity 0.05d, air
 #     drag 0.99f): speed 3.15 and gravity 0.05. NOT MATCHED, as the Bow's: no drag (4.6% / 9.8% / 20.8% further at
 #     10 / 20 / 40 ticks, executed), no inaccuracy (vanilla's 1.0) or shooter motion, a 120-tick life.
-#   - KNOCKBACK: STOP, OPEN FOR BEN, as the Bow's (bow.yml): vanilla's arrow carried it; none is authored.
+#   - KNOCKBACK 0.1, Ben, 2026-12-05: "2. sure" (the short bows' value, a starting point), as the Bow's.
 #   - ITS ENCHANT POOL GROWS: with a magazine and a reload it now has both quantities, so deft_hands and
 #     expanded_quiver can roll on it. Ruling H's "power and unbreaking only" was a consequence of having neither.
 
@@ -59,3 +59,5 @@ triggers:
     on_hit:
       - type: weapon_damage
         element: kinetic
+      - type: knockback
+        strength: 0.1          # Ben, 2026-12-05: "2. sure" (0.1, the short bows' value, as a starting point)

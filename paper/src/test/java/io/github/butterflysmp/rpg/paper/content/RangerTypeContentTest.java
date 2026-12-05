@@ -73,6 +73,17 @@ class RangerTypeContentTest {
     }
 
     @Test
+    void theBowAndTheCrossbowAuthorTheShortBowsKnockback() {
+        // N2 (Ben, 2026-12-05: "2. sure"): 0.1, by the short bows' key. The short bow is the control: the same value.
+        WeaponRegistry weapons = shipped();
+        for (String id : java.util.List.of("bow", "crossbow", "short_bow")) {
+            var hit = weapons.find(id).orElseThrow().triggers().getFirst().ability().onHit();
+            assertTrue(hit.contains(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Knockback(0.1)),
+                    id + ": knockback 0.1 in " + hit);
+        }
+    }
+
+    @Test
     void noWeaponThatIsNotARangerDeclaresAType() {
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.weaponClass() == WeaponClass.RANGER) continue;

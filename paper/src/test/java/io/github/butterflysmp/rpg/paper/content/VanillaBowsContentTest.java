@@ -91,7 +91,8 @@ class VanillaBowsContentTest {
         assertEquals(3.15, cast.speed(), 0.0, "READ: vanilla's crossbow arrow, getShootingPower 3.15f");
         assertEquals(0.05, cast.gravity(), 0.0, "READ: AbstractArrow.getDefaultGravity");
         assertEquals("arrow", cast.body());
-        assertEquals(List.of(new EffectSpec.WeaponDamage("kinetic")), shot.onHit(), "one kinetic weapon hit, 37");
+        assertEquals(List.of(new EffectSpec.WeaponDamage("kinetic"), new EffectSpec.Knockback(0.1)), shot.onHit(),
+                "one kinetic weapon hit, 37, and knockback 0.1 (Ben, 2026-12-05: \"2. sure\")");
     }
 
     /** Both claims hold across ALL shipped gear, and both materials convert on arrival (the swords' route). */
