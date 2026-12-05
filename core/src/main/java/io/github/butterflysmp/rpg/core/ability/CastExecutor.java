@@ -174,6 +174,22 @@ public final class CastExecutor {
 
     /** {@link #executeFan(AbilityService.CastResult.Success, double[])} PRESSED at {@code pressTick}: see {@link #execute(AbilityService.CastResult.Success, long)}. */
     public void executeFan(AbilityService.CastResult.Success success, double[] yawOffsets, long pressTick) {
+        executeFan(success, yawOffsets, pressTick, FULL_FORCE);
+    }
+
+    /** A release at full force: every press but a bow's partial draw. */
+    public static final double FULL_FORCE = 1.0;
+
+    /**
+     * THE BOW ENGINE'S RELEASE (the Ranger rework, T4; the seat's F4 (c), 2026-12-05): the fan at a FORCE. Damage AND
+     * arrow speed follow vanilla's force curve: the hit's {@code chargeScale} is the force ({@link Caster#withChargeScale},
+     * the term vanilla's own shot force rides), and a projectile's launch speed is its authored speed x the force
+     * ({@link #atForce}). At {@link #FULL_FORCE} nothing is touched, so every other caller's path is byte-for-byte the
+     * one it was.
+     *
+     * @param force {@code BowForce.force} of the hold, in (0, 1]
+     */
+    public void executeFan(AbilityService.CastResult.Success success, double[] yawOffsets, long pressTick, double force) {
         if (yawOffsets.length == 0) return;
 
         AbilityDefinition ability = success.ability();
@@ -184,6 +200,10 @@ public final class CastExecutor {
         Caster committed = commit(ability, caster, aim, charges, success.weaponTrigger());
         AbilityDefinition tuned = tuned(ability, caster, committed);
         Caster source = tunedSource(ability, tuned, caster, committed);
+        if (force < FULL_FORCE) {
+            tuned = atForce(tuned, force);
+            source = source.withChargeScale(force);
+        }
         for (double yaw : yawOffsets) {
             // `pointing` rather than `new Aim(origin, rotated)`: the two-argument constructor would
             // RE-DERIVE the shooter's right from the rotated direction and discard the real one,
@@ -194,6 +214,17 @@ public final class CastExecutor {
             dispatch(ability, tuned, caster, source, aim.pointing(aim.direction().rotateAboutY(yaw)), charges, pressTick,
                     success.consumed());
         }
+    }
+
+    /**
+     * A projectile cast at {@code force}: its launch speed x the force, everything else kept. Any other cast is returned
+     * unchanged (a ray has no speed to scale). Public so the engine's arithmetic is a unit row.
+     */
+    public static AbilityDefinition atForce(AbilityDefinition ability, double force) {
+        if (ability.cast() instanceof CastSpec.Projectile projectile) {
+            return ability.withCast(projectile.withSpeed(projectile.speed() * force));
+        }
+        return ability;
     }
 
     /**

@@ -255,8 +255,17 @@ public final class DrawCharge {
      * never sounded is the thing being refused.
      */
     public static int stepsFor(int heldTicks) {
-        if (heldTicks < FULL_DRAW_TICKS) return 0;
-        int afterFullDraw = heldTicks - FULL_DRAW_TICKS;
+        return stepsFor(heldTicks, FULL_DRAW_TICKS);
+    }
+
+    /**
+     * THE STEPS MEASURED FROM THIS BOW'S OWN FULL DRAW (the Ranger rework, T4, 2026-12-05): step 1 at {@code drawTicks},
+     * then one per {@link #CHARGE_SECOND_TICKS}. At the Dragon's Plume's 20 it is {@link #stepsFor(int)} exactly; no
+     * other bow authors the charge (the seat's F5).
+     */
+    public static int stepsFor(int heldTicks, int drawTicks) {
+        if (heldTicks < drawTicks) return 0;
+        int afterFullDraw = heldTicks - drawTicks;
         return Math.min(MAX_STEPS, 1 + afterFullDraw / CHARGE_SECOND_TICKS);
     }
 

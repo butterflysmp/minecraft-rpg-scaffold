@@ -113,6 +113,36 @@ class RangerTypeTest {
         assertEquals("Quiver: 3/8", WeaponLoreLines.quiverLine("Quiver", OptionalInt.of(3), 8));
     }
 
+    private static WeaponDefinition bowWith(String input, RangerSpec spec) {
+        List<TriggerBinding> triggers = List.of(new TriggerBinding(input, new AbilityDefinition("w/" + input, "Draw",
+                "kinetic", 0, null, null, List.of(), List.of())));
+        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 8, 60,
+                triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.of(spec));
+    }
+
+    @Test
+    void aDrawAndItsLengthComeTogether() {
+        // T4: the control, a drawn bow with its N.
+        assertEquals(12, bowWith("draw", RangerSpec.bow(12, false)).drawTicks());
+        String noLength = assertThrows(IllegalArgumentException.class,
+                () -> bowWith("draw", RangerSpec.of(RangerType.BOW))).getMessage();
+        assertTrue(noLength.contains("binds the 'draw' trigger but declares no draw_ticks"), noLength);
+        String noDraw = assertThrows(IllegalArgumentException.class,
+                () -> bowWith("right_click", RangerSpec.bow(12, false))).getMessage();
+        assertTrue(noDraw.contains("declares draw_ticks but binds no 'draw' trigger"), noDraw);
+    }
+
+    @Test
+    void aDrawIsABowsAndTheFanNeedsADraw() {
+        String crossbow = assertThrows(IllegalArgumentException.class, () -> new RangerSpec(RangerType.CROSSBOW,
+                Optional.empty(), 20, false)).getMessage();
+        assertEquals("draw_ticks is a bow's; a crossbow has no draw", crossbow);
+        String fan = assertThrows(IllegalArgumentException.class, () -> new RangerSpec(RangerType.BOW,
+                Optional.empty(), 0, true)).getMessage();
+        assertEquals("charge_fan counts from a full draw, so it needs draw_ticks", fan);
+        assertTrue(bowWith("draw", RangerSpec.bow(20, true)).chargeFan());
+    }
+
     @Test
     void theTokensParse() {
         assertEquals(RangerType.BOW, RangerType.fromName(" Bow "));

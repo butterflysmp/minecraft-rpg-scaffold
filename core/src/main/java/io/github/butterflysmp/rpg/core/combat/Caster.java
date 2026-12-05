@@ -227,6 +227,16 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
     }
 
     /** The same caster, whose damage is NOT a hit (a damage-over-time tick). Its source and terms are unchanged. */
+    /**
+     * This caster at another charge scale: the bow engine's FORCE (the Ranger rework, T4, 2026-12-05). It is the same
+     * {@code chargeScale} term of {@link HitDamage#dealt} that vanilla's shot force rides at {@code landVanillaShot}.
+     */
+    public Caster withChargeScale(double newChargeScale) {
+        return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
+                newChargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit,
+                behaviours, countsAsHit);
+    }
+
     public Caster asNotAHit() {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
                 chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit,

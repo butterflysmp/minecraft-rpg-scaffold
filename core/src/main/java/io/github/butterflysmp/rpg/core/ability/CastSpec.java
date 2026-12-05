@@ -547,6 +547,15 @@ public sealed interface CastSpec {
         public Projectile(double speed, double gravity, int maxLifetimeTicks) {
             this(speed, gravity, maxLifetimeTicks, null, null, null);
         }
+
+        /**
+         * This projectile at another launch speed, every other field kept: the bow engine's release at a force below 1
+         * (the Ranger rework, T4, 2026-12-05: the speed is the authored value x the force, as vanilla's arrow's is).
+         */
+        public Projectile withSpeed(double newSpeed) {
+            return new Projectile(newSpeed, gravity, maxLifetimeTicks, trail, item, homing, body, spread, fuseTicks, burst,
+                    bodyScale, salvo);
+        }
     }
 
     /**

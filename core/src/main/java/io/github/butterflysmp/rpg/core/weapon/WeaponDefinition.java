@@ -246,6 +246,17 @@ public record WeaponDefinition(
                 throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares no quiver_size; every bow"
                         + " carries a quiver");
             }
+            // T4 (2026-12-05): the draw and its length come together. A draw with no length could not be priced; a length
+            // with no draw is a number nothing reads.
+            boolean draws = bindsInput(triggers, DRAW_TRIGGER);
+            if (draws && spec.drawTicks() <= 0) {
+                throw new IllegalArgumentException("weapon '" + id + "' binds the '" + DRAW_TRIGGER + "' trigger but"
+                        + " declares no draw_ticks, so its release could not be priced");
+            }
+            if (!draws && spec.drawTicks() > 0) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares draw_ticks but binds no '" + DRAW_TRIGGER
+                        + "' trigger, so nothing reads it");
+            }
         }
         if (spec.declares(RangerException.SOUL_FED)) {
             if (quiverSize > NO_QUIVER) {
@@ -276,6 +287,19 @@ public record WeaponDefinition(
      */
     public String storeName() {
         return ranger.map(r -> r.type().storeName()).orElse(RangerType.BOW.storeName());
+    }
+
+    /** The bow engine's trigger: a release of the bow's own draw. No click names it (T4, 2026-12-05). */
+    public static final String DRAW_TRIGGER = "draw";
+
+    /** The bow engine's N: ticks to full force. 0 on anything that is not a drawn bow. */
+    public int drawTicks() {
+        return ranger.map(RangerSpec::drawTicks).orElse(0);
+    }
+
+    /** Does this bow fire the Dragon's Plume's 1/3/5 past full draw (the seat's F5: only the Plume does)? */
+    public boolean chargeFan() {
+        return ranger.map(RangerSpec::chargeFan).orElse(false);
     }
 
     /**

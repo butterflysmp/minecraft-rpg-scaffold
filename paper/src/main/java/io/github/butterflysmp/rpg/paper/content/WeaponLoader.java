@@ -160,7 +160,7 @@ public final class WeaponLoader {
             "id", "display_name", "element", "rarity", "class", "material",
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
             "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting",
-            "ranger_type", "ranger_exception");
+            "ranger_type", "ranger_exception", "draw_ticks", "charge_fan");
 
     /**
      * Every key a single {@code triggers:} entry may author -- a SEPARATE namespace from
@@ -466,21 +466,29 @@ public final class WeaponLoader {
             if (rawException != null) {
                 throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception but no ranger_type");
             }
+            if (s.contains("draw_ticks") || s.contains("charge_fan")) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares a bow's draw but no ranger_type");
+            }
             return Optional.empty();
         }
+        // T4 (2026-12-05): a bow's draw. RangerSpec refuses them on a crossbow, and charge_fan without draw_ticks.
+        int drawTicks = s.getInt("draw_ticks", 0);
+        boolean chargeFan = s.getBoolean("charge_fan", false);
         io.github.butterflysmp.rpg.core.weapon.RangerType type = io.github.butterflysmp.rpg.core.weapon.RangerType.fromName(rawType);
         if (type == null) {
             throw new IllegalArgumentException("Unknown ranger_type '" + rawType + "' in weapon '" + id
                     + "'; expected bow or crossbow");
         }
-        if (rawException == null) return Optional.of(io.github.butterflysmp.rpg.core.weapon.RangerSpec.of(type));
+        if (rawException == null) {
+            return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.empty(), drawTicks, chargeFan));
+        }
         io.github.butterflysmp.rpg.core.weapon.RangerException exception =
                 io.github.butterflysmp.rpg.core.weapon.RangerException.fromName(rawException);
         if (exception == null) {
             throw new IllegalArgumentException("Unknown ranger_exception '" + rawException + "' in weapon '" + id
                     + "'; expected soul_fed or other_ammo");
         }
-        return Optional.of(io.github.butterflysmp.rpg.core.weapon.RangerSpec.of(type, exception));
+        return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.of(exception), drawTicks, chargeFan));
     }
 
     private static Rarity rarity(String raw) {

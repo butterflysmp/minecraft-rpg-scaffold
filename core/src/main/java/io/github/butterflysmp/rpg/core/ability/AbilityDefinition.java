@@ -65,4 +65,9 @@ public record AbilityDefinition(
                              int cooldownTicks, ResourceCost cost, CastSpec cast, List<EffectSpec> onHit) {
         this(id, displayName, element, cooldownTicks, cost, cast, onHit, List.of());
     }
+
+    /** This ability with another cast, every other field kept (the bow engine's force-scaled launch, T4, 2026-12-05). */
+    public AbilityDefinition withCast(CastSpec newCast) {
+        return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, newCast, onHit, description, onCast);
+    }
 }
