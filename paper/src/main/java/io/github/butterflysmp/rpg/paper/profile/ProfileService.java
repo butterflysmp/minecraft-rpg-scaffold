@@ -550,6 +550,23 @@ public final class ProfileService {
     }
 
     /**
+     * Put his SAVED MANA into the cached profile (the seat's M6, 2026-12-05): a value, or empty for "none saved" (the next
+     * join is at full). {@link #setSavedHealth}'s twin, CACHE ONLY. Its callers are the respawn (empty) and the selftest's
+     * hold; the live value reaches every save through {@link #bindLiveFields}.
+     *
+     * @return false if the profile is not loaded or could not be read; nothing is cached then.
+     */
+    public boolean setSavedMana(UUID playerId, java.util.OptionalDouble mana) {
+        CompletableFuture<PlayerProfile> loading = profiles.get(playerId);
+        if (loading == null || !loading.isDone() || loading.isCompletedExceptionally()) return false;
+        PlayerProfile current = loading.getNow(null);
+        if (current == null) return false;
+        PlayerProfile updated = mana.isPresent() ? current.withSavedMana(mana.getAsDouble()) : current.withoutSavedMana();
+        profiles.put(playerId, CompletableFuture.completedFuture(updated));
+        return true;
+    }
+
+    /**
      * H1: WHAT EVERY SAVE OF A LIVE PLAYER'S PROFILE CARRIES THAT THE CACHE DOES NOT (his current health, from
      * {@code HealthArrivals.liveFields}). Asked ON THE CALLER'S THREAD at each save point, and the operator it returns
      * holds the values read at that moment, so a save that runs later on the I/O thread reads nothing live. The save

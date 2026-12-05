@@ -117,8 +117,26 @@ class HealthArrivalsWiringSignatureTest {
         assertEquals(1, count(p, "healthSystem.arrivals().ifPresent(selfTest::bindArrivals);"));
         List<String> r = code(Path.of("selftest", "SelfTestRun.java"));
         int take = at(r, "snapshot = SelfTestSnapshot.take(");
-        int hold = after(r, take, "a.hold(player.getUniqueId(), snapshot.health())");
+        int hold = after(r, take, "a.hold(player.getUniqueId(), snapshot.health(), snapshot.mana())");   // M6: and his mana
         assertTrue(take > 0 && hold > take && hold < take + 6, "the hold right after the capture: " + take + " " + hold);
         assertEquals(1, count(r, "() -> service.arrivals().ifPresent(a -> a.release(player.getUniqueId())));"));
+    }
+
+    /**
+     * M5 and M6 (2026-12-05): production builds the MANA-CARRYING arrivals, once, with the pool; and the quit's save
+     * captures his mana BEFORE the pool is cleared (cleared first, the pool reads full and every quit saves full mana:
+     * {@code ManaArrivalsTest.theOtherOrderWouldSaveFull_whichIsWhyTheQuitWasReordered}).
+     */
+    @Test
+    void manaIsCarried_andTheQuitSavesBeforeThePoolIsCleared() throws IOException {
+        List<String> p = code(Path.of("RpgPlugin.java"));
+        assertEquals(1, count(p, "stats, profiles, getLogger()::info, Bukkit::getCurrentTick, resources);"));
+        assertEquals(1, count(p, "new io.github.butterflysmp.rpg.paper.health.HealthArrivals("), "one construction");
+        List<String> c = code(Path.of("listener", "RpgListeners.java"));
+        int souls = at(c, "healthSystem.souls().ifPresent(s -> s.onQuit(playerId));");
+        int save = at(c, "profiles.onQuit(playerId);");
+        int clear = at(c, "resources.clear(playerId);");
+        assertTrue(souls > 0 && souls < save && save < clear, "souls, the save, then the pool: " + souls + " " + save + " " + clear);
+        assertEquals(1, count(c, "resources.clear(playerId);"), "one clear of his pools");
     }
 }

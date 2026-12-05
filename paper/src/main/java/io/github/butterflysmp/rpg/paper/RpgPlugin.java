@@ -814,7 +814,7 @@ public final class RpgPlugin extends JavaPlugin {
         // once per respawn by the loop above, and saved at every save of his profile through the live fields. ALWAYS
         // LOGGED, not under /rpg mobtrace: one line per join or respawn, and a gate reads it without typing anything.
         io.github.butterflysmp.rpg.paper.health.HealthArrivals healthArrivals = new io.github.butterflysmp.rpg.paper.health.HealthArrivals(
-                stats, profiles, getLogger()::info, Bukkit::getCurrentTick);
+                stats, profiles, getLogger()::info, Bukkit::getCurrentTick, resources);   // M5: his mana in the same restore
         this.healthSystem.bindArrivals(healthArrivals);
         profiles.bindLiveFields(healthArrivals::liveFields);
         // RADIANT PULSE (the Healing Tome's, an enchant since 2026-12-01): one clock per wearer, started and stopped by the

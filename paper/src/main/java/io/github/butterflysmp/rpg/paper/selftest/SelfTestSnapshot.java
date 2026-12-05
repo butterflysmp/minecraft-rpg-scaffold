@@ -240,6 +240,11 @@ final class SelfTestSnapshot {
         return health;
     }
 
+    /** His mana at run start: the value the run HOLDS as saved (M6), and the value its restore writes back. */
+    double mana() {
+        return mana;
+    }
+
     /**
      * Put his custom health back, {@link #HEALTH_RESTORE_DELAY_TICKS} after the restore, on his own thread, and log
      * {@code HEALTH saved=<s> customHP=<c>/<m> wrote=<w|none>} through {@code log}; then run {@code afterWrite} (H6: the

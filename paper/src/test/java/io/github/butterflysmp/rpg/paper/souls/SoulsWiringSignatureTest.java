@@ -42,7 +42,10 @@ class SoulsWiringSignatureTest {
         int clear = at(c, "resources.clear(playerId);");
         int save = at(c, "profiles.onQuit(playerId);");
         assertTrue(souls > 0 && clear > 0 && save > 0, "all three found: " + souls + " " + clear + " " + save);
-        assertTrue(souls < clear && clear < save, "souls, then the pool clear, then the profile save");
+        // S5 IS "souls before the clear AND before the save"; the order of the clear and the save is not S5's. It was
+        // pinned "clear, then save" until 2026-12-05, when login mana (M6) put the save FIRST: the save captures his live
+        // mana from the pool, and a pool cleared first reads full (HealthArrivalsWiringSignatureTest pins that order).
+        assertTrue(souls < clear && souls < save, "souls before the pool clear and before the profile save");
         assertEquals(1, count(c, "souls().ifPresent(s -> s.onQuit(playerId))"), "once");
     }
 

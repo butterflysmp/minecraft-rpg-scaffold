@@ -78,7 +78,7 @@ final class SelfTestRun {
         // H6 (2026-12-03): his SAVED health is held at the value just captured, so no row's wound reaches his profile file
         // (a write-through mid-run, a stop, a quit) before the run's delayed health write; released by that write.
         if (!Double.isNaN(snapshot.health())) {
-            service.arrivals().ifPresent(a -> a.hold(player.getUniqueId(), snapshot.health()));
+            service.arrivals().ifPresent(a -> a.hold(player.getUniqueId(), snapshot.health(), snapshot.mana()));   // M6: his mana too
         }
         long rows = queue.stream().filter(s -> !s.row().equals(Scenario.SETUP)).count();
         service.log("SELFTEST RUN START " + what + " rows=" + rows + " selftest=" + service.build()
