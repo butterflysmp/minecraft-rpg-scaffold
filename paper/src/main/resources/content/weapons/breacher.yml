@@ -43,6 +43,10 @@ display_name: "Breacher"                   # BEN: "Name should just be "Breacher
 element: kinetic                           # BEN. Kinetic accrues nothing (no burn): only fire.yml applies a status
 rarity: common                             # BEN
 class: ranger                              # BEN: the Iron tier ranger weapon
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): a crossbow, and a DECLARED exception to the crossbow standard: its
+# magazine reloads from cobblestone, not arrows (Ben, 2026-12-05: "3. Keep cobblestone").
+ranger_type: crossbow
+ranger_exception: other_ammo
 material: crossbow                         # BEN: "Fine" to a crossbow, like the Boltor
 quiver_size: 2                             # BEN
 reload_ticks: 60                           # BEN: "3 seconds"

@@ -15,6 +15,10 @@ display_name: "Revenant Repeater"   # BEN
 element: undead                     # BEN ("Follow the undead theme"); undead applies no status (undead.yml)
 rarity: rare                        # BEN
 class: ranger                       # BEN
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): a crossbow, and a DECLARED exception to the crossbow standard: it has
+# no store, and each shot costs a soul (Ben, 2026-12-05, "2. Yes", read by the seat as stays soul-fed; OPEN FOR BEN).
+ranger_type: crossbow
+ranger_exception: soul_fed
 material: crossbow                  # BEN
 attack_damage: 38                   # BEN, scaled by the gear score as every weapon shot
 soul_harvesting: 1                  # SEAT PLACEHOLDER 2026-11-29 (R3), OPEN FOR BEN: the Soul Knife's field, main hand only. No max souls

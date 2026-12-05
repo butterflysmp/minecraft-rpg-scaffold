@@ -159,7 +159,8 @@ public final class WeaponLoader {
     static final java.util.Set<String> KNOWN_KEYS = java.util.Set.of(
             "id", "display_name", "element", "rarity", "class", "material",
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
-            "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting");
+            "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting",
+            "ranger_type", "ranger_exception");
 
     /**
      * Every key a single {@code triggers:} entry may author -- a SEPARATE namespace from
@@ -439,9 +440,47 @@ public final class WeaponLoader {
         // broken. Absent -> 0 -> none, so no shipped file changes. WeaponDefinition refuses a fraction or a negative.
         double soulHarvesting = s.getDouble("soul_harvesting", WeaponDefinition.NO_SOUL_HARVESTING);
 
+        // T1 OF THE RANGER REWORK (the seat, 2026-12-05): every Ranger weapon DECLARES its type, and a declared exception
+        // is a key on the weapon. Refused here, by name, when a Ranger weapon declares none: the record holds each type's
+        // shapes (WeaponDefinition.validateRanger), and RangerSpec's javadoc says why the missing type is refused here.
+        Optional<io.github.butterflysmp.rpg.core.weapon.RangerSpec> ranger = rangerSpec(id, weaponClass, s);
+
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material,
                 attackDamage, attackSpeed, sweep, quiverSize, reloadTicks, bindings, flavor,
-                craftResult, unscored, ammo, critChance, soulHarvesting);
+                craftResult, unscored, ammo, critChance, soulHarvesting, ranger);
+    }
+
+    /**
+     * {@code ranger_type} and {@code ranger_exception}, read and refused by name. A Ranger weapon with no type, an
+     * unknown type, an unknown exception, or an exception with no type is a named, skipped file, like a bad class.
+     */
+    static Optional<io.github.butterflysmp.rpg.core.weapon.RangerSpec> rangerSpec(String id, WeaponClass weaponClass,
+                                                                               ConfigurationSection s) {
+        String rawType = s.getString("ranger_type");
+        String rawException = s.getString("ranger_exception");
+        if (rawType == null) {
+            if (weaponClass == WeaponClass.RANGER) {
+                throw new IllegalArgumentException("weapon '" + id + "' is class ranger and declares no ranger_type"
+                        + " (one of bow, crossbow)");
+            }
+            if (rawException != null) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception but no ranger_type");
+            }
+            return Optional.empty();
+        }
+        io.github.butterflysmp.rpg.core.weapon.RangerType type = io.github.butterflysmp.rpg.core.weapon.RangerType.fromName(rawType);
+        if (type == null) {
+            throw new IllegalArgumentException("Unknown ranger_type '" + rawType + "' in weapon '" + id
+                    + "'; expected bow or crossbow");
+        }
+        if (rawException == null) return Optional.of(io.github.butterflysmp.rpg.core.weapon.RangerSpec.of(type));
+        io.github.butterflysmp.rpg.core.weapon.RangerException exception =
+                io.github.butterflysmp.rpg.core.weapon.RangerException.fromName(rawException);
+        if (exception == null) {
+            throw new IllegalArgumentException("Unknown ranger_exception '" + rawException + "' in weapon '" + id
+                    + "'; expected soul_fed or other_ammo");
+        }
+        return Optional.of(io.github.butterflysmp.rpg.core.weapon.RangerSpec.of(type, exception));
     }
 
     private static Rarity rarity(String raw) {

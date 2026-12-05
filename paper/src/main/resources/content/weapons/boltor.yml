@@ -84,6 +84,8 @@ rarity: uncommon
 # quiver_stone (deleted 2026-11) is a fixture. It also means Power (enchants/power.yml, effect: damage, class: ranger)
 # can reach this weapon's attack_damage; see the note there.
 class: ranger
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A crossbow's store is its Magazine.
+ranger_type: crossbow
 
 # CROSSBOW, and quiver_stone (deleted 2026-11) was built on this material FOR THIS WEAPON. Q7's held-input reading was
 # taken on a crossbow that binds right_click and therefore cancels vanilla exactly as this file

@@ -178,7 +178,7 @@ public final class WeaponLore {
         // refusal resolved the holder live would lie by a new mechanism. With no item (a
         // definitions-only renderer, a browser icon) the stamp is absent and capacityOf returns the
         // authored value, which is why golden-lore.txt is byte-identical across this change.
-        String quiver = WeaponLoreLines.quiverLine(
+        String quiver = WeaponLoreLines.quiverLine(weapon.storeName(),
                 loaded, QuiverState.capacityOf(stampedCapacity, weapon.quiverSize()));
         if (!quiver.isEmpty()) {
             lore.add(GearLore.plain(quiver, NamedTextColor.GRAY));

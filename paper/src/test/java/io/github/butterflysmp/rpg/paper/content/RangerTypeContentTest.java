@@ -1,0 +1,102 @@
+package io.github.butterflysmp.rpg.paper.content;
+
+import io.github.butterflysmp.rpg.core.weapon.RangerException;
+import io.github.butterflysmp.rpg.core.weapon.RangerSpec;
+import io.github.butterflysmp.rpg.core.weapon.RangerType;
+import io.github.butterflysmp.rpg.core.weapon.WeaponClass;
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.net.URISyntaxException;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * T1 OF THE RANGER REWORK ON THE SHIPPED CONTENT (the seat, 2026-12-05): every Ranger weapon declares its type, and the
+ * two declared exceptions are the Revenant Repeater's and the Breacher's. And the loader's own refusal: a Ranger weapon
+ * with no {@code ranger_type} is a named, skipped file ({@link WeaponLoader#rangerSpec}).
+ */
+class RangerTypeContentTest {
+
+    static WeaponRegistry shipped() {
+        Logger log = Logger.getLogger("RangerTypeContentTest-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        log.setLevel(Level.OFF);
+        try {
+            var url = RangerTypeContentTest.class.getResource("/content");
+            assertNotNull(url, "bundled content is missing from the test classpath");
+            return new WeaponLoader(log).loadAll(new File(Path.of(url.toURI()).resolve("weapons").toString()));
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
+    void everyShippedRangerWeaponDeclaresItsType() {
+        Map<String, String> read = new TreeMap<>();
+        for (WeaponDefinition weapon : shipped().all()) {
+            if (weapon.weaponClass() != WeaponClass.RANGER) continue;
+            RangerSpec spec = weapon.ranger().orElseThrow(() -> new AssertionError(weapon.id() + " has no type"));
+            read.put(weapon.id(), spec.type().name() + spec.exception().map(e -> "/" + e.name()).orElse(""));
+        }
+        assertEquals(new TreeMap<>(Map.of(
+                "bow", "BOW", "short_bow", "BOW", "withered_shortbow", "BOW", "dragons_plume", "BOW",
+                "crossbow", "CROSSBOW", "boltor", "CROSSBOW", "locust", "CROSSBOW", "dragons_breath", "CROSSBOW",
+                "revenant_repeater", "CROSSBOW/SOUL_FED", "breacher", "CROSSBOW/OTHER_AMMO")), read,
+                "the ten Ranger weapons, each with its type and any declared exception");
+    }
+
+    @Test
+    void noWeaponThatIsNotARangerDeclaresAType() {
+        for (WeaponDefinition weapon : shipped().all()) {
+            if (weapon.weaponClass() == WeaponClass.RANGER) continue;
+            assertEquals(Optional.empty(), weapon.ranger(), weapon.id());
+        }
+    }
+
+    private static YamlConfiguration yaml(String text) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.loadFromString(text);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        return yaml;
+    }
+
+    @Test
+    void aRangerWeaponWithNoTypeIsRefusedByName() {
+        String m = assertThrows(IllegalArgumentException.class,
+                () -> WeaponLoader.rangerSpec("w", WeaponClass.RANGER, yaml("material: bow\n"))).getMessage();
+        assertEquals("weapon 'w' is class ranger and declares no ranger_type (one of bow, crossbow)", m);
+        // The control: the same file on a weapon of another class declares nothing and needs nothing.
+        assertEquals(Optional.empty(), WeaponLoader.rangerSpec("w", WeaponClass.MAGE, yaml("material: bow\n")));
+    }
+
+    @Test
+    void theTokensAreReadAndUnknownOnesRefused() {
+        assertEquals(Optional.of(RangerSpec.of(RangerType.CROSSBOW, RangerException.SOUL_FED)), WeaponLoader.rangerSpec(
+                "w", WeaponClass.RANGER, yaml("ranger_type: crossbow\nranger_exception: soul_fed\n")));
+        String type = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w", WeaponClass.RANGER,
+                yaml("ranger_type: slingshot\n"))).getMessage();
+        assertTrue(type.contains("Unknown ranger_type 'slingshot'"), type);
+        String exception = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w",
+                WeaponClass.RANGER, yaml("ranger_type: crossbow\nranger_exception: souls\n"))).getMessage();
+        assertTrue(exception.contains("Unknown ranger_exception 'souls'"), exception);
+        String orphan = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w", WeaponClass.MAGE,
+                yaml("ranger_exception: soul_fed\n"))).getMessage();
+        assertTrue(orphan.contains("declares ranger_exception but no ranger_type"), orphan);
+    }
+}

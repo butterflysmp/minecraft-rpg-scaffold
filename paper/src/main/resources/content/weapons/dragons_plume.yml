@@ -50,6 +50,8 @@ element: void
 # The Ranger's third weapon. The quiver is the class's brake, and Power (enchants/power.yml,
 # effect: damage, class: ranger) reaches this weapon's attack_damage once a payload reads it.
 class: ranger
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A bow's store is its Quiver.
+ranger_type: bow
 
 # BOW, AND THE ENTIRE WEAPON RESTS ON THIS ONE WORD. R1 keeps the VANILLA DRAW as the input device:
 # the animation, the charge state and a real release event all come from vanilla's bow, and slice H1

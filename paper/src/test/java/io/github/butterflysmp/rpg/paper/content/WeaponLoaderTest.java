@@ -406,6 +406,8 @@ class WeaponLoaderTest {
                 id: plainbow
                 element: kinetic
                 class: ranger
+                ranger_type: crossbow
+                material: crossbow
                 attack_damage: 6
                 triggers:
                   right_click:
@@ -884,6 +886,9 @@ class WeaponLoaderTest {
                 element: kinetic
                 rarity: common
                 class: ranger
+                ranger_type: crossbow
+                ranger_exception: other_ammo
+                ammo: cobblestone
                 material: crossbow
                 attack_damage: 0
                 attack_speed: 0
@@ -1143,6 +1148,9 @@ class WeaponLoaderTest {
 
     private static String quiverWeapon(String id, String ammoLine) {
         return "id: " + id + "\nelement: kinetic\nrarity: common\nclass: ranger\nmaterial: crossbow\n"
+                // T1 of the Ranger rework (2026-12-05): a Ranger weapon declares its type, and an ammunition other than
+                // the arrow is a declared exception.
+                + "ranger_type: crossbow\n" + (ammoLine.isEmpty() ? "" : "ranger_exception: other_ammo\n")
                 + "quiver_size: 2\nreload_ticks: 60\n" + ammoLine
                 + "triggers:\n  right_click:\n    cooldown_ticks: 20\n    cast:\n      type: ray\n      range: 12\n"
                 + "    on_hit:\n      - type: damage\n        amount: 6\n        element: kinetic\n";

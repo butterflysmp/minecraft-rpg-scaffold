@@ -80,13 +80,36 @@ public final class QuiverNotice {
 
     /** The magazine is spent. Says what to DO, because a refusal with no remedy reads as a bug. */
     public static void empty(Player player, CooldownTracker cooldowns) {
+        empty(player, cooldowns, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
+    }
+
+    /**
+     * T2 OF THE RANGER REWORK (2026-12-05): the same refusal under the store's own name, {@code "Your magazine is
+     * empty"} on a crossbow. {@code storeName} is {@code WeaponDefinition.storeName()}.
+     */
+    public static void empty(Player player, CooldownTracker cooldowns, String storeName) {
         if (!throttled(player, cooldowns, EMPTY_KEY)) return;
-        player.sendActionBar(Component.text(
-                "Your quiver is empty -- left-click to reload.", NamedTextColor.GRAY));
+        player.sendActionBar(Component.text(emptyText(storeName), NamedTextColor.GRAY));
         // Past the throttle check so message and sound are one notification and cannot drift apart,
         // exactly as BrokenNotice pairs them. Player#playSound, not World#playSound: the holder
         // hears it, nobody else does.
         player.playSound(player.getLocation(), EMPTY_SOUND, SOUND_VOLUME, SOUND_PITCH);
+    }
+
+    /**
+     * T2: the store name of the weapon in his main hand, for a refusal site that holds a result but not the weapon. "Quiver"
+     * when he holds none of ours, which cannot be the case where an {@code Empty} result came from.
+     */
+    public static String heldStoreName(Player player, io.github.butterflysmp.rpg.core.weapon.WeaponRegistry weapons,
+                                       io.github.butterflysmp.rpg.paper.adapter.Keys keys) {
+        return WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find)
+                .map(io.github.butterflysmp.rpg.core.weapon.WeaponDefinition::storeName)
+                .orElse(io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
+    }
+
+    /** T2: "Your quiver is empty" on a bow, "Your magazine is empty" on a crossbow. Pure, so the wording is a unit row. */
+    static String emptyText(String storeName) {
+        return "Your " + storeName.toLowerCase(java.util.Locale.ROOT) + " is empty -- left-click to reload.";
     }
 
     /**
@@ -101,9 +124,9 @@ public final class QuiverNotice {
      * the item exactly, because <b>plain arrows only</b> — a player holding a stack of spectral arrows
      * and being told "you need arrows" would reasonably think the feature was broken.
      */
-    public static void noAmmo(Player player, CooldownTracker cooldowns, String ammo) {
+    public static void noAmmo(Player player, CooldownTracker cooldowns, String ammo, String storeName) {
         if (!throttled(player, cooldowns, NO_AMMO_KEY)) return;
-        player.sendActionBar(Component.text(noAmmoText(ammo), NamedTextColor.GRAY));
+        player.sendActionBar(Component.text(noAmmoText(ammo, storeName), NamedTextColor.GRAY));
         player.playSound(player.getLocation(), EMPTY_SOUND, SOUND_VOLUME, SOUND_PITCH);
     }
 
@@ -114,8 +137,13 @@ public final class QuiverNotice {
      * Pure, so the wording is a unit row.
      */
     static String noAmmoText(String ammo) {
+        return noAmmoText(ammo, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
+    }
+
+    /** T2: the arrow sentence names the store, "a quiver" or "a magazine"; every other ammunition's sentence is unchanged. */
+    static String noAmmoText(String ammo, String storeName) {
         if (io.github.butterflysmp.rpg.core.weapon.WeaponDefinition.DEFAULT_AMMO.equals(ammo)) {
-            return "You have no arrows -- plain Arrows load a quiver.";
+            return "You have no arrows -- plain Arrows load a " + storeName.toLowerCase(java.util.Locale.ROOT) + ".";
         }
         String name = ammo.replace('_', ' ');
         String title = Character.toUpperCase(name.charAt(0)) + name.substring(1);

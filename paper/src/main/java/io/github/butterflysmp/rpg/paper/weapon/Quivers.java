@@ -402,7 +402,7 @@ public final class Quivers {
                 // "already full" or "out of ammo" on a weapon reading 7/8 is the kind of thing a
                 // player screenshots. QuiverNotice keys it separately so two refusals cannot silence
                 // each other through one throttle.
-                QuiverNotice.noAmmo(player, cooldowns, weapon.ammo());
+                QuiverNotice.noAmmo(player, cooldowns, weapon.ammo(), weapon.storeName());
                 return false;
             }
             case BEGIN -> { /* fall through to the write below */ }
