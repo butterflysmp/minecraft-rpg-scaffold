@@ -59,11 +59,12 @@ class WitheredShortbowContentTest {
     @Test
     void itCarriesTheProvisionalNumbers() {
         var bow = bow();
-        var shot = bow.trigger("right_click").orElseThrow().ability();
+        var shot = bow.trigger("draw").orElseThrow().ability();
         var cast = assertInstanceOf(CastSpec.Projectile.class, shot.cast(), "a travelling bow");
         assertEquals(16.0, bow.attackDamage(), 0.0, "16, the Short Bow's");
-        assertEquals(16, shot.cooldownTicks(), "16, one step slower than the Short Bow's 12");
-        assertEquals(0, shot.cooldownTicks() % 4, "on the 4-tick input grid (CLAUDE.md)");
+        // F6 (2026-12-05): a draw bow. Its 16-tick cooldown went; its draw is 16 ticks (SEAT PLACEHOLDER), the Short Bow's 12.
+        assertEquals(0, shot.cooldownTicks(), "no cooldown: the draw is the cadence");
+        assertEquals(16, bow.drawTicks(), "16, one step slower than the Short Bow's 12");
         assertEquals(8, bow.quiverSize());
         assertEquals(60, bow.reloadTicks());
         assertEquals(3.0, cast.speed(), 0.0);
@@ -82,7 +83,7 @@ class WitheredShortbowContentTest {
      */
     @Test
     void itsWitherIsTheElementsAndItAuthorsKnockback() {
-        List<EffectSpec> onHit = bow().trigger("right_click").orElseThrow().ability().onHit();
+        List<EffectSpec> onHit = bow().trigger("draw").orElseThrow().ability().onHit();
         assertEquals(List.of(new EffectSpec.WeaponDamage("wither"), new EffectSpec.Knockback(0.1)), onHit,
                 "weapon_damage wearing wither, then knockback 0.1; nothing else");
     }

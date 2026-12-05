@@ -340,7 +340,9 @@ class WeaponLoreTest {
                             .orElse(false));
             assertTrue(lines.stream().filter(l -> l.contains(" Damage: ")).allMatch(l -> l.startsWith(ownLabel)),
                     () -> weapon.id() + ": every damage line must be labelled " + ownLabel + "; got " + lines);
-            assertEquals(hasBasicAttack,
+            // A DRAW bow (the Ranger rework, 2026-12-05) has a basic attack and no cooldown: its cadence is the draw, so it
+            // renders no Attack Speed line, as the Dragon's Plume never did.
+            assertEquals(hasBasicAttack && weapon.drawTicks() == 0,
                     lines.stream().anyMatch(l -> l.startsWith("Attack Speed: ")),
                     () -> weapon.id() + ": attack speed must appear iff it has a basic attack; got " + lines);
         }

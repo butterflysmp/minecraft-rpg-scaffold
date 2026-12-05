@@ -743,10 +743,11 @@ class WeaponLoaderTest {
         // it declared one, since a projectile trigger has no vanilla-driven melee swing to sweep from.
         assertEquals(SweepShare.NONE, weapon.sweep(), "the bow declares no sweep");
 
-        // The shot is on right_click (so the per-trigger cancellation suppresses the draw),
+        // The shot is on its DRAW since the Ranger rework (PR D, 2026-12-05; it was right_click),
         // free (the Ranger economy), and a projectile (the ranged trigger).
         assertTrue(weapon.trigger("left_click").isEmpty(), "no left-click binding: left-click is free");
-        var shot = weapon.trigger("right_click").orElseThrow().ability();
+        var shot = weapon.trigger("draw").orElseThrow().ability();
+        assertTrue(weapon.trigger("right_click").isEmpty(), "a bow's right-click is its draw");
         assertEquals(ResourceCost.FREE, shot.cost(), "the shot is free -- the bow carries the damage");
         assertInstanceOf(CastSpec.Projectile.class, shot.cast());
         // The fire rate (cooldown_ticks) is deliberately NOT asserted: it is pure balance, and no
@@ -817,7 +818,7 @@ class WeaponLoaderTest {
      * about converting "ember_staff" now applies to flint_staff.
      */
     @Test
-    void onlyTheBowsRightClickIsABasicAttack() throws IOException {
+    void onlyTheBowsShotIsABasicAttack() throws IOException {
         for (String id : List.of("short_bow", "flint_staff")) {
             try (var in = getClass().getResourceAsStream("/content/weapons/" + id + ".yml")) {
                 assertNotNull(in, "bundled " + id + " is missing from the classpath");
@@ -829,7 +830,8 @@ class WeaponLoaderTest {
         assertTrue(warnings.isEmpty(), warningText());
         assertEquals(2, registry.size(), "both weapons must load, or the rest of this proves nothing");
 
-        assertTrue(isBasicAttackOnRightClick(registry, "short_bow"),
+        assertTrue(DamagePayload.isBasicAttack(registry.find("short_bow").orElseThrow().trigger("draw").orElseThrow()
+                        .ability().onHit()),
                 "the bow's shot is a basic attack -- a refused shot must be silent");
         assertFalse(isBasicAttackOnRightClick(registry, "flint_staff"),
                 "the staff's Bolt is a costed ability -- it keeps its feedback");
