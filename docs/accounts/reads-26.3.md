@@ -1125,3 +1125,434 @@ The `cited` column's line numbers are at `b0ab6964`.
 | `paper/src/test/resources/fixtures/visuals/volley_fixture_cast.yml:27` | JAR | D135, D136 |
 | `paper/src/test/resources/fixtures/weapons/volley_fixture.yml:43` | JAR | A185 A186 |
 | `paper/src/test/resources/fixtures/weapons/volley_fixture.yml:44` | JAR | same as :43 (A185 A186; the recorded unzip command) |
+
+## STEP 1B, 2026-12-04: THE REMAINING READS (the seat's PR E). APPENDED; NOTHING ABOVE IS EDITED
+
+The sections above are step 1's, as the seat accepted them. This section and Appendix C are step 1b's. Where a step-1
+line above says UNVERIFIED, "unread" or STOP and this section reads it to a verdict, **this section governs.**
+
+### The 26.3 client jar, and the 37 client facts
+
+**Present.** Ben started 26.3 once. `.minecraft/versions/26.3/26.3.jar` is 41,483,720 bytes, sha1 `e877b6a0…7b87`,
+equal to `26.3.json`'s `downloads.client.sha1`. Re-running `./scripts/reread-jar-facts.sh` with it as the third
+argument reads all 37 client facts: **23 SAME, 13 CHANGED, 1 GONE**. Every one of the 14 is hand-read in Appendix C.
+**No client fact is UNVERIFIED any more.**
+
+### S4: EVERY CHANGED OR GONE ROW NOT HAND-READ IN STEP 1, READ TO A VERDICT
+
+**145 rows** (CHANGED or GONE on the run with the client jar, less the rows step 1 already hand-read and the rows read
+below). Four readers each took one id group (A, B, C, D) and gave every row a verdict with its read. The 11 CHANGED in
+fact were then checked here.
+
+| group | rows | SAME in fact | CHANGED in fact | UNVERIFIED |
+|---|---|---|---|---|
+| A | 52 | 49 | 3 | 0 |
+| B | 34 | 31 | 3 | 0 |
+| C | 29 | 25 | 4 | 0 |
+| D | 30 | 29 | 1 | 0 |
+| **all** | **145** | **134** | **11** | **0** |
+
+**Causes shared by many SAME rows** (each row names its own in Appendix C):
+- **Offsets shift**, from unrelated insertions.
+- **Wholesale renames:**
+  - `EntityType` to `EntityTypes`;
+  - `advancements.criterion` to `advancements.triggers`;
+  - `ItemStack` to `ItemInstance` parameters;
+  - `asCraftMirror` to `asBukkitMirror`;
+  - `Vector3f` to `Vector3fc`;
+  - `invulnerableTime` to `damageCooldownTime`;
+  - item id strings from `Items` to `references.ItemIds`;
+  - `Gui` to `Hud`.
+- **Data reformatted, same meaning:** recipes dropped `"category"`; trades write ints; recipes name tags.
+- **Compostability became an item data component.**
+- **New movement attributes, `FRICTION_MODIFIER` and `AIR_DRAG_MODIFIER`.** Both default to 1.0, which leaves 0.91,
+  0.98 and 0.6 bit-identical (executed). Nothing of ours sets them.
+
+**THE 11 CHANGED IN FACT, each with what of ours depends on it and its class:**
+
+| id | what changed | depends | class |
+|---|---|---|---|
+| A039 | the client's explosion push now runs `pushFromExplosion` → `push(Vec3)` → `push(DDD)`, which still adds to `deltaMovement`; the packet gained `playSound` | `DragImpulse`, `PlayerTravelModel`: still added to his momentum | NOTHING (stale chain in the comment) |
+| A092 | `EnderDragon.knockBack`'s wing hit is now gated by `doTeamsAllowDamage` | `DragonAttacks`: the fight dragon is on no team (the only `addEntry` of ours is `MobShooter`'s carrier team) | NOTHING |
+| A093 | `EnderDragon.hurt`: (a) the bite is team-gated likewise; (b) a NECK hit is no longer scaled; (c) "health 1, phase DYING" left `hurt()` for `handleKillingBlow()`, run from `die()` | (a), (b): NOTHING (`FightDragonSourceTest` checks our token, not the scale). **(c): the fight's win. STOP P2, below.** | (c) STOP + gate row J1 |
+| B047 | `Particle` gained 4 typed particles (Geyser family): 22 typed in 12 classes, was 18 in 10 | `VisualLoader.particle` admits by data type and refuses the four by name | NOTHING (the javadoc's count) |
+| B123 | data files naming `minecraft:bone`: 18 → 20 (two abandoned-camp loot tables, drops only) | `MintedBoneUse`: no new USE | NOTHING (its list) |
+| B170 | the baby zombie's `BABY_DIMENSIONS` height 0.99 → **0.98**; eye height 0.775 unchanged (READ here, `Zombie.<clinit>`) | `HomingAimGateArithmeticTest` (`theHomingLinesBodyFields`, `theBands`) and GATE-homing-aim HA3 bind `height=0.990`, 201.2475, 201.990 | **STOP P3** |
+| C038 | `ClientboundExplodePacket` has 8 fields; the 8th is `playSound` | `DragImpulse`'s 7-argument wrapper: PacketEvents 2.14.0 writes `playSound` as a boolean after the weighted list (READ, its `write`) | NOTHING (the javadoc's "seven" and "2.13.0") |
+| C066 | the 9-argument `CommandSourceStack` constructor is gone; a player's source still anchors `FEET` | `SelfTestAim` calls no constructor | NOTHING |
+| C087 | the glass-bottle dispenser behaviour is `$9` now (`$10` is the respawn anchor); `BlockDispenseEvent` fires inside each fill branch, still before the fill | `onMintedBottleDispense` cancels any dispense carrying a minted bottle, whatever class fires it | NOTHING (the `$10` citations; this fact's line in `jar-facts.txt` should name `$9` at the next update) |
+| C090 | `ComposterBlock` no longer names `PUMPKIN_SEEDS` (`COMPOSTABLES` gone; `Items` registers the seeds `compostable(COMPOSTABLE_LOW)`) | `MintedSeedsUse`, `RpgListeners`: both key on the composter BLOCK, not the item list | NOTHING |
+| D091 | `dropAllDeathLoot` no longer raises `EntityDeathEvent`; `die()` raises it right after | `onMobDeath` still receives every `die()` death | NOTHING (the comment's "raised from") |
+
+### S5: THE SIX MOVED FACTS, EACH READ TO A VERDICT
+
+| id | verdict | the READ |
+|---|---|---|
+| **B055** (`fight/**`) | **SAME in fact, all of what `FightWorlds` assumes:** | |
+| A1 the world is keyed as a dimension of the main save | SAME | 26.1.2 `PaperWorldLoader.dimensionKey(NamespacedKey)` = `ResourceKey.create(DIMENSION, fromNamespaceAndPath(ns, value))`; 26.3 `createWorld` calls `CraftNamespacedKey.toResourceKey(Registries.DIMENSION, creator.key())` = `ResourceKey.create(DIMENSION, toMinecraft(key))` |
+| A2 its folder is `<level>/dimensions/<namespace>/<name>` | SAME | `LevelStorageAccess.getDimensionPath` and `DimensionType.getStorageFolder` byte-identical; both `createWorld`s call `getDimensionPath(key)` |
+| A3 `getWorldFolder` returns that folder | SAME | `CraftWorld.getWorldPath` byte-identical |
+| A4 the main `level.dat` records nothing of it | INFERRED, as it always was | not read in either step |
+| A5 a boot loads only the stem registry's worlds | SAME | `loadInitialWorlds` still iterates `LEVEL_STEM` alone; what changed is the per-world "has data" flag: a whole-save `hasWorldData` became `hasDimensionData(stem)` = `Files.isDirectory(getDimensionPath(levelStemToLevel(stem)))`. A fight world is never a stem. |
+| A6 `unloadWorld` closes region files synchronously | SAME | `CraftServer.unloadWorld` byte-identical |
+| **B015** landing multiplies velocity by (1, 0, 1) | **SAME in fact, on a level ordinary floor** | `Block.updateEntityMovementAfterFallOn` is gone; landing is `Entity.restituteMovementAfterCollisions`, which bounces by `max(entityBounciness, blockBounciness)`. `Attributes.BOUNCINESS` defaults to 0, and a block's `bounceRestitution` is set only on a few blocks (0.75, 0.8), so on an ordinary floor the vertical speed still becomes 0. `Implosion`'s model assumes a level floor. |
+| **B067** default attributes | **SAME** | still `new UnmodifiableAttributeMap(DefaultAttributes.getSupplier(type))`, now in `PaperServerInternalAPIBridge.getDefaultEntityAttributes` |
+| **C088** a glass bottle may sit in a potion slot | **SAME** | `PotionSlot.mayPlace` → `PotionIngredient.isPotionInput`: brewing inputs or `#minecraft:brewing_potion_inputs`, which lists `minecraft:glass_bottle` |
+| **D088** the split's transform event fires before the children are added | **SAME** | `cubemob.AbstractCubeMob.remove`: `callEntityTransformEvent`, then `addFreshEntity`, as 26.1.2's `Slime.remove` |
+| **D095** the splash water's set (box 4, 2, 4; distSqr < 16; on fire and alive) | **SAME** | `AbstractThrownPotion.affectEntitiesAround`: the same inflate, `distanceToSqr < 16.0`, `isOnFire() && isAlive()`, then `callWaterBottleSplashEvent`. New gate: the potion must be in `#minecraft:extinguishes_entities`, which lists only `minecraft:water`. |
+
+### S6: BREWING RECIPES MEET OUR RECIPE WALKS. NO STOP
+
+- **What a plugin is handed.** READ: `CraftServer.recipeIterator` → `RecipeIterator` walks every `RecipeHolder` of
+  `RecipeManager.recipes.byType` and calls `toBukkitRecipe`. `BrewingRecipe.toBukkitRecipe` returns
+  `new org.bukkit.inventory.BrewingRecipe(…)` (`implements Recipe, Keyed`; not a `CraftingRecipe`). So the walk now
+  yields brewing recipes.
+- **What our walks do with one.** All checked; none throws or lists it:
+  - `RecipeCatalogue.build`: `if (!RecipeProbe.isCrafting(recipe)) continue;`, where `isCrafting` is
+    `instanceof CraftingRecipe`.
+  - `RecipeProbe.of`: `ingredientsOf` returns `null` for anything but shaped and shapeless, so the walk `continue`s.
+  - `CraftingMenu`: walks no iterator (one comment mentions it).
+
+### S7: WHAT OUR DAMAGE PATH ASSUMES OF `hurtServer`, EACH READ AGAINST 26.3
+
+| assumption (cited by) | verdict | the READ |
+|---|---|---|
+| (a) the window: a cancelled hit returns before `lastHurt` and the cooldown are written; in-window above `invulnerableDuration / 2`; a `BYPASSES_COOLDOWN` source skips it (`DamageWindow`, `MeleeHits`) | **SAME** | identical structure; the field is renamed `damageCooldownTime`; the same compare, branch and writes, offsets +8 |
+| (b) the client-load refusal comes first (GATE-login-health) | **SAME** | `isInvulnerableTo` and an early return open both |
+| (c) knockback only after `actuallyHurt` succeeds; `EntityKnockbackEvent` causes `DAMAGE`, `ENTITY_ATTACK` (`RpgListeners`) | **SAME** | moved into `dealDefaultKnockback(source, amount, flag)`, still after `actuallyHurt` and `markHurt`, same causes |
+| (d) `EntityDamageByEntityEvent` fires from inside `hurt()` (`MeleeHits`) | **SAME** | `handleEntityDamage` before `actuallyHurt`, both arms |
+| (e) `Player.hurtServer` scales a mob attack by difficulty (`DragonAttacks`, `VanillaDifficulty`) | **SAME** | byte-identical |
+| (f) Bukkit `get/setNoDamageTicks` is the window's counter (`BukkitCombatant`, `VanillaDamagePolicy`, `cursed_emerald.yml`) | **SAME** | `CraftLivingEntity`'s two methods: identical opcodes, now on `damageCooldownTime`. **Nothing of ours names the field:** every `invulnerableTime` in our sources is a comment; we use only the API. |
+| (g) `kill` is `hurtServer(genericKill)` (`RpgListeners`) | **SAME** | byte-identical |
+| **NEW: a weaker hit refused INSIDE the window now calls `applyItemBlocking`** before returning false (26.1.2 returned false directly; no damage event on that branch on either version) | **CHANGED, a gate-row candidate** | J3 in the gate draft |
+
+### H15: THE SMITHING RESULT. SAME
+
+`asCraftMirror` is gone. 26.3's `CraftItemStack.asBukkitMirror(nms)` constructs `new CraftItemStack(nms)`, a live
+mirror, as `asCraftMirror` did. The event's result is the same kind of object. Our listeners read it and call
+`setResult`, an unchanged API.
+
+### H22, H23: THE RESPAWN PATH. SAME FOR WHAT WE ASSUME; ONE NEW BEHAVIOUR FOUND BESIDE IT
+
+- **What `onPlayerRespawn`, `HealthArrivals` and the respawn register assume.** SAME.
+  - `PlayerRespawnEvent` is raised in `ServerPlayer.findRespawnPositionAndUseSpawnBlock0`. `PlayerList.respawn` calls
+    that at offset 15, before `restoreFrom` (103), `addRespawnedPlayer` and `setHealth`, on both versions.
+  - `PlayerPostRespawnEvent` comes last on both.
+  - Neither `restoreFrom` mentions `ItemCooldowns`, so `QuiverSweep.reassert` stays needed.
+  - The new things carried (post effects, shoulder entities, a waypoint icon) are vanilla state we do not use.
+- **NEW, beside it: the client-load window now reopens on a cross-dimension teleport.** 26.3 moved
+  `restartClientLoadTimerAfterRespawn` into `PlayerList.respawn`. 26.1.2 called it from `handleClientCommand` and
+  `CraftPlayer.spigot().respawn`. **26.3 also calls it from `ServerPlayer.teleport` when the destination is another
+  dimension** (READ: the `if_acmpne` at 320 branches to the call at 372).
+  - So entering or leaving a fight world refuses vanilla damage to him until his client reports loaded, at most 60 ticks.
+  - Gate-row candidate J2.
+- **For Ben's coming change** (full mana and health at respawn). Vanilla still `setHealth`s the new body after
+  `restoreFrom`. Our register runs in `PlayerRespawnEvent`, before it. Nothing is built.
+
+### DISPLAY ENTITIES (the interpolation rework) AGAINST `WaypointMarkers`. SAME ON THE SERVER
+
+- **What `WaypointMarkers` sets.** Static properties only: not persistent, the item, `FIXED` transform, `FIXED`
+  billboard at the waypoint's yaw, brightness 15, a fixed transformation, and a `CENTER`-billboard text label. It sets
+  no interpolation and no teleport duration.
+- **What 26.3 reworked on the server.** Position interpolation (`LinearInterpolationHandler`) and a moving culling box,
+  which a static display never uses.
+- **The client** (now read):
+  - `Display$BillboardConstraints` is SAME.
+  - The three `DisplayRenderer` classes changed by API renames (`PoseStack.mulPose` to `rotate`) and the culling box.
+  - That a `FIXED` display still faces its yaw is INFERRED from those renames, not proven. The gate's pylon row and its
+    one ask see it.
+
+### E8: PAPER'S OWN 26.2 AND 26.3 POSTS (read 2026-12-04)
+
+- **<https://papermc.io/news/26-3> (2026-09-26):**
+  - "`PlayerAnimationEvent` has been deprecated in favor of `PlayerArmSwingEvent`". We handle both (S1).
+  - `PotionBrewer` "deprecated given they have been data-driven, see BrewingRecipe" (S6).
+  - "`Mob#setDespawnInPeacefulOverride` is no longer deprecated". Not ours.
+  - It names no resource-pack, whitelist, respawn, damage, display, smithing, slot-change or scoreboard change.
+- **<https://papermc.io/news/26-2> (2026-06-12):**
+  - "cube mobs now share a common parent interface, `AbstractCubeMob`". "`MagmaCube` no longer extends `Slime`".
+    `SlimeSplitEvent#getEntity` "now returns `AbstractCubeMob`".
+  - "Beds are now regular blocks again" (beds lose their PDC).
+  - Adventure 5: "`BookMeta` no longer extends Adventure's Book interface".
+  - **None reaches us:** no Java code of ours names `Slime`, `MagmaCube`, `SlimeSplitEvent`, `BookMeta`, `PotionBrewer`
+    or a bed (`git grep`, comments excluded).
+
+### NEW STOP ITEMS FROM STEP 1B (none fixed; the seat's)
+
+- **P1. PARTICLE REACH.** In the 26.3 API every `World.spawnParticle` overload without `force` forwards `false`
+  (`World.java:4205`; bytecode `iconst_0`). On 26.1.2 they forwarded `true` (`iconst_1`).
+  - **Affected: 13 of our calls pass no `force`, and on 26.3 they cull at the client's particle range** where 26.1.2
+    sent them far:
+    - `BlinkTomes:454`
+    - `TomePulses:282`, `TomePulses:285`
+    - `PaperCombatWorld:1531`
+    - `DamagePopupManager:87`
+    - `MobBeamer:413`
+    - `MobPouncer:398`
+    - `MobShielder:86`
+    - `MobShooter:534`, `MobShooter:835`, `MobShooter:838`
+    - `MobTeleporter:228`, `MobTeleporter:229`
+  - **Not affected:** the content visuals pass `p.longDistance()` (`PaperCombatWorld:1602`, `1607`), and
+    `BukkitFightPort:92` and `MiningService:476` are `Player.spawnParticle`.
+  - Restoring 26.1.2's reach means choosing `force=true` call by call: a design choice about what players see.
+- **P2. A FIGHT DRAGON KILLED IN FLIGHT IS REVIVED INTO DYING** (A093(c), `fight/**`).
+  - READ: our kill is `setHealth(0)`, which `CraftLivingEntity` turns into `die(generic)` on both versions.
+  - On 26.3, `die` raises `EntityDeathEvent` and, uncancelled, runs a lambda ending in `handleKillingBlow()`. For a
+    dragon not sitting, that sets health to 1 and phase DYING.
+  - `FightInstance.onDragonDeath` leaves the dragon in the world until `finish("win")`, `win_return_ticks` later.
+  - So for that wait the dead dragon lives again at 1 health in vanilla's death sequence. On 26.1.2 that step lived in
+    `hurt()`, which our kill never entered.
+  - Gate-row candidate J1. Whether anything changes is the seat's.
+- **P3. THE BABY ZOMBIE IS 0.98 TALL ON 26.3** (B170). `HomingAimGateArithmeticTest`'s figures and frozen
+  GATE-homing-aim HA3's predictions describe 0.99.
+  - The test passes, because it never reads the jar.
+  - Re-executing with 0.98 changes its expected strings (`height=0.980`; the band 201.2450 to 201.980, executed).
+  - A frozen gate is not edited, and HA3's 0.564 hit came from the 0.99 geometry.
+- **Side finding for every melee row: DROP, USE AND INTERACT NOW RESET THE ATTACK CHARGE.** READ, 26.3:
+  - `ServerPlayer.drop(Z)` ends with `resetAttackStrengthTicker()`.
+  - `handleUseItem` and `handleInteract` call `swingAndResetAttackStrength` where they called `swing`.
+  - The selftest's DROP driver goes through `drop`. A row that drops, uses or interacts and then reads `charge=` must
+    predict the reset.
+
+### FOR THE TWO-PLAYER GATE (not this stack)
+
+26.3's command-spam kick (`detectCommandRateSpam`, `command-spam-threshold-seconds` default 10) applies to a non-op
+player: a second player typing commands fast is kicked. Ben is op and exempt (D6 above).
+
+### STEP 1B'S OTHER PRs
+
+- **#437 (S1)**: the left-click from `PlayerArmSwingEvent(HAND)`.
+- **#438 (S2)**: the pack declares exactly 97.1.
+- **#439 (S3)**: `READ_FOR = "V_26_3"`.
+
+Each PR body carries its reads in full: the 26.3 `handlePunch` and client-punch reads, the handler order, the swing
+scenarios, the pack's loaders, and the self-check's comparison.
+
+## Appendix C: step 1b's hand reads of the 145 rows, by group (each reader's table, unedited)
+
+
+### Group A verdicts: 26.1.2 -> 26.3 hand reads
+
+#### Causes shared by several rows
+
+1. **The explosion knockback takes a new route on the client** (A039, A041, A043, A044). `ClientPacketListener.handleExplosion` now ends `playerKnockback().ifPresent(player::pushFromExplosion)`. That calls `Entity.pushFromExplosion`, then `push(Vec3)`, then `push(DDD)`, which does `setDeltaMovement(getDeltaMovement().add(...))` and sets `needsSync`. `addDeltaMovement` is no longer on this path. Nothing overrides `pushFromExplosion`, `push(DDD)` or `addDeltaMovement` in LivingEntity, Avatar, Player, AbstractClientPlayer or LocalPlayer. The packet also gains an 8th field, `playSound`, and the client plays the sound only when it is true.
+2. **Two new movement attributes, FRICTION_MODIFIER and AIR_DRAG_MODIFIER** (default 1.0, synced), plus a `(double)f > 0.6d` branch in the ground speed (A048, A051; the new attributes appear in A035's diff). At the default values on stone the numbers are bit-identical. I checked this by running the Java expressions, not by reasoning.
+3. **The dragon's bite and wing hits now check teams first** (A092, A093). `EnderDragon.hurt(List)` and `knockBack` now call `doTeamsAllowDamage(target)` before `hurtServer`. It refuses only when the dragon has a team, that team is allied with the target's, and friendly fire is off. Our only team is MobShooter's carrier team, so the fight dragon has none.
+4. **The dragon's death moved out of `hurt()`** (A093, sub-claims B072 and D132). The "set health to 1 and phase to DYING" step is now `EnderDragon.handleKillingBlow()`, reached from `LivingEntity.die()` once the death event goes through. `hurt(part,...)` now leaves the neck unscaled as well as the head.
+5. **Composting is now an item component** (A144, A146, A147, A152). The static `COMPOSTABLES` map is gone. Compostability is now `DataComponents.COMPOSTABLE`, which red_mushroom gets at registration as `COMPOSTABLE_MEDIUM`. `addItem` is renamed `addLayer`, and `CompostItemEvent` now carries an int levels-to-raise.
+6. **The vanilla data files were reformatted, not changed in meaning** (A021, A025, A027, A030, A032, A151, A159, A164). Recipes dropped the `"category"` key. Villager trades renamed `given_item_modifiers` to `given_item_modifier` and `function` to `type`, and floats became ints. Mushroom stew now takes `#minecraft:mushrooms`, which is brown, red and the new shelf mushroom. Each file list is the same; only the hashes moved.
+7. **Wholesale renames, and the logic is unchanged** (A012 Gui→Hud, A046 EntityTypes, A058 DripstoneThickness→SpeleothemThickness, A059 BlockEntityTypes, A079/A080 advancements.triggers and damageCooldownTime, A085 asCraftMirror→asBukkitMirror, A087 getMainCamera→mainCamera, A091 getBukkitEntity's return type, A143 ItemInstance).
+
+#### Verdicts (52 rows)
+
+| id | verdict | the read (<= 45 words, name the method/field/file you read) | depends / class (only for CHANGED in fact) |
+|---|---|---|---|
+| A009 | SAME in fact | `EnderDragon.aiStep`: the flinch gate `getfield hurtTime; ifne` became `wasHurtRecently()` (hurtTime>0; hurtTime only counts down from positive). HOVERING still skips movement. Wings `inflate(4,2,4)`, then move -2 into `knockBack`. Head and neck `inflate(1)` into `hurt`, each tick. | |
+| A010 | SAME in fact | `LivingEntity.hurtServer`: still returns false on `isInvulnerableTo`. The window is still `damageCooldownTime > invulnerableDuration/2` and `amount <= lastHurt`, and `lastHurt` is still set from `computeAmountFromEntityDamageEvent`. New: a hit refused in the window calls `applyItemBlocking` before returning false. | |
+| A012 | SAME in fact | Gui was renamed `net.minecraft.client.gui.Hud`. `Hud.displayScoreboardSidebar`: filter, sorted(`SCORE_DISPLAY_ORDER`), `ldc2_w 15l`, `Stream.limit`, byte-for-byte as in 26.1.2 `Gui`. The cited class name is stale. | |
+| A021 | SAME in fact | Read the villager_trade JSONs (from the client jars' data). The same 5 librarian files. `book_emerald` still WANTS a book. The four enchanted-book trades keep `additional_wants: minecraft:book`. Only the schema changed: `given_item_modifier`, `type`, int counts. | |
+| A025 | SAME in fact | `recipe/book.json`, `enchanting_table.json`, `writable_book.json`: the only diff is the removed `"category"` line. The file set is identical, and R01 (recipe uses through tags) is SAME. | |
+| A027 | SAME in fact | `blue_dye.json` and `lapis_block.json` still take lapis. The other hits are its own result recipes, and only `"category"` was removed. The file set is identical, and R02 (through tags) is SAME. | |
+| A030 | SAME in fact | `villager_trade/cleric/2/emerald_lapis_lazuli.json`: still GIVES lapis for an emerald. The only diff is floats becoming ints (`max_uses`, `xp`). | |
+| A032 | SAME in fact | The raw_gold smelting, blasting and `raw_gold.json` recipes are unchanged apart from the removed `"category"` line. The file set is identical, and R03 (through tags) is SAME. | |
+| A035 | SAME in fact | `Attributes.<clinit>`: ATTACK_DAMAGE is still `RangedAttribute(…, 2.0d, 0, SpigotConfig.attackDamage)`, gravity 0.08d, movement_speed 0.7d. Only new attributes were added (air_drag_modifier, friction_modifier, bounciness, name_tag_distance, below_name_distance). | |
+| A039 | CHANGED in fact | `ClientPacketListener.handleExplosion` (c263, javap -v bootstrap #6) now goes `ifPresent(Entity::pushFromExplosion)`, then `push(Vec3)`, then `push(DDD)` = `setDeltaMovement(getDeltaMovement().add(x,y,z))` and `needsSync=true`. It no longer calls `addDeltaMovement`. The sound is now gated by the packet's new `playSound()`. | Depends: `DragImpulse.send` and `PlayerTravelModel` (the drag ADDS to his momentum). The add still holds and no class overrides the new path. **NOTHING** for this fact: only the comment's method chain is stale. Separately, the packet has 8 fields now (`playSound`), not the "seven" the comment says. That is the PacketEvents codec's fact, not this row's. |
+| A041 | SAME in fact | `LocalPlayer` members (c263): no `addDeltaMovement`, `push(DDD)` or `pushFromExplosion` override. The diff is item-activation, spinning-effect and post-effect members. | |
+| A043 | SAME in fact | `Player` members (c263): no `addDeltaMovement`, `push(DDD)` or `pushFromExplosion` override. The diff is a new blocking signature, `causeExtraKnockback`, `getMoveSimulationType` and the sleep signature. | |
+| A044 | SAME in fact | `LivingEntity` members (c263): no `addDeltaMovement`, `push(DDD)` or `pushFromExplosion` override. `push(Entity)` exists but is a different signature. Avatar and AbstractClientPlayer have none either. | |
+| A045 | SAME in fact | `Minecraft.runTick`: `PacketProcessor.processQueuedPackets` (offset 124), then `runAllTasks`, then the loop over `min(10,n)` calling `tick()` (258). Packets are still processed before the tick. | |
+| A046 | SAME in fact | `LivingEntity.aiStep`: still at the start, `is(EntityTypes.PLAYER)` and `horizontalDistanceSqr < ldc2_w 9.0E-6d` zeroes x and z. Only the field moved to EntityTypes. | |
+| A048 | SAME in fact | `travelInAir`: friction is now `computeModifiedFriction(blockFriction, FRICTION_MODIFIER)` times `computeModifiedFriction(0.91f, AIR_DRAG_MODIFIER)`, and cmf(f,m)=clamp(1-(1-f)m). Executed: with m=1.0, 0.6f, 0.91f and 0.98f come back bit-identical, and 0.6f×0.91f is the same. It holds at the default attributes. | |
+| A051 | SAME in fact | `getFrictionInfluencedSpeed`: the formula `getSpeed()*0.21600002f/f³` now runs only if `(double)f > 0.6d`, otherwise plain `getSpeed()`. Executed: `(double)0.6f > 0.6d` is true, so stone still takes the formula. | |
+| A054 | SAME in fact | `MagmaBlock.stepOn`: the only difference is one trailing blank line in the normalised text. | |
+| A058 | SAME in fact | `PointedDripstoneBlock.fallOn`: tip-up plus TIP thickness still calls `causeFallDamage(+2.5, 2, stalagmite)`. The enum was renamed `SpeleothemThickness` and the super is now `SpeleothemBlock`. The new blocks (SulfurSpike, Speleothem, PotentSulfur, ShelfMushroom, StrawBed) define no stepOn, fallOn or entityInside. | |
+| A059 | SAME in fact | `SculkShriekerBlock.stepOn`: the only diff is `BlockEntityType.SCULK_SHRIEKER` becoming `BlockEntityTypes.SCULK_SHRIEKER`. | |
+| A061 | SAME in fact | `BaseFireBlock.entityInside`: still CLEAR_FREEZE, then FIRE_IGNITE `apply`, then FIRE_IGNITE `runAfter`. The lambda now also captures the level and the immutable pos. | |
+| A064 | SAME in fact | `PowderSnowBlock.entityInside`: still EXTINGUISH `runBefore`, then FREEZE and EXTINGUISH `apply`. Only the snowflake particle changed (server `sendParticles`, `getKnownMovement`). | |
+| A072 | SAME in fact | `Piglin` members (26.3): no `setTarget`. The diff is that `inventory` is private, `removeWhenFarAway` was dropped, and there is a new lambda. | |
+| A079 | SAME in fact | `ServerPlayer$2.slotChanged`: the logic is unchanged. The diffs are `advancements.triggers` and `asBukkitCopy(ItemInstance)`. | |
+| A080 | SAME in fact | `ServerPlayer.tick`: still `containerMenu.broadcastChanges()`, with `inventoryMenu` only for `broadcastNonContainerSlotChanges` when containerMenu is not inventoryMenu. The diffs are `damageCooldownTime`, triggers, and a new `sendPostEffects` at the end. | |
+| A085 | SAME in fact | `CraftInventory.asCraftMirror(List)`: `isEmpty()` still gives `aconst_null`. A non-empty stack now goes to `CraftItemStack.asBukkitMirror`, which wraps it in a CraftItemStack. | |
+| A086 | SAME in fact | `ServerLevel.sendParticles(ServerPlayer,…)` and its private overload: still `ldc2_w 512.0d` if forced, else `32.0d`, with `closerToCenterThan`. The new overloads only add `RandomizationType`. | |
+| A087 | SAME in fact | `ClientLevel.doAddParticle`: the only diff is `GameRenderer.getMainCamera` becoming `mainCamera`. The override check and the 1024.0 distance cut are unchanged. | |
+| A091 | SAME in fact | `EnderDragon.checkCrystals`: the only diff is that `getBukkitEntity` now returns CraftLivingEntity. It still fires `EntityRegainHealthEvent` ENDER_CRYSTAL and calls `setHealth` unless the event is cancelled. | |
+| A092 | CHANGED in fact | `EnderDragon.knockBack`: the wing's `hurtServer(mobAttack, 5.0f)` and `doPostAttackEffects` are now behind `doTeamsAllowDamage(entity)`. That refuses only when the dragon's team is allied with the target's and friendly fire is off. The push, the not-sitting gate and the 5.0 are unchanged. | Depends: `FightInstance.refusesDragonOnMage` and `DragonAttacks` (D016: wing hurts 5). The claim is no longer "every living thing". **NOTHING**: the fight dragon is on no team. The only `addEntry` in paper/src is MobShooter's carrier team, so the gate always passes. Only the comment is stale. |
+| A093 | CHANGED in fact | `EnderDragon.hurt(List)`: the bite's 10.0f is now team-gated, as in A092. `hurt(part,…)`: the neck is no longer scaled (`if part != head && part != neck`). The "dead and not sitting: set health 1, phase DYING" step left `hurt` for the new `handleKillingBlow()`, called from `LivingEntity.die`. | D017 (bite 10): **NOTHING**, the dragon has no team. D132 (`FightDragonSourceTest`, "any part but the head"): **NOTHING**, the test checks that we token the amount, not the scaling. B072 (MobVanillaMirror's "phase logic reads health only inside hurt()"): **GATE ROW**. `MobDeathSystem`'s `setHealth(0)` calls `die()`, which now, after our `onDragonDeath` win, puts a non-sitting dragon at health 1 in phase DYING until `removeDragon`. The row: kill it in flight and read health, phase, `isDead`, and whether any bite or wing hit lands before removal. |
+| A110 | SAME in fact | `RecipeChoice` (26.3 api): still `extends Predicate<ItemStack>, Cloneable`, with abstract `getItemStack` and `test(ItemStack)`. Only the static factories `exactChoice` and `predicateChoice` were added. | |
+| A117 | SAME in fact | `Entity.<clinit>`: still 8 `defineId` calls, in the same order: SHARED_FLAGS, AIR_SUPPLY, CUSTOM_NAME, CUSTOM_NAME_VISIBLE, SILENT, NO_GRAVITY, POSE, TICKS_FROZEN (indices 0-7). | |
+| A120 | SAME in fact | `Player.attack`: offset 124 is still `onAttack(target)`. Paper's `Player.onAttack` (26.3) still fires `PlayerAttackEntityCooldownResetEvent`, then `resetOnlyAttackStrengthTicker`. `PrePlayerAttackEntityEvent` fires at 14-35. The only other diff is `causeExtraKnockback`'s signature. | |
+| A126 | SAME in fact | `CraftPlayer.teleport0`: `connection == null` still returns false at offsets 4-11. The only diff is that the passengers check became `isVehicle()`. | |
+| A129 | SAME in fact | `LivingEntity.baseTick`: still `isDeadOrDying()` and `level.shouldTickDeath(this)`, then `tickDeath()` (offsets 491-509). The diff is `damageCooldownTime` plus unrelated changes. | |
+| A138 | SAME in fact | `ItemStack.deserializeItemsFromBytes` (api): `version != 1` still throws `IllegalArgumentException` (offsets 24-38). The only other change is `DataInputStream.read` becoming `readFully`. | |
+| A140 | SAME in fact | `Items.<clinit>`: RED_MUSHROOM is still `registerBlock(BlockItemIds.RED_MUSHROOM, Blocks.RED_MUSHROOM, Properties.compostable(COMPOSTABLE_MEDIUM))`, so still a BlockItem. The cpref change is only the dropped datagen class VanillaBlockTagsProvider. | |
+| A141 | SAME in fact | `ItemStack.useOn`: still `CraftEventFactory.callBlockPlaceEvent`, then the `isCancelled` / `canBuild` revert path (offsets 662-682). | |
+| A142 | SAME in fact | `ServerPlayerGameMode.useItemOn`: the order is unchanged. `callPlayerInteractEvent`, then the `useItemInHand` DENY return, then the `useInteractedBlock` DENY check, then `BlockState.useItemOn`. New: a spectator portal branch and `heldItemTransformedTo`. | |
+| A143 | SAME in fact | `FlowerPotBlock.useItemOn`: still `POTTED_BY_CONTENT`, then `setBlockAndUpdate` (was `setBlock(…,3)`, the same flags), then `consume(1)`. | |
+| A144 | SAME in fact | `ComposterBlock.useItemOn`: a player's click still composts. The check is now the stack's `DataComponents.COMPOSTABLE` (was the `COMPOSTABLES` map), and `addItem` is renamed `addLayer`. A useInteractedBlock DENY still stops it before the block's use (A142). | |
+| A146 | SAME in fact | `ComposterBlock$InputContainer.setChanged`: still calls `addLayer` (was `addItem`) with a null entity. That still builds and fires `CompostItemEvent` (now with an int of levels). Gated now on the COMPOSTABLE component. | |
+| A147 | SAME in fact | `CompostItemEvent` (26.3 api): still `extends BlockEvent` and implements no Cancellable. The boolean became `int raisedLevels`, with new get/setLevelsToRaise. `willRaiseLevel` / `setWillRaiseLevel` are kept. | |
+| A151 | SAME in fact | Recipes through tags (R04 lists the same 19, all stews). `mushroom_stew` and the suspicious stews now take `#minecraft:mushrooms` (brown, red, shelf), so only `rabbit_stew_from_red_mushroom` still names it. That tag appears in no other recipe. Still no smelting or smithing recipe. | |
+| A152 | SAME in fact | The cpref losses are datagen classes and `ComposterBlock`, because compostability moved to an item component. No PotionBrewing, FuelValues or dispenser class references `Items.RED_MUSHROOM`. Brewing is now data, and no brewing recipe takes it (R04). | |
+| A154 | SAME in fact | `MushroomCow.mobInteract`: still checks only BOWL, SHEARS and the flower effect. The only diffs are particles (`sendParticles`) and the ServerLevel casts. | |
+| A157 | SAME in fact | `DamageSource` (api): the one addition is `getDamageContext()`. Its javadoc (sources jar) calls it Pointers "for plugin-provided damage context", which is not a vanilla block signal. | |
+| A159 | SAME in fact | `netherite_ingot.json` and `_from_netherite_block.json`: the only diff is the removed `"category"` line. The file list is the same, and R06 (through tags) is SAME. | |
+| A164 | SAME in fact | The only recipes with a `"III"` row are still `anvil.json` and `blast_furnace.json`, and only `"category"` changed. No 26.3 recipe adds a III row. | |
+| A183 | SAME in fact | `CauldronInteractions.bootStrap`: still `WATER.put(Items.GLASS_BOTTLE, …)` at offset 40-51. The banners and shulker boxes are now registered through ColorCollection. | |
+| A184 | SAME in fact | `BeehiveBlock.useItemOn`: the GLASS_BOTTLE branch still plays BOTTLE_FILL, then gives HONEY_BOTTLE and FLUID_PICKUP, with no Bukkit event. Only the shears branch fires `PlayerShearBlockEvent`. | |
+
+### GROUP B verdicts: 26.1.2 -> 26.3 (34 rows)
+
+Rule used: a stale LOCATOR (bytecode offset, the name of an intermediate method) with the same behaviour is SAME in fact; the stale wording is named in the read. CHANGED in fact is kept for a changed value, count, file set or behaviour.
+
+#### (1) Causes shared by several rows
+
+- **Offsets / local slots drifted, logic identical** (inserted bytes elsewhere in the method): B021, B062, B098, B124, B125, B129, B133, B138, B139. Cited offsets now: B062 dragon fight 921 -> 931 (init 964), config still at 155; B129 draw 71 -> 66, shoot 133 -> 128; B138 PlayerInteractEvent 252 -> 259, gameMode.useItem 512 -> 519.
+- **Known 26.3 mechanical moves** (EntityType -> EntityTypes, Items -> ItemIds keys, advancements.triggers, packet getters -> record accessors, covariant getBukkitEntity, static CraftItemStack.asBukkitMirror): B027, B029, B098, B099, B124, B128, B133, B138.
+- **Swing / attack-charge rework (SwingAnimation, Prediction, swingAndResetAttackStrength)**: B011, B024, B098, B099, B100, B101, B138. No cited fact changed. SIDE FINDING (not a cited fact): in 26.3 `ServerPlayer.drop(Z)` now ends with `resetAttackStrengthTicker()`. After a successful entity interaction (`handleInteract`) or item use (`handleUseItem`), the server now calls `swingAndResetAttackStrength` where it used to call `swing`; `ServerPlayer.swingAndResetAttackStrength` calls `resetAttackStrengthTicker` whenever `swing(...)` returns true. So a Q-drop (and the selftest DROP driver), a successful right-click use and a successful entity interact each reset the melee charge. A gate row that does one of these and then presses a melee hit should expect an uncharged hit.
+- **More data / API entries**: B047 (4 GEYSER* particles with new data types), B123 (2 abandoned-camp loot tables drop bones), B156 (45 brewing recipes are now data files naming gunpowder).
+- **Paper API moved logic into default methods or the internal bridge, behaviour the same**: B052 (new spawnParticle overload with RandomizationType), B066 (UnsafeValues -> InternalAPIBridge), B115 (findPath(x) -> findPath(x, 0)).
+- **New attributes that default to identity**: B013 (AIR_DRAG_MODIFIER, FRICTION_MODIFIER, default 1.0, added to every LivingEntity).
+
+#### (2) Verdicts
+
+| id | verdict | the read (<= 45 words, name the method/field/file you read) | depends / class (only for CHANGED in fact) |
+|---|---|---|---|
+| B010 | SAME in fact | `Item$Properties.axe`: still `tool(material, MINEABLE_WITH_AXE, dmg, speed, 5.0f)`; the only addition is a `BLOCK_TRANSFORMER` delayedComponent (stripping). The attack modifier comes from `tool`, which is unchanged in its ADD_VALUE count (4 Operation refs in both jars). | |
+| B011 | SAME in fact | `Item$Properties.spear`: opcodes identical; both attribute modifiers are still `AttributeModifier$Operation.ADD_VALUE` (offsets 263, 293). Only `DataComponents.SWING_ANIMATION` is renamed `ATTACK_ANIMATION`. | |
+| B013 | SAME in fact | `LivingEntity.travelInAir`: horizontal is now friction x `computeModifiedFriction(0.91f, AIR_DRAG_MODIFIER)` and vertical is `computeModifiedFriction(0.98f, …)` unless `omnidirectionalAirMover` (Bee/Parrot/SulfurCube). The modifier = clamp(1-(1-f)·m). Both attributes default 1.0. jshell confirmed identity for 0.91/0.98/0.6. We author neither attribute. | |
+| B016 | SAME in fact | `BlockBehaviour$Properties.<init>`: `ldc 0.6f; putfield friction` is unchanged. The diff is PushReaction.NORMAL->PUSH_PULL and predicate types. | |
+| B021 | SAME in fact | `EnderDragonFight.tick`: still begins `dragonEvent.setVisible(!dragonKilled)`. `findOrCreateDragon` is still only inside `if (!dragonKilled)`. New: an empty-crystal respawn is not aborted when `emptyCrystalRespawnAllowed`. That needs a respawn sequence, and our inert check never starts one. | |
+| B024 | SAME in fact | `LivingEntity.tick`: `Entity.tick` (1), `aiStep` (178), `refreshDirtyAttributes` (511) near the end, as before. The only change is `attackAnim` -> `swingState.animation`. | |
+| B027 | SAME in fact | `Entity.<init>`: `EntityType.getDimensions -> putfield dimensions`, then `dimensions.eyeHeight() -> putfield eyeHeight`, both still present. The diff is EntityTypes.PLAYER, FLUIDS_WITH_CURRENT and the interpolation handler. | |
+| B029 | SAME in fact | Values moved to `EntityTypes.<clinit>`: BLAZE sized(0.6,1.8) with no eyeHeight, so default 0.85x = 1.53 (`EntityDimensions.defaultEyeHeight` 0.85f, both jars); CREEPER 1.7; ZOMBIE sized(0.6,1.95) eye 1.74; SPIDER sized(1.4,0.9); WITHER_SKELETON sized(0.7,2.4) eye 2.1. | |
+| B047 | CHANGED in fact | `org.bukkit.Particle.<clinit>` (api 26.3.build.273): 22 particles now carry a non-Void data type (was 18), across 12 classes (was 10). New: GEYSER, GEYSER_PLUME (`Particle$Geyser`), GEYSER_BASE, GEYSER_POOF (`Particle$GeyserBase`). Exactly one DustOptions and one Trail, as before. | `VisualLoader.particle` gate admits by data type (Void, DustOptions, Trail), so the 4 new particles are refused at load, by name. Only the javadoc's "eighteen … ten classes" is stale. **NOTHING** |
+| B049 | SAME in fact | `StructureTemplate.fillFromWorld` now scans with `Level.findBlocksIn(..).filterState(s -> !ignore.contains(s.getBlock()))`. `CraftStructure.fill` still passes `List.of(STRUCTURE_VOID)`. `BlockScanUtils.sectionBasedScan` skips a section only if `maybeHas(pred)` is false, and air passes. Out-of-world rows are fed AIR. | |
+| B052 | SAME in fact | `CraftPlayer.spawnParticle` (new 14-arg form; `Player`'s 11-arg default delegates with RandomizationType.DEFAULT): `new ClientboundLevelParticlesPacket(opts, force, false, …)` and the ctor stores `overrideLimiter`=force, `alwaysShow`=false. It sends straight to `connection`, with no distance check. | |
+| B054 | SAME in fact | `CraftServer.createWorld`: key = `CraftNamespacedKey.toResourceKey(Registries.DIMENSION, creator.key())`, which equals the old `PaperWorldLoader.dimensionKey`. Folder is still `getDimensionPath` -> `DimensionType.getStorageFolder`. The comment's method name is stale. (getStorageFolder's bytecode differs; not read here, it is not this row.) | |
+| B061 | SAME in fact | `Level.<init>`: `new SpigotWorldConfig` then `paperConfig = configCreator.apply(spigotConfig)` is still in the constructor (offsets 215-244). The rest is renames (capturedBlockEntities, ConcurrentChained…createWithCapacity). | |
+| B062 | SAME in fact | `ServerLevel.<init>`: `super Level.<init>` is still at 155. The dragon fight is still built after it (`hasEnderDragonFight` at 931, `EnderDragonFight.init` at 964; the comment's "921" is stale). The order is what the code relies on. | |
+| B066 | SAME in fact | `EntityType.getDefaultAttributes` now calls `InternalAPIBridge.getDefaultEntityAttributes` (was `UnsafeValues`). `PaperServerInternalAPIBridge` does the same `DefaultAttributes.getSupplier(type)` -> `UnmodifiableAttributeMap`, and the `hasDefaultAttributes` precondition moved into the API. It is still the type's number. The comment's delegate name is stale. | |
+| B098 | SAME in fact | `handleInteract`: up to `interactOn` (518), bytes are identical. `PlayerInteractAtEntityEvent` is built at 222, `isCancelled` -> `return` at 502-508. Only the post-success swing changed (`swingAndResetAttackStrength`; see causes). | |
+| B099 | SAME in fact | `CraftHumanEntity.dropItem(boolean)`: still `ServerPlayer.drop(Z)` at 24. The changed part is the `dropItem(ItemStack, …)` overload's new `Player.drop(…Prediction…)` signature. | |
+| B100 | SAME in fact | `handlePlayerAction` (26.3) still calls `ServerPlayer.drop(Z)` at 482 and 521. `drop(Z)` still removes from the selected slot and calls `drop(stack, true, PREDICTED)`. NEW: it then calls `resetAttackStrengthTicker()`; see causes. | |
+| B101 | SAME in fact | `ServerPlayer.drop(Z)` -> `LivingEntity.drop(stack,Z,Prediction)` (final) -> 5-arg with fire=true -> 6-arg. When the Bukkit entity is a Player, the 6-arg builds `PlayerDropItemEvent`, `callEvent` and checks `isCancelled` (115-147). | |
+| B115 | SAME in fact | Pathfinder: `moveTo(Entity,double)` is still a default -> `findPath(Entity)`, now a default -> `findPath(target, 0)`. 26.1.2 `PaperPathfinder.findPath(Entity)` already used `createPath(handle, 0)`. 26.3 passes the int through. `stopPathfinding()` is still abstract. | |
+| B121 | SAME in fact | `DisplayRenderer` members: no name-tag member in either jar, and none overrides `shouldShowName` / `extractNameTags`. The base `EntityRenderer` name extraction (now `extractNameTags`, 64 and 10 block radii = old 4096/100 squared) has the same logic. Only `getBoundingBoxForCulling` gained a float. | |
+| B123 | CHANGED in fact | Data files naming `minecraft:bone`: 18 -> 20. Added: `loot_table/barrels/abandoned_camp_barrel.json` and `loot_table/chests/abandoned_camp_common_chest.json`, both loot DROPS of bone (set_count 2-4). No new tag, recipe, brewing or other use names bone. | `MintedBoneUse` javadoc's inventory of data files ("loot tables that DROP bones, the recipe, an advancement"). The guard's decision is unaffected. **NOTHING** |
+| B124 | SAME in fact | `Wolf.mobInteract`: still `!isClientSide && is(Items.BONE) && !isAngry` -> `consume(1, player)` then `tryToTame(player)` -> SUCCESS_SERVER (472-503). The diff is body armor via `setItemSlotAndDropWhenKilled`. | |
+| B125 | SAME in fact | `Player.interactOn`: still `Entity.interact(player, hand, vec)` first, then `ItemStack.interactLivingEntity`. `Mob.interact` still calls `mobInteract` (both jars). The diff is local-variable reshuffling. | |
+| B128 | SAME in fact | `Items.<clinit>`: BONE = `registerItem(ItemIds.BONE)`, which is `registerItem(key, Item::new, new Properties())`, a plain Item with no compostable (lambda #5 is `Item.<init>(Properties)`). PUMPKIN_SEEDS is still `createBlockItemWithCustomItemName(PUMPKIN_STEM)` and now also has compostable(LOW). The comment's `registerItem(String)` is stale. | |
+| B129 | SAME in fact | `BowItem.releaseUsing`: `getPowerForTime < 0.1` -> return false, `draw` (consumes arrow) before `shoot`, power x 3.0f, crit at power 1, all as before. Offsets moved: draw 66, shoot 128. | |
+| B133 | SAME in fact | `LivingEntity.releaseUsingItem`: `PlayerStopUsingItemEvent.callEvent()` result is still `pop`ped. `useItem` is re-read with `getfield` after the handler, before `releaseUsing`. The diff is `CraftItemStack.asBukkitMirror` static and the covariant `getBukkitEntity`. | |
+| B135 | SAME in fact | `HumanEntity`: `setCooldown(Material,int)` default, `setCooldown(ItemStack,int)`, `setCooldown(Key,int)` all still present. The only addition is `canCriticalAttack(Entity)`. | |
+| B138 | SAME in fact | `handleUseItem`: `callPlayerInteractEvent` (259) and `useItemInHand()` (266) are still before `ServerPlayerGameMode.useItem` (519). The diff is record accessors and the post-success `swingAndResetAttackStrength` (see causes). | |
+| B139 | SAME in fact | `ItemStack.use`: on a Success with consumed-flag, `applyAfterUseComponentSideEffects(entity, copy)` is applied to `heldItemTransformedTo ?: this`. The same two branches are merged into one call. | |
+| B150 | SAME in fact | `ServerPlayer.restoreFrom`: no reference to cooldowns in either jar. The only addition is copying `currentExplosionImpactPos` / `currentExplosionCause`. | |
+| B156 | SAME in fact | `data/minecraft/recipe` (26.3 jar, 1,763 files, was 1,515): the 5 crafting recipes naming gunpowder are unchanged. The 45 new hits are `recipe/brewing/*`. No gunpowder file mentions iron or string, and no item tag lists gunpowder. | |
+| B170 | CHANGED in fact | `Zombie.<clinit>` BABY_DIMENSIONS: `EntityDimensions.scalable(0.49f, 0.98f)` (was 0.99f). Eye height 0.775f is unchanged. Executed (jshell): at feet 201.0 the box height is 0.980, aimY 201.490, band 201.2450..201.980. | `HomingAimGateArithmeticTest` (`theHomingLinesBodyFields`, `theBands`) and GATE-homing-aim HA3 hardcode 0.99f / "height=0.990" / 201.2475 / 201.990. The test still passes because it never reads the jar, but its figures no longer describe the server. **FIX**: re-execute with 0.98f, update the expected strings and HA3's predicted figures, and re-derive HA3's 0.564 hit, which came from the 0.99 geometry. |
+| B175 | SAME in fact | `org.bukkit.Event` (api 26.3): `public abstract class Event` with no `implements`, as before. The only change is that the `private String name` field was removed. | |
+
+### Group C verdicts (26.1.2 -> 26.3), hand-read
+
+#### Shared causes
+
+- **The same logic behind a new indirection (refactor, no change in fact):** C016 (vertical tolerance `1.0` became `getMaxVerticalDistanceToWaypoint()`), C025 and C027 (body moved into `handlePlayerPositionChange`), C059 (`DataComponentGetter` in place of `getComponents()`), C063 and C064 (`getDistanceManager()` in place of the field), C066 (a `NamesProvider` constructor chain).
+- **Known wholesale renames:** C078 (`EntityType` to `EntityTypes`), C082 and C100 (`advancements.criterion` to `advancements.triggers`), C082, C087 and C129 (`Holder$Reference` to `Holder` in field types), C100 (`ChargedProjectiles.itemCopies` now returns a Stream).
+- **26.3 content added, nothing removed:** C035, C039, C040, C057, C102, C103, C129, and C047 (new `AbstractCubeMob`; `SulfurCube` is NOT an `Enemy`; `MagmaCube` is no longer a `Slime`, but it still implements `Enemy`).
+- **Composting moved to the `COMPOSTABLE` data component:** C090 and C094. `ComposterBlock.COMPOSTABLES` is gone, and `Items` sets `compostable(COMPOSTABLE_LOW)` on pumpkin seeds.
+- **Anonymous classes renumbered:** C087. The glass-bottle dispense behaviour moved from `$10` to `$9`, and `$10` is now a different behaviour.
+- **Data-file schema changes only:** C089 and C091 (`category` dropped; loot `functions` became `modifier`; the advancement key `recipe` became `recipes`).
+- **Packet formats grew:** C038 (a trailing `playSound` BOOL in the explode packet) and C125 (speed per axis and a `RandomizationType` in the particles packet).
+
+#### Table
+
+| id | verdict | the read (<= 45 words) | depends / class |
+|---|---|---|---|
+| C006 | SAME in fact | `EnderDragonFight.init` is byte-identical across both jars: the Paper branch (`isDirty && !scanForLegacyEnderDragon`) sets `needsStateScanning=false` and `dragonKilled=true`. `tick` still opens with `setVisible(!dragonKilled)`. The `<init>` diff only adds `emptyCrystalRespawnAllowed=false`. | |
+| C016 | SAME in fact | `followThePath` still computes `maxDistanceToWaypoint` as width/2 when width > 0.75, else 0.75-width/2, and still measures x and z from the block centre. The literal y bound `1.0` is now `getMaxVerticalDistanceToWaypoint()`: the base returns 1.0f, and only `WaterBoundPathNavigation` returns 0.5. The spider's `WallClimberNavigation` overrides neither. | |
+| C023 | SAME in fact | `CraftEntity.teleport0` still builds `TeleportTransition(level, pos, Vec3.ZERO, yaw, pitch, ...)`. The new constructor adds `false, false` (missingRespawnBlock, asPassenger) and `POSITION_RIDER`, and the relatives set comes from the same flag loop. | |
+| C025 | SAME in fact | `handleMovePlayer` (now 110 lines): when `updateAwaitingTeleport()` is true it calls only `absSnapRotationTo` and returns. `updateAwaitingTeleport` is byte-identical. New and unrelated: a second position packet in one tick kicks. | |
+| C027 | SAME in fact | `handleAcceptTeleportPacket`: a confirm whose id matches, with `awaitingPositionFromClient` null, still reaches `disconnect(invalid_player_movement)`. A confirm that is awaited is still answered with `absSnapTo(awaiting...)`. A mismatched id still returns. New: the confirm then runs `handlePlayerPositionChange`. | |
+| C034 | SAME in fact | Client `SoundEngine.play`: `getSound() == SoundManager.INTENTIONALLY_EMPTY_SOUND` still returns `NOT_STARTED` before anything plays. Only `resolve` was renamed to `getOrResolve`. `SoundManager` still registers `intentionally_empty`. | |
+| C035 | SAME in fact | Client `ParticleTypes.<clinit>` still has `register("smoke", false)` and `register("firework", false)` returning `SimpleParticleType`. The diff is the added geyser and noxious-gas particle types plus a codec dispatch. | |
+| C038 | CHANGED in fact | `ClientboundExplodePacket.STREAM_CODEC` now composes EIGHT fields (Function8): the seven, then `ByteBufCodecs.BOOL` for a new record component `playSound`. The client's `handleExplosion` plays the sound only `if playSound()`. | `DragImpulse.send` builds `WrapperPlayServerExplosion` through the 7-argument constructor. NOTHING: the pinned PacketEvents 2.14.0 sets `playSound=true` there and `write()` appends `writeBoolean(playSound)` at `V_26_3`, after the weighted list, in the server's order. Stale: "seven fields" and "PacketEvents 2.13.0" in the javadoc. (Optional, not required: `playSound=false` would make the `intentionally_empty` route redundant.) |
+| C039 | SAME in fact | API `EntityType`: nothing removed. Added: CUSHION, POPLAR_BOAT, POPLAR_CHEST_BOAT, SULFUR_CUBE and `getSpawnCategory()`. `wither_skeleton` and `wither` (`withering.yml`) are still constants, so `KNOWN_ENTITY_TYPES` still admits them. | |
+| C040 | SAME in fact | `EntityType.<clinit>` invokes only `EntityType.<init>`, `HashMap`, `String.toLowerCase`, `Short.valueOf` and `values`. The constructor calls only `NamespacedKey.minecraft` and `Class.isAssignableFrom`. `getKey()` is a `Preconditions` check plus a field read. No `Bukkit` call anywhere. | |
+| C047 | SAME in fact | Computed the transitive `Enemy` closure over every `org.bukkit.entity` header in both api jars: 48 types, identical. `MagmaCube` now extends `AbstractCubeMob,Enemy` (no longer `Slime`), and `Slime` extends `AbstractCubeMob,Enemy`. The new `SulfurCube` is not an `Enemy`, so it counts as passive (unruled new mob). | |
+| C057 | SAME in fact | `EntityDataSerializers.<clinit>` is unchanged up to its first entries: BYTE, then INT (registered second), LONG, FLOAT... The only addition is `DYE_COLOR`, built at offset 473 and registered later, after INT. | |
+| C059 | SAME in fact | `CraftItemStack.getData(Valued)` now passes `handle` itself as a `DataComponentGetter`. `ItemStack` does not override `get`, and `DataComponentHolder.get` is `getComponents().get(type)`. `getComponents()` is byte-identical (the patched map, or EMPTY). | |
+| C063 | SAME in fact | `addPluginChunkTicket`: still `checkArgument(plugin.isEnabled())`, then `TicketStorage.addPluginRegionTicket`, then on true `getChunkAt(x,z)`. The field read became `getDistanceManager()`. `TicketStorage.add/removePluginRegionTicket` are byte-identical. | |
+| C064 | SAME in fact | `removePluginChunkTicket` still returns `TicketStorage.removePluginRegionTicket(...)`, which is byte-identical to 26.1.2. Only the accessor changed: `getDistanceManager()` in place of the field. | |
+| C066 | CHANGED in fact | The 9-argument `CommandSourceStack` constructor is gone. `ServerPlayer.createCommandSourceStack` now uses a public 7-argument constructor, which delegates through a private 8-argument one (`NamesProvider.FOR_ENTITY`) that still passes `Anchor.FEET`. | `SelfTestAim` (the eye-to-eye rotation; it calls no constructor). NOTHING: a player's anchor is still FEET. Only the "9-argument constructor" citation in the javadoc is stale. |
+| C078 | SAME in fact | The constant-pool users of `SmallFireball.<init>` are the same four: `Blaze$BlazeAttackGoal`, `FireChargeItem`, `CraftLivingEntity`, and `EntityType`, which is now `EntityTypes` (the known rename). | |
+| C082 | SAME in fact | `BottleItem.use`: opcodes identical. Only names moved: `advancements.triggers` for `CriteriaTriggers`/`PlayerInteractTrigger`, and `Potions.WATER` is typed `Holder`. The water-source and dragon's-breath branches are unchanged. | |
+| C084 | SAME in fact | `CauldronInteractions.<clinit>`: the `WATER` dispatcher still maps `Items.GLASS_BOTTLE` (offsets 40-49, the same as 26.1.2). The diff is the banner and shulker colour items becoming `ColorCollection`. | |
+| C087 | CHANGED in fact | `DispenseItemBehavior$10` is no longer the glass-bottle filler: `$10` now names RESPAWN_ANCHOR/CHARGE, and `bootStrap` registers `GLASS_BOTTLE` to `$9`. In `$9`, `handleBlockDispenseEvent` fires inside each fill branch (a full beehive; water), still before the fill, and no longer when nothing fills. | `RpgListeners.onMintedBottleDispense` cancels any `BlockDispenseEvent` that carries a minted bottle, whichever class fires it, and the event still precedes both fills. NOTHING: the "`$10`" citations in `RpgListeners` and `MintedBottleUse` are stale, and the jar-facts row's target should become `$9`. |
+| C089 | SAME in fact | Read both `data/minecraft/recipe/glass_bottle.json` and `honey_bottle.json`: only `"category":"misc"` was dropped. Across ALL data in the 26.3 jar, only these two files name `glass_bottle`: no smelting recipe, no fuel entry, no brewing data. | |
+| C090 | CHANGED in fact | `ComposterBlock` no longer names `PUMPKIN_SEEDS`: its `COMPOSTABLES` map is gone. `Items` now registers pumpkin seeds with `Item$Properties.compostable(COMPOSTABLE_LOW)`, and the composter reads `DataComponents.COMPOSTABLE`. `VanillaItemTagsProvider` (a datagen class) dropped out too. No new gameplay class names it. | `MintedSeedsUse` and `RpgListeners` deny clicks on the `composter` block and refuse an `InventoryMoveItemEvent` into it. Both are keyed on the block, not the item list, so they still cover. NOTHING: the table row "`ComposterBlock` names it (`bootStrap`)" is stale. |
+| C091 | SAME in fact | The same 14 data files name `pumpkin_seeds` in the 26.1.2 and 26.3 client jars' `data/`. The content diffs are schema only (loot `functions` to `modifier`, `bonus_rolls` dropped, `recipe` to `recipes`). The `chicken_food` and `parrot_food` tags are identical. | |
+| C094 | SAME in fact | `ComposterBlock$InputContainer.setChanged` still composts through `ComposterBlock.addLayer`, which fires `CompostItemEvent`. That event still extends `BlockEvent` with no `Cancellable` (new: `get/setLevelsToRaise`). `canPlaceItemThroughFace` now checks `has(COMPOSTABLE)`. | |
+| C100 | SAME in fact | `CrossbowItem.performShooting` still runs `set(CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)` (offsets 15-21) before `shoot(...)`. It now takes `itemCopies()` as a Stream, then `toList()`, read from the captured component. | |
+| C102 | SAME in fact | API `Material`: nothing removed (155 added). `COPPER_HELMET`, `COPPER_CHESTPLATE`, `COPPER_LEGGINGS` and `COPPER_BOOTS` are present in both. | |
+| C103 | SAME in fact | API `ItemType`: `COPPER_HELMET/CHESTPLATE/LEGGINGS/BOOTS` are still `Typed<ArmorMeta>`. The 16 "left" are the `*_BED` constants changing type from `BlockStateMeta`. | |
+| C125 | SAME in fact | Client `handleParticleEvent`, DEFAULT randomization, count > 0: velocity is `nextGaussian() * xMaxSpeed` on each axis. The legacy 11-argument packet constructor sets x/y/zMaxSpeed all to the single speed, and `DEFAULT`. The new ALTERNATIVE paths are unused there. | |
+| C129 | SAME in fact | `SoundEvents.<clinit>`: `GENERIC_EXPLODE = registerForHolder("entity.generic.explode")`, a `Holder$Reference`, unchanged. The diff is additions (sulfur cube, cinnabar...) and AXE/HOE/SHOVEL sounds changing to `Holder$Reference`. | |
+
+Count: 29 rows (25 SAME in fact, 4 CHANGED in fact, 0 UNVERIFIED), matching the 29 ids in `rows-C.txt`.
+
+### Group D verdicts (26.1.2 -> 26.3), hand-read
+
+#### Causes shared by several rows
+
+- **Bytecode offset shifts from unrelated insertions** (logic identical once offsets are stripped): D005, D007, D039, D056, D062, D093, D114.
+- **Paper's ItemStack/ItemInstance and mirror renames** (`asCraftMirror`->`asBukkitMirror`, `asBukkitCopy(ItemInstance)`, `Consumer<Item>`->`Consumer<ItemStack>`): D005, D116.
+- **`getBukkitEntity()` now returns `CraftLivingEntity` on living subclasses** (descriptor only): D024, D112, D116.
+- **`Player.drop` takes a `Prediction` argument**: D005, D007.
+- **Block `CODEC`/`codec()` removed from blocks**: D042, D043, D044.
+- **Data JSON reformatted** (numbers `12.0`->`12`, `given_item_modifiers`->`given_item_modifier`, `function`->`type`): D023, D032.
+- **Item ids moved to `ItemIds`** (datagen class only): D031.
+- **`EntityType`->`EntityTypes`**: D057.
+- **A field read/write replaced by its accessor** (`setPickUpDelay`, `isInvulnerable()`): D053, D119.
+- **API additions only** (new methods/package-info): D060, D061, D065.
+- **Fluid-interaction rewrite** (`update` returns boolean, section `hasFluid` fast path, trackers keyed by fluid holder): D039, D040.
+- **Teleport-transition refactor** (`withChangedLocation`/`withVelocity`/`withRelatives`): D067, D068.
+- **Death event moved out of `dropAllDeathLoot` into `LivingEntity.die`**: D091 (the only CHANGED in fact).
+
+#### Side finding (outside D065's narrow claim, same diff)
+
+The no-`force` `World.spawnParticle` overloads now default to **force=false**. On 26.1.2 the `(x,y,z,count,dx,dy,dz,extra,T)` default passed `true`; on 26.3 it passes `false`. The API sources show World.java's default forwarding with `false`. Every no-boolean `World.spawnParticle` call of ours was long-distance on 26.1.2 and is not on 26.3. These include TomePulses:282/285, BlinkTomes:454, DamagePopupManager:87, MobBeamer:413, MobPouncer:398, MobShielder:86, MobShooter:534/835/838, MobTeleporter:228/229 and PaperCombatWorld:1531. Class: **GATE ROW** (does a mob beam or shot trail at more than 32 blocks still draw?), or **FIX** (pass `force` explicitly where range matters).
+
+#### Table
+
+| id | verdict | the read (<= 45 words) | depends / class |
+|---|---|---|---|
+| D003 | SAME in fact | `LivingEntity.isEquippableInSlot`: opcodes identical, only `final` dropped. The only new override in 26.3 is `SulfurCube` (BODY slot only). Player does not override it, so the player fit rule is unchanged. | |
+| D005 | SAME in fact | `AbstractContainerMenu.doClick`, offsets stripped: the PICKUP swap still reads `carried.getCount() > slot.getMaxStackSize(carried)` -> skip (`if_icmpgt`). The diffs are `getClickAction`/`isContainerClickButton` (same 0/1 mapping), `drop(...,Prediction)`, the mirror renames and `safeClone` in CLONE. | |
+| D007 | SAME in fact | `InventoryMenu.quickMoveStack`: the only change is `Player.drop` gaining `Prediction.PREDICTED` (offsets +3). The armour-slot branch and the fall-through to the inventory/hotbar hop are unchanged. | |
+| D023 | SAME in fact | The same five `villager_trade/librarian` files, read from the 26.3 server jar. `book_emerald.json` still wants `minecraft:book` x4. The other four still have `additional_wants: minecraft:book`. Only the key/number format changed. | |
+| D024 | SAME in fact | `MerchantResultSlot.onTake`: the only diff is the `getBukkitEntity` return descriptor. `PlayerPurchaseEvent` is still fired, and a cancel still returns, before `MerchantOffer.take`. | |
+| D031 | SAME in fact | Classes referencing `Items.LAPIS_LAZULI`: only datagen `VanillaItemTagsProvider` left, and it now uses `ItemIds.LAPIS_LAZULI`. No runtime class gained a reference. `EnchantmentMenu$3.mayPlace` is still `is(Items.LAPIS_LAZULI)`. | |
+| D032 | SAME in fact | The same 24 data paths name `lapis_lazuli` (path list identical; hashes changed only by reformat). `trim_materials.json` still lists it. `cleric/2/emerald_lapis_lazuli.json` still wants emerald and gives lapis. | |
+| D039 | SAME in fact | `Entity.updateFluidInteraction`: `wasTouchingWater = fluidInteraction.isInFluid(FluidTags.WATER)` after `update(...)`, unchanged. Only the return value now comes from `update`. `Entity.isInWater` returns `wasTouchingWater`, and `CraftEntity.isInWater` delegates to it. | |
+| D040 | SAME in fact | `EntityFluidInteraction.update` still walks the box's blocks' `getFluidState`. `isInFluid(tag)` = `getFluidHeight` over trackers with `fluidType.is(tag)`. The new section `hasFluid` fast path counts the same non-empty `FluidState`s. `Tracker.reset` zeroes the height first. | |
+| D042 | SAME in fact | `AbstractCauldronBlock` 26.3 members: only `codec()` removed. No `getFluidState` is declared, and `Block` declares none, so `BlockBehaviour.getFluidState` (`Fluids.EMPTY`) applies. | |
+| D043 | SAME in fact | `LayeredCauldronBlock` 26.3: lost `CODEC`/`codec()`/codec lambdas, and one lambda's parameters changed. There is still no `getFluidState`. | |
+| D044 | SAME in fact | `CauldronBlock` 26.3: lost `CODEC`/`codec()`/static init. There is still no `getFluidState`. | |
+| D053 | SAME in fact | `CraftItem.setCanPlayerPickup(b)` now calls `ItemEntity.setPickUpDelay(b ? 0 : 32767)`. `setPickUpDelay` is a bare `putfield pickupDelay`, so it is the same write. | |
+| D056 | SAME in fact | `ItemEntity.tick`: `if (pickupDelay > 0 && pickupDelay != 32767) pickupDelay--`, identical. `isMergable` still returns false at 32767. | |
+| D057 | SAME in fact | `ItemEntity(Level,x,y,z,ItemStack)` still ends `setDeltaMovement(rand*0.2-0.1, 0.2, rand*0.2-0.1)`. The diff is the Paper `sendFullPosForItemEntities` lines dropped from the base constructor, plus `EntityTypes.ITEM`. | |
+| D060 | SAME in fact | 26.3 API jar `io/papermc/paper/configuration/` holds `ServerConfiguration.class` plus a new `package-info.class`, which is not a type. `ServerConfiguration` is still exactly `isProxyOnlineMode()` and `isProxyEnabled()`. | |
+| D061 | SAME in fact | `org.bukkit.World` 26.3 adds chunk-generation-state, `WorldClock`, `setAllowMonsterSpawning`, `playSound` and particle members. There is still no `getWorldConfig`. | |
+| D062 | SAME in fact | `AbstractArrow.tick`, offsets stripped: the only change is drag `0.99f` -> `getAirDrag()`, which returns 0.99f. The `!isNoPhysics()` gate on collision, `stepMoveAndHit` and gravity is unchanged. | |
+| D065 | SAME in fact | `World.spawnParticle(Particle,Location,int,dx,dy,dz,extra)` -> `(…,extra)` x,y,z -> `(…,extra,null)`, unchanged. BUT the no-force data overload now forwards `force=false` (was `true`); see the side finding. | |
+| D067 | SAME in fact | `Entity.teleport(TeleportTransition)`: the tail is unchanged. `newLevel.dimension() != level.dimension()` -> `teleportCrossDimension`, otherwise `teleportSameDimension`. The middle diff is the event-path transition rebuild (`withChangedLocation`/`withVelocity`/`withRelatives`). | |
+| D068 | SAME in fact | `Entity.teleportSameDimension` still calls `teleportSetPosition(PositionMoveRotation.of(t), t.relatives())`. `sendTeleportTransitionToPlayers` gained a level argument. The `teleportSetPosition` body is byte-identical once normalised. | |
+| D085 | SAME in fact | `ServerPlayer.addAdditionalSaveData` 26.3 adds `last_explosion_impact_pos` and `post_effects` only. No cooldown reference in it, nor in `Player`'s or `LivingEntity`'s overrides. | |
+| D086 | SAME in fact | `ServerPlayer.readAdditionalSaveData` 26.3 adds `last_explosion_impact_pos`, `post_effects` and shoulder-entity reads. Still no `ItemCooldowns`/cooldown reference in it or its super overrides. | |
+| D091 | CHANGED in fact | 26.3 `LivingEntity.dropAllDeathLoot` returns `void`, drops loot/equipment and queues a post-death task. It no longer calls `callEntityDeathEvent`. `LivingEntity.die` now raises it right after `dropAllDeathLoot`, then on cancel revives. | `RpgListeners.onMobDeath` (MONITOR `EntityDeathEvent`: growth, then split) cites the event as "raised from `dropAllDeathLoot`". Every death through `die()` on a ServerLevel still raises it, and remove/despawn still do not. **NOTHING**: only the comment's wording is stale. |
+| D093 | SAME in fact | `Mob.checkDespawn`: all three exits (peaceful, far-away, random-chance) still `discard(EntityRemoveEvent.Cause.DESPAWN)`. There is no `die`/`kill` on the path, so no death event. | |
+| D112 | SAME in fact | `DragonSittingFlamingPhase.doServerTick` still adds `MobEffectInstance(MobEffects.INSTANT_DAMAGE)` to the cloud. The only diff is the `getBukkitEntity` return descriptor. | |
+| D113 | SAME in fact | `CraftEventFactory.handleEntityDamageEvent`: with a damager the default is still `ENTITY_ATTACK`, overridden only by `knownCause` or mapped types. `INDIRECT_MAGIC` is not mapped (only `MAGIC`). `HealOrHarmMobEffect` still hurts with `indirectMagic`. FALL left the damager branch. | |
+| D114 | SAME in fact | `EndCrystal.tick`: if `level` is a ServerLevel with `getDragonFight() != null` and the block is air, then `callBlockIgniteEvent(level, pos, this)`, and if not cancelled, set fire. Unchanged; only a local now holds the ServerLevel. | |
+| D116 | SAME in fact | `ItemStack.hurtAndBreak(...,boolean)` still calls `processDurabilityChange`, raises `PlayerItemDamageEvent` and returns on cancel. `applyDamage(..., Consumer)`, the break, stays in the same call. Diffs: `Consumer<ItemStack>` and the mirror renames. | |
+| D119 | SAME in fact | `isInvulnerableToBase` now calls `isInvulnerable()` = `permanentlyInvulnerable` OR `invulnerableTime>0` (new, set by conversions, skeleton trap, cushion). `CraftEntity.setInvulnerable` sets the permanent flag. The bypass is still the tag {out_of_world, generic_kill} or `isCreativePlayer`. | |
