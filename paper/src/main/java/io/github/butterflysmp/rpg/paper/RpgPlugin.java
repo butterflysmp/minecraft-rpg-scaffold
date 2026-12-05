@@ -1070,6 +1070,7 @@ public final class RpgPlugin extends JavaPlugin {
                 == io.github.butterflysmp.rpg.core.party.PartyBook.Outcome.NOT_IN_PARTY ? "none" : "left");
         selfTest.bindClearWaypoints(waypoints::clearFor);   // GATE-pylons: the restore's waypoints= field
         getServer().getPluginManager().registerEvents(listeners, this);
+        selfTest.bindRelease(listeners::releaseBow);   // N6: the selftest's RELEASE enters where a real release does
         // A REAL LEFT-CLICK: the held weapon's left_click trigger, from PlayerArmSwingEvent(HAND) on the player's own
         // thread. Registered AFTER RpgListeners, so at NORMAL it runs after onStoneSwing; the two never act on one swing
         // (a stone carries no weapon_id and a weapon no stone key: StoneItems.mint and WeaponItems.mint are the only

@@ -851,6 +851,7 @@ final class SelfTestRun {
     io.github.butterflysmp.rpg.core.combat.FireCadence fireCadence() { return service.fireCadence(); }
     /** RELOAD's route: the shipped left-click handler, bound by RpgPlugin ({@link SelfTestService#bindLeftClick}). */
     java.util.function.Consumer<org.bukkit.entity.Player> leftClick() { return service.leftClick(); }
+    SelfTestService.BowRelease release() { return service.release(); }
     /** CLEAR_STATE's: the one cooldown tracker, bound by RpgPlugin ({@link SelfTestService#bindCooldowns}); null if unbound. */
     io.github.butterflysmp.rpg.core.combat.CooldownTracker cooldowns() { return service.cooldowns(); }
     io.github.butterflysmp.rpg.paper.adapter.AdapterContext adapters() { return service.adapters(); }

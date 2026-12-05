@@ -506,7 +506,7 @@ final class ScenarioLint {
     /** A step that presses: fires, swings, attacks, digs or shoots, reading his facing as it stands. */
     static boolean presses(Scenario.Verb verb) {
         return switch (verb) {
-            case USE, RELOAD, SWING, ATTACK, DIG, STRIKE_LOOK, SHOOT_ARROW -> true;
+            case USE, RELOAD, RELEASE, SWING, ATTACK, DIG, STRIKE_LOOK, SHOOT_ARROW -> true;
             default -> false;
         };
     }

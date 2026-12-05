@@ -1953,7 +1953,17 @@ public final class RpgListeners implements Listener {
      */
     @EventHandler
     public void onStopUsingItem(PlayerStopUsingItemEvent event) {
-        plumeDraw.onRelease(event.getPlayer(), event.getItem(), event.getTicksHeldFor());
+        releaseBow(event.getPlayer(), event.getItem(), event.getTicksHeldFor());
+    }
+
+    /**
+     * EVERY BOW RELEASE PAST THE TICKS (the Ranger rework's N6, 2026-12-05): the stop-using handler above calls this with
+     * the event's own {@code getTicksHeldFor()}, and the selftest's RELEASE step calls it with the ticks a row states
+     * ({@code SelfTestService.bindRelease}), so a driven release and a real one are the same code from here.
+     * {@code BowReleaseRouteTest} pins the handler's one line.
+     */
+    public void releaseBow(org.bukkit.entity.Player player, org.bukkit.inventory.ItemStack released, int ticksHeldFor) {
+        plumeDraw.onRelease(player, released, ticksHeldFor);
     }
 
     /**

@@ -29,6 +29,24 @@ final class SelfTestStaging {
 
     private SelfTestStaging() {}
 
+    /** RELEASE's ceiling (N6, 2026-12-05): past the Plume's last charge step (52) with room; a run never holds longer. */
+    static final int MAX_RELEASE_TICKS = 200;
+
+    /** RELEASE's argument: a whole number of ticks held, 0 to {@link #MAX_RELEASE_TICKS}. */
+    static java.util.OptionalInt releaseTicks(String arg) {
+        try {
+            int t = Integer.parseInt(arg.trim());
+            return t >= 0 && t <= MAX_RELEASE_TICKS ? java.util.OptionalInt.of(t) : java.util.OptionalInt.empty();
+        } catch (NumberFormatException e) {
+            return java.util.OptionalInt.empty();
+        }
+    }
+
+    /** RELEASE's DRIVE line: the weapon and the ticks, read by named field. */
+    static String releaseLine(String weaponId, int ticks) {
+        return "DRIVE release weapon=" + weaponId + " ticks=" + ticks;
+    }
+
     /**
      * WHERE {@code hold:} STAGES A WEAPON THAT IS NOT IN THE HOTBAR (2026-11-21, the seat's brief, PR B item 3).
      *
@@ -399,6 +417,9 @@ final class SelfTestStaging {
                     : java.util.Optional.of("saturation takes a number from 0 to 20, got '" + arg + "'");
             case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE, OLD_FORM, PROBE_ACCESSORIES -> arg.isBlank() ? java.util.Optional.empty()
                     : java.util.Optional.of(verb.name().toLowerCase(java.util.Locale.ROOT) + " takes nothing, got '"
+                            + arg + "'");
+            case RELEASE -> releaseTicks(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("release takes a whole number of ticks held, 0 to " + MAX_RELEASE_TICKS + ", got '"
                             + arg + "'");
             case PREFLIGHT_VOID -> SelfTestVoid.parse(arg).isPresent() ? java.util.Optional.empty()
                     : java.util.Optional.of("preflight_void takes '<east from> <south from> <east to> <south to> <dy from> <dy to>',"

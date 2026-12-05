@@ -28,7 +28,8 @@ class BowEngineWiringTest {
     void theReleaseDecidesOnTheBowsOwnDrawAndFiresAtItsForce() throws IOException {
         String draw = code("PlumeDraw.java");
         assertTrue(draw.contains("DrawRelease.decide(ticksHeldFor, weapon.get().drawTicks(),"), "decided on the bow's N");
-        assertTrue(draw.contains("cap(weapon.get(), player), weapon.get().chargeFan()));"), "and its own charge_fan");
+        assertTrue(draw.contains("cap(weapon.get(), player), weapon.get().chargeFan());"), "and its own charge_fan");
+        assertTrue(draw.contains("fire(player, weapon.get(), decided);"), "what was decided is what fires (N6 logs it first)");
         assertTrue(draw.contains("release(player, CHARGED_INPUT, DrawFan.offsetsFor(shot.arrows()), shot.force());"),
                 "the shot's force is what is released");
         assertTrue(draw.contains("cooldowns, cadence, force);"), "and handed to WeaponFire");

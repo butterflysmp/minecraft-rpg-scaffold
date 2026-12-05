@@ -457,8 +457,28 @@ public final class PlumeDraw {
         // reload before it reads, so a release that lands after the reload matured fires the rounds the
         // player paid for instead of being refused as empty.
         // THE BOW ENGINE (the Ranger rework, T4, 2026-12-05): the force of THIS bow's draw, its own N.
-        fire(player, weapon.get(), DrawRelease.decide(ticksHeldFor, weapon.get().drawTicks(),
-                cap(weapon.get(), player), weapon.get().chargeFan()));
+        DrawRelease decided = DrawRelease.decide(ticksHeldFor, weapon.get().drawTicks(),
+                cap(weapon.get(), player), weapon.get().chargeFan());
+        // N6 (2026-12-05): THE RELEASE'S LINE, under /rpg mobtrace: what the hold was and what it decided, for a gate to read
+        // by named field, whether the release was driven (selftest RELEASE) or his own.
+        if (adapters.mobTrace().getAsBoolean()) {
+            adapters.log().info(releaseLine(player.getName(), weapon.get().id(), ticksHeldFor, weapon.get().drawTicks(),
+                    decided));
+        }
+        fire(player, weapon.get(), decided);
+    }
+
+    /** N6: {@code BOWRELEASE player=<p> weapon=<id> ticks=<h> draw=<N> result=<shot|below_threshold|no_rounds> force=<f> arrows=<a>}. */
+    static String releaseLine(String player, String weaponId, int ticks, int drawTicks, DrawRelease decided) {
+        String result = switch (decided) {
+            case DrawRelease.Shot shot -> String.format(java.util.Locale.ROOT, "shot force=%.3f arrows=%d",
+                    shot.force(), shot.arrows());
+            case DrawRelease.Nothing nothing -> nothing.reason().name().toLowerCase(java.util.Locale.ROOT)
+                    + " force=" + String.format(java.util.Locale.ROOT, "%.3f",
+                    io.github.butterflysmp.rpg.core.combat.BowForce.force(ticks, drawTicks)) + " arrows=0";
+        };
+        return "BOWRELEASE player=" + player + " weapon=" + weaponId + " ticks=" + ticks + " draw=" + drawTicks
+                + " result=" + result;
     }
 
     /**
