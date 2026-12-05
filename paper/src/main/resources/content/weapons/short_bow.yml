@@ -31,6 +31,8 @@ display_name: "Short Bow"
 element: kinetic
 rarity: common
 class: ranger
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A bow's store is its Quiver.
+ranger_type: bow
 material: bow
 attack_damage: 16
 quiver_size: 8

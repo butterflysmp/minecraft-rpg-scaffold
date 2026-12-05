@@ -39,7 +39,8 @@ public record WeaponDefinition(
         boolean unscored,
         String ammo,
         double critChance,
-        double soulHarvesting
+        double soulHarvesting,
+        Optional<RangerSpec> ranger
 ) implements GearDefinition {
     /** The item a weapon renders as when its content does not say otherwise: a sword. */
     public static final String DEFAULT_MATERIAL = "iron_sword";
@@ -182,10 +183,99 @@ public record WeaponDefinition(
             throw new IllegalArgumentException("weapon '" + id + "' soul_harvesting must be a whole number at or above 0, got: "
                     + soulHarvesting);
         }
+        ranger = ranger == null ? Optional.empty() : ranger;
+        validateRanger(id, weaponClass, material, quiverSize, ammo, triggers, ranger);
         triggers = List.copyOf(triggers);
         // Optional authored prose for the tooltip -- absent is empty, never null.
         flavor = flavor == null ? List.of() : List.copyOf(flavor);
         craftResult = CraftResultToken.normalise(craftResult, "weapon", id);
+    }
+
+    /**
+     * The shape WITHOUT a {@link RangerSpec} (the Ranger rework, 2026-12-05): every caller written before a Ranger weapon
+     * declared its type. The loader is the one caller that passes one.
+     */
+    public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
+                            WeaponClass weaponClass, String material, double attackDamage,
+                            double attackSpeed, double sweep, int quiverSize, int reloadTicks,
+                            List<TriggerBinding> triggers, List<String> flavor,
+                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            double soulHarvesting) {
+        this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance,
+                soulHarvesting, Optional.empty());
+    }
+
+    /**
+     * T1 OF THE RANGER REWORK (the seat, 2026-12-05): each type's forbidden shapes, refused by name. Runs only when a type
+     * is declared; a Ranger weapon with NONE is refused by {@code WeaponLoader} (see {@link RangerSpec} for why there).
+     *
+     * <ul>
+     *   <li>a type on a weapon whose class is not {@code ranger};</li>
+     *   <li>a material other than the type's own ({@code bow}, {@code crossbow});</li>
+     *   <li>a bow with no store, or a bow declaring an exception (both exceptions are the crossbow standard's);</li>
+     *   <li>{@code soul_fed} on a weapon with a store, or on one whose {@code right_click} costs no souls;</li>
+     *   <li>{@code other_ammo} on a weapon whose ammunition is the arrow;</li>
+     *   <li>an ammunition other than the arrow WITHOUT {@code other_ammo} declared.</li>
+     * </ul>
+     *
+     * <p>The bow's draw and the crossbow's store and fire interval are refused where the content that meets them lands
+     * (PRs D and F of the stack), so every shipped file loads at every commit.
+     *
+     * @param ammo the NORMALISED ammunition token (the compact constructor's {@code ammo}, after its default)
+     */
+    private static void validateRanger(String id, WeaponClass weaponClass, String material, int quiverSize,
+                                       String ammo, List<TriggerBinding> triggers, Optional<RangerSpec> ranger) {
+        if (ranger.isEmpty()) return;
+        RangerSpec spec = ranger.get();
+        String type = spec.type().name().toLowerCase(java.util.Locale.ROOT);
+        if (weaponClass != WeaponClass.RANGER) {
+            throw new IllegalArgumentException("weapon '" + id + "' declares ranger_type " + type
+                    + " but its class is " + weaponClass.name().toLowerCase(java.util.Locale.ROOT) + ", not ranger");
+        }
+        if (!spec.type().material().equals(CraftResultToken.token(material))) {
+            throw new IllegalArgumentException("weapon '" + id + "' is a " + type + " and must be carried in material '"
+                    + spec.type().material() + "', got '" + material + "'");
+        }
+        if (spec.type() == RangerType.BOW) {
+            if (spec.exception().isPresent()) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares ranger_exception "
+                        + spec.exception().get().token() + "; the exceptions are the crossbow standard's only");
+            }
+            if (quiverSize <= NO_QUIVER) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares no quiver_size; every bow"
+                        + " carries a quiver");
+            }
+        }
+        if (spec.declares(RangerException.SOUL_FED)) {
+            if (quiverSize > NO_QUIVER) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception soul_fed and a"
+                        + " quiver_size; a soul-fed weapon has no store");
+            }
+            boolean costsSouls = triggers.stream().anyMatch(t -> t.input().equals("right_click")
+                    && t.ability().cost() != null && "souls".equals(t.ability().cost().resourceId()));
+            if (!costsSouls) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception soul_fed but its"
+                        + " right_click costs no souls");
+            }
+        }
+        boolean otherAmmo = !DEFAULT_AMMO.equals(ammo);
+        if (spec.declares(RangerException.OTHER_AMMO) && !otherAmmo) {
+            throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception other_ammo but its ammo is"
+                    + " the arrow");
+        }
+        if (otherAmmo && !spec.declares(RangerException.OTHER_AMMO)) {
+            throw new IllegalArgumentException("weapon '" + id + "' reloads from '" + ammo + "', not the arrow, and"
+                    + " does not declare ranger_exception other_ammo");
+        }
+    }
+
+    /**
+     * T2: what this weapon's store is called wherever a player reads it. "Quiver" on a bow, "Magazine" on a crossbow;
+     * "Quiver" on a weapon that declares no type, which is the word every store wore before the rework.
+     */
+    public String storeName() {
+        return ranger.map(r -> r.type().storeName()).orElse(RangerType.BOW.storeName());
     }
 
     /**

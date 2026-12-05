@@ -26,6 +26,8 @@ display_name: "Crossbow"
 element: kinetic
 rarity: common
 class: ranger
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A crossbow's store is its Magazine.
+ranger_type: crossbow
 material: crossbow
 attack_damage: 37
 craft_result: crossbow

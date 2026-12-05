@@ -131,13 +131,13 @@ class RevenantRepeaterContentTest {
         // "Attack Speed: 1.3": the seat's 16 ticks is 20 / 16 = 1.25 a second, shown to one decimal (BEN asked 1.2).
         assertEquals(List.of("Undead", "Gear Score: 100", "", "Ranged Damage: 38", "Attack Speed: 1.3", "+1 Soul Harvesting",
                 "", "It holds no bolts.", "It fires what it has kept.", "", "Rare Ranged Weapon"), lore);
-        assertTrue(lore.stream().noneMatch(l -> l.startsWith("Quiver") || l.startsWith("Reload")), "no quiver, no reload");
+        assertTrue(lore.stream().noneMatch(l -> l.startsWith("Quiver") || l.startsWith("Magazine") || l.startsWith("Reload")), "no quiver, no reload");
         List<String> boltor = TrueTooltipsConsistencyTest.plain(WeaponLore.build(weapons(new ArrayList<>()).find("boltor")
                 .orElseThrow(), h.elements, OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(100)));
         System.out.println("RR1 BOLTOR " + boltor);
         // READ 2026-11-29: a weapon's TOOLTIP carries the magazine ("Quiver: --/8") and never a reload line; the reload time
         // is a STATS SHEET line (StatsSheet, gated on hasQuiver like the HUD's quiver field), so "no reload line" holds there.
-        assertTrue(boltor.contains("Quiver: --/8"), "CONTROL: the needle finds the Boltor's quiver line: " + boltor);
+        assertTrue(boltor.contains("Magazine: --/8"), "CONTROL: the needle finds the Boltor's magazine line (T2, 2026-12-05): " + boltor);
         assertTrue(boltor.stream().noneMatch(l -> l.startsWith("Reload")), "and no weapon tooltip has a reload line");
     }
 

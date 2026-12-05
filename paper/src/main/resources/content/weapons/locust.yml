@@ -100,6 +100,8 @@ rarity: rare
 # Four distinguishable values, as on the Boltor (19/20/21/22). On hunters_bow (deleted 2026-11) (6) the same curve reads
 # 6/6/7/7 and level I is invisible.
 class: ranger
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A crossbow's store is its Magazine.
+ranger_type: crossbow
 
 # NOT RULED. CROSSBOW, the same material the Boltor and quiver_stone (deleted 2026-11) use, and the reason is that Q7's
 # held-input reading was taken on a crossbow that binds right_click and therefore cancels vanilla

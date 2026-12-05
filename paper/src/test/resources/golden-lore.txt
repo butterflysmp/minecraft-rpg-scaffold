@@ -42,7 +42,7 @@
    "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- boltor
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["19" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
@@ -82,7 +82,7 @@
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Breacher" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Four chunks of cobblestone," color=#AAAAAA O=. B=. S=. U=. I=F
@@ -147,7 +147,7 @@
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- dragons_breath
    "Fire" color=#FF5555 O=. B=. S=. U=. I=F
-   "Quiver: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Dragon's Breath" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "A hexagon of arrows, loosed at once." color=#AAAAAA O=. B=. S=. U=. I=F
@@ -241,7 +241,7 @@
    "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- locust
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
-   "Quiver: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["26" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.7" color=#FF5555 O=. B=. S=. U=. I=F ]
@@ -974,7 +974,7 @@ armor.slotNoun(FEET) = Boots
    "Legendary Magic Weapon" color=#FFAA00 O=. B=. S=. U=. I=F
 -- boltor + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["21.85" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
@@ -999,7 +999,7 @@ armor.slotNoun(FEET) = Boots
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Breacher" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Four chunks of cobblestone," color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1013,7 +1013,7 @@ armor.slotNoun(FEET) = Boots
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher + shatter_caps 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Breacher" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "One stone that shatters into" color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1123,7 +1123,7 @@ armor.slotNoun(FEET) = Boots
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- dragons_breath + power 3
    "Fire" color=#FF5555 O=. B=. S=. U=. I=F
-   "Quiver: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Dragon's Breath" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "A hexagon of arrows, loosed at once." color=#AAAAAA O=. B=. S=. U=. I=F
@@ -1258,7 +1258,7 @@ armor.slotNoun(FEET) = Boots
    "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- locust + power 3
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
-   "Quiver: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magazine: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["29.9" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.7" color=#FF5555 O=. B=. S=. U=. I=F ]

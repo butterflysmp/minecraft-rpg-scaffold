@@ -161,7 +161,7 @@ class BreacherContentTest {
                                 OptionalInt.of(2), OptionalInt.of(score)).stream()
                         .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                                 .serialize(c)).toList();
-        assertEquals(List.of("Kinetic", "Gear Score: 100", "Quiver: 2/2", "", "Breacher  Right-Click",
+        assertEquals(List.of("Kinetic", "Gear Score: 100", "Magazine: 2/2", "", "Breacher  Right-Click",
                 "Four chunks of cobblestone,", "a tight triangle 6 degrees wide.", "Ranged Damage: 40 x 4",
                 "Cooldown: 1.0s", "", "Iron, gunpowder, string,", "and whatever was lying around.", "",
                 "Common Ranged Weapon"), lore.apply(100));

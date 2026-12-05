@@ -133,7 +133,8 @@ public final class WeaponLeftClickListener implements Listener {
                         case CastResult.Broken ignored -> BrokenNotice.notify(player, cooldowns);
                         case CastResult.SummonRefused refused ->
                                 io.github.butterflysmp.rpg.paper.summon.SummonNotice.notify(player, cooldowns, refused.notice());   // O4
-                        case CastResult.Empty ignored -> QuiverNotice.empty(player, cooldowns);
+                        case CastResult.Empty ignored -> QuiverNotice.empty(player, cooldowns,
+                                QuiverNotice.heldStoreName(player, weapons, adapters.keys()));
                         case CastResult.Reloading reloading ->
                                 QuiverNotice.reloading(player, cooldowns, reloading.ticksRemaining());
                         // Every other outcome stays silent, which is what preserves the

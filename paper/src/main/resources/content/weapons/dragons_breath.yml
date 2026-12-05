@@ -107,6 +107,8 @@ rarity: legendary
 # uniformity argument now has a counter-example, and that comment prints this row rather than
 # reading as though the range were still 8..12. A finding this weapon CREATES.
 class: ranger
+# THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A crossbow's store is its Magazine.
+ranger_type: crossbow
 
 # NOT RULED. crossbow, which is ALREADY boltor's, locust's AND quiver_stone's (deleted 2026-11) -- so four crossbows
 # now sit indistinguishable in a hotbar, and this file is the fourth offender rather than the first.

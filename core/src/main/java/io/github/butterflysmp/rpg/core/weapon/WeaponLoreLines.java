@@ -145,8 +145,16 @@ public final class WeaponLoreLines {
      * {@code (absent, 9) -> "Quiver: --/9"}; {@code (anything, 0) -> ""} (no quiver).
      */
     public static String quiverLine(OptionalInt loaded, int capacity) {
+        return quiverLine(RangerType.BOW.storeName(), loaded, capacity);
+    }
+
+    /**
+     * T2 OF THE RANGER REWORK (2026-12-05): the same line under the store's own name, {@code "Magazine: 5/5"} on a
+     * crossbow. {@code storeName} is {@link WeaponDefinition#storeName()}; the worked values above hold with "Quiver".
+     */
+    public static String quiverLine(String storeName, OptionalInt loaded, int capacity) {
         if (capacity <= WeaponDefinition.NO_QUIVER) return "";
-        return "Quiver: " + (loaded.isPresent() ? String.valueOf(loaded.getAsInt()) : "--")
+        return storeName + ": " + (loaded.isPresent() ? String.valueOf(loaded.getAsInt()) : "--")
                 + "/" + capacity;
     }
 
