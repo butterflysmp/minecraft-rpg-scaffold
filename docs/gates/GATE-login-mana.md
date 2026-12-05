@@ -399,3 +399,90 @@ clause (clause 7 read at the cap: see its reading). His profile put back (step 1
   reported, not a difference: the load runs on the storage thread and the join on the server thread, and their order in
   the log is not fixed by the code (READ: `ProfileService.onJoin` logs from `loading.thenAccept`).
 
+**Status, appended 2026-12-05: PASS (the seat's ruling, R0 and LM1 every clause). MERGED: #446 `d6eb8dbe`, #447
+`d3ddd9ed`, #448 `068374b1`, #449 `706e600a`, #450 `6fb27fc9`; master's tree `186a7518`. See *NOTES AFTER THE MERGE*
+below.**
+
+## NOTES AFTER THE MERGE OF #446 TO #450, 2026-12-05 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE READINGS, AS GIVEN
+
+1. **R0: PASS. LM1: PASS, every clause. GATE-login-mana: PASS.** Ben's ruling of 2026-12-04 is built for a join; the
+   respawn is held by its tests.
+2. **The save clause read at the cap** (k = 1075, past the 800 ticks to refill). It witnesses the save, the two fields
+   agreeing, and the cap, not k. As written it passes; its weakness stands in the record, as LH1's did. No re-run.
+3. **Note A** (choice 3): as ruled. **Note B** (Ben's `/STOP` two seconds before `/stop`): it wrote and saved nothing by
+   CC's reading, and no clause binds what he types beyond the stop itself; recorded only. **Note C** (`joined the game`
+   before `PROFILE LOADED`): two threads, and no clause binds that order; recorded. **A future gate must not bind it.**
+4. **UNREAD, as the gate lists, each held by its named test:** the respawn at full (mana and health), "against his real
+   max", the cap when his max fell, first login, a quit while dead, the window's net, a selftest hold, the quit order.
+5. (With the boot approval) Choice 3 on the STOPPED clause; #447, #448 and #449 accepted as diffed; ruling b (the net
+   carried) accepted; the `SoulsWiringSignatureTest` change accepted on its own javadoc (S5); step 12's `health` key left;
+   step 3's JVM ruling.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-05:** Ben, in his own words, "good to merge"; the seat's merge approval of #446 to #450,
+bottom-up, by `.claude/skills/merge-procedure`.
+
+- The squash-subject check's control ran first, inside the repo. The empty, `(#N)`-only, `(NOT RUN)` and drive-path
+  subjects each printed `STOP`. Outside the repo the title call failed into `STOP`. A real title and `/party …` passed.
+- The ORIGINAL tips were recorded before the first squash: #446 `858b4b2e`, #447 `f5fe5fc7`, #448 `c88b924f`, #449
+  `fbeca61d`, #450 `08bbd908`. Each PR's base was read: master for #446, and the PR below for every other.
+- Each PR's checks were read on the head squashed (`--match-head-commit`): every one `build COMPLETED SUCCESS`.
+- Each next PR was retargeted to master BEFORE its base was deleted, and read back `OPEN`.
+- Each rebase was `--onto origin/master` from the ORIGINAL tip of the PR below it, and pushed with a lease on the
+  original tip. Each rebased head's `push` and `pull_request` runs completed success. No CI run died during the merge;
+  none was re-run.
+- `delete_branch_on_merge` is `false`; every deletion was `git push origin --delete`, the wire read after.
+- Each body was written by the Write tool and read back. Each `check-absorbed` verdict, with its control line, is in
+  its PR's conversation.
+
+| PR | squash | subject as read back | head squashed | its original tip | commits, patch ids, tree | CI on the head squashed (push, pull_request) |
+|---|---|---|---|---|---|---|
+| #446 | `d6eb8dbe` | Notes after the 26.3 merge: the seat's rulings, the merge record, the reply bursts read, open for Ben, owed, next (#446) | `858b4b2e` (not rebased) | `858b4b2e` | (one commit on master) tree `e1ec5870` | the runs of the seat's diff |
+| #447 | `d3ddd9ed` | Login mana, core: the profile's mana field (M7) and ManaArrival (M1 to M4) (#447) | `2415af9d` | `f5fe5fc7` | 1 and 1, EQUAL, `bea89bd0` both | 47543625221, 47543632307 |
+| #448 | `068374b1` | Login mana, paper: the restore, the saves and the lines (M3, M5, M6) (#448) | `248b3b06` | `c88b924f` | 1 and 1, EQUAL, `a899d7be` both | 47543904899, 47543913343 |
+| #449 | `706e600a` | booting.md 5a: the console-parse fact re-read on the 26.3 server jar (SAME) (#449) | `a7ff0632` | `fbeca61d` | 1 and 1, EQUAL, `55baf4e3` both | 47544153559, 47544161808 |
+| #450 | `6fb27fc9` | GATE-login-mana: LM1, his join and his stop, booted on 47d74b43, R0 PASS, LM1 PASS every clause (#450) | `967bea38` | `08bbd908` | 2 and 2, EQUAL, `186a7518` both | 47544369653, 47544376015 |
+
+Each `check-absorbed`: `control: PASS -- known-present tree found at <squash>; the search is not blind` and `ABSORBED
+at <squash>`, for the five squashes above.
+
+**Master's head `6fb27fc9bb4bc0971381c3ccc408a5e14900674d`, tree `186a7518f1ff12773dff335e1e9de2d3067261f3`: EQUAL to the
+tree the seat named.** `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**ONE FINDING IN THE SUBJECT CHECK (nothing was squashed under it).** #450's title, read back from the remote, is
+`GATE-login-mana: LM1, his join and his stop (NOT RUN; one clause STOPPED for the seat)`. **The check PASSED it**: the
+check's case matches the literal `(NOT RUN)` with its closing bracket, and this title has `(NOT RUN;`. The seat's
+instruction (give #450's subject explicitly if its title says NOT RUN) was followed whatever the check said: the
+explicit subject above went through the same check and was used. **Owed:** widen the case to any `NOT RUN` (for
+example `*'NOT RUN'*`), with a control row of this shape, in the merge-procedure skill.
+
+### OPEN FOR BEN
+
+- **A respawn with both bars full:** die, respawn, and look at your mana and your health. Both should be at your whole
+  maximum, including any Mana Bank. Unread by any gate (it needs a death); `docs/PLAYTEST.md` carries it.
+- **A login above 100 mana with gear that raises your maximum:** wear Mana Bank armour (or a max-mana accessory), spend
+  a little, log out, and log back in. You should arrive with what you left with, above 100 if you had it. This gate read
+  only a maximum of 100 (choice 3).
+- **And the items already open in GATE-paper-26.3's notes** (*OPEN FOR BEN*): the dragon's death with no podium; a
+  podium or a fixed point; short-range particles; 26.3's attack-charge reset; the 60-tick window after entering a fight
+  world; and the items those notes carry from GATE-login-health's. **Mana at a join and a respawn, which they listed, is
+  CLOSED by this stack.**
+
+### OWED TOOLING
+
+- **A staged respawn that is not a wound**, so a gate can read `MANA ARRIVAL … cause=respawn target=full` and `HEALTH
+  ARRIVAL … cause=respawn` live. It still needs the seat's ruling on whether a staged death is a wound under S-2
+  (GATE-login-health's notes).
+- **The subject check's `NOT RUN` case** (above).
+- **And the list already owed** (GATE-paper-26.3's notes): J1, J2, a tick on the `SWING` line, the REPLY send tick;
+  `itemId` reading an armour id; `probe_target` taking a radius; a cause on `MOBREMOVE`; a saved file read mid-run; his
+  chat outside a run; a block-click driver; and the two-player gate.
+
+### THE BACKUP
+
+`C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-05-pre-login-mana` (`run\world` 194 files, `run\plugins\Rpg` 243
+files), taken at this boot, is kept. Nothing in `run\` was restored from it: his profile was put back by step 12.
+
