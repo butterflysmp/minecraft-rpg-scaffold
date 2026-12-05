@@ -823,7 +823,11 @@ public final class FightInstance {
         int drops = event.getDrops().size();
         event.setDroppedExp(0);
         event.getDrops().clear();
-        adapters.gate().release(dragon.getUniqueId());
+        // P2 on 26.3 (Ben's (B)): from this tick until removeDragon, the dragon TAKES no damage, by vanilla
+        // (RpgListeners.onGatedDamage, LOWEST) or by our pipeline (BukkitCombatant, at the store's entry). The gate is
+        // kept, never-damageable, where it was released; removeDragon releases it with the dragon.
+        java.util.UUID killed = dragon.getUniqueId();
+        adapters.gate().guard(killed, wonGate(killed));
         int after = fight.dragon().winReturnTicks();
         adapters.log().info(String.format(Locale.ROOT, "FIGHT win t=%d dragon=%s exp_suppressed=%d drops_suppressed=%d"
                 + " return_in=%d", fixture.fightTick(), dragon.getUniqueId(), dropped, drops, after));
@@ -1029,7 +1033,9 @@ public final class FightInstance {
      * and {@code hurt}), our Mage included; that vanilla hit lands on his vanilla health, which our store ignores, and
      * vanilla's combat record keeps it. Our kill is {@code setKiller} then {@code setHealth(0)} ({@code MobDeathSystem}),
      * which raises no damage event, so the message is built from that record: the dragon's last hit. Ours to fix: the
-     * event is cancelled for this fight's dragon on this fight's Mage. The wing's push is not an event and stays.
+     * event is cancelled for this fight's dragon on this fight's Mage. The wing's push stays. (It IS an event, READ
+     * 2026-12-04 on 26.1.2 and 26.3: {@code Entity.push(…, pusher)} raises {@code EntityPushedByEntityAttackEvent};
+     * {@link #refusesWonDragon} cancels it once the fight is won.)
      *
      * @return whether it was (and is to be cancelled)
      */
@@ -1040,6 +1046,55 @@ public final class FightInstance {
         }
         adapters.log().info("DRAGONMAGE t=" + fixture.fightTick() + " cancelled (the dragon's vanilla hit on its Mage)");
         return true;
+    }
+
+    /**
+     * P2 on 26.3 (Ben's (B), 2026-12-04: "B is good, just keep in mind our current arena doesn't have a podium"): ONCE THE
+     * FIGHT IS WON, ITS DRAGON DEALS NO HIT AND GIVES NO PUSH. READ, javap, the 26.3 server jar: our kill is followed by
+     * {@code EnderDragon.handleKillingBlow}, which revives a dragon not sitting at health 1 in phase DYING, and while it
+     * flies to its podium its wings ({@code knockBack}: {@code Entity.push}, which raises
+     * {@code EntityPushedByEntityAttackEvent}, then {@code hurtServer(mobAttack)}) and its head and neck
+     * ({@code hurt}: {@code hurtServer(mobAttack)}, which raises {@code EntityDamageByEntityEvent}) still reach whatever
+     * they touch. Refused for {@code kind} DEAL (its hit, or its breath cloud's) and PUSH; the TAKE half is the gate kept
+     * in {@link #onDragonDeath}. Nothing here sets its health, phase or velocity. One {@code FIGHT won-dragon refused}
+     * line per refusal.
+     *
+     * @return whether it was this fight's won dragon (and is to be cancelled)
+     */
+    public boolean refusesWonDragon(io.github.butterflysmp.rpg.core.fight.WonDragon.Kind kind,
+                                    org.bukkit.entity.Entity dragonSide, org.bukkit.entity.Entity other, double amount) {
+        if (dragon == null || dragonSide == null) return false;
+        if (!io.github.butterflysmp.rpg.core.fight.WonDragon.refuses(won, dragon.getUniqueId(), ownerOf(dragonSide))) {
+            return false;
+        }
+        adapters.log().info(io.github.butterflysmp.rpg.core.fight.WonDragon.line(kind, fixture.fightTick(),
+                dragon.getUniqueId(), other == null ? "-" : other.getName(), amount));
+        return true;
+    }
+
+    /**
+     * The won dragon's gate (P2 on 26.3, Ben's (B)): never damageable, each refusal one {@code FIGHT won-dragon refused
+     * kind=take} line. Kept from the win until {@link #removeDragon} releases it.
+     */
+    private DamageGate.Rule wonGate(UUID killed) {
+        return new DamageGate.Rule() {
+            @Override public boolean damageable() {
+                return false;
+            }
+            @Override public void refused(double amount, String source) {
+                adapters.log().info(io.github.butterflysmp.rpg.core.fight.WonDragon.line(
+                        io.github.butterflysmp.rpg.core.fight.WonDragon.Kind.TAKE, fixture.fightTick(), killed, source,
+                        amount));
+            }
+        };
+    }
+
+    /** Whose side an entity is on: a dragon part's dragon, a breath cloud's source, else the entity itself. */
+    private static UUID ownerOf(org.bukkit.entity.Entity e) {
+        if (e instanceof org.bukkit.entity.ComplexEntityPart part) return part.getParent().getUniqueId();
+        if (e instanceof org.bukkit.entity.AreaEffectCloud cloud
+                && cloud.getSource() instanceof org.bukkit.entity.Entity source) return source.getUniqueId();
+        return e.getUniqueId();
     }
 
     /**
