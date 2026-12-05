@@ -41,8 +41,8 @@ fix comes after the report, never instead of it.
 ## THE SQUASH SUBJECT IS BUILT INSIDE THE REPO, PRINTED, AND REFUSED WHEN IT SAYS NOTHING (the seat's ruling, 2026-12-02)
 
 **Build the subject with the working directory INSIDE this repo, print it, and STOP on any of four shapes: empty, only
-`(#N)`, containing `(NOT RUN)`, or containing a drive path.** A subject given explicitly (because the PR title carries
-`(NOT RUN)` or is not the squash's account) passes through the same check.
+`(#N)`, saying NOT RUN (in any case, with any bracketing or none), or containing a drive path.** A subject given
+explicitly (because the PR title says NOT RUN or is not the squash's account) passes through the same check.
 
 ```bash
 subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run from the repo root.
@@ -50,7 +50,10 @@ subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run fro
   printf 'SUBJECT #%s: [%s]\n' "$n" "$s"
   case "$s" in
     ''|' '*'(#'"$n"')'|'(#'"$n"')') echo "STOP: empty subject for #$n"; return 1 ;;
-    *'(NOT RUN)'*) echo "STOP: subject for #$n says (NOT RUN)"; return 1 ;;
+  esac
+  printf '%s' "$s" | grep -qiE '(^|[^[:alnum:]])not[[:space:]_-]*run([^[:alnum:]]|$)' \
+    && { echo "STOP: subject for #$n says NOT RUN"; return 1; }
+  case "$s" in
     *'Program Files'*|[A-Za-z]:/*|*' '[A-Za-z]:/*) echo "STOP: subject for #$n carries a drive path"; return 1 ;;
   esac
   [ "$(printf '%s' "$s" | sed 's/ *(#[0-9]*)$//' | tr -d ' ')" = "" ] && { echo "STOP: subject for #$n is only (#N)"; return 1; }
@@ -66,7 +69,20 @@ subject_for() {   # $1 = PR number, $2 = an explicit subject (optional). Run fro
   drive-path pair** (added 2026-12-03): `subject_for 406 'C:/Program Files/Git/party and the party lifecycle (#406)'`
   prints `STOP`, and `subject_for 406 '/party and the party lifecycle (#406)'` passes. The drive-path case matches a
   letter, a colon and a slash only at the start or after a space, so a URL's `http://` is not a drive path.
+  **And the NOT RUN shapes** (added 2026-12-05): `subject_for 450 'GATE-login-mana: LM1, his join and his stop (NOT
+  RUN; one clause STOPPED for the seat) (#450)'` (on one line), `subject_for 430 'GATE-wither-rot: WR1 to WR6 and the
+  one ask, NOT RUN (#430)'` and `subject_for 1 'rows (Not Run) (#1)'` each print `STOP`; `subject_for 9 'the check
+  cannot run outside the repo (#9)'` passes. The case matches `not` and `run` as whole words, joined by spaces, `_` or
+  `-`, so `cannot run` and `not running` are not NOT RUN.
 - **The printed `SUBJECT` line goes in the report**, beside the checks line, before `gh pr merge` runs.
+
+> **WHY, 2026-12-05, THE MERGE OF #446 TO #450 (`GATE-login-mana.md`'s notes).** #450's title, read back from the
+> remote, was `GATE-login-mana: LM1, his join and his stop (NOT RUN; one clause STOPPED for the seat)`. **The check
+> PASSED it**: its case was the literal `*'(NOT RUN)'*`, closing bracket included, and this title has `(NOT RUN;`.
+> Nothing landed under it, because the seat had already ruled an explicit subject for #450. The case was widened the
+> same day. **Measured on that day's 635 master subjects:** the old case stopped 10 and the new one stops 11. The one
+> added is #47's `docs(crafting): M6 was NOT run -- correct a pass recorded from inference`, a correction rather than
+> a status: such a subject now STOPs, and is given explicitly with other words.
 
 ### PR TITLES ARE READ FROM THE REMOTE, NEVER FROM MEMORY (owed by `GATE-parties.md`'s notes, 2026-12-02)
 
