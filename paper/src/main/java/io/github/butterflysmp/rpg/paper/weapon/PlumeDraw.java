@@ -20,6 +20,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * THE DRAGON'S PLUME'S DRAW: the vanilla bow is an INPUT DEVICE, and this reads it.
  *
+ * <p><b>SINCE 2026-12-05 THIS IS EVERY BOW'S DRAW: THE BOW ENGINE</b> (the Ranger rework, T4; the seat's F2 (b): "the
+ * Plume's path made general"). Every {@code ranger_type: bow} weapon binds {@code draw}, so {@link #drawManaged} takes
+ * them all; a release fires the bow's draw binding at {@code BowForce.force} of the hold over the bow's own
+ * {@code draw_ticks}, and only a {@code charge_fan} bow (the Plume) ticks and fans. The class keeps its name to keep
+ * the diff readable; the history below is the Plume's, and true of every bow where it speaks of the lever.
+ *
  * <p>The input layer, and since slice H2b <b>the release as well</b>. Every DECISION in here lives
  * in {@code core} -- {@link DrawCharge} for the charge, {@link DrawRelease} for what a release
  * fires, {@link DrawFan} for where the arrows point -- so a test reaches all of it without a server.
@@ -104,7 +110,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * debugging session with four candidate causes for every symptom.
  *
  * <p><b>H2 ADDED THE SHOTS ON TOP OF THAT ANSWER.</b> {@link #onRelease} now asks
- * {@link DrawRelease#decide} and fires: R4'''s tap on one of {@link #TAP_INPUTS}, the charged step on
+ * {@link DrawRelease#decide} and fires: R4'''s tap on one of three tap inputs (gone 2026-12-05), the charged step on
  * {@link #CHARGED_INPUT}, fanned by {@link DrawFan} and dispatched through
  * {@code WeaponFire.attemptFan} -- one press, one input, one cooldown, N rounds.
  *
@@ -327,10 +333,18 @@ public final class PlumeDraw {
             return;
         }
 
+        // THE CHARGE TICKS ARE THE PLUME'S ALONE (the seat's F5, 2026-12-05): a bow that authors no charge_fan has no
+        // steps to announce, so it is watched (for R5's first tick) and stays silent.
+        if (!weapon.get().chargeFan()) {
+            adapters.scheduler().onEntityLater(player, () -> tick(player, ticksWatched + 1), 1);
+            return;
+        }
+
         // cap() SETTLES a matured reload and then reads the hand itself, so `held` is deliberately not
         // passed: it was read above and the settle would leave it stale. That is why the parameter is
         // gone -- see cap()'s own note.
-        int ready = DrawCharge.affordableStep(DrawCharge.stepsFor(player.getActiveItemUsedTime()),
+        int ready = DrawCharge.affordableStep(
+                DrawCharge.stepsFor(player.getActiveItemUsedTime(), weapon.get().drawTicks()),
                 cap(weapon.get(), player));
 
         int alreadyTold = announced.getOrDefault(id, 0);
@@ -396,46 +410,6 @@ public final class PlumeDraw {
      */
     public static final String CHARGED_INPUT = "draw";
 
-    /**
-     * THE INPUTS A TAP FIRES -- R4''', and there are THREE of them: {@code tap1 tap2 tap3}.
-     *
-     * <p>One per band, dispatched by {@link DrawRelease.Tap#band()}. Each binding authors its own
-     * damage in {@code dragons_plume.yml} -- 9, 17, 26 -- so the numbers a player experiences stay
-     * in the file rather than becoming a multiplier in Java.
-     *
-     * <p><b>NO NEW MECHANISM.</b> {@code TriggerBinding}'s javadoc names the open input set as the
-     * designed extension point -- <i>"a third input, or a right-click added later, needs no schema
-     * change"</i> -- and this is that point carrying its first real load: five bindings on one
-     * weapon, four of them inputs no click can produce.
-     *
-     * <h2>*** A PROPERTY THIS CHANGE CREATED, WHICH IS THE EASIEST KIND TO MISS ***</h2>
-     *
-     * <p>Ability ids are {@code weaponId + "/" + input}, and {@code CooldownTracker} keys on
-     * {@code (player, abilityId)}. <b>So the tap's cooldown is now THREE SEPARATE BUCKETS where it
-     * was one.</b> A player who taps band 1 and immediately taps band 2 is on two different timers.
-     *
-     * <p><b>IT IS INERT TODAY AND IT WILL NOT STAY INERT.</b> Every tap binding authors
-     * {@code cooldown_ticks: 0} (R7), so nothing is being gated and no behaviour differs. <b>The
-     * moment anyone authors a non-zero cooldown on a tap, they will be authoring one third of the
-     * gate they think they are authoring</b> -- and the symptom is a tap-spammer who beats the
-     * cooldown by alternating bands, which reads as the cooldown not working.
-     *
-     * <p>Named here rather than discovered there. <b>A property created by a refactor is invisible
-     * to every test, because nothing behaves differently yet.</b>
-     *
-     * <h2>SEPARATE BINDINGS RATHER THAN ONE SCALED SHOT, WHICH IS WHAT R4''' REQUIRES</h2>
-     *
-     * <p>A tap is not a weaker charged release, it is another weapon's shot fired from the same
-     * bow: different damage, and NO homing at all. <b>{@code attack_damage} is weapon-level</b>, so
-     * a tap cannot be a {@code weapon_damage} payload under {@code draw:}'s binding without claiming
-     * 34; and the homing block lives on the cast, so the shapes cannot share one. <b>The bands need
-     * THREE for the same reason the tap needed TWO</b> -- 9, 17 and 26 are three different literals
-     * and three different payloads, and one binding carries one.
-     *
-     * <p>Returned as an array indexed by {@code band - 1}; there is no map because the bands are
-     * {@code 1..DrawRelease.TAP_BANDS} and a gap is not expressible.
-     */
-    public static final String[] TAP_INPUTS = {"tap1", "tap2", "tap3"};
 
 
     /**
@@ -467,8 +441,11 @@ public final class PlumeDraw {
         // the one carrying R3's cap -- and this only ever REPORTS. See DrawCharge.disagreement for
         // why the comparison is one-directional, and why it is in STEPS: the tracker's own unit is
         // the step, so comparing arrows would check the conversion as much as the quantity.
-        DrawCharge.disagreement(tracker, ticksHeldFor)
-                .ifPresent(complaint -> adapters.log().warning("[plume] " + complaint));
+        // Only a charge_fan bow has a tracker to compare (the Plume, whose N is 20: disagreement measures from 20).
+        if (weapon.get().chargeFan()) {
+            DrawCharge.disagreement(tracker, ticksHeldFor)
+                    .ifPresent(complaint -> adapters.log().warning("[plume] " + complaint));
+        }
 
         // THE MEASURED ROUTE, AND IT MUST STAY ABOVE THE DISPATCH. This is what stops vanilla's own
         // releaseUsing running -- and therefore what stops the off-hand arrow being consumed (H-3).
@@ -479,7 +456,9 @@ public final class PlumeDraw {
         // THE RELEASE'S CAP, AND THIS IS THE CALL THE BUG REPORT WAS ABOUT. cap() settles a matured
         // reload before it reads, so a release that lands after the reload matured fires the rounds the
         // player paid for instead of being refused as empty.
-        fire(player, weapon.get(), DrawRelease.decide(ticksHeldFor, cap(weapon.get(), player)));
+        // THE BOW ENGINE (the Ranger rework, T4, 2026-12-05): the force of THIS bow's draw, its own N.
+        fire(player, weapon.get(), DrawRelease.decide(ticksHeldFor, weapon.get().drawTicks(),
+                cap(weapon.get(), player), weapon.get().chargeFan()));
     }
 
     /**
@@ -509,25 +488,17 @@ public final class PlumeDraw {
                 }
             }
 
-            // ONE arrow, straight down the aim, on the band's OWN binding -- a different shot, not
-            // a scaled one. offsetsFor(1) is {0}, so it takes the same fanned path with a fan of
-            // one rather than a second dispatch shape that could drift from it.
-            //
-            // The band indexes TAP_INPUTS directly. DrawRelease.bandFor only ever returns 1..3, so
-            // the subtraction cannot go out of range -- and if TAP_BANDS ever grows, the array is
-            // the thing that fails to compile rather than the thing that reads past its end.
-            case DrawRelease.Tap tap ->
-                    release(player, TAP_INPUTS[tap.band() - 1], DrawFan.offsetsFor(1));
-
-            case DrawRelease.Charged charged ->
-                    release(player, CHARGED_INPUT, DrawFan.offsetsFor(charged.arrows()));
+            // ONE release on the bow's own draw binding, at the hold's force: one arrow, or the Plume's 1/3/5 past full
+            // draw. offsetsFor(1) is {0}. The tap bands that sat here until 2026-12-05 are gone (the seat's F5).
+            case DrawRelease.Shot shot ->
+                    release(player, CHARGED_INPUT, DrawFan.offsetsFor(shot.arrows()), shot.force());
         }
     }
 
-    /** One press, one input, one fan. {@code WeaponFire} owns every gate from here. */
-    private void release(Player player, String input, double[] yawOffsets) {
+    /** One press, one input, one fan, one force. {@code WeaponFire} owns every gate from here. */
+    private void release(Player player, String input, double[] yawOffsets, float force) {
         WeaponFire.attemptFan(player, input, yawOffsets, weapons, weaponService, adapters,
-                cooldowns, cadence);
+                cooldowns, cadence, force);
     }
 
     /**

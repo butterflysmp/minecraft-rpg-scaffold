@@ -69,7 +69,11 @@ class VanillaBowsContentTest {
         assertEquals(60, bow.reloadTicks());                   // SEAT PLACEHOLDER 2026-11-22 (short_bow's)
         assertEquals("arrow", bow.ammo());
         assertEquals(Optional.of("bow"), bow.craftResult());   // Ben: "Vanilla crafting recipe ... convert"
-        assertVanillaShot(bow);
+        // THE BOW ENGINE (the Ranger rework, PR C, 2026-12-05): no longer vanilla's shot. Its draw is ours.
+        assertTrue(bow.vanillaShotTrigger().isEmpty(), "the Bow binds no shot");
+        assertTrue(bow.trigger("draw").isPresent(), "the Bow's release is its draw");
+        assertEquals(20, bow.drawTicks(), "vanilla's full draw, SEAT PLACEHOLDER 2026-12-05");
+        assertFalse(bow.chargeFan(), "only the Plume fans");
     }
 
     @Test

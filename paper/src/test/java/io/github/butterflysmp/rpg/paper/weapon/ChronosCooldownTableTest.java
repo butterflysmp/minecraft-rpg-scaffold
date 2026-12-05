@@ -117,7 +117,7 @@ class ChronosCooldownTableTest {
             "bone_club/left_click base=0 I=0 II=0 III=0 floor=0",
             "bone_whistle/right_click base=400 I=360 II=320 III=280 floor=0",
             "bone_whistle/left_click base=0 I=0 II=0 III=0 floor=0",
-            "bow/shot base=0 I=0 II=0 III=0 floor=0",
+            "bow/draw base=0 I=0 II=0 III=0 floor=0",   // the bow engine, 2026-12-05 (was bow/shot)
             "breacher/right_click base=20 I=18 II=16 III=14 floor=0",
             "broken_bottle/left_click base=0 I=0 II=0 III=0 floor=0",
             "copper_sword/left_click base=0 I=0 II=0 III=0 floor=0",
@@ -127,9 +127,6 @@ class ChronosCooldownTableTest {
             "diamond_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "dragons_breath/right_click base=32 I=29 II=26 III=22 floor=0",
             "dragons_plume/draw base=0 I=0 II=0 III=0 floor=0",
-            "dragons_plume/tap1 base=8 I=7 II=6 III=6 floor=0",
-            "dragons_plume/tap2 base=8 I=7 II=6 III=6 floor=0",
-            "dragons_plume/tap3 base=8 I=7 II=6 III=6 floor=0",
             "flint_staff/right_click base=24 I=22 II=19 III=17 floor=0",
             "golden_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "iron_sword/left_click base=0 I=0 II=0 III=0 floor=0",

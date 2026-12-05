@@ -59,6 +59,19 @@ class RangerTypeContentTest {
     }
 
     @Test
+    void theBowsThatFireThroughTheEngineAndTheirDraws() {
+        // T4/F5, PR C (2026-12-05): the Bow and the Plume draw at 20, and only the Plume fans. (The short bows join in D.)
+        Map<String, String> read = new TreeMap<>();
+        for (WeaponDefinition weapon : shipped().all()) {
+            if (weapon.drawTicks() > 0) read.put(weapon.id(), weapon.drawTicks() + (weapon.chargeFan() ? " fan" : ""));
+        }
+        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan")), read);
+        WeaponDefinition plume = shipped().find("dragons_plume").orElseThrow();
+        assertEquals(java.util.List.of("draw"), plume.triggers().stream().map(t -> t.input()).toList(),
+                "the tap bands are gone (F5): the Plume's one binding is its draw");
+    }
+
+    @Test
     void noWeaponThatIsNotARangerDeclaresAType() {
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.weaponClass() == WeaponClass.RANGER) continue;

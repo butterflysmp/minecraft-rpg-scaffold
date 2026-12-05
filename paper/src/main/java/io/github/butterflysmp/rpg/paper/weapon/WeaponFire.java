@@ -72,7 +72,7 @@ public final class WeaponFire {
                                                CooldownTracker cooldowns,
                                                FireCadence cadence,
                                                io.github.butterflysmp.rpg.paper.summon.SummonService summons) {
-        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, null, summons);
+        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, null, summons, CastExecutor.FULL_FORCE);
     }
 
     /**
@@ -102,6 +102,8 @@ public final class WeaponFire {
      * @param yawOffsets one per shot; its LENGTH is also the rounds spent. Null means a single
      *                   unrotated shot spending one round -- what every other weapon does, and what
      *                   {@link #attempt} passes.
+     * @param force      the bow engine's force of the hold (the Ranger rework, T4, 2026-12-05), in (0, 1]: the
+     *                   shots' damage and launch speed are the authored values x this ({@code CastExecutor.executeFan})
      */
     public static Optional<CastResult> attemptFan(Player player, String input,
                                                   double[] yawOffsets,
@@ -109,8 +111,9 @@ public final class WeaponFire {
                                                   WeaponService weaponService,
                                                   AdapterContext adapters,
                                                   CooldownTracker cooldowns,
-                                                  FireCadence cadence) {
-        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, yawOffsets, null);
+                                                  FireCadence cadence,
+                                                  double force) {
+        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, yawOffsets, null, force);
     }
 
     private static Optional<CastResult> attempt(Player player, String input,
@@ -120,7 +123,8 @@ public final class WeaponFire {
                                                CooldownTracker cooldowns,
                                                FireCadence cadence,
                                                double[] yawOffsets,
-                                               io.github.butterflysmp.rpg.paper.summon.SummonService summons) {
+                                               io.github.butterflysmp.rpg.paper.summon.SummonService summons,
+                                               double force) {
         Optional<WeaponDefinition> held = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find);
         if (held.isEmpty()) return Optional.empty();
@@ -294,7 +298,7 @@ public final class WeaponFire {
                     // execute() calls would bill the bow five times and play the release sound five
                     // times, and no test outside CastExecutorFanTest would have noticed.
                     if (yawOffsets == null) executor.execute(toRun, pressTick);
-                    else executor.executeFan(toRun, yawOffsets, pressTick);
+                    else executor.executeFan(toRun, yawOffsets, pressTick, force);
                 });
             }
         });

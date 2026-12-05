@@ -23,6 +23,23 @@
 #
 # craft_result: crafting a vanilla bow mints this weapon, and a plain bow reaching his inventory (a craft, a mob's drop)
 # converts on arrival with its vanilla enchantments dropped and counted (ArrivalClaims, the swords' route).
+#
+# *** 2026-12-05, THE RANGER REWORK (step 2, PR C): THE PARAGRAPHS ABOVE ARE THE RECORD OF THE VANILLA-SHOT BOW. ***
+# The Bow now fires through THE BOW ENGINE, like every bow (the seat's F2 (b)): vanilla still DRAWS it, the release is
+# read and cleared (PlumeDraw), and OUR projectile flies. What moved:
+#   - The hit is the 'draw' trigger, not 'shot'. sent = 14 x score/100 x enchant + class bonus + level bonus, x FORCE,
+#     x crit, where FORCE is BowForce.force(held, draw_ticks): vanilla's own curve at held x 20 / 20, clamped at 1.
+#     So "14 x force" holds as it did (the seat's F4 (c)), and the arrow's SPEED is 3.0 x force too.
+#   - Below vanilla's 0.1 (1 or 2 ticks held) nothing fires and no round is spent, as before.
+#   - His own arrows are never taken: the release is cleared before vanilla's draw() runs. The quiver alone pays.
+#   - THE FLIGHT, READ on 26.3 (BowItem.releaseUsing: power x 3.0f; AbstractArrow: gravity 0.05d, air drag 0.99f
+#     applied before gravity): speed 3.0 and gravity 0.05 match at full force. NOT MATCHED: our flight has no drag
+#     (it flies 4.6% further than vanilla's at 10 ticks, 9.8% at 20, 20.8% at 40, executed); vanilla's inaccuracy
+#     (1.0) and the shooter's own motion are not added; vanilla's full-draw critical arrow is not ours (our crit is
+#     the crit stat); and our arrow ends at max_lifetime_ticks 120 where vanilla's flies until it lands.
+#   - KNOCKBACK: STOP, OPEN FOR BEN. Ruling K let vanilla's arrow carry its own knockback; that arrow no longer flies,
+#     so the Bow now pushes nothing. His 2026-09-13 ruling says a travelling ranged weapon authors one; no strength is
+#     authored here until he names it.
 
 id: bow
 display_name: "Bow"
@@ -31,6 +48,7 @@ rarity: common
 class: ranger
 # THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A bow's store is its Quiver.
 ranger_type: bow
+draw_ticks: 20                 # SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN: vanilla's own full draw
 material: bow
 attack_damage: 14
 quiver_size: 8
@@ -38,9 +56,13 @@ reload_ticks: 60
 ammo: arrow
 craft_result: bow
 triggers:
-  shot:
+  draw:
     cast:
-      type: vanilla
+      type: projectile
+      speed: 3.0               # READ: vanilla's bow arrow at full force (power x 3.0f)
+      gravity: 0.05            # READ: AbstractArrow.getDefaultGravity
+      max_lifetime_ticks: 120  # ours; vanilla's arrow has no flight limit (above)
+      body: arrow
     on_hit:
       - type: weapon_damage
         element: kinetic
