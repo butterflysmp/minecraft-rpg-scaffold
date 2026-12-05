@@ -237,3 +237,7 @@ gates:
 # paper-26.3 (2026-12-04, gate/paper-26.3): the first boot on Paper 26.3 build 273 and PacketEvents 2.14.0 (the seat's step 1b
 # brief and rulings), the ONE gate of the stack #436 to #443. One player online. Typed alone. See docs/gates/GATE-paper-26.3.md.
   - paper-26.3
+# ranger-rework (2026-12-05, ranger/a-type-key to ranger/h-gate): the Ranger rework step 2, the stores, the reload, the
+# crossbow standard and the two declared exceptions; every bow draw row is STOPPED (no draw driver). One player online. Typed
+# alone. See docs/gates/GATE-ranger-rework.md.
+  - ranger-rework

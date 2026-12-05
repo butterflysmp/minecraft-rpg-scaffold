@@ -25,3 +25,5 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Ranger rework) Reload a bow with only 3 arrows on you: it should load 3 and take all 3. Then with none: it should refuse and tell you.
 - (Ranger rework) Draw the Dragon's Plume and let go early: the shot is weaker and slower, and now it homes and makes the full-draw sound. Does it feel right?
 - (Ranger rework) With the pack off, the Short Bow and the Withered Shortbow should show as a purple-and-black cube; the Bow and the Dragon's Plume as plain vanilla bows.
+- (Ranger rework, the amendment #462-#466) Shoot the Bow and the Crossbow at something far off (30 blocks and more): the arrow should drop and slow like a vanilla arrow does, not fly flat and far.
+- (Ranger rework) Hover a bow: it shows "Draw Time"; hover a crossbow and open /rpg stats with it held: "Magazine Size".
