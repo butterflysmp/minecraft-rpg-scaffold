@@ -22,9 +22,12 @@ public final class BowModels {
 
     private BowModels() {}
 
-    /** The item model a weapon mints with: {@code rpg:bow/<id>} for a drawn bow, none for anything else. */
+    /** The item model a weapon mints with: {@code rpg:bow/<id>} for a drawn bow whose draw is not 20 ticks, none otherwise. */
     public static Optional<NamespacedKey> modelOf(WeaponDefinition weapon) {
         if (weapon.drawTicks() <= 0) return Optional.empty();
+        // N5 (the seat, 2026-12-05): a bow drawn in vanilla's own 20 ticks gets NO model from this stack, and keeps what it
+        // had on master (no item model: vanilla's bow). Only a bow whose draw differs needs its frames rescaled.
+        if (weapon.drawTicks() == io.github.butterflysmp.rpg.core.combat.BowForce.VANILLA_DRAW_TICKS) return Optional.empty();
         return Optional.ofNullable(NamespacedKey.fromString("rpg:bow/" + weapon.id()));
     }
 }
