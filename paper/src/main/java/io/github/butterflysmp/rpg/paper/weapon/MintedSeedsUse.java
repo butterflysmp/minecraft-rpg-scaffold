@@ -16,7 +16,8 @@ import java.util.Set;
  *       <td>main hand: {@code onRightClick} cancels the whole interaction for a weapon that binds right_click; either
  *       hand: {@code onWeaponPlace} cancels {@code BlockPlaceEvent} for any minted weapon; and
  *       {@code setUseItemInHand(DENY)} here ({@link #isMintedSeeds}), for the off hand</td></tr>
- *   <tr><td>composts (a player's click)</td><td>{@code ComposterBlock} names it ({@code bootStrap})</td>
+ *   <tr><td>composts (a player's click)</td><td>{@code ComposterBlock} names it ({@code bootStrap}); on 26.3
+ *       {@code Items} registers it {@code compostable(COMPOSTABLE_LOW)} and the composter reads the item's component</td>
  *       <td>{@code setUseInteractedBlock(DENY)} on {@code composter}: {@link #denyBlock}</td></tr>
  *   <tr><td>composts (a hopper)</td><td>{@code ComposterBlock$InputContainer}, firing {@code CompostItemEvent}, not
  *       cancellable</td><td>{@code InventoryMoveItemEvent} into a composter, cancelled ({@link #refuseMoveInto}); that it

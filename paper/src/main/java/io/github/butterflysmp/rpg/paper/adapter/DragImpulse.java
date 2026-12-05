@@ -35,7 +35,9 @@ import org.bukkit.entity.Player;
  * <b>THE ROUTE: {@code ClientboundExplodePacket}'s {@code playerKnockback}</b>, which the client ADDS:
  * {@code ClientPacketListener#handleExplosion} ends {@code playerKnockback().ifPresent(player::addDeltaMovement)}, and
  * {@code Entity#addDeltaMovement} is {@code setDeltaMovement(getDeltaMovement().add(v))} (no override in
- * {@code LocalPlayer}, {@code AbstractClientPlayer}, {@code Player} or {@code LivingEntity}). It carries no teleport id
+ * {@code LocalPlayer}, {@code AbstractClientPlayer}, {@code Player} or {@code LivingEntity}). <b>On 26.3</b> (READ, the
+ * 26.3 client, 2026-12-04) it ends {@code playerKnockback().ifPresent(player::pushFromExplosion)}, which reaches
+ * {@code push(DDD)}: still {@code setDeltaMovement(getDeltaMovement().add(…))}, with no override in those four. It carries no teleport id
  * and no confirm; the server learns of it only through his next moves, like his own walking. It is vanilla's own route
  * for pushing a player with an explosion. The packet's other effects, each READ, and what is sent for each:
  * <ul>
@@ -50,7 +52,9 @@ import org.bukkit.entity.Player;
  * </ul>
  * PacketEvents 2.13.0 writes the packet, at V_1_21_9 and later, as the server's own codec reads it (centre,
  * radius, block count, the optional knockback, particle, sound, the block-particle list: the order of
- * {@code ClientboundExplodePacket.STREAM_CODEC}'s seven fields, READ). Sent on the caller's thread, which owns the
+ * {@code ClientboundExplodePacket.STREAM_CODEC}'s seven fields, READ). <b>On 26.3 the codec has EIGHT</b>: those seven,
+ * then {@code playSound}, a boolean; PacketEvents 2.14.0 writes it after the block-particle list (READ, its
+ * {@code write}), and this constructor sets it true, as the sound always played before. Sent on the caller's thread, which owns the
  * player (the drag's origin region).
  */
 public final class DragImpulse {
