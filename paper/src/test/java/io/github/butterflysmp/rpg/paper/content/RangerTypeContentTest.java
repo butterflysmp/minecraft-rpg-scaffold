@@ -84,6 +84,23 @@ class RangerTypeContentTest {
     }
 
     @Test
+    void theArrowsThatFlyVanillasArcAuthorItsDrag() {
+        // N4 (2026-12-05): vanilla's 0.99 on the Bow, the two short bows and the Crossbow; NONE on the Plume (its reach is
+        // Ben's R11, which drag would move: STOPPED), and none on any other weapon's projectile.
+        Map<String, Double> read = new TreeMap<>();
+        for (WeaponDefinition weapon : shipped().all()) {
+            for (var t : weapon.triggers()) {
+                if (t.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Projectile p
+                        && p.drag() > 0) {
+                    read.put(weapon.id(), p.drag());
+                }
+            }
+        }
+        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99)),
+                read);
+    }
+
+    @Test
     void noWeaponThatIsNotARangerDeclaresAType() {
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.weaponClass() == WeaponClass.RANGER) continue;

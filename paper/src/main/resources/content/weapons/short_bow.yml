@@ -50,6 +50,7 @@ triggers:
       type: projectile
       speed: 3.0
       gravity: 0.05
+      drag: 0.99               # N4 (2026-12-05): READ, AbstractArrow.getAirDrag 0.99f, applied after the move and before gravity
       max_lifetime_ticks: 120
       body: arrow
     on_hit:

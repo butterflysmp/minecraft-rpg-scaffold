@@ -942,7 +942,7 @@ public final class CastExecutor {
             return;
         }
         ProjectileFlight.launch(world, caster, aim.origin(), aim.direction().scale(spec.speed()),
-                spec.gravity(), spec.maxLifetimeTicks(),
+                spec.gravity(), spec.drag(), spec.maxLifetimeTicks(),
                 // All three presentation fields, mapped straight across. The exclusion between
                 // `item` and `body` is the RECORDS' invariant at both ends, so this is a copy and
                 // not a decision -- and a Projectile that got past its own constructor cannot

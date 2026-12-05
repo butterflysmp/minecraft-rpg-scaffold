@@ -158,6 +158,31 @@ public final class ProjectileFlight {
     public static void launch(CombatWorld world, Caster caster, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker,
                               Vec3 origin, Vec3 velocity, double gravity, int maxLifetimeTicks, Look look, Seek seek,
                               java.util.function.BooleanSupplier live, Impact onImpact) {
+        launch(world, caster, attacker, origin, velocity, gravity, NO_DRAG, maxLifetimeTicks, look, seek, live, onImpact);
+    }
+
+    /**
+     * NO DRAG: the velocity is never scaled, so every projectile that authors none flies exactly as it did before drag
+     * existed (the Ranger rework's N4, 2026-12-05). Not 1.0 multiplied in: the scaling is SKIPPED.
+     */
+    public static final double NO_DRAG = 0.0;
+
+    /** A plain weapon shot with an authored drag: the bow engine's and the crossbow's (N4). */
+    public static void launch(CombatWorld world, Caster caster, Vec3 origin, Vec3 velocity, double gravity, double drag,
+                              int maxLifetimeTicks, Look look, Seek seek, Impact onImpact) {
+        launch(world, caster, io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, origin, velocity, gravity,
+                drag, maxLifetimeTicks, look, seek, () -> true, onImpact);
+    }
+
+    /**
+     * THE FLIGHT WITH DRAG (N4). {@code drag} is the per-tick velocity multiplier vanilla names its arrow's AIR DRAG (READ,
+     * javap, the 26.3 server jar: {@code AbstractArrow.getAirDrag} is {@code ldc_w 0.99f; freturn}), applied as
+     * {@code AbstractArrow.tick} applies it: the move first ({@code stepMoveAndHit}, {@code setPos} at 585-598), then
+     * {@code applyInertia(getAirDrag())} (614-617), then {@code applyGravity} (632). {@link #NO_DRAG} skips it.
+     */
+    public static void launch(CombatWorld world, Caster caster, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker,
+                              Vec3 origin, Vec3 velocity, double gravity, double drag, int maxLifetimeTicks, Look look,
+                              Seek seek, java.util.function.BooleanSupplier live, Impact onImpact) {
         // THE BODY IS SPAWNED ON THE LAUNCH FRAME, AT THE AIM ORIGIN -- which for a weapon is the
         // caster's eye, the very position step() below REFUSES to draw the trail at.
         //
@@ -206,7 +231,7 @@ public final class ProjectileFlight {
         } else {
             markerId = null;
         }
-        step(world, caster, attacker, origin, origin, velocity, gravity, maxLifetimeTicks, 0, look, seek,
+        step(world, caster, attacker, origin, origin, velocity, gravity, drag, maxLifetimeTicks, 0, look, seek,
                 markerId, live, onImpact);
     }
 
@@ -217,7 +242,7 @@ public final class ProjectileFlight {
      */
     private static void step(CombatWorld world, Caster caster,
                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker, Vec3 spawn, Vec3 position,
-                             Vec3 velocity, double gravity, int maxLifetimeTicks, int elapsed,
+                             Vec3 velocity, double gravity, double drag, int maxLifetimeTicks, int elapsed,
                              Look look, Seek seek, UUID markerId, java.util.function.BooleanSupplier live,
                              Impact onImpact) {
         // ENDED FROM OUTSIDE (F8): no trail, no trace, no impact; the body goes. See the six-argument launch's javadoc.
@@ -336,9 +361,9 @@ public final class ProjectileFlight {
         // home to the feet of the target and it doesn't look good." The order was never the fix for that;
         // the aim point is (steer, below: bodyAimPoint).
         Vec3 nextVelocity = steer(world, caster, spawn, next,
-                velocity.add(new Vec3(0, -gravity, 0)), seek);
+                (drag > NO_DRAG ? velocity.scale(drag) : velocity).add(new Vec3(0, -gravity, 0)), seek);
         world.schedule(next, 1, () ->
-                step(world, caster, attacker, spawn, next, nextVelocity, gravity, maxLifetimeTicks, nextElapsed,
+                step(world, caster, attacker, spawn, next, nextVelocity, gravity, drag, maxLifetimeTicks, nextElapsed,
                         look, seek, markerId, live, onImpact));
     }
 

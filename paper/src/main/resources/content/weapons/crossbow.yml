@@ -29,8 +29,8 @@
 #   - A magazine of 5, reloaded in 40 ticks from plain arrows by left-click (SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN).
 #   - Damage 37 at every shot, as today (vanilla's crossbow force was the constant 1, so nothing scales).
 #   - THE FLIGHT, READ on 26.3 (CrossbowItem.getShootingPower: 3.15f for an arrow; AbstractArrow: gravity 0.05d, air
-#     drag 0.99f): speed 3.15 and gravity 0.05. NOT MATCHED, as the Bow's: no drag (4.6% / 9.8% / 20.8% further at
-#     10 / 20 / 40 ticks, executed), no inaccuracy (vanilla's 1.0) or shooter motion, a 120-tick life.
+#     drag 0.99f): speed 3.15 and gravity 0.05. DRAG 0.99 since N4: vanilla's arc to 0.99f's
+#     width (DragFlightTest), as the Bow's. NOT ADDED (OPEN FOR BEN): no inaccuracy (vanilla's 1.0) or shooter motion, a 120-tick life.
 #   - KNOCKBACK 0.1, Ben, 2026-12-05: "2. sure" (the short bows' value, a starting point), as the Bow's.
 #   - ITS ENCHANT POOL GROWS: with a magazine and a reload it now has both quantities, so deft_hands and
 #     expanded_quiver can roll on it. Ruling H's "power and unbreaking only" was a consequence of having neither.
@@ -54,6 +54,7 @@ triggers:
       type: projectile
       speed: 3.15              # READ: vanilla's crossbow arrow (getShootingPower 3.15f)
       gravity: 0.05            # READ: AbstractArrow.getDefaultGravity
+      drag: 0.99               # N4 (2026-12-05): READ, AbstractArrow.getAirDrag 0.99f, applied after the move and before gravity
       max_lifetime_ticks: 120  # ours; vanilla's arrow has no flight limit
       body: arrow
     on_hit:

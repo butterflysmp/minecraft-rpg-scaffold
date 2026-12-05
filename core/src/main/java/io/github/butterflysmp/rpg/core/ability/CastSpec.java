@@ -365,7 +365,17 @@ public sealed interface CastSpec {
      */
     record Projectile(double speed, double gravity, int maxLifetimeTicks, String trail, String item,
                       Homing homing, String body, Spread spread, int fuseTicks, Pulses burst,
-                      double bodyScale, Salvo salvo) implements CastSpec {
+                      double bodyScale, Salvo salvo, double drag) implements CastSpec {
+
+        /**
+         * THE SHAPE WITHOUT {@code drag} (the Ranger rework's N4, 2026-12-05): every projectile before it, which flies with
+         * none ({@code ProjectileFlight.NO_DRAG}).
+         */
+        public Projectile(double speed, double gravity, int maxLifetimeTicks, String trail, String item, Homing homing,
+                          String body, Spread spread, int fuseTicks, Pulses burst, double bodyScale, Salvo salvo) {
+            this(speed, gravity, maxLifetimeTicks, trail, item, homing, body, spread, fuseTicks, burst, bodyScale, salvo,
+                    io.github.butterflysmp.rpg.core.combat.ProjectileFlight.NO_DRAG);
+        }
 
         /**
          * SHOTS ONE AFTER ANOTHER (Solar Flare, Ben 2026-11-28 via the seat's N1: "I want 3 fireballs one after another",
@@ -419,6 +429,11 @@ public sealed interface CastSpec {
          * whether the combination means anything, and a unit test reaches this without a server.
          */
         public Projectile {
+            // N4 (2026-12-05): drag is vanilla's per-tick velocity multiplier (its arrow's 0.99), or 0 for none. Outside
+            // that is a content bug, refused by name; written as !(in range) so NaN is refused too.
+            if (!(drag == 0.0 || (drag > 0.0 && drag <= 1.0))) {
+                throw new IllegalArgumentException("drag must be 0 (none) or in (0, 1], was " + drag);
+            }
             if (item != null && body != null) {
                 throw new IllegalArgumentException(
                         "a projectile cast declares ONE body: 'item: " + item + "' and 'body: "
@@ -554,7 +569,7 @@ public sealed interface CastSpec {
          */
         public Projectile withSpeed(double newSpeed) {
             return new Projectile(newSpeed, gravity, maxLifetimeTicks, trail, item, homing, body, spread, fuseTicks, burst,
-                    bodyScale, salvo);
+                    bodyScale, salvo, drag);
         }
     }
 
