@@ -314,6 +314,11 @@ public record WeaponDefinition(
         return ranger.map(r -> r.type().storeName()).orElse(RangerType.BOW.storeName());
     }
 
+    /** N3: this weapon's type, BOW when it declares none ({@link #storeName()}'s rule). */
+    public RangerType storeType() {
+        return ranger.map(RangerSpec::type).orElse(RangerType.BOW);
+    }
+
     /** The bow engine's trigger: a release of the bow's own draw. No click names it (T4, 2026-12-05). */
     public static final String DRAW_TRIGGER = "draw";
 

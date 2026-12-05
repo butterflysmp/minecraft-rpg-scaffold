@@ -144,6 +144,15 @@ public final class WeaponLoreLines {
      * <p>Worked: {@code (9, 9) -> "Quiver: 9/9"}; {@code (0, 9) -> "Quiver: 0/9"};
      * {@code (absent, 9) -> "Quiver: --/9"}; {@code (anything, 0) -> ""} (no quiver).
      */
+    /**
+     * N3 (Ben, 2026-12-05: "3. Draw time yes"): a bow's draw time, in seconds to one decimal, {@code "0.6s"} for 12 ticks.
+     * Empty for a weapon with no draw. The label "Draw Time" and its place are SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN.
+     */
+    public static String drawTimeLabel(int drawTicks) {
+        if (drawTicks <= 0) return "";
+        return String.format(java.util.Locale.ROOT, "%.1fs", drawTicks / 20.0);
+    }
+
     public static String quiverLine(OptionalInt loaded, int capacity) {
         return quiverLine(RangerType.BOW.storeName(), loaded, capacity);
     }
