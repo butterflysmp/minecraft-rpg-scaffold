@@ -87,7 +87,7 @@ import io.github.butterflysmp.rpg.paper.listener.RpgListeners;
 import io.github.butterflysmp.rpg.paper.menu.Menu;
 import io.github.butterflysmp.rpg.paper.packet.ExampleTelegraphListener;
 import io.github.butterflysmp.rpg.paper.packet.VanillaCritParticleListener;
-import io.github.butterflysmp.rpg.paper.packet.WeaponSwingListener;
+import io.github.butterflysmp.rpg.paper.listener.WeaponLeftClickListener;
 import io.github.butterflysmp.rpg.paper.profile.ProfileService;
 import io.github.butterflysmp.rpg.paper.scheduler.PaperScheduler;
 import io.github.butterflysmp.rpg.paper.scheduler.Scheduler;
@@ -902,7 +902,9 @@ public final class RpgPlugin extends JavaPlugin {
         getLogger().info("Catalogue: " + adapters.catalogue().get().map(c -> c.listing().size()).orElse(0)
                 + " entries listed of " + catalogueGear.size() + " gear definitions");
 
-        // The one and only registerEvents call. Keep it that way.
+        // THE registerEvents CALLS LIVE HERE AND NOWHERE ELSE: this one, and WeaponLeftClickListener's beside it. That one
+        // is a class of its own by the seat's ruling (b) on S1 (2026-12-04, the 26.3 update), which kept it out of
+        // RpgListeners. Until then this read "the one and only registerEvents call"; one registration POINT is the rule.
         //
         // HELD IN A LOCAL SINCE SLICE 10, because /menu needs the SAME RecipeCatalogue this builds.
         // A second instance would be a second lifetime cache -- see recipeCatalogue()'s javadoc.
@@ -1068,6 +1070,14 @@ public final class RpgPlugin extends JavaPlugin {
                 == io.github.butterflysmp.rpg.core.party.PartyBook.Outcome.NOT_IN_PARTY ? "none" : "left");
         selfTest.bindClearWaypoints(waypoints::clearFor);   // GATE-pylons: the restore's waypoints= field
         getServer().getPluginManager().registerEvents(listeners, this);
+        // A REAL LEFT-CLICK: the held weapon's left_click trigger, from PlayerArmSwingEvent(HAND) on the player's own
+        // thread. Registered AFTER RpgListeners, so at NORMAL it runs after onStoneSwing; the two never act on one swing
+        // (a stone carries no weapon_id and a weapon no stone key: StoneItems.mint and WeaponItems.mint are the only
+        // writers). The selftest's RELOAD drives the same method (SelfTestService.bindLeftClick).
+        WeaponLeftClickListener leftClick =
+                new WeaponLeftClickListener(adapters, weapons, weaponService, cooldowns, fireCadence, summons);
+        getServer().getPluginManager().registerEvents(leftClick, this);
+        selfTest.bindLeftClick(leftClick::swing);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE
         // before CREATE (SidebarService's READ), so this is safe on either.
         for (org.bukkit.entity.Player online : getServer().getOnlinePlayers()) {
@@ -1107,18 +1117,11 @@ public final class RpgPlugin extends JavaPlugin {
         // here -- that is only for shaded builds, and shading it would drag
         // GPL-3.0 onto this project.
         //
-        // The swing listener reads the arm-swing packet to fire a weapon's left_click
-        // trigger. It runs on Netty I/O threads and hops via PacketListenerBase before
-        // touching anything Bukkit -- the one piece of Phase 1 that must not race.
+        // The weapon's left_click is NOT read from a packet any more (WeaponLeftClickListener, registered with the
+        // Bukkit listeners above): 26.3 has no swing packet with a hand.
         PacketEvents.getAPI().getEventManager()
                 .registerListener(new ExampleTelegraphListener(scheduler));
-        WeaponSwingListener swingListener =
-                new WeaponSwingListener(adapters, weapons, weaponService, cooldowns, fireCadence, summons);
-        PacketEvents.getAPI().getEventManager()
-                .registerListener(swingListener);
-        // The selftest's RELOAD drives this same listener's left-click method (SelfTestService.bindLeftClick).
-        selfTest.bindLeftClick(swingListener::swing);
-        // And its CLEAR_STATE clears this same tracker, the one every press reads (SelfTestService.bindCooldowns).
+        // The selftest's CLEAR_STATE clears the tracker, the one every press reads (SelfTestService.bindCooldowns).
         selfTest.bindCooldowns(cooldowns);
         // Suppress vanilla's own crit particles, so a burst means OUR roll. Pure cancel on the
         // Netty thread -- no hop, no Bukkit. See the class for why a packet is justified here and

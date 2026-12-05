@@ -362,7 +362,7 @@ triggers:
       # THE SILENCE IS REAL, AND IT WAS CHECKED HERE RATHER THAN ASSUMED HARMLESS.
       # RpgListeners:529 returns early for a basic attack, so this weapon will NEVER print
       # "On cooldown for ...". For a weapon fired by HOLDING a button that is correct behaviour
-      # rather than a loss: chatting once per gated press is the spam WeaponSwingListener.onSwing
+      # rather than a loss: chatting once per gated press is the spam WeaponLeftClickListener.onSwing
       # already refuses to produce.
       #
       # AND THE REFUSALS THAT MATTER SURVIVE IT, WHICH IS THE PART THAT HAD TO BE VERIFIED.

@@ -91,9 +91,9 @@ public record Scenario(String gate, String row, List<Step> steps) {
         /** GATE-armor-sets (2026-11-25): log each worn slot, {@code ARMOR slot=<HEAD|CHEST|LEGS|FEET> item=<id> damage=<d> max=<m> broken=<b>}. */
         PROBE_ARMOR,
         /**
-         * One LEFT-CLICK as the shipped left-click handler takes it: {@code WeaponSwingListener.swing}, the same method the
-         * {@code ANIMATION} packet hops to, on the player's own thread. So a quiver weapon RELOADS (or refuses, with its
-         * notice) on the shipped path. It SKIPS the packet, its main-hand check and the arm-swing animation (an AUTO
+         * One LEFT-CLICK as the shipped left-click handler takes it: {@code WeaponLeftClickListener.swing}, the same method
+         * its {@code PlayerArmSwingEvent(HAND)} handler calls, on the player's own thread. So a quiver weapon RELOADS (or
+         * refuses, with its notice) on the shipped path. It SKIPS the event, its main-hand check and the arm-swing animation (an AUTO
          * reading of the server, never the client). Logged {@code DRIVE reload}. Added 2026-11-22 (the Breacher's brief,
          * PR 2): a reload was only Ben's input before (GATE-deft-hands.md DH2, DH4).
          */
