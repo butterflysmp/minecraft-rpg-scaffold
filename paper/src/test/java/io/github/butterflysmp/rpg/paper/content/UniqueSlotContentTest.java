@@ -55,7 +55,7 @@ class UniqueSlotContentTest {
             "chainmail_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_axe=unbreaking", "copper_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_hoe=unbreaking", "copper_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "copper_pickaxe=unbreaking", "copper_shovel=unbreaking", "copper_sword=sharpness,unbreaking",
-            "crossbow=power,unbreaking",
+            "crossbow=deft_hands,expanded_quiver,power,unbreaking",   // 2026-12-05: the Ranger rework, PR F, a magazine and a reload
             "crystal_shard_staff=attunement,unbreaking",
             "cursed_emerald=attunement,unbreaking",
             "diamond_axe=unbreaking", "diamond_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",

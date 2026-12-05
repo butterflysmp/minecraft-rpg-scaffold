@@ -163,6 +163,37 @@ class RangerTypeTest {
         assertTrue(bowWith("draw", RangerSpec.bow(20, true)).chargeFan());
     }
 
+    private static WeaponDefinition crossbowWith(String input, int cooldown, int quiver, RangerSpec spec, ResourceCost cost) {
+        List<TriggerBinding> triggers = List.of(new TriggerBinding(input, new AbilityDefinition("w/" + input, "Fire",
+                "kinetic", cooldown, cost, null, List.of(), List.of())));
+        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "crossbow", 0.0, 0.0, 0.0,
+                quiver, quiver > 0 ? 60 : 0, triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0,
+                Optional.of(spec));
+    }
+
+    @Test
+    void aCrossbowFiresOnePerRightClickWithAnInterval() {
+        // T1/T7, PR F. The control: right_click at 20 with a magazine of 5 loads.
+        crossbowWith("right_click", 20, 5, CROSSBOW, null);
+        String noClick = assertThrows(IllegalArgumentException.class,
+                () -> crossbowWith("left_click", 20, 0, CROSSBOW, null)).getMessage();
+        assertTrue(noClick.contains("is a crossbow and binds no right_click"), noClick);
+        String noInterval = assertThrows(IllegalArgumentException.class,
+                () -> crossbowWith("right_click", 0, 5, CROSSBOW, null)).getMessage();
+        assertTrue(noInterval.contains("its right_click declares no cooldown_ticks"), noInterval);
+    }
+
+    @Test
+    void aCrossbowCarriesAMagazineUnlessItIsSoulFed() {
+        String noStore = assertThrows(IllegalArgumentException.class,
+                () -> crossbowWith("right_click", 20, 0, CROSSBOW, null)).getMessage();
+        assertTrue(noStore.contains("is a crossbow with no quiver_size and does not declare ranger_exception soul_fed"),
+                noStore);
+        // The declared exception is what lets it have none (the Revenant Repeater's shape).
+        crossbowWith("right_click", 16, 0, RangerSpec.of(RangerType.CROSSBOW, RangerException.SOUL_FED),
+                new ResourceCost("souls", 1));
+    }
+
     @Test
     void theTokensParse() {
         assertEquals(RangerType.BOW, RangerType.fromName(" Bow "));

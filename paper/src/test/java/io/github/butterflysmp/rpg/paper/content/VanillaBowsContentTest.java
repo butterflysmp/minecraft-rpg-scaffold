@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,15 +46,6 @@ class VanillaBowsContentTest {
 
     private static WeaponRegistry weapons() {
         return new WeaponLoader(quiet()).loadAll(dir("weapons"));
-    }
-
-    private static void assertVanillaShot(WeaponDefinition w) {
-        var shot = w.vanillaShotTrigger().orElseThrow(() -> new AssertionError(w.id() + " binds no shot"));
-        assertTrue(shot.cast() instanceof CastSpec.Vanilla, w.id() + ": cast type vanilla");
-        assertEquals(List.of(new EffectSpec.WeaponDamage("kinetic")), shot.onHit(), w.id() + ": one kinetic weapon hit");
-        assertTrue(w.trigger("right_click").isEmpty(), w.id() + ": binds no right_click of ours (Ben)");
-        assertTrue(w.trigger("draw").isEmpty(), w.id() + ": the Plume's draw is not its");
-        assertEquals(1, w.triggers().size(), w.id() + ": the shot is its only trigger");
     }
 
     @Test
@@ -85,10 +77,21 @@ class VanillaBowsContentTest {
         assertEquals("kinetic", crossbow.element());
         assertEquals("crossbow", crossbow.material());
         assertEquals(37.0, crossbow.attackDamage(), 0.0);      // Ben: "crossbow at 37"
-        assertFalse(crossbow.hasQuiver(), "Ben: not the crossbow's quiver");
-        assertFalse(crossbow.hasReload(), "Ben: 'The vanilla reload time'; vanilla's 25-tick charge, none of ours");
         assertEquals(Optional.of("crossbow"), crossbow.craftResult());
-        assertVanillaShot(crossbow);
+        // THE CROSSBOW STANDARD (the Ranger rework, PR F, 2026-12-05; the seat's T7 and F8 (a)): a magazine weapon, one
+        // shot per right-click. Until then it had no quiver ("Ben: not the crossbow's quiver") and vanilla's 25-tick
+        // charge, through 'shot'; that is the record in crossbow.yml's header. Ben's 37 stands.
+        assertTrue(crossbow.vanillaShotTrigger().isEmpty(), "the Crossbow binds no shot");
+        assertEquals(5, crossbow.quiverSize(), "SEAT PLACEHOLDER 2026-12-05: a magazine of 5");
+        assertEquals(40, crossbow.reloadTicks(), "SEAT PLACEHOLDER 2026-12-05");
+        assertEquals("Magazine", crossbow.storeName());
+        var shot = crossbow.trigger("right_click").orElseThrow().ability();
+        assertEquals(20, shot.cooldownTicks(), "the fire interval, SEAT PLACEHOLDER 2026-12-05");
+        var cast = assertInstanceOf(CastSpec.Projectile.class, shot.cast(), "our projectile");
+        assertEquals(3.15, cast.speed(), 0.0, "READ: vanilla's crossbow arrow, getShootingPower 3.15f");
+        assertEquals(0.05, cast.gravity(), 0.0, "READ: AbstractArrow.getDefaultGravity");
+        assertEquals("arrow", cast.body());
+        assertEquals(List.of(new EffectSpec.WeaponDamage("kinetic")), shot.onHit(), "one kinetic weapon hit, 37");
     }
 
     /** Both claims hold across ALL shipped gear, and both materials convert on arrival (the swords' route). */
@@ -120,6 +123,8 @@ class VanillaBowsContentTest {
         RollPools roll = RollPools.load();
         assertEquals(List.of("deft_hands", "expanded_quiver", "power", "unbreaking"),
                 roll.after(roll.weapons().find("bow").orElseThrow()));
-        assertEquals(List.of("power", "unbreaking"), roll.after(roll.weapons().find("crossbow").orElseThrow()));
+        assertEquals(List.of("deft_hands", "expanded_quiver", "power", "unbreaking"),
+                roll.after(roll.weapons().find("crossbow").orElseThrow()),
+                "PR F (2026-12-05): a magazine and a reload give it both quantities; it held only power and unbreaking until then");
     }
 }

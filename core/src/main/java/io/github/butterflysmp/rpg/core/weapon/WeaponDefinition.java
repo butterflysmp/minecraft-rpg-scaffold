@@ -266,6 +266,23 @@ public record WeaponDefinition(
                         + " declares no draw_ticks, so its release could not be priced");
             }
         }
+        if (spec.type() == RangerType.CROSSBOW) {
+            // T1 AND T7, landed with PR F once all six crossbows meet it (2026-12-05): one right-click, one shot, then the
+            // fire interval; and a store, unless the weapon declares that it is soul-fed.
+            Optional<TriggerBinding> shot = triggers.stream().filter(t -> t.input().equals("right_click")).findFirst();
+            if (shot.isEmpty()) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a crossbow and binds no right_click; a"
+                        + " crossbow fires one shot per right-click");
+            }
+            if (shot.get().ability().cooldownTicks() <= 0) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a crossbow and its right_click declares no"
+                        + " cooldown_ticks; a crossbow's shot has a fire interval");
+            }
+            if (quiverSize <= NO_QUIVER && !spec.declares(RangerException.SOUL_FED)) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a crossbow with no quiver_size and does not"
+                        + " declare ranger_exception soul_fed; a crossbow carries a magazine");
+            }
+        }
         if (spec.declares(RangerException.SOUL_FED)) {
             if (quiverSize > NO_QUIVER) {
                 throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception soul_fed and a"
