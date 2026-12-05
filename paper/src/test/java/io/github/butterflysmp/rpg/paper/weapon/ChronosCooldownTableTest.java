@@ -121,7 +121,7 @@ class ChronosCooldownTableTest {
             "breacher/right_click base=20 I=18 II=16 III=14 floor=0",
             "broken_bottle/left_click base=0 I=0 II=0 III=0 floor=0",
             "copper_sword/left_click base=0 I=0 II=0 III=0 floor=0",
-            "crossbow/shot base=0 I=0 II=0 III=0 floor=0",
+            "crossbow/right_click base=20 I=18 II=16 III=14 floor=0",   // the crossbow standard, 2026-12-05 (was crossbow/shot)
             "crystal_shard_staff/right_click base=16 I=14 II=13 III=11 floor=0",
             "cursed_emerald/right_click base=30 I=27 II=24 III=24 floor=24",
             "diamond_sword/left_click base=0 I=0 II=0 III=0 floor=0",

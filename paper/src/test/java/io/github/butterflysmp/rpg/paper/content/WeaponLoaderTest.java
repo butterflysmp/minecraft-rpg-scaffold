@@ -408,6 +408,8 @@ class WeaponLoaderTest {
                 class: ranger
                 ranger_type: crossbow
                 material: crossbow
+                quiver_size: 5
+                reload_ticks: 40
                 attack_damage: 6
                 triggers:
                   right_click:
