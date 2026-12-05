@@ -65,7 +65,8 @@ class RangerTypeContentTest {
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.drawTicks() > 0) read.put(weapon.id(), weapon.drawTicks() + (weapon.chargeFan() ? " fan" : ""));
         }
-        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan")), read);
+        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan", "short_bow", "12", "withered_shortbow", "16")),
+                read, "every bow draws, at its own N (PR D adds the short bows: F6)");
         WeaponDefinition plume = shipped().find("dragons_plume").orElseThrow();
         assertEquals(java.util.List.of("draw"), plume.triggers().stream().map(t -> t.input()).toList(),
                 "the tap bands are gone (F5): the Plume's one binding is its draw");

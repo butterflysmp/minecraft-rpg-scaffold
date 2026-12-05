@@ -138,10 +138,10 @@ class ChronosCooldownTableTest {
             "mini_golem_seeds/left_click base=0 I=0 II=0 III=0 floor=0",
             "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "revenant_repeater/right_click base=16 I=14 II=13 III=11 floor=0",   // 2026-11-29
-            "short_bow/right_click base=12 I=11 II=10 III=8 floor=0",
+            "short_bow/draw base=0 I=0 II=0 III=0 floor=0",   // a draw bow, 2026-12-05
             "soul_knife/left_click base=0 I=0 II=0 III=0 floor=0",
             "stone_sword/left_click base=0 I=0 II=0 III=0 floor=0",
-            "withered_shortbow/right_click base=16 I=14 II=13 III=11 floor=0",
+            "withered_shortbow/draw base=0 I=0 II=0 III=0 floor=0",   // a draw bow, 2026-12-05
             "wooden_sword/left_click base=0 I=0 II=0 III=0 floor=0"
     );
 }

@@ -35,13 +35,16 @@ rarity: uncommon
 class: ranger
 # THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A bow's store is its Quiver.
 ranger_type: bow
+# THE RANGER REWORK, F6 (the seat, 2026-12-05; Ben: the short bows become real draw bows, "Yes"): a draw bow
+# through the bow engine. Its instant right-click and its cooldown_ticks GO; its speed, gravity and knockback carry over
+# as stats, x the force of the draw. draw_ticks is SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN.
+draw_ticks: 16
 material: bow
 attack_damage: 16
 quiver_size: 8
 reload_ticks: 60
 triggers:
-  right_click:
-    cooldown_ticks: 16
+  draw:
     cast:
       type: projectile
       speed: 3.0

@@ -249,13 +249,21 @@ public record WeaponDefinition(
             // T4 (2026-12-05): the draw and its length come together. A draw with no length could not be priced; a length
             // with no draw is a number nothing reads.
             boolean draws = bindsInput(triggers, DRAW_TRIGGER);
-            if (draws && spec.drawTicks() <= 0) {
+            // T1, landed with PR D once all four bows meet it (2026-12-05): a bow fires on its DRAW, through the bow
+            // engine, and has no right_click of its own (a right_click cancels vanilla's use, so the bow would never draw).
+            if (!draws) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and binds no '" + DRAW_TRIGGER
+                        + "' trigger; a bow fires on its draw");
+            }
+            if (bindsInput(triggers, "right_click")) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and binds a right_click trigger; a bow's"
+                        + " right-click is its draw");
+            }
+            // (A "draw_ticks with no draw" refusal stood here in PR C; the refusal above makes it unreachable, since only a
+            // bow may author draw_ticks (RangerSpec), so it was removed with PR D.)
+            if (spec.drawTicks() <= 0) {
                 throw new IllegalArgumentException("weapon '" + id + "' binds the '" + DRAW_TRIGGER + "' trigger but"
                         + " declares no draw_ticks, so its release could not be priced");
-            }
-            if (!draws && spec.drawTicks() > 0) {
-                throw new IllegalArgumentException("weapon '" + id + "' declares draw_ticks but binds no '" + DRAW_TRIGGER
-                        + "' trigger, so nothing reads it");
             }
         }
         if (spec.declares(RangerException.SOUL_FED)) {

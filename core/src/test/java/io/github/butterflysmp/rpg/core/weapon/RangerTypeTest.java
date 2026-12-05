@@ -24,10 +24,17 @@ class RangerTypeTest {
                 cost, null, List.of(), List.of())));
     }
 
+    /** A bow fires on its draw (T1, PR D); every other type here on a right_click. */
+    private static List<TriggerBinding> triggersFor(ResourceCost cost, RangerSpec spec) {
+        if (spec == null || spec.type() != RangerType.BOW) return rightClick(cost);
+        return List.of(new TriggerBinding("draw", new AbilityDefinition("w/draw", "Draw", "kinetic", 0,
+                cost, null, List.of(), List.of())));
+    }
+
     private static WeaponDefinition weapon(WeaponClass weaponClass, String material, int quiver, String ammo,
                                            ResourceCost cost, RangerSpec spec) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, weaponClass, material, 0.0, 0.0, 0.0,
-                quiver, quiver > 0 ? 60 : 0, rightClick(cost), List.of(), Optional.empty(), false, ammo, 0.0, 0.0,
+                quiver, quiver > 0 ? 60 : 0, triggersFor(cost, spec), List.of(), Optional.empty(), false, ammo, 0.0, 0.0,
                 Optional.ofNullable(spec));
     }
 
@@ -37,7 +44,7 @@ class RangerTypeTest {
                 () -> weapon(weaponClass, material, quiver, ammo, cost, spec)).getMessage();
     }
 
-    private static final RangerSpec BOW = RangerSpec.of(RangerType.BOW);
+    private static final RangerSpec BOW = RangerSpec.bow(20, false);
     private static final RangerSpec CROSSBOW = RangerSpec.of(RangerType.CROSSBOW);
 
     @Test
@@ -129,7 +136,20 @@ class RangerTypeTest {
         assertTrue(noLength.contains("binds the 'draw' trigger but declares no draw_ticks"), noLength);
         String noDraw = assertThrows(IllegalArgumentException.class,
                 () -> bowWith("right_click", RangerSpec.bow(12, false))).getMessage();
-        assertTrue(noDraw.contains("declares draw_ticks but binds no 'draw' trigger"), noDraw);
+        assertTrue(noDraw.contains("is a bow and binds no 'draw' trigger; a bow fires on its draw"), noDraw);
+    }
+
+    @Test
+    void aBowHasNoRightClickOfItsOwn() {
+        // T1, PR D: the draw AND a right_click. The control is bowWith("draw", ...) above, which loads.
+        List<TriggerBinding> both = List.of(
+                new TriggerBinding("draw", new AbilityDefinition("w/draw", "Draw", "kinetic", 0, null, null, List.of(), List.of())),
+                new TriggerBinding("right_click", new AbilityDefinition("w/right_click", "Fire", "kinetic", 12, null, null,
+                        List.of(), List.of())));
+        String m = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("w", "W", "kinetic",
+                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 8, 60, both, List.of(), Optional.empty(), false,
+                null, 0.0, 0.0, Optional.of(RangerSpec.bow(12, false)))).getMessage();
+        assertTrue(m.contains("is a bow and binds a right_click trigger; a bow's right-click is its draw"), m);
     }
 
     @Test

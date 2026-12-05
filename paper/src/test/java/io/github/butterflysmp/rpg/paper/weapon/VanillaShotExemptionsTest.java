@@ -17,6 +17,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,7 +70,9 @@ class VanillaShotExemptionsTest {
         for (String id : SEVEN) {
             WeaponDefinition w = weapons.find(id).orElseThrow();
             assertEquals(baseDrawManaged(w), PlumeDraw.drawManaged(w), id + ": the draw gate moved");
-            assertEquals(id.equals("dragons_plume"), PlumeDraw.drawManaged(w), id);
+            // The Ranger rework, PR D (2026-12-05): the gate now takes every BOW of the seven (each binds its draw), and no
+            // crossbow. Until then it took the Plume alone.
+            assertEquals(Set.of("short_bow", "withered_shortbow", "dragons_plume").contains(id), PlumeDraw.drawManaged(w), id);
         }
     }
 
