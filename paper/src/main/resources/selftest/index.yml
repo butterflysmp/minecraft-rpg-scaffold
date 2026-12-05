@@ -234,3 +234,6 @@ gates:
 # wither-rot (2026-12-03, gate/wither-rot): the Wither Rot set and its strike (the seat's brief of 2026-12-03), the ONE gate
 # of the stack #428/#429. One player online. Typed alone. See docs/gates/GATE-wither-rot.md.
   - wither-rot
+# paper-26.3 (2026-12-04, gate/paper-26.3): the first boot on Paper 26.3 build 273 and PacketEvents 2.14.0 (the seat's step 1b
+# brief and rulings), the ONE gate of the stack #436 to #443. One player online. Typed alone. See docs/gates/GATE-paper-26.3.md.
+  - paper-26.3
