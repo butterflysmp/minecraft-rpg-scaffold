@@ -3028,8 +3028,10 @@ public final class RpgListeners implements Listener {
         WitherPotion.forgetAndStrip(adapters.wither(), event.getPlayer());   // their wither, and its potion
         // S5 (2026-11-28): his souls into his cached profile BEFORE the pool is cleared and the profile saved below.
         healthSystem.souls().ifPresent(s -> s.onQuit(playerId));
-        resources.clear(playerId);
+        // M6 (2026-12-05): the profile's save captures his LIVE MANA from the pool, so the pool is cleared AFTER it. Cleared
+        // first, his pool reads FULL (an absent entry is full) and every quit would save full mana.
         profiles.onQuit(playerId);
+        resources.clear(playerId);
         // Drop the cached vault. DELIBERATELY DOES NOT SAVE -- write-through already put every page
         // on disk, and a save here would mask a broken write-through by making an ordinary quit look
         // correct on a build whose per-mutation write did nothing. See VaultService.onQuit.

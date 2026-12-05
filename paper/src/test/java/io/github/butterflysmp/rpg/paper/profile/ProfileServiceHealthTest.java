@@ -192,4 +192,43 @@ class ProfileServiceHealthTest {
         UUID stranger = UUID.fromString("00000000-0000-0000-0000-0000000000d6");
         assertEquals(false, service.setSavedHealth(stranger, OptionalDouble.of(10.0)));
     }
+
+    /** M6 (2026-12-05): {@code setSavedMana} is {@code setSavedHealth}'s twin, CACHE ONLY; 0 is a value, empty is none. */
+    @Test
+    void setSavedManaIsCacheOnly() {
+        service.bindLiveFields(id -> UnaryOperator.identity());
+        int before = repo.saves.get();
+        assertTrue(service.setSavedMana(him, OptionalDouble.of(0.0)));
+        assertEquals(before, repo.saves.get(), "no write");
+        assertEquals(OptionalDouble.of(0.0), service.profile(him).orElseThrow().savedMana());
+        assertTrue(service.setSavedMana(him, OptionalDouble.empty()));
+        assertEquals(OptionalDouble.empty(), service.profile(him).orElseThrow().savedMana());
+        service.setSavedMana(him, OptionalDouble.of(23.0));
+        service.onQuit(him);
+        assertEquals(OptionalDouble.of(23.0), repo.saved.get(him).savedMana());
+        assertEquals(false, service.setSavedMana(UUID.fromString("00000000-0000-0000-0000-0000000000d6"),
+                OptionalDouble.of(10.0)), "an unloaded profile");
+    }
+
+    /**
+     * RULING d: {@code PROFILE LOADED} is NOT extended with mana. GATE-login-health (frozen) binds it whole, so a file
+     * holding a {@code mana} key writes the same line it did before.
+     */
+    @Test
+    void theLoadLineIsUnchangedByAManaKey() {
+        List<String> seen = new java.util.ArrayList<>();
+        Logger logger = Logger.getLogger("ProfileServiceManaLoadLine");
+        logger.setUseParentHandlers(false);
+        logger.setLevel(Level.ALL);
+        logger.addHandler(new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord r) { seen.add(r.getMessage()); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        });
+        ProfileService s = new ProfileService(repo, logger, () -> 1L);
+        UUID a = UUID.fromString("00000000-0000-0000-0000-0000000000da");
+        repo.saved.put(a, PlayerProfile.fresh(a).withSavedMana(60.0));
+        s.onJoin(a);
+        assertEquals(List.of("PROFILE LOADED player=" + a + " health=none"), seen);
+    }
 }
