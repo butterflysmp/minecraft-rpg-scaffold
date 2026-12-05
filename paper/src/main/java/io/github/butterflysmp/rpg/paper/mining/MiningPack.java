@@ -80,10 +80,8 @@ public final class MiningPack {
             "assets/rpg/textures/item/waypoint/pylon_face.png.mcmeta",
             "assets/rpg/textures/item/waypoint/rift_face.png",
             "assets/rpg/textures/item/waypoint/rift_face.png.mcmeta",
-            // THE BOW ENGINE'S PULL FRAMES (the Ranger rework, T6, 2026-12-05): vanilla's bow.json per bow, use_duration
+            // THE BOW ENGINE'S PULL FRAMES (the Ranger rework, T6 and N5, 2026-12-05): vanilla's bow.json for a bow whose draw is NOT 20, use_duration
             // scaled 1/draw_ticks (BowModels; BowModelsTest binds each scale to its bow's N).
-            "assets/rpg/items/bow/bow.json",
-            "assets/rpg/items/bow/dragons_plume.json",
             "assets/rpg/items/bow/short_bow.json",
             "assets/rpg/items/bow/withered_shortbow.json");
 

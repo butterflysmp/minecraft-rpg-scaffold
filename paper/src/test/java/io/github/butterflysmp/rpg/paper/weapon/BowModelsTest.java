@@ -43,8 +43,11 @@ class BowModelsTest {
     void everyDrawnBowsModelScalesItsPullToItsOwnDraw() throws IOException {
         Map<String, Integer> checked = new TreeMap<>();
         for (WeaponDefinition weapon : shipped().all()) {
-            if (weapon.drawTicks() <= 0) {
-                assertTrue(BowModels.modelOf(weapon).isEmpty(), weapon.id() + " is not a drawn bow and wears no model");
+            // N5 (2026-12-05): no draw, or vanilla's own 20, means NO model from this stack, and no pack file.
+            if (weapon.drawTicks() <= 0 || weapon.drawTicks() == 20) {
+                assertTrue(BowModels.modelOf(weapon).isEmpty(), weapon.id() + " wears no model of this stack");
+                assertFalse(Files.exists(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/" + weapon.id()
+                        + ".json")), weapon.id() + ": no pack model");
                 continue;
             }
             var key = BowModels.modelOf(weapon).orElseThrow();
@@ -56,8 +59,8 @@ class BowModelsTest {
                     weapon.id() + ": scale " + scale + " x draw_ticks " + weapon.drawTicks() + " must be 1");
             checked.put(weapon.id(), weapon.drawTicks());
         }
-        assertEquals(Map.of("bow", 20, "dragons_plume", 20, "short_bow", 12, "withered_shortbow", 16), checked,
-                "the four bows, each checked (the loop is not empty)");
+        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16), checked,
+                "the two bows whose draw is not 20, each checked (the loop is not empty)");
     }
 
     /** The mint wears it. Read from SOURCE (mint needs a live ItemMeta): UNGUARDABLE, NOT UNGUARDED, beyond this line. */
@@ -72,9 +75,8 @@ class BowModelsTest {
     @Test
     void theModelIsVanillasBowJsonButForItsScale() throws IOException {
         // READ, the 26.3 client jar: assets/minecraft/items/bow.json, scale 0.05, thresholds 0.65 and 0.9.
-        String bow = Files.readString(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/bow.json"));
+        String bow = Files.readString(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/withered_shortbow.json"));
         String shortBow = Files.readString(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/short_bow.json"));
-        assertTrue(bow.contains("\"scale\": 0.05"), "the 20-tick bow is vanilla's own scale");
         assertEquals(bow.replaceAll("\"scale\": [0-9.]+", "S"), shortBow.replaceAll("\"scale\": [0-9.]+", "S"),
                 "the models differ by their scale and nothing else");
         for (String frame : new String[]{"minecraft:item/bow_pulling_0", "minecraft:item/bow_pulling_1",
