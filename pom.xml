@@ -32,13 +32,19 @@
          without first confirming PacketEvents supports that MC drop.
          See CLAUDE.md > "Upgrade procedure".
 
-         26.1.2 is the current stable line. 26.2 builds exist but are
-         still published with the -alpha suffix (e.g. 26.2.build.53-alpha).
-         Move to 26.2 once Paper marks builds -stable and you have a
-         reason to.
+         READ 2026-12-04 (chore/paper-26.3):
+         - Paper: build 273 is the newest 26.3 build, channel "STABLE"
+           as printed by Paper's download API:
+             curl https://fill.papermc.io/v3/projects/paper/versions/26.3/builds
+           (26.3 has been STABLE since build 175.) The Maven artifact
+           26.3.build.273-stable is listed in the papermc repo's
+           paper-api maven-metadata.xml.
+         - PacketEvents: 2.14.0 is the newest release on Modrinth and
+           in the codemc maven-metadata.xml; its Modrinth game_versions
+           include 26.3, and its changelog opens "Add support for 26.3".
          ========================================================== -->
-    <paper.version>26.1.2.build.74-stable</paper.version>
-    <packetevents.version>2.13.0</packetevents.version>
+    <paper.version>26.3.build.273-stable</paper.version>
+    <packetevents.version>2.14.0</packetevents.version>
     <junit.version>5.11.4</junit.version>
     <gson.version>2.11.0</gson.version>
   </properties>

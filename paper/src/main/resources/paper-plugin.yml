@@ -9,6 +9,13 @@ authors: [ CreaperCrusher ]
 #
 # Confirmed loading: Paper 26.1.2 build 74. Not assumed -- the plugin enabled and
 # logged its content counts. Any other drop is untested.
+#
+# 26.3 (build 273), READ by javap 2026-12-04, not booted: PaperPluginMeta.MINIMUM is
+# "1.19", and CraftMagicNumbers.checkSupported refuses only an api-version newer than
+# the server's. '26.1' is accepted, so it is unchanged. The server's below-26.2 Commodore
+# rewrite (Slime -> AbstractCubeMob) does not reach a paper-plugin.yml plugin: its
+# ClassloaderBytecodeModifier service is PaperClassloaderBytecodeModifier, which returns
+# the class bytes unchanged.
 api-version: '26.1'
 
 dependencies:
