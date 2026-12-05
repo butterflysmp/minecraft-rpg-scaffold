@@ -201,6 +201,9 @@ public final class WeaponItems {
             // INVERTS BOTH HALVES: absence renders a NUMBER, and a fresh mint has no second pass.
             QuiverItems.stampAtMint(meta, weapon, keys);
 
+            // T6 (the Ranger rework, 2026-12-05): a drawn bow wears its own pull frames (BowModels).
+            BowModels.modelOf(weapon).ifPresent(meta::setItemModel);
+
             // Derived stats + authored flavour, plus any enchant block the item's own state calls
             // for. Purely additive; the block above is untouched.
             applyLore(meta, weapon, adapters);
