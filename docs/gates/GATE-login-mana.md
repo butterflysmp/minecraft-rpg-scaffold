@@ -274,3 +274,128 @@ R0d, R0j and R0k are this gate's own.)*
   - a max that fell and rose again inside one window reads its clamp as a spend;
   - a spend that takes him below a max which then falls is carried short by up to the fall.
   - Both need a gear change inside the window (5 ticks when his stores load fast).
+
+**Status, appended 2026-12-05: BOOTED on `47d74b43`, one join and Ben's `/stop`. R0 AS PREDICTED; LM1 AS PREDICTED, every
+clause (clause 7 read at the cap: see its reading). His profile put back (step 12). For the seat's ruling.**
+
+## THE BOOT OF `47d74b43`, 2026-12-05 (dated readings; appended; nothing above is edited)
+
+**The seat's boot approval of `47d74b43f9b6` (2026-12-05), with its rulings: choice 3 on the STOPPED clause; step 12's
+`health` key LEFT; step 3's JVM ruling. Ben's own "ready", then "ok" to the boot.** The readings are CC's, from
+`run/logs/latest.log` and the files named; the seat verifies them from origin.
+
+### THE CHECKLIST, TICKED
+
+1. The seat's boot approval (choice 3 ruled) and Ben's "ready", both in this context.
+2. Heads, `git ls-remote --heads origin`: master `5d6009ea486c`, #446 `858b4b2e7977`, #447 `f5fe5fc7c48a`, #448
+   `c88b924f494a`, #449 `fbeca61dfc36`, #450 `47d74b43f9b6`: each EQUAL to the seat's. CI by the head commit (`gh run list
+   --commit`): master's `push` success; a `push` and a `pull_request` run on each of the five, `completed success` (#449's
+   `pull_request` run on its second attempt: the first died fetching Maven before any test, re-run once before the
+   approval). `git status --porcelain` printed nothing; `git rev-parse HEAD` = `47d74b43f9b6b84776eff7c0525e88dec48486de`.
+2a. `./scripts/check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed
+   text fixture still flagged; the sweep is not blind`; `swept 2319 files … 57 LF, 2262 CRLF, 0 MIXED`; **`CLEAN -- no
+   file in the sweep is mixed.`**
+3. `java.exe` (every process by its command line, `Win32_Process`): **count 0**. No importer to set apart.
+4. Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-05-pre-login-mana` (a new folder), TAKEN FIRST: `run\world`
+   **194 files, 207,177,335 bytes, both sides**; `run\plugins\Rpg` **243 files, 1,173,783 bytes, both sides** (robocopy
+   exit 1 each: files copied, a success code).
+   - His profile, read from the backup: 354 bytes, `d4645605017e35c2…`: mage, fire, `lifetimeXp 712641`, `souls 0`, **no
+     `health` key, no `mana` key**.
+   - Accessories `entries: []`; build cells `ranger`/`fire` and `melee`/`fire` only.
+   - His `.dat` (6765 bytes, `17a0a22dcfa4f4bd…`), read by the 26.3 server jar's `NbtIo` from a scratchpad copy:
+     `equipment=null`, `playerGameType=0`, `foodSaturationLevel=0.0f`; **`SelectedItemSlot=3`, READ from the file**
+     (slot 3 empty).
+   - **As predicted.**
+   - `run\logs\latest.log` copied to the scratchpad: its first line `[08:46:08] … [bootstrap] Running Java 26 …`, and
+     `[08:46:13] … [Rpg] Build: c2b9bbe2`.
+5. M re-executed by `GATE-login-mana-numbers.java` on the backup's copy (the jars built from code EQUAL to this head's:
+   `git diff --stat c88b924f HEAD -- core storage` empty): `MAX_HEALTH={level=250.0} MAX_MANA={} MANA_REGEN={}`,
+   **`registered=100.0 M_mana=100.0 base=100.0 M_health=350.0 rate/tick=0.05`**: EQUAL.
+6. THE STAGE: `"mana": 60.0` after `"souls": 0`; marker 1; `diff` against the backup: that line and its comma only; 370
+   bytes `ba87402770e8cd8c…`; read back: **`savedMana=OptionalDouble[60.0]`**.
+7. Difficulty `normal` (`level.dat`'s `difficulty_settings`); the overworld's `weather.dat` `raining 0b`, `thundering 0b`,
+   `clear_weather_time 18702`; config line 12 `dev-pack-on-join: true`; no `run\rpgfight`; `world\dimensions\rpgfight`
+   present and empty.
+8. "BOOTING NOW", in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot ran on Ben's next
+   message ("ok").
+9. Start mark (the feed file) **11:08:42.55**; boot as `tail -n +1 -f <feed> | ./scripts/dev-server.sh --refresh-content`.
+   **Deployed jar 11:10:11.85, NEWER than the mark; `latest.log` first line `[11:10:13]`, after the jar**; `Done (8.199s)`
+   at 11:10:20.
+10. R0 read with **0** `joined the game` lines; **"R0 PASSED" sent in its own message before he logged in** (by 11:10:48).
+    **His join: 11:30:11.** LM1's join clauses read; **"I have the reading. Ben, you may type /stop now." sent in one
+    message.**
+11. His `/stop` at 11:31:05 (see dated note B for a `/STOP` before it); `Stopping server`, `Saving players`, `left the
+    game`, `All RegionFile I/O tasks to complete`, through `Awaiting termination of I/O pool`; `java.exe` count **0**.
+    Step 9a: no `tail` of CC's own was started; **`1` live (the feeder), killed, `0` after.**
+12. **His profile file read after the stop: `"health": 350.0`, `"mana": 100.0`** (390 bytes `13abab866a11f8a4…`). **The
+    `mana` key REMOVED** (a scripted edit; `"mana"` count 0 after; `diff` against the after-stop copy: that line and the
+    comma before it only; 373 bytes `113d934169df555a…`), and the file compared with the backup's FIELD BY FIELD (printed
+    to the console; nothing written beside either file): **14 fields in the backup, 15 now; 13 EQUAL** (`schemaVersion 5`,
+    `playerId`, `archetypeId mage`, `elementId fire`, `level 1`, `experience 0`, `unlockedAbilities []`, `nexusSlot 8`,
+    `lifetimeXp 712641`, `starEnabled true`, `vaultMigrated true`, `stoneEnabled true`, `souls 0`);
+    **`lastSeenEpochMillis` DIFFERS** (1796478930609 → 1796488265463) and **`health` is ADDED, 350.0**, both as step 12
+    predicts. The `health` key is LEFT (the seat's ruling 5). The backup's profile read after: `d4645605017e35c2…`,
+    unchanged.
+
+### R0 — PASS
+
+- **R0a:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+  26.3.build.273-stable)`; lines naming `26.1.2`: **0**. **As predicted.**
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`; `2.13.0`: **0**. **As predicted.**
+- **R0c:** `[Rpg] Build: 47d74b43`; not `-dirty`, not `unknown`. **As predicted.**
+- **R0d**, on the deployed jar: **8 `PRESENT`, 0 `ABSENT`; then 2 `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (15 lines).
+  **As predicted.**
+- **R0e:** the nine lines, timestamps stripped and sorted, 9 on each side, against the copy of the boot of `c2b9bbe2`'s
+  log: **`diff` silent**; each exactly one. **As predicted.**
+- **R0f:** exactly one `[Rpg] Selftest: dev server, 737 scenarios across 81 gates […]`. **As predicted.**
+- **R0g:** `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`, at INFO; `UNVERIFIED Phage
+  swell packet`: **0**. **As predicted.**
+- **R0h:** `WARN]: [Rpg]` / `ERROR]: [Rpg]`: **0**; `SEVERE`: **0**; lines naming our package (stack traces): **0**;
+  `legacy`/`unsupported` naming `Rpg`, R0f's line excluded: **0**; `Refusing` **0**, `Skipping` **0**. **As predicted.**
+  **The whole log, read after the stop, holds no line at WARN or above.**
+- **R0i:** `[Rpg] FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight
+  folders=0`; `deleting` **0**, `orphan` **0**. **As predicted.**
+- **R0j:** before his join, `PROFILE LOADED`, `HEALTH ARRIVAL`, `HEALTH SAVE`, `MANA ARRIVAL`, `MANA SAVE`: **0** each.
+  **As predicted.**
+- **R0k:** no parse check; the gate sent no command.
+
+### LM1 — AS PREDICTED, EVERY CLAUSE
+
+1. **`[11:30:11] [rpg-storage-io/INFO]: [Rpg] PROFILE LOADED player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 health=none`**,
+   exactly one (log line 86, on the storage thread, one line after the `joined the game` line 85).
+2. **`[11:30:11] [Rpg] HEALTH ARRIVAL player=BaronVonYeetus cause=join target=full max=350.000 net=0.000 result=350.000
+   tick=23815`**, exactly one (line 91), after line 1.
+3. **`[11:30:11] [Rpg] MANA ARRIVAL player=BaronVonYeetus cause=join target=60.000 max=100.000 net=0.000 result=60.000
+   tick=23815`**, exactly one (line 92), the same tick as line 2, after it. **`net=0.000`.**
+4. **`[11:30:11] [Rpg] HEALTH ARRIVAL RENDER player=BaronVonYeetus current=350.000 max=350.000 vanillaHealth=26.000
+   vanillaMax=26.000 tick=23815`**, exactly one (line 93), the same tick, after line 3.
+5. **Named absences, his join to his `/stop`:** no `cause=respawn`; no second `HEALTH ARRIVAL player=` or `MANA ARRIVAL
+   player=` (one of each in the whole log); no `Failed to load profile`; **no `HEALTH SAVE` and no `MANA SAVE` line before
+   `Stopping server`** (the whole log holds one of each, lines 102 and 103).
+6. **`[11:31:05] [Rpg] HEALTH SAVE player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 state=live current=350.000 writes=350.000
+   tick=24890`**, exactly one, after `Stopping server` (line 100).
+7. **`[11:31:05] [Rpg] MANA SAVE player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 state=live current=100.000 writes=100.000
+   tick=24890`**, exactly one (line 103), the same tick as line 6, right after it. **`current=` and `writes=` EQUAL.**
+   - **ta = 23815, ts = 24890, so k = 1075. S EXECUTED** (`ResourcePool` as `RpgPlugin` resolves it for him, restored to
+     60.0 at ta and read at ts): **`S=100.000`**, equal to the line. (Its control: the same program at k = 400 printed
+     `S=80.000`.)
+   - Both lines were written before `Saving players` (105) and `left the game` (107): read as `onDisable`'s
+     `saveAllAndClear`, one of the two paths the gate named. That is an inference from the log's order, as LH1's was.
+   - **WHAT IT DOES NOT SHOW:** k = 1075 is past the 800 ticks that fill him, so the reading shows the save, its
+     agreement and the cap. It cannot tell k = 1075 from any k ≥ 800, which is the same weakness LH1's clause 5 had.
+8. **His profile file after `/stop`: `"mana": 100.0` (equal to S) and `"health": 350.0`** (checklist 12).
+
+### DATED NOTES, 2026-12-05
+
+- **A, THE STOPPED CLAUSE, CHOICE 3 (the seat's ruling 1, given with the boot approval):** LM1 read V = 60 against
+  M = 100. "Against his REAL max" stays UNREAD here: it is held by
+  `ManaArrivalsTest.m1_aJoinRestoresTheSavedMana_againstHisRealMax_once`, and it rides the one `afterPass` condition that
+  GATE-login-health read live at 350. `docs/PLAYTEST.md` carries it for Ben.
+- **B, A `/STOP` BEFORE THE `/stop`:** the log holds `[11:31:03] BaronVonYeetus issued server command: /STOP` (line 97)
+  two seconds before `/stop` (line 98). It wrote no line on the server: no reply in the log, no SAVE line, and nothing
+  else between the two commands. The gate said he types `/stop` and nothing else. **Reported as read, not ruled.**
+- **C, THE ORDER OF `joined the game` AND `PROFILE LOADED`:** the join line (85) precedes `PROFILE LOADED` (86) here;
+  LH1's boot logged the opposite order. LM1 binds only that `HEALTH ARRIVAL` follows `PROFILE LOADED`, so this is
+  reported, not a difference: the load runs on the storage thread and the join on the server thread, and their order in
+  the log is not fixed by the code (READ: `ProfileService.onJoin` logs from `loading.thenAccept`).
+
