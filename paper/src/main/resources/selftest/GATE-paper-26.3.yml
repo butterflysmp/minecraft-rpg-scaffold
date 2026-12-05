@@ -1,0 +1,320 @@
+# GATE-paper-26.3 (docs/gates/GATE-paper-26.3.md): THE FIRST BOOT ON PAPER 26.3 BUILD 273 (PacketEvents 2.14.0), the ONE
+# gate of the stack #436 -> #437 -> #438 -> #439, typed by Ben ALONE:
+#   /rpg selftest paper-26.3
+#
+# SURVIVAL, on the pad, at night (18000: a NoAI body under open sky does not burn), weather clear, difficulty normal, no
+# natural spawns; each put back by the run's restore. EVERY ROW STAGES ITSELF. Every row is a COPY of the newest passed
+# row for its mechanism (named above each), re-run on 26.3: the rows ask what 26.3 changed under a mechanism that already
+# passed on 26.1.2, never a new rule.
+#
+# ONE ROW ASKS OF HIS HANDS (the seat's per-gate ruling, the one exception to the pad rule): LC1, one left-click in the
+# air. ONE ASK, at the end of PY1, the last row: the pylon's look.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - preflight_void: "-28 -28 48 28 -8 8"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "party leave"
+  - cmd: "pylon remove"
+  - cmd: "rpg fight rift remove"
+  - wait: 40
+  - probe_self: ""
+
+# LC1: A REAL LEFT-CLICK (Ben's hand; the seat's per-gate ruling). A BROKEN iron sword (left_click: a melee basic attack,
+# so its one server-side line is the broken notice: WeaponFire.attempt's broken gate sits BEFORE the vanilla-melee
+# retirement). He is told to left-click ONCE in the air; 300 ticks are waited. The arm swings are WATCHED (logged, not
+# bound). Source shape: the Breacher's Ben rows (tell, then a stated wait) and GATE-dragon-shot's watch_swings.
+LC1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "tp @s ~ ~ ~ -90 -20"
+  - wait: 40
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg durability set 9999"
+  - wait: 2
+  - probe_held: ""
+  - watch_swings: "on"
+  - tell: "LEFT-CLICK ONCE, in the air in front of you (not at the floor), with the sword in your hand. Then touch nothing until the chat says DONE."
+  - wait: 300
+  - watch_swings: "off"
+  - tell: "DONE. Hands off again from here on."
+  - probe_held: ""
+
+# LC2: THE SAME WEAPON, DRIVEN (the selftest's reload: WeaponLeftClickListener.swing, the method the event handler calls).
+# The cleared state resets the notice's throttle. The swings are watched: the driver raises no event.
+LC2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "tp @s ~ ~ ~ -90 -20"
+  - wait: 40
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg durability set 9999"
+  - wait: 2
+  - probe_held: ""
+  - watch_swings: "on"
+  - cmd: "tp @s ~ ~ ~ -90 -20"
+  - wait: 1
+  - reload: ""
+  - wait: 5
+  - watch_swings: "off"
+
+# DM1: HIS HIT OUT (copied from GATE-undead-melee UM3's aimed swing): an iron sword at score 100 on a NoAI cow, the crit
+# staged away (rpg critchance -1, the fixture in the off hand), after a full 40-tick charge. Player#attack.
+DM1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - cmd: 'summon cow ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Tags:["dm1c","selftest"]}'
+  - wait: 10
+  - probe: dm1c
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - wait: 40
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - attack: dm1c
+  - reset_charge: ""
+  - wait: 5
+  - probe: dm1c
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - wait: 2
+  - cmd: "execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:item,dx=5,dy=3,dz=8]"
+  - cmd: "execute positioned ~-1 ~-1 ~-4 run kill @e[type=minecraft:experience_orb,dx=5,dy=3,dz=8]"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+
+# DM2: A MOB'S HIT IN (copied from GATE-summoner SM3AR, its HURT half): a NoAI zombie with attack_damage 0.002; one
+# scripted mob_attack by it. SAFETY: 0.010 at the pad's score, 0.050 at the hard cap (S-1 executed; notes.md).
+DM2:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "summon minecraft:zombie ~3 ~ ~ {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"selftest\",\"dm2z\"],attributes:[{id:\"minecraft:attack_damage\",base:0.002}]}"
+  - wait: 2
+  - probe: "dm2z"
+  - cmd: "damage @s 0.2 minecraft:mob_attack by @e[tag=dm2z,limit=1]"
+  - wait: 3
+  - probe_self: ""
+  - cmd: "kill @e[tag=dm2z]"
+  - wait: 2
+
+# SM1: THE SMITHING UPGRADE (copied from GATE-tools TL3, verbatim): a minted diamond pickaxe with Unbreaking II active and
+# damage 137 becomes a minted netherite pickaxe carrying both; the plain control is vanilla's.
+SM1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give diamond_pickaxe"
+  - wait: 2
+  - hold: diamond_pickaxe
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 2"
+  - wait: 2
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg durability set 137"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - wait: 2
+  - dump: held
+  - vanilla_use: "netherite held"
+  - vanilla_use: "netherite plain"
+  - wait: 2
+  - probe_inventory: diamond_pickaxe
+  - probe_inventory: netherite_pickaxe
+
+# SU1: THE SUMMON GOAL'S EVERY-OTHER-TICK AND ONE SENTRY BURST (copied from GATE-tools BL3RAR, verbatim): the Blaze
+# Lantern's Blaze standing 10 ticks when its mob appears; every shot the waits reach, read 74 ticks after the mob.
+SU1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~6 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 74
+  - probe_summon: "4"
+  - probe: "b3a 16"
+  - cmd: "kill @e[tag=b3a,distance=..48]"
+
+# WR1: THE WITHER ROT STRIKE ON THE 5-TICK RECONCILE (copied from GATE-wither-rot WR2, verbatim): two pieces, one NoAI
+# GS-500 zombie targeting him at 5; staged ready in 40; strike 2 exactly 300 after strike 1.
+WR1:
+  - cmd: "rpg playerxp set @s 1 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - cmd: "rpg spawn zombie 500"
+  - cmd: 'data merge entity @e[type=zombie,tag=!selftest,sort=nearest,limit=1] {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["wr2t","selftest"]}'
+  - cmd: "tp @e[tag=wr2t,limit=1] ~5 ~ ~0"
+  - wait: 5
+  - mob_target: wr2t
+  - probe_target: wr2t
+  - probe: wr2t
+  - cmd: "rpg give wither_rot_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give wither_rot_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 40
+  - probe_armor: ""
+  - cmd: "rpg strike ready 40"
+  - wait: 300
+  - probe: wr2t
+  - wait: 260
+  - probe: wr2t
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - wait: 10
+  - cmd: "rpg strike ready 0"
+
+# CG1: ONE CATALOGUE DISCOVERY BY A SLOT CHANGE (copied from GATE-catalogue CT3, its ask removed: this gate's one ask is
+# PY1's). Discoveries cleared (the restore puts his back), two Iron Helmets by /rpg give: one discovery, not two.
+CG1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "rpg catalogue clear"
+  - wait: 2
+  - cmd: "catalogue"
+  - wait: 3
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: "rpg give iron_helmet"
+  - wait: 3
+  - cmd: "rpg give iron_helmet"
+  - wait: 3
+  - cmd: "rpg catalogue list"
+  - cmd: "catalogue"
+  - wait: 3
+  - dump: menu
+  - close: ""
+  - clear_inventory: ""
+
+# PY1: THE SIDEBAR'S PACKETS, THEN A PYLON PLACED 4 EAST OF HIM, THEN THE ONE ASK. The sidebar half is GATE-catalogue
+# SB2R's (one XP change, one SIDEBAR sent line); the pylon half GATE-pylons PY1's, placed at F + 4 so that, back at F
+# and facing east, it stands in front of him with its lit face toward him (its yaw is his at the placing, -90).
+PY1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg playerxp set @s 1 levels"
+  - cmd: "pylon remove"
+  - cmd: "rpg mana refill"
+  - cmd: "xp set @s 5 levels"
+  - cmd: "xp set @s 0 points"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 40
+  - probe_sidebar: ""
+  - probe_mana: ""
+  - cmd: "xp add @s 36 points"
+  - wait: 21
+  - probe_sidebar: ""
+  - cmd: "tp @s ~4 ~ ~ -90 0"
+  - wait: 2
+  - cmd: "rpg mana set 37"
+  - cmd: "pylon place"
+  - wait: 3
+  - cmd: "rpg waypoint probe"
+  - return: ""
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - ask: "1 3600 Is the pylon in front of you its portal model?"
+  - cmd: "pylon remove"
+  - wait: 2
