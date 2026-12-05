@@ -499,3 +499,159 @@ FINISHED` until his `/stop`. From our plugin: 0.
 - **The seat's ruling 4, recorded:** CC amended its own N6 commit after first pushing it, to add the `BOWRELEASE` line
   the gate reads. It was lease-pushed, `17c401ad` → `5c0c2270`. It was CC's own unreviewed branch; the seat accepted it.
 - **The seat's ruling 1:** this boot ran with the star ON, as RH1 is written. The star-off case is UNREAD and OPEN.
+
+## NOTES AFTER THE MERGE OF #451 TO #466, 2026-12-05 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE READINGS, AS GIVEN
+
+**GATE-ranger-rework: PASS** (the seat, 2026-12-05).
+
+1. **R0: PASS.** R0k's position (the control's error logged BEFORE `PARSECHECK BEGIN`) was a WRONG PREDICTION, and the
+   game was right.
+   - **Source, a READ:** the log's own three lines as quoted, and GATE-paper-26.3's readings of 2026-12-05, which
+     recorded the same order on 26.3 and on 26.1.2.
+   - What the clause holds still holds: the control failed to parse, and exactly one parse error follows `Done`.
+   - The seat approved a clause that contradicted a recorded reading, which is the seat's error. **A future gate binds
+     the count, not the position.**
+2. **RR3's first ITEMS count** (predicted 3, read 11 with `slots=[1:3, 8:8]`): A WRONG PREDICTION.
+   - The probe counts the Nexus slot, which `clear_inventory` does not clear.
+   - **Source:** the line's own `slots=` field, RR2's end state (8/8), and READ (b) and (c) below.
+   - The rule the row holds read true: his 3 plain arrows were taken, the count was 0 after, and the quiver read 3/8.
+   - **RR3: PASS.**
+3. **RH1's "count equal to gear"** (read `count=8 gear=0 slots=[8:8]`): A WRONG PREDICTION about the probe.
+   - **Source:** READ (c).
+   - What the clause holds still holds: the only arrows on him were in the Nexus slot, and no plain arrow was in his
+     storage.
+   - **RH1: PASS. REPORTED: 63 ticks held.**
+4. **RR1, RR2, RR4, CB1, CB2, EX1, EX2, DR1 to DR5: PASS**, every clause. **DR5 REPORTED: 5 hits of 5, 34.000 each.**
+5. His profile's added `"mana": 100.0` is the merged login-mana save working; it is left.
+
+### READ (a) TO (c), ON `ranger/h-gate` AT `9d14b7bc`: ACCEPTED BY THE SEAT AS CLEARING THE MERGE
+
+**(a) A mirror arrow can never be loaded, counted, fired, dropped, moved or picked up as a real arrow.**
+- **Reload:** `QuiverAmmo.cells` tags every arrow cell with `CraftMatrixScreen.neverAnIngredient(item, keys)`
+  (`gear || NexusItems.isNexus(item, keys)`), and `QuiverAmmo.sources` skips a tagged cell (`if (cell.gear())
+  continue;`). `QuiverAmmo.consume` re-checks at the debit (`if (… NexusItems.isNexus(stack, keys)) continue;`).
+- **Fired:** every bow is draw-managed. `releaseBow` → `PlumeDraw.onRelease` clears the active item before vanilla's
+  `releaseUsing` can take ammunition, and our shot is our projectile. A vanilla shot that does take the mirror meets
+  `RpgListeners.onMirrorShot` → `MirrorShot.of`: `CANCEL` when unpaid, `NO_PICKUP` (`PickupStatus.DISALLOWED`) when a
+  quiver round paid.
+- **Moved or dropped:** the slot is locked (`onNexusClick`, `onNexusDrag`). `onNexusDrop`, `onNexusSwapHand`,
+  `onNexusGiveToEntity` and `onNexusArmorStand` each cancel. On death, `onPlayerDeath` sets `setKeepInventory(true)`
+  and `getDrops().clear()`.
+- **Marking:** the mirror is the Nexus item, tagged by its PDC key (`NexusItems.isNexus`). Every guard keys on the tag,
+  never on the material.
+
+**(b) When the mirror is rewritten, and what leaves it stale.**
+- `NexusMirror.redraw` runs at:
+  - `onJoin` and `onPlayerRespawn`;
+  - `onHeldItemChange` (`PlayerItemHeldEvent`);
+  - `SettingsMenu.setStar`;
+  - `Quivers.spendRounds`, `spendRoundOnShot`, `beginReload` and `finishReload`;
+  - `onMirrorShot` and `VanillaShots.onShot`;
+  - the stats bar's beat (`RpgPlugin`'s `statsBar.bindBeat`, every 10 ticks per the step-1 account).
+- **Stale:** the main-hand item changes with no `PlayerItemHeldEvent` (a different bow put into the slot already
+  selected, or a bow removed). The mirror then keeps the old count until the next beat.
+- `clear_inventory` leaves the Nexus slot alone.
+
+**(c) Why the mirror reads `gear=0`.** `probe_items` counts as gear only `CraftMatrixScreen.isGear`: a weapon,
+shield, armour, tool or accessory id. The Nexus is none of those.
+
+### FINDING, OWED TO THE NEXT STACK
+
+- **The Nexus mirror can show a bow's rounds after that bow is no longer the one held**, until the next stats-bar beat
+  (READ (b)). Owed: redraw it on the main-hand item's change itself, not only on a held-slot change and the beat.
+- **With it, N1 (the Nexus always on)**, awaiting Ben's word on the displaced item. Always-on would converge the star
+  into its slot at his next join or respawn, and `NexusSlots.converge` hands the slot's occupant back through
+  `MenuSafety.give`, dropping it at his feet when his inventory is full.
+
+### OPEN FOR BEN, ONE LIST
+
+- **The fast bows' look:** how the 12- and 16-tick bows look with the arm and the zoom on vanilla's 20 ticks. Keep
+  them, or put all bows at 20?
+- **The empty mint:** a new Ranger weapon starts with an empty store, so recipe previews read 0/N.
+- **The draw times:** Bow 20, Plume 20, Short Bow 12, Withered Shortbow 16.
+- **The Crossbow:** magazine 5, reload 40, interval 20.
+- **The Draw Time line:** its label, "Draw Time", and its place on the tooltip.
+- **Knockback 0.1** on the Bow and the Crossbow ("2. sure", as a starting point).
+- **The pack:** whether it should be required. Today it is offered; with it declined, the two short bows show the
+  missing-model cube.
+- **Not added:** vanilla's random spread, the shooter's own motion, and the critical full-draw arrow.
+- **The Plume flies without drag.** Its arrow does not slow as the other bows' do, because its reach is R11.
+- **The Revenant Repeater stays soul-fed**, on the seat's reading of his "2. Yes".
+
+### NEXT
+
+- **The Slingshot.** Ben owes the nuggets' damage, what each nugget changes, and their order.
+- **Expanded Quiver for bows only, and a magazine enchant for crossbows** (`docs/NEXT.md`).
+- **N1:** the Nexus always on.
+
+### OWED TOOLING
+
+- `probe_items` should name the Nexus slot apart from his storage.
+- The recipe-clash check should become a committed tool (`JarFacts`; the account's F18).
+- The list already owed in the gates before this one.
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-05:** Ben, in his own words, "good to merge"; the seat's merge approval of #451 to #466
+(#461 last), bottom-up, by `.claude/skills/merge-procedure`, after READ (a) to (c) above.
+
+- **The subject check's control ran first, inside the repo.** The empty, `(#N)`-only, drive-path and every NOT RUN
+  shape each printed `STOP`, including the #450, #430 and `(Not Run)` shapes. Outside the repo the title call failed
+  into `STOP`. `/party …` and `cannot run` passed.
+- **The ORIGINAL tips were recorded before the first squash**, together with every PR's base: master for #451; the PR
+  below for every other; N2's base was G's branch and the gate's was N6's.
+- **Each rebase was `--onto origin/master` from the ORIGINAL tip of the PR below it**, and pushed with a lease on its
+  own original tip. Each read 1 and 1 commits (2 and 2 for #461), patch ids EQUAL and tree EQUAL.
+- **Each squash was taken with `--match-head-commit`** after both CI runs on that head completed success and the PR's
+  checks, bound to that head, read `build COMPLETED SUCCESS` twice.
+- **Each next PR was retargeted to master BEFORE its base was deleted** and read back `OPEN base=master`.
+- **Every deletion was `git push origin --delete`**, with the wire read before (1 ref) and after (0 refs);
+  `delete_branch_on_merge` is `false`.
+- **Every body was written by the Write tool and read back before its squash.**
+
+| PR | squash | subject as read back | head squashed | its original tip | commits, patch ids, tree | CI on the head squashed (push, pull_request) |
+|---|---|---|---|---|---|---|
+| #451 | `62cde930` | GATE-login-mana: notes after the merge, the rulings, the merge record, open, owed (#451) | `24486e51` (not rebased) | `24486e51` | tree `d8b7378a` | 47545130190, 47545136952 |
+| #452 | `cf922ee3` | merge-procedure: the subject check refuses an unrun-gate status in any case and any bracketing (#452) | `8cbf8e63` | `b9ebb824` | 1 and 1, EQUAL, `2603041b` | 47570218404, 47570223978 |
+| #453 | `934cfa6a` | The Ranger rework, step 1 of 2: the reads (R1 to R8) and the seat's forks (#453) | `945287e8` | `2a7baab4` | 1 and 1, EQUAL, `6cf9eb9a` | 47570680188, 47570686154 |
+| #454 | `da25efd8` | Ranger rework A: the type key and the store's two names (T1, T2) (#454) | `5c5a69a9` | `052d0a7b` | 1 and 1, EQUAL, `98bfdec8` | 47570896148, 47570900742 |
+| #455 | `43be8242` | Ranger rework B: a new store starts empty; the reload rules (T3) (#455) | `dce17905` | `7ad996ad` | 1 and 1, EQUAL, `d4575174` | 47571079527, 47571085827 |
+| #456 | `26f67b57` | Ranger rework C: the bow engine; the Bow and the Plume fire through it (T4, T5) (#456) | `385732bd` | `af762f60` | 1 and 1, EQUAL, `2d66967c` | 47571260802 (re-run, attempt 2), 47571266663 |
+| #457 | `f7c6e57f` | Ranger rework D: the short bows become draw bows (F6) (#457) | `cf5753ca` | `c0809d8c` | 1 and 1, EQUAL, `279d4792` | 47571773778, 47571779119 |
+| #458 | `3dd901ce` | Ranger rework E: each bow's pull frames finish at its own draw (T6) (#458) | `d4bff032` | `f6a119a4` | 1 and 1, EQUAL, `3c08bde2` | 47571958481, 47571963779 |
+| #459 | `e9faf1d0` | Ranger rework F: the crossbow standard; the Crossbow gains a magazine (T7, F8) (#459) | `d818ddf2` | `f2fe8b54` | 1 and 1, EQUAL, `32057b13` | 47572200927 (re-run, attempt 2), 47572207715 |
+| #460 | `16bb9c47` | Ranger rework G: T9's list (nothing removed), Ben's words, PLAYTEST lines (#460) | `cd0b5c31` | `c18b5199` | 1 and 1, EQUAL, `9b2c88c1` | 47572541354, 47572546228 |
+| #462 | `7c1a09b8` | Ranger rework N2: knockback 0.1 on the Bow and the Crossbow (#462) | `037451b8` | `0c0f9aec` | 1 and 1, EQUAL, `2a2f7d26` | 47572746441, 47572750844 |
+| #463 | `1f32888b` | Ranger rework N3: Draw Time; Magazine Size and Magazine Rounds on a crossbow (#463) | `f8a82410` | `c7a1e966` | 1 and 1, EQUAL, `25bf0f05` | 47572947619, 47572954069 |
+| #464 | `31812797` | Ranger rework N4: drag, so our arrow flies vanilla's arc (#464) | `b7e91da4` | `b7555cb4` | 1 and 1, EQUAL, `d896e864` | 47573158054, 47573162659 |
+| #465 | `96c539e4` | Ranger rework N5: pull-frame models only where the draw time differs (#465) | `8595b93a` | `20e0ae47` | 1 and 1, EQUAL, `5d6ab2fa` | 47573340113, 47573347840 |
+| #466 | `54c117ba` | Ranger rework N6: the draw driver (selftest RELEASE) (#466) | `ceb200bb` | `5c0c2270` | 1 and 1, EQUAL, `b581ed66` | 47573553105, 47573561122 |
+| #461 | `cdc9a8aa` | GATE-ranger-rework: booted on cad9f5cb, READ, PASS; the draw rows and one real-hands row; N1 stopped (#461) | `f4da641b` | `9d14b7bc` | 2 and 2, EQUAL, `3a276ff3` | 47573787419, 47573791624 |
+
+**Each `check-absorbed`:** `control: PASS -- known-present tree found at <squash>; the search is not blind` and
+`ABSORBED at <squash>`, for all sixteen.
+
+**Master's head `cdc9a8aa39ec9f4eb64a0c8d741eac4e0c12c980`, tree `3a276ff38a16ef604444c43cb1dc10ac1dc76d93`: EQUAL to
+the tree the seat named.** `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**THE STOPS OF THIS MERGE, AND THEIR RULINGS:**
+
+1. **#452's subject.** The widened check refused #452's own title, which describes the check in the words it refuses.
+   The seat ruled the subject above and named its omission. #461's explicit subject (its title said NOT RUN) was
+   given under the approval's own instruction for it, and passed the same check.
+2. **#452's delete came before its verdict was read.** The hand-run steps put check-absorbed (cut by a `tail -2`) and
+   the delete in one command. The verdict, read whole on the squashed head afterwards, was ABSORBED at `cf922ee3`, and
+   the tree was EQUAL; nothing was lost. The re-run of the check came before the report; the seat noted that the report
+   comes first.
+   - **THE LESSON (the seat's words):** *a verdict is read WHOLE before the step that depends on it; a pipe that can
+     cut a verdict line (tail, head) is never on a command whose next step deletes; a delete never shares a command
+     line with the check that licenses it.*
+   - From #453 on, every step ran by script; the script reads the verdict whole before it can delete.
+3. **#456's push run `47571260802` died before any build or test:** `wget: Failed to fetch
+   https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`. The seat ruled
+   its one re-run (attempt 2: success) and made it STANDING for a run that dies before any build or test.
+   - Under that rule, **#459's push run `47572200927` died at the same line** and got its one re-run, which succeeded.
+   - #456 was resumed by the script at its already-pushed head `385732bd`, having checked the wire, one commit on
+     master, and the tree EQUAL to the original tip's.
