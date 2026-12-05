@@ -101,6 +101,24 @@ public final class SelfTestService {
         this.leftClick = java.util.Objects.requireNonNull(handler);
     }
 
+    /**
+     * THE DRAW DRIVER'S ROUTE (the Ranger rework's N6, 2026-12-05): the method {@code PlayerStopUsingItemEvent}'s
+     * handler calls once it has read the ticks ({@code RpgListeners.releaseBow}), so a driven release and a real one are
+     * the same code past that point. Bound once by RpgPlugin; unbound, a RELEASE says so and drives nothing.
+     */
+    public interface BowRelease {
+        void release(org.bukkit.entity.Player player, org.bukkit.inventory.ItemStack released, int ticksHeldFor);
+    }
+
+    private BowRelease release =
+            (p, item, ticks) -> log("SELFTEST RELEASE UNBOUND -- the release handler was never bound; nothing was driven");
+
+    public void bindRelease(BowRelease handler) {
+        this.release = java.util.Objects.requireNonNull(handler);
+    }
+
+    BowRelease release() { return release; }
+
     public void bindAttackNames(java.util.function.BiFunction<java.util.UUID, java.util.UUID, String> lookup) {
         this.attackNames = java.util.Objects.requireNonNull(lookup);
     }

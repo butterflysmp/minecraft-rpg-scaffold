@@ -124,6 +124,13 @@ final class SelfTestDrivers {
                 run.leftClick().accept(p);
                 yield Optional.empty();
             }
+            case RELEASE -> {
+                int ticks = Integer.parseInt(a.trim());
+                ItemStack held = p.getInventory().getItemInMainHand();
+                run.log(SelfTestStaging.releaseLine(itemId(held), ticks));
+                run.release().release(p, held, ticks);
+                yield Optional.empty();
+            }
             case PROBE_ITEMS -> probeItems(p, a);
             case PROBE_NEXUS -> {
                 var inv = p.getInventory();

@@ -99,6 +99,15 @@ public record Scenario(String gate, String row, List<Step> steps) {
          */
         RELOAD,
         /**
+         * {@code <ticks>} (the Ranger rework's N6, 2026-12-05): RELEASE the bow in his main hand as though he had held its
+         * draw for that many ticks. Enters at {@code RpgListeners.releaseBow}, the method the
+         * {@code PlayerStopUsingItemEvent} handler calls with {@code getTicksHeldFor()}, so everything past the ticks is
+         * a real release's: the force, the shot, the rounds. It never starts or touches vanilla's use state, so it
+         * witnesses neither his client's draw nor vanilla's ammunition gate. Logs {@code DRIVE release weapon=<id>
+         * ticks=<n>}.
+         */
+        RELEASE,
+        /**
          * {@code <material>}: count that vanilla item in the player's STORAGE slots (the slots a reload draws from,
          * {@code getStorageContents()}), {@code ITEMS material=<m> count=<n> slots=<i:n,...>}. Gear of that material is
          * counted and marked {@code gear=<n>}. Added 2026-11-22 (the Breacher's brief, PR 2): what a reload took.
