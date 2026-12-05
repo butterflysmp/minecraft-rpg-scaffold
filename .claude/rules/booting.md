@@ -51,8 +51,8 @@ whose line is missing from the report did not happen.
      console command.
    - **A vanilla command is checked VERBATIM under the guard: `execute if entity @s run <the command, ~ and all>`** (the
      seat's W3, 2026-11-29). From the console `@s` is no entity, so NOTHING executes; the whole chain is parsed first.
-     **No coordinate is substituted:** the string parsed is the string Ben types. READ (javap, the pinned 26.1.2 server
-     jar): `Vec3Argument.parse` and `BlockPosArgument.parse` take only a `StringReader`, and `WorldCoordinate.parseDouble`
+     **No coordinate is substituted:** the string parsed is the string Ben types. READ (javap, the 26.3 server jar,
+     re-read 2026-12-05: the same as on 26.1.2): `Vec3Argument.parse` and `BlockPosArgument.parse` take only a `StringReader`, and `WorldCoordinate.parseDouble`
      reads `~` off the reader alone, so a console source parses a `~` or `^` form exactly as a player's does. *(Until
      2026-11-29 this step put absolute coordinates in place of `~`, which checked a different string from the one sent.)*
    - **Bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`**, whose `[Server]` lines prove the console was read,
