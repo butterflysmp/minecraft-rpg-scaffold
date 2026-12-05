@@ -376,3 +376,126 @@ It is RR3's sum as it read, `sent=38.000`.
   Frozen gates that gave a quiver weapon and fired at once (`GATE-vanilla-bows`, `GATE-breacher-rework`, the Boltor's)
   would read differently if re-run. They are frozen and are not re-run; noted so that no one reads a future re-run as a
   regression.
+
+## THE BOOT OF `cad9f5cb`, 2026-12-05 (dated readings; appended; nothing above this heading was edited)
+
+**Status, appended: READ on `cad9f5cb`, 2026-12-05.** Every row ran. Every clause reads as predicted, except **three
+that differ**, quoted below for the seat to rule: R0k's bracket position, RR3's first `ITEMS` count, and RH1's `count`
+against `gear`. No clause is ruled here.
+
+### THE CHECKLIST, TICKED (`booting.md`)
+
+- **1.** The seat's approval from origin, 2026-12-05 (the heads below). **Ben's own word, in CC's context: "ready"**, then
+  "ok" to the "booting now" message.
+- **2.** `git ls-remote --heads origin`: all seventeen heads EQUAL to the seat's table (`ranger/h-gate`
+  `cad9f5cb4c819d57b2b64aa172a0c4a9be0f9544`). CI read by each head's commit: **push AND pull_request success on every PR
+  head.** `master` (`6fb27fc9`) has a push run only (success); it is no PR's head, so it has no pull_request run.
+  `git status --porcelain` printed nothing, and `git rev-parse HEAD` equals the wire.
+- **2a.** `check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; …`; `swept 2342 files … 0 MIXED`;
+  `CLEAN -- no file in the sweep is mixed.`
+- **3.** `java.exe` count 0. The backup is a NEW folder, `rpg-run-backups\2026-12-05-pre-ranger-rework`: world 194/194
+  files, `plugins\Rpg` 243/243. The previous `latest.log` (first line `[11:10:13]`, `[Rpg] Build: 47d74b43`) was copied to
+  the scratchpad. Config `dev-pack-on-join: true`; no `run\rpgfight`.
+- **4.** "BOOTING NOW" was sent in its own message, with the warning to Ben. The boot started only after his "ok".
+- **5.** The start mark (the feed file) `15:56:24.64`; the deployed jar `15:57:37.91` (NEWER); `latest.log`'s first line
+  `[15:57:38]`; `Done (7.117s)` at `15:57:45`.
+- **6, 7.** R0 below, read 15:58:13–15:58:35 with 0 players online. "R0 PASSED" was sent in its own message.
+- **8.** His first `joined the game`: **15:59:16**, after every R0 line.
+- **9.** After his `/stop`: the run's `FINISHED`, `RESTORED`, `PAD tickets released=12 cause=end`, and the server's
+  halt lines; `java.exe` 0.
+- **9a.** CC started no `tail` of its own. Console feeders before the kill: **1**; after: **0**.
+
+### R0 — AS PREDICTED
+
+- R0a `Paper version 26.3-273-main@f9a9898 …`; 0 lines naming `26.1.2`.
+- R0b `packetevents v2.14.0`; 0 lines naming `2.13.0`.
+- R0c `[Rpg] Build: cad9f5cb` (1 line).
+- **R0d, on the deployed jar:** 17 PRESENT, then 4 ABSENT, then 3 PRESENT; 26 lines.
+- R0e: the 7 `Loaded` lines against the previous boot's, `diff` silent.
+- R0f `751 scenarios across 82 gates` (1 line).
+- R0g `Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`, at INFO.
+- R0h: WARN or ERROR from `[Rpg]` 0, `SEVERE` 0, our traces 0, legacy or unsupported 0, `Refusing` 0, `Skipping` 0.
+- R0i `FIGHTWORLD sweep … rpgfight folders=0`, no deleting, no orphan.
+- R0j `PROFILE LOADED` 0.
+- **R0k:** both `[Server] PARSECHECK` lines; the control's `Expected double` (`…ft:item,x=~-1]<--[HERE]`); and **exactly one
+  parse reply in the whole log after `Done`, the control's**, so all 45 commands parsed.
+- **R0k DIFFERS in position, quoted:** the control's reply was logged BEFORE `PARSECHECK BEGIN`, not between the
+  brackets: `[15:58:13] System chat: Expected double` then `[15:58:13] [Server] PARSECHECK BEGIN` then `PARSECHECK END`.
+  The brackets did not bound the replies, so CC counted every reply after `Done`.
+
+### THE ROWS
+
+- **RR1 — AS PREDICTED.** `"Quiver: 0/8"` (Bow), `"Quiver: 0/8"` (Short Bow), `"Magazine: 0/5"` (Crossbow);
+  `"Draw Time: 1.0s"` on the Bow, `"0.6s"` on the Short Bow; no Draw Time entry on the Crossbow.
+- **RR2 — AS PREDICTED.** `ITEMS material=arrow count=16 gear=0`; ONE `RELOAD … weapon=bow authored=60 resolved=60`;
+  `ITEMS … count=8 gear=0`; `"Quiver: 8/8"`.
+- **RR3 — ONE CLAUSE DIFFERS.**
+  - Predicted: the first read `ITEMS material=arrow count=3 gear=0`.
+  - Read: **`ITEMS material=arrow count=11 gear=0 slots=[1:3, 8:8]`**.
+  - Slot 8 is the Nexus slot, still mirroring RR2's bow at 8 rounds.
+  - The rest as predicted: ONE `RELOAD … authored=60 resolved=60`; `ITEMS … count=0 gear=0 slots=[]`; `"Quiver: 3/8"`.
+- **RR4 — AS PREDICTED.** `ITEMS … count=0`; `REPLY actionbar "You have no arrows -- plain Arrows load a quiver."
+  [gray]` exactly once; no `RELOAD` line; `ITEMS … count=0`; `"Quiver: 0/8"`.
+- **CB1 — AS PREDICTED.**
+  - ONE `RELOAD … weapon=crossbow authored=40 resolved=40`; `"Magazine: 5/5"`.
+  - `rpg stats` replied `"⚔ Magazine Size5" [gold, gray, gold]`, with no reply labelled `Quiver`.
+  - EXACTLY TWO `COOLDOWN start … key=crossbow/right_click base=20 reduction=0 ticks=20 kind=weapon`, at
+    `tick=2252` and `tick=2278` (26 apart).
+  - `"Magazine: 4/5"`, then `"Magazine: 3/5"`.
+  - No `On cooldown for` reply; no PLAYERHIT.
+- **CB2 — AS PREDICTED.** `REPLY actionbar "Your magazine is empty -- left-click to reload." [gray]` exactly once; no
+  `COOLDOWN start … crossbow/right_click`; `"Magazine: 0/5"`.
+- **EX1 — AS PREDICTED.**
+  - `SOULS … current=5 max=30 harvesting=1`; `PROBE tag=d … customHP=1500.000/1500.000 … d=8.000`.
+  - ONE `COOLDOWN start … key=revenant_repeater/right_click base=16 reduction=0 ticks=16 kind=weapon`.
+  - ONE `PLAYERHIT … source=revenant_repeater/right_click … element=undead sent=38.000 crit=false triggerScore=100`.
+  - `current=4`; `d` `1462.000/1500.000`.
+- **EX2 — AS PREDICTED.** `ITEMS material=cobblestone count=5 gear=0`; ONE `RELOAD … weapon=breacher authored=60
+  resolved=60`; `ITEMS … count=3`; `"Magazine: 2/2"`.
+- **DR1 — AS PREDICTED.** `DRIVE release weapon=bow ticks=20`; `BOWRELEASE … weapon=bow ticks=20 draw=20 result=shot
+  force=1.000 arrows=1`; ONE `PLAYERHIT … source=bow/draw … element=kinetic sent=14.000 crit=false triggerScore=100`;
+  `"Quiver: 7/8"`, `"Draw Time: 1.0s"`.
+- **DR2 — AS PREDICTED.** `DRIVE release weapon=bow ticks=10`; `BOWRELEASE … ticks=10 draw=20 result=shot force=0.417
+  arrows=1`; ONE `PLAYERHIT … sent=5.833`; `"Quiver: 7/8"`.
+- **DR3 — AS PREDICTED.** `DRIVE release weapon=bow ticks=2`; `BOWRELEASE … ticks=2 draw=20 result=below_threshold
+  force=0.070 arrows=0`; no PLAYERHIT; no notice; `"Quiver: 8/8"`.
+- **DR4 — AS PREDICTED.**
+  - `DRIVE release weapon=short_bow ticks=12`; `BOWRELEASE … ticks=12 draw=12 result=shot force=1.000 arrows=1`;
+    `PLAYERHIT … sent=16.000`.
+  - `DRIVE release weapon=short_bow ticks=6`; `BOWRELEASE … ticks=6 draw=12 result=shot force=0.417 arrows=1`;
+    `PLAYERHIT … sent=6.667`.
+  - `"Quiver: 6/8"`, `"Draw Time: 0.6s"`.
+- **DR5 — AS PREDICTED.** `DRIVE release weapon=dragons_plume ticks=52`; `BOWRELEASE … ticks=52 draw=20 result=shot
+  force=1.000 arrows=5`; `"Quiver: 20/25"`; no `[plume]` line. **REPORTED: 5 PLAYERHIT**, every one `source=dragons_plume/draw
+  … element=void sent=34.000 crit=false triggerScore=100` on the off-line zombie.
+- **RH1 — ONE CLAUSE DIFFERS; THE REST AS PREDICTED.**
+  - ONE `RELOAD … weapon=short_bow authored=60 resolved=60`; `NEXUS slot=8 material=arrow amount=8`.
+  - Predicted: `count` equal to `gear`. Read: **`ITEMS material=arrow count=8 gear=0 slots=[8:8]`**. The 8 are the
+    mirror in the Nexus slot (slot 8), and `probe_items` does not count the mirror as gear.
+  - The gold `TELL` at `16:00:26`.
+  - EXACTLY ONE `BOWRELEASE player=BaronVonYeetus weapon=short_bow ticks=63 draw=12 result=shot force=1.000 arrows=1`,
+    at `16:00:35`. **REPORTED: Ben held 63 ticks.**
+  - No `DRIVE release` line; `"Quiver: 7/8"`.
+  - His own release reached the engine with no plain arrow on him, through the mirror, with the star ON.
+
+### EVERY LINE AT WARN OR ABOVE
+
+**0** in the whole log (`/WARN]`, `/ERROR]`, `SEVERE`): before the run, in the run, and in his play after `RUN
+FINISHED` until his `/stop`. From our plugin: 0.
+
+### THE RESTORE AND THE FILE COMPARISON
+
+- `SELFTEST RUN CAPTURED` against `RESTORED`: `builds=` EQUAL, `souls=0` and `0`, `time=1000` and `1000`, `weather=thunder`
+  and `thunder`, `vanilla_total=6188` and `6188`, `discoveries=9` and `9`, `accessories=[-,-,-,-]` both. No `NOT-RESTORED`
+  line.
+- His profile file against the backup's copy (`diff`, which writes nothing): two differences.
+  - `lastSeenEpochMillis` (every save writes it).
+  - An ADDED `"mana": 100.0`. The login-mana save (#446 to #450, merged) writes his live mana at the stop, and the
+    backup held no `mana` key.
+  - Every other field is EQUAL.
+
+### DATED NOTES, 2026-12-05
+
+- **The seat's ruling 4, recorded:** CC amended its own N6 commit after first pushing it, to add the `BOWRELEASE` line
+  the gate reads. It was lease-pushed, `17c401ad` → `5c0c2270`. It was CC's own unreviewed branch; the seat accepted it.
+- **The seat's ruling 1:** this boot ran with the star ON, as RH1 is written. The star-off case is UNREAD and OPEN.
