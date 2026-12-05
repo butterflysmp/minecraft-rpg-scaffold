@@ -22,7 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * server will print them, the band each hitY is predicted in, the two damage sums, the bodies and the probes' distances.
  *
  * <p><b>THE HEIGHTS ARE THE SERVER'S FLOATS, WIDENED AS ITS BOX WIDENS THEM.</b> READ (javap, the pinned 26.1.2 jar): a
- * zombie is {@code sized(0.6f, 1.95f)}, a baby zombie {@code scalable(0.49f, 0.99f)}. The bounding box is built from the
+ * zombie is {@code sized(0.6f, 1.95f)}, a baby zombie {@code scalable(0.49f, 0.99f)}. <b>ON 26.3 THE BABY IS 0.98</b>
+ * (READ, javap, {@code Zombie.<clinit>} of the 26.3 server jar, 2026-12-04: {@code BABY_DIMENSIONS = scalable(0.49f,
+ * 0.98f)}, eye height 0.775 unchanged; was 0.99 on 26.1.2), so the baby's figures below are 26.3's, re-executed here:
+ * {@code height=0.980}, aimY 201.490, the band 201.2450 to 201.980 (were 0.990, 201.495, 201.2475 and 201.990, the
+ * geometry GATE-homing-aim HA3 was predicted and read on; that frozen gate carries a dated note). The bounding box is built from the
  * feet at {@code y} to {@code y + height} in doubles (INFERRED from {@code EntityDimensions.makeBoundingBox}), and
  * {@code BoundingBox.getHeight} is {@code maxY - minY}: so the height the snapshot carries is {@code (y + (double) h) - y},
  * which is executed here at the pad's y, 201.0 (the boot of 32238adb: {@code PAD stood at=104.50 201.00 -3.50}).
@@ -55,7 +59,7 @@ class HomingAimGateArithmeticTest {
     @Test
     void theHomingLinesBodyFields() {
         assertEquals("aimY=201.975 feetY=201.000 height=1.950", fields(body(1.95f)), "HA1 h, HA2 l, HA4 p, HA5 w: a zombie");
-        assertEquals("aimY=201.495 feetY=201.000 height=0.990", fields(body(0.99f)), "HA3 b: a baby zombie");
+        assertEquals("aimY=201.490 feetY=201.000 height=0.980", fields(body(0.98f)), "HA3 b: a baby zombie");
         assertEquals(0.5, CombatantSnapshot.AIM_FRACTION, "the seat's placeholder");
     }
 
@@ -64,11 +68,11 @@ class HomingAimGateArithmeticTest {
     void theBands() {
         assertEquals("201.4875", String.format(Locale.ROOT, "%.4f", FEET + boxHeight(1.95f) / 4), "a zombie's lower edge, exclusive");
         assertEquals("202.950", f3(FEET + boxHeight(1.95f)), "a zombie's top, inclusive");
-        assertEquals("201.2475", String.format(Locale.ROOT, "%.4f", FEET + boxHeight(0.99f) / 4), "a baby's lower edge, exclusive");
-        assertEquals("201.990", f3(FEET + boxHeight(0.99f)), "a baby's top, inclusive");
+        assertEquals("201.2450", String.format(Locale.ROOT, "%.4f", FEET + boxHeight(0.98f) / 4), "a baby's lower edge, exclusive");
+        assertEquals("201.980", f3(FEET + boxHeight(0.98f)), "a baby's top, inclusive");
         // The fixture's figures (HomingAimPointTest.theGatesFlights, the same geometry at y 0) sit inside them:
         assertTrue(FEET + 1.023 > FEET + boxHeight(1.95f) / 4 && FEET + 1.023 <= FEET + boxHeight(1.95f), "HA1's 1.023 above the feet");
-        assertTrue(FEET + 0.564 > FEET + boxHeight(0.99f) / 4 && FEET + 0.564 <= FEET + boxHeight(0.99f), "HA3's 0.564");
+        assertTrue(FEET + 0.564 > FEET + boxHeight(0.98f) / 4 && FEET + 0.564 <= FEET + boxHeight(0.98f), "HA3's 0.564");
         // CONTROL: the feet-aim figure of that test (0.121 above the feet) is OUTSIDE the zombie band.
         assertTrue(FEET + 0.121 <= FEET + boxHeight(1.95f) / 4, "the old aim's hit would fail the band");
     }
