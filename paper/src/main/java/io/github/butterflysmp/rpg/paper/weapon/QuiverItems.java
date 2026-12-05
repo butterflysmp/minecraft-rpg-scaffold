@@ -35,11 +35,14 @@ import java.util.UUID;
  * it works, it is invisible, and it hides a decision."</i> A quiver count has that shape with a
  * player-visible consequence attached.
  *
- * <p>So: {@link #stampFull} is called at mint, {@link #carry} moves the value across every re-mint,
+ * <p>So: {@link #stampAtMint} is called at mint, {@link #carry} moves the value across every re-mint,
  * and a weapon whose definition declares a quiver but whose item carries no count is a DEFECT the
  * caller reports -- never a zero it accepts.
  */
 public final class QuiverItems {
+
+    /** T3 OF THE RANGER REWORK (the seat, 2026-12-05): what a newly minted store holds. SEAT PLACEHOLDER, OPEN FOR BEN. */
+    public static final int MINT_ROUNDS = 0;
 
     private QuiverItems() {}
 
@@ -97,8 +100,16 @@ public final class QuiverItems {
      * state, reached without a player and without a second rule. The resolved capacity arrives at the
      * wielder's first WRITE, through {@link #setLoaded}. See the body for the same argument beside
      * the line that does it.
+     *
+     * <h2>A NEW WEAPON STARTS EMPTY (the Ranger rework, T3, 2026-12-05): SEAT PLACEHOLDER, OPEN FOR BEN</h2>
+     *
+     * <p>Until 2026-12-05 this stamped the store FULL (it was {@code stampFull}), on the ruling recorded in the body: the
+     * first magazine is the one the weapon was built with. The seat's T3 placeholder replaces it: a newly minted Ranger
+     * weapon starts with {@link #MINT_ROUNDS} rounds, and its first store costs arrows like every later one. A RE-mint is
+     * untouched: {@link #carry} writes the old count back over this one. The consequence the body's old note named is
+     * now true: a recipe-browser icon or craft preview of a store weapon reads "Quiver: 0/N" or "Magazine: 0/N".
      */
-    public static void stampFull(ItemMeta meta, WeaponDefinition weapon, Keys keys) {
+    public static void stampAtMint(ItemMeta meta, WeaponDefinition weapon, Keys keys) {
         if (!weapon.hasQuiver()) return;
         meta.getPersistentDataContainer().set(
                 // A FULL reload is not a special case: it is `rounds == capacity` from empty, which
@@ -108,7 +119,9 @@ public final class QuiverItems {
                 // later one costs arrows. Minting empty would also make every menu icon and recipe
                 // preview read "Quiver: 0/N", since mint serves those too.
                 keys.quiverLoaded, PersistentDataType.INTEGER,
-                Quiver.reload(0, weapon.quiverSize(), weapon.quiverSize()));
+                // T3 (2026-12-05), SEAT PLACEHOLDER: the store is minted EMPTY (MINT_ROUNDS), not full. The note above is
+                // the record of the ruling this replaced; its last sentence is now the consequence (the javadoc).
+                Quiver.clamp(MINT_ROUNDS, weapon.quiverSize()));
         // THE CAPACITY IS STAMPED BESIDE THE COUNT, AND AT MINT IT IS THE AUTHORED ONE. Mint has no
         // player -- several mint paths are previews and icons that describe a WEAPON rather than a
         // held item -- and authored is the right answer for all of them. It is also correct for a
@@ -141,7 +154,7 @@ public final class QuiverItems {
      * <p><b>So the rule is structural rather than remembered:</b> a per-item value that is RENDERED
      * must be re-rendered wherever it is WRITTEN, or the display is only ever correct at mint. Making
      * it one call means a fourth write site cannot forget — there is no way to express the write
-     * without the render. {@link #stampFull} is the single exception and is <b>MINT-ONLY</b>, where
+     * without the render. {@link #stampAtMint} is the single exception and is <b>MINT-ONLY</b>, where
      * {@code applyLore} runs immediately afterwards by construction; {@code QuiversSignatureTest}
      * pins that {@code Quivers} calls neither it nor the raw key write.
      *

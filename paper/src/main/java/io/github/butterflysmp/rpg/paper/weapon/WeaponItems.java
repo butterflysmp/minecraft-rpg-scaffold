@@ -199,7 +199,7 @@ public final class WeaponItems {
             // ("which was a no-op", in that note's own words) and because applyLore runs TWICE per
             // re-mint, so the second pass sees the carried state and corrects the first. A QUIVER
             // INVERTS BOTH HALVES: absence renders a NUMBER, and a fresh mint has no second pass.
-            QuiverItems.stampFull(meta, weapon, keys);
+            QuiverItems.stampAtMint(meta, weapon, keys);
 
             // Derived stats + authored flavour, plus any enchant block the item's own state calls
             // for. Purely additive; the block above is untouched.
