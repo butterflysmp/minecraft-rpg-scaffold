@@ -221,7 +221,13 @@ public final class WeaponLore {
                 String speed = BasicMelee.isVanillaDriven(ability)
                         ? WeaponLoreLines.meleeAttackSpeedLabel(weapon.attackSpeed())
                         : WeaponLoreLines.rangedAttackSpeedLabel(ability.cooldownTicks());
-                if (!speed.isBlank()) {
+                // N3 (Ben, 2026-12-05: "3. Draw time yes"): a drawn bow's cadence is its draw, so its line is the draw time,
+                // where the short bows' Attack Speed stood. Label and place SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN.
+                String draw = WeaponLoreLines.drawTimeLabel(weapon.drawTicks());
+                if (!draw.isBlank()) {
+                    lore.add(GearLore.plain("Draw Time: ", NamedTextColor.GRAY)
+                            .append(GearLore.plain(draw, NamedTextColor.RED)));
+                } else if (!speed.isBlank()) {
                     lore.add(GearLore.plain("Attack Speed: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(speed, NamedTextColor.RED)));
                 }

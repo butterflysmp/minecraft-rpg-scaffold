@@ -235,6 +235,14 @@ public final class EnchantMenu extends Menu {
      * <p>Weapons are checked first, matching {@code /rpg give} and {@code resolveHeldGear}. An item
      * cannot legitimately carry both tags -- nothing mints one that way.
      */
+    /** N3 (2026-12-05): the store words of the weapon on the table, so a crossbow's enchant line reads "Magazine Rounds". */
+    private io.github.butterflysmp.rpg.core.weapon.RangerType placedStoreType() {
+        return WeaponItems.weaponId(getInventory().getItem(INPUT_SLOT), adapters.keys())
+                .flatMap(weapons::find)
+                .map(WeaponDefinition::storeType)
+                .orElse(io.github.butterflysmp.rpg.core.weapon.RangerType.BOW);
+    }
+
     private PlacedGear resolveGear(ItemStack placed) {
         if (placed == null || placed.getType().isAir()) return null;
 
@@ -569,7 +577,7 @@ public final class EnchantMenu extends Menu {
 
         List<Component> lore = new ArrayList<>();
         lore.add(MenuIcons.line(EnchantEffectLine.bare(definition, describedLevel,
-                        AccessoryTable.lineClass(heldClass, definition), adapters.weapons()::find),
+                        AccessoryTable.lineClass(heldClass, definition), adapters.weapons()::find, placedStoreType()),
                 NamedTextColor.GRAY));
         lore.add(MenuIcons.blank());
         if (locked) {
@@ -798,7 +806,7 @@ public final class EnchantMenu extends Menu {
         EnchantDefinition enchant = adapters.enchants().find(enchantId).orElse(null);
         int level = after.activeLevel(enchantId);
         String effect = EnchantEffectLine.of(enchant, Math.max(1, level), AccessoryTable.lineClass(heldClass, enchant),
-                adapters.weapons()::find);
+                adapters.weapons()::find, placedStoreType());
 
         return switch (intent) {
             // The spend is named on the two arms that spend, and NOT on ACTIVATE -- whose silence

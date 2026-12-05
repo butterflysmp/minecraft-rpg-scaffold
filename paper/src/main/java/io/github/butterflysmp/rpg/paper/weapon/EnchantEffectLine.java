@@ -82,6 +82,20 @@ public final class EnchantEffectLine {
     /** The same, able to read the WEAPONS (D3). */
     public static String bare(EnchantDefinition definition, int level, GearClass heldClass,
             java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.WeaponDefinition>> weapons) {
+        return bare(definition, level, heldClass, weapons, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW);
+    }
+
+    /** N3 (Ben, 2026-12-05): the same, naming the held weapon's store: "+2 Magazine Rounds" on a crossbow. */
+    public static String of(EnchantDefinition definition, int level, GearClass heldClass,
+            java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.WeaponDefinition>> weapons,
+            io.github.butterflysmp.rpg.core.weapon.RangerType storeType) {
+        return " (" + bare(definition, level, heldClass, weapons, storeType) + ")";
+    }
+
+    /** N3: {@link #bare(EnchantDefinition, int, GearClass, java.util.function.Function)} under the held weapon's store words. */
+    public static String bare(EnchantDefinition definition, int level, GearClass heldClass,
+            java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.WeaponDefinition>> weapons,
+            io.github.butterflysmp.rpg.core.weapon.RangerType storeType) {
         if (definition == null) return "unknown enchant -- grants nothing";
 
         // No default arm, deliberately -- the same discipline as WeaponClassLabel.of. A third
@@ -247,7 +261,7 @@ public final class EnchantEffectLine {
                 // SINGULAR AT ONE. "+1 Arrows" is the kind of thing nobody notices in review and
                 // every player notices immediately.
                 int arrows = (int) EnchantCurve.valueAt(definition.valueByLevel(), level);
-                yield "+" + arrows + " Quiver " + (arrows == 1 ? "Arrow" : "Arrows");
+                yield storeRoundsLine(arrows, storeType);
             }
             case RELOAD_TIME -> {
                 if (definition.gearClass() != heldClass) {
@@ -404,6 +418,14 @@ public final class EnchantEffectLine {
     }
 
     /** A whole number without a point (15.0 -> "15"); otherwise as Java prints it (22.5 -> "22.5"). */
+    /**
+     * N3 (Ben, 2026-12-05: "4. yes magazine size"): the store enchant's line under the store's own words, one rule keyed on
+     * the weapon's type (T2's): "+2 Quiver Arrows" on a bow, as before; "+2 Magazine Rounds" on a crossbow. Singular at one.
+     */
+    static String storeRoundsLine(int rounds, io.github.butterflysmp.rpg.core.weapon.RangerType storeType) {
+        return "+" + rounds + " " + storeType.storeName() + " " + storeType.roundNoun() + (rounds == 1 ? "" : "s");
+    }
+
     static String number(double v) {
         return v == Math.rint(v) && Math.abs(v) < 1e15 ? Long.toString((long) v) : Double.toString(v);
     }

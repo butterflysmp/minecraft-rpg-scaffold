@@ -49,6 +49,9 @@ public final class StatsSheetValues {
     private final OptionalInt quiverSize;
     private final OptionalInt reloadTicks;
 
+    /** N3 (2026-12-05): the size line's label, the held weapon's (RangerType.sizeLabel): "Quiver" or "Magazine Size". */
+    private final String quiverLabel;
+
     /** T6 (2026-11-28): the cooldown-reduction percent, UNCLAMPED; the sheet line clamps (StatsSheetLines.cooldownReduction). */
     private final double cooldownReduction;
 
@@ -67,6 +70,7 @@ public final class StatsSheetValues {
         this.critDamageBonus = b.critDamageBonus;
         this.quiverSize = b.quiverSize;
         this.reloadTicks = b.reloadTicks;
+        this.quiverLabel = b.quiverLabel;
         this.cooldownReduction = b.cooldownReduction;
         this.maxSouls = b.maxSouls;
         this.soulHarvesting = b.soulHarvesting;
@@ -124,6 +128,9 @@ public final class StatsSheetValues {
     /** True when the quiver pair is present, so the sheet's two extra lines are rendered. */
     public boolean hasQuiver() { return quiverSize.isPresent(); }
 
+    /** N3: the size line's label (StatsSheetLines.QUIVER_SIZE_LABEL unless the held weapon names another). */
+    public String quiverLabel() { return quiverLabel; }
+
     public double cooldownReduction() { return cooldownReduction; }
 
     /** T6: the line shows only when the stat is above 0 (CC'S CALL). */
@@ -158,6 +165,7 @@ public final class StatsSheetValues {
         private double critDamageBonus;
         private OptionalInt quiverSize = OptionalInt.empty();
         private OptionalInt reloadTicks = OptionalInt.empty();
+        private String quiverLabel = StatsSheetLines.QUIVER_SIZE_LABEL;
         private double cooldownReduction;
         private double maxSouls;
         private double soulHarvesting;
@@ -208,6 +216,13 @@ public final class StatsSheetValues {
         public Builder quiver(int capacity, int reloadTicks) {
             this.quiverSize = OptionalInt.of(capacity);
             this.reloadTicks = OptionalInt.of(reloadTicks);
+            return this;
+        }
+
+        /** N3: the pair under the held weapon's own label ({@code RangerType.sizeLabel}). */
+        public Builder quiver(int capacity, int reloadTicks, String label) {
+            quiver(capacity, reloadTicks);
+            this.quiverLabel = label;
             return this;
         }
 

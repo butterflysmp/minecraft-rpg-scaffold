@@ -145,7 +145,8 @@ public final class StatsSheetProjection {
                 .filter(WeaponDefinition::hasQuiver)
                 .ifPresent(weapon -> values.quiver(
                         QuiverSize.resolve(weapon.quiverSize(), stats.quiverSizeBonusValue(id), stats.quiverSizePercentValue(id)),
-                        ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id))));
+                        ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id)),
+                        weapon.storeType().sizeLabel()));   // N3: "Magazine Size" on a crossbow
 
         return Optional.of(values.build());
     }

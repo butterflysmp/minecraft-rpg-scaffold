@@ -78,6 +78,7 @@
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["14" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher
@@ -166,6 +167,7 @@
    "Quiver: --/25" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["34" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Patience is the only string it answers to;" color=#AAAAAA O=. B=. S=. U=. I=T
    "what it cannot see, it lets pass." color=#AAAAAA O=. B=. S=. U=. I=T
@@ -280,6 +282,7 @@
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["16" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Short to draw." color=#AAAAAA O=. B=. S=. U=. I=T
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
@@ -308,6 +311,7 @@
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["16" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.8s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- wooden_sword
@@ -983,6 +987,7 @@ armor.slotNoun(FEET) = Boots
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["16.1" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher + power 3
@@ -1130,6 +1135,7 @@ armor.slotNoun(FEET) = Boots
    "Quiver: --/25" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["39.1" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Patience is the only string it answers to;" color=#AAAAAA O=. B=. S=. U=. I=T
    "what it cannot see, it lets pass." color=#AAAAAA O=. B=. S=. U=. I=T
@@ -1268,6 +1274,7 @@ armor.slotNoun(FEET) = Boots
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["18.4" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Short to draw." color=#AAAAAA O=. B=. S=. U=. I=T
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
@@ -1296,6 +1303,7 @@ armor.slotNoun(FEET) = Boots
    "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["18.4" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.8s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- wooden_sword + sharpness 3

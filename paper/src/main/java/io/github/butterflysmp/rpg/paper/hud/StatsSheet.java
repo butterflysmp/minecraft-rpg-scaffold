@@ -134,7 +134,7 @@ public final class StatsSheet {
         // is an offensive stat and reads as part of that group, with the reload indented under it the
         // way every other second-of-pair line is.
         if (v.hasQuiver()) {
-            lines.add(line(StatsBarText.SWORDS, StatsSheetLines.QUIVER_SIZE_LABEL,
+            lines.add(line(StatsBarText.SWORDS, v.quiverLabel(),
                     StatsSheetLines.quiverSize(v.resolvedQuiverSize().getAsInt()), QUIVER_COLOR));
             lines.add(line(null, StatsSheetLines.RELOAD_TIME_LABEL,
                     StatsSheetLines.reloadTime(v.resolvedReloadTicks().getAsInt()), QUIVER_COLOR));

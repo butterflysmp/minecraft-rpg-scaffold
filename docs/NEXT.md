@@ -11609,3 +11609,12 @@ Charm, Ward Charm, Mending Charm, Brawler's Guantlet, Fletcher's Quiver, and Sag
   accessory class damage, three type tokens, four materials).
 - **Owed to the seat before the deletion:** how a frozen scenario that wears one is retired (`GATE-mana-necklace.yml` MN6),
   and whether that code goes with them. The plan's 4.4 lists all five questions.
+
+## NEXT: EXPANDED QUIVER FOR BOWS ONLY, AND A MAGAZINE ENCHANT FOR CROSSBOWS (Ben, 2026-12-05)
+
+Ben, 2026-12-05, verbatim, asked whether crossbows read "Magazine Size" and "+N Magazine Rounds": *"4. yes magazine size,
+we will rework extended quiver enchant to only be for bows and make a new magazine increasing enchantment for crossbows
+later."* The Ranger rework's N3 (#463) renames the words only: on a crossbow the stats sheet reads "Magazine Size" and
+`expanded_quiver`'s line reads "+N Magazine Rounds". **The enchant itself is NOT reworked:** it still rolls on any weapon
+with a quiver, crossbows included (#459 gave the Crossbow one). The rework is: `expanded_quiver` restricted to bows, and
+a new magazine-size enchant for crossbows. Neither is built.

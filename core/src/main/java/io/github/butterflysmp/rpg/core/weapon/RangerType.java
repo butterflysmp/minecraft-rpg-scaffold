@@ -14,15 +14,32 @@ import java.util.Locale;
  * store is ONE mechanism (the seat's F12 (a)): the same {@code quiver_*} item keys under either name.
  */
 public enum RangerType {
-    BOW("bow", "Quiver"),
-    CROSSBOW("crossbow", "Magazine");
+    BOW("bow", "Quiver", "Quiver", "Arrow"),
+    CROSSBOW("crossbow", "Magazine", "Magazine Size", "Round");
 
     private final String material;
     private final String storeName;
+    private final String sizeLabel;
+    private final String roundNoun;
 
-    RangerType(String material, String storeName) {
+    RangerType(String material, String storeName, String sizeLabel, String roundNoun) {
         this.material = material;
         this.storeName = storeName;
+        this.sizeLabel = sizeLabel;
+        this.roundNoun = roundNoun;
+    }
+
+    /**
+     * N3 (Ben, 2026-12-05: "4. yes magazine size"): the stats sheet's label for the store's size. A bow reads as it did,
+     * "Quiver"; a crossbow reads "Magazine Size". The same rule as {@link #storeName()}, keyed on the type.
+     */
+    public String sizeLabel() {
+        return sizeLabel;
+    }
+
+    /** N3: what one round in the store is called, singular: "Arrow" (a bow's "+2 Quiver Arrows"), "Round" (a crossbow's). */
+    public String roundNoun() {
+        return roundNoun;
     }
 
     /** The material token this type must be carried in, as {@code CraftResultToken.token} normalises one. */
