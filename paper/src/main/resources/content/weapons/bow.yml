@@ -37,9 +37,9 @@
 #     (it flies 4.6% further than vanilla's at 10 ticks, 9.8% at 20, 20.8% at 40, executed); vanilla's inaccuracy
 #     (1.0) and the shooter's own motion are not added; vanilla's full-draw critical arrow is not ours (our crit is
 #     the crit stat); and our arrow ends at max_lifetime_ticks 120 where vanilla's flies until it lands.
-#   - KNOCKBACK: STOP, OPEN FOR BEN. Ruling K let vanilla's arrow carry its own knockback; that arrow no longer flies,
-#     so the Bow now pushes nothing. His 2026-09-13 ruling says a travelling ranged weapon authors one; no strength is
-#     authored here until he names it.
+#   - KNOCKBACK 0.1, Ben, 2026-12-05: "2. sure", asked 0.1 (the short bows' value) as a starting point. Ruling K let
+#     vanilla's arrow carry its own knockback; that arrow no longer flies, and his 2026-09-13 ruling says a travelling
+#     ranged weapon authors one.
 
 id: bow
 display_name: "Bow"
@@ -66,3 +66,5 @@ triggers:
     on_hit:
       - type: weapon_damage
         element: kinetic
+      - type: knockback
+        strength: 0.1          # Ben, 2026-12-05: "2. sure" (0.1, the short bows' value, as a starting point)
