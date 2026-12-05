@@ -103,7 +103,7 @@ class QuiversSignatureTest {
      * renders in one call, so <b>a fourth write site cannot express the write without the render.</b>
      * This guards the other half — that nobody reopens the raw path beside it.
      *
-     * <p>{@link QuiverItems#stampFull} is the single legitimate raw writer and is <b>MINT-ONLY</b>,
+     * <p>{@link QuiverItems#stampAtMint} ({@code stampFull} until 2026-12-05) is the single legitimate raw writer and is <b>MINT-ONLY</b>,
      * where {@code applyLore} follows by construction. A call to it from {@code Quivers} would be an
      * in-play write with no render, which is precisely the shipped defect, so it is refused here too.
      *
@@ -124,8 +124,8 @@ class QuiversSignatureTest {
         assertTrue(code.length() < raw.length(), "comment stripping removed nothing");
         assertFalse(code.contains("{@link"), "javadoc survived the strip; the scan would read prose");
 
-        assertFalse(code.contains("stampFull"),
-                "stampFull is MINT-ONLY (applyLore follows it by construction). Calling it from "
+        assertFalse(code.contains("stampAtMint") || code.contains("stampFull"),
+                "stampAtMint (stampFull until 2026-12-05) is MINT-ONLY (applyLore follows it by construction). Calling it from "
                         + "Quivers is an in-play write with no render -- the same defect by a "
                         + "different door. Use setLoaded.");
 

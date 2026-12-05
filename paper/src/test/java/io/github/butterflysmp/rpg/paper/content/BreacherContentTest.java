@@ -148,8 +148,9 @@ class BreacherContentTest {
     }
 
     /**
-     * What a MINTED Breacher's tooltip reads (the gate's BR1 predicts this, word for word). The mint stamps a full
-     * magazine ({@code WeaponItems.mint}: {@code QuiverItems.stampFull}), so a given one reads "Quiver: 2/2". The
+     * What a LOADED Breacher's tooltip reads (the gate's BR1 predicted this, word for word, when the mint stamped a full
+     * magazine). Since the Ranger rework's T3 (2026-12-05) a minted one starts EMPTY ({@code QuiverItems.stampAtMint});
+     * this stages 2 loaded, so it reads "Magazine: 2/2" (T2). The
      * damage line is the spread's count after the per-pellet 40 x score / 100 (WeaponLoreLines.deliveredShots): "40 x 4".
      */
     @Test
