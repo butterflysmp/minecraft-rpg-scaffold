@@ -452,7 +452,7 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
     private void feedback(Player player, Location at, EnchantBehaviour.Blink blink) {
         if (blink.particle() != null) {
             at.getWorld().spawnParticle(Particle.valueOf(blink.particle().toUpperCase(Locale.ROOT)), at.clone().add(0, 1.0, 0),
-                    blink.particleCount(), 0.3, 0.5, 0.3, 0.02);
+                    blink.particleCount(), 0.3, 0.5, 0.3, 0.02, null, true);
         }
         if (blink.sound() != null) at.getWorld().playSound(at, blink.sound(), 1.0f, 1.0f);
         if (trace.getAsBoolean()) {

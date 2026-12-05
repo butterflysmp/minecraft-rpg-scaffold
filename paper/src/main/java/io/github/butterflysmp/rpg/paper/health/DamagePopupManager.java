@@ -84,7 +84,7 @@ public final class DamagePopupManager implements HealthListener {
         // read above legal. Shown to everyone, not just the dealer, because a crit landing is a fact
         // about the fight rather than a private readout like the number.
         if (change.wasCrit()) {
-            target.getWorld().spawnParticle(Particle.CRIT, x, y, z, CRIT_PARTICLE_COUNT, 0.2, 0.2, 0.2, 0.0);
+            target.getWorld().spawnParticle(Particle.CRIT, x, y, z, CRIT_PARTICLE_COUNT, 0.2, 0.2, 0.2, 0.0, null, true);
         }
         int id = ids.next();
         sender.spawn(dealer, id, x, y, z, text);
