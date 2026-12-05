@@ -142,7 +142,10 @@ final class AbilitySchema {
                         // THE SALVO (Solar Flare, the seat's N1, 2026-11-28): OPTIONAL, absent is null; present, its count and
                         // interval_ticks are REQUIRED (CastSpec.Projectile.Salvo judges them, and the record refuses a
                         // salvo without a burst or beside a spread).
-                        parseSalvo(s.getConfigurationSection("salvo")));
+                        parseSalvo(s.getConfigurationSection("salvo")),
+                        // N4 (the Ranger rework, 2026-12-05): OPTIONAL, absent is 0, no drag (every projectile before it). Present,
+                        // vanilla's per-tick velocity multiplier, its arrow's 0.99 (ProjectileFlight's drag javadoc).
+                        s.getDouble("drag", io.github.butterflysmp.rpg.core.combat.ProjectileFlight.NO_DRAG));
             }
             case "dash"       -> new CastSpec.Dash(
                     s.getDouble("distance", 12), s.getDouble("speed", 1.6), s.getDouble("lift", 0.4),
