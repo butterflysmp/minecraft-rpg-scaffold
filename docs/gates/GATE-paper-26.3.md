@@ -653,3 +653,307 @@ which adds no class); the boot's own reading is R0d. **The old-jar control is ca
 - **A client jar for 26.3 now exists** (UNREAD table's note): the 37 client facts can be re-read offline before the next
   gate that depends on one.
 - **26.3's `white-list` default is `true`** (D6); `run\server.properties` sets `white-list=false` explicitly. Not a row.
+
+## THE BOOT OF 2026-12-05 — READINGS (appended; nothing above edited)
+
+**The boot:** `gate/paper-26.3` at `c2b9bbe27151`, on Paper 26.3 build 273 and PacketEvents 2.14.0, the first 26.3
+server on this machine. Seat approval from origin 2026-12-04 (the twelve heads named below); Ben's "Ready" in the
+booter's context. Every clause below is read by its named fields against its prediction: **as predicted**, **differs**
+(both quoted) or **void** (why). A differing clause is not ruled here; it is the seat's.
+
+### THE CHECKLIST, TICKED (CARRIED STATE, IN ITS ORDER)
+
+1. The seat's boot approval from origin, and Ben's own "Ready", both in the booter's context.
+2. **Heads, `git ls-remote --heads origin`,** each EQUAL to the seat's: master `8bf67c8479e5`, #435 `b0ab696488e9`, #436
+   `1e01d0dd55d8`, #437 `f03b1307b69a`, #438 `c13f43a8f35c`, #439 `f46600a3523e`, #440 `b51146fdb031`, #441 `d38d8bc0eff0`,
+   #442 `74e4248f5171`, #443 `526b1e44b770`, #445 `7f4603111b8f`, #444 `c2b9bbe27151`. Each an ancestor of the next
+   (`git merge-base --is-ancestor`, eleven `ok`). CI by head commit (`gh run list --commit`): `push=success` and
+   `pull_request=success` on each branch; master `push=success`. `git status --porcelain` printed nothing; `git rev-parse
+   HEAD` = `c2b9bbe271512299baa6e07364cd20078d364178` = the wire.
+2a. `./scripts/check-crlf.sh`, before the backup: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary
+   fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 2312 files in the WORKING TREE
+   (tracked + untracked, ignores honoured): 58 LF, 2254 CRLF, 0 MIXED`; **`CLEAN -- no file in the sweep is mixed.`**
+3. `java.exe` count: **1, then 0.** The one was PID 15512, IntelliJ's Maven importer (its command line:
+   `-Didea.maven.embedder.version=3.9.11`), not a server. STOPPED and reported; on the seat's ruling (dated note A) PID
+   15512 alone was ended; the count then read **0**. It did not return before step 15.
+4. **The backup, TAKEN BEFORE `run\paper.jar` WAS TOUCHED:** `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-05-pre-paper-26.3-run`,
+   a new folder. robocopy **exit 1** (Dirs 345 copied, Files 1035 copied, 0 failed). **`run files=1035 bytes=439184642`;
+   `backup files=1035 bytes=439184642`: EQUAL.** Both `paper.jar` SHA-256
+   **`1D70B1DAB9CF4A6DE615209A536F3A45A2186240253C428213CE2188AB95E5F7`** (the 26.1.2 jar a rollback needs). `Test-Path`
+   True on each of the 21 named items (`paper.jar`, `versions\26.1.2`, `libraries`, `cache`, `config`, `plugins`,
+   `plugins\Rpg`, `plugins\bStats`, `plugins\spark`, `plugins\packetevents-spigot-2.14.0.jar`,
+   `plugins\rpg-0.1.0-SNAPSHOT.jar`, `world`, `logs`, `server.properties`, `bukkit.yml`, `spigot.yml`, `ops.json`,
+   `whitelist.json`, `usercache.json`, `version_history.json`, `logs\latest.log`); 432 older `.log.gz` in it.
+5. **From the backup:** his profile 354 bytes `943b452a…`: mage, fire, `lifetimeXp 712641`, `souls 0`, **no `health`
+   key**; accessories `entries: []`; build cells `ranger`, `melee` only. His `.dat` (6758 bytes `1438f53a…`, mtime
+   2026-12-03 13:47:40.76), read by the 26.1.2 server jar's `NbtIo` from a scratchpad copy: `equipment=null`,
+   `foodSaturationLevel=0.0f`, `playerGameType=0`, 0 entries in slot 6; **`SelectedItemSlot=3`, DIFFERS from the
+   predicted 6**; slot 3 empty; hotbar items only in slots 7 (echo shard) and 8 (nether star). STOPPED and reported;
+   ruled (dated note B).
+6. **M, EXECUTED** (jshell on this head's `core` and `storage` classes and Gson 2.11.0, on a scratchpad copy of the
+   backup's profile): `load: lifetimeXp=712641 class=mage element=fire savedHealth=OptionalDouble.empty`; `effective
+   level=50 MAX_HEALTH {level=250.0}`; `fragments=[null, null, null, null]`; **`M=350.0 V=300.0`**: as predicted.
+7. **THE STAGE:** `run\` copy EQUAL to the backup's (`cmp`) before the edit; `"health": 300.0` after `"souls": 0`
+   (marker 1; `diff` against the backup: that line and the comma only); 373 bytes `32b3574e…`; read back through
+   `FilePlayerRepository.load`: **`savedHealth=OptionalDouble[300.0]`**.
+8. **The 26.3 jar:** `id=273 channel=STABLE name=paper-26.3-273.jar
+   sha256=2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364` (the API's field names as the gate wrote
+   them); downloaded `2279e4e0…041364`, `equal_api=True equal_literal=True`; placed, `run\paper.jar`
+   `2279e4e0…041364`. `run\plugins` jars: `packetevents-spigot-2.14.0.jar`, `rpg-0.1.0-SNAPSHOT.jar` (no other
+   `packetevents*`).
+9. **The R0b control on the OLD deployed jar** (`rpg-0.1.0-SNAPSHOT.jar` of 2026-12-03 13:44:21): **6 `ABSENT`; then 4
+   `PRESENT`; then 3 `PRESENT`**: as predicted.
+10. `level.dat` `difficulty_settings={difficulty:"normal",hardcore:0b,locked:0b}`; the overworld's `weather.dat`
+    `raining:0b`, `thundering:0b`, `clear_weather_time:27417`; `world_clocks.dat` `7e0d689c…` (GATE-login-health's
+    reading); config line 12 `dev-pack-on-join: true`; no `run\rpgfight`; `world\dimensions\rpgfight` empty.
+11. "BOOTING NOW" in its own message, with "Ben: do NOT log in until I tell you R0 passed." and "The first 26.3 boot
+    upgrades the world; it cannot be undone except by the backup."; the boot ran on Ben's next message ("ok").
+12. Start mark (the feed file) **08:44:58.44**; boot as `tail -n +1 -f <feed> | ./scripts/dev-server.sh
+    --refresh-content`. **Deployed jar 08:46:03.32, NEWER than the mark; `latest.log` first line `[08:46:08]`, after
+    the jar**; Paperclip printed `Downloading mojang_26.3.jar`, `Applying patches`; **`Done (7.215s)` at 08:46:14.**
+13. R0 read with **0** `joined the game` lines; R0h STOPPED and ruled (dated note C); R0k fed; **"R0 PASSED" sent in its
+    own message before he logged in. His join: 08:52:18** (the last R0 line, the parse check, 08:50:02).
+14. AR1 read at his join; "go" sent; the run 08:52:52 to 08:54:52; "you may type /stop now" sent.
+15. His `/stop` at 08:55:30; `Stopping server`, `HEALTH SAVE … state=live current=350.000 writes=350.000`, `Saving
+    players`, `Saving worlds`, `All RegionFile I/O tasks to complete`, through `Awaiting termination of I/O pool`;
+    **`java.exe` 0** (no importer, no server). Step 9a: no `tail` of CC's own was started; **`1` live (the feeder,
+    started 08:45:02), killed, `0` after.**
+16. See *STEP 16* below.
+
+### R0 (0 PLAYERS ONLINE)
+
+- **R0a:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+  26.3.build.273-stable)`; also `Loading Paper 26.3-273-main@f9a9898 … for Minecraft 26.3`, `Starting minecraft server
+  version 26.3`. Lines naming `26.1.2`: **0**. **As predicted.**
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`; `2.13.0`: **0**. **As predicted.**
+- **R0c:** `[Rpg] Build: c2b9bbe2`; not `-dirty`, not `unknown`. **As predicted.**
+- **R0d:** the deployed jar: **6 `PRESENT`, 0 `ABSENT`; then 4 `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`** (15 lines). **As
+  predicted.**
+- **R0e:** the nine lines, timestamps stripped and sorted, against the backup's `latest.log` (the boot of `c8cda11b`):
+  **`diff` silent**; each exactly one. **No count moved.** As read: `Loaded 13 abilities, 64 visuals, 5 statuses, 7
+  elements, 39 enchants, 4 pools, 8 fragments, 7 aspects, 31 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7
+  mobs, 1 mob elements, 9 recipe…`; `Mint-on-craft: 62 indexed, 62 claiming, of 93 gear definitions`; `Loaded smithing:
+  9 upgrades […]`; `Convert-on-arrival: 17 materials {…}`; `Loaded 3 summon(s)`; `Custom recipes: 9 registered, 0
+  replaced, 0 refused, of 9 authored (9 minting gear)`; `Party command /party registered as [rpg:party, party]`;
+  `Catalogue: 97 entries listed of 103 gear definitions`; `Screen command /catalogue registered as [rpg:catalogue,
+  catalogue]`. **As predicted.**
+- **R0f:** `[Rpg] Selftest: dev server, 737 scenarios across 81 gates [melee-cell, level, …]`, exactly one; `728
+  scenarios` **0**; `80 gates` **0**. **As predicted.**
+- **R0g:** `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`, at INFO. **REPORTED:
+  `typeId=1`** (every 26.1.2 boot read 1). `UNVERIFIED Phage swell packet`: **0**. **As predicted.**
+- **R0h:** `[Rpg]` WARN, ERROR or SEVERE: **0**; stack traces naming our package: **0**; `Refusing` **0**, `Skipping`
+  **0**. **The `legacy`/`unsupported` clause: DIFFERS: predicted 0, read 1**: line 70, `[08:46:14] [Server thread/INFO]:
+  [Rpg] Selftest: dev server, 737 scenarios across 81 gates [melee-cell, level, nexus-polish, legacy-a, legacy-b, …`
+  (the gate names `legacy-a`, `legacy-b`). Ruled (dated note C); **re-read on the ruling: lines containing `legacy` or
+  `unsupported` (any case) other than line 70: 0.**
+- **R0i:** `[Rpg] FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight
+  folders=0`; no `deleting`, no `orphan`. **As predicted.**
+- **R0j:** `PROFILE LOADED`, `HEALTH ARRIVAL`, `HEALTH SAVE` before his join: **0**. **As predicted.**
+- **R0k, THE PARSE CHECK** (71 lines fed at 08:50:02, 0 players online; the 67 commands regenerated from
+  `GATE-paper-26.3.yml` by `grep '^  - cmd: '`, quoting removed, `sort -u`, and `diff` EQUAL to
+  GATE-paper-26.3-notes.md §7's table, whose two extra lines are the controls). Everything the log printed after the
+  feed, whole:
+  ```
+  [08:50:02] [Server thread/INFO]: System chat: Expected double
+  ...:zombie,x=~-1]<--[HERE]
+  [08:50:02] [Server thread/INFO]: System chat: Incorrect argument for command
+  ...s run rpg nosuchverb<--[HERE]
+  [08:50:02] [Server thread/INFO]: [Not Secure] [Server] PARSECHECK BEGIN
+  [08:50:02] [Server thread/INFO]: [Not Secure] [Server] PARSECHECK END
+  ```
+  **Both controls failed to parse; none of the 67 printed anything.** As read: the two control errors are logged BEFORE
+  the `BEGIN` line, not between the brackets. The 26.1.2 parse check of 2026-12-03 (`2026-12-03-5.log.gz` in the
+  backup, lines 95 to 98) logged the same order (its control's error, then `BEGIN`, then `END`). New on 26.3: the error
+  lines carry a `System chat: ` prefix. `joined the game` before and after the feed: **0**.
+
+### THE ROWS
+
+**THE REPLY INSTRUMENT'S CONTROL (LC1's first TELL): PRESENT.** `TELL LEFT-CLICK ONCE, in the air …` (08:52:56) is
+followed by `REPLY "LEFT-CLICK ONCE, in the air in front of you (not at the floor), with the sword in your hand. Then
+touch nothing until the chat says DONE." [gold]`. **As read, the REPLY is logged 15 seconds after its TELL** (08:53:11),
+with 30 action-bar REPLYs at the same second: the instrument's REPLY lines arrive in bursts. The same is seen in WR1
+(`REPLY "STRIKEDEV ready n=40 …"` at 08:53:52, its line at 08:53:37) and PY1 (the question's REPLY logged after the
+`ASK` line, 08:54:52). Every REPLY clause below is read by its order in the log; none is void.
+
+**AR1 (at his join, 08:52:18):**
+1. `[rpg-storage-io/INFO]: [Rpg] PROFILE LOADED player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 health=300.000`, exactly one.
+   **As predicted.**
+2. `HEALTH ARRIVAL player=BaronVonYeetus cause=join target=300.000 max=350.000 net=0.000 result=300.000 tick=7277`,
+   exactly one, after 1. **As predicted.**
+3. `HEALTH ARRIVAL RENDER player=BaronVonYeetus current=300.000 max=350.000 vanillaHealth=22.286 vanillaMax=26.000
+   tick=7277`, the same tick, after 2. **As predicted.**
+4. His join to `SELFTEST RUN START`: no `cause=respawn`, no second `HEALTH ARRIVAL player=` (one in the whole log), no
+   `Failed to load profile`, no `HEALTH SAVE`. **As predicted.**
+
+**LC1:**
+1. `REPLY "1/250 uses left (damage 249) -- BROKEN" [yellow]`. **As predicted; REPORTED: the maximum `m` = 250.**
+2. `HELDID slot=0 item=iron_sword offhand=empty`. **As predicted.**
+3. `TELL LEFT-CLICK ONCE, …`, then `REPLY "LEFT-CLICK ONCE, … says DONE." [gold]`. **As predicted** (the delay above).
+4. `REPLY "Your weapon is broken -- repair it before using it." [gray]`: **exactly one** in the wait, after the TELL's
+   REPLY. **As predicted.**
+5. **LOGGED: `SWING kind=arm shot=none` between `DRIVE watch_swings on` (08:52:56) and `off` (08:53:11): 1, at
+   08:52:59.**
+6. No `PLAYERHIT` and no `REPLY` naming a cooldown or mana in the row: **0**. **As predicted.**
+7. `HELDID slot=0 item=iron_sword offhand=empty` at the end. **As predicted.**
+
+**LC2:**
+1. `REPLY "1/250 uses left (damage 249) -- BROKEN" [yellow]`; `HELDID slot=0 item=iron_sword offhand=empty`. **As
+   predicted.**
+2. `DRIVE reload held=iron_sword`, then exactly one `REPLY "Your weapon is broken -- repair it before using it."
+   [gray]`. **As predicted.**
+3. `SWING kind=arm` between `watch_swings on` and `off`: **0**. **As predicted.**
+
+**DM1:**
+1. `PROBE tag=dm1c 663d2647-… cow customHP=50.000/50.000 fireTicks=0 dead=false d=3.000 dy=0.000`. **As predicted.**
+2. `HELDID slot=0 item=iron_sword offhand=gold_nugget`. **As predicted.**
+3. After `DRIVE attack Player#attack target=663d2647-… cow d=3.000 charge=1.000 attack_damage=23.000`: exactly one
+   `PLAYERHIT caster=b6ae27e9-… source=iron_sword/left_click target=663d2647-… cow element=kinetic sent=23.000
+   crit=false triggerScore=100`. **As predicted.**
+4. `PROBE tag=dm1c 663d2647-… cow customHP=27.000/50.000`. **As predicted.**
+   Not predicted, as read: `DRIVE reset_charge HumanEntity#resetCooldown cooldown=0.0400->0.0400` after the hit.
+
+**DM2:**
+1. `PROBE tag=dm2z 31cf06ba-… zombie customHP=100.000/100.000 fireTicks=0 dead=false d=3.000 dy=0.000`. **As predicted;
+   REPORTED: its health 100.000/100.000.**
+2. Exactly one `HURT before=0.010 after=0.010 defense=0.000 dealer=31cf06ba-1437-4fff-bb04-593ebbc7eee5
+   dealerType=zombie`, after the `damage` CMD. **As predicted. REPORTED: no suffix** (no ` attack=`, no ` cause=`).
+   **REPORTED: the `damage` command's reply `"Applied 0.2 damage to BaronVonYeetus"`.** Beside it: `MOBHIT
+   cause=ENTITY_ATTACK direct=zombie causing=zombie difficulty=NORMAL raw=0.002 vanilla=0.002 gs=100 from=DIRECT
+   custom=false applied=0.010 ratio=5.000 victimMax=100.0`.
+3. `SELF customHP=99.990/100.000 at=103.68 201.83 -3.50 onGround=false fall=0.000`: alive. **As predicted.**
+
+**SM1:**
+1. `Enchant data cleared -- both keys removed.`, `Slot 0 candidate 0: Unbreaking (locked).`, `Slot 0: Unbreaking
+   unlocked to II.`, `Slot 0 active: Unbreaking II (consumes durability on 33% of uses).` (**REPORTED suffix:** ` (consumes
+   durability on 33% of uses)`); **REPORTED: `1424/1561 uses left (damage 137)` [green].** **As predicted.**
+2. `HELD diamond_pickaxe DIAMOND_PICKAXE x1 name="Diamond Pickaxe" [white, green] italic lore=["Unbreaking II" [gray];
+   "" []; "Uncommon Pickaxe" [green]]`. **As predicted.**
+3. `VANILLA use=netherite input=diamond_pickaxe result=NETHERITE_PICKAXE x1 id=netherite_pickaxe wear=137/2031
+   enchant_data=v1;unbreaking=2:0 rolled=true name="Netherite Pickaxe" [white, green] italic lore=["Unbreaking II"
+   [gray]; "" []; "Uncommon Pickaxe" [green]] input_wear=137/1561 input_enchant_data=v1;unbreaking=2:0
+   input_rolled=true`: the carry as equality (`v1;unbreaking=2:0` both sides, `true` both, 137 both). **As predicted.**
+4. `VANILLA use=netherite input=plain:diamond_pickaxe result=NETHERITE_PICKAXE x1 id=none wear=0/2031 enchant_data=null
+   rolled=false name="Netherite Pickaxe" [white] lore=[] input_wear=0/1561 input_enchant_data=null input_rolled=false`.
+   **As predicted; REPORTED: `name="Netherite Pickaxe" [white]`.**
+5. `INVENTORY diamond_pickaxe slots=[0x1]`, `INVENTORY netherite_pickaxe slots=[]`; `SMITH took`: **0**. **As
+   predicted.**
+
+**SU1** (U = 8656, `COOLDOWN start … key=blaze_lantern/right_click … tick=8656`; S = U + 10 = 8666):
+1. `SUMMON sentry … target=4157e777-… (b3a) … reason=acquired:nearest tick=8666`: **A = 8666 ∈ [8666, 8667]. As
+   predicted.**
+2. Six shots on b3a: `n=1/3 burst=8666 tick=8666`, `n=2/3 tick=8670`, `n=3/3 tick=8674`; `n=1/3 burst=8716 tick=8716`,
+   `n=2/3 tick=8720`, `n=3/3 tick=8724`: **spacing 4 and 4; bursts 50 apart. As predicted.** **REPORTED: every `at=` y
+   `203.26`.**
+3. Every `SUMMON sentry` and `SUMMON shot` tick in the row (8666, 8670, 8674, 8716, 8720, 8724, 8740): **even, A's
+   parity. As predicted.**
+4. Six `SUMMON hit … victim=4157e777-… authored=30.000 score=120 sent=36.000 crit=none class=0 level=0 element=fire`,
+   at 8670, 8674, 8678, 8720, 8724, 8728. **As predicted; REPORTED: each its shot + 4.**
+5. Three `DOTTICK 4157e777-… zombie status=scorch … sent=18.000 cap=18.000` at 8690, 8710, 8730 (H1 = 8670: + 20, + 40,
+   + 60). **As predicted.**
+6. `PROBE tag=b3a 4157e777-… zombie customHP=730.000/1000.000 fireTicks=108 dead=false d=6.325 dy=0.000`;
+   `SUMMONPROBE weapon=blaze_lantern … alive=true health=192.000/192.000 …`. **As predicted.**
+7. After the kill: `SUMMON sentry … target=none … dropped=dead … reason=dropped:dead tick=8740`; after the read, no
+   `SUMMON shot`, `SUMMON hit` or `DOTTICK` on b3a. **As predicted.**
+
+**WR1** (S = 8855):
+1. `DRIVE mob_target ec485dd6-… tag=wr2t tick=8811`; `TARGET tag=wr2t ec485dd6-… type=zombie target=self dead=false`;
+   `PROBE tag=wr2t ec485dd6-… zombie customHP=500.000/500.000 … d=5.000`. **As predicted.**
+2. `ARMOR slot=HEAD item=netherite_helmet damage=0 max=407 broken=false`, `slot=CHEST item=netherite_chestplate damage=0
+   max=592 broken=false`, LEGS and FEET `item=empty`; no `ARMORSTRIKE` from the chestplate's CMD to the `STRIKEDEV`
+   line. **As predicted.**
+3. `STRIKEDEV ready n=40 tier=2 last=8595 tick=8855`: 8595 = S − 260. **As predicted.**
+4. `ARMORSTRIKE player=BaronVonYeetus tier=2 damage=80 element=wither first=ec485dd6-… why=targeting count=1
+   struck=ec485dd6-… tick=8897`: **P1 = 8897, in [8895, 8899]. As predicted.**
+5. Five `DOTTICK ec485dd6-… zombie status=withering applier=b6ae27e9-… sent=25.000 cap=40.000` at 8938, 8978, 9018,
+   9058, 9098 (40 apart; the last = P1 + 201); the probe `customHP=295.000/500.000`. **As predicted.**
+6. Strike 2 `… tick=9197` = P1 + 300 exactly; no `ARMORSTRIKE` between. **As predicted.**
+7. Five `DOTTICK` at 9238, 9278, 9318, 9358, 9398; the probe `customHP=90.000/500.000`; after the armour, `STRIKEDEV
+   ready none tick=9425`. **As predicted.**
+
+**CG1:**
+1. `REPLY "CATALOGUE clear was=14 now=0" [gray]`. **As predicted; REPORTED: was=14.**
+2. **The list: `SLOT 14 WHITE_DYE name="???" [white, gray] italic lore=["Common Helmet" [white]; "Undiscovered"
+   [dark_gray]]`. DIFFERS: predicted `SLOT 14 GRAY_DYE` named `"???"`; read `WHITE_DYE`** (the name `"???"` as
+   predicted). The footer `SLOT 49 PAPER name="Discovered 0 / 97"`: **as predicted.**
+3. After the first `rpg give iron_helmet`: exactly one `CATALOGUE DISCOVERED player=BaronVonYeetus id=iron_helmet
+   via=slot-change total=1` and exactly one `REPLY "Added to your Catalogue: Iron Helmet" [gray, white]`. **As
+   predicted.**
+4. After the second: no second `DISCOVERED`, no second `Added to your Catalogue:` REPLY in the row. **As predicted.**
+5. `REPLY "CATALOGUE list count=1 ids=iron_helmet" [gray]`. **As predicted.**
+6. `SLOT 14 IRON_HELMET name="Iron Helmet" [white] italic lore=["Click for details" [dark_gray]; …]`; the footer
+   `Discovered 1 / 97`. **As predicted; REPORTED: the name's styling `[white] italic`.**
+
+**PY1** (P = 9556):
+1. `SIDEBAR lines=9 … l8="XP: 55" [white, green]`; `MANA current=100.000 max=100.000 tick=9533` (T); exactly one
+   `SIDEBAR sent player=BaronVonYeetus lines=9 changed=[8] removed=[] tick=9540` (Q = T + 7); the second probe
+   `l8="XP: 91" [white, green]`; no other `SIDEBAR sent` between the MANA line and the second probe. **As predicted.**
+2. `REPLY "Mana set to 37." [green]`; `WAYPOINT placed id=1 kind=pylon owner=BaronVonYeetus at=world 108.500 201.000
+   -3.500 uses=6 held=0 ticks_left=24000 instance=none dragon=false tick=9556` (F + (4, 0, 0)); `PYLON placed
+   player=BaronVonYeetus id=1 mana_before=37.000 mana_after=0.000 replaced=none`; `REPLY "BaronVonYeetus deployed a
+   Pylon." [gold]`, `REPLY "Pylon placed. It used all your mana." [green]`. **As predicted.**
+3. **`MARKER spawned id=1 kind=pylon frame=5132d37f-… label=a2a5f1bd-… at=world 108.500 202.200 -3.500
+   model=rpg:waypoint/pylon persistent=false billboard=FIXED yaw=-90.000 tick=9557`** (F + (4, 1.2, 0); P + 1). **As
+   predicted. The first reading of `billboard=` and `yaw=`.**
+4. `WAYPOINTPROBE player=BaronVonYeetus pylon=1 uses=6 ticks_left=23997 at=world 108.500 201.000 -3.500 frames=1
+   labels=1 frames_all=1 rift=none … channel=none mana=0.150 tick=9559` (P + 3). **As predicted.**
+5. **THE ONE ASK, Ben's answer verbatim:** `[Async Chat Thread - #3/INFO]: <BaronVonYeetus> yes`; `ASK 1
+   question="Is the pylon in front of you its portal model?" answer="yes" ticks=787`.
+6. `CHANNEL failed` **0**, `CHANNEL refused` **0**, `WARN]: [Rpg]` **0**. **As predicted.**
+
+**THE RUN'S END:** `SELFTEST RUN FINISHED`; `SELFTEST RUN RESTORED xp=712641 cell=mage/fire gamemode=SURVIVAL held=3
+mana=100.0 … difficulty=NORMAL health=350.000 … souls=0 vanilla_total=6188 discoveries=9 accessories=[-,-,-,-]
+builds=[…] armour=0 offhand=0 summons=0 fused=0 blink=none party=none waypoints=none …`, each field EQUAL to the
+`CAPTURED` line's (`armour=0 offhand=0 class=mage accessories=[-,-,-,-] discoveries=9 vanilla_total=6188 builds=[…]
+souls=0 time=1000 weather=clear`); `held=3` is his slot 3 (dated note B); `SELFTEST RUN HEALTH saved=350.000
+customHP=350.000/350.000 wrote=350.000`.
+
+**EVERY LINE AT WARN OR ABOVE, WHOEVER WROTE IT, THE WHOLE LOG (1109 lines, boot to the stop):** `/WARN]`, `/ERROR]`,
+`SEVERE`, `Exception`: **0.**
+
+### STEP 16 (AFTER THE READING)
+
+- His profile as the stop left it: 373 bytes `73b2aa3a…`, `"health": 350.0` after `"souls": 0,`.
+- The key REMOVED (a scripted edit): `"health"` count **0**; 354 bytes. `diff` against the backup's file: **one line,
+  `lastSeenEpochMillis` `1796323660714` → `1796478930609`.** Field by field: **14 fields each side; every field EQUAL but
+  `lastSeenEpochMillis`.**
+- His Catalogue discoveries, inventory, armour, level, class and accessories: the `RESTORED` line above, EQUAL to
+  `CAPTURED`.
+- **A BOOTER'S ERROR, FOUND AND UNDONE IN THIS STEP:** a leftover loop in the step-16 command wrote a 310-byte
+  `b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.json.fields.tmp` beside his profile in BOTH `run\plugins\Rpg\players` and the
+  BACKUP's. Both were deleted. The backup re-measured after: **`files=1035 bytes=439184642`** (EQUAL to step 4),
+  `paper.jar` `1D70B1DA…95E5F7`, his profile `943B452A…`; no file in the backup with a write time after the backup was
+  taken.
+
+### DATED NOTES, 2026-12-05 (the gate is frozen; these are the record of the seat's rulings at this boot)
+
+- **A, CARRIED STATE 3 (the seat's ruling):** PID 15512 is IntelliJ's Maven importer, not a server, and was not holding
+  `run\`; Ben cannot quit IntelliJ (the booter runs inside it). PID 15512 alone was ended and the count re-run: 0. Steps
+  3 and 15 bind 0 SERVER JVMs and 0 JVMs holding `run\`; an importer that returns is identified by its command line,
+  reported and counted apart; any `java.exe` not identifiable as it is a STOP. (It did not return.)
+- **B, CARRIED STATE 5, `SelectedItemSlot 3`, not 6 (the seat's ruling):** a WRONG PREDICTION WHERE THE GAME WAS RIGHT
+  (gate-rows.md, the failed-clause rule). The gate's "6" was the reading taken before the login-health boot; his `.dat`
+  as that boot's `/stop` left it reads 3. **SOURCE, a READ:** the `NbtIo` read of his `.dat` from the scratchpad copy
+  (6758 bytes, `1438f53a…`, mtime 2026-12-03 13:47:40.76): `SelectedItemSlot 3`, slot 3 empty, hotbar items in slots 7
+  and 8 only. The seat approved the stale line; the seat's error. What the clause held still holds: he held nothing,
+  so nothing held changed M (re-executed: 350.0). Later lines naming his selected slot are read with 3 (`DRIVE hold …
+  3->0`, `RESTORED … held=3`). No new row.
+- **C, R0h, the `legacy` clause (the seat's ruling):** R0 is NOT void. The clause read 1 line: line 70, R0f's own
+  `[Rpg] Selftest: dev server, 737 scenarios across 81 gates […]` at INFO, the match being the gate names `legacy-a` and
+  `legacy-b`. A WRONG PREDICTION WHERE THE GAME WAS RIGHT. **SOURCE, a READ:** the line itself, quoted whole above, and
+  its writer (the selftest's startup line prints `index.yml`'s gate names; two shipped gates are named `legacy-a` and
+  `legacy-b`). The clause was written to catch the server or a library naming our plugin legacy or unsupported; the seat
+  failed to exclude our own line, which R0f already binds. Re-read on the ruling: 0 such lines other than line 70. No
+  new row.
+- **D, J1 (the seat's boot approval, ruling 3):** J1 is UNREAD FOR THIS GATE; the SAFETY STOP was right; no row is
+  added; the won-dragon rule is held by `WonDragonTest` and `FightWonDragonSourceTest`. **OWED TOOLING:** a dragon-win
+  row safe by an executed sum (a dragon staged hovering or NoAI from its first tick, or a kill with him outside every
+  READ reach), and a probe of the dragon's position. When Ben next fights the dragon in play, the log's `FIGHT
+  won-dragon refused` lines are worth reading; that is not a gate.
+- **E, THE BOOT APPROVAL (the seat's ruling 4, recorded here as it asked):** the boot was approved from origin on
+  2026-12-04 at the twelve heads in step 2; #445 accepted as diffed; the build-on-the-unverified-worst-case branch ruled
+  right, not a STOP; the gate FROZEN from that approval at `c2b9bbe27151`. **No merge** until the seat has read these
+  readings from origin and Ben has given his own merge words.
+
+**Status, appended 2026-12-05: READ, ONE BOOT, at `c2b9bbe2`.** R0 read (R0h's clause ruled, note C); every row's lines
+above; one clause DIFFERS and is unruled (CG1 clause 2, `WHITE_DYE` for the predicted `GRAY_DYE`); Ben's answer to the
+one ask: "yes".
