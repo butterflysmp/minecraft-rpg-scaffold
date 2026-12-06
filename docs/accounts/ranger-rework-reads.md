@@ -468,6 +468,17 @@ exists. Each is registered as a plain item. INFERRED: no food, no consumable, no
   `boltor.yml` and `breacher.yml` use string. `RecipeRegistrar` is the one place we add recipes.
 - **This is an agent's reading with CC's spot-checks, not a committed instrument.** A `recipeclash`-style kind in
   `JarFacts.java` would make it re-runnable. It is not built here.
+- **2026-12-06, the seat's F18 (a): BUILT, as `scripts/RecipeClash.java`** (a standalone tool beside `JarFacts`, not one
+  of its kinds: `JarFacts` compares an OLD jar with a NEW one, and a grid check has one jar). Its three controls are the
+  agent's (`carrot_on_a_stick` laid out mirrored, `fermented_spider_eye`, `mushroom_stew` through `#minecraft:mushrooms`);
+  any control that misses prints `BLIND` and exits 3 with no verdict. It also reads our `content/recipes/*.yml`.
+  **Its reading on the 26.3 server jar (`run/versions/26.3/paper-26.3.jar`):** 827 shaped and 375 shapeless vanilla
+  recipes, 236 item tags, 9 content recipes; all three controls `MATCH`; the Slingshot's grid `" T" / "SL"` and its
+  mirror `"T " / "LS"` each `NO CLASH`, exit 0. The other recipe types are counted and NOT checked (dye, the special
+  crafting types, transmute, imbue, smithing, cooking, stonecutting, brewing), as before. Positive cases: a torch grid
+  reads `CLASH: [minecraft:torch]` and the Boltor's grid `CLASH: [ours:boltor]`, exit 1. Both guards were watched fail:
+  with the mirror removed the carrot control MISSES, and with tags unfollowed the stew control MISSES; each printed
+  `BLIND` and exited 3.
 
 ## R8. THE TEN WEAPONS
 
