@@ -794,17 +794,14 @@ public final class RpgPlugin extends JavaPlugin {
         this.repository = new FilePlayerRepository(
                 new File(getDataFolder(), "players").toPath(), storageIo);
         this.profiles = new ProfileService(repository, getLogger(), System::currentTimeMillis);
-        // THE NEXUS MIRROR AND THE STAR-OFF WARNING (2026-11-22): both run on the stats bar's beat, on the player's thread.
-        io.github.butterflysmp.rpg.paper.nexus.QuiverWarning quiverWarning = new io.github.butterflysmp.rpg.paper.nexus.QuiverWarning(
-                adapters.keys(), id -> profiles.starEnabled(id));
+        // THE NEXUS MIRROR (2026-11-22): on the stats bar's beat, on the player's thread. The star-off warning that ran
+        // beside it went with the off state (S9, 2026-12-06: the Nexus is always on).
         this.statsBar.bindBeat(player -> {
             // RULING M (2026-11-22): the Nexus item heals FIRST, so the redraw below draws the mirror on it this beat.
             io.github.butterflysmp.rpg.paper.nexus.NexusHealing.healIfMissing(player, adapters.keys(), profiles,
                     line -> getLogger().info(line));
             io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters.keys());
-            quiverWarning.observe(player);
         });
-        this.statsBar.bindQuit(quiverWarning::forget);
         // The reconcile loop reads each player's accessories and their PROFILE class (ruling A1), and
         // both exist only from here -- the same late-bind the store and the pool already use.
         this.healthSystem.bindAccessories(accessories, profiles);

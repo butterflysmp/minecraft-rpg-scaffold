@@ -11,7 +11,9 @@ import java.util.Set;
  *
  * <pre>
  *   22   SLOT      opens the Nexus slot picker as its own screen
- *   24   TOGGLE    the Nexus star on or off
+ *   24   (filler: the star's switch until S9, 2026-12-06)
+ *   31   STONE SLOT
+ *   33   STONE TOGGLE
  *   48   Back to the Nexus
  *   49   Close
  * </pre>
@@ -72,8 +74,12 @@ final class SettingsMenuLayout {
     /** Open the slot picker. Row 3, column 5 -- left of centre. */
     static final int SLOT_SETTING_SLOT = 22;
 
-    /** Switch the Nexus star on or off. Row 3, column 7 -- right of centre, with 23 left clear. */
-    static final int TOGGLE_SETTING_SLOT = 24;
+    /**
+     * WHERE THE STAR'S SWITCH WAS: row 3, column 7. Since S9 (2026-12-06, the Nexus always on) there is no switch and
+     * the cell is filler. Kept as a named number so the stone's switch below can still say where it sits, and so no
+     * future setting lands here without someone reading this line.
+     */
+    static final int FORMER_STAR_TOGGLE_SLOT = 24;
 
     /**
      * Open the Ability Stone's slot picker (hotbar only, ruling 2). Row 4, DIRECTLY BELOW the star's
@@ -81,7 +87,7 @@ final class SettingsMenuLayout {
      */
     static final int STONE_SLOT_SETTING_SLOT = 31;
 
-    /** Switch the Ability Stone on or off. Row 4, directly below the star's toggle. */
+    /** Switch the Ability Stone on or off. Row 4, directly below where the star's switch was. */
     static final int STONE_TOGGLE_SETTING_SLOT = 33;
 
     /**
@@ -92,7 +98,7 @@ final class SettingsMenuLayout {
      * a cell was subtracted from the filler and painted by nothing; a single list makes that
      * unrepresentable rather than detectable.
      */
-    static final Set<Integer> SETTING_SLOTS = Set.of(SLOT_SETTING_SLOT, TOGGLE_SETTING_SLOT,
+    static final Set<Integer> SETTING_SLOTS = Set.of(SLOT_SETTING_SLOT,
             STONE_SLOT_SETTING_SLOT, STONE_TOGGLE_SETTING_SLOT);
 
     /**

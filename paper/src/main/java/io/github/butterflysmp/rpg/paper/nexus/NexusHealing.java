@@ -24,7 +24,10 @@ import java.util.function.Consumer;
  * an absent profile as on, but only AFTER the load has settled ({@code profiles.whenSettled}), where absent means
  * "unreadable, permanently". This beat starts at join ({@code StatsBarSystem.onJoin}, its first beat 10 ticks later)
  * and nothing orders it after the load (READ, {@code RepeatingTask.start} arms one period and no more), so here absent
- * can mean "not yet". The heal therefore acts only on a LOADED profile that says the star is on.
+ * can mean "not yet". The heal therefore acts only on a LOADED profile.
+ *
+ * <p><b>THE NEXUS IS ALWAYS ON (S9, 2026-12-06).</b> Until then the heal also asked whether the loaded profile said the
+ * star was on. Nothing reads that field now; a stored {@code starEnabled=false} is healed like any other profile.
  */
 public final class NexusHealing {
 
@@ -34,9 +37,8 @@ public final class NexusHealing {
     public static void healIfMissing(Player player, Keys keys, ProfileService profiles, Consumer<String> log) {
         Optional<PlayerProfile> profile = profiles.profile(player.getUniqueId());
         boolean loaded = profile.isPresent();
-        boolean starOn = profile.map(PlayerProfile::starEnabled).orElse(false);
         int found = countNexus(player.getInventory(), keys);
-        if (!NexusHeal.heals(loaded, starOn, found, !player.isDead())) return;
+        if (!NexusHeal.heals(loaded, found, !player.isDead())) return;
         int slot = profile.map(PlayerProfile::nexusSlot).orElse(NexusLock.DEFAULT_LOCKED_SLOT);
         NexusSlots.converge(player, keys, slot);
         log.accept("NEXUSHEAL player=" + player.getName() + " slot=" + slot);

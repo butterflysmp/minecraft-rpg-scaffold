@@ -109,10 +109,25 @@ public record Scenario(String gate, String row, List<Step> steps) {
         RELEASE,
         /**
          * {@code <material>}: count that vanilla item in the player's STORAGE slots (the slots a reload draws from,
-         * {@code getStorageContents()}), {@code ITEMS material=<m> count=<n> slots=<i:n,...>}. Gear of that material is
-         * counted and marked {@code gear=<n>}. Added 2026-11-22 (the Breacher's brief, PR 2): what a reload took.
+         * {@code getStorageContents()}), {@code ITEMS material=<m> count=<n> gear=<n> slots=<i:n,...> nexus=<n>}. Gear
+         * of that material is counted and marked {@code gear=<n>}. Added 2026-11-22 (the Breacher's brief, PR 2): what
+         * a reload took.
+         *
+         * <p>{@code nexus=<n>} (S12, 2026-12-06, owed by GATE-ranger-rework's notes): how many of {@code count} are the
+         * Nexus item itself (its quiver MIRROR is arrows), found by its tag. {@code count} still INCLUDES them, so every
+         * line a frozen gate binds reads as it did; the new field is appended at the END for that reason. His own items
+         * are {@code count - nexus}.
          */
         PROBE_ITEMS,
+        /**
+         * {@code off} or {@code restore} (S9, 2026-12-06): stage the stored {@code starEnabled} field of his live profile.
+         * {@code off} remembers the field's current value and writes {@code false} through
+         * {@code ProfileService.setStarEnabled}; {@code restore} writes back what {@code off} remembered ({@code true}
+         * when the file had no key, since a write cannot put an absence back; both read as on, and since S9 nothing reads
+         * either). Logs {@code STARFIELD set=<off|restore> before=<true|false|absent> wrote=<true|false> ok=<bool>}.
+         * Exists so a gate can show that a stored OFF is read as ON: the always-on rule is an absence in code.
+         */
+        STAR_FIELD,
         /**
          * Log the Nexus item, found by its TAG anywhere in his inventory: {@code NEXUS slot=<i> material=<m> amount=<n>},
          * or {@code NEXUS none}. The star or its quiver MIRROR (2026-11-22, GATE-vanilla-bows): which, and how many.

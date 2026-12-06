@@ -243,4 +243,18 @@ class SelfTestStagingTest {
         assertFalse(settle.contains("isValid()"), "isValid() needs isAlive(): a dead body is never valid");
         assertTrue(settle.contains("\" first=\" + settleFirst"), "the SETTLED line says what the first poll saw");
     }
+
+    /**
+     * S12 (2026-12-06): PROBE_ITEMS names the Nexus slot apart from his storage, without changing any line a frozen gate
+     * binds. Every frozen ITEMS clause is a PREFIX ending at {@code slots=[...]} (GATE-breacher-rework BR7R2, GATE-ranger-
+     * rework RR3: {@code ITEMS material=arrow count=11 gear=0 slots=[1:3, 8:8]}), so the new field goes at the end and
+     * every old prefix still reads. The figures are RR3's own reading: 3 of his and the mirror's 8.
+     */
+    @Test
+    void s12_theItemsLineAppendsTheNexusCountAndKeepsEveryOldField() {
+        String line = SelfTestStaging.itemsLine("arrow", 11, 0, List.of("1:3", "8:8"), 8);
+        assertEquals("ITEMS material=arrow count=11 gear=0 slots=[1:3, 8:8] nexus=8", line);
+        assertTrue(line.startsWith("ITEMS material=arrow count=11 gear=0 slots=[1:3, 8:8]"), "the frozen prefix reads as it did");
+        assertTrue(line.endsWith(" nexus=8"), "the new field is the last one");
+    }
 }

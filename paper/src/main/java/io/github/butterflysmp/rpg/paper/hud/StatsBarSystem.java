@@ -79,13 +79,6 @@ public final class StatsBarSystem {
      */
     private volatile java.util.function.Consumer<Player> beatHook = player -> { };
 
-    private volatile java.util.function.Consumer<UUID> quitHook = id -> { };
-
-    /** The beat hook's quit half: per-player state it keeps is forgotten at quit (the warning's, 2026-11-22). */
-    public void bindQuit(java.util.function.Consumer<UUID> hook) {
-        this.quitHook = java.util.Objects.requireNonNull(hook);
-    }
-
     public void bindBeat(java.util.function.Consumer<Player> hook) {
         this.beatHook = java.util.Objects.requireNonNull(hook);
     }
@@ -121,7 +114,6 @@ public final class StatsBarSystem {
         TaskHandle task = tasks.remove(playerId);
         if (task != null) task.cancel();
         holds.clear(playerId);   // a hold ends on quit (the seat's ruling 2); none is ever persisted
-        quitHook.accept(playerId);   // the beat hook's per-player state (the star-off warning's), 2026-11-22
     }
 
     private void start(Player player) {
