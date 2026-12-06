@@ -27,3 +27,10 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Ranger rework) With the pack off, the Short Bow and the Withered Shortbow should show as a purple-and-black cube; the Bow and the Dragon's Plume as plain vanilla bows.
 - (Ranger rework, the amendment #462-#466) Shoot the Bow and the Crossbow at something far off (30 blocks and more): the arrow should drop and slow like a vanilla arrow does, not fly flat and far.
 - (Ranger rework) Hover a bow: it shows "Draw Time"; hover a crossbow and open /rpg stats with it held: "Magazine Size".
+- (Slingshot, the stack #468-#475) `/rpg give slingshot`, hold an iron nugget in your off hand, and hold right-click: does the wind-up look like a slingshot pulling back over 0.6 s (the frames are a placeholder, the vanilla bow's), and does letting go early shoot nothing?
+- (Slingshot) Shoot each ammunition in turn (gold, copper and iron nuggets, an egg, a snowball, an amethyst shard, flint): gold should fly slowest and flint fastest. Does each one's flight feel right, and does each look like itself in the air?
+- (Slingshot) Put a dye in your off hand and shoot a sheep: its wool should take the dye's colour, and the sheep should take no damage and not run. Then with the dye only in your hotbar: nothing should fire.
+- (Slingshot) Carry no ammunition and wind up fully: you get a gray line telling you so, and nothing is spent.
+- (Slingshot) With the pack off, the Slingshot should show as a purple-and-black cube.
+- (Dev bow, S11) `/rpg give dev_long_bow`, reload it, and draw: the shot is full power at 2 s. Does a 2-second draw feel better than the 1-second Bow? (It is a dev item: not craftable, not in the Catalogue.)
+- (Nexus, S9) Nexus Settings has no on/off switch for the star now; the star is always there.

@@ -50,9 +50,12 @@ public final class CatalogueListing {
         return List.copyOf(out);
     }
 
-    /** True for a definition that is never listed: an accessory marked {@code dev_item}. */
+    /**
+     * True for a definition that is never listed: an accessory or (S11, 2026-12-06) a weapon marked {@code dev_item}.
+     */
     public static boolean isDevItem(GearDefinition def) {
-        return def instanceof AccessoryDefinition accessory && accessory.devItem();
+        return def instanceof AccessoryDefinition accessory && accessory.devItem()
+                || def instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon && weapon.devItem();
     }
 
     /**

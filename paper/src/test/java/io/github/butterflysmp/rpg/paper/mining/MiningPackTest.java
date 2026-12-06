@@ -62,7 +62,7 @@ class MiningPackTest {
     void theFileListIsExactlyTheTree() throws IOException {
         assertEquals(new TreeSet<>(treeFiles()), new TreeSet<>(MiningPack.FILES),
                 "MiningPack.FILES must name every file under resourcepack/ and nothing else");
-        assertEquals(31, MiningPack.FILES.size(),   // 2026-12-06: + the slingshot's item definition (S4)
+        assertEquals(32, MiningPack.FILES.size(),   // 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
                 "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)"
                         + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations"
                         + " + the two short bows' pull-frame item definitions (T6 and N5, 2026-12-05)");
@@ -159,7 +159,7 @@ class MiningPackTest {
                 if (by == '\r') { withCr.add(f); break; }
             }
         }
-        assertEquals(22, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 2 bows, 1 slingshot)");
+        assertEquals(23, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 3 bows, 1 slingshot)");
         assertEquals(List.of(), withCr);
     }
 
