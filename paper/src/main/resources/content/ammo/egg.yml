@@ -1,0 +1,13 @@
+# Slingshot ammunition (S2, the seat's brief, 2026-12-06). Schema: AmmoLoader's javadoc.
+# Ben, 2026-12-06: "Ammo also has a base damage that scales with the gear score of the weapon used to fire it";
+# "Damage adds a flat damage rate"; "Power determines the velocity applied to the ammo when fired".
+# power is a FRACTION of the plain Bow's full-force speed (the seat's reading; "100% should be about a full drawn
+# bow"), the crit_chance convention: 0.75 is +75%.
+# "6. Everything is common for now."
+# Ben: "4. Egg: +150% Power; +3 Damage; Has a chance to spawn a baby chicken"
+# The plain egg only. The blue and brown eggs (26.x) are also eggs and are NOT listed: OPEN FOR BEN.
+material: egg
+rarity: common
+damage: 3
+power: 1.50
+effect: hatch_chicken

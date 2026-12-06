@@ -122,7 +122,7 @@ class RangerTypeContentTest {
     void aRangerWeaponWithNoTypeIsRefusedByName() {
         String m = assertThrows(IllegalArgumentException.class,
                 () -> WeaponLoader.rangerSpec("w", WeaponClass.RANGER, yaml("material: bow\n"))).getMessage();
-        assertEquals("weapon 'w' is class ranger and declares no ranger_type (one of bow, crossbow)", m);
+        assertEquals("weapon 'w' is class ranger and declares no ranger_type (one of bow, crossbow, slingshot)", m);
         // The control: the same file on a weapon of another class declares nothing and needs nothing.
         assertEquals(Optional.empty(), WeaponLoader.rangerSpec("w", WeaponClass.MAGE, yaml("material: bow\n")));
     }
@@ -132,8 +132,14 @@ class RangerTypeContentTest {
         assertEquals(Optional.of(RangerSpec.of(RangerType.CROSSBOW, RangerException.SOUL_FED)), WeaponLoader.rangerSpec(
                 "w", WeaponClass.RANGER, yaml("ranger_type: crossbow\nranger_exception: soul_fed\n")));
         String type = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w", WeaponClass.RANGER,
-                yaml("ranger_type: slingshot\n"))).getMessage();
-        assertTrue(type.contains("Unknown ranger_type 'slingshot'"), type);
+                yaml("ranger_type: sling\n"))).getMessage();
+        assertTrue(type.contains("Unknown ranger_type 'sling'") && type.contains("expected bow, crossbow or slingshot"), type);
+        // S1 (2026-12-06): the slingshot is a type, read with its wind-up; a wind-up with no type is refused by name.
+        assertEquals(Optional.of(RangerSpec.slingshot(12)), WeaponLoader.rangerSpec("w", WeaponClass.RANGER,
+                yaml("ranger_type: slingshot\nwind_ticks: 12\n")));
+        String wind = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w", WeaponClass.MAGE,
+                yaml("wind_ticks: 12\n"))).getMessage();
+        assertTrue(wind.contains("a slingshot's wind-up but no ranger_type"), wind);
         String exception = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w",
                 WeaponClass.RANGER, yaml("ranger_type: crossbow\nranger_exception: souls\n"))).getMessage();
         assertTrue(exception.contains("Unknown ranger_exception 'souls'"), exception);

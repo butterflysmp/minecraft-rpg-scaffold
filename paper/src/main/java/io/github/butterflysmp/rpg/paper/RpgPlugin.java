@@ -183,6 +183,8 @@ public final class RpgPlugin extends JavaPlugin {
     private EnchantRegistry enchants;
     private PoolRegistry pools;
     private FragmentRegistry fragments;
+    /** The Slingshot's ammunition, content/ammo/ (S2, 2026-12-06). One Loaded line; the slingshot's release reads it. */
+    private io.github.butterflysmp.rpg.core.weapon.AmmoRegistry ammo;
     private AspectRegistry aspects;
     private WeaponRegistry weapons;
     private ShieldRegistry shields;
@@ -295,6 +297,11 @@ public final class RpgPlugin extends JavaPlugin {
         this.summonDefs = new io.github.butterflysmp.rpg.paper.content.SummonLoader(getLogger(), RpgPlugin::isSummonableEntity)
                 .loadAll(new File(contentDir, "summons"));
         getLogger().info("Loaded " + summonDefs.size() + " summon(s)");
+        // S2 (2026-12-06): the Slingshot's ammunition. One Loaded line, or a Skipping line per bad file (AmmoLoader).
+        this.ammo = new io.github.butterflysmp.rpg.paper.content.AmmoLoader(getLogger(), name -> {
+                    Material material = Material.matchMaterial(name);
+                    return material != null && material.isItem();
+                }).loadAll(new File(contentDir, "ammo"));
         // KITS WERE REMOVED (PLAN-build-system.md section 3.2): nothing loads content/kits/ now. See the method.
         warnRetiredKitFiles(new File(contentDir, "kits"));
         // AFTER the abilities, because a pool naming an ability nothing defines is REFUSED, not warned

@@ -184,7 +184,7 @@ public record WeaponDefinition(
                     + soulHarvesting);
         }
         ranger = ranger == null ? Optional.empty() : ranger;
-        validateRanger(id, weaponClass, material, quiverSize, ammo, triggers, ranger);
+        validateRanger(id, weaponClass, material, attackDamage, quiverSize, ammo, triggers, ranger);
         triggers = List.copyOf(triggers);
         // Optional authored prose for the tooltip -- absent is empty, never null.
         flavor = flavor == null ? List.of() : List.copyOf(flavor);
@@ -224,8 +224,9 @@ public record WeaponDefinition(
      *
      * @param ammo the NORMALISED ammunition token (the compact constructor's {@code ammo}, after its default)
      */
-    private static void validateRanger(String id, WeaponClass weaponClass, String material, int quiverSize,
-                                       String ammo, List<TriggerBinding> triggers, Optional<RangerSpec> ranger) {
+    private static void validateRanger(String id, WeaponClass weaponClass, String material, double attackDamage,
+                                       int quiverSize, String ammo, List<TriggerBinding> triggers,
+                                       Optional<RangerSpec> ranger) {
         if (ranger.isEmpty()) return;
         RangerSpec spec = ranger.get();
         String type = spec.type().name().toLowerCase(java.util.Locale.ROOT);
@@ -233,7 +234,7 @@ public record WeaponDefinition(
             throw new IllegalArgumentException("weapon '" + id + "' declares ranger_type " + type
                     + " but its class is " + weaponClass.name().toLowerCase(java.util.Locale.ROOT) + ", not ranger");
         }
-        if (!spec.type().material().equals(CraftResultToken.token(material))) {
+        if (spec.type().material() != null && !spec.type().material().equals(CraftResultToken.token(material))) {
             throw new IllegalArgumentException("weapon '" + id + "' is a " + type + " and must be carried in material '"
                     + spec.type().material() + "', got '" + material + "'");
         }
@@ -264,6 +265,40 @@ public record WeaponDefinition(
             if (spec.drawTicks() <= 0) {
                 throw new IllegalArgumentException("weapon '" + id + "' binds the '" + DRAW_TRIGGER + "' trigger but"
                         + " declares no draw_ticks, so its release could not be priced");
+            }
+        }
+        if (spec.type() == RangerType.SLINGSHOT) {
+            // S1 (the seat's brief, 2026-12-06). A slingshot winds up on a held right-click and fires on the release,
+            // through the bow's release entry (the 'draw' trigger); its ammunition is picked from his inventory per
+            // shot, so it has no store (and so no reload: the generic rule above refuses reload_ticks with no store).
+            String material0 = CraftResultToken.token(material);
+            if (RangerType.BOW.material().equals(material0) || RangerType.CROSSBOW.material().equals(material0)) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and may not be carried in '"
+                        + material0 + "'; vanilla's own use of a bow or a crossbow would fight its wind-up");
+            }
+            if (spec.exception().isPresent()) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and declares ranger_exception "
+                        + spec.exception().get().token() + "; the exceptions are the crossbow standard's only");
+            }
+            if (quiverSize > NO_QUIVER) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and declares quiver_size; a"
+                        + " slingshot has no store, its ammunition is picked from his inventory at each shot");
+            }
+            if (!bindsInput(triggers, DRAW_TRIGGER)) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and binds no '" + DRAW_TRIGGER
+                        + "' trigger; a slingshot fires on its release");
+            }
+            if (bindsInput(triggers, "right_click")) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and binds a right_click trigger;"
+                        + " a slingshot's right-click is its wind-up");
+            }
+            if (bindsInput(triggers, "left_click")) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and binds a left_click trigger;"
+                        + " a slingshot has no left-click");
+            }
+            if (attackDamage <= 0) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a slingshot and declares no attack_damage;"
+                        + " its shot's amount is this base plus the ammunition's damage");
             }
         }
         if (spec.type() == RangerType.CROSSBOW) {
@@ -325,6 +360,11 @@ public record WeaponDefinition(
     /** The bow engine's N: ticks to full force. 0 on anything that is not a drawn bow. */
     public int drawTicks() {
         return ranger.map(RangerSpec::drawTicks).orElse(0);
+    }
+
+    /** S1: the slingshot's wind-up, the hold below which its release fires nothing. 0 on anything else. */
+    public int windTicks() {
+        return ranger.map(RangerSpec::windTicks).orElse(0);
     }
 
     /** Does this bow fire the Dragon's Plume's 1/3/5 past full draw (the seat's F5: only the Plume does)? */

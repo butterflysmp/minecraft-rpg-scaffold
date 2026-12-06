@@ -1,0 +1,11 @@
+# Slingshot ammunition (S2, the seat's brief, 2026-12-06). Schema: AmmoLoader's javadoc.
+# Ben, 2026-12-06: "Ammo also has a base damage that scales with the gear score of the weapon used to fire it";
+# "Damage adds a flat damage rate"; "Power determines the velocity applied to the ammo when fired".
+# power is a FRACTION of the plain Bow's full-force speed (the seat's reading; "100% should be about a full drawn
+# bow"), the crit_chance convention: 0.75 is +75%.
+# "6. Everything is common for now."
+# Ben: "1. Gold Nugget: +75% Power; +12 Damage"
+material: gold_nugget
+rarity: common
+damage: 12
+power: 0.75
