@@ -1484,6 +1484,14 @@ public final class PaperCombatWorld implements CombatWorld {
         present(at, visualId, Double.NaN);
     }
 
+    /** S6 (2026-12-06): a slingshot ammunition's impact; {@code SlingshotImpacts} performs core's decision. */
+    @Override
+    public void ammoImpact(io.github.butterflysmp.rpg.core.combat.Caster caster,
+                           io.github.butterflysmp.rpg.core.combat.Combatant target,
+                           io.github.butterflysmp.rpg.core.weapon.AmmoEffect effect, String item, Vec3 at) {
+        io.github.butterflysmp.rpg.paper.weapon.SlingshotImpacts.apply(world, ctx, caster, target, effect, item, at);
+    }
+
     /**
      * {@link #present}, with a {@code spiral} step drawn at {@code radius} (NaN: at its own authored radius). The void
      * implosion (2026-11-17) passes its reach, so a stage's swirl is its own reach wide. Every other step is drawn as

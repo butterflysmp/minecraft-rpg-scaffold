@@ -934,6 +934,7 @@ public final class ContentValidator {
             case EffectSpec.WeaponDamage weaponDamage -> checkElement(weaponDamage.element(), ownerLabel, problems);
             case EffectSpec.Heal ignored -> { }
             case EffectSpec.Knockback ignored -> { }
+            case EffectSpec.AmmoImpact ignored -> { }   // S6: never authored, so content cannot carry one to check
         }
     }
 }

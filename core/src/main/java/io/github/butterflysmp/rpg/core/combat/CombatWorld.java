@@ -385,6 +385,16 @@ public interface CombatWorld {
     }
 
     /**
+     * A SLINGSHOT AMMUNITION'S IMPACT (S6, 2026-12-06): {@code effect} where the shot landed, {@code at}, on {@code target}
+     * when it struck a body (null on a block or at the end of its flight). Called on the thread that owns the impact. The
+     * decisions are {@code AmmoImpacts}'; the port performs them. The default does nothing, so a port that hosts no
+     * slingshot (every test world) need not answer.
+     */
+    default void ammoImpact(Caster caster, Combatant target, io.github.butterflysmp.rpg.core.weapon.AmmoEffect effect,
+                            String item, Vec3 at) {
+    }
+
+    /**
      * START AN IMPLOSION'S DRAG at {@code origin} (2026-11-18; {@code shape.drags()}): for the shape's duration the world
      * finds, each tick, every combatant {@code affects} names near the origin (never {@code casterId}; never a creative
      * or spectator player, a shot's carrier, or anything else our hostility rules exempt), reads each one's footing on

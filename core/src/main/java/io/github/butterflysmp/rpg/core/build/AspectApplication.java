@@ -250,6 +250,8 @@ public final class AspectApplication {
                 // unchanged, its authored damage included. The first aspect that should reach it adds its fields here.
                 case EffectSpec.Implosion i -> i;
                 case EffectSpec.Visual v -> v;
+                // S6 (2026-12-06): never authored, so no aspect can reach one; passed through if one ever did.
+                case EffectSpec.AmmoImpact a -> a;
             };
         }
 

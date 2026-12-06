@@ -70,4 +70,9 @@ public record AbilityDefinition(
     public AbilityDefinition withCast(CastSpec newCast) {
         return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, newCast, onHit, description, onCast);
     }
+
+    /** This ability with another on-hit payload, every other field kept (one slingshot shot's, S6, 2026-12-06). */
+    public AbilityDefinition withOnHit(List<EffectSpec> newOnHit) {
+        return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, cast, newOnHit, description, onCast);
+    }
 }
