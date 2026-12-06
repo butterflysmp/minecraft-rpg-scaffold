@@ -241,3 +241,7 @@ gates:
 # crossbow standard and the two declared exceptions; every bow draw row is STOPPED (no draw driver). One player online. Typed
 # alone. See docs/gates/GATE-ranger-rework.md.
   - ranger-rework
+# slingshot (2026-12-06, slingshot/a-nexus-always-on to slingshot/h-gate): the Slingshot's release, shot, pick and effects;
+# the Nexus always on; the mirror redrawn on a held-item change; one real-hands row and one ask. One player online. Typed
+# alone. See docs/gates/GATE-slingshot.md.
+  - slingshot
