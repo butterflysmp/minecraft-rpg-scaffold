@@ -62,7 +62,7 @@ class MiningPackTest {
     void theFileListIsExactlyTheTree() throws IOException {
         assertEquals(new TreeSet<>(treeFiles()), new TreeSet<>(MiningPack.FILES),
                 "MiningPack.FILES must name every file under resourcepack/ and nothing else");
-        assertEquals(30, MiningPack.FILES.size(),
+        assertEquals(31, MiningPack.FILES.size(),   // 2026-12-06: + the slingshot's item definition (S4)
                 "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)"
                         + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations"
                         + " + the two short bows' pull-frame item definitions (T6 and N5, 2026-12-05)");
@@ -95,6 +95,8 @@ class MiningPackTest {
             if (!f.startsWith("assets/rpg/items/")) continue;
             // The bows' pull frames (T6, 2026-12-05) are vanilla's own minecraft:item/bow models: BowModelsTest holds them.
             if (f.startsWith("assets/rpg/items/bow/")) continue;
+            // The slingshot's placeholder (S4, 2026-12-06) is vanilla's stick and bow frames too: SlingshotContentTest holds it.
+            if (f.startsWith("assets/rpg/items/slingshot/")) continue;
             items++;
             Matcher m = model.matcher(read(f));
             assertTrue(m.find(), f + " names no rpg model");
@@ -157,7 +159,7 @@ class MiningPackTest {
                 if (by == '\r') { withCr.add(f); break; }
             }
         }
-        assertEquals(21, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 2 bows)");
+        assertEquals(22, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 2 bows, 1 slingshot)");
         assertEquals(List.of(), withCr);
     }
 

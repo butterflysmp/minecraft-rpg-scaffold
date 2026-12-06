@@ -288,6 +288,12 @@
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- slingshot
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- soul_knife
    "Undead" color=#00AA00 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1280,6 +1286,12 @@ armor.slotNoun(FEET) = Boots
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- slingshot + power 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["6.9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- soul_knife + sharpness 3
    "Undead" color=#00AA00 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1314,4 +1326,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 162 renderings ===
+=== 164 renderings ===

@@ -91,6 +91,17 @@ public final class BukkitCombatant {
      * 0.0 is the identity: every other caller is the three-argument form.
      */
     public static CombatantSnapshot snapshot(LivingEntity entity, CombatantStats stats, Keys keys, double critBonus) {
+        return snapshot(entity, stats, keys, critBonus, 0.0);
+    }
+
+    /**
+     * THE SAME SNAPSHOT, WITH A TERM ADDED TO THE FROZEN ATTACK DAMAGE FOR THIS ONE CAST (the Slingshot's S5, 2026-12-06):
+     * the spent ammunition's damage, already scaled by the slingshot's gear score ({@code SlingshotShot.attackBonus}).
+     * Added beside {@code attackValue}, which is the slingshot's own base already scaled by the same score, so the shot's
+     * amount is (base + ammunition) x score / 100 (Ben: "1. Yes"). Never written to the stat. 0.0 is the identity.
+     */
+    public static CombatantSnapshot snapshot(LivingEntity entity, CombatantStats stats, Keys keys, double critBonus,
+                                             double attackBonus) {
         Regions.requireOwned(entity);
         var location = entity.getLocation();
         // ONE draw, held in a local. It is read once, by the multiplier below. This was two draws
@@ -116,7 +127,7 @@ public final class BukkitCombatant {
                 // Frozen for the SAME reason, one pass later: a WeaponDamage payload delivered by a
                 // projectile resolves on the target's region, so it cannot read this store at impact.
                 // 0.0 when untracked -- attack damage is a summand, so 0 means "deals nothing".
-                stats.attackValue(entity.getUniqueId()),
+                stats.attackValue(entity.getUniqueId()) + attackBonus,
                 // And the class-damage bonus, frozen for the same reason again: EffectApplier adds it
                 // to BOTH damage arms, and a projectile's payload resolves on the target's region.
                 // 0.0 when untracked -- a summand, like attack damage.

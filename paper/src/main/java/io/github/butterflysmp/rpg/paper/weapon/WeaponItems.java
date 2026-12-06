@@ -203,11 +203,15 @@ public final class WeaponItems {
 
             // T6 (the Ranger rework, 2026-12-05): a drawn bow wears its own pull frames (BowModels).
             BowModels.modelOf(weapon).ifPresent(meta::setItemModel);
+            // S4 (2026-12-06): a slingshot wears its own wind-up frames (SlingshotItems).
+            SlingshotItems.modelOf(weapon).ifPresent(meta::setItemModel);
 
             // Derived stats + authored flavour, plus any enchant block the item's own state calls
             // for. Purely additive; the block above is untouched.
             applyLore(meta, weapon, adapters);
         });
+        // F13 (a), 2026-12-06: a slingshot's wind-up is a data component, written on the stack after its meta.
+        SlingshotItems.applyWindUp(item, weapon);
         return item;
     }
 

@@ -72,7 +72,7 @@ public final class WeaponFire {
                                                CooldownTracker cooldowns,
                                                FireCadence cadence,
                                                io.github.butterflysmp.rpg.paper.summon.SummonService summons) {
-        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, null, summons, CastExecutor.FULL_FORCE);
+        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, null, summons, CastExecutor.FULL_FORCE, null);
     }
 
     /**
@@ -113,7 +113,39 @@ public final class WeaponFire {
                                                   CooldownTracker cooldowns,
                                                   FireCadence cadence,
                                                   double force) {
-        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, yawOffsets, null, force);
+        return attempt(player, input, weapons, weaponService, adapters, cooldowns, cadence, yawOffsets, null, force, null);
+    }
+
+    /**
+     * ONE SLINGSHOT SHOT (S4 and S5, the seat's brief, 2026-12-06): the held slingshot's {@code draw} binding, fired once
+     * at full force, through every gate a bow's release passes, with the shot's numbers from the ammunition it spends.
+     *
+     * @param shot  the shot's speed, look, damage and crit terms ({@code SlingshotShot})
+     * @param spend takes the one item, on a Success only; never run on any refusal
+     */
+    public static Optional<CastResult> attemptSlingshot(Player player, WeaponRegistry weapons,
+                                                        WeaponService weaponService, AdapterContext adapters,
+                                                        CooldownTracker cooldowns, FireCadence cadence,
+                                                        io.github.butterflysmp.rpg.core.weapon.SlingshotShot shot,
+                                                        Runnable spend) {
+        return attempt(player, io.github.butterflysmp.rpg.core.weapon.WeaponDefinition.DRAW_TRIGGER, weapons,
+                weaponService, adapters, cooldowns, cadence, new double[] {0.0}, null, CastExecutor.FULL_FORCE,
+                new SlingshotPlan(shot, spend));
+    }
+
+    /**
+     * What {@link #attempt} needs of a slingshot shot. A {@code record} is a small class whose fields are fixed at
+     * construction and whose accessors are generated.
+     */
+    record SlingshotPlan(io.github.butterflysmp.rpg.core.weapon.SlingshotShot shot, Runnable spend) {
+
+        /** The binding, flown as this shot: a projectile cast at the shot's speed and wearing its item. */
+        TriggerBinding flown(TriggerBinding binding) {
+            if (!(binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Projectile p)) {
+                return binding;   // WeaponDefinition never lets a slingshot's draw be anything else; left as authored
+            }
+            return new TriggerBinding(binding.input(), binding.ability().withCast(shot.cast(p)));
+        }
     }
 
     private static Optional<CastResult> attempt(Player player, String input,
@@ -124,7 +156,8 @@ public final class WeaponFire {
                                                FireCadence cadence,
                                                double[] yawOffsets,
                                                io.github.butterflysmp.rpg.paper.summon.SummonService summons,
-                                               double force) {
+                                               double force,
+                                               SlingshotPlan sling) {
         Optional<WeaponDefinition> held = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find);
         if (held.isEmpty()) return Optional.empty();
@@ -142,9 +175,12 @@ public final class WeaponFire {
         java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> pressBehaviours =
                 new io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld(player.getWorld(), adapters)
                         .behavioursOf(player.getUniqueId());
-        Optional<TriggerBinding> binding = io.github.butterflysmp.rpg.core.weapon.GrantedTriggers.resolve(weapon, input,
+        Optional<TriggerBinding> resolved = io.github.butterflysmp.rpg.core.weapon.GrantedTriggers.resolve(weapon, input,
                 pressBehaviours);
-        if (binding.isEmpty()) return Optional.empty();
+        if (resolved.isEmpty()) return Optional.empty();
+        // THE SLINGSHOT'S SHOT (S5, 2026-12-06): the binding it resolved, flown at the spent ammunition's speed and wearing
+        // its item. Everything else about the binding, and every gate below, is the bow's.
+        Optional<TriggerBinding> binding = sling == null ? resolved : resolved.map(sling::flown);
 
         // Q7's INPUT COUNTER. The click arrived and this weapon binds it -- BEFORE the broken gate,
         // the quiver gate and the cooldown, so no gate can hide it. Counting here is what makes the
@@ -221,7 +257,11 @@ public final class WeaponFire {
         // Snapshot on the player's own thread, before the region hop below. This is also where the
         // caster's attack speed is frozen -- the swing's cadence is decided from it a moment later,
         // and reading the store after the hop would be the cross-thread read this split prevents.
-        CombatantSnapshot caster = BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys());
+        // A SLINGSHOT SHOT adds its ammunition's crit chance and its score-scaled damage, for this cast only (S5).
+        CombatantSnapshot caster = sling == null
+                ? BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys())
+                : BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys(), sling.shot().critBonus(),
+                        sling.shot().attackBonus());
 
         // A SUMMON CAST (3b, D6) is decided by the summon service BEFORE it is charged: weaponService.fire is the charge
         // (mana and cooldown), and it is called only when SummonCap allows. The engine never runs one.
@@ -271,6 +311,9 @@ public final class WeaponFire {
                     Quivers.spendRounds(player, weapon, adapters,
                             yawOffsets == null ? 1 : yawOffsets.length);
                 }
+                // THE SLINGSHOT'S AMMUNITION, spent here for the round's reason: only on a Success, on his own thread,
+                // before the region hop. Exactly one item, from the slot the pick named (S4).
+                if (sling != null) sling.spend().run();
                 // A dash steers by WASD, not by the look-aim built above. Resolve it HERE,
                 // still on the player's thread, before the region hop -- getCurrentInput() is
                 // player state and illegal past the hop. Every other cast passes through.

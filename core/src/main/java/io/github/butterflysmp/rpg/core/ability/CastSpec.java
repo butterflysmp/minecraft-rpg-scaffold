@@ -571,6 +571,15 @@ public sealed interface CastSpec {
             return new Projectile(newSpeed, gravity, maxLifetimeTicks, trail, item, homing, body, spread, fuseTicks, burst,
                     bodyScale, salvo, drag);
         }
+
+        /**
+         * This projectile at another launch speed AND wearing another item as its body, every other field kept: one
+         * slingshot shot (S5, 2026-12-06), whose speed is its ammunition's power and whose look is the item it spent.
+         */
+        public Projectile withShot(double newSpeed, String newItem) {
+            return new Projectile(newSpeed, gravity, maxLifetimeTicks, trail, newItem, homing, body, spread, fuseTicks,
+                    burst, bodyScale, salvo, drag);
+        }
     }
 
     /**

@@ -32,7 +32,7 @@ class BowReleaseRouteTest {
         assertTrue(listeners.contains("public void onStopUsingItem(PlayerStopUsingItemEvent event) { "
                 + "releaseBow(event.getPlayer(), event.getItem(), event.getTicksHeldFor()); }"),
                 "the handler is one line, the event's own ticks, into releaseBow");
-        assertTrue(listeners.contains("int ticksHeldFor) { plumeDraw.onRelease(player, released, ticksHeldFor); }"),
+        assertTrue(listeners.contains("int ticksHeldFor) { if (slingshotDraw.onRelease(player, released, ticksHeldFor)) return; plumeDraw.onRelease(player, released, ticksHeldFor); }"),
                 "releaseBow hands the ticks to the engine unchanged");
     }
 

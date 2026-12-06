@@ -1,0 +1,41 @@
+# THE SLINGSHOT (the seat's brief, 2026-12-06): the third Ranger type. Ben, 2026-12-05, verbatim:
+#   "Slingshot, Ranger weapon, I'm not sure what material to set it to but It will be skinned and i'd like it to have a
+#    wind up animation that takes 0.6s."
+#   "The right click is the attack it throws a projectile"
+#   released early: "no shot at all"
+#
+# HOW IT FIRES. Hold right-click to wind up; let go to shoot. Below wind_ticks nothing fires and nothing is spent; at or
+# above it, ONE item of ammunition is spent and one projectile flies (SlingshotRelease). The ammunition is picked from his
+# off hand first, then his hotbar left to right, then his storage (AmmoPick); what each does is content/ammo/.
+#
+# THE SHOT, BY THE SEAT'S READING OF BEN (which he has seen): its speed is `speed` below x the ammunition's power x the
+# plain Bow's draw speed (bow.yml, read at the shot, never retyped here); its amount is attack_damage plus the
+# ammunition's damage, both scaled by this weapon's gear score; the ammunition's crit chance is added to that shot only.
+id: slingshot
+display_name: "Slingshot"
+element: kinetic                 # SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN
+rarity: common                   # Ben: "Common"
+class: ranger
+ranger_type: slingshot
+wind_ticks: 12                   # Ben's "0.6s"; SEAT PLACEHOLDER 2026-12-06 as a tick count, OPEN FOR BEN
+# THE BASE (F13 (a)): a stick has no vanilla right-click use, and a minted item is never an ingredient in a vanilla
+# recipe (RpgListeners.onPrepareCraft). The wind-up is a consumable component the mint writes (SlingshotItems), and the
+# look is the pack's (rpg:slingshot/slingshot). SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN. Two things a stick brings:
+# it has no durability, so the Slingshot never wears or breaks (the Flint Staff's case, flint_staff.yml); and it is
+# furnace fuel, and only accessories are refused by a furnace today, so a minted stick weapon can be burned (the Flint
+# Staff's case too; a finding, not this file's to fix).
+material: stick
+attack_damage: 6                 # SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN: the slingshot's base damage
+triggers:
+  draw:
+    cast:
+      type: projectile
+      speed: 1.0                 # A UNIT, NOT A SPEED: each shot flies at 1.0 x its ammunition's power x the Bow's speed
+      gravity: 0.05              # SEAT PLACEHOLDER 2026-12-06: the plain Bow's authored value (bow.yml)
+      drag: 0.99                 # SEAT PLACEHOLDER 2026-12-06: the plain Bow's authored value (bow.yml)
+      max_lifetime_ticks: 120    # the Bow's
+    on_hit:
+      - type: weapon_damage
+        element: kinetic         # SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN
+      - type: knockback
+        strength: 0.1            # SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN (a travelling ranged weapon authors knockback)

@@ -51,11 +51,11 @@ class RangerTypeContentTest {
             RangerSpec spec = weapon.ranger().orElseThrow(() -> new AssertionError(weapon.id() + " has no type"));
             read.put(weapon.id(), spec.type().name() + spec.exception().map(e -> "/" + e.name()).orElse(""));
         }
-        assertEquals(new TreeMap<>(Map.of(
-                "bow", "BOW", "short_bow", "BOW", "withered_shortbow", "BOW", "dragons_plume", "BOW",
-                "crossbow", "CROSSBOW", "boltor", "CROSSBOW", "locust", "CROSSBOW", "dragons_breath", "CROSSBOW",
-                "revenant_repeater", "CROSSBOW/SOUL_FED", "breacher", "CROSSBOW/OTHER_AMMO")), read,
-                "the ten Ranger weapons, each with its type and any declared exception");
+        assertEquals(new TreeMap<>(Map.ofEntries(
+                Map.entry("bow", "BOW"), Map.entry("short_bow", "BOW"), Map.entry("withered_shortbow", "BOW"), Map.entry("dragons_plume", "BOW"), Map.entry("slingshot", "SLINGSHOT"),
+                Map.entry("crossbow", "CROSSBOW"), Map.entry("boltor", "CROSSBOW"), Map.entry("locust", "CROSSBOW"), Map.entry("dragons_breath", "CROSSBOW"),
+                Map.entry("revenant_repeater", "CROSSBOW/SOUL_FED"), Map.entry("breacher", "CROSSBOW/OTHER_AMMO"))), read,
+                "the eleven Ranger weapons, each with its type and any declared exception (2026-12-06: + slingshot)");
     }
 
     @Test
@@ -96,7 +96,7 @@ class RangerTypeContentTest {
                 }
             }
         }
-        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99)),
+        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99, "slingshot", 0.99)),   // 2026-12-06: + slingshot, the Bow's drag (SEAT PLACEHOLDER)
                 read);
     }
 

@@ -83,7 +83,10 @@ public final class MiningPack {
             // THE BOW ENGINE'S PULL FRAMES (the Ranger rework, T6 and N5, 2026-12-05): vanilla's bow.json for a bow whose draw is NOT 20, use_duration
             // scaled 1/draw_ticks (BowModels; BowModelsTest binds each scale to its bow's N).
             "assets/rpg/items/bow/short_bow.json",
-            "assets/rpg/items/bow/withered_shortbow.json");
+            "assets/rpg/items/bow/withered_shortbow.json",
+            // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
+            // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
+            "assets/rpg/items/slingshot/slingshot.json");
 
     static final String PATH = "/rpg-pack.zip";
     static final UUID PACK_ID = UUID.nameUUIDFromBytes("rpg-project-pack".getBytes(StandardCharsets.UTF_8));
