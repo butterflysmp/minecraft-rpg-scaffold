@@ -400,3 +400,10 @@ predicted.**
 **Status line, appended 2026-12-07: RUN on `e4a2b938`; R0 as predicted; AT1 (AUTO half) to AT6 as predicted, every
 clause; AT1's Ben half answered "yes, but …" (quoted whole above), not ruled; ruling 2c: no line at WARN or above, nothing
 reported wrong; for the seat to rule. No merge.**
+
+**Dated note, 2026-12-07, after the readings commit `248f043d` (appended; nothing above is edited).** Asked whether
+anything else in his inventory looked wrong while he carried ammunition, Ben answered, verbatim: **"i didn't check"**.
+So ruling 2c's witness by Ben's eyes was NOT taken; the line in `### RULING 2c` that he "reported nothing looking
+wrong" is true of what he said and is not a reading of what he saw. Ruling 2c's log half stands as read (no line at WARN
+or above; none naming an encoder, decoder, codec or component). **For the seat: CC STOPS here.** Nothing is re-run and
+nothing merges until the seat rules.
