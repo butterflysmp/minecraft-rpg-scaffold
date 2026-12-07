@@ -243,5 +243,10 @@ gates:
   - ranger-rework
 # slingshot (2026-12-06, slingshot/a-nexus-always-on to slingshot/h-gate): the Slingshot's release, shot, pick and effects;
 # the Nexus always on; the mirror redrawn on a held-item change; one real-hands row and one ask. One player online. Typed
-# alone. See docs/gates/GATE-slingshot.md.
+# alone. See docs/gates/GATE-slingshot.md. KEPT AS HISTORY: its boot of becb6359 failed R0 at R0h (that file's note), and
+# slingshot-r below carries its rows.
   - slingshot
+# slingshot-r (2026-12-06, the same stack with #476 inserted): GATE-slingshot's rows carried whole, and CR2 (the own-grid
+# rule leaves the Recipe Book's mint unchanged). One player online. Typed alone: /rpg selftest slingshot-r. Its document
+# is docs/gates/GATE-slingshot-R.md (SelfTestScenariosTest.docOf).
+  - slingshot-r

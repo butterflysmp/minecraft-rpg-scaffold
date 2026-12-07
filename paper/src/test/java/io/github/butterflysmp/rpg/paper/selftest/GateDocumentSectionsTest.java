@@ -72,11 +72,14 @@ class GateDocumentSectionsTest {
     void everyShippedGateDocumentHasBothOrIsGrandfathered() throws IOException {
         List<String> gates = List.copyOf(ScenarioLoader.load(path -> GateDocumentSectionsTest.class.getClassLoader()
                 .getResourceAsStream(path)).gates().keySet());
-        assertEquals(83, gates.size(), "control: the 83 shipped gates were listed (slingshot, 2026-12-06; ranger-rework, 2026-12-05; paper-26.3, 2026-12-04; wither-rot, 2026-12-03; pylons, 2026-12-03; catalogue, 2026-12-03; parties, 2026-12-02; tools, 2026-12-02; mini-golem, 2026-12-01; blaze-lantern, 2026-12-01; tomes-2, 2026-12-01; tomes, 2026-12-01; accessory-stack, 2026-11-30; mana-necklace, 2026-11-30; homing-aim, 2026-11-29; revenant-repeater, 2026-11-29; undead-melee, 2026-11-29; souls-2, 2026-11-29; souls, 2026-11-28; recovery-chronos, 2026-11-28; true-tooltips; blast-fungus; bone-club; healing-tome; blink-tome; held-target, 2026-11-26; mana-battery, smolder, solar-flare, 2026-11-27; smolder-2, solar-flare-2, smolder-3, solar-flare-3, 2026-11-28)");
+        assertEquals(84, gates.size(), "control: the 84 shipped gates were listed (slingshot-r, 2026-12-06; slingshot, 2026-12-06; ranger-rework, 2026-12-05; paper-26.3, 2026-12-04; wither-rot, 2026-12-03; pylons, 2026-12-03; catalogue, 2026-12-03; parties, 2026-12-02; tools, 2026-12-02; mini-golem, 2026-12-01; blaze-lantern, 2026-12-01; tomes-2, 2026-12-01; tomes, 2026-12-01; accessory-stack, 2026-11-30; mana-necklace, 2026-11-30; homing-aim, 2026-11-29; revenant-repeater, 2026-11-29; undead-melee, 2026-11-29; souls-2, 2026-11-29; souls, 2026-11-28; recovery-chronos, 2026-11-28; true-tooltips; blast-fungus; bone-club; healing-tome; blink-tome; held-target, 2026-11-26; mana-battery, smolder, solar-flare, 2026-11-27; smolder-2, solar-flare-2, smolder-3, solar-flare-3, 2026-11-28)");
         List<String> lacking = new ArrayList<>();
         int both = 0;
         for (String g : gates) {
-            Path doc = Path.of("..", "docs", "gates", "GATE-" + g + ".md");
+            // slingshot-r's document is GATE-slingshot-R.md (the seat's name, 2026-12-06): the one gate whose file name is
+            // not its index name. Named here, not found by a case-blind filesystem: Windows would resolve either spelling,
+            // CI's Linux only the right one.
+            Path doc = Path.of("..", "docs", "gates", "GATE-" + (g.equals("slingshot-r") ? "slingshot-R" : g) + ".md");
             assertTrue(Files.exists(doc), "every shipped gate has its document: " + doc);
             String m = missing(Files.readString(doc, StandardCharsets.UTF_8));
             if (m.isEmpty()) both++; else lacking.add(g + ": " + m);
