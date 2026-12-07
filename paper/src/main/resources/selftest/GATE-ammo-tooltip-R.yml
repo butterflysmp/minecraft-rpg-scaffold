@@ -1,0 +1,83 @@
+# GATE-ammo-tooltip-R (2026-12-07, the seat's ruling "GATE-ammo-tooltip READ"): the re-run after Ben's line order (#486)
+# and ruling 2c's look re-taken as this gate's ONE ask, in RE1. NOT RUN. Predictions: docs/gates/GATE-ammo-tooltip-R.md
+# (SelfTestScenariosTest.docOf pairs this name with it). Every row reads the AMMOTIP trace line, written under the trace
+# only (the setup's trace: on). SURVIVAL, except RE1's creative-and-back, set by its own commands; the run's own snapshot
+# restores whatever mode he started in. No real-hands row, no row wounds Ben.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - wait: 20
+  - probe_self: ""
+
+# AT1R (AT1's staging and AUTO clauses, the line count restated for Ben's order: 4). NO ask here.
+AT1R:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.0 with minecraft:gold_nugget"
+  - wait: 4
+  - dump: held
+  - probe_items: gold_nugget
+
+# RE1 (ruling 2c, THE RE-ENCODE): a plain gold nugget in hotbar 0 beside one of each kind of our gear that carries the
+# most display data, and the Nexus star in its slot; ONE WINDOW_ITEMS forced by the creative-and-back resend AT6 proved;
+# the four held-selectable items' SERVER lore dumped before and after; then THE ONE ASK. Hotbar 0 holds DIRT while the
+# bow is enchanted: every rpg enchant edit re-sends his whole view (RpgCommand.finishEnchant: updateInventory), and with
+# no ammunition in it those re-sends log no AMMOTIP line. The nugget replaces the dirt after.
+RE1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "item replace entity @s hotbar.0 with minecraft:dirt"
+  - wait: 2
+  - cmd: "rpg give short_bow"
+  - cmd: "rpg give boltor"
+  - cmd: "rpg give wither_rot_chestplate"
+  - cmd: "rpg give mana_necklace"
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: short_bow
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 power"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.0 with minecraft:gold_nugget"
+  - wait: 4
+  - probe_nexus: ""
+  - probe_items: gold_nugget
+  - dump: held
+  - hold: boltor
+  - dump: held
+  - hold: mana_necklace
+  - dump: held
+  - hold: iron_pickaxe
+  - dump: held
+  - cmd: "gamemode creative"
+  - wait: 4
+  - cmd: "gamemode survival"
+  - wait: 6
+  - hold: short_bow
+  - dump: held
+  - hold: boltor
+  - dump: held
+  - hold: mana_necklace
+  - dump: held
+  - hold: iron_pickaxe
+  - dump: held
+  - probe_nexus: ""
+  - probe_items: gold_nugget
+  - tell: "Open your inventory (E) and hover a few items without clicking: the Gold Nugget, the Short Bow, the Boltor, the chestplate, the necklace, the pickaxe and the Nexus star. Then close it and answer."
+  - ask: "1 1200 Does everything in your inventory look normal? (yes / no)"
