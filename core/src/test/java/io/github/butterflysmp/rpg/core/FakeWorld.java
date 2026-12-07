@@ -33,6 +33,17 @@ public final class FakeWorld implements CombatWorld {
     public final List<Dummy> entities = new ArrayList<>();
     public final List<String> presented = new ArrayList<>();
 
+    /** Every slingshot ammunition impact (S6, 2026-12-06): {@code "<effect> <item> target=<id|none> at=<x,y,z>"}. */
+    public final List<String> ammoImpacts = new ArrayList<>();
+
+    @Override
+    public void ammoImpact(io.github.butterflysmp.rpg.core.combat.Caster caster,
+                           io.github.butterflysmp.rpg.core.combat.Combatant target,
+                           io.github.butterflysmp.rpg.core.weapon.AmmoEffect effect, String item, Vec3 at) {
+        ammoImpacts.add(effect.token() + " " + item + " target=" + (target == null ? "none" : target.id())
+                + " at=" + at.x() + "," + at.y() + "," + at.z());
+    }
+
     /** WHERE each of those was presented, parallel to {@link #presented}, one entry per call.
      *  It exists because a COUNT cannot see a visual drawn at the wrong PLACE: a projectile trail
      *  that draws on the launch frame puts its first puff inside the shooter's eye and still

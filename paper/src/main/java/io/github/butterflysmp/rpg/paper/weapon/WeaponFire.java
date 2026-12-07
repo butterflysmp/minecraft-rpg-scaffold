@@ -144,7 +144,10 @@ public final class WeaponFire {
             if (!(binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Projectile p)) {
                 return binding;   // WeaponDefinition never lets a slingshot's draw be anything else; left as authored
             }
-            return new TriggerBinding(binding.input(), binding.ability().withCast(shot.cast(p)));
+            // S6 (2026-12-06): and carrying this shot's payload (a damage-0 ammunition's carries no targeted effect; a
+            // named effect is appended).
+            return new TriggerBinding(binding.input(), binding.ability().withCast(shot.cast(p))
+                    .withOnHit(shot.onHit(binding.ability().onHit())));
         }
     }
 

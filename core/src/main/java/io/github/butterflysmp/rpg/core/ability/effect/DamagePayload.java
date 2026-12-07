@@ -124,6 +124,7 @@ public final class DamagePayload {
             case EffectSpec.Status s       -> Optional.empty();
             case EffectSpec.Visual v       -> Optional.empty();
             case EffectSpec.ThrowEmbers t  -> Optional.empty();
+            case EffectSpec.AmmoImpact a   -> Optional.empty();   // S6: an ammunition's effect deals no damage itself
         };
     }
 }

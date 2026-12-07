@@ -96,6 +96,9 @@ public final class EffectApplier {
             case EffectSpec.Targeted t -> {
                 if (target != null) applyTargeted(t, caster, target, origin);
             }
+            // S6 (2026-12-06): the one untargeted effect that is handed the target too, when there is one (a dyed
+            // sheep); on a block impact it runs with none (a hatched egg). Before the general arm, which never sees it.
+            case EffectSpec.AmmoImpact a -> world.ammoImpact(caster, target, a.effect(), a.item(), origin);
             case EffectSpec.Untargeted u -> applyUntargeted(u, caster, origin, direction);
         }
     }
@@ -237,6 +240,9 @@ public final class EffectApplier {
     private void applyUntargeted(EffectSpec.Untargeted spec, Caster caster, Vec3 origin, Vec3 direction) {
         switch (spec) {
             case EffectSpec.Visual v -> world.present(origin, v.visualId());
+            // Never reached: apply() hands an AmmoImpact the target before this arm (S6). Here for the compiler's sake,
+            // and correct if it ever were reached: an impact with no body.
+            case EffectSpec.AmmoImpact a -> world.ammoImpact(caster, null, a.effect(), a.item(), origin);
 
             // Inline, on this very frame. Scheduling it -- even at delay 0 -- would put
             // the splash a tick behind the visual, because Paper clamps 0 up to 1.

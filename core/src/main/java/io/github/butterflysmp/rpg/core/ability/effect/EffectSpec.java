@@ -25,7 +25,18 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
 
     /** Acts on the world rather than a victim. Always runs. */
     sealed interface Untargeted extends EffectSpec
-            permits Area, Burst, Implosion, ThrowEmbers, Visual {}
+            permits Area, Burst, Implosion, ThrowEmbers, Visual, AmmoImpact {}
+
+    /**
+     * A SLINGSHOT AMMUNITION'S IMPACT (S6, the seat's brief, 2026-12-06): its named effect where the shot landed, on the
+     * body it struck if any (a dyed sheep) or on the spot alone (a hatched egg). Untargeted because it runs on a block
+     * impact too; {@code EffectApplier} hands it the target when there is one. NEVER AUTHORED in a weapon or ability
+     * file: {@code SlingshotShot.onHit} appends it to one shot's payload from the ammunition the shot spent, so the
+     * schema has no key for it.
+     *
+     * @param item the spent item's material (a dye's colour is its own)
+     */
+    record AmmoImpact(io.github.butterflysmp.rpg.core.weapon.AmmoEffect effect, String item) implements Untargeted {}
 
     /** element is a content id ("fire", "kinetic", ...) -- pure identity, validated at boot; never null. */
     record Damage(double amount, String element) implements Targeted {}
