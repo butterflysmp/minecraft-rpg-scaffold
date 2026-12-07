@@ -151,10 +151,43 @@ class AmmoTooltipRewriteTest {
                 "a part of the lines is not the lines");
     }
 
+    /**
+     * B3 (the seat's ruling, 2026-12-07): the block now ENDS with a blank line and the footer, and the strip removes
+     * exactly that whole block, its blank line included. A stack whose OWN lore ends with a blank line keeps it: alone,
+     * nothing is stripped; with our block after it, only the block goes; and a tail that is only the ending, or the blank
+     * line alone, is not the block.
+     */
+    @Test
+    void theStripRemovesTheWholeBlockWithItsBlankLine_andAStacksOwnBlankLineStays() {
+        int n = gold().size();
+        assertEquals(Component.empty().decoration(TextDecoration.ITALIC, false), gold().get(n - 2), "the block's blank line");
+
+        List<Component> ownBlank = List.of(line("a"), Component.empty());
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", ownBlank, SNAPSHOT),
+                "its own trailing blank line alone: nothing stripped");
+
+        List<Component> ownBlankThenOurs = new ArrayList<>(ownBlank);
+        ownBlankThenOurs.addAll(gold());
+        assertEquals(Optional.of(ownBlank), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", ownBlankThenOurs, SNAPSHOT),
+                "only our block goes; its own blank line stays");
+
+        List<Component> endingOnly = List.of(line("a"), gold().get(n - 2), gold().get(n - 1));
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", endingOnly, SNAPSHOT),
+                "the blank and the footer without the stats are not the block");
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget",
+                List.of(line("a"), gold().get(n - 1)), SNAPSHOT), "the footer alone is not the block");
+
+        List<Component> noBlank = new ArrayList<>(gold().subList(0, n - 2));
+        noBlank.add(gold().get(n - 1));
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", noBlank, SNAPSHOT),
+                "the block without its blank line is not the block");
+    }
+
     /** The round trip: what the rewrite adds, the strip takes away, whatever lore came before. */
     @Test
     void decorateThenStripIsTheLoreItStartedWith() {
-        for (List<Component> start : List.of(List.<Component>of(), List.of(line("a")), List.of(line("a"), line("b")))) {
+        for (List<Component> start : List.of(List.<Component>of(), List.of(line("a")), List.of(line("a"), line("b")),
+                List.of(line("a"), Component.empty()))) {
             List<Component> shown = AmmoTooltipRewrite.decorated("minecraft:gold_nugget", null, start, SNAPSHOT, NS).orElseThrow();
             assertEquals(Optional.of(start), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", shown, SNAPSHOT));
         }

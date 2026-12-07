@@ -2,7 +2,10 @@ package io.github.butterflysmp.rpg.paper.packet;
 
 import io.github.butterflysmp.rpg.core.weapon.AmmoDefinition;
 import io.github.butterflysmp.rpg.core.weapon.AmmoRegistry;
+import io.github.butterflysmp.rpg.core.weapon.AmmoTooltipLines;
+import io.github.butterflysmp.rpg.core.weapon.Rarity;
 import io.github.butterflysmp.rpg.paper.content.AmmoLoader;
+import io.github.butterflysmp.rpg.paper.weapon.GearLore;
 import io.github.butterflysmp.rpg.paper.selftest.SelfTestLines;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -100,7 +103,53 @@ class AmmoTooltipGoldenTest {
                 }
             }
         }
-        assertEquals(43, segments, "eight Common Ammo lines, 16 two-segment stat lines, three sentences");
+        assertEquals(51, segments, "eight blank lines, eight Common Ammo lines, 16 two-segment stat lines, three sentences");
+    }
+
+    /**
+     * B4: the line COUNT each shipped entry carries, the figure a gate's {@code AMMOTIP … lines=<n>} names. READ from the
+     * golden file above, not derived: the gold nugget is two stats and the ending (4); a dye is one stat, its sentence,
+     * the off-hand line and the ending (5).
+     */
+    @Test
+    void theLineCountsAGateNames() {
+        AmmoTooltipSnapshot snapshot = AmmoTooltipSnapshot.of(shipped());
+        assertEquals(4, snapshot.lines("gold_nugget").orElseThrow().size());
+        assertEquals(5, snapshot.lines("red_dye").orElseThrow().size());
+    }
+
+    /**
+     * B1, THE SAMENESS (the seat's ruling, 2026-12-07): an ammunition's last two lines ARE the ending every gear tooltip
+     * has, as {@link GearLore#appendRarityFooter(List, Rarity, String)} builds it, compared as whole components (text,
+     * colour, every decoration), for every tier. So a nugget's ending and a sword's differ only in the noun, and that
+     * is asserted too, against the footer a weapon gets ("Melee Weapon").
+     *
+     * <p>What this cannot hold, and nothing offline can: that the CLIENT draws the two alike. That is the gate's ask.
+     * Everything the server builds is held here; no source pin is needed beside it, because the comparison calls
+     * {@code GearLore} itself, so a change to the gear ending turns this red until the ammo ending follows.
+     */
+    @Test
+    void theEndingIsGearsEnding_differingOnlyInTheNoun_onEveryTier() {
+        for (Rarity tier : Rarity.values()) {
+            AmmoDefinition a = new AmmoDefinition("t", List.of("flint"), tier, 4, 2.0, 0, java.util.Optional.empty(), false);
+            List<Component> lines = AmmoTooltipSnapshot.render(a);
+            List<Component> ending = lines.subList(lines.size() - 2, lines.size());
+
+            List<Component> gear = new ArrayList<>();
+            GearLore.appendRarityFooter(gear, tier, AmmoTooltipLines.FOOTER_NOUN);
+            assertEquals(gear, ending, tier + ": the ammo ending is gear's ending, component for component");
+
+            List<Component> weapon = new ArrayList<>();
+            GearLore.appendRarityFooter(weapon, tier, "Melee Weapon");
+            assertEquals(weapon.get(0), ending.get(0), tier + ": the same blank line");
+            assertEquals(weapon.get(1).style(), ending.get(1).style(), tier + ": the same colour and decorations");
+            assertEquals(GearLore.titleCase(tier.name()) + " Melee Weapon", plainText(weapon.get(1)));
+            assertEquals(GearLore.titleCase(tier.name()) + " Ammo", plainText(ending.get(1)), tier + ": only the noun differs");
+        }
+    }
+
+    private static String plainText(Component c) {
+        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c);
     }
 
     @Test

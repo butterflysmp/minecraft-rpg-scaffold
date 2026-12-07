@@ -1,35 +1,43 @@
 amethyst_shard
-  "Common Ammo" [white]
   "+125% Power" [red, gray]
   "+9 Damage" [red, gray]
   "+10% Crit Chance" [red, gray]
-copper_nugget
+  "" []
   "Common Ammo" [white]
+copper_nugget
   "+100% Power" [red, gray]
   "+6 Damage" [red, gray]
-dye
+  "" []
   "Common Ammo" [white]
+dye
   "+100% Power" [red, gray]
   "Can Dye Sheep" [gray]
   "Fired from the off hand" [gray]
-egg
+  "" []
   "Common Ammo" [white]
+egg
   "+150% Power" [red, gray]
   "+3 Damage" [red, gray]
   "Has a chance to spawn a baby chicken" [gray]
-flint
+  "" []
   "Common Ammo" [white]
+flint
   "+200% Power" [red, gray]
   "+4 Damage" [red, gray]
-gold_nugget
+  "" []
   "Common Ammo" [white]
+gold_nugget
   "+75% Power" [red, gray]
   "+12 Damage" [red, gray]
-iron_nugget
+  "" []
   "Common Ammo" [white]
+iron_nugget
   "+100% Power" [red, gray]
   "+8 Damage" [red, gray]
-snowball
+  "" []
   "Common Ammo" [white]
+snowball
   "+150% Power" [red, gray]
   "+4 Damage" [red, gray]
+  "" []
+  "Common Ammo" [white]
