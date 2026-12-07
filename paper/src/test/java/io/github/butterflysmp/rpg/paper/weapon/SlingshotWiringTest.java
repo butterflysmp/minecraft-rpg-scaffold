@@ -40,6 +40,20 @@ class SlingshotWiringTest {
                 .contains("releaseBow(event.getPlayer(), event.getItem(), event.getTicksHeldFor());"));
     }
 
+    /**
+     * Ben's "Attack Speed: 0.6" (2026-12-06): the stat block asks the Slingshot's own rule with the weapon's wind_ticks,
+     * FIRST, where a weapon's Attack Speed line sits. The value's rule is {@code SlingshotAttackSpeedLineTest}'s.
+     */
+    @Test
+    void theStatBlockPrintsTheSlingshotsAttackSpeedFromItsWindUp() throws IOException {
+        String src = Files.readString(Path.of(P + "weapon/WeaponLore.java"), StandardCharsets.UTF_8).replace("\r", "");
+        int wind = src.indexOf("String wind = WeaponLoreLines.slingshotAttackSpeedLabel(weapon.storeType(), weapon.windTicks());");
+        int first = src.indexOf("if (!wind.isBlank()) {\n                    lore.add(GearLore.plain(\"Attack Speed: \", NamedTextColor.GRAY)\n"
+                + "                            .append(GearLore.plain(wind, NamedTextColor.RED)));\n"
+                + "                } else if (!draw.isBlank()) {");
+        assertTrue(wind > 0 && first > wind, "wind at " + wind + ", its line at " + first);
+    }
+
     @Test
     void aSlingshotIsNeverConsumed() throws IOException {
         String src = Files.readString(Path.of(P + "listener/RpgListeners.java"), StandardCharsets.UTF_8).replace("\r", "");

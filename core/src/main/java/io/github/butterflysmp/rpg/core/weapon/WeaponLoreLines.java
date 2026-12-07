@@ -153,6 +153,19 @@ public final class WeaponLoreLines {
         return String.format(java.util.Locale.ROOT, "%.1fs", drawTicks / 20.0);
     }
 
+    /**
+     * THE SLINGSHOT'S "Attack Speed" (Ben, 2026-12-06: "it should read: \"Attack Speed: 0.6\""): its wind-up in SECONDS,
+     * {@code windTicks / 20} to one decimal, no unit; "" for anything that is not a slingshot, or has no wind-up.
+     *
+     * <p><b>Its own rule, keyed on the type, not {@link #rangedAttackSpeedLabel}</b> (the seat's ruling 4): that one prints
+     * a RATE, {@code 20 / cooldown_ticks} per second (1.7 for these 12 ticks), and a melee weapon's line prints its
+     * authored vanilla attack-speed attribute. OPEN FOR BEN: the same label then means seconds here and a rate elsewhere.
+     */
+    public static String slingshotAttackSpeedLabel(RangerType type, int windTicks) {
+        if (type != RangerType.SLINGSHOT || windTicks <= 0) return "";
+        return String.format(java.util.Locale.ROOT, "%.1f", windTicks / 20.0);
+    }
+
     public static String quiverLine(OptionalInt loaded, int capacity) {
         return quiverLine(RangerType.BOW.storeName(), loaded, capacity);
     }

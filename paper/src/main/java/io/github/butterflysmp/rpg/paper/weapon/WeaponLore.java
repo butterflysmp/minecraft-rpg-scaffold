@@ -224,7 +224,13 @@ public final class WeaponLore {
                 // N3 (Ben, 2026-12-05: "3. Draw time yes"): a drawn bow's cadence is its draw, so its line is the draw time,
                 // where the short bows' Attack Speed stood. Label and place SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN.
                 String draw = WeaponLoreLines.drawTimeLabel(weapon.drawTicks());
-                if (!draw.isBlank()) {
+                // Ben, 2026-12-06: the Slingshot reads "Attack Speed: 0.6", its wind-up in seconds, by its own rule
+                // (WeaponLoreLines.slingshotAttackSpeedLabel's javadoc: the same label means a rate on other weapons).
+                String wind = WeaponLoreLines.slingshotAttackSpeedLabel(weapon.storeType(), weapon.windTicks());
+                if (!wind.isBlank()) {
+                    lore.add(GearLore.plain("Attack Speed: ", NamedTextColor.GRAY)
+                            .append(GearLore.plain(wind, NamedTextColor.RED)));
+                } else if (!draw.isBlank()) {
                     lore.add(GearLore.plain("Draw Time: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(draw, NamedTextColor.RED)));
                 } else if (!speed.isBlank()) {
