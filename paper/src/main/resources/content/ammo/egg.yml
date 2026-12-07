@@ -5,7 +5,7 @@
 # bow"), the crit_chance convention: 0.75 is +75%.
 # "6. Everything is common for now."
 # Ben: "4. Egg: +150% Power; +3 Damage; Has a chance to spawn a baby chicken"
-# The plain egg only. The blue and brown eggs (26.x) are also eggs and are NOT listed: OPEN FOR BEN.
+# The plain egg only: the blue and brown eggs (26.x) are not ammunition. Ben, 2026-12-06: "No blue and brown eggs are not ammo".
 material: egg
 rarity: common
 damage: 3
