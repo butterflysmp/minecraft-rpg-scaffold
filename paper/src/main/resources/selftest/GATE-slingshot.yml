@@ -1,0 +1,271 @@
+# GATE-slingshot (2026-12-06, the Slingshot stack, slingshot/a-nexus-always-on to slingshot/h-gate). NOT RUN.
+# Predictions: docs/gates/GATE-slingshot.md. Every hit row stages score 100, no enchant, level 1 and crit chance -1.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# SL1 (S4, S5): wound up to exactly 12, an iron nugget in the off hand: one shot, one nugget spent, the hit's sum.
+SL1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:iron_nugget 3"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - aim: t
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# SL2 (S4, F14 (a)): one tick short of the wind-up: nothing fires and nothing is spent.
+SL2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:iron_nugget 3"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - aim: t
+  - wait: 1
+  - release: 11
+  - wait: 10
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# SL3 (S5): a gold nugget, the slowest: its speed on the release line, its sum on the hit.
+SL3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:gold_nugget 2"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - aim: t
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# SL4 (S5): a flint, the fastest.
+SL4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:flint 4"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - aim: t
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# SL5 (S3): the off hand over the hotbar: gold in the off hand, iron in hotbar slot 3; gold is shot.
+SL5:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:gold_nugget 2"
+  - cmd: "item replace entity @s hotbar.3 with minecraft:iron_nugget 3"
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - release: 12
+  - wait: 10
+
+# SL6 (S3): no off hand; iron in hotbar slot 3 and gold in slot 5: left to right, iron is shot.
+SL6:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "item replace entity @s hotbar.5 with minecraft:gold_nugget 2"
+  - cmd: "item replace entity @s hotbar.3 with minecraft:iron_nugget 3"
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - release: 12
+  - wait: 10
+
+# SL7 (S6): a red dye from the off hand on a NoAI white sheep: dyed red, no hit.
+SL7:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:red_dye 2"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon sheep ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Color:0b,Tags:["s","selftest"]}'
+  - wait: 10
+  - cmd: "data get entity @e[tag=s,limit=1] Color"
+  - aim: s
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - cmd: "data get entity @e[tag=s,limit=1] Color"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# SL8 (S3, S6): a red dye in storage only (hotbar slot 3), nothing in the off hand: nothing fires.
+SL8:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "item replace entity @s hotbar.3 with minecraft:red_dye 2"
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - probe_items: red_dye
+
+# SL9 (S5): an amethyst shard: its crit term on the release line (the roll itself is UNREAD: crit chance staged -1).
+SL9:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:amethyst_shard 2"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - aim: t
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# NX1 (S9): a stored starEnabled=false, his star gone and cobblestone in its slot (8): the beat puts the star back and
+# moves the cobblestone into his storage. The field is put back at the end of the row.
+NX1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - probe_nexus: ""
+  - star_field: "off"
+  - cmd: "clear @s minecraft:nether_star"
+  - cmd: "item replace entity @s hotbar.8 with minecraft:cobblestone 7"
+  - wait: 1
+  - probe_nexus: ""
+  - probe_items: cobblestone
+  - wait: 30
+  - probe_nexus: ""
+  - probe_items: cobblestone
+  - star_field: "restore"
+
+# MR1 (S10): a loaded bow held; its copy put into hotbar slot 2; then a stick into the held slot; then the bow's copy
+# back into it. Each change of the held ITEM with no held-SLOT change redraws the mirror on the next tick.
+MR1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "give @s minecraft:arrow 8"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 70
+  - probe_nexus: ""
+  - dump: held
+  - cmd: "item replace entity @s hotbar.2 from entity @s weapon.mainhand"
+  - wait: 2
+  - probe_nexus: ""
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:stick"
+  - wait: 2
+  - probe_nexus: ""
+  - cmd: "item replace entity @s weapon.mainhand from entity @s hotbar.2"
+  - wait: 2
+  - probe_nexus: ""
+
+# SH1 (the real path): HIS HANDS. The Slingshot, 3 iron nuggets in his off hand; one line tells him to wind it up fully
+# and let go once; the row waits 200 ticks. Then the one ask.
+SH1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:iron_nugget 3"
+  - wait: 2
+  - tell: "Hold right-click with the Slingshot until it is fully wound, then let go once. Then stand still."
+  - wait: 200
+  - ask: "1 1200 Did the Slingshot pull back while you held right-click? (yes / no)"
