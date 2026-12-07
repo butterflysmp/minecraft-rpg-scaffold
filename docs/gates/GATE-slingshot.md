@@ -341,3 +341,73 @@ handler) and, by his answer, the wind-up he saw. *Source:* `SlingshotWiringTest.
   mobtrace in a follow-up.
 - **The two findings shared with the Flint Staff** (`unbreaking` grants nothing on a stick; a minted stick weapon is fuel)
   and **the blue and brown eggs**: `docs/accounts/slingshot-reads.md`.
+
+## THE BOOT OF `becb6359`, 2026-12-06 (dated note; appended; nothing above this heading was edited)
+
+**Status, appended: R0 FAILED at R0h on `becb6359`, 2026-12-06. No row was run. Superseded by `GATE-slingshot-R.md`.** No
+row is ruled here.
+
+### THE CHECKLIST, AS FAR AS IT WENT (`booting.md`)
+
+- **1.** The seat's approval from origin (the heads below), and Ben's own word in CC's context: "Ready", then "ok" to the
+  "booting now" message.
+- **2.** Every head EQUAL to the seat's table (`slingshot/h-gate` `becb6359aad5438ec383c3ff29a31b7bc88b9741`); push AND
+  pull_request success on every head by its commit, `docs/ranger-rework-notes` included. `git status --porcelain` printed
+  nothing; `HEAD` equalled the wire.
+- **2a.** `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+  flagged; the sweep is not blind`; `swept 2382 files … 100 LF, 2282 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is
+  mixed.`
+- **3.** `java.exe` 0 (no IntelliJ importer running). The backup, a NEW folder, `rpg-run-backups\2026-12-06-pre-slingshot`:
+  world 194/194 files, `plugins\Rpg` 243/243. The previous `latest.log` copied (first line `[15:57:38]`, `[Rpg] Build:
+  cad9f5cb`). `dev-pack-on-join: true`; no `run\rpgfight`. His profile before the boot: `"starEnabled": true`,
+  `"nexusSlot": 8`.
+- **4.** "BOOTING NOW" in its own message, with the warning to Ben; the boot started after his "ok".
+- **5.** The start mark (the feed file) `19:22:47.90`; the deployed jar `19:24:34.09` (NEWER); `latest.log`'s first line
+  `[19:24:35]`; `Done (8.782s)` at `19:24:43`.
+- **6.** R0, read with 0 players online:
+  - **R0a** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+    26.3.build.273-stable)`; 0 lines naming `26.1.2`. AS PREDICTED.
+  - **R0b** `[packetevents] Loading server plugin packetevents v2.14.0`; 0 lines naming `2.13.0`. AS PREDICTED.
+  - **R0c** `[Rpg] Build: becb6359`. AS PREDICTED.
+  - **R0d NOT RUN** (the boot stopped at R0h).
+  - **R0e** AS PREDICTED. Against the previous boot's 11 lines (this boot's 12), the `diff` moved exactly: `31 weapons` →
+    `33` and `9 recipes` → `10` in the long `Loaded` line, every other field equal; `Custom recipes: 9 registered, 0
+    replaced, 0 refused, of 9 authored (9 minting gear)` → `10 … of 10 authored (10 minting gear)`; NEW `Loaded 8 ammo
+    type(s) covering 23 item(s)`; `Mint-on-craft: 62 indexed, 62 claiming, of 93 gear definitions` → `of 95`; `Catalogue:
+    97 entries listed of 103 gear definitions` → `98 … of 105`. `Convert-on-arrival:` equal.
+  - **R0f** `[Rpg] Selftest: dev server, 763 scenarios across 83 gates […]` (1 line). AS PREDICTED.
+  - **R0g** `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`, at INFO; 0 `UNVERIFIED`.
+    AS PREDICTED.
+  - **R0h DIFFERS.** Predicted 0 lines from our plugin at WARN or above. Read **1**, whole:
+    `[19:24:43] [Server thread/WARN]: [Rpg] Recipe 'rpg:slingshot' fits a 2x2 grid, so it can be crafted in a player's own
+    inventory -- the one crafting surface that does not mint. Crafted there it hands over a plain 'stick' instead of the
+    gear it claims. Make it 3 rows or 3 columns, or accept that the inventory grid is a way to waste the materials.`
+    `SEVERE` 0; stack traces naming our package 0; `legacy`/`unsupported` naming us 0; `Refusing` 0; `Skipping` 0.
+  - **R0i** `FIGHTWORLD sweep path=…\rpgfight folders=0`; no deleting, no orphan. AS PREDICTED.
+  - **R0j** `PROFILE LOADED` 0. AS PREDICTED.
+  - **R0k NOT RUN** (the boot stopped at R0h).
+- **7.** "R0 PASSED" was NOT sent. CC sent "R0 FAILED. Ben: do NOT log in", and STOPPED.
+- **8.** `joined the game`: **0** in the whole log. No player joined.
+- **9.** `/stop` through the console feeder at `19:26:36`: `Stopping the server`, `Stopping server`, `[Rpg] Disabling Rpg
+  v0.1.0-SNAPSHOT`, `Saving players`, `Saving worlds`. `java.exe` 0 after.
+- **9a.** CC started no `tail` of its own. Console feeders before the kill: **1**; after: **0**.
+
+### THE FILE COMPARISON AGAINST THE BACKUP (`diff -rq`, which writes nothing; the backup kept)
+
+- `plugins\Rpg`: only ADDED, by `--refresh-content`: `content/ammo/` (the eight files), `content/recipes/slingshot.yml`,
+  `content/weapons/slingshot.yml`, `content/weapons/dev_long_bow.yml`. **His profile file is EQUAL** (no player joined).
+- `world`: only the boot's own save files differ: `level.dat`, `level.dat_old`, and per dimension `raids.dat`,
+  `weather.dat` (overworld), `world_clocks.dat` (the end, the nether) and `paper/level_overrides.dat`. No region file.
+
+### THE SEAT'S RULING OF 2026-12-06, RECORDED
+
+- **The STOP was right.** The line is a real defect: Ben's 2x2 recipe can be made in the player's own 2x2 grid, which does
+  not mint, so it would hand over a plain stick and consume the string and leather. The seat approved the stack without
+  reading the registrar's rule: the seat's error.
+- **This gate is not edited**; this note and the status line are appended.
+- **The fix, ruled (b):** Ben's recipe stays as he drew it. In the player's OWN crafting grid, a recipe of ours whose result
+  must be minted shows NO RESULT, so nothing can be taken and nothing is consumed; every surface that mints today is
+  unchanged. A rule on the surface, for every recipe of ours, never a special case by id. Its own PR, inserted below the
+  gate. OPEN FOR BEN, reversible: the other fix is a 3-wide recipe.
+- **A new gate file, last: `GATE-slingshot-R.md`**, NOT RUN, carrying this gate's rows whole, plus CR1 and CR2 if existing
+  drivers can read them. This gate's scenarios stay in the index as history.
