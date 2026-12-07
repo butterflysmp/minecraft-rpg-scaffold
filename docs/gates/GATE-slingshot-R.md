@@ -394,3 +394,154 @@ handler) and, by his answer, the wind-up he saw. *Source:* `SlingshotWiringTest.
   mobtrace in a follow-up.
 - **The two findings shared with the Flint Staff** (`unbreaking` grants nothing on a stick; a minted stick weapon is fuel)
   and **the blue and brown eggs**: `docs/accounts/slingshot-reads.md`.
+
+## READINGS — THE BOOT OF `116af12a`, 2026-12-06 (appended; nothing above is edited)
+
+**Status: RUN 2026-12-06 on `116af12a`. Every clause below is reported as it read; none is ruled here.** The seat rules
+each that differs.
+
+### THE BOOT, TICKED (`booting.md`)
+
+1. The seat's approval from origin (2026-12-06, the re-boot ruling); Ben's "ready" in CC's context.
+2. Every head EQUAL to the seat's table (`slingshot/h-gate` `116af12abbd8`); push and pull_request `success` on every PR
+   head, `master` push `success`. `git status --porcelain` empty; `HEAD` = `116af12abbd8be3b7c853bf1f93379cb75e24739` = origin.
+2a. `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+   flagged; the sweep is not blind`; `swept 2387 files in the WORKING TREE (tracked + untracked, ignores honoured): 98
+   LF, 2289 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.` (read whole from a file, before the backup).
+3. `java.exe` 0; NEW backup `rpg-run-backups\2026-12-06-pre-slingshot-r`: world 194/194, `plugins\Rpg` 254/254 (the
+   failed boot's `-pre-slingshot` kept); previous `latest.log` (first line `[19:24:35]`, `Build: becb6359`) copied for
+   R0e; `dev-pack-on-join: true`; no `run\rpgfight`. His profile before: `"starEnabled": true`, `"nexusSlot": 8`,
+   `"level": 1`, `"lifetimeXp": 712641`.
+4. "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed"; the boot after Ben's
+   "ok" to it.
+5. Start mark (the feed file) **20:46:01.93**; deployed jar **20:47:50.90** (newer); `latest.log`'s first line
+   **`[20:47:52]`** (after the jar); `Done (9.614s)` at **20:48:01**, in that file.
+5a/6. R0 below, read with **0** `joined the game` and **0** `PROFILE LOADED`.
+7. "R0 PASSED" sent in its own message at the last R0 line's reading (20:48:29 log time).
+8. His first `joined the game`: **20:59:21**, after R0 (last R0 line 20:48:29).
+
+### R0 — AS PREDICTED
+
+- **R0a:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+  26.3.build.273-stable)`; `26.1.2`: 0 lines.
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`; `2.13.0`: 0 lines.
+- **R0c:** `[Rpg] Build: 116af12a`.
+- **R0d:** on the deployed jar: 20 PRESENT / 0 ABSENT; 4 ABSENT / 0 PRESENT; 3 PRESENT / 0 ABSENT; 29 lines.
+- **R0e:** 12 lines each side; `diff` against `becb6359`'s boot: no output, exit 0. No line moved.
+- **R0f:** `[Rpg] Selftest: dev server, 776 scenarios across 84 gates […]`.
+- **R0g:** `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`; `UNVERIFIED`: 0.
+- **R0h:** ONE `[Rpg] Recipe 'rpg:slingshot' fits a 2x2 grid; the player's own grid shows no result for it, so it is made
+  at a crafting table only.` at INFO; `Make it 3 rows or 3 columns`: 0; `[Rpg]` WARN/ERROR: 0; `SEVERE`: 0; traces
+  naming our package: 0; legacy/unsupported naming us: 0; `Refusing`: 0; `Skipping`: 0.
+- **R0i:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`; `deleting`/`orphan`: 0.
+- **R0j:** `PROFILE LOADED`: 0.
+- **R0k:** 44 distinct commands (every `cmd:` of the scenario) under the guard. Both `[Server] PARSECHECK` lines at
+  20:48:29; **exactly ONE parse reply in the whole log after `Done`**, the control's: `Expected double` /
+  `...ft:item,x=~-1]<--[HERE]`, logged just before `PARSECHECK BEGIN` (as on GATE-ranger-rework's boot; within this
+  clause's "wherever it falls"). No other reply. **All 44 parsed.**
+
+### THE ROWS
+
+Every row ran START to DONE (`selftest=116af12a`), 20:59:28 to 21:00:23. `SELFTEST RUN FINISHED` at 21:00:23.
+
+- **SL1: as predicted.** `DRIVE release weapon=slingshot ticks=12`; `SLINGRELEASE … ticks=12 wind=12 result=shot
+  ammo=iron_nugget item=iron_nugget slot=40 speed=3.000 bonus=8.000 crit=0.000`; `SLINGSPEND … slot=40 ammo=iron_nugget
+  before=3 after=2 creative=false matched=true`; ONE `PLAYERHIT … source=slingshot/draw target=<t> zombie element=kinetic
+  sent=14.000 crit=false triggerScore=100`.
+- **SL2: as predicted.** `DRIVE release weapon=slingshot ticks=11`; `SLINGRELEASE … ticks=11 wind=12 result=below_wind`;
+  no `SLINGSPEND`, no `PLAYERHIT`.
+- **SL3: as predicted.** `… result=shot ammo=gold_nugget item=gold_nugget slot=40 speed=2.250 bonus=12.000 crit=0.000`;
+  `SLINGSPEND … before=2 after=1`; ONE `PLAYERHIT … sent=18.000 crit=false triggerScore=100`.
+- **SL4: as predicted.** `… ammo=flint item=flint slot=40 speed=6.000 bonus=4.000 crit=0.000`; `SLINGSPEND … before=4
+  after=3`; ONE `PLAYERHIT … sent=10.000 crit=false triggerScore=100`.
+- **SL5: as predicted.** `… result=shot ammo=gold_nugget item=gold_nugget slot=40 …`; `SLINGSPEND … slot=40
+  ammo=gold_nugget before=2 after=1 …`: the off hand, not the hotbar.
+- **SL6: DIFFERS.**
+  - Predicted: `SLINGRELEASE … result=shot ammo=iron_nugget item=iron_nugget slot=3 …`; `SLINGSPEND … slot=3
+    ammo=iron_nugget before=3 after=2 …`.
+  - Read: `SLINGRELEASE player=BaronVonYeetus weapon=slingshot ticks=12 wind=12 result=shot ammo=gold_nugget
+    item=gold_nugget slot=1 speed=2.250 bonus=12.000 crit=0.000`; `SLINGSPEND player=BaronVonYeetus slot=1
+    ammo=gold_nugget before=1 after=0 creative=false matched=true`.
+  - What slot 1 held, READ (not ruled): each row's `rpg critchance -1` mints the `crit_chance_boost_TEMP` dev item
+    (`RpgCommand`, reply `Gave crit_chance_boost_TEMP (+-1.0 -> 0% crit rate)`), whose base is `Material.GOLD_NUGGET`
+    (`CritModifierItems.CHANCE_MATERIAL`), into the first empty slot after the Slingshot in slot 0. `AmmoPick.Slot.ours`
+    excludes only our gear keys and the Nexus tag, so the pick took that dev item, left of the staged iron in slot 3,
+    and spent it (`after=0`). In SL1 to SL5, SL7 and SL9 the off hand held ammunition, so the pick never reached slot 1;
+    SL8 staged only dye, which storage never yields. The left-to-right order itself read as the rule says (slot 1 before
+    slot 3).
+- **SL7: as predicted.** `REPLY "Sheep has the following entity data: 0b"`; `SLINGRELEASE … result=shot ammo=dye
+  item=red_dye slot=40 speed=3.000 bonus=0.000 crit=0.000`; `SLINGSPEND … slot=40 ammo=dye before=2 after=1 …`;
+  `SLINGIMPACT effect=dye_sheep target=sheep result=dyed colour=white->red`; `REPLY "Sheep has the following entity data:
+  14b"`; no `PLAYERHIT`.
+- **SL8: as predicted.** `SLINGRELEASE … ticks=12 wind=12 result=no_ammo`; `REPLY actionbar "You have nothing to shoot --
+  carry a nugget, an egg, a snowball, flint or an amethyst shard." [gray]`; no `SLINGSPEND`; `ITEMS material=red_dye
+  count=2 gear=0 slots=[3:2] nexus=0`.
+- **SL9: as predicted.** `… ammo=amethyst_shard item=amethyst_shard slot=40 speed=3.750 bonus=9.000 crit=0.100`;
+  `SLINGSPEND … before=2 after=1`; ONE `PLAYERHIT … sent=15.000 crit=false triggerScore=100`.
+- **NX1: as predicted.** `NEXUS slot=8 material=nether_star amount=1`; `STARFIELD set=off before=true wrote=false
+  ok=true`; `REPLY "Removed 1 item(s) from player BaronVonYeetus"`; `NEXUS none`; `ITEMS material=cobblestone count=7
+  gear=0 slots=[8:7] nexus=0`; ONE `NEXUSHEAL player=BaronVonYeetus slot=8`; `NEXUS slot=8 material=nether_star
+  amount=1`; `ITEMS material=cobblestone count=7 gear=0 slots=[0:7] nexus=0`; `STARFIELD set=restore before=false
+  wrote=true ok=true`.
+  - **REPORTED: where `NEXUSHEAL` fell:** in the 30-tick wait, AFTER the staged-state probes (`NEXUS none` and
+    `slots=[8:7]` read the staged state). **The slot the cobblestone moved to: 0.**
+- **MR1: as predicted.** Before the marker: `NEXUS slot=8 material=arrow amount=8`; the dump `"Quiver: 8/8"`. After it:
+  (1) ONE `MIRROR slotchange player=BaronVonYeetus shown=arrows:8`, `NEXUS slot=8 material=arrow amount=8`; (2) ONE
+  `MIRROR slotchange … shown=star`, `NEXUS slot=8 material=nether_star amount=1`; (3) ONE `MIRROR slotchange …
+  shown=arrows:8`, `NEXUS slot=8 material=arrow amount=8`.
+- **CR2: as predicted.** `INVENTORY slingshot slots=[]`; `ITEMS material=string count=1 gear=0 slots=[0:1] nexus=0`;
+  `SCREEN RecipeBrowserMenu title="Recipes"` with `SLOT 0 STICK name="Slingshot" …`; EXACTLY ONE `CRAFT minted
+  player=BaronVonYeetus weapon=slingshot material=stick score=100` (1 `CRAFT` line in the row); `INVENTORY slingshot
+  slots=[0x1]`; `ITEMS material=string count=0 gear=0 slots=[] nexus=0`; `ITEMS material=leather count=0 gear=0 slots=[]
+  nexus=0`; `ITEMS material=stick count=1 gear=1 slots=[0:1] nexus=0`.
+  - **REPORTED: CR2's slot 0, score 100.**
+- **SH1: DIFFERS.**
+  - Predicted: EXACTLY ONE `SLINGRELEASE … ticks=<h> wind=12 result=<r> …`.
+  - Read: **SIX**, all his (no `DRIVE release` line in the row: as predicted):
+    - `SLINGRELEASE player=BaronVonYeetus weapon=slingshot ticks=23 wind=12 result=shot ammo=iron_nugget item=iron_nugget
+      slot=40 speed=3.000 bonus=8.000 crit=0.000` → `SLINGSPEND … slot=40 ammo=iron_nugget before=3 after=2
+      creative=false matched=true`
+    - `… ticks=24 … result=shot …` → `SLINGSPEND … before=2 after=1 …`
+    - `… ticks=13 … result=shot …` → `SLINGSPEND … before=1 after=0 …`
+    - `… ticks=9 wind=12 result=below_wind`
+    - `… ticks=5 wind=12 result=below_wind`
+    - `… ticks=4 wind=12 result=below_wind`
+  - **REPORTED: the ticks Ben held: 23, 24, 13, 9, 5, 4.** The first release, `ticks=23`, `result=shot`, reads as the
+    clause's single-release case would have; every shot spent exactly one nugget.
+  - **The ask:** `SELFTEST slingshot-r SH1 ASK 1 question="Did the Slingshot pull back while you held right-click? (yes /
+    no)" answer="Yes" ticks=303`. **Ben's answer, verbatim: `Yes`.**
+
+### LINES AT WARN OR ABOVE
+
+**0** lines at WARN, ERROR or SEVERE in the whole log after `Done (9.614s)`, the rows and his play after DONE included.
+
+### THE MIRROR LINE'S COUNT (ruling 4)
+
+**16** `MIRROR slotchange` lines in the boot's log: **1** before SL1 (his join), **9** inside the rows (SL1 to SH1), **6**
+after `SELFTEST RUN FINISHED` (his play). The finding stands for the next stack; nothing here changes it.
+
+### THE RESTORE, THE STOP AND THE FILE COMPARISON
+
+- **The restore:** `SELFTEST RUN RESTORED xp=712641 cell=mage/fire gamemode=SURVIVAL held=1 mana=100.0 trace=false …`
+  and `SELFTEST RUN HEALTH saved=350.000 customHP=350.000/350.000 wrote=350.000`, 21:00:23. `NX1`'s `STARFIELD
+  set=restore before=false wrote=true ok=true` put his star field back.
+- **After DONE, his play (not a gate; binds nothing):** `/rpg give slingshot`, `/gamemode creative` then `survival`,
+  three `/rpg spawn knell`, `/rpg spawn sheep`, `/rpg playerxp set BaronVonYeetus 1 level` (21:02:39), and `/give`s of
+  amethyst shards, snowballs, red and blue dye, cooked beef and flint. Two reconnects (21:01:29, 21:07:40). Under the
+  restored `trace=false` no `SLING*` line is written.
+- **The stop:** his `/stop` at 21:08:42 (one `//stop` at 21:08:40 first; no reply to it is logged); `Stopping server`, `[Rpg]
+  Disabling Rpg v0.1.0-SNAPSHOT`, `Saving players`, `Saving worlds`, every world's chunks saved. `java.exe` **0**.
+  **Step 9a:** CC started no `tail` of its own; the console feeder stopped; `ps -e | awk '$NF=="/usr/bin/tail"' | wc -l`
+  → **0**.
+- **The file comparison** (`diff -rq` against `rpg-run-backups\2026-12-06-pre-slingshot-r`; writes nothing; the backup
+  kept, world 194 / Rpg 254 files):
+  - `plugins\Rpg`: **2** files differ. His profile: **`"starEnabled": true`** (unchanged), **`"level": 1`** (unchanged),
+    `"nexusSlot": 8` (unchanged); moved: `lastSeenEpochMillis`; **`lifetimeXp` 712641 → 13** (his own `/rpg playerxp
+    set … 1 level` in play, after the restore had written 712641); `health` 350.0 → 53.4 (play). His discoveries:
+    `"slingshot"` added.
+  - `world`: **24** files differ: the four overworld region and four entity files, `level.dat`/`level.dat_old`, the
+    dimensions' `raids.dat`, `weather.dat`, `world_clocks.dat`, `level_overrides.dat`, `random_sequences.dat`, and his
+    player data, advancements and stats. The rows and his play both ran in the overworld; the comparison cannot
+    separate the two.
+
+**Status line, appended 2026-12-06: RUN on `116af12a`; R0 as predicted; 11 rows as predicted, SL6 and SH1 DIFFER (above); for the seat to rule. No merge.**
