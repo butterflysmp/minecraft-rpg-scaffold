@@ -52,10 +52,10 @@ class RangerTypeContentTest {
             read.put(weapon.id(), spec.type().name() + spec.exception().map(e -> "/" + e.name()).orElse(""));
         }
         assertEquals(new TreeMap<>(Map.ofEntries(
-                Map.entry("bow", "BOW"), Map.entry("short_bow", "BOW"), Map.entry("withered_shortbow", "BOW"), Map.entry("dragons_plume", "BOW"), Map.entry("dev_long_bow", "BOW"), Map.entry("slingshot", "SLINGSHOT"),
+                Map.entry("bow", "BOW"), Map.entry("short_bow", "BOW"), Map.entry("withered_shortbow", "BOW"), Map.entry("dragons_plume", "BOW"), Map.entry("slingshot", "SLINGSHOT"),
                 Map.entry("crossbow", "CROSSBOW"), Map.entry("boltor", "CROSSBOW"), Map.entry("locust", "CROSSBOW"), Map.entry("dragons_breath", "CROSSBOW"),
                 Map.entry("revenant_repeater", "CROSSBOW/SOUL_FED"), Map.entry("breacher", "CROSSBOW/OTHER_AMMO"))), read,
-                "the twelve Ranger weapons, each with its type and any declared exception (2026-12-06: + slingshot; + dev_long_bow)");
+                "the eleven Ranger weapons, each with its type and any declared exception (2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
     }
 
     @Test
@@ -65,7 +65,7 @@ class RangerTypeContentTest {
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.drawTicks() > 0) read.put(weapon.id(), weapon.drawTicks() + (weapon.chargeFan() ? " fan" : ""));
         }
-        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan", "short_bow", "12", "withered_shortbow", "16", "dev_long_bow", "40")),   // 2026-12-06: + dev_long_bow (S11)
+        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan", "short_bow", "12", "withered_shortbow", "16")),   // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11)
                 read, "every bow draws, at its own N (PR D adds the short bows: F6)");
         WeaponDefinition plume = shipped().find("dragons_plume").orElseThrow();
         assertEquals(java.util.List.of("draw"), plume.triggers().stream().map(t -> t.input()).toList(),
@@ -96,7 +96,7 @@ class RangerTypeContentTest {
                 }
             }
         }
-        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99, "slingshot", 0.99, "dev_long_bow", 0.99)),   // 2026-12-06: + dev_long_bow (S11), a copy of the Bow; + slingshot, the Bow's drag (SEAT PLACEHOLDER)
+        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99, "slingshot", 0.99)),   // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11), a copy of the Bow; + slingshot, the Bow's drag (SEAT PLACEHOLDER)
                 read);
     }
 

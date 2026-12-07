@@ -84,8 +84,6 @@ public final class MiningPack {
             // scaled 1/draw_ticks (BowModels; BowModelsTest binds each scale to its bow's N).
             "assets/rpg/items/bow/short_bow.json",
             "assets/rpg/items/bow/withered_shortbow.json",
-            // S11 (2026-12-06): the dev 2-second bow's frames, scale 1/40.
-            "assets/rpg/items/bow/dev_long_bow.json",
             // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
             // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
             "assets/rpg/items/slingshot/slingshot.json");
