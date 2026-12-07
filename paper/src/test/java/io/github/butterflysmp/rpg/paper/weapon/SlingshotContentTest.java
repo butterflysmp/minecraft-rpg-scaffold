@@ -57,7 +57,7 @@ class SlingshotContentTest {
         assertEquals(6.0, s.attackDamage(), "SEAT PLACEHOLDER base");
         assertEquals("stick", s.material());
         assertTrue(SlingshotDraw.isSlingshot(s));
-        assertEquals(1.0, drawSpeed("slingshot"), "a unit");
+        assertEquals(0.5, drawSpeed("slingshot"), "a unit: Ben's half a normal bow's velocity (2026-12-07)");
         assertEquals(3.0, drawSpeed(SlingshotDraw.BOW_ID), "the plain Bow's full-force speed, READ from bow.yml");
         // Nothing else is a slingshot.
         assertEquals(1, WEAPONS.all().stream().filter(SlingshotDraw::isSlingshot).count());
@@ -81,23 +81,51 @@ class SlingshotContentTest {
                     shot.speed(), shot.attackBonus(), shot.critBonus(), sent));
         }
         assertEquals(Map.of(
-                "amethyst_shard", "speed=3.750 bonus=9.000 crit=0.100 sent=15.000",
-                "copper_nugget", "speed=3.000 bonus=6.000 crit=0.000 sent=12.000",
-                "dye", "speed=3.000 bonus=0.000 crit=0.000 sent=6.000",
-                "egg", "speed=4.500 bonus=3.000 crit=0.000 sent=9.000",
-                "flint", "speed=6.000 bonus=4.000 crit=0.000 sent=10.000",
-                "gold_nugget", "speed=2.250 bonus=12.000 crit=0.000 sent=18.000",
-                "iron_nugget", "speed=3.000 bonus=8.000 crit=0.000 sent=14.000",
-                "snowball", "speed=4.500 bonus=4.000 crit=0.000 sent=10.000"), read);
+                "amethyst_shard", "speed=1.875 bonus=9.000 crit=0.100 sent=15.000",
+                "copper_nugget", "speed=1.500 bonus=6.000 crit=0.000 sent=12.000",
+                "dye", "speed=1.500 bonus=0.000 crit=0.000 sent=6.000",
+                "egg", "speed=2.250 bonus=3.000 crit=0.000 sent=9.000",
+                "flint", "speed=3.000 bonus=4.000 crit=0.000 sent=10.000",
+                "gold_nugget", "speed=1.125 bonus=12.000 crit=0.000 sent=18.000",
+                "iron_nugget", "speed=1.500 bonus=8.000 crit=0.000 sent=14.000",
+                "snowball", "speed=2.250 bonus=4.000 crit=0.000 sent=10.000"), read);
+    }
+
+    /**
+     * S1 (the seat's brief, 2026-12-07; Ben: "half a normal bows velocity. The power numbers should stay the same"). Each
+     * ammunition's speed on the SHIPPED slingshot.yml and bow.yml, through {@code SlingshotShot.of}, read from neither
+     * file's numbers retyped: half of power x the Bow's full-force speed. The seat executed the same eight figures.
+     * The ammunition's power is read too, so a halving moved into the ammo files instead would redden this row.
+     */
+    @Test
+    void s1EachAmmunitionFliesAtHalfABowsVelocity() {
+        Map<String, String> read = new LinkedHashMap<>();
+        for (AmmoDefinition a : AMMO.all()) {
+            SlingshotShot shot = SlingshotShot.of(a, a.materials().get(0), drawSpeed("slingshot"),
+                    drawSpeed(SlingshotDraw.BOW_ID), 100);
+            read.put(a.id(), String.format(java.util.Locale.ROOT, "power=%.2f speed=%.3f", a.power(), shot.speed()));
+        }
+        assertEquals(Map.of(
+                "gold_nugget", "power=0.75 speed=1.125",
+                "copper_nugget", "power=1.00 speed=1.500",
+                "iron_nugget", "power=1.00 speed=1.500",
+                "amethyst_shard", "power=1.25 speed=1.875",
+                "egg", "power=1.50 speed=2.250",
+                "snowball", "power=1.50 speed=2.250",
+                "flint", "power=2.00 speed=3.000",
+                "dye", "power=1.00 speed=1.500"), read);
     }
 
     /** The release line a gate reads, by named field, for the iron nugget at 12 ticks from slot 0. */
     @Test
     void theReleaseLinesFields() {
         AmmoDefinition iron = AMMO.forMaterial("iron_nugget").orElseThrow();
-        SlingshotShot shot = SlingshotShot.of(iron, "iron_nugget", 1.0, 3.0, 100);
+        // The shipped unit and the shipped Bow's speed (2026-12-07: was a retyped 1.0 and 3.0, so the line a gate reads
+        // stayed 3.000 when the slingshot.yml unit moved).
+        SlingshotShot shot = SlingshotShot.of(iron, "iron_nugget", drawSpeed("slingshot"),
+                drawSpeed(SlingshotDraw.BOW_ID), 100);
         assertEquals("SLINGRELEASE player=Ben weapon=slingshot ticks=12 wind=12 result=shot ammo=iron_nugget"
-                        + " item=iron_nugget slot=0 speed=3.000 bonus=8.000 crit=0.000",
+                        + " item=iron_nugget slot=0 speed=1.500 bonus=8.000 crit=0.000",
                 SlingshotDraw.releaseLine("Ben", "slingshot", 12, 12, "shot",
                         new io.github.butterflysmp.rpg.core.weapon.AmmoPick.Picked(0, iron), shot));
         assertEquals("SLINGRELEASE player=Ben weapon=slingshot ticks=11 wind=12 result=below_wind",

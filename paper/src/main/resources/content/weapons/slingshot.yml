@@ -30,7 +30,10 @@ triggers:
   draw:
     cast:
       type: projectile
-      speed: 1.0                 # A UNIT, NOT A SPEED: each shot flies at 1.0 x its ammunition's power x the Bow's speed
+      # A UNIT, NOT A SPEED: each shot flies at this x its ammunition's power x the Bow's speed. 0.5 since 2026-12-07,
+      # Ben: "I want to decrease that to half a normal bows velocity. The power numbers should stay the same, but the
+      # actual in world representation of that (the ammo's travel speed) should be halved." It was 1.0.
+      speed: 0.5
       gravity: 0.05              # SEAT PLACEHOLDER 2026-12-06: the plain Bow's authored value (bow.yml)
       drag: 0.99                 # SEAT PLACEHOLDER 2026-12-06: the plain Bow's authored value (bow.yml)
       max_lifetime_ticks: 120    # the Bow's
