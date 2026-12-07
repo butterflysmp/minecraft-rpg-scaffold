@@ -1,0 +1,105 @@
+# GATE-ammo-tooltip (2026-12-07, the ammo tooltip stack, S8: lines on the ammunition itself by a display-only rewrite of
+# outbound item packets). NOT RUN. Predictions: docs/gates/GATE-ammo-tooltip.md (SelfTestScenariosTest.docOf pairs this
+# name with it). Every row reads the AMMOTIP trace line, written under the trace only (the setup's trace: on). No
+# real-hands row, no row wounds Ben. AT6 sets CREATIVE and puts SURVIVAL back itself; the run's own snapshot restores
+# whatever mode he started in.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - wait: 20
+  - probe_self: ""
+
+# AT1 (A3, A7): a plain gold nugget in survival. ONE AMMOTIP line for its slot (hotbar 0 is container slot 36) with the
+# executed line count (3); the SERVER's item, by the held dump: no lore.
+AT1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.0 with minecraft:gold_nugget"
+  - wait: 4
+  - dump: held
+  - probe_items: gold_nugget
+  - ask: "1 1200 Does the Gold Nugget in your inventory show Common Ammo?"
+
+# AT2 (the stacking the route exists for): 2 plain gold nuggets in hotbar 0, then 3 more given: ONE stack of 5.
+AT2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.0 with minecraft:gold_nugget 2"
+  - wait: 4
+  - cmd: "give @s minecraft:gold_nugget 3"
+  - wait: 4
+  - probe_items: gold_nugget
+
+# AT3 (A3, plain): the dev crit nugget, ours, on a GOLD_NUGGET, minted into hotbar 1: NO AMMOTIP line.
+AT3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 2
+  - cmd: "rpg critchance -1"
+  - wait: 4
+  - probe_items: gold_nugget
+
+# AT4 (A3, ammunition only): a plain item that is not ammunition: NO AMMOTIP line.
+AT4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.0 with minecraft:dirt"
+  - wait: 4
+  - probe_items: dirt
+
+# AT5 (A1 through the wire): a red dye in the OFF HAND (container slot 45): its line count, the off-hand line among them.
+AT5:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:red_dye"
+  - wait: 4
+  - cmd: "item replace entity @s hotbar.4 from entity @s weapon.offhand"
+  - wait: 2
+  - probe_items: red_dye
+
+# AT6 (A5): CREATIVE, a nugget given: NO AMMOTIP line; then SURVIVAL: the open view re-sent a tick later, ONE AMMOTIP line
+# from the content packet for the same slot.
+AT6:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "gamemode creative"
+  - wait: 4
+  - cmd: "item replace entity @s hotbar.0 with minecraft:gold_nugget"
+  - wait: 4
+  - probe_items: gold_nugget
+  - cmd: "gamemode survival"
+  - wait: 6
+  - probe_items: gold_nugget
