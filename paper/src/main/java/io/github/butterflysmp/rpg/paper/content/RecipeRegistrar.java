@@ -134,17 +134,27 @@ public final class RecipeRegistrar {
 
             registered++;
 
-            if (definition.fitsInTwoByTwo()) {
-                log.warning("Recipe '" + key + "' fits a 2x2 grid, so it can be crafted in a "
-                        + "player's own inventory -- the one crafting surface that does not mint. "
-                        + "Crafted there it hands over a plain '"
-                        + built.getResult().getType().getKey().getKey()
-                        + "' instead of the gear it claims. Make it 3 rows or 3 columns, or accept "
-                        + "that the inventory grid is a way to waste the materials.");
-            }
+            shapeNote(key, definition).ifPresent(note -> log.log(note.level(), note.message()));
         }
 
         return new Report(recipes.size(), registered, replaced, refused);
+    }
+
+    /** One line the registrar logs about a recipe's shape: its level and its words. */
+    public record Note(java.util.logging.Level level, String message) {}
+
+    /**
+     * WHAT THE REGISTRAR SAYS ABOUT A RECIPE'S SHAPE. Until 2026-12-06 a recipe that fits a 2x2 grid was a WARN: the
+     * player's own grid does not mint, so it would hand over the plain material. GATE-slingshot's boot of
+     * {@code becb6359} failed R0h on that line, for the Slingshot. Since the seat's ruling (b), {@code OwnGridCraft}
+     * makes that grid show NO RESULT for every recipe of ours that must be minted, so a 2x2 recipe is no longer a way to
+     * waste materials: it is made at a crafting table only, and that is ONE INFO line. Pure, so
+     * {@code OwnGridCraftTest} reads it for every shipped recipe and fails on any WARN before a boot can.
+     */
+    public static Optional<Note> shapeNote(NamespacedKey key, RecipeDefinition definition) {
+        if (!definition.fitsInTwoByTwo()) return Optional.empty();
+        return Optional.of(new Note(java.util.logging.Level.INFO, "Recipe '" + key + "' fits a 2x2 grid; the player's"
+                + " own grid shows no result for it, so it is made at a crafting table only."));
     }
 
     /** Null when anything the recipe names cannot be resolved; every reason is logged by name. */

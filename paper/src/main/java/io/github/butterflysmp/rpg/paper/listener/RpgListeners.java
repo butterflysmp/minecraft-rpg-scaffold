@@ -53,6 +53,7 @@ import io.github.butterflysmp.rpg.paper.menu.NexusVaultMenu;
 import io.github.butterflysmp.rpg.core.recipe.RecipeRegistry;
 import io.github.butterflysmp.rpg.paper.content.RecipeRegistrar;
 import io.github.butterflysmp.rpg.paper.menu.RecipeCatalogue;
+import io.github.butterflysmp.rpg.paper.menu.OwnGridCraft;
 import io.github.butterflysmp.rpg.paper.menu.RecipeProbe;
 import io.github.butterflysmp.rpg.paper.nexus.NexusCollisionNotice;
 import io.github.butterflysmp.rpg.paper.nexus.NexusLock;
@@ -2817,6 +2818,15 @@ public final class RpgListeners implements Listener {
             case VANILLA_ELIGIBLE -> false;
         };
         if (refuse) event.getInventory().setResult(null);
+        // THE SEAT'S RULING (b), 2026-12-06 (GATE-slingshot's boot of becb6359 failed R0h on the registrar's WARN): the
+        // player's OWN grid cannot mint, so a recipe of ours whose result must be minted shows NO RESULT there; nothing
+        // can be taken, so nothing is consumed. A table (and our menu's commit, a 3x3: WORKBENCH) is unchanged. The READ
+        // is OwnGridCraft's javadoc.
+        if (OwnGridCraft.showsNoResult(event.getInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING,
+                RecipeProbe.keyOf(event.getRecipe()),
+                adapters.keys().namespace(), adapters.craftResults())) {
+            event.getInventory().setResult(null);
+        }
     }
 
     /**
@@ -2896,10 +2906,9 @@ public final class RpgListeners implements Listener {
         //
         // Matched on the KEY rather than the output, because the output is exactly what durability
         // can no longer see.
-        NamespacedKey recipeKey = RecipeProbe.keyOf(event.getRecipe());
-        if (recipeKey != null
-                && recipeKey.getNamespace().equals(adapters.keys().namespace())
-                && adapters.craftResults().forRecipe(recipeKey.getKey()).isPresent()) {
+        // The same predicate the player's own grid asks (OwnGridCraft, 2026-12-06), so the two surfaces cannot disagree.
+        if (OwnGridCraft.mintedRecipeOfOurs(RecipeProbe.keyOf(event.getRecipe()),
+                adapters.keys().namespace(), adapters.craftResults())) {
             event.setCancelled(true);
             return;
         }
