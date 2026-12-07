@@ -414,3 +414,8 @@ line show at the bottom with the stats right below the name, matching every othe
 anything else looked wrong, "i didn't check". The line order changed on Ben's word (#486, `ammotip/e2-line-order`), and
 ruling 2c's look is re-taken as the ONE ask of `GATE-ammo-tooltip-R.md`. Nothing above is edited; this gate stays as
 history and its scenarios stay in the index.**
+
+**Status line, appended 2026-12-07 after the merge, on the seat's ruling of the same day ("GATE-ammo-tooltip-R READ"):
+this gate stands as EVERY AUTO CLAUSE PASS; the line order changed on Ben's word (#486); ruling 2c's look was not taken
+here (it was taken as the ONE ask of `GATE-ammo-tooltip-R.md`, which PASSED). The stack: PASS. Merged with the stack, #479
+to #486 and #485, master `f1a4fce0`; the merge record is in `GATE-ammo-tooltip-R.md`'s notes.**

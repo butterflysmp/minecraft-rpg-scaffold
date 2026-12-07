@@ -359,3 +359,91 @@ is set against its prediction: **as predicted**, **differs** (both quoted), or *
   SERVER lore (no driver reads a slot that is neither held nor in an open menu). The seat accepted that for this gate
   because both were staged, carried in the forced packet and shown to Ben, and the route never writes a server item by
   construction (A8's pin).
+
+**Status line, appended 2026-12-07, on the seat's ruling of the same day ("GATE-ammo-tooltip-R READ"): PASS. R0 PASS;
+AT1R PASS; RE1 PASS, every AUTO clause, and its ask: Ben's "yes". The stack: PASS.**
+
+## NOTES AFTER THE MERGE OF #479 TO #486, 2026-12-07 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE READINGS (2026-12-07)
+
+1. **GATE-ammo-tooltip-R: R0 PASS; AT1R PASS; RE1 PASS, every AUTO clause.** RE1's ask: Ben's "yes", 38 seconds after
+   the instruction, with no remark. Not asking again was right.
+2. **Ruling 2c is CLOSED.** The log half was clean on both boots (0 lines at WARN or above; no line naming an encoder,
+   decoder, codec or component), and the eyes half was taken as RE1's ask. **PacketEvents' re-encode of the other
+   stacks in a decorated packet is WITNESSED for the kinds staged:** a modelled, enchanted bow (the Short Bow, Power
+   III); a store weapon (the Boltor); an armour piece (a Wither Rot Chestplate); an accessory (a Mana Necklace); a tool
+   (an Iron Pickaxe); the Nexus star.
+   **Kinds NOT staged, so still unwitnessed:** our melee weapons; our mage weapons (staves, tomes, lanterns); shields;
+   summoner items; armour with a trim or a dye (none ships); vanilla stacks that carry their own data (written books,
+   maps, banners, potions, fireworks, player heads, filled bundles, shulker boxes with contents); an item renamed at an
+   anvil; enchanted books; a carried (cursor) stack and a merchant offer beside decorated ammunition.
+3. **The two gates stand as:** GATE-ammo-tooltip (every AUTO clause PASS; the line order changed on Ben's word; ruling
+   2c's look not taken there) and GATE-ammo-tooltip-R (PASS). Each has its status line appended. **The stack: PASS.**
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-07:** Ben, in his own words, "good to merge"; the seat's merge approval of #479 to #486, bottom-up
+#479, #480, #481, #482, #483, #484, #486, #485, by `.claude/skills/merge-procedure`. **Master `f1a4fce0`, tree
+`2ca37a0e41774c1582fc58cc06ea5b4626ce1b09`, EQUAL to the seat's required end state.**
+
+- **Every ORIGINAL tip was recorded before the first squash** and read EQUAL to the seat's list on the wire, with every
+  PR's GitHub base: master for #479; the PR below for every other (#486 on #484's branch, #485 on #486's); each tip an
+  ancestor of the next. `delete_branch_on_merge` is `false`. The f-gate tip's tree read `2ca37a0e…` before any squash.
+- **The subject check's control ran first, inside the repo:** every STOP case printed `STOP` (` (#396)`, `(#396)`, the
+  #400, #450, #430 and `(Not Run)` NOT RUN shapes, the drive path, and the out-of-repo call, which printed
+  `[ (#396)]`); `/party …`, `cannot run` and #479's real title passed. Every title, read back from the remote, passed
+  except #485's (`… NOT RUN …`), squashed under the seat's own subject, which passed. *(A first pre-check of #480 to
+  #484 printed `STOP` five times because the function was not yet loaded in that shell; re-run loaded, all five
+  passed.)*
+- **Each rebase was `--onto origin/master` from the ORIGINAL tip of the PR below it**, by script, lease-pushed on the
+  PR's own original tip, the wire read before and after. Each read counts 1 and 1 (7 and 7 for #485), patch ids EQUAL,
+  tree EQUAL; any other reading would have stopped the script.
+- **Each squash was taken with `--match-head-commit`** after both CI runs on that exact head completed success, and the
+  PR's checks, bound to that head, read `build COMPLETED SUCCESS` twice. Each squash's tree read EQUAL to the head's,
+  and each squash body on master was compared with the file it was written from: equal for all eight.
+- **Each next PR was retargeted to master BEFORE its base was deleted**, and read back `OPEN base=master`.
+- **Each `check-absorbed` verdict was written to a file and read WHOLE before the delete**, which ran as its own
+  command; every verdict read `control: PASS` and `ABSORBED at <the squash>`, and was posted in its PR's conversation;
+  the wire read 1 ref before each delete and 0 after.
+- **#482 never stood on master alone:** #483 was squashed directly after it, in the same run.
+
+| PR | squash | subject as read back | head squashed (rebased from) | patch id | tree | CI runs (push, pull_request) |
+|---|---|---|---|---|---|---|
+| #479 | `17a543ae` | GATE-slingshot-R2: notes after the merge of #467 to #478, the rulings, the merge record, open, next, owed (#479) | `7b2ccdba` (no rebase) | n/a | `6cb0798c` | 47770938161, 47770944938 |
+| #480 | `b27f3495` | Ammo tooltip 1: the reads (P1 to P5) for a display-only rewrite of outbound item packets (#480) | `a68d895c` (`1150b73b`) | `09ff2ca4` | `28af0dd9` | 47918297258, 47918317887 |
+| #481 | `d67ebf47` | Ammo tooltip 2: the threading ruling; A1 the lines (core) and A2 the snapshot (#481) | `0e890b96` (`b1839510`) | `ce309ff4` | `ab28eb2a` | 47918863501, 47918880796 |
+| #482 | `18848e7e` | Ammo tooltip 3: the outbound listener (A3, A4, A7, A8) (#482) | `ec5bb2a5` (`bc5af622`) | `253ae97e` | `a91aeb4c` | 47919408151, 47919419831 |
+| #483 | `bff14204` | Ammo tooltip 4: creative (A5, A6): no lines in creative, the resend, the inbound strip (#483) | `8fe83c14` (`d17687c8`) | `27621de5` | `9d9cf61f` | 47919932548, 47919947206 |
+| #484 | `e7f8b0b2` | Ammo tooltip 5: egg.yml's comment to Ben's ruling; PLAYTEST lines (#484) | `5badad83` (`d4b73b5f`) | `7c9c391a` | `a96198ac` | 47920400507, 47920417375 |
+| #486 | `24246ffb` | Ammo tooltip 5b: Ben's line order: stats first, then gear's own ending (blank line, "<Rarity> Ammo") (#486) | `59a86730` (`ddee9ea7`) | `b12649f8` | `1e64220d` | 47920953813, 47920966998 |
+| #485 | `f1a4fce0` | GATE-ammo-tooltip: two boots; the line order changed on Ben's word; the re-encode witnessed by his eyes; R PASS (#485) | `cdc94693` (`040b33c4`) | seven, EQUAL in order (`fec4c2c9` … `0b2a3815`) | `2ca37a0e` | 47921447861, 47921459774 |
+
+No STOP; no CI re-run. At the end the remote held one branch, `master`, and no PR was open.
+
+### OPEN FOR BEN, ONE LIST
+
+- **"Fired from the off hand"**, the off-hand ammunition's line (the seat's wording).
+- **Gray labels and red values** on the stat lines.
+- **Merchant costs are not decorated** (only a trade's output is).
+- **Chat and dialog item hovers are not decorated.**
+- **No lines for a creative viewer, in the creative tabs, in the recipe book, on a dropped item or in an item frame.**
+- **The items already open in GATE-slingshot-R2's notes:** that file's section `### OPEN FOR BEN, ONE LIST`.
+
+### NEXT, WITH BEN'S WORDS EXACTLY
+
+- **Expanded Quiver for bows only, and a magazine enchant:** *"we will rework extended quiver enchant to only be for bows
+  and make a new magazine increasing enchantment for crossbows later."*
+- **More ammunition types:** *"I'll have more ammo types later"*.
+- **The dev 2-second bow** (`dev_long_bow`) removed, on his word.
+
+### OWED TOOLING AND FINDINGS
+
+- **A `dump: slot <n>` selftest driver** (RE1 could not dump the chestplate's or the Nexus star's server lore).
+- **A held dump that lists an item's keys** (its `PublicBukkitValues`), so a row can read what makes a stack ours.
+- **`PacketListenerBase.bukkit(...)` calls `player.isOnline()` on the Netty thread** before it hops (pre-existing;
+  reported in #483).
+- **A driver for the inbound creative packet:** the strip (A6, B3) is UNREAD on a server; unit tests hold it.
+- **A content reload for ammunition:** `AmmoTooltipHolder` is ready for one; nothing publishes a second snapshot today.
+- **The list already owed:** GATE-slingshot-R2's notes, section `### OWED TOOLING`. Its `egg.yml` item is CLOSED by
+  #484.
