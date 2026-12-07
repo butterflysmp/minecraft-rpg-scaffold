@@ -254,3 +254,11 @@ gates:
 # slingshot-r2 (2026-12-06, #477 and #478 inserted): SL6R and SL10, the plain-ammunition rule. One player online. Typed
 # alone: /rpg selftest slingshot-r2. No ask. Its document is docs/gates/GATE-slingshot-R2.md (SelfTestScenariosTest.docOf).
   - slingshot-r2
+# ammo-tooltip (2026-12-07, ammotip/a-reads to ammotip/f-gate): the ammunition's tooltip lines by a display-only rewrite of
+# outbound item packets (S8); AT1 to AT6. One player online. Typed alone: /rpg selftest ammo-tooltip. ONE ask, in AT1.
+# Its document is docs/gates/GATE-ammo-tooltip.md.
+  - ammo-tooltip
+# ammo-tooltip-r (2026-12-07, the seat's ruling "GATE-ammo-tooltip READ"; #486 inserted): AT1R with Ben's line order, and
+# RE1, the re-encode with ruling 2c's look as the ONE ask. One player online. Typed alone: /rpg selftest ammo-tooltip-r.
+# Its document is docs/gates/GATE-ammo-tooltip-R.md (SelfTestScenariosTest.docOf).
+  - ammo-tooltip-r
