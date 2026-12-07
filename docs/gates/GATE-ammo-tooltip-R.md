@@ -215,3 +215,147 @@ the creative half. *If the re-encode wrote the server's items:* a `HELD` AFTER d
 - **Merchant costs and chat/dialog hovers are not decorated** (the seat's 2a and 2b; OPEN FOR BEN).
 - **`PacketListenerBase.bukkit(...)` calls `player.isOnline()` on the Netty thread** before it hops: pre-existing; owed
   in a later stack.
+
+## READINGS — THE BOOT OF `199d9ae1`, 2026-12-07 (appended; nothing above is edited)
+
+Booted on the seat's approval of 2026-12-07 ("BOOT APPROVED FROM ORIGIN. NO MERGE YET.", the heads it diffed ending
+`ammotip/f-gate 199d9ae19f43`) and Ben's own "ready". The gate was frozen at `199d9ae1` from that approval. Every clause
+is set against its prediction: **as predicted**, **differs** (both quoted), or **void** (why). No clause is ruled here.
+
+### THE BOOT, TICKED (`booting.md` and the CARRIED STATE above)
+
+1. The seat's approval from origin; Ben's "ready", in his own words, in the same message.
+2. **The heads,** `git ls-remote --heads origin`, each EQUAL to the seat's list: `master 27157aaaceaa`,
+   `docs/slingshot-notes 7b2ccdba70ca`, `ammotip/a-reads 1150b73b9297`, `ammotip/b-lines-snapshot b1839510affd`,
+   `ammotip/c-outbound bc5af62233b9`, `ammotip/d-creative d17687c855b4`, `ammotip/e-egg-playtest d4b73b5f68b4`,
+   `ammotip/e2-line-order ddee9ea76138`, `ammotip/f-gate 199d9ae19f43`. CI by head commit (`gh run list --commit`):
+   `pull_request=success push=success` on each of the seven `ammotip/*`. `git status --porcelain`: nothing;
+   `git rev-parse HEAD`: `199d9ae19f431917dbe232104b58a58dadcb94c1`.
+2a. `./scripts/check-crlf.sh`, read from its file: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary
+   fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 2413 files … 0 MIXED`;
+   `CLEAN -- no file in the sweep is mixed.`
+3. **No JVM:** `tasklist` for `java.exe`: 0 (the same count on `explorer.exe`: 1, the instrument's control).
+4. **The backup,** a NEW folder `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-07-pre-ammo-tooltip-r`: `world` 194
+   files copied of 194 (207183354 bytes each side); `plugins\Rpg` 254 of 254 (1171710 bytes each side). The previous
+   `latest.log` copied to the scratchpad: first line `[14:41:20] [ServerMain/INFO]: [bootstrap] Running Java 26 …`,
+   `[14:41:25] [Server thread/INFO]: [Rpg] Build: e4a2b938`.
+5. **His profile, as it was:** `"level": 1`, `"lifetimeXp": 13`.
+6. `dev-pack-on-join: true` (config line 12); `run\rpgfight`: no such directory.
+7. **"BOOTING NOW"** sent in its own message with "Ben: do NOT log in until I tell you R0 passed."; Ben answered "ok"
+   before the boot command was sent.
+8. **The boot,** `tail -n +1 -f <feed> | ./scripts/dev-server.sh --refresh-content`. **The three times:** start mark (the
+   feed file) `15:51:58.777`; deployed jar `15:53:03.974`, NEWER than the mark; `latest.log`'s first line
+   `[15:53:04] [ServerMain/INFO]: [bootstrap] Running Java 26 …`, after the jar. `Done (5.898s)!` at `15:53:10`, in that log.
+9. R0 read whole with 0 players (below); last R0 line read at **15:53:44**, `joined the game` count 0 at that read;
+   **"R0 PASSED" sent in its own message.** His first `joined the game`: **15:54:24**, after it.
+10. After his `/stop` (15:55:13): the clean-stop lines (below); `java.exe` 0; the booter ran no `tail` of his own (every
+   wait was an `until` loop), so the count is the feeder's alone: **1 before the kill, 0 after**; the file comparison
+   (below).
+
+### R0 — AS PREDICTED, EVERY LINE
+
+- **R0a:** the Paper line, 1, word for word; lines naming `26.1.2`: 0.
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`: 1; lines naming `2.13.0`: 0.
+- **R0c:** `[15:53:09] [Server thread/INFO]: [Rpg] Build: 199d9ae1`: the head, not `-dirty`, not `unknown`.
+- **R0d,** the script on the DEPLOYED `run\plugins\rpg-0.1.0-SNAPSHOT.jar`: **11 `PRESENT`, 0 `ABSENT`; then 1 `ABSENT`
+  (`a line needs a segment`), 0 `PRESENT`; then 3 `PRESENT`; 17 lines.**
+- **R0e:** the content-count lines, 12 each side, `diff` empty: no line moves.
+- **R0f:** `[Rpg] Selftest: dev server, 786 scenarios across 87 gates […]`: 1.
+- **R0g:** the Phage line word for word: 1, at INFO; `UNVERIFIED Phage swell packet`: 0.
+- **R0h:** the `rpg:slingshot` 2x2 line at INFO: 1; `[Rpg]` at WARN or above, and `SEVERE`: 0; stack traces naming our
+  package: 0; `legacy`/`unsupported` naming `Rpg` or `rpg-0.1.0` (R0f's line excluded): 0; `Refusing`: 0; `Skipping`: 0;
+  `caught an unhandled exception while calling your listener`: 0; `AmmoTooltip` at WARN or above: 0. **Over the whole
+  run, after his join: both still 0.**
+- **R0i:** `[Rpg] FIGHTWORLD sweep path=…\run\world\dimensions\rpgfight folders=0`; `deleting` 0, `orphan` 0.
+- **R0j,** before his join: `PROFILE LOADED` 0, `AMMOTIP` 0.
+- **R0k:** both `[Server] PARSECHECK BEGIN` and `[Server] PARSECHECK END` (15:53:18); the twenty commands fed as
+  `execute if entity @s run <command>`, then the control. **Exactly ONE parse reply in the log after `Done`**, the
+  control's: `System chat: Expected double` / `...ft:item,x=~-1]<--[HERE]`; no other reply. As on the boot of `e4a2b938`,
+  the control's reply is logged just before the BEGIN line, which is why the prediction is by count.
+- **R0l:** `run\config\paper-global.yml`: 1 line, `enable-item-obfuscation: false`.
+
+### THE ROWS
+
+`[Rpg] SELFTEST RUN START ammo-tooltip-r rows=2 selftest=199d9ae1 player=b6ae27e9-…`, 15:54:29; setup `DONE ticks=28`.
+
+**AT1R** (START line 138, DONE `ticks=14` line 159 of the log):
+- **One `AMMOTIP … SET_SLOT slot=36 material=gold_nugget lines=4`: AS PREDICTED.**
+  `[15:54:31] [Server thread/INFO]: [Rpg] AMMOTIP viewer=BaronVonYeetus packet=SET_SLOT slot=36 material=gold_nugget lines=4`,
+  the only AMMOTIP line in the row.
+- **`HELD … lore=[]`: AS PREDICTED.** `SELFTEST ammo-tooltip-r AT1R HELD gold_nugget GOLD_NUGGET x1 name="Gold Nugget" [white] lore=[]`.
+- **`ITEMS`: AS PREDICTED.** `SELFTEST ammo-tooltip-r AT1R ITEMS material=gold_nugget count=1 gear=0 slots=[0:1] nexus=0`.
+
+**RE1** (START line 160; nugget `CMD` line 204; `CMD /gamemode creative` line 220; `CMD /gamemode survival` line 223;
+`ASK` line 258; `DONE ticks=787` line 337):
+- **No AMMOTIP from START to the nugget's `CMD`: AS PREDICTED** (0; the four enchant replies, lines 200 to 203, carry none).
+- **One SET_SLOT from the nugget to the creative `CMD`: AS PREDICTED.** Line 208,
+  `[15:54:32] [Server thread/INFO]: [Rpg] AMMOTIP viewer=BaronVonYeetus packet=SET_SLOT slot=36 material=gold_nugget lines=4`.
+- **`NEXUS`, the same at the end: AS PREDICTED.** `RE1 NEXUS slot=8 material=nether_star amount=1`, lines 211 and 236,
+  identical.
+- **`ITEMS`, the same at the end: AS PREDICTED.** `RE1 ITEMS material=gold_nugget count=1 gear=0 slots=[0:1] nexus=0`,
+  lines 212 and 237, identical.
+- **The four `HELD` lines BEFORE; the bow names `Power`: AS PREDICTED.** Whole:
+  - `RE1 HELD short_bow BOW x1 name="Short Bow" [white] italic lore=["Power III" [gray]; "" []; "Kinetic" [white]; "Gear Score: 100" [gray, aqua]; "Quiver: 0/8" [gray]; "" []; "Ranged Damage: 18.4" [gray, red]; "Draw Time: 0.6s" [gray, red]; "" []; "Short to draw." [gray] italic; "Shorter to answer." [gray] italic; "" []; "Common Ranged Weapon" [white]]`
+  - `RE1 HELD boltor CROSSBOW x1 name="Boltor" [white, green] italic lore=["Kinetic" [white]; "Gear Score: 100" [gray, aqua]; "Magazine: 0/8" [gray]; "" []; "Ranged Damage: 19" [gray, red]; "Attack Speed: 1.3" [gray, red]; "" []; "Eight bolts, then three seconds" [gray] italic; "of being a person holding a crossbow." [gray] italic; "" []; "Uncommon Ranged Weapon" [green]]`
+  - `RE1 HELD mana_necklace LAPIS_LAZULI x1 name="Mana Necklace" [white] italic lore=["Mana Bank I" [gray]; "" []; "Mana: +10" [gray, blue]; "Universal accessory" [gray]; "" []; "A deep blue stone on a fine chain." [gray] italic; "It holds what you spend." [gray] italic; "" []; "Common Accessory" [white]]`
+  - `RE1 HELD iron_pickaxe IRON_PICKAXE x1 name="Iron Pickaxe" [white] italic lore=["" []; "Common Pickaxe" [white]]`
+- **No AMMOTIP between the creative and survival `CMD`s: AS PREDICTED** (0).
+- **One WINDOW_ITEMS after the survival `CMD`, to the ASK: AS PREDICTED.** Line 226,
+  `[15:54:32] [Server thread/INFO]: [Rpg] AMMOTIP viewer=BaronVonYeetus packet=WINDOW_ITEMS slot=36 material=gold_nugget lines=4`.
+- **The row's AMMOTIP lines number TWO: AS PREDICTED** (lines 208 and 226).
+- **The four `HELD` AFTER, each IDENTICAL to its BEFORE: AS PREDICTED.** Compared as whole strings, timestamps stripped:
+  213 vs 229 (402 chars), 215 vs 231 (421), 217 vs 233 (353), 219 vs 235 (163): all four identical.
+- **No line at WARN or above from START to DONE: AS PREDICTED** (0 in lines 160 to 337; 0 in the whole log).
+- **THE ASK, the Ben half:** `RE1 ASK 1 question="Does everything in your inventory look normal? (yes / no)" answer="yes"
+  ticks=761`. **Ben's answer, verbatim, from chat:** `[15:55:11] [Async Chat Thread - #1/INFO]: <BaronVonYeetus> yes`.
+  He said nothing else in chat, and nothing else about how any item looked; in this session, after `/stop`, he wrote
+  `done`. The TELL line was logged at 15:54:33 and the answer at 15:55:11 (761 ticks after the ask began). He did not
+  say he had not looked, so the question was not repeated (the seat's ruling 5).
+
+`SELFTEST RUN FINISHED`, 15:55:11. **He did not play after DONE:** his `/stop` came at 15:55:13.
+
+### AMMOTIP OUTSIDE THE ROWS' TRACE (predicted 0)
+
+**0.** The log holds 3 `AMMOTIP` lines in all: line 155 (AT1R), lines 208 and 226 (RE1).
+
+### RULING 2c: THE RE-ENCODE OF THE OTHER STACKS
+
+- **Lines at WARN or above from `packetevents`, or naming an encoder, decoder, codec or component: 0.** Every line in
+  the log containing `packetevents`, `encoder`, `decoder`, `codec` or `component` (any case), quoted whole: the plugin
+  list's ` - packetevents (2.14.0)`, and at INFO: `[packetevents] Loading server plugin packetevents v2.14.0`, `Loading
+  packetevents...`, `Loading block mappings for V_26_3/23...`, `Finished loading block mappings for V_26_3/23 in
+  177.7317ms`, `Loaded packetevents v2.14.0`, `Enabling packetevents v2.14.0`, `Checking for updates, please wait...`,
+  `You are running the latest release: 2.14.0`, `Disabling packetevents v2.14.0`. None names an encoder, decoder, codec or
+  component.
+- **Did Ben report anything wrong: no.** His answer was "yes", with no remark.
+
+### LINES AT WARN OR ABOVE
+
+**0** in the whole log (`/WARN]`, `/ERROR]`, `SEVERE`).
+
+### THE RESTORE, THE STOP AND THE FILE COMPARISON
+
+- **The capture and the restore,** whole:
+  `SELFTEST RUN CAPTURED armour=0 offhand=0 class=mage accessories=[-,-,-,-] discoveries=12 vanilla_total=6206 builds=[ranger/fire:Q=ultimate_placeholder_ranger,L=recall,R=solar_lance,asp=updraft|-,frag=fragment_ember_cache|-|-|-;melee/fire:Q=ultimate_placeholder_melee,L=sunder,R=active_placeholder_melee,asp=-|-,frag=-|-|-|-] souls=0 time=1000 weather=clear`;
+  `SELFTEST RUN RESTORED xp=13 cell=mage/fire gamemode=SURVIVAL held=0 mana=100.0 trace=false spawn_mobs=false time=1000 weather=clear blocks=0 blocksBack=0/0 mobsRemoved=0 orbsRemoved=0 keep_inventory=false immediate_respawn=false difficulty=NORMAL health=100.000 vanilla_xp=98+0.968 spawn_phantoms=true max_summons_base=null saturation=0.0 souls=0 vanilla_total=6206 discoveries=12 accessories=[-,-,-,-] builds=[…the same as captured…] armour=0 offhand=0 summons=0 fused=0 blink=none party=none waypoints=none drag_tick=false`;
+  `SELFTEST RUN HEALTH saved=100.000 customHP=100.000/100.000 wrote=none`. Discoveries 12 before and after (RE1's four
+  "Added to your Catalogue" were undone).
+- **The clean stop:** `Stopping server`, `[Rpg] Disabling Rpg v0.1.0-SNAPSHOT`, `HEALTH SAVE … current=100.000`,
+  `MANA SAVE … current=100.000`, `[packetevents] Disabling packetevents v2.14.0`, `Saving players`, `Saving worlds`, the
+  three dimensions' `Saved … chunks` and `Halted I/O scheduler` lines, `All RegionFile I/O tasks to complete`.
+  `java.exe` after: 0.
+- **The file comparison,** `diff -rq` of the backup against `run` (it writes nothing):
+  - `plugins\Rpg`: 254 files each side; **1 differs**, his profile
+    `players\b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.json`, **in one field only:** `"lastSeenEpochMillis": 1796672924097`
+    → `1796676913207`. No content file differs (the backup was taken after the previous boot's refresh).
+  - `world`: 194 files each side, none added or removed; **22 differ**, each a file vanilla writes on a save: the four
+    overworld `region\*.mca` and four `entities\*.mca`; `raids.dat` ×3; `weather.dat`; `world_clocks.dat` ×2 (nether,
+    end); `level_overrides.dat` ×3; `level.dat`, `level.dat_old`; his `players\data\…dat`, `…dat_old`; his
+    `players\stats\…json`. Their contents are binary NBT and were not read.
+
+### OWED, RECORDED ON THE SEAT'S RULING 2 (2026-12-07)
+
+- **A `dump: slot <n>` selftest driver is OWED TOOLING.** RE1 could not dump the chestplate's and the Nexus star's
+  SERVER lore (no driver reads a slot that is neither held nor in an open menu). The seat accepted that for this gate
+  because both were staged, carried in the forced packet and shown to Ben, and the route never writes a server item by
+  construction (A8's pin).
