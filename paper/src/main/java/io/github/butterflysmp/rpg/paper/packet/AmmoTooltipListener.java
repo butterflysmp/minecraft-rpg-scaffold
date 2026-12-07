@@ -1,7 +1,14 @@
 package io.github.butterflysmp.rpg.paper.packet;
 
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.event.UserDisconnectEvent;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCreativeInventoryAction;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChangeGameState;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerJoinGame;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRespawn;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
@@ -40,6 +47,12 @@ import java.util.function.Consumer;
  * from that wrapper ({@code reEncodeByDefault} is true). So when this listener changes nothing, it puts back the event's
  * last wrapper as it found it, and the original bytes pass. Only a packet that carries a decorated stack is re-encoded.
  *
+ * <p><b>Creative (A5, A6).</b> A creative client sends back WHOLE stacks and the server keeps them, so a creative viewer
+ * is never decorated: his mode is read from the join, respawn and game-mode packets his own client is sent
+ * ({@link ViewerModes}), and {@code RpgListeners.onAmmoTooltipGameModeChange} re-sends his open view after a switch.
+ * As a backstop, a creative-slot packet whose stack's lore ENDS with its material's lines has them removed before the
+ * server reads it.
+ *
  * <p><b>Threading (CLAUDE.md THREADING, the ruling of 2026-12-07).</b> Runs on a NETTY thread. It reads the packet, reads
  * the immutable {@link AmmoTooltipSnapshot} through {@link AmmoTooltipHolder}'s one volatile reference, and rewrites this
  * packet's fields with PacketEvents' types. It calls nothing on Bukkit. A7's trace line is the only side effect, and it
@@ -52,6 +65,7 @@ public final class AmmoTooltipListener extends PacketListenerBase {
     private final String ourNamespace;
     private final BooleanSupplier tracing;
     private final Consumer<String> log;
+    private final ViewerModes modes = new ViewerModes();
 
     public AmmoTooltipListener(Scheduler scheduler, AmmoTooltipHolder tooltips, String ourNamespace,
                                BooleanSupplier tracing, Consumer<String> log) {
@@ -71,10 +85,23 @@ public final class AmmoTooltipListener extends PacketListenerBase {
                 || type == PacketType.Play.Server.MERCHANT_OFFERS;
     }
 
+    /** The three packets that tell a client its own game mode (P4, READ); read, never changed. */
+    static boolean tellsTheMode(PacketTypeCommon type) {
+        return type == PacketType.Play.Server.JOIN_GAME
+                || type == PacketType.Play.Server.RESPAWN
+                || type == PacketType.Play.Server.CHANGE_GAME_STATE;
+    }
+
     @Override
     public void onPacketSend(PacketSendEvent event) {
         PacketTypeCommon type = event.getPacketType();
+        if (tellsTheMode(type)) {
+            recordMode(event, type);
+            return;
+        }
         if (!rewrites(type)) return;
+        // A5: a creative viewer gets NO lines (his client would write them back into the server's item).
+        if (!modes.decorates(event.getUser().getUUID())) return;
         AmmoTooltipSnapshot snapshot = tooltips.current();
         if (snapshot.materials() == 0) return;
         PacketWrapper<?> before = event.getLastUsedWrapper();
@@ -96,6 +123,59 @@ public final class AmmoTooltipListener extends PacketListenerBase {
                 bukkit(player, () -> log.accept(line));
             }
         }
+    }
+
+    /**
+     * A5: record the mode this client is being told. The wrapper is read and then the event's last wrapper is put back,
+     * so the packet passes as its original bytes (P2). A game-state packet of any other reason says nothing of the mode.
+     */
+    private void recordMode(PacketSendEvent event, PacketTypeCommon type) {
+        PacketWrapper<?> before = event.getLastUsedWrapper();
+        try {
+            GameMode mode;
+            if (type == PacketType.Play.Server.JOIN_GAME) {
+                mode = new WrapperPlayServerJoinGame(event).getGameMode();
+            } else if (type == PacketType.Play.Server.RESPAWN) {
+                mode = new WrapperPlayServerRespawn(event).getGameMode();
+            } else {
+                WrapperPlayServerChangeGameState w = new WrapperPlayServerChangeGameState(event);
+                if (w.getReason() != WrapperPlayServerChangeGameState.Reason.CHANGE_GAME_MODE) return;
+                mode = GameMode.getById((int) w.getValue());
+            }
+            modes.set(event.getUser().getUUID(), mode == GameMode.CREATIVE);
+        } finally {
+            event.setLastUsedWrapper(before);
+        }
+    }
+
+    /**
+     * A6, THE BACKSTOP: a creative client sends back a WHOLE stack, and the server makes it its item (P4, READ:
+     * {@code Slot.setByPlayer}). If that stack's lore ends with exactly its material's lines, they are removed before the
+     * server sees it. Nothing else in the packet changes; a stack whose lore does not end that way passes as its bytes.
+     */
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() != PacketType.Play.Client.CREATIVE_INVENTORY_ACTION) return;
+        AmmoTooltipSnapshot snapshot = tooltips.current();
+        if (snapshot.materials() == 0) return;
+        PacketWrapper<?> before = event.getLastUsedWrapper();
+        boolean changed = false;
+        try {
+            WrapperPlayClientCreativeInventoryAction w = new WrapperPlayClientCreativeInventoryAction(event);
+            Optional<ItemStack> s = AmmoTooltipRewrite.strip(w.getItemStack(), snapshot);
+            if (s.isPresent()) {
+                w.setItemStack(s.get());
+                changed = true;
+            }
+        } finally {
+            if (changed) event.markForReEncode(true);
+            else event.setLastUsedWrapper(before);
+        }
+    }
+
+    @Override
+    public void onUserDisconnect(UserDisconnectEvent event) {
+        modes.forget(event.getUser().getUUID());
     }
 
     /** Decorate every ammunition stack in this packet; true if any was. {@code traced} gains one entry per stack. */

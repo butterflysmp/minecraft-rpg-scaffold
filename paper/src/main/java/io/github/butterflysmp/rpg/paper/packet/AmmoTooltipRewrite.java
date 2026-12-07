@@ -138,6 +138,43 @@ public final class AmmoTooltipRewrite {
         return Optional.of(copy);
     }
 
+    /**
+     * A6, THE BACKSTOP, the whole decision: a stack a CREATIVE client sends back, of {@code itemId}, whose lore ENDS with
+     * exactly the snapshot's lines for that material, has those trailing lines removed: the lore it is left with, or
+     * empty when the stack is not one to strip (not ammunition, or its lore does not end that way). It removes nothing
+     * else, and it never asks whether the stack is plain: the lines are ours wherever they arrive.
+     */
+    static Optional<List<Component>> stripped(String itemId, List<Component> lore, AmmoTooltipSnapshot snapshot) {
+        Optional<String> bare = bareVanilla(itemId);
+        if (bare.isEmpty()) return Optional.empty();
+        Optional<List<Component>> lines = snapshot.lines(bare.get());
+        if (lines.isEmpty() || !endsWith(lore, lines.get())) return Optional.empty();
+        return Optional.of(List.copyOf(lore.subList(0, lore.size() - lines.get().size())));
+    }
+
+    /**
+     * THE PACKETEVENTS GLUE FOR A6 (source-pinned). The stripped COPY of {@code stack}, or empty to leave it as it is.
+     * When nothing is left of its lore, the lore PATCH is removed, so the stack is the item's prototype again (what a
+     * plain nugget is on the server); otherwise its lore is set to what remains. READ (2.14.0,
+     * {@code PatchableComponentMap.set}): setting a value equal to the base also drops the patch; removing it directly does
+     * not depend on PacketEvents' base for the item being the empty lore.
+     */
+    @SuppressWarnings("deprecation")   // getPatches(): the one way to drop a patch without writing a "removed" marker
+    static Optional<ItemStack> strip(ItemStack stack, AmmoTooltipSnapshot snapshot) {
+        if (stack == null || stack.isEmpty()) return Optional.empty();
+        String itemId = stack.getType().getName().toString();
+        List<Component> lore = stack.getComponent(ComponentTypes.LORE).map(ItemLore::getLines).orElse(List.of());
+        Optional<List<Component>> left = stripped(itemId, lore, snapshot);
+        if (left.isEmpty()) return Optional.empty();
+        ItemStack copy = stack.copy();
+        if (left.get().isEmpty()) {
+            copy.getComponents().getPatches().remove(ComponentTypes.LORE);
+        } else {
+            copy.setComponent(ComponentTypes.LORE, new ItemLore(new ArrayList<>(left.get())));
+        }
+        return Optional.of(copy);
+    }
+
     /** The bare material of a stack, for the trace line; "unknown" if the wire names none of ours. */
     static String material(ItemStack stack) {
         return bareVanilla(stack.getType().getName().toString()).orElse("unknown");
