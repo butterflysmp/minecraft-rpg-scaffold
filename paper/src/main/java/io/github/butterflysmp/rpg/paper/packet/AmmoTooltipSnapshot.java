@@ -4,6 +4,7 @@ import io.github.butterflysmp.rpg.core.weapon.AmmoDefinition;
 import io.github.butterflysmp.rpg.core.weapon.AmmoRegistry;
 import io.github.butterflysmp.rpg.core.weapon.AmmoTooltipLines;
 import io.github.butterflysmp.rpg.core.weapon.Rarity;
+import io.github.butterflysmp.rpg.paper.weapon.GearLore;
 import io.github.butterflysmp.rpg.paper.weapon.RarityColors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -21,8 +22,9 @@ import java.util.Optional;
  * {@link AmmoRegistry} at load, and never changed after: the map and every list are copies, and an Adventure
  * {@link Component} is immutable. A reload builds a new one and {@link AmmoTooltipHolder} publishes it.
  *
- * <p>The lines' words and order are core's ({@link AmmoTooltipLines}, A1). Only the colours are decided here, in
- * {@link #colour}: the rarity word in the tier's colour (RarityColors, the one place a tier becomes a colour); a stat's
+ * <p>The lines' words and order are core's ({@link AmmoTooltipLines}; Ben's order, B1). Only the colours are decided
+ * here, in {@link #colour}, and the blank line's look in {@link #render}: the footer in the tier's colour (RarityColors,
+ * the one place a tier becomes a colour, as gear's footer has it); a stat's
  * label gray and its value red, as the Slingshot's own stat lines colour theirs ({@code WeaponLore}'s stat block:
  * "Attack Speed: " gray, "0.6" red); the effect's sentence and the off-hand line gray. <b>SEAT PLACEHOLDER 2026-12-07:
  * the stat colours and the sentence colour.</b>
@@ -51,10 +53,18 @@ public final class AmmoTooltipSnapshot {
         return new AmmoTooltipSnapshot(Map.copyOf(map));
     }
 
-    /** One entry's lines as components. */
+    /**
+     * One entry's lines as components. The blank line is gear's own ({@link GearLore#blank()}), and the footer's colour is
+     * the tier's ({@link RarityColors}, as {@code GearLore}'s footer has it), so the ending is gear's ending (B1;
+     * {@code AmmoTooltipGoldenTest.theEndingIsGearsEnding_differingOnlyInTheNoun_onEveryTier}).
+     */
     static List<Component> render(AmmoDefinition ammo) {
         List<Component> out = new ArrayList<>();
         for (AmmoTooltipLines.Line line : AmmoTooltipLines.lines(ammo)) {
+            if (line.isBlank()) {
+                out.add(GearLore.blank());
+                continue;
+            }
             Component built = null;
             for (AmmoTooltipLines.Segment s : line.segments()) {
                 Component piece = Component.text(s.text(), colour(s.tone(), ammo.rarity()))

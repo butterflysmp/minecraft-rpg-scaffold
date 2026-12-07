@@ -13,11 +13,17 @@ import java.util.Locale;
  * stats show, <i>"7. A"</i> (on the item itself); then <i>"2. They should be listed on the actual items used for
  * ammo."</i> His list's wording is the lines' wording: <i>"1. Gold Nugget: +75% Power; +12 Damage"</i>.
  *
- * <p>The order, the seat's A1: first {@code "<Rarity> Ammo"}; then, only where the ammunition has them,
- * {@code "+<P>% Power"}, {@code "+<D> Damage"}, {@code "+<C>% Crit Chance"}; then the effect's AUTHORED sentence
- * ({@code effect_text:}); then, for an off-hand-only ammunition, {@link #OFF_HAND_LINE}. A damage of 0 prints no Damage
- * line (the dyes); a crit chance of 0 prints no Crit Chance line. Power is always printed: every entry has one ({@code
- * power > 0} is {@link AmmoDefinition}'s rule).
+ * <p><b>The order is BEN'S</b> (B1, 2026-12-07, at the gate's AT1: <i>"I'd rather Common line show at the bottom with
+ * the stats right below the name, matching every other item"</i>; it replaced the seat's A1, which put the rarity line
+ * first): only where the ammunition has them, {@code "+<P>% Power"}, {@code "+<D> Damage"}, {@code "+<C>% Crit
+ * Chance"}; then the effect's AUTHORED sentence ({@code effect_text:}); then, for an off-hand-only ammunition,
+ * {@link #OFF_HAND_LINE}; then THE ENDING EVERY GEAR TOOLTIP HAS: {@link Line#BLANK}, then {@code "<Rarity> Ammo"}
+ * ({@link #FOOTER_NOUN}), last. A damage of 0 prints no Damage line (the dyes); a crit chance of 0 prints no Crit
+ * Chance line. Power is always printed: every entry has one ({@code power > 0} is {@link AmmoDefinition}'s rule).
+ *
+ * <p>The ending's LOOK (the blank line's decoration, the footer's colour and italics) is gear's, from
+ * {@code GearLore.appendRarityFooter} in {@code paper/}; the snapshot renders it so, and {@code AmmoTooltipGoldenTest}
+ * holds that the two are the same component for component.
  *
  * <p>Numbers print as authored ({@link #number}): {@code 0.75} power is {@code 75}, {@code 12} damage is {@code 12},
  * {@code 0.10} crit is {@code 10}; a decimal prints only where the file has one ({@code 12.5} is {@code 12.5}). Done in
@@ -30,6 +36,9 @@ public final class AmmoTooltipLines {
 
     /** SEAT PLACEHOLDER 2026-12-07 (the brief's A1): the off-hand-only line's wording. */
     public static final String OFF_HAND_LINE = "Fired from the off hand";
+
+    /** The footer's noun: {@code "Common Ammo"}, as a sword's is {@code "Common Melee Weapon"}. Ben's word, 2026-12-06. */
+    public static final String FOOTER_NOUN = "Ammo";
 
     private AmmoTooltipLines() {
     }
@@ -50,11 +59,22 @@ public final class AmmoTooltipLines {
         }
     }
 
-    /** One tooltip line: its segments, in order. */
+    /**
+     * One tooltip line: its segments, in order. A line with NO segments is the blank line ({@link #BLANK}), the spacer
+     * before the footer; every other line has at least one segment, and a segment is never empty.
+     */
     public record Line(List<Segment> segments) {
+
+        /** The blank line before the footer: no text, so no tone. The paper side draws it as gear's blank line. */
+        public static final Line BLANK = new Line(List.of());
+
         public Line {
             segments = List.copyOf(segments);
-            if (segments.isEmpty()) throw new IllegalArgumentException("a line needs a segment");
+        }
+
+        /** Is this the blank line. */
+        public boolean isBlank() {
+            return segments.isEmpty();
         }
 
         static Line of(Segment... segments) {
@@ -69,15 +89,16 @@ public final class AmmoTooltipLines {
         }
     }
 
-    /** The lines, in A1's order. */
+    /** The lines, in Ben's order (B1): the stats, the sentence, the off-hand line, then the blank line and the footer. */
     public static List<Line> lines(AmmoDefinition ammo) {
         List<Line> out = new ArrayList<>();
-        out.add(Line.of(new Segment(titleCase(ammo.rarity()) + " Ammo", Tone.RARITY)));
         out.add(stat("+" + percent(ammo.power()) + "%", " Power"));
         if (ammo.damage() > 0) out.add(stat("+" + number(ammo.damage()), " Damage"));
         if (ammo.critChance() > 0) out.add(stat("+" + percent(ammo.critChance()) + "%", " Crit Chance"));
         ammo.effectText().ifPresent(text -> out.add(Line.of(new Segment(text, Tone.NOTE))));
         if (ammo.offHandOnly()) out.add(Line.of(new Segment(OFF_HAND_LINE, Tone.NOTE)));
+        out.add(Line.BLANK);
+        out.add(Line.of(new Segment(titleCase(ammo.rarity()) + " " + FOOTER_NOUN, Tone.RARITY)));
         return List.copyOf(out);
     }
 
