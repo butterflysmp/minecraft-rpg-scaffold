@@ -253,3 +253,150 @@ AMMOTIP line after the switch (READ: a mode change re-sends no slot). *Source:* 
   own lore and the ammunition lines.
 - **`PacketListenerBase.bukkit(...)` calls `player.isOnline()` on the Netty thread** before it hops. Pre-existing; AMMOTIP's
   hop goes through it.
+
+## READINGS — THE BOOT OF `e4a2b938`, 2026-12-07 (appended; nothing above is edited)
+
+**Status: RUN 2026-12-07 on `e4a2b938`. Every clause below is reported as it read; none is ruled here.**
+
+### THE BOOT, TICKED (`booting.md` and the CARRIED STATE above)
+
+1. The seat's approval from origin (2026-12-07, "THE AMMO TOOLTIP STACK. BOOT APPROVED FROM ORIGIN. NO MERGE YET."),
+   relayed; Ben's own "ready" in CC's context, given after the seat's ruling.
+2. All eight heads of the seat's table EQUAL, re-read after his "ready": `master` `27157aaaceaa`,
+   `docs/slingshot-notes` `7b2ccdba70ca`, `ammotip/a-reads` `1150b73b9297`, `ammotip/b-lines-snapshot` `b1839510affd`,
+   `ammotip/c-outbound` `bc5af62233b9`, `ammotip/d-creative` `d17687c855b4`, `ammotip/e-egg-playtest` `d4b73b5f68b4`,
+   `ammotip/f-gate` `e4a2b938ed61`. `gh run list --commit` on each of the six stack heads: `push completed success build`
+   and `pull_request completed success build`. `git status --porcelain` empty; `HEAD` =
+   `e4a2b938ed61aee2adfa82d1dfb95a3607886592` = origin.
+2a. Read whole from a file, before the backup, exit 0: `control: PASS -- MIXED flagged, CRLF and LF both passed; a
+   binary fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 2409 files in the WORKING
+   TREE (tracked + untracked, ignores honoured): 71 LF, 2338 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.`
+3. `java.exe` **0**.
+4. NEW backup `rpg-run-backups\2026-12-07-pre-ammo-tooltip` (did not exist before; the earlier backups kept): `world`
+   194 source / 194 copied, `plugins\Rpg` 254 / 254 (robocopy exit 1: files copied, no failure). Previous `latest.log`
+   copied to the scratchpad for R0e: first line `[01:03:09] [ServerMain/INFO]: [bootstrap] Running Java 26 …`, `[Rpg]
+   Build: 631151b6`.
+5. **His profile as it is:** `"lifetimeXp": 13`, `"level": 1`.
+6. `dev-pack-on-join: true` (config line 12); no `run\rpgfight`.
+7. "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed."; the boot command sent
+   only after Ben's "ok" to it.
+8. Start mark (the feed file) **14:40:01.48**; deployed jar **14:41:19.39** (NEWER than the mark); `latest.log`'s first
+   line **`[14:41:20]`** (after the jar); `Done (6.994s)` at **14:41:26**, in that file.
+9. R0 below, read with **0** `joined the game` and **0** `PROFILE LOADED`; the last R0 line read at 14:42:02 (CC's clock),
+   then "R0 PASSED" sent in its own message. His first `joined the game`: **14:47:26**, after it.
+
+### R0 — AS PREDICTED
+
+- **R0a:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+  26.3.build.273-stable)`: 1 line; `26.1.2`: 0 lines.
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`: 1 line; `2.13.0`: 0 lines.
+- **R0c:** `[Rpg] Build: e4a2b938`: `ammotip/f-gate`'s head, built from that clean tree; not `-dirty`, not `unknown`.
+- **R0d:** `GATE-ammo-tooltip-r0b.ps1` on the DEPLOYED jar (its default `run\plugins\rpg-0.1.0-SNAPSHOT.jar`): **14
+  `PRESENT`, 0 `ABSENT`**; then **1 `ABSENT`** (`egg.yml … 'OPEN FOR BEN'`), 0 `PRESENT`; then **3 `PRESENT`** controls
+  (`'power: 0.75'`, `'isPlain'`, `'SL6R:'`); **20 lines**. *(CC's first invocation passed the path with backslashes
+  through Git Bash, which stripped them; PowerShell refused the file and nothing was read. The reading is the second
+  invocation's, with a forward-slash path.)*
+- **R0e:** 12 lines each side; sorted, timestamps stripped, `diff` against `631151b6`'s boot: no output. No line moved;
+  `[Rpg] Loaded 8 ammo type(s) covering 23 item(s)` among them.
+- **R0f:** exactly one `[Rpg] Selftest: dev server, 784 scenarios across 86 gates […, ammo-tooltip]`.
+- **R0g:** exactly one `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`, at INFO;
+  `UNVERIFIED Phage swell packet`: 0.
+- **R0h:** ONE `[Rpg] Recipe 'rpg:slingshot' fits a 2x2 grid; the player's own grid shows no result for it, so it is made
+  at a crafting table only.` at INFO; `[Rpg]` WARN/ERROR and `SEVERE`: 0; traces naming our package: 0;
+  legacy/unsupported naming us: 0; `Refusing`: 0; `Skipping`: 0; `caught an unhandled exception while calling your
+  listener`: 0; `AmmoTooltip` at WARN or above: 0.
+- **R0i:** one `[Rpg] FIGHTWORLD sweep path=…\run\world\dimensions\rpgfight folders=0`; `deleting`: 0; `orphan`: 0.
+- **R0j:** `PROFILE LOADED`: 0; `AMMOTIP`: 0.
+- **R0k:** the sixteen commands under `execute if entity @s run`, then the control, bracketed. Both `[Server] PARSECHECK`
+  lines at 14:41:35; **exactly ONE parse reply in the whole log after `Done`**, the control's: `Expected double` /
+  `...ft:item,x=~-1]<--[HERE]`, logged just before `PARSECHECK BEGIN` in the same second (the prediction is by count).
+  **All sixteen parsed.**
+- **R0l:** `run\config\paper-global.yml`: exactly ONE line, `enable-item-obfuscation: false`.
+
+### THE ROWS
+
+His `/rpg selftest ammo-tooltip` at 14:48:01; `SELFTEST RUN START ammo-tooltip rows=6 selftest=e4a2b938`; the setup's
+`DRIVE trace on=true` (log line 118). Every row ran START to DONE: AT1 `ticks=679` (the ask's wait included), AT2 `18`,
+AT3 `14`, AT4 `14`, AT5 `16`, AT6 `20`. `SELFTEST RUN FINISHED` at 14:48:41.
+
+- **AT1, the AUTO half: AS PREDICTED, every clause.**
+  - From the row's START to its ASK line: exactly ONE `AMMOTIP viewer=BaronVonYeetus packet=SET_SLOT slot=36
+    material=gold_nugget lines=3` (log line 158, 14:48:03).
+  - `HELD gold_nugget GOLD_NUGGET x1 name="Gold Nugget" [white] lore=[]`.
+  - `ITEMS material=gold_nugget count=1 gear=0 slots=[0:1] nexus=0`.
+- **AT1, the Ben half.** Predicted: **yes**. His answer, verbatim, in chat at 14:48:36 and in the ASK line: **"yes, but
+  I'd rather Common line show at the bottom with the stats right below the name, matching every other item"**. The ASK
+  line: `ASK 1 question="Does the Gold Nugget in your inventory show Common Ammo?" answer="yes, but I'd rather Common line
+  show at the bottom with the stats right below the name, matching every other item" ticks=665`. **Reported as read: the
+  answer begins "yes" and carries words beyond yes or no; not ruled here.** What the added words ask for is the standing
+  placeholder "the rarity line first" (`## FOR THE SEAT, NOT A ROW`), and Ben's own words on it.
+- **AT2: AS PREDICTED, every clause.**
+  - Exactly TWO `AMMOTIP viewer=BaronVonYeetus packet=SET_SLOT slot=36 material=gold_nugget lines=3`, one after `item
+    replace … gold_nugget 2` (line 269) and one after `give @s minecraft:gold_nugget 3` (line 273).
+  - `ITEMS material=gold_nugget count=5 gear=0 slots=[0:5] nexus=0`.
+- **AT3: AS PREDICTED, every clause.**
+  - `REPLY "Gave crit_chance_boost_TEMP (+-1.0 -> 0% crit rate). Hold it and swing." [green]`;
+    `ITEMS material=gold_nugget count=1 gear=0 slots=[1:1] nexus=0`.
+  - **Named absence:** `AMMOTIP` lines in the row: **0**.
+- **AT4: AS PREDICTED, every clause.**
+  - `ITEMS material=dirt count=1 gear=0 slots=[0:1] nexus=0`.
+  - **Named absence:** `AMMOTIP` lines in the row: **0**.
+- **AT5: AS PREDICTED, every clause.**
+  - `AMMOTIP viewer=BaronVonYeetus packet=SET_SLOT slot=45 material=red_dye lines=4` (line 332), then `AMMOTIP
+    viewer=BaronVonYeetus packet=SET_SLOT slot=40 material=red_dye lines=4` (line 337): exactly those TWO in the row.
+  - `ITEMS material=red_dye count=1 gear=0 slots=[4:1] nexus=0`.
+- **AT6: AS PREDICTED, every clause.** (CREATIVE, then SURVIVAL, by the row's own commands.)
+  - `REPLY "Set own game mode to Creative Mode"`; `ITEMS material=gold_nugget count=1 gear=0 slots=[0:1] nexus=0`.
+  - **Named absence:** `AMMOTIP` lines before the `CMD /gamemode survival` line: **0**.
+  - After it: exactly ONE `AMMOTIP viewer=BaronVonYeetus packet=WINDOW_ITEMS slot=36 material=gold_nugget lines=3` (line
+    361).
+  - `ITEMS material=gold_nugget count=1 gear=0 slots=[0:1] nexus=0`.
+
+### AMMOTIP OUTSIDE THE ROWS' TRACE (predicted 0)
+
+**6** `AMMOTIP` lines in the whole log (lines 158, 269, 273, 332, 337, 361), every one inside a row, inside the trace
+(from the setup's `DRIVE trace on=true`, line 118, to `RUN RESTORED … trace=false`, line 373). **Outside: 0, as
+predicted.**
+
+### RULING 2c: THE RE-ENCODE OF THE OTHER STACKS
+
+- **Lines at WARN or above from packetevents, or naming an encoder, decoder, codec or component: NONE.** Every
+  `packetevents` line in the log is INFO: `Loading packetevents...`, the block mappings for `V_26_3/23`, `Loaded
+  packetevents v2.14.0`, the update check (`You are running the latest release: 2.14.0`), and `Disabling packetevents
+  v2.14.0` at the stop. No line at any level names an encoder, decoder, codec or component.
+- **What Ben reported:** his only words about how items looked are AT1's answer above, which is about the order of the
+  ammunition lines. **He reported nothing looking wrong** with any other stack, in chat or to CC, by the time this was
+  written.
+
+### LINES AT WARN OR ABOVE
+
+**NONE** in the whole log, R0, the rows and the stop included. (`/(WARN|ERROR|FATAL)\]` and `SEVERE`: 0 lines.)
+
+### THE RESTORE, THE STOP AND THE FILE COMPARISON
+
+- **The restore:** `SELFTEST RUN RESTORED xp=13 cell=mage/fire gamemode=SURVIVAL held=0 mana=100.0 trace=false …`:
+  **his game mode SURVIVAL**, the mode AT6 left him in and the mode restored. `SELFTEST RUN HEALTH saved=100.000
+  customHP=100.000/100.000 wrote=none`.
+- **After DONE, his play (not a gate; binds nothing):** none. `RUN FINISHED` at 14:48:41; his `/stop` at 14:48:44.
+- **The stop:** `Stopping server`, `[Rpg] Disabling Rpg v0.1.0-SNAPSHOT`, `Saving players`, `Saving worlds`. `java.exe`
+  **0**. **Step 9a:** CC started no `tail` of its own; the one `tail` (the console feeder, started 14:40:07) was stopped,
+  and `ps -e | awk '$NF=="/usr/bin/tail"' | wc -l` → **0**. The boot pipeline exited 0.
+- **The file comparison** (`diff -rq` against `rpg-run-backups\2026-12-07-pre-ammo-tooltip`, its output in CC's
+  scratchpad; nothing written beside the compared folders or into the backup):
+  - `plugins\Rpg`: **12** files differ.
+    - His profile: moved `lastSeenEpochMillis` and **`health` 95.2 → 100.0**; `"lifetimeXp": 13`, `"level": 1`,
+      `"nexusSlot": 8`, `"starEnabled": true` unchanged. He joined at 95.2 (`PROFILE LOADED … health=95.200`); the
+      setup's `rpg heal 1000000` raised him, and READ (`SelfTestSnapshot.healthToRestore`) the restore writes only when it
+      RAISES him (`wrote=none`). The same shape as `GATE-slingshot-R2`'s reading.
+    - **11 content files**, rewritten by `--refresh-content`. With CR removed from both sides, **2** differ: `dye.yml` and
+      `egg.yml`, the stack's own changes (`effect_text` added; `egg.yml`'s comment brought to Ben's ruling). The other 9
+      (`amethyst_shard`, `copper_nugget`, `flint`, `gold_nugget`, `iron_nugget`, `snowball` ammo; `recipes/slingshot`;
+      `weapons/dev_long_bow`, `weapons/slingshot`) differ in line endings only (e.g. `amethyst_shard.yml` CR 0 in the
+      backup, 13 now; `weapons/slingshot.yml` 0 → 41).
+  - `world`: **22** files differ: the four overworld region and four entity files, `level.dat`/`level.dat_old`, the
+    dimensions' `raids.dat`, `weather.dat`, `world_clocks.dat`, `level_overrides.dat`, and his player data and stats.
+    The same set as `GATE-slingshot-R2`'s comparison.
+
+**Status line, appended 2026-12-07: RUN on `e4a2b938`; R0 as predicted; AT1 (AUTO half) to AT6 as predicted, every
+clause; AT1's Ben half answered "yes, but …" (quoted whole above), not ruled; ruling 2c: no line at WARN or above, nothing
+reported wrong; for the seat to rule. No merge.**
