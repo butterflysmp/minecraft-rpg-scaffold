@@ -34,7 +34,7 @@ public final class AmmoPick {
      *
      * @param index    {@code PlayerInventory} index (0 to 35, or {@link #OFF_HAND})
      * @param material the item's material token, or null when the slot is empty
-     * @param ours     the item carries one of our gear keys, or the Nexus tag
+     * @param ours     the item is not plain: it carries a persistent data key of ours, any key (PlainItems, the seat's A1)
      */
     public record Slot(int index, String material, boolean ours) {}
 

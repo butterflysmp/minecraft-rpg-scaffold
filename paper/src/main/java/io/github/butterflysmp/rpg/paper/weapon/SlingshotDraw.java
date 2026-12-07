@@ -13,7 +13,6 @@ import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.core.weapon.WeaponService;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
-import io.github.butterflysmp.rpg.paper.menu.CraftMatrixScreen;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -110,13 +109,13 @@ public final class SlingshotDraw {
     /**
      * EXACTLY ONE ITEM, FROM THE PICKED SLOT, on a shot that fired (WeaponFire runs this on a Success only). None in
      * creative, as a creative bow spends no arrow (S4). Re-checked at the debit: the slot must still hold that
-     * ammunition, carrying none of our keys, or nothing is taken.
+     * ammunition, and a PLAIN item ({@link PlainItems}: no key of ours at all), or nothing is taken.
      */
     private void spend(Player player, AmmoPick.Picked picked) {
         PlayerInventory inventory = player.getInventory();
         ItemStack stack = inventory.getItem(picked.slot());
         boolean creative = player.getGameMode() == GameMode.CREATIVE;
-        boolean still = stack != null && !stack.getType().isAir() && !CraftMatrixScreen.neverAnIngredient(stack, adapters.keys())
+        boolean still = stack != null && !stack.getType().isAir() && PlainItems.isPlain(stack, adapters.keys())
                 && ammo.forMaterial(stack.getType().name()).filter(picked.ammo()::equals).isPresent();
         int before = stack == null ? 0 : stack.getAmount();
         if (still && !creative) {
@@ -158,7 +157,7 @@ public final class SlingshotDraw {
     private AmmoPick.Slot slot(int index, ItemStack item) {
         if (item == null || item.getType().isAir() || item.getAmount() <= 0) return new AmmoPick.Slot(index, null, false);
         return new AmmoPick.Slot(index, item.getType().name().toLowerCase(Locale.ROOT),
-                CraftMatrixScreen.neverAnIngredient(item, adapters.keys()));
+                !PlainItems.isPlain(item, adapters.keys()));
     }
 
     private List<AmmoPick.Slot> mainSlots(PlayerInventory inventory) {

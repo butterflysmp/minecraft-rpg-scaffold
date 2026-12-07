@@ -405,8 +405,11 @@ public final class RpgListeners implements Listener {
         if (io.github.butterflysmp.rpg.paper.nexus.NexusMirror.slotChangeRedraws(adapters.keys(),
                 event.getOldItemStack(), event.getNewItemStack())) {
             Player holder = event.getPlayer();
+            // The MIRROR slotchange line is written UNDER THE TRACE ONLY (the seat's A4, 2026-12-06): every shot and reload
+            // of a quiver weapon re-stamps it, so unconditionally it wrote a line per shot in normal play.
             adapters.scheduler().onEntity(holder, () -> io.github.butterflysmp.rpg.paper.nexus.NexusMirror
-                    .redrawForSlotChange(holder, adapters.keys(), line -> plugin.getLogger().info(line)));
+                    .redrawForSlotChange(holder, adapters.keys(),
+                            line -> { if (adapters.mobTrace().getAsBoolean()) plugin.getLogger().info(line); }));
         }
         ItemStack now = event.getNewItemStack();
         if (now == null || now.getType().isAir()) return;
