@@ -198,7 +198,7 @@ class RangerTypeTest {
     void theTokensParse() {
         assertEquals(RangerType.BOW, RangerType.fromName(" Bow "));
         assertEquals(RangerType.CROSSBOW, RangerType.fromName("crossbow"));
-        assertEquals(null, RangerType.fromName("slingshot"));
+        assertEquals(null, RangerType.fromName("sling"), "an unknown token; \"slingshot\" is a type since S1 (SlingshotTypeTest)");
         assertEquals(RangerException.SOUL_FED, RangerException.fromName("soul_fed"));
         assertEquals(RangerException.OTHER_AMMO, RangerException.fromName("OTHER_AMMO"));
         assertEquals(null, RangerException.fromName("souls"));

@@ -1,0 +1,15 @@
+# Slingshot ammunition (S2, the seat's brief, 2026-12-06). Schema: AmmoLoader's javadoc.
+# Ben, 2026-12-06: "Ammo also has a base damage that scales with the gear score of the weapon used to fire it";
+# "Damage adds a flat damage rate"; "Power determines the velocity applied to the ammo when fired".
+# power is a FRACTION of the plain Bow's full-force speed (the seat's reading; "100% should be about a full drawn
+# bow"), the crit_chance convention: 0.75 is +75%.
+# "6. Everything is common for now."
+# Ben: "7. Dyes: +100% Power; Can Dye Sheep"; "5. A dye does not deal damage when shot. Dyes should also only be shot
+# when in the off hand". damage 0 is NO damage event (S6). The sixteen dyes share this one entry.
+materials: [white_dye, orange_dye, magenta_dye, light_blue_dye, yellow_dye, lime_dye, pink_dye, gray_dye,
+            light_gray_dye, cyan_dye, purple_dye, blue_dye, brown_dye, green_dye, red_dye, black_dye]
+rarity: common
+damage: 0
+power: 1.00
+effect: dye_sheep
+off_hand_only: true

@@ -1,9 +1,11 @@
 package io.github.butterflysmp.rpg.core.weapon;
 
+import java.util.Locale;
 import java.util.Optional;
 
 /**
- * A RANGER WEAPON'S TYPE, ITS DECLARED EXCEPTION IF IT HAS ONE, AND A BOW'S DRAW (the Ranger rework, step 2, T1 and T4).
+ * A RANGER WEAPON'S TYPE, ITS DECLARED EXCEPTION IF IT HAS ONE, A BOW'S DRAW AND A SLINGSHOT'S WIND-UP (the Ranger
+ * rework, step 2, T1 and T4; the Slingshot's S1, 2026-12-06).
  *
  * <p>One component on {@link WeaponDefinition} rather than one per key, so a weapon that is not a Ranger weapon carries
  * a single empty value and every convenience constructor written before the rework passes {@code Optional.empty()}.
@@ -19,19 +21,36 @@ import java.util.Optional;
  *                  absent, and only a bow may author one
  * @param chargeFan the Dragon's Plume's 1/3/5 arrows past full draw, authored {@code charge_fan: true}. The engine lets
  *                  any bow author it; only the Plume does (the seat's F5)
+ * @param windTicks THE SLINGSHOT'S WIND-UP (S1, 2026-12-06): the ticks he must hold before a release fires, authored
+ *                  {@code wind_ticks} (Ben's "a wind up animation that takes 0.6s": 12). Required on a slingshot, and
+ *                  only a slingshot may author one. Not a force curve: below it nothing fires, at or above it the shot is
+ *                  whole (the seat's F14 (a))
  */
-public record RangerSpec(RangerType type, Optional<RangerException> exception, int drawTicks, boolean chargeFan) {
+public record RangerSpec(RangerType type, Optional<RangerException> exception, int drawTicks, boolean chargeFan,
+                         int windTicks) {
     public RangerSpec {
-        if (type == null) throw new IllegalArgumentException("a ranger spec needs a type (bow or crossbow)");
+        if (type == null) throw new IllegalArgumentException("a ranger spec needs a type (bow, crossbow or slingshot)");
         exception = exception == null ? Optional.empty() : exception;
+        String name = type.name().toLowerCase(Locale.ROOT);
         if (drawTicks < 0) throw new IllegalArgumentException("draw_ticks must be > 0 when declared, got: " + drawTicks);
         if (drawTicks > 0 && type != RangerType.BOW) {
-            throw new IllegalArgumentException("draw_ticks is a bow's; a " + type.name().toLowerCase(java.util.Locale.ROOT)
-                    + " has no draw");
+            throw new IllegalArgumentException("draw_ticks is a bow's; a " + name + " has no draw");
         }
         if (chargeFan && drawTicks == 0) {
             throw new IllegalArgumentException("charge_fan counts from a full draw, so it needs draw_ticks");
         }
+        if (windTicks < 0) throw new IllegalArgumentException("wind_ticks must be > 0 when declared, got: " + windTicks);
+        if (windTicks > 0 && type != RangerType.SLINGSHOT) {
+            throw new IllegalArgumentException("wind_ticks is a slingshot's; a " + name + " has no wind-up");
+        }
+        if (type == RangerType.SLINGSHOT && windTicks == 0) {
+            throw new IllegalArgumentException("a slingshot needs wind_ticks: the hold below which a release fires nothing");
+        }
+    }
+
+    /** The shape before the slingshot (no wind-up): every caller written before 2026-12-06. */
+    public RangerSpec(RangerType type, Optional<RangerException> exception, int drawTicks, boolean chargeFan) {
+        this(type, exception, drawTicks, chargeFan, 0);
     }
 
     /** A type with no exception and no draw. */
@@ -47,6 +66,11 @@ public record RangerSpec(RangerType type, Optional<RangerException> exception, i
     /** A bow with its draw. */
     public static RangerSpec bow(int drawTicks, boolean chargeFan) {
         return new RangerSpec(RangerType.BOW, Optional.empty(), drawTicks, chargeFan);
+    }
+
+    /** A slingshot with its wind-up. */
+    public static RangerSpec slingshot(int windTicks) {
+        return new RangerSpec(RangerType.SLINGSHOT, Optional.empty(), 0, false, windTicks);
     }
 
     /** Does this spec declare {@code exception}? */
