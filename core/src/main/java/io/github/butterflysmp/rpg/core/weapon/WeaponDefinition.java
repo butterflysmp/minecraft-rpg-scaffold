@@ -141,11 +141,16 @@ public record WeaponDefinition(
         // exclusion list. Negative is a content bug.
         if (quiverSize < 0) throw new IllegalArgumentException("weapon '" + id + "' quiver_size must be >= 0, got: " + quiverSize);
         if (reloadTicks < 0) throw new IllegalArgumentException("weapon '" + id + "' reload_ticks must be >= 0, got: " + reloadTicks);
+        // Q2 (the seat, 2026-12-07): A BOW'S ROUNDS ARE THE PLAYER'S QUIVER (RoundStore), so a bow reloads with no
+        // quiver_size of its own. Read here, before validateRanger, because the two refusals below must exempt it.
+        boolean bow = ranger != null && ranger.isPresent() && ranger.get().type() == RangerType.BOW;
         // A reload with nothing to reload can never fire, and a quiver with no reload empties once
         // and is inert forever. Both are silent no-ops on an authored mechanical axis, which is the
         // failure the attack_speed and sweep guards above exist for -- so they are named here on
         // exactly that precedent rather than left to be discovered in play.
-        if (reloadTicks > 0 && quiverSize == 0) {
+        // A BOW IS EXEMPT FROM THE FIRST, AND NOTHING ELSE IS (Q2): its reload_ticks is how long it reloads the player's
+        // quiver, which is a store, just not one on the item. validateRanger requires it of every bow.
+        if (reloadTicks > 0 && quiverSize == 0 && !bow) {
             throw new IllegalArgumentException("weapon '" + id
                     + "' declares reload_ticks but no quiver_size, so it can never reload");
         }
@@ -160,6 +165,13 @@ public record WeaponDefinition(
         if (quiverSize > 0 && bindsInput(triggers, "left_click")) {
             throw new IllegalArgumentException("weapon '" + id
                     + "' declares a quiver, which binds left_click to the reload, so it may not also"
+                    + " declare a left_click trigger");
+        }
+        // Q2: A BOW STILL MAY NOT BIND left_click. Its left-click reloads the player's quiver, so the collision above is
+        // the same collision with no quiver_size on the weapon to trip it.
+        if (bow && bindsInput(triggers, "left_click")) {
+            throw new IllegalArgumentException("weapon '" + id
+                    + "' is a bow, whose left_click reloads the player's quiver, so it may not also"
                     + " declare a left_click trigger");
         }
         // P-2 (PLAN-summoner 11, R4; ruled 2026-11-25). A left click that ORDERS a summon is not a hit, and the
@@ -179,7 +191,8 @@ public record WeaponDefinition(
         if (ammoToken != null && ammoToken.isEmpty()) {
             throw new IllegalArgumentException("weapon '" + id + "' declares a blank ammo; name an item or remove the key");
         }
-        if (ammoToken != null && quiverSize == 0 && !ammoToken.equals(DEFAULT_AMMO)) {
+        // (Not a bow: a bow loads the player's quiver, so its non-arrow ammo is refused by name in validateRanger.)
+        if (ammoToken != null && quiverSize == 0 && !bow && !ammoToken.equals(DEFAULT_AMMO)) {
             throw new IllegalArgumentException("weapon '" + id + "' declares ammo '" + ammoToken
                     + "' but no quiver_size, so nothing ever loads it");
         }
@@ -198,7 +211,7 @@ public record WeaponDefinition(
                     + soulHarvesting);
         }
         ranger = ranger == null ? Optional.empty() : ranger;
-        validateRanger(id, weaponClass, material, attackDamage, quiverSize, ammo, triggers, ranger);
+        validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, ammo, triggers, ranger);
         triggers = List.copyOf(triggers);
         // Optional authored prose for the tooltip -- absent is empty, never null.
         flavor = flavor == null ? List.of() : List.copyOf(flavor);
@@ -239,7 +252,7 @@ public record WeaponDefinition(
      * @param ammo the NORMALISED ammunition token (the compact constructor's {@code ammo}, after its default)
      */
     private static void validateRanger(String id, WeaponClass weaponClass, String material, double attackDamage,
-                                       int quiverSize, String ammo, List<TriggerBinding> triggers,
+                                       int quiverSize, int reloadTicks, String ammo, List<TriggerBinding> triggers,
                                        Optional<RangerSpec> ranger) {
         if (ranger.isEmpty()) return;
         RangerSpec spec = ranger.get();
@@ -257,9 +270,15 @@ public record WeaponDefinition(
                 throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares ranger_exception "
                         + spec.exception().get().token() + "; the exceptions are the crossbow standard's only");
             }
-            if (quiverSize <= NO_QUIVER) {
-                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares no quiver_size; every bow"
-                        + " carries a quiver");
+            // Q2 (the seat, 2026-12-07; Ben: "unlink the Quiver from Bows and link it to the player"). Until then this
+            // refused a bow WITHOUT a quiver_size ("every bow carries a quiver"); the quiver is now the player's.
+            if (quiverSize > NO_QUIVER) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares quiver_size; a bow's"
+                        + " arrows are the player's quiver, not the weapon's");
+            }
+            if (reloadTicks <= 0) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares no reload_ticks; a bow's"
+                        + " reload_ticks is how long it takes to reload the player's quiver");
             }
             // T4 (2026-12-05): the draw and its length come together. A draw with no length could not be priced; a length
             // with no draw is a number nothing reads.
@@ -577,7 +596,18 @@ public record WeaponDefinition(
      * convention spelled out at N sites is a convention that will be spelled differently at one.
      */
     public boolean hasQuiver() {
-        return quiverSize > NO_QUIVER;
+        // Q1 (2026-12-07): HAS ROUNDS ON ITS OWN ITEM, asked of RoundStore. Before the player's quiver this read
+        // quiverSize > NO_QUIVER, which is the same answer: a bow, the one weapon RoundStore sends elsewhere, may no
+        // longer declare a size. The NAME is the old one (every caller's), and the javadoc above is its old reason.
+        return roundStore().onItem();
+    }
+
+    /**
+     * WHERE THIS WEAPON'S ROUNDS LIVE (the seat's Q1, 2026-12-07): asked of {@link RoundStore#decide}, the one place it is
+     * decided, from this weapon's declared type and authored size.
+     */
+    public RoundStore roundStore() {
+        return RoundStore.decide(ranger.map(RangerSpec::type).orElse(null), quiverSize);
     }
 
     /**
@@ -597,7 +627,10 @@ public record WeaponDefinition(
      * question, not the duration: the duration is read only where {@code QuiversSignatureTest} lists.
      */
     public boolean hasReload() {
-        return reloadTicks > 0;
+        // Q1 (2026-12-07): USES A STORE AT ALL, asked of RoundStore: a magazine on the item or the player's quiver. The
+        // same answer reloadTicks > 0 gave, by validation: an item store and a bow both require reload_ticks, and nothing
+        // else may declare it.
+        return roundStore().usesStore();
     }
 
     /** The binding fired by this input, if the weapon has one. */

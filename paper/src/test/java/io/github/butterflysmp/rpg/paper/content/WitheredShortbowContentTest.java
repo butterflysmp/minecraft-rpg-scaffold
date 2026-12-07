@@ -65,7 +65,7 @@ class WitheredShortbowContentTest {
         // F6 (2026-12-05): a draw bow. Its 16-tick cooldown went; its draw is 16 ticks (SEAT PLACEHOLDER), the Short Bow's 12.
         assertEquals(0, shot.cooldownTicks(), "no cooldown: the draw is the cadence");
         assertEquals(16, bow.drawTicks(), "16, one step slower than the Short Bow's 12");
-        assertEquals(8, bow.quiverSize());
+        assertEquals(0, bow.quiverSize(), "2026-12-07 (Q2): the player's quiver. It was 8, on the bow");
         assertEquals(60, bow.reloadTicks());
         assertEquals(3.0, cast.speed(), 0.0);
         assertEquals(0.05, cast.gravity(), 0.0);

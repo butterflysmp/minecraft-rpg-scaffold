@@ -167,6 +167,14 @@ public final class QuiverSize {
         return resolve(authoredCapacity, bonusStatValue, NO_PERCENT);
     }
 
+    /**
+     * THE PLAYER'S BASE QUIVER. BEN, 2026-12-07, answering the seat's Q1: <i>"24 arrows."</i> The capacity of a player
+     * with no gear that adds to it, and the {@code authoredCapacity} every bow's capacity resolves from (a bow's arrows are
+     * the player's quiver, not the weapon's). The one place the number lives: {@code PlayerQuiver.capacity} is
+     * {@code resolve(PLAYER_BASE, flat, percent)}.
+     */
+    public static final int PLAYER_BASE = 24;
+
     /** No percent: the additive-only resolve every caller had before 2026-11-25. */
     public static final double NO_PERCENT = 0.0;
 

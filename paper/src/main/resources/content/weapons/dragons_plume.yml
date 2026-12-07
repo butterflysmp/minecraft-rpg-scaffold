@@ -9,7 +9,7 @@
 #
 # ================== EVERY NUMBER HERE WAS RULED BY THE OPERATOR ==================
 #
-#   attack_damage 34   quiver_size 25   reload_ticks 60   cooldown_ticks 0 (on each tap band)
+#   attack_damage 34   quiver_size 25 (REMOVED 2026-12-07, Q2)   reload_ticks 60   cooldown_ticks 0 (on each tap band)
 #   tap damage 9/17/26 legendary        void              ranger, material bow
 #   speed 2.5          gravity 0.05     max_lifetime_ticks 120
 #
@@ -103,18 +103,15 @@ material: bow
 #   been real since the file shipped and only the tooltip line was ever missing.
 attack_damage: 34
 
-# ================== THE MAGAZINE ==================
+# ================== THE MAGAZINE: THE PLAYER'S QUIVER (2026-12-07) ==================
 #
-# 25 rounds, ONE PER ARROW -- so five arrows is five rounds and 25 is five maximum-charge releases.
-# An empty quiver does nothing: the weapon is dead until reloaded, ruled previously.
+# ONE ROUND PER ARROW, from the PLAYER'S quiver (the seat's Q9): five arrows is five rounds, and a release fans at
+# most as many arrows as he has. An empty quiver does nothing: the weapon is dead until he reloads, ruled previously.
 #
-# AN AUTHORED BASE, NOT THE VALUE THE GAME USES. The capacity a wielder packs at is
-# QuiverSize.resolve(quiver_size, their gear); what is written here is what a player with no such
-# gear gets, and what a craft preview shows. A GATE ROW MUST READ WHAT IS ON SCREEN, NEVER THIS LINE.
-#
-# 25 is deliberately unlike every other magazine in the project -- 8, 9 and 12 -- so a gate row
-# reading a capacity cannot be measuring the fixture by coincidence.
-quiver_size: 25
+# quiver_size: REMOVED 2026-12-07 (the seat's Q2; Ben: "unlink the Quiver from Bows and link it to the player"). It
+# was 25, "deliberately unlike every other magazine in the project". A bow's arrows are the player's quiver, 24 at
+# base (QuiverSize.PLAYER_BASE) and moved by his gear; the loader refuses a quiver_size on a bow. A GATE ROW MUST
+# STILL READ WHAT IS ON SCREEN.
 
 # ================== 60 TICKS, 3.0s -- RULED. *** AND IT IS A RULING, NOT A DERIVATION. *** ==========
 #

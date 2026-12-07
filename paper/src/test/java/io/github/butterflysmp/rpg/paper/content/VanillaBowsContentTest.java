@@ -57,7 +57,9 @@ class VanillaBowsContentTest {
         assertEquals("kinetic", bow.element());
         assertEquals("bow", bow.material());
         assertEquals(14.0, bow.attackDamage(), 0.0);            // Ben: "Bow at 14"; x force is SEAT PLACEHOLDER
-        assertEquals(8, bow.quiverSize());                     // Ben: "own the Quiver for the bow"
+        // 2026-12-07 (the seat's Q2; Ben: "unlink the Quiver from Bows and link it to the player"). It was 8, on the bow.
+        assertEquals(0, bow.quiverSize());
+        assertEquals(io.github.butterflysmp.rpg.core.weapon.RoundStore.PLAYER_QUIVER, bow.roundStore());
         assertEquals(60, bow.reloadTicks());                   // SEAT PLACEHOLDER 2026-11-22 (short_bow's)
         assertEquals("arrow", bow.ammo());
         assertEquals(Optional.of("bow"), bow.craftResult());   // Ben: "Vanilla crafting recipe ... convert"
@@ -122,7 +124,8 @@ class VanillaBowsContentTest {
     @Test
     void eachPoolHoldsOnlyWhatTheWeaponHas() {
         RollPools roll = RollPools.load();
-        assertEquals(List.of("deft_hands", "expanded_quiver", "power", "unbreaking"),
+        // 2026-12-07 (Q2): no expanded_quiver: a bow has no quiver on its item (it moves to the leggings, E1).
+        assertEquals(List.of("deft_hands", "power", "unbreaking"),
                 roll.after(roll.weapons().find("bow").orElseThrow()));
         assertEquals(List.of("deft_hands", "expanded_quiver", "power", "unbreaking"),
                 roll.after(roll.weapons().find("crossbow").orElseThrow()),

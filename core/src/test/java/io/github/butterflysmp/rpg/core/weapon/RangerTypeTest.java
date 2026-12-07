@@ -34,7 +34,7 @@ class RangerTypeTest {
     private static WeaponDefinition weapon(WeaponClass weaponClass, String material, int quiver, String ammo,
                                            ResourceCost cost, RangerSpec spec) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, weaponClass, material, 0.0, 0.0, 0.0,
-                quiver, quiver > 0 ? 60 : 0, triggersFor(cost, spec), List.of(), Optional.empty(), false, ammo, 0.0, 0.0,
+                quiver, quiver > 0 || isBow(spec) ? 60 : 0, triggersFor(cost, spec), List.of(), Optional.empty(), false, ammo, 0.0, 0.0,
                 Optional.ofNullable(spec));
     }
 
@@ -50,7 +50,7 @@ class RangerTypeTest {
     @Test
     void theControlsLoad() {
         // Every refusal below differs from one of these in exactly the shape it refuses.
-        weapon(WeaponClass.RANGER, "bow", 8, null, null, BOW);
+        weapon(WeaponClass.RANGER, "bow", 0, null, null, BOW);
         weapon(WeaponClass.RANGER, "crossbow", 8, null, null, CROSSBOW);
         weapon(WeaponClass.RANGER, "crossbow", 0, null, new ResourceCost("souls", 1),
                 RangerSpec.of(RangerType.CROSSBOW, RangerException.SOUL_FED));
@@ -62,29 +62,84 @@ class RangerTypeTest {
 
     @Test
     void aTypeOnAWeaponThatIsNotARangerIsRefused() {
-        String m = refusal(WeaponClass.MAGE, "bow", 8, null, null, BOW);
+        String m = refusal(WeaponClass.MAGE, "bow", 0, null, null, BOW);
         assertTrue(m.contains("declares ranger_type bow but its class is mage, not ranger"), m);
     }
 
     @Test
     void eachTypeIsCarriedInItsOwnMaterial() {
-        String bow = refusal(WeaponClass.RANGER, "crossbow", 8, null, null, BOW);
+        String bow = refusal(WeaponClass.RANGER, "crossbow", 0, null, null, BOW);
         assertTrue(bow.contains("is a bow and must be carried in material 'bow', got 'crossbow'"), bow);
         String crossbow = refusal(WeaponClass.RANGER, "bow", 8, null, null, CROSSBOW);
         assertTrue(crossbow.contains("is a crossbow and must be carried in material 'crossbow', got 'bow'"), crossbow);
         // A namespaced token is the same material, as CraftResultToken normalises every other.
-        weapon(WeaponClass.RANGER, "minecraft:bow", 8, null, null, BOW);
+        weapon(WeaponClass.RANGER, "minecraft:bow", 0, null, null, BOW);
     }
 
+    private static boolean isBow(RangerSpec spec) {
+        return spec != null && spec.type() == RangerType.BOW;
+    }
+
+    private static WeaponDefinition bowAuthoring(int quiver, int reload, List<TriggerBinding> triggers) {
+        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, quiver,
+                reload, triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.of(BOW));
+    }
+
+    private static TriggerBinding binding(String input) {
+        return new TriggerBinding(input, new AbilityDefinition("w/" + input, "Draw", "kinetic", 0, null, null, List.of(),
+                List.of()));
+    }
+
+    /**
+     * Q2 (the seat, 2026-12-07; Ben: "unlink the Quiver from Bows and link it to the player"). THIS ROW WAS
+     * {@code aBowCarriesAQuiver}, which refused a bow WITHOUT a quiver_size ("every bow carries a quiver"); the rule is
+     * reversed, so the row is. The control is {@link #theControlsLoad}'s bow: no quiver_size, reload_ticks 60.
+     */
     @Test
-    void aBowCarriesAQuiver() {
-        String m = refusal(WeaponClass.RANGER, "bow", 0, null, null, BOW);
-        assertTrue(m.contains("is a bow and declares no quiver_size"), m);
+    void aBowDeclaresNoQuiverSize_andMustDeclareAReload() {
+        String sized = assertThrows(IllegalArgumentException.class,
+                () -> bowAuthoring(8, 60, List.of(binding("draw")))).getMessage();
+        assertTrue(sized.contains("is a bow and declares quiver_size; a bow's arrows are the player's quiver"), sized);
+        String noReload = assertThrows(IllegalArgumentException.class,
+                () -> bowAuthoring(0, 0, List.of(binding("draw")))).getMessage();
+        assertTrue(noReload.contains("is a bow and declares no reload_ticks"), noReload);
+        assertEquals(60, bowAuthoring(0, 60, List.of(binding("draw"))).reloadTicks(), "the control");
+    }
+
+    /** Q2: A BOW STILL MAY NOT BIND left_click, which reloads the player's quiver. The control is the draw alone. */
+    @Test
+    void aBowStillMayNotBindLeftClick() {
+        String m = assertThrows(IllegalArgumentException.class,
+                () -> bowAuthoring(0, 60, List.of(binding("draw"), binding("left_click")))).getMessage();
+        assertTrue(m.contains("is a bow, whose left_click reloads the player's quiver, so it may not also declare a"
+                + " left_click trigger"), m);
+        bowAuthoring(0, 60, List.of(binding("draw")));
+    }
+
+    /**
+     * Q2: THE GENERIC "reload_ticks but no quiver_size" REFUSAL EXEMPTS A BOW AND NOTHING ELSE. The bow loads above; a
+     * crossbow, a typeless weapon and a slingshot of the same shape are still refused by it.
+     */
+    @Test
+    void theReloadWithoutAQuiverRefusalExemptsABowAndNothingElse() {
+        String crossbow = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("w", "W", "kinetic",
+                Rarity.COMMON, WeaponClass.RANGER, "crossbow", 0.0, 0.0, 0.0, 0, 60, rightClick(null), List.of(),
+                Optional.empty(), false, null, 0.0, 0.0, Optional.of(CROSSBOW))).getMessage();
+        assertTrue(crossbow.contains("declares reload_ticks but no quiver_size"), crossbow);
+        String typeless = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("w", "W", "kinetic",
+                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 60, rightClick(null), List.of(),
+                Optional.empty(), false, null, 0.0, 0.0, Optional.empty())).getMessage();
+        assertTrue(typeless.contains("declares reload_ticks but no quiver_size"), typeless);
+        String slingshot = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("w", "W", "kinetic",
+                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 60, List.of(binding("draw")), List.of(),
+                Optional.empty(), false, null, 0.0, 0.0, Optional.of(RangerSpec.slingshot(20))))
+                .getMessage();
+        assertTrue(slingshot.contains("declares reload_ticks but no quiver_size"), slingshot);
     }
 
     @Test
     void aBowDeclaresNoException() {
-        String m = refusal(WeaponClass.RANGER, "bow", 8, null, null, RangerSpec.of(RangerType.BOW, RangerException.SOUL_FED));
+        String m = refusal(WeaponClass.RANGER, "bow", 0, null, null, RangerSpec.of(RangerType.BOW, RangerException.SOUL_FED));
         assertTrue(m.contains("is a bow and declares ranger_exception soul_fed"), m);
     }
 
@@ -111,7 +166,7 @@ class RangerTypeTest {
 
     @Test
     void theStoreIsAQuiverOnABowAndAMagazineOnACrossbow() {
-        assertEquals("Quiver", weapon(WeaponClass.RANGER, "bow", 8, null, null, BOW).storeName());
+        assertEquals("Quiver", weapon(WeaponClass.RANGER, "bow", 0, null, null, BOW).storeName());
         assertEquals("Magazine", weapon(WeaponClass.RANGER, "crossbow", 8, null, null, CROSSBOW).storeName());
         assertEquals("Quiver", weapon(WeaponClass.RANGER, "crossbow", 8, null, null, null).storeName(),
                 "no type: the word every store wore before the rework");
@@ -123,7 +178,7 @@ class RangerTypeTest {
     private static WeaponDefinition bowWith(String input, RangerSpec spec) {
         List<TriggerBinding> triggers = List.of(new TriggerBinding(input, new AbilityDefinition("w/" + input, "Draw",
                 "kinetic", 0, null, null, List.of(), List.of())));
-        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 8, 60,
+        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 60,
                 triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.of(spec));
     }
 
@@ -147,7 +202,7 @@ class RangerTypeTest {
                 new TriggerBinding("right_click", new AbilityDefinition("w/right_click", "Fire", "kinetic", 12, null, null,
                         List.of(), List.of())));
         String m = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("w", "W", "kinetic",
-                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 8, 60, both, List.of(), Optional.empty(), false,
+                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 60, both, List.of(), Optional.empty(), false,
                 null, 0.0, 0.0, Optional.of(RangerSpec.bow(12, false)))).getMessage();
         assertTrue(m.contains("is a bow and binds a right_click trigger; a bow's right-click is its draw"), m);
     }

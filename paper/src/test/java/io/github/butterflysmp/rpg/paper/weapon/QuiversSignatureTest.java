@@ -415,10 +415,12 @@ class QuiversSignatureTest {
 
         java.util.Collections.sort(resolvers);
         assertEquals(
-                List.of("QuiverItems.java", "QuiverState.java", "Quivers.java", "RpgCommand.java",
+                List.of("PlayerQuiver.java", "QuiverItems.java", "QuiverState.java", "Quivers.java", "RpgCommand.java",
                         "StatsSheetProjection.java", "WeaponItems.java", "WeaponLore.java"),
                 resolvers,
-                "a capacity may only be OBTAINED in these SEVEN files, across core AND paper. Reading "
+                // 2026-12-07 (the seat's Q4): + PlayerQuiver, THE PLAYER'S capacity: QuiverSize.resolve(PLAYER_BASE, flat, percent),
+                // the one place a bow's capacity is obtained. A weapon's magazine is still obtained only in the seven below.
+                "a capacity may only be OBTAINED in these EIGHT files, across core AND paper. Reading "
                         + "QuiverItems.capacityIn anywhere else and resolving it inline -- "
                         + "stamped.orElse(weapon.quiverSize()) -- is a second resolver, and two "
                         + "resolvers is how the tooltip and the refusal logic come to disagree.");

@@ -14,8 +14,8 @@
 #   cooldown_ticks  12    cfde822 SHORT_BOW_COOLDOWN_MS 500 = 10 ticks, OFF the 4-tick input grid, where it
 #                         would fire every 12 anyway (WeaponLoader's cooldown_ticks section). Authored as 12.
 #   speed           3.0   cfde822's arrow velocity.
-#   quiver_size      8    the Boltor's (ruled). The old bow had no magazine.
-#   reload_ticks    60    the Boltor's (ruled).
+#   quiver_size      -    REMOVED 2026-12-07 (Q2): the player's quiver. It was 8, the Boltor's (ruled).
+#   reload_ticks    60    the Boltor's (ruled): how long this bow reloads the player's quiver.
 #   gravity         0.05  dragons_breath's arrow body (no cfde822 figure is in this port's record).
 #   lifetime       120    dragons_breath's.
 #   knockback       0.1   dragons_breath's, the one shipped non-dev travelling ranged weapon that authors one.
@@ -39,7 +39,7 @@ ranger_type: bow
 draw_ticks: 12
 material: bow
 attack_damage: 16
-quiver_size: 8
+# quiver_size: REMOVED 2026-12-07 (the seat's Q2). A bow's arrows are the PLAYER'S quiver (Ben: "unlink the Quiver from Bows and link it to the player"), 24 at base (QuiverSize.PLAYER_BASE); the loader refuses a quiver_size on a bow. It was 8.
 reload_ticks: 60
 flavor:
   - "Short to draw."

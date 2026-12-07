@@ -1,0 +1,99 @@
+package io.github.butterflysmp.rpg.paper.content;
+
+import io.github.butterflysmp.rpg.core.weapon.RangerType;
+import io.github.butterflysmp.rpg.core.weapon.RoundStore;
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE PLAYER'S QUIVER ON SHIPPED CONTENT (the seat's Q1 and Q2, 2026-12-07; Ben: "unlink the Quiver from Bows and link
+ * it to the player"). Read off the real content folder, and a shipped bow file re-authored with a quiver_size run
+ * through the real loader.
+ */
+class PlayerQuiverContentTest {
+
+    @TempDir
+    Path dir;
+
+    private Logger log;
+    private final List<String> warnings = new ArrayList<>();
+
+    @BeforeEach
+    void setUp() {
+        log = Logger.getLogger("PlayerQuiverContentTest-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        log.addHandler(new Handler() {
+            @Override public void publish(LogRecord record) {
+                if (record.getLevel().intValue() >= Level.WARNING.intValue()) warnings.add(record.getMessage());
+            }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+    }
+
+    /** Q2's pin: ONLY a ranger_type crossbow authors quiver_size, and every bow is the player's quiver with a reload. */
+    @Test
+    void onlyACrossbowAuthorsAQuiverSize_andEveryBowIsThePlayers() {
+        Map<String, Integer> sized = new TreeMap<>();
+        Map<String, String> stores = new TreeMap<>();
+        for (WeaponDefinition w : RangerTypeContentTest.shipped().all()) {
+            if (w.quiverSize() > 0) {
+                sized.put(w.id(), w.quiverSize());
+                assertEquals(RangerType.CROSSBOW, w.ranger().orElseThrow().type(), w.id() + " authors quiver_size");
+            }
+            if (w.roundStore() != RoundStore.NONE) stores.put(w.id(), w.roundStore().name());
+            if (w.ranger().map(r -> r.type() == RangerType.BOW).orElse(false)) {
+                assertEquals(0, w.quiverSize(), w.id());
+                assertTrue(w.reloadTicks() > 0, w.id() + " declares a reload");
+            }
+        }
+        assertEquals(Map.of("boltor", 8, "breacher", 2, "crossbow", 5, "dragons_breath", 5, "locust", 12),
+                sized, "the five crossbows' magazines, unmoved");
+        assertEquals(new TreeMap<>(Map.of(
+                "bow", "PLAYER_QUIVER", "short_bow", "PLAYER_QUIVER", "withered_shortbow", "PLAYER_QUIVER",
+                "dragons_plume", "PLAYER_QUIVER",
+                "boltor", "ITEM", "breacher", "ITEM", "crossbow", "ITEM", "dragons_breath", "ITEM", "locust", "ITEM")),
+                stores, "the slingshot and the Revenant Repeater use no store, so are absent");
+    }
+
+    /**
+     * Q2, THROUGH THE REAL LOADER: the shipped bow.yml with a quiver_size added is refused by name, and the refusal names
+     * the player's quiver. The control: the same file as shipped loads, with no warning.
+     */
+    @Test
+    void aBowAuthoringAQuiverSizeIsRefusedNamingThePlayersQuiver() throws IOException, Exception {
+        Path shippedBow = Path.of(PlayerQuiverContentTest.class.getResource("/content/weapons/bow.yml").toURI());
+        String yaml = Files.readString(shippedBow, StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("bow.yml"), yaml, StandardCharsets.UTF_8);
+        WeaponRegistry control = new WeaponLoader(log).loadAll(new File(dir.toString()));
+        assertTrue(control.find("bow").isPresent(), "the control: the shipped file loads");
+        assertEquals(List.of(), warnings);
+
+        Files.writeString(dir.resolve("bow.yml"), yaml + "\nquiver_size: 8\n", StandardCharsets.UTF_8);
+        WeaponRegistry refused = new WeaponLoader(log).loadAll(new File(dir.toString()));
+        assertTrue(refused.find("bow").isEmpty(), "a bow with a quiver_size does not load");
+        assertTrue(String.join("\n", warnings).contains(
+                "is a bow and declares quiver_size; a bow's arrows are the player's quiver, not the weapon's"),
+                String.join("\n", warnings));
+    }
+}
