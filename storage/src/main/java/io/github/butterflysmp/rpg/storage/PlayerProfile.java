@@ -125,8 +125,49 @@ public record PlayerProfile(
          * absent and non-finite as EMPTY, and a negative as 0.
          */
         @com.google.gson.annotations.SerializedName("mana")
-        Double manaOrNull
+        Double manaOrNull,
+
+        /**
+         * THE ARROWS IN HIS QUIVER (the seat's Q5, 2026-12-07; Ben: "unlink the Quiver from Bows and link it to the
+         * player"), or {@code null} for a profile written before the player's quiver existed. Boxed for
+         * {@code soulsOrNull}'s reason; the accessor {@link #quiver} reads absent, and any negative value, as 0: SEAT
+         * PLACEHOLDER 2026-12-07, a player starts with an empty quiver. Written only through
+         * {@code ProfileService.setQuiver} (the cache) and saved with the rest of the profile. A running reload is never
+         * saved: the quit settles it into this count first.
+         */
+        @com.google.gson.annotations.SerializedName("quiver")
+        Integer quiverOrNull
 ) {
+    /**
+     * The shape before the player's quiver (Q5, 2026-12-07). <b>NO SCHEMA BUMP, for {@code health}'s and {@code mana}'s
+     * reason:</b> absent reads 0, an empty quiver, the right value for every profile written before the field (there was
+     * no player's quiver to have arrows in). An older build reading a newer file ignores the {@code quiver} key (Gson's
+     * reflective adapter skips a name it has no field for: {@code QuiverProfileTest.anOlderShapeIgnoresTheKey}), and on
+     * its next save writes it away: the cost of a rollback is an empty quiver at the next login.
+     */
+    public PlayerProfile(int schemaVersion, UUID playerId, String archetypeId, String elementId, int level,
+                         long experience, List<String> unlockedAbilities, long lastSeenEpochMillis,
+                         int nexusSlot, long lifetimeXp, Boolean starEnabledOrNull, boolean vaultMigrated,
+                         Integer stoneSlotOrNull, Boolean stoneEnabledOrNull, FightReturn fightReturnOrNull,
+                         Integer maxSummonsOrNull, Integer soulsOrNull, Double healthOrNull, Double manaOrNull) {
+        this(schemaVersion, playerId, archetypeId, elementId, level, experience, unlockedAbilities,
+                lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated, stoneSlotOrNull,
+                stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, null);
+    }
+
+    /** The arrows in his quiver. ABSENT, OR BELOW 0, READS AS 0 (an empty quiver; SEAT PLACEHOLDER 2026-12-07). */
+    public int quiver() {
+        return quiverOrNull == null || quiverOrNull < 0 ? 0 : quiverOrNull;
+    }
+
+    /** His quiver's arrows, stored. A negative value is stored as 0. Not clamped to a capacity: the record knows none. */
+    public PlayerProfile withQuiver(int arrows) {
+        return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
+                unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull,
+                manaOrNull, Math.max(0, arrows));
+    }
+
     /**
      * The shape before saved mana (M7, 2026-12-05). <b>NO SCHEMA BUMP, for {@code health}'s reason, which applies here
      * unchanged:</b> absent reads EMPTY, which the join reads as FULL against his real max, the right value for every
@@ -159,14 +200,15 @@ public record PlayerProfile(
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
                 stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull,
-                Double.isFinite(mana) ? Math.max(0.0, mana) : null);
+                Double.isFinite(mana) ? Math.max(0.0, mana) : null, quiverOrNull);
     }
 
     /** No saved mana: the next join is at full. */
     public PlayerProfile withoutSavedMana() {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, null);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, null,
+                quiverOrNull);
     }
 
     /**
@@ -196,14 +238,15 @@ public record PlayerProfile(
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
                 stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull,
-                usable(health) ? health : null, manaOrNull);
+                usable(health) ? health : null, manaOrNull, quiverOrNull);
     }
 
     /** No saved health: the next join is at full. */
     public PlayerProfile withoutSavedHealth() {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, null, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, null, manaOrNull,
+                quiverOrNull);
     }
 
     /**
@@ -238,7 +281,7 @@ public record PlayerProfile(
     public PlayerProfile withSouls(int souls) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, Math.max(0, souls), healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, Math.max(0, souls), healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /**
@@ -267,7 +310,7 @@ public record PlayerProfile(
         if (baseOrNull != null && baseOrNull < 0) throw new IllegalArgumentException("a base below 0: " + baseOrNull);
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, baseOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, baseOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /**
@@ -297,14 +340,14 @@ public record PlayerProfile(
         if (back == null) throw new IllegalArgumentException("a return to set is never null; use withoutFightReturn");
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, back, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, back, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /** He has been returned: no return pending. */
     public PlayerProfile withoutFightReturn() {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, null, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, null, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
     /**
      * Bump when the on-disk shape changes, and add a ProfileMigrations step.
@@ -504,14 +547,14 @@ public record PlayerProfile(
     public PlayerProfile withStoneEnabled(boolean enabled) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, enabled, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, enabled, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /** Move the Ability Stone. Unvalidated here, for {@link #withNexusSlot}'s reason: {@code LockedSlots} bounds it. */
     public PlayerProfile withStoneSlot(int slot) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                slot, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                slot, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     public static PlayerProfile fresh(UUID id) {
@@ -532,19 +575,19 @@ public record PlayerProfile(
     public PlayerProfile withStarEnabled(boolean enabled) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, enabled, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     public PlayerProfile withSchemaVersion(int version) {
         return new PlayerProfile(version, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     public PlayerProfile withLastSeen(long epochMillis) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, epochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /**
@@ -559,7 +602,7 @@ public record PlayerProfile(
     public PlayerProfile withNexusSlot(int slot) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, slot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /**
@@ -576,7 +619,7 @@ public record PlayerProfile(
     public PlayerProfile withLifetimeXp(long xp) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, xp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /**
@@ -597,7 +640,7 @@ public record PlayerProfile(
     public PlayerProfile withVaultMigrated(boolean migrated) {
         return new PlayerProfile(schemaVersion, playerId, archetypeId, elementId, level, experience,
                 unlockedAbilities, lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull,
-                migrated, stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                migrated, stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 
     /**
@@ -613,6 +656,6 @@ public record PlayerProfile(
     public PlayerProfile withCell(String classId, String elementId) {
         return new PlayerProfile(schemaVersion, playerId, classId, elementId, level, experience,
                 List.of(), lastSeenEpochMillis, nexusSlot, lifetimeXp, starEnabledOrNull, vaultMigrated,
-                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull);
+                stoneSlotOrNull, stoneEnabledOrNull, fightReturnOrNull, maxSummonsOrNull, soulsOrNull, healthOrNull, manaOrNull, quiverOrNull);
     }
 }
