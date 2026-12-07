@@ -133,4 +133,16 @@ class SlingshotContentTest {
         assertTrue(recipe.contains("  T: string\n  S: stick\n  L: leather\n"), recipe);
         assertTrue(!recipe.contains("craft_result"), "no arrival claim: a plain stick never becomes a slingshot");
     }
+
+    /**
+     * Ben, 2026-12-06: "No blue and brown eggs are not ammo". Only {@code minecraft:egg} is. 26.3 has both materials
+     * (READ: {@code BLUE_EGG} and {@code BROWN_EGG} in the pinned paper-api's {@code org.bukkit.Material}), so neither is
+     * listed, and the lookup takes the names as {@code getType().name()} gives them.
+     */
+    @Test
+    void onlyThePlainEggIsAmmunition() {
+        assertTrue(AMMO.forMaterial("EGG").isPresent(), "control: the plain egg is, by the name the spend asks with");
+        assertTrue(AMMO.forMaterial("BLUE_EGG").isEmpty(), "the blue egg is not ammunition");
+        assertTrue(AMMO.forMaterial("BROWN_EGG").isEmpty(), "the brown egg is not ammunition");
+    }
 }

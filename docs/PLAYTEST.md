@@ -33,5 +33,6 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Slingshot) Carry no ammunition and wind up fully: you get a gray line telling you so, and nothing is spent.
 - (Slingshot, the grid rule) The Slingshot is crafted at a crafting table. Lay its recipe (string top right, stick bottom left, leather bottom right) in your own inventory's 2x2 grid: the result slot stays empty and nothing is used up. At a table it makes the Slingshot.
 - (Slingshot) With the pack off, the Slingshot should show as a purple-and-black cube.
+- (Slingshot, plain ammunition) Type `/rpg critchance 0.1` (it gives you a gold nugget that is ours), put it in your hotbar to the left of some plain iron nuggets, empty your off hand, and shoot: the iron is shot and the gold nugget is never touched. Only an item with none of our data on it is ever shot.
 - (Dev bow, S11) `/rpg give dev_long_bow`, reload it, and draw: the shot is full power at 2 s. Does a 2-second draw feel better than the 1-second Bow? (It is a dev item: not craftable, not in the Catalogue.)
 - (Nexus, S9) Nexus Settings has no on/off switch for the star now; the star is always there.
