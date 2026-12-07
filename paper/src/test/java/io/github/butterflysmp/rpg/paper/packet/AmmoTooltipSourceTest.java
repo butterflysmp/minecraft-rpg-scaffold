@@ -32,7 +32,7 @@ class AmmoTooltipSourceTest {
 
     private static String code(Path p) throws IOException {
         // Comments are prose ABOUT the forbidden things (the class notes name them); strip them before scanning.
-        String s = Files.readString(p);
+        String s = Files.readString(p).replace("\r\n", "\n");   // a Windows checkout is CRLF (autocrlf), CI's is LF
         s = s.replaceAll("(?s)/\\*.*?\\*/", "");
         return s.replaceAll("//[^\\n]*", "");
     }
@@ -78,9 +78,52 @@ class AmmoTooltipSourceTest {
     @Test
     void anUntouchedPacketPassesAsItsOriginalBytes() throws IOException {
         String c = code(SURFACE.get(0));
-        assertEquals(1, count(c, "PacketWrapper<?> before = event.getLastUsedWrapper();"));
-        assertEquals(1, count(c, "else event.setLastUsedWrapper(before);"));
-        assertEquals(1, count(c, "if (changed) event.markForReEncode(true);"));
+        // Three readers of the packet: the item send, the mode packets (A5) and the creative receive (A6).
+        assertEquals(3, count(c, "PacketWrapper<?> before = event.getLastUsedWrapper();"));
+        assertEquals(2, count(c, "else event.setLastUsedWrapper(before);"), "the send and the receive, when unchanged");
+        assertEquals(2, count(c, "if (changed) event.markForReEncode(true);"));
+        // The mode packets are only READ: their last wrapper is put back whatever they said.
+        String record = c.substring(c.indexOf("private void recordMode("), c.indexOf("public void onPacketReceive("));
+        assertEquals(1, count(record, "} finally {\n            event.setLastUsedWrapper(before);\n        }"),
+                "recordMode restores in a finally");
+        assertEquals(0, count(record, "markForReEncode"));
+    }
+
+    /** A5: the creative gate comes before any wrapper is made for an item packet. */
+    @Test
+    void aCreativeViewerIsDecidedBeforeAnyItemIsRead() throws IOException {
+        String c = code(SURFACE.get(0));
+        String send = c.substring(c.indexOf("public void onPacketSend("), c.indexOf("private void recordMode("));
+        int gate = send.indexOf("if (!modes.decorates(event.getUser().getUUID())) return;");
+        assertTrue(gate > 0, "the gate is in onPacketSend");
+        assertTrue(gate < send.indexOf("rewrite(event, type, snapshot, traced)"), "and before the rewrite");
+        assertEquals(1, count(c, "modes.set(event.getUser().getUUID(), mode == GameMode.CREATIVE);"));
+        assertEquals(1, count(c, "modes.forget(event.getUser().getUUID());"));
+    }
+
+    /** A6: the strip works on a copy, and an emptied lore drops the PATCH (the item's prototype again). */
+    @Test
+    void theStripWorksOnACopy_andAnEmptiedLoreDropsThePatch() throws IOException {
+        String c = code(SURFACE.get(1));
+        String strip = c.substring(c.indexOf("static Optional<ItemStack> strip("));
+        strip = strip.substring(0, strip.indexOf("static String material("));
+        assertEquals(1, count(strip, "ItemStack copy = stack.copy();"));
+        assertEquals(0, count(strip, "stack.getComponents()"));
+        assertEquals(0, count(strip, "stack.setComponent("));
+        assertEquals(1, count(strip, "copy.getComponents().getPatches().remove(ComponentTypes.LORE);"));
+        assertEquals(0, count(strip, "unsetComponent"), "an unset writes a REMOVED marker, not the prototype");
+    }
+
+    /** A5's resend: a real switch into or out of creative re-sends the open view a tick later, on his thread. */
+    @Test
+    void aSwitchIntoOrOutOfCreativeResendsTheOpenViewOnHisThread() throws IOException {
+        String l = code(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/listener/RpgListeners.java"));
+        String h = l.substring(l.indexOf("public void onAmmoTooltipGameModeChange("));
+        h = h.substring(0, h.indexOf("\n    }") + 6);
+        assertEquals(1, count(h, "if (wasCreative == nowCreative) return;"));
+        assertEquals(1, count(h, "adapters.scheduler().onEntityLater(player, player::updateInventory, 1);"));
+        assertEquals(1, count(l, "@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)\n"
+                + "    public void onAmmoTooltipGameModeChange("), "a handler, at MONITOR, after any cancel");
     }
 
     /** P2: the stack read off the packet is never mutated; its copy is. */
@@ -88,8 +131,9 @@ class AmmoTooltipSourceTest {
     void theStackReadIsNeverMutated_onlyItsCopy() throws IOException {
         String c = code(SURFACE.get(1));
         assertEquals(0, count(c, "stack.setComponent("));
-        assertEquals(1, count(c, "ItemStack copy = stack.copy();"));
-        assertEquals(1, count(c, "copy.setComponent(ComponentTypes.LORE,"));
+        String decorate = c.substring(c.indexOf("static Optional<ItemStack> decorate("), c.indexOf("static Optional<List<Component>> stripped("));
+        assertEquals(1, count(decorate, "ItemStack copy = stack.copy();"));
+        assertEquals(1, count(decorate, "copy.setComponent(ComponentTypes.LORE,"));
     }
 
     @Test

@@ -124,6 +124,42 @@ class AmmoTooltipRewriteTest {
         assertFalse(AmmoTooltipRewrite.endsWith(List.of(built, line("x")), List.of(built)), "ENDS with, not contains");
     }
 
+    /** A6: exactly the trailing lines go, and nothing else. */
+    @Test
+    void theStripRemovesExactlyTheTrailingLines() {
+        List<Component> withLore = new ArrayList<>(List.of(line("a"), line("b")));
+        withLore.addAll(gold());
+        assertEquals(Optional.of(List.of(line("a"), line("b"))),
+                AmmoTooltipRewrite.stripped("minecraft:gold_nugget", withLore, SNAPSHOT));
+        assertEquals(Optional.of(List.of()), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", gold(), SNAPSHOT),
+                "only our lines: nothing is left");
+    }
+
+    @Test
+    void theStripNeverFiresUnlessTheLoreEndsThatWay() {
+        List<Component> middle = new ArrayList<>(gold());
+        middle.add(line("after"));
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", middle, SNAPSHOT), "lines in the middle");
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", List.of(line("a")), SNAPSHOT));
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", List.of(), SNAPSHOT));
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:flint", gold(), SNAPSHOT),
+                "another ammunition's lines are not this one's");
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:stick", gold(), SNAPSHOT));
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("rpg:gold_nugget", gold(), SNAPSHOT));
+        List<Component> partial = gold().subList(1, gold().size());
+        assertEquals(Optional.empty(), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", partial, SNAPSHOT),
+                "a part of the lines is not the lines");
+    }
+
+    /** The round trip: what the rewrite adds, the strip takes away, whatever lore came before. */
+    @Test
+    void decorateThenStripIsTheLoreItStartedWith() {
+        for (List<Component> start : List.of(List.<Component>of(), List.of(line("a")), List.of(line("a"), line("b")))) {
+            List<Component> shown = AmmoTooltipRewrite.decorated("minecraft:gold_nugget", null, start, SNAPSHOT, NS).orElseThrow();
+            assertEquals(Optional.of(start), AmmoTooltipRewrite.stripped("minecraft:gold_nugget", shown, SNAPSHOT));
+        }
+    }
+
     @Test
     void theBareVanillaIdOfAWireName() {
         assertEquals(Optional.of("gold_nugget"), AmmoTooltipRewrite.bareVanilla("minecraft:gold_nugget"));

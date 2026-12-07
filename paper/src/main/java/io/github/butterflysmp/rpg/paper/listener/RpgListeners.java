@@ -385,6 +385,23 @@ public final class RpgListeners implements Listener {
     }
 
     /**
+     * S8, THE AMMO TOOLTIP ACROSS A CREATIVE SWITCH (the seat's A5, 2026-12-07). The packet listener decorates a survival
+     * viewer's ammunition and not a creative one's, deciding by the mode packet his client was last sent. READ (26.3,
+     * {@code ServerPlayer.setGameMode}): a mode change re-sends NO slot, so his client would keep the copies it holds,
+     * decorated in creative (and written back into the server's items when he moves one) or undecorated in survival. So
+     * his open view is re-sent from the main thread a tick later, after the mode packet has gone: the listener then
+     * decides every slot with the new mode. Only a switch INTO or OUT OF creative, and only one that happened.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAmmoTooltipGameModeChange(org.bukkit.event.player.PlayerGameModeChangeEvent event) {
+        Player player = event.getPlayer();
+        boolean wasCreative = player.getGameMode() == org.bukkit.GameMode.CREATIVE;
+        boolean nowCreative = event.getNewGameMode() == org.bukkit.GameMode.CREATIVE;
+        if (wasCreative == nowCreative) return;
+        adapters.scheduler().onEntityLater(player, player::updateInventory, 1);
+    }
+
+    /**
      * CONVERT ON ARRIVAL, EVERY LIVE ROUTE (the seat's brief, part h). READ, the pinned server jar:
      * {@code ServerPlayer$2.slotChanged} is the {@code ContainerListener} that {@code ServerPlayer.initMenu} attaches to
      * EVERY menu the player has (from {@code initInventoryMenu}, {@code openMenu}, {@code openHorseInventory} and one more
