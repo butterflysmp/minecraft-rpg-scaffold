@@ -203,3 +203,109 @@ staging is not hollow:* a PLAIN gold nugget in the off hand is shot (GATE-slings
   the seat's ruling 3 (the entry lists only `egg`); the comment is the next content PR's to correct.
 - **The findings shared with the Flint Staff** (`unbreaking` grants nothing on a stick; a minted stick weapon is fuel):
   `docs/accounts/slingshot-reads.md`.
+
+## READINGS — THE BOOT OF `631151b6`, 2026-12-07 (appended; nothing above is edited)
+
+**Status: RUN 2026-12-07 on `631151b6`. Every clause below is reported as it read; none is ruled here.**
+
+### THE BOOT, TICKED (`booting.md`)
+
+1. The seat's approval from origin (2026-12-06, "RE-RUN ON GATE-slingshot-R2"); Ben's "ready" in CC's context.
+2. All thirteen heads EQUAL to the seat's table (`slingshot/h-gate` `631151b6cfe9`); push and pull_request `success` on
+   every PR head, `master` push `success`. `git status --porcelain` empty; `HEAD` =
+   `631151b6cfe90d62a1639ec8899b1ed31bdfb171` = origin.
+2a. `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+   flagged; the sweep is not blind`; `swept 2393 files in the WORKING TREE (tracked + untracked, ignores honoured): 95
+   LF, 2298 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.` (read whole from a file, before the backup).
+3. `java.exe` 0; NEW backup `rpg-run-backups\2026-12-07-pre-slingshot-r2`: world 194/194, `plugins\Rpg` 254/254 (the
+   earlier backups kept); previous `latest.log` (first line `[20:47:52]`, `Build: 116af12a`) copied for R0e.
+5. **His profile as it is:** `"lifetimeXp": 13`, `"level": 1`, `"starEnabled": true`, `"nexusSlot": 8`.
+6. `dev-pack-on-join: true`; no `run\rpgfight`.
+7. "BOOTING NOW" sent in its own message, with "Ben: do NOT log in until I tell you R0 passed"; the boot after Ben's
+   "ok" to it.
+8. Start mark (the feed file) **01:01:12.59**; deployed jar **01:03:07.60** (newer); `latest.log`'s first line
+   **`[01:03:09]`** (after the jar); `Done (10.091s)` at **01:03:18**, in that file.
+9. R0 below, read with **0** `joined the game` and **0** `PROFILE LOADED`; "R0 PASSED" sent in its own message after the
+   last R0 line (01:03:50 log time). His first `joined the game`: **01:43:43**.
+
+### R0 — AS PREDICTED
+
+- **R0a:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+  26.3.build.273-stable)`; `26.1.2`: 0 lines.
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`; `2.13.0`: 0 lines.
+- **R0c:** `[Rpg] Build: 631151b6`.
+- **R0d:** on the deployed jar: 21 PRESENT / 0 ABSENT; 5 ABSENT / 0 PRESENT; 4 PRESENT / 0 ABSENT; 32 lines. Among them
+  `PRESENT PlainItems.class … 'isPlain'`, `PRESENT core WeaponLoreLines.class … 'slingshotAttackSpeedLabel'`, `ABSENT
+  SlingshotDraw.class … 'neverAnIngredient'`, `PRESENT QuiverAmmo.class … 'neverAnIngredient'`.
+- **R0e:** 12 lines each side; `diff` against `116af12a`'s boot: no output, exit 0. No line moved.
+- **R0f:** `[Rpg] Selftest: dev server, 778 scenarios across 85 gates […]`.
+- **R0g:** `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`; `UNVERIFIED`: 0.
+- **R0h:** ONE `[Rpg] Recipe 'rpg:slingshot' fits a 2x2 grid; the player's own grid shows no result for it, so it is made
+  at a crafting table only.`; `Make it 3 rows or 3 columns`: 0; `[Rpg]` WARN/ERROR: 0; `SEVERE`: 0; traces naming our
+  package: 0; legacy/unsupported naming us: 0; `Refusing`: 0; `Skipping`: 0.
+- **R0i:** one `FIGHTWORLD sweep … folders=0`; `deleting`/`orphan`: 0.
+- **R0j:** `PROFILE LOADED`: 0.
+- **R0k:** 23 distinct commands (every `cmd:` of the scenario, the three never parsed before among them) under the guard.
+  Both `[Server] PARSECHECK` lines at 01:03:50; **exactly ONE parse reply in the whole log after `Done`**, the control's:
+  `Expected double` / `...ft:item,x=~-1]<--[HERE]`, logged just before `PARSECHECK BEGIN`. **All 23 parsed.**
+
+### THE ROWS
+
+Both rows ran START to DONE (`selftest=631151b6`): SL6R 01:43:49 to 01:43:50 (`ticks=23`), SL10 01:43:50 to 01:43:51
+(`ticks=25`). `SELFTEST RUN FINISHED` at 01:43:51.
+
+- **SL6R: AS PREDICTED, every clause.**
+  - `HELD slingshot STICK x1 name="Slingshot" [white] italic lore=["Kinetic" [white]; "Gear Score: 100" [gray, aqua]; ""
+    []; "Ranged Damage: 6" [gray, red]; "Attack Speed: 0.6" [gray, red]; "" []; "Common Ranged Weapon" [white]]`: the
+    entry **`"Attack Speed: 0.6" [gray, red]`**, under `Ranged Damage`.
+  - `ITEMS material=gold_nugget count=3 gear=0 slots=[1:1, 5:2] nexus=0`.
+  - `ITEMS material=iron_nugget count=3 gear=0 slots=[3:3] nexus=0`.
+  - `DRIVE release weapon=slingshot ticks=12`.
+  - `SLINGRELEASE player=BaronVonYeetus weapon=slingshot ticks=12 wind=12 result=shot ammo=iron_nugget item=iron_nugget
+    slot=3 speed=3.000 bonus=8.000 crit=0.000`.
+  - `SLINGSPEND player=BaronVonYeetus slot=3 ammo=iron_nugget before=3 after=2 creative=false matched=true`.
+  - **Named absence:** `SLINGSPEND` lines in the row: **1** (the one above); with `slot=1`: **0**.
+  - `ITEMS material=gold_nugget count=3 gear=0 slots=[1:1, 5:2] nexus=0` (unchanged).
+  - `ITEMS material=iron_nugget count=2 gear=0 slots=[3:2] nexus=0`.
+- **SL10: AS PREDICTED, every clause.**
+  - `ITEMS material=gold_nugget count=1 gear=0 slots=[1:1] nexus=0`.
+  - `ITEMS material=gold_nugget count=0 gear=0 slots=[] nexus=0`.
+  - `DRIVE release weapon=slingshot ticks=12`.
+  - `SLINGRELEASE player=BaronVonYeetus weapon=slingshot ticks=12 wind=12 result=no_ammo`.
+  - `REPLY actionbar "You have nothing to shoot -- carry a nugget, an egg, a snowball, flint or an amethyst shard." [gray]`.
+  - **Named absence:** `SLINGSPEND` lines in the row: **0**.
+  - `ITEMS material=gold_nugget count=1 gear=0 slots=[4:1] nexus=0`.
+
+### LINES AT WARN OR ABOVE
+
+**ONE**, after `Done`, and it is vanilla's, not ours, at his login: `[01:43:43] [Server thread/WARN]: BaronVonYeetus moved
+too quickly! -92.98635038859541,63.0,-3.475248694277013`. **0** `[Rpg]` lines at WARN or above, the rows and his play
+included.
+
+### THE MIRROR LINE OUTSIDE THE TRACE (#477; reported, not bound)
+
+**1** `MIRROR slotchange` line in the whole log, inside SL6R (log line 182, 01:43:49), with the trace on (from the
+setup's `DRIVE trace on=true`, line 119, to `RESTORED … trace=false`, line 254). **Outside the trace: 0**, as #477
+predicts. (The boot of `116af12a` wrote one at his join and six in his play.)
+
+### THE RESTORE, THE STOP AND THE FILE COMPARISON
+
+- **The restore:** `SELFTEST RUN RESTORED xp=13 cell=mage/fire gamemode=SURVIVAL held=0 mana=100.0 trace=false …` and
+  `SELFTEST RUN HEALTH saved=54.200 customHP=100.000/100.000 wrote=none`. READ (`SelfTestSnapshot.healthToRestore`): the
+  restore writes `min(saved, max)` only when it RAISES him, so it never deals him damage; he stood at 100 after the setup's
+  `rpg heal`, above the 54.2 he began with, so nothing was written.
+- **After DONE, his play (not a gate; binds nothing):** `/rpg give slingshot`, `/give BaronVonYeetus
+  minecraft:gold_nugget 64`, `/gamemode creative`, `/gamemode survival`.
+- **The stop:** his `/stop` at 01:44:59; `Stopping server`, `[Rpg] Disabling Rpg v0.1.0-SNAPSHOT`, `Saving players`,
+  `Saving worlds`. `java.exe` **0**. **Step 9a:** CC started no `tail` of its own; the console feeder read 1, was
+  stopped, and `ps -e | awk '$NF=="/usr/bin/tail"' | wc -l` → **0**.
+- **The file comparison** (`diff -rq` against `rpg-run-backups\2026-12-07-pre-slingshot-r2`; writes nothing; the backup
+  kept, world 194 / Rpg 254 files):
+  - `plugins\Rpg`: **1** file differs, his profile: **`"starEnabled": true`**, **`"level": 1`**, **`"lifetimeXp": 13`**,
+    `"nexusSlot": 8`, all unchanged; moved: `lastSeenEpochMillis`, and `health` 53.4 → 95.2 (the setup's heal raised it; the
+    restore never lowers it; his play after DONE). His discoveries file is unchanged.
+  - `world`: **22** files differ: the four overworld region and four entity files, `level.dat`/`level.dat_old`, the
+    dimensions' `raids.dat`, `weather.dat`, `world_clocks.dat`, `level_overrides.dat`, and his player data and stats.
+
+**Status line, appended 2026-12-07: RUN on `631151b6`; R0 as predicted; SL6R and SL10 as predicted, every clause; for the
+seat to rule. No merge.**
