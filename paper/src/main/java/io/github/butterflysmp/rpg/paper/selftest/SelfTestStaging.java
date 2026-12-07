@@ -42,6 +42,15 @@ final class SelfTestStaging {
         }
     }
 
+    /**
+     * PROBE_ITEMS's line. {@code nexus} (S12, 2026-12-06) is APPENDED after {@code slots=}, so every field a frozen gate
+     * binds ({@code material=}, {@code count=}, {@code gear=}, {@code slots=}) reads exactly as it did, and {@code count}
+     * still includes the Nexus slot.
+     */
+    static String itemsLine(String material, int count, int gear, java.util.List<String> slots, int nexus) {
+        return "ITEMS material=" + material + " count=" + count + " gear=" + gear + " slots=" + slots + " nexus=" + nexus;
+    }
+
     /** RELEASE's DRIVE line: the weapon and the ticks, read by named field. */
     static String releaseLine(String weaponId, int ticks) {
         return "DRIVE release weapon=" + weaponId + " ticks=" + ticks;
@@ -418,6 +427,8 @@ final class SelfTestStaging {
             case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE, OLD_FORM, PROBE_ACCESSORIES -> arg.isBlank() ? java.util.Optional.empty()
                     : java.util.Optional.of(verb.name().toLowerCase(java.util.Locale.ROOT) + " takes nothing, got '"
                             + arg + "'");
+            case STAR_FIELD -> java.util.List.of("off", "restore").contains(arg.trim()) ? java.util.Optional.empty()
+                    : java.util.Optional.of("star_field takes off or restore, got '" + arg + "'");
             case RELEASE -> releaseTicks(arg).isPresent() ? java.util.Optional.empty()
                     : java.util.Optional.of("release takes a whole number of ticks held, 0 to " + MAX_RELEASE_TICKS + ", got '"
                             + arg + "'");

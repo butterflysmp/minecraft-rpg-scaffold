@@ -338,6 +338,11 @@ public final class ProfileService {
     /**
      * Switch a player's Nexus star on or off, and persist it.
      *
+     * <p><b>SINCE S9 (2026-12-06) NOTHING READS WHAT THIS WRITES.</b> The Nexus is always on: the Settings toggle that
+     * called this is gone, and the {@code starEnabled} field is kept in the file and ignored. Its one caller in main is
+     * the selftest's {@code STAR_FIELD} staging, which writes {@code false} so a gate can show that a stored off is
+     * read as on. It stays a write-through setter, so {@code ProfileServiceHealthTest} keeps counting it.
+     *
      * <p><b>Writes through on every call</b>, like {@link #setNexusSlot} and for its reason: a
      * setting is rare and deliberate, and the value must be on disk before the player quits or the
      * star comes back on their next join.
@@ -404,23 +409,6 @@ public final class ProfileService {
             return null;
         });
         return true;
-    }
-
-    /**
-     * Is this player's Nexus star switched on? <b>Unknown reads as ON.</b>
-     *
-     * <h2>THE DEFAULT IS THE SHIPPED BEHAVIOUR, AND THAT IS WHY UNKNOWN LEANS THIS WAY</h2>
-     *
-     * A profile still loading or unreadable is not an instruction to remove anything. <b>Reading
-     * unknown as OFF would strip the star from every player whose profile failed to load</b>, which
-     * is indistinguishable from the feature being broken -- and it would do it on the join path,
-     * where nobody is watching.
-     *
-     * <p>The mirror risk is smaller and self-correcting: a player who HAS turned it off and whose
-     * profile fails to load sees it briefly return, and it goes again on the next successful read.
-     */
-    public boolean starEnabled(UUID playerId) {
-        return profile(playerId).map(PlayerProfile::starEnabled).orElse(true);
     }
 
     /**

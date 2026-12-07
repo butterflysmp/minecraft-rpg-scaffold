@@ -11,13 +11,17 @@ import java.util.OptionalInt;
  * the quiver from the slot; this class is handed the count and says what to draw.
  *
  * <ul>
- *   <li>Star OFF: {@link Shown.None} -- there is no Nexus item to change.</li>
  *   <li>The main hand holds no quiver weapon (no stamped count): {@link Shown.Star}.</li>
  *   <li>Zero rounds: {@link Shown.Star}, never a stack of zero (ruling 2).</li>
  *   <li>Otherwise {@link Shown.Arrows} of the rounds, capped at {@link #MAX_SHOWN}: an item's max stack size is 1 to 99
  *       (READ, the pinned jar: {@code CraftMetaItem.setMaxStackSize} -> {@code BoundChecker.requireRange(…, 1, 99)}).
  *       The weapon's count is unaffected by the cap.</li>
  * </ul>
+ *
+ * <p><b>THE NEXUS IS ALWAYS ON (S9, Ben, 2026-12-06: "2. Yes, there's no live server yet so it doesn't matter").</b>
+ * Until then this decision took a star-on argument and answered {@code None} with the star off, and a chat warning told
+ * him the mirror was off. Both went with the setting: there is no off state left for either to describe. So F3 holds
+ * with no condition: a bow with a round always finds an arrow to draw from ({@code QuiverMirrorTest}).
  */
 public final class QuiverMirror {
 
@@ -28,8 +32,6 @@ public final class QuiverMirror {
 
     /** What the star's slot shows. */
     public sealed interface Shown {
-        /** The star is off: nothing of ours is in the slot, so nothing is drawn. */
-        record None() implements Shown {}
         /** The Nexus star, as always. */
         record Star() implements Shown {}
         /** The same Nexus item as ARROWS, this many. */
@@ -37,29 +39,25 @@ public final class QuiverMirror {
     }
 
     /**
-     * @param starOn     is his Nexus star on
      * @param heldRounds the rounds loaded in the weapon in his MAIN hand, or empty when it carries no quiver count
      */
-    public static Shown decide(boolean starOn, OptionalInt heldRounds) {
-        if (!starOn) return new Shown.None();
+    public static Shown decide(OptionalInt heldRounds) {
         if (heldRounds == null || heldRounds.isEmpty() || heldRounds.getAsInt() <= 0) return new Shown.Star();
         return new Shown.Arrows(Math.min(heldRounds.getAsInt(), MAX_SHOWN));
     }
 
     /**
-     * THE WARNING (Ben: "Fall back and add a warning message that shows only to the player. Only show the message when
-     * the player have a quiver-based weapon in their inventory and their nexus menu is off"). Sent on an EVENT, never
-     * more than once per event: the first observation after his JOIN (nothing observed yet), the observation that finds
-     * he has just TURNED THE STAR OFF (it was on last time), and the moment a quiver weapon first REACHES his inventory
-     * (none last time, one now). Each is read off the previous observation, so no menu has to tell anyone.
+     * S10 (the seat's brief, 2026-12-06): <b>THE MIRROR NEVER SHOWS A BOW THAT IS NOT HELD.</b> When one of his inventory
+     * slots changes, redraw if the item that LEFT or the item that ARRIVED carries a stamped round count. Either side is
+     * enough: a bow leaving the held slot must turn the mirror back to the star, and a bow arriving must show its own
+     * rounds. Asked of every slot change, not only the held one, because the event's slot number is converted against
+     * whatever screen he has open (READ, {@code PlayerInventorySlotChangeEvent}'s constructor calls
+     * {@code getOpenInventory().convertSlot}), and a redraw is idempotent: it reads the main hand, never the slot.
      *
-     * @param lastHad    whether the previous observation found a quiver weapon; null when nothing was observed yet
-     * @param lastStarOn whether the star was on at the previous observation; null when nothing was observed yet
-     * @param hasNow     whether his inventory holds a quiver weapon now
-     * @param starOn     is his Nexus star on now
+     * @param oldCarriesRounds the item that was in the slot carries a stamped quiver count
+     * @param newCarriesRounds the item now in the slot carries one
      */
-    public static boolean warnNow(Boolean lastHad, Boolean lastStarOn, boolean hasNow, boolean starOn) {
-        if (starOn || !hasNow) return false;
-        return lastHad == null || lastStarOn == null || !lastHad || lastStarOn;
+    public static boolean redrawsOnSlotChange(boolean oldCarriesRounds, boolean newCarriesRounds) {
+        return oldCarriesRounds || newCarriesRounds;
     }
 }

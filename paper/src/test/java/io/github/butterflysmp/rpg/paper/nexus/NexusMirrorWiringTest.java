@@ -69,19 +69,46 @@ class NexusMirrorWiringTest {
                 "NexusMirror.restoreStar(event.getPlayer(), adapters.keys());");
     }
 
-    /** Ruling E: the beat is the backstop; the star is put back at plugin disable. Ruling F: star on re-draws. */
+    /**
+     * Ruling E: the beat is the backstop; the star is put back at plugin disable. The star-off warning and the star
+     * toggle's redraw went with the off state (S9, 2026-12-06).
+     */
     @Test
-    void theBeatRedrawsAndWarnsDisableRestoresAndTheStarToggleRedraws() throws IOException {
+    void theBeatRedrawsAndDisableRestores() throws IOException {
         String enable = body("RpgPlugin.java", "public void onEnable() {");
         int bind = enable.indexOf("this.statsBar.bindBeat(player -> {");
         assertTrue(bind > 0, "the beat hook is bound in onEnable");
         String hook = enable.substring(bind, enable.indexOf("});", bind));
         assertTrue(hook.contains("NexusMirror.redraw(player, adapters.keys());"), hook);
-        assertTrue(hook.contains("quiverWarning.observe(player);"), hook);
+        assertTrue(!hook.contains("quiverWarning"), "S9: the star-off warning is gone from the beat");
         holds("hud/StatsBarSystem.java", "private void start(Player player) {", "beatHook.accept(player);");
         holds("RpgPlugin.java", "public void onDisable() {", "NexusMirror.restoreStar(online, adapters.keys());");
-        holds("menu/SettingsMenu.java", "private void setStar(boolean enabled) {",
-                "NexusMirror.redraw(viewer, adapters.keys());");
+    }
+
+    /**
+     * S10 (2026-12-06): a change to one of his slots reaches the mirror, so a different bow put into the selected slot
+     * (RR3's shape) is drawn at once, not at the next beat. The decision is {@code QuiverMirrorTest}'s
+     * {@code s10_aSlotChangeRedrawsWhenEitherSideCarriesRounds}; this pins the hook and what it hands over.
+     */
+    @Test
+    void s10_aSlotChangeReachesTheMirrorWithBothItems() throws IOException {
+        String sig = "public void onInventorySlotChange(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event) {";
+        String listener = body("listener/RpgListeners.java", sig);
+        int asks = listener.indexOf("NexusMirror.slotChangeRedraws(adapters.keys(),");
+        int air = listener.indexOf("if (now == null || now.getType().isAir()) return;");
+        assertTrue(asks > 0, "the slot-change handler asks the mirror");
+        // BEFORE the arrival path's air return: a bow taken OUT of a slot arrives as air, and must still be heard.
+        assertTrue(air > asks, "asked at " + asks + ", the air return at " + air);
+        // THE WHOLE CONDITION, so nothing (an air filter above all) can be added in front of the decision. Mutation MA9
+        // (2026-12-06) added `getNewItemStack() != null && !...isAir() &&` inside it and stayed green against the two
+        // needles above; this line is what reddens it. The case itself is QuiverMirrorTest's (true, false) row.
+        assertTrue(listener.contains("        if (io.github.butterflysmp.rpg.paper.nexus.NexusMirror.slotChangeRedraws(adapters.keys(),\n"
+                + "                event.getOldItemStack(), event.getNewItemStack())) {"), listener);
+        assertTrue(listener.contains("adapters.scheduler().onEntity(holder,"), "the write hops to his own tick");
+        assertTrue(listener.contains(".redrawForSlotChange(holder, adapters.keys(),"), listener);
+        String decide = body("nexus/NexusMirror.java", "public static boolean slotChangeRedraws(");
+        assertTrue(decide.contains("QuiverMirror.redrawsOnSlotChange(QuiverItems.loadedIn(before, keys).isPresent(),"), decide);
+        assertTrue(body("nexus/NexusMirror.java", "public static void redrawForSlotChange(").contains("redraw(player, keys);"));
     }
 
     /** Ruling 1: the selftest's restore is followed by a redraw, not preceded by one. */

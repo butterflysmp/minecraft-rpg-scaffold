@@ -172,10 +172,9 @@ public final class NexusSlotPickerMenu extends Menu {
 
         // CONVERGE ONLY IF THE ITEM IS ON. While it is off, converge would mint one -- which is the
         // silent re-enable the toggle exists to refuse. The stored slot still moves, so turning the
-        // toggle back on later puts the item where they asked for it.
-        boolean enabled = target == Target.STAR
-                ? profiles.starEnabled(viewer.getUniqueId())
-                : profiles.stoneEnabled(viewer.getUniqueId());
+        // toggle back on later puts the item where they asked for it. THE STAR IS ALWAYS ON (S9,
+        // 2026-12-06); only the Ability Stone still has a toggle.
+        boolean enabled = target == Target.STAR || profiles.stoneEnabled(viewer.getUniqueId());
         if (enabled) {
             if (target == Target.STAR) {
                 NexusSlots.converge(viewer, adapters.keys(), inventorySlot);

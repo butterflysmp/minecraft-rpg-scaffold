@@ -15,14 +15,14 @@ import org.bukkit.inventory.PlayerInventory;
  * <p><b>THE WEAPON'S STAMPED COUNT IS THE TRUTH</b> (the seat's ruling 1): {@code QuiverItems.loadedIn} of the item in
  * his MAIN hand, present only on a minted quiver weapon. Nothing reads a quiver from the slot.
  *
- * <p><b>The star's state needs no profile read here</b>: when the star is off its item is removed
- * ({@code NexusSlots.removeStars}), so finding no Nexus item IS "off", and there is nothing to draw.
+ * <p><b>No profile read here</b>: the Nexus is always on (S9, 2026-12-06), and finding no Nexus item means only that
+ * the join's converge (or the beat's heal) has not placed it yet, so there is nothing to draw.
  *
  * <p><b>Re-drawn</b> after a shot and a reload's begin and end ({@code Quivers}), on a held-item change and at join and
- * respawn ({@code RpgListeners}), when the star is turned on ({@code SettingsMenu}), after the selftest's restore
- * ({@code SelfTestRun}), and on every stats-bar beat (every 10 ticks, {@code StatsBarSystem}) as the backstop. At quit
- * and at the plugin's disable it is put back to the STAR ({@link #restoreStar}), so a mirror is never saved: no saved
- * inventory can ever hold arrows where the star was.
+ * respawn ({@code RpgListeners}), on any change to one of his inventory slots that moves a quiver weapon
+ * ({@link #slotChangeRedraws}, S10), after the selftest's restore ({@code SelfTestRun}), and on every stats-bar beat (every 10
+ * ticks, {@code StatsBarSystem}) as the backstop. At quit and at the plugin's disable it is put back to the STAR
+ * ({@link #restoreStar}), so a mirror is never saved: no saved inventory can ever hold arrows where the star was.
  */
 public final class NexusMirror {
 
@@ -37,8 +37,8 @@ public final class NexusMirror {
     public static void redraw(Player player, Keys keys, ItemStack held) {
         PlayerInventory inventory = player.getInventory();
         int at = nexusSlot(inventory, keys);
-        if (at < 0) return;   // the star is off (or not yet placed): nothing of ours to change
-        QuiverMirror.Shown shown = QuiverMirror.decide(true, QuiverItems.loadedIn(held, keys));
+        if (at < 0) return;   // not yet placed (before the join's converge): nothing of ours to change
+        QuiverMirror.Shown shown = QuiverMirror.decide(QuiverItems.loadedIn(held, keys));
         ItemStack current = inventory.getItem(at);
         if (shown instanceof QuiverMirror.Shown.Arrows arrows) {
             if (current.getType() == Material.ARROW && current.getAmount() == arrows.count()) return;
@@ -47,6 +47,39 @@ public final class NexusMirror {
             if (current.getType() == Material.NETHER_STAR) return;
             inventory.setItem(at, NexusItems.mint(keys));
         }
+    }
+
+    /**
+     * S10 (the seat's brief, 2026-12-06): <b>THE MIRROR NEVER SHOWS A BOW THAT IS NOT HELD.</b> Called from
+     * {@code RpgListeners.onInventorySlotChange} ({@code PlayerInventorySlotChangeEvent}) with the item that left one of
+     * his slots and the item that arrived. Before this, a different bow put into the slot he already had selected (RR3's
+     * shape) fired no {@code PlayerItemHeldEvent}, and the mirror kept the old bow's rounds until the next beat.
+     *
+     * <p><b>WHY THIS HOOK, READ (the 26.3 server jar):</b> {@code ServerPlayer$2.slotChanged} is the player's own container
+     * listener, called from {@code broadcastChanges} for each slot whose item changed, and it fires this event only when
+     * a listener is registered (offsets 30 to 37: {@code getRegisteredListeners().length}, {@code ifne}). <b>We already
+     * listen</b>: {@code RpgListeners.onInventorySlotChange} is the convert-on-arrival path. So this rides an event Paper
+     * already builds for every changed slot, with no new listener and no new per-tick pass. The beat could not carry it:
+     * it already redraws every 10 ticks, and the finding is the up-to-10-tick window before it.
+     *
+     * <p><b>The write hops a tick</b>, as the arrival path's does: the event fires inside the menu's
+     * {@code broadcastChanges}, so the inventory is written on his next scheduled tick ({@code RpgListeners}), not inside
+     * the broadcast. Our own redraw writes the Nexus item, which carries no round count, so the event it causes answers
+     * "no redraw" and the hook cannot feed itself. {@link #redrawForSlotChange} logs
+     * {@code MIRROR slotchange player=<name> shown=<star|arrows:n>} (the gate's witness, apart from the beat, which writes
+     * no line).
+     */
+    public static boolean slotChangeRedraws(Keys keys, ItemStack before, ItemStack after) {
+        return QuiverMirror.redrawsOnSlotChange(QuiverItems.loadedIn(before, keys).isPresent(),
+                QuiverItems.loadedIn(after, keys).isPresent());
+    }
+
+    /** {@link #slotChangeRedraws}'s write, on his own tick: redraw from his main hand, and say what it shows. */
+    public static void redrawForSlotChange(Player player, Keys keys, java.util.function.Consumer<String> log) {
+        redraw(player, keys);
+        QuiverMirror.Shown shown = QuiverMirror.decide(QuiverItems.loadedIn(player.getInventory().getItemInMainHand(), keys));
+        log.accept("MIRROR slotchange player=" + player.getName() + " shown="
+                + (shown instanceof QuiverMirror.Shown.Arrows arrows ? "arrows:" + arrows.count() : "star"));
     }
 
     /** Put the star back wherever the mirror is: at quit and at disable, so no saved inventory holds the mirror. */

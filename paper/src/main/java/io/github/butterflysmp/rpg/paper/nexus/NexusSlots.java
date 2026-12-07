@@ -85,17 +85,8 @@ public final class NexusSlots {
      * slots and the offhand are still out.
      */
     public static int lockedSlotOf(Player player, ProfileService profiles) {
-        // *** A SWITCHED-OFF STAR LOCKS NOTHING. THIS IS THE OTHER HALF OF THE TOGGLE. ***
-        //
-        // NexusLock refuses the locked slot WHETHER OR NOT IT HOLDS A STAR -- deliberately, so a
-        // star that has been lost cannot have its slot taken before the next join restores it. That
-        // is right while the feature is ON and exactly wrong while it is off: the player would be
-        // left a cell they can neither fill nor use, containing nothing, with no explanation.
-        //
-        // Gating HERE rather than at each of the lock's call sites, because this is the one place
-        // that already answers "which slot is protected" and a second copy of the condition is how
-        // the lock and the picker come to disagree.
-        if (!profiles.starEnabled(player.getUniqueId())) return NexusLock.NO_LOCKED_SLOT;
+        // THE NEXUS IS ALWAYS ON (S9, 2026-12-06), so the locked slot IS the chosen slot. Until then a
+        // switched-off star locked nothing, gated here; that gate went with the off state.
         return chosenSlotOf(player, profiles);
     }
 

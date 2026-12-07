@@ -4,7 +4,6 @@ import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.nexus.NexusSlots;
 import io.github.butterflysmp.rpg.paper.nexus.LockedItem;
 import io.github.butterflysmp.rpg.paper.profile.ProfileService;
-import io.github.butterflysmp.rpg.storage.PlayerProfile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -19,12 +18,17 @@ import java.util.function.Supplier;
 /**
  * The Nexus settings screen: <b>a hub of settings, not a picker.</b>
  *
- * <p>Two of them today -- which inventory slot the star lives in, and whether it exists at all:
+ * <p>Which inventory slot the star lives in; and the Ability Stone's slot and its switch:
  *
  * <pre>
  *   Nexus  ->  Settings  ->  Nexus Slot
- *              Settings  ->  (the toggle, in place)
+ *              Settings  ->  Ability Stone Slot, and its toggle in place
  * </pre>
+ *
+ * <p><b>THE STAR HAS NO SWITCH SINCE S9</b> (Ben, 2026-12-06: "2. Yes, there's no live server yet so it doesn't
+ * matter"). Its toggle, at slot 24, is gone and the cell is filler. The star is always on: a stored
+ * {@code starEnabled=false} is left in the file and read by nothing, and the join and respawn paths converge the star
+ * into its slot like anyone's.
  *
  * <p>It WAS the picker until slice 10. The thirty-six choosers moved to
  * {@link NexusSlotPickerMenu}; {@code SettingsMenuLayout}'s javadoc records why they were moved
@@ -41,12 +45,12 @@ import java.util.function.Supplier;
  * the two refusals applies. <b>"Try again in a moment" is correct for a load in flight and a lie
  * for one that already failed.</b>
  *
- * <h2>*** DISABLING REMOVES THE STAR AND TURNS THE LOCK OFF. BOTH HALVES. ***</h2>
+ * <h2>*** DISABLING THE STONE REMOVES IT AND TURNS ITS LOCK OFF. BOTH HALVES. ***</h2>
  *
  * {@code NexusLock} refuses the locked slot <b>whether or not it holds a star</b> -- its own
  * javadoc says so. So removing the item while leaving the slot locked hands the player a
  * <b>permanently unusable empty cell</b>, and they will report it as an inventory bug, correctly.
- * See {@link #setStar}.
+ * See {@link #setStone}. (It was the star's rule first, until S9 took the star's switch away.)
  */
 public final class SettingsMenu extends Menu {
 
@@ -102,10 +106,6 @@ public final class SettingsMenu extends Menu {
                     () -> new SettingsMenu(viewer, adapters, profiles, hub)).open());
             return;
         }
-        if (click.slot() == SettingsMenuLayout.TOGGLE_SETTING_SLOT) {
-            setStar(!starEnabled());
-            return;
-        }
         if (click.slot() == SettingsMenuLayout.STONE_SLOT_SETTING_SLOT) {
             adapters.scheduler().onEntity(viewer, () -> new NexusSlotPickerMenu(
                     viewer, adapters, profiles, NexusSlotPickerMenu.Target.STONE,
@@ -119,7 +119,7 @@ public final class SettingsMenu extends Menu {
     }
 
     /**
-     * The Ability Stone's toggle: {@link #setStar}'s shape and rules exactly (ruling 2: "the same way the
+     * The Ability Stone's toggle: the star's former toggle's shape and rules exactly (ruling 2: "the same way the
      * Nexus star is"). Enabling refuses an occupied slot and names it; disabling removes every stone and
      * frees the slot -- the profile write is what takes the lock off, and both happen together.
      */
@@ -161,79 +161,6 @@ public final class SettingsMenu extends Menu {
         render();
     }
 
-    /** Is the star on? An unavailable profile reads as ON, which is the shipped default. */
-    private boolean starEnabled() {
-        return profiles.profile(viewer.getUniqueId())
-                .map(PlayerProfile::starEnabled)
-                .orElse(true);
-    }
-
-    /**
-     * Switch the star on or off.
-     *
-     * <h2>*** OFF IS TWO WRITES AND ON IS A REFUSAL, AND NEITHER IS SYMMETRIC WITH THE OTHER ***</h2>
-     *
-     * <b>DISABLING removes the star AND clears the lock.</b> Both halves, because
-     * {@code NexusLock} refuses the locked slot <b>whether or not it holds a star</b>: leaving the
-     * slot locked over an empty cell gives the player a cell they can neither fill nor use, with
-     * nothing on screen to explain it. <b>The lock going off is not tidying -- it is the other half
-     * of the same setting.</b>
-     *
-     * <p><b>ENABLING refuses if the target slot is occupied</b>, naming it. That arm is LIVE for
-     * us, unlike the predecessor's "reserved" branch: the slot is a stored preference that may
-     * have been filled by anything since. <b>The alternative is displacing an item the player did
-     * not ask us to move</b>, at a moment they were pressing a button about something else.
-     *
-     * <p>{@code converge} would happily displace the occupant -- that is right on JOIN, where the
-     * player is not watching and the star must exist. It is wrong here.
-     */
-    private void setStar(boolean enabled) {
-        int slot = NexusSlots.chosenSlotOf(viewer, profiles);
-        if (slot == io.github.butterflysmp.rpg.paper.nexus.NexusLock.NO_LOCKED_SLOT) {
-            viewer.sendMessage(
-                    profiles.availability(viewer.getUniqueId()) == ProfileService.Availability.UNREADABLE
-                            ? Component.text(ProfileService.UNREADABLE_PROFILE, NamedTextColor.RED)
-                            : Component.text(ProfileService.STILL_LOADING, NamedTextColor.GRAY));
-            return;
-        }
-
-        if (enabled) {
-            // READ THE OCCUPANT BEFORE WRITING ANYTHING. While the star is off the lock is off too,
-            // so this cell is an ordinary one and may hold anything.
-            ItemStack occupant = viewer.getInventory().getItem(slot);
-            if (!MenuSafety.isEmpty(occupant)) {
-                viewer.sendMessage(Component.text(
-                        NexusSlotPickerLayout.slotName(slot)
-                                + " is occupied. Clear it or use the slot picker first.",
-                        NamedTextColor.RED));
-                return;
-            }
-        }
-
-        if (!profiles.setStarEnabled(viewer.getUniqueId(), enabled)) {
-            viewer.sendMessage(Component.text(ProfileService.STILL_LOADING, NamedTextColor.GRAY));
-            return;
-        }
-
-        if (enabled) {
-            // The profile is written first, so converge and the lock read the new value -- the same
-            // write-then-place ordering the picker uses.
-            NexusSlots.converge(viewer, adapters.keys(), slot);
-            // THE MIRROR (2026-11-22): the star back on, drawn from the held weapon at once.
-            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(viewer, adapters.keys());
-            viewer.sendMessage(Component.text(
-                    "The Nexus is back, in " + NexusSlotPickerLayout.slotName(slot) + ".",
-                    NamedTextColor.AQUA));
-        } else {
-            NexusSlots.removeStars(viewer, adapters.keys());
-            viewer.sendMessage(Component.text(
-                    "The Nexus is off. " + NexusSlotPickerLayout.slotName(slot)
-                            + " is yours to use; open this menu again with /menu.",
-                    NamedTextColor.AQUA));
-        }
-        render();
-    }
-
     @Override
     protected void onClose(InventoryCloseEvent.Reason reason) {
         // Nothing to return: inputSlots() is empty, so the player never had anything in here.
@@ -258,23 +185,6 @@ public final class SettingsMenu extends Menu {
                 List.of(MenuIcons.line("Currently: " + where, NamedTextColor.DARK_GRAY),
                         MenuIcons.line("Click to choose a different cell.",
                                 NamedTextColor.DARK_GRAY))));
-
-        boolean enabled = starEnabled();
-        // LIME for on, GRAY for off -- the grindstone's palette rule: GRAY is a state that resolves
-        // only if you ACT, which is exactly what a switched-off star is. Not RED: nothing is wrong.
-        getInventory().setItem(SettingsMenuLayout.TOGGLE_SETTING_SLOT, MenuIcons.icon(
-                enabled ? Material.LIME_DYE : Material.GRAY_DYE,
-                MenuIcons.line(enabled ? "Nexus Star: ON" : "Nexus Star: OFF",
-                        enabled ? NamedTextColor.GREEN : NamedTextColor.GRAY),
-                enabled
-                        ? List.of(MenuIcons.line("Click to remove it and free the slot.",
-                                NamedTextColor.DARK_GRAY))
-                        // BOTH FACTS, the same requirement the hub's locked stations carry: what
-                        // clicking does, AND that the menu is still reachable without the item.
-                        : List.of(MenuIcons.line("Click to put it back in " + where + ".",
-                                        NamedTextColor.DARK_GRAY),
-                                MenuIcons.line("/menu opens this hub either way.",
-                                        NamedTextColor.DARK_GRAY))));
 
         // THE ABILITY STONE'S ROW, directly below the star's (PLAN-build-system.md 2.5). Same two cells,
         // same wording shape, so the pair reads as one table.

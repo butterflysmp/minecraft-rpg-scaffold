@@ -42,14 +42,14 @@ class NexusHealWiringTest {
         assertTrue(at > 0, "healIfMissing is not found");
         String body = healing.substring(at, healing.indexOf("\n    }\n", at));
         assertTrue(body.contains("boolean loaded = profile.isPresent();"), "loaded is the profile being present");
-        assertTrue(body.contains("profile.map(PlayerProfile::starEnabled).orElse(false);"), "absent never reads as on here");
         assertFalse(body.contains(".orElse(true)"), "THE SEAT'S ERROR: an absent profile read as on, before the load");
-        assertTrue(body.contains("if (!NexusHeal.heals(loaded, starOn, found, !player.isDead())) return;"), body);
+        // S9 (2026-12-06): no star-on term; the Nexus is always on.
+        assertTrue(body.contains("if (!NexusHeal.heals(loaded, found, !player.isDead())) return;"), body);
+        assertFalse(body.contains("starEnabled"), "S9: the heal reads no star setting");
         assertTrue(body.contains("profile.map(PlayerProfile::nexusSlot).orElse(NexusLock.DEFAULT_LOCKED_SLOT);"), body);
         assertTrue(body.contains("NexusSlots.converge(player, keys, slot);"), body);
 
         String join = source("listener/RpgListeners.java");
-        assertTrue(join.contains("if (profile.map(PlayerProfile::starEnabled).orElse(true)) {"), "CONTROL: the join path's guard");
         assertTrue(join.contains("profile.map(PlayerProfile::nexusSlot).orElse(NexusLock.DEFAULT_LOCKED_SLOT));"),
                 "CONTROL: the join path's slot");
     }

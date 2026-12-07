@@ -557,13 +557,17 @@ class ProfileServiceTest {
                 "clamped at the top, never wrapped");
     }
 
-    // ------------------------------------------------------------ the Nexus star toggle (slice 10)
+    // ------------------------------------------------------------ the Nexus star FIELD (slice 10; S9)
+    //
+    // S9 (2026-12-06): the Nexus is always on. The toggle is gone from Settings and ProfileService no longer has a
+    // starEnabled reader: the field is LEFT IN THE FILE AND IGNORED. These rows hold the file half that remains (the
+    // field still round-trips, so an old file loses nothing); the unknown-reads-on row went with the reader it held.
 
     @Test
     void anUNTOUCHEDToggleReadsENABLED_whichEveryExistingProfileIs() {
         service.onJoin(player);
 
-        assertTrue(service.starEnabled(player), "a fresh profile has the star ON");
+        assertTrue(service.profile(player).orElseThrow().starEnabled(), "a fresh profile's FILE says ON");
         assertNull(service.profile(player).orElseThrow().starEnabledOrNull(),
                 "and it is NULL rather than TRUE -- the key is absent, which is what keeps a new "
                         + "file the same shape as every existing one");
@@ -599,27 +603,12 @@ class ProfileServiceTest {
         service.setStarEnabled(player, false);
         service.onQuit(player);
         service.onJoin(player);
-        assertFalse(service.starEnabled(player), "a deliberate OFF survives a rejoin");
+        assertFalse(service.profile(player).orElseThrow().starEnabled(), "a stored OFF survives a rejoin, in the file");
 
         service.setStarEnabled(player, true);
         service.onQuit(player);
         service.onJoin(player);
-        assertTrue(service.starEnabled(player), "and so does switching it back ON");
-    }
-
-    @Test
-    void anUNAVAILABLEProfileReadsENABLED_theDirectionThatCannotSTRIPAStar() {
-        // *** THE DEFAULT LEANS ON PURPOSE AND THE TWO ERRORS ARE NOT SYMMETRIC. ***
-        // Reading unknown as OFF would strip the star from every player whose profile failed to
-        // load -- silently, on the join path, where nobody is watching, and indistinguishable from
-        // the feature being broken. The mirror risk is self-correcting: someone who HAS turned it
-        // off sees it briefly return and it goes again on the next good read.
-        repo.pendingLoad = new CompletableFuture<>();
-        service.onJoin(player);
-        assertTrue(service.starEnabled(player), "still loading reads ENABLED");
-
-        assertTrue(service.starEnabled(UUID.randomUUID()), "and so does never tracked");
-        // Mutation MUTSTAR-UNKNOWNOFF: orElse(false) -> kill set RECORDED in the PR body.
+        assertTrue(service.profile(player).orElseThrow().starEnabled(), "and so does ON");
     }
 
     @Test

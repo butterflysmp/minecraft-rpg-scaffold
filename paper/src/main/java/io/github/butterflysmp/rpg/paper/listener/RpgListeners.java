@@ -394,6 +394,17 @@ public final class RpgListeners implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventorySlotChange(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event) {
+        // S10 (2026-12-06): THE MIRROR NEVER SHOWS A BOW THAT IS NOT HELD. A held ITEM can change with no held-SLOT
+        // change (a different bow put into the selected slot: GATE-ranger-rework's READ (b)), which onHeldItemChange
+        // never hears. FIRST, before the air return below: a bow taken OUT of a slot arrives here as air, and must still
+        // turn the mirror back to the star. The decision is NexusMirror.slotChangeRedraws's javadoc; the write hops to his
+        // next tick, as convertArrival's does below, because this fires inside the menu's broadcast.
+        if (io.github.butterflysmp.rpg.paper.nexus.NexusMirror.slotChangeRedraws(adapters.keys(),
+                event.getOldItemStack(), event.getNewItemStack())) {
+            Player holder = event.getPlayer();
+            adapters.scheduler().onEntity(holder, () -> io.github.butterflysmp.rpg.paper.nexus.NexusMirror
+                    .redrawForSlotChange(holder, adapters.keys(), line -> plugin.getLogger().info(line)));
+        }
         ItemStack now = event.getNewItemStack();
         if (now == null || now.getType().isAir()) return;
         // THE CATALOGUE (K3): the ONE place a discovery is decided. A minted item reaching any slot of his own inventory
@@ -1058,17 +1069,13 @@ public final class RpgListeners implements Listener {
         profiles.whenSettled(joined.getUniqueId(), profile -> adapters.scheduler().onEntity(joined, () -> {
             // The load can settle after they have left -- a fast join/quit, or a slow disk.
             if (!joined.isOnline()) return;
-            // *** A SWITCHED-OFF STAR MUST NOT BE RE-MINTED. *** converge MINTS when it finds none,
-            // so without this guard the toggle would last exactly until the player's next join and
-            // read as the setting not sticking. ABSENT PROFILE READS AS ON -- the shipped default,
-            // and the direction that cannot strip a star from someone whose disk read failed.
-            //
-            // An if-block rather than the early return this was, because the Ability Stone converges
-            // after it and a switched-off star must not also skip the stone.
-            if (profile.map(PlayerProfile::starEnabled).orElse(true)) {
-                NexusSlots.converge(joined, adapters.keys(),
-                        profile.map(PlayerProfile::nexusSlot).orElse(NexusLock.DEFAULT_LOCKED_SLOT));
-            }
+            // THE NEXUS IS ALWAYS ON (S9, Ben, 2026-12-06: "2. Yes, there's no live server yet so it doesn't
+            // matter"). Until then a switched-off star was guarded here so converge would not re-mint it. There is
+            // no off state now: a stored starEnabled=false is left in his file and read by nothing, so his star is
+            // converged into its slot like anyone's, and whatever he kept there while it was off goes to his
+            // storage through MenuSafety.give, or drops at his feet with a chat line if his storage is full.
+            NexusSlots.converge(joined, adapters.keys(),
+                    profile.map(PlayerProfile::nexusSlot).orElse(NexusLock.DEFAULT_LOCKED_SLOT));
             convergeStone(joined, profile);
             // THE MIRROR (2026-11-22): drawn from the held weapon once the star is in place.
             io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(joined, adapters.keys());
@@ -3171,13 +3178,9 @@ public final class RpgListeners implements Listener {
         // lockedSlotOf answers synchronously. Its NO_LOCKED_SLOT fallback would only be reached by
         // someone respawning before their join load finished, where converge's own default is the
         // same answer whenSettled would have given.
-        // THE SAME SWITCHED-OFF GUARD AS onJoin, AND IT IS NEEDED SEPARATELY. Respawn is the other
-        // path that mints, so guarding only the join would leave the star coming back on death --
-        // which is a stranger bug report than it not sticking across a session.
-        if (profiles.starEnabled(event.getPlayer().getUniqueId())) {
-            NexusSlots.converge(event.getPlayer(), adapters.keys(),
-                    NexusSlots.lockedSlotOf(event.getPlayer(), profiles));
-        }
+        // No switched-off guard since S9 (2026-12-06): the Nexus is always on, as on join.
+        NexusSlots.converge(event.getPlayer(), adapters.keys(),
+                NexusSlots.lockedSlotOf(event.getPlayer(), profiles));
         // The stone second, for onJoin's reasons; the profile is already in memory, as above.
         convergeStone(event.getPlayer(), profiles.profile(event.getPlayer().getUniqueId()));
         // THE MIRROR (2026-11-22): after a death and respawn, drawn from the held weapon.

@@ -132,6 +132,7 @@ final class SelfTestDrivers {
                 yield Optional.empty();
             }
             case PROBE_ITEMS -> probeItems(p, a);
+            case STAR_FIELD -> starField(p, a.trim());
             case PROBE_NEXUS -> {
                 var inv = p.getInventory();
                 String line = "NEXUS none";
@@ -1601,6 +1602,7 @@ final class SelfTestDrivers {
         if (material == null) return Optional.of("unknown material " + arg);
         int count = 0;
         int gear = 0;
+        int nexus = 0;
         List<String> slots = new ArrayList<>();
         ItemStack[] contents = p.getInventory().getStorageContents();
         for (int i = 0; i < contents.length; i++) {
@@ -1608,10 +1610,34 @@ final class SelfTestDrivers {
             if (item == null || item.getType() != material || item.getAmount() <= 0) continue;
             count += item.getAmount();
             if (io.github.butterflysmp.rpg.paper.menu.CraftMatrixScreen.isGear(item, keys)) gear += item.getAmount();
+            if (io.github.butterflysmp.rpg.paper.nexus.NexusItems.isNexus(item, keys)) nexus += item.getAmount();
             slots.add(i + ":" + item.getAmount());
         }
-        run.log("ITEMS material=" + material.name().toLowerCase(java.util.Locale.ROOT) + " count=" + count
-                + " gear=" + gear + " slots=" + slots);
+        // S12: nexus= is APPENDED, after every field a frozen gate binds (Scenario.PROBE_ITEMS's javadoc).
+        run.log(SelfTestStaging.itemsLine(material.name().toLowerCase(java.util.Locale.ROOT), count, gear, slots, nexus));
+        return Optional.empty();
+    }
+
+    /** STAR_FIELD's remembered value: what {@code off} found, for {@code restore}. Null until {@code off} runs. */
+    private String starFieldBefore;
+
+    /** STAR_FIELD (S9): stage the stored star field (Scenario's javadoc). */
+    private Optional<String> starField(Player p, String arg) {
+        java.util.UUID id = p.getUniqueId();
+        Optional<PlayerProfile> profile = run.profiles().profile(id);
+        if (profile.isEmpty()) return Optional.of("star_field needs his profile loaded");
+        Boolean stored = profile.get().starEnabledOrNull();
+        String now = stored == null ? "absent" : stored.toString();
+        boolean write;
+        if (arg.equals("off")) {
+            starFieldBefore = now;
+            write = false;
+        } else {
+            if (starFieldBefore == null) return Optional.of("star_field restore before any star_field off");
+            write = !starFieldBefore.equals("false");
+        }
+        boolean ok = run.profiles().setStarEnabled(id, write);
+        run.log("STARFIELD set=" + arg + " before=" + now + " wrote=" + write + " ok=" + ok);
         return Optional.empty();
     }
 
