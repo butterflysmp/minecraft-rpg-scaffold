@@ -309,3 +309,95 @@ predicts. (The boot of `116af12a` wrote one at his join and six in his play.)
 
 **Status line, appended 2026-12-07: RUN on `631151b6`; R0 as predicted; SL6R and SL10 as predicted, every clause; for the
 seat to rule. No merge.**
+
+## NOTES AFTER THE MERGE OF #467 TO #478, 2026-12-07 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE READINGS (2026-12-07)
+
+1. **GATE-slingshot-R2: R0 PASS; SL6R PASS, every clause; SL10 PASS, every clause.** SL6 of GATE-slingshot-R is CLOSED
+   by SL6R.
+2. The one WARN ("BaronVonYeetus moved too quickly!") is vanilla's own, at his login, not ours: recorded, binds
+   nothing. If it recurs at joins, a later notes PR says so with what precedes it.
+3. `MIRROR slotchange` outside the trace: 0. The finding is closed.
+4. The restore's health line `wrote=none` (it only ever raises health): accepted as designed; recorded.
+5. **The stack's three gates stand as:** GATE-slingshot (R0 FAILED at R0h, superseded); GATE-slingshot-R (SL6 FAILED,
+   the rest PASS, SH1 by note); GATE-slingshot-R2 (PASS). **The stack: PASS.**
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-07:** Ben, in his own words, "good to merge"; the seat's merge approval of #467 to #478 (#475
+last), bottom-up, by `.claude/skills/merge-procedure`.
+
+- **Every ORIGINAL tip was recorded before the first squash** and read EQUAL on the wire, with every PR's GitHub base:
+  master for #467; the PR below for every other (#476 on #474's branch, #477 on #476's, #478 on #477's, #475 on #478's);
+  each tip an ancestor of the next. `delete_branch_on_merge` is `false`.
+- **The subject check's control ran first, inside the repo:** every STOP case printed `STOP` (empty, `(#N)` only, the
+  drive path, the #400, #450, #430 and `(Not Run)` NOT RUN shapes, and the out-of-repo title call); `/party …` and
+  `cannot run` passed. Every title, read back from the remote, passed except #475's (`… NOT RUN …`), which was squashed
+  under the seat's own subject, which passed.
+- **Each rebase was `--onto origin/master` from the ORIGINAL tip of the PR below it**, by script, and lease-pushed on
+  the PR's own original tip; the wire read before and after. Each read 1 and 1 commits (7 and 7 for #475), patch ids
+  EQUAL and tree EQUAL; any other reading would have stopped the script.
+- **Each squash was taken with `--match-head-commit`** after both CI runs on that exact head completed success, and the
+  PR's checks, bound to that head, read `build COMPLETED SUCCESS` twice. Each squash's tree read EQUAL to the head's.
+- **Each next PR was retargeted to master BEFORE its base was deleted**, and read back `OPEN base=master`.
+- **Each `check-absorbed` verdict was written to a file and read WHOLE before the delete**, which ran as its own
+  command, licensed only by that file's `control: PASS` and `ABSORBED at` lines; the wire read 1 ref before and 0 after.
+- **Every body was written by the Write tool and read back before its squash.**
+
+| PR | squash | subject as read back | head squashed | its original tip | commits, patch ids, tree | CI on the head squashed (push, pull_request) |
+|---|---|---|---|---|---|---|
+| #467 | `68d826dd` | GATE-ranger-rework: notes after the merge, the rulings, READ (a) to (c), the merge record, open, owed (#467) | `30c28da2` (not rebased) | `30c28da2` | tree `29614107` | 47574407870, 47574415256 |
+| #468 | `ece3c9ca` | Slingshot stack 1: the Nexus always on (S9); the mirror never shows a bow not held (S10); probe_items names the Nexus slot (S12) (#468) | `1fc41f27` | `8df1d02a` | 1 and 1, EQUAL, `fcb20688` | 47767240008, 47767248539 |
+| #469 | `9ff11e6f` | Slingshot stack 2: the recipe-clash check, committed (F18) (#469) | `285b24d7` | `f00b41c3` | 1 and 1, EQUAL, `b6ba5189` | 47767510439, 47767519059 |
+| #470 | `e5a530c0` | Slingshot stack 3: the slingshot type, the ammo registry, the pick (S1, S2, S3); no behaviour yet (#470) | `d95d6bf9` | `000df0b4` | 1 and 1, EQUAL, `29522fbf` | 47767821569, 47767829012 |
+| #471 | `45c95c5a` | Slingshot stack 4: the release and the shot (S4, S5); the Slingshot, its recipe (S7) and its pack model (#471) | `47087f48` | `81a52cb0` | 1 and 1, EQUAL, `1929d2f2` | 47768174505, 47768183571 |
+| #472 | `ec057259` | Slingshot stack 5: the ammunition's effects (S6): the egg hatches, the dye dyes a sheep and deals nothing (#472) | `7e896bed` | `7db01668` | 1 and 1, EQUAL, `a7c8e7a8` | 47768498687, 47768506594 |
+| #473 | `e04671ec` | Slingshot stack 6: the reads; S8 (the ammo tooltip) STOPPED, with its options (#473) | `57d7e97e` | `642e4028` | 1 and 1, EQUAL, `1bf9d490` | 47768794426, 47768800128 |
+| #474 | `23f85c3b` | Slingshot stack 7: a dev 2-second bow (S11); the PLAYTEST lines (#474) | `91d37041` | `9118165c` | 1 and 1, EQUAL, `2c958b28` | 47769143639, 47769152490 |
+| #476 | `cadfe00f` | Slingshot stack 7b: the player's own grid shows no result for a recipe of ours that must be minted (#476) | `e572f0cb` | `9d66e7b2` | 1 and 1, EQUAL, `e845c72f` | 47769442156, 47769451252 |
+| #477 | `736abf19` | Slingshot stack 7c: the Slingshot fires only a plain item; the mirror's slot-change line under the trace (#477) | `47992666` | `2f601f7a` | 1 and 1, EQUAL, `31c0f35e` | 47769784976, 47769789995 |
+| #478 | `a3b961bf` | Slingshot stack 7d: the Slingshot's tooltip reads "Attack Speed: 0.6", its wind-up in seconds (#478) | `910757c8` | `f9bb66ab` | 1 and 1, EQUAL, `8fceb920` | 47770119386, 47770125643 |
+| #475 | `27157aaa` | GATE-slingshot: three boots; R0 failed on the 2x2 recipe, SL6 failed on a keyed nugget, both fixed; R2 PASS (#475) | `12584ba3` | `214912c6` | 7 and 7, EQUAL, `3d266811` | 47770464162, 47770478747 |
+
+**Each `check-absorbed`:** `control: PASS -- known-present tree found at <squash>; the search is not blind` and
+`ABSORBED at <squash>`, for all twelve. **No CI run died; no re-run was taken.**
+
+**Master's head `27157aaaceaa10a6c1798d6f4c3ba7ac791fa494`, tree `3d266811e836e1868458dfb4fc17b80ed1b59024`: EQUAL to
+the tree the seat named.** `git ls-remote --heads origin` read `refs/heads/master` alone after.
+
+**No STOP in this merge.** One thing that did not go as written and stopped nothing: the first pass that recorded the
+tips called `jq`, which is not on this machine; it printed nothing usable and changed nothing (every call in it was a
+read), and the pass was redone with `gh --jq` before any step that acted.
+
+### OPEN FOR BEN, ONE LIST
+
+- **The Slingshot's placeholders** (`slingshot.yml`): base damage `6`; element `kinetic`; knockback `0.1`; gravity
+  `0.05` and drag `0.99`, the Bow's; the no-ammo wording ("You have nothing to shoot -- carry a nugget, an egg, a
+  snowball, flint or an amethyst shard."); the stick base and its placeholder model, which he will skin.
+- **"Attack Speed" means two things:** seconds of wind-up on the Slingshot (`0.6`), and attacks per second on a ranged
+  weapon (the vanilla attack-speed attribute on a melee one).
+- **The Slingshot is table-only** (#476: the player's own grid shows no result for it); reversible by a 3-wide recipe.
+- **The dev 2-second bow** (`dev_long_bow`) is to be removed on his word.
+- **A minted stick weapon burns as furnace fuel** (and `unbreaking` rolls on one and grants nothing).
+- **The items already open in GATE-ranger-rework's notes:** that file's section `### OPEN FOR BEN, ONE LIST`.
+
+### NEXT, WITH BEN'S WORDS EXACTLY
+
+- **The ammunition's tooltip on the items themselves:** *"They should be listed on the actual items used for ammo."*
+  The display-only route (the seat's route (ii)); S8's options are in `docs/accounts/slingshot-reads.md`.
+- **Expanded Quiver for bows only, and a magazine enchant.**
+- **More ammunition types:** *"I'll have more ammo types later"*.
+
+### OWED TOOLING
+
+- **A probe of the player's own grid's result slot** (CR1 of GATE-slingshot-R stayed UNREAD for want of it).
+- **`probe_items` reading the off hand** (SL10 read it by copying the off hand to hotbar slot 4).
+- **A real-hands row that binds each release line by the rule and LOGS the count** (SH1's lesson).
+- **`egg.yml`'s stale comment**, which still calls the blue and brown eggs "OPEN FOR BEN"; Ben ruled them not ammunition.
+- **The list already owed:** GATE-ranger-rework's notes, section `### OWED TOOLING`.
+
+### STANDING, BEN'S WORDS
+
+*"Assume any command I run is."* (intentional). A command Ben types is intentional: report what it changed if a reading
+depends on it; never offer to revert it, and never revert it.
