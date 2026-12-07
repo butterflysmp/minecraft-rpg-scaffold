@@ -545,3 +545,28 @@ after `SELFTEST RUN FINISHED` (his play). The finding stands for the next stack;
     separate the two.
 
 **Status line, appended 2026-12-06: RUN on `116af12a`; R0 as predicted; 11 rows as predicted, SL6 and SH1 DIFFER (above); for the seat to rule. No merge.**
+
+## THE SEAT'S RULING ON THESE READINGS, 2026-12-06 (appended; nothing above is edited)
+
+- **R0: PASS.** **SL1 to SL5, SL7, SL8, SL9, NX1, MR1, CR2: PASS**, every clause. The ask: Ben's "Yes". The REPORTED
+  values stand as given above.
+- **SL6: FAILED, A BEHAVIOUR FAILURE.** An item of ours on an ammunition material (the `crit_chance_boost_TEMP` dev item,
+  a GOLD_NUGGET) was fired and consumed. The seat's fork ruling F16 was "ammunition by material AND carrying none of our
+  keys"; the build excluded gear and the Nexus item only (`CraftMatrixScreen.neverAnIngredient`), and the seat accepted
+  that diff (the seat's error, in its own words). **Fixed by #477** (`slingshot/g3-plain-ammo`: the Slingshot fires only
+  an item that carries no key of ours, at the pick and at the spend). **Re-run as SL6R in `GATE-slingshot-R2.md`.**
+- **SH1: A WRONG PREDICTION; THE GAME WAS RIGHT. CLOSED BY THIS NOTE, NO RE-RUN** (`gate-rows.md`, a failed clause).
+  - Predicted: EXACTLY ONE `SLINGRELEASE`. Read: six (above). The clause bound Ben's hands, not the rule.
+  - **The source that shows the game right, EXECUTED:** `SlingshotReleaseTest.belowTheWindUpNothingFires_withOrWithoutAmmunition`
+    (11 ticks against a wind-up of 12, and 0: `BELOW_WIND`, with ammunition or without) and
+    `SlingshotReleaseTest.atOrAboveTheWindUpItFiresThePickedAmmunition` (12 and 63 against 12: a `Shot` of the picked
+    ammunition). **The six lines read as that function says:** `ticks=23`, `24`, `13` (each at or above 12) are
+    `result=shot`, and `9`, `5`, `4` (each below 12) are `result=below_wind`; **three shots, three nuggets** (`before=3
+    after=2`, `2 → 1`, `1 → 0`).
+  - A future real-hands row binds each release line by the rule and LOGS the count.
+- **The 16 `MIRROR slotchange` lines:** the finding stands; **fixed by #477** (written under `/rpg mobtrace` only). MR1 read
+  its three lines under this scenario's `trace: on`, so no reading above moves.
+
+**Status line, appended 2026-12-06: SL6 FAILED (behaviour), re-run as SL6R in `GATE-slingshot-R2.md`; every other row
+PASS (SH1 closed by the note above as a wrong prediction). `GATE-slingshot-R` stays as history; its scenario stays in the
+index.**
