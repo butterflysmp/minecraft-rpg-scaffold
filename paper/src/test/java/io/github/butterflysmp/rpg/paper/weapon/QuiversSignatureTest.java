@@ -652,7 +652,9 @@ class QuiversSignatureTest {
                 .toList();
 
         assertEquals(
-                List.of("beginReload", "resolveForShot", "settleMaturedReload", "spendRoundOnShot",
+                // 2026-12-07 (the seat's Q8): + settlePlayerQuiver, THE ONE READ of a bow's rounds (the PLAYER'S quiver). It
+                // COMMITS -- it settles a matured reload -- and its verb says so.
+                List.of("beginReload", "resolveForShot", "settleMaturedReload", "settlePlayerQuiver", "spendRoundOnShot",
                         "spendRounds", "stateOf", "tryReloadHeldWeapon"),
                 publicMethods,
                 "Quivers' public surface changed. Every member but stateOf commits, so a new one "

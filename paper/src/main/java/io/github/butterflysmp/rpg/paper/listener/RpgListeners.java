@@ -419,13 +419,13 @@ public final class RpgListeners implements Listener {
         // never hears. FIRST, before the air return below: a bow taken OUT of a slot arrives here as air, and must still
         // turn the mirror back to the star. The decision is NexusMirror.slotChangeRedraws's javadoc; the write hops to his
         // next tick, as convertArrival's does below, because this fires inside the menu's broadcast.
-        if (io.github.butterflysmp.rpg.paper.nexus.NexusMirror.slotChangeRedraws(adapters.keys(),
+        if (io.github.butterflysmp.rpg.paper.nexus.NexusMirror.slotChangeRedraws(adapters,
                 event.getOldItemStack(), event.getNewItemStack())) {
             Player holder = event.getPlayer();
             // The MIRROR slotchange line is written UNDER THE TRACE ONLY (the seat's A4, 2026-12-06): every shot and reload
             // of a quiver weapon re-stamps it, so unconditionally it wrote a line per shot in normal play.
             adapters.scheduler().onEntity(holder, () -> io.github.butterflysmp.rpg.paper.nexus.NexusMirror
-                    .redrawForSlotChange(holder, adapters.keys(),
+                    .redrawForSlotChange(holder, adapters,
                             line -> { if (adapters.mobTrace().getAsBoolean()) plugin.getLogger().info(line); }));
         }
         ItemStack now = event.getNewItemStack();
@@ -1103,7 +1103,7 @@ public final class RpgListeners implements Listener {
                     profile.map(PlayerProfile::nexusSlot).orElse(NexusLock.DEFAULT_LOCKED_SLOT));
             convergeStone(joined, profile);
             // THE MIRROR (2026-11-22): drawn from the held weapon once the star is in place.
-            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(joined, adapters.keys());
+            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(joined, adapters);
         }));
     }
 
@@ -2064,7 +2064,7 @@ public final class RpgListeners implements Listener {
         // THE MIRROR'S LAST ARROW (the seat's follow-up 2): a shot that took it leaves no Nexus item; put back first.
         if (nexus) io.github.butterflysmp.rpg.paper.weapon.VanillaShots.restoreTakenNexus(player,
                 io.github.butterflysmp.rpg.core.weapon.VanillaShot.Consumable.MIRROR, adapters.keys(), profiles, adapters.log());
-        if (nexus) io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters.keys());
+        if (nexus) io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
     }
 
     /**
@@ -3033,7 +3033,7 @@ public final class RpgListeners implements Listener {
                 weapons, adapters, Bukkit.getCurrentTick());
         // THE MIRROR (2026-11-22): the event fires BEFORE the slot switches, so it is drawn from the item ABOUT to be
         // held -- the new slot's -- not from getItemInMainHand(), which is still the old one here.
-        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(event.getPlayer(), adapters.keys(),
+        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(event.getPlayer(), adapters,
                 inventory.getItem(event.getNewSlot()));
     }
 
@@ -3098,6 +3098,8 @@ public final class RpgListeners implements Listener {
         WitherPotion.forgetAndStrip(adapters.wither(), event.getPlayer());   // their wither, and its potion
         // S5 (2026-11-28): his souls into his cached profile BEFORE the pool is cleared and the profile saved below.
         healthSystem.souls().ifPresent(s -> s.onQuit(playerId));
+        // Q6 (2026-12-07): HIS QUIVER into his cached profile, a running reload settled IN FULL, BEFORE the profile saves below.
+        adapters.quivers().onQuit(playerId, event.getPlayer().getName());
         // M6 (2026-12-05): the profile's save captures his LIVE MANA from the pool, so the pool is cleared AFTER it. Cleared
         // first, his pool reads FULL (an absent entry is full) and every quit would save full mana.
         profiles.onQuit(playerId);
@@ -3237,7 +3239,7 @@ public final class RpgListeners implements Listener {
         // The stone second, for onJoin's reasons; the profile is already in memory, as above.
         convergeStone(event.getPlayer(), profiles.profile(event.getPlayer().getUniqueId()));
         // THE MIRROR (2026-11-22): after a death and respawn, drawn from the held weapon.
-        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(event.getPlayer(), adapters.keys());
+        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(event.getPlayer(), adapters);
     }
 
     // --- Freeze's attack-suppression. Each handler is a thin gate: if the attacking mob is

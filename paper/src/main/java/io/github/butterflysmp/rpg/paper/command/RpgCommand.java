@@ -1402,8 +1402,14 @@ public final class RpgCommand {
 
         String outcome = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasQuiver)
-                .map(weapon -> String.format("%d -> %d rounds once packed",
+                .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all"
+                // Q4: a bow's is HIS quiver, BASE 24 through the same resolver, with the boost's arrows added to his flat stat.
+                .map(weapon -> weapon.roundStore().players()
+                        ? String.format("%d -> %d arrows in your quiver", adapters.quivers().capacity(player.getUniqueId()),
+                                io.github.butterflysmp.rpg.core.weapon.PlayerQuiver.capacity(
+                                        adapters.stats().quiverSizeBonusValue(player.getUniqueId()) + amount,
+                                        adapters.stats().quiverSizePercentValue(player.getUniqueId())))
+                        : String.format("%d -> %d rounds once packed",
                         weapon.quiverSize(),
                         QuiverSize.resolve(weapon.quiverSize(),
                                 adapters.stats().quiverSizeBonusValue(player.getUniqueId()) + amount,
@@ -1431,15 +1437,31 @@ public final class RpgCommand {
         }
         Optional<WeaponDefinition> weapon = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasQuiver);
+                .filter(WeaponDefinition::hasReload);   // Q3 (2026-12-07): "uses a store at all"
         if (weapon.isEmpty()) {
             player.sendMessage(Component.text("Hold a quiver weapon.", NamedTextColor.RED));
             return 0;
         }
+        // Q12 (the seat, 2026-12-07; its "/rpg store <n>" is this command): WITH A BOW HELD, HIS COUNT, set as a write sets it,
+        // so clamped to his capacity. A weapon with its own magazine is unchanged below.
+        if (weapon.get().roundStore().players()) {
+            java.util.UUID id = player.getUniqueId();
+            int capacity = adapters.quivers().capacity(id);
+            long now = org.bukkit.Bukkit.getCurrentTick();
+            if (!adapters.quivers().write(id, player.getName(), now, q -> q.set(count, capacity))) {
+                player.sendMessage(Component.text("Your quiver is not loaded yet.", NamedTextColor.RED));
+                return 0;
+            }
+            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
+            player.sendMessage(Component.text(String.format("Quiver: %d/%d (yours, holding %s)",
+                    adapters.quivers().read(id, player.getName(), now).map(r -> r.quiver().count()).orElse(-1),
+                    capacity, weapon.get().id()), NamedTextColor.GREEN));
+            return 1;
+        }
         ItemStack held = player.getInventory().getItemInMainHand();
         held.editMeta(meta -> QuiverItems.setLoaded(meta, weapon.get(), adapters, player.getUniqueId(), count));
         player.updateInventory();
-        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters.keys());
+        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
         player.sendMessage(Component.text(String.format("Rounds: %d/%d (%s)",
                 QuiverItems.loadedIn(held, adapters.keys()).orElse(-1),
                 QuiverItems.capacityIn(held, adapters.keys()).orElse(-1), weapon.get().id()), NamedTextColor.GREEN));
@@ -1473,7 +1495,7 @@ public final class RpgCommand {
 
         String outcome = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasQuiver)
+                .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all": a bow reloads too
                 .map(weapon -> {
                     int resolved = ReloadTime.resolve(weapon.reloadTicks(),
                             adapters.stats().reloadTimeBonusValue(player.getUniqueId()) + amount);

@@ -142,9 +142,12 @@ public final class StatsSheetProjection {
 
         WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasQuiver)
+                .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all"
                 .ifPresent(weapon -> values.quiver(
-                        QuiverSize.resolve(weapon.quiverSize(), stats.quiverSizeBonusValue(id), stats.quiverSizePercentValue(id)),
+                        // Q10 (2026-12-07): with a bow held, HIS resolved capacity (QuiverSize.PLAYER_BASE through the same
+                        // resolver, PlayerQuivers.capacity). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
+                        weapon.roundStore().players() ? adapters.quivers().capacity(id)
+                                : QuiverSize.resolve(weapon.quiverSize(), stats.quiverSizeBonusValue(id), stats.quiverSizePercentValue(id)),
                         ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id)),
                         weapon.storeType().sizeLabel()));   // N3: "Magazine Size" on a crossbow
 

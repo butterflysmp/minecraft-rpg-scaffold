@@ -153,12 +153,12 @@ public final class StatsBarSystem {
             // THE MAGAZINE IS READ FRESH EVERY FRAME, because the held item can change between any
             // two of them and there is nowhere to cache it that a hotbar scroll would invalidate.
             // Absent for every player not holding a quiver weapon, which is almost all of them.
-            Optional<QuiverState> quiver = heldMagazine(player);
+            Optional<Field> quiver = heldMagazine(player);
 
             player.sendActionBar(StatsBarText.of(
                     stats.current(id), stats.max(id),
-                    quiver.map(QuiverState::roundsRemaining).orElse(0),
-                    quiver.map(QuiverState::capacity).orElse(0),
+                    quiver.map(Field::rounds).orElse(0),
+                    quiver.map(Field::capacity).orElse(0),
                     stats.defenseValue(id),
                     resources.current(id, ResourceCost.DEFAULT_RESOURCE),
                     resources.max(id, ResourceCost.DEFAULT_RESOURCE),
@@ -258,17 +258,28 @@ public final class StatsBarSystem {
      * which is not this slice's subject, and a change that wide is how a revision regresses what it
      * was not revising.
      */
-    private Optional<QuiverState> heldMagazine(Player player) {
+    /** The arrow field's two numbers: the rounds shown and the capacity they are out of. */
+    private record Field(int rounds, int capacity) {}
+
+    private Optional<Field> heldMagazine(Player player) {
         Optional<WeaponDefinition> weapon = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(adapters.weapons()::find)
-                .filter(WeaponDefinition::hasQuiver);
+                .filter(WeaponDefinition::hasReload);   // Q3 (2026-12-07): "uses a store at all"
         if (weapon.isEmpty()) return Optional.empty();
+        // Q10 (2026-12-07): WITH A BOW HELD, HIS QUIVER: his count out of his capacity, through the one read (it SETTLES, as
+        // the magazine read below does, and for the reason this javadoc gives). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
+        // Not yet seeded (his profile has not loaded): no field this frame.
+        if (weapon.get().roundStore().players()) {
+            return Quivers.settlePlayerQuiver(player, adapters)
+                    .map(q -> new Field(q.count(), adapters.quivers().capacity(player.getUniqueId())));
+        }
         try {
             // SETTLE FIRST, THEN READ THE HAND AGAIN -- the settle rewrites it, so a stack read before
             // the call would be the pre-settle copy. Same shape, and the same reason, as PlumeDraw.cap.
             Quivers.settleMaturedReload(player, weapon.get(), adapters);
-            return Optional.of(Quivers.stateOf(
-                    player.getInventory().getItemInMainHand(), adapters.keys(), weapon.get()));
+            QuiverState state = Quivers.stateOf(
+                    player.getInventory().getItemInMainHand(), adapters.keys(), weapon.get());
+            return Optional.of(new Field(state.roundsRemaining(), state.capacity()));
         } catch (RuntimeException failed) {
             adapters.warnOnce("the stats bar could not read the magazine on weapon '"
                     + weapon.get().id() + "': " + failed

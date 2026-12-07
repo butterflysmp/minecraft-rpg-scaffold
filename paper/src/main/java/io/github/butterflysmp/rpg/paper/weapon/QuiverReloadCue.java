@@ -119,8 +119,15 @@ public final class QuiverReloadCue {
                              long scheduledDeadline) {
         Keys keys = adapters.keys();
         ItemStack held = player.getInventory().getItemInMainHand();
+        // Q7 (2026-12-07): A BOW'S DEADLINE IS THE PLAYER'S RELOAD, not a stamp on the item (it has none), read UNSETTLED:
+        // the cue fires at that deadline, and a settling read would already have cleared it. A stale cue is dropped the
+        // same way: a newer reload has a different deadline.
+        boolean players = adapters.weapons().find(scheduledWeaponId).map(w -> w.roundStore().players()).orElse(false);
+        OptionalLong deadline = players
+                ? adapters.quivers().peek(player.getUniqueId()).map(q -> q.completesAt()).orElse(OptionalLong.empty())
+                : deadlineOn(held, keys);
         if (!QuiverCue.shouldSound(scheduledWeaponId, WeaponItems.weaponId(held, keys),
-                scheduledDeadline, deadlineOn(held, keys))) {
+                scheduledDeadline, deadline)) {
             return;
         }
         // THE WEAPON IS RE-RESOLVED RATHER THAN CAPTURED. Only the ID crosses the delay -- the same

@@ -89,7 +89,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              SoulSink.Late souls,
                              Provocation.Late provocation,
                              io.github.butterflysmp.rpg.core.party.Allegiance.Late allegiance, io.github.butterflysmp.rpg.paper.catalogue.Catalogue.Late catalogue,
-                             io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Late waypoints) {
+                             io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Late waypoints,
+                             io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers quivers) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -139,7 +140,11 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // WHO IS ON ONE SIDE (the seat's A1, 2026-12-02): bound over the party book and the summon store at enable.
                 new io.github.butterflysmp.rpg.core.party.Allegiance.Late(), new io.github.butterflysmp.rpg.paper.catalogue.Catalogue.Late(),   // THE CATALOGUE (K3, 2026-12-03): bound at enable
                 // PYLONS AND THE RIFT (the seat's W1 to W7, 2026-12-03): bound at enable; the screen reads it.
-                new io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Late());
+                new io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Late(),
+                // EVERY PLAYER'S QUIVER (the seat's Q5 to Q9, 2026-12-07): his count outlives a held bow, so one store per
+                // server; bound to his profile at enable. The stats are read lazily, at each decision.
+                new io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers(id -> stats.quiverSizeBonusValue(id),
+                        id -> stats.quiverSizePercentValue(id), line -> log.info(line), mobTrace));   // a lambda: a unit test passes no log
     }
 
     /**

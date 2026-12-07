@@ -417,7 +417,8 @@ public final class EnchantLoader {
             throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: weapon '" + weaponId
                     + "' already binds " + input);
         }
-        if (weapon.hasQuiver()) {
+        // Q3 (2026-12-07): "uses a store at all": a bow's left click reloads HIS quiver, so it is refused as a magazine is.
+        if (weapon.hasReload()) {
             throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: weapon '" + weaponId
                     + "' has a quiver (left click is its reload), so no trigger may be granted to it");
         }

@@ -1,19 +1,26 @@
 package io.github.butterflysmp.rpg.paper.nexus;
 
 import io.github.butterflysmp.rpg.core.weapon.QuiverMirror;
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import io.github.butterflysmp.rpg.paper.weapon.QuiverItems;
+import io.github.butterflysmp.rpg.paper.weapon.WeaponItems;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+
+import java.util.Optional;
 
 /**
  * THE QUIVER IN THE NEXUS SLOT, DRAWN (2026-11-22; the decision is core's {@link QuiverMirror}). The write is thin on
  * purpose: find the Nexus item, ask the decision, replace the item only when what it shows must change.
  *
  * <p><b>THE WEAPON'S STAMPED COUNT IS THE TRUTH</b> (the seat's ruling 1): {@code QuiverItems.loadedIn} of the item in
- * his MAIN hand, present only on a minted quiver weapon. Nothing reads a quiver from the slot.
+ * his MAIN hand, present only on a minted weapon with its own magazine. <b>With a BOW held, HIS OWN QUIVER</b> (the seat's
+ * Q10, 2026-12-07): {@link #heldRounds}. Nothing reads a quiver from the slot.
  *
  * <p><b>No profile read here</b>: the Nexus is always on (S9, 2026-12-06), and finding no Nexus item means only that
  * the join's converge (or the beat's heal) has not placed it yet, so there is nothing to draw.
@@ -29,16 +36,17 @@ public final class NexusMirror {
     private NexusMirror() {}
 
     /** Re-draw from the item in his main hand. */
-    public static void redraw(Player player, Keys keys) {
-        redraw(player, keys, player.getInventory().getItemInMainHand());
+    public static void redraw(Player player, AdapterContext adapters) {
+        redraw(player, adapters, player.getInventory().getItemInMainHand());
     }
 
     /** Re-draw as if {@code held} were in his main hand (a held-item change, before the slot switches). */
-    public static void redraw(Player player, Keys keys, ItemStack held) {
+    public static void redraw(Player player, AdapterContext adapters, ItemStack held) {
+        Keys keys = adapters.keys();
         PlayerInventory inventory = player.getInventory();
         int at = nexusSlot(inventory, keys);
         if (at < 0) return;   // not yet placed (before the join's converge): nothing of ours to change
-        QuiverMirror.Shown shown = QuiverMirror.decide(QuiverItems.loadedIn(held, keys));
+        QuiverMirror.Shown shown = QuiverMirror.decide(heldRounds(player, held, adapters));
         ItemStack current = inventory.getItem(at);
         if (shown instanceof QuiverMirror.Shown.Arrows arrows) {
             if (current.getType() == Material.ARROW && current.getAmount() == arrows.count()) return;
@@ -69,17 +77,41 @@ public final class NexusMirror {
      * {@code MIRROR slotchange player=<name> shown=<star|arrows:n>} (the gate's witness, apart from the beat, which writes
      * no line).
      */
-    public static boolean slotChangeRedraws(Keys keys, ItemStack before, ItemStack after) {
-        return QuiverMirror.redrawsOnSlotChange(QuiverItems.loadedIn(before, keys).isPresent(),
-                QuiverItems.loadedIn(after, keys).isPresent());
+    public static boolean slotChangeRedraws(AdapterContext adapters, ItemStack before, ItemStack after) {
+        return QuiverMirror.redrawsOnSlotChange(carriesRounds(before, adapters), carriesRounds(after, adapters));
     }
 
     /** {@link #slotChangeRedraws}'s write, on his own tick: redraw from his main hand, and say what it shows. */
-    public static void redrawForSlotChange(Player player, Keys keys, java.util.function.Consumer<String> log) {
-        redraw(player, keys);
-        QuiverMirror.Shown shown = QuiverMirror.decide(QuiverItems.loadedIn(player.getInventory().getItemInMainHand(), keys));
+    public static void redrawForSlotChange(Player player, AdapterContext adapters, java.util.function.Consumer<String> log) {
+        redraw(player, adapters);
+        QuiverMirror.Shown shown = QuiverMirror.decide(heldRounds(player, player.getInventory().getItemInMainHand(), adapters));
         log.accept("MIRROR slotchange player=" + player.getName() + " shown="
                 + (shown instanceof QuiverMirror.Shown.Arrows arrows ? "arrows:" + arrows.count() : "star"));
+    }
+
+    /**
+     * THE ROUNDS THE HELD ITEM SHOWS (Q10, 2026-12-07): with a BOW held, the PLAYER'S count, through
+     * {@code PlayerQuivers.read} (the one read: it seeds and settles, and it never redraws, so a redraw cannot recurse);
+     * with a weapon that carries its own magazine, its stamped count; otherwise none. A bow's own quiver keys, if an old
+     * bow still carries them, are never read (Q11). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN: the mirror shows his count
+     * only while a bow is held, as it showed a bow's own count before.
+     */
+    static java.util.OptionalInt heldRounds(Player player, ItemStack held, AdapterContext adapters) {
+        Optional<WeaponDefinition> weapon = WeaponItems.weaponId(held, adapters.keys()).flatMap(adapters.weapons()::find);
+        if (weapon.isPresent() && weapon.get().roundStore().players()) {
+            return adapters.quivers().read(player.getUniqueId(), player.getName(), Bukkit.getCurrentTick())
+                    .map(r -> java.util.OptionalInt.of(r.quiver().count()))
+                    .orElse(java.util.OptionalInt.empty());
+        }
+        if (weapon.isPresent() && !weapon.get().roundStore().onItem()) return java.util.OptionalInt.empty();
+        return QuiverItems.loadedIn(held, adapters.keys());
+    }
+
+    /** Whether this item, held, shows rounds: a stamped magazine, or a bow (the player's quiver). For S10's slot hook. */
+    static boolean carriesRounds(ItemStack item, AdapterContext adapters) {
+        if (QuiverItems.loadedIn(item, adapters.keys()).isPresent()) return true;
+        return WeaponItems.weaponId(item, adapters.keys()).flatMap(adapters.weapons()::find)
+                .map(w -> w.roundStore().players()).orElse(false);
     }
 
     /** Put the star back wherever the mirror is: at quit and at disable, so no saved inventory holds the mirror. */

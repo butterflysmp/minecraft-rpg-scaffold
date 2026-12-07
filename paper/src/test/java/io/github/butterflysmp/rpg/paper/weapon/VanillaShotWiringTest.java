@@ -88,7 +88,7 @@ class VanillaShotWiringTest {
         assertTrue(shot.contains("if (plan.emptyNotice()) QuiverNotice.empty(player, cooldowns);"), shot);
         assertTrue(shot.contains("keys.quiverPaidShot, PersistentDataType.BYTE"), shot);
         assertTrue(shot.contains("stamp(player, weapon, event.getForce(), projectile);"), shot);
-        assertTrue(shot.contains("NexusMirror.redraw(player, keys);"), shot);
+        assertTrue(shot.contains("NexusMirror.redraw(player, adapters);"), shot);
     }
 
     /**
@@ -149,12 +149,12 @@ class VanillaShotWiringTest {
     void theShotRestoresTheTakenNexusItemBeforeItRedraws() throws IOException {
         String shot = body("weapon/VanillaShots.java", SHOT);
         int restore = shot.indexOf("restoreTakenNexus(player, kind, keys, profiles, adapters.log());");
-        int redraw = shot.indexOf("if (plan.cancel() || kind == VanillaShot.Consumable.MIRROR) NexusMirror.redraw(player, keys);");
+        int redraw = shot.indexOf("if (plan.cancel() || kind == VanillaShot.Consumable.MIRROR) NexusMirror.redraw(player, adapters);");
         assertTrue(restore > 0 && redraw > restore, "restore at " + restore + ", redraw at " + redraw);
 
         String mirror = body("listener/RpgListeners.java", "public void onMirrorShot(EntityShootBowEvent event) {");
         int restoreM = mirror.indexOf("VanillaShots.restoreTakenNexus(player,");
-        int redrawM = mirror.indexOf("if (nexus) io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters.keys());");
+        int redrawM = mirror.indexOf("if (nexus) io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);");
         assertTrue(restoreM > 0 && redrawM > restoreM, "onMirrorShot: restore at " + restoreM + ", redraw at " + redrawM);
     }
 
@@ -192,6 +192,6 @@ class VanillaShotWiringTest {
                 "the line after the literal must gate it: " + next);
         String set = body("command/RpgCommand.java", "private static int setRounds(");
         assertTrue(set.contains("QuiverItems.setLoaded(meta, weapon.get(), adapters, player.getUniqueId(), count)"), set);
-        assertTrue(set.contains("NexusMirror.redraw(player, adapters.keys());"), set);
+        assertTrue(set.contains("NexusMirror.redraw(player, adapters);"), set);
     }
 }

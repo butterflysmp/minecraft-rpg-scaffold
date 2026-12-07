@@ -232,7 +232,8 @@ public final class WeaponFire {
         // LEFT-CLICK IS EXEMPT, because left-click is the RELOAD. Gating it here would make a weapon
         // whose magazine is empty unable to do the one thing that refills it -- a deadlock whose
         // only symptom is a weapon that has stopped working.
-        if (weapon.hasQuiver() && !input.equals("left_click")) {
+        // Q3 (2026-12-07): "uses a store at all" -- a magazine on the item, or a bow and HIS quiver; Quivers branches.
+        if (weapon.hasReload() && !input.equals("left_click")) {
             Optional<CastResult> refusal = Quivers.resolveForShot(player, weapon, adapters);
             if (refusal.isPresent()) return refusal;
         }
@@ -310,7 +311,8 @@ public final class WeaponFire {
                 // N ROUNDS FOR A FANNED RELEASE, ONE FOR EVERY OTHER WEAPON -- and in ONE write,
                 // because each call is a read-modify-write of a live ItemStack plus an
                 // updateInventory. The subtraction itself is core's; see Quivers.spendRounds.
-                if (weapon.hasQuiver() && !input.equals("left_click")) {
+                // Q3 (2026-12-07): "uses a store at all" -- a magazine on the item, or a bow and HIS quiver; Quivers branches.
+                if (weapon.hasReload() && !input.equals("left_click")) {
                     Quivers.spendRounds(player, weapon, adapters,
                             yawOffsets == null ? 1 : yawOffsets.length);
                 }

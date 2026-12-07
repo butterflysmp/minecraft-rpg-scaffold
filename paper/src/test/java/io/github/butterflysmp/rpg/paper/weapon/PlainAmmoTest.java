@@ -89,7 +89,7 @@ class PlainAmmoTest {
     void theMirrorsSlotChangeLineIsWrittenUnderTheTraceOnly() throws IOException {
         String sig = "public void onInventorySlotChange(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event) {";
         String listener = body("listener/RpgListeners.java", sig);
-        assertTrue(listener.contains(".redrawForSlotChange(holder, adapters.keys(),\n"
+        assertTrue(listener.contains(".redrawForSlotChange(holder, adapters,\n"
                 + "                            line -> { if (adapters.mobTrace().getAsBoolean()) plugin.getLogger().info(line); }));"),
                 listener);
         assertFalse(listener.contains("line -> plugin.getLogger().info(line)"), "no unconditional writer is left");
