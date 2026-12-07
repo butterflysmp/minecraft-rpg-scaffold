@@ -185,6 +185,9 @@ public final class RpgPlugin extends JavaPlugin {
     private FragmentRegistry fragments;
     /** The Slingshot's ammunition, content/ammo/ (S2, 2026-12-06). One Loaded line; the slingshot's release reads it. */
     private io.github.butterflysmp.rpg.core.weapon.AmmoRegistry ammo;
+    /** S8 (A2): the ammo tooltip's snapshot, published on the main thread, read by the packet thread. */
+    private final io.github.butterflysmp.rpg.paper.packet.AmmoTooltipHolder ammoTooltips =
+            new io.github.butterflysmp.rpg.paper.packet.AmmoTooltipHolder();
     private AspectRegistry aspects;
     private WeaponRegistry weapons;
     private ShieldRegistry shields;
@@ -302,6 +305,9 @@ public final class RpgPlugin extends JavaPlugin {
                     Material material = Material.matchMaterial(name);
                     return material != null && material.isItem();
                 }).loadAll(new File(contentDir, "ammo"));
+        // S8 (the seat's A2, 2026-12-07): the ammunition's tooltip lines, built HERE on the main thread from the registry
+        // just loaded, and published through the holder's one volatile reference for the packet thread to read.
+        ammoTooltips.publish(io.github.butterflysmp.rpg.paper.packet.AmmoTooltipSnapshot.of(ammo));
         // KITS WERE REMOVED (PLAN-build-system.md section 3.2): nothing loads content/kits/ now. See the method.
         warnRetiredKitFiles(new File(contentDir, "kits"));
         // AFTER the abilities, because a pool naming an ability nothing defines is REFUSED, not warned

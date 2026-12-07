@@ -11,3 +11,4 @@ rarity: common
 damage: 3
 power: 1.50
 effect: hatch_chicken
+effect_text: "Has a chance to spawn a baby chicken"

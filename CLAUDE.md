@@ -57,8 +57,13 @@ If you believe an exception is warranted, say so and ask. Do not just do it.
 **PacketEvents callbacks run on Netty I/O threads.** They are not the main
 thread and not a Folia region thread.
 
-- Inside `onPacketReceive` / `onPacketSend`: read the packet, compute, cancel.
-  **Touch nothing else.**
+- Inside `onPacketReceive` / `onPacketSend`: read the packet, compute over IMMUTABLE data,
+  cancel, and REWRITE THE FIELDS OF THAT PACKET with PacketEvents' own types.
+  **Touch nothing else:** no Bukkit API, no Bukkit `ItemStack`, no registry another thread
+  mutates, no lock. *(The seat's ruling, 2026-12-07, with the ammo tooltip.)*
+- Data a listener reads is an immutable snapshot built on the main thread and published
+  through ONE `volatile` reference; a content reload publishes a new snapshot and never
+  mutates the old one.
 - To reach the Bukkit API from a packet callback, use
   `PacketListenerBase.bukkit(player, () -> ...)`. There is no other sanctioned route.
 - Never call `player.sendMessage(...)`, `world.spawnParticle(...)`,

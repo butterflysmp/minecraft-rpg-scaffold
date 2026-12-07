@@ -30,6 +30,7 @@ import java.util.logging.Logger;
  *   crit_chance: 0.10              optional; added to this shot's crit chance only
  *   effect: hatch_chicken          optional; an AmmoEffect token
  *   off_hand_only: true            optional; never picked from his storage
+ *   effect_text: "Can Dye Sheep"   optional; the effect's sentence on the tooltip, in Ben's words (A1, 2026-12-07)
  * </pre>
  *
  * <p>A bad file is SKIPPED BY NAME with a WARN line, and the rest load, as every loader here does: an unknown key, a
@@ -41,7 +42,7 @@ public final class AmmoLoader {
 
     /** Every key an ammunition file may author; any other is refused by name, never ignored. */
     static final Set<String> KEYS = Set.of("material", "materials", "rarity", "damage", "power", "crit_chance", "effect",
-            "off_hand_only");
+            "off_hand_only", "effect_text");
 
     private final Logger log;
     private final Predicate<String> itemMaterial;
@@ -118,7 +119,15 @@ public final class AmmoLoader {
         if (s.contains("off_hand_only") && !s.isBoolean("off_hand_only")) {
             throw new IllegalArgumentException("off_hand_only must be true or false, got: " + s.get("off_hand_only"));
         }
-        return new AmmoDefinition(id, materials, rarity, damage, power, crit, effect, s.getBoolean("off_hand_only", false));
+        Optional<String> effectText = Optional.empty();
+        if (s.contains("effect_text")) {
+            if (!s.isString("effect_text")) {
+                throw new IllegalArgumentException("effect_text must be text, got: " + s.get("effect_text"));
+            }
+            effectText = Optional.of(s.getString("effect_text"));
+        }
+        return new AmmoDefinition(id, materials, rarity, damage, power, crit, effect, s.getBoolean("off_hand_only", false),
+                effectText);
     }
 
     private static double number(ConfigurationSection s, String key) {

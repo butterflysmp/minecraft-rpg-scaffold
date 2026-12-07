@@ -146,7 +146,7 @@ class AmmoContentTest {
     /** The key list the loader accepts is the schema in its javadoc, no more. */
     @Test
     void theKeysAreTheSchema() {
-        assertEquals(Set.of("material", "materials", "rarity", "damage", "power", "crit_chance", "effect", "off_hand_only"),
-                AmmoLoader.KEYS);
+        assertEquals(Set.of("material", "materials", "rarity", "damage", "power", "crit_chance", "effect", "off_hand_only",
+                "effect_text"), AmmoLoader.KEYS);
     }
 }

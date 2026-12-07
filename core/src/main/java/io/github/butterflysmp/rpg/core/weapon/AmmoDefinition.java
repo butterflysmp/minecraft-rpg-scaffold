@@ -29,9 +29,19 @@ import java.util.Optional;
  * @param effect      what the shot does on landing beside its damage, if anything
  * @param offHandOnly picked only from the off hand, never from his storage (Ben: "Dyes should also only be shot when in
  *                    the off hand")
+ * @param effectText  the sentence the tooltip prints for the effect, AUTHORED in Ben's words ({@code effect_text:}, the
+ *                    seat's A1, 2026-12-07): the egg's "Has a chance to spawn a baby chicken", the dyes' "Can Dye Sheep".
+ *                    Empty prints no line. Never derived from {@code effect}: the words are content, not code
  */
 public record AmmoDefinition(String id, List<String> materials, Rarity rarity, double damage, double power,
-                             double critChance, Optional<AmmoEffect> effect, boolean offHandOnly) {
+                             double critChance, Optional<AmmoEffect> effect, boolean offHandOnly,
+                             Optional<String> effectText) {
+
+    /** The entry with no authored effect sentence: every caller written before {@code effect_text}. */
+    public AmmoDefinition(String id, List<String> materials, Rarity rarity, double damage, double power,
+                          double critChance, Optional<AmmoEffect> effect, boolean offHandOnly) {
+        this(id, materials, rarity, damage, power, critChance, effect, offHandOnly, Optional.empty());
+    }
 
     public AmmoDefinition {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("an ammunition entry needs an id");
@@ -53,5 +63,9 @@ public record AmmoDefinition(String id, List<String> materials, Rarity rarity, d
             throw new IllegalArgumentException("ammo '" + id + "' crit_chance must be 0 to 1 (0.1 is 10%), got: " + critChance);
         }
         effect = effect == null ? Optional.empty() : effect;
+        effectText = effectText == null ? Optional.empty() : effectText;
+        if (effectText.isPresent() && effectText.get().isBlank()) {
+            throw new IllegalArgumentException("ammo '" + id + "' effect_text is blank");
+        }
     }
 }
