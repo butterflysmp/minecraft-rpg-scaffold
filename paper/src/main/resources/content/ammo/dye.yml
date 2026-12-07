@@ -13,3 +13,4 @@ damage: 0
 power: 1.00
 effect: dye_sheep
 off_hand_only: true
+effect_text: "Can Dye Sheep"

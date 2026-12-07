@@ -15,9 +15,15 @@ import org.bukkit.entity.Player;
  * corrupt state under real load. This is the single most common way to
  * destroy a packet-based plugin.
  *
- * Rules, no exceptions:
- *   - Inside a packet callback: read the packet, do pure computation,
- *     cancel it if you must. Touch NOTHING else.
+ * Rules, no exceptions (the seat's ruling of 2026-12-07 added the rewrite):
+ *   - Inside a packet callback: read the packet, do pure computation over
+ *     IMMUTABLE data, cancel it if you must, and REWRITE THE FIELDS OF
+ *     THAT PACKET using PacketEvents' own types only. Touch NOTHING else:
+ *     no Bukkit API, no Bukkit ItemStack, no registry mutated on another
+ *     thread, no lock.
+ *   - Data a listener reads is an immutable snapshot built on the main
+ *     thread and published through ONE volatile reference. A content
+ *     reload publishes a new snapshot; it never mutates the old one.
  *   - To reach the game world, call bukkit(player, () -> ...).
  *   - Never hold a lock across the boundary.
  * ==================================================================
