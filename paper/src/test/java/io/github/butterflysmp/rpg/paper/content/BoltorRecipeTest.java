@@ -161,8 +161,8 @@ class BoltorRecipeTest {
         File[] files = content("recipes").listFiles((d, n) -> n.endsWith(".yml"));
         // 2026-12-01: 8 -> 9, the Mini Golem Seeds' recipe; recount: ls content/recipes/*.yml | wc -l = 9.
         // 2026-11-25: 7 -> 8, the Bone Whistle's recipe (PR 5); recount: ls content/recipes/*.yml | wc -l = 8.
-        assertEquals(9, files == null ? -1 : files.length, "CONTROL: the files on disk");
-        assertEquals(9, recipes().size(), "every file loads");
-        assertEquals(9, index(new ArrayList<>()).recipesIndexed(), "every recipe is indexed against a weapon");
+        assertEquals(10, files == null ? -1 : files.length, "CONTROL: the files on disk (2026-12-06: + slingshot)");
+        assertEquals(10, recipes().size(), "every file loads (2026-12-06: + slingshot)");
+        assertEquals(10, index(new ArrayList<>()).recipesIndexed(), "every recipe is indexed against a weapon (2026-12-06: + slingshot)");
     }
 }

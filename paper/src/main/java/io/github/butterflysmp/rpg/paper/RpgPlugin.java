@@ -1056,6 +1056,8 @@ public final class RpgPlugin extends JavaPlugin {
                 healthSystem, nameplates, statsBar, healthRegen,
                 this, recipes, vaults, stoneCaster, mining, selfTest, mobElements, beams, shooter, pouncer, fuser,
                 fightFixtures, summons);
+        // S2/S4 (2026-12-06): the slingshot's release reads the ammunition loaded above.
+        listeners.bindAmmo(ammo);
         // Ben's void ruling (PLAN-world-damage.md): one VoidHits shared by the handler that marks and the HURT line that
         // takes, so a selftest row's void tick reads cause=void.
         io.github.butterflysmp.rpg.paper.health.VoidHits voidHits = new io.github.butterflysmp.rpg.paper.health.VoidHits();

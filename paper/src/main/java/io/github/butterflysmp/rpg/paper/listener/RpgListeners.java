@@ -265,6 +265,8 @@ public final class RpgListeners implements Listener {
      * read before the constructor body assigns them.
      */
     private final PlumeDraw plumeDraw;
+    /** The Slingshot's release (S4, 2026-12-06), reached from the same entry as every bow's, {@link #releaseBow}. */
+    private final io.github.butterflysmp.rpg.paper.weapon.SlingshotDraw slingshotDraw;
     /** The vanilla-driven Bow and Crossbow: their shot and their hit (2026-11-22, the seat's rulings 7 to 10). */
     private final io.github.butterflysmp.rpg.paper.weapon.VanillaShots vanillaShots;
 
@@ -635,6 +637,8 @@ public final class RpgListeners implements Listener {
         this.weaponService = weaponService;
         this.adapters = adapters;
         this.plumeDraw = new PlumeDraw(weapons, adapters, weaponService, cooldowns, fireCadence);
+        this.slingshotDraw = new io.github.butterflysmp.rpg.paper.weapon.SlingshotDraw(weapons, adapters, weaponService,
+                cooldowns, fireCadence);
         this.vanillaShots = new io.github.butterflysmp.rpg.paper.weapon.VanillaShots(adapters, weapons, cooldowns, profiles);
         this.recipeCatalogue = new RecipeCatalogue(adapters);
         this.healthSystem = healthSystem;
@@ -1970,7 +1974,27 @@ public final class RpgListeners implements Listener {
      * {@code BowReleaseRouteTest} pins the handler's one line.
      */
     public void releaseBow(org.bukkit.entity.Player player, org.bukkit.inventory.ItemStack released, int ticksHeldFor) {
+        // S4 (2026-12-06): ONE ENTRY FOR EVERY HELD-AND-RELEASED RANGER WEAPON. A slingshot is answered by its own
+        // handler and goes no further; every other item goes to the bow's, which ignores what is not a managed bow.
+        if (slingshotDraw.onRelease(player, released, ticksHeldFor)) return;
         plumeDraw.onRelease(player, released, ticksHeldFor);
+    }
+
+    /** S2 (2026-12-06): the Slingshot's ammunition, bound once by {@code RpgPlugin} after content loads. */
+    public void bindAmmo(io.github.butterflysmp.rpg.core.weapon.AmmoRegistry ammo) {
+        slingshotDraw.bindAmmo(ammo);
+    }
+
+    /**
+     * THE BACKSTOP: A SLINGSHOT IS NEVER CONSUMED (F13 (a), READ: the account's R3). Its wind-up is a consumable
+     * component, and a consumable run to completion consumes the item. Its consume time is an hour
+     * ({@code SlingshotItems.CONSUME_SECONDS}), so this should never fire; if it does, the completion is cancelled, and
+     * the server then cancels the use and re-sends the held slot (R3: {@code Consumable.cancelUsingItem},
+     * {@code forceHeldSlot}). LOWEST, so nothing later can un-cancel it by accident.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onSlingshotConsume(org.bukkit.event.player.PlayerItemConsumeEvent event) {
+        if (slingshotDraw.slingshot(event.getItem()).isPresent()) event.setCancelled(true);
     }
 
     /**

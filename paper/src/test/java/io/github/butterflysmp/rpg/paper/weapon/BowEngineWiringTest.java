@@ -39,6 +39,6 @@ class BowEngineWiringTest {
     void weaponFireHandsTheForceToTheExecutor() throws IOException {
         String fire = code("WeaponFire.java");
         assertTrue(fire.contains("else executor.executeFan(toRun, yawOffsets, pressTick, force);"), fire.length() + "");
-        assertTrue(fire.contains("yawOffsets, null, force);"), "attemptFan passes its force through");
+        assertTrue(fire.contains("yawOffsets, null, force, null);"), "attemptFan passes its force through (and no slingshot plan)");
     }
 }

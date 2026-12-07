@@ -1,0 +1,11 @@
+# THE SLINGSHOT'S RECIPE (S7, the seat's brief, 2026-12-06). Ben, 2026-12-05: "Common, Crafted with the recipe below:
+# S = Stick T = String L = Leather   XT / SL" (X is empty; he confirmed). A shaped 2x2: top row empty then string, bottom
+# row stick then leather. scripts/RecipeClash.java reads it NO CLASH, as laid out and mirrored (the account's R7 (c)).
+mints: slingshot
+shape:
+  - " T"
+  - "SL"
+ingredients:
+  T: string
+  S: stick
+  L: leather
