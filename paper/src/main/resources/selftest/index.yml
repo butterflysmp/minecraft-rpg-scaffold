@@ -248,5 +248,9 @@ gates:
   - slingshot
 # slingshot-r (2026-12-06, the same stack with #476 inserted): GATE-slingshot's rows carried whole, and CR2 (the own-grid
 # rule leaves the Recipe Book's mint unchanged). One player online. Typed alone: /rpg selftest slingshot-r. Its document
-# is docs/gates/GATE-slingshot-R.md (SelfTestScenariosTest.docOf).
+# is docs/gates/GATE-slingshot-R.md (SelfTestScenariosTest.docOf). KEPT AS HISTORY: its readings of 116af12a and the
+# seat's ruling are appended there; SL6 failed and is re-run by slingshot-r2 below.
   - slingshot-r
+# slingshot-r2 (2026-12-06, #477 and #478 inserted): SL6R and SL10, the plain-ammunition rule. One player online. Typed
+# alone: /rpg selftest slingshot-r2. No ask. Its document is docs/gates/GATE-slingshot-R2.md (SelfTestScenariosTest.docOf).
+  - slingshot-r2
