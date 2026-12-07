@@ -407,3 +407,10 @@ So ruling 2c's witness by Ben's eyes was NOT taken; the line in `### RULING 2c` 
 wrong" is true of what he said and is not a reading of what he saw. Ruling 2c's log half stands as read (no line at WARN
 or above; none naming an encoder, decoder, codec or component). **For the seat: CC STOPS here.** Nothing is re-run and
 nothing merges until the seat rules.
+
+**Status line, appended 2026-12-07, on the seat's ruling of the same day ("GATE-ammo-tooltip READ"): R0 PASS; AT1 to AT6,
+every AUTO clause PASS; AT1's ask: Ben's "yes". Ben's words, recorded exactly: AT1's answer, "yes, but I'd rather Common
+line show at the bottom with the stats right below the name, matching every other item"; asked afterwards whether
+anything else looked wrong, "i didn't check". The line order changed on Ben's word (#486, `ammotip/e2-line-order`), and
+ruling 2c's look is re-taken as the ONE ask of `GATE-ammo-tooltip-R.md`. Nothing above is edited; this gate stays as
+history and its scenarios stay in the index.**
