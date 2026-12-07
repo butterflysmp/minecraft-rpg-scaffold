@@ -59,7 +59,7 @@ class BowModelsTest {
                     weapon.id() + ": scale " + scale + " x draw_ticks " + weapon.drawTicks() + " must be 1");
             checked.put(weapon.id(), weapon.drawTicks());
         }
-        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16), checked,
+        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16, "dev_long_bow", 40), checked,   // 2026-12-06: + dev_long_bow (S11)
                 "the two bows whose draw is not 20, each checked (the loop is not empty)");
     }
 

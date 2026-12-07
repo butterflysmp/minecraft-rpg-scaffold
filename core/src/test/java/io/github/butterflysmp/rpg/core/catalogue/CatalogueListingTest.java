@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -98,6 +99,19 @@ class CatalogueListingTest {
                 universal("dev_charm", "Dev Charm", Rarity.COMMON, true),
                 universal("real_charm", "Real Charm", Rarity.COMMON, false)));
         assertEquals(List.of("real_charm"), listed.stream().map(CatalogueEntry::id).toList());
+    }
+
+    /** S11 (2026-12-06): a WEAPON marked dev_item is never listed either; the same weapon unmarked is. */
+    @Test
+    void aDevWeaponIsNeverListed() {
+        WeaponDefinition plain = weapon("real_bow", "Real Bow", Rarity.COMMON, WeaponClass.RANGER, "kinetic");
+        WeaponDefinition dev = new WeaponDefinition("dev_bow", "Dev Bow", "kinetic", Rarity.COMMON, WeaponClass.RANGER,
+                "iron_sword", 10.0, 1.6, 0.0, 0, 0, plain.triggers(), List.of(), Optional.empty(), false, null, 0.0, 0.0,
+                Optional.empty(), true);
+        List<CatalogueEntry> listed = CatalogueListing.of(List.of(dev, plain));
+        assertEquals(List.of("real_bow"), listed.stream().map(CatalogueEntry::id).toList());
+        assertTrue(CatalogueListing.isDevItem(dev));
+        assertFalse(CatalogueListing.isDevItem(plain), "the control: unmarked, listed");
     }
 
     // --- the order ----------------------------------------------------------------------------------------------

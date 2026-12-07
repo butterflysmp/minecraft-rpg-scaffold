@@ -160,7 +160,7 @@ public final class WeaponLoader {
             "id", "display_name", "element", "rarity", "class", "material",
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
             "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting",
-            "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks");
+            "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks", "dev_item");
 
     /**
      * Every key a single {@code triggers:} entry may author -- a SEPARATE namespace from
@@ -445,9 +445,16 @@ public final class WeaponLoader {
         // shapes (WeaponDefinition.validateRanger), and RangerSpec's javadoc says why the missing type is refused here.
         Optional<io.github.butterflysmp.rpg.core.weapon.RangerSpec> ranger = rangerSpec(id, weaponClass, s);
 
+        // S11 (2026-12-06): a dev weapon, kept out of the Catalogue. A boolean or nothing, as an accessory's dev_item is.
+        if (s.contains("dev_item") && !s.isBoolean("dev_item")) {
+            throw new IllegalArgumentException("weapon '" + id + "' has dev_item: " + s.get("dev_item")
+                    + "; it must be true or false");
+        }
+        boolean devItem = s.getBoolean("dev_item", false);
+
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material,
                 attackDamage, attackSpeed, sweep, quiverSize, reloadTicks, bindings, flavor,
-                craftResult, unscored, ammo, critChance, soulHarvesting, ranger);
+                craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem);
     }
 
     /**

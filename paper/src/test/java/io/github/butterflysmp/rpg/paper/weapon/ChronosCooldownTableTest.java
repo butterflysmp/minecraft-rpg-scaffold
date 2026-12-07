@@ -124,6 +124,7 @@ class ChronosCooldownTableTest {
             "crossbow/right_click base=20 I=18 II=16 III=14 floor=0",   // the crossbow standard, 2026-12-05 (was crossbow/shot)
             "crystal_shard_staff/right_click base=16 I=14 II=13 III=11 floor=0",
             "cursed_emerald/right_click base=30 I=27 II=24 III=24 floor=24",
+            "dev_long_bow/draw base=0 I=0 II=0 III=0 floor=0",   // 2026-12-06 (S11): a draw bow
             "diamond_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "dragons_breath/right_click base=32 I=29 II=26 III=22 floor=0",
             "dragons_plume/draw base=0 I=0 II=0 III=0 floor=0",

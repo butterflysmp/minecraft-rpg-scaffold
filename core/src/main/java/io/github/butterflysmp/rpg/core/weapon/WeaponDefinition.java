@@ -40,8 +40,22 @@ public record WeaponDefinition(
         String ammo,
         double critChance,
         double soulHarvesting,
-        Optional<RangerSpec> ranger
+        Optional<RangerSpec> ranger,
+        // S11 (the seat's brief, 2026-12-06): a DEV weapon, authored dev_item: true. Never listed in the Catalogue
+        // (CatalogueListing.isDevItem), as a dev accessory is not. It declares no recipe; that is its content's business.
+        boolean devItem
 ) implements GearDefinition {
+
+    /** The shape before {@code dev_item} (S11, 2026-12-06): every caller written before it, which mints no dev weapon. */
+    public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
+                            WeaponClass weaponClass, String material, double attackDamage,
+                            double attackSpeed, double sweep, int quiverSize, int reloadTicks,
+                            List<TriggerBinding> triggers, List<String> flavor,
+                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            double soulHarvesting, Optional<RangerSpec> ranger) {
+        this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed, sweep, quiverSize,
+                reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting, ranger, false);
+    }
     /** The item a weapon renders as when its content does not say otherwise: a sword. */
     public static final String DEFAULT_MATERIAL = "iron_sword";
 
