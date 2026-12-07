@@ -3,7 +3,7 @@
 **Status: NOT RUN.** Written 2026-12-07 on `ammotip/f-gate`, before any boot, from the seat's ruling of 2026-12-07
 ("GATE-ammo-tooltip READ. THE LINE ORDER CHANGES (BEN); RULING 2c'S LOOK IS RE-TAKEN AS A GATE'S ONE ASK"). Editable until
 the seat approves its boot; FROZEN from that approval (`gate-rows.md`). The scenario is
-`paper/src/main/resources/selftest/GATE-ammo-tooltip-R.yml`; **Ben types `/rpg selftest ammo-tooltip-r`**.
+`paper/src/main/resources/selftest/GATE-ammo-tooltip-r.yml`; **Ben types `/rpg selftest ammo-tooltip-r`**.
 `GATE-ammo-tooltip.md` stays as history; its scenarios stay in the index.
 
 **Game mode: SURVIVAL**, except RE1's creative-and-back, set by the row's own commands; the run's snapshot restores the
