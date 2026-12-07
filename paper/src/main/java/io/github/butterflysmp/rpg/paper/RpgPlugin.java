@@ -1145,6 +1145,12 @@ public final class RpgPlugin extends JavaPlugin {
         // into a counter and touches nothing else; DRAGTICK reads it while the selftest has it on.
         PacketEvents.getAPI().getEventManager()
                 .registerListener(new io.github.butterflysmp.rpg.paper.packet.MoveCountListener(adapters.dragTrace()));
+        // S8 (the seat's A3, A4, A7, 2026-12-07): the ammunition's tooltip lines, added to each viewer's outgoing item
+        // packets on the Netty thread from the published snapshot; the server's items are never written. Its AMMOTIP
+        // trace line rides /rpg mobtrace and is hopped to the viewer's thread to be logged. See the class.
+        PacketEvents.getAPI().getEventManager()
+                .registerListener(new io.github.butterflysmp.rpg.paper.packet.AmmoTooltipListener(scheduler, ammoTooltips,
+                        adapters.keys().namespace(), adapters.mobTrace(), getLogger()::info));
 
         // ONE handler, two nodes. A second registerEventHandler would be the sprawl the
         // banned-patterns table names; a second node inside this one is not.
