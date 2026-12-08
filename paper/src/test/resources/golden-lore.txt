@@ -141,14 +141,6 @@
    "It asks for a moment before it answers." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
--- dev_long_bow
-   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
-   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["14" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "" color=- O=. B=. S=. U=. I=F
-   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- diamond_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1124,14 +1116,6 @@ armor.slotNoun(FEET) = Boots
    "It asks for a moment before it answers." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
--- dev_long_bow + power 3
-   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Quiver: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
-   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["16.1" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "" color=- O=. B=. S=. U=. I=F
-   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- diamond_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1344,4 +1328,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 166 renderings ===
+=== 164 renderings ===

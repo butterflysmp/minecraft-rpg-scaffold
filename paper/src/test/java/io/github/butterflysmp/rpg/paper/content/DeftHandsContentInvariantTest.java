@@ -47,10 +47,10 @@ class DeftHandsContentInvariantTest {
      * breacher, whose class and reload_ticks lines carry a trailing "# BEN" comment: a pre-existing blind spot of this
      * row (it read 6 without breacher on the base too). The pool rows below load real definitions and include it.
      */
-    private static final int KNOWN_RANGER_WEAPONS = 10;   // 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
+    private static final int KNOWN_RANGER_WEAPONS = 9;   // 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
 
     /** The weapons the reload pattern matches: the ranger weapons above but the Crossbow, which has no reload. */
-    private static final int KNOWN_RELOADING_WEAPONS = 8;   // 2026-12-06: + dev_long_bow (S11), a copy of the Bow
+    private static final int KNOWN_RELOADING_WEAPONS = 7;   // 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11), a copy of the Bow
 
     /** {@code class: ranger} at column 0 -- the weapon's OWN class, never a nested one. */
     private static final Pattern RANGER_CLASS = Pattern.compile("(?m)^class:\\s*ranger\\s*$");

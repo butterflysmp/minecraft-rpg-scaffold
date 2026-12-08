@@ -58,7 +58,6 @@ class UniqueSlotContentTest {
             "crossbow=deft_hands,expanded_quiver,power,unbreaking",   // 2026-12-05: the Ranger rework, PR F, a magazine and a reload
             "crystal_shard_staff=attunement,unbreaking",
             "cursed_emerald=attunement,unbreaking",
-            "dev_long_bow=deft_hands,expanded_quiver,power,unbreaking",   // 2026-12-06 (S11): NEW, a copy of the Bow's pool
             "diamond_axe=unbreaking", "diamond_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -152,13 +151,13 @@ class UniqueSlotContentTest {
     @Test
     void theShippedSetIsRecountedWithAControl() {
         Loaded l = load();
-        assertEquals(33, l.weapons(), "2026-12-06: + dev_long_bow (ls content/weapons/*.yml | wc -l = 33); 2026-12-06: + slingshot (ls content/weapons/*.yml | wc -l = 32); 2026-12-01: + mini_golem_seeds (ls content/weapons/*.yml | wc -l = 31); 2026-12-01: + blaze_lantern (ls content/weapons/*.yml | wc -l = 30); 2026-11-29: + revenant_repeater (ls content/weapons/*.yml | wc -l = 29); 2026-11-28: + soul_knife (ls content/weapons/*.yml | wc -l = 28); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; recount: ls content/weapons | wc -l = 27, 26 at 305e1361");
+        assertEquals(32, l.weapons(), "2026-12-07: - dev_long_bow, deleted (ls content/weapons/*.yml | wc -l = 32); 2026-12-06: + dev_long_bow (ls content/weapons/*.yml | wc -l = 33); 2026-12-06: + slingshot (ls content/weapons/*.yml | wc -l = 32); 2026-12-01: + mini_golem_seeds (ls content/weapons/*.yml | wc -l = 31); 2026-12-01: + blaze_lantern (ls content/weapons/*.yml | wc -l = 30); 2026-11-29: + revenant_repeater (ls content/weapons/*.yml | wc -l = 29); 2026-11-28: + soul_knife (ls content/weapons/*.yml | wc -l = 28); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; recount: ls content/weapons | wc -l = 27, 26 at 305e1361");
         assertEquals(1, l.shields());
         assertEquals(32, l.armor());   // 2026-12-03: + wither_rot (A1); 2026-11-25: + copper (C1); grep -h "^    material:" content/armor/*.yml | wc -l = 28
         assertEquals(29, l.tools());   // 2026-12-02: + the twenty crafted tools and the four netherite tools (grep -cE "^  [a-z_]+:\s*$" content/tools/*.yml, summed = 29)
         assertEquals(6, l.accessories());   // 2026-12-01: - blink_tome (enchantable now, B7, refused here likewise); - healing_tome (enchantable now: this loader has no enchants, so it is refused here, as the necklace and the Clump are); 2026-11-26: + healing_tome; + blink_tome
-        assertEquals(101, l.gear().size());   // 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (as above); 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife; 2026-11-25: + bone_whistle; + the four copper pieces (C1); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
-        assertEquals(101, MASTER_POOLS.size(), "the snapshot covers the same 101 (2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome, not loaded here; 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife)");
+        assertEquals(100, l.gear().size());   // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (as above); 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife; 2026-11-25: + bone_whistle; + the four copper pieces (C1); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
+        assertEquals(100, MASTER_POOLS.size(), "the snapshot covers the same 100 (2026-12-07: - dev_long_bow, deleted; 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome, not loaded here; 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife)");
         assertEquals(39, l.real().size(), "2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); a real server (2026-11-25: + Sharpened Glass, 23 at 9a6ed020): the eleven, Kinetic Tremors, Airburst Flames, Lapis Crystal, (2026-11-24)"
                 + " Shatter Caps, (2026-11-24) Focused Beam (2026-11-24) the five guaranteed cast tunes, Wildfire and (F3) Mana Burn");
         assertEquals(39, l.dev().size(), "2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); a dev server: the same, since the dev example was deleted (W5); 2026-11-25: + sharpened_glass");
@@ -193,7 +192,7 @@ class UniqueSlotContentTest {
                 assertEquals(Optional.empty(), g.gearElement(), g.id() + " declares no element");
             }
         }
-        assertEquals(33, withElement); // 2026-12-06: + dev_long_bow (kinetic); + slingshot (kinetic); 2026-12-01: + mini_golem_seeds (kinetic); 2026-12-01: + blaze_lantern (fire); 2026-11-29: + revenant_repeater (undead); 2026-11-28: + soul_knife (undead); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons | wc -l = 27
+        assertEquals(32, withElement); // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (kinetic); + slingshot (kinetic); 2026-12-01: + mini_golem_seeds (kinetic); 2026-12-01: + blaze_lantern (fire); 2026-11-29: + revenant_repeater (undead); 2026-11-28: + soul_knife (undead); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons | wc -l = 27
     }
 
     private static final List<String> FIRE_MAGE = List.of("blaze_kings_staff", "flint_staff", "living_lantern");
@@ -228,11 +227,11 @@ class UniqueSlotContentTest {
                 assertEquals(List.of(), pool, g.id());
             }
         }
-        assertEquals(20, kinetic, "the kinetic weapons (2026-12-06: + dev_long_bow, 20; + slingshot, 19; 2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
+        assertEquals(19, kinetic, "the kinetic weapons (2026-12-07: - dev_long_bow, deleted, 19; 2026-12-06: + dev_long_bow, 20; + slingshot, 19; 2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
         assertEquals(List.of("mini_golem_seeds"), barredKinetic, "ruling K bars exactly the seeds");
         // grep -l '^element: kinetic' content/weapons/*.yml, 2026-12-01: 18, of which every one but the seeds.
         assertEquals(List.of("boltor", "bone_club", "bow", "breacher", "broken_bottle", "copper_sword", "crossbow",
-                "crystal_shard_staff", "cursed_emerald", "dev_long_bow", "diamond_sword", "golden_sword", "iron_sword", "lapis_staff",
+                "crystal_shard_staff", "cursed_emerald", "diamond_sword", "golden_sword", "iron_sword", "lapis_staff",
                 "netherite_sword", "short_bow", "slingshot", "stone_sword", "wooden_sword"), tremorKinetic.stream().sorted().toList(),
                 "every OTHER kinetic weapon keeps it");
         assertEquals(3, fireMage, "blaze_kings_staff, flint_staff, living_lantern; dragons_breath is fire but ranger");
@@ -275,7 +274,7 @@ class UniqueSlotContentTest {
                     ids(EnchantRoll.weaponPoolFor(g.id(), EnchantRollItems.has(g), cls, roster)), g.id());
             checked++;
         }
-        assertEquals(101, checked, "the control: every shipped gear was asked");   // 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (not loaded here); 2026-11-28: + soul_knife; 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
+        assertEquals(100, checked, "the control: every shipped gear was asked");   // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (not loaded here); 2026-11-28: + soul_knife; 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
     }
 
     /**
