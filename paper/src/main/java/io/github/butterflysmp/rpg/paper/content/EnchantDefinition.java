@@ -149,7 +149,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
 
     /**
      * An enchant with no quantity requirement (YAML {@code requires:} absent). The seat's ruling H, 2026-11-22, added
-     * {@code requires}; every enchant but deft_hands and expanded_quiver needs none.
+     * {@code requires}; every enchant but deft_hands needs none (expanded_quiver declared quiver until 2026-12-07).
      */
     public EnchantDefinition(String id, String displayName, int maxLevel, EnchantEffect effect, GearClass gearClass,
                              List<Integer> valueByLevel, String icon) {
@@ -252,17 +252,13 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                  MANA_REGEN,
                  HEALTH_REGEN,
                  COOLDOWN_REDUCTION,
-                 MAX_SOULS            -> Gate.ARMOR_ONLY;
+                 MAX_SOULS,
+                 // E1 (the seat, 2026-12-07; Ben: "Expanded Quiver moves to leggings"): read off the WORN LEGGINGS since
+                 // then, so armor-only for every reason above. It was RANGER_ONLY while a magazine was the held weapon's.
+                 QUIVER_SIZE          -> Gate.ARMOR_ONLY;
             case DURABILITY -> Gate.UNIVERSAL_ONLY;
-            // A MAGAZINE is the thing this effect modifies, and only ranger weapons author one.
-            // NOT MAIN_HAND_ONLY, though it is read off the main hand exactly as DAMAGE is: that
-            // gate admits `class: universal`, which is right for damage (every weapon deals some)
-            // and is the dangerous typo here -- a universal quiver enchant would enter every sword's
-            // roll pool and sell an XP unlock that does nothing. Same refusal ARMOR_ONLY and
-            // SHIELD_ONLY make, for the same reason.
-            case QUIVER_SIZE -> Gate.RANGER_ONLY;
-            // DEFT HANDS: the RELOAD is the thing this effect modifies, and magazine <=> reload is enforced both ways
-            // (WeaponDefinition), so it is exactly the set QUIVER_SIZE reaches. Same gate, same refusal of universal.
+            // DEFT HANDS: the RELOAD is the thing this effect modifies, and only a ranger weapon has one (a bow's reloads
+            // the player's quiver, a crossbow's its magazine). NOT universal: it would roll onto every sword, inert.
             case RELOAD_TIME -> Gate.RANGER_ONLY;
             // A BEHAVIOUR acts on the hits of the weapon in the MAIN HAND that made them (B2), so a fighting class or universal.
             case SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT -> Gate.MAIN_HAND_ONLY;
@@ -414,8 +410,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             }
             case RANGER_ONLY -> {
                 // Narrower than MAIN_HAND_ONLY by exactly one value: `universal` is REFUSED. The
-                // quiver-size scan reads the main hand, but the stat it moves is a MAGAZINE, and a
-                // weapon with no magazine resolves nothing -- so a universal one would roll onto
+                // reload scan reads the main hand (quiver size did too until 2026-12-07), but what it moves is a RELOAD, and a
+                // weapon with no reload resolves nothing -- so a universal one would roll onto
                 // every sword in the game and grant nothing there.
                 //
                 // Stated as what the gate CAN be rather than what it cannot, which is the lesson

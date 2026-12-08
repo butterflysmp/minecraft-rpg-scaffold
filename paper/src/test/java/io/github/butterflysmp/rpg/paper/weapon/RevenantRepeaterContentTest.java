@@ -174,9 +174,10 @@ class RevenantRepeaterContentTest {
         System.out.println("RR1 POOLS " + mine + " BOLTOR " + boltor);
         assertEquals(new EnchantRoll.Has(false, false, true), EnchantRollItems.has(all.find("revenant_repeater").orElseThrow()));
         assertFalse(mine.getFirst().contains("expanded_quiver") || mine.getFirst().contains("deft_hands"), mine.getFirst());
-        assertTrue(boltor.getFirst().contains("expanded_quiver") && boltor.getFirst().contains("deft_hands"),
-                "CONTROL: both roll on the Boltor: " + boltor.getFirst());
-        List<String> boltorWithout = List.of(boltor.getFirst().replace("deft_hands, ", "").replace("expanded_quiver, ", ""));
+        // 2026-12-07 (the seat's E1): Expanded Quiver rolls on leggings, on no weapon, so Deft Hands is the control alone.
+        assertTrue(boltor.getFirst().contains("deft_hands") && !boltor.getFirst().contains("expanded_quiver"),
+                "CONTROL: Deft Hands rolls on the Boltor, Expanded Quiver on no weapon: " + boltor.getFirst());
+        List<String> boltorWithout = List.of(boltor.getFirst().replace("deft_hands, ", ""));
         assertEquals(boltorWithout.getFirst(), mine.getFirst(), "every other normal enchant as on the Boltor");
         assertEquals(List.of("Pool: power, unbreaking", "Unique pool: ", "Weapon pool: "), mine, "the pools, whole");
     }

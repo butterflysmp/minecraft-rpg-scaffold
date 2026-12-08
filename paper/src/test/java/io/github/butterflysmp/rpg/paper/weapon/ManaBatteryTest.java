@@ -190,7 +190,9 @@ class ManaBatteryTest {
             assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
                     EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
-            assertEquals(a.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.CHEST ? List.of("chronos") : List.of(),   // 2026-11-28: + chronos (T1)
+            assertEquals(a.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.CHEST ? List.of("chronos")   // 2026-11-28: + chronos (T1)
+                            : a.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.LEGS ? List.of("expanded_quiver")   // 2026-12-07 (E1)
+                            : List.of(),
                     EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(a), EnchantRoll.Has.NOTHING,
                     GearClass.ARMOR, roster).stream().map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ": slot 0");
             assertEquals(List.of(), EnchantRoll.uniquePoolFor(a.gearElement(), EnchantRoll.Has.NOTHING, GearClass.ARMOR,

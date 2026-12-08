@@ -193,8 +193,10 @@ public enum EnchantEffect {
      * <p><b>Distinct from {@link #MAX_HEALTH} and {@link #DEFENSE} on this enum's standing rule:</b>
      * they share the shape of their content -- a flat {@code value_by_level} in points -- and none
      * of their arithmetic or their destination. Those two sum into a stat read at the moment of use;
-     * this one resolves a CAPACITY that a per-item magazine is then clamped against, and it is read
-     * off the MAIN HAND rather than the worn pieces.
+     * this one resolves a CAPACITY that a count is then clamped against. <b>Since the seat's E1/E2 (2026-12-07) it is
+     * read off the worn LEGGINGS and sizes the PLAYER's quiver</b> ({@code PlayerQuiver.capacity}); until then it was read
+     * off the MAIN HAND and sized the held weapon's magazine, which reads no player quiver stat since
+     * ({@code QuiverSize.magazine}).
      *
      * <p><b>Its direction is POSITIVE</b> -- more arrows is better -- so its gate is
      * {@code QuiverSize.boosts}, which is {@code > NONE}. {@code ReloadTime} in the same family is

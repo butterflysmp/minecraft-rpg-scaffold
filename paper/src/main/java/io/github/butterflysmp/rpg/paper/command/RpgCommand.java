@@ -1409,11 +1409,9 @@ public final class RpgCommand {
                                 io.github.butterflysmp.rpg.core.weapon.PlayerQuiver.capacity(
                                         adapters.stats().quiverSizeBonusValue(player.getUniqueId()) + amount,
                                         adapters.stats().quiverSizePercentValue(player.getUniqueId())))
-                        : String.format("%d -> %d rounds once packed",
-                        weapon.quiverSize(),
-                        QuiverSize.resolve(weapon.quiverSize(),
-                                adapters.stats().quiverSizeBonusValue(player.getUniqueId()) + amount,
-                                adapters.stats().quiverSizePercentValue(player.getUniqueId()))))   // Q5
+                        // E3 (2026-12-07): the boost is a PLAYER quiver stat, and a crossbow's magazine reads none.
+                        : String.format("%d rounds: a crossbow's magazine reads no quiver stat",
+                        QuiverSize.magazine(weapon.quiverSize(), QuiverSize.NO_PERCENT)))
                 .orElse("no quiver weapon held -- hold one and fire to see it");
 
         player.sendMessage(Component.text(

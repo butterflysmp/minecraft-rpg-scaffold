@@ -106,6 +106,8 @@ rarity: legendary
 # The enchant is NOT changed by this file and neither is its gate; what is changed is that the
 # uniformity argument now has a counter-example, and that comment prints this row rather than
 # reading as though the range were still 8..12. A finding this weapon CREATES.
+# 2026-12-07 (the seat's E1, E3): Expanded Quiver rolls on LEGGINGS now, on no weapon, and a crossbow's magazine reads no
+# player quiver stat (QuiverSize.magazine). The lines above about it on this weapon are the RECORD of the old shape.
 class: ranger
 # THE RANGER REWORK, T1 (the seat, 2026-12-05): every Ranger weapon declares its type. A crossbow's store is its Magazine.
 ranger_type: crossbow

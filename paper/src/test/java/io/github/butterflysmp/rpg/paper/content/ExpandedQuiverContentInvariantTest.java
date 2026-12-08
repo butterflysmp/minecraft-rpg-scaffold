@@ -22,6 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <b>THE ENFORCER FOR EXPANDED QUIVER'S ROLL GATE: A RANGER WEAPON WITH NO MAGAZINE WOULD RENDER AN
  * HONEST-LOOKING TOOLTIP FOR NOTHING.</b>
  *
+ * <p><b>SUPERSEDED IN PART, 2026-12-07 (the seat's E1):</b> Expanded Quiver is {@code class: armor},
+ * {@code armor_slot: legs}, and moves the PLAYER's quiver, so it reaches no weapon at all. The rows below now pin that,
+ * and the account that follows is KEPT as the record of the ranger shape it was written for.
+ *
  * <p>{@code expanded_quiver.yml} is {@code class: ranger}, so it enters the roll pool of EVERY ranger
  * weapon. Its effect resolves a MAGAZINE. A ranger weapon that authors no {@code quiver_size} would
  * therefore roll the enchant, render <i>"+2 Quiver Arrows"</i>, and grant <b>zero</b> -- which is the
@@ -183,27 +187,34 @@ class ExpandedQuiverContentInvariantTest {
      * the enchant's declared requirement ({@code requires: quiver}), so a ranger weapon with no magazine (the Crossbow)
      * passes BECAUSE THE ENCHANT CANNOT REACH IT, not because it is excused. NO exemption list exists or may be added.
      */
+    /**
+     * SINCE THE SEAT'S E1 (2026-12-07; Ben: "Expanded Quiver moves to leggings"): NO WEAPON ROLLS IT, ranger or not. The
+     * quantity it moves is now the PLAYER's quiver, which every player has (24 at base), and it rolls on leggings
+     * alone ({@code ExpandedQuiverLeggingsTest}). Until then this row asserted "a ranger weapon rolls it exactly when it
+     * authors a magazine", and the Boltor was its control. The control is now a ranger enchant the Boltor still rolls.
+     */
     @Test
-    void everyRangerWeaponThatCanRollExpandedQuiverAuthorsAMagazine() {
+    void noWeaponRollsExpandedQuiver() {
         var roll = RollPools.load();
         List<String> offenders = new ArrayList<>();
-        List<String> reached = new ArrayList<>();
+        int asked = 0;
         for (var w : roll.weapons().all()) {
-            if (w.weaponClass() != io.github.butterflysmp.rpg.core.weapon.WeaponClass.RANGER) continue;
-            boolean rolls = roll.after(w).contains("expanded_quiver");
-            if (rolls) reached.add(w.id());
-            if (rolls != w.hasQuiver()) offenders.add(w.id() + " quiver_size=" + w.quiverSize() + " rolls=" + rolls);
+            if (roll.after(w).contains("expanded_quiver")) offenders.add(w.id());
+            asked++;
         }
-        assertTrue(offenders.isEmpty(),
-                "expanded_quiver's pool and the magazine disagree: " + offenders + " -- on a weapon with no magazine "
-                        + "it would render \"+N Quiver Arrows\" while granting ZERO; on one with a magazine it was lost");
-        assertTrue(reached.contains("boltor"), "CONTROL: the Boltor's pool holds expanded_quiver");
+        assertTrue(offenders.isEmpty(), "a weapon rolls expanded_quiver: " + offenders);
+        assertTrue(asked > 30, "the control: every weapon was asked (" + asked + ")");
+        assertTrue(roll.after(roll.weapons().find("boltor").orElseThrow()).contains("deft_hands"),
+                "CONTROL: the Boltor's pool was read, and holds deft_hands");
     }
 
-    /** The requirement is declared BESIDE THE ENCHANT, so the pool's filter is not silently absent. */
+    /**
+     * It declares NO requirement since E1: a leggings slot has no magazine to require, and the player's quiver it moves
+     * exists on everyone. It was {@code requires: quiver} (ruling H, 2026-11-22) while it rolled on weapons.
+     */
     @Test
-    void expandedQuiverDeclaresTheQuantityItReads() {
-        assertEquals(io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.QUIVER,
+    void expandedQuiverDeclaresNoRequirementOnLeggings() {
+        assertEquals(io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.NONE,
                 RollPools.load().enchants().find("expanded_quiver").orElseThrow().requires());
     }
 

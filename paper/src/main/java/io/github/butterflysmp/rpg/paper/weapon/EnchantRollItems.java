@@ -226,7 +226,7 @@ public final class EnchantRollItems {
     /**
      * THE QUANTITIES THIS GEAR HAS (the seat's ruling H, 2026-11-22): a reload when reload_ticks is above 0, a quiver when
      * quiver_size is; a wielder's hit unless every trigger is a summon or an order to one (ruling K, 2026-12-01). Only a weapon can have any; every other kind has NOTHING, which no shipped requirement needs
-     * because deft_hands and expanded_quiver are ranger enchants.
+     * because deft_hands is a ranger enchant (expanded_quiver was too, until 2026-12-07; it is a leggings enchant since).
      */
     public static EnchantRoll.Has has(GearDefinition definition) {
         if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {

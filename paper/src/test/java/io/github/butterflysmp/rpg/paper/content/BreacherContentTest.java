@@ -188,7 +188,8 @@ class BreacherContentTest {
      *   <li><b>power</b> moves each pellet's hitBase (6 x score / 100): continuous, and every Breacher has it.
      *       PASSES; level I rounds away on one pellet's popup (6.3 reads "6"), recorded in breacher.yml.</li>
      *   <li><b>deft_hands</b> moves reload_ticks 60: 54 / 48 / 42. PASSES.</li>
-     *   <li><b>expanded_quiver</b> moves quiver_size 2 by +1/+2/+3, flat. PASSES (+50% at level I: OPEN FOR BEN).</li>
+     *   <li><b>expanded_quiver</b> moved quiver_size 2 by +1/+2/+3, flat, until 2026-12-07; it rolls on leggings since (E1),
+     *       and a crossbow's magazine reads no player quiver stat (E3).</li>
      *   <li><b>unbreaking</b> moves durability, and a crossbow has vanilla durability. PASSES.</li>
      * </ul>
      */
@@ -200,10 +201,10 @@ class BreacherContentTest {
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
         WeaponDefinition w = breacher(new ArrayList<>());
         var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(w);
-        assertEquals(List.of("deft_hands", "expanded_quiver", "power", "unbreaking"),
+        assertEquals(List.of("deft_hands", "power", "unbreaking"),   // 2026-12-07 (E1): - expanded_quiver
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
         // Each quantity the pool moves exists on this weapon, non-zero:
-        assertTrue(w.hasQuiver() && w.quiverSize() == 2, "expanded_quiver's magazine");
+        assertTrue(w.hasQuiver() && w.quiverSize() == 2, "its magazine (Extended Mag's quantity, M1)");
         assertEquals(60, w.reloadTicks(), "deft_hands' reload");
         assertTrue(blast(w).onHit().contains(new EffectSpec.Damage(40, "kinetic")), "power's per-pellet literal, 40 since the rework");
     }

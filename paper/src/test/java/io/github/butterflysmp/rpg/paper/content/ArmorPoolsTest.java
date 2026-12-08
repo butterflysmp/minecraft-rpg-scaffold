@@ -75,9 +75,11 @@ class ArmorPoolsTest {
             String key = EnchantRollItems.slotZeroKey(piece);
             assertEquals(EnchantRoll.armorSlotPool(piece.slot()), key, piece.id() + ": slot 0 rolls by its armor slot");
             // 2026-11-28 (Chronos, T1; Ben: "Chestplate only"): the first piece-specific enchant ships, on chestplates.
-            assertEquals(piece.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.CHEST ? List.of("chronos") : List.of(),
+            // 2026-12-07 (E1; Ben: Expanded Quiver moves to leggings): expanded_quiver on leggings.
+            assertEquals(piece.slot() == ArmorSlot.CHEST ? List.of("chronos")
+                            : piece.slot() == ArmorSlot.LEGS ? List.of("expanded_quiver") : List.of(),
                     ids(EnchantRoll.weaponPoolFor(key, EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster)),
-                    piece.id() + ": slot 0, piece-specific: chronos on a chestplate, none elsewhere");
+                    piece.id() + ": slot 0, piece-specific: chronos on a chestplate, expanded_quiver on leggings, none elsewhere");
             assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(piece.gearElement(), EnchantRoll.Has.NOTHING,
                     GearClass.ARMOR, roster)), piece.id() + ": slot 1, element-specific: armor has no element (E2)");
             assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),

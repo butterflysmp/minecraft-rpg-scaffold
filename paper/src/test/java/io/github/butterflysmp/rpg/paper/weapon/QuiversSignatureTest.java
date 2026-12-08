@@ -402,6 +402,8 @@ class QuiversSignatureTest {
                     if (code.contains("capacityIn") || code.contains("capacityOf(")
                             || code.contains("QuiverState.from(")
                             || code.contains("QuiverSize.resolve(")
+                            // E3 (2026-12-07): a crossbow's magazine, resolved by QuiverSize.magazine (resolve, no flat term).
+                            || code.contains("QuiverSize.magazine(")
                             || code.contains("import static "
                                     + "io.github.butterflysmp.rpg.core.weapon.QuiverState.")
                             || code.contains("import static "

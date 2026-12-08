@@ -44,3 +44,5 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Player quiver, 2026-12-07) Hold any bow: the arrow field and the Nexus mirror show YOUR quiver (24 at base), and every bow shows the same count. Shoot one bow, switch to another: does the one count falling feel right?
 - (Player quiver reload, 2026-12-07) With a bow held and plain arrows in your inventory, left-click: your quiver reloads, taking only what it lacks. Relog mid-reload: are the arrows in your quiver when you come back?
 - (Bow tooltips, 2026-12-07) A bow's tooltip no longer has a Quiver line (the arrows are yours, not the bow's). Does anything feel missing?
+- (Expanded Quiver on leggings, 2026-12-07) Put on leggings with Expanded Quiver I/II/III: your quiver holds 30/36/42 (24 without). Hold any bow: does the bigger quiver feel worth a leggings slot?
+- (Crossbows and Expanded Quiver, 2026-12-07) With those leggings on, a crossbow's magazine does not change (the Boltor still holds 8). A crossbow that already carries Expanded Quiver now shows it as inert. Does that read clearly?

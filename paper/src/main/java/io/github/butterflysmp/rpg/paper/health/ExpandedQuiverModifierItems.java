@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Reading the QUIVER-SIZE bonus the weapon in a player's MAIN HAND grants through Expanded Quiver.
+ * Reading the QUIVER-SIZE bonus a player's worn LEGGINGS grant through Expanded Quiver (the main hand until 2026-12-07).
  *
  * <p>The enchant-reading twin of {@link QuiverSizeModifierItems}, which reads the same stat from a
  * PDC instrument instead. That file predicted this one before it existed, under <i>"It reconciles
@@ -33,29 +33,29 @@ import java.util.Map;
  * <h2>The keys are NAMESPACED, for a reason ONE SLOT makes sharper than four</h2>
  *
  * {@link QuiverSizeModifierItems} walks ALL slots on bare {@link EquipmentSlot#name()} keys, so it
- * will happily key {@code "HAND"}. This scanner reads the hand too. <b>A player holding a
- * quiver_size_boost instrument in the same hand as an Expanded Quiver weapon is ONE SLOT producing
- * TWO sources</b>, and unprefixed they collide on one key -- {@code Stat.putModifier} is
- * put-or-REPLACE, so one would silently erase the other.
+ * will key {@code "LEGS"} for an instrument in that slot. This scanner reads the leggings (the hand until
+ * 2026-12-07). <b>ONE SLOT producing TWO sources</b>, unprefixed, would collide on one key --
+ * {@code Stat.putModifier} is put-or-REPLACE, so one would silently erase the other.
  *
- * <p>That is not hypothetical here the way it is for armor: the instrument is mintable by
- * {@code /rpg give} and an enchanted Boltor is mintable beside it, so the collision is one command
- * away. {@code ExpandedQuiverTest.twoSourcesInOneSlotMustNotShareAKeyOrOneSILENTLYERASESTheOther}
- * pins it in core, where a unit test can reach {@code Stat} directly.
+ * <p>The collision was one command away while this read the hand (an instrument and an enchanted Boltor, both
+ * mintable by {@code /rpg give}). In the leggings slot it needs one item to be both, which nothing mints; the prefix
+ * stays, because it makes the two key spaces disjoint by construction rather than by what is mintable today.
+ * {@code ExpandedQuiverTest.twoSourcesInOneSlotMustNotShareAKeyOrOneSILENTLYERASESTheOther} pins it in core, where a
+ * unit test can reach {@code Stat} directly.
  *
- * <h2>MAIN HAND ONLY, which is narrower than both files this was modelled on</h2>
+ * <h2>THE LEGGINGS ONLY (the seat's E1/E2, 2026-12-07). IT READ THE MAIN HAND UNTIL THEN</h2>
  *
- * {@link GrowthModifierItems} reads four armor slots; {@link QuiverSizeModifierItems} reads every
- * slot. <b>This reads exactly one.</b> A quiver belongs to the weapon being FIRED, and only the main
- * hand fires -- so a Boltor in the off-hand or the boots slot grants nothing, which is what
- * {@code Gate.RANGER_ONLY} already promises on the content side.
+ * <p>Ben: Expanded Quiver moves to leggings, +6/12/18. The arrows are the PLAYER's quiver now, not the held
+ * weapon's, so the enchant is worn, as every armor stat is: {@code class: armor}, {@code armor_slot: legs},
+ * {@code Gate.ARMOR_ONLY}. <b>This reads exactly one slot, {@link #SLOT}</b>, as {@code ChronosModifierItems} reads the
+ * chest: a leggings-slot enchant on any other worn piece cannot roll ({@code EnchantRoll.armorSlotPool}), and a
+ * broken pair grants nothing, as every armor scan skips a broken piece. Until 2026-12-07 this read the MAIN HAND,
+ * because a magazine belonged to the weapon being fired; a crossbow's magazine now reads no player quiver stat
+ * ({@code QuiverSize.magazine}), and a bow's arrows are {@code PlayerQuiver.capacity} of this stat.
  *
- * <p>Said here because the template walks more than this does, and a reader arriving from either
- * sibling will expect a loop.
- *
- * <p>Absent-not-zeroed, like every sibling: a hand holding no Expanded Quiver contributes NO ENTRY,
- * so the reconciler's removal branch does the cleanup when the weapon leaves by any route -- swap,
- * drop, break, death, {@code /clear}.
+ * <p>Absent-not-zeroed, like every sibling: leggings carrying no Expanded Quiver contribute NO ENTRY,
+ * so the reconciler's removal branch does the cleanup when they come off by any route -- unequip,
+ * break, death, {@code /clear}.
  *
  * <h2>THE GATE IS {@code > NONE}, AND THE DIRECTION IS WHY</h2>
  *
@@ -74,12 +74,15 @@ public final class ExpandedQuiverModifierItems {
 
     /**
      * The prefix that keeps these sources disjoint from {@link QuiverSizeModifierItems}' bare slot
-     * keys. Both scanners can produce a source for the main hand; see the class javadoc.
+     * keys. Both scanners can produce a source for the leggings; see the class javadoc.
      */
     static final String SOURCE_PREFIX = "expandedquiver:";
 
+    /** The one slot read: the LEGGINGS (the seat's E1/E2, 2026-12-07; the main hand until then). */
+    static final EquipmentSlot SLOT = EquipmentSlot.LEGS;
+
     /**
-     * The quiver-size modifiers the weapon in the player's main hand justifies right now.
+     * The quiver-size modifiers the player's worn leggings justify right now.
      *
      * <p><b>Merge this into the instrument scan's map and reconcile ONCE.</b> See the class javadoc.
      *
@@ -95,14 +98,15 @@ public final class ExpandedQuiverModifierItems {
         EntityEquipment equipment = player.getEquipment();
         if (equipment == null) return desired;
 
-        // ONE SLOT, not a loop. See the class javadoc: only the main hand fires.
+        // ONE SLOT, not a loop: the leggings (E1, 2026-12-07). See the class javadoc.
+        if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(equipment.getItem(SLOT))) return desired;
         double bonus = EnchantValues.totalFor(
-                EnchantItems.read(equipment.getItem(EquipmentSlot.HAND), keys), enchants,
+                EnchantItems.read(equipment.getItem(SLOT), keys), enchants,
                 EnchantEffect.QUIVER_SIZE);
 
         int arrows = QuiverSize.arrows(bonus);
         if (QuiverSize.boosts(arrows)) {
-            desired.put(SOURCE_PREFIX + EquipmentSlot.HAND.name(),
+            desired.put(SOURCE_PREFIX + SLOT.name(),
                     (double) QuiverSize.contribution(arrows));
         }
         return desired;

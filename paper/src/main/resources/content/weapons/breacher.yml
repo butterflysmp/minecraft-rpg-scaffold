@@ -32,6 +32,8 @@
 #     magazine. It is the LARGEST relative effect it has on any shipped weapon (+50% / +100% / +150%, against the
 #     Boltor's +12.5% / +25% / +37.5%), the counter-example expanded_quiver.yml's uniformity argument already has in
 #     Dragon's Breath, made larger. Recorded, not changed: OPEN FOR BEN. Each added round costs one more cobblestone.
+# 2026-12-07 (the seat's E1, E3): Expanded Quiver rolls on LEGGINGS now, on no weapon, and a crossbow's magazine reads no
+# player quiver stat (QuiverSize.magazine). The lines above about it on this weapon are the RECORD of the old shape.
 #   Unbreaking (effect durability): a crossbow is durable (above). Real.
 #   THE REWORK (2026-11-22) MOVES ONE FIGURE: Power's multiplicand is now 40 a pellet, so levels I/II/III read 42 /
 #     44 / 46 on one pellet's popup, all legible (the "6" / "7" / "7" above was the old 6). Every other quantity is

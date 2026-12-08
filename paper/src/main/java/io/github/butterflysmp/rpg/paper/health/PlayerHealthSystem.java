@@ -551,7 +551,7 @@ public final class PlayerHealthSystem implements HealthListener {
             // states, arriving at the stat this file's own comment predicted it would. The quiver
             // gained a second source when Expanded Quiver landed: the PDC instrument
             // (QuiverSizeModifierItems, all slots) and the enchant (ExpandedQuiverModifierItems,
-            // main hand only). ModifierReconciler.reconcile removes every applied source ABSENT
+            // the leggings since 2026-12-07, the main hand before). ModifierReconciler.reconcile removes every applied source ABSENT
             // from the map it is handed, so reconciling the two separately would have each wipe the
             // other's -- the magazine would hold whichever ran last, silently and forever.
             //

@@ -8,7 +8,7 @@
 #
 # NO quiver_size, NO reload_ticks, NO ammo (R1): absent is WeaponDefinition.NO_QUIVER, the declared no-quiver state the
 # vanilla crossbow already ships in. So no quiver or reload line on the tooltip, no quiver field on the HUD, and the two
-# quiver enchants (Expanded Quiver, `requires: quiver`; Deft Hands, `requires: reload`) never roll on it (R6).
+# quiver enchants (Expanded Quiver, `requires: quiver` until 2026-12-07, a leggings enchant since; Deft Hands, `requires: reload`) never roll on it (R6).
 # Loot only: no tier, no recipe, no world loot table yet.
 id: revenant_repeater
 display_name: "Revenant Repeater"   # BEN

@@ -34,6 +34,8 @@
 #   - KNOCKBACK 0.1, Ben, 2026-12-05: "2. sure" (the short bows' value, a starting point), as the Bow's.
 #   - ITS ENCHANT POOL GROWS: with a magazine and a reload it now has both quantities, so deft_hands and
 #     expanded_quiver can roll on it. Ruling H's "power and unbreaking only" was a consequence of having neither.
+# 2026-12-07 (the seat's E1, E3): Expanded Quiver rolls on LEGGINGS now, on no weapon, and a crossbow's magazine reads no
+# player quiver stat (QuiverSize.magazine). The lines above about it on this weapon are the RECORD of the old shape.
 
 id: crossbow
 display_name: "Crossbow"

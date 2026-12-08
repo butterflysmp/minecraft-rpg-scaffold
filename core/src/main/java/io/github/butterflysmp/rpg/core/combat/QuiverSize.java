@@ -199,6 +199,19 @@ public final class QuiverSize {
     }
 
     /**
+     * A CROSSBOW'S MAGAZINE (the seat's E3, 2026-12-07): its AUTHORED {@code quiver_size} and nothing the player carries.
+     * The player's quiver stats (Expanded Quiver on his leggings, the instrument, a set's percent) size HIS quiver, which
+     * only a bow draws from ({@code PlayerQuiver.capacity}); a magazine reads neither. The percent is the held crossbow's
+     * own magazine term (Extended Mag, M2), resolved by {@link #resolve} with no flat term, so Ben's ".5s round up" and the
+     * {@link #MIN_CAPACITY} floor are the same rule here as there.
+     *
+     * @param magazinePercent the held crossbow's magazine percent (25 = +25%), or {@link #NO_PERCENT}
+     */
+    public static int magazine(int authoredCapacity, double magazinePercent) {
+        return resolve(authoredCapacity, NONE, magazinePercent);
+    }
+
+    /**
      * The one conversion from the {@code double} a {@code Stat} sums to whole arrows. FLOOR.
      *
      * <p><b>Exact for everything the content pipeline can produce, and the floor is for everything
