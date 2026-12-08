@@ -195,8 +195,9 @@ public final class SummonRides {
         }
         // The eye: the body's own, SCALED by now (READ, the reads account H.g: a SCALE change refreshes the dimensions on
         // the body's first tick, and a body is ridden only after a click, so never on that tick).
+        // A1 (the seat's amendment 1): aimed at nothing, so the saddle's bite spares every passive body (U1).
         SummonBites.bite(ctx, summon.get(), def.get().bite().get(), body, body.getEyeHeight(),
-                him.getLocation().getYaw(), true, now);
+                him.getLocation().getYaw(), null, true, now);
         return true;
     }
 

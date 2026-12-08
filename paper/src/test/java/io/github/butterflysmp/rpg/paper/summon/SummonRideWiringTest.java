@@ -142,7 +142,8 @@ class SummonRideWiringTest {
         int clock = at(l, "if (remaining > 0) {");
         assertEquals("ctx.log().info(SummonTrace.biteRefused(summon.get(), vec(body.getLocation()), remaining, now));", l.get(clock + 1));
         int lands = at(l, "SummonBites.bite(ctx, summon.get(), def.get().bite().get(), body, body.getEyeHeight(),");
-        assertEquals("him.getLocation().getYaw(), true, now);", l.get(lands + 1), "R10: his yaw, ridden=true");
+        assertEquals("him.getLocation().getYaw(), null, true, now);", l.get(lands + 1),
+                "R10: his yaw, ridden=true; A1 (the seat's amendment 1): aimed at nothing, so every passive body is spared");
         assertTrue(clock < lands);
     }
 
