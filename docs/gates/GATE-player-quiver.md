@@ -13,7 +13,7 @@ under each row.
 **THE STACK** (on #487 `docs/ammotip-notes` `d43bce2d`):
 - `quiver/c-profile-field` (Player quiver 3): FULL, reasons 1 and 2 (`storage/**`; the shape of his saved data: one key, `quiver`);
 - `quiver/d-core-rules` (Player quiver 4): FULL, reason 1 (`core/**/combat/**`);
-- `quiver/e-paper-wiring` (Player quiver 5): FULL, reason 1 (`paper/**/health/**`, `paper/**/profile/**`, `RpgListeners.java`);
+- `quiver/e-paper-wiring` (Player quiver 5): FULL, reason 1 (`paper/**/adapter/**`, `paper/**/profile/**`, `RpgListeners.java`);
 - `quiver/f-leggings` (Player quiver 6): FULL, reason 1 (`core/**/combat/**`, `paper/**/health/**`);
 - `quiver/g-extended-mag` (Player quiver 7): FULL, reason 5 (a new effect type, `magazine_size`);
 - `quiver/h-chainmail` (Player quiver 8): FULL, reasons 1 and 5 (`core/**/combat/**`, `paper/**/health/**`; a new set-bonus
