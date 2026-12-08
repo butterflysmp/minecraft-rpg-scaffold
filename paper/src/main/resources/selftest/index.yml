@@ -267,3 +267,8 @@ gates:
 # PQ2 to PQ7. One player online. Typed alone: /rpg selftest player-quiver. ONE ask, in PQ7.
 # Its document is docs/gates/GATE-player-quiver.md (SelfTestScenariosTest.docOf).
   - player-quiver
+# player-quiver-r (2026-12-07, the seat's rulings on GATE-player-quiver's readings, quiver/k-gate-r): PQ6R, the Chainmail
+# set with each piece held before it is worn, and PQ7R, his 11 with no reload in flight and PQ7's ask re-asked. One player
+# online. Typed alone: /rpg selftest player-quiver-r. ONE ask, in PQ7R. Its document is docs/gates/GATE-player-quiver-R.md
+# (SelfTestScenariosTest.docOf).
+  - player-quiver-r

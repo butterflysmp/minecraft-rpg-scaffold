@@ -515,3 +515,48 @@ reload); `REPLY "Quiver: 11/24 (yours, holding bow)"`, as predicted; then every 
 6. **PQ1.4:** his profile file `"quiver": 24` (predicted `11`).
 - **A NOTE, not a DIFFERENT clause: R0k's order, not its count.** the control's reply stands before the `PARSECHECK BEGIN` line. Listed for the
    seat only because a reader may expect the bracket to enclose it; the prediction was by count.
+
+---
+
+## THE SEAT'S RULINGS ON THE READINGS, 2026-12-07 (appended; nothing above is edited)
+
+*(From the seat's brief of 2026-12-07, "RULINGS ON GATE-player-quiver's READINGS, AND ITS RE-RUN GATE", in the seat's
+words. The re-run gate is `GATE-player-quiver-R.md`, scenario `player-quiver-r`, on `quiver/k-gate-r`.)*
+
+- **PQ6.1, PQ6.2, PQ6.3: VOID.** The instrument failed. The reading names it: PQ5's last hold left him on slot 1
+  (`0->1 item=crossbow`), PQ6's `rpg give chainmail_helmet` did not land in his hand, and `item replace ... armor.head
+  from ... weapon.mainhand` copied an empty hand. Three pieces are no set, so the reload was uncut. Re-run as PQ6R.
+  THE SEAT'S OWN MISS: it approved the row without the `hold: empty` and `probe_held` that GATE-recovery-chronos.yml
+  stages before a worn piece.
+- **PQ7.1: A WRONG PREDICTION; THE GAME WAS RIGHT.** Predicted nexus=11, read nexus=24. Source, READ by the seat at
+  803a06e9: PlayerQuiver.set (core weapon/PlayerQuiver.java lines 132 to 134) keeps a running reload; PlayerQuiver.read
+  settles it by Quiver.reload (core weapon/Quiver.java lines 200 to 202): clamp(11 + 24, 24) = 24. The reading's own
+  `QUIVER reloaded ... count=24 ... tick=4468` is PQ6's uncut reload (start=4408, completesAt=4468) maturing after the
+  set. The mirror showed his count. CLOSED.
+- **PQ1.3, PQ1.4: A WRONG PREDICTION; THE GAME WAS RIGHT.** Predicted 11, read 24. The stop saved his live count, 24, by
+  the same source; 24 is not the seed's 30, so a changed count reached his file. CLOSED.
+- **THE ASK: VOID.** Its question named 11/24 while every server action-bar line of the row read 24/24. Ben's "yes" is
+  recorded and is NOT counted. Re-asked in PQ7R.
+- **R0k's order: not a clause.** The count binds; replies are logged in bursts.
+
+### THE TWO READS, VERIFIED BY CC AT `803a06e9` (as the seat's brief requires)
+
+- **`PlayerQuiver.set`, READ** (`git show 803a06e9:core/src/main/java/io/github/butterflysmp/rpg/core/weapon/PlayerQuiver.java`):
+  line 132 `public PlayerQuiver set(int arrows, int capacity) {`, line 133 `return new PlayerQuiver(Quiver.clamp(arrows,
+  capacity), startedAt, completesAt, pending);`, line 134 `}`: the running reload's three fields are carried. Its
+  javadoc, line 131: "A running reload is kept." **`PlayerQuiver.read`**, lines 84 to 87: `if (startedAt.isEmpty() ||
+  isReloading(now)) return this;` then `return new PlayerQuiver(Quiver.reload(count, pending, capacity), …)`.
+  **As the seat wrote.**
+- **`Quiver.reload`, READ** (the same ref, `…/core/weapon/Quiver.java`): line 200 `public static int reload(int loaded,
+  int rounds, int capacity) {`, line 201 `return clamp(Math.max(loaded, 0) + Math.max(rounds, 0), capacity);`, line 202
+  `}`; `clamp` (lines 83 to 85) is `Math.min(Math.max(proposedLoaded, 0), Math.max(capacity, 0))`, so
+  `reload(11, 24, 24)` = `min(35, 24)` = **24. As the seat wrote.** EXECUTED at the boot's own ticks in
+  `GatePlayerQuiverRNumbersTest.pq7_theSeatsRuling_theRunningReloadWins` (4408 + 60 = 4468; 11 at 4467; 24 at 4468; 24
+  settled at the stop).
+- **The cause of PQ6's void (the seat's K2), READ:** `GATE-player-quiver-R.md`, section `## THE CAUSE OF PQ6's VOID,
+  READ`. The cause is the one the seat ruled.
+
+**Status line, appended 2026-12-07, on the seat's rulings: R0 PASS. PQ2, PQ3, PQ4 and PQ5 as predicted. PQ1's join and
+seed as predicted; PQ1.3 and PQ1.4 CLOSED (a wrong prediction; the game was right). PQ6 VOID, re-run as PQ6R. PQ7.1
+CLOSED (a wrong prediction; the game was right). The ask VOID, Ben's "yes" not counted, re-asked in PQ7R. The gate is
+completed by GATE-player-quiver-R.md, NOT RUN.**
