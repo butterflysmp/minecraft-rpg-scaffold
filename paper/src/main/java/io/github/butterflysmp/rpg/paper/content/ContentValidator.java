@@ -330,7 +330,8 @@ public final class ContentValidator {
     public static List<String> validateAmmo(Collection<WeaponDefinition> weapons, Predicate<String> isCarriableItem) {
         List<String> problems = new ArrayList<>();
         for (WeaponDefinition weapon : weapons) {
-            if (!weapon.hasQuiver()) continue;
+            // Q3 (2026-12-07): "uses a store at all": a bow reloads HIS quiver from its ammo, so its ammo is checked too.
+            if (!weapon.hasReload()) continue;
             if (!isCarriableItem.test(weapon.ammo())) {
                 problems.add("weapon '" + weapon.id() + "' names ammo '" + weapon.ammo()
                         + "', which is not an item a player can carry; every reload of it will be refused");

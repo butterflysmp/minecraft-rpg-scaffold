@@ -792,7 +792,7 @@ final class SelfTestRun {
         restored += " waypoints=" + service.clearWaypoints(player.getUniqueId());
         // THE MIRROR (2026-11-22): the restore may have put back a mirror from RUN START; drawn again from what he holds
         // now, so no restore leaves arrows where his star should be. The quit and disable paths then put the star back.
-        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, service.adapters().keys());
+        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, service.adapters());
         // HIS HEALTH, last and later (2026-11-22, the seat's brief, PR 1): after the XP restore above has had two
         // reconcile passes to raise his max. Logged as "SELFTEST RUN HEALTH ...", after the RESTORED line.
         snapshot.restoreHealthLater(player, service.stats(), scheduler, line -> service.log("SELFTEST RUN " + line),

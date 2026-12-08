@@ -813,7 +813,7 @@ public final class RpgPlugin extends JavaPlugin {
             // RULING M (2026-11-22): the Nexus item heals FIRST, so the redraw below draws the mirror on it this beat.
             io.github.butterflysmp.rpg.paper.nexus.NexusHealing.healIfMissing(player, adapters.keys(), profiles,
                     line -> getLogger().info(line));
-            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters.keys());
+            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
         });
         // The reconcile loop reads each player's accessories and their PROFILE class (ruling A1), and
         // both exist only from here -- the same late-bind the store and the pool already use.
@@ -827,6 +827,8 @@ public final class RpgPlugin extends JavaPlugin {
                 stats, profiles, getLogger()::info, Bukkit::getCurrentTick, resources);   // M5: his mana in the same restore
         this.healthSystem.bindArrivals(healthArrivals);
         profiles.bindLiveFields(healthArrivals::liveFields);
+        // HIS QUIVER (the seat's Q5, 2026-12-07): seeded from his profile's count, and put back into it at a quit or a stop.
+        adapters.quivers().bind(io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers.Profiles.over(profiles));
         // RADIANT PULSE (the Healing Tome's, an enchant since 2026-12-01): one clock per wearer, started and stopped by the
         // reconcile pass's own accessory reading, and re-checked at each pulse through the same function. It reads the
         // enchants as loaded now, and the summon store to know a summon. Traced under /rpg mobtrace.
@@ -1492,6 +1494,8 @@ OLD
         // and unwritten profiles are lost progress.
         // S5: every seated player's souls into his cached profile first, so the save below carries them.
         if (souls != null) souls.saveAll();
+        // HIS QUIVER (the seat's Q6, 2026-12-07): a running reload settled in full into the count, cached, BEFORE the save.
+        if (adapters != null) adapters.quivers().saveAll();
         if (profiles != null) {
             try {
                 profiles.saveAllAndClear().get(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS);

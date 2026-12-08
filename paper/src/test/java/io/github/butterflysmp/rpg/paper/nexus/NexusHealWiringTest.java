@@ -31,7 +31,7 @@ class NexusHealWiringTest {
         assertTrue(bind > 0, "the beat hook is not found");
         String hook = plugin.substring(bind, plugin.indexOf("});", bind));
         int heal = hook.indexOf("NexusHealing.healIfMissing(player, adapters.keys(), profiles,");
-        int redraw = hook.indexOf("NexusMirror.redraw(player, adapters.keys());");
+        int redraw = hook.indexOf("NexusMirror.redraw(player, adapters);");
         assertTrue(heal > 0 && redraw > heal, "heal at " + heal + ", redraw at " + redraw);
     }
 

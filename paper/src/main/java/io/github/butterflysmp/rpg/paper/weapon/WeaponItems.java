@@ -124,11 +124,12 @@ public final class WeaponItems {
             // starts would be dropped by the next join, and every join re-mints. The reload path
             // stamps it too, which is what heals weapons minted before this existed.
             //
-            // Gated on hasQuiver() and NOT on a comparison against the authored size. A sword has no
+            // Gated on hasReload() (hasQuiver() until 2026-12-07) and NOT on a comparison against the authored size. A sword has no
             // magazine, can never own a reload, and must not carry a group it would never use -- but
             // WeaponDefinition owns that predicate in exactly one place, and QuiversSignatureTest
             // fails the build when a sixth file reads the authored number. IT CAUGHT THIS LINE.
-            if (weapon.hasQuiver()) {
+            // Q3 (2026-12-07): "uses a store at all": a bow reloads HIS quiver and its sweep is drawn on this group, as before.
+            if (weapon.hasReload()) {
                 QuiverSweep.ensureGroup(meta, weapon.id(), keys);
             }
 

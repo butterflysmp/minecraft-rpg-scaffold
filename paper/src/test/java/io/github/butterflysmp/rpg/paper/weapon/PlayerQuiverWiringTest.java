@@ -1,0 +1,199 @@
+package io.github.butterflysmp.rpg.paper.weapon;
+
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.TreeSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * THE PLAYER'S QUIVER, WIRED (the seat's Q3, Q5 to Q7, Q10 and Q11, 2026-12-07). The live paths need a server; these
+ * rows read the source that wires them, each with the needle's own control, and render a bow's tooltip off real content.
+ */
+class PlayerQuiverWiringTest {
+
+    private static final Path MAIN = Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper");
+
+    private static String code(String relative) throws IOException {
+        String raw = Files.readString(MAIN.resolve(relative), StandardCharsets.UTF_8);
+        return raw.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+    }
+
+    private static String body(String code, String head) {
+        int at = code.indexOf(head);
+        assertTrue(at >= 0, "not found: " + head);
+        int depth = 0;
+        for (int i = code.indexOf('{', at); i < code.length(); i++) {
+            if (code.charAt(i) == '{') depth++;
+            if (code.charAt(i) == '}' && --depth == 0) return code.substring(at, i + 1);
+        }
+        throw new AssertionError("unbalanced: " + head);
+    }
+
+    /** Q6: at a quit his quiver is cached BEFORE the profile saves; at a stop, BEFORE saveAllAndClear. */
+    @Test
+    void theQuitAndTheStopCacheHisQuiverBeforeTheProfileSaves() throws IOException {
+        String quit = body(code("listener/RpgListeners.java"), "public void onQuit(");
+        int cached = quit.indexOf("adapters.quivers().onQuit(playerId, event.getPlayer().getName());");
+        int saved = quit.indexOf("profiles.onQuit(playerId);");
+        assertTrue(cached >= 0 && saved >= 0 && cached < saved, "quit: quiver at " + cached + ", profile at " + saved);
+        String disable = body(code("RpgPlugin.java"), "public void onDisable()");
+        int all = disable.indexOf("adapters.quivers().saveAll();");
+        int flush = disable.indexOf("profiles.saveAllAndClear()");
+        assertTrue(all >= 0 && flush >= 0 && all < flush, "stop: quiver at " + all + ", profile at " + flush);
+        assertTrue(code("RpgPlugin.java").contains("adapters.quivers().bind(io.github.butterflysmp.rpg.paper.weapon"
+                + ".PlayerQuivers.Profiles.over(profiles));"), "bound to his profile at enable");
+    }
+
+    /**
+     * Q6: A DEATH CHANGES NOTHING, and only the quit and the stop save it: the two calls are in exactly those two files,
+     * and the death and respawn handlers call nothing on his quiver.
+     */
+    @Test
+    void nothingButTheQuitAndTheStopSavesIt_andADeathTouchesNothing() throws IOException {
+        TreeSet<String> savers = new TreeSet<>();
+        int scanned = 0;
+        try (var walk = Files.walk(MAIN)) {
+            for (Path f : walk.filter(p -> p.toString().endsWith(".java")).toList()) {
+                scanned++;
+                String c = Files.readString(f, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+                if (c.contains("quivers().onQuit(") || c.contains("quivers().saveAll(")) savers.add(f.getFileName().toString());
+            }
+        }
+        assertTrue(scanned > 100, "only " + scanned + " scanned");
+        assertEquals(new TreeSet<>(List.of("RpgListeners.java", "RpgPlugin.java")), savers);
+        String listeners = code("listener/RpgListeners.java");
+        // EVERY handler of a player's death or respawn, found by its event type: none touches his quiver.
+        var heads = java.util.regex.Pattern.compile("public void \\w+\\((PlayerDeathEvent|PlayerRespawnEvent) event\\)")
+                .matcher(listeners);
+        List<String> read = new ArrayList<>();
+        while (heads.find()) {
+            assertFalse(body(listeners, heads.group()).contains("quivers()"), heads.group() + " touches his quiver");
+            read.add(heads.group());
+        }
+        assertTrue(read.size() >= 5, "the control: the death and respawn handlers were found and read: " + read);
+    }
+
+    /** Q1: every WRITE of a bow's rounds goes through PlayerQuivers.write, called only from Quivers and /rpg rounds. */
+    @Test
+    void everyWriteOfHisRoundsIsInQuiversOrTheRoundsCommand() throws IOException {
+        TreeSet<String> writers = new TreeSet<>();
+        try (var walk = Files.walk(MAIN)) {
+            for (Path f : walk.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String c = Files.readString(f, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+                if (c.contains("quivers().write(")) writers.add(f.getFileName().toString());
+            }
+        }
+        assertEquals(new TreeSet<>(List.of("Quivers.java", "RpgCommand.java")), writers);
+    }
+
+    /**
+     * Q3 and Q7: the shot gate and the spend ask "uses a store at all", and Quivers branches each public method on the
+     * weapon's store before anything else reads the item.
+     */
+    @Test
+    void theShotAndTheSpendAskUsesAStore_andQuiversBranchesFirst() throws IOException {
+        String fire = code("weapon/WeaponFire.java");
+        assertEquals(2, count(fire, "if (weapon.hasReload() && !input.equals(\"left_click\")) {"));
+        assertEquals(0, count(fire, "weapon.hasQuiver() && !input.equals(\"left_click\")"), "the old gate is gone");
+        String quivers = code("weapon/Quivers.java");
+        for (String head : List.of("public static Optional<CastResult> resolveForShot(", "public static void settleMaturedReload(",
+                "public static void spendRounds(", "public static boolean beginReload(")) {
+            String b = body(quivers, head);
+            int branch = b.indexOf("weapon.roundStore().players()");
+            int item = b.indexOf("getItemInMainHand()");
+            assertTrue(branch >= 0 && item > branch, head + ": the store is asked before the item is read");
+        }
+        assertTrue(body(quivers, "public static boolean tryReloadHeldWeapon(").contains(".filter(WeaponDefinition::hasReload)"));
+    }
+
+    /**
+     * Q11: A BOW'S OLD QUIVER KEYS ARE NEVER READ. The player's half of Quivers names no item key and no QuiverItems
+     * reader; the mirror asks the store before it reads a stamped count; the cue reads the player's deadline for a bow.
+     */
+    @Test
+    void aBowsOldQuiverKeysAreNeverRead() throws IOException {
+        String quivers = code("weapon/Quivers.java");
+        String players = quivers.substring(quivers.indexOf("settlePlayerQuiver(Player player,"),
+                quivers.indexOf("private static void finishReload("));
+        assertTrue(players.contains("adapters.quivers()"), "the control: the player's half was found");
+        assertFalse(players.contains("QuiverItems."), "the player's half reads an item key");
+        assertFalse(players.contains("keys.quiver"), "the player's half names an item key");
+        assertFalse(players.contains("stateOf("), "the player's half reads the item's state");
+        String mirror = body(code("nexus/NexusMirror.java"), "static java.util.OptionalInt heldRounds(");
+        int asks = mirror.indexOf("roundStore().players()");
+        int stamped = mirror.indexOf("QuiverItems.loadedIn(");
+        assertTrue(asks >= 0 && stamped > asks, "the mirror asks the store first");
+        String cue = code("weapon/QuiverReloadCue.java");
+        assertTrue(cue.contains("adapters.quivers().peek(player.getUniqueId())"), cue);
+    }
+
+    /**
+     * Q10 and Q11, RENDERED off the shipped content: a bow carrying an old stamp of 5 out of 8 renders NO store line, and
+     * its tooltip is the tooltip of a bow with no stamp at all: the stale count neither adds nor subtracts. The control:
+     * the Crossbow with the same stamp renders "Magazine: 5/8".
+     */
+    @Test
+    void aBowsTooltipHasNoStoreLine_evenWithAStaleStamp() {
+        var content = TrueTooltipsConsistencyTest.load();
+        for (WeaponDefinition bow : content.weapons()) {
+            if (!bow.roundStore().players()) continue;
+            List<String> stale = plain(WeaponLore.build(bow, content.elements(), OptionalInt.of(5), OptionalInt.of(8),
+                    OptionalInt.empty()));
+            List<String> clean = plain(WeaponLore.build(bow, content.elements(), OptionalInt.empty(), OptionalInt.empty(),
+                    OptionalInt.empty()));
+            assertEquals(clean, stale, bow.id());
+            assertTrue(stale.stream().noneMatch(l -> l.startsWith("Quiver:") || l.startsWith("Magazine:")), bow.id() + stale);
+        }
+        WeaponDefinition crossbow = content.weapons().stream().filter(w -> w.id().equals("crossbow")).findFirst().orElseThrow();
+        assertTrue(plain(WeaponLore.build(crossbow, content.elements(), OptionalInt.of(5), OptionalInt.of(8),
+                OptionalInt.empty())).contains("Magazine: 5/8"), "the control");
+    }
+
+    /**
+     * Q9, Q10, Q12: WITH A BOW HELD, EVERY READOUT AND THE PLUME'S CAP READ HIS QUIVER, each asking the store before the
+     * item: the Plume's cap (his rounds, through the one read), the stats bar's field (his count out of his capacity),
+     * {@code /rpg stats} (his capacity), and {@code /rpg rounds} (his count, set as a write: clamped).
+     */
+    @Test
+    void theCapTheReadoutsAndTheRoundsCommandReadHisQuiverWithABowHeld() throws IOException {
+        String cap = body(code("weapon/PlumeDraw.java"), "private int cap(WeaponDefinition weapon, Player player)");
+        assertTrue(cap.indexOf("Quivers.settlePlayerQuiver(player, adapters)") >= 0
+                && cap.indexOf("Quivers.settlePlayerQuiver(player, adapters)") < cap.indexOf("weapon.hasQuiver()"), cap);
+        String bar = body(code("hud/StatsBarSystem.java"), "private Optional<Field> heldMagazine(Player player)");
+        assertTrue(bar.indexOf("Quivers.settlePlayerQuiver(player, adapters)") >= 0
+                && bar.indexOf("Quivers.settlePlayerQuiver(player, adapters)") < bar.indexOf("Quivers.stateOf("), bar);
+        assertTrue(bar.contains("adapters.quivers().capacity(player.getUniqueId())"), bar);
+        assertTrue(code("hud/StatsSheetProjection.java").contains(
+                "weapon.roundStore().players() ? adapters.quivers().capacity(id)"));
+        String rounds = body(code("command/RpgCommand.java"), "private static int setRounds(");
+        assertTrue(rounds.indexOf("q -> q.set(count, capacity)") >= 0
+                && rounds.indexOf("q -> q.set(count, capacity)") < rounds.indexOf("QuiverItems.setLoaded("), rounds);
+    }
+
+    private static List<String> plain(List<Component> lore) {
+        List<String> out = new ArrayList<>();
+        for (Component c : lore) out.add(PlainTextComponentSerializer.plainText().serialize(c));
+        return out;
+    }
+
+    private static int count(String haystack, String needle) {
+        int n = 0;
+        for (int i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + 1)) n++;
+        return n;
+    }
+}

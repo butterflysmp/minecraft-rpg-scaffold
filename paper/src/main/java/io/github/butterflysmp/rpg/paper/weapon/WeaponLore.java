@@ -178,7 +178,10 @@ public final class WeaponLore {
         // refusal resolved the holder live would lie by a new mechanism. With no item (a
         // definitions-only renderer, a browser icon) the stamp is absent and capacityOf returns the
         // authored value, which is why golden-lore.txt is byte-identical across this change.
-        String quiver = WeaponLoreLines.quiverLine(weapon.storeName(),
+        // Q10, Q11 (2026-12-07): ONLY A WEAPON WITH ROUNDS ON ITS OWN ITEM HAS A STORE LINE. A bow has none (its arrows are the
+        // player's), and an old bow's stamped count and capacity, if it still carries them, are never read: this line used to
+        // draw them as "Quiver: n/8".
+        String quiver = !weapon.roundStore().onItem() ? "" : WeaponLoreLines.quiverLine(weapon.storeName(),
                 loaded, QuiverState.capacityOf(stampedCapacity, weapon.quiverSize()));
         if (!quiver.isEmpty()) {
             lore.add(GearLore.plain(quiver, NamedTextColor.GRAY));

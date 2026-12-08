@@ -161,8 +161,12 @@ public final class QuiverSweep {
         quiverWeaponOf(previous, weapons, keys)
                 .ifPresent(weapon -> clear(player, weapon.id(), keys));
         quiverWeaponOf(current, weapons, keys).ifPresent(weapon -> {
-            QuiverState state = Quivers.stateOf(current, keys, weapon);
-            show(player, weapon.id(), keys, state.reloadTicksRemaining(now));
+            // Q7 (2026-12-07): A BOW SHOWS HIS RELOAD, unsettled (this is DISPLAY ONLY: the remaining ticks are 0 either way
+            // once it has matured), on the group of the bow now in hand.
+            long remaining = weapon.roundStore().players()
+                    ? adapters.quivers().peek(player.getUniqueId()).map(q -> q.reloadTicksRemaining(now)).orElse(0L)
+                    : Quivers.stateOf(current, keys, weapon).reloadTicksRemaining(now);
+            show(player, weapon.id(), keys, remaining);
         });
     }
 
@@ -172,7 +176,8 @@ public final class QuiverSweep {
      * <p>The magazine check is what keeps this off every other weapon: a sword has no magazine, so it
      * can never own a reload and must never be given a group.
      *
-     * <p><b>{@code hasQuiver()} rather than a comparison against the authored size.</b> That predicate
+     * <p><b>{@code hasReload()} ('uses a store at all', 2026-12-07: a bow's is the player's quiver; it read {@code hasQuiver()}
+     * until then) rather than a comparison against the authored size.</b> That predicate
      * lives in one place by {@code WeaponDefinition}'s own ruling, and the authored number may only be
      * READ in five named files -- {@code QuiversSignatureTest} fails the build for a sixth. The first
      * draft of this class re-expressed it and that guard is what said so.
@@ -182,6 +187,6 @@ public final class QuiverSweep {
         if (stack == null || !stack.hasItemMeta()) return java.util.Optional.empty();
         return WeaponItems.weaponId(stack, keys)
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasQuiver);
+                .filter(WeaponDefinition::hasReload);   // Q3 (2026-12-07): "uses a store at all": a bow's sweep is his reload
     }
 }

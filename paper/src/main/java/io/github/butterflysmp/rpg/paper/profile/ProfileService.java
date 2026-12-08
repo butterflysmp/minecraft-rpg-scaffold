@@ -520,6 +520,23 @@ public final class ProfileService {
     }
 
     /**
+     * Put the ARROWS IN HIS QUIVER into the cached profile (the seat's Q5, 2026-12-07). {@link #setSouls}' twin: CACHE
+     * ONLY, NO DISK WRITE. Its callers are {@code PlayerQuivers.onQuit} and {@code PlayerQuivers.saveAll}, which run
+     * before {@link #onQuit} and {@link #saveAllAndClear} write the profile; a running reload has been settled into the
+     * count by then.
+     *
+     * @return false if the profile is not loaded or could not be read; nothing is cached then.
+     */
+    public boolean setQuiver(UUID playerId, int arrows) {
+        CompletableFuture<PlayerProfile> loading = profiles.get(playerId);
+        if (loading == null || !loading.isDone() || loading.isCompletedExceptionally()) return false;
+        PlayerProfile current = loading.getNow(null);
+        if (current == null) return false;
+        profiles.put(playerId, CompletableFuture.completedFuture(current.withQuiver(arrows)));
+        return true;
+    }
+
+    /**
      * Put his SAVED HEALTH into the cached profile (the seat's H1, 2026-12-03): a value, or empty for "none saved" (the
      * next join is at full). <b>CACHE ONLY, NO DISK WRITE</b>, {@link #setSouls}' discipline. Its callers are the
      * respawn (empty: a respawn is at full) and the selftest's hold; the live value reaches every save through

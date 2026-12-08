@@ -147,7 +147,7 @@ public final class VanillaShots {
         // THE MIRROR'S LAST ARROW (the seat's follow-up 2): put back here, before the redraw below draws it.
         restoreTakenNexus(player, kind, keys, profiles, adapters.log());
         // A cancelled shot or one that took the mirror: the slot drawn again from the weapon's count (ruling 1).
-        if (plan.cancel() || kind == VanillaShot.Consumable.MIRROR) NexusMirror.redraw(player, keys);
+        if (plan.cancel() || kind == VanillaShot.Consumable.MIRROR) NexusMirror.redraw(player, adapters);
         // THE CROSSBOW'S CHARGE AFTER THE SHOT (the seat's follow-up 3), its own line so VANILLASHOT's committed form is
         // unchanged. READ, the pinned jar: CrossbowItem.performShooting sets CHARGED_PROJECTILES to EMPTY BEFORE shoot
         // fires the event, and a cancelled event only removes the projectile and returns, so a refused shot leaves it

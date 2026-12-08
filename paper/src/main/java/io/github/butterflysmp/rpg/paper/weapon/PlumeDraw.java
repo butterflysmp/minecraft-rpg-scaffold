@@ -396,6 +396,11 @@ public final class PlumeDraw {
      * Same move as {@code QuiverState.reloadVerdict} taking no capacity: not forbidden, unexpressible.
      */
     private int cap(WeaponDefinition weapon, Player player) {
+        // Q9 (2026-12-07): A BOW'S CAP IS HIS ROUNDS, read through the one read (it settles a matured reload first, the
+        // #147 fix below in its new home). Not yet seeded (his profile has not loaded): 0, so nothing fires.
+        if (weapon.roundStore().players()) {
+            return Quivers.settlePlayerQuiver(player, adapters).map(q -> q.roundsRemaining()).orElse(0);
+        }
         if (!weapon.hasQuiver()) return DrawCharge.MAX_ARROWS;
         // BEFORE the read, and it is the whole fix. Idempotent, so the once-a-tick call from tick()
         // costs one write per reload and not one per tick -- see Quivers.settleMaturedReload.
