@@ -32,6 +32,7 @@ triggers:
     description:                                    # SEAT PLACEHOLDER
       - "Sends your wolf at the mob you point at"
       - "(up to 32 blocks)."
+      - "While riding it: your wolf bites in front of it."   # SEAT PLACEHOLDER 2026-12-08 (R17)
     cast:
       type: direct_summon
       reach: 32                                     # SEAT PLACEHOLDER (D5)

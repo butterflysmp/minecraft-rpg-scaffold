@@ -858,3 +858,104 @@ Nothing below is ruled. Each lean is CC's, for the seat to overrule.
     middle of the screen? (It will show your own key if you changed it from Shift.)
 15. While you ride, should left-click always be the bite, whatever you hold, or only with an empty hand?
 16. On its own, how far from a mob should the wolf be before it leaps at it?
+
+## H. THE BUILD'S READS, BEFORE THE RIDE (2026-12-08, appended by the build brief's PR 4)
+
+Appended, never edited above. The brief's five reads, a. to e., f. (his keys and the dismount event) and g. (the click's event, the scaled eye, Shift's dismount), each taken before R1 to R17 were coded, each marked READ (from a
+pinned jar or our code, with the method named), INFERRED (reasoned from READ facts), or UNVERIFIED. Jars: the server is
+`run/versions/26.3/paper-26.3.jar` (Mojang-mapped), the API `paper-api-26.3.build.273-stable.jar`, the client
+`.minecraft/versions/26.3/26.3.jar`; `javap -c -p` from openjdk 26.0.1.
+
+### H.a. Is a passenger's yaw applied every tick? READ: yes, while his packets arrive.
+
+- READ, client, `net.minecraft.client.Minecraft.tick()`: calls `LocalPlayer.sendChanges()` on each client tick while the
+  player is not removed.
+- READ, client, `LocalPlayer.sendChanges()`: `if (isPassenger())` it sends `ServerboundMovePlayerPacket.Rot(getYRot(),
+  getXRot(), onGround, horizontalCollision)` UNCONDITIONALLY (no change test, unlike `sendPosition()`, which sends a
+  `Rot` only when the rotation moved), then a `ServerboundMoveVehiclePacket` only when the root vehicle
+  `isLocalInstanceAuthoritative()`; otherwise it calls `sendPosition()`.
+- READ, server, `ServerGamePacketListenerImpl.handleMovePlayer` passes every move packet that is not awaiting a teleport
+  to `handlePlayerPositionChange`, whose FIRST branch is `if (player.isPassenger())`: `absSnapTo(player.getX(),
+  getY(), getZ(), wrapDegrees(packet yaw), wrapDegrees(packet pitch))`, `ServerChunkCache.move(player)`, done. His
+  position is kept; his yaw and pitch are the packet's.
+- So R7's "each tick it turns the wolf to his yaw" reads a yaw that is at most one client tick old. **Agrees with R6 to
+  R8: no STOP.**
+
+### H.b. Does a mob moved only by its delta step up? Does a STEP_HEIGHT modifier reach maxUpStep? READ: yes and yes.
+
+- READ, `LivingEntity.maxUpStep()`: `(float) getAttributeValue(Attributes.STEP_HEIGHT)`, raised to at least 1.0 only
+  when `getControllingPassenger()` is a player. READ, `Entity.maxUpStep()`: 0 (a non-living entity never steps).
+- READ, `Mob.getControllingPassenger()`: the first passenger only when the mob is not `isNoAi()`, that passenger is a
+  `Mob`, and it `canControlVehicle()`; else null. **A player on the wolf is never its controller**, so its
+  `maxUpStep` is its own STEP_HEIGHT attribute: a transient modifier on STEP_HEIGHT (R8) is what reaches it. (INFERRED
+  from the above: without one, the ridden wolf steps 0.6, the attribute's default for a wolf, UNVERIFIED as a number.)
+- READ, `Entity.collide(Vec3)` (Moonrise's `CollisionUtil`): after the plain collision, it tries a step when the body
+  `onGround()` OR came down this move (`movement.y != collided.y && movement.y < 0`), AND it was blocked on x or z,
+  AND `maxUpStep() > 0`. Nothing in it asks for a controller or an AI: **a delta written by `setVelocity` steps up
+  exactly as a pathed move does.** Agrees with R8.
+
+### H.c. Which calls turn a mob's body and head with a passenger aboard; does a control turn it back? READ.
+
+- READ, API `Entity.setRotation(float, float)` -> `CraftEntity.setRotation` -> `Entity.forceSetRotation(yaw, false,
+  pitch, false)`: `setYRot`, `setYHeadRot`, `setXRot`, `setOldRot`. NOT `yBodyRot`. Neither `LivingEntity` nor `Mob`
+  overrides it. Nothing reads the passenger.
+- READ, `BodyRotationControl.clientTick()`: while the mob `isMoving()`, `yBodyRot = getYRot()`; standing still, the body
+  follows the head only after it has been stable a while.
+- READ, `LookControl.tick()` (from `Mob.serverAiStep`): with no look target (`lookAtCooldown <= 0`) it turns
+  `yHeadRot` toward `yBodyRot` by at most 10 degrees a tick, then clamps the head to the body.
+- So: R7's every-tick `setRotation(his yaw, 0)` sets the yaw and the head each tick; while the wolf is moving the body
+  takes the yaw the same tick; standing still, the look control pulls the head back by at most 10 degrees a tick until
+  our next turn. INFERRED: a visual lag only, and only at rest. **Agrees with R7.** The yield (R4) leaves our goal's
+  LOOK type unused; no vanilla goal exists to look elsewhere (`removeAllGoals`, the reads account section E).
+
+### H.d. What `setVelocity` does each tick on a mob carrying a player. READ.
+
+- READ, `CraftEntity.setVelocity(Vector)`: argument checks, then `entity.setDeltaMovement(Vec3)` and `syncVelocity =
+  true`. It reads no passenger and no vehicle: on a mob carrying a player it is the same call as on any mob.
+- INFERRED from H.b: the wolf is not client-authoritative (no controller), so the server moves it by that delta in its
+  own `travel`, and its friction applies after the move; a delta re-written every tick is the distance moved that tick.
+  UNVERIFIED in game: the gate's RW3 reads it.
+
+### H.e. What a whistle left-click on a mob inside vanilla reach does today. READ, our code.
+
+- READ, `WeaponLeftClickListener`'s own READ (26.3, `handlePunch`): the punch raises `PlayerArmSwingEvent(HAND)`, and
+  `onArmSwing` fires the held weapon's `left_click`: the whistle's Sic (`direct_summon`, its ray and its order).
+- READ, `RpgListeners.onPrePlayerAttack`: the attack packet records the swing for a mob victim, whatever is held.
+- READ, `RpgListeners.onPlayerMeleeAttack`: the vanilla hit is set to `TOKEN_DAMAGE` (the flash and its i-frames) and
+  floored so it cannot kill, then `WeaponFire.landVanillaMelee` lands nothing, because the whistle has no
+  `vanillaMeleeTrigger` (ruling K: both its triggers are casts).
+- So in the saddle, R10's bite replaces the Sic; the clicked mob, if within vanilla reach, ALSO takes today's token
+  (a flash, no damage). INFERRED: the token sets vanilla i-frames, which our custom-HP hit does not read. **Not against
+  R10, which governs the left-click path; recorded for the seat, not changed.**
+
+**No read contradicts R6 to R8. Nothing here was coded against.**
+
+### H.f. Where his keys come from (R5). READ.
+
+- READ, `ServerGamePacketListenerImpl.handlePlayerInput`: `ensureRunningOnSameThread` (his own thread), then a
+  `PlayerInputEvent(player, new CraftInput(packet input))` ONLY when the packet's input differs from
+  `getLastClientInput()`. API `org.bukkit.Input`: forward, backward, left, right, jump, sneak, sprint. So R5's listener
+  sees every CHANGE, on his thread, never a repeat; the seed at mount (`Player.getCurrentInput()`) covers keys already
+  held when he got on.
+- READ, `Entity.removePassenger(Entity, boolean)`: raises `VehicleExitEvent` (for a vehicle) and then
+  `EntityDismountEvent(passenger, vehicle, cancellable)`; a cancelled dismount returns false. So every removal of a
+  passenger, vanilla Shift or our eject, passes R11's one listener, which never cancels.
+
+### H.g. Three more the code stands on: the click's event, the scaled eye, Shift's dismount. READ.
+
+- READ, `ServerGamePacketListenerImpl.handleInteract`: for an entity in reach it raises ONE
+  `PlayerInteractAtEntityEvent(player, entity, location, hand)` per packet (it extends `PlayerInteractEntityEvent` and
+  shares its handler list), and returns before `interactOn` when it is cancelled. So `onSummonInteract` runs once per
+  click per hand. UNVERIFIED: whether the 26.3 client sends a second, off-hand packet after a main-hand one that the
+  server refused; if it does, R2 writes a `result=refused:hand` line for it (the hand check comes first).
+- READ, `LivingEntity.tick` -> `refreshDirtyAttributes` -> `onAttributeUpdated(SCALE)` -> `refreshDimensions`, which
+  sets `eyeHeight` from `getDimensions(pose)`. So after the body's first tick, `Entity.getEyeHeight()` is the scaled
+  eye. INFERRED from the name: `getDimensions` applies the scale. A body is ridden only after a click, never on its first
+  tick: R10's bite aims from `body.getEyeHeight()`.
+- READ, `Player.rideTick`: server side, `if (wantsToStopRiding() && isPassenger()) { stopRiding(); if
+  (!isPassenger()) setShiftKeyDown(false); }`; `Player.wantsToStopRiding()` is `isShiftKeyDown()`. And
+  `handlePlayerInput` raises `PlayerToggleSneakEvent` and then `setShiftKeyDown(input.shift())` BEFORE it stores the
+  input. So at Shift's `EntityDismountEvent` he is still sneaking: R11 reads `isSneaking()` for `reason=sneak`, and
+  `Player.setSneaking(true)` (PR 5's driver) takes the same path on his next tick.
+- INFERRED, UNVERIFIED: a quit fires `PlayerQuitEvent` before vanilla handles his vehicle, so our quit removal ejects
+  him first (`reason=quit`). Not read; the gate reads no quit row.

@@ -1,0 +1,280 @@
+package io.github.butterflysmp.rpg.paper.summon;
+
+import io.github.butterflysmp.rpg.core.Vec3;
+import io.github.butterflysmp.rpg.core.hud.ActionBarHolds;
+import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
+import io.github.butterflysmp.rpg.core.summon.SummonLeap;
+import io.github.butterflysmp.rpg.core.summon.SummonRegistry;
+import io.github.butterflysmp.rpg.core.summon.SummonRide;
+import io.github.butterflysmp.rpg.core.summon.SummonStore;
+import io.github.butterflysmp.rpg.core.summon.SummonTrace;
+import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
+import io.github.butterflysmp.rpg.paper.adapter.EntityTaskTarget;
+import io.github.butterflysmp.rpg.paper.adapter.Keys;
+import io.github.butterflysmp.rpg.paper.scheduler.RepeatingTask;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.Vector;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/**
+ * RIDING A SUMMON, ON THE SERVER (the seat's brief "THE RIDEABLE BONE WHISTLE WOLF", PR 4, R2 to R15, 2026-12-08). Core
+ * decides ({@link SummonRide}); this reads the world and acts. Every entry point runs on the thread that owns the player
+ * or the body (Bukkit events and the body's entity scheduler); nothing here is reached from a packet thread, and his keys
+ * come from the server's {@code PlayerInputEvent}, never PacketEvents (R5).
+ *
+ * <p><b>THE RIDE, END TO END:</b> his right click on the body ({@link #interact}, R2) mounts him and starts the ride
+ * (R3): the store's current target is cleared, the path is stopped once, the step modifier goes on (R8), his keys are
+ * seeded once from {@code getCurrentInput()}, the every-tick loop starts on the body's entity scheduler (R7), and the
+ * notice holds his action bar (R14). His keys arrive as {@code PlayerInputEvent}s ({@link #input}, R5); the jump's press
+ * leaps (R9). With the whistle held his left click bites ({@link #bite}, R10). Vanilla's Shift gets him off, and so does
+ * every removal of ours ({@link #eject}, R12); either way the one dismount listener ({@link #dismounted}, R11) cleans up.
+ */
+public final class SummonRides {
+
+    /** R14, the notice's words around his sneak key. SEAT PLACEHOLDER 2026-12-08 (Ben: "Press Left Shift to dismount" or similar). */
+    static final String NOTICE_BEFORE = "Press ";
+    static final String NOTICE_KEY = "key.sneak";
+    static final String NOTICE_AFTER = " to dismount";
+    /** R14: the hold's reason, as the stats bar's hold-end line prints it. */
+    static final String HOLD_REASON = "ride";
+
+    private final AdapterContext ctx;
+    private final Supplier<SummonRegistry> registry;
+    private final ActionBarHolds<Component> holds;
+
+    SummonRides(AdapterContext ctx, Supplier<SummonRegistry> registry, ActionBarHolds<Component> holds) {
+        this.ctx = ctx;
+        this.registry = registry;
+        this.holds = holds;
+    }
+
+    // ------------------------------------------------------------------------------------------------ R2, R3: getting on
+
+    /**
+     * R2: his right click on a summon body, from {@code onSummonInteract} (which cancels the event first, every time). No
+     * ride block: nothing, and no line (R1). Otherwise one {@code RIDE mount} line: mounted, or the first refusal.
+     */
+    public void interact(Player him, Entity clicked, EquipmentSlot hand) {
+        Optional<SummonStore.Summon> summon = ctx.summons().of(clicked.getUniqueId());
+        if (summon.isEmpty() || !(clicked instanceof Mob body)) return;
+        Optional<SummonDefinition> def = registry.get().find(summon.get().summonId());
+        if (def.isEmpty()) return;
+        Optional<SummonDefinition.Ride> ride = SummonRide.rideOf(def.get());
+        UUID id = body.getUniqueId();
+        SummonRide.Ask ask = new SummonRide.Ask(hand == EquipmentSlot.HAND,
+                summon.get().owner().equals(him.getUniqueId()),
+                him.getInventory().getItemInMainHand().getType().isAir(),
+                him.isSneaking(),
+                him.isInsideVehicle(),
+                !body.getPassengers().isEmpty(),
+                body.isValid() && !body.isDead(),
+                ctx.summons().inFlight(id));
+        Optional<SummonRide.Mount> verdict = SummonRide.verdict(ride, ask);
+        if (verdict.isEmpty()) return;   // R1: no ride block, no line
+        long now = Bukkit.getCurrentTick();
+        SummonRide.Mount result = verdict.get();
+        if (result == SummonRide.Mount.MOUNTED) result = mount(him, body, ride.get(), now);
+        ctx.log().info(SummonTrace.rideMount(him.getUniqueId(), id, summon.get().summonId(), result, now));
+    }
+
+    /** R3: everything a mount starts, in the brief's order. MOUNTED, or SERVER when the server refused the passenger. */
+    private SummonRide.Mount mount(Player him, Mob body, SummonDefinition.Ride ride, long now) {
+        UUID id = body.getUniqueId();
+        java.util.OptionalLong serial = ctx.summons().mounted(id, him.getUniqueId(), input(him.getCurrentInput()));   // R3: the seed, once
+        if (serial.isEmpty()) return SummonRide.Mount.SERVER;   // the verdict passed, so only a race reaches here
+        if (!body.addPassenger(him)) {
+            ctx.summons().dismounted(him.getUniqueId());
+            return SummonRide.Mount.SERVER;
+        }
+        ctx.summons().setCurrent(id, Optional.empty());   // R3: the store's current; the goal drops its own (R4)
+        body.getPathfinder().stopPathfinding();   // R3: once
+        stepOn(body, ride, ctx.keys());   // R8
+        loop(him, body, ride, serial.getAsLong());   // R7
+        notice(him, ride, now);   // R14
+        return SummonRide.Mount.MOUNTED;
+    }
+
+    // ------------------------------------------------------------------------------------------------ R7: the loop
+
+    /**
+     * R7, EVERY TICK FROM THE MOUNT TO THE DISMOUNT, on the body's entity scheduler: turn the body to his yaw (pitch 0);
+     * in a leap's flight write nothing else; otherwise set the velocity to the steering's horizontal and the body's OWN
+     * vertical. It never writes the vertical and never paths. It ends itself when his ride is over or a newer one began
+     * (the serial), when he is no longer the passenger, or when the body is invalid.
+     */
+    private void loop(Player him, Mob body, SummonDefinition.Ride ride, long serial) {
+        UUID rider = him.getUniqueId();
+        UUID id = body.getUniqueId();
+        RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, "summon-ride",
+                () -> {
+                    Optional<SummonStore.Riding> r = ctx.summons().riding(rider);
+                    if (r.isEmpty() || r.get().serial() != serial) return false;   // dismounted, or a newer ride
+                    if (!body.isValid() || !body.getPassengers().contains(him)) return false;
+                    float yaw = him.getLocation().getYaw();
+                    body.setRotation(yaw, 0f);
+                    SummonRide.tickVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride.speed(),
+                                    body.getVelocity().getY())
+                            .ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));
+                    return true;
+                },
+                () -> { });
+    }
+
+    // ------------------------------------------------------------------------------------------------ R5, R9: his keys
+
+    /**
+     * R5: his keys changed ({@code PlayerInputEvent}, his own thread). Stored only while he rides; the snapshot is
+     * immutable and replaces the last. R15: one {@code RIDE input} line under the trace switch. R9: the jump's press leaps.
+     */
+    public void input(Player him, org.bukkit.Input keys) {
+        SummonRide.Input now = input(keys);
+        Optional<SummonRide.Input> before = ctx.summons().input(him.getUniqueId(), now);
+        if (before.isEmpty()) return;   // not a rider
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        if (r.isEmpty()) return;
+        long tick = Bukkit.getCurrentTick();
+        if (ctx.mobTrace().getAsBoolean()) ctx.log().info(SummonTrace.rideInput(him.getUniqueId(), r.get().body(), now, tick));
+        if (SummonRide.jumpPressed(before.get(), now)) jump(him, r.get().body(), tick);
+    }
+
+    /** R5: the five keys the ride reads; sneak and sprint are not among them (R16). */
+    static SummonRide.Input input(org.bukkit.Input in) {
+        return new SummonRide.Input(in.isForward(), in.isBackward(), in.isLeft(), in.isRight(), in.isJump());
+    }
+
+    /** R9: the PR 3 leap along his yaw, travel {@code leap.distance}, under L4; refused, one {@code SUMMON leap-refused} line. */
+    private void jump(Player him, UUID id, long now) {
+        Optional<SummonStore.Summon> summon = ctx.summons().of(id);
+        if (summon.isEmpty() || !(Bukkit.getEntity(id) instanceof Mob body)) return;
+        Optional<SummonDefinition.Leap> leap = registry.get().find(summon.get().summonId()).flatMap(SummonDefinition::leap);
+        if (leap.isEmpty()) return;
+        long remaining = ctx.summons().leapRemaining(id, now, leap.get().cooldownTicks());
+        Optional<SummonLeap.Refusal> refused = SummonLeap.mayLaunch(body.isOnGround(), remaining, ctx.summons().inFlight(id));
+        if (refused.isPresent()) {
+            ctx.log().info(SummonTrace.leapRefused(summon.get(), vec(body.getLocation()), refused.get(), remaining, now));
+            return;
+        }
+        SummonLeaps.launch(ctx, summon.get(), leap.get(), body, him.getLocation().getYaw(), leap.get().distance(), true, now);
+    }
+
+    // ------------------------------------------------------------------------------------------------ R10: the bite
+
+    /**
+     * R10: his left click with the whistle, from the {@code direct_summon} path, BEFORE its ray. True when he rides THIS
+     * body and it has a bite: the click is the bite (aimed along his yaw, level; no ray, no order, no cost), or, on its
+     * clock, one {@code SUMMON bite-refused} line. False otherwise, and the Sic runs as before.
+     */
+    public boolean bite(Player him, UUID id) {
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        if (r.isEmpty() || !r.get().body().equals(id)) return false;
+        Optional<SummonStore.Summon> summon = ctx.summons().of(id);
+        if (summon.isEmpty() || !(Bukkit.getEntity(id) instanceof Mob body)) return false;
+        Optional<SummonDefinition> def = registry.get().find(summon.get().summonId());
+        if (def.isEmpty() || def.get().bite().isEmpty()) return false;
+        long now = Bukkit.getCurrentTick();
+        long remaining = ctx.summons().biteRemaining(id, now, def.get().attackCadenceTicks());
+        if (remaining > 0) {
+            ctx.log().info(SummonTrace.biteRefused(summon.get(), vec(body.getLocation()), remaining, now));
+            return true;
+        }
+        // The eye: the body's own, SCALED by now (READ, the reads account H.g: a SCALE change refreshes the dimensions on
+        // the body's first tick, and a body is ridden only after a click, so never on that tick).
+        SummonBites.bite(ctx, summon.get(), def.get().bite().get(), body, body.getEyeHeight(),
+                him.getLocation().getYaw(), true, now);
+        return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ R11, R12: off
+
+    /**
+     * R11, THE ONE DISMOUNT LISTENER'S BODY ({@code EntityDismountEvent}, never cancelled by us): for a player getting off
+     * one of our summon bodies, the step modifier goes off, his ride and its snapshot are dropped (the loop then ends
+     * itself, R7), the body's horizontal velocity is zeroed, and one {@code RIDE dismount} line is written. The reason is
+     * the one our path set ({@link #eject}), else vanilla's: sneak when he is sneaking (Shift), other otherwise.
+     */
+    public void dismounted(Player him, Entity vehicle) {
+        if (!vehicle.getPersistentDataContainer().has(ctx.keys().summonOwner, PersistentDataType.STRING)) return;
+        UUID rider = him.getUniqueId();
+        SummonRide.Dismount reason = ctx.summons().takeEjecting(rider).orElseGet(() -> SummonRide.vanilla(him.isSneaking()));
+        ctx.summons().dismounted(rider);
+        if (vehicle instanceof LivingEntity body) stepOff(body, ctx.keys());
+        Vector v = vehicle.getVelocity();
+        vehicle.setVelocity(new Vector(0, v.getY(), 0));
+        ctx.log().info(SummonTrace.rideDismount(rider, vehicle.getUniqueId(), reason, Bukkit.getCurrentTick()));
+    }
+
+    /**
+     * R12: every path of OURS that kills or removes a body ejects its rider FIRST, in the same tick, called from
+     * {@code SummonRemovals.discard} before the body is removed. The reason is set, the eject raises the dismount
+     * synchronously ({@link #dismounted} takes it), and whatever is left is taken after, so nothing outlives the call.
+     */
+    static void eject(AdapterContext ctx, Entity body, SummonRide.Dismount reason) {
+        for (Entity passenger : List.copyOf(body.getPassengers())) {
+            if (!(passenger instanceof Player rider)) continue;
+            ctx.summons().ejecting(rider.getUniqueId(), reason);
+            body.removePassenger(rider);
+            ctx.summons().takeEjecting(rider.getUniqueId());
+        }
+    }
+
+    /** R5: at his quit his ride and its snapshot are dropped (his bodies are removed, and he ejected, just before). */
+    public void quit(Player him) {
+        ctx.summons().dismounted(him.getUniqueId());
+    }
+
+    // ------------------------------------------------------------------------------------------------ R8, R14
+
+    /**
+     * R8, THE STEP: a TRANSIENT modifier on the body's {@code STEP_HEIGHT} (the ridden-speed form: keyed, added once,
+     * never saved), sized so the attribute reads {@code ride.step_height} while he rides. CC'S CALL: sized from the
+     * attribute's value at the mount (alternative: its base value; the two differ only if another modifier is on it).
+     */
+    static void stepOn(LivingEntity body, SummonDefinition.Ride ride, Keys keys) {
+        AttributeInstance step = body.getAttribute(Attribute.STEP_HEIGHT);
+        if (step == null || step.getModifier(keys.rideStep) != null) return;
+        step.addTransientModifier(new AttributeModifier(keys.rideStep, ride.stepHeight() - step.getValue(),
+                AttributeModifier.Operation.ADD_NUMBER));
+    }
+
+    /** R8, R11: the step modifier off, at the dismount. */
+    static void stepOff(LivingEntity body, Keys keys) {
+        AttributeInstance step = body.getAttribute(Attribute.STEP_HEIGHT);
+        if (step != null) step.removeModifier(keys.rideStep);
+    }
+
+    /** R14: "Press <his sneak key> to dismount", red, as the pickaxe's denied notice. SEAT PLACEHOLDER 2026-12-08. */
+    static Component notice() {
+        return Component.text().color(NamedTextColor.RED)
+                .append(Component.text(NOTICE_BEFORE))
+                .append(Component.keybind(NOTICE_KEY))
+                .append(Component.text(NOTICE_AFTER))
+                .build();
+    }
+
+    /** R14: at EVERY mount, the notice holds his action bar for {@code ride.notice_ticks}, and is sent at once. */
+    private void notice(Player him, SummonDefinition.Ride ride, long now) {
+        Component text = notice();
+        holds.hold(him.getUniqueId(), text, HOLD_REASON, now, ride.noticeTicks(), ctx.mobTrace().getAsBoolean());
+        him.sendActionBar(text);
+    }
+
+    private static Vec3 vec(Location l) {
+        return new Vec3(l.getX(), l.getY(), l.getZ());
+    }
+}

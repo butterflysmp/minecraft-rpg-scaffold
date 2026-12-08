@@ -69,6 +69,7 @@
    "Sic" color=#FFAA00 O=. B=. S=. U=. I=F ["  Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Sends your wolf at the mob you point at" color=#AAAAAA O=. B=. S=. U=. I=F
    "(up to 32 blocks)." color=#AAAAAA O=. B=. S=. U=. I=F
+   "While riding it: your wolf bites in front of it." color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Old bone, older loyalty." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F

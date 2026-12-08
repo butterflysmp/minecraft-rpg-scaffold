@@ -72,7 +72,7 @@ public final class SummonLoader {
      * when present. They are a guard's own keys, so a sentry or a vanguard file that declares one is refused by name
      * ({@link #foreign}). A guard with none behaves exactly as before.
      */
-    static final List<String> GUARD_BLOCKS = List.of("bite", "leap");
+    static final List<String> GUARD_BLOCKS = List.of("bite", "leap", "ride");
 
     /** The bite block's keys (B1), each required when the block is present: no default is invented. */
     static final List<String> BITE_KEYS = List.of("reach", "arc_degrees", "visual");
@@ -80,6 +80,9 @@ public final class SummonLoader {
     /** The leap block's keys (L1), each required when the block is present: no default is invented. */
     static final List<String> LEAP_KEYS = List.of("distance", "launch_up", "auto_min", "auto_max", "auto_land_short",
             "auto_max_rise", "cooldown_ticks", "visual");
+
+    /** The ride block's keys (R1), each required when the block is present: no default is invented. */
+    static final List<String> RIDE_KEYS = List.of("speed", "step_height", "notice_ticks");
 
     /** The keys only a guard declares: refused in a sentry file. */
     static final List<String> GUARD_ONLY = List.of("guard_radius", "trigger_radius", "give_up_range",
@@ -199,7 +202,7 @@ public final class SummonLoader {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
-                    s.getInt("damaged_window_ticks"), bite(s), leap(s)));
+                    s.getInt("damaged_window_ticks"), bite(s), leap(s), ride(s)));
         }
         for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
             if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
@@ -281,5 +284,32 @@ public final class SummonLoader {
         return java.util.Optional.of(new SummonDefinition.Leap(l.getDouble("distance"), l.getDouble("launch_up"),
                 l.getDouble("auto_min"), l.getDouble("auto_max"), l.getDouble("auto_land_short"),
                 l.getDouble("auto_max_rise"), l.getInt("cooldown_ticks"), l.getString("visual")));
+    }
+    /**
+     * R1 (2026-12-08): the guard's optional {@code ride:} section, or none. Present, it must be a section declaring every one
+     * of {@link #RIDE_KEYS}: {@code speed} and {@code step_height} numbers, {@code notice_ticks} a whole number. The range
+     * checks are {@link SummonDefinition.Ride}'s. A key it does not declare is refused by name, as the bite's and the leap's
+     * (CC'S CALL, the same reason: a misspelt key would read as working).
+     */
+    static java.util.Optional<SummonDefinition.Ride> ride(ConfigurationSection s) {
+        if (!s.contains("ride")) return java.util.Optional.empty();
+        ConfigurationSection r = s.getConfigurationSection("ride");
+        if (r == null) throw new IllegalArgumentException("'ride' must be a section of " + RIDE_KEYS);
+        for (String key : r.getKeys(false)) {
+            if (!RIDE_KEYS.contains(key)) {
+                throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS);
+            }
+        }
+        for (String key : RIDE_KEYS) {
+            if (!r.isInt(key) && !r.isDouble(key)) {
+                throw new IllegalArgumentException("'ride." + key + "' is missing or not a number; it has no default");
+            }
+        }
+        if (!r.isInt("notice_ticks")) {
+            throw new IllegalArgumentException("'ride.notice_ticks' must be a whole number of ticks, was "
+                    + r.get("notice_ticks"));
+        }
+        return java.util.Optional.of(new SummonDefinition.Ride(r.getDouble("speed"), r.getDouble("step_height"),
+                r.getInt("notice_ticks")));
     }
 }

@@ -36,3 +36,9 @@ leap:                           # THE LEAP (the seat's L1, 2026-12-08). Ben: "Ju
   auto_max_rise: 1.5            # SEAT PLACEHOLDER 2026-12-08: blocks the target may stand above or below it
   cooldown_ticks: 60            # BEN, 2026-12-08: "cooldown for the jump is 3s"
   visual: bone_whistle_leap     # SEAT PLACEHOLDER 2026-12-08: content/visuals/bone_whistle_leap.yml
+ride:                           # THE RIDE (the seat's R1, 2026-12-08). Ben: "Getting on is a simple right click on the summon
+                                # with a bare hand", "You gain full control of the summon while riding it", and "Shift while
+                                # riding it should dismount". His owner alone mounts it, main hand empty (the seat's fork 5).
+  speed: 7.0                    # SEAT PLACEHOLDER 2026-12-08: blocks a SECOND while a movement key is held (0.35 a tick)
+  step_height: 1.0              # BEN, 2026-12-08: "you should be able to step up 1 block without jumping"
+  notice_ticks: 60              # SEAT PLACEHOLDER 2026-12-08: ticks "Press Shift to dismount" holds his action bar
