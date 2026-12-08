@@ -150,7 +150,7 @@ public final class StatsSheetProjection {
                                 : QuiverSize.magazine(weapon.quiverSize(),   // E3: no player quiver stat; M2: the held crossbow's Extended Mag
                                         io.github.butterflysmp.rpg.paper.weapon.QuiverItems.magazinePercent(
                                                 player.getInventory().getItemInMainHand(), adapters)),
-                        ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id)),
+                        ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id), stats.reloadTimePercentValue(id)),   // C1
                         weapon.storeType().sizeLabel()));   // N3: "Magazine Size" on a crossbow
 
         return Optional.of(values.build());

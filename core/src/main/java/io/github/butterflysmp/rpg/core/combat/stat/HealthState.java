@@ -200,6 +200,14 @@ public final class HealthState {
     private final Stat quiverSizePercent = new Stat(0.0);
 
     /**
+     * C1 (the seat, 2026-12-07): the RELOAD's percent term (50 = 50% off the authored reload), the chainmail set's. Its own
+     * Stat and target for the reason {@link #quiverSizePercent} has its own: neither reconcile may wipe the other's
+     * sources. Base 0.0. Combined with the flat reload term in ONE place, {@code ReloadTime.resolve(authored, flat,
+     * percent)}.
+     */
+    private final Stat reloadTimePercent = new Stat(0.0);
+
+    /**
      * T2 (the seat, 2026-11-28): COOLDOWN REDUCTION, a PERCENT (30 = 30% off), base 0.0, fed by Chronos off the worn
      * chestplate and reconciled by the same mechanism in the same loop. Additive across sources (one today). Clamped to
      * 0..90 where it is READ ({@code CooldownReduction.clamp}), never here. Silent and void, as the quiver percent is: a
@@ -655,6 +663,11 @@ public final class HealthState {
         return quiverSizePercent.value();
     }
 
+    /** C1: the summed percent modifiers on the reload (50 = 50% off). */
+    public double reloadTimePercentValue() {
+        return reloadTimePercent.value();
+    }
+
     /** T2: the summed cooldown-reduction percent (30 = 30% off), UNCLAMPED; the reader clamps. */
     public double cooldownReductionValue() {
         return cooldownReduction.value();
@@ -1036,6 +1049,17 @@ public final class HealthState {
                 return cooldownReduction.putModifier(source, amount);
             }
             @Override public boolean clearModifier(String source) { return cooldownReduction.removeModifier(source); }
+        };
+    }
+
+    /** C1: the reload percent's own target, the quiver percent's shape. */
+    ModifierTarget reloadTimePercentTarget() {
+        return new ModifierTarget() {
+            @Override public Set<String> sources() { return reloadTimePercent.sources(); }
+            @Override public boolean setModifier(String source, double amount) {
+                return reloadTimePercent.putModifier(source, amount);
+            }
+            @Override public boolean clearModifier(String source) { return reloadTimePercent.removeModifier(source); }
         };
     }
 

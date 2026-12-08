@@ -22,17 +22,18 @@ import java.util.Optional;
  * it is carried as a number for that read rather than as a source map.
  */
 public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> byStat, int maxSummons,
-                                    Map<String, Double> quiverPercent) {
+                                    Map<String, Double> quiverPercent, Map<String, Double> reloadPercent) {
 
     public static final String SOURCE_PREFIX = "armorset:";
 
-    public static final ArmorSetContributions NONE = new ArmorSetContributions(Map.of(), 0, Map.of());
+    public static final ArmorSetContributions NONE = new ArmorSetContributions(Map.of(), 0, Map.of(), Map.of());
 
     public ArmorSetContributions {
         Map<AccessoryStat, Map<String, Double>> copy = new EnumMap<>(AccessoryStat.class);
         byStat.forEach((stat, sources) -> copy.put(stat, Map.copyOf(sources)));
         byStat = Collections.unmodifiableMap(copy);
         quiverPercent = Map.copyOf(quiverPercent);
+        reloadPercent = Map.copyOf(reloadPercent);
     }
 
     public static String sourceKey(String setId) {
@@ -53,6 +54,7 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
         Map<AccessoryStat, Map<String, Double>> byStat = new EnumMap<>(AccessoryStat.class);
         int summons = 0;
         Map<String, Double> quiverPercent = new java.util.HashMap<>();
+        Map<String, Double> reloadPercent = new java.util.HashMap<>();
         for (ArmorSetDecision.ActiveSet set : active) {
             String key = sourceKey(set.id());
             for (ArmorSetBonus bonus : set.bonuses()) {
@@ -61,10 +63,15 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
                     case MANA_REGEN -> AccessoryStat.MANA_REGEN;
                     case MAX_HEALTH -> AccessoryStat.MAX_HEALTH;
                     case DEFENSE -> AccessoryStat.DEFENSE;
-                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT, STRIKE -> null;
+                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT, RELOAD_TIME_PERCENT, STRIKE -> null;
                 };
                 // A3: a strike is no stat and no source; it acts, through ArmorStrikeDriver, which reads the live entry.
                 if (bonus.type() == ArmorSetBonus.Type.STRIKE) continue;
+                if (bonus.type() == ArmorSetBonus.Type.RELOAD_TIME_PERCENT) {
+                    // C1 (2026-12-07): the reload's own percent term, under the same one key, merged nowhere else.
+                    reloadPercent.merge(key, bonus.engineValue(), Double::sum);
+                    continue;
+                }
                 if (bonus.type() == ArmorSetBonus.Type.QUIVER_SIZE_PERCENT) {
                     // Q1: the quiver's own percent term, under the same one key, merged nowhere else.
                     quiverPercent.merge(key, bonus.engineValue(), Double::sum);
@@ -80,7 +87,7 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
                         .merge(key, AccessoryContributions.sourceValue(stat, bonus.engineValue()), Double::sum);
             }
         }
-        return new ArmorSetContributions(byStat, summons, quiverPercent);
+        return new ArmorSetContributions(byStat, summons, quiverPercent, reloadPercent);
     }
 
     public Map<String, Double> sources(AccessoryStat stat) {

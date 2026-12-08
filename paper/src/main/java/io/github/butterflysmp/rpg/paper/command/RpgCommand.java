@@ -1497,7 +1497,8 @@ public final class RpgCommand {
                 .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all": a bow reloads too
                 .map(weapon -> {
                     int resolved = ReloadTime.resolve(weapon.reloadTicks(),
-                            adapters.stats().reloadTimeBonusValue(player.getUniqueId()) + amount);
+                            adapters.stats().reloadTimeBonusValue(player.getUniqueId()) + amount,
+                            adapters.stats().reloadTimePercentValue(player.getUniqueId()));   // C1
                     return String.format("%d -> %d ticks (%.2fs -> %.2fs)",
                             weapon.reloadTicks(), resolved,
                             weapon.reloadTicks() / 20.0, Math.max(resolved, 0) / 20.0);

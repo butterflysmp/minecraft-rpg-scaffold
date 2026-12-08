@@ -326,7 +326,7 @@ class ArmorLoaderTest {
         ben.put("iron", new ArmorSetBonus(ArmorSetBonus.Type.MAX_HEALTH, 100));
         ben.put("diamond", new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 20));
         ben.put("netherite", new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 40));
-        ben.put("chainmail", new ArmorSetBonus(ArmorSetBonus.Type.QUIVER_SIZE_PERCENT, 50));   // Q3, 2026-11-25
+        ben.put("chainmail", new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50));   // C1, 2026-12-07 (Q3's quiver percent until then)
         // 2026-12-03 (A3): Wither Rot's two strike tiers, every number as wither_rot.yml authors it (BEN and the seat's
         // placeholders).
         List<ArmorSetBonus> witherRot = List.of(
@@ -349,9 +349,9 @@ class ArmorLoaderTest {
             checked++;
         }
         assertEquals(32, checked, "the control: every shipped piece was read (2026-12-03: + wither_rot)");
-        assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.QUIVER_SIZE_PERCENT, 50)),
+        assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50)),
                 registry.find("chainmail_helmet").orElseThrow().setBonus(),
-                "chainmail's +50% quiver (Q3, 2026-11-25; STOPPED before it)");
+                "chainmail's 50% off the reload (C1, 2026-12-07; +50% quiver from Q3, 2026-11-25, until then)");
         // Mutation: give the loader's set the FILENAME of another tier -> every row reddens.
     }
 

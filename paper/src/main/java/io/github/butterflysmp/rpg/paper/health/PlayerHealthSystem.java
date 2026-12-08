@@ -571,9 +571,13 @@ public final class PlayerHealthSystem implements HealthListener {
             stats.reconcileQuiverSizeModifiers(id, ExpandedQuiverModifierItems.mergedSources(
                     QuiverSizeModifierItems.desiredModifiers(player, keys),
                     ExpandedQuiverModifierItems.desiredModifiers(player, keys, enchants)));
-            // Q1 (2026-11-25): the quiver's PERCENT term, its own stat and its own ONE reconcile; the armor set (chainmail) is
-            // its only source. Combined with the additive term in QuiverSize.resolve, never here.
+            // Q1 (2026-11-25): the quiver's PERCENT term, its own stat and its own ONE reconcile; an armor set's
+            // quiver_size_percent is its only source, and since C2 (2026-12-07) no shipped set declares one (chainmail moved
+            // to the reload, below). It sizes the PLAYER's quiver (PlayerQuiver.capacity), never a crossbow's magazine.
             stats.reconcileQuiverSizePercentModifiers(id, fromSet.quiverPercent());
+            // C1 (2026-12-07): the reload's PERCENT term, its own stat and its own ONE reconcile; the chainmail set is its only
+            // source. Combined with the flat reload term in ReloadTime.resolve(authored, flat, percent), never here.
+            stats.reconcileReloadTimePercentModifiers(id, fromSet.reloadPercent());
 
             // RELOAD TIME: ticks added to the held weapon's authored reload. Silent and void, same
             // as the line above, and for one extra reason of its own -- a running reload's deadline
