@@ -32,4 +32,24 @@ class QuiverSizeMagazineTest {
         assertEquals(8, QuiverSize.magazine(5, 50));
         assertEquals(QuiverSize.MIN_CAPACITY, QuiverSize.magazine(2, -100));
     }
+
+    /**
+     * M2 (the seat, 2026-12-07; Ben: Extended Mag, "25/50/75%"): the seat's table, EXECUTED, the whole grid. Half-up
+     * (Ben's ".5s round up"): 2 x 1.25 = 2.5 -> 3, 2 x 1.75 = 3.5 -> 4, 5 x 1.5 = 7.5 -> 8, 5 x 1.75 = 8.75 -> 9.
+     */
+    @Test
+    void extendedMagsTableOnEveryShippedMagazine() {
+        int[][] table = {
+                {2, 3, 3, 4},      // Breacher
+                {5, 6, 8, 9},      // Crossbow, Dragon's Breath
+                {8, 10, 12, 14},   // Boltor
+                {12, 15, 18, 21},  // Locust
+        };
+        double[] levels = {25, 50, 75};
+        for (int[] row : table) {
+            for (int i = 0; i < levels.length; i++) {
+                assertEquals(row[i + 1], QuiverSize.magazine(row[0], levels[i]), row[0] + " at +" + levels[i] + "%");
+            }
+        }
+    }
 }

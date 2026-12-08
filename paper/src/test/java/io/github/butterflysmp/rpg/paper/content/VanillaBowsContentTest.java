@@ -128,7 +128,7 @@ class VanillaBowsContentTest {
         assertEquals(List.of("deft_hands", "power", "unbreaking"),
                 roll.after(roll.weapons().find("bow").orElseThrow()));
         // 2026-12-07 (E1): no expanded_quiver either: it rolls on leggings, on no weapon.
-        assertEquals(List.of("deft_hands", "power", "unbreaking"),
+        assertEquals(List.of("deft_hands", "extended_mag", "power", "unbreaking"),   // 2026-12-07 (M1): + extended_mag, a magazine
                 roll.after(roll.weapons().find("crossbow").orElseThrow()),
                 "PR F (2026-12-05): a reload gives it deft_hands; it held only power and unbreaking until then");
     }

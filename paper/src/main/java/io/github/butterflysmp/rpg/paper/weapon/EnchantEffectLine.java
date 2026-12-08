@@ -265,6 +265,17 @@ public final class EnchantEffectLine {
                 // crossbow's magazine reads no player quiver stat, QuiverSize.magazine).
                 yield storeRoundsLine(arrows, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW);
             }
+            case MAGAZINE_SIZE -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                // EXTENDED MAG (the seat's M1, 2026-12-07): the PERCENT of the crossbow's authored magazine, "+25% Magazine
+                // Size". Wording SEAT PLACEHOLDER 2026-12-07. The percent is the tier's; the rounds it buys depend on the
+                // crossbow (QuiverSize.magazine), and the stats sheet's magazine line shows the resolved size.
+                double percent = EnchantCurve.valueAt(definition.valueByLevel(), level);
+                yield String.format("+%.0f%% Magazine Size", percent);
+            }
             case RELOAD_TIME -> {
                 if (definition.gearClass() != heldClass) {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())

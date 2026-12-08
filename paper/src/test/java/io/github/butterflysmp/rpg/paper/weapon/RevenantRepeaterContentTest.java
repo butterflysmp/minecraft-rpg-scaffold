@@ -177,7 +177,9 @@ class RevenantRepeaterContentTest {
         // 2026-12-07 (the seat's E1): Expanded Quiver rolls on leggings, on no weapon, so Deft Hands is the control alone.
         assertTrue(boltor.getFirst().contains("deft_hands") && !boltor.getFirst().contains("expanded_quiver"),
                 "CONTROL: Deft Hands rolls on the Boltor, Expanded Quiver on no weapon: " + boltor.getFirst());
-        List<String> boltorWithout = List.of(boltor.getFirst().replace("deft_hands, ", ""));
+        // 2026-12-07 (M1): Extended Mag (requires: quiver) never rolls on it either; it rolls on the Boltor.
+        assertTrue(boltor.getFirst().contains("extended_mag") && !mine.getFirst().contains("extended_mag"), mine.getFirst());
+        List<String> boltorWithout = List.of(boltor.getFirst().replace("deft_hands, ", "").replace("extended_mag, ", ""));
         assertEquals(boltorWithout.getFirst(), mine.getFirst(), "every other normal enchant as on the Boltor");
         assertEquals(List.of("Pool: power, unbreaking", "Unique pool: ", "Weapon pool: "), mine, "the pools, whole");
     }

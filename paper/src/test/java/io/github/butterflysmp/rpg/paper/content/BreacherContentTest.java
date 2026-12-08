@@ -201,7 +201,7 @@ class BreacherContentTest {
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
         WeaponDefinition w = breacher(new ArrayList<>());
         var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(w);
-        assertEquals(List.of("deft_hands", "power", "unbreaking"),   // 2026-12-07 (E1): - expanded_quiver
+        assertEquals(List.of("deft_hands", "extended_mag", "power", "unbreaking"),   // 2026-12-07 (E1): - expanded_quiver; (M1): + extended_mag
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
         // Each quantity the pool moves exists on this weapon, non-zero:
         assertTrue(w.hasQuiver() && w.quiverSize() == 2, "its magazine (Extended Mag's quantity, M1)");

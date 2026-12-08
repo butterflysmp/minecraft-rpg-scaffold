@@ -219,6 +219,17 @@ public enum EnchantEffect {
     RELOAD_TIME,
 
     /**
+     * Enlarges the HELD CROSSBOW's magazine by a PERCENT of its authored {@code quiver_size}: Extended Mag (the seat's M1,
+     * 2026-12-07; Ben: crossbow-only, "25/50/75%"). Content token {@code magazine_size} (SEAT PLACEHOLDER 2026-12-07).
+     *
+     * <p><b>NAME THE QUANTITY:</b> a crossbow's magazine, authored 2, 5, 5, 8 and 12 across the shipped crossbows; its
+     * smallest tier grants a round on every one of them ({@code QuiverSizeMagazineTest}: 2 -> 3, 5 -> 6). Read off the
+     * crossbow's OWN item at every write of its magazine and resolved by {@code QuiverSize.magazine}, never through a
+     * player stat: the player's quiver stats size HIS quiver, which only a bow draws from.
+     */
+    MAGAZINE_SIZE,
+
+    /**
      * A BEHAVIOUR, not a stat (the seat's B1, 2026-11-23): {@link EnchantBehaviour.Shockwave}, its parameters declared in
      * the file's {@code shockwave:} block, the per-level ones as lists. No {@code value_by_level}: the block owns its
      * numbers. Executed by {@code BehaviourHits} on a primary hit by the weapon carrying it.

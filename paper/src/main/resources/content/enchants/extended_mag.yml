@@ -1,0 +1,33 @@
+# Extended Mag: a PERCENT more rounds in a CROSSBOW's magazine (the seat's M1, 2026-12-07).
+#
+# BEN, 2026-12-07: Extended Mag, crossbow-only, "25/50/75%". Ben's ".5s round up" (QuiverSize.resolve) binds it.
+#
+# NAME THE QUANTITY. A crossbow's magazine, its authored quiver_size: 2 (Breacher), 5 (Crossbow, Dragon's Breath),
+# 8 (Boltor), 12 (Locust). Every tier grants a round on every one (EXECUTED, QuiverSizeMagazineTest):
+#
+#   Breacher         2     3 /  3 /  4
+#   Crossbow         5     6 /  8 /  9
+#   Dragon's Breath  5     6 /  8 /  9
+#   Boltor           8    10 / 12 / 14
+#   Locust          12    15 / 18 / 21
+#
+# Breacher I and II both read 3: +25% of 2 is 2.5, which rounds up to 3, and +50% is exactly 3. Recorded, not changed.
+#
+# ELIGIBILITY. `requires: quiver` keeps it to a weapon with a magazine on its item, and only a ranger_type crossbow
+# authors quiver_size (WeaponDefinition), so it rolls on exactly the five crossbows above: never a bow (whose arrows are
+# the PLAYER's quiver), never the Slingshot or the Revenant Repeater (no store) (ExtendedMagContentTest pins it both ways).
+#
+# WHERE IT IS READ. Off the crossbow's OWN item, at every write of its magazine (a shot, a reload, a mint), by
+# QuiverSize.magazine(quiver_size, percent). Never through a player stat: Expanded Quiver (leggings) sizes the player's
+# quiver, and a crossbow reads none of that.
+#
+# `class: ranger` IS REQUIRED: magazine_size is Gate.RANGER_ONLY. Universal would put it in every sword's pool, inert.
+display_name: "Extended Mag"
+# SEAT PLACEHOLDER 2026-12-07. Cosmetic, and it defaults to enchanted_book when absent.
+icon: crossbow
+max_level: 3
+# SEAT PLACEHOLDER 2026-12-07: the effect's content token.
+effect: magazine_size
+class: ranger
+requires: quiver
+value_by_level: [25, 50, 75]
