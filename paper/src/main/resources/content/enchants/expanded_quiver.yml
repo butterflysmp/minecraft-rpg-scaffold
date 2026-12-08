@@ -2,7 +2,9 @@
 #
 # BEN, VERBATIM, 2026-12-07:
 #   "Now I'd like to unlink the Quiver from Bows and link it to the player."
-#   Expanded Quiver moves to leggings, +6/12/18. Base quiver: "24 arrows".
+#   "Instead we will place it onto leggings as a legging specific enchantment."
+#   "Expanded Quiver will be +6/12/18"
+#   "24 arrows" (answering the seat's Q1: the base quiver)
 #
 # `effect: quiver_size` names core/combat/QuiverSize.java, unchanged. What changed is WHOSE quiver it sizes and WHERE it
 # is read: the player's quiver (core/weapon/PlayerQuiver.capacity, QuiverSize.resolve(24, flat, percent)), from the worn
@@ -18,7 +20,7 @@
 # A CROSSBOW'S MAGAZINE IS NOT MOVED BY IT (the seat's E3): a crossbow reads its authored quiver_size and nothing the
 # player carries (QuiverSize.magazine). The Boltor holds 8 with leggings III on.
 #
-# WHY armor_slot: legs -- "moves to leggings". It puts Expanded Quiver in slot 0 of every pair of leggings and of nothing
+# WHY armor_slot: legs -- "a legging specific enchantment". It puts Expanded Quiver in slot 0 of every pair of leggings and of nothing
 # else (EnchantRoll.armorSlotPool), and it is the only enchant there (the seat's pin, ExpandedQuiverLeggingsTest), so a
 # one-candidate pool always offers its one candidate, as Chronos's chestplate pool does. No `guaranteed:` (the loader
 # refuses it without a `weapon:`). No `requires:`: a leggings slot has no magazine to require, and the bows it used to

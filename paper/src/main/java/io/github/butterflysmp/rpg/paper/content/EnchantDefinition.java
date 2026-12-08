@@ -253,8 +253,9 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                  HEALTH_REGEN,
                  COOLDOWN_REDUCTION,
                  MAX_SOULS,
-                 // E1 (the seat, 2026-12-07; Ben: "Expanded Quiver moves to leggings"): read off the WORN LEGGINGS since
-                 // then, so armor-only for every reason above. It was RANGER_ONLY while a magazine was the held weapon's.
+                 // E1 (the seat, 2026-12-07; Ben: "Instead we will place it onto leggings as a legging specific
+                 // enchantment."): read off the WORN LEGGINGS since then, so armor-only for every reason above. It was
+                 // RANGER_ONLY while a magazine was the held weapon's.
                  QUIVER_SIZE          -> Gate.ARMOR_ONLY;
             case DURABILITY -> Gate.UNIVERSAL_ONLY;
             // DEFT HANDS: the RELOAD is the thing this effect modifies, and only a ranger weapon has one (a bow's reloads

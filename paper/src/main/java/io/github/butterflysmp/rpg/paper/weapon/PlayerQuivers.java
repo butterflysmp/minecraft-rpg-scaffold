@@ -123,7 +123,7 @@ public final class PlayerQuivers {
     }
 
     /**
-     * A WRITE (a spend, a reload's begin, {@code /rpg store}): applied to the value {@link #read} returns, so a matured
+     * A WRITE (a spend, a reload's begin, {@code /rpg rounds}): applied to the value {@link #read} returns, so a matured
      * reload settles first. False when he has no quiver here yet (his profile has not loaded): nothing is written.
      */
     public boolean write(UUID id, String name, long now, UnaryOperator<PlayerQuiver> change) {

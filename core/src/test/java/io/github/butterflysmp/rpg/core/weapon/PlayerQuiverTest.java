@@ -75,7 +75,7 @@ class PlayerQuiverTest {
         assertEquals(24, PlayerQuiver.of(10).beginReload(0, 10, 20).read(10, 24).count());
     }
 
-    /** Q12: /rpg store with a bow sets the count, clamped as a write clamps. */
+    /** Q12: /rpg rounds with a bow sets the count, clamped as a write clamps. */
     @Test
     void aStoreCommandIsAWrite() {
         assertEquals(12, PlayerQuiver.of(0).set(12, 24).count());
