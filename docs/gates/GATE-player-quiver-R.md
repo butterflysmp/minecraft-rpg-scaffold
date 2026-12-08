@@ -437,3 +437,140 @@ Also inside PQ7R, bound by nothing: 20 `MOBREMOVE <uuid>` lines at 00:16:12; the
 
 **Status line, appended 2026-12-08: RUN, ON THE BOOT OF `3be61db9`. R0 as predicted; PQ6R as predicted; PQ7R as
 predicted, every AUTO clause, and its ask: Ben's "yes". No clause DIFFERENT. Not ruled: the seat rules.**
+
+---
+
+## NOTES AFTER THE MERGE OF #487 TO #498, 2026-12-08 (dated notes; appended; nothing above is edited)
+
+### THE SEAT'S RULINGS ON THE READINGS OF THE BOOT OF `3be61db9` (2026-12-08, the seat's words)
+
+**GATE-player-quiver-R: PASS.** R0 as predicted. PQ6R as predicted. PQ7R as predicted; the ask's AUTO half read 11/24
+on every action-bar line from the reply to the ASK line, and Ben's "yes" IS counted. With the seat's rulings of
+2026-12-07 on GATE-player-quiver (PQ6 VOID and re-run; PQ7.1, PQ1.3 and PQ1.4 closed; the first ask VOID and
+re-asked), the stack's gate is complete.
+
+**Status line, appended 2026-12-08: PASS, by the seat's ruling of 2026-12-08. The stack (#487 to #498) is MERGED.**
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-08:** Ben, in his own words, "good to merge"; the seat's merge approval of #487 to #498,
+bottom-up #487, #488, #489, #490, #491, #492, #493, #494, #495, #497, #496, #498, by `.claude/skills/merge-procedure`.
+**Master `cb7693be`, tree `8cd79ab608019c70fe2c4ccd10aff0e07c618e62`, EQUAL to the seat's required end state** (the
+tree of `quiver/k-gate-r` at `cec1be50`).
+
+- **Every ORIGINAL tip was recorded before the first squash** (00:26:11) and read EQUAL to the seat's list on the wire,
+  with every PR's GitHub base: master for #487; the PR below for every other (#497 on #495's branch, #496 on #497's,
+  #498 on #496's); each tip an ancestor of the next. `delete_branch_on_merge` is `false`. The k-gate-r tip's tree read
+  `8cd79ab6…` before any squash.
+- **The subject check's control ran first, inside the repo:** every STOP case printed `STOP` (` (#396)`, `(#396)`, the
+  #400, #450, #430 and `(Not Run)` NOT RUN shapes, the drive path, and the out-of-repo call, which printed
+  `[ (#396)]`); `/party …`, `cannot run` and #487's real title passed. Every title, read back from the remote, passed
+  except #496's and #498's (each `… (NOT RUN) …`), squashed under the seat's own subjects, which passed.
+- **Each rebase was `--onto origin/master` from the ORIGINAL tip of the PR below it**, by script, lease-pushed on the
+  PR's own original tip, the wire read before and after. Each read counts equal (1 and 1; 4 and 4 for #496; 2 and 2 for
+  #498), patch ids EQUAL in order, tree EQUAL; any other reading would have stopped the script.
+- **Each squash was taken with `--match-head-commit`** after both CI runs on that exact head completed success, and the
+  PR's checks, bound to that head, read `build COMPLETED SUCCESS` twice. Each squash's parent read as the previous
+  master, its tree EQUAL to the head's, its subject the one checked, and its body on master EQUAL to the file it was
+  written from: all twelve.
+- **Each next PR was retargeted to master BEFORE its base was deleted**, and read back `OPEN base=master`.
+- **Each `check-absorbed` verdict was written to a file and read before the delete**; every verdict read `control:
+  PASS` and `ABSORBED at <the squash>`, and was posted in its PR's conversation; the wire read 1 ref before each delete
+  and 0 after.
+- **#490 to #495 never stood on master alone:** squashed one after another in one run (00:35:16 to 00:48:57), with
+  no STOP between them.
+
+| PR | squash | subject as read back | head squashed (rebased from) | patch id | tree | CI runs (push, pull_request) |
+|---|---|---|---|---|---|---|
+| #487 | `4fc64b7c` | GATE-ammo-tooltip-R: notes after the merge of #479 to #486, the rulings, the merge record, open, next, owed (#487) | `d43bce2d` (no rebase) | n/a | `bb41ef08` | 47922310078, 47922324924 |
+| #488 | `473d4637` | Player quiver 1: the Slingshot flies at half a bow's velocity (S1) (#488) | `ca01ab46` (`5e5f090c`) | `e887d7f2` | `a8d8cad1` | 47994846555, 47994852935 |
+| #489 | `76edc346` | Player quiver 2: the Dev Bow is deleted (D1, D2) (#489) | `26fcebb5` (`06292558`) | `1e25857a` | `181e2b15` | 47995119259, 47995126694 |
+| #490 | `9e69452e` | Player quiver 3: the profile carries the arrows in his quiver (Q5, storage) (#490) | `bfbd6fe2` (`0a1a06a4`) | `b73f002c` | `24c18f25` | 47995444534, 47995453931 |
+| #491 | `9b58fab8` | Player quiver 4: where the rounds live, the bow's rules, the player's quiver in core (Q1, Q2, Q4, Q8, Q9) (#491) | `4be39553` (`28a49668`) | `8918710c` | `a079607c` | 47995754475, 47995759474 |
+| #492 | `a031af35` | Player quiver 5: a bow spends, reloads, shows and saves the player's quiver (Q3, Q5-Q7, Q10-Q12) (#492) | `8e8227bf` (`7b301ff7`) | `b4d447b7` | `20522c16` | 47996007341, 47996013696 |
+| #493 | `8d25f6b6` | Player quiver 6: Expanded Quiver moves to the leggings; a crossbow's magazine reads no player stat (E1-E3) (#493) | `3206103d` (`d9ac537f`) | `cde2b0e1` | `9d6166e7` | 47996320065, 47996328153 |
+| #494 | `a20ddfdc` | Player quiver 7: Extended Mag, a crossbow's magazine by a percent (M1-M3) (#494) | `fd12ac83` (`82427874`) | `74fbb2d2` | `99030c3f` | 47996624280, 47996633283 |
+| #495 | `1dd4c8bc` | Player quiver 8: the Chainmail set cuts the reload by half; the old quiver percent sizes his quiver (C1, C2) (#495) | `3d95d2a0` (`2566b68c`) | `7a5abf94` | `f556b2b1` | 47996895584, 47996900846 |
+| #497 | `ad60960a` | Player quiver wording: /rpg rounds, and Ben's words quoted exactly (W1, W2) (#497) | `22de9798` (`d6060e18`) | `2b61100b` | `be326e6c` | 47997203753, 47997211046 |
+| #496 | `cf9ae98a` | GATE-player-quiver: his join, six driven rows, his stop; R0 PASS; PQ6 and the ask VOID and re-run in the R gate; three clauses closed by the seat (#496) | `10ddb1ee` (`803a06e9`) | four, EQUAL in order (`58e82fb8` … `d6d9c227`) | `64887dac` | 47997469880, 47997476465 |
+| #498 | `cb7693be` | GATE-player-quiver-R: PQ6R and PQ7R as predicted on the boot of 3be61db9; the seat's rulings; PASS (#498) | `89c29c42` (`cec1be50`) | two, EQUAL in order (`11b19cfb`, `5b1d0c0d`) | `8cd79ab6` | 47997778366, 47997784617 |
+
+No STOP; no CI re-run. At the end the remote held one branch, `master`, and no PR was open.
+
+### OPEN FOR BEN, ONE LIST
+
+**Carried from GATE-ammo-tooltip-R's list** (that file's section `### OPEN FOR BEN, ONE LIST`). **This stack closed none
+of them**: "Fired from the off hand"; gray labels and red values; merchant costs not decorated; chat and dialog hovers
+not decorated; no lines for a creative viewer, in the creative tabs, the recipe book, on a dropped item or in a frame;
+and GATE-slingshot-R2's open list, by pointer.
+
+**Added by this stack, each a SEAT PLACEHOLDER until Ben rules it:**
+
+- **A player starts with an EMPTY quiver** (an absent `"quiver"` key reads 0).
+- **A capacity that falls below his count trims at his next shot or reload**, not when the leggings come off (a write
+  clamps; a read never does).
+- **What shows:** no arrow count on a bow's tooltip; the stats bar's count/capacity with a bow held; the Nexus slot's
+  arrows (his count); `/rpg stats`' Quiver line (his capacity).
+- **Extended Mag:** its icon (crossbow), its wording "+25% Magazine Size", its content token `magazine_size`; the
+  Breacher's levels I and II both give 3 (2 x 1.25 and 2 x 1.5, rounded half up).
+- **Chainmail:** its wording "-50% Reload Time"; Ben's "50% faster reloads" read as reload TIME x0.5; its cut ADDS to
+  Deft Hands' (60 ticks: 12 with Deft Hands III; 40 ticks: 8).
+- **"+6 Quiver Arrows" shows on leggings for a player who only uses crossbows** (a crossbow's magazine reads no
+  player stat).
+- **Leftovers:** arrows inside old bows are lost (a bow's old quiver keys are never read); an old weapon carrying
+  Expanded Quiver reads "inert: an Armor enchant on a Ranged weapon"; a leftover Dev Bow is a vanilla bow.
+- **A freshly enchanted crossbow's first reload fills to the old size** (capacity as of the last write).
+- **The reload's sound does not play if he holds a different bow when it completes.** **READ (2026-12-08, at
+  `cec1be50`):** `QuiverReloadCue.fire` re-reads the held item, and `QuiverCue.shouldSound` returns false unless the
+  scheduled weapon's id equals the held weapon's id (`if (!scheduledWeaponId.equals(heldWeaponId.get())) return
+  false;`); for a bow the deadline compared is his own reload's (`adapters.quivers().peek`). So: a bow of a different id
+  in hand, no sound and no settle by the cue (the next read settles it); **a second bow of the SAME id would sound.**
+- **A server that dies without a quit or a stop loses the arrow changes since his join** (accepted by the seat; a
+  crash-safe save is owed to a later stack).
+- **The Slingshot at half speed: its arc** (PLAYTEST).
+- **The quiver-size accessory stat is PARKED** until the first accessory that uses it (the brief's A1; its measured
+  cost is in GATE-player-quiver.md's header).
+
+### NEXT, WITH BEN'S WORDS EXACTLY (2026-12-07)
+
+*"Let's start with a major rebalancing of Ranger weapons."* and *"Okay here's what I have for now:"*, before his three
+items, which this stack built (quoted as the PR bodies quoted them):
+
+1. *"I want to decrease that to half a normal bows velocity. The power numbers should stay the same, but the actual in
+   world representation of that (the ammo's travel speed) should be halved."* (#488)
+2. *"Delete the Dev Bow. We don't need this anymore."* (#489)
+3. *"Now I'd like to unlink the Quiver from Bows and link it to the player."* (#490 to #495), and *"I also want this
+   number to be expandable via accessories later on."* (the accessory stat: PARKED, above).
+
+**GATE-ammo-tooltip-R's NEXT list, by pointer** (that file's section `### NEXT, WITH BEN'S WORDS EXACTLY`), less what
+this stack built: the dev 2-second bow is DELETED (#489); the magazine enchant for crossbows is BUILT (Extended Mag,
+#494); "Expanded Quiver for bows only" is superseded by Ben's later word, which put it on the leggings (#493). **Still
+open from it: more ammunition types** (*"I'll have more ammo types later"*).
+
+### OWED TOOLING AND FINDINGS
+
+- **The selftest's restore does not put his quiver back** (`SelfTestRun` and `SelfTestSnapshot` name health and mana,
+  not the quiver). OWED by the seat's ruling of 2026-12-07.
+- **His quiver is cached at a quit and a stop only**; a crash loses the changes since his join (above).
+- **A lint for a worn-from-hand replace with no held probe** (`item replace … from entity @s weapon.mainhand` not
+  preceded in its row by a held probe of the piece): GATE-player-quiver-R's OWED TOOLING (a). Its own test is scoped to
+  PQ6R.
+- **`/rpg rounds` keeps a running reload** on both stores: his quiver READ; the crossbow's settle INFERRED
+  (GATE-player-quiver-R's OWED TOOLING (b)).
+- **The resolver-list scan (`QuiversSignatureTest.theCapacityIsResolvedOnlyWhereThisListSays`) does not see callers of
+  `PlayerQuiver.capacity(`**: it lists the resolvers, not who calls them.
+- **What wrote the 20 `MOBREMOVE` lines in PQ7R with no mob staged. READ (2026-12-08, at `cec1be50`):** the line is
+  written only by `MobNameplateManager.onMobRemove` (`if (trace) log.info("MOBREMOVE " + id);`), which only
+  `RpgListeners.onEntityRemove` calls, on `EntityRemoveFromWorldEvent` for any living non-player entity: death,
+  despawn or chunk unload. The run's setup turned the trace on (`setup DRIVE trace on=true`, 00:16:02). All 20 fell in
+  one second (00:16:12), ten seconds after the setup moved him to the pad. **That they were an entity-chunk unload of
+  the ground he left is INFERRED, not read**: no line names the chunks or the mobs' types. They bind no clause.
+- **G3's BODY and SADDLE slots are unread** (carried state 4 read the main hand, off hand and four armour slots).
+- **The `.dat` reader is run from the scratchpad, never the repo root**: run from the root, its log4j wrote an empty
+  `logs/latest.log` into the tree before the second boot (found after it, removed).
+- **`deft_hands.yml` still says the Crossbow never offers Deft Hands**, under RULING H: *"so a ranger weapon with none
+  (the Crossbow) never offers it."* Stale since the Crossbow got a magazine and a `reload_ticks`; the `requires:
+  reload` rule itself is right. Comment only; owed to the next PR that touches the file.
+- **The seat cannot read PR pages**, so every report quotes each PR body's first line.
+- **The older owed list, by pointer:** GATE-ammo-tooltip-R's section `### OWED TOOLING AND FINDINGS` (and through it
+  GATE-slingshot-R2's).

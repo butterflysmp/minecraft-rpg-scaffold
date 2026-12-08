@@ -560,3 +560,8 @@ words. The re-run gate is `GATE-player-quiver-R.md`, scenario `player-quiver-r`,
 seed as predicted; PQ1.3 and PQ1.4 CLOSED (a wrong prediction; the game was right). PQ6 VOID, re-run as PQ6R. PQ7.1
 CLOSED (a wrong prediction; the game was right). The ask VOID, Ben's "yes" not counted, re-asked in PQ7R. The gate is
 completed by GATE-player-quiver-R.md, NOT RUN.**
+
+**Status line, appended 2026-12-08: the seat's rulings of 2026-12-07 stand (PQ6 VOID and re-run as PQ6R; PQ7.1, PQ1.3
+and PQ1.4 CLOSED; the first ask VOID and re-asked as PQ7R). GATE-player-quiver-R PASSED on the boot of `3be61db9` (the
+seat, 2026-12-08), so the stack's gate is complete. MERGED with the stack (#487 to #498, master `cb7693be`); the notes
+are in GATE-player-quiver-R.md, section `## NOTES AFTER THE MERGE OF #487 TO #498`.**
