@@ -3057,6 +3057,9 @@ public final class RpgListeners implements Listener {
                 inventory.getItem(event.getPreviousSlot()),
                 inventory.getItem(event.getNewSlot()),
                 weapons, adapters, Bukkit.getCurrentTick());
+        // S3 (the seat's fix-round brief, 2026-12-08): IN THE SADDLE, SWITCHING TO THE WEAPON HIS RIDE CAME FROM RE-DERIVES
+        // ITS BITE SWEEP, from the new slot's item (the event fires before the switch, as the mirror below says).
+        summons.rides().heldChanged(event.getPlayer(), inventory.getItem(event.getNewSlot()));
         // THE MIRROR (2026-11-22): the event fires BEFORE the slot switches, so it is drawn from the item ABOUT to be
         // held -- the new slot's -- not from getItemInMainHand(), which is still the old one here.
         io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(event.getPlayer(), adapters,

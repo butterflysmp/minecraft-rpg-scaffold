@@ -493,8 +493,8 @@ public final class Keys {
     public final NamespacedKey angerMark;
 
     /**
-     * KEPT, and only for {@link #quiverReloadGroup}. Every other key in this class is a fixed name
-     * settled at construction; that one is parameterised by a weapon id, which is CONTENT and
+     * KEPT, and only for {@link #quiverReloadGroup} and {@link #summonBiteGroup}. Every other key in this class is a
+     * fixed name settled at construction; those two are parameterised by a weapon id, which is CONTENT and
      * therefore unbounded, so it cannot be a field and has to be able to build a key on demand.
      */
     private final Plugin plugin;
@@ -594,5 +594,14 @@ public final class Keys {
      */
     public NamespacedKey quiverReloadGroup(String weaponId) {
         return new NamespacedKey(plugin, "quiver_reload_" + weaponId);
+    }
+
+    /**
+     * S2 (the seat's fix-round brief, 2026-12-08): THE BITE SWEEP'S OWN COOLDOWN GROUP, one per weapon id, declared on a
+     * weapon whose summon bites ({@code BiteSweep}). Its own name, so the Bone Club and plain bones (whose group is the
+     * item id, {@code minecraft:bone}) never sweep with the Bone Whistle, and no quiver group is ever shared with it.
+     */
+    public NamespacedKey summonBiteGroup(String weaponId) {
+        return new NamespacedKey(plugin, "summon_bite_" + weaponId);
     }
 }

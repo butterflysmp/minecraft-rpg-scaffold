@@ -64,6 +64,23 @@ public final class SummonBite {
         return now - lastHit >= def.attackCadenceTicks() ? Act.HIT : Act.NONE;
     }
 
+    /**
+     * S2 (the seat's fix-round brief, 2026-12-08): does a weapon with these casts summon something that BITES? True when
+     * any {@code summon} cast names a summon that loads and has a bite block. Paper asks it to decide which weapons carry
+     * the bite sweep's own cooldown group ({@code BiteSweep}). Read off the content, so the next biting summoner weapon
+     * needs no edit.
+     */
+    public static boolean weaponBites(Collection<io.github.butterflysmp.rpg.core.ability.CastSpec> casts,
+                                      java.util.function.Function<String, java.util.Optional<SummonDefinition>> find) {
+        for (io.github.butterflysmp.rpg.core.ability.CastSpec c : casts) {
+            if (c instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon s
+                    && find.apply(s.summonId()).flatMap(SummonDefinition::bite).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The wolf's eye: its feet raised by the scaled eye height (S1: the unscaled eye x the scale, read at the spawn). */
     public static Vec3 eye(Vec3 feet, double scaledEye) {
         return feet.add(new Vec3(0, scaledEye, 0));

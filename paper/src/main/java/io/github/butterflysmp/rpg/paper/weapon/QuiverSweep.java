@@ -118,6 +118,30 @@ public final class QuiverSweep {
         meta.setUseCooldown(cooldown);
     }
 
+    /**
+     * THIS CLASS'S METHOD, FOR ANY GROUP (the seat's S2, 2026-12-08: the Bone Whistle's bite sweep is declared "by
+     * QuiverSweep's method"): the {@code use_cooldown} component that names {@code group}, with the component's own
+     * cooldown at zero ticks ({@link #GROUP_ONLY_SECONDS}, the class javadoc's reason). Seconds set on every call.
+     */
+    public static void ensureGroup(ItemMeta meta, NamespacedKey group) {
+        UseCooldownComponent cooldown = meta.getUseCooldown();
+        cooldown.setCooldownSeconds(GROUP_ONLY_SECONDS);
+        cooldown.setCooldownGroup(group);
+        meta.setUseCooldown(cooldown);
+    }
+
+    /** Whether {@code meta} already declares {@code group}, with the zero-tick cooldown: nothing to stamp. */
+    public static boolean declares(ItemMeta meta, NamespacedKey group) {
+        if (!meta.hasUseCooldown()) return false;
+        UseCooldownComponent c = meta.getUseCooldown();
+        return group.equals(c.getCooldownGroup()) && c.getCooldownSeconds() == GROUP_ONLY_SECONDS;
+    }
+
+    /** {@link #show(Player, String, Keys, long)}, for any group: clamped, and at or below zero it clears. */
+    public static void show(Player player, NamespacedKey group, long ticksRemaining) {
+        player.setCooldown(group, (int) Math.max(0L, Math.min(Integer.MAX_VALUE, ticksRemaining)));
+    }
+
     /** Turn the sweep on for {@code ticksRemaining}. A value at or below zero clears it instead. */
     public static void show(Player player, String weaponId, Keys keys, long ticksRemaining) {
         NamespacedKey group = keys.quiverReloadGroup(weaponId);

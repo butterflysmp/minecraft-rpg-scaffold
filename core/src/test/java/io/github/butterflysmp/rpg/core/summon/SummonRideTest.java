@@ -119,27 +119,26 @@ class SummonRideTest {
 
     // ---- R2: the mount verdict, in its order ----
 
-    static final SummonRide.Ask ALL_GOOD = new SummonRide.Ask(true, true, true, false, false, false, true, false);
+    static final SummonRide.Ask ALL_GOOD = new SummonRide.Ask(true, true, false, false, false, true, false);
 
     @Test
     void theMountIsRefusedByTheFirstFailingCheck_inTheBriefsOrder() {
         Optional<SummonDefinition.Ride> r = Optional.of(RIDE);
         assertEquals(Optional.of(SummonRide.Mount.MOUNTED), SummonRide.verdict(r, ALL_GOOD));
         // each check failing ALONE names itself
-        assertEquals(SummonRide.Mount.HAND, SummonRide.verdict(r, new SummonRide.Ask(false, true, true, false, false, false, true, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.OWNER, SummonRide.verdict(r, new SummonRide.Ask(true, false, true, false, false, false, true, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.HAND_FULL, SummonRide.verdict(r, new SummonRide.Ask(true, true, false, false, false, false, true, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.SNEAKING, SummonRide.verdict(r, new SummonRide.Ask(true, true, true, true, false, false, true, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.RIDING, SummonRide.verdict(r, new SummonRide.Ask(true, true, true, false, true, false, true, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.OCCUPIED, SummonRide.verdict(r, new SummonRide.Ask(true, true, true, false, false, true, true, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.DEAD, SummonRide.verdict(r, new SummonRide.Ask(true, true, true, false, false, false, false, false)).orElseThrow());
-        assertEquals(SummonRide.Mount.LEAPING, SummonRide.verdict(r, new SummonRide.Ask(true, true, true, false, false, false, true, true)).orElseThrow());
+        assertEquals(SummonRide.Mount.OWNER, SummonRide.verdict(r, new SummonRide.Ask(false, true, false, false, false, true, false)).orElseThrow());
+        assertEquals(SummonRide.Mount.HAND_FULL, SummonRide.verdict(r, new SummonRide.Ask(true, false, false, false, false, true, false)).orElseThrow());
+        assertEquals(SummonRide.Mount.SNEAKING, SummonRide.verdict(r, new SummonRide.Ask(true, true, true, false, false, true, false)).orElseThrow());
+        assertEquals(SummonRide.Mount.RIDING, SummonRide.verdict(r, new SummonRide.Ask(true, true, false, true, false, true, false)).orElseThrow());
+        assertEquals(SummonRide.Mount.OCCUPIED, SummonRide.verdict(r, new SummonRide.Ask(true, true, false, false, true, true, false)).orElseThrow());
+        assertEquals(SummonRide.Mount.DEAD, SummonRide.verdict(r, new SummonRide.Ask(true, true, false, false, false, false, false)).orElseThrow());
+        assertEquals(SummonRide.Mount.LEAPING, SummonRide.verdict(r, new SummonRide.Ask(true, true, false, false, false, true, true)).orElseThrow());
         // and the ORDER: every check failing at once, the first named wins; then each removed in turn names the next
-        boolean[] bad = {false, false, false, true, true, true, false, true};   // every check failing
-        SummonRide.Mount[] order = {SummonRide.Mount.HAND, SummonRide.Mount.OWNER, SummonRide.Mount.HAND_FULL,
+        boolean[] bad = {false, false, true, true, true, false, true};   // every check failing
+        SummonRide.Mount[] order = {SummonRide.Mount.OWNER, SummonRide.Mount.HAND_FULL,
                 SummonRide.Mount.SNEAKING, SummonRide.Mount.RIDING, SummonRide.Mount.OCCUPIED, SummonRide.Mount.DEAD,
                 SummonRide.Mount.LEAPING};
-        boolean[] good = {true, true, true, false, false, false, true, false};
+        boolean[] good = {true, true, false, false, false, true, false};
         boolean[] ask = bad.clone();
         for (int i = 0; i < order.length; i++) {
             assertEquals(order[i], SummonRide.verdict(r, ask(ask)).orElseThrow(), "with checks 0.." + (i - 1) + " passing");
@@ -148,8 +147,18 @@ class SummonRideTest {
         assertEquals(SummonRide.Mount.MOUNTED, SummonRide.verdict(r, ask(ask)).orElseThrow(), "all passing");
     }
 
+    /** H1 (the seat's ruling 7, 2026-12-08): "hand" left the refusal reasons; paper asks the hand before the verdict. */
+    @Test
+    void h1_handIsNoLongerARefusal() {
+        for (SummonRide.Mount m : SummonRide.Mount.values()) {
+            assertFalse(m.result().equals("refused:hand"), "no refused:hand: " + m);
+        }
+        assertTrue(java.util.Arrays.stream(SummonRide.Mount.values()).anyMatch(m -> m.result().equals("refused:hand-full")),
+                "control: hand-full stays, and the scan can find a refusal");
+    }
+
     private static SummonRide.Ask ask(boolean[] a) {
-        return new SummonRide.Ask(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+        return new SummonRide.Ask(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
     }
 
     // ---- R5, R11, R12: the ride's state, and that it never outlives a ride ----

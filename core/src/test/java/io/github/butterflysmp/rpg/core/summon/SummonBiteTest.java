@@ -126,6 +126,28 @@ class SummonBiteTest {
         assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Guard(8, 30, 72, 48, 40, 100, null));
     }
 
+    /** S2 (the seat's fix-round brief, 2026-12-08): a weapon carries the bite sweep's group only when its summon bites. */
+    @Test
+    void s2_aWeaponBitesOnlyWhenASummonCastNamesASummonWithABite() {
+        SummonDefinition biter = new SummonDefinition("biter", "wolf", "n", 160, 23, OptionalDouble.empty(),
+                new SummonDefinition.Guard(8, 30, 72, 48, 40, 100, Optional.of(BITE)));
+        SummonDefinition plain = new SummonDefinition("plain", "wolf", "n", 100, 20, 8, 30, 72, 48, 20, 100);
+        java.util.function.Function<String, Optional<SummonDefinition>> find = id -> switch (id) {
+            case "biter" -> Optional.of(biter);
+            case "plain" -> Optional.of(plain);
+            default -> Optional.empty();
+        };
+        var direct = new io.github.butterflysmp.rpg.core.ability.CastSpec.DirectSummon(32);
+        assertTrue(SummonBite.weaponBites(List.of(new io.github.butterflysmp.rpg.core.ability.CastSpec.Summon("biter"), direct), find),
+                "the whistle's shape: a summon that bites, and an order");
+        assertFalse(SummonBite.weaponBites(List.of(new io.github.butterflysmp.rpg.core.ability.CastSpec.Summon("plain"), direct), find),
+                "a summon with no bite block");
+        assertFalse(SummonBite.weaponBites(List.of(new io.github.butterflysmp.rpg.core.ability.CastSpec.Summon("gone")), find),
+                "a summon that did not load");
+        assertFalse(SummonBite.weaponBites(List.of(direct), find), "an order alone summons nothing");
+        assertFalse(SummonBite.weaponBites(List.of(), find), "no casts");
+    }
+
     @Test
     void onlyAGuardHasABite() {
         SummonDefinition guard = new SummonDefinition("w", "wolf", "n", 160, 23, OptionalDouble.empty(),
