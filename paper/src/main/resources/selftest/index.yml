@@ -282,3 +282,8 @@ gates:
 # (RW4R), a recast under a sweep (RW5R); then his own hands (RW7R). One player online. Typed alone: /rpg selftest
 # rideable-wolf-r. ONE ask, in RW7R. Its document is docs/gates/GATE-rideable-wolf-R.md (SelfTestScenariosTest.docOf).
   - rideable-wolf-r
+# summon-enchants (2026-12-08, ench/a-empower-thick-skin to ench/d-gate): the first summoner weapon enchants: Empower and
+# Thick Skin at the cast on the whistle (SE1) and the lantern (SE2); Soul Bond on foot (SE3), driven in the saddle (SE4), and
+# the hit that empties the wolf (SE5). One player online. Typed alone: /rpg selftest summon-enchants. No ask. Its document is
+# docs/gates/GATE-summon-enchants.md.
+  - summon-enchants
