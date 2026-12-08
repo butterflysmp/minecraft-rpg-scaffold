@@ -445,7 +445,8 @@ public final class Quivers {
         // removing reloadTicks from Quiver.reloadComplete's parameters; this line is the one place
         // the live duration is allowed to matter.
         int reloadTicks = ReloadTime.resolve(weapon.reloadTicks(),
-                adapters.stats().reloadTimeBonusValue(player.getUniqueId()));
+                adapters.stats().reloadTimeBonusValue(player.getUniqueId()),
+                adapters.stats().reloadTimePercentValue(player.getUniqueId()));   // C1: the chainmail set's percent
 
         // RULING 3: THE ARROWS ARE TAKEN AT THE START, NOT AT MATURITY. An interrupted reload costs
         // them -- deliberate, unusual, and indistinguishable from a bug unless the record says it was
@@ -650,7 +651,7 @@ public final class Quivers {
             case BEGIN -> { /* fall through to the write below */ }
         }
         int reloadTicks = ReloadTime.resolve(weapon.reloadTicks(),
-                adapters.stats().reloadTimeBonusValue(id));
+                adapters.stats().reloadTimeBonusValue(id), adapters.stats().reloadTimePercentValue(id));   // C1
         QuiverAmmo.consume(player, keys, ammo, supply.draws());
         long completesAt = Quiver.reloadCompletesAt(now, reloadTicks);
         adapters.quivers().write(id, player.getName(), now, q -> q.beginReload(now, reloadTicks, supply.rounds()));

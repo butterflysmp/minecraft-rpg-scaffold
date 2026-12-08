@@ -693,6 +693,13 @@ public final class CombatantStats {
         ModifierReconciler.reconcile(state.quiverSizePercentTarget(), desired);
     }
 
+    /** C1 (2026-12-07): converge the reload's PERCENT modifiers (the chainmail set). Silent and void, as the quiver percent's. */
+    public void reconcileReloadTimePercentModifiers(UUID id, Map<String, Double> desired) {
+        HealthState state = states.get(id);
+        if (state == null) return;
+        ModifierReconciler.reconcile(state.reloadTimePercentTarget(), desired);
+    }
+
     /** T2 (2026-11-28): converge the cooldown-reduction modifiers (Chronos). Silent and void, as the quiver percent's. */
     public void reconcileCooldownReductionModifiers(UUID id, Map<String, Double> desired) {
         HealthState state = states.get(id);
@@ -740,6 +747,12 @@ public final class CombatantStats {
     public double quiverSizePercentValue(UUID id) {
         HealthState state = states.get(id);
         return state == null ? 0.0 : state.quiverSizePercentValue();
+    }
+
+    /** C1: the reload's summed percent (50 = 50% off); 0.0 for an untracked wielder. */
+    public double reloadTimePercentValue(UUID id) {
+        HealthState state = states.get(id);
+        return state == null ? 0.0 : state.reloadTimePercentValue();
     }
 
     /**

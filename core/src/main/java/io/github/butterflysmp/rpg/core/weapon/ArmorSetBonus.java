@@ -71,8 +71,17 @@ public record ArmorSetBonus(Type type, double value, int pieces, java.util.Optio
 
     public enum Type {
         HEALTH_REGEN, MANA_REGEN, MAX_SUMMONS, MAX_HEALTH, DEFENSE,
-        /** Q3 (2026-11-25): a percent of the held weapon's quiver (50 = +50%), its own term of the quiver stat (Q1). */
+        /**
+         * Q3 (2026-11-25): a percent of the quiver (50 = +50%), its own term of the quiver stat (Q1). Since the seat's C2
+         * (2026-12-07) that stat sizes the PLAYER's quiver alone (a crossbow's magazine reads no player stat), and no
+         * shipped set declares it: chainmail moved to {@link #RELOAD_TIME_PERCENT}. Held by a fixture test.
+         */
         QUIVER_SIZE_PERCENT,
+        /**
+         * C1 (2026-12-07; Ben: full Chainmail set, "50% faster reloads"): a percent cut of the held weapon's AUTHORED reload
+         * (50 = 50% off), its own stat, resolved by {@code ReloadTime.resolve(authored, bonus, percent)}.
+         */
+        RELOAD_TIME_PERCENT,
         /** A3 (2026-12-03): a STRIKE that acts (ArmorStrike); its value is its damage, and it is no stat. */
         STRIKE;
 

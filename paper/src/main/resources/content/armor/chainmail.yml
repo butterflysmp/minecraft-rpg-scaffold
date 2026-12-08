@@ -8,12 +8,15 @@ flavor:
   - "Ten thousand rings, and every one of them someone's afternoon."
 
 # THE SET BONUS (B1): all four of this file's pieces worn. Not scaled by gear score (B4, Ben: "No it's flat").
-# A PERCENT of the held weapon's quiver, half-up (Ben: ".5s round up"), applied after its flat bonuses (SEAT PLACEHOLDER):
-# the Breacher's 2 becomes 3, Dragon's Breath's 5 becomes 8. (It was STOPPED until 2026-11-25, the quiver stat being
-# additive only; the seat's Q1 gave it a percent term.)
+# BEN, 2026-12-07: full Chainmail set, "50% faster reloads". The seat's C1: a PERCENT CUT of the held weapon's AUTHORED
+# reload, ReloadTime.percentCut (Deft Hands' own conversion), added in ReloadTime.resolve to every other term, floored
+# at one tick. EXECUTED (ChainmailReloadTest): a 60-tick reload takes 30, and with Deft Hands I / II / III 24 / 18 / 12;
+# a 40-tick one 20, and 16 / 12 / 8. That the two cuts ADD is a SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
+# HISTORY: until 2026-12-07 this set was quiver_size_percent 50 (BEN 2026-11-25), a percent of the held weapon's quiver.
+# That type survives with no shipped user and sizes the PLAYER's quiver alone (the seat's C2).
 set_bonus:
-  - type: quiver_size_percent
-    value: 50                      # BEN 2026-11-25
+  - type: reload_time_percent
+    value: 50                      # BEN 2026-12-07: "50% faster reloads"
 
 pieces:
   head:

@@ -168,6 +168,21 @@ public final class ReloadTime {
     }
 
     /**
+     * THE CHAINMAIL SET'S TERM (the seat's C1, 2026-12-07; Ben: full Chainmail set, "50% faster reloads"): a PERCENT cut
+     * of the AUTHORED reload, {@link #percentCut} (Deft Hands' conversion, so one rounding rule), ADDED to every other
+     * term and floored at {@link #MIN_TICKS} here, the one place a reload resolves. That the set's cut and Deft Hands'
+     * ADD (60 ticks: 30 alone, 24 / 18 / 12 with Deft Hands I / II / III) is a SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
+     * At percent 0 it is {@link #resolve(int, double)} exactly ({@code ChainmailReloadTest}).
+     *
+     * @param percentStatValue {@code HealthState}'s summed reload PERCENT modifiers (50 = 50% off), floored to whole
+     *                         percent as Deft Hands' is
+     */
+    public static int resolve(int authoredTicks, double bonusStatValue, double percentStatValue) {
+        return Math.max(MIN_TICKS,
+                authoredTicks + ticks(bonusStatValue) + percentCut(authoredTicks, (int) Math.floor(percentStatValue)));
+    }
+
+    /**
      * DEFT HANDS: a percent reduction of a weapon's AUTHORED reload, as whole ticks to ADD (so, negative).
      *
      * <p><b>Ben's ruling (a), 2026-11-06: reload TIME x0.9 / 0.8 / 0.7</b> for 10 / 20 / 30. So the contribution is

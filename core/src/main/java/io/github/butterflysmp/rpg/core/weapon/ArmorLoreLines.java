@@ -138,6 +138,8 @@ public final class ArmorLoreLines {
             case DEFENSE -> value + " Defense";
             // Q3: the PERCENT, since the resolved number depends on the weapon held. Wording a SEAT PLACEHOLDER.
             case QUIVER_SIZE_PERCENT -> "+" + trimNumber(bonus.value()) + "% Quiver Size";
+            // C1 (2026-12-07): the PERCENT off the held weapon's authored reload. Wording SEAT PLACEHOLDER 2026-12-07.
+            case RELOAD_TIME_PERCENT -> "-" + trimNumber(bonus.value()) + "% Reload Time";
             // A3: the strike's own numbers, all from content. Wording SEAT PLACEHOLDER 2026-12-03.
             case STRIKE -> strikeLine(bonus.strike().orElseThrow());
         };
