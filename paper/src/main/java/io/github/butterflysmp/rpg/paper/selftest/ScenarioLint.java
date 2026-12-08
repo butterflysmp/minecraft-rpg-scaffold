@@ -470,6 +470,14 @@ final class ScenarioLint {
     private static final Pattern QUOTED = Pattern.compile("\"([^\"]*)\"");
     /** A {@code tp} that carries a rotation: {@code tp @s <x> <y> <z> <yaw> <pitch>}, alone or after {@code run}. */
     private static final Pattern TP_TURN = Pattern.compile("(?:^|\\s)tp\\s+@s\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+");
+    /**
+     * A {@code rotate @s <yaw> <pitch>} (PR 5, 2026-12-08): it turns him with NO teleport, so it is the one view-setting
+     * step that keeps him in a saddle. READ, the server jar: {@code RotateCommand.rotate} calls
+     * {@code Entity.forceSetRotation}, which on a {@code ServerPlayer} sets the rotation and sends
+     * {@code ClientboundPlayerRotationPacket}; neither calls {@code stopRiding}. A {@code tp} or an {@code aim}
+     * ({@code teleportAsync}) is a teleport, which a ride must not be put through.
+     */
+    private static final Pattern ROTATE_TURN = Pattern.compile("^rotate\\s+@s\\s+\\S+\\s+\\S+$");
     private static final Pattern CANDIDATE = Pattern.compile("^rpg enchant candidate\\s+(\\d+)\\s+\\S+$");
 
     /** A relative summon's offset and tags; empty for anything but {@code summon <type> ~ ~ ~ [nbt]}. */
@@ -500,7 +508,8 @@ final class ScenarioLint {
     static boolean turns(Scenario.Step step) {
         return switch (step.verb()) {
             case AIM, AIM_BLOCK, AIM_PATCH, AIM_SHAPE, RETURN -> true;
-            case CMD -> TP_TURN.matcher(step.arg().trim()).find() || step.arg().contains(" facing ");
+            case CMD -> TP_TURN.matcher(step.arg().trim()).find() || step.arg().contains(" facing ")
+                    || ROTATE_TURN.matcher(step.arg().trim()).matches();   // PR 5: the turn that keeps him in a saddle
             default -> false;
         };
     }

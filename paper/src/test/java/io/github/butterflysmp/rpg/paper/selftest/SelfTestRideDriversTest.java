@@ -126,4 +126,24 @@ class SelfTestRideDriversTest {
         assertTrue(ScenarioLint.lint("rideable-wolf", List.of(staged)).stream()
                 .noneMatch(f -> f.rule() == ScenarioLint.Rule.SUMMON_UNSTAGED), "control: its own cast first");
     }
+
+    /**
+     * A {@code rotate @s <yaw> <pitch>} sets his view for VIEW_UNSET (the turn that keeps him in a saddle; READ, ScenarioLint's
+     * ROTATE_TURN), and only that exact form: CAUSED both ways, a key change with no turn before it is the control.
+     */
+    @Test
+    void aRotateSetsHisView_soAKeyChangeInTheSaddleNeedsNoTeleport() {
+        assertTrue(ScenarioLint.turns(new Scenario.Step(Scenario.Verb.CMD, "rotate @s -90 0")));
+        assertFalse(ScenarioLint.turns(new Scenario.Step(Scenario.Verb.CMD, "rotate @e[type=minecraft:wolf] -90 0")),
+                "his own rotation only");
+        assertFalse(ScenarioLint.turns(new Scenario.Step(Scenario.Verb.CMD, "rotate @s -90")), "both angles");
+        Scenario turned = new Scenario("rideable-wolf", "RWZ", List.of(new Scenario.Step(Scenario.Verb.CMD, "rotate @s -90 0"),
+                new Scenario.Step(Scenario.Verb.WAIT, "1"), new Scenario.Step(Scenario.Verb.RIDE_INPUT, "1 0 0 0 0")));
+        assertTrue(ScenarioLint.lint("rideable-wolf", List.of(turned)).stream()
+                .noneMatch(f -> f.rule() == ScenarioLint.Rule.VIEW_UNSET), "rotated a tick before");
+        Scenario unturned = new Scenario("rideable-wolf", "RWZ", List.of(new Scenario.Step(Scenario.Verb.CMD, "say hi"),
+                new Scenario.Step(Scenario.Verb.WAIT, "1"), new Scenario.Step(Scenario.Verb.RIDE_INPUT, "1 0 0 0 0")));
+        assertTrue(ScenarioLint.lint("rideable-wolf", List.of(unturned)).stream()
+                .anyMatch(f -> f.rule() == ScenarioLint.Rule.VIEW_UNSET), "control: no turn before it");
+    }
 }
