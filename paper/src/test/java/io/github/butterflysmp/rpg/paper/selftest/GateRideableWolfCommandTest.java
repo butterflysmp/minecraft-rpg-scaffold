@@ -77,8 +77,8 @@ class GateRideableWolfCommandTest {
     }
 
     /**
-     * SAFETY's shape: no step wounds him; every zombie is NoAI and tagged; the ONE damage command is RW6's, on his wolf;
-     * every kill is bounded. One ask, the gate's last step; two tells (RW3's hands off, RW7's hands on).
+     * SAFETY's shape: no step wounds him; every mob (six zombies, one cow) is NoAI and tagged; the ONE damage command is
+     * RW6's, on his wolf; every kill is bounded. One ask, the gate's last step; two tells (RW3's hands off, RW7's hands on).
      */
     @Test
     void safety_noWound_everyZombieNoAI_oneAskAtTheEnd() {
@@ -89,14 +89,16 @@ class GateRideableWolfCommandTest {
             assertFalse(c.startsWith("CMD rpg damage") || c.startsWith("CMD kill @s") || c.startsWith("CMD damage "), c);
             if (c.startsWith("CMD summon ")) {
                 summons++;
-                assertTrue(c.startsWith("CMD summon zombie ") && c.contains("NoAI:1b") && c.contains("\"selftest\"]"), c);
+                assertTrue((c.startsWith("CMD summon zombie ") || c.startsWith("CMD summon cow ")) && c.contains("NoAI:1b")
+                        && c.contains("\"selftest\"]"), c);
             }
             if (c.contains("kill @e[")) {
                 assertTrue(c.matches("CMD kill @e\\[tag=[a-z0-9]+,distance=\\.\\.\\d+]")
                         || c.matches("CMD kill @e\\[type=minecraft:(zombie|skeleton|spider|creeper),distance=\\.\\.64,tag=!selftest]"), c);
             }
         }
-        assertEquals(6, summons, "a1, a2, b1, y3, c4, k6");
+        assertEquals(7, summons, "a1, a2, w1 (A1's cow), b1, y3, c4, k6");
+        assertEquals(1, all.stream().filter(c -> c.startsWith("CMD summon cow ")).count(), "one cow, RW1's");
         assertEquals(1, all.stream().filter(WOLF_WOUND::equals).count());
         List<String> asks = all.stream().filter(c -> c.startsWith("ASK ")).toList();
         assertEquals(List.of("ASK 1 1200 Was riding the wolf smooth enough to keep as it is?"), asks);

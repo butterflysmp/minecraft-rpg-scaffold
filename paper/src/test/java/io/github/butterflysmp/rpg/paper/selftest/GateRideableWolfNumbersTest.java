@@ -85,14 +85,24 @@ class GateRideableWolfNumbersTest {
     }
 
     private static Combatant mob(long id, double x, double z, double sight) {
-        return new Combatant(new CombatantSnapshot(new UUID(2, id), new Vec3(x, 0, z), sight, true,
-                MobHostility.Side.MOB, 4, 0, 0, 0, 1, 0, 0, false), null);
+        return body(id, x, z, sight, false);
     }
 
-    private static List<UUID> bitten(Aim aim, List<Combatant> cs) {
-        return SummonBite.bitten(wolf().bite().orElseThrow(), aim, cs, new UUID(9, 9), (a, b) -> true).stream()
+    /** A body on the MOB side, its {@code passive} flag as given (a cow is passive: CombatSides.passive, U1). */
+    private static Combatant body(long id, double x, double z, double sight, boolean passive) {
+        return new Combatant(new CombatantSnapshot(new UUID(2, id), new Vec3(x, 0, z), sight, true,
+                MobHostility.Side.MOB, 4, 0, 0, 0, 1, 0, 0, passive), null);
+    }
+
+    /** Who the shipped bite bites, aimed at {@code aimedAt} (the goal's held target), or at nothing (the saddle). */
+    private static List<UUID> bitten(Aim aim, List<Combatant> cs, UUID aimedAt) {
+        return SummonBite.bitten(wolf().bite().orElseThrow(), aim, cs, new UUID(9, 9), aimedAt, (a, b) -> true).stream()
                 .map(Combatant::id).toList();
     }
+
+    /** The cow's sight heights: its feet, its eye and its top (READ, EntityTypes.<clinit>, the 26.3 server jar: the COW
+     * entry is {@code sized(0.9f, 1.4f)}, {@code eyeHeight(1.3f)}). */
+    static final double[] COW_SIGHT = {0.01, 1.3, 1.4};
 
     private static double goalReach() throws ReflectiveOperationException {
         var field = Class.forName("io.github.butterflysmp.rpg.paper.summon.SummonGoal").getDeclaredField("REACH");
@@ -130,7 +140,24 @@ class GateRideableWolfNumbersTest {
         Aim aim = SummonBite.aim(SummonBite.eye(Vec3.ZERO, wolf().eyeHeight(WOLF_EYE)), yaw);
         for (double sight : SIGHT) {
             Combatant m1 = mob(1, a1[0] - wx, a1[1], sight), m2 = mob(2, a2[0] - wx, a2[1], sight);
-            assertEquals(List.of(m1.id(), m2.id()), bitten(aim, List.of(m2, m1)), "hits=2, a1 first, sight " + sight);
+            assertEquals(List.of(m1.id(), m2.id()), bitten(aim, List.of(m2, m1), m1.id()),
+                    "hits=2, a1 first, sight " + sight);
+        }
+        // A1 (the seat's amendment 1): w1, a NoAI cow, inside the cone by the shipped bite's geometry, spared only by passive.
+        double[] w1 = at("RW1", "w1");
+        double dA1 = Math.hypot(a1[0] - wx, a1[1]), dA2 = Math.hypot(a2[0] - wx, a2[1]), dW1 = Math.hypot(w1[0] - wx, w1[1]);
+        assertEquals("1.500 1.803 2.550", f(dA1) + " " + f(dA2) + " " + f(dW1), "three distances from W, no two equal");
+        for (double sight : SIGHT) {
+            Combatant m1 = mob(1, a1[0] - wx, a1[1], sight), m2 = mob(2, a2[0] - wx, a2[1], sight);
+            for (double cowSight : COW_SIGHT) {
+                Combatant asIfNotPassive = body(3, w1[0] - wx, w1[1], cowSight, false);
+                assertEquals(List.of(m1.id(), m2.id(), asIfNotPassive.id()),
+                        bitten(aim, List.of(asIfNotPassive, m2, m1), m1.id()),
+                        "inside the cone and the reach: without A1, hits=3 (sight " + sight + ", cow " + cowSight + ")");
+                Combatant cow = body(3, w1[0] - wx, w1[1], cowSight, true);
+                assertEquals(List.of(m1.id(), m2.id()), bitten(aim, List.of(cow, m2, m1), m1.id()),
+                        "with A1, the cow is spared: hits=2, a1 then a2 (sight " + sight + ", cow " + cowSight + ")");
+            }
         }
         double hp = MobScaling.maxHealth(200, false, true, SCORE);
         assertTrue(hp > 3 * 23, "a zombie outlives the window's bites: " + hp);
@@ -201,7 +228,8 @@ class GateRideableWolfNumbersTest {
         Aim aim = SummonBite.aim(SummonBite.eye(Vec3.ZERO, wolf().eyeHeight(WOLF_EYE)), -90);
         for (double sight : SIGHT) {
             Combatant m = mob(1, c4, 0, sight);
-            assertEquals(List.of(m.id()), bitten(aim, List.of(m)), "hits=1 along his yaw, sight " + sight);
+            assertEquals(List.of(m.id()), bitten(aim, List.of(m), null),
+                    "hits=1 along his yaw, aimed at nothing, sight " + sight);
         }
         List<String> st = steps("RW4");
         List<Integer> clicks = BlazeLanternGateArithmeticTest.indexes(st, "RELOAD ");
@@ -254,6 +282,23 @@ class GateRideableWolfNumbersTest {
         assertEquals(2400, BlazeLanternGateArithmeticTest.ticksBetween(st, tell, st.indexOf("SNEAK on")));
         assertFalse(st.subList(tell, st.indexOf("SNEAK on")).stream().anyMatch(s -> !s.equals("WAIT 2400") && !s.startsWith("TELL ")),
                 "nothing driven inside his window");
+    }
+
+    /**
+     * A2 (the seat's ruling in amendment 1, 2026-12-08): his own ride in RW7 is bounded by the PAD'S BARRIER RIM, not by
+     * the preflight box (SelfTestPadShape: interior x -2..45, z -13..13, the rim from dy 0 to dy RIM_HEIGHT). Executed: the
+     * highest the wolf's feet can get above the floor under its own power, a one-block step and then a leap from its top
+     * (step_height + the leap's apex), is under the rim.
+     */
+    @Test
+    void rw7_hisRideIsBoundedByThePadsRim() {
+        double step = wolf().ride().orElseThrow().stepHeight();
+        double apex = SummonLeap.apex(wolf().leap().orElseThrow().launchUp(), 0.08);
+        assertEquals("1.000 + 1.709 = 2.709 < 4", f(step) + " + " + f(apex) + " = " + f(step + apex) + " < "
+                + SelfTestPadShape.RIM_HEIGHT);
+        assertTrue(step + apex < SelfTestPadShape.RIM_HEIGHT);
+        assertEquals("-2..45 -13..13", SelfTestPadShape.X1 + ".." + SelfTestPadShape.X2 + " " + SelfTestPadShape.Z1 + ".."
+                + SelfTestPadShape.Z2, "the interior his ride is held in");
     }
 
     // ---- SAFETY ----

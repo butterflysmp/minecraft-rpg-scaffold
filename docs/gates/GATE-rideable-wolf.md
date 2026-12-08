@@ -11,6 +11,9 @@ was written before any boot.** No boot without the seat's approval from origin a
 
 **No frozen gate and no old scenario is edited.**
 
+**AMENDED 2026-12-08 by the seat's amendment 1, before any approval or boot (so edited, not noted):** A1, the bite spares a
+passive body it was not aimed at (RW1's cow w1, and its named absence); A2, RW7's ride is bounded by the pad's barrier rim.
+
 **A TRACE LINE IS PREDICTED ONLY FROM A READ OF THE CODE THAT WRITES IT.** Each row names its writers.
 
 **GAME MODE: SURVIVAL, every row.**
@@ -179,11 +182,11 @@ What the rows change, and what the run puts back:
     damage.
 - **If R0 fails, STOP. No other reading is readable.**
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (37), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (39), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-rideable-wolf.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
-s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 37 (31 vanilla, 6 `rpg`;
-`GateRideableWolfCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the 37).
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 39 (33 vanilla, 6 `rpg`;
+`GateRideableWolfCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the 39).
 
 <!-- PARSE-TABLE-BEGIN -->
 | # | the command (verbatim) | the console line |
@@ -204,28 +207,30 @@ s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 37 (31 vanilla, 
 | 13 | `kill @e[tag=c4,distance=..48]` | `execute if entity @s run kill @e[tag=c4,distance=..48]` |
 | 14 | `kill @e[tag=k6,distance=..48]` | `execute if entity @s run kill @e[tag=k6,distance=..48]` |
 | 15 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 16 | `kill @e[tag=y3,distance=..48]` | `execute if entity @s run kill @e[tag=y3,distance=..48]` |
-| 17 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
-| 18 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 19 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
-| 20 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 21 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
-| 22 | `rpg gearscore set 100` | `rpg gearscore set 100`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 23 | `rpg give bone_whistle` | `rpg give bone_whistle`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 24 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 25 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 26 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 27 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 28 | `summon zombie ~0 ~ ~8 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["y3","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~0 ~ ~8 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["y3","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 29 | `summon zombie ~3.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~3.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 30 | `summon zombie ~3.5 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~3.5 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 31 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k6","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k6","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` |
-| 32 | `summon zombie ~4.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~4.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 33 | `summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 34 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 35 | `tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0` | `execute if entity @s run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0` |
-| 36 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 37 | `weather clear` | `execute if entity @s run weather clear` |
+| 16 | `kill @e[tag=w1,distance=..48]` | `execute if entity @s run kill @e[tag=w1,distance=..48]` |
+| 17 | `kill @e[tag=y3,distance=..48]` | `execute if entity @s run kill @e[tag=y3,distance=..48]` |
+| 18 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 19 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 20 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 21 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 22 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
+| 23 | `rpg gearscore set 100` | `rpg gearscore set 100`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 24 | `rpg give bone_whistle` | `rpg give bone_whistle`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 25 | `rpg heal 1000000` | `rpg heal 1000000`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 26 | `rpg mana refill` | `rpg mana refill`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 27 | `rpg maxsummons reset` | `rpg maxsummons reset`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 28 | `rpg playerxp set @s 2 levels` | `rpg playerxp set @s 2 levels`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
+| 29 | `summon cow ~4.5 ~ ~-0.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["w1","selftest"]}` | `execute if entity @s run summon cow ~4.5 ~ ~-0.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["w1","selftest"]}` |
+| 30 | `summon zombie ~0 ~ ~8 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["y3","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~0 ~ ~8 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["y3","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 31 | `summon zombie ~3.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~3.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 32 | `summon zombie ~3.5 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~3.5 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 33 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k6","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k6","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}` |
+| 34 | `summon zombie ~4.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~4.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 35 | `summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 36 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 37 | `tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0` | `execute if entity @s run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0` |
+| 38 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 39 | `weather clear` | `execute if entity @s run weather clear` |
 <!-- PARSE-TABLE-END -->
 
 **PREDICTED for R0k:** both `[Server]` lines; between them, exactly ONE parse reply, the CONTROL's (`Expected double`). The
@@ -245,6 +250,7 @@ pad's interior is x −2..45, z −13..13.
 | the wolf's place, W | (2, 0) | yes | the prelude's wolf tp |
 | a1, RW1 | (3.5, 0) | yes | its summon |
 | a2, RW1 | (3.5, 1) | yes | its summon |
+| w1, RW1, A1's NoAI cow (READS only: spared by the bite, never hit) | (4.5, -0.5): 2.550 from W (a1 1.500, a2 1.803) | yes | its summon; `rw1_oneBiteTwoBodies_a1First_theZombiesOutliveTwo` |
 | RW1's bite reach (ACTS: 23 to each body in the cone; reach 3.0, arc 120, from W) | x ≤ 5.0, \|z\| ≤ 3.0 | yes | `rw1_oneBiteTwoBodies_a1First_theZombiesOutliveTwo` |
 | b1, RW2 | (9, 0) | yes | its summon |
 | RW2's leap end at its farthest (W + 15 × 0.3929) | x ≤ 7.89 | yes | `rw2_theLeapAt7_travel5Point5_14Ticks_thenTheBite` |
@@ -257,13 +263,13 @@ pad's interior is x −2..45, z −13..13.
 | RW5's new wolf | the old wolf's feet, y 201.00 | yes | `rw5_theRecastWaitsOutTheWhistle_andIsBornOnTheFloor` |
 | k6, RW6 | (4, 3) | yes | its summon |
 | RW6's one hit (ACTS: on the nearest wolf within 8 of him, by type) | his own wolf, at W | yes | `WOLF_WOUND`, `GateRideableWolfCommandTest` |
-| **RW7, his own ride** | **wherever he steers it** | **NOT BOUNDED by the box**: his hands, not a driver | CC'S CALL below |
+| **RW7, his own ride** | wherever he steers it, inside the pad's interior x −2..45, z −13..13 | **bounded by the PAD'S BARRIER RIM** (`SelfTestPadShape`, the rim from dy 0 to `RIM_HEIGHT` 4), not by the preflight box; **the preflight does not cover the interior outside its box for this row** (the seat's ruling, amendment 1, A2). No fence is built. Executed: step_height 1.000 + the leap's apex 1.709 = 2.709 < 4 | `rw7_hisRideIsBoundedByThePadsRim` |
 
 ## SAFETY — THE SUM THAT PRICES DAMAGE TO BEN: 0.000, EVERY TERM EXECUTED
 
 **No step deals him damage.** No `damage` command names him, and nothing is `kill @s` or `rpg damage`. The ONE `damage`
 command selects `type=minecraft:wolf` (`GateRideableWolfCommandTest.safety_noWound_everyZombieNoAI_oneAskAtTheEnd`). Every
-zombie is NoAI, so none moves or attacks (six of them: a1, a2, b1, y3, c4, k6). His wolf's bite never harms him:
+mob is NoAI, so none moves or attacks (six zombies, a1, a2, b1, y3, c4 and k6, and RW1's cow w1). His wolf's bite never harms him:
 `MobHostility.harms(SUMMON, PLAYER, …)` is `false`, executed.
 
 **His falls** are the only terms, each EXECUTED by the shipped `SummonLeap.fallDamage` in
@@ -289,7 +295,9 @@ something high.
 ### RW1 — ON ITS OWN, ONE BITE, TWO BODIES (B1-B7, N3, N4). AUTO, SURVIVAL
 
 **Staging:** the prelude; his wolf at W; a1 at (3.5, 0) and a2 at (3.5, 1). Both are NoAI with max health 200, so their
-custom HP is `MobScaling.maxHealth(200, …, 100)`, more than three bites. His order on a1: `aim: a1`, then `reload`. That
+custom HP is `MobScaling.maxHealth(200, …, 100)`, more than three bites. **A1 (the seat's amendment 1, 2026-12-08):** w1, a
+NoAI cow, at (4.5, −0.5), 2.550 from W: inside the bite's cone and reach, at a distance equal to neither a1's (1.500) nor
+a2's (1.803). His order on a1: `aim: a1`, then `reload`. That
 is the whistle's left click, which directs his wolf (`direct()`).
 
 **Lines, from the order (R) to the read at R + 60:**
@@ -298,13 +306,17 @@ is the whistle's left click, which directs his wolf (`direct()`).
   (1.5 ≤ 2.0, `SummonGoal.REACH`), so no path is walked first.
 - At tick B, two `SUMMON hit … authored=23.000 score=100 sent=23.000 crit=none class=0 level=0 element=kinetic` lines,
   `victim=<a1>` then `victim=<a2>`: **a1 first** (nearest first). **No 0.5 multiplier:** both are 23 (Ben's words).
+- **A NAMED ABSENCE (A1): no `SUMMON hit` line whose `victim=` is w1**, in either bite of the window. The cow is passive and
+  is not the body the bite was aimed at (a1, his order), so it is spared: the area arm (U1; Ben: "5. Yes").
 - **The next `SUMMON bite` line, if the window holds one, is at B + 40 or later** (the one bite clock, 40). At most two
   bite lines in the window: `2 + 2 × 40 > 60`.
 - **Executed:** `rw1_oneBiteTwoBodies_a1First_theZombiesOutliveTwo`. It runs the cone at sight heights 0.01, 1.74 and 1.95,
-  on the shipped wolf's bite, and gets hits=2 with a1 first. `theWolfAt100_theKineticWhistle_theClocks` gives health
+  on the shipped wolf's bite, and gets hits=2 with a1 first. With w1 at its feet, eye (1.3) and top (1.4) (READ,
+  `EntityTypes.<clinit>`, the 26.3 server jar: `sized(0.9f, 1.4f)`, `eyeHeight(1.3f)`), the same cone bites it when it is
+  NOT passive (hits=3) and spares it when it is (hits=2, a1 then a2): inside the cone, spared only by passive. `theWolfAt100_theKineticWhistle_theClocks` gives health
   160.000, damage 23.000, clock 40 and the element kinetic, through the real loaders.
 - **What it reads if the rule is deleted:** a sword-sweep 0.5 would read `sent=11.500`; a single-target bite would read
-  `hits=1`; the old element would read `element=nature`.
+  `hits=1`; the old element would read `element=nature`; **without A1, `hits=3`**, and a `SUMMON hit` on w1.
 
 ### RW2 — ON ITS OWN, A LEAP TO CLOSE IN (L1-L8). AUTO, SURVIVAL
 
@@ -353,7 +365,9 @@ is the whistle's left click, which directs his wolf (`direct()`).
   - the RIDEPROBE after: `vehicle=none` and `step=0.600`. That is STEP_HEIGHT's registered default (READ, `Attributes`;
     `Wolf.createAttributes` sets none).
 - **The yield's control:** after the dismount, a `SUMMON target … victim=<y3>` (or its acquisition by the goal) before the
-  row's last probe. If none comes, the yield clause reads hollow and is reported as such (CC'S CALL below).
+  row's last probe. If none comes, the yield clause reads hollow and is reported as such. **The staging has a precedent:**
+  `GATE-wither-rot.yml` staged "targeting him" on NoAI mobs the same way. Its header reads: `"Targeting him" is STAGED by
+  mob_target (a NoAI mob keeps the target it is given)`.
 - **Executed:** `rw3_theRideEast_theStep_theNotice_theYield`. It checks 20 ticks held, 0.350 east a tick, the bounds, the
   step's place and step 1.000, the notice's 60 against 87, and y3 in the radius.
 - **AUTO-PARTIAL:** the AUTO half witnesses the listener and the steering from `PlayerInputEvent` down. His keys' decode
@@ -447,13 +461,15 @@ Each is the seat's or CC's, dated 2026-12-08, never Ben's:
 - **The tolerances, a tick either way** (RW2, RW3, RW4): CC'S CALL. The alternative is an exact travelled figure, which a
   landing a tick early or late would void.
 - **The yield's zombie** (RW3): NoAI, given a target by `mob_target`, with the acquisition after the dismount as its
-  control. That it keeps its target while NoAI is INFERRED, not READ. The alternative, an AI zombie with attack 0 and speed
+  control. That a NoAI mob keeps the target `mob_target` gives it is the staging `GATE-wither-rot.yml` used (its header: "a
+  NoAI mob keeps the target it is given"). The alternative, an AI zombie with attack 0 and speed
   0 under the pad rule, was not taken because the brief says the zombies are NoAI. If the control's acquisition does not
   come, the yield clause is hollow, and is reported so.
 - **RW3's hands-off TELL:** in a saddle his client sends his yaw every tick (H.a). The alternative is none, and a stray turn
   would steer the driven ride.
 - **RW5 waits 400 ticks in the saddle** rather than clearing the cooldown: `clear_state` removes summons (READ).
-- **RW7 is not bounded by the preflight box:** his own ride. The alternative, a fenced pad, is the seat's to rule.
+- **RW7's ride is bounded by the pad's barrier rim, not the preflight box: THE SEAT'S RULING** (amendment 1, A2), not a CC'S
+  CALL. No fence is built.
 - **RW7's driven Shift after the window:** it ensures he is off before the ask. The alternative is the ask with him
   possibly aboard.
 - **The `mount` driver raises `PlayerInteractEntityEvent`, not the real click's `PlayerInteractAtEntityEvent`.** See the
