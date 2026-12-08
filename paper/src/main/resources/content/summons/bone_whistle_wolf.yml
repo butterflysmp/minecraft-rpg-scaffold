@@ -24,3 +24,15 @@ bite:                           # THE BITE (the seat's B1, 2026-12-08). Ben: "Le
   reach: 3.0                    # SEAT PLACEHOLDER 2026-12-08: blocks, eye to sight point (the Iron Sword's reach)
   arc_degrees: 120              # SEAT PLACEHOLDER 2026-12-08: the cone's full angle (the Iron Sword's arc)
   visual: bone_whistle_bite     # SEAT PLACEHOLDER 2026-12-08: content/visuals/bone_whistle_bite.yml
+leap:                           # THE LEAP (the seat's L1, 2026-12-08). Ben: "Jump: Leaps forward several blocks (This should
+                                # jump about 6-8 blocks forward.)", "I want the wolf while autonomous to actually use the
+                                # jump move to close the distance on targets" and "only a leap meant to close distance".
+                                # It deals no damage. Its flight: 14 ticks at launch_up 0.5, apex 1.71 (SummonLeapTest).
+  distance: 7.0                 # SEAT PLACEHOLDER 2026-12-08: blocks, his jump's travel (inside Ben's 6-8)
+  launch_up: 0.5                # SEAT PLACEHOLDER 2026-12-08: blocks a tick, upward at the launch
+  auto_min: 5.0                 # SEAT PLACEHOLDER 2026-12-08: blocks, the nearest target it leaps at on its own
+  auto_max: 8.0                 # SEAT PLACEHOLDER 2026-12-08: blocks, the farthest
+  auto_land_short: 1.5          # SEAT PLACEHOLDER 2026-12-08: blocks short of the target it comes down
+  auto_max_rise: 1.5            # SEAT PLACEHOLDER 2026-12-08: blocks the target may stand above or below it
+  cooldown_ticks: 60            # BEN, 2026-12-08: "cooldown for the jump is 3s"
+  visual: bone_whistle_leap     # SEAT PLACEHOLDER 2026-12-08: content/visuals/bone_whistle_leap.yml

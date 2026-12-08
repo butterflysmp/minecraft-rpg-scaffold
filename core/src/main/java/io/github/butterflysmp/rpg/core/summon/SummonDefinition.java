@@ -37,21 +37,31 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /**
      * THE GUARD (D4, G1 to G8): the wolf's numbers, as they always were, and its OPTIONAL moves (the seat's brief "THE
      * RIDEABLE BONE WHISTLE WOLF", 2026-12-08). {@code bite} is the bite block (B1): absent, the guard lands its single
-     * hit exactly as before. The six-number constructor is a guard with no moves.
+     * hit exactly as before. {@code leap} is the leap block (L1): absent, the guard never leaps. The six-number constructor
+     * is a guard with no moves; the seven a guard with a bite and no leap.
      *
      * <p>(An {@code Optional} holds one value or none; {@code Optional.empty()} is "none".)
      */
     public record Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
-                        int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite) implements Kind {
+                        int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite,
+                        java.util.Optional<Leap> leap) implements Kind {
 
         public Guard {
             if (bite == null) throw new IllegalArgumentException("a guard's bite must be present or empty, not null");
+            if (leap == null) throw new IllegalArgumentException("a guard's leap must be present or empty, not null");
         }
 
         /** A guard with no moves: every guard before 2026-12-08. */
         public Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
                      int attackCadenceTicks, int damagedWindowTicks) {
             this(guardRadius, triggerRadius, giveUpRange, teleportBack, attackCadenceTicks, damagedWindowTicks,
+                    java.util.Optional.empty(), java.util.Optional.empty());
+        }
+
+        /** A guard with a bite (or none) and no leap. */
+        public Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
+                     int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite) {
+            this(guardRadius, triggerRadius, giveUpRange, teleportBack, attackCadenceTicks, damagedWindowTicks, bite,
                     java.util.Optional.empty());
         }
     }
@@ -76,6 +86,55 @@ public record SummonDefinition(String id, String entity, String name, double hea
                 throw new IllegalArgumentException("bite.arc_degrees must be in (0, 180), was " + arcDegrees);
             }
             if (visual == null || visual.isBlank()) throw new IllegalArgumentException("bite.visual is required");
+        }
+    }
+
+
+    /**
+     * THE LEAP (the seat's L1, 2026-12-08; Ben: "Jump: Leaps forward several blocks (This should jump about 6-8 blocks
+     * forward.)", "Cooldown ... for the jump is 3s", and "I want the wolf while autonomous to actually use the jump move
+     * to close the distance on targets", "only a leap meant to close distance"). The flight is HELD: its horizontal speed
+     * is set every tick so it covers its travel in the flight ticks {@link SummonLeap#flightTicks} gives for
+     * {@code launchUp}. It deals no damage. NAME THE QUANTITY, each:
+     *
+     * @param distance      BLOCKS, horizontal: the ridden leap's travel (the jump key), along his yaw
+     * @param launchUp      BLOCKS PER TICK, upward, set at the launch; it alone fixes the flight's ticks
+     * @param autoMin       BLOCKS, horizontal, wolf feet to target feet, inclusive: the nearest an own leap starts
+     * @param autoMax       BLOCKS, the same, inclusive: the farthest
+     * @param autoLandShort BLOCKS: an own leap's travel is the distance less this, so it lands short of the target
+     * @param autoMaxRise   BLOCKS: the most the target's feet may lie above or below the wolf's for an own leap
+     * @param cooldownTicks TICKS from one launch to the next, ridden or not (one clock per body)
+     * @param visual        a visual id, played at its feet at the launch
+     */
+    public record Leap(double distance, double launchUp, double autoMin, double autoMax, double autoLandShort,
+                       double autoMaxRise, int cooldownTicks, String visual) {
+        public Leap {
+            positive("leap.distance", distance);
+            positive("leap.launch_up", launchUp);
+            positive("leap.auto_min", autoMin);
+            positive("leap.auto_max", autoMax);
+            positive("leap.auto_land_short", autoLandShort);
+            positive("leap.auto_max_rise", autoMaxRise);
+            if (cooldownTicks <= 0) {
+                throw new IllegalArgumentException("leap.cooldown_ticks must be more than 0, was " + cooldownTicks);
+            }
+            if (!(autoMin <= autoMax)) {
+                throw new IllegalArgumentException("leap.auto_min (" + autoMin + ") must be at most leap.auto_max ("
+                        + autoMax + ")");
+            }
+            if (!(autoMin - autoLandShort > 0)) {
+                throw new IllegalArgumentException("leap.auto_min - leap.auto_land_short must be more than 0 (an own leap"
+                        + " always travels forward), was " + (autoMin - autoLandShort));
+            }
+            if (!(autoMax - autoLandShort <= distance)) {
+                throw new IllegalArgumentException("leap.auto_max - leap.auto_land_short (" + (autoMax - autoLandShort)
+                        + ") must be at most leap.distance (" + distance + "): an own leap is never longer than his");
+            }
+            if (visual == null || visual.isBlank()) throw new IllegalArgumentException("leap.visual is required");
+        }
+
+        private static void positive(String key, double v) {
+            if (!(v > 0 && Double.isFinite(v))) throw new IllegalArgumentException(key + " must be more than 0, was " + v);
         }
     }
 
@@ -327,6 +386,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /** The bite block (B1), or none. Only a guard has one; asking another kind answers none, never throws. */
     public java.util.Optional<Bite> bite() {
         return kind instanceof Guard g ? g.bite() : java.util.Optional.empty();
+    }
+
+    /** The leap block (L1), or none. Only a guard has one; asking another kind answers none, never throws. */
+    public java.util.Optional<Leap> leap() {
+        return kind instanceof Guard g ? g.leap() : java.util.Optional.empty();
     }
 
     private static void positive(String id, String key, double v) {

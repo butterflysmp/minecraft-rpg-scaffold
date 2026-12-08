@@ -108,6 +108,26 @@ public final class SummonTrace {
                 hits, tick);
     }
 
+    /**
+     * ONE LAUNCH (the seat's L7, 2026-12-08): the identity fields, whose {@code at=} is where it launched FROM; whether he
+     * was riding it; the line's yaw (degrees, Minecraft's); the horizontal travel it was given; its flight ticks; the held
+     * horizontal speed (blocks a tick); and the tick.
+     */
+    public static String leap(SummonStore.Summon s, Vec3 from, boolean ridden, double yaw, double travel, int ticks,
+                              double speed, long tick) {
+        return String.format(Locale.ROOT, "SUMMON leap %s ridden=%b yaw=%.2f travel=%.3f ticks=%d speed=%.4f tick=%d",
+                where(s, from), ridden, yaw, travel, ticks, speed, tick);
+    }
+
+    /**
+     * ITS END (L7): the identity fields, whose {@code at=} is where it ended; how far it went horizontally from the launch;
+     * why it ended ({@link SummonLeap.End#token}); and the tick.
+     */
+    public static String leapEnd(SummonStore.Summon s, Vec3 at, double travelled, SummonLeap.End reason, long tick) {
+        return String.format(Locale.ROOT, "SUMMON leap-end %s travelled=%.3f reason=%s tick=%d", where(s, at), travelled,
+                reason.token(), tick);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return hit(s, at, victim, authored, s.damage(), element, tick);
     }
