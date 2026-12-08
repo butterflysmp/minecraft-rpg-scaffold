@@ -9,7 +9,7 @@
 #
 # ================== EVERY NUMBER HERE WAS RULED BY THE OPERATOR ==================
 #
-#   attack_damage 34   quiver_size 25 (REMOVED 2026-12-07, Q2)   reload_ticks 60   cooldown_ticks 0 (on each tap band)
+#   attack_damage 34   quiver_size 25 (REMOVED 2026-12-07, Q2)   reload_ticks 160 (2026-12-08, was 60; at its key)   cooldown_ticks 0 (on each tap band)
 #   tap damage 9/17/26 legendary        void              ranger, material bow
 #   speed 2.5          gravity 0.05     max_lifetime_ticks 120
 #
@@ -64,7 +64,7 @@ material: bow
 # ============ 34: RULED, AND THE DIALOG THAT RE-OPENED 48 IS CLOSED ============
 #
 # R8 ruled 48 against a FIVE-SECOND release cycle. R1' amended the charge to 1/3/5, and the flag
-# raised here -- ruled-against-a-superseded-cycle -- WAS ANSWERED: 34, with reload_ticks 60 below.
+# raised here -- ruled-against-a-superseded-cycle -- WAS ANSWERED: 34, with reload_ticks 60 (superseded 2026-12-08: 160, at its key).
 #
 # *** AND R14 HAS SINCE MOVED THE CYCLE AGAIN WITHOUT MOVING THIS NUMBER. *** c went 20 -> 16, so
 # the figures 34 was ruled against are NOT the figures it now produces. 34 is not re-flagged -- the
@@ -163,7 +163,12 @@ attack_damage: 34
 # NOT ON THE TOOLTIP. WeaponLore renders a quiver line and NO RELOAD LINE AT ALL, so this number
 # reaches a player only as the wait itself -- which is exactly why a feel judgement is the right kind
 # of support for it, and why no arithmetic here can check it.
-reload_ticks: 60
+#
+# 160, SUPERSEDING THE 60 RULED ABOVE (2026-12-08). Ben, 2026-12-08: "Increase the base quiver reload time to 8s". The reload is the PLAYER'S quiver's (Ben,
+# 2026-12-07), so this bow carries the one base every bow does. 34 and the tap bands are not moved by it, and the
+# cycle arithmetic in this file was taken at 60 (and at a quiver of the weapon's own, removed 2026-12-07): it is the
+# record of what those numbers were ruled against, not re-derived at 160.
+reload_ticks: 160
 
 # THE FLAVOUR NAMES NO NUMBER AND NOTHING A STAT CAN MOVE, which is locust.yml's rule rather than
 # boltor.yml's. "Eight bolts, then three seconds" quotes a quiver_size that QuiverSize.resolve can

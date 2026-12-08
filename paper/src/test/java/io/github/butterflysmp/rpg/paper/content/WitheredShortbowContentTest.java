@@ -66,7 +66,7 @@ class WitheredShortbowContentTest {
         assertEquals(0, shot.cooldownTicks(), "no cooldown: the draw is the cadence");
         assertEquals(16, bow.drawTicks(), "16, one step slower than the Short Bow's 12");
         assertEquals(0, bow.quiverSize(), "2026-12-07 (Q2): the player's quiver. It was 8, on the bow");
-        assertEquals(60, bow.reloadTicks());
+        assertEquals(160, bow.reloadTicks(), "Ben, 2026-12-08: 8 seconds, the one base on every bow");
         assertEquals(3.0, cast.speed(), 0.0);
         assertEquals(0.05, cast.gravity(), 0.0);
         assertEquals(120, cast.maxLifetimeTicks());
