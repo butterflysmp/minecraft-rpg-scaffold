@@ -93,4 +93,30 @@ final class SelfTestRide {
     static String probeNoneLine(String weapon, UUID vehicle) {
         return "RIDEPROBE none weapon=" + weapon + " vehicle=" + (vehicle == null ? "none" : vehicle);
     }
+
+    /** A {@code probe_bite_sweep} argument: the weapon whose bite group is read, and the bite clock's cadence in ticks. */
+    record SweepArg(String weapon, int cadence) { }
+
+    /**
+     * {@code "<weapon> <cadence>"}: a weapon id and a whole number of ticks, 1 or more; anything else is refused at load.
+     * CC'S CALL: the cadence is the scenario's to give (its numbers test asserts it equals the shipped
+     * {@code attack_cadence_ticks}), because no summon registry reaches the selftest. Alternative: a store accessor for
+     * the last bite's tick, a change in core.
+     */
+    static Optional<SweepArg> parseSweep(String arg) {
+        String[] f = arg.trim().split("\\s+");
+        if (f.length != 2 || !weaponArg(f[0]) || !f[1].matches("[1-9][0-9]{0,8}")) return Optional.empty();
+        return Optional.of(new SweepArg(f[0], Integer.parseInt(f[1])));
+    }
+
+    /**
+     * One {@code BITESWEEP} line: {@code item} is his item cooldown on {@code group} in ticks; {@code clock} the body's bite
+     * clock, or null when he has no summon of the weapon ("none"); {@code body} and {@code vehicle} null as "none".
+     */
+    static String sweepLine(String weapon, String group, int item, Long clock, int cadence, UUID body, UUID vehicle,
+                            long tick) {
+        return String.format(Locale.ROOT, "BITESWEEP weapon=%s group=%s item=%d clock=%s cadence=%d body=%s vehicle=%s tick=%d",
+                weapon, group, item, clock == null ? "none" : clock.toString(), cadence, body == null ? "none" : body,
+                vehicle == null ? "none" : vehicle, tick);
+    }
 }

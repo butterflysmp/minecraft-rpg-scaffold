@@ -209,6 +209,7 @@ final class SelfTestDrivers {
             case RIDE_INPUT -> rideInput(p, a);
             case SNEAK -> sneak(p, a);
             case PROBE_RIDE -> probeRide(p, a);
+            case PROBE_BITE_SWEEP -> probeBiteSweep(p, a);   // GATE-rideable-wolf-R (ride/l-probes)
             case MOB_TARGET -> mobTarget(p, a);
             case RETURN -> returnToStart(p);
             // Through the fuser's one detonation path (the void implosion's Part C): the prime it raises is marked as
@@ -803,6 +804,25 @@ final class SelfTestDrivers {
                 body.getPassengers().stream().map(Entity::getUniqueId).toList(), h.getX(), h.getY(), h.getZ(),
                 b.getX(), b.getY(), b.getZ(), b.getYaw(), step == null ? Double.NaN : step.getValue(), body.isOnGround(),
                 Bukkit.getCurrentTick()));
+        return Optional.empty();
+    }
+
+    /**
+     * PROBE_BITE_SWEEP (ride/l-probes): his item cooldown on the weapon's bite group, the sweep his hotbar draws
+     * ({@code BiteSweep}), beside his summon's bite clock. READ, the 26.3 server jar: {@code CraftHumanEntity.getCooldown(Key)}
+     * returns {@code ItemCooldowns.getRemainingCooldown}, {@code max(0, endTime - tickCount)}. It never judges.
+     */
+    private Optional<String> probeBiteSweep(Player p, String a) {
+        SelfTestRide.SweepArg arg = SelfTestRide.parseSweep(a).orElseThrow();   // the loader refused anything else
+        org.bukkit.NamespacedKey group = run.adapters().keys().summonBiteGroup(arg.weapon());
+        int item = p.getCooldown(group);   // HumanEntity#getCooldown(Key): the group's remaining ticks, READ
+        long now = Bukkit.getCurrentTick();
+        java.util.UUID body = run.adapters().summons().bodyOf(p.getUniqueId(), arg.weapon()).orElse(null);
+        Long clock = body == null ? null
+                : run.adapters().summons().biteRemaining(body, now, arg.cadence());
+        Entity vehicle = p.getVehicle();
+        run.log(SelfTestRide.sweepLine(arg.weapon(), group.toString(), item, clock, arg.cadence(), body,
+                vehicle == null ? null : vehicle.getUniqueId(), now));
         return Optional.empty();
     }
 
