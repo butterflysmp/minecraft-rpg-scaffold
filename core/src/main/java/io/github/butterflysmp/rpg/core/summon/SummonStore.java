@@ -24,15 +24,40 @@ public final class SummonStore {
 
     /**
      * One live summon. {@code health} and {@code damage} are D3's: authored x score / 100, the score READ AT THE CAST and
-     * fixed for the summon's life ({@link GearScore#scaledDamage}, the same formula a weapon's damage uses).
+     * fixed for the summon's life ({@link GearScore#scaledDamage}, the same formula a weapon's damage uses). Since the
+     * summoner enchants (2026-12-08, E2 and T2) each is then multiplied ONCE by the percent its weapon carried at the cast
+     * ({@link SummonEnchants}), and {@code enchants} keeps those percents beside the score and element (C2).
      */
     public record Summon(UUID owner, String weaponId, UUID body, String summonId, int score, double health,
-                         double damage, double authoredDamage, String element) {   // element: the WEAPON's (E1)
+                         double damage, double authoredDamage, String element,   // element: the WEAPON's (E1)
+                         SummonEnchants.AtCast enchants) {
 
+        public Summon {
+            if (enchants == null) throw new IllegalArgumentException("a summon's enchants are NONE or a value, never null");
+        }
+
+        /** A summon cast with no enchants (every summon before 2026-12-08). */
+        public Summon(UUID owner, String weaponId, UUID body, String summonId, int score, double health, double damage,
+                      double authoredDamage, String element) {
+            this(owner, weaponId, body, summonId, score, health, damage, authoredDamage, element, SummonEnchants.AtCast.NONE);
+        }
+
+        /** A cast from a weapon carrying no summoner enchant. */
         public static Summon cast(UUID owner, String weaponId, UUID body, SummonDefinition def, int score, String element) {
+            return cast(owner, weaponId, body, def, score, element, SummonEnchants.AtCast.NONE);
+        }
+
+        /**
+         * THE CAST (D3, and C2/E2/T2 since 2026-12-08): the score clamped, then each figure scaled by it, then multiplied
+         * once by the weapon's summoner enchants as read at this cast.
+         */
+        public static Summon cast(UUID owner, String weaponId, UUID body, SummonDefinition def, int score, String element,
+                                  SummonEnchants.AtCast enchants) {
             int used = GearScore.clamp(score);   // READ: scaledDamage clamps the score (MIN 100); keep the one used
-            return new Summon(owner, weaponId, body, def.id(), used, GearScore.scaledDamage(def.health(), used),
-                    GearScore.scaledDamage(def.damage(), used), def.damage(), element);
+            return new Summon(owner, weaponId, body, def.id(), used,
+                    SummonEnchants.health(GearScore.scaledDamage(def.health(), used), enchants.thickSkin()),
+                    SummonEnchants.damage(GearScore.scaledDamage(def.damage(), used), enchants.empower()),
+                    def.damage(), element, enchants);
         }
     }
 

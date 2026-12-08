@@ -1,0 +1,26 @@
+# Empower: a PERCENT on the DAMAGE of the summon this weapon casts (the seat's brief of 2026-12-08, E1 and E2).
+#
+# BEN, 2026-12-08: "Empower - the summon variant of Sharpness". So its curve is Sharpness's, 5 / 10 / 15
+# (sharpness.yml), and EmpowerThickSkinContentTest holds the two equal on shipped content, so a change to one is seen.
+#
+# `effect: summon_damage` names core/summon/SummonEnchants.damage. NOT `effect: damage`: that mechanism multiplies the
+# WIELDER's own hit and its gate refuses class: summoner (E1's READ, 2026-12-08); a summoner weapon lands no hit of its
+# own (ruling K). This one is read ONCE, off the weapon in his hand when he casts, and fixed on that summon for its life
+# beside its score and element (C2). A weapon enchanted later changes nothing until he casts again.
+#
+# NAME THE QUANTITY. A summon's damage, authored x score / 100, then x (1 + percent / 100), once, at the cast. Every
+# shipped summon authors one, so no tier grants nothing (EXECUTED at score 100, EmpowerThickSkinContentTest):
+#
+#   Bone Whistle wolf     23    24.150 / 25.300 / 26.450   (its hit and its bite)
+#   Blaze Lantern blaze   30    31.500 / 33.000 / 34.500   (each bolt)
+#   Mini Golem            50    52.500 / 55.000 / 57.500   (its melee; its bolt is half: 26.250 / 27.500 / 28.750)
+#
+# ELIGIBILITY. `class: summoner` (summon_damage is Gate.SUMMONER_ONLY): it rolls in the normal pool (slots 2 and 3) of
+# the three summoner weapons and nowhere else (C3; UniqueSlotContentTest's MASTER_POOLS).
+display_name: "Empower"            # BEN
+# SEAT PLACEHOLDER 2026-12-08. Cosmetic, and it defaults to enchanted_book when absent.
+icon: bone
+max_level: 3
+effect: summon_damage
+class: summoner
+value_by_level: [5, 10, 15]        # BEN: "the summon variant of Sharpness" (sharpness.yml's)

@@ -276,6 +276,19 @@ public final class EnchantEffectLine {
                 double percent = EnchantCurve.valueAt(definition.valueByLevel(), level);
                 yield String.format("+%.0f%% Magazine Size", percent);
             }
+            // EMPOWER and THICK SKIN (the seat's brief of 2026-12-08, C1): the percent on the summon's damage or max health,
+            // fixed at the cast, in Extended Mag's form for a percent: "+15% Summon Damage", "+60% Summon Health". Wording
+            // SEAT PLACEHOLDER 2026-12-08.
+            case SUMMON_DAMAGE, SUMMON_HEALTH -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                double percent = EnchantCurve.valueAt(definition.valueByLevel(), level);
+                yield String.format("+%.0f%% %s", percent,
+                        definition.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_DAMAGE
+                                ? "Summon Damage" : "Summon Health");
+            }
             case RELOAD_TIME -> {
                 if (definition.gearClass() != heldClass) {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())

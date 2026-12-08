@@ -98,7 +98,7 @@ public final class SummonService {
      * starts the cooldown, {@code WeaponService.fire}). On the caster's own thread.
      */
     public CastResult cast(Player player, WeaponDefinition weapon, CastSpec.Summon spec, int score,
-                           Supplier<CastResult> charge) {
+                           io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants, Supplier<CastResult> charge) {
         Optional<SummonDefinition> def = registry.get().find(spec.summonId());
         if (def.isEmpty()) {
             ctx.warnOnce("Summon '" + spec.summonId() + "' named by weapon '" + weapon.id() + "' is not loaded");
@@ -115,7 +115,7 @@ public final class SummonService {
             return new CastResult.SummonRefused(notice(verdict, max));
         }
         CastResult charged = charge.get();
-        if (charged instanceof CastResult.Success) spawn(player, weapon.id(), def.get(), score, weapon.element());
+        if (charged instanceof CastResult.Success) spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants);
         return charged;
     }
 
@@ -165,7 +165,8 @@ public final class SummonService {
      * <br> {@code ATTACK_DAMAGE} base 0: D1(e), no vanilla hit may deal anything; its health stays vanilla's (8 for a
      * wolf, READ) because its HP is our customHP, {@code bootstrapIfAbsent} with the scaled health before it is added.
      */
-    private void spawn(Player owner, String weaponId, SummonDefinition def, int score, String element) {
+    private void spawn(Player owner, String weaponId, SummonDefinition def, int score, String element,
+                       io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants) {
         EntityType type = Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(def.entity()));
         if (type == null || type.getEntityClass() == null || !Mob.class.isAssignableFrom(type.getEntityClass())) {
             ctx.warnOnce("Summon '" + def.id() + "' names '" + def.entity() + "', which is not a mob; nothing spawned");
@@ -219,7 +220,7 @@ public final class SummonService {
             if (def.kind() instanceof SummonDefinition.Sentry) mob.setGravity(false);
             mob.customName(Component.text(def.name().replace("{owner}", owner.getName())));
             mob.setCustomNameVisible(true);
-            placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element);
+            placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants);
             replaced[0] = store().place(placed[0]);   // THE STORE OWNS IT before it is added to the world
             ctx.stats().bootstrapIfAbsent(mob.getUniqueId(), placed[0].health(), 0.0, false);
         });

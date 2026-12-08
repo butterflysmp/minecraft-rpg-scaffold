@@ -1,0 +1,23 @@
+# Thick Skin: a PERCENT on the MAX HEALTH of the summon this weapon casts (the seat's brief of 2026-12-08, T1 and T2).
+#
+# BEN, 2026-12-08: "Thick Skin - Increases Summon HP by 20/40/60%".
+#
+# `effect: summon_health` names core/summon/SummonEnchants.health: read ONCE, off the weapon in his hand when he casts,
+# and fixed on that summon for its life (C2). The summon is born full at the higher max.
+#
+# NAME THE QUANTITY. A summon's max health, authored x score / 100, then x (1 + percent / 100), once, at the cast. Every
+# shipped summon authors one (EXECUTED at score 100, EmpowerThickSkinContentTest):
+#
+#   Bone Whistle wolf     160   192.000 / 224.000 / 256.000
+#   Blaze Lantern blaze   160   192.000 / 224.000 / 256.000
+#   Mini Golem            320   384.000 / 448.000 / 512.000
+#
+# ELIGIBILITY. `class: summoner` (summon_health is Gate.SUMMONER_ONLY): the normal pool of the three summoner weapons and
+# nowhere else (C3).
+display_name: "Thick Skin"         # BEN
+# SEAT PLACEHOLDER 2026-12-08. Cosmetic, and it defaults to enchanted_book when absent.
+icon: leather
+max_level: 3
+effect: summon_health
+class: summoner
+value_by_level: [20, 40, 60]       # BEN: "20/40/60%"
