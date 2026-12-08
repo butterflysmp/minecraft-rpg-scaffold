@@ -25,9 +25,10 @@ import java.util.UUID;
  * <p><b>THE FLIGHT, HELD</b> (fork 17 (a)), the Skreel's shape ({@code MobPouncer}): at the launch the velocity is the line
  * x the held speed, plus {@code launch_up} upward; then an EVERY-TICK task on the wolf's ENTITY SCHEDULER
  * ({@link RepeatingTask} on an {@link EntityTaskTarget}) sets the horizontal part again each tick and never writes the
- * vertical. The line is fixed at the launch. It ends at the first of: on the ground on a tick after the launch
- * ({@code landed}); its flight ticks elapsed ({@code time}); the body dead, removed or no longer owned ({@code removed},
- * through the task's one stop path). The fall stays vanilla (fork 10): unlike the Skreel, its fall distance is never
+ * vertical. The line is fixed at the launch. It ends at the first of: back on the ground after a run read it off the
+ * ground ({@code landed}); its flight ticks elapsed ({@code time}); the body dead, removed or no longer owned
+ * ({@code removed}, through the task's one stop path). The first two are core's {@link SummonLeap.Flight} (F1, the
+ * seat's ruling 4, 2026-12-08); this holds one per launch and asks it with {@code isOnGround()} each run. The fall stays vanilla (fork 10): unlike the Skreel, its fall distance is never
  * reset. It deals no damage (L6).
  *
  * <p>The flight ticks are the wolf's own {@code GRAVITY} attribute read at the launch, through the Skreel's rule
@@ -53,13 +54,12 @@ final class SummonLeaps {
         body.setVelocity(new Vector(v.x(), v.y(), v.z()));
         new PaperCombatWorld(body.getWorld(), ctx).present(from, leap.visual());
         ctx.log().info(SummonTrace.leap(summon, from, ridden, yaw, travel, ticks, speed, now));
-        int[] n = {0};
+        SummonLeap.Flight flight = new SummonLeap.Flight(ticks);   // F3: the rule is core's; this holds its state
         SummonLeap.End[] ended = {SummonLeap.End.REMOVED};
         RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, "summon-leap",
                 () -> {
-                    n[0]++;
                     if (!ctx.summons().owns(id)) return false;   // removed: no longer ours
-                    Optional<SummonLeap.End> end = SummonLeap.end(n[0], ticks, body.isOnGround());
+                    Optional<SummonLeap.End> end = flight.run(body.isOnGround());   // F1: landed only after it left the ground
                     if (end.isPresent()) {
                         ended[0] = end.get();
                         return false;

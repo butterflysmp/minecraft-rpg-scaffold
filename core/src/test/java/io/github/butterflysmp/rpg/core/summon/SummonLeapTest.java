@@ -51,13 +51,110 @@ class SummonLeapTest {
         assertEquals(0.5, Math.hypot(diag.x(), diag.z()), 1e-12, "the same speed on any line");
     }
 
+    // ---- F1, F2 (the seat's ruling 4 on the boot of 50fa5119, 2026-12-08): the flight ends LANDED only after it left ----
+
+    /**
+     * A BODY UNDER A FLIGHT, for F2: one {@link #move} is one world tick's move. The vertical is vanilla's sequence, the
+     * SAME one {@link MobPounce#flightTicks} walks (y += v; v = (v - g) x drag; it lands on the first FALLING move at or
+     * below its floor), so on level ground it is back down on move 14 exactly as the flight's ticks say. The horizontal
+     * is the held speed each move (the flight writes it before every move it does not end). It starts on the ground.
+     */
+    private static final class Body {
+        final double floor;
+        double x, y, vy;
+        boolean onGround = true;
+        int moves;
+
+        Body(double launchUp, double floor) {
+            this.vy = launchUp;
+            this.floor = floor;
+        }
+
+        void move(double speed) {
+            moves++;
+            x += speed;
+            y += vy;
+            boolean falling = vy < 0;
+            vy = (vy - SummonLeap.VANILLA_GRAVITY) * MobPounce.AIR_DRAG;
+            onGround = falling && y <= floor;
+            if (onGround) y = floor;
+        }
+    }
+
+    /**
+     * Flies one leap to its end: each server tick, the flight's run (paper's entity-scheduler pass) and then the world's
+     * move, in that order (the reads account, I.0). {@code launchedInWorldTick}: the goal's timing, whose launch is inside
+     * the world tick, so its first move comes BEFORE the first run; else his key's, whose first run comes first.
+     */
+    private static SummonLeap.End fly(SummonLeap.Flight flight, Body body, double speed, boolean launchedInWorldTick) {
+        if (launchedInWorldTick) body.move(speed);
+        for (int guard = 0; guard < 100; guard++) {
+            Optional<SummonLeap.End> end = flight.run(body.onGround);
+            if (end.isPresent()) return end.get();
+            body.move(speed);
+        }
+        throw new AssertionError("the flight never ended");
+    }
+
+    private static final int T = 14;
+    private static final double HIS = 0.5;                  // his leap: 7.0 / 14
+    private static final double OWN = 5.5 / 14;             // its own at 7: 5.5 / 14
+
     @Test
-    void theFlightEndsLanded_onlyAfterTheLaunchTick_elseAtItsTicks() {
-        assertEquals(Optional.empty(), SummonLeap.end(0, 14, true), "the launch tick itself never lands it");
-        assertEquals(Optional.of(SummonLeap.End.LANDED), SummonLeap.end(1, 14, true));
-        assertEquals(Optional.empty(), SummonLeap.end(13, 14, false));
-        assertEquals(Optional.of(SummonLeap.End.TIME), SummonLeap.end(14, 14, false));
-        assertEquals(Optional.of(SummonLeap.End.LANDED), SummonLeap.end(14, 14, true), "landed wins the tie");
+    void f2_launchedFromHisKey_itDoesNotEndOnItsFirstRun_andLandsOneRunAfterItsFourteenthMove() {
+        assertEquals(T, SummonLeap.flightTicks(LEAP, SummonLeap.VANILLA_GRAVITY), "the shipped leap's ticks");
+        SummonLeap.Flight first = new SummonLeap.Flight(T);
+        assertEquals(Optional.empty(), first.run(true), "his key: the first run reads it still on the ground, and flies on");
+
+        SummonLeap.Flight f = new SummonLeap.Flight(T);
+        Body b = new Body(LEAP.launchUp(), 0);
+        assertEquals(SummonLeap.End.LANDED, fly(f, b, HIS, false));
+        assertEquals(T, b.moves, "fourteen moves");
+        assertEquals(T + 1, f.runs(), "it ends one run after its fourteenth move");
+        assertEquals(T - 1, f.airRuns(), "runs 2 to 14 read it in the air");
+        assertEquals(7.0, b.x, 1e-12, "at the held speed: 14 x 0.5, the travel RW4 should have read");
+    }
+
+    @Test
+    void f2_launchedFromTheGoal_itEndsLandedOnItsFourteenthRun_asRw2Read() {
+        SummonLeap.Flight f = new SummonLeap.Flight(T);
+        Body b = new Body(LEAP.launchUp(), 0);
+        assertEquals(SummonLeap.End.LANDED, fly(f, b, OWN, true));
+        assertEquals(T, f.runs(), "the fourteenth run (RW2: launch 1778, leap-end 1792)");
+        assertEquals(T, b.moves);
+        assertEquals(5.5, b.x, 1e-9, "14 x 5.5/14");
+    }
+
+    @Test
+    void f2_offALedge_itEndsOnTime_afterExactlyTheFlightsTicksOfHeldMoves_eitherTiming() {
+        for (boolean goal : new boolean[] {false, true}) {
+            SummonLeap.Flight f = new SummonLeap.Flight(T);
+            Body b = new Body(LEAP.launchUp(), Double.NEGATIVE_INFINITY);   // nothing below: it never comes down
+            assertEquals(SummonLeap.End.TIME, fly(f, b, HIS, goal), goal ? "the goal's timing" : "his key's timing");
+            assertEquals(T, b.moves, "exactly fourteen held moves");
+            assertEquals(T, f.airRuns(), "the air runs reach the ticks");
+            assertEquals(goal ? T : T + 1, f.runs(), "his key's first run read the ground and is not an air run");
+        }
+    }
+
+    @Test
+    void f2_neverOffTheGround_itEndsOnTime_atTheFlightsTicks() {
+        SummonLeap.Flight f = new SummonLeap.Flight(T);
+        Optional<SummonLeap.End> end = Optional.empty();
+        while (end.isEmpty()) end = f.run(true);   // a wall in front, or a ceiling: it never rises
+        assertEquals(SummonLeap.End.TIME, end.get());
+        assertEquals(T, f.runs(), "at the flight's ticks");
+        assertFalse(f.leftGround());
+        assertEquals(0, f.airRuns());
+    }
+
+    @Test
+    void f1_landedNeedsAnEarlierAirRun_andTheTokensAreUnchanged() {
+        SummonLeap.Flight f = new SummonLeap.Flight(T);
+        assertEquals(Optional.empty(), f.run(true));
+        assertEquals(Optional.empty(), f.run(false), "this run leaves the ground; it is not a landing");
+        assertEquals(Optional.of(SummonLeap.End.LANDED), f.run(true), "on the ground after an EARLIER air run");
+        assertThrows(IllegalArgumentException.class, () -> new SummonLeap.Flight(0));
         assertEquals("landed time removed", SummonLeap.End.LANDED.token() + " " + SummonLeap.End.TIME.token() + " "
                 + SummonLeap.End.REMOVED.token());
     }
