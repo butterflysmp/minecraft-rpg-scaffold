@@ -4,12 +4,14 @@ import io.github.butterflysmp.rpg.core.combat.QuiverSize;
 import io.github.butterflysmp.rpg.core.combat.ReloadTime;
 import io.github.butterflysmp.rpg.core.weapon.ArmorSetBonus;
 import io.github.butterflysmp.rpg.core.weapon.PlayerQuiver;
+import io.github.butterflysmp.rpg.core.weapon.QuiverMirror;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -117,5 +119,17 @@ class GatePlayerQuiverNumbersTest {
         assertEquals(11, q.count());
         assertEquals(0, q.pending());
         assertEquals(11, q.settleInFull().count());
+    }
+
+    /**
+     * PQ7's mirror (the seat's G1, 2026-12-07): his 11, set against 24, is what the Nexus slot shows, ARROWS of 11, so
+     * the row's ITEMS line reads {@code count=11 nexus=11}. The control is the rule deleted: no rounds read for the held
+     * Bow, and the slot shows the star ({@code count=0 nexus=0}).
+     */
+    @Test
+    void pq7_theMirrorShowsHisEleven() {
+        int count = PlayerQuiver.of(0).set(11, 24).count();
+        assertEquals(new QuiverMirror.Shown.Arrows(11), QuiverMirror.decide(OptionalInt.of(count)));
+        assertEquals(new QuiverMirror.Shown.Star(), QuiverMirror.decide(OptionalInt.empty()));
     }
 }

@@ -20,8 +20,9 @@ under each row.
   type, `reload_time_percent`);
 - this branch, `quiver/j-gate`: LIGHT (this document, its R0b script, its scenario and index line, two tests).
 
-**LIGHT PRs, listed and not rowed:** `quiver/a-slingshot-speed` (Player quiver 1, S1) and `quiver/b-dev-bow` (Player
-quiver 2, D1 and D2). Each PR's number is in its body; the branches are named here because the numbers did not exist when
+**LIGHT PRs, listed and not rowed:** `quiver/a-slingshot-speed` (Player quiver 1, S1), `quiver/b-dev-bow` (Player
+quiver 2, D1 and D2) and `quiver/i-wording` (Player quiver wording, the seat's W1 and W2, 2026-12-07: comments only, on
+`quiver/h-chainmail`; this branch sits on it). Each PR's number is in its body; the branches are named here because the numbers did not exist when
 this was written.
 
 **NOT BUILT, A STOP (the brief's A1): the quiver-size ACCESSORY stat.** Its cost was MEASURED by a spike, then restored
@@ -32,8 +33,9 @@ arm (none needed: the loader takes every stat but the souls pair), its lore line
   accessories' AND the fragments' maps, so delivering it means a third and fourth map in the quiver reconcile, whose
   two-argument `ExpandedQuiverModifierItems.mergedSources` is that way on purpose, and fragments could then carry the stat;
 - `AccessoryLoaderTest.anUnknownStatIsRefused_notIgnored` red: its unknown-stat fixture is `quiver_size`.
-Without the wiring an accessory would load, show "+2 Quiver", and deliver nothing. **For the seat: build it with the
-merge (FULL, `paper/**/health/**`), or leave it parked.**
+Without the wiring an accessory would load, show "+2 Quiver", and deliver nothing. **The seat's ruling, 2026-12-07: the
+STOP was right. PARKED. It is built with the first accessory that uses it, as its own FULL PR with the health merge. Not
+in this stack.**
 
 ## UNREAD HERE, AND THE UNIT TEST THAT HOLDS EACH
 
@@ -60,6 +62,8 @@ READ: `SelfTestRun` holds his health and mana for the run (`arrivals().hold(…,
 both, `mana`: 12 in the snapshot, the control). **So after the run his quiver holds what PQ7 set, 11**, and his `/stop`
 saves 11. The after-stop step removes the key (the backup had none), so his file is put back by hand. **Owed, for the
 seat:** a quiver hold beside mana's M6, or a snapshot field.
+**The seat's ruling, 2026-12-07: OWED, not in this stack. This gate's stop reading (his saved 11) depends on it being
+absent.**
 
 ## THE CLOCK (READ)
 
@@ -91,8 +95,8 @@ or no. When the run says it is done, he types **`/stop`**, and nothing else.
 
 ## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`, every line ticked)
 
-1. The seat's approval of this gate AND the code from origin; Ben's own "ready"; the seat's word on A1 (above).
-2. **The heads:** `git ls-remote --heads origin` for master, #487 and the nine branches of this stack, each EQUAL to what
+1. The seat's approval of this gate AND the code from origin; Ben's own "ready".
+2. **The heads:** `git ls-remote --heads origin` for master, #487 and the ten branches of this stack, each EQUAL to what
    the seat diffed; CI green on each by its head commit (`gh run list --commit`). `git status --porcelain` prints nothing;
    `git rev-parse HEAD` equals `quiver/j-gate`'s.
 2a. **`./scripts/check-crlf.sh`**, its `control:` line and its `CLEAN` line quoted. Anything else is a STOP.
@@ -103,6 +107,12 @@ or no. When the run says it is done, he types **`/stop`**, and nothing else.
    - **PREDICTED: NO `quiver` key** (no build before this stack writes one). If one is there: STOP.
    - **His `.dat`**, read by the server jar's own `NbtIo` from a scratchpad copy: `playerGameType 0`, and his worn
      leggings. **If he wears leggings carrying Expanded Quiver, STOP**: PQ1's `capacity=24` assumes no quiver stat.
+     **And his main hand, off hand and four armour slots, each read for a `quiver_size_boost` item** (the seat's G3,
+     2026-12-07): the PDC key `rpg:quiver_size_boost` under the item's `PublicBukkitValues` (the namespace lowercased from
+     the plugin's name `Rpg`, INFERRED). READ: `QuiverSizeModifierItems.desiredModifiers` walks every `EquipmentSlot`
+     value; the six named here are the ones his `.dat` holds items in (what BODY and SADDLE return for a player is not
+     read). **If one is there, STOP**: PQ1's `capacity=24` assumes no quiver stat from any slot
+     it walks.
    - `run\logs\latest.log` copied to the scratchpad (R0e's reference: the boot of `199d9ae1`), its first line and its
      `[Rpg] Build: 199d9ae1` line quoted.
 5. **THE STAGE, after the backup:** his profile file gains ONE key, **`"quiver": 30`** (a scripted edit, its marker read 1,
@@ -286,21 +296,43 @@ the row's 40-tick wait.
 Staged: the Bow held; his quiver set to 11 (reply **`Quiver: 11/24 (yours, holding bow)`**). The count he is left with is
 the one PQ1's stop saves.
 
+1. **THE MIRROR, READ LIVE** (the seat's G1, 2026-12-07): after `rpg rounds 11` and its wait, before the ask,
+   `probe_items: arrow` logs **`ITEMS material=arrow count=11 gear=0 slots=[<k>:11] nexus=11`**, where `<k>` is the slot
+   in this row's own **`STAGE clear_inventory cleared=<n> kept=nexus@<k>`** line. READ:
+   - `RpgCommand.setRounds`, its bow branch: the write `q.set(count, capacity)`, then `NexusMirror.redraw(player,
+     adapters)` before the reply, so the mirror is drawn inside the command, not on the stats bar's 10-tick beat;
+   - `NexusMirror.heldRounds`: with a weapon whose `roundStore().players()` held, `PlayerQuivers.read(…).quiver().count()`,
+     his 11 (capacity 24, so the write did not clamp);
+   - `QuiverMirror.decide`: a count above 0 is `Shown.Arrows(min(11, MAX_SHOWN 99))`, so `Arrows(11)`;
+   - `NexusMirror.redraw`: `NexusItems.mirror(keys, 11)`, an `ARROW` stack of 11 carrying the star's meta (the Nexus tag),
+     at the slot `nexusSlot` finds by that tag;
+   - `SelfTestDrivers.probeItems` over `getStorageContents()`: `count` sums every `arrow` stack, `nexus` those
+     `NexusItems.isNexus` tags, `gear` those `CraftMatrixScreen.isGear` names (a weapon, shield, armour, tool or accessory
+     id; the mirror has none, so 0); `SelfTestStaging.itemsLine` writes the five fields in that order;
+   - `SelfTestDrivers.clearInventory`: every storage slot but the Nexus is emptied and `kept=nexus@<k>` logged, and
+     `rpg give bow` adds a `BOW`, so the mirror is the only `arrow` stack: `count = nexus = 11`.
+   *(`GatePlayerQuiverNumbersTest.pq7_theMirrorShowsHisEleven`.)*
+
+**If the rule is deleted:** with `heldRounds`' bow branch gone (PR 5), a Bow carries no store on its item, so
+`heldRounds` is empty, `decide` answers `Star`, and line 1 reads `ITEMS material=arrow count=0 gear=0 slots=[] nexus=0`.
+
 **THE ONE ASK** (the last step of the run; the pad rules' one yes-or-no about what only he can see), worded after a READ of
 how the field is drawn: with a bow held, `StatsBarSystem.heldMagazine` reads HIS quiver
 (`Quivers.settlePlayerQuiver`: his count, his capacity), and `StatsBarText` draws it as `➹ <count>/<capacity>` in
 `QUIVER_COLOR`, `NamedTextColor.AQUA`, on the action bar above the hotbar. Q10's readout is a SEAT PLACEHOLDER, OPEN FOR
 BEN. **Logged on one line by `SelfTestAsk`:**
 
-> **1. Above your hotbar, does the bar show a light blue arrow field reading 11/24 while you hold the Bow?**
+> **1. Above your hotbar, does the bar read 11/24 while you hold the Bow?**
 
 **PREDICTED:** the `ASK` line carries the question verbatim and his answer verbatim. A "no" is reported as read.
 
 ## THE OFFLINE R0b
 
 **READ OFFLINE, 2026-12-07.** `./mvnw clean package -DskipTests` on this branch's tree before its commit (core, storage
-and paper's main sources equal to `quiver/h-chainmail`'s head `2566b68c`; the scenario and index line already in), BUILD
-SUCCESS; `paper/target/rpg-0.1.0-SNAPSHOT.jar`, 3,631,155 bytes, 19:39:15.
+and paper's main sources equal to `quiver/i-wording`'s head `d6060e18`; the scenario and index line already in, PQ7's
+mirror probe included), BUILD SUCCESS; `paper/target/rpg-0.1.0-SNAPSHOT.jar`, 3,631,191 bytes, 21:08:03. *(Re-read
+2026-12-07 after the seat's corrections; the first reading, on `2566b68c`'s sources, was 3,631,155 bytes at 19:39:15,
+with the same 20 lines.)*
 - **On the new jar:** 13 `PRESENT`, 0 `ABSENT`; `--- absent`; 2 `ABSENT`; `--- controls`; 3 `PRESENT`. 20 lines.
 - **THE CONTROL, on the jar the boot of `199d9ae1` deployed** (`run\plugins\rpg-0.1.0-SNAPSHOT.jar`, 2026-12-07 15:53:03):
   all 13 `ABSENT`; both "absent" needles `PRESENT` (`dev_long_bow.yml` there, `quiver_size_percent` in `chainmail.yml`);
@@ -311,3 +343,5 @@ SUCCESS; `paper/target/rpg-0.1.0-SNAPSHOT.jar`, 3,631,155 bytes, 19:39:15.
 - Everything in the UNREAD table, each held by its named test.
 - **What his client draws**, but for the one ask. Every line is the server's (an AUTO reading). The reload sweep, the cue's
   sound and the Slingshot's slower flight (PR 1) are `docs/PLAYTEST.md`'s.
+- **A server that dies without a quit or a stop** (the seat's ruling, 2026-12-07, ACCEPTED as built; OWED to a later
+  stack): his quiver is cached into his profile at a quit and at a stop only, so it loses the arrow changes since his join.

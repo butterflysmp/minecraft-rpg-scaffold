@@ -182,4 +182,5 @@ PQ7:
   - wait: 10
   - cmd: "rpg rounds 11"
   - wait: 20
-  - ask: "1 1200 Above your hotbar, does the bar show a light blue arrow field reading 11/24 while you hold the Bow?"
+  - probe_items: arrow
+  - ask: "1 1200 Above your hotbar, does the bar read 11/24 while you hold the Bow?"
