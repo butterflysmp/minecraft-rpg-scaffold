@@ -1,0 +1,98 @@
+# GATE-player-quiver-r (2026-12-07, the seat's rulings on GATE-player-quiver's readings, quiver/k-gate-r). NOT RUN.
+# Predictions: docs/gates/GATE-player-quiver-R.md (SelfTestScenariosTest.docOf pairs this name with it). Every number a
+# row binds is EXECUTED in GatePlayerQuiverRNumbersTest. The RELOAD and QUIVER lines are written under the trace only (the
+# setup's trace: on). No mob, no shot, no real-hands row, nothing wounds Ben. ONE ask, the last step of PQ7R.
+# PQ6R re-runs PQ6, VOID: each piece is HELD before it is worn (hold: empty, the give, a wait, probe_held), as
+# GATE-recovery-chronos.yml stages a worn piece, and the row waits 70 after the reload, so even an uncut reload (60, read
+# by s+69) matures inside it. PQ7R re-asks PQ7's question, VOID, with no reload in flight.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# PQ6R (C1; PQ6 re-run): the full Chainmail set, each piece held and read before it is worn; the Bow; his quiver at 0 of
+# 24; 24 plain arrows: the reload's line reads authored=60 resolved=30, and his quiver reads 24 at s+30 to s+39.
+PQ6R:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give chainmail_helmet"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give chainmail_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give chainmail_leggings"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give chainmail_boots"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 2
+  - probe_armor: ""
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 0"
+  - wait: 2
+  - cmd: "give @s minecraft:arrow 24"
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 70
+  - probe_held: ""
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+
+# PQ7R (Q10; PQ7's ask re-asked): his count set to 11 of 24, holding the Bow, with no reload in flight; the Nexus mirror
+# read; then THE ONE ASK, about the stats bar's arrow field, its text exactly as PQ7's.
+PQ7R:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 11"
+  - wait: 20
+  - probe_items: arrow
+  - ask: "1 1200 Above your hotbar, does the bar read 11/24 while you hold the Bow?"

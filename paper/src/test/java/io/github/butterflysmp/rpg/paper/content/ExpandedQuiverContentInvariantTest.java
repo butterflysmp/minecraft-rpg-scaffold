@@ -188,10 +188,11 @@ class ExpandedQuiverContentInvariantTest {
      * passes BECAUSE THE ENCHANT CANNOT REACH IT, not because it is excused. NO exemption list exists or may be added.
      */
     /**
-     * SINCE THE SEAT'S E1 (2026-12-07; Ben: "Expanded Quiver moves to leggings"): NO WEAPON ROLLS IT, ranger or not. The
-     * quantity it moves is now the PLAYER's quiver, which every player has (24 at base), and it rolls on leggings
-     * alone ({@code ExpandedQuiverLeggingsTest}). Until then this row asserted "a ranger weapon rolls it exactly when it
-     * authors a magazine", and the Boltor was its control. The control is now a ranger enchant the Boltor still rolls.
+     * SINCE THE SEAT'S E1 (2026-12-07; Ben: "Instead we will place it onto leggings as a legging specific
+     * enchantment."): NO WEAPON ROLLS IT, ranger or not. The quantity it moves is now the PLAYER's quiver, which every
+     * player has (24 at base), and it rolls on leggings alone ({@code ExpandedQuiverLeggingsTest}). Until then this row
+     * asserted "a ranger weapon rolls it exactly when it authors a magazine", and the Boltor was its control. The
+     * control is now a ranger enchant the Boltor still rolls.
      */
     @Test
     void noWeaponRollsExpandedQuiver() {
