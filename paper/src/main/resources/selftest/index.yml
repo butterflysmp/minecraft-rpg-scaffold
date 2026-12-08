@@ -277,3 +277,8 @@ gates:
 # death under him (RW5, RW6); then his own hands (RW7). One player online. Typed alone: /rpg selftest rideable-wolf. ONE
 # ask, in RW7. Its document is docs/gates/GATE-rideable-wolf.md.
   - rideable-wolf
+# rideable-wolf-r (2026-12-08, ride/i-leap-fix to ride/m-gate-r): the re-run after rideable-wolf's RW4 failure: the level
+# bite on three bodies (RW1R), the leap at exactly 7 (RW2R), driven, the saddle's bite, its sweep, refusal, leap and Shift
+# (RW4R), a recast under a sweep (RW5R); then his own hands (RW7R). One player online. Typed alone: /rpg selftest
+# rideable-wolf-r. ONE ask, in RW7R. Its document is docs/gates/GATE-rideable-wolf-R.md (SelfTestScenariosTest.docOf).
+  - rideable-wolf-r
