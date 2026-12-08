@@ -152,14 +152,17 @@ class BlazeLanternContentTest {
         assertEquals("fire", at120.element(), "the WEAPON's element (E1)");
     }
 
-    /** M6: Scorch by the element, from the SHIPPED elements and statuses, with the same accrual the hit passes. */
+    /**
+     * M6: Scorch by the element, from the SHIPPED elements and statuses, with the same accrual the hit passes. The
+     * whistle's element is kinetic since 2026-12-08 (Ben: "Kinetic"; was nature); neither declares applies_status.
+     */
     @Test
-    void theFireBoltScorches_andTheNatureWolfDoesNot_bySameRoute() {
+    void theFireBoltScorches_andTheKineticWolfDoesNot_bySameRoute() {
         var elements = new ElementLoader(quiet(new ArrayList<>())).loadAll(new File(CONTENT, "elements"));
         var statuses = new StatusLoader(quiet(new ArrayList<>())).loadAll(new File(CONTENT, "statuses"));
         var rule = HitAccrual.weapon().rule();
         assertTrue(ElementAccrual.accruesScorch(elements, statuses, "fire", rule), "the lantern's element: Scorch");
-        assertFalse(ElementAccrual.accruesScorch(elements, statuses, "nature", rule), "the whistle's element: none");
+        assertFalse(ElementAccrual.accruesScorch(elements, statuses, "kinetic", rule), "the whistle's element: none");
         assertFalse(ElementAccrual.accruesScorch(elements, statuses, "fire", HitAccrual.inert().rule()),
                 "control: the rule is read (an inert hit accrues nothing)");
     }

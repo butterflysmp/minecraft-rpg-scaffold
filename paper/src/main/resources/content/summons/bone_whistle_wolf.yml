@@ -1,14 +1,19 @@
 # THE BONE WHISTLE'S WOLF (the Summoner slice, PR 5). The entity comes from here; no Java names a wolf.
 # BEN (2026-11-24): health 100, damage 20, guard within 8, attack a mob targeting him within 30. Ben's ruling A: the
 # wolf stays, and skeletons flee it as vanilla does. Its hit is in the WEAPON's element (E1), so no element here.
+# THE REWORK, BEN, 2026-12-08: "2. Increase the health from 100 -> 160 3. Increase the damage from 20 -> 23"; the size,
+# asked as A (1.5 tall, no doors or one-wide gaps) or B (about 1.36 tall, just under one block wide): "B sounds good";
+# the bite's cooldown, ridden or not: "2s same as the bone whistle's cooldown while riding". The numbers the 100, 20,
+# no scale and 20 gave are recorded in GATE-*.md files read before this date, which keep them.
 entity: wolf
 name: "{owner}'s Wolf"          # SEAT PLACEHOLDER (the old repo's form)
-health: 100                     # BEN
-damage: 20                      # BEN
+health: 160                     # BEN, 2026-12-08 (was 100, BEN 2026-11-24)
+damage: 23                      # BEN, 2026-12-08 (was 20, BEN 2026-11-24)
+scale: 1.6                      # BEN's B, 2026-12-08 ("B sounds good"): 1.36 tall, 0.96 wide (RideWolfNumbersTest)
 guard_radius: 8                 # BEN
 trigger_radius: 30              # BEN
 give_up_range: 72               # BEN, 2026-11-26: "should give up if it's target if it's target is outside of a 72 block range";
                                 # from the OWNER to the target (the seat's reading of the question as put; OPEN FOR BEN)
 teleport_back: 48               # SEAT PLACEHOLDER (the old repo's)
-attack_cadence_ticks: 20        # SEAT PLACEHOLDER
+attack_cadence_ticks: 40        # BEN, 2026-12-08 ("2s"): the bite's one cooldown, ridden or not (was 20, SEAT PLACEHOLDER)
 damaged_window_ticks: 100       # SEAT PLACEHOLDER

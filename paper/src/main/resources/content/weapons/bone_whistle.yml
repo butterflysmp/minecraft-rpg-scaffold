@@ -3,9 +3,12 @@
 # gearscore"; the old repo's recipe and look: "1. Keep 2. Keep" (bone, bone, stick in one column; the item a bone).
 # "Wood tier" is a convention here, not a key: common rarity and a basic recipe (no weapon declares a tier).
 # SEAT PLACEHOLDERS, OPEN FOR BEN: the flavor, both ability names and descriptions (their numbers are real, B5).
+# THE ELEMENT, BEN, 2026-12-08: "3. I want to change the element of the Bone Whistle to Kinetic" (was nature, BEN
+# 2026-11-24). It reaches the wolf's hits (SummonService passes the weapon's element) and the enchant roll: Kinetic
+# Tremors stays barred, because both triggers are summon casts (ruling K; UniqueSlotContentTest).
 id: bone_whistle
 display_name: "Bone Whistle"
-element: nature
+element: kinetic
 rarity: common
 class: summoner
 material: bone
@@ -15,7 +18,7 @@ triggers:
   right_click:
     name: "Call the Wolf"                           # SEAT PLACEHOLDER
     description:                                    # SEAT PLACEHOLDER wording; the numbers are the summon file's
-      - "Summons a wolf: 100 health, 20 damage"
+      - "Summons a wolf: 160 health, 23 damage"
       - "(x gear score / 100). Recast to replace it."
     cooldown_ticks: 400                             # BEN, 2026-12-01: "Up the bone whistle to 20s as well" (was 200, "10s cooldown")
     cost:

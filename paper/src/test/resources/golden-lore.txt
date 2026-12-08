@@ -59,10 +59,10 @@
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- bone_whistle
-   "Nature" color=#55FF55 O=. B=. S=. U=. I=F
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Call the Wolf" color=#FFAA00 O=. B=. S=. U=. I=F ["  Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Summons a wolf: 100 health, 20 damage" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summons a wolf: 160 health, 23 damage" color=#AAAAAA O=. B=. S=. U=. I=F
    "(x gear score / 100). Recast to replace it." color=#AAAAAA O=. B=. S=. U=. I=F
    "Cooldown: 20.0s | Mana Cost: 40" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F

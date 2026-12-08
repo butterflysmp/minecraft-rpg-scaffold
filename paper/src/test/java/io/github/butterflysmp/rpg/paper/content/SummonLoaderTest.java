@@ -54,8 +54,11 @@ class SummonLoaderTest {
         SummonRegistry shipped = loader().loadAll(Path.of("src", "main", "resources", "content", "summons").toFile());
         assertEquals(List.of(), warnings, "the shipped file loads clean");
         assertEquals(3, shipped.size(), "2026-12-01: + blaze_lantern_blaze; + mini_golem (ls content/summons/*.yml | wc -l = 3)");
-        assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 100, 20, 8, 30, 72, 48, 20, 100),
-                shipped.find("bone_whistle_wolf").orElseThrow(), "Ben's 100 and 20, 8 and 30, and 72 (G3); the seat's placeholders");
+        // 2026-12-08: Ben's rework, "100 -> 160", "20 -> 23", "B sounds good" (scale 1.6) and "2s" (cadence 40); was
+        // 100, 20, no scale and 20. The numbers' own test is RideWolfNumbersTest.
+        assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 160, 23,
+                        java.util.OptionalDouble.of(1.6), new SummonDefinition.Guard(8, 30, 72, 48, 40, 100)),
+                shipped.find("bone_whistle_wolf").orElseThrow(), "Ben's 160 and 23, 8 and 30, 72 (G3), B and 2s; the seat's placeholders");
         assertEquals(0, loader().loadAll(dir.resolve("absent").toFile()).size(), "a missing directory is no summons");
     }
 

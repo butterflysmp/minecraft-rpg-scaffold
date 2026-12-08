@@ -60,7 +60,9 @@ class SummonLoaderSentryTest {
         assertEquals(shippedBlaze(), r.find("blaze_lantern_blaze").orElseThrow());
         SummonDefinition wolf = r.find("bone_whistle_wolf").orElseThrow();
         assertTrue(wolf.kind() instanceof SummonDefinition.Guard, "no kind: key is a guard");
-        assertEquals(OptionalDouble.empty(), wolf.scale(), "no scale: key is no scale");
+        // 2026-12-08: the wolf now authors scale: 1.6 (Ben's B), so no shipped summon is left without one. The absent
+        // key's reading (no scale: key is no scale) is held by SummonLoaderTest.theTestOnlyFixtureLoadsEveryNumber.
+        assertEquals(OptionalDouble.of(1.6), wolf.scale(), "the wolf's scale: key, Ben's B");
     }
 
     private void refuses(String yaml, String why) throws IOException {

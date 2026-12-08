@@ -120,8 +120,13 @@ class MiniGolemGateArithmeticTest {
         notice.setAccessible(true);
         assertEquals("You cannot summon more (max 1).", notice.invoke(null, SummonCap.Verdict.REFUSED_FULL, OptionalInt.of(1)),
                 "the REPLY's text, from the code that writes it");
+        // THE GATE'S OWN WOLF, FROZEN (2026-12-08). GATE-mini-golem.md read BL2R when bone_whistle_wolf.yml was health 100,
+        // damage 20, cadence 20, no scale, and the whistle nature; its prediction is arithmetic on those. Ben moved them on
+        // 2026-12-08 ("100 -> 160", "20 -> 23", "B sounds good", "2s", "Kinetic"), so this proves the gate's arithmetic at
+        // the numbers the gate recorded and no longer reads today's file. Today's wolf is RideWolfNumbersTest's.
         SummonStore.Summon wolf = SummonStore.Summon.cast(new UUID(1, 1), "bone_whistle", new UUID(1, 2),
-                summon("bone_whistle_wolf"), SCORE, "nature");
+                new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 100, 20, 8, 30, 72, 48, 20, 100),
+                SCORE, "nature");
         assertEquals("120.000 24.000", f(wolf.health()) + " " + f(wolf.damage()), "SUMMON spawn health= damage=");
     }
 

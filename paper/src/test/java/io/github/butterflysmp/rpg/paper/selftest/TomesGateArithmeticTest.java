@@ -136,7 +136,9 @@ class TomesGateArithmeticTest {
      * The wolf's WOUND, an executed term though it is not his health (the seat's F2): the NoAI zombie with attack_damage 10
      * hits it by `damage … mob_attack by`, an ENTITY_ATTACK on a summon, priced at the dealer's seeded attack (READ:
      * RpgListeners.onSummonDamaged → SummonHitPrice.of(melee=true) = seeded), 5 x 10 x 100/100; on a wolf of 100
-     * (bone_whistle_wolf.yml health 100 x score 100/100, READ: SummonStore.Summon.cast) with defence 0.
+     * (bone_whistle_wolf.yml health 100 x score 100/100, READ: SummonStore.Summon.cast) with defence 0. THE 100 IS THE GATE'S,
+     * FROZEN (2026-12-08): the file read 100 when GATE-tomes was read; Ben moved it to 160 that day. Today's is
+     * RideWolfNumbersTest's.
      */
     @Test
     void theWolf_100_woundedTo50() {

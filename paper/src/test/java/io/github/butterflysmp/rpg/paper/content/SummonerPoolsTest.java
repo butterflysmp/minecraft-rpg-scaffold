@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * THE SUMMONER'S POOLS (the seat's PR 1, 2026-11-24): a class with no class enchants yet gets what the existing rules give
  * it, which is the universal enchants a main-hand weapon with no magazine and no reload can hold. Measured from the shipped
- * enchants, then pinned: the pools are what the roll will offer the Bone Whistle (class summoner, element nature).
+ * enchants, then pinned: the pools are what the roll will offer the Bone Whistle (class summoner, element kinetic since
+ * 2026-12-08, Ben: "Kinetic"; was nature). Its unique slot is still empty: Kinetic Tremors requires a wielder's hit, which a
+ * weapon whose triggers are all summon casts lacks (ruling K).
  */
 class SummonerPoolsTest {
 
@@ -56,12 +58,16 @@ class SummonerPoolsTest {
     void theSummonersPoolsAreTheUniversalOnes() {
         var roster = roster();
         List<String> normal = ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster));
-        List<String> unique = ids(EnchantRoll.uniquePoolFor(Optional.of("nature"), EnchantRoll.Has.NOTHING,
+        List<String> unique = ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"), EnchantRoll.Has.NOTHING,
                 GearClass.SUMMONER, roster));
         List<String> weapon = ids(EnchantRoll.weaponPoolFor("bone_whistle", EnchantRoll.Has.NOTHING, GearClass.SUMMONER,
                 roster));
         assertEquals(List.of("unbreaking"), normal, "slots 2 and 3: the universal enchants alone");
-        assertEquals(List.of(), unique, "slot 1: no nature enchant exists");
+        assertEquals(List.of(), unique, "slot 1: Kinetic Tremors is barred, no wielder's hit (ruling K)");
+        // The control: the same roster gives a kinetic SUMMONER weapon WITH a wielder's hit Kinetic Tremors, so the empty
+        // slot above is the requires gate, not an empty roster or the class.
+        assertEquals(List.of("kinetic_tremors"), ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"),
+                new EnchantRoll.Has(false, false, true), GearClass.SUMMONER, roster)));
         assertEquals(List.of(), weapon, "slot 0: no enchant names a summoner weapon");
         // The control: the same roster gives a mage weapon its class enchant, so the summoner's short pool is the class
         // filter and not an empty roster.
