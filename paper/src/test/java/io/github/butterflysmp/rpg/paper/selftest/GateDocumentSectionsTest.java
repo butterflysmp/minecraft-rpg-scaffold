@@ -79,7 +79,7 @@ class GateDocumentSectionsTest {
             // slingshot-r's and slingshot-r2's documents are GATE-slingshot-R.md and GATE-slingshot-R2.md (the seat's names, 2026-12-06):
             // the two gates whose file names are not their index names. Named here, not found by a case-blind filesystem:
             // Windows would resolve either spelling, CI's Linux only the right one.
-            Path doc = Path.of("..", "docs", "gates", "GATE-" + (g.equals("slingshot-r") ? "slingshot-R" : g.equals("slingshot-r2") ? "slingshot-R2" : g.equals("ammo-tooltip-r") ? "ammo-tooltip-R" : g.equals("player-quiver-r") ? "player-quiver-R" : g) + ".md");
+            Path doc = Path.of("..", "docs", "gates", "GATE-" + (g.equals("slingshot-r") ? "slingshot-R" : g.equals("slingshot-r2") ? "slingshot-R2" : g.equals("ammo-tooltip-r") ? "ammo-tooltip-R" : g.equals("player-quiver-r") ? "player-quiver-R" : g.equals("rideable-wolf-r") ? "rideable-wolf-R" : g) + ".md");
             assertTrue(Files.exists(doc), "every shipped gate has its document: " + doc);
             String m = missing(Files.readString(doc, StandardCharsets.UTF_8));
             if (m.isEmpty()) both++; else lacking.add(g + ": " + m);
