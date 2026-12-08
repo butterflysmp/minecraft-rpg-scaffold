@@ -31,8 +31,12 @@ class EnchantQuantityGateTest {
     private static final Map<String, String> CHANGED = Map.of(
             // 2026-11-29 (the seat's R6): the Revenant Repeater, no quiver and no reload, loses the same two.
             // 2026-12-05 (the Ranger rework, PR F): the Crossbow LEAVES this map: it has a magazine and a reload now.
-            "revenant_repeater", "deft_hands",   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same one
-            "slingshot", "deft_hands");
+            "revenant_repeater", "deft_hands,extended_mag",   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same
+            "slingshot", "deft_hands,extended_mag",
+            // 2026-12-07 (M1): extended_mag is class ranger, requires: quiver, so every ranger weapon with no magazine ON ITS
+            // ITEM loses it: the four bows (their arrows are the player's) and the two above.
+            "bow", "extended_mag", "dragons_plume", "extended_mag", "short_bow", "extended_mag",
+            "withered_shortbow", "extended_mag");
             // 2026-12-07 (the seat's E1): expanded_quiver is class armor, so no weapon's class-alone pool holds it either,
             // and the before/after of this row cannot see it. The four bows (Q2) and these two lost it, and it left the map
             // entirely: ExpandedQuiverContentInvariantTest.noWeaponRollsExpandedQuiver pins that no weapon rolls it.
@@ -67,7 +71,7 @@ class EnchantQuantityGateTest {
             if (e.requires() != EnchantRoll.Requires.NONE) declared.put(e.id(), e.requires());
         });
         // 2026-12-07 (E1): expanded_quiver declares none on leggings; requires: quiver has no shipped user until Extended Mag.
-        assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD), declared);
+        assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "extended_mag", EnchantRoll.Requires.QUIVER), declared);   // + M1
     }
 
     /**

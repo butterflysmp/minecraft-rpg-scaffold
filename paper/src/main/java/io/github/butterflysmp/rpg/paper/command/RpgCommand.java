@@ -1411,7 +1411,8 @@ public final class RpgCommand {
                                         adapters.stats().quiverSizePercentValue(player.getUniqueId())))
                         // E3 (2026-12-07): the boost is a PLAYER quiver stat, and a crossbow's magazine reads none.
                         : String.format("%d rounds: a crossbow's magazine reads no quiver stat",
-                        QuiverSize.magazine(weapon.quiverSize(), QuiverSize.NO_PERCENT)))
+                        QuiverSize.magazine(weapon.quiverSize(),   // M2: the held crossbow's Extended Mag
+                                QuiverItems.magazinePercent(player.getInventory().getItemInMainHand(), adapters))))
                 .orElse("no quiver weapon held -- hold one and fire to see it");
 
         player.sendMessage(Component.text(

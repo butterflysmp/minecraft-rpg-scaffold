@@ -147,7 +147,9 @@ public final class StatsSheetProjection {
                         // Q10 (2026-12-07): with a bow held, HIS resolved capacity (QuiverSize.PLAYER_BASE through the same
                         // resolver, PlayerQuivers.capacity). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
                         weapon.roundStore().players() ? adapters.quivers().capacity(id)
-                                : QuiverSize.magazine(weapon.quiverSize(), QuiverSize.NO_PERCENT),   // E3: no player quiver stat
+                                : QuiverSize.magazine(weapon.quiverSize(),   // E3: no player quiver stat; M2: the held crossbow's Extended Mag
+                                        io.github.butterflysmp.rpg.paper.weapon.QuiverItems.magazinePercent(
+                                                player.getInventory().getItemInMainHand(), adapters)),
                         ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id)),
                         weapon.storeType().sizeLabel()));   // N3: "Magazine Size" on a crossbow
 

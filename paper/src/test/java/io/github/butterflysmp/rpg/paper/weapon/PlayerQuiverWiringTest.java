@@ -208,9 +208,39 @@ class PlayerQuiverWiringTest {
         int stat = boost.indexOf("quiverSizeBonusValue(");
         int crossbow = boost.indexOf("QuiverSize.magazine(");
         assertTrue(bow >= 0 && stat > bow && crossbow > stat, "the stat is read on the bow branch only");
-        for (String site : List.of("weapon/QuiverItems.java", "hud/StatsSheetProjection.java")) {
-            assertTrue(code(site).contains("QuiverSize.magazine(weapon.quiverSize(), QuiverSize.NO_PERCENT)"), site);
+        // M2 (2026-12-07): the crossbow's own percent, Extended Mag, is the only other term (QuiverItems.magazinePercent).
+        assertTrue(code("weapon/QuiverItems.java").contains(
+                "return QuiverSize.magazine(weapon.quiverSize(), magazinePercent(meta, adapters));"));
+        assertTrue(code("hud/StatsSheetProjection.java").replaceAll("\\s+", " ").contains("QuiverSize.magazine(weapon.quiverSize(), "
+                + "io.github.butterflysmp.rpg.paper.weapon.QuiverItems.magazinePercent( player.getInventory().getItemInMainHand(), "
+                + "adapters))"), "the sheet reads the held crossbow's Extended Mag");
+    }
+
+    /**
+     * M2 (the seat, 2026-12-07): EXTENDED MAG IS READ OFF THE CROSSBOW'S OWN ITEM, AND IT IS EXTENDED MAG THAT IS READ.
+     * Both overloads of {@code QuiverItems.magazinePercent} total the MAGAZINE_SIZE effect, and nothing else in main code
+     * totals it. Measured before this row existed: pointing one overload at QUIVER_SIZE reddened nothing (M2T).
+     */
+    @Test
+    void theCrossbowsPercentIsExtendedMagOffItsOwnItem() throws IOException {
+        String items = code("weapon/QuiverItems.java");
+        for (String head : List.of("public static double magazinePercent(ItemMeta meta, AdapterContext adapters)",
+                "public static double magazinePercent(ItemStack item, AdapterContext adapters)")) {
+            String b = body(items, head);
+            assertTrue(b.contains("EnchantEffect.MAGAZINE_SIZE)"), head + b);
+            assertFalse(b.contains("QUIVER_SIZE"), head);
         }
+        assertTrue(body(items, "public static double magazinePercent(ItemMeta meta, AdapterContext adapters)")
+                .contains("EnchantItems.read(meta, adapters.keys())"), "off the item being written");
+        TreeSet<String> readers = new TreeSet<>();
+        try (var walk = Files.walk(MAIN)) {
+            for (Path f : walk.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String c = Files.readString(f, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+                if (c.contains("EnchantEffect.MAGAZINE_SIZE")) readers.add(f.getFileName().toString());
+            }
+        }
+        assertEquals(new TreeSet<>(List.of("QuiverItems.java")), readers);
     }
 
     private static List<String> plain(List<Component> lore) {

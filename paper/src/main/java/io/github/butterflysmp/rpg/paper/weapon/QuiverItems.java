@@ -177,7 +177,7 @@ public final class QuiverItems {
      */
     public static void setLoaded(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters,
                                  UUID wielder, int count) {
-        int capacity = resolveCapacity(weapon, adapters, wielder);
+        int capacity = resolveCapacity(meta, weapon, adapters);
 
         // AND THE CLAMP IS HERE, WHICH IS WHY NO RECONCILE-LOOP CLAMP IS NEEDED. Capacity cannot
         // change except at a write, and at that write this method holds both numbers -- so
@@ -204,7 +204,7 @@ public final class QuiverItems {
      */
     public static void setFull(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters,
                                 UUID wielder) {
-        setLoaded(meta, weapon, adapters, wielder, resolveCapacity(weapon, adapters, wielder));
+        setLoaded(meta, weapon, adapters, wielder, resolveCapacity(meta, weapon, adapters));
     }
 
     /**
@@ -225,11 +225,15 @@ public final class QuiverItems {
     public static void addRounds(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters,
                                  UUID wielder, int loaded, int rounds) {
         setLoaded(meta, weapon, adapters, wielder,
-                Quiver.reload(loaded, rounds, resolveCapacity(weapon, adapters, wielder)));
+                Quiver.reload(loaded, rounds, resolveCapacity(meta, weapon, adapters)));
     }
 
     /**
      * THE ONE PLACE THE WIELDER'S CAPACITY IS RESOLVED FOR A WRITE.
+     *
+     * <p><b>SINCE THE SEAT'S E3 AND M2 (2026-12-07) IT READS NO STAT AND NO WIELDER:</b> a crossbow's magazine is
+     * {@code QuiverSize.magazine(quiver_size, Extended Mag's percent on this item)}. The paragraphs below, about the
+     * wielder's stat and the UUID, are the RECORD of the shape it had until then.
      *
      * <p><b>The claim held.</b> Commit 1e's javadoc said commit 3 would swap this one expression for
      * the stat read and nothing else in the codebase would change. It swapped one expression --
@@ -248,10 +252,26 @@ public final class QuiverItems {
      * {@code QuiverSize.resolve(authored, 0.0)} is exactly {@code authored}. That is the right answer
      * and not a fallback: a weapon nobody is tracked for holds what it declares.
      */
-    private static int resolveCapacity(WeaponDefinition weapon, AdapterContext adapters,
-                                       UUID wielder) {
+    private static int resolveCapacity(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters) {
         // E3 (the seat, 2026-12-07): a crossbow's magazine reads NO player quiver stat (those size HIS quiver, a bow's).
-        return QuiverSize.magazine(weapon.quiverSize(), QuiverSize.NO_PERCENT);
+        // M2: its own term is Extended Mag, read off THIS item, the crossbow being written.
+        return QuiverSize.magazine(weapon.quiverSize(), magazinePercent(meta, adapters));
+    }
+
+    /**
+     * EXTENDED MAG'S PERCENT ON THIS CROSSBOW (the seat's M2, 2026-12-07): its {@code magazine_size} enchant, read off
+     * the crossbow's OWN item, the one place the term is read. The item is the main hand's at every write in play (a
+     * shot, a reload); at a mint or a re-mint it is the item being minted, so another weapon in the hand never lends it.
+     */
+    public static double magazinePercent(ItemMeta meta, AdapterContext adapters) {
+        return io.github.butterflysmp.rpg.paper.weapon.EnchantValues.totalFor(EnchantItems.read(meta, adapters.keys()),
+                adapters.enchants(), io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MAGAZINE_SIZE);
+    }
+
+    /** The same, off a stack (the held crossbow, for a readout). */
+    public static double magazinePercent(ItemStack item, AdapterContext adapters) {
+        return io.github.butterflysmp.rpg.paper.weapon.EnchantValues.totalFor(EnchantItems.read(item, adapters.keys()),
+                adapters.enchants(), io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MAGAZINE_SIZE);
     }
 
     /**
