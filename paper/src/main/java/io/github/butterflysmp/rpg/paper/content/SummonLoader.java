@@ -75,7 +75,7 @@ public final class SummonLoader {
     static final List<String> GUARD_BLOCKS = List.of("bite", "leap", "ride");
 
     /** The bite block's keys (B1), each required when the block is present: no default is invented. */
-    static final List<String> BITE_KEYS = List.of("reach", "arc_degrees", "visual");
+    static final List<String> BITE_KEYS = List.of("reach", "arc_degrees", "vertical", "visual");
 
     /** The leap block's keys (L1), each required when the block is present: no default is invented. */
     static final List<String> LEAP_KEYS = List.of("distance", "launch_up", "auto_min", "auto_max", "auto_land_short",
@@ -226,7 +226,8 @@ public final class SummonLoader {
 
     /**
      * B1 (2026-12-08): the guard's optional {@code bite:} section, or none. Present, it must be a section declaring every
-     * one of {@link #BITE_KEYS}: {@code reach} and {@code arc_degrees} numbers, {@code visual} a visual id. The range checks
+     * one of {@link #BITE_KEYS}: {@code reach}, {@code arc_degrees} and {@code vertical} numbers (W2, the seat's
+     * amendment 2, 2026-12-08: {@code vertical} is required, with no default), {@code visual} a visual id. The range checks
      * are {@link SummonDefinition.Bite}'s, so a bad number is refused with its message and the file skipped.
      *
      * <p>A key it does not declare is REFUSED by name, CC'S CALL: the bite has no damage and no cooldown of its own (the
@@ -244,14 +245,14 @@ public final class SummonLoader {
                         + BITE_KEYS + " (its damage is the summon's, its cooldown attack_cadence_ticks)");
             }
         }
-        for (String key : List.of("reach", "arc_degrees")) {
+        for (String key : List.of("reach", "arc_degrees", "vertical")) {
             if (!b.isInt(key) && !b.isDouble(key)) {
                 throw new IllegalArgumentException("'bite." + key + "' is missing or not a number; it has no default");
             }
         }
         if (!b.isString("visual")) throw new IllegalArgumentException("'bite.visual' is missing; it names a visual");
         return java.util.Optional.of(new SummonDefinition.Bite(b.getDouble("reach"), b.getDouble("arc_degrees"),
-                b.getString("visual")));
+                b.getDouble("vertical"), b.getString("visual")));
     }
 
     /**

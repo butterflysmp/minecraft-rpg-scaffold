@@ -1208,3 +1208,71 @@ before coding that rule, and report. Do not rule it yourself."
     is then not READ to be his own attack. One fact, from the log of `50fa5119`'s RW7, no inference drawn: his first
     saddle bite read `SUMMON bite … ridden=true yaw=-65.98 hits=0`; the row read 33 `SUMMON bite` lines, 9 of them
     `ridden=false`, and 5 `SUMMON hit` lines, every one on the Knell (the gate's READINGS, RW7, as quoted there).
+
+## K. THE BITE JUDGED ON THE LEVEL (2026-12-08, appended by the seat's "AMENDMENT 2 TO THE FIX-ROUND BRIEF", PR `ride/k-bite-level`)
+
+Appended, never edited above. Each fact is marked READ (a pinned jar or our content, with the method named), EXECUTED
+(a test or jshell, named) or INFERRED. The server jar is `run/versions/26.3/paper-26.3.jar` (Mojang-mapped, SHA-256
+`8f7a7e5bcf7c0554866b8786aa91255355f4e2f51c7b37dfb04c28a4b6488de8`, the same bytes J names; its manifest reads
+`Implementation-Version: 26.3-273-f9a9898`, `Build-Number: 273`, matching `pom.xml`'s `paper.version`
+`26.3.build.273-stable`); `javap -c -p` from openjdk 26.0.1.
+
+### K1. The Knell's eye height. READ, then EXECUTED
+
+**MARKER: KNELL EYE READ 3.359999895095825, 2026-12-08.**
+
+- READ, our content, `content/mobs/knell.yml`: `base_entity: wither_skeleton`, `scale: 1.6`.
+- READ, `net.minecraft.world.entity.EntityTypes.<clinit>`, offsets **6949 to 7003** (the WITHER_SKELETON entry):
+  `Builder.of(..., MONSTER)`, `fireImmune`, `immuneTo(WITHER_SKELETON_IMMUNE_TO)`, `sized(0.7f, 2.4f)` (6972 to 6977),
+  `eyeHeight(2.1f)` (6980 to 6983), `ridingOffset(-0.875f)`, `clientTrackingRange(8)`, `notInPeaceful`.
+- READ, `net.minecraft.world.entity.monster.skeleton.WitherSkeleton` (`javap -p`): it declares no `getDimensions`,
+  `getDefaultDimensions` or eye-height method, so the type's dimensions stand.
+- READ, `LivingEntity.getDimensions(Pose)`, offsets **13 to 22**: `getDefaultDimensions(pose).scale(getScale())`.
+  `EntityDimensions.scale(float, float)`, offsets **19 to 39**: a new `EntityDimensions` of `width x w`, `height x h`,
+  `eyeHeight x h`, in FLOAT. So the scale attribute scales the eye height.
+- EXECUTED, jshell (openjdk 26.0.1): `2.1f * 1.6f` is `3.36` as a float and **3.359999895095825** widened to a double.
+  `SummonBiteTest.KNELL_EYE` is that expression, and `w3_theKnellsEyeIsTheFloatTheServerHolds` asserts the double.
+- INFERRED, not read: that `Entity.getEyeHeight()` (Bukkit) returns this float widened. The snapshot's `eyeHeight` comes
+  from it (`BukkitCombatant`). The figures below do not depend on the last digits.
+
+### K2. The executed figures of W3 (`SummonBiteTest`, the SHIPPED bite: reach 3.0, arc 120, vertical 1.0)
+
+The wolf's feet at the origin, its scaled eye 1.088 (0.68 x 1.6, `GateRideableWolfNumbersTest` asserts `1.088` on the
+shipped wolf), facing +x (yaw -90). Every body is a MOB-side body of the Knell's eye height. That the shipped file carries
+exactly this bite is asserted by `SummonLoaderBiteTest.theShippedWolfLoadsExactlyThisTestsBite`.
+
+| figure | read | test |
+|---|---|---|
+| level 1.0, 1.5 and 2.5, at 0, 45, 59, -45, -59 degrees | bitten, all 15 | `w1a_theArcIsOnTheLevel_59DegreesInAnd61Out_atEveryDistance` |
+| the same three distances at 61 and -61 | not, all 6 | the same |
+| feet on its feet; 5e-7 behind | bitten (no direction) | the same |
+| 2e-6 behind (control) | not | the same |
+| level 3.0 straight ahead | bitten (inclusive) | `w1b_theReachIsFeetToFeetOnTheLevel_3InAnd3Point01Out` |
+| level 3.01 | not | the same |
+| level 2.9, its feet 2.0 up | bitten (the rise uses no reach) | the same |
+| feet 1.0 above the wolf's top (y 2.088) | bitten | `w1c_theHeightBand_oneBlockAboveItsTopAndOneBelowItsFeet` |
+| feet 1.01 above its top | not | the same |
+| its top 1.0 below the wolf's feet | bitten | the same |
+| its top 1.01 below | not | the same |
+| level 1.0 raised 2.0, and level 1.5 on the ground | the 1.0 first (the 3D order is the reverse: 4.387 against 2.722 from the eye, EXECUTED in jshell) | `w1_nearestFirstByLevelDistance` |
+
+**THE DEFECT ON RECORD, 2026-12-08.** A Knell-height body at level 1.2, straight ahead: the WITHDRAWN rule
+(`ConeShell.reached` from the wolf's eye, the shipped reach 3.0 and arc 120, inner bound `NEGATIVE_INFINITY`) answers
+**not reached**, and W1 bites it. Asserted by `w3_theDefectOnRecord_theWithdrawnConeMissesAKnellAtLevel1Point2_W1BitesIt`.
+EXECUTED, jshell, the why: the rise from the wolf's eye to its sight point is **2.271999895095825**; the angle above the
+level facing is **62.1583728375403** degrees against the 60 either side; the 3D distance is **2.5694325294343576**, inside
+the reach. So the arc alone refused it.
+
+### K3. The mutations (each on a pristine copy of `SummonBite.java`, restored by `cp` and compared byte-identical by `cmp`)
+
+| deleted | red, by name (`./mvnw -pl core test`, 3296 run) |
+|---|---|
+| a, the arc line | `w1a_theArcIsOnTheLevel_59DegreesInAnd61Out_atEveryDistance`, `behind_beyondTheReach_andOutsideTheArc_areNotBitten` |
+| b, the reach line | `w1b_theReachIsFeetToFeetOnTheLevel_3InAnd3Point01Out`, `behind_beyondTheReach_andOutsideTheArc_areNotBitten` |
+| c, the height line | `w1c_theHeightBand_oneBlockAboveItsTopAndOneBelowItsFeet` |
+| c's above-half alone | the same, by its message `feet 1.01 above its top: NOT` |
+| c's below-half alone | the same, by its message `top 1.01 below its feet: NOT` |
+| the level sort | `w1_nearestFirstByLevelDistance`, `everyMobInsideTheConeIsBitten_nearestFirst` |
+
+And on `SummonLoader.java`, W2: `vertical` dropped from the required numbers reds
+`SummonLoaderBiteTest.w2_theBlockWithoutVerticalIsRefused_andANegativeOne` (its missing-key refusal).

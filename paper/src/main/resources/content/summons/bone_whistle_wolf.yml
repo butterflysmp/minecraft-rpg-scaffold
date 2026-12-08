@@ -21,8 +21,11 @@ bite:                           # THE BITE (the seat's B1, 2026-12-08). Ben: "Le
                                 # the wolf (this should have about the same properties as a sword's sweep)", and "the bite
                                 # attack should deal 23 damage to everything that is hit". No damage key: each body bitten
                                 # takes `damage` above. No cooldown key: its clock is attack_cadence_ticks above.
-  reach: 3.0                    # SEAT PLACEHOLDER 2026-12-08: blocks, eye to sight point (the Iron Sword's reach)
-  arc_degrees: 120              # SEAT PLACEHOLDER 2026-12-08: the cone's full angle (the Iron Sword's arc)
+                                # JUDGED ON THE LEVEL (the seat's W1, 2026-12-08): reach and arc are both taken flat, from
+                                # the wolf's feet to a body's feet, and vertical bounds the height (SummonBiteTest).
+  reach: 3.0                    # SEAT PLACEHOLDER 2026-12-08: blocks, LEVEL, feet to feet (the Iron Sword's reach)
+  arc_degrees: 120              # SEAT PLACEHOLDER 2026-12-08: the full angle ON THE LEVEL (the Iron Sword's arc)
+  vertical: 1.0                 # SEAT PLACEHOLDER 2026-12-08: blocks above its head and below its feet
   visual: bone_whistle_bite     # SEAT PLACEHOLDER 2026-12-08: content/visuals/bone_whistle_bite.yml
 leap:                           # THE LEAP (the seat's L1, 2026-12-08). Ben: "Jump: Leaps forward several blocks (This should
                                 # jump about 6-8 blocks forward.)", "I want the wolf while autonomous to actually use the

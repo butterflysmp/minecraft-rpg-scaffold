@@ -96,8 +96,13 @@ class GateRideableWolfNumbersTest {
 
     /** Who the shipped bite bites, aimed at {@code aimedAt} (the goal's held target), or at nothing (the saddle). */
     private static List<UUID> bitten(Aim aim, List<Combatant> cs, UUID aimedAt) {
-        return SummonBite.bitten(wolf().bite().orElseThrow(), aim, cs, new UUID(9, 9), aimedAt, (a, b) -> true).stream()
-                .map(Combatant::id).toList();
+        // W4 (the seat's amendment 2, 2026-12-08): the bite is judged on the level from W's FEET. Every aim here is built
+        // at W's eye over W at the origin, so the feet are the origin, the eye is the scaled eye, and the yaw is the aim's.
+        double eye = wolf().eyeHeight(WOLF_EYE);
+        assertEquals(0.0, aim.origin().subtract(SummonBite.eye(Vec3.ZERO, eye)).length(), 0.0, "the aim is at W's eye");
+        return SummonBite.bitten(wolf().bite().orElseThrow(), Vec3.ZERO, eye,
+                        SummonBite.yawToward(Vec3.ZERO, aim.direction()), cs, new UUID(9, 9), aimedAt, (a, b) -> true)
+                .stream().map(Combatant::id).toList();
     }
 
     /** The cow's sight heights: its feet, its eye and its top (READ, EntityTypes.<clinit>, the 26.3 server jar: the COW

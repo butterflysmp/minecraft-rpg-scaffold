@@ -36,9 +36,12 @@ import java.util.UUID;
 final class SummonBites {
 
     /**
-     * How far past the reach the body query reaches, so a body whose FEET are outside the reach but whose sight point is
-     * inside is still found. CC'S CALL: the cone cast's own pad ({@code CastExecutor.CONE_QUERY_PAD}, 4.0), which is
-     * private there. Alternative: a pad of the tallest eye height.
+     * How far past the reach the body query reaches. CC'S CALL: the cone cast's own pad ({@code CastExecutor.CONE_QUERY_PAD},
+     * 4.0), which is private there. Alternative: a pad of the tallest eye height. Since W1 (2026-12-08) the bite is judged
+     * on the level from the feet, and the query is a BOX of half-side {@code reach + 4} about the eye (its x and z are the
+     * feet's): on the level it holds every body within the reach; vertically, a body bitten has its feet at most
+     * {@code vertical} above the eye (the wolf's top) and its top at least {@code scaledEye + vertical} below it, both
+     * inside the box while {@code scaledEye + vertical <= reach + 4} (shipped: 1.088 + 1.0 against 7.0).
      */
     static final double QUERY_PAD = 4.0;
 
@@ -58,8 +61,9 @@ final class SummonBites {
         Vec3 at = new Vec3(feet.getX(), feet.getY(), feet.getZ());
         Aim aim = SummonBite.aim(SummonBite.eye(at, scaledEye), yaw);
         PaperCombatWorld world = new PaperCombatWorld(body.getWorld(), ctx);
-        List<Combatant> bitten = SummonBite.bitten(bite, aim, world.combatantsNear(aim.origin(), bite.reach() + QUERY_PAD),
-                body.getUniqueId(), aimedAt, world::lineOfSightClear);
+        List<Combatant> bitten = SummonBite.bitten(bite, at, scaledEye, yaw,
+                world.combatantsNear(aim.origin(), bite.reach() + QUERY_PAD), body.getUniqueId(), aimedAt,
+                world::lineOfSightClear);
         world.present(SummonBite.front(aim, bite), bite.visual());
         ctx.log().info(SummonTrace.bite(summon, at, ridden, yaw, bitten.size(), now));
         for (Combatant victim : bitten) {
