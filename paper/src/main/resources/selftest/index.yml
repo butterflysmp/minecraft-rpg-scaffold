@@ -262,3 +262,8 @@ gates:
 # RE1, the re-encode with ruling 2c's look as the ONE ask. One player online. Typed alone: /rpg selftest ammo-tooltip-r.
 # Its document is docs/gates/GATE-ammo-tooltip-R.md (SelfTestScenariosTest.docOf).
   - ammo-tooltip-r
+# player-quiver (2026-12-07, quiver/a-slingshot-speed to quiver/j-gate): the player's quiver, driven: a reload into his
+# quiver, two bows on one count, Expanded Quiver on the leggings, Extended Mag on one crossbow, the Chainmail reload;
+# PQ2 to PQ7. One player online. Typed alone: /rpg selftest player-quiver. ONE ask, in PQ7.
+# Its document is docs/gates/GATE-player-quiver.md (SelfTestScenariosTest.docOf).
+  - player-quiver
