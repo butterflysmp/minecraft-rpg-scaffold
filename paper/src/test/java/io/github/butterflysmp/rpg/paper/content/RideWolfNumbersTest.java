@@ -70,7 +70,8 @@ class RideWolfNumbersTest {
     @Test
     void theShippedWolfCarriesBensNumbers() {
         assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 160, 23, OptionalDouble.of(1.6),
-                        new SummonDefinition.Guard(8, 30, 72, 48, 40, 100)),
+                        new SummonDefinition.Guard(8, 30, 72, 48, 40, 100,
+                        java.util.Optional.of(new SummonDefinition.Bite(3.0, 120, "bone_whistle_bite")))),
                 wolf(), "Ben's 160, 23, B (1.6) and 2s (40); the guard's other numbers unchanged");
     }
 

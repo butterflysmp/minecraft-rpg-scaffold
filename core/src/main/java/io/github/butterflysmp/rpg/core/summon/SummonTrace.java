@@ -98,6 +98,16 @@ public final class SummonTrace {
                 b.target(), b.fired(), shots, b.start(), tick);
     }
 
+    /**
+     * ONE BITE (the seat's B6, 2026-12-08): written once per bite, BEFORE its hit lines, with the identity fields every
+     * SUMMON line carries; whether he was riding it, the aim's yaw (degrees, Minecraft's), how many bodies it bit (0 is
+     * still written), and the tick. Its hits follow as ordinary {@link #hit} lines, format unchanged.
+     */
+    public static String bite(SummonStore.Summon s, Vec3 at, boolean ridden, double yaw, int hits, long tick) {
+        return String.format(Locale.ROOT, "SUMMON bite %s ridden=%b yaw=%.2f hits=%d tick=%d", where(s, at), ridden, yaw,
+                hits, tick);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return hit(s, at, victim, authored, s.damage(), element, tick);
     }

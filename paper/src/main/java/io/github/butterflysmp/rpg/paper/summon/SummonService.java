@@ -214,7 +214,7 @@ public final class SummonService {
         // 4b: ITS ONE GOAL, keyed in our namespace (O3), added once the store owns it and it is tagged.
         // M2: the goal its KIND declares. A guard's is the wolf's SummonGoal, exactly as before.
         switch (def.kind()) {
-            case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));
+            case SummonDefinition.Guard g -> Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));
             case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body, scaledEye[0]));
             case SummonDefinition.Vanguard v -> Bukkit.getMobGoals().addGoal(body, 0,
                     new SummonVanguardGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));

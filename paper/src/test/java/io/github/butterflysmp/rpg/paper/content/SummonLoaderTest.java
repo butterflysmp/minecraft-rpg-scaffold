@@ -57,7 +57,8 @@ class SummonLoaderTest {
         // 2026-12-08: Ben's rework, "100 -> 160", "20 -> 23", "B sounds good" (scale 1.6) and "2s" (cadence 40); was
         // 100, 20, no scale and 20. The numbers' own test is RideWolfNumbersTest.
         assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 160, 23,
-                        java.util.OptionalDouble.of(1.6), new SummonDefinition.Guard(8, 30, 72, 48, 40, 100)),
+                        java.util.OptionalDouble.of(1.6), new SummonDefinition.Guard(8, 30, 72, 48, 40, 100,
+                        java.util.Optional.of(new SummonDefinition.Bite(3.0, 120, "bone_whistle_bite")))),
                 shipped.find("bone_whistle_wolf").orElseThrow(), "Ben's 160 and 23, 8 and 30, 72 (G3), B and 2s; the seat's placeholders");
         assertEquals(0, loader().loadAll(dir.resolve("absent").toFile()).size(), "a missing directory is no summons");
     }

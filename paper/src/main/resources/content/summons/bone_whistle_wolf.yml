@@ -17,3 +17,10 @@ give_up_range: 72               # BEN, 2026-11-26: "should give up if it's targe
 teleport_back: 48               # SEAT PLACEHOLDER (the old repo's)
 attack_cadence_ticks: 40        # BEN, 2026-12-08 ("2s"): the bite's one cooldown, ridden or not (was 20, SEAT PLACEHOLDER)
 damaged_window_ticks: 100       # SEAT PLACEHOLDER
+bite:                           # THE BITE (the seat's B1, 2026-12-08). Ben: "Left Click: Bite - Deals 23 damage in front of
+                                # the wolf (this should have about the same properties as a sword's sweep)", and "the bite
+                                # attack should deal 23 damage to everything that is hit". No damage key: each body bitten
+                                # takes `damage` above. No cooldown key: its clock is attack_cadence_ticks above.
+  reach: 3.0                    # SEAT PLACEHOLDER 2026-12-08: blocks, eye to sight point (the Iron Sword's reach)
+  arc_degrees: 120              # SEAT PLACEHOLDER 2026-12-08: the cone's full angle (the Iron Sword's arc)
+  visual: bone_whistle_bite     # SEAT PLACEHOLDER 2026-12-08: content/visuals/bone_whistle_bite.yml

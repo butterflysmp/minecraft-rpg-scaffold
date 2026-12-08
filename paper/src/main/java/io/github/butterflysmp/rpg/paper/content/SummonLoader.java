@@ -67,6 +67,16 @@ public final class SummonLoader {
 
     static final List<String> SENTRY_VISUALS = List.of("bolt_trail", "shot_visual");
 
+    /**
+     * A GUARD's OPTIONAL BLOCKS (the seat's brief "THE RIDEABLE BONE WHISTLE WOLF", 2026-12-08): each is a section, read only
+     * when present. They are a guard's own keys, so a sentry or a vanguard file that declares one is refused by name
+     * ({@link #foreign}). A guard with none behaves exactly as before.
+     */
+    static final List<String> GUARD_BLOCKS = List.of("bite");
+
+    /** The bite block's keys (B1), each required when the block is present: no default is invented. */
+    static final List<String> BITE_KEYS = List.of("reach", "arc_degrees", "visual");
+
     /** The keys only a guard declares: refused in a sentry file. */
     static final List<String> GUARD_ONLY = List.of("guard_radius", "trigger_radius", "give_up_range",
             "attack_cadence_ticks", "damaged_window_ticks");
@@ -91,7 +101,9 @@ public final class SummonLoader {
     /** Every key each kind declares (its numbers and its visuals), in the order the kinds are named. */
     private static final java.util.Map<String, java.util.Set<String>> OWN = new java.util.LinkedHashMap<>();
     static {
-        OWN.put("guard", java.util.Set.copyOf(REQUIRED));
+        java.util.Set<String> guard = new java.util.HashSet<>(REQUIRED);
+        guard.addAll(GUARD_BLOCKS);
+        OWN.put("guard", java.util.Set.copyOf(guard));
         java.util.Set<String> sentry = new java.util.HashSet<>(SENTRY_REQUIRED);
         sentry.addAll(SENTRY_VISUALS);
         OWN.put("sentry", java.util.Set.copyOf(sentry));
@@ -183,7 +195,7 @@ public final class SummonLoader {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
-                    s.getInt("damaged_window_ticks")));
+                    s.getInt("damaged_window_ticks"), bite(s)));
         }
         for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
             if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
@@ -203,5 +215,35 @@ public final class SummonLoader {
                 s.getDouble("range"), s.getDouble("bolt_speed"), s.getDouble("follow_radius"),
                 s.getDouble("hover_height"), s.getDouble("hover_standoff"), s.getDouble("hover_speed"),
                 s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual")));
+    }
+
+    /**
+     * B1 (2026-12-08): the guard's optional {@code bite:} section, or none. Present, it must be a section declaring every
+     * one of {@link #BITE_KEYS}: {@code reach} and {@code arc_degrees} numbers, {@code visual} a visual id. The range checks
+     * are {@link SummonDefinition.Bite}'s, so a bad number is refused with its message and the file skipped.
+     *
+     * <p>A key it does not declare is REFUSED by name, CC'S CALL: the bite has no damage and no cooldown of its own (the
+     * summon's damage, the guard's {@code attack_cadence_ticks}), and a {@code damage:} or {@code cooldown_ticks:} written
+     * here would otherwise be read as working while doing nothing. Alternative: ignore unknown keys, as the top level does
+     * not.
+     */
+    static java.util.Optional<SummonDefinition.Bite> bite(ConfigurationSection s) {
+        if (!s.contains("bite")) return java.util.Optional.empty();
+        ConfigurationSection b = s.getConfigurationSection("bite");
+        if (b == null) throw new IllegalArgumentException("'bite' must be a section of " + BITE_KEYS);
+        for (String key : b.getKeys(false)) {
+            if (!BITE_KEYS.contains(key)) {
+                throw new IllegalArgumentException("'bite." + key + "' is not a bite key; the bite declares only "
+                        + BITE_KEYS + " (its damage is the summon's, its cooldown attack_cadence_ticks)");
+            }
+        }
+        for (String key : List.of("reach", "arc_degrees")) {
+            if (!b.isInt(key) && !b.isDouble(key)) {
+                throw new IllegalArgumentException("'bite." + key + "' is missing or not a number; it has no default");
+            }
+        }
+        if (!b.isString("visual")) throw new IllegalArgumentException("'bite.visual' is missing; it names a visual");
+        return java.util.Optional.of(new SummonDefinition.Bite(b.getDouble("reach"), b.getDouble("arc_degrees"),
+                b.getString("visual")));
     }
 }
