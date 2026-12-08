@@ -1441,7 +1441,7 @@ public final class RpgCommand {
             player.sendMessage(Component.text("Hold a quiver weapon.", NamedTextColor.RED));
             return 0;
         }
-        // Q12 (the seat, 2026-12-07; its "/rpg store <n>" is this command): WITH A BOW HELD, HIS COUNT, set as a write sets it,
+        // Q12 (the seat, 2026-12-07; /rpg rounds <count>): WITH A BOW HELD, HIS COUNT, set as a write sets it,
         // so clamped to his capacity. A weapon with its own magazine is unchanged below.
         if (weapon.get().roundStore().players()) {
             java.util.UUID id = player.getUniqueId();

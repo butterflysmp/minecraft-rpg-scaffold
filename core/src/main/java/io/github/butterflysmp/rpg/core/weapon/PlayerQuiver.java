@@ -21,7 +21,7 @@ import java.util.OptionalLong;
  * <h2>THE CLAMP (Q9; SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN)</h2>
  *
  * <p>A capacity that falls below the count (he takes off the leggings) clamps the count <b>at the next WRITE</b>: a
- * spend, a reload completing, {@code /rpg store}. Never at a read, and never in the reconcile loop: until he next writes
+ * spend, a reload completing, {@code /rpg rounds}. Never at a read, and never in the reconcile loop: until he next writes
  * it, the count he had is the count he has. A JOIN reads the saved count UNCLAMPED ({@link #of}), and
  * {@link #settleInFull} does not clamp either: its pending arrows were at most what the capacity lacked when the reload
  * began.
@@ -128,7 +128,7 @@ public final class PlayerQuiver {
         return new PlayerQuiver(Quiver.clamp(Quiver.spend(count, rounds), capacity), startedAt, completesAt, pending);
     }
 
-    /** {@code /rpg store <n>} with a bow (Q12): a WRITE, clamped to {@code [0, capacity]}. A running reload is kept. */
+    /** {@code /rpg rounds <count>} with a bow (Q12): a WRITE, clamped to {@code [0, capacity]}. A running reload is kept. */
     public PlayerQuiver set(int arrows, int capacity) {
         return new PlayerQuiver(Quiver.clamp(arrows, capacity), startedAt, completesAt, pending);
     }
