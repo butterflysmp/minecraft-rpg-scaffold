@@ -17,6 +17,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A SUMMON'S BITE, EXECUTED (the seat's B3, B6 and B7, 2026-12-08): the ONE place a bite lands, called by the goal on its
@@ -43,9 +44,13 @@ final class SummonBites {
 
     private SummonBites() {}
 
-    /** One bite along {@code yaw}. Returns how many bodies it bit. The caller has judged the clock ready. */
+    /**
+     * One bite along {@code yaw}. Returns how many bodies it bit. The caller has judged the clock ready. {@code aimedAt} is
+     * the body it was aimed at (the goal's held target), or {@code null} for none (the saddle): A1, a passive body is
+     * bitten only when it is that one ({@link SummonBite#bitten}).
+     */
     static int bite(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Bite bite, Mob body, double scaledEye,
-                    double yaw, boolean ridden, long now) {
+                    double yaw, UUID aimedAt, boolean ridden, long now) {
         ctx.summons().bit(body.getUniqueId(), now);
         body.setRotation((float) yaw, 0f);
         body.swingMainHand();   // the visual; the damage is ours, below
@@ -54,7 +59,7 @@ final class SummonBites {
         Aim aim = SummonBite.aim(SummonBite.eye(at, scaledEye), yaw);
         PaperCombatWorld world = new PaperCombatWorld(body.getWorld(), ctx);
         List<Combatant> bitten = SummonBite.bitten(bite, aim, world.combatantsNear(aim.origin(), bite.reach() + QUERY_PAD),
-                body.getUniqueId(), world::lineOfSightClear);
+                body.getUniqueId(), aimedAt, world::lineOfSightClear);
         world.present(SummonBite.front(aim, bite), bite.visual());
         ctx.log().info(SummonTrace.bite(summon, at, ridden, yaw, bitten.size(), now));
         for (Combatant victim : bitten) {

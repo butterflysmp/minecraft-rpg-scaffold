@@ -51,7 +51,7 @@ class SummonBiteWiringTest {
         List<String> g = lines("summon", "SummonGoal.java");
         int act = at(g, "switch (SummonBite.goalAct(def, distance, REACH, now, lastAttackTick, biteRemaining)) {");
         int bite = at(g, "case BITE -> SummonBites.bite(ctx, summon, def.bite().orElseThrow(), body, scaledEye,");
-        at(g, "SummonBite.yawToward(vec(body), vec(victim)), false, now);");
+        at(g, "SummonBite.yawToward(vec(body), vec(victim)), victim.getUniqueId(), false, now);");   // A1: aimed at its target
         int hit = at(g, "case HIT -> {");
         assertTrue(act < bite && bite < hit, "the bite is a case of the verdict");
         at(g, "long biteRemaining = ctx.summons().biteRemaining(body.getUniqueId(), now, def.attackCadenceTicks());");
@@ -62,7 +62,8 @@ class SummonBiteWiringTest {
         List<String> b = lines("summon", "SummonBites.java");
         int clock = at(b, "ctx.summons().bit(body.getUniqueId(), now);");
         int who = at(b, "List<Combatant> bitten = SummonBite.bitten(bite, aim, world.combatantsNear(aim.origin(), bite.reach() + QUERY_PAD),");
-        at(b, "body.getUniqueId(), world::lineOfSightClear);");
+        at(b, "body.getUniqueId(), aimedAt, world::lineOfSightClear);");   // A1: the caller's aimed id, passed through
+        at(b, "double yaw, UUID aimedAt, boolean ridden, long now) {");
         int visual = at(b, "world.present(SummonBite.front(aim, bite), bite.visual());");
         int line = at(b, "ctx.log().info(SummonTrace.bite(summon, at, ridden, yaw, bitten.size(), now));");
         int loop = at(b, "for (Combatant victim : bitten) {");

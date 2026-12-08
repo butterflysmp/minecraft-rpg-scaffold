@@ -44,7 +44,7 @@ class SummonBiteTest {
     void everyMobInsideTheConeIsBitten_nearestFirst() {
         Combatant near = body(1, Side.MOB, 1.5, 0.4);
         Combatant far = body(2, Side.MOB, 2.0, -0.5);
-        assertEquals(List.of(near.id(), far.id()), ids(SummonBite.bitten(BITE, EAST, List.of(far, near), WOLF, CLEAR)),
+        assertEquals(List.of(near.id(), far.id()), ids(SummonBite.bitten(BITE, EAST, List.of(far, near), WOLF, null, CLEAR)),
                 "both, the nearer first: Ben's 'everything that is hit'");
     }
 
@@ -55,7 +55,7 @@ class SummonBiteTest {
         Combatant beyond = body(3, Side.MOB, 3.5, 0.0);   // its sight point is 3.56 from the eye
         Combatant aside = body(4, Side.MOB, 0.5, 2.5);    // 79 degrees off the facing; the arc reaches 60
         assertEquals(List.of(inside.id()),
-                ids(SummonBite.bitten(BITE, EAST, List.of(inside, behind, beyond, aside), WOLF, CLEAR)));
+                ids(SummonBite.bitten(BITE, EAST, List.of(inside, behind, beyond, aside), WOLF, null, CLEAR)));
     }
 
     @Test
@@ -65,11 +65,39 @@ class SummonBiteTest {
         Combatant other = body(3, Side.SUMMON, 1.8, -0.3);
         Combatant self = new Combatant(new CombatantSnapshot(WOLF, new Vec3(0.5, 0, 0), 1.088, true, Side.MOB, 4, 0, 0, 0, 1,
                 0, 0, false), null);
-        assertEquals(List.of(mob.id()), ids(SummonBite.bitten(BITE, EAST, List.of(mob, him, other, self), WOLF, CLEAR)),
+        assertEquals(List.of(mob.id()), ids(SummonBite.bitten(BITE, EAST, List.of(mob, him, other, self), WOLF, null, CLEAR)),
                 "the SUMMON row of the one table, and its own id");
         BiPredicate<Vec3, Vec3> walled = (from, to) -> !to.equals(mob.state().sightPoint());
-        assertEquals(List.of(), ids(SummonBite.bitten(BITE, EAST, List.of(mob), WOLF, walled)), "a block in the way");
-        assertEquals(List.of(mob.id()), ids(SummonBite.bitten(BITE, EAST, List.of(mob), WOLF, CLEAR)), "control");
+        assertEquals(List.of(), ids(SummonBite.bitten(BITE, EAST, List.of(mob), WOLF, null, walled)), "a block in the way");
+        assertEquals(List.of(mob.id()), ids(SummonBite.bitten(BITE, EAST, List.of(mob), WOLF, null, CLEAR)), "control");
+    }
+
+    /** A passive body: a cow or a villager (CombatSides.passive), the snapshot's {@code passive} flag set. */
+    private static Combatant passive(long id, double x, double z) {
+        return new Combatant(new CombatantSnapshot(new UUID(1, id), new Vec3(x, 0, z), 1.3, true, Side.MOB, 4, 0, 0, 0, 1, 0,
+                0, true), null);
+    }
+
+    /**
+     * A1 (the seat's amendment 1, 2026-12-08), the area arm (U1, Ben's "5. Yes"): a passive body in the cone is spared,
+     * unless the bite was aimed at it; a non-passive body beside it is bitten either way.
+     */
+    @Test
+    void aPassiveBodyInTheConeIsSpared_unlessTheBiteWasAimedAtIt() {
+        Combatant cow = passive(1, 1.5, 0.4);
+        Combatant zombie = body(2, Side.MOB, 2.0, -0.5);
+        assertEquals(List.of(zombie.id()), ids(SummonBite.bitten(BITE, EAST, List.of(cow, zombie), WOLF, null, CLEAR)),
+                "aimed at nothing (the saddle): the cow is spared, the zombie bitten");
+        assertEquals(List.of(zombie.id()),
+                ids(SummonBite.bitten(BITE, EAST, List.of(cow, zombie), WOLF, zombie.id(), CLEAR)),
+                "aimed at the zombie: the cow is still spared");
+        assertEquals(List.of(cow.id(), zombie.id()),
+                ids(SummonBite.bitten(BITE, EAST, List.of(cow, zombie), WOLF, cow.id(), CLEAR)),
+                "aimed at the cow (his Sic on it): the cow is bitten, and the zombie beside it too");
+        Combatant notPassive = body(1, Side.MOB, 1.5, 0.4);
+        assertEquals(List.of(notPassive.id(), zombie.id()),
+                ids(SummonBite.bitten(BITE, EAST, List.of(notPassive, zombie), WOLF, null, CLEAR)),
+                "control: the same place, not passive, is bitten");
     }
 
     @Test

@@ -25,9 +25,16 @@ import java.util.function.BiPredicate;
  * a sword in his hand and him on the ground (READ, {@code Player.isSweepAttack}; the account, G2).
  *
  * <p><b>WHO</b>: every candidate in the cone that the SUMMON row of the one table harms
- * ({@link MobHostility#summonHarms}: a MOB-side body, never a player, its owner or a summon; no new rule), with a clear
+ * ({@link MobHostility#summonHarms}: a MOB-side body, never a player, its owner or a summon; and A1 below), with a clear
  * block-only line of sight from the eye to its sight point (the cone cast's own world call, passed in). The wolf's own
  * body is left out by id. Nearest first, as the cone orders them.
+ *
+ * <p><b>A PASSIVE BODY IS SPARED UNLESS THE BITE WAS AIMED AT IT</b> (the seat's amendment 1, A1, 2026-12-08). The bite is
+ * an AREA hit, so it keeps the rule {@link MobHostility#harms} records for the area arm: "THE AREA ARM, PLAYER -> MOB (the
+ * seat's U1, 2026-11-29; Ben: "5. Yes", area abilities spare passive animals and villagers)", and "an AIMED path still
+ * lands on it". {@link MobHostility#summonHarms} ignores {@code passive} (the SUMMON row has no area arm), so the skip is
+ * here, not in the table: no caller of the table changes. The one body the bite was aimed at (the goal's held target, a
+ * mob he set it on with Sic) is bitten as the single hit landed on it before this stack.
  *
  * <p><b>THE YAW</b> is Minecraft's: 0 faces +z, -90 faces +x, 90 faces -x. The facing is {@code (-sin, 0, cos)} and the
  * right {@code (-cos, 0, -sin)}, the convention {@code Aim}'s javadoc names ({@code DashAim}'s), so the aim carries a real
@@ -91,15 +98,18 @@ public final class SummonBite {
      * Every body the bite reaches, nearest first.
      *
      * @param bodyId     the wolf's own id, never bitten
+     * @param aimedAt    the body the bite was aimed at (the goal's held target), or {@code null} when none (the saddle's
+     *                   bite): a passive body is bitten only when it is this one (A1)
      * @param sightClear the world's block-only line of sight, from the eye to a body's sight point
      */
     public static List<Combatant> bitten(SummonDefinition.Bite bite, Aim aim, Collection<Combatant> candidates,
-                                         UUID bodyId, BiPredicate<Vec3, Vec3> sightClear) {
+                                         UUID bodyId, UUID aimedAt, BiPredicate<Vec3, Vec3> sightClear) {
         List<Combatant> out = new ArrayList<>();
         for (ConeShell.Reached r : ConeShell.reached(aim, bite.arcDegrees(), Double.NEGATIVE_INFINITY, bite.reach(),
                 candidates, bodyId, Set.of())) {
             Combatant c = r.combatant();
             if (!MobHostility.summonHarms(c.state().side(), c.state().passive())) continue;
+            if (c.state().passive() && !c.id().equals(aimedAt)) continue;   // A1: the area arm (U1); aimed, it lands
             if (!sightClear.test(aim.origin(), c.state().sightPoint())) continue;
             out.add(c);
         }

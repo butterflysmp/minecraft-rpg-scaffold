@@ -127,9 +127,10 @@ public final class SummonGoal implements Goal<Mob> {
             double distance = body.getLocation().distance(victim.getLocation());
             long biteRemaining = ctx.summons().biteRemaining(body.getUniqueId(), now, def.attackCadenceTicks());
             switch (SummonBite.goalAct(def, distance, REACH, now, lastAttackTick, biteRemaining)) {
-                // B4: a guard with a bite bites along the level line to its target, instead of the single hit
+                // B4: a guard with a bite bites along the level line to its target, instead of the single hit;
+                // A1: aimed at it, so it is bitten even when passive (his Sic on a cow), as the single hit landed
                 case BITE -> SummonBites.bite(ctx, summon, def.bite().orElseThrow(), body, scaledEye,
-                        SummonBite.yawToward(vec(body), vec(victim)), false, now);
+                        SummonBite.yawToward(vec(body), vec(victim)), victim.getUniqueId(), false, now);
                 case HIT -> {
                     lastAttackTick = now;
                     body.swingMainHand();   // the visual; the damage is ours, below
