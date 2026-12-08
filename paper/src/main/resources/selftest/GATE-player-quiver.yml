@@ -1,0 +1,186 @@
+# GATE-player-quiver (2026-12-07, the player's quiver stack, quiver/a-slingshot-speed to quiver/j-gate). NOT RUN.
+# Predictions: docs/gates/GATE-player-quiver.md (SelfTestScenariosTest.docOf pairs this name with it). Every number a row
+# binds is EXECUTED in GatePlayerQuiverNumbersTest. Every row reads the RELOAD and QUIVER lines, written under the trace
+# only (the setup's trace: on). PQ1 (his join) and the stop are read by the booter, not here. No real-hands row, no row
+# wounds Ben: the one mob is a NoAI zombie that is shot at, never one that attacks. ONE ask, the last step of PQ7.
+# Each row sets his count itself (rpg rounds), so no row reads a count another row left.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# PQ2 (Q7, ruling 3): the Bow, his quiver set to 0 of 24, 16 plain arrows: the reload asks for 24, takes all 16 at its
+# start, and his quiver reads 16 at maturity, 60 ticks later.
+PQ2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 0"
+  - wait: 2
+  - cmd: "give @s minecraft:arrow 16"
+  - wait: 2
+  - probe_items: arrow
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 2
+  - probe_items: arrow
+  - wait: 70
+  - probe_held: ""
+
+# PQ3 (Q2, Q9): two bows, ONE count. Set to 10 holding the Bow; a full-draw Short Bow shot spends one (9); a full-draw Bow
+# shot spends one more (8). The zombie is the arrows' stop, NoAI.
+PQ3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bow"
+  - cmd: "rpg give short_bow"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 10"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Tags:["t","selftest"],attributes:[{id:"minecraft:max_health",base:300.0}],Health:300.0f}'
+  - wait: 10
+  - hold: short_bow
+  - wait: 2
+  - aim: t
+  - wait: 1
+  - release: 12
+  - wait: 20
+  - hold: bow
+  - wait: 2
+  - aim: t
+  - wait: 1
+  - release: 20
+  - wait: 10
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+
+# PQ4 (E1, E2): Iron Leggings with Expanded Quiver I, worn: his capacity 30 (a set of 99 clamps to it, holding the Bow);
+# the Boltor's magazine, read the same way, is its own 8.
+PQ4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "rpg give iron_leggings"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 expanded_quiver"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - probe_armor: ""
+  - cmd: "rpg give bow"
+  - cmd: "rpg give boltor"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 99"
+  - wait: 2
+  - hold: boltor
+  - wait: 2
+  - cmd: "rpg rounds 99"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+
+# PQ5 (M2): Extended Mag III on ONE Boltor: a set of 99 reads 14 of 14; the Crossbow beside it, unenchanted: 5 of 5.
+PQ5:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give boltor"
+  - cmd: "rpg give crossbow"
+  - wait: 2
+  - hold: boltor
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 extended_mag"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg rounds 99"
+  - wait: 2
+  - hold: crossbow
+  - wait: 2
+  - cmd: "rpg rounds 99"
+  - wait: 2
+
+# PQ6 (C1): the full Chainmail set, worn, on the Bow: his quiver at 0 of 24, 24 plain arrows: the reload's line reads
+# authored=60 resolved=30, and his quiver reads 24 at maturity.
+PQ6:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give chainmail_helmet"
+  - wait: 2
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - cmd: "rpg give chainmail_chestplate"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - cmd: "rpg give chainmail_leggings"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - cmd: "rpg give chainmail_boots"
+  - wait: 2
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - probe_armor: ""
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 0"
+  - wait: 2
+  - cmd: "give @s minecraft:arrow 24"
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 40
+  - probe_held: ""
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+
+# PQ7 (Q10, the stop): his count set to 11 of 24, holding the Bow; then THE ONE ASK, about the stats bar's arrow field.
+# The count he is left with is the one his stop saves (the gate's after-stop clauses).
+PQ7:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - wait: 10
+  - cmd: "rpg rounds 11"
+  - wait: 20
+  - probe_items: arrow
+  - ask: "1 1200 Above your hotbar, does the bar read 11/24 while you hold the Bow?"

@@ -90,6 +90,21 @@ class BootCountLinesTest {
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 
+    /**
+     * GATE-player-quiver R0e (2026-12-07): the two other lines this stack moves, MEASURED. The Catalogue line, built as
+     * {@code RpgPlugin} builds it (the five kinds, then {@code CatalogueListing.of}); and the Loaded line's enchant count,
+     * through the shipped-enchants load the content tests use.
+     */
+    @Test
+    void theCatalogueLineAndTheEnchantCountAreMeasured() {
+        List<GearDefinition> gear = CatalogueShippedContent.gear();
+        assertEquals("Catalogue: 98 entries listed of 104 gear definitions",   // 2026-12-07: - dev_long_bow (a dev item, never listed): 105 -> 104
+                "Catalogue: " + io.github.butterflysmp.rpg.core.catalogue.CatalogueListing.of(gear).size()
+                        + " entries listed of " + gear.size() + " gear definitions");
+        assertEquals(40, ManaNecklaceContentTest.shippedEnchants().all().size(),
+                "the Loaded line's enchants: 40 (2026-12-07: + extended_mag; ls content/enchants/*.yml | wc -l = 40)");
+    }
+
     @Test
     void convertOnArrivalIsMeasured() {
         // 2026-12-02 (RULING P): every upgrade's RESULT claims arrival, so the four netherite tools and the four netherite
