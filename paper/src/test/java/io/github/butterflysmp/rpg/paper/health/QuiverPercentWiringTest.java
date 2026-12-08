@@ -38,23 +38,32 @@ class QuiverPercentWiringTest {
         assertTrue(additive > 0 && percent > additive, "beside the additive term, in the same pass");
     }
 
+    /**
+     * SINCE THE SEAT'S E3 (2026-12-07): the player's percent stat reaches exactly ONE resolver, HIS quiver's. No paper code
+     * calls {@code QuiverSize.resolve} any more: a bow's capacity is {@code PlayerQuiver.capacity(flat, percent)}, bound in
+     * {@code AdapterContext} to both of his stats, and a crossbow's is {@code QuiverSize.magazine}, which reads neither.
+     * Until then this row read "every main caller of resolve passes the percent", over three callers.
+     */
     @Test
-    void everyMainCallerOfResolvePassesThePercent() throws IOException {
-        List<String> calls = new java.util.ArrayList<>();
+    void thePercentStatReachesHisQuiverAndNoMagazine() throws IOException {
+        List<String> resolveCalls = new java.util.ArrayList<>();
+        List<String> percentReaders = new java.util.ArrayList<>();
+        int scanned = 0;
         try (Stream<Path> files = Files.walk(MAIN)) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                List<String> lines = Files.readAllLines(f, StandardCharsets.UTF_8);
-                for (int i = 0; i < lines.size(); i++) {
-                    String l = lines.get(i);
-                    if (l.trim().startsWith("*") || l.trim().startsWith("//") || !l.contains("QuiverSize.resolve(")) continue;
-                    // The call and its next two lines: every caller spans at most three.
-                    String call = String.join(" ", lines.subList(i, Math.min(lines.size(), i + 3)));
-                    calls.add(f.getFileName() + ": " + (call.contains("quiverSizePercentValue(") ? "percent" : "NO PERCENT"));
+                scanned++;
+                for (String l : code(MAIN.relativize(f))) {
+                    if (l.contains("QuiverSize.resolve(")) resolveCalls.add(f.getFileName().toString());
+                    if (l.contains("quiverSizePercentValue(")) percentReaders.add(f.getFileName() + ": " + l.trim());
                 }
             }
         }
-        assertEquals(3, calls.size(), "the control: the three callers are found " + calls);
-        assertTrue(calls.stream().allMatch(c -> c.endsWith("percent") && !c.endsWith("NO PERCENT")), calls.toString());
-        // Mutation: drop the percent argument in QuiverItems.resolveCapacity -> "NO PERCENT" -> reddens.
+        assertTrue(scanned > 100, "the control: the source was walked (" + scanned + ")");
+        assertEquals(List.of(), resolveCalls, "no paper code resolves a capacity inline");
+        assertEquals(2, percentReaders.size(), percentReaders.toString());
+        assertTrue(percentReaders.get(0).startsWith("AdapterContext.java: id -> stats.quiverSizePercentValue(id)")
+                || percentReaders.get(1).startsWith("AdapterContext.java: id -> stats.quiverSizePercentValue(id)"),
+                "bound to his quiver: " + percentReaders);
+        assertTrue(percentReaders.stream().anyMatch(r -> r.startsWith("RpgCommand.java:")), "the boost message's bow branch");
     }
 }

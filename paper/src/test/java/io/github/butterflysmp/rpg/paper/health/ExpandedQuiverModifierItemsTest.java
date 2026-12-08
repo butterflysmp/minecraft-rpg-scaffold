@@ -166,4 +166,19 @@ class ExpandedQuiverModifierItemsTest {
                 "and the player's total bonus DROPPED by holding a second source, which is the "
                         + "shape of the defect: gear that removes gear");
     }
+
+    /**
+     * E2 (the seat, 2026-12-07): THE ONE SLOT READ IS THE LEGGINGS, and the scanner reads it through {@code SLOT} and no
+     * literal slot: the main hand it read until then appears nowhere in its code.
+     */
+    @Test
+    void itReadsTheLeggingsAndNothingElse() throws java.io.IOException {
+        assertEquals(org.bukkit.inventory.EquipmentSlot.LEGS, ExpandedQuiverModifierItems.SLOT);
+        String code = java.nio.file.Files.readString(java.nio.file.Path.of("src", "main", "java", "io", "github",
+                "butterflysmp", "rpg", "paper", "health", "ExpandedQuiverModifierItems.java"))
+                .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+        assertEquals(2, code.split("getItem\\(SLOT\\)", -1).length - 1, "the broken check and the read");
+        assertFalse(code.contains("EquipmentSlot.HAND"), "the main hand is read nowhere");
+        assertTrue(code.contains("EquipmentSlot.LEGS"), "the control: the slot constant was found");
+    }
 }

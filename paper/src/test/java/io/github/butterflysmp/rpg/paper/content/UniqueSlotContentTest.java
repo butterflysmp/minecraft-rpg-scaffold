@@ -43,19 +43,19 @@ class UniqueSlotContentTest {
             "blast_fungus=attunement,unbreaking",   // 2026-11-26: + blast_fungus, a nature mage weapon (attunement, unbreaking)
             "blaze_kings_staff=attunement,unbreaking",
             "blaze_lantern=unbreaking",   // 2026-12-01: NEW gear, not a change; a summoner weapon's pool, as the whistle's
-            "boltor=deft_hands,expanded_quiver,power,unbreaking",
+            "boltor=deft_hands,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now
             "bone_club=sharpness,unbreaking",   // 2026-11-26: NEW gear, not a change; a melee weapon's pool, as the bottle's (M10)
             "bone_whistle=unbreaking",   // 2026-11-25 (PR 5): a summoner weapon's pool is the universal one
             "bow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "brawlers_gauntlet=",
-            "breacher=deft_hands,expanded_quiver,power,unbreaking",
+            "breacher=deft_hands,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now
             "broken_bottle=sharpness,unbreaking",   // 2026-11-25: NEW gear, not a change; a melee weapon's pool (K10)
             "chainmail_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_axe=unbreaking", "copper_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_hoe=unbreaking", "copper_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "copper_pickaxe=unbreaking", "copper_shovel=unbreaking", "copper_sword=sharpness,unbreaking",
-            "crossbow=deft_hands,expanded_quiver,power,unbreaking",   // 2026-12-05: the Ranger rework, PR F, a magazine and a reload
+            "crossbow=deft_hands,power,unbreaking",   // 2026-12-05: the Ranger rework, PR F, a magazine and a reload   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now
             "crystal_shard_staff=attunement,unbreaking",
             "cursed_emerald=attunement,unbreaking",
             "diamond_axe=unbreaking", "diamond_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -63,7 +63,7 @@ class UniqueSlotContentTest {
             "diamond_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_hoe=unbreaking", "diamond_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_pickaxe=unbreaking", "diamond_shovel=unbreaking", "diamond_sword=sharpness,unbreaking",
-            "dragons_breath=deft_hands,expanded_quiver,power,unbreaking",
+            "dragons_breath=deft_hands,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now
             "dragons_plume=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "fletchers_quiver=",
             "flint_staff=attunement,unbreaking",
@@ -89,7 +89,7 @@ class UniqueSlotContentTest {
             "leather_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "leather_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "living_lantern=attunement,unbreaking",
-            "locust=deft_hands,expanded_quiver,power,unbreaking",
+            "locust=deft_hands,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now
             "mending_charm=",
             "mini_golem_seeds=unbreaking",   // 2026-12-01: a summoner weapon's pool is the universal one (as the whistle's)
             "netherite_axe=unbreaking", "netherite_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",

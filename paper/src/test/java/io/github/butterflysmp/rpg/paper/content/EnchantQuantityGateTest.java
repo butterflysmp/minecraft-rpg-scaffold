@@ -31,12 +31,11 @@ class EnchantQuantityGateTest {
     private static final Map<String, String> CHANGED = Map.of(
             // 2026-11-29 (the seat's R6): the Revenant Repeater, no quiver and no reload, loses the same two.
             // 2026-12-05 (the Ranger rework, PR F): the Crossbow LEAVES this map: it has a magazine and a reload now.
-            "revenant_repeater", "deft_hands,expanded_quiver",   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same two
-            "slingshot", "deft_hands,expanded_quiver",
-            // 2026-12-07 (the seat's Q2): a bow's arrows are the PLAYER'S quiver, so no bow has a quiver ON ITS ITEM, and the
-            // four bows lose expanded_quiver (gated on that). Its new home is the leggings (E1, PR 6). They keep deft_hands: they reload.
-            "bow", "expanded_quiver", "dragons_plume", "expanded_quiver", "short_bow", "expanded_quiver",
-            "withered_shortbow", "expanded_quiver");
+            "revenant_repeater", "deft_hands",   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same one
+            "slingshot", "deft_hands");
+            // 2026-12-07 (the seat's E1): expanded_quiver is class armor, so no weapon's class-alone pool holds it either,
+            // and the before/after of this row cannot see it. The four bows (Q2) and these two lost it, and it left the map
+            // entirely: ExpandedQuiverContentInvariantTest.noWeaponRollsExpandedQuiver pins that no weapon rolls it.
 
     /** Before (class alone) against after (the weapon's quantities), for EVERY shipped weapon. */
     @Test
@@ -67,8 +66,8 @@ class EnchantQuantityGateTest {
         roll.enchants().all().forEach(e -> {
             if (e.requires() != EnchantRoll.Requires.NONE) declared.put(e.id(), e.requires());
         });
-        assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "expanded_quiver", EnchantRoll.Requires.QUIVER),
-                declared);
+        // 2026-12-07 (E1): expanded_quiver declares none on leggings; requires: quiver has no shipped user until Extended Mag.
+        assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD), declared);
     }
 
     /**
@@ -80,8 +79,10 @@ class EnchantQuantityGateTest {
         RollPools roll = RollPools.load();
         assertTrue(roll.roster().contains(new EnchantRoll.Rollable("deft_hands",
                 io.github.butterflysmp.rpg.core.weapon.GearClass.RANGER, EnchantRoll.Requires.RELOAD)), roll.roster().toString());
-        assertTrue(roll.roster().contains(new EnchantRoll.Rollable("expanded_quiver",
-                io.github.butterflysmp.rpg.core.weapon.GearClass.RANGER, EnchantRoll.Requires.QUIVER)), roll.roster().toString());
+        // 2026-12-07 (E1): expanded_quiver is a leggings enchant, class armor, no requirement, on the legs slot-0 pool.
+        assertTrue(roll.roster().stream().anyMatch(r -> r.enchantId().equals("expanded_quiver")
+                && r.gearClass() == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR
+                && r.requires() == EnchantRoll.Requires.NONE && "armor_slot:legs".equals(r.weapon())), roll.roster().toString());
         assertEquals(new EnchantRoll.Has(true, true, true),
                 io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("boltor").orElseThrow()));
         assertEquals(new EnchantRoll.Has(false, false, true),   // ruling K: a sword has a wielder's hit

@@ -261,7 +261,9 @@ public final class EnchantEffectLine {
                 // SINGULAR AT ONE. "+1 Arrows" is the kind of thing nobody notices in review and
                 // every player notices immediately.
                 int arrows = (int) EnchantCurve.valueAt(definition.valueByLevel(), level);
-                yield storeRoundsLine(arrows, storeType);
+                // E2 (the seat, 2026-12-07): HIS quiver, always: "+6 Quiver Arrows", whatever store a held weapon has (a
+                // crossbow's magazine reads no player quiver stat, QuiverSize.magazine).
+                yield storeRoundsLine(arrows, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW);
             }
             case RELOAD_TIME -> {
                 if (definition.gearClass() != heldClass) {

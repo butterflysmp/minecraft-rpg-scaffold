@@ -110,7 +110,8 @@ class ChronosTest {
                 assertEquals(List.of("chronos"), zero, a.id());
                 chests++;
             } else {
-                assertEquals(List.of(), zero, a.id() + ": the control");
+                // 2026-12-07 (the seat's E1): leggings hold expanded_quiver; no other piece holds chronos.
+                assertEquals(a.slot() == ArmorSlot.LEGS ? List.of("expanded_quiver") : List.of(), zero, a.id() + ": the control");
                 others++;
             }
             assertFalse(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()

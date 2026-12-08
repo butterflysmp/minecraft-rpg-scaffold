@@ -185,6 +185,34 @@ class PlayerQuiverWiringTest {
                 && rounds.indexOf("q -> q.set(count, capacity)") < rounds.indexOf("QuiverItems.setLoaded("), rounds);
     }
 
+    /**
+     * E3 (the seat, 2026-12-07): A CROSSBOW'S MAGAZINE READS NO PLAYER QUIVER STAT. The two quiver stats are read in
+     * exactly two files: AdapterContext, which binds them to HIS quiver (PlayerQuivers), and /rpg's boost message, on its
+     * bow branch. Every crossbow capacity site resolves through QuiverSize.magazine instead.
+     */
+    @Test
+    void onlyHisQuiverReadsTheQuiverStats() throws IOException {
+        TreeSet<String> readers = new TreeSet<>();
+        try (var walk = Files.walk(MAIN)) {
+            for (Path f : walk.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String c = Files.readString(f, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+                if (c.contains("quiverSizeBonusValue(") || c.contains("quiverSizePercentValue(")) {
+                    readers.add(f.getFileName().toString());
+                }
+            }
+        }
+        assertEquals(new TreeSet<>(List.of("AdapterContext.java", "RpgCommand.java")), readers);
+        String boost = body(code("command/RpgCommand.java"), "private static int quiverSizeBoost(");
+        int bow = boost.indexOf("weapon.roundStore().players()");
+        int stat = boost.indexOf("quiverSizeBonusValue(");
+        int crossbow = boost.indexOf("QuiverSize.magazine(");
+        assertTrue(bow >= 0 && stat > bow && crossbow > stat, "the stat is read on the bow branch only");
+        for (String site : List.of("weapon/QuiverItems.java", "hud/StatsSheetProjection.java")) {
+            assertTrue(code(site).contains("QuiverSize.magazine(weapon.quiverSize(), QuiverSize.NO_PERCENT)"), site);
+        }
+    }
+
     private static List<String> plain(List<Component> lore) {
         List<String> out = new ArrayList<>();
         for (Component c : lore) out.add(PlainTextComponentSerializer.plainText().serialize(c));

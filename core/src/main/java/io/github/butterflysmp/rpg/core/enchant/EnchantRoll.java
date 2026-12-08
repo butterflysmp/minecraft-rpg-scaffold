@@ -188,7 +188,7 @@ public final class EnchantRoll {
         NONE,
         /** A reload: {@code reload_ticks} above 0 ({@code deft_hands}). */
         RELOAD,
-        /** A quiver: {@code quiver_size} above 0 ({@code expanded_quiver}). */
+        /** A quiver ON THE ITEM: {@code quiver_size} above 0 (expanded_quiver until 2026-12-07; no shipped user since, E1). */
         QUIVER,
         /**
          * RULING K (the seat's addendum 1 to the Mini Golem Seeds brief, 2026-12-01; Ben, addendum 2: <i>"That's fine for
