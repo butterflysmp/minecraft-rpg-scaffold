@@ -263,6 +263,7 @@ final class ScenarioLint {
     /** X6 (b): a step that reads his look: a press, the stone's Q ({@code drop}), or a look-reading command. */
     static boolean readsLook(Scenario.Step step) {
         return presses(step.verb()) || step.verb() == Scenario.Verb.DROP
+                || step.verb() == Scenario.Verb.RIDE_INPUT   // PR 5 (D2): the ride steers and leaps along his yaw
                 || (step.verb() == Scenario.Verb.CMD && LOOK_COMMAND.matcher(step.arg().trim()).find());
     }
 
@@ -417,6 +418,7 @@ final class ScenarioLint {
     /** X1: does this step read a summon: a {@code probe_summon}, or a command whose selector names a summon's entity. */
     static boolean usesSummon(Scenario.Verb v, String a) {
         if (v == Scenario.Verb.PROBE_SUMMON) return true;
+        if (v == Scenario.Verb.MOUNT || v == Scenario.Verb.PROBE_RIDE) return true;   // PR 5 (D2): each reads his summon
         return v == Scenario.Verb.CMD && SUMMON_SELECTORS.stream().anyMatch(a::contains);
     }
 

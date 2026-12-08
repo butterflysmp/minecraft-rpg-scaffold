@@ -205,6 +205,10 @@ final class SelfTestDrivers {
             case DIFFICULTY -> difficulty(p, a);
             case PROBE_TARGET -> probeTarget(p, a);
             case PROBE_SUMMON -> probeSummon(p, a);
+            case MOUNT -> mount(p, a);   // the rideable wolf, PR 5 (D1)
+            case RIDE_INPUT -> rideInput(p, a);
+            case SNEAK -> sneak(p, a);
+            case PROBE_RIDE -> probeRide(p, a);
             case MOB_TARGET -> mobTarget(p, a);
             case RETURN -> returnToStart(p);
             // Through the fuser's one detonation path (the void implosion's Part C): the prime it raises is marked as
@@ -745,6 +749,60 @@ final class SelfTestDrivers {
                     + " scale=" + scaleOf(body));
         }
         if (n == 0) run.log("SUMMONPROBE none owner=" + p.getUniqueId() + " store=" + adapters.summons().all().size());
+        return Optional.empty();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the ride (PR 5, D1)
+
+    /** MOUNT (D1): the synthetic main-hand right click on HIS summon of this weapon, into every listener. */
+    private Optional<String> mount(Player p, String weapon) {
+        Optional<java.util.UUID> id = run.adapters().summons().bodyOf(p.getUniqueId(), weapon.trim());
+        Entity body = id.map(Bukkit::getEntity).orElse(null);
+        if (body == null) {
+            run.log(SelfTestRide.mountNoneLine(weapon.trim()));
+            return Optional.of("no summon of his for " + weapon.trim());
+        }
+        var event = new org.bukkit.event.player.PlayerInteractEntityEvent(p, body, org.bukkit.inventory.EquipmentSlot.HAND);
+        Bukkit.getPluginManager().callEvent(event);
+        Entity vehicle = p.getVehicle();
+        run.log(SelfTestRide.mountLine(weapon.trim(), body.getUniqueId(), event.isCancelled(),
+                vehicle == null ? null : vehicle.getUniqueId(), Bukkit.getCurrentTick()));
+        return Optional.empty();
+    }
+
+    /** RIDE_INPUT (D1): the synthetic key change, into every listener (R5's route). */
+    private Optional<String> rideInput(Player p, String arg) {
+        SelfTestRide.Keys k = SelfTestRide.parseKeys(arg).orElseThrow();   // the loader refused anything else
+        Bukkit.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInputEvent(p, SelfTestRide.Input.of(k)));
+        run.log(SelfTestRide.inputLine(k, Bukkit.getCurrentTick()));
+        return Optional.empty();
+    }
+
+    /** SNEAK (D1): his shift, as the server holds it; read back after. */
+    private Optional<String> sneak(Player p, String arg) {
+        boolean on = SelfTestRide.parseSneak(arg).orElseThrow();   // the loader refused anything else
+        p.setSneaking(on);
+        run.log(SelfTestRide.sneakLine(on, p.isSneaking(), Bukkit.getCurrentTick()));
+        return Optional.empty();
+    }
+
+    /** PROBE_RIDE (D1): his ride as the server holds it. It never judges. */
+    private Optional<String> probeRide(Player p, String weapon) {
+        Entity vehicle = p.getVehicle();
+        java.util.UUID vid = vehicle == null ? null : vehicle.getUniqueId();
+        Entity body = run.adapters().summons().bodyOf(p.getUniqueId(), weapon.trim()).map(Bukkit::getEntity).orElse(null);
+        if (body == null) {
+            run.log(SelfTestRide.probeNoneLine(weapon.trim(), vid));
+            return Optional.empty();
+        }
+        org.bukkit.attribute.AttributeInstance step = body instanceof LivingEntity l
+                ? l.getAttribute(org.bukkit.attribute.Attribute.STEP_HEIGHT) : null;
+        org.bukkit.Location h = p.getLocation();
+        org.bukkit.Location b = body.getLocation();
+        run.log(SelfTestRide.probeLine(weapon.trim(), body.getUniqueId(), vid,
+                body.getPassengers().stream().map(Entity::getUniqueId).toList(), h.getX(), h.getY(), h.getZ(),
+                b.getX(), b.getY(), b.getZ(), b.getYaw(), step == null ? Double.NaN : step.getValue(), body.isOnGround(),
+                Bukkit.getCurrentTick()));
         return Optional.empty();
     }
 
