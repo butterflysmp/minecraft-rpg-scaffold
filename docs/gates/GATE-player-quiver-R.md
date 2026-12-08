@@ -574,3 +574,71 @@ open from it: more ammunition types** (*"I'll have more ammo types later"*).
 - **The seat cannot read PR pages**, so every report quotes each PR body's first line.
 - **The older owed list, by pointer:** GATE-ammo-tooltip-R's section `### OWED TOOLING AND FINDINGS` (and through it
   GATE-slingshot-R2's).
+
+## NOTES AFTER THE MERGE OF #499 AND #500, 2026-12-08 (dated notes; appended; nothing above is edited)
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-08:** Ben, in his own words, "good to merge"; the seat's merge approval of #499 and #500,
+bottom-up #499, #500, by `.claude/skills/merge-procedure`. Both LIGHT (`gate-tiers.md` section 2): #499 docs only;
+#500 content and tests, booted once with nobody logged in (`afab70d6`: Build line, the 10 `Loaded` lines equal to the
+boot of `3be61db9`'s, 0 WARN or above, 0 joined; quoted in #500's body). **Master `8e1ee981`, tree
+`4f97e4d6e9e18bd42047d162fe0ec4fd9a93b568`, EQUAL to the seat's required end state** (the tree of `quiver/reload-8s`
+at `afab70d6`, the head that was booted).
+
+- **Every ORIGINAL tip was read from the wire before the first squash** and was EQUAL to the seat's list: master
+  `cb7693be`; `docs/player-quiver-notes` `7f3f53e7` (#499, base master); `quiver/reload-8s` `afab70d6` (#500, base
+  #499's branch). `delete_branch_on_merge` is `false`. The reload-8s tip's tree read `4f97e4d6…` before any squash.
+- **The subject check's control ran first, inside the repo:** every STOP case printed `STOP` (` (#396)`, `(#396)`, the
+  #400, #450, #430 and `(Not Run)` NOT RUN shapes, the drive path, and the out-of-repo call, which printed
+  `[ (#396)]`); `/party …` and `cannot run` passed. Both titles, read back from the remote, passed.
+- **#500 was rebased `--onto origin/master` (`5d2e3853`) from the ORIGINAL tip of the PR below it (`7f3f53e7`)**, by
+  script, lease-pushed on its own original tip `afab70d6`, the wire read before and after: counts 1 and 1, patch id
+  EQUAL, tree EQUAL.
+- **Each squash was taken with `--match-head-commit`** after both CI runs on that exact head completed success, and the
+  PR's checks, bound to that head, read `build COMPLETED SUCCESS` twice. Each squash's parent read as the previous
+  master, its tree EQUAL to the head's, its subject the one checked, and its body on master EQUAL to the file it was
+  written from.
+- **#500 was retargeted to master BEFORE #499's branch was deleted**, and read back `OPEN base=master`.
+- **Each `check-absorbed` verdict was written to a file and read before the delete**; each read `control: PASS` and
+  `ABSORBED at <the squash>`, and was posted in its PR's conversation; the wire read 1 ref before each delete and 0
+  after.
+
+| PR | squash | subject as read back | head squashed (rebased from) | patch id | tree | CI runs (push, pull_request) |
+|---|---|---|---|---|---|---|
+| #499 | `5d2e3853` | GATE-player-quiver-R: notes after the merge of #487 to #498, the rulings, the merge record, open, next, owed (#499) | `7f3f53e7` (no rebase) | n/a | `a9ec386f` | 47998672668, 47998681444 |
+| #500 | `8e1ee981` | Quiver reload 8s: every bow reloads the player's quiver in 160 ticks (R1-R6) (#500) | `dec7d3bd` (`afab70d6`) | `a4a356bb` | `4f97e4d6` | 48012456015, 48012463909 |
+
+**The defects, as #500's squash body carries them:** three trailing comments added to `reload_ticks` lines (the Bow,
+the Short Bow, the Withered Shortbow) made `DeftHandsContentInvariantTest`'s pattern skip them; it read 4 reloading
+weapons, not 7, and went red. The comments were removed from the content and the test was not changed (its blindness is
+OWED, below). And in the R2 mutation the marker count printed 0 before and after: the grep was broken. The `diff` and
+`cmp` were the witnesses, and the counts were re-taken with `perl` against a positive control (the Boltor's line read
+1). **One instrument defect in the merge itself:** the first check of #499's squash body compared `%B` (subject
+included) against the body file and so differed; re-run with `%b`, it was EQUAL. Nothing was redone.
+
+No STOP; no CI re-run. At the end the remote held one branch, `master`, before this notes branch.
+
+### OPEN FOR BEN: CHANGES TO THE LIST ABOVE (`### OPEN FOR BEN, ONE LIST`, in the notes after the merge of #487 to #498)
+
+- **The bows' reload is now BEN'S, no longer a placeholder.** Ben, 2026-12-08: *"Increase the base quiver reload time
+  to 8s"*. Every `ranger_type: bow` authors `reload_ticks: 160` (#500; held by `QuiverReloadContentTest`).
+- **Chainmail's figures on a bow are now 160-based:** 80 with the full set; 144 / 128 / 112 with Deft Hands I / II /
+  III; 64 / 48 / 32 with both (executed in `QuiverReloadContentTest`). **That the two cuts ADD stays a SEAT
+  PLACEHOLDER.** The list's "60 ticks: 12 with Deft Hands III" figure was a bow's until #500; it is now a crossbow
+  figure only (the Boltor, the Breacher and the Locust author 60).
+- **Everything else on that list stands.**
+
+### OWED, ONE ADDITION
+
+- **`DeftHandsContentInvariantTest`'s reload pattern (`^reload_ticks:\s*[1-9]\d*\s*$`) skips a `reload_ticks` line that
+  carries a trailing comment, and its class pattern does the same.** **READ (2026-12-08, at `8e1ee981`)**, by running
+  the test's two patterns over the weapon files (they reproduce the test's own constants, 9 ranger and 7 reloading):
+  **the Breacher is skipped by BOTH** (`class: ranger  # BEN: …` and `reload_ticks: 60  # BEN: "3 seconds"`); **the
+  Crossbow's class is seen but its reload is not** (`reload_ticks: 40  # SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN`);
+  the Revenant Repeater's class line is skipped too (`class: ranger  # BEN`; it authors no reload). So the row's 7 is
+  boltor, bow, dragons_breath, dragons_plume, locust, short_bow, withered_shortbow, and its constant's comment, *"the
+  ranger weapons above but the Crossbow, which has no reload"*, has been wrong since 2026-12-05: the Crossbow has one,
+  and is missing only because of the comment. **What still covers them:** the pool row
+  (`everyRangerWeaponThatCanRollDeftHandsAuthorsAReload`) loads real definitions, so the Breacher and the Crossbow are
+  in it. Only the pattern row, the positive control on the raw text, is blind to them.
