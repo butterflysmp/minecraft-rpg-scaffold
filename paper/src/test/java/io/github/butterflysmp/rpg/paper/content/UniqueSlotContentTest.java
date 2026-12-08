@@ -46,7 +46,7 @@ class UniqueSlotContentTest {
             "boltor=deft_hands,expanded_quiver,power,unbreaking",
             "bone_club=sharpness,unbreaking",   // 2026-11-26: NEW gear, not a change; a melee weapon's pool, as the bottle's (M10)
             "bone_whistle=unbreaking",   // 2026-11-25 (PR 5): a summoner weapon's pool is the universal one
-            "bow=deft_hands,expanded_quiver,power,unbreaking",
+            "bow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "brawlers_gauntlet=",
             "breacher=deft_hands,expanded_quiver,power,unbreaking",
             "broken_bottle=sharpness,unbreaking",   // 2026-11-25: NEW gear, not a change; a melee weapon's pool (K10)
@@ -64,7 +64,7 @@ class UniqueSlotContentTest {
             "diamond_hoe=unbreaking", "diamond_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_pickaxe=unbreaking", "diamond_shovel=unbreaking", "diamond_sword=sharpness,unbreaking",
             "dragons_breath=deft_hands,expanded_quiver,power,unbreaking",
-            "dragons_plume=deft_hands,expanded_quiver,power,unbreaking",
+            "dragons_plume=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "fletchers_quiver=",
             "flint_staff=attunement,unbreaking",
             "golden_axe=unbreaking", "golden_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -101,7 +101,7 @@ class UniqueSlotContentTest {
             "sages_scroll=",
             "shears=unbreaking",
             "shield=bulwark,thorns,unbreaking",
-            "short_bow=deft_hands,expanded_quiver,power,unbreaking",
+            "short_bow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             // 2026-12-06: NEW gear (S1). No store, so ruling H drops deft_hands and expanded_quiver. unbreaking stays, and
             // on a stick it grants nothing (no durability): the Flint Staff's existing case, a finding, not fixed here.
             "slingshot=power,unbreaking",
@@ -112,7 +112,7 @@ class UniqueSlotContentTest {
             "wither_rot_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "wither_rot_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "wither_rot_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
-            "withered_shortbow=deft_hands,expanded_quiver,power,unbreaking",
+            "withered_shortbow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "wooden_axe=unbreaking", "wooden_hoe=unbreaking", "wooden_pickaxe=unbreaking", "wooden_shovel=unbreaking", "wooden_sword=sharpness,unbreaking"
 
     );

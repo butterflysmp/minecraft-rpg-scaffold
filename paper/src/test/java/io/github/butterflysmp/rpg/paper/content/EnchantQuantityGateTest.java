@@ -32,7 +32,11 @@ class EnchantQuantityGateTest {
             // 2026-11-29 (the seat's R6): the Revenant Repeater, no quiver and no reload, loses the same two.
             // 2026-12-05 (the Ranger rework, PR F): the Crossbow LEAVES this map: it has a magazine and a reload now.
             "revenant_repeater", "deft_hands,expanded_quiver",   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same two
-            "slingshot", "deft_hands,expanded_quiver");
+            "slingshot", "deft_hands,expanded_quiver",
+            // 2026-12-07 (the seat's Q2): a bow's arrows are the PLAYER'S quiver, so no bow has a quiver ON ITS ITEM, and the
+            // four bows lose expanded_quiver (gated on that). Its new home is the leggings (E1, PR 6). They keep deft_hands: they reload.
+            "bow", "expanded_quiver", "dragons_plume", "expanded_quiver", "short_bow", "expanded_quiver",
+            "withered_shortbow", "expanded_quiver");
 
     /** Before (class alone) against after (the weapon's quantities), for EVERY shipped weapon. */
     @Test
