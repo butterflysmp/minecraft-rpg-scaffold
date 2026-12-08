@@ -675,3 +675,25 @@ ticks=752`. **Not a yes or a no: his words, as typed, for the seat.**
   `level_overrides.dat` of the other dimensions, `level.dat`, and his stats. **`plugins\Rpg`:** his profile, and the content
   `--refresh-content` deployed (`bone_whistle_wolf.yml`, `bone_whistle.yml`, the new `bone_whistle_bite.yml` and
   `bone_whistle_leap.yml`).
+
+## THE SEAT'S RULINGS ON THE READINGS OF 50fa5119 (2026-12-08; appended, nothing above edited)
+1. R0: PASS. R0k binds BY COUNT, and by count it read as predicted. The table's sentence "between them" is a
+   wording defect of this gate; the re-run gate states R0k by count only.
+2. RW1, RW3, RW5, RW6: AUTO PASS, every clause. RW3 is AUTO-PARTIAL; its Ben half was RW7's.
+3. RW2, the leap line's travel=5.418 speed=0.3870 against the predicted 5.500 and 0.3929: A WRONG PREDICTION WHERE
+   THE GAME WAS RIGHT. Closed by this note; no re-run. Predicted: travel 5.500, from an assumed distance of 7.000.
+   Read: the wolf at 106.50, and b1 summoned 9 east of his stand, which read 104.418, so the distance was 6.918.
+   The source, READ: SummonGoal.leapAt measures the level distance from the body to its victim;
+   SummonLeap.autoTravel returns that distance less auto_land_short (1.5), 5.418; SummonLeap.heldSpeed is the travel
+   over the flight's ticks, 5.418 / 14 = 0.3870. Every other RW2 clause read as predicted.
+   FINDING, OWED: his stand read 104.418, not a block's centre, while the wolf stood at 106.50.
+4. RW4, leap-end travelled=0.000 reason=landed on the launch tick: A BEHAVIOUR FAILURE. The ridden leap does not
+   carry the wolf. It is fixed and re-run as RW4R in a NEW gate file. RW4's other clauses read as predicted.
+5. RW7: the mount, forward and the saddle's bite were READ as bound. The saddle's leap line was READ, and its ends
+   show ruling 4's failure under his own hands. His own Shift: NOT READ. Both go to the re-run gate's real-hands row.
+6. THE ASK IS VOID: his answer was not a yes or a no, and he rode with ruling 4's failure. His words stand as typed,
+   as feedback. It is asked again in the re-run gate.
+7. The second RIDE mount line of each real click (refused:hand) is the same click's off-hand packet (the account's
+   H.g, UNVERIFIED there, now read). No clause bound it. The seat rules a change for the fix: one click, one line.
+8. RW7's HURT lines follow Ben's own command (/rpg spawn knell). The gate staged no damage. Nothing is reverted.
+9. STATUS, appended: RUN, NOT PASSED. This gate merges with its stack only after the re-run gate is read.
