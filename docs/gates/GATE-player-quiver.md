@@ -345,3 +345,173 @@ with the same 20 lines.)*
   sound and the Slingshot's slower flight (PR 1) are `docs/PLAYTEST.md`'s.
 - **A server that dies without a quit or a stop** (the seat's ruling, 2026-12-07, ACCEPTED as built; OWED to a later
   stack): his quiver is cached into his profile at a quit and at a stop only, so it loses the arrow changes since his join.
+
+---
+
+## STATUS, APPENDED 2026-12-07: RUN, ON THE BOOT OF `95c910f7`. NOT EVERY CLAUSE AS PREDICTED: SIX READ DIFFERENTLY, NONE RULED
+
+*(Appended after the run. Nothing above this line was edited. The gate was frozen at `95c910f7` by the seat's approval;
+every reading below stands beside the prediction it reads, and each DIFFERENT clause waits for the seat's ruling.)*
+
+**Run log:** `run\logs\latest.log` of this boot, 566 lines, copied to the scratchpad before any reading. His join
+`22:24:08`; `/rpg selftest player-quiver` at `22:24:39`; `SELFTEST RUN FINISHED` at `22:25:05`; `/stop` at `22:25:09`.
+
+### CARRIED STATE, AS TICKED
+
+1. The seat's approval of this boot (quiver/j-gate at `95c910f7`); Ben's own "ready" (he typed `ready`).
+2. At 21:46:16 every head equal to the seat's list (master `f1a4fce0`, #487 `d43bce2d`, `quiver/a` to `quiver/j`:
+   `5e5f090c`, `06292558`, `0a1a06a4`, `28a49668`, `7b301ff7`, `d9ac537f`, `82427874`, `2566b68c`, `d6060e18`,
+   `95c910f7`); CI success on each head's runs (#489's pull_request run by its re-run attempt). `git status --porcelain`: 0
+   lines; `HEAD` `95c910f7`.
+2a. `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+   flagged; the sweep is not blind`; 2430 files, 71 LF, 2359 CRLF, 0 MIXED; `CLEAN -- no file in the sweep is mixed.`
+3. `java.exe count=0` (21:52:45).
+4. Backup to `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-07-pre-player-quiver`: `world` 194 files, copy 194;
+   `plugins\Rpg` 254 files, copy 254. His profile file: 386 bytes, SHA-256
+   `e9f3217d127f8d5b81d22ea97e77aabbb021b0fd88e8b8d5d061bbae827aed25`, 17 fields (`schemaVersion 5`, `archetypeId mage`,
+   `elementId fire`, `level 1`, `experience 0`, `unlockedAbilities []`, `lastSeenEpochMillis 1796676913207`,
+   `nexusSlot 8`, `lifetimeXp 13`, `starEnabled true`, `vaultMigrated true`, `stoneEnabled true`, `souls 0`,
+   `health 100.0`, `mana 100.0`, and the id); **no `quiver` key** (grep 0; the same grep finds `"souls"` once).
+   His `.dat` by the 26.3 server jar's `NbtIo`, from a scratchpad copy identical to the live file and the backup's:
+   `playerGameType=0`; `equipment=null` (no armour, no off hand: no leggings, so no Expanded Quiver);
+   `SelectedItemSlot=0`, slot 0 empty (main hand empty); `quiver_size_boost` 0 in the six slots and 0 in the whole tag;
+   controls on the whole tag: `rpg:nexus` 1, `PublicBukkitValues` 13. The previous boot's `latest.log` copied: first line
+   `[15:53:04] … [bootstrap] Running Java 26`, and `[15:53:09] [Server thread/INFO]: [Rpg] Build: 199d9ae1`.
+5. The stage: `"quiver": 30` added; marker 1; `diff` against the backup's copy: line 17 `"mana": 100.0` became
+   `"mana": 100.0,` and line 18 `"quiver": 30` was added, nothing else.
+6. `difficulty_settings={difficulty:"normal",hardcore:0b,locked:0b}`; the overworld clock `total_ticks:25000`; weather
+   `raining:0b`, `thundering:0b`, `clear_weather_time:19456`; `config.yml:12` `dev-pack-on-join: true`; no `run\rpgfight`.
+7. "BOOTING NOW" with "Ben: do NOT log in until I tell you R0 passed." sent in its own message; the boot command on his
+   next message.
+8. The three times: **start mark (the feed file) `22:19:44.03`; the deployed jar `22:21:05.77` (3,631,200 bytes), NEWER
+   than the mark; `latest.log`'s first line `22:21:07`**, after the jar. `Done (7.825s)!` at `22:21:14`, in that log.
+9. R0 below, read with 0 `joined the game` lines; **"R0 PASSED" sent at 22:22:03**, in its own message. **His first
+   `joined the game`: 22:24:08**, after every R0 line.
+
+### R0, AS READ
+
+- **R0a:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version
+  26.3.build.273-stable)`; `26.1.2` lines 0. **As predicted.**
+- **R0b:** `[packetevents] Loading server plugin packetevents v2.14.0`; `2.13.0` lines 0. **As predicted.**
+- **R0c:** `[22:21:13] [Server thread/INFO]: [Rpg] Build: 95c910f7`. **As predicted.**
+- **R0d:** `powershell -File docs/gates/GATE-player-quiver-r0b.ps1` on the deployed jar: 13 `PRESENT`; `--- absent`; 2
+  `ABSENT`; `--- controls`; 3 `PRESENT`; 20 lines. **As predicted.**
+- **R0e:** 12 lines each side; exactly three move: `Catalogue: 98 entries listed of 105` → `of 104 gear definitions`;
+  the `Loaded` line `39 enchants` → `40 enchants` and `33 weapons` → `32 weapons`, every other count on it unchanged;
+  `Mint-on-craft: 62 indexed, 62 claiming, of 95` → `of 94 gear definitions`. **As predicted.**
+- **R0f:** exactly one `Selftest: dev server, 792 scenarios across 88 gates`, its list ending `ammo-tooltip-r,
+  player-quiver]`. **As predicted.**
+- **R0g:** exactly one `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`;
+  `UNVERIFIED Phage swell packet` 0. **As predicted.**
+- **R0h:** `WARN]: [Rpg]` 0, `ERROR]: [Rpg]` 0, `SEVERE` 0; stack traces naming our package 0; `legacy`/`unsupported`
+  naming `Rpg` or `rpg-0.1.0` 0; `Refusing` 0, `Skipping` 0; no `/WARN]` or `/ERROR]` line of any source before his join
+  (the same pattern shape counts 82 `/INFO]` lines, the control). **As predicted.**
+- **R0i:** `FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight
+  folders=0`; `deleting` 0, `orphan` 0. **As predicted.**
+- **R0j:** `PROFILE LOADED` 0, `QUIVER ` 0, before his join. **As predicted.**
+- **R0k:** the 43 commands (the scenario's distinct `cmd:` lines, counted 43 off the file at `95c910f7`), each fed as
+  `execute if entity @s run <command>`, then the control, bracketed. Read: `[Not Secure] [Server] PARSECHECK BEGIN` and
+  `[Not Secure] [Server] PARSECHECK END`; **exactly ONE parse reply after `Done`**, `System chat: Expected double` with
+  `...ft:item,x=~-1]<--[HERE]` (the control's); no other. **As predicted, by count.** *(Its order in the log: the reply's
+  line stands BEFORE the `BEGIN` line, all three at 22:21:54. The prediction binds the count, not the order.)*
+
+### PQ1, AS READ
+
+1. Exactly one `[rpg-storage-io/INFO]: [Rpg] PROFILE LOADED player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 health=100.000`
+   (22:24:07). **As predicted.**
+2. Exactly one `QUIVER seed player=BaronVonYeetus saved=30 count=30 capacity=24 tick=4159` (22:24:42, at PQ2's
+   `rpg give bow`), after line 1 and before every other `QUIVER` line. **As predicted: `count=30` above `capacity=24`.**
+3. Exactly one `QUIVER save`, after `Stopping server`: `QUIVER save player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 at=stop
+   count=24 pending=0 saved=24`. The path (`at=stop`) is one of the two predicted; **the numbers are DIFFERENT
+   (predicted `count=11 pending=0 saved=11`).**
+4. His profile file after the stop (402 bytes, 22:25:09): `"quiver": 24`. **DIFFERENT (predicted `"quiver": 11`).**
+
+### PQ2, AS READ
+
+Staged: `REPLY "Quiver: 0/24 (yours, holding bow)"`, as predicted.
+1. `ITEMS material=arrow count=16 gear=0 slots=[1:16] nexus=0`: `c − x = 16`. **As predicted.**
+2. `DRIVE reload held=bow`; `RELOAD player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 weapon=bow authored=60 resolved=60
+   start=4175 completesAt=4235`; `QUIVER reload player=BaronVonYeetus weapon=bow count=0 pending=16 capacity=24 tick=4175
+   completesAt=4235`. **As predicted.**
+3. `ITEMS material=arrow count=0 gear=0 slots=[] nexus=0`: `c − x = 0`. **As predicted.**
+4. Exactly one `QUIVER reloaded player=BaronVonYeetus count=16 capacity=24 tick=4235`: `t = s+60`. **As predicted.**
+
+### PQ3, AS READ
+
+Staged: `REPLY "Quiver: 10/24 (yours, holding bow)"`, as predicted; `Summoned new Zombie`.
+1. `DRIVE release weapon=short_bow ticks=12`; `QUIVER spend player=BaronVonYeetus weapon=short_bow rounds=1 count=9
+   capacity=24 tick=4280`. **As predicted.**
+2. `DRIVE release weapon=bow ticks=20`; `QUIVER spend player=BaronVonYeetus weapon=bow rounds=1 count=8 capacity=24
+   tick=4303`: `t2 > t1`. **As predicted.**
+3. `QUIVER reload` lines in the row: 0. **As predicted.**
+
+### PQ4, AS READ
+
+Staged: `Slot 0 active: Expanded Quiver I (+6 Quiver Arrows).`; worn.
+1. `ARMOR slot=LEGS item=iron_leggings damage=0 max=225 broken=false`. **As predicted.**
+2. Holding the Bow, `rpg rounds 99`: `REPLY "Quiver: 30/30 (yours, holding bow)"`. **As predicted.**
+3. Holding the Boltor, `rpg rounds 99`: `REPLY "Rounds: 8/8 (boltor)"`. **As predicted.**
+
+### PQ5, AS READ
+
+Staged: `Slot 0 active: Extended Mag III (+75% Magazine Size).` on the Boltor.
+1. Holding the Boltor, `rpg rounds 99`: `REPLY "Rounds: 14/14 (boltor)"`. **As predicted.**
+2. Holding the Crossbow, `rpg rounds 99`: `REPLY "Rounds: 5/5 (crossbow)"`. **As predicted.**
+
+### PQ6, AS READ
+
+Staged: `Given Chainmail Helmet`, then `/item replace entity @s armor.head from entity @s weapon.mainhand` replied
+`"Replaced 1 slot(s) on BaronVonYeetus"`; the chestplate, leggings and boots the same way; `REPLY "Quiver: 0/24 (yours,
+holding bow)"`, as predicted; `Gave 24 [Arrow]`. The row's hold: `DRIVE hold PlayerItemHeldEvent+setHeldItemSlot 1->1
+item=bow` (PQ5's last hold left slot 1: `0->1 item=crossbow`).
+1. `ARMOR slot=HEAD item=empty damage=0 max=0 broken=false`; `CHEST item=chainmail_chestplate`; `LEGS
+   item=chainmail_leggings`; `FEET item=chainmail_boots`. **DIFFERENT: HEAD reads `empty` (predicted
+   `chainmail_helmet`).** CHEST, LEGS and FEET as predicted.
+2. `RELOAD player=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 weapon=bow authored=60 resolved=60 start=4408 completesAt=4468`;
+   `QUIVER reload player=BaronVonYeetus weapon=bow count=0 pending=24 capacity=24 tick=4408 completesAt=4468`.
+   **DIFFERENT: `resolved=60`, `completesAt=<s+60>` (predicted `resolved=30`, `completesAt=<s+30>`).**
+3. No `QUIVER reloaded` in the row (it ended at 22:24:56, `DONE ticks=71`). The one that followed,
+   `QUIVER reloaded player=BaronVonYeetus count=24 capacity=24 tick=4468`, was logged inside PQ7: `t = s+60`.
+   **DIFFERENT (predicted exactly one, `s+30 ≤ t ≤ s+39`).**
+
+### PQ7, AS READ
+
+Staged: `STAGE clear_inventory cleared=2 kept=nexus@8` (so `<k>` = 8); `Given Bow`; `DRIVE hold … 1->0 item=bow`. Then,
+in this order: `CMD /rpg rounds 11`; **`QUIVER reloaded player=BaronVonYeetus count=24 capacity=24 tick=4468`** (PQ6's
+reload); `REPLY "Quiver: 11/24 (yours, holding bow)"`, as predicted; then every action-bar line to the row's end reads
+`➹ 24/24` (the first two at 22:24:58, before the probe).
+1. `ITEMS material=arrow count=24 gear=0 slots=[8:24] nexus=24`. **DIFFERENT (predicted `count=11 gear=0 slots=[8:11]
+   nexus=11`).** `gear=0` and the slot, 8, as predicted.
+- **THE ONE ASK:** `ASK 1 question="Above your hotbar, does the bar read 11/24 while you hold the Bow?" answer="yes"
+  ticks=127`. The line carries the question and his answer verbatim: **as predicted**. **Ben's answer, verbatim: `yes`.**
+  *(Beside it, for the seat, not a ruling: every server `actionbar` line logged from the `rpg rounds 11` reply to the row's
+  end reads `➹ 24/24`, and none reads `11/24`. An AUTO line reads the server, never his client.)*
+
+### THE AFTER-STOP CLAUSES, AND THE FINDING
+
+- `SELFTEST RUN RESTORED xp=13 cell=mage/fire gamemode=SURVIVAL held=0 mana=100.0 … health=100.000 …` names no quiver;
+  his `/stop` saved what the run left (24). **The FINDING predicted above (the restore does not put his quiver back)
+  reads as predicted**; the count it left is PQ7's 24, not 11 (PQ1's clauses 3 and 4).
+- The clean stop: `Stopping server`; `Disabling Rpg v0.1.0-SNAPSHOT`; the `QUIVER save`, `HEALTH SAVE … current=100.000
+  writes=100.000` and `MANA SAVE … current=100.000 writes=100.000` lines; `Saving players`; `Saving worlds`; the three
+  worlds' chunks saved; `All RegionFile I/O tasks to complete`; the log's last line `[MoonriseCommon] Awaiting
+  termination of I/O pool for up to 60s...` (22:25:10). `java.exe count=0` (22:26:14). The boot command exited 0.
+- The feeder (booting.md 9a): no `tail` of the booter's own was started in this boot; the count read `1` before the kill
+  and **`0`** after.
+- **Carried state 12:** his profile file's `quiver` key (`24`) REMOVED; `diff` against the backup's copy: **one line,
+  `lastSeenEpochMillis` `1796676913207` → `1796700309638`**; `health 100.0` and `mana 100.0` equal to the backup's.
+  **As predicted.**
+
+### DIFFERENT, NOT RULED (the seat rules each)
+
+1. **PQ6.1:** `ARMOR slot=HEAD item=empty` (predicted `chainmail_helmet`).
+2. **PQ6.2:** `RELOAD … resolved=60 start=4408 completesAt=4468` and `QUIVER reload … completesAt=4468` (predicted
+   `resolved=30`, `completesAt=<s+30>`).
+3. **PQ6.3:** no `QUIVER reloaded` in PQ6; the one at `tick=4468` (`s+60`) was logged in PQ7 (predicted one with
+   `s+30 ≤ t ≤ s+39`).
+4. **PQ7.1:** `ITEMS material=arrow count=24 gear=0 slots=[8:24] nexus=24` (predicted `count=11 … slots=[8:11]
+   nexus=11`).
+5. **PQ1.3:** `QUIVER save … at=stop count=24 pending=0 saved=24` (predicted `count=11 pending=0 saved=11`).
+6. **PQ1.4:** his profile file `"quiver": 24` (predicted `11`).
+- **A NOTE, not a DIFFERENT clause: R0k's order, not its count.** the control's reply stands before the `PARSECHECK BEGIN` line. Listed for the
+   seat only because a reader may expect the bracket to enclose it; the prediction was by count.
