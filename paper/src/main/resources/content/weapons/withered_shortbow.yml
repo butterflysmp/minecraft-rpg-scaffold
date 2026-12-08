@@ -20,7 +20,7 @@
 #   cooldown_ticks  16    one step slower than the Short Bow's 12, to pay for the DoT. A multiple of 4, as the
 #                         Boltor's 16 is.
 #   quiver_size      -    REMOVED 2026-12-07 (Q2): the player's quiver. It was 8, the Short Bow's.
-#   reload_ticks    60    the Short Bow's and the Boltor's (ruled 60): how long this bow reloads the player's quiver.
+#   reload_ticks   160    8 seconds, Ben, 2026-12-08: "Increase the base quiver reload time to 8s". How long this bow reloads the player's quiver: one base on every bow. It was 60, the Short Bow's.
 #   speed           3.0   the Short Bow's.
 #   gravity         0.05  the Short Bow's.
 #   lifetime       120    the Short Bow's.
@@ -42,7 +42,7 @@ draw_ticks: 16
 material: bow
 attack_damage: 16
 # quiver_size: REMOVED 2026-12-07 (the seat's Q2). A bow's arrows are the PLAYER'S quiver (Ben: "unlink the Quiver from Bows and link it to the player"), 24 at base (QuiverSize.PLAYER_BASE); the loader refuses a quiver_size on a bow. It was 8.
-reload_ticks: 60
+reload_ticks: 160
 triggers:
   draw:
     cast:

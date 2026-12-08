@@ -34,6 +34,15 @@ class GatePlayerQuiverNumbersTest {
 
     private static final WeaponRegistry WEAPONS = new WeaponLoader(quiet()).loadAll(CONTENT.resolve("weapons").toFile());
 
+    /**
+     * THE GATE'S OWN NUMBER, FROZEN (2026-12-08). GATE-player-quiver.md and GATE-player-quiver-R.md were read on the
+     * boots of 95c910f7 and 3be61db9, when every bow's reload_ticks was 60; their predictions are arithmetic at 60. Ben
+     * moved the base to 160 on 2026-12-08 ("Increase the base quiver reload time to 8s"), so this test proves the
+     * gate's arithmetic at the number the gate recorded and no longer reads today's bow.yml. Today's base is
+     * QuiverReloadContentTest's.
+     */
+    private static final int GATE_BOW_RELOAD_TICKS = 60;
+
     private static WeaponDefinition weapon(String id) {
         return WEAPONS.find(id).orElseThrow();
     }
@@ -53,9 +62,7 @@ class GatePlayerQuiverNumbersTest {
     /** PQ2: the Bow, 0 of 24, 16 plain arrows: 16 asked for and taken at the start, 60 ticks, 16 at maturity. */
     @Test
     void pq2_theDrivenReload() {
-        WeaponDefinition bow = weapon("bow");
-        assertEquals(60, bow.reloadTicks());
-        assertEquals(60, ReloadTime.resolve(bow.reloadTicks(), 0, 0));
+        assertEquals(60, ReloadTime.resolve(GATE_BOW_RELOAD_TICKS, 0, 0));
         PlayerQuiver empty = PlayerQuiver.of(0).set(0, 24);
         assertEquals(24, empty.roundsNeeded(24));
         int taken = Math.min(16, empty.roundsNeeded(24));
@@ -108,7 +115,7 @@ class GatePlayerQuiverNumbersTest {
         var armor = new ArmorLoader(quiet()).loadAll(CONTENT.resolve("armor").toFile());
         List<ArmorSetBonus> bonus = armor.find("chainmail_leggings").orElseThrow().setBonus();
         assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50)), bonus);
-        assertEquals(30, ReloadTime.resolve(weapon("bow").reloadTicks(), 0, bonus.get(0).engineValue()));
+        assertEquals(30, ReloadTime.resolve(GATE_BOW_RELOAD_TICKS, 0, bonus.get(0).engineValue()));
         assertEquals(24, Math.min(24, PlayerQuiver.of(0).roundsNeeded(24)));
     }
 

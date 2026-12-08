@@ -4,7 +4,6 @@ import io.github.butterflysmp.rpg.core.combat.ReloadTime;
 import io.github.butterflysmp.rpg.core.weapon.ArmorSetBonus;
 import io.github.butterflysmp.rpg.core.weapon.PlayerQuiver;
 import io.github.butterflysmp.rpg.core.weapon.QuiverMirror;
-import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.paper.selftest.Scenario;
 import io.github.butterflysmp.rpg.paper.selftest.ScenarioLoader;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,14 @@ class GatePlayerQuiverRNumbersTest {
         return log;
     }
 
-    private static final WeaponRegistry WEAPONS = new WeaponLoader(quiet()).loadAll(CONTENT.resolve("weapons").toFile());
+    /**
+     * THE GATE'S OWN NUMBER, FROZEN (2026-12-08). GATE-player-quiver.md and GATE-player-quiver-R.md were read on the
+     * boots of 95c910f7 and 3be61db9, when every bow's reload_ticks was 60; their predictions are arithmetic at 60. Ben
+     * moved the base to 160 on 2026-12-08 ("Increase the base quiver reload time to 8s"), so this test proves the
+     * gate's arithmetic at the number the gate recorded and no longer reads today's bow.yml. Today's base is
+     * QuiverReloadContentTest's.
+     */
+    private static final int GATE_BOW_RELOAD_TICKS = 60;
 
     private static List<Scenario.Step> steps(String gate, String row) {
         var loaded = ScenarioLoader.load(path -> GatePlayerQuiverRNumbersTest.class.getClassLoader().getResourceAsStream(path));
@@ -89,8 +95,7 @@ class GatePlayerQuiverRNumbersTest {
      */
     @Test
     void pq6r_theCutAndTheWait() {
-        int authored = WEAPONS.find("bow").orElseThrow().reloadTicks();
-        assertEquals(60, authored);
+        int authored = GATE_BOW_RELOAD_TICKS;
         var armor = new ArmorLoader(quiet()).loadAll(CONTENT.resolve("armor").toFile());
         List<ArmorSetBonus> bonus = armor.find("chainmail_leggings").orElseThrow().setBonus();
         assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50)), bonus);
