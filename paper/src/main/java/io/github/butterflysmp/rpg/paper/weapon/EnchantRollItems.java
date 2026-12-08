@@ -82,7 +82,7 @@ public final class EnchantRollItems {
 
         // THE UNIQUE SLOT (2026-11-23): the gear's element through U5's one accessor, GearDefinition.gearElement();
         // the count by Ben's cascade, which the registry carries beside the roster. Its pools are the two below.
-        EnchantState rolled = EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition), gearClass, roster(adapters),
+        EnchantState rolled = EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),
                 adapters.enchants().candidates(), () -> ThreadLocalRandom.current().nextDouble());
 
         // *** WRITE AND RE-RENDER IN ONE editMeta, for the reason GearScoreItems.stampOnAcquire
@@ -129,14 +129,14 @@ public final class EnchantRollItems {
     public static List<String> normalPoolFor(GearDefinition definition, AdapterContext adapters) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null) return List.of();
-        return ids(EnchantRoll.normalPoolFor(has(definition), gearClass, roster(adapters)));
+        return ids(EnchantRoll.normalPoolFor(has(definition, adapters.rideable()::rides), gearClass, roster(adapters)));
     }
 
     /** THE IDS SLOT 0 DRAWS FROM: the UNIQUE pool, by this gear's element (U5), class and quantities. */
     public static List<String> uniquePoolFor(GearDefinition definition, AdapterContext adapters) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null) return List.of();
-        return ids(EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition), gearClass, roster(adapters)));
+        return ids(EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters)));
     }
 
     /**
@@ -146,7 +146,7 @@ public final class EnchantRollItems {
     public static List<String> weaponPoolFor(GearDefinition definition, AdapterContext adapters) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null) return List.of();
-        return ids(EnchantRoll.weaponPoolFor(slotZeroKey(definition), has(definition), gearClass, roster(adapters)));
+        return ids(EnchantRoll.weaponPoolFor(slotZeroKey(definition), has(definition, adapters.rideable()::rides), gearClass, roster(adapters)));
     }
 
     private static List<String> ids(List<Rollable> pool) {
@@ -163,7 +163,7 @@ public final class EnchantRollItems {
         if (gearClass == null || gearClass == GearClass.ACCESSORY) return List.of("This gear rolls no enchants.");
         List<EnchantState> rolls = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            rolls.add(EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition), gearClass, roster(adapters),
+            rolls.add(EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),
                     adapters.enchants().candidates(), () -> ThreadLocalRandom.current().nextDouble()));
         }
         return rollStatsLines(definition.id(), definition.gearElement(), n, EnchantRoll.tally(rolls),
@@ -229,8 +229,18 @@ public final class EnchantRollItems {
      * because deft_hands is a ranger enchant (expanded_quiver was too, until 2026-12-07; it is a leggings enchant since).
      */
     public static EnchantRoll.Has has(GearDefinition definition) {
+        return has(definition, weaponId -> false);
+    }
+
+    /**
+     * The same, with S2's fourth quantity (Soul Bond, 2026-12-08): a summon that can be ridden, as {@code rides} answers
+     * for the weapon's id ({@code RideableWeapons.Late}, bound at enable). EVERY ROLL IN MAIN CALLS THIS FORM; the one
+     * above answers "no" for ride and is the tests' form.
+     */
+    public static EnchantRoll.Has has(GearDefinition definition, java.util.function.Predicate<String> rides) {
         if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
-            return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit());
+            return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
+                    rides.test(weapon.id()));
         }
         return EnchantRoll.Has.NOTHING;
     }

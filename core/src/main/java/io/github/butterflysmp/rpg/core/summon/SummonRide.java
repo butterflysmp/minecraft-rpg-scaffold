@@ -148,4 +148,20 @@ public final class SummonRide {
     public static Dismount vanilla(boolean sneaking) {
         return sneaking ? Dismount.SNEAK : Dismount.OTHER;
     }
+
+    /**
+     * S2 (2026-12-08, Soul Bond's {@code requires: ride}): does this weapon cast a summon that can be ridden? True when one of
+     * its {@code summon} casts names a summon with a {@code ride} block. Read off the content, as
+     * {@link SummonBite#weaponBites} is, so the next rideable summon needs no edit and no list of weapon ids.
+     */
+    public static boolean weaponRides(java.util.Collection<io.github.butterflysmp.rpg.core.ability.CastSpec> casts,
+                                      java.util.function.Function<String, Optional<SummonDefinition>> find) {
+        for (io.github.butterflysmp.rpg.core.ability.CastSpec c : casts) {
+            if (c instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon s
+                    && find.apply(s.summonId()).flatMap(SummonDefinition::ride).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

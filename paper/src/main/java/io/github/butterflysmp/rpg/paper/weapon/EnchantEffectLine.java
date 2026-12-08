@@ -289,6 +289,16 @@ public final class EnchantEffectLine {
                         definition.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_DAMAGE
                                 ? "Summon Damage" : "Summon Health");
             }
+            // SOUL BOND (the seat's brief of 2026-12-08, S1 to S6): the percent off every hit the summon takes, and his hits taken
+            // by it while he rides it (Ben's answer B). Wording SEAT PLACEHOLDER 2026-12-08.
+            case SOUL_BOND -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                yield String.format("-%.0f%% Summon Damage Taken; it takes your hits while ridden",
+                        EnchantCurve.valueAt(definition.valueByLevel(), level));
+            }
             case RELOAD_TIME -> {
                 if (definition.gearClass() != heldClass) {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())

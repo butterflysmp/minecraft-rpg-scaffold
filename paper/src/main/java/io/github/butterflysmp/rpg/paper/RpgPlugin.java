@@ -1047,6 +1047,10 @@ public final class RpgPlugin extends JavaPlugin {
         adapters.biteSweep().bind(weaponId -> weapons.find(weaponId)
                 .map(w -> io.github.butterflysmp.rpg.paper.summon.BiteSweep.bites(w, id -> summonDefs.find(id)))
                 .orElse(false));
+        // SOUL BOND'S ROLL (the seat's S2, 2026-12-08): a weapon whose summon can be ridden. Read at each ask, as above.
+        adapters.rideable().bind(weaponId -> weapons.find(weaponId)
+                .map(w -> io.github.butterflysmp.rpg.paper.summon.RideableWeapons.rides(w, id -> summonDefs.find(id)))
+                .orElse(false));
         Runnable[] partyTick = new Runnable[1];
         partyTick[0] = () -> {
             if (!isEnabled()) return;

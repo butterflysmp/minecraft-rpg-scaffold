@@ -164,6 +164,25 @@ public final class SummonTrace {
                 tick);
     }
 
+    /**
+     * S8 (Soul Bond, 2026-12-08): ONE PER HIT ON HIM THAT HIS SUMMON TOOK. {@code in} is the hit as it reached him, priced;
+     * {@code took} is what left the summon's health (after the bond and its defence; the rest of its health on the hit that
+     * empties it, S6). His own health does not move for it.
+     */
+    public static String rideBond(UUID rider, UUID body, double in, double took, SoulBond.Source source, long tick) {
+        return String.format(Locale.ROOT, "RIDE bond rider=%s body=%s in=%.3f took=%.3f source=%s tick=%d", rider, body, in,
+                took, source.token(), tick);
+    }
+
+    /**
+     * S8 (Soul Bond, 2026-12-08): the bond's reduction, ONE PER HIT THAT REACHES A BONDED SUMMON'S HEALTH, ridden or not,
+     * redirected or not: {@code in} before, {@code out} after the x (1 - percent/100), before the store.
+     */
+    public static String bondReduced(SummonStore.Summon s, Vec3 at, double in, double out, long tick) {
+        return String.format(Locale.ROOT, "SUMMON bond-reduced %s percent=%.0f in=%.3f out=%.3f tick=%d", where(s, at),
+                s.enchants().bond(), in, out, tick);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return hit(s, at, victim, authored, s.damage(), element, tick);
     }

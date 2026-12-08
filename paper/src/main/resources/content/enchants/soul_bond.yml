@@ -1,0 +1,29 @@
+# Soul Bond: a PERCENT off every hit the summon this weapon casts takes, and, while he rides it, his hits taken by it
+# (the seat's brief of 2026-12-08, S1 to S8).
+#
+# BEN, 2026-12-08: "Soul Bond - While riding your summon, your health pools are merged. Damage your summon takes is
+# reduced by 10/20/30%." To the merged-pools question, his answer B: "The wolf takes your hits. While you ride, damage
+# aimed at you comes out of the wolf's health instead, and you only start losing your own once the wolf is dead."
+#
+# `effect: soul_bond` names core/summon/SoulBond: read ONCE, off the weapon in his hand when he casts, and fixed on that
+# summon for its life (C2). The seam is the one place every hit drains a health (BukkitCombatant's applyNow):
+#   S3  any hit that reaches the bonded summon's health is x (1 - percent / 100) before the store, ridden or not, once;
+#   S4  while he sits on it, a mob's hit on him, or a hit with no attacker but himself or the world (a fall, fire,
+#       drowning, a status tick), is applied to the summon instead, and S3 reduces it. Another player's hit, a summon's
+#       hit, the void and /kill stay his.
+#   S6  no carry-over: the hit that empties the summon is absorbed whole; it dies and he is dismounted the same tick.
+#
+# NAME THE QUANTITY. The hits reaching a summon's health: continuous, priced in custom health, never quantised.
+# 10/20/30% of a 0.5 hit is 0.05/0.10/0.15 off (SoulBondTest).
+#
+# ELIGIBILITY. `class: summoner` (soul_bond is Gate.SUMMONER_ONLY), and `requires: ride` (S2): only a weapon one of whose
+# summon casts names a summon with a `ride:` block. On shipped content that is the Bone Whistle alone (its wolf); the
+# Blaze Lantern's blaze and the Mini Golem cannot be ridden, so it never rolls on them (SoulBondContentTest).
+display_name: "Soul Bond"          # BEN
+# SEAT PLACEHOLDER 2026-12-08. Cosmetic, and it defaults to enchanted_book when absent.
+icon: saddle
+max_level: 3
+effect: soul_bond
+class: summoner
+requires: ride                     # S2: the seat's assumption, OPEN FOR BEN: it rolls only where the summon can be ridden
+value_by_level: [10, 20, 30]       # BEN: "10/20/30%"

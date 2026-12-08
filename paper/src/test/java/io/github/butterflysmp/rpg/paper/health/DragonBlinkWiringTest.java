@@ -50,7 +50,7 @@ class DragonBlinkWiringTest {
         int store = indexAfter(code, dmg, "ctx.stats().damage(entity.getUniqueId(), amount, sourceId,");
         assertTrue(dmg > 0 && strike > dmg && absorb == strike + 4 && absorb < store,
                 "strike, its return, then the absorb, then the store: " + dmg + " " + strike + " " + absorb + " " + store);
-        assertTrue(code.get(absorb + 2).trim().equals("return;"), "an absorbed hit returns: " + code.get(absorb + 2));
+        assertTrue(code.get(absorb + 2).trim().equals("return null;"), "an absorbed hit returns: " + code.get(absorb + 2));   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
     }
 
     /**

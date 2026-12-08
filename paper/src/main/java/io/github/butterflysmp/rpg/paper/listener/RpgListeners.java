@@ -4134,7 +4134,7 @@ public final class RpgListeners implements Listener {
         io.github.butterflysmp.rpg.core.combat.VoidShare.Hit hit = io.github.butterflysmp.rpg.core.combat.VoidShare.hitFor(
                 adapters.stats().max(id), adapters.stats().current(id), voidShare.getAsDouble());
         voidHits.mark(id, Bukkit.getCurrentTick());
-        BukkitCombatant.of(player, adapters).handle().applyDamage(hit.amount(), id,
+        BukkitCombatant.applyVoidTick(player, adapters, hit.amount(),   // S7: the void, told as the void (Soul Bond)
                 io.github.butterflysmp.rpg.core.combat.CritState.NORMAL, hit.defense());
     }
 

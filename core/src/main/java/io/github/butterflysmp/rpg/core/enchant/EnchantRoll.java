@@ -195,7 +195,13 @@ public final class EnchantRoll {
          * now"</i>): a hit by the WIELDER that counts as an enchant hit. A weapon whose every trigger is a summon or an order
          * to one has none: its hits are its summon's, never an enchant hit ({@code kinetic_tremors}).
          */
-        WIELDER_HIT;
+        WIELDER_HIT,
+        /**
+         * THE SEAT'S S2 (2026-12-08, Soul Bond): a SUMMON THAT CAN BE RIDDEN. Met by a weapon one of whose {@code summon} casts
+         * names a summon with a {@code ride} block ({@code SummonRide.weaponRides}); declared beside the enchant, never as a
+         * list of weapon ids.
+         */
+        RIDE;
 
         public boolean metBy(Has held) {
             return switch (this) {
@@ -203,6 +209,7 @@ public final class EnchantRoll {
                 case RELOAD -> held.reload();
                 case QUIVER -> held.quiver();
                 case WIELDER_HIT -> held.wielderHit();
+                case RIDE -> held.ride();
             };
         }
     }
@@ -211,11 +218,11 @@ public final class EnchantRoll {
      * The quantities the held gear has, as {@link Requires} reads them. ({@code wielderHit} joined on 2026-12-01, ruling K:
      * every whole-value comparison of a {@code Has} now names it.)
      */
-    public record Has(boolean reload, boolean quiver, boolean wielderHit) {
+    public record Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride) {   // ride: S2, 2026-12-08
         /** Every quantity: the pool is the class filter alone (how every pool was built before ruling H). */
-        public static final Has EVERY = new Has(true, true, true);
+        public static final Has EVERY = new Has(true, true, true, true);
         /** No quantity: armour, shields, tools (which roll no enchant that requires one). */
-        public static final Has NOTHING = new Has(false, false, false);
+        public static final Has NOTHING = new Has(false, false, false, false);
     }
 
     /**
