@@ -237,3 +237,33 @@ READ by javap on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9898`
 - **THE MARGIN.** An attack at tick 5 is 4 ticks after the earliest falling tick and **2 ticks before the landing**,
   under the 3 the seat's T1 asks for. **STOPPED, not built:** the lifts in SG2, SG3 (b) and SG3 (c) still wait 2 ticks.
   With one tick of lag the figures are 3 and 3. The seat rules the number.
+
+## U2: THE 3-BLOCK LIFT, EXECUTED, AND A STOP: HIS HEAD ENTERS A CELL NOTHING READS (2026-12-09)
+
+The seat's amendment 3 ruled a lift of 3 blocks and a wait of 5. EXECUTED (`U2Lift`, scratch), with T1's READ: a carried
+speed of −0.0784, gravity `0.08` and drag `(double) 0.98f`.
+
+- **The landing:** a 3-block fall lands on **fall-tick 9**, which is not below 8.
+- **The margins for an attack at tick 5:**
+  - with no lag: 4 after the earliest falling tick (1) and 4 before the landing;
+  - with one tick of client lag: 3 and 5.
+- **The fall's price:** `floor((3.0 + 1.0E-6 − 3.0) × 1.0 × 1.0) = 0`, with the attributes READ in the gate. Each of the
+  three falls is 0 and the sum is 0.
+
+**THE STOP: the lift puts him partly above the air the pad builds.**
+- READ, `SelfTestPadShape`: the pad builds AIR from dy 1 to dy `RIM_HEIGHT` 4 above its floor. `kindAt` returns null
+  above dy 4, so the cell at dy 5 is not a pad cell. `SelfTestPreflight` reads only dy 0 and 1 from his feet.
+- He stands at dy 1. Lifted 3, his feet are at dy 4.0, his eyes at dy 5.62 (eye height 1.62) and the top of his body
+  at dy 5.8. **His eyes and head are in the dy 5 cell, which no step builds, clears or reads.**
+- If the world holds a block there, the lift puts his head in it. That would be a SAFETY term (being inside a block)
+  that nothing prices. NOT READ: what the dev world holds at the pad's y 205.
+- U2 is not built. The lifts stay at 2 and the waits at 2.
+
+**Figures for the seat's ruling** (EXECUTED; dy from the pad's floor, his feet start at dy 1):
+
+| lift | lands on fall-tick | margins at tick 5, no lag | with 1 tick of lag | eyes at dy | top at dy |
+|---|---|---|---|---|---|
+| 2.0 | 7 | 4 / 2 | 3 / 3 | 4.62 | 4.80 |
+| 2.2 | 8 | 4 / 3 | 3 / 4 | 4.82 | 5.00 |
+| 2.38 | 8 | 4 / 3 | 3 / 4 | 5.00 | 5.18 |
+| 3.0 | 9 | 4 / 4 | 3 / 5 | 5.62 | 5.80 |
