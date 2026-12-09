@@ -1,0 +1,238 @@
+# GATE-strength (docs/gates/GATE-strength.md): STRENGTH, THE JUMP ATTACK AND THE BONE CLUB'S FRACTURE (the seat's brief
+# of 2026-12-08; str/a-strength, str/b-jump-attack, str/c-probes), typed by Ben ALONE:
+#   /rpg selftest strength
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. SG1 to SG3 are DRIVEN. SG4 is his own hands, the seat's explicit per-gate exception, and ends on THE ONE ASK.
+#
+# EVERY MOB IS NoAI AND TAGGED, and nothing aims a hit at him: no `damage @s`, no `rpg damage`, no `kill @s`.
+# THE DRIVEN FALLS (SG2, SG3's second and third hits): `tp @s ~ ~2 ~ -90 0` from the floor, so each is a fall of 2 blocks from
+# rest. Vanilla prices it floor(2 + 1e-6 - 3) = -1, and hurts only above 0, so each is 0 and their sum is 0 (SAFETY, the
+# .md, EXECUTED by GateStrengthNumbersTest).
+#
+# THE CRITICAL VERDICT IS VANILLA'S, from the movement packets HIS CLIENT sends while it falls (READ, the .md): the
+# `probe_self` in the attack's own tick is the row's witness. `onGround=true` or `fall=0.000` there makes the row VOID.
+setup:
+  - pad: ""
+  - preflight: "-2 -4 6 4"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - probe_self: ""
+
+# SG1 (ST2, ST3): THE REGEN, from the stamp. Strength set to 0; one swing of the Bone Club at nothing is the stamp, tick A
+# (its STRENGTH stamp line). The control: an EMPTY-HAND swing at about A + 52 writes no stamp and does not move A. Probes at
+# about A + 95 (0), A + 150 (50), A + 200 (100), each judged against its OWN tick.
+SG1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bone_club"
+  - wait: 2
+  - hold: bone_club
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg strength set 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_strength: ""
+  - swing: ""
+  - wait: 50
+  - hold: empty
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 2
+  - hold: bone_club
+  - wait: 41
+  - probe_strength: ""
+  - wait: 55
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+
+# SG2 (JA2, JA3, FR2): THE CAST. Strength 100; a NoAI zombie at (2, 0); him raised 2 blocks; the driven attack 2 ticks into
+# the fall, so vanilla judges it critical. Fracture: cost 10, 100 to 90, sent 66.000 (132.000 on our own crit).
+SG2:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bone_club"
+  - wait: 2
+  - hold: bone_club
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: "rpg strength set 100"
+  - wait: 40
+  - probe: j2
+  - probe_strength: ""
+  - probe_self: ""
+  - cmd: "tp @s ~ ~2 ~ -90 0"
+  - wait: 2
+  - probe_self: ""
+  - attack: j2
+  - reset_charge: ""
+  - wait: 2
+  - probe_strength: ""
+  - probe: j2
+  - wait: 20
+  - probe_self: ""
+  - probe: j2
+  - cmd: "kill @e[tag=j2,distance=..8]"
+
+# SG3 (JA1, JA3, JA4): THE CONTROLS. (a) the same attack from the ground: a left_click hit, no cast, Strength unmoved.
+# (b) a falling hit with Strength 5: the refused line, a left_click hit, Strength still 5. (c) a falling hit with an Iron
+# Sword: a left_click hit, no cast line. Each on its own NoAI zombie at (2, 0).
+SG3:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bone_club"
+  - wait: 2
+  - hold: bone_club
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: "rpg strength set 100"
+  - wait: 40
+  - probe: j3a
+  - probe_strength: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - probe_self: ""
+  - attack: j3a
+  - reset_charge: ""
+  - wait: 2
+  - probe_strength: ""
+  - probe: j3a
+  - cmd: "kill @e[tag=j3a,distance=..8]"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: "rpg strength set 5"
+  - wait: 40
+  - probe: j3b
+  - probe_strength: ""
+  - cmd: "tp @s ~ ~2 ~ -90 0"
+  - wait: 2
+  - probe_self: ""
+  - attack: j3b
+  - reset_charge: ""
+  - wait: 2
+  - probe_strength: ""
+  - probe: j3b
+  - wait: 20
+  - probe_self: ""
+  - cmd: "kill @e[tag=j3b,distance=..8]"
+  - clear_inventory: ""
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3c","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: "rpg strength set 100"
+  - wait: 40
+  - probe: j3c
+  - probe_strength: ""
+  - cmd: "tp @s ~ ~2 ~ -90 0"
+  - wait: 2
+  - probe_self: ""
+  - attack: j3c
+  - reset_charge: ""
+  - wait: 2
+  - probe_strength: ""
+  - probe: j3c
+  - wait: 20
+  - probe_self: ""
+  - cmd: "kill @e[tag=j3c,distance=..8]"
+
+# SG4 (REAL HANDS, the seat's explicit per-gate exception): only his client can jump, and only his eyes see the bar. The
+# Bone Club, Strength full, one NoAI zombie at (3, 0) with health to outlive the row. A window of 1200 ticks, read by a
+# probe every 50. A clause he did not reach is NOT READ, never a failure. THE ONE ASK, the gate's last step. The tell's
+# wording is a SEAT PLACEHOLDER (2026-12-08).
+SG4:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give bone_club"
+  - wait: 2
+  - hold: bone_club
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - cmd: "rpg strength set 100"
+  - wait: 5
+  - probe: j4
+  - probe_strength: ""
+  - tell: "Hold the Bone Club. Jump and hit the zombie on your way down, three or four times, and watch the Strength bar above your hotbar. Then stop attacking and watch it refill."
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - wait: 50
+  - probe_strength: ""
+  - probe: j4
+  - cmd: "kill @e[tag=j4,distance=..16]"
+  - ask: "1 1200 When your jump attack hit, did the Strength bar above your hotbar drop by 10?"
