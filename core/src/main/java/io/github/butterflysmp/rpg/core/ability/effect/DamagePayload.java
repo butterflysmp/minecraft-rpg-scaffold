@@ -112,7 +112,8 @@ public final class DamagePayload {
     private static Optional<TriggerDamage> damageOf(EffectSpec effect, double weaponAttackDamage) {
         return switch (effect) {
             case EffectSpec.WeaponDamage w ->
-                    Optional.of(new TriggerDamage(weaponAttackDamage, w.element(), DamageSource.WEAPON_STAT));
+                    // FR2: the authored multiplier is part of what this trigger deals (Fracture's 66 on a 44 club).
+                    Optional.of(new TriggerDamage(weaponAttackDamage * w.multiplier(), w.element(), DamageSource.WEAPON_STAT));
             case EffectSpec.Damage d ->
                     Optional.of(new TriggerDamage(d.amount(), d.element(), DamageSource.ABILITY_LITERAL));
             case EffectSpec.Burst b        -> firstDamage(b.effects(), weaponAttackDamage);

@@ -11,6 +11,7 @@ import io.github.butterflysmp.rpg.core.combat.Aim;
 import io.github.butterflysmp.rpg.core.combat.CombatantSnapshot;
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.combat.FireCadence;
+import io.github.butterflysmp.rpg.core.weapon.JumpAttack;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.core.weapon.WeaponService;
@@ -401,14 +402,39 @@ public final class WeaponFire {
      */
     public record Landed(double amount, String element) {}
 
+    /**
+     * WITH VANILLA'S CRITICAL VERDICT AND HIS STRENGTH (the seat's JA2 and JA3, 2026-12-08).
+     *
+     * <p>{@code critical} is {@code EntityDamageByEntityEvent.isCritical()}, vanilla's own judgement of this swing (READ,
+     * {@code docs/accounts/strength-reads.md}). When {@link JumpAttack#decide} casts, the held weapon's
+     * {@code jump_attack} on_hit lands IN PLACE OF the left click's: one hit, one payload, the cost spent once. Otherwise
+     * the left click's payload lands exactly as before and nothing is spent. Every other step below is unchanged, on
+     * either payload (the drumming beat, the snapshot and its crit roll, durability, the sweep stash).
+     */
     public static Optional<Landed> landVanillaMelee(Player attacker, LivingEntity victim,
-                                        double charge, WeaponRegistry weapons,
-                                        AdapterContext adapters, CooldownTracker cooldowns) {
+                                        double charge, boolean critical, StrengthStamps strength,
+                                        WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns) {
         Optional<String> heldId = WeaponItems.heldWeaponId(attacker, adapters.keys());
-        Optional<AbilityDefinition> trigger = heldId
-                .flatMap(weapons::find)
-                .flatMap(WeaponDefinition::vanillaMeleeTrigger);
+        Optional<WeaponDefinition> held = heldId.flatMap(weapons::find);
+        Optional<AbilityDefinition> trigger = held.flatMap(WeaponDefinition::vanillaMeleeTrigger);
         if (trigger.isEmpty()) return Optional.empty();
+        // JA3: decided BEFORE the snapshot and the landing, so the hit lands one payload. The lines are written always
+        // (JA6), the stamp's line alone is under the trace switch. Short of Strength he is told nothing.
+        if (strength != null) {
+            JumpAttack.Outcome outcome = JumpAttack.decide(critical, held.get().trigger(WeaponDefinition.JUMP_ATTACK),
+                    strength.purse(attacker.getUniqueId()));
+            long tick = org.bukkit.Bukkit.getCurrentTick();
+            switch (outcome) {
+                case JumpAttack.Outcome.Cast cast -> {
+                    trigger = Optional.of(cast.trigger());
+                    adapters.log().info(JumpAttack.castLine(attacker.getName(), heldId.get(), cast,
+                            victim.getUniqueId().toString(), tick));
+                }
+                case JumpAttack.Outcome.Refused refused ->
+                        adapters.log().info(JumpAttack.refusedLine(attacker.getName(), heldId.get(), refused, tick));
+                case JumpAttack.Outcome.Plain plain -> { }
+            }
+        }
         double chargeScale = io.github.butterflysmp.rpg.core.combat.AttackCharge.scale(charge);
 
         // DRUMMING BEAT (the Bone Club's M4 to M8, 2026-11-26): decided HERE, before the snapshot, because the snapshot is

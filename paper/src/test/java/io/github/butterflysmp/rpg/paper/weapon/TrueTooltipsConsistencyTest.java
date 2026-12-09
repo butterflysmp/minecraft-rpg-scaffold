@@ -152,7 +152,17 @@ class TrueTooltipsConsistencyTest {
 
         List<Hit> hits = new ArrayList<>();
         boolean basicPlaced = false;
-        for (AbilityDefinition a : all) {
+        for (int i = 0; i < all.size(); i++) {
+            AbilityDefinition a = all.get(i);
+            // THE JUMP ATTACK (FR2, 2026-12-08): the engine lands it IN PLACE OF the basic hit on a critical swing, the
+            // item's term times its authored multiplier, last (EffectApplier's WeaponDamage arm). Its own hit, never the
+            // stat block's.
+            if (i < own.size() && w.triggers().get(i).input().equals(WeaponDefinition.JUMP_ATTACK)) {
+                double multiplier = a.onHit().stream().filter(e -> e instanceof EffectSpec.WeaponDamage)
+                        .map(e -> ((EffectSpec.WeaponDamage) e).multiplier()).findFirst().orElseThrow();
+                hits.add(new Hit(item.applyAsDouble(w.attackDamage()) * multiplier, 1));
+                continue;
+            }
             if (DamagePayload.isBasicAttack(a.onHit())) {
                 if (!basicPlaced) {
                     basicPlaced = true;

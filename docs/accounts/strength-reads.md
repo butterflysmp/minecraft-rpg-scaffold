@@ -45,3 +45,68 @@ reach. A swing at a block stamps, once per tick while mining (CC'S CALL; the alt
 **INFERRED: a driven `attack` does not stamp.** `Player#attack` raises no `PlayerArmSwingEvent` (the gate rules:
 "`Player#attack` skips ... the arm-swing packet"). A cast it lands still restarts the wait, because the spend writes the
 pool at that tick (`ResourcePool.tryConsume`; `StrengthRegenTest.aSpendRestartsTheWaitAsAStampDoes`).
+
+## JA2: VANILLA'S CRITICAL VERDICT, AND WHERE IT REACHES US
+
+**READ, `net.minecraft.world.entity.player.Player.attack`:** the hit is critical when all three hold, in this order:
+`getAttackStrengthScale(0.5f)` (offset 91) is above `0.9f` (165); `canCriticalAttack(target)` (232); and the world's
+Paper setting `disablePlayerCrits` (263) is off. On a crit it calls `DamageSource.critical()` (283) and multiplies the
+damage by `1.5f` (290).
+
+**READ, `Player.canCriticalAttack(Entity)`:** `fallDistance > 0` (offset 1), not `onGround()` (10), not
+`onClimbable()` (17), not `isInWater()` (24), not `isMobilityRestricted()` (31), not `isPassenger()` (38), the target
+`instanceof LivingEntity` (45), and not `isSprinting()` (52). **A falling, non-sprinting, fully charged hit.**
+
+**READ, `org.bukkit.craftbukkit.event.CraftEventFactory`:** the damage event's construction reads
+`DamageSource.isCritical()` (offsets 291 and 796) and passes it as the last argument of
+`EntityDamageByEntityEvent.<init>(Entity, Entity, DamageCause, DamageSource, Map, Map, boolean)`.
+**READ, paper-api 26.3.build.273-stable:** `EntityDamageByEntityEvent` declares `public boolean isCritical()`.
+
+**So the verdict reaches us as one boolean, at the event where our melee hit is priced** (`RpgListeners.onPlayerMeleeAttack`).
+JA2 uses `event.isCritical()` and re-derives nothing. No NMS.
+
+**JA4, the vanilla ×1.5 lands on nothing of ours. INFERRED from our code:** it multiplies vanilla's damage, and
+`onPlayerMeleeAttack` replaces vanilla's damage with the token before our payload lands. The token's own tests hold that.
+
+## FR3: KNOCKBACK V, OUR EFFECT, AND WHY THE SEAT MUST RULE (A STOP)
+
+**READ, `data/minecraft/enchantment/knockback.json` in the server jar:** effect `minecraft:knockback`, type
+`minecraft:add`, `linear` with base `1.0` and `per_level_above_first` `1.0`; `max_level` `2`. **So level V (above
+vanilla's maximum, reachable only by command) adds `5.0`.**
+
+**READ, `Player.attack`:** the extra knockback is `getKnockback(target, source)`, plus `0.5` when sprinting, applied
+through `causeExtraKnockback`. `getKnockback` is the `ATTACK_KNOCKBACK` attribute modified by the enchantment
+(`EnchantmentHelper.modifyKnockback`), divided by `2`. **So Knockback V gives an extra strength of `5.0 / 2 = 2.5`.**
+**UNVERIFIED: the player's own `ATTACK_KNOCKBACK` base**, which is not read here. The `2.5` assumes it is `0`; any
+base adds half of itself.
+
+**READ, `LivingEntity.knockback(double, double, double, ...)`:** the strength is scaled by `1 − knockback resistance`;
+the new velocity is `(old.x/2 − n.x·s, onGround ? min(0.4, old.y/2 + s) : old.y, old.z/2 − n.z·s)`, with `n` the
+normalised direction.
+
+**READ, `LivingEntity.dealDefaultKnockback`:** every hurt applies a base push of `0.4` (`ldc2_w 0.4000000059604645d`).
+**READ of our code:** `onCombatKnockback` lets an `ENTITY_ATTACK` push through when `meleeHits.landedThisTick`, so
+**vanilla's base push already lands on our melee hits, Fracture's included.**
+
+**READ of our code, THE CONTRADICTION:** `CastExecutor.landBasicMelee` detonates at `target.state().position()`. The
+Knockback arm in `EffectApplier` takes its direction as `position − origin`, which is zero there. `BukkitCombatant.applyKnockback`
+normalises and adds only when `lengthSquared() > 0`. **A knockback effect on a melee hit therefore throws nothing.**
+**EXECUTED:** `MeleeKnockbackDirectionTest.aMeleeKnockbackGetsAZeroDirection`: the arm runs with strength `2.5` and
+direction `(0, 0, 0)`; control, the hit landed (`1000 → 956`).
+
+**So FR3 ("a knockback ... direction: the existing effect's") cannot be built as written.** By the brief's STOP rule
+the seat rules it, not CC. `bone_club.yml` authors no knockback, and its description drops "and it hurls the target
+back" (CC'S CALL, so the tooltip does not promise a push it does not give). Two ways the seat might rule, neither built:
+(a) give `landBasicMelee` the attacker as the origin, which changes the meaning of every knockback it lands (none
+ships today: `git grep -l "type: knockback"` over the shipped content lists eight `class: ranger` weapons and three
+abilities, `ember_step` and `sunder` (`type: dash`) and `void_slash` (`type: melee` with no `weapon_damage`, so not
+vanilla-driven and never landed by `landBasicMelee`)); or (b) a separate push away from the attacker for Fracture
+alone.
+
+## A SUSPICION WITHDRAWN: THE VANILLA-SHOT PATH
+
+`CastExecutor.landVanillaShot` also detonates at the victim's own position, so a knockback in a `shot` trigger would
+receive a zero direction too. **No shipped weapon binds a `shot` trigger** (a grep of `^  shot:` across the shipped
+weapons matched nothing; control: the same form, `^  draw:`, matched 5 files). The bows' `knockback 0.1` is on their
+`draw` trigger, a projectile of ours that detonates at its own position. **Latent, not live.** Recorded here so the
+first weapon that binds `shot` with a knockback reads it.

@@ -54,7 +54,28 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
      * equally -- so "which effect type" no longer decides whether class-typed gear reaches a payload.
      * The held weapon's class does. Costed/ability payloads keep the literal {@link Damage}.
      */
-    record WeaponDamage(String element) implements Targeted {}
+    record WeaponDamage(String element, double multiplier) implements Targeted {
+
+        /**
+         * THE MULTIPLIER (the seat's FR2, 2026-12-08; BEN, of Fracture: "deals an extra 50% damage"): ONE more factor on
+         * the WHOLE of the hit, after every other term (score, enchant, class and level bonus, charge, crit), so the hit
+         * sends exactly {@code multiplier x} what the same swing's plain hit would have. Optional in content
+         * ({@code multiplier:}), {@link #NONE} when absent, and {@code x * 1.0 == x}, so every weapon_damage authored
+         * before it is bit-for-bit unchanged. Refused unless finite and above 0.
+         */
+        public WeaponDamage {
+            if (!(multiplier > 0) || Double.isInfinite(multiplier)) {
+                throw new IllegalArgumentException("Effect 'weapon_damage' multiplier must be above 0, got: " + multiplier);
+            }
+        }
+
+        /** No multiplier: every weapon_damage before FR2. */
+        public static final double NONE = 1.0;
+
+        public WeaponDamage(String element) {
+            this(element, NONE);
+        }
+    }
 
     record Heal(double amount) implements Targeted {}
 

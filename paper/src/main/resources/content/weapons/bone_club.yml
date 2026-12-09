@@ -39,3 +39,33 @@ triggers:
     on_hit:
       - type: weapon_damage
         element: kinetic
+  # FRACTURE (the seat's FR1 to FR6, 2026-12-08). BEN: "First ability for the bone club. Fracture, cost 10 strength." and
+  # "Actually stratch that. Fracture - deals an extra 50% damage and throws the target back (about as much as knockback 5
+  # would)". Cast by a melee hit VANILLA judges critical (a falling hit), in place of the left click's payload
+  # (WeaponDefinition.JUMP_ATTACK, JumpAttack.decide).
+  #   name "Fracture"          BEN.
+  #   cost 10 strength         BEN ("cost 10 strength"; the seat's assumption that the replacement kept it, OPEN FOR BEN).
+  #   NO cooldown_ticks        the seat's JA5: Strength is its only limit. Absent is 0.
+  #   multiplier 1.5           BEN ("an extra 50% damage"): one factor on the whole hit (EffectSpec.WeaponDamage).
+  #   NO knockback             HELD, a STOP on the seat's FR3 (2026-12-08): on a melee hit the knockback effect's
+  #                            direction is the victim's position minus the victim's position, a zero vector, so the
+  #                            existing effect would throw nothing. docs/accounts/strength-reads.md, FR3. The seat rules.
+  #   description              SEAT PLACEHOLDER 2026-12-08; its "hurls the target back" clause is held with FR3.
+  #   cast                     the left click's own (a melee hit with a weapon_damage payload: what JA1 requires).
+  jump_attack:
+    name: "Fracture"
+    description:
+      - "A falling strike: +50% damage."
+    cost:
+      resource: strength
+      amount: 10
+    cast:
+      type: melee
+      reach: 3.0          # SEAT PLACEHOLDER 2026-11-26: the swords', as the left click
+      arc_degrees: 120    # SEAT PLACEHOLDER 2026-11-26: the swords', as the left click
+    on_hit:
+      - type: weapon_damage
+        element: kinetic
+        multiplier: 1.5
+      - type: visual
+        visual_id: bone_club_fracture   # SEAT PLACEHOLDER 2026-12-08 (FR6)

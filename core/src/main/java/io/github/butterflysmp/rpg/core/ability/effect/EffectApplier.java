@@ -208,6 +208,9 @@ public final class EffectApplier {
                         caster.chargeScale(), caster.critMultiplier());
                 if (amount > 0 && target.state().alive()) {
                     amount *= world.hitChainFactor(caster, target);   // WILDFIRE, the same term for the stat-reading arm
+                    // FR2 (2026-12-08): the authored multiplier, one factor on the whole hit (Fracture's 1.5). 1.0 for
+                    // every weapon_damage that authors none, and x * 1.0 == x.
+                    amount *= wd.multiplier();
                     target.handle().applyDamage(amount, caster.id(), CritState.of(caster.critMultiplier()),
                             DefenseRule.APPLIES, wd.element(),   // MANA BURN's stamp, the same for this arm
                             HitAccrual.weapon().withScorchStamp(BehaviourHits.scorchStamp(caster, target)));

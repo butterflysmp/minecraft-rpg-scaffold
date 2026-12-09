@@ -333,7 +333,15 @@ class GateRideableWolfNumbersTest {
 
     @Test
     void r0_theVisualsAre66_twoMoreThanMaster() {
-        assertEquals(66, new VisualLoader(quiet()).loadAll(CONTENT.resolve("visuals").toFile()).size(),
+        // LATER STACKS' VISUALS (dated, 2026-12-08): GATE-rideable-wolf is FROZEN and cites this method by name, so it keeps
+        // its claim about ITS tree: today's visuals less those a later stack added. str/b-jump-attack added
+        // bone_club_fracture; GATE-strength's numbers test pins the new total, 67.
+        java.util.Set<String> later = java.util.Set.of("bone_club_fracture");
+        var loaded = new VisualLoader(quiet()).loadAll(CONTENT.resolve("visuals").toFile());
+        for (String id : later) {
+            assertTrue(new File(CONTENT.resolve("visuals").toFile(), id + ".yml").isFile(), "control: " + id + " is shipped");
+        }
+        assertEquals(66, loaded.size() - later.size(),
                 "Loaded ... 66 visuals (64 on origin/master 8e1ee981, by git ls-tree; + bone_whistle_bite, bone_whistle_leap)");
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_bite.yml").isFile());
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_leap.yml").isFile());

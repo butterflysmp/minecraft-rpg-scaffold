@@ -115,6 +115,7 @@ class ChronosCooldownTableTest {
             "blaze_lantern/left_click base=0 I=0 II=0 III=0 floor=0",
             "boltor/right_click base=16 I=14 II=13 III=11 floor=0",
             "bone_club/left_click base=0 I=0 II=0 III=0 floor=0",
+            "bone_club/jump_attack base=0 I=0 II=0 III=0 floor=0",   // 2026-12-08: + Fracture (JA5: no cooldown)
             "bone_whistle/right_click base=400 I=360 II=320 III=280 floor=0",
             "bone_whistle/left_click base=0 I=0 II=0 III=0 floor=0",
             "bow/draw base=0 I=0 II=0 III=0 floor=0",   // the bow engine, 2026-12-05 (was bow/shot)

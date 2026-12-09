@@ -1,0 +1,20 @@
+# The id of this visual is its filename: bone_club_fracture.
+#
+# FRACTURE's hit (the seat's FR6, 2026-12-08): played once, at the body the jump attack landed on (a melee hit's
+# impact is the victim's position, CastExecutor.landBasicMelee). SEAT PLACEHOLDER 2026-12-08, the whole look: a puff
+# and a bone crack. Ben has chosen none.
+#
+# NOT the CRIT particle, on purpose: a crit burst means OUR crit roll and nothing else (VanillaCritParticleListener's
+# javadoc), and a Fracture is vanilla's critical verdict, not our roll. Both names READ in the pinned paper-api
+# 26.3.build.273 (Particle.POOF, Sound.BLOCK_BONE_BLOCK_BREAK).
+
+steps:
+  - type: particle
+    particle: POOF
+    count: 8
+    spread: 0.3
+    speed: 0.05
+  - type: sound
+    key: block.bone_block.break
+    volume: 1.0
+    pitch: 0.8
