@@ -8,6 +8,8 @@ import io.github.butterflysmp.rpg.core.combat.Crit;
 import io.github.butterflysmp.rpg.core.combat.MaxResolver;
 import io.github.butterflysmp.rpg.core.combat.RegenResolver;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
+import io.github.butterflysmp.rpg.core.mob.MeleeSeed;
+import io.github.butterflysmp.rpg.core.mob.MobGearScore;
 import io.github.butterflysmp.rpg.core.mob.MobScaling;
 import io.github.butterflysmp.rpg.core.progression.LevelBonus;
 import io.github.butterflysmp.rpg.core.weapon.GearScore;
@@ -384,6 +386,136 @@ class GateStrengthNumbersTest {
         assertEquals("55.968", f(plain(club, 100, NO) * low * jumpMultiplier(club)));
         assertEquals("111.936", f(plain(club, 100, CRIT) * low * jumpMultiplier(club)));
         assertEquals("37.312", f(plain(club, 100, NO) * low));
+    }
+
+    /**
+     * K4 SAFETY (2026-12-09), S-1 to S-3, the three thrown bodies that keep their AI (j2, j3a, j4). Two guards, each
+     * EXECUTED. <b>No damage:</b> a mob's melee hit is priced at its SEEDED attack (READ in GATE-tomes:
+     * {@code MobNameplateManager} seeds {@code MobScaling.attackDamage(MeleeSeed.attack(base, main hand))}), the base its
+     * {@code attack_damage} 0 and its hand empty (the NBT summon skips {@code finalizeSpawn}, READ, {@code SummonCommand}),
+     * at the overworld's 100 AND at the worst score a mob can carry, {@code MobGearScore.CAP}: 0.000 each. <b>No reach in
+     * SG2 and SG3:</b> {@code Mob.DEFAULT_ATTACK_REACH} (READ in GATE-tomes) touches at 1.428 between two 0.6-wide bodies;
+     * each stands 2 or more east, {@code movement_speed} 0, and the throw only moves it away. SG4's j4 CAN be reached (he
+     * walks to it): its hit is the first guard's 0.000. THE SUM: 0.000, at most 20.000.
+     */
+    @Test
+    void k4Safety_theThrownBodies_dealZeroAtTheWorstScore_andTwoOfThreeCannotReach() {
+        double at100 = MobScaling.attackDamage(MeleeSeed.attack(0.0, List.of()).attack(), false, true, 100);
+        double atCap = MobScaling.attackDamage(MeleeSeed.attack(0.0, List.of()).attack(), false, true, MobGearScore.CAP);
+        assertEquals("0.000", f(at100));
+        assertEquals("0.000", f(atCap));
+        assertEquals(500, MobGearScore.CAP);
+        // CONTROL: the pricing is not blind: a vanilla zombie's 3.0 at the cap is more than 0.
+        assertTrue(MobScaling.attackDamage(MeleeSeed.attack(3.0, List.of()).attack(), false, true, MobGearScore.CAP) > 0);
+        double reach = 0.3 + (Math.sqrt(2.04f) - 0.6f) + 0.3;
+        assertEquals("1.428", f(reach));
+        Pattern east = Pattern.compile("^CMD summon zombie ~(\\d+) ~ ~0 .*Tags:\\[\"(j2|j3a|j4)\",");
+        List<String> stands = new ArrayList<>();
+        for (String row : List.of("SG2", "SG3", "SG4")) {
+            for (String s : steps(row)) {
+                Matcher m = east.matcher(s);
+                if (m.find()) {
+                    assertTrue(Integer.parseInt(m.group(1)) > reach, s);
+                    stands.add(m.group(2) + "@" + m.group(1));
+                }
+            }
+        }
+        assertEquals(List.of("j2@2", "j3a@2", "j4@3"), stands);
+        double sum = 3 * Math.max(at100, atCap);
+        assertEquals("0.000", f(sum));
+        assertTrue(sum <= 20.0);
+    }
+
+    /** READ (26.3 jar): {@code LivingEntity.dealDefaultKnockback}'s strength, the float 0.4 widened. */
+    static final double VANILLA_PUSH = 0.4000000059604645;
+
+    /**
+     * The throw, a MODEL of {@code LivingEntity.travelInAir} with the constants READ from the 26.3 jar (gravity 0.08,
+     * {@code Attributes}; block friction 0.6f, {@code BlockBehaviour$Properties}; air 0.91f; vertical drag 0.98; the
+     * modifiers' defaults 1.0) and vanilla's {@code knockback} (horizontal {@code old/2 + s}, vertical on the ground
+     * {@code min(0.4, old/2 + s)}). The body rests on the floor (its resting vertical velocity {@code (0 - 0.08) x 0.98}),
+     * takes vanilla's push, and our {@code extra} along the same level line, either BEFORE its first move (READ for a
+     * packet attack) or AFTER one move on vanilla's alone ({@code oursLate}: the DRIVEN attack runs in his entity
+     * scheduler, and whether the zombie's scheduler runs our task in that tick's pass or the next is NOT READ; both are
+     * modelled). It omits vanilla's sub-0.003 velocity cut. Returns {distance along the line, the feet's highest lift}.
+     */
+    static double[] throwModel(double vy0, double extra, boolean oursLate, int ticks) {
+        double x = 0;
+        double y = 0;
+        double vx = VANILLA_PUSH;
+        double vy = Math.min(0.4, vy0 / 2 + VANILLA_PUSH);
+        boolean onGround = true;
+        double peak = 0;
+        if (!oursLate) vx += extra;
+        for (int t = 1; t <= ticks; t++) {
+            if (oursLate && t == 2) vx += extra;
+            double g = onGround ? 0.6f * 0.91f : 0.91f;
+            x += vx;
+            y += vy;
+            if (y <= 0) {
+                y = 0;
+                vy = 0;
+                onGround = true;
+            } else {
+                onGround = false;
+            }
+            peak = Math.max(peak, y);
+            vy = (vy - 0.08) * 0.98;
+            vx *= g;
+        }
+        return new double[] {x, peak};
+    }
+
+    private static double fractureKnockback() {
+        List<Double> k = weapon("bone_club").trigger(WeaponDefinition.JUMP_ATTACK).orElseThrow().ability().onHit().stream()
+                .filter(e -> e instanceof EffectSpec.Knockback).map(e -> ((EffectSpec.Knockback) e).strength()).toList();
+        assertEquals(1, k.size());
+        return k.getFirst();
+    }
+
+    /**
+     * K4, SG2's displacement clause and SG3 (a)'s comparison, on the shipped Fracture's {@code knockback} and the FILE'S
+     * ticks from the attack to the second place read ({@code GateStrengthCommandTest.displacementTicks}, 22 in both).
+     * SG2's body travels 13.459 (ours before the first move) or 18.780 (after one); SG3 (a)'s, vanilla's push alone,
+     * 1.994. BOUND in the gate: SG2's farther than SG3 (a)'s. The distances are REPORTED. DELETED (Fracture without its
+     * knockback), SG2 reads SG3 (a)'s 1.994 and the comparison fails: the row measures the rule, not its fixture.
+     */
+    @Test
+    void k4_sg2sBodyTravelsFartherThanSg3a_inTheSameTicks_andDeletedItReadsTheSame() {
+        double rest = (0 - 0.08) * 0.98;
+        double extra = fractureKnockback();
+        assertEquals("2.300", f(extra));
+        int t2 = GateStrengthCommandTest.displacementTicks("SG2", "ATTACK j2");
+        int t3 = GateStrengthCommandTest.displacementTicks("SG3", "ATTACK j3a");
+        assertEquals(t2, t3, "the same ticks");
+        double early = throwModel(rest, extra, false, t2)[0];
+        double late = throwModel(rest, extra, true, t2)[0];
+        double plain = throwModel(rest, 0.0, false, t3)[0];
+        assertEquals(List.of("13.459", "18.780", "1.994"), List.of(f(early), f(late), f(plain)));
+        assertEquals(f(plain), f(throwModel(rest, 0.0, true, t3)[0]), "SG3 (a) has no second push: one figure");
+        assertTrue(early > plain && late > plain, "BOUND: SG2's farther, in either order");
+        assertEquals(f(plain), f(throwModel(rest, 0.0, false, t2)[0]), "DELETED: SG2 reads the same as SG3 (a)");
+    }
+
+    /**
+     * K4, the coordinate table: every place a thrown body can come to rest is bounded by the pad's BARRIER rim. The rim
+     * stands {@code RIM_HEIGHT} blocks above the floor on all four sides (READ, {@code SelfTestPadShape}); the highest
+     * lift any push can give is from vanilla's ground clamp, 0.4 (READ: {@code min(0.4, ...)}), and ours adds none (a
+     * melee push is level, K1). EXECUTED: from that clamp the feet rise 1.153 at most, under the rim's 4; collision is
+     * swept ({@code Entity.collide} expands the box towards the move, READ: {@code AABB.expandTowards}), so no step
+     * crosses the rim between two ticks. SG2's body rests at 2.5 + 18.781 east at most (to rest, 200 ticks), inside
+     * {@code X2} 45 + 1 - 0.3.
+     */
+    @Test
+    void k4_everyRestingPlaceIsInsideThePadsRim() {
+        double worstLift = throwModel(0.8, 2.3, false, 200)[1];
+        assertEquals("1.153", f(worstLift));
+        assertTrue(worstLift < SelfTestPadShape.RIM_HEIGHT);
+        double rest = (0 - 0.08) * 0.98;
+        double farthest = Math.max(throwModel(rest, fractureKnockback(), false, 200)[0],
+                throwModel(rest, fractureKnockback(), true, 200)[0]);
+        assertEquals("18.782", f(farthest));
+        assertTrue(2.5 + farthest < SelfTestPadShape.X2 + 1 - 0.3);
     }
 
     /** R0e: the visuals count moves 66 to 67 (Fracture's); the reference boot read 66. */

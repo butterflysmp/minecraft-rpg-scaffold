@@ -3,7 +3,8 @@
 **Status: NOT RUN. NEVER APPROVED: editable until the seat approves its boot, and FROZEN from that approval.** The gate
 of the seat's brief of 2026-12-08, "STRENGTH, THE JUMP ATTACK, AND THE BONE CLUB'S FRACTURE (BUILD)", PR str/d-gate.
 **Every prediction below was written before any boot.** No boot without the seat's approval from origin and Ben's own
-"ready". The scenario is `paper/src/main/resources/selftest/GATE-strength.yml`. Two tests hold it:
+"ready". **AMENDED 2026-12-09, before any boot, by the seat's AMENDMENT 1 (FR3 RULED, K1 to K4):** Fracture now throws
+the target back, and K4 binds SG2's displacement; every K4 change is marked *(K4)* below. The scenario is `paper/src/main/resources/selftest/GATE-strength.yml`. Two tests hold it:
 - `GateStrengthCommandTest`: the queue, the lint, the pad at night, SAFETY's shape, each attack's witness in its own
   tick, SG1's empty-hand control, SG4's window and THE ONE ASK last, and the parse table.
 - `GateStrengthNumbersTest`: every BINDING number, EXECUTED on the SHIPPED content (the real weapon loader, the plugin's
@@ -21,9 +22,11 @@ on **THE ONE ASK**. **NO ROW AIMS A HIT AT HIM.** Three driven falls of 2 blocks
 **THE STACK**, each PR on the one below, on `ench/d-gate` `ef841212` (#517):
 - **#518 `str/a-strength`** `32b85dfa` (ST1-ST5): FULL, reason 1 (`core/**/combat/**`, `core/**/ability/**`,
   `RpgListeners.java`).
-- **#519 `str/b-jump-attack`** `b35b0f0f` (JA1-JA6, FR1-FR6, C1): FULL, reason 1 (`core/**/ability/**`,
-  `RpgListeners.java`); also reason 5 (the `jump_attack` input and the `multiplier` key are new). **FR3 is a STOP.**
-- **#520 `str/c-probes`** `c957fb17`: LIGHT (the probe verb and the dev command).
+- **#519 `str/b-jump-attack`** `a3a488b0` (JA1-JA6, FR1-FR6, C1; and K1-K3, the seat's 2026-12-09): FULL, reason 1
+  (`core/**/ability/**`, `core/**/combat/**`, `paper/**/adapter/**`, `RpgListeners.java`); also reason 5 (the
+  `jump_attack` input and the `multiplier` key are new). **FR3 is RULED** (K1: a melee push leaves the attacker; K2:
+  `knockback 2.3`; K3: the description).
+- **#520 `str/c-probes`** `c227d805` (rebased onto `a3a488b0`, unchanged): LIGHT (the probe verb and the dev command).
 - This branch, **`str/d-gate`**: LIGHT. This document, its R0b script, its scenario and index line, two tests, the shared
   tests' counts and `docs/PLAYTEST.md`.
 
@@ -35,7 +38,7 @@ attack waits past its weapon's FULL CHARGE** since the last `hold` or `reset_cha
 0.8 gives 25, the iron sword 1.6 gives 12.5; every row waits 40), so chargeScale is 1.0
 (`GateStrengthNumbersTest.everyAttack_waitsPastItsWeaponsFullCharge`).
 
-**NIGHT:** `time set 18000` in the setup, so no NoAI zombie burns while its health is read.
+**NIGHT:** `time set 18000` in the setup, so no zombie burns while its health is read.
 
 ## UNREAD HERE, AND THE UNIT TEST THAT HOLDS EACH
 
@@ -45,7 +48,8 @@ attack waits past its weapon's FULL CHARGE** since the last `hold` or `reset_cha
 | **JA1: the jump attack's load refusals** (a non-melee class, a left click that is not a melee hit, a jump attack that is not one, a mana cost) | a load refusal; no shipped file carries one | `JumpAttackTest.itIsRefusedOnEveryOtherClassByName`, `itIsRefusedWhenTheLeftClickIsNotAMeleeHit`, `itIsRefusedWhenItIsNotAMeleeHitItself`, `itIsRefusedWhenItCostsMana` |
 | **ST1: full at a join and at a respawn** | the gate does not log him out or kill him | `StrengthWiringTest.heArrivesFullAtAJoinAndAtARespawn`, `StrengthRegenTest.anOwnerWithNoEntryIsFullAndAStampWritesFull` |
 | **The bar's ABSENCE with a non-melee weapon in hand** | the client draws it | `StrengthBarTextTest.withoutAMeleeWeaponTheBarIsTheBarBeforeStrength`; his eyes: `docs/PLAYTEST.md` (one line) |
-| **FR3: the throw against a real Knockback V** | HELD BY THE FR3 STOP: Fracture authors no push (`docs/accounts/strength-reads.md`, FR3) | `MeleeKnockbackDirectionTest.aMeleeKnockbackGetsAZeroDirection` (the zero direction, EXECUTED); his eyes: `docs/PLAYTEST.md` (one line) |
+| **K1: a melee push leaves the ATTACKER, on the level; the coincident case is his level facing; never zero; every other push keeps position minus origin** | the gate stages one line, him to the body; the coincident and last-resort cases need a body on his feet | `MeleeKnockbackDirectionTest.aMeleeKnockbackPushesFromTheAttackersFeetToTheVictimsOnTheLevel`, `whenTheFeetCoincideOnTheLevelItIsTheAttackersLevelFacing`, `theLastResortIsNeverZero`, `aProjectilesKnockbackKeepsPositionMinusTheImpactPoint` *(K4)* |
+| **K2: the throw against a real Knockback V** (2.700 level speed, both; resistance ignored by ours) | no shipped weapon carries Knockback V | `FractureThrowTest.fracturesThrowLeavesTheLevelSpeedOfVanillasKnockbackFive`, `theStrengthIsAuthoredForTheOrderRead`, `ourPushIgnoresKnockbackResistance`; his eyes: `docs/PLAYTEST.md` (one line) *(K4)* |
 | **JA4: vanilla's own x1.5 reaches nothing of ours** | it lands on the token, which the listener replaces | `JumpAttackWiringTest.theVerdictIsVanillasOwnPassedFromTheDamageEvent`, `FractureDamageTest.fractureSendsSixtySixWhereThePlainHitSendsFortyFour` |
 | **The tooltip's Jump Attack block** (SEAT PLACEHOLDER label and description) | the client draws it | `BoneClubTooltipGateTest`, `TrueTooltipsConsistencyTest`, `GoldenLoreTest` |
 
@@ -69,6 +73,19 @@ attack waits past its weapon's FULL CHARGE** since the last `hold` or `reset_cha
 - **The driven fall's timing is a MODEL, not a binding:** under gravity 0.08 (READ, `Attributes`) and drag 0.98
   (INFERRED), a body falls 0.234 in 2 ticks and lands on tick 7 (EXECUTED,
   `GateStrengthNumbersTest.theFallModel_twoTicksIsMidFall`). The row binds its witness, never this.
+- ***(K4)* A NoAI mob does not move under a velocity** (READ, javap, 26.3; strength-reads.md, K4): `LivingEntity.aiStep`
+  calls `travel` only when `canSimulateMovement()` and `isEffectiveAi()`, and `Mob.isEffectiveAi` is false under NoAI;
+  every `Entity.move` call in `LivingEntity` lies under a `travel*` method, and `Mob` and the zombie's class chain call
+  none. **So the three bodies a hit must THROW (j2, j3a, j4) keep their AI**, with `attack_damage` 0 and
+  `movement_speed` 0 (the pad rule).
+- ***(K4)* The throw's travel** (READ, 26.3): `travelInAir` multiplies the level velocity by `0.6f × 0.91f` on a tick that
+  began on the ground (block friction 0.6f, the `BlockBehaviour$Properties` default, stone included) and `0.91f` in the
+  air, and the vertical by `(v − 0.08) × 0.98`; vanilla's `knockback` is `old/2 + s` on the level and `min(0.4, old/2 + s)`
+  upward on the ground, with `s` 0.4 for a melee hit (`dealDefaultKnockback`). **Our push lands AFTER vanilla's** (READ,
+  K2); **whether it lands before the body's first move is READ for a packet attack (yes) and NOT READ for the DRIVEN
+  attack**, which runs in his entity scheduler's pass, so the model carries both orders
+  (`GateStrengthNumbersTest.throwModel`). Collision is swept: `Entity.collide` gathers its colliders over the box
+  `expandTowards` the move (READ).
 
 ## THE CLOCK (READ)
 
@@ -91,7 +108,12 @@ The lines the rows bind, each with its writer (READ):
   PlayerArmSwingEvent HAND item=<i>`**, **`DRIVE reset_charge HumanEntity#resetCooldown cooldown=<a>-><b>`**
   (`SelfTestDrivers`). **`Player#attack` raises no arm swing** (gate-rows, *what the drivers skip*), so a DRIVEN attack
   writes no `STRENGTH stamp` line; the stamp is SG1's, by the `swing` verb.
-- **`SELF customHP=<h> at=<x y z> onGround=<b> fall=<f>`** (`SelfTestDrivers.probeSelf`).
+- **`SELF customHP=<h> at=<x y z> onGround=<b> fall=<f>`** (`SelfTestDrivers.probeSelf`; `at` is `%.2f`, world
+  coordinates).
+- ***(K4)* `POSITIONS ZOMBIE n=<n> at=[<dx> <dy> <dz>; …] radius=64`** (`SelfTestDrivers.probePositions`): every zombie
+  within 64 of his feet, each as its offset FROM HIS FEET, `%.2f`. It only READS. With one zombie alive in the row,
+  **`n=1`**; the body's place is the `SELF` line's `at` plus this offset, both written in the same tick (no wait between
+  them).
 - The `probe: <tag>` lines (a mob's health and place) and the `STREAK … result=plain` line a Bone Club hit writes under
   trace are **REPORTED**, never bound.
 
@@ -106,14 +128,17 @@ setup takes him to the pad.
 He watches SG1 to SG3: the dev commands set his Strength, and three times the test lifts him 2 blocks and strikes the
 zombie in front of him as he falls. **At SG4 a gold line asks for his hands** (SEAT PLACEHOLDER wording, 2026-12-08):
 "Hold the Bone Club. Jump and hit the zombie on your way down, three or four times, and watch the Strength bar above your
-hotbar. Then stop attacking and watch it refill." He has 1200 ticks (one minute). Then **THE ONE ASK**, answered in chat:
+hotbar. Each jump attack throws the zombie back, and it stays where it lands: walk to it for the next. Then stop
+attacking and watch it refill." *(K4: the throw sentence, 2026-12-09.)* He has 1200 ticks (one minute). Then **THE ONE ASK**, answered in chat:
 "When your jump attack hit, did the Strength bar above your hotbar drop by 10?" Then `/stop`, and nothing else.
 
 What the rows change, and what the run puts back: his RPG level 1; his inventory (the Bone Club, then the Iron Sword) at
 score 100 with no enchant; his Strength; armour slots emptied; night, clear weather, difficulty normal. The run's restore
 puts each back. No row builds a block.
 
-**What appears on the pad:** five NoAI zombies, one at a time. Not one can move or attack him.
+**What appears on the pad:** five zombies, one at a time. Two are NoAI (j3b, j3c). Three keep their AI so a hit can
+throw them (j2, j3a, j4, *K4*): each has `attack_damage` 0 and `movement_speed` 0, so it cannot walk, and a hit from one
+prices 0.000 (SAFETY). Thrown, they slide away from him and stop, at the latest at the pad's barrier rim.
 
 ## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`, every line ticked)
 
@@ -148,11 +173,14 @@ puts each back. No row builds a block.
 - **R0c:** `[Rpg] Build: <sha>`, `str/d-gate`'s head, shortened, and the tree it was built from named in the report.
   Not `-dirty`, not `unknown` (UNBOUND: STOP).
 - **R0d, THE JAR'S BYTES:** `powershell -File docs/gates/GATE-strength-r0b.ps1` (a FORWARD-slash path) on the DEPLOYED
-  jar. **PREDICTED: 14 `PRESENT`, 0 `ABSENT`; then 1 `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`; 20 lines.** The absent
-  needle (the melee path's old signature, without vanilla's verdict and the purse) has two controls: the third block's
-  first line (the same class, the same descriptor form, the new signature), and a run on the jar of `50fa5119`, which
-  read it **PRESENT** (2026-12-08, on `run\plugins` before this branch's boot). Every needle was read on this branch's
-  local build by the script itself, 2026-12-08: 14, 1 and 3, as predicted.
+  jar. **PREDICTED: 17 `PRESENT`, 0 `ABSENT`; then 1 `ABSENT`, 0 `PRESENT`; then 3 `PRESENT`; 23 lines.** *(K4: three
+  needles added for K1 to K3, 14 to 17: `applyAllLandedByMelee` in `CastExecutor.class` and `EffectApplier.class`, and
+  the description's `hurls the target back` in `bone_club.yml`.)* The absent needle (the melee path's old signature,
+  without vanilla's verdict and the purse) has two controls: the third block's first line (the same class, the same
+  descriptor form, the new signature), and a run on the jar of `50fa5119`, which read it **PRESENT** (2026-12-08, on
+  `run\plugins` before this branch's boot). Every needle was read on this branch's local build by the script itself:
+  14, 1 and 3 on 2026-12-08; 17, 1 and 3 on 2026-12-09 (the K4 build), as predicted. The three K4 needles' control:
+  on the jar in `run\plugins` (mtime 2026-12-08 12:53, before this stack), all three read **ABSENT** (2026-12-09).
 - **R0e, THE CONTENT COUNTS:** every `Loaded …`, `Custom recipes:`, `Mint-on-craft:`, `Convert-on-arrival:` and
   `Catalogue:` line, timestamps stripped and sorted, `diff`ed against the log of carried state 4 (the boot of `50fa5119`).
   **PREDICTED: ONE LINE MOVES, the `Loaded …` line, and only two of its fields: `66 visuals` becomes `67 visuals` (+1,
@@ -177,7 +205,8 @@ puts each back. No row builds a block.
   console as written there, bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row.
   **PREDICTED, by COUNT:** 2 `[Server]` lines (`PARSECHECK BEGIN`, `PARSECHECK END`); **exactly 1 parse reply** in the log
   after `Done`, the control's (`Expected double`); the 9 `rpg` rows reply as refusals of the console, **0** of them a
-  parse error. **New to any boot:** `tp @s ~ ~2 ~ -90 0` and `rpg strength set <n>`. Under the guard nothing executes:
+  parse error. **New to any boot:** `tp @s ~ ~2 ~ -90 0` and `rpg strength set <n>`; *(K4)* the AI summon form with
+  `attack_damage` and `movement_speed` in its `attributes` list (rows 29 to 31), and the `..64` tagged kills. Under the guard nothing executes:
   from the console `@s` is no entity.
 - **If R0 fails, STOP. No other reading is readable.**
 
@@ -198,11 +227,11 @@ s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 35 (26 vanilla, 
 | 5 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
 | 6 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
 | 7 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 8 | `kill @e[tag=j2,distance=..8]` | `execute if entity @s run kill @e[tag=j2,distance=..8]` |
-| 9 | `kill @e[tag=j3a,distance=..8]` | `execute if entity @s run kill @e[tag=j3a,distance=..8]` |
+| 8 | `kill @e[tag=j2,distance=..64]` | `execute if entity @s run kill @e[tag=j2,distance=..64]` |
+| 9 | `kill @e[tag=j3a,distance=..64]` | `execute if entity @s run kill @e[tag=j3a,distance=..64]` |
 | 10 | `kill @e[tag=j3b,distance=..8]` | `execute if entity @s run kill @e[tag=j3b,distance=..8]` |
 | 11 | `kill @e[tag=j3c,distance=..8]` | `execute if entity @s run kill @e[tag=j3c,distance=..8]` |
-| 12 | `kill @e[tag=j4,distance=..16]` | `execute if entity @s run kill @e[tag=j4,distance=..16]` |
+| 12 | `kill @e[tag=j4,distance=..64]` | `execute if entity @s run kill @e[tag=j4,distance=..64]` |
 | 13 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
 | 14 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
 | 15 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
@@ -217,11 +246,11 @@ s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 35 (26 vanilla, 
 | 24 | `rpg strength set 0` | `rpg strength set 0`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
 | 25 | `rpg strength set 100` | `rpg strength set 100`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
 | 26 | `rpg strength set 5` | `rpg strength set 5`, as it is: a player command; its reply is not predicted, only that it carries no parse error |
-| 27 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 28 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 29 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 30 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3c","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3c","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
-| 31 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` |
+| 27 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3b","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 28 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3c","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3c","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}` |
+| 29 | `summon zombie ~2 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
+| 30 | `summon zombie ~2 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j3a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` |
+| 31 | `summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` |
 | 32 | `time set 18000` | `execute if entity @s run time set 18000` |
 | 33 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
 | 34 | `tp @s ~ ~2 ~ -90 0` | `execute if entity @s run tp @s ~ ~2 ~ -90 0` |
@@ -239,20 +268,46 @@ z −4..4 from F. The pad's interior is x −2..45, z −13..13.
 |---|---|---|---|
 | his stand, every row | (0, 0) | yes | the row's `execute align` |
 | his driven lift (SG2, SG3 b and c) | (0, 0), 2 blocks up, falling back to (0, 0) | yes (the same column) | `tp @s ~ ~2 ~ -90 0` |
-| j2, j3a, j3b, j3c: NoAI zombies, one at a time | (2, 0) | yes | the rows' `summon` |
-| j4 (SG4): a NoAI zombie | (3, 0) | yes | SG4's `summon` |
-| the melee hits (driven and his) | act on the ONE victim the hit names | yes | `Player#attack` names its target; Fracture lands on that victim (`landBasicMelee`, strength-reads.md FR3) |
-| SG4: where his own feet go | his own; he is told only to jump and hit the zombie | the zombie is inside the box; the run's restore puts him back | SG4's tell |
+| j2, j3a, j3b, j3c, one at a time (j3b, j3c NoAI; j2, j3a with AI, *K4*) | (2, 0) | yes | the rows' `summon` |
+| j4 (SG4), with AI *(K4)* | (3, 0) | yes | SG4's `summon` |
+| the melee hits (driven and his) | act on the ONE victim the hit names | yes | `Player#attack` names its target; Fracture's damage and push land on that victim (`landBasicMelee`) |
+| ***(K4)* j3a's resting place after the plain hit** | (2 + 1.994, 0), MODEL | **yes** (x 3.99 ≤ 6) | `GateStrengthNumbersTest.k4_sg2sBodyTravelsFartherThanSg3a_…` |
+| ***(K4)* j2's resting place after Fracture** | (2 + 13.459, 0) or (2 + 18.780, 0) at 22 ticks, MODEL; at most (2 + 18.782, 0) at rest | **NO: outside the preflight box, BOUNDED BY THE PAD'S RIM**, inside its interior (x ≤ 45) | the same test; `k4_everyRestingPlaceIsInsideThePadsRim` |
+| ***(K4)* j4's resting places (SG4, his own hits, any direction)** | anywhere he throws it | **NO: BOUNDED BY THE PAD'S RIM** on all four sides | `k4_everyRestingPlaceIsInsideThePadsRim` |
+| SG4: where his own feet go | his own; he is told to jump, hit the zombie, and walk to it | inside the pad's rim; the run's restore puts him back | SG4's tell |
 
-**No step acts by radius except the bounded kills** (`kill @e[tag=<row's>,distance=..8]` and `..16`, each the row's own
-tag; the setup's tagged sweeps).
+***(K4)* WHY A THROWN BODY CANNOT LEAVE THE PAD, EXECUTED:** the rim is a BARRIER wall one block wide on all four sides,
+`RIM_HEIGHT` 4 blocks above the floor (READ, `SelfTestPadShape`). No push lifts a body more than vanilla's ground clamp,
+0.4 upward (READ, `knockback`'s `min(0.4, …)`); ours lifts none (K1: a melee push is level). From that clamp the feet
+rise **1.153** at most (EXECUTED, `k4_everyRestingPlaceIsInsideThePadsRim`), under the rim's 4, so no body passes over
+it; and collision is swept (`Entity.collide` over the box `expandTowards` the move, READ), so no tick steps through it.
+The preflight checked only `-2 -4 6 4`; **beyond it the pad's interior is the stone floor and air the pad builds itself
+(`SelfTestPadShape`), which no check of this gate reads.**
+
+**No step acts by radius except the bounded kills**, each the row's own tag: `kill @e[tag=<row's>,distance=..8]` (j3b,
+j3c) and `..64` (j2, j3a, j4, *K4*: a thrown body can rest up to the rim), and the setup's tagged sweeps. *(K4)* The
+`probe: <tag> 64` and `probe_positions zombie 64` reaches only READ.
 
 ## SAFETY — NOTHING MAY WOUND HIM: THE SUM IS 0, EVERY TERM EXECUTED
 
 - **No step aims a hit at him:** no `damage`, no `rpg damage`, no `kill @s`
-  (`GateStrengthCommandTest.safety_noHitAtHim_everyMobNoAI_threeTwoBlockFalls`).
-- **Every mob is NoAI and tagged `selftest`:** five zombies (j2, j3a, j3b, j3c, j4). None moves or attacks. Spawning is
-  off; the four vanilla hostile types are killed in the setup.
+  (`GateStrengthCommandTest.safety_noHitAtHim_thrownBodiesHarmless_restNoAI_threeTwoBlockFalls`).
+- **Every mob is tagged `selftest`:** five zombies. j3b and j3c are NoAI. Spawning is off; the four vanilla hostile types
+  are killed in the setup.
+- ***(K4)* THE THREE THROWN BODIES (j2, j3a, j4) KEEP THEIR AI, each priced at its worst READ bound, EXECUTED**
+  (`GateStrengthNumbersTest.k4Safety_theThrownBodies_dealZeroAtTheWorstScore_andTwoOfThreeCannotReach`):
+
+| term | the guard | executed | damage |
+|---|---|---|---|
+| j2's hit (SG2) | `attack_damage` 0 and an empty hand (the NBT summon skips `finalizeSpawn`, READ): `MobScaling.attackDamage(MeleeSeed.attack(0.0, []).attack(), false, true, score)`; AND it stands 2 east, beyond the contact reach 1.428 (READ in GATE-tomes), `movement_speed` 0, thrown only away | **0.000** at score 100 and at `MobGearScore.CAP` 500 | **0** |
+| j3a's hit (SG3 a) | the same | **0.000** at 100 and at 500 | **0** |
+| j4's hit (SG4) | the same pricing; **he walks up to it, so its reach is NOT a guard here** | **0.000** at 100 and at 500 | **0** |
+| **THE SUM, the three with the falls below** | | | **0.000, at most 20.000** |
+
+  The pricing's control: a vanilla zombie's 3.0 at the cap prices above 0 (the same test), so it is not blind.
+  **A `HURT` line in SG4 whose dealer is j4 is REPORTED** (it can happen, if one is written at all for a 0.000 hit,
+  which is NOT READ); it must read `before=0.000 after=0.000`. Any other figure, and any `HURT` line in SG1 to SG3, is a
+  finding.
 - **THE DRIVEN FALLS, priced by the fall function, EXECUTED**
   (`GateStrengthNumbersTest.safety_theThreeFalls_eachPricedByTheFallFunction_sumZero`, parsing each `tp` from the file):
 
@@ -266,7 +321,7 @@ tag; the setup's tagged sweeps).
 - **His own jumps in SG4:** a fall of 3 blocks or less prices 0 (the same test, at exactly 3: floor(1.0E-6) = 0); the pad
   is flat.
 - The control in the same test: a 5-block fall prices 2, so the function is not blind.
-- **A `HURT` line anywhere in the run is a finding.**
+- **A `HURT` line anywhere in the run is a finding**, except SG4's from j4 as above *(K4)*.
 
 ### SG1 — THE REGEN FROM THE STAMP (ST2, ST3). AUTO, SURVIVAL
 
@@ -288,8 +343,10 @@ waits):
 ### SG2 — THE CAST: A FALLING HIT WITH THE BONE CLUB (JA2, JA3, FR2). AUTO, SURVIVAL
 
 **Staging:** the Bone Club at score 100, no enchant, level 1; j2 (`max_health` 200, so 1000.000 at the pad's score,
-executed) at (2, 0); `rpg strength set 100`; 40 ticks (full charge); probes of j2, his Strength and himself; **`tp @s ~
-~2 ~ -90 0`, 2 ticks, `probe_self` (THE WITNESS), `attack: j2`** in that tick; `reset_charge`; probes; 20 ticks; probes.
+executed) at (2, 0), WITH ITS AI (*K4*: `attack_damage` 0, `movement_speed` 0); `rpg strength set 100`; 40 ticks (full
+charge); probes of j2, his Strength, himself and **the zombie's place (P0)**; **`tp @s ~ ~2 ~ -90 0`, 2 ticks,
+`probe_self` (THE WITNESS), `attack: j2`** in that tick; `reset_charge`; probes; 20 ticks; `probe_self` and **the
+zombie's place (P1)**, 22 ticks after the attack; `probe: j2 64`.
 
 **THE WITNESS, the condition the row needs:** the `SELF` line in the attack's own tick reads **`onGround=false`** and
 **`fall=` above `0.000`**. **IF IT READS `onGround=true` OR `fall=0.000`, THE ROW IS VOID** (the client had not yet
@@ -308,9 +365,24 @@ Fracture's 1.5.
 - **`STRENGTH current=90.000 max=100.000`** two ticks after (the spend writes its tick; 100 ticks idle).
 - **NAMED ABSENCES:** no `JUMPATTACK refused` line; no `PLAYERHIT … source=bone_club/left_click` line in the row.
 - The `SELF` line 20 ticks after: `onGround=true` (landed); a `HURT` line: none (SAFETY).
-- **THE ZOMBIE'S DISPLACEMENT: REPORTED, NOT BOUND. HELD BY THE FR3 STOP.** The brief's clause ("inside executed bounds,
-  and more than SG3's") rests on Fracture's push, which is held (strength-reads.md, FR3): Fracture authors no knockback,
-  so SG2 and SG3 carry the same vanilla hurt push, and "more than SG3's" has nothing to measure.
+- ***(K4)* THE ZOMBIE'S DISPLACEMENT: BOUND.** *(Until 2026-12-09 this clause read "REPORTED, NOT BOUND. HELD BY THE
+  FR3 STOP"; the seat's K4 ruled it bound.)* Each place is the `SELF` line's `at=<x y z>` plus the
+  `POSITIONS ZOMBIE n=1 at=[<dx> <dy> <dz>]` line written in the same tick: **P0** before the lift, **P1** 22 ticks
+  after the attack (the file's waits, `GateStrengthCommandTest.displacementTicks`). With **Δx = P1.x − P0.x** and
+  **Δz = P1.z − P0.z**, it binds, by named fields:
+  1. **`n=1`** in both `POSITIONS` lines (j2 is the row's only zombie).
+  2. **AWAY FROM HIM, ALONG THE LINE FROM HIM TO IT: the +x axis (east;** he faces yaw −90, j2 stands 2 east on his z)**:
+     Δx > 0, and |Δz| ≤ 0.05 across it** (CC'S CALL: the lines print `%.2f`, so four rounded terms err by 0.02 at most;
+     K1's direction has no z part on this staging, executed in `MeleeKnockbackDirectionTest`).
+  3. **FARTHER THAN SG3 (a)'s PLAIN HIT MOVED ITS BODY IN THE SAME 22 TICKS: SG2's Δx > SG3 (a)'s Δx**, both figures
+     quoted in the reading.
+  - **The distance is REPORTED, not bound.** The MODEL (`GateStrengthNumbersTest.k4_sg2sBodyTravelsFartherThanSg3a_…`,
+    on the shipped `knockback 2.3` and constants READ from the jar): SG2's Δx **13.459** if our push lands before the
+    body's first move, **18.780** if after one; SG3 (a)'s **1.994**. Which order the DRIVEN attack takes is NOT READ;
+    the comparison holds under both.
+  - **Deleted** (Fracture without its knockback): SG2's body takes vanilla's push alone, the MODEL's 1.994, and reads
+    the same as SG3 (a)'s: clause 3 fails (the same test, its last line). The row measures the rule, not its fixture.
+    K1 deleted is held by its unit tests (the UNREAD table), not by this row.
 - **Deleted:** without JA2 (the verdict not passed), no cast line and `source=bone_club/left_click sent=44.000`; without
   FR2 (the multiplier dropped), `sent=44.000` under the jump attack's source.
 
@@ -320,9 +392,13 @@ is re-run (gate-rows, *A FAILED CLAUSE*); SG4 then carries the cast.
 
 ### SG3 — THE CONTROLS (JA1, JA3, JA4). AUTO, SURVIVAL
 
-Each on its own NoAI zombie at (2, 0), `max_health` 200 (1000.000).
+Each on its own zombie at (2, 0), `max_health` 200 (1000.000): j3b and j3c NoAI; j3a WITH ITS AI (*K4*: `attack_damage`
+0, `movement_speed` 0), because its displacement is SG2's comparison.
 
-**(a) The same attack from the ground** (j3a, Strength 100): a turn, `probe_self`, `attack`.
+**(a) The same attack from the ground** (j3a, Strength 100): `probe_self` and the zombie's place (P0); a turn,
+`probe_self`, `attack`; 2 ticks; probes; 20 ticks; `probe_self` and the zombie's place (P1), 22 ticks after the attack.
+- *(K4)* **`n=1`** in both `POSITIONS` lines; **Δx > 0 and |Δz| ≤ 0.05**, as SG2's; **its Δx is QUOTED** for SG2's
+  clause 3 (the MODEL: 1.994, REPORTED).
 - `SELF … onGround=true fall=0.000` in the attack's tick (the ground, so vanilla does not call it critical).
 - **`PLAYERHIT … source=bone_club/left_click target=<j3a> zombie element=kinetic sent=44.000 crit=false`**, or `88.000
   crit=true`.
@@ -348,7 +424,8 @@ the witness, `attack`.
 ### SG4 — REAL HANDS: HIS OWN JUMP ATTACKS, AND THE BAR (the seat's explicit per-gate exception). SURVIVAL
 
 **Staging:** the Bone Club at score 100, no enchant; `rpg strength set 100`; j4 (`max_health` 1000, so 5000.000) at
-(3, 0). It outlives 37 of his worst hits, 132.000 each (executed,
+(3, 0), WITH ITS AI (*K4*: `attack_damage` 0, `movement_speed` 0), so each Fracture throws it and it stays where it lands,
+inside the pad's rim (THE COORDINATE TABLE). Its probes and kill reach 64. It outlives 37 of his worst hits, 132.000 each (executed,
 `GateStrengthNumbersTest.theZombiesHealth_andSg4sOutlivesThirtySevenOfHisWorstHits`); the tell asks for three or four.
 The tell (SEAT PLACEHOLDER), then **a window of 1200 ticks with a `probe_strength` every 50** (24 reads), a probe of j4,
 its kill, and **THE ONE ASK**, the gate's last step.
@@ -376,9 +453,15 @@ critical).
 
 ## OPEN FOR BEN (SEAT PLACEHOLDERS AND THE SEAT'S ASSUMPTIONS, 2026-12-08)
 
-- SG4's tell wording; the ⚔ glyph and its LIGHT_PURPLE colour; the "Jump Attack" label; Fracture's description; its
-  visual (POOF, `block.bone_block.break`).
+- SG4's tell wording (its throw sentence, 2026-12-09); the ⚔ glyph and its LIGHT_PURPLE colour; the "Jump Attack" label;
+  Fracture's description, now "A falling strike: +50% damage, and it hurls the target back." (K3, SEAT PLACEHOLDER
+  2026-12-09); its visual (POOF, `block.bone_block.break`).
+- **Fracture's `knockback 2.3`** (K2, SEAT PLACEHOLDER 2026-12-09): the level speed of vanilla's Knockback V on a
+  grounded body with no resistance, 2.700 (`FractureThrowTest`).
+- **Fracture throws a resistant mob as far as any other:** our push ignores knockback resistance; at resistance 0.5
+  vanilla's Knockback V gives 1.350 and Fracture 2.500 (EXECUTED, `FractureThrowTest.ourPushIgnoresKnockbackResistance`).
 - The seat's assumptions: any melee swing, hit or miss, restarts the 5 s; short of Strength a falling hit is a normal hit
   and nothing is spent; every falling hit with enough Strength casts; the bar shows only while a melee weapon is held; he
   starts full at login and Strength is not saved; Fracture still costs 10.
-- **FR3, the throw:** STOPPED for the seat (strength-reads.md, FR3).
+- **FR3, the throw:** RULED by the seat, 2026-12-09 (K1 to K4; strength-reads.md, K1 and K2). *(Until then: "STOPPED
+  for the seat".)*

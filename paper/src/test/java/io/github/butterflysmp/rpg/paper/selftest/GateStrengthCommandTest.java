@@ -30,7 +30,8 @@ class GateStrengthCommandTest {
     static final String FALL = "CMD tp @s ~ ~2 ~ -90 0";
     static final String TURN = "CMD tp @s ~ ~ ~ -90 0";
     static final String TELL = "Hold the Bone Club. Jump and hit the zombie on your way down, three or four times, and watch"
-            + " the Strength bar above your hotbar. Then stop attacking and watch it refill.";
+            + " the Strength bar above your hotbar. Each jump attack throws the zombie back, and it stays where it lands: walk to it"
+            + " for the next. Then stop attacking and watch it refill.";
     static final String ASK = "ASK 1 1200 When your jump attack hit, did the Strength bar above your hotbar drop by 10?";
 
     static ScenarioLoader.Loaded loaded() {
@@ -69,21 +70,36 @@ class GateStrengthCommandTest {
                 && setup.contains("DIFFICULTY normal") && setup.contains("CMD rpg playerxp set @s 1 levels"));
     }
 
+    /** K4 (2026-12-09): the bodies that must be THROWN keep their AI; the rest are NoAI. */
+    static final List<String> THROWN = List.of("j2", "j3a", "j4");
+    static final String NO_HARM = "{id:\"minecraft:attack_damage\",base:0.0},{id:\"minecraft:movement_speed\",base:0.0}]";
+
     /**
      * SAFETY's shape: NO step aims a hit at him (no {@code damage}, no {@code rpg damage}, no {@code kill @s}); every mob a
-     * NoAI zombie tagged {@code selftest}; every kill bounded; his only teleports are the stand's centring and the three
-     * driven falls, each exactly {@code tp @s ~ ~2 ~}.
+     * zombie tagged {@code selftest}: the three that must be thrown ({@link #THROWN}, K4) WITH their AI and both
+     * {@code attack_damage} 0 and {@code movement_speed} 0 (the pad rule), the other two NoAI; every kill bounded; his only
+     * teleports are the stand's centring and the three driven falls, each exactly {@code tp @s ~ ~2 ~}.
      */
     @Test
-    void safety_noHitAtHim_everyMobNoAI_threeTwoBlockFalls() {
+    void safety_noHitAtHim_thrownBodiesHarmless_restNoAI_threeTwoBlockFalls() {
         List<String> all = all();
         int summons = 0;
         int falls = 0;
+        List<String> withAi = new ArrayList<>();
         for (String c : all) {
             assertFalse(c.startsWith("CMD damage") || c.startsWith("CMD rpg damage") || c.startsWith("CMD kill @s"), c);
             if (c.startsWith("CMD summon ")) {
                 summons++;
-                assertTrue(c.startsWith("CMD summon zombie ") && c.contains("NoAI:1b") && c.contains("\"selftest\"]"), c);
+                assertTrue(c.startsWith("CMD summon zombie ") && c.contains("\"selftest\"]"), c);
+                Matcher tag = Pattern.compile("Tags:\\[\"([a-z0-9]+)\",\"selftest\"]").matcher(c);
+                assertTrue(tag.find(), c);
+                if (THROWN.contains(tag.group(1))) {
+                    assertFalse(c.contains("NoAI"), c);
+                    assertTrue(c.contains(NO_HARM), c);
+                    withAi.add(tag.group(1));
+                } else {
+                    assertTrue(c.contains("NoAI:1b"), c);
+                }
             }
             if (c.contains("kill @e[")) {
                 assertTrue(c.matches("CMD kill @e\\[tag=[a-z0-9]+,distance=\\.\\.\\d+]")
@@ -95,6 +111,7 @@ class GateStrengthCommandTest {
             }
         }
         assertEquals(5, summons, "j2, j3a, j3b, j3c, j4");
+        assertEquals(THROWN, withAi, "K4: exactly the thrown three keep their AI");
         assertEquals(3, falls, "SG2, SG3's (b) and (c)");
         assertEquals(List.of(FALL), steps("SG2").stream().filter(FALL::equals).toList());
         assertEquals(List.of(FALL, FALL), steps("SG3").stream().filter(FALL::equals).toList());
@@ -126,6 +143,41 @@ class GateStrengthCommandTest {
         assertEquals(List.of("SG2 ATTACK j2", "SG3 ATTACK j3a", "SG3 ATTACK j3b", "SG3 ATTACK j3c"), attacks);
         assertFalse(steps("SG1").stream().anyMatch(s -> s.startsWith("ATTACK ")), "SG1 attacks nothing");
         assertFalse(steps("SG4").stream().anyMatch(s -> s.startsWith("ATTACK ") || s.startsWith("SWING ")), "SG4 is his");
+    }
+
+    static final String PLACE = "PROBE_POSITIONS zombie 64";
+
+    /**
+     * K4, SG2 and SG3 (a): the thrown body's place is read TWICE, each a {@code probe_positions} right after a
+     * {@code probe_self} (his feet and the offset, in one tick): once before the attack (before SG2's lift), once after it.
+     * The ticks from the attack to the second read are the file's waits, and the same in both rows: {@link #displacementTicks}.
+     */
+    @Test
+    void k4_theThrownBodysPlace_readBeforeAndAfter_theSameTicksInBothRows() {
+        for (String[] r : List.of(new String[] {"SG2", "ATTACK j2"}, new String[] {"SG3", "ATTACK j3a"})) {
+            List<String> st = steps(r[0]);
+            int attack = st.indexOf(r[1]);
+            List<Integer> reads = new ArrayList<>();
+            for (int i = 0; i < st.size(); i++) if (st.get(i).equals(PLACE)) reads.add(i);
+            List<Integer> mine = reads.stream().filter(i -> i < attack + 30 && i > attack - 12).toList();
+            assertEquals(2, mine.size(), r[0] + ": before and after " + r[1]);
+            for (int i : mine) assertEquals("PROBE_SELF ", st.get(i - 1), r[0] + ": his feet in the same tick");
+            assertTrue(mine.getFirst() < attack && mine.get(1) > attack, r[0]);
+            if (r[0].equals("SG2")) assertTrue(mine.getFirst() < st.indexOf(FALL), "SG2: before the lift");
+            assertEquals(22, displacementTicks(r[0], r[1]), r[0]);
+        }
+        assertEquals(4, all().stream().filter(PLACE::equals).count(), "no other row reads a place");
+    }
+
+    /** The waits from the attack to the next {@code probe_positions}: the file's own, never typed. */
+    static int displacementTicks(String row, String attack) {
+        List<String> st = steps(row);
+        int t = 0;
+        for (String s : st.subList(st.indexOf(attack), st.size())) {
+            if (s.startsWith("WAIT ")) t += Integer.parseInt(s.substring(5).trim());
+            if (s.equals(PLACE)) return t;
+        }
+        throw new AssertionError(row + ": no read after " + attack);
     }
 
     /** SG1: Strength set to 0; the Bone Club's swing (A); later an EMPTY-HAND swing, the control; the club held again. */
@@ -167,7 +219,7 @@ class GateStrengthCommandTest {
         }
         assertEquals(1200, waits, "the window");
         assertEquals(24, reads, "a read every 50 ticks");
-        assertTrue(st.indexOf("CMD kill @e[tag=j4,distance=..16]") < st.indexOf(ASK));
+        assertTrue(st.indexOf("CMD kill @e[tag=j4,distance=..64]") < st.indexOf(ASK));
     }
 
     @Test

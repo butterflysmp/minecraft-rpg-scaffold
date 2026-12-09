@@ -166,3 +166,30 @@ would leave `1.550000005960464` (`theStrengthIsAuthoredForTheOrderRead`).
 `applyKnockback` unchanged) adds direction × strength to the velocity and nothing else. **Fracture throws a resistant mob
 as far as any other**, less only the part of vanilla's base push that the resistance takes. EXECUTED at resistance 0.5
 (`ourPushIgnoresKnockbackResistance`): vanilla's Knockback V `1.350000001490116`, Fracture `2.500000002980232`.
+
+## K4: A NoAI MOB DOES NOT MOVE UNDER A VELOCITY, AND THE THROW'S TRAVEL (READ, 2026-12-09)
+
+All READ by javap on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9898`) unless marked.
+
+- **NoAI stops the move, not the velocity.** `LivingEntity.aiStep` calls `travel` only when `canSimulateMovement()` and
+  `isEffectiveAi()` are both true, and `Mob.isEffectiveAi` returns false when the mob is NoAI. Every `Entity.move` call
+  in `LivingEntity` (7) lies inside a `travel*` method; `Mob` and the zombie's class chain contain none. **So a NoAI
+  zombie keeps a velocity we set and never travels by it.** GATE-strength's thrown bodies (j2, j3a, j4) therefore keep
+  their AI, with `attack_damage` 0 and `movement_speed` 0 (the pad rule).
+- **The zombie's knockback resistance is 0:** `Attributes` registers `knockback_resistance` with default `0.0`; the
+  zombie's `createAttributes` chain (`Zombie` → `Monster.createMonsterAttributes` → `Mob.createMobAttributes` →
+  `LivingEntity.createLivingAttributes`) sets no value for it; `Zombie.handleAttributes` adds a random bonus, called from
+  two places only: `finalizeSpawn`, which an NBT summon skips (`SummonCommand`, offsets 121 to 166: `finalizeSpawn` is
+  called only when the NBT argument is absent), and `lambda$new$1`, which passes `EntitySpawnReason.CONVERSION` (a
+  zombie made by converting another mob; the pad has no water to drown one).
+- **The travel.** `travelInAir`: the level velocity is multiplied by `blockFriction × 0.91` on a tick that began on the
+  ground and `0.91` in the air, the vertical by `(v − gravity) × 0.98`, after the move. Block friction defaults to
+  `0.6f` (`BlockBehaviour$Properties.<init>`, offset 35; stone sets none); `gravity` defaults to `0.08`; the
+  `friction_modifier` and `air_drag_modifier` default to `1.0`, which leaves those constants as they are.
+- **Collision is swept:** `Entity.collide` builds its collider list over `getBoundingBox().expandTowards(move)`.
+- **NOT READ: where the DRIVEN attack's push lands against the body's first move.** The selftest's `attack` runs inside
+  his `EntityScheduler.executeTick`; `MinecraftServer` snapshots every scheduler (`getAllSchedulers`) and runs them in
+  turn, so our push (`runDelayed(..., 1)` on the zombie's scheduler) runs in this tick's pass or the next, depending on
+  whether the zombie's scheduler was in the snapshot and after his. `GateStrengthNumbersTest.throwModel` carries both
+  orders: SG2's Δx at 22 ticks **13.459** (ours first) or **18.780** (one move on vanilla's push first); SG3 (a)'s
+  **1.994**. The gate binds only "SG2's farther", which holds under both.

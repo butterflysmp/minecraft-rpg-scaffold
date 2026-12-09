@@ -1,7 +1,7 @@
 # GATE-strength R0b (2026-12-08, str/d-gate): the deployed jar carries Strength (str/a-strength), the jump attack and the
 # Bone Club's Fracture (str/b-jump-attack), the probe and the dev command (str/c-probes) and this gate's scenario.
-# Prediction: before '--- absent', 14 PRESENT and 0 ABSENT; between '--- absent' and '--- controls', 1 ABSENT and 0
-# PRESENT; after '--- controls', 3 PRESENT and 0 ABSENT. 20 lines (the two separators included).
+# Prediction: before '--- absent', 17 PRESENT and 0 ABSENT; between '--- absent' and '--- controls', 1 ABSENT and 0
+# PRESENT; after '--- controls', 3 PRESENT and 0 ABSENT. 23 lines (the two separators included).
 # Run: powershell -File <this> [-JarPath <jar>]
 param([string]$JarPath = 'run\plugins\rpg-0.1.0-SNAPSHOT.jar')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -14,6 +14,8 @@ $melee = Bytes ($C + 'weapon/MeleeStrength.class')
 $jump = Bytes ($C + 'weapon/JumpAttack.class')
 $pool = Bytes ($C + 'combat/ResourcePool.class')
 $wd = Bytes ($C + 'ability/effect/EffectSpec$WeaponDamage.class')
+$cast = Bytes ($C + 'ability/CastExecutor.class')
+$applier = Bytes ($C + 'ability/effect/EffectApplier.class')
 $def = Bytes ($C + 'weapon/WeaponDefinition.class')
 $stamps = Bytes ($P + 'weapon/StrengthStamps.class')
 $fire = Bytes ($P + 'weapon/WeaponFire.class')
@@ -37,6 +39,9 @@ Has $club 'multiplier: 1.5' 'bone_club.yml (str/b, FR2: +50%)'
 Has $visual 'block.bone_block.break' 'bone_club_fracture.yml (str/b, FR6: its visual)'
 Has $drivers 'STRENGTH current=' 'SelfTestDrivers.class (str/c: the probe line)'
 Has $command 'Strength set to ' 'RpgCommand.class (str/c: rpg strength set)'
+Has $cast 'applyAllLandedByMelee' 'core CastExecutor.class (str/b, K1: landBasicMelee pushes away from the attacker)'
+Has $applier 'applyAllLandedByMelee' 'core EffectApplier.class (str/b, K1: the melee push direction)'
+Has $club 'hurls the target back' 'bone_club.yml (str/b, K3: the description)'
 Has $scenario 'SG4:' 'GATE-strength.yml (this gate: its last row)'
 '--- absent'
 Has $fire 'Player;Lorg/bukkit/entity/LivingEntity;DLio/github/butterflysmp/rpg/core/weapon/WeaponRegistry;' 'WeaponFire.class (str/b: the melee path without the verdict is gone)'
