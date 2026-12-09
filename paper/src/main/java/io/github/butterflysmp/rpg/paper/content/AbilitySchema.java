@@ -37,6 +37,20 @@ final class AbilitySchema {
      * name rather than read as 0.
      */
     static ResourceCost parseCost(ConfigurationSection s) {
+        ResourceCost cost = parseWeaponCost(s);
+        // ST5 (the seat, 2026-12-08; BEN: "This bar is Melee exclusive"): Strength is spent only by a melee weapon's
+        // trigger. Every caller of THIS method parses something that is not a weapon trigger (an ability, an aspect's
+        // replace_cost, an enchant's granted ability), so each refuses it here, by name. A weapon trigger parses through
+        // parseWeaponCost, and WeaponDefinition refuses it on any weapon whose class is not melee.
+        if (ResourceCost.STRENGTH.equals(cost.resourceId())) {
+            throw new IllegalArgumentException("a cost of '" + ResourceCost.STRENGTH
+                    + "' is accepted only on a class: melee weapon's trigger");
+        }
+        return cost;
+    }
+
+    /** {@link #parseCost} for a WEAPON TRIGGER: Strength allowed here, and judged by the weapon's class (ST5). */
+    static ResourceCost parseWeaponCost(ConfigurationSection s) {
         if (s == null) return ResourceCost.FREE;
         String resource = s.getString("resource", ResourceCost.DEFAULT_RESOURCE);
         if (s.isString("amount")) {

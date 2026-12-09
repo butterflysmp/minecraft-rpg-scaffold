@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.core.weapon;
 
 import io.github.butterflysmp.rpg.core.ability.AbilityDefinition;
 import io.github.butterflysmp.rpg.core.ability.BasicMelee;
+import io.github.butterflysmp.rpg.core.ability.ResourceCost;
 import io.github.butterflysmp.rpg.core.combat.SweepShare;
 
 import java.util.List;
@@ -209,6 +210,22 @@ public record WeaponDefinition(
         if (!(soulHarvesting >= 0.0) || soulHarvesting != Math.rint(soulHarvesting) || Double.isInfinite(soulHarvesting)) {
             throw new IllegalArgumentException("weapon '" + id + "' soul_harvesting must be a whole number at or above 0, got: "
                     + soulHarvesting);
+        }
+        // ST5 (the seat, 2026-12-08; BEN: "This bar is Melee exclusive. Instead of costing mana, Melee weapon abilities take
+        // strength"): a trigger that SPENDS STRENGTH is accepted only on a class: melee weapon, refused by name elsewhere.
+        // Every other carrier of a cost (an ability, an aspect, an enchant's granted ability) is refused at its parse
+        // (AbilitySchema.parseCost), so a weapon trigger is the only door, and this is its lock.
+        if (weaponClass != WeaponClass.MELEE) {
+            for (TriggerBinding binding : triggers) {
+                // A null cost is read as no cost: the loader never produces one (AbilitySchema answers FREE), but the
+                // suite builds triggers with null, and this check must not be the first thing to dereference it.
+                ResourceCost cost = binding.ability().cost();
+                if (cost != null && ResourceCost.STRENGTH.equals(cost.resourceId())) {
+                    throw new IllegalArgumentException("weapon '" + id + "' trigger '" + binding.input()
+                            + "' costs strength, which only a class: melee weapon may spend; its class is "
+                            + weaponClass.name().toLowerCase(java.util.Locale.ROOT));
+                }
+            }
         }
         ranger = ranger == null ? Optional.empty() : ranger;
         validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, ammo, triggers, ranger);

@@ -304,6 +304,13 @@ public final class RpgListeners implements Listener {
         this.sidebar = java.util.Objects.requireNonNull(sidebar);
     }
 
+    /** STRENGTH (the seat's ST1, 2026-12-08): he arrives full at a join and at a respawn. Until bound, nothing. */
+    private volatile io.github.butterflysmp.rpg.paper.weapon.StrengthStamps strength;
+
+    public void bindStrength(io.github.butterflysmp.rpg.paper.weapon.StrengthStamps strength) {
+        this.strength = java.util.Objects.requireNonNull(strength);
+    }
+
     /** The parties (the seat's P-5): a quit starts a member's offline clock, a join stops it. Until bound, nothing. */
     private io.github.butterflysmp.rpg.paper.party.PartyService parties;
 
@@ -1013,6 +1020,7 @@ public final class RpgListeners implements Listener {
         // THE FIGHT'S STALE LOGIN (step F8b): once his profile has settled, a pending fight return sends him home. The
         // settle callback may run off his thread (ProfileService.whenSettled), so it hops onto his own scheduler.
         Player fightJoiner = event.getPlayer();
+        if (strength != null) strength.onArrival(fightJoiner.getUniqueId());   // ST1: full at a join, never saved
         profiles.whenSettled(fightJoiner.getUniqueId(), settled -> adapters.scheduler().onEntity(fightJoiner,
                 () -> fights.onJoinSettled(fightJoiner)));
         // Rebuild every carried weapon's display from current content. FIRST, so nothing downstream
@@ -3235,6 +3243,7 @@ public final class RpgListeners implements Listener {
         // A death inside a fight's world: he respawns at his return location (step F8b).
         fights.onPlayerRespawn(event);
         healthSystem.onRespawn(event.getPlayer());     // register at base, render, restart the loop: its first pass fills him to his max (H3)
+        if (strength != null) strength.onArrival(event.getPlayer().getUniqueId());   // ST1: full at a respawn
         // The join note's mechanism, arriving through the other door: ServerPlayer.restoreFrom never
         // mentions ItemCooldowns, so respawning also drops the overlay while the item's deadline runs
         // on. Re-derived rather than remembered.
