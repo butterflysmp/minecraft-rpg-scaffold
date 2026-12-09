@@ -193,3 +193,47 @@ All READ by javap on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9
   whether the zombie's scheduler was in the snapshot and after his. `GateStrengthNumbersTest.throwModel` carries both
   orders: SG2's Δx at 22 ticks **13.459** (ours first) or **18.780** (one move on vanilla's push first); SG3 (a)'s
   **1.994**. The gate binds only "SG2's farther", which holds under both.
+
+## T1: THE LIFT'S FALL, AND WHY 5 TICKS MISSES THE MARGIN (READ, 2026-12-09; A STOP)
+
+READ by javap on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9898`), and where marked CLIENT, on Ben's
+`.minecraft/versions/26.3/26.3.jar`. EXECUTED where marked.
+
+- **The server ignores his movement until he acknowledges the teleport.** `ServerGamePacketListenerImpl.internalTeleport`
+  sets `awaitingPositionFromClient` (offset 165) and sends `ClientboundPlayerPositionPacket`. `handleMovePlayer` calls
+  `updateAwaitingTeleport` (offset 155), which returns true while `awaitingPositionFromClient` is set; then only the
+  packet's rotation is taken (`absSnapRotationTo`, 173) and its position, `onGround` and fall are dropped.
+  `handleAcceptTeleportPacket` clears it (154) and calls `handlePlayerPositionChange` with the acknowledgement's own
+  position and `onGround` **false** (offsets 157 to 180). That position is where the server already put him, so the
+  move is zero and the fall is unchanged: **after the acknowledgement he reads `onGround=false`, `fall=0.000`.**
+- **The fall grows only from a move down.** `handlePlayerPositionChange` calls `ServerPlayer.doCheckFallDamage` with the
+  move (2193); `Entity.checkFallDamage` subtracts a negative `dy` from `fallDistance` (offsets 7 to 22). **So `fall` is
+  above 0 from the first position packet after the acknowledgement that moved him down, and not before.**
+- **The lift keeps his client's own vertical speed.** `TeleportCommand.getRelatives` adds `Relative.direction(xRel,
+  yRel, zRel)` (offset 18): `~ ~2 ~` makes `DELTA_X`, `DELTA_Y` and `DELTA_Z` relative. `Entity.teleportTo(..., cause)`
+  builds the `TeleportTransition` with `Vec3.ZERO` as its movement (offset 18), and the listener's
+  `teleport(PositionMoveRotation, Set, cause)` passes that and the same relatives on when the event leaves the
+  destination alone (offsets 186 to 196, 252 to 255). CLIENT: `ClientPacketListener.handleMovePlayer` applies it by
+  `PositionMoveRotation.calculateAbsolute(of(player), change, relatives)`, whose delta is the current delta plus the
+  packet's for a relative axis (`calculateDelta`, offsets 0 to 19); CLIENT `Entity.getKnownMovement` is
+  `getDeltaMovement` for a player not carrying a rider. **So his vertical speed after the lift is what it was before
+  it, plus 0.**
+- **A grounded client carries −0.0784.** CLIENT: `Entity.move` calls `restituteMovementAfterCollisions` on a vertical
+  collision; with the collision below and `−vy ≤ getEffectiveGravity()` it sets `vy` to `0` (offsets 102 to 140);
+  `travelInAir` then sets `vy` to `(vy − gravity) × 0.98f` (the server jar's `travelInAir`, offsets 122 to 128 and 225).
+  EXECUTED: `(0 − 0.08) × 0.9800000190734863 = −0.0784000015258789`.
+- **The fall, EXECUTED** (`T1Fall`, scratch, gravity `0.08`, drag `(double) 0.98f`; each tick moves by the speed it
+  starts with, then applies gravity and drag; he lands when the next move would cover the rest of the 2 blocks):
+
+  | start speed | fall-tick 1 | 2 | 3 | 4 | 5 | 6 | lands on |
+  |---|---|---|---|---|---|---|---|
+  | −0.0784 (grounded, READ) | 0.078 | 0.234 | 0.464 | 0.768 | 1.145 | 1.593 | **tick 7** |
+  | 0 (for comparison) | 0.000 | 0.078 | 0.234 | 0.464 | 0.768 | 1.145 | tick 8 |
+
+- **In server ticks from the lift (tick 0), with no lag:** the acknowledgement and his first fall-tick's packet can both
+  be handled before tick 1, so **the earliest tick at which `fall > 0` and `onGround=false` can read is 1**; his
+  landing packet comes six client ticks later, so **the earliest tick at which he reads landed is 7**. NOT READ: his
+  client's lag; each tick of it moves both figures one tick later.
+- **THE MARGIN.** An attack at tick 5 is 4 ticks after the earliest falling tick and **2 ticks before the landing**,
+  under the 3 the seat's T1 asks for. **STOPPED, not built:** the lifts in SG2, SG3 (b) and SG3 (c) still wait 2 ticks.
+  With one tick of lag the figures are 3 and 3. The seat rules the number.
