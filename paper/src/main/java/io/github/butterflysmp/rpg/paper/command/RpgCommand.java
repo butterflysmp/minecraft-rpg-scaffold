@@ -222,6 +222,14 @@ public final class RpgCommand {
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(ctx -> manaSet(ctx, resources,
                                                 IntegerArgumentType.getInteger(ctx, "amount"))))))
+                // GATE-strength SG1 (str/c, 2026-12-08): stage his Strength at a figure, at this tick, so the idle wait and
+                // the refill are read from a known start. Dev tooling, mana set's twin.
+                .then(Commands.literal("strength")
+                        .requires(source -> source.getSender().hasPermission(Permissions.DEV))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                        .executes(ctx -> strengthSet(ctx, resources,
+                                                IntegerArgumentType.getInteger(ctx, "amount"))))))
                 // SOULS (the seat's S10, 2026-11-28): DEV SERVERS ONLY, for the gate. "rpg souls" prints current, max and
                 // harvesting; "rpg souls set <n>" sets them, clamped to 0..max. Not a player feature. Gated as mining is.
                 .then(Commands.literal("souls")
@@ -1239,6 +1247,23 @@ public final class RpgCommand {
         resources.setCurrent(player.getUniqueId(), ResourceCost.DEFAULT_RESOURCE, amount);
         player.sendMessage(Component.text("Mana set to "
                 + Math.round(resources.current(player.getUniqueId(), ResourceCost.DEFAULT_RESOURCE)) + ".",
+                NamedTextColor.GREEN));
+        return 1;
+    }
+
+    /**
+     * {@code /rpg strength set <amount>} (dev, str/c 2026-12-08): his Strength set to {@code amount}, clamped to his
+     * ceiling, written at this tick ({@code ResourcePool.setCurrent}), so the idle wait starts here. Runs on the command's
+     * own thread, the player's, at once, as {@link #manaSet} does.
+     */
+    private static int strengthSet(CommandContext<CommandSourceStack> ctx, ResourcePool resources, int amount) {
+        if (!(ctx.getSource().getExecutor() instanceof Player player)) {
+            ctx.getSource().getSender().sendMessage(Component.text("Players only.", NamedTextColor.RED));
+            return 0;
+        }
+        resources.setCurrent(player.getUniqueId(), ResourceCost.STRENGTH, amount);
+        player.sendMessage(Component.text("Strength set to "
+                + Math.round(resources.current(player.getUniqueId(), ResourceCost.STRENGTH)) + ".",
                 NamedTextColor.GREEN));
         return 1;
     }

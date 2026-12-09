@@ -189,6 +189,11 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * 2026-11-21 (the seat's brief, PR 1): a cast's price is READ from two of these, not inferred from source.
          */
         PROBE_MANA,
+        /**
+         * Log the PLAYER'S Strength, {@code STRENGTH current=<c> max=<m> tick=<t>}, from the pool the swing stamps and the
+         * jump attack spends. Added 2026-12-08 (str/c, for GATE-strength's SG1), PROBE_MANA's twin.
+         */
+        PROBE_STRENGTH,
         PROBE_BODY,
         /**
          * For THIS ROW ONLY, sets {@code keep_inventory} and {@code immediate_respawn} true, and lets the player die

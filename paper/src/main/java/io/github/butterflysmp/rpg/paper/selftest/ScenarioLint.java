@@ -177,9 +177,13 @@ final class ScenarioLint {
      */
     static final java.util.Set<String> SWING_READ_RULE_PREDATES = java.util.Set.of("undead-melee");
 
-    /** K1: a step that reads a resource: {@code probe_mana}, or the dev reply {@code rpg souls} (a write is not a read). */
+    /**
+     * K1: a step that reads a resource: {@code probe_mana}, {@code probe_strength} (2026-12-08), or the dev reply
+     * {@code rpg souls} (a write is not a read).
+     */
     static boolean readsResource(Scenario.Step step) {
         return step.verb() == Scenario.Verb.PROBE_MANA
+                || step.verb() == Scenario.Verb.PROBE_STRENGTH
                 || (step.verb() == Scenario.Verb.CMD && step.arg().trim().equals("rpg souls"));
     }
 

@@ -166,6 +166,12 @@ final class SelfTestDrivers {
                         pool.max(p.getUniqueId(), ResourceCost.DEFAULT_RESOURCE), Bukkit.getCurrentTick()));
                 yield Optional.empty();
             }
+            case PROBE_STRENGTH -> {
+                var pool = run.resources();
+                run.log(strengthLine(pool.current(p.getUniqueId(), ResourceCost.STRENGTH),
+                        pool.max(p.getUniqueId(), ResourceCost.STRENGTH), Bukkit.getCurrentTick()));
+                yield Optional.empty();
+            }
             case PROBE_BODY -> probeBody(p, a);
             case DEATH_RULES -> { run.deathRules(); yield Optional.empty(); }
             case SAVE_BLOCKS -> saveBlocks(p, a);
@@ -1999,5 +2005,10 @@ final class SelfTestDrivers {
     /** {@code probe_mana}'s line (SelfTestManaProbeTest pins it word for word); W4, 2026-11-27: ends with the server tick. */
     static String manaLine(double current, double max, int tick) {
         return "MANA current=" + fmt(current) + " max=" + fmt(max) + " tick=" + tick;
+    }
+
+    /** {@code probe_strength}'s line (SelfTestStrengthProbeTest pins it word for word), manaLine's twin. */
+    static String strengthLine(double current, double max, int tick) {
+        return "STRENGTH current=" + fmt(current) + " max=" + fmt(max) + " tick=" + tick;
     }
 }
