@@ -47,15 +47,18 @@ triggers:
   #   cost 10 strength         BEN ("cost 10 strength"; the seat's assumption that the replacement kept it, OPEN FOR BEN).
   #   NO cooldown_ticks        the seat's JA5: Strength is its only limit. Absent is 0.
   #   multiplier 1.5           BEN ("an extra 50% damage"): one factor on the whole hit (EffectSpec.WeaponDamage).
-  #   NO knockback             HELD, a STOP on the seat's FR3 (2026-12-08): on a melee hit the knockback effect's
-  #                            direction is the victim's position minus the victim's position, a zero vector, so the
-  #                            existing effect would throw nothing. docs/accounts/strength-reads.md, FR3. The seat rules.
-  #   description              SEAT PLACEHOLDER 2026-12-08; its "hurls the target back" clause is held with FR3.
+  #   knockback 2.3            SEAT PLACEHOLDER 2026-12-09 (K2), BEN: "throws the target back (about as much as
+  #                            knockback 5 would)". The seat's K1 points a melee hit's knockback from his feet to the
+  #                            target's, on the level. Vanilla's own base push (0.4) lands first, then ours (READ, the
+  #                            26.3 jar: docs/accounts/strength-reads.md, K2), so 0.4 + 2.3 = 2.7, the level speed
+  #                            vanilla's Knockback V hit leaves (0.4 / 2 + 5.0 / 2). EXECUTED: FractureThrowTest. Our
+  #                            push does not read knockback resistance (OPEN FOR BEN).
+  #   description              SEAT PLACEHOLDER 2026-12-09 (K3).
   #   cast                     the left click's own (a melee hit with a weapon_damage payload: what JA1 requires).
   jump_attack:
     name: "Fracture"
     description:
-      - "A falling strike: +50% damage."
+      - "A falling strike: +50% damage, and it hurls the target back."
     cost:
       resource: strength
       amount: 10
@@ -67,5 +70,7 @@ triggers:
       - type: weapon_damage
         element: kinetic
         multiplier: 1.5
+      - type: knockback
+        strength: 2.3   # SEAT PLACEHOLDER 2026-12-09 (K2): see the note above
       - type: visual
         visual_id: bone_club_fracture   # SEAT PLACEHOLDER 2026-12-08 (FR6)

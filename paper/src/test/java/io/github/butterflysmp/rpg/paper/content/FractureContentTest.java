@@ -67,6 +67,7 @@ class FractureContentTest {
         for (EffectSpec e : onHit) {
             out.add(switch (e) {
                 case EffectSpec.WeaponDamage w -> "weapon_damage(" + w.element() + " x" + fmt(w.multiplier()) + ")";
+                case EffectSpec.Knockback k -> "knockback(" + fmt(k.strength()) + ")";
                 case EffectSpec.Visual v -> "visual(" + v.visualId() + ")";
                 default -> e.getClass().getSimpleName();
             });
@@ -106,7 +107,7 @@ class FractureContentTest {
         melee.forEach(System.out::println);
         assertEquals(List.of(
                 "bone_club hit=left_click:weapon_damage(kinetic x1.000) jump=Fracture cost=strength:10.000 cooldown=0"
-                        + " on_hit=weapon_damage(kinetic x1.500),visual(bone_club_fracture)",
+                        + " on_hit=weapon_damage(kinetic x1.500),knockback(2.300),visual(bone_club_fracture)",
                 "broken_bottle hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "copper_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "diamond_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",

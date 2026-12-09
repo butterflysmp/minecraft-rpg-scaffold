@@ -72,18 +72,31 @@ public final class EffectApplier {
      */
     public void applyAll(List<? extends EffectSpec> specs, Caster caster,
                          Combatant target, Vec3 origin) {
-        applyAll(specs, caster, target, origin, Vec3.ZERO);
+        applyAll(specs, caster, target, origin, Vec3.ZERO, null);
+    }
+
+    /**
+     * K1 (the seat's ruling on FR3, 2026-12-09): the same, for a hit landed by a VANILLA-DRIVEN MELEE swing
+     * ({@code CastExecutor.landBasicMelee}, its only caller). Every effect lands exactly as {@link #applyAll} lands it,
+     * at {@code origin}, the victim's position, with ONE difference: a {@code Knockback} on THIS target pushes along
+     * {@code knockbackDirection} ({@code MeleeKnockback.direction}) instead of position minus origin, which is zero
+     * here. A knockback on anyone else (a burst's bystanders, an area's later pulses) keeps position minus origin.
+     */
+    public void applyAllLandedByMelee(List<? extends EffectSpec> specs, Caster caster,
+                                      Combatant target, Vec3 origin, Vec3 knockbackDirection) {
+        applyAll(specs, caster, target, origin, Vec3.ZERO, knockbackDirection);
     }
 
     /**
      * With a facing {@code direction} for the untargeted effects that need one (an ember fan
      * points where the caster faces). Most effects ignore it; the plain four-arg entry point
      * passes {@link Vec3#ZERO}, since a self/melee/ray/projectile impact has no fan to aim.
+     * {@code knockbackDirection} is null except from {@link #applyAllLandedByMelee}.
      */
     private void applyAll(List<? extends EffectSpec> specs, Caster caster,
-                          Combatant target, Vec3 origin, Vec3 direction) {
+                          Combatant target, Vec3 origin, Vec3 direction, Vec3 knockbackDirection) {
         for (EffectSpec spec : specs) {
-            apply(spec, caster, target, origin, direction);
+            apply(spec, caster, target, origin, direction, knockbackDirection);
         }
     }
 
@@ -91,10 +104,11 @@ public final class EffectApplier {
      * The one place a missing target is handled. Everything below this point
      * may assume a live target, because the type says so.
      */
-    private void apply(EffectSpec spec, Caster caster, Combatant target, Vec3 origin, Vec3 direction) {
+    private void apply(EffectSpec spec, Caster caster, Combatant target, Vec3 origin, Vec3 direction,
+                       Vec3 knockbackDirection) {
         switch (spec) {
             case EffectSpec.Targeted t -> {
-                if (target != null) applyTargeted(t, caster, target, origin);
+                if (target != null) applyTargeted(t, caster, target, origin, knockbackDirection);
             }
             // S6 (2026-12-06): the one untargeted effect that is handed the target too, when there is one (a dyed
             // sheep); on a block impact it runs with none (a hatched egg). Before the general arm, which never sees it.
@@ -105,6 +119,12 @@ public final class EffectApplier {
 
     private void applyTargeted(EffectSpec.Targeted spec, Caster caster,
                                Combatant target, Vec3 origin) {
+        applyTargeted(spec, caster, target, origin, null);
+    }
+
+    /** {@code knockbackDirection}: null means position minus origin; see {@link #applyAllLandedByMelee}. */
+    private void applyTargeted(EffectSpec.Targeted spec, Caster caster,
+                               Combatant target, Vec3 origin, Vec3 knockbackDirection) {
         switch (spec) {
             // Both direct-damage arms add the caster's CLASS DAMAGE BONUS -- the sum of their equipped
             // "+N <Class> Damage" gear whose class matches the class of the weapon they hold, frozen
@@ -222,7 +242,9 @@ public final class EffectApplier {
             case EffectSpec.Heal h -> target.handle().applyHeal(h.amount());
             case EffectSpec.Knockback k -> {
                 Vec3 position = target.state().position();
-                Vec3 dir = new Vec3(
+                // K1: a melee hit hands its own direction (attacker's feet to victim's, on the level); every other
+                // knockback keeps position minus origin, as it always has.
+                Vec3 dir = knockbackDirection != null ? knockbackDirection : new Vec3(
                         position.x() - origin.x(),
                         position.y() - origin.y(),
                         position.z() - origin.z());

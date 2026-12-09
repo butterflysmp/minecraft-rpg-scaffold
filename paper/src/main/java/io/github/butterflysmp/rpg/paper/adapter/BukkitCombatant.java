@@ -592,9 +592,11 @@ public final class BukkitCombatant {
                     return;
                 }
                 if (ctx.shields().suppressRider(entity, String.format(java.util.Locale.ROOT, "knockback=%.3f", strength))) return;
-                Vector v = new Vector(direction.x(), direction.y(), direction.z());
-                if (v.lengthSquared() > 0) v.normalize().multiply(strength);
-                entity.setVelocity(entity.getVelocity().add(v));
+                // K2 (2026-12-09): the sum moved to core unchanged, so a test executes it beside vanilla's.
+                Vector now = entity.getVelocity();
+                Vec3 after = io.github.butterflysmp.rpg.core.combat.KnockbackPush.added(
+                        new Vec3(now.getX(), now.getY(), now.getZ()), direction, strength);
+                entity.setVelocity(new Vector(after.x(), after.y(), after.z()));
             });
         }
 

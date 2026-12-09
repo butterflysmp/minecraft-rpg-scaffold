@@ -58,7 +58,7 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.8" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Fracture" color=#FFAA00 O=. B=. S=. U=. I=F ["  Jump Attack" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "A falling strike: +50% damage." color=#AAAAAA O=. B=. S=. U=. I=F
+   "A falling strike: +50% damage, and it hurls the target back." color=#AAAAAA O=. B=. S=. U=. I=F
    "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["66" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Strength Cost: 10" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -991,7 +991,7 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.8" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Fracture" color=#FFAA00 O=. B=. S=. U=. I=F ["  Jump Attack" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "A falling strike: +50% damage." color=#AAAAAA O=. B=. S=. U=. I=F
+   "A falling strike: +50% damage, and it hurls the target back." color=#AAAAAA O=. B=. S=. U=. I=F
    "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["75.9" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Strength Cost: 10" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
