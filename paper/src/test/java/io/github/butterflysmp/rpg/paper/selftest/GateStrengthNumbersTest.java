@@ -306,7 +306,7 @@ class GateStrengthNumbersTest {
     }
 
     /**
-     * SAFETY: the three driven falls, each {@code tp @s ~ ~2 ~ -90 0} from the floor. Vanilla's {@code calculateFallDamage}
+     * SAFETY: the three driven falls, each {@code tp @s ~ ~2.15 ~ -90 0} from the floor (the seat's amendment 4, 2026-12-09). Vanilla's {@code calculateFallDamage}
      * (READ, 26.3): {@code floor((d + 1.0E-6 - safe_fall_distance) x f x fall_damage_multiplier)}, the attributes' defaults
      * 3.0 and 1.0 (READ, {@code Attributes}), f 1.0 (no effect), and {@code causeFallDamage} hurts only above 0. Each
      * is -1, so 0; THE SUM IS 0.
@@ -337,21 +337,60 @@ class GateStrengthNumbersTest {
     }
 
     /**
-     * WHY {@code wait 2} (a MODEL, not a binding number): a body falling from rest under gravity 0.08 (READ,
-     * {@code Attributes}) and air drag 0.98 (INFERRED from {@code LivingEntity.travel}, not read) has fallen 0.234 after 2
-     * ticks (0.768 after 4) and lands on tick 7 (EXECUTED here; the hand figures first written for it were wrong). The row binds its {@code probe_self} witness, never this.
+     * THE LIFT'S CLOCK, on the FILE'S lift and wait (the seat's amendment 4, V1, 2026-12-09; strength-reads.md, T1 and A4).
+     * READ (T1): he carries a vertical speed of {@code (0 - 0.08) x (double) 0.98f} through the lift; each fall-tick moves by
+     * the speed it starts with, then applies gravity 0.08 and drag {@code (double) 0.98f}; he lands on the fall-tick whose
+     * move covers the rest of the lift. Server ticks from the lift (tick 0): the earliest falling tick is 1 and the
+     * landing tick is the landing fall-tick; each tick of client lag moves both one later. The attack's tick is the
+     * file's wait from the lift to the attack. A 2.15 fall lands on fall-tick 8 (fallen 2.1096 after 7, 2.6946 after 8),
+     * so an attack at tick 5 is 4 after the earliest falling tick and 3 before the landing; with one tick of lag, 3 and 4.
+     * A MODEL of the client's timing: the row binds its {@code probe_self} witness, never this.
      */
     @Test
-    void theFallModel_twoTicksIsMidFall() {
-        double v = 0;
-        double y = 0;
-        List<String> fallen = new ArrayList<>();
-        for (int t = 1; t <= 7; t++) {
-            v = (v - 0.08) * 0.98;
-            y += v;
-            fallen.add(f(-y));
+    void theLiftsClock_landsOnFallTickEight_andTheAttackIsMidFall_onTheFilesLiftAndWait() {
+        List<String> clocks = new ArrayList<>();
+        for (String row : List.of("SG2", "SG3")) {
+            List<String> st = steps(row);
+            for (int i = 0; i < st.size(); i++) {
+                if (!st.get(i).equals(GateStrengthCommandTest.FALL)) continue;
+                double lift = Double.parseDouble(st.get(i).substring("CMD tp @s ~ ~".length()).split(" ")[0]);
+                int attackTick = 0;
+                int j = i + 1;
+                for (; !st.get(j).startsWith("ATTACK "); j++) {
+                    if (st.get(j).startsWith("WAIT ")) attackTick += Integer.parseInt(st.get(j).substring(5).trim());
+                }
+                double v = (0 - 0.08) * (double) 0.98f;
+                double fallen = 0;
+                List<String> path = new ArrayList<>();
+                int landing = 0;
+                while (fallen < lift) {
+                    landing++;
+                    fallen += -v;
+                    path.add(String.format(Locale.ROOT, "%.4f", fallen));
+                    v = (v - 0.08) * (double) 0.98f;
+                }
+                int earliestFalling = 1;
+                clocks.add(row + " " + st.get(j) + " lift=" + lift + " attack=" + attackTick + " lands=" + landing
+                        + " margins=" + (attackTick - earliestFalling) + "/" + (landing - attackTick)
+                        + " lagged=" + (attackTick - earliestFalling - 1) + "/" + (landing + 1 - attackTick));
+                assertEquals(List.of("0.0784", "0.2336", "0.4642", "0.7685", "1.1451", "1.5926", "2.1096", "2.6946"), path,
+                        row + ": the fall, tick by tick");
+            }
         }
-        assertEquals(List.of("0.078", "0.234", "0.464", "0.768", "1.145", "1.593", "2.110"), fallen);
+        assertEquals(List.of(
+                "SG2 ATTACK j2 lift=2.15 attack=5 lands=8 margins=4/3 lagged=3/4",
+                "SG3 ATTACK j3b lift=2.15 attack=5 lands=8 margins=4/3 lagged=3/4",
+                "SG3 ATTACK j3c lift=2.15 attack=5 lands=8 margins=4/3 lagged=3/4"), clocks);
+        // CONTROL, the model is not blind to the lift: the old 2-block lift landed on fall-tick 7 (T1's table).
+        double v = (0 - 0.08) * (double) 0.98f;
+        double fallen = 0;
+        int landing = 0;
+        while (fallen < 2.0) {
+            landing++;
+            fallen += -v;
+            v = (v - 0.08) * (double) 0.98f;
+        }
+        assertEquals(7, landing, "a 2.0 lift lands on fall-tick 7");
     }
 
     /**

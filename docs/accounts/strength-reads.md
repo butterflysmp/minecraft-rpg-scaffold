@@ -267,3 +267,37 @@ speed of −0.0784, gravity `0.08` and drag `(double) 0.98f`.
 | 2.2 | 8 | 4 / 3 | 3 / 4 | 4.82 | 5.00 |
 | 2.38 | 8 | 4 / 3 | 3 / 4 | 5.00 | 5.18 |
 | 3.0 | 9 | 4 / 4 | 3 / 5 | 5.62 | 5.80 |
+
+## A4: THE 2.15 LIFT, RULED (THE SEAT'S AMENDMENT 4, 2026-12-09), EXECUTED, AND HIS BOX READ
+
+**Ruled:** the lift is 2.15 blocks and the wait to the witness and attack is 5 ticks, in SG2, SG3 (b) and SG3 (c). The
+U2 STOP above stands as recorded; the seat named the error as its own (the lift was ruled without the pad's height).
+
+**READ, his box** (javap on `run/versions/26.3/paper-26.3.jar`, manifest `26.3-273-f9a9898`): `Avatar.<clinit>` sets
+`STANDING_DIMENSIONS = EntityDimensions.scalable(0.6f, 1.8f).withEyeHeight(1.62f)` (offsets 21 to 48). `scalable`
+multiplies it by the `scale` attribute, which `Attributes` registers as `RangedAttribute("attribute.name.scale", 1.0,
+0.0625, 16.0)` (offsets 827 to 841). Our code writes `SCALE` only on mobs and summons (`MobBodyApplier`), never on him.
+**INFERRED, not read on Ben:** that his own `scale` is the default; no step of the gate sets or reads it. U2's 1.62 and
+1.8, used without a source there, are these.
+
+**EXECUTED** (`Lift215`, scratch; then held in the repo by
+`GateStrengthNumbersTest.theLiftsClock_landsOnFallTickEight_andTheAttackIsMidFall_onTheFilesLiftAndWait`, on the file's
+own lift and wait), with T1's READ: a carried speed of `(0 − 0.08) × (double) 0.98f = −0.0784000015258789`, gravity
+`0.08`, drag `(double) 0.98f`:
+
+| fall-tick | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| fallen | 0.0784 | 0.2336 | 0.4642 | 0.7685 | 1.1451 | 1.5926 | 2.1096 | 2.6946 |
+
+- **The landing:** 2.1096 < 2.15 after 7, so the 8th move covers the rest: **fall-tick 8**, as the seat computed.
+- **The margins for an attack at tick 5:** with no lag, **4** after the earliest falling tick (1) and **3** before the
+  landing (8); with one tick of client lag, **3** and **4**.
+- **His height at the lift** (dy from the pad's floor; his feet start at dy 1): feet **3.15**; eyes
+  `1 + 2.15 + (double) 1.62f` = **4.770000004768372**; the top of his box `1 + 2.15 + (double) 1.8f` =
+  **4.9499999523162845**, below the top face of the pad's highest air cell, dy `RIM_HEIGHT + 1` = 5.0. Held by
+  `GateStrengthCommandTest.everyLift_keepsHisWholeBoxInsideThePadsAir`.
+- **SAFETY:** `floor((2.15 + 1.0E-6 − 3.0) × 1.0 × 1.0) = −1` for each of the three falls, so each prices **0** and the
+  sum is **0.000** (`GateStrengthNumbersTest.safety_theThreeFalls_eachPricedByTheFallFunction_sumZero`, parsing each lift
+  from the file).
+- **For comparison, from the same run:** a 2.3 lift also lands on fall-tick 8, and its box top, 5.099999952316284, is
+  above 5.0 (the V2 mutation's figure).

@@ -8,12 +8,16 @@
 # Fracture or a plain hit must THROW (j2, j3a, j4) keep their AI, because a NoAI mob never runs `travel` and so never moves
 # under a velocity (READ, the .md; the seat's K4, 2026-12-09): each has attack_damage 0 and movement_speed 0 (the pad
 # rule). j3b and j3c are thrown nowhere the row reads, so they stay NoAI.
-# THE DRIVEN FALLS (SG2, SG3's second and third hits): `tp @s ~ ~2 ~ -90 0` from the floor, so each is a fall of 2 blocks from
-# rest. Vanilla prices it floor(2 + 1e-6 - 3) = -1, and hurts only above 0, so each is 0 and their sum is 0 (SAFETY, the
-# .md, EXECUTED by GateStrengthNumbersTest).
+# THE DRIVEN FALLS (SG2, SG3's second and third hits): `tp @s ~ ~2.15 ~ -90 0` from the floor, so each is a fall of 2.15
+# blocks (the seat's amendment 4, 2026-12-09). Vanilla prices it floor(2.15 + 1e-6 - 3) = -1, and hurts only above 0, so
+# each is 0 and their sum is 0 (SAFETY, the .md, EXECUTED by GateStrengthNumbersTest). His feet at dy 3.15 and the top of
+# his box at dy 4.95 stay inside the air the pad builds, dy 1 to 4 (GateStrengthCommandTest, every lift).
 #
 # THE CRITICAL VERDICT IS VANILLA'S, from the movement packets HIS CLIENT sends while it falls (READ, the .md): the
 # `probe_self` in the attack's own tick is the row's witness. `onGround=true` or `fall=0.000` there makes the row VOID.
+# THE CLOCK OF EACH LIFT: the lift at tick 0; `wait: 5`; the witness and the attack at tick 5; a 2.15 fall lands on
+# fall-tick 8 (EXECUTED), so the attack is 4 ticks after the earliest falling tick (1) and 3 before the landing (8); with
+# one tick of client lag, 3 and 4.
 setup:
   - pad: ""
   - preflight: "-2 -4 6 4"
@@ -69,8 +73,8 @@ SG1:
   - wait: 50
   - probe_strength: ""
 
-# SG2 (JA2, JA3, FR2): THE CAST. Strength 100; a NoAI zombie at (2, 0); him raised 2 blocks; the driven attack 2 ticks into
-# the fall, so vanilla judges it critical. Fracture: cost 10, 100 to 90, sent 66.000 (132.000 on our own crit). K4: j2 keeps
+# SG2 (JA2, JA3, FR2): THE CAST. Strength 100; a zombie at (2, 0); him raised 2.15 blocks; the driven attack 5 ticks after
+# the lift, mid-fall, so vanilla judges it critical. Fracture: cost 10, 100 to 90, sent 66.000 (132.000 on our own crit). K4: j2 keeps
 # its AI (attack_damage 0, movement_speed 0) so Fracture's throw moves it; its place is read before the lift and 22 ticks
 # after the attack (his SELF at= plus the POSITIONS offset, the same tick), as SG3 (a) reads j3a's.
 SG2:
@@ -90,8 +94,8 @@ SG2:
   - probe_strength: ""
   - probe_self: ""
   - probe_positions: "zombie 64"
-  - cmd: "tp @s ~ ~2 ~ -90 0"
-  - wait: 2
+  - cmd: "tp @s ~ ~2.15 ~ -90 0"
+  - wait: 5
   - probe_self: ""
   - attack: j2
   - reset_charge: ""
@@ -142,8 +146,8 @@ SG3:
   - wait: 40
   - probe: j3b
   - probe_strength: ""
-  - cmd: "tp @s ~ ~2 ~ -90 0"
-  - wait: 2
+  - cmd: "tp @s ~ ~2.15 ~ -90 0"
+  - wait: 5
   - probe_self: ""
   - attack: j3b
   - reset_charge: ""
@@ -166,8 +170,8 @@ SG3:
   - wait: 40
   - probe: j3c
   - probe_strength: ""
-  - cmd: "tp @s ~ ~2 ~ -90 0"
-  - wait: 2
+  - cmd: "tp @s ~ ~2.15 ~ -90 0"
+  - wait: 5
   - probe_self: ""
   - attack: j3c
   - reset_charge: ""

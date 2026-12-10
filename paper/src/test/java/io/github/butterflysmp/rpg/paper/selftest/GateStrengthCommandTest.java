@@ -19,15 +19,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * GATE-strength (the seat's brief of 2026-12-08, PR str/d-gate): typed ALONE; lint clean; the pad, night, SURVIVAL'S
- * staging; SAFETY's shape (nothing aims a hit at him, every mob a NoAI tagged zombie, every driven fall a 2-block
- * {@code tp @s ~ ~2 ~ -90 0}); each falling attack's witness, {@code probe_self}, in the attack's own tick; SG1's control swing
+ * staging; SAFETY's shape (nothing aims a hit at him, every mob a NoAI tagged zombie, every driven fall a 2.15-block
+ * {@code tp @s ~ ~2.15 ~ -90 0}); each falling attack's witness, {@code probe_self}, in the attack's own tick; SG1's control swing
  * with an EMPTY hand; SG4's window and its one tell; THE ONE ASK last; the parse table.
  */
 class GateStrengthCommandTest {
 
     static final String GATE = "strength";
     static final List<String> ROWS = List.of("SG1", "SG2", "SG3", "SG4");
-    static final String FALL = "CMD tp @s ~ ~2 ~ -90 0";
+    static final String FALL = "CMD tp @s ~ ~2.15 ~ -90 0";
     static final String TURN = "CMD tp @s ~ ~ ~ -90 0";
     static final String TELL = "Hold the Bone Club. Jump and hit the zombie on your way down, three or four times, and watch"
             + " the Strength bar above your hotbar. Each jump attack throws the zombie back, and it stays where it lands: walk to it"
@@ -78,10 +78,10 @@ class GateStrengthCommandTest {
      * SAFETY's shape: NO step aims a hit at him (no {@code damage}, no {@code rpg damage}, no {@code kill @s}); every mob a
      * zombie tagged {@code selftest}: the three that must be thrown ({@link #THROWN}, K4) WITH their AI and both
      * {@code attack_damage} 0 and {@code movement_speed} 0 (the pad rule), the other two NoAI; every kill bounded; his only
-     * teleports are the stand's centring and the three driven falls, each exactly {@code tp @s ~ ~2 ~}.
+     * teleports are the stand's centring and the three driven falls, each exactly {@code tp @s ~ ~2.15 ~}.
      */
     @Test
-    void safety_noHitAtHim_thrownBodiesHarmless_restNoAI_threeTwoBlockFalls() {
+    void safety_noHitAtHim_thrownBodiesHarmless_restNoAI_threeDrivenFalls() {
         List<String> all = all();
         int summons = 0;
         int falls = 0;
@@ -118,8 +118,47 @@ class GateStrengthCommandTest {
     }
 
     /**
-     * Each driven attack: a falling one is {@code tp @s ~ ~2 ~ -90 0}, {@code wait 2}, {@code probe_self}, {@code attack}, the
-     * witness in the attack's own tick; the ground one (SG3 a) is {@code tp @s ~ ~ ~ -90 0}, {@code wait 1}, {@code probe_self}, {@code attack}. Each turn is the lint's VIEW_UNSET, two ticks at most before the press.
+     * HIS BOX'S HEIGHT, READ (javap, {@code run/versions/26.3/paper-26.3.jar}, manifest {@code 26.3-273-f9a9898},
+     * 2026-12-09): {@code Avatar.<clinit>} sets {@code STANDING_DIMENSIONS = EntityDimensions.scalable(0.6f, 1.8f)
+     * .withEyeHeight(1.62f)} (offsets 21 to 48); {@code scalable} multiplies it by the {@code scale} attribute, whose
+     * default {@code Attributes} registers as 1.0 ({@code RangedAttribute("attribute.name.scale", 1.0, 0.0625, 16.0)},
+     * offsets 827 to 841). Our code writes {@code SCALE} only on mobs and summons ({@code MobBodyApplier}), never on him.
+     * The float is kept as the jar holds it: {@code (double) 1.8f}.
+     */
+    static final double HIS_BOX_HEIGHT = (double) 1.8f;
+
+    /**
+     * THE SEAT'S AMENDMENT 4, V2 (2026-12-09), the rule its U2 ruling broke: EVERY LIFT IN THIS FILE KEEPS HIS WHOLE BOX
+     * INSIDE THE AIR THE PAD BUILDS. His feet's dy (the pad's own {@code Stand.feetY() - floorY()}, 1) plus the lift plus
+     * {@link #HIS_BOX_HEIGHT} is below {@code SelfTestPadShape.RIM_HEIGHT + 1}, the top face of the pad's highest air
+     * cell. Above it is a cell no step builds, clears or reads (strength-reads.md, U2). Every lift is found by the lint's
+     * own {@code ScenarioLint.isLift}, never by a typed form, and their count is held so the loop cannot pass empty.
+     */
+    @Test
+    void everyLift_keepsHisWholeBoxInsideThePadsAir() {
+        SelfTestPadShape.Stand stand = SelfTestPadShape.stand(0, 0);
+        int feetDy = stand.feetY() - stand.floorY();
+        assertEquals(1, feetDy, "his feet stand at dy 1 (SelfTestPadShape)");
+        double ceiling = SelfTestPadShape.RIM_HEIGHT + 1;
+        Pattern up = Pattern.compile("^tp\\s+@s\\s+~\\s+~(-?\\d+(?:\\.\\d+)?)\\s");
+        List<String> lifts = new ArrayList<>();
+        for (Scenario s : loaded().gates().get(GATE)) {
+            for (Scenario.Step st : s.steps()) {
+                if (st.verb() != Scenario.Verb.CMD || !ScenarioLint.isLift(st.arg())) continue;
+                Matcher m = up.matcher(st.arg().trim());
+                assertTrue(m.find(), st.arg());
+                double top = feetDy + Double.parseDouble(m.group(1)) + HIS_BOX_HEIGHT;
+                assertTrue(top < ceiling, s.row() + ": " + st.arg() + " puts the top of his box at dy " + top
+                        + ", not below " + ceiling);
+                lifts.add(s.row());
+            }
+        }
+        assertEquals(List.of("SG2", "SG3", "SG3"), lifts, "the three lifts, each checked");
+    }
+
+    /**
+     * Each driven attack: a falling one is {@code tp @s ~ ~2.15 ~ -90 0}, {@code wait 5}, {@code probe_self}, {@code attack}, the
+     * witness in the attack's own tick; the ground one (SG3 a) is {@code tp @s ~ ~ ~ -90 0}, {@code wait 1}, {@code probe_self}, {@code attack}. Each turn meets the lint's VIEW_UNSET: two ticks at most before the press, or, for an attack after a lift, five (U1, {@code ScenarioLint.LIFT_ATTACK_WINDOW_TICKS}).
      * Every attack is followed by {@code reset_charge} (the click's server half, which {@code Player#attack} skips) and a
      * wait before any Strength read.
      */
@@ -134,7 +173,7 @@ class GateStrengthCommandTest {
                 assertEquals("PROBE_SELF ", st.get(i - 1), r + ": the witness, in the attack's tick");
                 assertEquals("RESET_CHARGE ", st.get(i + 1), r);
                 assertTrue(st.get(i + 2).startsWith("WAIT "), r + ": a wait before the next read");
-                boolean falling = st.get(i - 3).equals(FALL) && st.get(i - 2).equals("WAIT 2");
+                boolean falling = st.get(i - 3).equals(FALL) && st.get(i - 2).equals("WAIT 5");
                 boolean ground = st.get(i - 3).equals(TURN) && st.get(i - 2).equals("WAIT 1");
                 assertEquals(!st.get(i).equals("ATTACK j3a"), falling, r + " " + st.get(i));
                 assertEquals(st.get(i).equals("ATTACK j3a"), ground, r + " " + st.get(i));
