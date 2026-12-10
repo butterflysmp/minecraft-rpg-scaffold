@@ -389,3 +389,165 @@ Each is the seat's or CC's, dated 2026-12-08, never Ben's:
   item in a chosen slot, which does not exist.
 - **RW7R's driven Shift after the window:** it ensures he is off before the ask.
 - **RW5R's bite has nothing ahead** (`hits=0`): the sweep is what the row reads, not a hit.
+
+## BOOT READINGS, 2026-12-10 (appended; nothing above this line is edited)
+
+**The boot:** `ride/m-gate-r` at `ffd9cb72127ed300533f0ef3077f5640a23dd407` (tree `e7801e01869562cf4adf78097d2145aae3cb6f56`), on
+the seat's two-boot approval and Ben's own "ready". Booted 2026-12-10 02:18:30 (the feed file, the start mark); the
+deployed jar's mtime 02:19:54; `latest.log`'s first line 02:19:55; `Done (8.419s)` at 02:20:03. **R0 PASSED was sent at
+02:21:15. Ben's first `joined the game`: 02:25:51**, after every R0 line. He typed `/rpg selftest rideable-wolf-r` once
+(02:25:57) and `/stop` at 02:29:14.
+
+**Every clause is marked SAME, DIFFERENT, NOT READ or VOID as it read, with its log line. CC rules none of them: the seat
+does.** Line numbers are the run's `latest.log`.
+
+### CARRIED STATE, AS READ
+
+- Heads (`git ls-remote`, before the boot): master `8e1ee981`, #501 `116e05fc`, #502 `7608b39d`, #503 `d728fb12`, #504
+  `15236d22`, #505 `93753a47`, #506 `a9524212`, #507 `50634718`, #508 `75c0bb34`, #509 `1fb2ccf0`, #510 `3a8e8027`, #511
+  `85d8204b`, `ride/k-bite-level` `1d9ff4f8`, `ride/l-probes` `6d5f90d0`, `ride/m-gate-r` `ffd9cb72`: each equal to the seat's list.
+- CI by head commit: every head has a `success` run. `1fb2ccf0`'s push run 48129473983 is `failure`: it died before any
+  test, at `wget: Failed to fetch https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`;
+  its pull_request run 48129502689 on the same commit is `success`. Not re-run.
+- `git status --porcelain`: empty. `git rev-parse HEAD` = `ffd9cb72…` = origin's `ride/m-gate-r`.
+- `check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture
+  still flagged; the sweep is not blind`; `swept 2468 files … 0 MIXED`; `CLEAN -- no file in the sweep is mixed.`
+- `java.exe` 0; no `tail`.
+- Backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-09-pre-rideable-wolf-r`: `run\world` 194 files, 194 copied;
+  `run\plugins\Rpg` 256, 256. His profile `b6ae27e9-….json`: 386 bytes, SHA-256
+  `13fbaed4d9bf0a065cdbe6b24b1305ebf90e97761e4ef2559243519a2c7ac02e` (the copy equal). His `.dat`: `playerGameType=0`
+  (the 26.3 server jar's `NbtIo.readCompressed`, on a scratchpad copy).
+- **R0e's reference log.** The scratchpad copy of `latest.log` made at the backup read **0 bytes** (CC's omission: it was
+  not checked when made). The reference used is the server's own roll of that log, `run\logs\2026-12-08-4.log.gz`: its
+  first line `[12:53:10]` and its `[Rpg] Build: 50fa5119` are the lines read from `latest.log` before the boot. **It is
+  the boot of `50fa5119`, as the gate names.**
+- World before: `difficulty_settings={difficulty:"normal",…}`; overworld `world_clocks` `total_ticks:25000L`; overworld
+  `weather.dat` `raining:0b`, `thundering:0b`. Config `dev-pack-on-join: true`; no `run\rpgfight`.
+
+### R0
+
+- **R0a SAME:** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API version 26.3.build.273-stable)`; 0 lines naming `26.1.2`.
+- **R0b SAME:** `[packetevents] Loading server plugin packetevents v2.14.0`; 0 naming `2.13.0`.
+- **R0c SAME:** `[Rpg] Build: ffd9cb72` (tree `e7801e01`). Not `-dirty`.
+- **R0d SAME:** the script on `run\plugins\rpg-0.1.0-SNAPSHOT.jar` (its default): 10 `PRESENT`, 0 `ABSENT`; then
+  `ABSENT  core SummonBite.class … 'ConeShell'`; then 3 `PRESENT` (the first `core CastExecutor.class … 'ConeShell'`); 16 lines.
+- **R0e SAME:** 12 lines in each, `diff` empty: NO LINE MOVES.
+- **R0f SAME:** exactly one `[Rpg] Selftest: dev server, 806 scenarios across 91 gates [… rideable-wolf, rideable-wolf-r]`.
+- **R0g SAME:** exactly one `[Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`.
+- **R0h SAME:** 0 `[Rpg]` lines at WARN or above; 0 lines naming `io.github.butterflysmp.rpg.paper`; 0 `Exception` or `at `
+  lines; 0 `Refusing`; 0 `Skipping`.
+- **R0i SAME:** `[Rpg] FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight folders=0`; 0 `deleting`, 0 `orphan`.
+- **R0j SAME:** 0 `RIDE `, 0 `SUMMON `, 0 `BITESWEEP ` lines before his join.
+- **R0k SAME, by count:** the 40 console lines of the table (the control and 39) fed at 02:20:24, bracketed. 2 `[Server]`
+  lines (`PARSECHECK BEGIN`, `PARSECHECK END`); exactly 1 parse reply after `Done`, the control's:
+  `System chat: Expected double` / `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`; the 6 `rpg` rows replied
+  `Run this as a player.`, `Players only.` ×4, `No player was found`: 0 parse errors. **As read, the six replies and the
+  control's are logged ABOVE the `PARSECHECK BEGIN` line, all at 02:20:24** (the `say` broadcast is logged after the
+  console replies of the same tick).
+
+### THE PRELUDE'S FIRST PROBE, EVERY ROW (the gate: "A row whose first probe reads otherwise is VOID")
+
+**Predicted:** `him=<X>.500 201.000 <Z>.500 body_at=<X+2>.500 201.000 <Z>.500 body_yaw=-90.00`. **As read, every row:**
+- RW1R l.237: `RIDEPROBE … vehicle=none passengers=[] him=104.453 201.000 -3.500 body_at=106.500 201.000 -3.500 body_yaw=-5.00 step=0.600 on_ground=true tick=7190`
+- RW2R l.388: `… him=104.455 201.000 -3.500 body_at=106.500 201.000 -3.500 body_yaw=-5.00 … tick=7400`
+- RW4R l.484: `… him=104.455 201.000 -3.500 body_at=106.500 201.000 -3.500 body_yaw=-5.00 … tick=7550`
+- RW5R l.611: `… him=104.455 201.000 -3.500 body_at=106.500 201.000 -3.500 body_yaw=-5.00 … tick=7715`
+- RW7R l.740: `… him=104.455 201.000 -3.500 body_at=106.500 201.000 -3.500 body_yaw=-5.00 … tick=8172`
+
+**DIFFERENT, two fields in each:** his x reads `.453`/`.455`, not `.500` (the wolf 2.045 to 2.047 east of him, not
+2.000); `body_yaw=-5.00`, not `-90.00`. The setup's own stand read `PAD stood at=104.50 201.00 -3.50 yaw=-90.000` (l.119).
+**By the gate's own clause each row reads VOID; CC does not rule it.** Each row's clauses are still read below, for the seat.
+The `~`-relative staging rides on his x: a1's `MOBSEED … at=107.95 201.00 -3.50` (l.239), 1.45 from W, not 1.500.
+
+### RW1R
+
+- `BODY tag=t1 5a87248b-… type=wither_skeleton … scale=1.600 height=3.840 … maxHP=1000.000 gs=100 …` (l.254): scale and
+  height **SAME**. (`maxHP=1000.000` is not a predicted field: the mob-scaling seed `MOBSEED 5a87248b … gs=100 source=rolled max=1000`.)
+- `SUMMON target … target=2d89a1d3-… why=directed reason=acquired:directed tick=7198` (l.259) **SAME**. a1 = `2d89a1d3`
+  (`DRIVE aim … target=2d89a1d3-… zombie d=3.500`).
+- `SUMMON bite … at=106.50 201.00 -3.50 ridden=false yaw=-90.00 hits=3 tick=7198` (l.260) **SAME** (B = R = 7198).
+- At B, three hits, `authored=23.000 score=100 sent=23.000 crit=none class=0 level=0 element=kinetic`, in the order
+  `victim=2d89a1d3` (a1), `victim=5a87248b` (t1), `victim=129e6d5d` (a2: `MOBSEED 129e6d5d … zombie … at=107.95 201.00 -2.50`)
+  (l.261-263) **SAME**.
+- **NAMED ABSENCE SAME:** no `SUMMON hit` with `victim=3b3941ab` (w1, `MOBSEED 3b3941ab … cow`) in the window or the row.
+- Second bite: `SUMMON bite … at=107.10 201.00 -3.50 ridden=false yaw=-90.00 hits=2 tick=7238` (l.266), B + 40, hits on
+  a1 and a2 (l.267-268). **"each `hits=3`": DIFFERENT** (2; t1 not bitten; the wolf at 107.10). "at most two in the
+  window": SAME.
+
+### RW2R
+
+- `SUMMON target … target=7ea1228c-… why=directed reason=acquired:directed tick=7407` (l.398) **SAME**.
+- `SUMMON leap … at=106.50 201.00 -3.50 ridden=false yaw=-90.00 travel=5.455 ticks=14 speed=0.3897 tick=7407` (l.399):
+  `ticks=14`, `yaw` **SAME**; **`travel=5.455 speed=0.3897` DIFFERENT** (predicted `5.500`, `0.3929`).
+- `SUMMON leap-end … at=111.96 201.00 -3.50 travelled=5.455 reason=landed tick=7421` (l.401): **t in [5.107, 5.893] SAME**.
+- `SUMMON bite … hits=1 tick=7421` and `SUMMON hit … victim=7ea1228c … sent=23.000 …` (l.402-403) **SAME**.
+
+### RW4R
+
+- Mount: `DRIVE mount … cancelled=true vehicle=dc553ce6-…` (l.496); `RIDE mount … result=mounted tick=7558` (l.495);
+  `RIDEPROBE … vehicle=dc553ce6-… him=106.400 201.710 -3.500 … step=1.000` (l.499) **SAME**.
+- C = 7563: `SUMMON bite … ridden=true yaw=-90.00 hits=1 tick=7563`; `SUMMON hit … victim=cad5face-… sent=23.000 … element=kinetic` (l.505-506) **SAME**; no `why=directed` line in the row **SAME**.
+- k=2: `BITESWEEP … item=38 clock=38 cadence=40 body=dc553ce6-… vehicle=dc553ce6-… tick=7565` (l.507) **SAME**.
+- k=21: `SUMMON bite-refused … remaining=19 tick=7584` (l.515) **SAME**.
+- k=23: `BITESWEEP … item=17 clock=17 … tick=7586` (l.516) **SAME**.
+- **Space: read at k=49, not k=29.** `RIDE input … jump=true tick=7612`; `SUMMON leap … ridden=true yaw=-90.00 travel=7.000
+  ticks=14 speed=0.5000 tick=7612` (l.530-531): fields **SAME**, **tick DIFFERENT (C+49)**. Between: `CMD /kill @e[tag=c4,…]`
+  then `SETTLED dying=0 ticks=20 first=1` (l.522): the kill's settle took 20 ticks.
+- `SUMMON leap-end … at=113.50 201.00 -3.50 travelled=7.000 reason=landed tick=7626` (l.539): **t in [6.500, 7.500] SAME**.
+- Still aboard: `RIDEPROBE … vehicle=dc553ce6-… tick=7644` (l.543), k=81 (predicted k=61): vehicle **SAME**, tick DIFFERENT.
+- Third click: `SUMMON bite … ridden=true yaw=-90.00 hits=0 tick=7645` (l.548), k=82 (predicted 62): **hits=0 SAME**, tick DIFFERENT.
+- `BITESWEEP … item=37 clock=37 … tick=7648` (l.549), 3 after the third click as predicted; k=85 (predicted 65).
+- Shift: `DRIVE sneak on=true read=true tick=7648` (l.550); `RIDE dismount … reason=sneak tick=7648` (l.551) **SAME** (k=85).
+- `RIDEPROBE … vehicle=none … him=113.500 201.000 -2.500 … tick=7652` (l.554) **SAME**;
+  **`BITESWEEP … item=0 clock=33 cadence=40 body=dc553ce6-… vehicle=none tick=7652` (l.555) SAME** (4 after Shift, as predicted).
+- **Every tick after the refusal reads 20 later than the gate's k; every field reads as predicted.** NO `HURT` line: **SAME**.
+
+### RW5R
+
+- Mount: `RIDE mount … result=mounted tick=7718` (l.616); `RIDEPROBE … vehicle=859a5ae6-… step=1.000` (l.620).
+- R = 8089: `SUMMON bite … ridden=true yaw=-90.00 hits=0 tick=8089` (l.663) **SAME**.
+- `BITESWEEP … item=36 clock=36 … tick=8093` (R+4, l.665) and `item=26 clock=26 … tick=8103` (R+14, l.667) **SAME**.
+- At R+15 = 8104: `SUMMON spawn … body=bd363d5c-… at=106.50 201.00 -3.50 summon=bone_whistle_wolf score=100 health=160.000 damage=23.000` (l.676);
+  `RIDE dismount … body=859a5ae6-… reason=replace tick=8104` (l.677); `SUMMON removed … body=859a5ae6-… cause=replace` (l.679) **SAME**.
+- At R+20 = 8109: `RIDEPROBE … body=bd363d5c-… vehicle=none … tick=8109` (l.681); `SUMMONPROBE … body=bd363d5c-… alive=true …`
+  (one summon); `BITESWEEP … item=0 clock=0 cadence=40 body=bd363d5c-… vehicle=none tick=8109` (l.683): the NEW body **SAME**.
+
+### RW7R (his own hands)
+
+`HELDID slot=1 item=empty offhand=empty` (l.750); the TELL (l.751). Inside the window:
+- `RIDE mount rider=b6ae27e9-… body=21a5214b-… summon=bone_whistle_wolf result=mounted tick=8250` (l.752), no `DRIVE mount` line before it: **SAME**.
+- `RIDE input … forward=true backward=false left=false right=false jump=false tick=8330` (l.754): **SAME**.
+- `SUMMON bite … ridden=true yaw=-104.45 hits=0 tick=8411` (l.766): **SAME**.
+- `SUMMON leap … ridden=true yaw=-77.76 travel=7.000 ticks=14 speed=0.5000 tick=8613` (l.803); `SUMMON leap-end …
+  travelled=7.000 reason=landed tick=8628` (l.806): **above 0.000 SAME**; beside it, the unbound band [6.500, 7.500]: 7.000.
+- `RIDE dismount rider=b6ae27e9-… body=21a5214b-… reason=sneak tick=8958` (l.874), no `DRIVE sneak` line before it: **SAME**.
+- **NAMED ABSENCE SAME:** 0 `RIDE mount` lines with `refused` in the whole log.
+- He mounted again (`RIDE mount … tick=9484`, l.904); the driven Shift after the window, `DRIVE sneak on=true read=true
+  tick=9979` (l.1204), dismounted him (`RIDE dismount … reason=sneak tick=9979`).
+- Last RIDEPROBE: `RIDEPROBE … vehicle=none passengers=[] him=119.275 201.000 -0.789 … tick=9983` (l.1209): **SAME**.
+- Also read in the window, unbound: 10 ridden bites with a hit on r7z or r7t (`victim=0661a599-…`), two `bite-refused`,
+  two `SUMMON leap-refused … reason=cooldown`; every `leap-end` `travelled=7.000`.
+
+### THE ONE ASK, VERBATIM
+
+`SELFTEST rideable-wolf-r RW7R ASK 1 question="After a bite, did the Bone Whistle in your hotbar show the cooldown sweep?" answer="yes" ticks=94` (l.1226).
+In chat: `<BaronVonYeetus> yes` (02:28:29).
+
+### HURT LINES
+
+**0 `HURT` lines in the whole log.**
+
+### AFTER THE RUN
+
+- `SELFTEST RUN RESTORED xp=16 cell=mage/fire gamemode=SURVIVAL … time=1000 weather=clear … difficulty=NORMAL health=100.000 …` (l.1247).
+- **Ben's own commands after the run, as typed** (intentional; nothing reverted): `/rpg playerxp set BaronVonYeetus 50` (02:28:46),
+  `/rpg playerxp set BaronVonYeetus 50 level` (02:28:48). He then called and rode a wolf off the pad (l.1255-1267).
+- Clean stop: `BaronVonYeetus issued server command: /stop`, `Stopping server`, the three `Saving chunks` lines,
+  `All RegionFile I/O tasks to complete`. `java.exe` 0. The console feeder (`tail`, pid 730, started 02:18:30) stopped;
+  `tail` count 0. CC ran no `tail` of its own.
+- His profile after: 389 bytes, SHA-256 `9797ba80c53dc7985d1de7b62fa045786156b2c13dd05be860b9af6c21889126`, **not the
+  backup's**. The diff against the backup: `lastSeenEpochMillis`; `lifetimeXp` 16 → 712580; `health` 100.0 → 152.0;
+  `mana` 100.0 → 71.8. The run's restore read `xp=16`; the change follows his own `playerxp` commands after it.
+- His `.dat` after: `playerGameType=0`. World after: `difficulty:"normal"`; overworld `total_ticks:25000L`; `raining:0b`, `thundering:0b`.
+
+**Status: RUN 2026-12-10 on `ffd9cb72`. Read above; every DIFFERENT and VOID clause awaits the seat's ruling.**
