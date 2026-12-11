@@ -180,7 +180,7 @@ class SummonWiringTest {
     void theGoalIsOursAndTheRestripSparesIt() throws IOException {
         List<String> s = code(Path.of("summon", "SummonService.java"));
         int tag = at(s, "body.getPersistentDataContainer().set(ctx.keys().summonOwner,", 0);
-        int goal = at(s, "Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body));", tag);
+        int goal = at(s, "Bukkit.getMobGoals().addGoal(body, 0, new SummonGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));", tag);
         assertTrue(tag > 0 && goal > tag, "after the tag");
         int judge = at(s, "private void judge(", 0);
         int strip = at(s, "if (!g.getKey().getNamespacedKey().getNamespace().equals(ctx.keys().summonOwner.getNamespace())) {", judge);

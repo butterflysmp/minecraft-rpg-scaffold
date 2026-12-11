@@ -121,7 +121,7 @@ class SummonSentryWiringTest {
         }
         assertEquals(List.of(), named);
         // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8 (SummonBolt, S1/G5; SummonVanguardGoal); ls core/.../core/summon/*.java | wc -l = 14 (SummonVanguard; SummonDrops).
-        assertEquals(23, read, "control: the summon code was walked");   // 2026-12-02: paper summon 9 (+ SummonCandidates), core 14
+        assertEquals(25, read, "control: the summon code was walked");   // 2026-12-08: paper summon 10 (+ SummonBites), core 15 (+ SummonBite)
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
                 .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
     }

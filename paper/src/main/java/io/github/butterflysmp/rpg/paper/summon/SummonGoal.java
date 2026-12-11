@@ -8,6 +8,7 @@ import io.github.butterflysmp.rpg.core.combat.CritState;
 import io.github.butterflysmp.rpg.core.combat.DefenseRule;
 import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
+import io.github.butterflysmp.rpg.core.summon.SummonBite;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonFeeds;
 import io.github.butterflysmp.rpg.core.summon.SummonGuard;
@@ -67,13 +68,17 @@ public final class SummonGoal implements Goal<Mob> {
     private final GoalKey<Mob> key;
     private Optional<SummonGuard.Held> current = Optional.empty();   // G1, G2: the held target and its tier
     private long lastAttackTick = Long.MIN_VALUE / 2;
+    /** S1: the scaled eye height the spawn computed; the bite's cone is aimed from feet + this (B2). */
+    private final double scaledEye;
 
-    SummonGoal(AdapterContext ctx, SummonFeeds feeds, SummonStore.Summon summon, SummonDefinition def, Mob body) {
+    SummonGoal(AdapterContext ctx, SummonFeeds feeds, SummonStore.Summon summon, SummonDefinition def, Mob body,
+               double scaledEye) {
         this.ctx = ctx;
         this.feeds = feeds;
         this.summon = summon;
         this.def = def;
         this.body = body;
+        this.scaledEye = scaledEye;
         this.key = GoalKey.of(Mob.class, goalKey(ctx));
     }
 
@@ -119,13 +124,22 @@ public final class SummonGoal implements Goal<Mob> {
         Entity target = current.map(SummonGuard.Held::id).map(Bukkit::getEntity).orElse(null);
         if (target instanceof LivingEntity victim) {
             body.getPathfinder().moveTo(victim, SPEED);
-            if (body.getLocation().distance(victim.getLocation()) <= REACH && now - lastAttackTick >= def.attackCadenceTicks()) {
-                lastAttackTick = now;
-                body.swingMainHand();   // the visual; the damage is ours, below
-                BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),
-                        summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
-                ctx.log().info(SummonTrace.hit(summon, vec(body), victim.getUniqueId(), summon.authoredDamage(),
-                        summon.element(), now));   // X2: the tick the hit landed on
+            double distance = body.getLocation().distance(victim.getLocation());
+            long biteRemaining = ctx.summons().biteRemaining(body.getUniqueId(), now, def.attackCadenceTicks());
+            switch (SummonBite.goalAct(def, distance, REACH, now, lastAttackTick, biteRemaining)) {
+                // B4: a guard with a bite bites along the level line to its target, instead of the single hit;
+                // A1: aimed at it, so it is bitten even when passive (his Sic on a cow), as the single hit landed
+                case BITE -> SummonBites.bite(ctx, summon, def.bite().orElseThrow(), body, scaledEye,
+                        SummonBite.yawToward(vec(body), vec(victim)), victim.getUniqueId(), false, now);
+                case HIT -> {
+                    lastAttackTick = now;
+                    body.swingMainHand();   // the visual; the damage is ours, below
+                    BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),
+                            summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
+                    ctx.log().info(SummonTrace.hit(summon, vec(body), victim.getUniqueId(), summon.authoredDamage(),
+                            summon.element(), now));   // X2: the tick the hit landed on
+                }
+                case NONE -> { }
             }
         } else if (SummonGuard.needsReturn(def, him, at)) {
             body.getPathfinder().moveTo(owner, SPEED);

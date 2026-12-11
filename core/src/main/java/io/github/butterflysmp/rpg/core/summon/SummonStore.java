@@ -43,15 +43,47 @@ public final class SummonStore {
     /** R3: the guard's HELD target and its tier (G7, 2026-11-26), by body, published by the goal each tick; gone with the body. */
     private final Map<UUID, SummonGuard.Held> current = new HashMap<>();
 
+    /**
+     * THE BITE CLOCK (the seat's B5, 2026-12-08): the tick of each body's last bite, ONE per body, shared by its own bites
+     * and the saddle's (R10). Its period is the guard's {@code attack_cadence_ticks} (Ben: "2s same as the bone whistle's
+     * cooldown while riding"). Gone with the body ({@link #forget}), so the map is bounded by the owned bodies.
+     */
+    private final Map<UUID, Long> lastBite = new HashMap<>();
+
+    /** Every per-body entry of one body, dropped at once: the ONE place a body is forgotten, so no map can outlive it. */
+    private void forget(UUID body) {
+        directed.remove(body);
+        current.remove(body);
+        lastBite.remove(body);
+    }
+
+    /**
+     * B5: how many ticks remain before this body may bite again; 0 when it may. A body that never bit may bite now. The rule:
+     * ready when {@code now - last >= cadence}, so a bite at 100 with cadence 40 allows the next at 140, not 139.
+     */
+    public synchronized long biteRemaining(UUID body, long now, int cadenceTicks) {
+        Long last = lastBite.get(body);
+        return last == null ? 0 : Math.max(0, last + cadenceTicks - now);
+    }
+
+    /** B5: this body bit at {@code now}. Only an owned body keeps a clock; false (and nothing kept) for any other. */
+    public synchronized boolean bit(UUID body, long now) {
+        if (!byBody.containsKey(body)) return false;
+        lastBite.put(body, now);
+        return true;
+    }
+
+    /** B5's bound, for its test: how many bodies have a bite clock. Never more than the owned bodies. */
+    public synchronized int biteClocks() {
+        return lastBite.size();
+    }
+
     /** Own a body. If his summon of this weapon lived, it is no longer owned, and is handed back for removal. */
     public synchronized Optional<Summon> place(Summon s) {
         Map<String, UUID> his = byOwner.computeIfAbsent(s.owner(), k -> new LinkedHashMap<>());
         UUID replaced = his.put(s.weaponId(), s.body());
         byBody.put(s.body(), s);
-        if (replaced != null) {   // R3: the replaced body's order and current target go with it
-            directed.remove(replaced);
-            current.remove(replaced);
-        }
+        if (replaced != null) forget(replaced);   // R3: the replaced body's order, current target and clocks go with it
         return replaced == null ? Optional.empty() : Optional.ofNullable(byBody.remove(replaced));
     }
 
@@ -72,8 +104,7 @@ public final class SummonStore {
     /** Stop owning one body. */
     public synchronized Optional<Summon> remove(UUID body) {
         Summon s = byBody.remove(body);
-        directed.remove(body);
-        current.remove(body);   // R3
+        forget(body);   // R3
         if (s == null) return Optional.empty();
         Map<String, UUID> his = byOwner.get(s.owner());
         if (his != null) {
@@ -89,8 +120,7 @@ public final class SummonStore {
         List<Summon> out = new ArrayList<>();
         if (his != null) for (UUID body : his.values()) {
             Summon s = byBody.remove(body);
-            directed.remove(body);
-            current.remove(body);   // R3
+            forget(body);   // R3
             if (s != null) out.add(s);
         }
         return out;
@@ -102,6 +132,7 @@ public final class SummonStore {
         byBody.clear();
         directed.clear();
         current.clear();   // R3
+        lastBite.clear();
         byOwner.clear();
         return out;
     }

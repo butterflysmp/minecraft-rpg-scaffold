@@ -34,9 +34,50 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /** What a summon DOES: the wolf's guard, the Blaze's sentry, or the golem's vanguard. */
     public sealed interface Kind permits Guard, Sentry, Vanguard {}
 
-    /** THE GUARD (D4, G1 to G8): the wolf's numbers, as they always were. */
+    /**
+     * THE GUARD (D4, G1 to G8): the wolf's numbers, as they always were, and its OPTIONAL moves (the seat's brief "THE
+     * RIDEABLE BONE WHISTLE WOLF", 2026-12-08). {@code bite} is the bite block (B1): absent, the guard lands its single
+     * hit exactly as before. The six-number constructor is a guard with no moves.
+     *
+     * <p>(An {@code Optional} holds one value or none; {@code Optional.empty()} is "none".)
+     */
     public record Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
-                        int attackCadenceTicks, int damagedWindowTicks) implements Kind {}
+                        int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite) implements Kind {
+
+        public Guard {
+            if (bite == null) throw new IllegalArgumentException("a guard's bite must be present or empty, not null");
+        }
+
+        /** A guard with no moves: every guard before 2026-12-08. */
+        public Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
+                     int attackCadenceTicks, int damagedWindowTicks) {
+            this(guardRadius, triggerRadius, giveUpRange, teleportBack, attackCadenceTicks, damagedWindowTicks,
+                    java.util.Optional.empty());
+        }
+    }
+
+    /**
+     * THE BITE (the seat's B1, 2026-12-08; Ben: "Left Click: Bite - Deals 23 damage in front of the wolf (this should have
+     * about the same properties as a sword's sweep)" and "the bite attack should deal 23 damage to everything that is
+     * hit"). Who it bites is {@link SummonBite#bitten}: every MOB-side body whose sight point lies in a cone of full angle
+     * {@code arcDegrees} about the wolf's horizontal facing, out to {@code reach} blocks from its eye. It carries NO damage
+     * and NO cooldown: each body takes the summon's own damage, and the clock is the guard's {@code attack_cadence_ticks}.
+     *
+     * @param reach      BLOCKS, from the wolf's eye to a body's sight point, inclusive
+     * @param arcDegrees the cone's FULL angle, in (0, 180): 120 is 60 either side
+     * @param visual     a visual id, played at the cone's front
+     */
+    public record Bite(double reach, double arcDegrees, String visual) {
+        public Bite {
+            if (!(reach > 0 && Double.isFinite(reach))) {
+                throw new IllegalArgumentException("bite.reach must be more than 0, was " + reach);
+            }
+            if (!(arcDegrees > 0 && arcDegrees < 180)) {
+                throw new IllegalArgumentException("bite.arc_degrees must be in (0, 180), was " + arcDegrees);
+            }
+            if (visual == null || visual.isBlank()) throw new IllegalArgumentException("bite.visual is required");
+        }
+    }
 
     /**
      * THE SENTRY (the Blaze Lantern brief's M2 to M5; the seat, 2026-12-01). Whose each number is:
@@ -282,6 +323,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
     public int attackCadenceTicks() { return guard().attackCadenceTicks(); }
 
     public int damagedWindowTicks() { return guard().damagedWindowTicks(); }
+
+    /** The bite block (B1), or none. Only a guard has one; asking another kind answers none, never throws. */
+    public java.util.Optional<Bite> bite() {
+        return kind instanceof Guard g ? g.bite() : java.util.Optional.empty();
+    }
 
     private static void positive(String id, String key, double v) {
         if (!(v > 0 && Double.isFinite(v))) {

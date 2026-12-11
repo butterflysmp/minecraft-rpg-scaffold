@@ -117,7 +117,7 @@ class SummonVanguardWiringTest {
         }
         assertEquals(List.of(), named);
         // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8; ls core/.../core/summon/*.java | wc -l = 14 (+ SummonDrops, ruling D).
-        assertEquals(23, read, "control: the summon code was walked");   // 2026-12-02: paper summon 9 (+ SummonCandidates), core 14
+        assertEquals(25, read, "control: the summon code was walked");   // 2026-12-08: paper summon 10 (+ SummonBites), core 15 (+ SummonBite)
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "mini_golem.yml"))
                 .toLowerCase().contains("golem"), "control: the needle matches where the name IS (content)");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "weapons", "mini_golem_seeds.yml"))
