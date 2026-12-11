@@ -959,3 +959,187 @@ pinned jar or our code, with the method named), INFERRED (reasoned from READ fac
   `Player.setSneaking(true)` (PR 5's driver) takes the same path on his next tick.
 - INFERRED, UNVERIFIED: a quit fires `PlayerQuitEvent` before vanilla handles his vehicle, so our quit removal ejects
   him first (`reason=quit`). Not read; the gate reads no quit row.
+
+## I. THE FAILED LEAP AND THE DELAY (2026-12-08, appended by the seat's brief on the boot of `50fa5119`)
+
+Appended, never edited above. Each fact is marked READ (a pinned jar or our code, with the method named), INFERRED
+(reasoned from READ facts) or UNVERIFIED. Jars: the server `run/versions/26.3/paper-26.3.jar` (Mojang-mapped), the API
+`paper-api-26.3.build.273-stable.jar`, PacketEvents `packetevents-api-2.14.0.jar`, the client
+`.minecraft/versions/26.3/26.3.jar`; `javap -c -p` from openjdk 26.0.1. That Ben's client is 26.3 is UNVERIFIED. The log
+is `run/logs/latest.log` of the boot of `50fa5119` (first line `[12:53:10]`). **No NMS route is proposed: every one is
+closed.**
+
+### I.0. One server tick, in order. READ.
+
+- READ, `MinecraftServer` run loop: `currentTick` (static) is incremented by 1, then `processPacketsAndTick(boolean)`.
+  READ, `CraftServer.getCurrentTick()` returns `MinecraftServer.currentTick`: so every line we log inside tick T, and
+  every packet handled in the wait after it, carries T.
+- READ, `processPacketsAndTick`: `runAllTasksAtTickStart()` first, which drains queued packets
+  (`PacketProcessor.executeSinglePacket()` in a loop), then `tickServer` -> `tickChildren`.
+- READ, `tickChildren`, in this order: `CraftScheduler.mainThreadHeartbeat()`, `FoliaGlobalRegionScheduler.tick()`,
+  then **`EntityScheduler.executeTick()` for every entity scheduler**, then each `ServerLevel.tick`, then
+  `tickConnection()`, then `PlayerList.tick()`.
+- READ, `ServerLevel.tick`: `ServerChunkCache.tick(…)`, whose `ChunkMap.tick()` is `newTrackerTick()` (the entity
+  tracker, which sends what moved), **before** `EntityTickList.forEach` (every entity's own tick and move).
+- READ, `MinecraftServer.pollTask()`: `packetProcessor.executeSinglePacket() | pollTaskInternal()`. It runs in
+  `waitUntilNextTick()` (`managedBlock`). **So a packet is handled either in the wait between ticks, as it arrives, or
+  in the next tick's start drain. Never inside the entity schedulers or the world's tick.**
+- READ, `PacketUtils.ensureRunningOnSameThread` -> `PacketProcessor.scheduleIfPossible`: the Netty thread only queues
+  the packet. `handlePlayerInput` and its `PlayerInputEvent` run on the server thread (the account's B2, H.f).
+
+### I1. Why RW4's leap read `landed` on its launch tick, and RW2's did not. READ, except where marked.
+
+- READ, `EntityScheduler.schedule`: a task is due at `tickCount + max(1, delay)`. READ, `EntityScheduler.executeTick`:
+  `tickCount += 1`, then it runs the tasks due at the new count. **So a delay-1 task runs at that entity's NEXT
+  `executeTick`, whatever the server tick.** Our `PaperScheduler.onEntityLater` is `entity.getScheduler().runDelayed(…,
+  max(1, delay))`, and `RepeatingTask.start` arms the first run through it, never inline (READ, our code).
+- READ, `SummonLeaps.launch`: it sets the launch velocity, then starts the flight's `RepeatingTask` with period 1 on the
+  wolf's `EntityTaskTarget`. Its first run is n = 1, and `SummonLeap.end(1, ticks, body.isOnGround())` returns LANDED
+  whenever the body is on the ground.
+- **THE FAILURE, READ from the order above.** The flight's first run is the wolf's next `executeTick`. If no
+  `ServerLevel.tick` falls between the launch and that run, the wolf has not moved: it is still on the ground, and the
+  flight ends LANDED with `travelled=0.000`. A launch from the saddle comes from `PlayerInputEvent`, which is handled in
+  the start drain or in the wait (I.0). Both are before the next `executeTick` pass, and no world tick lies between them.
+  **So every ridden leap ends on its first run, before it has moved.**
+- **RW7, under his own hands, as the log reads:** 10 ridden launches; 6 ended on the launch tick (`3180`, `4051`,
+  `4286`, `4429`, `4837`, `5043`) and 4 on the next (`3100`→`3101`, `3249`→`3250`, `3973`→`3974`, `4366`→`4367`). INFERRED: the same-tick
+  ones were drained at the tick's start, and the next-tick ones were handled in the wait after a tick. Either way no
+  world tick came between the launch and the end.
+- **RW4, driven:** `ride_input` is a synthetic `PlayerInputEvent` (READ, `SelfTestRide`), fired from the selftest's step,
+  which runs on HIS entity scheduler (READ, `SelfTestRun.advance` is scheduled `onEntity(player, …)`). Launch and end
+  both read tick `2152`. INFERRED: his scheduler ran before the wolf's in that tick's pass, so the wolf's `executeTick`
+  came next, before any world tick. INFERRED, and consistent with the probe: the ride loop, on the wolf's scheduler and
+  armed earlier, ran before the flight's first run and wrote nothing (in flight). The world tick then moved the wolf one
+  tick at the launch speed, 0.5, so the probe read `body_at=107.000` from `106.50`.
+- **RW2, on its own:** the launch comes from `SummonGoal.tick` (READ, `leapAt`), a Paper `Goal`. INFERRED from the
+  account's B3 (a goal runs in `Mob.serverAiStep`): the goal runs inside the wolf's own entity tick, within
+  `ServerLevel.tick` at 1778, and the wolf moves by the launch velocity in that same tick (INFERRED: the AI step precedes
+  the move in `aiStep`, not re-read). The flight's first run is the next tick's `executeTick`, after a move. So the wolf
+  is airborne at n = 1, and the flight ran its 14 ticks: launch `1778`, `leap-end … reason=landed tick=1792`.
+- **The cause is when the launch happens, not where its code lives.** The driven path and the real path fail for the
+  same reason: a launch between the wolf's last move and its next `executeTick`.
+
+### I2. The delay, link by link, for a key press of a rider on a mob he does not control
+
+- **a. The packet to `PlayerInputEvent`.** READ (B2): his client sends `ServerboundPlayerInputPacket` in
+  `LocalPlayer.sendChanges`, once per client tick, and only when a key changed. READ (I.0): the server's Netty thread
+  queues it, and the server thread handles it in the wait between ticks, as it arrives, or in the next tick's start
+  drain. `PlayerInputEvent` is raised there, on the server thread (READ, `handlePlayerInput`).
+- **b. The event to our velocity write.** READ, `SummonRides.input`: the event only stores his keys
+  (`ctx.summons().input`). The write is the ride loop (`SummonRides.loop`, a period-1 `RepeatingTask` on the wolf's
+  scheduler), which runs in the next `executeTick` pass. READ (I.0): that pass is **before** `ServerLevel.tick`, so the
+  wolf moves by the new velocity in the same tick's entity tick. Drained at tick T's start: written and moved in T.
+  Handled in the wait after T: written and moved in T + 1. **No server tick is skipped.**
+- **c. The server to his client.** READ, `ChunkMap.addEntity`: a tracked entity's `UpdateInterval` is
+  `periodic(EntityType.updateInterval())`, and its `trackDelta` is `EntityType.trackDeltas()`. READ, `EntityTypes`: the
+  WOLF builder sets no `updateInterval`, and READ, `EntityType$Builder.<init>`: the default is **3**, with `trackDeltas`
+  true. READ, `ServerEntity.sendChanges`: position, rotation and motion are sent only when `forceStateResync`,
+  `needsSync`, `UpdateInterval.test(tickCount)` (READ, `UpdateInterval$2.test`: `tickCount % 3 == 0`), or dirty entity
+  data. Then `createMovePacket` sends a relative `ClientboundMoveEntityPacket` (`Pos`/`PosRot`/`Rot`) or a
+  `ClientboundEntityPositionSyncPacket` (how it chooses was not read), when the position moved more than a threshold or
+  `tickCount % 60 == 0`. Separately, **every tick**, if
+  `Entity.syncVelocity`: a `ClientboundSetEntityMotionPacket` to the tracking players and the entity itself.
+  READ, `CraftEntity.setVelocity`: `setDeltaMovement`, then `syncVelocity = true` (and H.d). **So our every-tick
+  `setVelocity` sends a motion packet every tick, and the wolf's POSITION goes out every 3rd tick.** The tracker runs
+  before entities move (I.0), so a move in tick T is first seen by the tracker at T + 1, and sent at T + 1 to T + 3.
+  **A player passenger changes none of this** (READ, `sendChanges`: its only rider tests are the entity's own
+  `isPassenger()`, for HIS entity, and the passenger list, which sends `ClientboundSetPassengersPacket` when it changes).
+- **d. His client.** READ, client, `ClientPacketListener.handleSetEntityMotion` -> `Entity.lerpMotion` ->
+  `setDeltaMovement` only. READ (B4): his client does not simulate the wolf's movement, so **the motion packet does not
+  move the wolf on his screen; only position packets do.** READ, client, `LivingEntity.createInterpolationHandler` ->
+  `SteppedInterpolationHandler.create` -> `AbstractInterpolationHandler(entity, entity.getType().updateInterval())`:
+  **a wolf's position is eased over 3 client ticks**, one step a tick (`doInterpolate` -> `setPos`). READ, client,
+  `Entity.rideTick` -> `vehicle.positionRider(this)`: he is placed on the wolf's eased position each tick. READ, client,
+  `Camera.alignWithEntity`: the camera is at `Mth.lerp(partial, xo, x)` of HIM, plus his eye height. **So his camera
+  rides the eased position.** His view's rotation is his own and local, so **turning is immediate; only travel lags.**
+- **The budget, in ticks (1 tick = 50 ms). Network time each way is excluded (UNVERIFIED; the dev server is local).**
+
+| link | best | worst | marker |
+|---|---|---|---|
+| key -> packet (his client's next tick) | 0 | 1 | READ (B2) |
+| a. packet -> `PlayerInputEvent` | 0 | 1 | READ (I.0) |
+| b. event -> velocity written and the wolf moved | 0 | 1 | READ (I.0, `SummonRides`) |
+| c. the move -> its position packet sent | 1 | 3 | READ (`sendChanges`, interval 3) |
+| d1. the packet -> handled by his client | 0 | 1 | INFERRED (its `PacketProcessor` drain was not read) |
+| d2. first eased step on his screen | 1 | 1 | READ (`SteppedInterpolationHandler`) |
+| d3. the eased position reaches the sent one | +2 | +2 | READ (3 steps) |
+| **first visible motion** | **2** | **8** | the sum of the bounds above, not a measurement |
+| **the full position** | **4** | **10** | the same |
+
+  **The largest term is the wolf's own `updateInterval` of 3, paid twice:** up to 3 ticks waiting for a send, then 3
+  steps of easing. Both come from the same `EntityType.updateInterval()` (READ, server and client).
+
+### I3. The levers, each READ, none built
+
+- **(L1) Write the velocity in the input handler itself.** Saves **0 ticks**: the ride loop already writes before the
+  world tick that moves the wolf (I.0, I2 b), so both reach the same move. It risks a second writer of the wolf's
+  velocity besides the ride loop. Tier: FULL, reason 1 (`paper/**/summon/**`). **Not worth building.**
+- **(L2) A per-entity send interval.** READ, paper-api 26.3: `Entity`, `LivingEntity`, `Mob` and `Player` offer no
+  update-interval, tracking-interval or interpolation setter (`getTrackedBy`, `isTrackedBy`, `getTrackedPlayers` only).
+  The only route is NMS: **closed.**
+- **(L3) A forced position send each tick through the API: `teleport` the wolf to its own position.** READ, paper-api:
+  `teleport(Location, TeleportFlag…)` with `TeleportFlag.EntityState.RETAIN_PASSENGERS` exists. UNVERIFIED: that a
+  teleport sets `needsSync` or `forceStateResync` (and so forces a send at the next tracker run), and what it does to
+  his seat and to the client's easing. It would save up to 2 ticks of link c. It risks dismount or seat jitter and a
+  teleport event every tick. Tier: FULL, reason 1 (`paper/**/summon/**`), and reason 5 (no shipped code teleports a ridden
+  mob every tick).
+- **(L4) A position packet of ours, to the players tracking the wolf.** READ, PacketEvents 2.14.0:
+  `WrapperPlayServerEntityPositionSync`, `WrapperPlayServerEntityTeleport`, `WrapperPlayServerEntityRelativeMove`,
+  `WrapperPlayServerEntityRelativeMoveAndRotation` and `WrapperPlayServerEntityVelocity` exist. It would save up to 2
+  ticks of link c. His client still eases each update over 3 steps (READ, d), so d is not shortened. Risks: READ, client,
+  `handleEntityPositionSync` re-bases the entity's `VecDeltaCodec` (`setBase`) and `handleMoveEntity` decodes the
+  server's relative moves against that base. INFERRED: our absolute packets and the server's relative ones disagree
+  about the base, and the wolf jitters. It is also a hand-written packet that breaks on protocol changes (invariant 4).
+  Tier: FULL, reason 1 (`paper/**/packet/**` or `summon/**`) and reason 5 (the first entity-position packet we send).
+  It adds no listener, so not reason 3.
+- **(L5) Not a lever, a design fork: a body his client predicts.** READ (B1, B4): a wolf is never his controller, so
+  his client never simulates it; INFERRED from the same reads, a body that IS player-controlled (`Mob.getControllingPassenger`
+  answering the player) is local-authoritative, and would remove links a to d entirely. For a wolf it is NMS: **closed.** Another
+  entity type would change what Ben sees.
+
+### I4. His stand at 104.418. From the log
+
+The order, for RW1 (RW2 is the same, step for step). Only the `RIDEPROBE` lines carry a tick:
+
+1. `CMD /tp @s ~ ~ ~ -90 0`: `Teleported BaronVonYeetus to 104.500000, 201.000000, -3.500000`; wait 1.
+2. `DRIVE use …`: `MOBSEED 508f45dc-… wolf … at=104.50 201.00 -3.50 stand_d=0.00`; `SUMMON spawn … at=104.50 201.00
+   -3.50`. **The wolf is born on his feet.** Wait 2.
+3. `DRIVE return 104.50 201.00 -3.50`: `Teleported … to 104.500000, …`; wait 2.
+4. `CMD /execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0`: `Teleported … to 104.500000, …`; wait 2.
+5. `CMD /tp @e[type=minecraft:wolf,…] ~2 ~ ~0 -90 0`: `Teleported BaronVonYeetus's Wolf to 106.500000, …`; wait 5.
+6. `RIDEPROBE … him=104.418 201.000 -3.500 body_at=106.500 … tick=1584` (RW2: the same `him=104.418`, `tick=1771`).
+
+- READ from the log: he stood at 104.500 after the step-4 teleport and read 104.418 five ticks after step 5, with no
+  teleport of him between. The wolf (scale 1.6, READ in `SUMMONPROBE scale=1.600`) shared his feet from step 2 to step 5.
+- **INFERRED, not READ:** the overlapping wolf pushed him west (entity push), and his client carried the push after the
+  wolf left. The same 0.082 in both rows fits a deterministic push. No line records a push, and his position is his
+  client's.
+- Consequence, READ: b1 was summoned `~9` from his 104.418, at 113.418 (`MOBSEED … at=113.42`), so the leap's distance was
+  6.918 and its travel 5.418 (the gate's ruling 3).
+
+### I5. The forks, for the seat. Nothing ruled
+
+**The failed leap (ruling 4):**
+
+- **(F1) End LANDED only after the body has left the ground once.** `SummonLeap.end` takes an "airborne seen" flag that
+  the flight sets on its first run off the ground. It is pure core, unit-testable, and independent of when the launch
+  happens. It needs a cap for a leap that never leaves the ground (a wall in front): the existing TIME end covers it.
+- **(F2) The saddle's jump only marks the press, and the ride loop launches it** from inside the wolf's own
+  `executeTick`, so the flight's first run is a tick later, after a move. That is the goal's timing. It moves the launch
+  up to one tick later than the press.
+- **(F3) Skip the end check on a run where the body has not moved since the launch.** It works, but it reads position
+  equality, which is weaker than F1.
+- **CC's lean: F1.** It makes the rule true whatever thread or pass launches, and RW4R can bind it with a unit test plus
+  the boot.
+
+**The delay (Ben's words):**
+
+- **(D1) Build nothing for latency; ask Ben again on the fixed leap** (ruling 6), with I2's budget in mind. Turning is
+  already immediate; travel lags 2 to 8 ticks before it shows.
+- **(D2) L4, our position packets each tick:** up to 2 ticks saved, a jitter risk, a hand-written packet.
+- **(D3) L3, a teleport in place each tick:** up to 2 ticks saved if UNVERIFIED parts hold; its seat risk must be read
+  on a boot first.
+- **(D4) A body his client predicts (L5):** the only fork that removes the round trip, and it changes the creature. Ben's
+  call, not the seat's.
+- **CC's lean: D1 first.** L1 saves nothing, and L3 and L4 save at most 2 of the 8 worst-case ticks while adding risk.
+  Ben has not yet said what his "other changes" are. If they move the design, D4 may come up with them.
