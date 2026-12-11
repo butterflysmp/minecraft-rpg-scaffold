@@ -103,6 +103,8 @@ public final class WeaponLoreLines {
 
     /** An input id as a readable label: "left_click" -> "Left-Click". */
     public static String inputLabel(String input) {
+        // JA1 (2026-12-08): the jump attack reads "Jump Attack", SEAT PLACEHOLDER; the rule below would give "Jump-Attack".
+        if (WeaponDefinition.JUMP_ATTACK.equals(input)) return "Jump Attack";
         String[] parts = input.split("_");
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < parts.length; i++) {

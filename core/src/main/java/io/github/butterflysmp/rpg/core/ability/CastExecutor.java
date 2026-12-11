@@ -634,14 +634,20 @@ public final class CastExecutor {
         // LITERAL Damage effect, and a site that silently carried BASELINE would price that literal
         // as unscored while every other route scaled it.
         // Always a weapon hit: this arm is reached only from a held weapon's vanilla-melee trigger.
-        detonate(ability, Caster.of(caster, chargeScale)
+        // K1 (the seat's ruling on FR3, 2026-12-09): it still detonates at the VICTIM's position, so every effect lands
+        // where it always has; only its knockback is handed a direction, attacker's feet to victim's on the level
+        // (MeleeKnockback). The attacker's aim is a live read, legal here: a melee hit is within reach, so the attacker
+        // shares the victim's region, the thread this runs on.
+        Vec3 knockback = io.github.butterflysmp.rpg.core.combat.MeleeKnockback.direction(
+                caster.position(), target.state().position(), world.aimOf(caster.id()));
+        effects.applyAllLandedByMelee(ability.onHit(), Caster.of(caster, chargeScale)
                 .withPayloadDamage(DamagePayload.headlineDamage(ability.onHit(), caster.attackDamage()))
                 .withTriggerScore(world.triggerScoreOf(caster.id()))
                 .withSource(ability.id())
                 .withWeaponHit()
                 // B2: the swing is made by the weapon in hand NOW, so its behaviours are read now.
                 .withBehaviours(world.behavioursOf(caster.id())),
-                target, target.state().position());
+                target, target.state().position(), knockback);
         if (DamagePayload.isBasicAttack(ability.onHit())) onBasicAttackUse.run();
     }
 

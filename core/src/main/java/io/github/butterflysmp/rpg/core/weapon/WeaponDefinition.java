@@ -82,6 +82,14 @@ public record WeaponDefinition(
     public static final String SHOT_TRIGGER = "shot";
 
     /**
+     * THE JUMP ATTACK (the seat's JA1, 2026-12-08; BEN: "Melee weapon abilities are cast like a Vanilla minecraft crit.
+     * With a jump attack slamming down."). No press names it: it is chosen by the melee rider, in place of the left
+     * click's payload, on a hit vanilla judged critical ({@code JumpAttack.decide}). It is therefore NEVER the weapon's
+     * vanilla melee trigger ({@link #vanillaMeleeTrigger()} skips it), though its payload has the same shape.
+     */
+    public static final String JUMP_ATTACK = "jump_attack";
+
+    /**
      * A weapon that grants no crit chance while held: every weapon but the Broken Bottle (K2, the seat's brief of
      * 2026-11-25). The same 0-is-absent convention {@code sweep} and {@code quiver_size} use on this record.
      */
@@ -227,6 +235,7 @@ public record WeaponDefinition(
                 }
             }
         }
+        validateJumpAttack(id, weaponClass, triggers);
         ranger = ranger == null ? Optional.empty() : ranger;
         validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, ammo, triggers, ranger);
         triggers = List.copyOf(triggers);
@@ -527,9 +536,42 @@ public record WeaponDefinition(
      * be called from there. Both go through {@link BasicMelee#isVanillaDriven}, so they answer the
      * same question.
      */
+    /**
+     * JA1 (the seat, 2026-12-08): a {@code jump_attack} trigger is accepted only on a {@code class: melee} weapon whose
+     * {@code left_click} is the vanilla-driven melee hit, and only as a vanilla-driven hit itself (a melee cast with a
+     * weapon_damage payload: it REPLACES that hit's payload, JA3, so it must be landable the same way). Its cost is
+     * Strength, or free (CC'S CALL: BEN, "Instead of costing mana, Melee weapon abilities take strength"). A cost of
+     * {@code all} never reaches here: AbilityDefinition refuses it on every cast but consumed_burst. Each refused by name.
+     */
+    private static void validateJumpAttack(String id, WeaponClass weaponClass, List<TriggerBinding> triggers) {
+        Optional<TriggerBinding> jump = triggers.stream().filter(t -> t.input().equals(JUMP_ATTACK)).findFirst();
+        if (jump.isEmpty()) return;
+        String at = "weapon '" + id + "' declares a '" + JUMP_ATTACK + "' trigger";
+        if (weaponClass != WeaponClass.MELEE) {
+            throw new IllegalArgumentException(at + ", which only a class: melee weapon may; its class is "
+                    + weaponClass.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        boolean leftIsMelee = triggers.stream().anyMatch(t -> t.input().equals("left_click")
+                && BasicMelee.isVanillaDriven(t.ability()));
+        if (!leftIsMelee) {
+            throw new IllegalArgumentException(at + " but its left_click is not a melee hit (a melee cast with a"
+                    + " weapon_damage payload), so there is no hit for it to replace");
+        }
+        if (!BasicMelee.isVanillaDriven(jump.get().ability())) {
+            throw new IllegalArgumentException(at + " that is not a melee hit itself; it must be a melee cast with a"
+                    + " weapon_damage payload");
+        }
+        ResourceCost cost = jump.get().ability().cost();
+        if (cost != null && !cost.equals(ResourceCost.FREE)
+                && !ResourceCost.STRENGTH.equals(cost.resourceId())) {
+            throw new IllegalArgumentException(at + " that costs " + cost.resourceId()
+                    + "; a jump attack costs an amount of strength, or nothing");
+        }
+    }
+
     private static boolean hasVanillaMeleeTrigger(List<TriggerBinding> triggers) {
         for (TriggerBinding binding : triggers) {
-            if (BasicMelee.isVanillaDriven(binding.ability())) return true;
+            if (!binding.input().equals(JUMP_ATTACK) && BasicMelee.isVanillaDriven(binding.ability())) return true;
         }
         return false;
     }
@@ -672,7 +714,7 @@ public record WeaponDefinition(
      */
     public Optional<AbilityDefinition> vanillaMeleeTrigger() {
         for (TriggerBinding binding : triggers) {
-            if (BasicMelee.isVanillaDriven(binding.ability())) return Optional.of(binding.ability());
+            if (!binding.input().equals(JUMP_ATTACK) && BasicMelee.isVanillaDriven(binding.ability())) return Optional.of(binding.ability());
         }
         return Optional.empty();
     }

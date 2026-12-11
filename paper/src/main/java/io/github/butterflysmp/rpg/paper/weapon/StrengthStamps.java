@@ -59,6 +59,22 @@ public final class StrengthStamps {
         pool.clear(id, MeleeStrength.RESOURCE);
     }
 
+    /**
+     * JA3: his Strength as the jump attack reads and spends it. The spend is the pool's one atomic
+     * {@code tryConsume}, which also writes the tick, so a cast restarts the idle wait as a stamp does.
+     */
+    public io.github.butterflysmp.rpg.core.weapon.JumpAttack.Purse purse(UUID id) {
+        return new io.github.butterflysmp.rpg.core.weapon.JumpAttack.Purse() {
+            @Override public double current() {
+                return pool.current(id, MeleeStrength.RESOURCE);
+            }
+
+            @Override public boolean trySpend(double amount) {
+                return pool.tryConsume(id, MeleeStrength.RESOURCE, amount);
+            }
+        };
+    }
+
     /** The held weapon's definition, if his main hand is one. */
     public Optional<WeaponDefinition> heldWeapon(Player player) {
         return WeaponItems.heldWeaponId(player, adapters.keys()).flatMap(adapters.weapons()::find);

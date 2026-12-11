@@ -45,3 +45,124 @@ reach. A swing at a block stamps, once per tick while mining (CC'S CALL; the alt
 **INFERRED: a driven `attack` does not stamp.** `Player#attack` raises no `PlayerArmSwingEvent` (the gate rules:
 "`Player#attack` skips ... the arm-swing packet"). A cast it lands still restarts the wait, because the spend writes the
 pool at that tick (`ResourcePool.tryConsume`; `StrengthRegenTest.aSpendRestartsTheWaitAsAStampDoes`).
+
+## JA2: VANILLA'S CRITICAL VERDICT, AND WHERE IT REACHES US
+
+**READ, `net.minecraft.world.entity.player.Player.attack`:** the hit is critical when all three hold, in this order:
+`getAttackStrengthScale(0.5f)` (offset 91) is above `0.9f` (165); `canCriticalAttack(target)` (232); and the world's
+Paper setting `disablePlayerCrits` (263) is off. On a crit it calls `DamageSource.critical()` (283) and multiplies the
+damage by `1.5f` (290).
+
+**READ, `Player.canCriticalAttack(Entity)`:** `fallDistance > 0` (offset 1), not `onGround()` (10), not
+`onClimbable()` (17), not `isInWater()` (24), not `isMobilityRestricted()` (31), not `isPassenger()` (38), the target
+`instanceof LivingEntity` (45), and not `isSprinting()` (52). **A falling, non-sprinting, fully charged hit.**
+
+**READ, `org.bukkit.craftbukkit.event.CraftEventFactory`:** the damage event's construction reads
+`DamageSource.isCritical()` (offsets 291 and 796) and passes it as the last argument of
+`EntityDamageByEntityEvent.<init>(Entity, Entity, DamageCause, DamageSource, Map, Map, boolean)`.
+**READ, paper-api 26.3.build.273-stable:** `EntityDamageByEntityEvent` declares `public boolean isCritical()`.
+
+**So the verdict reaches us as one boolean, at the event where our melee hit is priced** (`RpgListeners.onPlayerMeleeAttack`).
+JA2 uses `event.isCritical()` and re-derives nothing. No NMS.
+
+**JA4, the vanilla ×1.5 lands on nothing of ours. INFERRED from our code:** it multiplies vanilla's damage, and
+`onPlayerMeleeAttack` replaces vanilla's damage with the token before our payload lands. The token's own tests hold that.
+
+## FR3: KNOCKBACK V, OUR EFFECT, AND WHY THE SEAT MUST RULE (A STOP)
+
+**READ, `data/minecraft/enchantment/knockback.json` in the server jar:** effect `minecraft:knockback`, type
+`minecraft:add`, `linear` with base `1.0` and `per_level_above_first` `1.0`; `max_level` `2`. **So level V (above
+vanilla's maximum, reachable only by command) adds `5.0`.**
+
+**READ, `Player.attack`:** the extra knockback is `getKnockback(target, source)`, plus `0.5` when sprinting, applied
+through `causeExtraKnockback`. `getKnockback` is the `ATTACK_KNOCKBACK` attribute modified by the enchantment
+(`EnchantmentHelper.modifyKnockback`), divided by `2`. **So Knockback V gives an extra strength of `5.0 / 2 = 2.5`.**
+**UNVERIFIED: the player's own `ATTACK_KNOCKBACK` base**, which is not read here. The `2.5` assumes it is `0`; any
+base adds half of itself.
+
+**READ, `LivingEntity.knockback(double, double, double, ...)`:** the strength is scaled by `1 − knockback resistance`;
+the new velocity is `(old.x/2 − n.x·s, onGround ? min(0.4, old.y/2 + s) : old.y, old.z/2 − n.z·s)`, with `n` the
+normalised direction.
+
+**READ, `LivingEntity.dealDefaultKnockback`:** every hurt applies a base push of `0.4` (`ldc2_w 0.4000000059604645d`).
+**READ of our code:** `onCombatKnockback` lets an `ENTITY_ATTACK` push through when `meleeHits.landedThisTick`, so
+**vanilla's base push already lands on our melee hits, Fracture's included.**
+
+**READ of our code, THE CONTRADICTION:** `CastExecutor.landBasicMelee` detonates at `target.state().position()`. The
+Knockback arm in `EffectApplier` takes its direction as `position − origin`, which is zero there. `BukkitCombatant.applyKnockback`
+normalises and adds only when `lengthSquared() > 0`. **A knockback effect on a melee hit therefore throws nothing.**
+**EXECUTED:** `MeleeKnockbackDirectionTest.aMeleeKnockbackGetsAZeroDirection`: the arm runs with strength `2.5` and
+direction `(0, 0, 0)`; control, the hit landed (`1000 → 956`).
+
+**So FR3 ("a knockback ... direction: the existing effect's") cannot be built as written.** By the brief's STOP rule
+the seat rules it, not CC. `bone_club.yml` authors no knockback, and its description drops "and it hurls the target
+back" (CC'S CALL, so the tooltip does not promise a push it does not give). Two ways the seat might rule, neither built:
+(a) give `landBasicMelee` the attacker as the origin, which changes the meaning of every knockback it lands (none
+ships today: `git grep -l "type: knockback"` over the shipped content lists eight `class: ranger` weapons and three
+abilities, `ember_step` and `sunder` (`type: dash`) and `void_slash` (`type: melee` with no `weapon_damage`, so not
+vanilla-driven and never landed by `landBasicMelee`)); or (b) a separate push away from the attacker for Fracture
+alone.
+
+## A SUSPICION WITHDRAWN: THE VANILLA-SHOT PATH
+
+`CastExecutor.landVanillaShot` also detonates at the victim's own position, so a knockback in a `shot` trigger would
+receive a zero direction too. **No shipped weapon binds a `shot` trigger** (a grep of `^  shot:` across the shipped
+weapons matched nothing; control: the same form, `^  draw:`, matched 5 files). The bows' `knockback 0.1` is on their
+`draw` trigger, a projectile of ours that detonates at its own position. **Latent, not live.** Recorded here so the
+first weapon that binds `shot` with a knockback reads it.
+
+## K1: FR3 RULED (THE SEAT, 2026-12-09), AND WHAT CHANGED
+
+**Ruled:** neither (a) nor (b) above, but K1: only the knockback of a hit landed by `landBasicMelee` changes direction,
+to the LEVEL line from the attacker's feet to the victim's feet; when they coincide on the level (a squared level distance
+under `1.0E-5`, vanilla's own threshold in `LivingEntity.knockback`, CC'S CALL), the attacker's facing on the level;
+never zero (`MeleeKnockback.LAST_RESORT`, +Z, reached by no production aim). The detonation still happens at the
+victim's position, so the visual, the damage and every other effect are unchanged, and every other knockback keeps
+position minus origin. `landVanillaShot`'s latent zero (above) is untouched.
+
+**EXECUTED:** `MeleeKnockbackDirectionTest`, rewritten 2026-12-09: the FR3 evidence test above,
+`aMeleeKnockbackGetsAZeroDirection`, is now `aMeleeKnockbackPushesFromTheAttackersFeetToTheVictimsOnTheLevel`
+(`(0.6, 0, 0.8)`, the visual still at the victim), with the coincident case, the last resort, and a projectile's
+knockback as the control (position minus the impact point, with its downward part).
+
+## K2: THE THROW'S STRENGTH, READ AGAINST VANILLA'S KNOCKBACK V
+
+Read 2026-12-09, the same jar and tool as above.
+
+**READ: a player's base `ATTACK_KNOCKBACK` is `0.0`. FR3's UNVERIFIED is closed.** `Player.createAttributes` does not
+add it; `LivingEntity.createLivingAttributes` adds `Attributes.ATTACK_KNOCKBACK` with no value (offsets 111 and 114,
+`AttributeSupplier$Builder.add(Holder)`), so it takes the attribute's default, and `Attributes` registers
+`attack_knockback` as `RangedAttribute("attribute.name.attack_knockback", 0.0, 0.0, 5.0)` (offsets 102 to 115). Our code
+sets none: `git grep -i attack_knockback` over `*.java` and `*.yml` matched nothing (control, `ATTACK_DAMAGE`: 30 files).
+**So Knockback V's extra is `(0.0 + 5.0) / 2 = 2.5`.**
+
+**READ: `Player.causeExtraKnockback` passes its strength to `LivingEntity.knockback` unchanged** (offset 21, `fload_2`).
+The two halvings are `getKnockback`'s `/ 2` (offset 43) and `knockback`'s `old / 2`; there is no third. **READ:
+`LivingEntity.knockback` scales the strength by `1 - KNOCKBACK_RESISTANCE` first** (offsets 0 to 11).
+
+**READ: THE ORDER. Vanilla's base push lands first, then ours, then the body's first move.**
+- Ours: `BukkitCombatant.applyKnockback` runs in `PaperScheduler.onEntity`, which is `entity.getScheduler().run`;
+  `FoliaEntityScheduler.run` is `runDelayed(..., 1L)` (offset 4). `EntityScheduler.schedule` files the task at
+  `tickCount + max(1, delay)` (offsets 47 to 55); `executeTick` increments `tickCount` and runs that tick's list
+  (offsets 42 to 102). **So our push runs at the victim's NEXT `executeTick`, not inside the damage event.**
+- `MinecraftServer.tickChildren` calls every `EntityScheduler.executeTick` (offset 81) BEFORE `ServerLevel.tick`
+  (offset 431), where bodies `travel`.
+- The attack: `ServerGamePacketListenerImpl.handleInteract` calls `PacketUtils.ensureRunningOnSameThread`, which
+  hands the packet to `MinecraftServer.packetProcessor()` (`scheduleIfPossible`). That queue is drained by
+  `runAllTasksAtTickStart` (offsets 59 and 79) and `pollTask` (offset 4), both outside `tickServer`. Inside the attack,
+  `dealDefaultKnockback` (in `hurtServer`, offset 456) pushes `0.4000000059604645` away from the attacker's position.
+- **INFERRED, not read:** that nothing else writes the victim's velocity between that push and the next
+  `executeTick`. What is read is that no packet is handled inside the level tick, not every other writer.
+
+**The target, from these reads, from rest, on the ground, no resistance, the attacker facing the victim:** vanilla's
+Knockback V hit leaves `0.4` (base), then `0.4 / 2 + 2.5 = 2.7` (the extra), lift `min(0.4, 0.4 / 2 + 2.5) = 0.4`
+(INFERRED: the body is still `onGround`, which only `move` updates). **The seat's 2.700 is right.** Our push adds and
+does not halve, so Fracture leaves `0.4 + s`; **`s = 2.3`**, lift `0.4` (ours adds none). **EXECUTED,
+`FractureThrowTest.fracturesThrowLeavesTheLevelSpeedOfVanillasKnockbackFive`, on the shipped `bone_club.yml`: vanilla
+`2.700000002980232`, Fracture `2.700000005960464`; lift `0.4` both.** In the order NOT read (ours first), the same 2.3
+would leave `1.550000005960464` (`theStrengthIsAuthoredForTheOrderRead`).
+
+**READ, AND OPEN FOR BEN: our push does not read knockback resistance.** `KnockbackPush.added` (the sum moved out of
+`applyKnockback` unchanged) adds direction × strength to the velocity and nothing else. **Fracture throws a resistant mob
+as far as any other**, less only the part of vanilla's base push that the resistance takes. EXECUTED at resistance 0.5
+(`ourPushIgnoresKnockbackResistance`): vanilla's Knockback V `1.350000001490116`, Fracture `2.500000002980232`.

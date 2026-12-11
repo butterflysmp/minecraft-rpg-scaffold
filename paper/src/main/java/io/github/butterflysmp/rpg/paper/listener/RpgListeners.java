@@ -3527,7 +3527,10 @@ public final class RpgListeners implements Listener {
         // STASH WHAT IT DEALT, for the sweep rider. The number is observed through EffectApplier's
         // damage seam, not recomputed, so sweep cannot drift from the hit it is a fraction of; and it
         // is absent whenever nothing was dealt, which is what makes sweep fail closed.
-        WeaponFire.landVanillaMelee(attacker, victim, swing.get().charge(),
+        // JA2 (2026-12-08): VANILLA'S OWN critical verdict on this swing (READ: the event's isCritical() is
+        // DamageSource.isCritical(), set by Player.attack). Its x1.5 landed on the vanilla damage, which the token above
+        // has already replaced: it reaches nothing of ours (JA4). A critical hit may cast the jump attack instead.
+        WeaponFire.landVanillaMelee(attacker, victim, swing.get().charge(), event.isCritical(), strength,
                 weapons, adapters, cooldowns)
                 .ifPresent(hit -> meleeHits.recordPrimaryHit(
                         attacker.getUniqueId(), hit.amount(), hit.element()));
