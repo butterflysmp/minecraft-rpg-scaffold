@@ -478,3 +478,217 @@ critical).
   starts full at login and Strength is not saved; Fracture still costs 10.
 - **FR3, the throw:** RULED by the seat, 2026-12-09 (K1 to K4; strength-reads.md, K1 and K2). *(Until then: "STOPPED
   for the seat".)*
+
+## READINGS — THE BOOT OF `dbc4276a`, 2026-12-10 (appended after Ben's /stop; nothing above is edited)
+
+**The boot:** ONE boot of `str/d-gate` at `dbc4276a` (tree `ae20d26c`), on the seat's approval of 2026-12-10 (evening),
+its amendment of the same day, and Ben's own "ready". The readings are quoted from a scratchpad copy of this boot's
+`latest.log` (102,664 bytes, first line `[20:27:36]`, `[Rpg] Build: dbc4276a`), copied and size-checked before any
+after-run check. **Each clause below is marked as read: SAME, DIFFERENT, NOT READ or VOID. CC rules none of them; the
+seat does.**
+
+### THE CHECKLIST (CARRIED STATE), AS TICKED
+
+1. The seat's approval and its amendment; Ben's "ready", in the booter's context.
+2. The heads: `git ls-remote origin`, 22 of 22 EQUAL to the seat's list (master `8e1ee981`, #501 to #520, `ride/m-gate-r`
+   `a016c4ca`, `str/d-gate` `dbc4276a`). CI by head commit (`gh run list --commit`): each head has a `completed/success`
+   run. `1fb2ccf0` (#509) shows `push:completed/failure` beside `pull_request:completed/success`, the call the seat
+   accepted at boot 1; `93753a47`, `a9524212` and `50634718` each show one `cancelled` run beside their successes.
+   `git status --porcelain`: 0 lines. `git rev-parse HEAD` = `dbc4276a7dd032d112148237f67219759cefa816` = origin's.
+2a. `./scripts/check-crlf.sh`: `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a
+   mixed text fixture still flagged; the sweep is not blind` and `CLEAN -- no file in the sweep is mixed.` (2513 files,
+   0 MIXED, exit 0).
+3. No JVM: `java.exe` count 0.
+4. The backup: `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-10-pre-strength-2` (NEW; the 02:52 folder
+   `2026-12-10-pre-strength`, made by the lost context, is untouched and is not this boot's backup). `run\world` 194
+   files, 194 copied; `run\plugins\Rpg` 256 files, 256 copied; 450 in all.
+   - His profile file: 389 bytes, SHA-256 `9797BA80C53DC7985D1DE7B62FA045786156B2C13DD05BE860B9AF6C21889126` (live and
+     backup equal).
+   - His `.dat`: `playerGameType=0`, read by the server jar's `NbtIo` from a scratchpad copy, the reader's working
+     directory the scratchpad (`latest.log` not rolled: 447 `.gz` before and after).
+   - **R0e's reference:** the decompressed `run\logs\2026-12-10-1.log.gz`, 199,988 bytes, `[02:20:01] [Rpg] Build:
+     ffd9cb72`: **the boot of `ffd9cb72`, not `50fa5119`** (N3; the seat's ruling 3 of the amendment). `latest.log` was
+     0 bytes at the start (rolled at 02:30:58 on 2026-12-10, after boot 1's stop; cause NOT READ).
+5. The world before: `difficulty_settings={difficulty:"normal",hardcore:0b,locked:0b}`; overworld `world_clocks.dat`
+   `total_ticks:25000L` (time of day 1000); `weather.dat` `raining:0b`, `thundering:0b`.
+6. `dev-pack-on-join: true`; no `run\rpgfight`.
+7. "BOOTING NOW", with "Ben: do NOT log in until I tell you R0 passed.", sent in its own message before the boot command.
+8. The boot, its console fed from a file: the start mark (the feed file) 20:26:06.89; the deployed jar
+   (`run\plugins\rpg-0.1.0-SNAPSHOT.jar`) 20:27:35.38, NEWER than the mark; `latest.log`'s first line `[20:27:36]`,
+   after the jar. `[20:27:42] Done (6.852s)!`.
+9. R0 read with 0 players online, R0k included. **"R0 PASSED" sent in its own message; the last R0 line read by
+   20:28:46** (a `date` taken with `joined the game` count 0). **Ben's first `joined the game`: `[20:33:21]`**, after it.
+10. `[20:33:25] BaronVonYeetus issued server command: /rpg selftest strength`, once. `[20:35:09] ... /stop`.
+11. After the stop: see AFTER THE RUN.
+
+### R0 — ALL READ BEFORE HIS JOIN
+
+- **R0a: SAME.** `[20:27:39] This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z)
+  (Implementing API version 26.3.build.273-stable)`; lines naming `26.1.2`: 0.
+- **R0b: SAME.** `[20:27:40] [packetevents] Loading server plugin packetevents v2.14.0`; lines naming `2.13.0`: 0.
+- **R0c: SAME.** `[20:27:41] [Rpg] Build: dbc4276a`, built from tree `ae20d26cc57185fb3f150ad3bd4b664edd7cdd7c`; not
+  `-dirty`, not `unknown`.
+- **R0d: SAME.** `powershell -File docs/gates/GATE-strength-r0b.ps1` on the deployed jar: 17 `PRESENT`, 0 `ABSENT`;
+  then `ABSENT  WeaponFire.class (str/b: the melee path without the verdict is gone)`, 0 `PRESENT`; then 3 `PRESENT`
+  (the controls); 23 lines.
+- **R0e: SAME.** 12 lines in each log (timestamps stripped, sorted); `diff` moves ONE line, the `Loaded …` line. Against
+  the gate's quoted reference line, field by field: 18 fields, 16 the same; `66 visuals -> 67 visuals`, `40 enchants
+  -> 43 enchants`. The booted line: `[Rpg] Loaded 13 abilities, 67 visuals, 5 statuses, 7 elements, 43 enchants, 4
+  pools, 8 fragments, 7 aspects, 32 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10
+  recipes, 1 ores, 4 vein sizes`. The reference log is the boot of `ffd9cb72` (N3).
+- **R0f: SAME.** Exactly 1: `[Rpg] Selftest: dev server, 815 scenarios across 93 gates [… rideable-wolf-r,
+  summon-enchants, strength]`.
+- **R0g: SAME.** `[20:27:42] [Rpg] Phage swell packet: index=16 type=int typeId=1 server=V_26_3 readFor=V_26_3`.
+- **R0h: SAME.** `[Rpg]` lines at WARN or above: 0 (lines at WARN or above of any kind: 0; the pattern's control, INFO
+  lines: 94); stack frames naming our package: 0 (any `at` frame: 0); `Refusing`: 0; `Skipping`: 0.
+- **R0i: SAME.** `[20:27:42] [Rpg] FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight
+  folders=0`; `deleting` or `orphan`: 0.
+- **R0j: SAME.** `JUMPATTACK `: 0; `STRENGTH `: 0.
+- **R0k: SAME, by count.** 36 console lines fed (the CONTROL and the 35 rows, extracted from the table's third column),
+  bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`. In the log after `Done`: 2 `[Server]` lines
+  (`[20:27:58] [Not Secure] [Server] PARSECHECK BEGIN`, `... PARSECHECK END`); exactly 1 parse reply, the control's
+  (`[20:27:58] System chat: Expected double` / `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`); the 9 `rpg`
+  rows' replies: 7 `Players only.`, 1 `Run this as a player.`, 1 `No player was found`, 0 parse errors. **As read:
+  both `say` lines were written AFTER the 10 replies in the log's order**, all 13 lines at `[20:27:58]`.
+
+### SG1 — SAME, every clause
+
+- `[20:33:28] SELFTEST strength SG1 STRENGTH current=0.000 max=100.000 tick=6917` (A0 = 6917).
+- `[20:33:28] SELFTEST strength SG1 DRIVE swing PlayerArmSwingEvent HAND item=bone_club`, then
+  `[20:33:28] STRENGTH stamp player=BaronVonYeetus weapon=bone_club value=0.000 tick=6917` (A = 6917).
+- `[20:33:31] SELFTEST strength SG1 DRIVE swing PlayerArmSwingEvent HAND item=empty`; NAMED ABSENCE: `STRENGTH stamp`
+  lines in the row: 1 (no second).
+- The probes, each against its own `tick=`: `tick=7012` (A + 95) `current=0.000`; `tick=7067` (A + 150)
+  `current=50.000`; `tick=7117` (A + 200) `current=100.000`. Predicted 0.000, 50.000, 100.000.
+
+### SG2 — THE CAST
+
+- **THE WITNESS, the `SELF` line before the attack, with no wait between them** (the line carries no `tick=`; the lift's
+  tick is the Strength probe's 7167 and the cast's is 7172, 5 later): `[20:33:41] SELFTEST strength SG2 SELF
+  customHP=100.000/100.000 at=104.50 202.00 -3.50 onGround=false fall=1.145`. **Neither `onGround=true` nor
+  `fall=0.000`.**
+- **P0:** `[20:33:41] SELFTEST strength SG2 SELF customHP=100.000/100.000 at=104.50 201.00 -3.50 onGround=true
+  fall=0.000` and `[20:33:41] SELFTEST strength SG2 POSITIONS ZOMBIE n=1 at=[2.00 0.00 0.00] radius=64`: P0 = (106.50,
+  201.00, −3.50).
+- **SAME:** `[20:33:41] SELFTEST strength SG2 DRIVE attack Player#attack target=aa69f5b1-c263-41ef-8d8d-9dce23d90dcc
+  zombie d=2.238 charge=1.000 attack_damage=44.000`.
+- **SAME:** `[20:33:41] JUMPATTACK cast player=BaronVonYeetus weapon=bone_club ability=Fracture cost=10.000
+  before=100.000 after=90.000 victim=aa69f5b1-c263-41ef-8d8d-9dce23d90dcc tick=7172`.
+- **SAME:** `[20:33:41] PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 source=bone_club/jump_attack
+  target=aa69f5b1-c263-41ef-8d8d-9dce23d90dcc zombie element=kinetic sent=66.000 crit=false triggerScore=100`.
+- **SAME:** `[20:33:41] SELFTEST strength SG2 STRENGTH current=90.000 max=100.000 tick=7174` (two ticks after 7172).
+- **NAMED ABSENCES, SAME:** `JUMPATTACK refused` in the row: 0; `source=bone_club/left_click` in the row: 0.
+- **SAME:** 20 ticks after: `SELF customHP=100.000/100.000 at=104.50 201.00 -3.50 onGround=true fall=0.000`; `HURT` in
+  the row: 0.
+- **P1:** `[20:33:42] SELFTEST strength SG2 SELF customHP=100.000/100.000 at=104.50 201.00 -3.50 onGround=true
+  fall=0.000` and `[20:33:42] SELFTEST strength SG2 POSITIONS ZOMBIE n=1 at=[20.78 0.00 0.00] radius=64`: P1 = (125.28,
+  201.00, −3.50).
+- **K4 displacement:** **Δx = +18.78, Δz = 0.00.** Clause 1 (`n=1` both): SAME. Clause 2 (Δx > 0, |Δz| ≤ 0.05): SAME.
+  Clause 3 (SG2's Δx 18.78 > SG3 (a)'s Δx 1.99): SAME. The distance, REPORTED: 18.78 (the MODEL's "after one move"
+  figure, 18.780).
+- REPORTED: `[20:33:41] STREAK n=0 step=0 chance=0.150 charged=true result=plain`; `DRIVE reset_charge
+  HumanEntity#resetCooldown cooldown=0.0200->0.0200`; j2 `customHP=934.000/1000.000` after the hit.
+
+### SG3 — THE CONTROLS
+
+**(a) from the ground (j3a):**
+- **P0:** `[20:33:45] SELFTEST strength SG3 SELF customHP=100.000/100.000 at=104.50 201.00 -3.50 onGround=true
+  fall=0.000` and `[20:33:45] SELFTEST strength SG3 POSITIONS ZOMBIE n=1 at=[2.00 0.00 0.00] radius=64`: P0 = (106.50,
+  201.00, −3.50).
+- **THE SELF LINE IN THE ATTACK'S TICK: DIFFERENT, as read.** Predicted `onGround=true fall=0.000`; read `[20:33:45]
+  SELFTEST strength SG3 SELF customHP=100.000/100.000 at=104.50 201.00 -3.50 onGround=false fall=0.000`, written after
+  the row's turn (`CMD /tp @s ~ ~ ~ -90 0`) and before `DRIVE attack … d=2.000 charge=1.000 attack_damage=44.000`.
+  `fall=0.000` as predicted; `onGround` is not. **For the seat.**
+- **SAME:** `[20:33:45] PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 source=bone_club/left_click
+  target=ec061d41-9980-430e-ba20-cd6ec8a8158d zombie element=kinetic sent=44.000 crit=false triggerScore=100`.
+- **NAMED ABSENCE, SAME:** `JUMPATTACK` in (a): 0. **SAME:** `STRENGTH current=100.000 … tick=7264` before,
+  `current=100.000 … tick=7267` after.
+- **P1:** `[20:33:47] SELFTEST strength SG3 SELF customHP=100.000/100.000 at=104.50 201.00 -3.50 onGround=true
+  fall=0.000` and `[20:33:47] SELFTEST strength SG3 POSITIONS ZOMBIE n=1 at=[3.99 0.00 0.00] radius=64`: P1 = (108.49,
+  201.00, −3.50). **Δx = +1.99, Δz = 0.00**: `n=1` both, SAME; Δx > 0 and |Δz| ≤ 0.05, SAME. QUOTED for SG2's clause 3
+  (MODEL 1.994).
+
+**(b) Strength 5 (j3b):**
+- **THE WITNESS** (no `tick=`; the lift's tick is the probe's 7347 and the refusal's 7352, 5 later): `[20:33:50]
+  SELFTEST strength SG3 SELF customHP=100.000/100.000 at=104.50 202.00 -3.50 onGround=false fall=1.145`. **Neither
+  `onGround=true` nor `fall=0.000`.**
+- **SAME:** `[20:33:50] JUMPATTACK refused player=BaronVonYeetus weapon=bone_club needed=10.000 had=5.000 tick=7352`.
+- **SAME:** `[20:33:50] PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 source=bone_club/left_click
+  target=467fdd56-fedf-4fd8-bab0-0c5bbf95efec zombie element=kinetic sent=44.000 crit=false triggerScore=100`.
+- **SAME:** `[20:33:50] SELFTEST strength SG3 STRENGTH current=5.000 max=100.000 tick=7354`.
+- **NAMED ABSENCE, SAME:** `JUMPATTACK cast` in (b): 0.
+
+**(c) the Iron Sword (j3c):**
+- **THE WITNESS** (no `tick=`; the lift's tick is the probe's 7438; the after-probe's 7445 is the attack's + 2):
+  `[20:33:54] SELFTEST strength SG3 SELF customHP=100.000/100.000 at=104.50 202.00 -3.50 onGround=false fall=1.145`.
+  **Neither `onGround=true` nor `fall=0.000`.**
+- **SAME:** `[20:33:54] PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 source=iron_sword/left_click
+  target=da3c8196-ce9b-4aa9-86cf-4ec2565c2556 zombie element=kinetic sent=23.000 crit=false triggerScore=100`.
+- **NAMED ABSENCE, SAME:** `JUMPATTACK` in (c): 0. **SAME:** `[20:33:54] SELFTEST strength SG3 STRENGTH current=100.000
+  max=100.000 tick=7445`.
+
+### SG4 — HIS HANDS
+
+- Staging: `[20:33:57] SELFTEST strength SG4 STRENGTH current=100.000 max=100.000 tick=7500`; the TELL as worded in the
+  gate; 24 window probes (25 `SG4 STRENGTH current` lines with the staging probe).
+- **Clause 1, the cast from his own hit: SAME** (reached 10 times). The first: `[20:34:04] JUMPATTACK cast
+  player=BaronVonYeetus weapon=bone_club ability=Fracture cost=10.000 before=100.000 after=90.000
+  victim=dc465bc1-ab8f-455f-8ded-9136a7369080 tick=7631` (j4 is `dc465bc1`, its `MOBSEED` line). The ten casts step
+  100→90→80→70→60→50→40→30→20→10→0.
+- **Clause 2, the band: SAME.** The first cast's hit: `[20:34:04] PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5
+  source=bone_club/jump_attack target=dc465bc1-ab8f-455f-8ded-9136a7369080 zombie element=kinetic sent=59.854
+  crit=false triggerScore=100`, inside (55.968, 66.000]. The other nine read `sent=66.000 crit=false`.
+- **Clause 3, the refill: SAME.** His last hit by the log's order: `[20:34:48] PLAYERHIT … source=bone_club/left_click
+  target=dc465bc1-… sent=44.000 crit=false` (stamp `tick=8506`). The first probe after it: `tick=8550 current=0.000`;
+  later: `tick=8650 current=44.000`, `tick=8700 current=94.000`.
+- REPORTED: `JUMPATTACK refused` 2 (`had=0.000`, ticks 8438 and 8481); `source=bone_club/left_click` hits 13 (sent
+  44.000 ×10, 20.641, 34.834, and `88.000 crit=true`); `STRENGTH stamp` lines 24. j4 at the end: `customHP=3762.671/5000.000
+  … d=2.408`.
+- **THE ONE ASK, his answer VERBATIM:** `[20:35:02] <BaronVonYeetus> yes`, logged as `SELFTEST strength SG4 ASK 1
+  question="When your jump attack hit, did the Strength bar above your hotbar drop by 10?" answer="yes" ticks=83`. Not
+  interpreted.
+
+### EVERY HURT LINE IN THE RUN (2; `PLAYERHIT` lines, the count's control: 27)
+
+- `[20:34:09] [Rpg] SELFTEST strength SG4 HURT before=0.000 after=0.000 defense=0.000 dealer=dc465bc1-ab8f-455f-8ded-9136a7369080 dealerType=zombie`
+- `[20:34:27] [Rpg] SELFTEST strength SG4 HURT before=0.000 after=0.000 defense=0.000 dealer=dc465bc1-ab8f-455f-8ded-9136a7369080 dealerType=zombie`
+
+Both from j4, in SG4, `before=0.000 after=0.000` (the SAFETY case the gate allows). In SG1 to SG3: 0.
+
+### AFTER THE RUN
+
+- `[20:35:02] [Rpg] SELFTEST RUN FINISHED`; `SELFTEST RUN RESTORED … gamemode=SURVIVAL … time=1000 weather=clear …
+  difficulty=NORMAL …`; `SELFTEST RUN PAD tickets released=12 cause=end`.
+- The clean stop: `[20:35:09] Stopping server`, `[Rpg] Disabling Rpg v0.1.0-SNAPSHOT`, `Saving players`, `Saving worlds`,
+  three `Saved … chunks` lines, `[20:35:10] All RegionFile I/O tasks to complete`. The boot command exited 0.
+- `java.exe`: 0. The booter ran no `tail` of his own; the console feeder: 1 before the kill, **0** after.
+- **His profile file: DIFFERENT from the backup, as read.** Now 389 bytes, SHA-256
+  `BD4829BD7987250BA1918C64852C6638B454444D56E19EA411F53B3700B30528`, against the backup's `9797BA80…889126`. Three
+  fields moved: `lastSeenEpochMillis` 1796887754342 → 1796952909267, `health` 152.0 → 172.0, `mana` 71.8 → 82.3
+  (written at the stop: `[Rpg] HEALTH SAVE … state=live current=172.000 writes=172.000`, `MANA SAVE … current=82.300
+  writes=82.300`). Neither file has a Strength key. **For the seat** (carried state 4 predicted the file reads the same).
+- The world after (NbtIo on scratchpad copies, its working directory the scratchpad; `latest.log` 102,664 bytes and 447
+  `.gz` before and after): `difficulty:"normal"`; overworld `total_ticks:25000L`; `raining:0b`, `thundering:0b`;
+  `playerGameType=0`.
+
+### THE SEAT'S NOTES, MADE AT APPROVAL (2026-12-10), VERBATIM
+
+N1. THE STACK names #520 at c227d805. Its head is b9259107: it gained the lint's one named exception (amendment 3,
+    U1). Its tier, LIGHT, does not change.
+N2. CARRIED STATE 2: every head equals the list above; ride/m-gate-r is a016c4ca. Any difference is a STOP.
+N3. R0e's reference log is the boot of ffd9cb72, not 50fa5119. Name the build it is. R0e binds the BOOTED "Loaded"
+    line: equal to the reference line the gate quotes, field by field, except "67 visuals" and "43 enchants".
+
+### CC'S CALLS ON THIS BOOT
+
+- R0e's reference is the decompressed `2026-12-10-1.log` (the seat's ruling 3). *Alternative: STOP for a reference.*
+- The backup is a fresh `2026-12-10-pre-strength-2` (the seat's ruling 4). *Alternative: the lost context's 02:52 folder.*
+- The witnesses carry no `tick=`; each is placed in the attack's tick by the file's step order (no wait between
+  `probe_self` and `attack`) and by the 5-tick gap between the lift's probe and the cast or refusal line.
+  *Alternative: mark each witness NOT READ for its tick.*
+- R0k's extraction took each table row's FIRST backticked span of the third column (the `rpg` rows' text after the
+  span is prose). *Alternative: hand-copy the 36 lines.*
+
+**Status, appended 2026-12-10: RUN on `dbc4276a`. R0 SAME on every clause. SG1, SG2, SG3 (b), SG3 (c) and SG4 read as
+predicted on every clause; SG3 (a)'s ground `SELF` line read `onGround=false` (DIFFERENT, as read); his profile file's
+SHA-256 moved (health, mana, last seen). Both for the seat. His answer: "yes".**
