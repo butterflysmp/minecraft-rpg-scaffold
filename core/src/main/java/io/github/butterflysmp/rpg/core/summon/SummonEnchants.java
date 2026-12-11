@@ -24,16 +24,29 @@ public final class SummonEnchants {
 
     /**
      * The percents a summon was cast with. {@code empower} is Empower's (effect {@code summon_damage}), {@code thickSkin}
-     * Thick Skin's ({@code summon_health}). Zero is "not enchanted", the neutral value of both multipliers.
+     * Thick Skin's ({@code summon_health}), {@code bond} Soul Bond's ({@code soul_bond}, 2026-12-08, S1). Zero is "not
+     * enchanted", the neutral value of every one.
      */
-    public record AtCast(double empower, double thickSkin) {
+    public record AtCast(double empower, double thickSkin, double bond) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
             requirePercent("thick skin", thickSkin);
+            requirePercent("soul bond", bond);
+            if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
+        }
+
+        /** Empower and Thick Skin, no Soul Bond. */
+        public AtCast(double empower, double thickSkin) {
+            this(empower, thickSkin, 0.0);
+        }
+
+        /** S4: was this summon cast with Soul Bond at any level? */
+        public boolean bonded() {
+            return bond > 0.0;
         }
     }
 

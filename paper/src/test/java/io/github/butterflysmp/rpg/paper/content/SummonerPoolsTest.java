@@ -49,7 +49,7 @@ class SummonerPoolsTest {
         List<String> warnings = new ArrayList<>();
         EnchantRegistry r = EnchantLoader.withWeapons(quiet(warnings), ELEMENTS::contains, weapons::find, false)
                 .loadAll(new File(Path.of("src", "main", "resources", "content", "enchants").toString()));
-        assertEquals(42, r.all().size(), "2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
+        assertEquals(43, r.all().size(), "2026-12-08: + soul_bond, 43 (ls content/enchants/*.yml | wc -l); 2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
         return EnchantRollItems.roster(r.all());
     }
 
@@ -70,7 +70,7 @@ class SummonerPoolsTest {
         // The control: the same roster gives a kinetic SUMMONER weapon WITH a wielder's hit Kinetic Tremors, so the empty
         // slot above is the requires gate, not an empty roster or the class.
         assertEquals(List.of("kinetic_tremors"), ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"),
-                new EnchantRoll.Has(false, false, true), GearClass.SUMMONER, roster)));
+                new EnchantRoll.Has(false, false, true, false), GearClass.SUMMONER, roster)));
         assertEquals(List.of(), weapon, "slot 0: no enchant names a summoner weapon");
         // The control: the same roster gives a mage weapon its class enchant, so the summoner's short pool is the class
         // filter and not an empty roster.

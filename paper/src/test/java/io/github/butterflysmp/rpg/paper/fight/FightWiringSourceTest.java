@@ -48,7 +48,7 @@ class FightWiringSourceTest {
         assertTrue(gate > 0 && store > 0, "both present: gate=" + gate + " store=" + store);
         assertTrue(gate < store, "the gate is asked before the store");
         String between = code.substring(gate, store);
-        assertTrue(between.matches("(?s).*\\)\\)\\s*\\{\\s*return;\\s*}.*"), "and a refusal returns at once");
+        assertTrue(between.matches("(?s).*\\)\\)\\s*\\{\\s*return null;\\s*}.*"), "and a refusal returns at once");   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
     }
 
     @Test

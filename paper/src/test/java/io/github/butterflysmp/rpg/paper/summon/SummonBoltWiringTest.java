@@ -57,7 +57,7 @@ class SummonBoltWiringTest {
                 assertTrue(!flat(f).contains("body.getEyeLocation()"), f.getFileName() + " reads a body's cached eye");
             }
         }
-        assertEquals(14, read, "control: the summon code was walked (ls paper/.../summon/*.java | wc -l = 14, 2026-12-08: + SummonEnchantItems; 13 before: 2026-12-08: + SummonBites, SummonLeaps, SummonRides, BiteSweep)");
+        assertEquals(15, read, "control: the summon code was walked (ls paper/.../summon/*.java | wc -l = 15, 2026-12-08: + RideableWeapons (Soul Bond); 14: 2026-12-08: + SummonEnchantItems; 13 before: 2026-12-08: + SummonBites, SummonLeaps, SummonRides, BiteSweep)");
         assertTrue(flat(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper", "summon", "SummonService.java"))
                 .contains("player.getEyeLocation()"), "control: the needle's form matches where such a call IS (his ray, direct)");
     }

@@ -36,7 +36,10 @@ class EnchantQuantityGateTest {
             // 2026-12-07 (M1): extended_mag is class ranger, requires: quiver, so every ranger weapon with no magazine ON ITS
             // ITEM loses it: the four bows (their arrows are the player's) and the two above.
             "bow", "extended_mag", "dragons_plume", "extended_mag", "short_bow", "extended_mag",
-            "withered_shortbow", "extended_mag");
+            "withered_shortbow", "extended_mag",
+            // 2026-12-08 (Soul Bond, S2): soul_bond is class summoner, requires: ride, so the two summoner weapons whose summon
+            // cannot be ridden lose it; the Bone Whistle's wolf can be ridden, and keeps it.
+            "blaze_lantern", "soul_bond", "mini_golem_seeds", "soul_bond");
             // 2026-12-07 (the seat's E1): expanded_quiver is class armor, so no weapon's class-alone pool holds it either,
             // and the before/after of this row cannot see it. The four bows (Q2) and these two lost it, and it left the map
             // entirely: ExpandedQuiverContentInvariantTest.noWeaponRollsExpandedQuiver pins that no weapon rolls it.
@@ -71,7 +74,8 @@ class EnchantQuantityGateTest {
             if (e.requires() != EnchantRoll.Requires.NONE) declared.put(e.id(), e.requires());
         });
         // 2026-12-07 (E1): expanded_quiver declares none on leggings; requires: quiver has no shipped user until Extended Mag.
-        assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "extended_mag", EnchantRoll.Requires.QUIVER), declared);   // + M1
+        assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "extended_mag", EnchantRoll.Requires.QUIVER,
+                "soul_bond", EnchantRoll.Requires.RIDE), declared);   // + M1; 2026-12-08 (S2): + soul_bond, requires: ride
     }
 
     /**
@@ -87,9 +91,9 @@ class EnchantQuantityGateTest {
         assertTrue(roll.roster().stream().anyMatch(r -> r.enchantId().equals("expanded_quiver")
                 && r.gearClass() == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR
                 && r.requires() == EnchantRoll.Requires.NONE && "armor_slot:legs".equals(r.weapon())), roll.roster().toString());
-        assertEquals(new EnchantRoll.Has(true, true, true),
+        assertEquals(new EnchantRoll.Has(true, true, true, false),
                 io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("boltor").orElseThrow()));
-        assertEquals(new EnchantRoll.Has(false, false, true),   // ruling K: a sword has a wielder's hit
+        assertEquals(new EnchantRoll.Has(false, false, true, false),   // ruling K: a sword has a wielder's hit
                 io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("wooden_sword").orElseThrow()));
     }
 
@@ -105,11 +109,11 @@ class EnchantQuantityGateTest {
         int at = items.indexOf("public static List<String> normalPoolFor(GearDefinition definition, AdapterContext adapters) {");
         assertTrue(at > 0, "normalPoolFor is not found");
         String body = items.substring(at, items.indexOf("\n    }\n", at));
-        assertTrue(body.contains("EnchantRoll.normalPoolFor(has(definition), gearClass, roster(adapters))"), body);
+        assertTrue(body.contains("EnchantRoll.normalPoolFor(has(definition, adapters.rideable()::rides), gearClass, roster(adapters))"), body);
         int u = items.indexOf("public static List<String> uniquePoolFor(GearDefinition definition, AdapterContext adapters) {");
         assertTrue(u > 0, "uniquePoolFor is not found");
         String ubody = items.substring(u, items.indexOf("\n    }\n", u));
-        assertTrue(ubody.contains("EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition), gearClass, roster(adapters))"),
+        assertTrue(ubody.contains("EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters))"),
                 ubody);
         String cmd = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/command/RpgCommand.java"),
                 StandardCharsets.UTF_8).replace("\r", "");
@@ -118,17 +122,18 @@ class EnchantQuantityGateTest {
         assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.weaponPoolFor(gear.gear(), adapters)"));
         assertTrue(cmd.contains(".then(Commands.literal(\"pool\")"));
         // And rollOnAcquire rolls with the SAME id and element accessors and the registry's cascade.
-        assertTrue(items.contains("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition), gearClass, roster(adapters),\n"
+        assertTrue(items.contains("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),\n"
                 + "                adapters.enchants().candidates(),"), "rollOnAcquire's roll call");
     }
 
     @Test
     void anUnknownRequirementIsRefusedByName() {
         var thrown = assertThrows(IllegalArgumentException.class, () -> EnchantLoader.requires("reloads", "x"));
-        assertTrue(thrown.getMessage().contains("reload, quiver or wielder_hit"), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains("reload, quiver, wielder_hit or ride"), thrown.getMessage());
         assertEquals(EnchantRoll.Requires.NONE, EnchantLoader.requires(null, "x"));
         assertEquals(EnchantRoll.Requires.RELOAD, EnchantLoader.requires("Reload", "x"));
         assertEquals(EnchantRoll.Requires.QUIVER, EnchantLoader.requires("quiver", "x"));
+        assertEquals(EnchantRoll.Requires.RIDE, EnchantLoader.requires("Ride", "x"));   // S2, Soul Bond, 2026-12-08
     }
 
     /**
@@ -143,7 +148,7 @@ class EnchantQuantityGateTest {
         assertTrue(at > 0, "rollOnAcquire is not found");
         String body = src.substring(at, src.indexOf("\n    }\n", at));
         int guard = body.indexOf("if (EnchantItems.isRolled(item, adapters.keys())) return;");
-        int roll = body.indexOf("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition), gearClass, roster(adapters),");   // the slot-0 key (E1, 2026-11-25; the id before), then the element, since 2026-11-23
+        int roll = body.indexOf("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),");   // the slot-0 key (E1, 2026-11-25; the id before), then the element, since 2026-11-23
         assertTrue(guard > 0 && roll > guard, "the already-rolled guard must come first: " + guard + " / " + roll);
         assertFalse(src.contains("Has.EVERY, gearClass"), "production never builds a class-only pool");
     }

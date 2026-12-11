@@ -714,8 +714,9 @@ public final class EnchantLoader {
             case "reload" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.RELOAD;
             case "quiver" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.QUIVER;
             case "wielder_hit" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.WIELDER_HIT;
+            case "ride" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.RIDE;   // S2, Soul Bond, 2026-12-08
             default -> throw new IllegalArgumentException("enchant '" + id + "' declares requires: '" + raw
-                    + "'; it must be reload, quiver or wielder_hit, or absent");
+                    + "'; it must be reload, quiver, wielder_hit or ride, or absent");
         };
     }
 

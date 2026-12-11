@@ -60,9 +60,11 @@ class VoidRuleSourceTest {
         int share = tick.indexOf("VoidShare.hitFor(\n                adapters.stats().max(id), adapters.stats().current(id),"
                 + " voidShare.getAsDouble());");
         int mark = tick.indexOf("voidHits.mark(id, Bukkit.getCurrentTick());");
-        int apply = tick.indexOf(".applyDamage(hit.amount(), id,\n"
-                + "                io.github.butterflysmp.rpg.core.combat.CritState.NORMAL, hit.defense());");
-        assertTrue(claim > 0 && token > claim && absorbed > token && share > absorbed && mark > share && apply > mark,
+        // 2026-12-08 (Soul Bond, S7): the same hit, through the entry that tells the seam it is the void, so a rider keeps it.
+        int apply = tick.indexOf("BukkitCombatant.applyVoidTick(player, adapters, hit.amount(),");
+        int args = tick.indexOf("io.github.butterflysmp.rpg.core.combat.CritState.NORMAL, hit.defense());", apply);
+        assertTrue(claim > 0 && token > claim && absorbed > token && share > absorbed && mark > share && apply > mark
+                        && args > apply,
                 "claim, token, absorbed, the share (max then current), the mark, the apply: " + tick);
     }
 

@@ -91,7 +91,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.core.party.Allegiance.Late allegiance, io.github.butterflysmp.rpg.paper.catalogue.Catalogue.Late catalogue,
                              io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Late waypoints,
                              io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers quivers,
-                             io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late biteSweep) {
+                             io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late biteSweep,
+                             io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late rideable) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -148,7 +149,10 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                         id -> stats.quiverSizePercentValue(id), line -> log.info(line), mobTrace),   // a lambda: a unit test passes no log
                 // WHICH WEAPONS' SUMMONS BITE (the seat's S2, 2026-12-08): the mint stamps the bite sweep's group on them; bound at
                 // enable over the loaded weapons and summons.
-                new io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late());
+                new io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late(),
+                // WHICH WEAPONS' SUMMONS CAN BE RIDDEN (Soul Bond's S2, 2026-12-08): the roll asks it; bound at enable over the
+                // loaded weapons and summons.
+                new io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late());
     }
 
     /**

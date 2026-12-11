@@ -274,10 +274,10 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> Gate.ACCESSORY_ONLY;
             // THE SUMMONER ENCHANTS (the seat's brief of 2026-12-08, C1): read off the weapon in his hand AT THE CAST of a summon, and
             // only a summoner weapon casts one. Universal would put them in every weapon's pool, inert.
-            case SUMMON_DAMAGE, SUMMON_HEALTH -> Gate.SUMMONER_ONLY;
+            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> Gate.SUMMONER_ONLY;
         };
         boolean curved = switch (effect) {
-            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH -> true;
+            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US                                  -> false;
         };
 
@@ -544,7 +544,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case BLINK -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink ? maxLevel : -1;
             case RADIANT_PULSE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse
                     ? maxLevel : -1;
-            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH -> null;
+            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {
             if (behaviour != null) {

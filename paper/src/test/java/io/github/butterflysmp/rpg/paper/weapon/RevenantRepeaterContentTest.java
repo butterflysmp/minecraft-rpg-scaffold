@@ -172,7 +172,7 @@ class RevenantRepeaterContentTest {
         List<String> mine = pools(all.find("revenant_repeater").orElseThrow(), all);
         List<String> boltor = pools(all.find("boltor").orElseThrow(), all);
         System.out.println("RR1 POOLS " + mine + " BOLTOR " + boltor);
-        assertEquals(new EnchantRoll.Has(false, false, true), EnchantRollItems.has(all.find("revenant_repeater").orElseThrow()));
+        assertEquals(new EnchantRoll.Has(false, false, true, false), EnchantRollItems.has(all.find("revenant_repeater").orElseThrow()));
         assertFalse(mine.getFirst().contains("expanded_quiver") || mine.getFirst().contains("deft_hands"), mine.getFirst());
         // 2026-12-07 (the seat's E1): Expanded Quiver rolls on leggings, on no weapon, so Deft Hands is the control alone.
         assertTrue(boltor.getFirst().contains("deft_hands") && !boltor.getFirst().contains("expanded_quiver"),

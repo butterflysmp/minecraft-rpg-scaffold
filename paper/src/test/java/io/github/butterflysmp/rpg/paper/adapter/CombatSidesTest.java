@@ -82,7 +82,7 @@ class CombatSidesTest {
     void applyDamageAsCarriesTheSideToTheGuardAndTheCreditOnward() throws IOException {
         List<String> c = code(Path.of("adapter", "BukkitCombatant.java"));
         int as = at(c, "@Override public void applyDamageAs(", 0);
-        assertTrue(as > 0 && at(c, "applyNow(attacker, amount, creditId, crit, defense, element, accrual)", as) > as);
+        assertTrue(as > 0 && at(c, "applyNow(attacker, amount, creditId, crit, defense, element, accrual, false)", as) > as);   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
         int guard = at(c, "private boolean refusedBySides(UUID sourceId,", 0);
         assertTrue(at(c, "Side source = CombatSides.attackerOf(explicit, () -> CombatSides.ofSource(sourceId, ctx.keys()));",
                 guard) > guard, "the guard reads the explicit side first");
@@ -104,8 +104,8 @@ class CombatSidesTest {
     @Test
     void theDamageAndStatusPortsAskTheGuardFirst() throws IOException {
         List<String> c = code(Path.of("adapter", "BukkitCombatant.java"));
-        int now = at(c, "private void applyNow(", 0);
-        int guard = at(c, "if (refusedBySides(sourceId, attackerSide, \"damage\")) return;", now);
+        int now = at(c, "private DamageOutcome applyNow(", 0);   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
+        int guard = at(c, "if (refusedBySides(sourceId, attackerSide, \"damage\")) return null;", now);   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
         int shot = at(c, "if (ctx.shots().strike(entity, String.format(", now);
         assertTrue(now > 0 && guard > now && shot > guard, "applyNow: the guard, then the shot: " + now + " " + guard + " " + shot);
         int status = at(c, "public void applyStatus(String statusId, int durationTicks, int amplifier,", 0);

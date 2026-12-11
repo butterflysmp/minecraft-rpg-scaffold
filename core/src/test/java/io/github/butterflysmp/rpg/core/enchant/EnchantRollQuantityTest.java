@@ -21,7 +21,7 @@ class EnchantRollQuantityTest {
     private static final List<EnchantRoll.Rollable> ROSTER = List.of(DEFT, QUIVER, POWER, SHARP, UNBREAKING);
 
     private static List<EnchantRoll.Rollable> pool(boolean reload, boolean quiver, GearClass c) {
-        return EnchantRoll.normalPoolFor(new EnchantRoll.Has(reload, quiver, true), c, ROSTER);
+        return EnchantRoll.normalPoolFor(new EnchantRoll.Has(reload, quiver, true, false), c, ROSTER);
     }
 
     @Test
@@ -47,7 +47,7 @@ class EnchantRollQuantityTest {
     void everyIsTheClassFilterAlone() {
         assertEquals(List.of(DEFT, QUIVER, POWER, UNBREAKING),
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, GearClass.RANGER, ROSTER));
-        assertTrue(EnchantRoll.Has.NOTHING.equals(new EnchantRoll.Has(false, false, false)));
+        assertTrue(EnchantRoll.Has.NOTHING.equals(new EnchantRoll.Has(false, false, false, false)));
     }
 
     /** The two-argument Rollable needs nothing, so every enchant built that way is unaffected. */
@@ -67,12 +67,12 @@ class EnchantRollQuantityTest {
         EnchantRoll.Rollable other = new EnchantRoll.Rollable("other", null, EnchantRoll.Requires.NONE, "kinetic");
         List<EnchantRoll.Rollable> roster = List.of(tremors, other);
         java.util.Optional<String> kinetic = java.util.Optional.of("kinetic");
-        assertEquals(List.of(tremors, other), EnchantRoll.uniquePoolFor(kinetic, new EnchantRoll.Has(false, false, true),
+        assertEquals(List.of(tremors, other), EnchantRoll.uniquePoolFor(kinetic, new EnchantRoll.Has(false, false, true, false),
                 GearClass.MELEE, roster), "a sword: both");
-        assertEquals(List.of(other), EnchantRoll.uniquePoolFor(kinetic, new EnchantRoll.Has(false, false, false),
+        assertEquals(List.of(other), EnchantRoll.uniquePoolFor(kinetic, new EnchantRoll.Has(false, false, false, false),
                 GearClass.SUMMONER, roster), "the seeds: the requirement alone is the difference");
         assertTrue(EnchantRoll.Requires.WIELDER_HIT.metBy(EnchantRoll.Has.EVERY));
-        assertTrue(!EnchantRoll.Requires.WIELDER_HIT.metBy(new EnchantRoll.Has(true, true, false)),
+        assertTrue(!EnchantRoll.Requires.WIELDER_HIT.metBy(new EnchantRoll.Has(true, true, false, false)),
                 "a reload and a quiver are not a wielder's hit");
     }
 }

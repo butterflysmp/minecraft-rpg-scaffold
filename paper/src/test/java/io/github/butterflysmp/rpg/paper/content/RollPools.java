@@ -23,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>{@link #after}: the weapon's own quantities, as {@code rollOnAcquire} now asks.</li>
  * </ul>
  */
-record RollPools(WeaponRegistry weapons, EnchantRegistry enchants, List<EnchantRoll.Rollable> roster) {
+record RollPools(WeaponRegistry weapons, EnchantRegistry enchants, List<EnchantRoll.Rollable> roster,
+                 java.util.function.Predicate<String> rides) {
 
     static RollPools load() {
         Logger quiet = Logger.getLogger("RollPools-" + System.nanoTime());
@@ -32,7 +33,8 @@ record RollPools(WeaponRegistry weapons, EnchantRegistry enchants, List<EnchantR
         EnchantRegistry enchants = new EnchantLoader(quiet).loadAll(dir("enchants"));
         assertTrue(weapons.size() > 20, "CONTROL: the shipped weapons loaded, " + weapons.size());
         assertTrue(enchants.all().size() >= 10, "CONTROL: the shipped enchants loaded, " + enchants.all().size());
-        return new RollPools(weapons, enchants, EnchantRollItems.roster(enchants.all()));
+        // S2 (Soul Bond, 2026-12-08): the ride quantity, as RpgPlugin binds it, over the shipped summons.
+        return new RollPools(weapons, enchants, EnchantRollItems.roster(enchants.all()), ShippedRides.over(weapons));
     }
 
     private static File dir(String name) {
@@ -46,7 +48,12 @@ record RollPools(WeaponRegistry weapons, EnchantRegistry enchants, List<EnchantR
     }
 
     List<String> after(WeaponDefinition w) {
-        return ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(w), GearItems.gearClassOf(w), roster));
+        return ids(EnchantRoll.normalPoolFor(has(w), GearItems.gearClassOf(w), roster));
+    }
+
+    /** The weapon's quantities as production asks them: the roll's own has, with the ride predicate bound above. */
+    EnchantRoll.Has has(WeaponDefinition w) {
+        return EnchantRollItems.has(w, rides);
     }
 
     private static List<String> ids(List<EnchantRoll.Rollable> pool) {

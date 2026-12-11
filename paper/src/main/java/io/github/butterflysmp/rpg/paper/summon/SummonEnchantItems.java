@@ -31,6 +31,7 @@ public final class SummonEnchantItems {
     public static SummonEnchants.AtCast atCast(EnchantState state, EnchantRegistry enchants) {
         return new SummonEnchants.AtCast(
                 EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_DAMAGE),
-                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_HEALTH));
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_HEALTH),
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SOUL_BOND));   // S1, 2026-12-08
     }
 }

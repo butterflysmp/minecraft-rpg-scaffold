@@ -49,6 +49,14 @@ public final class BukkitCombatant {
     }
 
     /**
+     * ONE VOID TICK ON {@code entity} (S7, Soul Bond, 2026-12-08): the same hit {@code RpgListeners.onPlayerVoidTick} dealt
+     * through {@code applyDamage(amount, himself, crit, defense)}, told to the seam as the void, so it stays his while he rides.
+     */
+    public static void applyVoidTick(LivingEntity entity, AdapterContext ctx, double amount, CritState crit, DefenseRule defense) {
+        new Handle(entity, ctx).applyVoidTick(amount, crit, defense);
+    }
+
+    /**
      * Freeze everything core needs to know. MUST be called on the thread owning
      * {@code entity} -- enforced, not merely asked for.
      *
@@ -230,14 +238,14 @@ public final class BukkitCombatant {
         @Override public void applyDamage(double amount, UUID sourceId, CritState crit,
                                           DefenseRule defense, String element,
                                           HitAccrual accrual) {
-            ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, sourceId, crit, defense, element, accrual));
+            ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, sourceId, crit, defense, element, accrual, false));
         }
 
         /** Q1: the attacker's side given explicitly (a summon's hit: SUMMON), the credit to {@code creditId} (its owner). */
         @Override public void applyDamageAs(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker, double amount,
                                             UUID creditId, CritState crit, DefenseRule defense, String element,
                                             HitAccrual accrual) {
-            ctx.scheduler().onEntity(entity, () -> applyNow(attacker, amount, creditId, crit, defense, element, accrual));
+            ctx.scheduler().onEntity(entity, () -> applyNow(attacker, amount, creditId, crit, defense, element, accrual, false));
         }
 
         /**
@@ -251,7 +259,7 @@ public final class BukkitCombatant {
                     refused.run();
                     return;
                 }
-                applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon());
+                applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), false);
             });
         }
 
@@ -274,24 +282,24 @@ public final class BukkitCombatant {
             return true;
         }
 
-        private void applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,
+        private DamageOutcome applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,
                               CritState crit, DefenseRule defense, String element,
-                              HitAccrual accrual) {
+                              HitAccrual accrual, boolean voidTick) {
                 // THE SIDES GUARD (2b), before anything else: a refused summon cell reaches nothing below.
-                if (refusedBySides(sourceId, attackerSide, "damage")) return;
+                if (refusedBySides(sourceId, attackerSide, "damage")) return null;
                 // THE PHALANX'S SHOT (dragon-mobs step R7a, the seat's ruling 2): ANY damage that reaches a shot
                 // destroys it, whatever the amount, and nothing below runs for it: no store, no status, no accrual,
                 // no Ignite, no aggro, no flash. FIRST, so no later line can be reached by a shot.
                 if (ctx.shots().strike(entity, String.format(java.util.Locale.ROOT,
                         "ability dealer=%s element=%s amount=%.3f", sourceId, element, amount))) {
-                    return;
+                    return null;
                 }
                 // THE ONE-HIT SHIELD (step R7b, the seat's ruling 5): the ONE point every damage path passes. A shielded
                 // mob's first hit of any positive amount is absorbed WHOLE: nothing below runs for it, so no health, no
                 // accrual, no Ignite, no aggro and no flash; its look and its line are the shield's own.
                 if (ctx.shields().absorb(entity, amount, String.format(java.util.Locale.ROOT,
                         "dealer=%s element=%s amount=%.3f", sourceId, element, amount))) {
-                    return;
+                    return null;
                 }
                 // THE MAGE'S GATE (the dragon fight's step F6): while the fight says he cannot be hurt, EVERY damage that
                 // reaches a mob's custom health (weapon, ability, status tick, blast, a rerouted vanilla hit) is refused
@@ -299,7 +307,28 @@ public final class BukkitCombatant {
                 // MAGEGATE line and plays the cue. A vanilla hit on him is cancelled earlier (RpgListeners.onGatedDamage).
                 if (ctx.gate().refuses(entity.getUniqueId(), amount,
                         element == null ? "hit" : "hit/" + element)) {
-                    return;
+                    return null;
+                }
+                // SOUL BOND, S4 to S6 (the seat's brief of 2026-12-08): a hit on HIM while he sits on his own bonded summon,
+                // from a mob or from no attacker but himself or the world, is applied to the SUMMON instead, AFTER the sides
+                // guard (his own cell passed) and BEFORE his health is touched; after the shot, the one-hit shield and the
+                // mage's gate too, none of which ever acts on a player (a shot, a shielded mob and the mage are mobs).
+                // Nothing below runs for him: no store, no HURT line, no accrual on him.
+                // The vanilla flash was the token's, upstream, and stays.
+                if (entity instanceof Player rider
+                        && takenByBond(rider, attackerSide, amount, sourceId, crit, defense, element, accrual, voidTick)) {
+                    return null;
+                }
+                // SOUL BOND, S3 (the seat's brief of 2026-12-08): ANY hit that reaches a bonded summon's health is reduced,
+                // once, here, before the store, ridden or not, redirected or not; everything below sees the reduced hit.
+                java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonStore.Summon> bonded = ctx.summons()
+                        .of(entity.getUniqueId()).filter(s -> s.enchants().bonded());
+                if (bonded.isPresent()) {
+                    double in = amount;
+                    amount = io.github.butterflysmp.rpg.core.summon.SoulBond.reduced(in, bonded.get().enchants().bond());
+                    Location at = entity.getLocation();
+                    ctx.log().info(io.github.butterflysmp.rpg.core.summon.SummonTrace.bondReduced(bonded.get(),
+                            new Vec3(at.getX(), at.getY(), at.getZ()), in, amount, Bukkit.getCurrentTick()));
                 }
                 // Drain custom HP + fire the seam. dealerIsPlayer reuses the source's faction bit;
                 // the nameplate ignores the dealer this phase, the popup (1b) will need it.
@@ -468,6 +497,55 @@ public final class BukkitCombatant {
                 if (entity.getNoDamageTicks() == 0) {
                     entity.playHurtAnimation(0f);
                 }
+                return outcome;
+        }
+
+        /**
+         * SOUL BOND, S4 to S6 (the seat's brief of 2026-12-08): is this hit on {@code rider} taken by the summon he sits on?
+         * If so, it is applied to it HERE, now, as a MOB-side hit with the hit's own amount, crit, defence rule, element and
+         * accrual (S5); the summon's {@code applyNow} reduces it once (S3) and its own defence prices it, never his. The hit
+         * that empties it is absorbed whole and kills it, and the death's removal dismounts him in the same call (S6). One
+         * {@code RIDE bond} line per hit taken (S8).
+         *
+         * <p><b>The credit</b> is the hit's own, except a hit whose credit was HIMSELF or nobody (a fall, fire, drowning: the
+         * reroute credits its victim): that hit credits the BODY, the same convention moved to the new victim. CC'S CALL
+         * (2026-12-08): credited to him, the aggro line below would turn his own summon onto its rider. Nothing is lost: a
+         * summon's death gives no souls ({@code SoulKills}), no drops and no XP (ruling D).
+         *
+         * <p><b>The thread.</b> A rider and his vehicle are one passenger stack, so on the rider's thread the body is owned too;
+         * the check below is Folia's belt, and on Paper it always holds. If it ever fails, the hit stays HIS, never lost.
+         */
+        private boolean takenByBond(Player rider, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide,
+                                    double amount, UUID sourceId, CritState crit, DefenseRule defense, String element,
+                                    HitAccrual accrual, boolean voidTick) {
+            UUID him = rider.getUniqueId();
+            java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonStore.Riding> riding = ctx.summons().riding(him);
+            if (riding.isEmpty()) return false;
+            UUID bodyId = riding.get().body();
+            if (!(rider.getVehicle() instanceof LivingEntity body) || !body.getUniqueId().equals(bodyId)) return false;
+            java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonStore.Summon> summon = ctx.summons().of(bodyId);
+            boolean seatedOnOwn = summon.isPresent() && summon.get().owner().equals(him);
+            double bond = summon.map(s -> s.enchants().bond()).orElse(0.0);
+            io.github.butterflysmp.rpg.core.summon.SoulBond.Source source = io.github.butterflysmp.rpg.core.summon.SoulBond.classify(
+                    voidTick, CombatSides.attackerOf(attackerSide, () -> CombatSides.ofSource(sourceId, ctx.keys())),
+                    him.equals(sourceId), sourceId == null);
+            if (!io.github.butterflysmp.rpg.core.summon.SoulBond.takenBySummon(seatedOnOwn, bond, source, amount)) return false;
+            if (!Bukkit.isOwnedByCurrentRegion(body)) return false;
+            UUID credit = source == io.github.butterflysmp.rpg.core.summon.SoulBond.Source.WORLD_OR_SELF ? bodyId : sourceId;
+            DamageOutcome took = new Handle(body, ctx).applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB,
+                    amount, credit, crit, defense, element, accrual, false);
+            ctx.log().info(io.github.butterflysmp.rpg.core.summon.SummonTrace.rideBond(him, bodyId, amount,
+                    took == null ? 0.0 : took.dealt(), source, Bukkit.getCurrentTick()));
+            return true;
+        }
+
+        /**
+         * S7 (Soul Bond, 2026-12-08): ONE VOID TICK, which is HIS whatever he sits on. The void tick names him as its own
+         * source, as a fall does, so the seam is told which one it is rather than guessing from the figures.
+         */
+        void applyVoidTick(double amount, CritState crit, DefenseRule defense) {
+            ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, entity.getUniqueId(), crit, defense, null,
+                    HitAccrual.weapon(), true));
         }
 
         /**

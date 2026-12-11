@@ -372,7 +372,17 @@ public enum EnchantEffect {
      * mechanism is {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#health}, read once at the cast.
      * Distinct from {@link #MAX_HEALTH}, which is points on the WEARER read off worn armour.
      */
-    SUMMON_HEALTH;
+    SUMMON_HEALTH,
+
+    /**
+     * SOUL BOND (the seat's brief of 2026-12-08, S1 to S8; Ben: <i>"While riding your summon, your health pools are merged.
+     * Damage your summon takes is reduced by 10/20/30%."</i>, and his answer B: the wolf takes your hits). A PERCENT off
+     * every hit that reaches the health of the summon the weapon it sits on casts, ridden or not (S3); and, while he sits
+     * on that summon, the hits that would drain HIS health are taken by it instead (S4). Content token {@code soul_bond}.
+     * The rules are {@link io.github.butterflysmp.rpg.core.summon.SoulBond}; the seam is the Paper handle's one
+     * {@code applyNow}. Read once at the cast, as Empower is.
+     */
+    SOUL_BOND;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

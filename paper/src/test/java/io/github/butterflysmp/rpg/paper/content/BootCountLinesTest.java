@@ -101,8 +101,8 @@ class BootCountLinesTest {
         assertEquals("Catalogue: 98 entries listed of 104 gear definitions",   // 2026-12-07: - dev_long_bow (a dev item, never listed): 105 -> 104
                 "Catalogue: " + io.github.butterflysmp.rpg.core.catalogue.CatalogueListing.of(gear).size()
                         + " entries listed of " + gear.size() + " gear definitions");
-        assertEquals(42, ManaNecklaceContentTest.shippedEnchants().all().size(),
-                "the Loaded line's enchants: 42 (2026-12-08: + empower, + thick_skin; ls content/enchants/*.yml | wc -l = 42; 2026-12-07: + extended_mag, 40)");
+        assertEquals(43, ManaNecklaceContentTest.shippedEnchants().all().size(),
+                "the Loaded line's enchants: 43 (2026-12-08: + soul_bond, 43; + empower, + thick_skin; ls content/enchants/*.yml | wc -l = 43; 2026-12-07: + extended_mag, 40)");
     }
 
     @Test
