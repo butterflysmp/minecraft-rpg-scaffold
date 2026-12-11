@@ -1,0 +1,279 @@
+# GATE-summon-enchants (docs/gates/GATE-summon-enchants.md): THE FIRST SUMMONER WEAPON ENCHANTS (the seat's brief of
+# 2026-12-08; ench/a-empower-thick-skin, ench/b-soul-bond), typed by Ben ALONE:
+#   /rpg selftest summon-enchants
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF and is DRIVEN: no row asks him anything. Every staged mob is NoAI.
+#
+# THE PRELUDE is GATE-rideable-wolf-R's, word for word, with ONE insertion (CC'S CALL, the .md): the row's enchants are put
+# on the held weapon after `rpg mana refill` and before `return`, because all three are captured AT THE CAST (C2), so they
+# must be on the item before the `use`. `rpg enchant clear` first; then slot 0, then slot 1 (the dev command adds only the
+# next slot). W = F + (2, 0, 0).
+#
+# THREE HITS ARE AIMED AT HIM (SAFETY, the .md, executed): SE3's q3 (0.002), SE4's q4 (0.1), SE5's q5 (0.2), each a NoAI
+# zombie's seeded melee by `damage @s ... minecraft:mob_attack by`. At the worst score (500) and with the bond failing they
+# sum to 7.550. Every other `damage` names the wolf by type, never him.
+# SE4 and SE5 are DRIVEN in the saddle: he keeps his hands off his mouse and keys (the TELL in SE4). IN A SADDLE NO STEP
+# TELEPORTS HIM.
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 2 levels"
+  - wait: 40
+  - probe_self: ""
+
+# SE1 (E2, T2): EMPOWER III AND THICK SKIN III ON THE WHISTLE. The spawn line reads health=256.000 damage=26.450; the probe
+# reads 256.000/256.000. His order on a1 (W + 1.5 east): one bite, its hit sent=26.450.
+SE1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 empower"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "rpg enchant candidate 1 thick_skin"
+  - cmd: "rpg enchant level 1 0 3"
+  - cmd: "rpg enchant active 1 0"
+  - cmd: "rpg enchant show"
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+  - cmd: 'summon zombie ~3.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["s1a","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 5
+  - aim: s1a
+  - wait: 2
+  - reload: ""
+  - wait: 60
+  - probe_summon: "8"
+  - cmd: "kill @e[tag=s1a,distance=..48]"
+
+# SE2 (E2 on another summon): EMPOWER III ON THE BLAZE LANTERN. Its spawn line reads damage = 1.15 x its file's 30 at score
+# 100, executed: 34.500; its health is the file's, unchanged (no Thick Skin): 160.000.
+SE2:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 empower"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "rpg enchant show"
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - probe_summon: "8"
+
+# SE3 (S3, S4, S7): SOUL BOND III, NOT RIDING. p3 (attack 2.0) hits the WOLF: priced 10.000, `SUMMON bond-reduced ...
+# percent=30 in=10.000 out=7.000`, the probe 153.000/160.000. Then q3 (attack 0.002) hits HIM on foot: it is his,
+# `HURT before=0.010 after=0.010`, and no RIDE bond line.
+SE3:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bond"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "rpg enchant show"
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - cmd: 'summon zombie ~6 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["p3","selftest"],attributes:[{id:"minecraft:attack_damage",base:2.0}]}'
+  - cmd: 'summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["q3","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.002}]}'
+  - wait: 5
+  - probe_summon: "8"
+  - probe_self: ""
+  - cmd: "damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=p3,limit=1]"
+  - wait: 2
+  - probe_summon: "8"
+  - cmd: "damage @s 0.2 minecraft:mob_attack by @e[tag=q3,limit=1]"
+  - wait: 2
+  - probe_self: ""
+  - cmd: "kill @e[tag=p3,distance=..48]"
+  - cmd: "kill @e[tag=q3,distance=..48]"
+
+# SE4 (S4, S5, S8): DRIVEN, SOUL BOND III, RIDING. q4 (attack 0.1) hits HIM in the saddle: priced 0.500; the wolf takes
+# it: `SUMMON bond-reduced ... in=0.500 out=0.350` then `RIDE bond ... in=0.500 took=0.350 source=mob`; NO HURT line;
+# his probe unchanged; the wolf's probe 159.650/160.000. Shift: off.
+SE4:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bond"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "rpg enchant show"
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - cmd: 'summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["q4","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.1}]}'
+  - wait: 5
+  - hold: empty
+  - tell: "The next two rows ride your wolf for you: keep your hands off your mouse and keys until the test ends."
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+  - probe_self: ""
+  - cmd: "damage @s 0.2 minecraft:mob_attack by @e[tag=q4,limit=1]"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+  - probe_self: ""
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "kill @e[tag=q4,distance=..48]"
+
+# SE5 (S6): DRIVEN, SOUL BOND I, RIDING, THE HIT THAT EMPTIES HIM. In the saddle, p5 (attack 35.4) hits the WOLF: priced
+# 177.000, out 159.300, it is left at 0.700 (CC'S CALL: the wolf's least health at score 100 is 160, so a hit aimed at him
+# cannot empty it inside SAFETY; it is emptied to 0.700 first by a hit that never names him). Then q5 (attack 0.2) hits HIM:
+# priced 1.000, out 0.900: the wolf's death and `RIDE dismount ... reason=death` on the hit's tick, then `RIDE bond ...
+# in=1.000 took=0.900 source=mob`; NO HURT line; his probe unchanged.
+SE5:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bond"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "rpg enchant show"
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - cmd: 'summon zombie ~6 ~ ~-3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["p5","selftest"],attributes:[{id:"minecraft:attack_damage",base:35.4}]}'
+  - cmd: 'summon zombie ~6 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["q5","selftest"],attributes:[{id:"minecraft:attack_damage",base:0.2}]}'
+  - wait: 5
+  - hold: empty
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=p5,limit=1]"
+  - wait: 2
+  - probe_summon: "8"
+  - probe_self: ""
+  - cmd: "damage @s 0.2 minecraft:mob_attack by @e[tag=q5,limit=1]"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+  - probe_self: ""
+  - cmd: "kill @e[tag=p5,distance=..48]"
+  - cmd: "kill @e[tag=q5,distance=..48]"
