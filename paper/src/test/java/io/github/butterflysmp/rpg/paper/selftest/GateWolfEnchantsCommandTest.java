@@ -151,25 +151,86 @@ class GateWolfEnchantsCommandTest {
         assertEquals(14, bodies, "a1 a2 w1 t1, b1, c4, s1a, p3 q3, q4, p5 q5, r7z r7t");
     }
 
+    /** Where the gate as approved ends: what is appended after a boot (readings, rulings) begins with this heading. */
+    static final String READINGS_HEADING = "## THE BOOT'S READINGS";
+
     /**
-     * G2: every VOID clause in the document names the bound number it protects, as {@code protects `<name>`}. A VOID clause
-     * that names none is red. {@code him=} and {@code body_yaw=} are REPORTED wherever they are named, never bound.
+     * THE GATE AS APPROVED (the seat's F1, 2026-12-10): the document from its first line to the line before the first line
+     * that begins {@link #READINGS_HEADING}; with no such line, the whole document. What is appended below it is a reading
+     * or a ruling, never a prediction, so G2 does not read it.
      */
-    @Test
-    void g2_everyVoidClauseNamesTheBoundNumberItProtects_himAndYawOnlyReported() throws IOException {
-        String md = doc();
+    static String asApproved(String md) {
+        List<String> lines = md.lines().toList();
+        int cut = lines.size();
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith(READINGS_HEADING)) {
+                cut = i;
+                break;
+            }
+        }
+        return String.join("\n", lines.subList(0, cut));
+    }
+
+    /** G2's two checks over one part of a document: how many VOID lines it read, and every line either check finds red. */
+    record G2(int voids, List<String> bad) {
+    }
+
+    static G2 g2(String part) {
         int voids = 0;
         List<String> bad = new ArrayList<>();
-        for (String line : md.split("\n")) {
+        for (String line : part.split("\n")) {
             if (line.contains("VOID")) {
                 voids++;
                 if (!line.matches(".*protects `[^`]+`.*")) bad.add(line);
             }
             if ((line.contains("`him=") || line.contains("`body_yaw=")) && !line.contains("REPORTED")) bad.add(line);
         }
-        assertEquals(List.of(), bad);
-        assertTrue(voids >= ROWS.size(), "control: each row carries a VOID clause, " + voids);
+        return new G2(voids, bad);
+    }
+
+    /**
+     * G2: every VOID clause in THE GATE AS APPROVED ({@link #asApproved}) names the bound number it protects, as
+     * {@code protects `<name>`}. A VOID clause that names none is red. {@code him=} and {@code body_yaw=} are REPORTED
+     * wherever they are named, never bound. Until 2026-12-10 it read the whole document, and the boot's readings (appended
+     * below the heading) turned it red on {@code cbcab4e2}.
+     */
+    @Test
+    void g2_everyVoidClauseNamesTheBoundNumberItProtects_himAndYawOnlyReported() throws IOException {
+        String md = asApproved(doc());
+        G2 r = g2(md);
+        assertEquals(List.of(), r.bad());
+        assertTrue(r.voids() >= ROWS.size(), "control: each row carries a VOID clause, " + r.voids());
         assertTrue(md.contains("BOUND: `body_at=<X+2>.500 201.000 <Z>.500`"), "the prelude's one bound number, verbatim");
+    }
+
+    /**
+     * F2, THE CUT IS NOT BLIND: a VOID line that names no {@code protects}, and a {@code him=} line not REPORTED, are red
+     * ABOVE the readings heading and not below it; a document with no heading is read whole; and the real document is
+     * cut where its readings begin (read whole, G2 is red on the readings' lines, as CI was on {@code cbcab4e2}).
+     */
+    @Test
+    void g2_readsTheGateAsApproved_aLineAboveTheReadingsHeadingIsRed_belowItIsNot() throws IOException {
+        String head = "# GATE\n- VOID clauses: the body moved, protects `body_at`.\n";
+        String voidLine = "- VOID clauses: not met.";
+        String himLine = "- `him=106.5 201.0 -3.5`, bound.";
+        String readings = READINGS_HEADING + " (CC, a date)\n";
+
+        G2 above = g2(asApproved(head + voidLine + "\n" + himLine + "\n" + readings + "a reading\n"));
+        assertEquals(List.of(voidLine, himLine), above.bad(), "above the heading: G2a and G2b both red");
+        assertEquals(2, above.voids());
+
+        G2 below = g2(asApproved(head + readings + voidLine + "\n" + himLine + "\n"));
+        assertEquals(List.of(), below.bad(), "below the heading: not read");
+        assertEquals(1, below.voids(), "control: the part above it was read");
+
+        String noHeading = head + voidLine + "\n";
+        assertEquals(noHeading.strip(), asApproved(noHeading), "no heading: the whole document");
+
+        String md = doc();
+        String part = asApproved(md);
+        assertTrue(part.length() < md.length() && md.substring(part.length()).strip().startsWith(READINGS_HEADING),
+                "the real document is cut at its readings heading");
+        assertFalse(g2(md).bad().isEmpty(), "control: read whole, the readings' lines are red");
     }
 
     /**
