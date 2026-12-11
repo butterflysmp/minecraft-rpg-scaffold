@@ -1,0 +1,877 @@
+# READS FOR A LIVE PLAYTEST SERVER
+
+**Status:** written 2026-12-11 from the seat's reads-only brief of the same day, on `docs/wolf-enchants-notes` (#523).
+**This is what IS, not what should be.** Nothing here proposes a fix or a design. No code, content, config or test file
+was changed, and nothing was built or booted for it.
+
+**Origin when the reads began** (`git ls-remote --heads origin`, 2026-12-11): `master 5e3893fbc9e8452ad5f2e8fe2276443e8b3c6b4c`
+(tree `a5b8ad87`), `docs/wolf-enchants-notes dc1054908ade20954dde8ea935c992f2b00b147b`, and no other branch. Every line
+number in this file is as read at `dc105490`. The code is the same as master's: #523 changes only docs.
+
+**Marks.** **READ** cites the file and the method or section, with a line number at `dc105490`, or a jar read by `javap`
+from `C:\Users\Neb91\.jdks\openjdk-26.0.1\bin`. **INFERRED** says what it was inferred from. **UNVERIFIED** was neither
+read nor inferred. Server reads are of `run/versions/26.3/paper-26.3.jar`, API reads of
+`paper-api-26.3.build.273-stable.jar`: the build `pom.xml` pins (`paper.version 26.3.build.273-stable`). **Each section
+defines its own path abbreviations at its top** (`P/` or `PAPER` = `paper/src/main/java/io/github/butterflysmp/rpg/paper/`,
+`C/` or `CORE` = `core/src/main/java/io/github/butterflysmp/rpg/core/`, `S/` or `STORAGE` = the storage module's sources,
+`RES` = `paper/src/main/resources/`).
+
+**How it was read.** Five read-only agents each read one group of sections (P1; P2, P4 and P5; P3; P6 and P10; P7, P8
+and P9). CC then re-read at least one cited claim per group against the tree before writing them down here:
+`ATOMIC_MOVE` in each of the five `File*Repository` classes and no `runTaskTimer` in `paper/src/main` (P6, P10);
+`NEXT.md` lines 6908-6913 and `MeleeHits.claimWindow(UUID victim)` (P3); `RpgListeners` lines 3190-3193, the
+`setKeepInventory(true)` block (P5); `FightCommand.build`'s `requires(Permissions.DEV)` (P2); `MobScaling.maxHealth` and
+`attackDamage` (P2: one line citation corrected, below); `MiningPack` lines 120-125 and `config.yml`'s
+`mining.dev-pack-on-join` (P8); `loot/cascade.yml` line 31, `sources: {}` (P1). **The other citations were not re-read
+by CC.** Where CC's own read changed a section, the section says so in a line beginning **CC's read**.
+
+**Order.** P1 to P10 as the brief numbers them. Each section ends with its three findings for a playtest with friends and
+the list of what it did not read.
+
+---
+
+## P1. A NON-OP PLAYER'S GAME
+
+Repo `minecraft-rpg-scaffold`, branch `docs/wolf-enchants-notes`, HEAD `dc105490`. Read-only. Paths below are relative to
+`paper/src/main/java/io/github/butterflysmp/rpg/paper/` (PAPER), `paper/src/main/resources/` (RES), `core/src/main/java/io/github/butterflysmp/rpg/core/` (CORE), `storage/src/main/java/io/github/butterflysmp/rpg/storage/` (STORAGE).
+Line numbers are as read at `dc105490`.
+
+### P1.0 Permissions a non-op has
+
+| node | default | mark |
+|---|---|---|
+| `rpg.command.cast`, `.stats`, `.party`, `.menu`, and one per screen: `.level .build .gear .vault .anvil .craft .recipes .enchanting .grindstone .settings .catalogue .rifts .pylon` | true | **READ** RES/paper-plugin.yml `permissions:` l.31-94 |
+| `rpg.command.admin`, `rpg.command.give`, `rpg.command.dev` | op | **READ** same, l.37-45 |
+| `/rpg give` requires `Permissions.GIVE` | op-only | **READ** PAPER/command/RpgCommand.java `build`, `literal("give")` l.254-255; Permissions.java `GIVE` l.21 |
+| `/rpg spawn`, `/rpg playerxp`, `/rpg mining`, `/rpg fight ...` require `Permissions.DEV` (mining and fight also need the dev-server marker) | op-only | **READ** RpgCommand.java l.420-421, l.538-539, l.612-613; PAPER/fight/FightCommand.java `build` l.51 |
+
+### P1.1 First join (fresh profile)
+
+- Profile defaults: class (`archetypeId`) = `"none"`, element = `"none"`, level field 1, experience 0, lifetimeXp 0, nexus slot 8. **READ** STORAGE/PlayerProfile.java `fresh(UUID)` l.560-566; `NONE = "none"` l.391; `DEFAULT_NEXUS_SLOT = 8` l.388.
+- A missing profile file becomes `PlayerProfile.fresh`. **READ** PAPER/profile/ProfileService.java `onJoin` l.50-52.
+- Effective level at lifetimeXp 0 is 1 (`effectiveLevel = min(levelFor(xp), ACTIVE_CAP=50)`; MAX_LEVEL 99). **READ** CORE/progression/PlayerLevel.java `effectiveLevel` l.181-183, `MAX_LEVEL` l.55, `ACTIVE_CAP` l.65. That `levelFor(0) == 1` is **INFERRED** from the loop `for level = MAX_LEVEL..1` at l.118-122 (body not read to the end).
+- Items given at join: the Nexus star, converged into the locked slot (default 8), and the Ability Stone, converged into its slot if the stone is enabled (absent = enabled). **READ** PAPER/listener/RpgListeners.java `onJoin` l.1019 ff. (the `whenSettled` block calling `NexusSlots.converge`, then `convergeStone`); `convergeStone` l.1124-1129.
+- No weapon, armour or starter kit: **READ** the join handler has no other mint; grep for `starter|first join|hasPlayedBefore` in PAPER found only a javadoc mention (PAPER/weapon/EnchantRollItems.java l.37). Kits are removed: **READ** RES/content/weapons/boltor.yml comment l.385-387 ("Kits are removed ... no class starts with a weapon"); RES/content has no `kits/` folder (**READ** by `ls`).
+- On join, any plain claimed vanilla weapon already in the inventory converts to ours (`convertArrivalsOnJoin`). **READ** RpgListeners.java l.484-495, called from `onJoin`.
+- Death: inventory kept, level kept, drops cleared, dropped XP 0. **READ** RpgListeners.java `onPlayerDeath` l.3177-3193.
+
+### P1.2 Choosing / changing class and element
+
+| route | permission | level gate | mark |
+|---|---|---|---|
+| `/build` (or Nexus hub's Build button, or `/menu` -> Build) -> Class picker / Element picker | `rpg.command.build` (true) | none (`BUILD` has gate `null` -> `unlockLevel()` 1) | **READ** PAPER/menu/NexusScreens.java `enum Screen` (BUILD row) and `unlockLevel()` l.91, `refusal` l.112 |
+| The Build screen is the ONLY writer of the cell; `/rpg class`, `/rpg element`, `/rpg build set` were deleted | - | - | **READ** PAPER/menu/BuildMenu.java class javadoc l.26-28 |
+| Class options = every class some pool names: `mage`, `melee`, `ranger` | - | none found | **READ** CORE/build/BuildRules.java `classes` l.26; pools RES/content/builds/*.yml `class:` |
+| Element options = elements with a pool for the current class: mage -> fire; melee -> fire, undead; ranger -> fire | - | none found | **READ** BuildRules.java `elementsFor` l.35; builds/mage_fire.yml, melee_fire.yml, melee_undead.yml, ranger_fire.yml (`melee.yml`, `ranger.yml` have no `element:` and are class-wide pools: **READ** PAPER/content/PoolLoader.java l.82-92) |
+| Changing class keeps the element only if the new class has a pool for it, else clears it to `none`; nothing is granted; cooldowns kept | - | - | **READ** PAPER/menu/BuildPickerMenu.java `chooseClass` l.167-173 and its javadoc |
+| No cost, no cooldown on a cell change was found | - | - | **INFERRED** from `applyCell` (l.187-199) writing straight through `profiles.setCell`; grep `level` in BuildPickerMenu.java and BuildRules.java: 0 hits |
+| 7 element files load (fire, kinetic, nature, undead, void, water, wither) but only fire and undead are pickable | - | - | **READ** `ls` RES/content/elements + the pools above |
+
+### P1.3 Experience and screen level gates
+
+- Player level is driven by lifetime XP, which grows ONLY in `onPlayerExpChange` (LOWEST), one for one with the vanilla orb amount. **READ** RpgListeners.java `onPlayerExpChange` l.3030-3034.
+- That event fires only on ORB PICKUP; `/xp`, `setLevel/setExp`, enchant spend and grindstone refund do not move the level; a bottle o' enchanting does. **READ** as the javadoc above `onPlayerExpChange` (l.~2980-3010), which records a jar measurement; the measurement itself is not re-run here (**UNVERIFIED** by me).
+- Sources that pay NO XP: a Phalanx shot's death (`onShotDeath` l.1368), a summon's death (`onSummonDeathDrops` l.1463), a player's death (l.3193), the dragon fight's dragon (PAPER/fight/FightInstance.java `onDragonDeath` l.819-825). **READ**.
+- Everything else (vanilla mob kills, ore, smelting, breeding, fishing...) pays through vanilla orbs. **INFERRED** (no other `setDroppedExp`/orb writer found by grep in PAPER); vanilla XP behaviour itself **UNVERIFIED**.
+- The only other writer is `/rpg playerxp set` (DEV, op). **READ** PAPER/profile/ProfileService.java `setLifetimeXp` l.321; RpgCommand.java l.538-539.
+- Mining patches pay `raw_iron` (no item from the table below) and are placed only by `/rpg mining place|roll` (DEV + dev server). **READ** RES/content/ores/iron.yml `payout`; RpgCommand.java l.612-620. That no natural patch generation exists is **INFERRED** (MiningService public methods l.108-412 list no generator; bodies not read).
+
+| screen (`/cmd`) | level gate | mark |
+|---|---|---|
+| level, build, gear, settings, catalogue, rifts | 1 (no gate) | **READ** NexusScreens.java `enum Screen` + `unlockLevel` l.91 |
+| craft, recipes | 3 | **READ** PAPER/menu/NexusStationGate.java `Station.CRAFTING(3, ...)` l.93 |
+| anvil | 7 | **READ** NexusStationGate.java l.111 |
+| enchanting | 10 | **READ** l.113 |
+| grindstone | 13 | **READ** l.114 |
+| vault | 20 (`VaultPageGate.HUB_SHORTCUT_LEVEL`) | **READ** NexusStationGate.java l.145; CORE/vault/VaultPageGate.java l.79 |
+| The gate applies to the Nexus/command route only; a world crafting table, anvil, enchanting table, grindstone, ender chest "still works" | - | **READ** the `worldRoute` strings, NexusStationGate.java l.93-145. That the world block opens with no level check is **INFERRED** from those strings + RpgListeners.java `hijackedBlocks` l.677 ff. (open path `openHijackedBlock` not read) |
+
+### P1.4 Every item id and how a non-op gets it
+
+Sources wired (all **READ**):
+- **R** = our shaped recipe (RES/content/recipes/<id>.yml), registered as a Bukkit recipe (PAPER/content/RecipeRegistrar.java l.97-123). A world crafting table opens OUR CraftingMenu (RpgListeners.java `hijackedBlocks` l.677-681), which mints (PAPER/menu/InventoryCraft.java l.319). The player's own 2x2 grid shows no result for a minted recipe (RpgListeners.java `onPrepareCraft` l.2868-2884).
+- **V** = vanilla recipe whose result material the item claims by `craft_result:`; minted on craft in our menu (PAPER/menu/RecipeProbe.java `claimedBy` l.384-397).
+- **A** = convert-on-arrival: an untagged item of the claimed material entering the inventory is minted (RpgListeners.java `onInventorySlotChange` l.423-450). Claims are WEAPONS with `craft_result` plus SMITHING results only (CORE/weapon/ArrivalClaims.java `build` l.52-66: `if (!(g0 instanceof WeaponDefinition w) ...) continue`). So a vanilla sword/bow/crossbow from a mob, chest or trade becomes ours; vanilla armour, tools and shields obtained that way stay vanilla (**INFERRED** from that loop).
+- **S** = smithing upgrade, RES/content/smithing.yml `upgrades:`; handled in RpgListeners.java `onPrepareSmithing` l.551-561.
+- **Loot table**: NOT WIRED. RES/content/loot/cascade.yml `sources: {}` l.31 and its header l.5 ("NOTHING IN THE GAME ROLLS THIS YET"); the only consumer is the dev `/rpg loot` (RpgPlugin.java l.389-396 load, l.1208-1210 `LootDevCommand`; `LootRolls.roll` called only in PAPER/command/LootDevCommand.java l.83). **READ**, prior note confirmed.
+- **Mob drop / fight reward**: none of ours. Custom mobs spawn only via `/rpg spawn` (DEV) or the fight (RpgCommand.java l.420, FightInstance.java l.720/1327, MobSplitter); the dragon fight opens only via `/rpg fight rift` (DEV) and suppresses drops and XP (FightInstance.java `onDragonDeath` l.819-825). No item id from the table appears in RES/content/mobs or fights except the vanilla `bow` a Phalanx holds (mobs/phalanx.yml `main_hand: bow` l.22) — whether it can drop is **UNVERIFIED**. **READ** (grep of every weapon id over mobs/, fights/, summons/).
+
+| kind | id | non-op route | mark |
+|---|---|---|---|
+| weapon | boltor | R (boltor.yml); its own weapon file still says "NO RECIPE" (weapons/boltor.yml l.385) — stale | READ |
+| weapon | bone_whistle | R | READ |
+| weapon | breacher | R | READ |
+| weapon | crystal_shard_staff | R | READ |
+| weapon | cursed_emerald | R | READ |
+| weapon | flint_staff | R | READ |
+| weapon | lapis_staff | R | READ |
+| weapon | living_lantern | R | READ |
+| weapon | mini_golem_seeds | R | READ |
+| weapon | slingshot | R (2x2 shape; table only, not own grid) | READ |
+| weapon | wooden_sword | V, A | READ |
+| weapon | stone_sword | V, A | READ |
+| weapon | copper_sword | V, A | READ |
+| weapon | golden_sword | V, A | READ |
+| weapon | iron_sword | V, A | READ |
+| weapon | diamond_sword | V, A | READ |
+| weapon | netherite_sword | S (from diamond_sword), A | READ |
+| weapon | bow | V, A | READ |
+| weapon | crossbow | V, A | READ |
+| weapon | blast_fungus | NONE (file: "no recipe", l.17) | READ |
+| weapon | blaze_kings_staff | NONE (no recipe, no craft_result; only in dev loot source) | READ |
+| weapon | blaze_lantern | NONE (l.13, l.22) | READ |
+| weapon | bone_club | NONE (l.13, l.19) | READ |
+| weapon | broken_bottle | NONE (l.14, l.20) | READ |
+| weapon | dragons_breath | NONE (l.427) | READ |
+| weapon | dragons_plume | NONE | READ |
+| weapon | knell_beam | NONE (l.27 "dragon drop later") | READ |
+| weapon | locust | NONE (l.264) | READ |
+| weapon | revenant_repeater | NONE (l.12) | READ |
+| weapon | short_bow | NONE (no recipe file, no craft_result; `bow` material is claimed by `bow`) | READ |
+| weapon | soul_knife | NONE (l.16-20) | READ |
+| weapon | withered_shortbow | NONE | READ |
+| armor | leather_helmet / _chestplate / _leggings / _boots | V (4 rows) | READ |
+| armor | chainmail_helmet / _chestplate / _leggings / _boots | V claimed (`craft_result`), but vanilla has no chainmail crafting recipe, and armour does not convert on arrival (INFERRED, above) -> NONE by crafting (4 rows). A vanilla trade or drop of a plain chainmail piece: UNVERIFIED | READ (no recipe; CC's read below) |
+| armor | copper_helmet / _chestplate / _leggings / _boots | V (4 rows) | READ |
+| armor | golden_helmet / _chestplate / _leggings / _boots | V (4 rows) | READ |
+| armor | iron_helmet / _chestplate / _leggings / _boots | V (4 rows) | READ |
+| armor | diamond_helmet / _chestplate / _leggings / _boots | V (4 rows) | READ |
+| armor | netherite_helmet / _chestplate / _leggings / _boots | S (from diamond piece), A via smithing claim (4 rows) | READ |
+| armor | wither_rot_helmet / _chestplate / _leggings / _boots | NONE (armor/wither_rot.yml l.19) (4 rows) | READ |
+| tool | wooden_/stone_/copper_/golden_/iron_/diamond_ pickaxe, axe, shovel, hoe | V (24 rows) | READ |
+| tool | shears | V (tools/iron.yml l.81-85) | READ |
+| tool | netherite_pickaxe / _axe / _shovel / _hoe | S, A via smithing claim (4 rows) | READ |
+| shield | shield | V (shields/shield.yml l.35) | READ |
+| accessory | blink_tome | NONE (l.15) | READ |
+| accessory | clump_of_gold | NONE (l.8) | READ |
+| accessory | healing_tome | NONE (l.13) | READ |
+| accessory | mana_necklace | NONE (l.10) | READ |
+| accessory | brawlers_gauntlet | NONE, `dev_item: true` l.39 | READ |
+| accessory | fletchers_quiver | NONE, `dev_item: true` l.39 | READ |
+| accessory | keen_charm | NONE, `dev_item: true` l.26 | READ |
+| accessory | mending_charm | NONE, `dev_item: true` l.26 | READ |
+| accessory | sages_scroll | NONE, `dev_item: true` l.32 | READ |
+| accessory | ward_charm | NONE, `dev_item: true` l.28 | READ |
+| ammo | amethyst_shard, copper_nugget, dye (16 dyes), egg, flint, gold_nugget, iron_nugget, snowball | plain vanilla items, never minted; vanilla means (8 rows) | READ (PAPER/content/AmmoLoader.java javadoc "one vanilla item"); vanilla sources UNVERIFIED |
+| fragment | fragment_vigor, _focus, _keen, _mending, _ward | not items; picked on the Build screen in any of the 4 cells (5 rows) | READ (FragmentLoader.java javadoc l.23 "never minted, never an item"; builds/*.yml) |
+| fragment | fragment_ember_cache | Build screen, ranger/fire only | READ |
+| fragment | fragment_soul_vessel, fragment_reaper | Build screen, melee/undead only (2 rows) | READ |
+
+Armour ids are the piece's material unless a piece names `id:` (**READ** PAPER/content/ArmorLoader.java l.288-291); tool ids are the `tools:` keys; shield/ammo/fragment ids are file names (**READ** ShieldLoader.java l.46, AmmoLoader.java l.69, FragmentLoader.java l.60).
+
+**NONE count per kind** (rows = minted ids):
+
+| kind | ids | NONE |
+|---|---|---|
+| weapon | 32 | 13 |
+| armor | 32 | 8: 4 wither_rot, and 4 chainmail by crafting (a vanilla trade or drop UNVERIFIED) |
+
+**CC's read (chainmail):** `jar tf run/versions/26.3/paper-26.3.jar` lists under `data/minecraft/recipe/` the helmet
+recipes `copper_helmet.json`, `diamond_helmet.json`, `golden_helmet.json`, `iron_helmet.json`, `leather_helmet.json`,
+`leather_helmet_dyed.json`, `netherite_helmet_smithing.json` and `turtle_helmet.json`, and no `chainmail_*` file at all.
+The control is `iron_helmet.json`, found by the same listing. **READ: the 26.3 server has no chainmail crafting
+recipe.** This replaces the agent's "as far as I know" and moves the armour NONE count from "4-8" to 8 by crafting.
+
+**The Ability Stone** given at join is the build system's item (`StoneItems`; `Keys.java` l.478-483 "Named for the
+ITEM's system ... the deleted `ability_stone` weapon"), **READ**: not the weapon deleted in 2026-11.
+| accessory | 10 | 10 (6 dev_item) |
+| tool | 29 | 0 |
+| shield | 1 | 0 |
+| ammo | 8 | 0 (vanilla items) |
+| fragment | 8 | 0 (build-screen picks) |
+
+### Not read
+- RpgListeners.java (≈4,300 lines) beyond the handlers cited; RpgPlugin.java beyond l.225-640, 1195-1215.
+- CraftingMenu / InventoryCraft commit logic, CraftResultIndex, RecipeRegistrar's dropped-recipe path, SmithingUpgrades.decide / `smithableIdOf` (whether a PLAIN diamond piece upgrades).
+- `openHijackedBlock` (whether world blocks check level), NexusMenu's own gate code, the ender-chest vault route.
+- PlayerLevel curve values (XP per level), LevelMenu, LevelBonus.
+- Custom mob equipment drop chances; Catalogue menu slot policy; abilities/aspects/enchants YAML; element files' contents.
+- Any vanilla behaviour (drop rates, trades, orb rules) — not checked against the jar. (The chainmail recipe was, by CC, above.)
+
+### Three findings that most affect a playtest with friends
+1. **READ** — 31 minted ids are unobtainable without an op by any route read here: 13 of 32 weapons (every rare/epic/legendary weapon), all 10 accessories, the 4 Wither Rot pieces, and the 4 chainmail pieces by crafting (CC's read; a vanilla trade or drop UNVERIFIED). The loot cascade has no source (`cascade.yml` `sources: {}`), and only the dev `/rpg loot` reads it; `/rpg give` is op-only.
+2. **READ** — A fresh player starts with class `none` and element `none`, and gets only the Nexus star and the Ability Stone. He has no weapon, because kits were removed. He must open `/build` (no level gate) and pick one of 4 cells: mage/fire, melee/fire, melee/undead or ranger/fire.
+3. **READ** — All boss and custom-mob content needs an op: the dragon fight (`/rpg fight rift`), custom mobs (`/rpg spawn`) and mining patches all require `rpg.command.dev`. The dragon pays no item and no XP. Level comes only from vanilla XP orbs, one for one, and gates craft 3, anvil 7, enchanting 10, grindstone 13 and vault 20. The world blocks are said to bypass these gates (INFERRED).
+
+---
+
+## P2. WHAT FIGHTS HIM
+
+### Which mobs exist
+- **Every vanilla mob, through vanilla spawning.** The plugin has no `CreatureSpawnEvent`/`EntitySpawnEvent` handler. A grep of `P/` for `CreatureSpawnEvent|EntitySpawnEvent|SpawnReason` finds only `world.spawn(...)` call sites, so nothing cancels, replaces or adds a natural spawn. **INFERRED** (grep, absence).
+- **There are 7 authored mobs** in `paper/src/main/resources/content/mobs/`: `dark_mage` (wither_skeleton, 6000 HP), `ender_dragon` (ender_dragon, 20000), `knell` (wither_skeleton, 360), `phage` (creeper, staged 80 to 160), `phalanx` (wither_skeleton, 240), `skreel` (wither_skeleton, 120, `mount: withered_mount`), `withered_mount` (spider, 160). **READ** (each file's top keys).
+
+### Are vanilla spawns scaled, and by what rule
+Every mob that enters a world (spawn or chunk load) is seeded. **READ**: `P/listener/RpgListeners.java` `onEntityAdd` L1137 calls `nameplates.onMobAppear`, which calls `P/health/MobNameplateManager.java` `seed` L158. The rule:
+
+| Term | Rule | Mark |
+|---|---|---|
+| Hostile? | `mob instanceof Enemy` | **READ** `P/health/MobClassifier.java` `isHostile` L23-24 |
+| Custom? | carries a `mob_id` PDC tag of a loaded definition. The type is not consulted: an ordinary wither skeleton stays vanilla | **READ** `MobNameplateManager.seed` L167-168 + javadoc L142-144 |
+| Gear score (hostile only) | a stored PDC score if one is valid (1..500), otherwise rolled once from the mob's position and stored | **READ** `seed` L171-180, `rollAndStore` L224-227 |
+| Score by dimension | OVERWORLD 100 and NETHER 200 at every distance. END is 300 out to 1000 blocks from 0,0, then +1 per 100 blocks, capped at 500. NORMAL and CUSTOM environments count as OVERWORLD | **READ** `C/mob/DimensionGearScore.java` L30-53. `P/health/MobOrigin.java` `dimensionOf` L30. `C/mob/MobGearScore.java` CAP L18 |
+| Max HP | base × (custom ? 1 : **5**) × (hostile ? GS/100 : 1). Goes into the custom store only | **READ** `C/mob/MobScaling.java` L29, L38, L48, L68. `seed` L188 |
+| Melee damage | the same product applied to the vanilla ATTACK_DAMAGE | **READ** `MobScaling.attackDamage` L61-65 (**CC's read:** the agent cited L55-58, which is the javadoc above it). `seed` L191 |
+| Difficulty | mob-to-player damage is undone back to NORMAL. On PEACEFUL, vanilla drops the hit before any event fires | **READ** `C/mob/VanillaDifficulty.java` javadoc L3-24 |
+
+So in the overworld a vanilla zombie has ×5 HP and ×5 melee. Passive mobs get ×5 HP and no score. **INFERRED** (from the table).
+
+### How each authored mob can come to exist (natural spawn: none for any of them)
+
+| Mob | Routes | Mark |
+|---|---|---|
+| all 7 | `/rpg spawn <mob> [stage n] [gs]`. Needs `rpg.command.dev` (`default: op`) | **READ** `P/command/RpgCommand.java` L420-421, spawn + `MobSpawner.stampCustom` L989-996. `paper/src/main/resources/paper-plugin.yml` `rpg.command.dev` |
+| all 7 | `/rpg selftest` scenarios through `SelfTestService.Spawner`. Needs DEV | **READ** `P/selftest/SelfTestCommand.java` L26, `SelfTestDrivers.java` L699. Which spawner implementation is bound: **not read** |
+| withered_mount | is also spawned under a Skreel by `/rpg spawn skreel` | **READ** `RpgCommand.java` L1029-1031 |
+| phage | the children of a Phage's split (only on a Phage's death) | **READ** `P/health/MobSplitter.java` `onDeath` L59, spawn L87-88 |
+| dark_mage | spawned by the arena fight (`spawnMage`), stored GS 100 | **READ** `P/fight/FightInstance.java` L1312-1330, `MAGE_GEAR_SCORE` L63 |
+| ender_dragon (authored) | spawned by the arena fight with `fight_dragon` tag, stored GS 100 (it reuses `MAGE_GEAR_SCORE`) | **READ** `FightInstance.java` L720-724 |
+| vanilla End dragon | vanilla's own End dragon has no `mob_id`, so it is seeded as a vanilla hostile: ×5, END score (300 near 0,0) | **INFERRED** (seed rule above + API `EnderDragon extends ... Enemy`, read by javap from paper-api `org.bukkit.entity.EnderDragon`). No plugin hook on the vanilla End fight was found (grep) |
+| any | vanilla `/summon` with a hand-written `BukkitValues` mob_id (op only) | **INFERRED** (`seed` keys on the PDC tag. The javadoc at L203-206 names `/summon ... BukkitValues`) |
+
+Only 5 code sites call `stampCustom` (grep): RpgCommand L996 and L1031, FightInstance L721 and L1328, MobSplitter L88. **READ**.
+
+### How a non-op starts the dragon fight
+- Every `/rpg fight ...` subcommand (`rift`, `start`, `enter`, ...) requires `rpg.command.dev` **and** a dev server (`-Drpg.dev=true`). Without that flag it replies "The fight fixture runs only on a dev server". **READ** `P/fight/FightCommand.java` L51, `reply` L131-134. `RpgPlugin.java` L313 (`devServer = Boolean.getBoolean(...)`).
+- The only call to `openRift` is the dev command's `RiftOps`. **READ** `RpgPlugin.java` L1212-1214. Grep for `openRift(`: WaypointService L332 + that one caller.
+- After an op has opened a Rift, a non-op can enter it by channelling through `/rifts` (everyone, `default: true`), with these conditions:
+  - he is the Rift's owner or in the owner's party (`mayUse`).
+  - the Rift has uses left: 6 uses and 24000 ticks.
+  - he is not already in a fight world.
+  - the fight begins at the first arrival.
+  **READ**: `C/waypoint/WaypointBook.java` `mayUse` L165-166, `LIFE_TICKS` L44, `USES` L47. `P/waypoint/WaypointService.java` L168-180, `openRift` L332-341, `completeRift` L287-294. `paper-plugin.yml` `rpg.command.rifts`.
+- Waypoints live in memory, so a restart loses an open Rift. **READ** `WaypointService.java` `clearFor` javadoc L356-357 ("Waypoints are in memory").
+- **So a survival server with no op and no `-Drpg.dev=true` has no route into the dragon fight.** **INFERRED** (from the above).
+
+### P2: the 3 findings that matter most
+1. **Every vanilla hostile has ×5 HP and ×5 melee in the overworld, ×10 in the Nether and ×15 to ×25 in the End, whatever the difficulty.** **READ** (MobScaling L48-68, DimensionGearScore L30-53).
+2. **None of the 7 authored mobs spawns naturally.** Each needs an op command, the selftest, a Phage's death, or the dev-only fight. **INFERRED** (grep for spawn hooks + the 5 `stampCustom` sites, READ).
+3. **The dragon fight cannot be started without an op on a `-Drpg.dev=true` server.** After that, only the opener and his party can use the Rift, for 6 uses or 20 minutes. **READ** (FightCommand L51/L131, WaypointBook L44-47/L165).
+
+### P2: not read
+- `FightFixtures.enter` and `start`: the requirements and refusals of the entry itself.
+- The binding of `SelfTestService.Spawner`, and `SelfTestGuard`.
+- `MobGrower`: it grows Phages and spawns none, but only its signature was read.
+- The authored mobs' full YAML below their top keys.
+- `content/loot`, `content/summons`.
+- Whether `FightWorlds` affects vanilla End generation.
+
+---
+
+## P3. TWO PLAYERS
+
+Read-only sweep at `dc105490` (branch `docs/wolf-enchants-notes`). Every `file:line` below was opened and its surrounding
+lines read, so every citation is READ. Where I judged something (that a row needs two players, or that a status still
+stands), the line says INFERRED and why. Paths are relative to `docs/`.
+
+**Resolution check, done once for every row.** I searched all of `gates/*.md`, `NEXT.md` and `PLAYTEST.md` for a run of
+"the two-player gate", or for any second account, client or player that ever joined. **I found none.** Lapis (2026-09-08)
+and the parties box (2026-12-02) both say there is no second account. The newest mentions (`GATE-wither-rot.md:459`,
+`GATE-login-mana.md:482`, `GATE-paper-26.3.md:1093`) still list the gate as OWED. `GATE-wolf-enchants.md` and
+`GATE-strength.md`, the latest gates, have no two-player line at all. So every item below is **still unrun as far as the
+record shows.** I did not trace each row through every later `-R` or notes gate one by one.
+
+### 1. Hits on one mob (two players hitting one mob)
+
+- `NEXT.md:6908` — multi-attacker i-frames. `MeleeHits.claimWindow` keys on the VICTIM, so "in co-op a second player hitting the same mob inside the window deals **nothing**". Recorded as a deliberate divergence, and the per-attacker window is "its own later fork". Never observed with two players (INFERRED: no second account exists). The source still keys on the victim (READ: `paper/.../weapon/MeleeHits.java` `claimWindow(UUID victim)`).
+- `NEXT.md:6915` — "Co-op knockback leaks one push", from the same per-victim window. Deliberate, and "not fixed at the gate". The multi-attacker pass "must first verify" that `EntityKnockbackEvent` exposes the attacker (OPEN, unread).
+- `NEXT.md:6780` — "**co-op**, where a second player's refused click is a separate attack vanilla has no reason to suppress", one of "three cases this session could not speak to", which "remain live" (OPEN).
+- `NEXT.md:6664` — "Still open: … sweep × the multi-attacker/co-op edge" (Still open).
+- `NEXT.md:6858` — "Still open from Stage 1, untouched here: … the multi-attacker i-frame edge, and PvP" (Still open).
+- `NEXT.md:6564` — crit against "the multi-attacker edge" (Not in scope, recorded).
+- `GATE-ignite.md:494` — "Attribution across two lighters … a pack lit by two players, chained by one kill. It needs a second account … the two-player case is unwitnessable here" (unwitnessable, unit row only).
+
+### 2. Per-player abilities and aspects
+
+- `GATE-build-aspects.md:133` / `:137` — BA5: a second player without the aspect casts base Solar Lance and gets no detonation. The reading is "reported good or skipped -- not itemised by Ben … Not PASS on its own". `:207`: the mutation "derive into the global registry" is "**NOT RUN, and no unit test can see it** … BA5 is its only witness" (NOT RUN).
+- `GATE-healing-tome.md:250`–`255` — "That another player within 8 blocks is healed … **NOT READ** … **OWED** to a boot with two players". Repeated at `:286` ("NOT READ") and at `plans/PLAN-healing-tome.md:196` ("NOT READ … Owed").
+- `GATE-tomes.md:594` — "Another player's heal, and another player's summon (#379): no second player on a boot" (OWED, unit-held).
+- `GATE-tomes-2.md:318` — "Another player's heal and summon" (OWED, unit-held).
+- `GATE-tomes.md:669` / `GATE-tomes-2.md:339` — "other players' summons are healed (until parties)" (OPEN FOR BEN). INFERRED: the parties stack later withheld heals from outsiders (`GATE-parties.md:3`), which is itself unread with two players.
+- `GATE-blink-tome.md:295` — "A second player (players never trigger it; Ben: 'until we do a pvp pass')". Repeated at `:575` ("NOT READ … a second player (both tomes)").
+- `GATE-mining-slice1.md:488` — M-SECOND-PLAYER, each player sees their own patch: "**NOT READ.** Ben, QB: 'No' second client". Also `:29`.
+- `GATE-mining-s1c.md:369` — C-SECOND-PLAYER (NOT READ). Also `:30`.
+- `GATE-mining-s2.md:409` — S2-SECOND-PLAYER: "NOT READ. Ben, Q4 'no' second client". Also `:29` and `:52` ("still carried").
+- `GATE-mining-auto.md:7` / `:417` — "The one mining row still carried, never read: M-SECOND-PLAYER". The selftest refuses with two players online. Also in `plans/PLAN-mining.md:1637`, `:1666`, `:1682` and `:1701` (carried).
+- `GATE-accessory-stack.md:503` — "The multiplayer edge (G2e): needs a second player" (OWED list). Per `plans/PLAN-clump-of-gold.md:138`, G2e is that a refused piglin targets nobody, where vanilla would move on to a farther player without gold.
+- `GATE-melee-cell.md:357` — MC17: a thrust that hits another player adds no PLAYERHIT line: "**NOT READ.** No second player joined". Also `plans/PLAN-selftest.md:183` and `plans/PLAN-melee-class.md:394`.
+- `GATE-implosion-drag.md:491` — "A second player (the selftest refuses one): two players in one drag are each their own victim" (not staged).
+- `GATE-wither-rot.md:45` — "**UNREAD** … a second player (the strike sparing a player, and a party)", held by `ArmorStrikesTest` (UNREAD).
+
+### 3. Parties
+
+- `GATE-parties.md:3`–`7` — "NO BOOT OF IT READS A RULE THAT NEEDS TWO". The list: immunity between members, a heal withheld from an outsider, a summon defending a member, invite, join, kick, the cap of 6, promotion and offline removal. These are "OWED to a two-player gate", and Ben deferred it "for a few days" (OWED).
+- `GATE-parties.md:309` — "OWED TO A TWO-PLAYER GATE: every rule in the box at the top" (OWED).
+- `GATE-parties.md:417` — the seat: "The two-player rules remain UNREAD BY ANY BOOT" (UNREAD).
+- `GATE-parties.md:473`–`476` — "OWED: A TWO-PLAYER GATE" (OWED).
+- `GATE-parties.md:310`–`311` and `:488`–`492` — OPEN FOR BEN:
+  - damage no guard sees between allies (TNT, lava, fire he lit);
+  - a potion's effects on an ally;
+  - a status ticking when two players become allies;
+  - whether XP is shared;
+  - the 15-row sidebar cut for a party of 5 or 6;
+  - the wording of the full, promoted and removed messages.
+- `GATE-parties.md:314` — "a spared ray or shot ends on an ally, unhurt" (unread with two players, INFERRED from the box).
+- `GATE-pylons.md:3`–`14` — "NO BOOT OF IT READS A RULE THAT NEEDS TWO. UNREAD", each held by a unit test:
+  - an ally sees and uses the owner's pylon;
+  - an outsider is refused;
+  - the Rift used by a second party member;
+  - two travellers and one use left;
+  - a leave, kick or disband removes no pylon;
+  - the notices.
+- `GATE-pylons.md:578`–`580` — "A TWO-PLAYER GATE for parties … AND for shared pylons and the Rift … the notices reaching every ally" (OWED).
+- `GATE-pylons.md:349` and `PLAYTEST.md:11` — "With someone in your party, check that you each see the other's pylon in the list" (a playtest line; no reading recorded).
+- `GATE-catalogue-2.md:264`–`266` — "OWED: A TWO-PLAYER GATE" (OWED).
+- `GATE-catalogue.md:373` — "A second player, a two-player gate: still OWED (GATE-parties)".
+- `GATE-login-health.md:375`, `GATE-wither-rot.md:459` — "THE TWO-PLAYER GATE: parties, shared pylons, the Rift" (OWED).
+- `GATE-login-mana.md:482` — "… and the two-player gate" (owed list).
+- `GATE-paper-26.3.md:58` — "A second player: 26.3's command-spam kick of a non-op (D6), parties, shared pylons, the Rift | one player online" (unread, unit-held).
+
+### 4. Tooltips, packets and visuals seen by another viewer
+
+- `GATE-ammo-tooltip.md:46` — "No leak to another viewer: needs a second player". Read from source only (`ammo-tooltip-reads.md` P2, one channel's buffer). Not read on a server.
+- `GATE-void-implosion.md:119`–`121` and `:514`–`515` — "A second viewer, and a viewer who starts tracking mid-fuse … Pinned on the source … not run". Also `:555` (not run).
+- `GATE-lapis-staff.md:11`–`13` and `:74`–`75` — L4 and L4c: a second player watches whether the beam grows. "**BLOCKED INDEFINITELY**". The procedure is at `:113`. Also `NEXT.md:893` ("PERMANENT, not deferred"), `NEXT.md:1958` ("UNRUN") and `NEXT.md:1985`.
+- `GATE-boltor.md:3` — "ROW 2 NOT RUN". `:255`: "ONE OBSERVER CANNOT TAKE THIS ROW". `:298`: "a second client; one shoots, one stands at the target". `:353`: single-observer "stays open" (NOT RUN).
+- `GATE-plume-draw.md:166` — H-4, "a second player's view of you". `:10` records it as "RUN, INCOMPLETE" on Ben's "everything looks normal". INFERRED: the second player's view was not read, because no second account existed after 2026-09-08 (lapis).
+- `GATE-plume-release.md:135` — R-K1, "have a second player watch from downrange". `:23` records "NOT RUN". I did not check whether `GATE-plume-vanilla-body.md` superseded it.
+
+### 5. Menus
+
+- `GATE-nexus.md:1248`–`1265` — ROW 14, the stats head wears the VIEWER's skin: "THE SECOND PLAYER … IS THE HALF THAT CAN FAIL". **READING: _(not run)_**.
+- `GATE-nexus.md:3849`–`3866` — ROW 96, "TWO PLAYERS DO NOT SHARE A VAULT": "VOID — could not be staged, no second account online. NOT a pass". Unit-held.
+- `NEXT.md:8368` / `:8386` — enchant menu rows 21 and 22 (the bookshelf count frozen at open; re-count on reopen) "were NOT witnessed". They are "witnessable with a second player (one places shelves while the other holds the menu open)" (not witnessed, discharged by argument).
+
+### 6. Summons
+
+- `GATE-rideable-wolf.md:43` — "A second player cannot mount his wolf (R2, `refused:owner`) | it needs a second player" (UNREAD here, unit-held).
+- `GATE-summon-enchants.md:48` — "S4: another PLAYER's hit stays his | a second player" (UNREAD here, unit-held).
+- `GATE-summon-enchants.md:52` — "S4: seated on SOMEONE ELSE'S bonded summon stays his | a second player" (UNREAD here, unit-held).
+- `GATE-blaze-lantern.md:352` — "A second player's mobs … with a Blaze out" (OWED, unit-held).
+- `GATE-parties.md:4` — "a summon defending a member" (OWED; see Parties).
+
+### 7. Fights
+
+- `GATE-fight-revive.md:20`–`22` — "**UNREAD ON A SERVER UNTIL A SECOND PLAYER EXISTS:** reviving a REAL player". `:283`–`285`: "A REAL REVIVE … UNREAD", and "The revived player's mode, place and 50% health on a server, for the same reason" (UNREAD).
+- `GATE-fight-down.md:209` — "A second player. ALL DOWN with two or three is read only in `DownRosterTest`; on a server, every row is solo" (not read).
+- `GATE-fight-end.md:235` — "A second player in the same End world: one player" (not read).
+- `GATE-fight-arena.md:512` — "Two fights at once: possible in the code, not staged (one player)". Also `GATE-fight-dragon.md:292` (not staged). INFERRED as two-player: one player cannot be in two fights.
+- `GATE-dragon-blast.md:349` — "a CREATIVE player inside a blast another player triggered … no row can stage it" (unit-only).
+- `GATE-dragon-blast-2.md:356` — the same, "unchanged" (unit-only).
+- `plans/PLAN-dragon-fight.md:1533`–`1536` — "Recommendation: option 1, a second real account, for the first multiplayer boot … Open for Ben: whether a second account exists, or can" (OPEN).
+
+### 8. Other (PvP and friendly fire, the instrument, the server)
+
+**PvP and friendly fire:**
+
+- `GATE-scorch-slice-1.md:12` and `:112`–`119` — S5 (defence bypass on a player), S7 (scorch a player) and S12 (an ally inside `solar_grenade`'s field: the friendly-fire figure): "BLOCKED INDEFINITELY — no second account". `:262`: "The question stays open and unobserved". Also `NEXT.md:893`, `:9215` and `:9347`.
+- `NEXT.md:1181` — "bursts AND lingering fields damage other players, in shipped content, today -- `solar_grenade` … **With one account it has never been observed**". `NEXT.md:890`: "The two-AoE-fan-out player-rule split … UNDESIGNED, recorded, not actioned". INFERRED still live: `core/.../mob/MobHostility.java` `PvpPath` has BURST, AREA, CONE, SWING, RAY, PROJECTILE, IMPLOSION and STATUS_TICK with `landsToday=true`, marked "TODAY'S BEHAVIOUR, UNRULED, OPEN FOR BEN (PvP)" (READ).
+- `GATE-ignite.md:491` — "A player-damaging cascade. There is no second account … the row still could not be run" (unrunnable).
+- `GATE-living-lantern.md:389` — "The cone against another player: there is one player. Source only (ruling 4)" (source only).
+- `GATE-solar-flare.md:236` — "F2: a passive animal or another player in a flight path stops a fireball" (OPEN FOR BEN).
+
+**The instrument:**
+
+- `GATE-selftest.md:78` / `:312` — the selftest refuses a second player online: "the wiring is `SelfTestService.start`, and it has no live witness". This is the systemic reason every row above is unit-only.
+
+**The server:**
+
+- `GATE-paper-26.3.md:646`–`651`, `GATE-paper-26.3-notes.md:233`–`238`, `GATE-paper-26.3.md:1093` — 26.3's command-spam throttler "applies to a NON-OP second player". The two-player gate "must make the second player op, or pace his commands, or read the throttler's counting path first". Whether selftest commands count is "INFERRED, not READ" (OPEN note).
+
+### Excluded after reading the context
+
+These hits mention a second player but are not unrun two-player behaviour:
+
+- `GATE-anvil.md:442` and `GATE-crafting.md:688`: a second player is only one option for spending XP or materials, and the anvil row is PASS.
+- `GATE-volley.md:284`: a second account is optional; `/kill` also works.
+- `GATE-gearscore.md:743`: R12(ii), two players, reads PASS.
+- `GATE-blast-fungus.md:44`/`48`: "another player" is EXECUTED in a unit test as spared.
+- `GATE-knell-beam.md:100`: a READ fact that another player is a body for a ray.
+- `GATE-plume-draw.md:163`: H-1b's "two people" share one client.
+- `GATE-homing-aim.md:378`, `GATE-drag-additive.md:134`, `GATE-nexus.md:594`, `NEXT.md:3306`: not two-player rows.
+- Every `/party` command-table, R0 and `party=none` line in GATE-parties, catalogue, pylons, paper-26.3 and the -R gates: these are one-player readings of the command surface.
+
+### Patterns run, and hit counts
+
+Case-insensitive `grep -c`, as gates (sum over 206 files) / NEXT.md / PLAYTEST.md / plans (87 files):
+
+| pattern | gates | NEXT | PLAYTEST | plans |
+|---|---|---|---|---|
+| second player | 53 | 5 | 0 | 14 |
+| two players | 12 | 1 | 0 | 3 |
+| 2 players | 1 | 0 | 0 | 1 |
+| another player | 17 | 1 | 0 | 15 |
+| other player | 21 | 2 | 0 | 22 |
+| two-player | 18 | 0 | 0 | 0 |
+| second client | 12 | 0 | 0 | 7 |
+| another viewer | 1 | 0 | 0 | 0 |
+| other viewer | 1 | 0 | 0 | 0 |
+| two clients | 3 | 1 | 0 | 0 |
+| party (substring) | 101 | 4 | 1 | 15 |
+| multiplayer | 3 | 0 | 0 | 3 |
+| one player | 89 | 5 | 0 | 24 |
+| a second | 350 | 74 | 0 | 209 |
+| both players | 0 | 0 | 0 | 0 |
+| ally (substring) | 287 | 204 | 0 | 297 |
+| 2P | 7 | 0 | 0 | 1 |
+| second account | 22 | 4 | 0 | 2 |
+| alt account | 1 | 0 | 0 | 0 |
+
+The `ally` and `a second` counts are substring noise ("really", "a second row"), so I re-ran both narrowed:
+
+- `\bally\b|\ballies\b`: 47 lines across all four sources.
+- `a second (player|client|account|viewer)`: 83.
+
+Extra patterns: `second viewer|other client|co-op|coop|two attackers|each viewer|every viewer|another client|other players'`, and `multi-attacker` in NEXT.md (8 hits). A word-bounded combined grep over all four sources gave 378 lines, and I read every non-plans line of it.
+
+### What I did not read
+
+- The 74 generic `a second` hits in NEXT.md and the 209 in plans. The 204 raw `ally` substring hits in NEXT.md, beyond the word-bounded 47.
+- `one player` hits after the first 60 of the filtered list.
+- `plans/` was read only for lines that pair a two-player pattern with a status word (unread, owed, open, needs, blocked and similar).
+- Each row's later re-runs in `-R` or notes gates, one by one. Resolution was checked only by the global search for a two-player run described at the top.
+- Whether the plume and boltor rows were superseded by later gates.
+
+### The three findings that most affect a playtest with friends
+
+1. **PvP is live, unruled and never observed.** A player's swing, ray, projectile, cone, burst, area, implosion and status ticks land on other players today (`MobHostility.PvpPath`). `solar_grenade`'s field re-scorches allies (`NEXT.md:1181`, `GATE-scorch-slice-1.md` S12). The party immunity that should protect members is unit-held only (`GATE-parties.md:3`). TNT, lava, fire and potions between allies are OPEN FOR BEN (`GATE-parties.md:489`–`491`). Friends who do not form a party will hurt each other with area spells. Friends who do form one are trusting an immunity no boot has read.
+2. **Co-op melee drops hits.** The ~10-tick damage window is per victim, so a second player hitting the same mob inside it deals nothing, and still pushes it (`NEXT.md:6908`, `:6915`). It is deliberate and has never been seen with two players. It will look like "my hits don't register" when friends gang up on one mob.
+3. **Everything social in a fight or a party has run on unit tests only.** This covers:
+   - the fight revive and its 50% health, and ALL DOWN with 2 or 3 (`GATE-fight-revive.md:20`, `GATE-fight-down.md:209`);
+   - invite, join, kick, the cap of 6, heals to allies and withheld from outsiders;
+   - shared pylons and the Rift (`GATE-pylons.md:578`).
+
+   On 26.3, a non-op friend who types commands fast (`/party …`) can be kicked by vanilla's spam throttler (`GATE-paper-26.3.md:646`–`651`).
+
+---
+
+## P4. PVP TODAY
+
+The table is `C/mob/MobHostility.java`. PLAYER→PLAYER is `!victimAllied && path.landsOnAPlayer()` (**READ** `harms` L171). "Allied" covers the same player or the same party (**READ** javadoc L149-153).
+
+| PvpPath | Lands on another (non-allied) player today | Line (READ) |
+|---|---|---|
+| SWING (an ability's `CastSpec.Melee`) | yes | L61 |
+| RAY | yes | L63 |
+| PROJECTILE | yes | L65 |
+| CONE | yes | L67 |
+| BURST | yes | L69 |
+| AREA | yes | L71 |
+| DASH_LINE | no | L73 |
+| TRAVEL_END_BURST | no | L75 |
+| SHOCKWAVE | no | L77 |
+| CRYSTAL_SHOT | no | L79 |
+| IGNITE_SPLASH | no | L81 |
+| HOMING_PICK | no | L83 |
+| FUSED_BURST | no | L85 |
+| PULSE | no | L91 |
+| CONSUMED_BURST | no | L96 |
+| DEVOUR | no | L101 |
+| IMPLOSION | yes (subject to the content's `affects:` setting) | L106 |
+| STATUS_TICK | yes | L108 |
+| ARMOR_STRIKE | no | L114 |
+
+- **What a party changes:** an allied victim is refused on every path (**READ** L171). Separately, a vanilla hit whose causing entity is an allied player is cancelled at LOWEST (**READ** `P/listener/RpgListeners.java` `onAlliedVanillaHit` L2141-2153, `P/party/AllyGuard.java` `refuses` L34-37). Damage that names no causing player is not seen by any guard: TNT he lit, lava, fire, potion effects (**READ** AllyGuard javadoc L25-27).
+- **A player's own vanilla swing on another player is not priced by the plugin.**
+  - `onPlayerMeleeAttack` returns on a player victim (**READ** L3499).
+  - `onMobMeleeAttack` returns on a player attacker (**READ** L3567).
+  - `VanillaDamagePolicy` PASSes `ENTITY_ATTACK` (**READ** `P/health/VanillaDamagePolicy.java` L146).
+  - A sweep onto a player is cancelled (**READ** `onPlayerSweepAttack` L3394-3399).
+  - What a passed vanilla swing then does to a player's custom HP or puppet vanilla health was not traced. **UNVERIFIED**.
+- **Vanilla's `pvp` gamerule defaults to true** (**READ** server jar `net.minecraft.world.level.gamerules.GameRules` `<clinit>` offsets 553-563, `iconst_1` at 559). `run/server.properties` has no `pvp` line (**READ**, grep). The plugin never reads `GameRules.PVP` (**INFERRED**, grep). Whether ability damage to a player passes through any event that the gamerule gates: **UNVERIFIED**.
+- **Summons:** PLAYER→SUMMON is no (**READ** L174) and SUMMON→PLAYER is no (**READ** L181, `summonHarms` L202-204). One player's summon cannot hurt another player, and a player cannot hurt another player's summon. This holds whatever the party (Ben's "3. A", javadoc L152).
+- **Area abilities:** CONE, BURST, AREA and IMPLOSION land on non-allied players. Every other radius path spares players (table above). **READ**.
+
+### P4: the 3 findings that matter most
+1. **PvP is on for abilities today.** Rays, projectiles, cones, bursts, areas, implosions, ability melee and status ticks land on any player outside your party. **READ** (MobHostility L61-108, L171).
+2. **A party is the only off switch.** It refuses every path, and vanilla hits caused by an ally. Lava, TNT, fire and potion effects from an ally still land. **READ** (L171, AllyGuard L25-37).
+3. **A plain sword swing at a player is handled by vanilla, not by the plugin.** Its effect on the custom-HP player is untraced, and vanilla's `pvp` gamerule is true by default. **READ** (L3499, L3567, VanillaDamagePolicy L146, jar offset 559) + **UNVERIFIED** (the effect).
+
+### P4: not read
+- `CastExecutor`, `EffectApplier` and `BehaviourHits` call sites, beyond one `harms` call (`CastExecutor.java` L1646).
+- `CombatSides`, and `Allegiance.of`: how summons count as their owner.
+- `TomePulses`/`RadiantPulse`: a heal, not damage.
+- How the content's `affects:` setting filters IMPLOSION.
+- `ShotDamage` and `VanillaShots`: a vanilla bow fired at a player.
+
+## P5. DEATH TODAY
+
+**READ**: `P/listener/RpgListeners.java` `onPlayerDeath` L3176-3199 and `onPlayerRespawn` L3242-3282. The javadoc at L3171-3174 says the plugin's `setHealth(0)` is the only killing path, and that keep-inventory is global.
+
+| Thing | At death / at respawn | Mark |
+|---|---|---|
+| Inventory | kept: `setKeepInventory(true)`, drops cleared. Open menus are closed first | **READ** L3189-3191 |
+| Vanilla XP | kept: `setKeepLevel(true)`, `setDroppedExp(0)` | **READ** L3192-3193 |
+| Gamerule `keep_inventory` | defaults to false in vanilla (`iconst_0` at offset 269). The plugin overrides it through the event on every world, and sets the gamerule true only in fight worlds and selftest | **READ** jar `GameRules.<clinit>` 263-273. `P/fight/FightWorlds.java` L175. `P/selftest/SelfTestRun.java` L678-685 |
+| Respawn point | the plugin sets it only for a player with a pending fight return (he respawns at that return) | **READ** `P/fight/FightFixtures.java` `onPlayerRespawn` L475-484. The only `setRespawnLocation` (grep) |
+| Respawn point otherwise | vanilla's: bed, anchor or world spawn | **UNVERIFIED** (vanilla behaviour not read from the jar) |
+| Health | full at his max: registered at 100, then the arrival pass fills him to max | **READ** `P/health/PlayerHealthSystem.java` `onRespawn` L334-342. `HealthArrivals` javadoc L23 |
+| Mana | full at respawn. The cached saved mana is cleared | **READ** `P/health/HealthArrivals.java` `begin` L110, `restoreMana` L150-157, javadoc L43 |
+| Strength | full at respawn | **READ** RpgListeners L3246. `P/weapon/StrengthStamps.java` L28, `onArrival` L58 |
+| Summons | all of his summons are removed at his death | **READ** `onSummonOwnerDeath` L1430-1433 |
+| Orbs, fused chunks, pulses | removed at death | **READ** `onOrbOwnerDeath` L1406-1410 |
+| Cooldowns (ability `CooldownTracker`) | not cleared at death. `cooldowns.clear` is called only at quit and by the selftest | **INFERRED** (grep: the only `cooldowns.clear(` is RpgListeners L3129, in the quit handler) |
+| Quiver | unchanged: "A DEATH CHANGES NOTHING". The reload sweep overlay is re-asserted at respawn | **READ** `P/weapon/PlayerQuivers.java` javadoc L34. RpgListeners L3250-3252 |
+| Souls | unchanged. No death path touches `SoulsService` or the souls pool. The pool is cleared only at quit | **INFERRED** (grep: `SoulsService` has only `onQuit` L187. `resources.clear` only at RpgListeners L3144) |
+| Other resets | at death: blink, recall window, safe landing, waypoint channel, drum. At respawn: damage window, scorch, wither | **READ** L3181, L3197-3198, L385, L1584-1586, L3263-3268 |
+| Inside an arena fight | the death is cancelled and he goes DOWN as a spectator until he is revived or the fight ends. He keeps his inventory | **READ** `FightFixtures.onPlayerDeath` L377-393 |
+
+### P5: the 3 findings that matter most
+1. **Death costs nothing.** He keeps his inventory and vanilla XP on every world, whatever the gamerule. Health, mana and Strength come back full. Souls and quiver are unchanged. **READ** (L3189-3193, HealthArrivals L110, StrengthStamps L58, PlayerQuivers L34) + **INFERRED** (souls).
+2. **His summons are removed when he dies,** and so are his orbs and pending pulses. **READ** (L1406-1433).
+3. **Ability cooldowns survive a death,** and the respawn point is vanilla's unless a fight return is pending. **INFERRED** (cooldowns, grep) + **UNVERIFIED** (vanilla respawn).
+
+### P5: not read
+- `ServerPlayer.restoreFrom`, and vanilla respawn-point selection, in the jar.
+- `ProfileService`: lifetime/level XP is assumed untouched by death and was not checked.
+- `NexusSlots.converge` and `convergeStone` at respawn: only the call sites were read.
+- `BlinkTomes.onDeath`, `WaypointService.onDeath` bodies.
+- `FightFixtures` revive and return paths beyond L377-484.
+- Whether the handlers' relative order lets `onSummonOwnerDeath`, which has no `ignoreCancelled`, also run on a cancelled (DOWN) death. **UNVERIFIED**.
+
+---
+
+## P6. SAVING
+
+**How the search was done (READ):** grep over `storage/`, `core/src/main`, `paper/src/main` for `Files.write|move|writeString`,
+`ATOMIC_MOVE`, `.save(`, `FileWriter`, `FileOutputStream`, `saveConfig|saveResource|YamlConfiguration|Files.copy|PrintWriter`,
+and `getPersistentDataContainer().set/remove`. The only file writes found:
+- the five `File*Repository.save` methods;
+- `FightWorlds` marker and world-config files (P/fight/FightWorlds.java:141,142,184). These are fight-world scaffolding, not player state.
+
+YamlConfiguration is only ever *loaded* (content loaders), never saved. No player-entity PDC is written anywhere: the one
+`target.getPersistentDataContainer()` hit (P/command/RpgCommand.java:1068) was not opened, so I did not check whether it writes.
+
+**The common write path (READ):**
+- Each repository writes `<root>/<uuid>.json.tmp` with `Files.writeString`, then calls
+  `Files.move(tmp, f, REPLACE_EXISTING, ATOMIC_MOVE)`. Sites: S/FilePlayerRepository.save:60-67,
+  S/FileVaultRepository.save:120-127, S/FileAccessoryRepository.save:85-92, S/FileBuildRepository.save:84-90,
+  S/FileDiscoveryRepository.save:80-86.
+- All five run on ONE executor, `storageIo`: `Executors.newSingleThreadExecutor`, a non-daemon thread named "rpg-storage-io"
+  (P/RpgPlugin.java onEnable:720-724).
+- Each root is `new File(getDataFolder(), "<dir>")`: `players` :838, `vaults` :926, `accessories` :731, `builds` :738,
+  `discoveries` :934.
+- **UNVERIFIED:** whether `ATOMIC_MOVE` with `REPLACE_EXISTING` is truly atomic on this Windows/NTFS host. It is a JDK and OS
+  question, and I did not test it.
+- **INFERRED** from the write order (tmp first, then the move): a crash during a write leaves the old `<uuid>.json` intact and
+  may leave a stray `.tmp` behind.
+
+**What "clean stop" does (READ, P/RpgPlugin.java onDisable:1490-1605):**
+1. A menu holding an item gives it back.
+2. `souls.saveAll()` and `quivers().saveAll()` put their values into the profile cache.
+3. Three flushes run, each blocking up to `SHUTDOWN_TIMEOUT_SECONDS = 15` (:126): `profiles.saveAllAndClear()`,
+   `vaults.saveAllAndClear()`, `discoveries.saveAllAndClear()`.
+4. `storageIo.shutdown()` then `awaitTermination(15 s)`. If the drain times out, it logs "some profiles may be unsaved" and
+   calls `shutdownNow()`.
+
+**No timer saves anything:** there is no periodic or autosave of any plugin store. **INFERRED** from the fact that every
+`repository.save` caller listed by the grep is either a setter, a quit or a stop.
+
+| Saved thing | Where | When written | Atomic? | What a CRASH loses |
+|---|---|---|---|---|
+| **Profile: class/element cell, Nexus slot, star on/off, stone on/off and slot, max-summons override, fight return, vault-migrated flag** | `plugins/<data>/players/<uuid>.json` | **Write-through on each change**: `setNexusSlot`:211-221, `setVaultMigrated`:378-388, `setStarEnabled`:397-407, and every other field through `update()`:484-500 (`setCell`, stone toggle and slot, `setMaxSummonsBase`, set/clear fight return; P/profile/ProfileService.java). **Also at quit** (`onQuit`:71-82) and **at clean stop** (`saveAllAndClear`:620-636). **READ** | tmp + ATOMIC_MOVE **READ** | Only a write still queued on `storageIo` at the crash. **INFERRED** |
+| **Profile: lifetime XP (and so level)** | same file | XP gains change the **cache only**. Disk is written only **on a level change** (`addLifetimeXp`:270-295), or by any other profile write, quit or stop. **READ** | same | **All XP since the last profile write.** The method's own javadoc says the bound is "one rung of the curve" in levels, not in time (ProfileService:228-268). **READ** |
+| **Profile: souls** | same file (`soulsOrNull`, S/PlayerProfile.java:107) | Live souls are in a memory pool. The profile cache gets them only at quit (`SoulsService.onQuit`:187), at stop (`saveAll`:192) and from the dev `set` (`store`:198). Disk is written by the next profile save. **READ** | same | **Every soul change since the last profile write, which is normally the last join or quit.** Kills do not write. **READ**/**INFERRED** |
+| **Profile: player quiver (arrows)** | same file (`quiver`, from the ProfileService:209-211 ctor) | Cache only, at quit (`PlayerQuivers.onQuit`:154) and stop (`saveAll`:161) (P/weapon/PlayerQuivers.java). Disk is written by the profile save that follows. **READ** | same | **Every quiver change since the last profile write.** **INFERRED** |
+| **Profile: health and mana at quit** | same file (`healthOrNull`, `manaOrNull`) | No write on change. The live value is captured by `bindLiveFields` at **each** profile save point: quit, stop and every write-through setter (ProfileService:574-586). The respawn clears it in the cache (`setSavedHealth`/`setSavedMana`:547-572). **READ** | same | On rejoin the file holds health and mana **as of the last profile write**, not as of the crash. **INFERRED** |
+| **Vault pages** | `vaults/<uuid>.json`. Items are stored as text via `VaultCodec.encode` (P/menu/NexusVaultMenu.java:571) | **Write-through on each mutation**: `VaultService.writePage`:226-262, called from the vault menu (NexusVaultMenu:580) and the dev command. **NOT saved at quit, on purpose** (`onQuit`:134 javadoc). Re-issued and awaited at clean stop (`saveAllAndClear`:377). **READ** | tmp + ATOMIC_MOVE **READ** | The vault file itself loses only a queued write. **But see finding P6-1: it can disagree with the player's inventory.** **INFERRED** |
+| **Accessories (4 slots)** | `accessories/<uuid>.json` | Write-through on each equip or unequip (`AccessoryService.write`:~99-110, `replace`:~125-135). Nothing at quit (javadoc at `onQuit`:72). Not flushed at stop. The comment at RpgPlugin:726-729 says the stop drain covers it. **READ** | tmp + ATOMIC_MOVE | A queued write. The same inventory-desync exposure as the vault. **INFERRED** |
+| **Builds (per-cell loadouts)** | `builds/<uuid>.json` | Write-through on each save (`BuildService.save`:~86-95, `restore`:~110-118; callers BuildPickerMenu:241/303/357). Not flushed at stop (RpgPlugin:735-737 comment). **READ** | tmp + ATOMIC_MOVE | A queued write. **INFERRED** |
+| **Catalogue discoveries** | `discoveries/<uuid>.json` | Write-through on each new discovery (`DiscoveryService.add`/`save`:~83-115). Flushed at stop (RpgPlugin:1582-1591). **READ** | tmp + ATOMIC_MOVE | A queued write. **INFERRED** |
+| **Pylons, Rifts, channels** | **Memory only.** "Waypoints are in memory" (P/waypoint/WaypointService.java:356). "no waypoint outlives a restart" (:390). Markers are `setPersistent(false)` (P/waypoint/WaypointMarkers.java:112,122). **READ** | never written | — | **All of them, on any restart, crash or clean.** **READ** |
+| **Parties** | Memory: "the one book, in memory" (RpgPlugin:1069). **READ** | never | — | All parties, on any restart. **READ** |
+| **Action-bar holds, cooldowns, statuses, behaviour streaks** | Memory (StatsBarSystem:114: "none is ever persisted"; the quit clears in RpgListeners.onQuit:3090ff). **READ** | never | — | All, on any restart (by design). **READ** |
+| **Item state: weapon/armor/tool/shield/accessory ids, gear score, enchants, rolled modifiers, weapon magazine and reload stamps** | **Item PDC**, inside the vanilla player and container data (WeaponItems:104, GearScoreItems:111, EnchantItems:63, QuiverItems:114-191, Quivers:476-484, and others listed by the grep) | Whenever the server saves that inventory or chunk. **UNVERIFIED**: vanilla or Paper behaviour, not javap'd | UNVERIFIED (vanilla) | Whatever happened since the server's last autosave of that player or chunk. **UNVERIFIED** |
+| **Custom-mob state (mob id, stage, gear score, shield, split/fed flags, mount links)** | **Entity PDC**, saved with the chunk (MobSpawner:25-63, MobBodyApplier:49, MobGrower:74, MobSplitter:71, MobPouncer:156,249-250, MobNameplateManager:227,253). Overworld spawned mobs were not seen to call `setPersistent(false)`, so they presumably persist. **INFERRED** from the grep's absence | UNVERIFIED (vanilla) | UNVERIFIED (vanilla) | Back to the last chunk save. **UNVERIFIED** |
+| **Never saved (transient bodies)** | `setPersistent(false)`: fight mobs and crystals (FightInstance:302,725,1333; BukkitFightPort:175), summons (SummonService:205), Phalanx shots (MobShooter:404,420), orbs, fused bodies, markers, fireballs (PaperCombatWorld:531,823,1204,1307,1420). **READ** | — | — | All of them, on any restart. Summons and fights do not survive. **READ** |
+
+**Order at quit (READ, P/listener/RpgListeners.java onQuit:3090ff):**
+selftest restore, star restore, fight quit, `closeInventory()` (gives menu items back), souls into cache, quiver into cache,
+`profiles.onQuit` (the save), `resources.clear`, vault forget, accessory forget.
+
+The comment says "Writes during PlayerQuitEvent persist — the save runs after this event". **UNVERIFIED**: not javap'd.
+
+The comment that `MinecraftServer#stopServer` disables plugins before saving players (RpgPlugin:1491-1493) is likewise
+**UNVERIFIED** by me.
+
+### Findings that most affect a friends playtest
+1. **P6-1 (INFERRED): a crash can duplicate or lose items moved between the inventory and the vault or accessories.**
+   - The vault and accessory JSON are written through **at each click**. The player's inventory, and every item's PDC, reach
+     disk only when the server saves player data (**UNVERIFIED** timing).
+   - Item deposited, then crash before the inventory save: the item is in **both** places on restart (a dupe).
+   - Item withdrawn, then crash: it is in **neither** (a loss).
+2. **P6-2 (READ): progress that only changes the cache is lost on a crash.** This covers XP since the last level-up or other
+   profile write, souls, the player quiver, and saved health and mana. No periodic save exists. Only quit, stop, or an unrelated
+   write-through setter persists them. A crash during a long session can roll a player back to the last level change or their
+   last login.
+3. **P6-3 (READ): pylons, Rifts, parties and summons never survive any restart, crash or clean.** Players should expect to
+   re-place them after every reboot. Also, a clean stop blocks up to 15 s per flush (3 flushes) plus 15 s for the drain. A drain
+   timeout calls `shutdownNow()`, which can drop queued writes (RpgPlugin:1593-1603).
+
+### Not read
+- `PlayerRepository.tryAcquireLock`/`releaseLock` bodies (S/FilePlayerRepository:75-82).
+- VaultService `saveAllAndClear` body (:377-420).
+- The Migrations classes.
+- `RpgCommand`:1068 (whether that player-PDC access writes).
+- MiningService state (the regrowth book looks memory-only, unverified).
+- `FightReturn` semantics.
+- `arenas/` usage by FightFixtures beyond the constructor argument.
+- Any Paper or vanilla autosave config (`paper-global.yml`, `bukkit.yml` autosave).
+- The PacketEvents side.
+
+---
+
+## P7. THE DEV AND ADMIN SURFACE
+
+### Permission nodes (paper-plugin.yml `permissions:`) — READ, `paper/src/main/resources/paper-plugin.yml`
+
+| node | default | used by |
+|---|---|---|
+| rpg.command.cast | true | `/rpg cast` |
+| rpg.command.stats | true | `/rpg stats` |
+| rpg.command.admin | op | `/rpg abilities` |
+| rpg.command.give | op | `/rpg give` |
+| rpg.command.dev | op | every other `/rpg` dev branch, `/rpg selftest`, `/rpg fight`, `/rpg waypoint`, `/rpg strike`, `/rpg loot` |
+| rpg.command.party | true | `/party` |
+| rpg.command.menu | true | `/menu` |
+| rpg.command.{level,build,gear,vault,anvil,craft,recipes,enchanting,grindstone,settings,catalogue,rifts} | true (each) | the 12 screen commands |
+| rpg.command.pylon | true | `/pylon` |
+
+- **READ**: `P/command/Permissions.java` declares CAST, STATS, ADMIN, GIVE, DEV, MENU, PARTY, PYLON (lines 12–42); screen nodes are built as `"rpg.command." + command` in `P/menu/NexusScreens.java` `Screen#permission()` line 88, for the 12 enum values `LEVEL..RIFTS` (lines 52–68).
+- **READ (by enumeration)**: every node used in code is declared in paper-plugin.yml. **No undeclared node found.** Grep of `"rpg\.` string literals in `P/` outside Permissions.java found only `NexusScreens` line 88 and `SelfTestGuard.DEV_PROPERTY` (a JVM property, not a node).
+- **READ**: the second gate, `devServer = Boolean.getBoolean("rpg.dev")`, `P/RpgPlugin.java` `onEnable` line 313; set only by `scripts/dev-server.sh` line 158 (`-Drpg.dev=true`). `MiningDevCommand.permitted(hasDev, devServer)` = `hasDev && devServer` (`P/mining/MiningDevCommand.java` line 37–39). In the table, "DEV+marker" = that conjunction in Brigadier `requires` (the node is **absent** off a dev server); "DEV, reply-gated" = node visible to ops but each leaf refuses off a dev server.
+
+### Commands — registration READ, `P/RpgPlugin.java` `onEnable` lambda on `LifecycleEvents.COMMANDS`, lines 1205–1250
+
+Root commands: `/rpg` (1226), `/party` (1228), `/pylon` (1231), `/menu` (1236), 12 screen roots (1243–1249). No others registered there. **READ.**
+
+#### /rpg — `P/command/RpgCommand.java` `build(...)` lines 168–760, plus children added in RpgPlugin 1207–1225
+
+| subcommand (args) | gate | off a dev server | line | what it touches |
+|---|---|---|---|---|
+| abilities | ADMIN (op) | present | 170–173 | read content |
+| cast `<ability>` | CAST (true) | present | 184–210 | caster; **a DEV holder casts ANY ability, no cost, no cooldown** (`cast()` line 2535 comment "RULING 10") |
+| mana refill / set `<n>` | DEV | present | 215–225 | caller's mana |
+| strength set `<n>` | DEV | present | 227–233 | caller |
+| souls set `<n>` | DEV+marker | absent | 235–242 | caller |
+| catalogue list/clear/add `<id>` | DEV+marker | absent | 244–252 | caller's catalogue |
+| give `<id>` | GIVE (op) | present | 254–282 | mints any weapon/shield/armor/tool/accessory into caller's inventory |
+| refresh | DEV | present | 284–303 | rewrites caller's items |
+| repair | DEV | present | 304–306 | caller's held item |
+| durability damage/repair/set `<n>` | DEV | present | 307–333 | caller's held item |
+| enchant show/pool/rollstats/clear/candidate/level/active/deactivate | DEV | present | 334–380 | caller's held item |
+| apply `<status> [duration] [stacks]` | DEV | present | 381–399 | aimed mob |
+| damage / heal `<n>` | DEV | present | 400–409 | caller (INFERRED from name; body not read) |
+| healthboost `<n>` | DEV | present | 410–419 | caller (INFERRED) |
+| spawn `<mob> [stage <n>] [gs]` | DEV | present | 420–453 | **spawns a custom mob in the world** |
+| mobinfo / mobtrace | DEV | present | 454–473 | read / log |
+| attackspeed / critchance / critdamage / healthregen / manaregen / quiversize / reloadtime `<bonus>` | DEV | present | 474–520, 645–710 | mints a `*_TEMP` stat item / caller (INFERRED from comments at 638–644) |
+| stats | STATS (true) | present | 521–523 | read |
+| playerxp add/set `<player> <amount> xp\|levels\|level` | DEV | present | 538–547, 2726–2740 | **writes ANOTHER player's saved profile XP** (`ArgumentTypes.player()` selector, line 2727; comment 535: "writes the profile directly") |
+| gearscore show/clear/set `<score>` | DEV | present | 564–580 | held item (INFERRED from comment 549) |
+| vault dump/store/take `<page> <slot>` | DEV | present | 593–607 | caller's vault (INFERRED: no player arg) |
+| mining place/remove/regrow/trace/roll/pack | DEV+marker | absent | 612–644 | ore patches (in memory); `pack` offers the 127.0.0.1 pack |
+| rounds `<n>` | DEV+marker | absent | 673–690 | caller |
+| firerate | DEV | present | 711–717 | caller (UNVERIFIED what it does) |
+| classdamage `<class> <amount>` | DEV | present | 718–734 | caller |
+| maxsummons reset / `<base>` | DEV | present | 735–745 | caller |
+| mobdamage / mobheal `<n>` | DEV | present | 746–754 | aimed mob |
+| selftest [stop \| pad build\|remove \| `<gate> [row]`] | DEV; run+pad also refuse without marker | node present, run refuses | `P/selftest/SelfTestCommand.java` 25–40 | see below |
+| loot roll `<table> [count]` / odds `<table>` | DEV+marker | absent | `P/command/LootDevCommand.java` 50–58 | "gives nothing" (RpgPlugin 1208 comment) |
+| fight rift[/nodragon/remove], start, probe, enter[/nodragon], dragon probe/kill/hit/strike/phase/touch/to-breath/move, arena-probe, leave, worlds, play, land, export, copy | DEV, reply-gated | present, refuses | `P/fight/FightCommand.java` 50–115, refusal 126–133 | creates/deletes fight worlds; `export` writes `arenas/` (INFERRED) |
+| waypoint list/probe/uses\|ticks pylon\|rift `<n>` | DEV, reply-gated | present, refuses | `P/waypoint/WaypointDevCommand.java` 35–60, 119 | waypoint book |
+| strike ready `<ticks>` | DEV, reply-gated | present, refuses | `P/health/ArmorStrikeDevCommand.java` 30–35 | caller |
+
+#### Other roots
+
+| command | gate | line | effect |
+|---|---|---|---|
+| /party, create, invite `<player>`, join `<leader>`, leave, disband, kick `<player>` | PARTY (true) | `P/party/PartyCommand.java` 60–77 | party book; **in memory only, "a restart forgets every party"** (READ `core/.../party/PartyBook.java` javadoc line 21–22) |
+| /pylon [place\|remove] | PYLON (true) | `P/waypoint/PylonCommand.java` 25–30 | `WaypointService#place` (line 143–158): refused in fight worlds; **sets caller's mana to 0**; places a waypoint in memory; spawns a non-persistent ItemDisplay+TextDisplay marker, "No block is placed" (`WaypointMarkers` javadoc 30–47) |
+| /menu | MENU (true) | `P/command/MenuCommand.java` 78–79 | opens hub |
+| /level /build /gear /vault /anvil /craft /recipes /enchanting /grindstone /settings /catalogue /rifts | each own node, true | `P/command/ScreenCommands.java` 50 | opens screen; station level gates still apply (`NexusScreens` 55–60) |
+
+### Dev-only config keys — READ, `paper/src/main/resources/config.yml`
+- `mining.dev-pack-on-join` (default `false`) — comment: "DEV ONLY: the pack is served from 127.0.0.1". Read at `RpgPlugin` line 964.
+- `immobilize.anchor-drift-blocks` (default `0.0`) — not dev-only; "escape hatch". Read at `RpgPlugin` line 683.
+- No other `getConfig()` reads in `RpgPlugin` (READ by grep). The JVM flag `-Drpg.dev=true` is the real dev switch, not a config key.
+
+### /rpg selftest — what it does
+- **Gate (READ)**: node `rpg.command.dev` (`SelfTestCommand` line 26). Run refuses unless (`SelfTestGuard#refusal`, lines 34–49, called from `SelfTestService#start` line 190): dev marker set; player in `Bukkit.getWorlds().getFirst()`; **exactly 1 player online**; SURVIVAL. `pad build|remove` refuse without the marker (`SelfTestService#pad` line 299) and use the first world (300). `stop` has no marker check (`SelfTestService#stop` line 257) — it only ends an active run.
+- **To the player (READ, `SelfTestSnapshot` javadoc)**: snapshots then restores "XP, gamemode, inventory, position, level, gamerules, time — plus the cell, mana, the trace and any blocks a scenario saved"; the XP restore "WRITES TO DISK". Teleports him to the pad (`SelfTestRun` 287) and back (124). Runs scenario lines as `Player#performCommand` (`SelfTestDrivers` line 905) — with his own permissions.
+- **To the world (READ)**: per row sets `keep_inventory` and `immediate_respawn` true, then restores (`SelfTestRun` 678–698); removes every mob tagged by the run **and every XP orb near the player** (`SelfTestSnapshot` javadoc); builds a stone floor + barrier rim pad 50×29 at **world spawn x+200, spawn z, floor Y 200** (`SelfTestPadShape` lines 18–27) in the first world. Whether the pad is removed at run end: UNVERIFIED (the class javadoc calls it "one-time"; `pad remove` exists).
+- 95 scenario files ship in `paper/src/main/resources/selftest/` (READ, `ls | wc -l`).
+
+### What a NON-OP can trigger that edits the world or another player's saved state
+- **Nothing found that writes blocks.** Block writers outside selftest are only `fight/ArenaTemplates` and `fight/FightWorlds` (READ, grep of `.setType(` / `setBlockData` / `breakNaturally` / `createExplosion`), both behind `/rpg fight` (op + marker).
+- **Another player's state, non-persistent**: `/party kick` removes a member (memory only, READ above). `/pylon place` spawns non-persistent display entities (READ).
+- **Entering a fight world**: `/rifts` screen travels through a Rift (`WaypointService` javadoc lines 43–46), but a Rift is opened only by `/rpg fight rift` (op + marker). INFERRED: non-ops can travel only into a rift an op opened on a dev server.
+- Abilities cast by players: no block writes found (grep above). `content/world_damage.yml` holds only a void rule (READ).
+
+### Top 3 findings (P7)
+1. **READ**: most op-only dev tools are NOT gated by the dev marker — on a plain server an op still has `/rpg give`, `spawn`, `apply`, `playerxp` (writes any player's saved XP), `vault`, `enchant`, `gearscore`, free-cost `/rpg cast` of any ability, etc. Only souls, catalogue, mining, rounds, loot (absent) and fight/waypoint/strike/selftest (refuse) need `-Drpg.dev=true`. Anyone made op gets all of it.
+2. **READ**: every player-facing command (`cast`, `stats`, `/party`, `/pylon`, `/menu`, 12 screens) is `default: true`, and no node is undeclared; a non-op cannot write blocks or another player's saved data via commands found here.
+3. **READ**: `/rpg selftest` cannot run on a playtest server unless `-Drpg.dev=true` is set, and then refuses with ≥2 players online; with the flag it writes the runner's profile to disk, flips gamerules and builds a pad at spawn+200/Y200.
+
+### Not read (P7)
+Bodies of: `damage`, `heal`, `healthboost`, `firerate`, `classdamage`, `gearscore`, `vault` handlers; `MenuCommand`/`ScreenCommands` beyond the `requires` line; `SelfTestRun` beyond the grepped lines; the 95 scenario YAMLs; whether the pad is removed after a run; `NexusStationGate` levels; any listener that might edit world state on non-command input (e.g. menus, mining clicks).
+
+---
+
+## P8. THE RESOURCE PACK
+
+### What it holds — READ, `paper/src/main/resources/resourcepack/` (31 files) and `P/mining/MiningPack.java` `FILES` lines 53–89
+
+| feature | pack keys | who mints/uses it | without the pack |
+|---|---|---|---|
+| Mining ore patches (iron small/medium/large/extra_large, spot, crack) | `rpg:mining/*` | `content/ores/iron.yml` lines 61–66; `MiningService` line 565 `setItemModel` | **INFERRED** missing-model cube (same `item_model` mechanism as the waypoint, whose READ-M2 note is a client-jar reading); also INFERRED unreachable off a dev server — patches are created only by `MiningService#place` (`slots.place`, line 295, the sole call site), which is `/rpg mining place` (op + marker) |
+| Pylon / Rift marker (frame, animated faces) | `rpg:waypoint/pylon`, `rpg:waypoint/rift` | `WaypointMarkers` lines 64–65, 216 | per `WaypointMarkers` javadoc 48–52 ("READ-M2", client jar 26.1.2): **magenta/black missing-model cube**, stretched 1.2×2.4, name still shown. Not re-read by me. `docs/PLAYTEST.md` line 12 says the same |
+| Short Bow, Withered Shortbow pull frames | `rpg:bow/short_bow`, `rpg:bow/withered_shortbow` | `BowModels#modelOf` (draw ≠ 20: `draw_ticks` 12 and 16, READ in their YAMLs line 39/41) via `WeaponItems` line 211 | `docs/PLAYTEST.md` line 27: purple-and-black cube; Bow and Dragon's Plume stay vanilla (what docs say) |
+| Slingshot | `rpg:slingshot/slingshot` | `SlingshotItems#modelOf` via `WeaponItems` 213 | `SlingshotItems` javadoc + `docs/PLAYTEST.md` line 35: purple-and-black cube (what docs say) |
+
+- `pack.mcmeta`: description "RPG project pack: mining slice 1 (placeholder art)", `min_format`/`max_format` `[97, 1]` (READ). Whether 97.1 matches the 26.3 client: UNVERIFIED.
+- No font, sound or language assets in the pack (READ, file list). `content/elements/fire.yml` line 46 mentions `<font:rpg:icons>` only in a comment (READ).
+
+### How it is built and served today — READ, `MiningPack`
+- Built in memory from the jar's `resourcepack/` in `FILES` order, fixed entry times, SHA-1 of the zip (`build` 156–172, `start` 139–142).
+- Served by `com.sun.net.httpserver.HttpServer` bound to `InetAddress.getLoopbackAddress()`, **port 0 (ephemeral)**, path `/rpg-pack.zip` (lines 91, 144–152); started lazily on first offer (119); stopped in `onDisable` via `mining.shutdown()` (`RpgPlugin` 1514–1516).
+- Offered with `player.sendResourcePacks(ResourcePackRequest...packs(ResourcePackInfo.resourcePackInfo(PACK_ID, URI "http://127.0.0.1:<port>/rpg-pack.zip", sha1)).required(false).replace(false).prompt(...))` (lines 120–128).
+- Offer paths: `/rpg mining pack` (op + marker, `RpgCommand` 636–637) and on join if `mining.dev-pack-on-join` (default false; `MiningService#onJoin` 213–214, `RpgListeners#onMiningJoin` ~2583). Status logged by `RpgListeners#onMiningPackStatus` line 2589 (log only).
+- **INFERRED**: a friend's client on another machine resolves 127.0.0.1 to itself, so the download fails; config.yml comment says so ("only a client on the server's own machine can download it").
+- `run/server.properties` (dev server, READ): `require-resource-pack=false`, `resource-pack=` empty, `resource-pack-sha1=` empty.
+
+### What the pinned API offers — READ by javap on `paper-api-26.3.build.273-stable.jar` and `adventure-api-5.2.0.jar` (paper-api pom pins `adventure-bom` 5.2.0, line 17–18)
+- `net.kyori.adventure.audience.Audience` (Player is one): `sendResourcePacks(ResourcePackRequest)`, `sendResourcePacks(ResourcePackRequestLike)`, `sendResourcePacks(ResourcePackInfoLike, ResourcePackInfoLike...)`, `removeResourcePacks(...)` ×5, `clearResourcePacks()`.
+- `ResourcePackInfo`: `static resourcePackInfo(UUID, URI, String)`, `static resourcePackInfo()` builder; `id()`, `uri()`, `hash()`.
+- `ResourcePackRequest$Builder`: `packs(..)`, `callback(ResourcePackCallback)`, `replace(boolean)`, `required(boolean)`, `prompt(Component)`. Javadoc (sources, `ResourcePackRequest.java` 130–135): "Vanilla clients will disconnect themselves if their player rejects a required pack, but implementations will not necessarily perform any additional serverside validation."
+- `org.bukkit.entity.Player`: `setResourcePack` ×13 overloads incl. `(String, byte[], String, boolean)`, `(UUID, String, byte[], Component, boolean)`, `(String, String, boolean, Component)`, `(UUID, String, String, Component, boolean)`; `addResourcePack(UUID, String, byte[], String, boolean)`; `removeResourcePack(UUID)`, `removeResourcePacks()`; `getResourcePackStatus()`, `getResourcePackHash()`, `hasResourcePack()`. Javadoc (Player.java ~2496, 2914): `force` — "the client will be disconnected from the server when it declines"; ~2900: "Players can disable server resources on their client, in which case this method will have no effect on them."
+- `org.bukkit.Server`/`Bukkit`: **getters only** — `getServerResourcePack()` → `org.bukkit.packs.ResourcePack` (`getId/getUrl/getHash/getPrompt/isRequired`), `getResourcePack()`, `getResourcePackHash()`, `getResourcePackPrompt()`, `isResourcePackRequired()`. No setter in the API. INFERRED that these mirror `server.properties` `resource-pack*` / `require-resource-pack` keys (javadoc says "configured to be sent to clients by the server", not the file).
+- `PlayerResourcePackStatusEvent`: `getID()`, `getStatus()`, `getHash()`; `$Status` = SUCCESSFULLY_LOADED, DECLINED, FAILED_DOWNLOAD, ACCEPTED, DOWNLOADED, INVALID_URL, FAILED_RELOAD, DISCARDED. Adventure `ResourcePackStatus` has the same 8 plus `intermediate()`.
+- Configuration phase: `io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent#getConnection()` → `PlayerConfigurationConnection#getAudience()` (an Audience, so `sendResourcePacks` is callable there), `getProfile()`, `clearChat()`, `completeReconfiguration()`. Whether a pack sent there blocks join until loaded: UNVERIFIED.
+
+### Top 3 findings (P8)
+1. **READ**: the pack is served only on 127.0.0.1 at an ephemeral port, offered `required(false)`, and off by default — friends on other machines cannot get it today (INFERRED from loopback bind; config comment agrees).
+2. **READ (docs/javadoc, not re-measured)**: without the pack, Pylon/Rift markers, Short Bow, Withered Shortbow and Slingshot render as the magenta/black missing-model cube; non-op players reach all of these (`/pylon`, crafted/looted bows — loot/craft reach UNVERIFIED).
+3. **READ**: the API offers a required pack per player (`ResourcePackRequest.required(true)` / `setResourcePack(..., force=true)`) and status events; the server-wide pack is `server.properties`-side (API exposes getters only); `pack.mcmeta` format 97.1 vs a 26.3 client is UNVERIFIED.
+
+### Not read (P8)
+The PNG/JSON contents; `MiningService` beyond the grepped lines; `MiningPackTest`, `BowModelsTest`, `SlingshotModelTest`; the client jar (READ-M2 is the repo's own claim); Paper server internals for `server.properties` pack handling; `ResourcePackCallback`; whether any shipped loot table or recipe yields the short bows/slingshot.
+
+---
+
+## P9. A FRESH SERVER FOLDER
+
+### What the plugin needs
+| need | value | source |
+|---|---|---|
+| Java | 25 | `pom.xml` line 28 `maven.compiler.release 25` (READ); dev-server.sh line 60 message (READ) |
+| Paper | 26.3 build 273 (built against); descriptor min `api-version: '26.1'` | `pom.xml` 46; dev-server.sh 31; paper-plugin.yml (READ). Load on other builds: UNVERIFIED |
+| PacketEvents plugin | 2.14.0, separate jar in `plugins/`, `required: true`, `load: BEFORE`, `join-classpath: true` | paper-plugin.yml `dependencies.server.packetevents`; pom 47; dev-server.sh 32, 72–76 (READ) |
+| EULA | `eula.txt` = `eula=true` | dev-server.sh 78–85 (READ) |
+| Heap | `-Xms2G -Xmx2G` used in dev | dev-server.sh 158 (READ); minimum need UNVERIFIED |
+
+### What it creates itself (READ, `RpgPlugin#onEnable`)
+- `plugins/Rpg/content/**.yml` — `saveDefaultContent()` (1312–1337): every `content/*.yml` in the jar via `saveResource(path, false)`, **never overwrites** (javadoc 1308–1310). So a later jar's content changes do not reach an existing folder.
+- `plugins/Rpg/config.yml` — `saveDefaultConfig()` line 681; never rewritten (comment 959).
+- Store folders passed as paths: `accessories/` (732), `builds/` (739), `players/` (839), `vaults/` (927), `discoveries/` (935), `arenas/` (1012). Whether created eagerly or on first write: UNVERIFIED.
+- Fight worlds: `Bukkit.createWorld` under `<level>/dimensions/<NAMESPACE>/fight_*` with a `.rpg-fight-world` marker file (`FightWorlds` 60–63, 80–87, 151–157); only via `/rpg fight` (op + marker). `namespaceDir()` throws if the main world folder is not under `dimensions/` (84–86).
+- Waypoint markers swept at enable (`WaypointMarkers` javadoc); pylons, rifts, parties, mining patches are in memory and lost on restart (READ: WaypointMarkers 40–45, PartyBook 21–22, RpgPlugin comment 956–957).
+
+### Places that assume the dev world / dev machine
+| assumption | where (READ) |
+|---|---|
+| `-Drpg.dev=true` on the JVM marks a dev server; set only by dev-server.sh | RpgPlugin 313; dev-server.sh 156–158 |
+| Off a dev server, `dev_item: true` accessories are not registered (6 ship: brawlers_gauntlet, fletchers_quiver, keen_charm, mending_charm, sages_scroll, ward_charm) | `AccessoryLoader` 209–215; content grep |
+| Off a dev server, `dev_` enchants and `dev_` loot sources do not load | `EnchantLoader` 35; `LootLoader` 116, 130 |
+| "Dev world" = `Bukkit.getWorlds().getFirst()` | SelfTestService 191, 300; FightFixtures fallbacks 518, 544, 612, 619; FightWorlds 81 |
+| Selftest pad at spawn x+200, spawn z, Y 200, 50×29 | `SelfTestPadShape` 18–27 |
+| Pack server on 127.0.0.1 | `MiningPack` 120, 144 |
+| Test fixtures in shipped content: `solar_grenade.yml` applies `rooted` marked "rooted_TEMP: a boot-test fixture" (38–45); `void_slash.yml` "soaked_TEMP" (41–46); `*_TEMP` stat items minted by dev commands | content files (READ) |
+| `run/` paths appear only in comments and scripts (no Java string literal `"run/"` found) | grep (READ) |
+| No hard-coded world name or fixed block coordinate found other than the pad offsets | grep for `getWorld("`, `new Location(` (READ; FightFixtures 346 is arena-relative) |
+
+### scripts/dev-server.sh steps a host does by hand (READ, line numbers)
+1. Java 25 on PATH (59–61).
+2. Paper build 26.3.build.273 saved as `paper.jar` (63–67).
+3. PacketEvents 2.14.0 Paper build in `plugins/` (72–76).
+4. `eula.txt` with `eula=true` (78–85).
+5. Build: `./mvnw -q clean package -Dbuild.commit=<sha>[-dirty]` (116–119); without the property the jar logs `Build: unknown` (RpgPlugin `buildCommit` javadoc).
+6. Jar identity check `./scripts/check-jar.sh --print-jar` (129).
+7. Remove old `plugins/rpg-*.jar`, copy the new jar (132–133).
+8. Optional `--refresh-content`: `rm -rf plugins/Rpg/content` so content re-copies (146–149) — the only way content updates reach an existing folder.
+9. `java -Xms2G -Xmx2G -Drpg.dev=true -jar paper.jar --nogui` from the server dir (155–158). A host dropping `-Drpg.dev=true` changes the behaviour listed above (INFERRED from the gates).
+Other scripts (`check-crlf.sh`, `check-absorbed.sh`, `check-tests.sh`, `reread-jar-facts.sh`, `JarFacts.java`, `RecipeClash.java`): repo/dev tooling, not read beyond names; `check-jar.sh` header read (lines 1–17).
+
+### Top 3 findings (P9)
+1. **READ**: content is copied once and never overwritten (`saveResource(..., false)`); a host updating the jar keeps old content unless `plugins/Rpg/content` is cleared by hand (dev-server.sh's `--refresh-content` is the only automation).
+2. **READ**: the dev flag decides more than tooling — without `-Drpg.dev=true` six `dev_item` accessories, `dev_` enchants and `dev_` loot sources do not load; with it, dev-only content and tools are live for ops.
+3. **READ**: parties, pylons, rifts and mining patches are in memory and lost on every restart; player/vault/build/accessory/discovery data persists under `plugins/Rpg/`.
+
+### Not read (P9)
+`storage/` module (File impl, async contract) and whether store folders are created eagerly; `FightWorlds` sweep logic beyond 60–160; Paper behaviour with a non-`dimensions/` world layout; `.gitattributes`; `check-jar.sh` body; `docs/PLAYTEST.md` beyond the three pack lines; memory files (not used by instruction).
+
+---
+
+## P10. THE EVERY-TICK WORK
+
+**Mechanism (READ):** repeating work is either `RepeatingTask.start(target, period, …)` (P/scheduler/RepeatingTask.java), which
+re-arms itself through `target.scheduleTick` each period, or a self-re-scheduling `onGlobalLater`/`onEntityLater`/`schedule(…, 1, …)` chain.
+- `EntityTaskTarget.isActive()` = `entity.isValid() && !entity.isDead()` (P/adapter/EntityTaskTarget.java:38-39). So per-entity
+  loops stop on death, quit or removal.
+- grep found **no** `ServerTickStartEvent`/`ServerTickEndEvent`, `runTaskTimer`, `runAtFixedRate` or `scheduleAtFixedRate` in
+  `paper/src/main`. The direct Paper scheduler calls exist only inside `PaperScheduler`.
+
+| Loop (name) | Period (ticks) | Scales with | Registration site (READ) |
+|---|---|---|---|
+| health-reconcile | 5 (`RECONCILE_PERIOD_TICKS`, PlayerHealthSystem:52) | **online players** (restarted at join and respawn). Each pass reads gear, accessories, fragments, level, armor set, and drives tome, blink, one-of-us and armor-strike reconciles | P/health/PlayerHealthSystem.java startReconcileLoop:354; from onJoin:309, onRespawn:341 |
+| nameplates (per viewer) | 4 (MobNameplateManager:58) | **online players × living entities within 64 blocks** (`getNearbyEntities(64,64,64)` plus `hasLineOfSight` per registered mob) | P/health/MobNameplateManager.java onViewerJoin:397; RpgListeners:1075, 3253 |
+| stats-bar | 10 (StatsBarSystem:55) | **online players** (also runs the Nexus heal and mirror beat, RpgPlugin:843ff) | P/hud/StatsBarSystem.java start:125 |
+| health-regen | 20 (HealthRegenSystem:65) | **online players** | P/health/HealthRegenSystem.java start:113 |
+| sidebar | 20 (SidebarService:74), global, then one `onEntity` per player | **online players** (`Bukkit.getOnlinePlayers()`, SidebarService.tick:133) | RpgPlugin.java onEnable:1059-1067 |
+| summon backstop | 20 (SummonBackstop:14), global | **live summons** (`store().all()`, one `onEntity` each, SummonService:246-252) | RpgPlugin.java:1050-1056 |
+| party tick | **1**, global | parties in the book (`book.tick()`; body not read) | RpgPlugin.java:1086-1091 |
+| waypoint tick | **1**, global | pylons and Rifts (`book.tick()`, body not read) plus **players channelling** (WaypointService.tick:192-213) | RpgPlugin.java:1095-1100 |
+| knell-beam | 1, for the mob's life | **live Knell mobs** (beam authored: content/mobs/knell.yml) | P/health/MobBeamer.java onAppear:160 (from EntityAddToWorldEvent, RpgListeners:1137-1144) |
+| phalanx-shot | 1, for the mob's life | **live Phalanx mobs** (phalanx.yml `shot:`) | P/health/MobShooter.java onAppear:263 |
+| phage-fuse | 1, until the step returns false | **live Phage creepers** (phage.yml `blast:`) | P/health/PhageFuser.java onAppear:171 |
+| skreel-pounce | 1 | **Skreel rider/mount pairs** while active (skreel.yml) | P/health/MobPouncer.java start:222 |
+| knell-teleport | `t.delayTicks()`, **once** (returns false) | Knell beam hits | P/health/MobTeleporter.java onBeamHit:97 |
+| scorch / wither DoT | `Scorch.PERIOD_TICKS` = 20 / `Wither.PERIOD_TICKS` = 40 (core) | **entities currently burning / withering** | P/adapter/DotStatus.java:286 (instances AdapterContext:106,111) |
+| immobilize, soaked | 1, for the status's duration | **entities with that status** | P/adapter/ImmobilizeStatus.java:99, SoakedStatus.java:82 |
+| tome-pulse | content `intervalTicks` | **players wearing a healing-pulse tome** | P/accessory/TomePulses.java start:177 |
+| blink check | 5 (`Blinks.CHECK_PERIOD_TICKS`, core) | **players wearing a blink tome** | P/accessory/BlinkTomes.java startClock:197 |
+| fight-fixture | 1, region | **running fights** (ring, copies, revive) | P/fight/FightInstance.java:139 |
+| summon-ride | 1 | **summons being ridden** | P/summon/SummonRides.java loop:125 |
+| summon-leap | 1, for the flight | **summons mid-leap** | P/summon/SummonLeaps.java:59 |
+| anvil / grindstone arming | 10 | **open anvil / grindstone menus** | P/menu/AnvilMenu.java:407, GrindstoneMenu.java:205 |
+| projectile flight | 1, per step | **live engine projectiles** (incl. fused) | core ProjectileFlight.java:365, 606-619 (through PaperCombatWorld.schedule) |
+| ray / sweep / cone / ring passes | 1, per pass | **casts in progress** | core CastExecutor.java:401,444,596,1553,1616 |
+| area effects, ember tracking | `tickInterval` / 1 | **live area effects / embers** | core EffectApplier.java:278,362,462 |
+| orb flight, orb beat | per step / `beatTicks` | **live orbs** | core CastExecutor.java:1084-1147 |
+| safe-landing | 1, until landed | **entities mid-leap** | P/adapter/SafeLandings.java arm:67, step:85 |
+| plume draw | 1, while drawing | **players drawing a charge weapon** | P/weapon/PlumeDraw.java:282,339,358 |
+| mining regrowth | delay to regrowAt (one-shot, re-arms if early) | **regrowing ore slots per player** | P/mining/MiningService.java scheduleRegrowth:509 |
+
+### Findings that most affect a friends playtest
+1. **P10-1 (READ): four per-player loops run for every online player all session.**
+   - health-reconcile (5 ticks), nameplates (4 ticks), stats-bar (10 ticks) and health-regen (20 ticks), plus the sidebar's
+     per-player refresh (20 ticks).
+   - These are the only loops that grow with player count alone.
+   - The nameplate loop is the only one whose work also grows with **nearby entities** (64-block cube scan per viewer).
+2. **P10-2 (READ): each live dragon mob (Knell, Phalanx, Phage, Skreel pair) runs a 1-tick loop for its whole life.**
+   - Each live burning or withering entity adds a DoT loop. Immobilized or soaked entities add 1-tick loops.
+   - How many of these mobs spawn naturally at once was **not read**.
+3. **P10-3 (READ): the party and waypoint ticks run every tick globally, even with nobody online.** Both are guarded only by
+   `isEnabled()`. Every engine projectile, ray pass and orb is its own 1-tick chain, so combat-heavy moments scale with
+   **shots in flight**.
+
+### Not read
+- `PartyBook.tick`, `WaypointBook.tick` and `SummonService.backstopTick`/`judge` bodies.
+- MobPouncer's stop condition.
+- The TomePulses interval values in content.
+- `ArmorStrikeDriver`, `OneOfUs` and `StrengthService` internals (they may hold their own clocks).
+- PacketEvents listeners (not timers).
+- MobGrower, MobShielder and MobSplitter (no loop found by grep, not opened).
+- Mob spawning frequency.
+- The `menu/` one-shot `onEntityLater` calls (judged one-shot from their `this::refresh*` targets).
+- The selftest package (excluded from the grep).
