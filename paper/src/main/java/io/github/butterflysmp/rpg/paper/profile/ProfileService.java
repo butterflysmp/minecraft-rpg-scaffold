@@ -40,6 +40,9 @@ public final class ProfileService {
     private final Map<UUID, CompletableFuture<PlayerProfile>> profiles = new ConcurrentHashMap<>();
     /** H1: see {@link #bindLiveFields}. Volatile: bound once in onEnable, read on every save. */
     private volatile Function<UUID, UnaryOperator<PlayerProfile>> liveFields = id -> UnaryOperator.identity();
+    /** S1: see {@link #bindFlushPulls}. Volatile, bound once in onEnable; nothing is pulled until bound. */
+    private volatile Consumer<UUID> pullSouls = id -> { };
+    private volatile Consumer<UUID> pullQuiver = id -> { };
 
     public ProfileService(PlayerRepository repository, Logger log, LongSupplier clock) {
         this.repository = repository;
@@ -79,6 +82,71 @@ public final class ProfileService {
                     log.log(Level.SEVERE, "Failed to save profile for " + playerId, error);
                     return null;
                 });
+    }
+
+    /**
+     * S1 (the seat's brief, 2026-12-11; Ben: "Yes regular auto save is good."): PERSIST ONE ONLINE PLAYER'S PROFILE AND
+     * KEEP HIS CACHE ENTRY. The timed save's write ({@code ProfileAutosave}); nothing else calls it.
+     *
+     * <p><b>What it writes is what his quit would write.</b> First his live souls and his quiver are pulled into the
+     * cache by the calls his quit makes ({@link #bindFlushPulls}: {@code SoulsService.pull}, {@code PlayerQuivers.pull},
+     * which store as {@code onQuit} does but forget nothing). Then the cached profile with his live fields applied
+     * ({@link #bindLiveFields}: his health and mana, read at this moment) and stamped last-seen, as {@link #onQuit}
+     * stamps it. That profile goes back into the cache, so he plays on from what was written, and to the repository.
+     *
+     * <p><b>S4, a failed write:</b> logged once, at WARNING, with his name, his id and the cause; the answer is false
+     * and his cache entry is kept. Nothing is retried here: the next timer run writes again.
+     *
+     * <h2>S5, THE THREADS (READ in this repo, 2026-12-11)</h2>
+     * <ul>
+     *   <li><b>The cache</b> is a {@code ConcurrentHashMap} of futures (the {@code profiles} field), but every writer
+     *       of one player's entry reads it and then puts it, without a lock ({@link #update}, {@link #setSouls},
+     *       {@link #setQuiver}, {@link #addLifetimeXp}, and this). Two writers of one player on two threads could lose
+     *       one write. Today every writer is on the server thread: commands, events, his quit.</li>
+     *   <li><b>The live fields</b> ({@code HealthArrivals.liveFields}) read his health store and resource pool on the
+     *       calling thread, "the value is read NOW". <b>The pulls</b> read the souls pool and the quiver map on the
+     *       calling thread, and {@code PlayerQuivers} states that every caller is on the player's own thread.</li>
+     *   <li><b>The disk write</b> runs on the repository's executor ({@code FilePlayerRepository.save},
+     *       {@code CompletableFuture.runAsync(..., io)}), so this call does not wait for the disk.</li>
+     * </ul>
+     * <b>The contract: call it on the thread that owns this player, never from an async task or a packet thread.</b>
+     * His entity scheduler is that thread. On Paper it is the server thread (READ, the pinned server:
+     * {@code MinecraftServer.tickChildren} runs {@code EntityScheduler.executeTick}, offset 81), the same thread as
+     * every other writer above, so the flush is safe from it.
+     *
+     * @return true once written; false if his profile is not loaded, could not be read, is not tracked, or the write
+     *         failed (logged)
+     */
+    public CompletableFuture<Boolean> flush(UUID playerId, String name) {
+        CompletableFuture<PlayerProfile> loading = profiles.get(playerId);
+        if (loading == null || !loading.isDone() || loading.isCompletedExceptionally()) {
+            return CompletableFuture.completedFuture(false);
+        }
+        pullSouls.accept(playerId);    // his live souls into the cache, as his quit's SoulsService.onQuit does
+        pullQuiver.accept(playerId);   // his quiver into the cache, settled in full, as his quit's PlayerQuivers.onQuit does
+        PlayerProfile current = profiles.get(playerId).getNow(null);   // re-read: the pulls replaced the entry
+        if (current == null) return CompletableFuture.completedFuture(false);
+
+        PlayerProfile written = live(playerId).apply(current).withLastSeen(clock.getAsLong());
+        profiles.put(playerId, CompletableFuture.completedFuture(written));   // KEPT: he plays on
+        return repository.save(written).handle((ok, error) -> {
+            if (error == null) return true;
+            Throwable cause = error instanceof java.util.concurrent.CompletionException && error.getCause() != null
+                    ? error.getCause() : error;
+            log.log(Level.WARNING, "Failed to flush the profile of " + name + " (" + playerId
+                    + "); kept in memory, and the next timed save writes it again", cause);
+            return false;
+        });
+    }
+
+    /**
+     * S1: what {@link #flush} pulls into the cache before it writes: his live souls ({@code SoulsService.pull}) and his
+     * quiver ({@code PlayerQuivers.pull}). Bound once by {@code RpgPlugin}, beside {@link #bindLiveFields}; a pull
+     * left unbound pulls nothing, so the binding is held by a wiring test.
+     */
+    public void bindFlushPulls(Consumer<UUID> souls, Consumer<UUID> quiver) {
+        this.pullSouls = souls;
+        this.pullQuiver = quiver;
     }
 
     /**
@@ -249,8 +317,10 @@ public final class ProfileService {
      * problem rather than a one-player one.
      *
      * <p>The cache is persisted by {@link #onQuit} and {@link #saveAllAndClear}, exactly as
-     * {@code lastSeenEpochMillis} always has been. <b>The accepted cost, said out loud: a server
-     * that dies without running either loses whatever has been earned since the last level-up.</b>
+     * {@code lastSeenEpochMillis} always has been, and since 2026-12-11 by {@link #flush}, the timed
+     * save every 1200 ticks. <b>The accepted cost, said out loud: a server that dies without running
+     * any of those loses whatever has been earned since the last level-up.</b> With the timer, that is
+     * at most his last 1200 ticks, unless a selftest run held the timer off.
      *
      * <p><b>THE BOUND IS ONE RUNG OF THE CURVE, AND NEAR THE CAP THAT IS NOT SMALL.</b> An earlier
      * draft of this sentence said <i>"bounded by one level, never by a whole session"</i>, and the
@@ -503,7 +573,8 @@ public final class ProfileService {
      * Put his CURRENT SOULS into the cached profile (the seat's S5, 2026-11-28). <b>CACHE ONLY, NO DISK WRITE</b>, by
      * {@link #addLifetimeXp}'s discipline and for its reason: a gain comes once per kill, and a file write per kill per
      * player is the forty-player shape this project refuses. The cache reaches the disk with the next save of this
-     * profile: {@link #onQuit}, {@link #saveAllAndClear}, or any write-through setter (a cell pick, a level-up).
+     * profile: {@link #onQuit}, {@link #saveAllAndClear}, any write-through setter (a cell pick, a level-up), or, since
+     * 2026-12-11, {@link #flush}, the timed save every 1200 ticks.
      * <b>The accepted cost: a server that dies without running any of those loses the souls changed since the last save
      * of his profile.</b>
      *

@@ -858,6 +858,10 @@ public final class RpgPlugin extends JavaPlugin {
                 stats, profiles, getLogger()::info, Bukkit::getCurrentTick, resources);   // M5: his mana in the same restore
         this.healthSystem.bindArrivals(healthArrivals);
         profiles.bindLiveFields(healthArrivals::liveFields);
+        // THE TIMED SAVE'S PULLS (the seat's S1, 2026-12-11): his live souls and his quiver into the cache before a flush
+        // writes, by the calls his quit makes, forgetting nothing. The souls service is read at each flush (it is bound
+        // into the health system above).
+        profiles.bindFlushPulls(id -> healthSystem.souls().ifPresent(s -> s.pull(id)), id -> adapters.quivers().pull(id));
         // HIS QUIVER (the seat's Q5, 2026-12-07): seeded from his profile's count, and put back into it at a quit or a stop.
         adapters.quivers().bind(io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers.Profiles.over(profiles));
         // RADIANT PULSE (the Healing Tome's, an enchant since 2026-12-01): one clock per wearer, started and stopped by the
@@ -1116,6 +1120,10 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
         listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
+        // THE TIMED SAVE (the seat's S2 to S6, 2026-12-11): one timer per player on his own entity scheduler, started at
+        // join and ended at quit; idle while a selftest run is in progress.
+        listeners.bindAutosave(new io.github.butterflysmp.rpg.paper.profile.ProfileAutosave(
+                profiles::flush, selfTest::running, getLogger(), scheduler));
         selfTest.bindVoidHits(voidHits);
         // GATE-parties: PROBE_SIDEBAR reads his last-sent lines; the run's restore leaves a party a row left him in, by the
         // book's own leave (its listener refreshes his sidebar and says any promotion as any leave would).
