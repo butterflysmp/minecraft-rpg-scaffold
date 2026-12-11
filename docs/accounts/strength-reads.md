@@ -166,3 +166,138 @@ would leave `1.550000005960464` (`theStrengthIsAuthoredForTheOrderRead`).
 `applyKnockback` unchanged) adds direction × strength to the velocity and nothing else. **Fracture throws a resistant mob
 as far as any other**, less only the part of vanilla's base push that the resistance takes. EXECUTED at resistance 0.5
 (`ourPushIgnoresKnockbackResistance`): vanilla's Knockback V `1.350000001490116`, Fracture `2.500000002980232`.
+
+## K4: A NoAI MOB DOES NOT MOVE UNDER A VELOCITY, AND THE THROW'S TRAVEL (READ, 2026-12-09)
+
+All READ by javap on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9898`) unless marked.
+
+- **NoAI stops the move, not the velocity.** `LivingEntity.aiStep` calls `travel` only when `canSimulateMovement()` and
+  `isEffectiveAi()` are both true, and `Mob.isEffectiveAi` returns false when the mob is NoAI. Every `Entity.move` call
+  in `LivingEntity` (7) lies inside a `travel*` method; `Mob` and the zombie's class chain contain none. **So a NoAI
+  zombie keeps a velocity we set and never travels by it.** GATE-strength's thrown bodies (j2, j3a, j4) therefore keep
+  their AI, with `attack_damage` 0 and `movement_speed` 0 (the pad rule).
+- **The zombie's knockback resistance is 0:** `Attributes` registers `knockback_resistance` with default `0.0`; the
+  zombie's `createAttributes` chain (`Zombie` → `Monster.createMonsterAttributes` → `Mob.createMobAttributes` →
+  `LivingEntity.createLivingAttributes`) sets no value for it; `Zombie.handleAttributes` adds a random bonus, called from
+  two places only: `finalizeSpawn`, which an NBT summon skips (`SummonCommand`, offsets 121 to 166: `finalizeSpawn` is
+  called only when the NBT argument is absent), and `lambda$new$1`, which passes `EntitySpawnReason.CONVERSION` (a
+  zombie made by converting another mob; the pad has no water to drown one).
+- **The travel.** `travelInAir`: the level velocity is multiplied by `blockFriction × 0.91` on a tick that began on the
+  ground and `0.91` in the air, the vertical by `(v − gravity) × 0.98`, after the move. Block friction defaults to
+  `0.6f` (`BlockBehaviour$Properties.<init>`, offset 35; stone sets none); `gravity` defaults to `0.08`; the
+  `friction_modifier` and `air_drag_modifier` default to `1.0`, which leaves those constants as they are.
+- **Collision is swept:** `Entity.collide` builds its collider list over `getBoundingBox().expandTowards(move)`.
+- **NOT READ: where the DRIVEN attack's push lands against the body's first move.** The selftest's `attack` runs inside
+  his `EntityScheduler.executeTick`; `MinecraftServer` snapshots every scheduler (`getAllSchedulers`) and runs them in
+  turn, so our push (`runDelayed(..., 1)` on the zombie's scheduler) runs in this tick's pass or the next, depending on
+  whether the zombie's scheduler was in the snapshot and after his. `GateStrengthNumbersTest.throwModel` carries both
+  orders: SG2's Δx at 22 ticks **13.459** (ours first) or **18.780** (one move on vanilla's push first); SG3 (a)'s
+  **1.994**. The gate binds only "SG2's farther", which holds under both.
+
+## T1: THE LIFT'S FALL, AND WHY 5 TICKS MISSES THE MARGIN (READ, 2026-12-09; A STOP)
+
+READ by javap on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9898`), and where marked CLIENT, on Ben's
+`.minecraft/versions/26.3/26.3.jar`. EXECUTED where marked.
+
+- **The server ignores his movement until he acknowledges the teleport.** `ServerGamePacketListenerImpl.internalTeleport`
+  sets `awaitingPositionFromClient` (offset 165) and sends `ClientboundPlayerPositionPacket`. `handleMovePlayer` calls
+  `updateAwaitingTeleport` (offset 155), which returns true while `awaitingPositionFromClient` is set; then only the
+  packet's rotation is taken (`absSnapRotationTo`, 173) and its position, `onGround` and fall are dropped.
+  `handleAcceptTeleportPacket` clears it (154) and calls `handlePlayerPositionChange` with the acknowledgement's own
+  position and `onGround` **false** (offsets 157 to 180). That position is where the server already put him, so the
+  move is zero and the fall is unchanged: **after the acknowledgement he reads `onGround=false`, `fall=0.000`.**
+- **The fall grows only from a move down.** `handlePlayerPositionChange` calls `ServerPlayer.doCheckFallDamage` with the
+  move (2193); `Entity.checkFallDamage` subtracts a negative `dy` from `fallDistance` (offsets 7 to 22). **So `fall` is
+  above 0 from the first position packet after the acknowledgement that moved him down, and not before.**
+- **The lift keeps his client's own vertical speed.** `TeleportCommand.getRelatives` adds `Relative.direction(xRel,
+  yRel, zRel)` (offset 18): `~ ~2 ~` makes `DELTA_X`, `DELTA_Y` and `DELTA_Z` relative. `Entity.teleportTo(..., cause)`
+  builds the `TeleportTransition` with `Vec3.ZERO` as its movement (offset 18), and the listener's
+  `teleport(PositionMoveRotation, Set, cause)` passes that and the same relatives on when the event leaves the
+  destination alone (offsets 186 to 196, 252 to 255). CLIENT: `ClientPacketListener.handleMovePlayer` applies it by
+  `PositionMoveRotation.calculateAbsolute(of(player), change, relatives)`, whose delta is the current delta plus the
+  packet's for a relative axis (`calculateDelta`, offsets 0 to 19); CLIENT `Entity.getKnownMovement` is
+  `getDeltaMovement` for a player not carrying a rider. **So his vertical speed after the lift is what it was before
+  it, plus 0.**
+- **A grounded client carries −0.0784.** CLIENT: `Entity.move` calls `restituteMovementAfterCollisions` on a vertical
+  collision; with the collision below and `−vy ≤ getEffectiveGravity()` it sets `vy` to `0` (offsets 102 to 140);
+  `travelInAir` then sets `vy` to `(vy − gravity) × 0.98f` (the server jar's `travelInAir`, offsets 122 to 128 and 225).
+  EXECUTED: `(0 − 0.08) × 0.9800000190734863 = −0.0784000015258789`.
+- **The fall, EXECUTED** (`T1Fall`, scratch, gravity `0.08`, drag `(double) 0.98f`; each tick moves by the speed it
+  starts with, then applies gravity and drag; he lands when the next move would cover the rest of the 2 blocks):
+
+  | start speed | fall-tick 1 | 2 | 3 | 4 | 5 | 6 | lands on |
+  |---|---|---|---|---|---|---|---|
+  | −0.0784 (grounded, READ) | 0.078 | 0.234 | 0.464 | 0.768 | 1.145 | 1.593 | **tick 7** |
+  | 0 (for comparison) | 0.000 | 0.078 | 0.234 | 0.464 | 0.768 | 1.145 | tick 8 |
+
+- **In server ticks from the lift (tick 0), with no lag:** the acknowledgement and his first fall-tick's packet can both
+  be handled before tick 1, so **the earliest tick at which `fall > 0` and `onGround=false` can read is 1**; his
+  landing packet comes six client ticks later, so **the earliest tick at which he reads landed is 7**. NOT READ: his
+  client's lag; each tick of it moves both figures one tick later.
+- **THE MARGIN.** An attack at tick 5 is 4 ticks after the earliest falling tick and **2 ticks before the landing**,
+  under the 3 the seat's T1 asks for. **STOPPED, not built:** the lifts in SG2, SG3 (b) and SG3 (c) still wait 2 ticks.
+  With one tick of lag the figures are 3 and 3. The seat rules the number.
+
+## U2: THE 3-BLOCK LIFT, EXECUTED, AND A STOP: HIS HEAD ENTERS A CELL NOTHING READS (2026-12-09)
+
+The seat's amendment 3 ruled a lift of 3 blocks and a wait of 5. EXECUTED (`U2Lift`, scratch), with T1's READ: a carried
+speed of −0.0784, gravity `0.08` and drag `(double) 0.98f`.
+
+- **The landing:** a 3-block fall lands on **fall-tick 9**, which is not below 8.
+- **The margins for an attack at tick 5:**
+  - with no lag: 4 after the earliest falling tick (1) and 4 before the landing;
+  - with one tick of client lag: 3 and 5.
+- **The fall's price:** `floor((3.0 + 1.0E-6 − 3.0) × 1.0 × 1.0) = 0`, with the attributes READ in the gate. Each of the
+  three falls is 0 and the sum is 0.
+
+**THE STOP: the lift puts him partly above the air the pad builds.**
+- READ, `SelfTestPadShape`: the pad builds AIR from dy 1 to dy `RIM_HEIGHT` 4 above its floor. `kindAt` returns null
+  above dy 4, so the cell at dy 5 is not a pad cell. `SelfTestPreflight` reads only dy 0 and 1 from his feet.
+- He stands at dy 1. Lifted 3, his feet are at dy 4.0, his eyes at dy 5.62 (eye height 1.62) and the top of his body
+  at dy 5.8. **His eyes and head are in the dy 5 cell, which no step builds, clears or reads.**
+- If the world holds a block there, the lift puts his head in it. That would be a SAFETY term (being inside a block)
+  that nothing prices. NOT READ: what the dev world holds at the pad's y 205.
+- U2 is not built. The lifts stay at 2 and the waits at 2.
+
+**Figures for the seat's ruling** (EXECUTED; dy from the pad's floor, his feet start at dy 1):
+
+| lift | lands on fall-tick | margins at tick 5, no lag | with 1 tick of lag | eyes at dy | top at dy |
+|---|---|---|---|---|---|
+| 2.0 | 7 | 4 / 2 | 3 / 3 | 4.62 | 4.80 |
+| 2.2 | 8 | 4 / 3 | 3 / 4 | 4.82 | 5.00 |
+| 2.38 | 8 | 4 / 3 | 3 / 4 | 5.00 | 5.18 |
+| 3.0 | 9 | 4 / 4 | 3 / 5 | 5.62 | 5.80 |
+
+## A4: THE 2.15 LIFT, RULED (THE SEAT'S AMENDMENT 4, 2026-12-09), EXECUTED, AND HIS BOX READ
+
+**Ruled:** the lift is 2.15 blocks and the wait to the witness and attack is 5 ticks, in SG2, SG3 (b) and SG3 (c). The
+U2 STOP above stands as recorded; the seat named the error as its own (the lift was ruled without the pad's height).
+
+**READ, his box** (javap on `run/versions/26.3/paper-26.3.jar`, manifest `26.3-273-f9a9898`): `Avatar.<clinit>` sets
+`STANDING_DIMENSIONS = EntityDimensions.scalable(0.6f, 1.8f).withEyeHeight(1.62f)` (offsets 21 to 48). `scalable`
+multiplies it by the `scale` attribute, which `Attributes` registers as `RangedAttribute("attribute.name.scale", 1.0,
+0.0625, 16.0)` (offsets 827 to 841). Our code writes `SCALE` only on mobs and summons (`MobBodyApplier`), never on him.
+**INFERRED, not read on Ben:** that his own `scale` is the default; no step of the gate sets or reads it. U2's 1.62 and
+1.8, used without a source there, are these.
+
+**EXECUTED** (`Lift215`, scratch; then held in the repo by
+`GateStrengthNumbersTest.theLiftsClock_landsOnFallTickEight_andTheAttackIsMidFall_onTheFilesLiftAndWait`, on the file's
+own lift and wait), with T1's READ: a carried speed of `(0 − 0.08) × (double) 0.98f = −0.0784000015258789`, gravity
+`0.08`, drag `(double) 0.98f`:
+
+| fall-tick | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| fallen | 0.0784 | 0.2336 | 0.4642 | 0.7685 | 1.1451 | 1.5926 | 2.1096 | 2.6946 |
+
+- **The landing:** 2.1096 < 2.15 after 7, so the 8th move covers the rest: **fall-tick 8**, as the seat computed.
+- **The margins for an attack at tick 5:** with no lag, **4** after the earliest falling tick (1) and **3** before the
+  landing (8); with one tick of client lag, **3** and **4**.
+- **His height at the lift** (dy from the pad's floor; his feet start at dy 1): feet **3.15**; eyes
+  `1 + 2.15 + (double) 1.62f` = **4.770000004768372**; the top of his box `1 + 2.15 + (double) 1.8f` =
+  **4.9499999523162845**, below the top face of the pad's highest air cell, dy `RIM_HEIGHT + 1` = 5.0. Held by
+  `GateStrengthCommandTest.everyLift_keepsHisWholeBoxInsideThePadsAir`.
+- **SAFETY:** `floor((2.15 + 1.0E-6 − 3.0) × 1.0 × 1.0) = −1` for each of the three falls, so each prices **0** and the
+  sum is **0.000** (`GateStrengthNumbersTest.safety_theThreeFalls_eachPricedByTheFallFunction_sumZero`, parsing each lift
+  from the file).
+- **For comparison, from the same run:** a 2.3 lift also lands on fall-tick 8, and its box top, 5.099999952316284, is
+  above 5.0 (the V2 mutation's figure).

@@ -287,3 +287,7 @@ gates:
 # the hit that empties the wolf (SE5). One player online. Typed alone: /rpg selftest summon-enchants. No ask. Its document is
 # docs/gates/GATE-summon-enchants.md.
   - summon-enchants
+# strength (2026-12-08, str/a-strength to str/d-gate): Strength, the jump attack and the Bone Club's Fracture: the regen from
+# the stamp (SG1), the driven cast on a falling hit (SG2), its controls (SG3), driven; then his own hands (SG4). One player
+# online. Typed alone: /rpg selftest strength. ONE ask, in SG4. Its document is docs/gates/GATE-strength.md.
+  - strength
