@@ -54,8 +54,17 @@ class SummonLeapWiringTest {
         int task = at(l, "RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, \"summon-leap\",");
         int held = at(l, "Vec3 held = SummonLeap.heldVelocity(yaw, speed, body.getVelocity().getY());");
         at(l, "body.setVelocity(new Vector(held.x(), held.y(), held.z()));");
-        at(l, "Optional<SummonLeap.End> end = SummonLeap.end(n[0], ticks, body.isOnGround());");
-        at(l, "if (!ctx.summons().owns(id)) return false;   // removed: no longer ours");
+        // F3 (the seat's ruling 4, 2026-12-08): the end rule is core's Flight, one per launch, asked each run
+        int flight = at(l, "SummonLeap.Flight flight = new SummonLeap.Flight(ticks);   // F3: the rule is core's; this holds its state");
+        int removed = at(l, "if (!ctx.summons().owns(id)) return false;   // removed: no longer ours");
+        int asked = at(l, "Optional<SummonLeap.End> end = flight.run(body.isOnGround());   // F1: landed only after it left the ground");
+        assertTrue(line < flight && flight < task && task < removed && removed < asked && asked < held,
+                "the flight is made at the launch; each run asks REMOVED first, then core, then holds");
+        for (String s : l) {
+            if (s.startsWith("*") || s.startsWith("/*") || s.startsWith("//")) continue;
+            assertFalse(s.contains("n[0]") || s.contains("isOnGround() &&") || s.contains("&& body.isOnGround()"),
+                    "F3: no run counter and no ground rule of paper's own: " + s);
+        }
         at(l, "SummonLeap.End[] ended = {SummonLeap.End.REMOVED};");
         int landed = at(l, "ctx.summons().landed(id);");
         at(l, "ctx.log().info(SummonTrace.leapEnd(summon, at, travelled, ended[0], org.bukkit.Bukkit.getCurrentTick()));");

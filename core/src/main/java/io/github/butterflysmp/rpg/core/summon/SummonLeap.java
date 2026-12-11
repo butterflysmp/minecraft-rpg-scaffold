@@ -32,7 +32,7 @@ public final class SummonLeap {
     /** TICKS: the most a flight's length is searched for. CC'S CALL: far above any authored arc (0.5 lands at 14). */
     public static final int MAX_FLIGHT_TICKS = 60;
 
-    /** How a flight ends (L3): it came down on a tick after its launch; its ticks ran out; the body went. */
+    /** How a flight ends (L3, as ruled 2026-12-08: {@link Flight}): it came down after leaving the ground; its ticks ran out; the body went. */
     public enum End {
         LANDED, TIME, REMOVED;
 
@@ -95,14 +95,63 @@ public final class SummonLeap {
     }
 
     /**
-     * L3: does the flight end on its {@code n}th tick after the launch (n = 1 is the first tick after it)? LANDED when the
-     * body is on the ground (never on the launch tick itself, which is n = 0); else TIME once {@code n >= ticks}. A body
-     * that went is REMOVED, judged by paper's loop before this.
+     * L3 AS RULED 2026-12-08 (the seat's ruling 4 on the boot of {@code 50fa5119}, fork F1 of the reads account's I5):
+     * THE FLIGHT ENDS LANDED ONLY AFTER IT HAS LEFT THE GROUND. One per launch; paper calls {@link #run} once per run of
+     * the flight's every-tick task, with what the body reads NOW.
+     *
+     * <p>Why (the reads account, I1): the flight's first run is the body's next entity-scheduler pass. A launch from his
+     * key comes before that pass with no world tick between, so the first run reads the body still on the ground. The old
+     * rule ({@code n >= 1 && onGround}) ended every ridden leap there, {@code travelled=0.000}. A launch from the goal
+     * runs inside the world tick, so its first run already reads it in the air. This rule is true for both, whatever
+     * thread or pass launches.
+     *
+     * <ul>
+     *   <li>a run that reads the body OFF the ground marks the flight as having left the ground, and counts one AIR run;</li>
+     *   <li>LANDED: the body is on the ground AND the flight left the ground on an EARLIER run;</li>
+     *   <li>TIME: once it has left the ground, at the run where the air runs reach {@code ticks}; if it never left the
+     *       ground, at the run where the runs reach {@code ticks};</li>
+     *   <li>REMOVED is paper's, judged before this (the body went, or is no longer owned).</li>
+     * </ul>
+     *
+     * <p>Not thread-safe and not shared: it lives inside one flight's task, on the body's own thread.
      */
-    public static Optional<End> end(int n, int ticks, boolean onGround) {
-        if (n >= 1 && onGround) return Optional.of(End.LANDED);
-        if (n >= ticks) return Optional.of(End.TIME);
-        return Optional.empty();
+    public static final class Flight {
+        private final int ticks;
+        private int runs;
+        private int airRuns;
+        private boolean leftGround;
+
+        public Flight(int ticks) {
+            if (ticks < 1) throw new IllegalArgumentException("a flight's ticks must be at least 1, was " + ticks);
+            this.ticks = ticks;
+        }
+
+        /** One run of the flight: does it end here, and how? Empty while it flies on. */
+        public Optional<End> run(boolean onGround) {
+            runs++;
+            if (onGround) {
+                if (leftGround) return Optional.of(End.LANDED);   // F1: only after it has left the ground
+                return runs >= ticks ? Optional.of(End.TIME) : Optional.empty();   // F1: it never left: the runs
+            }
+            leftGround = true;
+            airRuns++;
+            return airRuns >= ticks ? Optional.of(End.TIME) : Optional.empty();   // F1: it left: the air runs
+        }
+
+        /** How many runs it has had. */
+        public int runs() {
+            return runs;
+        }
+
+        /** How many of them read it off the ground. */
+        public int airRuns() {
+            return airRuns;
+        }
+
+        /** Whether any run has read it off the ground. */
+        public boolean leftGround() {
+            return leftGround;
+        }
     }
 
     /**
