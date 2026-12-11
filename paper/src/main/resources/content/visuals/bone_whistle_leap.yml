@@ -1,0 +1,16 @@
+# The id of this visual is its filename: bone_whistle_leap.
+#
+# The Bone Whistle wolf's leap (the seat's L8, 2026-12-08): played once at its feet as it launches.
+# SEAT PLACEHOLDER 2026-12-08, the whole look: a small puff of earth-coloured dust and no sound. Ben
+# has not chosen a look for the leap; this is the placeholder he is shown.
+#
+# DUST takes a colour and a size (VisualLoader refuses a colour on a particle that cannot use one).
+
+steps:
+  - type: particle
+    particle: DUST
+    color: [140, 120, 95]
+    size: 1.2
+    count: 10
+    spread: 0.35
+    speed: 0.0    # inert for DUST

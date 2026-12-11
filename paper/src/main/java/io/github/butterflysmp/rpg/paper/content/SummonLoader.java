@@ -72,10 +72,14 @@ public final class SummonLoader {
      * when present. They are a guard's own keys, so a sentry or a vanguard file that declares one is refused by name
      * ({@link #foreign}). A guard with none behaves exactly as before.
      */
-    static final List<String> GUARD_BLOCKS = List.of("bite");
+    static final List<String> GUARD_BLOCKS = List.of("bite", "leap");
 
     /** The bite block's keys (B1), each required when the block is present: no default is invented. */
     static final List<String> BITE_KEYS = List.of("reach", "arc_degrees", "visual");
+
+    /** The leap block's keys (L1), each required when the block is present: no default is invented. */
+    static final List<String> LEAP_KEYS = List.of("distance", "launch_up", "auto_min", "auto_max", "auto_land_short",
+            "auto_max_rise", "cooldown_ticks", "visual");
 
     /** The keys only a guard declares: refused in a sentry file. */
     static final List<String> GUARD_ONLY = List.of("guard_radius", "trigger_radius", "give_up_range",
@@ -195,7 +199,7 @@ public final class SummonLoader {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
-                    s.getInt("damaged_window_ticks"), bite(s)));
+                    s.getInt("damaged_window_ticks"), bite(s), leap(s)));
         }
         for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
             if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
@@ -245,5 +249,37 @@ public final class SummonLoader {
         if (!b.isString("visual")) throw new IllegalArgumentException("'bite.visual' is missing; it names a visual");
         return java.util.Optional.of(new SummonDefinition.Bite(b.getDouble("reach"), b.getDouble("arc_degrees"),
                 b.getString("visual")));
+    }
+
+    /**
+     * L1 (2026-12-08): the guard's optional {@code leap:} section, or none. Present, it must be a section declaring every
+     * one of {@link #LEAP_KEYS}: the six distances and speeds numbers, {@code cooldown_ticks} a whole number, {@code visual}
+     * a visual id. The range and order checks are {@link SummonDefinition.Leap}'s. A key it does not declare is refused by
+     * name, as the bite's (CC'S CALL, the same reason: the leap deals no damage, and a {@code damage:} would read as
+     * working).
+     */
+    static java.util.Optional<SummonDefinition.Leap> leap(ConfigurationSection s) {
+        if (!s.contains("leap")) return java.util.Optional.empty();
+        ConfigurationSection l = s.getConfigurationSection("leap");
+        if (l == null) throw new IllegalArgumentException("'leap' must be a section of " + LEAP_KEYS);
+        for (String key : l.getKeys(false)) {
+            if (!LEAP_KEYS.contains(key)) {
+                throw new IllegalArgumentException("'leap." + key + "' is not a leap key; the leap declares only " + LEAP_KEYS);
+            }
+        }
+        for (String key : LEAP_KEYS) {
+            if (key.equals("visual")) continue;
+            if (!l.isInt(key) && !l.isDouble(key)) {
+                throw new IllegalArgumentException("'leap." + key + "' is missing or not a number; it has no default");
+            }
+        }
+        if (!l.isInt("cooldown_ticks")) {
+            throw new IllegalArgumentException("'leap.cooldown_ticks' must be a whole number of ticks, was "
+                    + l.get("cooldown_ticks"));
+        }
+        if (!l.isString("visual")) throw new IllegalArgumentException("'leap.visual' is missing; it names a visual");
+        return java.util.Optional.of(new SummonDefinition.Leap(l.getDouble("distance"), l.getDouble("launch_up"),
+                l.getDouble("auto_min"), l.getDouble("auto_max"), l.getDouble("auto_land_short"),
+                l.getDouble("auto_max_rise"), l.getInt("cooldown_ticks"), l.getString("visual")));
     }
 }

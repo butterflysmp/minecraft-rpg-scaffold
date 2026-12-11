@@ -4,6 +4,7 @@ import io.github.butterflysmp.rpg.core.weapon.GearScore;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,11 +51,22 @@ public final class SummonStore {
      */
     private final Map<UUID, Long> lastBite = new HashMap<>();
 
+    /**
+     * THE LEAP CLOCK (the seat's L4, 2026-12-08): the tick of each body's last LAUNCH, ONE per body, shared by its own leaps
+     * and the saddle's jump. Its period is the leap block's {@code cooldown_ticks} (Ben: "cooldown for the jump is 3s").
+     */
+    private final Map<UUID, Long> lastLeap = new HashMap<>();
+
+    /** L4: the bodies whose leap flight is running now (from the launch to its end). */
+    private final Set<UUID> flights = new HashSet<>();
+
     /** Every per-body entry of one body, dropped at once: the ONE place a body is forgotten, so no map can outlive it. */
     private void forget(UUID body) {
         directed.remove(body);
         current.remove(body);
         lastBite.remove(body);
+        lastLeap.remove(body);
+        flights.remove(body);
     }
 
     /**
@@ -71,6 +83,43 @@ public final class SummonStore {
         if (!byBody.containsKey(body)) return false;
         lastBite.put(body, now);
         return true;
+    }
+
+    /** L4: ticks before this body may launch again; 0 when it may. Ready when {@code now - last >= cooldown}. */
+    public synchronized long leapRemaining(UUID body, long now, int cooldownTicks) {
+        Long last = lastLeap.get(body);
+        return last == null ? 0 : Math.max(0, last + cooldownTicks - now);
+    }
+
+    /**
+     * L4: this body launched at {@code now}; its flight is running. Only an owned body keeps a clock or a flight; false
+     * (and nothing kept) for any other.
+     */
+    public synchronized boolean launched(UUID body, long now) {
+        if (!byBody.containsKey(body)) return false;
+        lastLeap.put(body, now);
+        flights.add(body);
+        return true;
+    }
+
+    /** L3: this body's flight ended (landed, time or removed). */
+    public synchronized void landed(UUID body) {
+        flights.remove(body);
+    }
+
+    /** L4 and L5: is this body's leap flight running? */
+    public synchronized boolean inFlight(UUID body) {
+        return flights.contains(body);
+    }
+
+    /** L4's bound, for its test: how many bodies have a leap clock. */
+    public synchronized int leapClocks() {
+        return lastLeap.size();
+    }
+
+    /** L4's bound, for its test: how many flights are running. */
+    public synchronized int flightsRunning() {
+        return flights.size();
     }
 
     /** B5's bound, for its test: how many bodies have a bite clock. Never more than the owned bodies. */
@@ -133,6 +182,8 @@ public final class SummonStore {
         directed.clear();
         current.clear();   // R3
         lastBite.clear();
+        lastLeap.clear();
+        flights.clear();
         byOwner.clear();
         return out;
     }

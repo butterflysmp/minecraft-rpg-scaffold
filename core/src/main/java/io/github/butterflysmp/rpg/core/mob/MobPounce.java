@@ -237,19 +237,7 @@ public record MobPounce(double acquireRange, double bandNear, double bandFar, do
      * @param gravity the mount's own {@code GRAVITY} attribute value, which paper reads off the mob (vanilla's 0.08)
      */
     public Leap leap(Vec3 from, Vec3 aim, double gravity) {
-        double dy = aim.y() - from.y();
-        double v = launchVertical;
-        double y = 0;
-        int ticks = timeoutTicks;
-        for (int n = 1; n <= timeoutTicks; n++) {
-            y += v;
-            boolean falling = v < 0;
-            v = (v - gravity) * AIR_DRAG;
-            if (falling && y <= dy) {
-                ticks = n;
-                break;
-            }
-        }
+        int ticks = flightTicks(launchVertical, gravity, aim.y() - from.y(), timeoutTicks);
         double dx = aim.x() - from.x();
         double dz = aim.z() - from.z();
         double h = Math.hypot(dx, dz);
@@ -257,6 +245,24 @@ public record MobPounce(double acquireRange, double bandNear, double bandFar, do
         Vec3 velocity = h == 0 ? new Vec3(0, launchVertical, 0)
                 : new Vec3(dx / h * speed, launchVertical, dz / h * speed);
         return new Leap(velocity, ticks, h);
+    }
+
+    /**
+     * THE FLIGHT'S LENGTH, the rule {@link #leap} uses, extracted unchanged so a summon's leap reuses it rather than copying
+     * it (the seat's L2, 2026-12-08): the first tick n at which the height risen, the sum of the first n vertical speeds
+     * with v(0) = {@code launchVertical} and v(i+1) = (v(i) - {@code gravity}) x {@link #AIR_DRAG}, is at or below
+     * {@code dy} while FALLING (v(n-1) &lt; 0); {@code timeoutTicks} when no tick within it is.
+     */
+    public static int flightTicks(double launchVertical, double gravity, double dy, int timeoutTicks) {
+        double v = launchVertical;
+        double y = 0;
+        for (int n = 1; n <= timeoutTicks; n++) {
+            y += v;
+            boolean falling = v < 0;
+            v = (v - gravity) * AIR_DRAG;
+            if (falling && y <= dy) return n;
+        }
+        return timeoutTicks;
     }
 
     /** One creature within the reach of the landing, and its distance, feet to feet. */

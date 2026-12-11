@@ -12,12 +12,14 @@ import io.github.butterflysmp.rpg.core.summon.SummonBite;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonFeeds;
 import io.github.butterflysmp.rpg.core.summon.SummonGuard;
+import io.github.butterflysmp.rpg.core.summon.SummonLeap;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.BukkitCombatant;
 import io.github.butterflysmp.rpg.paper.adapter.CombatSides;
 import io.github.butterflysmp.rpg.paper.adapter.LiveTargets;
+import io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -121,8 +123,10 @@ public final class SummonGoal implements Goal<Mob> {
         }
         current = d.held();
         ctx.summons().setCurrent(body.getUniqueId(), current);   // R3: the probe reads OUR target
+        if (ctx.summons().inFlight(body.getUniqueId())) return;   // L5: in a leap's flight it neither paths nor bites
         Entity target = current.map(SummonGuard.Held::id).map(Bukkit::getEntity).orElse(null);
         if (target instanceof LivingEntity victim) {
+            if (def.leap().isPresent() && leapAt(def.leap().get(), victim, now)) return;   // L5: pathing stopped at the launch
             body.getPathfinder().moveTo(victim, SPEED);
             double distance = body.getLocation().distance(victim.getLocation());
             long biteRemaining = ctx.summons().biteRemaining(body.getUniqueId(), now, def.attackCadenceTicks());
@@ -156,6 +160,26 @@ public final class SummonGoal implements Goal<Mob> {
     private List<SummonGuard.Candidate> candidates(Player owner, Optional<UUID> directed) {
         // A6: the ONE builder, shared with the other guarding summon; the radius is still measured from HIM.
         return SummonCandidates.guard(ctx, feeds, body, owner, def.giveUpRange(), directed, current.map(SummonGuard.Held::id));
+    }
+
+    /**
+     * L5, ON ITS OWN: leap at the held target when core's rule gives a travel ({@link SummonLeap#autoTravel}: not ridden, in
+     * the band, level enough, seen from its eye to the target's) and it may launch ({@link SummonLeap#mayLaunch}). The line
+     * is the level one from its feet to the target's at the launch. True when it launched.
+     */
+    private boolean leapAt(SummonDefinition.Leap leap, LivingEntity victim, long now) {
+        UUID id = body.getUniqueId();
+        Vec3 at = vec(body);
+        Vec3 to = vec(victim);
+        double d = Math.hypot(to.x() - at.x(), to.z() - at.z());
+        java.util.OptionalDouble travel = SummonLeap.autoTravel(leap, false, d, to.y() - at.y(),
+                () -> new PaperCombatWorld(body.getWorld(), ctx).lineOfSightClear(SummonBite.eye(at, scaledEye),
+                        new Vec3(victim.getEyeLocation().getX(), victim.getEyeLocation().getY(), victim.getEyeLocation().getZ())));
+        if (travel.isEmpty()) return false;
+        if (SummonLeap.mayLaunch(body.isOnGround(), ctx.summons().leapRemaining(id, now, leap.cooldownTicks()),
+                ctx.summons().inFlight(id)).isPresent()) return false;
+        SummonLeaps.launch(ctx, summon, leap, body, SummonBite.yawToward(at, to), travel.getAsDouble(), false, now);
+        return true;
     }
 
     private static Vec3 vec(Entity e) {
