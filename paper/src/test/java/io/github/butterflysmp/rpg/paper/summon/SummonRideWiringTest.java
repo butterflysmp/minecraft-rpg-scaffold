@@ -1,0 +1,226 @@
+package io.github.butterflysmp.rpg.paper.summon;
+
+import io.github.butterflysmp.rpg.core.summon.SummonRide;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.KeybindComponent;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * R2 to R17 on the server side (the seat's brief, PR 4, 2026-12-08). The rules are core's ({@code SummonRideTest}); the
+ * wiring needs a server, so it is pinned by source scans anchored on whole trimmed statements, each found exactly once,
+ * and their ORDER where the brief gives one. Comment lines are skipped where a scan counts what must be absent.
+ */
+class SummonRideWiringTest {
+
+    private static final Path PAPER = Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper");
+
+    private static List<String> lines(String... path) throws IOException {
+        return Files.readAllLines(PAPER.resolve(Path.of("", path)), StandardCharsets.UTF_8).stream().map(String::trim)
+                .toList();
+    }
+
+    private static int at(List<String> l, String exact) {
+        int found = -1;
+        for (int i = 0; i < l.size(); i++) {
+            if (l.get(i).equals(exact)) {
+                assertEquals(-1, found, "once: " + exact);
+                found = i;
+            }
+        }
+        assertTrue(found >= 0, "present: " + exact);
+        return found;
+    }
+
+    private static int at(List<String> l, int from, String exact) {
+        for (int i = from; i < l.size(); i++) if (l.get(i).equals(exact)) return i;
+        throw new AssertionError("present after line " + from + ": " + exact);
+    }
+
+    /** Code lines (not comments) containing {@code token}. */
+    private static long code(List<String> l, String token) {
+        return l.stream().filter(s -> !s.startsWith("*") && !s.startsWith("/*") && !s.startsWith("//"))
+                .filter(s -> s.contains(token)).count();
+    }
+
+    private static List<String> rides() throws IOException {
+        return lines("summon", "SummonRides.java");
+    }
+
+    @Test
+    void theGoalYieldsWhileRidden_asTheFirstThingItsTickDoes_beforeDecide() throws IOException {
+        List<String> l = lines("summon", "SummonGoal.java");
+        int tick = at(l, "@Override public void tick() {");
+        int yield = at(l, "if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // R4: ridden, it yields entirely, before decide");
+        assertEquals(tick + 1, yield, "R4: the first statement");
+        assertEquals(yield + 1, at(l, "current = Optional.empty();   // R3: its held target is dropped (the store's was cleared at the mount)"));
+        assertEquals("return;", l.get(yield + 2), "R4: it returns");
+        int decide = at(l, "SummonGuard.Decision d = SummonGuard.decide(def, him, at, directed, current, candidates(owner, directed), now);");
+        assertTrue(yield < decide, "R4: before decide");
+    }
+
+    @Test
+    void theClickIsCancelledFirst_thenOfferedToTheMount_andTheMountStartsTheRideInTheBriefsOrder() throws IOException {
+        List<String> ls = lines("listener", "RpgListeners.java");
+        int head = at(ls, "public void onSummonInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {");
+        assertEquals("if (!isSummon(event.getRightClicked())) return;", ls.get(head + 1));
+        assertEquals("event.setCancelled(true);", ls.get(head + 2), "fork 5: cancelled before anything else");
+        assertEquals("summons.rides().interact(event.getPlayer(), event.getRightClicked(), event.getHand());   // R2", ls.get(head + 3));
+
+        List<String> l = rides();
+        at(l, "if (verdict.isEmpty()) return;   // R1: no ride block, no line");
+        at(l, "ctx.log().info(SummonTrace.rideMount(him.getUniqueId(), id, summon.get().summonId(), result, now));");
+        int seed = at(l, "java.util.OptionalLong serial = ctx.summons().mounted(id, him.getUniqueId(), input(him.getCurrentInput()));   // R3: the seed, once");
+        int add = at(l, "if (!body.addPassenger(him)) {");
+        assertEquals("return SummonRide.Mount.SERVER;", l.get(add + 2), "R2: a false addPassenger is reason=server");
+        int current = at(l, "ctx.summons().setCurrent(id, Optional.empty());   // R3: the store's current; the goal drops its own (R4)");
+        int stop = at(l, "body.getPathfinder().stopPathfinding();   // R3: once");
+        int step = at(l, "stepOn(body, ride, ctx.keys());   // R8");
+        int loop = at(l, "loop(him, body, ride, serial.getAsLong());   // R7");
+        int notice = at(l, "notice(him, ride, now);   // R14");
+        assertTrue(seed < add && add < current && current < stop && stop < step && step < loop && loop < notice,
+                "R3's order (the seed is taken with the store's mount, before the passenger is added)");
+        assertEquals(1, code(l, "getCurrentInput()"), "R5: polled once, at the mount, never after");
+    }
+
+    @Test
+    void theLoopRunsEveryTickOnTheBodysEntityScheduler_turnsIt_andNeverWritesTheVertical() throws IOException {
+        List<String> l = rides();
+        int task = at(l, "RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, \"summon-ride\",");
+        int ended = at(l, "if (r.isEmpty() || r.get().serial() != serial) return false;   // dismounted, or a newer ride");
+        int gone = at(l, "if (!body.isValid() || !body.getPassengers().contains(him)) return false;");
+        int turn = at(l, "body.setRotation(yaw, 0f);");
+        int vel = at(l, "SummonRide.tickVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride.speed(),");
+        assertEquals("body.getVelocity().getY())", l.get(vel + 1), "R7: the vertical is the body's own");
+        assertEquals(".ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));", l.get(vel + 2));
+        assertTrue(task < ended && ended < gone && gone < turn && turn < vel, "R7's order");
+        assertEquals(0, code(l, "moveTo("), "R7: never the pathfinder");
+        assertEquals(2, code(l, ".setVelocity("), "the loop's, and the dismount's zeroing; no other write");
+        assertEquals(0, code(l, "setFlying") + code(l, "setAllowFlight") + code(l, "setFallDistance")
+                + code(l, "setSprinting") + code(l, "setPersistent"), "R16: no flight, fall, sprint or storage");
+        assertEquals(0, code(l, "retrooper") + code(l, "PacketEvents"), "R5: never PacketEvents");
+    }
+
+    @Test
+    void hisKeysAreStoredOnlyWhileHeRides_andTheJumpsPressLeapsAlongHisYaw() throws IOException {
+        List<String> ls = lines("listener", "RpgListeners.java");
+        at(ls, "summons.rides().input(event.getPlayer(), event.getInput());");
+        List<String> l = rides();
+        int store = at(l, "Optional<SummonRide.Input> before = ctx.summons().input(him.getUniqueId(), now);");
+        assertEquals("if (before.isEmpty()) return;   // not a rider", l.get(store + 1));
+        at(l, "if (ctx.mobTrace().getAsBoolean()) ctx.log().info(SummonTrace.rideInput(him.getUniqueId(), r.get().body(), now, tick));");
+        at(l, "if (SummonRide.jumpPressed(before.get(), now)) jump(him, r.get().body(), tick);");
+        int refused = at(l, "Optional<SummonLeap.Refusal> refused = SummonLeap.mayLaunch(body.isOnGround(), remaining, ctx.summons().inFlight(id));");
+        int line = at(l, "ctx.log().info(SummonTrace.leapRefused(summon.get(), vec(body.getLocation()), refused.get(), remaining, now));");
+        int launch = at(l, "SummonLeaps.launch(ctx, summon.get(), leap.get(), body, him.getLocation().getYaw(), leap.get().distance(), true, now);");
+        assertTrue(refused < line && line < launch, "R9: L4 first, then the leap");
+
+        SummonRide.Input in = SummonRides.input(new FakeInput(true, false, true, false, true, true, true));
+        assertEquals(new SummonRide.Input(true, false, true, false, true), in, "R5: the five keys; sneak and sprint dropped");
+    }
+
+    @Test
+    void inTheSaddleTheWhistlesClickIsTheBite_beforeTheRay_withNoOrderOrCost() throws IOException {
+        List<String> s = lines("summon", "SummonService.java");
+        int body = at(s, "Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id());");
+        int bite = at(s, "if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost");
+        int ray = at(s, "org.bukkit.util.RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),");
+        int charge = at(s, bite, "CastResult charged = charge.get();");
+        assertTrue(body < bite && bite < ray, "R10: before the ray");
+        assertTrue(bite < charge, "R10: and before the charge, so it costs nothing");
+        List<String> l = rides();
+        int clock = at(l, "if (remaining > 0) {");
+        assertEquals("ctx.log().info(SummonTrace.biteRefused(summon.get(), vec(body.getLocation()), remaining, now));", l.get(clock + 1));
+        int lands = at(l, "SummonBites.bite(ctx, summon.get(), def.get().bite().get(), body, body.getEyeHeight(),");
+        assertEquals("him.getLocation().getYaw(), null, true, now);", l.get(lands + 1),
+                "R10: his yaw, ridden=true; A1 (the seat's amendment 1): aimed at nothing, so every passive body is spared");
+        assertTrue(clock < lands);
+    }
+
+    @Test
+    void theOneDismountListenerNeverCancels_andUndoesTheRide() throws IOException {
+        List<String> ls = lines("listener", "RpgListeners.java");
+        int head = at(ls, "public void onRideDismount(org.bukkit.event.entity.EntityDismountEvent event) {");
+        assertEquals("@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)", ls.get(head - 1));
+        assertEquals("if (event.getEntity() instanceof Player him) summons.rides().dismounted(him, event.getDismounted());",
+                ls.get(head + 1));
+        assertEquals("}", ls.get(head + 2), "R11: nothing else, and no cancel");
+        List<String> l = rides();
+        int reason = at(l, "SummonRide.Dismount reason = ctx.summons().takeEjecting(rider).orElseGet(() -> SummonRide.vanilla(him.isSneaking()));");
+        int drop = at(l, reason, "ctx.summons().dismounted(rider);");
+        int off = at(l, "if (vehicle instanceof LivingEntity body) stepOff(body, ctx.keys());");
+        int zero = at(l, "vehicle.setVelocity(new Vector(0, v.getY(), 0));");
+        int line = at(l, "ctx.log().info(SummonTrace.rideDismount(rider, vehicle.getUniqueId(), reason, Bukkit.getCurrentTick()));");
+        assertTrue(reason < drop && drop < off && off < zero && zero < line);
+        assertEquals(0, code(l, "setCancelled"), "R11: never cancelling");
+    }
+
+    @Test
+    void theStepIsATransientModifierOn_atTheMount_offAtTheDismount() throws IOException {
+        List<String> l = rides();
+        int get = l.indexOf("AttributeInstance step = body.getAttribute(Attribute.STEP_HEIGHT);");
+        assertTrue(get >= 0, "present: the step attribute read");
+        at(l, "if (step == null || step.getModifier(keys.rideStep) != null) return;");
+        int on = at(l, "step.addTransientModifier(new AttributeModifier(keys.rideStep, ride.stepHeight() - step.getValue(),");
+        assertEquals("AttributeModifier.Operation.ADD_NUMBER));", l.get(on + 1));
+        at(l, "if (step != null) step.removeModifier(keys.rideStep);");
+        assertEquals(0, code(l, "addModifier("), "R8: never a saved modifier");
+    }
+
+    @Test
+    void everyRemovalOfOursEjectsHimFirst_andARecastFromTheSaddleIsBornAtTheOldFeet() throws IOException {
+        List<String> r = lines("summon", "SummonRemovals.java");
+        int eject = at(r, "if (body != null) SummonRides.eject(ctx, body, SummonRide.of(cause));   // R12: him off first, in this tick");
+        int remove = at(r, "if (body != null && body.isValid()) body.remove();");
+        assertEquals(eject + 1, remove, "R12: ejected, then removed, in the one place every removal passes");
+        List<String> l = rides();
+        int set = at(l, "ctx.summons().ejecting(rider.getUniqueId(), reason);");
+        assertEquals("body.removePassenger(rider);", l.get(set + 1));
+        assertEquals("ctx.summons().takeEjecting(rider.getUniqueId());", l.get(set + 2), "nothing outlives the eject");
+
+        List<String> s = lines("summon", "SummonService.java");
+        int riding = at(s, "if (riding != null && store().bodyOf(owner.getUniqueId(), weaponId).filter(riding.getUniqueId()::equals).isPresent()) {");
+        int feet = at(s, "at = new Location(feet.getWorld(), feet.getX(), feet.getY(), feet.getZ(), owner.getLocation().getYaw(), 0);");
+        int spawn = at(s, "Mob body = (Mob) at.getWorld().spawn(at, type.getEntityClass(), e -> {");
+        int replaced = at(s, "replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));");
+        assertTrue(riding < feet && feet < spawn && spawn < replaced, "R13: born at the old feet, then the old one goes");
+        List<String> ls = lines("listener", "RpgListeners.java");
+        int quit = at(ls, "io.github.butterflysmp.rpg.core.summon.SummonRemoval.QUIT);");
+        int clear = at(ls, "summons.rides().quit(event.getPlayer());   // R5: his ride and its snapshot (he was ejected just above, R12)");
+        assertTrue(quit < clear, "R5: cleared at quit, after the removal ejected him");
+    }
+
+    @Test
+    void theNoticeIsHisOwnSneakKey_redAsThePickaxes_heldForTheBlocksTicks() throws IOException {
+        Component n = SummonRides.notice();
+        assertEquals(NamedTextColor.RED, n.color());
+        assertEquals(3, n.children().size());
+        assertEquals("Press ", ((TextComponent) n.children().get(0)).content());
+        assertEquals("key.sneak", ((KeybindComponent) n.children().get(1)).keybind(), "R14: his key, whatever it is bound to");
+        assertEquals(" to dismount", ((TextComponent) n.children().get(2)).content());
+        List<String> l = rides();
+        at(l, "holds.hold(him.getUniqueId(), text, HOLD_REASON, now, ride.noticeTicks(), ctx.mobTrace().getAsBoolean());");
+        at(l, "him.sendActionBar(text);");
+    }
+
+    @Test
+    void theWhistlesLeftClickSaysWhatItDoesInTheSaddle() throws IOException {
+        String yml = Files.readString(Path.of("src", "main", "resources", "content", "weapons", "bone_whistle.yml"));
+        assertTrue(yml.contains("      - \"While riding it: your wolf bites in front of it.\"   # SEAT PLACEHOLDER 2026-12-08 (R17)"),
+                "R17");
+    }
+
+    /** An {@code org.bukkit.Input} with fixed keys: the interface has seven getters and no state. */
+    private record FakeInput(boolean isForward, boolean isBackward, boolean isLeft, boolean isRight, boolean isJump,
+                             boolean isSneak, boolean isSprint) implements org.bukkit.Input { }
+}

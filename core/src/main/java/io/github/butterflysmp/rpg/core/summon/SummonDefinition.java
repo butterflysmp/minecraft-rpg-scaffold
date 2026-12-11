@@ -37,32 +37,42 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /**
      * THE GUARD (D4, G1 to G8): the wolf's numbers, as they always were, and its OPTIONAL moves (the seat's brief "THE
      * RIDEABLE BONE WHISTLE WOLF", 2026-12-08). {@code bite} is the bite block (B1): absent, the guard lands its single
-     * hit exactly as before. {@code leap} is the leap block (L1): absent, the guard never leaps. The six-number constructor
-     * is a guard with no moves; the seven a guard with a bite and no leap.
+     * hit exactly as before. {@code leap} is the leap block (L1): absent, the guard never leaps. {@code ride} is the ride block
+     * (R1): absent, the summon cannot be mounted and nothing else changes. The six-number constructor is a guard with no
+     * moves; the seven a guard with a bite only; the eight a guard with a bite and a leap and no ride.
      *
      * <p>(An {@code Optional} holds one value or none; {@code Optional.empty()} is "none".)
      */
     public record Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
                         int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite,
-                        java.util.Optional<Leap> leap) implements Kind {
+                        java.util.Optional<Leap> leap, java.util.Optional<Ride> ride) implements Kind {
 
         public Guard {
             if (bite == null) throw new IllegalArgumentException("a guard's bite must be present or empty, not null");
             if (leap == null) throw new IllegalArgumentException("a guard's leap must be present or empty, not null");
+            if (ride == null) throw new IllegalArgumentException("a guard's ride must be present or empty, not null");
         }
 
         /** A guard with no moves: every guard before 2026-12-08. */
         public Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
                      int attackCadenceTicks, int damagedWindowTicks) {
             this(guardRadius, triggerRadius, giveUpRange, teleportBack, attackCadenceTicks, damagedWindowTicks,
-                    java.util.Optional.empty(), java.util.Optional.empty());
+                    java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty());
         }
 
         /** A guard with a bite (or none) and no leap. */
         public Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
                      int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite) {
             this(guardRadius, triggerRadius, giveUpRange, teleportBack, attackCadenceTicks, damagedWindowTicks, bite,
-                    java.util.Optional.empty());
+                    java.util.Optional.empty(), java.util.Optional.empty());
+        }
+
+        /** A guard with a bite and a leap (or none) and no ride. */
+        public Guard(double guardRadius, double triggerRadius, double giveUpRange, double teleportBack,
+                     int attackCadenceTicks, int damagedWindowTicks, java.util.Optional<Bite> bite,
+                     java.util.Optional<Leap> leap) {
+            this(guardRadius, triggerRadius, giveUpRange, teleportBack, attackCadenceTicks, damagedWindowTicks, bite,
+                    leap, java.util.Optional.empty());
         }
     }
 
@@ -135,6 +145,30 @@ public record SummonDefinition(String id, String entity, String name, double hea
 
         private static void positive(String key, double v) {
             if (!(v > 0 && Double.isFinite(v))) throw new IllegalArgumentException(key + " must be more than 0, was " + v);
+        }
+    }
+
+    /**
+     * THE RIDE (the seat's R1, 2026-12-08; Ben: "Getting on is a simple right click on the summon with a bare hand", "You
+     * gain full control of the summon while riding it", "Shift while riding it should dismount", and "While riding the
+     * wolf, you should be able to step up 1 block without jumping"). Present, the owner may mount the summon
+     * ({@link SummonRide#verdict}) and steer it with his movement keys ({@link SummonRide#steer}). NAME THE QUANTITY, each:
+     *
+     * @param speed       BLOCKS PER SECOND, horizontal, while a movement key is held (divided by 20 for a tick's velocity)
+     * @param stepHeight  BLOCKS: the ridden body's STEP_HEIGHT attribute, set by a transient modifier while he rides
+     * @param noticeTicks TICKS the "Press Shift to dismount" notice holds his action bar at each mount
+     */
+    public record Ride(double speed, double stepHeight, int noticeTicks) {
+        public Ride {
+            if (!(speed > 0 && Double.isFinite(speed))) {
+                throw new IllegalArgumentException("ride.speed must be more than 0, was " + speed);
+            }
+            if (!(stepHeight > 0 && Double.isFinite(stepHeight))) {
+                throw new IllegalArgumentException("ride.step_height must be more than 0, was " + stepHeight);
+            }
+            if (noticeTicks <= 0) {
+                throw new IllegalArgumentException("ride.notice_ticks must be more than 0, was " + noticeTicks);
+            }
         }
     }
 
@@ -391,6 +425,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /** The leap block (L1), or none. Only a guard has one; asking another kind answers none, never throws. */
     public java.util.Optional<Leap> leap() {
         return kind instanceof Guard g ? g.leap() : java.util.Optional.empty();
+    }
+
+    /** The ride block (R1), or none. Only a guard has one; asking another kind answers none, never throws. */
+    public java.util.Optional<Ride> ride() {
+        return kind instanceof Guard g ? g.ride() : java.util.Optional.empty();
     }
 
     private static void positive(String id, String key, double v) {

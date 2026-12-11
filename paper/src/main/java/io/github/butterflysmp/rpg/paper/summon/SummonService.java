@@ -62,15 +62,24 @@ public final class SummonService {
     private final io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds;
     /** B6: the armor content, so a cast reads the worn set's max_summons grant. */
     private final io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor;
+    /** R2 to R15 (PR 4, 2026-12-08): riding a summon. */
+    private final SummonRides rides;
 
     public SummonService(AdapterContext ctx, Supplier<SummonRegistry> registry, ProfileService profiles,
                          io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor,
-                         io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds) {
+                         io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds,
+                         io.github.butterflysmp.rpg.core.hud.ActionBarHolds<Component> holds) {
         this.ctx = ctx;
         this.registry = registry;
         this.profiles = profiles;
         this.armor = armor;
         this.feeds = feeds;
+        this.rides = new SummonRides(ctx, registry, holds);   // R14: the notice holds the one action bar
+    }
+
+    /** Riding a summon (PR 4): the listeners' one way in. */
+    public SummonRides rides() {
+        return rides;
     }
 
     /** The "damaged him" feed (4b), for the quit hook to forget him. */
@@ -120,6 +129,7 @@ public final class SummonService {
                                        Supplier<CastResult> charge) {
         Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id());
         if (body.isEmpty()) return Optional.empty();
+        if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost
         org.bukkit.Location eye = player.getEyeLocation();
         org.bukkit.util.RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),
                 org.bukkit.FluidCollisionMode.NEVER, true, 0.0, e -> {
@@ -176,6 +186,12 @@ public final class SummonService {
             // CC'S CALL (the Mini Golem Seeds brief): a vanguard is born VANGUARD_BIRTH blocks on his LEFT, level with his
             // feet (not in his feet, which pushed him for the wolf, V7 (b); not in front of his aim). Alternative: his feet.
             at = at.clone().add(leftOf(owner).multiply(VANGUARD_BIRTH));
+        }
+        // R13: a recast from the saddle of the body it replaces: the new body is born at the OLD body's feet, facing his way.
+        Entity riding = owner.getVehicle();
+        if (riding != null && store().bodyOf(owner.getUniqueId(), weaponId).filter(riding.getUniqueId()::equals).isPresent()) {
+            Location feet = riding.getLocation();
+            at = new Location(feet.getWorld(), feet.getX(), feet.getY(), feet.getZ(), owner.getLocation().getYaw(), 0);
         }
         Optional<SummonStore.Summon>[] replaced = new Optional[] {Optional.empty()};
         SummonStore.Summon[] placed = new SummonStore.Summon[1];

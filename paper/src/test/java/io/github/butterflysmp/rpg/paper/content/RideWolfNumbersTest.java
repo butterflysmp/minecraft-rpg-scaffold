@@ -72,7 +72,8 @@ class RideWolfNumbersTest {
         assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 160, 23, OptionalDouble.of(1.6),
                         new SummonDefinition.Guard(8, 30, 72, 48, 40, 100,
                         java.util.Optional.of(new SummonDefinition.Bite(3.0, 120, "bone_whistle_bite")),
-                        java.util.Optional.of(new SummonDefinition.Leap(7.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap")))),
+                        java.util.Optional.of(new SummonDefinition.Leap(7.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap")),
+                        java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60)))),
                 wolf(), "Ben's 160, 23, B (1.6) and 2s (40); the guard's other numbers unchanged");
     }
 

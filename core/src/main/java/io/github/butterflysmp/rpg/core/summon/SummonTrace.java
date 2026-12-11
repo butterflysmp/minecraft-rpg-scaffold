@@ -128,6 +128,42 @@ public final class SummonTrace {
                 reason.token(), tick);
     }
 
+    /**
+     * A SADDLE JUMP THAT DID NOT LEAP (the seat's R9, 2026-12-08): the identity fields; the first refusal
+     * ({@link SummonLeap#mayLaunch}'s order: flying, cooldown, airborne); and the ticks left on its leap clock (0 when the
+     * clock is not why).
+     */
+    public static String leapRefused(SummonStore.Summon s, Vec3 at, SummonLeap.Refusal reason, long remaining, long tick) {
+        return String.format(Locale.ROOT, "SUMMON leap-refused %s reason=%s remaining=%d tick=%d", where(s, at),
+                reason.token(), remaining, tick);
+    }
+
+    /** A SADDLE BITE ON ITS CLOCK (the seat's R10, 2026-12-08): the identity fields and the ticks left before it may bite. */
+    public static String biteRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
+        return String.format(Locale.ROOT, "SUMMON bite-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
+    }
+
+    /**
+     * A MOUNT (the seat's R15, 2026-12-08), one line per click on a rideable summon: the rider, the body, the summon's id,
+     * {@code result=mounted} or {@code result=refused:<reason>} ({@link SummonRide.Mount#result}), and the tick.
+     */
+    public static String rideMount(UUID rider, UUID body, String summonId, SummonRide.Mount result, long tick) {
+        return String.format(Locale.ROOT, "RIDE mount rider=%s body=%s summon=%s result=%s tick=%d", rider, body, summonId,
+                result.result(), tick);
+    }
+
+    /** HIS KEYS CHANGED WHILE RIDING (R15): the five the ride reads, and the tick. Written only under the trace switch. */
+    public static String rideInput(UUID rider, UUID body, SummonRide.Input in, long tick) {
+        return String.format(Locale.ROOT, "RIDE input rider=%s body=%s forward=%b backward=%b left=%b right=%b jump=%b tick=%d",
+                rider, body, in.forward(), in.backward(), in.left(), in.right(), in.jump(), tick);
+    }
+
+    /** A DISMOUNT (R15): the rider, the body, why ({@link SummonRide.Dismount#token}), and the tick. */
+    public static String rideDismount(UUID rider, UUID body, SummonRide.Dismount reason, long tick) {
+        return String.format(Locale.ROOT, "RIDE dismount rider=%s body=%s reason=%s tick=%d", rider, body, reason.token(),
+                tick);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return hit(s, at, victim, authored, s.damage(), element, tick);
     }

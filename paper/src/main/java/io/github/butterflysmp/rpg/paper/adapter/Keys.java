@@ -267,6 +267,12 @@ public final class Keys {
     public final NamespacedKey mountRidden;
     public final NamespacedKey pounceRoot;
 
+    /**
+     * THE RIDE'S STEP (the seat's R8, 2026-12-08): keys the TRANSIENT {@code STEP_HEIGHT} modifier on a summon body while
+     * its owner rides it (the ridden-speed form above: added at the mount, removed at the dismount, never saved).
+     */
+    public final NamespacedKey rideStep;
+
     /** Reserved opt-out: a mob carrying this (BYTE) PDC gets no health nameplate. For future NPCs/cosmetics. */
     public final NamespacedKey nameplateOptOut;
 
@@ -534,6 +540,7 @@ public final class Keys {
         this.mountWidowed = new NamespacedKey(plugin, "mount_widowed");
         this.mountRidden = new NamespacedKey(plugin, "mount_ridden");
         this.pounceRoot = new NamespacedKey(plugin, "pounce_root");
+        this.rideStep = new NamespacedKey(plugin, "ride_step");
         this.nameplateOptOut = new NamespacedKey(plugin, "nameplate_opt_out");
         this.summonOwner = new NamespacedKey(plugin, "summon_owner");
         this.waypointMarker = new NamespacedKey(plugin, "waypoint_marker");

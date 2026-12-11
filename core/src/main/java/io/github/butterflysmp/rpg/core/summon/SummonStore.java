@@ -60,6 +60,24 @@ public final class SummonStore {
     /** L4: the bodies whose leap flight is running now (from the launch to its end). */
     private final Set<UUID> flights = new HashSet<>();
 
+    /**
+     * THE RIDES (the seat's R2, R5, R11, 2026-12-08): who rides which body, the ride's serial, and his keys' latest
+     * snapshot, keyed by the RIDER. {@code riderOf} is the same pairs keyed by the body. Both go with the body
+     * ({@link #forget}) and at his dismount and quit ({@link #dismounted}), so neither outlives a ride.
+     */
+    private final Map<UUID, Riding> rides = new HashMap<>();
+    private final Map<UUID, UUID> riderOf = new HashMap<>();
+    private long rideSerial;
+
+    /** One ride: the body he is on, its serial (a new mount is a new serial), and his latest keys (R5). */
+    public record Riding(UUID body, long serial, SummonRide.Input input) { }
+
+    /**
+     * R12: the reason OUR path is ejecting him, set just before the eject and taken by the dismount listener, which the
+     * eject raises synchronously. The ejecting path takes whatever is left after, so nothing outlives the call.
+     */
+    private final Map<UUID, SummonRide.Dismount> ejecting = new HashMap<>();
+
     /** Every per-body entry of one body, dropped at once: the ONE place a body is forgotten, so no map can outlive it. */
     private void forget(UUID body) {
         directed.remove(body);
@@ -67,6 +85,8 @@ public final class SummonStore {
         lastBite.remove(body);
         lastLeap.remove(body);
         flights.remove(body);
+        UUID rider = riderOf.remove(body);
+        if (rider != null) rides.remove(rider);
     }
 
     /**
@@ -184,8 +204,75 @@ public final class SummonStore {
         lastBite.clear();
         lastLeap.clear();
         flights.clear();
+        rides.clear();
+        riderOf.clear();
         byOwner.clear();
         return out;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the rides
+
+    /**
+     * R2: he got on this body. Only an owned body, only when neither he nor the body is already in a ride. Returns the
+     * ride's serial, or empty when refused. {@code seed} is his keys at the mount (R3), read once.
+     */
+    public synchronized java.util.OptionalLong mounted(UUID body, UUID rider, SummonRide.Input seed) {
+        if (!byBody.containsKey(body) || rides.containsKey(rider) || riderOf.containsKey(body)) {
+            return java.util.OptionalLong.empty();
+        }
+        long serial = ++rideSerial;
+        rides.put(rider, new Riding(body, serial, seed));
+        riderOf.put(body, rider);
+        return java.util.OptionalLong.of(serial);
+    }
+
+    /** Who rides this body, if anyone (R4: the goal yields while there is). */
+    public synchronized Optional<UUID> riderOf(UUID body) {
+        return Optional.ofNullable(riderOf.get(body));
+    }
+
+    /** His ride, if he is in one. */
+    public synchronized Optional<Riding> riding(UUID rider) {
+        return Optional.ofNullable(rides.get(rider));
+    }
+
+    /**
+     * R5: his keys changed. Stored only while he rides; returns the snapshot it REPLACED (R9 reads the jump's edge from
+     * it), or empty when he is in no ride and nothing was stored.
+     */
+    public synchronized Optional<SummonRide.Input> input(UUID rider, SummonRide.Input now) {
+        Riding r = rides.get(rider);
+        if (r == null) return Optional.empty();
+        rides.put(rider, new Riding(r.body(), r.serial(), now));
+        return Optional.of(r.input());
+    }
+
+    /** R11: he got off (or quit). His ride and its snapshot are dropped; returns the body he was on. */
+    public synchronized Optional<UUID> dismounted(UUID rider) {
+        Riding r = rides.remove(rider);
+        if (r == null) return Optional.empty();
+        riderOf.remove(r.body());
+        return Optional.of(r.body());
+    }
+
+    /** The rides running now, for the bounded-map tests. */
+    public synchronized int ridesRunning() {
+        return rides.size();
+    }
+
+    /** R12: our path is about to eject him, for this reason. */
+    public synchronized void ejecting(UUID rider, SummonRide.Dismount reason) {
+        ejecting.put(rider, reason);
+    }
+
+    /** R12: the reason our path set, taken (so it is read once), or empty when no path of ours is ejecting him. */
+    public synchronized Optional<SummonRide.Dismount> takeEjecting(UUID rider) {
+        return Optional.ofNullable(ejecting.remove(rider));
+    }
+
+    /** The ejects in progress, for the bounded-map tests. */
+    public synchronized int ejectsPending() {
+        return ejecting.size();
     }
 
     /** D5: the left click's order for this body's summon. Only an owned body takes one. */

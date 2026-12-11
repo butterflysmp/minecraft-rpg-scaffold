@@ -1,0 +1,152 @@
+package io.github.butterflysmp.rpg.core.summon;
+
+import io.github.butterflysmp.rpg.core.Vec3;
+
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * RIDING A SUMMON, DECIDED (the seat's brief "THE RIDEABLE BONE WHISTLE WOLF", PR 4, 2026-12-08). Pure: the mount verdict
+ * (R2), the steering (R6), one tick's velocity (R7), the jump's edge (R9), and why he got off (R11, R12). The paper side
+ * ({@code SummonRides}) reads the world and acts on these.
+ *
+ * <p>The yaw convention is Minecraft's, the same as {@link SummonBite#facing}: yaw 0 faces +z, yaw -90 faces +x. His
+ * LEFT at yaw 0 is +x.
+ */
+public final class SummonRide {
+
+    private SummonRide() {}
+
+    /** Ticks in a second: {@code ride.speed} is authored in blocks a second, and a velocity is blocks a tick. */
+    public static final double TICKS_PER_SECOND = 20.0;
+
+    /**
+     * HIS KEYS, ONE SNAPSHOT (R5): the five the ride reads. Built from the server's {@code PlayerInputEvent} and never
+     * changed after; a new snapshot replaces it. Sneak is vanilla's (it dismounts), sprint is ignored (R16).
+     */
+    public record Input(boolean forward, boolean backward, boolean left, boolean right, boolean jump) {
+        /** No key held. */
+        public static final Input NONE = new Input(false, false, false, false, false);
+    }
+
+    /** The mount's result (R2, R15): mounted, or the FIRST check that refused, in the order checked. */
+    public enum Mount {
+        MOUNTED("mounted"),
+        HAND("hand"),
+        OWNER("owner"),
+        HAND_FULL("hand-full"),
+        SNEAKING("sneaking"),
+        RIDING("riding"),
+        OCCUPIED("occupied"),
+        DEAD("dead"),
+        LEAPING("leaping"),
+        /** The server refused the passenger ({@code addPassenger} answered false). Never a verdict; set after it. */
+        SERVER("server");
+
+        private final String token;
+
+        Mount(String token) {
+            this.token = token;
+        }
+
+        /** The trace's {@code result=}: {@code mounted}, or {@code refused:<reason>}. */
+        public String result() {
+            return this == MOUNTED ? token : "refused:" + token;
+        }
+    }
+
+    /**
+     * What the mount verdict reads, each read on his thread at his click. (A {@code record} is a small immutable class whose
+     * constructor and getters Java writes from this list.)
+     *
+     * @param mainHand      the click came from his MAIN hand ({@code EquipmentSlot.HAND})
+     * @param owner         he owns this summon
+     * @param mainHandEmpty nothing is in his main hand
+     * @param sneaking      he is holding sneak
+     * @param riding        he already rides something
+     * @param occupied      the body already carries a passenger
+     * @param alive         the body is alive and valid
+     * @param leaping       the body is in a leap's flight
+     */
+    public record Ask(boolean mainHand, boolean owner, boolean mainHandEmpty, boolean sneaking, boolean riding,
+                      boolean occupied, boolean alive, boolean leaping) { }
+
+    /** Why he got off (R11, R12, R15): the trace's {@code reason=}. */
+    public enum Dismount {
+        SNEAK, DEATH, REPLACE, REMOVED, QUIT, OTHER;
+
+        public String token() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** The ride block of {@code def}, or none: only a guard has one (R1). */
+    public static Optional<SummonDefinition.Ride> rideOf(SummonDefinition def) {
+        return def.ride();
+    }
+
+    /**
+     * R2, THE MOUNT VERDICT, checked in this order: the ride block (none: EMPTY, and no line is written); the hand is his
+     * main hand; he is the owner; his main hand is empty; he is not sneaking; he rides nothing; the body has no passenger;
+     * the body is alive; it is not in a leap's flight. The first that fails is the refusal.
+     */
+    public static Optional<Mount> verdict(Optional<SummonDefinition.Ride> ride, Ask ask) {
+        if (ride.isEmpty()) return Optional.empty();
+        if (!ask.mainHand()) return Optional.of(Mount.HAND);
+        if (!ask.owner()) return Optional.of(Mount.OWNER);
+        if (!ask.mainHandEmpty()) return Optional.of(Mount.HAND_FULL);
+        if (ask.sneaking()) return Optional.of(Mount.SNEAKING);
+        if (ask.riding()) return Optional.of(Mount.RIDING);
+        if (ask.occupied()) return Optional.of(Mount.OCCUPIED);
+        if (!ask.alive()) return Optional.of(Mount.DEAD);
+        if (ask.leaping()) return Optional.of(Mount.LEAPING);
+        return Optional.of(Mount.MOUNTED);
+    }
+
+    /**
+     * R6, THE STEERING: where his keys send the body, at {@code speedPerSecond}, as a velocity in blocks a tick. With
+     * f = forward - backward and s = left - right, the direction is f x his facing + s x his left, horizontal, then
+     * normalised, so a diagonal is as fast as a straight line. Opposite keys cancel; no key is zero.
+     */
+    public static Vec3 steer(double yaw, Input in, double speedPerSecond) {
+        int f = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
+        int s = (in.left() ? 1 : 0) - (in.right() ? 1 : 0);
+        double r = Math.toRadians(yaw);
+        Vec3 facing = new Vec3(-Math.sin(r), 0, Math.cos(r));
+        Vec3 left = new Vec3(Math.cos(r), 0, Math.sin(r));
+        Vec3 dir = facing.scale(f).add(left.scale(s));
+        if (dir.lengthSquared() < 1e-12) return Vec3.ZERO;
+        return dir.normalize().scale(speedPerSecond / TICKS_PER_SECOND);
+    }
+
+    /**
+     * R7, ONE TICK OF THE RIDE: the velocity to write, or EMPTY in a leap's flight (the flight holds its own line, and the
+     * ride writes nothing but the turn). Never the vertical: {@code currentY} is the body's own and goes back unchanged.
+     */
+    public static Optional<Vec3> tickVelocity(boolean inFlight, double yaw, Input in, double speedPerSecond,
+                                              double currentY) {
+        if (inFlight) return Optional.empty();
+        Vec3 h = steer(yaw, in, speedPerSecond);
+        return Optional.of(new Vec3(h.x(), currentY, h.z()));
+    }
+
+    /** R9: the jump key went from up to down between two snapshots. Held, it does not leap again. */
+    public static boolean jumpPressed(Input before, Input after) {
+        return !before.jump() && after.jump();
+    }
+
+    /** R12: our removal's cause, as the dismount's reason. A death, a replace and a quit keep their names. */
+    public static Dismount of(SummonRemoval cause) {
+        return switch (cause) {
+            case DEATH -> Dismount.DEATH;
+            case REPLACE -> Dismount.REPLACE;
+            case QUIT -> Dismount.QUIT;
+            default -> Dismount.REMOVED;
+        };
+    }
+
+    /** R11: a dismount no path of ours asked for. Vanilla's Shift ({@code Player.rideTick}) is sneak; anything else, other. */
+    public static Dismount vanilla(boolean sneaking) {
+        return sneaking ? Dismount.SNEAK : Dismount.OTHER;
+    }
+}

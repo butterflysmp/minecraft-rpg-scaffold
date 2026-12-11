@@ -1464,10 +1464,36 @@ public final class RpgListeners implements Listener {
                 });
     }
 
-    /** D1: untamed and ownerless, so every interaction is refused: feeding, a bone, a dye, a name tag, sitting. */
+    /**
+     * D1: untamed and ownerless, so every interaction is refused: feeding, a bone, a dye, a name tag, sitting. The cancel
+     * comes FIRST and is unconditional (the seat's fork 5: both events still cancelled), and a rideable summon is then
+     * offered to the ride's mount verdict (R2, PR 4, 2026-12-08). READ (the reads account H.g): on 26.3 a right click on an
+     * entity raises ONE {@code PlayerInteractAtEntityEvent}, which shares this event's handler list, so this runs once per
+     * click per hand.
+     */
     @EventHandler(ignoreCancelled = true)
     public void onSummonInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {
-        if (isSummon(event.getRightClicked())) event.setCancelled(true);
+        if (!isSummon(event.getRightClicked())) return;
+        event.setCancelled(true);
+        summons.rides().interact(event.getPlayer(), event.getRightClicked(), event.getHand());   // R2
+    }
+
+    /**
+     * R5 (PR 4, 2026-12-08): HIS KEYS, from the server's own event (READ, the reads account H.f: raised on his thread by
+     * {@code handlePlayerInput}, only when his input changed). A rider's snapshot is stored; anyone else is ignored.
+     */
+    @EventHandler
+    public void onRideInput(org.bukkit.event.player.PlayerInputEvent event) {
+        summons.rides().input(event.getPlayer(), event.getInput());
+    }
+
+    /**
+     * R11 (PR 4, 2026-12-08): THE ONE DISMOUNT LISTENER, for every way off (vanilla's Shift, and each eject of ours, R12).
+     * It NEVER cancels. MONITOR and ignoreCancelled, so it cleans up only after a dismount that stands.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRideDismount(org.bukkit.event.entity.EntityDismountEvent event) {
+        if (event.getEntity() instanceof Player him) summons.rides().dismounted(him, event.getDismounted());
     }
 
     /**
@@ -3076,6 +3102,7 @@ public final class RpgListeners implements Listener {
         io.github.butterflysmp.rpg.paper.summon.SummonRemovals.removeAllOf(adapters, event.getPlayer().getUniqueId(),
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.QUIT);
                 summons.feeds().forget(event.getPlayer().getUniqueId());   // 4b: nothing of his is kept
+        summons.rides().quit(event.getPlayer());   // R5: his ride and its snapshot (he was ejected just above, R12)
         // His blink (the Blink Tome's K4): a blinked state ends on his quit, taking off only what it applied, while he is
         // still valid; and his check clock stops.
         healthSystem.blinkTomes().ifPresent(b -> b.onQuit(event.getPlayer()));

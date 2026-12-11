@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.summon;
 
 import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.summon.SummonRemoval;
+import io.github.butterflysmp.rpg.core.summon.SummonRide;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -47,6 +48,7 @@ public final class SummonRemovals {
         Entity body = Bukkit.getEntity(s.body());
         Vec3 at = body == null ? null : vec(body.getLocation());   // O2: gone means at=unknown
         ctx.stats().clear(s.body());
+        if (body != null) SummonRides.eject(ctx, body, SummonRide.of(cause));   // R12: him off first, in this tick
         if (body != null && body.isValid()) body.remove();
         ctx.log().info(SummonTrace.removed(s, at, cause));
     }

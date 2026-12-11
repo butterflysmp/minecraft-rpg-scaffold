@@ -106,6 +106,10 @@ public final class SummonGoal implements Goal<Mob> {
     }
 
     @Override public void tick() {
+        if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // R4: ridden, it yields entirely, before decide
+            current = Optional.empty();   // R3: its held target is dropped (the store's was cleared at the mount)
+            return;
+        }
         Player owner = Bukkit.getPlayer(summon.owner());
         if (owner == null || !owner.isOnline() || !owner.getWorld().equals(body.getWorld())) return;   // the backstop's
         long now = Bukkit.getCurrentTick();
