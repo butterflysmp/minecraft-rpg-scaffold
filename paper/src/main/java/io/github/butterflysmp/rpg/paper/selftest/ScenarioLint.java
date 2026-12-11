@@ -263,6 +263,7 @@ final class ScenarioLint {
     /** X6 (b): a step that reads his look: a press, the stone's Q ({@code drop}), or a look-reading command. */
     static boolean readsLook(Scenario.Step step) {
         return presses(step.verb()) || step.verb() == Scenario.Verb.DROP
+                || step.verb() == Scenario.Verb.RIDE_INPUT   // PR 5 (D2): the ride steers and leaps along his yaw
                 || (step.verb() == Scenario.Verb.CMD && LOOK_COMMAND.matcher(step.arg().trim()).find());
     }
 
@@ -417,6 +418,7 @@ final class ScenarioLint {
     /** X1: does this step read a summon: a {@code probe_summon}, or a command whose selector names a summon's entity. */
     static boolean usesSummon(Scenario.Verb v, String a) {
         if (v == Scenario.Verb.PROBE_SUMMON) return true;
+        if (v == Scenario.Verb.MOUNT || v == Scenario.Verb.PROBE_RIDE) return true;   // PR 5 (D2): each reads his summon
         return v == Scenario.Verb.CMD && SUMMON_SELECTORS.stream().anyMatch(a::contains);
     }
 
@@ -468,6 +470,14 @@ final class ScenarioLint {
     private static final Pattern QUOTED = Pattern.compile("\"([^\"]*)\"");
     /** A {@code tp} that carries a rotation: {@code tp @s <x> <y> <z> <yaw> <pitch>}, alone or after {@code run}. */
     private static final Pattern TP_TURN = Pattern.compile("(?:^|\\s)tp\\s+@s\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+");
+    /**
+     * A {@code rotate @s <yaw> <pitch>} (PR 5, 2026-12-08): it turns him with NO teleport, so it is the one view-setting
+     * step that keeps him in a saddle. READ, the server jar: {@code RotateCommand.rotate} calls
+     * {@code Entity.forceSetRotation}, which on a {@code ServerPlayer} sets the rotation and sends
+     * {@code ClientboundPlayerRotationPacket}; neither calls {@code stopRiding}. A {@code tp} or an {@code aim}
+     * ({@code teleportAsync}) is a teleport, which a ride must not be put through.
+     */
+    private static final Pattern ROTATE_TURN = Pattern.compile("^rotate\\s+@s\\s+\\S+\\s+\\S+$");
     private static final Pattern CANDIDATE = Pattern.compile("^rpg enchant candidate\\s+(\\d+)\\s+\\S+$");
 
     /** A relative summon's offset and tags; empty for anything but {@code summon <type> ~ ~ ~ [nbt]}. */
@@ -498,7 +508,8 @@ final class ScenarioLint {
     static boolean turns(Scenario.Step step) {
         return switch (step.verb()) {
             case AIM, AIM_BLOCK, AIM_PATCH, AIM_SHAPE, RETURN -> true;
-            case CMD -> TP_TURN.matcher(step.arg().trim()).find() || step.arg().contains(" facing ");
+            case CMD -> TP_TURN.matcher(step.arg().trim()).find() || step.arg().contains(" facing ")
+                    || ROTATE_TURN.matcher(step.arg().trim()).matches();   // PR 5: the turn that keeps him in a saddle
             default -> false;
         };
     }

@@ -422,6 +422,13 @@ final class SelfTestStaging {
                     : java.util.Optional.of("vanilla_use takes '<blue_dye|lapis_block|trim|raw_gold_block|netherite> <held|plain>',"
                             + " 'furnace_load <held|plain> <dx> <dy> <dz>', 'furnace_read <dx> <dy> <dz>', 'pickup <held|plain>"
                             + " <tag>' or 'pickup_read <tag>', got '" + arg + "'");
+            case MOUNT, PROBE_RIDE -> SelfTestRide.weaponArg(arg) ? java.util.Optional.empty()
+                    : java.util.Optional.of(verb.name().toLowerCase(java.util.Locale.ROOT) + " takes a weapon id, got '" + arg + "'");
+            case RIDE_INPUT -> SelfTestRide.parseKeys(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("ride_input takes '<forward> <backward> <left> <right> <jump>', each 0 or 1, got '"
+                            + arg + "'");
+            case SNEAK -> SelfTestRide.parseSneak(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("sneak takes on or off, got '" + arg + "'");
             case SATURATION -> saturationArg(arg) ? java.util.Optional.empty()
                     : java.util.Optional.of("saturation takes a number from 0 to 20, got '" + arg + "'");
             case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE, OLD_FORM, PROBE_ACCESSORIES -> arg.isBlank() ? java.util.Optional.empty()

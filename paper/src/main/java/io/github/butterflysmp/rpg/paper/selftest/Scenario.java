@@ -500,6 +500,24 @@ public record Scenario(String gate, String row, List<Step> steps) {
          */
         PROBE_SIDEBAR,
         /** A line for the reader. Changes nothing. */
+        /**
+         * {@code <weapon>} (the rideable wolf, PR 5, D1): a synthetic {@code PlayerInteractEntityEvent}, {@code HAND}, on
+         * HIS summon of that weapon, into every listener; the shipped mount path decides ({@link SelfTestRide}). Logs
+         * {@code DRIVE mount ... cancelled= vehicle=}, read back after the event.
+         */
+        MOUNT,
+        /**
+         * {@code "<forward> <backward> <left> <right> <jump>"}, each 0 or 1 (D1): a synthetic {@code PlayerInputEvent}
+         * into every listener, the ride's own key route (R5). Sneak and sprint are false.
+         */
+        RIDE_INPUT,
+        /** {@code on|off} (D1): {@code Player#setSneaking}, the shift vanilla's {@code rideTick} reads to dismount him. */
+        SNEAK,
+        /**
+         * {@code <weapon>} (D1): {@code RIDEPROBE} his vehicle, the body's passengers, both positions, the body's yaw, its
+         * STEP_HEIGHT and whether it is on the ground. It never judges.
+         */
+        PROBE_RIDE,
         NOTE
     }
 }
