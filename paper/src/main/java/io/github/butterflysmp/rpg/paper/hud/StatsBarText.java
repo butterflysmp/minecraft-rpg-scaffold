@@ -189,6 +189,15 @@ public final class StatsBarText {
     public static final NamedTextColor SOULS_COLOR = NamedTextColor.DARK_GREEN;
 
     /**
+     * ST4: Strength's colour. SEAT PLACEHOLDER 2026-12-08 ("a colour no other field uses"). LIGHT_PURPLE: measured
+     * 2026-12-08 across {@code paper/hud} and {@code paper/health}, the colours in use are AQUA, BLUE, DARK_GRAY,
+     * DARK_GREEN, GOLD, GRAY, GREEN, RED, WHITE and YELLOW; LIGHT_PURPLE is none of them. Its glyph is {@link #SWORDS},
+     * also the seat's placeholder, and the stat sheet's damage field already wears that glyph (in GOLD): the same symbol
+     * on two surfaces for two stats is OPEN FOR BEN.
+     */
+    public static final NamedTextColor STRENGTH_COLOR = NamedTextColor.LIGHT_PURPLE;
+
+    /**
      * The gap between fields. Wide enough that the fields read as separate on a background-less bar --
      * the only thing separating them, since none carries a bracket or a divider.
      */
@@ -229,6 +238,25 @@ public final class StatsBarText {
     public static Component of(double currentHp, double maxHp,
                                int loadedRounds, int magazineCapacity, double defense,
                                double currentMana, double maxMana, double currentSouls, double maxSouls) {
+        return of(currentHp, maxHp, loadedRounds, magazineCapacity, defense, currentMana, maxMana, currentSouls, maxSouls,
+                false, 0, 0);
+    }
+
+    /**
+     * THE BAR WITH THE STRENGTH FIELD (the seat's ST4, 2026-12-08; BEN: "A new resource shown on the action bar" and
+     * "This bar is Melee exclusive"): {@code currentStrength/maxStrength}, whole numbers, drawn only when
+     * {@code meleeHeld} (his main hand is a {@code class: melee} weapon, {@code MeleeStrength.isMelee}, read fresh by the
+     * caller every beat).
+     *
+     * <p><b>IT GOES LAST, AFTER SOULS (CC'S CALL, 2026-12-08)</b>, for the reason S8 put souls after mana: it moves NO
+     * index in the layouts above, so every bar drawn without a melee weapon is, child for child, the bar before Strength
+     * existed. The alternative was beside mana (the two spendable resources together), which would move souls' index.
+     * Glyph {@link #SWORDS} and colour {@link #STRENGTH_COLOR} are SEAT PLACEHOLDERS 2026-12-08.
+     */
+    public static Component of(double currentHp, double maxHp,
+                               int loadedRounds, int magazineCapacity, double defense,
+                               double currentMana, double maxMana, double currentSouls, double maxSouls,
+                               boolean meleeHeld, double currentStrength, double maxStrength) {
         Component health = Component.text(field(HEART, currentHp, maxHp), HEALTH_COLOR);
         Component mana = Component.text(field(SPARK, currentMana, maxMana), MANA_COLOR);
         Component gap = Component.text(FIELD_GAP);
@@ -253,6 +281,10 @@ public final class StatsBarText {
         if (showsSouls(maxSouls)) {
             parts.add(gap);
             parts.add(Component.text(field(SKULL, currentSouls, maxSouls), SOULS_COLOR));
+        }
+        if (meleeHeld) {
+            parts.add(gap);
+            parts.add(Component.text(field(SWORDS, currentStrength, maxStrength), STRENGTH_COLOR));
         }
         return Component.textOfChildren(parts.toArray(new Component[0]));
     }

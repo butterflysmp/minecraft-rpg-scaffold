@@ -70,18 +70,37 @@ public final class ResourcePool {
     private final LongSupplier currentTick;
     private final MaxResolver max;
     private final RegenResolver regen;
+    private final java.util.function.ToLongFunction<String> idleTicks;
     private final Map<UUID, Map<String, Entry>> pools = new ConcurrentHashMap<>();
 
     /**
-     * Both the ceiling and the SLOPE are per owner -- the shape as of Stats Slice 2.
+     * Both the ceiling and the SLOPE are per owner -- the shape as of Stats Slice 2. No resource waits before it
+     * regenerates (an idle delay of 0 for every id), which is every pool built before Strength.
      */
     public ResourcePool(LongSupplier currentTick, MaxResolver max, RegenResolver regen) {
+        this(currentTick, max, regen, resourceId -> NO_IDLE);
+    }
+
+    /**
+     * THE IDLE DELAY (the seat's ST2, 2026-12-08; BEN: "It only regens if you haven't attacked for 5 seconds or more"):
+     * per RESOURCE, in ticks, counted from the entry's last write. Nothing regenerates until it has passed; then the
+     * rate applies to the ticks after it ({@link #valueAt}). A fixed rule of the resource, never of the owner, so it is a
+     * function of the id alone. Mana and souls answer {@link #NO_IDLE}, and at 0 the arithmetic is the old one exactly
+     * ({@code max(0, elapsed - 0) == elapsed}).
+     */
+    public ResourcePool(LongSupplier currentTick, MaxResolver max, RegenResolver regen,
+                        java.util.function.ToLongFunction<String> idleTicks) {
         if (max == null) throw new IllegalArgumentException("a max resolver is required");
         if (regen == null) throw new IllegalArgumentException("a regen resolver is required");
+        if (idleTicks == null) throw new IllegalArgumentException("an idle-delay function is required");
         this.currentTick = currentTick;
         this.max = max;
         this.regen = regen;
+        this.idleTicks = idleTicks;
     }
+
+    /** A resource that starts regenerating the tick after it is written: every resource but Strength. */
+    public static final long NO_IDLE = 0L;
 
     /**
      * A per-owner ceiling with one rate for everyone -- the Slice 2b shape.
@@ -159,7 +178,7 @@ public final class ResourcePool {
         Map<String, Entry> owned = pools.get(owner);
         Entry entry = owned == null ? null : owned.get(resourceId);
         double ceiling = max.maxFor(owner, resourceId);
-        return entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, regen.regenFor(owner, resourceId));
+        return entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, regen.regenFor(owner, resourceId), idleTicks.applyAsLong(resourceId));
     }
 
     /**
@@ -204,9 +223,44 @@ public final class ResourcePool {
      * rate that changed mid-window re-prices ticks that have already passed. That is why a mana-regen
      * modifier change has to pin the current value, while a health-regen one does not.
      */
-    private double regenerated(Entry entry, double ceiling, double regenPerTick) {
-        long elapsed = Math.max(0, currentTick.getAsLong() - entry.asOfTick());
-        return Math.min(ceiling, entry.amount() + elapsed * regenPerTick);
+    private double regenerated(Entry entry, double ceiling, double regenPerTick, long idle) {
+        return valueAt(entry.amount(), entry.asOfTick(), currentTick.getAsLong(), ceiling, regenPerTick,
+                idle);
+    }
+
+    /**
+     * THE ONE REGENERATION FORMULA, pure (the seat's ST2, 2026-12-08): the value written at {@code asOfTick} as read at
+     * {@code now}. Up to and including {@code asOfTick + idle} it is {@code amount}; after that it rises by
+     * {@code ratePerTick} for each tick past the idle delay, capped at {@code ceiling}:
+     * {@code min(ceiling, amount + max(0, now - asOfTick - idle) x ratePerTick)}.
+     *
+     * <p>For Strength (BEN: "It only regens if you haven't attacked for 5 seconds or more. After it starts regening, it
+     * takes 5 seconds to fully fill from 0.") the idle is 100 ticks and the rate is max/100 a tick. With {@code idle 0}
+     * (mana, souls) it is the formula this class always used.
+     */
+    public static double valueAt(double amount, long asOfTick, long now, double ceiling, double ratePerTick, long idle) {
+        long regenerating = Math.max(0, now - asOfTick - idle);
+        return Math.min(ceiling, amount + regenerating * ratePerTick);
+    }
+
+    /**
+     * THE ATTACK STAMP (the seat's ST3, 2026-12-08): re-write this owner's CURRENT value at this tick, as one atomic
+     * step, so whatever idle delay the resource has starts again from now. Nothing is spent and nothing is gained: the
+     * value after equals the value before. An owner with no entry is written at what an absent entry reads (full, for
+     * Strength). Returns that value.
+     */
+    public double restamp(UUID owner, String resourceId) {
+        double ceiling = max.maxFor(owner, resourceId);
+        double ratePerTick = regen.regenFor(owner, resourceId);
+        long idle = idleTicks.applyAsLong(resourceId);   // ST2: resolved once, outside compute, as the rate is
+        Map<String, Entry> owned = pools.computeIfAbsent(owner, id -> new ConcurrentHashMap<>());
+        double[] seen = {0};
+        owned.compute(resourceId, (id, entry) -> {
+            double now = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick, idle);
+            seen[0] = now;
+            return new Entry(now, currentTick.getAsLong());
+        });
+        return seen[0];
     }
 
     /**
@@ -232,6 +286,7 @@ public final class ResourcePool {
         // compute(), and peeking with a get() first would break the atomicity the compute is here for.
         // So it pays one possibly-unused resolve to keep the spend a single atomic step.
         double ratePerTick = regen.regenFor(owner, resourceId);
+        long idle = idleTicks.applyAsLong(resourceId);   // ST2: resolved once, outside compute, as the rate is
 
         Map<String, Entry> owned = pools.computeIfAbsent(owner, id -> new ConcurrentHashMap<>());
 
@@ -241,7 +296,7 @@ public final class ResourcePool {
         // that fits 2 -- verified, not theoretical.
         boolean[] consumed = {false};
         owned.compute(resourceId, (id, entry) -> {
-            double available = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick);
+            double available = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick, idle);
             if (available < amount) {
                 return entry; // untouched; null stays absent, which reads as full (as EMPTY for souls)
             }
@@ -261,10 +316,11 @@ public final class ResourcePool {
     public double consumeAll(UUID owner, String resourceId) {
         double ceiling = max.maxFor(owner, resourceId);
         double ratePerTick = regen.regenFor(owner, resourceId);
+        long idle = idleTicks.applyAsLong(resourceId);   // ST2: resolved once, outside compute, as the rate is
         Map<String, Entry> owned = pools.computeIfAbsent(owner, id -> new ConcurrentHashMap<>());
         double[] taken = {0};
         owned.compute(resourceId, (id, entry) -> {
-            double available = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick);
+            double available = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick, idle);
             if (!(available > 0) || Double.isInfinite(available)) return entry;   // nothing to take: untouched
             taken[0] = available;
             return new Entry(0, currentTick.getAsLong());
@@ -301,10 +357,11 @@ public final class ResourcePool {
     public Change gain(UUID owner, String resourceId, double amount) {
         double ceiling = max.maxFor(owner, resourceId);
         double ratePerTick = regen.regenFor(owner, resourceId);
+        long idle = idleTicks.applyAsLong(resourceId);   // ST2: resolved once, outside compute, as the rate is
         Map<String, Entry> owned = pools.computeIfAbsent(owner, id -> new ConcurrentHashMap<>());
         double[] seen = new double[2];
         owned.compute(resourceId, (id, entry) -> {
-            double before = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick);
+            double before = entry == null ? absentValue(resourceId, ceiling) : regenerated(entry, ceiling, ratePerTick, idle);
             double after = Double.isFinite(amount) && amount > 0 ? Math.max(before, Math.min(ceiling, before + amount)) : before;
             seen[0] = before;
             seen[1] = after;

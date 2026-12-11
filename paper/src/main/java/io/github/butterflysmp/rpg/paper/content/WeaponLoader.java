@@ -407,7 +407,7 @@ public final class WeaponLoader {
                     abilityName,
                     element,
                     t.getInt("cooldown_ticks", 0),
-                    AbilitySchema.parseCost(t.getConfigurationSection("cost")),
+                    AbilitySchema.parseWeaponCost(t.getConfigurationSection("cost")),
                     cast,
                     AbilitySchema.parseEffects(t.getMapList("on_hit")),
                     description,

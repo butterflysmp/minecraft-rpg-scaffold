@@ -70,6 +70,13 @@ public final class WeaponLeftClickListener implements Listener {
         this.summons = summons;   // 3b: a summon cast is decided before it is charged
     }
 
+    /** ST3 (2026-12-08): the attack stamp. Bound after construction, by RpgPlugin; unbound, a swing stamps nothing. */
+    private volatile io.github.butterflysmp.rpg.paper.weapon.StrengthStamps strength;
+
+    public void bindStrength(io.github.butterflysmp.rpg.paper.weapon.StrengthStamps strength) {
+        this.strength = strength;
+    }
+
     @EventHandler
     public void onArmSwing(PlayerArmSwingEvent event) {
         if (!isLeftClick(event.getHand())) return;
@@ -102,6 +109,11 @@ public final class WeaponLeftClickListener implements Listener {
      * which is what preserves the swing-silence above.
      */
     private void onSwing(Player player) {
+        // ST3 (the seat, 2026-12-08): EVERY main-hand swing of a melee weapon stamps his Strength, hit or miss, cast or
+        // not, before anything below can return. This is the stamp's one seam (StrengthStamps' javadoc says why).
+        io.github.butterflysmp.rpg.paper.weapon.StrengthStamps stamps = strength;
+        if (stamps != null) stamps.onSwing(player);
+
         // THE RELOAD, AND IT IS TRIED BEFORE THE SWING. Left-click is the reload input for a quiver
         // weapon, and WeaponDefinition refuses a weapon that declares both a quiver and a left_click
         // trigger, so these two can never both apply to one item.

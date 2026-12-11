@@ -173,6 +173,30 @@ public final class RpgPlugin extends JavaPlugin {
      */
     private static final double MANA_PER_TICK = MAX_MANA / (MANA_REFILL_SECONDS * 20);
 
+    /**
+     * STRENGTH'S THREE NUMBERS (the seat's ST2, 2026-12-08), here beside mana's because this is where a resource's base
+     * numbers live. BEN, 2026-12-08: "It, like mana, defaults to a 100 cap, but regens much faster. The difference is it
+     * doesn't passively regen. It only regens if you haven't attacked for 5 seconds or more. After it starts regening, it
+     * takes 5 seconds to fully fill from 0."
+     *
+     * <p>The cap: "defaults to a 100 cap".
+     */
+    static final double STRENGTH_MAX = 100.0;
+
+    /** The idle wait, in ticks, from his last attack (or spend) to the first tick of regeneration: "5 seconds or more". */
+    static final long STRENGTH_IDLE_TICKS = 100;
+
+    /** Ticks to fill from 0 once regeneration starts: "it takes 5 seconds to fully fill from 0". */
+    static final long STRENGTH_FILL_TICKS = 100;
+
+    /** The rate, per tick: the cap over the fill time, one division, so the bar fills in exactly the fill time. */
+    static final double STRENGTH_PER_TICK = STRENGTH_MAX / STRENGTH_FILL_TICKS;
+
+    /** The pool's idle delay per resource (ST2): Strength's wait, and none for any other resource. */
+    static long idleTicksOf(String resourceId) {
+        return ResourceCost.STRENGTH.equals(resourceId) ? STRENGTH_IDLE_TICKS : ResourcePool.NO_IDLE;
+    }
+
     private Scheduler scheduler;
     private Keys keys;
     private AdapterContext adapters;
@@ -766,12 +790,19 @@ public final class RpgPlugin extends JavaPlugin {
                         ? MAX_MANA + stats.maxManaBonusValue(owner)
                         : ResourceCost.SOULS.equals(resourceId)
                         ? stats.maxSoulsValue(owner)
+                        : ResourceCost.STRENGTH.equals(resourceId)
+                        ? STRENGTH_MAX
                         : MAX_MANA,
                 (owner, resourceId) -> ResourceCost.DEFAULT_RESOURCE.equals(resourceId)
                         ? MANA_PER_TICK + ManaRegen.perTick(stats.manaRegenBonusValue(owner))
                         : ResourceCost.SOULS.equals(resourceId)
                         ? 0.0
-                        : MANA_PER_TICK);
+                        : ResourceCost.STRENGTH.equals(resourceId)
+                        ? STRENGTH_PER_TICK
+                        : MANA_PER_TICK,
+                // ST2 (2026-12-08): Strength waits STRENGTH_IDLE_TICKS from its last write before it refills; every other
+                // resource refills from the tick after it is written, as before.
+                RpgPlugin::idleTicksOf);
         this.abilityService = new AbilityService(abilities, cooldowns, resources);
         // CHRONOS'S TRACE (the seat's T8, 2026-11-28): EVERY cooldown the service starts, reduced or not, while trace is
         // on (/rpg mobtrace, the selftest's `trace: on`). Called on the caster's own thread, inside resolve.
@@ -1100,6 +1131,12 @@ public final class RpgPlugin extends JavaPlugin {
         // writers). The selftest's RELOAD drives the same method (SelfTestService.bindLeftClick).
         WeaponLeftClickListener leftClick =
                 new WeaponLeftClickListener(adapters, weapons, weaponService, cooldowns, fireCadence, summons);
+        // STRENGTH (the seat's ST1 and ST3, 2026-12-08): one service, bound to both listeners inside onEnable, before any
+        // player can join -- the swing stamps, the join and the respawn fill.
+        io.github.butterflysmp.rpg.paper.weapon.StrengthStamps strengthStamps =
+                new io.github.butterflysmp.rpg.paper.weapon.StrengthStamps(resources, adapters, Bukkit::getCurrentTick);
+        leftClick.bindStrength(strengthStamps);
+        listeners.bindStrength(strengthStamps);
         getServer().getPluginManager().registerEvents(leftClick, this);
         selfTest.bindLeftClick(leftClick::swing);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE

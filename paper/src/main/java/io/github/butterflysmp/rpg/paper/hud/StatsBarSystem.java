@@ -164,7 +164,12 @@ public final class StatsBarSystem {
                     resources.max(id, ResourceCost.DEFAULT_RESOURCE),
                     // S8 (2026-11-28): his souls, LAST; the field is absent while his max is 0.
                     resources.current(id, ResourceCost.SOULS),
-                    resources.max(id, ResourceCost.SOULS)));
+                    resources.max(id, ResourceCost.SOULS),
+                    // ST4 (2026-12-08): his Strength, LAST, only while his main hand is a melee weapon, read this beat.
+                    io.github.butterflysmp.rpg.core.weapon.MeleeStrength.isMelee(WeaponItems.heldWeaponId(player, adapters.keys())
+                            .flatMap(adapters.weapons()::find)),
+                    resources.current(id, ResourceCost.STRENGTH),
+                    resources.max(id, ResourceCost.STRENGTH)));
             return true; // never done: runs until the player quits or dies
         }, () -> tasks.remove(id));
 

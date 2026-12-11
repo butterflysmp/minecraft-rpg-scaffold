@@ -46,6 +46,15 @@ public record ResourceCost(String resourceId, double amount, boolean all) {
      */
     public static final String SOULS = "souls";
 
+    /**
+     * STRENGTH (the seat's ST1, 2026-12-08; BEN: "Strength. A new resource shown on the action bar. It, like mana,
+     * defaults to a 100 cap, but regens much faster."): the third resource, in the same pool. Like mana it is FULL for an
+     * owner with no entry. Unlike mana it does not regenerate while he keeps attacking: the pool waits out an IDLE delay
+     * from his last write before it refills ({@code ResourcePool.valueAt}). A cost naming it is accepted only on a
+     * {@code class: melee} weapon's trigger (ST5, BEN: "This bar is Melee exclusive").
+     */
+    public static final String STRENGTH = "strength";
+
     /** The reserved free-trigger sentinel. Not a pool: nothing is ever spent or displayed for it. */
     public static final ResourceCost FREE = new ResourceCost("none", 0);
 }
