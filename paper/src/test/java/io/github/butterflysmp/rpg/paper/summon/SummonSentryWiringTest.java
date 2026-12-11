@@ -91,7 +91,7 @@ class SummonSentryWiringTest {
     @Test
     void theCastPathTakesNoClass_andTheRemovalHooksNameNoKind() throws IOException {
         String service = flat(PAPER.resolve("summon/SummonService.java"));
-        assertTrue(service.contains("public CastResult cast(Player player, WeaponDefinition weapon, CastSpec.Summon spec, int score, Supplier<CastResult> charge)"),
+        assertTrue(service.contains("public CastResult cast(Player player, WeaponDefinition weapon, CastSpec.Summon spec, int score, io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants, Supplier<CastResult> charge)"),   // 2026-12-08: + the enchants read at the cast (C2), still no class
                 "the cast's whole input: no class");
         String removals = flat(PAPER.resolve("summon/SummonRemovals.java"));
         assertTrue(removals.contains("SummonRemoval"), "control: the file was read");
@@ -121,7 +121,7 @@ class SummonSentryWiringTest {
         }
         assertEquals(List.of(), named);
         // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8 (SummonBolt, S1/G5; SummonVanguardGoal); ls core/.../core/summon/*.java | wc -l = 14 (SummonVanguard; SummonDrops).
-        assertEquals(30, read, "control: the summon code was walked");   // 2026-12-08: paper summon 13 (+ SummonBites, SummonLeaps, SummonRides, BiteSweep), core 17 (+ SummonBite, SummonLeap, SummonRide)
+        assertEquals(32, read, "control: the summon code was walked");   // 2026-12-08 (summoner enchants): paper summon 14 (+ SummonEnchantItems), core 18 (+ SummonEnchants); 30 before. 2026-12-08: paper summon 13 (+ SummonBites, SummonLeaps, SummonRides, BiteSweep), core 17 (+ SummonBite, SummonLeap, SummonRide)
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
                 .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
     }

@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * enchants, then pinned: the pools are what the roll will offer the Bone Whistle (class summoner, element kinetic since
  * 2026-12-08, Ben: "Kinetic"; was nature). Its unique slot is still empty: Kinetic Tremors requires a wielder's hit, which a
  * weapon whose triggers are all summon casts lacks (ruling K).
+ *
+ * <p><b>2026-12-08 (the summoner enchants, C3):</b> the class HAS class enchants now. Empower and Thick Skin join slots 2
+ * and 3 of every summoner weapon; the test names keep their old wording, and the assertions are the measured pools.
  */
 class SummonerPoolsTest {
 
@@ -46,7 +49,7 @@ class SummonerPoolsTest {
         List<String> warnings = new ArrayList<>();
         EnchantRegistry r = EnchantLoader.withWeapons(quiet(warnings), ELEMENTS::contains, weapons::find, false)
                 .loadAll(new File(Path.of("src", "main", "resources", "content", "enchants").toString()));
-        assertEquals(40, r.all().size(), "2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
+        assertEquals(42, r.all().size(), "2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
         return EnchantRollItems.roster(r.all());
     }
 
@@ -62,7 +65,7 @@ class SummonerPoolsTest {
                 GearClass.SUMMONER, roster));
         List<String> weapon = ids(EnchantRoll.weaponPoolFor("bone_whistle", EnchantRoll.Has.NOTHING, GearClass.SUMMONER,
                 roster));
-        assertEquals(List.of("unbreaking"), normal, "slots 2 and 3: the universal enchants alone");
+        assertEquals(List.of("empower", "thick_skin", "unbreaking"), normal, "slots 2 and 3: the universal enchants and, since 2026-12-08 (C3), the two summoner enchants");
         assertEquals(List.of(), unique, "slot 1: Kinetic Tremors is barred, no wielder's hit (ruling K)");
         // The control: the same roster gives a kinetic SUMMONER weapon WITH a wielder's hit Kinetic Tremors, so the empty
         // slot above is the requires gate, not an empty roster or the class.
@@ -82,7 +85,7 @@ class SummonerPoolsTest {
     @Test
     void theBlazeLanternsPools_holdNoFireEnchant() {
         var roster = roster();
-        assertEquals(List.of("unbreaking"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster)));
+        assertEquals(List.of("empower", "thick_skin", "unbreaking"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster)));
         assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(Optional.of("fire"), EnchantRoll.Has.NOTHING,
                 GearClass.SUMMONER, roster)), "slot 1: no fire enchant rolls on a summoner weapon");
         assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor("blaze_lantern", EnchantRoll.Has.NOTHING, GearClass.SUMMONER,

@@ -351,7 +351,28 @@ public enum EnchantEffect {
      * DISPLACEMENT, id {@code blink_range} (B1 and its amendment; Ben: "Increases the range of Blink by 4/8/12 blocks", "Use
      * Displacement instead"): blocks added to Blink's RANGE. Nothing alone.
      */
-    BLINK_RANGE(BLINK, io.github.butterflysmp.rpg.core.accessory.Blinks.Term.RANGE);
+    BLINK_RANGE(BLINK, io.github.butterflysmp.rpg.core.accessory.Blinks.Term.RANGE),
+
+    /**
+     * EMPOWER (the seat's brief of 2026-12-08, E1; Ben: <i>"Empower - the summon variant of Sharpness"</i>): a PERCENT on
+     * the DAMAGE of the summon the weapon it sits on casts. Content token {@code summon_damage}. The mechanism is
+     * {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#damage}, read ONCE at the cast and fixed on the summon.
+     *
+     * <p><b>A NEW MECHANISM AND NOT {@link #DAMAGE}, by this enum's own rule (E1's READ, 2026-12-08):</b> {@code DAMAGE}
+     * multiplies the WIELDER's own hit, read off the main hand at each hit through {@code GearClass.of}, and its gate
+     * refuses {@code class: summoner} by name ({@code EnchantDefinition}'s MAIN_HAND_ONLY). A summoner weapon lands no hit
+     * of its own (ruling K), so on it {@code DAMAGE} would multiply nothing. This one shares the curve's shape and the
+     * multiplier ({@code DamageEnchants.multiplier}) and none of the destination: a summon's stored damage, at its cast.
+     */
+    SUMMON_DAMAGE,
+
+    /**
+     * THICK SKIN (E1's sibling, T1; Ben: <i>"Thick Skin - Increases Summon HP by 20/40/60%"</i>): a PERCENT on the MAX
+     * HEALTH of the summon the weapon it sits on casts, which is born full. Content token {@code summon_health}. The
+     * mechanism is {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#health}, read once at the cast.
+     * Distinct from {@link #MAX_HEALTH}, which is points on the WEARER read off worn armour.
+     */
+    SUMMON_HEALTH;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

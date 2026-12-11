@@ -1,0 +1,36 @@
+package io.github.butterflysmp.rpg.paper.summon;
+
+import io.github.butterflysmp.rpg.core.enchant.EnchantEffect;
+import io.github.butterflysmp.rpg.core.enchant.EnchantState;
+import io.github.butterflysmp.rpg.core.summon.SummonEnchants;
+import io.github.butterflysmp.rpg.paper.adapter.Keys;
+import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
+import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
+import io.github.butterflysmp.rpg.paper.weapon.EnchantValues;
+import org.bukkit.inventory.ItemStack;
+
+/**
+ * C2 (the seat's brief of 2026-12-08): THE SUMMONER ENCHANTS ON THE WEAPON IN HIS HAND, READ ONCE AT THE CAST. The caller
+ * ({@code WeaponFire}, beside the score it reads off the same main hand) passes the result to the cast, which fixes it on
+ * the summon for its life ({@code SummonStore.Summon.cast}). Nothing is saved.
+ *
+ * <p>Bound by EFFECT, never by id ({@code EnchantValues}'s rule): a second Empower-like file is a yml file. The ACTIVE
+ * enchants only ({@code EnchantState.effective}): a locked candidate grants nothing.
+ */
+public final class SummonEnchantItems {
+
+    private SummonEnchantItems() {}
+
+    /** The held item's summoner enchants; {@link SummonEnchants.AtCast#NONE} for an item that carries none. */
+    public static SummonEnchants.AtCast atCast(ItemStack held, Keys keys, EnchantRegistry enchants) {
+        if (held == null || held.isEmpty() || !held.hasItemMeta()) return SummonEnchants.AtCast.NONE;
+        return atCast(EnchantItems.read(held, keys), enchants);
+    }
+
+    /** The same, off an already-decoded state: the half a unit test reaches with no server. */
+    public static SummonEnchants.AtCast atCast(EnchantState state, EnchantRegistry enchants) {
+        return new SummonEnchants.AtCast(
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_DAMAGE),
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_HEALTH));
+    }
+}

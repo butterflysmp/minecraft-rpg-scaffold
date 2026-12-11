@@ -275,7 +275,10 @@ public final class WeaponFire {
                 return Optional.of(new CastResult.SummonRefused("That summon cannot be cast this way."));
             }
             int score = GearScoreItems.heldScore(player, adapters.keys(), adapters.weapons());   // D3: read at the cast
-            return Optional.of(summons.cast(player, weapon, summonCast, score,
+            // C2 (2026-12-08): the summoner enchants on the SAME main hand, read at the cast and fixed on the summon.
+            io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants = io.github.butterflysmp.rpg.paper.summon
+                    .SummonEnchantItems.atCast(player.getInventory().getItemInMainHand(), adapters.keys(), adapters.enchants());
+            return Optional.of(summons.cast(player, weapon, summonCast, score, enchants,
                     () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours)));
         }
         // THE LEFT CLICK'S ORDER (4c, D5): picked BEFORE it is charged; nothing picked is nothing at all (empty).

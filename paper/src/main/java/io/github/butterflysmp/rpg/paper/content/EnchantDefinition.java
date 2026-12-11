@@ -272,9 +272,12 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // class: accessory, which no roll pool ever offers (EnchantRoll.normalPoolFor returns nothing for an accessory).
             // T1 (2026-12-01): Radiant Pulse and its three modifiers, for the same reason.
             case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> Gate.ACCESSORY_ONLY;
+            // THE SUMMONER ENCHANTS (the seat's brief of 2026-12-08, C1): read off the weapon in his hand AT THE CAST of a summon, and
+            // only a summoner weapon casts one. Universal would put them in every weapon's pool, inert.
+            case SUMMON_DAMAGE, SUMMON_HEALTH -> Gate.SUMMONER_ONLY;
         };
         boolean curved = switch (effect) {
-            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> true;
+            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US                                  -> false;
         };
 
@@ -326,7 +329,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     }
 
     /** Which gates an effect's mechanism can actually be read through. See {@link #requireGate}. */
-    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY }
+    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY }
 
     /**
      * A file may not claim a control it does not have -- the rule the durability arm has enforced
@@ -440,6 +443,13 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                             + " reads it" + (gearClass == null
                                     ? " (universal would put it in every weapon's pool, inert)"
                                     : ", was class: " + gearClass.name().toLowerCase());
+            // THE SUMMONER ENCHANTS (C1, 2026-12-08): read at a summon's CAST off the weapon that casts it, which only a
+            // summoner weapon does. Stated as what the gate CAN be, MAIN_HAND_ONLY's lesson.
+            case SUMMONER_ONLY -> gearClass == GearClass.SUMMONER ? null
+                    : "must be class: summoner -- it is read when a summon is cast, and only a summoner weapon casts one"
+                            + (gearClass == null
+                                    ? " (universal would put it in every weapon's pool, inert)"
+                                    : ", was class: " + gearClass.name().toLowerCase());
         };
 
         if (complaint != null) {
@@ -534,7 +544,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case BLINK -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink ? maxLevel : -1;
             case RADIANT_PULSE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse
                     ? maxLevel : -1;
-            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE -> null;
+            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH -> null;
         };
         if (levels == null) {
             if (behaviour != null) {
