@@ -301,3 +301,56 @@ own lift and wait), with T1's READ: a carried speed of `(0 − 0.08) × (double)
   from the file).
 - **For comparison, from the same run:** a 2.3 lift also lands on fall-tick 8, and its box top, 5.099999952316284, is
   above 5.0 (the V2 mutation's figure).
+
+## SG3A: WHAT AN IN-PLACE TP WRITES TO HIS onGround, AND WHAT NEXT WRITES IT TRUE (READ, 2026-12-10; NOT SOURCED)
+
+**The question (the seat's brief of 2026-12-10, PART A).** SG3 (a) read `SELF … onGround=false fall=0.000` one tick after
+its in-place `tp @s ~ ~ ~ -90 0`, where P0, 40 ticks after the last tp, read `onGround=true`. SOURCED meant: the method and
+offsets on the teleport path that leave `onGround` false, AND a showing that nothing writes it true before his client's
+next accepted movement packet.
+
+**The instrument.** `javap -c -p` (`C:\Users\Neb91\.jdks\openjdk-26.0.1\bin\javap.exe`) on the classes of
+`run/versions/26.3/paper-26.3.jar` (manifest `Implementation-Version: 26.3-273-f9a9898`, `Build-Number: 273`), extracted to
+the scratchpad. Where marked CLIENT: Ben's `.minecraft/versions/26.3/26.3.jar`. Offsets are bytecode offsets in the named
+method. Nothing here is remembered.
+
+### THE HALF THAT IS SOURCED: THE FALSE AT THE PROBE ONE TICK AFTER THE TP
+
+1. **The tp writes true.** `TeleportCommand.performTeleport`: 190 `teleportTo`; 233 `getDeltaMovement`, 242
+   `setDeltaMovement` (his speed multiplied by (1, 0, 1): its y zeroed); 246 `iconst_1`, 247 `Entity.setOnGround(Z)`, for a
+   `LivingEntity` that is not fall-flying.
+2. **His client acknowledges and sends nothing else** (CLIENT): `ClientPacketListener.handleMovePlayer` (the
+   `ClientboundPlayerPositionPacket` handler), 45 to 76, sends `ServerboundAcceptTeleportationPacket` only.
+3. **The acknowledgement writes false.** `ServerGamePacketListenerImpl.handleAcceptTeleportPacket`: 154 clears
+   `awaitingPositionFromClient`; 178 `iconst_0`, 179 `iconst_0`, 180 `handlePlayerPositionChange(DDDFFZZ)V`: its
+   `onGround` argument is `false`. In `handlePlayerPositionChange` that argument is local 9: 1164 `ServerPlayer.move`;
+   1171 `iload 9`, 1173 `putfield ServerPlayer.onGround`; 2163 `iload 9` … 2169 `setOnGroundWithMovement`. The early
+   returns at 730, 909 and 1120 need a moved position or a cancelled jump; the jump branch (961 to 1078) is skipped when
+   dy is 0.
+4. **The one `doTick` between the tp and the probe writes nothing.** `Entity.move`: 641 reads the move's `y`, 644
+   `Math.abs`, 648 `dcmpl` with 0, 657 `istore 10`; 661 `ifne 671` or 665 `isLocalInstanceAuthoritative`, 668 `ifeq 732`:
+   on a move of zero y by an entity whose instance is not authoritative, the block that stores `verticalCollision` (690),
+   `verticalCollisionBelow` (715) and calls `setOnGroundWithMovement` (729) is skipped. On the server a player is not
+   authoritative: `Player.isClientAuthoritative` returns true, so `isLocalInstanceAuthoritative` is false there.
+
+### THE HALF THAT IS NOT: "NOTHING WRITES IT TRUE BEFORE HIS NEXT MOVEMENT PACKET"
+
+**Not shown, and the READ points the other way.** The server simulates his movement every tick:
+`ServerGamePacketListenerImpl.tickPlayer` 50 calls `doTick`, then 83 `absSnapTo(firstGood)`; `ServerPlayer.doTick` 22 calls
+`Player.tick`; `LivingEntity.tick` 178 calls `aiStep`; `aiStep` 616 to 632 calls `travel` when `canSimulateMovement` and
+`isEffectiveAi` (`Player.getMoveSimulationType` is `AUTHORITATIVE_SIDE_AND_SERVER`, so `canSimulateMovement`'s case 3 is
+true on the server; `Player.isEffectiveAi` is true there). `travel` reaches `travelInAir`, which applies gravity at 125 to
+128 on the server, then `handleRelativeFrictionAndCalculateMovement` 30 calls `move`. **Once that move's y is non-zero**
+(gravity on his zeroed speed, from the second `doTick` after the tp), `Entity.move` takes the block of step 4 and 729
+stores `verticalCollisionBelow`: **true**, for a move into the floor. `Player.tick` 12 to 24 writes `setOnGround(false)`
+only for a spectator or a passenger.
+
+**INFERRED, not READ: that move's non-zero y.** No write of his speed was found on the acknowledgement's path
+(`handlePlayerKnownMovement` 23 is `setKnownMovement`, not `setDeltaMovement`), so his speed after step 1's zeroing is the
+server's own gravity. A write elsewhere would change that.
+
+**So the READ sources the false one tick after the tp, and does not source that it lasts until his next movement packet: on
+this reading the server's own simulation writes true from the second tick.** SG3 (a)'s probe was one tick after the tp, so
+its reading is consistent with steps 1 to 4; the clause the seat named, "nothing writes it true before his client's next
+accepted movement packet", is what the READ could not show. **NOT SOURCED** (`GATE-strength.md`, *PART A's READ*:
+**SG3 (a): OPEN, the READ did not source it**).

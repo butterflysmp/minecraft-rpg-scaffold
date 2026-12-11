@@ -728,3 +728,20 @@ READ by `javap -c -p` on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-
 
 **Status, appended 2026-12-10: RUN 2026-12-10 on dbc4276a. SG3 (a) OPEN: every row as predicted but two wrong
 predictions, each closed by a dated note above.**
+
+### THE SEAT'S NOTE NE, MADE AT ITS APPROVAL OF GATE-wolf-enchants (2026-12-10), VERBATIM (appended by CC in that boot's readings commit)
+
+"THE SEAT'S RULING 3, 2026-12-10.
+SG3 (a), the SELF line's onGround=false: WRONG PREDICTION WHERE THE GAME WAS RIGHT. Source: CC's READ of
+2026-12-10 (strength-reads.md, SG3A, steps 1 to 4): TeleportCommand.performTeleport 246 to 247 writes onGround
+true; his acknowledgement writes it false (handleAcceptTeleportPacket 178 to 180 into
+handlePlayerPositionChange 1171 to 1173); the one doTick between the tp and the probe writes nothing
+(Entity.move 641 to 668). The probe was one tick after the tp. The seat's test for SOURCED named a mechanism
+the READ shows is not the game's and that the reading does not need: the error is the seat's. The control's
+point holds: fall=0.000, vanilla judged no critical, a left_click hit of 44.000, no JUMPATTACK line. CLOSED.
+Status, appended: RUN 2026-12-10 on dbc4276a. PASSED: every row as predicted but two wrong predictions (SG3
+(a)'s onGround; the profile file's SHA-256), each closed by a dated note. The status line above this one said
+more than was true while SG3 (a) was open (CC's flag, accepted)."
+
+**Status, appended 2026-12-10 (the seat's NE, above): RUN 2026-12-10 on dbc4276a. PASSED: every row as predicted but two
+wrong predictions (SG3 (a)'s onGround; the profile file's SHA-256), each closed by a dated note.**
