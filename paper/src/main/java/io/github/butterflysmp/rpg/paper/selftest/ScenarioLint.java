@@ -419,6 +419,7 @@ final class ScenarioLint {
     static boolean usesSummon(Scenario.Verb v, String a) {
         if (v == Scenario.Verb.PROBE_SUMMON) return true;
         if (v == Scenario.Verb.MOUNT || v == Scenario.Verb.PROBE_RIDE) return true;   // PR 5 (D2): each reads his summon
+        if (v == Scenario.Verb.PROBE_BITE_SWEEP) return true;   // ride/l-probes: it reads his summon's bite clock
         return v == Scenario.Verb.CMD && SUMMON_SELECTORS.stream().anyMatch(a::contains);
     }
 

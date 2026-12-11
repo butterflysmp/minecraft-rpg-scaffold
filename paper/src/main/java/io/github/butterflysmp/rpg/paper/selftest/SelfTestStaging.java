@@ -424,6 +424,8 @@ final class SelfTestStaging {
                             + " <tag>' or 'pickup_read <tag>', got '" + arg + "'");
             case MOUNT, PROBE_RIDE -> SelfTestRide.weaponArg(arg) ? java.util.Optional.empty()
                     : java.util.Optional.of(verb.name().toLowerCase(java.util.Locale.ROOT) + " takes a weapon id, got '" + arg + "'");
+            case PROBE_BITE_SWEEP -> SelfTestRide.parseSweep(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("probe_bite_sweep takes '<weapon id> <cadence ticks, 1 or more>', got '" + arg + "'");
             case RIDE_INPUT -> SelfTestRide.parseKeys(arg).isPresent() ? java.util.Optional.empty()
                     : java.util.Optional.of("ride_input takes '<forward> <backward> <left> <right> <jump>', each 0 or 1, got '"
                             + arg + "'");

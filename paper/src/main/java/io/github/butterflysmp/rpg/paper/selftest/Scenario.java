@@ -518,6 +518,12 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * STEP_HEIGHT and whether it is on the ground. It never judges.
          */
         PROBE_RIDE,
+        /**
+         * {@code <weapon> <cadence>} (ride/l-probes, GATE-rideable-wolf-R): {@code BITESWEEP} his item cooldown on the
+         * weapon's bite group ({@code HumanEntity#getCooldown(Key)}, the sweep his hotbar draws) beside his summon's bite
+         * clock ({@code SummonStore#biteRemaining} at {@code cadence}). It never judges.
+         */
+        PROBE_BITE_SWEEP,
         NOTE
     }
 }
