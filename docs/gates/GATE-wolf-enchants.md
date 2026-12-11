@@ -902,3 +902,114 @@ ND. R0e's reference is the boot of dbc4276a. If latest.log is not that boot's, u
 
 **Status, appended 2026-12-10: RUN 2026-12-10 on b72733cc (tree 71666e72). As read by CC: every R0 clause and every
 clause of every row SAME; none DIFFERENT, VOID or NOT READ; his answer "yes". The seat rules.**
+
+## THE SEAT'S RULING ON THE BOOT OF b72733cc, 2026-12-10 (verbatim; appended, nothing above edited)
+
+PART 1. THE SEAT'S RULING ON THE BOOT OF b72733cc (GATE-wolf-enchants)
+1. The readings commit cbcab4e2 is accepted: the seat read it from origin (GATE-wolf-enchants.md and
+   GATE-strength.md only; 281 lines added, 0 removed, 0 carriage returns; a fast-forward of b72733cc).
+2. Every R0 clause and every clause of every row read SAME. None is DIFFERENT, VOID or NOT READ. No row is void:
+   body_at read 106.500 201.000 -3.500 nine times of nine, and all 14 AT lines equal note NA.
+3. Ben's answer, "yes", is a yes.
+4. The boot's five CC'S CALLs are accepted (the red push run of 1fb2ccf0 beside its green pull_request run; the
+   parse replies counted after Done; R as the target line's tick; the CRLF append; the re-armed wait).
+5. GATE-wolf-enchants: PASSED. GATE-strength: PASSED (note NE). With them: the first wolf gate's behaviour failure
+   (the ridden leap) and its void ask, GATE-rideable-wolf-R's five void rows, and GATE-summon-enchants's five rows
+   are each re-run or run, and passed, on b72733cc.
+6. The fix a8bf545a is accepted: the seat read it from origin (GateWolfEnchantsCommandTest.java only; G2 reads the
+   gate as approved, above "## THE BOOT'S READINGS"). From the booted head b72733cc to a8bf545a the diff is that
+   test file and the two gate documents' appended lines: no main source and no resource. Its CC'S CALLs are accepted.
+
+**Status, appended 2026-12-10: RUN on b72733cc. PASSED.**
+
+## NOTES AFTER THE MERGE OF #501 TO #522, 2026-12-11 (dated notes; appended; nothing above is edited)
+
+### THE MERGE RECORD
+
+**Merge approved 2026-12-10:** the seat's merge approval of #501 to #522 and its amendments 1 to 3, and Ben's own "good
+to merge" in the merging context. Bottom-up, each a squash, by `.claude/skills/merge-procedure`. **Master `5e3893fb`,
+tree `a5b8ad87bd1df2e544376c5fcc66bb499cb98e3b`, EQUAL to the seat's required final tree** (the booted code, its
+readings, and the one scoped test).
+
+- Every original tip was read from the wire before the first squash and was EQUAL to the seat's list.
+- #501 was squashed as it stood. Every later PR was rebased `--onto origin/master` from the ORIGINAL tip of the PR below
+  it. Each rebase read equal commit counts, every range-diff line "=", and the tree EQUAL to the original head's. Each
+  was pushed with its lease pinned to its original head, and the wire was read before and after.
+- Each squash was taken with `--match-head-commit`, after both CI runs on that exact head read completed success, and
+  the PR's checks, bound to that head, read `build COMPLETED SUCCESS` twice. Each squash's parent read as the previous
+  master, its tree EQUAL to the head's, its subject the one checked, and its body on master EQUAL to its file.
+- Each next PR was moved onto master before its base was deleted, and read back `OPEN base=master`. Each
+  `check-absorbed` verdict read `control: PASS` and `ABSORBED at <the squash>`, and is posted in its PR's
+  conversation. The wire read 1 ref before each delete and 0 after.
+- **Re-runs (amendment 2):** run 48716371522 (#504, pull_request) went green on attempt 2. Run 48720204266 (#510, push)
+  went green on attempt 3. Each failed attempt's log read `wget: Failed to fetch
+  https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip`, then exit 1,
+  before any build.
+- **Three STOPs, each ruled by the seat:**
+  - before #502: the rebase script wrote its range-diff to a path with the branch's slash in it (amendment 1);
+  - at #504: the red Maven-download run (amendment 2);
+  - after #511's squash: the chain's STOP match also caught the subject's own "P1 STOPPED" (amendment 3).
+
+| PR | squash | head squashed (rebased from) | range-diff | tree | CI runs (push, pull_request) |
+|---|---|---|---|---|---|
+| #501 | `2c53b7ad` | `116e05fc` (no rebase) | n/a | `ad33ef57` | 48013001263, 48013009294 |
+| #502 | `929f9e23` | `2be8f588` (`7608b39d`) | 1 "=" | `0a55fed0` | 48715665721, 48715672059 |
+| #503 | `0da3454c` | `63f33dc4` (`d728fb12`) | 1 "=" | `f3ec33a2` | 48716029801, 48716036659 |
+| #504 | `4a793ba2` | `a924b8f0` (`15236d22`) | 2 "=" | `a05f294c` | 48716365973, 48716371522 (attempt 2) |
+| #505 | `0d50e674` | `933baf55` (`93753a47`) | 1 "=" | `f552786d` | 48718552980, 48718560757 |
+| #506 | `bb4cbee5` | `1b8d7d01` (`a9524212`) | 2 "=" | `b6514cd0` | 48718853028, 48718859444 |
+| #507 | `5cf736d6` | `90e93869` (`50634718`) | 2 "=" | `ceca3220` | 48719188366, 48719193173 |
+| #508 | `5e62c58b` | `bd29ebde` (`75c0bb34`) | 4 "=" | `3c7939a7` | 48719531438, 48719536299 |
+| #509 | `ae0ceac3` | `c6ec3933` (`1fb2ccf0`) | 1 "=" | `c64f4dc6` | 48719860150, 48719865712 |
+| #510 | `235d8092` | `4e76166f` (`3a8e8027`) | 1 "=" | `8136f9ca` | 48720204266 (attempt 3), 48720210644 |
+| #511 | `c21e5e99` | `b8ff73a6` (`85d8204b`) | 1 "=" | `43b9435a` | 48720878592, 48720886187 |
+| #512 | `8af2c935` | `e29e7d93` (`1d9ff4f8`) | 1 "=" | `bd613597` | 48721444515, 48721450555 |
+| #513 | `77ca4f12` | `cdac81e6` (`6d5f90d0`) | 1 "=" | `2aac8cfa` | 48721749954, 48721756763 |
+| #514 | `ec438d56` | `f74ae217` (`6a6d55b3`) | 4 "=" | `88c2ef75` | 48722091826, 48722097687 |
+| #515 | `b5bf89c9` | `b9a9eb39` (`652df410`) | 1 "=" | `0e8921f6` | 48722401690, 48722407814 |
+| #516 | `824e36ea` | `6213fd29` (`88ba1bf9`) | 1 "=" | `83fe9f4c` | 48722762136, 48722770175 |
+| #517 | `5fd44c67` | `1bffcfed` (`260bbf76`) | 2 "=" | `899645b1` | 48723115403, 48723119905 |
+| #518 | `5a8d6bde` | `69bce0e5` (`6eade1a8`) | 1 "=" | `78608ea8` | 48723451561, 48723456077 |
+| #519 | `05e5f76f` | `ae10a9c3` (`73c3a031`) | 2 "=" | `4d44fd8a` | 48723808003, 48723814834 |
+| #520 | `493b8752` | `6d12902d` (`4b1313a9`) | 2 "=" | `ade199f1` | 48724148838, 48724154608 |
+| #521 | `682d4dd1` | `d90d983d` (`5aba71c8`) | 7 "=" | `738bfa3e` | 48724404464, 48724411117 |
+| #522 | `5e3893fb` | `b3d34a38` (`a8bf545a`) | 3 "=" | `a5b8ad87` | 48724763442, 48724769762 |
+
+Five titles said NOT RUN (#508, #514, #517, #521, #522). Each was squashed under a subject given in other words, and
+each passed the subject check.
+
+### OWED (recorded, not acted on)
+
+- **ScenarioLint's `LIFT_ATTACK_WINDOW_TICKS` javadoc cites a 3-block fall; the gate's lift is 2.15** (GATE-strength's
+  A4).
+- **The cause of his 0.045 offset after the wolf is called onto his feet is NOT READ** (INFERRED: his client).
+- **A rule for every later gate:** a test that reads a gate document reads it AS APPROVED, above its readings heading;
+  and a readings commit's CI is read and reported before the seat rules on it.
+
+### OPEN FOR BEN: THE SEAT PLACEHOLDERS AND THE SEAT'S ASSUMPTIONS OF FOUR GATES, ONE LIST
+
+Each is the seat's, never Ben's, as its gate lists it. CC's own wording and CC'S CALLs are not on this list.
+
+- **GATE-rideable-wolf-R** (section `## SEAT PLACEHOLDERS AND CC'S CALLS IN THIS GATE`):
+  - the RW7R TELL's wording (the gold line that asks for his hands);
+  - the bite's `vertical: 1.0` (amendment 2, W2).
+- **GATE-summon-enchants** (the same section, and its table of what the client draws):
+  - the icons and tooltip words of all three enchants, Empower, Thick Skin and Soul Bond (#515, #516).
+- **GATE-strength** (section `## OPEN FOR BEN (SEAT PLACEHOLDERS AND THE SEAT'S ASSUMPTIONS, 2026-12-08)`):
+  - SG4's tell wording, including its throw sentence (2026-12-09);
+  - the ⚔ glyph and its LIGHT_PURPLE colour, and the "Jump Attack" label;
+  - Fracture's description, "A falling strike: +50% damage, and it hurls the target back." (K3);
+  - Fracture's visual (POOF, `block.bone_block.break`);
+  - Fracture's `knockback 2.3` (K2): the level speed of vanilla's Knockback V on a grounded body with no resistance,
+    2.700;
+  - Fracture throws a resistant mob as far as any other: our push ignores knockback resistance. At resistance 0.5,
+    vanilla's Knockback V gives 1.350 and Fracture 2.500.
+  - **The seat's assumptions:**
+    - any melee swing, hit or miss, restarts the 5 s;
+    - short of Strength, a falling hit is a normal hit and nothing is spent;
+    - every falling hit with enough Strength casts;
+    - the bar shows only while a melee weapon is held;
+    - he starts full at login, and Strength is not saved;
+    - Fracture still costs 10.
+- **GATE-wolf-enchants** (section `## SEAT PLACEHOLDERS AND CC'S CALLS IN THIS GATE`):
+  - RW7R2's TELL and `vertical: 1.0`, carried; they are the same two as GATE-rideable-wolf-R's, listed once above.

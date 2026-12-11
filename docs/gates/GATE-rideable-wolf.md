@@ -697,3 +697,5 @@ ticks=752`. **Not a yes or a no: his words, as typed, for the seat.**
    H.g, UNVERIFIED there, now read). No clause bound it. The seat rules a change for the fix: one click, one line.
 8. RW7's HURT lines follow Ben's own command (/rpg spawn knell). The gate staged no damage. Nothing is reverted.
 9. STATUS, appended: RUN, NOT PASSED. This gate merges with its stack only after the re-run gate is read.
+
+Status, appended 2026-12-10: its behaviour failure (the ridden leap) and its void ask were re-run in GATE-wolf-enchants on b72733cc (RW4R2, RW7R2), and passed there.
