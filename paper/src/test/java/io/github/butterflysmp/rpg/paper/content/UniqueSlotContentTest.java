@@ -227,8 +227,10 @@ class UniqueSlotContentTest {
                 assertEquals(List.of(), pool, g.id());
             }
         }
-        assertEquals(19, kinetic, "the kinetic weapons (2026-12-07: - dev_long_bow, deleted, 19; 2026-12-06: + dev_long_bow, 20; + slingshot, 19; 2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
-        assertEquals(List.of("mini_golem_seeds"), barredKinetic, "ruling K bars exactly the seeds");
+        assertEquals(20, kinetic, "the kinetic weapons (2026-12-08: + bone_whistle, Ben: \"Kinetic\", 20; 2026-12-07: - dev_long_bow, deleted, 19; 2026-12-06: + dev_long_bow, 20; + slingshot, 19; 2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
+        // 2026-12-08: the whistle joins the seeds. Both its triggers are summon casts, so it has no wielder's hit.
+        assertEquals(List.of("bone_whistle", "mini_golem_seeds"), barredKinetic.stream().sorted().toList(),
+                "ruling K bars exactly the two summoner weapons whose hits are their summon's");
         // grep -l '^element: kinetic' content/weapons/*.yml, 2026-12-01: 18, of which every one but the seeds.
         assertEquals(List.of("boltor", "bone_club", "bow", "breacher", "broken_bottle", "copper_sword", "crossbow",
                 "crystal_shard_staff", "cursed_emerald", "diamond_sword", "golden_sword", "iron_sword", "lapis_staff",

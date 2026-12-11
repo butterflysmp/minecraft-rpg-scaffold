@@ -118,7 +118,9 @@ class BehaviourWeaponFilterTest {
             checked++;
         }
         // 15: `grep -l '^element: kinetic' paper/src/main/resources/content/weapons/*.yml | wc -l`, recounted 2026-11-24 after volley_stone was deleted (PR B; 16 at 6a1c4713); 16 again on 2026-11-25 with broken_bottle (15 at 9c01d43f); 17 on 2026-11-26 with bone_club (16 at 305e1361); 18 on 2026-12-01 with mini_golem_seeds.
-        assertEquals(19, checked, "CONTROL: every kinetic weapon was walked (2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
+        // 20 on 2026-12-08 with bone_whistle (Ben: "Kinetic"). The filter passes the staged Tremors on it as on every
+        // kinetic weapon; it can never ROLL there (ruling K: no wielder's hit; UniqueSlotContentTest).
+        assertEquals(20, checked, "CONTROL: every kinetic weapon was walked (2026-12-08: + bone_whistle; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
     }
 
     /** No minted weapon in hand (a null id): a weapon-specific behaviour reaches nothing; a unique one is not judged here. */
