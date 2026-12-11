@@ -187,6 +187,25 @@ class MeleeHitsTest {
         // the derivation inherits the cleanup -- there is no second map for forget to miss.
     }
 
+    /**
+     * W3's PIN (the seat's brief, 2026-12-11): TODAY'S VERDICT on a knockback event that names no player. Written and
+     * run green BEFORE the window became per attacker, against the victim-only reading onCombatKnockback makes today:
+     * the push stands on the tick a claim landed on that victim, by anyone, and on no other tick. The per-attacker
+     * change must keep exactly this for an event naming no player.
+     */
+    @Test
+    void aPushNamingNoPlayerStandsExactlyOnTheTickAClaimLandedOnThatVictim() {
+        assertFalse(hits.landedThisTick(VICTIM), "never hit: cancelled");
+        assertTrue(hits.claimWindow(VICTIM));
+        assertTrue(hits.landedThisTick(VICTIM), "claimed this tick: stands");
+        assertFalse(hits.landedThisTick(OTHER_VICTIM), "another victim's claim does not stand for this one");
+        tick[0] += 1;
+        assertFalse(hits.landedThisTick(VICTIM), "one tick later: cancelled");
+        tick[0] += MeleeHits.WINDOW_TICKS - 1;
+        assertTrue(hits.claimWindow(VICTIM));
+        assertTrue(hits.landedThisTick(VICTIM), "the next claim: stands again");
+    }
+
     // --- The pending swing ---
 
     @Test
