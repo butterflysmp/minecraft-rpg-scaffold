@@ -372,3 +372,6 @@ Each is the seat's or CC's, dated 2026-12-08, never Ben's:
   shows in SE1). The alternative is a bolt row, which needs a target in the blaze's sight.
 - **No row stages a world hit seated** (a fall): the brief's rows are mob hits; `SoulBondTest` holds the sort.
 - **Icons and tooltip words of all three enchants** are the seat's PLACEHOLDERS (#515, #516), unread here.
+
+**Status, appended 2026-12-10: NOT RUN. The boot was withdrawn by the seat (its prelude's clause voided
+GATE-rideable-wolf-R's rows). Its rows are carried, with a corrected prelude, by GATE-wolf-enchants.**
