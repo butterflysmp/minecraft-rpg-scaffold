@@ -875,3 +875,508 @@ re-arms itself through `target.scheduleTick` each period, or a self-re-schedulin
 - Mob spawning frequency.
 - The `menu/` one-shot `onEntityLater` calls (judged one-shot from their `this::refresh*` targets).
 - The selftest package (excluded from the grep).
+
+---
+
+# M1 TO M6. THE SERVER FACTS THE PLAYTEST BUILD RESTS ON
+
+**Status:** written 2026-12-11 from the seat's second reads-only brief of the same day, on `docs/playtest-reads` (#524).
+**Reads only.** Nothing here proposes a fix or a design. No code, content, config or test file was changed, and nothing
+was built or booted for it.
+
+**Origin when the reads began** (`git ls-remote`, 2026-12-11): `master 5e3893fbc9e8452ad5f2e8fe2276443e8b3c6b4c`,
+`docs/wolf-enchants-notes dc1054908ade20954dde8ea935c992f2b00b147b`, `docs/playtest-reads
+2caa09de6e5c67cc750d4bbbcd708ae7aa925923`, as the brief stated. Every line number below is as read at `2caa09de`. The
+code there is the same as master's.
+
+**Who read it.** CC read every statement below in one context. No agent was used. A fact that P1 to P10 above already
+recorded is used here only if CC re-read it in this context. Otherwise the line says it was not re-read.
+
+**Instruments.**
+- **SRV** is `run/versions/26.3/paper-26.3.jar`. Its manifest was READ: `Specification-Version: 26.3.build.273-stable`,
+  `Build-Number: 273`, `Git-Commit: f9a9898`. That is the build `pom.xml` pins (`paper.version`, line 46).
+- **API** is `paper-api-26.3.build.273-stable.jar` and `adventure-api-5.2.0.jar` from `~/.m2`.
+- Both were read with `javap -c -p` (`C:\Users\Neb91\.jdks\openjdk-26.0.1\bin\javap.exe`), on classes unzipped into the
+  scratchpad. An **offset** is a bytecode offset inside the named method.
+
+**Paths.** `P/` = `paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` =
+`core/src/main/java/io/github/butterflysmp/rpg/core/`, `RES` = `paper/src/main/resources/`, `RL` =
+`P/listener/RpgListeners.java`.
+
+## M1. THE MELEE WINDOW AND A SECOND ATTACKER
+
+### The window — READ, `P/weapon/MeleeHits.java`
+
+- **Its key is the VICTIM alone.** There is one constant key, `WINDOW_KEY = "__melee_window"` (:80), in a private
+  `CooldownTracker` (:89, :93). `claimWindow(UUID victim)` (:129-133) returns false if the window is not ready.
+  Otherwise it triggers the window and returns true. No attacker is passed in.
+- **Its length is `WINDOW_TICKS = 10`** (:77), counted on `Bukkit::getCurrentTick` (RL :250).
+- **`landedThisTick(victim)`** (:172-174) is `ticksRemaining == WINDOW_TICKS`, meaning the window was claimed on this
+  tick. It reads the same key.
+- **It is cleared by** `forget(victim)` (:235, called at RL :1173). `forgetAttacker` (called at RL :3132, on quit)
+  drops a pending swing and a stashed primary hit, not a window.
+
+### Every caller, and what each reader does with the window — READ, RL
+
+| reader | line | what the window decides |
+|---|---|---|
+| `onPlayerMeleeAttack` (primary hit, cause ENTITY_ATTACK, mob victim) | claim :3525 | **False:** return. The token (`setDamage(0.01)`, :3518) is already set, so the mob flashes and takes i-frames, and no custom damage is dealt. **True:** `WeaponFire.landVanillaMelee` (:3533) deals the weapon's damage. |
+| crit | :3533 | `event.isCritical()` is passed into `landVanillaMelee`, where it decides the jump attack (`P/weapon/WeaponFire.java` :424). It is reached only after a true claim, so the window gates the crit too. |
+| sweep: `onPlayerSweepAttack` (cause ENTITY_SWEEP_ATTACK) | `primaryHitThisTick` :3410, claim on the swept mob :3424 | It needs a stashed primary (:3535 records one only after a true claim), and then a true claim on the swept mob. Either missing means the event is cancelled. With both, the mob is tokened and `applyDamage` gets the sweep share (:3448). |
+| knockback: `onCombatKnockback` (Paper `EntityKnockbackEvent`, cause ENTITY_ATTACK, non-player) | `landedThisTick` :4377 | **True:** the vanilla push stands. **False:** cancelled (:4378). |
+| refused click | :3523-3525 | `consume` removes the attacker's pending swing first (:3523). Then the claim fails, so only the token stays. |
+
+### The vanilla rule beside it — READ, SRV `LivingEntity.hurtServer(ServerLevel, DamageSource, float)`
+
+- **When a hit is inside the window** (offsets 136-149): when `damageCooldownTime > invulnerableDuration / 2`.
+  `invulnerableDuration` is set to 20 in the constructor (`bipush 20` then `putfield invulnerableDuration`). A source
+  tagged `BYPASSES_COOLDOWN` skips the check (152-159).
+- **A hit inside the window that is not bigger than the last one** (162-180): if `amount <= lastHurt`, the method
+  returns false. `handleEntityDamage` is never reached, so **no damage event fires.**
+- **A hit inside the window that is bigger** (181-253): `handleEntityDamage(source, amount, lastHurt)` fires the Bukkit
+  event (through `CraftEventFactory.handleLivingEntityDamageEvent`, offset 317 of that method).
+  - The event carries an `INVULNERABILITY_REDUCTION` modifier of `−lastHurt`. Its lambda, `lambda$handleEntityDamage$0`,
+    returns 0 if `lastHurt == 0` or `amount < lastHurt`, and `−lastHurt` otherwise.
+  - Then `lastHurt` is set to the amount (247), and local 9, "a fresh hit", is set false (250).
+- **A hit outside the window** (256-341): the event fires with `lastHurt` 0. Then `lastHurt` is set to the amount
+  (317-319), and `damageCooldownTime` is set to `invulnerableDuration` (322-327).
+- **Only a fresh hit gets the rest** (355-459, gated on local 9): `broadcastDamageEvent`, `markHurt` and
+  `dealDefaultKnockback` (456). The hurt sound also needs a fresh hit (501-513).
+  - So a re-hit inside the window that passes `amount > lastHurt` takes damage, but gets no knockback, no damage
+    broadcast and no hurt sound from `hurtServer`.
+- **Who struck does not change any of this.** Offsets 0-341 read no attacker. The window test reads only
+  `damageCooldownTime`, `invulnerableDuration`, the `BYPASSES_COOLDOWN` tag, the amount and `lastHurt`. The attacker is
+  first read at 344-351 (`resolveMobResponsibleForDamage`, `resolvePlayerResponsibleForDamage`), after the test. **READ.**
+- **What this means for a second player — INFERRED.**
+  - `lastHurt` is stored from `computeAmountFromEntityDamageEvent` (199, 268-271), which sums the event's damage
+    modifiers. After our token, that is about 0.01.
+  - So a second player's swing inside the window, with any vanilla amount above that, passes vanilla's test and fires a
+    damage event. Our rider then fails `claimWindow` and leaves only the token.
+  - `NEXT.md:6908` says the same: the second hit "deals nothing". Vanilla does not stop it first; our window does.
+    **Never observed with two players.**
+
+### Which of our hits go through vanilla's damage call — READ
+
+- **These go through `hurtServer`**, where we ride the vanilla event and token it:
+  - a player's primary melee hit: `Player.attack` → `hurtOrSimulate` (Player.attack offset 349), ridden at RL :3496;
+  - the sweep: `Player.attack` → `doSweepAttack` (offset 404), ridden at RL :3390;
+  - a vanilla-driven bow's stamped arrow on a MOB: ridden at RL :2183 (`VanillaShots.stamped`, `P/weapon/VanillaShots.java`
+    :232-239);
+  - a mob's melee on a player: RL :3564;
+  - every vanilla environmental hit on a tracked combatant: rerouted at RL :3831.
+- **Everything else bypasses it.** Every ability, effect, engine projectile, DoT tick, summon bite and armour strike
+  reaches its victim through `BukkitCombatant … applyDamage`, which calls `ctx.stats().damage(...)`
+  (`P/adapter/BukkitCombatant.java` :361). That writes the custom-HP store and nothing else.
+  - A grep of `paper/src/main` for `\.damage\(` finds no `LivingEntity#damage` call. It finds only `stats.damage` (RpgCommand
+    :837) and a builder method (StatsSheetProjection :136). VanillaDamagePolicy's javadoc (:98) says the same.
+  - Deaths are `setHealth(0)` (`P/health/MobDeathSystem.java` :101, `P/health/PlayerHealthSystem.java` :287).
+  - The flash for these hits is `playHurtAnimation(0f)`, and only when `getNoDamageTicks() == 0` (BukkitCombatant
+    :497-499).
+  - **INFERRED from that absence:** vanilla's i-frames never refuse an ability hit.
+
+### The knockback event — READ
+
+- **The API** (javap):
+  - Paper's `io.papermc.paper.event.entity.EntityKnockbackEvent` has `getCause()` and `getKnockback()`, and **no
+    attacker**.
+  - Its subclass `EntityPushedByEntityAttackEvent` adds `getPushedBy()`.
+  - That class's subclass, `com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent`, adds `getHitBy()` and
+    `getKnockbackStrength()`.
+  - Bukkit's `org.bukkit.event.entity.EntityKnockbackEvent` has no attacker. Its subclass
+    `org.bukkit.event.entity.EntityKnockbackByEntityEvent` adds `getSourceEntity()`.
+  - Only the two base classes declare `getHandlerList()`.
+- **The server fires TWO events per push.** `CraftEventFactory.callEntityKnockbackEvent(CraftLivingEntity, Entity, Entity,
+  Cause, double, Vec3)`:
+  - first Bukkit's: the ByEntity form when argument 1 is non-null (offsets 34-55), the plain one otherwise (63-76);
+  - then Paper's: the destroystokyo ByEntity form when argument 2 is non-null (99-118), the plain one otherwise
+    (126-134);
+  - Paper's is cancelled if Bukkit's was (143-146).
+- **Who is passed as the attacker:**
+  - `LivingEntity.knockback(…, Entity, Cause)` passes the same entity (local 10) as both arguments (offsets 190-199).
+  - `dealDefaultKnockback` passes `source.getDirectEntity()` (143-147), with cause DAMAGE or ENTITY_ATTACK (153-162).
+  - `Player.causeExtraKnockback` calls `knockback` with cause ENTITY_ATTACK (Player offsets 57-60). The sweep uses
+    SWEEP_ATTACK (Player offset 232).
+- **So a player's melee hit on a mob fires both ByEntity events, each carrying the attacker:** Bukkit's
+  `EntityKnockbackByEntityEvent` (`getSourceEntity`) and Paper's destroystokyo `EntityKnockbackByEntityEvent`
+  (`getHitBy`, `getPushedBy`).
+  - **INFERRED:** that a melee source's direct entity is the player. `createAttackSource` (Player.attack offset 78) was not
+    opened.
+- **What our handler reads.** `onCombatKnockback` listens on Paper's base class (import RL :105). It receives the
+  destroystokyo subclass (its javadoc, RL :4356-4361, records that the 2026-08-28 boot measured it). **It reads no
+  attacker today.**
+
+## M2. ONE PLAYER STRIKES ANOTHER
+
+### A plain swing by player A on player B, in order — READ unless marked
+
+1. **`Player.attack`** (SRV): `cannotAttack` (offset 2), then `PrePlayerAttackEntityEvent` is fired (30-35). Ours:
+   - `onCopyAttacked` (LOWEST, RL :3317) cancels only for a fight copy;
+   - `onPrePlayerAttack` (RL :3322) cancels if A holds the ability stone (:3327). Otherwise it returns on a player victim
+     (:3335), and **no swing is recorded**;
+   - `onShotWatchAttack` (MONITOR, :1333) only logs for the selftest.
+2. **`hurtOrSimulate`** (349). B is a `ServerPlayer`, so `ServerPlayer.hurtServer` runs first.
+   - Offsets 12-38: if `source.getEntity()` is a Player and `!canHarmPlayer(A)`, it returns false (88) **before any
+     event fires.**
+   - `canHarmPlayer` is `isPvpAllowed()` AND `Player.canHarmPlayer` (ServerPlayer.canHarmPlayer, 0-20).
+   - Then `LivingEntity.hurtServer` (98), with the window rule of M1.
+3. **`EntityDamageByEntityEvent`, cause ENTITY_ATTACK.** Our handlers that see it, all in RL:
+   - `onGatedDamage` (LOWEST, :4395) cancels only if the mage's gate refuses the victim's id. INFERRED that the gate never
+     holds a player's id.
+   - `onAlliedVanillaHit` (LOWEST, :2142) cancels if A and B are allied.
+   - `onDownPlayerDamaged` (LOWEST, :3225) cancels if B is down in a fight.
+   - These return on their own tests: `onShotDamaged` :1301, `onSummonDamaged` :1620, `onFightCrystalDamage` :4423,
+     `onFightDragonHitsItsMage` :3745, `onWonDragonDeals` :3758, `onPlumeBodyDamage` :939 (the damager is not a marker
+     body), `onFightDragonBreath` :3701 (not a cloud).
+   - `onFrozenMeleeAttack` (NORMAL, :3291) cancels if A is frozen.
+   - `onPlayerSweepAttack` returns (not a sweep cause). `onPlayerMeleeAttack` returns on a player victim (:3499).
+     `onMobMeleeAttack` returns on a player attacker (:3567). `onVanillaShotHit` does nothing (the damager is not an
+     arrow, VanillaShots :234).
+   - `onEnvironmentalDamage` (HIGH, :3831): B is tracked, and ENTITY_ATTACK is PASS (`P/health/VanillaDamagePolicy.java`
+     :146), so it returns at :3855.
+   - **No handler changes the amount.**
+4. **Vanilla applies the event's final damage to B's VANILLA health**, after vanilla's armour cut. That cut reads the
+   ARMOR attribute, which `ArmorBarOverride` rewrites; this is from `onEnvironmentalDamage`'s javadoc, and
+   `ArmorBarOverride` was not opened. **Nothing in this trace writes B's custom-HP store** (READ: no handler above does).
+5. **Knockback:** a fresh hit runs `dealDefaultKnockback`, which raises the events of M1. `onCombatKnockback` returns on
+   a player (:4376), and so does `onShieldedKnockback` (:4455). The vanilla push stands.
+6. **Afterwards, B's hearts show the vanilla loss.**
+   - B's vanilla health is rewritten from custom HP only by `HeartBarRenderer.render`. Its four calls are in
+     PlayerHealthSystem: :189 (arrival), :291 (`onChange`, any custom-HP change), :308 (join), :340 (respawn).
+   - The 5-tick reconcile loop (:351 on) has no render call (grep).
+   - **INFERRED:** B's hearts show the vanilla loss until B's next custom-HP change.
+7. **If the vanilla damage reaches B's vanilla health, B dies a vanilla death.** INFERRED from step 4: no handler stops
+   it.
+   - `onPlayerDeath` (RL :3177) keeps inventory and level and drops nothing. **Its javadoc says "The only path that kills
+     a player is our own setHealth(0)". This trace is a second path.**
+   - On respawn, `PlayerHealthSystem.onRespawn` (:334-341) registers B at base and restores him to his max.
+   - While B is alive, his vanilla health is `max(1.0, filledHearts × 2)` out of `max(2, hearts × 2)`
+     (`P/health/HeartBarRenderer.java`).
+   - **UNVERIFIED:** whether one swing's vanilla damage can exceed that. A minted weapon's attack attribute was not
+     compared against B's bar.
+
+### A vanilla arrow from A onto B — READ unless marked
+
+- **The pvp check.** `ServerPlayer.hurtServer` (41-88): an `AbstractArrow` whose owner is a Player is refused when
+  `!canHarmPlayer(owner)`.
+- **Our handlers.**
+  - `VanillaShots.stamped` returns empty for a player victim (:236). So `onVanillaShotHit` does nothing, and
+    `onEnvironmentalDamage` does not return early at :3834.
+  - The cause is REROUTE (VanillaDamagePolicy :170, `PROJECTILE`). That the arrow's Bukkit cause is PROJECTILE is
+    INFERRED, not read.
+- **The price.**
+  - `mobSourceOf` calls `MobDamagePricing.resolve(…, causedByPlayer = true)`, which returns empty
+    (`C/mob/MobDamagePricing.java` :61).
+  - So `RerouteDamagePrice.of` returns `DamageScale.toCustom(vanillaAmount, customMax, vanillaMaxAttribute, puppeted)`
+    (`C/combat/RerouteDamagePrice.java` :43).
+  - Then `damageWindow.claim` (RL :3951), the shield, the token (:4017), and `applyDamage(applied, attributableId)`
+    (:4020), credited to A (`attributableId` :4039 takes the causing entity).
+- **So B's CUSTOM HP falls by the arrow's vanilla share of B's bar.** A bow we minted is priced the same way on a player,
+  and its weapon `on_hit` is not used. INFERRED from `stamped` :236.
+
+### A thrown potion — READ in part
+
+- `ThrownSplashPotion.onHitAsPotion` fires `PotionSplashEvent` (offset 236), then calls `addEffect` per entity (478).
+- **Neither potion class reads the pvp rule.** A byte grep of the server's classes finds `isPvpAllowed` only in
+  ServerLevel, ServerPlayer and CraftWorld. It finds `canHarmPlayer` only in ServerPlayer, Wolf, Player, AbstractArrow
+  and PiercingWeapon.
+- The plugin handles no `PotionSplashEvent` and no `EntityPotionEffectEvent` (grep).
+- **INFERRED:** an instant-damage potion hurts through `ServerPlayer.hurtServer` with the thrower as its source entity.
+  So the pvp check applies to it, and its MAGIC cause is REROUTE (:157), priced as the arrow is.
+- **INFERRED:** a poison or wither effect is applied with no pvp check. Its ticks name no causing player, so they are
+  credited to B himself (`attributableId` :4039-4042), and the ally guard cannot see them.
+- **UNVERIFIED:** the effect classes and the instant-damage source were not opened.
+
+### A firework — READ in part
+
+- `FireworkRocketEntity.explode` calls `hurtServer` with `damageSources().fireworks(rocket, owner)` (offsets 49-73 and
+  283-296).
+- **INFERRED:** the owner is the source entity, so the pvp check in `ServerPlayer.hurtServer` applies.
+- **UNVERIFIED:** its Bukkit cause name. Both explosion causes are REROUTE (:164).
+
+### Every call site where `MobHostility.harms` can be asked about a PLAYER victim — READ
+
+**What harms answers** (`C/mob/MobHostility.java`):
+- PLAYER → PLAYER is `!victimAllied && path.landsOnAPlayer()` (:171), and it throws if no path is given.
+- MOB → PLAYER is `!victimExempt` (:177).
+- SUMMON → PLAYER is false (:181).
+- `refusedSummonCell` (:190) and `summonHarms` (:202) call it with a null path.
+
+**Who asks.** At every site the victim's side is the candidate's own `state().side()`. The attacker is
+`ENGINE_ATTACKER = Side.PLAYER` (:50) unless noted. Each line was opened.
+
+| file:line | path named |
+|---|---|
+| `C/ability/CastExecutor.java:436` | CONE |
+| `C/ability/CastExecutor.java:575` | PULSE |
+| `C/ability/CastExecutor.java:1204` | CRYSTAL_SHOT |
+| `C/ability/CastExecutor.java:1539` | RAY (the detonation target) |
+| `C/ability/CastExecutor.java:1589` | RAY |
+| `C/ability/CastExecutor.java:1646` | SWING |
+| `C/ability/CastExecutor.java:1900` | CONSUMED_BURST |
+| `C/ability/CastExecutor.java:1936` | DEVOUR |
+| `C/ability/effect/BehaviourHits.java:151` | SHOCKWAVE |
+| `C/ability/effect/EffectApplier.java:313` | IMPLOSION |
+| `C/ability/effect/EffectApplier.java:404` (`applyToNearby`) | its argument: BURST (:274), FUSED_BURST (:394), AREA (:458) |
+| `C/ability/effect/EffectApplier.java:449` | TRAVEL_END_BURST |
+| `C/combat/ArmorStrikes.java:81` | ARMOR_STRIKE |
+| `C/combat/Ignite.java:299` | IGNITE_SPLASH (allegiance is the applier's) |
+| `C/combat/ProjectileFlight.java:283` | PROJECTILE (the attacker is a parameter: a summon's bolt passes SUMMON) |
+| `C/combat/ProjectileFlight.java:508` | HOMING_PICK |
+| `C/combat/ProjectileFlight.java:587` | FUSED_BURST |
+| `C/combat/SweptLine.java:58` | DASH_LINE (the attacker is a parameter) |
+
+- **Players are in the candidate sets.** `PaperCombatWorld.combatantsNear` (`P/adapter/PaperCombatWorld.java` :85-95)
+  has no player filter. `LiveTargets.resolve` was not opened.
+- **`PvpPath.STATUS_TICK` is named by no caller.** A grep for `PvpPath\.[A-Z_]+` outside MobHostility finds 18 distinct
+  names, and STATUS_TICK is not one of them. So P4's table row *STATUS_TICK: yes* is a value in the table that no code
+  asks for today. **INFERRED:** DoT ticks on a player do not consult `harms`.
+
+### Vanilla's pvp setting — READ
+
+- **Where it is defined.** It is the gamerule `pvp`, registered in `GameRules.<clinit>` (offsets 553-563) with default
+  `iconst_1`, so **true.** `run/server.properties` has no `pvp` line (grep).
+- **Where it is read.** Only `ServerLevel.isPvpAllowed()` (offsets 0-16) reads it. That is called by
+  `ServerPlayer.isPvpAllowed()`, which is called by `ServerPlayer.canHarmPlayer`, which is called by
+  `ServerPlayer.hurtServer` at offsets 35 and 81.
+  - CraftWorld also names `isPvpAllowed`. INFERRED to be Bukkit's `World#getPVP`; not opened.
+- **What it refuses** when false: any `hurtServer` on a player whose source entity is a player, or whose direct entity
+  is an arrow owned by one. The refusal comes before the damage event fires.
+- **None of our ability damage to a player passes through a call it gates.** Ability damage never calls `hurtServer`
+  (M1). INFERRED from that absence.
+
+## M3. WHAT IS ON DISK, AND WHEN
+
+### The server's own save of a player's data and inventory — READ, SRV and config files
+
+- **The write** is `PlayerList.save(ServerPlayer)`. It has three callers in PlayerList:
+  - **On quit:** `PlayerList.remove`, offset 172. That is AFTER `PlayerQuitEvent` is fired, at offset 57. **This
+    confirms the comment P6 left UNVERIFIED** ("Writes during PlayerQuitEvent persist").
+  - **On respawn:** `PlayerList.respawn`, offset 771.
+  - **On autosave:** `lambda$saveAll$0(int)`, offset 61.
+- **Autosave** (`MinecraftServer.tickServer`, offsets 332-491):
+  - The rate is paper-global `player-auto-save.rate`. If it is below 0, the rate is `autosavePeriod` instead (344-361).
+  - If the rate is above 0, `playerList.saveAll(rate)` runs EVERY tick (405-416).
+  - `saveAll(rate)` saves each player whose `currentTick - lastSave >= rate`, and stops after `maxPerTick()` saves in that
+    tick (lambda offsets 2-88).
+  - **`autosavePeriod`** is bukkit.yml `ticks-per.autosave` (CraftServer offsets 910-916). Its default in the jar's own
+    `configurations/bukkit.yml` (line 42) is **6000**, and `run/bukkit.yml` :42 is 6000.
+  - **The `player-auto-save` defaults** (the `GlobalConfiguration$PlayerAutoSave` constructor) are rate `-1` and
+    max-per-tick `-1`. `maxPerTick()` (0-31) returns the field if it is 0 or more. Otherwise it returns 10 when the raw
+    rate field is 1 or above 100, and 20 otherwise. With rate `-1`, that is **20.**
+  - `run/config/paper-global.yml` :107-109 sets max-per-tick -1 and rate -1.
+  - **INFERRED:** each player is saved at most every 6000 ticks (5 minutes at 20 TPS), up to 20 players per tick.
+- **World data** (the same block):
+  - `saveGlobalData` runs when `tickCount % autosavePeriod == 0` (374-426).
+  - Each level runs `saveIncrementally` while paper-world `chunks.auto-save-interval` is above 0 (462-483).
+    `run/config/paper-world-defaults.yml` :54 sets `auto-save-interval: default`.
+  - **UNVERIFIED:** what `default` resolves to (`AutosavePeriod` not opened).
+  - **INFERRED:** entity PDC (custom mobs) and items in containers reach disk with those chunk saves.
+- **Paused when empty:** `autoSave()` (tickServer offset 122, in the `emptyTicks` branch) calls
+  `saveEverything(true, false, false)` (autoSave offsets 32-36). `saveEverything` calls `playerList.saveAll()` (9) and
+  `saveAllChunks` (16).
+- **On stop** (`stopServer`): `disablePlugins` at 141, `waitForAsyncTasksShutdown` at 148, `playerList.saveAll()` at 185,
+  `removeAll` at 196, `saveAllChunks` at 302. **Our `onDisable` runs BEFORE the players are saved.** That is the comment
+  at RpgPlugin :1491-1493, which P6 left UNVERIFIED.
+- **On a crash — INFERRED:** a player's inventory and item PDC on disk are as of the latest of: his quit, his respawn,
+  his last autosave (at most 6000 ticks ago), or a clean stop.
+- **Not opened:** the body of the no-argument `saveAll()`, `save(ServerPlayer)`, and the emergency-save path
+  (`moonrise$issueEmergencySave`, offset 24, calls `saveAll()`).
+
+### Our stores: persisting ONE player's cached state without clearing it — READ
+
+- **ProfileService (`P/profile/ProfileService.java`) has NO public method that does it.**
+  - The shape exists privately. `update(UUID, UnaryOperator, String)` (:485-500) puts `live(change(current))` back in the
+    cache and calls `repository.save(updated)`, **keeping the cache entry.** Every write-through setter goes through it.
+  - `onQuit` (:71-82) and `saveAllAndClear` (:620-636) both remove the cache entry first.
+  - **What it would write:** the whole cached `PlayerProfile` with `liveFields` applied, to `players/<uuid>.json`.
+    `liveFields` is `HealthArrivals.liveFields` (`P/health/HealthArrivals.java` :164-172): his health and mana, read at
+    that moment. The write is `FilePlayerRepository.save` (`storage/…/FilePlayerRepository.java` :60-67): a tmp file,
+    then `ATOMIC_MOVE`.
+  - **Souls and the quiver reach the cache only at quit and stop:**
+    - souls by `SoulsService.onQuit` (:187), `saveAll` (:192) and the private `store` (:196), through
+      `profiles.setSouls`;
+    - the quiver by `PlayerQuivers.onQuit` (:154) and `saveAll` (:161), through `profiles.store`;
+    - `setSouls` (:512-520) and `setQuiver` (:530-537) write the cache only, with no `repository.save`.
+    - **INFERRED:** a profile write that does not first call those two would not carry the live souls or quiver.
+  - **Which thread:** `repository.save` runs on the storage executor (`CompletableFuture.runAsync(…, io)`,
+    FilePlayerRepository :61-71). The live fields are read on the calling thread (HealthArrivals :161-162: "Asked on the
+    saving thread; the value is read NOW"). The cache is a `ConcurrentHashMap` (:40).
+    - **UNVERIFIED:** which thread a caller must be on. No contract was read.
+- **The other four stores have nothing cached that is unsaved**, except a write still queued. Their method lists were
+  READ, and none has a non-clearing flush:
+  - `VaultService` writes through per page (`writePage` :226). `onQuit` :134 forgets, and `saveAllAndClear` :377 clears.
+  - `AccessoryService` writes through in `write` :99 and `replace` :125.
+  - `BuildService` writes through in `save` :86 and `restore` :111.
+  - `DiscoveryService` writes through in `add` :83 and `replace` :98, and `saveAllAndClear` :121 clears. The body of
+    `add` was not re-opened here (P6 says it writes through).
+
+## M4. A REQUIRED PACK FROM A PUBLIC ADDRESS
+
+### The pinned API's pack request — READ (javap, adventure-api 5.2.0)
+
+- `ResourcePackRequest$Builder` has `packs(…)`, `callback(ResourcePackCallback)`, `replace(boolean)`,
+  `required(boolean)` and `prompt(Component)`. The built request reads them back with `required()`, `replace()`,
+  `prompt()`, `callback()` and `packs()`.
+
+### What the server does when a client declines or fails — READ, SRV
+
+- **`ServerCommonPacketListenerImpl.handleResourcePackResponse`** (offsets 13-64):
+  - The server disconnects only on action DECLINED **and** `MinecraftServer.isResourcePackRequired()`. It logs
+    `Disconnecting {} due to resource pack {} rejection`, then disconnects with
+    `multiplayer.requiredTexturePrompt.disconnect` (reason `RESOURCE_PACK_REJECTION`).
+  - **That flag is the server's own pack setting, not the request's `required`.**
+  - No other action is compared, so FAILED_DOWNLOAD and the rest never disconnect on the server's side.
+  - A terminal action removes the pack's callback entry (68-85), and the callback is told the status (217-231).
+- **In play**, `ServerGamePacketListenerImpl.handleResourcePackResponse` calls the method above, then fires
+  `PlayerResourcePackStatusEvent` (offsets 2-48).
+- **So for a per-player `required(true)` request, the server does not kick on a decline.**
+- **Not re-read in this context:** the API javadoc P8 quotes, that a vanilla client disconnects itself on rejecting a
+  required pack.
+
+### When in a join a pack can be sent — READ unless marked
+
+- **The configuration phase, the server.properties pack:**
+  - `ServerConfigurationPacketListenerImpl` adds a `ServerResourcePackConfigurationTask` when `getServerResourcePack()`
+    is present (javap lines 309 and 657-660).
+  - The task sends `ClientboundResourcePackPushPacket(id, url, hash, isRequired, prompt)` (task `start`, offsets 9-46).
+  - The configuration listener's `handleResourcePackResponse` finishes the task on a terminal action (offsets 27-66).
+  - **INFERRED:** the join waits for the client's final answer about the server's pack. The comparison of pack ids was
+    not read.
+- **The configuration phase, from a plugin:** `AsyncPlayerConnectionConfigureEvent.getConnection()` returns a
+  `PlayerConfigurationConnection`, whose `getAudience()` is an `Audience`, so `sendResourcePacks` can be called there.
+  **UNVERIFIED:** whether the join waits for that pack.
+- **In play:** `Player` is an `Audience`, so a pack can be sent at any time. `MiningPack.offer` does that (:119-128).
+
+### The pack format — READ
+
+- The server jar's `version.json` says `"id": "26.3"`, `pack_version.resource_major 97`, `resource_minor 1`.
+- Ours, `RES/resourcepack/pack.mcmeta`, says `"min_format": [97, 1]` and `"max_format": [97, 1]`. **They match.**
+- What a 26.3 CLIENT accepts was read from the server jar only. The client jar was not opened.
+
+### Our sha1, and what assumes 127.0.0.1 — READ, `P/mining/MiningPack.java`
+
+- **The sha1 is computed once, on the first offer.**
+  - `offer` runs `start()` if no server is running (:119).
+  - `start` (:139-142) builds the zip from the jar's `resourcepack/` files in `FILES` order. Every entry gets the fixed
+    time 1980-01-01 (:93; `build` :156-172).
+  - `sha1Hex` (:175-181) is the SHA-1 of the zip bytes, in hex.
+  - It is kept in memory. It is computed again only after `stop()` and another offer.
+- **What assumes 127.0.0.1:**
+  - the `HttpServer` binds `InetAddress.getLoopbackAddress()` on port 0 (:144);
+  - the URL is the literal `"http://127.0.0.1:" + port + PATH` (:120);
+  - the class javadoc (:39) and the `RES/config.yml` comment (:16) say so too.
+- The request is `required(false)` and `replace(false)` (:125-126), and its prompt says "(dev)" (:127).
+
+## M5. THE DEV FLAG
+
+**The flag** is `Boolean.getBoolean("rpg.dev")`, at RpgPlugin :313 (`SelfTestGuard.DEV_PROPERTY`, `P/selftest/SelfTestGuard.java`
+:26). Only `scripts/dev-server.sh` :158 sets it: `exec java -Xms2G -Xmx2G -Drpg.dev=true -jar paper.jar --nogui`. A grep
+of `paper/src/main` for `"rpg.dev"`, `DEV_PROPERTY` and `getBoolean(` finds no other reader.
+
+### Everything it turns on or loads, as one list — READ
+
+| what the flag turns on | file and line |
+|---|---|
+| enchant files whose id starts `dev_` load | `P/content/EnchantLoader.java` :98, :110-111 (from RpgPlugin :370). **None ships today:** `RES/content/enchants` holds 43 files, and no name contains `dev`. |
+| accessories with `dev_item: true` load | `P/content/AccessoryLoader.java` :211-214 (from RpgPlugin :381). **Six ship:** `brawlers_gauntlet`, `fletchers_quiver`, `keen_charm`, `mending_charm`, `sages_scroll`, `ward_charm` (grep of `RES/content`). |
+| loot tables' `dev_sources:` load | `P/content/LootLoader.java` :116-119 (from RpgPlugin :396) |
+| `/rpg souls`, `catalogue`, `mining` and `rounds` exist | RpgCommand :236, :245, :613, :674, through `MiningDevCommand.permitted` (`P/mining/MiningDevCommand.java` :37-38: the permission node AND the flag) |
+| `/rpg loot` exists | `P/command/LootDevCommand.java` :51 |
+| `/rpg fight` answers instead of refusing, on all 26 leaves | `P/fight/FightCommand.java` `reply` :126-135. There are 26 `.executes(`, and all 26 go through `reply(ctx, devServer`. |
+| `/rpg waypoint` answers | built with the flag at RpgPlugin :1222. Its refusal line was not re-read here (P7 cites `WaypointDevCommand` :119). |
+| `/rpg strike` answers | `P/health/ArmorStrikeDevCommand.java` :35 |
+| `/rpg selftest` runs, and its pad builds and is removed | `SelfTestGuard.refusal` :35-36 (called from `SelfTestService.start` :188-190); `pad` :299 |
+| the selftest status line says "dev server" | `SelfTestService` :175 |
+
+- **Not gated by the flag:** a weapon's `dev_item` is parsed (`P/content/WeaponLoader.java` :448-453), but the flag does
+  not hold weapons back. No shipped weapon declares it (grep of `RES/content/weapons`, 32 files).
+- **Also not the flag:** `mining.dev-pack-on-join` is a config key (RpgPlugin :964, default false).
+
+### The four surfaces the brief names — READ
+
+- **The dragon fight is behind both the permission and the flag.**
+  - `/rpg fight` needs the DEV node (FightCommand :51), and every leaf refuses off a dev server (:132-135).
+  - A Rift is opened only by `WaypointService.openRift` (`P/waypoint/WaypointService.java` :332). Its only caller is the
+    `RiftOps` at RpgPlugin :1212-1215, which is `/rpg fight rift`.
+  - **With the flag off, no command found lets anyone, op or not, start the fight.** Any other route (a natural trigger)
+    was not re-read here; P2 says there is none.
+- **`/rpg spawn` is behind the DEV node only** (RpgCommand :420-421). **With the flag off, an op can still spawn any
+  authored mob.**
+- **Mining patches are behind both.** `/rpg mining` needs the node AND the flag (:612-613). `MiningService.place` → `slots.place`
+  (`P/mining/MiningService.java` :295) is reached only from `MiningDevCommand.place` (:53) (grep). **With the flag off,
+  the command does not exist and no patch can be placed.**
+- **`/rpg selftest` is behind both.** It needs the DEV node (`P/selftest/SelfTestCommand.java` :26). A run refuses without
+  the flag, and so do `pad build` and `pad remove`. `stop` (`SelfTestService` :257) has no flag check.
+
+### What an op can still do with the flag OFF — READ
+
+- `rpg.command.dev` defaults to op (`RES/paper-plugin.yml` :43-45).
+- The `/rpg` subcommands gated by a permission alone (an awk over RpgCommand lines 168-760 printed each literal and its
+  `requires`):
+  - `mana`, `strength`, `refresh`, `repair`, `durability`, `enchant`, `apply`, `damage`, `heal`, `healthboost`,
+    `spawn`, `mobinfo`, `mobtrace`, `attackspeed`, `critchance`, `critdamage`, `healthregen`, `manaregen`,
+    `quiversize`, `reloadtime`, `playerxp`, `gearscore`, `vault`, `firerate`, `classdamage`, `maxsummons`, `mobdamage`
+    and `mobheal`, all on the DEV node;
+  - `give` on the GIVE node, and `abilities` on the ADMIN node;
+  - **`/rpg cast` of ANY ability, with no cost and no cooldown,** for a holder of the DEV node (RpgCommand :2529-2536,
+    `player.hasPermission(Permissions.DEV)`).
+- What each of these does was not re-read here (P7 lists them).
+
+## M6. THE COMMAND THROTTLE
+
+**The gate's own lines.** `GATE-paper-26.3.md` :646-651 name `detectCommandRateSpam`, the keys
+`command-spam-threshold-seconds` and `chat-spam-threshold-seconds` (default 10), a `disconnect.spam` kick, and the op
+exemption. They call it INFERRED that `performCommand` is not counted. Read here in the jar:
+
+- **What is counted: commands that arrive as packets, and nothing else.** READ.
+  - `detectCommandRateSpam` (ServerGamePacketListenerImpl) is called only from `lambda$handleChatCommand$0` (offset 24)
+    and `lambda$handleSignedChatCommand$0` (offset 28).
+  - Chat messages have their own throttler: `detectChatRateSpam`, built from `chat-spam-threshold-seconds`.
+  - `CraftPlayer.performCommand` calls `CraftServer.dispatchCommand` (offset 21), which does not reach those handlers.
+    So a selftest's `performCommand` is not counted. That is READ for the call graph as far as `dispatchCommand`; its body
+    was not opened.
+- **The threshold.** READ.
+  - It is built as `new TickThrottler(20, 20 × getCommandSpamThresholdSeconds())` (constructor offsets 194-210).
+  - The setting is the server.properties key `command-spam-threshold-seconds`, default **10**
+    (`DedicatedServerProperties`, offsets 499-507). So the threshold is 200.
+  - Each command adds 20, and is over the limit when the new count is 200 or more (`isIncrementAndUnderThreshold`,
+    offsets 0-21).
+  - `tick()` takes 1 off the count each tick while it is above 0 (`TickThrottler.tick`). It is called from
+    `ServerGamePacketListenerImpl.tick` (offsets 57-61).
+  - A threshold of 0 or less is never over the limit (`isIncrementAndUnderThreshold` offsets 0-1), so **`0` turns the
+    throttle off.**
+  - **INFERRED arithmetic, not executed:** from a count of 0, the 10th command in a burst brings it to 200 and is kicked.
+    One command every 20 ticks holds the count level.
+- **Who is exempt** (`detectRateSpam`, offsets 0-94). READ.
+  - Any command starting with an entry of spigot's `commands.spam-exclusions`, but only while
+    `commands.enable-spam-exclusions` is true. SpigotConfig's defaults are the list `[/skill]` and enable `false`;
+    `run/spigot.yml` :174 and :180 (`false`).
+  - **An op** (`PlayerList.isOp`, offset 74).
+  - The singleplayer owner (offset 91).
+- **The kick** is `disconnectAsync(disconnect.spam, PlayerKickEvent.Cause.SPAM)` (offsets 98-107). READ.
+- **The setting on this server:** `run/server.properties` :9 sets `command-spam-threshold-seconds=10`, and :8 sets
+  `chat-spam-threshold-seconds=10`. READ.
+
+## M1 TO M6: UNVERIFIED, AND WHAT WAS NOT READ
+
+**UNVERIFIED:**
+- whether one vanilla swing can empty a player's vanilla bar (M2);
+- the instant-damage potion's source, the effect classes, and the firework's Bukkit cause (M2);
+- what `auto-save-interval: default` resolves to (M3);
+- which thread a profile write's caller must be on (M3);
+- whether a join waits for a pack sent at `AsyncPlayerConnectionConfigureEvent` (M4);
+- what a 26.3 client accepts, read from its own jar (M4);
+- the client's own disconnect on a refused required pack (M4; quoted by P8, not re-read).
+
+**Not read:**
+- `createAttackSource` and `Player.canHarmPlayer`'s body (the team check);
+- `ArmorBarOverride`;
+- `LiveTargets.resolve`;
+- `PlayerList.saveAll()` and `save` bodies, and `AutosavePeriod`;
+- `CraftServer.dispatchCommand`;
+- `WaypointDevCommand`'s refusal;
+- `DiscoveryService.add`'s body;
+- the bodies of the op-only `/rpg` handlers listed in M5;
+- `CraftWorld`'s use of `isPvpAllowed`.
+
+---
