@@ -93,6 +93,26 @@ class SummonRideWiringTest {
         assertEquals(1, code(l, "getCurrentInput()"), "R5: polled once, at the mount, never after");
     }
 
+    /**
+     * H1 (the seat's ruling 7, 2026-12-08): ONE CLICK, ONE LINE. The listener still cancels every click on a summon first;
+     * then a click whose hand is not HAND returns before anything is asked or written, so the off-hand packet of a real
+     * click (READ, the gate's ruling 7) leaves no {@code RIDE mount} line. The verdict no longer carries a hand.
+     */
+    @Test
+    void h1_anotherHandsClickIsCancelled_asksNothing_andWritesNoLine() throws IOException {
+        List<String> ls = lines("listener", "RpgListeners.java");
+        int head = at(ls, "public void onSummonInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {");
+        assertEquals("event.setCancelled(true);", ls.get(head + 2), "still cancelled, every hand");
+        List<String> l = rides();
+        int sig = at(l, "public void interact(Player him, Entity clicked, EquipmentSlot hand) {");
+        assertEquals("if (hand != EquipmentSlot.HAND) return;   // H1: another hand's click asks nothing and writes no line (still cancelled)",
+                l.get(sig + 1), "H1: the first statement, before the store, the registry or the verdict");
+        int line = at(l, "ctx.log().info(SummonTrace.rideMount(him.getUniqueId(), id, summon.get().summonId(), result, now));");
+        assertTrue(sig + 1 < line);
+        at(l, "SummonRide.Ask ask = new SummonRide.Ask(summon.get().owner().equals(him.getUniqueId()),");
+        assertEquals(1, code(l, "EquipmentSlot.HAND"), "the hand is read once, by H1's return, and never by the verdict");
+    }
+
     @Test
     void theLoopRunsEveryTickOnTheBodysEntityScheduler_turnsIt_andNeverWritesTheVertical() throws IOException {
         List<String> l = rides();
@@ -180,7 +200,7 @@ class SummonRideWiringTest {
     @Test
     void everyRemovalOfOursEjectsHimFirst_andARecastFromTheSaddleIsBornAtTheOldFeet() throws IOException {
         List<String> r = lines("summon", "SummonRemovals.java");
-        int eject = at(r, "if (body != null) SummonRides.eject(ctx, body, SummonRide.of(cause));   // R12: him off first, in this tick");
+        int eject = at(r, "if (body != null) SummonRides.eject(ctx, body, SummonRide.of(cause), s.weaponId());   // R12: him off first, in this tick");
         int remove = at(r, "if (body != null && body.isValid()) body.remove();");
         assertEquals(eject + 1, remove, "R12: ejected, then removed, in the one place every removal passes");
         List<String> l = rides();

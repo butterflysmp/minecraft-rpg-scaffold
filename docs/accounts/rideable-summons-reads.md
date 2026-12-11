@@ -1143,3 +1143,68 @@ The order, for RW1 (RW2 is the same, step for step). Only the `RIDEPROBE` lines 
   call, not the seat's.
 - **CC's lean: D1 first.** L1 saves nothing, and L3 and L4 save at most 2 of the 8 worst-case ticks while adding risk.
   Ben has not yet said what his "other changes" are. If they move the design, D4 may come up with them.
+
+## J. THE FIX ROUND'S READS (2026-12-08, appended by the seat's brief "RIDEABLE WOLF, THE FIX ROUND", PR `ride/j-saddle-click`)
+
+Appended, never edited above. Each fact is marked READ (a pinned jar or our code, with the method named), INFERRED or
+UNVERIFIED. The server jar is `run/versions/26.3/paper-26.3.jar` (Mojang-mapped, SHA-256 `8f7a7e5bcf7c0554866b8786aa91255355f4e2f51c7b37dfb04c28a4b6488de8`), the API
+`paper-api-26.3.build.273-stable.jar`; `javap -c -p` from openjdk 26.0.1. Offsets are bytecode offsets in the named method.
+
+### J1. S4: the Bukkit interact event is raised before the item-cooldown check. READ on 26.3: SAME as `QuiverSweep` records for 26.1.2
+
+**MARKER: S4 READ SAME, 2026-12-08.**
+
+- READ, `ServerGamePacketListenerImpl.handleUseItem`: `CraftEventFactory.callPlayerInteractEvent` at offset **259** (the
+  air form) and at **392** (the block form, when the clip hit a block out of reach), then `ServerPlayerGameMode.useItem` at
+  **519**. The method reads no cooldown: a case-blind grep for `cooldown` over its 257 disassembled lines counts **0**
+  (control: the same grep over the whole class counts 1, a `getCooldowns` in `wasBlockPlacementAttempt`).
+- READ, `ServerPlayerGameMode.useItem`: `getCooldowns().isOnCooldown(stack)` at **15 to 19**, returning `PASS` at 25,
+  before `ItemStack.use` at 52. So the sweep blocks vanilla's use, after our event. (26.1.2's offsets, in `QuiverSweep`:
+  the event at 252, `useItem` at 512, `isOnCooldown` at 22. The order is the same.)
+- READ, beyond the brief, the BLOCK path, `ServerPlayerGameMode.useItemOn` (a right click on a block in reach):
+  `isOnCooldown` at **84 to 88** comes BEFORE the event, but its answer is only stored (local 9) and passed INTO
+  `callPlayerInteractEvent` at **120** as its second boolean; nothing returns on it. READ,
+  `CraftEventFactory.callPlayerInteractEvent(Player, Action, BlockPos, Direction, ItemStack, boolean, boolean, InteractionHand, Vec3)`:
+  that boolean only sets `setUseItemInHand(DENY)` (203 to 213), and `callEvent` at 223 is unconditional. So a block
+  click under the sweep still raises the event, with `useItemInHand` DENY.
+- READ, our code: `RpgListeners.onRightClick` is `@EventHandler` without `ignoreCancelled`, and reads neither
+  `useItemInHand()` nor `isCancelled()` before `WeaponFire.attempt`; outside `selftest/`, paper's main sources call no
+  `getCooldown(`, `hasCooldown(` or `isOnCooldown(`. **So "Call the Wolf" casts under the sweep on both paths.** Held by
+  `BiteSweepWiringTest.theCastPathReadsNoItemCooldown_soTheSweepCannotBlockCallTheWolf`, which goes red if either changes.
+
+### J2. P1's premise: what his own attack with the Bone Whistle does today. READ, and it does not hold. STOP for the seat
+
+**MARKER: P1 STOPPED, 2026-12-08. P1 is NOT coded in this PR.** The brief: "A READ that contradicts a rule here: STOP
+before coding that rule, and report. Do not rule it yourself."
+
+- READ, `WeaponItems.mint`: a weapon with no `vanillaMeleeTrigger` gets the melee suppressor,
+  `ATTACK_DAMAGE` `ADD_NUMBER` `VANILLA_MELEE_SUPPRESSION` (−1.0) on `MAINHAND`. A player's base is 1.0
+  (`VANILLA_BASE_ATTACK_DAMAGE`), so **his attack damage with the whistle in hand is 0**. The whistle has no vanilla melee
+  trigger: both of its triggers are casts (ruling K).
+- READ, `net.minecraft.world.entity.player.Player.attack(Entity)`:
+  - **14 to 42**: `PrePlayerAttackEntityEvent`; cancelled, it returns (474).
+  - **60 to 67**: local 4 is `getAttributeValue(ATTACK_DAMAGE)`. **96 to 111**: local 9 is the charge times
+    (`getEnchantedDamage` − local 4), the VANILLA enchantments' bonus.
+  - **124**: `onAttack`, which raises `PlayerAttackEntityCooldownResetEvent`.
+  - **149 to 160**: `if (local4 > 0 || local9 > 0)`, else straight to **470** (`postPiercingAttack`) and return.
+  - So at 0, and with no vanilla enchantment: no `hurtOrSimulate` (349), no knockback (365 to 388), no
+    `attackVisualEffects` (418), no sweep (404). **Nothing lands on the victim: no token, no flash, no knockback, no
+    i-frames.**
+- READ, `RpgListeners.onPlayerMeleeAttack`: the token (`TOKEN_DAMAGE`) is set on an `EntityDamageByEntityEvent`, which the
+  path above never raises. The reads account's H.e inferred a token on the clicked mob; at attack damage 0 it does not
+  happen.
+- READ, the logs of earlier boots (`run/logs/*.log.gz`), `GATE-summoner` SM3D and SM3DR, the whistle held:
+  `DRIVE attack Player#attack target=… zombie d=2.000 charge=1.000 attack_damage=0.000`, then
+  `DRIVE attack NO_DAMAGE_EVENT attack_damage=0.000: Player.attack raises no damage event with no attack damage; hold a melee weapon`.
+- What his attack does today with the whistle: our `onPrePlayerAttack` stashes a swing (`meleeHits.record`); vanilla's
+  `onAttack` raises the attack-strength reset event. INFERRED: a token would land only if something raised his vanilla
+  `ATTACK_DAMAGE` above 0 (a Strength effect, or a vanilla enchantment on the item). Whether any of our content can do
+  that was not read.
+- **What it means for the brief, for the seat to rule:**
+  - P1's cancel would change no visible hit on the victim for the shipped whistle.
+  - RW4R's CONTROL ("the same attack after he is off leaves it") would read the same as the test. A row built that way
+    measures its fixture.
+  - Ben's 1 ("the Bone Whistle acts as a sword, what ever target the player hits with it where the attack originates")
+    is then not READ to be his own attack. One fact, from the log of `50fa5119`'s RW7, no inference drawn: his first
+    saddle bite read `SUMMON bite … ridden=true yaw=-65.98 hits=0`; the row read 33 `SUMMON bite` lines, 9 of them
+    `ridden=false`, and 5 `SUMMON hit` lines, every one on the Knell (the gate's READINGS, RW7, as quoted there).

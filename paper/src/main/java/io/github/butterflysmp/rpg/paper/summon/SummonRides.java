@@ -71,14 +71,14 @@ public final class SummonRides {
      * ride block: nothing, and no line (R1). Otherwise one {@code RIDE mount} line: mounted, or the first refusal.
      */
     public void interact(Player him, Entity clicked, EquipmentSlot hand) {
+        if (hand != EquipmentSlot.HAND) return;   // H1: another hand's click asks nothing and writes no line (still cancelled)
         Optional<SummonStore.Summon> summon = ctx.summons().of(clicked.getUniqueId());
         if (summon.isEmpty() || !(clicked instanceof Mob body)) return;
         Optional<SummonDefinition> def = registry.get().find(summon.get().summonId());
         if (def.isEmpty()) return;
         Optional<SummonDefinition.Ride> ride = SummonRide.rideOf(def.get());
         UUID id = body.getUniqueId();
-        SummonRide.Ask ask = new SummonRide.Ask(hand == EquipmentSlot.HAND,
-                summon.get().owner().equals(him.getUniqueId()),
+        SummonRide.Ask ask = new SummonRide.Ask(summon.get().owner().equals(him.getUniqueId()),
                 him.getInventory().getItemInMainHand().getType().isAir(),
                 him.isSneaking(),
                 him.isInsideVehicle(),
@@ -107,6 +107,7 @@ public final class SummonRides {
         stepOn(body, ride, ctx.keys());   // R8
         loop(him, body, ride, serial.getAsLong());   // R7
         notice(him, ride, now);   // R14
+        sweep(him, id, now);   // S3: re-derived at the mount
         return SummonRide.Mount.MOUNTED;
     }
 
@@ -198,7 +199,39 @@ public final class SummonRides {
         // A1 (the seat's amendment 1): aimed at nothing, so the saddle's bite spares every passive body (U1).
         SummonBites.bite(ctx, summon.get(), def.get().bite().get(), body, body.getEyeHeight(),
                 him.getLocation().getYaw(), null, true, now);
+        BiteSweep.heal(him.getInventory().getItemInMainHand(), summon.get().weaponId(), ctx.keys());   // S2: one minted before
+        sweep(him, id, now);   // S1: the sweep for the clock the bite just started
         return true;
+    }
+
+    /**
+     * S1, S3: THE BITE SWEEP, RE-DERIVED FROM THE BODY'S ONE BITE CLOCK, never set once and trusted. While he rides
+     * {@code id} and its summon bites, the weapon's group sweeps for {@code biteRemaining} (40 at the bite); otherwise
+     * nothing is shown. Called at the bite, at the mount, and when he switches to the weapon in the saddle.
+     */
+    void sweep(Player him, UUID id, long now) {
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        if (r.isEmpty() || !r.get().body().equals(id)) return;
+        Optional<SummonStore.Summon> summon = ctx.summons().of(id);
+        if (summon.isEmpty()) return;
+        Optional<SummonDefinition> def = registry.get().find(summon.get().summonId());
+        if (def.isEmpty() || def.get().bite().isEmpty()) return;
+        BiteSweep.show(him, summon.get().weaponId(), ctx.keys(),
+                ctx.summons().biteRemaining(id, now, def.get().attackCadenceTicks()));
+    }
+
+    /**
+     * S3: he switched hotbar slots ({@code PlayerItemHeldEvent}, his thread). If he rides and the item now held is the
+     * weapon his ride was cast from, its sweep is re-derived. Anything else: nothing.
+     */
+    public void heldChanged(Player him, org.bukkit.inventory.ItemStack now) {
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        if (r.isEmpty()) return;
+        Optional<SummonStore.Summon> summon = ctx.summons().of(r.get().body());
+        if (summon.isEmpty()) return;
+        if (io.github.butterflysmp.rpg.paper.weapon.WeaponItems.weaponId(now, ctx.keys())
+                .filter(summon.get().weaponId()::equals).isEmpty()) return;
+        sweep(him, r.get().body(), Bukkit.getCurrentTick());
     }
 
     // ------------------------------------------------------------------------------------------------ R11, R12: off
@@ -214,6 +247,7 @@ public final class SummonRides {
         UUID rider = him.getUniqueId();
         SummonRide.Dismount reason = ctx.summons().takeEjecting(rider).orElseGet(() -> SummonRide.vanilla(him.isSneaking()));
         ctx.summons().dismounted(rider);
+        ctx.summons().of(vehicle.getUniqueId()).ifPresent(s -> BiteSweep.clear(him, s.weaponId(), ctx.keys()));   // S3: cleared
         if (vehicle instanceof LivingEntity body) stepOff(body, ctx.keys());
         Vector v = vehicle.getVelocity();
         vehicle.setVelocity(new Vector(0, v.getY(), 0));
@@ -225,12 +259,13 @@ public final class SummonRides {
      * {@code SummonRemovals.discard} before the body is removed. The reason is set, the eject raises the dismount
      * synchronously ({@link #dismounted} takes it), and whatever is left is taken after, so nothing outlives the call.
      */
-    static void eject(AdapterContext ctx, Entity body, SummonRide.Dismount reason) {
+    static void eject(AdapterContext ctx, Entity body, SummonRide.Dismount reason, String weaponId) {
         for (Entity passenger : List.copyOf(body.getPassengers())) {
             if (!(passenger instanceof Player rider)) continue;
             ctx.summons().ejecting(rider.getUniqueId(), reason);
             body.removePassenger(rider);
             ctx.summons().takeEjecting(rider.getUniqueId());
+            BiteSweep.clear(rider, weaponId, ctx.keys());   // S3: a removal forgot the summon before this, so it clears here
         }
     }
 

@@ -1042,6 +1042,11 @@ public final class RpgPlugin extends JavaPlugin {
         // harms caller, the vanilla ally guard, Radiant Pulse and the summons' defence all read it through this Late.
         adapters.allegiance().bind(io.github.butterflysmp.rpg.core.party.Allegiance.of(parties.book(),
                 id -> adapters.summons().of(id).map(io.github.butterflysmp.rpg.core.summon.SummonStore.Summon::owner)));
+        // THE BITE SWEEP'S GROUP AT MINT (the seat's S2, 2026-12-08): a weapon whose summon bites. The fields are read at each
+        // ask (a lambda over this), so a content reload's weapons and summons are the ones asked.
+        adapters.biteSweep().bind(weaponId -> weapons.find(weaponId)
+                .map(w -> io.github.butterflysmp.rpg.paper.summon.BiteSweep.bites(w, id -> summonDefs.find(id)))
+                .orElse(false));
         Runnable[] partyTick = new Runnable[1];
         partyTick[0] = () -> {
             if (!isEnabled()) return;

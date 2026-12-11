@@ -32,7 +32,8 @@ public final class SummonRide {
     /** The mount's result (R2, R15): mounted, or the FIRST check that refused, in the order checked. */
     public enum Mount {
         MOUNTED("mounted"),
-        HAND("hand"),
+        // H1 (the seat's ruling 7, 2026-12-08): no HAND. A click from another hand asks nothing and writes no line
+        // (SummonRides.interact returns before the verdict), so "hand" is not a refusal reason.
         OWNER("owner"),
         HAND_FULL("hand-full"),
         SNEAKING("sneaking"),
@@ -59,7 +60,6 @@ public final class SummonRide {
      * What the mount verdict reads, each read on his thread at his click. (A {@code record} is a small immutable class whose
      * constructor and getters Java writes from this list.)
      *
-     * @param mainHand      the click came from his MAIN hand ({@code EquipmentSlot.HAND})
      * @param owner         he owns this summon
      * @param mainHandEmpty nothing is in his main hand
      * @param sneaking      he is holding sneak
@@ -68,7 +68,7 @@ public final class SummonRide {
      * @param alive         the body is alive and valid
      * @param leaping       the body is in a leap's flight
      */
-    public record Ask(boolean mainHand, boolean owner, boolean mainHandEmpty, boolean sneaking, boolean riding,
+    public record Ask(boolean owner, boolean mainHandEmpty, boolean sneaking, boolean riding,
                       boolean occupied, boolean alive, boolean leaping) { }
 
     /** Why he got off (R11, R12, R15): the trace's {@code reason=}. */
@@ -86,13 +86,12 @@ public final class SummonRide {
     }
 
     /**
-     * R2, THE MOUNT VERDICT, checked in this order: the ride block (none: EMPTY, and no line is written); the hand is his
-     * main hand; he is the owner; his main hand is empty; he is not sneaking; he rides nothing; the body has no passenger;
+     * R2, THE MOUNT VERDICT, checked in this order: the ride block (none: EMPTY, and no line is written); he is the
+     * owner (H1, 2026-12-08: the hand is asked before this, by paper, and never refuses); his main hand is empty; he is not sneaking; he rides nothing; the body has no passenger;
      * the body is alive; it is not in a leap's flight. The first that fails is the refusal.
      */
     public static Optional<Mount> verdict(Optional<SummonDefinition.Ride> ride, Ask ask) {
         if (ride.isEmpty()) return Optional.empty();
-        if (!ask.mainHand()) return Optional.of(Mount.HAND);
         if (!ask.owner()) return Optional.of(Mount.OWNER);
         if (!ask.mainHandEmpty()) return Optional.of(Mount.HAND_FULL);
         if (ask.sneaking()) return Optional.of(Mount.SNEAKING);

@@ -131,6 +131,11 @@ public final class WeaponItems {
             // Q3 (2026-12-07): "uses a store at all": a bow reloads HIS quiver and its sweep is drawn on this group, as before.
             if (weapon.hasReload()) {
                 QuiverSweep.ensureGroup(meta, weapon.id(), keys);
+            } else if (adapters.biteSweep().bites(weapon.id())) {
+                // S2 (the seat's fix-round brief, 2026-12-08): A WEAPON WHOSE SUMMON BITES CARRIES THE BITE SWEEP'S OWN GROUP,
+                // from mint, for the reload's reason above (a re-mint copies no component). The bite heals one minted
+                // before this (BiteSweep.heal). `else`: one component holds one group; no weapon both reloads and bites.
+                io.github.butterflysmp.rpg.paper.summon.BiteSweep.ensureGroup(meta, weapon.id(), keys);
             }
 
             if (vanillaDrivenMelee) {
