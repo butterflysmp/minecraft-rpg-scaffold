@@ -69,6 +69,7 @@ import io.github.butterflysmp.rpg.paper.health.MobHealPolicy;
 import io.github.butterflysmp.rpg.paper.health.VanillaHealPolicy;
 import io.github.butterflysmp.rpg.paper.profile.ProfileService;
 import io.github.butterflysmp.rpg.paper.vault.VaultService;
+import io.github.butterflysmp.rpg.paper.weapon.MeleeFlash;
 import io.github.butterflysmp.rpg.paper.weapon.MeleeHits;
 import io.github.butterflysmp.rpg.paper.weapon.PlumeDraw;
 import io.github.butterflysmp.rpg.paper.weapon.WeaponFire;
@@ -3413,21 +3414,23 @@ public final class RpgListeners implements Listener {
             return;
         }
 
-        // The swept mob's OWN window, so a mob already hit this window is not swept on top of it --
-        // the same once-per-10-ticks cadence the primary gets.
+        // The SWEEPER'S OWN window on the swept mob (W2, 2026-12-11: per attacker and victim), so a mob he
+        // already hit this window is not swept on top of it -- the same once-per-10-ticks cadence his primary
+        // gets. Another player's claim on this mob does not refuse his sweep.
         //
         // It is NOT what releases this mob's shove, and the boot is what settled that: the sweep
         // knockback arrives with cause SWEEP_ATTACK, which onCombatKnockback returns on before it
         // ever consults the window. The claim still lands first -- all 9 sweep knockback events read
         // landedThisTick=true -- but that is evidence of ORDERING, not the gate doing work. Saying
         // otherwise would credit our code with vanilla's, which this file has had to correct once.
-        if (!meleeHits.claimWindow(swept.getUniqueId())) {
+        if (!meleeHits.claimWindow(attacker.getUniqueId(), swept.getUniqueId())) {
             event.setCancelled(true);
             return;
         }
 
         event.setDamage(TOKEN_DAMAGE);                                   // flash + i-frames + shove
         floorSoTokenCannotKill(swept);
+        MeleeFlash.showInsideVanillaWindow(swept);   // W4: a claimed sweep inside vanilla's window still shows
 
         // The FOUR-arg applyDamage, so the swept mob keeps a NORMAL white number even when the
         // primary critted, and now carries the primary's ELEMENT so a fire sweep is fire damage on
@@ -3518,11 +3521,15 @@ public final class RpgListeners implements Listener {
         event.setDamage(TOKEN_DAMAGE);                                   // flash + i-frames, no double
         floorSoTokenCannotKill(victim);
 
-        // Fail closed on a missing swing, and claim the window before dealing anything. Both are
-        // mutations, so neither may be asked twice for one hit.
+        // Fail closed on a missing swing, and claim HIS window on this victim before dealing anything (W1 and W2,
+        // 2026-12-11: per attacker and victim; another player's claim never refuses his). Both are mutations, so
+        // neither may be asked twice for one hit. The crit and the jump attack are reached only past a true claim.
         var swing = meleeHits.consume(attacker.getUniqueId(), victim.getUniqueId());
         if (swing.isEmpty()) return;
-        if (!meleeHits.claimWindow(victim.getUniqueId())) return;
+        if (!meleeHits.claimWindow(attacker.getUniqueId(), victim.getUniqueId())) return;
+        // W4: a claimed hit inside vanilla's own window (a second player's, inside the first's) gets no flash from
+        // vanilla, so it plays one here, once. No push is added: that is open for Ben.
+        MeleeFlash.showInsideVanillaWindow(victim);
 
         // STASH WHAT IT DEALT, for the sweep rider. The number is observed through EffectApplier's
         // damage seam, not recomputed, so sweep cannot drift from the hit it is a fraction of; and it
@@ -4366,15 +4373,23 @@ public final class RpgListeners implements Listener {
      * subclass ENTITY_ATTACK arrives as). They return on the line below and reach vanilla ungated,
      * which is what gives a swept mob its little shove. So owning sweep DAMAGE needed no second cause
      * here -- verified, not inferred. Mob->mob
-     * ENTITY_ATTACK knockback stays cancelled, because this handler keys on the knocked entity and
-     * never sees an attacker; that is unchanged by this pass, and recorded in NEXT.md rather than
-     * fixed here.
+     * ENTITY_ATTACK knockback stays cancelled: since 2026-12-11 this handler reads the attacker the
+     * event names, but only a PLAYER changes the verdict, and a mob attacker gets the verdict an event
+     * naming nobody gets (anyone's hit landing on this victim this tick), exactly as before; recorded
+     * in NEXT.md rather than fixed here.
      */
     @EventHandler
     public void onCombatKnockback(EntityKnockbackEvent event) {
         if (event.getCause() != EntityKnockbackEvent.Cause.ENTITY_ATTACK) return;
         if (event.getEntity() instanceof Player) return;                 // player->mob only
-        if (meleeHits.landedThisTick(event.getEntity().getUniqueId())) return;  // the hit that earned it
+        // W3 (2026-12-11): THE PUSH FOLLOWS THE ATTACKER. The ByEntity subclass names who struck (getHitBy; READ, the
+        // pinned API: org.bukkit.entity.Entity, @NullMarked); his push stands only if HIS hit landed on this mob this
+        // tick. An event naming no player keeps the verdict it had before: anyone's hit landing here this tick.
+        java.util.Optional<UUID> named =
+                event instanceof com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent byEntity
+                        && byEntity.getHitBy() instanceof Player hitter
+                        ? java.util.Optional.of(hitter.getUniqueId()) : java.util.Optional.empty();
+        if (meleeHits.pushStands(named, event.getEntity().getUniqueId())) return;  // the hit that earned it
         event.setCancelled(true);
     }
 

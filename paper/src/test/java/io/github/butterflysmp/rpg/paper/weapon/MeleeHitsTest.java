@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.weapon;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,19 +29,21 @@ class MeleeHitsTest {
     private static final UUID ATTACKER = UUID.randomUUID();
     private static final UUID VICTIM = UUID.randomUUID();
     private static final UUID OTHER_VICTIM = UUID.randomUUID();
+    /** A second player on the same victim (the seat's W1 to W5, 2026-12-11). */
+    private static final UUID SECOND = UUID.randomUUID();
 
     // --- The window ---
 
     @Test
     void aVictimTakesOneCustomHitPerWindowHoweverFastTheClicksArrive() {
-        assertTrue(hits.claimWindow(VICTIM), "the first hit lands");
-        assertFalse(hits.claimWindow(VICTIM), "a same-tick re-hit does not");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "the first hit lands");
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "a same-tick re-hit does not");
 
         tick[0] += MeleeHits.WINDOW_TICKS - 1;
-        assertFalse(hits.claimWindow(VICTIM), "nor does one a tick short of the window");
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "nor does one a tick short of the window");
 
         tick[0] += 1;
-        assertTrue(hits.claimWindow(VICTIM), "the window reopens exactly on time");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "the window reopens exactly on time");
         // Mutation: make claimWindow always return true -> the escalation hole reopens and a rising
         // charge lands ~5 full hits inside one set of i-frames -> reddens on the second assertion.
     }
@@ -67,22 +70,22 @@ class MeleeHitsTest {
 
         // So the very first swing at a long-burning mob lands, where a noDamageTicks-based guard
         // would have refused it for half of every second.
-        assertTrue(hits.claimWindow(VICTIM), "a mob we have not hit is hittable, however it is burning");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "a mob we have not hit is hittable, however it is burning");
 
         // And our own hit is what closes it -- the anti-spam half still holds.
-        assertFalse(hits.claimWindow(VICTIM), "our hit, and only our hit, closes the window");
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "our hit, and only our hit, closes the window");
         tick[0] += MeleeHits.WINDOW_TICKS;
-        assertTrue(hits.claimWindow(VICTIM), "which reopens on our clock, not the world's");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "which reopens on our clock, not the world's");
         // Mutation: seed the map from anything the world writes, or make claimWindow consult a
         // victim's incoming damage -> the trackedVictims assertion fails -> reddens.
     }
 
     @Test
     void theWindowIsPerVictimAndNotGlobal() {
-        assertTrue(hits.claimWindow(VICTIM));
-        assertTrue(hits.claimWindow(OTHER_VICTIM),
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, OTHER_VICTIM),
                 "hitting one mob must not lock out every other mob in the world");
-        assertFalse(hits.claimWindow(VICTIM), "and each keeps its own window");
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "and each keeps its own window");
         // Mutation: key the tracker on a constant instead of the victim id -> the second assertion
         // fails and one swing locks the whole server out for 10 ticks -> reddens.
     }
@@ -97,11 +100,11 @@ class MeleeHitsTest {
 
     @Test
     void aClaimedHitSignalsOnItsOwnTickAndNotOnTheNext() {
-        assertTrue(hits.claimWindow(VICTIM));
-        assertTrue(hits.landedThisTick(VICTIM), "the hit that just claimed the window earned its push");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM), "the hit that just claimed the window earned its push");
 
         tick[0] += 1;
-        assertFalse(hits.landedThisTick(VICTIM), "and one tick later it has not");
+        assertFalse(hits.landedThisTick(ATTACKER, VICTIM), "and one tick later it has not");
         // Mutation: read ticksRemaining > 0 -- "the window is open" instead of "a hit landed this
         // tick" -> the second assertion fails, and every knockback event for the next nine ticks
         // would be let through -> reddens.
@@ -115,31 +118,31 @@ class MeleeHitsTest {
      */
     @Test
     void aWindowedOutRehitEarnsNeitherDamageNorAPush() {
-        assertTrue(hits.claimWindow(VICTIM), "the real hit");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "the real hit");
 
         tick[0] += 3;
-        assertFalse(hits.claimWindow(VICTIM), "the spam-click is refused its damage");
-        assertFalse(hits.landedThisTick(VICTIM), "and refused its knockback on the same cadence");
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "the spam-click is refused its damage");
+        assertFalse(hits.landedThisTick(ATTACKER, VICTIM), "and refused its knockback on the same cadence");
         // Mutation: read ticksRemaining > 0 -> the last assertion fails. This is the one that proves
         // the signal is tick-exact rather than window-shaped -> reddens.
     }
 
     @Test
     void aVictimWeHaveNeverHitNeverSignals() {
-        assertFalse(hits.landedThisTick(VICTIM), "no hit, no push");
+        assertFalse(hits.landedThisTick(ATTACKER, VICTIM), "no hit, no push");
 
         tick[0] += 500;
-        assertFalse(hits.landedThisTick(VICTIM), "and time passing cannot manufacture one");
+        assertFalse(hits.landedThisTick(ATTACKER, VICTIM), "and time passing cannot manufacture one");
         // Mutation: test for ticksRemaining != 0, or drop the WINDOW_TICKS comparison -> an unhit
         // mob reads as freshly hit and vanilla knockback leaks on any ENTITY_ATTACK -> reddens.
     }
 
     @Test
     void theSignalIsPerVictimAndNotGlobal() {
-        assertTrue(hits.claimWindow(VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
 
-        assertTrue(hits.landedThisTick(VICTIM));
-        assertFalse(hits.landedThisTick(OTHER_VICTIM),
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM));
+        assertFalse(hits.landedThisTick(ATTACKER, OTHER_VICTIM),
                 "hitting one mob must not release a push on every other mob being hit this tick");
         // Mutation: key on a constant instead of the victim id -> the second assertion fails ->
         // reddens.
@@ -153,35 +156,35 @@ class MeleeHitsTest {
      */
     @Test
     void askingDoesNotConsumeTheSignalSoOneHitCanReleaseSeveralKnockbacks() {
-        assertTrue(hits.claimWindow(VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
 
-        assertTrue(hits.landedThisTick(VICTIM), "the base push");
-        assertTrue(hits.landedThisTick(VICTIM), "the sprint bonus, same tick, same hit");
-        assertTrue(hits.landedThisTick(VICTIM), "and any further acceleration vanilla computes");
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM), "the base push");
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM), "the sprint bonus, same tick, same hit");
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM), "and any further acceleration vanilla computes");
         // Mutation: clear the stamp on read -> the second assertion fails, and a sprint hit would
         // land its base push with no bonus -> reddens.
     }
 
     @Test
     void theWindowReopeningIsNotTheSameAsAHitLanding() {
-        assertTrue(hits.claimWindow(VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
 
         tick[0] += MeleeHits.WINDOW_TICKS;
-        assertFalse(hits.landedThisTick(VICTIM),
+        assertFalse(hits.landedThisTick(ATTACKER, VICTIM),
                 "the window is claimable again, but nothing has been hit on this tick");
-        assertTrue(hits.claimWindow(VICTIM), "claiming it is what makes the hit real");
-        assertTrue(hits.landedThisTick(VICTIM), "and only then is a push earned");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "claiming it is what makes the hit real");
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM), "and only then is a push earned");
         // Mutation: signal on readiness rather than on the claim -> the first assertion fails, and a
         // swing that never landed would still push -> reddens.
     }
 
     @Test
     void forgettingAVictimDropsItsSignalAlongWithItsWindow() {
-        assertTrue(hits.claimWindow(VICTIM));
-        assertTrue(hits.landedThisTick(VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        assertTrue(hits.landedThisTick(ATTACKER, VICTIM));
 
         hits.forget(VICTIM);
-        assertFalse(hits.landedThisTick(VICTIM), "a forgotten victim carries no stale push");
+        assertFalse(hits.landedThisTick(ATTACKER, VICTIM), "a forgotten victim carries no stale push");
         assertEquals(0, hits.trackedVictims(), "and the signal leaves nothing of its own behind");
         // The signal is DERIVED from the window rather than stored beside it, so this is what says
         // the derivation inherits the cleanup -- there is no second map for forget to miss.
@@ -195,15 +198,19 @@ class MeleeHitsTest {
      */
     @Test
     void aPushNamingNoPlayerStandsExactlyOnTheTickAClaimLandedOnThatVictim() {
-        assertFalse(hits.landedThisTick(VICTIM), "never hit: cancelled");
-        assertTrue(hits.claimWindow(VICTIM));
-        assertTrue(hits.landedThisTick(VICTIM), "claimed this tick: stands");
-        assertFalse(hits.landedThisTick(OTHER_VICTIM), "another victim's claim does not stand for this one");
+        assertFalse(hits.pushStands(Optional.empty(), VICTIM), "never hit: cancelled");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        assertTrue(hits.pushStands(Optional.empty(), VICTIM), "claimed this tick: stands");
+        assertFalse(hits.pushStands(Optional.empty(), OTHER_VICTIM), "another victim's claim does not stand for this one");
         tick[0] += 1;
-        assertFalse(hits.landedThisTick(VICTIM), "one tick later: cancelled");
+        assertFalse(hits.pushStands(Optional.empty(), VICTIM), "one tick later: cancelled");
         tick[0] += MeleeHits.WINDOW_TICKS - 1;
-        assertTrue(hits.claimWindow(VICTIM));
-        assertTrue(hits.landedThisTick(VICTIM), "the next claim: stands again");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        assertTrue(hits.pushStands(Optional.empty(), VICTIM), "the next claim: stands again");
+        // After the change: ANY attacker's claim stands for an event that names no player (W3).
+        tick[0] += 3;
+        assertTrue(hits.claimWindow(SECOND, VICTIM));
+        assertTrue(hits.pushStands(Optional.empty(), VICTIM), "a second attacker's claim: stands, as today");
     }
 
     // --- The pending swing ---
@@ -257,13 +264,13 @@ class MeleeHitsTest {
 
     @Test
     void forgettingAVictimDropsItsWindowSoTheMapCannotGrowForever() {
-        hits.claimWindow(VICTIM);
-        hits.claimWindow(OTHER_VICTIM);
+        hits.claimWindow(ATTACKER, VICTIM);
+        hits.claimWindow(ATTACKER, OTHER_VICTIM);
         assertEquals(2, hits.trackedVictims());
 
         hits.forget(VICTIM);
         assertEquals(1, hits.trackedVictims(), "death, despawn and chunk-unload all route here");
-        assertTrue(hits.claimWindow(VICTIM), "and a forgotten victim starts clean");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "and a forgotten victim starts clean");
 
         hits.forget(OTHER_VICTIM);
         hits.forget(VICTIM);
@@ -377,5 +384,119 @@ class MeleeHitsTest {
         assertTrue(hits.primaryHitThisTick(ATTACKER).isEmpty());
         // Mutation: drop primaries.remove from forgetAttacker -> an entry per player who ever swung
         // sits there until restart -> reddens on the leak check.
+    }
+
+    // --- Two attackers on one victim (the seat's W1 to W5, 2026-12-11; Ben: "I frames per player per mob") ---
+    //
+    // The brief's staging, on the fake clock: A at 0 and B at 3 both land; A's re-hit at 5 is refused; A's at 10 lands.
+    // "0" here is tick 100, MeleeHitsTest's start, so nothing passes on a zero-valued stamp.
+
+    /** W1: each attacker's claim is refused only by HIS OWN claim on that victim in the last 10 ticks. */
+    @Test
+    void twoAttackersOnOneVictimEachLandAndEachIsRefusedOnlyByHisOwnClaim() {
+        assertEquals(10, MeleeHits.WINDOW_TICKS, "the length stays 10");
+
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "A at 0 lands");
+        tick[0] += 3;
+        assertTrue(hits.claimWindow(SECOND, VICTIM), "B at 3 lands: A's claim does not refuse his");
+        tick[0] += 2;
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "A's re-hit at 5 is refused by his own claim at 0");
+        tick[0] += 5;
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "A at 10 lands");
+        assertFalse(hits.claimWindow(SECOND, VICTIM), "B at 10: his own claim at 3 still holds");
+        tick[0] += 3;
+        assertTrue(hits.claimWindow(SECOND, VICTIM), "B at 13 lands");
+        // Mutation (W1): key the claim on the victim alone -> B at 3 is refused -> reddens on the second assertion.
+    }
+
+    /**
+     * W3: a push from an event that NAMES a player stands only if THAT player landed on THAT victim this tick. Another
+     * player's claim this tick does not release it, and neither does his own claim from an earlier tick.
+     */
+    @Test
+    void aPushNamingAPlayerStandsOnlyIfThatPlayerLandedOnThatVictimThisTick() {
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "A at 0");
+        assertTrue(hits.pushStands(Optional.of(ATTACKER), VICTIM), "A's push at 0: his hit landed");
+        assertFalse(hits.pushStands(Optional.of(SECOND), VICTIM), "B's push at 0: B landed nothing");
+
+        tick[0] += 3;
+        assertTrue(hits.claimWindow(SECOND, VICTIM), "B at 3");
+        assertTrue(hits.pushStands(Optional.of(SECOND), VICTIM), "B's push at 3: his hit landed");
+        assertFalse(hits.pushStands(Optional.of(ATTACKER), VICTIM),
+                "A's push at 3: B landed this tick, A did not, so A's push is cancelled");
+        assertFalse(hits.pushStands(Optional.of(SECOND), OTHER_VICTIM), "and B's landing is on this victim only");
+
+        tick[0] += 2;
+        assertFalse(hits.claimWindow(ATTACKER, VICTIM), "A's refused re-hit at 5");
+        assertFalse(hits.pushStands(Optional.of(ATTACKER), VICTIM), "earns no push");
+        // Mutation (W3): read any attacker's landing whoever the event names -> A's push at 3 stands -> reddens.
+    }
+
+    /**
+     * W4, vanilla's own window test, as the server makes it (READ: {@code LivingEntity.hurtServer} offsets 136-149,
+     * {@code (float) damageCooldownTime > (float) invulnerableDuration / 2.0f}; the API reads those two fields as
+     * {@code getNoDamageTicks()} and {@code getMaximumNoDamageTicks()}). For whole tick counts a float half and an int
+     * half give the same answer, so the grid cannot tell them apart and does not try to.
+     */
+    @Test
+    void vanillasWindowTestIsStrictlyAboveHalfTheMaximum() {
+        assertFalse(MeleeHits.insideVanillaWindow(0, 20), "never hit");
+        assertFalse(MeleeHits.insideVanillaWindow(10, 20), "exactly half: outside (vanilla's > is strict)");
+        assertTrue(MeleeHits.insideVanillaWindow(11, 20), "one above half: inside");
+        assertTrue(MeleeHits.insideVanillaWindow(17, 20), "B's hit 3 ticks after A's fresh hit");
+        assertTrue(MeleeHits.insideVanillaWindow(20, 20), "the tick of a fresh hit");
+        assertFalse(MeleeHits.insideVanillaWindow(5, 11), "an odd maximum: 5 is not above 5.5");
+        assertTrue(MeleeHits.insideVanillaWindow(6, 11), "6 is");
+    }
+
+    /** W5: a victim's forget drops ALL his pairs, and a victim forgotten is claimable by everyone. */
+    @Test
+    void aVictimsForgetDropsEveryPairOnIt() {
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        tick[0] += 3;
+        assertTrue(hits.claimWindow(SECOND, VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, OTHER_VICTIM));
+        assertEquals(3, hits.trackedPairs());
+        assertEquals(2, hits.trackedVictims());
+
+        hits.forget(VICTIM);
+        assertEquals(1, hits.trackedPairs(), "both pairs on the forgotten victim are gone");
+        assertEquals(1, hits.trackedVictims());
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "and he starts clean for A");
+        assertTrue(hits.claimWindow(SECOND, VICTIM), "and for B");
+    }
+
+    /** W5: an attacker's quit drops HIS pairs on every victim, and nobody else's; a victim left with none leaves too. */
+    @Test
+    void anAttackersQuitDropsHisPairsOnEveryVictimAndNoOneElses() {
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM));
+        assertTrue(hits.claimWindow(ATTACKER, OTHER_VICTIM));
+        assertTrue(hits.claimWindow(SECOND, VICTIM));
+        assertEquals(3, hits.trackedPairs());
+
+        hits.forgetAttacker(ATTACKER);
+        assertEquals(1, hits.trackedPairs(), "only B's pair is left");
+        assertEquals(1, hits.trackedVictims(), "OTHER_VICTIM held only A's pair, so it left with it");
+        assertFalse(hits.claimWindow(SECOND, VICTIM), "B's own claim still refuses him");
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "A, back, is not refused by a pair he no longer holds");
+    }
+
+    /**
+     * W5: HOW A LAPSED PAIR LEAVES. A pair lapses when its 10 ticks run out, and it leaves at the next claim on THAT
+     * victim, by anyone, which prunes every lapsed pair on it first. Until then it is held, inert: it refuses nothing
+     * and signals nothing. Otherwise the victim's forget (death, despawn, unload) takes it.
+     */
+    @Test
+    void aLapsedPairLeavesAtTheNextClaimOnThatVictim() {
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "A at 0: lapses at 10");
+        tick[0] += 3;
+        assertTrue(hits.claimWindow(SECOND, VICTIM), "B at 3: lapses at 13");
+        tick[0] += 10;
+        assertEquals(2, hits.trackedPairs(), "at 13 both have lapsed and are still held");
+        assertFalse(hits.pushStands(Optional.empty(), VICTIM), "inert: no push");
+
+        assertTrue(hits.claimWindow(ATTACKER, VICTIM), "A at 13");
+        assertEquals(1, hits.trackedPairs(), "both lapsed pairs left at that claim; only A's new one is held");
+        // Mutation: drop the prune -> 2 pairs (A's re-claimed, B's lapsed) -> reddens.
     }
 }
