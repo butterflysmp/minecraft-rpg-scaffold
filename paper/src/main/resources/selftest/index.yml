@@ -272,3 +272,8 @@ gates:
 # online. Typed alone: /rpg selftest player-quiver-r. ONE ask, in PQ7R. Its document is docs/gates/GATE-player-quiver-R.md
 # (SelfTestScenariosTest.docOf).
   - player-quiver-r
+# rideable-wolf (2026-12-08, ride/b-wolf-numbers to ride/g-gate): the rideable Bone Whistle wolf: its bite and leap on its
+# own (RW1, RW2); driven, his ride, the yield, the step and Shift (RW3), the saddle's bite and leap (RW4), a recast and a
+# death under him (RW5, RW6); then his own hands (RW7). One player online. Typed alone: /rpg selftest rideable-wolf. ONE
+# ask, in RW7. Its document is docs/gates/GATE-rideable-wolf.md.
+  - rideable-wolf

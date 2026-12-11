@@ -1,0 +1,355 @@
+# GATE-rideable-wolf (docs/gates/GATE-rideable-wolf.md): THE RIDEABLE BONE WHISTLE WOLF (the seat's build brief of
+# 2026-12-08, ride/b-wolf-numbers to ride/f-drivers), typed by Ben ALONE:
+#   /rpg selftest rideable-wolf
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. EVERY ROW STAGES ITSELF (the row-start clean, then clear_inventory, clear_state, accessory clear, his class and
+# level, a cast of its own). Every zombie is NoAI. NO ROW WOUNDS HIM (SAFETY 0, the .md). ONE ASK, the last step of RW7.
+#
+# THE FRAME: every row centres him on his block, facing east (F). His wolf is born at his feet, then put 2 east of him,
+# facing east: W = F + (2, 0, 0). RW1 to RW6 are DRIVEN: he keeps his hands off his mouse and keys (the TELL in RW3), because
+# in a saddle his client sends his yaw every tick (the reads account, H.a) and the ride steers by it. RW7 is his own hands.
+# IN A SADDLE NO STEP TELEPORTS HIM: no tp of him and no aim. His view is set by `rotate @s -90 0` (ScenarioLint.turns).
+setup:
+  - pad: ""
+  - preflight: "-2 -12 24 12"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "rpg heal 1000000"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 2 levels"
+  - wait: 40
+  - probe_self: ""
+
+# RW1 (B1-B7, N3, N4): ON ITS OWN, ONE BITE, TWO BODIES. His order on a1 (1.5 east of W); a2 stands 1 south of a1, inside the
+# cone. One `SUMMON bite ... ridden=false ... hits=2`, then two `SUMMON hit ... sent=23.000 ... element=kinetic`, a1 first.
+# Its next bite is at least 40 ticks later (the one bite clock). A1 (the seat's amendment 1, 2026-12-08): w1, a NoAI cow at
+# (4.5, -0.5), 2.55 from W, inside the cone and its reach, is SPARED: passive, and not the body the bite was aimed at. A NAMED
+# ABSENCE: no `SUMMON hit` line whose victim is w1. Without A1 the bite reads hits=3.
+RW1:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - cmd: 'summon zombie ~3.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: 'summon zombie ~3.5 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - cmd: 'summon cow ~4.5 ~ ~-0.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["w1","selftest"]}'
+  - wait: 5
+  - probe_summon: "8"
+  - aim: a1
+  - wait: 2
+  - reload: ""
+  - wait: 60
+  - probe_summon: "8"
+  - cmd: "kill @e[tag=a1,distance=..48]"
+  - cmd: "kill @e[tag=a2,distance=..48]"
+  - cmd: "kill @e[tag=w1,distance=..48]"
+
+# RW2 (L1-L8): ON ITS OWN, A LEAP TO CLOSE IN. His order on b1, 7 east of W: `SUMMON leap ... ridden=false yaw=-90.00
+# travel=5.500 ticks=14`, then `SUMMON leap-end ... reason=landed` with travelled inside the executed bounds, then a bite.
+RW2:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - cmd: 'summon zombie ~9 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 5
+  - probe_summon: "8"
+  - aim: b1
+  - wait: 2
+  - reload: ""
+  - wait: 60
+  - probe_summon: "16"
+  - cmd: "kill @e[tag=b1,distance=..48]"
+
+# RW3 (R2-R8, R11, R14, D1): DRIVEN, HIS RIDE EAST. The mount; 20 ticks of forward along his yaw (-90), over a one-block step
+# (saved, put back at the next row's start); the yield (y3, NoAI, made to target him IN the saddle: no target and no bite line
+# until he is off); the notice's hold; Shift. Its control: after the dismount the wolf takes y3.
+RW3:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - save_blocks: "5 0 -2 13 0 2"
+  - cmd: "fill ~5 ~ ~-2 ~13 ~ ~2 minecraft:stone"
+  - cmd: 'summon zombie ~0 ~ ~8 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["y3","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 5
+  - hold: empty
+  - tell: "The next four rows ride your wolf for you: keep your hands off your mouse and keys until I ask you to ride it yourself."
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - mob_target: y3
+  - wait: 2
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "1 0 0 0 0"
+  - wait: 19
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - probe_summon: "16"
+  - wait: 60
+  - sneak: "on"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - sneak: "off"
+  - wait: 5
+  - probe_summon: "16"
+  - cmd: "kill @e[tag=y3,distance=..48]"
+
+# RW4 (R9, R10): DRIVEN, THE SADDLE'S BITE AND LEAP. c4 2.5 ahead of W. His left click with the whistle: `SUMMON bite ...
+# ridden=true yaw=-90.00 hits=1`, its hit of 23, NO order line. A second click 21 ticks later: `SUMMON bite-refused ...
+# remaining=19`. c4 killed; then his Space: `SUMMON leap ... ridden=true yaw=-90.00 travel=7.000 ticks=14`, its leap-end, and he is
+# still aboard. Then Shift.
+RW4:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - cmd: 'summon zombie ~4.5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c4","selftest"],attributes:[{id:"minecraft:max_health",base:200.0}],Health:200.0f}'
+  - wait: 5
+  - hold: empty
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - hold: bone_whistle
+  - wait: 2
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 20
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 2
+  - cmd: "kill @e[tag=c4,distance=..48]"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 1"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 30
+  - probe_ride: bone_whistle
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: bone_whistle
+
+# RW5 (R13, R12): DRIVEN, A RECAST FROM THE SADDLE. The whistle's own cooldown (400) is waited out IN the saddle: clear_state
+# would remove his wolf. `RIDE dismount ... reason=replace`, then `SUMMON spawn ... at=<x> 201.00 <z>`: the old wolf's feet,
+# on the pad's floor, never in the air where he sat.
+RW5:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - wait: 5
+  - hold: empty
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - hold: bone_whistle
+  - wait: 383
+  - cmd: "rpg mana refill"
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+
+# RW6 (R12, fork 6): DRIVEN, HIS WOLF KILLED UNDER HIM by one scripted mob hit (k6, NoAI, attack 80: 400 against its 160).
+# `RIDE dismount ... reason=death` on the SAME tick as the death's `SUMMON drops_cleared` line.
+RW6:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k6","selftest"],attributes:[{id:"minecraft:attack_damage",base:80.0}]}'
+  - wait: 5
+  - hold: empty
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+  - cmd: "damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[tag=k6,limit=1]"
+  - wait: 10
+  - probe_ride: bone_whistle
+  - probe_summon: "8"
+  - cmd: "kill @e[tag=k6,distance=..48]"
+
+# RW7 (the seat's per-gate exception, REAL HANDS): his own right click, keys, left click, Space and Shift, in a window of
+# 2400 ticks. Each bind is read at least once in the window; a clause he did not reach is NOT READ, never a failure. A driven
+# Shift after the window makes sure he is off before the ask. THE ONE ASK, the gate's last step.
+RW7:
+  - cmd: "rpg playerxp set @s 2 levels"
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 2
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~2 ~ ~0 -90 0"
+  - wait: 5
+  - hold: empty
+  - wait: 2
+  - tell: "Now ride it yourself. Right-click your wolf with an empty hand. Ride with W A S D. Switch to the Bone Whistle and left-click. Press Space. Press Shift. You have two minutes."
+  - wait: 2400
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - ask: "1 1200 Was riding the wolf smooth enough to keep as it is?"
