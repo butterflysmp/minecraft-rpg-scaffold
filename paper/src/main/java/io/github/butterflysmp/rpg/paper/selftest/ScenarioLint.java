@@ -177,9 +177,13 @@ final class ScenarioLint {
      */
     static final java.util.Set<String> SWING_READ_RULE_PREDATES = java.util.Set.of("undead-melee");
 
-    /** K1: a step that reads a resource: {@code probe_mana}, or the dev reply {@code rpg souls} (a write is not a read). */
+    /**
+     * K1: a step that reads a resource: {@code probe_mana}, {@code probe_strength} (2026-12-08), or the dev reply
+     * {@code rpg souls} (a write is not a read).
+     */
     static boolean readsResource(Scenario.Step step) {
         return step.verb() == Scenario.Verb.PROBE_MANA
+                || step.verb() == Scenario.Verb.PROBE_STRENGTH
                 || (step.verb() == Scenario.Verb.CMD && step.arg().trim().equals("rpg souls"));
     }
 
@@ -248,6 +252,24 @@ final class ScenarioLint {
     static final long VIEW_WINDOW_TICKS = 2;
 
     /**
+     * VIEW_UNSET'S ONE NAMED EXCEPTION (the seat's U1, amendment 3 to the Strength brief, 2026-12-09): an {@code attack}
+     * that follows a LIFT ({@link #isLift}) may follow it by up to this many ticks, so a driven falling hit lands mid-fall.
+     * READ ({@code docs/accounts/strength-reads.md}, T1): the server ignores his movement until he acknowledges the
+     * teleport, and a 3-block fall lands on fall-tick 9. Any other act, and any other turn, keeps {@link #VIEW_WINDOW_TICKS}.
+     */
+    static final long LIFT_ATTACK_WINDOW_TICKS = 5;
+
+    /** A lift: {@code tp @s ~ ~<up> ~ <yaw> <pitch>}, alone, its x and z unmoved and its yaw and pitch written as numbers. */
+    private static final Pattern LIFT = Pattern.compile(
+            "^tp\\s+@s\\s+~\\s+~(-?\\d+(?:\\.\\d+)?)\\s+~\\s+-?\\d+(?:\\.\\d+)?\\s+-?\\d+(?:\\.\\d+)?$");
+
+    /** U1: is this command a lift, one that raises him (above 0), keeps his x and z, and sets his yaw and pitch? */
+    static boolean isLift(String cmd) {
+        Matcher m = LIFT.matcher(cmd.trim());
+        return m.matches() && Double.parseDouble(m.group(1)) > 0;
+    }
+
+    /**
      * X6 (b): THE GATES VIEW_UNSET FOUND WHEN IT WAS WRITTEN (2026-11-28), by name; their rows are frozen readings and are not
      * re-staged. Edited by NOBODY but a ruling. Pinned, with its count, by {@code ViewUnsetLintTest}.
      */
@@ -277,13 +299,18 @@ final class ScenarioLint {
     static void viewSetIgnoringPredates(String gate, List<Scenario> scenarios, List<Finding> out) {
         for (Scenario s : scenarios) {
             long since = -1;   // ticks waited since the last view-setting step in this row; -1 before any
+            boolean afterLift = false;   // U1: the last view-setting step was a lift
             for (Scenario.Step st : s.steps()) {
-                if (turns(st)) since = 0;
+                if (turns(st)) {
+                    since = 0;
+                    afterLift = st.verb() == Scenario.Verb.CMD && isLift(st.arg());
+                }
                 if (st.verb() == Scenario.Verb.WAIT && since >= 0) since += Long.parseLong(st.arg().trim());
-                if (readsLook(st) && (since < 0 || since > VIEW_WINDOW_TICKS)) {
+                long window = afterLift && st.verb() == Scenario.Verb.ATTACK ? LIFT_ATTACK_WINDOW_TICKS : VIEW_WINDOW_TICKS;
+                if (readsLook(st) && (since < 0 || since > window)) {
                     out.add(new Finding(gate, s.row(), Rule.VIEW_UNSET, describe(st.verb(), st.arg().trim())
                             + (since < 0 ? " with no view set before it in the row" : " " + since + " ticks after the view was set,"
-                            + " over " + VIEW_WINDOW_TICKS) + ": set his yaw and pitch (a tp with a rotation, or aim) one tick before"));
+                            + " over " + window) + ": set his yaw and pitch (a tp with a rotation, or aim) one tick before"));
                 }
             }
         }
