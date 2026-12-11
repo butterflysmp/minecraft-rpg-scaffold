@@ -551,3 +551,24 @@ In chat: `<BaronVonYeetus> yes` (02:28:29).
 - His `.dat` after: `playerGameType=0`. World after: `difficulty:"normal"`; overworld `total_ticks:25000L`; `raining:0b`, `thundering:0b`.
 
 **Status: RUN 2026-12-10 on `ffd9cb72`. Read above; every DIFFERENT and VOID clause awaits the seat's ruling.**
+
+## THE SEAT'S RULINGS ON THE BOOT OF `ffd9cb72` (2026-12-10, evening), VERBATIM, appended 2026-12-10
+
+1. The readings commit a016c4ca is accepted: the seat read it from origin (one file, 162 lines added, 0 removed, 0
+   carriage returns). Its two CC'S CALLs (the pull_request run for 1fb2ccf0; the server's own roll of the log as
+   R0e's reference) are accepted. R0 passed as read.
+2. THE FIRST PROBE, his x (104.453 and 104.455, predicted .500): ALL FIVE ROWS ARE VOID, by the gate's own clause.
+   No behaviour failure is found. The cause is NOT READ (INFERRED: his client still held the wolf on his feet when he
+   was centred). The error is the seat's: the staging rode on his stand, and the clause voided rows it does not touch.
+3. THE FIRST PROBE, body_yaw=-5.00 (predicted -90.00): the seat's wrong prediction. Nothing of ours holds an idle
+   wolf's yaw. No source is READ, so no note closes it; it falls with the void rows. The re-run will not bind it.
+4. RW1R's second bite (hits=2), RW2R's travel and speed (5.455, 0.3897) and RW4R's ticks (20 later) are not ruled
+   apart: their rows are VOID. For the re-run's design, the seat's arithmetic, which is NOT a source: from 107.10 t1
+   lies about 65 degrees off the wolf's axis, outside the arc's 60; 5.455 is 6.955 less 1.5; the clock missed the
+   kill's settle.
+5. Ben's answer, "yes", stands recorded verbatim. The ask is asked again with its row.
+6. The status, appended: "RUN 2026-12-10 on ffd9cb72. ALL FIVE ROWS VOID (the first probe). Re-run in a new gate
+   file, to be briefed by the seat."
+
+**Status, appended 2026-12-10: RUN 2026-12-10 on ffd9cb72. ALL FIVE ROWS VOID (the first probe). Re-run in a new gate
+file, to be briefed by the seat.**
