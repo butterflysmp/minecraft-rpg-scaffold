@@ -291,3 +291,8 @@ gates:
 # the stamp (SG1), the driven cast on a falling hit (SG2), its controls (SG3), driven; then his own hands (SG4). One player
 # online. Typed alone: /rpg selftest strength. ONE ask, in SG4. Its document is docs/gates/GATE-strength.md.
   - strength
+# wolf-enchants (2026-12-10, rr/a-gate): the re-run of rideable-wolf-r's rows (RW1R2, RW2R2, RW4R2, RW5R2, RW7R2) and
+# summon-enchants's (SE1 to SE5) under the seat's five corrections G1 to G5: every staged body placed on its exact point one
+# tick after its summon and read by probe_at. One player online. Typed alone: /rpg selftest wolf-enchants. ONE ask, in
+# RW7R2, the gate's last step. Its document is docs/gates/GATE-wolf-enchants.md.
+  - wolf-enchants
