@@ -3,13 +3,12 @@ package io.github.butterflysmp.rpg.core.summon;
 import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.combat.Aim;
 import io.github.butterflysmp.rpg.core.combat.Combatant;
-import io.github.butterflysmp.rpg.core.combat.ConeShell;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 
@@ -18,16 +17,27 @@ import java.util.function.BiPredicate;
  * wolf (this should have about the same properties as a sword's sweep)", and "the bite attack should deal 23 damage to
  * everything that is hit"). The world calls (the query, the line of sight, the hit) stay in paper; this decides.
  *
- * <p><b>THE SHAPE</b> is the cone cast's, reused, not copied: {@link ConeShell#reached} with the inner bound
- * {@code NEGATIVE_INFINITY} (an instant cone) and the outer bound the bite's reach, about an {@link Aim} whose origin is
- * the wolf's EYE (its feet + the scaled eye height the spawn computed, S1's rule, {@link SummonDefinition#eyeHeight}) and
- * whose direction is HORIZONTAL along a yaw. A sword's vanilla sweep could not be reused: it is the player's attack, needs
- * a sword in his hand and him on the ground (READ, {@code Player.isSweepAttack}; the account, G2).
+ * <p><b>THE SHAPE IS JUDGED ON THE LEVEL</b> (the seat's W1, amendment 2, 2026-12-08), from the wolf's FEET and its
+ * scaled eye height (S1's rule, {@link SummonDefinition#eyeHeight}), along a yaw. A body is in the bite when all three
+ * hold: (a) ARC, the level angle between the facing and the level direction from the wolf's feet to the body's feet is
+ * at most {@code arc_degrees / 2} (feet level-equal to within {@link #LEVEL_EPSILON} have no direction and are inside);
+ * (b) REACH, the level distance feet to feet is at most {@code reach}; (c) HEIGHT, the body's span (its feet to its feet
+ * + its eye height) overlaps the wolf's span (its feet to its feet + its scaled eye) widened by {@code vertical} above and
+ * below. A sword's vanilla sweep could not be reused: it is the player's attack, needs a sword in his hand and him on the
+ * ground (READ, {@code Player.isSweepAttack}; the account, G2).
  *
- * <p><b>WHO</b>: every candidate in the cone that the SUMMON row of the one table harms
+ * <p><b>B2's "THE CONE CAST'S, REUSED, NOT COPIED" IS WITHDRAWN</b> (the seat's ruling 2 of amendment 2, 2026-12-08). B2
+ * asked {@code ConeShell.reached}, which tests the 3D angle from the wolf's EYE to a body's SIGHT POINT about a LEVEL
+ * aim. For a tall body standing close, the rise alone used the arc, so the bite landed only in a thin ring and only when
+ * faced almost straight on: a Knell at level 1.2, straight ahead, sits 62.16 degrees above the facing, past the 60
+ * either side, and was not bitten ({@code SummonBiteTest.w3_theDefectOnRecord_...}). Ben, 2026-12-08: "It only hit what
+ * I was aiming at, not everything in front of the wolf", and "being on top, makes me taller than most mobs". The cone
+ * cast keeps its own rule; this one no longer shares it.
+ *
+ * <p><b>WHO</b>: every candidate in the bite that the SUMMON row of the one table harms
  * ({@link MobHostility#summonHarms}: a MOB-side body, never a player, its owner or a summon; and A1 below), with a clear
  * block-only line of sight from the eye to its sight point (the cone cast's own world call, passed in). The wolf's own
- * body is left out by id. Nearest first, as the cone orders them.
+ * body is left out by id. Nearest first by LEVEL distance (W1).
  *
  * <p><b>A PASSIVE BODY IS SPARED UNLESS THE BITE WAS AIMED AT IT</b> (the seat's amendment 1, A1, 2026-12-08). The bite is
  * an AREA hit, so it keeps the rule {@link MobHostility#harms} records for the area arm: "THE AREA ARM, PLAYER -> MOB (the
@@ -106,30 +116,54 @@ public final class SummonBite {
         return new Aim(eye, facing(yawDegrees), new Vec3(-Math.cos(r), 0, -Math.sin(r)));
     }
 
-    /** Where the bite's visual plays: the cone's front, at its reach along the aim (its centre). */
+    /** Where the bite's visual plays: its front, at its reach along the aim (its centre). */
     public static Vec3 front(Aim aim, SummonDefinition.Bite bite) {
         return aim.pointAt(bite.reach());
     }
 
+    /** W1 a: feet level-equal to within this many blocks have no direction, and are inside the arc (the seat's figure). */
+    public static final double LEVEL_EPSILON = 1e-6;
+
     /**
-     * Every body the bite reaches, nearest first.
+     * Every body the bite reaches, nearest first by level distance (W1).
      *
+     * @param feet       the wolf's feet
+     * @param scaledEye  the wolf's scaled eye height above its feet: its eye, and the top of its span
+     * @param yawDegrees the bite's facing (Minecraft's yaw)
      * @param bodyId     the wolf's own id, never bitten
      * @param aimedAt    the body the bite was aimed at (the goal's held target), or {@code null} when none (the saddle's
      *                   bite): a passive body is bitten only when it is this one (A1)
      * @param sightClear the world's block-only line of sight, from the eye to a body's sight point
      */
-    public static List<Combatant> bitten(SummonDefinition.Bite bite, Aim aim, Collection<Combatant> candidates,
-                                         UUID bodyId, UUID aimedAt, BiPredicate<Vec3, Vec3> sightClear) {
-        List<Combatant> out = new ArrayList<>();
-        for (ConeShell.Reached r : ConeShell.reached(aim, bite.arcDegrees(), Double.NEGATIVE_INFINITY, bite.reach(),
-                candidates, bodyId, Set.of())) {
-            Combatant c = r.combatant();
+    public static List<Combatant> bitten(SummonDefinition.Bite bite, Vec3 feet, double scaledEye, double yawDegrees,
+                                         Collection<Combatant> candidates, UUID bodyId, UUID aimedAt,
+                                         BiPredicate<Vec3, Vec3> sightClear) {
+        Vec3 face = facing(yawDegrees);
+        Vec3 eye = eye(feet, scaledEye);
+        double minimumDot = Math.cos(Math.toRadians(bite.arcDegrees() / 2.0));
+        double wolfTop = feet.y() + scaledEye;
+        record In(Combatant combatant, double level) {}   // a record declared in a method: a body and its level distance
+        List<In> in = new ArrayList<>();
+        for (Combatant c : candidates) {
+            if (c.id().equals(bodyId)) continue;
+            Vec3 at = c.state().position();
+            double dx = at.x() - feet.x();
+            double dz = at.z() - feet.z();
+            double level = Math.sqrt(dx * dx + dz * dz);
+            // a: ARC, on the level
+            if (level > LEVEL_EPSILON && (face.x() * dx + face.z() * dz) / level < minimumDot) continue;
+            // b: REACH, feet to feet on the level
+            if (level > bite.reach()) continue;
+            // c: HEIGHT, the two spans overlap, the wolf's widened by vertical
+            if (at.y() > wolfTop + bite.vertical() || at.y() + c.state().eyeHeight() < feet.y() - bite.vertical()) continue;
             if (!MobHostility.summonHarms(c.state().side(), c.state().passive())) continue;
             if (c.state().passive() && !c.id().equals(aimedAt)) continue;   // A1: the area arm (U1); aimed, it lands
-            if (!sightClear.test(aim.origin(), c.state().sightPoint())) continue;
-            out.add(c);
+            if (!sightClear.test(eye, c.state().sightPoint())) continue;
+            in.add(new In(c, level));
         }
+        in.sort(Comparator.comparingDouble(In::level));
+        List<Combatant> out = new ArrayList<>(in.size());
+        for (In i : in) out.add(i.combatant());
         return out;
     }
 }

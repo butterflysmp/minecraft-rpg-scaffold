@@ -79,21 +79,27 @@ public record SummonDefinition(String id, String entity, String name, double hea
     /**
      * THE BITE (the seat's B1, 2026-12-08; Ben: "Left Click: Bite - Deals 23 damage in front of the wolf (this should have
      * about the same properties as a sword's sweep)" and "the bite attack should deal 23 damage to everything that is
-     * hit"). Who it bites is {@link SummonBite#bitten}: every MOB-side body whose sight point lies in a cone of full angle
-     * {@code arcDegrees} about the wolf's horizontal facing, out to {@code reach} blocks from its eye. It carries NO damage
-     * and NO cooldown: each body takes the summon's own damage, and the clock is the guard's {@code attack_cadence_ticks}.
+     * hit"). Who it bites is {@link SummonBite#bitten}, judged ON THE LEVEL (the seat's W1, amendment 2, 2026-12-08):
+     * every MOB-side body whose feet lie within {@code arcDegrees} of the wolf's facing and {@code reach} of its feet, both
+     * on the level, and whose height overlaps the wolf's widened by {@code vertical}. It carries NO damage and NO cooldown:
+     * each body takes the summon's own damage, and the clock is the guard's {@code attack_cadence_ticks}.
      *
-     * @param reach      BLOCKS, from the wolf's eye to a body's sight point, inclusive
-     * @param arcDegrees the cone's FULL angle, in (0, 180): 120 is 60 either side
-     * @param visual     a visual id, played at the cone's front
+     * @param reach      BLOCKS, LEVEL, from the wolf's feet to a body's feet, inclusive
+     * @param arcDegrees the FULL angle ON THE LEVEL, in (0, 180): 120 is 60 either side
+     * @param vertical   BLOCKS, 0 or more (W2): how far above the wolf's top a body's feet, and below its feet a body's top,
+     *                   may be and still be bitten
+     * @param visual     a visual id, played at the bite's front
      */
-    public record Bite(double reach, double arcDegrees, String visual) {
+    public record Bite(double reach, double arcDegrees, double vertical, String visual) {
         public Bite {
             if (!(reach > 0 && Double.isFinite(reach))) {
                 throw new IllegalArgumentException("bite.reach must be more than 0, was " + reach);
             }
             if (!(arcDegrees > 0 && arcDegrees < 180)) {
                 throw new IllegalArgumentException("bite.arc_degrees must be in (0, 180), was " + arcDegrees);
+            }
+            if (!(vertical >= 0 && Double.isFinite(vertical))) {
+                throw new IllegalArgumentException("bite.vertical must be 0 or more, was " + vertical);
             }
             if (visual == null || visual.isBlank()) throw new IllegalArgumentException("bite.visual is required");
         }

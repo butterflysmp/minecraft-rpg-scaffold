@@ -61,8 +61,11 @@ class SummonBiteWiringTest {
     void eachBodyBittenTakesTheGoalsOwnHit_afterOneBiteLine_andTheClockStartsFirst() throws IOException {
         List<String> b = lines("summon", "SummonBites.java");
         int clock = at(b, "ctx.summons().bit(body.getUniqueId(), now);");
-        int who = at(b, "List<Combatant> bitten = SummonBite.bitten(bite, aim, world.combatantsNear(aim.origin(), bite.reach() + QUERY_PAD),");
-        at(b, "body.getUniqueId(), aimedAt, world::lineOfSightClear);");   // A1: the caller's aimed id, passed through
+        // W4 (the seat's amendment 2, 2026-12-08): the wolf's FEET, its scaled eye and the yaw, for the level judgement
+        int who = at(b, "List<Combatant> bitten = SummonBite.bitten(bite, at, scaledEye, yaw,");
+        at(b, "world.combatantsNear(aim.origin(), bite.reach() + QUERY_PAD), body.getUniqueId(), aimedAt,");
+        at(b, "world::lineOfSightClear);");   // A1: the caller's aimed id, passed through
+        at(b, "Vec3 at = new Vec3(feet.getX(), feet.getY(), feet.getZ());");   // `at` is the feet
         at(b, "double yaw, UUID aimedAt, boolean ridden, long now) {");
         int visual = at(b, "world.present(SummonBite.front(aim, bite), bite.visual());");
         int line = at(b, "ctx.log().info(SummonTrace.bite(summon, at, ridden, yaw, bitten.size(), now));");

@@ -20,31 +20,149 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * B2 and B5 (the seat's brief, 2026-12-08): who the bite bites, and its one clock per body. The wolf stands at the origin,
- * its eye 1.088 up (0.68 x 1.6, S1's rule), facing +x (yaw -90). A zombie's eye is 1.74 above its feet.
+ * B2 and B5 (the seat's brief, 2026-12-08), and W1 and W3 (the seat's amendment 2, 2026-12-08): who the bite bites, and
+ * its one clock per body. The wolf stands at the origin, its eye 1.088 up (0.68 x 1.6, S1's rule), facing +x (yaw -90).
+ * A zombie's eye is 1.74 above its feet.
+ *
+ * <p>{@link #BITE} is the SHIPPED bite: {@code SummonLoaderBiteTest.theShippedWolfLoadsExactlyThisTestsBite} loads
+ * {@code bone_whistle_wolf.yml} through the real loader and asserts it equals this record, so a change to the file reds
+ * there before these figures can go stale.
  */
 class SummonBiteTest {
 
-    private static final SummonDefinition.Bite BITE = new SummonDefinition.Bite(3.0, 120, "bone_whistle_bite");
+    static final SummonDefinition.Bite BITE = new SummonDefinition.Bite(3.0, 120, 1.0, "bone_whistle_bite");
     private static final UUID WOLF = new UUID(9, 9);
-    private static final Vec3 EYE = SummonBite.eye(Vec3.ZERO, 1.088);
+    private static final double WOLF_EYE = 1.088;
+    private static final Vec3 EYE = SummonBite.eye(Vec3.ZERO, WOLF_EYE);
     private static final Aim EAST = SummonBite.aim(EYE, -90);
     private static final BiPredicate<Vec3, Vec3> CLEAR = (a, b) -> true;
+
+    /**
+     * THE KNELL'S EYE HEIGHT, READ 2026-12-08 (the reads account, section K): {@code knell.yml} is {@code base_entity:
+     * wither_skeleton} at {@code scale: 1.6}; the 26.3 server jar (build 273) registers WITHER_SKELETON
+     * {@code sized(0.7f, 2.4f).eyeHeight(2.1f)} in {@code EntityTypes.<clinit>}, WitherSkeleton overrides no dimension,
+     * and {@code EntityDimensions.scale} multiplies the eye height by the scale in FLOAT. So the server holds
+     * {@code 2.1f * 1.6f}, which as a double is 3.359999895095825 (executed in jshell, and asserted below).
+     */
+    static final double KNELL_EYE = (double) (2.1f * 1.6f);
 
     private static Combatant body(long id, Side side, double x, double z) {
         return new Combatant(new CombatantSnapshot(new UUID(1, id), new Vec3(x, 0, z), 1.74, true, side, 4, 0, 0, 0, 1, 0,
                 0, false), null);
     }
 
+    /** A MOB-side body of the Knell's eye height, its feet at {@code (x, y, z)}. */
+    private static Combatant knell(long id, double x, double y, double z) {
+        return new Combatant(new CombatantSnapshot(new UUID(7, id), new Vec3(x, y, z), KNELL_EYE, true, Side.MOB, 4, 0, 0,
+                0, 1, 0, 0, false), null);
+    }
+
+    /** A Knell-height body at LEVEL distance {@code r}, {@code degrees} off the wolf's facing (+x), its feet level with its. */
+    private static Combatant knellAt(long id, double r, double degrees) {
+        double a = Math.toRadians(degrees);
+        return knell(id, r * Math.cos(a), 0, r * Math.sin(a));
+    }
+
+    /** The shipped bite from the wolf's feet at the origin, facing +x, aimed at nothing, the sight clear. */
+    private static List<UUID> east(List<Combatant> cs) {
+        return east(cs, null, CLEAR);
+    }
+
+    /** The same, aimed at {@code aimedAt}, through {@code sight}. */
+    private static List<UUID> east(List<Combatant> cs, UUID aimedAt, BiPredicate<Vec3, Vec3> sight) {
+        return ids(SummonBite.bitten(BITE, Vec3.ZERO, WOLF_EYE, -90, cs, WOLF, aimedAt, sight));
+    }
+
     private static List<UUID> ids(List<Combatant> cs) {
         return cs.stream().map(Combatant::id).toList();
+    }
+
+    // ---- W1 and W3 (the seat's amendment 2, 2026-12-08): THE BITE IS JUDGED ON THE LEVEL ----
+
+    @Test
+    void w3_theKnellsEyeIsTheFloatTheServerHolds() {
+        assertEquals(3.359999895095825, KNELL_EYE, 0.0, "2.1f x 1.6f, widened: the figure section K records");
+    }
+
+    /** W1 a: the ARC is the level angle from the wolf's feet to the body's feet. 59 in, 61 out, either side. */
+    @Test
+    void w1a_theArcIsOnTheLevel_59DegreesInAnd61Out_atEveryDistance() {
+        long id = 1;
+        for (double r : new double[] {1.0, 1.5, 2.5}) {
+            for (double deg : new double[] {0, 45, 59, -45, -59}) {
+                Combatant k = knellAt(id++, r, deg);
+                assertEquals(List.of(k.id()), east(List.of(k)), "bitten at level " + r + ", " + deg + " degrees");
+            }
+            for (double deg : new double[] {61, -61}) {
+                Combatant k = knellAt(id++, r, deg);
+                assertEquals(List.of(), east(List.of(k)), "NOT bitten at level " + r + ", " + deg + " degrees");
+            }
+        }
+        Combatant onTop = knell(90, 0, 0, 0);
+        Combatant justBehind = knell(91, -5e-7, 0, 0);
+        Combatant behind = knell(92, -2e-6, 0, 0);
+        assertEquals(List.of(onTop.id()), east(List.of(onTop)), "feet on its feet: no direction, inside");
+        assertEquals(List.of(justBehind.id()), east(List.of(justBehind)), "behind by half a millionth: inside");
+        assertEquals(List.of(), east(List.of(behind)), "control: behind by two millionths has a direction, 180 off");
+    }
+
+    /** W1 b: the REACH is feet to feet on the level, whatever the height. */
+    @Test
+    void w1b_theReachIsFeetToFeetOnTheLevel_3InAnd3Point01Out() {
+        Combatant at3 = knellAt(1, 3.0, 0);
+        Combatant past = knellAt(2, 3.01, 0);
+        assertEquals(List.of(at3.id()), east(List.of(at3)), "level 3.0: inclusive");
+        assertEquals(List.of(), east(List.of(past)), "level 3.01: NOT bitten");
+        Combatant raised = knell(3, 2.9, 2.0, 0);
+        assertEquals(List.of(raised.id()), east(List.of(raised)), "level 2.9, its feet 2.0 up: the rise does not use the reach");
+    }
+
+    /**
+     * W1 c: the HEIGHT. The wolf spans its feet to its top (its feet + 1.088); the body its feet to its feet + its eye.
+     * Inside while its feet are no higher than the wolf's top + 1.0, and its top no lower than the wolf's feet - 1.0.
+     */
+    @Test
+    void w1c_theHeightBand_oneBlockAboveItsTopAndOneBelowItsFeet() {
+        double top = 0 + WOLF_EYE;
+        Combatant above = knell(1, 1.5, top + 1.0, 0);
+        Combatant tooHigh = knell(2, 1.5, top + 1.01, 0);
+        Combatant below = knell(3, 1.5, (0 - 1.0) - KNELL_EYE, 0);
+        Combatant tooLow = knell(4, 1.5, (0 - 1.01) - KNELL_EYE, 0);
+        assertEquals(List.of(above.id()), east(List.of(above)), "feet 1.0 above its top: bitten");
+        assertEquals(List.of(), east(List.of(tooHigh)), "feet 1.01 above its top: NOT");
+        assertEquals(List.of(below.id()), east(List.of(below)), "top 1.0 below its feet: bitten");
+        assertEquals(List.of(), east(List.of(tooLow)), "top 1.01 below its feet: NOT");
+    }
+
+    /** W1: nearest first by LEVEL distance, not by the 3D distance from the eye the cone ordered by. */
+    @Test
+    void w1_nearestFirstByLevelDistance() {
+        Combatant highNear = knell(1, 1.0, 2.0, 0);   // level 1.0; its sight point 4.387 from the eye (jshell)
+        Combatant lowFar = knell(2, 1.5, 0, 0);       // level 1.5; its sight point 2.722 from the eye (jshell)
+        assertEquals(List.of(highNear.id(), lowFar.id()), east(List.of(lowFar, highNear)), "level order");
+        assertTrue(highNear.state().sightPoint().subtract(EYE).length() > lowFar.state().sightPoint().subtract(EYE).length(),
+                "control: the 3D order is the other way, so the order read is the level one");
+    }
+
+    /**
+     * W3, THE DEFECT ON RECORD (the seat's ruling 2 of amendment 2, 2026-12-08). For a Knell-height body at level 1.2,
+     * straight ahead, the WITHDRAWN rule ({@code ConeShell.reached} from the wolf's eye with the shipped reach and arc)
+     * answers NOT reached: the rise from the wolf's eye to its sight point (2.272) uses the arc alone, at 62.16 degrees of
+     * a 60-degree half-arc. W1 bites it.
+     */
+    @Test
+    void w3_theDefectOnRecord_theWithdrawnConeMissesAKnellAtLevel1Point2_W1BitesIt() {
+        Combatant k = knellAt(1, 1.2, 0);
+        assertEquals(List.of(), io.github.butterflysmp.rpg.core.combat.ConeShell.reached(EAST, BITE.arcDegrees(),
+                Double.NEGATIVE_INFINITY, BITE.reach(), List.of(k), WOLF, Set.of()), "2026-12-08: the withdrawn rule misses it");
+        assertEquals(List.of(k.id()), east(List.of(k)), "W1 bites it");
     }
 
     @Test
     void everyMobInsideTheConeIsBitten_nearestFirst() {
         Combatant near = body(1, Side.MOB, 1.5, 0.4);
         Combatant far = body(2, Side.MOB, 2.0, -0.5);
-        assertEquals(List.of(near.id(), far.id()), ids(SummonBite.bitten(BITE, EAST, List.of(far, near), WOLF, null, CLEAR)),
+        assertEquals(List.of(near.id(), far.id()), east(List.of(far, near)),
                 "both, the nearer first: Ben's 'everything that is hit'");
     }
 
@@ -52,10 +170,10 @@ class SummonBiteTest {
     void behind_beyondTheReach_andOutsideTheArc_areNotBitten() {
         Combatant inside = body(1, Side.MOB, 2.0, 0.0);
         Combatant behind = body(2, Side.MOB, -2.0, 0.0);
-        Combatant beyond = body(3, Side.MOB, 3.5, 0.0);   // its sight point is 3.56 from the eye
+        Combatant beyond = body(3, Side.MOB, 3.5, 0.0);   // level 3.5 from its feet; the reach is 3
         Combatant aside = body(4, Side.MOB, 0.5, 2.5);    // 79 degrees off the facing; the arc reaches 60
         assertEquals(List.of(inside.id()),
-                ids(SummonBite.bitten(BITE, EAST, List.of(inside, behind, beyond, aside), WOLF, null, CLEAR)));
+                east(List.of(inside, behind, beyond, aside)));
     }
 
     @Test
@@ -65,11 +183,11 @@ class SummonBiteTest {
         Combatant other = body(3, Side.SUMMON, 1.8, -0.3);
         Combatant self = new Combatant(new CombatantSnapshot(WOLF, new Vec3(0.5, 0, 0), 1.088, true, Side.MOB, 4, 0, 0, 0, 1,
                 0, 0, false), null);
-        assertEquals(List.of(mob.id()), ids(SummonBite.bitten(BITE, EAST, List.of(mob, him, other, self), WOLF, null, CLEAR)),
+        assertEquals(List.of(mob.id()), east(List.of(mob, him, other, self)),
                 "the SUMMON row of the one table, and its own id");
         BiPredicate<Vec3, Vec3> walled = (from, to) -> !to.equals(mob.state().sightPoint());
-        assertEquals(List.of(), ids(SummonBite.bitten(BITE, EAST, List.of(mob), WOLF, null, walled)), "a block in the way");
-        assertEquals(List.of(mob.id()), ids(SummonBite.bitten(BITE, EAST, List.of(mob), WOLF, null, CLEAR)), "control");
+        assertEquals(List.of(), east(List.of(mob), null, walled), "a block in the way");
+        assertEquals(List.of(mob.id()), east(List.of(mob)), "control");
     }
 
     /** A passive body: a cow or a villager (CombatSides.passive), the snapshot's {@code passive} flag set. */
@@ -86,17 +204,17 @@ class SummonBiteTest {
     void aPassiveBodyInTheConeIsSpared_unlessTheBiteWasAimedAtIt() {
         Combatant cow = passive(1, 1.5, 0.4);
         Combatant zombie = body(2, Side.MOB, 2.0, -0.5);
-        assertEquals(List.of(zombie.id()), ids(SummonBite.bitten(BITE, EAST, List.of(cow, zombie), WOLF, null, CLEAR)),
+        assertEquals(List.of(zombie.id()), east(List.of(cow, zombie)),
                 "aimed at nothing (the saddle): the cow is spared, the zombie bitten");
         assertEquals(List.of(zombie.id()),
-                ids(SummonBite.bitten(BITE, EAST, List.of(cow, zombie), WOLF, zombie.id(), CLEAR)),
+                east(List.of(cow, zombie), zombie.id(), CLEAR),
                 "aimed at the zombie: the cow is still spared");
         assertEquals(List.of(cow.id(), zombie.id()),
-                ids(SummonBite.bitten(BITE, EAST, List.of(cow, zombie), WOLF, cow.id(), CLEAR)),
+                east(List.of(cow, zombie), cow.id(), CLEAR),
                 "aimed at the cow (his Sic on it): the cow is bitten, and the zombie beside it too");
         Combatant notPassive = body(1, Side.MOB, 1.5, 0.4);
         assertEquals(List.of(notPassive.id(), zombie.id()),
-                ids(SummonBite.bitten(BITE, EAST, List.of(notPassive, zombie), WOLF, null, CLEAR)),
+                east(List.of(notPassive, zombie)),
                 "control: the same place, not passive, is bitten");
     }
 
@@ -117,12 +235,17 @@ class SummonBiteTest {
     }
 
     @Test
-    void theBlockRefusesAnArcOutsideTheOpenInterval_aNonPositiveReach_andNoVisual() {
-        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 0, "v"));
-        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 180, "v"));
-        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(0, 120, "v"));
-        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 120, " "));
-        assertEquals(179.9, new SummonDefinition.Bite(3, 179.9, "v").arcDegrees(), "control: inside the interval");
+    void theBlockRefusesAnArcOutsideTheOpenInterval_aNonPositiveReach_aNegativeVertical_andNoVisual() {
+        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 0, 1.0, "v"));
+        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 180, 1.0, "v"));
+        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(0, 120, 1.0, "v"));
+        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 120, 1.0, " "));
+        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 120, -0.01, "v"), "W2: vertical below 0");
+        assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Bite(3, 120, Double.NaN, "v"), "W2: NaN");
+        assertThrows(IllegalArgumentException.class,
+                () -> new SummonDefinition.Bite(3, 120, Double.POSITIVE_INFINITY, "v"), "W2: infinite");
+        assertEquals(0.0, new SummonDefinition.Bite(3, 120, 0.0, "v").vertical(), "control: 0 is allowed");
+        assertEquals(179.9, new SummonDefinition.Bite(3, 179.9, 1.0, "v").arcDegrees(), "control: inside the interval");
         assertThrows(IllegalArgumentException.class, () -> new SummonDefinition.Guard(8, 30, 72, 48, 40, 100, null));
     }
 
