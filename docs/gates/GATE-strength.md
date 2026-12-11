@@ -692,3 +692,39 @@ N3. R0e's reference log is the boot of ffd9cb72, not 50fa5119. Name the build it
 **Status, appended 2026-12-10: RUN on `dbc4276a`. R0 SAME on every clause. SG1, SG2, SG3 (b), SG3 (c) and SG4 read as
 predicted on every clause; SG3 (a)'s ground `SELF` line read `onGround=false` (DIFFERENT, as read); his profile file's
 SHA-256 moved (health, mana, last seen). Both for the seat. His answer: "yes".**
+
+## PART A's READ: SG3 (a)'s `onGround=false` after an in-place tp (2026-12-10, appended; nothing above is edited)
+
+READ by `javap -c -p` on `run/versions/26.3/paper-26.3.jar` (manifest `26.3-273-f9a9898`) and, where marked CLIENT, Ben's
+`.minecraft/versions/26.3/26.3.jar`. The account is `docs/accounts/strength-reads.md`, section `SG3A`, added on `rr/a-gate`. **NOT SOURCED.**
+
+- **False, sourced:** the tp writes `onGround` true (`TeleportCommand.performTeleport` 247, after zeroing his vertical speed at 233 to 242); his acknowledgement writes it false (`handleAcceptTeleportPacket` 178 passes `false` to `handlePlayerPositionChange`, which stores it at 1171 to 1173; CLIENT `ClientPacketListener.handleMovePlayer` 45 to 76 sends the acknowledgement alone); the one `doTick` between the tp and the probe writes nothing (`Entity.move` 641 to 668 skips its write on a move of zero y, a player being client-authoritative).
+- **"Nothing writes it true before his next movement packet": not shown, and the READ points the other way.** From the second `doTick` after the tp (`ServerGamePacketListenerImpl.tickPlayer` 50, `Player.tick`, `LivingEntity.aiStep` 616 to 632, `travelInAir` with gravity at 125 to 128), `Entity.move` 729 stores `verticalCollisionBelow`, true for a move of non-zero y into the floor. The non-zero y of that move is INFERRED: no write of his speed was found on the acknowledgement's path.
+
+**SG3 (a): OPEN, the READ did not source it.**
+
+## THE SEAT'S RULINGS ON THE BOOT OF `dbc4276a` (2026-12-10), VERBATIM, appended 2026-12-10
+
+1. The readings commit 1985aff7 is accepted: the seat read it from origin (one file, 214 lines added, 0 removed, 0
+   carriage returns). Your CC'S CALLs (each witness placed in its attack's tick by the file's step order; R0k's
+   extraction) are accepted.
+2. R0: passed as read. SG1, SG2, SG3 (b), SG3 (c), SG4: every clause SAME. Ben's answer, "yes", is a yes.
+3. SG3 (a), the SELF line's onGround=false:
+   - IF PART A IS SOURCED: WRONG PREDICTION WHERE THE GAME WAS RIGHT. Source: your READ, named with its method and
+     offsets. The control's point holds: fall=0.000, so vanilla judged no critical, and the row read a left_click
+     hit of 44.000 and no JUMPATTACK line.
+   - IF NOT SOURCED: write "SG3 (a): OPEN, the READ did not source it" and report it as a STOP of this item only.
+     Do everything else in this brief.
+4. HIS PROFILE FILE'S SHA-256: WRONG PREDICTION WHERE THE GAME WAS RIGHT. Carried state 4 said the file reads the
+   same; it cannot: lastSeenEpochMillis is written every session, and health and mana are saved live at the stop
+   (your HEALTH SAVE and MANA SAVE lines). Source: the seat's READ of origin at dbc4276a: storage/src/main/java
+   holds no "strength" in any case (0 lines), and PlayerProfile has no such field. Your reading: neither file has a
+   Strength key. Closed.
+5. The status, appended: with 3 sourced, "RUN 2026-12-10 on dbc4276a. PASSED: every row as predicted but two wrong
+   predictions, each closed by a dated note above." With 3 open, the same line with "SG3 (a) OPEN" in place of PASSED.
+
+*Note, CC, 2026-12-10:* the readings commit `1985aff7` is `a46193d7` on origin after the stack was rebased onto
+`ride/m-gate-r` `6a6d55b3` (the seat's brief, PART C; `git range-diff`: every commit `=`).
+
+**Status, appended 2026-12-10: RUN 2026-12-10 on dbc4276a. SG3 (a) OPEN: every row as predicted but two wrong
+predictions, each closed by a dated note above.**
