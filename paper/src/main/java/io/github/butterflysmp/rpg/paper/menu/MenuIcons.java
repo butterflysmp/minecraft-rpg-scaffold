@@ -46,8 +46,9 @@ public final class MenuIcons {
 
     /**
      * Marks a stack as a menu icon. Every constructor here that builds a stack calls it inside its {@code editMeta}
-     * ({@code MenuIconMarkingWiringTest}); nothing reads the key back except the ammo rewrite's PLAIN rule, which reads
-     * "any key of ours".
+     * ({@code MenuIconMarkingWiringTest}). Nothing reads this key by name. Two rules read "any key of ours": the ammo
+     * rewrite's PLAIN rule (the reason for the mark) and {@code PlainItems.plain}, which reads only the player's own
+     * inventory, where no icon goes (playtest-reads.md, T4).
      *
      * <p>FAILS LOUDLY when unwired: an unmarked icon would quietly show ammo lines again, which is the defect this
      * fixes.
