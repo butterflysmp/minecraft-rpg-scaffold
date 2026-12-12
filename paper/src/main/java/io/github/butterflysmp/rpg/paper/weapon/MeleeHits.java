@@ -1,7 +1,5 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
-import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
-
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -23,7 +21,15 @@ import java.util.function.LongSupplier;
  * when a swing never landed -- an i-framed re-hit, an unattackable target, a cancelled event. That
  * bounds it at one entry per online player; {@link #forgetAttacker} drops it on quit.
  *
- * <h2>2. The per-victim window: WHY IT DOES NOT READ noDamageTicks</h2>
+ * <h2>2. The window, per ATTACKER AND VICTIM (the seat's W1, 2026-12-11)</h2>
+ * Ben: <i>"I've known about this issue and recommend making I frames per player per mob, not per mob."</i> A player's
+ * claim on a mob is refused only by HIS OWN claim on that mob in the last {@link #WINDOW_TICKS} ticks; another
+ * player's claim never refuses his. Until 2026-12-11 the key was the victim alone, so a second player's swing inside
+ * the first's window dealt nothing (READ, {@code docs/accounts/playtest-reads.md} M1). One player alone is unchanged:
+ * his claims are refused by his own, exactly as before. <b>Never observed with two players</b>: Ben's one account
+ * cannot stage it, so {@code MeleeHitsTest}'s two-attacker tests are what hold it.
+ *
+ * <h2>Why the window does not read noDamageTicks</h2>
  * Vanilla lets a re-hit through inside the i-frame window when {@code amount > lastHurt}, dealing
  * only the DIFFERENCE. We do not deal a difference -- we deal the weapon's full custom damage -- so
  * riding that rule directly would let a player click through a rising charge and land roughly five
@@ -56,28 +62,35 @@ import java.util.function.LongSupplier;
  * the two cannot drift and there is no second map to bound.
  *
  * <h2>Threading and bounds</h2>
- * Backed by {@link CooldownTracker}, which is written to be entered concurrently: under Folia two
- * victims in different regions are hit on different threads at the same instant. Each victim's entry
- * is only ever touched by the thread owning that victim's region, so no per-key synchronisation is
- * needed on top.
+ * A map of victims, each holding a map of attackers to the tick their window reopens. Both are
+ * {@code ConcurrentHashMap}s, and every write to one victim's pairs goes through {@code compute} on
+ * that victim's key, so a claim (on the victim's thread) and an attacker's quit (on his own thread,
+ * which under Folia need not be the victim's) cannot lose each other's writes. On Paper today all of
+ * them are the main thread.
  *
- * <p>It is a PRIVATE tracker, not the shared ability-cooldown one, for a specific reason:
- * {@link #forget} calls {@code clear(uuid)}, and on the shared instance that would also wipe that
- * entity's ability cooldowns and broken-weapon notice throttle. Harmless while player victims are
- * skipped, and a live bug the day PvP lands. Bounded by {@link #forget} on death, despawn and
- * chunk-unload; {@link #trackedVictims} is the leak check.
+ * <p>Its own map, not the shared ability-cooldown tracker, for the reason it always had: {@link #forget}
+ * drops a whole victim, and on the shared instance that would also wipe that entity's ability
+ * cooldowns. (Until 2026-12-11 it was a private {@code CooldownTracker}; that class keys one id, and a
+ * pair needs two.)
+ *
+ * <p><b>Bounds (W5).</b> A victim's {@link #forget} (death, despawn, chunk-unload) drops ALL his pairs.
+ * An attacker's {@link #forgetAttacker} (quit) drops his pairs on every victim, and a victim left with
+ * none leaves with them. A LAPSED pair (its ten ticks run out) leaves at the next claim on that victim,
+ * by anyone, which prunes every lapsed pair on it first; until then it is held, and inert: it refuses
+ * nothing and signals nothing. So a victim holds at most one pair per online attacker, and
+ * {@link #trackedVictims} and {@link #trackedPairs} are the leak checks.
  */
 public final class MeleeHits {
 
     /**
-     * How long one victim is closed to further custom melee damage. Matches vanilla's own i-frame
-     * window (invulnerableTime counts down from 20 and re-hits are refused above 10), so the cadence
-     * a player feels is the cadence vanilla would have given them.
+     * How long one victim is closed to further custom melee damage FROM ONE ATTACKER. Matches
+     * vanilla's own i-frame window (invulnerableTime counts down from 20 and re-hits are refused
+     * above 10), so the cadence a player feels is the cadence vanilla would have given them.
      */
     public static final int WINDOW_TICKS = 10;
 
-    /** The single key every victim's window is stored under. Namespaced like BrokenNotice's. */
-    private static final String WINDOW_KEY = "__melee_window";
+    /** Victim to (attacker to the tick his window on that victim reopens). See the class javadoc's bounds. */
+    private final Map<UUID, Map<UUID, Long>> windows = new ConcurrentHashMap<>();
 
     private final Map<UUID, Swing> pending = new ConcurrentHashMap<>();
 
@@ -86,11 +99,9 @@ public final class MeleeHits {
      * the sweep rider takes its fraction of.
      */
     private final Map<UUID, PrimaryHit> primaries = new ConcurrentHashMap<>();
-    private final CooldownTracker windows;
     private final LongSupplier currentTick;
 
     public MeleeHits(LongSupplier currentTick) {
-        this.windows = new CooldownTracker(currentTick);
         this.currentTick = currentTick;
     }
 
@@ -121,19 +132,69 @@ public final class MeleeHits {
     }
 
     /**
-     * Claim the right to deal custom melee damage to {@code victim} now.
+     * Claim the right for {@code attacker} to deal custom melee damage to {@code victim} now.
      *
-     * <p>True at most once per {@link #WINDOW_TICKS}. Claiming is a mutation, not a question: the
-     * caller must act on a true and must not call it twice for one hit.
+     * <p>True at most once per {@link #WINDOW_TICKS} for one attacker on one victim (W1); another
+     * attacker's claim on the same victim never refuses this one. Claiming is a mutation, not a
+     * question: the caller must act on a true and must not call it twice for one hit.
+     *
+     * <p>Every lapsed pair on this victim is pruned first (W5: this is how a lapsed pair leaves). The
+     * refusal reads the attacker's own reopening tick, not the presence of his pair, so the prune is a
+     * bound on the map and nothing more.
      */
-    public boolean claimWindow(UUID victim) {
-        if (!windows.isReady(victim, WINDOW_KEY)) return false;
-        windows.trigger(victim, WINDOW_KEY, WINDOW_TICKS);
-        return true;
+    public boolean claimWindow(UUID attacker, UUID victim) {
+        long now = currentTick.getAsLong();
+        boolean[] claimed = {false};
+        windows.compute(victim, (v, held) -> {
+            Map<UUID, Long> pairs = held == null ? new ConcurrentHashMap<>() : held;
+            pairs.values().removeIf(reopensAt -> reopensAt <= now);   // W5: lapsed pairs leave here
+            Long hisReopensAt = pairs.get(attacker);
+            if (hisReopensAt != null && now < hisReopensAt) return pairs;   // W1: refused by HIS OWN claim only
+            pairs.put(attacker, now + WINDOW_TICKS);
+            claimed[0] = true;
+            return pairs;
+        });
+        return claimed[0];
     }
 
     /**
-     * Did a real melee hit land on {@code victim} on THIS tick?
+     * Did {@code attacker}'s real melee hit land on {@code victim} on THIS tick? (W3: the push a
+     * knockback event naming him may keep.) Everything below about {@link #anyLandedThisTick} holds
+     * for the pair.
+     */
+    public boolean landedThisTick(UUID attacker, UUID victim) {
+        Map<UUID, Long> pairs = windows.get(victim);
+        Long reopensAt = pairs == null ? null : pairs.get(attacker);
+        return reopensAt != null && reopensAt - currentTick.getAsLong() == WINDOW_TICKS;
+    }
+
+    /**
+     * THE KNOCKBACK VERDICT (W3): may a vanilla melee push on {@code victim} stand? When the event
+     * names a player, only if THAT player landed on that victim this tick. When it names none, exactly
+     * the verdict before the window was per attacker: if anyone landed on that victim this tick
+     * ({@code MeleeHitsTest.aPushNamingNoPlayerStandsExactlyOnTheTickAClaimLandedOnThatVictim}, written
+     * and run green before the change).
+     */
+    public boolean pushStands(Optional<UUID> namedPlayer, UUID victim) {
+        return namedPlayer.map(player -> landedThisTick(player, victim)).orElseGet(() -> anyLandedThisTick(victim));
+    }
+
+    /**
+     * Is a hit inside vanilla's own damage window, by vanilla's own test (W4)? READ in the pinned
+     * server, {@code LivingEntity.hurtServer} offsets 136-149: {@code (float) damageCooldownTime >
+     * (float) invulnerableDuration / 2.0f}. The API reads those two fields as
+     * {@code LivingEntity.getNoDamageTicks()} ({@code CraftLivingEntity}: {@code getfield
+     * damageCooldownTime}) and {@code getMaximumNoDamageTicks()} ({@code getfield
+     * invulnerableDuration}). Asked inside the damage event it answers what vanilla just tested: the
+     * event fires (offsets 188 and 260) before either field is written. Pure, for the unit test.
+     */
+    public static boolean insideVanillaWindow(int noDamageTicks, int maximumNoDamageTicks) {
+        return (float) noDamageTicks > (float) maximumNoDamageTicks / 2.0f;
+    }
+
+    /**
+     * Did ANY real melee hit land on {@code victim} on THIS tick? The verdict for a knockback event
+     * that names no player.
      *
      * <p>The knockback gate reads this. It is deliberately NOT "is the window active": a mob hit
      * three ticks ago still has an active window, so a windowed-out click now would read as active
@@ -146,8 +207,8 @@ public final class MeleeHits {
      * between our window and the victim's real state -- not in single-attacker spam.
      *
      * <p>DERIVED from the window rather than stored beside it. {@link #claimWindow} already stamps
-     * the victim with {@code readyAt = now + WINDOW_TICKS}, so a FULL window remaining means that
-     * claim happened on this very tick; nine means last tick; zero means never. That leaves no
+     * the pair with {@code reopensAt = now + WINDOW_TICKS}, so a FULL window remaining means that
+     * claim happened on this very tick; nine means last tick; none means never. That leaves no
      * second map to leak, nothing for {@link #forget} to miss, and no way for the two to disagree
      * about what counts as a hit -- the claim IS the hit.
      *
@@ -169,8 +230,12 @@ public final class MeleeHits {
      * sprint bonus -- the exact feel this pass exists to deliver, lost to a guard meant to protect
      * it. The tick stamp is the bound instead, and it expires on its own.
      */
-    public boolean landedThisTick(UUID victim) {
-        return windows.ticksRemaining(victim, WINDOW_KEY) == WINDOW_TICKS;
+    public boolean anyLandedThisTick(UUID victim) {
+        Map<UUID, Long> pairs = windows.get(victim);
+        if (pairs == null) return false;
+        long now = currentTick.getAsLong();
+        for (long reopensAt : pairs.values()) if (reopensAt - now == WINDOW_TICKS) return true;
+        return false;
     }
 
     /**
@@ -231,26 +296,44 @@ public final class MeleeHits {
         return Optional.of(hit);
     }
 
-    /** Drop a victim's window. Call on death, despawn and chunk-unload, or the map grows forever. */
+    /**
+     * Drop ALL of a victim's pairs, every attacker's (W5). Call on death, despawn and chunk-unload,
+     * or the map grows forever.
+     */
     public void forget(UUID victim) {
-        windows.clear(victim);
+        windows.remove(victim);
     }
 
     /**
-     * Drop an attacker's un-landed swing AND their stashed primary hit. Call on quit.
+     * Drop an attacker's un-landed swing, their stashed primary hit, AND their window on every victim
+     * (W5). Call on quit. A victim left holding no pair leaves the map with it.
      *
      * <p>The primary stash would expire on its own at the next tick boundary, so this is a bound on
      * the MAP rather than on the value: without it an entry per player who ever swung would sit there
-     * until restart, correct but unbounded.
+     * until restart, correct but unbounded. His pairs are the same: a returning player is not refused
+     * by them (they lapse in ten ticks), but each would sit on its victim until that victim's next claim.
      */
     public void forgetAttacker(UUID attacker) {
         pending.remove(attacker);
         primaries.remove(attacker);
+        for (UUID victim : windows.keySet()) {
+            windows.computeIfPresent(victim, (v, pairs) -> {
+                pairs.remove(attacker);
+                return pairs.isEmpty() ? null : pairs;
+            });
+        }
     }
 
-    /** Victims holding window state. The leak check. */
+    /** Victims holding any pair. The leak check. */
     public int trackedVictims() {
-        return windows.trackedPlayers();
+        return windows.size();
+    }
+
+    /** Attacker-and-victim pairs held, lapsed ones included until they leave (W5). The leak check. */
+    public int trackedPairs() {
+        int n = 0;
+        for (Map<UUID, Long> pairs : windows.values()) n += pairs.size();
+        return n;
     }
 
     /** Attackers holding an un-landed swing. Bounded by the online player count. */
