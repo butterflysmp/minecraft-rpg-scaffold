@@ -1380,3 +1380,194 @@ exemption. They call it INFERRED that `performCommand` is not counted. Read here
 - `CraftWorld`'s use of `isPvpAllowed`.
 
 ---
+
+## T1 TO T4. AMMO LINES ON MENU ICONS
+
+**Written 2026-12-11 for the seat's icon-tooltip brief and its amendment 1, on `fix/a-icon-tooltips`.** Every line
+number below is as read at `5ed6c070` (the base: `docs/playtest-notes`, #529). The marks are this file's own (see its
+header). `P/` = `paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` = `core/src/main/java/io/github/butterflysmp/rpg/core/`,
+`RES` = `paper/src/main/resources/`. T1 to T4 are amendment 1's numbering.
+
+Ben, 2026-12-11: *"the power and can dye sheep tooltips for dyes is shown on some of the fragments in the build menu.
+this shouldn't be the case"*.
+
+### T1. Where the two lines come from — READ
+
+- **They are not vanilla's.** READ, the server jar's `assets/minecraft/lang/en_us.json` (manifest
+  `Implementation-Version 26.3-273-f9a9898`): no key's text holds "sheep" except `entity.minecraft.sheep`,
+  `item.minecraft.sheep_spawn_egg` and `subtitles.entity.sheep.*`; "Power" only as `enchantment.minecraft.power`,
+  `effect.minecraft.conduit_power` and `key.keyboard.power`. The 26.3 client jar's `en_us.json`
+  (`.minecraft/versions/26.3/26.3.jar`) reads the same. **The brief's first premise (vanilla-added lines) was the seat's
+  without a read, and the seat withdrew it** (amendment 1, ruling 1).
+- **Not a client mod's either, by its language files.** READ: every `en_us.json` in Ben's 17 Fabric mods
+  (`.minecraft/mods`, 2026-12-11) was extracted; none holds "sheep". UNVERIFIED: text a mod builds in code. The next
+  three reads make it unnecessary.
+- **The content that authors them.** READ, `RES/content/ammo/dye.yml`: all 16 dyes, `red_dye` among them, `power:
+  1.00`, `damage: 0`, `effect: dye_sheep`, `off_hand_only: true`, `effect_text: "Can Dye Sheep"`.
+- **The code that writes them.** READ, `C/weapon/AmmoTooltipLines.lines` (line 93): a power line ("+100% Power" for
+  1.00), damage and crit lines only when above 0, the effect text, the off-hand line, a blank, the rarity footer ("Common
+  Ammo"). `AmmoTooltipGoldenTest` asserts 5 lines for `red_dye` (line 118). So Ben's "power" is "+100% Power" and his
+  "can dye sheep" is "Can Dye Sheep".
+- **The code that adds them to an icon.** READ, `P/packet/AmmoTooltipListener.rewrites` (line 80): `WINDOW_ITEMS`,
+  `SET_SLOT`, `SET_CURSOR_ITEM`, `SET_PLAYER_INVENTORY` and `MERCHANT_OFFERS`, for EVERY window, ours included.
+  `P/packet/AmmoTooltipRewrite.decorated` (line 61) appends the stack's ammo block when its material is an ammo
+  material and `plain` (line 44) holds.
+- **The test for "plain".** READ, `AmmoTooltipRewrite.plain`: plain when the wire's `custom_data` has no
+  `PublicBukkitValues` key whose name starts with our namespace and a colon. Its tests:
+  `AmmoTooltipRewriteTest.plainIsNoKeyInOurNamespace_overTheWiresCustomData` (line 51) and `aStackOfOursIsUntouched`
+  (line 76). The server-side twin is `P/weapon/PlainItems.plain`.
+- **Why an icon was plain.** READ, `P/menu/MenuIcons.icon`, `pane` and `filler` at the base: a display name and lore,
+  no persistent data. So every icon of an ammo material showed the block.
+
+### T2. Every icon material, and whether it is an ammo material today — READ unless marked
+
+The ammo materials are the 23 in `RES/content/ammo/`: `amethyst_shard`, `copper_nugget`, `egg`, `flint`, `gold_nugget`,
+`iron_nugget`, `snowball` and the 16 dyes. The content column is READ: every `icon:` line under `RES/content` (51 lines,
+all in `enchants/` and `fragments/`; no aspect, element, build or accessory file has one). The code column is
+INFERRED as an icon use: the `Material` constant appears in a source that builds menu icons (every `P/` file calling
+`MenuIcons.`, with `AnvilFace`, `GrindstoneButton` and `CraftStatus`), and a constant in one of them may be used for
+something else as well. **86 materials; 12 are ammo, so they were decorated.**
+
+| material | ammo? | where it is an icon |
+|---|---|---|
+| amethyst_cluster | no | enchants/sharp_crystals; code: BuildMenu BuildPickerMenu RiftsAndPylonsMenu |
+| **amethyst_shard** | **YES** | code: BuildMenu (`fragmentMaterial`'s fallback) BuildPickerMenu (the FRAGMENT title) CatalogueMenu (the rarity filter) |
+| anvil | no | enchants/unbreaking; code: AnvilMenu NexusMenu |
+| armor_stand | no | code: NexusMenu |
+| arrow | no | enchants/thorns; code: every back button (MenuIcons.back) and the page arrows |
+| barrier | no | code: AnvilMenu BuildPickerMenu CatalogueMenu EquipmentMenu MenuIcons NexusSlotPickerMenu NexusVaultMenu RecipeBrowserMenu RiftsAndPylonsMenu |
+| beacon | no | enchants/radiant_pulse |
+| bell | no | enchants/early_toll |
+| black_stained_glass_pane | no | code: MenuIcons (FILLER) |
+| blaze_powder | no | enchants/wildfire fragments/fragment_ember_cache; code: CatalogueMenu |
+| blaze_rod | no | enchants/attunement |
+| **blue_dye** | **YES** | code: CatalogueMenu (an undiscovered Rare entry) |
+| bone | no | enchants/empower |
+| bookshelf | no | code: EnchantMenu |
+| bow | no | enchants/power |
+| bucket | no | code: BuildPickerMenu |
+| chest | no | code: CatalogueMenu |
+| chorus_fruit | no | enchants/blink_range |
+| clock | no | enchants/chronos |
+| cobblestone | no | enchants/shatter_caps |
+| crafting_table | no | code: CatalogueDetailMenu CraftingMenu NexusMenu RecipeBrowserMenu |
+| crossbow | no | enchants/extended_mag |
+| crying_obsidian | no | code: NexusMenu RiftsAndPylonsMenu |
+| diamond_chestplate | no | enchants/protection |
+| echo_shard | no | code: EquipmentMenu |
+| enchanted_book | no | code: EnchantMenu |
+| enchanting_table | no | code: EnchantMenu NexusMenu |
+| end_portal_frame | no | code: RiftsAndPylonsMenu |
+| ender_chest | no | code: NexusMenu |
+| ender_eye | no | enchants/focused_beam |
+| ender_pearl | no | enchants/blink |
+| experience_bottle | no | code: LevelMenu |
+| feather | no | enchants/deft_hands |
+| fire_charge | no | enchants/airburst_flames enchants/mana_burn; code: BuildMenu BuildPickerMenu |
+| **flint** | **YES** | **fragments/fragment_keen**, enchants/large_sparks |
+| glass_pane | no | enchants/sharpened_glass |
+| glistering_melon_slice | no | enchants/recovery fragments/fragment_mending |
+| glow_berries | no | enchants/refund |
+| glowstone_dust | no | code: BuildMenu BuildPickerMenu |
+| gold_ingot | no | enchants/one_of_us |
+| golden_apple | no | enchants/growth |
+| **gray_dye** | **YES** | code: AnvilFace (EMPTY) EnchantMenu GrindstoneButton (NOTHING_EMPTY) LevelMenu (a level not reached) RiftsAndPylonsMenu ("Remove my Pylon") SettingsMenu (a toggle OFF) |
+| gray_stained_glass_pane | no | code: AnvilFace BuildMenu CraftStatus EquipmentMenu GrindstoneButton NexusVaultMenu |
+| grindstone | no | code: GrindstoneMenu NexusMenu |
+| heart_of_the_sea | no | enchants/lapis_crystal |
+| honey_bottle | no | enchants/overflow |
+| iron_chestplate | no | code: EquipmentMenu |
+| iron_hoe | no | fragments/fragment_reaper |
+| **iron_nugget** | **YES** | **fragments/fragment_ward** |
+| iron_sword | no | enchants/sharpness; code: CatalogueMenu |
+| item_frame | no | code: SettingsMenu |
+| knowledge_book | no | code: CraftingMenu NexusMenu |
+| lapis_lazuli | no | enchants/mana_bank enchants/polished_scepter fragments/fragment_focus |
+| leather | no | enchants/thick_skin |
+| lectern | no | code: NexusMenu |
+| **light_blue_dye** | **YES** | code: CatalogueMenu (an undiscovered Exotic entry) |
+| light_gray_stained_glass_pane | no | code: BuildMenu EquipmentMenu MenuIcons NexusSlotPickerMenu |
+| **lime_dye** | **YES** | code: AnvilFace (READY) CatalogueMenu (Uncommon) GrindstoneButton (READY) LevelMenu (a level reached) SettingsMenu (a toggle ON) |
+| lime_stained_glass_pane | no | code: AnvilFace CraftStatus GrindstoneButton NexusSlotPickerMenu NexusVaultMenu |
+| name_tag | no | code: BuildMenu BuildPickerMenu |
+| note_block | no | enchants/drumming_beat |
+| **orange_dye** | **YES** | code: CatalogueMenu (an undiscovered Legendary entry) |
+| orange_stained_glass_pane | no | code: EquipmentMenu |
+| paper | no | code: CatalogueMenu LevelMenu RecipeBrowserMenu |
+| phantom_membrane | no | enchants/mirage |
+| piston | no | enchants/kinetic_tremors |
+| player_head | no | code: NexusMenu |
+| prismarine_crystals | no | enchants/echo_beam |
+| prismarine_shard | no | code: BuildMenu BuildPickerMenu |
+| **purple_dye** | **YES** | code: CatalogueMenu (an undiscovered Epic entry) |
+| recovery_compass | no | enchants/pulsar |
+| **red_dye** | **YES** | **fragments/fragment_vigor**; code: AnvilFace (REFUSED, CANNOT_AFFORD) GrindstoneButton (NOTHING_STRIPPED) |
+| red_mushroom | no | enchants/fast_and_fungal |
+| red_mushroom_block | no | enchants/cluster_bombs |
+| red_stained_glass_pane | no | code: AnvilFace CraftStatus GrindstoneButton NexusVaultMenu |
+| redstone_block | no | enchants/mana_battery |
+| redstone_torch | no | code: NexusMenu |
+| saddle | no | enchants/soul_bond |
+| shield | no | enchants/bulwark |
+| smithing_table | no | code: CatalogueDetailMenu |
+| soul_lantern | no | enchants/soul_bank fragments/fragment_soul_vessel |
+| spectral_arrow | no | enchants/expanded_quiver |
+| **white_dye** | **YES** | code: CatalogueMenu (an undiscovered Common entry) |
+| white_stained_glass_pane | no | code: NexusVaultMenu |
+| **yellow_dye** | **YES** | code: AnvilFace (ARMING) GrindstoneButton (ARMING) |
+| yellow_stained_glass_pane | no | code: AnvilFace GrindstoneButton |
+
+**The fragments that showed ammo lines:** Vigor (`red_dye`), Keen (`flint`) and Ward (`iron_nugget`), and every fragment
+whose icon does not resolve (`amethyst_shard`, `BuildMenu.fragmentMaterial`, line 309), with the picker's FRAGMENT
+title (`BuildPickerMenu`, line 477). **Every other icon that showed them** (INFERRED from the table and the listener,
+no client read): the Large Sparks enchant icon; the anvil's and the grindstone's face (READY, ARMING, REFUSED or
+NOTHING_STRIPPED, EMPTY); a Settings toggle; a level in the Level menu; "Remove my Pylon"; an empty enchant column
+(`EnchantMenu`, `GRAY_DYE`); the catalogue's rarity filter and every undiscovered catalogue entry
+(`CatalogueMenu.undiscoveredDye`, line 57).
+
+### T3. Every place the plugin builds an item that exists only as a menu icon — READ
+
+- `P/menu/MenuIcons.icon`, `pane` and `filler`: the only `new ItemStack(` in code lines in `P/menu/` (a scan of all 58
+  files; `RecipeProbe`'s one hit is javadoc). `close`, `back` and `placeholder` return `icon(...)`.
+- Every other caller (140 call sites, in code lines, in 18 main files; `NexusCollisionNotice` among them)
+  builds through those three. READ: a grep of `new ItemStack(` across `P/` finds no other icon constructor; the rest
+  mint real items (weapons, armour, tools, shields, accessories, the modifier items, the Nexus, the stone, the waypoint
+  marker, mining's paper) or are selftest fixtures.
+- Stacks that are edited AFTER `icon(...)` keep the mark: `BuildPickerMenu`'s glint on the current option,
+  `EquipmentMenu`'s `HIDE_ATTRIBUTES` on the armour label, `EnchantMenu`'s glint. READ: each is an `editMeta` on the
+  returned stack, which leaves its persistent data as it was.
+- **Not icons, and not marked** (K3): a minted item shown in a slot. `CatalogueMenu`'s discovered entry (a preview of the
+  minted item with "Click for details" on top), `CraftingMenu`'s suggestion cells, `EquipmentMenu`'s worn armour and
+  accessories (`worn.clone()`, `AccessoryItems.fromStore`), the vault's stored items, the anvil's upgraded preview.
+
+### T4. Every reader of our namespace, and what a marked icon does there — READ
+
+**Only two readers ask "any key of ours", and none walks the keys for anything else.** READ: a grep of `P/`, `C/` and
+the storage module for `getKeys(`, a `PersistentDataContainer` emptiness test, `for (NamespacedKey`, a set or list built
+from `keys.` fields, and `copyTo`/`serializeToBytes`. The only hit is `PlainItems.plain`; the wire-side twin is
+`AmmoTooltipRewrite.plain`.
+
+| reader | how it decides "ours" | what a marked icon does there |
+|---|---|---|
+| `AmmoTooltipRewrite.plain` (packet) | any key of ours | **not decorated. The fix.** |
+| `PlainItems.isPlain`, called only by `SlingshotDraw` (the pick and the spend) | any key of ours | not fired. It reads the player's inventory, which no icon reaches (the rows below) |
+| `ArrivalConverter` (convert on arrival) | `weaponId`, `shieldId`, `armorId`, `toolId` or `accessoryId` | nothing: the marker is none of the five |
+| the vault (`NexusVaultMenu`) | stores `VaultCodec.encode` of its storage cells | nothing. `storageCells()` excludes the "Unreadable item" cells, whose BARRIER icon is the only icon in a storage cell; `inputSlots()` and `returnedSlots()` are built from it, and the save keeps an unreadable cell's stored bytes rather than encoding its icon |
+| accessories (`EquipmentMenu`) | `accessoryId`; the menu `acceptsInput` nothing and `returnedSlots()` is empty | nothing. TAKE, SWAP and SHIFT_OUT hand over `equipment.getItem(...)`'s clone, never the screen stack |
+| gear score (`keys.gearScore`), the anvil (`resolve`, by gear key), crafting (`CraftMatrixScreen.neverAnIngredient`: gear or the Nexus; `InventoryCraft` hands over `outcome.crafted()`) | a named key | nothing: the marker is not one of them |
+| `MenuRouting` (take, swap, double-click gather) | `isSimilar` within `menu.inputSlots()` | nothing new: every icon already carries a display name, so `isSimilar` already differed from any real item |
+
+**Verdict for K4: no reader treats a marked icon as gear, accepts it, mints from it, prices it or moves it.** The marker
+is never saved: no menu inventory is persisted except the vault's storage cells, and they do not hold an icon (above).
+
+### T1 TO T4: UNVERIFIED, AND WHAT WAS NOT READ
+
+**UNVERIFIED:**
+- **the look of an icon's tooltip in a client, before or after the fix.** No client was read; a boot is owed;
+- text a client mod builds in code (T1);
+- whether a code-column constant in T2 is used as an icon at every site that names it.
+
+**Not read:** `VaultCodec.encode`'s body; `CraftMatrixScreen.neverAnIngredient`'s body; the lapis icon's
+vanilla-added lines (moot once the lines proved to be ours).
+
+---
