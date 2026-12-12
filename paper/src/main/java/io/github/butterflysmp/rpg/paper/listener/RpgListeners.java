@@ -1933,28 +1933,10 @@ public final class RpgListeners implements Listener {
                     // block, swing at stat-block cadence, and then chat like an ability.
                     if (firesABasicAttack(event.getPlayer())) return;
 
-                    switch (result) {
-                        case CastResult.Success ignored -> { } // already executed inside attempt()
-                        case CastResult.InsufficientResource lacking ->
-                                event.getPlayer().sendMessage(Component.text(
-                                        "Not enough %s: %.0f needed, %.0f available".formatted(
-                                                lacking.resourceId(), lacking.required(), lacking.available()),
-                                        NamedTextColor.GRAY));
-                        case CastResult.OnCooldown onCooldown ->
-                                event.getPlayer().sendMessage(Component.text(
-                                        "On cooldown for %.1fs".formatted(onCooldown.ticksRemaining() / 20.0),
-                                        NamedTextColor.GRAY));
-                        // A weapon touches neither the ability registry nor the archetype gate,
-                        // so these cannot occur -- but the switch stays exhaustive over CastResult.
-                        case CastResult.UnknownAbility ignored -> { }
-                        case CastResult.Locked ignored -> { }
-                        // Handled above, ahead of the basic-attack silence, so the bow reports too.
-                        case CastResult.Broken ignored -> { }
-                        // Likewise -- both are handled before firesABasicAttack returns.
-                        case CastResult.Empty ignored -> { }
-                        case CastResult.Reloading ignored -> { }
-                        case CastResult.SummonRefused ignored -> { }   // answered above
-                    }
+                    // The words are core's WeaponRefusalWords, and this sends exactly those: since 2026-12-11 (Ben,
+                    // Q1) a press on cooldown says nothing; "Not enough ..." is unchanged.
+                    io.github.butterflysmp.rpg.core.ability.WeaponRefusalWords.of(result).ifPresent(words ->
+                            event.getPlayer().sendMessage(Component.text(words, NamedTextColor.GRAY)));
                 });
 
         // THE DRAGON'S PLUME'S DRAW STARTS HERE, AND ONLY FOR A WEAPON THAT BINDS NO right_click.
