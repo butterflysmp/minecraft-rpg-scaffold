@@ -2784,3 +2784,107 @@ shot is an engine shot; `ShotStamp` belongs to the vanilla-driven `shot` path an
 - The `startUsingItem` route for B (S7).
 - Which durable materials leave `Item.use` to the base class (S7 C).
 - The ammo tooltip's per-material rules (S4).
+
+## PIERCING, AND THE SLINGSHOT'S OWN DURABILITY: THE READS BEHIND THE BUILD (ranger/b-pierce-and-wear, 2026-12-12)
+
+The seat's brief of 2026-12-12, built on S1 to S7 and X1 to X5 above. The seat's ruling on S1: the slingshot STAYS A
+STICK and carries durability of its own (S7's build A). Each statement is marked READ, INFERRED or UNVERIFIED. The vanilla
+and Paper facts were read with `javap` on the pinned jars: the API `paper-api-26.3.build.273-stable.jar` and the
+mojang-mapped server `run/versions/26.3/paper-26.3.jar`. This section records what the build stands on. Its tests and
+mutations are in the PR body.
+
+### W1. Can a stick carry a maximum durability of its own? — READ unless marked
+
+- **READ: the API.** `org.bukkit.inventory.meta.Damageable` has `hasMaxDamage`, `getMaxDamage`, `setMaxDamage(Integer)`,
+  `setDamage` and `hasDamageValue`.
+- **READ: every item's meta is the server's `CraftMetaItem`,** and it `implements ItemMeta, Damageable`, a stick's
+  included. Its methods:
+  - `setMaxDamage` calls `BoundChecker.requirePositive`, so a maximum of 0 is refused.
+  - `getMaxDamage` throws `"We don't have max_damage! Check hasMaxDamage first!"`.
+  - `setDamage` refuses `"Damage cannot exceed max damage"` when a maximum is stored, and requires a non-negative value.
+  - `applyToItem` writes `DAMAGE` when a damage is stored and `MAX_DAMAGE` when a maximum is.
+- **READ: the server lets it take damage.** `ItemStack.isDamageableItem` is: `MAX_DAMAGE` present, `UNBREAKABLE` absent,
+  and `DAMAGE` present. The mint writes the maximum and then a damage of 0 (`SlingshotItems.applyDurability`), so a minted
+  slingshot meets all three. `ItemStack.getMaxDamage` is `getOrDefault(MAX_DAMAGE, 0)`.
+- **READ: the client draws the bar from the components.** `Item.isBarVisible` is `stack.isDamaged()`, and the bar's width
+  is computed from the damage over `getMaxDamage`. Both are components on the stack, which the client is sent.
+- **UNVERIFIED: the bar as it renders on a stick in the client.** The client jar was not read for this. It is a boot
+  reading.
+
+### W4. Does vanilla itself wear, or consume, a stick that carries the component? — READ unless marked
+
+- **READ: `Item.hurtEnemy` and `Item.postHurtEnemy` return without acting.** `ItemStack.hurtEnemy` and `postHurtEnemy`
+  wear the item only through a `WEAPON` component (`Weapon.itemDamagePerAttack`), and a stick has none.
+- **READ: `Item.mineBlock` wears only through a `TOOL` component.** A stick has none.
+- **READ: `Item.releaseUsing` returns false.**
+- **READ: `finishUsingItem` goes to `Consumable.onConsume`,** which calls only `ItemStack.consume`, a shrink. It never
+  calls `hurtAndBreak`. A slingshot's hold is an hour long (`SlingshotItems.CONSUME_SECONDS`), so it never finishes.
+- **READ: what the `Items` static initializer gives each item.**
+  - `STICK` is `new Item.Properties().cookingFuel(COOKING_TIME_DRY_PLANTS)` alone: no durability, no tool, no weapon.
+  - `BOW` is `cookingFuel(COOKING_TIME_WOOD_ITEMS_SMALL).durability(384).enchantable(1)`. The 384 is the Bow's maximum.
+- **INFERRED from those reads: vanilla never wears a stick slingshot, and never consumes one in use.** There is nothing to
+  cancel, so nothing was built for it.
+- **READ: our wear, for a slingshot's shot.**
+  - The release runs `SlingshotDraw.onRelease`, then `WeaponFire.attemptSlingshot`, then the shared `attempt`.
+  - `attempt` has the broken gate first: `WeaponDurability.isBroken` on the main hand returns `CastResult.Broken`.
+  - Then comes the one `CastExecutor`, whose use listener is `WeaponDurability.applyWearOnUse`.
+  - `CastExecutor.charges` admits a basic attack (`DamagePayload.isBasicAttack`). A slingshot's `on_hit` is
+    `weapon_damage`, so its shot charges once, at the commit, as any projectile does.
+  - `applyWearOnUse` rolls Unbreaking, wears 1, stops at broken, and sends `BrokenNotice` on the use that breaks it.
+- **READ, and a defect closed: before this branch `SlingshotDraw` ignored the result of `attemptSlingshot`.** A `Broken`
+  would have been silent. It now says so through `BrokenNotice`, as a broken Bow does (`SlingshotDraw.saysBroken`).
+- **READ: other readers of a material's durability that this branch leaves on the material.** None of them can meet a
+  slingshot:
+  - `RpgPlugin`'s craft_result claim (the slingshot has no craft_result).
+  - `RpgListeners`' craft trace line.
+  - A `SelfTestDrivers` log line.
+- Every reader of `WeaponDurability.maxOf` now gets the stack's own maximum first:
+  - `RpgCommand`, `RpgListeners` (two sites), `RecipeProbe`, `SelfTestDrivers`
+  - `ArmorDurability`, `ShieldBlock`, `ShieldDurability`, `PlayerHealthSystem` (through `isBroken`)
+  - `PunchHits`, `VanillaShots`, `WeaponFire`
+
+### W5. Slingshots that already exist — READ unless marked
+
+- **READ: a refresh re-mints.** `GearItems`' remint runs the mint, which now writes the maximum. The carry
+  (`GearItems.carryWear`) then carries the old item's damage, clamped to the fresh maximum. Before this branch, the carry
+  read that maximum from the material alone.
+- **INFERRED: a stick refreshed at a join gains 384 with a damage of 0,** because a stick that never had durability has no
+  wear to carry. A test executes the rule (`SlingshotDurabilityTest.w5_aStickRefreshedAtJoinGainsItsMaximumWithNoWear`).
+- **READ (S3): a stick never refreshed** (in a chest, an ender chest or the vault) has no maximum. `maxOf` is empty for it,
+  so the gate passes it and the wear returns at its first line. **It fires and does not wear until it is refreshed.**
+
+### W7. Fuel — READ
+
+- **READ: `org.bukkit.event.inventory.FurnaceBurnEvent` is cancellable,** with `getFuel`, `setBurning` and
+  `setConsumeFuel`.
+- **READ: `AbstractFurnaceBlockEntity.serverTick` raises it before lighting.** When `callEvent()` returns false, the tick
+  returns before `consumeFuel`.
+- **READ: one class serves the furnace, the blast furnace and the smoker.**
+- **So one cancellable event covers fuel, and the guard was built.** `RpgListeners.onFurnaceBurn` cancels the event for
+  any item that carries a key in our namespace (`FuelGuard.refuses`, the inverse of `PlainItems.plain`).
+- **UNVERIFIED: the refusal as seen in a live furnace.** It is a boot reading.
+
+### P9. The bolt's look at an impact — READ
+
+- **READ: at an impact, `ProjectileFlight.resolve` removes the marker** (`world.removeMarker`). That is the arrow body.
+- **READ: `RpgListeners.onPlumeBodyHit` cancels the arrow body's own ENTITY hit,** so the body passes through a mob.
+  Paper's `stepMoveAndHit` sets the position before the event, which gives a one-tick hitch, and `driveMarker` sets the
+  velocity again each tick.
+- **READ: the crossbow's `on_hit` is `weapon_damage` (kinetic) and `knockback 0.1`.** An impact has no separate visual or
+  sound beyond the marker's removal and the damage path.
+- **Built:** a pierce that remains does not resolve the marker, so the body flies on until the flight ends. Each body
+  struck runs the same `onImpact` a first body runs.
+- **UNVERIFIED: how the body looks passing through several mobs in the client.** It is a boot reading.
+
+### P10. What fires per body struck — READ; NOTHING CHANGED
+
+For each body, `detonate` runs `effects.applyAll(onHit, caster, target, impact)`. The `weapon_damage` arm runs, in order:
+
+1. `world.hitChainFactor` (Wildfire).
+2. The target's damage, with the damage number sent through the adapter.
+3. `world.traceHit` (the `PLAYERHIT` line).
+4. `world.primaryHit`, which goes to `BehaviourHits.onHit`. Kinetic Tremors' shockwave counts hits there:
+   `kinetic_tremors.yml`, `effect: shockwave`, `hits: 3`, `window_ticks 60`.
+
+Then the `knockback` arm runs. **All of them fire once per body struck**, so a pierced bolt adds hits to the Kinetic
+Tremors window. That is INFERRED from the READ. The seat asked for a report, not a change.

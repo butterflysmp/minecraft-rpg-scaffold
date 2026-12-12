@@ -144,7 +144,8 @@ class GildedWeaponsContentTest {
                     abilityName, a.element(), cooldown, a.cost(), a.cast(), a.onHit(), a.description(), a.onCast())));
         }
         var ranger = base.ranger().map(r -> new io.github.butterflysmp.rpg.core.weapon.RangerSpec(r.type(), r.exception(),
-                r.drawTicks(), r.chargeFan(), r.windTicks(), model));
+                r.drawTicks(), r.chargeFan(), r.windTicks(), model,
+                r.maxDamage()));   // W2 (2026-12-12): the base's own durability, carried as every other field is
         return new WeaponDefinition(id, name, base.element(), Rarity.UNCOMMON, base.weaponClass(), base.material(), damage,
                 base.attackSpeed(), base.sweep(), quiver, reload, triggers, base.flavor(), craftResult, base.unscored(),
                 base.ammo(), base.critChance(), base.soulHarvesting(), ranger, base.devItem());
@@ -241,7 +242,8 @@ class GildedWeaponsContentTest {
                     + " slot2=" + slots.get(2) + " slot3=" + slots.get(3));
         }
         BASE_OF.forEach((gilded, base) -> assertEquals(pools.get(base), pools.get(gilded), gilded + " rolls as " + base));
-        assertEquals(List.of("heavy_shots"), pools.get("crossbow").get(0), "the Crossbow's weapon slot");
+        assertEquals(List.of("heavy_shots", "piercing"), pools.get("crossbow").get(0),
+                "the Crossbow's weapon slot: one of the two, never both (RESTATED 2026-12-12, P1: + piercing)");
         assertFalse(pools.get("crossbow").get(2).isEmpty(), "CONTROL: a normal pool is read");
     }
 

@@ -32,7 +32,7 @@ class EnchantQuantityGateTest {
             // 2026-11-29 (the seat's R6): the Revenant Repeater, no quiver and no reload, loses the same two.
             // 2026-12-05 (the Ranger rework, PR F): the Crossbow LEAVES this map: it has a magazine and a reload now.
             Map.entry("revenant_repeater", "deft_hands,extended_mag"),   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same
-            Map.entry("slingshot", "deft_hands,extended_mag,unbreaking"),   // 2026-12-11 (U1): + unbreaking, a stick has no durability
+            Map.entry("slingshot", "deft_hands,extended_mag"),   // 2026-12-11 (U1): + unbreaking, a stick has no durability. RESTATED 2026-12-12 (W3): - unbreaking, the stick carries its own durability now
             // 2026-12-07 (M1): extended_mag is class ranger, requires: quiver, so every ranger weapon with no magazine ON ITS
             // ITEM loses it: the four bows (their arrows are the player's) and the two above.
             Map.entry("bow", "extended_mag"), Map.entry("dragons_plume", "extended_mag"), Map.entry("short_bow", "extended_mag"),
@@ -52,7 +52,7 @@ class EnchantQuantityGateTest {
             Map.entry("living_lantern", "unbreaking"),
             // 2026-12-12 (B2, B4; RESTATED, B7): + two gilded weapons, each losing exactly its base's row above. The Gilded
             // Crossbow, like the Crossbow, has a magazine and a reload and loses nothing, so it is absent as its base is.
-            Map.entry("gilded_bow", "extended_mag"), Map.entry("gilded_slingshot", "deft_hands,extended_mag,unbreaking"));
+            Map.entry("gilded_bow", "extended_mag"), Map.entry("gilded_slingshot", "deft_hands,extended_mag"));   // RESTATED 2026-12-12 (W3): - unbreaking, as its base
             // 2026-12-07 (the seat's E1): expanded_quiver is class armor, so no weapon's class-alone pool holds it either,
             // and the before/after of this row cannot see it. The four bows (Q2) and these two lost it, and it left the map
             // entirely: ExpandedQuiverContentInvariantTest.noWeaponRollsExpandedQuiver pins that no weapon rolls it.

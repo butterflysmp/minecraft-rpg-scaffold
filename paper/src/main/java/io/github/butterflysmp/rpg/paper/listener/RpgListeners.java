@@ -930,6 +930,18 @@ public final class RpgListeners implements Listener {
     }
 
     /**
+     * NO ITEM OF OURS IS BURNED AS FUEL (W7, 2026-12-12): a furnace, blast furnace or smoker about to light from one is
+     * refused, and the fuel stays in its slot (READ: {@code FurnaceBurnEvent}, cancelled, returns the tick before
+     * {@code consumeFuel}). The rule is {@link io.github.butterflysmp.rpg.paper.weapon.FuelGuard}.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onFurnaceBurn(org.bukkit.event.inventory.FurnaceBurnEvent event) {
+        if (io.github.butterflysmp.rpg.paper.weapon.FuelGuard.refuses(event.getFuel(), adapters.keys())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
      * THE ARROW BODY MUST NEVER DEAL DAMAGE, AND ITS FIRING IS STILL THE SIGNAL.
      *
      * <p>{@code castRay} owns every hit in this engine. The body is decoration driven along the

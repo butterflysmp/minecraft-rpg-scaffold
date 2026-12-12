@@ -16,6 +16,7 @@ rarity: uncommon                   # BEN: "Uncommon" (the Slingshot is common)
 class: ranger
 ranger_type: slingshot
 wind_ticks: 12                     # BEN: "0.6s wind up" (the Slingshot's 12)
+max_damage: 384                  # BEN 2026-12-12: "slingshots having durability". 384 is the seat's reading of his "a bow" (a Bow's durability, READ), OPEN FOR BEN. The stick stays a stick and carries it as its own (SlingshotItems)
 model: slingshot                   # B3: wears rpg:slingshot/slingshot until Ben's skin. CC'S CALL 2026-12-12
 material: stick
 attack_damage: 14                  # BEN: "Damage 14" (the Slingshot's 6)

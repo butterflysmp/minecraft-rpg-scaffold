@@ -211,6 +211,9 @@ public final class WeaponItems {
             BowModels.modelOf(weapon).ifPresent(meta::setItemModel);
             // S4 (2026-12-06): a slingshot wears its own wind-up frames (SlingshotItems).
             SlingshotItems.modelOf(weapon).ifPresent(meta::setItemModel);
+            // W1 (2026-12-12): a slingshot stays a stick and carries a maximum durability of its own (SlingshotItems).
+            // Before applyLore and before remint's carry, which reads this maximum (GearItems.carryWear).
+            SlingshotItems.applyDurability(meta, weapon);
 
             // Derived stats + authored flavour, plus any enchant block the item's own state calls
             // for. Purely additive; the block above is untouched.

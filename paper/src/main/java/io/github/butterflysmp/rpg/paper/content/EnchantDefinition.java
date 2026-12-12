@@ -246,6 +246,12 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             throw new IllegalArgumentException("enchant '" + id + "' has effect: base_damage and names no weapon:; it adds"
                     + " to the base of the weapons it names, so it must name them");
         }
+        // P1 (2026-12-12): pierce counts for the weapons it NAMES (DamageEnchantItems.piercesOn, by the same rule), so one
+        // that names none could never let a bolt pierce.
+        if (effect == EnchantEffect.PIERCE && weapons.isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' has effect: pierce and names no weapon:; it lets the"
+                    + " bolts of the weapons it names pierce, so it must name them");
+        }
         String weapon = weapons.size() == 1 ? weapons.get(0) : null;   // the rules below are about one weapon
         // E1 (the seat, 2026-11-25): armor_slot: places an enchant in slot 0 of that slot's armor pieces. Refused with
         // weapon: (slot 0 has one owner) and on any class but armor (only armor has an armor slot). CC'S CALL: refused
@@ -297,6 +303,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case DAMAGE     -> Gate.MAIN_HAND_ONLY;
             // HEAVY SHOTS (B6, 2026-12-12): read off the held weapon, as DAMAGE is, and narrowed further by the weapons it names.
             case BASE_DAMAGE -> Gate.MAIN_HAND_ONLY;
+            // PIERCING (P1, 2026-12-12): read off the held weapon at the shot, as BASE_DAMAGE is, and narrowed to the weapons it names.
+            case PIERCE -> Gate.MAIN_HAND_ONLY;
             // Both read off the BLOCKING STACK, which only a shield can be.
             case BLOCK_DR,
                  REFLECT    -> Gate.SHIELD_ONLY;
@@ -336,7 +344,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> Gate.SUMMONER_ONLY;
         };
         boolean curved = switch (effect) {
-            case DAMAGE, BASE_DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
+            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US                                  -> false;
         };
 
@@ -603,7 +611,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case BLINK -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink ? maxLevel : -1;
             case RADIANT_PULSE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse
                     ? maxLevel : -1;
-            case DURABILITY, DAMAGE, BASE_DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
+            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {
             if (behaviour != null) {

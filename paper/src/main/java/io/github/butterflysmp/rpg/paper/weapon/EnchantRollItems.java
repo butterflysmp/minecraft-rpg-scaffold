@@ -263,13 +263,15 @@ public final class EnchantRollItems {
     }
 
     /**
-     * DOES THIS ITEM HAVE DURABILITY (U1): its material's maximum durability above 0, by {@code Durability.isDurable}. The
-     * read is {@code Material.getMaxDurability()} on the item's own type, the read {@link WeaponDurability#maxOf}, the
-     * wear path and the craft-result check already use, so an item is offered Unbreaking exactly when wear can reach it.
+     * DOES THIS ITEM HAVE DURABILITY (U1): a maximum durability, by {@link WeaponDurability#maxOf}: the stack's own
+     * (a slingshot's, W3 2026-12-12) first, its material's second. The same read the wear path and the craft-result check
+     * use, so an item is offered Unbreaking exactly when wear can reach it.
      * Null is not durable. Needs a running server ({@code getMaxDurability} throws headless): no unit test calls it, and
      * {@code EnchantRollDurabilityWiringTest} holds that every route passes it.
      */
     public static boolean durable(ItemStack item) {
-        return item != null && io.github.butterflysmp.rpg.core.weapon.Durability.isDurable(item.getType().getMaxDurability());
+        // W3 (2026-12-12): through WeaponDurability.maxOf, the stack's own maximum first, so a slingshot (a stick minted
+        // with its own) is offered Unbreaking exactly when its wear can reach it.
+        return item != null && WeaponDurability.maxOf(item).isPresent();
     }
 }

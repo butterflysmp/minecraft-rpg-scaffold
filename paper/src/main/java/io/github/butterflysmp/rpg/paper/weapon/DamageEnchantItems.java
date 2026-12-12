@@ -111,6 +111,24 @@ public final class DamageEnchantItems {
     }
 
     /**
+     * PIERCING (the seat's P1 and P2, 2026-12-12): how many more bodies a bolt from {@code weaponId} may strike, from the
+     * item's ACTIVE pierce enchants that name that weapon. Summed by {@code BaseDamageEnchants.bonus}, the rule Heavy Shots'
+     * points are summed by: an enchant counts only for a weapon it names, so Piercing on anything but the two crossbows (a
+     * dev command's doing) counts nothing. 0 when nothing applies.
+     */
+    public static int piercesOn(EnchantState state, String weaponId, EnchantRegistry enchants) {
+        if (state == null || weaponId == null || enchants == null) return 0;
+        java.util.List<io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants.Grant> grants = new java.util.ArrayList<>();
+        for (ActiveEnchant active : state.effective()) {
+            EnchantDefinition definition = enchants.find(active.enchantId()).orElse(null);
+            if (definition == null || definition.effect() != EnchantEffect.PIERCE) continue;
+            grants.add(new io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants.Grant(definition.weapons(),
+                    definition.valueByLevel(), active.level()));
+        }
+        return (int) Math.round(io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants.bonus(weaponId, grants));
+    }
+
+    /**
      * The damage-enchant grants ACTIVE on this item, keyed by enchant id.
      *
      * <p>Reads {@code EnchantState.effective()}, so the level here is literally the level the

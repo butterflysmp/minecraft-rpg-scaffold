@@ -63,6 +63,17 @@ public final class LiveTargets {
     }
 
     /** The dev look-rays' filter ({@code /rpg apply}, {@code /rpg mobdamage}, {@code /rpg mobinfo}): any live body that is not a player. */
+    /**
+     * {@link #except} for a SET of ids (a piercing bolt's struck and passed bodies, the caster among them; P2 to P7,
+     * 2026-12-12): live bodies only, a part resolved to its body, and that body's id tested against the set.
+     */
+    public static Predicate<Entity> exceptAll(java.util.Set<UUID> ignoreIds) {
+        return entity -> {
+            LivingEntity body = resolve(entity);
+            return body != null && !ignoreIds.contains(body.getUniqueId());
+        };
+    }
+
     public static boolean isLiveMob(Entity entity) {
         LivingEntity body = resolve(entity);
         return body != null && !(body instanceof Player);

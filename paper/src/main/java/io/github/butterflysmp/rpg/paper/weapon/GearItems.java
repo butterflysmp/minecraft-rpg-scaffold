@@ -106,12 +106,17 @@ public final class GearItems {
      *
      * <p>Losing this would be a relog-to-repair exploit, since a re-mint happens on join and on
      * every {@code /rpg enchant} write.
+     *
+     * <p><b>The FRESH item's maximum, by {@link WeaponDurability#maximum}</b> (W3, 2026-12-12): its own component first (a
+     * slingshot's, written by the mint before this runs), its material's second. So a stick slingshot minted before its
+     * durability existed carries its damage of 0 onto a fresh one with its maximum: it gains the maximum with no wear (W5).
      */
     public static void carryWear(ItemMeta from, ItemMeta to, Material material) {
         if (!(from instanceof Damageable worn) || !(to instanceof Damageable fresh)) return;
-        short maxDurability = material.getMaxDurability();
-        if (maxDurability <= 0) return;   // not a damageable material -- nothing to carry
-        fresh.setDamage(Durability.clamp(worn.getDamage(), maxDurability));
+        java.util.OptionalInt maxDurability = WeaponDurability.maximum(
+                fresh.hasMaxDamage() ? fresh.getMaxDamage() : null, () -> material.getMaxDurability());
+        if (maxDurability.isEmpty()) return;   // no durability of its own or of its material -- nothing to carry
+        fresh.setDamage(Durability.clamp(worn.getDamage(), maxDurability.getAsInt()));
     }
 
     /**

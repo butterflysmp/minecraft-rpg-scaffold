@@ -162,8 +162,15 @@ class LiveTargetsTest {
     @Test
     void everyHitSiteResolvesAPartToItsDragon() throws IOException {
         String world = Files.readString(WORLD, StandardCharsets.UTF_8);
-        assertTrue(member(world, "public Optional<RayHit> castRay(").contains("LiveTargets.resolve(result.getHitEntity())"),
+        // RESTATED 2026-12-12 (P2, piercing): castRay's body moved word for word into trace(), which both castRays run.
+        assertTrue(member(world, "private Optional<RayHit> trace(").contains("LiveTargets.resolve(result.getHitEntity())"),
                 "castRay's hit is resolved: a ray that stops on a part hits the dragon");
+        assertTrue(member(world, "public Optional<RayHit> castRay(Vec3 from, Vec3 to, UUID ignoreId,")
+                        .contains("return trace(from, to, LiveTargets.except(ignoreId), attacker);"),
+                "the one-id castRay runs that trace");
+        assertTrue(member(world, "public Optional<RayHit> castRay(Vec3 from, Vec3 to, java.util.Set<UUID> ignoreIds,")
+                        .contains("return trace(from, to, LiveTargets.exceptAll(ignoreIds), attacker);"),
+                "and so does the piercing bolt's castRay");
         assertTrue(member(world, "public Collection<Combatant> combatantsNear(").contains("LiveTargets::resolve"),
                 "a nearby search that finds a part finds the dragon");
         String command = Files.readString(COMMAND, StandardCharsets.UTF_8);

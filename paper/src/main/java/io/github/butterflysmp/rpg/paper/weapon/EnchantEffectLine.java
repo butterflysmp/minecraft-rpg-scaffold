@@ -120,6 +120,12 @@ public final class EnchantEffectLine {
             // HEAVY SHOTS (B6, 2026-12-12): the level's flat points, added to the weapon's base. WORDING: SEAT PLACEHOLDER
             // 2026-12-12, OPEN FOR BEN. No "inert" arm: it rolls only in slot 0 of the weapons it names.
             case BASE_DAMAGE -> "+" + number(EnchantCurve.valueAt(definition.valueByLevel(), level)) + " damage";
+            // PIERCING (P1, 2026-12-12): "pierces 1 time", "pierces 2 times", by level. WORDING: SEAT PLACEHOLDER 2026-12-12,
+            // OPEN FOR BEN. No "inert" arm, for Heavy Shots' reason.
+            case PIERCE -> {
+                long times = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole counts
+                yield "pierces " + times + (times == 1 ? " time" : " times");
+            }
             case BLOCK_DR -> {
                 // The gate is enforced at the content boundary (a BLOCK_DR enchant must be
                 // class: shield), so the only way to be holding one on the wrong gear is the dev

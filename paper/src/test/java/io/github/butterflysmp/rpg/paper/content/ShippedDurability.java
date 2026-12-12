@@ -122,6 +122,12 @@ public final class ShippedDurability {
 
     /** The vanilla max_damage of this gear's material; refuses a token the table does not hold. */
     public static int maxOf(GearDefinition gear) {
+        // W3 (2026-12-12): a slingshot's OWN maximum first, the answer the mint writes onto the stick
+        // (SlingshotItems.maxDamageOf), as WeaponDurability.maximum orders the two on a real stack.
+        if (gear instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
+            java.util.OptionalInt own = io.github.butterflysmp.rpg.paper.weapon.SlingshotItems.maxDamageOf(weapon);
+            if (own.isPresent()) return own.getAsInt();
+        }
         Integer max = MAX_DAMAGE.get(gear.material());
         if (max == null) {
             throw new IllegalStateException("gear '" + gear.id() + "' mints on '" + gear.material()
