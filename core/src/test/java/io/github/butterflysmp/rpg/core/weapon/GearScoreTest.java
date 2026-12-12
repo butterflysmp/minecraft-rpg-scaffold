@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.core.weapon;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -47,8 +48,7 @@ class GearScoreTest {
         assertEquals(500, GearScore.HARD_CAP);
         assertEquals(100, GearScore.BASELINE, "GS 100 is the game as it plays today");
         assertEquals(100, GearScore.ABSENT, "no stamp means baseline, not zero");
-        assertEquals(6, GearScore.AVERAGE_SLOTS);
-        assertEquals(2, GearScore.HAND_SLOTS);
+        assertEquals(5, GearScore.SEATS, "five seats since 2026-12-12; six slots until then");
     }
 
     @Test
@@ -256,124 +256,231 @@ class GearScoreTest {
                 "A DECLARATION IS DECISIVE FOR EVERY KIND. Any non-zero here means some class can"
                         + " out-rank its own content file.");
     }
-    // --- the hand pool -------------------------------------------------------------------------
+    // --- the five seats (Ben, 2026-12-12: "4 pieces of armor and 1 weapon") ------------------
+    //
+    // Replaced, 2026-12-12, the hand-pool rows (theTwoHighestHandsCountAndTheRestDoNot,
+    // aShorterHandPoolPadsWithEmptyRatherThanShrinkingTheDenominator, theHandPoolIsNotReorderedByReadingIt)
+    // and the six-slot assembly rows, whose methods (topTwo, sixSlots) are gone with the rule.
+    //
+    // CORE HAS NO "WHERE IT SITS", BY CONSTRUCTION. A Carried is a kind, a definition's slot, a
+    // declaration and a stamp: the paper walk hands worn and carried items over in ONE list, so a
+    // carried piece and a worn one are the same input here, and these rows stage both as list entries.
 
-    /**
-     * *** THE TOP TWO, ACROSS HOTBAR AND OFFHAND TOGETHER. THE {@code MUT-TOPONE} ROW. ***
-     *
-     * <p>The offhand is IN the pool rather than a slot of its own, which is why this takes one array.
-     * Staged with the winner in the middle and the runner-up last, so a mutation that takes the first
-     * two, or the last two, fails rather than passing on the ordering.
-     */
-    @Test
-    void theTwoHighestHandsCountAndTheRestDoNot() {
-        assertArrayEquals(new int[] {340, 250},
-                GearScore.topTwo(new int[] {175, 340, 120, 250}),
-                "highest first, and the two losers are dropped");
+    private static GearScore.Carried weapon(int score) {
+        return new GearScore.Carried(GearScore.Kind.WEAPON, null, false, OptionalInt.of(score));
     }
 
-    @Test
-    void aShorterHandPoolPadsWithEmptyRatherThanShrinkingTheDenominator() {
-        assertArrayEquals(new int[] {250, 0}, GearScore.topTwo(new int[] {250}),
-                "one weapon means one empty hand slot, not a five-slot average");
-        assertArrayEquals(new int[] {0, 0}, GearScore.topTwo(new int[] {}));
-        assertArrayEquals(new int[] {0, 0}, GearScore.topTwo(null));
+    private static GearScore.Carried armor(ArmorSlot slot, int score) {
+        return new GearScore.Carried(GearScore.Kind.ARMOR, slot, false, OptionalInt.of(score));
     }
 
-    /** The caller's array is its own: a scan that reorders its input is a trap for the next reader. */
-    @Test
-    void theHandPoolIsNotReorderedByReadingIt() {
-        int[] pool = {175, 340, 120};
-        GearScore.topTwo(pool);
-        assertArrayEquals(new int[] {175, 340, 120}, pool);
+    private static GearScore.Carried of(GearScore.Kind kind, int score) {
+        return new GearScore.Carried(kind, null, false, OptionalInt.of(score));
     }
 
-    // --- the average ---------------------------------------------------------------------------
-
-    /**
-     * *** A NEW PLAYER HOLDING ONE SWORD AVERAGES 16. THE {@code MUT-SKIPEMPTY} ROW. ***
-     *
-     * <p>{@code 100 / 6 = 16}, below the minimum any item can roll -- so the floor does the early work
-     * and drops sit at 100 until slots fill broadly. <b>Ben has seen this and accepted it: it is the
-     * intended pressure to gear every slot, not a defect.</b> Do not "fix" it with a threshold rule.
-     *
-     * <p>Skipping the five empty slots would give <b>100</b>, and the new player's first drop would
-     * roll at the top of the early band instead of the bottom.
-     */
-    @Test
-    void aNewPlayerHoldingOneBaselineSwordAveragesSixteen() {
-        int[] six = GearScore.sixSlots(new int[] {0, 0, 0, 0}, new int[] {100});
-        assertEquals(16, GearScore.averageOf(six),
-                "100 / 6 = 16. AN EMPTY SLOT COUNTS 0, ALWAYS -- there is no threshold rule, and"
-                        + " skipping empties would read 100 here.");
+    private static int numberOf(GearScore.Carried... carried) {
+        return GearScore.averageOf(GearScore.bestFive(List.of(carried)));
     }
 
+    /** Five seats, in the order the array is read, and the denominator is their count. */
     @Test
-    void theAverageIsOverAllSixSlotsWithEmptiesCounted() {
-        assertEquals(0, GearScore.averageOf(new int[] {0, 0, 0, 0, 0, 0}), "a naked player");
-        // 340 + 250 + 175 + 0 + 400 + 0 = 1165; 1165 / 6 = 194 (floors).
-        assertEquals(194, GearScore.averageOf(new int[] {340, 250, 175, 0, 400, 0}));
-    }
-
-    /** Floors rather than rounds, and the two differ: 17 would be the rounded answer below. */
-    @Test
-    void theAverageFloorsRatherThanRounding() {
-        // 105 * 6 = 630 exactly, so the fixture is staged one off it: 631 / 6 = 105.17.
-        assertEquals(105, GearScore.averageOf(new int[] {106, 105, 105, 105, 105, 105}),
-                "631 / 6 = 105.17 -> 105, not 106");
-    }
-
-    @Test
-    void anAbsurdStampCannotInflateTheAverageAndAnEmptySlotStaysBelowTheFloor() {
-        assertEquals(500, GearScore.averageOf(new int[] {9000, 9000, 9000, 9000, 9000, 9000}),
-                "every slot clamps to the hard cap");
-        assertEquals(0, GearScore.averageOf(new int[] {-9000, 0, 0, 0, 0, 0}),
-                "a negative stamp reads as empty, not as a subtraction");
+    void thereAreFiveSeatsAndTheDenominatorIsTheirCount() {
+        assertEquals(5, GearScore.SEATS);
+        assertEquals(GearScore.Seat.values().length, GearScore.SEATS);
+        assertEquals(List.of(GearScore.Seat.HELMET, GearScore.Seat.CHESTPLATE, GearScore.Seat.LEGGINGS,
+                GearScore.Seat.BOOTS, GearScore.Seat.WEAPON), List.of(GearScore.Seat.values()));
     }
 
     /**
-     * *** AN EMPTY SLOT MUST NOT GO THROUGH THE READ CLAMP. ***
+     * *** ONE BASELINE WEAPON AND NOTHING ELSE READS 20. THE ROW THE DIVISOR-BACK-TO-6 MUTATION REDDENS. ***
      *
-     * <p>{@link GearScore#clamp} raises anything below 100 TO 100, so clamping the six slots with it
-     * would turn every empty slot into a baseline item -- a naked player would average 100 and the
-     * ruling above would be silently deleted. This row is what separates the two clamps' jobs.
+     * <p>{@code 100 / 5 = 20}. Until 2026-12-12 it was {@code 100 / 6 = 16}
+     * ({@code aNewPlayerHoldingOneBaselineSwordAveragesSixteen}). Skipping the four empty seats would
+     * read 100.
      */
     @Test
-    void theAverageUsesItsOwnFloorOfZeroRatherThanTheReadClampsHundred() {
-        assertEquals(0, GearScore.averageOf(new int[] {0, 0, 0, 0, 0, 0}),
-                "if this reads 100, the six slots were put through clamp() and EMPTY=0 is gone");
-    }
-
-    // --- the six-slot assembly -----------------------------------------------------------------
-
-    @Test
-    void theSixSlotsAreFourArmourThenTheTwoHighestHands() {
-        assertArrayEquals(new int[] {340, 250, 175, 120, 400, 380},
-                GearScore.sixSlots(new int[] {340, 250, 175, 120}, new int[] {200, 400, 380}),
-                "armour in the order given, then the hands, highest first");
+    void oneBaselineWeaponAndNothingElseReadsTwenty() {
+        assertArrayEquals(new int[] {0, 0, 0, 0, 100}, GearScore.bestFive(List.of(weapon(100))));
+        assertEquals(20, numberOf(weapon(100)),
+                "100 / 5 = 20. AN EMPTY SEAT COUNTS 0, ALWAYS -- there is no threshold rule.");
     }
 
     /**
-     * A wrong-length armour array is refused LOUDLY rather than averaged.
+     * *** THE BEST OF SEVERAL WEAPONS, AND ONLY ONE. THE SECOND-WEAPON MUTATION'S ROW. ***
      *
-     * <p>A five-element armour array would average over seven slots and read as a slightly generous
-     * ladder forever, with nothing red. This is the discovery rule: finding the wrong number of things
-     * is a defect, not a quiet no-op.
+     * <p>Staged with the winner in the middle, so neither "first" nor "last" passes, and with three
+     * different scores, so a sum (765), a top two (590) or a mean cannot coincide with 340.
      */
     @Test
-    void aWrongLengthArmourArrayIsRefusedRatherThanAveraged() {
-        assertThrows(IllegalArgumentException.class,
-                () -> GearScore.sixSlots(new int[] {100, 100, 100}, new int[] {100}));
-        assertThrows(IllegalArgumentException.class,
-                () -> GearScore.sixSlots(new int[] {100, 100, 100, 100, 100}, new int[] {100}));
-        assertThrows(IllegalArgumentException.class,
-                () -> GearScore.sixSlots(null, new int[] {100}));
+    void theBestOfSeveralWeaponsFillsTheWeaponSeatAndTheRestAddNothing() {
+        assertArrayEquals(new int[] {0, 0, 0, 0, 340},
+                GearScore.bestFive(List.of(weapon(175), weapon(340), weapon(250))));
+        assertEquals(68, numberOf(weapon(175), weapon(340), weapon(250)), "340 / 5 = 68");
+    }
+
+    /** A piece of armour fills the seat of its OWN DEFINITION'S slot, whichever list entry it is. */
+    @Test
+    void anArmourPieceFillsItsDefinitionsSeat() {
+        assertArrayEquals(new int[] {250, 0, 0, 0, 0}, GearScore.bestFive(List.of(armor(ArmorSlot.HEAD, 250))));
+        assertArrayEquals(new int[] {0, 250, 0, 0, 0}, GearScore.bestFive(List.of(armor(ArmorSlot.CHEST, 250))));
+        assertArrayEquals(new int[] {0, 0, 250, 0, 0}, GearScore.bestFive(List.of(armor(ArmorSlot.LEGS, 250))));
+        assertArrayEquals(new int[] {0, 0, 0, 250, 0}, GearScore.bestFive(List.of(armor(ArmorSlot.FEET, 250))));
+        assertEquals(50, numberOf(armor(ArmorSlot.HEAD, 250)),
+                "an armour piece CARRIED and not worn counts: the walk hands it over like a worn one");
+    }
+
+    /**
+     * A carried piece beats a worn one of the same kind when it is higher, in either order -- the
+     * list's order is the walk's business and must not change the answer.
+     */
+    @Test
+    void theHigherOfTwoPiecesOfOneKindWinsInEitherOrder() {
+        int[] wornFirst = GearScore.bestFive(List.of(armor(ArmorSlot.CHEST, 175), armor(ArmorSlot.CHEST, 340)));
+        int[] carriedFirst = GearScore.bestFive(List.of(armor(ArmorSlot.CHEST, 340), armor(ArmorSlot.CHEST, 175)));
+        assertArrayEquals(new int[] {0, 340, 0, 0, 0}, wornFirst);
+        assertArrayEquals(new int[] {0, 340, 0, 0, 0}, carriedFirst);
+    }
+
+    /** Two helmets fill ONE seat, not two: the second does not spill into an empty armour seat. */
+    @Test
+    void twoHelmetsFillOneSeatNotTwo() {
+        assertArrayEquals(new int[] {340, 0, 0, 0, 0},
+                GearScore.bestFive(List.of(armor(ArmorSlot.HEAD, 175), armor(ArmorSlot.HEAD, 340))));
+        assertEquals(68, numberOf(armor(ArmorSlot.HEAD, 175), armor(ArmorSlot.HEAD, 340)), "340 / 5, not 515 / 5");
+    }
+
+    /**
+     * *** A SHIELD, A TOOL, AN ACCESSORY AND AN UNSCORED WEAPON EACH ADD NOTHING. THE SHIELD
+     * MUTATION'S ROW. ***
+     *
+     * <p>Each is staged ABOVE the real weapon beside it (380 against 250), so one admitted to the
+     * weapon seat moves it, and one admitted anywhere moves the number off 50.
+     */
+    @Test
+    void aShieldAToolAnAccessoryAndAnUnscoredWeaponEachAddNothing() {
+        GearScore.Carried shield = of(GearScore.Kind.SHIELD, 380);
+        GearScore.Carried tool = of(GearScore.Kind.TOOL, 380);
+        GearScore.Carried accessory = of(GearScore.Kind.ACCESSORY, 380);
+        GearScore.Carried unscored = new GearScore.Carried(GearScore.Kind.WEAPON, null, true, OptionalInt.of(380));
+
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of(shield)),
+                "Ben, 2026-12-12: \"4 pieces of armor and 1 weapon\" -- a shield is no longer a candidate");
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of(tool)), "a pickaxe is not gear");
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of(accessory)), "ruling A4");
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of(unscored)),
+                "a declaration of no score is decisive");
+
+        assertArrayEquals(new int[] {0, 0, 0, 0, 250},
+                GearScore.bestFive(List.of(shield, tool, weapon(250), accessory, unscored)));
+        assertEquals(50, numberOf(shield, tool, weapon(250), accessory, unscored), "250 / 5, and nothing else");
+    }
+
+    /** A declaration of no score is decisive on armour too, and an item that is none of ours fills nothing. */
+    @Test
+    void aDeclaredPieceAndAnItemOfNoKindFillNothing() {
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of(
+                new GearScore.Carried(GearScore.Kind.ARMOR, ArmorSlot.HEAD, true, OptionalInt.of(250)),
+                new GearScore.Carried(null, null, false, OptionalInt.of(250)))));
+    }
+
+    /**
+     * An unstamped piece of ours reads {@link GearScore#ABSENT}, 100 -- our gear minted before the
+     * stamp, at the bottom of the ladder. Not 0, which is what a seat with nothing of ours reads.
+     */
+    @Test
+    void anUnstampedPieceOfOursReadsOneHundred() {
+        assertArrayEquals(new int[] {0, 0, 0, 100, 0}, GearScore.bestFive(List.of(
+                new GearScore.Carried(GearScore.Kind.ARMOR, ArmorSlot.FEET, false, OptionalInt.empty()))));
+        assertArrayEquals(new int[] {0, 0, 0, 0, 100}, GearScore.bestFive(List.of(
+                new GearScore.Carried(GearScore.Kind.WEAPON, null, false, null))),
+                "a null stamp is read as empty, not as a crash");
+    }
+
+    /** All five seats full, each a different score: 340 + 250 + 175 + 120 + 380 = 1265, / 5 = 253. */
+    @Test
+    void allFiveSeatsFull() {
+        List<GearScore.Carried> all = List.of(weapon(380), armor(ArmorSlot.LEGS, 175), armor(ArmorSlot.HEAD, 340),
+                armor(ArmorSlot.FEET, 120), armor(ArmorSlot.CHEST, 250));
+        assertArrayEquals(new int[] {340, 250, 175, 120, 380}, GearScore.bestFive(all), "in Seat order, whatever the list order");
+        assertEquals(253, GearScore.averageOf(GearScore.bestFive(all)));
+    }
+
+    /**
+     * A piece of armour whose definition could not be found has no slot, so it fills no seat. CC'S
+     * CALL 2026-12-12 (the alternative seats it by its material); only this row exercises the arm.
+     */
+    @Test
+    void anArmourPieceWithNoDefinitionSlotFillsNoSeat() {
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of(
+                new GearScore.Carried(GearScore.Kind.ARMOR, null, false, OptionalInt.of(250)))));
+    }
+
+    /**
+     * Every {@link GearScore.Kind} is answered and exactly two fill a seat -- a new kind arriving as a
+     * silent yes is what the missing default arm exists to stop.
+     */
+    @Test
+    void everyKindIsAnsweredAndOnlyWeaponAndArmourFillASeat() {
+        int filling = 0;
+        for (GearScore.Kind kind : GearScore.Kind.values()) {
+            if (GearScore.seatOf(new GearScore.Carried(kind, ArmorSlot.HEAD, false, OptionalInt.of(250))).isPresent()) {
+                filling++;
+            }
+        }
+        assertEquals(2, filling, "WEAPON and ARMOR, nothing else");
+    }
+
+    /** The list is the caller's own, an empty or null one is no candidates, and none is a naked player. */
+    @Test
+    void noCandidatesIsFiveEmptySeats() {
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(List.of()));
+        assertArrayEquals(new int[] {0, 0, 0, 0, 0}, GearScore.bestFive(null));
+        assertEquals(0, numberOf());
+    }
+
+    // --- the number ----------------------------------------------------------------------------
+
+    @Test
+    void theNumberIsOverAllFiveSeatsWithEmptiesCounted() {
+        assertEquals(0, GearScore.averageOf(new int[] {0, 0, 0, 0, 0}), "a naked player");
+        // 340 + 250 + 0 + 175 + 0 = 765; 765 / 5 = 153.
+        assertEquals(153, GearScore.averageOf(new int[] {340, 250, 0, 175, 0}));
+    }
+
+    /** Floors rather than rounds, and the two differ: 106 would be the rounded answer below. */
+    @Test
+    void theNumberFloorsRatherThanRounding() {
+        // 105 * 5 = 525 exactly, so the fixture is staged three off it: 528 / 5 = 105.6.
+        assertEquals(105, GearScore.averageOf(new int[] {108, 105, 105, 105, 105}),
+                "528 / 5 = 105.6 -> 105, not 106");
     }
 
     @Test
-    void aWrongLengthAverageIsRefusedRatherThanDividedBySix() {
+    void anAbsurdValueCannotInflateTheNumberAndAnEmptySeatStaysBelowTheFloor() {
+        assertEquals(500, GearScore.averageOf(new int[] {9000, 9000, 9000, 9000, 9000}),
+                "every seat clamps to the hard cap");
+        assertEquals(0, GearScore.averageOf(new int[] {-9000, 0, 0, 0, 0}),
+                "a negative value reads as empty, not as a subtraction");
+    }
+
+    /**
+     * *** AN EMPTY SEAT MUST NOT GO THROUGH THE READ CLAMP. ***
+     *
+     * <p>{@link GearScore#clamp} raises anything below 100 TO 100, so clamping the seats with it would
+     * turn every empty seat into a baseline item -- a naked player would read 100.
+     */
+    @Test
+    void theNumberUsesItsOwnFloorOfZeroRatherThanTheReadClampsHundred() {
+        assertEquals(0, GearScore.averageOf(new int[] {0, 0, 0, 0, 0}),
+                "if this reads 100, the seats were put through clamp() and EMPTY=0 is gone");
+    }
+
+    /** A wrong-length array is refused LOUDLY rather than divided by five. */
+    @Test
+    void aWrongLengthNumberIsRefusedRatherThanDividedByFive() {
         assertThrows(IllegalArgumentException.class,
-                () -> GearScore.averageOf(new int[] {100, 100, 100}));
+                () -> GearScore.averageOf(new int[] {100, 100, 100, 100, 100, 100}), "six is the old rule");
+        assertThrows(IllegalArgumentException.class, () -> GearScore.averageOf(new int[] {100, 100, 100}));
         assertThrows(IllegalArgumentException.class, () -> GearScore.averageOf(null));
     }
 
@@ -417,10 +524,11 @@ class GearScoreTest {
     }
 
     /**
-     * *** AND NEVER FALLS BELOW 100, WHICH IS WHAT THE 16-AVERAGE NEW PLAYER MEETS. ***
+     * *** AND NEVER FALLS BELOW 100, WHICH IS WHAT THE NEW PLAYER MEETS. ***
      *
      * <p>The floor is doing the early work here: at an average of 16 the whole band is under the
-     * minimum, so every drop lands at exactly 100 until the player's slots fill.
+     * minimum, so every drop lands at exactly 100 until the player's slots fill. (16 was the one-sword
+     * number until 2026-12-12; it is 20 now, and both are under the floor.)
      */
     @Test
     void aRollNeverFallsBelowTheMinimumSoTheNewPlayersFirstDropIsBaseline() {
@@ -468,66 +576,50 @@ class GearScoreTest {
     }
 
     /**
-     * *** THE EARLY DEAD ZONE IS RULED, NOT A DEFECT. BEN OVERRULED A FLOOR ON THE AVERAGE. ***
+     * *** THE EARLY DEAD ZONE IS RULED, NOT A DEFECT. BEN OVERRULED A FLOOR ON THE NUMBER. ***
      *
-     * <p>The proposal was {@code average = max(MIN, sum/6)}, on the argument that the average is itself
-     * a gear score and 16 is outside its own scale. <b>Ben ruled: LEAVE IT. The dead zone IS the early
-     * game.</b>
+     * <p>The proposal was {@code max(MIN, sum / seats)}, on the argument that the number is itself a
+     * gear score and is outside its own scale early on. <b>Ben ruled: LEAVE IT. The dead zone IS the
+     * early game.</b>
      *
-     * <p>So this row MEASURES the dead zone rather than describing it. With every filled slot at the
-     * floor, the whole ruled band lies below {@link GearScore#MIN} for one through five filled slots --
-     * so every drop lands at exactly 100 -- and clears it only when the sixth fills:
+     * <p>So this row MEASURES the dead zone rather than describing it. With every filled seat at the
+     * floor, the number at each fill is asserted, and the whole ruled band lies below
+     * {@link GearScore#MIN} for one through four filled seats -- so every drop lands at exactly 100 --
+     * and clears it only when the fifth fills.
      *
-     * <pre>
-     *   filled   average   band top (avg+15)   every drop 100?
-     *     1         16            31                 yes
-     *     5         83            98                 yes   &lt;- 98, and the margin is TWO
-     *     6        100           115                 no
-     * </pre>
-     *
-     * <p><b>The five-slot case FALLS TWO SHORT of MIN -- 98 against 100 -- and falling short is the
-     * whole reason it still clamps to 100.</b> An earlier draft of this note said it "clears MIN by
-     * two points", which states the opposite of what the row is evidence for: right number, inverted
-     * verb.
-     *
-     * <p><b>AND THE THREE MARGINS ARE NOT THE SAME, WHICH THE SAME DRAFT GOT WRONG BY A FACTOR OF
-     * THREE.</b> It read "a one-point change to the skew, the spread or the denominator" -- true of
-     * exactly one of them. Computed by search over each quantity rather than asserted:
-     *
-     * <pre>
-     *   SKEW          5 -> 8     +3   before a five-slot roll can exceed MIN
-     *   SPREAD       10 -> 13    +3   same
-     *   denominator   6 -> 5     +1   500/5 = 100, band [95,115], above MIN at once
-     * </pre>
-     *
-     * <p><b>Only the DENOMINATOR is one point.</b> Quoting the tightest of three margins as though it
-     * covered all three is the generic-bound family -- the same shape as the {@code n-1} tray
-     * batching bound: always safe to say, and almost never the number.
+     * <p><b>Until 2026-12-12 this was {@code everyDropLandsAtTheFloorUntilTheSixthSlotFills}</b>, over
+     * six slots: five filled read 83, band top 98, two short of MIN. Its note also carried a table of
+     * how far the skew, the spread and the denominator each had to move to end the zone at five
+     * slots; that table measured the six-slot rule and is not carried forward, because it was not
+     * re-measured for five.
      */
     @Test
-    void everyDropLandsAtTheFloorUntilTheSixthSlotFills() {
-        for (int filled = 1; filled <= GearScore.AVERAGE_SLOTS; filled++) {
-            int[] six = new int[GearScore.AVERAGE_SLOTS];
-            for (int i = 0; i < filled; i++) six[i] = GearScore.MIN;
-            int average = GearScore.averageOf(six);
+    void everyDropLandsAtTheFloorUntilTheFifthSeatFills() {
+        int[] expected = {20, 40, 60, 80, 100};
+        for (int filled = 1; filled <= GearScore.SEATS; filled++) {
+            int[] seats = new int[GearScore.SEATS];
+            for (int i = 0; i < filled; i++) seats[i] = GearScore.MIN;
+            int number = GearScore.averageOf(seats);
+            assertEquals(expected[filled - 1], number, "filled=" + filled);
 
-            int low = GearScore.roll(average, GearScoreBand.SPREAD, GearScoreBand.SKEW, 0.0);
-            int high = GearScore.roll(average, GearScoreBand.SPREAD, GearScoreBand.SKEW,
+            int low = GearScore.roll(number, GearScoreBand.SPREAD, GearScoreBand.SKEW, 0.0);
+            int high = GearScore.roll(number, GearScoreBand.SPREAD, GearScoreBand.SKEW,
                     Math.nextDown(1.0));
 
-            if (filled < GearScore.AVERAGE_SLOTS) {
+            if (filled < GearScore.SEATS) {
                 assertEquals(GearScore.MIN, low, "filled=" + filled + ": the band is under the floor");
                 assertEquals(GearScore.MIN, high,
-                        "filled=" + filled + " (average " + average + "): the WHOLE band is under the"
+                        "filled=" + filled + " (number " + number + "): the WHOLE band is under the"
                                 + " floor, so every drop is exactly 100. This is the ruled opening"
-                                + " phase -- do not 'fix' it with a floor on the average.");
+                                + " phase -- do not 'fix' it with a floor on the number.");
             } else {
                 assertTrue(high > GearScore.MIN,
-                        "at six filled slots the band finally clears the floor -- average " + average
+                        "at five filled seats the band finally clears the floor -- number " + number
                                 + ", top " + high + ". If this fails the dead zone never ends.");
             }
         }
     }
+
     /** A draw outside {@code [0, 1)} is a programming error and is refused loudly. */
     @Test
     void aDrawOutsideTheUnitIntervalIsRefused() {

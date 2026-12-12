@@ -5,6 +5,7 @@ import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
 import io.github.butterflysmp.rpg.paper.accessory.Accessories;
 import io.github.butterflysmp.rpg.paper.build.Stones;
 import io.github.butterflysmp.rpg.core.weapon.CraftResultIndex;
+import io.github.butterflysmp.rpg.core.weapon.ArmorRegistry;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.paper.content.ElementRegistry;
 import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
@@ -54,6 +55,10 @@ import java.util.logging.Logger;
  * read by the Settings screen and the slot picker, which are built from those same call sites
  * (PLAN-build-system.md section 2.5).
  *
+ * <p>{@code armor} is the armour registry (2026-12-12, the seat's G2): the gear score's walk seats a piece by its OWN
+ * definition's slot, not the slot it sits in, and two of its callers ({@code InventoryCraft}, {@code ArrivalConverter})
+ * hold nothing but a player and this context. Loaded once at enable, before this context, like {@code weapons}.
+ *
  * <p>{@code wither} is the second instance of {@code scorch}'s store ({@link DotStatus}, at
  * {@code Wither.RATES}; WITHER-STATUS). A separate instance on purpose: Ignite reads {@code scorch} alone.
  * <p>{@code safeLandings} is a status store like {@code scorch}: a leap's fall-damage mark (section 7.6), armed by
@@ -70,7 +75,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              ImmobilizeStatus immobilize, SoakedStatus soaked,
                              ImmobilizeStatus freeze, ScorchStatus scorch, DotStatus wither,
                              CombatantStats stats, double anchorDrift,
-                             CraftResultIndex craftResults, WeaponRegistry weapons,
+                             CraftResultIndex craftResults, WeaponRegistry weapons, ArmorRegistry armor,
                              Accessories accessories,
                              Stones stones, SafeLandings safeLandings,
                              BooleanSupplier mobTrace, ShotSink shots,
@@ -98,7 +103,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                           StatusRegistry statuses, ElementRegistry elements,
                           EnchantRegistry enchants, Logger log,
                           CombatantStats stats, double anchorDrift,
-                          CraftResultIndex craftResults, WeaponRegistry weapons,
+                          CraftResultIndex craftResults, WeaponRegistry weapons, ArmorRegistry armor,
                           Accessories accessories,
                           Stones stones, BooleanSupplier mobTrace) {
         this(scheduler, keys, visuals, statuses, elements, enchants, log, ConcurrentHashMap.newKeySet(),
@@ -111,7 +116,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 new DotStatus(Wither.RATES, "wither",
                         statusIdOf(statuses, StatusDefinition.Wither.class, "wither"),
                         dotTrace(log, mobTrace)),
-                stats, anchorDrift, craftResults, weapons, accessories, stones, new SafeLandings(), mobTrace,
+                stats, anchorDrift, craftResults, weapons, armor, accessories, stones, new SafeLandings(), mobTrace,
                 new ShotSink.Late(), new ShieldSink.Late(), new PendingWork(),
                 // THE ONE TALLY OF EVERY DRAG (2026-11-18): two implosions on one body in one tick add to one velocity.
                 new io.github.butterflysmp.rpg.core.shape.DragMotion(),

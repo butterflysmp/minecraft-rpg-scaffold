@@ -2,8 +2,14 @@
 #
 # The Bone Whistle wolf's bite (the seat's B7, 2026-12-08): played once per bite at the cone's
 # front, its reach along the wolf's facing from its eye. SEAT PLACEHOLDER 2026-12-08, the whole
-# look: one vanilla sweep particle and no sound. Ben asked for "visuals to it's bite" and has not
-# chosen one; this is the placeholder he is shown.
+# look: one vanilla sweep particle. Ben asked for "visuals to it's bite" and has not chosen one;
+# this is the placeholder he is shown.
+#
+# THE SOUND (Ben, 2026-12-12: "Add a noise to the bone whistle bite attack"): SEAT PLACEHOLDER
+# 2026-12-12, OPEN FOR BEN, a wolf's growl. entity.wolf.growl is the CLASSIC wolf sound variant's
+# growl (data/minecraft/wolf_sound_variant/classic.json on the pinned 26.3 jar); the other growls
+# there are wolf_angry, wolf_big, wolf_cute, wolf_grumpy, wolf_puglin, wolf_sad and baby_wolf.
+# Plays at the cone's front with the particle, for every bite, ridden or not.
 #
 # SWEEP_ATTACK takes no data object (VisualLoader refuses one that does, at load).
 
@@ -13,3 +19,7 @@ steps:
     count: 1
     spread: 0.0
     speed: 0.0                # CC'S CALL: authored, not left to the 1.0 default (VisualSpec); alternative 1.0
+  - type: sound
+    key: entity.wolf.growl    # SEAT PLACEHOLDER 2026-12-12, open for Ben
+    volume: 1.0               # SEAT PLACEHOLDER 2026-12-12: the visuals' most common one-shot volume (28 of 54 steps)
+    pitch: 1.0                # SEAT PLACEHOLDER 2026-12-12: the visuals' most common pitch (12 of 54 steps)

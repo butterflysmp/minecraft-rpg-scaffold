@@ -69,7 +69,7 @@ class SidebarServiceTest {
     void theXpLineReadsTheScreensPointsNotTheDriftingTotal() throws IOException {
         List<String> s = source("hud", "SidebarService.java");
         assertTrue(statement(s, "return io.github.butterflysmp.rpg.core.xp.XpCurve.totalPoints(player.getLevel(), player.getExp());"));
-        assertTrue(s.stream().anyMatch(l -> l.contains("GearScoreItems.averageOf(player, ctx.keys(), weapons), vanillaXp(player),")));
+        assertTrue(s.stream().anyMatch(l -> l.contains("GearScoreItems.averageOf(player, ctx.keys(), weapons, ctx.armor()), vanillaXp(player),")));
         assertFalse(s.stream().anyMatch(l -> l.contains("player.getTotalExperience()")), "the drifting field is never read");
     }
 

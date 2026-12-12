@@ -2374,3 +2374,129 @@ finds none): the tomes' lines are effect sentences (`AccessoryEnchantLines.itemL
 **UNVERIFIED:** Ben's server's `content.follow-jar` setting (L2); what the client draws below the lore (L1); Paper's
 `PlayerInventory.getContents()` (whether it includes the armour and off-hand slots; not read from the jar). **Not read:**
 the bodies of the anvil, grindstone and roll refresh paths beyond their calls to `GearItems.remint` or `refreshLore`.
+
+## N1 TO N4. A PUNCH: WHAT HITTING A MOB DOES TODAY, BY WHAT IS IN THE HAND (READS ONLY, NOTHING BUILT)
+
+Ben, 2026-12-12: *"5. Punching doesn't do damage"*. The seat's brief of 2026-12-12, PART 3: reads only, and a player's
+base attack stays 0. Read at `d78b2cd2` (`bal/a-mage-and-lore`); every line number is at that head. Paths: `P/` is
+`paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` is `core/src/main/java/io/github/butterflysmp/rpg/core/`.
+Each statement is marked **READ** (the code that does it was read), **INFERRED** (follows from code read, not seen
+directly) or **UNVERIFIED**.
+
+**IN PLAIN WORDS, FOR BEN.** A punch deals none of our damage, and that is by design: since the damage system's first
+plan (2026-07-29) only a weapon of ours deals melee damage, and an empty hand was meant to do nothing. What the player
+still gets from a punch is vanilla's show: the mob flashes red, makes its hurt sound and is knocked back. That is why it
+looks like a hit that "doesn't do damage". The same is true of hitting with a tool of ours (a pickaxe, an axe), dirt, a
+stick, or anything else that is not a melee weapon of ours. A staff or a bow of ours does even less: vanilla does not
+count the swing as an attack at all, so there is no flash and no knockback. A vanilla sword turns into ours when it
+reaches the player, so it does deal damage. A vanilla axe does not turn into anything and behaves like a punch. A punch
+also uses up the player's half-second hit window on that mob (see N3).
+
+### N1. What happens today, by what the player holds — READ unless marked
+
+**The shared path, for every melee hit on a mob** (`P/listener/RpgListeners.java` `onPlayerMeleeAttack`, 3492-3538,
+HIGH priority, ignoreCancelled). READ:
+
+- Guards: the damager is a Player (3494); the victim is a LivingEntity (3495) and not a Player (3496); not a summon
+  (`refusedForPlayer`, 3497); the cause is `ENTITY_ATTACK` (3498).
+- A broken weapon of ours: the event is cancelled (3503-3506). Scoped by `weapon_id`, so nothing else is cancelled.
+- Every other hit, a punch included: `event.setDamage(TOKEN_DAMAGE)` (3515; `TOKEN_DAMAGE = 0.01` at 172), and the mob
+  is floored so the token cannot kill it (3516). The swing is consumed (3521) and HIS 10-tick window on this victim is
+  claimed (3523; `P/weapon/MeleeHits.java`). `MeleeFlash.showInsideVanillaWindow` runs (3526).
+- Then `P/weapon/WeaponFire.java` `landVanillaMelee` (414-489). Its first gate: the held weapon id, its definition, and
+  `vanillaMeleeTrigger`; `if (trigger.isEmpty()) return Optional.empty();` (417-420). `vanillaMeleeTrigger` is a
+  trigger whose payload is a basic attack cast as `CastSpec.Melee` (`C/weapon/WeaponDefinition.java` 715-720). Every
+  item below with no such trigger stops at 420, and no damage of ours is dealt.
+- Knockback: `onCombatKnockback` lets the push stand when this attacker's claim landed this tick
+  (`RpgListeners.java` 4376-4388). The claim at 3523 comes before the weapon gate, so a hit that deals nothing still
+  pushes. INFERRED.
+- Damage numbers come only through `applyDamage`, from `C/ability/effect/EffectApplier.java` 229-238, which a hit
+  stopped at `WeaponFire.java:420` never reaches. So no number. INFERRED.
+
+| in hand | vanilla raises the event? | our custom damage | what he sees and hears |
+|---|---|---|---|
+| **(a) empty hand** | yes: a player's base vanilla `attack_damage` is 1.0 (N2), and nothing of ours changes it on the player (the only writers are items, `P/weapon/WeaponItems.java` 141-155) | **0**: token 0.01, then 420 returns | vanilla swing, the mob's red flash and hurt sound, knockback; no number; no sweep (vanilla sweeps only with swords, and the sweep rider cancels a player sweep with no declared fraction, `RpgListeners.java` 3401-3408) |
+| **(b) a staff of ours** (`flint_staff`) | **no**: no `attack_damage` key, so 0.0 (`P/content/WeaponLoader.java` 316); not vanilla-driven melee, so the mint adds -1.0 (`WeaponItems.java` 99-100, 149-154): vanilla's total is 0, and vanilla skips its attack (`WeaponItems.java` 70-72; the preserved measurement on `ironblade` (deleted 2026-11), `P/adapter/BukkitCombatant.java` 221-226) | 0 | the swing only: no flash, no knockback, no number |
+| **(c) a bow of ours** (`bow.yml`, `attack_damage: 14`) | **no**: its only trigger is `draw` (projectile), so no melee trigger and the same -1.0 | 0 (the 14, scaled by gear score, reaches the ATTACK_DAMAGE stat through `P/weapon/WeaponAttackItems.java` 53-55, which only the arrow's `weapon_damage` reads) | as (b) |
+| **(d) a tool of ours** (a pickaxe; an axe is a tool of ours, `content/tools/iron.yml` 55-56, `kind: axe`) | yes: `ToolItems.mint` pins no attribute (`P/weapon/ToolItems.java` 25-37, 60-71), so the tool's vanilla damage is positive. INFERRED | 0: a tool carries `tool_id`, not `weapon_id`, so 420 returns | as (a). Tool wear on the hit: UNVERIFIED |
+| **(e) dirt, a stick** (untagged) | yes, at 1.0 | 0 | as (a). INFERRED |
+| **(f) a vanilla sword** | converted on arrival: a sword's `craft_result` claims its material (`C/weapon/ArrivalClaims.java` 10-25; `iron_sword.yml` 20) and `P/weapon/ArrivalConverter.convert` mints it (28-35) | the converted sword deals ours (`iron_sword`: `attack_damage: 23`) | ours, with a number |
+| **(f) a vanilla axe** | not claimed on arrival: only weapons claim by `craft_result`; a tool claims by a craft or as an upgrade's result (`ArrivalClaims.java` 24-30). INFERRED | 0 | as (a) |
+
+Whether an unconverted vanilla sword can still reach a hand by some route that skips the arrival hook: UNVERIFIED. If
+one does, it is (a): the broken-weapon gate is scoped by `weapon_id` and leaves it alone (3502).
+
+**A vanilla Strength potion** lifts (b) and (c) above 0, so the event fires and they get (a)'s outcome. UNVERIFIED (read
+from vanilla's attribute arithmetic, not from the jar).
+
+### N2. Vanilla's bare-hand attack damage, and what it becomes at this game's scale
+
+- **1.0.** READ, 2026-12-12, with javap on the pinned `run/versions/26.3/paper-26.3.jar`:
+  `net.minecraft.world.entity.player.Player.createAttributes()` does `add(Attributes.ATTACK_DAMAGE, dconst_1)`.
+- **The scale rule the mobs' health uses:** `C/mob/MobScaling.java` 28-29, `VANILLA_FACTOR = 5.0`, *"M1: players are 5x
+  vanilla health, so every vanilla mob is too."* READ. A hostile mob's health is also multiplied by its gear score over
+  100 (`MobScaling.java` 48-50, 71-79). READ by the agent, not re-read.
+- **At that rule:** 1.0 x 5.0 = **5.0**, which is the same share of a scaled mob's health that 1.0 is of a vanilla mob's.
+  A plain multiply, stated, not executed. Whether a punch should then also scale with a mob's or a player's gear score is
+  a design question, not a read.
+
+### N3. If a player's attack with no melee weapon of ours were a number N: what would touch it, as the code stands
+
+Every item below sits past `WeaponFire.java:420`, so today none is reached by a punch at all. The column answers: if a
+punch DID deal N, would this then apply without a change?
+
+| thing | would it apply? | the guard |
+|---|---|---|
+| level bonus | NO | `C/combat/Caster.java` 113-115 returns it only when `weaponHit` is set, and `withWeaponHit` is set only from a held weapon's melee trigger (`C/ability/CastExecutor.java` 636). READ |
+| a class damage bonus (a ring's "+N <Class> Damage") | NO | `C/weapon/ClassDamageModifiers.java` 53 returns nothing when the held class is null, and `P/.../ClassDamageModifierItems.java` 91-96 passes null with nothing of ours held. READ |
+| an accessory's flat or percent damage | NO SUCH SOURCE | the attack stat is fed only by `WeaponAttackItems` (`P/health/PlayerHealthSystem.java` 422-423); `C/accessory/AccessoryStat.java` 20-23 excludes attack damage from accessories BY DESIGN: *"A flat accessory bonus would make an unarmed punch deal damage."* READ |
+| a crit | NO | the crit chance stat exists without a weapon (`PlayerHealthSystem.java` 452-458), but the crit is applied only in `EffectApplier`'s arms (225-228). Vanilla's own x1.5 lands on the 0.01 token (`RpgListeners.java` 3531-3533). READ / INFERRED |
+| Strength and the jump attack | NO | `JumpAttack.decide` is past 420 (`WeaponFire.java` 423-437); our Strength is earned only while holding a `class: melee` weapon (`P/weapon/StrengthStamps.java` 47-50); a vanilla Strength potion only raises vanilla's number, which the token replaces (3515). READ / INFERRED |
+| the per-attacker melee window | **YES, already today** | the claim at `RpgListeners.java` 3523 is before the weapon gate, so a punch spends his 10-tick window on that mob: a sword drawn and swung inside it is refused. READ / INFERRED |
+| a damage enchant | NO | `P/weapon/DamageEnchantItems.java` 73-78 returns an empty map with no weapon of ours held. READ |
+| gear score | NO | applied only in `WeaponAttackItems.desiredAttackModifiers`, behind the held-weapon filter (45-55). READ |
+| the PvP path | NOT OURS | our rider returns for a player victim (3496) and `P/health/VanillaDamagePolicy.java` 146 passes `ENTITY_ATTACK` through, so vanilla's 1.0 lands on vanilla health (`P/party/AllyGuard.java` 11-13; allies refused there). READ. Whether our custom health then moves: UNVERIFIED |
+| a summon rider's left click (the Bone Whistle wolf) | the bite only with the whistle held | the bite is the `direct_summon` path with the whistle in hand (`P/summon/SummonRides.java` 180-205; `P/summon/SummonService.java` 132). Nothing cancels the vanilla attack while he rides (the only `PrePlayerAttackEntityEvent` handlers are `RpgListeners.java` 1343, 3312, 3317), so a bare-handed rider's swing is (a). READ / INFERRED |
+
+**Guards that exist ONLY because unarmed is 0 today** (READ):
+
+- `C/combat/stat/CombatantStats.java` 43-46, `register`: *"Players base attack at 0 -- weapon-only melee ... so an
+  unarmed player deals nothing."*
+- `C/weapon/ClassDamageModifiers.java` 53, the null-held-class return.
+- `C/ability/effect/EffectApplier.java` 219-229, the `amount > 0` gate in the basic-attack arm.
+- `C/accessory/AccessoryStat.java` 20-23, the attack-damage exclusion.
+- `P/hud/StatsSheetProjection.java` 112-118, the `holdingWeapon` gate on the stats sheet's level damage.
+- `P/weapon/DamageEnchantItems.java` 78, the empty-hand return.
+
+Not unarmed-only: `WeaponFire.java:420` also stops staves, bows and tools, and the sweep rider's fail-closed
+(`RpgListeners.java` 3406) covers every item with no declared fraction.
+
+### N4. Where "weapon-only melee, unarmed deals nothing" is recorded as a ruling — READ
+
+- **The decision record:** `docs/HANDOFF-damage-system.md` 114: *"Weapon-only melee decided (unarmed does nothing;
+  kits always grant weapons; reversible later if weaponless states matter)."* It names no ruler. Line 209 of the same
+  file credits the instinct to the user: *"The user's own instincts are often right and worth backing (weapon-only
+  melee, ..."*. The text landed in `785ff079` ("docs: import HANDOFF + PLAN planning docs"), dated 2026-07-29, at
+  line 114 of the root `HANDOFF-damage-system.md`; moved to `docs/` by `cd790dcc` (2026-11-06).
+- **Restated, none naming Ben or the seat as the ruler:** `docs/plans/PLAN-attack-damage-stat.md` 41, 64 (*"Weapon-only
+  melee holds: base 0 means unarmed deals nothing"*); `docs/plans/PLAN-accessories.md` 381;
+  `docs/plans/PLAN-level-bonuses.md` 95, 314; `docs/NEXT.md` 7243-7245 (*"Unarmed still deals nothing, and now
+  STRUCTURALLY"*); code comments at `CombatantStats.java` 44, `C/combat/stat/HealthState.java` 279, `EffectApplier.java`
+  219-222, `ClassDamageModifiers.java` 43-46, `P/weapon/WeaponAttackItems.java` 24-25, `AccessoryStat.java` 20.
+- **Not in** `CLAUDE.md` or `.claude/rules/`: no hit there for unarmed, bare hand or fist.
+- **So whose ruling it was is UNVERIFIED beyond "the user" of 2026-07-29**, which on this repo is Ben's seat at the
+  time; the record does not say Ben in words.
+- An open question beside it: `docs/accounts/rideable-summons-reads.md` 776-785 (G3) offered options for a left click
+  from the saddle, one of them cancelling the rider's own attack; the build took the whistle-only bite, so a fist from
+  the saddle is not cancelled.
+
+### N1 TO N4: HOW THIS WAS READ, AND WHAT WAS NOT
+
+**Instrument:** a read-only agent traced N1 to N4 at `d78b2cd2`; CC re-read these lines itself before recording them:
+`RpgListeners.java` 172 and 3492-3527, `WeaponFire.java` 414-421, `HANDOFF-damage-system.md` 112-115 and 209 with
+`785ff079`'s copy, `CombatantStats.java` 41-47, `MobScaling.java` 26-30, `AccessoryStat.java` 18-24, and the jar's
+`Player.createAttributes`. Every other line number above is the agent's reading, not re-read.
+
+**UNVERIFIED:** a tool's wear on a punch-style hit; any route by which an unconverted vanilla sword reaches a hand; a
+vanilla Strength potion's effect on (b) and (c); whether our custom health moves on a PvP punch. **Not read:** the
+client (what the player hears is inferred from vanilla raising or not raising the event).

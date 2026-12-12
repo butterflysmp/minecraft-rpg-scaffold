@@ -473,7 +473,7 @@ public final class NexusMenu extends Menu {
                         // learn to. Present rather than empty because the viewer is online and their
                         // inventory is readable by construction at this point; empty is reserved for a
                         // read that could not happen, which on this path cannot arise.
-                        OptionalInt.of(GearScoreItems.averageOf(viewer, adapters.keys(), adapters.weapons())),
+                        OptionalInt.of(GearScoreItems.averageOf(viewer, adapters.keys(), adapters.weapons(), adapters.armor())),
                         // The accessories' block, then the current cell's fragments (slice 4).
                         io.github.butterflysmp.rpg.paper.hud.FragmentSheet.appendedTo(
                                 AccessorySheet.lines(viewer.getUniqueId(), adapters.accessories(),

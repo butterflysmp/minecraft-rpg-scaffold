@@ -1,6 +1,8 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
-import io.github.butterflysmp.rpg.core.weapon.GearClass;
+import io.github.butterflysmp.rpg.core.weapon.ArmorDefinition;
+import io.github.butterflysmp.rpg.core.weapon.ArmorRegistry;
+import io.github.butterflysmp.rpg.core.weapon.ArmorSlot;
 import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
 import io.github.butterflysmp.rpg.core.weapon.GearScore;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
@@ -9,8 +11,6 @@ import io.github.butterflysmp.rpg.core.weapon.GearScoreBand;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -18,11 +18,13 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Reading and writing an item's gear score, and gathering a player's six slots. The Bukkit half only.
+ * Reading and writing an item's gear score, and gathering what a player wears and carries for the
+ * five seats (Ben, 2026-12-12; six slots until then). The Bukkit half only.
  *
  * <p>Same split as {@link EnchantItems} and {@link EnchantRollItems}: <b>every DECISION lives in
  * {@code core/weapon/GearScore}</b> where a unit test reaches it at the two-second loop, and this
@@ -31,11 +33,13 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * <h2>*** PAPER GATHERS, CORE COMPUTES. THERE IS NO {@code max()} IN THIS FILE. ***</h2>
  *
- * The average reads a {@code PlayerInventory}, which {@code core} cannot see -- the same split
- * {@code CombatantSnapshot} and {@code VaultCodec} make. So this class builds two arrays of PLAIN
- * NUMBERS and hands them to {@link GearScore#sixSlots}; <b>which two hands count, and what the six
- * average to, are decided in core.</b> A {@code max()} appearing here would move a ruling out of the
- * only place it can be reddened.
+ * The number reads a {@code PlayerInventory}, which {@code core} cannot see -- the same split
+ * {@code CombatantSnapshot} and {@code VaultCodec} make. So this class builds ONE list of PLAIN
+ * VALUES (a tag, a definition's slot, a declaration and a stamp per item) and hands it to
+ * {@link GearScore#bestFive}; <b>which items count, for which seat, and what the five come to, are
+ * decided in core.</b> A {@code max()} appearing here would move a ruling out of the only place it can
+ * be reddened. (Until 2026-12-12 it built two arrays, four armour slots and a hand pool, for
+ * {@code GearScore.sixSlots}.)
  *
  * <h2>THE STAMP FIRES AT ACQUISITION, NEVER IN MINT</h2>
  *
@@ -62,25 +66,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class GearScoreItems {
 
     private GearScoreItems() {}
-
-    /**
-     * The nine hotbar slots. Named rather than derived from {@code getContents().length}, which is 41
-     * -- the whole inventory, armour and offhand included -- and would put every stored spare weapon
-     * into the hand pool.
-     */
-    static final int HOTBAR_SLOTS = 9;
-
-    /**
-     * The four armour slots, in the order they reach {@link GearScore#sixSlots}.
-     *
-     * <p>The SAME four, in the same order, as {@code DefenseModifierItems.ARMOR_SLOTS}, and named here
-     * for the reason that class gives: {@code EquipmentSlot.values()} also yields {@code HAND},
-     * {@code OFF_HAND}, {@code BODY} and {@code SADDLE}, and a walk over it would read a horse's
-     * barding into a player's gear score the next time the enum grows.
-     */
-    static final EquipmentSlot[] ARMOR_SLOTS = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
-    };
 
     // ---------------------------------------------------------------- the PDC
 
@@ -170,7 +155,7 @@ public final class GearScoreItems {
         if (!GearScore.carriesScore(GearItems.gearClassOf(definition), declaredUnscored(definition))) return;
         if (read(item, adapters.keys()).isPresent()) return;
 
-        int rolled = GearScore.roll(averageOf(player, adapters.keys(), adapters.weapons()),
+        int rolled = GearScore.roll(averageOf(player, adapters.keys(), adapters.weapons(), adapters.armor()),
                 GearScoreBand.SPREAD, GearScoreBand.SKEW,
                 ThreadLocalRandom.current().nextDouble());
         // *** WRITE AND RE-RENDER IN ONE editMeta. THE PAIRING IS THE POINT. ***
@@ -194,108 +179,92 @@ public final class GearScoreItems {
         });
     }
 
-    // ---------------------------------------------------------------- the average
+    // ---------------------------------------------------------------- the five seats
 
     /**
-     * A player's average gear score: four armour slots plus their two best hands, over six.
+     * A player's gear score: the best of what they wear or carry in five seats, over five (Ben,
+     * 2026-12-12). THE ONE FUNCTION every user reads -- the roll band at acquisition, the sidebar, the
+     * Nexus sheet and {@code /rpg gearscore}.
      *
-     * <p>Two walks, both read-only, then one call into core. The arrays are plain {@code int[]} for
-     * the reason the class javadoc gives -- this is the seam, and it is a list of numbers.
+     * <p>Returns {@code 0} for a player with nothing of ours, which is the honest answer and not an
+     * error: an empty seat counts zero, always. A new player holding one baseline sword reads <b>20</b>
+     * -- below the minimum any item can roll, so their first drops sit at 100 until their seats fill.
      *
-     * <p>Returns {@code 0} for a player with no equipment at all, which is the honest answer and not
-     * an error: {@link GearScore#averageOf} counts an empty slot as zero, always, and a naked player
-     * genuinely averages nothing. A new player holding one baseline sword averages <b>16</b> -- below
-     * the minimum any item can roll, so their first drops sit at 100 until their slots fill. Ben has
-     * seen that and accepted it as the pressure to gear every slot.
+     * <p>(Until 2026-12-12: four armour slots plus the two best hands, over six, and one sword read 16.)
      */
-    public static int averageOf(Player player, Keys keys, WeaponRegistry weapons) {
-        return GearScore.averageOf(GearScore.sixSlots(armorScores(player, keys, weapons),
-                handScores(player, keys, weapons)));
+    public static int averageOf(Player player, Keys keys, WeaponRegistry weapons, ArmorRegistry armor) {
+        return GearScore.averageOf(seatsOf(player, keys, weapons, armor));
+    }
+
+    /** The five seats, in {@link GearScore.Seat} order: what {@link #averageOf} divides, for the dev readout. */
+    public static int[] seatsOf(Player player, Keys keys, WeaponRegistry weapons, ArmorRegistry armor) {
+        return GearScore.bestFive(carried(player, keys, weapons, armor));
     }
 
     /**
-     * The four armour slots' scores, in {@link #ARMOR_SLOTS} order, {@link GearScore#EMPTY} for a slot
-     * holding nothing scoreable.
+     * *** EVERYTHING THE PLAYER WEARS OR CARRIES, AS THE SERVER HOLDS IT. THE VAULT IS NOT HERE. ***
      *
-     * <p>A slot holding plain vanilla armour reads {@link GearScore#EMPTY} rather than
-     * {@link GearScore#ABSENT}, and the distinction is the one worth being careful about:
-     * <b>{@code ABSENT} is what OUR gear reads when it predates the stamp; {@code EMPTY} is what a
-     * slot reads when it holds nothing of ours.</b> A vanilla chestplate still contributes its full
-     * Defense through {@code DefenseModifierItems} -- it is not inert -- but it has never been on this
-     * ladder, and reading it as a baseline item would put every player who ever equipped vanilla
-     * diamond at an average of 100 before acquiring a single scored piece.
+     * <p>The seat's G4, 2026-12-12: the four armour slots, the offhand, the hotbar and the 27 storage
+     * slots. {@code getStorageContents()} is the 36 of the hotbar and storage, {@code getArmorContents()}
+     * the four worn pieces, and the offhand is read on its own. NOT read, and none of them is in a
+     * {@code PlayerInventory}: the vault (Ben: "The vault is not included"), the ender chest, the item
+     * on the cursor, the crafting grid. Nothing inside a container item is opened.
+     *
+     * <p>Each item goes into ONE list with no record of where it sat: an armour piece's seat is its own
+     * definition's slot ({@link #candidate}), so where it sits is not an input. Which of them counts is
+     * {@link GearScore#bestFive}'s, in core.
+     *
+     * <p>(Until 2026-12-12 there were two walks: the four armour slots read in place, and the hotbar
+     * and offhand as a hand pool. A carried armour piece, or a weapon in storage, counted nothing.)
      */
-    static int[] armorScores(Player player, Keys keys, WeaponRegistry weapons) {
-        int[] scores = new int[GearScore.ARMOR_SLOTS];
-        EntityEquipment equipment = player.getEquipment();
-        if (equipment == null) return scores;
-        for (int i = 0; i < ARMOR_SLOTS.length; i++) {
-            scores[i] = candidateScore(equipment.getItem(ARMOR_SLOTS[i]), keys, weapons)
-                    .orElse(GearScore.EMPTY);
-        }
-        return scores;
-    }
-
-    /**
-     * Every scoreable item in the HOTBAR AND THE OFFHAND, as one pool.
-     *
-     * <p><b>ONE POOL, NOT A HOTBAR PLUS AN OFFHAND SLOT.</b> Ben's ruling: the two highest-scored
-     * items across hotbar and offhand TAKEN TOGETHER, the offhand in that pool rather than a slot of
-     * its own. So a player with their two best weapons in the hotbar and a shield in the offhand
-     * counts the two weapons, and the shield does not get a guaranteed seat.
-     *
-     * <p>Unscoreable occupants -- a tool, a stack of dirt, a vanilla sword -- are simply not
-     * candidates, so they cannot displace a real weapon from the top two. That is the pickaxe ruling
-     * enforced at the gather; {@link GearScore#carriesScore} enforces it at the stamp, and the two
-     * together are why a pickaxe can neither carry a score nor be read as having one.
-     *
-     * <p>Length is whatever the inventory holds, including zero. {@link GearScore#topTwo} pads, so a
-     * player holding one weapon still averages over six slots rather than five.
-     */
-    static int[] handScores(Player player, Keys keys, WeaponRegistry weapons) {
+    static List<GearScore.Carried> carried(Player player, Keys keys, WeaponRegistry weapons, ArmorRegistry armor) {
         PlayerInventory inventory = player.getInventory();
-        List<Integer> pool = new ArrayList<>();
-        for (int slot = 0; slot < HOTBAR_SLOTS; slot++) {
-            candidateScore(inventory.getItem(slot), keys, weapons).ifPresent(pool::add);
-        }
-        candidateScore(inventory.getItemInOffHand(), keys, weapons).ifPresent(pool::add);
-
-        int[] scores = new int[pool.size()];
-        for (int i = 0; i < scores.length; i++) scores[i] = pool.get(i);
-        return scores;
+        List<GearScore.Carried> carried = new ArrayList<>();
+        for (ItemStack item : inventory.getStorageContents()) candidate(item, keys, weapons, armor).ifPresent(carried::add);
+        for (ItemStack item : inventory.getArmorContents()) candidate(item, keys, weapons, armor).ifPresent(carried::add);
+        candidate(inventory.getItemInOffHand(), keys, weapons, armor).ifPresent(carried::add);
+        return carried;
     }
 
     /**
-     * This item's score as a CANDIDATE for the average, or empty if it is not on the ladder at all.
+     * This item as plain values, or empty when it carries none of our gear tags.
      *
-     * <h2>*** THE THREE TAGS READ HERE ARE THE SCOREABLE KINDS. {@code toolId} IS NOT ONE. ***</h2>
+     * <h2>*** EVERY TAGGED ITEM IS PASSED, A TOOL, AN ACCESSORY AND A SHIELD INCLUDED. CORE REFUSES. ***</h2>
      *
-     * A weapon, a shield or a piece of armour of ours is a candidate; <b>a TOOL is not, and neither is
-     * anything untagged.</b> Ben's ruling -- a pickaxe must never become one of the top two and raise
-     * a drop level without contributing anything to a fight -- and {@code toolId}'s absence from this
-     * method is the whole of its enforcement on the read side.
+     * <p>Until 2026-12-12 this method was {@code candidateScore}, and it refused a tool and an accessory
+     * itself, by an allowlist of three tags. The refusals now live in {@link GearScore#seatOf}, where a
+     * unit row reddens each of them; this reads which tag the item carries and nothing else decides.
      *
-     * <p><b>Adding {@code keys.toolId} here would admit every pickaxe in the game, silently.</b> No
-     * unit test can see it (this needs a live {@code Player}), so it is asserted as a source scan by
-     * {@code GearScoreWiringSignatureTest} and watched by a gate row.
+     * <p>THE ARMOUR SLOT IS THE DEFINITION'S. A piece whose definition cannot be found has none and
+     * fills no seat (CC'S CALL 2026-12-12; the alternative seats it by its material). A weapon whose
+     * definition cannot be found still counts: the tag says it is a weapon, and only an explicit
+     * declaration removes one ({@link #declaredUnscored(ItemStack, Keys, WeaponRegistry)}).
      *
-     * <p>A tagged item with no stamp reads {@link GearScore#ABSENT} -- it is our gear, minted before
-     * this slice, sitting at the bottom of the ladder. An untagged item reads empty, which the armour
-     * walk turns into {@link GearScore#EMPTY} and the hand walk drops entirely. Those two readings are
-     * 100 and 0 and must never be confused; {@link #armorScores} records why.
+     * <p>A tagged item with no stamp passes an empty stamp, which core reads as
+     * {@link GearScore#ABSENT}. An untagged item -- vanilla armour, dirt -- is not passed at all.
      */
-    static OptionalInt candidateScore(ItemStack item, Keys keys, WeaponRegistry weapons) {
-        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return OptionalInt.empty();
-        // Ruling A4, EXPLICIT: an accessory is ours and is not a candidate. The allowlist below would
-        // leave it out anyway, as it leaves out a tool -- this line makes that a decision here rather
-        // than an absence (GearScoreWiringSignatureTest pins that it refuses).
-        if (GearItems.idOf(item, keys.accessoryId).isPresent()) return OptionalInt.empty();
-        boolean scoreable = GearItems.idOf(item, keys.weaponId).isPresent()
-                || GearItems.idOf(item, keys.shieldId).isPresent()
-                || GearItems.idOf(item, keys.armorId).isPresent();
-        if (!scoreable) return OptionalInt.empty();
-        if (declaredUnscored(item, keys, weapons)) return OptionalInt.empty();
-        return OptionalInt.of(GearScore.orAbsent(read(item, keys)));
+    static Optional<GearScore.Carried> candidate(ItemStack item, Keys keys, WeaponRegistry weapons, ArmorRegistry armor) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return Optional.empty();
+        GearScore.Kind kind = kindOf(item, keys);
+        if (kind == null) return Optional.empty();
+        ArmorSlot slot = kind == GearScore.Kind.ARMOR ? armorSlotOf(item, keys, armor) : null;
+        return Optional.of(new GearScore.Carried(kind, slot, declaredUnscored(item, keys, weapons), read(item, keys)));
+    }
+
+    /** The gear tag this item carries, or {@code null} for none. One tag per item: the mints write one. */
+    private static GearScore.Kind kindOf(ItemStack item, Keys keys) {
+        if (GearItems.idOf(item, keys.weaponId).isPresent()) return GearScore.Kind.WEAPON;
+        if (GearItems.idOf(item, keys.armorId).isPresent()) return GearScore.Kind.ARMOR;
+        if (GearItems.idOf(item, keys.shieldId).isPresent()) return GearScore.Kind.SHIELD;
+        if (GearItems.idOf(item, keys.toolId).isPresent()) return GearScore.Kind.TOOL;
+        if (GearItems.idOf(item, keys.accessoryId).isPresent()) return GearScore.Kind.ACCESSORY;
+        return null;
+    }
+
+    /** The slot this piece's OWN DEFINITION names, or {@code null} when the definition is missing. */
+    private static ArmorSlot armorSlotOf(ItemStack item, Keys keys, ArmorRegistry armor) {
+        if (armor == null) return null;
+        return GearItems.idOf(item, keys.armorId).flatMap(armor::find).map(ArmorDefinition::slot).orElse(null);
     }
 
     /**
@@ -330,15 +299,16 @@ public final class GearScoreItems {
      * answer costs a score that should not be there and is visible on a tooltip; an over-exclusive
      * one costs a band nobody can see.
      *
-     * <p><b>Only WEAPONS can declare it.</b> Armour and shields have no such flag -- shields score by
-     * Ben's explicit ruling, and tools are refused a rung up by {@link GearScore#carriesScore}'s
+     * <p><b>Only WEAPONS can declare it.</b> Armour and shields have no such flag -- a shield's ITEM still
+     * carries a score by Ben's explicit ruling (it left the player's number on 2026-12-12), and tools are refused a rung up by {@link GearScore#carriesScore}'s
      * kind-level half. So a shield or an armour id resolves to {@code false} here by never matching
      * the weapon lookup at all, which is correct rather than incidental.
      *
-     * <p><b>Declared BELOW {@code candidateScore} on purpose, and brace-free above.</b>
+     * <p><b>Declared BELOW {@code candidate} on purpose, and brace-free above.</b>
      * {@code GearScoreWiringSignatureTest} extracts that method's body by scanning to the first line
-     * that trims to {@code "}"}; a braced block inside it would truncate the window and make the
-     * {@code toolId} ban pass VACUOUSLY. The guard clause is the shape the three lines above it
+     * that trims to {@code "}"}; a braced block inside it would truncate the window and make its
+     * scan pass VACUOUSLY. (Until 2026-12-12 the method was {@code candidateScore} and the scan was the
+     * {@code toolId} ban.) The guard clause is the shape the three lines above it
      * already use -- this is the surrounding idiom, not a concession to the scanner -- but the
      * HELPER's placement is, and it is recorded here so the next reader knows the constraint exists.
      */
@@ -361,8 +331,8 @@ public final class GearScoreItems {
      * holds one of our weapons before it asks. <b>A weapon whose stamp is missing must scale by 1, not
      * by 0</b>, which is what {@link GearScore#ABSENT} delivers.
      *
-     * <p>Not {@link #candidateScore}: that method answers "does this belong in the average", and a
-     * tool in the main hand is correctly refused there and would be wrongly refused here -- a tool
+     * <p>Not the seats ({@link #candidate}, {@code GearScore.seatOf}): they answer "does this belong in the
+     * number", and a tool in the main hand is correctly refused there and would be wrongly refused here -- a tool
      * deals no {@code attack_damage} anyway, so there is nothing for its refusal to protect.
      */
     public static int heldScore(Player player, Keys keys, WeaponRegistry weapons) {

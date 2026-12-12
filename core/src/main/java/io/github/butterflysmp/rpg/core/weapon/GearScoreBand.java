@@ -23,7 +23,12 @@ package io.github.butterflysmp.rpg.core.weapon;
  * the wearer's current average -- and the question of whether it should was put to Ben rather than
  * answered by whoever picked the spread. It skews.
  *
- * <h2>*** HOW LONG THE CLIMB TAKES -- SIMULATED, NOT DERIVED ***</h2>
+ * <h2>*** HOW LONG THE CLIMB TAKES -- SIMULATED, NOT DERIVED. STALE SINCE 2026-12-12. ***</h2>
+ *
+ * <p><b>STALE, 2026-12-12, by this paragraph's own invalidator below:</b> the player's number moved
+ * from four armour slots plus two hands over SIX to the best five seats over FIVE (Ben's rework), so
+ * the walk's denominator changed. The figures that follow measured the six-slot rule and are kept
+ * unadjusted as that record. The simulation is not in this repository, so the re-run is OWED.
  *
  * <b>MEDIAN 182 SCORED DROPS</b> from the floor to the {@link GearScore#SOFT_CAP}, over <b>400
  * simulated players</b>. Min <b>150</b>, max <b>216</b>.

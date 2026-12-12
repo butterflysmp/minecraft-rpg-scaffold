@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -174,43 +175,72 @@ class GearScoreWiringSignatureTest {
         }
     }
 
-    // --- the pickaxe ruling -------------------------------------------------------------------
+    // --- the walk: what the five seats read (Ben, 2026-12-12) -----------------------------------
+    //
+    // Until 2026-12-12 this section was one row, theAverageReadsTheThreeScoreableTagsAndNotToolId:
+    // candidateScore read weaponId, shieldId and armorId and NOT toolId, and refused accessoryId on its
+    // own line. Those refusals now live in core (GearScore.seatOf), where GearScoreTest's
+    // aShieldAToolAnAccessoryAndAnUnscoredWeaponEachAddNothing reddens each one. What only a scan can
+    // hold is what the walk READS, because it needs a live PlayerInventory.
+
+    /** The body of the first method whose declaration line holds {@code declaration}, to its closing brace. */
+    private static String body(List<String> lines, String declaration) {
+        int start = indexOf(lines, declaration);
+        assertTrue(start > 0, "the method must exist: " + declaration);
+        int end = start;
+        while (end < lines.size() && !lines.get(end).trim().equals("}")) end++;
+        return String.join("\n", lines.subList(start, Math.min(end + 1, lines.size())));
+    }
 
     /**
-     * *** A TOOL IS NOT A CANDIDATE FOR THE AVERAGE. ADDING {@code toolId} ADMITS EVERY PICKAXE. ***
+     * *** THE WALK READS EVERYTHING HE WEARS OR CARRIES, AND NOT THE HOTBAR ALONE. ***
      *
-     * <p>Ben's ruling: a pickaxe must never become one of the top two and raise a drop level without
-     * contributing anything to a fight. {@code GearScore.carriesScore} enforces it at the STAMP, where a
-     * core row reddens it; this scan is the only mechanical guard on the READ side, because
-     * {@code candidateScore} needs a live {@code ItemStack}.
+     * <p>The seat's G4: the four armour slots, the offhand, the hotbar and the 27 storage slots. A walk
+     * left at hotbar and offhand (the old hand pool) would leave a carried helmet and a sword in
+     * storage out of the number, and no executed row can see it: this scan is the only mechanical
+     * guard, and the boot is the only witness.
      */
     @Test
-    void theAverageReadsTheThreeScoreableTagsAndNotToolId() throws IOException {
+    void theWalkReadsTheWholeInventoryNotTheHotbarAlone() throws IOException {
+        String walk = body(read(SCORE_ITEMS, 150), "static List<GearScore.Carried> carried(");
+        assertTrue(walk.contains("inventory.getStorageContents()"), "the hotbar AND the 27 storage slots");
+        assertTrue(walk.contains("inventory.getArmorContents()"), "the four worn pieces");
+        assertTrue(walk.contains("inventory.getItemInOffHand()"), "the offhand");
+        assertFalse(walk.contains("getItem(slot)"), "no per-slot hotbar loop: the walk is the whole inventory");
+        assertFalse(walk.contains("getEnderChest"), "the ender chest is not his inventory");
+        // Mutation: replace the getStorageContents() loop with `for (int slot = 0; slot < 9; slot++)
+        // candidate(inventory.getItem(slot), ...)` -> reddens.
+    }
+
+    /**
+     * *** AN ARMOUR PIECE'S SEAT IS ITS OWN DEFINITION'S SLOT, NEVER WHERE IT SITS. ***
+     *
+     * <p>Core has no position at all, so the only way to take the kind from the place is for the walk
+     * to learn positions. This holds that the slot comes from the armour registry's definition, and
+     * that the file names no {@code EquipmentSlot} to read a place from.
+     */
+    @Test
+    void theArmourSlotIsTheDefinitionsNotThePlaceItSits() throws IOException {
         List<String> lines = read(SCORE_ITEMS, 150);
+        assertTrue(body(lines, "private static ArmorSlot armorSlotOf(").contains("armor::find).map(ArmorDefinition::slot)"),
+                "the slot is read off the piece's own definition");
+        assertEquals(-1, indexOf(lines, "EquipmentSlot"), "no worn-slot reads in the gear score walk");
+        // Mutation: armorSlotOf returns the slot the piece is worn in -> reddens (it must name EquipmentSlot).
+    }
 
-        int declaration = indexOf(lines, "static OptionalInt candidateScore(");
-        assertTrue(declaration > 0, "the candidate read must exist");
-
-        int end = declaration;
-        while (end < lines.size() && !lines.get(end).trim().equals("}")) end++;
-
-        String body = String.join("\n", lines.subList(declaration, Math.min(end + 1, lines.size())));
-        assertTrue(body.contains("keys.weaponId"), "a weapon is a candidate");
-        assertTrue(body.contains("keys.shieldId"), "a shield is a candidate");
-        assertTrue(body.contains("keys.armorId"), "a piece of armour is a candidate");
-        assertTrue(!body.contains("keys.toolId"),
-                "A TOOL IS NOT. Reading toolId here puts every pickaxe in the hand pool, where it can"
-                        + " displace a real weapon from the top two and raise the level of every drop"
-                        + " the player takes. Found in the body of candidateScore.");
-
-        // Ruling A4: an accessory is read here only to be REFUSED -- the line naming its key must
-        // return empty on the same line. A read that fed the allowlist instead would admit it.
-        String accessoryLine = lines.subList(declaration, Math.min(end + 1, lines.size())).stream()
-                .filter(l -> l.contains("keys.accessoryId")).findFirst()
-                .orElseThrow(() -> new AssertionError("candidateScore must refuse an accessory explicitly"));
-        assertTrue(accessoryLine.contains("return OptionalInt.empty()"),
-                "the accessoryId read must be a refusal: " + accessoryLine.trim());
-        // Mutation: delete the accessory arm, or move keys.accessoryId into the allowlist -> reddens.
+    /**
+     * Every gear tag reaches core, so core decides: a tool, an accessory and a shield are passed, and
+     * refused by {@code GearScore.seatOf}. And the walk makes no selection of its own.
+     */
+    @Test
+    void theWalkPassesEveryTagAndSelectsNothing() throws IOException {
+        List<String> lines = read(SCORE_ITEMS, 150);
+        String kind = body(lines, "private static GearScore.Kind kindOf(");
+        for (String key : List.of("keys.weaponId", "keys.armorId", "keys.shieldId", "keys.toolId", "keys.accessoryId")) {
+            assertTrue(kind.contains(key), "kindOf reads " + key);
+        }
+        assertEquals(-1, indexOf(lines, "Math.max("), "PAPER GATHERS, CORE COMPUTES: no max() in GearScoreItems");
+        assertEquals(-1, indexOf(lines, ".max("), "nor a stream max");
     }
 
     // --- the once-per-item rule ---------------------------------------------------------------
