@@ -572,3 +572,5 @@ In chat: `<BaronVonYeetus> yes` (02:28:29).
 
 **Status, appended 2026-12-10: RUN 2026-12-10 on ffd9cb72. ALL FIVE ROWS VOID (the first probe). Re-run in a new gate
 file, to be briefed by the seat.**
+
+Status, appended 2026-12-10: its five void rows were re-run as RW1R2, RW2R2, RW4R2, RW5R2 and RW7R2 of GATE-wolf-enchants on b72733cc, and passed there.

@@ -375,3 +375,5 @@ Each is the seat's or CC's, dated 2026-12-08, never Ben's:
 
 **Status, appended 2026-12-10: NOT RUN. The boot was withdrawn by the seat (its prelude's clause voided
 GATE-rideable-wolf-R's rows). Its rows are carried, with a corrected prelude, by GATE-wolf-enchants.**
+
+Status, appended 2026-12-10: its rows SE1 to SE5 ran in GATE-wolf-enchants on b72733cc, and passed there.
