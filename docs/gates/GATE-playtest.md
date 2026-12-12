@@ -578,3 +578,71 @@ thread/INFO]:` field removed, nothing else):
 
 **Status (appended 2026-12-11): BOOTED. PART A and PART B READ, above. R1f's second line and R0k's bracket order are
 for the seat; the seat rules every clause.**
+
+## NOTES AFTER THE MERGE OF #523 TO #528 — 2026-12-11. APPENDED; NOTHING ABOVE IS EDITED
+
+### PART 0: THE TWO SOURCES (read and executed in the merging context, scratchpad only)
+
+- **S-A (R1f's second line):** executed against both brigadier copies the pinned 26.3 server runs (`paper-26.3.jar`'s own, and `brigadier-1.3.11.jar`): `new CommandSyntaxException(type, msg, "rpg selftest", 12).getContext()` printed `...g selftest<--[HERE]`.
+  Source: `CommandSyntaxException.getContext()` (offsets 35-74), bounded by `CONTEXT_AMOUNT = 10`; the console line itself is built by `Commands.finishParsing` (offsets 90-210: `bipush 10`, `CommonComponents.ELLIPSIS` = `"..."`, `command.context.here` = `<--[HERE]`). SOURCED.
+- **S-B (AS1c's path):** javap on `run/versions/26.3/paper-26.3.jar`: `LevelResource.PLAYER_DATA_DIR = "players/data"` (static init, offsets 28-33).
+  Source: `PlayerDataStorage(LevelStorageAccess, DataFixer)` sets `playerDir` from it (offsets 11-22), and `PlayerDataStorage.save(Player)` writes `<uuid>.dat` there (offsets 37-122). SOURCED.
+
+### THE SEAT'S RULING ON THE BOOTS OF 4655422b (verbatim, 2026-12-11)
+
+PART 1. THE SEAT'S RULING ON THE BOOTS OF 4655422b (it holds only if PART 0 is sourced)
+1. The readings commit 037e3ae2 is accepted: the seat read it from origin (GATE-playtest.md only, 237 lines added,
+   0 removed, 0 carriage returns, a fast-forward of 4655422b). CI on it is green by your report.
+2. PART A: R1a to R1e, R1g, R1h and R2a to R2h read SAME.
+   R1f: its first and third lines are SAME: the bound text is there, and "System chat:" is the logger's prefix,
+   outside the quoted text. Its second line is a WRONG PREDICTION WHERE THE GAME WAS RIGHT, closed by S-A.
+3. PART B: R0a to R0j read SAME. R0k is SAME: the gate states it by count, the counts are as predicted, and the same
+   order of the brackets was read on dbc4276a and on b72733cc.
+   AS1a and AS1b are SAME, inside note NA. AS1c's time is SAME; its PATH is a WRONG PREDICTION WHERE THE GAME WAS
+   RIGHT, closed by S-B. Your call to read the only file for his uuid is accepted.
+   MW1a, MW1b and MW1c are SAME.
+4. "R0 PASSED" was sent after R0k's read (20:47:27) and before his join (20:50:34), by your report; its own clock
+   time was not recorded. Accepted. OWED: record it at every boot.
+5. Your other CC'S CALLs are accepted. GATE-playtest: PASSED.
+
+Status, appended 2026-12-11: RUN on 4655422b. PASSED.
+
+### THE MERGE RECORD
+
+Every PR squashed bottom first, on the seat's merge approval and its amendment (2026-12-11) and Ben's "good to merge". Before each squash its two checks (push, pull_request) read COMPLETED SUCCESS on the head squashed, attempt 1; no re-run. Every rebase: range-diff all "=", the tree EQUAL to the original head's, the lease pinned to the original head. Every squash's tree EQUAL to its head's, and check-absorbed ABSORBED with its control PASS, posted in the PR.
+
+| PR | head squashed | rebased from | range-diff | tree | squash |
+|---|---|---|---|---|---|
+| #523 | dc105490 | (on master) | none | c8864a34 | cd6a4013 |
+| #524 | 75a7ecbd | 2bb65ffa | 2 of 2 "=" | 6a58a332 | afa85e3a |
+| #525 | 53d3e6fd | 4296c829 | 2 of 2 "=" | a632a06d | 17154b4d |
+| #526 | a2f8406f | 03c7fb72 | 2 of 2 "=" | d55934c2 | f8cc5325 |
+| #527 | 5769e7b1 | dfd52f5c | 1 of 1 "=" | 1a77325d | 05289472 |
+| #528 | 5eddc137 | 037e3ae2 | 2 of 2 "=" | f5582529 | 008c1b26 |
+
+Master 008c1b26a6e83d922d318cca5f36380a7d990e4e, tree f5582529d535f7b0ce9ac50713b4d16d0bea5460: EQUAL to the required final tree. #528's subject was given in other words (its title said NOT RUN). All six branches deleted, on the wire and locally.
+
+One STOP, ruled by the seat's amendment: before #525's rebase the guard read live-bundle\ as untracked (it is ignored only from #527 on). It was moved to the scratchpad, not deleted; the guard was not loosened.
+
+### OWED (recorded, not acted on)
+
+- A witness of two attackers on one mob, at the first session with a second player on the live server.
+- The few ticks after a selftest's end in which the timed save can run (#526's A1, withdrawn).
+- The stray committed line "OLD" in `saveDefaultContent`'s javadoc; `ScenarioLint`'s 3-block javadoc.
+- The clock time of "R0 PASSED", recorded at every boot.
+
+### OPEN FOR BEN (recorded, not acted on)
+
+- A claimed hit inside vanilla's damage window now flashes for one player alone too.
+- A second player's hit inside that window deals damage and flashes, but does not push.
+- Each timed save writes two INFO lines a player a minute.
+- Solar Grenade's `rooted_TEMP` and Void Slash's `soaked_TEMP` are still in shipped content.
+- Summoner is not in the class picker.
+- Pylons, Rifts and parties do not survive a restart.
+- PvP is as it is, and a plain swing at a player moves vanilla hearts only.
+
+### WITNESSED BY BEN ON THE LIVE SERVER, 2026-12-11 (build 008c1b26)
+
+In his words: "The server is up. I had a friend join it and we attacked a mob at the same time, it took damage from both of us."
+
+This is the witness OWED for two attackers on one mob (#525 W1). It is his report of what he saw: no log line was read for it. The OWED item is closed.
