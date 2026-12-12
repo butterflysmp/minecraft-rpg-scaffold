@@ -124,7 +124,7 @@ public final class WeaponLeftClickListener implements Listener {
         // reload_ticks away twenty times a second and the weapon would never come back -- with nothing
         // anywhere reporting a problem.
         if (Quivers.tryReloadHeldWeapon(player, weapons, adapters, cooldowns)) {
-            QuiverNotice.reloadStarted(player, cooldowns);
+            QuiverNotice.reloadStarted(player, cooldowns, adapters.notices());
             return;
         }
 
@@ -145,10 +145,10 @@ public final class WeaponLeftClickListener implements Listener {
                         case CastResult.Broken ignored -> BrokenNotice.notify(player, cooldowns);
                         case CastResult.SummonRefused refused ->
                                 io.github.butterflysmp.rpg.paper.summon.SummonNotice.notify(player, cooldowns, refused.notice());   // O4
-                        case CastResult.Empty ignored -> QuiverNotice.empty(player, cooldowns,
+                        case CastResult.Empty ignored -> QuiverNotice.empty(player, cooldowns, adapters.notices(),
                                 QuiverNotice.heldStoreName(player, weapons, adapters.keys()));
                         case CastResult.Reloading reloading ->
-                                QuiverNotice.reloading(player, cooldowns, reloading.ticksRemaining());
+                                QuiverNotice.reloading(player, cooldowns, adapters.notices(), reloading.ticksRemaining());
                         // Every other outcome stays silent, which is what preserves the
                         // swing-silence the javadoc above describes: a swing that lands nothing
                         // because you are mid-cooldown or out of mana does not deserve chat spam.

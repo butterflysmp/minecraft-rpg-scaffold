@@ -67,14 +67,13 @@ public final class SummonService {
 
     public SummonService(AdapterContext ctx, Supplier<SummonRegistry> registry, ProfileService profiles,
                          io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor,
-                         io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds,
-                         io.github.butterflysmp.rpg.core.hud.ActionBarHolds<Component> holds) {
+                         io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds) {
         this.ctx = ctx;
         this.registry = registry;
         this.profiles = profiles;
         this.armor = armor;
         this.feeds = feeds;
-        this.rides = new SummonRides(ctx, registry, holds);   // R14: the notice holds the one action bar
+        this.rides = new SummonRides(ctx, registry);   // R14: the notice holds the one action bar, through ctx.notices()
     }
 
     /** Riding a summon (PR 4): the listeners' one way in. */

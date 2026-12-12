@@ -229,8 +229,10 @@ class SummonRideWiringTest {
         assertEquals("key.sneak", ((KeybindComponent) n.children().get(1)).keybind(), "R14: his key, whatever it is bound to");
         assertEquals(" to dismount", ((TextComponent) n.children().get(2)).content());
         List<String> l = rides();
-        at(l, "holds.hold(him.getUniqueId(), text, HOLD_REASON, now, ride.noticeTicks(), ctx.mobTrace().getAsBoolean());");
-        at(l, "him.sendActionBar(text);");
+        // RESTATED 2026-12-12 (the notice-holds brief's H1): holds.hold(him.getUniqueId(), text, HOLD_REASON, now, ...) and
+        // him.sendActionBar(text) are now the one door's one call; its time is still the block's own ride.noticeTicks().
+        at(l, "ctx.notices().send(him, text, HOLD_REASON, now, ride.noticeTicks(), ctx.mobTrace().getAsBoolean());   // held, and sent at once");
+        assertTrue(l.stream().noneMatch(x -> x.contains("sendActionBar(")), "no direct send");
     }
 
     @Test

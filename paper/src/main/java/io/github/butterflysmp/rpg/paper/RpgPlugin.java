@@ -832,9 +832,10 @@ public final class RpgPlugin extends JavaPlugin {
         // well above this -- said because a reader checking whether that ordering holds should not
         // have to look. (This named "line 444" until the accessories slice moved it; a section, not
         // a line, is what survives an insertion above it.)
-        // Mining S1-c: ONE set of action-bar holds, shared by the bar that draws and the notice that
-        // takes it (today only mining's DENIED, below). In memory; a hold ends on quit.
-        ActionBarHolds<net.kyori.adventure.text.Component> actionBarHolds = new ActionBarHolds<>();
+        // Mining S1-c: ONE set of action-bar holds, shared by the bar that draws and the notices that take it. Since
+        // 2026-12-12 (the notice-holds brief's H1) it is the one door's, adapters.notices(): every action-bar notice is
+        // sent through that door and held. In memory; a hold ends on quit.
+        ActionBarHolds<net.kyori.adventure.text.Component> actionBarHolds = adapters.notices().holds();
         this.statsBar = new StatsBarSystem(scheduler, stats, resources, adapters, actionBarHolds,
                 Bukkit::getCurrentTick);
 
@@ -973,7 +974,7 @@ public final class RpgPlugin extends JavaPlugin {
                 new MiningBook(new RegrowthClock(Bukkit::getCurrentTick), new java.util.SplittableRandom(),
                         Bukkit::getCurrentTick),
                 new MiningPack(getLogger()), fakeEntityIds,
-                getConfig().getBoolean("mining.dev-pack-on-join", false), actionBarHolds);
+                getConfig().getBoolean("mining.dev-pack-on-join", false), adapters.notices());
         // /rpg selftest (PLAN-selftest.md). Built before the listeners, which hand it the quit. Its one line
         // says whether the dev marker reached this JVM and how many scenarios the jar carries; GATE-selftest.md
         // R0d reads it, and a refused scenario follows it as a WARN, by name.
@@ -1021,11 +1022,11 @@ public final class RpgPlugin extends JavaPlugin {
                         io.github.butterflysmp.rpg.paper.fight.FightFixtures.FIGHT_ID)),
                 () -> this.mobs, profiles,
                 new io.github.butterflysmp.rpg.paper.fight.FightWorlds(adapters.scheduler(), getLogger()),
-                actionBarHolds, new File(getDataFolder(), "arenas").toPath());
+                new File(getDataFolder(), "arenas").toPath());   // its revive line holds through adapters.notices()
         // PYLONS AND THE RIFT (the seat's brief of 2026-12-03): the one book and the one channel, in memory. The store's ear
         // feeds the fight AND the channel (W3: any damage taken ends his channel, whatever dealt it).
-        this.waypoints = new io.github.butterflysmp.rpg.paper.waypoint.WaypointService(adapters, resources, actionBarHolds,
-                nameplates::tracing);
+        this.waypoints = new io.github.butterflysmp.rpg.paper.waypoint.WaypointService(adapters, resources,
+                nameplates::tracing);   // its channel line holds through adapters.notices()
         adapters.waypoints().bind(waypoints);
         fightHits.bind(change -> {
             fightFixtures.onHealthChange(change);
@@ -1056,7 +1057,7 @@ public final class RpgPlugin extends JavaPlugin {
         getLogger().info(selfTest.enableLine());
         selfTest.refusals().forEach(getLogger()::warning);
         this.summons = new io.github.butterflysmp.rpg.paper.summon.SummonService(adapters, () -> summonDefs, profiles, armor,
-                summonFeeds, actionBarHolds);   // R14: the ride notice holds the one action bar
+                summonFeeds);   // R14: the ride notice holds the one action bar, through adapters.notices()
         // D7's BACKSTOP and D1(a)'s goal guard, every SummonBackstop.PERIOD_TICKS (20), self-rescheduling on the global
         // scheduler while the plugin is enabled. FOLIA DEBT: it reads bodies by id off their regions; correct on Paper today.
         Runnable[] summonBackstop = new Runnable[1];

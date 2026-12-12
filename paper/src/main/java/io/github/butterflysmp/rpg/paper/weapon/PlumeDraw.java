@@ -322,7 +322,7 @@ public final class PlumeDraw {
             // has not been refused anything, and sendMessage to an offline player is a write to
             // nobody that still stamps the throttle.
             if (ticksWatched == 0 && player.isOnline()) {
-                PlumeNotice.noArrow(player, cooldowns);
+                PlumeNotice.noArrow(player, cooldowns, adapters.notices());
             }
             return;
         }
@@ -509,7 +509,7 @@ public final class PlumeDraw {
         switch (release) {
             case DrawRelease.Nothing nothing -> {
                 if (nothing.reason() == DrawRelease.Reason.NO_ROUNDS) {
-                    PlumeNotice.noRounds(player, cooldowns);
+                    PlumeNotice.noRounds(player, cooldowns, adapters.notices());
                 }
             }
 

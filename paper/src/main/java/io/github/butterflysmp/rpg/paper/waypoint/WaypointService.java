@@ -3,7 +3,6 @@ package io.github.butterflysmp.rpg.paper.waypoint;
 import io.github.butterflysmp.rpg.core.ability.ResourceCost;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthChange;
-import io.github.butterflysmp.rpg.core.hud.ActionBarHolds;
 import io.github.butterflysmp.rpg.core.waypoint.ChannelBook;
 import io.github.butterflysmp.rpg.core.waypoint.WaypointBook;
 import io.github.butterflysmp.rpg.core.waypoint.WaypointBook.Kind;
@@ -90,18 +89,15 @@ public final class WaypointService {
 
     private final AdapterContext ctx;
     private final ResourcePool resources;
-    private final ActionBarHolds<Component> bars;
     private final BooleanSupplier tracing;
     private final WaypointBook book;
     private final ChannelBook channels;
     private final WaypointMarkers markers;
     private volatile RiftDoor riftDoor;
 
-    public WaypointService(AdapterContext ctx, ResourcePool resources, ActionBarHolds<Component> bars,
-                           BooleanSupplier tracing) {
+    public WaypointService(AdapterContext ctx, ResourcePool resources, BooleanSupplier tracing) {
         this.ctx = ctx;
         this.resources = resources;
-        this.bars = bars;
         this.tracing = tracing;
         this.markers = new WaypointMarkers(ctx, this::trace);
         this.book = new WaypointBook(() -> Bukkit.getCurrentTick(), this::changed);
@@ -447,8 +443,7 @@ public final class WaypointService {
 
     private void bar(Player p, Msg msg) {
         Component line = component(msg);
-        bars.hold(p.getUniqueId(), line, "waypoint", Bukkit.getCurrentTick(), BAR_HOLD_TICKS, false);
-        p.sendActionBar(line);
+        ctx.notices().send(p, line, "waypoint", Bukkit.getCurrentTick(), BAR_HOLD_TICKS, false);   // held, and sent at once
         trace("CHANNEL bar player=" + p.getName() + " text=\"" + msg.text() + "\" tick=" + Bukkit.getCurrentTick());
     }
 

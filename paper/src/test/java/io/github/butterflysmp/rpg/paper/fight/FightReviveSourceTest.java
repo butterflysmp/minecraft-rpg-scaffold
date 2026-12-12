@@ -181,8 +181,11 @@ class FightReviveSourceTest {
     @Test
     void theProgressHoldsTheRevieversActionBar() throws IOException {
         String fx = code("fight/FightFixtures.java");
-        assertTrue(fx.contains("bars.hold(who.getUniqueId(), line, \"revive\", Bukkit.getCurrentTick(), REVIVE_BAR_HOLD_TICKS, false);"));
-        assertTrue(fx.contains("who.sendActionBar(line);"));
+        // RESTATED 2026-12-12 (the notice-holds brief's H1, H8): the hold and the send were two lines,
+        // bars.hold(who.getUniqueId(), line, "revive", ..., REVIVE_BAR_HOLD_TICKS, false) and who.sendActionBar(line); they are
+        // now the one door's one call, and no direct send is left.
+        assertTrue(fx.contains("adapters.notices().send(who, line, \"revive\", Bukkit.getCurrentTick(), REVIVE_BAR_HOLD_TICKS, false);"));
+        assertFalse(fx.contains("sendActionBar("));
     }
 
     /** f: the dev command lays a practice copy. */

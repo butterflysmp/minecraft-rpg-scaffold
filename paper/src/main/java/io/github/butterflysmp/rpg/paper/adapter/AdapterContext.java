@@ -97,7 +97,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Late waypoints,
                              io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers quivers,
                              io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late biteSweep,
-                             io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late rideable) {
+                             io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late rideable,
+                             io.github.butterflysmp.rpg.paper.hud.ActionBarNotices notices) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -157,7 +158,12 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 new io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late(),
                 // WHICH WEAPONS' SUMMONS CAN BE RIDDEN (Soul Bond's S2, 2026-12-08): the roll asks it; bound at enable over the
                 // loaded weapons and summons.
-                new io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late());
+                new io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late(),
+                // THE ONE DOOR TO THE ACTION BAR (the notice-holds brief's H1, 2026-12-12): one set of holds per server, read
+                // by the stats bar. The tick is read at each send; a hold's end is traced while /rpg mobtrace is on.
+                new io.github.butterflysmp.rpg.paper.hud.ActionBarNotices(
+                        new io.github.butterflysmp.rpg.core.hud.ActionBarHolds<>(),
+                        () -> org.bukkit.Bukkit.getCurrentTick(), mobTrace));
     }
 
     /**

@@ -72,22 +72,17 @@ public final class FightFixtures {
     /** {@code fight} and {@code mobs} are read at each start, so a content reload is picked up by the next fight. */
     public FightFixtures(AdapterContext adapters, Supplier<Optional<FightContent>> fight, Supplier<MobRegistry> mobs,
                          ProfileService profiles, FightWorlds worlds,
-                         io.github.butterflysmp.rpg.core.hud.ActionBarHolds<net.kyori.adventure.text.Component> bars,
                          java.nio.file.Path arenasDir) {
         this.adapters = adapters;
         this.fight = fight;
         this.mobs = mobs;
         this.profiles = profiles;
         this.worlds = worlds;
-        this.bars = bars;
         this.templates = new ArenaTemplates(arenasDir, adapters.log());
     }
 
     /** Item 2 (C3): the template-file arena source, and the export. */
     private final ArenaTemplates templates;
-
-    /** F9e c: the shared action-bar holds, so a reviver's progress is not drawn over by the stats bar. */
-    private final io.github.butterflysmp.rpg.core.hud.ActionBarHolds<net.kyori.adventure.text.Component> bars;
 
     /** How long one progress line holds the bar, ticks (the stats bar redraws every 10). */
     static final int REVIVE_BAR_HOLD_TICKS = 10;
@@ -296,8 +291,8 @@ public final class FightFixtures {
             @Override public void bar(Player who, String text) {
                 net.kyori.adventure.text.Component line = net.kyori.adventure.text.Component.text(text,
                         net.kyori.adventure.text.format.NamedTextColor.GREEN);
-                bars.hold(who.getUniqueId(), line, "revive", Bukkit.getCurrentTick(), REVIVE_BAR_HOLD_TICKS, false);
-                who.sendActionBar(line);
+                // F9e c: held through the one door, so a reviver's progress is not drawn over by the stats bar (H8).
+                adapters.notices().send(who, line, "revive", Bukkit.getCurrentTick(), REVIVE_BAR_HOLD_TICKS, false);
             }
         });
         fights.put(started.id(), started);

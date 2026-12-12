@@ -1935,11 +1935,11 @@ public final class RpgListeners implements Listener {
                     // bug -- which is the argument BrokenNotice was written on -- so these bypass the
                     // silence too and lean on their own throttles to survive held input.
                     if (result instanceof CastResult.Empty) {
-                        QuiverNotice.empty(event.getPlayer(), cooldowns, QuiverNotice.heldStoreName(event.getPlayer(), weapons, adapters.keys()));
+                        QuiverNotice.empty(event.getPlayer(), cooldowns, adapters.notices(), QuiverNotice.heldStoreName(event.getPlayer(), weapons, adapters.keys()));
                         return;
                     }
                     if (result instanceof CastResult.Reloading reloading) {
-                        QuiverNotice.reloading(event.getPlayer(), cooldowns, reloading.ticksRemaining());
+                        QuiverNotice.reloading(event.getPlayer(), cooldowns, adapters.notices(), reloading.ticksRemaining());
                         return;
                     }
 

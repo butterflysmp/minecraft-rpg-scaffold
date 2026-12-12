@@ -120,11 +120,11 @@ public final class PlumeNotice {
      * empty-quiver refusal in the game -- the player waited three seconds for nothing, and a
      * message that did not say so would leave them wondering whether the release even registered.
      */
-    public static void noRounds(Player player, CooldownTracker cooldowns) {
+    public static void noRounds(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
         if (!throttled(player, cooldowns, NO_ROUNDS_KEY)) return;
-        player.sendActionBar(Component.text(
+        bar.notice(player, Component.text(
                 "The draw was held for nothing -- your quiver is empty. Left-click to reload.",
-                NamedTextColor.GRAY));
+                NamedTextColor.GRAY), "plume_no_rounds");
         // Past the throttle check so message and sound are one notification and cannot drift apart,
         // exactly as BrokenNotice and QuiverNotice pair them. Player#playSound, not World#playSound:
         // the holder hears it, nobody else does.
@@ -165,11 +165,11 @@ public final class PlumeNotice {
      * that is the moment nobody is looking at it.</b> A player would be told to do something the
      * weapon no longer needs, and the message would read as authoritative.
      */
-    public static void noArrow(Player player, CooldownTracker cooldowns) {
+    public static void noArrow(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
         if (!throttled(player, cooldowns, NO_ARROW_KEY)) return;
-        player.sendActionBar(Component.text(
+        bar.notice(player, Component.text(
                 "This bow needs a plain Arrow in your off-hand to draw -- a reload cannot take it.",
-                NamedTextColor.GRAY));
+                NamedTextColor.GRAY), "plume_no_arrow");
         player.playSound(player.getLocation(), REFUSAL_SOUND, SOUND_VOLUME, SOUND_PITCH);
     }
 

@@ -2888,3 +2888,101 @@ For each body, `detonate` runs `effects.applyAll(onHit, caster, target, impact)`
 
 Then the `knockback` arm runs. **All of them fire once per body struck**, so a pierced bolt adds hits to the Kinetic
 Tremors window. That is INFERRED from the READ. The seat asked for a report, not a change.
+
+## EVERY ACTION-BAR NOTICE HOLDS THE BAR: THE READS (the seat's brief of 2026-12-12, A1 and A2)
+
+Ben, 2026-12-12: "The next thing we can do is all cooldown messages showing up at the action bar. A big problem currently
+is the action bar stats (hp defense etc) all override the cooldowns almost instantly and they become unreadable."
+Read at b04d2591 (#541), before the door was built. Each statement is marked READ (source or bytecode read),
+INFERRED (reasoned from reads) or UNVERIFIED. Paths are under paper/src/main/java/io/github/butterflysmp/rpg/paper/
+unless they begin core/. "Holds" means the notice starts a hold in core's ActionBarHolds, so the stats bar re-sends it
+and does not draw over it until the hold ends.
+
+### A1. EVERY NOTICE A PLAYER CAN BE SENT THAT IS NOT A MENU
+
+**THE PREMISE WAS FOUR, NOT TWO (READ).** The brief named two notices that hold the bar today (the pickaxe's DENIED and
+the ride's notice). Four held it at b04d2591: those two, the waypoint channel line (WaypointService.bar,
+BAR_HOLD_TICKS 30) and the dev fight's revive line (FightFixtures' ReviveHook.bar, REVIVE_BAR_HOLD_TICKS 10). All four
+keep their own times (H2 read as written: every notice that held the bar keeps its time).
+
+**Action bar (READ):**
+
+| # | words | colour | raised by | throttle | holds today |
+|---|---|---|---|---|---|
+| 1 | `<ability name> -- ready in <s.s>s` | name: its MiniMessage colour; rest gray | an Ability Stone input on cooldown (build/StoneCaster.java, StoneNotice.onCooldown) | `__stone_cooldown_notice`, 10 | no |
+| 2 | `<ability name> -- needs <n> <resource>, you have <n>` | as 1 | an Ability Stone input short of its resource (StoneNotice.notEnoughMana) | `__stone_mana_notice`, 10 | no |
+| 3 | `Choose a class and an element first: open the Nexus, then Build.` | yellow | an Ability Stone input with no loadout (StoneNotice.noLoadout) | `__stone_no_loadout_notice`, 10 | no |
+| 4 | `Nothing is equipped in that slot.` | gray | an Ability Stone input on an empty slot (StoneNotice.emptySlot) | `__stone_empty_slot_notice`, 10 | no |
+| 5 | `Your <quiver\|magazine> is empty -- left-click to reload.` (+ sound block.dispenser.fail) | gray | fire on a spent magazine: RpgListeners' right click, WeaponLeftClickListener, VanillaShots (always "quiver") | `__quiver_empty_notice`, 40 | no |
+| 6 | `You have no arrows -- plain Arrows load a <quiver\|magazine>.`; any other ammunition `You have no <ammo> -- <Ammo> loads this weapon.` (+ fail sound) | gray | a reload with room and no ammunition (Quivers' two reload paths) | `__quiver_no_ammo_notice`, 40 | no |
+| 7 | `Reloading...` (+ sound item.crossbow.loading_start) | gray | a reload started (WeaponLeftClickListener) | `__quiver_reloading_notice`, 40, shared with 8 | no |
+| 8 | `Reloading -- <s.s>s` | gray | fire pressed during a reload (RpgListeners, WeaponLeftClickListener) | `__quiver_reloading_notice`, 40, shared with 7 | no |
+| 9 | `The draw was held for nothing -- your quiver is empty. Left-click to reload.` (+ fail sound) | gray | a Dragon's Plume release with no rounds (PlumeDraw.fire) | `__plume_no_rounds_notice`, 40 | no |
+| 10 | `This bow needs a plain Arrow in your off-hand to draw -- a reload cannot take it.` (+ fail sound) | gray | a Plume draw that never started (PlumeDraw.tick) | `__plume_no_arrow_notice`, 40 | no |
+| 11 | `You have nothing to shoot -- carry a nugget, an egg, a snowball, flint or an amethyst shard.` (+ fail sound) | gray | a slingshot release with no ammunition (SlingshotDraw) | `__slingshot_no_ammo_notice`, 40 | no |
+| 12 | `You need a pickaxe to mine this.` | red | a DENIED click on an ore (MiningService.deny); its sound plays only when no hold was live | none: each click replaces the hold | YES, 30 (MiningNotices.DENIED_HOLD_TICKS), reason `denied`, traced by /rpg mining trace |
+| 13 | `Press <his sneak key> to dismount` (a keybind component) | red | every mount of a rideable summon (SummonRides.notice) | none | YES, ride.notice_ticks (60 on bone_whistle_wolf.yml), reason `ride`, traced by mobtrace |
+| 14 | `Channeling teleport — stand still!` | yellow | a channel started from the Rifts and Pylons screen (WaypointService) | none | YES, 30 (BAR_HOLD_TICKS), reason `waypoint`, untraced |
+| 15 | `Teleporting in <n>s — stand still` | yellow | each 20 ticks of a channel | none (the 20-tick cadence) | YES, 30, `waypoint` |
+| 16 | `Teleport cancelled — you moved.` / `— you took damage.` / `— you died.` / `— it is gone.` / `— you can no longer use it.` | red | a channel ended early | none | YES, 30, `waypoint` |
+| 17 | `Teleport failed — it is gone.` / `— you can no longer use it.` / `— it has no uses left.` / `— try again.` | red | a channel refused at its end, or the send failed | none | YES, 30, `waypoint` |
+| 18 | `Teleported to <owner>'s Pylon` / `Teleported to <owner>'s Rift` | green | a channel completed | none | YES, 30, `waypoint` |
+| 19 | `Reviving <name>: <s.s> / <need> s` | green | each tick of a revive in the dev fight (FightInstance) | none | YES, 10 (REVIVE_BAR_HOLD_TICKS), reason `revive`, untraced |
+| 20 | `Revive of <name> interrupted` | green | a revive interrupted in the dev fight | none | YES, 10, `revive` |
+| 21 | the stats line itself (StatsBarText) | | every 10 ticks (StatsBarSystem) | | it IS the bar |
+
+The waypoint words are core/.../waypoint/WaypointWords.java (their dash is an em dash, READ); the revive words are
+FightInstance's.
+
+**Chat, not a command's reply (READ).** None of these is moved (H7).
+
+| # | words | colour | raised by | throttle |
+|---|---|---|---|---|
+| C1 | `Your weapon is broken -- repair it before using it.` (+ sound entity.item.break) | gray | a broken weapon used, or the use that breaks it (BrokenNotice; five callers) | `__broken_weapon_notice`, 40 |
+| C2 | `Your shield is broken -- it no longer blocks. Repair it.` | gray | ShieldBrokenNotice | `__broken_shield_notice`, 40 |
+| C3 | `A piece of your armor is broken -- it no longer protects you. Repair it.` | gray | ArmorBrokenNotice | `__broken_armor_notice`, 40 |
+| C4 | `You cannot summon more (max <n>).` / `You cannot summon yet: your profile is still loading.` / `That summon is not loaded.` / `That summon cannot be cast this way.` | red | a summon refused (SummonNotice) | `__summon_refused_notice`, 40 |
+| C5 | `The Nexus took that click -- switch to another hotbar slot to use the block.` | gray | NexusCollisionNotice | `__nexus_block_shadowed_notice`, 40 |
+| C6 | `Not enough <resource>: <n> needed, <n> available` | gray | a weapon's right click refused for its resource (RpgListeners; words core's WeaponRefusalWords). Silent for a basic attack. **A weapon pressed on cooldown says nothing (#533, Q1, Ben 2026-12-11)** | NONE |
+| C7 | `Accessories cannot be traded.` | red | a villager trade with an accessory | none |
+| C8 | `Accessories cannot be shelved.` | red | a chiseled bookshelf | none |
+| C9 | `Added to your Catalogue: <item name>` | gray, the name in its rarity's colour | a first discovery (Catalogue) | once per item |
+| C10 | `The dev pack server could not start: <why>` | red | join, only with mining.dev-pack-on-join (DEV) | none |
+| C11 | `The fight has failed: <why>.` (+ ` (fixture: nobody is killed).`); `Everyone is down. The fight has failed; you go home in <n> seconds.`; `The Ender Dragon is dead. You win.` | gold | the dragon fight, to its participants (BukkitFightPort) | none |
+| C12 | the Rift's entry lines (`You are already in a fight world.`, `Preparing an End world for the fight; ...`, `Entered the fight in <world>.` and six more) | gray | a completed Rift channel (FightFixtures.enterByRift) | none |
+| C13 | `<owner> deployed a Pylon.` / `<owner>'s Pylon expires in 5 minutes.` / `... in 1 minute.` / `<owner>'s <Pylon\|Rift> has closed.` / `... has no uses left and has closed.` | gold | to every ally of the owner (WaypointService.notifyAllies) | none |
+| C14 | the party's lines to OTHER players (`<leader> has invited you to their party. ...`, `<who> joined the party.`, `<who> left the party.`, `The party has been disbanded.`, `You were kicked from the party.`, `<who> was kicked from the party.`, `<who> is now the party leader.`, `<who> was removed from the party for being offline.`) | gold, green or yellow | PartyCommand and PartyService | none |
+
+**Not a notice row.** A BOSS BAR, the dragon fight's (FightInstance). **No title is sent anywhere (READ:** no showTitle,
+Title.title or sendTitle in paper/src/main). Command replies are the command's own answer and are not listed one by
+one: RpgCommand 129 send calls, VaultDevCommand 20, GearScoreDevCommand 14, and 3 or fewer in each other command file.
+The selftest's lines are DEV.
+
+**Which of these are "cooldown messages" (INFERRED).** Only row 1 names an ability's remaining cooldown. Row 8 names a
+reload's remaining time; it is held 30 like every other new notice, and NOT capped by H3 (H3 names "an ability is ready
+in N ticks"). OPEN for the seat: whether row 8 is capped too.
+
+### A2. THE BEAT, AND HOW LONG A CLIENT KEEPS AN ACTION BAR
+
+- **The stats bar's beat is 10 ticks (READ:** StatsBarSystem.BAR_PERIOD_TICKS). Its comment's "fades after roughly
+  three seconds" was cited to nothing.
+- **The client keeps an action bar 60 client ticks, opaque for 40 and fading over the last 20 (READ, bytecode of the
+  26.1.2 client jar's net.minecraft.client.gui.Gui):** setOverlayMessage stores `bipush 60` into overlayMessageTime;
+  tick() decrements it by 1 while above 0 (and the tick wrapper skips it while paused); extractOverlayMessage draws
+  nothing at 0 or less, and its alpha is `(time - partialTick) * 255 / 20`, capped at 255, so it is fully opaque while 20
+  or more ticks remain. Every re-send resets the 60. UNVERIFIED: a client of a later build than 26.1.2.
+- **So (INFERRED):** without a hold a notice is on screen until the next beat redraws the stats line: 0 to 10 server
+  ticks. That is Ben's "almost instantly". The fade never matters while the beat re-sends every 10.
+
+### A1, DEATH. WHAT A DEATH DOES TO A LIVE HOLD (READ, nothing changed)
+
+- Nothing clears a hold at death. The holds are cleared only by StatsBarSystem.onQuit; RpgListeners' death, downed and
+  respawn handlers do not touch them.
+- The stats bar's loop stops at death (EntityTaskTarget.isActive is valid and not dead) and onRespawn starts it again;
+  its first beat comes one period (10 ticks) after the respawn.
+- A hold is kept in server ticks, so it runs out on the death screen as anywhere else. At the first beat after respawn a
+  hold still live is re-sent; one whose end has passed is released and the stats line is drawn.
+- INFERRED: the one hold commonly live at a death is the waypoint's `Teleport cancelled — you died.` (30 ticks), and it
+  is still on screen after a respawn only if he respawns within about 20 ticks of dying.
+- UNVERIFIED: a death and a respawn inside one 10-tick period, which the loop's restart guard would meet with the old
+  loop still running.

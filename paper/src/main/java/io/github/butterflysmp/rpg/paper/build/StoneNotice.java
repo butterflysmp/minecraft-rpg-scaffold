@@ -15,11 +15,10 @@ import org.bukkit.entity.Player;
  * rewrite the action bar twenty times a second. {@link #THROTTLE_TICKS} is short enough that the
  * seconds-left figure still visibly counts down.
  *
- * <p><b>Known collision, stated:</b> {@code StatsBarSystem} also writes the action bar periodically and
- * will overwrite this line. {@code QuiverNotice} lives with the same thing; gate rows read that the line
- * is VISIBLE, not how long it lasts. A way to hold the bar now exists ({@code core.hud.ActionBarHolds},
- * Mining S1-c, used only by mining's DENIED notice); neither notice uses it, because Ben has not ruled
- * on them (PLAN-mining.md F-M29).
+ * <p><b>IT HOLDS THE BAR</b> (the notice-holds brief, 2026-12-12; Ben: "all cooldown messages showing up at the action
+ * bar ... the action bar stats ... override the cooldowns almost instantly"). Every line here goes through the one door,
+ * {@code ActionBarNotices}: the cooldown line holds for the smaller of {@code NoticeHolds.HOLD_TICKS} and the ticks it
+ * names (H3), every other line for {@code NoticeHolds.HOLD_TICKS}. The text is fixed when sent; it does not count down.
  */
 public final class StoneNotice {
 
@@ -34,11 +33,12 @@ public final class StoneNotice {
 
     static final int THROTTLE_TICKS = 10;
 
-    public static void onCooldown(Player player, CooldownTracker cooldowns, String abilityDisplayName,
+    public static void onCooldown(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, String abilityDisplayName,
                                   long ticksRemaining) {
         if (!throttled(player, cooldowns, COOLDOWN_KEY)) return;
-        player.sendActionBar(MiniMessage.miniMessage().deserialize(abilityDisplayName)
-                .append(Component.text(" -- ready in %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY)));
+        bar.cooldown(player, MiniMessage.miniMessage().deserialize(abilityDisplayName)
+                .append(Component.text(" -- ready in %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY)),
+                "stone_cooldown", ticksRemaining);
     }
 
     /**
@@ -46,11 +46,12 @@ public final class StoneNotice {
      * souls cost read "needs 20 mana". It now names the resource ({@link #notEnoughText}); a mana cost reads as before.
      * The wording is a SEAT PLACEHOLDER, OPEN FOR BEN.
      */
-    public static void notEnoughMana(Player player, CooldownTracker cooldowns, String abilityDisplayName,
+    public static void notEnoughMana(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, String abilityDisplayName,
                                      String resourceId, double required, double available) {
         if (!throttled(player, cooldowns, MANA_KEY)) return;
-        player.sendActionBar(MiniMessage.miniMessage().deserialize(abilityDisplayName)
-                .append(Component.text(notEnoughText(resourceId, required, available), NamedTextColor.GRAY)));
+        bar.notice(player, MiniMessage.miniMessage().deserialize(abilityDisplayName)
+                .append(Component.text(notEnoughText(resourceId, required, available), NamedTextColor.GRAY)),
+                "stone_not_enough");
     }
 
     /** {@code " -- needs 30 mana, you have 12"}; {@code " -- needs 1 souls, you have 0"} (a cost of all, U3). */
@@ -62,10 +63,11 @@ public final class StoneNotice {
      * No loadout: class or element is {@code none}, or the cell has no pool. It points at the Build screen,
      * the only place a class and an element are chosen (slice 3).
      */
-    public static void noLoadout(Player player, CooldownTracker cooldowns) {
+    public static void noLoadout(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
         if (!throttled(player, cooldowns, NO_LOADOUT_KEY)) return;
-        player.sendActionBar(Component.text(
-                "Choose a class and an element first: open the Nexus, then Build.", NamedTextColor.YELLOW));
+        bar.notice(player, Component.text(
+                "Choose a class and an element first: open the Nexus, then Build.", NamedTextColor.YELLOW),
+                "stone_no_loadout");
     }
 
     /**
@@ -73,9 +75,9 @@ public final class StoneNotice {
      * ({@code LoadoutResolution}). The Build screen is where a slot is filled
      * (slice 3).
      */
-    public static void emptySlot(Player player, CooldownTracker cooldowns) {
+    public static void emptySlot(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
         if (!throttled(player, cooldowns, EMPTY_SLOT_KEY)) return;
-        player.sendActionBar(Component.text("Nothing is equipped in that slot.", NamedTextColor.GRAY));
+        bar.notice(player, Component.text("Nothing is equipped in that slot.", NamedTextColor.GRAY), "stone_empty_slot");
     }
 
     private static boolean throttled(Player player, CooldownTracker cooldowns, String key) {
