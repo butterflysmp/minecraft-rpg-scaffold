@@ -9,7 +9,6 @@ import io.github.butterflysmp.rpg.core.ability.ResourceCost;
 import io.github.butterflysmp.rpg.core.ability.effect.EffectSpec;
 import io.github.butterflysmp.rpg.core.combat.Aim;
 import io.github.butterflysmp.rpg.core.combat.AttackCharge;
-import io.github.butterflysmp.rpg.core.combat.Caster;
 import io.github.butterflysmp.rpg.core.combat.Combatant;
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
@@ -24,24 +23,20 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The level's damage bonus reaches WEAPON hits only (Ben, 2026-09-29: <i>"Only weapons, we'll tackle the
- * ability damage pipeline later"</i>; seat ruling L1, the flag on {@code Caster}).
+ * A LEVEL ADDS NO WEAPON DAMAGE (Ben, 2026-12-12: <i>"I also want to remove the damage bonus gained from player
+ * level."</i>; the seat's V1). Until that day this file was {@code LevelDamageWeaponOnlyTest}, and its rows proved the
+ * opposite: a level's bonus (staged at 7) reached weapon hits and not stone casts. The bonus, its stat, its snapshot term
+ * and {@code Caster.weaponLevelDamage} are gone, so there is no level input left to stage.
  *
- * <p>Every row runs the REAL {@link AbilityService} and {@link CastExecutor}; only the world is fake. The
- * same ability is fired both ways -- as a weapon trigger ({@code fireTrigger}) and as a stone cast
- * ({@code cast}) -- so the only difference between the two readings is the path, which is the thing
- * under test.
+ * <p>What stays provable, and is proved: the WEAPON-HIT FLAG is still set on exactly the paths it was (it now gates
+ * only a volley's behaviours), and the same ability deals THE SAME through a weapon trigger, a basic swing, a volley and
+ * a stone cast: the figures the old rows gave for a stone (10, 12) are now every path's.
  *
- * <p><b>THE VALUES ARE STAGED SO NO TWO READINGS COLLIDE.</b> Level bonus 7 against a literal of 10 and an
- * attack of 12: a weapon hit reads 17 or 19, a stone reads 10 or 12. The enchant row stages a 50% enchant
- * so that the level bonus multiplied by it (28.5) and added after it (25) differ.
- *
- * <p>Each row names the mutation it forces red.
+ * <p>Every row runs the REAL {@link AbilityService} and {@link CastExecutor}; only the world is fake.
  */
-class LevelDamageWeaponOnlyTest {
+class LevelAddsNoHitDamageTest {
 
     private static final double EPS = 1e-9;
-    private static final double LEVEL_BONUS = 7.0;
 
     private static AbilityDefinition rayOf(EffectSpec effect) {
         return new AbilityDefinition("test", "Test", "kinetic", 0, ResourceCost.FREE,
@@ -60,7 +55,6 @@ class LevelDamageWeaponOnlyTest {
 
     private static FakeWorld.Dummy casterIn(FakeWorld world) {
         var caster = new FakeWorld.Dummy(Vec3.ZERO);
-        caster.levelDamageBonus = LEVEL_BONUS;
         world.entities.add(caster);
         return caster;
     }
@@ -71,7 +65,6 @@ class LevelDamageWeaponOnlyTest {
         return victim;
     }
 
-    /** Fire {@code def} as a WEAPON TRIGGER and return the victim's health after. */
     private static double asWeaponTrigger(AbilityDefinition def, FakeWorld world, FakeWorld.Dummy caster,
                                           FakeWorld.Dummy victim) {
         var success = assertInstanceOf(AbilityService.CastResult.Success.class,
@@ -80,7 +73,6 @@ class LevelDamageWeaponOnlyTest {
         return victim.health;
     }
 
-    /** Fire {@code def} as a STONE CAST and return the victim's health after. */
     private static double asStoneCast(AbilityDefinition def, FakeWorld world, FakeWorld.Dummy caster,
                                       FakeWorld.Dummy victim) {
         var success = assertInstanceOf(AbilityService.CastResult.Success.class,
@@ -89,13 +81,7 @@ class LevelDamageWeaponOnlyTest {
         return victim.health;
     }
 
-    // --- The flag, where it is set ---
-
-    /**
-     * Seat ruling L1's named row: a stone cast carries the flag FALSE. The dev cast too; only a weapon
-     * trigger carries it true.
-     * Mutation MUTLVL-RESOLVE-TRUE: resolve's weaponTrigger argument hardcoded true -> reddens here.
-     */
+    /** The flag is still set only by a weapon trigger; a stone cast and a dev cast carry it false. */
     @Test
     void aStoneCastCarriesWeaponTriggerFalseAndOnlyATriggerCarriesItTrue() {
         var def = rayOf(new EffectSpec.Damage(10, "kinetic"));
@@ -114,47 +100,27 @@ class LevelDamageWeaponOnlyTest {
         assertTrue(trigger.weaponTrigger(), "a weapon trigger is");
     }
 
-    /** {@code Caster.of} starts every cast OFF; only {@code withWeaponHit} turns the bonus on. */
+    /** The literal arm: a weapon trigger deals the stone's 10. The old row read 17 (10 + level 7). */
     @Test
-    void theCasterCarriesTheBonusInertlyUntilMarkedAWeaponHit() {
-        var dummy = new FakeWorld.Dummy(Vec3.ZERO);
-        dummy.levelDamageBonus = LEVEL_BONUS;
-
-        Caster plain = Caster.of(dummy.snapshot());
-        assertFalse(plain.weaponHit());
-        assertEquals(LEVEL_BONUS, plain.levelDamageBonus(), EPS, "carried...");
-        assertEquals(0.0, plain.weaponLevelDamage(), EPS, "...and inert");
-        assertEquals(LEVEL_BONUS, plain.withWeaponHit().weaponLevelDamage(), EPS);
-    }
-
-    // --- The two damage arms, both paths ---
-
-    /**
-     * The LITERAL arm -- every staff, every stone. The case the refused attack-stat route got wrong.
-     * Mutation MUTLVL-DAMAGE-ARM: drop weaponLevelDamage from the Damage arm -> the trigger reads 90.
-     */
-    @Test
-    void aLiteralDamageWeaponTriggerAddsTheBonusAndTheSameAbilityFromAStoneDoesNot() {
+    void aLiteralDamageWeaponTriggerDealsWhatTheSameStoneCastDeals() {
         var def = rayOf(new EffectSpec.Damage(10, "kinetic"));
 
         var world = new FakeWorld();
-        assertEquals(100 - 17, asWeaponTrigger(def, world, casterIn(world), victimAt(world, new Vec3(5, 0, 0))), EPS,
-                "10 + level 7");
+        assertEquals(100 - 10, asWeaponTrigger(def, world, casterIn(world), victimAt(world, new Vec3(5, 0, 0))), EPS);
 
         var world2 = new FakeWorld();
-        assertEquals(100 - 10, asStoneCast(def, world2, casterIn(world2), victimAt(world2, new Vec3(5, 0, 0))), EPS,
-                "the same ability from a stone: no level damage");
+        assertEquals(100 - 10, asStoneCast(def, world2, casterIn(world2), victimAt(world2, new Vec3(5, 0, 0))), EPS);
     }
 
-    /** The WeaponDamage arm -- a bow's or a sword's basic attack. Mutation MUTLVL-WEAPON-ARM reddens here. */
+    /** The WeaponDamage arm: 12 either way. The old trigger row read 19. */
     @Test
-    void aWeaponDamageTriggerAddsTheBonusAndAStoneCastOfItDoesNot() {
+    void aWeaponDamageTriggerDealsWhatTheSameStoneCastDeals() {
         var def = rayOf(new EffectSpec.WeaponDamage("kinetic"));
 
         var world = new FakeWorld();
         var caster = casterIn(world);
         caster.attackDamage = 12.0;
-        assertEquals(100 - 19, asWeaponTrigger(def, world, caster, victimAt(world, new Vec3(5, 0, 0))), EPS);
+        assertEquals(100 - 12, asWeaponTrigger(def, world, caster, victimAt(world, new Vec3(5, 0, 0))), EPS);
 
         var world2 = new FakeWorld();
         var caster2 = casterIn(world2);
@@ -162,26 +128,21 @@ class LevelDamageWeaponOnlyTest {
         assertEquals(100 - 12, asStoneCast(def, world2, caster2, victimAt(world2, new Vec3(5, 0, 0))), EPS);
     }
 
-    /**
-     * FLAT ON TOP, beside class damage: not multiplied by a damage enchant. 10 x 1.5 + 3 + 7 = 25; inside
-     * the multiplier it would be (10 + 7) x 1.5 + 3 = 28.5.
-     */
+    /** Class damage still adds after the enchant multiplier: 10 x 1.5 + 3 = 18 (the old row's 25 held a level 7). */
     @Test
-    void theBonusAddsBesideClassDamageAfterTheEnchantMultiplier() {
+    void classDamageStillAddsAfterTheEnchantMultiplier() {
         var def = rayOf(new EffectSpec.Damage(10, "kinetic"));
         var world = new FakeWorld();
         var caster = casterIn(world);
         caster.enchantDamagePercent = 50.0;
         caster.classDamageBonus = 3.0;
 
-        assertEquals(100 - 25, asWeaponTrigger(def, world, caster, victimAt(world, new Vec3(5, 0, 0))), EPS);
+        assertEquals(100 - 18, asWeaponTrigger(def, world, caster, victimAt(world, new Vec3(5, 0, 0))), EPS);
     }
 
-    // --- The other two build sites ---
-
-    /** A basic melee swing is always a weapon hit. Mutation MUTLVL-MELEE: drop withWeaponHit there. */
+    /** A basic melee swing deals its attack: 8. The old row read 15 (8 + level 7). */
     @Test
-    void aBasicMeleeSwingCarriesTheBonus() {
+    void aBasicMeleeSwingDealsItsAttackAlone() {
         var world = new FakeWorld();
         var caster = casterIn(world);
         caster.attackDamage = 8.0;
@@ -192,16 +153,12 @@ class LevelDamageWeaponOnlyTest {
                         new CastSpec.Melee(3, 120), List.of(new EffectSpec.WeaponDamage("kinetic"))),
                 caster.snapshot(), new Combatant(victim.snapshot(), victim), AttackCharge.FULL_CHARGE);
 
-        assertEquals(100 - 15, victim.health, EPS, "8 + level 7");
+        assertEquals(100 - 8, victim.health, EPS);
     }
 
-    /**
-     * A VOLLEY rebuilds its Caster every shot, from a fresh snapshot -- so the flag has to be carried
-     * down, not read off the committed Caster. Both shots of a trigger's volley carry it; a stone's
-     * carry neither. Mutation MUTLVL-VOLLEY: drop the withWeaponHit in volley() -> the trigger reads 80.
-     */
+    /** Both shots of a volley deal 10, from a trigger and from a stone alike. The old trigger row read 2 x 17. */
     @Test
-    void everyShotOfATriggersVolleyCarriesTheBonusAndAStonesDoesNot() {
+    void everyShotOfAVolleyDealsTheSameFromATriggerAndAStone() {
         double eye = 1.62;
         var def = new AbilityDefinition("test", "Test", "kinetic", 0, ResourceCost.FREE,
                 new CastSpec.Volley(0, 2, 1, new CastSpec.Ray(30)),
@@ -212,7 +169,7 @@ class LevelDamageWeaponOnlyTest {
         asWeaponTrigger(def, world, casterIn(world), victim);
         world.advanceTicks(1);
         assertEquals(2, victim.damageCalls, "both shots landed");
-        assertEquals(100 - 2 * 17, victim.health, EPS);
+        assertEquals(100 - 2 * 10, victim.health, EPS);
 
         var world2 = new FakeWorld();
         var victim2 = victimAt(world2, new Vec3(5, eye, 0));

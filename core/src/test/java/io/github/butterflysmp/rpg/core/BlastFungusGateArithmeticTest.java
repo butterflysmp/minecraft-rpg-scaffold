@@ -201,7 +201,7 @@ class BlastFungusGateArithmeticTest {
     /** Every damage figure the rows predict, through HitDamage with the rows' staging (level 1: 0 bonus, EXECUTED). */
     @Test
     void theSums() {
-        double level = LevelBonus.at(1).weaponDamage();
+        double level = 0.0;   // V1, 2026-12-12: a level adds no weapon damage (Ben removed the bonus)
         assertEquals(0.0, level, "level 1 adds nothing to a weapon hit");
         assertEquals(55.0, sent(55, 100, level));
         assertEquals(80.0, sent(80, 100, level));

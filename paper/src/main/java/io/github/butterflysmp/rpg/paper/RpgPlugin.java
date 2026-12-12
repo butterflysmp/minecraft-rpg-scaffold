@@ -227,9 +227,9 @@ public final class RpgPlugin extends JavaPlugin {
     /** The smithing table's upgrades of minted weapons, content/smithing.yml (the seat's brief, part g). */
     private io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing =
             new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of());
-    /** The game-wide damage rules, content/world_damage.yml (PLAN-world-damage.md): Ben's void share. */
+    /** The game-wide damage rules, content/world_damage.yml (PLAN-world-damage.md): Ben's void share and his punch. */
     private io.github.butterflysmp.rpg.paper.content.WorldDamageLoader.Rules worldDamage =
-            new io.github.butterflysmp.rpg.paper.content.WorldDamageLoader.Rules(java.util.OptionalDouble.empty());
+            io.github.butterflysmp.rpg.paper.content.WorldDamageLoader.Rules.none();
     /** The dev fixture of steps F4 + F5 (GATE-fight-ring.md), kept for onDisable and the selftest run end. */
     private io.github.butterflysmp.rpg.paper.fight.FightFixtures fightFixtures;
     private VeinSizeRegistry veinSizes;
@@ -1122,6 +1122,7 @@ public final class RpgPlugin extends JavaPlugin {
         // takes, so a selftest row's void tick reads cause=void.
         io.github.butterflysmp.rpg.paper.health.VoidHits voidHits = new io.github.butterflysmp.rpg.paper.health.VoidHits();
         listeners.bindVoidRule(worldDamage.voidShare(), voidHits);
+        listeners.bindPunch(worldDamage.punchDamage());   // Ben, 2026-12-12: "Yes punching should do 5"
         listeners.bindSmithing(smithing);   // the seat's brief, part g: the smithing table's upgrades
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets

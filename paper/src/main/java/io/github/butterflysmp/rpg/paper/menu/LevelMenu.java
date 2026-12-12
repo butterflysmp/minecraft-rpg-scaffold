@@ -140,7 +140,7 @@ public final class LevelMenu extends Menu {
         } else {
             lore.add(MenuIcons.line("Your level grants:", NamedTextColor.GRAY));
             for (String line : totals) lore.add(MenuIcons.line(line, NamedTextColor.AQUA));
-            lore.add(MenuIcons.line("Weapon Damage applies to weapon hits only.", NamedTextColor.DARK_GRAY));
+            // V1 (2026-12-12): the footnote "Weapon Damage applies to weapon hits only." went with the level's damage.
         }
         return MenuIcons.icon(Material.EXPERIENCE_BOTTLE,
                 MenuIcons.line("Level " + PlayerLevelLines.level(xp), NamedTextColor.GREEN), lore);

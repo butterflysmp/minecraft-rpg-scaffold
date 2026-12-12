@@ -411,9 +411,6 @@ public final class PlayerHealthSystem implements HealthListener {
             io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions fromSet =
                     io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions.of(activeSets);
             if (armorStrikes != null) armorStrikes.pass(player, activeSets);
-            // Its weapon damage is the exception, and has its own stat: no AccessoryStat reaches weapon hits
-            // only. Inert until a Caster is marked a weapon hit (seat ruling L1).
-            stats.reconcileLevelDamageModifiers(id, fromLevel.weaponDamageSources());
             Map<String, Double> desiredMax = new HashMap<>(HealthModifierItems.desiredModifiers(player, keys));
             desiredMax.putAll(GrowthModifierItems.desiredModifiers(player, keys, enchants));
             stats.reconcileMaxModifiers(id, AccessoryContributions.merged(AccessoryContributions.merged(desiredMax, fromSet.sources(AccessoryStat.MAX_HEALTH)),

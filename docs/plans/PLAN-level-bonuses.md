@@ -95,6 +95,7 @@ not" is dropped. Under the ruling, only one number stands: **+250**.
   is 0 BY DESIGN (weapon-only melee…). A flat accessory bonus would make an unarmed punch deal damage.
   CLASS_DAMAGE is the route that respects this: it applies only while a weapon of the matching class is
   held."* §3.5 leans on this.
+  **Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
 - **No custom item stacks above 1**, and the **Boltor's numbers are ruled** (CLAUDE.md *Standing
   decisions*). Neither is touched. The Boltor's `attack_damage 19` is used below only as an input to
   arithmetic.
@@ -316,6 +317,8 @@ combatant. Only their SOURCES are keyed to the held item.**
 | 10 | **Enchant Damage %** (`enchantDamagePercent`) | 0.0 | percent | passes | — | — | not a fit (enchant-owned, per `AccessoryStat`'s javadoc) |
 | 11 | **Attack Speed** | 1.0 | multiplier | **FAILS** (4-tick input grid) | — | — | not ruled in |
 | 12, 13 | **Quiver Size, Reload Time** | 0 | whole numbers | **FAILS** | **FAILS** | — | not ruled in |
+
+**Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
 
 **Ben ruled in rows 1, 2, 5, 6 and a damage bonus.** Rows 1, 2, 5 and 6 pass both halves. **Damage is the
 one that needs care**, in §3.5.

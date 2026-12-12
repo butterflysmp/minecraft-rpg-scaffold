@@ -47,14 +47,14 @@ class SummonBiteTest {
     static final double KNELL_EYE = (double) (2.1f * 1.6f);
 
     private static Combatant body(long id, Side side, double x, double z) {
-        return new Combatant(new CombatantSnapshot(new UUID(1, id), new Vec3(x, 0, z), 1.74, true, side, 4, 0, 0, 0, 1, 0,
+        return new Combatant(new CombatantSnapshot(new UUID(1, id), new Vec3(x, 0, z), 1.74, true, side, 4, 0, 0, 0, 1,
                 0, false), null);
     }
 
     /** A MOB-side body of the Knell's eye height, its feet at {@code (x, y, z)}. */
     private static Combatant knell(long id, double x, double y, double z) {
         return new Combatant(new CombatantSnapshot(new UUID(7, id), new Vec3(x, y, z), KNELL_EYE, true, Side.MOB, 4, 0, 0,
-                0, 1, 0, 0, false), null);
+                0, 1, 0, false), null);
     }
 
     /** A Knell-height body at LEVEL distance {@code r}, {@code degrees} off the wolf's facing (+x), its feet level with its. */
@@ -182,7 +182,7 @@ class SummonBiteTest {
         Combatant him = body(2, Side.PLAYER, 1.8, 0.3);
         Combatant other = body(3, Side.SUMMON, 1.8, -0.3);
         Combatant self = new Combatant(new CombatantSnapshot(WOLF, new Vec3(0.5, 0, 0), 1.088, true, Side.MOB, 4, 0, 0, 0, 1,
-                0, 0, false), null);
+                0, false), null);
         assertEquals(List.of(mob.id()), east(List.of(mob, him, other, self)),
                 "the SUMMON row of the one table, and its own id");
         BiPredicate<Vec3, Vec3> walled = (from, to) -> !to.equals(mob.state().sightPoint());
@@ -192,7 +192,7 @@ class SummonBiteTest {
 
     /** A passive body: a cow or a villager (CombatSides.passive), the snapshot's {@code passive} flag set. */
     private static Combatant passive(long id, double x, double z) {
-        return new Combatant(new CombatantSnapshot(new UUID(1, id), new Vec3(x, 0, z), 1.3, true, Side.MOB, 4, 0, 0, 0, 1, 0,
+        return new Combatant(new CombatantSnapshot(new UUID(1, id), new Vec3(x, 0, z), 1.3, true, Side.MOB, 4, 0, 0, 0, 1,
                 0, true), null);
     }
 

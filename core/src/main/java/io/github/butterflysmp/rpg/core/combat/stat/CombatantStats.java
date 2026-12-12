@@ -42,7 +42,9 @@ public final class CombatantStats {
      */
     public void register(UUID id, double baseMax, boolean player) {
         // Players base attack at 0 -- weapon-only melee: the held weapon contributes a MAIN_HAND
-        // attack modifier via the reconcile loop, so an unarmed player deals nothing.
+        // attack modifier via the reconcile loop, so an unarmed player's ATTACK STAT is 0. Until 2026-12-12 that meant
+        // he dealt nothing; BEN: "Yes punching should do 5". A punch is now its own flat amount (core's Punch, content
+        // world_damage.yml), never this stat, which stays 0 (the seat's P4).
         states.put(id, new HealthState(baseMax, 0.0, player));
     }
 
@@ -144,15 +146,6 @@ public final class CombatantStats {
     public double classDamageValue(UUID id) {
         HealthState state = states.get(id);
         return state == null ? 0.0 : state.classDamageValue();
-    }
-
-    /**
-     * Resolved LEVEL weapon-damage bonus (0.0 + modifiers). 0.0 when untracked, and on every mob: mobs
-     * are never reconciled, and a mob has no level.
-     */
-    public double levelDamageValue(UUID id) {
-        HealthState state = states.get(id);
-        return state == null ? 0.0 : state.levelDamageValue();
     }
 
     /**
@@ -492,17 +485,6 @@ public final class CombatantStats {
         HealthState state = states.get(id);
         if (state == null) return;
         ModifierReconciler.reconcile(state.classDamageTarget(), desired);
-    }
-
-    /**
-     * Converge the LEVEL weapon-damage modifiers to {@code desired}. Same leak-proof diff as the class
-     * bonus above, and as silent. One source today, {@code LevelBonus.SOURCE}. No-op on an untracked
-     * combatant.
-     */
-    public void reconcileLevelDamageModifiers(UUID id, Map<String, Double> desired) {
-        HealthState state = states.get(id);
-        if (state == null) return;
-        ModifierReconciler.reconcile(state.levelDamageTarget(), desired);
     }
 
     /**

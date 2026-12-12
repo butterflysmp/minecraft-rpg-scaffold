@@ -46,7 +46,6 @@ class CritChanceEnchantTest {
     void levelOneAddsNoCritAndNoWeaponDamage() {
         var one = io.github.butterflysmp.rpg.core.progression.LevelBonus.at(1);
         assertEquals(0.0, one.critChance());
-        assertEquals(0.0, one.weaponDamage());
         assertTrue(io.github.butterflysmp.rpg.core.progression.LevelBonus.at(50).critChance() > 0.0, "control: the level does grant it");
     }
 }

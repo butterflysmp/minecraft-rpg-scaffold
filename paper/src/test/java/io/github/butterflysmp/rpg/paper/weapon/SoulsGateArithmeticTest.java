@@ -62,10 +62,9 @@ class SoulsGateArithmeticTest {
      */
     @Test
     void so7_theHitSum_andTheCritStagedAway() {
-        assertEquals(0.0, LevelBonus.at(1).weaponDamage(), "level 1 adds no weapon damage");
         assertEquals(1.0, AttackCharge.scale(AttackCharge.FULL_CHARGE));
         assertEquals(71.0, HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(71, 100), 0.0, 0.0
-                + LevelBonus.at(1).weaponDamage()), AttackCharge.scale(AttackCharge.FULL_CHARGE), 1.0));
+                + 0.0), AttackCharge.scale(AttackCharge.FULL_CHARGE), 1.0));
         assertEquals("71.000", String.format(java.util.Locale.ROOT, "%.3f", 71.0));
 
         CombatantStats stats = new CombatantStats();

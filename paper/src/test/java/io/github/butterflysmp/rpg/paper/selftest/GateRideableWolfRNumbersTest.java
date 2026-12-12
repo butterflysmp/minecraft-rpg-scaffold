@@ -91,7 +91,7 @@ class GateRideableWolfRNumbersTest {
 
     private static Combatant body(long id, double x, double z, double eye, boolean passive) {
         return new Combatant(new CombatantSnapshot(new UUID(2, id), new Vec3(x, 0, z), eye, true,
-                MobHostility.Side.MOB, 4, 0, 0, 0, 1, 0, 0, passive), null);
+                MobHostility.Side.MOB, 4, 0, 0, 0, 1, 0, passive), null);
     }
 
     /** Who the shipped bite bites, from W's feet at the origin, facing {@code yaw}, aimed at {@code aimedAt}. */

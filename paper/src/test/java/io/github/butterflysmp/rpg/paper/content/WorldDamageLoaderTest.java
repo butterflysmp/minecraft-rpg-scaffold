@@ -56,7 +56,34 @@ class WorldDamageLoaderTest {
         var rules = new WorldDamageLoader(log).load(Path.of("src/main/resources/content/world_damage.yml").toFile());
         assertEquals(0.10, rules.voidShare().orElseThrow(), 0.0);
         assertEquals(List.of("INFO Loaded world damage: void takes 0.10 of a player's maximum health per void tick,"
-                + " defence bypassed; mobs unchanged"), lines);
+                + " defence bypassed; mobs unchanged",
+                "INFO Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in hand"), lines);
+    }
+
+    /** BEN, 2026-12-12: "Yes punching should do 5." The shipped file, read from the source tree. */
+    @Test
+    void theShippedFileCarriesBensPunch() {
+        var rules = new WorldDamageLoader(log).load(Path.of("src/main/resources/content/world_damage.yml").toFile());
+        assertEquals(5.0, rules.punchDamage().orElseThrow(), 0.0);
+    }
+
+    @Test
+    void thePunchArrivesAndIsRefusedByName() throws IOException {
+        Path file = dir.resolve("world_damage.yml");
+        Files.writeString(file, "void:\n  share_of_max_per_tick: 0.1\npunch:\n  damage: 7\n", StandardCharsets.UTF_8);
+        assertEquals(7.0, new WorldDamageLoader(log).load(file.toFile()).punchDamage().orElseThrow(), 0.0);
+        for (String bad : new String[] {"0", "-5", "five", ".nan", ".inf"}) {
+            Files.writeString(file, "void:\n  share_of_max_per_tick: 0.1\npunch:\n  damage: " + bad + "\n",
+                    StandardCharsets.UTF_8);
+            var rules = new WorldDamageLoader(log).load(file.toFile());
+            assertTrue(rules.punchDamage().isEmpty(), bad);
+            assertEquals(0.1, rules.voidShare().orElseThrow(), 0.0, "a refused punch refuses nothing else");
+        }
+        assertEquals(5, lines.stream().filter(l -> l.startsWith("WARNING Refusing the punch: punch.damage is '")).count(),
+                text());
+        Files.writeString(file, "void:\n  share_of_max_per_tick: 0.1\n", StandardCharsets.UTF_8);
+        assertTrue(new WorldDamageLoader(log).load(file.toFile()).punchDamage().isEmpty());
+        assertTrue(text().contains("Refusing the punch: punch.damage is missing"), text());
     }
 
     /** The value arrives, in both directions: a round trip of two different shares. */

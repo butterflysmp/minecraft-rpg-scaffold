@@ -40,7 +40,7 @@ class AbilityServiceChronosTest {
     }
 
     private static CombatantSnapshot him(double percent) {
-        return new CombatantSnapshot(HIM, Vec3.ZERO, 1.62, true, MobHostility.Side.PLAYER, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
+        return new CombatantSnapshot(HIM, Vec3.ZERO, 1.62, true, MobHostility.Side.PLAYER, 0.0, 0.0, 0.0, 0.0, 1.0,
                 percent);
     }
 

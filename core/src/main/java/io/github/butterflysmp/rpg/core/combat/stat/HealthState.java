@@ -48,14 +48,6 @@ public final class HealthState {
      */
     private final Stat classDamage = new Stat(0.0);
     /**
-     * The LEVEL's weapon-damage bonus (Ben, 2026-09-29: +1 per level-up), base 0.0. A stat and not a
-     * {@code classDamage} source because it must reach WEAPON hits only, and a stat alone cannot know
-     * which hit is a weapon's: {@code Caster.weaponLevelDamage} reads it only when the cast was built on a
-     * weapon path (seat ruling L1). Kept apart from {@code classDamage} so a stone cast, which reads that
-     * one, never sees this one.
-     */
-    private final Stat levelDamage = new Stat(0.0);
-    /**
      * Enchant damage: the sum of the PERCENTAGES granted by the damage enchants active on the weapon
      * this combatant is HOLDING, whose class matches that weapon's own. Base 0.0, no constructor
      * parameter -- the entire value is item-contributed, like attack speed and the class bonus.
@@ -276,7 +268,8 @@ public final class HealthState {
      *
      * Attack damage is the second {@link Stat} on the same combatant -- {@code base + Σ(modifiers)},
      * exactly like max HP, but with no current and no clamp, because attack damage is read on demand,
-     * never depleted. A player bases at 0 (weapon-only: no weapon, no hit); a mob bases from its
+     * never depleted. A player bases at 0 (weapon-only: no weapon, no hit until 2026-12-12; BEN: "Yes punching
+     * should do 5" -- a punch is now its own flat amount, core's Punch, and this base stays 0); a mob bases from its
      * vanilla attack-damage attribute (the mirror of bootstrapping mob HP from vanilla max).
      */
     public HealthState(double baseMax, double baseAttack, boolean player) {
@@ -447,15 +440,6 @@ public final class HealthState {
 
     public int classDamageModifierCount() {
         return classDamage.modifierCount();
-    }
-
-    /**
-     * The resolved LEVEL weapon-damage bonus: {@code 0.0 + Sum(modifiers)}. A summand, 0 contributes
-     * nothing. Carried to every cast on the snapshot, and ADDED only on a weapon hit -- see
-     * {@link #levelDamage}.
-     */
-    public double levelDamageValue() {
-        return levelDamage.value();
     }
 
     // --- Enchant damage: a fifth Stat, a PERCENT, base 0.0 ------------------------------------------
@@ -862,17 +846,6 @@ public final class HealthState {
                 return classDamage.putModifier(source, amount);
             }
             @Override public boolean clearModifier(String source) { return classDamage.removeModifier(source); }
-        };
-    }
-
-    /** The level weapon-damage modifier surface. A plain {@link Stat}, like class damage. */
-    ModifierTarget levelDamageTarget() {
-        return new ModifierTarget() {
-            @Override public Set<String> sources() { return levelDamage.sources(); }
-            @Override public boolean setModifier(String source, double amount) {
-                return levelDamage.putModifier(source, amount);
-            }
-            @Override public boolean clearModifier(String source) { return levelDamage.removeModifier(source); }
         };
     }
 

@@ -113,6 +113,7 @@ Design doc written: **`DESIGN-damage-system.md`** (also at
     getNoDamageTicks()==0 so it never double-flashes melee). **The mob nameplate is the
     witness — no popup needed for 1a.** Weapon-only melee decided (unarmed does nothing;
     kits always grant weapons; reversible later if weaponless states matter).
+    **Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
   - **Pass 1b (NOT STARTED):** the damage-number popup — the single largest chunk, all
     net-new PacketEvents surface. Split OUT of 1a so packet-protocol risk is isolated
     from damage-math risk.

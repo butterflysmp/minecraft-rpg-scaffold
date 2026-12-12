@@ -79,10 +79,11 @@ import java.util.UUID;
  * {@code enchantDamagePercent} was made a percent to sidestep -- except that there the neutral
  * value genuinely was 0.0, and here there is no neutral value at all. So it fails loud instead.
  *
- * <p>{@code levelDamageBonus} is the player level's weapon-damage bonus (PLAN-level-bonuses.md), a
- * summand, 0.0 neutral. <b>Every snapshot carries it, and only a weapon hit adds it</b>: the snapshot
- * cannot know whether it will feed a weapon trigger or a stone cast, so the gate is on {@code Caster}
- * ({@code weaponLevelDamage}), not here.
+ * <p><b>No level damage.</b> A {@code levelDamageBonus} summand stood between {@code critMultiplier} and
+ * {@code cooldownReductionPercent} until 2026-12-12, when Ben removed the level's damage bonus (<i>"I also want to
+ * remove the damage bonus gained from player level."</i>). Every constructor lost that one argument; a call written
+ * for the old eleven-argument form would now compile against the Chronos form with its level read as a cooldown
+ * reduction, which is why every call site was edited by hand that day.
  *
  * <p>{@code passive} (the seat's U1, 2026-11-29; Ben: "5. Yes", area abilities spare passive animals and villagers): a
  * MOB-side body that is not a hostile kind and is not targeting a player at the capture. Read by the paper classifier
@@ -102,7 +103,7 @@ import java.util.UUID;
 public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                                 io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                                 double classDamageBonus, double enchantDamagePercent,
-                                double critMultiplier, double levelDamageBonus,
+                                double critMultiplier,
                                 double cooldownReductionPercent, boolean passive, double maxHealth, double bodyHeight) {
 
     /**
@@ -115,29 +116,29 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                              double classDamageBonus, double enchantDamagePercent,
-                             double critMultiplier, double levelDamageBonus, double cooldownReductionPercent,
+                             double critMultiplier, double cooldownReductionPercent,
                              boolean passive, double maxHealth) {
         this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
-                critMultiplier, levelDamageBonus, cooldownReductionPercent, passive, maxHealth, Double.NaN);
+                critMultiplier, cooldownReductionPercent, passive, maxHealth, Double.NaN);
     }
 
     /** Every snapshot before U4: max health unknown (NaN). */
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                              double classDamageBonus, double enchantDamagePercent,
-                             double critMultiplier, double levelDamageBonus, double cooldownReductionPercent,
+                             double critMultiplier, double cooldownReductionPercent,
                              boolean passive) {
         this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
-                critMultiplier, levelDamageBonus, cooldownReductionPercent, passive, Double.NaN);
+                critMultiplier, cooldownReductionPercent, passive, Double.NaN);
     }
 
     /** Every snapshot before U1: not passive. */
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                              double classDamageBonus, double enchantDamagePercent,
-                             double critMultiplier, double levelDamageBonus, double cooldownReductionPercent) {
+                             double critMultiplier, double cooldownReductionPercent) {
         this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
-                critMultiplier, levelDamageBonus, cooldownReductionPercent, false);
+                critMultiplier, cooldownReductionPercent, false);
     }
 
     public CombatantSnapshot {
@@ -156,9 +157,9 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                              double classDamageBonus, double enchantDamagePercent,
-                             double critMultiplier, double levelDamageBonus) {
+                             double critMultiplier) {
         this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
-                critMultiplier, levelDamageBonus, 0.0, false);
+                critMultiplier, 0.0, false);
     }
 
     /**

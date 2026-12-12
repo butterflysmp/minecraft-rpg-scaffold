@@ -15,6 +15,13 @@ import java.util.Optional;
  *
  * <p>The terms are snapshotted at the shot because the hit can arrive seconds later, when he may hold another weapon: the
  * score and the attack damage at the hit would be that weapon's.
+ *
+ * <p><b>{@code levelDamageBonus} IS KEPT FOR THE SAVED SHAPE ONLY</b> (2026-12-12). Ben removed the level's damage
+ * bonus that day (<i>"I also want to remove the damage bonus gained from player level."</i>), and the snapshot lost its
+ * level term. The field stays in the record and in {@link #encode}'s seventh slot because an arrow stamped before the
+ * change sits in a chunk, and changing the string's shape would be a change to saved data, which the seat's V1 STOPs on.
+ * {@link #of} now writes {@code 0.0} there, and {@link #applyTo} reads nothing from it: an arrow stamped with a level
+ * before the change lands without it, as every hit now does.
  */
 public record ShotStamp(String weaponId, double force, double attackDamage, double classDamageBonus,
                         double enchantDamagePercent, double critMultiplier, double levelDamageBonus, int triggerScore,
@@ -44,7 +51,7 @@ public record ShotStamp(String weaponId, double force, double attackDamage, doub
     public static ShotStamp of(String weaponId, double force, CombatantSnapshot atShot, int triggerScore,
                                java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveEnchant> behaviourEnchants) {
         return new ShotStamp(weaponId, force, atShot.attackDamage(), atShot.classDamageBonus(),
-                atShot.enchantDamagePercent(), atShot.critMultiplier(), atShot.levelDamageBonus(), triggerScore,
+                atShot.enchantDamagePercent(), atShot.critMultiplier(), 0.0, triggerScore,   // 0.0: the saved slot only
                 behaviourEnchants);
     }
 
@@ -74,8 +81,7 @@ public record ShotStamp(String weaponId, double force, double attackDamage, doub
     /** The caster at the hit: the LIVE shooter (who and where he is) carrying the STAMPED damage terms. */
     public CombatantSnapshot applyTo(CombatantSnapshot live) {
         return new CombatantSnapshot(live.id(), live.position(), live.eyeHeight(), live.alive(), live.side(),
-                live.attackSpeed(), attackDamage, classDamageBonus, enchantDamagePercent, critMultiplier,
-                levelDamageBonus);
+                live.attackSpeed(), attackDamage, classDamageBonus, enchantDamagePercent, critMultiplier);
     }
 
     /** Double.toString round-trips every finite double exactly. Weapon ids are [a-z0-9_], so the separator never occurs. */

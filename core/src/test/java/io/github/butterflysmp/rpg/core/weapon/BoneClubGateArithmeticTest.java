@@ -30,7 +30,7 @@ class BoneClubGateArithmeticTest {
     /** BC4: every term. sent = ((44 x score/100) x 1.0 + 0 + 0) x 1.0 x (1 or 2). */
     @Test
     void theHitAtOneHundredAndTwoHundred() {
-        double level = LevelBonus.at(1).weaponDamage();
+        double level = 0.0;   // V1, 2026-12-12: a level adds no weapon damage (Ben removed the bonus)
         assertEquals(0.0, level);
         assertEquals(0.0, LevelBonus.at(1).critChance(), "level 1 adds no crit chance");
         assertEquals(44.0, HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(44, 100), 0.0, 0.0 + level), 1.0, 1.0));

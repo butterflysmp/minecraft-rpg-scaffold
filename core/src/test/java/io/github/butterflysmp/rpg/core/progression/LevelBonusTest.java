@@ -49,7 +49,6 @@ class LevelBonusTest {
             String at = "level " + level;
             assertEquals(level, bonus.level(), at);
             assertEquals(healthCountedByLevelUp(level), bonus.maxHealth(), at + " max health");
-            assertEquals(level - 1, bonus.weaponDamage(), at + " weapon damage: +1 per level-up");
             assertEquals(reached(REGEN_LEVELS, level) / 5.0, bonus.healthRegenPerSecond(), at + " regen");
             assertEquals(reached(DEFENSE_LEVELS, level), bonus.defense(), at + " defense");
             assertEquals(reached(CRIT_LEVELS, level) / 100.0, bonus.critChance(), at + " crit chance");
@@ -63,9 +62,6 @@ class LevelBonusTest {
         assertEquals(240.0, LevelBonus.at(49).maxHealth(), "48 level-ups of +5");
         assertEquals(250.0, LevelBonus.at(50).maxHealth(), "Ben: 'for a total of +250'");
         assertEquals(10.0, LevelBonus.at(50).maxHealth() - LevelBonus.at(49).maxHealth(), "49 -> 50 pays +10");
-
-        assertEquals(0.0, LevelBonus.at(1).weaponDamage());
-        assertEquals(49.0, LevelBonus.at(50).weaponDamage(), "Ben: 'Yes' to +49 at 50");
 
         assertEquals(0.0, LevelBonus.at(9).healthRegenPerSecond());
         assertEquals(0.2, LevelBonus.at(10).healthRegenPerSecond(), "+1 HP per 5 seconds, from level 10");
@@ -90,6 +86,41 @@ class LevelBonusTest {
         LevelBonus top = LevelBonus.at(50);
         assertEquals(2.0, HealthRegen.BASE_PER_SECOND + top.healthRegenPerSecond(), "10 HP per 5 seconds");
         assertEquals(0.2, Crit.BASE_CHANCE + top.critChance(), "15% base + 5%");
+    }
+
+    /**
+     * The seat's V2 (2026-12-12): removing the level's weapon damage moves none of the other four. Literals at levels 1,
+     * 2, 10, 30 and the cap, first run GREEN against the LevelBonus that still carried the damage term (3ec4a556).
+     */
+    @Test
+    void theOtherFourBonusesAreUnchangedAtOneTwoTenThirtyAndTheCap() {
+        int[] levels = {1, 2, 10, 30, PlayerLevel.ACTIVE_CAP};
+        double[] maxHealth = {0.0, 5.0, 45.0, 145.0, 250.0};
+        double[] regen = {0.0, 0.0, 0.2, 1.0, 1.8};
+        double[] defense = {0.0, 0.0, 2.0, 6.0, 10.0};
+        double[] crit = {0.0, 0.0, 0.01, 0.03, 0.05};
+        assertEquals(50, PlayerLevel.ACTIVE_CAP, "the cap these literals were written for");
+        for (int i = 0; i < levels.length; i++) {
+            LevelBonus bonus = LevelBonus.at(levels[i]);
+            String at = "level " + levels[i];
+            assertEquals(maxHealth[i], bonus.maxHealth(), 0.0, at + " max health");
+            assertEquals(regen[i], bonus.healthRegenPerSecond(), 0.0, at + " regen");
+            assertEquals(defense[i], bonus.defense(), 0.0, at + " defense");
+            assertEquals(crit[i], bonus.critChance(), 0.0, at + " crit chance");
+        }
+    }
+
+    /**
+     * The seat's V1 (2026-12-12; Ben: "I also want to remove the damage bonus gained from player level."): a level is
+     * these four bonuses and nothing else. Until that day a fifth, {@code weaponDamage} (+1 per level-up), sat between
+     * max health and regen. Read off the record itself, so the term cannot come back under any name without this
+     * failing: the list of components is exactly the level and the four.
+     */
+    @Test
+    void aLevelCarriesNoWeaponDamageTerm() {
+        List<String> components = java.util.Arrays.stream(LevelBonus.class.getRecordComponents())
+                .map(java.lang.reflect.RecordComponent::getName).toList();
+        assertEquals(List.of("level", "maxHealth", "healthRegenPerSecond", "defense", "critChance"), components);
     }
 
     @Test
@@ -123,7 +154,5 @@ class LevelBonusTest {
         for (AccessoryStat stat : AccessoryStat.values()) {
             assertTrue(LevelBonus.at(1).sources(stat).isEmpty(), "level 1 carries no modifier for " + stat);
         }
-        assertEquals(Map.of("level", 49.0), top.weaponDamageSources());
-        assertTrue(LevelBonus.at(1).weaponDamageSources().isEmpty(), "level 1 carries no damage modifier");
     }
 }

@@ -11,17 +11,18 @@ import java.util.Map;
  * lifetime XP every pass, so retuning a number here, or raising {@link PlayerLevel#ACTIVE_CAP}, costs no
  * migration.
  *
- * <h2>BEN'S WORDS, AND THE ONE CONVENTION UNDER ALL FIVE</h2>
+ * <h2>BEN'S WORDS, AND THE ONE CONVENTION UNDER ALL FOUR</h2>
  *
  * <p>Ben, 2026-09-29, verbatim in the plan. <b>Level 1 grants nothing</b>: every bonus is paid on a
  * LEVEL-UP, so a new player has the base stats and the first +5 HP arrives at level 2.
  *
+ * <p><b>A LEVEL ADDS NO WEAPON DAMAGE, at any level.</b> Ben, 2026-12-12: <i>"I also want to remove the damage
+ * bonus gained from player level."</i> Until that day a fifth bonus, +1 weapon damage per level-up (L50 +49), reached
+ * weapon hits only; it is gone with every carrier that existed only for it (the seat's V1).
+ *
  * <ul>
  *   <li><b>Max health:</b> +5 per level-up, and the 49 &rarr; 50 level-up pays +10. L1 0, L2 5, L49 240,
  *       L50 250. Custom HP, the unit every gear file authors in.</li>
- *   <li><b>Weapon damage:</b> +1 per level-up, L50 +49. <b>Weapon hits only</b> -- see
- *       {@code Caster.weaponLevelDamage}. It is not a stat source here, because no stat reaches only
- *       weapons (seat ruling L1).</li>
  *   <li><b>Health regen:</b> +1 HP per 5 seconds at each of levels 10, 15, ..., 50 -- nine steps. The
  *       engine's unit is HP per SECOND, so a step is {@code 1 / 5.0}.</li>
  *   <li><b>Defense:</b> +1 point at each of levels 5, 10, ..., 50 -- ten steps.</li>
@@ -41,7 +42,7 @@ import java.util.Map;
  * refusal {@link PlayerLevel#totalForLevel} gives a bad level. Callers pass
  * {@link PlayerLevel#effectiveLevel}, which cannot exceed the cap.
  */
-public record LevelBonus(int level, double maxHealth, double weaponDamage, double healthRegenPerSecond,
+public record LevelBonus(int level, double maxHealth, double healthRegenPerSecond,
                          double defense, double critChance) {
 
     /**
@@ -56,7 +57,7 @@ public record LevelBonus(int level, double maxHealth, double weaponDamage, doubl
             throw new IllegalArgumentException(
                     "no level bonus for level " + level + "; levels are 1.." + PlayerLevel.ACTIVE_CAP);
         }
-        return new LevelBonus(level, maxHealth(level), level - 1, regenSteps(level) / 5.0,
+        return new LevelBonus(level, maxHealth(level), regenSteps(level) / 5.0,
                 level / 5, (level / 10) / 100.0);
     }
 
@@ -84,15 +85,6 @@ public record LevelBonus(int level, double maxHealth, double weaponDamage, doubl
      * <p>Through {@link AccessoryContributions#sourceValue}, the per-stat seam an accessory's amount
      * takes, so a future health-regen cap reaches the level too.
      */
-    /**
-     * The weapon-damage bonus as a desired-source map for the LEVEL DAMAGE stat
-     * ({@code CombatantStats.reconcileLevelDamageModifiers}). Its own stat, not an {@link AccessoryStat},
-     * because no accessory stat reaches weapon hits only. Empty at level 1, like {@link #sources}.
-     */
-    public Map<String, Double> weaponDamageSources() {
-        return weaponDamage == 0.0 ? Map.of() : Map.of(SOURCE, weaponDamage);
-    }
-
     public Map<String, Double> sources(AccessoryStat stat) {
         double amount = switch (stat) {
             case MAX_HEALTH -> maxHealth;

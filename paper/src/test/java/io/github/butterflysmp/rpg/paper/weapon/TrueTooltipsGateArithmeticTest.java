@@ -33,14 +33,13 @@ class TrueTooltipsGateArithmeticTest {
 
     /** The PLAYERHIT a row predicts: the item term, plus level 1's bonus and a class term of 0, at charge 1, crit 1 or 2. */
     private static List<String> hit(double itemTerm) {
-        double level = LevelBonus.at(1).weaponDamage();
+        double level = 0.0;   // V1, 2026-12-12: a level adds no weapon damage (Ben removed the bonus)
         double base = HitDamage.hitBase(itemTerm, 0.0, 0.0 + level);
         return List.of(sent(HitDamage.dealt(base, 1.0, 1.0)), sent(HitDamage.dealt(base, 1.0, 2.0)));
     }
 
     @Test
     void theLevelAndTheMobAreAsStaged() {
-        assertEquals(0.0, LevelBonus.at(1).weaponDamage(), "level 1 adds no weapon damage (setup stages level 1)");
         assertEquals(1000.0, MobScaling.maxHealth(200, false, true, 100), "a max_health 200 zombie at score 100");
     }
 

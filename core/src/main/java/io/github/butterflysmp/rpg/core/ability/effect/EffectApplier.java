@@ -193,7 +193,7 @@ public final class EffectApplier {
                 // fix a defect that does not exist.
                 double amount = HitDamage.dealt(
                         HitDamage.hitBase(GearScore.scaledDamage(d.amount(), caster.triggerScore()),
-                                caster.enchantDamagePercent(), caster.classDamageBonus() + caster.weaponLevelDamage()),
+                                caster.enchantDamagePercent(), caster.classDamageBonus()),
                         caster.chargeScale(), caster.critMultiplier());
                 if (amount > 0 && target.state().alive()) {
                     // WILDFIRE (2026-11-24): the chain's factor, its own term, multiplying the WHOLE dealt amount (after
@@ -217,14 +217,16 @@ public final class EffectApplier {
                 // off-thread read. There is no longer a world method that could perform one.
                 //
                 // A resolved 0 means unarmed (or untracked) -- deal nothing rather than fire a
-                // spurious 0-damage seam. Unarmed STAYS 0 structurally, not by convention: no held
+                // spurious 0-damage seam. (A PUNCH never reaches this arm: since 2026-12-12, BEN: "Yes punching should
+                // do 5", it is its own flat amount, landed by the melee listener through core's Punch.) Unarmed STAYS
+                // 0 HERE structurally, not by convention: no held
                 // weapon means no weapon class means no matching grant means a bonus of 0, so
                 // weapon-only melee cannot be resurrected by gear. Element travels here too, and is
                 // still not math -- a basic attack is the arm accrual most depends on, because a
                 // weapon swinging faster than the burn lasts is what makes the refresh path routine.
                 double amount = HitDamage.dealt(
                         HitDamage.hitBase(caster.attackDamage(), caster.enchantDamagePercent(),
-                                caster.classDamageBonus() + caster.weaponLevelDamage()),
+                                caster.classDamageBonus()),
                         caster.chargeScale(), caster.critMultiplier());
                 if (amount > 0 && target.state().alive()) {
                     amount *= world.hitChainFactor(caster, target);   // WILDFIRE, the same term for the stat-reading arm

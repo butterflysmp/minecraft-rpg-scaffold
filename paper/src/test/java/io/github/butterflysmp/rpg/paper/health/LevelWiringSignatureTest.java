@@ -23,15 +23,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code LevelBonus}, not from the stat.
  *
  * <p>The guard: each of Ben's four stats has its {@code fromLevel.sources(...)} on the line directly after
- * its fragments' map, inside the same {@code merged(...)} call; no other stat has one; and the weapon damage
- * reconciles once, from {@code weaponDamageSources()}.
+ * its fragments' map, inside the same {@code merged(...)} call; no other stat has one; and nothing reconciles a
+ * level damage (V1, 2026-12-12: Ben removed the level's damage bonus; it reconciled once until then).
  */
 class LevelWiringSignatureTest {
 
     private static final Path HEALTH = Path.of(
             "src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper", "health", "PlayerHealthSystem.java");
 
-    /** Ben's four stat bonuses (2026-09-29). The fifth, weapon damage, is its own stat. */
+    /** Ben's four stat bonuses (2026-09-29). A fifth, weapon damage, was removed on 2026-12-12. */
     private static final List<AccessoryStat> GRANTED = List.of(AccessoryStat.MAX_HEALTH, AccessoryStat.CRIT_CHANCE,
             AccessoryStat.HEALTH_REGEN, AccessoryStat.DEFENSE);
 
@@ -58,12 +58,14 @@ class LevelWiringSignatureTest {
         assertEquals(GRANTED.size(), levelReads, "the level merges into Ben's four stats and no other");
     }
 
+    /** V1 (2026-12-12): the level feeds no damage stat. The control is that the scan read the file. */
     @Test
-    void theWeaponDamageReconcilesOnceFromItsOwnSources() throws IOException {
+    void nothingReconcilesALevelDamage() throws IOException {
         List<String> lines = Files.readAllLines(HEALTH, StandardCharsets.UTF_8);
+        assertTrue(lines.size() > 300, "the scan must have read the file, read " + lines.size());
         long calls = lines.stream()
-                .filter(line -> line.contains("stats.reconcileLevelDamageModifiers(id, fromLevel.weaponDamageSources());"))
+                .filter(line -> line.contains("LevelDamage") || line.contains("weaponDamageSources"))
                 .count();
-        assertEquals(1, calls, "one reconcile call for the level damage stat");
+        assertEquals(0, calls, "no level damage is reconciled");
     }
 }

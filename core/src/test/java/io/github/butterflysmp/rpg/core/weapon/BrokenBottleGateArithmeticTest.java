@@ -20,7 +20,7 @@ class BrokenBottleGateArithmeticTest {
     /** BB3: sent = (18 x score / 100) x 1.0 (no damage enchant) + 0 (class, BASE) + 0 (level 1) ; x 1.0 charge ; x 1 or 2. */
     @Test
     void theHitAtOneHundredAndTwoHundred() {
-        double level = LevelBonus.at(1).weaponDamage();
+        double level = 0.0;   // V1, 2026-12-12: a level adds no weapon damage (Ben removed the bonus)
         assertEquals(0.0, level);
         assertEquals(18.0, GearScore.scaledDamage(18, 100) * 1.0 + 0.0 + level);
         assertEquals(36.0, GearScore.scaledDamage(18, 100) * (1.0 + Crit.BASE_DAMAGE), "the allowed crit reading at 100");

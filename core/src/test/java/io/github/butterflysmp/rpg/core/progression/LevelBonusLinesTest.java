@@ -18,19 +18,19 @@ class LevelBonusLinesTest {
 
     @Test
     void eachLevelUpNamesOnlyWhatMoved() {
-        assertEquals(List.of("+5 Max Health", "+1 Weapon Damage"), LevelBonusLines.gainedAt(2));
-        assertEquals(List.of("+5 Max Health", "+1 Weapon Damage", "+1 Defense"), LevelBonusLines.gainedAt(5));
-        assertEquals(List.of("+5 Max Health", "+1 Weapon Damage", "+1 Health Regen/5s", "+1 Defense",
+        assertEquals(List.of("+5 Max Health"), LevelBonusLines.gainedAt(2));
+        assertEquals(List.of("+5 Max Health", "+1 Defense"), LevelBonusLines.gainedAt(5));
+        assertEquals(List.of("+5 Max Health", "+1 Health Regen/5s", "+1 Defense",
                 "+1% Crit Chance"), LevelBonusLines.gainedAt(10), "the first level every stat moves");
-        assertEquals(List.of("+5 Max Health", "+1 Weapon Damage", "+1 Health Regen/5s", "+1 Defense"),
+        assertEquals(List.of("+5 Max Health", "+1 Health Regen/5s", "+1 Defense"),
                 LevelBonusLines.gainedAt(15));
-        assertEquals(List.of("+10 Max Health", "+1 Weapon Damage", "+1 Health Regen/5s", "+1 Defense",
+        assertEquals(List.of("+10 Max Health", "+1 Health Regen/5s", "+1 Defense",
                 "+1% Crit Chance"), LevelBonusLines.gainedAt(50), "the 49 -> 50 level-up pays +10");
     }
 
     @Test
     void theTotalsAtFiftyAreBensTotals() {
-        assertEquals(List.of("+250 Max Health", "+49 Weapon Damage", "+9 Health Regen/5s", "+10 Defense",
+        assertEquals(List.of("+250 Max Health", "+9 Health Regen/5s", "+10 Defense",
                 "+5% Crit Chance"), LevelBonusLines.totals(LevelBonus.at(50)));
     }
 
@@ -57,6 +57,27 @@ class LevelBonusLinesTest {
             }
         }
         org.junit.jupiter.api.Assertions.assertTrue(seen > 0, "the sweep found no regen line at all");
+    }
+
+    /**
+     * V1 and V3 (2026-12-12; Ben: "I also want to remove the damage bonus gained from player level."): the level screen
+     * names no damage, gained or total, at any level. It printed "+1 Weapon Damage" on every level-up and "+49 Weapon
+     * Damage" in the total at 50 until that day. The sweep's control is that it read lines at all.
+     */
+    @Test
+    void noLevelLineNamesDamage_atEveryLevel() {
+        int read = 0;
+        for (int level = 1; level <= PlayerLevel.ACTIVE_CAP; level++) {
+            for (String line : LevelBonusLines.gainedAt(level)) {
+                read++;
+                org.junit.jupiter.api.Assertions.assertFalse(line.contains("Damage"), "level " + level + ": " + line);
+            }
+            for (String line : LevelBonusLines.totals(LevelBonus.at(level))) {
+                read++;
+                org.junit.jupiter.api.Assertions.assertFalse(line.contains("Damage"), "level " + level + ": " + line);
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(read > 100, "the sweep read " + read + " lines");
     }
 
     @Test

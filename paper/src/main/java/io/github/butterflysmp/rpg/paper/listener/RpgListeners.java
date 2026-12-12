@@ -585,6 +585,18 @@ public final class RpgListeners implements Listener {
                 + " score=" + pdc.get(adapters.keys().gearScore, org.bukkit.persistence.PersistentDataType.INTEGER));
     }
 
+    /**
+     * BEN'S PUNCH (2026-12-12: "Yes punching should do 5"): our damage for a melee hit on a mob with no weapon of ours in
+     * hand, from {@code content/world_damage.yml}. Empty until bound or when the loader refused it: a punch then deals
+     * nothing, as before. Read by {@link #onPlayerMeleeAttack}.
+     */
+    private java.util.OptionalDouble punchDamage = java.util.OptionalDouble.empty();
+
+    /** Binds the punch's authored amount ({@code WorldDamageLoader.Rules.punchDamage}). */
+    public void bindPunch(java.util.OptionalDouble damage) {
+        this.punchDamage = java.util.Objects.requireNonNull(damage);
+    }
+
     /** Binds the void rule and the hit marks the HURT line reads. */
     public void bindVoidRule(java.util.OptionalDouble share, io.github.butterflysmp.rpg.paper.health.VoidHits hits) {
         this.voidShare = java.util.Objects.requireNonNull(share);
@@ -3524,6 +3536,22 @@ public final class RpgListeners implements Listener {
         // W4: a claimed hit inside vanilla's own window (a second player's, inside the first's) gets no flash from
         // vanilla, so it plays one here, once. No push is added: that is open for Ben.
         MeleeFlash.showInsideVanillaWindow(victim);
+
+        // THE PUNCH (Ben, 2026-12-12: "Yes punching should do 5"; the seat's P1 to P6). No weapon of ours in the main
+        // hand: core's Punch decides from the hand alone, and the authored amount (content/world_damage.yml) reaches the
+        // seam UNTOUCHED, so no level, class, crit, Strength, enchant, score or charge reaches it. Past the claim above,
+        // so one punch per (attacker, victim) window; a player victim and a summon returned at the top. Nothing stashed:
+        // a punch sweeps nothing. A weapon of ours falls through to landVanillaMelee exactly as before 2026-12-12.
+        // PunchWiringSignatureTest holds these lines.
+        java.util.OptionalDouble punch = io.github.butterflysmp.rpg.core.combat.Punch.damage(io.github.butterflysmp.rpg.paper.weapon.PunchHits.held(attacker.getInventory().getItemInMainHand(), adapters.keys(), weapons), punchDamage);
+        if (punch.isPresent()) {
+            io.github.butterflysmp.rpg.paper.weapon.PunchHits.land(BukkitCombatant.of(victim, adapters), attacker.getUniqueId(), punch.getAsDouble());
+            if (adapters.mobTrace().getAsBoolean()) {
+                adapters.log().info(io.github.butterflysmp.rpg.core.combat.Punch.traced(attacker.getUniqueId(),
+                        victim.getUniqueId(), punch.getAsDouble()).line(victim.getType().key().value()));
+            }
+            return;
+        }
 
         // STASH WHAT IT DEALT, for the sweep rider. The number is observed through EffectApplier's
         // damage seam, not recomputed, so sweep cannot drift from the hit it is a fraction of; and it

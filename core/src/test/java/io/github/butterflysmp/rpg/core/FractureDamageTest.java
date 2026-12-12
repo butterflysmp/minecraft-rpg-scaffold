@@ -51,8 +51,6 @@ class FractureDamageTest {
         caster.attackDamage = GearScore.scaledDamage(44.0, 100);            // 44.000: the shipped club at score 100
         caster.enchantDamagePercent = 0.0;                                   // no enchant
         caster.classDamageBonus = 0.0;                                       // no class gear
-        caster.levelDamageBonus = LevelBonus.at(1).weaponDamageSources().values().stream()
-                .mapToDouble(Double::doubleValue).sum();                    // 0.000 at level 1
         caster.critMultiplier = Crit.NO_CRIT;                                // no crit roll
 
         new CastExecutor(world).landBasicMelee(melee(multiplier), caster.snapshot(),
@@ -63,7 +61,6 @@ class FractureDamageTest {
     @Test
     void theTermsAreWhatTheyAreNamed() {
         assertEquals(44.0, GearScore.scaledDamage(44.0, 100), EPS);
-        assertEquals(java.util.Map.of(), LevelBonus.at(1).weaponDamageSources(), "level 1 grants nothing");
         assertEquals(1.0, Crit.NO_CRIT);
     }
 

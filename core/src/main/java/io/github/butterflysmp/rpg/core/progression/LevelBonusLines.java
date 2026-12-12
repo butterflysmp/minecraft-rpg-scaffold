@@ -14,7 +14,8 @@ import java.util.List;
  *
  * <p>Ben ruled the numbers (2026-09-29), not the words. These labels reuse the stats sheet's own names
  * ({@code Max Health}, {@code Health Regen}, {@code Defense}, {@code Crit Chance}) so one stat has one
- * name, and say {@code Weapon Damage} for the fifth because the bonus reaches weapon hits only.
+ * name. (A fifth line, {@code "+N Weapon Damage"}, was printed until 2026-12-12, when Ben removed the level's damage
+ * bonus: "I also want to remove the damage bonus gained from player level.")
  *
  * <h2>REGEN AND CRIT ARE SHOWN IN BEN'S UNITS, NOT THE ENGINE'S</h2>
  *
@@ -43,7 +44,6 @@ public final class LevelBonusLines {
         LevelBonus now = LevelBonus.at(level);
         LevelBonus before = LevelBonus.at(level - 1);
         return lines(now.maxHealth() - before.maxHealth(),
-                now.weaponDamage() - before.weaponDamage(),
                 now.healthRegenPerSecond() - before.healthRegenPerSecond(),
                 now.defense() - before.defense(),
                 now.critChance() - before.critChance());
@@ -51,22 +51,20 @@ public final class LevelBonusLines {
 
     /** Everything the level grants in total, in the same order. Empty at level 1. */
     public static List<String> totals(LevelBonus bonus) {
-        return lines(bonus.maxHealth(), bonus.weaponDamage(), bonus.healthRegenPerSecond(),
+        return lines(bonus.maxHealth(), bonus.healthRegenPerSecond(),
                 bonus.defense(), bonus.critChance());
     }
 
-    private static List<String> lines(double maxHealth, double weaponDamage, double regenPerSecond,
+    private static List<String> lines(double maxHealth, double regenPerSecond,
                                       double defense, double critChance) {
         List<String> lines = new ArrayList<>();
         long hp = Math.round(maxHealth);
-        long damage = Math.round(weaponDamage);
         // U1 (the seat, 2026-11-27): the sheet's own conversion, formatter and suffix, never a literal 5 here. Whole to
         // the cent at every level (LevelBonusLinesTest sweeps them), so it prints "+1", as Math.round did.
         String regenPerFive = StatsSheetLines.perFiveSecondsAmount(regenPerSecond);
         long def = Math.round(defense);
         long critPercent = Math.round(critChance * 100);
         if (hp != 0) lines.add("+" + hp + " Max Health");
-        if (damage != 0) lines.add("+" + damage + " Weapon Damage");
         if (!regenPerFive.equals("0")) {
             lines.add("+" + regenPerFive + " " + StatsSheetLines.HEALTH_REGEN_LABEL + StatsSheetLines.RATE_SUFFIX);
         }
