@@ -91,7 +91,7 @@ class GateRideableWolfNumbersTest {
     /** A body on the MOB side, its {@code passive} flag as given (a cow is passive: CombatSides.passive, U1). */
     private static Combatant body(long id, double x, double z, double sight, boolean passive) {
         return new Combatant(new CombatantSnapshot(new UUID(2, id), new Vec3(x, 0, z), sight, true,
-                MobHostility.Side.MOB, 4, 0, 0, 0, 1, 0, 0, passive), null);
+                MobHostility.Side.MOB, 4, 0, 0, 0, 1, 0, passive), null);
     }
 
     /** Who the shipped bite bites, aimed at {@code aimedAt} (the goal's held target), or at nothing (the saddle). */

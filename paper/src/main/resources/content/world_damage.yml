@@ -10,3 +10,13 @@ void:
   # floating residue so that is true for every maximum). Mobs are unchanged. Where the void begins and how often it ticks
   # stay the server's own: READ, every 10 ticks (PLAN-world-damage.md section 2).
   share_of_max_per_tick: 0.10
+
+punch:
+  # BEN 2026-12-12, verbatim: "Yes punching should do 5." (his answer to "5. Punching doesn't do damage").
+  #
+  # Our damage dealt by a PUNCH: a player's melee hit on a mob while his main hand holds no weapon of ours (an empty
+  # hand, a tool of ours, anything untagged). FLAT: no level, class, accessory, crit, Strength, jump attack, enchant,
+  # gear score (his, the held item's or the mob's) or swing charge touches it. No element, no status. A staff or a bow
+  # of ours swung at a mob still deals nothing; a player victim and a summon are never punched (the seat's P1 to P5).
+  # Read by WorldDamageLoader; one "Loaded punch" line, or a "Refusing the punch" line under which a punch deals nothing.
+  damage: 5

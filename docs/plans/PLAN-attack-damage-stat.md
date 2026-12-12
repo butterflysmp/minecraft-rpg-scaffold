@@ -44,6 +44,8 @@ per-player reconcile loop — the same one that converges +HP modifiers — also
 `ATTACK_DAMAGE` modifier keyed by `MAIN_HAND` slot to the held weapon's value. Swap weapon → stat
 follows, exactly like `HealthModifierItems` foretold.
 
+**Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
+
 **4. The basic melee hit reads the stat — single source of truth.** Replace the melee `left_click`
 `on_hit: damage amount: 8` literal with a variant that means *"deal the caster's `ATTACK_DAMAGE`"* —
 a new `EffectSpec` case (e.g. `WeaponDamage`) beside the existing literal `Damage`. Sealed hierarchy,
@@ -62,6 +64,7 @@ mirror of the >1024 HP boss payoff).
 ## Invariants / carry-throughs
 
 - **Weapon-only melee holds:** base 0 means unarmed deals nothing — no regression.
+  **Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
 - **Death/respawn already resets HP; attack-damage rides the same lifecycle** if we extend the state
   (reason #2 to extend, not parallel). On respawn the reconcile loop re-derives the main-hand modifier.
 - **Element stays identity** — this pass does not add a damage multiplier.

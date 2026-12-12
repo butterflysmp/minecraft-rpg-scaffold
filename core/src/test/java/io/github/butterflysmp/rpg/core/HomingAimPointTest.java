@@ -66,7 +66,7 @@ class HomingAimPointTest {
 
     private static CombatantSnapshot body(Vec3 feet, double height) {
         return new CombatantSnapshot(UUID.randomUUID(), feet, EYE, true, MobHostility.Side.MOB, 1.0, 0.0, 0.0, 0.0,
-                1.0, 0.0, 0.0, false, Double.NaN, height);
+                1.0, 0.0, false, Double.NaN, height);
     }
 
     /** H1's table. Only the height moves; a height that is not a finite number above 0 decides nothing (the feet). */
@@ -95,7 +95,7 @@ class HomingAimPointTest {
         }
         // Every older constructor: NaN, so the feet -- the aim every flight had before H1.
         var old = new CombatantSnapshot(UUID.randomUUID(), feet, EYE, true, MobHostility.Side.MOB, 1.0, 0.0, 0.0, 0.0,
-                1.0, 0.0, 0.0, false, 100.0);
+                1.0, 0.0, false, 100.0);
         assertTrue(Double.isNaN(old.bodyHeight()));
         assertEquals(feet, old.bodyAimPoint());
         // NOT the sight point (H2 keeps the sight line on the eye).

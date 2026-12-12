@@ -7243,6 +7243,7 @@ a melee basic, where nothing read it any more.
   - **Unarmed still deals nothing, and now STRUCTURALLY.** No held weapon, so a null held class, so
     `matching` returns an empty map, so the bonus is 0. Weapon-only melee cannot be resurrected by
     gear, and that is enforced in the gate rather than by a convention downstream.
+    **Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
   - **`classDamageValue` returns 0.0 when untracked, NOT 1.0.** A summand, like `attackValue`; the
     asymmetry with `attackSpeedValue`'s 1.0 (a divisor) is deliberate and must not be flattened.
     Reddened by a mutation that returns `AttackSpeed.BASE`.

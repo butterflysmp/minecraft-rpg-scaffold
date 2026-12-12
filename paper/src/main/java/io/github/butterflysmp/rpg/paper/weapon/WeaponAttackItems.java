@@ -22,7 +22,8 @@ import java.util.Map;
  * that add/replaces/removes cleanly as the hand's contents change -- and whatever route the weapon left
  * by (swap, drop, break, die, /clear) it is simply absent from the desired map next scan, so no
  * departure event can leak the modifier. A weapon with {@code attack_damage} 0 (a bow, a staff -- no
- * melee) contributes nothing: weapon-only melee, and unarmed deals nothing.
+ * melee) contributes nothing: weapon-only melee, and an unarmed attack stat is 0. (Unarmed dealt nothing until
+ * 2026-12-12; BEN: "Yes punching should do 5". A punch is a flat amount of its own, core's Punch, never this stat.)
  */
 public final class WeaponAttackItems {
 

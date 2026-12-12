@@ -43,7 +43,9 @@ public final class ClassDamageModifiers {
      * <p>{@code heldClass} is null when the hand holds nothing, or nothing of ours. That returns an
      * EMPTY map, and that is what makes "a class bonus cannot resurrect an unarmed hit" STRUCTURAL
      * rather than a convention someone has to remember: no weapon means no class means no matching
-     * grant means a bonus of 0, so weapon-only melee survives this pass untouched.
+     * grant means a bonus of 0, so weapon-only melee survives this pass untouched. (Until 2026-12-12 an unarmed hit
+     * dealt nothing at all; BEN: "Yes punching should do 5". A punch is now a flat amount of its own, core's Punch, and
+     * this map still adds nothing to it.)
      *
      * <p>Grants for other classes are simply absent from the result -- not zeroed -- so the
      * reconciler removes their sources rather than leaving a 0-valued modifier behind. Two slots

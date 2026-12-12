@@ -95,7 +95,7 @@ class GateStrengthNumbersTest {
 
     /** One full-charge left click of {@code w} at {@code score} and the setup's level, no enchant, no class gear. */
     private static double plain(WeaponDefinition w, int score, double crit) {
-        double level = LevelBonus.at(level()).weaponDamageSources().values().stream().mapToDouble(Double::doubleValue).sum();
+        double level = 0.0;   // V1, 2026-12-12: a level adds no weapon damage (Ben removed the bonus)
         double hitBase = GearScore.scaledDamage(w.attackDamage(), score) * 1.0 + 0.0 + level;
         return hitBase * AttackCharge.scale(AttackCharge.FULL_CHARGE) * crit;
     }
@@ -114,7 +114,6 @@ class GateStrengthNumbersTest {
     @Test
     void theTermsAreWhatTheyAreNamed() {
         assertEquals(1, level(), "the setup's level");
-        assertEquals(java.util.Map.of(), LevelBonus.at(1).weaponDamageSources(), "level 1 grants nothing");
         assertEquals(2.0, CRIT, EPS, "our crit: 1 + Crit.BASE_DAMAGE");
         assertEquals(1.0, NO, EPS);
         assertEquals(1.0, AttackCharge.scale(AttackCharge.FULL_CHARGE), EPS);

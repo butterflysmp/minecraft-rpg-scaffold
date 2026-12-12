@@ -30,8 +30,8 @@ import java.util.UUID;
  * <p><b>Every term of a shockwave's damage</b> (the Damage arm, READ): {@code GearScore.scaledDamage(level's amount,
  * triggerScore)} (amount x score / 100; Ben's "Damage will scale with the gear score"), times
  * {@code DamageEnchants.multiplier(enchantDamagePercent)} (a damage enchant active on the same weapon), plus
- * {@code classDamageBonus + weaponLevelDamage} (his "+N Class Damage" gear and, on a weapon hit, his level's damage
- * bonus), times {@code chargeScale} (a basic swing's charge; 1 for a trigger), times {@code critMultiplier} (the hit's own
+ * {@code classDamageBonus} (his "+N Class Damage" gear; his level's damage bonus was a term here until 2026-12-12,
+ * when Ben removed it), times {@code chargeScale} (a basic swing's charge; 1 for a trigger), times {@code critMultiplier} (the hit's own
  * crit, drawn once at the cast). All of them the hit's, frozen when the weapon made it.
  */
 public final class BehaviourHits {

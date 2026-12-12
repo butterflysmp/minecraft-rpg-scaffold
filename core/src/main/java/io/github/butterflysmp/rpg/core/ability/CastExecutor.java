@@ -273,8 +273,8 @@ public final class CastExecutor {
                 .withTriggerScore(world.triggerScoreOf(caster.id()))
                 // Which ability this is, for the PLAYERHIT trace only (Caster.withSource).
                 .withSource(ability.id());
-        // A WEAPON TRIGGER is a weapon hit, and only a weapon hit carries the level damage bonus
-        // (Caster.withWeaponHit; PLAN-level-bonuses.md, seat ruling L1). A stone cast arrives here with
+        // A WEAPON TRIGGER is a weapon hit (Caster.withWeaponHit; until 2026-12-12 it also carried the level damage
+        // bonus, which Ben removed that day). A stone cast arrives here with
         // weaponTrigger false and leaves with it false. Frozen with everything else, so a staff's bolt
         // lands as the weapon hit it was fired as.
         // B2 (2026-11-23): a weapon trigger also carries the behaviours of the weapon that made it, frozen here. A stone cast

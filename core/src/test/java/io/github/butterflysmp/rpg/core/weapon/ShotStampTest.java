@@ -69,7 +69,7 @@ class ShotStampTest {
     void itAppliesItsDamageTermsToTheLiveShooter() {
         UUID id = UUID.randomUUID();
         CombatantSnapshot live = new CombatantSnapshot(id, new Vec3(1, 2, 3), 1.62, true, io.github.butterflysmp.rpg.core.mob.MobHostility.Side.PLAYER,
-                1.6, 99.0, 0.5, 0.25, 1.5, 7.0);   // what he holds AT THE HIT: a sword, say
+                1.6, 99.0, 0.5, 0.25, 1.5);   // what he holds AT THE HIT: a sword, say
         CombatantSnapshot cast = stamp().applyTo(live);
         assertEquals(id, cast.id());
         assertEquals(new Vec3(1, 2, 3), cast.position());
@@ -78,14 +78,17 @@ class ShotStampTest {
         assertEquals(3.0, cast.classDamageBonus(), 0.0);
         assertEquals(12.5, cast.enchantDamagePercent(), 0.0);
         assertEquals(2.0, cast.critMultiplier(), 0.0);
-        assertEquals(49.0, cast.levelDamageBonus(), 0.0);
+        // V1 (2026-12-12): the stamp's 49.0 level slot reaches nothing; a snapshot has no level term to receive it.
     }
 
+    /** V1 (2026-12-12): a shot stamps 0.0 in the saved level slot, whatever level he is. The slot stays for old arrows. */
     @Test
     void itTakesItsTermsFromASnapshotAtTheShot() {
         CombatantSnapshot atShot = new CombatantSnapshot(UUID.randomUUID(), Vec3.ZERO, 1.62, true, io.github.butterflysmp.rpg.core.mob.MobHostility.Side.PLAYER,
-                0.0, 14.0, 3.0, 12.5, 2.0, 49.0);
-        assertEquals(stamp(), ShotStamp.of("bow", 0.75, atShot, 250, stamp().behaviourEnchants()));
+                0.0, 14.0, 3.0, 12.5, 2.0);
+        ShotStamp expected = new ShotStamp("bow", 0.75, 14.0, 3.0, 12.5, 2.0, 0.0, 250, stamp().behaviourEnchants());
+        assertEquals(expected, ShotStamp.of("bow", 0.75, atShot, 250, stamp().behaviourEnchants()));
+        assertEquals(stamp(), ShotStamp.decode(stamp().encode()).orElseThrow(), "an old arrow's 49.0 still decodes: the shape is unchanged");
         assertEquals(java.util.List.of(), ShotStamp.of("bow", 0.75, atShot, 250).behaviourEnchants(),
                 "the four-argument form stamps no behaviour");
     }

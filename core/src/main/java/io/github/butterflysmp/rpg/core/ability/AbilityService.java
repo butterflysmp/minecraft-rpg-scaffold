@@ -106,8 +106,8 @@ public final class AbilityService {
         /**
          * {@code weaponTrigger}: was this a WEAPON trigger ({@link AbilityService#fireTrigger}) rather than an
          * ability cast? The one fact the two paths still differ on here, carried so {@code CastExecutor} can mark the
-         * {@code Caster} a weapon hit ({@code Caster.withWeaponHit}) -- the level damage bonus reaches weapon hits
-         * only (PLAN-level-bonuses.md, seat ruling L1). A copy of a Success must carry it: see {@code DashAim}.
+         * {@code Caster} a weapon hit ({@code Caster.withWeaponHit}), which re-attaches a volley's behaviours (it carried
+         * the level damage bonus too until 2026-12-12, when Ben removed that bonus). A copy of a Success must carry it: see {@code DashAim}.
          *
          * <p>{@code consumed} (the seat's U3, 2026-11-29): what the cost took. For a cost of ALL it is N, the amount the
          * one atomic spend took, FROZEN at the cast and read by the cast ({@code CastSpec.ConsumedBurst}); for a fixed

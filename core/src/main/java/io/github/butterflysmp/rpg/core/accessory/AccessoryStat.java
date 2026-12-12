@@ -18,8 +18,9 @@ import java.util.Locale;
  *
  * <ul>
  *   <li><b>attack damage</b> -- a player's attack base is 0 BY DESIGN (weapon-only melee,
- *       {@code CombatantStats.register}). A flat accessory bonus would make an unarmed punch deal
- *       damage. {@link #CLASS_DAMAGE} is the route that respects this: it applies only while a
+ *       {@code CombatantStats.register}). A flat accessory bonus would add to an unarmed hit. (It "would make an
+ *       unarmed punch deal damage" until 2026-12-12; BEN: "Yes punching should do 5". A punch now deals a flat 5 of
+ *       its own, core's Punch, and an accessory must still not add to it.) {@link #CLASS_DAMAGE} is the route that respects this: it applies only while a
  *       weapon of the matching class is held.
  *   <li><b>attack speed</b> -- the 4-tick input grid swallows small bonuses (the arithmetic half of
  *       NAME THE QUANTITY).

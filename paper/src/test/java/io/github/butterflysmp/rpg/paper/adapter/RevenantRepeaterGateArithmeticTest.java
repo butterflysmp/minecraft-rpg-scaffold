@@ -29,13 +29,12 @@ class RevenantRepeaterGateArithmeticTest {
 
     /** sent = (38 x 100/100) x enchant 1 + class 0 + level-1 weapon bonus 0, x charge 1 x crit 1. */
     private static double shot() {
-        return HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(38, 100), 0.0, 0.0 + LevelBonus.at(1).weaponDamage()),
+        return HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(38, 100), 0.0, 0.0 + 0.0),
                 1.0, Crit.NO_CRIT);
     }
 
     @Test
     void theShotsSum() {
-        assertEquals(0.0, LevelBonus.at(1).weaponDamage(), 1e-9, "level 1 adds no weapon damage");
         assertEquals("38.000", f3(shot()), "RR3, RR4, RR5, RR6: sent=38.000");
         assertEquals("76.000", f3(HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(38, 100), 0.0, 0.0), 1.0, 2.0)),
                 "the crit arm, staged away (critchance -1), would read 76.000");

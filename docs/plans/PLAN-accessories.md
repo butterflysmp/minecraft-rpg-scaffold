@@ -381,6 +381,7 @@ would grant its stats while merely **held**. The accessory scanner reads the sto
   base attack at 0 -- weapon-only melee … an unarmed player deals nothing."* A flat accessory bonus would
   make an unarmed punch deal damage. `class_damage` is the route that respects this, which is part of why
   amendment 1 matters.
+  **Until 2026-12-12; BEN: "Yes punching should do 5".** Since then a punch (a melee hit on a mob with no weapon of ours in hand) deals 5 of our damage, flat (`content/world_damage.yml`, core's `Punch`); a player's base attack stays 0. The text above is kept as the record.
 - **attack_speed** — the 4-tick input grid (`WeaponLoader`'s `cooldown_ticks` section) swallows anything
   under +28% on a 16-tick weapon; a small accessory bonus is inert. Arithmetic half of NAME THE QUANTITY.
 - **enchant_damage_percent** — enchant-owned (#6), and accessories are out of enchanting (A4).

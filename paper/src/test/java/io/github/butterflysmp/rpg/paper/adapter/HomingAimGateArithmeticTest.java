@@ -46,7 +46,7 @@ class HomingAimGateArithmeticTest {
 
     private static CombatantSnapshot body(float h) {
         return new CombatantSnapshot(UUID.randomUUID(), new Vec3(120.5, FEET, 0.5), 1.74, true, MobHostility.Side.MOB, 1.0,
-                0.0, 0.0, 0.0, 1.0, 0.0, 0.0, false, 1500.0, boxHeight(h));
+                0.0, 0.0, 0.0, 1.0, 0.0, false, 1500.0, boxHeight(h));
     }
 
     /** The HOMING line's three body fields, as printed; hitY and tick are the boot's. */
@@ -79,11 +79,10 @@ class HomingAimGateArithmeticTest {
 
     @Test
     void theSums() {
-        assertEquals(0.0, LevelBonus.at(1).weaponDamage(), 1e-9, "level 1 adds no weapon damage");
-        double shot = HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(38, 100), 0.0, LevelBonus.at(1).weaponDamage()),
+        double shot = HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(38, 100), 0.0, 0.0),
                 1.0, Crit.NO_CRIT);
         assertEquals("38.000", f3(shot), "the Repeater: (38 x 100/100) x 1 + 0 + 0, x 1 x 1");
-        double lantern = HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(45, 100), 0.0, LevelBonus.at(1).weaponDamage()),
+        double lantern = HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(45, 100), 0.0, 0.0),
                 1.0, Crit.NO_CRIT);
         assertEquals("45.000", f3(lantern), "the Lantern: (45 x 100/100) x 1 + 0 + 0, x 1 x 1");
         assertEquals("1500.000", f3(MobScaling.maxHealth(300.0, false, true, 100)), "every zombie, the baby included");

@@ -43,7 +43,6 @@ class UndeadMeleeGateArithmeticTest {
     @Test
     void hisMaxAndLevelAtOne() {
         assertEquals(100.0, CombatantStats.DEFAULT_PLAYER_BASE + LevelBonus.at(1).maxHealth(), 1e-9, "casterMax=100");
-        assertEquals(0.0, LevelBonus.at(1).weaponDamage(), 1e-9);
     }
 
     /** UM2: N = 20 -> 600 in 8; N = 35 -> 1050 in 9; the sent figures at score 100, no crit; the bodies' distances. */
@@ -77,7 +76,7 @@ class UndeadMeleeGateArithmeticTest {
     /** UM3's aimed swing: the iron sword's 23 at score 100, no enchant, no class, the level's 0, a full charge, no crit. */
     @Test
     void theSwingOnTheCow() {
-        double sent = HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(23, 100), 0, 0 + LevelBonus.at(1).weaponDamage()),
+        double sent = HitDamage.dealt(HitDamage.hitBase(GearScore.scaledDamage(23, 100), 0, 0 + 0.0),
                 1.0, Crit.NO_CRIT);
         assertEquals(23.0, sent, 1e-9);
         assertEquals(27.0, 50.0 - sent, 1e-9, "the cow 50 -> 27 (defence 0, as SO7R's zombie read)");

@@ -76,13 +76,11 @@ import java.util.UUID;
 public record Caster(UUID id, double attackDamage, double classDamageBonus,
                      double enchantDamagePercent, double chargeScale, double critMultiplier,
                      double payloadDamage, int triggerScore, String source,
-                     double levelDamageBonus, boolean weaponHit,
+                     boolean weaponHit,
                      java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours, boolean countsAsHit) {
 
     /**
-     * This cast marked as a WEAPON HIT: a weapon trigger, a basic melee swing, a shot. <b>The only way the
-     * level's damage bonus reaches a hit</b> (Ben, 2026-09-29: <i>"Only weapons, we'll tackle the ability
-     * damage pipeline later"</i>; seat ruling L1).
+     * This cast marked as a WEAPON HIT: a weapon trigger, a basic melee swing, a shot.
      *
      * <h2>A FLAG, BECAUSE THE DAMAGE ARMS CANNOT TELL A WEAPON FROM A STONE</h2>
      *
@@ -92,26 +90,18 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      * So the gate is set where the paths still differ -- {@code CastExecutor}'s build sites, from
      * {@code CastResult.Success.weaponTrigger} and from {@code landBasicMelee} -- and read here.
      *
-     * <p>Two routes were refused (PLAN-level-bonuses.md section 0.5): the ATTACK stat, which only the
-     * {@code WeaponDamage} arm reads, so every literal-damage weapon (every staff) would get nothing; and
-     * a class-damage source gated on a held weapon, which leaks into a stone cast for up to a reconcile
-     * period after switching.
+     * <p><b>WHAT IT GATES TODAY: a volley's later shots re-attach the weapon's behaviours</b> ({@code CastExecutor}'s
+     * volley, {@code source.weaponHit()}). Until 2026-12-12 it was also the only way the LEVEL's damage bonus reached a
+     * hit ({@code weaponLevelDamage}, seat ruling L1); Ben removed that bonus that day (<i>"I also want to remove the
+     * damage bonus gained from player level."</i>), and the term and its field went with it. The flag stays: it was
+     * never only the level's.
      *
      * <p><b>{@code false} from {@link #of}</b>, so every caller that does not know it is a weapon -- a
-     * stone cast, a dev cast, a mob -- carries no level damage by construction.
+     * stone cast, a dev cast, a mob -- is not one by construction.
      */
     public Caster withWeaponHit() {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, true, behaviours, countsAsHit);
-    }
-
-    /**
-     * The level damage THIS hit adds: the frozen {@link #levelDamageBonus} on a weapon hit, 0 otherwise.
-     * Both damage arms add it beside {@link #classDamageBonus}, flat on top of the base -- not scaled by
-     * the gear score and not multiplied by a damage enchant, because Ben's "+1 damage" is one point.
-     */
-    public double weaponLevelDamage() {
-        return weaponHit ? levelDamageBonus : 0.0;
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, true, behaviours, countsAsHit);
     }
 
     /**
@@ -134,7 +124,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withPayloadDamage(double payloadDamage) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit, behaviours, countsAsHit);
     }
 
     /**
@@ -173,7 +163,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withTriggerScore(int triggerScore) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit, behaviours, countsAsHit);
     }
 
     /**
@@ -190,7 +180,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withSource(String source) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit, behaviours, countsAsHit);
     }
 
     /**
@@ -222,7 +212,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
     /** The behaviours of the weapon that made this cast, frozen now (B2). */
     public Caster withBehaviours(java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
                 behaviours, countsAsHit);
     }
 
@@ -233,13 +223,13 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withChargeScale(double newChargeScale) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                newChargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit,
+                newChargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
                 behaviours, countsAsHit);
     }
 
     public Caster asNotAHit() {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
                 behaviours, false);
     }
 
@@ -249,7 +239,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster asSecondary(String source) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, levelDamageBonus, weaponHit,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
                 java.util.List.of(), false);
     }
 
@@ -291,9 +281,9 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
         // meaning by accident. Callers that know the weapon set it with withTriggerScore.
         // source is null for the same reason: only a cast path knows which ability it is running.
         // weaponHit is false for the same reason again: only a weapon path knows it is one, and it says so
-        // with withWeaponHit. The level bonus is copied regardless -- it is inert until that flag is set.
+        // with withWeaponHit.
         return new Caster(snapshot.id(), snapshot.attackDamage(), snapshot.classDamageBonus(),
                 snapshot.enchantDamagePercent(), chargeScale, snapshot.critMultiplier(), 0.0,
-                GearScore.BASELINE, null, snapshot.levelDamageBonus(), false, java.util.List.of(), true);
+                GearScore.BASELINE, null, false, java.util.List.of(), true);
     }
 }

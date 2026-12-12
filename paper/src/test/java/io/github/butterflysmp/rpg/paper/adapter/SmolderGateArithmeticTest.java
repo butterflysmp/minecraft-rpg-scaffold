@@ -106,7 +106,7 @@ class SmolderGateArithmeticTest {
 
     @Test
     void aFlintStaffBoltIsTwentyUncritAndFortyCritAtLevelOneAndItsCapIsTen() {
-        double level = LevelBonus.at(1).weaponDamage();
+        double level = 0.0;   // V1, 2026-12-12: a level adds no weapon damage (Ben removed the bonus)
         assertEquals(0.0, level, "level 1's weapon damage bonus");
         double base = HitDamage.hitBase(GearScore.scaledDamage(20, 100), 0.0, 0.0 + level);
         assertEquals(20.0, HitDamage.dealt(base, 1.0, 1.0), 1e-9);
