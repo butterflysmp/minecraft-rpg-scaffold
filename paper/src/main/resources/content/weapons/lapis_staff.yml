@@ -56,19 +56,17 @@ class: mage
 #    to say the opposite.
 material: breeze_rod
 
-flavor:
-  - "Cut lapis, bound in breeze-iron."
-  - "It does not travel. It arrives."
+# NO FLAIR LINE. BEN 2026-12-12: "Remove Flair Lines from the following: Lapis Staff, Cursed Emerald, and Blast Fungus".
 
 triggers:
   right_click:
     name: "Lapis Beam"
     description:
       - "Right-click to fire a blue beam."
-    cooldown_ticks: 20
+    cooldown_ticks: 24     # BEN 2026-12-12: "Lapis Staff Balance: ... Cooldown 1.0s -> 1.2s" (24 ticks, on the 4-tick grid)
     cost:
       resource: mana
-      amount: 10
+      amount: 8            # BEN 2026-12-12: "Lapis Staff Balance: Mana Cost 10 -> 8"
     # WHAT YOU HEAR THE MOMENT YOU PRESS. on_cast rather than on_hit because a ray is NOT hitscan
     # here -- it walks one chunk column per tick, so the impact is one or two ticks late and the
     # exact number DEPENDS ON AIM. See lapis_cast.yml.
@@ -90,7 +88,7 @@ triggers:
       - type: visual
         visual_id: lapis_impact
       - type: damage
-        amount: 21
+        amount: 34         # BEN 2026-12-12: "Lapis Staff Balance: ... Damage 21 -> 34"
         element: kinetic
 
 # THIS BEAM DOES NOT KNOCK ITS TARGET BACK, AND THAT MATCHES cfde822 -- BY A COMPLETELY DIFFERENT

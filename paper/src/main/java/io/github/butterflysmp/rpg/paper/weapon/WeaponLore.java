@@ -265,9 +265,10 @@ public final class WeaponLore {
             // and the cadence. Each is preceded by a blank so they read as distinct abilities.
             lore.add(GearLore.blank());
 
-            // Ability name (gold) with the click that fires it (yellow), e.g. "Fireball  Right-Click".
+            // Ability name (gold) with the click that fires it (yellow), e.g. "Fireball Right-Click". ONE space (BEN,
+            // 2026-12-12: "Potential Double space between ability names and the cast key"); it was two until then.
             lore.add(GearLore.plain(ability.displayName(), NamedTextColor.GOLD)
-                    .append(GearLore.plain("  " + WeaponLoreLines.inputLabel(binding.input()), NamedTextColor.YELLOW)));
+                    .append(GearLore.plain(" " + WeaponLoreLines.inputLabel(binding.input()), NamedTextColor.YELLOW)));
 
             // T7: a behaviour enchant that changes this ability rewrites its prose and its damage lines, from the same
             // resolvers the press uses; none, and the ability renders as authored (its cast already tuned above).

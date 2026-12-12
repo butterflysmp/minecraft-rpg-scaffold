@@ -249,6 +249,11 @@ the opposite because the material suggests it.**
   the measurements, and why the clause was withdrawn) is `.claude/rules/standing-decisions.md`, under
   its top heading: the entry beginning **NEW CONTENT CITES THE BOLTOR**.*
 
+- **FLAIR LINES (`flavor:`) ARE BEN'S ALONE** (Ben, 2026-12-12: "Remove Claude Code's Permission to write flair
+  lines"). Claude Code never writes, rewrites, shortens or proposes one, and neither does the seat. An item whose
+  brief gives no flair line in Ben's own words ships with no `flavor:` key. An existing flair line is changed or
+  removed only on Ben's exact words.
+
 - **EVERY PR HAS A TIER, AND ONLY A FULL PR GETS GATE ROWS.** Ben, 2026-12-02: *"1, 2 and 3 have
   my approval"*. His 1 is the tier rule and its FULL list. His 2 is a LIGHT PR's review and merge:
   one review after the boot, and his "good to merge" kept. His 3 is the failed-clause rule.

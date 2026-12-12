@@ -131,7 +131,7 @@ class WeaponLoreTest {
         assertTrue(lines.contains("Melee Damage: 7"), () -> "expected a class-typed stat line in " + lines);
         assertTrue(lines.contains("Attack Speed: 1.6"),
                 () -> "the authored attack_speed, not a derived one; got " + lines);
-        assertFalse(lines.contains("Ember Slash  Left-Click"),
+        assertFalse(lines.contains("Ember Slash Left-Click"),
                 () -> "a basic attack must not render a gold ability line; got " + lines);
         assertFalse(lines.contains("A cut that smoulders."),
                 () -> "authored prose on a basic attack must not render; got " + lines);
@@ -192,7 +192,7 @@ class WeaponLoreTest {
                 () -> "the element label on an ability line was overturned on 2026-11-26; got " + lines);
         assertEquals("Fire", lines.get(0), "the element line at the top is unchanged");
         // The ability block itself is otherwise untouched.
-        assertTrue(lines.contains("Fireball  Right-Click"), () -> lines.toString());
+        assertTrue(lines.contains("Fireball Right-Click"), () -> lines.toString());
         assertTrue(lines.contains("Hurl a bursting ember."), () -> lines.toString());
         assertTrue(lines.contains("Cooldown: 3.0s | Mana Cost: 40"), () -> lines.toString());
         // ...and the basic attack's stat line wears it too: TWICE in all (this said "exactly once" until 2026-11-26).
@@ -234,8 +234,8 @@ class WeaponLoreTest {
         assertFalse(lines.stream().anyMatch(l -> l.startsWith("Attack Speed:")),
                 () -> "no basic attack means no attack speed; got " + lines);
         assertEquals(1, lines.stream().filter(l -> l.startsWith("Ranged Damage:")).count(), () -> lines.toString());
-        assertTrue(lines.indexOf("Ranged Damage: 6") > lines.indexOf("Quick Shot  Right-Click")
-                        && lines.indexOf("Quick Shot  Right-Click") >= 0,
+        assertTrue(lines.indexOf("Ranged Damage: 6") > lines.indexOf("Quick Shot Right-Click")
+                        && lines.indexOf("Quick Shot Right-Click") >= 0,
                 () -> "no weapon_damage trigger means no stat block at all; got " + lines);
     }
 

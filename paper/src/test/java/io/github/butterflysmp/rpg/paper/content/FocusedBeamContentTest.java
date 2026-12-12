@@ -84,9 +84,9 @@ class FocusedBeamContentTest {
         WeaponDefinition ce = weapons().find("cursed_emerald").orElseThrow();
         var ability = ce.trigger("right_click").orElseThrow().ability();
         assertEquals("Cursed Volley", ability.displayName());
-        assertEquals(30, ability.cooldownTicks());
+        assertEquals(32, ability.cooldownTicks(), "BEN 2026-12-12: 1.5s -> 1.6s (was 30)");
         assertEquals("mana", ability.cost().resourceId());
-        assertEquals(40.0, ability.cost().amount());
+        assertEquals(15.0, ability.cost().amount(), "BEN 2026-12-12: 40 -> 15");
         assertEquals("emerald_windup", ability.onCast().getFirst().visualId());
         CastSpec.Volley v = assertInstanceOf(CastSpec.Volley.class, ability.cast());
         assertEquals(20, v.windupTicks());

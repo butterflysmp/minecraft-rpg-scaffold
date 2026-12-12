@@ -26,8 +26,8 @@ import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
  * <p>The class mismatch is called out explicitly for the same reason -- Sharpness on a bow is
  * SUPPOSED to do nothing, and a silent absence of change looks identical to a broken gate. It is
  * said at ACTIVATION and not only in show, because that is the moment the mistake is correctable:
- * the alternative to the inert note is not silence, it is "(+15% damage, x1.15)" on a weapon where
- * that multiplier never applies.
+ * the alternative to the inert note is not silence, it is "(+15% damage)" on a weapon where
+ * that bonus never applies.
  */
 public final class EnchantEffectLine {
 
@@ -112,9 +112,10 @@ public final class EnchantEffectLine {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
                             + " on " + GearClassLabel.describe(heldClass);
                 }
+                // BEN, 2026-12-12: "Remove the x1.15 from attunement tool tip". The percent alone, for every enchant this
+                // arm serves (Attunement, Sharpness, Power). It read "+15% damage, x1.15" until then.
                 double percent = DamageEnchants.percentAt(definition.valueByLevel(), level);
-                yield String.format("+%.0f%% damage, x%.2f", percent,
-                        DamageEnchants.multiplier(percent));
+                yield String.format("+%.0f%% damage", percent);
             }
             case BLOCK_DR -> {
                 // The gate is enforced at the content boundary (a BLOCK_DR enchant must be

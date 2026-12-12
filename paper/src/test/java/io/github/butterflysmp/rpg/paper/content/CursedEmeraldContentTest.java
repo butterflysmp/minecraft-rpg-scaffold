@@ -259,10 +259,11 @@ class CursedEmeraldContentTest {
         var ability = trigger(cursedEmerald()).ability();
         int floor = CastSpec.minimumCooldownTicks(ability.cast());
         assertEquals(24, floor, "the derived floor, from the three numbers the cast owns: 20 + (3 - 1) x 2 (Ben's 3 shots, 2026-11-24)");
-        assertEquals(30, ability.cooldownTicks(),
-                "AUTHORED 30, ABOVE THE FLOOR SINCE 2026-11-24 (it was equal to it at 6 shots), and redundant as a guard -- "
+        assertEquals(32, ability.cooldownTicks(),
+                "AUTHORED 32 (BEN 2026-12-12: \"Cooldown 1.5s -> 1.6s\"; it was 30), ABOVE THE FLOOR SINCE 2026-11-24 (30 was "
+                        + "equal to it at 6 shots), and redundant as a guard -- "
                         + "max(authored, derived) enforces it either way. It is authored so the "
-                        + "TOOLTIP renders 'Cooldown: 1.5s' (it renders the AUTHORED value, so 0 "
+                        + "TOOLTIP renders 'Cooldown: 1.6s' (it renders the AUTHORED value, so 0 "
                         + "would print no cooldown line on a weapon guarded for 30 ticks), and so "
                         + "this file boots without a permanent expected warning");
 

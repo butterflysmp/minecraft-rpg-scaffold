@@ -99,7 +99,7 @@ class CrystalShardStaffContentTest {
         AbilityDefinition a = shard(w);
         assertEquals(16, a.cooldownTicks(), "Ben, 2026-11-22: 0.8 s (\"set the cooldown of the crystal shard staff to 0.8s\"), on the grid; it was his 0.7 s, 14");
         assertEquals("mana", a.cost().resourceId());
-        assertEquals(8.0, a.cost().amount(), 0.0, "Ben: keep the 8 mana cost");
+        assertEquals(4.0, a.cost().amount(), 0.0, "BEN 2026-12-12: \"Mana Cost 8 -> 4\" (was his kept 8)");
         List<EffectSpec.Damage> damage = a.onHit().stream()
                 .filter(e -> e instanceof EffectSpec.Damage).map(e -> (EffectSpec.Damage) e).toList();
         assertEquals(List.of(new EffectSpec.Damage(16, "kinetic")), damage, "Ben: 16, kinetic, a literal damage");
@@ -147,9 +147,9 @@ class CrystalShardStaffContentTest {
                                 java.util.OptionalInt.empty(), java.util.OptionalInt.of(score)).stream()
                         .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                                 .serialize(c)).toList();
-        assertEquals(List.of("Kinetic", "Gear Score: 100", "", "Crystal Shard  Right-Click",
+        assertEquals(List.of("Kinetic", "Gear Score: 100", "", "Crystal Shard Right-Click",
                 "Fires a homing crystal shard", "at the nearest enemy.", "Magic Damage: 16",
-                "Cooldown: 0.8s | Mana Cost: 8", "", "Common Magic Weapon"), lore.apply(100));
+                "Cooldown: 0.8s | Mana Cost: 4", "", "Common Magic Weapon"), lore.apply(100));
         assertEquals("Magic Damage: 24", lore.apply(150).get(6), "the literal scales with the score");
     }
 

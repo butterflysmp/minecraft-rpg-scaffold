@@ -45,7 +45,7 @@ triggers:
     cooldown_ticks: 48
     cost:
       resource: mana
-      amount: 13                           # SEAT PLACEHOLDER 2026-11-21: the old weapon's
+      amount: 18                           # BEN 2026-12-12: "Knell Beam Balance: Mana Cost 13 -> 18" (was 13, a SEAT PLACEHOLDER)
     on_cast:
       - type: visual
         visual_id: knell_toll_cast         # SEAT PLACEHOLDER 2026-11-21: the Knell mob's telegraph sounds

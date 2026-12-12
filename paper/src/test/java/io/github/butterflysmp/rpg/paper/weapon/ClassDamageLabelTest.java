@@ -33,7 +33,8 @@ class ClassDamageLabelTest {
         assertEquals(List.of("Magic Damage: 162"), damageLines(c, "cursed_emerald", "focused_beam", 2));
         assertEquals(List.of("Ranged Damage: 85", "Ranged Damage: 40 x 4"), damageLines(c, "breacher", "shatter_caps", 3));
         assertEquals(List.of("Magic Damage: 45", "Magic Damage: 35 x 3"), damageLines(c, "living_lantern", "airburst_flames", 3));
-        assertEquals(List.of("Magic Damage: 21", "Magic Damage: 14.7"), damageLines(c, "lapis_staff", "lapis_crystal", 3));
+        // BEN 2026-12-12: the Lapis beam 21 -> 34, so the orb's 70% of it reads 23.8 (READ off the run; was 21 and 14.7).
+        assertEquals(List.of("Magic Damage: 34", "Magic Damage: 23.8"), damageLines(c, "lapis_staff", "lapis_crystal", 3));
         assertEquals(List.of("Melee Damage: 23"), damageLines(c, "iron_sword", null, 0));
     }
 

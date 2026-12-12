@@ -80,9 +80,9 @@ class LivingLanternContentTest {
         assertEquals(List.of("right_click"), w.triggers().stream().map(t -> t.input()).toList(), "one cast");
 
         AbilityDefinition a = breath(w);
-        assertEquals(16, a.cooldownTicks(), "Ben: 0.8 s");
+        assertEquals(40, a.cooldownTicks(), "BEN 2026-12-12: 0.8s -> 2.0s (was 16)");
         assertEquals("mana", a.cost().resourceId());
-        assertEquals(12.0, a.cost().amount(), 0.0, "Ben: 12 mana");
+        assertEquals(10.0, a.cost().amount(), 0.0, "BEN 2026-12-12: 12 -> 10");
         List<EffectSpec.Damage> damage = a.onHit().stream()
                 .filter(e -> e instanceof EffectSpec.Damage).map(e -> (EffectSpec.Damage) e).toList();
         assertEquals(List.of(new EffectSpec.Damage(45, "fire")), damage, "Ben (2026-11-23): 45, fire, a literal damage");
@@ -163,9 +163,9 @@ class LivingLanternContentTest {
                                 java.util.OptionalInt.empty(), java.util.OptionalInt.of(score)).stream()
                         .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                                 .serialize(c)).toList();
-        assertEquals(List.of("Fire", "Gear Score: 100", "", "Lantern's Breath  Right-Click",
+        assertEquals(List.of("Fire", "Gear Score: 100", "", "Lantern's Breath Right-Click",
                 "Looses a slow, seeking flame", "that hunts within 7 blocks.", "Magic Damage: 45",
-                "Cooldown: 0.8s | Mana Cost: 12", "", "Common Magic Weapon"), lore.apply(100));
+                "Cooldown: 2.0s | Mana Cost: 10", "", "Common Magic Weapon"), lore.apply(100));
         assertEquals("Magic Damage: 67.5", lore.apply(150).get(6), "the literal scales with the score");
     }
 

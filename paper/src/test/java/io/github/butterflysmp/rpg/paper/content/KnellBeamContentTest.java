@@ -99,7 +99,7 @@ class KnellBeamContentTest {
         assertEquals("Knell's Toll", a.displayName());
         assertEquals(List.of("Locks a line where you look,", "then tolls a beam down it 1.2s later."), a.description());
         assertEquals("mana", a.cost().resourceId());
-        assertEquals(13.0, a.cost().amount(), 0.0);
+        assertEquals(18.0, a.cost().amount(), 0.0, "BEN 2026-12-12: 13 -> 18");
         CastSpec.Volley v = (CastSpec.Volley) a.cast();
         assertEquals(new CastSpec.Volley.Warning("knell_warning", List.of(0)), v.warning(), "one flash, at the click");
         assertEquals(new CastSpec.Ray(40, "knell_toll_line", true, 0.3), v.of(), "range 40, pierce, tolerance 0.3");
@@ -164,8 +164,8 @@ class KnellBeamContentTest {
                         java.util.OptionalInt.empty(), java.util.OptionalInt.empty(), java.util.OptionalInt.of(100)).stream()
                 .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c))
                 .toList();
-        assertEquals(List.of("Void", "Gear Score: 100", "", "Knell's Toll  Right-Click",
+        assertEquals(List.of("Void", "Gear Score: 100", "", "Knell's Toll Right-Click",
                 "Locks a line where you look,", "then tolls a beam down it 1.2s later.", "Magic Damage: 63",
-                "Cooldown: 2.4s | Mana Cost: 13", "", "Epic Magic Weapon"), lore);
+                "Cooldown: 2.4s | Mana Cost: 18", "", "Epic Magic Weapon"), lore);
     }
 }

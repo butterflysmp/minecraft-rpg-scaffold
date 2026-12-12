@@ -29,7 +29,7 @@ class BoneClubTooltipGateTest {
      * stat block and the footer (its description gained "and it hurls the target back" on 2026-12-09, K3).
      * GATE-bone-club is FROZEN and still quotes the 2026-11-26 list, which is {@link #GATE_2026_11_26}; this test holds that every one of those lines is unmoved around the new block.
      */
-    private static final List<String> FRACTURE_BLOCK = List.of("Fracture  Jump Attack", "A falling strike: +50% damage, and it hurls the target back.",
+    private static final List<String> FRACTURE_BLOCK = List.of("Fracture Jump Attack", "A falling strike: +50% damage, and it hurls the target back.",
             "Melee Damage: 66", "Strength Cost: 10", "");
 
     /** The bare club's tooltip as GATE-bone-club BC1 quotes it, frozen, before Fracture. */
@@ -41,7 +41,7 @@ class BoneClubTooltipGateTest {
     void theBareClub() {
         List<String> bare = lore(EnchantState.empty());
         assertEquals(List.of("Kinetic", "Gear Score: 100", "", "Melee Damage: 44", "Attack Speed: 0.8", "",
-                "Fracture  Jump Attack", "A falling strike: +50% damage, and it hurls the target back.", "Melee Damage: 66", "Strength Cost: 10", "",
+                "Fracture Jump Attack", "A falling strike: +50% damage, and it hurls the target back.", "Melee Damage: 66", "Strength Cost: 10", "",
                 "Common Melee Weapon"), bare);
         List<String> withoutFracture = new java.util.ArrayList<>(bare);
         withoutFracture.subList(6, 6 + FRACTURE_BLOCK.size()).clear();
@@ -54,7 +54,7 @@ class BoneClubTooltipGateTest {
     void withDrummingBeatThree() {
         List<String> three = lore(TrueTooltipsConsistencyTest.activeAt("drumming_beat", 3));
         assertEquals(List.of("Drumming Beat III", "", "Kinetic", "Gear Score: 100", "", "Melee Damage: 44",
-                "Attack Speed: 0.8", "", "Fracture  Jump Attack", "A falling strike: +50% damage, and it hurls the target back.", "Melee Damage: 66",
+                "Attack Speed: 0.8", "", "Fracture Jump Attack", "A falling strike: +50% damage, and it hurls the target back.", "Melee Damage: 66",
                 "Strength Cost: 10", "", "Common Melee Weapon"), three);
         assertEquals(lore(EnchantState.empty()), three.subList(2, three.size()), "the bare tooltip, unmoved, under it");
     }
