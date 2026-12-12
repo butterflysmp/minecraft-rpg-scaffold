@@ -1,0 +1,32 @@
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN. The Nature cells' first Active (the seat's all-pairs brief, C2). Ben, verbatim:
+# "Summoner and more elements selectable in the build menu, even if they have place holders".
+#
+# A COPY OF BEN'S FIRE MELEE PLACEHOLDER (active_placeholder_melee.yml): its shape, every number and its visual, with
+# element nature throughout. NOT A DESIGN AND NOT A PROPOSAL: nothing may be derived from these numbers (parity with a
+# placeholder is parity with nothing). The name's colour is nature's (elements/nature.yml).
+#
+# Offered by every new Nature cell (builds/<class>_nature.yml). cooldown_ticks is a multiple of 4.
+
+id: placeholder_active_a_nature
+display_name: "<green>Nature Active (placeholder)</green>"
+element: nature
+cooldown_ticks: 40
+cost:
+  resource: mana
+  amount: 15
+cast:
+  type: melee
+  reach: 3.5
+  arc_degrees: 120
+on_hit:
+  - type: visual
+    visual_id: solar_detonation
+  - type: damage
+    amount: 9
+    element: nature
+  - type: burst
+    radius: 3.5
+    effects:
+      - type: damage
+        amount: 5
+        element: nature

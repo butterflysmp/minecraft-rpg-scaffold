@@ -158,6 +158,22 @@ class LiveLoadedLinesTest {
      * CONTROL: the flag is what this test measures. On a dev server the six {@code dev_item} accessories load, so a test
      * that passed the flag through to nothing would read the same on both; this one reads six apart.
      */
+    /**
+     * ALL 28 PAIRS (the seat's brief, 2026-12-11, C6): the main Loaded line's abilities and pools figures, EXECUTED with
+     * the dev flag on and off. 13 abilities and 4 pools before build/a-all-pairs; +21 placeholders and +24 cells. The flag
+     * moves neither (no ability or pool is a dev item), and both whole lines are printed for the PR to quote.
+     */
+    @Test
+    void theAbilitiesAndPoolsFiguresAreTheSameWithTheDevFlagOnAndOff() {
+        for (boolean dev : List.of(false, true)) {
+            String main = boot(dev).loadedLines().stream().filter(l -> l.contains(" abilities, ")).findFirst()
+                    .orElseThrow(() -> new AssertionError("no main Loaded line, dev=" + dev));
+            System.out.println("A6 dev=" + dev + " " + main);
+            assertTrue(main.startsWith("Loaded 34 abilities, "), main);
+            assertTrue(main.contains(", 28 pools, "), main);
+        }
+    }
+
     @Test
     void theDevFlagMovesTheAccessoryCountBySix() {
         assertEquals(6, boot(true).accessories() - boot(false).accessories());
@@ -172,6 +188,6 @@ class LiveLoadedLinesTest {
             "Loaded fight 'dragon': border 48.0, mage ring 12.0, v_fast 3.80, v_slow 0.60, e_kill 1.00, 10 crystals every 240 ticks, a strike every 40 ticks from 20.0; ring dust (170,0,255) size 1.60 every 1.00 blocks at [0.2, 1.7, 3.2, 4.7, 6.2, 7.7], row shift 0.25, turn 1.00/s alternating, every 4 ticks; mage 'dark_mage' refused item.shield.block, landing lightning on; crystals at 40.0, 12.0 up, lit block.beacon.power_select; participants within 128.0; arena at (0, 0) floor y 64, disc 56 x 3, 10 pillars 3 wide on 40.0 to +12, time 18000, entry (0.0, 0.0), environment end, all down 5 s; dragon 'ender_dragon' Mages below [0.8, 0.6, 0.4, 0.2], win return 200 ticks, bar purple, bite 80.0, wing 40.0, breath 30.0/s, one contact hit per 20 ticks; revive within 1.50 blocks for 3 s at 0.50 of max, no limit, label '{player} is down: sneak on them for {seconds} seconds to revive'",
             "Loaded world damage: void takes 0.10 of a player's maximum health per void tick, defence bypassed; mobs unchanged",
             "Loaded smithing: 9 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword, diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel + netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe, diamond_helmet + netherite_upgrade_smithing_template + netherite_ingot -> netherite_helmet, diamond_chestplate + netherite_upgrade_smithing_template + netherite_ingot -> netherite_chestplate, diamond_leggings + netherite_upgrade_smithing_template + netherite_ingot -> netherite_leggings, diamond_boots + netherite_upgrade_smithing_template + netherite_ingot -> netherite_boots]",
-            "Loaded 13 abilities, 67 visuals, 5 statuses, 7 elements, 43 enchants, 4 pools, 8 fragments, 7 aspects, 32 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
+            "Loaded 34 abilities, 67 visuals, 5 statuses, 7 elements, 43 enchants, 28 pools, 8 fragments, 7 aspects, 32 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

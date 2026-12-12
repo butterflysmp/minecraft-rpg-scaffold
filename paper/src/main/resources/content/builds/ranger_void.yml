@@ -1,0 +1,33 @@
+# THE VOID RANGER'S POOL, ON PLACEHOLDERS (the seat's all-pairs brief, C3, 2026-12-11). Ben, verbatim: "Summoner and
+# more elements selectable in the build menu, even if they have place holders"; "I'd like to start with opening all
+# 28 pairs".
+#
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every ability below (abilities/placeholder_*_void.yml, copies of Ben's
+# Fire Melee placeholders in void), the default, and the display name's colour, void's (dark_purple, elements/void.yml).
+# RECALL IS CLASS-WIDE (ranger.yml): merged in at load, so it is NOT listed below; the default still names it
+# (left = Recall, as the Fire Ranger's).
+# FRAGMENTS: the Fire Ranger's list (ranger_fire.yml), none of which it marks as one cell's only. Ember Cache
+# is a behaviour fragment on the class-wide Recall, and its embers deal FIRE damage in every Ranger cell.
+# ASPECTS: updraft only. The Fire Ranger's other (searing_lance) is on solar_lance, its own ability.
+
+class: ranger
+element: void
+display_name: "<dark_purple>Void Ranger</dark_purple>"
+
+ultimates:
+  - placeholder_ultimate_void
+actives:
+  - placeholder_active_a_void                # + recall, class-wide (ranger.yml)
+fragments:
+  - fragment_vigor
+  - fragment_focus
+  - fragment_keen
+  - fragment_mending
+  - fragment_ward
+  - fragment_ember_cache
+aspects:
+  - updraft                           # on the class-wide Recall, as the Fire Ranger offers it
+
+default:
+  ultimate: placeholder_ultimate_void
+  actives: [recall, placeholder_active_a_void]    # left, right

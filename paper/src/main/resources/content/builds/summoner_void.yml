@@ -1,0 +1,30 @@
+# THE VOID SUMMONER'S POOL, ON PLACEHOLDERS (the seat's all-pairs brief, C3, 2026-12-11). Ben, verbatim: "Summoner and
+# more elements selectable in the build menu, even if they have place holders"; "I'd like to start with opening all
+# 28 pairs".
+#
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every ability below (abilities/placeholder_*_void.yml, copies of Ben's
+# Fire Melee placeholders in void), the default, and the display name's colour, void's (dark_purple, elements/void.yml).
+# There is no summoner.yml: the Summoner has no class-wide ability. So both Actives are this cell's own.
+# FRAGMENTS: the shared five, as the seat's brief names them for the Summoner.
+# ASPECTS: none. No Summoner cell existed before this one, and the Summoner has no class-wide ability.
+
+class: summoner
+element: void
+display_name: "<dark_purple>Void Summoner</dark_purple>"
+
+ultimates:
+  - placeholder_ultimate_void
+actives:
+  - placeholder_active_a_void
+  - placeholder_active_b_void
+fragments:
+  - fragment_vigor
+  - fragment_focus
+  - fragment_keen
+  - fragment_mending
+  - fragment_ward
+aspects: []
+
+default:
+  ultimate: placeholder_ultimate_void
+  actives: [placeholder_active_a_void, placeholder_active_b_void]    # left, right

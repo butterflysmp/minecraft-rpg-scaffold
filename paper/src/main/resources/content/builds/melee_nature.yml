@@ -1,0 +1,31 @@
+# THE NATURE MELEE'S POOL, ON PLACEHOLDERS (the seat's all-pairs brief, C3, 2026-12-11). Ben, verbatim: "Summoner and
+# more elements selectable in the build menu, even if they have place holders"; "I'd like to start with opening all
+# 28 pairs".
+#
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every ability below (abilities/placeholder_*_nature.yml, copies of Ben's
+# Fire Melee placeholders in nature), the default, and the display name's colour, nature's (green, elements/nature.yml).
+# SUNDER IS CLASS-WIDE (melee.yml): merged in at load, so it is NOT listed below; the default still names it
+# (left = Sunder, as the Fire Melee's).
+# FRAGMENTS: the Fire Melee's list (melee_fire.yml), none of which it marks as one cell's only.
+# ASPECTS: none. The Fire Melee's two (keen_arc, restless_quake) are on its own placeholders; Thrash is on the
+# class-wide Sunder but the Fire Melee does not offer it (the Undead Melee's only).
+
+class: melee
+element: nature
+display_name: "<green>Nature Melee</green>"
+
+ultimates:
+  - placeholder_ultimate_nature
+actives:
+  - placeholder_active_a_nature                # + sunder, class-wide (melee.yml)
+fragments:
+  - fragment_vigor
+  - fragment_focus
+  - fragment_keen
+  - fragment_mending
+  - fragment_ward
+aspects: []
+
+default:
+  ultimate: placeholder_ultimate_nature
+  actives: [sunder, placeholder_active_a_nature]    # left, right

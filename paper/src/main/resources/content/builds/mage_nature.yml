@@ -1,0 +1,30 @@
+# THE NATURE MAGE'S POOL, ON PLACEHOLDERS (the seat's all-pairs brief, C3, 2026-12-11). Ben, verbatim: "Summoner and
+# more elements selectable in the build menu, even if they have place holders"; "I'd like to start with opening all
+# 28 pairs".
+#
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every ability below (abilities/placeholder_*_nature.yml, copies of Ben's
+# Fire Melee placeholders in nature), the default, and the display name's colour, nature's (green, elements/nature.yml).
+# There is no mage.yml: the Mage has no class-wide ability. So both Actives are this cell's own.
+# FRAGMENTS: the Fire Mage's list (mage_fire.yml), none of which it marks as one cell's only.
+# ASPECTS: none. The Fire Mage's two (cinder_wake, lingering_sun) are on its own abilities, not a class-wide one.
+
+class: mage
+element: nature
+display_name: "<green>Nature Mage</green>"
+
+ultimates:
+  - placeholder_ultimate_nature
+actives:
+  - placeholder_active_a_nature
+  - placeholder_active_b_nature
+fragments:
+  - fragment_vigor
+  - fragment_focus
+  - fragment_keen
+  - fragment_mending
+  - fragment_ward
+aspects: []
+
+default:
+  ultimate: placeholder_ultimate_nature
+  actives: [placeholder_active_a_nature, placeholder_active_b_nature]    # left, right
