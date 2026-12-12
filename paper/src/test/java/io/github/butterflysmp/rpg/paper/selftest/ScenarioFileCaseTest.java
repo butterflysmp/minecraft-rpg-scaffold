@@ -36,7 +36,7 @@ class ScenarioFileCaseTest {
         Set<String> stored = filesAsStored();
         List<String> gates = List.copyOf(ScenarioLoader.load(path -> ScenarioFileCaseTest.class.getClassLoader()
                 .getResourceAsStream(path)).gates().keySet());
-        assertEquals(95, gates.size(), "control: the 95 shipped gates were listed (playtest, 2026-12-11; wolf-enchants, 2026-12-10; strength, 2026-12-08; summon-enchants, 2026-12-08; rideable-wolf-r, 2026-12-08; rideable-wolf, 2026-12-08; player-quiver-r, 2026-12-07; player-quiver, 2026-12-07; ammo-tooltip-r, 2026-12-07)");
+        assertEquals(96, gates.size(), "control: the 96 shipped gates were listed (first-update, 2026-12-12; playtest, 2026-12-11; wolf-enchants, 2026-12-10; strength, 2026-12-08; summon-enchants, 2026-12-08; rideable-wolf-r, 2026-12-08; rideable-wolf, 2026-12-08; player-quiver-r, 2026-12-07; player-quiver, 2026-12-07; ammo-tooltip-r, 2026-12-07)");
         List<String> wrong = new ArrayList<>();
         for (String g : gates) {
             if (!stored.contains("GATE-" + g + ".yml")) wrong.add("GATE-" + g + ".yml");
