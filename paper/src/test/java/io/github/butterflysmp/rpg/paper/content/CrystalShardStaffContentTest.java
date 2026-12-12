@@ -167,18 +167,25 @@ class CrystalShardStaffContentTest {
     /**
      * NAME THE QUANTITY (CLAUDE.md): what can roll on it, and whether the quantity each moves exists here. A mage
      * weapon draws {@code attunement} (effect damage, which reaches a literal damage effect: EffectApplier's Damage
-     * arm) and {@code unbreaking} (effect durability). {@code amethyst_shard} has no durability, so Unbreaking rolls
-     * and grants nothing: the eligibility half FAILS, as it already does on the flint staff (a stick). Pinned so that
-     * the day the pool changes, this reddens and the answer is re-taken. Reported to the seat, not fixed here.
+     * arm) and {@code unbreaking} (effect durability). {@code amethyst_shard} has no durability, so Unbreaking rolled
+     * and granted nothing: the eligibility half FAILED, as on the flint staff (a stick).
+     *
+     * <p>2026-12-11 (U1): unbreaking requires: durability, so it is never offered here. RESTATED, and made real: this
+     * pinned {@code Has.EVERY} with a roster that dropped every {@code requires}, so it could not redden when the pool
+     * changed, which is what it said it was for. It now builds the pool the roll builds: production's roster and
+     * {@code has}, with the measured durability ({@code ShippedDurability}). Named {@code theEnchantPoolIsAttunementAndUnbreaking}
+     * until then (GATE-crystal-shard-staff cites that name, at its own ref).
      */
     @Test
-    void theEnchantPoolIsAttunementAndUnbreaking() {
+    void theEnchantPoolIsAttunementAlone() {
         EnchantRegistry enchants = new EnchantLoader(collecting(new ArrayList<>())).loadAll(dir("enchants"));
-        List<EnchantRoll.Rollable> roster = new ArrayList<>();
-        for (EnchantDefinition d : enchants.all()) roster.add(new EnchantRoll.Rollable(d.id(), d.gearClass()));
+        List<EnchantRoll.Rollable> roster = io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.roster(enchants.all());
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
-        var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(staff(new ArrayList<>()));
-        assertEquals(List.of("attunement", "unbreaking"),
+        var staff = staff(new ArrayList<>());
+        var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(staff);
+        assertEquals(List.of("attunement"),
+                EnchantRoll.normalPoolFor(ShippedDurability.has(staff), gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
+        assertEquals(List.of("attunement", "unbreaking"),   // the control: the class filter alone still holds both
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
     }
 }

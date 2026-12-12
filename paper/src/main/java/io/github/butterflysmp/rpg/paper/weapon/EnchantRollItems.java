@@ -82,7 +82,7 @@ public final class EnchantRollItems {
 
         // THE UNIQUE SLOT (2026-11-23): the gear's element through U5's one accessor, GearDefinition.gearElement();
         // the count by Ben's cascade, which the registry carries beside the roster. Its pools are the two below.
-        EnchantState rolled = EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),
+        EnchantState rolled = EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides, durable(item)), gearClass, roster(adapters),
                 adapters.enchants().candidates(), () -> ThreadLocalRandom.current().nextDouble());
 
         // *** WRITE AND RE-RENDER IN ONE editMeta, for the reason GearScoreItems.stampOnAcquire
@@ -125,28 +125,29 @@ public final class EnchantRollItems {
      * THE IDS SLOTS 1-3 DRAW FROM, in roster order: EnchantRoll's NORMAL pool with this gear's quantities, exactly as
      * {@link #rollOnAcquire} builds it (an accessory's is empty). Read by {@code /rpg enchant pool}'s {@code Pool:} line, so
      * a gate reads the pool the roll uses rather than one random roll of it. Named {@code poolFor} until 2026-11-23.
+     * {@code durable} is {@link #durable} of the HELD item (U2, 2026-12-11), the same fact the roll reads off the item.
      */
-    public static List<String> normalPoolFor(GearDefinition definition, AdapterContext adapters) {
+    public static List<String> normalPoolFor(GearDefinition definition, boolean durable, AdapterContext adapters) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null) return List.of();
-        return ids(EnchantRoll.normalPoolFor(has(definition, adapters.rideable()::rides), gearClass, roster(adapters)));
+        return ids(EnchantRoll.normalPoolFor(has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters)));
     }
 
     /** THE IDS SLOT 0 DRAWS FROM: the UNIQUE pool, by this gear's element (U5), class and quantities. */
-    public static List<String> uniquePoolFor(GearDefinition definition, AdapterContext adapters) {
+    public static List<String> uniquePoolFor(GearDefinition definition, boolean durable, AdapterContext adapters) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null) return List.of();
-        return ids(EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters)));
+        return ids(EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters)));
     }
 
     /**
      * THE WEAPON POOL (W2, 2026-11-23): slot 0's, the enchants naming this gear's id. {@code /rpg enchant pool}'s
      * {@code Weapon pool:} line.
      */
-    public static List<String> weaponPoolFor(GearDefinition definition, AdapterContext adapters) {
+    public static List<String> weaponPoolFor(GearDefinition definition, boolean durable, AdapterContext adapters) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null) return List.of();
-        return ids(EnchantRoll.weaponPoolFor(slotZeroKey(definition), has(definition, adapters.rideable()::rides), gearClass, roster(adapters)));
+        return ids(EnchantRoll.weaponPoolFor(slotZeroKey(definition), has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters)));
     }
 
     private static List<String> ids(List<Rollable> pool) {
@@ -158,17 +159,17 @@ public final class EnchantRollItems {
      * {@link #rollOnAcquire} makes, written nowhere, and each slot's counts of 0..4 candidates beside the cascade's true
      * odds. A READING, not a pass or fail: the gate records it.
      */
-    public static List<String> rollStats(GearDefinition definition, AdapterContext adapters, int n) {
+    public static List<String> rollStats(GearDefinition definition, boolean durable, AdapterContext adapters, int n) {
         GearClass gearClass = GearItems.gearClassOf(definition);
         if (gearClass == null || gearClass == GearClass.ACCESSORY) return List.of("This gear rolls no enchants.");
         List<EnchantState> rolls = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            rolls.add(EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),
+            rolls.add(EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters),
                     adapters.enchants().candidates(), () -> ThreadLocalRandom.current().nextDouble()));
         }
         return rollStatsLines(definition.id(), definition.gearElement(), n, EnchantRoll.tally(rolls),
-                adapters.enchants().candidates(), weaponPoolFor(definition, adapters).size(),
-                uniquePoolFor(definition, adapters).size(), normalPoolFor(definition, adapters).size());
+                adapters.enchants().candidates(), weaponPoolFor(definition, durable, adapters).size(),
+                uniquePoolFor(definition, durable, adapters).size(), normalPoolFor(definition, durable, adapters).size());
     }
 
     /** The lines, pure, so a test pins their exact shape. */
@@ -225,23 +226,34 @@ public final class EnchantRollItems {
 
     /**
      * THE QUANTITIES THIS GEAR HAS (the seat's ruling H, 2026-11-22): a reload when reload_ticks is above 0, a quiver when
-     * quiver_size is; a wielder's hit unless every trigger is a summon or an order to one (ruling K, 2026-12-01). Only a weapon can have any; every other kind has NOTHING, which no shipped requirement needs
-     * because deft_hands is a ranger enchant (expanded_quiver was too, until 2026-12-07; it is a leggings enchant since).
+     * quiver_size is; a wielder's hit unless every trigger is a summon or an order to one (ruling K, 2026-12-01); S2's
+     * summon that can be ridden (Soul Bond, 2026-12-08), as {@code rides} answers for the weapon's id
+     * ({@code RideableWeapons.Late}, bound at enable).
+     *
+     * <p>AND DURABILITY (U1, 2026-12-11; Ben: "Unbreaking shouldn't be available on magic weapons as they don't have
+     * durability"), which EVERY kind can have, so it is the one quantity this answers for armour, shields and tools too.
+     * It is PASSED IN, never derived from the definition: {@code Material.getMaxDurability()} needs a running server, and
+     * the item being rolled is what carries the material. Every caller in main passes {@link #durable} of that item.
+     *
+     * <p>ONE FORM, since 2026-12-11. The two shorter forms it replaced answered ride "no" (the tests' form) and could not
+     * answer durability at all; tests now go through {@code ShippedDurability.has}, which supplies the measured fact.
      */
-    public static EnchantRoll.Has has(GearDefinition definition) {
-        return has(definition, weaponId -> false);
+    public static EnchantRoll.Has has(GearDefinition definition, java.util.function.Predicate<String> rides, boolean durable) {
+        if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
+            return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
+                    rides.test(weapon.id()), durable);
+        }
+        return new EnchantRoll.Has(false, false, false, false, durable);
     }
 
     /**
-     * The same, with S2's fourth quantity (Soul Bond, 2026-12-08): a summon that can be ridden, as {@code rides} answers
-     * for the weapon's id ({@code RideableWeapons.Late}, bound at enable). EVERY ROLL IN MAIN CALLS THIS FORM; the one
-     * above answers "no" for ride and is the tests' form.
+     * DOES THIS ITEM HAVE DURABILITY (U1): its material's maximum durability above 0, by {@code Durability.isDurable}. The
+     * read is {@code Material.getMaxDurability()} on the item's own type, the read {@link WeaponDurability#maxOf}, the
+     * wear path and the craft-result check already use, so an item is offered Unbreaking exactly when wear can reach it.
+     * Null is not durable. Needs a running server ({@code getMaxDurability} throws headless): no unit test calls it, and
+     * {@code EnchantRollDurabilityWiringTest} holds that every route passes it.
      */
-    public static EnchantRoll.Has has(GearDefinition definition, java.util.function.Predicate<String> rides) {
-        if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
-            return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
-                    rides.test(weapon.id()));
-        }
-        return EnchantRoll.Has.NOTHING;
+    public static boolean durable(ItemStack item) {
+        return item != null && io.github.butterflysmp.rpg.core.weapon.Durability.isDurable(item.getType().getMaxDurability());
     }
 }

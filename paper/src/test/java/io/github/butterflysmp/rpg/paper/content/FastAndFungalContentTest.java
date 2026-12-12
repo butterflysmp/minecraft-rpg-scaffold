@@ -106,7 +106,7 @@ class FastAndFungalContentTest {
         var cls = GearItems.gearClassOf(fungus);
         Random random = new Random(526L);
         for (int i = 0; i < 500; i++) {
-            EnchantState s = EnchantRoll.roll(fungus.id(), fungus.gearElement(), EnchantRollItems.has(fungus), cls, roster,
+            EnchantState s = EnchantRoll.roll(fungus.id(), fungus.gearElement(), ShippedDurability.has(fungus), cls, roster,
                     cascade, random::nextDouble);
             EnchantCandidate first = s.slots().get(0).candidates().getFirst();
             assertEquals("fast_and_fungal", first.enchantId(), "roll " + i);
@@ -114,7 +114,7 @@ class FastAndFungalContentTest {
         }
         for (WeaponDefinition other : w.all()) {
             if (other.id().equals("blast_fungus")) continue;
-            var pool = EnchantRoll.weaponPoolFor(other.id(), EnchantRollItems.has(other), GearItems.gearClassOf(other), roster);
+            var pool = EnchantRoll.weaponPoolFor(other.id(), ShippedDurability.has(other), GearItems.gearClassOf(other), roster);
             assertTrue(pool.stream().noneMatch(p -> p.enchantId().equals("fast_and_fungal")), other.id());
         }
     }

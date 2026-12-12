@@ -108,7 +108,7 @@ class ExpandedQuiverLeggingsTest {
         var armor = new ArmorLoader(into(new ArrayList<>())).loadAll(CONTENT.resolve("armor").toFile());
         int leggings = 0;
         for (ArmorDefinition piece : armor.all()) {
-            List<String> slotZero = EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(piece), EnchantRoll.Has.NOTHING,
+            List<String> slotZero = EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(piece), new EnchantRoll.Has(false, false, false, false, true),
                     GearClass.ARMOR, roster).stream().map(EnchantRoll.Rollable::enchantId).toList();
             if (piece.slot() == ArmorSlot.LEGS) {
                 assertEquals(List.of("expanded_quiver"), slotZero, piece.id());
@@ -121,7 +121,7 @@ class ExpandedQuiverLeggingsTest {
         int asked = 0;
         for (WeaponDefinition w : weapons().all()) {
             for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
-                var pool = EnchantRoll.poolForSlot(slot, w.id(), w.gearElement(), EnchantRollItems.has(w),
+                var pool = EnchantRoll.poolForSlot(slot, w.id(), w.gearElement(), ShippedDurability.has(w),
                         GearClass.of(w.weaponClass()), roster);
                 assertFalse(pool.stream().anyMatch(r -> r.enchantId().equals("expanded_quiver")), w.id() + " slot " + slot);
                 asked++;

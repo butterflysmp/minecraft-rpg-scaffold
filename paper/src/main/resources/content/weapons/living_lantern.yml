@@ -17,9 +17,9 @@
 # a lantern, "Wandering Wisps", three slow homing wisps at 15 magic each, 12 mana, 2000 ms. BEN REPLACED THAT ABILITY
 # AND THE RECIPE; only the item and the look carry over. NOTHING HERE IS TAKEN FROM A DELETED DEV WEAPON.
 #
-# NOT DURABLE, LIKE THE OTHER STAVES: a lantern has no vanilla durability, so it never wears or breaks, and Unbreaking
-# can roll on it and grants nothing (NAME THE QUANTITY's eligibility half fails, as on the flint, crystal and knell
-# staves; pinned in LivingLanternContentTest, carried open).
+# NOT DURABLE, LIKE THE OTHER STAVES: a lantern has no vanilla durability, so it never wears or breaks, and since
+# 2026-12-11 Unbreaking is never offered on it (U1: unbreaking requires: durability). Until then it could roll here and
+# grant nothing (NAME THE QUANTITY's eligibility half failed, as on the flint, crystal and knell staves).
 #
 # A LANTERN PLACES AS A BLOCK, AND THIS ONE MUST NOT. Its own right-click is the cast: RpgListeners cancels the
 # interaction whenever a held weapon binds right_click, fired or refused (READ). The OFF HAND is vanilla's there, so a

@@ -39,7 +39,7 @@ class SoulsTwoGateArithmeticTest {
         EnchantRegistry r = SoulBankTest.shipped();
         var roster = EnchantRollItems.roster(r.all());
         assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
-                EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
+                EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                         .map(EnchantRoll.Rollable::enchantId).toList());
     }
 
@@ -60,7 +60,7 @@ class SoulsTwoGateArithmeticTest {
         var helmetKey = EnchantRollItems.slotZeroKey(piece("iron_helmet"));   // once: the pool does not change per roll
         for (int i = 0; i < n; i++) {
             EnchantState s = EnchantRoll.roll(helmetKey, java.util.Optional.empty(),
-                    EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster, cascade, random::nextDouble);
+                    new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster, cascade, random::nextDouble);
             counts[s.slots().get(2).candidates().size()]++;
         }
         double[] odds = {0.162, 0.378, 0.36, 0.10};   // 1, 2, 3, 4 candidates: the shipped cascade's true odds

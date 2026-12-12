@@ -100,11 +100,11 @@ class ClusterBombsContentTest {
         WeaponDefinition fungus = w.find("blast_fungus").orElseThrow();
         var cls = GearItems.gearClassOf(fungus);
         assertEquals(List.of("cluster_bombs", "fast_and_fungal"), EnchantRoll.weaponPoolFor(fungus.id(),
-                EnchantRollItems.has(fungus), cls, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
+                ShippedDurability.has(fungus), cls, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
         Random random = new Random(527L);
         int cluster = 0;
         for (int i = 0; i < 500; i++) {
-            EnchantState s = EnchantRoll.roll(fungus.id(), fungus.gearElement(), EnchantRollItems.has(fungus), cls, roster,
+            EnchantState s = EnchantRoll.roll(fungus.id(), fungus.gearElement(), ShippedDurability.has(fungus), cls, roster,
                     cascade, random::nextDouble);
             List<EnchantCandidate> slot0 = s.slots().get(0).candidates();
             assertEquals("fast_and_fungal", slot0.getFirst().enchantId(), "roll " + i);

@@ -170,7 +170,7 @@ class CastTuneContentTest {
         for (var e : want.entrySet()) {
             WeaponDefinition w = weapons.find(e.getKey()).orElseThrow();
             for (int n = 0; n < 500; n++) {
-                EnchantState s = EnchantRoll.roll(w.id(), w.gearElement(), EnchantRollItems.has(w),
+                EnchantState s = EnchantRoll.roll(w.id(), w.gearElement(), ShippedDurability.has(w),
                         GearClass.of(w.weaponClass()), roster, cascade, random::nextDouble);
                 var slot0 = s.slots().get(0);
                 assertEquals(e.getValue(), slot0.candidates().stream().map(EnchantCandidate::enchantId).toList(),

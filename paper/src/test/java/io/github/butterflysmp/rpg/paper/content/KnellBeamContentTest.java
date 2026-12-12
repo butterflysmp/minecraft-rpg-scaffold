@@ -135,17 +135,23 @@ class KnellBeamContentTest {
 
     /**
      * NAME THE QUANTITY: a mage weapon draws attunement (effect damage; it reaches a literal damage, EffectApplier's
-     * Damage arm) and unbreaking (effect durability). echo_shard has no durability, so Unbreaking rolls and grants
-     * nothing, as on the flint and crystal staves. Pinned so a pool change re-takes the answer.
+     * Damage arm) and unbreaking (effect durability). echo_shard has no durability, so Unbreaking rolled and granted
+     * nothing, as on the flint and crystal staves.
+     *
+     * <p>2026-12-11 (U1): never offered here now. RESTATED and made real, as CrystalShardStaffContentTest's row: the pool
+     * the roll builds (production's roster and {@code has}, measured durability). Named
+     * {@code theEnchantPoolIsAttunementAndUnbreaking} until then.
      */
     @Test
-    void theEnchantPoolIsAttunementAndUnbreaking() {
+    void theEnchantPoolIsAttunementAlone() {
         EnchantRegistry enchants = new EnchantLoader(collecting(new ArrayList<>())).loadAll(dir("enchants"));
-        List<EnchantRoll.Rollable> roster = new ArrayList<>();
-        for (EnchantDefinition d : enchants.all()) roster.add(new EnchantRoll.Rollable(d.id(), d.gearClass()));
+        List<EnchantRoll.Rollable> roster = io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.roster(enchants.all());
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
-        var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(beam(new ArrayList<>()));
-        assertEquals(List.of("attunement", "unbreaking"),
+        var beam = beam(new ArrayList<>());
+        var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(beam);
+        assertEquals(List.of("attunement"),
+                EnchantRoll.normalPoolFor(ShippedDurability.has(beam), gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
+        assertEquals(List.of("attunement", "unbreaking"),   // the control: the class filter alone still holds both
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
     }
 

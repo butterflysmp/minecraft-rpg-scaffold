@@ -187,19 +187,22 @@ class LivingLanternContentTest {
      *   <li><b>attunement</b> moves EFFECT DAMAGE. ARITHMETIC: the quantity is the authored 14, continuous, and
      *       attunement's multiplier reaches a literal {@code damage} effect ({@code EffectApplier}'s Damage arm, as on
      *       the other staves). ELIGIBILITY: the lantern authors one. PASSES.</li>
-     *   <li><b>unbreaking</b> moves DURABILITY. ELIGIBILITY: a {@code lantern} has no vanilla durability, so it rolls and
-     *       grants nothing. FAILS, as on the flint, crystal and knell staves; carried open, not fixed here.</li>
+     *   <li><b>unbreaking</b> moves DURABILITY. ELIGIBILITY: a {@code lantern} has no vanilla durability, so it rolled and
+     *       granted nothing. FAILED, as on the flint, crystal and knell staves; since 2026-12-11 (U1) never offered.</li>
      * </ul>
-     * Pinned so the day the pool changes this reddens and the answer is re-taken.
+     * RESTATED and made real on 2026-12-11, as CrystalShardStaffContentTest's row: the pool the roll builds (production's
+     * roster and {@code has}, measured durability). Named {@code theEnchantPoolIsAttunementAndUnbreaking} until then.
      */
     @Test
-    void theEnchantPoolIsAttunementAndUnbreaking() {
+    void theEnchantPoolIsAttunementAlone() {
         EnchantRegistry enchants = new EnchantLoader(collecting(new ArrayList<>())).loadAll(dir("enchants"));
-        List<EnchantRoll.Rollable> roster = new ArrayList<>();
-        for (EnchantDefinition d : enchants.all()) roster.add(new EnchantRoll.Rollable(d.id(), d.gearClass()));
+        List<EnchantRoll.Rollable> roster = io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.roster(enchants.all());
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
-        var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(lantern(new ArrayList<>()));
-        assertEquals(List.of("attunement", "unbreaking"),
+        var lantern = lantern(new ArrayList<>());
+        var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(lantern);
+        assertEquals(List.of("attunement"),
+                EnchantRoll.normalPoolFor(ShippedDurability.has(lantern), gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
+        assertEquals(List.of("attunement", "unbreaking"),   // the control: the class filter alone still holds both
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
     }
 

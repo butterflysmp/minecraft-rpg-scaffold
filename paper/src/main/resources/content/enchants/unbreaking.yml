@@ -29,3 +29,7 @@ icon: anvil
 max_level: 3
 effect: durability
 class: universal
+# BEN, 2026-12-11: "Unbreaking shouldn't be available on magic weapons as they don't have durability". THE SEAT'S U1: the
+# rule is his reason, so it is never OFFERED on an item whose material has no durability (max durability 0: a stick, a
+# blaze rod, a bone, a lantern), whatever its class. An item that already carries it keeps it (U4).
+requires: durability

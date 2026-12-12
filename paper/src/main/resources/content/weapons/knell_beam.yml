@@ -20,9 +20,9 @@
 # crosses took 63 magic damage, no falloff, no knockback; 13 mana at the click; 1200 ms cooldown at the click. NOTHING
 # HERE IS TAKEN FROM A DELETED DEV WEAPON.
 #
-# NOT DURABLE: an echo_shard has no vanilla durability, so the staff never wears or breaks, and Unbreaking can roll on
-# it and grants nothing (NAME THE QUANTITY's eligibility half fails, as on the flint and crystal staves; pinned in
-# KnellBeamContentTest, carried open).
+# NOT DURABLE: an echo_shard has no vanilla durability, so the staff never wears or breaks, and since 2026-12-11
+# Unbreaking is never offered on it (U1: unbreaking requires: durability). Until then it could roll here and grant
+# nothing (NAME THE QUANTITY's eligibility half failed, as on the flint and crystal staves).
 #
 # NOT IN ANY LOOT POOL, AND NO RECIPE (Ben: "It will be a dragon drop later"). It is the first epic item, and cascade.yml's
 # dev source still has no epic pool: an epic that lands is still skipped there.

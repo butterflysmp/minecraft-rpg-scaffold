@@ -1,0 +1,167 @@
+package io.github.butterflysmp.rpg.paper.content;
+
+import io.github.butterflysmp.rpg.core.enchant.EnchantRoll;
+import io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition;
+import io.github.butterflysmp.rpg.core.weapon.GearClass;
+import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
+import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems;
+import io.github.butterflysmp.rpg.paper.weapon.GearItems;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * E3 EXECUTED ON SHIPPED CONTENT (the seat's brief, 2026-12-11; Ben: "Unbreaking shouldn't be available on magic weapons as
+ * they don't have durability"). Every shipped gear, loaded by the production loaders, its pools built by production's
+ * {@code EnchantRoll} with production's roster and {@code EnchantRollItems.has}, its durability from
+ * {@link ShippedDurability} (vanilla 26.3's max_damage, measured) through core's {@code Durability.isDurable}.
+ */
+class UnbreakingDurabilityContentTest {
+
+    /**
+     * THE ITEMS THAT LOSE UNBREAKING (E3): every shipped item offered it before U1 whose material has no durability. The
+     * seat's read named every mage weapon and these six others; this is the executed list, and it agrees.
+     */
+    private static final List<String> LOSE_UNBREAKING = List.of(
+            "blast_fungus", "blaze_kings_staff", "blaze_lantern", "bone_club", "bone_whistle", "broken_bottle",
+            "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern",
+            "mini_golem_seeds", "slingshot");
+
+    /** The normal slots a roll fills: {@code EnchantRoll.kindOf} names slots 2 and 3 NORMAL. */
+    private static final int NORMAL_SLOTS = 2;
+
+    private record Loaded(List<GearDefinition> gear, List<EnchantRoll.Rollable> roster,
+                          java.util.function.Predicate<String> rides) {}
+
+    private static Loaded load() {
+        Logger q = Logger.getLogger("UnbreakingDurabilityContentTest-" + System.nanoTime());
+        q.setUseParentHandlers(false);
+        File c = Path.of("src", "main", "resources", "content").toFile();
+        var elements = new ElementLoader(q).loadAll(new File(c, "elements"));
+        var w = new WeaponLoader(q).loadAll(new File(c, "weapons"));
+        List<GearDefinition> gear = new ArrayList<>();
+        gear.addAll(w.all());
+        gear.addAll(new ShieldLoader(q).loadAll(new File(c, "shields")).all());
+        gear.addAll(new ArmorLoader(q).loadAll(new File(c, "armor")).all());
+        gear.addAll(new ToolLoader(q).loadAll(new File(c, "tools")).all());
+        gear.addAll(new AccessoryLoader(q, 100.0).loadAll(new File(c, "accessories"), id -> false).all());
+        EnchantRegistry enchants = EnchantLoader.withWeapons(q, id -> elements.find(id).isPresent(), w::find, false)
+                .loadAll(new File(c, "enchants"));
+        assertEquals(100, gear.size(), "CONTROL: the 100 shipped gear UniqueSlotContentTest counts loaded");
+        assertTrue(enchants.find("unbreaking").isPresent(), "CONTROL: unbreaking loaded");
+        return new Loaded(gear, EnchantRollItems.roster(enchants.all()), ShippedRides.over(w));
+    }
+
+    private static List<String> normal(GearDefinition g, EnchantRoll.Has has, List<EnchantRoll.Rollable> roster) {
+        GearClass cls = GearItems.gearClassOf(g);
+        if (cls == null) return List.of();
+        return EnchantRoll.normalPoolFor(has, cls, roster).stream().map(EnchantRoll.Rollable::enchantId).toList();
+    }
+
+    private static boolean inAnyPool(GearDefinition g, EnchantRoll.Has has, List<EnchantRoll.Rollable> roster, String id) {
+        GearClass cls = GearItems.gearClassOf(g);
+        if (cls == null) return false;
+        for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
+            if (EnchantRoll.poolForSlot(slot, EnchantRollItems.slotZeroKey(g), g.gearElement(), has, cls, roster).stream()
+                    .anyMatch(r -> r.enchantId().equals(id))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * THE TABLE, EXECUTED: every item with durability still offers Unbreaking in its normal slots; every item without is
+     * never offered it in any slot. Printed as {@code E3 <id> <material> <max> <durable> <now> <after> <slots>}, where
+     * "now" is the normal pool with durability ignored (U1's requirement met by every item, as before it existed).
+     */
+    @Test
+    void everyDurableItemOffersUnbreaking_andNoOtherItemEver() {
+        Loaded l = load();
+        List<String> lost = new ArrayList<>();
+        int durableOffered = 0;
+        int accessories = 0;
+        for (GearDefinition g : l.gear()) {
+            boolean durable = ShippedDurability.of(g);
+            EnchantRoll.Has has = ShippedDurability.has(g, l.rides());
+            EnchantRoll.Has ignoringDurability = new EnchantRoll.Has(has.reload(), has.quiver(), has.wielderHit(), has.ride(), true);
+            List<String> now = normal(g, ignoringDurability, l.roster());
+            List<String> after = normal(g, has, l.roster());
+            System.out.println("E3 " + g.id() + " " + g.material() + " " + ShippedDurability.maxOf(g) + " " + durable
+                    + " " + now.size() + " " + after.size() + " " + NORMAL_SLOTS + " " + now);
+            if (g instanceof AccessoryDefinition) {
+                accessories++;
+                assertEquals(List.of(), now, g.id() + ": an accessory is offered nothing (ruling A4)");
+                continue;
+            }
+            assertTrue(now.contains("unbreaking"), g.id() + ": every gear but an accessory was offered it before U1");
+            if (durable) {
+                assertTrue(after.contains("unbreaking"), g.id() + " has durability and still offers Unbreaking");
+                assertEquals(now, after, g.id() + ": nothing else moves on an item with durability");
+                durableOffered++;
+            } else {
+                assertFalse(inAnyPool(g, has, l.roster(), "unbreaking"), g.id() + " has no durability: never offered, in any slot");
+                List<String> expected = new ArrayList<>(now);
+                expected.remove("unbreaking");
+                assertEquals(expected, after, g.id() + ": Unbreaking alone leaves; nothing else moves");
+                lost.add(g.id());
+            }
+        }
+        lost.sort(null);
+        assertEquals(LOSE_UNBREAKING, lost);
+        assertEquals(6, accessories, "CONTROL: the six accessories UniqueSlotContentTest counts");
+        assertEquals(100 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");
+    }
+
+    /**
+     * U3: NO ITEM IS LEFT SHORT. With Unbreaking gone, every gear that rolls still has at least one normal candidate, so
+     * each of its {@link #NORMAL_SLOTS} normal slots is offered one (the cascade's last tier is certain, and each slot draws
+     * from a fresh copy of the pool). CC'S CALL, OPEN FOR THE SEAT: "fill" is read as "no normal slot left empty". Read as
+     * "as many DISTINCT candidates as slots", the eleven items left with one would be short; they are pinned by name.
+     */
+    @Test
+    void noItemIsLeftWithAnEmptyNormalSlot() {
+        Loaded l = load();
+        TreeSet<String> one = new TreeSet<>();
+        for (GearDefinition g : l.gear()) {
+            if (g instanceof AccessoryDefinition) continue;
+            List<String> after = normal(g, ShippedDurability.has(g, l.rides()), l.roster());
+            assertFalse(after.isEmpty(), g.id() + " would be left with an empty normal slot");
+            if (after.size() < NORMAL_SLOTS && LOSE_UNBREAKING.contains(g.id())) one.add(g.id());
+        }
+        assertEquals(new TreeSet<>(List.of("blast_fungus", "blaze_kings_staff", "bone_club", "broken_bottle",
+                "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern",
+                "slingshot")), one, "the items U1 leaves with ONE normal candidate");
+    }
+
+    /** The seat's read, executed: every shipped MAGE weapon has no durability, so every one loses Unbreaking. */
+    @Test
+    void everyMageWeaponLosesIt() {
+        Loaded l = load();
+        int mage = 0;
+        for (GearDefinition g : l.gear()) {
+            if (g instanceof WeaponDefinition w && GearItems.gearClassOf(w) == GearClass.MAGE) {
+                mage++;
+                assertFalse(ShippedDurability.of(w), w.id() + " is a mage weapon on " + w.material());
+                assertTrue(LOSE_UNBREAKING.contains(w.id()), w.id());
+            }
+        }
+        assertEquals(8, mage, "CONTROL: the eight shipped mage weapons");
+    }
+
+    /** The table refuses a material it has not measured, so a new item on a new material cannot pass by default. */
+    @Test
+    void anUnmeasuredMaterialIsRefused() {
+        Loaded l = load();
+        for (GearDefinition g : l.gear()) ShippedDurability.maxOf(g);   // every shipped token is measured
+        assertFalse(ShippedDurability.MAX_DAMAGE.containsKey("trident"), "CONTROL: a durable item no gear uses is absent");
+    }
+}

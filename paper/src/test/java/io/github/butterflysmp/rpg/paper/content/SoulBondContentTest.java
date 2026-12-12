@@ -92,7 +92,7 @@ class SoulBondContentTest {
                 d.requires().name().toLowerCase(Locale.ROOT), d.element(), d.weapon()));
         for (String id : SUMMONER_WEAPONS) {
             WeaponDefinition w = s.weapons().find(id).orElseThrow();
-            EnchantRoll.Has has = EnchantRollItems.has(w, s.rides());
+            EnchantRoll.Has has = ShippedDurability.has(w, s.rides());
             out.append(String.format(Locale.ROOT, "ROLL %s ride=%b weapon=%s unique=%s normal=%s%n", id, has.ride(),
                     sorted(EnchantRoll.weaponPoolFor(id, has, GearClass.SUMMONER, roster)),
                     sorted(EnchantRoll.uniquePoolFor(Optional.of(w.element()), has, GearClass.SUMMONER, roster)),
@@ -101,9 +101,9 @@ class SoulBondContentTest {
         System.out.print("C4 OUTPUT (soul bond)\n" + out);
         assertEquals("""
                 ENCHANT soul_bond name="Soul Bond" effect=soul_bond class=summoner max_level=3 values=[10, 20, 30] icon=saddle requires=ride element=null weapon=null
-                ROLL blaze_lantern ride=false weapon=[] unique=[] normal=[empower, thick_skin, unbreaking]
-                ROLL bone_whistle ride=true weapon=[] unique=[] normal=[empower, soul_bond, thick_skin, unbreaking]
-                ROLL mini_golem_seeds ride=false weapon=[] unique=[] normal=[empower, thick_skin, unbreaking]
+                ROLL blaze_lantern ride=false weapon=[] unique=[] normal=[empower, thick_skin]
+                ROLL bone_whistle ride=true weapon=[] unique=[] normal=[empower, soul_bond, thick_skin]
+                ROLL mini_golem_seeds ride=false weapon=[] unique=[] normal=[empower, thick_skin]
                 """.replace("\r", ""), out.toString().replace("\r", ""));
     }
 
@@ -125,7 +125,7 @@ class SoulBondContentTest {
         var roster = EnchantRollItems.roster(s.enchants().all());
         List<String> carrying = new ArrayList<>();
         for (WeaponDefinition w : s.weapons().all()) {
-            EnchantRoll.Has has = EnchantRollItems.has(w, s.rides());
+            EnchantRoll.Has has = ShippedDurability.has(w, s.rides());
             for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
                 if (sorted(EnchantRoll.poolForSlot(slot, w.id(), Optional.of(w.element()), has, GearClass.of(w.weaponClass()),
                         roster)).contains("soul_bond")) carrying.add(w.id() + "@" + slot);
@@ -141,8 +141,8 @@ class SoulBondContentTest {
         Shipped s = shipped();
         var roster = EnchantRollItems.roster(s.enchants().all());
         WeaponDefinition whistle = s.weapons().find("bone_whistle").orElseThrow();
-        assertFalse(EnchantRollItems.has(whistle).ride());
-        assertFalse(sorted(EnchantRoll.normalPoolFor(EnchantRollItems.has(whistle), GearClass.SUMMONER, roster)).contains("soul_bond"));
+        assertFalse(ShippedDurability.has(whistle).ride());
+        assertFalse(sorted(EnchantRoll.normalPoolFor(ShippedDurability.has(whistle), GearClass.SUMMONER, roster)).contains("soul_bond"));
         assertFalse(new RideableWeapons.Late().rides("bone_whistle"), "an unbound Late: no weapon rides");
         RideableWeapons.Late bound = new RideableWeapons.Late();
         bound.bind(s.rides());

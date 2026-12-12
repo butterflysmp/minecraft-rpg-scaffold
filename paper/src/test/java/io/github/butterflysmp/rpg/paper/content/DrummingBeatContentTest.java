@@ -139,14 +139,14 @@ class DrummingBeatContentTest {
         WeaponDefinition sword = w.find("iron_sword").orElseThrow();
         GearClass melee = GearClass.of(club.weaponClass());
         assertEquals(List.of("drumming_beat"),
-                ids(EnchantRoll.weaponPoolFor(club.id(), EnchantRollItems.has(club), melee, roster)));
+                ids(EnchantRoll.weaponPoolFor(club.id(), ShippedDurability.has(club), melee, roster)));
         assertEquals(List.of("kinetic_tremors"),
-                ids(EnchantRoll.uniquePoolFor(club.gearElement(), EnchantRollItems.has(club), melee, roster)));
-        assertEquals(List.of("sharpness", "unbreaking"),
-                ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(club), melee, roster)));
+                ids(EnchantRoll.uniquePoolFor(club.gearElement(), ShippedDurability.has(club), melee, roster)));
+        assertEquals(List.of("sharpness"),   // 2026-12-11 (U1): - unbreaking, a bone has no durability
+                ids(EnchantRoll.normalPoolFor(ShippedDurability.has(club), melee, roster)));
 
-        assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor(sword.id(), EnchantRollItems.has(sword), melee, roster)));
-        assertFalse(ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(sword), melee, roster)).contains("drumming_beat"));
+        assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor(sword.id(), ShippedDurability.has(sword), melee, roster)));
+        assertFalse(ids(EnchantRoll.normalPoolFor(ShippedDurability.has(sword), melee, roster)).contains("drumming_beat"));
     }
 
     /** G1 over many rolls: every fresh club offers it in slot 0, FIRST, locked; no sword ever does. */
@@ -160,7 +160,7 @@ class DrummingBeatContentTest {
         for (String id : List.of("bone_club", "iron_sword")) {
             WeaponDefinition d = w.find(id).orElseThrow();
             for (int n = 0; n < 500; n++) {
-                EnchantState s = EnchantRoll.roll(d.id(), d.gearElement(), EnchantRollItems.has(d),
+                EnchantState s = EnchantRoll.roll(d.id(), d.gearElement(), ShippedDurability.has(d),
                         GearClass.of(d.weaponClass()), roster, cascade, random::nextDouble);
                 var slot0 = s.slots().get(0).candidates().stream().map(EnchantCandidate::enchantId).toList();
                 assertEquals(id.equals("bone_club") ? List.of("drumming_beat") : List.of(), slot0, id + " roll " + n);

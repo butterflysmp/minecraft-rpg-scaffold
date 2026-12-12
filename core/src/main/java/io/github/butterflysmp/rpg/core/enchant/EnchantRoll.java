@@ -201,7 +201,13 @@ public final class EnchantRoll {
          * names a summon with a {@code ride} block ({@code SummonRide.weaponRides}); declared beside the enchant, never as a
          * list of weapon ids.
          */
-        RIDE;
+        RIDE,
+        /**
+         * BEN, 2026-12-11: <i>"Unbreaking shouldn't be available on magic weapons as they don't have durability"</i>. THE
+         * SEAT'S U1: the rule is his reason, so this is met by ANY gear whose material has a maximum durability above 0
+         * ({@code Durability.isDurable}), whatever its kind or class ({@code unbreaking}). Declared beside the enchant.
+         */
+        DURABILITY;
 
         public boolean metBy(Has held) {
             return switch (this) {
@@ -210,19 +216,25 @@ public final class EnchantRoll {
                 case QUIVER -> held.quiver();
                 case WIELDER_HIT -> held.wielderHit();
                 case RIDE -> held.ride();
+                case DURABILITY -> held.durability();
             };
         }
     }
 
     /**
      * The quantities the held gear has, as {@link Requires} reads them. ({@code wielderHit} joined on 2026-12-01, ruling K:
-     * every whole-value comparison of a {@code Has} now names it.)
+     * every whole-value comparison of a {@code Has} now names it.) {@code durability} joined on 2026-12-11 (U1), and it is
+     * the first quantity gear that is not a weapon can have: armour, shields and tools on a durable material have it.
      */
-    public record Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride) {   // ride: S2, 2026-12-08
+    public record Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride,   // ride: S2, 2026-12-08
+                      boolean durability) {                                                  // durability: U1, 2026-12-11
         /** Every quantity: the pool is the class filter alone (how every pool was built before ruling H). */
-        public static final Has EVERY = new Has(true, true, true, true);
-        /** No quantity: armour, shields, tools (which roll no enchant that requires one). */
-        public static final Has NOTHING = new Has(false, false, false, false);
+        public static final Has EVERY = new Has(true, true, true, true, true);
+        /**
+         * No quantity. Since 2026-12-11 it is NOT what armour, shields and tools have: a durable piece has durability
+         * ({@code EnchantRollItems.has}). It remains the all-false value a test compares against.
+         */
+        public static final Has NOTHING = new Has(false, false, false, false, false);
     }
 
     /**

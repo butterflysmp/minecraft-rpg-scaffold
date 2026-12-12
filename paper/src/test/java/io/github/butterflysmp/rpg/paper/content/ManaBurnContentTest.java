@@ -92,20 +92,20 @@ class ManaBurnContentTest {
             var cls = GearItems.gearClassOf(w);
             if (cls == null) continue;
             asked++;
-            var unique = EnchantRoll.uniquePoolFor(w.gearElement(), EnchantRollItems.has(w), cls, roster).stream()
+            var unique = EnchantRoll.uniquePoolFor(w.gearElement(), ShippedDurability.has(w), cls, roster).stream()
                     .map(EnchantRoll.Rollable::enchantId).toList();
             if (unique.contains("mana_burn")) holders.add(w.id());
             if (FIRE_MAGE.contains(w.id())) assertEquals(List.of("mana_burn"), unique, w.id());
-            assertFalse(EnchantRoll.normalPoolFor(EnchantRollItems.has(w), cls, roster).stream()
+            assertFalse(EnchantRoll.normalPoolFor(ShippedDurability.has(w), cls, roster).stream()
                     .anyMatch(r -> r.enchantId().equals("mana_burn")), w.id() + " normal pool");
-            assertFalse(EnchantRoll.weaponPoolFor(w.id(), EnchantRollItems.has(w), cls, roster).stream()
+            assertFalse(EnchantRoll.weaponPoolFor(w.id(), ShippedDurability.has(w), cls, roster).stream()
                     .anyMatch(r -> r.enchantId().equals("mana_burn")), w.id() + " weapon pool");
         }
         assertTrue(asked >= 20, "CONTROL: every weapon was asked, " + asked);
         assertEquals(FIRE_MAGE, holders.stream().sorted().toList());
         var breath = weapons().find("dragons_breath").orElseThrow();
         assertEquals(java.util.Optional.of("fire"), breath.gearElement(), "the control is fire");
-        assertEquals(List.of(), EnchantRoll.uniquePoolFor(breath.gearElement(), EnchantRollItems.has(breath),
+        assertEquals(List.of(), EnchantRoll.uniquePoolFor(breath.gearElement(), ShippedDurability.has(breath),
                 GearItems.gearClassOf(breath), roster), "and ranger, so the class filter refuses it");
     }
 

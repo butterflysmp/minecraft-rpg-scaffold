@@ -69,6 +69,18 @@ public final class Durability {
     }
 
     /**
+     * Does a material with this maximum have durability at all? THE FACT {@code EnchantRoll.Has.durability} carries (Ben,
+     * 2026-12-11: "Unbreaking shouldn't be available on magic weapons as they don't have durability"; the seat's U1: true
+     * exactly when the material's maximum durability is above 0). The same line every guard in this class draws, named,
+     * so the roll and the wear cannot disagree about which items have durability.
+     *
+     * <p>Paper feeds it {@code Material.getMaxDurability()} of the item being rolled ({@code EnchantRollItems.durable}).
+     */
+    public static boolean isDurable(int maxDurability) {
+        return maxDurability > 0;
+    }
+
+    /**
      * Wear a weapon by {@code amount}, floored so it can never be destroyed.
      *
      * Delegates its clamping -- and therefore its non-damageable guard -- to {@link #clamp}, so the

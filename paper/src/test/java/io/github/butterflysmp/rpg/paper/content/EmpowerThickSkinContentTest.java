@@ -115,7 +115,7 @@ class EmpowerThickSkinContentTest {
         }
         for (String id : SUMMONER_WEAPONS) {
             WeaponDefinition w = s.weapons().find(id).orElseThrow();
-            EnchantRoll.Has has = EnchantRollItems.has(w);
+            EnchantRoll.Has has = ShippedDurability.has(w);
             out.append(String.format(Locale.ROOT, "ROLL %s class=%s element=%s wielder_hit=%b weapon=%s unique=%s normal=%s%n",
                     id, GearClass.of(w.weaponClass()).name().toLowerCase(Locale.ROOT), w.element(), has.wielderHit(),
                     sorted(EnchantRoll.weaponPoolFor(id, has, GearClass.SUMMONER, roster)),
@@ -126,9 +126,9 @@ class EmpowerThickSkinContentTest {
         assertEquals("""
                 ENCHANT empower name="Empower" effect=summon_damage class=summoner max_level=3 values=[5, 10, 15] icon=bone requires=none element=null weapon=null
                 ENCHANT thick_skin name="Thick Skin" effect=summon_health class=summoner max_level=3 values=[20, 40, 60] icon=leather requires=none element=null weapon=null
-                ROLL blaze_lantern class=summoner element=fire wielder_hit=false weapon=[] unique=[] normal=[empower, thick_skin, unbreaking]
-                ROLL bone_whistle class=summoner element=kinetic wielder_hit=false weapon=[] unique=[] normal=[empower, thick_skin, unbreaking]
-                ROLL mini_golem_seeds class=summoner element=kinetic wielder_hit=false weapon=[] unique=[] normal=[empower, thick_skin, unbreaking]
+                ROLL blaze_lantern class=summoner element=fire wielder_hit=false weapon=[] unique=[] normal=[empower, thick_skin]
+                ROLL bone_whistle class=summoner element=kinetic wielder_hit=false weapon=[] unique=[] normal=[empower, thick_skin]
+                ROLL mini_golem_seeds class=summoner element=kinetic wielder_hit=false weapon=[] unique=[] normal=[empower, thick_skin]
                 """.replace("\r", ""), out.toString().replace("\r", ""));
     }
 
@@ -140,7 +140,7 @@ class EmpowerThickSkinContentTest {
         List<String> carrying = new ArrayList<>();
         for (WeaponDefinition w : s.weapons().all()) {
             GearClass cls = GearClass.of(w.weaponClass());
-            EnchantRoll.Has has = EnchantRollItems.has(w);
+            EnchantRoll.Has has = ShippedDurability.has(w);
             for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
                 List<String> pool = sorted(EnchantRoll.poolForSlot(slot, w.id(), Optional.of(w.element()), has, cls, roster));
                 if (pool.contains("empower") || pool.contains("thick_skin")) carrying.add(w.id() + "@" + slot);
@@ -249,7 +249,7 @@ class EmpowerThickSkinContentTest {
         for (String id : SUMMONER_WEAPONS) {
             WeaponDefinition w = s.weapons().find(id).orElseThrow();
             assertFalse(w.hasWielderHit(), id);
-            assertFalse(sorted(EnchantRoll.uniquePoolFor(Optional.of(w.element()), EnchantRollItems.has(w), GearClass.SUMMONER,
+            assertFalse(sorted(EnchantRoll.uniquePoolFor(Optional.of(w.element()), ShippedDurability.has(w), GearClass.SUMMONER,
                     roster)).contains("kinetic_tremors"), id);
         }
         // The control: a kinetic summoner weapon WITH a wielder's hit would be offered it, so the absence is the gate.

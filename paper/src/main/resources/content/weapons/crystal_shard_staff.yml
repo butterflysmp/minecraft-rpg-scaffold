@@ -16,9 +16,9 @@
 # 1000 ms. NOTHING HERE IS TAKEN FROM A DELETED DEV WEAPON OR FROM ember_staff (deleted 2026-11).
 #
 # NOT DURABLE, LIKE THE FLINT STAFF: an amethyst_shard has no vanilla durability, so this staff never wears and never
-# breaks (Durability.isBroken's staff-and-stone exemption). And Unbreaking can still roll on it and does nothing: the
-# eligibility half of NAME THE QUANTITY fails here as it does on the flint staff (CrystalShardStaffContentTest pins the
-# pool; the debt is reported to the seat, not fixed here).
+# breaks (Durability.isBroken's staff-and-stone exemption). Since 2026-12-11 Unbreaking is never offered on it (U1:
+# unbreaking requires: durability). Until then it could roll here and do nothing, the eligibility half of NAME THE
+# QUANTITY failing as on the flint staff; that debt is what U1 paid.
 
 id: crystal_shard_staff
 display_name: "Crystal Shard Staff"

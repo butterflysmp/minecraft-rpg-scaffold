@@ -155,13 +155,13 @@ class SoulBondTest {
     /** S2: RIDE is met by a weapon whose summon can be ridden, and by nothing else; every older requirement ignores it. */
     @Test
     void s2_rideIsMetOnlyByHasRide() {
-        assertTrue(EnchantRoll.Requires.RIDE.metBy(new EnchantRoll.Has(false, false, false, true)));
-        assertFalse(EnchantRoll.Requires.RIDE.metBy(new EnchantRoll.Has(true, true, true, false)));
+        assertTrue(EnchantRoll.Requires.RIDE.metBy(new EnchantRoll.Has(false, false, false, true, false)));
+        assertFalse(EnchantRoll.Requires.RIDE.metBy(new EnchantRoll.Has(true, true, true, false, false)));
         assertTrue(EnchantRoll.Requires.RIDE.metBy(EnchantRoll.Has.EVERY));
         assertFalse(EnchantRoll.Requires.RIDE.metBy(EnchantRoll.Has.NOTHING));
         for (EnchantRoll.Requires r : List.of(EnchantRoll.Requires.RELOAD, EnchantRoll.Requires.QUIVER,
                 EnchantRoll.Requires.WIELDER_HIT)) {
-            assertFalse(r.metBy(new EnchantRoll.Has(false, false, false, true)), r + " is not met by ride alone");
+            assertFalse(r.metBy(new EnchantRoll.Has(false, false, false, true, false)), r + " is not met by ride alone");
         }
     }
 

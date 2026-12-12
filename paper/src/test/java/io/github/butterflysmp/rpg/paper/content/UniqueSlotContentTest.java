@@ -37,27 +37,28 @@ class UniqueSlotContentTest {
      * {@code EnchantRoll.poolFor(EnchantRollItems.has(g), GearItems.gearClassOf(g), roster)} over the same five loaders in
      * a worktree of that commit (2026-11-23), sorted by id. The NORMAL pool (slots 2-3 since the re-cut; 1-3 before) must equal it for
      * every one of the 65, with the dev unique enchant loaded. 2026-11-27: every armor row gains mana_battery (Mana Battery,
-     * the seat's B6): armor's normal pool is five. 2026-11-28: every armor row gains recovery (R5): six.
+     * the seat's B6): armor's normal pool is five. 2026-11-28: every armor row gains recovery (R5): six. 2026-12-11 (U1):
+     * fourteen weapon rows lose unbreaking, every one on a material with no durability (UnbreakingDurabilityContentTest).
      */
     private static final List<String> MASTER_POOLS = List.of(
-            "blast_fungus=attunement,unbreaking",   // 2026-11-26: + blast_fungus, a nature mage weapon (attunement, unbreaking)
-            "blaze_kings_staff=attunement,unbreaking",
-            "blaze_lantern=empower,thick_skin,unbreaking",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-12-01: NEW gear, not a change; a summoner weapon's pool, as the whistle's
+            "blast_fungus=attunement",   // 2026-11-26: + blast_fungus, a nature mage weapon (attunement, unbreaking)
+            "blaze_kings_staff=attunement",
+            "blaze_lantern=empower,thick_skin",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-12-01: NEW gear, not a change; a summoner weapon's pool, as the whistle's
             "boltor=deft_hands,extended_mag,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
-            "bone_club=sharpness,unbreaking",   // 2026-11-26: NEW gear, not a change; a melee weapon's pool, as the bottle's (M10)
-            "bone_whistle=empower,soul_bond,thick_skin,unbreaking",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-11-25 (PR 5): a summoner weapon's pool is the universal one; 2026-12-08 (C3, S2): + soul_bond, the one summoner weapon whose summon can be ridden.
+            "bone_club=sharpness",   // 2026-11-26: NEW gear, not a change; a melee weapon's pool, as the bottle's (M10)
+            "bone_whistle=empower,soul_bond,thick_skin",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-11-25 (PR 5): a summoner weapon's pool is the universal one; 2026-12-08 (C3, S2): + soul_bond, the one summoner weapon whose summon can be ridden.
             "bow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "brawlers_gauntlet=",
             "breacher=deft_hands,extended_mag,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
-            "broken_bottle=sharpness,unbreaking",   // 2026-11-25: NEW gear, not a change; a melee weapon's pool (K10)
+            "broken_bottle=sharpness",   // 2026-11-25: NEW gear, not a change; a melee weapon's pool (K10)
             "chainmail_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_axe=unbreaking", "copper_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_hoe=unbreaking", "copper_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "copper_pickaxe=unbreaking", "copper_shovel=unbreaking", "copper_sword=sharpness,unbreaking",
             "crossbow=deft_hands,extended_mag,power,unbreaking",   // 2026-12-05: the Ranger rework, PR F, a magazine and a reload   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
-            "crystal_shard_staff=attunement,unbreaking",
-            "cursed_emerald=attunement,unbreaking",
+            "crystal_shard_staff=attunement",
+            "cursed_emerald=attunement",
             "diamond_axe=unbreaking", "diamond_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -66,7 +67,7 @@ class UniqueSlotContentTest {
             "dragons_breath=deft_hands,extended_mag,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
             "dragons_plume=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "fletchers_quiver=",
-            "flint_staff=attunement,unbreaking",
+            "flint_staff=attunement",
             "golden_axe=unbreaking", "golden_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "golden_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "golden_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -82,16 +83,16 @@ class UniqueSlotContentTest {
             "iron_shovel=unbreaking",
             "iron_sword=sharpness,unbreaking",
             "keen_charm=",
-            "knell_beam=attunement,unbreaking",
-            "lapis_staff=attunement,unbreaking",
+            "knell_beam=attunement",
+            "lapis_staff=attunement",
             "leather_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "leather_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "leather_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "leather_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
-            "living_lantern=attunement,unbreaking",
+            "living_lantern=attunement",
             "locust=deft_hands,extended_mag,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
             "mending_charm=",
-            "mini_golem_seeds=empower,thick_skin,unbreaking",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-12-01: a summoner weapon's pool is the universal one (as the whistle's)
+            "mini_golem_seeds=empower,thick_skin",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-12-01: a summoner weapon's pool is the universal one (as the whistle's)
             "netherite_axe=unbreaking", "netherite_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "netherite_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "netherite_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -102,9 +103,10 @@ class UniqueSlotContentTest {
             "shears=unbreaking",
             "shield=bulwark,thorns,unbreaking",
             "short_bow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
-            // 2026-12-06: NEW gear (S1). No store, so ruling H drops deft_hands and expanded_quiver. unbreaking stays, and
-            // on a stick it grants nothing (no durability): the Flint Staff's existing case, a finding, not fixed here.
-            "slingshot=power,unbreaking",
+            // 2026-12-06: NEW gear (S1). No store, so ruling H drops deft_hands and expanded_quiver. unbreaking stayed, and
+            // on a stick it granted nothing (no durability): the Flint Staff's case, a finding until 2026-12-11, when U1
+            // took unbreaking off every item with no durability.
+            "slingshot=power",
             "soul_knife=sharpness,unbreaking",   // 2026-11-28: NEW gear, not a change; a melee weapon's pool (undead has no element enchant)
             "stone_axe=unbreaking", "stone_hoe=unbreaking", "stone_pickaxe=unbreaking", "stone_shovel=unbreaking", "stone_sword=sharpness,unbreaking",
             "ward_charm=",
@@ -173,7 +175,7 @@ class UniqueSlotContentTest {
         var rides = ShippedRides.shipped();   // S2 (Soul Bond, 2026-12-08): the roll's ride quantity, as production binds it
         for (GearDefinition g : l.gear()) {
             var cls = GearItems.gearClassOf(g);
-            List<String> pool = cls == null ? List.of() : ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(g, rides), cls, roster));
+            List<String> pool = cls == null ? List.of() : ids(EnchantRoll.normalPoolFor(ShippedDurability.has(g, rides), cls, roster));
             after.add(g.id() + "=" + String.join(",", pool));
         }
         after.sort(null);
@@ -210,10 +212,10 @@ class UniqueSlotContentTest {
         for (GearDefinition g : l.gear()) {
             var cls = GearItems.gearClassOf(g);
             List<String> pool = cls == null ? List.of()
-                    : ids(EnchantRoll.uniquePoolFor(g.gearElement(), EnchantRollItems.has(g), cls, roster));
+                    : ids(EnchantRoll.uniquePoolFor(g.gearElement(), ShippedDurability.has(g), cls, roster));
             if (g.gearElement().equals(Optional.of("kinetic"))) {
                 // RULING K (2026-12-01; Ben: "That's fine for now"): never on a weapon with no wielder's hit.
-                if (EnchantRollItems.has(g).wielderHit()) {
+                if (ShippedDurability.has(g).wielderHit()) {
                     assertEquals(List.of("kinetic_tremors"), pool, g.id());
                     tremorKinetic.add(g.id());
                 } else {
@@ -243,10 +245,10 @@ class UniqueSlotContentTest {
         for (GearDefinition g : l.gear()) {
             var cls = GearItems.gearClassOf(g);
             if (cls == null) continue;
-            boolean tremors = g.gearElement().equals(Optional.of("kinetic")) && EnchantRollItems.has(g).wielderHit();   // K
+            boolean tremors = g.gearElement().equals(Optional.of("kinetic")) && ShippedDurability.has(g).wielderHit();   // K
             assertEquals(tremors ? List.of("kinetic_tremors")
                             : FIRE_MAGE.contains(g.id()) ? List.of("mana_burn") : List.of(),
-                    ids(EnchantRoll.uniquePoolFor(g.gearElement(), EnchantRollItems.has(g), cls, realRoster)), g.id());
+                    ids(EnchantRoll.uniquePoolFor(g.gearElement(), ShippedDurability.has(g), cls, realRoster)), g.id());
         }
     }
 
@@ -274,7 +276,7 @@ class UniqueSlotContentTest {
                             : g.id().equals("broken_bottle") ? List.of("sharpened_glass")
                             : g.id().equals("blast_fungus") ? List.of("cluster_bombs", "fast_and_fungal")
                             : g.id().equals("bone_club") ? List.of("drumming_beat") : List.of(),   // 2026-11-25, K10; 2026-11-26, F7; 2026-11-26, M10
-                    ids(EnchantRoll.weaponPoolFor(g.id(), EnchantRollItems.has(g), cls, roster)), g.id());
+                    ids(EnchantRoll.weaponPoolFor(g.id(), ShippedDurability.has(g), cls, roster)), g.id());
             checked++;
         }
         assertEquals(100, checked, "the control: every shipped gear was asked");   // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (not loaded here); 2026-11-28: + soul_knife; 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
@@ -293,11 +295,11 @@ class UniqueSlotContentTest {
         for (GearDefinition g : l.gear()) {
             var cls = GearItems.gearClassOf(g);
             if (cls == null) continue;
-            List<String> unique = ids(EnchantRoll.uniquePoolFor(g.gearElement(), EnchantRollItems.has(g), cls, roster));
-            List<String> weapon = ids(EnchantRoll.weaponPoolFor(g.id(), EnchantRollItems.has(g), cls, roster));
-            List<String> normal = ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(g), cls, roster));
+            List<String> unique = ids(EnchantRoll.uniquePoolFor(g.gearElement(), ShippedDurability.has(g), cls, roster));
+            List<String> weapon = ids(EnchantRoll.weaponPoolFor(g.id(), ShippedDurability.has(g), cls, roster));
+            List<String> normal = ids(EnchantRoll.normalPoolFor(ShippedDurability.has(g), cls, roster));
             for (int i = 0; i < 200; i++) {
-                EnchantState s = EnchantRoll.roll(g.id(), g.gearElement(), EnchantRollItems.has(g), cls, roster, l.cascade(),
+                EnchantState s = EnchantRoll.roll(g.id(), g.gearElement(), ShippedDurability.has(g), cls, roster, l.cascade(),
                         random::nextDouble);
                 assertEquals(4, s.slots().size(), g.id());
                 for (int slot = 0; slot < 4; slot++) {

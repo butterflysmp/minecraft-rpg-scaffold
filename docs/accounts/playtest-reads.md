@@ -1713,3 +1713,132 @@ forbids one); that a player can pick, save and cast every new cell on a server.
 pass on; `ProfileService.setCell`'s body.
 
 ---
+
+## E1 TO E4. UNBREAKING, AND WHERE AN ENCHANT REACHES AN ITEM
+
+**Status:** written 2026-12-11 by CC from the seat's brief *"UNBREAKING ONLY WHERE THERE IS DURABILITY"*, on
+`ench/a-unbreaking-durable`, and read BEFORE that branch changed anything. Every line number is as read at `cd0b569c`
+(`build/a-all-pairs`, #531). Ben's words: *"Unbreaking shouldn't be available on magic weapons as they don't have
+durability"*. `P/` = `paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` =
+`core/src/main/java/io/github/butterflysmp/rpg/core/`, `RES` = `paper/src/main/resources/`. All reads by CC.
+
+### E1. Every route by which an enchant reaches an item — READ
+
+**Only one route OFFERS a candidate: the roll at acquisition.** Its candidates are decided by `EnchantRoll.roll`
+(`C/enchant/EnchantRoll.java:361`), which draws each slot from `poolForSlot` (`:324`): the weapon pool (`:290`), the
+unique pool (`:264`) or the normal pool (`:238`). **Each of the three asks `Requires.metBy` third, after the slot's own
+filter and the class** (`:251`, `:276`, `:299`). It is reached only through `EnchantRollItems.rollOnAcquire`
+(`P/weapon/EnchantRollItems.java:73`), whose `Has` is built by `EnchantRollItems.has` (`:240`), and it is called from
+exactly three places (`git grep "rollOnAcquire("`, comments excluded):
+
+| route | call site | decides candidates | asks `Requires` |
+|---|---|---|---|
+| `/rpg give` | `P/command/RpgCommand.java:1885` | the roll | yes |
+| a craft (mint on craft) | `P/menu/InventoryCraft.java:320` | the roll | yes |
+| a vanilla item converted on arrival, and (RULING P) an upgrade's arrival | `P/weapon/ArrivalConverter.java:32`, from `P/listener/RpgListeners.java:472` | the roll | yes |
+
+Every other route moves, levels or removes what the roll already put there, and offers nothing new:
+
+| route | what it does | where | asks `Requires` |
+|---|---|---|---|
+| the enchanting screen | unlocks, levels and activates EXISTING candidates; never adds one | `P/menu/EnchantMenu.java:758` writes the result of `withLevel`/`withActive` | no: it offers nothing the roll did not |
+| the enchanting screen, an accessory | levels the accessory's OWN declared enchants (`GuaranteedEnchant`); no pool | `P/menu/AccessoryTable.java`; minted at `P/weapon/AccessoryItems.java:56` | no pool; no accessory declares Unbreaking (`grep -rn unbreaking RES/content/accessories`: 0) |
+| the grindstone | sets every candidate's level to 0; the candidate list survives | `P/menu/GrindstoneMenu.java:371`, `C/enchant/GrindstoneRefund.stripped` (`:207`) | no: removes only |
+| the anvil | moves gear score; reads and writes no enchant | `P/menu/AnvilMenu.java` (no `EnchantItems` call) | n/a |
+| a smithing upgrade | re-mints the base as the result, CARRYING its enchant bytes | `RpgListeners.upgradeOf` (`:534`) to `WeaponItems`/`ToolItems`/`ArmorItems.upgrade`, `GearItems.carryInstanceData` (`P/weapon/GearItems.java:253`) | no: carries, offers nothing |
+| a re-mint (join, `/rpg refresh`, every enchant write) | carries the raw enchant bytes | `GearItems.carryEnchants` (`:92`) | no: carries |
+| a book | **no such route**: no enchanted-book item, and no vanilla enchant, anvil or grindstone event is handled (`grep` for `EnchantItemEvent`, `PrepareAnvilEvent`, `PrepareGrindstone`, `EnchantmentStorageMeta`, `addEnchant` in `P/`: 0). `ENCHANTED_BOOK` appears only as the table's icon fallback (`EnchantMenu.java:646`, `:652`) | — | n/a |
+| `/rpg enchant candidate <slot> <id>` (dev) | adds ANY enchant by hand, `EnchantState.addCandidate` | `RpgCommand.java:2215` | **no, and stays so (U2): it sets an enchant by hand** |
+| `/rpg enchant level`, `active`, `deactivate`, `clear` (dev) | edit what is there | `RpgCommand.java:2216-2218`, `:2144` | no, and stays so |
+| `/rpg enchant pool`, `rollstats` (dev, read-only) | PRINT the pools the roll would draw, and tally rolls written nowhere | `RpgCommand.java:2101-2122`, `EnchantRollItems.normalPoolFor`/`uniquePoolFor`/`weaponPoolFor`/`rollStats` | yes: the same pools as the roll |
+
+### E2. Every kind of item that can be offered Unbreaking today, and where `Has` is built — READ
+
+Unbreaking is `class: universal` and declares no `requires:` (`RES/content/enchants/unbreaking.yml`), so before this
+branch it is in the NORMAL pool of every class but one: `normalPoolFor` returns nothing for an accessory
+(`EnchantRoll.java:243`, ruling A4), and `rollOnAcquire` returns before rolling one (`EnchantRollItems.java:80`).
+
+| kind | offered Unbreaking today | `Has` built at |
+|---|---|---|
+| weapon (melee, ranger, mage, summoner) | yes, normal slots 2 and 3 | `EnchantRollItems.has` (`:240-244`): reload, quiver, wielder's hit and ride from the definition |
+| armour | yes | `EnchantRollItems.has` (`:245`): `Has.NOTHING` |
+| shield | yes | the same, `Has.NOTHING` |
+| tool | yes (its whole normal pool) | the same, `Has.NOTHING` |
+| accessory | **no** (A4) | not reached: `rollOnAcquire` returns at `:80` |
+
+There is ONE place `Has` is built for the roll, and the dev pool reads and tally call the same `has` (`:132`, `:139`,
+`:149`, `:166`). Before this branch, only a weapon could have any quantity: `Has.NOTHING`'s javadoc says so (`:224`).
+
+### E3. Every shipped item that can be offered Unbreaking, and what U1 does to it — EXECUTED
+
+**The read the repo uses for "has durability": `Material.getMaxDurability() > 0` on the item's own type** — the read of
+`WeaponDurability.maxOf` (`P/weapon/WeaponDurability.java:43`), of `GearItems.carryWear` (`:112`) and of the boot's
+craft-result predicate (`P/RpgPlugin.java:617`). `CraftItemType.getMaxDurability()` returns
+`components().getOrDefault(DataComponents.MAX_DAMAGE, 0)` (READ: `javap -c` of `run/versions/26.3/paper-26.3.jar`). It
+throws without a server, so the table below was taken from **vanilla 26.3's data reports** (`java
+-DbundlerMainClass=net.minecraft.data.Main -jar run/cache/mojang_26.3.jar --reports`, run in the scratchpad, not a boot):
+1658 items, 84 with a `max_damage`, matching the "84 durable materials on a booted server" `tools/iron.yml` records. The
+per-material values are `ShippedDurability.MAX_DAMAGE` (paper test sources); the table is printed by
+`UnbreakingDurabilityContentTest.everyDurableItemOffersUnbreaking_andNoOtherItemEver` (its `E3` lines).
+
+**Slots to fill: 2**, the normal slots (`EnchantRoll.kindOf`: slots 2 and 3). Each normal slot draws from a FRESH copy of
+the pool, and the shipped cascade's last tier is certain (`RES/content/enchant_candidates.yml`: `candidates: 1, chance:
+1.0`), so any pool of 1 or more fills both. "now" is the normal pool before U1; "after" with Unbreaking gone.
+
+**The fourteen that lose Unbreaking** (every one on a material with max durability 0):
+
+| id | material | max | now | after | normal pool after |
+|---|---|---|---|---|---|
+| blast_fungus | red_mushroom | 0 | 2 | 1 | attunement |
+| blaze_kings_staff | blaze_rod | 0 | 2 | 1 | attunement |
+| blaze_lantern | lantern | 0 | 3 | 2 | empower, thick_skin |
+| bone_club | bone | 0 | 2 | 1 | sharpness |
+| bone_whistle | bone | 0 | 4 | 3 | empower, soul_bond, thick_skin |
+| broken_bottle | glass_bottle | 0 | 2 | 1 | sharpness |
+| crystal_shard_staff | amethyst_shard | 0 | 2 | 1 | attunement |
+| cursed_emerald | emerald | 0 | 2 | 1 | attunement |
+| flint_staff | stick | 0 | 2 | 1 | attunement |
+| knell_beam | echo_shard | 0 | 2 | 1 | attunement |
+| lapis_staff | breeze_rod | 0 | 2 | 1 | attunement |
+| living_lantern | lantern | 0 | 2 | 1 | attunement |
+| mini_golem_seeds | pumpkin_seeds | 0 | 3 | 2 | empower, thick_skin |
+| slingshot | stick | 0 | 2 | 1 | power |
+
+That is every mage weapon (eight: `UnbreakingDurabilityContentTest.everyMageWeaponLosesIt`) and the six the seat named.
+
+**The eighty that keep it, unchanged** (every count "now" equals "after"):
+
+| group | count | material, max | normal pool |
+|---|---|---|---|
+| swords: wooden, stone, copper, iron, golden, diamond, netherite; soul_knife | 8 | wooden_sword 59, stone_sword 131, copper_sword 190, iron_sword 250 (soul_knife too), golden_sword 32, diamond_sword 1561, netherite_sword 2031 | sharpness, unbreaking (2) |
+| revenant_repeater | 1 | crossbow 465 | power, unbreaking (2) |
+| bow, dragons_plume, short_bow, withered_shortbow | 4 | bow 384 | deft_hands, power, unbreaking (3) |
+| shield | 1 | shield 336 | bulwark, thorns, unbreaking (3) |
+| boltor, breacher, crossbow, dragons_breath, locust | 5 | crossbow 465 | deft_hands, extended_mag, power, unbreaking (4) |
+| tools: wooden, stone, copper, iron, golden, diamond, netherite axe/hoe/pickaxe/shovel; shears | 29 | 59, 131, 190, 250, 32, 1561, 2031 by tier; shears 238 | unbreaking (1) |
+| armour: leather, chainmail, copper, iron, golden, diamond, netherite, wither_rot (4 pieces each) | 32 | leather 55/80/75/65, chainmail 165/240/225/195, copper 121/176/165/143, iron 165/240/225/195, golden 77/112/105/91, diamond 363/528/495/429, netherite and wither_rot 407/592/555/481 (helmet/chest/legs/boots) | growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking (7) |
+
+The six accessories (brawlers_gauntlet, fletchers_quiver, keen_charm, mending_charm, sages_scroll, ward_charm) are offered
+nothing before or after (A4). 14 + 80 + 6 = 100, the shipped gear `UniqueSlotContentTest` counts.
+
+**No pool reaches 0**, so no normal slot is left empty. **Eleven are left with ONE normal candidate**, so both normal
+slots offer the same one (blast_fungus, blaze_kings_staff, bone_club, broken_bottle, crystal_shard_staff, cursed_emerald,
+flint_staff, knell_beam, lapis_staff, living_lantern, slingshot); the 29 tools already ship that way, with Unbreaking.
+
+### E4. What Unbreaking does today on an item with no durability that already carries it — READ
+
+**Nothing.** All three wear paths return on a material with no durability BEFORE they read the Unbreaking level:
+`WeaponDurability.wearOnce` returns at `if (max.isEmpty()) return;` (`P/weapon/WeaponDurability.java:125`) and reads
+Unbreaking at `:150`; `ShieldDurability.applyWearOnBlock` returns at `:104` and reads it at `:109`; `ArmorDurability.applyWearOnHit`
+`continue`s at `if (max.isEmpty())` (`:67`) before `:68`. `Durability.isBroken` and `clamp` are no-ops at a maximum of 0
+(`C/weapon/Durability.java`). **What it still does is RENDER**: `EnchantEffectLine.bare`'s `DURABILITY` arm
+(`P/weapon/EnchantEffectLine.java:104-105`) prints *"consumes durability on N% of uses"* with no durability check, so an
+item that carries an active Unbreaking keeps showing that line. U4 leaves such items as they are.
+
+### E1 TO E4: UNVERIFIED, AND WHAT WAS NOT READ
+
+**UNVERIFIED:** that the running server's `getMaxDurability()` agrees with the vanilla reports for every shipped material
+(no boot: the brief forbids one). Paper patches `max_damage` for no item that CC knows of, but that was not read.
+**Not read:** `AccessoryItems.honoured`'s body.
+
+---

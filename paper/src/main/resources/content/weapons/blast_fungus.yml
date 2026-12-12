@@ -18,7 +18,8 @@
 # BY /rpg give until the world-loot pass (BEN: "Loot only, bastion chests, and pigging barters"; F12): in NO loot source.
 #
 # A RED MUSHROOM HAS NO DURABILITY (READ: Items registers it with registerBlock(Block), a bare Item.Properties()), so it
-# never wears; Unbreaking can roll on it and grants nothing, as on the other staves (carried, PLAN-broken-bottle.md K6).
+# never wears; since 2026-12-11 Unbreaking is never offered on it (U1: unbreaking requires: durability). Until then it
+# could roll here and grant nothing, as on the other staves (PLAN-broken-bottle.md K6).
 # A RED MUSHROOM PLACES, POTS, COMPOSTS AND FEEDS A ZOMBIE HORSE, AND THIS ONE DOES NONE OF IT (F11, MintedMushroomUse).
 #
 # NAME THE QUANTITY, for every enchant that can roll here (a nature mage weapon's pools, READ in PLAN-blast-fungus.md):
@@ -26,7 +27,8 @@
 #     inside the burst). Non-zero and continuous; every Blast Fungus has it.
 #   Fast and Fungal (cast_tune cooldown, -20/40/60 ticks): moves this cast's 140. Non-zero, on the grid (120/100/80).
 #   Cluster Bombs (behaviour): replaces the throw; its numbers are its own (cluster_bombs.yml).
-#   Unbreaking: the eligibility half FAILS (no durability), as on the flint, crystal, knell and lantern staves. Carried.
+#   Unbreaking: the eligibility half FAILED (no durability), as on the flint, crystal, knell and lantern staves; since
+#     2026-12-11 it is never offered here (U1), so it is not among this weapon's enchants.
 
 # The id is kept off its own line's comment: SelfTestWeaponIdsTest reads a bare `id:` line.
 id: blast_fungus
