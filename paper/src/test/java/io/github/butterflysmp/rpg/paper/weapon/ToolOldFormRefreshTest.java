@@ -63,8 +63,11 @@ class ToolOldFormRefreshTest {
         assertTrue(mint >= 0 && carry > mint && lore > carry, "mint, carry, then the lore from current: " + remint);
 
         String apply = body(code("weapon/ToolItems.java"), "private static void applyLore(");
-        assertTrue(apply.contains("List<Component> base = ToolLore.build(tool);"), apply);
-        assertTrue(apply.contains("meta.lore(EnchantLore.applied(base, "), "a SET of the whole lore, not an append: " + apply);
+        // Since 2026-12-12 (the seat's O2) the lore is the tool's tooltip(...), its blocks through the one assembler; until
+        // then ToolLore.build, then EnchantLore.applied. Still a SET of the whole lore.
+        assertTrue(apply.contains("meta.lore(tooltip(tool, state, adapters.enchants()));"), "a SET of the whole lore, not an append: " + apply);
+        String tooltip = body(code("weapon/ToolItems.java"), "public static List<Component> tooltip(");
+        assertTrue(tooltip.contains("return ToolLore.blocks(tool).withEnchants(EnchantLore.lines(state, enchants)).lines();"), tooltip);
 
         String carried = body(code("weapon/GearItems.java"), "public static void carryInstanceData(");
         assertFalse(carried.toLowerCase().contains("lore"), "the carry moves no lore: " + carried);
@@ -76,7 +79,7 @@ class ToolOldFormRefreshTest {
         // The old form, as minted before this change: its flavour block above the footer.
         ToolDefinition old = new ToolDefinition("iron_pickaxe", "Iron Pickaxe", Rarity.COMMON, "iron_pickaxe",
                 ToolKind.PICKAXE, List.of("Bites stone like it owes it money."));
-        assertEquals(List.of("", "Bites stone like it owes it money.", "", "Common Pickaxe"), plain(ToolLore.build(old)),
+        assertEquals(List.of("Bites stone like it owes it money.", "", "Common Pickaxe"), plain(ToolLore.build(old)),
                 "the control: the old form's lore carries the line");
 
         Logger log = Logger.getAnonymousLogger();

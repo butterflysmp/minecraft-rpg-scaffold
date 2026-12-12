@@ -163,7 +163,9 @@ public final class MenuIcons {
      * UNDERNEATH being empty. {@code applied(existing, chrome)} with no existing lore yields
      * {@code chrome + blank} -- a trailing separator. The two are close enough that someone will
      * eventually try to merge them, so the difference is written down rather than left to be
-     * rediscovered.
+     * rediscovered. ({@code EnchantLore.applied} was removed 2026-12-12, the seat's O2: the enchant names now close the
+     * tooltip's HEAD through {@code Tooltip.withEnchants}. This method is the menu's chrome, not the item's lore, and is
+     * unchanged.)
      *
      * @param chrome   the menu's own lines. Never null; an empty list yields {@code existing}.
      * @param existing the item's own lore, or null for an item that has none.
@@ -178,13 +180,14 @@ public final class MenuIcons {
         out.addAll(chrome);
         // RULING L, at this writer (the seat's owed code, 2026-12-02): ONE blank, never two. A tool's lore opens with its
         // footer's own blank (GearLore.appendRarityFooter), so the separator is added only when the item's lore does not
-        // already open with one -- EnchantLore.applied's rule, for the same reason. A weapon's opens with a stat line.
+        // already open with one -- EnchantLore.applied's rule (removed 2026-12-12), for the same reason. A weapon's opens with
+        // its gear score or element line.
         if (!opensWithBlank(existing)) out.add(blank());
         out.addAll(existing);
         return out;
     }
 
-    /** A first line that renders as nothing (plain text empty), as {@code EnchantLore.applied} reads it. */
+    /** A first line that renders as nothing (plain text empty), as {@code EnchantLore.applied} read it (removed 2026-12-12). */
     private static boolean opensWithBlank(List<Component> lore) {
         return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(lore.get(0)).isEmpty();

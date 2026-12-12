@@ -7,7 +7,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.OptionalInt;
@@ -21,8 +20,8 @@ import java.util.OptionalInt;
  * <p><b>Takes the definition and nothing else.</b> No item, no meta, no holder -- the same
  * structural guarantee {@code WeaponLore} makes, and for the same reason: lore that cannot see item
  * state cannot drift from it, and a tooltip that cannot see the holder reads the same for everyone.
- * The enchant block is NOT built here; {@code ShieldItems.applyLore} prepends it through
- * {@code EnchantLore.applied}, which is what keeps the rarity footer literally last.
+ * The enchant block is NOT built here; {@code ShieldItems.tooltip} adds the enchant names to the HEAD
+ * ({@link Tooltip#withEnchants}), and the one assembler keeps the rarity footer literally last (O1, O2, 2026-12-12).
  *
  * <p>What it deliberately omits, against the weapon shape it mirrors:
  *
@@ -71,13 +70,16 @@ public final class ShieldLore {
      */
     public static List<Component> build(ShieldDefinition shield, double bulwarkPercent,
                                         OptionalInt score) {
-        List<Component> lore = new ArrayList<>();
+        return blocks(shield, bulwarkPercent, score).lines();
+    }
 
-        // THE GEAR SCORE, ABOVE THE STAT BLOCK. A shield is SCOREABLE and nothing on it scales --
+    /** The shield's BLOCKS for the one assembler ({@link Tooltip}; the seat's O1 and O2, 2026-12-12). No blank of its own. */
+    public static Tooltip blocks(ShieldDefinition shield, double bulwarkPercent, OptionalInt score) {
+        // THE GEAR SCORE, THE HEAD (with the enchant names ShieldItems adds after it). A shield is SCOREABLE and nothing on it scales --
         // it carries no attack_damage and no armour points -- so this number is here purely because
         // the shield feeds its wielder AVERAGE, which bands their next drop. That is why the label
         // promises no damage; see GearLoreLines.SCORE_LABEL.
-        GearLore.appendScore(lore, score);
+        List<Component> head = GearLore.scoreLines(score);
 
         // The stat block. One line, unconditionally -- including for a shield that declares no
         // reduction at all, which then honestly reads "Damage Reduction: 0%". Hiding the line at
@@ -89,16 +91,13 @@ public final class ShieldLore {
         // the HUD rather than picked: a shield's Damage Reduction and armor's Defense are the same
         // kind of number and compose with each other, so they read in the same colour. (Adventure
         // has no LIME; GREEN is the bright one Minecraft renders as lime.)
-        lore.add(GearLore.plain(ShieldLoreLines.DAMAGE_REDUCTION_LABEL, NamedTextColor.GRAY)
+        List<Component> stats = List.of(GearLore.plain(ShieldLoreLines.DAMAGE_REDUCTION_LABEL, NamedTextColor.GRAY)
                 .append(GearLore.plain(ShieldLoreLines.damageReductionValue(
                         Bulwark.effectiveDr(shield.blockDr(), bulwarkPercent)), NamedTextColor.GREEN)));
 
-        GearLore.appendFlavor(lore, shield);
-
         // Rarity footer at the very bottom, coloured by tier: "Common Shield".
-        GearLore.appendRarityFooter(lore, shield);
-
-        return lore;
+        return new Tooltip(head, stats, List.of(), List.of(), GearLore.flavorLines(shield),
+                List.of(GearLore.footerLine(shield)));
     }
 
 

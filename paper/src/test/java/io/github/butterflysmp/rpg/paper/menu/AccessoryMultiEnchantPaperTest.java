@@ -299,14 +299,14 @@ class AccessoryMultiEnchantPaperTest {
         EnchantRegistry r = shipped();
         AccessoryDefinition n = necklace();
         List<String> fresh = plain(AccessoryLore.build(n, GuaranteedEnchant.minted(n.enchants()), r));
-        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "Universal accessory", "",
-                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Accessory"), fresh,
+        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "",
+                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Universal Accessory"), fresh,
                 "READ: gear's tooltip lists ACTIVE enchants only (EnchantLore.lines reads effective()); a locked one is absent");
-        assertEquals(List.of("Mana Bank II", "Mana Battery I", "", "Mana: +20", "Mana Regen: +1/5s", "Universal accessory", "",
-                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Accessory"),
+        assertEquals(List.of("Mana Bank II", "Mana Battery I", "", "Mana: +20", "Mana Regen: +1/5s", "",
+                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Universal Accessory"),
                 plain(AccessoryLore.build(n, both(2, 1), r)));
-        assertEquals(List.of("Mana Bank III", "Mana Battery III", "", "Mana: +30", "Mana Regen: +3/5s", "Universal accessory",
-                "", "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Accessory"),
+        assertEquals(List.of("Mana Bank III", "Mana Battery III", "", "Mana: +30", "Mana Regen: +3/5s", 
+                "", "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Universal Accessory"),
                 plain(AccessoryLore.build(n, both(3, 3), r)));
         assertNotEquals(plain(AccessoryLore.build(n, both(3, 0), r)), plain(AccessoryLore.build(n, both(3, 3), r)),
                 "control: the battery's lines are driven by its state");

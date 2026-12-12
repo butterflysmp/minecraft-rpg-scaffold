@@ -86,7 +86,7 @@ class PartiesGateArithmeticTest {
                 + " l2=\"Level\" [white bold]"
                 + " l3=\"Lv: 13 1,234/2,770\" [aqua, gray]"
                 + " l4=\"■■■■■■■■■■\" [aqua, dark_gray]"
-                + " l5=\"Gear Score: 0\" [light_purple, white]"
+                + " l5=\"Gear Score: 0\" [gray, aqua]"
                 + " l6=\"\" []"
                 + " l7=\"Resources\" [white bold]"
                 + " l8=\"XP: 55\" [white, green]", SelfTestDrivers.sidebarLine(Optional.of(lines)));
@@ -144,7 +144,7 @@ class PartiesGateArithmeticTest {
         assertEquals("Lv: 1 0/1,000", lines.get(3).plain());
         assertEquals("SIDEBAR lines=12 l0=\"Dec 2, 2026\" [gray] l1=\"\" [] l2=\"Level\" [white bold]"
                 + " l3=\"Lv: 1 0/1,000\" [aqua, gray] l4=\"■■■■■■■■■■\" [dark_gray]"
-                + " l5=\"Gear Score: 0\" [light_purple, white] l6=\"\" [] l7=\"Resources\" [white bold]"
+                + " l5=\"Gear Score: 0\" [gray, aqua] l6=\"\" [] l7=\"Resources\" [white bold]"
                 + " l8=\"XP: 55\" [white, green] l9=\"\" [] l10=\"Party\" [white bold]"
                 + " l11=\"★ BaronVonYeetus ❤100/100\" [gold, white, red, white]",
                 SelfTestDrivers.sidebarLine(Optional.of(lines)));

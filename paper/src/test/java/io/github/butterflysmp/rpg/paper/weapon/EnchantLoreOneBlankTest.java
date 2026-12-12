@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * block whatever the base began with. A weapon's, a shield's and an armor piece's base begins with a STAT line (or the score
  * line), so they had one blank; a tool's begins with its footer's own blank, so it had two. So the fix is that line: the
  * separator is added only when the base does not already begin with a blank. Weapons and armor are untouched by it.
+ *
+ * <p>2026-12-12 (the seat's O1 and O2): {@code EnchantLore.applied} is gone. The rows below now hold the same promise
+ * against the ONE assembler, {@link Tooltip}, which every kind's lore now reaches the item through.
  */
 class EnchantLoreOneBlankTest {
 
@@ -39,22 +42,25 @@ class EnchantLoreOneBlankTest {
         ToolDefinition pick = new ToolDefinition("diamond_pickaxe", "Diamond Pickaxe", Rarity.UNCOMMON, "diamond_pickaxe",
                 ToolKind.PICKAXE, List.of());
         assertEquals(List.of("Unbreaking II", "", "Uncommon Pickaxe"),
-                plain(EnchantLore.applied(ToolLore.build(pick), List.of(ENCHANT))));
-        // Mutation: always add the separator (the old line) -> two blanks -> reddens.
+                plain(ToolLore.blocks(pick).withEnchants(List.of(ENCHANT)).lines()));
+        // Mutation: Tooltip.lines adds a second blank above the footer -> two blanks -> reddens.
     }
 
     @Test
     void aBaseThatBeginsWithAStatLine_keepsItsSeparator() {
-        List<Component> base = List.of(Component.text("Defense: 8"), GearLore.blank(), Component.text("Uncommon Chestplate"));
+        Tooltip base = new Tooltip(List.of(), List.of(Component.text("Defense: 8")), List.of(), List.of(), List.of(),
+                List.of(Component.text("Uncommon Chestplate")));
         assertEquals(List.of("Unbreaking II", "", "Defense: 8", "", "Uncommon Chestplate"),
-                plain(EnchantLore.applied(base, List.of(ENCHANT))), "armor and weapons, unchanged");
-        // Mutation: never add the separator -> the enchant block runs into the stat line -> reddens.
+                plain(base.withEnchants(List.of(ENCHANT)).lines()), "the HEAD, one blank, the STATS");
+        // Mutation: Tooltip.lines places no blank between blocks -> the enchant names run into the stat line -> reddens.
     }
 
     @Test
     void noEnchantBlock_addsNothing() {
-        List<Component> base = List.of(GearLore.blank(), Component.text("Common Pickaxe"));
-        assertEquals(base, EnchantLore.applied(base, List.of()));
+        ToolDefinition pick = new ToolDefinition("iron_pickaxe", "Iron Pickaxe", Rarity.COMMON, "iron_pickaxe",
+                ToolKind.PICKAXE, List.of());
+        assertEquals(List.of("", "Common Pickaxe"), plain(ToolLore.blocks(pick).withEnchants(List.of()).lines()));
+        assertEquals(ToolLore.build(pick), ToolLore.blocks(pick).withEnchants(List.of()).lines());
     }
 
     /**

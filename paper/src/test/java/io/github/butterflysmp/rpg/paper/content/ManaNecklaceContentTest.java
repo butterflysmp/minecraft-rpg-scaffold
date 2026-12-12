@@ -99,8 +99,8 @@ class ManaNecklaceContentTest {
         AccessoryDefinition n = shippedAccessories(new ArrayList<>()).find("mana_necklace").orElseThrow();
         List<String> atI = AccessoryLore.build(n, GuaranteedEnchant.minted(n.enchants().get(0)), enchants).stream()
                 .map(c -> PlainTextComponentSerializer.plainText().serialize(c)).toList();
-        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "Universal accessory", "",
-                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Accessory"), atI);
+        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "",
+                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Universal Accessory"), atI);
         List<String> atIII = AccessoryLore.build(n, io.github.butterflysmp.rpg.core.enchant.EnchantState.guaranteed("mana_bank", 3),
                 enchants).stream().map(c -> PlainTextComponentSerializer.plainText().serialize(c)).toList();
         assertEquals("Mana Bank III", atIII.get(0));

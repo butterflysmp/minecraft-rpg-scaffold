@@ -44,8 +44,11 @@ class HealingTomeEnchantsGateArithmeticTest {
             lore.add(SelfTestLines.styled(c));
         }
         assertEquals("\"Healing Tome\" [blue]", name);
-        assertEquals("[\"Radiant Pulse I\" [gray]; \"\" []; \"Heals allies within 8 blocks for 10 every 12s\" [gold]; "
-                + "\"Mage class accessory\" [gray]; \"\" []; \"Rare Accessory\" [blue]]", "[" + String.join("; ", lore) + "]");
+        // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
+        // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
+        assertEquals("[\"Radiant Pulse I\" [gray]; \"\" []; \"Radiant Pulse Passive\" [gold, yellow]; "
+                + "\"Heals allies within 8 blocks for 10.\" [gray]; \"Cooldown: 12.0s\" [dark_gray]; \"\" []; "
+                + "\"Rare Mage Tome\" [blue]]", "[" + String.join("; ", lore) + "]");
     }
 
     /** His store at level L, full: base 100 plus the level's max (no other source: armour off, slots cleared). */

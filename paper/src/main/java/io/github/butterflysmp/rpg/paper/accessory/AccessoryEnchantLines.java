@@ -23,4 +23,22 @@ public final class AccessoryEnchantLines {
         out.addAll(BlinkTerms.itemLines(def, level, itemLevels, find));
         return List.copyOf(out);
     }
+
+    /**
+     * A tome's ABILITY BLOCK on the item (the seat's T1 to T3, 2026-12-12): its name, description lines and cadence line, as
+     * plain text; {@code AccessoryLore} colours them. Radiant Pulse's family then Blink's, each empty for an effect outside
+     * its family and for a MODIFIER (T4: a modifier prints no line of its own on the item). The stats sheet keeps
+     * {@link #itemLines}.
+     */
+    public static Optional<AbilityBlock> abilityBlock(EnchantDefinition def, Map<String, Integer> itemLevels,
+                                                      Function<String, Optional<EnchantDefinition>> find) {
+        return RadiantPulseTerms.abilityBlock(def, itemLevels, find).or(() -> BlinkTerms.abilityBlock(def, itemLevels, find));
+    }
+
+    /** (A record: fixed fields, accessors written for it.) The block's name ("Radiant Pulse"), description, cadence. */
+    public record AbilityBlock(String name, List<String> description, String cadence) {
+        public AbilityBlock {
+            description = List.copyOf(description);
+        }
+    }
 }

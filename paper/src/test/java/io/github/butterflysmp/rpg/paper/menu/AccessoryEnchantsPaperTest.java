@@ -238,11 +238,11 @@ class AccessoryEnchantsPaperTest {
     @Test
     void e7_theTooltipShowsTheEnchantTheWayArmorDoes_andNoModifiersBlock() {
         EnchantRegistry r = registry(manaBank());
-        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "Universal accessory", "", "probe flavour", "",
-                        "Common Accessory"),
+        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "", "probe flavour", "",
+                        "Common Universal Accessory"),
                 plain(AccessoryLore.build(necklace(), EnchantState.guaranteed("mana_bank", 1), r)));
-        assertEquals(List.of("Mana Bank III", "", "Mana: +30", "Universal accessory", "", "probe flavour", "",
-                        "Common Accessory"),
+        assertEquals(List.of("Mana Bank III", "", "Mana: +30", "", "probe flavour", "",
+                        "Common Universal Accessory"),
                 plain(AccessoryLore.build(necklace(), EnchantState.guaranteed("mana_bank", 3), r)));
     }
 

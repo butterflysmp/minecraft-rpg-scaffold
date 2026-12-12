@@ -137,40 +137,41 @@ class EnchantLoreTest {
     }
 
     @Test
-    void theBlockGoesAtTheTopAndIsFollowedByOneBlankLine() {
-        // Vanilla's order: name, enchantments, then everything else. Index 0 also means no index
-        // arithmetic, so nothing here needs updating when the rest of the tooltip changes.
-        List<Component> base = List.of(Component.text("Kinetic"), Component.text("Melee Damage: 7"));
-        List<Component> out = EnchantLore.applied(base, EnchantLore.lines(
-                active(UNBREAKING, 3), registryWithUnbreaking()));
+    void theNamesCloseTheHead_andOneBlankFollowsIt() {
+        // Since 2026-12-12 (the seat's O1; BEN: "Name, GS, Element, Enchant 1, ..."): the names CLOSE the HEAD, after the
+        // score and element lines, and the one assembler places the blank under them. Until then EnchantLore.applied
+        // prepended them at index 0, above the element ("Unbreaking III", "", "Kinetic", "Melee Damage: 7").
+        Tooltip base = new Tooltip(List.of(Component.text("Kinetic")), List.of(Component.text("Melee Damage: 7")),
+                List.of(), List.of(), List.of(), List.of());
+        List<Component> out = base.withEnchants(EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking())).lines();
 
-        assertEquals(List.of("Unbreaking III", "", "Kinetic", "Melee Damage: 7"), textLines(out));
-        // Mutation: append rather than prepend -> the enchant block lands under the footer -> reddens.
+        assertEquals(List.of("Kinetic", "Unbreaking III", "", "Melee Damage: 7"), textLines(out));
+        // Mutation: Tooltip.withEnchants puts the names before the HEAD -> "Unbreaking III" leads -> reddens.
     }
 
     @Test
-    void applyingAnEmptyEnchantBlockLeavesTheLoreIdenticalWithNoStrayBlank() {
-        // EVERY unenchanted weapon in the game goes through here. A stray leading empty line on all
-        // of them is the kind of thing nobody notices until every tooltip looks subtly wrong.
-        List<Component> base = List.of(Component.text("Kinetic"), Component.text("Melee Damage: 7"));
+    void noActiveEnchant_leavesTheTooltipIdenticalWithNoStrayBlank() {
+        // EVERY unenchanted item in the game goes through here. A stray empty line on all of them is the kind of thing
+        // nobody notices until every tooltip looks subtly wrong.
+        Tooltip base = new Tooltip(List.of(Component.text("Kinetic")), List.of(Component.text("Melee Damage: 7")),
+                List.of(), List.of(), List.of(), List.of());
 
-        assertEquals(base, EnchantLore.applied(base, List.of()));
-        assertSame(base, EnchantLore.applied(base, List.of()), "unchanged means unchanged");
-        // Mutation: always add the blank separator -> a leading "" on every plain weapon -> reddens.
+        assertSame(base, base.withEnchants(List.of()), "unchanged means unchanged");
+        assertEquals(List.of("Kinetic", "", "Melee Damage: 7"), textLines(base.withEnchants(List.of()).lines()));
     }
 
     @Test
     void applyingTwiceYieldsTheSameLoreBecauseTheCallerRebuilds() {
-        // The idempotence requirement, pinned at the level it actually holds. EnchantLore.applied
-        // itself is a pure prepend and would happily double a block -- what makes the SYSTEM
-        // idempotent is that WeaponItems.applyLore rebuilds the base from the definition on every
-        // call and never feeds it lore that already carries a block. This pins that contract by
-        // imitating it: same base, same state, twice, same answer.
-        List<Component> base = List.of(Component.text("Kinetic"));
+        // The idempotence requirement, pinned at the level it actually holds. withEnchants is a pure append to the HEAD
+        // and would happily double a block if handed a tooltip that already carried one -- what makes the SYSTEM
+        // idempotent is that each kind's tooltip(...) rebuilds the blocks from the definition on every call. This pins
+        // that contract by imitating it: same base, same state, twice, same answer.
+        Tooltip base = new Tooltip(List.of(Component.text("Kinetic")), List.of(), List.of(), List.of(), List.of(),
+                List.of());
         List<Component> enchantLines = EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking());
 
-        List<Component> once = EnchantLore.applied(base, enchantLines);
-        List<Component> twice = EnchantLore.applied(base, enchantLines);
+        List<Component> once = base.withEnchants(enchantLines).lines();
+        List<Component> twice = base.withEnchants(enchantLines).lines();
 
         assertEquals(textLines(once), textLines(twice));
         assertEquals(1, textLines(once).stream().filter(l -> l.equals("Unbreaking III")).count(),

@@ -85,16 +85,14 @@ class SoulsTwoGateArithmeticTest {
     @Test
     void theTwoTooltipsWhole() {
         EnchantRegistry r = SoulBankTest.shipped();
-        List<String> helmet = TrueTooltipsConsistencyTest.plain(EnchantLore.applied(ArmorItems.statLore(piece("iron_helmet"),
-                TrueTooltipsConsistencyTest.activeAt("recovery", 3), r, OptionalInt.of(100)),
-                EnchantLore.lines(TrueTooltipsConsistencyTest.activeAt("recovery", 3), r)));
-        List<String> chest = TrueTooltipsConsistencyTest.plain(EnchantLore.applied(ArmorItems.statLore(piece("iron_chestplate"),
-                TrueTooltipsConsistencyTest.activeAt("chronos", 3), r, OptionalInt.of(100)),
-                EnchantLore.lines(TrueTooltipsConsistencyTest.activeAt("chronos", 3), r)));
-        assertEquals(List.of("Recovery III", "", "Gear Score: 100", "Defense: 10", "Health Regen: +3/5s", "",
+        List<String> helmet = TrueTooltipsConsistencyTest.plain(ArmorItems.tooltip(piece("iron_helmet"),
+                TrueTooltipsConsistencyTest.activeAt("recovery", 3), r, OptionalInt.of(100)));
+        List<String> chest = TrueTooltipsConsistencyTest.plain(ArmorItems.tooltip(piece("iron_chestplate"),
+                TrueTooltipsConsistencyTest.activeAt("chronos", 3), r, OptionalInt.of(100)));
+        assertEquals(List.of("Gear Score: 100", "Recovery III", "", "Defense: 10", "Health Regen: +3/5s", "",
                 "Set Bonus (4 pieces):", "+100 Max Health", "", "Honest plate. It has no opinion about who wears it.", "",
                 "Common Helmet"), helmet);
-        assertEquals(List.of("Chronos III", "", "Gear Score: 100", "Defense: 16", "Cooldown Reduction: 30%", "",
+        assertEquals(List.of("Gear Score: 100", "Chronos III", "", "Defense: 16", "Cooldown Reduction: 30%", "",
                 "Set Bonus (4 pieces):", "+100 Max Health", "", "Honest plate. It has no opinion about who wears it.", "",
                 "Common Chestplate"), chest);
     }

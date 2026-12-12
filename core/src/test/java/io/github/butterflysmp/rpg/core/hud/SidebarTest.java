@@ -108,8 +108,8 @@ class SidebarTest {
     void labelsAndColoursOfTheFixedLines() {
         List<Line> lines = Sidebar.lines(new Sidebar.Input(NOON_UTC, level13Plus(1234), 87, 6152, Optional.empty()));
         assertEquals(List.of(new Span("Level", Colour.WHITE, true)), lines.get(2).spans());
-        assertEquals(List.of(new Span("Gear Score: ", Colour.LIGHT_PURPLE, false), new Span("87", Colour.WHITE, false)),
-                lines.get(5).spans());
+        assertEquals(List.of(new Span("Gear Score: ", Colour.GRAY, false), new Span("87", Colour.AQUA, false)),
+                lines.get(5).spans(), "C1 (BEN, 2026-12-12: \"I want them to match\"): the item line's colours, label GRAY, number AQUA");
         assertEquals(List.of(new Span("Resources", Colour.WHITE, true)), lines.get(7).spans());
         assertEquals(List.of(new Span("XP: ", Colour.WHITE, false), new Span("6,152", Colour.GREEN, false)),
                 lines.get(8).spans());

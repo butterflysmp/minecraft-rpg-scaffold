@@ -121,7 +121,7 @@ class ToolsGateArithmeticTest {
         // RULING L (the seat's addendum 1, 2026-12-02): ONE blank between the enchant block and the footer. (This row read
         // two until then: EnchantLore.applied added its separator over the footer's own blank; a finding, now fixed.)
         assertEquals("[\"Unbreaking II\" [gray]; \"\" []; \"Uncommon Pickaxe\" [green]]",
-                lore(EnchantLore.applied(ToolLore.build(nether), EnchantLore.lines(tl3State(), enchants))),
+                lore(io.github.butterflysmp.rpg.paper.weapon.ToolItems.tooltip(nether, tl3State(), enchants)),
                 "the offer's lore: its enchant block, one blank, the footer");
         // Wear: READ (the pinned server jar, ToolMaterial): DIAMOND 1561, NETHERITE 2031; the carry clamps to the NEW max.
         assertEquals(137, Durability.clamp(137, 2031), "TL3: wear=137/2031 beside input_wear=137/1561");

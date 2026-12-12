@@ -118,6 +118,7 @@ class CatalogueRarityDyeTest {
         assertEquals("Common Chestplate", read.get("iron_chestplate"));
         assertEquals("Common Shield", read.get("shield"));
         assertEquals("Common Pickaxe", read.get("iron_pickaxe"));
-        assertEquals("Rare Accessory", read.get("healing_tome"));
+        // O3 (the seat, 2026-12-12): an accessory's footer names its class and type; it read "Rare Accessory" until then.
+        assertEquals("Rare Mage Tome", read.get("healing_tome"));
     }
 }

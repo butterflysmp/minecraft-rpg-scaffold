@@ -50,7 +50,8 @@ class SoulsGateArithmeticTest {
         List<String> lore = TrueTooltipsConsistencyTest.plain(WeaponLore.build(knife(), elements, OptionalInt.empty(),
                 OptionalInt.empty(), OptionalInt.of(100)));
         System.out.println("SO7 TOOLTIP " + lore);
-        assertEquals(List.of("Undead", "Gear Score: 100", "", "Melee Damage: 71", "Attack Speed: 0.6", "+1 Soul Harvesting",
+        // O1 (2026-12-12; BEN: "Name, GS, Element, ..."): the score line above the element; the element led until then.
+        assertEquals(List.of("Gear Score: 100", "Undead", "", "Melee Damage: 71", "Attack Speed: 0.6", "+1 Soul Harvesting",
                 "", "Thin, cold, and patient.", "What it cuts, it keeps.", "", "Rare Melee Weapon"), lore);
     }
 
@@ -102,10 +103,9 @@ class SoulsGateArithmeticTest {
         ArmorDefinition helmet = new ArmorLoader(LOG).loadAll(new File("src/main/resources/content/armor"))
                 .find("iron_helmet").orElseThrow();
         EnchantState state = TrueTooltipsConsistencyTest.activeAt("soul_bank", 3);
-        List<String> lore = TrueTooltipsConsistencyTest.plain(EnchantLore.applied(
-                ArmorItems.statLore(helmet, state, r, OptionalInt.of(100)), EnchantLore.lines(state, r)));
+        List<String> lore = TrueTooltipsConsistencyTest.plain(ArmorItems.tooltip(helmet, state, r, OptionalInt.of(100)));
         System.out.println("SO8 TOOLTIP " + lore);
-        assertEquals(List.of("Soul Bank III", "", "Gear Score: 100", "Defense: 10", "Max Souls: +30", "",
+        assertEquals(List.of("Gear Score: 100", "Soul Bank III", "", "Defense: 10", "Max Souls: +30", "",
                 "Set Bonus (4 pieces):", "+100 Max Health", "", "Honest plate. It has no opinion about who wears it.", "",
                 "Common Helmet"), lore);
         assertEquals(" (+30 Max Souls)", EnchantEffectLine.of(r.find("soul_bank").orElseThrow(), 3, GearClass.ARMOR));

@@ -29,7 +29,7 @@ class SidebarProbeLineTest {
                 + " l2=\"Level\" [white bold]"
                 + " l3=\"Lv: 1 0/1,000\" [aqua, gray]"
                 + " l4=\"■■■■■■■■■■\" [dark_gray]"
-                + " l5=\"Gear Score: 16\" [light_purple, white]"
+                + " l5=\"Gear Score: 16\" [gray, aqua]"
                 + " l6=\"\" []"
                 + " l7=\"Resources\" [white bold]"
                 + " l8=\"XP: 30\" [white, green]"

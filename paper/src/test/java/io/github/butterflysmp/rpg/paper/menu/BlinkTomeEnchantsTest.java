@@ -225,16 +225,20 @@ class BlinkTomeEnchantsTest {
     @Test
     void b8_theTooltip_atMint_andAllIII() {
         EnchantRegistry r = shipped();
-        assertEquals(List.of("Blink I", "", "When a hostile mob targeting you comes within 5 blocks,",
+        // T1, T3 AND O3 (the seat, 2026-12-12): one ability block, "Blink Passive", its three lines word for word, the charge
+        // line now its cadence; no slot line; the footer "Rare Mage Tome". Until then: the four lines gold, "1 charge, back
+        // 60s after use", "Mage class accessory", "Rare Accessory".
+        assertEquals(List.of("Blink I", "", "Blink Passive", "When a hostile mob targeting you comes within 5 blocks,",
                         "you teleport up to 16 blocks to safety and turn invisible for 6s.",
-                        "Casting or attacking ends the invisibility.", "1 charge, back 60s after use",
-                        "Mage class accessory", "", "Rare Accessory"),
+                        "Casting or attacking ends the invisibility.", "Cooldown: 60.0s | Charges: 1",
+                        "", "Rare Mage Tome"),
                 plain(AccessoryLore.build(tome(), GuaranteedEnchant.minted(tome().enchants()), r)));
-        assertEquals(List.of("Blink III", "Mirage III", "Displacement III", "",
+        // T4: the modifiers' own lines ("+6s Blink invisibility", "+12 blocks Blink range") are no longer printed.
+        assertEquals(List.of("Blink III", "Mirage III", "Displacement III", "", "Blink Passive",
                         "When a hostile mob targeting you comes within 5 blocks,",
                         "you teleport up to 28 blocks to safety and turn invisible for 12s.",
-                        "Casting or attacking ends the invisibility.", "3 charges, each back 60s after use",
-                        "+6s Blink invisibility", "+12 blocks Blink range", "Mage class accessory", "", "Rare Accessory"),
+                        "Casting or attacking ends the invisibility.", "Cooldown: 60.0s | Charges: 3",
+                        "", "Rare Mage Tome"),
                 plain(AccessoryLore.build(tome(), at(3, 3, 3), r)));
     }
 

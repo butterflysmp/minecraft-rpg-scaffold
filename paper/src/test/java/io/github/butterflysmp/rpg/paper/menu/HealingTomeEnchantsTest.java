@@ -291,14 +291,19 @@ class HealingTomeEnchantsTest {
     @Test
     void t8_theTooltip_atMint_andAtEachStep() {
         EnchantRegistry r = shipped();
-        assertEquals(List.of("Radiant Pulse I", "", "Heals allies within 8 blocks for 10 every 12s", "Mage class accessory",
-                "", "Rare Accessory"), plain(AccessoryLore.build(tome(), at(1, 0, 0, 0), r)));
-        assertEquals(List.of("Radiant Pulse I", "Pulsar I", "", "Heals allies within 8 blocks for 10 every 11s",
-                "-1s Radiant Pulse cooldown", "Mage class accessory", "", "Rare Accessory"),
+        // T1, T2, T4 AND O3 (the seat, 2026-12-12; BEN: "15. Healing Tome ability description doesn't match other
+        // abilities", and his yes to MOCK-UP 4): one ability block, "Radiant Pulse Passive", the heal lines ending in a full
+        // stop, "Cooldown: Ns" its cadence; no modifier line, no slot line; the footer "Rare Mage Tome". Until then the
+        // lines were gold ("... for 10 every 12s", "-1s Radiant Pulse cooldown", ...), then "Mage class accessory" and
+        // "Rare Accessory".
+        assertEquals(List.of("Radiant Pulse I", "", "Radiant Pulse Passive", "Heals allies within 8 blocks for 10.",
+                "Cooldown: 12.0s", "", "Rare Mage Tome"), plain(AccessoryLore.build(tome(), at(1, 0, 0, 0), r)));
+        assertEquals(List.of("Radiant Pulse I", "Pulsar I", "", "Radiant Pulse Passive", "Heals allies within 8 blocks for 10.",
+                "Cooldown: 11.0s", "", "Rare Mage Tome"),
                 plain(AccessoryLore.build(tome(), at(1, 1, 0, 0), r)));
         assertEquals(List.of("Radiant Pulse III", "Pulsar III", "Overflow III", "Refund III", "",
-                "Heals allies within 8 blocks for 45 every 9s", "and heals you for 60", "-3s Radiant Pulse cooldown",
-                "+15 Radiant Pulse healing", "+15 Radiant Pulse self-heal", "Mage class accessory", "", "Rare Accessory"),
+                "Radiant Pulse Passive", "Heals allies within 8 blocks for 45", "and heals you for 60.", "Cooldown: 9.0s",
+                "", "Rare Mage Tome"),
                 plain(AccessoryLore.build(tome(), at(3, 3, 3, 3), r)));
         assertEquals(plain(AccessoryLore.build(tome(), at(1, 0, 0, 0), r)),
                 plain(AccessoryLore.build(tome(), GuaranteedEnchant.minted(tome().enchants()), r)), "identical across mints");

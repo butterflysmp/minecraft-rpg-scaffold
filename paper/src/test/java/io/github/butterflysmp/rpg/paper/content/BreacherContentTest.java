@@ -162,11 +162,11 @@ class BreacherContentTest {
                                 OptionalInt.of(2), OptionalInt.of(score)).stream()
                         .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                                 .serialize(c)).toList();
-        assertEquals(List.of("Kinetic", "Gear Score: 100", "Magazine: 2/2", "", "Breacher Right-Click",
+        assertEquals(List.of("Gear Score: 100", "Kinetic", "", "Magazine: 2/2", "", "Breacher Right-Click",
                 "Four chunks of cobblestone,", "a tight triangle 6 degrees wide.", "Ranged Damage: 40 x 4",
                 "Cooldown: 1.0s", "", "Iron, gunpowder, string,", "and whatever was lying around.", "",
                 "Common Ranged Weapon"), lore.apply(100));
-        assertEquals("Ranged Damage: 60 x 4", lore.apply(150).get(7), "the literal scales with the score");
+        assertEquals("Ranged Damage: 60 x 4", lore.apply(150).get(8), "the literal scales with the score (index 8 since O1's HEAD blank, 2026-12-12)");
     }
 
     /** BEN's recipe: S G I over S G I, the third row empty. A 3x2 shape; it mints the Breacher. */

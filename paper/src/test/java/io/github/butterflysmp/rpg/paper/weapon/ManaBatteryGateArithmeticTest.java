@@ -40,8 +40,7 @@ class ManaBatteryGateArithmeticTest {
 
     private static List<String> tooltip(String piece, EnchantState state, EnchantRegistry r) {
         ArmorDefinition a = new ArmorLoader(quiet()).loadAll(new File("src/main/resources/content/armor")).find(piece).orElseThrow();
-        return TrueTooltipsConsistencyTest.plain(EnchantLore.applied(ArmorItems.statLore(a, state, r, OptionalInt.of(100)),
-                EnchantLore.lines(state, r)));
+        return TrueTooltipsConsistencyTest.plain(ArmorItems.tooltip(a, state, r, OptionalInt.of(100)));
     }
 
     /** MB1: Mana Battery III, active, at score 100, on each iron piece: the whole lore. */
@@ -59,13 +58,13 @@ class ManaBatteryGateArithmeticTest {
 
     /** EXECUTED by this test (2026-11-27), then pinned; GATE-mana-battery.md MB1 quoted the pre-U1 form ("Mana Regen: +3"); GATE-regen-tooltips.md re-predicts these. */
     static final List<String> EXPECTED_MB1 = List.of(
-            "iron_helmet [Mana Battery III, , Gear Score: 100, Defense: 10, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
+            "iron_helmet [Gear Score: 100, Mana Battery III, , Defense: 10, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
                     + " +100 Max Health, , Honest plate. It has no opinion about who wears it., , Common Helmet]",
-            "iron_chestplate [Mana Battery III, , Gear Score: 100, Defense: 16, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
+            "iron_chestplate [Gear Score: 100, Mana Battery III, , Defense: 16, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
                     + " +100 Max Health, , Honest plate. It has no opinion about who wears it., , Common Chestplate]",
-            "iron_leggings [Mana Battery III, , Gear Score: 100, Defense: 14, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
+            "iron_leggings [Gear Score: 100, Mana Battery III, , Defense: 14, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
                     + " +100 Max Health, , Honest plate. It has no opinion about who wears it., , Common Leggings]",
-            "iron_boots [Mana Battery III, , Gear Score: 100, Defense: 8, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
+            "iron_boots [Gear Score: 100, Mana Battery III, , Defense: 8, Mana Regen: +3/5s, , Set Bonus (4 pieces):,"
                     + " +100 Max Health, , Honest plate. It has no opinion about who wears it., , Common Boots]");
 
     /** MB1: each tier's count over 500 rolls of one slot: the cascade's true odds, mean ± 3σ, rounded inward. */

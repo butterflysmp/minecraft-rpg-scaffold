@@ -314,14 +314,14 @@ class ClumpOfGoldPaperTest {
         EnchantRegistry r = shipped();
         AccessoryDefinition c = clump();
         List<String> mint = plain(AccessoryLore.build(c, GuaranteedEnchant.minted(c.enchants()), r));
-        assertEquals(List.of("One of Us I", "", "Piglins are neutral", "Universal accessory", "",
-                "A lump of gold still in its rock.", "Piglins know their own.", "", "Uncommon Accessory"), mint);
+        assertEquals(List.of("One of Us I", "", "Piglins are neutral", "",
+                "A lump of gold still in its rock.", "Piglins know their own.", "", "Uncommon Universal Accessory"), mint);
         EnchantState top = GuaranteedEnchant.minted(c.enchants()).withLevel(0, 0, 3)
                 .withLevel(1, 0, 3).withActive(1, 0).withLevel(2, 0, 3).withActive(2, 0);
         assertEquals(List.of("One of Us III", "Growth III", "Recovery III", "", "Piglins are neutral",
                         "Fire Resistance near Piglins", "Piglin Brutes are neutral", "Health: +30", "Health Regen: +3/5s",
-                        "Universal accessory", "", "A lump of gold still in its rock.", "Piglins know their own.", "",
-                        "Uncommon Accessory"),
+                        "", "A lump of gold still in its rock.", "Piglins know their own.", "",
+                        "Uncommon Universal Accessory"),
                 plain(AccessoryLore.build(c, top, r)));
     }
 

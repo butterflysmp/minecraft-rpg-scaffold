@@ -164,7 +164,8 @@ class KnellBeamContentTest {
                         java.util.OptionalInt.empty(), java.util.OptionalInt.empty(), java.util.OptionalInt.of(100)).stream()
                 .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c))
                 .toList();
-        assertEquals(List.of("Void", "Gear Score: 100", "", "Knell's Toll Right-Click",
+        // O1 (2026-12-12; BEN: "Name, GS, Element, ..."): the score line above the element; the element led until then.
+        assertEquals(List.of("Gear Score: 100", "Void", "", "Knell's Toll Right-Click",
                 "Locks a line where you look,", "then tolls a beam down it 1.2s later.", "Magic Damage: 63",
                 "Cooldown: 2.4s | Mana Cost: 18", "", "Epic Magic Weapon"), lore);
     }
