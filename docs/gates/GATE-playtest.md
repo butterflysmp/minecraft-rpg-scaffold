@@ -640,3 +640,9 @@ One STOP, ruled by the seat's amendment: before #525's rebase the guard read liv
 - Summoner is not in the class picker.
 - Pylons, Rifts and parties do not survive a restart.
 - PvP is as it is, and a plain swing at a player moves vanilla hearts only.
+
+### WITNESSED BY BEN ON THE LIVE SERVER, 2026-12-11 (build 008c1b26)
+
+In his words: "The server is up. I had a friend join it and we attacked a mob at the same time, it took damage from both of us."
+
+This is the witness OWED for two attackers on one mob (#525 W1). It is his report of what he saw: no log line was read for it. The OWED item is closed.
