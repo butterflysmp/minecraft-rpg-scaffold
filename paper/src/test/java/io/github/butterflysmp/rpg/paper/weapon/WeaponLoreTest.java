@@ -380,7 +380,8 @@ class WeaponLoreTest {
 
     @Test
     void theRarityFooterIsStillLastOnceAnEnchantBlockIsApplied() {
-        // The enchant block is prepended at index 0 specifically so this stays true. The footer's
+        // Since 2026-12-12 (the seat's O1) the enchant names close the HEAD, after the element line; until then they were
+        // prepended at index 0. Either way this stays true. The footer's
         // "always last" promise is what a player reads a weapon's tier off, and an enchant block
         // appended to the end would quietly push it up one line on every enchanted weapon.
         EnchantRegistry enchants = new EnchantRegistry();
@@ -388,16 +389,17 @@ class WeaponLoreTest {
         EnchantState state = EnchantState.empty()
                 .addCandidate(0, "unbreaking").withLevel(0, 0, 3).withActive(0, 0);
 
-        List<Component> base = WeaponLore.build(rareFireSword(), elementsWithFire());
-        List<Component> lore = EnchantLore.applied(base, EnchantLore.lines(state, enchants));
+        List<Component> lore = WeaponLore.blocks(rareFireSword(), elementsWithFire(), java.util.OptionalInt.empty(),
+                java.util.OptionalInt.empty(), java.util.OptionalInt.empty(),
+                io.github.butterflysmp.rpg.core.weapon.ItemEnchantTerms.NONE)
+                .withEnchants(EnchantLore.lines(state, enchants)).lines();
 
-        assertEquals("Unbreaking III", textOf(lore.get(0)), "the enchant block leads");
+        assertEquals("Unbreaking III", textOf(lore.get(1)), "the enchant names close the HEAD, under the element");
         assertEquals("Rare Melee Weapon", textOf(lore.get(lore.size() - 1)),
                 "and the rarity footer is still the last line");
         assertEquals(RarityColors.of(Rarity.RARE), colorOf(lore.get(lore.size() - 1)),
                 "still in its tier's colour");
-        // Mutation: append the enchant block instead of prepending -> the footer is no longer last
-        // -> reddens.
+        // Mutation: put the enchant names after the footer -> the footer is no longer last -> reddens.
     }
 
     @Test
@@ -406,12 +408,14 @@ class WeaponLoreTest {
         // them. Threading an enchant applier through mint() must be a strict no-op when there is
         // nothing active, down to the absence of a leading blank line.
         List<Component> base = WeaponLore.build(rareFireSword(), elementsWithFire());
-        List<Component> applied = EnchantLore.applied(
-                base, EnchantLore.lines(EnchantState.empty(), new EnchantRegistry()));
+        List<Component> applied = WeaponLore.blocks(rareFireSword(), elementsWithFire(), java.util.OptionalInt.empty(),
+                java.util.OptionalInt.empty(), java.util.OptionalInt.empty(),
+                io.github.butterflysmp.rpg.core.weapon.ItemEnchantTerms.NONE)
+                .withEnchants(EnchantLore.lines(EnchantState.empty(), new EnchantRegistry())).lines();
 
         assertEquals(textLines(base), textLines(applied));
-        // Mutation: always insert the blank separator -> every plain weapon grows a leading empty
-        // line -> reddens.
+        // Mutation: Tooltip.lines adds a blank before the first block -> every plain weapon grows a leading empty line
+        // -> reddens.
     }
 
     // ------------------------------------------------------------------ the quiver line's denominator
@@ -508,9 +512,11 @@ class WeaponLoreTest {
     /**
      * *** THE ORDER OF THE ELEMENT AND SCORE LINES, AND IT IS THE ONLY ROW THAT CAN SEE IT. ***
      *
-     * <p>Ben ruled on 2026-09-21 that the score sits BELOW the element. {@code WeaponLore} keeps the
-     * overturned power-vs-identity argument beside the call; this row is what makes the order a
-     * GUARANTEE rather than a comment somebody can reason their way back out of.
+     * <p><b>BEN, 2026-12-12: the score sits ABOVE the element</b> ("13. Rework the ordering of item lore: Name, GS,
+     * Element, ..."; and his yes to the seat's MOCK-UP 3). This row held the opposite, his ruling of 2026-09-21 (the
+     * score BELOW the element), until then; it is turned round on his newer words.
+     * {@code WeaponLore} keeps both records beside the call; this row is what makes the order a GUARANTEE rather than a
+     * comment somebody can reason their way back out of.
      *
      * <p><b>Measured as a mutation-as-probe, BEFORE this row existed:</b> the reorder was applied to
      * a finished tree and the full suite stayed GREEN at <b>2084</b>. The position was unguarded
@@ -527,7 +533,7 @@ class WeaponLoreTest {
      * and an order exists to be wrong.
      */
     @Test
-    void theScoreLineRendersBelowTheElementLineNotAboveIt() {
+    void theScoreLineRendersAboveTheElementLine_bensOrderOf20261212() {
         List<String> lines = textLines(WeaponLore.build(rareFireSword(), elementsWithFire(),
                 OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(340)));
 
@@ -542,8 +548,10 @@ class WeaponLoreTest {
         assertTrue(score >= 0,
                 () -> "the score line must print for this row to mean anything; got " + lines);
 
-        assertTrue(element < score,
-                () -> "Ben's ruling of 2026-09-21: the element leads and the score sits under it; got " + lines);
+        assertTrue(score < element,
+                () -> "Ben's order of 2026-12-12: the score leads and the element sits under it; got " + lines);
+        assertEquals(0, score, () -> "the score is the first line; got " + lines);
+        assertEquals(1, element, () -> "and the element the second; got " + lines);
     }
 
     /**

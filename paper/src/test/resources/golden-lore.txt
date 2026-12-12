@@ -39,8 +39,8 @@
    "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- boltor
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Magazine: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["19" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -85,6 +85,7 @@
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Breacher" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
@@ -114,8 +115,8 @@
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- crossbow
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["37" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -149,6 +150,7 @@
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- dragons_breath
    "Fire" color=#FF5555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Dragon's Breath" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
@@ -228,8 +230,8 @@
    "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- locust
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
-   "Magazine: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["26" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.7" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -655,55 +657,49 @@
    "+25% Crit Damage" color=#55FF55 O=. B=. S=. U=. I=F
    "+3 Melee Damage" color=#55FF55 O=. B=. S=. U=. I=F
    "-10 Max Mana" color=#FF5555 O=. B=. S=. U=. I=F
-   "Melee class accessory" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Heavy on the hand, heavier on the mind." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Accessory" color=#5555FF O=. B=. S=. U=. I=F
+   "Rare Melee Gauntlet" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- fletchers_quiver
    "+5% Crit Chance" color=#55FF55 O=. B=. S=. U=. I=F
    "+3 Ranged Damage" color=#55FF55 O=. B=. S=. U=. I=F
    "-0.20/5s Health Regen" color=#FF5555 O=. B=. S=. U=. I=F
-   "Ranger class accessory" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Fletched for the draw, not the march." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Accessory" color=#5555FF O=. B=. S=. U=. I=F
+   "Rare Ranger Quiver" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- keen_charm
    "+5% Crit Chance" color=#55FF55 O=. B=. S=. U=. I=F
-   "Universal accessory" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "It finds the gap for you." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Uncommon Accessory" color=#55FF55 O=. B=. S=. U=. I=F
+   "Uncommon Universal Accessory" color=#55FF55 O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- mending_charm
    "+0.50/5s Health Regen" color=#55FF55 O=. B=. S=. U=. I=F
-   "Universal accessory" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Slow, and never stops." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Uncommon Accessory" color=#55FF55 O=. B=. S=. U=. I=F
+   "Uncommon Universal Accessory" color=#55FF55 O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- sages_scroll
    "+20 Max Mana" color=#55FF55 O=. B=. S=. U=. I=F
    "+3 Magic Damage" color=#55FF55 O=. B=. S=. U=. I=F
    "-3% Crit Chance" color=#FF5555 O=. B=. S=. U=. I=F
-   "Mage class accessory" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "The margins are full of someone else's corrections." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Accessory" color=#5555FF O=. B=. S=. U=. I=F
+   "Rare Mage Scroll" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- ward_charm
    "+3 Defense" color=#55FF55 O=. B=. S=. U=. I=F
-   "Universal accessory" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "A little of the blow goes elsewhere." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Uncommon Accessory" color=#55FF55 O=. B=. S=. U=. I=F
+   "Uncommon Universal Accessory" color=#55FF55 O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 
 === RARITY x SLOT FOOTERS ===
@@ -957,8 +953,8 @@ armor.slotNoun(FEET) = Boots
    "Legendary Magic Weapon" color=#FFAA00 O=. B=. S=. U=. I=F
 -- boltor + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Magazine: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/8" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["21.85" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -987,6 +983,7 @@ armor.slotNoun(FEET) = Boots
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Breacher" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
@@ -1001,6 +998,7 @@ armor.slotNoun(FEET) = Boots
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- breacher + shatter_caps 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/2" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Breacher" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
@@ -1039,8 +1037,8 @@ armor.slotNoun(FEET) = Boots
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- crossbow + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
-   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["42.55" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -1104,6 +1102,7 @@ armor.slotNoun(FEET) = Boots
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- dragons_breath + power 3
    "Fire" color=#FF5555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Dragon's Breath" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
@@ -1221,8 +1220,8 @@ armor.slotNoun(FEET) = Boots
    "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- locust + power 3
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
-   "Magazine: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/12" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["29.9" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.7" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F

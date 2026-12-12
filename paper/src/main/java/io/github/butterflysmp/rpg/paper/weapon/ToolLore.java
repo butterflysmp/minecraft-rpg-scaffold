@@ -4,7 +4,6 @@ import io.github.butterflysmp.rpg.core.weapon.ToolDefinition;
 import io.github.butterflysmp.rpg.core.weapon.ToolLoreLines;
 import net.kyori.adventure.text.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,8 +24,8 @@ import java.util.List;
  *
  * <p>Takes the definition and nothing else -- the same structural guarantee {@link WeaponLore} and
  * {@link ShieldLore} make. Lore that cannot see item state cannot drift from it. The enchant block
- * is NOT built here; {@link ToolItems#applyLore} prepends it through {@code EnchantLore.applied},
- * which is what keeps the rarity footer literally last.
+ * is NOT built here; {@link ToolItems#tooltip} adds the enchant names to the HEAD ({@link Tooltip#withEnchants}), and
+ * the one assembler keeps the rarity footer literally last (the seat's O1 and O2, 2026-12-12).
  */
 public final class ToolLore {
 
@@ -35,21 +34,20 @@ public final class ToolLore {
     /**
      * The tool's lore, top to bottom: any flavour, then the rarity footer.
      *
-     * <p>No leading blank line, for {@link ShieldLore}'s reason: there is nothing above the flavour
-     * to be separated from, and opening a tooltip with an empty line reads as a rendering bug.
-     * {@code GearLore.appendFlavor} contributes its own separator when there is flavour to separate.
+     * <p>The blanks are the assembler's ({@link Tooltip}, O2). A tool with no flavour and no enchant is FOOTER-ONLY, and the
+     * footer keeps the blank above it (O1): a plain pickaxe reads a blank, then "Common Pickaxe", as it did before.
      *
      * <p>The footer noun is the KIND, so an Iron Pickaxe reads "Common Pickaxe" -- not "Common
      * Tool", which is what a fallback would produce and is therefore the specific string a gate row
      * looks for. See {@code ToolLoreLines.kindNoun}, an exhaustive switch with no default arm.
      */
     public static List<Component> build(ToolDefinition tool) {
-        List<Component> lore = new ArrayList<>();
+        return blocks(tool).lines();
+    }
 
-        GearLore.appendFlavor(lore, tool);
-
-        GearLore.appendRarityFooter(lore, tool);
-
-        return lore;
+    /** The tool's BLOCKS: no HEAD, no STATS, its flavour and its footer. */
+    public static Tooltip blocks(ToolDefinition tool) {
+        return new Tooltip(List.of(), List.of(), List.of(), List.of(), GearLore.flavorLines(tool),
+                List.of(GearLore.footerLine(tool)));
     }
 }

@@ -57,7 +57,7 @@ class ToolsContentTest {
 
     /**
      * THE WHOLE TOOLTIP OF EACH SHIPPED TOOL IS TWO LINES: the footer's own separator and the footer. So there is no
-     * flavour line AND no blank line left where it stood (a flavour block is a blank plus its lines, GearLore.appendFlavor).
+     * flavour line AND no blank line left where it stood (the blanks are Tooltip's since 2026-12-12; a flavour block was a blank plus its lines, GearLore.appendFlavor).
      */
     @Test
     void everyShippedToolsLoreIsTheFooterAlone() {
@@ -68,7 +68,7 @@ class ToolsContentTest {
             assertTrue(lore.get(1).endsWith(" " + io.github.butterflysmp.rpg.core.weapon.ToolLoreLines.kindNoun(tool.kind())),
                     tool.id() + ": " + lore);
         }
-        // Mutation: GearLore.appendFlavor emits its blank before the empty check -> 3 lines -> reddens.
+        // Mutation: Tooltip.lines keeps an EMPTY flavour block -> 3 lines -> reddens.
     }
 
     /** The iron pickaxe whole, the row TL2 reads in game: exactly these two lines. */
@@ -125,7 +125,8 @@ class ToolsContentTest {
                 """);
         ToolDefinition t = new ToolLoader(quiet()).loadAll(dir.toFile()).find("iron_pickaxe").orElseThrow();
         assertEquals(List.of("a line"), t.flavor());
-        assertEquals(List.of("", "a line", "", "Common Pickaxe"), plainLore(t));
+        // O1 (2026-12-12): no leading blank above the flavour any more; it read "", "a line", "", "Common Pickaxe" until then.
+        assertEquals(List.of("a line", "", "Common Pickaxe"), plainLore(t));
         // Mutation: stop reading flavor in ToolLoader.parse -> reddens.
     }
 }

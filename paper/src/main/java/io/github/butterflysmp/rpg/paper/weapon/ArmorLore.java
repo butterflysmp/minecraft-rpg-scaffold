@@ -22,8 +22,8 @@ import java.util.OptionalInt;
  *
  * <p><b>Takes the definition and nothing else.</b> No item, no meta, no holder -- the same
  * structural guarantee {@code WeaponLore} and {@code ShieldLore} make. The enchant block is NOT
- * built here; {@code ArmorItems.applyLore} prepends it through {@code EnchantLore.applied}, which is
- * what keeps the rarity footer literally last.
+ * built here; {@code ArmorItems.tooltip} adds the enchant names to the HEAD ({@link Tooltip#withEnchants}), and the
+ * one assembler keeps the rarity footer literally last (the seat's O1 and O2, 2026-12-12).
  *
  * <h2>TWO KINDS OF ENCHANT LINE, one uniform shape</h2>
  *
@@ -132,10 +132,17 @@ public final class ArmorLore {
      */
     public static List<Component> build(ArmorDefinition armor, double protectionPoints,
                                         List<StatBonus> bonuses, OptionalInt score) {
-        List<Component> lore = new ArrayList<>();
+        return blocks(armor, protectionPoints, bonuses, score).lines();
+    }
 
-        // THE GEAR SCORE, ABOVE THE STAT BLOCK, exactly as on a weapon and a shield.
-        GearLore.appendScore(lore, score);
+    /** The piece's BLOCKS for the one assembler ({@link Tooltip}; the seat's O1 and O2, 2026-12-12). No blank of its own. */
+    public static Tooltip blocks(ArmorDefinition armor, double protectionPoints,
+                                 List<StatBonus> bonuses, OptionalInt score) {
+        List<Component> stats = new ArrayList<>();
+        List<Component> setBonus = new ArrayList<>();
+
+        // THE GEAR SCORE, THE HEAD (with the enchant names ArmorItems adds after it), exactly as on a weapon and a shield.
+        List<Component> head = GearLore.scoreLines(score);
 
         // The stat block. One line, unconditionally -- including for a piece that declares no
         // defense at all, which then honestly reads "Defense: 0". Hiding the line at zero would
@@ -146,7 +153,7 @@ public final class ArmorLore {
         // its value: this line and the action bar's field report the SAME STAT, so a player
         // glancing between them must not see two colours, and a compile-time reference is what
         // makes that true rather than merely true today.
-        lore.add(GearLore.plain(ArmorLoreLines.DEFENSE_LABEL, NamedTextColor.GRAY)
+        stats.add(GearLore.plain(ArmorLoreLines.DEFENSE_LABEL, NamedTextColor.GRAY)
                 .append(GearLore.plain(ArmorLoreLines.defenseValue(
                         Protection.effectiveDefense(
                                 GearScore.scaledDefense(armor.defense(), GearScore.orAbsent(score)),
@@ -154,7 +161,7 @@ public final class ArmorLore {
                         StatsBarText.DEFENSE_COLOR)));
 
         for (StatBonus bonus : bonuses) {
-            GearLore.appendFlatBonus(lore, bonus.points(), bonus.label(), bonus.shown(), bonus.color());
+            GearLore.appendFlatBonus(stats, bonus.points(), bonus.label(), bonus.shown(), bonus.color());
         }
 
         // B8 (2026-11-25): THE SET BONUS, the same on all four pieces of a set and STATIC (a tooltip does not know what
@@ -163,28 +170,24 @@ public final class ArmorLore {
         // a set without one (chainmail, STOPPED) renders exactly as before.
         //
         // A2 (2026-12-03): ONE HEADER PER TIER, lowest count first, each tier's lines under it. A set whose entries all
-        // need four has one tier and renders exactly as before (the header is SET_BONUS_HEADER). One blank above the block,
+        // need four has one tier and renders exactly as before (the header is SET_BONUS_HEADER). The assembler places the blank above the block (O2, 2026-12-12);
         // none between tiers (CC'S CALL; the alternative, a blank between tiers, is one line longer).
         if (!armor.setBonus().isEmpty()) {
-            lore.add(GearLore.blank());
             ArmorLoreLines.setBonusTiers(armor.setBonus()).forEach((pieces, entries) -> {
-                lore.add(GearLore.plain(ArmorLoreLines.setBonusHeader(pieces), NamedTextColor.GOLD));
+                setBonus.add(GearLore.plain(ArmorLoreLines.setBonusHeader(pieces), NamedTextColor.GOLD));
                 for (var entry : entries) {
-                    lore.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry), NamedTextColor.GRAY));
+                    setBonus.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry), NamedTextColor.GRAY));
                 }
             });
         }
-
-        GearLore.appendFlavor(lore, armor);
 
         // Rarity footer at the very bottom, coloured by tier: "Uncommon Helmet".
         //
         // The NOUN is the slot's, not the material's, so a Leather Cap reads "Common Helmet". The
         // footer says what KIND of gear this is -- the same job "Rare Melee Weapon" does -- rather
         // than repeating the item's own name two lines above it.
-        GearLore.appendRarityFooter(lore, armor);
-
-        return lore;
+        return new Tooltip(head, stats, List.of(), setBonus, GearLore.flavorLines(armor),
+                List.of(GearLore.footerLine(armor)));
     }
 
 

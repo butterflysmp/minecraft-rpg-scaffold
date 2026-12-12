@@ -83,13 +83,25 @@ public final class AccessoryLoreLines {
         return token.substring(0, 1).toUpperCase(Locale.ROOT) + token.substring(1);
     }
 
-    /** The slot line under the modifiers: {@code Universal accessory}, {@code Ranger class accessory}. */
-    public static String slotLine(AccessoryDefinition accessory) {
+    /**
+     * THE FOOTER'S NOUN (the seat's O3, 2026-12-12; BEN: "Rarity & Class & Type", and his yes to "Rare Mage Tome"): the class
+     * word, then the type title-cased, "Mage Tome"; an accessory any class can wear reads "Universal Accessory". A class
+     * accessory always names a type (AccessoryDefinition refuses one without). It replaced the slot line ("Mage class accessory", "Universal accessory"), which is no longer printed. Every
+     * accessory footer but the tome's is SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN.
+     */
+    public static String footerNoun(AccessoryDefinition accessory) {
         return switch (accessory.slot()) {
-            case UNIVERSAL -> "Universal accessory";
-            case CLASS -> className(accessory) + " class accessory";
+            case UNIVERSAL -> "Universal Accessory";
+            case CLASS -> className(accessory) + " "
+                    + accessory.type().token().substring(0, 1).toUpperCase(Locale.ROOT) + accessory.type().token().substring(1);
         };
     }
+
+    /**
+     * The word after a tome's ability name, "Radiant Pulse Passive" (the seat's T1, 2026-12-12), where a weapon's says its
+     * cast key. SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN.
+     */
+    public static final String PASSIVE_LABEL = "Passive";
 
     /**
      * One stats-sheet line (ruling Q4): {@code Ward Charm: +3 Defense}, or for a class accessory

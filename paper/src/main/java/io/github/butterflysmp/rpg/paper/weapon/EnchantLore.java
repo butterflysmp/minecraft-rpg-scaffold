@@ -64,35 +64,10 @@ public final class EnchantLore {
         return lines;
     }
 
-    /**
-     * {@code base} with the enchant block, and one blank after it, at the TOP.
-     *
-     * <p>Returns {@code base} UNCHANGED when there is nothing active -- not "base plus a blank".
-     * Every unenchanted weapon in the game goes through here, and a stray leading empty line on all
-     * of them is the kind of thing nobody notices until every tooltip looks wrong.
-     *
-     * <p>Index 0 rather than above the footer: it matches vanilla's order (name, enchantments, then
-     * everything else), it keeps the rarity/class footer's "always last" promise literally true,
-     * and it needs no index arithmetic -- so nothing here has to be updated when the footer changes.
-     */
-    public static List<Component> applied(List<Component> base, List<Component> enchantLines) {
-        if (enchantLines.isEmpty()) return base;
-
-        List<Component> out = new ArrayList<>(enchantLines.size() + 1 + base.size());
-        out.addAll(enchantLines);
-        // RULING L (the seat's addendum 1 to the tools brief, 2026-12-02): ONE blank, never two. A tool's base begins with
-        // its footer's own blank (GearLore.appendRarityFooter), so the separator is added only when the base does not
-        // already begin with one. A weapon's, shield's and armor piece's base begins with a stat or score line: unchanged.
-        if (!beginsWithBlank(base)) out.add(Component.empty().decoration(TextDecoration.ITALIC, false));
-        out.addAll(base);
-        return out;
-    }
-
-    /** A first line that renders as nothing: no text and no children (GearLore.blank's shape). */
-    private static boolean beginsWithBlank(List<Component> base) {
-        return !base.isEmpty() && net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                .serialize(base.get(0)).isEmpty();
-    }
+    // applied(base, enchantLines), which PREPENDED this block and one blank above every other line, was removed 2026-12-12
+    // (the seat's O1 and O2; BEN: "Name, GS, Element, Enchant 1, ..."): the names now CLOSE the tooltip's HEAD, after the
+    // Gear Score and Element lines, through Tooltip.withEnchants, and the one assembler places every blank. Its RULING L
+    // (one blank, never two, when a tool's base opened with its footer's blank) is Tooltip.lines' by construction.
 
     /** "unbreaking" -> "Unbreaking", for an id whose content file has gone missing. */
     private static String titleCase(String raw) {

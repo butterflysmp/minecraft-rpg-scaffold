@@ -37,9 +37,10 @@ import java.util.Locale;
  * slice 12c retired it, and what the weaker form protects -- is {@link WeaponLoreLines}' class
  * javadoc. <b>It said "STATIC content ... mint-time only and cannot drift" until 2026-09-21</b>, and
  * that was surrendered on purpose rather than falsified by accident.
- * Layout top to bottom: element, the basic-attack STAT BLOCK, one ABILITY BLOCK per remaining
- * trigger (name+input, authored description, class-labelled damage, cadence), the weapon-level
- * flavour, and the "<Rarity> <Class> Weapon" footer.
+ * Layout top to bottom (the seat's O1, 2026-12-12, BEN's order; {@link Tooltip} assembles it and places every blank):
+ * the HEAD (gear score, element, and the enchant names {@code WeaponItems} adds), the STATS (magazine, then the
+ * basic-attack stat lines), one ABILITY BLOCK per remaining trigger (name+input, authored description, class-labelled
+ * damage, cadence), the weapon-level flavour, and the "<Rarity> <Class> Weapon" footer.
  *
  * A basic attack is a stat, not an ability, so it renders as two stat lines rather than a section
  * with a name and prose. The split is by {@link DamagePayload.DamageSource} -- an effect that
@@ -119,7 +120,25 @@ public final class WeaponLore {
     private static List<Component> build(WeaponDefinition weapon, ElementRegistry elements,
                                          OptionalInt loaded, OptionalInt stampedCapacity,
                                          OptionalInt score, ItemEnchantTerms terms, List<TriggerBinding> extraGranted) {
-        List<Component> lore = new ArrayList<>();
+        return blocks(weapon, elements, loaded, stampedCapacity, score, terms, extraGranted).lines();
+    }
+
+    /**
+     * THE WEAPON'S BLOCKS, for the one assembler ({@link Tooltip}; the seat's O1 and O2, 2026-12-12). {@code WeaponItems}
+     * adds the enchant names to the HEAD ({@link Tooltip#withEnchants}); every {@code build} above is this with none.
+     */
+    public static Tooltip blocks(WeaponDefinition weapon, ElementRegistry elements,
+                                 OptionalInt loaded, OptionalInt stampedCapacity,
+                                 OptionalInt score, ItemEnchantTerms terms) {
+        return blocks(weapon, elements, loaded, stampedCapacity, score, terms, List.of());
+    }
+
+    private static Tooltip blocks(WeaponDefinition weapon, ElementRegistry elements,
+                                  OptionalInt loaded, OptionalInt stampedCapacity,
+                                  OptionalInt score, ItemEnchantTerms terms, List<TriggerBinding> extraGranted) {
+        List<Component> head = new ArrayList<>();
+        List<Component> stats = new ArrayList<>();
+        List<List<Component>> abilities = new ArrayList<>();
         List<TriggerBinding> granted = new ArrayList<>(GrantedTriggers.granted(weapon, terms.behaviours()));
         granted.addAll(extraGranted);
 
@@ -138,9 +157,17 @@ public final class WeaponLore {
         // purpose, so this is the only question paper is able to ask.
         boolean scored = GearScore.carriesScore(GearItems.gearClassOf(weapon), weapon.unscored());
 
-        // Element on its own line at the very top, in the ELEMENT's own colour -- not the rarity's.
-        lore.add(elementLine(weapon.element(), elements));
+        // THE GEAR SCORE, THEN THE ELEMENT -- BEN, 2026-12-12 ("13. Rework the ordering of item lore: Name, GS, Element,
+        // Enchant 1, ..."), and his yes to the seat's MOCK-UP 3. The score is absent on an unstamped item, a
+        // definitions-only rendering and an unscored weapon, as below; the element line is always present, in the
+        // ELEMENT's own colour -- not the rarity's.
+        head.addAll(GearLore.scoreLines(scored ? score : OptionalInt.empty()));
+        head.add(elementLine(weapon.element(), elements));
 
+        // THE RECORD BELOW IS KEPT AS IT WAS WRITTEN, and it is now itself overturned: the score sat BELOW the element from
+        // 2026-09-21 until 2026-12-12, when Ben's own order put it back above. That is a new ruling by Ben, not a
+        // re-derivation from power-vs-identity, which is what the record warns against.
+        //
         // THE GEAR SCORE, BELOW THE ELEMENT -- Ben's ruling, 2026-09-21.
         //
         // THE REASONING THAT WAS OVERTURNED, KEPT RATHER THAN DELETED BECAUSE A CALL WAS MADE HERE
@@ -153,14 +180,14 @@ public final class WeaponLore {
         // exactly why the argument is recorded here instead of being left to be rediscovered.
         //
         // Absent on an unstamped item and on every definitions-only rendering; see
-        // GearLore.appendScore for why it must not print 100 there.
+        // GearLore.scoreLines for why it must not print 100 there.
         //
         // AND ABSENT ON AN UNSCORED WEAPON EVEN WHEN THE PDC HOLDS ONE. The label promises a
         // contribution to the wearer's average, and candidateScore refuses this item there, so
         // printing the number would advertise something the item does not do.
-        GearLore.appendScore(lore, scored ? score : OptionalInt.empty());
 
-        // THE MAGAZINE, above the stat/ability blocks -- directly under the GEAR SCORE when one
+        // THE MAGAZINE, FIRST IN THE STATS BLOCK since 2026-12-12 (the seat's O1: "the Magazine or quiver line FIRST, then
+        // damage"); the HEAD now holds the score, the element and the enchant names. Until then: above the stat/ability blocks -- directly under the GEAR SCORE when one
         // prints, and under the ELEMENT when it does not, because that line is conditional. (It read
         // "directly under the element" until 12d moved the score between them.) It is the
         // weapon's most volatile number and the one a player checks mid-fight, so it goes where the
@@ -184,7 +211,7 @@ public final class WeaponLore {
         String quiver = !weapon.roundStore().onItem() ? "" : WeaponLoreLines.quiverLine(weapon.storeName(),
                 loaded, QuiverState.capacityOf(stampedCapacity, weapon.quiverSize()));
         if (!quiver.isEmpty()) {
-            lore.add(GearLore.plain(quiver, NamedTextColor.GRAY));
+            stats.add(GearLore.plain(quiver, NamedTextColor.GRAY));
         }
 
         // A basic attack is a STAT, not an ability: it gets two stat lines directly under the
@@ -214,8 +241,8 @@ public final class WeaponLore {
             // cosmetic tooltip must never be what crashes a /rpg give if that ever stops holding.
             if (isBasicAttack && !statBlockPlaced && damage.isPresent()) {
                 statBlockPlaced = true;
-                lore.add(GearLore.blank());
-                lore.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()), NamedTextColor.GRAY)
+                // The stat block: no blank of its own (the seat's O2, 2026-12-12); the assembler places one.
+                stats.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()), NamedTextColor.GRAY)
                         .append(GearLore.plain(damageNumber(damage.get().amount(), scored, score, terms),
                                 NamedTextColor.RED)));
 
@@ -234,13 +261,13 @@ public final class WeaponLore {
                 // (WeaponLoreLines.slingshotAttackSpeedLabel's javadoc: the same label means a rate on other weapons).
                 String wind = WeaponLoreLines.slingshotAttackSpeedLabel(weapon.storeType(), weapon.windTicks());
                 if (!wind.isBlank()) {
-                    lore.add(GearLore.plain("Attack Speed: ", NamedTextColor.GRAY)
+                    stats.add(GearLore.plain("Attack Speed: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(wind, NamedTextColor.RED)));
                 } else if (!draw.isBlank()) {
-                    lore.add(GearLore.plain("Draw Time: ", NamedTextColor.GRAY)
+                    stats.add(GearLore.plain("Draw Time: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(draw, NamedTextColor.RED)));
                 } else if (!speed.isBlank()) {
-                    lore.add(GearLore.plain("Attack Speed: ", NamedTextColor.GRAY)
+                    stats.add(GearLore.plain("Attack Speed: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(speed, NamedTextColor.RED)));
                 }
                 // K2 (2026-11-25): the crit chance this weapon grants while held, FLAT (never scaled by the score), under
@@ -248,26 +275,27 @@ public final class WeaponLore {
                 // TRUE TOOLTIPS (T5): plus this item's own crit enchants (Sharpened Glass), as the stat sums them.
                 String crit = WeaponLoreLines.critChanceLabel(terms.critChance(weapon));
                 if (!crit.isBlank()) {
-                    lore.add(GearLore.plain("Crit Chance: ", NamedTextColor.GRAY)
+                    stats.add(GearLore.plain("Crit Chance: ", NamedTextColor.GRAY)
                             .append(GearLore.plain(crit, NamedTextColor.RED)));
                 }
                 // S7 (2026-11-28): the soul harvesting this weapon grants while held, FLAT, under its speed (and crit), in
                 // the souls colour: "+1 Soul Harvesting". SEAT PLACEHOLDER 2026-11-28 wording. No line for one granting none.
                 String souls = WeaponLoreLines.soulHarvestingLine(weapon.soulHarvesting());
                 if (!souls.isBlank()) {
-                    lore.add(GearLore.plain(souls, io.github.butterflysmp.rpg.paper.hud.StatsBarText.SOULS_COLOR));
+                    stats.add(GearLore.plain(souls, io.github.butterflysmp.rpg.paper.hud.StatsBarText.SOULS_COLOR));
                 }
                 continue;
             }
             if (isBasicAttack) continue;
 
-            // An ability block: gold name + input, authored prose, the ELEMENT-typed damage number,
-            // and the cadence. Each is preceded by a blank so they read as distinct abilities.
-            lore.add(GearLore.blank());
+            // An ability block: gold name + input, authored prose, the class-labelled damage number, and the cadence.
+            // ONE BLOCK EACH, handed to the assembler, which places one blank between two (O1, O2, 2026-12-12).
+            List<Component> block = new ArrayList<>();
+            abilities.add(block);
 
             // Ability name (gold) with the click that fires it (yellow), e.g. "Fireball Right-Click". ONE space (BEN,
             // 2026-12-12: "Potential Double space between ability names and the cast key"); it was two until then.
-            lore.add(GearLore.plain(ability.displayName(), NamedTextColor.GOLD)
+            block.add(GearLore.plain(ability.displayName(), NamedTextColor.GOLD)
                     .append(GearLore.plain(" " + WeaponLoreLines.inputLabel(binding.input()), NamedTextColor.YELLOW)));
 
             // T7: a behaviour enchant that changes this ability rewrites its prose and its damage lines, from the same
@@ -276,13 +304,13 @@ public final class WeaponLore {
             List<String> prose = rewrite.map(BehaviourBlocks.Block::description).orElse(ability.description());
             // D1: tokens filled from the EFFECTIVE cast, so "loose {shots_word}" reads "six" under Echo Beam III.
             for (String line : DescriptionTokens.fill(prose, ability.cast())) {
-                lore.add(GearLore.plain(line, NamedTextColor.GRAY));
+                block.add(GearLore.plain(line, NamedTextColor.GRAY));
             }
 
             if (rewrite.isPresent()) {
                 for (BehaviourBlocks.DamageRow row : rewrite.get().rows()) {
                     String count = row.count().isPresent() ? " x " + row.count().getAsInt() : "";
-                    lore.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()), NamedTextColor.GRAY)
+                    block.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()), NamedTextColor.GRAY)
                             .append(GearLore.plain(damageNumber(row.authored(), scored, score, terms) + count,
                                     NamedTextColor.RED)));
                 }
@@ -298,24 +326,20 @@ public final class WeaponLore {
                 // and a player comparing two weapons needs the per-hit number to compare AT ALL.
                 OptionalInt shots = WeaponLoreLines.deliveredShots(ability.cast());
                 String shotsLabel = shots.isPresent() ? " x " + shots.getAsInt() : "";
-                lore.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()), NamedTextColor.GRAY)
+                block.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()), NamedTextColor.GRAY)
                         .append(GearLore.plain(damageNumber(d.amount(), scored, score, terms) + shotsLabel,
                                 NamedTextColor.RED)));
             }
 
             String cadence = WeaponLoreLines.cadenceLine(ability.cooldownTicks(), ability.cost());
             if (!cadence.isBlank()) {
-                lore.add(GearLore.plain(cadence, NamedTextColor.DARK_GRAY));
+                block.add(GearLore.plain(cadence, NamedTextColor.DARK_GRAY));
             }
         }
 
-        // Authored weapon-level flavour, italic + gray. Coexists with the per-ability descriptions.
-        GearLore.appendFlavor(lore, weapon);
-
+        // Authored weapon-level flavour, italic + gray, the FLAIR block. Coexists with the per-ability descriptions.
         // Rarity + class footer at the very bottom, coloured by tier: "Rare Magic Weapon".
-        GearLore.appendRarityFooter(lore, weapon);
-
-        return lore;
+        return new Tooltip(head, stats, abilities, List.of(), GearLore.flavorLines(weapon), List.of(GearLore.footerLine(weapon)));
     }
 
     /**

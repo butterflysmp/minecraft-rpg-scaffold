@@ -12,7 +12,8 @@ import java.util.Map;
 
 /**
  * An accessory's tooltip, top to bottom: one line per modifier (bonuses green, drawbacks red, each
- * with its sign), the slot line, any flavour, then the rarity footer.
+ * with its sign), any flavour, then the rarity footer ("<Rarity> <Class> <Type>", O3, 2026-12-12; the slot line that
+ * stood above the flavour is no longer printed). The blanks are {@link Tooltip}'s.
  *
  * <p>The TEXT is {@link AccessoryLoreLines}' -- this only colours it, the split every lore class in
  * this package keeps. No gear-score line and no enchant block: ruling A4, accessories take part in
@@ -26,7 +27,7 @@ public final class AccessoryLore {
      * THE TOOLTIP OF AN ENCHANTABLE ACCESSORY (the seat's E7, 2026-11-30): its enchant "the way armor shows one". So the
      * enchant block on top ({@code EnchantLore.lines}, "Mana Bank I"), its blank, then armor's own stat line for that
      * effect ({@code GearLore.appendFlatBonus} with {@code ArmorLoreLines.MAX_MANA_LABEL}: "Mana: +10", in the mana
-     * colour), then the slot line, flavour and rarity footer, as for every accessory. NO modifiers block (an enchantable
+     * colour), then (since 2026-12-12) the ABILITY block of a tome, flavour and rarity footer, as for every accessory. NO modifiers block (an enchantable
      * accessory has none, E1). An accessory that declares no enchant renders by {@link #build(AccessoryDefinition)}
      * exactly as before: the eight are byte for byte unchanged (GoldenLoreTest). Wording and order SEAT PLACEHOLDER
      * 2026-11-30, OPEN FOR BEN.
@@ -39,7 +40,8 @@ public final class AccessoryLore {
     public static List<Component> build(AccessoryDefinition accessory, io.github.butterflysmp.rpg.core.enchant.EnchantState state,
                                         io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
         if (!accessory.enchantable()) return build(accessory);
-        List<Component> base = new ArrayList<>();
+        List<Component> base = new ArrayList<>();   // the STATS block
+        List<List<Component>> abilities = new ArrayList<>();
         for (io.github.butterflysmp.rpg.core.enchant.ActiveEnchant active : state.effective()) {
             io.github.butterflysmp.rpg.paper.content.EnchantDefinition def =
                     enchants == null ? null : enchants.find(active.enchantId()).orElse(null);
@@ -69,23 +71,24 @@ public final class AccessoryLore {
                     base.add(GearLore.plain(line, NamedTextColor.GOLD));
                 }
             }
-            // T8 (the seat, 2026-12-01): Radiant Pulse's line with the numbers ALL the item's current levels give, and each of
-            // its modifiers' at its own level, gold as One of Us's are. WORDING SEAT PLACEHOLDER 2026-12-01, OPEN FOR BEN.
-            for (String line : io.github.butterflysmp.rpg.paper.accessory.AccessoryEnchantLines.itemLines(def, active.level(),
-                    io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.levels(state), enchants::find)) {
-                base.add(GearLore.plain(line, NamedTextColor.GOLD));
-            }
+            // T1 TO T4 (the seat, 2026-12-12; BEN: "15. Healing Tome ability description doesn't match other abilities"): Radiant
+            // Pulse and Blink, the item's own behaviour, are ONE ABILITY BLOCK each, read as a weapon's ability is: the name
+            // GOLD and " Passive" YELLOW, the description GRAY, the cadence DARK GRAY, with the numbers ALL the item's current
+            // levels give. A modifier (Pulsar, Overflow, Refund, Mirage, Displacement) prints no line of its own here any
+            // more (T4): its name is in the HEAD and its number is in the block. Until 2026-12-12 these were gold lines in the
+            // stat block (T8, 2026-12-01). The stats sheet and the enchant table keep their lines (AccessoryEnchantLines).
+            io.github.butterflysmp.rpg.paper.accessory.AccessoryEnchantLines.abilityBlock(def,
+                    io.github.butterflysmp.rpg.paper.accessory.RadiantPulseTerms.levels(state), enchants::find)
+                    .ifPresent(b -> abilities.add(abilityBlock(b)));
             if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.MANA_REGEN) {
                 GearLore.appendFlatBonus(base, points, io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.MANA_REGEN_LABEL,
                         io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines.manaBatteryValue(points),
                         io.github.butterflysmp.rpg.paper.hud.StatsBarText.MANA_COLOR);
             }
         }
-        base.add(GearLore.plain(AccessoryLoreLines.slotLine(accessory), NamedTextColor.GRAY));
-        GearLore.appendFlavor(base, accessory);
-        GearLore.appendRarityFooter(base, accessory);
-        appendDevItemLine(base, accessory);
-        return EnchantLore.applied(base, EnchantLore.lines(state, enchants));
+        // O3 (2026-12-12): no slot line; the footer names the class and type ("Rare Mage Tome").
+        return new Tooltip(EnchantLore.lines(state, enchants), base, abilities, List.of(), GearLore.flavorLines(accessory),
+                footer(accessory)).lines();
     }
 
     public static List<Component> build(AccessoryDefinition accessory) {
@@ -102,20 +105,33 @@ public final class AccessoryLore {
             lore.add(GearLore.plain(AccessoryLoreLines.modifier(m.getKey(), m.getValue(), classLabel), color));
         }
 
-        lore.add(GearLore.plain(AccessoryLoreLines.slotLine(accessory), NamedTextColor.GRAY));
-
-        GearLore.appendFlavor(lore, accessory);
-        GearLore.appendRarityFooter(lore, accessory);
-        appendDevItemLine(lore, accessory);
-        return lore;
+        // O3 (2026-12-12): no slot line ("Universal accessory", "Ranger class accessory"); the footer names the class and
+        // type instead ("Uncommon Universal Accessory", "Rare Ranger Quiver"), and the one assembler places the blanks.
+        return new Tooltip(List.of(), lore, List.of(), List.of(), GearLore.flavorLines(accessory), footer(accessory)).lines();
     }
 
     /**
      * D4 (the seat, 2026-11-30): a dev item's tooltip ends with ONE line, {@link AccessoryLoreLines#DEV_ITEM_LINE}, in dark
      * grey, below the rarity footer. SEAT PLACEHOLDER, OPEN FOR BEN (wording, colour, place). Nothing for any other item.
      */
-    private static void appendDevItemLine(List<Component> lore, AccessoryDefinition accessory) {
-        if (accessory.devItem()) lore.add(GearLore.plain(AccessoryLoreLines.DEV_ITEM_LINE, NamedTextColor.DARK_GRAY));
+    private static List<Component> footer(AccessoryDefinition accessory) {
+        List<Component> footer = new ArrayList<>();
+        footer.add(GearLore.footerLine(accessory));
+        if (accessory.devItem()) footer.add(GearLore.plain(AccessoryLoreLines.DEV_ITEM_LINE, NamedTextColor.DARK_GRAY));
+        return footer;
+    }
+
+    /**
+     * A tome's ability block, coloured as a weapon's (T1): "Radiant Pulse" GOLD then " Passive" YELLOW, one space; the
+     * description GRAY; the cadence DARK GRAY.
+     */
+    private static List<Component> abilityBlock(io.github.butterflysmp.rpg.paper.accessory.AccessoryEnchantLines.AbilityBlock b) {
+        List<Component> block = new ArrayList<>();
+        block.add(GearLore.plain(b.name(), NamedTextColor.GOLD)
+                .append(GearLore.plain(" " + AccessoryLoreLines.PASSIVE_LABEL, NamedTextColor.YELLOW)));
+        for (String line : b.description()) block.add(GearLore.plain(line, NamedTextColor.GRAY));
+        block.add(GearLore.plain(b.cadence(), NamedTextColor.DARK_GRAY));
+        return block;
     }
 
     /**

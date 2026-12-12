@@ -73,9 +73,11 @@ class AccessoryLoreLinesTest {
     }
 
     @Test
-    void theSlotLineAndTheSheetLine() {
-        assertEquals("Universal accessory", AccessoryLoreLines.slotLine(AccessoryFixtures.wardCharm()));
-        assertEquals("Ranger class accessory", AccessoryLoreLines.slotLine(AccessoryFixtures.fletchersQuiver()));
+    void theFooterNounAndTheSheetLine() {
+        // O3 (2026-12-12): the slot line ("Universal accessory", "Ranger class accessory") is no longer printed; the footer
+        // names the class and type instead.
+        assertEquals("Universal Accessory", AccessoryLoreLines.footerNoun(AccessoryFixtures.wardCharm()));
+        assertEquals("Ranger Quiver", AccessoryLoreLines.footerNoun(AccessoryFixtures.fletchersQuiver()));
         assertEquals("Ward Charm: +3 Defense", AccessoryLoreLines.sheetLine("Ward Charm",
                 AccessoryFixtures.wardCharm(), true, "x"));
         assertEquals("Sage's Scroll: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Sage's Scroll",
@@ -120,7 +122,7 @@ class AccessoryLoreLinesTest {
         AccessoryDefinition tome = AccessoryFixtures.blinkTome();
         assertEquals("Blink Tome: Blink I", AccessoryLoreLines.sheetLine("Blink Tome", tome, true, "Magic", List.of("Blink I")));
         assertEquals("Blink Tome: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Blink Tome", tome, false, "Magic"));
-        assertEquals("Mage class accessory", AccessoryLoreLines.slotLine(tome));
+        assertEquals("Mage Tome", AccessoryLoreLines.footerNoun(tome), "O3: the footer's noun, where the slot line stood");
         assertEquals(List.of(), AccessoryLoreLines.modifiers(tome, "Magic"), "it carries no modifier line");
     }
 }

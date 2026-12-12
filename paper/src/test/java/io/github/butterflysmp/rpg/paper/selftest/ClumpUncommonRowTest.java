@@ -35,6 +35,6 @@ class ClumpUncommonRowTest {
 
     static final String NAME = "\"Clump of Gold\" [green]";
     static final List<String> LORE = List.of("\"One of Us I\" [gray]", "\"\" []", "\"Piglins are neutral\" [gold]",
-            "\"Universal accessory\" [gray]", "\"\" []", "\"A lump of gold still in its rock.\" [gray] italic",
-            "\"Piglins know their own.\" [gray] italic", "\"\" []", "\"Uncommon Accessory\" [green]");
+            "\"\" []", "\"A lump of gold still in its rock.\" [gray] italic",
+            "\"Piglins know their own.\" [gray] italic", "\"\" []", "\"Uncommon Universal Accessory\" [green]");
 }

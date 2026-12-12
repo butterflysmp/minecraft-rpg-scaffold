@@ -172,11 +172,13 @@ class SwordTiersContentTest {
                                 java.util.OptionalInt.empty(), java.util.OptionalInt.empty(), java.util.OptionalInt.of(score))
                         .stream().map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                                 .serialize(c)).toList();
-        assertEquals(List.of("Kinetic", "Gear Score: 100", "", "Melee Damage: 23", "Attack Speed: 1.6", "",
+        // O1 (2026-12-12; BEN: "Name, GS, Element, ..."): the score line above the element; the element led until then.
+        assertEquals(List.of("Gear Score: 100", "Kinetic", "", "Melee Damage: 23", "Attack Speed: 1.6", "",
                 "Common Melee Weapon"), lore.apply("iron_sword", 100));
-        assertEquals(List.of("Kinetic", "Gear Score: 150", "", "Melee Damage: 34.5", "Attack Speed: 1.6", "",
+        assertEquals(List.of("Gear Score: 150", "Kinetic", "", "Melee Damage: 34.5", "Attack Speed: 1.6", "",
                 "Common Melee Weapon"), lore.apply("iron_sword", 150));
-        assertEquals(List.of("Kinetic", "Gear Score: 100", "", "Melee Damage: 31", "Attack Speed: 1.6", "",
+        // O1 (2026-12-12; BEN: "Name, GS, Element, ..."): the score line above the element; the element led until then.
+        assertEquals(List.of("Gear Score: 100", "Kinetic", "", "Melee Damage: 31", "Attack Speed: 1.6", "",
                 "Uncommon Melee Weapon"), lore.apply("netherite_sword", 100));
     }
 

@@ -48,7 +48,7 @@ class SlingshotWiringTest {
     void theStatBlockPrintsTheSlingshotsAttackSpeedFromItsWindUp() throws IOException {
         String src = Files.readString(Path.of(P + "weapon/WeaponLore.java"), StandardCharsets.UTF_8).replace("\r", "");
         int wind = src.indexOf("String wind = WeaponLoreLines.slingshotAttackSpeedLabel(weapon.storeType(), weapon.windTicks());");
-        int first = src.indexOf("if (!wind.isBlank()) {\n                    lore.add(GearLore.plain(\"Attack Speed: \", NamedTextColor.GRAY)\n"
+        int first = src.indexOf("if (!wind.isBlank()) {\n                    stats.add(GearLore.plain(\"Attack Speed: \", NamedTextColor.GRAY)\n"
                 + "                            .append(GearLore.plain(wind, NamedTextColor.RED)));\n"
                 + "                } else if (!draw.isBlank()) {");
         assertTrue(wind > 0 && first > wind, "wind at " + wind + ", its line at " + first);

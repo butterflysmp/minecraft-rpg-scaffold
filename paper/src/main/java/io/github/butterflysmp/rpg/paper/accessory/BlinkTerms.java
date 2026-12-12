@@ -62,6 +62,17 @@ public final class BlinkTerms {
         return List.of();
     }
 
+    /**
+     * Blink's ABILITY BLOCK on the item (T3, 2026-12-12), with the numbers ALL the item's current levels give: empty for any
+     * other effect, a modifier included.
+     */
+    public static Optional<AccessoryEnchantLines.AbilityBlock> abilityBlock(EnchantDefinition def, Map<String, Integer> itemLevels,
+                                                                        Function<String, Optional<EnchantDefinition>> find) {
+        if (def.effect() != EnchantEffect.BLINK) return Optional.empty();
+        return of(itemLevels, find).map(r -> new AccessoryEnchantLines.AbilityBlock(def.displayName(),
+                Blinks.description(r.terms()), Blinks.cadence(r.terms())));
+    }
+
     /** A modifier's own line at {@code level}, alone (the table's cell, and the item's line). */
     public static String modifierLine(EnchantDefinition def, int level) {
         return Blinks.modifierLine((Blinks.Term) def.effect().modifierTerm(), (int) EnchantCurve.valueAt(def.valueByLevel(), level));

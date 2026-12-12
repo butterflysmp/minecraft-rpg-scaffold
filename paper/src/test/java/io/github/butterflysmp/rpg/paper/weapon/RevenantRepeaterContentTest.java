@@ -130,7 +130,8 @@ class RevenantRepeaterContentTest {
                 OptionalInt.empty(), OptionalInt.empty(), OptionalInt.of(100)));
         System.out.println("RR1 TOOLTIP " + lore);
         // "Attack Speed: 1.3": the seat's 16 ticks is 20 / 16 = 1.25 a second, shown to one decimal (BEN asked 1.2).
-        assertEquals(List.of("Undead", "Gear Score: 100", "", "Ranged Damage: 38", "Attack Speed: 1.3", "+1 Soul Harvesting",
+        // O1 (2026-12-12; BEN: "Name, GS, Element, ..."): the score line above the element; the element led until then.
+        assertEquals(List.of("Gear Score: 100", "Undead", "", "Ranged Damage: 38", "Attack Speed: 1.3", "+1 Soul Harvesting",
                 "", "It holds no bolts.", "It fires what it has kept.", "", "Rare Ranged Weapon"), lore);
         assertTrue(lore.stream().noneMatch(l -> l.startsWith("Quiver") || l.startsWith("Magazine") || l.startsWith("Reload")), "no quiver, no reload");
         List<String> boltor = TrueTooltipsConsistencyTest.plain(WeaponLore.build(weapons(new ArrayList<>()).find("boltor")

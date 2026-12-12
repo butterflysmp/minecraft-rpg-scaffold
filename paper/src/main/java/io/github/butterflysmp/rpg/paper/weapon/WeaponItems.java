@@ -262,6 +262,19 @@ public final class WeaponItems {
         applyLore(meta, weapon, adapters);
     }
 
+    /**
+     * THE WEAPON'S TOOLTIP, pure (the seat's O1 and O4, 2026-12-12): its blocks ({@code WeaponLore.blocks}, over the stack's
+     * own active enchant terms) with the enchant names closing the HEAD, assembled by {@link Tooltip}. {@link #applyLore}
+     * writes exactly this, and the order test executes it over every shipped weapon.
+     */
+    public static List<Component> tooltip(WeaponDefinition weapon, io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                          java.util.OptionalInt loaded, java.util.OptionalInt capacity,
+                                          java.util.OptionalInt score, EnchantState state,
+                                          io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
+        return WeaponLore.blocks(weapon, elements, loaded, capacity, score, ItemEnchantTermsReader.of(state, weapon, enchants))
+                .withEnchants(EnchantLore.lines(state, enchants)).lines();
+    }
+
     private static void applyLore(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters) {
         // THE COUNT COMES OFF THE META BEING BUILT, which is why the stamp must already have
         // happened -- see the ordering note in mint(). At a re-mint carryInstanceData has run first,
@@ -272,12 +285,11 @@ public final class WeaponItems {
         // TRUE TOOLTIPS (2026-11-26, T1): the stack's own ACTIVE enchant terms, read by the engine's resolvers
         // (ItemEnchantTermsReader), so every stat and ability line is the effective item's. The granted triggers come
         // from the same terms (GrantedTriggers.granted, inside WeaponLore).
-        List<Component> base = WeaponLore.build(weapon, adapters.elements(),
+        meta.lore(tooltip(weapon, adapters.elements(),
                 QuiverItems.loadedInMeta(meta, adapters.keys()),
                 QuiverItems.capacityInMeta(meta, adapters.keys()),
                 GearScoreItems.readMeta(meta, adapters.keys()),
-                ItemEnchantTermsReader.of(state, weapon, adapters.enchants()));
-        meta.lore(EnchantLore.applied(base, EnchantLore.lines(state, adapters.enchants())));
+                state, adapters.enchants()));
 
         // THE GLINT. Our enchants live in the PDC, not in the item's vanilla enchantment list, so
         // vanilla has nothing to shimmer over and an enchanted weapon looked exactly like a plain

@@ -76,6 +76,17 @@ public final class RadiantPulseTerms {
         return List.of();
     }
 
+    /**
+     * Radiant Pulse's ABILITY BLOCK on the item (T2, 2026-12-12), with the numbers ALL the item's current levels give: empty
+     * for any other effect, a modifier included.
+     */
+    public static Optional<AccessoryEnchantLines.AbilityBlock> abilityBlock(EnchantDefinition def, Map<String, Integer> itemLevels,
+                                                                        Function<String, Optional<EnchantDefinition>> find) {
+        if (def.effect() != EnchantEffect.RADIANT_PULSE) return Optional.empty();
+        return of(itemLevels, find).map(r -> new AccessoryEnchantLines.AbilityBlock(def.displayName(),
+                RadiantPulse.description(r.spec().radius(), r.terms()), RadiantPulse.cadence(r.terms())));
+    }
+
     /** A modifier's own line at {@code level}, alone (the table's cell, and the item's line). */
     public static String modifierLine(EnchantDefinition def, int level) {
         return RadiantPulse.modifierLine((RadiantPulse.Term) def.effect().modifierTerm(),

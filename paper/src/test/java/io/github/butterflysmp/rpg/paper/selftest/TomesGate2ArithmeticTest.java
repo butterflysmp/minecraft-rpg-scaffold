@@ -45,11 +45,13 @@ class TomesGate2ArithmeticTest {
     @Test
     void tb3R_theHeldLine_atBlinkIII_andTheReplies() {
         AccessoryDefinition tome = ManaNecklaceContentTestAccess.shippedAccessory("blink_tome");
-        assertEquals(List.of("\"Blink III\" [gray]", "\"\" []",
-                        "\"When a hostile mob targeting you comes within 5 blocks,\" [gold]",
-                        "\"you teleport up to 16 blocks to safety and turn invisible for 6s.\" [gold]",
-                        "\"Casting or attacking ends the invisibility.\" [gold]", "\"3 charges, each back 60s after use\" [gold]",
-                        "\"Mage class accessory\" [gray]", "\"\" []", "\"Rare Accessory\" [blue]"),
+        // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
+        // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
+        assertEquals(List.of("\"Blink III\" [gray]", "\"\" []", "\"Blink Passive\" [gold, yellow]",
+                        "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
+                        "\"you teleport up to 16 blocks to safety and turn invisible for 6s.\" [gray]",
+                        "\"Casting or attacking ends the invisibility.\" [gray]", "\"Cooldown: 60.0s | Charges: 3\" [dark_gray]",
+                        "\"\" []", "\"Rare Mage Tome\" [blue]"),
                 TomesGateArithmeticTest.styled(AccessoryLore.build(tome, TomesGateArithmeticTest.at(tome.enchants(), 3, 0, 0),
                         TomesGateArithmeticTest.r())));
         var blink = TomesGateArithmeticTest.r().find("blink").orElseThrow();

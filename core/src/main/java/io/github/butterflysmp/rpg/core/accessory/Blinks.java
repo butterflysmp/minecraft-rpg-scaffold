@@ -119,6 +119,23 @@ public final class Blinks {
                         : t.maxCharges() + " charges, each back " + RadiantPulse.seconds(t.rechargeTicks()) + "s after use");
     }
 
+    /**
+     * THE ITEM'S ABILITY BLOCK'S DESCRIPTION (the seat's T3, 2026-12-12): {@link #lines}' three sentences, word for word. Its
+     * fourth line, the charges, is the block's {@link #cadence} instead. The stats sheet keeps {@link #lines}.
+     */
+    public static List<String> description(Terms t) {
+        return List.copyOf(lines(t).subList(0, 3));
+    }
+
+    /**
+     * The block's cadence line (T3): {@code "Cooldown: 30.0s | Charges: 1"}, the recharge formatted as a weapon's cooldown is.
+     * Wording SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN.
+     */
+    public static String cadence(Terms t) {
+        return "Cooldown: " + io.github.butterflysmp.rpg.core.weapon.WeaponLoreLines.cooldownLabel(t.rechargeTicks())
+                + " | Charges: " + t.maxCharges();
+    }
+
     /** A modifier's own line, at the value its level gives. */
     public static String modifierLine(Term term, int value) {
         return switch (term) {

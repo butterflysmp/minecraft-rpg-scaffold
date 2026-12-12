@@ -85,14 +85,14 @@ class ManaNecklaceGateArithmeticTest {
     void theTooltips_MN1_MN4_MN6() {
         List<String> atI = plain(AccessoryLore.build(necklace(), GuaranteedEnchant.minted(necklace().enchants().get(0)),
                 enchants()));
-        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "Universal accessory", "", "A deep blue stone on a fine chain.",
-                "It holds what you spend.", "", "Common Accessory"), atI);
+        assertEquals(List.of("Mana Bank I", "", "Mana: +10", "", "A deep blue stone on a fine chain.",
+                "It holds what you spend.", "", "Common Universal Accessory"), atI);
         List<String> atIII = plain(AccessoryLore.build(necklace(), EnchantState.guaranteed("mana_bank", 3), enchants()));
-        assertEquals(List.of("Mana Bank III", "", "Mana: +30", "Universal accessory", "", "A deep blue stone on a fine chain.",
-                "It holds what you spend.", "", "Common Accessory"), atIII);
+        assertEquals(List.of("Mana Bank III", "", "Mana: +30", "", "A deep blue stone on a fine chain.",
+                "It holds what you spend.", "", "Common Universal Accessory"), atIII);
         // 2026-11-30, AFTER this gate was read (the seat's D4): the Keen Charm is a dev item and gains ONE last line, "Dev
         // item". MN6 as frozen (GATE-mana-necklace.md, read on f6aa7940) predicted the six lines above it, which are unchanged.
-        assertEquals(List.of("+5% Crit Chance", "Universal accessory", "", "It finds the gap for you.", "", "Uncommon Accessory",
+        assertEquals(List.of("+5% Crit Chance", "", "It finds the gap for you.", "", "Uncommon Universal Accessory",
                         "Dev item"),
                 plain(AccessoryLore.build(ManaNecklaceContentTestAccess.shippedAccessory("keen_charm"))),
                 "unchanged but for D4's last line");

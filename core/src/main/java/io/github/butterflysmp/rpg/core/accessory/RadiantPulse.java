@@ -184,6 +184,24 @@ public final class RadiantPulse {
                 + "s";
     }
 
+    /**
+     * THE ITEM'S ABILITY BLOCK'S DESCRIPTION (the seat's T2, 2026-12-12; BEN: "15. Healing Tome ability description doesn't
+     * match other abilities"): {@link #pulseLine} without its cadence, then {@link #selfLine} when Refund raises his heal, and
+     * the LAST line ends with a full stop. The cadence is {@link #cadence}. The stats sheet keeps {@link #pulseLine}.
+     */
+    public static java.util.List<String> description(double radius, Terms t) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        lines.add("Heals allies within " + blocks(radius) + " blocks for " + t.allyHeal());
+        selfLine(t).ifPresent(lines::add);
+        lines.set(lines.size() - 1, lines.getLast() + ".");
+        return java.util.List.copyOf(lines);
+    }
+
+    /** The block's cadence line (T2): {@code "Cooldown: 12.0s"}, formatted as a weapon's cooldown is. */
+    public static String cadence(Terms t) {
+        return "Cooldown: " + io.github.butterflysmp.rpg.core.weapon.WeaponLoreLines.cooldownLabel(t.intervalTicks());
+    }
+
     /** The second line, only when his heal is more than an ally's (Refund active). */
     public static Optional<String> selfLine(Terms t) {
         return t.selfHeal() == t.allyHeal() ? Optional.empty() : Optional.of("and heals you for " + t.selfHeal());

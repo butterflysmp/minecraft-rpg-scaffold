@@ -88,10 +88,11 @@ class TrueTooltipsGateArithmeticTest {
         ArmorDefinition chest = c.armor().stream().filter(a -> a.id().equals("iron_chestplate")).findFirst().orElseThrow();
         List<String> plate = TrueTooltipsConsistencyTest.plain(ArmorItems.statLore(chest,
                 TrueTooltipsConsistencyTest.activeAt("protection", 3), c.enchants(), OptionalInt.of(100)));
-        assertEquals(List.of("Gear Score: 100", "Defense: 25"), plate.subList(0, 2), plate.toString());
+        // O1 (2026-12-12): one blank between the HEAD (the score) and the STATS.
+        assertEquals(List.of("Gear Score: 100", "", "Defense: 25"), plate.subList(0, 3), plate.toString());
         List<String> helm = TrueTooltipsConsistencyTest.plain(ArmorItems.statLore(helmet,
                 TrueTooltipsConsistencyTest.activeAt("growth", 3), c.enchants(), OptionalInt.of(100)));
-        assertEquals(List.of("Gear Score: 100", "Defense: 10", "Health: +30"), helm.subList(0, 3), helm.toString());
+        assertEquals(List.of("Gear Score: 100", "", "Defense: 10", "Health: +30"), helm.subList(0, 4), helm.toString());
     }
 
     private static String line(TrueTooltipsConsistencyTest.Content c, String weapon, String enchant, int level, int score,

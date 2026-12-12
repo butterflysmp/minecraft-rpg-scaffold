@@ -97,13 +97,15 @@ class ToolLoreTest {
         List<Component> lore = ToolLore.build(
                 tool(Rarity.COMMON, ToolKind.AXE, List.of("one", "two")));
 
-        // blank, one, two, blank, footer
-        assertEquals(5, lore.size());
-        assertEquals("one", plain(lore.get(1)));
-        assertEquals("two", plain(lore.get(2)));
-        assertEquals("Common Axe", plain(lore.get(4)));
+        // one, two, blank, footer (O1, 2026-12-12: the tooltip no longer opens with a blank above the flavour; it read
+        // blank, one, two, blank, footer until then)
+        assertEquals(4, lore.size());
+        assertEquals("one", plain(lore.get(0)));
+        assertEquals("two", plain(lore.get(1)));
+        assertEquals("", plain(lore.get(2)));
+        assertEquals("Common Axe", plain(lore.get(3)));
 
-        assertEquals(TextDecoration.State.TRUE, lore.get(1).decoration(TextDecoration.ITALIC),
+        assertEquals(TextDecoration.State.TRUE, lore.get(0).decoration(TextDecoration.ITALIC),
                 "flavour is the only italic block in any tooltip");
         // Mutation: drop the blank between flavour and footer -> the size and index assertions
         // redden.

@@ -65,9 +65,9 @@ public final class GearLore {
      * defense is the defense colour, the reduction percent is its own. A score is not a stat of the
      * same kind as those; it is the multiplier over them, and it reads as a different sort of number.
      */
-    public static void appendScore(List<Component> lore, OptionalInt score) {
-        if (score.isEmpty()) return;
-        lore.add(plain(GearLoreLines.SCORE_LABEL, NamedTextColor.GRAY)
+    public static List<Component> scoreLines(OptionalInt score) {
+        if (score.isEmpty()) return List.of();
+        return List.of(plain(GearLoreLines.SCORE_LABEL, NamedTextColor.GRAY)
                 .append(plain(GearLoreLines.scoreValue(score.getAsInt()), NamedTextColor.AQUA)));
     }
 
@@ -136,21 +136,21 @@ public final class GearLore {
     }
 
     /**
-     * Append the authored flavour block, or nothing at all when there is none.
+     * The authored flavour lines, the tooltip's FLAIR block, or none at all when there is none.
      *
-     * <p>The separator is emitted INSIDE the empty check, which is the whole subtlety: a piece with
-     * no flavour must not grow a stray blank line, and all three builders had that conditional
-     * written out identically.
+     * <p>No blank line: the one assembler ({@link Tooltip}) places every blank (the seat's O2, 2026-12-12). Until then this
+     * was {@code appendFlavor}, which emitted the separator inside its empty check so that a piece with no flavour grew no
+     * stray blank; {@link Tooltip#lines} now leaves an empty block out, which is the same promise kept in one place.
      *
      * <p>Gray and italic -- the only italic block in any tooltip.
      */
-    public static void appendFlavor(List<Component> lore, GearDefinition gear) {
-        if (gear.flavor().isEmpty()) return;
-        lore.add(blank());
+    public static List<Component> flavorLines(GearDefinition gear) {
+        List<Component> lines = new java.util.ArrayList<>();
         for (String line : gear.flavor()) {
-            lore.add(Component.text(line, NamedTextColor.GRAY)
+            lines.add(Component.text(line, NamedTextColor.GRAY)
                     .decoration(TextDecoration.ITALIC, true));
         }
+        return lines;
     }
 
     /**
@@ -165,6 +165,10 @@ public final class GearLore {
      * <p>This must stay literally last. {@code EnchantLore.applied} PREPENDS the enchant block, so
      * anything appended after the footer pushes the tier badge into the middle of the tooltip where
      * it reads as a stray line -- which is the headline assertion in all three lore tests.
+     *
+     * <p><b>NO GEAR BUILDER CALLS THIS ANY MORE (the seat's O2, 2026-12-12)</b>: the five hand {@link Tooltip} the footer
+     * line ({@link #footerLine(GearDefinition)}) and the assembler places the blank above it. It stays for the tests
+     * that build a footer alone (the ammo tooltip's golden, the catalogue's dye test). ({@code EnchantLore.applied}, named above, is gone too: the enchant names now close the HEAD.)
      */
     public static void appendRarityFooter(List<Component> lore, Rarity rarity, String noun) {
         lore.add(blank());
@@ -191,7 +195,7 @@ public final class GearLore {
 
     /**
      * WHAT KIND OF GEAR THIS IS, the footer's noun: a weapon's class and "Weapon" ("Ranged Weapon"), an armor piece's slot
-     * ("Chestplate"), "Shield", a tool's kind ("Pickaxe"), "Accessory". An exhaustive switch over the sealed kinds: a sixth
+     * ("Chestplate"), "Shield", a tool's kind ("Pickaxe"), an accessory's class and type ("Mage Tome"). An exhaustive switch over the sealed kinds: a sixth
      * kind is a compile error here until it is given a noun.
      */
     public static String footerNoun(GearDefinition gear) {
@@ -202,7 +206,9 @@ public final class GearLore {
             case io.github.butterflysmp.rpg.core.weapon.ShieldDefinition shield -> "Shield";
             case io.github.butterflysmp.rpg.core.weapon.ToolDefinition tool ->
                     io.github.butterflysmp.rpg.core.weapon.ToolLoreLines.kindNoun(tool.kind());
-            case io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition accessory -> "Accessory";
+            // O3 (the seat, 2026-12-12; BEN: "Rarity & Class & Type"): "Mage Tome", "Universal Accessory". It was "Accessory".
+            case io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition accessory ->
+                    io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines.footerNoun(accessory);
         };
     }
 }

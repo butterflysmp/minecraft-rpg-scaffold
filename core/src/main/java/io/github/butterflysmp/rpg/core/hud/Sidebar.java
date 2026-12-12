@@ -24,7 +24,7 @@ import java.util.Optional;
  *   Level                             white, bold
  *   Lv: 13 1,234/2,770                "Lv: 13 " aqua, the numbers gray; at the cap "Lv: 50 " + "MAX" gold bold
  *   ■■■■■■■■■■                        floor(10 x into / needed) aqua, the rest dark gray; NONE at the cap
- *   Gear Score: 87                    label light purple, number white
+ *   Gear Score: 87                    label gray, number aqua (the item line's; C1, 2026-12-12)
  *   (blank)
  *   Resources                         white, bold
  *   XP: 6,152                         his VANILLA XP total; label white, number green. NO Coins line.
@@ -119,8 +119,11 @@ public final class Sidebar {
             if (filled < BAR_SQUARES) bar.add(new Span(SQUARE.repeat(BAR_SQUARES - filled), Colour.DARK_GRAY, false));
             out.add(new Line(bar));
         }
-        out.add(line(new Span("Gear Score: ", Colour.LIGHT_PURPLE, false),
-                new Span(String.valueOf(in.gearScore()), Colour.WHITE, false)));
+        // C1 (BEN, 2026-12-12: "When I said coloring I meant the coloring of the score board. not the item tool tip. I want them
+        // to match"): the item's Gear Score line's colours (GearLore.scoreLines), label GRAY and number AQUA. They were
+        // LIGHT_PURPLE and WHITE until then.
+        out.add(line(new Span("Gear Score: ", Colour.GRAY, false),
+                new Span(String.valueOf(in.gearScore()), Colour.AQUA, false)));
         out.add(blankLine());
         out.add(line(new Span("Resources", Colour.WHITE, true)));
         out.add(line(new Span("XP: ", Colour.WHITE, false),

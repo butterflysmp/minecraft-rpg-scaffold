@@ -37,8 +37,7 @@ class RecoveryChronosGateArithmeticTest {
     private static List<String> tooltip(String piece, EnchantState state, EnchantRegistry r) {
         ArmorDefinition a = new ArmorLoader(Logger.getLogger("t")).loadAll(new File("src/main/resources/content/armor"))
                 .find(piece).orElseThrow();
-        return TrueTooltipsConsistencyTest.plain(EnchantLore.applied(ArmorItems.statLore(a, state, r, OptionalInt.of(100)),
-                EnchantLore.lines(state, r)));
+        return TrueTooltipsConsistencyTest.plain(ArmorItems.tooltip(a, state, r, OptionalInt.of(100)));
     }
 
     private static String f3(double v) {
@@ -54,9 +53,9 @@ class RecoveryChronosGateArithmeticTest {
                 "iron_chestplate " + tooltip("iron_chestplate", TrueTooltipsConsistencyTest.activeAt("chronos", 3), r));
         out.forEach(l -> System.out.println("RCCH TOOLTIP " + l));
         assertEquals(List.of(
-                "iron_helmet [Recovery III, , Gear Score: 100, Defense: 10, Health Regen: +3/5s, , Set Bonus (4 pieces):,"
+                "iron_helmet [Gear Score: 100, Recovery III, , Defense: 10, Health Regen: +3/5s, , Set Bonus (4 pieces):,"
                         + " +100 Max Health, , Honest plate. It has no opinion about who wears it., , Common Helmet]",
-                "iron_chestplate [Chronos III, , Gear Score: 100, Defense: 16, Cooldown Reduction: 30%, , Set Bonus (4 pieces):,"
+                "iron_chestplate [Gear Score: 100, Chronos III, , Defense: 16, Cooldown Reduction: 30%, , Set Bonus (4 pieces):,"
                         + " +100 Max Health, , Honest plate. It has no opinion about who wears it., , Common Chestplate]"), out);
         assertEquals(" (+3 Health Regen/5s)", EnchantEffectLine.of(r.find("recovery").orElseThrow(), 3, GearClass.ARMOR));
         assertEquals(" (-30% Cooldowns)", EnchantEffectLine.of(r.find("chronos").orElseThrow(), 3, GearClass.ARMOR));

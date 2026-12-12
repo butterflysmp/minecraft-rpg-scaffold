@@ -93,14 +93,24 @@ public final class ShieldItems {
         return ShieldLore.build(shield, EnchantValues.totalFor(state, enchants, EnchantEffect.BLOCK_DR), score);
     }
 
+    /**
+     * THE SHIELD'S TOOLTIP, pure (the seat's O1 and O4, 2026-12-12): its blocks with the enchant names closing the HEAD,
+     * assembled by {@link Tooltip}. {@link #applyLore} writes exactly this.
+     */
+    public static List<Component> tooltip(ShieldDefinition shield, EnchantState state,
+                                          io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants,
+                                          java.util.OptionalInt score) {
+        return ShieldLore.blocks(shield, EnchantValues.totalFor(state, enchants, EnchantEffect.BLOCK_DR), score)
+                .withEnchants(EnchantLore.lines(state, enchants)).lines();
+    }
+
     private static void applyLore(ItemMeta meta, ShieldDefinition shield, AdapterContext adapters) {
         EnchantState state = EnchantItems.read(meta, adapters.keys());
         // The tooltip shows the EFFECTIVE block, composed from the same state the enchant block
         // below is rendered from -- so the "Block: 65%" line and the "Bulwark III" line beneath it
         // can never disagree, and neither can disagree with the rider, which composes through the
         // same Bulwark.effectiveDr.
-        List<Component> base = statLore(shield, state, adapters.enchants(), GearScoreItems.readMeta(meta, adapters.keys()));
-        meta.lore(EnchantLore.applied(base, EnchantLore.lines(state, adapters.enchants())));
+        meta.lore(tooltip(shield, state, adapters.enchants(), GearScoreItems.readMeta(meta, adapters.keys())));
         meta.setEnchantmentGlintOverride(!state.effective().isEmpty());
     }
 

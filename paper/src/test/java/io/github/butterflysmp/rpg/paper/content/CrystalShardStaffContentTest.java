@@ -147,7 +147,8 @@ class CrystalShardStaffContentTest {
                                 java.util.OptionalInt.empty(), java.util.OptionalInt.of(score)).stream()
                         .map(c -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                                 .serialize(c)).toList();
-        assertEquals(List.of("Kinetic", "Gear Score: 100", "", "Crystal Shard Right-Click",
+        // O1 (2026-12-12; BEN: "Name, GS, Element, ..."): the score line above the element; the element led until then.
+        assertEquals(List.of("Gear Score: 100", "Kinetic", "", "Crystal Shard Right-Click",
                 "Fires a homing crystal shard", "at the nearest enemy.", "Magic Damage: 16",
                 "Cooldown: 0.8s | Mana Cost: 4", "", "Common Magic Weapon"), lore.apply(100));
         assertEquals("Magic Damage: 24", lore.apply(150).get(6), "the literal scales with the score");

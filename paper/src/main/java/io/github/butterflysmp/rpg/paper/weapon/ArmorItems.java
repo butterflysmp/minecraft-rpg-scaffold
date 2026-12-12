@@ -165,8 +165,7 @@ public final class ArmorItems {
         // through the same Protection.effectiveDefense.
         // Protection composes INTO the Defense line; Growth adds a line of its own. One entry per
         // flat-stat enchant, so Slice 2b's Mana Bank is a second element here and nothing else.
-        List<Component> base = statLore(armor, state, adapters.enchants(), GearScoreItems.readMeta(meta, adapters.keys()));
-        meta.lore(EnchantLore.applied(base, EnchantLore.lines(state, adapters.enchants())));
+        meta.lore(tooltip(armor, state, adapters.enchants(), GearScoreItems.readMeta(meta, adapters.keys())));
         meta.setEnchantmentGlintOverride(!state.effective().isEmpty());
     }
 
@@ -185,6 +184,23 @@ public final class ArmorItems {
     public static List<Component> statLore(ArmorDefinition armor, EnchantState state,
                                            io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants,
                                            java.util.OptionalInt score) {
+        return statBlocks(armor, state, enchants, score).lines();
+    }
+
+    /**
+     * THE PIECE'S TOOLTIP, pure (the seat's O1 and O4, 2026-12-12): {@link #statBlocks} with the enchant names closing the
+     * HEAD, assembled by {@link Tooltip}. {@link #applyLore} writes exactly this.
+     */
+    public static List<Component> tooltip(ArmorDefinition armor, EnchantState state,
+                                          io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants,
+                                          java.util.OptionalInt score) {
+        return statBlocks(armor, state, enchants, score).withEnchants(EnchantLore.lines(state, enchants)).lines();
+    }
+
+    /** {@link #statLore}'s blocks, before the assembler. */
+    public static Tooltip statBlocks(ArmorDefinition armor, EnchantState state,
+                                     io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants,
+                                     java.util.OptionalInt score) {
         List<ArmorLore.StatBonus> bonuses = new ArrayList<>();
         addBonus(bonuses, state, enchants, EnchantEffect.MAX_HEALTH,
                 ArmorLoreLines.MAX_HEALTH_LABEL, StatsBarText.HEALTH_COLOR);
@@ -210,7 +226,7 @@ public final class ArmorItems {
         // Wording and colour SEAT PLACEHOLDERS 2026-11-28.
         addBonus(bonuses, state, enchants, EnchantEffect.MAX_SOULS,
                 ArmorLoreLines.MAX_SOULS_LABEL, StatsBarText.SOULS_COLOR);
-        return ArmorLore.build(armor, EnchantValues.totalFor(state, enchants, EnchantEffect.DEFENSE), bonuses, score);
+        return ArmorLore.blocks(armor, EnchantValues.totalFor(state, enchants, EnchantEffect.DEFENSE), bonuses, score);
     }
 
     private static void addBonus(List<ArmorLore.StatBonus> into, EnchantState state,

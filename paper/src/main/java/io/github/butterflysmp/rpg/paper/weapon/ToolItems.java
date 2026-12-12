@@ -96,10 +96,18 @@ public final class ToolItems {
         applyLore(meta, tool, adapters);
     }
 
+    /**
+     * THE TOOL'S TOOLTIP, pure (the seat's O1 and O4, 2026-12-12): its blocks with the enchant names as the HEAD, assembled
+     * by {@link Tooltip}. {@link #applyLore} writes exactly this.
+     */
+    public static List<Component> tooltip(ToolDefinition tool, EnchantState state,
+                                          io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
+        return ToolLore.blocks(tool).withEnchants(EnchantLore.lines(state, enchants)).lines();
+    }
+
     private static void applyLore(ItemMeta meta, ToolDefinition tool, AdapterContext adapters) {
         EnchantState state = EnchantItems.read(meta, adapters.keys());
-        List<Component> base = ToolLore.build(tool);
-        meta.lore(EnchantLore.applied(base, EnchantLore.lines(state, adapters.enchants())));
+        meta.lore(tooltip(tool, state, adapters.enchants()));
         meta.setEnchantmentGlintOverride(!state.effective().isEmpty());
     }
 
