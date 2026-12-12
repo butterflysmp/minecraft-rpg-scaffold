@@ -53,7 +53,7 @@ record RollPools(WeaponRegistry weapons, EnchantRegistry enchants, List<EnchantR
 
     /** The weapon's quantities as production asks them: the roll's own has, with the ride predicate bound above. */
     EnchantRoll.Has has(WeaponDefinition w) {
-        return EnchantRollItems.has(w, rides);
+        return ShippedDurability.has(w, rides);
     }
 
     private static List<String> ids(List<EnchantRoll.Rollable> pool) {

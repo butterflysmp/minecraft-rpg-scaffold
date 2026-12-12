@@ -172,7 +172,7 @@ class SoulBankTest {
         EnchantRegistry r = shipped();
         var roster = EnchantRollItems.roster(r.all());
         assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
-                EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
+                EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                         .map(EnchantRoll.Rollable::enchantId).toList());
         for (GearClass weapon : List.of(GearClass.MELEE, GearClass.MAGE, GearClass.RANGER, GearClass.SUMMONER, GearClass.SHIELD)) {
             assertFalse(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, weapon, roster).stream()

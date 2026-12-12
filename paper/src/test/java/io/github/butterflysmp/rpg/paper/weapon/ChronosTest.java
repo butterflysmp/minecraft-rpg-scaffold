@@ -104,7 +104,7 @@ class ChronosTest {
         int chests = 0;
         int others = 0;
         for (ArmorDefinition a : armor()) {
-            List<String> zero = EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(a), EnchantRoll.Has.NOTHING,
+            List<String> zero = EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(a), new EnchantRoll.Has(false, false, false, false, true),
                     GearClass.ARMOR, roster).stream().map(EnchantRoll.Rollable::enchantId).toList();
             if (a.slot() == ArmorSlot.CHEST) {
                 assertEquals(List.of("chronos"), zero, a.id());
@@ -114,7 +114,7 @@ class ChronosTest {
                 assertEquals(a.slot() == ArmorSlot.LEGS ? List.of("expanded_quiver") : List.of(), zero, a.id() + ": the control");
                 others++;
             }
-            assertFalse(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
+            assertFalse(EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                     .anyMatch(x -> x.enchantId().equals("chronos")), "never a normal");
         }
         assertEquals(8, chests, "eight tiers of chestplate (2026-12-03: + wither_rot)");
@@ -137,10 +137,10 @@ class ChronosTest {
         int helmet = 0;
         for (int i = 0; i < 500; i++) {
             EnchantState c = EnchantRoll.roll(EnchantRollItems.slotZeroKey(piece("iron_chestplate")), java.util.Optional.empty(),
-                    EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster, cascade, random::nextDouble);
+                    new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster, cascade, random::nextDouble);
             if (c.slots().getFirst().candidates().stream().anyMatch(x -> x.enchantId().equals("chronos"))) chest++;
             EnchantState h = EnchantRoll.roll(EnchantRollItems.slotZeroKey(piece("iron_helmet")), java.util.Optional.empty(),
-                    EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster, cascade, random::nextDouble);
+                    new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster, cascade, random::nextDouble);
             if (h.slots().getFirst().candidates().isEmpty()) helmet++;
         }
         assertEquals(500, chest);

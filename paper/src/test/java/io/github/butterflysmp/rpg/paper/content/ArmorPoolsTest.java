@@ -78,12 +78,12 @@ class ArmorPoolsTest {
             // 2026-12-07 (E1; Ben: Expanded Quiver moves to leggings): expanded_quiver on leggings.
             assertEquals(piece.slot() == ArmorSlot.CHEST ? List.of("chronos")
                             : piece.slot() == ArmorSlot.LEGS ? List.of("expanded_quiver") : List.of(),
-                    ids(EnchantRoll.weaponPoolFor(key, EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster)),
+                    ids(EnchantRoll.weaponPoolFor(key, new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster)),
                     piece.id() + ": slot 0, piece-specific: chronos on a chestplate, expanded_quiver on leggings, none elsewhere");
-            assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(piece.gearElement(), EnchantRoll.Has.NOTHING,
+            assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(piece.gearElement(), new EnchantRoll.Has(false, false, false, false, true),
                     GearClass.ARMOR, roster)), piece.id() + ": slot 1, element-specific: armor has no element (E2)");
             assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
-                    ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster)), piece.id());
+                    ids(EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster)), piece.id());
             checked++;
         }
         assertEquals(32, checked, "the control: every shipped piece was asked (2026-12-03: + wither_rot)");
@@ -103,11 +103,11 @@ class ArmorPoolsTest {
         assertEquals(1, r.all().size(), "it loads: " + warnings);
         var roster = EnchantRollItems.roster(r.all());
         for (ArmorSlot slot : ArmorSlot.values()) {
-            List<String> pool = ids(EnchantRoll.weaponPoolFor(EnchantRoll.armorSlotPool(slot), EnchantRoll.Has.NOTHING,
+            List<String> pool = ids(EnchantRoll.weaponPoolFor(EnchantRoll.armorSlotPool(slot), new EnchantRoll.Has(false, false, false, false, true),
                     GearClass.ARMOR, roster));
             assertEquals(slot == ArmorSlot.HEAD ? List.of("visor") : List.of(), pool, slot.name());
         }
-        assertEquals(List.of(), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster)),
+        assertEquals(List.of(), ids(EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster)),
                 "and never in a normal slot");
         // Mutation: drop the roster's armor_slot mapping (pass definition.weapon()) -> it rolls as NORMAL -> reddens.
     }

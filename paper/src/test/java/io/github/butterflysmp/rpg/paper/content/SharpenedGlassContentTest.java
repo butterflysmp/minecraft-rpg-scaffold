@@ -98,16 +98,16 @@ class SharpenedGlassContentTest {
         WeaponDefinition sword = w.find("iron_sword").orElseThrow();
         GearClass melee = GearClass.of(bottle.weaponClass());
         assertEquals(List.of("sharpened_glass"),
-                ids(EnchantRoll.weaponPoolFor(bottle.id(), EnchantRollItems.has(bottle), melee, roster)));
+                ids(EnchantRoll.weaponPoolFor(bottle.id(), ShippedDurability.has(bottle), melee, roster)));
         assertEquals(List.of("kinetic_tremors"),
-                ids(EnchantRoll.uniquePoolFor(bottle.gearElement(), EnchantRollItems.has(bottle), melee, roster)));
-        assertEquals(List.of("sharpness", "unbreaking"),
-                ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(bottle), melee, roster)));
+                ids(EnchantRoll.uniquePoolFor(bottle.gearElement(), ShippedDurability.has(bottle), melee, roster)));
+        assertEquals(List.of("sharpness"),   // 2026-12-11 (U1): - unbreaking, a glass bottle has no durability
+                ids(EnchantRoll.normalPoolFor(ShippedDurability.has(bottle), melee, roster)));
 
-        assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor(sword.id(), EnchantRollItems.has(sword), melee, roster)));
+        assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor(sword.id(), ShippedDurability.has(sword), melee, roster)));
         assertEquals(List.of("kinetic_tremors"),
-                ids(EnchantRoll.uniquePoolFor(sword.gearElement(), EnchantRollItems.has(sword), melee, roster)));
-        assertFalse(ids(EnchantRoll.normalPoolFor(EnchantRollItems.has(sword), melee, roster)).contains("sharpened_glass"));
+                ids(EnchantRoll.uniquePoolFor(sword.gearElement(), ShippedDurability.has(sword), melee, roster)));
+        assertFalse(ids(EnchantRoll.normalPoolFor(ShippedDurability.has(sword), melee, roster)).contains("sharpened_glass"));
     }
 
     /** G1 over many rolls: every fresh bottle offers it in slot 0, FIRST, locked; no sword ever does. */
@@ -121,7 +121,7 @@ class SharpenedGlassContentTest {
         for (String id : List.of("broken_bottle", "iron_sword")) {
             WeaponDefinition d = w.find(id).orElseThrow();
             for (int n = 0; n < 500; n++) {
-                EnchantState s = EnchantRoll.roll(d.id(), d.gearElement(), EnchantRollItems.has(d),
+                EnchantState s = EnchantRoll.roll(d.id(), d.gearElement(), ShippedDurability.has(d),
                         GearClass.of(d.weaponClass()), roster, cascade, random::nextDouble);
                 var slot0 = s.slots().get(0).candidates().stream().map(EnchantCandidate::enchantId).toList();
                 assertEquals(id.equals("broken_bottle") ? List.of("sharpened_glass") : List.of(), slot0, id + " roll " + n);

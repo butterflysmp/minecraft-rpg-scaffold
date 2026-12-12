@@ -28,18 +28,28 @@ class EnchantQuantityGateTest {
      * shipped ranger weapon has both quantities. The Crossbow joins it in the content PR (2026-11-22): no reload and no
      * quiver, so it loses both, and its pool is power and unbreaking. The Bow has both and is unchanged.
      */
-    private static final Map<String, String> CHANGED = Map.of(
+    private static final Map<String, String> CHANGED = Map.ofEntries(   // Map.of until 2026-12-11: nineteen entries pass its ten
             // 2026-11-29 (the seat's R6): the Revenant Repeater, no quiver and no reload, loses the same two.
             // 2026-12-05 (the Ranger rework, PR F): the Crossbow LEAVES this map: it has a magazine and a reload now.
-            "revenant_repeater", "deft_hands,extended_mag",   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same
-            "slingshot", "deft_hands,extended_mag",
+            Map.entry("revenant_repeater", "deft_hands,extended_mag"),   // 2026-12-06 (S1): the Slingshot has no store, so it loses the same
+            Map.entry("slingshot", "deft_hands,extended_mag,unbreaking"),   // 2026-12-11 (U1): + unbreaking, a stick has no durability
             // 2026-12-07 (M1): extended_mag is class ranger, requires: quiver, so every ranger weapon with no magazine ON ITS
             // ITEM loses it: the four bows (their arrows are the player's) and the two above.
-            "bow", "extended_mag", "dragons_plume", "extended_mag", "short_bow", "extended_mag",
-            "withered_shortbow", "extended_mag",
+            Map.entry("bow", "extended_mag"), Map.entry("dragons_plume", "extended_mag"), Map.entry("short_bow", "extended_mag"),
+            Map.entry("withered_shortbow", "extended_mag"),
             // 2026-12-08 (Soul Bond, S2): soul_bond is class summoner, requires: ride, so the two summoner weapons whose summon
             // cannot be ridden lose it; the Bone Whistle's wolf can be ridden, and keeps it.
-            "blaze_lantern", "soul_bond", "mini_golem_seeds", "soul_bond");
+            // 2026-12-11 (U1): + unbreaking on both, a lantern and pumpkin seeds have no durability.
+            Map.entry("blaze_lantern", "soul_bond,unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
+            // 2026-12-11 (U1; Ben: "Unbreaking shouldn't be available on magic weapons as they don't have durability"):
+            // unbreaking requires: durability, so every weapon on a material with no durability loses it. Every mage weapon,
+            // and the bone, the bottle and the whistle (UnbreakingDurabilityContentTest holds the whole table).
+            Map.entry("blast_fungus", "unbreaking"), Map.entry("blaze_kings_staff", "unbreaking"),
+            Map.entry("bone_club", "unbreaking"), Map.entry("bone_whistle", "unbreaking"),
+            Map.entry("broken_bottle", "unbreaking"), Map.entry("crystal_shard_staff", "unbreaking"),
+            Map.entry("cursed_emerald", "unbreaking"), Map.entry("flint_staff", "unbreaking"),
+            Map.entry("knell_beam", "unbreaking"), Map.entry("lapis_staff", "unbreaking"),
+            Map.entry("living_lantern", "unbreaking"));
             // 2026-12-07 (the seat's E1): expanded_quiver is class armor, so no weapon's class-alone pool holds it either,
             // and the before/after of this row cannot see it. The four bows (Q2) and these two lost it, and it left the map
             // entirely: ExpandedQuiverContentInvariantTest.noWeaponRollsExpandedQuiver pins that no weapon rolls it.
@@ -75,7 +85,8 @@ class EnchantQuantityGateTest {
         });
         // 2026-12-07 (E1): expanded_quiver declares none on leggings; requires: quiver has no shipped user until Extended Mag.
         assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "extended_mag", EnchantRoll.Requires.QUIVER,
-                "soul_bond", EnchantRoll.Requires.RIDE), declared);   // + M1; 2026-12-08 (S2): + soul_bond, requires: ride
+                "soul_bond", EnchantRoll.Requires.RIDE,   // + M1; 2026-12-08 (S2): + soul_bond, requires: ride
+                "unbreaking", EnchantRoll.Requires.DURABILITY), declared);   // 2026-12-11 (U1): + unbreaking, requires: durability
     }
 
     /**
@@ -91,10 +102,16 @@ class EnchantQuantityGateTest {
         assertTrue(roll.roster().stream().anyMatch(r -> r.enchantId().equals("expanded_quiver")
                 && r.gearClass() == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR
                 && r.requires() == EnchantRoll.Requires.NONE && "armor_slot:legs".equals(r.weapon())), roll.roster().toString());
-        assertEquals(new EnchantRoll.Has(true, true, true, false),
-                io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("boltor").orElseThrow()));
-        assertEquals(new EnchantRoll.Has(false, false, true, false),   // ruling K: a sword has a wielder's hit
-                io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.has(roll.weapons().find("wooden_sword").orElseThrow()));
+        // 2026-12-11 (U1): + durability, the fifth quantity; a crossbow (465) and a wooden sword (59) both have it.
+        assertEquals(new EnchantRoll.Has(true, true, true, false, true),
+                ShippedDurability.has(roll.weapons().find("boltor").orElseThrow()));
+        assertEquals(new EnchantRoll.Has(false, false, true, false, true),   // ruling K: a sword has a wielder's hit
+                ShippedDurability.has(roll.weapons().find("wooden_sword").orElseThrow()));
+        // U1: the roster carries unbreaking's new requirement, and nothing else gained one.
+        assertTrue(roll.roster().contains(new EnchantRoll.Rollable("unbreaking", null, EnchantRoll.Requires.DURABILITY)),
+                roll.roster().toString());
+        assertEquals(1, roll.roster().stream().filter(r -> r.requires() == EnchantRoll.Requires.DURABILITY).count(),
+                "unbreaking alone requires durability");
     }
 
     /**
@@ -106,34 +123,46 @@ class EnchantQuantityGateTest {
         String items = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/weapon/EnchantRollItems.java"),
                 StandardCharsets.UTF_8).replace("\r", "");
         // 2026-11-23: poolFor became normalPoolFor (slots 1-3), and uniquePoolFor (slot 0) joined it on the same command.
-        int at = items.indexOf("public static List<String> normalPoolFor(GearDefinition definition, AdapterContext adapters) {");
+        int at = items.indexOf("public static List<String> normalPoolFor(GearDefinition definition, boolean durable, AdapterContext adapters) {");
         assertTrue(at > 0, "normalPoolFor is not found");
         String body = items.substring(at, items.indexOf("\n    }\n", at));
-        assertTrue(body.contains("EnchantRoll.normalPoolFor(has(definition, adapters.rideable()::rides), gearClass, roster(adapters))"), body);
-        int u = items.indexOf("public static List<String> uniquePoolFor(GearDefinition definition, AdapterContext adapters) {");
+        assertTrue(body.contains("EnchantRoll.normalPoolFor(has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters))"), body);
+        int u = items.indexOf("public static List<String> uniquePoolFor(GearDefinition definition, boolean durable, AdapterContext adapters) {");
         assertTrue(u > 0, "uniquePoolFor is not found");
         String ubody = items.substring(u, items.indexOf("\n    }\n", u));
-        assertTrue(ubody.contains("EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters))"),
+        assertTrue(ubody.contains("EnchantRoll.uniquePoolFor(definition.gearElement(), has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters))"),
                 ubody);
         String cmd = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/command/RpgCommand.java"),
                 StandardCharsets.UTF_8).replace("\r", "");
-        assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.normalPoolFor(gear.gear(), adapters)"));
-        assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.uniquePoolFor(gear.gear(), adapters)"));
-        assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.weaponPoolFor(gear.gear(), adapters)"));
+        assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.normalPoolFor(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters)"));
+        assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.uniquePoolFor(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters)"));
+        assertTrue(cmd.contains("io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.weaponPoolFor(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters)"));
         assertTrue(cmd.contains(".then(Commands.literal(\"pool\")"));
         // And rollOnAcquire rolls with the SAME id and element accessors and the registry's cascade.
-        assertTrue(items.contains("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),\n"
+        assertTrue(items.contains("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides, durable(item)), gearClass, roster(adapters),\n"
                 + "                adapters.enchants().candidates(),"), "rollOnAcquire's roll call");
     }
 
     @Test
     void anUnknownRequirementIsRefusedByName() {
         var thrown = assertThrows(IllegalArgumentException.class, () -> EnchantLoader.requires("reloads", "x"));
-        assertTrue(thrown.getMessage().contains("reload, quiver, wielder_hit or ride"), thrown.getMessage());
+        assertTrue(thrown.getMessage().contains("reload, quiver, wielder_hit, ride or durability"), thrown.getMessage());
         assertEquals(EnchantRoll.Requires.NONE, EnchantLoader.requires(null, "x"));
         assertEquals(EnchantRoll.Requires.RELOAD, EnchantLoader.requires("Reload", "x"));
         assertEquals(EnchantRoll.Requires.QUIVER, EnchantLoader.requires("quiver", "x"));
         assertEquals(EnchantRoll.Requires.RIDE, EnchantLoader.requires("Ride", "x"));   // S2, Soul Bond, 2026-12-08
+    }
+
+    /** U1 (2026-12-11): the loader accepts {@code durability}, spelled as its other values are, and refuses a misspelling. */
+    @Test
+    void theDurabilityRequirementLoads_andAMisspellingIsRefusedByName() {
+        assertEquals(EnchantRoll.Requires.DURABILITY, EnchantLoader.requires("durability", "unbreaking"));
+        assertEquals(EnchantRoll.Requires.DURABILITY, EnchantLoader.requires("Durability", "unbreaking"));
+        for (String misspelt : new String[] {"durable", "durabilty", "max_durability", "durability_above_zero"}) {
+            var thrown = assertThrows(IllegalArgumentException.class, () -> EnchantLoader.requires(misspelt, "unbreaking"));
+            assertEquals("enchant 'unbreaking' declares requires: '" + misspelt
+                    + "'; it must be reload, quiver, wielder_hit, ride or durability, or absent", thrown.getMessage());
+        }
     }
 
     /**
@@ -148,7 +177,7 @@ class EnchantQuantityGateTest {
         assertTrue(at > 0, "rollOnAcquire is not found");
         String body = src.substring(at, src.indexOf("\n    }\n", at));
         int guard = body.indexOf("if (EnchantItems.isRolled(item, adapters.keys())) return;");
-        int roll = body.indexOf("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides), gearClass, roster(adapters),");   // the slot-0 key (E1, 2026-11-25; the id before), then the element, since 2026-11-23
+        int roll = body.indexOf("EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides, durable(item)), gearClass, roster(adapters),");   // the slot-0 key (E1, 2026-11-25; the id before), then the element, since 2026-11-23
         assertTrue(guard > 0 && roll > guard, "the already-rolled guard must come first: " + guard + " / " + roll);
         assertFalse(src.contains("Has.EVERY, gearClass"), "production never builds a class-only pool");
     }

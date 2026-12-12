@@ -14,6 +14,7 @@ import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.paper.content.ElementLoader;
 import io.github.butterflysmp.rpg.paper.content.ElementRegistry;
 import io.github.butterflysmp.rpg.paper.content.EnchantLoader;
+import io.github.butterflysmp.rpg.paper.content.ShippedDurability;
 import io.github.butterflysmp.rpg.paper.content.WeaponLoader;
 import org.junit.jupiter.api.Test;
 
@@ -156,7 +157,7 @@ class RevenantRepeaterContentTest {
                 .loadAll(CONTENT.resolve("enchants").toFile());
         var roster = EnchantRollItems.roster(enchants.all());
         GearClass gc = GearItems.gearClassOf(w);
-        EnchantRoll.Has has = EnchantRollItems.has(w);
+        EnchantRoll.Has has = ShippedDurability.has(w);
         return List.of("Pool: " + String.join(", ", ids(EnchantRoll.normalPoolFor(has, gc, roster))),
                 "Unique pool: " + String.join(", ", ids(EnchantRoll.uniquePoolFor(w.gearElement(), has, gc, roster))),
                 "Weapon pool: " + String.join(", ", ids(EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(w), has, gc, roster))));
@@ -172,7 +173,7 @@ class RevenantRepeaterContentTest {
         List<String> mine = pools(all.find("revenant_repeater").orElseThrow(), all);
         List<String> boltor = pools(all.find("boltor").orElseThrow(), all);
         System.out.println("RR1 POOLS " + mine + " BOLTOR " + boltor);
-        assertEquals(new EnchantRoll.Has(false, false, true, false), EnchantRollItems.has(all.find("revenant_repeater").orElseThrow()));
+        assertEquals(new EnchantRoll.Has(false, false, true, false, true), ShippedDurability.has(all.find("revenant_repeater").orElseThrow()));
         assertFalse(mine.getFirst().contains("expanded_quiver") || mine.getFirst().contains("deft_hands"), mine.getFirst());
         // 2026-12-07 (the seat's E1): Expanded Quiver rolls on leggings, on no weapon, so Deft Hands is the control alone.
         assertTrue(boltor.getFirst().contains("deft_hands") && !boltor.getFirst().contains("expanded_quiver"),

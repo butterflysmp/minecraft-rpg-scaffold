@@ -98,7 +98,7 @@ class ExtendedMagContentTest {
         for (WeaponDefinition w : weapons().all()) {
             boolean in = false;
             for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
-                in |= EnchantRoll.poolForSlot(slot, w.id(), w.gearElement(), EnchantRollItems.has(w),
+                in |= EnchantRoll.poolForSlot(slot, w.id(), w.gearElement(), ShippedDurability.has(w),
                         GearClass.of(w.weaponClass()), roster).stream().anyMatch(r -> r.enchantId().equals("extended_mag"));
             }
             if (in) rolls.add(w.id());

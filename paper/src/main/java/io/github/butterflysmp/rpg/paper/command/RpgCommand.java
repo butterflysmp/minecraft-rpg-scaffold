@@ -2101,22 +2101,22 @@ public final class RpgCommand {
             // gear's element (empty prints nothing after the colon).
             if (op == EnchantOp.POOL) {
                 player.sendMessage(Component.text("Pool: " + String.join(", ",
-                        io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.normalPoolFor(gear.gear(), adapters)),
+                        io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.normalPoolFor(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters)),
                         NamedTextColor.GRAY));
                 player.sendMessage(Component.text("Unique pool: " + String.join(", ",
-                        io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.uniquePoolFor(gear.gear(), adapters)),
+                        io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.uniquePoolFor(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters)),
                         NamedTextColor.GRAY));
                 // The columns re-cut (W2, 2026-11-23): slot 0's pool, the enchants naming this gear's id. "Pool:" is now
                 // slots 2-3's and "Unique pool:" slot 1's; their wording is unchanged so no older row's line moved.
                 player.sendMessage(Component.text("Weapon pool: " + String.join(", ",
-                        io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.weaponPoolFor(gear.gear(), adapters)),
+                        io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.weaponPoolFor(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters)),
                         NamedTextColor.GRAY));
                 return;
             }
 
             // THE DEV TALLY (2026-11-23, the seat's amendment): `level` carries the roll count. Writes nothing.
             if (op == EnchantOp.ROLLSTATS) {
-                for (String line : io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.rollStats(gear.gear(), adapters, level)) {
+                for (String line : io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.rollStats(gear.gear(), io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.durable(held), adapters, level)) {
                     player.sendMessage(Component.text(line, NamedTextColor.GRAY));
                 }
                 return;

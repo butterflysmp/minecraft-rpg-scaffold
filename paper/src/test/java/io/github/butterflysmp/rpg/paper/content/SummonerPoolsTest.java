@@ -65,12 +65,12 @@ class SummonerPoolsTest {
                 GearClass.SUMMONER, roster));
         List<String> weapon = ids(EnchantRoll.weaponPoolFor("bone_whistle", EnchantRoll.Has.NOTHING, GearClass.SUMMONER,
                 roster));
-        assertEquals(List.of("empower", "thick_skin", "unbreaking"), normal, "slots 2 and 3: the universal enchants and, since 2026-12-08 (C3), the two summoner enchants");
+        assertEquals(List.of("empower", "thick_skin"), normal, "slots 2 and 3: the summoner enchants; 2026-12-11 (U1): - unbreaking, which NOTHING (no durability: a bone, as the whistle) no longer meets; since 2026-12-08 (C3) the two summoner enchants");
         assertEquals(List.of(), unique, "slot 1: Kinetic Tremors is barred, no wielder's hit (ruling K)");
         // The control: the same roster gives a kinetic SUMMONER weapon WITH a wielder's hit Kinetic Tremors, so the empty
         // slot above is the requires gate, not an empty roster or the class.
         assertEquals(List.of("kinetic_tremors"), ids(EnchantRoll.uniquePoolFor(Optional.of("kinetic"),
-                new EnchantRoll.Has(false, false, true, false), GearClass.SUMMONER, roster)));
+                new EnchantRoll.Has(false, false, true, false, false), GearClass.SUMMONER, roster)));
         assertEquals(List.of(), weapon, "slot 0: no enchant names a summoner weapon");
         // The control: the same roster gives a mage weapon its class enchant, so the summoner's short pool is the class
         // filter and not an empty roster.
@@ -85,7 +85,7 @@ class SummonerPoolsTest {
     @Test
     void theBlazeLanternsPools_holdNoFireEnchant() {
         var roster = roster();
-        assertEquals(List.of("empower", "thick_skin", "unbreaking"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster)));
+        assertEquals(List.of("empower", "thick_skin"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster)));   // 2026-12-11 (U1): - unbreaking, a lantern has no durability (NOTHING, as the lantern)
         assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(Optional.of("fire"), EnchantRoll.Has.NOTHING,
                 GearClass.SUMMONER, roster)), "slot 1: no fire enchant rolls on a summoner weapon");
         assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor("blaze_lantern", EnchantRoll.Has.NOTHING, GearClass.SUMMONER,

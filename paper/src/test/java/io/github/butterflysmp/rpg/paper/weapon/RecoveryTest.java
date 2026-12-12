@@ -186,9 +186,9 @@ class RecoveryTest {
         int checked = 0;
         for (ArmorDefinition a : armor.all()) {
             assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
-                    EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.ARMOR, roster).stream()
+                    EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
-            assertEquals(List.of(), EnchantRoll.uniquePoolFor(a.gearElement(), EnchantRoll.Has.NOTHING, GearClass.ARMOR,
+            assertEquals(List.of(), EnchantRoll.uniquePoolFor(a.gearElement(), new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR,
                     roster), a.id() + ": slot 1");
             checked++;
         }

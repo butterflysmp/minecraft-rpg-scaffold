@@ -704,7 +704,9 @@ public final class EnchantLoader {
 
     /**
      * THE QUANTITY THE ENCHANT NEEDS THE HELD WEAPON TO HAVE (the seat's ruling H, 2026-11-22): absent is none;
-     * {@code reload} (reload_ticks above 0) or {@code quiver} (quiver_size above 0). A MECHANICAL GATE, so an unknown value
+     * {@code reload} (reload_ticks above 0) or {@code quiver} (quiver_size above 0); since then {@code wielder_hit} (K),
+     * {@code ride} (S2) and {@code durability} (U1, 2026-12-11: the item's material has a maximum durability above 0,
+     * on ANY kind of gear). A MECHANICAL GATE, so an unknown value
      * is REFUSED by name, never defaulted: a misspelt requirement that fell back to none would roll the enchant onto the
      * weapons it was written to keep it off.
      */
@@ -715,8 +717,9 @@ public final class EnchantLoader {
             case "quiver" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.QUIVER;
             case "wielder_hit" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.WIELDER_HIT;
             case "ride" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.RIDE;   // S2, Soul Bond, 2026-12-08
+            case "durability" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.DURABILITY;   // U1, Unbreaking, 2026-12-11
             default -> throw new IllegalArgumentException("enchant '" + id + "' declares requires: '" + raw
-                    + "'; it must be reload, quiver, wielder_hit or ride, or absent");
+                    + "'; it must be reload, quiver, wielder_hit, ride or durability, or absent");
         };
     }
 

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * S2 (Soul Bond, 2026-12-08): THE RIDE QUANTITY ON SHIPPED CONTENT, built as {@code RpgPlugin} binds
  * {@code RideableWeapons.Late}: over the shipped weapons and summons, by production's own {@link RideableWeapons#rides}. The
- * pool tests pass it to {@code EnchantRollItems.has(gear, rides)}, so they see the pool the roll sees.
+ * pool tests pass it to {@code ShippedDurability.has(gear, rides)}, so they see the pool the roll sees.
  */
 public final class ShippedRides {
 
