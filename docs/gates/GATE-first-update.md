@@ -402,3 +402,182 @@ is the reading:** "gone" reads as #530 predicts; anything else, or `NOT STATED`,
 ## THE BOOT'S READINGS
 
 *(Empty. The gate is NOT RUN.)*
+
+**Booted 2026-12-12 on `aa370c79` (tree `c4c3cad0`), by the seat's BOOT APPROVAL of 2026-12-12 and its RULING RN1. The
+line above, "(Empty. The gate is NOT RUN.)", is kept as it was written: nothing above this note was edited.**
+
+### STEP 0, READ BEFORE THE BOOT
+
+- **Z1, the chestplate is in his main hand when `rpg gearscore set 200` runs.** READ: `hold: empty`
+  (`SelfTestDrivers.java:1045`, `:1054`) selects the LOWEST empty hotbar slot, k, so every hotbar slot before k is full.
+  `rpg give` mints, stamps, then calls `player.getInventory().addItem(item)` (`RpgCommand.java:1895`, after the full-inventory
+  refusal at `:1868`). Paper 26.3's `CraftInventory.addItem` (javap, `run/versions/26.3/paper-26.3.jar`) calls
+  `firstPartial`, then `firstEmpty`, which walks `getStorageContents()` from index 0 and returns the first null;
+  `CraftInventoryPlayer` overrides neither. A minted chestplate stacks to 1, so there is no partial stack, and the first
+  empty slot is k: the held one. **Read at the boot:** `HELDID slot=0 item=iron_chestplate offhand=empty` before `Set Gear
+  Score: 200`.
+- **Z2, the second sword.** READ: the same give lands it in the held hotbar slot (the sword in slot 9 is a full stack of
+  1). `hold: iron_sword` searches the hotbar 0 to 8 first (`SelfTestDrivers.java:1054`) and reaches slots 9 to 35 only
+  when the hotbar has none (`:1055` to `:1080`), so it selects the new sword and moves nothing out of slot 9. **Read at the
+  boot:** `DRIVE hold … 0->0 item=iron_sword`, no `STAGE moved` line, then `INVENTORY iron_sword slots=[0x1, 9x1]`.
+
+### STEP 1 AND THE CHECKLIST (C1 TO C13)
+
+- **C1:** the seat's BOOT APPROVAL (2026-12-12). Ben's "ready", typed after CC asked for it at the end of the checklist
+  message (an earlier "ready" came before the ask and was not used).
+- **C2:** `git ls-remote --heads origin`, before the ask and again before "BOOTING NOW": all eleven heads equal the
+  approval's (`master 008c1b26`, #529 `5ed6c070` … #537 `94b70918`, `gate/first-update aa370c79`). CI on each head by its
+  commit, push and pull_request both `success`; on `aa370c79`: push #48963991167, pull_request #48963995643. `git status
+  --porcelain` printed nothing; `git rev-parse HEAD` `aa370c79908a0b2398ffb592215c72113b833720`.
+- **C3:** `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+  flagged; the sweep is not blind`; `swept 2612 files … 124 LF, 2488 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is
+  mixed.`
+- **C4:** `java.exe` 0; `tail` 0.
+- **C5, A4's BASELINE:** `run/logs/latest.log` copied, 33436 bytes both; first line `[20:47:08]`; `[20:47:14] … [Rpg] Build:
+  4655422b` **as predicted**. `WARN]|Refusing|Skipping|SEVERE`: **0**. Control: `INFO]` 254.
+- **C6:** backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-12-pre-first-update` (absent before): `world` 196
+  files / 196 copied; `Rpg` 262 / 262. His profile: 390 bytes, SHA-256
+  `fe0e7f79b58b5f6e274effe2a28c21cb3f5f2afac1ec3215d2ab31fc2116b816`, `lastSeenEpochMillis` 1797040322155 (2026-12-11
+  20:52:02.155), modified 2026-12-11 20:52:02, **`lifetimeXp` 712580 as predicted** (so LV1's level stays 50). His `.dat`
+  `run/world/players/data/b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5.dat`: 5402 bytes, modified 2026-12-11 20:52:02.
+- **C7, before** (NbtIo on copies, run from the scratchpad; the log stayed 33436 bytes): `difficulty_settings={difficulty:
+  "normal",hardcore:0b,locked:0b}`; overworld clock `total_ticks:25000L`; weather `raining:0b thundering:0b`
+  (`clear_weather_time:0`).
+- **C8:** `run/plugins/Rpg/config.yml` line 12: `  dev-pack-on-join: true`. `run/rpgfight`: absent.
+- **C9:** "BOOTING NOW" sent in its own message with "Ben: do NOT log in until I tell you R0 passed.", in a turn with no
+  boot command; the boot was sent in the next turn, after Ben's "ok".
+- **C10:** `tail -n +1 -f <feed> | ./scripts/dev-server.sh --refresh-content`. Start mark (the feed file) 06:09:18.007;
+  deployed jar (`run/plugins/rpg-0.1.0-SNAPSHOT.jar`, listed by `ls`) 06:11:32.862, NEWER than the mark; `latest.log`'s
+  first line `[06:11:34] [ServerMain/INFO]: [bootstrap] Running Java 26 …`, after the jar. `Done (8.526s)!` at 06:11:41 in
+  that log.
+- **C11:** PART A read with 0 players online. R0e read DIFFERENT (below): CC stopped, told Ben not to log in, and the seat
+  ruled RN1. **"R0 PASSED" sent in its own message at 06:29:43**, the log then holding 0 `joined the game` lines (101
+  lines, its last `[06:11:54] … PARSECHECK END`). **His first `joined the game`: 06:30:31**, after it.
+- **C12:** he typed `/rpg selftest first-update` once (`SELFTEST RUN START first-update rows=6 selftest=aa370c79` at
+  06:31:01), answered the ask, then `/stop` (`Stopping server` 06:31:34).
+- **C13:** clean stop: `Stopping server`, `[Rpg] Disabling Rpg v0.1.0-SNAPSHOT`, `Saving players`, `Saving worlds`, the
+  Moonrise pools' termination lines; `java.exe` 0. CC's own log watcher (a `tail -F` under a Monitor) was stopped and
+  named first; **the count then read 2, not 1**: the watcher's `tail` had not yet exited, so the count could not separate
+  it from the feeder. Both were then killed: **`tail` 0**. Whole log: 65425 bytes, **0** `WARN]|Refusing|Skipping|SEVERE`,
+  **0** exceptions, 1 `joined the game`.
+  **After, against the backup:** his profile 390 bytes, SHA-256
+  `19021c245f0af1796abe740103ab99b601641c30f098c6622cf8a67f01e0be20`; **the one field that moved is
+  `lastSeenEpochMillis`**, 1797040322155 → 1797075094670 (2026-12-12 06:31:34.670, the time of his `/stop`). His `.dat`
+  5402 → 4856 bytes, modified 06:31:34.698 (rewritten on leave; not decoded). `Rpg` 262 → 307 files: 21 new in
+  `content/abilities` and 24 in `content/builds` (#531's 21 placeholders and 24 cells), 9 content files changed (the
+  stack's `--refresh-content`), 0 removed, and under `players` only his profile. `world` 196 files. **The world after**
+  (NbtIo on copies): `difficulty:"normal"`; overworld `total_ticks:25000L`, unchanged; `raining:0b thundering:0b`, with
+  the weather timers moved (`clear_weather_time:50391 rain_time:1 thunder_time:1`: the run's `weather clear` and its
+  restore). The run's own line: `SELFTEST RUN RESTORED xp=712580 cell=mage/fire gamemode=SURVIVAL … time=1000
+  weather=clear … difficulty=NORMAL health=350.000 …`; `SELFTEST RUN HEALTH saved=350.000 customHP=350.000/350.000
+  wrote=none`.
+
+### PART A — R0, NOBODY ONLINE
+
+- **R0a: SAME.** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API
+  version 26.3.build.273-stable)`.
+- **R0b: SAME.** `[packetevents] Loading server plugin packetevents v2.14.0`.
+- **R0c: SAME.** `[06:11:40] … [Rpg] Build: aa370c79`; tree `c4c3cad0aac0a09386207ecb2ca113ae45331bf6`; not `-dirty`.
+- **R0d: SAME, both pairs.** `PunchHits.class`: jar `0aabecf83a5eb13354f35d7ac06767993337a03d01d24b14b511a238f1f21af9` =
+  `paper/target/classes` the same. `selftest/GATE-first-update.yml`: jar
+  `cf4f846d2375f9337531b52b1568ed0bc1788a28dde5a19c4782cde482451043` = the checked-out file = the `aa370c79` blob.
+- **R0e = A2, the main Loaded line: SAME.** `Loaded 34 abilities, 67 visuals, 5 statuses, 7 elements, 43 enchants, 28
+  pools, 8 fragments, 7 aspects, 32 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10
+  recipes, 1 ores, 4 vein sizes`, equal to the test's dev-on line.
+- **R0e, the other seven lines: six SAME, one DIFFERENT.** The summons, the ammo, the enchant candidates, the fight, the
+  world damage and the smithing lines equal `LiveLoadedLinesTest.LIVE_LINES`. **The loot line is DIFFERENT:**
+  - read: `Loaded loot 'cascade': default exotic 1.00% (truly 1.000%), legendary 3.00% (truly 2.970%), epic 8.00% (truly
+    7.682%), rare 12.00% (truly 10.602%), uncommon 20.00% (truly 15.549%), common 40.00% (truly 24.879%), nothing truly
+    37.318%; 1 sources [dev_example_not_a_drop]`
+  - predicted (the test's): `…, nothing truly 37.318%; 0 sources []`
+
+  > **NOTE RN1 (the seat, 2026-12-12).** A WRONG PREDICTION WHERE THE GAME WAS RIGHT (gate-rows, the failed-clause
+  > rule's third way), CLOSED BY THIS NOTE. Its sources, READ by the seat on `aa370c79`: `content/loot/cascade.yml` 52
+  > to 58, a `dev_sources:` block holding `dev_example_not_a_drop`; `paper/content/LootLoader.java` 42 and 118,
+  > `dev_sources:` loads on a dev server only; `docs/gates/GATE-mage-guaranteed.md` 214, an earlier dev boot's line, `1
+  > sources [dev_example_not_a_drop]`; `git diff --stat origin/master origin/gate/first-update --
+  > paper/src/main/resources/content/loot` prints nothing. And CC's: the `4655422b` baseline boot (C5) prints the same
+  > line. The prediction took `LiveLoadedLinesTest`'s dev-off line for a dev boot; the main Loaded line was rightly
+  > taken from its dev-on output, this one was not.
+
+  **Reported, not bound:** `Custom recipes:`, `Mint-on-craft:`, `Convert-on-arrival:`, `Catalogue:`.
+- **A3: SAME.** One `[06:11:41] … [Rpg] Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in
+  hand`; **0** `Refusing the punch`.
+- **R0f: SAME.** `[Rpg] Selftest: dev server, 832 scenarios across 96 gates [melee-cell, level, …`.
+- **R0g: SAME.** `[Rpg] PACK file=pack/rpg-pack.zip sha1=a4d838ebdb29f0891f7148d9a87bac192154e96c bytes=19822`; `[Rpg]
+  PACK server=none required=false hash=absent`; **0** PACK warnings.
+- **R0h: SAME.** **0** `CONTENT ` lines; no `plugins/Rpg/content/.shipped`.
+- **R0i = A4: SAME.** Before his join: **0** `WARN]|Refusing|Skipping|SEVERE` (the baseline's 0), **0** exceptions, **0**
+  `PLAYERHIT`. Control: `INFO]` 98.
+- **R0j: SAME.** `FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight
+  folders=0`; no `deleting`, no `orphan`.
+- **R0k: SAME, by count.** 40 lines fed at 06:11:53. **2** `[Server]` lines (`PARSECHECK BEGIN`, `PARSECHECK END`, both
+  `[06:11:54]`). **Exactly 1** parse reply: `Expected double` / `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`,
+  the control's. **5** `Players only.` and **5** `Run this as a player.` **The storage form (rows 12 and 13) parsed: GS1
+  RAN (M6).** **Reported:** as on GATE-playtest's boot, the replies are logged BEFORE the two `say` lines, all in the
+  same second.
+
+### PART B — THE ROWS, BEN ONLINE, SURVIVAL. `**AUTO PASS** (selftest aa370c79)` where every clause is SAME
+
+**PU1 — `**AUTO PASS** (selftest aa370c79)`.**
+- **PU1a: SAME.** `HELDID slot=0 item=empty offhand=empty`.
+- **PU1b: SAME.** One `DRIVE attack Player#attack target=e8bf8dfc-dac1-4167-bd27-2e423ffd27c8 zombie d=2.000 charge=1.000
+  attack_damage=1.000`.
+- **PU1c: SAME.** One `PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 source=punch
+  target=e8bf8dfc-dac1-4167-bd27-2e423ffd27c8 zombie element=null sent=5.000 crit=false triggerScore=100`; 0 other
+  PLAYERHIT in the row.
+- **PU1d: SAME.** `customHP=1000.000/1000.000` → `customHP=995.000/1000.000`: less 5.000; max unchanged.
+- **Reported:** first `customHP` 1000.000/1000.000 (`MOBSEED … gs=100 source=rolled max=1000`); `AT tag=p1 … x=106.500
+  y=201.000 z=-3.500`; `d=2.000`; `attack_damage=1.000` (vanilla's empty hand).
+
+**PU2 — `**AUTO PASS** (selftest aa370c79)`.**
+- **PU2a: SAME.** `HELDID slot=0 item=iron_pickaxe offhand=empty`.
+- **PU2b: SAME.** One `DRIVE attack Player#attack target=c5df5fb7-978b-4f20-844c-41995797709a zombie d=2.000 charge=1.000
+  attack_damage=4.000`.
+- **PU2c: SAME.** One `PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5 source=punch
+  target=c5df5fb7-978b-4f20-844c-41995797709a zombie element=null sent=5.000 crit=false triggerScore=100`.
+- **PU2d: SAME.** `1000.000/1000.000` → `995.000/1000.000`.
+- **Reported:** `Given Iron Pickaxe`; `CATALOGUE DISCOVERED … id=iron_pickaxe … total=13`; `attack_damage=4.000`.
+
+**PU3 — `**AUTO PASS** (selftest aa370c79)`.**
+- **PU3a: SAME.** **0** PLAYERHIT between `DRIVE attack Player#attack target=fee564b4-d655-4c16-9768-db029d852148 zombie
+  d=2.000 charge=1.000 attack_damage=0.000` and `PU3 DONE`.
+- **PU3b: SAME.** `1000.000/1000.000` → `1000.000/1000.000`.
+- **Reported, as the gate READ (not a clause):** `DRIVE attack NO_DAMAGE_EVENT attack_damage=0.000: Player.attack raises
+  no damage event with no attack damage; hold a melee weapon`. `HELDID slot=0 item=flint_staff offhand=empty`. Also
+  reported: the row's opening `DROPS cleared=1 pad [rotten_flesh x1]` (PU2's zombie's drop), and seventeen `MOBREMOVE`
+  lines for other uuids at 06:31:11, between the placing and the first probe (no PLAYERHIT among them).
+
+**LV1 — `**AUTO PASS** (selftest aa370c79)`. THE READING IS `sent=23.000 crit=false`.**
+- **LV1a: SAME.** `HELDID slot=0 item=iron_sword offhand=empty`.
+- **LV1b: SAME.** One `DRIVE attack Player#attack target=df3aba64-7fa2-4e84-b390-6fd0ede94c01 zombie d=2.000 charge=1.000
+  attack_damage=23.000`.
+- **LV1c: SAME, the first allowed reading.** One `PLAYERHIT caster=b6ae27e9-6ca4-4bb5-a1fb-73cbadbabdd5
+  source=iron_sword/left_click target=df3aba64-7fa2-4e84-b390-6fd0ede94c01 zombie element=kinetic sent=23.000 crit=false
+  triggerScore=100`. His level 50 (C6); the old build would have sent 72.
+- **LV1d: SAME.** `1000.000/1000.000` → `977.000/1000.000`: less 23.000.
+- **Reported:** `STAGE accessory clear cleared=0` (his slots were already empty: `SELFTEST RUN CAPTURED …
+  accessories=[-,-,-,-]`); `Enchant data cleared -- both keys removed.`; `Set Gear Score: 100`; `charge=1.000`.
+
+**GS1 — `**AUTO PASS** (selftest aa370c79)`. RAN.**
+- **GS1a: SAME, before the first number.** `INVENTORY iron_sword slots=[9x1]`; `ITEMS material=iron_chestplate count=1
+  gear=1 slots=[10:1] nexus=0`; `ARMOR slot=HEAD item=empty …`, `CHEST`, `LEGS`, `FEET` each `item=empty`; `HELDID slot=0
+  item=empty offhand=empty`.
+- **GS1b: SAME.** `REPLY "Seats: [0, 200, 0, 0, 300]  (helmet, chestplate, leggings, boots, weapon: the best of each,
+  worn or carried)" [aqua, white, dark_gray]`; `REPLY "Gear Score: 100  over 5 seats" [aqua, white, dark_gray]`.
+- **GS1c: SAME.** `HELDID slot=0 item=iron_sword offhand=empty`; `INVENTORY iron_sword slots=[0x1, 9x1]`; then `REPLY
+  "Held: 150"`, `REPLY "Seats: [0, 200, 0, 0, 300]  (…)"`, `REPLY "Gear Score: 100  over 5 seats"`.
+- **Reported:** `Set Gear Score: 300`, `200`, `150`; the first show's `Held: no stamp (reads 100)`. **Not predicted, not
+  bound:** each show sends a FOURTH line, `REPLY "Next drop rolls in: 100..115  (band spread 10, skew 5 -- RULED:
+  average-5 to average+15, clamped)"`; the gate's writers named three.
+
+### ASK1 — BEN'S OWN EYES
+
+`[06:31:32] … SELFTEST first-update ASK1 ASK 1 question="Open the build menu and hover the Vigor, Keen and Ward fragment
+icons. Are the dye lines ('Power', 'Can Dye Sheep') gone from them? Answer: gone, or still there." answer="gone"
+ticks=253`
+
+**His answer, word for word: `gone`.** As #530 predicts.
+
+**Status (appended 2026-12-12): BOOTED on `aa370c79`. PART A and PART B READ, above. Every clause SAME but R0e's loot
+line, DIFFERENT and closed by NOTE RN1. GS1 RAN. The seat rules every clause.**
