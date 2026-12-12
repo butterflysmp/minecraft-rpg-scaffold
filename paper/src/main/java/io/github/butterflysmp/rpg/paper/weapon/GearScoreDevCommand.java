@@ -45,11 +45,11 @@ import java.util.OptionalInt;
  * {@code /rpg vault}'s item duplicator but the same kind, and it carries the same node. The gate is
  * asserted by {@code GearScoreWiringSignatureTest}.
  *
- * <h2>{@link #show} REPORTS THE SIX SLOTS, NOT JUST THE AVERAGE</h2>
+ * <h2>{@link #show} REPORTS THE FIVE SEATS, NOT JUST THE NUMBER</h2>
  *
- * A single averaged number cannot distinguish the failures this slice can have. An average of 100
- * could be six baseline items, or one 400 weapon with five empty slots read as 100 apiece, or the
- * top-two selection picking the wrong two. <b>Printing the six contributions makes the arithmetic
+ * A single number cannot distinguish the failures this rule can have. A number of 100 could be five
+ * baseline items, or one 500 weapon with four empty seats, or a carried piece landing in the wrong
+ * seat. <b>Printing the five seats makes the arithmetic
  * checkable from the chat line</b>, which is what lets a gate row read a prediction off the screen
  * before taking a hit -- the same job {@code EnchantEffectLine} does for enchants.
  */
@@ -70,11 +70,11 @@ public final class GearScoreDevCommand {
     }
 
     /**
-     * Report the held item's score, the player's average, and the six contributions behind it.
+     * Report the held item's score, the player's number, and the five seats behind it.
      *
-     * <p>The six are printed in the order core averages them -- four armour slots, then the two
-     * highest hands -- so a reader can add them up and divide by six against the reported average. A
-     * report that only stated the average would be unfalsifiable by eye.
+     * <p>The five are printed in the order core sums them -- helmet, chestplate, leggings, boots,
+     * weapon -- so a reader can add them up and divide by five against the reported number. A report
+     * that only stated the number would be unfalsifiable by eye. (Six slots until 2026-12-12.)
      */
     public static int show(CommandContext<CommandSourceStack> ctx, AdapterContext adapters) {
         if (!(ctx.getSource().getExecutor() instanceof Player player)) {
@@ -97,22 +97,18 @@ public final class GearScoreDevCommand {
                                 : "no stamp (reads " + GearScore.ABSENT + ")",
                         NamedTextColor.WHITE)));
 
-        int[] armor = GearScoreItems.armorScores(player, adapters.keys(), adapters.weapons());
-        int[] hands = GearScoreItems.handScores(player, adapters.keys(), adapters.weapons());
-        int[] six = GearScore.sixSlots(armor, hands);
-        int average = GearScore.averageOf(six);
+        // THE ONE WALK, read twice: the seats for the readout, the number through the same function every
+        // other user reads (the seat's G7, 2026-12-12). Never computed here.
+        int[] seats = GearScoreItems.seatsOf(player, adapters.keys(), adapters.weapons(), adapters.armor());
+        int average = GearScoreItems.averageOf(player, adapters.keys(), adapters.weapons(), adapters.armor());
 
-        player.sendMessage(Component.text("Slots: ", NamedTextColor.AQUA)
-                .append(Component.text(Arrays.toString(six), NamedTextColor.WHITE))
-                .append(Component.text("  (armour x4, then the two best hands)",
-                        NamedTextColor.DARK_GRAY)));
-        player.sendMessage(Component.text("Hand pool: ", NamedTextColor.AQUA)
-                .append(Component.text(Arrays.toString(hands), NamedTextColor.WHITE))
-                .append(Component.text("  (hotbar + offhand, scoreable only -- tools excluded)",
+        player.sendMessage(Component.text("Seats: ", NamedTextColor.AQUA)
+                .append(Component.text(Arrays.toString(seats), NamedTextColor.WHITE))
+                .append(Component.text("  (helmet, chestplate, leggings, boots, weapon: the best of each, worn or carried)",
                         NamedTextColor.DARK_GRAY)));
         player.sendMessage(Component.text(GearLoreLines.SCORE_LABEL, NamedTextColor.AQUA)
                 .append(Component.text(GearLoreLines.scoreValue(average), NamedTextColor.WHITE))
-                .append(Component.text("  average over " + GearScore.AVERAGE_SLOTS + " slots",
+                .append(Component.text("  over " + GearScore.SEATS + " seats",
                         NamedTextColor.DARK_GRAY)));
 
         // THE WHOLE BAND IS REPORTED, NOT ONE DRAW FROM IT -- the range is what a gate row predicts

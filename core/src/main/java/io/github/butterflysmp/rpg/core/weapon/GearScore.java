@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.core.weapon;
 
-import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -53,12 +54,27 @@ import java.util.OptionalInt;
  * tuning number and <b>must not be casually lowered</b>; it is the bound that makes an unscaled-mob
  * world playable, and lowering it re-opens a hole nothing else in this class closes.
  *
- * <h2>A NEW PLAYER HOLDING ONE SWORD AVERAGES 16, AND THAT IS THE INTENDED PRESSURE</h2>
+ * <h2>THE PLAYER'S NUMBER: THE BEST FIVE, OVER FIVE (Ben, 2026-12-12)</h2>
  *
- * {@code 100 / 6 = 16} -- below the minimum any item can roll, so <b>the floor does the early work
- * and drops sit at 100 until slots fill broadly</b>. Ben has seen this and accepted it: it is the
- * pressure to gear every slot, not a defect. Asserted as a row in {@code GearScoreTest} so nobody
- * "fixes" it into a threshold rule.
+ * Ben: <i>"I want Gear Score to be 4 pieces of armor and 1 weapon. The highest pieces are selected
+ * from your entire inventory and what you're wearing. The vault is not included."</i> So there are
+ * FIVE SEATS -- helmet, chestplate, leggings, boots, weapon. An armour seat holds the highest score
+ * among every piece of ours OF THAT KIND the player wears or carries, the kind being the piece's own
+ * definition's slot; the weapon seat holds the highest score among every weapon of ours they carry. A
+ * shield is no longer a candidate. The number is the five seats' sum over five, an empty seat 0.
+ * {@link #bestFive} selects and {@link #averageOf} divides; {@code paper/} only gathers.
+ *
+ * <h2>A NEW PLAYER HOLDING ONE SWORD READS 20, AND THAT IS THE INTENDED PRESSURE</h2>
+ *
+ * {@code 100 / 5 = 20} -- below the minimum any item can roll, so <b>the floor does the early work
+ * and drops sit at 100 until the seats fill broadly</b>. Ben accepted the pressure to gear every slot
+ * under the old rule, and the new one keeps its shape. Asserted as a row in {@code GearScoreTest} so
+ * nobody "fixes" it into a threshold rule.
+ *
+ * <p><b>Until 2026-12-12 the number was four armour SLOTS (whatever sat in them) plus the two
+ * highest-scored items across the hotbar and offhand, over six</b>, so one sword read {@code 100 / 6
+ * = 16}, a carried armour piece counted nothing, and a shield in hand could take a hand seat. Kept as
+ * the record of what every reading taken before that date measured.
  *
  * @see GearScoreBand for the two RULED band numbers -- the band is average-5 to average+15
  */
@@ -101,23 +117,52 @@ public final class GearScore {
      */
     public static final int ABSENT = 100;
 
-    /** Four armour slots, plus the two highest-scored hands. The average's denominator. */
-    public static final int AVERAGE_SLOTS = 6;
+    /**
+     * The five seats, and the average's denominator. Equal to {@code Seat.values().length}, which
+     * {@code GearScoreTest} asserts.
+     *
+     * <p>(Until 2026-12-12 this was {@code AVERAGE_SLOTS = 6}: four armour slots plus the two highest
+     * hands, with {@code ARMOR_SLOTS = 4} and {@code HAND_SLOTS = 2} beside it.)
+     */
+    public static final int SEATS = 5;
 
-    /** Helmet, chest, legs, feet. */
-    public static final int ARMOR_SLOTS = 4;
+    /** An empty seat's contribution. ALWAYS counted, never skipped -- see {@link #averageOf}. */
+    public static final int EMPTY = 0;
 
     /**
-     * How many of the hand pool reach the average.
-     *
-     * <p><b>TWO, taken across HOTBAR AND OFFHAND TOGETHER</b> -- the offhand is in that pool, not a
-     * slot of its own. Ben's ruling, and the reason {@link #topTwo} takes one array rather than a
-     * hotbar array and an offhand value.
+     * The five seats, in the order {@link #bestFive} returns them. Ben, 2026-12-12: "4 pieces of armor
+     * and 1 weapon". (An {@code enum} is a fixed set of named values; {@code ordinal()} is a value's
+     * position in it, 0 to 4 here, and is the seat's index in the array.)
      */
-    public static final int HAND_SLOTS = 2;
+    public enum Seat { HELMET, CHESTPLATE, LEGGINGS, BOOTS, WEAPON }
 
-    /** An empty slot's contribution. ALWAYS counted, never skipped -- see {@link #averageOf}. */
-    public static final int EMPTY = 0;
+    /**
+     * What a carried item IS, as the seats ask it: the gear id tag it carries. One value per tag, so
+     * the paper walk reads it off the item without a registry.
+     *
+     * <p><b>Not {@link GearClass}, and the difference is the missing-definition rule.</b> The four
+     * fighting classes are all ONE seat, and a weapon whose content file was removed still counts at
+     * its stamp (the ruling at {@code GearScoreItems.declaredUnscored}: only an explicit declaration
+     * removes anything), but its {@code GearClass} can only be read from that definition. The tag is
+     * on the item. {@link #carriesScore} stays the STAMP's door, over {@code GearClass}, untouched.
+     */
+    public enum Kind { WEAPON, SHIELD, ARMOR, TOOL, ACCESSORY }
+
+    /**
+     * One item the player wears or carries, as plain values. (A {@code record} is a class whose fields
+     * are fixed at construction, with an accessor per field: {@code kind()}, {@code armorSlot()} ...)
+     *
+     * @param kind             the gear tag it carries, or {@code null} for an item that is none of ours
+     * @param armorSlot        for {@link Kind#ARMOR}, the slot its OWN DEFINITION names (never where it
+     *                         sits); {@code null} for any other kind, or when the definition is missing
+     * @param declaredUnscored whether its definition declares it carries no score
+     * @param stamp            the score stamped on it, or empty; empty reads {@link #ABSENT}
+     */
+    public record Carried(Kind kind, ArmorSlot armorSlot, boolean declaredUnscored, OptionalInt stamp) {
+        public Carried {
+            if (stamp == null) stamp = OptionalInt.empty();
+        }
+    }
 
     // ---------------------------------------------------------------- clamping
 
@@ -214,9 +259,12 @@ public final class GearScore {
      *
      * <h2>*** TOOLS DO NOT CARRY A SCORE ***</h2>
      *
-     * Ben's ruling, and the reason is specific rather than tidiness: <b>a pickaxe must never become
-     * one of the top two and raise a drop level without contributing anything to a fight.</b> A tool
-     * in the hotbar is the ordinary case, not an edge one.
+     * Ben's ruling, and the reason is specific rather than tidiness: <b>a pickaxe must never fill a
+     * seat (until 2026-12-12: become one of the top two hands) and raise a drop level without
+     * contributing anything to a fight.</b> A tool anywhere in the inventory is the ordinary case.
+     *
+     * <p>This is the STAMP's door. Which items fill the player's five seats is {@link #seatOf}, which
+     * refuses a tool for the same ruling and, since 2026-12-12, a shield, which this door still admits.
      *
      * <p><b>An exhaustive switch with NO default arm</b>, so a fifth {@link GearClass} stops the
      * build here until someone says whether it scores -- the same discipline {@code GearItems.remint}
@@ -294,126 +342,137 @@ public final class GearScore {
         return scoreable(kind) && !declaredUnscored;
     }
 
-    // ---------------------------------------------------------------- the average
+    // ---------------------------------------------------------------- the five seats
 
     /**
-     * The two highest scores in the hand pool, highest first, padded with {@link #EMPTY}.
+     * The seat this item may fill, or empty when it fills none.
+     *
+     * <h2>*** THE ONE PLACE A CANDIDATE IS DECIDED. {@code paper/} PASSES EVERY TAGGED ITEM. ***</h2>
+     *
+     * <p>An exhaustive switch with NO default arm, so a sixth {@link Kind} stops the build here until
+     * someone says which seat it fills -- {@link #scoreable}'s discipline, for its reason.
+     *
+     * <ul>
+     *   <li>A WEAPON fills the weapon seat, whatever its class (MELEE, RANGER, MAGE and SUMMONER are one
+     *       seat: Ben, "1 weapon").</li>
+     *   <li>A piece of ARMOR fills the seat of the slot its own definition names. Not the slot it sits
+     *       in: a helmet carried in storage is still a helmet. With no definition there is no slot, so
+     *       no seat (CC'S CALL 2026-12-12; the alternative seats it by its material).</li>
+     *   <li><b>A SHIELD fills none</b> (Ben, 2026-12-12: "4 pieces of armor and 1 weapon"; until that
+     *       day a shield was a hand candidate). Its own score, its tooltip line and what it scales are
+     *       untouched: {@link #scoreable} still answers yes for it, because that door is the STAMP's.</li>
+     *   <li>A TOOL fills none: a pickaxe must never raise a drop level without contributing anything to
+     *       a fight (Ben's ruling).</li>
+     *   <li>An ACCESSORY fills none (ruling A4).</li>
+     * </ul>
+     *
+     * <p>A declaration of no score is decisive for every kind, as at {@link #carriesScore}; an item that
+     * is none of ours ({@code null} kind) fills nothing.
+     */
+    static Optional<Seat> seatOf(Carried item) {
+        if (item == null || item.kind() == null || item.declaredUnscored()) return Optional.empty();
+        return switch (item.kind()) {
+            case WEAPON -> Optional.of(Seat.WEAPON);
+            case ARMOR -> armorSeat(item.armorSlot());
+            case SHIELD -> Optional.empty();      // Ben, 2026-12-12: "4 pieces of armor and 1 weapon"
+            case TOOL -> Optional.empty();        // Ben: a pickaxe is not gear
+            case ACCESSORY -> Optional.empty();   // ruling A4
+        };
+    }
+
+    /** The armour seat for a definition's slot. Exhaustive over {@link ArmorSlot}, no default arm. */
+    private static Optional<Seat> armorSeat(ArmorSlot slot) {
+        if (slot == null) return Optional.empty();
+        return Optional.of(switch (slot) {
+            case HEAD -> Seat.HELMET;
+            case CHEST -> Seat.CHESTPLATE;
+            case LEGS -> Seat.LEGGINGS;
+            case FEET -> Seat.BOOTS;
+        });
+    }
+
+    /**
+     * The five seats, in {@link Seat} order, each the highest candidate score that fills it, or
+     * {@link #EMPTY}.
      *
      * <p><b>THE SELECTION IS ARITHMETIC AND THEREFORE LIVES HERE. {@code paper/} MUST NOT CONTAIN A
-     * {@code max()}.</b> The paper side walks the hotbar and the offhand, drops anything
-     * {@link #scoreable} refuses, and hands the remainder over as plain numbers; every decision about
-     * WHICH of them counts is made in this method, where a unit test reaches it at the two-second
-     * loop instead of costing a boot.
+     * {@code max()}.</b> The paper walk reads every item the player wears or carries into a
+     * {@link Carried} and hands the list over; which of them counts, and for which seat, is decided in
+     * this method, where a unit test reaches it at the two-second loop instead of costing a boot.
      *
-     * <p>Always returns {@link #HAND_SLOTS} entries. A pool with one entry pads the second with
-     * {@link #EMPTY}, and an EMPTY pool returns two of them -- which is the new player holding
-     * nothing, and it must average to something rather than dividing by a smaller denominator. See
-     * {@link #averageOf}.
+     * <p><b>One item per seat, never two.</b> Two helmets fill the helmet seat once, with the higher;
+     * a second sword does not spill into an empty armour seat. A candidate's score is its stamp through
+     * {@link #orAbsent}: an unstamped piece of ours reads {@link #ABSENT}.
      *
-     * <p>Copies before sorting: the caller's array is its own, and a scan that silently reorders its
-     * input is the kind of thing a later caller reuses the array after.
+     * <p>Order-free: the list's order (worn first, carried first) cannot change the answer, so the
+     * walk may read the inventory in whatever order it likes.
+     *
+     * @param carried every tagged item the player wears or carries, any length including zero
      */
-    public static int[] topTwo(int[] handPool) {
-        int[] padded = new int[HAND_SLOTS];
-        if (handPool != null && handPool.length > 0) {
-            int[] sorted = handPool.clone();
-            Arrays.sort(sorted);
-            // Ascending, so the top two are the tail. Read back-to-front for highest-first.
-            for (int i = 0; i < HAND_SLOTS && i < sorted.length; i++) {
-                padded[i] = sorted[sorted.length - 1 - i];
-            }
+    public static int[] bestFive(List<Carried> carried) {
+        int[] seats = new int[SEATS];
+        if (carried == null) return seats;
+        for (Carried item : carried) {
+            Optional<Seat> seat = seatOf(item);
+            if (seat.isEmpty()) continue;
+            int i = seat.get().ordinal();
+            seats[i] = Math.max(seats[i], orAbsent(item.stamp()));
         }
-        return padded;
+        return seats;
     }
 
     /**
-     * The six numbers the average is taken over: four armour slots, then the two highest hands.
+     * The player's gear score: the five seats, summed and divided by five.
      *
-     * <p>The assembly is here rather than at the call site so {@code paper/} hands over two lists and
-     * does no arithmetic -- including no concatenation, which is where an off-by-one denominator
-     * would live. {@link #averageOf} then has exactly one shape to accept.
+     * <h2>*** AN EMPTY SEAT COUNTS 0, ALWAYS. THERE IS NO THRESHOLD RULE. ***</h2>
      *
-     * @param armorSlots exactly {@link #ARMOR_SLOTS} entries, {@link #EMPTY} for a bare slot. Refused
-     *                   loudly at the wrong length: a five-element armour array would average over
-     *                   seven slots and read as a slightly generous ladder forever.
-     * @param handPool   every scoreable item in the hotbar and the offhand, any length including zero
-     */
-    public static int[] sixSlots(int[] armorSlots, int[] handPool) {
-        if (armorSlots == null || armorSlots.length != ARMOR_SLOTS) {
-            throw new IllegalArgumentException("armour is " + ARMOR_SLOTS + " slots, got "
-                    + (armorSlots == null ? "null" : String.valueOf(armorSlots.length)));
-        }
-        int[] six = new int[AVERAGE_SLOTS];
-        System.arraycopy(armorSlots, 0, six, 0, ARMOR_SLOTS);
-        System.arraycopy(topTwo(handPool), 0, six, ARMOR_SLOTS, HAND_SLOTS);
-        return six;
-    }
-
-    /**
-     * The player's average gear score: the six slots, summed and divided by six.
+     * Ben's ruling (made of the six-slot average, and kept by the five): skipping empties would divide
+     * by the number of FILLED seats, so a new player holding one 100 sword would read <b>100</b>
+     * instead of <b>20</b> and their first drop would roll at the top of the early band. <b>The
+     * pressure to gear every seat is this division and nothing else.</b>
      *
-     * <h2>*** AN EMPTY SLOT COUNTS 0, ALWAYS. THERE IS NO THRESHOLD RULE. ***</h2>
+     * <p>Floors, via integer division -- {@code 100 / 5 = 20}, and {@code 501 / 5 = 100}, not 100.2.
+     * The value is rendered as a whole number and bands a roll; a fractional number would have to be
+     * rounded somewhere, and somewhere is here.
      *
-     * Ben's ruling, and the denominator is the whole of it: skipping empties would divide by the
-     * number of FILLED slots, so a new player holding one 100 sword would average <b>100</b> instead
-     * of <b>16</b> and their first drop would roll at the top of the early band. <b>The pressure to
-     * gear every slot is this division and nothing else.</b>
-     *
-     * <p>Floors, via integer division -- {@code 100 / 6 = 16}, not 16.67 and not 17. The value is
-     * rendered as a whole number and bands a roll; a fractional average would have to be rounded
-     * somewhere, and somewhere is here.
-     *
-     * <p>Each slot is clamped to {@code [}{@link #EMPTY}{@code , }{@link #HARD_CAP}{@code ]} rather
+     * <p>Each seat is clamped to {@code [}{@link #EMPTY}{@code , }{@link #HARD_CAP}{@code ]} rather
      * than through {@link #clamp}, because <b>{@link #EMPTY} is below {@link #MIN} and must stay
-     * there</b>: putting an empty slot through the read clamp would raise it to 100 and silently
-     * delete the ruling above. A negative or absurd stamp off a hand-edited PDC is still refused.
+     * there</b>: putting an empty seat through the read clamp would raise it to 100 and silently
+     * delete the ruling above. A negative or absurd value is still refused.
      *
-     * <h2>*** THE UNFLOORED AVERAGE IS RULED. A FLOOR WAS PROPOSED AND BEN OVERRULED IT. ***</h2>
+     * <h2>*** THE UNFLOORED NUMBER IS RULED. A FLOOR WAS PROPOSED AND BEN OVERRULED IT. ***</h2>
      *
-     * <p>The proposal was {@code average = max(MIN, sum / AVERAGE_SLOTS)}, on the argument that <b>the
-     * average is itself a gear score and 16 is outside its own scale</b> -- which is a real
-     * inconsistency, not a misreading. <b>Ben ruled: LEAVE IT. THE DEAD ZONE IS THE EARLY GAME.</b>
+     * <p>The proposal was {@code max(MIN, sum / seats)}, on the argument that <b>the number is itself
+     * a gear score and 20 is outside its own scale</b>. <b>Ben ruled: LEAVE IT. THE DEAD ZONE IS THE
+     * EARLY GAME.</b> (Ruled of the six-slot average, where the figure was 16.)
      *
-     * <p>So the consequence is intended, and it is larger than the one number the class javadoc
-     * quotes. With every filled slot at {@link #MIN}, the WHOLE ruled band lies below the floor for
-     * one through FIVE filled slots, so <b>every drop lands at exactly 100 until the sixth slot
-     * fills</b>:
+     * <p>So the consequence is intended. With every filled seat at {@link #MIN}, the WHOLE ruled band
+     * lies below the floor for one through FOUR filled seats, so <b>every drop lands at exactly 100
+     * until the fifth seat fills</b>:
      *
      * <pre>
-     *   filled   average   band top (avg + 15)   every drop 100?
-     *     1         16              31                  yes
-     *     5         83              98                  yes   &lt;- FALLS two SHORT of MIN
-     *     6        100             115                  no
+     *   filled   number   band top (n + 15)   every drop 100?
+     *     1        20            35                 yes
+     *     4        80            95                 yes
+     *     5       100           115                 no
      * </pre>
      *
-     * <p><b>MEASURED, not derived -- AND THE MEASUREMENT IS DELIBERATELY NOT RESTATED HERE.</b>
-     * {@code GearScoreTest.everyDropLandsAtTheFloorUntilTheSixthSlotFills} sweeps all six and is the
-     * instrument. It answers <i>how far each of the skew, the spread and this denominator must move
-     * before the opening phase ends at five slots instead of six</i> -- and the three answers are not
-     * the same, which is precisely what a sentence here would get wrong.
+     * <p><b>MEASURED, not derived.</b> {@code GearScoreTest.everyDropLandsAtTheFloorUntilTheFifthSeatFills}
+     * sweeps all five and is the instrument; read it rather than inlining a margin here. (Until
+     * 2026-12-12 the same sweep ran over six slots and the dead zone ended at the sixth.)
      *
-     * <p><b>This is a POINTER, and it states no margin on purpose.</b> A margin written in prose is a
-     * figure nothing can falsify; in the sweep it executes and reddens when a constant moves. <b>This
-     * very paragraph carried such a figure, wrong in BOTH halves, for two days, with a green suite
-     * the whole time.</b> If it reads as thin, that is the point -- read the sweep rather than
-     * helpfully inlining the numbers back.
-     *
-     * <p><b>This note exists because an unfloored average with no note reads as an oversight, and the
-     * next person will "fix" it.</b> It is a ruling, and the row above is what makes the ruling fail
-     * loudly if anyone floors it.
-     *
-     * @param sixSlots exactly {@link #AVERAGE_SLOTS} entries, as {@link #sixSlots} builds them
+     * @param seats exactly {@link #SEATS} entries, as {@link #bestFive} builds them
      */
-    public static int averageOf(int[] sixSlots) {
-        if (sixSlots == null || sixSlots.length != AVERAGE_SLOTS) {
-            throw new IllegalArgumentException("the average is over " + AVERAGE_SLOTS + " slots, got "
-                    + (sixSlots == null ? "null" : String.valueOf(sixSlots.length)));
+    public static int averageOf(int[] seats) {
+        if (seats == null || seats.length != SEATS) {
+            throw new IllegalArgumentException("the gear score is over " + SEATS + " seats, got "
+                    + (seats == null ? "null" : String.valueOf(seats.length)));
         }
         int sum = 0;
-        for (int slot : sixSlots) {
-            sum += Math.min(Math.max(slot, EMPTY), HARD_CAP);
+        for (int seat : seats) {
+            sum += Math.min(Math.max(seat, EMPTY), HARD_CAP);
         }
-        return sum / AVERAGE_SLOTS;
+        return sum / SEATS;
     }
 
     // ---------------------------------------------------------------- the roll
@@ -424,7 +483,7 @@ public final class GearScore {
      * <p>Uniform over the whole band, inclusive at both ends, then clamped to
      * {@link #clampDrop}'s range. <b>A drop can never exceed {@link #SOFT_CAP}</b> however high the
      * average or the skew, and never fall below {@link #MIN} however low the average -- which is what
-     * makes the 16-average new player's first drop land at 100.
+     * makes the new player's first drop (a number of 20; 16 until 2026-12-12) land at 100.
      *
      * <p><b>The band's two numbers are NOT defaulted here.</b> They are parameters, so this
      * arithmetic is reddened at any spread a test cares to stage, and the only place a value is

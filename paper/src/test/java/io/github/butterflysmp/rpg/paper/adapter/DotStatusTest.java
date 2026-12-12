@@ -30,7 +30,7 @@ class DotStatusTest {
      */
     @Test
     void aWitherApplicationNeverScorches() {
-        var ctx = new AdapterContext(null, null, null, null, null, null, null, null, 0.0, null, null,
+        var ctx = new AdapterContext(null, null, null, null, null, null, null, null, 0.0, null, null, null,
                 null, null, () -> false);
         var clock = new FakeTickTarget();
         var sink = new FakeScorchSink(clock, 100.0);

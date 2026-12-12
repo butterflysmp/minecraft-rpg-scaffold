@@ -748,7 +748,7 @@ public final class RpgPlugin extends JavaPlugin {
 
         // Built once and shared: the adapters' warn-once set must outlive the
         // short-lived BukkitCombatant and PaperCombatWorld instances.
-        this.adapters = new AdapterContext(scheduler, keys, visuals, statuses, elements, enchants, getLogger(), stats, anchorDrift, craftResults, weapons, accessories,
+        this.adapters = new AdapterContext(scheduler, keys, visuals, statuses, elements, enchants, getLogger(), stats, anchorDrift, craftResults, weapons, armor, accessories,
                 new Stones(keys, pools, abilities, builds, fragments, aspects),
                 // /rpg mobtrace's switch, read for PLAYERHIT; nameplates is built above.
                 nameplates::tracing);

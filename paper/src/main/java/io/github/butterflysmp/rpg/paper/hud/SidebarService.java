@@ -150,7 +150,7 @@ public final class SidebarService {
         var profile = profiles.profile(id);
         if (profile.isEmpty()) return;
         List<Sidebar.Line> now = Sidebar.lines(new Sidebar.Input(clock, profile.get().lifetimeXp(),
-                GearScoreItems.averageOf(player, ctx.keys(), weapons), vanillaXp(player), party.apply(player)));
+                GearScoreItems.averageOf(player, ctx.keys(), weapons, ctx.armor()), vanillaXp(player), party.apply(player)));
         List<Integer> changed = SidebarDiff.changed(before, now);
         List<Integer> removed = SidebarDiff.removed(before, now);
         if (changed.isEmpty() && removed.isEmpty()) return;

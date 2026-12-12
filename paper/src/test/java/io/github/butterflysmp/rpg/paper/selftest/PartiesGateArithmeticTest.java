@@ -70,10 +70,10 @@ class PartiesGateArithmeticTest {
         assertTrue(yml().contains("  - cmd: \"xp set @s 5 levels\"\n  - cmd: \"xp set @s 0 points\"\n"));
     }
 
-    /** Nothing worn or held that carries a score: six slots, every one EMPTY, so 0 (Ben's ruled denominator). */
+    /** Nothing worn or held that carries a score: every seat EMPTY, so 0 (six slots when SB1 was written; five seats since 2026-12-12). */
     @Test
     void sb1_theGearScore_is0() {
-        assertEquals(0, GearScore.averageOf(GearScore.sixSlots(new int[4], new int[0])));
+        assertEquals(0, GearScore.averageOf(GearScore.bestFive(java.util.List.of())));
     }
 
     /** SB1's whole SIDEBAR line, as probe_sidebar writes it, at the fixed date. */
@@ -95,10 +95,14 @@ class PartiesGateArithmeticTest {
 
     // ---- SB2
 
-    /** One weapon held at score 100, nothing else: 100 / 6, floored, is 16. */
+    /**
+     * One weapon held at score 100, nothing else: 100 / 5 = 20 since 2026-12-12 (five seats). GATE-parties predicted 16 for SB2, which
+     * was 100 / 6 over six slots: that prediction belongs to the build it was made for, and a re-run now reads 20.
+     */
     @Test
-    void sb2_aHeldWeaponAt100_is16() throws IOException {
-        assertEquals(16, GearScore.averageOf(GearScore.sixSlots(new int[4], new int[] {100})));
+    void sb2_aHeldWeaponAt100_is20SinceTheFiveSeats() throws IOException {
+        assertEquals(20, GearScore.averageOf(GearScore.bestFive(java.util.List.of(new GearScore.Carried(
+                GearScore.Kind.WEAPON, null, false, java.util.OptionalInt.of(100))))));
         assertTrue(yml().contains("  - hold: boltor\n  - cmd: \"rpg gearscore set 100\"\n"));
     }
 
