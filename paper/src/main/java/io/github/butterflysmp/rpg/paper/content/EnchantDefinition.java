@@ -72,11 +72,46 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                                 EnchantEffect effect, GearClass gearClass,
                                 List<Integer> valueByLevel, String icon,
                                 io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires requires,
-                                String element, String weapon,
+                                String element, List<String> weapons,
                                 io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour behaviour,
                                 boolean guaranteed,
                                 io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
                                 List<String> abilityDescription) {
+
+    /**
+     * THE WEAPONS A WEAPON-SLOT ENCHANT BELONGS TO, AS ONE ID (the seat's B6, 2026-12-12, widened {@code weapon:} from one
+     * id to a list): null when it names none, the id when it names one. EVERY SHIPPED ENCHANT BUT HEAVY SHOTS NAMES AT
+     * MOST ONE, and every behaviour enchant may name only one (the record refuses more), so the rules and readers written
+     * for one weapon read this unchanged. An enchant naming several throws here: a reader that needs all of them reads
+     * {@link #weapons()}, and one that asks for "the" weapon of such an enchant has a question with no answer.
+     */
+    public String weapon() {
+        if (weapons.isEmpty()) return null;
+        if (weapons.size() == 1) return weapons.get(0);
+        throw new IllegalStateException("enchant '" + id + "' names " + weapons.size() + " weapons " + weapons
+                + "; read weapons(), not weapon()");
+    }
+
+    /** One weapon id, or none (null), as the list the record holds: every caller that names at most one. */
+    private static List<String> oneOrNone(String weapon) {
+        return weapon == null ? List.of() : java.util.Collections.singletonList(weapon);
+    }
+
+    /** {@code weapon:} as an error message writes it: the one id, or the list. Byte-identical to before for one id. */
+    private static String named(List<String> weapons) {
+        return weapons.size() == 1 ? weapons.get(0) : weapons.toString();
+    }
+
+    /** With one weapon or none, and authored ability prose: the loader's shape before B6 (2026-12-12). */
+    public EnchantDefinition(String id, String displayName, int maxLevel, EnchantEffect effect, GearClass gearClass,
+                             List<Integer> valueByLevel, String icon,
+                             io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires requires, String element,
+                             String weapon, io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour behaviour,
+                             boolean guaranteed, io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
+                             List<String> abilityDescription) {
+        this(id, displayName, maxLevel, effect, gearClass, valueByLevel, icon, requires, element, oneOrNone(weapon),
+                behaviour, guaranteed, armorSlot, abilityDescription);
+    }
 
     /**
      * No authored ability prose: every enchant before 2026-11-26. {@code abilityDescription} (true tooltips, the seat's T7,
@@ -183,19 +218,41 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         if (element != null && element.isBlank()) {
             throw new IllegalArgumentException("enchant '" + id + "' declares a blank element; leave it out for a normal enchant");
         }
-        if (weapon != null && weapon.isBlank()) {
-            throw new IllegalArgumentException("enchant '" + id + "' declares a blank weapon; leave it out unless it belongs to one weapon");
+        // B6 (2026-12-12): weapon: names ONE OR SEVERAL weapons. Absent is none (an empty list). Each must be a real id, and
+        // none twice: a duplicate would put the enchant in one weapon's pool twice over.
+        if (weapons == null) weapons = List.of();
+        for (String w : weapons) {
+            if (w == null || w.isBlank()) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares a blank weapon; leave it out unless it belongs to one weapon");
+            }
         }
-        if (element != null && weapon != null) {
+        weapons = List.copyOf(weapons);
+        if (new java.util.HashSet<>(weapons).size() != weapons.size()) {
+            throw new IllegalArgumentException("enchant '" + id + "' names a weapon twice in weapon: " + weapons);
+        }
+        if (element != null && !weapons.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' declares both element: " + element + " and weapon: "
-                    + weapon + "; a weapon-specific enchant belongs to one weapon and is never also unique");
+                    + named(weapons) + "; a weapon-specific enchant belongs to one weapon and is never also unique");
         }
+        // B6: a BEHAVIOUR acts on ONE weapon's own ability (a tune, a chain, a granted trigger and the rest each name it),
+        // so a behaviour enchant names one weapon at most. Only a stat enchant may name several.
+        if (behaviour != null && weapons.size() > 1) {
+            throw new IllegalArgumentException("enchant '" + id + "' has a behaviour and names " + weapons.size()
+                    + " weapons " + weapons + "; a behaviour changes one weapon's ability, so it names one");
+        }
+        // B6: base_damage adds to the base of the weapons it NAMES (BaseDamageEnchants.bonus reads the held weapon's id
+        // against them), so one that names none could never add anything.
+        if (effect == EnchantEffect.BASE_DAMAGE && weapons.isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' has effect: base_damage and names no weapon:; it adds"
+                    + " to the base of the weapons it names, so it must name them");
+        }
+        String weapon = weapons.size() == 1 ? weapons.get(0) : null;   // the rules below are about one weapon
         // E1 (the seat, 2026-11-25): armor_slot: places an enchant in slot 0 of that slot's armor pieces. Refused with
         // weapon: (slot 0 has one owner) and on any class but armor (only armor has an armor slot). CC'S CALL: refused
         // with element: too, by the same rule weapon: follows (a piece-specific enchant is never also unique).
-        if (armorSlot != null && weapon != null) {
+        if (armorSlot != null && !weapons.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' declares both armor_slot: " + armorSlot.name()
-                    .toLowerCase(java.util.Locale.ROOT) + " and weapon: " + weapon + "; slot 0 belongs to one or the other");
+                    .toLowerCase(java.util.Locale.ROOT) + " and weapon: " + named(weapons) + "; slot 0 belongs to one or the other");
         }
         if (armorSlot != null && element != null) {
             throw new IllegalArgumentException("enchant '" + id + "' declares both armor_slot: and element: " + element
@@ -238,6 +295,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         // twice, by name, until someone states what a file carrying it may claim.
         Gate gate = switch (effect) {
             case DAMAGE     -> Gate.MAIN_HAND_ONLY;
+            // HEAVY SHOTS (B6, 2026-12-12): read off the held weapon, as DAMAGE is, and narrowed further by the weapons it names.
+            case BASE_DAMAGE -> Gate.MAIN_HAND_ONLY;
             // Both read off the BLOCKING STACK, which only a shield can be.
             case BLOCK_DR,
                  REFLECT    -> Gate.SHIELD_ONLY;
@@ -277,7 +336,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> Gate.SUMMONER_ONLY;
         };
         boolean curved = switch (effect) {
-            case DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
+            case DAMAGE, BASE_DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US                                  -> false;
         };
 
@@ -292,7 +351,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         requireBehaviour(id, effect, maxLevel, behaviour);
         // G1 (2026-11-24): only a weapon-specific enchant may be guaranteed; one that names no weapon has no slot 0 to be
         // guaranteed in, and would otherwise read as guaranteed while rolling as any other.
-        if (guaranteed && weapon == null) {
+        if (guaranteed && weapons.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' declares guaranteed: true but no weapon:; only a"
                     + " weapon-specific enchant may be guaranteed");
         }
@@ -544,7 +603,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case BLINK -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink ? maxLevel : -1;
             case RADIANT_PULSE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse
                     ? maxLevel : -1;
-            case DURABILITY, DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
+            case DURABILITY, DAMAGE, BASE_DAMAGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {
             if (behaviour != null) {
@@ -598,8 +657,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         return element != null;
     }
 
-    /** True when this enchant is WEAPON-SPECIFIC (W1): it rolls only in slot 0, only on the weapon {@code weapon} names. */
+    /** True when this enchant is WEAPON-SPECIFIC (W1): it rolls only in slot 0, only on the weapons {@code weapon:} names. */
     public boolean isWeaponSpecific() {
-        return weapon != null;
+        return !weapons.isEmpty();
     }
 }

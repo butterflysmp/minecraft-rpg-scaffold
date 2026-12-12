@@ -1,0 +1,37 @@
+# THE GILDED SLINGSHOT (the seat's brief, 2026-12-12, B2). Ben, verbatim: "Next I want to build some new Ranger Weapons.
+# Gilded Slingshot, Gilded Bow, Gilded Crossbow. These are improved versions of the normal three obtained from the
+# nether. But we will add that in the loot pass. They will also have skins later with our pack"; "Gilded Slingshot /
+# Damage 14 / 0.6s wind up / Kinetic Uncommon".
+#
+# slingshot.yml WITH ONLY THESE DIFFERENCES (GildedWeaponsContentTest holds every other field equal): its id and name,
+# rarity uncommon, attack_damage 14, and model: slingshot. It fires, winds up, takes ammunition and prices its shot
+# exactly as the Slingshot does (that file's header is the account). No recipe: reached by `rpg give` until the loot pass.
+#
+# ITS LOOK, UNTIL BEN'S SKIN (B3): it BORROWS the Slingshot's pack model, rpg:slingshot/slingshot, whose wind-up frames
+# are scaled to 12 ticks, this weapon's wind_ticks (SlingshotContentTest holds the fit for every slingshot).
+id: gilded_slingshot
+display_name: "Gilded Slingshot"   # BEN
+element: kinetic                   # BEN: "Kinetic"
+rarity: uncommon                   # BEN: "Uncommon" (the Slingshot is common)
+class: ranger
+ranger_type: slingshot
+wind_ticks: 12                     # BEN: "0.6s wind up" (the Slingshot's 12)
+model: slingshot                   # B3: wears rpg:slingshot/slingshot until Ben's skin. CC'S CALL 2026-12-12
+material: stick
+attack_damage: 14                  # BEN: "Damage 14" (the Slingshot's 6)
+triggers:
+  draw:
+    cast:
+      type: projectile
+      # A UNIT, NOT A SPEED: each shot flies at this x its ammunition's power x the Bow's speed. 0.5 since 2026-12-07,
+      # Ben: "I want to decrease that to half a normal bows velocity. The power numbers should stay the same, but the
+      # actual in world representation of that (the ammo's travel speed) should be halved." It was 1.0.
+      speed: 0.5
+      gravity: 0.05              # SEAT PLACEHOLDER 2026-12-06: the plain Bow's authored value (bow.yml)
+      drag: 0.99                 # SEAT PLACEHOLDER 2026-12-06: the plain Bow's authored value (bow.yml)
+      max_lifetime_ticks: 120    # the Bow's
+    on_hit:
+      - type: weapon_damage
+        element: kinetic         # SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN
+      - type: knockback
+        strength: 0.1            # SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN (a travelling ranged weapon authors knockback)

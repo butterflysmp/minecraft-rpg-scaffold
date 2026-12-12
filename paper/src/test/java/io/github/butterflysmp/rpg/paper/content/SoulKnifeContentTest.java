@@ -125,7 +125,7 @@ class SoulKnifeContentTest {
             assertEquals(0.0, w.soulHarvesting(), w.id());
             others++;
         }
-        assertEquals(30, others, "control: every other shipped weapon was asked (ls content/weapons/*.yml | wc -l = 32, 2026-12-07: - dev_long_bow, deleted; 33, 2026-12-06: + dev_long_bow; 32, 2026-12-06: + slingshot; 31, 2026-12-01: + mini_golem_seeds; 30, 2026-12-01: + blaze_lantern; 29, 2026-11-29)");
+        assertEquals(33, others, "control: every other shipped weapon was asked (RESTATED 2026-12-12, B7: 30 -> 33, + the three gilded weapons, ls content/weapons/*.yml | wc -l = 35; ls content/weapons/*.yml | wc -l = 32, 2026-12-07: - dev_long_bow, deleted; 33, 2026-12-06: + dev_long_bow; 32, 2026-12-06: + slingshot; 31, 2026-12-01: + mini_golem_seeds; 30, 2026-12-01: + blaze_lantern; 29, 2026-11-29)");
         assertEquals("+1 Soul Harvesting", WeaponLoreLines.soulHarvestingLine(1.0), "the tooltip line, SEAT PLACEHOLDER");
         assertEquals("", WeaponLoreLines.soulHarvestingLine(0.0), "no line for a weapon granting none");
     }

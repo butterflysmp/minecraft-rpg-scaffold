@@ -51,7 +51,7 @@ class: ranger
 ranger_type: bow
 draw_ticks: 20                 # SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN: vanilla's own full draw
 material: bow
-attack_damage: 14
+attack_damage: 23              # BEN 2026-12-12: "bow damage 14 -> 23" (was 14)
 # quiver_size: REMOVED 2026-12-07 (the seat's Q2). A bow's arrows are the PLAYER'S quiver (Ben: "unlink the Quiver from Bows and link it to the player"), 24 at base (QuiverSize.PLAYER_BASE); the loader refuses a quiver_size on a bow. It was 8.
 reload_ticks: 160
 ammo: arrow

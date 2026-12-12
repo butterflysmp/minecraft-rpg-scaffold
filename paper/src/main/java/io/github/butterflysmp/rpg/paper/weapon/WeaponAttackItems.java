@@ -1,10 +1,12 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
-import io.github.butterflysmp.rpg.core.weapon.GearScore;
+import io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
+import io.github.butterflysmp.rpg.paper.content.EnchantRegistry;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,13 +39,18 @@ public final class WeaponAttackItems {
      * {@link #MAIN_HAND_SOURCE}, or an empty map if the hand holds no weapon of ours (or one with no
      * melee). This is the "desired" set the attack reconciler converges to.
      */
-    public static Map<String, Double> desiredAttackModifiers(Player player, Keys keys, WeaponRegistry weapons) {
+    public static Map<String, Double> desiredAttackModifiers(Player player, Keys keys, WeaponRegistry weapons,
+                                                             EnchantRegistry enchants) {
         Map<String, Double> desired = new HashMap<>();
         // THE GEAR SCORE OF THE ITEM IN HAND, read once, outside the optional -- it is a property of
         // the STACK, not of the definition, so two copies of one weapon scale differently. Read here
         // rather than inside the lambda because it is the same hand either way and a second read
         // would be a second chance for the two to disagree.
         int score = GearScoreItems.heldScore(player, keys, weapons);
+        // HEAVY SHOTS (B6, 2026-12-12): the held item's base_damage enchants join the AUTHORED figure, inside the score
+        // (BaseDamageEnchants.scaledBase), so the score and Power multiply them as they multiply the weapon. 0 for every
+        // item with none, which leaves the stat exactly scaledDamage(attack_damage, score), as before.
+        ItemStack held = player.getInventory().getItemInMainHand();
         WeaponItems.heldWeaponId(player, keys)
                 .flatMap(weapons::find)
                 // The gate is on the AUTHORED figure, deliberately, and not on the scaled one. They
@@ -52,8 +59,8 @@ public final class WeaponAttackItems {
                 // keeps "does this weapon have a melee hit at all" a property of the CONTENT rather
                 // than of the stack a player happens to be holding.
                 .filter(weapon -> weapon.attackDamage() > 0)
-                .ifPresent(weapon -> desired.put(MAIN_HAND_SOURCE,
-                        GearScore.scaledDamage(weapon.attackDamage(), score)));
+                .ifPresent(weapon -> desired.put(MAIN_HAND_SOURCE, BaseDamageEnchants.scaledBase(weapon.attackDamage(),
+                        DamageEnchantItems.baseDamageOn(EnchantItems.read(held, keys), weapon.id(), enchants), score)));
         return desired;
     }
 

@@ -105,8 +105,8 @@ class ExtendedMagContentTest {
             if (w.ranger().map(r -> r.type() == RangerType.CROSSBOW).orElse(false) && w.quiverSize() > 0) magazines.add(w.id());
         }
         assertEquals(magazines, rolls);
-        assertEquals(new TreeSet<>(List.of("boltor", "breacher", "crossbow", "dragons_breath", "locust")), rolls,
-                "the five shipped crossbows with a magazine");
+        assertEquals(new TreeSet<>(List.of("boltor", "breacher", "crossbow", "dragons_breath", "gilded_crossbow", "locust")), rolls,
+                "the six shipped crossbows with a magazine (RESTATED 2026-12-12, B7: five -> six, + gilded_crossbow)");
         for (String never : List.of("revenant_repeater", "slingshot", "bow", "short_bow", "withered_shortbow", "dragons_plume")) {
             assertFalse(rolls.contains(never), never);
         }

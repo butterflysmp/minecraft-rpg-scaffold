@@ -1,0 +1,38 @@
+# THE GILDED CROSSBOW (the seat's brief, 2026-12-12, B2). Ben, verbatim: "Next I want to build some new Ranger Weapons.
+# Gilded Slingshot, Gilded Bow, Gilded Crossbow. These are improved versions of the normal three obtained from the
+# nether. But we will add that in the loot pass. They will also have skins later with our pack"; "Gilded Crossbow / 76
+# Damage / Fire Rate 2.0s / Reload time 3s / Magazine 6 / Kinetic / Uncommon".
+#
+# crossbow.yml WITH ONLY THESE DIFFERENCES (GildedWeaponsContentTest holds every other field equal): its id and name,
+# rarity uncommon, attack_damage 76, quiver_size 6, and no craft_result (a crafted or dropped vanilla crossbow still
+# becomes the plain Crossbow). Its cooldown 40 and reload 60 are the Crossbow's since the same day's rebalance. It fires
+# one bolt a press from its magazine, reloads by left-click and wears as the Crossbow does (that file's header is the
+# account). No recipe: reached by `rpg give` until the loot pass.
+#
+# ITS LOOK, UNTIL BEN'S SKIN (B3): its material's, a vanilla crossbow.
+
+id: gilded_crossbow
+display_name: "Gilded Crossbow" # BEN
+element: kinetic               # BEN: "Kinetic"
+rarity: uncommon               # BEN: "Uncommon" (the Crossbow is common)
+class: ranger
+ranger_type: crossbow
+material: crossbow
+attack_damage: 76              # BEN: "76 Damage" (the Crossbow's 37)
+quiver_size: 6                 # BEN: "Magazine 6" (the Crossbow's 5)
+reload_ticks: 60               # BEN: "Reload time 3s"
+triggers:
+  right_click:
+    cooldown_ticks: 40         # BEN: "Fire Rate 2.0s" (on the 4-tick grid)
+    cast:
+      type: projectile
+      speed: 3.15              # READ: vanilla's crossbow arrow (getShootingPower 3.15f)
+      gravity: 0.05            # READ: AbstractArrow.getDefaultGravity
+      drag: 0.99               # N4 (2026-12-05): READ, AbstractArrow.getAirDrag 0.99f, applied after the move and before gravity
+      max_lifetime_ticks: 120  # ours; vanilla's arrow has no flight limit
+      body: arrow
+    on_hit:
+      - type: weapon_damage
+        element: kinetic
+      - type: knockback
+        strength: 0.1          # Ben, 2026-12-05: "2. sure" (0.1, the short bows' value, as a starting point)

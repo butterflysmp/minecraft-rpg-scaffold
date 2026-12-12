@@ -41,10 +41,16 @@ public final class SlingshotItems {
     /** {@code SoundEvents.EMPTY}'s id (READ, the 26.3 server jar). */
     static final Key SILENT = Key.key("minecraft", "intentionally_empty");
 
-    /** The item model a slingshot mints with, {@code rpg:slingshot/<id>}; none for any other weapon. */
+    /**
+     * The item model a slingshot mints with, {@code rpg:slingshot/<id>}; none for any other weapon. THE ID IS THE ONE IT
+     * BORROWS when it authors {@code model:} (B3, 2026-12-12: the Gilded Slingshot wears {@code rpg:slingshot/slingshot}
+     * until Ben's skin), else its own. Before B3 it was always its own id, which would have shown a gilded slingshot as
+     * the missing-model cube.
+     */
     public static Optional<NamespacedKey> modelOf(WeaponDefinition weapon) {
         if (!SlingshotDraw.isSlingshot(weapon)) return Optional.empty();
-        return Optional.ofNullable(NamespacedKey.fromString("rpg:slingshot/" + weapon.id()));
+        String wears = weapon.ranger().flatMap(io.github.butterflysmp.rpg.core.weapon.RangerSpec::model).orElse(weapon.id());
+        return Optional.ofNullable(NamespacedKey.fromString("rpg:slingshot/" + wears));
     }
 
     /** The wind-up: the consumable component above, on a minted slingshot only. Called after the meta is written. */

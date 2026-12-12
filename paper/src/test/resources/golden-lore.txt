@@ -79,7 +79,7 @@
 -- bow
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
-   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["14" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["23" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
@@ -118,7 +118,7 @@
    "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["37" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.5" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- crystal_shard_staff
@@ -185,6 +185,28 @@
    "create fire by striking flint with mana." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- gilded_bow
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["36" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- gilded_crossbow
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/6" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["76" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- gilded_slingshot
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["14" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- golden_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -977,7 +999,7 @@ armor.slotNoun(FEET) = Boots
 -- bow + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
-   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["16.1" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["26.45" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
@@ -1035,12 +1057,20 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- crossbow + heavy_shots 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["49" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- crossbow + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Magazine: --/5" color=#AAAAAA O=. B=. S=. U=. I=F
    "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["42.55" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.5" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- crystal_shard_staff + attunement 3
@@ -1149,6 +1179,36 @@ armor.slotNoun(FEET) = Boots
    "create fire by striking flint with mana." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- gilded_bow + power 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["41.4" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- gilded_crossbow + heavy_shots 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/6" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["88" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- gilded_crossbow + power 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Magazine: --/6" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["87.4" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- gilded_slingshot + power 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["16.1" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- golden_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1297,4 +1357,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 164 renderings ===
+=== 172 renderings ===

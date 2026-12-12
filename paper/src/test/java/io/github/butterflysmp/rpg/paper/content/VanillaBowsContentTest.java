@@ -56,7 +56,7 @@ class VanillaBowsContentTest {
         assertEquals(Rarity.COMMON, bow.rarity());              // Ben: "Both common and kinetic"
         assertEquals("kinetic", bow.element());
         assertEquals("bow", bow.material());
-        assertEquals(14.0, bow.attackDamage(), 0.0);            // Ben: "Bow at 14"; x force is SEAT PLACEHOLDER
+        assertEquals(23.0, bow.attackDamage(), 0.0);            // RESTATED 2026-12-12 (B7: 14 -> 23), BEN: "bow damage 14 -> 23"; was Ben: "Bow at 14"; x force is SEAT PLACEHOLDER
         // 2026-12-07 (the seat's Q2; Ben: "unlink the Quiver from Bows and link it to the player"). It was 8, on the bow.
         assertEquals(0, bow.quiverSize());
         assertEquals(io.github.butterflysmp.rpg.core.weapon.RoundStore.PLAYER_QUIVER, bow.roundStore());
@@ -85,10 +85,10 @@ class VanillaBowsContentTest {
         // charge, through 'shot'; that is the record in crossbow.yml's header. Ben's 37 stands.
         assertTrue(crossbow.vanillaShotTrigger().isEmpty(), "the Crossbow binds no shot");
         assertEquals(5, crossbow.quiverSize(), "SEAT PLACEHOLDER 2026-12-05: a magazine of 5");
-        assertEquals(40, crossbow.reloadTicks(), "SEAT PLACEHOLDER 2026-12-05");
+        assertEquals(60, crossbow.reloadTicks(), "RESTATED 2026-12-12 (B7: 40 -> 60), BEN: \"Crossbow Reload time 2s -> 3s\"; was a SEAT PLACEHOLDER of 2026-12-05");
         assertEquals("Magazine", crossbow.storeName());
         var shot = crossbow.trigger("right_click").orElseThrow().ability();
-        assertEquals(20, shot.cooldownTicks(), "the fire interval, SEAT PLACEHOLDER 2026-12-05");
+        assertEquals(40, shot.cooldownTicks(), "the fire interval, RESTATED 2026-12-12 (B7: 20 -> 40), BEN: \"Crossbow Time between shots 1.0s -> 2.0s\"; was a SEAT PLACEHOLDER of 2026-12-05");
         var cast = assertInstanceOf(CastSpec.Projectile.class, shot.cast(), "our projectile");
         assertEquals(3.15, cast.speed(), 0.0, "READ: vanilla's crossbow arrow, getShootingPower 3.15f");
         assertEquals(0.05, cast.gravity(), 0.0, "READ: AbstractArrow.getDefaultGravity");

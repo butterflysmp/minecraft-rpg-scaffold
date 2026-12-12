@@ -416,7 +416,7 @@ public final class PlayerHealthSystem implements HealthListener {
             stats.reconcileMaxModifiers(id, AccessoryContributions.merged(AccessoryContributions.merged(desiredMax, fromSet.sources(AccessoryStat.MAX_HEALTH)),
                     fromAccessories.sources(AccessoryStat.MAX_HEALTH), fromFragments.sources(AccessoryStat.MAX_HEALTH),
                     fromLevel.sources(AccessoryStat.MAX_HEALTH)));
-            Map<String, Double> desiredAttack = WeaponAttackItems.desiredAttackModifiers(player, keys, weapons);
+            Map<String, Double> desiredAttack = WeaponAttackItems.desiredAttackModifiers(player, keys, weapons, enchants);
             stats.reconcileAttackModifiers(id, desiredAttack);
             Map<String, Double> desiredSpeed = AttackSpeedModifierItems.desiredModifiers(player, keys);
             stats.reconcileAttackSpeedModifiers(id, desiredSpeed);

@@ -124,16 +124,21 @@ public final class EnchantLoader {
         // wrote. A cross-file rule, so it is checked here, after every file is parsed and before any is registered.
         java.util.Map<String, java.util.List<String>> guaranteedByWeapon = new java.util.TreeMap<>();
         for (EnchantDefinition def : parsed) {
-            if (def.guaranteed()) guaranteedByWeapon.computeIfAbsent(def.weapon(), w -> new java.util.ArrayList<>()).add(def.id());
+            if (!def.guaranteed()) continue;
+            // B6 (2026-12-12): an enchant may name several weapons, and it is guaranteed in the slot of EACH.
+            for (String w : def.weapons()) guaranteedByWeapon.computeIfAbsent(w, k -> new java.util.ArrayList<>()).add(def.id());
         }
+        parsing:
         for (EnchantDefinition def : parsed) {
-            java.util.List<String> same = def.guaranteed() ? guaranteedByWeapon.get(def.weapon()) : null;
-            if (same != null && same.size() > io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES) {
-                skipped++;
-                log.warning("Skipping malformed enchant '" + def.id() + ".yml': weapon '" + def.weapon() + "' has "
-                        + same.size() + " guaranteed enchants " + same + "; its slot shows at most "
-                        + io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES);
-                continue;
+            for (String w : def.guaranteed() ? def.weapons() : java.util.List.<String>of()) {
+                java.util.List<String> same = guaranteedByWeapon.get(w);
+                if (same.size() > io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES) {
+                    skipped++;
+                    log.warning("Skipping malformed enchant '" + def.id() + ".yml': weapon '" + w + "' has "
+                            + same.size() + " guaranteed enchants " + same + "; its slot shows at most "
+                            + io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES);
+                    continue parsing;
+                }
             }
             registry.register(def);
         }
@@ -157,7 +162,9 @@ public final class EnchantLoader {
     private EnchantDefinition parse(String id, ConfigurationSection s) {
         GearClass gearClass = gearClass(s.getString("class"), id, effect(s.getString("effect"), id));
         String element = element(s.getString("element"), id);
-        String weapon = weapon(s.getString("weapon"), id, gearClass);
+        java.util.List<String> weapons = weapons(s, id, gearClass);
+        // A behaviour names one weapon (the record refuses more); the behaviour block reads that one, or none.
+        String weapon = weapons.size() == 1 ? weapons.get(0) : null;
         // Both element: and weapon: is refused by the RECORD (EnchantDefinition), by name: one place owns that rule.
         return new EnchantDefinition(id, s.getString("display_name", id), s.getInt("max_level", 1),
                 effect(s.getString("effect"), id),
@@ -173,7 +180,7 @@ public final class EnchantLoader {
                 // Bukkit registry that this loader deliberately cannot.
                 s.getString("icon", EnchantDefinition.DEFAULT_ICON),
                 requires(s.getString("requires"), id),
-                element, weapon, behaviour(s, id, weapon), guaranteed(s, id),
+                element, weapons, behaviour(s, id, weapon), guaranteed(s, id),
                 armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id));
     }
 
@@ -670,6 +677,33 @@ public final class EnchantLoader {
                     + "'; expected head, chest, legs or feet");
         }
         return slot;
+    }
+
+    /**
+     * {@code weapon:}, ONE ID OR A LIST OF THEM (the seat's B6, 2026-12-12: Heavy Shots belongs to the Crossbow and the
+     * Gilded Crossbow). A scalar reads exactly as it did before, so every shipped enchant loads unchanged. Each id is held
+     * to {@link #weapon}'s rules, by name. Absent is none; an empty list is refused, as a blank scalar is.
+     */
+    private java.util.List<String> weapons(ConfigurationSection s, String id, GearClass gearClass) {
+        if (!s.contains("weapon")) return java.util.List.of();
+        if (!s.isList("weapon")) {
+            String one = weapon(s.getString("weapon"), id, gearClass);
+            return one == null ? java.util.List.of() : java.util.List.of(one);
+        }
+        java.util.List<?> raw = s.getList("weapon");
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares weapon: [] with no weapon in it; leave it out"
+                    + " unless it belongs to a weapon");
+        }
+        java.util.List<String> out = new java.util.ArrayList<>(raw.size());
+        for (Object entry : raw) {
+            if (!(entry instanceof String text)) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares weapon: entry '" + entry
+                        + "', which is not a weapon id");
+            }
+            out.add(weapon(text, id, gearClass));
+        }
+        return out;
     }
 
     private String weapon(String raw, String id, GearClass gearClass) {

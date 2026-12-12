@@ -39,6 +39,7 @@ public final class ItemEnchantTermsReader {
         return new ItemEnchantTerms(behaviours,
                 DamageEnchantItems.percentOn(state, weapon, enchants),
                 EnchantValues.totalFor(state, enchants, EnchantEffect.CRIT_CHANCE),
-                prose);
+                prose,
+                DamageEnchantItems.baseDamageOn(state, weapon.id(), enchants));   // B6: the stat's own read
     }
 }

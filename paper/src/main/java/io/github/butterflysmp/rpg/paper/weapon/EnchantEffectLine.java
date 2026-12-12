@@ -117,6 +117,9 @@ public final class EnchantEffectLine {
                 double percent = DamageEnchants.percentAt(definition.valueByLevel(), level);
                 yield String.format("+%.0f%% damage", percent);
             }
+            // HEAVY SHOTS (B6, 2026-12-12): the level's flat points, added to the weapon's base. WORDING: SEAT PLACEHOLDER
+            // 2026-12-12, OPEN FOR BEN. No "inert" arm: it rolls only in slot 0 of the weapons it names.
+            case BASE_DAMAGE -> "+" + number(EnchantCurve.valueAt(definition.valueByLevel(), level)) + " damage";
             case BLOCK_DR -> {
                 // The gate is enforced at the content boundary (a BLOCK_DR enchant must be
                 // class: shield), so the only way to be holding one on the wrong gear is the dev

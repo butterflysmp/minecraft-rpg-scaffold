@@ -47,11 +47,11 @@ ranger_type: crossbow
 material: crossbow
 attack_damage: 37
 quiver_size: 5                 # SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN: the magazine
-reload_ticks: 40               # SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN
+reload_ticks: 60               # BEN 2026-12-12: "Crossbow Reload time 2s -> 3s" (was 40, a SEAT PLACEHOLDER of 2026-12-05)
 craft_result: crossbow
 triggers:
   right_click:
-    cooldown_ticks: 20         # SEAT PLACEHOLDER 2026-12-05: the fire interval (on the 4-tick grid)
+    cooldown_ticks: 40         # BEN 2026-12-12: "Crossbow Time between shots 1.0s -> 2.0s" (was 20, a SEAT PLACEHOLDER of 2026-12-05; on the 4-tick grid)
     cast:
       type: projectile
       speed: 3.15              # READ: vanilla's crossbow arrow (getShootingPower 3.15f)

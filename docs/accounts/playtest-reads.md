@@ -2500,3 +2500,287 @@ Not unarmed-only: `WeaponFire.java:420` also stops staves, bows and tools, and t
 **UNVERIFIED:** a tool's wear on a punch-style hit; any route by which an unconverted vanilla sword reaches a hand; a
 vanilla Strength potion's effect on (b) and (c); whether our custom health moves on a PvP punch. **Not read:** the
 client (what the player hears is inferred from vanilla raising or not raising the event).
+
+## S1 TO S7 AND X1 TO X5. A SLINGSHOT WHOSE MATERIAL IS A BOW, AND PIERCING (READS ONLY, NOTHING BUILT)
+
+*From the seat's brief of 2026-12-12 (the Ranger rebalance and the gilded weapons, PART 2). Ben: "One change i'd like to
+make is slingshots having durability. This would just be changing the slingshot material to a bow the whole time. Let me
+know if there are any drawbacks to this", and "Gilded & Regular Crossbow (Weapon Slot) : Piercing - Pierces 1/2/3 times".
+**NOTHING HERE IS BUILT.** The slingshot's material is still `stick` and no projectile pierces.*
+
+**How it was read.** Vanilla and Paper by `javap -c -p` on the pinned jars: the server jar `run/versions/26.3/paper-26.3.jar`
+(its manifest reads `Implementation-Version: 26.3-273-f9a9898`, `Build-Number: 273`, the build `pom.xml` pins as
+`26.3.build.273-stable`) and `paper-api-26.3.build.273-stable.jar`. Our code at this PR's base, `bc70a7f7`; none of the files
+cited below is changed by the PR. Line numbers are at that base. **READ** is a thing seen in the bytecode or the source;
+**INFERRED** is a conclusion from READ facts that no run has shown; **UNVERIFIED** is neither.
+
+### IN PLAIN WORDS (for Ben)
+
+- **Making the slingshot a bow is NOT a one-line change, and as a one-line change it would break the slingshot.** A bow
+  only starts drawing if the player has an ARROW somewhere. A slingshot fires pebbles, so with no arrows it would do
+  nothing at all. With arrows, letting go would fire the slingshot's shot AND ALSO shoot one of the player's real arrows,
+  which our guard then cancels after the arrow is already gone.
+- **The durability part itself would mostly work.** Our wear code already charges a slingshot's shot. It does nothing
+  today only because a stick has no durability. On a bow it would wear, break at 0 like the Bow, and start offering
+  Unbreaking.
+- **Old slingshots change over on their own when a player logs in**, because a login re-makes every weapon a player
+  carries from its current file, material included. One sitting in a chest or the vault stays a stick until it is picked
+  up, and still fires.
+- **There is a smaller way to get the same durability:** keep the stick and give it a durability bar of its own. Minecraft
+  lets any single item carry one. That avoids every bow problem above, but it needs a small change to how we read a
+  weapon's durability. Both ways, and their risks, are below (S7).
+- **Piercing needs new code in the one place every bolt decides what it hit.** Today a crossbow bolt stops at the first
+  thing it touches, including a party member it is not allowed to hurt. Pierce needs the bolt to remember who it hit and
+  keep flying. The beam weapon Knell Beam already does this for a beam, so there is a pattern to copy. One crit roll
+  covers all the bodies it hits.
+
+### S1. The use and the release of a bow-material item that carries our consumable component — READ unless marked
+
+- **READ: `BowItem.use` overrides `Item.use`, and never reads the `consumable` component.** Disassembled: it calls
+  `Player.getProjectile(bow)`; if that is empty and `Player.hasInfiniteMaterials()` is false it returns
+  `InteractionResult.FAIL`; otherwise `Player.startUsingItem(hand)` and `CONSUME`. The component is read only in the base
+  `Item.use` (`DataComponents.CONSUMABLE` -> `Consumable.startConsuming`), which `BowItem` does not call.
+- **READ: a bow's projectile is `ARROW_ONLY`** (`BowItem.getAllSupportedProjectiles` returns that field).
+- **INFERRED: so a bow-material slingshot starts winding up only when the player carries an arrow (or is in creative).** A
+  player with only pebbles right-clicks and nothing moves. The client runs the same `use` to predict the animation, so it
+  would not animate either (the client jar was not read for this: UNVERIFIED).
+- **READ: `BowItem.getUseDuration` is the constant `72000`.** The base `Item.getUseDuration` would have read
+  `Consumable.consumeTicks`; the bow's override never does. Our `SlingshotItems.CONSUME_SECONDS` (3600, an hour) would no
+  longer govern the use. It happens to equal 72000 ticks, so the length of a hold would not change.
+- **READ: `BowItem.releaseUsing`** reads `getProjectile` (returns if empty), computes `getPowerForTime`, returns if below
+  `0.1`, calls `draw(...)` (where `useAmmo` takes the arrow), then `shoot(...)` (where `EntityShootBowEvent` is fired), then
+  plays `ARROW_SHOOT` and awards `ITEM_USED`.
+- **READ: our release entry.** `PlayerStopUsingItemEvent` -> `RpgListeners.onStopUsingItem` -> `releaseBow`, which offers
+  the item to `SlingshotDraw.onRelease` first and returns if it took it. **`SlingshotDraw.onRelease` never calls
+  `clearActiveItem()`** (its class note: "a slingshot is not a bow, and its item's own `releaseUsing` does nothing").
+  `PlumeDraw.onRelease` does call it, and its class note is the READ of why that clear is what stops vanilla's release from
+  running at all (`LivingEntity.releaseUsingItem` re-reads `useItem` after the event).
+- **INFERRED, the release of a bow-material slingshot with an arrow in the inventory:** our `SlingshotDraw` fires the
+  slingshot's shot and spends one ammunition item. Vanilla's `BowItem.releaseUsing` then runs, takes an arrow, and builds
+  a vanilla arrow. `EntityShootBowEvent` fires.
+- **READ, who acts on that event.** `RpgListeners.onManagedBowShot` asks `PlumeDraw.suppressManagedBowShot`, whose gate is
+  `drawManaged`: material `bow` AND the weapon binds `draw`. **A slingshot binds `draw`** (`slingshot.yml`'s `triggers:`
+  holds `draw:`), so on a bow material it IS "managed". The handler logs the warning `THE RELEASE CLEAR DID NOT TAKE ... AN
+  ARROW HAS ALREADY BEEN CONSUMED` and cancels the shot. The arrow is gone. `onVanillaShot` does nothing: it acts only on a
+  weapon binding `shot`. `onMirrorShot` cancels only if the arrow taken was the Nexus mirror.
+- **INFERRED: `PlumeDraw.onDrawStarted` would also watch a bow-material slingshot,** because `drawManaged` is true for it.
+  On a right-click that vanilla refused for want of an arrow, its first tick sends `PlumeNotice.noArrow`, the BOW's "no
+  arrow" notice, on a slingshot.
+
+### S2. What the slingshot gains and loses — READ unless marked
+
+- **READ: maximum durability.** `Items.BOW` is registered with `Item$Properties.durability(384)`. `Items.STICK` carries no
+  durability call. `WeaponDurability.maxOf` reads `item.getType().getMaxDurability()`, the MATERIAL's.
+- **READ: where a shot's wear is charged.** `WeaponFire.attemptSlingshot` calls the same private `WeaponFire.attempt` as
+  every engine weapon. That method builds its `CastExecutor` with the use listener
+  `() -> WeaponDurability.applyWearOnUse(...)`, and `CastExecutor` runs it for a basic attack (`isBasicAttack(onHit)`); the
+  slingshot's `draw` `on_hit` is `weapon_damage` then `knockback` (`slingshot.yml`), the basic attack's payload. On
+  a stick `maxOf` is empty and `wearOnce` returns at once. **INFERRED: on a bow the slingshot's shot would wear one point
+  per shot**, Unbreaking rolled, exactly as a Bow's engine shot does.
+- **READ: what breaking does.** `wearOnce` stops at broken (`Durability.isBroken`), never destroys, and sends
+  `BrokenNotice`. `WeaponFire`'s broken gate then refuses every press. **INFERRED: but vanilla's OWN wear would also reach
+  a bow-material slingshot** if vanilla's release ran (S1). `onVanillaShotWeaponWear` cancels vanilla wear only for a
+  weapon binding `shot`, and a slingshot binds `draw`. Uncancelled vanilla wear can DESTROY the item. Whether vanilla wears
+  the bow when the shot event is cancelled is **UNVERIFIED** (`ProjectileWeaponItem.shoot`'s order was not read past the
+  event).
+- **READ: Unbreaking.** It rolls only on durable gear (`EnchantRoll.Has.durability`, from the material's measured
+  max-damage, `ShippedDurability`). `EnchantQuantityGateTest`'s row `slingshot=deft_hands,extended_mag,unbreaking` records
+  the slingshot losing it "a stick has no durability". **INFERRED: on a bow it would roll Unbreaking again.**
+  `ShippedDurability.MAX_DAMAGE` would need no new row, since `bow` is already measured.
+- **READ: the anvil and the grindstone.** No handler of ours touches either. A grep for `PrepareAnvilEvent`,
+  `PrepareGrindstoneEvent`, `PrepareResultEvent`, `AnvilInventory`, `GrindstoneInventory` and `InventoryType.ANVIL/GRINDSTONE`
+  over `paper/src/main/java` gives ONE hit, and it is prose about smithing (`RpgListeners`, the `PrepareSmithingEvent` note).
+  Positive control: `PrepareSmithingEvent` itself is found in 2 files. **INFERRED: a bow-material slingshot enters both
+  menus as every minted Bow already does today** (an anvil repair or a grindstone on minted gear is unguarded for every
+  durable weapon; not new with this change).
+
+### S3. Slingshots that already exist as sticks — READ unless marked
+
+- **READ: a refresh CHANGES the material.** `WeaponItems.remint` starts from `mint(current, ...)`, and `mint` builds
+  `new ItemStack(materialOf(weapon.material()))`. It then copies the instance data onto the fresh stack:
+  `carryInstanceData`, which carries the wear and the score, plus the enchants. **So a refresh re-makes a stick slingshot as
+  whatever material the file now says.**
+- **READ: when a refresh runs.** `RpgListeners.onJoin` calls `GearRefresher.refresh`, which walks the joining player's own
+  inventory (`getContents`) and re-mints every tagged item whose id is still loaded (`RefreshVerdict.Remint`).
+  **INFERRED: a stick slingshot in his inventory becomes a bow-material one at his next join.** One in a chest, an ender
+  chest or the vault is never walked, so it stays a stick until it is carried and the player rejoins (or runs
+  `/rpg refresh`).
+- **INFERRED: a stick slingshot still fires after the change.** The release finds it by its weapon id
+  (`SlingshotDraw.slingshot` -> `isSlingshot`, keyed on the definition's type and `wind_ticks`, never the material). Its
+  stack still carries the consumable component it was minted with, so the base `Item.use` still starts its wind-up. It
+  would not wear (`maxOf(stick)` is empty). So two slingshots would behave differently until every stick is refreshed.
+- **READ: nothing else changes an item's material.** A grep for `setType(` and `withType(` over `paper/src/main/java`
+  finds only block writes (`ArenaTemplates`, `FightWorlds`, `SelfTestPad`).
+
+### S4. Every place keyed on the stick or on a bow that a bow-material slingshot would newly touch or leave — READ unless marked
+
+- **The recipe** (`content/recipes/slingshot.yml`, `mints: slingshot`): mints by id. The result's material comes from the
+  definition. **INFERRED: unchanged.** The ingredients (string, stick, leather) are not the slingshot itself.
+- **Convert-on-arrival** (`ArrivalClaims.decide`): `if (tagged) return LEAVE_TAGGED`. A minted slingshot carries our
+  weapon id, so it is **never taken for the vanilla-converting Bow**, whatever its material (READ). The `bow` material's
+  claim (`Convert-on-arrival: ... bow=bow`) touches only an untagged plain bow.
+- **Mint-on-craft** (`CraftResultIndex`, keyed on `craft_result`): the slingshot declares none. **INFERRED: unchanged.**
+- **Plain items and the ammo tooltip:** `PlainItems.isPlain` is "no key of ours". Neither reads the material (READ, the
+  37-line class). **UNVERIFIED:** the ammo tooltip's per-material rules were not re-read for `bow`.
+- **The catalogue** lists by definition, not material (`CatalogueListing.of(gear)`). **INFERRED: unchanged.**
+- **NEWLY TOUCHED, READ:**
+  - `PlumeDraw.drawManaged` keys on material `bow` plus a `draw` binding (S1: the release guard and the no-arrow notice).
+  - `SlingshotDraw.BOW_ID = "bow"` is the plain Bow's ID, not its material (every slingshot's speed is priced off the Bow's
+    draw speed). Unchanged by the material.
+- **LEFT, READ:** `EnchantQuantityGateTest` and `UnbreakingDurabilityContentTest` record the slingshot losing Unbreaking
+  for want of durability. Both would move.
+
+### S5. The pack — READ
+
+`assets/rpg/items/slingshot/slingshot.json` is a `minecraft:condition` on `minecraft:using_item`:
+
+- **When false:** `minecraft:item/stick`.
+- **When true:** a `minecraft:range_dispatch` on `minecraft:use_duration` at `scale` `0.0833333333` (1/12, the slingshot's
+  12-tick wind), with these frames:
+  - `bow_pulling_0` as the fallback
+  - `bow_pulling_1` at threshold 0.65
+  - `bow_pulling_2` at threshold 0.9
+
+Neither property reads the item's material. The item model is chosen by the stack's `item_model`, not its material.
+**INFERRED: it renders the same on a bow** (still a stick at rest), with one visible difference: a bow-material item has
+a maximum damage, so the client draws a durability bar once it is worn. That the frames advance needs the use to START,
+which S1 says a bow does only with an arrow (the client side is UNVERIFIED).
+
+### S6. What a stick, and a bow, can be used for that a slingshot should not — READ unless marked
+
+- **Crafting:** `RpgListeners.onPrepareCraft` empties the result when the matrix `CONTAINS_GEAR`
+  (`CraftMatrixScreen.verdict`), and `onCrafterCraft` refuses the Crafter block, which that event cannot reach. **A minted
+  slingshot cannot be a crafting ingredient as a stick today, nor as a bow (the dispenser's ingredient) after.**
+- **Fuel:** **both are vanilla fuel.** `Items.STICK` and `Items.BOW` are each registered with
+  `Item$Properties.cookingFuel(...)`; the burn times were not read (UNVERIFIED). Our only furnace guard,
+  `onAccessoryFurnaceBurn`, refuses an ACCESSORY in the smelting slot and says nothing about fuel. **INFERRED: a minted
+  slingshot can be burned as fuel today, and so can every minted Bow.** A material change would not open this, and does
+  not close it.
+
+### S7. The smallest safe build, its alternatives, and every risk — INFERRED throughout; NOTHING BUILT
+
+**A. KEEP THE STICK; GIVE THE ITEM ITS OWN DURABILITY (the smaller and safer build).** Mint the slingshot with the
+`max_damage` (and `damage`) data components on its stick. Any item with a maximum stack size of 1 may carry them, and
+every minted weapon already has one (`setMaxStackSize(1)`). Then:
+
+1. `WeaponDurability.maxOf` reads the stack's own maximum damage, falling back to the material's.
+2. `ShippedDurability`, the content-side mirror that decides Unbreaking's pool, learns the same.
+3. Nothing in S1 moves: the wind-up stays the consumable component's, no arrow is needed, vanilla's bow release never
+   runs, and `drawManaged` never matches.
+
+The wear already reaches `applyWearOnUse` (S2). **Its risks:**
+
+- `maxOf` is read by every durable item: the broken gate, armour, shields, `/rpg durability`. A component-first read
+  changes nothing for an item without the component, but that is a claim a test must hold across all shipped gear.
+- The durability value would be a number Ben has not given (a bow's is 384).
+- Old sticks gain the bar only when refreshed (S3).
+
+**B. MATERIAL `bow`, AS BEN DESCRIBED IT.** The least it needs:
+
+1. **Starting a use without an arrow.** `BowItem.use` FAILs, so ours must start the use itself: cancel the interact, then
+   `startUsingItem`. That API was not read, and the client's own prediction would still refuse to animate without an
+   arrow (UNVERIFIED). This is the hard part, and it may be impossible to make look right.
+2. **`SlingshotDraw.onRelease` must `clearActiveItem()` before vanilla's release**, as `PlumeDraw.onRelease` does, or an
+   arrow is taken and shot on every release.
+3. **`PlumeDraw.drawManaged` must exclude a slingshot**, or it claims the draw and sends the bow's no-arrow notice.
+4. **Vanilla's wear must be cancelled for it** (`onVanillaShotWeaponWear`, keyed today on `shot`), or vanilla can destroy
+   it.
+
+**Its risks:**
+
+- Every one of the four is a path that fails silently on a server with one tester and an arrow in his bag.
+- Old sticks change at the next join (S3).
+- Unbreaking returns to its pool (S2).
+- Two gate tests move.
+
+**C. ANOTHER DURABLE MATERIAL that does not override `use`** (a material whose item class does not override `Item.use`, so
+the consumable component still starts the wind-up). This was NOT read: which durable vanilla items leave `use` to the base
+class is UNVERIFIED. Candidates would need the same check S1 did for the bow.
+
+### X1. How a crossbow's bolt flies, and how its hit is resolved — READ
+
+- **Our own stepped projectile, with a real arrow entity as its LOOK only.**
+  - `crossbow.yml`'s `right_click` is a `CastSpec.Projectile` with `body: arrow`. `CastExecutor.launch` -> `launchOne` ->
+    `ProjectileFlight.launch` (core), which spawns the body through `CombatWorld.spawnBoltMarker`.
+  - `PaperCombatWorld.spawnBoltMarker` -> `spawnArrowBody` spawns a vanilla `Arrow` (`world.spawnArrow`), driven by
+    velocity each tick.
+  - That arrow's OWN hits are cancelled: `RpgListeners.onPlumeBodyHit` cancels its `ProjectileHitEvent`, and
+    `onPlumeBodyDamage` its damage (the long note in `spawnArrowBody` records why).
+- **What ends the flight at a body:** `ProjectileFlight.step`, lines 274-295.
+  - Each tick traces the segment travelled: `world.castRay(position, next, caster.id(), attacker)`, which is
+    `PaperCombatWorld.castRay`, a Bukkit `rayTrace` returning the FIRST block or body.
+  - On ANY hit it calls `resolve` (the body goes), then `onImpact.at(admitted ? body : null, point)`, and `return`s. **The
+    first body or block struck ends the bolt.**
+  - The impact is `CastExecutor.detonate`, which runs `effects.applyAll(ability.onHit(), caster, target, impact)`.
+
+### X2. What "strike, keep flying, never the same body twice, stop after N more" needs — INFERRED from X1's READ
+
+1. **A step that does not end on an admitted body.** After `onImpact.at(body, point)`, it records the body's id in an
+   already-hit set and continues from the hit point. That means re-tracing the REST of this tick's segment, because one
+   segment can cross two bodies, and stopping when the count passes 1 + N.
+2. **A trace that can skip several ids.** `castRay` takes ONE `ignoreId` (the caster). Either it takes a set, or the
+   flight uses the Knell Beam's per-segment sweep: `CombatWorld`'s `RaySweep`, which returns every live body near a
+   segment with its entry point. That sweep is the existing pierce precedent (`CastExecutor`'s piercing-ray walk; RAYS only
+   today), and its javadoc already names the already-hit set.
+3. **A block still ends it.**
+4. **Vanilla's pierce is NOT in play and not usable here.** The API has `AbstractArrow.getPierceLevel` and
+   `setPierceLevel` (READ, `paper-api-26.3.build.273-stable`). But our bolt's arrow is a visual whose every hit we cancel
+   (X1). Vanilla's pierce would act only if vanilla resolved the hits, which would abandon our damage path.
+
+### X3. What a bolt does today at a body it may not hit — READ
+
+- **A dead body, a down player's copy, the shooter himself:** passed through. `castRay`'s filter is
+  `LiveTargets.except(casterId)`, where `isLive` means alive, valid and not a `FightCopies` copy.
+- **The shooter's summon (a refused cell of the sides table):** passed through. That is the second half of `castRay`'s
+  filter (`MobHostility.refusedSummonCell`), with a `SIDES pass` line under the trace.
+- **A party member (allied), or a player the PvP path spares:** NOT passed. `castRay` returns him. `step` computes
+  `admitted == false` and calls `onImpact.at(null, point)`. **The bolt ENDS on him, untargeted, dealing nothing**
+  (`ProjectileFlight.step`'s comment at line 279-280: "the shot ends on him, untargeted").
+- **A pierce must decide whether such a body ends the bolt, is passed, or counts as one of the N.** That is a ruling, not
+  a read.
+
+### X4. Is a bolt's crit and its numbers fixed at the shot or rolled per body? — READ
+
+**Fixed at the shot.** `Caster` (core) is a record carrying `attackDamage`, `enchantDamagePercent`, `critMultiplier`,
+`triggerScore` and the behaviours, built once at the cast. `launchOne` hands that ONE `Caster` into the flight's impact
+lambda (`detonate(ability, caster, target, point)`). `CastExecutor`'s notes say the same of every multi-hit cast:
+
+- line 840: "The caster is FROZEN at the cast: one Caster, one crit"
+- line 1882: "the cast's one crit roll applies to every body"
+
+**INFERRED: a pierce that reuses the impact lambda deals every body the same number and the same crit.** (The crossbow's
+shot is an engine shot; `ShotStamp` belongs to the vanilla-driven `shot` path and is not in play.)
+
+### X5. The smallest safe build for "pierces 1 / 2 / 3 times, full damage to each body struck" — INFERRED; NOTHING BUILT
+
+1. **Core first.** Give `ProjectileFlight.step` a pierce count:
+   - On an admitted body it lands `onImpact.at(body, point)`, adds the id to a set carried step to step, and goes on from
+     `point` along the remaining displacement.
+   - It stops on a block, at the lifetime, or on the (N+1)th body.
+   - A pierce of 0 is today's path, byte for byte, which is how the Knell Beam's sweep was added.
+2. **The pierce reaches the flight as a behaviour** of the weapon-slot enchant (as Airburst's does, through
+   `BehaviourCasts`), never as a content key on the crossbow.
+3. **The trace.** Either `castRay` grows an exclude set, or the projectile path reuses `RaySweep` per segment.
+
+**Seams a test can execute without a server:**
+
+- `ProjectileFlight` against a fake `CombatWorld`, as `ProjectileHomingTest` already does. Two bodies in one segment, the
+  same body on two ticks (struck once), N+1 bodies (N+1 struck, the bolt ends), a block between (ends), an allied body
+  (whatever Ben rules, X3).
+- The `Caster` frozen across all of them (X4: every hit's amount equal).
+
+**Alternatives:**
+
+- Pierce as a `CastSpec.Projectile` field set by a cast tune (as Fast and Fungal's cooldown is), not a behaviour.
+- The vanilla arrow's own pierce level (X2: rejected; it abandons our damage path).
+
+**OPEN FOR BEN, before any build:** does a pierced bolt stop at a party member, pass through him, or count him?
+
+### S1 TO X5: WHAT WAS NOT READ
+
+- The client jar: whether the client animates a bow-material item's use without an arrow (S1, S5).
+- `ProjectileWeaponItem.shoot` past the event: whether vanilla wears a bow whose shot event was cancelled (S2).
+- The burn times of a stick and a bow (S6).
+- The `startUsingItem` route for B (S7).
+- Which durable materials leave `Item.use` to the base class (S7 C).
+- The ammo tooltip's per-material rules (S4).
