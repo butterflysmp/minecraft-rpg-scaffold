@@ -1,0 +1,26 @@
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN. The Fire cells' Ultimate (the seat's all-pairs brief, C2).
+#
+# A COPY OF BEN'S FIRE MELEE PLACEHOLDER (ultimate_placeholder_melee.yml): its shape, every number and its visual,
+# with element fire throughout. NOT A DESIGN AND NOT A PROPOSAL: nothing may be derived from these numbers. The name's
+# colour is fire's (elements/fire.yml).
+#
+# Offered by every new Fire cell (builds/<class>_fire.yml). cooldown_ticks is a multiple of 4. 1200 ticks = 60 s.
+
+id: placeholder_ultimate_fire
+display_name: "<red>Fire Ultimate (placeholder)</red>"
+element: fire
+cooldown_ticks: 1200
+cost:
+  resource: mana
+  amount: 60
+cast:
+  type: self
+on_hit:
+  - type: visual
+    visual_id: solar_detonation
+  - type: burst
+    radius: 5.0
+    effects:
+      - type: damage
+        amount: 25
+        element: fire

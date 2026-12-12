@@ -268,6 +268,11 @@ class PoolLoaderTest {
      * M2 added {@code melee.yml} to this list, and the cell count stayed three. Was {@code exactlyTheThreeFireCellsShip}
      * until U6 (2026-11-29) added {@code melee_undead.yml}, the first cell of another element: FOUR cells, three fire and
      * one undead, beside the two class files.
+     *
+     * <p><b>2026-12-11 (the seat's all-pairs brief, build/a-all-pairs): ALL 28.</b> Ben: "I'd like to start with opening
+     * all 28 pairs". Every one of the four classes in every one of the seven elements, 24 of them on placeholders, beside
+     * the same two class files: 30 files, 28 cells. The list is the full grid written out, so a missing or a stray file
+     * reds it either way.
      */
     @Test
     void exactlyTheShippedCellsShip() throws IOException {
@@ -275,12 +280,17 @@ class PoolLoaderTest {
         String[] names = shipped.list((d, n) -> n.endsWith(".yml"));
         assertNotNull(names, "the shipped builds directory must be readable");
         java.util.Arrays.sort(names);
-        assertEquals(List.of("mage_fire.yml", "melee.yml", "melee_fire.yml", "melee_undead.yml", "ranger.yml",
-                "ranger_fire.yml"), List.of(names));
+        List<String> grid = new ArrayList<>(List.of("melee.yml", "ranger.yml"));
+        for (String c : List.of("mage", "melee", "ranger", "summoner")) {
+            for (String e : List.of("fire", "kinetic", "nature", "undead", "void", "water", "wither")) grid.add(c + "_" + e + ".yml");
+        }
+        java.util.Collections.sort(grid);
+        assertEquals(30, grid.size(), "CONTROL: 28 cells and two class files");
+        assertEquals(grid, List.of(names));
         for (String name : names) copyBundled(name);
         PoolRegistry registry = load(BUNDLED_ABILITY);
         assertTrue(warnings.isEmpty(), warningText());
-        assertEquals(4, registry.size());
+        assertEquals(28, registry.size());
     }
 
     /**

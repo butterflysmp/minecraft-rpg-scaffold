@@ -147,8 +147,14 @@ class ScorchContentInvariantTest {
      * {@code ultimate_placeholder_ranger} deleted (its {@code damage 30 element: fire}). Plus one: {@code solar_flare}'s
      * {@code damage 250 element: fire}, its only effect, which its three rings land (F6: no status step). The full reactor
      * run on the branch read green at 19.
+     *
+     * <p><b>19 -> 23 on 2026-12-11, all 28 pairs (build/a-all-pairs): +4.</b> The three fire placeholders the Fire
+     * Summoner offers, copies of Ben's Fire Melee placeholders in fire: {@code placeholder_active_a_fire} +2 (its direct
+     * {@code damage 9} and its burst's {@code damage 5}), {@code placeholder_active_b_fire} +1 (its burst's
+     * {@code damage 9}), {@code placeholder_ultimate_fire} +1 (its burst's {@code damage 25}). The other eighteen
+     * placeholders are of other elements. Predicted +4 before the run; the run read 23.
      */
-    private static final int KNOWN_FIRE_DAMAGE_SITES = 19;
+    private static final int KNOWN_FIRE_DAMAGE_SITES = 23;
 
     /**
      * An EFFECT-LEVEL `element: fire`, block or inline-map. INDENTED on purpose: a bare

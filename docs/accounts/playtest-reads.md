@@ -1571,3 +1571,145 @@ is never saved: no menu inventory is persisted except the vault's storage cells,
 vanilla-added lines (moot once the lines proved to be ours).
 
 ---
+
+## B1 TO B4. ALL 28 CLASS AND ELEMENT PAIRS
+
+**Written 2026-12-11 for the seat's all-pairs build brief, on `build/a-all-pairs`.** Every line number below is as read
+at `29bd8c90` (the base: `fix/a-icon-tooltips`, #530). The marks are this file's own (see its header). `P/` =
+`paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` = `core/src/main/java/io/github/butterflysmp/rpg/core/`,
+`S/` = `storage/src/main/java/io/github/butterflysmp/rpg/storage/`, `RES` = `paper/src/main/resources/`.
+
+Ben, 2026-12-11: *"Summoner and more elements selectable in the build menu, even if they have place holders"* and *"I'd
+like to start with opening all 28 pairs"*.
+
+**How it was found.** The profile's class field is `archetypeId` (`S/PlayerProfile.java`; there is no `classId` on the
+profile). Four greps over `*/src/main/java/*`: the calls `.archetypeId()` and `.elementId()`, the method references
+`::archetypeId` and `::elementId`, and the literals `"mage"`, `"melee"`, `"ranger"` and `"summoner"`. Each pattern's
+positive control is its own first hit (`P/build/Stones.java:72`; `P/menu/BuildMenu.java:149`;
+`P/selftest/SelfTestStaging.java:417`). Hits on a `CellLoadout` or a `PoolDefinition`'s cell are not the profile's, and
+are listed only where they decide something. The content and `config.yml` were grepped for a top-level key named after
+a class or an element: four hits (`fights/dragon.yml` `mage:` is the fight's NPC; `mobs/knell.yml` and
+`mobs/phalanx.yml` `fire:` are mob resistances; `world_damage.yml` `void:` is the void below the world). None of them
+reads a profile.
+
+### B1. Every reader of a profile's class id and element id — READ unless marked
+
+| reader | what it does with the class / element | for a class or element it has no case for, today |
+|---|---|---|
+| `P/build/Stones.java:72, 79, 140, 144, 169, 173` | `pools.find(class, element)`, then the saved loadout for that cell | an empty `Optional`: no stone loadout (`C/build/PoolRegistry.java:89-94` returns empty for a blank or unknown cell). A default, no throw |
+| `P/build/Stones.java:180-182` | the `BUILD unoffered` log line names the cell | prints it |
+| `P/menu/BuildMenu.java:139` | `pool()`, the same `find` | empty: the loadout cells read "Choose a class and an element first." (`:210-214`) |
+| `P/menu/BuildMenu.java:147-151`, `classLabel :196-198`, `elementLabel :200-204` | the Class and Element axis icons | class: `capitalised(id)` in white (`:444-446`), any string. Element: the element file's `display_name`, else the raw id in white |
+| `P/menu/BuildPickerMenu.java:167-173` (`chooseClass`) | keeps the element only if the new class has a pool for it (`C/build/BuildRules.java:148-155`), else `none` | a default |
+| `P/menu/BuildPickerMenu.java:176-180, 213-218, 273-274, 327-328` | the element pick carries the class; the ability, fragment and aspect picks find the cell's pool | no pool: "Choose a class and an element first." (`:216-218`). A refusal with a message, no throw |
+| `P/menu/BuildPickerMenu.java:418-447` (`optionsFor`), `:451-454` | what each picker offers; which option is "Current" | class and element options come from the pools alone (B2) |
+| `P/command/RpgCommand.java:2614`, `chosen :2655-2657` | `/rpg cast`'s Locked advice: "choose a class and an element" vs "not in your loadout" | compares with `none` only |
+| `P/command/RpgCommand.java:1368`, `P/menu/NexusMenu.java:481` | passes the class to `AccessorySheet.lines` | → `AccessorySlots.contributes` (below) |
+| `P/health/PlayerHealthSystem.java:207-208` | passes the class to `Accessories.contributions` | → `AccessorySlots.contributes` |
+| `P/menu/EquipmentMenu.java:505` (`profileClass`), `:391, :453-492` | the class accessory slot: locked, wrong class, or OK | → `AccessorySlots.canEquip` |
+| `C/accessory/AccessorySlots.java:55-57, 67-71, 89-100` | the class gate: `profileClass.equals(classToken(accessory class))`, exact string | **no case per class.** Any string that is not `none` or null is "has a class"; a class accessory contributes only when its token equals it. `C/weapon/WeaponClass.java:24` already has `SUMMONER`, so a summoner class accessory would gate correctly |
+| `P/selftest/SelfTestDrivers.java:338-343` (`stageClass`), `:404-407`, `:1856-1857` | logs `found=`; the staged accessory verdict; a log string | prints it; `?` when no profile |
+| `P/selftest/SelfTestSnapshot.java:186-187, 510` | captures the cell and restores it through `setCell` | any string |
+| `S/PlayerProfile.java:400` | a null element reads as `none` | a default |
+| `S/CellLoadout.java:39-40`, `S/PlayerBuild.java:58` | a saved cell loadout needs a non-blank class and element; `isFor` compares exactly | **refuses only a blank id**, never an unknown one |
+| `C/build/CellKey.java:16-17` | the pool key needs a non-blank class and element | the same: blank only |
+
+**Not a reader, but the one place a class name is refused (READ, `P/selftest/SelfTestStaging.java:417-418`):** a
+selftest scenario's `class` step accepts only `melee`, `ranger`, `mage` or `none`, so a scenario cannot stage
+`summoner`. It checks a scenario's typed argument before any profile is written, and reads no profile. No shipped
+scenario stages a class this PR adds. **Not changed here** (the brief: no scenario is edited, and this is selftest code).
+It is reported, not ruled.
+
+**Per-class and per-element NUMBERS read off the profile: NONE.**
+
+| number | keyed on | value per class |
+|---|---|---|
+| maximum mana | nothing: one constant, `P/RpgPlugin.java:142` `MAX_MANA = 100.0` | 100 for every class, and for none |
+| level bonus | the level only: `C/progression/LevelBonus.java:44` has no class field | the same for every class |
+| the class accessory's stats | the ACCESSORY's class, gated by an exact string compare (above) | no per-class number; a summoner accessory works as any other |
+| class damage (`ClassDamageModifierItems`) | the WEAPON's class (`WeaponClass.fromName` at `P/weapon/ClassDamageModifierItems.java:122`), not the profile's | not read off the profile |
+| an element's numbers | element files carry `display_name`, `damage_symbol` and optionally `applies_status` (fire: scorch, wither: withering). No number | — |
+
+INFERRED from the greps above: no other main-source reader of a profile's class or element exists. **So the brief's C4
+writes nothing: no per-class number lacks a summoner value, and no reader throws on an unknown class or element.** Every
+unknown cell falls to "no pool", a safe default, and that is left as it is.
+
+### B2. What the class and element pickers show — READ
+
+`P/menu/BuildPickerMenu.java` `optionIcon :486-534`, `material :471-480`:
+
+| part | class option | element option |
+|---|---|---|
+| icon | `NAME_TAG`, the same for every class (`:473`) | `GLOWSTONE_DUST`, the same for every element (`:474`) |
+| name | `BuildMenu.capitalised(id)` in white (`:500`): the pool file's `class:` with its first letter capitalised | the element file's `display_name`, parsed as MiniMessage (`:501-503`); the raw id in white if no element file |
+| lore | "Current" in green, or "Click to choose." in dark grey (`:523-525`); the current option glints (`:532`) | the same |
+| what is offered | `BuildRules.classes(pools)` (`:421`): every class some pool names, sorted | `BuildRules.elementsFor(pools, class)` (`:422-423`): the elements with a pool for the class; for `none`, every pooled element |
+
+**Neither option takes an icon, a name or a lore line from any per-class or per-element content of its own.** With no
+change: **"summoner"** shows as a `NAME_TAG` named **"Summoner"** once a pool names it. Each of the seven elements shows
+its own `display_name` (`RES/content/elements/*.yml`, all seven READ): `<red>Fire</red>`, `<white>Kinetic</white>`,
+`<green>Nature</green>`, `<dark_green>Undead</dark_green>`, `<dark_purple>Void</dark_purple>`, `<aqua>Water</aqua>`,
+`<dark_gray>Wither</dark_gray>`. The picker has 28 option slots (`P/menu/BuildMenuLayout.java:117-121`): four classes and
+seven elements fit. **So the brief's C5 writes nothing.** Offered today: classes `[mage, melee, ranger]`; elements
+`mage [fire]`, `melee [fire, undead]`, `ranger [fire]`, and `[fire, undead]` before a class is chosen.
+
+### B3. Each aspect, its ability, and whether that ability is class-wide — READ
+
+Class-wide means listed in a class file: `RES/content/builds/melee.yml` (`sunder`) and `ranger.yml` (`recall`). There is
+no `mage.yml` and no `summoner.yml`.
+
+| aspect | `target:` | class-wide? | offered by today |
+|---|---|---|---|
+| `cinder_wake` | `ember_step` | no | `mage_fire` |
+| `keen_arc` | `active_placeholder_melee` | no | `melee_fire` |
+| `lingering_sun` | `solar_grenade` | no | `mage_fire` |
+| `restless_quake` | `ultimate_placeholder_melee` | no | `melee_fire` |
+| `searing_lance` | `solar_lance` | no | `ranger_fire` |
+| `thrash` | `sunder` | **yes (Melee)** | `melee_undead` only |
+| `updraft` | `recall` | **yes (Ranger)** | `ranger_fire` |
+
+So by the brief's C3 rule (class-wide AND offered by the class's Fire cell): **Ranger cells get `updraft`; Melee cells
+get none** (Thrash is class-wide but the Fire Melee does not offer it); **Mage and Summoner cells get none.**
+
+**Fragments, the C3 rule's other half.** Each Fire cell's list, and whether its file marks a fragment as one cell's only:
+`mage_fire` and `melee_fire` the shared five, none marked. `ranger_fire` the five and `fragment_ember_cache`, none marked
+(its comment cites ruling 27, a behaviour fragment on `recall`; it says nothing of one cell). The "this cell only" marks
+are on `melee_undead.yml`'s two souls fragments, which no Fire cell offers. So Ranger cells get six, the rest five.
+`fragment_ember_cache` targets `recall`, which every Ranger cell offers, so the loader's behaviour-fragment rule
+(`P/content/PoolLoader.java:193-202`) passes. Its embers deal **fire** damage (8 in 4 blocks) in every Ranger cell,
+whatever the cell's element: READ, `RES/content/fragments/fragment_ember_cache.yml`.
+
+### B4. The rules a cell must meet to load — READ
+
+`P/content/PoolLoader.java` unless marked. A file that breaks one is skipped by name (`:103-104`), and the skipped count
+is warned (`:113-115`).
+
+1. A file with `element:` is a cell; one without is a class file (`:82`), whose stem must equal its `class:` (`:123`),
+   which carries only `class`, `actives` and `ultimates` (`:128-132`), offers at least one id (`C/build/ClassPool.java:25-27`),
+   lists no id twice (`ClassPool :30, :33-34`), and names only defined abilities (`:134-137`).
+2. `class:` and `element:` present and non-blank (`:151`, `C/build/CellKey.java:16-17`).
+3. The class file's ids are merged AFTER the cell's own (`:158-159`); an id in both, in the same role, is refused
+   (`ClassPool :52-55`).
+4. A `default:` section (`:166`) whose `actives` names exactly two (`:168-171`) and which has an `ultimate` (`:172`).
+5. Every id in the cell's OWN `ultimates` and `actives` is a defined ability (`:174-179`).
+6. Every fragment is defined (`:185-189`).
+7. A behaviour fragment's target is in the merged pool (`:192-202`).
+8. Every aspect is defined and its target is in the merged pool (`:206-217`).
+9. At least one ultimate and two actives, no id in both roles, no id twice in a list, the default's ultimate among the
+   ultimates and its actives among the actives (`C/build/PoolDefinition.java:49-72`).
+10. No two cells for one (class, element) (`C/build/PoolRegistry.java:83-86`).
+
+After the pools: two aspects in one pool on the same target must be compatible (`P/content/AspectLoader.java:169-200`,
+`checkAgainstPools`); and `ContentValidator.validatePools` WARNS, at boot, for a cell filed under an element no element
+file defines (`P/content/ContentValidator.java:134-141`): a warning, not a refusal. `display_name` is optional and
+defaults to `"<class> <element>"` (`:152`).
+
+### B1 TO B4: UNVERIFIED, AND WHAT WAS NOT READ
+
+**UNVERIFIED:** how any picker option, cell name or placeholder ability name looks in a client (no boot: the brief
+forbids one); that a player can pick, save and cast every new cell on a server.
+
+**Not read:** the bodies of `AccessoryLoreLines.sheetBlock` and `FragmentSheet.lines` beyond the class argument they
+pass on; `ProfileService.setCell`'s body.
+
+---

@@ -1,0 +1,28 @@
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN. The Wither Mage's and Wither Summoner's second Active (the seat's all-pairs
+# brief, C2).
+#
+# A SELF-CAST BURST: radius 3.5, damage 9, cooldown 40 ticks, mana 15, every figure the seat's, in the brief's words.
+# The visual is the one Ben's Fire Melee placeholders use. NOT A DESIGN AND NOT A PROPOSAL: nothing may be derived
+# from these numbers. The name's colour is wither's (elements/wither.yml).
+#
+# Offered by builds/mage_wither.yml and builds/summoner_wither.yml (the Melee and the Ranger have Sunder and Recall
+# class-wide, and do not offer it). cooldown_ticks is a multiple of 4.
+
+id: placeholder_active_b_wither
+display_name: "<dark_gray>Wither Active 2 (placeholder)</dark_gray>"
+element: wither
+cooldown_ticks: 40
+cost:
+  resource: mana
+  amount: 15
+cast:
+  type: self
+on_hit:
+  - type: visual
+    visual_id: solar_detonation
+  - type: burst
+    radius: 3.5
+    effects:
+      - type: damage
+        amount: 9
+        element: wither
