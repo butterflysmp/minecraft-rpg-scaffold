@@ -296,3 +296,7 @@ gates:
 # tick after its summon and read by probe_at. One player online. Typed alone: /rpg selftest wolf-enchants. ONE ask, in
 # RW7R2, the gate's last step. Its document is docs/gates/GATE-wolf-enchants.md.
   - wolf-enchants
+# playtest (2026-12-11, play/d-gate): the playtest stack's one gate (#525 to #527). ONE driven row, MW1: one attacker's
+# melee window on one zombie that keeps its AI, three attacks at ticks 0, 5 and 12. Typed alone, after AS1 (the timed
+# save, read with no selftest running): /rpg selftest playtest. No ask. Its document is docs/gates/GATE-playtest.md.
+  - playtest
