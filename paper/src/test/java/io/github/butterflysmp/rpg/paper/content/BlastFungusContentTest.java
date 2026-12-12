@@ -82,7 +82,7 @@ class BlastFungusContentTest {
         assertEquals("blast_fungus/right_click", a.id());
         assertEquals(140, a.cooldownTicks(), "BEN: 7 s");
         assertEquals(0, a.cooldownTicks() % 4, "on the 4-tick grid");
-        assertEquals(new ResourceCost("mana", 30), a.cost());
+        assertEquals(new ResourceCost("mana", 20), a.cost(), "BEN 2026-12-12: 30 -> 20");
         CastSpec.Projectile p = assertInstanceOf(CastSpec.Projectile.class, a.cast());
         assertEquals(40, p.fuseTicks(), "BEN: Keep -- 2 s from the throw");
         assertEquals(new CastSpec.Spread(3, 25, 0), p.spread());

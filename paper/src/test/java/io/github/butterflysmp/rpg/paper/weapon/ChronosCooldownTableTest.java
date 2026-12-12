@@ -124,7 +124,7 @@ class ChronosCooldownTableTest {
             "copper_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "crossbow/right_click base=20 I=18 II=16 III=14 floor=0",   // the crossbow standard, 2026-12-05 (was crossbow/shot)
             "crystal_shard_staff/right_click base=16 I=14 II=13 III=11 floor=0",
-            "cursed_emerald/right_click base=30 I=27 II=24 III=24 floor=24",
+            "cursed_emerald/right_click base=32 I=29 II=26 III=24 floor=24",   // BEN 2026-12-12: 30 -> 32 (READ off the run)
             "diamond_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "dragons_breath/right_click base=32 I=29 II=26 III=22 floor=0",
             "dragons_plume/draw base=0 I=0 II=0 III=0 floor=0",
@@ -132,8 +132,8 @@ class ChronosCooldownTableTest {
             "golden_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "iron_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "knell_beam/right_click base=48 I=43 II=38 III=34 floor=24",
-            "lapis_staff/right_click base=20 I=18 II=16 III=14 floor=0",
-            "living_lantern/right_click base=16 I=14 II=13 III=11 floor=0",
+            "lapis_staff/right_click base=24 I=22 II=19 III=17 floor=0",   // BEN 2026-12-12: 20 -> 24 (READ off the run)
+            "living_lantern/right_click base=40 I=36 II=32 III=28 floor=0",   // BEN 2026-12-12: 16 -> 40 (READ off the run)
             "locust/right_click base=12 I=11 II=10 III=8 floor=0",
             "mini_golem_seeds/right_click base=400 I=360 II=320 III=280 floor=0",
             "mini_golem_seeds/left_click base=0 I=0 II=0 III=0 floor=0",

@@ -38,9 +38,7 @@ rarity: uncommon                           # BEN
 class: mage                                # BEN
 material: red_mushroom                     # BEN: "Red mushroom"
 
-flavor:                                    # SEAT PLACEHOLDER 2026-11-26
-  - "It grew in the crimson dark,"
-  - "and it does not like being picked."
+# NO FLAIR LINE. BEN 2026-12-12: "Remove Flair Lines from the following: Lapis Staff, Cursed Emerald, and Blast Fungus".
 
 triggers:
   right_click:
@@ -51,7 +49,7 @@ triggers:
     cooldown_ticks: 140                    # BEN: "increase the cooldown to 7s". On the 4-tick grid (140 = 35 x 4)
     cost:
       resource: mana
-      amount: 30                           # BEN
+      amount: 20                           # BEN 2026-12-12: "Blast Fungus Balance: Mana Cost 30 -> 20" (was 30, BEN)
     on_cast:
       - type: visual
         visual_id: fungus_cast             # SEAT PLACEHOLDER 2026-11-26

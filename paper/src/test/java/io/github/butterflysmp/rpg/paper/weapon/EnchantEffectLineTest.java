@@ -60,9 +60,9 @@ class EnchantEffectLineTest {
     }
 
     @Test
-    void damageEnchantReportsItsPercentAndMultiplier() {
+    void damageEnchantReportsItsPercentAlone() {   // BEN 2026-12-12: "Remove the x1.15"; was damageEnchantReportsItsPercentAndMultiplier, " (+15% damage, x1.15)"
         // Byte-for-byte what boot gate step 2 reads off the screen before any swing.
-        assertEquals(" (+15% damage, x1.15)",
+        assertEquals(" (+15% damage)",
                 EnchantEffectLine.of(SHARPNESS, 3, GearClass.MELEE));
     }
 
@@ -123,7 +123,7 @@ class EnchantEffectLineTest {
         // arm does not consult the gate -- so this also pins that the arm stayed class-blind.
         assertEquals(" (consumes durability on 25% of uses)",
                 EnchantEffectLine.of(UNBREAKING, 3, GearClass.SHIELD));
-        assertEquals(" (+15% damage, x1.15)",
+        assertEquals(" (+15% damage)",
                 EnchantEffectLine.of(KEEN, 3, GearClass.SHIELD));
     }
 
@@ -131,7 +131,7 @@ class EnchantEffectLineTest {
     void aUniversalDamageEnchantIsNotInertAnywhere() {
         // Guards isUniversal(): deleting it makes every universal damage enchant inert everywhere,
         // because null != RANGER.
-        assertEquals(" (+15% damage, x1.15)",
+        assertEquals(" (+15% damage)",
                 EnchantEffectLine.of(KEEN, 3, GearClass.RANGER));
     }
 
@@ -340,7 +340,7 @@ class EnchantEffectLineTest {
     void bareCarriesNoBracketsAndNoLeadingSpace() {
         // What a LORE LINE renders. A parenthetical aside reads as an afterthought on a tooltip,
         // where this text IS the description of the enchant.
-        assertEquals("+15% damage, x1.15", EnchantEffectLine.bare(SHARPNESS, 3, GearClass.MELEE));
+        assertEquals("+15% damage", EnchantEffectLine.bare(SHARPNESS, 3, GearClass.MELEE));
         assertEquals("consumes durability on 25% of uses",
                 EnchantEffectLine.bare(UNBREAKING, 3, GearClass.MELEE));
         // Mutation: return of(..) from bare(..) -> the leading space and brackets come back -> reddens.

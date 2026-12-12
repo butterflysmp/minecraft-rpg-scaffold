@@ -1842,3 +1842,535 @@ item that carries an active Unbreaking keeps showing that line. U4 leaves such i
 **Not read:** `AccessoryItems.honoured`'s body.
 
 ---
+
+## L1 TO L4. BEN'S BALANCE LIST: THE TOOLTIPS AS THEY RENDER, THE REFRESH, THE FLAIR LINES, THE CAST KEYS
+
+**Status:** written 2026-12-12 by CC from the seat's brief *"BEN'S BALANCE LIST, FLAIR LINES, AND THE TOOLTIPS AS THEY
+RENDER"*, on `bal/a-mage-and-lore`. Every read below was taken at `e940c30c` (`fix/b-weapon-cooldown-quiet`, #533), BEFORE
+the branch changed anything. Citations name a class and a method or section, not a line. `P/` =
+`paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` = `core/src/main/java/io/github/butterflysmp/rpg/core/`,
+`RES` = `paper/src/main/resources/`. All reads by CC.
+
+Ben, 2026-12-12, the two items this part is for (his numbering): *"13. Rework the ordering of item lore: Name, GS,
+Element, Enchant 1, Enchant 2, Enchant 3, Enchant 4, space, Ability 1, space, Ability 2, space, Flair line, space, Rarity
+& Class & Type"* and *"15. Healing Tome ability description doesn't match other abilities"*. Neither is built.
+
+### L1. The tooltips as they render today — EXECUTED
+
+**How.** A throwaway JUnit test in `paper`'s test classpath (written for this read, run once, never committed) called
+the composers the mint itself calls, over the shipped content in `RES/content` loaded by the server's loaders, and
+wrote each line's text and colour to a file. The composers, READ in each `*Items.applyLore`:
+
+- a weapon: `WeaponLore.build(weapon, elements, loaded, capacity, score, ItemEnchantTermsReader.of(state, ...))`, then
+  `EnchantLore.applied(base, EnchantLore.lines(state, enchants))` (`P/weapon/WeaponItems.applyLore`);
+- armor: `ArmorItems.statLore`, then `EnchantLore.applied`; the shield: `ShieldItems.statLore`, then `EnchantLore.applied`;
+  a tool: `ToolLore.build`, then `EnchantLore.applied`;
+- an enchantable accessory: `AccessoryLore.build(accessory, state, enchants)`, the state through `AccessoryItems.honoured`;
+- the NAME line, which is the item's display name and not a lore line: `WeaponItems.displayName(authored, rarity)`, which
+  every kind's mint calls.
+
+Colours are Adventure's named colours, resolved from each component; a line with two segments names both (`gray + red`
+is a grey label and a red number). Nothing is italic unless it says so.
+
+**CC'S CALLS in the fixture, each with its alternative:**
+
+- **The gear score is stamped at 100**, so the "Gear Score" line shows and every number is the authored one. The
+  alternative, no stamp, drops the line; a minted item carries a stamp, so 100 is the honest default.
+- **"Every slot's enchant active at its highest level" is read as: for each of the four slots
+  (`C/enchant/EnchantRoll`'s `SLOTS`), the FIRST enchant by id in that slot's pool (`EnchantRoll.poolForSlot`, as the roll
+  draws it) that no earlier slot took, at its `max_level`, active.** Each block prints the four pools, so a different
+  pick can be read off them. A slot whose pool is empty, or holds only an enchant an earlier slot took, stays empty: so
+  the Lapis Staff shows three enchants and the Pickaxe one. The alternative, the enchant that moves the tooltip most, is
+  a judgement per item, which this read avoided.
+- **The three accessories cannot be "with no enchant active"**: each has its first enchant guaranteed at its
+  `starts_at` (`AccessoryItems.honoured`), so their first rendering is AS MINTED, and their second has every declared
+  enchant at its `max_level`.
+- **Iron chestplate, iron pickaxe, the one shield, and the Mana Necklace** are the brief's "one iron armour piece", "one
+  iron tool", "the shield" and "one accessory that is not a tome". The Mana Necklace is the one non-tome accessory with
+  enchants of its own.
+
+**UNVERIFIED:** anything the CLIENT adds below the lore (vanilla's durability or attribute lines). This read is of the
+lore list the server writes, not of a screen.
+
+**LAPIS STAFF, NO ENCHANT ACTIVE.**
+
+```text
+Lapis Staff   [green]   <- the item NAME, not a lore line
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Lapis Beam  Right-Click   [gold + yellow]
+Right-click to fire a blue beam.   [gray]
+Magic Damage: 21   [gray + red]
+Cooldown: 1.0s | Mana Cost: 10   [dark gray]
+(blank)
+Cut lapis, bound in breeze-iron.   [gray, italic]
+It does not travel. It arrives.   [gray, italic]
+(blank)
+Uncommon Magic Weapon   [green]
+```
+
+**LAPIS STAFF, EVERY SLOT ACTIVE AT ITS TOP LEVEL: lapis_crystal 3, kinetic_tremors 3, attunement 3.** Pools read for the four slots: slot 0: lapis_crystal, polished_scepter; slot 1: kinetic_tremors; slot 2: attunement; slot 3: attunement.
+
+```text
+Lapis Staff   [green]   <- the item NAME, not a lore line
+Lapis Crystal III   [gray]
+Kinetic Tremors III   [gray]
+Attunement III   [gray]
+(blank)
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Lapis Beam  Right-Click   [gold + yellow]
+Right-click to fire a blue beam.   [gray]
+Magic Damage: 24.15   [gray + red]
+Cooldown: 1.0s | Mana Cost: 10   [dark gray]
+(blank)
+Lapis Crystal  Left-Click   [gold + yellow]
+Throws a lapis crystal   [gray]
+that floats where it lands.   [gray]
+Magic Damage: 16.9   [gray + red]
+Cooldown: 30.0s | Mana Cost: 30   [dark gray]
+(blank)
+Cut lapis, bound in breeze-iron.   [gray, italic]
+It does not travel. It arrives.   [gray, italic]
+(blank)
+Uncommon Magic Weapon   [green]
+```
+
+**BONE CLUB, NO ENCHANT ACTIVE.**
+
+```text
+Bone Club   [white]   <- the item NAME, not a lore line
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Melee Damage: 44   [gray + red]
+Attack Speed: 0.8   [gray + red]
+(blank)
+Fracture  Jump Attack   [gold + yellow]
+A falling strike: +50% damage, and it hurls the target back.   [gray]
+Melee Damage: 66   [gray + red]
+Strength Cost: 10   [dark gray]
+(blank)
+Common Melee Weapon   [white]
+```
+
+**BONE CLUB, EVERY SLOT ACTIVE AT ITS TOP LEVEL: drumming_beat 3, kinetic_tremors 3, sharpness 3.** Pools read for the four slots: slot 0: drumming_beat; slot 1: kinetic_tremors; slot 2: sharpness; slot 3: sharpness.
+
+```text
+Bone Club   [white]   <- the item NAME, not a lore line
+Drumming Beat III   [gray]
+Kinetic Tremors III   [gray]
+Sharpness III   [gray]
+(blank)
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Melee Damage: 50.6   [gray + red]
+Attack Speed: 0.8   [gray + red]
+(blank)
+Fracture  Jump Attack   [gold + yellow]
+A falling strike: +50% damage, and it hurls the target back.   [gray]
+Melee Damage: 75.9   [gray + red]
+Strength Cost: 10   [dark gray]
+(blank)
+Common Melee Weapon   [white]
+```
+
+**BOW, NO ENCHANT ACTIVE.**
+
+```text
+Bow   [white]   <- the item NAME, not a lore line
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Ranged Damage: 14   [gray + red]
+Draw Time: 1.0s   [gray + red]
+(blank)
+Common Ranged Weapon   [white]
+```
+
+**BOW, EVERY SLOT ACTIVE AT ITS TOP LEVEL: kinetic_tremors 3, deft_hands 3, power 3.** Pools read for the four slots: slot 0: (empty pool); slot 1: kinetic_tremors; slot 2: deft_hands, power, unbreaking; slot 3: deft_hands, power, unbreaking.
+
+```text
+Bow   [white]   <- the item NAME, not a lore line
+Kinetic Tremors III   [gray]
+Deft Hands III   [gray]
+Power III   [gray]
+(blank)
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Ranged Damage: 16.1   [gray + red]
+Draw Time: 1.0s   [gray + red]
+(blank)
+Common Ranged Weapon   [white]
+```
+
+**SLINGSHOT, NO ENCHANT ACTIVE.**
+
+```text
+Slingshot   [white]   <- the item NAME, not a lore line
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Ranged Damage: 6   [gray + red]
+Attack Speed: 0.6   [gray + red]
+(blank)
+Common Ranged Weapon   [white]
+```
+
+**SLINGSHOT, EVERY SLOT ACTIVE AT ITS TOP LEVEL: kinetic_tremors 3, power 3.** Pools read for the four slots: slot 0: (empty pool); slot 1: kinetic_tremors; slot 2: power; slot 3: power.
+
+```text
+Slingshot   [white]   <- the item NAME, not a lore line
+Kinetic Tremors III   [gray]
+Power III   [gray]
+(blank)
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Ranged Damage: 6.9   [gray + red]
+Attack Speed: 0.6   [gray + red]
+(blank)
+Common Ranged Weapon   [white]
+```
+
+**BONE WHISTLE, NO ENCHANT ACTIVE.**
+
+```text
+Bone Whistle   [white]   <- the item NAME, not a lore line
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Call the Wolf  Right-Click   [gold + yellow]
+Summons a wolf: 160 health, 23 damage   [gray]
+(x gear score / 100). Recast to replace it.   [gray]
+Cooldown: 20.0s | Mana Cost: 40   [dark gray]
+(blank)
+Sic  Left-Click   [gold + yellow]
+Sends your wolf at the mob you point at   [gray]
+(up to 32 blocks).   [gray]
+While riding it: your wolf bites in front of it.   [gray]
+(blank)
+Old bone, older loyalty.   [gray, italic]
+(blank)
+Common Summoner Weapon   [white]
+```
+
+**BONE WHISTLE, EVERY SLOT ACTIVE AT ITS TOP LEVEL: empower 3, soul_bond 3.** Pools read for the four slots: slot 0: (empty pool); slot 1: (empty pool); slot 2: empower, soul_bond, thick_skin; slot 3: empower, soul_bond, thick_skin.
+
+```text
+Bone Whistle   [white]   <- the item NAME, not a lore line
+Empower III   [gray]
+Soul Bond III   [gray]
+(blank)
+Kinetic   [white]
+Gear Score: 100   [gray + aqua]
+(blank)
+Call the Wolf  Right-Click   [gold + yellow]
+Summons a wolf: 160 health, 23 damage   [gray]
+(x gear score / 100). Recast to replace it.   [gray]
+Cooldown: 20.0s | Mana Cost: 40   [dark gray]
+(blank)
+Sic  Left-Click   [gold + yellow]
+Sends your wolf at the mob you point at   [gray]
+(up to 32 blocks).   [gray]
+While riding it: your wolf bites in front of it.   [gray]
+(blank)
+Old bone, older loyalty.   [gray, italic]
+(blank)
+Common Summoner Weapon   [white]
+```
+
+**IRON CHESTPLATE, NO ENCHANT ACTIVE.**
+
+```text
+Iron Chestplate   [white]   <- the item NAME, not a lore line
+Gear Score: 100   [gray + aqua]
+Defense: 16   [gray + green]
+(blank)
+Set Bonus (4 pieces):   [gold]
++100 Max Health   [gray]
+(blank)
+Honest plate. It has no opinion about who wears it.   [gray, italic]
+(blank)
+Common Chestplate   [white]
+```
+
+**IRON CHESTPLATE, EVERY SLOT ACTIVE AT ITS TOP LEVEL: chronos 3, growth 3, mana_bank 3.** Pools read for the four slots: slot 0: chronos; slot 1: (empty pool); slot 2: growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking; slot 3: growth, mana_bank, mana_battery, protection, recovery, soul_bank, unbreaking.
+
+```text
+Iron Chestplate   [white]   <- the item NAME, not a lore line
+Chronos III   [gray]
+Growth III   [gray]
+Mana Bank III   [gray]
+(blank)
+Gear Score: 100   [gray + aqua]
+Defense: 16   [gray + green]
+Health: +30   [gray + red]
+Mana: +30   [gray + blue]
+Cooldown Reduction: 30%   [gray + aqua]
+(blank)
+Set Bonus (4 pieces):   [gold]
++100 Max Health   [gray]
+(blank)
+Honest plate. It has no opinion about who wears it.   [gray, italic]
+(blank)
+Common Chestplate   [white]
+```
+
+**IRON PICKAXE, NO ENCHANT ACTIVE.**
+
+```text
+Iron Pickaxe   [white]   <- the item NAME, not a lore line
+(blank)
+Common Pickaxe   [white]
+```
+
+**IRON PICKAXE, EVERY SLOT ACTIVE AT ITS TOP LEVEL: unbreaking 3.** Pools read for the four slots: slot 0: (empty pool); slot 1: (empty pool); slot 2: unbreaking; slot 3: unbreaking.
+
+```text
+Iron Pickaxe   [white]   <- the item NAME, not a lore line
+Unbreaking III   [gray]
+(blank)
+Common Pickaxe   [white]
+```
+
+**SHIELD, NO ENCHANT ACTIVE.**
+
+```text
+Shield   [white]   <- the item NAME, not a lore line
+Gear Score: 100   [gray + aqua]
+Damage Reduction: 35%   [gray + green]
+(blank)
+Plain oak, banded in iron.   [gray, italic]
+It has stopped worse than you are about to meet.   [gray, italic]
+(blank)
+Common Shield   [white]
+```
+
+**SHIELD, EVERY SLOT ACTIVE AT ITS TOP LEVEL: bulwark 3, thorns 3.** Pools read for the four slots: slot 0: (empty pool); slot 1: (empty pool); slot 2: bulwark, thorns, unbreaking; slot 3: bulwark, thorns, unbreaking.
+
+```text
+Shield   [white]   <- the item NAME, not a lore line
+Bulwark III   [gray]
+Thorns III   [gray]
+(blank)
+Gear Score: 100   [gray + aqua]
+Damage Reduction: 50%   [gray + green]
+(blank)
+Plain oak, banded in iron.   [gray, italic]
+It has stopped worse than you are about to meet.   [gray, italic]
+(blank)
+Common Shield   [white]
+```
+
+**HEALING TOME, AS MINTED (its declared enchants at their starts_at): radiant_pulse 1.**
+
+```text
+Healing Tome   [blue]   <- the item NAME, not a lore line
+Radiant Pulse I   [gray]
+(blank)
+Heals allies within 8 blocks for 10 every 12s   [gold]
+Mage class accessory   [gray]
+(blank)
+Rare Accessory   [blue]
+```
+
+**HEALING TOME, EVERY SLOT ACTIVE AT ITS TOP LEVEL: radiant_pulse 3, pulsar 3, overflow 3, refund 3.**
+
+```text
+Healing Tome   [blue]   <- the item NAME, not a lore line
+Radiant Pulse III   [gray]
+Pulsar III   [gray]
+Overflow III   [gray]
+Refund III   [gray]
+(blank)
+Heals allies within 8 blocks for 45 every 9s   [gold]
+and heals you for 60   [gold]
+-3s Radiant Pulse cooldown   [gold]
++15 Radiant Pulse healing   [gold]
++15 Radiant Pulse self-heal   [gold]
+Mage class accessory   [gray]
+(blank)
+Rare Accessory   [blue]
+```
+
+**BLINK TOME, AS MINTED (its declared enchants at their starts_at): blink 1.**
+
+```text
+Blink Tome   [blue]   <- the item NAME, not a lore line
+Blink I   [gray]
+(blank)
+When a hostile mob targeting you comes within 5 blocks,   [gold]
+you teleport up to 16 blocks to safety and turn invisible for 6s.   [gold]
+Casting or attacking ends the invisibility.   [gold]
+1 charge, back 60s after use   [gold]
+Mage class accessory   [gray]
+(blank)
+Rare Accessory   [blue]
+```
+
+**BLINK TOME, EVERY SLOT ACTIVE AT ITS TOP LEVEL: blink 3, mirage 3, blink_range 3.**
+
+```text
+Blink Tome   [blue]   <- the item NAME, not a lore line
+Blink III   [gray]
+Mirage III   [gray]
+Displacement III   [gray]
+(blank)
+When a hostile mob targeting you comes within 5 blocks,   [gold]
+you teleport up to 28 blocks to safety and turn invisible for 12s.   [gold]
+Casting or attacking ends the invisibility.   [gold]
+3 charges, each back 60s after use   [gold]
++6s Blink invisibility   [gold]
++12 blocks Blink range   [gold]
+Mage class accessory   [gray]
+(blank)
+Rare Accessory   [blue]
+```
+
+**MANA NECKLACE, AS MINTED (its declared enchants at their starts_at): mana_bank 1.**
+
+```text
+Mana Necklace   [white]   <- the item NAME, not a lore line
+Mana Bank I   [gray]
+(blank)
+Mana: +10   [gray + blue]
+Universal accessory   [gray]
+(blank)
+A deep blue stone on a fine chain.   [gray, italic]
+It holds what you spend.   [gray, italic]
+(blank)
+Common Accessory   [white]
+```
+
+**MANA NECKLACE, EVERY SLOT ACTIVE AT ITS TOP LEVEL: mana_bank 3, mana_battery 3.**
+
+```text
+Mana Necklace   [white]   <- the item NAME, not a lore line
+Mana Bank III   [gray]
+Mana Battery III   [gray]
+(blank)
+Mana: +30   [gray + blue]
+Mana Regen: +3/5s   [gray + blue]
+Universal accessory   [gray]
+(blank)
+A deep blue stone on a fine chain.   [gray, italic]
+It holds what you spend.   [gray, italic]
+(blank)
+Common Accessory   [white]
+```
+
+**What `bal/a-mage-and-lore` moves in the twenty-two renderings above** (the same fixture, run again on the branch and
+diffed against these; EXECUTED): the cast key's two spaces become one on every ability header (Lapis Beam, Lapis
+Crystal, Fracture, Call the Wolf, Sic); the Lapis Staff's damage line reads 34 (24.15 becomes 39.1 under Attunement III),
+its cadence line "Cooldown: 1.2s | Mana Cost: 8", and its two flair lines and their blank are gone; the Lapis Crystal
+block's damage under Attunement III reads 27.37 (was 16.9), because the orb strikes for a share of the staff's own beam.
+Nothing else in the twenty-two moves. The enchant lines ("Attunement III") never carried "x1.15": that text is in the
+enchant table's cell and in `/rpg enchant`'s replies (L4 lists the table cell's builder), not in an item's lore.
+
+### L2. When an item a player already holds shows a changed number or line — READ
+
+**The damage, the mana and the cooldown change at the first press after the server boots the new build, on every Lapis
+Staff, whatever its tooltip says.** An item carries no ability number. A press resolves the held item's weapon id
+through the `WeaponRegistry` loaded at boot (`P/weapon/WeaponFire`, the held-weapon lookup at the top of the fire path:
+`WeaponItems.heldWeaponId`, then `weapons::find`), and fires that definition's ability.
+
+**The new content reaches a live server's folder at the first enable of the new jar**, if `content.follow-jar` is on.
+Off a dev server it defaults ON (`P/content/ContentFollowJar`, class javadoc and `KEY`; `RES/config.yml`'s comment under
+`content:`): when the jar's build id differs from the one in `content/.shipped`, every shipped content file is written
+over, before any loader reads, and one line is logged: `CONTENT follow-jar from=<old> to=<new> written=<n> removed=<m>
+kept=<k>`. **UNVERIFIED:** whether Ben's server's `config.yml` sets `follow-jar: false`. If it does, the old files stay
+and NOTHING in B1 or B4 reaches the game.
+
+**The tooltip is text stored on the item, and it is rewritten only when something re-renders it.** The paths, READ:
+
+- **joining the server**: `P/listener/RpgListeners.onJoin` calls `GearRefresher.refresh` first, which re-mints every item
+  of ours in the player's inventory (`getContents()`, by slot) from the definitions loaded at boot;
+- **`/rpg refresh`**, the same call, behind `Permissions.ADMIN` (the `rpg` command's root `requires`);
+- **any re-mint or lore refresh**: the enchant table (`EnchantMenu`), the anvil (`AnvilMenu`), the grindstone
+  (`GrindstoneMenu`), the roll at acquisition (`EnchantRollItems`), the score stamp (`GearScoreItems`), and a shot from a
+  weapon that keeps its rounds on the item (`QuiverItems.setLoaded`; the Lapis Staff keeps none).
+
+**Not at a press, and never for an item that is not carried.** A Lapis Staff in a chest, an ender chest or the vault
+keeps its old tooltip until it is in the inventory at a join, or a refresh. An equipped accessory is not rebuilt by the
+join (`GearRefresher`'s comment on the fifth kind).
+
+**So, for Ben's friends' Lapis Staffs after this update** (a restart is a rejoin for everyone online): one in the
+inventory reads, from the moment they are back, `Lapis Beam Right-Click`, `Magic Damage: 34` (at score 100; the score
+scales it), `Cooldown: 1.2s | Mana Cost: 8`, and no flair lines. One kept in a chest reads the OLD lines (21, 1.0s, 10,
+the flair) until it is carried at a join, and deals 34 from its first press anyway. **The enchant table shows the new
+"+15% damage" line at once**, because its cells are built each time it opens (`EnchantMenu`'s candidate cell,
+`EnchantEffectLine.bare`).
+
+### L3. Every flair line in content (`flavor:`) — READ
+
+33 `flavor:` keys in 33 files (`grep -rn '^\s*flavor:'` over `RES/content`; the control is its first hit,
+`accessories/brawlers_gauntlet.yml`). **Who wrote it** is what the file's own comments say: a mark on or above the key,
+or the file's header naming the flavor. **Unmarked** means no comment in the file attributes it.
+
+| file | the line(s) | who, by the file's comments |
+|---|---|---|
+| `accessories/brawlers_gauntlet.yml` | "Heavy on the hand, heavier on the mind." | unmarked (a dev item, slated for deletion) |
+| `accessories/clump_of_gold.yml` | "A lump of gold still in its rock." / "Piglins know their own." | SEAT PLACEHOLDER 2026-11-30 ("CC's words") |
+| `accessories/fletchers_quiver.yml` | "Fletched for the draw, not the march." | unmarked (dev item) |
+| `accessories/keen_charm.yml` | "It finds the gap for you." | unmarked (dev item) |
+| `accessories/mana_necklace.yml` | "A deep blue stone on a fine chain." / "It holds what you spend." | SEAT PLACEHOLDER 2026-11-30 |
+| `accessories/mending_charm.yml` | "Slow, and never stops." | unmarked (dev item) |
+| `accessories/sages_scroll.yml` | "The margins are full of someone else's corrections." | unmarked (dev item) |
+| `accessories/ward_charm.yml` | "A little of the blow goes elsewhere." | unmarked (dev item) |
+| `armor/chainmail.yml` | "Ten thousand rings, and every one of them someone's afternoon." | unmarked |
+| `armor/copper.yml` | "It greens where it is not worn." | SEAT PLACEHOLDER 2026-11-25 |
+| `armor/diamond.yml` | "Cut from a single lattice, and cold to the touch." | unmarked |
+| `armor/golden.yml` | "It buys goodwill from things that cannot spend it." | unmarked |
+| `armor/iron.yml` | "Honest plate. It has no opinion about who wears it." | unmarked |
+| `armor/leather.yml` | "Better than nothing, and it knows it." | unmarked |
+| `armor/netherite.yml` | "Salvaged from something that did not survive the fall." | unmarked |
+| `armor/wither_rot.yml` | "It does not glow. It spreads." | SEAT PLACEHOLDER 2026-12-03 |
+| `shields/shield.yml` | "Plain oak, banded in iron." / "It has stopped worse than you are about to meet." | unmarked |
+| `weapons/blast_fungus.yml` | "It grew in the crimson dark," / "and it does not like being picked." | SEAT PLACEHOLDER 2026-11-26. **REMOVED by B4** |
+| `weapons/blaze_kings_staff.yml` | "The Blaze King kept it lit." / "It has not gone out since." | unmarked |
+| `weapons/blaze_lantern.yml` | "Something small and bright keeps watch inside." | SEAT PLACEHOLDER 2026-12-01 |
+| `weapons/boltor.yml` | "Eight bolts, then three seconds" / "of being a person holding a crossbow." | unmarked |
+| `weapons/bone_whistle.yml` | "Old bone, older loyalty." | SEAT PLACEHOLDER (undated on the line; the header's placeholders are the Summoner slice's, Ben 2026-11-24) |
+| `weapons/breacher.yml` | "Iron, gunpowder, string," / "and whatever was lying around." | SEAT PLACEHOLDER 2026-11-22 |
+| `weapons/cursed_emerald.yml` | "Nine facets, and every one of them looking back." / "It asks for a moment before it answers." | unmarked. **REMOVED by B4** |
+| `weapons/dragons_breath.yml` | "It does not pick a target." / "It picks a direction." | unmarked (its comments give the rule it follows, not an author) |
+| `weapons/dragons_plume.yml` | "Patience is the only string it answers to;" / "what it cannot see, it lets pass." | unmarked (as `dragons_breath`) |
+| `weapons/flint_staff.yml` | "Early magicians learned you could" / "create fire by striking flint with mana." | **BEN**, 2026-11-26, his words; the line break is a SEAT PLACEHOLDER 2026-11-26 |
+| `weapons/lapis_staff.yml` | "Cut lapis, bound in breeze-iron." / "It does not travel. It arrives." | unmarked. **REMOVED by B4** |
+| `weapons/locust.yml` | "A swarm keeps no count" / "and asks nothing of the season." | unmarked (its comments give the rule, not an author) |
+| `weapons/mini_golem_seeds.yml` | "Plant iron, reap a guardian." | SEAT PLACEHOLDER 2026-12-01 |
+| `weapons/revenant_repeater.yml` | "It holds no bolts." / "It fires what it has kept." | SEAT PLACEHOLDER 2026-11-29 |
+| `weapons/short_bow.yml` | "Short to draw." / "Shorter to answer." | unmarked |
+| `weapons/soul_knife.yml` | "Thin, cold, and patient." / "What it cuts, it keeps." | SEAT PLACEHOLDER 2026-11-28 |
+
+**Totals:** BEN 1, SEAT PLACEHOLDER 11, unmarked 21. **CC's read on `flint_staff`:** its comment block quotes three
+wordings in turn (2026-11-23, 2026-11-24, 2026-11-26); the shipped one is the last, and #316's squash body
+(`037e8c74`) records it as Ben's. No loader REQUIRES a flavor: each reads `getStringList("flavor")` (an absent key is an
+empty list) and warns only on a scalar (`WeaponLoader`, `ShieldLoader`, `ArmorLoader`, `ToolLoader`, `AccessoryLoader`),
+and `GearLore.appendFlavor` adds nothing, not even its blank, for an empty list.
+
+### L4. Every place a tooltip puts an ability's name beside its cast key — READ
+
+Found by grepping main sources for `inputLabel` (both of them: `C/weapon/WeaponLoreLines.inputLabel` and
+`P/menu/BuildMenuLayout.inputLabel`) and for a literal `"  " +`; each control is its own first hit.
+
+| where | what it builds | the separator | B3 |
+|---|---|---|---|
+| `P/weapon/WeaponLore`, the ability block (every weapon's tooltip, and every granted trigger's, e.g. Lapis Crystal) | name (gold), then the cast key (yellow): "Lapis Beam  Right-Click" | **two spaces**, at the head of the yellow segment | **changed to one** |
+| `P/weapon/EnchantEffectLine`, the `GRANT_TRIGGER` arm (the enchant table's cell and `/rpg enchant`'s reply) | key first: "grants Left-Click: Lapis Crystal (...)" | colon and one space | unchanged |
+| `P/menu/BuildMenu.loadoutIcon` (the build menu's loadout cell NAME) | key first: "Left: <ability>" | colon and one space | unchanged |
+| `P/menu/BuildPickerMenu` (a CHAT line on saving, not a tooltip) | "Saved: Left = <ability>" | " = " | unchanged, listed for completeness |
+
+**No accessory puts a cast key in its tooltip** (`grep Click` over `P/accessory`, `C/accessory` and `RES/content/accessories`
+finds none): the tomes' lines are effect sentences (`AccessoryEnchantLines.itemLines`), with no name-and-key header.
+
+### L1 TO L4: UNVERIFIED, AND WHAT WAS NOT READ
+
+**UNVERIFIED:** Ben's server's `content.follow-jar` setting (L2); what the client draws below the lore (L1); Paper's
+`PlayerInventory.getContents()` (whether it includes the armour and off-hand slots; not read from the jar). **Not read:**
+the bodies of the anvil, grindstone and roll refresh paths beyond their calls to `GearItems.remint` or `refreshLore`.

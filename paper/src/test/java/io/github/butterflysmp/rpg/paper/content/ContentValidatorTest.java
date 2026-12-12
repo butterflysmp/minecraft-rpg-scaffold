@@ -689,8 +689,8 @@ class ContentValidatorTest {
         assertEquals("kinetic", staff.element(), "considered and chosen -- see the file");
 
         var trigger = staff.triggers().get(0);
-        assertEquals(20, trigger.ability().cooldownTicks(), "1000ms in the old repo");
-        assertEquals(10, trigger.ability().cost().amount(), 1e-9);
+        assertEquals(24, trigger.ability().cooldownTicks(), "BEN 2026-12-12: 1.0s -> 1.2s (was 20, the old repo's 1000ms)");
+        assertEquals(8, trigger.ability().cost().amount(), 1e-9, "BEN 2026-12-12: 10 -> 8");
 
         var cast = assertInstanceOf(CastSpec.Ray.class, trigger.ability().cast());
         assertEquals(26.0, cast.range(), 1e-9, "26 blocks, not the schema's 30-block default");
@@ -698,7 +698,7 @@ class ContentValidatorTest {
 
         assertEquals(List.of(new EffectSpec.Visual("lapis_cast")), trigger.ability().onCast(),
                 "audible on the frame the trigger is pressed, not when the beam lands");
-        assertEquals(new EffectSpec.Damage(21, "kinetic"), trigger.ability().onHit().get(1));
+        assertEquals(new EffectSpec.Damage(34, "kinetic"), trigger.ability().onHit().get(1), "BEN 2026-12-12: 21 -> 34");
 
         // Deliberately NOT knockback: see the note at the foot of lapis_staff.yml. Ability damage
         // fires no vanilla event, so nothing pushes the target and nothing needs to suppress it.

@@ -43,7 +43,7 @@ triggers:
     cooldown_ticks: 16
     cost:
       resource: mana
-      amount: 8
+      amount: 4                        # BEN 2026-12-12: "Crystal Shard Staff Balance: Mana Cost 8 -> 4"
     on_cast:
       - type: visual
         visual_id: crystal_cast        # SEAT PLACEHOLDER 2026-11-21: the old cast's chime and cluster break

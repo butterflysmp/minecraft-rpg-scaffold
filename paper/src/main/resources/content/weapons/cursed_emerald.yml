@@ -85,9 +85,7 @@ material: emerald
 # kinetic.yml states as ABSENCE IS NOT A NEUTRAL VALUE.
 attack_damage: 0
 
-flavor:
-  - "Nine facets, and every one of them looking back."
-  - "It asks for a moment before it answers."
+# NO FLAIR LINE. BEN 2026-12-12: "Remove Flair Lines from the following: Lapis Staff, Cursed Emerald, and Blast Fungus".
 
 triggers:
   right_click:
@@ -128,7 +126,9 @@ triggers:
     # SO: IF YOU RETUNE windup_ticks, shots OR interval_ticks, RETUNE THIS IN THE SAME EDIT. The
     # mechanism will not break -- max() keeps you safe -- but the tooltip will start lying, and
     # authoring below the new floor will start warning at every boot. Both are silent to tests.
-    cooldown_ticks: 30
+    # > BEN 2026-12-12: "Cursed Emerald Balance: Cooldown 1.5s -> 1.6s". 30 -> 32, ON the 4-tick grid; above the 24 floor
+    # > (and Echo Beam III's 30), so no boot warning, and the tooltip reads "Cooldown: 1.6s".
+    cooldown_ticks: 32
 
     # 40 IS A PLACEHOLDER AND IS NAMED AS ONE RATHER THAN QUIETLY KEPT. It is cfde822's
     # CURSED_EMERALD_MANA_COST, set against that repo's regen, pool and gear -- none of which came
@@ -138,7 +138,7 @@ triggers:
     # RE-DECIDED FROM GATE ROW CE5's OBSERVATION, not from a document.
     cost:
       resource: mana
-      amount: 40
+      amount: 15           # BEN 2026-12-12: "Cursed Emerald Balance: ... Mana Cost 40 -> 15" (the placeholder above, re-decided)
 
     # WHAT YOU HEAR THE MOMENT YOU PRESS -- the telegraph, and the entire reason a one-second
     # commitment is fair rather than a dead second. on_cast fires ONCE per volley, at the caster,

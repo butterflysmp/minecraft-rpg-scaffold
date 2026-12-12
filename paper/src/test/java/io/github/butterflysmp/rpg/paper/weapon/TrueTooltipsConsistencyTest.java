@@ -520,17 +520,17 @@ class TrueTooltipsConsistencyTest {
             return plain(WeaponLore.build(w, c.elements(), OptionalInt.empty(), OptionalInt.empty(), OptionalInt.empty(),
                     ItemEnchantTermsReader.of(state, w, c.enchants())));
         };
-        assertEquals(List.of("Fire", "", "Fire Bolt  Right-Click", "Hurls a fragment of burning mana", "Magic Damage: 32",
+        assertEquals(List.of("Fire", "", "Fire Bolt Right-Click", "Hurls a fragment of burning mana", "Magic Damage: 32",
                 "Cooldown: 1.2s | Mana Cost: 5", "", "Early magicians learned you could",
                 "create fire by striking flint with mana.", "", "Common Magic Weapon"),
                 weapon.apply("flint_staff", activeAt("large_sparks", 3)));
-        assertEquals(List.of("Kinetic", "", "Cursed Volley  Right-Click", "Channel, then loose six",
-                "bolts down your line of sight.", "Magic Damage: 27 x 6", "Cooldown: 1.5s | Mana Cost: 40", "",
-                "Nine facets, and every one of them looking back.", "It asks for a moment before it answers.", "",
+        assertEquals(List.of("Kinetic", "", "Cursed Volley Right-Click", "Channel, then loose six",
+                // BEN 2026-12-12: 1.5s -> 1.6s, 40 -> 15 mana, and no flair line (it read "Nine facets, and every one of
+                // them looking back." / "It asks for a moment before it answers.").
+                "bolts down your line of sight.", "Magic Damage: 27 x 6", "Cooldown: 1.6s | Mana Cost: 15", "",
                 "Uncommon Magic Weapon"), weapon.apply("cursed_emerald", activeAt("echo_beam", 3)));
-        assertEquals(List.of("Kinetic", "", "Cursed Volley  Right-Click", "Channel, then loose one focused",
-                "beam down your line of sight.", "Magic Damage: 162", "Cooldown: 1.5s | Mana Cost: 40", "",
-                "Nine facets, and every one of them looking back.", "It asks for a moment before it answers.", "",
+        assertEquals(List.of("Kinetic", "", "Cursed Volley Right-Click", "Channel, then loose one focused",
+                "beam down your line of sight.", "Magic Damage: 162", "Cooldown: 1.6s | Mana Cost: 15", "",
                 "Uncommon Magic Weapon"), weapon.apply("cursed_emerald", activeAt("focused_beam", 2)));
         assertEquals(List.of("Kinetic", "", "Melee Damage: 18", "Attack Speed: 2.0", "Crit Chance: +25%", "",
                 "Common Melee Weapon"), weapon.apply("broken_bottle", activeAt("sharpened_glass", 3)));

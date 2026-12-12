@@ -87,8 +87,8 @@ class LapisCrystalContentTest {
     }
 
     /**
-     * D3, B5: the line shows THE NUMBER off the staff's own beam (21), not the percentage: 6.3 / 10.5 / 14.7 at Ben's
-     * 30/50/70 (21 x 30 / 100, 21 x 50 / 100, 21 x 70 / 100, each exact in doubles, EXECUTED). A renderer that cannot see
+     * D3, B5: the line shows THE NUMBER off the staff's own beam (34 since BEN 2026-12-12; it was 21, reading 6.3 / 10.5 / 14.7), not the percentage: 10.2 / 17 / 23.8 at Ben's
+     * 30/50/70 (34 x 30 / 100, 34 x 50 / 100, 34 x 70 / 100, READ off the run). A renderer that cannot see
      * the weapons shows the percent, and says whose.
      */
     @Test
@@ -98,9 +98,9 @@ class LapisCrystalContentTest {
         String head = "grants Left-Click: Lapis Crystal (Cooldown: 30.0s | Mana Cost: 30); a beam into it strikes each foe"
                 + " within 15 for ";
         var gear = io.github.butterflysmp.rpg.core.weapon.GearClass.MAGE;
-        assertEquals(head + "6.3 damage", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 1, gear, w::find));
-        assertEquals(head + "10.5 damage", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 2, gear, w::find));
-        assertEquals(head + "14.7 damage", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 3, gear, w::find));
+        assertEquals(head + "10.2 damage", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 1, gear, w::find));
+        assertEquals(head + "17 damage", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 2, gear, w::find));
+        assertEquals(head + "23.8 damage", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 3, gear, w::find));
         assertEquals(head + "50% of the beam", io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine.bare(c, 2, gear),
                 "a renderer with no weapons");
     }
@@ -142,10 +142,10 @@ class LapisCrystalContentTest {
                                 .serialize(x)).toList();
         List<String> on = lore.apply(List.of(new ActiveBehaviour("lapis_crystal", 1, c.behaviour())));
         List<String> off = lore.apply(List.of());
-        assertTrue(on.contains("Lapis Crystal  Left-Click"), on.toString());
+        assertTrue(on.contains("Lapis Crystal Left-Click"), on.toString());
         assertTrue(on.contains("Throws a lapis crystal"), on.toString());
         assertTrue(on.containsAll(off), "the staff's own lines are untouched: " + off);
-        assertFalse(off.contains("Lapis Crystal  Left-Click"), "not active: not shown");
+        assertFalse(off.contains("Lapis Crystal Left-Click"), "not active: not shown");
         assertEquals(off.size() + 5, on.size(), "the block: a blank, the name, two description lines, the cadence: " + on);
     }
 

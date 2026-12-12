@@ -46,10 +46,10 @@ triggers:
     description:                           # SEAT PLACEHOLDER 2026-11-23: reworded for the homing shot
       - "Looses a slow, seeking flame"
       - "that hunts within 7 blocks."
-    cooldown_ticks: 16                     # BEN: 0.8 s. On the 4-tick grid; not a basic attack, so no scaling
+    cooldown_ticks: 40                     # BEN 2026-12-12: "Living Lantern Balance: ... Cooldown 0.8s -> 2.0s" (was 16, BEN's 0.8 s). On the 4-tick grid
     cost:
       resource: mana
-      amount: 12                           # BEN
+      amount: 10                           # BEN 2026-12-12: "Living Lantern Balance: Mana Cost 12 -> 10"
     on_cast:
       - type: visual
         visual_id: lantern_cast            # SEAT PLACEHOLDER 2026-11-22: the old lantern place and allay-with-item
