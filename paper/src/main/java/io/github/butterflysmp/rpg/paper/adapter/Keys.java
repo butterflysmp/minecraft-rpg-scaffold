@@ -493,6 +493,18 @@ public final class Keys {
     public final NamespacedKey angerMark;
 
     /**
+     * MARKS A MENU ICON, and means nothing else (the seat's amendment 1 to the icon-tooltip brief, 2026-12-11, its K1).
+     * Every stack {@code MenuIcons} builds carries it, so the ammo tooltip's PLAIN rule ({@code AmmoTooltipRewrite}: no key
+     * in our namespace) skips it, and a red dye fragment icon no longer shows "+100% Power" and "Can Dye Sheep" (Ben,
+     * 2026-12-11). <b>It is never read back to grant, accept, mint, price or move anything, and it is never saved</b>: an
+     * icon lives in a menu with every click on it cancelled.
+     */
+    public final NamespacedKey menuIcon;
+
+    /** {@link #menuIcon}'s name: a constant so a test can name the key without a plugin to build it on. */
+    public static final String MENU_ICON = "menu_icon";
+
+    /**
      * KEPT, and only for {@link #quiverReloadGroup} and {@link #summonBiteGroup}. Every other key in this class is a
      * fixed name settled at construction; those two are parameterised by a weapon id, which is CONTENT and
      * therefore unbounded, so it cannot be a field and has to be able to build a key on demand.
@@ -558,6 +570,7 @@ public final class Keys {
         this.nexus = new NamespacedKey(plugin, "nexus");
         this.buildStone = new NamespacedKey(plugin, "build_stone");
         this.angerMark = new NamespacedKey(plugin, "anger_mark");
+        this.menuIcon = new NamespacedKey(plugin, MENU_ICON);
     }
 
     /**
