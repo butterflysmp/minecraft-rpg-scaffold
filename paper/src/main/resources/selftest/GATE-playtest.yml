@@ -1,0 +1,60 @@
+# GATE-playtest (docs/gates/GATE-playtest.md): THE PLAYTEST STACK'S ONE GATE (the seat's brief, Playtest part 2,
+# 2026-12-11; #525 to #527). Its selftest half is ONE driven row, MW1, typed by Ben ALONE, AFTER AS1:
+#   /rpg selftest playtest
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. Nothing aims a hit at him: no `damage @s`, no `rpg damage`, no `kill @s`. No ask.
+#
+# MW1, THE MELEE WINDOW FOR ONE ATTACKER (#525, W1 to W3): one zombie that KEEPS ITS AI (attack_damage 0, movement_speed 0:
+# the pad rule for a body that must move, because a NoAI mob never runs `travel` and so never moves under a push), placed
+# by G1 one tick after its summon. An Iron Sword. Three driven attacks at the row's ticks 0, 5 and 12, each after its turn
+# (`aim: m1`, one tick before the attack). Its clock is the file's own waits: no line the row binds carries a tick=.
+setup:
+  - pad: ""
+  - preflight: "-2 -4 6 4"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - wait: 20
+  - probe_self: ""
+
+# MW1: tick 0 is the first `attack`. The probe_at before it (tick -1, the aim's tick) and the probe_at at tick 10 read the
+# push; m1's claim at 0 refuses his own at 5 (W1: 5 < 0 + 10) and allows his at 12 (12 >= 10).
+MW1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~2 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=m1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: m1
+  - probe_at: m1
+  - aim: m1
+  - wait: 1
+  - attack: m1
+  - wait: 4
+  - aim: m1
+  - wait: 1
+  - attack: m1
+  - wait: 5
+  - probe_at: m1
+  - wait: 1
+  - aim: m1
+  - wait: 1
+  - attack: m1
+  - wait: 20
+  - probe: m1
+  - probe_at: m1
+  - cmd: "kill @e[tag=m1,distance=..16]"
