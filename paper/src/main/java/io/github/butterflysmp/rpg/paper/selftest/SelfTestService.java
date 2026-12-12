@@ -254,6 +254,15 @@ public final class SelfTestService {
         return "No row '" + typed + "' in selftest gate '" + gate + "'.";
     }
 
+    /**
+     * Is a selftest run in progress? The {@code active} run is set by {@code start} and cleared by {@link #ended} (every
+     * end: the stop, a quit, a disable, the queue's end). The timed save asks it (the seat's S6, 2026-12-11), on the
+     * server thread, which is where {@code active} is written.
+     */
+    public boolean running() {
+        return active != null;
+    }
+
     public String stop(Player player) {
         if (active == null) return "No selftest is running.";
         active.end("STOPPED by /rpg selftest stop");

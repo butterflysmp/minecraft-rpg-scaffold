@@ -305,6 +305,13 @@ public final class RpgListeners implements Listener {
         this.sidebar = java.util.Objects.requireNonNull(sidebar);
     }
 
+    /** THE TIMED SAVE (the seat's S2, 2026-12-11): his timer started at join, ended at quit. Until bound, none runs. */
+    private io.github.butterflysmp.rpg.paper.profile.ProfileAutosave autosave;
+
+    public void bindAutosave(io.github.butterflysmp.rpg.paper.profile.ProfileAutosave autosave) {
+        this.autosave = java.util.Objects.requireNonNull(autosave);
+    }
+
     /** STRENGTH (the seat's ST1, 2026-12-08): he arrives full at a join and at a respawn. Until bound, nothing. */
     private volatile io.github.butterflysmp.rpg.paper.weapon.StrengthStamps strength;
 
@@ -1050,6 +1057,8 @@ public final class RpgListeners implements Listener {
                 weapons, adapters, Bukkit.getCurrentTick());
         // Returns immediately; the read happens on the storage I/O thread.
         profiles.onJoin(event.getPlayer().getUniqueId());
+        // S2 (2026-12-11): his timed save, first run 1200 ticks from now (our flush writes nothing until his profile loads).
+        if (autosave != null) autosave.start(event.getPlayer());
         // And their vault, the same way and on the same thread. A missing file becomes an EMPTY
         // vault; an unreadable one stays failed for the session so nothing writes over it.
         vaults.onJoin(event.getPlayer().getUniqueId());
@@ -3135,6 +3144,9 @@ public final class RpgListeners implements Listener {
         voidHits.forget(playerId);            // and any void mark the HURT line never took
         adapters.scorch().forget(playerId);   // and their burn
         WitherPotion.forgetAndStrip(adapters.wither(), event.getPlayer());   // their wither, and its potion
+        // S2 (2026-12-11): his timed save ends here, before his quit's own save below. The server retires his entity
+        // scheduler after this event anyway (PlayerList.remove, offset 303); this drops our handle.
+        if (autosave != null) autosave.stop(playerId);
         // S5 (2026-11-28): his souls into his cached profile BEFORE the pool is cleared and the profile saved below.
         healthSystem.souls().ifPresent(s -> s.onQuit(playerId));
         // Q6 (2026-12-07): HIS QUIVER into his cached profile, a running reload settled IN FULL, BEFORE the profile saves below.

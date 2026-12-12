@@ -188,6 +188,15 @@ public final class SoulsService {
         if (seeded.remove(id)) profiles.setSouls(id, storedOrZero(id));
     }
 
+    /**
+     * The timed save's pull (the seat's S1, 2026-12-11; bound as {@code ProfileService.bindFlushPulls}): his souls from
+     * the pool into the profile cache by {@link #onQuit}'s call, on {@link #onQuit}'s condition (seeded), and he is NOT
+     * forgotten: he plays on. Reaches a value no store followed, a cast's spend of souls from the pool.
+     */
+    public void pull(UUID id) {
+        if (seeded.contains(id)) profiles.setSouls(id, storedOrZero(id));
+    }
+
     /** Server stop (S5): every seeded player's souls into the cache, before {@code ProfileService.saveAllAndClear}. */
     public void saveAll() {
         for (UUID id : Set.copyOf(seeded)) profiles.setSouls(id, storedOrZero(id));

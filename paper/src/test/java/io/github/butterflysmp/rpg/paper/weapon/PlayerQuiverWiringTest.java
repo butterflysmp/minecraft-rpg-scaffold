@@ -87,6 +87,30 @@ class PlayerQuiverWiringTest {
         assertTrue(read.size() >= 5, "the control: the death and respawn handlers were found and read: " + read);
     }
 
+    /**
+     * THE THIRD SAVER (the seat's S1, 2026-12-11): the timed save's pull. {@link #nothingButTheQuitAndTheStopSavesIt_andADeathTouchesNothing}
+     * scans for {@code onQuit} and {@code saveAll} only, so it cannot see this one; this does. The pull is called in
+     * exactly one file, once: {@code RpgPlugin}'s binding of {@code ProfileService.bindFlushPulls}.
+     */
+    @Test
+    void theTimedPullIsCalledOnlyInThePluginsFlushBinding() throws IOException {
+        TreeSet<String> pullers = new TreeSet<>();
+        int calls = 0;
+        try (var walk = Files.walk(MAIN)) {
+            for (Path f : walk.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String c = Files.readString(f, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+                for (int i = c.indexOf("quivers().pull("); i >= 0; i = c.indexOf("quivers().pull(", i + 1)) {
+                    pullers.add(f.getFileName().toString());
+                    calls++;
+                }
+            }
+        }
+        assertEquals(new TreeSet<>(List.of("RpgPlugin.java")), pullers);
+        assertEquals(1, calls, "one call, the binding");
+        assertTrue(code("RpgPlugin.java").contains("profiles.bindFlushPulls("), "inside the flush's binding");
+    }
+
     /** Q1: every WRITE of a bow's rounds goes through PlayerQuivers.write, called only from Quivers and /rpg rounds. */
     @Test
     void everyWriteOfHisRoundsIsInQuiversOrTheRoundsCommand() throws IOException {

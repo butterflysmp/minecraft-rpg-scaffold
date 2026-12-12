@@ -27,12 +27,22 @@ import java.util.function.UnaryOperator;
  * nothing. The souls service seeds the same way and for the same reason: the profile loads off the main thread, and the
  * join tick is before it.
  *
- * <h2>SAVED AT A QUIT AND AT A STOP, AND NOWHERE ELSE (Q5, Q6)</h2>
+ * <h2>SAVED AT A QUIT, AT A STOP, AND AT THE TIMED SAVE (Q5, Q6; S1 of 2026-12-11)</h2>
  *
  * <p>{@link #onQuit} and {@link #saveAll} settle a running reload IN FULL into the count and put the count into his
  * cached profile, which the profile's own save then writes. Both run BEFORE the profile saves ({@code RpgListeners}'
- * quit, {@code RpgPlugin}'s disable). A running reload is never saved. A DEATH CHANGES NOTHING: no death path calls
- * this class ({@code PlayerQuiversTest.nothingButTheQuitAndTheStopSavesIt}).
+ * quit, {@code RpgPlugin}'s disable). {@link #pull} does the same for the timed save ({@code ProfileService.flush},
+ * every 1200 ticks), and forgets nothing. A running reload is never saved. So three callers put his count into his
+ * profile, and no others:
+ * <ul>
+ *   <li>the quit and the stop: {@code PlayerQuiverWiringTest.nothingButTheQuitAndTheStopSavesIt_andADeathTouchesNothing}
+ *       (which scans for those two calls only), and {@code PlayerQuiversTest.aQuitSettlesARunningReloadInFullBeforeTheProfileSaves},
+ *       {@code PlayerQuiversTest.aStopSavesEveryoneSettled};</li>
+ *   <li>the timed pull: {@code PlayerQuiverWiringTest.theTimedPullIsCalledOnlyInThePluginsFlushBinding},
+ *       {@code ProfileFlushTest.aFlushThenACrashReadsBackHisExperienceSoulsQuiverHealthAndMana},
+ *       {@code ProfileFlushTest.aFlushForgetsNeitherHisSoulsNorHisQuiver}.</li>
+ * </ul>
+ * A DEATH CHANGES NOTHING: no death or respawn handler touches his quiver (the first test above).
  */
 public final class PlayerQuivers {
 
@@ -155,6 +165,17 @@ public final class PlayerQuivers {
         PlayerQuiver quiver = live.remove(id);
         if (quiver == null) return;
         store(id, name, quiver, "quit");
+    }
+
+    /**
+     * THE TIMED SAVE'S PULL (the seat's S1, 2026-12-11; bound as {@code ProfileService.bindFlushPulls}): his count,
+     * a running reload settled IN FULL, into his cached profile, by {@link #onQuit}'s settle and store. He is NOT
+     * forgotten and his live quiver is untouched: a running reload keeps running. No {@code QUIVER save} line: that
+     * line is a quit's and a stop's, the gate's witness, and a timer would write it once a minute per player.
+     */
+    public void pull(UUID id) {
+        PlayerQuiver quiver = live.get(id);
+        if (quiver != null) profiles.store(id, quiver.settleInFull().count());
     }
 
     /** A STOP (Q6): every seeded player's quiver settled in full and put into his cached profile. Before the save. */
