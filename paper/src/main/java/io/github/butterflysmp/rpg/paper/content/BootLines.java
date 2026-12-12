@@ -31,4 +31,40 @@ public final class BootLines {
     public static String convertOnArrival(ArrivalClaims arrivals) {
         return "Convert-on-arrival: " + arrivals.size() + " materials " + new TreeMap<>(arrivals.all());
     }
+
+    /**
+     * The enable's main count line (L4, the seat's Playtest part 2, 2026-12-11): {@code RpgPlugin} logs it, and
+     * {@code LiveLoadedLinesTest} prints it from the same method over the shipped content with the dev flag off, so a live
+     * server's line is MEASURED before any live boot. A record (a class that only holds values) keeps the eighteen
+     * counts named at the call site.
+     */
+    public record Loaded(int abilities, int visuals, int statuses, int elements, int enchants, int pools, int fragments,
+                         int aspects, int weapons, int shields, int armor, int tools, int accessories, int mobs,
+                         int mobElements, int recipes, int ores, int veinSizes) {}
+
+    public static String loaded(Loaded c) {
+        return "Loaded " + c.abilities() + " abilities, "
+                + c.visuals() + " visuals, " + c.statuses() + " statuses, "
+                + c.elements() + " elements, " + c.enchants() + " enchants, "
+                + c.pools() + " pools, " + c.fragments() + " fragments, " + c.aspects() + " aspects, "
+                + c.weapons() + " weapons, "
+                + c.shields() + " shields, " + c.armor() + " armor, "
+                + c.tools() + " tools, " + c.accessories() + " accessories, "
+                + c.mobs() + " mobs, " + c.mobElements() + " mob elements, "
+                + c.recipes() + " recipes, "
+                + c.ores() + " ores, " + c.veinSizes() + " vein sizes";
+    }
+
+    /**
+     * FOUR NUMBERS, AND {@code authored} IS THE CONTROL (see {@code RpgPlugin} where it logs this). Built here since L4 so
+     * {@code LiveLoadedLinesTest} prints the registrar's line from the same method.
+     */
+    public static String customRecipes(int registered, int replaced, int refused, int authored, int minting, int dropped) {
+        return "Custom recipes: " + registered + " registered, "
+                + replaced + " replaced, " + refused + " refused, of "
+                + authored + " authored (" + minting
+                + " minting gear"
+                + (dropped > 0 ? ", " + dropped + " dropped as minting nothing" : "")
+                + ")";
+    }
 }

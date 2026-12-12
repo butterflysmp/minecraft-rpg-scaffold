@@ -312,8 +312,19 @@ public final class RpgPlugin extends JavaPlugin {
         // about what kind of server this is. Read here, before the content, because the loot load needs it.
         boolean devServer = Boolean.getBoolean(SelfTestGuard.DEV_PROPERTY);
 
+        // L1 and L2 (the seat's Playtest part 2, 2026-12-11): the pack as a file a host can upload, and the server's own
+        // pack checked against it. See PackBytes and ServerPackCheck.
+        writePackFileAndCheckTheServersPack(devServer);
+
         // Content: YAML -> definitions. Nothing here is hardcoded in Java.
-        saveDefaultContent();
+        // L3 (2026-12-11): OFF a dev server content follows the jar (ContentFollowJar), BEFORE any loader reads it. ON one,
+        // and whenever content.follow-jar is false, today's copy-once exactly.
+        if (io.github.butterflysmp.rpg.paper.content.ContentFollowJar.enabled(
+                getConfig().get(io.github.butterflysmp.rpg.paper.content.ContentFollowJar.KEY), devServer, getLogger())) {
+            followJarContent();
+        } else {
+            saveDefaultContent();
+        }
 
         File contentDir = new File(getDataFolder(), "content");
         this.abilities = new AbilityLoader(getLogger()).loadAll(new File(contentDir, "abilities"));
@@ -427,16 +438,13 @@ public final class RpgPlugin extends JavaPlugin {
                 id -> armor.find(id).map(a -> a.slot().name().toLowerCase(java.util.Locale.ROOT)),
                 name -> Material.matchMaterial(name) != null)
                 .load(new File(contentDir, "smithing.yml"));
-        getLogger().info("Loaded " + abilities.size() + " abilities, "
-                + visuals.size() + " visuals, " + statuses.size() + " statuses, "
-                + elements.size() + " elements, " + enchants.size() + " enchants, "
-                + pools.size() + " pools, " + fragments.size() + " fragments, " + aspects.size() + " aspects, "
-                + weapons.size() + " weapons, "
-                + shields.size() + " shields, " + armor.size() + " armor, "
-                + tools.size() + " tools, " + accessoryRegistry.size() + " accessories, "
-                + mobs.size() + " mobs, " + mobElements.tableSize() + " mob elements, "
-                + recipes.size() + " recipes, "
-                + ores.size() + " ores, " + veinSizes.size() + " vein sizes");
+        // Built by BootLines (L4, 2026-12-11), so LiveLoadedLinesTest measures a live server's line before any live boot.
+        getLogger().info(io.github.butterflysmp.rpg.paper.content.BootLines.loaded(
+                new io.github.butterflysmp.rpg.paper.content.BootLines.Loaded(abilities.size(), visuals.size(),
+                        statuses.size(), elements.size(), enchants.size(), pools.size(), fragments.size(),
+                        aspects.size(), weapons.size(), shields.size(), armor.size(), tools.size(),
+                        accessoryRegistry.size(), mobs.size(), mobElements.tableSize(), recipes.size(), ores.size(),
+                        veinSizes.size())));
 
         // ZERO IS A DEFECT, NOT A QUIET NO-OP. A loader that discovers nothing reads exactly like
         // one that worked, and this is the failure mode CLAUDE.md records twice: getResource on a
@@ -657,13 +665,9 @@ public final class RpgPlugin extends JavaPlugin {
         // document: what /reload does to recipes we added. On a fresh boot it must be 0. After a
         // /reload, whatever it reads is the fact -- the registration is written so the code is
         // correct either way, and the gate row records the number rather than asserting one.
-        getLogger().info("Custom recipes: " + registration.registered() + " registered, "
-                + registration.replaced() + " replaced, " + registration.refused() + " refused, of "
-                + registration.authored() + " authored (" + craftResults.recipesIndexed()
-                + " minting gear"
-                + (craftResults.recipesDropped() > 0
-                        ? ", " + craftResults.recipesDropped() + " dropped as minting nothing" : "")
-                + ")");
+        getLogger().info(io.github.butterflysmp.rpg.paper.content.BootLines.customRecipes(registration.registered(),
+                registration.replaced(), registration.refused(), registration.authored(),
+                craftResults.recipesIndexed(), craftResults.recipesDropped()));
 
         // ZERO IS A DEFECT, NOT A QUIET NO-OP -- the same rule as every count above. content/recipes
         // is BRAND NEW, which makes it the likeliest of all of them to arrive empty: an existing
@@ -1281,6 +1285,63 @@ public final class RpgPlugin extends JavaPlugin {
     static boolean soundKnown(String key) {
         org.bukkit.NamespacedKey k = org.bukkit.NamespacedKey.fromString(key);
         return k != null && org.bukkit.Registry.SOUND_EVENT.get(k) != null;
+    }
+
+    /**
+     * The jar's build id as content's manifest records it (L3): the {@code commit} property of build-id.properties, or
+     * {@code unknown} when it is missing, empty or unreadable. {@link #buildCommit} is the Build line's sentence for the
+     * same fact; this is the bare word, so two jars compare.
+     */
+    private String buildId() {
+        try (java.io.InputStream in = getResource("build-id.properties")) {
+            if (in == null) return "unknown";
+            java.util.Properties p = new java.util.Properties();
+            p.load(in);
+            String commit = p.getProperty("commit", "").trim();
+            return commit.isEmpty() ? "unknown" : commit;
+        } catch (Exception e) {
+            return "unknown";
+        }
+    }
+
+    /**
+     * L3: content follows the jar (see ContentFollowJar). A failure is SEVERE and leaves the manifest unwritten, so the
+     * next enable tries again; the loaders then read whatever content/ holds.
+     */
+    private void followJarContent() {
+        try {
+            io.github.butterflysmp.rpg.paper.content.ContentFollowJar.follow(
+                    new File(getDataFolder(), "content").toPath(), buildId(),
+                    io.github.butterflysmp.rpg.paper.content.ContentFollowJar.shippedPaths(getFile()),
+                    path -> getResource(CONTENT_PREFIX + path), getLogger());
+        } catch (IOException ex) {
+            getLogger().log(Level.SEVERE, "CONTENT follow-jar failed; the loaders read whatever content/ holds now,"
+                    + " and the next enable tries again", ex);
+        }
+    }
+
+    /**
+     * L1: the pack, written to plugins/Rpg/pack/ (PackBytes), with its one INFO line once the file holds it. L2: the
+     * server's own pack, read here through the getters (the API has no setter, P8) and checked (ServerPackCheck).
+     */
+    private void writePackFileAndCheckTheServersPack(boolean devServer) {
+        io.github.butterflysmp.rpg.paper.mining.PackBytes.Built pack =
+                io.github.butterflysmp.rpg.paper.mining.PackBytes.fromJar();
+        try {
+            io.github.butterflysmp.rpg.paper.mining.PackBytes.writeTo(
+                    new File(getDataFolder(), io.github.butterflysmp.rpg.paper.mining.PackBytes.FOLDER).toPath(), pack);
+            getLogger().info(io.github.butterflysmp.rpg.paper.mining.PackBytes.line(
+                    io.github.butterflysmp.rpg.paper.mining.PackBytes.FOLDER + "/"
+                            + io.github.butterflysmp.rpg.paper.mining.PackBytes.ZIP, pack));
+        } catch (IOException ex) {
+            getLogger().log(Level.WARNING, "PACK could not write the pack file under plugins/Rpg/"
+                    + io.github.butterflysmp.rpg.paper.mining.PackBytes.FOLDER + "; its sha1 is " + pack.sha1(), ex);
+        }
+        org.bukkit.packs.ResourcePack server = getServer().getServerResourcePack();
+        io.github.butterflysmp.rpg.paper.mining.ServerPackCheck.report(java.util.Optional.ofNullable(server)
+                        .map(p -> new io.github.butterflysmp.rpg.paper.mining.ServerPackCheck.ServerPack(
+                                p.getUrl(), p.getHash(), p.isRequired())),
+                pack.sha1(), devServer, getLogger());
     }
 
     private String buildCommit() {

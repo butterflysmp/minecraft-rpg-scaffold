@@ -146,7 +146,7 @@ class SlingshotContentTest {
         assertTrue(m.find(), "no scale in " + model);
         assertEquals(1.0, Double.parseDouble(m.group(1)) * s.windTicks(), 1e-9, "the frames finish at the wind-up");
         assertTrue(SlingshotItems.modelOf(WEAPONS.find("bow").orElseThrow()).isEmpty(), "a bow wears no slingshot model");
-        String pack = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/mining/MiningPack.java"));
+        String pack = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/mining/PackBytes.java"));   // the pack's FILES moved here from MiningPack (L1, 2026-12-11)
         assertTrue(pack.contains("\"assets/rpg/items/slingshot/slingshot.json\""), "the pack ships the file");
     }
 

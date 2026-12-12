@@ -22,3 +22,12 @@ mining:
   # An existing run/ config.yml predates this key (saveDefaultConfig never rewrites it), so the code
   # reads it with a false default.
   dev-pack-on-join: false
+
+# content:
+#   follow-jar (L3, 2026-12-11): at every enable, bring plugins/Rpg/content/ to this jar's content when the jar's
+#   build differs from the one that last wrote it (content/.shipped records which). Shipped files are written over;
+#   files a previous build shipped and this one does not are deleted; files of your own are left and named.
+#
+#   NOT SET HERE ON PURPOSE. Absent, it is TRUE off a dev server and FALSE on one (dev-server.sh's --refresh-content
+#   owns the dev folder). Write `follow-jar: false` under `content:` to keep an edited folder as it is; then content
+#   is copied once and never overwritten, as before.

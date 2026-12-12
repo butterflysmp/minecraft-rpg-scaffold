@@ -7,25 +7,16 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Logger;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * The project resource pack, built from the plugin jar and offered in DEV (PLAN-mining.md 5.8).
@@ -47,50 +38,12 @@ import java.util.zip.ZipOutputStream;
  */
 public final class MiningPack {
 
-    static final String ROOT = "resourcepack/";
-
-    /** Every file in the pack, in zip order. {@code MiningPackTest} asserts this matches the tree. */
-    static final List<String> FILES = List.of(
-            "pack.mcmeta",
-            "assets/rpg/items/mining/crack.json",
-            "assets/rpg/items/mining/iron_patch_small.json",
-            "assets/rpg/items/mining/iron_patch_medium.json",
-            "assets/rpg/items/mining/iron_patch_large.json",
-            "assets/rpg/items/mining/iron_patch_extra_large.json",
-            "assets/rpg/items/mining/spot.json",
-            "assets/rpg/models/item/mining/crack.json",
-            "assets/rpg/models/item/mining/iron_patch_small.json",
-            "assets/rpg/models/item/mining/iron_patch_medium.json",
-            "assets/rpg/models/item/mining/iron_patch_large.json",
-            "assets/rpg/models/item/mining/iron_patch_extra_large.json",
-            "assets/rpg/models/item/mining/spot.json",
-            "assets/rpg/textures/item/mining/crack.png",
-            "assets/rpg/textures/item/mining/iron_patch_small.png",
-            "assets/rpg/textures/item/mining/iron_patch_medium.png",
-            "assets/rpg/textures/item/mining/iron_patch_large.png",
-            "assets/rpg/textures/item/mining/iron_patch_extra_large.png",
-            "assets/rpg/textures/item/mining/spot.png",
-            // THE WAYPOINT MARKER (the seat's W5, 2026-12-03): a frame with a lit, moving face; SEAT PLACEHOLDER art.
-            "assets/rpg/items/waypoint/pylon.json",
-            "assets/rpg/items/waypoint/rift.json",
-            "assets/rpg/models/item/waypoint/pylon.json",
-            "assets/rpg/models/item/waypoint/rift.json",
-            "assets/rpg/textures/item/waypoint/frame.png",
-            "assets/rpg/textures/item/waypoint/pylon_face.png",
-            "assets/rpg/textures/item/waypoint/pylon_face.png.mcmeta",
-            "assets/rpg/textures/item/waypoint/rift_face.png",
-            "assets/rpg/textures/item/waypoint/rift_face.png.mcmeta",
-            // THE BOW ENGINE'S PULL FRAMES (the Ranger rework, T6 and N5, 2026-12-05): vanilla's bow.json for a bow whose draw is NOT 20, use_duration
-            // scaled 1/draw_ticks (BowModels; BowModelsTest binds each scale to its bow's N).
-            "assets/rpg/items/bow/short_bow.json",
-            "assets/rpg/items/bow/withered_shortbow.json",
-            // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
-            // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
-            "assets/rpg/items/slingshot/slingshot.json");
+    /** The pack's bytes live in {@link PackBytes} since L1 (2026-12-11); these names are kept for the tests that read them. */
+    static final String ROOT = PackBytes.ROOT;
+    static final List<String> FILES = PackBytes.FILES;
 
     static final String PATH = "/rpg-pack.zip";
-    static final UUID PACK_ID = UUID.nameUUIDFromBytes("rpg-project-pack".getBytes(StandardCharsets.UTF_8));
-    private static final LocalDateTime ENTRY_TIME = LocalDateTime.of(1980, 1, 1, 0, 0);
+    static final UUID PACK_ID = PackBytes.PACK_ID;
 
     private final Logger log;
     private HttpServer server;
@@ -116,8 +69,7 @@ public final class MiningPack {
 
     /** Offers the pack to one player, starting the server on first use. */
     public void offer(Player player) throws IOException {
-        if (server == null) start();
-        String url = "http://127.0.0.1:" + server.getAddress().getPort() + PATH;
+        String url = serve().toString();
         log.info("MINING pack offer player=" + player.getName() + " url=" + url + " sha1=" + sha1
                 + " bytes=" + zip.length);
         player.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
@@ -136,10 +88,33 @@ public final class MiningPack {
         }
     }
 
+    /**
+     * Starts the server on first use and answers the URL the pack is served at. Package-private for
+     * {@code PackFileTest}, which fetches the served bytes and compares them with the pack file (L1).
+     */
+    URI serve() throws IOException {
+        if (server == null) start();
+        return URI.create("http://127.0.0.1:" + server.getAddress().getPort() + PATH);
+    }
+
+    /** The hash of the bytes being served, once {@link #serve} has started the server. */
+    String servedSha1() {
+        return sha1;
+    }
+
+    /** Zips the pack. Kept under this name for {@code MiningPackTest}; the code is {@link PackBytes#build}'s. */
+    static byte[] build(Function<String, InputStream> open) {
+        return PackBytes.build(open);
+    }
+
+    static String sha1Hex(byte[] data) {
+        return PackBytes.sha1Hex(data);
+    }
+
     private void start() throws IOException {
-        ClassLoader loader = MiningPack.class.getClassLoader();
-        zip = build(name -> loader.getResourceAsStream(ROOT + name));
-        sha1 = sha1Hex(zip);
+        PackBytes.Built built = PackBytes.fromJar();   // the same bytes the pack file holds (L1)
+        zip = built.zip();
+        sha1 = built.sha1();
         byte[] body = zip;
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext(PATH, exchange -> {
@@ -150,33 +125,5 @@ public final class MiningPack {
             }
         });
         server.start();
-    }
-
-    /** Zips {@link #FILES} in order with fixed entry times. Throws if any file is missing. */
-    static byte[] build(Function<String, InputStream> open) {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ZipOutputStream out = new ZipOutputStream(bytes)) {
-            for (String name : FILES) {
-                try (InputStream in = open.apply(name)) {
-                    if (in == null) throw new IllegalStateException("resource pack file missing: " + ROOT + name);
-                    ZipEntry entry = new ZipEntry(name);
-                    entry.setTimeLocal(ENTRY_TIME);
-                    out.putNextEntry(entry);
-                    in.transferTo(out);
-                    out.closeEntry();
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        return bytes.toByteArray();
-    }
-
-    static String sha1Hex(byte[] data) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(data));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }
