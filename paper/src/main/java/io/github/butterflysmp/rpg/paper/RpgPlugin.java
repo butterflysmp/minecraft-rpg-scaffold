@@ -85,6 +85,7 @@ import io.github.butterflysmp.rpg.paper.hud.StatsBarSystem;
 import io.github.butterflysmp.rpg.paper.health.HealthRegenSystem;
 import io.github.butterflysmp.rpg.paper.listener.RpgListeners;
 import io.github.butterflysmp.rpg.paper.menu.Menu;
+import io.github.butterflysmp.rpg.paper.menu.MenuIcons;
 import io.github.butterflysmp.rpg.paper.packet.ExampleTelegraphListener;
 import io.github.butterflysmp.rpg.paper.packet.VanillaCritParticleListener;
 import io.github.butterflysmp.rpg.paper.listener.WeaponLeftClickListener;
@@ -306,6 +307,9 @@ public final class RpgPlugin extends JavaPlugin {
 
         // Every NamespacedKey in the plugin, built once. Never inline at a call site.
         this.keys = new Keys(this);
+        // Every menu icon carries keys.menuIcon, so the ammo tooltip's plain rule skips it (the seat's amendment 1 to
+        // the icon-tooltip brief, 2026-12-11). Handed over here, before any menu can be built.
+        MenuIcons.markWith(keys.menuIcon);
 
         // The dev-server marker, read ONCE: the selftest's guard, /rpg mining's (the seat's ruling, 2026-11-14), and the
         // loot's dev-only sources and /rpg loot (the seat's queue, item 6) all take this value, so none can disagree

@@ -4,10 +4,14 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The furniture every menu is built out of: filler panes, a close button, a labelled placeholder.
@@ -18,6 +22,43 @@ import java.util.List;
 public final class MenuIcons {
 
     private MenuIcons() {}
+
+    /**
+     * THE MENU-ICON MARKER, {@code Keys.menuIcon}, handed over once by {@code RpgPlugin} right after it builds
+     * {@code Keys} (the seat's amendment 1 to the icon-tooltip brief, 2026-12-11).
+     *
+     * <p><b>Why every icon carries a key of ours.</b> Ben, 2026-12-11: <i>"the power and can dye sheep tooltips for dyes
+     * is shown on some of the fragments in the build menu"</i>. Those lines are the Slingshot ammo block
+     * ({@code content/ammo/dye.yml}), which {@code AmmoTooltipRewrite} appends to any PLAIN stack of an ammo material,
+     * plain meaning no key in our namespace. An icon carried only a name and lore, so a red dye fragment, an anvil face, a
+     * settings toggle and an undiscovered catalogue entry were all plain. The marker makes them ours; the rewrite is not
+     * edited.
+     *
+     * <p>Static because this class is static and has 140 call sites; it holds a key, not player state, and is set once
+     * at enable on the main thread.
+     */
+    private static volatile NamespacedKey marker;
+
+    /** Called ONCE, from {@code RpgPlugin}'s enable, with {@code keys.menuIcon}. */
+    public static void markWith(NamespacedKey key) {
+        marker = Objects.requireNonNull(key, "the menu icon key");
+    }
+
+    /**
+     * Marks a stack as a menu icon. Every constructor here that builds a stack calls it inside its {@code editMeta}
+     * ({@code MenuIconMarkingWiringTest}); nothing reads the key back except the ammo rewrite's PLAIN rule, which reads
+     * "any key of ours".
+     *
+     * <p>FAILS LOUDLY when unwired: an unmarked icon would quietly show ammo lines again, which is the defect this
+     * fixes.
+     */
+    static void mark(ItemMeta meta) {
+        NamespacedKey key = marker;
+        if (key == null) {
+            throw new IllegalStateException("MenuIcons.markWith was never called: RpgPlugin hands it keys.menuIcon at enable");
+        }
+        meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+    }
 
     /**
      * The pane that means "nothing here". Deliberately the dullest item in the game.
@@ -63,8 +104,10 @@ public final class MenuIcons {
      */
     public static ItemStack pane(Material material) {
         ItemStack item = new ItemStack(material);
-        item.editMeta(meta -> meta.displayName(Component.empty()
-                .decoration(TextDecoration.ITALIC, false)));
+        item.editMeta(meta -> {
+            meta.displayName(Component.empty().decoration(TextDecoration.ITALIC, false));
+            mark(meta);
+        });
         return item;
     }
 
@@ -152,6 +195,7 @@ public final class MenuIcons {
         item.editMeta(meta -> {
             meta.displayName(name);
             meta.lore(lore);
+            mark(meta);
         });
         return item;
     }
@@ -159,8 +203,10 @@ public final class MenuIcons {
     /** A filler pane, with no name at all rather than a blank one -- a blank name still hovers. */
     public static ItemStack filler() {
         ItemStack item = new ItemStack(FILLER);
-        item.editMeta(meta -> meta.displayName(Component.empty()
-                .decoration(TextDecoration.ITALIC, false)));
+        item.editMeta(meta -> {
+            meta.displayName(Component.empty().decoration(TextDecoration.ITALIC, false));
+            mark(meta);
+        });
         return item;
     }
 
