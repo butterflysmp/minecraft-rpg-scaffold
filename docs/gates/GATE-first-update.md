@@ -581,3 +581,61 @@ ticks=253`
 
 **Status (appended 2026-12-12): BOOTED on `aa370c79`. PART A and PART B READ, above. Every clause SAME but R0e's loot
 line, DIFFERENT and closed by NOTE RN1. GS1 RAN. The seat rules every clause.**
+
+## NOTES AFTER THE MERGE OF #529 TO #538
+
+*Appended 2026-12-12, on the seat's notes brief of that day. Nothing above the status line is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-12)
+
+**GATE-first-update: PASSED on `aa370c79` (readings `ba1fc0be`).** Every clause SAME; R0e's loot line closed by NOTE
+RN1. GS1 RAN. LV1 read `sent=23.000 crit=false`. ASK1's answer: `gone`.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+Ben's words: **"good to merge"**. Ten squashes on `008c1b26`, bottom first, each a single-parent commit whose tree
+equals its PR's original head's tree:
+
+| PR | squash | tree |
+|---|---|---|
+| #529 | `f033e822` | `97376355` |
+| #530 | `09a7d6ff` | `335b4f83` |
+| #531 | `566c83d1` | `610c3725` |
+| #532 | `94acd8d3` | `6cbb5896` |
+| #533 | `68974e9e` | `017f7656` |
+| #534 | `f560729b` | `34345fc7` |
+| #535 | `68c39f66` | `2ec61df0` |
+| #536 | `009698cd` | `1ea1e7b8` |
+| #537 | `74bb5835` | `05480a55` |
+| #538 | `9e1b9125` | `176d11a7` |
+
+`master`'s tree `176d11a7c47b56df0484aa24a5a4ca70ca1cc73d` equals `gate/first-update`'s at `ba1fc0be`.
+
+**The seat's standing ruling 3 (a fault in the merger's own helper script) was used once, on #531's CI wait.** #538's
+squash body records it, under *Defects found*, in these words:
+
+> In this merge, CC's own CI-wait helper read an API timeout as a run state and printed a STOP at #531; fixed and the
+> whole step re-run under the seat's ruling 3, origin unchanged.
+
+**The live bundle was built on `9e1b9125`** (CC's report of 2026-12-12): plugin jar SHA-256
+`7746d2dddf29b51f7dad9171816219b0058912b9cf5f2d63a5fe3e4d08c86c6c`; pack sha1
+`a4d838ebdb29f0891f7148d9a87bac192154e96c`, 19822 bytes, unchanged.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+- **SEAT PLACEHOLDERS 2026-12-12, OPEN FOR BEN:** "Passive" on the tomes; every accessory footer but the tome's; Blink's
+  "Cooldown | Charges" line; the bite's growl, its volume and its pitch.
+- **Told to Ben, neither answered:** the Lapis Crystal's orb rose with the beam (10.2 / 17 / 23.8); shields left the
+  player's gear score.
+- **30 flair lines remain:** 1 Ben's, 10 seat placeholders, 19 unmarked. They change only on Ben's exact words.
+- The Nexus sheet's Gear Score line is dark gray and aqua; the sidebar and the item line are gray and aqua.
+- **OWED:** `GearScoreBand`'s simulated climb (its javadoc's median of 182 scored drops) is STALE, and the simulation is
+  not in the repo.
+- **OWED:** `ScenarioLint`'s SELF_STAGED rule does not know a punch; PU1's finding is pinned in its gate test.
+- `rpg gearscore show` sends a fourth line the gate did not name. Seventeen `MOBREMOVE` lines in PU3: what removed those
+  mobs is UNREAD.
+- Frozen gate rows that predicted a level's damage (`GATE-level.md` WD1, WD2; `GATE-selftest.md` ST1) and
+  `GATE-parties.md` SB2's 16 now read otherwise if re-run. Listed, not edited.
+- **Unread by any boot:** the quiet cooldown's chat, the tooltips and tomes on a client, the sidebar's colours, the
+  growl, the pickers for the 24 new pairs. Each is on Ben's `docs/PLAYTEST.md` list.
+- Whether Ben's live server now runs `9e1b9125` is not known to the seat: he updates it himself.
