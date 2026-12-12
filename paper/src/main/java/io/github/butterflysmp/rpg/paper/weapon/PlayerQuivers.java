@@ -31,9 +31,18 @@ import java.util.function.UnaryOperator;
  *
  * <p>{@link #onQuit} and {@link #saveAll} settle a running reload IN FULL into the count and put the count into his
  * cached profile, which the profile's own save then writes. Both run BEFORE the profile saves ({@code RpgListeners}'
- * quit, {@code RpgPlugin}'s disable). {@link #pull} does the same for the timed save ({@code ProfileService.flush}),
- * and forgets nothing. A running reload is never saved. A DEATH CHANGES NOTHING: no death path calls
- * this class ({@code PlayerQuiversTest.nothingButTheQuitAndTheStopSavesIt}).
+ * quit, {@code RpgPlugin}'s disable). {@link #pull} does the same for the timed save ({@code ProfileService.flush},
+ * every 1200 ticks), and forgets nothing. A running reload is never saved. So three callers put his count into his
+ * profile, and no others:
+ * <ul>
+ *   <li>the quit and the stop: {@code PlayerQuiverWiringTest.nothingButTheQuitAndTheStopSavesIt_andADeathTouchesNothing}
+ *       (which scans for those two calls only), and {@code PlayerQuiversTest.aQuitSettlesARunningReloadInFullBeforeTheProfileSaves},
+ *       {@code PlayerQuiversTest.aStopSavesEveryoneSettled};</li>
+ *   <li>the timed pull: {@code PlayerQuiverWiringTest.theTimedPullIsCalledOnlyInThePluginsFlushBinding},
+ *       {@code ProfileFlushTest.aFlushThenACrashReadsBackHisExperienceSoulsQuiverHealthAndMana},
+ *       {@code ProfileFlushTest.aFlushForgetsNeitherHisSoulsNorHisQuiver}.</li>
+ * </ul>
+ * A DEATH CHANGES NOTHING: no death or respawn handler touches his quiver (the first test above).
  */
 public final class PlayerQuivers {
 
