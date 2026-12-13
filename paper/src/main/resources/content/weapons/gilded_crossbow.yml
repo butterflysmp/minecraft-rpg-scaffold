@@ -9,7 +9,9 @@
 # one bolt a press from its magazine, reloads by left-click and wears as the Crossbow does (that file's header is the
 # account). No recipe: reached by `rpg give` until the loot pass.
 #
-# ITS LOOK, UNTIL BEN'S SKIN (B3): its material's, a vanilla crossbow.
+# ITS LOOK (pack/c-gilded-crossbow-skin, 2026-12-13): BEN'S SKIN, rpg:crossbow/gilded_crossbow, his five pictures on
+# vanilla's crossbow definition, held as a vanilla crossbow is. BowModels gives it the model because the pack ships its
+# definition (X3). Until then (B3) it wore its material's look, a vanilla crossbow.
 
 id: gilded_crossbow
 display_name: "Gilded Crossbow" # BEN

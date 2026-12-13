@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.weapon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.butterflysmp.rpg.core.weapon.RangerType;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.paper.content.WeaponLoader;
@@ -56,7 +57,12 @@ class BowModelsTest {
         Map<String, Integer> checked = new TreeMap<>();
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.drawTicks() <= 0) {
-                assertTrue(BowModels.modelOf(weapon).isEmpty(), weapon.id() + " draws nothing and wears no bow model");
+                // RESTATED 2026-12-13 (pack/c-gilded-crossbow-skin, X3). Was: "draws nothing and wears no bow model",
+                // asserting modelOf is EMPTY. A crossbow whose definition the pack ships now wears rpg:crossbow/<id>
+                // (everyShippedCrossbowMintsWithExactlyItsModel holds which); what stays true is that no weapon that
+                // draws nothing wears an rpg:bow/ model.
+                assertFalse(BowModels.modelOf(weapon).map(k -> k.asString().startsWith("rpg:bow/")).orElse(false),
+                        weapon.id() + " draws nothing and wears no bow model");
                 continue;
             }
             var key = BowModels.modelOf(weapon);
@@ -183,6 +189,118 @@ class BowModelsTest {
                 "gilded_bow_pulling_2", "8e5508b89be401a8592caaa6bdd9323df780e6af13fdcc413e92ef1f65cbabf3");
         for (var e : sha256.entrySet()) {
             Path png = PACK.resolve("assets/rpg/textures/item/bow/" + e.getKey() + ".png");
+            byte[] bytes = Files.readAllBytes(png);
+            assertEquals(e.getValue(), HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)), png.toString());
+            BufferedImage img = ImageIO.read(png.toFile());
+            assertNotNull(img, png + " decodes");
+            assertEquals(16, img.getWidth(), png.toString());
+            assertEquals(16, img.getHeight(), png.toString());
+        }
+    }
+
+    // ================================================================== X2 to X6, the Gilded Crossbow's skin
+
+    /**
+     * X3 (pack/c-gilded-crossbow-skin, 2026-12-13): WHAT EVERY SHIPPED CROSSBOW MINTS WITH, executed over the shipped
+     * content. A crossbow wears {@code rpg:crossbow/<id>} exactly when the pack ships that item definition, the bows' G3
+     * rule in the same form. Only the Gilded Crossbow does; every other crossbow mints as on the base, with no item model.
+     */
+    @Test
+    void everyShippedCrossbowMintsWithExactlyItsModel() {
+        Map<String, String> minted = new TreeMap<>();
+        for (WeaponDefinition weapon : shipped().all()) {
+            if (weapon.ranger().map(r -> r.type() != RangerType.CROSSBOW).orElse(true)) continue;
+            minted.put(weapon.id(), BowModels.modelOf(weapon).map(Object::toString).orElse("none"));
+        }
+        assertEquals(Map.of(
+                "boltor", "none",                                           // vanilla's crossbow, as on the base
+                "breacher", "none",                                         // vanilla's crossbow, as on the base
+                "crossbow", "none",                                         // vanilla's crossbow, as on the base
+                "dragons_breath", "none",                                   // vanilla's crossbow, as on the base
+                "gilded_crossbow", "rpg:crossbow/gilded_crossbow",          // Ben's skin (X3)
+                "locust", "none",                                           // vanilla's crossbow, as on the base
+                "revenant_repeater", "none"                                 // vanilla's crossbow, as on the base
+        ), minted);
+    }
+
+    /**
+     * READ, the 26.3 client jar, {@code assets/minecraft/items/crossbow.json}, value for value
+     * ({@code docs/accounts/playtest-reads.md}, X1): a {@code select} on {@code charge_type} (arrow, rocket), falling back
+     * to a {@code condition} on {@code using_item}, whose true branch is a {@code range_dispatch} on
+     * {@code crossbow/pull} at 0.58 and 1.0.
+     */
+    private static final String VANILLA_CROSSBOW_DEFINITION = "{\"model\": {\"type\": \"minecraft:select\", \"cases\": ["
+            + "{\"model\": {\"type\": \"minecraft:model\", \"model\": \"minecraft:item/crossbow_arrow\"}, \"when\": \"arrow\"},"
+            + "{\"model\": {\"type\": \"minecraft:model\", \"model\": \"minecraft:item/crossbow_firework\"}, \"when\": \"rocket\"}],"
+            + "\"fallback\": {\"type\": \"minecraft:condition\","
+            + "\"on_false\": {\"type\": \"minecraft:model\", \"model\": \"minecraft:item/crossbow\"},"
+            + "\"on_true\": {\"type\": \"minecraft:range_dispatch\", \"entries\": ["
+            + "{\"model\": {\"type\": \"minecraft:model\", \"model\": \"minecraft:item/crossbow_pulling_1\"}, \"threshold\": 0.58},"
+            + "{\"model\": {\"type\": \"minecraft:model\", \"model\": \"minecraft:item/crossbow_pulling_2\"}, \"threshold\": 1.0}],"
+            + "\"fallback\": {\"type\": \"minecraft:model\", \"model\": \"minecraft:item/crossbow_pulling_0\"},"
+            + "\"property\": \"minecraft:crossbow/pull\"},"
+            + "\"property\": \"minecraft:using_item\"},"
+            + "\"property\": \"minecraft:charge_type\"}}";
+
+    /**
+     * X2: THE GILDED CROSSBOW'S DEFINITION IS VANILLA'S crossbow.json WITH ONLY THE MODEL NAMES CHANGED. Each vanilla
+     * model is renamed to Ben's; the firework case, for which he drew no picture, names his ARROW model. Compared as
+     * parsed JSON, so a changed threshold, property, case or branch reddens here.
+     */
+    @Test
+    void theGildedCrossbowsDefinitionIsVanillasWithOnlyTheModelNamesChanged() throws IOException {
+        String expected = VANILLA_CROSSBOW_DEFINITION
+                .replace("\"minecraft:item/crossbow_arrow\"", "\"rpg:item/crossbow/gilded_crossbow_arrow\"")
+                .replace("\"minecraft:item/crossbow_firework\"", "\"rpg:item/crossbow/gilded_crossbow_arrow\"")
+                .replace("\"minecraft:item/crossbow_pulling_", "\"rpg:item/crossbow/gilded_crossbow_pulling_")
+                .replace("\"minecraft:item/crossbow\"", "\"rpg:item/crossbow/gilded_crossbow\"");
+        assertFalse(expected.contains("minecraft:item/"), "CONTROL: every vanilla model name was renamed in the expectation");
+        assertEquals(JsonParser.parseString(expected), json("assets/rpg/items/crossbow/gilded_crossbow.json"));
+    }
+
+    /**
+     * X2: THE FIVE MODELS ARE VANILLA'S CROSSBOW MODELS WITH ONLY THE PICTURE CHANGED, so the Gilded Crossbow is held and
+     * angled as a vanilla crossbow is. READ, the 26.3 client jar (X1): {@code item/crossbow} parents
+     * {@code item/generated}, pictures {@code item/crossbow_standby} and carries the four hand transforms below; each of
+     * {@code crossbow_pulling_N} and {@code crossbow_arrow} parents {@code minecraft:item/crossbow} and sets only
+     * {@code layer0}. Vanilla's {@code crossbow_firework} model has no Gilded counterpart: the definition names the arrow.
+     */
+    @Test
+    void theGildedCrossbowsFiveModelsAreVanillasWithOnlyThePictureChanged() throws IOException {
+        JsonObject rest = json("assets/rpg/models/item/crossbow/gilded_crossbow.json");
+        assertEquals("item/generated", rest.get("parent").getAsString(), "vanilla's item/crossbow parent, as vanilla spells it");
+        assertEquals(JsonParser.parseString("{\"layer0\": \"rpg:item/crossbow/gilded_crossbow_standby\"}"), rest.get("textures"));
+        assertEquals(JsonParser.parseString(VANILLA_CROSSBOW_DISPLAY), rest.get("display"), "vanilla's crossbow display, unchanged");
+        assertEquals(3, rest.size(), "parent, textures, display: nothing else");
+        for (String frame : new String[]{"pulling_0", "pulling_1", "pulling_2", "arrow"}) {
+            JsonObject model = json("assets/rpg/models/item/crossbow/gilded_crossbow_" + frame + ".json");
+            assertEquals(JsonParser.parseString("{\"parent\": \"minecraft:item/crossbow\", \"textures\": {\"layer0\":"
+                    + " \"rpg:item/crossbow/gilded_crossbow_" + frame + "\"}}"), model, "gilded_crossbow_" + frame);
+        }
+    }
+
+    /** READ, the 26.3 client jar, {@code assets/minecraft/models/item/crossbow.json}'s {@code display}, value for value. */
+    private static final String VANILLA_CROSSBOW_DISPLAY = "{"
+            + "\"thirdperson_righthand\": {\"rotation\": [-90, 0, -60], \"translation\": [2, 0.1, -3], \"scale\": [0.9, 0.9, 0.9]},"
+            + "\"thirdperson_lefthand\": {\"rotation\": [-90, 0, 30], \"translation\": [2, 0.1, -3], \"scale\": [0.9, 0.9, 0.9]},"
+            + "\"firstperson_righthand\": {\"rotation\": [-90, 0, -55], \"translation\": [1.13, 3.2, 1.13], \"scale\": [0.68, 0.68, 0.68]},"
+            + "\"firstperson_lefthand\": {\"rotation\": [-90, 0, 35], \"translation\": [1.13, 3.2, 1.13], \"scale\": [0.68, 0.68, 0.68]}"
+            + "}";
+
+    /**
+     * X6: BEN'S FIVE PICTURES, BYTE FOR BYTE. Each SHA-256 is the one read on the files he gave (2026-12-13, his folder
+     * "Gilded Crossbow"), and equal to the seat's; each is 16x16. A re-save, resize or recolour changes the hash.
+     */
+    @Test
+    void theGildedCrossbowsFivePicturesAreBensFilesByteForByte() throws IOException, NoSuchAlgorithmException {
+        Map<String, String> sha256 = Map.of(
+                "gilded_crossbow_standby", "92b60200c7dfccaa80f4b00dd19fa68e621faaf00eb93a11ef8a9537e20fdc00",
+                "gilded_crossbow_pulling_0", "f138ca0ac5feeb74bd681b960a8247c5c8b534c56faddce58825876e56fc97ad",
+                "gilded_crossbow_pulling_1", "402e8ed1306c779e9ed9c4e3ba4546e0048b96dbf0d1b663a609f6ecacbba001",
+                "gilded_crossbow_pulling_2", "9277dc8955b1f58b1d944273a858ee1a61ab8f78b9a2e3bcf496ce1b52ce4d9a",
+                "gilded_crossbow_arrow", "727d4ea5edccbc018a360d82e20d370faacd18a95c229314cbb83ad6ff84d1a7");
+        for (var e : sha256.entrySet()) {
+            Path png = PACK.resolve("assets/rpg/textures/item/crossbow/" + e.getKey() + ".png");
             byte[] bytes = Files.readAllBytes(png);
             assertEquals(e.getValue(), HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)), png.toString());
             BufferedImage img = ImageIO.read(png.toFile());
