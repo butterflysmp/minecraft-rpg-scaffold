@@ -36,10 +36,16 @@ class WeaponRefusalWiringTest {
     }
 
     private static final String SILENCE = "if (firesABasicAttack(event.getPlayer())) return;";
+    /**
+     * RESTATED 2026-12-12 (the cooldown-lines brief, L5; Ben: "Yes"), old -> new: the words went to CHAT,
+     * {@code event.getPlayer().sendMessage(Component.text(words, NamedTextColor.GRAY))}; they go to the ACTION BAR through
+     * {@code WeaponCooldownNotice.notEnough} (the door's notice entry, the same words and colour, held 30, throttled 10).
+     */
     private static final String SEND = "io.github.butterflysmp.rpg.core.ability.WeaponRefusalWords.of(result).ifPresent(words ->"
-            + " event.getPlayer().sendMessage(Component.text(words, NamedTextColor.GRAY)));";
+            + " io.github.butterflysmp.rpg.paper.weapon.WeaponCooldownNotice.notEnough(event.getPlayer(), words,"
+            + " cooldowns, adapters.notices()));";
 
-    /** Q1 and Q2: after the basic-attack silence, the handler's one message is the function's words, and nothing else. */
+    /** Q1, Q2 and L5: after the basic-attack silence, the handler's one notice is the function's words, and nothing else. */
     @Test
     void theHandlerSendsOnlyWhatTheFunctionReturns() throws IOException {
         String code = flat(Path.of("listener", "RpgListeners.java"));
@@ -49,8 +55,10 @@ class WeaponRefusalWiringTest {
         int send = code.indexOf(SEND);
         assertTrue(send > silence, "the send is after the silence: " + silence + " " + send);
         String tail = code.substring(silence, code.indexOf("});", send) + 3);   // to the end of the handler's lambda
-        assertEquals(1, count(tail, "sendMessage("), "one message after the silence, and it is the function's: " + tail);
-        assertEquals(0, count(tail, "sendActionBar("), "no action bar");
+        // RESTATED 2026-12-12: was "one sendMessage( after the silence"; now none (L5: no longer sent to chat).
+        assertEquals(0, count(tail, "sendMessage("), "no chat line after the silence: " + tail);
+        assertEquals(1, count(tail, "WeaponCooldownNotice.notEnough("), "one action-bar notice, and it is the function's");
+        assertEquals(0, count(tail, "sendActionBar("), "no direct action-bar send: the door's");
         assertEquals(0, count(tail, "playSound("), "no sound");
     }
 

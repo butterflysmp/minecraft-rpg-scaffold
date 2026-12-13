@@ -61,9 +61,25 @@ public final class ActionBarNotices {
         return send(player, message, reason, now.getAsLong(), NoticeHolds.HOLD_TICKS, traced.getAsBoolean());
     }
 
-    /** A line saying an ability is ready in {@code remaining} ticks: held {@link NoticeHolds#forCooldown} (H3). */
-    public ActionBarHolds.Hold<Component> cooldown(Player player, Component message, String reason, long remaining) {
-        return send(player, message, reason, now.getAsLong(), NoticeHolds.forCooldown(remaining),
+    /**
+     * A COOLDOWN LINE (the cooldown-lines brief, 2026-12-12, L1 and L2; BEN: "only show for 0.5s and the timer should
+     * update while it occupies the action bar"). Starts its hold ({@code CooldownLine.holdTicks} of what remains now),
+     * sends its first text at once, then hands the player to the live refresh ({@link #bindLive}), which redraws it every
+     * {@code CooldownLine.REFRESH_TICKS} from what really remains and draws the stats line the refresh after it ends.
+     */
+    public ActionBarHolds.Hold<Component> countdown(Player player, String reason,
+                                                    ActionBarHolds.Countdown<Component> countdown) {
+        ActionBarHolds.Hold<Component> hold = holds.holdCountdown(player.getUniqueId(), reason, now.getAsLong(), countdown,
                 traced.getAsBoolean());
+        player.sendActionBar(hold.message());
+        live.accept(player);
+        return hold;
+    }
+
+    /** The live refresh a cooldown line starts: {@code StatsBarSystem.startLive}, bound by RpgPlugin. A no-op until then. */
+    private volatile java.util.function.Consumer<Player> live = player -> { };
+
+    public void bindLive(java.util.function.Consumer<Player> refresh) {
+        this.live = Objects.requireNonNull(refresh);
     }
 }

@@ -20,12 +20,7 @@ public final class NoticeHolds {
      */
     public static final int HOLD_TICKS = 30;
 
-    /**
-     * H3: A COOLDOWN LINE NEVER OUTLASTS ITS COOLDOWN. A notice saying an ability is ready in {@code remaining} ticks holds
-     * the smaller of {@link #HOLD_TICKS} and {@code remaining}, and at least 1 (a hold needs a tick). Its text is fixed
-     * when it is sent; it does not count down while held.
-     */
-    public static int forCooldown(long remaining) {
-        return (int) Math.max(1, Math.min(HOLD_TICKS, remaining));
-    }
+    // H3's forCooldown (the smaller of 30 and what remains, text fixed) was RETIRED 2026-12-12 by the cooldown-lines brief:
+    // a COOLDOWN LINE now holds the smaller of 10 and what remains, and counts down while it holds ({@link CooldownLine}).
+    // BEN 2026-12-12: "only show for 0.5s and the timer should update while it occupies the action bar".
 }

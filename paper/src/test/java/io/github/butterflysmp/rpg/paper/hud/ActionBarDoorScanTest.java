@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p><b>The control</b> ({@link #theScanSeesADirectCallAndIgnoresOneInAComment}) feeds the same counting function a
  * direct call put back into a notice's text and requires the hit, and a comment naming the call and requires none. The
- * walk itself must find the three sends it permits, and more than a hundred files, or it fails as blind.
+ * walk itself must find the five sends it permits (three until 2026-12-12), and more than a hundred files, or it fails as blind.
  */
 class ActionBarDoorScanTest {
 
@@ -29,8 +29,12 @@ class ActionBarDoorScanTest {
             Path.of("src", "main", "java"),
             Path.of("..", "core", "src", "main", "java"));
 
-    /** The only senders, and how many sends each holds: the door's one, and the stats bar's re-send and stats line. */
-    private static final Map<String, Integer> ALLOWED = Map.of("ActionBarNotices.java", 1, "StatsBarSystem.java", 2);
+    /**
+     * The only senders, and how many sends each holds. RESTATED 2026-12-12 (the cooldown-lines brief, L2), old -> new:
+     * ActionBarNotices 1 -> 2 (a fixed notice's send, and a cooldown line's first text, in {@code countdown}); StatsBarSystem
+     * 2 -> 3 (the beat's re-send, the stats line, now in {@code drawStats}, and the live refresh's redraw of a cooldown line).
+     */
+    private static final Map<String, Integer> ALLOWED = Map.of("ActionBarNotices.java", 2, "StatsBarSystem.java", 3);
 
     static String code(String source) {
         return source.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");

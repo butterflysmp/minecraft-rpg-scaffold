@@ -85,7 +85,9 @@ class NoticeSurfaceTest {
             if (code.contains("sendMessage(")) chatSenders.add(name);
             // RESTATED 2026-12-12 (the notice-holds brief's H1): every action-bar notice now goes through the one door,
             // ActionBarNotices, so the token counted moved from "sendActionBar(" to "bar.notice(". The count is unchanged: 6.
-            actionBarSends += countOf(code, "bar.notice(");
+            // RESTATED AGAIN 2026-12-12 (the cooldown-lines brief, L1): "Reloading -- Ns" is a COOLDOWN LINE, sent through the
+            // door's countdown entry, so "bar.countdown(" is counted too: bar.notice( 6 -> 5, bar.countdown( 0 -> 1. Total 6.
+            actionBarSends += countOf(code, "bar.notice(") + countOf(code, "bar.countdown(");
         }
 
         // *** THE CHAT ASSERTION RUNS FIRST AND THE CONTROL SECOND, WHICH IS THE OPPOSITE OF THE USUAL

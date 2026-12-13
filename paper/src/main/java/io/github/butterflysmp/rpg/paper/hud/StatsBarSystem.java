@@ -4,6 +4,7 @@ import io.github.butterflysmp.rpg.core.ability.ResourceCost;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
 import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
 import io.github.butterflysmp.rpg.core.hud.ActionBarHolds;
+import io.github.butterflysmp.rpg.core.hud.CooldownLine;
 import io.github.butterflysmp.rpg.core.weapon.QuiverState;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -114,7 +115,61 @@ public final class StatsBarSystem {
     public void onQuit(UUID playerId) {
         TaskHandle task = tasks.remove(playerId);
         if (task != null) task.cancel();
+        TaskHandle refresh = live.remove(playerId);
+        if (refresh != null) refresh.cancel();
         holds.clear(playerId);   // a hold ends on quit (the seat's ruling 2); none is ever persisted
+    }
+
+    /**
+     * Each player's COOLDOWN-LINE REFRESH, while one runs (the cooldown-lines brief, 2026-12-12, L2). One at most per
+     * player, as {@link #tasks} is.
+     */
+    private final Map<UUID, TaskHandle> live = new ConcurrentHashMap<>();
+
+    /**
+     * L2'S LIVE TIMER: started by the one door when a cooldown line holds the bar ({@code ActionBarNotices.countdown}).
+     * Every {@code CooldownLine.REFRESH_TICKS} on the player's own scheduler it redraws the line from what really remains;
+     * the refresh after the line ends (its time up, or the thing ready) draws the stats line AT ONCE and the task ends. It
+     * also ends, doing nothing, the first time the bar is not held by a cooldown line (a fixed notice replaced it, which
+     * the 10-tick beat owns exactly as before, or nothing holds it). It exists only while a cooldown line does: a player
+     * with no live line has no task here, and his stats bar still beats every {@link #BAR_PERIOD_TICKS}.
+     *
+     * <p>CC'S CALL, 2026-12-12: this per-player task, over the stats task beating every 2 ticks for everyone. Its cost is
+     * one task per player per pressed cooldown, alive at most {@code CooldownLine.HOLD_TICKS} plus one refresh, and one
+     * packet per 2 ticks while it lives.
+     */
+    public void startLive(Player player) {
+        UUID id = player.getUniqueId();
+        TaskHandle existing = live.get(id);
+        if (existing != null && existing.isRunning()) return;   // the running refresh reads the newest line itself
+
+        EntityTaskTarget target = new EntityTaskTarget(player, scheduler, adapters.log());
+        TaskHandle task = RepeatingTask.start(target, CooldownLine.REFRESH_TICKS, "cooldown-line",
+                () -> refreshOnce(player), () -> live.remove(id));
+        live.put(id, task);
+    }
+
+    /** One refresh of {@link #startLive}. @return whether the task goes on */
+    boolean refreshOnce(Player player) {
+        long tick = now.getAsLong();
+        Optional<ActionBarHolds.Beat<Component>> step = holds.refresh(player.getUniqueId(), tick);
+        if (step.isEmpty()) return false;
+        switch (step.get()) {
+            case ActionBarHolds.Beat.Held<Component> line -> {
+                player.sendActionBar(line.message());
+                return true;
+            }
+            case ActionBarHolds.Beat.Released<Component> ended -> {
+                if (ended.hold().traced()) {
+                    adapters.log().info(ActionBarHolds.endLine(player.getName(), ended.hold(), tick));
+                }
+                drawStats(player);
+                return false;
+            }
+            case ActionBarHolds.Beat.Stats<Component> none -> {
+                return false;
+            }
+        }
     }
 
     private void start(Player player) {
@@ -134,7 +189,7 @@ public final class StatsBarSystem {
             long tick = now.getAsLong();
             switch (holds.beat(id, tick)) {
                 case ActionBarHolds.Beat.Held<Component> held -> {
-                    player.sendActionBar(held.hold().message());
+                    player.sendActionBar(held.message());
                     return true;
                 }
                 case ActionBarHolds.Beat.Released<Component> released -> {
@@ -145,38 +200,48 @@ public final class StatsBarSystem {
                 case ActionBarHolds.Beat.Stats<Component> none -> { }
             }
 
-            // Not yet bootstrapped: skip this frame rather than inventing numbers. CombatantStats
-            // .current/.max THROW for an untracked id -- they do not return 0 -- so an unguarded read
-            // would throw every period rather than merely display something wrong. Health registers
-            // synchronously in PlayerHealthSystem.onJoin, so this is the edge, not the norm.
-            if (!stats.tracks(id)) return true;
-
-            // THE MAGAZINE IS READ FRESH EVERY FRAME, because the held item can change between any
-            // two of them and there is nowhere to cache it that a hotbar scroll would invalidate.
-            // Absent for every player not holding a quiver weapon, which is almost all of them.
-            Optional<Field> quiver = heldMagazine(player);
-
-            player.sendActionBar(StatsBarText.of(
-                    stats.current(id), stats.max(id),
-                    quiver.map(Field::rounds).orElse(0),
-                    quiver.map(Field::capacity).orElse(0),
-                    stats.defenseValue(id),
-                    resources.current(id, ResourceCost.DEFAULT_RESOURCE),
-                    resources.max(id, ResourceCost.DEFAULT_RESOURCE),
-                    // S8 (2026-11-28): his souls, LAST; the field is absent while his max is 0.
-                    resources.current(id, ResourceCost.SOULS),
-                    resources.max(id, ResourceCost.SOULS),
-                    // ST4 (2026-12-08): his Strength, LAST, only while his main hand is a melee weapon, read this beat.
-                    io.github.butterflysmp.rpg.core.weapon.MeleeStrength.isMelee(WeaponItems.heldWeaponId(player, adapters.keys())
-                            .flatMap(adapters.weapons()::find)),
-                    resources.current(id, ResourceCost.STRENGTH),
-                    resources.max(id, ResourceCost.STRENGTH)));
+            drawStats(player);
             return true; // never done: runs until the player quits or dies
         }, () -> tasks.remove(id));
 
         // start() only SCHEDULES the first tick, so the task cannot have stopped -- and its onStop
         // cannot have run this remove -- before we store the handle. Same ordering as ImmobilizeStatus.
         tasks.put(id, task);
+    }
+
+    /**
+     * DRAW THE STATS LINE, once, on the player's own thread: by the 10-tick beat when no hold owns the bar, and by the
+     * cooldown line's live refresh the moment its hold ends ({@link #startLive}; the cooldown-lines brief, L2: "the stats
+     * line is drawn AT ONCE, within 2 ticks"). Moved here whole from the beat's body, 2026-12-12; nothing in it changed.
+     */
+    private void drawStats(Player player) {
+        UUID id = player.getUniqueId();
+        // Not yet bootstrapped: skip this frame rather than inventing numbers. CombatantStats
+        // .current/.max THROW for an untracked id -- they do not return 0 -- so an unguarded read
+        // would throw every period rather than merely display something wrong. Health registers
+        // synchronously in PlayerHealthSystem.onJoin, so this is the edge, not the norm.
+        if (!stats.tracks(id)) return;
+
+        // THE MAGAZINE IS READ FRESH EVERY FRAME, because the held item can change between any
+        // two of them and there is nowhere to cache it that a hotbar scroll would invalidate.
+        // Absent for every player not holding a quiver weapon, which is almost all of them.
+        Optional<Field> quiver = heldMagazine(player);
+
+        player.sendActionBar(StatsBarText.of(
+                stats.current(id), stats.max(id),
+                quiver.map(Field::rounds).orElse(0),
+                quiver.map(Field::capacity).orElse(0),
+                stats.defenseValue(id),
+                resources.current(id, ResourceCost.DEFAULT_RESOURCE),
+                resources.max(id, ResourceCost.DEFAULT_RESOURCE),
+                // S8 (2026-11-28): his souls, LAST; the field is absent while his max is 0.
+                resources.current(id, ResourceCost.SOULS),
+                resources.max(id, ResourceCost.SOULS),
+                // ST4 (2026-12-08): his Strength, LAST, only while his main hand is a melee weapon, read this beat.
+                io.github.butterflysmp.rpg.core.weapon.MeleeStrength.isMelee(WeaponItems.heldWeaponId(player, adapters.keys())
+                        .flatMap(adapters.weapons()::find)),
+                resources.current(id, ResourceCost.STRENGTH),
+                resources.max(id, ResourceCost.STRENGTH)));
     }
 
     /**

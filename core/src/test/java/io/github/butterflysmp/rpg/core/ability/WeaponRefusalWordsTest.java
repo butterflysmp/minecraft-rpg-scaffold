@@ -30,6 +30,29 @@ class WeaponRefusalWordsTest {
                 WeaponRefusalWords.of(new CastResult.InsufficientResource("souls", 3, 0.4)));
     }
 
+    /**
+     * L6's last row (the cooldown-lines brief, 2026-12-12): a NAMED trigger refused on cooldown gives a cooldown line,
+     * whatever its time (no threshold: Ben, "I want every cooldown to show no matter how long it has left"); a NAMELESS
+     * one gives nothing (L4); a named trigger short of its resource gives the fixed line, word for word (L5); a nameless
+     * one short of its resource gives nothing (a basic attack's silence, as before).
+     */
+    @Test
+    void l6_aNamedTriggerOnCooldownGivesALine_aNamelessOneNothing_aResourceRefusalTheFixedLine() {
+        for (long ticks : new long[]{1, 19, 79, 80, 380, 12_000}) {
+            assertEquals(new WeaponRefusalWords.Line.Cooldown("Fireball", ticks),
+                    WeaponRefusalWords.line(true, "Fireball", new CastResult.OnCooldown(ticks)), "named, " + ticks);
+            assertEquals(new WeaponRefusalWords.Line.Silent(),
+                    WeaponRefusalWords.line(false, "Boltor", new CastResult.OnCooldown(ticks)), "nameless, " + ticks);
+        }
+        assertEquals(new WeaponRefusalWords.Line.Fixed("Not enough mana: 60 needed, 12 available"),
+                WeaponRefusalWords.line(true, "Fireball", new CastResult.InsufficientResource("mana", 60, 12)));
+        assertEquals(new WeaponRefusalWords.Line.Silent(),
+                WeaponRefusalWords.line(false, "Boltor", new CastResult.InsufficientResource("mana", 60, 12)),
+                "a basic attack's refusal gives nothing");
+        assertEquals(new WeaponRefusalWords.Line.Silent(),
+                WeaponRefusalWords.line(true, "Fireball", new CastResult.Reloading(40)), "answered elsewhere");
+    }
+
     /** Q2: every other result says nothing HERE, as before: Broken, Empty, Reloading and SummonRefused are answered
      *  ahead of the switch, and a weapon cannot be UnknownAbility or Locked. */
     @Test

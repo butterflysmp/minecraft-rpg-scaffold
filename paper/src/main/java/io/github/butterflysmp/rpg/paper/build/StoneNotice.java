@@ -17,8 +17,9 @@ import org.bukkit.entity.Player;
  *
  * <p><b>IT HOLDS THE BAR</b> (the notice-holds brief, 2026-12-12; Ben: "all cooldown messages showing up at the action
  * bar ... the action bar stats ... override the cooldowns almost instantly"). Every line here goes through the one door,
- * {@code ActionBarNotices}: the cooldown line holds for the smaller of {@code NoticeHolds.HOLD_TICKS} and the ticks it
- * names (H3), every other line for {@code NoticeHolds.HOLD_TICKS}. The text is fixed when sent; it does not count down.
+ * {@code ActionBarNotices}: every line but the cooldown line for {@code NoticeHolds.HOLD_TICKS}, its text fixed. SINCE
+ * 2026-12-12 (the cooldown-lines brief, L2; BEN: "only show for 0.5s and the timer should update while it occupies the
+ * action bar") the cooldown line is a COOLDOWN LINE: held {@code CooldownLine.HOLD_TICKS} or what remains, counting down.
  */
 public final class StoneNotice {
 
@@ -33,12 +34,24 @@ public final class StoneNotice {
 
     static final int THROTTLE_TICKS = 10;
 
+    /**
+     * A COOLDOWN LINE (the cooldown-lines brief, 2026-12-12, L1 and L2): held 10 ticks or what remains, its seconds read
+     * LIVE from the tracker under {@code abilityId} (the key the cast checked) at every refresh, so the tenths count down.
+     */
     public static void onCooldown(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, String abilityDisplayName,
-                                  long ticksRemaining) {
+                                  String abilityId) {
         if (!throttled(player, cooldowns, COOLDOWN_KEY)) return;
-        bar.cooldown(player, MiniMessage.miniMessage().deserialize(abilityDisplayName)
-                .append(Component.text(" -- ready in %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY)),
-                "stone_cooldown", ticksRemaining);
+        Component name = MiniMessage.miniMessage().deserialize(abilityDisplayName);
+        java.util.UUID id = player.getUniqueId();
+        bar.countdown(player, "stone_cooldown", new io.github.butterflysmp.rpg.core.hud.ActionBarHolds.Countdown<>(
+                tick -> cooldowns.ticksRemaining(id, abilityId),
+                remaining -> readyIn(name, remaining)));
+    }
+
+    /** {@code <name> -- ready in 4.9s}: the name as given, the rest gray. The Stone's line, and L3's weapon line. */
+    public static Component readyIn(Component name, long remaining) {
+        return name.append(Component.text(io.github.butterflysmp.rpg.core.hud.CooldownLine.readyIn(remaining),
+                NamedTextColor.GRAY));
     }
 
     /**
