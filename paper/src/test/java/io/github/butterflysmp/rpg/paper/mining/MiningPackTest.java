@@ -62,10 +62,11 @@ class MiningPackTest {
     void theFileListIsExactlyTheTree() throws IOException {
         assertEquals(new TreeSet<>(treeFiles()), new TreeSet<>(MiningPack.FILES),
                 "MiningPack.FILES must name every file under resourcepack/ and nothing else");
-        assertEquals(31, MiningPack.FILES.size(),   // 2026-12-07: - the dev bow's frames (deleted). 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
+        assertEquals(33, MiningPack.FILES.size(),   // 2026-12-13: 31 -> 33, + the icon font and its flame (pack/a-fire-icon). 2026-12-07: - the dev bow's frames (deleted). 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
                 "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)"
                         + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations"
-                        + " + the two short bows' pull-frame item definitions (T6 and N5, 2026-12-05)");
+                        + " + the two short bows' pull-frame item definitions (T6 and N5, 2026-12-05)"
+                        + " + the icon font rpg:icons and its one picture (2026-12-13)");
     }
 
     /**
@@ -159,7 +160,7 @@ class MiningPackTest {
                 if (by == '\r') { withCr.add(f); break; }
             }
         }
-        assertEquals(22, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 2 bows, 1 slingshot; 2026-12-07: - the dev bow's frames)");
+        assertEquals(23, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 2 bows, 1 slingshot, 1 font; 2026-12-07: - the dev bow's frames; 2026-12-13: 22 -> 23, + the icon font)");
         assertEquals(List.of(), withCr);
     }
 

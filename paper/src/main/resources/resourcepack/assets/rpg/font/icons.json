@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "rpg:font/fire.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\ue000"]
+    }
+  ]
+}

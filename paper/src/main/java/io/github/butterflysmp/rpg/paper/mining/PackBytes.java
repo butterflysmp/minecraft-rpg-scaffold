@@ -84,7 +84,12 @@ public final class PackBytes {
             "assets/rpg/items/bow/withered_shortbow.json",
             // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
             // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
-            "assets/rpg/items/slingshot/slingshot.json");
+            "assets/rpg/items/slingshot/slingshot.json",
+            // THE ICON FONT, rpg:icons (pack/a-fire-icon, 2026-12-13): U+E000 is Fire's damage-number mark. SEAT PLACEHOLDER
+            // art, an 8x8 white flame Ben will redraw; white because a bitmap glyph is multiplied by its text's colour, so
+            // fire.yml's <gold> paints it (playtest-reads, I2). ElementIconsPackTest binds the font to the content.
+            "assets/rpg/font/icons.json",
+            "assets/rpg/textures/font/fire.png");
 
     /**
      * 1980-02-01, NOT 1980-01-01, AND THE PACK'S HASH DEPENDED ON IT (found by {@code PackFileTest}, 2026-12-11). READ,
