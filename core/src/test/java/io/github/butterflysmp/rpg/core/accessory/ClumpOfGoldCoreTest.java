@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The Clump of Gold, the core half (the seat's G1, G3, G4, 2026-11-30). */
+/** The Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold), the core half (the seat's G1, G3, G4, 2026-11-30). */
 class ClumpOfGoldCoreTest {
 
     private static final List<AccessoryEnchant> CLUMP = List.of(new AccessoryEnchant("one_of_us", 1),

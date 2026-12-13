@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * THE CLUMP OF GOLD BECOMES UNCOMMON (Ben, 2026-12-01: "I'd like to increase the rarity of the Clump of Gold to
+ * THE CLUMP OF GOLD (2026-12-12: now the Piglin Belt, id still clump_of_gold) BECOMES UNCOMMON (Ben, 2026-12-01: "I'd like to increase the rarity of the Clump of Gold to
  * Uncommon"). C4: the shipped Clump is uncommon. And the row the stack's NEXT gate carries (PLAN-clump-of-gold.md section
  * 6), EXECUTED here: the Clump's name and its tooltip WHOLE at mint, styled as the run's HELD line prints them.
  */
@@ -33,8 +33,9 @@ class ClumpUncommonRowTest {
                 TomesGateArithmeticTest.r())));
     }
 
-    static final String NAME = "\"Clump of Gold\" [green]";
+    // RESTATED 2026-12-12 (the Piglin Belt, N1 and N2): the name "Clump of Gold" -> "Piglin Belt"; the flair block (its
+    // two lines and their blank) is gone. BEN 2026-12-12: "Just remove the flair lines and change the name".
+    static final String NAME = "\"Piglin Belt\" [green]";
     static final List<String> LORE = List.of("\"One of Us I\" [gray]", "\"\" []", "\"Piglins are neutral\" [gold]",
-            "\"\" []", "\"A lump of gold still in its rock.\" [gray] italic",
-            "\"Piglins know their own.\" [gray] italic", "\"\" []", "\"Uncommon Universal Accessory\" [green]");
+            "\"\" []", "\"Uncommon Universal Accessory\" [green]");
 }

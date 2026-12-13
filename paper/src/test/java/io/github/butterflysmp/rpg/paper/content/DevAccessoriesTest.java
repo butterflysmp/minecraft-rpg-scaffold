@@ -46,7 +46,7 @@ class DevAccessoriesTest {
     /** The three NOT marked (D4: untouched). */
     static final List<String> THE_THREE = List.of("blink_tome", "healing_tome", "mana_necklace");
 
-    /** Every shipped accessory NOT marked dev: the three, and the Clump of Gold since G4 (2026-11-30). */
+    /** Every shipped accessory NOT marked dev: the three, and the Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold) since G4 (2026-11-30). */
     static Set<String> theNonDev() {
         java.util.Set<String> s = new java.util.HashSet<>(THE_THREE);
         s.add("clump_of_gold");

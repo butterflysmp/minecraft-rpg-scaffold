@@ -3045,3 +3045,44 @@ so their tooltips head an ability block with a gold name, the weapon's own by We
 `Breacher Right-Click`). By L3's definition ("the ability name its tooltip shows") both are named, and their time
 between shots shows a line on this branch; Ben was told a crossbow's time between shots stays silent. A STOP for the
 seat, OPEN. The jump attack (bone_club) has no cooldown and never refuses on one.
+
+
+## THE CLUMP OF GOLD BECOMES THE PIGLIN BELT (2026-12-12) — a dated note, appended
+
+Ben, 2026-12-12: *"I want to change the Clump of Gold to the Piglin Belt. Refresh me on the stats of it"* / *"Just remove
+the flair lines and change the name. When we do a loot pass, this will be a drop from piglin brutes and spawn in bastion
+chests"*. Built in `acc/a-piglin-belt`: `display_name` "Piglin Belt", the `flavor:` key and both its lines removed. The
+id and the file stay `clump_of_gold` (the seat's ruling). Nothing else about the item changed.
+
+**L3's flair table above is not edited.** Its `accessories/clump_of_gold.yml` row ("A lump of gold still in its rock." /
+"Piglins know their own.") is history from 2026-12-12: that file now has no `flavor:` key. Recounted on this branch (`git grep -l` over content): 29 files carry one. That is not 33 minus 1, because other files changed since L3 was read.
+
+### N7. What an already-minted one shows — READ unless marked
+
+- **READ: carried in an inventory, at the owner's next join.** `RpgListeners.onJoin` calls `GearRefresher.refresh`. Its
+  fifth kind re-mints every carried item tagged `accessoryId` whose id is loaded, through `AccessoryItems.remint`, which
+  starts from `mint(current, ...)`. **So it becomes "Piglin Belt" (green) with the new lore and no flair block.** Every
+  bought level rides the re-mint (`EnchantItems.write` of the honoured state). INFERRED: an anvil name would not ride
+  it either, because nothing carries one.
+- **READ: worn (in an accessory slot).** It is stored as text and re-minted against the current definition when it is
+  read (F1b, `AccessoryItems.fromStore`: the equipment menu's render and its unequip). So it shows the new name and lore
+  there at once. Its stats and its One of Us level come from the definition and its stored enchant state, never from
+  the lore, so they do not change. The `rpg stats` lines take the item's name from the current definition
+  (`Accessories.decode` holds the definition per slot). INFERRED: they read "Piglin Belt: One of Us I, ..." from the
+  first boot.
+- **READ: in a chest, an ender chest or the vault.** No path walks a container. The one accessory pickup handler
+  (`onAccessoryPickedUp`) only refuses a mob's pickup. So it keeps "Clump of Gold" and its two flair lines until a player
+  carries it and rejoins, or it passes through `/rpg refresh` or the enchant, anvil or grindstone menus (each re-mints or
+  re-renders). It still works the same, because everything keys on its id, which did not change.
+
+### N6. Frozen files that name the old display name — LISTED, NOT EDITED
+
+- `docs/gates/GATE-accessory-stack.md`: its predictions are HELD `name="Clump of Gold"` (CG1, CG6) and the
+  `rpg stats` lines `  Clump of Gold: ...`. **A re-run of CG1, CG6 or the stats rows would now read "Piglin Belt".**
+- `docs/gates/GATE-blaze-lantern.md`: CU1's HELD `name="Clump of Gold"` and its two flair lines. **A re-run would read
+  the new name, and the lore would be without the flair block.**
+- `docs/gates/GATE-tools.md` (one mention, citing CU1).
+- `paper/src/main/resources/selftest/GATE-accessory-stack.yml`: its header comment, a `tell:`, and the `ask:` "... for the
+  Clump of Gold?". `AccessoryStackGateCommandTest` pins that ask's text verbatim, unchanged.
+- `paper/src/main/resources/selftest/GATE-blaze-lantern.yml` (CU1's comment) and `selftest/index.yml` (a comment).
+- Plans, historical and not edited: `docs/plans/PLAN-clump-of-gold.md`, `docs/plans/PLAN-accessory-multi-enchant.md`.

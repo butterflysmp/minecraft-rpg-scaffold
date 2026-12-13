@@ -407,7 +407,7 @@ public enum EnchantEffect {
      * <ul>
      *   <li>{@code MAX_MANA}: QUALIFIES. Flat points; {@code AccessoryStat.MAX_MANA} is points; {@code ManaBank.contribution}
      *       is the identity. The one that declares it.</li>
-     *   <li>{@code MAX_HEALTH}: DECLARED since the seat's G3 (2026-11-30, Growth on the Clump of Gold): points;
+     *   <li>{@code MAX_HEALTH}: DECLARED since the seat's G3 (2026-11-30, Growth on the Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold)): points;
      *       {@code Growth.contribution} the identity; Growth's armor scan now calls the one shared function.</li>
      *   <li>{@code MANA_REGEN}: DECLARED since the seat's M6 (2026-11-30). A DIFFERENT UNIT (the enchant is authored per
      *       five seconds, the accessory stat per second, the seat's C3), so it is carried through the one existing

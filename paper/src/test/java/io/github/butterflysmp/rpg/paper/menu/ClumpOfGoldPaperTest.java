@@ -60,7 +60,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE CLUMP OF GOLD, the paper half (the seat's brief, its amendment, and the rulings G2a to G2f, G5 extended, P1 to P6,
+ * THE CLUMP OF GOLD (2026-12-12: now the Piglin Belt, id still clump_of_gold), the paper half (the seat's brief, its amendment, and the rulings G2a to G2f, G5 extended, P1 to P6,
  * 2026-11-30). Every enchant number is the SHIPPED file's. Bukkit interfaces are {@link Proxy} stand-ins answering only what
  * each row reads, so the real guard, {@code MobTargets} and P1's kind test run with no server.
  */
@@ -300,7 +300,8 @@ class ClumpOfGoldPaperTest {
     @Test
     void g4_theShippedClump() {
         AccessoryDefinition c = clump();
-        assertEquals("Clump of Gold", c.displayName());
+        // RESTATED 2026-12-12 (the Piglin Belt, N1): "Clump of Gold" -> "Piglin Belt". BEN 2026-12-12: "Just remove the flair lines and change the name".
+        assertEquals("Piglin Belt", c.displayName(), "Ben, 2026-12-12: \"I want to change the Clump of Gold to the Piglin Belt\"");
         assertEquals("raw_gold", c.material(), "Ben: \"Raw Gold\"");
         assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.UNIVERSAL, c.slot(), "Ben: \"Any slot\"");
         assertEquals(Rarity.UNCOMMON, c.rarity(), "Ben, 2026-12-01: \"increase the rarity of the Clump of Gold to Uncommon\"");
@@ -314,15 +315,25 @@ class ClumpOfGoldPaperTest {
         EnchantRegistry r = shipped();
         AccessoryDefinition c = clump();
         List<String> mint = plain(AccessoryLore.build(c, GuaranteedEnchant.minted(c.enchants()), r));
-        assertEquals(List.of("One of Us I", "", "Piglins are neutral", "",
-                "A lump of gold still in its rock.", "Piglins know their own.", "", "Uncommon Universal Accessory"), mint);
+        // RESTATED 2026-12-12 (N2): the flair block ("A lump of gold still in its rock.", "Piglins know their own." and
+        // its blank) is gone. BEN 2026-12-12: "Just remove the flair lines and change the name".
+        assertEquals(List.of("One of Us I", "", "Piglins are neutral", "", "Uncommon Universal Accessory"), mint);
         EnchantState top = GuaranteedEnchant.minted(c.enchants()).withLevel(0, 0, 3)
                 .withLevel(1, 0, 3).withActive(1, 0).withLevel(2, 0, 3).withActive(2, 0);
         assertEquals(List.of("One of Us III", "Growth III", "Recovery III", "", "Piglins are neutral",
                         "Fire Resistance near Piglins", "Piglin Brutes are neutral", "Health: +30", "Health Regen: +3/5s",
-                        "", "A lump of gold still in its rock.", "Piglins know their own.", "",
-                        "Uncommon Universal Accessory"),
+                        "", "Uncommon Universal Accessory"),   // RESTATED 2026-12-12 (N2): the flair block and its blank, gone
                 plain(AccessoryLore.build(c, top, r)));
+    }
+
+    /** N2 and N4 (2026-12-12): the Piglin Belt keeps its id and its file, clump_of_gold, and carries no flair line. */
+    @Test
+    void n2_n4_theBeltKeepsTheIdClumpOfGold_andCarriesNoFlairLine() {
+        AccessoryDefinition c = clump();
+        assertEquals("clump_of_gold", c.id(), "the seat's ruling: frozen scenarios name it and minted items carry it");
+        assertEquals(List.of(), c.flavor(), "N2: Ben removed the flair lines");
+        assertTrue(Files.isRegularFile(Path.of("src/main/resources/content/accessories/clump_of_gold.yml")));
+        assertFalse(Files.exists(Path.of("src/main/resources/content/accessories/piglin_belt.yml")), "the id is not renamed");
     }
 
     @Test
