@@ -8,8 +8,9 @@
 # draws, fires through the bow engine, reloads the PLAYER's quiver and wears as the Bow does (that file's header is the
 # account). No recipe: reached by `rpg give` until the loot pass.
 #
-# ITS LOOK, UNTIL BEN'S SKIN (B3): its material's, a vanilla bow (draw_ticks 20 is vanilla's own, so BowModels gives it
-# no rpg:bow/ model, as it gives the Bow none).
+# ITS LOOK (pack/b-gilded-bow-skin, 2026-12-13): BEN'S SKIN, rpg:bow/gilded_bow, his four pictures at rest and through
+# the draw, held as a vanilla bow is. BowModels gives it the model because the pack ships its definition (G3). Until
+# then (B3) it wore its material's look, a vanilla bow.
 
 id: gilded_bow
 display_name: "Gilded Bow"     # BEN

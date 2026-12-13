@@ -82,6 +82,19 @@ public final class PackBytes {
             // scaled 1/draw_ticks (BowModels; BowModelsTest binds each scale to its bow's N).
             "assets/rpg/items/bow/short_bow.json",
             "assets/rpg/items/bow/withered_shortbow.json",
+            // THE GILDED BOW'S SKIN (pack/b-gilded-bow-skin, 2026-12-13): BEN'S ART, his four 16x16 pictures copied byte for
+            // byte. Its item definition is vanilla's bow.json with only the four models changed (scale 0.05, its draw is 20);
+            // each model is vanilla's bow model with only the picture changed, so it is held as a vanilla bow is. BowModels
+            // gives a bow its rpg:bow/ model only when its definition is in this list; WeaponModelsPackTest walks the rest.
+            "assets/rpg/items/bow/gilded_bow.json",
+            "assets/rpg/models/item/bow/gilded_bow.json",
+            "assets/rpg/models/item/bow/gilded_bow_pulling_0.json",
+            "assets/rpg/models/item/bow/gilded_bow_pulling_1.json",
+            "assets/rpg/models/item/bow/gilded_bow_pulling_2.json",
+            "assets/rpg/textures/item/bow/gilded_bow.png",
+            "assets/rpg/textures/item/bow/gilded_bow_pulling_0.png",
+            "assets/rpg/textures/item/bow/gilded_bow_pulling_1.png",
+            "assets/rpg/textures/item/bow/gilded_bow_pulling_2.png",
             // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
             // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
             "assets/rpg/items/slingshot/slingshot.json",

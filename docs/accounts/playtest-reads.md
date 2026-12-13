@@ -3192,3 +3192,57 @@ anything in that file.
 - `docs/LIVE-SERVER.md`, *Updating to a new build*, step 4, already says it, so it is unchanged: *"If `pack_sha1=` in
   the new `BUNDLE.txt` differs from the old one, the pack changed: upload the new `rpg-pack.zip`, so the link gives the
   new file; in Server Settings, change `resource-pack-sha1` to the new fingerprint."*
+
+## G1 AND G6. BEN'S SKIN FOR THE GILDED BOW: THE READS (pack/b-gilded-bow-skin, the seat's brief of 2026-12-13) — APPENDED
+
+**Marked:** appended 2026-12-13. Nothing above is edited. The table row on the short bows' pull frames (T6) above still
+describes the rule as it stood then; the rule as built now is in `BowModels`' javadoc, under G3.
+
+### G1. How a vanilla bow is drawn, held and stepped through its pull — READ
+
+**In plain words:** a vanilla bow is four flat pictures. The rest model carries the way it is held in each hand; the
+three pulling models borrow that from the rest model and change only the picture. While the bow is drawn, the client
+counts the ticks it has been held, multiplies by 0.05, and changes picture at 0.65 and at 0.9: that is 13 and 18 ticks.
+
+- **Source:** the 26.3 client jar, `%APPDATA%/.minecraft/versions/26.3/26.3.jar` (41,483,720 bytes), read only, with
+  `unzip -p` and `javap -c -p` from the JDK under `.jdks`. Nothing in it was changed.
+- **READ, `assets/minecraft/items/bow.json`:** a `minecraft:condition` on `minecraft:using_item`. Not in use:
+  `minecraft:item/bow`. In use: a `minecraft:range_dispatch` on `minecraft:use_duration` with `"scale": 0.05`, the
+  fallback `minecraft:item/bow_pulling_0`, then `bow_pulling_1` at threshold 0.65 and `bow_pulling_2` at 0.9. This is
+  the shape the pack's `short_bow.json` and `withered_shortbow.json` already copy, with only the scale changed.
+- **READ, `assets/minecraft/models/item/bow.json`:** parent `item/generated`, `layer0` `item/bow`, and four display
+  transforms. Third person, right hand: rotation `[-80, 260, -40]`, translation `[-1, -2, 2.5]`, scale `0.9`. Third
+  person, left hand: rotation `[-80, -280, 40]`, the same translation and scale. First person, right hand: rotation
+  `[0, -90, 25]`, translation `[1.13, 3.2, 1.13]`, scale `0.68`. First person, left hand: rotation `[0, 90, -25]`, the
+  same translation and scale. **READ, `assets/minecraft/models/item/generated.json`:** parent `builtin/generated`,
+  `gui_light` `front`, and its own `ground`, `head`, `thirdperson_righthand`, `firstperson_righthand` and `fixed`
+  transforms. **INFERRED, the merge code not read:** the bow's own hand transforms replace `item/generated`'s for
+  those four slots, and the ground, head and item-frame placement come from `item/generated`. Either way, our rest
+  model has the same parent and the same display as vanilla's bow, so it is placed as a vanilla bow is.
+- **READ, `assets/minecraft/models/item/bow_pulling_0.json`, `_1`, `_2`:** each is parent `minecraft:item/bow` and one
+  texture, `layer0` `minecraft:item/bow_pulling_N`. Nothing else. So every pull frame is held exactly as the rest bow.
+- **READ, the thresholds, `RangeSelectItemModel.update`:** the property's value is multiplied by `scale` (a `fmul`),
+  then `lastIndexLessOrEqual` picks the last threshold at or below it; none at or below means the fallback.
+  `UseDuration.get` returns the stack's use duration minus the remaining use ticks, which is the ticks held so far, and
+  0 for a stack the holder is not using.
+- **EXECUTED, not derived:** the same float arithmetic (`t * 0.05f` against `0.65f` and `0.9f`) over 0 to 21 ticks
+  gives `pulling_0` at 0 to 12, `pulling_1` at 13 to 17, `pulling_2` from 18.
+- **So, the Gilded Bow (draw_ticks 20):** its definition's scale is 0.05, vanilla's own, and its frames change at the
+  same 13 and 18 ticks as a vanilla bow's. Its definition is vanilla's `items/bow.json` with only the four model names
+  changed (the file's only other difference is a final newline, which the pack's two short bows also end with). Its
+  rest model is vanilla's `models/item/bow.json` and its three pulling models are vanilla's `bow_pulling_N.json`, each
+  with only the `layer0` picture changed (checked with `diff` against the jar's files). `BowModelsTest` holds both.
+
+### G6. What a Gilded Bow minted before this change shows — READ
+
+**In plain words:** one he carries gets the new look at his next join (or at `/rpg refresh`). One left in a chest, an
+ender chest or on the ground keeps the plain vanilla bow until he carries it and rejoins.
+
+- **READ, `RpgListeners`' join handler:** it calls `GearRefresher.refresh` for the joining player.
+- **READ, `GearRefresher.refresh`:** it walks the player's own inventory (`getContents()`) and re-mints every weapon
+  tagged with a known id, through `GearItems.remint` and then `WeaponItems.remint`, which calls `mint` from scratch.
+  `mint` sets `BowModels.modelOf(weapon)` as the item model, so the fresh item has `rpg:bow/gilded_bow`.
+- **READ, `GearItems.carryInstanceData`:** it carries the id, wear, enchants, quiver, gear score and trim. It does NOT
+  carry the item model, so the old item's empty model is not copied over the new one.
+- **READ:** nothing else re-mints chests, ender chests or dropped items.
+- **UNVERIFIED until a boot:** that the client draws the four pictures, at rest and through the draw.
