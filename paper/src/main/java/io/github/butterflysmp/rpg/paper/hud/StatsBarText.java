@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.hud;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -189,13 +190,25 @@ public final class StatsBarText {
     public static final NamedTextColor SOULS_COLOR = NamedTextColor.DARK_GREEN;
 
     /**
-     * ST4: Strength's colour. SEAT PLACEHOLDER 2026-12-08 ("a colour no other field uses"). LIGHT_PURPLE: measured
-     * 2026-12-08 across {@code paper/hud} and {@code paper/health}, the colours in use are AQUA, BLUE, DARK_GRAY,
-     * DARK_GREEN, GOLD, GRAY, GREEN, RED, WHITE and YELLOW; LIGHT_PURPLE is none of them. Its glyph is {@link #SWORDS},
-     * also the seat's placeholder, and the stat sheet's damage field already wears that glyph (in GOLD): the same symbol
-     * on two surfaces for two stats is OPEN FOR BEN.
+     * ST4: Strength's colour, #FFBB99 (red 255, green 187, blue 153), a peach-orange. BEN 2026-12-13: "try FFBB99".
+     * It replaces the seat's placeholder LIGHT_PURPLE of 2026-12-08, and it is the game's FIRST CUSTOM COLOUR: none of
+     * the sixteen named ones, so the type is {@link TextColor}, not {@link NamedTextColor}.
+     *
+     * <p>No other HUD field has it: measured 2026-12-13 across {@code paper/hud} and {@code paper/health}, the other
+     * colours in use are AQUA, BLUE, DARK_GRAY, DARK_GREEN, GOLD, GRAY, GREEN, RED, WHITE and YELLOW, all named.
+     *
+     * <p><b>IT REACHES THE CLIENT AS ITS OWN RGB VALUE (read 2026-12-13 on the pinned server jar, paper 26.3 build 273,
+     * by {@code javap}).</b> {@code CraftPlayer.sendActionBar} wraps the component ({@code PaperAdventure.asVanilla},
+     * an {@code AdventureComponent}) in a {@code ClientboundSetActionBarTextPacket}; the wrapper converts through
+     * {@code AdventureCodecs}, whose {@code TEXT_COLOR_CODEC} writes a {@code NamedTextColor} by its name and any other
+     * colour by {@code asHexString()}; vanilla's {@code TextColor.parseColor} reads {@code "#..."} into
+     * {@code fromRgb(value)}, and its {@code serialize()} writes a colour with no name as {@code "#%06X"}. No step on
+     * that path rounds to a named colour. How the client DRAWS it is unread until a boot.
+     *
+     * <p>Its glyph is {@link #SWORDS}, the seat's placeholder, and the stat sheet's damage field already wears that
+     * glyph (in GOLD): the same symbol on two surfaces for two stats is OPEN FOR BEN.
      */
-    public static final NamedTextColor STRENGTH_COLOR = NamedTextColor.LIGHT_PURPLE;
+    public static final TextColor STRENGTH_COLOR = TextColor.color(0xFFBB99);
 
     /**
      * The gap between fields. Wide enough that the fields read as separate on a background-less bar --
@@ -251,7 +264,7 @@ public final class StatsBarText {
      * <p><b>IT GOES LAST, AFTER SOULS (CC'S CALL, 2026-12-08)</b>, for the reason S8 put souls after mana: it moves NO
      * index in the layouts above, so every bar drawn without a melee weapon is, child for child, the bar before Strength
      * existed. The alternative was beside mana (the two spendable resources together), which would move souls' index.
-     * Glyph {@link #SWORDS} and colour {@link #STRENGTH_COLOR} are SEAT PLACEHOLDERS 2026-12-08.
+     * Glyph {@link #SWORDS} is a SEAT PLACEHOLDER 2026-12-08; colour {@link #STRENGTH_COLOR} is BEN's, 2026-12-13.
      */
     public static Component of(double currentHp, double maxHp,
                                int loadedRounds, int magazineCapacity, double defense,
