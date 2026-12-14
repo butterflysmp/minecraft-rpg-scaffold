@@ -16,7 +16,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -156,14 +158,81 @@ class ElementIconsPackTest {
         // Mutation: leave the picture out of PackBytes.FILES -> reddens here (and in MiningPackTest's tree check).
     }
 
-    /** The placeholder's size and the vanilla digit's box it stands in (F2): 8x8, as the 26.3 ascii.png's cells are. */
+    /**
+     * D1 (pack/d-fire-flame-art, 2026-12-13): THE FLAME IS BEN'S FILE, byte for byte. Ben: "Here is the fire particle"
+     * (Fire_Particle.png, 245 bytes). The seat's stand-in it replaced was 97 bytes, inked on rows 0-6 (F2).
+     */
+    static final String BENS_FLAME_SHA256 = "09bf7c895d9eba444804610dfc3a020c3a46033231ec95995845c0c07781a312";
+
     @Test
-    void theFlameIsDrawnAtTheDigitsSize() throws IOException {
+    void theFlameIsBensPictureByteForByte() throws Exception {
+        byte[] bytes = Files.readAllBytes(PACK.resolve("assets/rpg/textures/font/fire.png"));
+        assertEquals(245, bytes.length, "Ben's Fire_Particle.png is 245 bytes");
+        assertEquals(BENS_FLAME_SHA256, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)));
+        // Mutation: put the seat's stand-in back -> reddens here.
+    }
+
+    /*
+     * THE VANILLA DIGITS' BOX (I1, READ from the 26.3 client): the provider for minecraft:font/ascii.png declares
+     * ascent 7 and height 8 (its default), and every digit 0-9 inks rows 0 to 6 of its 8x8 cell. ascii.png is
+     * Mojang's and is not in this repo, so the digits' rows are carried here as READ figures; they were measured
+     * again from the 26.3 jar's ascii.png on 2026-12-13 (pack/d-fire-flame-art, D2), all ten digits rows 0-6.
+     */
+    private static final int DIGITS_ASCENT = 7;
+    private static final int DIGITS_TOP_INKED_ROW = 0;
+    private static final int DIGITS_LOWEST_INKED_ROW = 6;
+
+    /**
+     * Where a picture's row lands, in pixels relative to the baseline, at scale 1 (height 8 over an 8-pixel cell): the
+     * glyph's top edge is drawn {@code ascent} pixels above the baseline, so row {@code r} spans {@code r - ascent} to
+     * {@code r + 1 - ascent}. Negative is above the baseline. Both the flame and the digits are placed by this one rule.
+     */
+    private static int topEdge(int row, int ascent) { return row - ascent; }
+    private static int bottomEdge(int row, int ascent) { return row + 1 - ascent; }
+
+    private static int[] inkedRowRange(BufferedImage img) {
+        int top = -1, lowest = -1;
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                if ((img.getRGB(x, y) >>> 24) != 0) {
+                    if (top < 0) top = y;
+                    lowest = y;
+                }
+            }
+        }
+        assertTrue(top >= 0, "the picture inks something");
+        return new int[] {top, lowest};
+    }
+
+    /**
+     * D2 (pack/d-fire-flame-art, the seat's ruling, 2026-12-13): THE ICON IS RAISED ONE PIXEL. Ben's flame inks all
+     * eight rows, so at the digits' ascent (7) its bottom row would hang one pixel under the digits. At ascent 8 its
+     * lowest row lands where the digits' lowest row lands and its top row stands one pixel above theirs. EXECUTED from
+     * the picture's own inked rows and the provider's own ascent; the picture is not edited to do it.
+     * The ascent is SEAT PLACEHOLDER 2026-12-13, OPEN FOR BEN at the gate.
+     */
+    @Test
+    void theFlameIsDrawnAtTheDigitsSizeAndItsLowestRowLandsOnTheDigitsLowestRow() throws IOException {
         BufferedImage img = ImageIO.read(PACK.resolve("assets/rpg/textures/font/fire.png").toFile());
         assertEquals(8, img.getWidth());
         assertEquals(8, img.getHeight());
         JsonObject p = providers().get(0);
-        assertEquals(8, p.get("height").getAsInt(), "the vanilla ascii provider's height (its default, 8)");
-        assertEquals(7, p.get("ascent").getAsInt(), "the vanilla ascii provider's ascent");
+        int height = p.get("height").getAsInt();
+        int ascent = p.get("ascent").getAsInt();
+        assertEquals(8, height, "the vanilla ascii provider's height (its default, 8), unchanged");
+        assertTrue(ascent <= height, "ascent " + ascent + " > height " + height + ": the client refuses the provider");
+
+        int[] rows = inkedRowRange(img);
+        assertEquals(0, rows[0], "Ben's flame inks its top row");
+        assertEquals(7, rows[1], "Ben's flame inks its bottom row, where the stand-in left it empty");
+        int iconBottom = bottomEdge(rows[1], ascent), digitsBottom = bottomEdge(DIGITS_LOWEST_INKED_ROW, DIGITS_ASCENT);
+        int iconTop = topEdge(rows[0], ascent), digitsTop = topEdge(DIGITS_TOP_INKED_ROW, DIGITS_ASCENT);
+        System.out.printf("D2 rows: icon inked %d-%d at ascent %d -> top %d, bottom %d; digits inked %d-%d at ascent %d -> top %d, bottom %d%n",
+                rows[0], rows[1], ascent, iconTop, iconBottom, DIGITS_TOP_INKED_ROW, DIGITS_LOWEST_INKED_ROW, DIGITS_ASCENT, digitsTop, digitsBottom);
+        assertEquals(digitsBottom, iconBottom, "the flame's lowest row sits where the digits' lowest row sits");
+        assertEquals(digitsTop - 1, iconTop, "the flame's top row stands one pixel above the digits'");
+        assertEquals(8, ascent, "raised one pixel above the digits' 7 (the seat's ruling, 2026-12-13)");
+        // Mutation: leave the ascent at 7 -> the flame hangs a pixel below the digits -> reddens here.
+        // Mutation: set the ascent to 9 -> greater than the height, the client refuses it -> reddens here.
     }
 }

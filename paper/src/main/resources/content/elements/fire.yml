@@ -75,7 +75,10 @@ display_name: "<red>Fire</red>"
 # glyph is U+E000 in the pack's own font rpg:icons (resourcepack/assets/rpg/font/icons.json), a WHITE
 # flame tinted by <gold> -- decision 2 above, taken as "white sprite tinted". Its height and ascent are
 # the vanilla digits' own (8 and 7, READ from the 26.3 client; docs/accounts/playtest-reads.md), so the
-# flame stands on the number's baseline. The picture is SEAT PLACEHOLDER art for Ben to redraw. The font
+# flame stands on the number's baseline. The picture is BEN 2026-12-13, "Here is the fire particle"
+# (pack/d-fire-flame-art). It inks all eight rows, so its ascent became 8 (height still 8): its lowest row
+# sits on the digits' lowest row and its top row one pixel above theirs. The ascent is SEAT PLACEHOLDER
+# 2026-12-13, OPEN FOR BEN at the gate; ElementIconsPackTest executes the landing. The font
 # sits on the glyph only, never on the number: DamageNumberTextTest. Every rpg:icons character a
 # damage_symbol draws must be in the pack: ElementIconsPackTest. The ▲ paragraphs above are history.
 damage_symbol: "<gold><font:rpg:icons>\uE000</font></gold>"

@@ -3173,7 +3173,8 @@ anything in that file.
 
 ### F2. The picture, and what Ben draws
 
-- **SEAT PLACEHOLDER ART, 2026-12-13, OPEN FOR BEN.** An 8x8 PNG, 97 bytes, a white flame on transparent, inked on rows
+- **BEN 2026-12-13, "Here is the fire particle".** Now Ben's own 8x8 picture (pack/d-fire-flame-art, D1 below). The
+  seat's stand-in it replaced, as it was: an 8x8 PNG, 97 bytes, a white flame on transparent, inked on rows
   0-6 and columns 0-4 (the digits' box, I1), row 7 empty. Made by a 48-line Java file run once from a scratch folder and
   not committed: it measured `ascii.png`'s digits, set the pixels, wrote the PNG with `ImageIO` and read it back.
 - **To redraw it, Ben draws at 8x8**, white on transparent, the flame on the top 7 rows with the bottom row empty, and
@@ -3354,3 +3355,47 @@ it and rejoins.
   only weapon item-model writers in main code are `mint`'s two lines (`grep setItemModel`), so no magazine or reload
   write removes it.
 - **UNVERIFIED until a boot:** that the client draws Ben's standby picture, held as a vanilla crossbow is.
+
+## D1 TO D3. BEN'S FLAME REPLACES THE STAND-IN FIRE ICON (pack/d-fire-flame-art, the seat's brief of 2026-12-13) — APPENDED
+
+**Marked:** appended 2026-12-13. Above, only F2's first bullet was retagged from SEAT PLACEHOLDER ART to Ben's words (the
+brief's A1); the rest of F2 describes the stand-in, and its *To redraw it* bullet (bottom row empty, ascent unchanged) no
+longer describes the shipped picture. This section does.
+
+### D1. The picture is Ben's file, byte for byte
+
+- Ben: *"Here is the fire particle"*, `Fire_Particle.png`, copied from his Downloads folder to
+  `assets/rpg/textures/font/fire.png` with `cp`; `cmp` reports them identical. **8x8, 245 bytes, SHA-256
+  `09bf7c895d9eba444804610dfc3a020c3a46033231ec95995845c0c07781a312`**, the seat's figures. Every inked pixel is
+  `#FFFFFF` at alpha 255; it inks all eight rows and all eight columns:
+
+  ```
+  ..#.#..#
+  #...##..
+  ...###..
+  ..#####.
+  .######.
+  .######.
+  .#####..
+  ..###...
+  ```
+- `ElementIconsPackTest.theFlameIsBensPictureByteForByte` pins the size and SHA-256.
+
+### D2. The icon is raised one pixel — the seat's ruling; the ascent is SEAT PLACEHOLDER 2026-12-13, OPEN FOR BEN
+
+- `icons.json`'s provider: `height 8`, **`ascent 8`** (was 7). I1: the client refuses only `ascent > height`.
+- **MEASURED 2026-12-13** from the 26.3 client jar's `assets/minecraft/textures/font/ascii.png` (a scratch Java file,
+  not committed): every digit `0`-`9` inks rows 0-6 of its 8x8 cell, as I1 read.
+- **EXECUTED** in `ElementIconsPackTest.theFlameIsDrawnAtTheDigitsSizeAndItsLowestRowLandsOnTheDigitsLowestRow`, one rule
+  for both pictures (row `r` spans `r - ascent` to `r + 1 - ascent` from the baseline, at scale 1): the flame, inked 0-7 at
+  ascent 8, spans -8 to 0; the digits, inked 0-6 at ascent 7, span -7 to 0. Same bottom, flame's top one pixel higher.
+  `ascii.png` is Mojang's and not in the repo, so the digits' rows are carried in the test as READ figures.
+- **INFERRED:** at the old ascent 7, Ben's bottom row would hang one pixel below the digits. **UNVERIFIED until a boot:**
+  how it looks on a client.
+
+### D3. The pack's fingerprint moved on purpose
+
+- **Before:** sha1 `cd32dd7f6062fa5849913665b18e3082f0e5225e`, 30,710 bytes (X7). **After:** sha1
+  `989455fa20676cda14b30d94376c141a27e35503`, 30,848 bytes (printed by `PackBytes`' own `main` from this branch's shaded
+  jar; the zip's `sha1sum` agrees). 53 files, as before: one picture and one font file changed in place.
+- Restated with it: `GildedWeaponsContentTest.PACK_SHA1`.

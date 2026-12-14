@@ -4,7 +4,7 @@
       "type": "bitmap",
       "file": "rpg:font/fire.png",
       "height": 8,
-      "ascent": 7,
+      "ascent": 8,
       "chars": ["\ue000"]
     }
   ]
