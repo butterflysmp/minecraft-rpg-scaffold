@@ -173,6 +173,67 @@ class SlingshotContentTest {
         assertEquals(2, slingshots, "CONTROL: the Slingshot and the Gilded Slingshot");
     }
 
+    // ------------------------------------------------------------------ Ben's picture at rest (pack/e-slingshot-rest)
+
+    private static final Path PACK = Path.of("src/main/resources/resourcepack");
+
+    /**
+     * R3 (2026-12-14): THE DEFINITION IS WHAT IT WAS BUT FOR ITS AT-REST MODEL. At rest (not using): Ben's model,
+     * {@code rpg:item/slingshot/slingshot}. In use: vanilla's three bow pulling frames, at the same 0.65 and 0.9 and the
+     * same scale (1/12, the wind-up), because Ben has not drawn his own. Compared as parsed JSON, whole.
+     */
+    @Test
+    void theDefinitionChangesOnlyItsAtRestModel() throws IOException {
+        String expected = """
+                {"model": {
+                  "type": "minecraft:condition",
+                  "on_false": {"type": "minecraft:model", "model": "rpg:item/slingshot/slingshot"},
+                  "on_true": {
+                    "type": "minecraft:range_dispatch",
+                    "entries": [
+                      {"model": {"type": "minecraft:model", "model": "minecraft:item/bow_pulling_1"}, "threshold": 0.65},
+                      {"model": {"type": "minecraft:model", "model": "minecraft:item/bow_pulling_2"}, "threshold": 0.9}
+                    ],
+                    "fallback": {"type": "minecraft:model", "model": "minecraft:item/bow_pulling_0"},
+                    "property": "minecraft:use_duration",
+                    "scale": 0.0833333333
+                  },
+                  "property": "minecraft:using_item"
+                }}""";
+        assertEquals(com.google.gson.JsonParser.parseString(expected), com.google.gson.JsonParser.parseString(
+                Files.readString(PACK.resolve("assets/rpg/items/slingshot/slingshot.json"), StandardCharsets.UTF_8)));
+    }
+
+    /**
+     * R2 (2026-12-14): THE AT-REST MODEL IS VANILLA'S STICK MODEL WITH ONLY THE PICTURE CHANGED. READ, the 26.3 client
+     * jar ({@code docs/accounts/playtest-reads.md}, R1): {@code models/item/stick.json} is parent
+     * {@code minecraft:item/handheld} and one texture, {@code layer0} {@code minecraft:item/stick}. So the slingshot at
+     * rest is held exactly as the stick was.
+     */
+    @Test
+    void theAtRestModelIsVanillasStickModelWithOnlyThePictureChanged() throws IOException {
+        String expected = """
+                {"parent": "minecraft:item/handheld", "textures": {"layer0": "rpg:item/slingshot/slingshot"}}""";
+        assertEquals(com.google.gson.JsonParser.parseString(expected), com.google.gson.JsonParser.parseString(
+                Files.readString(PACK.resolve("assets/rpg/models/item/slingshot/slingshot.json"), StandardCharsets.UTF_8)));
+    }
+
+    /**
+     * R5 (2026-12-14): BEN'S PICTURE, BYTE FOR BYTE. Ben: "I have this image for the Slingshot but before I build any of
+     * the phases for it. I want to see it in game". The SHA-256 and size are those read on his slingshot.png
+     * (2026-12-14, his Downloads folder), which agree with the seat's; 16x16 is read from the PNG's own header.
+     */
+    @Test
+    void thePictureIsBensFileByteForByte() throws IOException, java.security.NoSuchAlgorithmException {
+        byte[] png = Files.readAllBytes(PACK.resolve("assets/rpg/textures/item/slingshot/slingshot.png"));
+        assertEquals(504, png.length);
+        assertEquals("3bf320096ea6cbd809a160f75d2172f5971b715eb7f97a059f712b90981f2a41",
+                java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(png)));
+        java.nio.ByteBuffer ihdr = java.nio.ByteBuffer.wrap(png, 16, 8);   // IHDR's width then height, big-endian
+        assertEquals(16, ihdr.getInt(), "width");
+        assertEquals(16, ihdr.getInt(), "height");
+    }
+
     // ------------------------------------------------------------------ the recipe
 
     @Test

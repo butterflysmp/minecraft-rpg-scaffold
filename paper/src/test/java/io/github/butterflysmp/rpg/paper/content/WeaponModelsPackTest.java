@@ -129,6 +129,8 @@ class WeaponModelsPackTest {
         }
         // The walk is not empty, and it is exactly what this stack ships (2026-12-13). A new skin restates these.
         // RESTATED 2026-12-13 (pack/c-gilded-crossbow-skin, X6): + the Gilded Crossbow's definition, its 5 models, its 5 pictures.
+        // RESTATED 2026-12-14 (pack/e-slingshot-rest, R5): + the Slingshot's at-rest model and Ben's picture, reached through
+        // both slingshots (the Gilded Slingshot borrows the definition); the definitions themselves are unchanged.
         assertEquals(Map.of(
                 "gilded_crossbow", "assets/rpg/items/crossbow/gilded_crossbow.json",
                 "gilded_bow", "assets/rpg/items/bow/gilded_bow.json",
@@ -145,7 +147,8 @@ class WeaponModelsPackTest {
                 "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_0.json",
                 "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_1.json",
                 "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_2.json",
-                "assets/rpg/models/item/crossbow/gilded_crossbow_arrow.json"), models);
+                "assets/rpg/models/item/crossbow/gilded_crossbow_arrow.json",
+                "assets/rpg/models/item/slingshot/slingshot.json"), models);
         assertEquals(Set.of(
                 "assets/rpg/textures/item/bow/gilded_bow.png",
                 "assets/rpg/textures/item/bow/gilded_bow_pulling_0.png",
@@ -155,7 +158,8 @@ class WeaponModelsPackTest {
                 "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_0.png",
                 "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_1.png",
                 "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_2.png",
-                "assets/rpg/textures/item/crossbow/gilded_crossbow_arrow.png"), pictures);
+                "assets/rpg/textures/item/crossbow/gilded_crossbow_arrow.png",
+                "assets/rpg/textures/item/slingshot/slingshot.png"), pictures);
         assertTrue(vanillaRefs > 0, "CONTROL: the walk met vanilla's own models (the short bows' and the slingshot's frames)");
     }
 

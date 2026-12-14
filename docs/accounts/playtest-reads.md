@@ -3399,3 +3399,53 @@ longer describes the shipped picture. This section does.
   `989455fa20676cda14b30d94376c141a27e35503`, 30,848 bytes (printed by `PackBytes`' own `main` from this branch's shaded
   jar; the zip's `sha1sum` agrees). 53 files, as before: one picture and one font file changed in place.
 - Restated with it: `GildedWeaponsContentTest.PACK_SHA1`.
+
+## R1 AND R6. BEN'S SLINGSHOT PICTURE AT REST (pack/e-slingshot-rest, the seat's brief of 2026-12-14) — APPENDED
+
+**Marked:** appended 2026-12-14. Nothing above is edited. Ben: *"I have this image for the Slingshot but before I build
+any of the phases for it. I want to see it in game"*. Only the resting look changes: the three wind-up frames are still
+vanilla's bow pulling frames, because Ben has not drawn his own.
+
+### R1. How vanilla's stick is drawn and held — READ
+
+**In plain words:** a stick is one flat picture held the way a tool is held (a sword, a pickaxe): angled up in the hand.
+The slingshot at rest now uses that same model with only the picture swapped for Ben's, so it is held exactly as the
+stick was.
+
+- **Source:** the 26.3 client jar, `%APPDATA%/.minecraft/versions/26.3/26.3.jar` (41,483,720 bytes, SHA-256
+  `4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d`), read only: entries copied out to the scratchpad
+  with `unzip`. Nothing in it was changed.
+- **READ, `assets/minecraft/items/stick.json`:** one `minecraft:model`, `minecraft:item/stick`. (Our slingshot's
+  definition already named this model at rest; it is the model, not the definition, that is copied.)
+- **READ, `assets/minecraft/models/item/stick.json`:** parent `minecraft:item/handheld`, one texture, `layer0`
+  `minecraft:item/stick`. Nothing else; the file ends without a final newline.
+- **READ, `assets/minecraft/models/item/handheld.json`:** parent `item/generated`, and four display transforms. Third
+  person, right hand: rotation `[0, -90, 55]`, translation `[0, 4.0, 0.5]`, scale `0.85`. Third person, left hand:
+  rotation `[0, 90, -55]`, the same translation and scale. First person, right hand: rotation `[0, -90, 25]`,
+  translation `[1.13, 3.2, 1.13]`, scale `0.68`. First person, left hand: rotation `[0, 90, -25]`, the same translation
+  and scale. **READ, `item/generated`** as G1 records it: parent `builtin/generated`, `gui_light` `front`, and its own
+  `ground`, `head`, `thirdperson_righthand`, `firstperson_righthand` and `fixed` transforms.
+- **INFERRED, the merge code not read (as G1):** `handheld`'s four hand transforms replace `item/generated`'s for those
+  slots, and the ground, head and item-frame placement come from `item/generated`. Either way, our model has the same
+  parent as vanilla's stick and no display of its own, so it is placed as the stick is.
+- **So, the pack's `models/item/slingshot/slingshot.json`** is vanilla's `models/item/stick.json` with only `layer0`
+  changed to `rpg:item/slingshot/slingshot` (checked with `diff` against the jar's file: one line differs, the final
+  newline is absent in both). `SlingshotContentTest.theAtRestModelIsVanillasStickModelWithOnlyThePictureChanged` holds
+  it. The definition's `on_false` now names it; nothing else in the definition changed
+  (`SlingshotContentTest.theDefinitionChangesOnlyItsAtRestModel`, compared whole).
+- **Ben's picture:** `slingshot.png` from his Downloads folder, copied with `cp`; `cmp` reports them identical.
+  **16x16, 504 bytes, SHA-256 `3bf320096ea6cbd809a160f75d2172f5971b715eb7f97a059f712b90981f2a41`**, the seat's figures.
+  `SlingshotContentTest.thePictureIsBensFileByteForByte` pins them.
+- **Both slingshots:** the Slingshot mints with `rpg:slingshot/slingshot`; the Gilded Slingshot borrows it
+  (`model: slingshot`, B3). `WeaponModelsPackTest` walks both to the new model and picture.
+- **UNVERIFIED until a boot:** that the client draws Ben's picture at rest, held as the stick was; that a slingshot
+  carried at join changes (the same re-mint as G6, not re-read here).
+
+### R6. The pack's fingerprint moved on purpose
+
+- **Before:** sha1 `989455fa20676cda14b30d94376c141a27e35503`, 30,848 bytes, 53 files (D3). **After:** sha1
+  `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31,826 bytes, 55 files (printed by `PackBytes`' own `main` from this
+  branch's shaded jar; the zip's `sha1sum` agrees): + one model, + Ben's picture; the definition changed in place.
+- Restated with it: `GildedWeaponsContentTest.PACK_SHA1`; `MiningPackTest.theFileListIsExactlyTheTree` (53 -> 55);
+  `MiningPackTest.theTextFilesAreLfSoTheHashDoesNotDependOnTheCheckout` (34 -> 35); `WeaponModelsPackTest`'s walk
+  (+ the model, + the picture).

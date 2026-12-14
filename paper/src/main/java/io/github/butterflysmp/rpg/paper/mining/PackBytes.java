@@ -110,9 +110,14 @@ public final class PackBytes {
             "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_1.png",
             "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_2.png",
             "assets/rpg/textures/item/crossbow/gilded_crossbow_arrow.png",
-            // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
+            // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. Was a stick at rest; vanilla's
             // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
+            // AT REST, BEN'S PICTURE (pack/e-slingshot-rest, 2026-12-14): his 16x16 slingshot.png copied byte for byte, on a
+            // model that is vanilla's stick model with only the picture changed, so it is held as the stick was. The three
+            // in-use frames are still vanilla's bow pulling frames: Ben has not drawn his own. The Gilded Slingshot borrows it.
             "assets/rpg/items/slingshot/slingshot.json",
+            "assets/rpg/models/item/slingshot/slingshot.json",
+            "assets/rpg/textures/item/slingshot/slingshot.png",
             // THE ICON FONT, rpg:icons (pack/a-fire-icon, 2026-12-13): U+E000 is Fire's damage-number mark. SEAT PLACEHOLDER
             // art, an 8x8 white flame Ben will redraw; white because a bitmap glyph is multiplied by its text's colour, so
             // fire.yml's <gold> paints it (playtest-reads, I2). ElementIconsPackTest binds the font to the content.
