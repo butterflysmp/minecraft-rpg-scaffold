@@ -429,6 +429,28 @@ public final class WeaponFire {
     public static Optional<Landed> landVanillaMelee(Player attacker, LivingEntity victim,
                                         double charge, boolean critical, StrengthStamps strength,
                                         WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns) {
+        double chargeScale = io.github.butterflysmp.rpg.core.combat.AttackCharge.scale(charge);
+        boolean charged = charge >= io.github.butterflysmp.rpg.core.combat.AttackCharge.FULL_CHARGE;
+        return land(attacker, victim, chargeScale, charged, critical, strength, weapons, adapters, cooldowns);
+    }
+
+    /**
+     * A SPEAR'S CHARGE LANDING (the seat's C4 and C5, 2026-12-14): the SAME seam as a jab and a sword's swing, with the
+     * full-bar hit times {@code factor} (core's {@code SpearCharge.price}) in place of the bar's scale. The attack bar is
+     * ignored, as vanilla ignores it for a charge, so the hit counts as a full one. OUR CRIT APPLIES (the seat's RULING 1):
+     * the snapshot below rolls it exactly as for a sword. Vanilla's own crit never fires on a stab (READ), so
+     * {@code critical} is false and a charge never casts a jump attack. It wears the spear as any landed melee hit does.
+     */
+    public static Optional<Landed> landSpearCharge(Player attacker, LivingEntity victim, double factor,
+                                                   StrengthStamps strength, WeaponRegistry weapons,
+                                                   AdapterContext adapters, CooldownTracker cooldowns) {
+        return land(attacker, victim, factor, true, false, strength, weapons, adapters, cooldowns);
+    }
+
+    /** The one landing both entries share: {@code chargeScale} multiplies the full-bar hit; {@code charged} is a full bar. */
+    private static Optional<Landed> land(Player attacker, LivingEntity victim, double chargeScale, boolean charged,
+                                         boolean critical, StrengthStamps strength,
+                                         WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns) {
         Optional<String> heldId = WeaponItems.heldWeaponId(attacker, adapters.keys());
         Optional<WeaponDefinition> held = heldId.flatMap(weapons::find);
         Optional<AbilityDefinition> trigger = held.flatMap(WeaponDefinition::vanillaMeleeTrigger);
@@ -450,8 +472,6 @@ public final class WeaponFire {
                 case JumpAttack.Outcome.Plain plain -> { }
             }
         }
-        double chargeScale = io.github.butterflysmp.rpg.core.combat.AttackCharge.scale(charge);
-
         // DRUMMING BEAT (the Bone Club's M4 to M8, 2026-11-26): decided HERE, before the snapshot, because the snapshot is
         // the one place a melee hit's crit is rolled (M6). "Full charge" is the charge term's own reading: the
         // pre-attack getAttackCooldown(), which clamps at 1.0, equal to AttackCharge.FULL_CHARGE (exactly 1.0). Only a hit
@@ -463,7 +483,6 @@ public final class WeaponFire {
         if (!club) drums.forget(id);
         boolean onMob = io.github.butterflysmp.rpg.core.mob.MobHostility.countsAsAMobHit(
                 io.github.butterflysmp.rpg.paper.adapter.CombatSides.of(victim, adapters.keys()));
-        boolean charged = charge >= io.github.butterflysmp.rpg.core.combat.AttackCharge.FULL_CHARGE;
         Optional<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> beat = club && onMob
                 ? DrummingBeatHits.active(attacker, heldId.get(), adapters) : Optional.empty();
         var beatBehaviour = beat.map(b -> (io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.DrummingBeat) b.behaviour())

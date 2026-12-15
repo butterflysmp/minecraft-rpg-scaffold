@@ -4232,3 +4232,153 @@ not riding, gliding or swimming"*. The same at II and III, with 2 and 3 hunger p
 - That the jab lunges at each level.
 - The hunger and durability charged in game.
 - That an enchant-table write, a grindstone strip and a join refresh each leave the vanilla level in step.
+
+## C1 TO C8, G1 TO G2. THE SPEAR'S CHARGE IS PRICED, OUR CRIT APPLIES, AND LUNGE'S GLINT (melee/c-spear-charge, the seat's brief of 2026-12-14) — APPENDED
+
+The seat ruled #552's two STOPs on 2026-12-14:
+- **RULING 1:** "no crit" was the seat's error. Our crit applies to a spear's jab and to a charge's landing, as to a
+  sword's swing.
+- **RULING 2:** the charge's speed is recovered from vanilla's amount, as a narrow, named exception to the rule that the
+  melee rider never reads it.
+
+This section is what was built on those rulings, and what was read for them. Server classes are read from the pinned
+jar (`run/versions/26.3/paper-26.3.jar`), and the client from the 26.3 client jar.
+
+### IN PLAIN WORDS (for Ben)
+
+**A spear's charge now deals our damage.** It is the spear's full jab, times how fast you close on the mob over 6 blocks
+a second, never more than 3 jabs. Our crit applies to it, as to any hit. The 6 and the 3 are the seat's placeholders,
+for you to set.
+
+The iron spear at gear score 100 (a full jab of 15), EXECUTED (`SpearChargeTest`):
+
+| closing speed (blocks a second) | the speed we read back | damage | on a crit |
+|---|---|---|---|
+| 4.6 (the slowest that lands at all) | 4.74 | 11.8 | 23.7 |
+| 6 | 5.79 | 14.5 | 28.9 |
+| 9 | 8.95 | 22.4 | 44.7 |
+| 12 | 12.11 | 30.3 | 60.5 |
+| 18 | 18.42 | 45 (the cap) | 90 |
+
+- **Against the dragon,** a charge deals exactly one full jab (15 for the iron spear at gear score 100, 30 on a crit),
+  however fast you are moving. The dragon changes the number we would read the speed from, so it is not read there.
+- **Durability.** One jab through three mobs costs the spear 3: one per mob it lands on, as #552 found (INFERRED from the
+  code path). A charge now costs 1 per landing. A charge lands on one mob at most once every 10 ticks, so ten seconds of
+  charging one mob costs at most about 19 (an ESTIMATE, from the window, not measured). Unchanged: OPEN FOR BEN.
+- **Lunge's shimmer:** a spear carrying Lunge already shimmers exactly as every other enchanted weapon of ours does.
+  Nothing was built for it.
+
+### C1. THE ONE READ — BUILT
+
+**Where.** `SpearHits.chargeAmount(event, kind, multiPart)` is the only read of the damage event's amount on a player's
+melee hit. It returns `event.getDamage()` only past core's `SpearCharge.readsAmount(kind, multiPart)`: a CHARGE
+(`SpearHits.kind`, K4 as built) on a body that is NOT multi-part. Otherwise it returns `NaN` and reads nothing.
+
+**When.** `onPlayerMeleeAttack` calls it once, BEFORE `event.setDamage(TOKEN_DAMAGE)`: after the token the amount is ours.
+No handler of ours writes this event's damage at a lower priority. READ: every `setDamage(` in `paper/src/main` is a
+HIGH rider's token, each for another cause or damager (the vanilla shot's, the sweep's, the mob's).
+
+**What it feeds.** The value goes only into `SpearCharge.price`. It is never a damage figure, and never logged: the charge's
+trace line lost #552's `vanilla=` field.
+
+**MULTI-PART, AS THE SERVER GIVES IT — A READ THE RULING'S WORDING DOES NOT MATCH, AND THE BUILD FOLLOWS THE READ.**
+- A part is never the damage event's victim. `EnderDragonPart.hurtServer` hands the hit to `parentMob.hurt`, which scales
+  the amount and raises the event on the DRAGON. READ, as `RpgListeners.onPrePlayerAttack` and
+  `FightDragonSourceTest` already record.
+- So at the event, "a part of a multi-part body" is read by the parent's type: `ComplexLivingEntity`
+  (`SpearHits.multiPart`). The part's own type, `ComplexEntityPart`, never arrives there.
+- The dragon's body is not pickable, so every charge that lands on a dragon landed on a part. The two readings pick out
+  the same hits. **CC'S CALL**; the alternative is to stash the part from `PrePlayerAttackEntityEvent` and match it at
+  the damage event, which adds a second stash for no hit the first misses.
+
+### C2. A MULTI-PART VICTIM — BUILT
+
+`SpearCharge.price(true, …)` gives the factor 1.0 and never looks at the amount; the rider hands `NaN` there. Executed at
+nine amounts, `NaN` and infinity included (`aMultiPartVictimTakesOneFullBarJabAtAnyAmount`).
+
+### C3. THE MIDDLE OF ITS STEP — BUILT, EXECUTED
+
+- The speed read back is `(floor(amount - base) + 0.5) / damage_multiplier`, the middle of the step vanilla floored to.
+  `base` is the attacker's BASE attack damage, which vanilla adds: READ, `KineticWeapon.damageEntities` offsets 66 to 73,
+  `getAttributeBaseValue(ATTACK_DAMAGE)`. It is read live, and is 1.0 for a player.
+- The step is `1 / damage_multiplier` (#552's table), so the middle is off by at most half a step: iron 0.53, netherite
+  0.42, wooden and golden 0.71 blocks a second. The test asserts "within half a step" at all 35 cells.
+- **Where the middle lies under vanilla's own 4.6 threshold, the threshold is returned.** The landing proves it was met.
+  That happens at 4.6 for stone, copper, diamond and netherite. **CC'S CALL**; the alternative is the middle of the
+  part of the step above 4.6.
+
+Every tier, at the amounts vanilla gives (EXECUTED; `theMiddleOfItsStepForEveryTierAtVanillasOwnAmounts`):
+
+| tier | 4.6 | 6 | 9 | 12 | 18 |
+|---|---|---|---|---|---|
+| wooden, golden (amount) | 4 → 5.000 | 5 → 6.429 | 7 → 9.286 | 9 → 12.143 | 13 → 17.857 |
+| stone, copper | 4 → 4.600 | 5 → 5.488 | 8 → 9.146 | 10 → 11.585 | 15 → 17.683 |
+| iron | 5 → 4.737 | 6 → 5.789 | 9 → 8.947 | 12 → 12.105 | 18 → 18.421 |
+| diamond | 5 → 4.600 | 7 → 6.047 | 10 → 8.837 | 13 → 11.628 | 20 → 18.140 |
+| netherite | 6 → 4.600 | 8 → 6.250 | 11 → 8.750 | 15 → 12.083 | 22 → 17.917 |
+
+### C4 AND C5. THE NUMBER, AUTHORED AND WIRED — BUILT
+
+- `content/world_damage.yml` gains `spear_charge: reference_speed 6.0, cap 3.0`. Each is marked SEAT PLACEHOLDER
+  2026-12-14, OPEN FOR BEN.
+- `WorldDamageLoader` logs *"Loaded spear charge: one full-bar jab at 6.00 blocks a second of closing speed, never more
+  than 3.00 jabs; one jab on a part of a multi-part body"*. It refuses a missing, non-numeric, zero, negative or
+  non-finite value by name. A refused rule leaves a charge dealing nothing of ours, as before.
+- The charge lands through `WeaponFire.landSpearCharge`, which is the jab's own landing (`land`, shared with
+  `landVanillaMelee`) with the factor in place of the bar's scale.
+  - So our crit is rolled in the same snapshot, the spear wears through the same hook, and the hit is stashed as a jab's.
+  - Vanilla's crit never fires on a stab, so it passes no vanilla crit, and a charge casts no jump attack.
+  - It sits past the window claim (K6 as found).
+  - Its trace line names it a charge, with the speed and the factor.
+
+### C6. THE STANDING RULE, RESTATED — BUILT
+
+`FightDragonSourceTest.theMeleeRiderTokensVanillasAmountAndNeverReadsIt` keeps its name and its meaning, and names the
+exception. Its scan holds three things:
+1. the rider tokens, then lands our figure;
+2. the amount is read nowhere in the rider or in the three landing methods;
+3. it is read exactly once, in `SpearHits.chargeAmount`, behind its guard, called once and before the token.
+
+A method reference counts as a read: `get(Final|Original)?Damage` is matched up to a word boundary, so `getDamager()` is
+not one, and that is asserted. Its CONTROL feeds the same scan six second reads (in the rider, by reference, a second
+call, a second read in `SpearHits`, the guard removed, a read in the landing) and requires each to be seen.
+
+### C7 AND C8
+
+- **C7** is executed in `SpearChargeTest` (12 tests).
+- **C8:** a charge's contact still stamps Strength, landed or not. It stamps first in the charge branch, as T1 built.
+
+### TWO FINDINGS FOR THE SEAT — READ, NOTHING BUILT
+
+1. **A scared armadillo scales the amount too.** `Armadillo.hurtServer` takes `(amount - 1) / 2` when `isScared()`,
+   before the event. READ, offsets 0 to 12. A charge on a curled-up armadillo is read back slow, down to the 4.6 floor.
+   Of the 1168 entity classes, the only others that change the amount in `hurtServer` before the event are the player
+   (never a victim here), item and experience entities, and vehicles. `Axolotl` divides only to test its health, not the amount. The dragon's scaling lives in `EnderDragon.hurt`
+   instead.
+2. **Vanilla's invulnerability window.** Inside a victim's window (`damageCooldownTime > invulnerableDuration / 2`), a
+   hit whose amount is not above `lastHurt` raises no event at all. Otherwise Paper raises the event with the full amount
+   and hands `lastHurt` in beside it (`handleEntityDamage(source, amount, lastHurt)`). READ, `LivingEntity.hurtServer`
+   offsets 136 to 253. That `getDamage()` (the BASE) is the full amount there, and the reduction a separate modifier, is
+   INFERRED: `handleEntityDamage`'s modifier map was not read through.
+
+### G1 AND G2. LUNGE'S GLINT — READ: NO DIFFERENCE, SO NOTHING BUILT
+
+- **Vanilla's rule.** `ItemStack.hasFoil()` returns the `enchantment_glint_override` component when it is present, and
+  only otherwise `Item.isFoil`, which is `isEnchanted()` (READ, both). The 26.3 client draws the shimmer from `hasFoil()`
+  (READ, `CuboidItemModelWrapper` and `SpecialModelWrapper`).
+- **Ours.** `WeaponItems.applyLore` sets the override explicitly at every render:
+  `setEnchantmentGlintOverride(!state.effective().isEmpty())`. So a carried vanilla enchantment never decides the glint.
+- **Today:** our enchanted weapons shimmer, and the unenchanted ones do not.
+- **A spear carrying vanilla's Lunge** carries it only while our Lunge is active (`activeLevel > 0`, which is computed
+  from `effective()`). Its override is therefore `true`, the same shimmer as every other enchanted weapon of ours.
+- That the client draws it so is UNREAD until a boot.
+
+### UNREAD UNTIL A BOOT
+
+- A charge dealing our damage in game, at real speeds.
+- The trace line's figures.
+- The Loaded line in a live log.
+- A charge on the dragon dealing one jab.
+- Our crit landing on a spear.
+- The armadillo and the invulnerability window in game.
+- The shimmer on a spear carrying Lunge.

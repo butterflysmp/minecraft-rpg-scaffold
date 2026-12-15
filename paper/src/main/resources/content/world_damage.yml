@@ -20,3 +20,15 @@ punch:
   # of ours swung at a mob still deals nothing; a player victim and a summon are never punched (the seat's P1 to P5).
   # Read by WorldDamageLoader; one "Loaded punch" line, or a "Refusing the punch" line under which a punch deals nothing.
   damage: 5
+
+spear_charge:
+  # BEN 2026-12-14, verbatim, of a spear's charge: "On scaled by speed". He gave no number.
+  #
+  # A charge's landing deals the spear's FULL-BAR jab (its weapon damage with gear score and enchants; the attack bar
+  # ignored, as vanilla ignores it for a charge) TIMES closing speed / reference_speed, never more than cap. Our crit then
+  # applies to it as to any melee hit (the seat's ruling, 2026-12-14). The closing speed is vanilla's own, recovered from
+  # the amount vanilla computed for the landing (core's SpearCharge); on a part of a multi-part body (a dragon's) the
+  # factor is 1.0, one full-bar jab. Read by WorldDamageLoader; one "Loaded spear charge" line, or a "Refusing the spear
+  # charge" line under which a charge's landing deals nothing of ours.
+  reference_speed: 6.0   # SEAT PLACEHOLDER 2026-12-14, OPEN FOR BEN: blocks a second for one full-bar jab
+  cap: 3.0               # SEAT PLACEHOLDER 2026-12-14, OPEN FOR BEN: the most jabs one landing is worth
