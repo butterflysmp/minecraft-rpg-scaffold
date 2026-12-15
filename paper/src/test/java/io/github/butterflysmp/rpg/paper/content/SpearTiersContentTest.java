@@ -168,10 +168,13 @@ class SpearTiersContentTest {
             System.out.println("A5 " + tier.id() + " slot0(weapon)=" + spear.get(0) + " slot1(unique)=" + spear.get(1)
                     + " slot2(normal)=" + spear.get(2) + " slot3(normal)=" + spear.get(3) + "  [" + tier.sword() + ": "
                     + sword + "]");
-            assertEquals(sword, spear, tier.id() + " against " + tier.sword());
+            // 2026-12-14 (N1, ench/b-lunge): the weapon slot is Lunge's, which names the spears and no sword; the other three
+            // slots stay the tier sword's.
+            assertEquals(List.of("lunge"), spear.get(0), tier.id() + "'s weapon slot");
+            assertEquals(sword.subList(1, 4), spear.subList(1, 4), tier.id() + " against " + tier.sword());
         }
         List<List<String>> iron = pools(weapons.find("iron_spear").orElseThrow(), roster);
-        assertEquals(List.of(), iron.get(0), "the weapon slot: no weapon-keyed enchant names a spear (PR B's Lunge would)");
+        assertEquals(List.of("lunge"), iron.get(0), "the weapon slot: Lunge (2026-12-14, ench/b-lunge; it was empty in PR A)");
         assertEquals(List.of("kinetic_tremors"), iron.get(1), "the unique slot: the kinetic element's, as the sword's");
         assertEquals(List.of("sharpness", "unbreaking"), iron.get(2).stream().sorted().toList(),
                 "the normal slots: the tier sword's sharpness and unbreaking");

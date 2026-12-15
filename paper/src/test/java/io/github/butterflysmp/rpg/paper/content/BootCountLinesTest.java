@@ -101,8 +101,8 @@ class BootCountLinesTest {
         assertEquals("Catalogue: 108 entries listed of 114 gear definitions",   // 2026-12-14: + the seven spears, listed (RESTATED: 101 of 107 -> 108 of 114). 2026-12-12: + the three gilded weapons, not dev items, so listed (RESTATED, B7: 98 of 104 -> 101 of 107). 2026-12-07: - dev_long_bow (a dev item, never listed): 105 -> 104
                 "Catalogue: " + io.github.butterflysmp.rpg.core.catalogue.CatalogueListing.of(gear).size()
                         + " entries listed of " + gear.size() + " gear definitions");
-        assertEquals(45, ManaNecklaceContentTest.shippedEnchants().all().size(),
-                "the Loaded line's enchants: 45 (2026-12-12 (P1): + piercing, RESTATED: 44 -> 45; 2026-12-12: + heavy_shots, RESTATED, B7: 43 -> 44; 2026-12-08: + soul_bond, 43; + empower, + thick_skin; ls content/enchants/*.yml | wc -l = 43; 2026-12-07: + extended_mag, 40)");
+        assertEquals(46, ManaNecklaceContentTest.shippedEnchants().all().size(),
+                "the Loaded line's enchants: 46 (2026-12-14: + lunge, RESTATED: 45 -> 46; 2026-12-12 (P1): + piercing, RESTATED: 44 -> 45; 2026-12-12: + heavy_shots, RESTATED, B7: 43 -> 44; 2026-12-08: + soul_bond, 43; + empower, + thick_skin; ls content/enchants/*.yml | wc -l = 43; 2026-12-07: + extended_mag, 40)");
     }
 
     @Test

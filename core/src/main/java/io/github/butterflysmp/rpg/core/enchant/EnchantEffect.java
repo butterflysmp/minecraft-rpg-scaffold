@@ -50,6 +50,13 @@ public enum EnchantEffect {
     PIERCE,
 
     /**
+     * LUNGE (the seat's N1 and N2, 2026-12-14): the weapons the enchant names CARRY VANILLA'S OWN {@code minecraft:lunge}
+     * at the enchant's active level ({@link CarriedVanillaLunge}), so a jab lunges as vanilla's does. Content token
+     * {@code lunge}. No curve: the level carried IS the level. Weapon-slot only; it must name its weapons.
+     */
+    LUNGE,
+
+    /**
      * A bonus ADDED to the block fraction of the shield it sits on. The mechanism is
      * {@link Bulwark}, and it is read off the blocking stack in the mob-&gt;player rider, so
      * {@code EnchantDefinition} refuses one that is not {@code class: shield}.

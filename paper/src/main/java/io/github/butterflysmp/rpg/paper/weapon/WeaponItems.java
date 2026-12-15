@@ -307,6 +307,10 @@ public final class WeaponItems {
         // against an empty container, once against the carried state), and it is the kind of call
         // order that gets rearranged later by someone who does not know it is load-bearing.
         meta.setEnchantmentGlintOverride(!state.effective().isEmpty());
+
+        // LUNGE (the seat's N2, 2026-12-14): vanilla's own lunge, carried at our active Lunge level and only on the weapons
+        // it names, from the SAME state the lines above render, so the enchant line and the lunge cannot disagree.
+        VanillaLungeItems.sync(meta, weapon, state, adapters.enchants().all());
     }
 
     /**
