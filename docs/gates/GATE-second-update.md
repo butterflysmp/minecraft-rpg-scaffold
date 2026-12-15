@@ -76,7 +76,8 @@ SJ1, SC1: `SpearJabTest`, `SpearChargeTest`, `SpearWiringSignatureTest`).
 **PART A needs nothing from Ben, and he is not online for it.**
 
 **PART B: nothing, until "R0 PASSED".** Then:
-1. **He logs in and types ONE command:** **`/rpg selftest second-update`**. Its setup takes him to the pad.
+1. **He logs in and types ONE command:** **`/rpg selftest second-update`**. Its setup takes him to the pad. **If his client
+   asks about the server's resource pack when he joins, he accepts it** (Amendment 2's F6).
    **If R0k reads a parse error on a form only a droppable row sends (R4), CC tells him instead the command that leaves
    that row out** (`second-update.` and the other rows' names, dot-separated, in order).
 2. **At SJ1 a line asks him to left-click a zombie ONCE with the spear**, with a full attack bar. **At SC1 a line asks him
@@ -113,7 +114,10 @@ C6. **The backup:** `run\world` and `run\plugins\Rpg` to a NEW folder under `C:\
     `lastSeenEpochMillis` and `lifetimeXp`. **PREDICTED SHA-256 `19021c24…e0be20` and `lifetimeXp` 712580**; if either
     differs, his level is re-read (`PlayerLevel.levelFor`) and named before the boot.
 C7. The world's saved difficulty, time and weather, before and after.
-C8. Config `dev-pack-on-join` read and quoted; no `run\rpgfight`.
+C8. **BOUND (Amendment 2's F6):** `mining.dev-pack-on-join` in `run/plugins/Rpg/config.yml` READ and quoted, **PREDICTED
+    `true`** (GATE-first-update's reading; line 12, `  dev-pack-on-join: true`, under `mining:`, READ again 2026-12-15).
+    **IF IT IS NOT `true`: STOP BEFORE THE BOOT and report;** ASK1 cannot be answered by a client without the pack. CC does
+    not change Ben's config. And no `run\rpgfight`.
 C9. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
 C10. **THE BOOT, WITH ITS CONSOLE FED FROM A FILE** (booting.md step 5a). The feed file is the start mark; the deployed jar's
     mtime must be NEWER than it; then `latest.log`'s first-line time. All three recorded before any other line.
@@ -445,8 +449,8 @@ show`** (the band); **`rpg loot land chest desert_pyramid`**; `probe_inventory: 
 which writes no `mob_id` of ours (only `MobSpawner.stampCustom` does, READ); first-update's body without `IsBaby` and with
 `DeathLootTable:"minecraft:empty"`, so vanilla's own drop is nothing and the only `bone` is ours. For each: placed by G1 at
 F + (2, 0, 0); 40 ticks; `probe`, `probe_at`; `aim`; **`rpg mobdamage 990`** (the looked-at mob, credited to him: 1000 to
-10); `probe`; `aim`, one tick, **one `attack`**; 30 ticks; `probe_entities` of its type and of `item` within 8; the item
-kill, bounded. Then **`rpg loot force off`**.
+10); `probe`; `aim`, one tick, **one `attack`**; 30 ticks; `probe_entities` of its type and of `item` within 8 (after the
+skeleton's, `probe_inventory: bone_club`, Amendment 2's F2); the item kill, bounded. Then **`rpg loot force off`**.
 
 **Bound** (writers: `WorldDropService.onDeath` → `land` → `traceLine`, READ; `probe_entities`, READ):
 - **LT2a, the skeleton died:** the `ENTITIES SKELETON` line after its `attack` reports `count=0` or `dying=1`. Its killing
@@ -455,8 +459,10 @@ kill, bounded. Then **`rpg loot force off`**.
 - **LT2b:** exactly **1** `WORLDDROP kind=mob_death key=skeleton item=bone_club player=<his name> found=named chance=0.025`
   between k1's `DRIVE attack` and the stray's summon (`WorldDropForceTest.theGatesWorldDropLines`: `chance=` is the RULE's,
   printed as authored, whatever drew).
-- **LT2c:** the first `ENTITIES ITEM` line reads `types=[bone x1]`: one item entity, the Bone Club's material (`bone`,
-  `GateSecondUpdateNumbersTest.lt2_…`). Whether it reaches his inventory is not bound (M4d).
+- **LT2c (LOOSENED, Amendment 2's F2, G2):** the Bone Club is read **exactly once in all**: the first `ENTITIES ITEM`
+  line's `types=` includes **`bone x1`** (the Bone Club's material, `bone`, `GateSecondUpdateNumbersTest.lt2_…`), **OR**
+  the `INVENTORY bone_club` line after it reports slots totalling **1**. Any OTHER entry in `types=` is REPORTED, not bound
+  (a body may drop what it carries). Nothing is asked of his feet or hands (M4d).
 - **LT2d, the stray:** it died as LT2a; **0** `WORLDDROP` lines between k2's `DRIVE attack` and `CMD /rpg loot force off`
   (`WorldDropForceTest.forcedTheSkeletonLandsTheBoneClub_theStrayNothing`: the rule is exactly its type).
 - **LT2e:** exactly **1** `WORLDDROP force=on` and **1** `WORLDDROP force=off` in the row, in that order; C13 reads the
@@ -471,17 +477,21 @@ you. Wait until your attack bar is full, then left-click it ONCE with the spear.
 message."*; 600 ticks; `probe`.
 
 **Bound:**
-- **SJ1a:** exactly **1** `PLAYERHIT … target=<j1's uuid> zombie … sent=15.000 crit=false` **or** `sent=30.000 crit=true`
-  after the `TELL` (`GateSecondUpdateNumbersTest.sj1_theJabIs15_or30`), with **0** `SPEARHIT kind=charge` lines.
+- **SJ1a (LOOSENED, Amendment 2's F3):** **at least 1** `PLAYERHIT … target=<j1's uuid> zombie …` after the `TELL`, and
+  **EVERY** `PLAYERHIT` on j1 in the window reads `sent=15.000 crit=false` **or** `sent=30.000 crit=true`
+  (`GateSecondUpdateNumbersTest.sj1_theJabIs15_or30`), with **0** `SPEARHIT kind=charge` lines. A second click is not a
+  failure.
 - **PRE-RULED:** no `PLAYERHIT` at all in the window is recorded UNREAD (his hands), not failed. A `PLAYERHIT` at any
   other amount is a failed clause.
 
 ### SC1 — HIS OWN CHARGE (#554). REAL HANDS, SURVIVAL. DROPPABLE (R2)
 
 **Staging:** back to the stand; the same spear; c1 at F + (40, 0, 0), placed by G1 (reach 48); `probe: "c1 48"`, `probe_at`;
-**`tell`**: *"Your turn now. A zombie stands far ahead of you, at the end of the pad. Hold right click with the spear,
-sprint straight at it and run into it. Let go once you hit it. Then take your hands off until the next message."*; 1200
-ticks; `probe`.
+**`tell`** (Amendment 2's F4a; #551's read: the iron spear's damage window is 225 ticks after a 12-tick delay, counted from
+the press): *"Your turn now. A zombie stands far ahead of you, at the end of the pad. Press and hold right click with the
+spear and start sprinting straight at it in the same moment. Keep holding until you run into it. The charge only counts
+for about ten seconds after you press, so if nothing happens, let go and try once more. Then take your hands off until
+the next message."*; 1200 ticks; `probe`.
 
 **Bound, FOR EACH `SPEARHIT kind=charge attacker=<his uuid> victim=<c1's uuid> weapon=iron_spear speed=<s> factor=<f>`
 logged** (writer: `SpearCharge.chargeLine`, READ, after the landing whose `PLAYERHIT` comes from the same seam):
@@ -489,7 +499,8 @@ logged** (writer: `SpearCharge.chargeLine`, READ, after the landing whose `PLAYE
   plain `sent=` with `crit=false` or its crit `sent=` with `crit=true`. The table is EVERY line the iron spear can log
   (`GateSecondUpdateNumbersTest.sc1_everyChargeLineTheIronSpearCanLog`, executed: vanilla's amount floored to a whole step,
   its speed the middle of the step, never below 4.6; factor = speed / 6.0, never above 3.0; sent = the full-bar jab 15 x
-  factor, x 2 on a crit). A faster charge reads the last row.
+  factor, x 2 on a crit). **A line whose `speed=` is above the table's last (Amendment 2's F4b):** BOUND are
+  `factor=3.000` and `sent=45.000` or `90.000`; its `speed=` is REPORTED.
 
 | speed= | factor= | sent= (crit=false) | sent= (crit=true) |
 |---|---|---|---|
@@ -515,8 +526,9 @@ logged** (writer: `SpearCharge.chargeLine`, READ, after the landing whose `PLAYE
 ### FI1 — A FIRE HIT, FOR THE ASK (#546, #549). AUTO, SURVIVAL
 
 **Staging:** back to the stand; clear inventory, state and accessories; `rpg give flint_staff`, held; no enchant; score 100;
-mana refilled; f1 at F + (4, 0, 0), placed by G1; `probe`, `probe_at`; `aim` one tick before; `use` (Fire Bolt); 20 ticks;
-`probe`.
+mana refilled; f1 at F + (4, 0, 0), placed by G1; `probe`, `probe_at`; **`tell`** (Amendment 2's F5, so that he is
+watching when the number shows): *"Hands off, and watch the zombie in front of you. Your Flint Staff is about to hit it:
+look at the damage number that pops up."*; 60 ticks; `aim` one tick before; `use` (Fire Bolt); 20 ticks; `probe`.
 
 **Bound:**
 - **FI1a:** exactly **1** `PLAYERHIT … target=<f1's uuid> zombie element=fire sent=20.000 crit=false` **or** `sent=40.000

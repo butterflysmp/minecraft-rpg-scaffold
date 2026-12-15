@@ -310,6 +310,7 @@ LT2:
   - wait: 30
   - probe_entities: "skeleton 8"
   - probe_entities: "item 8"
+  - probe_inventory: bone_club
   - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
   - wait: 2
   - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
@@ -388,7 +389,7 @@ SC1:
   - wait: 40
   - probe: "c1 48"
   - probe_at: c1
-  - tell: "Your turn now. A zombie stands far ahead of you, at the end of the pad. Hold right click with the spear, sprint straight at it and run into it. Let go once you hit it. Then take your hands off until the next message."
+  - tell: "Your turn now. A zombie stands far ahead of you, at the end of the pad. Press and hold right click with the spear and start sprinting straight at it in the same moment. Keep holding until you run into it. The charge only counts for about ten seconds after you press, so if nothing happens, let go and try once more. Then take your hands off until the next message."
   - wait: 1200
   - probe: "c1 48"
   - cmd: "kill @e[tag=c1,distance=..48]"
@@ -418,6 +419,8 @@ FI1:
   - wait: 40
   - probe: f1
   - probe_at: f1
+  - tell: "Hands off, and watch the zombie in front of you. Your Flint Staff is about to hit it: look at the damage number that pops up."
+  - wait: 60
   - aim: f1
   - wait: 1
   - use: ""

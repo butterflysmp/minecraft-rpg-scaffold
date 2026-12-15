@@ -256,6 +256,42 @@ class GateSecondUpdateCommandTest {
         }
     }
 
+    /** Amendment 2's F4a: SC1's tell, exactly. */
+    static final String SC1_TELL = "Your turn now. A zombie stands far ahead of you, at the end of the pad. Press and hold"
+            + " right click with the spear and start sprinting straight at it in the same moment. Keep holding until you run"
+            + " into it. The charge only counts for about ten seconds after you press, so if nothing happens, let go and try"
+            + " once more. Then take your hands off until the next message.";
+
+    /** Amendment 2's F5: FI1's tell, exactly. */
+    static final String FI1_TELL = "Hands off, and watch the zombie in front of you. Your Flint Staff is about to hit it:"
+            + " look at the damage number that pops up.";
+
+    /** F2: the skeleton's inventory read follows its item read; the stray's does not get one. No new command. */
+    @Test
+    void f2_lt2ReadsTheBoneClubInHisInventoryAfterTheSkeletonsItems() {
+        List<String> st = steps("LT2");
+        int items = st.indexOf("PROBE_ENTITIES item 8");
+        assertEquals("PROBE_INVENTORY bone_club", st.get(items + 1));
+        assertTrue(items < st.indexOf(lootBody("stray", "k2")), "the skeleton's");
+        assertEquals(1, st.stream().filter("PROBE_INVENTORY bone_club"::equals).count());
+    }
+
+    /** F4a: SC1's tell is the seat's words. */
+    @Test
+    void f4_sc1sTellIsTheSeatsWords() {
+        assertEquals(List.of("TELL " + SC1_TELL), steps("SC1").stream().filter(s -> s.startsWith("TELL ")).toList());
+    }
+
+    /** F5: FI1 tells him to watch after the place read, waits 60, then the aim, one tick and the one press, as before. */
+    @Test
+    void f5_fi1TellsHimToWatch_thenWaits60_thenAimsAndPresses() {
+        List<String> st = steps("FI1");
+        int tell = st.indexOf("TELL " + FI1_TELL);
+        assertEquals("PROBE_AT f1", st.get(tell - 1));
+        assertEquals(List.of("WAIT 60", "AIM f1", "WAIT 1", "USE "), st.subList(tell + 1, tell + 5));
+        assertEquals(1, st.stream().filter(s -> s.startsWith("USE ")).count());
+    }
+
     /** Nothing aims a hit at him; ONE ask, in ASK1, the last row, the brief's words. */
     @Test
     void safety_nothingAimsAtHim_oneAskLast() {
