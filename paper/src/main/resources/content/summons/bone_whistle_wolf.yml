@@ -45,3 +45,6 @@ ride:                           # THE RIDE (the seat's R1, 2026-12-08). Ben: "Ge
   speed: 7.0                    # SEAT PLACEHOLDER 2026-12-08: blocks a SECOND while a movement key is held (0.35 a tick)
   step_height: 1.0              # BEN, 2026-12-08: "you should be able to step up 1 block without jumping"
   notice_ticks: 60              # SEAT PLACEHOLDER 2026-12-08: ticks "Press Shift to dismount" holds his action bar
+  can_be_knocked_off: false     # BEN, 2026-12-15: "No a player should not be able to be knocked off a bone whistle. This is
+                                # subject to change however". Only his Shift, the wolf gone, our own ride code, or his death,
+                                # quit or leaving the world take him off (SummonRide.refusesDismount). Not authored: true.

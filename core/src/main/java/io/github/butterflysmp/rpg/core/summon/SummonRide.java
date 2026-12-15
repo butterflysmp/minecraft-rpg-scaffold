@@ -71,9 +71,14 @@ public final class SummonRide {
     public record Ask(boolean owner, boolean mainHandEmpty, boolean sneaking, boolean riding,
                       boolean occupied, boolean alive, boolean leaping) { }
 
-    /** Why he got off (R11, R12, R15): the trace's {@code reason=}. */
+    /**
+     * Why he got off (R11, R12, R15): the trace's {@code reason=}. TELEPORT, MOUNT and BED (summon/a-no-knock-off,
+     * 2026-12-15) are set only on a ride that refuses a knock-off: our code ejects him at the server's own event for a
+     * teleport, his mounting of another vehicle, or his entering a bed, before the server's own dismount, which then finds
+     * him already off. (READ, the reads account R1: cancelled, each of the three would carry on with him still seated.)
+     */
     public enum Dismount {
-        SNEAK, DEATH, REPLACE, REMOVED, QUIT, OTHER;
+        SNEAK, DEATH, REPLACE, REMOVED, QUIT, OTHER, TELEPORT, MOUNT, BED;
 
         public String token() {
             return name().toLowerCase(Locale.ROOT);
@@ -147,6 +152,33 @@ public final class SummonRide {
     /** R11: a dismount no path of ours asked for. Vanilla's Shift ({@code Player.rideTick}) is sneak; anything else, other. */
     public static Dismount vanilla(boolean sneaking) {
         return sneaking ? Dismount.SNEAK : Dismount.OTHER;
+    }
+
+    /**
+     * WHAT A DISMOUNT IS, AT THE MOMENT OF ITS EVENT (summon/a-no-knock-off, K1 and K6, the seat's brief of 2026-12-15),
+     * each value read on his thread inside {@code EntityDismountEvent}, before the server has changed anything.
+     *
+     * @param canBeKnockedOff the summon's {@code ride.can_be_knocked_off} (true when not authored)
+     * @param sneaking        K1 (a): he is holding Shift. (K5: a spear's knock-off while he holds it reads as this, and
+     *                        stands: he is leaving anyway.)
+     * @param mountGone       K1 (b): the mount is dead, removed or no longer valid, or no longer carries him
+     * @param oursEnding      K1 (c): our own ride code is ending the ride, marked by that code before it acts
+     * @param riderLeaving    K1 (d): he is dead or his connection is closing. (His leaving the WORLD is a teleport, which
+     *                        our code turns into (c) at the teleport's event, before the server's dismount.)
+     * @param spectating      K3: he is in spectator mode (READ: the server sets the mode, then dismounts him)
+     */
+    public record Leave(boolean canBeKnockedOff, boolean sneaking, boolean mountGone, boolean oursEnding,
+                        boolean riderLeaving, boolean spectating) { }
+
+    /**
+     * K1, THE RULE: true when the dismount is to be CANCELLED. A ride that can be knocked off refuses nothing (today's
+     * behaviour). One that cannot allows only his Shift, a mount gone, our own ride-ending, his leaving, and K3's
+     * spectator switch; every other dismount (a spear's knock-off, a plugin's or a command's eject, the rest R1 lists) is
+     * refused, because none of them can be told apart from a knock-off at the event (R1).
+     */
+    public static boolean refusesDismount(Leave l) {
+        if (l.canBeKnockedOff()) return false;
+        return !(l.sneaking() || l.mountGone() || l.oursEnding() || l.riderLeaving() || l.spectating());
     }
 
     /**

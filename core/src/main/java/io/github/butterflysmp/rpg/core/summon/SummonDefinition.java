@@ -163,8 +163,19 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * @param speed       BLOCKS PER SECOND, horizontal, while a movement key is held (divided by 20 for a tick's velocity)
      * @param stepHeight  BLOCKS: the ridden body's STEP_HEIGHT attribute, set by a transient modifier while he rides
      * @param noticeTicks TICKS the "Press Shift to dismount" notice holds his action bar at each mount
+     * @param canBeKnockedOff whether a dismount nobody asked for may take him off (summon/a-no-knock-off, 2026-12-15).
+     *                    False: only his Shift, a mount gone, our own ride code, or his death, quit or leaving the world
+     *                    may ({@link SummonRide#refusesDismount}). Not authored: true, today's behaviour.
      */
-    public record Ride(double speed, double stepHeight, int noticeTicks) {
+    public record Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff) {
+        /**
+         * A ride that does not author {@code can_be_knocked_off}: he can be knocked off, as before the setting existed.
+         * (A record may declare extra constructors; each must hand every field to the main one with {@code this(...)}.)
+         */
+        public Ride(double speed, double stepHeight, int noticeTicks) {
+            this(speed, stepHeight, noticeTicks, true);
+        }
+
         public Ride {
             if (!(speed > 0 && Double.isFinite(speed))) {
                 throw new IllegalArgumentException("ride.speed must be more than 0, was " + speed);

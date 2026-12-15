@@ -234,7 +234,8 @@ public final class SummonRides {
     // ------------------------------------------------------------------------------------------------ R11, R12: off
 
     /**
-     * R11, THE ONE DISMOUNT LISTENER'S BODY ({@code EntityDismountEvent}, never cancelled by us): for a player getting off
+     * R11, THE ONE DISMOUNT LISTENER'S BODY ({@code EntityDismountEvent}; it cancels nothing, and runs only for a dismount
+     * that stands, so never for one {@link #refuses} refused, K4): for a player getting off
      * one of our summon bodies, the step modifier goes off, his ride and its snapshot are dropped (the loop then ends
      * itself, R7), the body's horizontal velocity is zeroed, and one {@code RIDE dismount} line is written. The reason is
      * the one our path set ({@link #eject}), else vanilla's: sneak when he is sneaking (Shift), other otherwise.
@@ -264,6 +265,67 @@ public final class SummonRides {
             ctx.summons().takeEjecting(rider.getUniqueId());
             BiteSweep.clear(rider, weaponId, ctx.keys());   // S3: a removal forgot the summon before this, so it clears here
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ K1: no knock-off
+
+    /**
+     * K1, THE REFUSAL GUARD'S QUESTION (summon/a-no-knock-off, the seat's brief of 2026-12-15), asked by
+     * {@code RpgListeners.onRideDismountGuard} at HIGH, before R11's MONITOR listener, which CANCELS when this answers
+     * true (this class cancels nothing, R11). For a player getting off a body of ours whose ride cannot be knocked off,
+     * core decides ({@link SummonRide#refusesDismount}). A cancel touches nothing else (K4): the server puts his vehicle
+     * back, so R11's listener (ignoreCancelled) never runs, and his ride, its loop, its notice and its log stand.
+     * False for anything that is not a ride of ours (or one ours is already letting go of).
+     */
+    public boolean refuses(Player him, Entity vehicle) {
+        Optional<SummonDefinition.Ride> ride = ctx.summons().of(vehicle.getUniqueId())
+                .flatMap(s -> registry.get().find(s.summonId())).flatMap(SummonDefinition::ride);
+        if (ride.isEmpty()) return false;
+        return SummonRide.refusesDismount(leave(him, vehicle, ride.get().canBeKnockedOff(),
+                ctx.summons().isEjecting(him.getUniqueId())));
+    }
+
+    /** K4: the one {@code RIDE dismount-refused} line, under the trace switch, after the listener's cancel has stood. */
+    public void refused(Player him, Entity vehicle) {
+        if (!ctx.mobTrace().getAsBoolean()) return;
+        String summonId = ctx.summons().of(vehicle.getUniqueId()).map(SummonStore.Summon::summonId).orElse("-");
+        ctx.log().info(SummonTrace.rideRefused(him.getUniqueId(), vehicle.getUniqueId(), summonId, Bukkit.getCurrentTick()));
+    }
+
+    /**
+     * K1 AND K6: THE SIX VALUES, read off the world at the dismount's event (before the server has changed anything: READ,
+     * {@code Entity.removePassenger} raises it before it edits the passenger list). Static over the two entities, so the
+     * read itself is executed by a test ({@code NoKnockOffWiringTest}).
+     */
+    static SummonRide.Leave leave(Player him, Entity vehicle, boolean canBeKnockedOff, boolean oursEnding) {
+        return new SummonRide.Leave(canBeKnockedOff,
+                him.isSneaking(),                                                                    // (a)
+                !vehicle.isValid() || vehicle.isDead() || !vehicle.getPassengers().contains(him),   // (b)
+                oursEnding,                                                                          // (c)
+                him.isDead() || !him.isConnected(),                                                  // (d)
+                him.getGameMode() == org.bukkit.GameMode.SPECTATOR);                                 // K3
+    }
+
+    /**
+     * K1 (c) FOR THREE ACTIONS THAT DISMOUNT HIM AND CARRY ON (summon/a-no-knock-off; READ, the reads account R1): a
+     * teleport ({@code PlayerTeleportEvent}, which covers his leaving the world), his mounting of another vehicle
+     * ({@code EntityMountEvent}) and his entering a bed ({@code PlayerBedEnterEvent}). The server raises each event, then
+     * calls {@code stopRiding}, then carries on whatever the dismount's answer, so a refused dismount would leave him
+     * teleported, or on two vehicles, or asleep, while still listed on the wolf. So, at the event that stands (MONITOR),
+     * OUR ride code ejects him first, marked with the reason ({@link #eject}); the server's own dismount then finds him
+     * off. Only on a ride that cannot be knocked off: every other ride keeps today's behaviour. Nothing when he rides
+     * nothing of ours, or when the vehicle he is mounting is the body he rides (our own mount, R3).
+     */
+    public void leaving(Player him, Entity newMount, SummonRide.Dismount reason) {
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        if (r.isEmpty()) return;
+        Entity body = him.getVehicle();   // the body he sits on now; a ride the store holds for another body is not this
+        if (body == null || !body.getUniqueId().equals(r.get().body()) || body.equals(newMount)) return;
+        Optional<SummonStore.Summon> summon = ctx.summons().of(body.getUniqueId());
+        if (summon.isEmpty()) return;
+        Optional<SummonDefinition.Ride> ride = registry.get().find(summon.get().summonId()).flatMap(SummonDefinition::ride);
+        if (ride.isEmpty() || ride.get().canBeKnockedOff()) return;
+        eject(ctx, body, reason, summon.get().weaponId());
     }
 
     /** R5: at his quit his ride and its snapshot are dropped (his bodies are removed, and he ejected, just before). */

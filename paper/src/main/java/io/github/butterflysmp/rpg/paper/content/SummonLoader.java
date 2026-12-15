@@ -84,6 +84,12 @@ public final class SummonLoader {
     /** The ride block's keys (R1), each required when the block is present: no default is invented. */
     static final List<String> RIDE_KEYS = List.of("speed", "step_height", "notice_ticks");
 
+    /**
+     * K2 (summon/a-no-knock-off, 2026-12-15): the ride's ONE optional key, a boolean. Not authored, he can be knocked off
+     * (today's behaviour), so no other summon's file changes. CC'S CALL, the name.
+     */
+    static final String KNOCK_OFF_KEY = "can_be_knocked_off";
+
     /** The keys only a guard declares: refused in a sentry file. */
     static final List<String> GUARD_ONLY = List.of("guard_radius", "trigger_radius", "give_up_range",
             "attack_cadence_ticks", "damaged_window_ticks");
@@ -297,9 +303,13 @@ public final class SummonLoader {
         ConfigurationSection r = s.getConfigurationSection("ride");
         if (r == null) throw new IllegalArgumentException("'ride' must be a section of " + RIDE_KEYS);
         for (String key : r.getKeys(false)) {
-            if (!RIDE_KEYS.contains(key)) {
-                throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS);
+            if (!RIDE_KEYS.contains(key) && !KNOCK_OFF_KEY.equals(key)) {
+                throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS
+                        + " and, optionally, " + KNOCK_OFF_KEY);
             }
+        }
+        if (r.contains(KNOCK_OFF_KEY) && !r.isBoolean(KNOCK_OFF_KEY)) {
+            throw new IllegalArgumentException("'ride." + KNOCK_OFF_KEY + "' must be true or false, was " + r.get(KNOCK_OFF_KEY));
         }
         for (String key : RIDE_KEYS) {
             if (!r.isInt(key) && !r.isDouble(key)) {
@@ -311,6 +321,6 @@ public final class SummonLoader {
                     + r.get("notice_ticks"));
         }
         return java.util.Optional.of(new SummonDefinition.Ride(r.getDouble("speed"), r.getDouble("step_height"),
-                r.getInt("notice_ticks")));
+                r.getInt("notice_ticks"), r.getBoolean(KNOCK_OFF_KEY, true)));
     }
 }

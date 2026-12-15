@@ -290,6 +290,14 @@ public final class SummonStore {
         ejecting.put(rider, reason);
     }
 
+    /**
+     * K1 (c), summon/a-no-knock-off: is a path of ours ejecting him right now? READ, NOT TAKEN: the refusal guard asks this
+     * before the dismount listener takes the reason.
+     */
+    public synchronized boolean isEjecting(UUID rider) {
+        return ejecting.containsKey(rider);
+    }
+
     /** R12: the reason our path set, taken (so it is read once), or empty when no path of ours is ejecting him. */
     public synchronized Optional<SummonRide.Dismount> takeEjecting(UUID rider) {
         return Optional.ofNullable(ejecting.remove(rider));

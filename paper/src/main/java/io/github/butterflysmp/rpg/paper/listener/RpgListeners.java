@@ -1546,6 +1546,40 @@ public final class RpgListeners implements Listener {
     }
 
     /**
+     * K1 (summon/a-no-knock-off, the seat's brief of 2026-12-15; Ben: "No a player should not be able to be knocked off a
+     * bone whistle"): THE REFUSAL GUARD. HIGH, so it decides before {@link #onRideDismount}, which a cancel then skips
+     * (K4). ignoreCancelled: a dismount another plugin already refused needs no answer. The line is written only when
+     * the cancel stood (READ, R1: no caller on 26.3 raises an uncancellable dismount, but setCancelled ignores one).
+     * {@code NoKnockOffWiringTest}.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onRideDismountGuard(org.bukkit.event.entity.EntityDismountEvent event) {
+        if (!(event.getEntity() instanceof Player him) || !summons.rides().refuses(him, event.getDismounted())) return;
+        event.setCancelled(true);
+        if (event.isCancelled()) summons.rides().refused(him, event.getDismounted());
+    }
+
+    /** K1 (c): a teleport that stands takes him off a ride that refuses a knock-off, by our eject, before the server's. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRideTeleport(org.bukkit.event.player.PlayerTeleportEvent event) {
+        summons.rides().leaving(event.getPlayer(), null, io.github.butterflysmp.rpg.core.summon.SummonRide.Dismount.TELEPORT);
+    }
+
+    /** K1 (c): his mounting of another vehicle that stands, the same way. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRideRemount(org.bukkit.event.entity.EntityMountEvent event) {
+        if (event.getEntity() instanceof Player him) {
+            summons.rides().leaving(him, event.getMount(), io.github.butterflysmp.rpg.core.summon.SummonRide.Dismount.MOUNT);
+        }
+    }
+
+    /** K1 (c): a bed he will sleep in (READ: the event is cancelled exactly when he will not), the same way. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRideBed(org.bukkit.event.player.PlayerBedEnterEvent event) {
+        summons.rides().leaving(event.getPlayer(), null, io.github.butterflysmp.rpg.core.summon.SummonRide.Dismount.BED);
+    }
+
+    /**
      * A SUMMON BODY NEVER TAKES A VANILLA TARGET (the Mini Golem Seeds brief's G7 b, 2026-12-01). READ: with every goal
      * removed, one vanilla path still sets one: {@code IronGolem.doPush} gives a pushed {@code Enemy} (not a creeper) a
      * 1-in-20 chance to become its target, through the {@code setTarget(LivingEntity, TargetReason)} overload (the one
