@@ -4501,3 +4501,405 @@ Every row raises `EntityDismountEvent`, cancellable (above). "Told apart" is wha
 - That each of rows 7 to 12 takes him off with the reason this read gives (`teleport`, `mount`, `bed`, sneak, and the
   removals' own), and that rows 13 and 14 end as INFERRED above.
 - That the server raises these events in the order R1 read them.
+
+## Q1 TO Q8. THE LOOT PASS, BEFORE ANYTHING IS WIRED (loot/a-reads, the seat's brief of 2026-12-15) — APPENDED, READS ONLY, NOTHING BUILT
+
+Ben: *"Last thing for this update is the loot pass."*
+
+**How it was read.** Server facts are READ by `javap -c -p` on the pinned server jar `run/versions/26.3/paper-26.3.jar`
+(its manifest: `Implementation-Version 26.3-273-f9a9898`, `Build-Number 273`, the build `pom.xml`'s `paper.version`
+names), and from `paper-api-26.3.build.273-stable-sources.jar`. Data files are READ from the listing of that same jar
+(`jar tf`), under `data/minecraft/loot_table/`. Our code is READ at `a967a2e1` (this branch's base); methods are named,
+not lines. Each statement is marked **READ**, **INFERRED** (and from what) or **UNVERIFIED**. Paths: `P/` =
+`paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` = `core/src/main/java/io/github/butterflysmp/rpg/core/`,
+`RES` = `paper/src/main/resources/`.
+
+**Not read here, by design:** Ben's live server's own files (its `config/`, its world). Everything said about his world
+is INFERRED from the server's code, and says so.
+
+### IN PLAIN WORDS (for Ben)
+
+**Q1. When a mob dies.** The server tells plugins with one event, and that event holds the mob's drop list, which a
+plugin can add to. The server's own "who killed it" is the last player to hurt it in the 5 seconds before it died (or the
+owner of a tamed wolf that did). For our mobs, whose health is ours, the player whose hit took the last of that health
+is named the killer; a fall or a fire that finishes a mob names nobody of ours. A summon's kill is credited to its owner.
+Today nothing of ours adds a drop to any death. A custom mob of ours (the Knell, the Phalanx and the others) drops what
+the vanilla mob it is built on drops, but never the weapon it holds. A summon drops nothing, and the dragon in the fight
+drops nothing.
+
+**Q2. A chest's loot.** A chest in a structure does not hold its items when the world is made. It holds only "which
+table, and a seed", and rolls its items the first time anything touches it: a player opening it, a hopper pulling from
+it, or its being broken. That roll raises one event a plugin can add items to. It names the player only when a player
+opened it; a hopper or a break names nobody. **So every structure chest on your world that nobody has opened yet will
+roll under whatever build is running when it is first opened, this loot pass included.** A chest already opened has
+rolled, and never rolls again (unless a Paper setting that refills chests is on: it is off on the test server; yours is
+not read). A minecart chest, a chest boat, a barrel, a hopper, a shulker box and a decorated pot roll through the same
+event. Brushing sand, a trial vault, a trial spawner's reward and fishing each use a different event.
+
+The server's **58 chest loot tables** (READ, `jar tf`):
+
+```
+abandoned_camp_common_chest  abandoned_camp_secret_chest  abandoned_mineshaft  ancient_city  ancient_city_ice_box
+bastion_bridge  bastion_hoglin_stable  bastion_other  bastion_treasure  buried_treasure  desert_pyramid
+end_city_treasure  igloo_chest  jungle_temple  jungle_temple_dispenser  nether_bridge  pillager_outpost  ruined_portal
+shipwreck_map  shipwreck_supply  shipwreck_treasure  simple_dungeon  spawn_bonus_chest  stronghold_corridor
+stronghold_crossing  stronghold_library
+trial_chambers/corridor  trial_chambers/entrance  trial_chambers/intersection  trial_chambers/intersection_barrel
+trial_chambers/reward  trial_chambers/reward_common  trial_chambers/reward_ominous  trial_chambers/reward_ominous_common
+trial_chambers/reward_ominous_rare  trial_chambers/reward_ominous_unique  trial_chambers/reward_rare
+trial_chambers/reward_unique  trial_chambers/supply
+underwater_ruin_big  underwater_ruin_small
+village/village_armorer  village/village_butcher  village/village_cartographer  village/village_desert_house
+village/village_fisher  village/village_fletcher  village/village_mason  village/village_plains_house
+village/village_savanna_house  village/village_shepherd  village/village_snowy_house  village/village_taiga_house
+village/village_tannery  village/village_temple  village/village_toolsmith  village/village_weaponsmith
+woodland_mansion
+```
+
+Each is `minecraft:chests/<name>`. Beside them, and not chests: `barrels/abandoned_camp_barrel`;
+`pots/trial_chambers/corridor`; `archaeology/` (`desert_pyramid`, `desert_well`, `ocean_ruin_cold`, `ocean_ruin_warm`,
+`trail_ruins_common`, `trail_ruins_rare`); `dispensers/trial_chambers/` (`chamber`, `corridor`, `water`);
+`gameplay/piglin_bartering`; `gameplay/fishing` (and its `fish`, `junk`, `treasure`).
+
+**Q3. A piglin's barter.** One event, holding the list of what the piglin will throw, which a plugin can add to. **It
+names no player.** The piglin throws the items toward the nearest player it can see, or somewhere at random if it sees
+none, and that need not be the player who gave it the gold.
+
+**Q4. Every mob whose death could be a source: 90 vanilla types** (93 living entity types, less `player`, `armor_stand`
+and `mannequin`; two separate reads of the jar agree on the 93):
+
+```
+allay armadillo axolotl bat bee blaze bogged breeze camel camel_husk cat cave_spider chicken cod copper_golem cow
+creaking creeper dolphin donkey drowned elder_guardian ender_dragon enderman endermite evoker fox frog ghast giant
+glow_squid goat guardian happy_ghast hoglin horse husk illusioner iron_golem llama magma_cube mooshroom mule nautilus
+ocelot panda parched parrot phantom pig piglin piglin_brute pillager polar_bear pufferfish rabbit ravager salmon sheep
+shulker silverfish skeleton skeleton_horse slime sniffer snow_golem spider squid stray strider sulfur_cube tadpole
+trader_llama tropical_fish turtle vex villager vindicator wandering_trader warden witch wither wither_skeleton wolf
+zoglin zombie zombie_horse zombie_nautilus zombie_villager zombified_piglin
+```
+
+**And our seven** (`RES/content/mobs/`), each the vanilla type it is built on:
+
+| ours | built on |
+|---|---|
+| `dark_mage` (Withered Dark Mage) | `wither_skeleton` |
+| `ender_dragon` (the fight's) | `ender_dragon` |
+| `knell` | `wither_skeleton` |
+| `phage` | `creeper` |
+| `phalanx` | `wither_skeleton` |
+| `skreel` | `wither_skeleton` |
+| `withered_mount` | `spider` |
+
+One of ours is told from its vanilla type by a tag on that one mob (`mob_id`, holding our id), never by its type: a
+plain wither skeleton carries no tag. Our mobs appear only by a dev command, in the dev-opened dragon fight, or as a
+Phage's split children.
+
+**Q5. Turning an id into an item of ours.** `/rpg give` does four things: makes the item, rolls its enchant slots, rolls
+its gear score around **the receiving player's current gear score**, and puts it in his inventory. The enchant roll needs
+no player. **The gear score does: with no player, the item gets no score at all, and reads as 100 for ever** (nothing
+scores it later). The catalogue is not part of making it: whoever's inventory it lands in discovers it. If a different
+player picks it up, it keeps the score it was rolled with for the first player; nothing re-rolls.
+
+**Q6. The cascade as built.** Rarest first: each rarity gets one roll; the first to land, with at least one item listed
+for it, gives one item from its list, each equally likely. A rarity that lands with nothing listed is skipped and the
+next one rolls (your rule). A source may set its own chances and must list each item under the item's own rarity. One
+roll gives at most one item. **No source can yet say where it applies (which mob, which chest, a barter): the file has
+no word for it, and a word added today would be ignored without a warning.** Today the file has no real source at all.
+
+**Q7. Every item of ours a survival player cannot get today: 34 ids.** 16 weapons, 8 armour pieces, all 10 accessories,
+and none of the tools, shields, or the other weapons and armour.
+
+| id | kind | class | rarity | dev item | Ben's words in the repo on where it comes from (file) |
+|---|---|---|---|---|---|
+| `blast_fungus` | weapon | mage | uncommon | no | *"5. Loot only, bastion chests, and pigging barters."* (`RES/content/weapons/blast_fungus.yml`; `docs/plans/PLAN-blast-fungus.md`) |
+| `blaze_kings_staff` | weapon | mage | legendary | no | none found |
+| `blaze_lantern` | weapon | summoner | uncommon | no | *"7. Same as before minus the crafting recipe."* (no source named) (`weapons/blaze_lantern.yml`) |
+| `bone_club` | weapon | melee | common | no | *"7. Yes"* (`weapons/bone_club.yml`), which `PLAN-bone-club.md` M11 records as "Ben: skeleton drops, "Yes" to carrying it"; the question his 7 answered is not quoted in the repo |
+| `broken_bottle` | weapon | melee | common | no | *"5. Only lootable from Shipwrecks and Sunken Treasure"*; *"1. We will do loot from the world in a separate pass. Just have CC note it 2. Both actually 3. Leave it for now"* (`docs/plans/PLAN-broken-bottle.md`, which reads "Both" as buried treasure and underwater ruin chests) |
+| `dragons_breath` | weapon | ranger | legendary | no | none found |
+| `dragons_plume` | weapon | ranger | legendary | no | none found |
+| `gilded_bow` | weapon | ranger | uncommon | no | *"These are improved versions of the normal three obtained from the nether. But we will add that in the loot pass."* (`weapons/gilded_bow.yml`, and the same in the crossbow's and slingshot's) |
+| `gilded_crossbow` | weapon | ranger | uncommon | no | as `gilded_bow` (`weapons/gilded_crossbow.yml`) |
+| `gilded_slingshot` | weapon | ranger | uncommon | no | as `gilded_bow` (`weapons/gilded_slingshot.yml`) |
+| `knell_beam` | weapon | mage | epic | no | *"Nothing right now, It will be a dragon drop later"* (`weapons/knell_beam.yml`; `docs/gates/GATE-knell-beam.md`) |
+| `locust` | weapon | ranger | rare | no | none found |
+| `revenant_repeater` | weapon | ranger | rare | no | loot only *"Yes"* (`weapons/revenant_repeater.yml`) |
+| `short_bow` | weapon | ranger | common | no | none found |
+| `soul_knife` | weapon | melee | rare | no | *"6. yes"*, asked "whether it is loot only" (`weapons/soul_knife.yml`; `docs/plans/PLAN-souls.md`) |
+| `withered_shortbow` | weapon | ranger | uncommon | no | none found |
+| `wither_rot_helmet`, `_chestplate`, `_leggings`, `_boots` (4) | armour | *"3. Still a mage set"* | rare | no | *"6. loot only for now"* (`armor/wither_rot.yml`) |
+| `chainmail_helmet`, `_chestplate`, `_leggings`, `_boots` (4) | armour | none | common | no | none found |
+| `blink_tome` | accessory | mage | rare | no | none in his quoted words; the file's own summary reads "(rare book, no other stats, no scaling, loot only)" (`accessories/blink_tome.yml`) |
+| `healing_tome` | accessory | mage | rare | no | *"9. Loot only"* (`docs/plans/PLAN-healing-tome.md`) |
+| `mana_necklace` | accessory | any | common | no | *"8. Loot only"* (`accessories/mana_necklace.yml`) |
+| `clump_of_gold` (the Piglin Belt) | accessory | any | uncommon | no | *"3. Any slot, Raw Gold, Loot only"*; *"When we do a loot pass, this will be a drop from piglin brutes and spawn in bastion chests"* (`accessories/clump_of_gold.yml`) |
+| `brawlers_gauntlet` | accessory | melee | rare | **yes** | *"First I'd like to mark the following accessories as dev items and slated for deletion"* (`content/loot/cascade.yml`'s note) |
+| `fletchers_quiver` | accessory | ranger | rare | **yes** | as above |
+| `sages_scroll` | accessory | mage | rare | **yes** | as above |
+| `keen_charm` | accessory | any | uncommon | **yes** | as above |
+| `mending_charm` | accessory | any | uncommon | **yes** | as above |
+| `ward_charm` | accessory | any | uncommon | **yes** | as above |
+
+"None found" is a search, not a reading of every word: see the detail.
+
+**Q8. What could go wrong.** (1) One chest cannot roll twice by itself, but a double chest is two chests and rolls
+twice; a Paper refill setting, if your server has it on, rolls a chest again for each player; and a chest with no free
+slot left loses the extra items silently. (2) A mob that is revived by a plugin and dies again raises the death event
+twice. (3) Nothing limits a farm today: a mob from a spawner, a mob finished in a grinder after one player hit, and a
+barter farm would each roll every time. The server can tell a spawner's mob apart; nothing of ours asks. (4) A drop
+cannot be made for a player who is offline, because a kill is credited only to a player who is there. Items left on
+the ground in the fight's world are lost, because that world is deleted after the win. (5) Chunks made before this
+build need nothing: their unopened chests roll when first opened, and their mobs die under the new code.
+
+### Q1. A MOB'S DEATH — THE DETAIL
+
+- **The event is `EntityDeathEvent`.** READ (paper-api source): it carries the dying `LivingEntity`, the
+  `DamageSource` (`getDamageSource`), a mutable `getDrops()` list, `get/setDroppedExp`, death-sound fields, and it is
+  `Cancellable` with `setReviveHealth`. **It has no killer field.**
+- **The drops can be added to.** READ (`CraftEventFactory.callEntityDeathEvent(ServerLevel, LivingEntity, DamageSource,
+  List<Entity$DefaultDrop>, boolean)`): the event's list is a `io.papermc.paper.util.TransformingRandomAccessList` over
+  the server's `DefaultDrop` list, built with two functions (to and from). After the event, the server walks the
+  list, skips null and empty stacks, and spawns each (`DefaultDrop.runConsumer`). That an `add` on the event's list
+  becomes a dropped item: INFERRED from the two-way list and the walk; the repo's `onSummonDeathDrops` javadoc READs
+  the list as mutable.
+- **The server's killer is `LivingEntity.getKiller()`**, READ: `CraftLivingEntity.getKiller` returns
+  `LivingEntity.getLastHurtByPlayer()`. That is set by `LivingEntity.resolvePlayerResponsibleForDamage` (READ) when the
+  damage source's entity is a `Player`, or a TAMED `Wolf` with an owner (the owner's UUID), each for `100` ticks
+  (`bipush 100`); `baseTick` counts it down and clears it at 0 (READ). It is looked up with
+  `EntityReference.getPlayer(ref, level())` (READ), so a player not in the mob's level resolves to none (INFERRED from the
+  level argument).
+- **When the killer is absent.** From the READ above: fire, a fall, another mob or the void name a killer only if a player
+  (or his tamed wolf) hurt the mob in the last 100 ticks (INFERRED). An arrow's damage source entity is its shooter
+  (INFERRED, vanilla's `DamageSource.getEntity` is the causing entity; not re-read here).
+- **OUR kill credit** (READ, `P/health/MobDeathSystem.onChange`): when OUR custom health reaches 0, the killer is
+  `Bukkit.getPlayer(change.dealer())` if the hit's dealer is a player, then `mob.setKiller(killer)`, the souls callback,
+  `mob.setHealth(0)` (which raises `EntityDeathEvent`), and the two kill statistics by hand. The dealer is resolved by
+  `P/adapter/Attribution.attributableSource` (READ): the source id looked up in the TARGET's world, and only if the
+  current region owns it, else unattributed.
+  - **A vanilla fall, fire or mob hit on a mob of ours** reaches our health through `RpgListeners`' reroute with
+    `attributableId(event, target)` (READ): the damage source's causing entity, else **the target itself**. So a fall or
+    fire kill names the mob, not a player, and `setKiller` is not called. Vanilla's own `lastHurtByPlayer` from an
+    earlier player hit may still name him (INFERRED: the melee rider's token hit is vanilla damage).
+  - **A summon's kill** (READ, `P/summon/SummonGoal`, `SummonBites`): `applyDamageAs(SUMMON, damage, summon.owner(), …)`,
+    so the dealer is the OWNER, and he is the killer. `P/souls/SoulKills.onCreditedKill` then refuses the soul with
+    `SUMMON_KILL` (`C/souls/SoulKillRule`: a SEAT PLACEHOLDER, open for Ben). The Bone Whistle wolf is untamed and
+    ownerless to the server (READ, `RpgListeners`' D1 javadoc), so vanilla's tamed-wolf credit never applies.
+  - **A scorch tick** is dealt with the applier's id (READ, `P/adapter/EntityScorchSink`, `applyDamage(amount,
+    applierId, …)`), so a burn of ours credits who lit it. **An ability's projectile:** that it is dealt with the
+    caster's id is INFERRED (a dev command's `applyDamage(amount, player.getUniqueId())` in `RpgCommand` and the scorch
+    path were READ; each effect's was not).
+- **Our handlers on that event today** (READ, `P/listener/RpgListeners`): `onShotDeath` (LOWEST) clears a Phalanx shot's
+  drops and XP; `onSummonDeathDrops` (HIGHEST) clears a summon's drops and XP (Ben: *"1. Yes, no item drops"*; the XP is
+  the seat's); `onMobDeath` (MONITOR) feeds the fight, the Phage's growth and its split; `onSummonBodyDeath`,
+  `onBehaviourTargetDeath` and `onEntityDeath` (Ignite) forget state. **None adds a drop** (READ: the only `getDrops()`
+  writes in `P/` are three `clear()`s).
+- **A custom mob of ours today** (READ, `P/health/MobSpawner.stampCustom`): its content's main-hand and off-hand items
+  are set with drop chance `0f`. Nothing clears its other drops, so it drops what its base type's loot table gives
+  (INFERRED: no clearing handler, and the summon javadoc READ that a `setHealth(0)` death runs the loot table).
+- **The dragon fight's win** (READ, `P/fight/FightInstance.onDragonDeath`, reached from `onMobDeath` at MONITOR): it
+  logs, then sets the XP to 0 and `getDrops().clear()` (a SEAT PLACEHOLDER), tells the participants, and
+  `win_return_ticks` later ends the arena (the javadoc: everyone returned, the world unloaded, its folder deleted). The
+  rift is opened only by `/rpg fight rift`, behind `Permissions.DEV` (READ, `P/fight/FightCommand.build`).
+
+### Q2. A CHEST'S LOOT — THE DETAIL
+
+- **The event is `org.bukkit.event.world.LootGenerateEvent`** (READ, paper-api source). It carries the world, `getEntity()`
+  ("the entity used as context", the loot context's `THIS_ENTITY`; null "for inventories where entities are not required
+  … such as hoppers"), `getInventoryHolder()` (null "if the loot was generated as a result of the block being broken"),
+  the `LootTable` and `LootContext`, a mutable `getLoot()` ("Any items added or removed … will be reflected"), `setLoot`,
+  `isPlugin()`, and it is `Cancellable`. Its javadoc: it is NOT called for an entity's loot table.
+- **Where it fires** (READ): `LootTable.fill(Container, LootParams, RandomSource, boolean)` calls
+  `CraftEventFactory.callLootGenerateEvent`, returns if cancelled, and places `getLoot()` into random free slots.
+  **If it runs out of free slots, it logs a warning and returns, and the rest are not placed** (offsets 146 to 164).
+  `LootTable.fill` has exactly three callers in the jar: `RandomizableContainer.unpackLootTable`,
+  `ContainerEntity.unpackChestVehicleLootTable` and `CraftLootTable` (a plugin's `fillInventory`).
+- **When** (READ): `RandomizableContainerBlockEntity` calls `unpackLootTable` from `isEmpty`, `getItem`, `removeItem`,
+  `removeItemNoUpdate`, `setItem` and `createMenu`. `createMenu` passes the opening player; the others pass none
+  (INFERRED from their signatures, which hold no player). A double chest's `ChestBlock$2$1.createMenu` unpacks both
+  halves. `HopperBlockEntity` (`removeItem`, `setItem`, `getFullState`), `DispenserBlockEntity.getRandomSlot`,
+  `DecoratedPotBlockEntity` (`getTheItem`, `splitTheItem`, `setTheItem`) and `ShulkerBoxBlock.playerWillDestroy` (with the
+  player) call it too. A hopper pulling from a loot chest, and a broken chest spilling, reach it through `getItem` with
+  no player (INFERRED: those paths call the container's methods; not read).
+- **At generation: no roll.** READ: `RandomizableContainer.setBlockEntityLootTable` stores the table key and a
+  `RandomSource.nextLong()` seed, nothing more, and no generation code calls `LootTable.fill` (its three callers above).
+  `unpackLootTable` then clears the key (`setLootTable(null)` behind `PaperLootableInventoryData.shouldClearLootTable`),
+  so a container rolls once.
+- **A chest generated but never opened on Ben's live world** still holds its key and seed and rolls at first touch, under
+  the build running then (INFERRED from the READ above; his world is not read).
+- **Paper's refill** (READ, `RandomizableContainer.unpackLootTable` asks `PaperLootableInventoryData.shouldReplenish`):
+  the test server's `run/config/paper-world-defaults.yml` has `lootables: auto-replenish: false` (READ). Ben's server's
+  setting is UNVERIFIED.
+- **Who is the player:** the opener, through `createMenu` and `THIS_ENTITY` (READ: `callLootGenerateEvent` reads
+  `LootContextParams.THIS_ENTITY`); none for a hopper or a break (INFERRED, above).
+- **The other containers:**
+  - **minecart chest and chest boat:** `AbstractMinecartContainer` and `AbstractChestBoat` call
+    `ContainerEntity.unpackChestVehicleLootTable`, which calls `LootTable.fill`: **the same event** (READ).
+  - **barrel, hopper, dispenser, shulker box:** `RandomizableContainerBlockEntity`s, **the same event** (READ for the
+    hopper and dispenser calls; the barrel and shulker box being such block entities is INFERRED from the barrel table
+    `barrels/abandoned_camp_barrel` and `ShulkerBoxBlock`'s call).
+  - **decorated pot:** `DecoratedPotBlockEntity` calls `RandomizableContainer.unpackLootTable`: **the same event** (READ).
+  - **suspicious sand or gravel (brush):** `BrushableBlockEntity.unpackLootTable` calls `LootTable.getRandomItems`, not
+    `fill`, so **no `LootGenerateEvent`**; `dropContent` raises `CraftEventFactory.handleBlockDropItemEvent(…,
+    ServerPlayer, …)`, i.e. **`BlockDropItemEvent`**, with the brushing player (READ).
+  - **trial vault:** `VaultBlockEntity$Server.tryInsertKey` raises **`BlockDispenseLootEvent`** (READ), which names the
+    player and has `get/setDispensedLoot` (READ, paper-api). **A trial spawner's reward** (`TrialSpawner.ejectReward`)
+    raises the same event, whose javadoc says it "may not have a player" (READ).
+  - **fishing:** `FishingHook.retrieve` calls `LootTable.getRandomItems` and raises **`PlayerFishEvent`** (READ).
+
+### Q3. A PIGLIN'S BARTER — THE DETAIL
+
+- **The event is `PiglinBarterEvent`** (READ, paper-api): `getEntity()` is the `Piglin`, `getInput()` a copy of the item
+  bartered, `getOutcome()` "a mutable list", `Cancellable`. **No player field.**
+- READ, `PiglinAi.stopHoldingOffHandItem`: when the off-hand item `isBarterCurrency`, `getBarterResponseItems` rolls
+  `BuiltInLootTables.PIGLIN_BARTERING` (`getRandomItems`), then `callPiglinBarterEvent`; if not cancelled, the server
+  reads `getOutcome()` and `throwItems` it. `throwItems` reads the `NEAREST_VISIBLE_PLAYER` memory: present,
+  `throwItemsTowardPlayer`; absent, `throwItemsTowardRandomPos`. **So the outcome can be added to, and who it reaches is
+  whoever stands nearest** (INFERRED: that player is not necessarily the one who threw the currency).
+- `PiglinAi` is the only caller of `callPiglinBarterEvent` in the jar (READ), so a piglin brute does not barter.
+
+### Q4. THE MOBS — THE DETAIL
+
+- READ: `net.minecraft.world.entity.EntityTypes` declares **162** `EntityType` constants. Each constant's class was walked
+  up its superclass chain (`javap` per class) to `net.minecraft.world.entity.LivingEntity`: **93** reach it. Controls:
+  `ZOMBIE` reaches it; `ARROW`, `ITEM`, `MARKER` and `INTERACTION` do not.
+- READ, a second instrument: the jar holds **93** files `data/minecraft/loot_table/entities/<id>.json` (sheep's colour
+  tables, in `entities/sheep/`, aside). The two sets of 93 ids are identical (`diff`, no output, `SAME`). The constant
+  name lowercased is taken as the id (INFERRED; it matched all 93 loot table names).
+- `player`, `armor_stand` and `mannequin` are in the 93 and left out of the list above (CC'S CALL 1).
+- **Ours:** READ, `RES/content/mobs/*.yml` `base_entity:`. READ, `P/adapter/Keys`'s `mobId` javadoc: "An entity carrying
+  this IS one of ours … an entity without it is vanilla … Keyed per-ENTITY, never per-type". It is written in
+  `MobSpawner.stampCustom`, whose callers are `/rpg spawn` (`Permissions.DEV`), `/rpg spawn`'s mount, `FightInstance`'s
+  two spawns and `MobSplitter` (READ, a grep of `stampCustom(`).
+
+### Q5. THE MINT FOR A DROP — THE DETAIL
+
+- READ, `P/command/RpgCommand.give`: the id resolves against weapons, shields, armour, tools and accessories in that
+  order; a full inventory refuses; then `GearItems.mint(definition, adapters)`,
+  `EnchantRollItems.rollOnAcquire(item, definition, adapters)`, `GearScoreItems.stampOnAcquire(item, definition, player,
+  adapters)`, then `addItem`. The crafting mint (`P/menu/InventoryCraft`) and convert-on-arrival
+  (`P/weapon/ArrivalConverter.convert`) make the same three calls (READ).
+- **What needs a player:** only the gear score. READ, `stampOnAcquire`: `if (item == null || player == null) return;`,
+  then the band is centred on `averageOf(player, …)`, the player's five seats as they are now. With no player there is
+  **no stamp**, and an absent stamp reads `GearScore.ABSENT`, which is `100` (READ, `C/weapon/GearScore`). Nothing stamps
+  it later: the class javadoc says gear "is never scored retroactively", and arrival leaves a tagged item alone
+  (`ArrivalClaims.decide`: `LEAVE_TAGGED`, READ).
+- **What does not:** the enchant roll (READ, its signature has no player). **The catalogue is not in the mint:**
+  `RpgListeners.onInventorySlotChange` calls `catalogue().possess(player, item, "slot-change")` for any item reaching any
+  slot of that player's inventory (READ), so the receiver discovers it.
+- **With no player** (Q1's unattributed death, Q2's hopper or break): a minted item would carry an enchant roll and no
+  score (INFERRED from the READ above).
+- **A different player picks it up:** READ, `stampOnAcquire` is a no-op on an item already stamped, and
+  `GearScoreItems.carry` keeps the stamp across every re-mint, so the first player's band stays. The picker discovers it
+  in the catalogue. That nothing else on the item names the player it was made for: INFERRED (no such key was found
+  in the calls above; `Keys` was not swept for one).
+
+### Q6. THE CASCADE AS BUILT — THE DETAIL
+
+- **One roll** (READ, `C/loot/CascadeLoot.roll`): for each tier in order, draw once; if the draw is below the tier's
+  chance and the source's pool for that rarity is non-empty, draw once more and return `PoolPick.UNIFORM`'s pick
+  (`floor(draw × size)`, clamped). A landed rarity with an empty pool is recorded in `fellThrough` and the next tier is
+  rolled. No tier landing gives nothing.
+- **What a source may author** (READ, `P/content/LootLoader.source`): `tiers:` (optional; absent, the default's) and
+  `pools:` (rarity → list of ids). **It reads no other key**, so any other key (a `where:`, a `rolls:`) is ignored without
+  a warning (READ: `source` asks for nothing else).
+- **What the loader refuses, whole, by name** (READ, `LootLoader` and `C/loot/CascadeTable`'s constructor): no
+  `default:`; `tiers:` absent where asked or empty; a chance that is not a number; a chance outside [0, 1]; an unknown
+  rarity; tiers out of rarity order or repeated; a 1.0 tier above another; a pool naming a dev item (checked first); an
+  unknown id; an item under a rarity not its own; a real source whose id starts `dev_`; a dev source whose id does not.
+- **Several items of one rarity:** yes, a pool is a list; one is picked uniformly (READ, above).
+- **More than once per event:** nothing in the cascade does it. `CascadeLoot.roll` returns at most one item; only the dev
+  `LootRolls.roll` loops (READ).
+- **`sources: {}`** loads no source (READ, the shipped `cascade.yml`; the Loaded line's `0 sources []` is INFERRED for a
+  non-dev server). **The dev source** `dev_example_not_a_drop` loads only when `RpgPlugin` passes `devServer` true (READ,
+  `LootLoader.parse`), and is read only by `/rpg loot roll|odds`, behind `Permissions.DEV` and the dev marker (READ,
+  `LootDevCommand.build`). Its pools: legendary `blaze_kings_staff, dragons_breath, dragons_plume`; rare `locust`;
+  uncommon `boltor, cursed_emerald, lapis_staff, withered_shortbow`; common `flint_staff, short_bow`; no epic, no exotic.
+- **The Loaded line** (READ, the test server's `run/logs/latest.log`, a dev boot): `Loaded loot 'cascade': default exotic
+  1.00% (truly 1.000%), legendary 3.00% (truly 2.970%), epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon
+  20.00% (truly 15.549%), common 40.00% (truly 24.879%), nothing truly 37.318%; 1 sources [dev_example_not_a_drop]`.
+- **No item ships at exotic** (READ, `cascade.yml`'s note: the Volley Stone, the only exotic, was deleted 2026-11-24), and
+  the one epic, `knell_beam`, is in no pool; so at every source an exotic or epic that lands is skipped today (INFERRED
+  from the rule above).
+- **What a source would need to say WHERE it applies** (INFERRED; nothing is proposed): a key naming the kind of event
+  (a mob's death, a container's roll, a barter, and any of Q2's other events wanted) and what it matches (a vanilla type
+  from Q4, one of our `mob_id`s, a table key from Q2), which the loader validates against those lists and refuses whole
+  when unknown, as it does an unknown item; and, since the loader ignores unknown keys today, that refusal must be
+  built in the same change. Then a listener per event that finds the source and mints as Q5.
+
+### Q7. THE ITEMS — THE DETAIL
+
+- **The routes counted** (READ): a `craft_result:` on a weapon (the vanilla recipe mints it, and its material converts on
+  arrival), on an armour piece, tool or shield (mints on craft); a recipe file in `RES/content/recipes/` (`mints:` boltor,
+  bone_whistle, breacher, crystal_shard_staff, cursed_emerald, flint_staff, lapis_staff, living_lantern,
+  mini_golem_seeds, slingshot); a result in `RES/content/smithing.yml` (netherite axe, boots, chestplate, helmet, hoe,
+  leggings, pickaxe, shovel, spear, sword), which also converts on arrival (`C/weapon/ArrivalClaims.build`, RULING P).
+  `GearItems.mint` has no other acquisition caller in `P/` (READ, a grep; the catalogue's and the recipe browser's mints
+  are pictures, INFERRED from the menus' names).
+- **The 16 weapons**: no top-level `craft_result:`, no recipe file, no smithing result (READ, each file's keys and the
+  two lists above). The 26 other weapons each have one of the three routes (READ).
+- **Chainmail:** its pieces have `craft_result:`, but the 26.3 jar has no `chainmail_*` recipe (READ,
+  `data/minecraft/recipe/`, the earlier P1 read at the top of this file, not re-read here), and armour does not convert
+  on arrival (READ, `ArrivalClaims`: "Only WEAPONS claim by `craft_result` on arrival"). So a vanilla chainmail piece a
+  player finds stays vanilla (INFERRED).
+- **Wither Rot:** no `craft_result`, no smithing row (READ, its file's note).
+- **The accessories:** no recipe file names one, and none has `craft_result` (READ, a count per file: 0).
+- **Left out:** the ammo (plain vanilla items, never minted: READ, the P1 table above) and the fragments (not items).
+- **Ben's words:** READ by `git grep` over every non-Java file for each id and its display name, on lines that also hold
+  `loot|drop|obtain|chest|barter|boss|reward|source` and `Ben|BEN`, then each file header read. The search found Ben's
+  words for the rows that quote them (its positive control). **"None found" means that search found nothing, not that
+  every line was read** (UNVERIFIED that he said nothing anywhere).
+
+### Q8. WHAT COULD GO WRONG — THE DETAIL
+
+- **A chest rolling twice:** READ, one container clears its key after its roll. A double chest is two containers and
+  two events (READ, `ChestBlock$2$1.createMenu` unpacks both). A Paper refill, if on, rolls again per player
+  (INFERRED from `shouldReplenish` and the config keys `max-refills`, `restrict-player-reloot`; READ that they exist).
+  A plugin's own `fillInventory` raises the event with `isPlugin()` true (READ). An added item past the last free slot
+  is not placed (READ, `LootTable.fill`).
+- **A death delivered twice:** READ, `EntityDeathEvent` is cancellable with `setReviveHealth`, and the repo already
+  guards growth, the split and Ignite against it (`RpgListeners`' javadocs).
+- **Farms:** nothing of ours limits a roll: no cooldown, cap or per-player count in `C/loot/` or `LootLoader` (READ).
+  `Entity.fromMobSpawner()` and `Entity.getEntitySpawnReason()` exist (READ, paper-api); **no code of ours calls either**
+  (READ: a grep of `P/` for them is empty; the same grep finds `SpawnReason` in three files, its control). A grinder that
+  lets a player land one hit inside 100 ticks of the death gets the credit (INFERRED from Q1). The barter event names
+  no player (READ), so a barter cannot be priced on a player's gear score (INFERRED); whether a dispenser can feed a
+  piglin is UNVERIFIED.
+- **A player offline or in another world:** a kill of ours is credited only to `Bukkit.getPlayer(dealer)`, an online
+  player (READ), whose hit resolved in the target's world (READ, `Attribution`). Summons are removed when their owner
+  changes world or dies (READ, `onSummonOwnerChangedWorld`, `onSummonOwnerDeath`); on his quit, UNVERIFIED here. A
+  chest's opener is in the world by definition (INFERRED). The fight's world is deleted after a win (READ, the
+  `onDragonDeath` javadoc), so anything dropped on its ground is lost.
+- **Chunks generated before this build:** their unopened containers roll under the new code (Q2, INFERRED for Ben's
+  world); their opened ones never roll again (READ, the cleared key). A saved mob dies under the new code (INFERRED); a
+  saved mob of ours keeps its `mob_id` tag (READ, a PDC tag).
+
+### UNVERIFIED, AS ONE LIST
+
+1. Ben's server's `lootables:` settings (auto-replenish and the rest).
+2. That Ben's server is not a dev server, so it loads no dev source and its Loaded line reads `0 sources []`.
+3. That an ability's projectile deals its hit with the caster's id (only a dev command's damage call and the scorch path were read).
+4. That a summon outlives its owner's quit, or does not.
+5. Whether a dispenser can feed a piglin a barter.
+6. That Ben has said nothing about a source for `blaze_kings_staff`, `dragons_breath`, `dragons_plume`, `locust`,
+   `short_bow`, `withered_shortbow`, chainmail or the Blink Tome (beyond its file's summary) anywhere the search missed.
+7. That nothing on a minted item names the player it was minted for (`Keys` not swept).
+
+### CC'S CALLS
+
+1. Q4's list leaves out `player`, `armor_stand` and `mannequin`, which have loot tables but are not mobs.
+2. Q2's list is the `chests/` folder only (58). The barrel, pot, archaeology, dispenser, bartering and fishing tables are
+   listed beside it, not in it. The `chests/trial_chambers/reward*` tables are listed as chest tables because that is
+   their folder; that a vault, not a chest, rolls them is INFERRED from their names and not read.
+3. Q7 counts the chainmail pieces as unobtainable as ours (no recipe, no arrival conversion), and counts the six dev
+   accessories, marked.
+
+### WHERE THE BRIEF AND THE READ DIFFER
+
+- The brief names `content/loot/cascade.yml`; the shipped file is `RES/content/loot/cascade.yml` (copied to the data
+  folder's `content/loot/`).
+- The brief lists the catalogue's discovery as part of turning an id into an item; it is not: the receiving player
+  discovers the item when it reaches his inventory (Q5).
+
+### STOPS
+
+None.
