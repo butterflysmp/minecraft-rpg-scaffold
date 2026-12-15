@@ -78,17 +78,38 @@ class WorldDropWiringSignatureTest {
         assertEquals(1, count(svc, "WorldDropMint.mintFor("), "one mint call");
         assertTrue(body(svc, "public List<ItemStack> land(").contains("WorldDropMint.mintFor(def.get(), player, adapters)"));
         assertTrue(body(svc, "public void onDeath(").contains(
-                "event.getDrops().addAll(land(e, killer.orElse(null), Found.NAMED, ThreadLocalRandom.current()::nextDouble));"));
+                "event.getDrops().addAll(land(e, killer.orElse(null), Found.NAMED, draw()));"));
         assertTrue(body(svc, "public void onChestLoot(").contains(
-                "event.getLoot().addAll(land(e, player, found, ThreadLocalRandom.current()::nextDouble));"));
+                "event.getLoot().addAll(land(e, player, found, draw()));"));
         assertTrue(body(svc, "public void onBarter(").contains(
-                "event.getOutcome().addAll(land(e, player, Found.NEAREST, ThreadLocalRandom.current()::nextDouble));"));
+                "event.getOutcome().addAll(land(e, player, Found.NEAREST, draw()));"));
         assertTrue(body(svc, "public String landForCommand(").contains(
                 "land(e, caller, Found.COMMAND, WorldDrops.EVERY_RULE_LANDS)"), "the command runs the REAL landing");
         // W7: ours are ADDED. Nothing in the service clears, removes or sets vanilla's list.
         for (String banned : List.of(".clear()", ".remove(", "setLoot(", ".set(")) {
             assertFalse(svc.contains(banned), "the service touches vanilla's list: " + banned);
         }
+    }
+
+    /**
+     * X1 (the seat's Amendment 1, M5a, 2026-12-15): the dev force switch is READ in ONE place, {@code draw()}, and each of
+     * the three hooks draws through it exactly once and names no random source of its own. Mutation: a hook handed
+     * {@code ThreadLocalRandom} again ignores the switch, and the hook pins above go red.
+     */
+    @Test
+    void theForceSwitchIsReadOnlyInTheDraw() throws IOException {
+        String svc = code(Path.of("loot", "WorldDropService.java"));
+        assertEquals(1, count(svc, "forced ?"), "one read of the switch");
+        assertEquals(1, count(svc, "forced = "), "one write, in force()");
+        assertTrue(body(svc, "DoubleSupplier draw(").contains(
+                "return forced ? WorldDrops.EVERY_RULE_LANDS : ThreadLocalRandom.current()::nextDouble;"));
+        for (String hook : List.of("public void onDeath(", "public void onChestLoot(", "public void onBarter(")) {
+            String b = body(svc, hook);
+            assertEquals(1, count(b, "draw()"), hook + " draws once");
+            assertFalse(b.contains("forced") || b.contains("ThreadLocalRandom") || b.contains("EVERY_RULE_LANDS"),
+                    hook + " reads no switch and no random source of its own");
+        }
+        assertEquals(1, count(svc, "ThreadLocalRandom.current()::nextDouble"), "the real source is named once, in draw()");
     }
 
     /** W3: the death hook reads OUR credit and the mob_id tag, never vanilla's getKiller. */

@@ -87,6 +87,46 @@ public final class WorldDropService {
         return rules;
     }
 
+    // --- X1: the dev-only force switch (the seat's gate brief "THE SECOND UPDATE'S ONE GATE", 2026-12-15) ---------
+
+    /** The reply off a dev server: the switch is refused and stays as it was. */
+    public static final String FORCE_REFUSED = "The loot force switch is for a dev server only; nothing changed.";
+
+    /**
+     * X1: while on, the three REAL hooks roll as if every applicable rule landed ({@link WorldDrops#EVERY_RULE_LANDS}).
+     * Nothing else about a hook changes: the same player rule, the same mint, the same line. OFF AT EVERY BOOT: a new
+     * service is built in every {@code onEnable}, and a field starts false. Written by the command on the main thread,
+     * read by a hook on the thread that raised its event, so it is volatile.
+     */
+    private volatile boolean forced;
+
+    public boolean forced() {
+        return forced;
+    }
+
+    /**
+     * {@code /rpg loot force on|off}. Refused, and nothing changed, off a dev server: the loot node is already refused
+     * there, and this refuses again so that no other caller can turn it on. One {@code WORLDDROP force=} line per change.
+     */
+    public String force(boolean on, boolean devServer) {
+        if (!devServer) return FORCE_REFUSED;
+        forced = on;
+        log.info(forceLine(on));
+        return "Loot force " + (on ? "on" : "off") + (on
+                ? ": every world drop rule that applies now lands, for the player each hook finds."
+                : ": world drops roll their own chances again.");
+    }
+
+    /** The one line a change of the switch writes. */
+    static String forceLine(boolean on) {
+        return "WORLDDROP force=" + (on ? "on" : "off");
+    }
+
+    /** THE ONE READ OF THE SWITCH, and every hook's draw: the real random source, or every rule landing while forced. */
+    DoubleSupplier draw() {
+        return forced ? WorldDrops.EVERY_RULE_LANDS : ThreadLocalRandom.current()::nextDouble;
+    }
+
     // --- the three hooks ------------------------------------------------------------------------------------------
 
     /** W3: a death. Exactly the vanilla type, no mob_id of ours, and only with OUR credit naming a player. */
@@ -98,7 +138,7 @@ public final class WorldDropService {
         boolean ours = mob.getPersistentDataContainer().has(adapters.keys().mobId, PersistentDataType.STRING);
         Optional<Player> killer = credit.killerOf(mob.getUniqueId()).filter(Player::isOnline);
         WorldDropEvent e = new WorldDropEvent(WorldDropKind.MOB_DEATH, type.getKey(), ours, killer.isPresent());
-        event.getDrops().addAll(land(e, killer.orElse(null), Found.NAMED, ThreadLocalRandom.current()::nextDouble));
+        event.getDrops().addAll(land(e, killer.orElse(null), Found.NAMED, draw()));
     }
 
     /** W4: a container's roll. The player it names, else the nearest within 16 of the container. */
@@ -115,7 +155,7 @@ public final class WorldDropService {
             found = Found.NEAREST;
         }
         WorldDropEvent e = new WorldDropEvent(WorldDropKind.CHEST, key.get(), false, player != null);
-        event.getLoot().addAll(land(e, player, found, ThreadLocalRandom.current()::nextDouble));
+        event.getLoot().addAll(land(e, player, found, draw()));
     }
 
     /** W5: a completed barter. The nearest player within 16 of the piglin. */
@@ -123,7 +163,7 @@ public final class WorldDropService {
         Location at = event.getEntity().getLocation();
         Player player = nearest(at, at.getWorld().getPlayers()).orElse(null);
         WorldDropEvent e = new WorldDropEvent(WorldDropKind.BARTER, "", false, player != null);
-        event.getOutcome().addAll(land(e, player, Found.NEAREST, ThreadLocalRandom.current()::nextDouble));
+        event.getOutcome().addAll(land(e, player, Found.NEAREST, draw()));
     }
 
     // --- the landing, shared by the hooks and /rpg loot land ------------------------------------------------------

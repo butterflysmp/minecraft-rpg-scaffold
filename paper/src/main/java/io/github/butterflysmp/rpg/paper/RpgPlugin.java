@@ -1247,7 +1247,8 @@ public final class RpgPlugin extends JavaPlugin {
             // /rpg loot roll|odds (PLAN-loot.md, the wiring order's first step): dev only, and it gives nothing.
             // W10: /rpg loot land, the same node and the same dev gate, landing through the hooks' own service.
             rpg.addChild(io.github.butterflysmp.rpg.paper.command.LootDevCommand.build(() -> this.loot, getLogger(),
-                    devServer, (caller, kind, key) -> worldDrops.landForCommand(caller, kind, key)));
+                    devServer, (caller, kind, key) -> worldDrops.landForCommand(caller, kind, key),
+                    (on, dev) -> worldDrops.force(on, dev))); // X1: /rpg loot force on|off, dev only, off at every boot
             rpg.addChild(io.github.butterflysmp.rpg.paper.fight.FightCommand.build(fightFixtures,
                     new io.github.butterflysmp.rpg.paper.fight.FightCommand.RiftOps() {
                         @Override public String open(org.bukkit.entity.Player caller, boolean withDragon) {

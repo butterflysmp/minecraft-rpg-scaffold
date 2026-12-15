@@ -1,0 +1,430 @@
+# GATE-second-update (docs/gates/GATE-second-update.md): THE SECOND UPDATE'S ONE GATE (the seat's brief and its Amendment 1,
+# 2026-12-15; #539 to #557). Typed by Ben ALONE, after "R0 PASSED":
+#   /rpg selftest second-update
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. Nothing aims a hit at him: no `damage @s`, no `rpg damage`, no `kill @s`. ONE ask, ASK1, the last row.
+#
+# Every staged mob is GATE-first-update's body (NoAI, attack damage 0, movement speed 0, max health 200), summoned by the
+# vanilla `summon` command (so it carries no mob_id of ours), placed by G1 one tick after its summon and probed after.
+# LT2's skeleton and stray add DeathLootTable:"minecraft:empty", so vanilla drops no bone beside ours.
+# HS1, PI1: a crossbow at score 100, one bolt (Heavy Shots III; Piercing I along three). SW1: one slingshot shot, its wear
+# read by `rpg durability`. CL1: a Lapis Staff pressed twice; the HUD's hold-end line. PB1: the Piglin Belt's name. KO1: a
+# refused `ride @s dismount`. LT1: `rpg loot land chest desert_pyramid`. LT2: `rpg loot force on`, a skeleton and a stray
+# killed by his one sword hit, then `rpg loot force off`. SJ1, SC1: HIS OWN jab and charge (real hands, each with a tell).
+# FI1: one Flint Staff hit, for the ask.
+setup:
+  - pad: ""
+  - preflight: "-2 -4 42 4"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - wait: 20
+  - probe_self: ""
+
+# HS1: HEAVY SHOTS. A crossbow at score 100 with Heavy Shots III alone; one bolt into h1, 4 ahead. One PLAYERHIT, 49 or 98.
+HS1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "rpg give crossbow"
+  - wait: 2
+  - hold: crossbow
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 heavy_shots"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg rounds 1"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - probe_held: ""
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["h1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=h1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: h1
+  - probe_at: h1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe: h1
+  - cmd: "kill @e[tag=h1,distance=..16]"
+
+# PI1: PIERCING. A crossbow at score 100 with Piercing I alone; one bolt along q1, q2, q3 (3, 5 and 7 ahead, on his line).
+# Exactly two PLAYERHITs, on q1 and q2, each 37 or 74 and the same; q3 untouched.
+PI1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "rpg give crossbow"
+  - wait: 2
+  - hold: crossbow
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 piercing"
+  - cmd: "rpg enchant level 0 0 1"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg rounds 1"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - probe_held: ""
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["q1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - cmd: 'summon zombie ~5 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["q2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - cmd: 'summon zombie ~7 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["q3","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=q1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~5.5 ~ ~0.5 run tp @e[tag=q2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~7.5 ~ ~0.5 run tp @e[tag=q3,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: q1
+  - probe: q2
+  - probe: q3
+  - probe_at: q1
+  - probe_at: q2
+  - probe_at: q3
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe: q1
+  - probe: q2
+  - probe: q3
+  - cmd: "kill @e[tag=q1,distance=..16]"
+  - cmd: "kill @e[tag=q2,distance=..16]"
+  - cmd: "kill @e[tag=q3,distance=..16]"
+
+# SW1: THE SLINGSHOT WEARS. A fresh slingshot, no enchant (so no Unbreaking), off hand empty, three iron nuggets in hotbar
+# slot 3 (SL6R's forms); one shot. Its maximum 384
+# and damage 0 read before by `rpg durability repair 1` (a no-op at 0); after the shot `rpg durability damage 1` reads 2.
+SW1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - wait: 2
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "item replace entity @s hotbar.3 with minecraft:iron_nugget 3"
+  - wait: 2
+  - probe_held: ""
+  - probe_items: iron_nugget
+  - cmd: "rpg durability repair 1"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - release: 12
+  - wait: 10
+  - probe_held: ""
+  - probe_items: iron_nugget
+  - cmd: "rpg durability damage 1"
+  - wait: 2
+
+# CL1: A COOLDOWN LINE'S HOLD. A Lapis Staff casts, then is pressed again two ticks later, on its cooldown. One HUD hold-end
+# line, reason=weapon_cooldown, until - start between 1 and 10; no chat line for the refusal.
+CL1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - wait: 2
+  - cmd: "rpg give lapis_staff"
+  - wait: 2
+  - hold: lapis_staff
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 40
+
+# PB1: THE PIGLIN BELT'S NAME. `rpg give clump_of_gold` into his empty held slot; the held item's name reads "Piglin Belt".
+PB1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - hold: empty
+  - wait: 2
+  - cmd: "rpg give clump_of_gold"
+  - wait: 2
+  - probe_held: ""
+  - dump: held
+
+# KO1: NO KNOCK-OFF. GATE-wolf-enchants' prelude (its level line left out: his level stays 50) and RW4R2's mount; then
+# `ride @s dismount`, sent as him, is refused (one RIDE dismount-refused line, still mounted); then his Shift, driven, is
+# allowed (RIDE dismount ... reason=sneak). The wolf is then killed inside the preflighted box (dx -2..6, dz -4..4), so it plays no part in a later row.
+KO1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 5
+  - probe_ride: bone_whistle
+  - hold: empty
+  - tell: "The next row rides your wolf for you: keep your hands off your mouse and keys until I ask you to do something yourself."
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "ride @s dismount"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "execute positioned ~-2 ~-1 ~-4 run kill @e[type=minecraft:wolf,dx=8,dy=4,dz=8]"
+  - wait: 2
+
+# LT1: THE LOOT'S MINT. His armour and off hand emptied; a 400 Iron Sword and a 350 Iron Chestplate carried in storage slots
+# 9 and 10 (seats [0, 350, 0, 0, 400], 150, the band 145..165). `rpg loot land chest desert_pyramid`: a Soul Knife stamped
+# inside the band and a Mana Necklace with NO stamp (an accessory carries no gear score, Ruling A4); one WORLDDROP each.
+LT1:
+  - clear_inventory: ""
+  - clear_state: ""
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - hold: empty
+  - wait: 2
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg gearscore set 400"
+  - wait: 2
+  - cmd: "item replace entity @s inventory.0 from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - wait: 2
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - cmd: "rpg gearscore set 350"
+  - wait: 2
+  - cmd: "item replace entity @s inventory.1 from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - wait: 2
+  - probe_inventory: iron_sword
+  - probe_items: iron_chestplate
+  - probe_armor: ""
+  - probe_held: ""
+  - cmd: "rpg gearscore show"
+  - wait: 2
+  - cmd: "rpg loot land chest desert_pyramid"
+  - wait: 2
+  - probe_inventory: soul_knife
+  - probe_items: lapis_lazuli
+  - hold: soul_knife
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore show"
+  - wait: 2
+  - hold: mana_necklace
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore show"
+  - wait: 2
+
+# LT2: THE REAL DEATH HOOK, FORCED. `rpg loot force on`. A plain skeleton (k1), pre-wounded by `rpg mobdamage 990` to 10 of
+# 1000, dies to his one Iron Sword hit: one WORLDDROP kind=mob_death key=skeleton item=bone_club found=named, and one bone
+# on the ground (DeathLootTable empty: vanilla drops no bone). A stray (k2), the same way: no WORLDDROP. Then force off.
+LT2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg loot force on"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon skeleton ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,DeathLootTable:"minecraft:empty",Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=k1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: k1
+  - probe_at: k1
+  - aim: k1
+  - wait: 1
+  - cmd: "rpg mobdamage 990"
+  - wait: 5
+  - probe: k1
+  - aim: k1
+  - wait: 1
+  - attack: k1
+  - wait: 30
+  - probe_entities: "skeleton 8"
+  - probe_entities: "item 8"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon stray ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,DeathLootTable:"minecraft:empty",Tags:["k2","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=k2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: k2
+  - probe_at: k2
+  - aim: k2
+  - wait: 1
+  - cmd: "rpg mobdamage 990"
+  - wait: 5
+  - probe: k2
+  - aim: k2
+  - wait: 1
+  - attack: k2
+  - wait: 30
+  - probe_entities: "stray 8"
+  - probe_entities: "item 8"
+  - cmd: "execute positioned ~-1 ~-1 ~-2 run kill @e[type=minecraft:item,dx=5,dy=3,dz=4]"
+  - cmd: "rpg loot force off"
+  - wait: 2
+
+# SJ1: HIS OWN JAB (the seat's per-gate exception: no driver can make a spear's jab). An Iron Spear at score 100, no enchant;
+# j1 3 ahead. He left-clicks it once with a full bar. One PLAYERHIT at 15 or 30, no SPEARHIT kind=charge. None: UNREAD.
+SJ1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "rpg give iron_spear"
+  - wait: 2
+  - hold: iron_spear
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["j1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=j1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: j1
+  - probe_at: j1
+  - tell: "Your turn now. A zombie stands 3 blocks in front of you. Wait until your attack bar is full, then left-click it ONCE with the spear. Then take your hands off until the next message."
+  - wait: 600
+  - probe: j1
+  - cmd: "kill @e[tag=j1,distance=..16]"
+
+# SC1: HIS OWN CHARGE (the same exception). The same spear; c1 40 ahead, near the pad's east rim. He holds right click and
+# sprints into it. For each SPEARHIT kind=charge: speed at least 4.6, factor = speed / 6 (at most 3), and its PLAYERHIT 15 x
+# factor (or twice that on a crit). None: UNREAD.
+SC1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "rpg give iron_spear"
+  - wait: 2
+  - hold: iron_spear
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~40 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~40.5 ~ ~0.5 run tp @e[tag=c1,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: "c1 48"
+  - probe_at: c1
+  - tell: "Your turn now. A zombie stands far ahead of you, at the end of the pad. Hold right click with the spear, sprint straight at it and run into it. Let go once you hit it. Then take your hands off until the next message."
+  - wait: 1200
+  - probe: "c1 48"
+  - cmd: "kill @e[tag=c1,distance=..48]"
+
+# FI1: A FIRE HIT, FOR THE ASK. A Flint Staff at score 100, no enchant, casts once at f1, 4 ahead. One PLAYERHIT element=fire,
+# 20 or 40.
+FI1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "rpg give flint_staff"
+  - wait: 2
+  - hold: flint_staff
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=f1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: f1
+  - probe_at: f1
+  - aim: f1
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe: f1
+  - cmd: "kill @e[tag=f1,distance=..16]"
+
+# ASK1: THE ONE ASK, Ben's own eyes, after the rows (the brief's words). Its own row.
+ASK1:
+  - ask: "1 3600 words A moment ago your Flint Staff hit a zombie. Did the damage number show your flame in front of it? Answer: flame, or box."

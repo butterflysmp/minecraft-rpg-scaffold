@@ -304,3 +304,7 @@ gates:
 # sword hit with no level term; GS1, the best five carried; ASK1, the one ask. Typed alone: /rpg selftest first-update
 # (first-update.PU1.PU2.PU3.LV1.ASK1 if GS1's storage form fails the parse check). Its document is docs/gates/GATE-first-update.md.
   - first-update
+# second-update (2026-12-15, gate/second-update): the second update's one gate (#539 to #557). HS1, PI1, SW1, CL1, PB1,
+# KO1, LT1, LT2, SJ1, SC1, FI1, then ASK1. Typed alone: /rpg selftest second-update. Its document is
+# docs/gates/GATE-second-update.md.
+  - second-update
