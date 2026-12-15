@@ -4903,3 +4903,144 @@ build need nothing: their unopened chests roll when first opened, and their mobs
 ### STOPS
 
 None.
+
+## E1, E2, AND THE BUILD'S READS. THE LOOT PASS'S WORLD DROPS (loot/b-world-drops, the seat's brief of 2026-12-15) — APPENDED
+
+**How it was read.** As Q1 to Q8 above: the pinned server jar `run/versions/26.3/paper-26.3.jar` (26.3 build 273), by
+`javap -c -p` for code and by `jar xf` for data files. Structure templates (`data/minecraft/structure/**.nbt`, gzipped
+NBT) were parsed by a scratch reader written for this read (not committed). Its positive controls: it scanned 207
+templates, the same number extracted, and it found exactly the three shipwreck data markers that
+`ShipwreckPieces.MARKERS_TO_LOOT` names. The E1 template scan and the E2 code read were done by two helper agents
+and spot-checked here. `DesertPyramidPiece`'s one `createChest`, inside a loop over `Direction$Plane.HORIZONTAL`, was
+re-read. So was `ArrivalClaims`' "Only WEAPONS claim by `craft_result`". So was `DefenseModifierItems`' lookup through
+`ArmorDefenseSource.authored`. Every probability below was EXECUTED, by `perl`, as `1 - (1 - p)^n`. Each statement is
+marked **READ**, **INFERRED** (and from what) or **UNVERIFIED**.
+
+### IN PLAIN WORDS (for Ben)
+
+**E1. How many chests one structure holds, and your chance of finding at least one of each item there.** Each chest
+rolls every rule on its own. So a structure with more chests gives more chances. `n` is the number of chests of the
+tables that rule names.
+
+| structure | chests (basis) | at least one, per structure |
+|---|---|---|
+| Dungeon (monster room) | 0, 1 or 2 (READ) | Bone Club: 0% / 20% / 36% |
+| Shipwreck | 1, 2 or 3, by which wreck shape was picked (READ) | Broken Bottle: 35% / 57.7% / 72.5%. Mana Necklace: 10% / 19% / 27.1% |
+| Buried treasure | 1 (READ) | Broken Bottle 45%. Mana Necklace 20% |
+| Desert temple | 4 (READ) | Soul Knife 59.0%. Mana Necklace 59.0% |
+| Stronghold library | 1 in a short library, 2 in a tall one (READ); a stronghold has 0 to 2 libraries (READ) | Healing Tome: 20% / 36% per library, up to 59.0% for a stronghold with two tall ones. Blink Tome: 10% / 19% per library, up to 34.4% |
+| Bastion | each chest piece holds 1 to 3 (READ); how many pieces one bastion gets is UNVERIFIED | per chest: Blast Fungus 20%, Piglin Belt 10% |
+| End city | a tower top or the ship holds 2, one house holds 1; most pieces hold none (READ); the total per city is UNVERIFIED | per two-chest piece: Blink Tome 36% |
+
+**E2. Vanilla armour a player is given.** A plain vanilla piece (leather, chainmail, iron, gold, diamond, copper) from a
+villager, a chest or a mob's drop **stays vanilla**: it is never turned into ours. **Netherite is the exception:** it
+does turn into ours on arrival. A vanilla piece **still protects for our number** for its material, read as if it were
+ours at gear score 100. An iron chestplate gives our 16, not vanilla's 6. **A full set still gives its set bonus.** It
+also **wears and breaks by our rules**. A vanilla enchantment on it (a librarian's Protection, say) **counts for
+nothing**. **Its tooltip is vanilla's**: vanilla's name and vanilla's "+N Armor" line, so it shows less than it
+gives. It has no lore of ours, no enchant slots and no gear score.
+
+**Chainmail in particular:** a chainmail piece from an armourer stays vanilla. It protects for our 5 / 8 / 7 / 4
+(helmet, chestplate, leggings, boots; vanilla's 2 / 5 / 4 / 1). Four pieces give the chainmail set's 50% faster reload.
+Its tooltip says vanilla's "+5 Armor" on the chestplate where we count 8. Nothing in this pass touches it.
+
+**W4. A full chest.** Our item cannot be the one lost in any of these twelve tables. A structure chest rolls while it
+is still empty, and these tables roll at most 18 stacks (buried treasure). Two of ours make 20, against 27 slots.
+If a container ever did run out of room, ours would be no more likely to be the lost one than any vanilla stack, since
+everything is shuffled together first.
+
+### E1. THE DETAIL
+
+- **Dungeon** (READ, `MonsterRoomFeature.place`): an outer loop of 2 around an inner loop of 3 tries. A try places a
+  chest with `chests/simple_dungeon` only on an empty spot with exactly one solid horizontal neighbour, then leaves the
+  inner loop. So it holds 0 to 2.
+- **Shipwreck** (READ, NBT scan of the 20 `shipwreck/*.nbt`, and `ShipwreckPieces`' static map: `map_chest` ->
+  `shipwreck_map`, `supply_chest` -> `shipwreck_supply`, `treasure_chest` -> `shipwreck_treasure`):
+  - Full and `with_mast` wrecks: one of each, 3.
+  - Every `backhalf`: map and treasure, 2.
+  - `upsidedown_fronthalf`: map and supply, 2.
+  - `sideways_fronthalf` and `rightsideup_fronthalf`: supply only, 1.
+  - Each `_degraded` copy matches its original.
+  - One template is picked per wreck (READ, `Util.getRandom` over the ocean list of 20 or the beached list of 11). The
+    spread across wrecks is INFERRED from a uniform pick, not measured.
+- **Buried treasure** (READ, `BuriedTreasurePieces$BuriedTreasurePiece.postProcess`): one `createChest` with
+  `chests/buried_treasure`.
+- **Desert pyramid** (READ, `DesertPyramidPiece.postProcess`, re-read here): the class's only `createChest` call, in a
+  loop over the 4 horizontal directions, guarded per direction. So it holds 4.
+- **Stronghold library** (READ, `StrongholdPieces$Library.postProcess`): one chest, and a second when `isTall`. The
+  piece is registered with weight 10 and at most 2 per stronghold (READ, `StrongholdPieces.<clinit>`). Nothing
+  guarantees a library (INFERRED), so a stronghold holds 0 to 4 library chests. How often a library is tall is
+  UNVERIFIED.
+- **Bastion** (READ, NBT scan, literal `LootTable` tags; no data markers):
+  - `bastion_treasure`: `treasure/bases/centers/center_0`, `_2` and `_3` hold 1 each; `center_1` holds 2.
+  - `bastion_bridge`: `bridge/starting_pieces/entrance` holds 1.
+  - `bastion_hoglin_stable`: `large_stables/inner_3` and `small_stables/inner_2` hold 1 each.
+  - `bastion_other`: about twenty pieces hold 1 to 3 each.
+  - The four bastion types are weighted 1:1:1:1 (READ, `starts.json`).
+  - **How many chests one bastion holds is UNVERIFIED**: jigsaw assembly decides it, and it was not simulated.
+- **End city** (READ, NBT scan and `EndCityPieces$EndCityPiece.handleDataMarker`: a marker starting `Chest` places
+  `end_city_treasure` below it):
+  - `fat_tower_top` holds 2, `ship` holds 2, `third_floor_2` holds 1. No other template has one.
+  - At most one ship per city (READ, `EndCityPieces$3`).
+  - The fixed start pieces hold none, so a city can hold 0 (INFERRED).
+  - **The maximum and the typical total are UNVERIFIED** (random recursion, capped at depth 8).
+
+### E2. THE DETAIL
+
+- **One door for all three routes** (READ, `RpgListeners.onInventorySlotChange` and its javadoc; `convertArrivalsOnJoin`
+  as the backstop): a trade result, a take from a container and a picked-up drop all arrive as a slot change. Each asks
+  `ArrivalClaims.decide`, and mints only on `MINT`.
+- **Armour does not claim on arrival** (READ, `ArrivalClaims`, re-read here: *"Only WEAPONS claim by `craft_result` on
+  arrival"*). RULING P adds the smithing results, and the four netherite armour pieces are among them (READ,
+  `content/smithing.yml`). The boot line `Convert-on-arrival: 17 materials` of 2026-12-12 lists the four netherite
+  pieces and no other armour (READ, an older `run/logs/latest.log` that predates the spears). That this still holds at
+  `386723aa` is INFERRED from `build`'s rule, not re-read in a log.
+- **What it protects for** (READ, `DefenseModifierItems.scan`, re-read here, through `ArmorDefenseSource.authored`,
+  "the tag first, then the material"): an untagged piece reads its material's authored `defense:`. `GearScore` scales
+  that by an absent stamp, `100`, a factor of exactly 1 (READ, `C/weapon/GearScore`). Iron chest is 16 (READ,
+  `content/armor/iron.yml`). A material no file covers keeps vanilla's points (READ, the A1 comment in `scan`).
+- **Set bonus** (READ, `ArmorSetItems.active` javadoc: "a minted piece and an untagged one of the same material count
+  identically").
+- **Wear** (READ, `ArmorDurability` javadoc: an untagged piece of a content material wears). A broken piece contributes no
+  Defense (READ, `scan`).
+- **Vanilla enchantments** (READ, `EnchantItems.read` decodes our tag only): a vanilla Protection adds nothing (INFERRED).
+- **The armour bar** shows our reduction (READ, `ArmorBarOverride.apply`).
+- **Tooltip** (READ, `ArmorItems`: our lore, name and `HIDE_ATTRIBUTES` are written only at the mint; the only item
+  packet rewrite, `AmmoTooltipListener`, rewrites ammo materials only): vanilla's own tooltip (INFERRED from both).
+- **Chainmail** (READ, `content/armor/chainmail.yml`: `defense` 5, 8, 7, 4, each `# BEN 2026-11-25 (was vanilla's ...)`;
+  every piece carries `craft_result`, which for armour mints on craft only). It is not in the arrival list, and has no
+  smithing row (READ). So a chainmail piece from any source stays vanilla, protects for 5 / 8 / 7 / 4, and four give its
+  set bonus (INFERRED from the reads above).
+- **A wording point for #556's Q7:** "chainmail of ours cannot be got" is true of the minted item. In play, a vanilla
+  piece already counts as ours for Defense, the set bonus and wear. What it lacks is our tooltip, enchant slots and
+  score. The same holds for every non-netherite material.
+
+### W4. THE FULL CHEST — READ
+
+- READ (`LootTable.fill`, `javap`): the order is `getRandomItems`, then **`LootGenerateEvent`**, then
+  `getAvailableSlots` (the container's EMPTY slots, shuffled), then `shuffleAndSplitItems`. That splits only stacks of
+  more than one, up to the free slot count, and ends with `Util.shuffle` over the whole list. Then each stack goes into
+  a slot. When the slots run out it logs a warning and returns, and the rest are not placed.
+- So ours, added at the event, are shuffled with vanilla's stacks. **A stack of ours can be lost only when the stacks
+  outnumber the free slots, and then any stack is equally likely to be the lost one** (INFERRED from the shuffle). Our
+  items are never split (each is one item).
+- READ (`jar xf` of the twelve tables, the sum of each pool's maximum `rolls`, no table has `bonus_rolls`; control:
+  `simple_dungeon` 3 + 4 + 3 = 10): at most `bastion_bridge` 9, `bastion_hoglin_stable` 7, `bastion_other` 9,
+  `bastion_treasure` 9, `buried_treasure` 18, `desert_pyramid` 9, `end_city_treasure` 7, `shipwreck_map` 6,
+  `shipwreck_supply` 12, `shipwreck_treasure` 13, `simple_dungeon` 10, `stronghold_library` 11.
+- A structure container is empty when it rolls (INFERRED: `unpackLootTable` runs first in every accessor, #556's Q2). So
+  with at most 18 + 2 = 20 stacks against a chest's 27 slots, **nothing of ours is lost in these twelve**. A plugin's
+  `fillInventory` into a part-full container is the one way it could happen (INFERRED). Vanilla's placing is not
+  changed.
+
+### THE BUILD'S OWN READS — READ
+
+- **`setHealth(0)` raises the death inside the call** (READ, `CraftLivingEntity.setHealth`: at 0 it calls
+  `LivingEntity.die(damageSources().generic())`). That is why our credit can be held for the call (`DeathCredit`) and
+  read by the death handler.
+- **An unknown loot table key gives null** (READ, `CraftServer.getLootTable`: `...map(...).orElse(null)`). The loader
+  asks it for `minecraft:chests/<key>`.
+- **`on:` IS NOT A KEY YAML LETS YOU WRITE.** Measured on this branch's first test run: Bukkit's `YamlConfiguration`
+  (SnakeYAML, YAML 1.1) read the rule key `on` as the boolean `true`. All fifteen rules were refused with "unknown key
+  'true'", and the unknown-key refusal is what caught it. The key is `applies_to:`. `WorldDropLoaderTest
+  .aRuleWrittenWithOnIsRefusedBecauseYamlReadsItAsTrue` keeps the reading.

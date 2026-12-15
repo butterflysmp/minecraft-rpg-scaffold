@@ -1,0 +1,198 @@
+package io.github.butterflysmp.rpg.paper.loot;
+
+import io.github.butterflysmp.rpg.core.loot.WorldDropEvent;
+import io.github.butterflysmp.rpg.core.loot.WorldDropKind;
+import io.github.butterflysmp.rpg.core.loot.WorldDropRule;
+import io.github.butterflysmp.rpg.core.loot.WorldDrops;
+import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
+import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
+import io.github.butterflysmp.rpg.paper.health.DeathCredit;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.PiglinBarterEvent;
+import org.bukkit.event.world.LootGenerateEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.DoubleSupplier;
+import java.util.function.Function;
+import java.util.logging.Logger;
+
+/**
+ * THE WORLD DROPS, WIRED (the seat's loot brief, W2 to W10, 2026-12-15). Three hooks, each building a plain
+ * {@link WorldDropEvent}, asking core's {@link WorldDrops#decide}, minting what landed through {@link WorldDropMint} for
+ * the player found, and ADDING it to the event's own list. Vanilla's drops, chest contents and barter outcome are never
+ * removed or changed (W7). {@code RpgListeners} calls the three hooks; nothing here registers a listener.
+ *
+ * <p>THE PLAYER: a death, the player OUR kill credit names ({@link DeathCredit}); a chest, the player the event names,
+ * else the nearest player within {@link #NEAREST_RADIUS} blocks of the container; a barter, the nearest player within
+ * {@link #NEAREST_RADIUS} of the piglin (the event names none). None found: nothing of ours is added.
+ *
+ * <p>THREADING: every hook runs on the thread that raised its event, the one that owns the mob, the container or the
+ * piglin. No packet thread reaches here. The rules are an immutable list published through ONE volatile reference.
+ */
+public final class WorldDropService {
+
+    /** W4, W5: "the NEAREST player within 16 blocks", a sphere measured from the container or the piglin. */
+    public static final double NEAREST_RADIUS = 16.0;
+
+    /** What W9's line says about how the player was found. */
+    public enum Found {
+        NAMED("named"), NEAREST("nearest"), COMMAND("command");
+
+        private final String word;
+
+        Found(String word) {
+            this.word = word;
+        }
+
+        public String word() {
+            return word;
+        }
+    }
+
+    private volatile List<WorldDropRule> rules = List.of();
+    private final Function<String, Optional<? extends GearDefinition>> definitions;
+    private final AdapterContext adapters;
+    private final DeathCredit<Player> credit;
+    private final Logger log;
+
+    /**
+     * @param definitions an item id's gear definition, in {@code /rpg give}'s order (weapons, shields, armour, tools,
+     *                    accessories)
+     */
+    public WorldDropService(Function<String, Optional<? extends GearDefinition>> definitions, AdapterContext adapters,
+                            DeathCredit<Player> credit, Logger log) {
+        this.definitions = definitions;
+        this.adapters = adapters;
+        this.credit = credit;
+        this.log = log;
+    }
+
+    /** Publishes the loaded rules: a new immutable list, never a mutation of the old one. */
+    public void publish(List<WorldDropRule> loaded) {
+        this.rules = List.copyOf(loaded);
+    }
+
+    public List<WorldDropRule> rules() {
+        return rules;
+    }
+
+    // --- the three hooks ------------------------------------------------------------------------------------------
+
+    /** W3: a death. Exactly the vanilla type, no mob_id of ours, and only with OUR credit naming a player. */
+    public void onDeath(EntityDeathEvent event) {
+        LivingEntity mob = event.getEntity();
+        if (mob instanceof Player) return;
+        NamespacedKey type = mob.getType().getKey();
+        if (!NamespacedKey.MINECRAFT.equals(type.getNamespace())) return;
+        boolean ours = mob.getPersistentDataContainer().has(adapters.keys().mobId, PersistentDataType.STRING);
+        Optional<Player> killer = credit.killerOf(mob.getUniqueId()).filter(Player::isOnline);
+        WorldDropEvent e = new WorldDropEvent(WorldDropKind.MOB_DEATH, type.getKey(), ours, killer.isPresent());
+        event.getDrops().addAll(land(e, killer.orElse(null), Found.NAMED, ThreadLocalRandom.current()::nextDouble));
+    }
+
+    /** W4: a container's roll. The player it names, else the nearest within 16 of the container. */
+    public void onChestLoot(LootGenerateEvent event) {
+        Optional<String> key = chestKey(event.getLootTable().getKey());
+        if (key.isEmpty()) return;
+        Player player = null;
+        Found found = Found.NAMED;
+        if (event.getEntity() instanceof Player named && named.isOnline()) {
+            player = named;
+        } else {
+            Location at = event.getLootContext().getLocation();
+            player = nearest(at, at.getWorld() == null ? List.of() : at.getWorld().getPlayers()).orElse(null);
+            found = Found.NEAREST;
+        }
+        WorldDropEvent e = new WorldDropEvent(WorldDropKind.CHEST, key.get(), false, player != null);
+        event.getLoot().addAll(land(e, player, found, ThreadLocalRandom.current()::nextDouble));
+    }
+
+    /** W5: a completed barter. The nearest player within 16 of the piglin. */
+    public void onBarter(PiglinBarterEvent event) {
+        Location at = event.getEntity().getLocation();
+        Player player = nearest(at, at.getWorld().getPlayers()).orElse(null);
+        WorldDropEvent e = new WorldDropEvent(WorldDropKind.BARTER, "", false, player != null);
+        event.getOutcome().addAll(land(e, player, Found.NEAREST, ThreadLocalRandom.current()::nextDouble));
+    }
+
+    // --- the landing, shared by the hooks and /rpg loot land ------------------------------------------------------
+
+    /** Decides, mints each landed rule for {@code player}, and logs one W9 line per item. A miss logs nothing. */
+    public List<ItemStack> land(WorldDropEvent event, Player player, Found found, DoubleSupplier random) {
+        List<WorldDropRule> landed = WorldDrops.decide(rules, event, random);
+        if (landed.isEmpty()) return List.of();
+        List<ItemStack> out = new ArrayList<>();
+        for (WorldDropRule rule : landed) {
+            Optional<? extends GearDefinition> def = definitions.apply(rule.item());
+            if (def.isEmpty()) {
+                log.warning("WORLDDROP item=" + rule.item() + " is no longer loaded; nothing given");
+                continue;
+            }
+            out.add(WorldDropMint.mintFor(def.get(), player, adapters));
+            log.info(traceLine(event.kind(), event.key(), rule.item(), player.getName(), found, rule.chance()));
+        }
+        return out;
+    }
+
+    /**
+     * W10: {@code /rpg loot land <kind> <key>}, as if every rule of that source had landed, for the caller: the REAL
+     * decision (fed {@link WorldDrops#EVERY_RULE_LANDS}) and the REAL mint, then into his inventory, any overflow at
+     * his feet. Returns the reply.
+     */
+    public String landForCommand(Player caller, String kindName, String key) {
+        WorldDropKind kind = WorldDropKind.fromName(kindName);
+        if (kind == null) return "No source kind '" + kindName + "'. Kinds: mob_death, chest, barter";
+        WorldDropEvent e = new WorldDropEvent(kind, kind == WorldDropKind.BARTER ? "" : key, false, true);
+        List<ItemStack> items = land(e, caller, Found.COMMAND, WorldDrops.EVERY_RULE_LANDS);
+        if (items.isEmpty()) return "No rule for " + kind.key() + (kind == WorldDropKind.BARTER ? "" : " " + key) + ".";
+        int dropped = 0;
+        for (ItemStack left : caller.getInventory().addItem(items.toArray(new ItemStack[0])).values()) {
+            caller.getWorld().dropItem(caller.getLocation(), left);
+            dropped++;
+        }
+        return "Landed " + items.size() + " at " + kind.key() + (kind == WorldDropKind.BARTER ? "" : " " + key)
+                + (dropped > 0 ? " (" + dropped + " at your feet: inventory full)" : "") + ".";
+    }
+
+    // --- pure parts ---------------------------------------------------------------------------------------------
+
+    /** A chest table's key, the part after {@code minecraft:chests/}; empty for any other table. */
+    static Optional<String> chestKey(NamespacedKey table) {
+        if (table == null || !NamespacedKey.MINECRAFT.equals(table.getNamespace())) return Optional.empty();
+        String path = table.getKey();
+        return path.startsWith("chests/") ? Optional.of(path.substring("chests/".length())) : Optional.empty();
+    }
+
+    /** The nearest online player to {@code at} within {@link #NEAREST_RADIUS}, measured here, not by the server. */
+    static Optional<Player> nearest(Location at, Collection<? extends Player> candidates) {
+        if (at == null) return Optional.empty();
+        Player best = null;
+        double bestSq = NEAREST_RADIUS * NEAREST_RADIUS;
+        for (Player p : candidates) {
+            if (!p.isOnline() || p.getWorld() != at.getWorld()) continue;
+            double sq = p.getLocation().distanceSquared(at);
+            if (sq <= bestSq && (best == null || sq < bestSq)) {
+                best = p;
+                bestSq = sq;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    /** W9's one line per traced drop. */
+    static String traceLine(WorldDropKind kind, String key, String item, String player, Found found, double chance) {
+        return String.format(Locale.ROOT, "WORLDDROP kind=%s key=%s item=%s player=%s found=%s chance=%s", kind.key(),
+                key.isEmpty() ? "-" : key, item, player, found.word(), chance);
+    }
+}

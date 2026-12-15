@@ -33,7 +33,15 @@ import java.util.logging.Logger;
  *       source, the items picked with their counts. One {@code LOOTROLL} log line per call carries the same figures.</li>
  *   <li>{@code /rpg loot odds <source|default>}: the written chance and the true odds per tier.</li>
  * </ul>
- * <b>IT GIVES NOTHING:</b> no item enters any inventory or the world. This class never touches either.
+ * <b>{@code roll} AND {@code odds} GIVE NOTHING:</b> no item enters any inventory or the world. This class never touches
+ * either.
+ * <ul>
+ *   <li>{@code /rpg loot land <kind> [key]} (the seat's loot brief, W10, 2026-12-15): the REAL world-drop landing for one
+ *       source, as if every one of its rules had landed, for the player who types it. This class only parses and
+ *       replies: the landing is the {@link Lander} it is handed ({@code WorldDropService.landForCommand}), the same
+ *       decision and the same mint the hooks use. The barter has no key, so {@code land barter} takes none.</li>
+ * </ul>
+ * The whole node, {@code land} included, is refused off a dev server and without {@link Permissions#DEV}.
  */
 public final class LootDevCommand {
 
@@ -45,10 +53,21 @@ public final class LootDevCommand {
     /** A resolved table: the table, its pools (null for the default), and its name. */
     record Resolved(String name, CascadeTable table, Map<Rarity, List<String>> pools) {}
 
+    /** W10: the real landing for one source, for the caller; returns the reply. */
+    @FunctionalInterface
+    public interface Lander {
+        String land(org.bukkit.entity.Player caller, String kind, String key);
+    }
+
     public static LiteralCommandNode<CommandSourceStack> build(Supplier<Map<String, LootContent>> loot, Logger log,
-                                                             boolean devServer) {
+                                                             boolean devServer, Lander lander) {
         return Commands.literal("loot")
                 .requires(source -> MiningDevCommand.permitted(source.getSender().hasPermission(Permissions.DEV), devServer))
+                .then(Commands.literal("land")
+                        .then(Commands.argument("kind", StringArgumentType.word())
+                                .executes(ctx -> land(ctx, lander, ""))
+                                .then(Commands.argument("key", StringArgumentType.word())
+                                        .executes(ctx -> land(ctx, lander, StringArgumentType.getString(ctx, "key"))))))
                 .then(Commands.literal("roll")
                         .then(Commands.argument("table", StringArgumentType.word())
                                 .executes(ctx -> roll(ctx, loot, log, 1))
@@ -83,6 +102,13 @@ public final class LootDevCommand {
         LootTally t = LootRolls.roll(r.table(), r.pools(), count, rng::nextDouble);
         log.info(logLine(r, t));
         return say(ctx, rollLines(r, t), NamedTextColor.GOLD);
+    }
+
+    private static int land(CommandContext<CommandSourceStack> ctx, Lander lander, String key) {
+        if (!(ctx.getSource().getExecutor() instanceof org.bukkit.entity.Player caller)) {
+            return say(ctx, List.of("Only a player can land loot: it is minted for him."), NamedTextColor.RED);
+        }
+        return say(ctx, List.of(lander.land(caller, StringArgumentType.getString(ctx, "kind"), key)), NamedTextColor.GOLD);
     }
 
     private static int odds(CommandContext<CommandSourceStack> ctx, Supplier<Map<String, LootContent>> loot) {

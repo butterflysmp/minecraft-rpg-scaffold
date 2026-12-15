@@ -1,0 +1,108 @@
+# THE WORLD DROPS (the seat's loot brief, 2026-12-15, W1 to W7; loot/b-world-drops). Ben's list of 2026-12-15, turned into
+# the seat's fifteen rules. NOTHING HERE USES THE CASCADE (../cascade.yml): each rule is ITS OWN ROLL at exactly its chance,
+# once per event, and two rules of one source are independent, so both can land.
+#
+# A rule:
+#   source:      mob_death | chest | barter
+#   applies_to:  a mob_death: the vanilla mob type(s), EXACTLY that type and only a mob carrying no mob_id of ours, and
+#                only when our kill credit names a player. A chest: the loot table key(s), the part after
+#                minecraft:chests/. A barter: no 'applies_to:' (the barter has no key).
+#                (Not "on:": YAML reads a bare on as the word true, and the loader would refuse the key.)
+#   item:        an item id of ours. It is minted and rolled for the player as /rpg give mints and rolls it.
+#   chance:      above 0 and at most 1.
+#   ruled:       who ruled it, dated, with their words.
+# The loader REFUSES THIS WHOLE FILE, by name, for: an item id that does not ship; a dev item; a chance not above 0 or
+# above 1; a mob type or a table key the server does not know; a source kind it does not know; a key it does not read.
+#
+# Every item NOT named here has NO source (Ben: "No sources for now", "Unobtainable for now", "No source yet").
+# Chainmail is not touched (Ben: "Chainmail - Naturally obtainable via villagers already. Leave alone").
+# stronghold_corridor and stronghold_crossing are NOT Ben's "Stronghold Library" (the seat's reading).
+rules:
+  - source: mob_death
+    applies_to: [skeleton]
+    item: bone_club
+    chance: 0.025
+    ruled: 'BEN 2026-12-15: "Bone Club - 1 in 40 chance to drop from skeletons."'
+
+  - source: chest
+    applies_to: [simple_dungeon]
+    item: bone_club
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "Also can be found in dungeon chests at 20%"'
+
+  - source: chest
+    applies_to: [shipwreck_map, shipwreck_supply, shipwreck_treasure]
+    item: broken_bottle
+    chance: 0.35
+    ruled: 'BEN 2026-12-15: "Broken Bottle - 35% chance from Shipwreck chests"'
+
+  - source: chest
+    applies_to: [buried_treasure]
+    item: broken_bottle
+    chance: 0.45
+    ruled: 'BEN 2026-12-15: "and 45% chance from a buried treasure chest"'
+
+  - source: barter
+    item: blast_fungus
+    chance: 0.05
+    ruled: 'SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN (he gave no number). BEN 2026-12-15: "Blast Fungus - Piglin Barter"'
+
+  - source: chest
+    applies_to: [bastion_bridge, bastion_hoglin_stable, bastion_other, bastion_treasure]
+    item: blast_fungus
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "Blast Fungus - Piglin Barter, 20% from Bastion Chests,"'
+
+  - source: chest
+    applies_to: [desert_pyramid]
+    item: soul_knife
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "Soul Knife - 20% chance from Desert temple chests"'
+
+  - source: chest
+    applies_to: [desert_pyramid]
+    item: mana_necklace
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "Mana Necklace - 20% from desert temple chests."'
+
+  - source: chest
+    applies_to: [buried_treasure]
+    item: mana_necklace
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "20% from Buried Treasure chests,"'
+
+  - source: chest
+    applies_to: [shipwreck_map, shipwreck_supply, shipwreck_treasure]
+    item: mana_necklace
+    chance: 0.10
+    ruled: 'BEN 2026-12-15: "10% from Shipwreck chests."'
+
+  - source: mob_death
+    applies_to: [piglin_brute]
+    item: clump_of_gold
+    chance: 0.15
+    ruled: 'BEN 2026-12-15: "Piglin Belt - 15% chance from Piglin Brutes." (clump_of_gold is the Piglin Belt''s id)'
+
+  - source: chest
+    applies_to: [bastion_bridge, bastion_hoglin_stable, bastion_other, bastion_treasure]
+    item: clump_of_gold
+    chance: 0.10
+    ruled: 'BEN 2026-12-15: "10% chance from Bastion Chests"'
+
+  - source: chest
+    applies_to: [stronghold_library]
+    item: healing_tome
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "Healing Tome - 20% chance from Stronghold Library chests."'
+
+  - source: chest
+    applies_to: [end_city_treasure]
+    item: blink_tome
+    chance: 0.20
+    ruled: 'BEN 2026-12-15: "Blink Tome - 20% chance from End City chests,"'
+
+  - source: chest
+    applies_to: [stronghold_library]
+    item: blink_tome
+    chance: 0.10
+    ruled: 'BEN 2026-12-15: "10% chance from Stronghold Library chests."'
