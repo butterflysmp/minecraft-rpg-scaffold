@@ -76,7 +76,7 @@ class SoulBondWiringTest {
                 "if (!io.github.butterflysmp.rpg.core.summon.SoulBond.takenBySummon(seatedOnOwn, bond, source, amount)) return false;",
                 "UUID credit = source == io.github.butterflysmp.rpg.core.summon.SoulBond.Source.WORLD_OR_SELF ? bodyId : sourceId;",
                 "new Handle(body, ctx).applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB, amount, credit, crit,"
-                        + " defense, element, accrual, false);",
+                        + " defense, element, accrual, HitOrigin.SORTED, false);",   // 2026-12-15 (A3): the redirect's hit on the body is SORTED
                 "SummonTrace.rideBond(him, bodyId, amount, took == null ? 0.0 : took.dealt(), source, Bukkit.getCurrentTick())",
                 "return true;"};
         int at = 0;
@@ -104,7 +104,7 @@ class SoulBondWiringTest {
         assertEquals(5, calls, "applyDamage, applyDamageAs, applyDamageIf, the redirect, the void tick");
         assertEquals(1, voidCalls);
         assertTrue(body(combatant, "void applyVoidTick(double amount, CritState crit, DefenseRule defense)")
-                .contains("HitAccrual.weapon(), true)"), "the void entry passes true");
+                .contains("HitAccrual.weapon(), HitOrigin.SORTED, true)"), "the void entry passes true");   // 2026-12-15 (A3): after its SORTED origin
         String listeners = flat(Path.of("listener", "RpgListeners.java"));
         String tick = body(listeners, "private void onPlayerVoidTick(EntityDamageEvent event, Player player)");
         assertEquals(1, count(tick, "BukkitCombatant.applyVoidTick(player, adapters, hit.amount(),"));

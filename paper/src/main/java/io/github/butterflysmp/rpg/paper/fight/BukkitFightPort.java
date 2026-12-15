@@ -105,10 +105,13 @@ final class BukkitFightPort implements RingFixture.Port {
         if (p == null) return;
         // F9b fix B: the strike lands only if, WHEN IT IS APPLIED (a tick later, on his own thread), he still takes part
         // in THIS fight, in its world. A strike priced as he leaves does not follow him home.
+        // THE STORM IS DECLARED ENVIRONMENTAL (the Melee ultimate's groundwork, A3, 2026-12-15; BEN: "The 80% damage reduction
+        // should not work on the storm."): the reduction reads this origin, never who the strike's dealer happens to be.
         BukkitCombatant.of(p, adapters).handle().applyDamageIf(() -> site.takesPart(p),
                 () -> log.info(String.format(java.util.Locale.ROOT, "FIGHTDAMAGE refused player=%s source=strike"
                         + " amount=%.3f why=not-in-this-fight", p.getName(), amount)),
-                amount, player, CritState.NORMAL, DefenseRule.APPLIES);
+                amount, player, CritState.NORMAL, DefenseRule.APPLIES,
+                io.github.butterflysmp.rpg.core.combat.HitOrigin.DECLARED_ENVIRONMENT);
     }
 
     @Override

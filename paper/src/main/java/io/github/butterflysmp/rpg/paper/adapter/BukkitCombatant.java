@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.adapter;
 
 import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.combat.HitAccrual;
+import io.github.butterflysmp.rpg.core.combat.HitOrigin;
 import io.github.butterflysmp.rpg.core.combat.stat.DamageOutcome;
 import io.github.butterflysmp.rpg.core.combat.Combatant;
 import io.github.butterflysmp.rpg.core.combat.CombatantHandle;
@@ -234,28 +235,32 @@ public final class BukkitCombatant {
         @Override public void applyDamage(double amount, UUID sourceId, CritState crit,
                                           DefenseRule defense, String element,
                                           HitAccrual accrual) {
-            ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, sourceId, crit, defense, element, accrual, false));
+            ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, sourceId, crit, defense, element, accrual, HitOrigin.SORTED, false));
         }
 
         /** Q1: the attacker's side given explicitly (a summon's hit: SUMMON), the credit to {@code creditId} (its owner). */
         @Override public void applyDamageAs(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker, double amount,
                                             UUID creditId, CritState crit, DefenseRule defense, String element,
                                             HitAccrual accrual) {
-            ctx.scheduler().onEntity(entity, () -> applyNow(attacker, amount, creditId, crit, defense, element, accrual, false));
+            ctx.scheduler().onEntity(entity, () -> applyNow(attacker, amount, creditId, crit, defense, element, accrual, HitOrigin.SORTED, false));
         }
 
         /**
          * F9b, fix B: the condition is asked HERE, inside the deferral, on the entity's own thread, and the damage is
          * applied in the same task: no tick lies between the question and the damage.
+         *
+         * <p>The groundwork brief's A3 (2026-12-15): the ONE override, the origin-carrying form. The six-argument form is
+         * core's default and passes {@code HitOrigin.SORTED} here; the Storm passes {@code DECLARED_ENVIRONMENT}.
          */
         @Override public void applyDamageIf(java.util.function.BooleanSupplier applies, Runnable refused,
-                                            double amount, UUID sourceId, CritState crit, DefenseRule defense) {
+                                            double amount, UUID sourceId, CritState crit, DefenseRule defense,
+                                            HitOrigin origin) {
             ctx.scheduler().onEntity(entity, () -> {
                 if (!applies.getAsBoolean()) {
                     refused.run();
                     return;
                 }
-                applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), false);
+                applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), origin, false);
             });
         }
 
@@ -280,7 +285,7 @@ public final class BukkitCombatant {
 
         private DamageOutcome applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,
                               CritState crit, DefenseRule defense, String element,
-                              HitAccrual accrual, boolean voidTick) {
+                              HitAccrual accrual, HitOrigin origin, boolean voidTick) {
                 // THE SIDES GUARD (2b), before anything else: a refused summon cell reaches nothing below.
                 if (refusedBySides(sourceId, attackerSide, "damage")) return null;
                 // THE PHALANX'S SHOT (dragon-mobs step R7a, the seat's ruling 2): ANY damage that reaches a shot
@@ -304,6 +309,28 @@ public final class BukkitCombatant {
                 if (ctx.gate().refuses(entity.getUniqueId(), amount,
                         element == null ? "hit" : "hit/" + element)) {
                     return null;
+                }
+                // THE MELEE ULTIMATE'S REDUCTION (the seat's groundwork brief, 2026-12-15, A2 to A5, A8): while HE carries a
+                // live reduction, a hit sorted MOB or OTHER_PLAYER by Soul Bond's own sort (A1: one sort) lands on him cut,
+                // HERE: after the sides guard; after the listener's shield exchange, which runs before this seam (order 1, so
+                // Thorns still reflects the hit as thrown); and BEFORE Soul Bond's redirect, so a bonded wolf he rides takes
+                // the cut hit. A hit declared environmental (the Storm) is never cut, whoever its dealer (A3). One REDUCTION
+                // line per cut hit while the trace is on (A8).
+                if (entity instanceof Player victim) {
+                    java.util.OptionalDouble live = ctx.reductions().live(victim.getUniqueId());
+                    if (live.isPresent()) {
+                        io.github.butterflysmp.rpg.core.summon.SoulBond.Source sort = io.github.butterflysmp.rpg.core.summon.SoulBond.classify(
+                                voidTick, CombatSides.attackerOf(attackerSide, () -> CombatSides.ofSource(sourceId, ctx.keys())),
+                                victim.getUniqueId().equals(sourceId), sourceId == null);
+                        if (io.github.butterflysmp.rpg.core.combat.DamageReduction.cuts(sort, origin)) {
+                            double in = amount;
+                            amount = io.github.butterflysmp.rpg.core.combat.DamageReduction.cut(live.getAsDouble(), sort, origin, in);
+                            if (ctx.mobTrace().getAsBoolean()) {
+                                ctx.log().info(io.github.butterflysmp.rpg.core.combat.DamageReduction.traceLine(
+                                        victim.getName(), sort, in, amount));
+                            }
+                        }
+                    }
                 }
                 // SOUL BOND, S4 to S6 (the seat's brief of 2026-12-08): a hit on HIM while he sits on his own bonded summon,
                 // from a mob or from no attacker but himself or the world, is applied to the SUMMON instead, AFTER the sides
@@ -529,7 +556,7 @@ public final class BukkitCombatant {
             if (!Bukkit.isOwnedByCurrentRegion(body)) return false;
             UUID credit = source == io.github.butterflysmp.rpg.core.summon.SoulBond.Source.WORLD_OR_SELF ? bodyId : sourceId;
             DamageOutcome took = new Handle(body, ctx).applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB,
-                    amount, credit, crit, defense, element, accrual, false);
+                    amount, credit, crit, defense, element, accrual, HitOrigin.SORTED, false);
             ctx.log().info(io.github.butterflysmp.rpg.core.summon.SummonTrace.rideBond(him, bodyId, amount,
                     took == null ? 0.0 : took.dealt(), source, Bukkit.getCurrentTick()));
             return true;
@@ -541,7 +568,7 @@ public final class BukkitCombatant {
          */
         void applyVoidTick(double amount, CritState crit, DefenseRule defense) {
             ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, entity.getUniqueId(), crit, defense, null,
-                    HitAccrual.weapon(), true));
+                    HitAccrual.weapon(), HitOrigin.SORTED, true));
         }
 
         /**

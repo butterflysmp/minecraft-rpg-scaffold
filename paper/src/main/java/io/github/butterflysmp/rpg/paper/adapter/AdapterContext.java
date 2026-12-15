@@ -98,7 +98,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers quivers,
                              io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late biteSweep,
                              io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late rideable,
-                             io.github.butterflysmp.rpg.paper.hud.ActionBarNotices notices) {
+                             io.github.butterflysmp.rpg.paper.hud.ActionBarNotices notices,
+                             io.github.butterflysmp.rpg.core.combat.DamageReductions reductions) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -163,7 +164,10 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // by the stats bar. The tick is read at each send; a hold's end is traced while /rpg mobtrace is on.
                 new io.github.butterflysmp.rpg.paper.hud.ActionBarNotices(
                         new io.github.butterflysmp.rpg.core.hud.ActionBarHolds<>(),
-                        () -> org.bukkit.Bukkit.getCurrentTick(), mobTrace));
+                        () -> org.bukkit.Bukkit.getCurrentTick(), mobTrace),
+                // WHO CARRIES A LIVE REDUCTION (the Melee ultimate's groundwork, A7, 2026-12-15): one per server, in memory; bound
+                // from melee.yml at enable, opened by nothing yet.
+                new io.github.butterflysmp.rpg.core.combat.DamageReductions());
     }
 
     /**

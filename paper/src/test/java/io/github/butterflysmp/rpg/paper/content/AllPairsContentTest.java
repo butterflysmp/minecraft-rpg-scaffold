@@ -66,7 +66,9 @@ class AllPairsContentTest {
     private static final Map<String, String> UNTOUCHED = new LinkedHashMap<>();
     static {
         UNTOUCHED.put("builds/mage_fire.yml", "6c8db945ed542636bfd5e9dd4f975e4c93832e3cafb400873bd19ff4c81aceb6");
-        UNTOUCHED.put("builds/melee.yml", "837fa33cb42da62390f20e50349ae1e2eeda07bf9f5d224bbf0c9e4aab4ab580");
+        // 2026-12-15 (the Melee ultimate's groundwork, A6): melee.yml gained ultimate_damage_reduction, the number's one home, on
+        // the seat's brief; its cell lists are unchanged. Was 837fa33cb42da62390f20e50349ae1e2eeda07bf9f5d224bbf0c9e4aab4ab580.
+        UNTOUCHED.put("builds/melee.yml", "532ab7b2a16b4532eb066f7f42bacc5f024684f53d9445ce4c08de43a6864ced");
         UNTOUCHED.put("builds/melee_fire.yml", "39fc3abcbeb293442cd9763057a3714a36858efe27364018040d2ce0c6dfb711");
         UNTOUCHED.put("builds/melee_undead.yml", "afd140ef82f35d9a7b0abea720bf4d3ba95155e91e1d2d951540bb703541aaae");
         UNTOUCHED.put("builds/ranger.yml", "0a5836fc680cb456a55e7bbac77c1994995334d42a3ace5012f986e24dbd1dbb");

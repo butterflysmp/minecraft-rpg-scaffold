@@ -758,3 +758,33 @@ applies to those rows. That is reason 6 for the PRs whose rows do it.
 | the transient modifiers do not survive a death (Q3, Q10) | `PROBE_ATTRIBUTE gravity` and `jump_strength` after a death mid-float read 0.08 and 0.42 | the first boot of PR 4 |
 | any shipped ability can strike a player (Q7) | a read of the PvP targeting over shipped content, or a two-player row | PR 1, by reading before building |
 | the crash's ping-late droop (Q9) | the `landed` point against the burst point, over ten crashes | the first boot of PR 5 |
+
+---
+
+## APPENDED 2026-12-15, ON `melee/e-ultimate-groundwork` (the groundwork brief's A9): CAN A SHIPPED ABILITY STRIKE A PLAYER TODAY?
+
+**Appended only. Nothing above is changed.** This closes the UNVERIFIED row "any shipped ability can strike a player
+(Q7)", by reading before building, as the row asked. The reduction is built the same way whatever the answer.
+
+**READ: yes.** Another player's hit sorts `OTHER_PLAYER` and the reduction cuts it, so the answer matters to the cut.
+
+- **The rule.** `MobHostility.harms`, in the PLAYER → PLAYER cell, refuses an ALLIED victim on every path: the same
+  player, or the same party. For a victim who is not allied it returns `path.landsOnAPlayer()`. Every ability selection
+  asks it with `ENGINE_ATTACKER = PLAYER`.
+- **The paths.** The `PvpPath` table has `landsToday` **true** for `SWING`, `RAY`, `PROJECTILE`, `CONE`, `BURST`, `AREA`,
+  `IMPLOSION` and `STATUS_TICK`, and **false** for the rest: `DASH_LINE`, `TRAVEL_END_BURST`, `SHOCKWAVE`, `CRYSTAL_SHOT`,
+  `IGNITE_SPLASH`, `HOMING_PICK`, `FUSED_BURST`, `PULSE`, `CONSUMED_BURST`, `DEVOUR` and `ARMOR_STRIKE`.
+- **The shipped abilities on a landing path.** Each cast type was read from its file, and its asking site from the code:
+  - `solar_lance`, `cast: ray`: `CastExecutor` asks `PvpPath.RAY` of the body the ray ends on. It is offered by
+    `mage_fire` and all seven `ranger_*` cells.
+  - `solar_flare`, `cast: projectile`: `ProjectileFlight` asks `PvpPath.PROJECTILE` of the first body. It is offered by
+    `ranger_fire`.
+  - Every `cast: melee` ability (`active_placeholder_melee`, `placeholder_active_a_*`, `void_slash`): `CastExecutor` asks
+    `PvpPath.SWING` of each candidate. `void_slash` is in no pool; a weapon fires it (`lapis_staff.yml`).
+- **So, to the brief's question:** a player who is not in his party, casting Solar Lance or Solar Flare at him, hits him
+  through `EffectApplier`, and the hit reaches `applyNow` credited to that caster. While a reduction is live, it sorts
+  `OTHER_PLAYER` and is cut.
+- **What this is not.** Not booted, and no two-player row was run. It is the table, the cast types and the asking sites,
+  read at `01d37468`. The two-player observation is still the one that would settle it in play.
+- **Unchanged by this PR.** A player's sword on another player is still not ours (Q7's AGAINST THE DESIGN row), so the
+  cut cannot reach it until PvP is decided.

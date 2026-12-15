@@ -40,10 +40,10 @@ class DragonShotWiringTest {
         // second after its condition); so the strike is asked first on either path.
         int outer = indexOf(code, "@Override public void applyDamage(double amount, UUID sourceId, CritState crit,");
         assertTrue(outer > 0 && code.get(outer + 3).contains(
-                "ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, sourceId, crit, defense, element, accrual, false));"),   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
+                "ctx.scheduler().onEntity(entity, () -> applyNow(null, amount, sourceId, crit, defense, element, accrual, HitOrigin.SORTED, false));"),   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void; 2026-12-15 (A3): SORTED
                 "applyDamage runs applyNow: " + code.get(outer + 3));
         int cond = indexOf(code, "@Override public void applyDamageIf(java.util.function.BooleanSupplier applies, Runnable refused,");
-        assertTrue(cond > 0 && indexAfter(code, cond, "applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), false);")   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
+        assertTrue(cond > 0 && indexAfter(code, cond, "applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), origin, false);")   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void; 2026-12-15 (A3): its declared origin
                 < cond + 10, "and so does applyDamageIf");
         int dmg = indexOf(code, "private DamageOutcome applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,");   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
         int dmgStrike = indexAfter(code, dmg, "if (ctx.shots().strike(entity,");
