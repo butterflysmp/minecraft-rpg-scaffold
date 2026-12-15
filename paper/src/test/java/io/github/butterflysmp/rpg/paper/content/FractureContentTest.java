@@ -109,13 +109,20 @@ class FractureContentTest {
                 "bone_club hit=left_click:weapon_damage(kinetic x1.000) jump=Fracture cost=strength:10.000 cooldown=0"
                         + " on_hit=weapon_damage(kinetic x1.500),knockback(2.300),visual(bone_club_fracture)",
                 "broken_bottle hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                "copper_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "copper_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                "diamond_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "diamond_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                "golden_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "golden_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                "iron_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "iron_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                "netherite_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "netherite_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "soul_knife hit=left_click:weapon_damage(undead x1.000) jump=none",
+                "stone_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "stone_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                "wooden_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "wooden_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none"), melee);
         assertEquals(List.of(), warnings.stream().filter(w -> w.contains("bone_club")).toList());
     }

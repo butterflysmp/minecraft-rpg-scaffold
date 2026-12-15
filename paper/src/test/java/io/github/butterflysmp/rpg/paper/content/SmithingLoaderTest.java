@@ -30,7 +30,8 @@ class SmithingLoaderTest {
     private final List<String> lines = new ArrayList<>();
     private Logger log;
 
-    private static final Set<String> WEAPONS = Set.of("diamond_sword", "netherite_sword", "iron_sword");
+    private static final Set<String> WEAPONS = Set.of("diamond_sword", "netherite_sword", "iron_sword",
+            "diamond_spear", "netherite_spear");   // 2026-12-14: + the spear row's two (smithing.yml's second row)
     private static final Set<String> MATERIALS = Set.of("netherite_upgrade_smithing_template", "netherite_ingot");
 
     @BeforeEach
@@ -67,7 +68,7 @@ class SmithingLoaderTest {
         assertEquals(new SmithingUpgrades.Upgrade("diamond_sword", "netherite_upgrade_smithing_template",
                 "netherite_ingot", "netherite_sword"), u.all().get(0));
         assertEquals(1, lines.size(), "one Loaded line, no Refusing line: " + lines);
-        assertTrue(lines.get(0).startsWith("INFO Loaded smithing: 9 upgrades [diamond_sword + netherite_upgrade_smithing_template"
+        assertTrue(lines.get(0).startsWith("INFO Loaded smithing: 10 upgrades [diamond_sword + netherite_upgrade_smithing_template"
                 + " + netherite_ingot -> netherite_sword, "), lines.get(0));
     }
 

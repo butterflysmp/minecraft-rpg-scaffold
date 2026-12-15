@@ -131,7 +131,7 @@ class PiercingContentTest {
             }
         }
         assertEquals(new TreeSet<>(List.of("crossbow", "gilded_crossbow")), rolls);
-        assertEquals(35 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");
+        assertEquals(42 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // 2026-12-14: + the seven spears (RESTATED: 35 -> 42, ls content/weapons/*.yml | wc -l = 42)
     }
 
     /** P2 and P8: the count the server reads at the shot (PaperCombatWorld.piercesOf) is the level's, on a named weapon only. */

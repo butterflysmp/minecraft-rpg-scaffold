@@ -13,6 +13,13 @@ upgrades:
     addition: netherite_ingot
     result: netherite_sword
 
+# THE SPEAR (the seat's brief of 2026-12-14, A2; SP6 named this row): the sword's upgrade, by the same code. BEN
+# 2026-12-14: "I'd like to mint spears and bring them up to speed."
+  - base: diamond_spear
+    template: netherite_upgrade_smithing_template
+    addition: netherite_ingot
+    result: netherite_spear
+
 # THE TOOLS (the seat's brief of 2026-12-02, T3; Ben: "3. yes"): the same upgrade, by the same code, one row a
 # kind. RULING: one upgrade mechanism for every kind of gear, not a second copy. A row's base and result are both
 # weapons or both tools; a row mixing them is refused at load.

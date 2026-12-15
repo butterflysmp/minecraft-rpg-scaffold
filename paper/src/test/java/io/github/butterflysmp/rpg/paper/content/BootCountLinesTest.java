@@ -72,8 +72,8 @@ class BootCountLinesTest {
     @Test
     void theContentIsFound() {
         Boot boot = boot();
-        assertEquals(35, boot.allGear().stream().filter(g -> g instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition)
-                .count(), "R0c's Loaded line: 35 weapons (2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow, RESTATED, B7: 32 -> 35, ls content/weapons/*.yml | wc -l = 35; 2026-12-07: - dev_long_bow, deleted, ls content/weapons/*.yml | wc -l = 32; 2026-12-06: + dev_long_bow, ls content/weapons/*.yml | wc -l = 33; 2026-12-06: + slingshot, ls content/weapons/*.yml | wc -l = 32; 2026-12-01: + mini_golem_seeds, ls content/weapons/*.yml | wc -l = 31; 2026-12-01: + blaze_lantern, ls content/weapons/*.yml | wc -l = 30; 2026-11-29: + revenant_repeater, ls content/weapons/*.yml | wc -l = 29; 2026-11-28: + soul_knife, ls content/weapons/*.yml | wc -l = 28; 2026-11-25: + bone_whistle, PR 5; + broken_bottle, the bottle PR; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons/*.yml | wc -l = 27, 26 at 305e1361)");
+        assertEquals(42, boot.allGear().stream().filter(g -> g instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition)
+                .count(), "R0c's Loaded line: 42 weapons (2026-12-14: + the seven spears, RESTATED: 35 -> 42, ls content/weapons/*.yml | wc -l = 42; 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow, RESTATED, B7: 32 -> 35, ls content/weapons/*.yml | wc -l = 35; 2026-12-07: - dev_long_bow, deleted, ls content/weapons/*.yml | wc -l = 32; 2026-12-06: + dev_long_bow, ls content/weapons/*.yml | wc -l = 33; 2026-12-06: + slingshot, ls content/weapons/*.yml | wc -l = 32; 2026-12-01: + mini_golem_seeds, ls content/weapons/*.yml | wc -l = 31; 2026-12-01: + blaze_lantern, ls content/weapons/*.yml | wc -l = 30; 2026-11-29: + revenant_repeater, ls content/weapons/*.yml | wc -l = 29; 2026-11-28: + soul_knife, ls content/weapons/*.yml | wc -l = 28; 2026-11-25: + bone_whistle, PR 5; + broken_bottle, the bottle PR; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons/*.yml | wc -l = 27, 26 at 305e1361)");
     }
 
     @Test
@@ -86,7 +86,7 @@ class BootCountLinesTest {
         // so indexed and claiming stay 42.
         // 2026-12-01: + blaze_lantern, 64 gear definitions; it has NO recipe (Ben), so indexed and claiming stay 42.
         // 2026-12-03: + the four wither_rot pieces, which claim no craft (loot only): 93 gear definitions, 62 indexed and claiming.
-        assertEquals("Mint-on-craft: 62 indexed, 62 claiming, of 97 gear definitions",   // 2026-12-12: + the three gilded weapons, no recipe and no claim (RESTATED, B7: 94 -> 97; indexed and claiming stay 62). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (no recipe, no claim); + slingshot (mints by its recipe, claims nothing)
+        assertEquals("Mint-on-craft: 68 indexed, 68 claiming, of 104 gear definitions",   // 2026-12-14: + the seven spears, six claiming their crafted material, netherite none (RESTATED: 62 -> 68 indexed and claiming, 97 -> 104). 2026-12-12: + the three gilded weapons, no recipe and no claim (RESTATED, B7: 94 -> 97; indexed and claiming stay 62). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (no recipe, no claim); + slingshot (mints by its recipe, claims nothing)
                 BootLines.mintOnCraft(boot.crafts(), boot.allGear().size()));
     }
 
@@ -98,7 +98,7 @@ class BootCountLinesTest {
     @Test
     void theCatalogueLineAndTheEnchantCountAreMeasured() {
         List<GearDefinition> gear = CatalogueShippedContent.gear();
-        assertEquals("Catalogue: 101 entries listed of 107 gear definitions",   // 2026-12-12: + the three gilded weapons, not dev items, so listed (RESTATED, B7: 98 of 104 -> 101 of 107). 2026-12-07: - dev_long_bow (a dev item, never listed): 105 -> 104
+        assertEquals("Catalogue: 108 entries listed of 114 gear definitions",   // 2026-12-14: + the seven spears, listed (RESTATED: 101 of 107 -> 108 of 114). 2026-12-12: + the three gilded weapons, not dev items, so listed (RESTATED, B7: 98 of 104 -> 101 of 107). 2026-12-07: - dev_long_bow (a dev item, never listed): 105 -> 104
                 "Catalogue: " + io.github.butterflysmp.rpg.core.catalogue.CatalogueListing.of(gear).size()
                         + " entries listed of " + gear.size() + " gear definitions");
         assertEquals(45, ManaNecklaceContentTest.shippedEnchants().all().size(),
@@ -109,13 +109,17 @@ class BootCountLinesTest {
     void convertOnArrivalIsMeasured() {
         // 2026-12-02 (RULING P): every upgrade's RESULT claims arrival, so the four netherite tools and the four netherite
         // armor pieces join the netherite sword: 17 (was 9). Counted over smithing.yml's rows in UpgradeResultsArriveAndRefreshTest.
-        assertEquals("Convert-on-arrival: 17 materials {bow=bow, copper_sword=copper_sword, crossbow=crossbow, "
-                        + "diamond_sword=diamond_sword, golden_sword=golden_sword, iron_sword=iron_sword, "
+        // 2026-12-14: + the seven spears (RESTATED: 17 -> 24): six claim their crafted material, and the netherite spear
+        // arrives as the smithing row's result, as the netherite sword does.
+        assertEquals("Convert-on-arrival: 24 materials {bow=bow, copper_spear=copper_spear, copper_sword=copper_sword, "
+                        + "crossbow=crossbow, diamond_spear=diamond_spear, diamond_sword=diamond_sword, "
+                        + "golden_spear=golden_spear, golden_sword=golden_sword, iron_spear=iron_spear, iron_sword=iron_sword, "
                         + "netherite_axe=netherite_axe, netherite_boots=netherite_boots, "
                         + "netherite_chestplate=netherite_chestplate, netherite_helmet=netherite_helmet, "
                         + "netherite_hoe=netherite_hoe, netherite_leggings=netherite_leggings, "
                         + "netherite_pickaxe=netherite_pickaxe, netherite_shovel=netherite_shovel, "
-                        + "netherite_sword=netherite_sword, stone_sword=stone_sword, wooden_sword=wooden_sword}",
+                        + "netherite_spear=netherite_spear, netherite_sword=netherite_sword, stone_spear=stone_spear, "
+                        + "stone_sword=stone_sword, wooden_spear=wooden_spear, wooden_sword=wooden_sword}",
                 BootLines.convertOnArrival(boot().arrivals()));
     }
 }

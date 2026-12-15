@@ -23,6 +23,9 @@ import java.util.function.Predicate;
  * {@code components().getOrDefault(DataComponents.MAX_DAMAGE, 0)} (javap of {@code run/versions/26.3/paper-26.3.jar}).
  * Control: the 84 durable items matches the "84 durable materials on a booted server" {@code tools/iron.yml} already
  * records. INVALIDATED BY a Minecraft version bump, which must re-measure this table.
+ * 2026-12-14: + the seven spears, read by regenerating the same reports from the same jar (1658 items, 84 with a
+ * max_damage: the control above, unchanged); each spear's figure equals its tier sword's, and every sword's read agreed
+ * with this table.
  *
  * <p>The table covers every material token shipped gear names, and {@link #of} REFUSES a token it does not hold, so a new
  * item on a new material fails here, loudly, until its value is measured. It is UNGUARDABLE, NOT UNGUARDED, that the
@@ -52,6 +55,7 @@ public final class ShippedDurability {
             Map.entry("copper_leggings", 165),
             Map.entry("copper_pickaxe", 190),
             Map.entry("copper_shovel", 190),
+            Map.entry("copper_spear", 190),   // 2026-12-14: read from the regenerated 26.3 reports, as copper_sword
             Map.entry("copper_sword", 190),
             Map.entry("crossbow", 465),
             Map.entry("diamond_axe", 1561),
@@ -62,6 +66,7 @@ public final class ShippedDurability {
             Map.entry("diamond_leggings", 495),
             Map.entry("diamond_pickaxe", 1561),
             Map.entry("diamond_shovel", 1561),
+            Map.entry("diamond_spear", 1561),   // 2026-12-14: read from the regenerated 26.3 reports, as diamond_sword
             Map.entry("diamond_sword", 1561),
             Map.entry("echo_shard", 0),
             Map.entry("emerald", 0),
@@ -74,6 +79,7 @@ public final class ShippedDurability {
             Map.entry("golden_leggings", 105),
             Map.entry("golden_pickaxe", 32),
             Map.entry("golden_shovel", 32),
+            Map.entry("golden_spear", 32),   // 2026-12-14: read from the regenerated 26.3 reports, as golden_sword
             Map.entry("golden_sword", 32),
             Map.entry("iron_axe", 250),
             Map.entry("iron_boots", 195),
@@ -83,6 +89,7 @@ public final class ShippedDurability {
             Map.entry("iron_leggings", 225),
             Map.entry("iron_pickaxe", 250),
             Map.entry("iron_shovel", 250),
+            Map.entry("iron_spear", 250),   // 2026-12-14: read from the regenerated 26.3 reports, as iron_sword
             Map.entry("iron_sword", 250),
             Map.entry("lantern", 0),
             Map.entry("lapis_lazuli", 0),
@@ -99,6 +106,7 @@ public final class ShippedDurability {
             Map.entry("netherite_pickaxe", 2031),
             Map.entry("netherite_scrap", 0),
             Map.entry("netherite_shovel", 2031),
+            Map.entry("netherite_spear", 2031),   // 2026-12-14: read from the regenerated 26.3 reports, as netherite_sword
             Map.entry("netherite_sword", 2031),
             Map.entry("prismarine_crystals", 0),
             Map.entry("pumpkin_seeds", 0),
@@ -112,11 +120,13 @@ public final class ShippedDurability {
             Map.entry("stone_hoe", 131),
             Map.entry("stone_pickaxe", 131),
             Map.entry("stone_shovel", 131),
+            Map.entry("stone_spear", 131),   // 2026-12-14: read from the regenerated 26.3 reports, as stone_sword
             Map.entry("stone_sword", 131),
             Map.entry("wooden_axe", 59),
             Map.entry("wooden_hoe", 59),
             Map.entry("wooden_pickaxe", 59),
             Map.entry("wooden_shovel", 59),
+            Map.entry("wooden_spear", 59),   // 2026-12-14: read from the regenerated 26.3 reports, as wooden_sword
             Map.entry("wooden_sword", 59)
     );
 

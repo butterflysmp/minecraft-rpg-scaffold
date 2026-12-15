@@ -55,7 +55,7 @@ class UniqueSlotContentTest {
             "chainmail_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "chainmail_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_axe=unbreaking", "copper_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking", "copper_hoe=unbreaking", "copper_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
-            "copper_pickaxe=unbreaking", "copper_shovel=unbreaking", "copper_sword=sharpness,unbreaking",
+            "copper_pickaxe=unbreaking", "copper_shovel=unbreaking", "copper_spear=sharpness,unbreaking", "copper_sword=sharpness,unbreaking",
             "crossbow=deft_hands,extended_mag,power,unbreaking",   // 2026-12-05: the Ranger rework, PR F, a magazine and a reload   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
             "crystal_shard_staff=attunement",
             "cursed_emerald=attunement",
@@ -63,7 +63,7 @@ class UniqueSlotContentTest {
             "diamond_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "diamond_hoe=unbreaking", "diamond_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
-            "diamond_pickaxe=unbreaking", "diamond_shovel=unbreaking", "diamond_sword=sharpness,unbreaking",
+            "diamond_pickaxe=unbreaking", "diamond_shovel=unbreaking", "diamond_spear=sharpness,unbreaking", "diamond_sword=sharpness,unbreaking",
             "dragons_breath=deft_hands,extended_mag,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
             "dragons_plume=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
             "fletchers_quiver=",
@@ -76,7 +76,7 @@ class UniqueSlotContentTest {
             "golden_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "golden_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "golden_hoe=unbreaking", "golden_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
-            "golden_pickaxe=unbreaking", "golden_shovel=unbreaking", "golden_sword=sharpness,unbreaking",
+            "golden_pickaxe=unbreaking", "golden_shovel=unbreaking", "golden_spear=sharpness,unbreaking", "golden_sword=sharpness,unbreaking",
             "iron_axe=unbreaking",
             "iron_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "iron_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
@@ -85,6 +85,7 @@ class UniqueSlotContentTest {
             "iron_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "iron_pickaxe=unbreaking",
             "iron_shovel=unbreaking",
+            "iron_spear=sharpness,unbreaking",   // 2026-12-14: + the seven spears, each as its tier sword
             "iron_sword=sharpness,unbreaking",
             "keen_charm=",
             "knell_beam=attunement",
@@ -101,7 +102,7 @@ class UniqueSlotContentTest {
             "netherite_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "netherite_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "netherite_hoe=unbreaking", "netherite_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
-            "netherite_pickaxe=unbreaking", "netherite_shovel=unbreaking", "netherite_sword=sharpness,unbreaking",
+            "netherite_pickaxe=unbreaking", "netherite_shovel=unbreaking", "netherite_spear=sharpness,unbreaking", "netherite_sword=sharpness,unbreaking",
             "revenant_repeater=power,unbreaking",   // 2026-11-29: + revenant_repeater (R6: no quiver, no reload, as the crossbow)
             "sages_scroll=",
             "shears=unbreaking",
@@ -112,14 +113,14 @@ class UniqueSlotContentTest {
             // took unbreaking off every item with no durability.
             "slingshot=power,unbreaking",   // RESTATED 2026-12-12 (W3): + unbreaking, its own durability
             "soul_knife=sharpness,unbreaking",   // 2026-11-28: NEW gear, not a change; a melee weapon's pool (undead has no element enchant)
-            "stone_axe=unbreaking", "stone_hoe=unbreaking", "stone_pickaxe=unbreaking", "stone_shovel=unbreaking", "stone_sword=sharpness,unbreaking",
+            "stone_axe=unbreaking", "stone_hoe=unbreaking", "stone_pickaxe=unbreaking", "stone_shovel=unbreaking", "stone_spear=sharpness,unbreaking", "stone_sword=sharpness,unbreaking",
             "ward_charm=",
             "wither_rot_boots=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",   // 2026-12-03: NEW gear (A1), armor's pool
             "wither_rot_chestplate=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "wither_rot_helmet=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "wither_rot_leggings=growth,mana_bank,mana_battery,protection,recovery,soul_bank,unbreaking",
             "withered_shortbow=deft_hands,power,unbreaking",   // 2026-12-07 (Q2): - expanded_quiver, no quiver on a bow's item
-            "wooden_axe=unbreaking", "wooden_hoe=unbreaking", "wooden_pickaxe=unbreaking", "wooden_shovel=unbreaking", "wooden_sword=sharpness,unbreaking"
+            "wooden_axe=unbreaking", "wooden_hoe=unbreaking", "wooden_pickaxe=unbreaking", "wooden_shovel=unbreaking", "wooden_spear=sharpness,unbreaking", "wooden_sword=sharpness,unbreaking"
 
     );
 
@@ -157,13 +158,13 @@ class UniqueSlotContentTest {
     @Test
     void theShippedSetIsRecountedWithAControl() {
         Loaded l = load();
-        assertEquals(35, l.weapons(), "2026-12-12: + the three gilded weapons (RESTATED, B7: 32 -> 35; ls content/weapons/*.yml | wc -l = 35); 2026-12-07: - dev_long_bow, deleted (ls content/weapons/*.yml | wc -l = 32); 2026-12-06: + dev_long_bow (ls content/weapons/*.yml | wc -l = 33); 2026-12-06: + slingshot (ls content/weapons/*.yml | wc -l = 32); 2026-12-01: + mini_golem_seeds (ls content/weapons/*.yml | wc -l = 31); 2026-12-01: + blaze_lantern (ls content/weapons/*.yml | wc -l = 30); 2026-11-29: + revenant_repeater (ls content/weapons/*.yml | wc -l = 29); 2026-11-28: + soul_knife (ls content/weapons/*.yml | wc -l = 28); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; recount: ls content/weapons | wc -l = 27, 26 at 305e1361");
+        assertEquals(42, l.weapons(), "2026-12-14: + the seven spears (RESTATED: 35 -> 42; ls content/weapons/*.yml | wc -l = 42); 2026-12-12: + the three gilded weapons (RESTATED, B7: 32 -> 35; ls content/weapons/*.yml | wc -l = 35); 2026-12-07: - dev_long_bow, deleted (ls content/weapons/*.yml | wc -l = 32); 2026-12-06: + dev_long_bow (ls content/weapons/*.yml | wc -l = 33); 2026-12-06: + slingshot (ls content/weapons/*.yml | wc -l = 32); 2026-12-01: + mini_golem_seeds (ls content/weapons/*.yml | wc -l = 31); 2026-12-01: + blaze_lantern (ls content/weapons/*.yml | wc -l = 30); 2026-11-29: + revenant_repeater (ls content/weapons/*.yml | wc -l = 29); 2026-11-28: + soul_knife (ls content/weapons/*.yml | wc -l = 28); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; recount: ls content/weapons | wc -l = 27, 26 at 305e1361");
         assertEquals(1, l.shields());
         assertEquals(32, l.armor());   // 2026-12-03: + wither_rot (A1); 2026-11-25: + copper (C1); grep -h "^    material:" content/armor/*.yml | wc -l = 28
         assertEquals(29, l.tools());   // 2026-12-02: + the twenty crafted tools and the four netherite tools (grep -cE "^  [a-z_]+:\s*$" content/tools/*.yml, summed = 29)
         assertEquals(6, l.accessories());   // 2026-12-01: - blink_tome (enchantable now, B7, refused here likewise); - healing_tome (enchantable now: this loader has no enchants, so it is refused here, as the necklace and the Clump are); 2026-11-26: + healing_tome; + blink_tome
-        assertEquals(103, l.gear().size());   // 2026-12-12: + the three gilded weapons (RESTATED, B7: 100 -> 103); 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (as above); 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife; 2026-11-25: + bone_whistle; + the four copper pieces (C1); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
-        assertEquals(103, MASTER_POOLS.size(), "the snapshot covers the same 103 (2026-12-12: + the three gilded weapons, RESTATED, B7: 100 -> 103; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome, not loaded here; 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife)");
+        assertEquals(110, l.gear().size());   // 2026-12-14: + the seven spears (RESTATED: 103 -> 110); 2026-12-12: + the three gilded weapons (RESTATED, B7: 100 -> 103); 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (as above); 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife; 2026-11-25: + bone_whistle; + the four copper pieces (C1); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
+        assertEquals(110, MASTER_POOLS.size(), "the snapshot covers the same 110 (2026-12-14: + the seven spears, RESTATED: 103 -> 110; 2026-12-12: + the three gilded weapons, RESTATED, B7: 100 -> 103; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome, not loaded here; 2026-11-29: + revenant_repeater; 2026-11-28: + soul_knife)");
         assertEquals(45, l.real().size(), "2026-12-12 (P1): + piercing, 45 (RESTATED: 44 -> 45; ls content/enchants/*.yml | wc -l); 2026-12-12: + heavy_shots, 44 (RESTATED, B7: 43 -> 44; ls content/enchants/*.yml | wc -l); 2026-12-08: + soul_bond, 43 (ls content/enchants/*.yml | wc -l); 2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); a real server (2026-11-25: + Sharpened Glass, 23 at 9a6ed020): the eleven, Kinetic Tremors, Airburst Flames, Lapis Crystal, (2026-11-24)"
                 + " Shatter Caps, (2026-11-24) Focused Beam (2026-11-24) the five guaranteed cast tunes, Wildfire and (F3) Mana Burn");
         assertEquals(45, l.dev().size(), "2026-12-12 (P1): + piercing, 45 (RESTATED: 44 -> 45; ls content/enchants/*.yml | wc -l); 2026-12-12: + heavy_shots, 44 (RESTATED, B7: 43 -> 44; ls content/enchants/*.yml | wc -l); 2026-12-08: + soul_bond, 43 (ls content/enchants/*.yml | wc -l); 2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); a dev server: the same, since the dev example was deleted (W5); 2026-11-25: + sharpened_glass");
@@ -199,7 +200,7 @@ class UniqueSlotContentTest {
                 assertEquals(Optional.empty(), g.gearElement(), g.id() + " declares no element");
             }
         }
-        assertEquals(35, withElement); // 2026-12-12: + the three gilded weapons, kinetic (RESTATED, B7: 32 -> 35); 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (kinetic); + slingshot (kinetic); 2026-12-01: + mini_golem_seeds (kinetic); 2026-12-01: + blaze_lantern (fire); 2026-11-29: + revenant_repeater (undead); 2026-11-28: + soul_knife (undead); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons | wc -l = 27
+        assertEquals(42, withElement); // 2026-12-14: + the seven spears, kinetic (RESTATED: 35 -> 42); 2026-12-12: + the three gilded weapons, kinetic (RESTATED, B7: 32 -> 35); 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (kinetic); + slingshot (kinetic); 2026-12-01: + mini_golem_seeds (kinetic); 2026-12-01: + blaze_lantern (fire); 2026-11-29: + revenant_repeater (undead); 2026-11-28: + soul_knife (undead); 2026-11-25: + bone_whistle (PR 5); + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; ls content/weapons | wc -l = 27
     }
 
     private static final List<String> FIRE_MAGE = List.of("blaze_kings_staff", "flint_staff", "living_lantern");
@@ -234,15 +235,15 @@ class UniqueSlotContentTest {
                 assertEquals(List.of(), pool, g.id());
             }
         }
-        assertEquals(23, kinetic, "the kinetic weapons (2026-12-12: + the three gilded weapons, BEN: \"Kinetic\", RESTATED, B7: 20 -> 23; 2026-12-08: + bone_whistle, Ben: \"Kinetic\", 20; 2026-12-07: - dev_long_bow, deleted, 19; 2026-12-06: + dev_long_bow, 20; + slingshot, 19; 2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
+        assertEquals(30, kinetic, "the kinetic weapons (2026-12-14: + the seven spears, BEN: kinetic as the swords, RESTATED: 23 -> 30; 2026-12-12: + the three gilded weapons, BEN: \"Kinetic\", RESTATED, B7: 20 -> 23; 2026-12-08: + bone_whistle, Ben: \"Kinetic\", 20; 2026-12-07: - dev_long_bow, deleted, 19; 2026-12-06: + dev_long_bow, 20; + slingshot, 19; 2026-12-01: + mini_golem_seeds, 18; 2026-11-25: + broken_bottle, 15 at 9c01d43f; 2026-11-26: + bone_club, 16 at 305e1361): grep -l '^element: kinetic' content/weapons/*.yml | wc -l");
         // 2026-12-08: the whistle joins the seeds. Both its triggers are summon casts, so it has no wielder's hit.
         assertEquals(List.of("bone_whistle", "mini_golem_seeds"), barredKinetic.stream().sorted().toList(),
                 "ruling K bars exactly the two summoner weapons whose hits are their summon's");
         // grep -l '^element: kinetic' content/weapons/*.yml, 2026-12-01: 18, of which every one but the seeds.
-        assertEquals(List.of("boltor", "bone_club", "bow", "breacher", "broken_bottle", "copper_sword", "crossbow",
-                "crystal_shard_staff", "cursed_emerald", "diamond_sword", "gilded_bow", "gilded_crossbow", "gilded_slingshot", "golden_sword", "iron_sword", "lapis_staff",
-                "netherite_sword", "short_bow", "slingshot", "stone_sword", "wooden_sword"), tremorKinetic.stream().sorted().toList(),
-                "every OTHER kinetic weapon keeps it (RESTATED 2026-12-12, B7: + the three gilded weapons, as their bases)");
+        assertEquals(List.of("boltor", "bone_club", "bow", "breacher", "broken_bottle", "copper_spear", "copper_sword", "crossbow",
+                "crystal_shard_staff", "cursed_emerald", "diamond_spear", "diamond_sword", "gilded_bow", "gilded_crossbow", "gilded_slingshot", "golden_spear", "golden_sword", "iron_spear", "iron_sword", "lapis_staff",
+                "netherite_spear", "netherite_sword", "short_bow", "slingshot", "stone_spear", "stone_sword", "wooden_spear", "wooden_sword"), tremorKinetic.stream().sorted().toList(),
+                "every OTHER kinetic weapon keeps it (RESTATED 2026-12-14: + the seven spears, as the swords; RESTATED 2026-12-12, B7: + the three gilded weapons, as their bases)");
         assertEquals(3, fireMage, "blaze_kings_staff, flint_staff, living_lantern; dragons_breath is fire but ranger");
         // And on a REAL server the same: Tremors is real content, not a dev fixture.
         var realRoster = EnchantRollItems.roster(l.real().all());
@@ -286,7 +287,7 @@ class UniqueSlotContentTest {
                     ids(EnchantRoll.weaponPoolFor(g.id(), ShippedDurability.has(g), cls, roster)), g.id());
             checked++;
         }
-        assertEquals(103, checked, "the control: every shipped gear was asked");   // 2026-12-12: + the three gilded weapons (RESTATED, B7: 100 -> 103); 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (not loaded here); 2026-11-28: + soul_knife; 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
+        assertEquals(110, checked, "the control: every shipped gear was asked");   // 2026-12-14: + the seven spears (RESTATED: 103 -> 110); 2026-12-12: + the three gilded weapons (RESTATED, B7: 100 -> 103); 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow; + slingshot; 2026-12-03: + the four wither_rot pieces; 2026-12-02: + the twenty crafted tools and the four netherite tools; 2026-12-01: + mini_golem_seeds; 2026-12-01: + blaze_lantern; 2026-12-01: - blink_tome; - healing_tome (not loaded here); 2026-11-28: + soul_knife; 2026-11-25: + copper; + broken_bottle; 2026-11-26: + blast_fungus; + bone_club; + healing_tome; + blink_tome
     }
 
     /**
