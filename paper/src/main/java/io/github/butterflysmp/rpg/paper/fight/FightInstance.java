@@ -498,10 +498,13 @@ public final class FightInstance {
             adapters.log().info(String.format(Locale.ROOT, "FIGHT powered-kill t=%d player=%s amount=%.3f",
                     ring.fightTick(), p.name(), max * 10.0));
             // F9b fix B: applied only if he still takes part in this fight when the kill lands.
+            // R8 (Solar Divergence part 2, 2026-12-15): DECLARED environmental, as the Storm is: the Melee ultimate's reduction
+            // never cuts the fight's failure kill, whoever is credited with it.
             BukkitCombatant.of(player, adapters).handle().applyDamageIf(() -> site.takesPart(player),
                     () -> refusedOutside(player, "powered-kill", max * 10.0), max * 10.0, p.id(),
                     io.github.butterflysmp.rpg.core.combat.CritState.NORMAL,
-                    io.github.butterflysmp.rpg.core.combat.DefenseRule.BYPASSED);
+                    io.github.butterflysmp.rpg.core.combat.DefenseRule.BYPASSED,
+                    io.github.butterflysmp.rpg.core.combat.HitOrigin.DECLARED_ENVIRONMENT);
         }
     }
 

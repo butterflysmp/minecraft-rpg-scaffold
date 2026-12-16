@@ -104,13 +104,17 @@ class UltimateReductionWiringTest {
         assertEquals(1, count(now, "DamageReduction.traceLine("), "A8: one trace site");
     }
 
-    /** A3: the Storm declares its origin, and it is the only damage in the module that does. */
+    /** A3: the Storm declares its origin; since R8 (2026-12-15) the powered kill does too, and nothing else in the module. */
     @Test
-    void a3_theStormAloneIsDeclaredEnvironmental_andTheAdapterCarriesTheOriginToTheSeam() throws IOException {
+    void a3_theStormAndThePoweredKillAloneAreDeclaredEnvironmental_andTheAdapterCarriesTheOriginToTheSeam() throws IOException {
         String strike = body(flat("fight", "BukkitFightPort.java"), "public void damage(UUID player, double amount)");
         assertTrue(strike.contains("amount, player, CritState.NORMAL, DefenseRule.APPLIES,"
                 + " io.github.butterflysmp.rpg.core.combat.HitOrigin.DECLARED_ENVIRONMENT);"), strike);
-        assertEquals(1, count(allMain(), "HitOrigin.DECLARED_ENVIRONMENT"), "the Storm, and nothing else");
+        // R8 (Solar Divergence part 2, 2026-12-15): the fight's powered kill is declared too. Was 1, "the Storm, and nothing else".
+        String kill = body(flat("fight", "FightInstance.java"), "private void killParticipants(RingFixture ring)");
+        assertTrue(kill.contains("io.github.butterflysmp.rpg.core.combat.DefenseRule.BYPASSED,"
+                + " io.github.butterflysmp.rpg.core.combat.HitOrigin.DECLARED_ENVIRONMENT);"), kill);
+        assertEquals(2, count(allMain(), "HitOrigin.DECLARED_ENVIRONMENT"), "the Storm and the powered kill, and nothing else");
         String cond = body(flat("adapter", "BukkitCombatant.java"), "@Override public void applyDamageIf(");
         assertTrue(cond.contains("HitOrigin origin) {")
                 && cond.contains("applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), origin, false);"), cond);

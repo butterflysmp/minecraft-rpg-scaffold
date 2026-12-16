@@ -447,6 +447,11 @@ public final class EnchantLoader {
                 AbilitySchema.parseEffects(a.getMapList("on_hit")),
                 a.getStringList("description"),
                 AbilitySchema.parseCastVisuals(a.getMapList("on_cast")));
+        // A TIMED WINDOW IS THE ABILITY STONE'S (W1, 2026-12-15): a granted trigger is a weapon's, so it may not cast one.
+        if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window) {
+            throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: a 'type: window' cast is opened only by"
+                    + " the Ability Stone");
+        }
         // D3: an orb's shot must name a LOADED element, by name, as every behaviour's element must.
         if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Orb orb && orb.shot() != null
                 && !elementExists.test(orb.shot().element())) {

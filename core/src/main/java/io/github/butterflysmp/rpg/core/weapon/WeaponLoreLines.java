@@ -417,6 +417,7 @@ public final class WeaponLoreLines {
             case CastSpec.DirectSummon ignored -> 1;   // one order per press
             case CastSpec.ConsumedBurst ignored -> 1;  // one burst per press (U3)
             case CastSpec.Devour ignored -> 1;         // one selection per press (U4)
+            case CastSpec.Window ignored -> 1;         // never on a weapon (WeaponDefinition refuses it); one window per press
         };
     }
 

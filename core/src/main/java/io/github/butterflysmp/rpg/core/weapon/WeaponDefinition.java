@@ -201,6 +201,14 @@ public record WeaponDefinition(
                     + " orders a summon and deals no hit of its own, so it may not also declare attack_damage");
         }
         validateShot(id, material, triggers);
+        // A TIMED WINDOW IS THE ABILITY STONE'S (the Solar Divergence brief, W1, 2026-12-15): only the stone opens one, and
+        // the engine's arm for it throws. A weapon trigger casting one is refused by name.
+        for (TriggerBinding binding : triggers) {
+            if (binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window) {
+                throw new IllegalArgumentException("weapon '" + id + "' binds a 'type: window' cast to '" + binding.input()
+                        + "'; a window is opened only by the Ability Stone");
+            }
+        }
         // THE AMMUNITION: absent (null) is the arrow, as every shipped file had it. Normalised like a material token
         // (lower case, "minecraft:" dropped). An item to load with and NOTHING to load it into is the reload_ticks
         // refusal above in another key: an authored mechanical value that could never act, so it is named.
