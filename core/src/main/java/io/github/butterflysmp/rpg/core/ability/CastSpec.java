@@ -255,12 +255,34 @@ public sealed interface CastSpec {
      *
      * <p>{@code barColor} is the bar's colour, an Adventure boss-bar colour name (the loader checks it). <b>The engine never
      * executes one</b>: the stone opens the window ({@code StoneCaster}), and the engine's arm throws, as a summon's does.
+     *
+     * <p>{@code launch} (PR 2, L1 and L4): the launch and the float in Ben's units, or null for a window with no launch, in
+     * which a jump is only a jump and RIGHT never fires.
      */
-    record Window(int durationTicks, int charges, String barColor) implements CastSpec {
+    record Window(int durationTicks, int charges, String barColor, Launch launch) implements CastSpec {
         public Window {
             if (durationTicks <= 0) throw new IllegalArgumentException("a window needs duration_ticks above 0, was " + durationTicks);
             if (charges <= 0) throw new IllegalArgumentException("a window needs charges above 0, was " + charges);
             if (barColor == null || barColor.isBlank()) throw new IllegalArgumentException("a window must name its bar_color");
+        }
+
+        /** A window with no launch. */
+        public Window(int durationTicks, int charges, String barColor) {
+            this(durationTicks, charges, barColor, null);
+        }
+
+        /**
+         * THE LAUNCH AND THE FLOAT, IN BEN'S UNITS (YAML {@code launch:}; PR 2, L1 and L4). Ben: <i>"jump very high (about
+         * 8 blocks)"</i>; the float sinks <i>"2 blocks"</i> and he can steer <i>"2"</i>; <i>"1.5 seconds works"</i>.
+         * {@code core.ultimate.LaunchPlan} solves them into attribute values; content never carries those.
+         */
+        public record Launch(double heightBlocks, int floatTicks, double floatSinkBlocks, double floatSteerBlocks) {
+            public Launch {
+                if (!(heightBlocks > 0)) throw new IllegalArgumentException("a launch needs height_blocks above 0, was " + heightBlocks);
+                if (floatTicks <= 0) throw new IllegalArgumentException("a launch needs float_ticks above 0, was " + floatTicks);
+                if (!(floatSinkBlocks > 0)) throw new IllegalArgumentException("a launch needs float_sink_blocks above 0, was " + floatSinkBlocks);
+                if (!(floatSteerBlocks > 0)) throw new IllegalArgumentException("a launch needs float_steer_blocks above 0, was " + floatSteerBlocks);
+            }
         }
     }
 

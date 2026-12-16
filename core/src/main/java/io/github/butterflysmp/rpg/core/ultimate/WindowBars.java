@@ -39,7 +39,7 @@ public final class WindowBars implements WindowHold {
     }
 
     @Override
-    public void close(UUID who) {
+    public void close(UUID who, UltimateWindow.End why) {
         if (shown.remove(who)) sink.hide(who);
     }
 

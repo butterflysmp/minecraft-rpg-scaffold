@@ -114,17 +114,17 @@ public final class UltimateWindows {
         if (!live.remove(who, before)) return;   // another step ended it first
         trace.accept("WINDOW end player=" + before.name() + " ability=" + before.ctx().abilityId()
                 + " charges=" + next.chargesLeft() + " reason=" + next.end().token());
-        closeAll(who);
+        closeAll(who, next.end());
     }
 
     /** Every hold, in reverse order; one that throws does not stop the rest, and the first failure is rethrown after. */
-    private void closeAll(UUID who) {
+    private void closeAll(UUID who, UltimateWindow.End why) {
         RuntimeException first = null;
         List<WindowHold> reversed = new ArrayList<>(holds);
         java.util.Collections.reverse(reversed);
         for (WindowHold hold : reversed) {
             try {
-                hold.close(who);
+                hold.close(who, why);
             } catch (RuntimeException e) {
                 if (first == null) first = e;
             }

@@ -12,8 +12,8 @@ public interface WindowHold {
     /** The window opened for {@code who}. */
     void open(UUID who, WindowContext ctx);
 
-    /** The window ended for {@code who}, for any reason. Must be safe to call once per open. */
-    void close(UUID who);
+    /** The window ended for {@code who}, for {@code why}. Must be safe to call once per open. */
+    void close(UUID who, UltimateWindow.End why);
 
     /** The window's state, re-sent every 2 ticks while it is open (W5). Most holds have nothing to refresh. */
     default void refresh(UUID who, UltimateWindow window) {

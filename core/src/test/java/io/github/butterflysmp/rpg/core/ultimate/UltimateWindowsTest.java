@@ -152,7 +152,7 @@ class UltimateWindowsTest {
     void w3_oneHoldFailingToCloseLeavesNoOtherOpen() {
         WindowHold broken = new WindowHold() {
             @Override public void open(UUID who, WindowContext c) { }
-            @Override public void close(UUID who) { throw new IllegalStateException("boom"); }
+            @Override public void close(UUID who, End why) { throw new IllegalStateException("boom"); }
         };
         windows = new UltimateWindows(List.of(new ReductionHold(reductions), broken, bars), trace::add);
         open();

@@ -22,7 +22,7 @@ public final class ReductionHold implements WindowHold {
     }
 
     @Override
-    public void close(UUID who) {
+    public void close(UUID who, UltimateWindow.End why) {
         reductions.close(who);
     }
 }
