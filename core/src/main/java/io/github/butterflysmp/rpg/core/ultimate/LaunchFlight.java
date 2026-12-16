@@ -24,9 +24,10 @@ public record LaunchFlight(Phase phase, int ticks, int floatTicks, double lastY,
 
     public enum Phase { RISING, FLOATING, FALLING, LANDED }
 
-    /** Why a float ended: its own run, a landing, an interruption, or the window's end ({@code LaunchService}). */
+    /** Why a float ended: its own run, a landing, an interruption, or the window's end ({@code LaunchService}). CRASH (part 3,
+     * R11): his crash began, and the float's modifiers come off with it. */
     public enum End {
-        FLOAT_TICKS, LANDED, TELEPORT, WORLD_CHANGE, GLIDE, WINDOW_END;
+        FLOAT_TICKS, LANDED, TELEPORT, WORLD_CHANGE, GLIDE, WINDOW_END, CRASH;
 
         public String token() {
             return name().toLowerCase(Locale.ROOT);

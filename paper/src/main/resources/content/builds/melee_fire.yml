@@ -16,7 +16,8 @@ element: fire
 display_name: "<gold>Fire Melee</gold>"
 
 ultimates:
-  - ultimate_placeholder_melee
+  - solar_divergence                  # Ben's, the default (Solar Divergence part 3, S2, 2026-12-15)
+  - ultimate_placeholder_melee        # stays: the aspect restless_quake targets it (R15)
 actives:
   - active_placeholder_melee          # + sunder, class-wide (melee.yml)
 # PLACEHOLDER -- Ben designs. The shared five (ruling 11: one of each). NOT fragment_ember_cache: it is a
@@ -33,5 +34,5 @@ aspects:
   - restless_quake
 
 default:
-  ultimate: ultimate_placeholder_melee
+  ultimate: solar_divergence
   actives: [sunder, active_placeholder_melee]    # left, right (Q7: left = Sunder)

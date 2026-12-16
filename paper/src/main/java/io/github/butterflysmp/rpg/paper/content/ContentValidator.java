@@ -817,7 +817,18 @@ public final class ContentValidator {
             // then no shipped content names a summon (none ships before PR 5).
             case CastSpec.Summon ignored -> { }
             case CastSpec.DirectSummon ignored -> { }   // names no visual
-            case CastSpec.Window ignored -> { }         // names no visual; its bar_color is AbilitySchema's to refuse
+            // A WINDOW names no visual itself (its bar_color is AbilitySchema's to refuse), but its ATTACK (part 3) does: the
+            // fireball's trail, burst and cast visuals and the crash's blast visual. Each is checked through the arm its
+            // cast takes in the engine (the fireball's a projectile with a burst, the crash's a pulses front), not a copy.
+            case CastSpec.Window window -> {
+                if (window.attack() == null) return;
+                var attack = window.attack();
+                var fireball = io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.fireballAbility("check", "check", attack.fireball());
+                checkCast(fireball.cast(), ownerLabel + " attack fireball", problems);
+                for (EffectSpec effect : fireball.onCast()) checkEffect(effect, ownerLabel + " attack fireball cast", problems);
+                checkCast(io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.crashAbility("check", "check", attack.crash()).cast(),
+                        ownerLabel + " attack crash", problems);
+            }
             // A CONSUMED BURST (Harvester, U3): its visual is presented once at the cast (a sound belongs there), and its
             // element is a damage effect's element, checked through the damage effect's own arm rather than a copy.
             case CastSpec.ConsumedBurst burst -> {

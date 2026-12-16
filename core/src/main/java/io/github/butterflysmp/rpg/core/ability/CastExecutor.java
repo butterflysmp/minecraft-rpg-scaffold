@@ -55,6 +55,26 @@ public final class CastExecutor {
     /** The direct-damage listener this executor's applier reports to; a pulse's hit reports to it too (Z10's sent=). */
     private final DirectDamage onDirectDamage;
 
+    /**
+     * WHERE A BURSTING SHOT WENT OFF, REPORTED (the seat's build brief, Solar Divergence part 3, F3, 2026-12-15): the point
+     * and its cause ({@code mob}, {@code block} or {@code range}), on the burst's own tick and thread, after its ring's
+     * tick 0. Null, and nothing reported, for every cast but the one that sets it ({@link #onBurst}): Solar Flare's
+     * executor never does, so its shot bursts as it always has.
+     */
+    private BurstReport burstReport;
+
+    /** F3: the report out of a bursting shot's burst. Called on the burst's own thread; it must not block. */
+    @FunctionalInterface
+    public interface BurstReport {
+        void burst(Vec3 point, String cause);
+    }
+
+    /** F3: this executor reports each bursting shot's burst to {@code report}. Returns this, for a chained execute. */
+    public CastExecutor onBurst(BurstReport report) {
+        this.burstReport = report;
+        return this;
+    }
+
     public CastExecutor(CombatWorld world) {
         this(world, () -> {});
     }
@@ -459,6 +479,25 @@ public final class CastExecutor {
      * score, his enchant percent and his class bonus are the cast's. An area field carries its caster the same way.
      */
     private void beginPulses(AbilityDefinition ability, Caster caster, CombatantSnapshot snapshot, CastSpec.Pulses spec) {
+        beginPulses(ability, caster, snapshot.position(), spec);
+    }
+
+    /**
+     * ONE INSTANT FRONT AT {@code origin} (the seat's build brief, Solar Divergence part 3, F5, 2026-12-15): the crash's
+     * blast, committed as every cast is ({@link #execute}'s commit, so it is priced, scaled and traced as every ability's
+     * hit), but at the point the caller names, his live feet where he came to rest, rather than at the snapshot's. Only a
+     * pulses cast of ONE front with {@code travel_ticks} 0 is taken: anything later would outlive the landing that placed it.
+     */
+    public void blastAt(AbilityService.CastResult.Success success, Vec3 origin) {
+        AbilityDefinition ability = success.ability();
+        if (!(ability.cast() instanceof CastSpec.Pulses spec) || spec.count() != 1 || spec.travelTicks() != 0) {
+            throw new IllegalArgumentException("blastAt takes one instant pulse front, was " + ability.cast());
+        }
+        Caster source = commit(ability, success.caster(), success.aim(), charges(ability), success.weaponTrigger());
+        beginPulses(ability, source, origin, spec);
+    }
+
+    private void beginPulses(AbilityDefinition ability, Caster caster, Vec3 origin, CastSpec.Pulses spec) {
         String label = ability.id().toUpperCase(java.util.Locale.ROOT);
         world.tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine.cast(label, caster.id()));
         var started = world.pulseRuns().start(caster.id(), label, spec.count());
@@ -467,7 +506,7 @@ public final class CastExecutor {
             world.tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine.cancelled(
                     old.run().label(), caster.id(), old.remaining(), "replaced"));
         });
-        firePulse(ability, caster, spec, started.run(), world.currentTick(), 1, snapshot.position());
+        firePulse(ability, caster, spec, started.run(), world.currentTick(), 1, origin);
     }
 
     /**
@@ -924,6 +963,7 @@ public final class CastExecutor {
         world.tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine.burst(run.label(), caster.id(), n, cause, origin));
         if (spec.pulse() != null) world.present(origin, spec.pulse());
         ringPass(ability, caster, spec, run.label(), n, origin, 0, Set.of());
+        if (burstReport != null) burstReport.burst(origin, cause);
     }
 
     /** One body, down one direction. The spread above is N of these; everything else is one. */

@@ -1173,6 +1173,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
         listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
         listeners.bindLaunches(ultimateWindows.launches());   // Solar Divergence part 2, PR 2: the jump, teleport, world, glide and join
+        listeners.bindAttacks(ultimateWindows.attacks());   // Solar Divergence part 3 (R10): the teleport, world and mount
         // THE TIMED SAVE (the seat's S2 to S6, 2026-12-11): one timer per player on his own entity scheduler, started at
         // join and ended at quit; idle while a selftest run is in progress.
         listeners.bindAutosave(new io.github.butterflysmp.rpg.paper.profile.ProfileAutosave(
@@ -1198,6 +1199,7 @@ public final class RpgPlugin extends JavaPlugin {
                 new io.github.butterflysmp.rpg.paper.weapon.StrengthStamps(resources, adapters, Bukkit::getCurrentTick);
         leftClick.bindStrength(strengthStamps);
         listeners.bindStrength(strengthStamps);
+        ultimateWindows.attacks().bindStrength(strengthStamps);   // Solar Divergence part 3, R12: the bursts restamp
         getServer().getPluginManager().registerEvents(leftClick, this);
         selfTest.bindLeftClick(leftClick::swing);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE

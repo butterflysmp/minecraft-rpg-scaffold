@@ -151,7 +151,10 @@ class PoolLoaderTest {
         assertEquals("<gold>Fire Melee</gold>", pool.displayName(), "Ben's name, Q7");
         assertEquals("sunder", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_1), "Q7: left = Sunder");
         assertEquals("active_placeholder_melee", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_2));
-        assertEquals("ultimate_placeholder_melee", pool.defaultLoadout().idFor(LoadoutSlot.ULTIMATE));
+        // 2026-12-15 (Solar Divergence part 3, S2): the default ultimate is Ben's solar_divergence; ultimate_placeholder_melee
+        // stays in the list (R15). Was ultimate_placeholder_melee.
+        assertEquals("solar_divergence", pool.defaultLoadout().idFor(LoadoutSlot.ULTIMATE));
+        assertEquals(List.of("solar_divergence", "ultimate_placeholder_melee"), pool.ultimates());
         assertTrue(pool.actives().contains("sunder"), "merged in from melee.yml: " + pool.actives());
         assertTrue(pool.actives().contains("active_placeholder_melee"), pool.actives().toString());
         assertEquals(2, pool.actives().size(), "the cell's own one plus Sunder, and no thrust: " + pool.actives());

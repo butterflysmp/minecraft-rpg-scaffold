@@ -102,8 +102,12 @@ class UltimateWindowWiringTest {
         String service = flat("ultimate", "UltimateWindowService.java");
         String ctor = body(service, "public UltimateWindowService(AdapterContext adapters, ElementRegistry elements)");
         // PR 2: the launch joined the list, and the store and the launch share one trace. Was " holds.addAll(extra);".
+        // 2026-12-15 (Solar Divergence part 3): the attack joined it, after the launch. Was " holds.add(launches.control());
+        // this.windows = new UltimateWindows(holds, trace); launches.bindWindows(windows);".
         assertTrue(ctor.contains("holds.add(new ReductionHold(adapters.reductions())); holds.add(new WindowBars(new BossBarSink(elements)));"
-                + " holds.add(launches.control()); this.windows = new UltimateWindows(holds, trace); launches.bindWindows(windows);"),
+                + " holds.add(launches.control()); this.attacks = new AttackService(adapters, launches.control(), trace);"
+                + " holds.add(attacks.attacks()); this.windows = new UltimateWindows(holds, trace); launches.bindWindows(windows);"
+                + " attacks.bindWindows(windows);"),
                 ctor);
         assertEquals(1, count(service, "new UltimateWindows("));
         assertEquals(0, count(service, "openUltimate("), "the reduction opens only through its hold");

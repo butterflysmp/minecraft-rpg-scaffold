@@ -13,7 +13,7 @@ import java.util.function.LongSupplier;
 /**
  * STRENGTH ON THE SERVER (the seat's ST1 and ST3, 2026-12-08): his attack stamp, and his arrival at full.
  *
- * <h2>THE STAMP'S ONE SEAM: {@code WeaponLeftClickListener.onSwing}</h2>
+ * <h2>THE SWING'S ONE SEAM: {@code WeaponLeftClickListener.onSwing} (the ultimate's bursts are the other stamp site, {@link #onUltimate})</h2>
  * A click is one {@code PlayerArmSwingEvent(HAND)} on 26.3, hit or miss (READ, that listener's javadoc:
  * {@code ServerGamePacketListenerImpl.handlePunch} raises it once per punch, and the client sends one punch per press).
  * The attack itself arrives separately, as the damage event, for a click that hit. So stamping on the swing and never
@@ -51,6 +51,19 @@ public final class StrengthStamps {
         double value = pool.restamp(player.getUniqueId(), MeleeStrength.RESOURCE);
         if (adapters.mobTrace().getAsBoolean()) {
             adapters.log().info(MeleeStrength.stampLine(player.getName(), held.get().id(), value, tick.getAsLong()));
+        }
+    }
+
+    /**
+     * R12 (the seat's build brief, Solar Divergence part 3, 2026-12-15): THE SECOND STAMP SITE. His Strength is restamped
+     * at each of the window attack's bursts, the fireball's ({@code why} "burst") and the crash's blast ("blast"), whatever
+     * he holds: the attack is the ultimate's, fired from the stone. Its trace line is the swing's, its weapon field the
+     * ultimate's id and the reason ({@code solar_divergence:burst}).
+     */
+    public void onUltimate(UUID id, String name, String abilityId, String why) {
+        double value = pool.restamp(id, MeleeStrength.RESOURCE);
+        if (adapters.mobTrace().getAsBoolean()) {
+            adapters.log().info(MeleeStrength.stampLine(name, abilityId + ":" + why, value, tick.getAsLong()));
         }
     }
 

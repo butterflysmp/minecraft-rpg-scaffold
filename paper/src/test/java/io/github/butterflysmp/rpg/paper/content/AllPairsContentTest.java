@@ -69,7 +69,9 @@ class AllPairsContentTest {
         // 2026-12-15 (the Melee ultimate's groundwork, A6): melee.yml gained ultimate_damage_reduction, the number's one home, on
         // the seat's brief; its cell lists are unchanged. Was 837fa33cb42da62390f20e50349ae1e2eeda07bf9f5d224bbf0c9e4aab4ab580.
         UNTOUCHED.put("builds/melee.yml", "532ab7b2a16b4532eb066f7f42bacc5f024684f53d9445ce4c08de43a6864ced");
-        UNTOUCHED.put("builds/melee_fire.yml", "39fc3abcbeb293442cd9763057a3714a36858efe27364018040d2ce0c6dfb711");
+        // 2026-12-15 (Solar Divergence part 3, S2): solar_divergence joined the ultimates and is the default, on the seat's brief;
+        // ultimate_placeholder_melee stays (R15). Was 39fc3abcbeb293442cd9763057a3714a36858efe27364018040d2ce0c6dfb711.
+        UNTOUCHED.put("builds/melee_fire.yml", "e9ba7265c4ca253d8799966397e64ef143715d4fc0d595fda1bf7435f99c278e");
         UNTOUCHED.put("builds/melee_undead.yml", "afd140ef82f35d9a7b0abea720bf4d3ba95155e91e1d2d951540bb703541aaae");
         UNTOUCHED.put("builds/ranger.yml", "0a5836fc680cb456a55e7bbac77c1994995334d42a3ace5012f986e24dbd1dbb");
         UNTOUCHED.put("builds/ranger_fire.yml", "6d759df4bb699226a7df7cad2cc76844fbfc8b75bf92d880339229f2433ed618");
@@ -108,7 +110,8 @@ class AllPairsContentTest {
         Shipped s = load();
         assertEquals(List.of(), s.warnings(), "no loader warns, so no pool file was skipped");
         assertEquals(28, s.pools().size());
-        assertEquals(34, s.abilities().size(), "13 before this PR, and 21 placeholders");
+        // 2026-12-15 (Solar Divergence part 3, S1): +1, solar_divergence. Was 34.
+        assertEquals(35, s.abilities().size(), "13 before this PR, and 21 placeholders, and solar_divergence (2026-12-15)");
     }
 
     @Test

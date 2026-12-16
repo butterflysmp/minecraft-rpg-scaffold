@@ -422,6 +422,37 @@ public final class RpgListeners implements Listener {
         }
     }
 
+    /** Solar Divergence part 3 (R10): the window attack, told of his teleport, world change and mount. */
+    public void bindAttacks(io.github.butterflysmp.rpg.paper.ultimate.AttackService attacks) {
+        this.attacks = java.util.Objects.requireNonNull(attacks);
+    }
+
+    private io.github.butterflysmp.rpg.paper.ultimate.AttackService attacks;
+
+    /** R10: a teleport that stands ends his attack with no blast. A change of world arrives as a teleport too. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAttackTeleport(org.bukkit.event.player.PlayerTeleportEvent event) {
+        if (attacks != null) {
+            attacks.interrupt(event.getPlayer(), io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.Interrupt.TELEPORT);
+        }
+    }
+
+    /** R10 (R5): a change of world ends it, by its own event too. */
+    @EventHandler
+    public void onAttackWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        if (attacks != null) {
+            attacks.interrupt(event.getPlayer(), io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.Interrupt.WORLD_CHANGE);
+        }
+    }
+
+    /** R10: becoming a passenger (a mount that stands) ends it with no blast. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAttackMount(org.bukkit.event.entity.EntityMountEvent event) {
+        if (attacks != null && event.getEntity() instanceof Player him) {
+            attacks.interrupt(him, io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.Interrupt.PASSENGER);
+        }
+    }
+
     /** L7: at join, no modifier under the window's keys is left on him. */
     @EventHandler
     public void onLaunchJoin(PlayerJoinEvent event) {
