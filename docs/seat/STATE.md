@@ -1,0 +1,271 @@
+# THE SEAT'S STATE
+
+**As of 2026-12-17, about 04:40 US Eastern.** Written by the outgoing seat for the next one. How the seat works is in
+`docs/seat/RULEBOOK.md`.
+
+**PERISHABLE. Re-read before you trust any line here; never adjust a figure by what you think changed:**
+
+```bash
+git fetch --prune
+git ls-remote --heads origin | wc -l          # 26 when this was written (this file's own branch would make 27)
+git ls-remote --heads origin                  # every head in the tables below
+```
+
+**Where each fact came from.** Heads, trees, ancestry, file contents and diffs: the outgoing seat read them from
+origin, and re-read every head on 2026-12-17. PR numbers, PR bodies, test counts, mutations and CI results: Claude
+Code's reports. The outgoing seat could not read them and they are marked *(CC's word)*.
+
+---
+
+## 1. WHAT IS LIVE
+
+- **master** `9e1b912521cd90e0eb36321d8375bf1ac7f2b4df`, tree `176d11a7c47b56df0484aa24a5a4ca70ca1cc73d`. It is the first
+  update, #529 to #538, merged 2026-12-12.
+- **Ben's playtest server** (Apex Hosting, invite only, his friends) runs that build. Ben uploads everything himself by
+  `docs/LIVE-SERVER.md`.
+- **The resource pack on that server** is hosted by Ben on Dropbox. Its fingerprint is
+  `a4d838ebdb29f0891f7148d9a87bac192154e96c` *(CC's word)*. Ben never confirmed the server console's
+  `PACK ... hash=match` line.
+- **26.4 is out. The update to it is on hold**, on Ben's word.
+
+---
+
+## 2. THE STACK ON ORIGIN
+
+One line of 25 branches on master. Every link was checked as an ancestor of the next, 2026-12-17. Every PR below was
+diffed from origin and accepted by the outgoing seat. None is merged.
+
+### The second update, #539 to #558. Built, its gate approved, NOT BOOTED
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #539 | `docs/first-update-notes` | `bc70a7f724442df7bf4353727b7aa9dad64a5fbc` | `77042d0c25b5b77c137e771f27c626672a946432` | LIGHT |
+| #540 | `ranger/a-gilded` | `aa47eee39d02f0ed4bd76c18cd544f43e342e60e` | `5fbbafaf45b883ab0842f44ccdcce257e657b928` | FULL |
+| #541 | `ranger/b-pierce-and-wear` | `b04d2591bbe0a159b716664f24c38dd931a20c02` | `ee3a01de9def614964f27bf9299c16cb5d8c33f3` | FULL |
+| #542 | `hud/a-notice-holds` | `5bb203757a03072822ceed4d16c241d61c5215e2` | `f4c27e63908c55c7c3e345ab0cd2d5fcfe78db8d` | FULL |
+| #543 | `hud/b-cooldown-lines` | `a4da4f3e70472c299edc05a526544d71de7241d1` | `7c70e99d16118563f1498b43c5da89da386c6525` | FULL |
+| #544 | `acc/a-piglin-belt` | `96c4c93ba19a0e75f865537a54274e68d1e8bf63` | `d6ab59e18a83c73d84b4a15b8b183857abb291d6` | LIGHT |
+| #545 | `hud/c-strength-colour` | `138d01f69bce133433e56e64a540ede6a164ed70` | `890375d476f03ccf316713d2015c89cea822bec1` | LIGHT |
+| #546 | `pack/a-fire-icon` | `ad79f2fca71320bb29555243a170b48fac5256a6` | `a702ee135b2b90d277a3cbf546742a75ff6c2f75` | FULL |
+| #547 | `pack/b-gilded-bow-skin` | `119c88ac885fce0c79e74eef7c4361c5d617d0f3` | `98a0bc21bc55a7f6317aafbae9fa873cee41145c` | LIGHT |
+| #548 | `pack/c-gilded-crossbow-skin` | `65c7c433a4e51429bb157773c31543f2bce88e0b` | `b0dda84e0642ed04294f124d9f53a6c8e16a958a` | LIGHT |
+| #549 | `pack/d-fire-flame-art` | `fa547e5768c8f8a1158ac2a224c3104eb86ad48d` | `e2e5d6c7b2eaf0e283ad826cfc6fd7a832333b35` | LIGHT |
+| #550 | `pack/e-slingshot-rest` | `139d1201f11ac718d69263c83771ca44036d37bf` | `7086c31a566608b8bf8b612e67726adc2e07897c` | LIGHT |
+| #551 | `melee/a-spear-reads` | `4e2684b92297738ad24825a7fa2da54c6b3b3366` | `873f6d2bdfcaef589f1b059d80203b04334b7b1a` | LIGHT |
+| #552 | `melee/b-spears` | `f2bfd8f5d0e7a49f6ab28d39f58383c3c22ae39b` | `2dbfd0488b049b2056287c01edab1469073afedc` | FULL |
+| #553 | `ench/b-lunge` | `95f8b8eabde9a40b250206ec2d21d819ec218f3e` | `3d670851e64b1346f9862952f74c43fc979ca1cd` | FULL |
+| #554 | `melee/c-spear-charge` | `ce936faf54b58d7a8697b33273dd5225751ac6a9` | `8130d1e0be56d24bc1a9bde8d27e3ade8db1e45e` | FULL |
+| #555 | `summon/a-no-knock-off` | `a967a2e10b9c52b1d833bb8640582f100f35e0b6` | `863cda98464a4ac472f7fe947e5280c74f09b85e` | FULL |
+| #556 | `loot/a-reads` | `386723aa48b8b97aab0ffc64c50afa134689b348` | `5dac34ad08f0c6c66db9cbe85d476f43250c64c3` | LIGHT |
+| #557 | `loot/b-world-drops` | `94a22effca70d70c623802c29c9c834ce92805b4` | `6e439bbeaf6d8a5762b677774da4b0396c5424be` | FULL |
+| #558 | `gate/second-update` | `719349ed3c9d156b1ab64a09498b90aed99fa113` | `884011195aeeb615ee5562f6fb2d15aa6ed1b8fc` | FULL |
+
+PR numbers and tiers are *(CC's word)*.
+
+**What it holds, in Ben's terms:** the Ranger rebalance; Gilded Slingshot, Gilded Bow and Gilded Crossbow; the Heavy
+Shots and Piercing enchants; slingshot durability; readable action-bar notices and live cooldown lines; Clump of Gold
+renamed Piglin Belt; the Strength bar's colour; the fire icon with Ben's flame; the Gilded Bow and Gilded Crossbow
+skins; the slingshot's picture; the seven spears with a speed-scaled charge; the Lunge enchant; no knock-off from the
+Bone Whistle wolf; and the first loot pass (15 rules in `content/loot/world/drops.yml`).
+
+**The pack changes with it.** New fingerprint `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31,826 bytes *(CC's word,
+executed in `GateSecondUpdateNumbersTest`)*. When this ships, Ben must re-upload the pack zip to Dropbox and change
+`resource-pack-sha1` once (`docs/LIVE-SERVER.md`, the update steps).
+
+### Solar Divergence, #559 to #563. Built and accepted. NOT GATED, NOT BOOTED
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #559 | `melee/d-ultimate-reads` | `01d374686370b082713fc2b5b2ac59f6af920c41` | `fed3073e6f9cb93161917937424e4ac27fe7d9ea` | LIGHT |
+| #560 | `melee/e-ultimate-groundwork` | `d10a3efb629d22a0b1ee0df87ef9ae3fcef9c887` | `a30fcabe7e610cb3b019fc0d9e71c3da294200b0` | FULL |
+| #561 | `melee/f-window` | `90014d87eaadfd473bb25926795c9179a9edf34a` | `42adbfbbecafc4321bd5e144f84a77be95592e33` | FULL |
+| #562 | `melee/g-launch-float` | `7c599f291d2d6bf0bec05eb1d0967f05d2bca2d4` | `81261b41b548b9002b23a30f5158f0ed589a22c2` | FULL |
+| #563 | `melee/h-solar-divergence` | `75c01fdf5cafd69ad636b1901726f7dd5bdbde30` | `7b78e3204d57865858e7f744a5b9b4dda5118e5b` | FULL |
+
+It sits on `gate/second-update`. It holds the first real Fire Melee ultimate: the reads
+(`docs/accounts/melee-ultimate-reads.md`); the 80% reduction every Melee ultimate carries, its number once in
+`content/builds/melee.yml`; an ability of the stone may cost Strength if only melee pools offer it; a timed window
+with a bar at the top of the screen; the launch and the float; the fireball, the crash and its blast; and
+`content/abilities/solar_divergence.yml`, now Fire Melee's default ultimate.
+
+**Counts at its top** *(CC's word)*: core 3545 tests (1 skipped), storage 138, paper 3804; CI green on every head.
+At `gate/second-update`: 97 gates, 844 selftest scenarios.
+
+---
+
+## 3. WHAT IS PENDING, IN ORDER
+
+### 3.1 The boot of `GATE-second-update`. Waiting only on Ben
+
+- **The outgoing seat approved this boot on 2026-12-15**, for head `719349ed`, after diffing PR #558's code and its
+  gate (571 lines) and scenario from origin. **The gate is frozen from that approval.**
+- **The gate file's own status line still reads "NEVER APPROVED".** Approvals were chat messages, and a frozen gate is
+  not edited. Its status changes only by a line appended with the readings.
+- **The approval was a block Ben holds and has not yet pasted to Claude Code.** On 2026-12-17 he said he was not ready
+  to boot. If the new seat boots it, read RULEBOOK FLAG 12 first.
+- **What the approval covers:** the 21 heads of section 2's first table plus master, unmoved. A branch outside that
+  list does not void it. A moved head does.
+- **Its conditions:** the gate's CARRIED STATE, C1 to C14, ticked in order; CI green on every head, read by head
+  commit; C8 must read `dev-pack-on-join: true` in Ben's dev config or STOP before the boot (the one ask needs the
+  pack on his client), and nobody changes his config.
+- **What Ben is told, every time:** do not log in until "R0 PASSED"; accept the server's resource pack if asked; type
+  `/rpg selftest second-update` once; hands off except when a line asks him; three lines will ask (one spear jab, one
+  spear charge, one answer: flame or box); then `/stop`.
+- **Pre-ruled in the gate:** no hit in SJ1 and no charge line in SC1 are UNREAD, not failed. Ben's answer to ASK1 is
+  recorded word for word; "box" is a reading for the seat. A parse error on a form of HS1, PI1, PB1, LT1, LT2 or FI1
+  is an R0 failure; on a form only a droppable row sends, that row is NOT RUN and Ben is given the command that
+  leaves it out.
+- **After his `/stop`:** readings appended under `## THE BOOT'S READINGS` as ONE commit, the first 571 lines byte for
+  byte; CI on that commit read; then the seat rules every DIFFERENT or VOID clause.
+
+### 3.2 The merge of #539 to #558
+
+- The seat's merge approval names every ORIGINAL head and tree from section 2's first table. **The required final tree
+  of master is the tree of `gate/second-update` after its readings commit**, and the readings commit changes only the
+  gate file.
+- The standing merge rulings are RULEBOOK section 6. #558's title says NOT RUN until the readings land, so its squash
+  subject is given explicitly.
+- Ben's "good to merge", then the merge procedure, then the notes PR (in `GATE-second-update.md`, under a dated
+  heading), then the live bundle, then Ben is told to swap the jar AND re-host the pack.
+
+### 3.3 Solar Divergence's gate
+
+- **It is written after 3.2**, because #559 to #563 are first rebased onto the merged update (check with
+  `git range-diff`), and a gate's CARRIED STATE names heads.
+- **It will be the first time any of it is seen in a game.** The jump, the float and the crash all depend on Ben's
+  client. Claude Code's lists of what a boot must settle are in section 5. The gate is written from them.
+- **Most of its rows will be Ben's own hands** (cast, Space, right click, three times): a per-gate exception the seat
+  rules explicitly. The selftest has no driver for the jump key.
+- **The reduction needs a row where a mob's hit really lands on Ben**, inside the SAFETY bound. `#560` prints one
+  `REDUCTION victim= source= in= out=` line per cut hit for that row to read.
+- **Two things the outgoing seat promised Ben it would fold into the gate's PR:**
+  1. the crash's blast has no visual at all today (Claude Code's call 10 on #563); give it Solar Flare's burst as a
+     dated placeholder;
+  2. the header comment of `content/builds/melee_fire.yml` still says every ability in it is a placeholder.
+
+---
+
+## 4. OPEN FOR BEN
+
+None of these blocks the pending boot. Each is a stand-in or an unanswered question; ship nothing as "his decision"
+that is listed here.
+
+**Asked, not answered**
+
+- The Blast Fungus barter chance. It ships at 5%, the seat's placeholder. Asked more than once.
+- Whether mobs from spawners should drop our items. Today they do.
+- **Whether Harvester gets the Melee 80% rule.** He said every Melee ultimate gets it; Harvester is one instant burst
+  with no duration, so today it gets nothing. Asked 2026-12-17.
+- **Whether to fix this:** logging out and back in resets every ability cooldown, ultimates included. Told to Ben
+  2026-12-15; the seat offered to queue a fix; no answer.
+- Solar Divergence's two description lines for the build menu. His to write; it ships with none.
+
+**Stand-ins he will judge in game**
+
+- *Solar Divergence:* the bar's colour (red; the game offers no orange); the "s" after the countdown; the fireball's
+  speed, body, trail, cast sound and burst visual (all Solar Flare's); the crash's speed (1.5 blocks a tick); the
+  crash blast's visual.
+- *Spears:* the charge's reference speed 6.0 and cap 3.0; wear of 1 per landed hit; Lunge's icon (a feather), its
+  table line, and whether its durability cost should pass through Unbreaking.
+- *Ranger:* Piercing passing through allies; its icon and its line "pierces N time(s)"; Heavy Shots' icon and
+  "+4 damage"; slingshot durability 384; the Gilded Slingshot has no skin of its own.
+- *HUD:* the weapon cooldown line's colours; the 30-tick hold of fixed notices; the flame icon raised one pixel.
+- *Loot:* a desert temple's per-structure odds come out near 59% for each of its two items (four chests at 20%).
+- *Older:* "Passive" on tome tooltips; the accessory footers; Blink's cadence line; Lapis Crystal's orb numbers;
+  shields out of gear score; 30 remaining flair lines (1 Ben's, 10 seat placeholders, 19 unmarked).
+
+**Offered, not taken up**
+
+- Converting vanilla armour to ours when it arrives from a chest or a mob. Today only netherite converts.
+- A "once per cooldown" fix for a held fast staff keeping its cooldown line up.
+
+**Waiting on his art**
+
+- His tweaks to the slingshot picture and its three pull pictures (16 by 16). A Gilded Slingshot skin.
+
+**Named for later, not designed**
+
+- A second Fire Melee ultimate. He passed on it on 2026-12-17. The placeholder `ultimate_placeholder_melee` stays in
+  Fire Melee's list until one exists, because the aspect `restless_quake` targets it.
+- Early game gear sets. Custom mob encounters. The PvP pass. More class work. Sources for the items that have none.
+
+**A design chat exists outside this repo.** On 2026-12-17 Ben took a written summary of the game to a separate chat
+to talk design. It cannot see the repo. Whatever comes out of it arrives through Ben, as his decisions, or not at all.
+
+---
+
+## 5. WHAT NO BOOT HAS SHOWN YET (Solar Divergence)
+
+From Claude Code's reports on #561, #562 and #563. Each is UNVERIFIED until a boot reads it.
+
+- The client receives and applies the three transient modifiers (jump strength, gravity, air drag) without a lag
+  that shifts the apex or the float.
+- `getCurrentInput().isJump()` is true on a real Space press, and a held Space launches again on landing.
+- The server's tick count lines up with his motion at the apex; packet jitter does not read as a ceiling.
+- Ben's numbers in play: 8 blocks up, a 2-block sink, a 2-block steer; also with a sprint and with Jump Boost.
+- The bar: ten segments, its colour and text, and its removal on death, quit and end.
+- The takeover: left click, Q and a recast are swallowed silently; weapons are untouched.
+- A teleport, a change of world and a glide each end the float.
+- The crash begins on the burst's own tick. A velocity set every tick really carries a player at about 1.5 blocks a
+  tick.
+- The re-armed landing mark spares him the crash's landing. The blast goes off at his feet, in water too.
+- A crash carried upward does not read as an absorbed fall in mid-air. (Whether vanilla resets fall distance on upward
+  motion was not read.)
+- A crash begun on flat ground blasts in place after about 5 ticks.
+- The fireball's burst strikes and scorches as Solar Flare's does. The third attack's end closes the window at once.
+
+---
+
+## 6. OWED
+
+Recorded so it is not lost. None is urgent.
+
+- `GearScoreBand`'s 182-drop simulation is stale.
+- `ScenarioLint`'s SELF_STAGED does not know a punch.
+- Spectators are not excluded from "nearest player" in `WorldDropService`.
+- A plugin's `fillInventory` also rolls our loot.
+- An armadillo halves vanilla's amount, so a spear charge on one reads slow.
+- Frozen gate rows that would read differently today: GATE-level WD1 and WD2; GATE-selftest ST1; GATE-parties SB2;
+  GATE-ranger-rework DR1 and CB1 and its r0b script; GATE-vanilla-bows R0 and VB1; GATE-accessory-stack CG1 and CG6;
+  GATE-blaze-lantern CU1.
+- Paper's chest-refill setting on Ben's server is unread.
+- `AbilityStrengthCost`: when an ability is refused and the pools are loaded again, anything that captured the first
+  ability registry earlier in `onEnable` keeps it. Bad content only; never met by shipped files.
+- A crash that begins on the ground slides about four ticks and blasts where it is (section 5).
+- Stale prose about the slingshot's stand-in look.
+
+---
+
+## 7. FACTS A NEW SEAT WILL WANT
+
+- **Ben's dev profile** *(CC's READ, 2026-12-15)*: lifetimeXp 712580, level 50, class mage, element fire. So every
+  weapon hit in a gate has two allowed readings.
+- **A staged zombie** has defense 0 and 1000 custom HP for `max_health 200` (GATE-summoner SM12; GATE-playtest MW1).
+- **The dev server hands Ben the pack on join** only while `mining.dev-pack-on-join: true` in his dev config. It read
+  true on 2026-12-15.
+- **Ben's art** reached the outgoing seat as chat uploads. The committed bytes were compared with them for every
+  picture in #547 to #550. The next picture arrives on his own disk (RULEBOOK FLAG 9).
+- **The old game**, `github.com/CreaperCrusher/Butterfly-SMP`, is a reference only when Ben asks for it. He refused it
+  for the loot pass.
+- **The outgoing seat's clone** had its push disabled and could not reach GitHub with credentials. It never wrote to
+  origin. On Ben's instruction of 2026-12-17 it wrote these two files straight into the working tree on his machine,
+  at `docs/seat/`, with his approval of the folder. **They are UNTRACKED until someone commits them** (section 8).
+
+---
+
+## 8. THE FIRST THINGS FOR A FRESH SEAT TO DO
+
+1. Read `CLAUDE.md`, then `docs/seat/RULEBOOK.md`, then this file.
+2. Re-read every head in section 2 from `git ls-remote`. If one moved, find out why before anything else.
+3. **Commit these two files before any boot or merge.** They are untracked. An untracked file fails a boot's
+   "git status is clean" and is a STOP in a merge. One docs-only PR, `Tier: LIGHT`, on top of
+   `melee/h-solar-divergence`, adding `docs/seat/RULEBOOK.md` and `docs/seat/STATE.md` and nothing else; LF in the
+   blobs. Their fingerprints as written are in the outgoing seat's last message to Ben. That PR moves no head that
+   the pending boot's approval names.
+4. Ask Ben to confirm RULEBOOK sections 11 (stop points) and 12 (the helper list). Until he does, stop where the old
+   arrangement would have: before every boot, before every merge, and for anything in RULEBOOK section 2.
+5. Ask Ben whether the `CLAUDE.md` pointer drafted in RULEBOOK section 13 may be added.
+6. Then 3.1, when Ben is ready to boot.
+
+**Keep this file true.** Update it at every stop and before a session ends. A state file that disagrees with git is
+worse than none.
