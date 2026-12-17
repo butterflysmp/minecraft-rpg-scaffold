@@ -1,6 +1,14 @@
 package io.github.butterflysmp.rpg.paper.selftest;
 
+import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.ability.AbilityDefinition;
+import io.github.butterflysmp.rpg.core.build.LandingHook;
+import io.github.butterflysmp.rpg.core.build.Touchdown;
+import io.github.butterflysmp.rpg.core.ultimate.LaunchControl;
+import io.github.butterflysmp.rpg.core.ultimate.UltimateWindows;
+import io.github.butterflysmp.rpg.core.ultimate.WindowAttacks;
+import io.github.butterflysmp.rpg.core.ultimate.WindowContext;
+import io.github.butterflysmp.rpg.core.weapon.MeleeStrength;
 import io.github.butterflysmp.rpg.core.ability.CastSpec;
 import io.github.butterflysmp.rpg.core.ability.ResourceCost;
 import io.github.butterflysmp.rpg.core.combat.AttackCharge;
@@ -120,6 +128,14 @@ class GateSolarDivergenceNumbersTest {
         return out;
     }
 
+    /** The one step that begins with {@code prefix}: exactly one, or the test fails. */
+    private static int indexesOfPrefix(List<String> st, String prefix) {
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < st.size(); i++) if (st.get(i).startsWith(prefix)) out.add(i);
+        assertEquals(1, out.size(), prefix + " in " + st);
+        return out.getFirst();
+    }
+
     // ------------------------------------------------------------------------------------------------ him
 
     private static int hisLevel() {
@@ -182,27 +198,104 @@ class GateSolarDivergenceNumbersTest {
                 io.github.butterflysmp.rpg.paper.mining.PackBytes.line("pack/rpg-pack.zip", built));
     }
 
+    // ------------------------------------------------------------------------------------------------ THE WRITERS (A6)
+
+    /**
+     * THE REAL CORE WRITERS, DRIVEN (Amendment 1, A5 and A6): {@link UltimateWindows}, {@link LaunchControl} and
+     * {@link WindowAttacks}, built as {@code UltimateWindowService} builds them (READ: one trace consumer shared by all three,
+     * the launch and the attack as the window's holds), opened on the SHIPPED ability's window, with recording ports. Every
+     * line they write, and every Strength stamp, lands in ONE list in the order they were written, as they land in the one
+     * server log (READ: the trace and {@code StrengthStamps.onUltimate} both log through {@code adapters.log()}, on his thread).
+     *
+     * <p>The stamp's text is {@link MeleeStrength#stampLine}, its real writer, with the weapon field composed as the paper
+     * side composes it (READ: {@code AttackService}'s {@code restamp} reads the window's ability id, and
+     * {@code StrengthStamps.onUltimate} joins {@code abilityId + ":" + why}). {@code StrengthStamps} itself is not built
+     * here: it needs the plugin's adapters. Its {@code value=} and {@code tick=} are REPORTED by the gate, so 0 stands in.
+     */
+    static final class Rig {
+        final List<String> log = new ArrayList<>();
+        final UUID him = UUID.randomUUID();
+        LandingHook hook;
+        final LaunchControl launches;
+        final WindowAttacks attacks;
+        UltimateWindows windows;
+
+        Rig() {
+            launches = new LaunchControl(new LaunchControl.Body() {
+                @Override public void add(UUID who, LaunchControl.Mod mod, double amount) {}
+                @Override public void remove(UUID who, LaunchControl.Mod mod) {}
+                @Override public void armSafeLanding(UUID who) {}
+                @Override public String name(UUID who) { return HIM; }
+            }, log::add);
+            attacks = new WindowAttacks(new WindowAttacks.Body() {
+                @Override public void fireball(UUID who, long attack, AbilityDefinition f) { log.add("(the fireball flies)"); }
+                @Override public void armLanding(UUID who, LandingHook h) { hook = h; }
+                @Override public void push(UUID who, Vec3 v) {}
+                @Override public void blast(UUID who, AbilityDefinition c, Vec3 at) { log.add("(the blast: " + c.id() + ")"); }
+                @Override public void restamp(UUID who, String why) {
+                    String ability = windows.context(who).map(WindowContext::abilityId).orElse("-");
+                    log.add(MeleeStrength.stampLine(HIM, ability + ":" + why, 0.0, 0));
+                }
+                @Override public String name(UUID who) { return HIM; }
+            }, launches, log::add);
+            windows = new UltimateWindows(List.of(launches, attacks), log::add);
+            launches.bindWindows(windows);
+            attacks.bindWindows(windows);
+        }
+
+        void open() {
+            assertTrue(windows.open(him, HIM, new WindowContext("solar_divergence", "fire", window())));
+        }
+
+        /** A launch from feet at y, risen to the float (the core's own tests' stepping). */
+        void launch(double y) {
+            long flight = launches.onJump(him, y, true);
+            assertTrue(flight >= 0, log.toString());
+            for (int t = 1; t <= 15; t++) launches.step(him, flight, false, y + Math.min(t, 14) * 0.5);
+        }
+
+        /** A fire from the float, its burst at a body 12 east on the floor, the carry to it, and the crash's landing there. */
+        void attack(double y) {
+            assertTrue(windows.fire(him));
+            long id = attacks.fired(him);
+            assertTrue(id >= 0);
+            Vec3 feet = new Vec3(0, y + 7, 0);
+            Vec3 point = new Vec3(12, y, 0);
+            attacks.burst(him, id, point, "mob", feet, false);
+            attacks.step(him, id, new Vec3(11, y, 0), false);
+            hook.landed(new Vec3(11.5, y, 0.5), Touchdown.LANDED);
+        }
+
+        List<String> starting(String head) {
+            return log.stream().filter(l -> l.startsWith(head)).toList();
+        }
+    }
+
+    /** One line's named field, read as the gate reads it. */
+    static String field(String line, String name) {
+        Matcher m = Pattern.compile("(?:^| )" + Pattern.quote(name) + "=(\\S+)").matcher(line);
+        assertTrue(m.find(), name + " in " + line);
+        return m.group(1);
+    }
+
     // ------------------------------------------------------------------------------------------------ WN1
 
-    /** WN1's WINDOW lines, by UltimateWindows' writer's own fields: the shipped charges, and the window's duration. */
+    /** WN1's WINDOW lines, as UltimateWindows WRITES them on the shipped ability: open with 3, ended at its duration. */
     @Test
     void wn1_theWindowLines_charges3_andItEndsAtItsDuration() {
         CastSpec.Window w = window();
-        assertEquals(3, w.charges());
-        assertEquals(200, w.durationTicks());
-        UltimateWindow open = UltimateWindow.open(w.durationTicks(), w.charges());
-        assertEquals("WINDOW open player=" + HIM + " ability=solar_divergence charges=" + open.chargesLeft(),
-                "WINDOW open player=" + HIM + " ability=solar_divergence charges=3");
-        UltimateWindow t = open;
+        Rig rig = new Rig();
+        rig.open();
+        assertEquals(List.of("WINDOW open player=" + HIM + " ability=solar_divergence charges=3"), rig.starting("WINDOW open"));
         int ticks = 0;
-        while (t.end() == null) {
-            t = t.tick();
+        while (rig.windows.isOpen(rig.him)) {
+            rig.windows.tick(rig.him);
             ticks++;
         }
-        assertEquals(UltimateWindow.End.DURATION, t.end());
-        assertEquals("duration", t.end().token());
-        assertEquals(3, t.chargesLeft(), "nothing was fired");
+        assertEquals(List.of("WINDOW end player=" + HIM + " ability=solar_divergence charges=3 reason=duration"),
+                rig.starting("WINDOW end"));
         assertEquals(200, ticks, "it ends on its 200th tick");
+        assertEquals(w.durationTicks(), ticks);
         // The file waits past it: the row's ticks after its first Q press exceed the duration.
         List<String> st = steps("WN1");
         long[] at = clock(st);
@@ -259,13 +352,14 @@ class GateSolarDivergenceNumbersTest {
         long base = tick.get();
         ResourcePool pool = pluginStrengthPool(tick);
         UUID him = UUID.randomUUID();
-        int set = st.indexOf("CMD rpg strength set 100");
+        int set = indexesOfPrefix(st, "CMD rpg strength set ");
+        double staged = Double.parseDouble(st.get(set).substring("CMD rpg strength set ".length()));
         int drop = st.indexOf("DROP selected");
         List<Integer> probes = indexesOf(st, "PROBE_STRENGTH ");
         assertEquals(2, probes.size());
         assertTrue(set < probes.get(0) && probes.get(0) < drop && drop < probes.get(1), st.toString());
         tick.set(base + at[set]);
-        pool.setCurrent(him, ResourceCost.STRENGTH, 100);
+        pool.setCurrent(him, ResourceCost.STRENGTH, staged);
         List<String> out = new ArrayList<>();
         tick.set(base + at[probes.get(0)]);
         out.add(f(pool.current(him, ResourceCost.STRENGTH)));
@@ -278,14 +372,19 @@ class GateSolarDivergenceNumbersTest {
     }
 
     /**
-     * WN1's 70 Strength: read 100.000 before the cast and 30.000 five ticks after it (inside the 100-tick idle a spend
-     * starts, so no regeneration lands between). CONTROL: with no spend, the second read is 100.000.
+     * WN1's 70 Strength (Amendment 1, A8: staged at 90, BELOW his maximum of 100, so no read equals the maximum): read
+     * 90.000 before the cast and 20.000 five ticks after it. The set writes its tick ({@code ResourcePool.setCurrent}, READ,
+     * and {@code /rpg strength set}'s javadoc), and the spend writes the tick again, so neither read lies past the 100-tick
+     * idle and no regeneration lands in either (executed here on the plugin's own constants and the row's own waits).
+     * CONTROL: with no spend, the second read is 90.000; a regeneration would have read above 90.
      */
     @Test
-    void wn1_strength100_then30() throws Exception {
-        assertEquals(List.of("100.000", "30.000"), wn1StrengthReads(true));
+    void wn1_strength90_then20() throws Exception {
+        assertEquals(List.of("90.000", "20.000"), wn1StrengthReads(true));
         assertEquals(new ResourceCost("strength", 70), ability().cost());
-        assertEquals(List.of("100.000", "100.000"), wn1StrengthReads(false), "control: the cost deleted");
+        assertEquals(List.of("90.000", "90.000"), wn1StrengthReads(false), "control: the cost deleted");
+        AtomicLong tick = new AtomicLong();
+        assertEquals("100.000", f(pluginStrengthPool(tick).max(UUID.randomUUID(), ResourceCost.STRENGTH)), "his maximum");
     }
 
     // ------------------------------------------------------------------------------------------------ RD1
@@ -380,25 +479,157 @@ class GateSolarDivergenceNumbersTest {
         return LaunchPlan.of(window().launch());
     }
 
-    /** The LAUNCH line's two bound fields, by LaunchControl's own format. */
-    static String launchFields() {
-        LaunchPlan p = plan();
-        return String.format(Locale.ROOT, "strength=%.4f apex_ticks=%d", p.jumpStrength(), p.risingTicks());
-    }
-
-    /** The FLOAT begin line's three bound fields, by LaunchControl's own format. */
-    static String floatFields() {
-        LaunchPlan p = plan();
-        return String.format(Locale.ROOT, "gravity=%.5f air_drag=%.3f ticks=%d", p.floatGravity(), p.floatAirDrag(), p.floatTicks());
-    }
-
-    /** LF1's bound figures, EXECUTED on the shipped launch block (8 blocks, 30 ticks, sink 2, steer 2). */
+    /**
+     * LF1's bound figures, as LaunchControl WRITES them on the shipped launch block (8 blocks, 30 ticks, sink 2, steer 2):
+     * the LAUNCH line's strength, apex_ticks and charges, and the FLOAT begin line's gravity, air_drag and ticks.
+     */
     @Test
     void lf1_theLaunchAndTheFloat() {
-        assertEquals("strength=1.1848 apex_ticks=14", launchFields());
-        assertEquals("gravity=0.00386 air_drag=2.968 ticks=30", floatFields());   // EXECUTED 2026-12-17, this test's first run
+        Rig rig = new Rig();
+        rig.open();
+        rig.launch(201.0);
+        List<String> launch = rig.starting("LAUNCH ");
+        assertEquals(1, launch.size(), rig.log.toString());
+        assertEquals(List.of(HIM, "1.1848", "14", "3"), List.of(field(launch.getFirst(), "player"),
+                field(launch.getFirst(), "strength"), field(launch.getFirst(), "apex_ticks"), field(launch.getFirst(), "charges")));
+        List<String> begin = rig.starting("FLOAT begin ");
+        assertEquals(1, begin.size(), rig.log.toString());
+        assertEquals(List.of(HIM, "0.00386", "2.968", "30"), List.of(field(begin.getFirst(), "player"),
+                field(begin.getFirst(), "gravity"), field(begin.getFirst(), "air_drag"), field(begin.getFirst(), "ticks")));
         assertEquals(new CastSpec.Window.Launch(8.0, 30, 2.0, 2.0), window().launch());
         assertEquals(8.0, LaunchPhysics.apexBlocks(plan().jumpStrength()), 1e-3, "the apex is Ben's 8 blocks");
+    }
+
+    /**
+     * LF1's clock (Amendment 2, ruling 1): the cast DRIVEN, the stone taken 5 ticks later, GO in the same tick, then a wait
+     * longer than the 195 ticks left of the window. No fire can hold the window past its duration (a fire needs the stone),
+     * so it has ended before the hands-off tell. From GO, his first jump one tick later at the earliest, the launches with
+     * no fire that can begin inside what is left are the same 4 as from the cast ({@link #r2_theLaunchesOneWindowHolds_andTheirFalls}).
+     */
+    @Test
+    void lf1_theClock_theCastTheStoneTakenThenGo_andTheWaitOutlastsTheWindow() {
+        List<String> st = steps("LF1");
+        long[] at = clock(st);
+        int drop = indexesOf(st, "DROP selected").getFirst();
+        int clear = st.lastIndexOf("CLEAR_INVENTORY ");
+        int go = indexesOfPrefix(st, "TELL GO");
+        assertEquals(clear + 1, go);
+        assertEquals(5, at[go] - at[drop], "the stone taken and GO, 5 ticks after the cast");
+        long left = window().durationTicks() - (at[go] - at[drop]);
+        assertEquals(195, left);
+        assertEquals(300, at[go + 1] - at[go], "the wait after GO");
+        assertTrue(at[go + 1] - at[go] > left, "the window has ended before the hands-off tell");
+        assertEquals(100, at[drop - 2] - at[st.indexOf("TELL " + GateSolarDivergenceCommandTest.LF1_TELL)],
+                "about 100 ticks between the first tell and the view before the cast");
+        int launches = 0;
+        for (long start = at[go] - at[drop] + 1; start < window().durationTicks(); start += launchCycleTicks()) launches++;
+        assertEquals(4, launches);
+    }
+
+    /**
+     * AT1's LAUNCH lines (Amendment 2, ruling 1): EVERY one binds strength= and apex_ticks= at LF1's figures; its charges=
+     * is REPORTED, because after a fire LaunchControl writes the charges LEFT. Executed through the real writers: three
+     * launches, each followed by an attack, read 3, 2, 1.
+     */
+    @Test
+    void at1_everyLaunch_strengthAndApexBound_chargesReported() {
+        Rig rig = threeAttacks();
+        List<String> launch = rig.starting("LAUNCH ");
+        assertEquals(3, launch.size(), rig.log.toString());
+        for (String l : launch) {
+            assertEquals(List.of(HIM, "1.1848", "14"), List.of(field(l, "player"), field(l, "strength"), field(l, "apex_ticks")), l);
+        }
+        assertEquals(List.of("3", "2", "1"), launch.stream().map(l -> field(l, "charges")).toList(), "why AT1 reports charges=");
+    }
+
+    // ------------------------------------------------------------------------------------------------ R2: launches a window holds
+
+    /** His vertical drag in the float, as {@code LaunchPhysics.drag} computes it (READ: in float, then widened). */
+    private static double verticalDrag(double airDrag) {
+        float m = (float) airDrag;
+        return (double) Math.max(0f, Math.min(1f, 1f - (1f - 0.98f) * m));
+    }
+
+    /**
+     * ONE LAUNCH WITH NO FIRE, START TO NEXT JUMP, in ticks: the rise (the plan's apex tick), the float (its ticks, from
+     * the apex velocity, on its own gravity and drag: cross-checked against {@code LaunchPhysics.floatSink}), the fall from
+     * where the float leaves him to the floor on vanilla's gravity 0.08 and drag 0.98 (the rule LaunchPhysics solves the
+     * rise with), and one tick to jump again. A MODEL of his client's movement, on the same rule as the solver: INFERRED.
+     */
+    static int launchCycleTicks() {
+        LaunchPlan p = plan();
+        double apex = LaunchPhysics.apexBlocks(p.jumpStrength());
+        double d = verticalDrag(p.floatAirDrag());
+        double v = p.apexVelocity();
+        double y = 0;
+        for (int i = 0; i < p.floatTicks(); i++) {
+            y += v;
+            v = (v - p.floatGravity()) * d;
+        }
+        assertEquals(LaunchPhysics.floatSink(p.floatGravity(), p.floatAirDrag(), p.floatTicks(), p.apexVelocity()), -y, 1e-12);
+        double left = apex + y;
+        double fallen = 0;
+        int fall = 0;
+        double vanilla = verticalDrag(LaunchPhysics.VANILLA_AIR_DRAG);
+        while (fallen < left) {
+            fallen -= v;
+            v = (v - LaunchPhysics.VANILLA_GRAVITY) * vanilla;
+            fall++;
+        }
+        return p.risingTicks() + p.floatTicks() + fall + 1;
+    }
+
+    /**
+     * R2 (Amendment 1): how many launches with no fire can BEGIN inside one window, the first jump one tick after the cast
+     * at the earliest, each the next jump after the last landed; and what that many unabsorbed falls from the apex would
+     * cost him at his staged Defense 10, and at Defense 0. The cooldown (7200) forbids a second cast in the row.
+     */
+    @Test
+    void r2_theLaunchesOneWindowHolds_andTheirFalls() {
+        int cycle = launchCycleTicks();
+        assertEquals(58, cycle);
+        int window = window().durationTicks();
+        int launches = 0;
+        for (int start = 1; start < window; start += cycle) launches++;
+        assertEquals(4, launches);
+        assertTrue(ability().cooldownTicks() > 1200 + 220, "no second cast in LF1 or AT1");
+        double one = RerouteDamagePrice.of(SummonLeap.fallDamage(LaunchPhysics.apexBlocks(plan().jumpStrength())),
+                Optional.empty(), true, hisMax(), Double.NaN, true);
+        assertEquals("318.182", f(launches * Defense.applyDefense(one, hisDefense())));
+        assertEquals("350.000", f(launches * Defense.applyDefense(one, 0)));
+    }
+
+    /**
+     * R2's OTHER READING, KEPT ONLY AS THE REASON (Amendment 2, ruling 1): were a fire possible in LF1, its cycle is shorter
+     * and the launches that fit reach 397.727, above his 350; so LF1 takes the stone after the driven cast, and no fire can
+     * happen there. A fire ends the float early: the crash carries him down at 1.5 a tick. A MODEL, INFERRED: fired at the
+     * apex straight down, the
+     * fireball (speed 2, the shipped file) bursts at the floor from his eye (8 + 1.62, the eye INFERRED); the real
+     * WindowAttacks carries him from the apex toward it until within one step; then one tick to land and one to jump. The
+     * window ends when its third attack ends (charges_spent), so at most two fires can come before further launches.
+     */
+    @Test
+    void r2_withFires_aShorterCycle_andTheLaunchesThatFit() {
+        CastSpec.Window w = window();
+        double apex = LaunchPhysics.apexBlocks(plan().jumpStrength());
+        int flight = (int) Math.ceil((apex + 1.62) / w.attack().fireball().speed());
+        int carry = (int) Math.ceil((apex - w.attack().crash().speedBlocks()) / w.attack().crash().speedBlocks());
+        int fireCycle = plan().risingTicks() + flight + carry + 1 + 1;
+        assertEquals(26, fireCycle);
+        int cycle = launchCycleTicks();
+        int best = 0;
+        for (int fires = 0; fires <= 2; fires++) {
+            int launches = 0;
+            int start = 1;
+            for (int k = 0; start < w.durationTicks(); k++) {
+                launches++;
+                start += k < fires ? fireCycle : cycle;
+            }
+            best = Math.max(best, launches);
+        }
+        assertEquals(5, best, "two fires first, then three launches with no fire");
+        double one = RerouteDamagePrice.of(SummonLeap.fallDamage(apex), Optional.empty(), true, hisMax(), Double.NaN, true);
+        assertEquals("397.727", f(best * Defense.applyDefense(one, hisDefense())));
     }
 
     /** LF1 and AT1 read his column's air before the tell: 11 blocks from his feet up, so the launch's head clears them. */
@@ -416,23 +647,90 @@ class GateSolarDivergenceNumbersTest {
 
     // ------------------------------------------------------------------------------------------------ AT1
 
-    /** AT1's line fields: ATTACK fire's range=, the charges each fire leaves, CRASH begin's speed=. */
+    /**
+     * R4 (Amendment 1): the setup's preflight_void box, from his stand F (his feet block). What AT1's fire and blast can ACT
+     * on: from S = F + 12 east, the fireball's 20 and the blast's 8 = 28 every way along the ground (dx -16 to 40, dz -28 to
+     * 28); and from the bodies' line, F + 24, where a crash aimed as the tell says comes down, the same 28 east (to 52). The
+     * verb reads heights only within 8 of his feet ({@code SelfTestVoid.parse}), and only the columns outside the pad's
+     * footprint, interior and rim. EXECUTED: the columns it reads.
+     */
+    @Test
+    void at1_theVoidBoxCoversAFireAndABlastAlongTheGround() {
+        List<String> setup = GateSolarDivergenceCommandTest.loaded().gates().get(GateSolarDivergenceCommandTest.GATE)
+                .getFirst().steps().stream().filter(s -> s.verb() == Scenario.Verb.PREFLIGHT_VOID).map(Scenario.Step::arg).toList();
+        assertEquals(List.of("-16 -28 52 28 -8 8"), setup);
+        SelfTestVoid.Box box = SelfTestVoid.parse(setup.getFirst()).orElseThrow();
+        CastSpec.Window w = window();
+        int reach = (int) Math.ceil(w.attack().fireball().rangeBlocks() + w.attack().crash().radius());
+        assertEquals(28, reach);
+        int s = 12;
+        int bodies = 24;
+        assertEquals(List.of(s - reach, -reach, bodies + reach, reach, -8, 8),
+                List.of(box.x1(), box.z1(), box.x2(), box.z2(), box.dy1(), box.dy2()));
+        int outside = 0;
+        for (int dx = box.x1(); dx <= box.x2(); dx++) {
+            for (int dz = box.z1(); dz <= box.z2(); dz++) if (SelfTestVoid.outsideFootprint(dx, dz)) outside++;
+        }
+        assertEquals(2483, outside);
+        assertEquals("box=-16..52 east -28..28 south dy=-8..8", box.label());
+    }
+
+    /** AT1, three attacks driven through the real writers. */
+    static Rig threeAttacks() {
+        Rig rig = new Rig();
+        rig.open();
+        for (int i = 0; i < 3; i++) {
+            rig.launch(201.0);
+            rig.attack(201.0);
+        }
+        return rig;
+    }
+
+    /**
+     * AT1's line fields, as WindowAttacks and UltimateWindows WRITE them on the shipped ability: ATTACK fire's range=20.0
+     * and charges= 2, 1, 0 in order; CRASH begin's speed=1.50; after the third, WINDOW end charges=0 reason=charges_spent.
+     */
     @Test
     void at1_theAttackLines() {
-        CastSpec.Window w = window();
-        assertEquals("range=20.0", String.format(Locale.ROOT, "range=%.1f", w.attack().fireball().rangeBlocks()));
-        assertEquals("speed=1.50", String.format(Locale.ROOT, "speed=%.2f", w.attack().crash().speedBlocks()));
-        List<Integer> left = new ArrayList<>();
-        UltimateWindow x = UltimateWindow.open(w.durationTicks(), w.charges());
-        for (int i = 0; i < 3; i++) {
-            x = x.launched().fire();
-            left.add(x.chargesLeft());
-            x = x.attackEnded(UltimateWindow.AttackEnd.CRASH_LANDED);
-            if (x.end() == null) x = x.landed();
+        Rig rig = threeAttacks();
+        List<String> fire = rig.starting("ATTACK fire ");
+        assertEquals(List.of("20.0", "20.0", "20.0"), fire.stream().map(l -> field(l, "range")).toList());
+        assertEquals(List.of("2", "1", "0"), fire.stream().map(l -> field(l, "charges")).toList());
+        List<String> begin = rig.starting("CRASH begin ");
+        assertEquals(List.of("1.50", "1.50", "1.50"), begin.stream().map(l -> field(l, "speed")).toList());
+        assertEquals(List.of("mob", "mob", "mob"), rig.starting("ATTACK burst ").stream().map(l -> field(l, "cause")).toList());
+        assertEquals(List.of("WINDOW end player=" + HIM + " ability=solar_divergence charges=0 reason=charges_spent"),
+                rig.starting("WINDOW end"));
+    }
+
+    /**
+     * A5: AT1d's order, as the real WindowAttacks writes it with the stamp's real text: every ATTACK burst line is
+     * IMMEDIATELY FOLLOWED by the stamp weapon=solar_divergence:burst; every CRASH end ... blast=true line is IMMEDIATELY
+     * PRECEDED by the stamp weapon=solar_divergence:blast, and that by the blast itself (whose PLAYERHIT lines it writes).
+     */
+    @Test
+    void at1_theStampsSitBesideTheirLines() {
+        Rig rig = threeAttacks();
+        List<String> log = rig.log;
+        String burst = MeleeStrength.stampLine(HIM, "solar_divergence:burst", 0.0, 0);
+        String blast = MeleeStrength.stampLine(HIM, "solar_divergence:blast", 0.0, 0);
+        assertTrue(burst.startsWith("STRENGTH stamp player=" + HIM + " weapon=solar_divergence:burst value="), burst);
+        int bursts = 0;
+        int ends = 0;
+        for (int i = 0; i < log.size(); i++) {
+            if (log.get(i).startsWith("ATTACK burst ")) {
+                assertEquals(burst, log.get(i + 1), "after " + log.get(i));
+                bursts++;
+            }
+            if (log.get(i).startsWith("CRASH end ") && log.get(i).contains(" blast=true")) {
+                assertEquals(blast, log.get(i - 1), "before " + log.get(i));
+                assertEquals("(the blast: solar_divergence_crash)", log.get(i - 2));
+                assertEquals("landed", field(log.get(i), "reason"));
+                ends++;
+            }
         }
-        assertEquals(List.of(2, 1, 0), left);
-        assertEquals(UltimateWindow.End.CHARGES_SPENT, x.end());
-        assertEquals("charges_spent", x.end().token());
+        assertEquals(3, bursts);
+        assertEquals(3, ends);
     }
 
     /**
@@ -478,11 +776,11 @@ class GateSolarDivergenceNumbersTest {
     // ------------------------------------------------------------------------------------------------ SAFETY's other figure
 
     /**
-     * NOT IN THE PLANNED SUM (the brief): ONE UNABSORBED FALL FROM THE LAUNCH'S APEX, the failure case of LF1 and AT1 if the
-     * safe landing did not hold. Vanilla's fall rule (READ, javap, the 26.3 server jar: {@code floor(fall + 1e-6 - 3)}),
+     * NOT IN THE PLANNED SUM (the brief): ONE UNABSORBED FALL FROM THE LAUNCH'S APEX, the failure case of LF1 if the safe
+     * landing did not hold (AT1 runs with fall_damage off, Amendment 1 R3). Vanilla's fall rule (READ, javap, the 26.3 server jar: {@code floor(fall + 1e-6 - 3)}),
      * {@code SummonLeap.fallDamage}; rerouted as a FALL through {@code RerouteDamagePrice.of} (no mob source; his bar
-     * puppeted, so over 20) at his custom maximum 350. At his staged Defense 10 and at the worst, 0. The tells ask for up
-     * to FOUR launches (LF1 one, AT1 up to three).
+     * puppeted, so over 20) at his custom maximum 350. At his staged Defense 10 and at the worst, 0. LF1's GO asks ONE launch; how many
+     * one window can hold is {@link #r2_theLaunchesOneWindowHolds_andTheirFalls} (reading 1; the stone is taken, so it is the only one).
      */
     @Test
     void safety_oneUnabsorbedFallFromTheApex() {
@@ -493,7 +791,7 @@ class GateSolarDivergenceNumbersTest {
         assertEquals("87.500", f(custom));
         assertEquals(custom, DamageScale.toCustom(vanilla, hisMax(), Double.NaN, true), 0.0);
         assertEquals("79.545", f(Defense.applyDefense(custom, hisDefense())));
-        assertEquals("350.000", f(4 * Defense.applyDefense(custom, 0)), "four unabsorbed falls at Defense 0: his whole maximum");
+        assertEquals("350.000", f(4 * Defense.applyDefense(custom, 0)), "four at Defense 0: his whole maximum");
         assertEquals("318.182", f(4 * Defense.applyDefense(custom, hisDefense())));
     }
 }

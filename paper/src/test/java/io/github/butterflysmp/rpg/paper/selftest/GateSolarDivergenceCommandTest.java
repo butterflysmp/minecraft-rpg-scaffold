@@ -97,6 +97,7 @@ class GateSolarDivergenceCommandTest {
         List<String> setup = loaded().gates().get(GATE).getFirst().steps().stream().map(s -> s.verb() + " " + s.arg()).toList();
         assertEquals("PAD ", setup.getFirst());
         assertTrue(setup.contains("PREFLIGHT -2 -13 45 13"), "the pad's whole interior");
+        assertTrue(setup.contains("PREFLIGHT_VOID -16 -28 52 28 -8 8"), "AT1's reach beside the pad (R4)");
         assertTrue(setup.contains("TRACE true") && setup.contains("DIFFICULTY normal"), setup.toString());
         assertTrue(setup.contains("CMD time set 18000") && setup.contains("CMD weather clear"), setup.toString());
         assertTrue(setup.contains("CMD gamerule spawn_mobs false"), setup.toString());
@@ -181,32 +182,96 @@ class GateSolarDivergenceCommandTest {
         assertEquals("CMD kill @e[tag=r1,distance=..16]", st.getLast());
     }
 
-    /** The seat's words for each real-hands tell, tightened by CC, and the hands-off tell after. */
-    static final String LF1_TELL = "Your turn now. Press the Ability Stone's ultimate key once. Then press Space once and let"
-            + " go. Touch nothing until you are back on the ground and the next message appears.";
-    static final String AT1_TELL = "Your turn now. Three zombies stand 12 blocks in front of you. Press the Ability Stone's"
-            + " ultimate key once. Then press Space once: you are thrown up. While you are in the air, look at the zombies and"
-            + " right-click with the stone: a fireball flies at them, and you crash down where it lands. You may do that up to"
-            + " three times, pressing Space again from the ground each time. Then take your hands off until the next message.";
+    /**
+     * The seat's words for each real-hands tell, tightened by CC, and the hands-off tell after. LF1's two (Amendment 2,
+     * ruling 1): the first prepares him; the second, after the driven cast and the stone taken, says GO.
+     */
+    static final String LF1_TELL = "Your turn comes in a few seconds. A bar will appear at the top of your screen. When the next"
+            + " message says GO, press Space once and let go. Touch nothing else until you are back on the ground and the next"
+            + " message appears. If the landing hurts you, stop and touch nothing more.";
+    static final String LF1_GO = "GO: press Space once now, and let go.";
+    static final String AT1_TELL = "Your turn now. Three zombies stand 12 blocks in front of you. Press Q once: your Drop key is"
+            + " the Ability Stone's ultimate key. Then press Space once: you are thrown up. While you are in the air, look at the"
+            + " zombies and right-click with the stone: a fireball flies, and you are carried to wherever it lands. Aim only at the"
+            + " zombies: the platform has edges. You may do that up to three times, pressing Space again from the ground each time."
+            + " Then take your hands off until the next message.";
 
-    /** LF1, AT1: real hands; his column read before the tell; a generous wait; nothing driven; the window's end waited out. */
+    /** The world's fall-damage rule (READ: {@code GameRules.FALL_DAMAGE} is {@code fall_damage}, the pinned 26.3 API jar). */
+    static final String FALL_ON = "CMD gamerule fall_damage true";
+    static final String FALL_OFF = "CMD gamerule fall_damage false";
+
+    /**
+     * R2, R3 (Amendment 1): fall damage is set ON in LF1 before its tell; OFF in AT1 after its staging and before its tell,
+     * and ON again after its hands-off wait; ON again as ASK1's first step. The scenario keeps these steps (Amendment 2,
+     * ruling 2); the run's restore, which now captures and puts back fall_damage ({@code SelfTestPadWiringTest
+     * .theSnapshotCapturesAndRestoresFallDamage}), is the backstop for an end that does not reach them. Every other row and
+     * the setup leave it alone; the last fall_damage command the gate sends is ON.
+     */
     @Test
-    void lf1_at1_realHands_aTellAndAGenerousWait_noDrivenPress() {
-        for (String row : List.of("LF1", "AT1")) {
-            List<String> st = steps(row);
-            List<String> tells = st.stream().filter(s -> s.startsWith("TELL ")).toList();
-            assertEquals(2, tells.size(), row);
-            assertEquals("TELL " + (row.equals("LF1") ? LF1_TELL : AT1_TELL), tells.getFirst());
-            assertTrue(tells.getLast().startsWith("TELL Hands off now."), row);
-            int tell = st.indexOf(tells.getFirst());
-            assertEquals("PROBE_BLOCKS AIR 0 0 0 0 10 0", st.get(tell - 1), row + ": his column read just before");
-            assertTrue(Long.parseLong(st.get(tell + 1).substring(5)) >= 600, row + ": a generous wait");
-            int off = st.indexOf(tells.getLast());
-            assertTrue(Long.parseLong(st.get(off + 1).substring(5)) > GateSolarDivergenceNumbersTest.window().durationTicks(),
-                    row + ": a window cast at the first wait's last tick has ended before the next row");
-            assertTrue(st.stream().noneMatch(s -> s.startsWith("ATTACK ") || s.startsWith("USE ") || s.startsWith("SWING ")
-                    || s.startsWith("DROP ") || s.startsWith("CMD damage")), row + ": his own hands");
+    void fallDamage_onInLf1_offInAt1ForItsHands_onAgainAfter_andLast() {
+        for (String row : List.of("WN1", "RD1")) {
+            assertTrue(steps(row).stream().noneMatch(s -> s.startsWith("CMD gamerule fall_damage")), row);
         }
+        assertTrue(loaded().gates().get(GATE).getFirst().steps().stream().noneMatch(s -> s.arg().startsWith("gamerule fall_damage")));
+        assertEquals(List.of(FALL_ON), steps("LF1").stream().filter(s -> s.startsWith("CMD gamerule fall_damage")).toList());
+        List<String> at1 = steps("AT1");
+        assertEquals(List.of(FALL_OFF, FALL_ON), at1.stream().filter(s -> s.startsWith("CMD gamerule fall_damage")).toList());
+        int off = at1.indexOf(FALL_OFF);
+        int on = at1.indexOf(FALL_ON);
+        assertTrue(at1.indexOf(zombie("a3", 12, 2, "0.0", "1000.0")) < off && at1.indexOf("PROBE_AT a3") < off, "after the staging");
+        assertTrue(at1.get(off + 1).startsWith("TELL Your turn now."), "just before the tell");
+        assertTrue(at1.get(on - 2).startsWith("TELL Hands off now.") && at1.get(on - 1).startsWith("WAIT "), "after the hands-off wait");
+        List<String> every = all().stream().filter(s -> s.startsWith("CMD gamerule fall_damage")).toList();
+        assertEquals(FALL_ON, every.getLast());
+        assertEquals(FALL_ON, steps("ASK1").getFirst());
+    }
+
+    /**
+     * LF1 (Amendment 2, ruling 1): his column read and fall damage ON before the first tell; the view one tick before the
+     * DRIVEN cast; the stone TAKEN after it (no stone, no StoneCaster.cast, so no fire in the row); then GO; the only
+     * press is the one drop, and no other step presses, uses, swings or hits him.
+     */
+    @Test
+    void lf1_theCastDriven_theStoneTaken_thenGo_hisSpaceOnly() {
+        List<String> st = steps("LF1");
+        List<String> tells = st.stream().filter(s -> s.startsWith("TELL ")).toList();
+        assertEquals(List.of("TELL " + LF1_TELL, "TELL " + LF1_GO), tells.subList(0, 2));
+        assertEquals(3, tells.size());
+        assertTrue(tells.getLast().startsWith("TELL Hands off now."));
+        int tell = st.indexOf("TELL " + LF1_TELL);
+        assertEquals(List.of("PROBE_BLOCKS AIR 0 0 0 0 10 0", FALL_ON), st.subList(tell - 2, tell), "column read, fall ON");
+        int drop = st.indexOf("DROP selected");
+        assertEquals(1, st.stream().filter("DROP selected"::equals).count());
+        assertEquals(List.of(VIEW, "WAIT 1"), st.subList(drop - 2, drop), "the view one tick before the cast");
+        assertTrue(tell < drop && st.indexOf("WAIT 100") == tell + 1, "the first tell, then about 100 ticks, then the cast");
+        int clear = st.lastIndexOf("CLEAR_INVENTORY ");
+        assertTrue(st.get(drop + 1).startsWith("WAIT ") && clear == drop + 2, "a short wait, then the stone taken");
+        assertEquals("TELL " + LF1_GO, st.get(clear + 1), "GO only once the stone is gone");
+        assertTrue(st.subList(clear, st.size()).stream().noneMatch(s -> s.startsWith("STONE") || s.startsWith("HOLD ")
+                || s.startsWith("CMD rpg give") || s.startsWith("CMD give")), "nothing gives the stone back in the row");
+        assertTrue(st.stream().noneMatch(s -> s.startsWith("ATTACK ") || s.startsWith("USE ") || s.startsWith("SWING ")
+                || s.startsWith("CMD damage")), "his own hands: no press but the one driven Q");
+        int off = st.indexOf(tells.getLast());
+        assertTrue(Long.parseLong(st.get(off + 1).substring(5)) > 0 && off == st.size() - 2, "a short wait ends the row");
+    }
+
+    /** AT1: real hands; his column read before the tell; a generous wait; nothing driven; the window's end waited out. */
+    @Test
+    void at1_realHands_aTellAndAGenerousWait_noDrivenPress() {
+        List<String> st = steps("AT1");
+        List<String> tells = st.stream().filter(s -> s.startsWith("TELL ")).toList();
+        assertEquals(2, tells.size());
+        assertEquals("TELL " + AT1_TELL, tells.getFirst());
+        assertTrue(tells.getLast().startsWith("TELL Hands off now."));
+        int tell = st.indexOf(tells.getFirst());
+        assertEquals("PROBE_BLOCKS AIR 0 0 0 0 10 0", st.get(tell - 2), "his column read just before");
+        assertEquals(FALL_OFF, st.get(tell - 1), "fall damage set just before the tell");
+        assertTrue(Long.parseLong(st.get(tell + 1).substring(5)) >= 600, "a generous wait");
+        int off = st.indexOf(tells.getLast());
+        assertTrue(Long.parseLong(st.get(off + 1).substring(5)) > GateSolarDivergenceNumbersTest.window().durationTicks(),
+                "a window cast at the first wait's last tick has ended before the next row");
+        assertTrue(st.stream().noneMatch(s -> s.startsWith("ATTACK ") || s.startsWith("USE ") || s.startsWith("SWING ")
+                || s.startsWith("DROP ") || s.startsWith("CMD damage")), "his own hands");
     }
 
     /** The only hits aimed at him are RD1's two; ONE ask, in ASK1, the last row, the seat's words. */
@@ -220,7 +285,7 @@ class GateSolarDivergenceCommandTest {
         }
         assertEquals(2, steps("RD1").stream().filter(HIT::equals).count());
         assertEquals(1, all().stream().filter(s -> s.startsWith("ASK ")).count());
-        assertEquals(List.of("ASK 1 " + SelfTestAsk.DO_FIRST_TICKS + " words " + ASK), steps("ASK1"));
+        assertEquals(List.of(FALL_ON, "ASK 1 " + SelfTestAsk.DO_FIRST_TICKS + " words " + ASK), steps("ASK1"));
         assertEquals("ASK1", loaded().gates().get(GATE).getLast().row());
     }
 
