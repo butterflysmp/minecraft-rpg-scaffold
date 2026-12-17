@@ -552,3 +552,40 @@ before and after. **CI on these six new heads was started by the pushes and has 
 
 **NEXT, IN ORDER:** (1) read CI on the six rebased heads; (2) the merge-procedure PR for Ben's rule; (3) 3.3, Solar
 Divergence's gate, written by the seat on the rebased heads, then stop 1 (Ben's "ready") before its boot.
+
+### 2026-12-17, about 07:20 US Eastern. CI READ ON THE REBASED STACK; THE HELPERS DEFINED (#567); NOT YET LOADABLE
+
+**Ben read the merge's summary and answered "Ok".** That is stop 10 passed (a full stack summarised), and nothing
+more: it is not a "ready" and not a "good to merge".
+
+**CI, read by head from `gh pr list ... statusCheckRollup`:** two `COMPLETED SUCCESS` checks on each of #559 `80283b0e`,
+#560 `e8646912`, #561 `c2be0b3e`, #562 `19c2f298`, #563 `ee5ef139`, #564 `ed775b55`, #565 `965a4fd3` and #566
+`03a1b551`. (#564's head moves with this entry, and #566 and #567 are rebased onto it; read them again.)
+
+**Two PRs above this one, both rule or helper files, both Ben's to approve at the next merge:**
+
+- **#566, `docs/merge-ci-carried`:** Ben's rule of 2026-12-17 written into `.claude/skills/merge-procedure/SKILL.md`.
+- **#567, `docs/seat-helpers`:** the four helpers of RULEBOOK section 12, one file each under `.claude/agents/`:
+  `builder` (Opus), `searcher` (Haiku), `test-runner` (Haiku), `first-pass-reviewer` (Sonnet).
+
+**How helpers are defined (RULEBOOK section 12's third open point). READ on 2026-12-17 by a claude-code-guide helper,
+so it is that helper's word, and it said its own quotes need spot-checking:** a Markdown file in `.claude/agents/` with
+YAML frontmatter; only `name` and `description` are required; `model` takes `sonnet`, `opus`, `haiku`, `fable`,
+`inherit` or a full id; a helper starts with `CLAUDE.md` but not the conversation, and whether path-scoped rules load
+for it is not stated; a tool list cannot limit Bash to named commands (a hook or a settings rule would); a worktree
+helper branches from the default branch, not from the stack, so the builder is NOT given `isolation: worktree`.
+
+**EXECUTED, and it disagrees with the documentation:** in the session that wrote the four files, the Agent tool
+answered `Agent type 'searcher' not found`, twice, about a minute apart. So they did not load without a restart.
+**A fresh seat: list the agent types first.** If the four are there, use them. If not, run each role through the
+general helper with the role's model and the file's text as its instructions, and say so in the record.
+
+**Not enforced:** the test-runner's and the reviewer's command limits are instructions. No hook, no settings rule.
+FLAG 3 (the permission settings) is still not started.
+
+**NEXT, 3.3, Solar Divergence's gate. Nothing of it is started.** In order: (1) the seat reads #560 to #563 from
+origin itself (the outgoing seat accepted them; the new seat has not read them: about 5,500 added lines, 61 main-source
+files); (2) the seat writes the gate's brief from section 5's list, with the per-gate exception for Ben's own hands
+ruled explicitly, the SAFETY sum for the reduction row executed, and the two promised items (the crash blast's
+placeholder visual; `melee_fire.yml`'s header comment); (3) the builder builds the gate PR from that brief; (4) the
+first-pass reviewer, then the seat, from origin; (5) the seat's boot approval; (6) stop 1, Ben's "ready".
