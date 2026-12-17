@@ -508,3 +508,47 @@ read again immediately before its own squash, as the procedure says.**
 **After the merge, in order (3.2):** the notes PR (in `GATE-second-update.md`, under a dated heading, left open as
 the next base); the live bundle; Ben is told to swap the jar AND re-host the pack (the pack's sha1 is now
 `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, read at this boot's R0g).
+
+### 2026-12-17, 05:54 to 07:10 US Eastern. THE MERGE OF #539 TO #558: DONE. 3.2 IS DONE
+
+**Ben's word: "yes"**, typed in the lead session to the seat's question "Good to merge #539 to #558 into master?"; all
+20 heads were re-read EQUAL from `git ls-remote` after it and before the first squash.
+
+**Master is `171533370dc2c454bb6e51241e3ee3957809cf54`, tree `98981668e98c6f923661cdaab8643d24fb2ee364`, EQUAL to the
+required final tree.** Twenty single-parent squashes on `9e1b9125`, each with its PR's original tree. The table of
+squashes, the script fault on #543, and everything else about the merge is in the notes: **PR #565,
+`docs/second-update-notes` at `965a4fd3`, on master, LIGHT, left open as the next base** (`docs/gates/
+GATE-second-update.md`, "## NOTES AFTER THE MERGE OF #539 TO #558"). Sections 2 and 3 above are stale by this entry.
+
+**BEN'S RULE OF 2026-12-17 (stop 6: a change to the merge procedure, approved by him: "yes i do").** His words and the
+seat's four-point wording are in the notes, part B. In short: a rebased head whose tree is identical to a head CI
+passed on is squashed without waiting for CI again; anything else waits; master's own CI is read after the last squash
+and before any live bundle. Used from #545 on. **OWED: write it into `.claude/skills/merge-procedure/SKILL.md` as its
+own PR, for Ben.** Until that PR merges, the rule's only written home is the notes and this entry.
+
+**The seat's own fault in this merge, for the next seat:** the first chain script pushed a rebased head while its PR
+still pointed at the old base branch; GitHub read a conflict, started no pull_request run, and the script waited 30
+minutes. Move the PR's base to master FIRST, then push. And the seat told Ben "12 minutes per PR" from totals without
+looking at where the time went; it was 2.5 minutes of CI and one stuck wait. Look before quoting a rate.
+
+**The live bundle is built**, on `17153337`, in `live-bundle/` (ignored by git): plugin jar SHA-256
+`3564430f711bcc9fa617ce944d4863aaf1dde9994a371419a2ab5a28f031c5f1`; pack sha1
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, CHANGED. Paper and PacketEvents unchanged. Ben is told to swap
+the jar AND re-host the pack. **Section 1 (WHAT IS LIVE) is stale until he says he has done it.**
+
+**The stack on origin now** (8 heads, read from `git ls-remote --heads origin` after the pushes). #559 to #564 were
+rebased onto #565 by the seat: every commit `=` in `git range-diff`, and each PR's diff against its base byte-identical
+before and after. **CI on these six new heads was started by the pushes and has NOT been read.**
+
+| PR | branch | head | was | base |
+|---|---|---|---|---|
+| #565 | `docs/second-update-notes` | `965a4fd3` | new | `master` |
+| #559 | `melee/d-ultimate-reads` | `80283b0e` | `01d37468` | #565 |
+| #560 | `melee/e-ultimate-groundwork` | `e8646912` | `d10a3efb` | #559 |
+| #561 | `melee/f-window` | `c2be0b3e` | `90014d87` | #560 |
+| #562 | `melee/g-launch-float` | `19c2f298` | `7c599f29` | #561 |
+| #563 | `melee/h-solar-divergence` | `ee5ef139` | `75c01fdf` | #562 |
+| #564 | `docs/seat-handoff` | this commit, on `977bc305` | `f81f0361` | #563 |
+
+**NEXT, IN ORDER:** (1) read CI on the six rebased heads; (2) the merge-procedure PR for Ben's rule; (3) 3.3, Solar
+Divergence's gate, written by the seat on the rebased heads, then stop 1 (Ben's "ready") before its boot.
