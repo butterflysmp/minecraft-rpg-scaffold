@@ -13,7 +13,8 @@
 # taken, then his one launch and float. AT1: up to three attacks at three NoAI zombies 12 ahead of his stand (a1, a2, a3;
 # attack damage 0, max health 1000).
 # FALL DAMAGE (the seat's Amendment 1, R2 and R3): ON in LF1 (its only witness that the launch's own fall is absorbed),
-# OFF in AT1 from just before its tell to just after its hands-off wait, then ON again; ASK1 sets it ON again first. The
+# OFF in AT1 from just before its tell until he is back on the pad (Amendment 3, item 1: `return`, 20 ticks, then ON); ASK1
+# does the same first. The
 # scenario's steps cover a run that reaches them; the run's restore (SelfTestSnapshot, fall_damage added by Amendment 2,
 # ruling 2) puts the run-start value back on every end that reaches it. preflight_void: no solid block outside the pad,
 # in the reach of AT1's fireball and blast.
@@ -143,7 +144,8 @@ RD1:
   - wait: 200
   - cmd: "kill @e[tag=r1,distance=..16]"
 
-# LF1: HIS OWN LAUNCH AND FLOAT (real hands: his Space only). His stand F; his column read for open air before the tell.
+# LF1: HIS OWN LAUNCH AND FLOAT (real hands: his Space only). His stand M = F + (21, 0, 0), the middle of the pad's interior
+# (Amendment 3, item 2: 13.5 blocks from the north and south rims, 23.5 west, 24.5 east); his column read for open air there.
 # The cast is DRIVEN (Amendment 2, ruling 1), then the stone is taken (clear_inventory), so no fire can happen in LF1: a
 # fire is StoneCaster's, and nothing in the window, the bar, the launch or the reduction reads his hand (READ). 300 ticks
 # after GO is longer than the 195 left of the window's 200.
@@ -171,7 +173,7 @@ LF1:
   - close: ""
   - wait: 2
   - expect_cell: "melee fire"
-  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "execute align xz positioned ~21.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
   - stone: ""
   - hold: stone
   - cmd: "rpg heal 1000000"
@@ -179,7 +181,7 @@ LF1:
   - wait: 20
   - probe_blocks: "AIR 0 0 0 0 10 0"
   - cmd: "gamerule fall_damage true"
-  - tell: "Your turn comes in a few seconds. A bar will appear at the top of your screen. When the next message says GO, press Space once and let go. Touch nothing else until you are back on the ground and the next message appears. If the landing hurts you, stop and touch nothing more."
+  - tell: "Your turn comes in a few seconds. Stand still: do not walk. A bar will appear at the top of your screen. When the next message says GO, press Space once and let go. Touch nothing else until you are back on the ground and the next message appears. If the landing hurts you, stop and touch nothing more."
   - wait: 100
   - cmd: "tp @s ~ ~ ~ -90 0"
   - wait: 1
@@ -246,6 +248,8 @@ AT1:
   - probe: "a3 64"
   - tell: "Hands off now. The last part begins in about ten seconds."
   - wait: 220
+  - return: ""
+  - wait: 20
   - cmd: "gamerule fall_damage true"
   - cmd: "kill @e[tag=a1,distance=..64]"
   - cmd: "kill @e[tag=a2,distance=..64]"
@@ -253,5 +257,7 @@ AT1:
 
 # ASK1: THE ONE ASK, Ben's own eyes, after the rows (the seat's words). Its own row.
 ASK1:
+  - return: ""
+  - wait: 20
   - cmd: "gamerule fall_damage true"
   - ask: "1 3600 words While Solar Divergence was active, did a red bar at the top of your screen show your charges and count the seconds down? Answer: yes, or no."

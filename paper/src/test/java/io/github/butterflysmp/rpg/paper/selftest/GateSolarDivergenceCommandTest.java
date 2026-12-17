@@ -186,7 +186,8 @@ class GateSolarDivergenceCommandTest {
      * The seat's words for each real-hands tell, tightened by CC, and the hands-off tell after. LF1's two (Amendment 2,
      * ruling 1): the first prepares him; the second, after the driven cast and the stone taken, says GO.
      */
-    static final String LF1_TELL = "Your turn comes in a few seconds. A bar will appear at the top of your screen. When the next"
+    static final String LF1_TELL = "Your turn comes in a few seconds. Stand still: do not walk. A bar will appear at the top of"
+            + " your screen. When the next"
             + " message says GO, press Space once and let go. Touch nothing else until you are back on the ground and the next"
             + " message appears. If the landing hurts you, stop and touch nothing more.";
     static final String LF1_GO = "GO: press Space once now, and let go.";
@@ -202,7 +203,8 @@ class GateSolarDivergenceCommandTest {
 
     /**
      * R2, R3 (Amendment 1): fall damage is set ON in LF1 before its tell; OFF in AT1 after its staging and before its tell,
-     * and ON again after its hands-off wait; ON again as ASK1's first step. The scenario keeps these steps (Amendment 2,
+     * and ON again only after its hands-off wait, a {@code return} to the pad and 20 ticks standing there (Amendment 3, item
+     * 1); ASK1 the same, as its first three steps. The scenario keeps these steps (Amendment 2,
      * ruling 2); the run's restore, which now captures and puts back fall_damage ({@code SelfTestPadWiringTest
      * .theSnapshotCapturesAndRestoresFallDamage}), is the backstop for an end that does not reach them. Every other row and
      * the setup leave it alone; the last fall_damage command the gate sends is ON.
@@ -220,11 +222,16 @@ class GateSolarDivergenceCommandTest {
         int on = at1.indexOf(FALL_ON);
         assertTrue(at1.indexOf(zombie("a3", 12, 2, "0.0", "1000.0")) < off && at1.indexOf("PROBE_AT a3") < off, "after the staging");
         assertTrue(at1.get(off + 1).startsWith("TELL Your turn now."), "just before the tell");
-        assertTrue(at1.get(on - 2).startsWith("TELL Hands off now.") && at1.get(on - 1).startsWith("WAIT "), "after the hands-off wait");
+        // Amendment 3, item 1: ON only once he is back on the pad: the hands-off tell, its wait, `return`, 20 ticks, ON.
+        assertTrue(at1.get(on - 4).startsWith("TELL Hands off now.") && at1.get(on - 3).startsWith("WAIT "), "after the hands-off wait");
+        assertEquals(List.of(RETURN, "WAIT 20"), at1.subList(on - 2, on), "AT1: back on the pad and standing before ON");
+        assertEquals(List.of(RETURN, "WAIT 20", FALL_ON), steps("ASK1").subList(0, 3), "ASK1: back on the pad and standing before ON");
         List<String> every = all().stream().filter(s -> s.startsWith("CMD gamerule fall_damage")).toList();
         assertEquals(FALL_ON, every.getLast());
-        assertEquals(FALL_ON, steps("ASK1").getFirst());
     }
+
+    /** The return driver's step, as the scenario parser writes it. */
+    static final String RETURN = "RETURN ";
 
     /**
      * LF1 (Amendment 2, ruling 1): his column read and fall damage ON before the first tell; the view one tick before the
@@ -285,7 +292,7 @@ class GateSolarDivergenceCommandTest {
         }
         assertEquals(2, steps("RD1").stream().filter(HIT::equals).count());
         assertEquals(1, all().stream().filter(s -> s.startsWith("ASK ")).count());
-        assertEquals(List.of(FALL_ON, "ASK 1 " + SelfTestAsk.DO_FIRST_TICKS + " words " + ASK), steps("ASK1"));
+        assertEquals(List.of(RETURN, "WAIT 20", FALL_ON, "ASK 1 " + SelfTestAsk.DO_FIRST_TICKS + " words " + ASK), steps("ASK1"));
         assertEquals("ASK1", loaded().gates().get(GATE).getLast().row());
     }
 

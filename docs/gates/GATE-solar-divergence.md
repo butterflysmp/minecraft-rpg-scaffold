@@ -37,6 +37,15 @@ is reading 1 alone. Ruling 2: `fall_damage` joins the snapshot's restore (the on
 its own steps, and WHAT BEN TYPES says which mechanism covers which ending. Ruling 3: AT1g cites the ability file's header
 and the tests that hold it, not "R14".
 
+**AMENDMENT 3 (the seat, 2026-12-17, from its read of `875d7b38`), BUILT HERE, BEFORE ANY BOOT. Three safety changes, no
+main source.** (1) Fall damage goes back ON only while he stands on the pad: in AT1 and in ASK1, `return`, 20 ticks, THEN
+`gamerule fall_damage true`. A teleport does not reset his fall distance (READ, javap; SAFETY), so a run ENDED while he is
+in mid-fall in AT1 is NOT covered (C13). (2) LF1's stand moves to the middle of the pad, M = F + (21, 0, 0), 13.5 blocks from
+the nearest rim; a standing launch with a movement key held throughout drifts 5.676 blocks (EXECUTED, a MODEL, INFERRED);
+LF1's first tell adds "Stand still: do not walk." (3) Two new unit tests put the caster inside his own burst and at his
+own blast's origin, untouched, with a hostile at his distance struck; dropping `CastExecutor.ringPass`'s id skip turns both
+red.
+
 The scenario is `paper/src/main/resources/selftest/GATE-solar-divergence.yml`. Tests hold it:
 - `GateSolarDivergenceCommandTest`: the queue, the lint (clean), the setup, every row's pick, every body (by vanilla
   `summon`, placed by G1 and probed after), WN1's presses and RD1's hits in order, the two real-hands rows, the only hits
@@ -94,10 +103,13 @@ it on the Build screen (below). The run's snapshot puts his cell and builds back
   (`solar_divergence.yml`): *"Both strike hostile mobs only, never a player, by Solar Flare's own path"*. Held for A PLAYER
   inside each radius by `SolarDivergenceCastTest.theFireballBurstsTwentyBlocksOutFor200WithinFive_andReportsItsPointAndCauseOnItsTick`
   (a player 1.414 from the burst, untouched) and `SolarDivergenceCastTest.theBlastStrikesWithinEightOfThePointItIsGiven` (a
-  player 1.0 from the blast, untouched). **NO TEST PUTS THE CASTER HIMSELF inside either radius:** in both, his body stands
-  at the origin, 20 and 30 blocks from the point (READ), so their `him.health` asserts cannot fail on a self-hit. That he is
-  spared because he is a player is INFERRED from the same side table. Recorded for the seat; no row. AT1g's 0 `HURT` reads
-  it in the game for what AT1 stages.
+  player 1.0 from the blast, untouched). **THE CASTER HIMSELF, SINCE AMENDMENT 3:**
+  `SolarDivergenceCastTest.theCasterInsideHisOwnBurstIsUntouched_aHostileAtHisDistanceIsStruck` (the fireball stopped by a
+  mob 3 ahead, its burst 3 from him; a hostile 3 from the burst struck for 200) and
+  `SolarDivergenceCastTest.theCasterAtHisOwnBlastsOriginIsUntouched_aHostileBesideItIsStruck` (the blast at his own feet, as
+  it always is in the game; a hostile 2 away struck for 260). **He is skipped BY HIS ID** (READ, `CastExecutor.ringPass`:
+  `c.id().equals(caster.id())`, which both the burst and the blast reach), not only by his side: the tests' caster is a
+  MOB-side body, so the side table alone would strike him, and dropping the id skip turned both red (EXECUTED).
 - **What the client draws** (the bar's look, the launch's feel, the fireball and the blast): ASK1 asks about the bar alone.
   The bar's text and fill are `UltimateWindowTest.w5_theBarsTextAndFill`; its look `UltimateWindowWiringTest.w5_theBarsLook`.
 
@@ -124,7 +136,8 @@ is recorded UNREAD with its tests (LF1: `LaunchControlTest`, `LaunchFlightTest`,
 **PART B: nothing, until "R0 PASSED".** Then:
 1. **He logs in and types ONE command:** **`/rpg selftest solar-divergence`**. Its setup takes him to the pad.
 2. **WN1 and RD1 run themselves** (about 40 seconds). In RD1 he is hit twice, for a sliver of health each (SAFETY).
-3. **At LF1 a first line tells him** his turn comes in a few seconds, a bar will appear at the top of his screen, and when
+3. **At LF1 he is moved to the middle of the pad, and a first line tells him** his turn comes in a few seconds, to stand
+   still and not walk, a bar will appear at the top of his screen, and when
    the next message says GO he presses Space once and lets go, touching nothing else until he is back on the ground and the
    next message appears; and if the landing hurts him, he stops and touches nothing more. **The row then casts for him**
    (the drop, as in WN1 and RD1) **and takes the stone from his inventory**, and a second line says **GO: press Space once
@@ -145,9 +158,10 @@ his cell is mage/fire)**, his Strength, his health (healed); night, clear weathe
 puts each back.
 
 **THE WORLD'S `fall_damage` RULE: WHICH MECHANISM COVERS WHICH ENDING** (Amendment 2, ruling 2). Two mechanisms:
-- **The scenario's own steps:** LF1 sets it ON; AT1 sets it OFF before its tell and ON after its hands-off wait; ASK1's
-  first step sets it ON again, so a skipped AT1 step (a row's skip moves on to the next row, READ, `SelfTestRun`) still
-  ends ON. They cover **the normal end** (a run that reaches ASK1).
+- **The scenario's own steps:** LF1 sets it ON; AT1 sets it OFF before its tell and, after its hands-off wait, `return`s
+  him to the pad, waits 20 ticks, and only THEN sets it ON (Amendment 3, item 1); ASK1's first three steps are the same
+  `return`, 20 ticks and ON, so a skipped AT1 step (a row's skip moves on to the next row, READ, `SelfTestRun`) still
+  ends ON, and ends ON with him standing on the pad. They cover **the normal end** (a run that reaches ASK1).
 - **The snapshot's restore, the backstop:** `SelfTestSnapshot` captures the rule at run start and puts it back in
   `restore` (this PR's one piece of code). READ, `SelfTestRun`: every end goes through its private `end(...)`, which calls
   `restoreRowRules` and then `snapshot.restore`. Reaching it: **the normal end** (`end("FINISHED")`); **his stop of the
@@ -211,7 +225,10 @@ C13. **THE FALL-DAMAGE STEPS RAN** (REPORTED from the run's lines): LF1's `CMD g
     its reply. A run that ended between AT1's two (an `ABORTED` line) is told to the seat and to Ben at once: the snapshot's
     restore puts back the run-start value (Amendment 2, ruling 2; WHAT BEN TYPES says which endings reach it), and C14
     reads it. **A death during a wait stalls the run** (WHAT BEN TYPES): if the row's lines stop, the booter tells Ben to
-    type `/rpg selftest stop`, so the restore runs.
+    type `/rpg selftest stop`, so the restore runs. **IF THE RUN MUST BE STOPPED DURING AT1 (his stop, or the server's),
+    WAIT UNTIL HE IS ON THE GROUND** (Amendment 3, item 1): a run ended while he is in mid-fall is NOT covered. The
+    restore teleports him and puts the rule back ON in the same pass, and a teleport does not reset his fall distance
+    (SAFETY, READ), so his next landing would price the whole fall with the rule ON.
 C14. After his `/stop`: the clean-stop lines; `java.exe` 0; the booter's own `tail` stopped and named first, then the feeder
     stopped and counted (step 9a). His profile file, his builds file and the world read again against the backup; every
     field that moved is named. **The fall-damage rule AFTER: PREDICTED ON**, by C7's instrument on the LIVE
@@ -265,28 +282,28 @@ C14. After his `/stop`: the clean-stop lines; `java.exe` 0; the booter's own `ta
 - **R0j:** one `FIGHTWORLD sweep path=…\rpgfight folders=0`, no `deleting`, no `orphan`.
 - **R0k, THE PARSE CHECK** (booting.md step 5a), **STATED BY COUNT**: every command of the table below fed to the console as
   written there, IN THE TABLE'S ORDER, bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row
-  (36 console lines between the brackets, 38 in all). **PREDICTED, by COUNT:** 2 `[Server]` lines; **exactly 1 parse
+  (37 console lines between the brackets, 39 in all). **PREDICTED, by COUNT:** 2 `[Server]` lines; **exactly 1 parse
   reply** after `Done`, the control's (`Expected double`); **0** of the 5 rows of ours (`build`, `rpg heal 1000000`, `rpg
   mana refill`, `rpg strength set 100`, `rpg strength set 90`) a parse error. Their replies are REPORTED (refusals of the
   console: `Players only.`, `Run this as a player.` and their like), not bound. **From the console nothing under the guard
   executes, so `damage @s …` hurts nobody, and neither `gamerule fall_damage` form changes the rule.**
-  **New to any boot (17, marked in the table):** vanilla `damage @s 0.2 minecraft:mob_attack by @e[tag=r1,distance=..16,limit=1]`
+  **New to any boot (18, marked in the table):** vanilla `damage @s 0.2 minecraft:mob_attack by @e[tag=r1,distance=..16,limit=1]`
   (AS18's form with a distance bound and a new tag), the four summons (first-update's body with new tags, offsets and
-  attribute values), the five placings and the four kills with new tags, `gamerule fall_damage false` and `gamerule
+  attribute values), the five placings, the four kills with new tags, LF1's stand at the middle of the pad (Amendment 3), `gamerule fall_damage false` and `gamerule
   fall_damage true` (the rule's name READ from the pinned 26.3 API jar, `GameRules.FALL_DAMAGE` = `fall_damage`), and ours,
   `rpg strength set 90`.
   **No row may be dropped for a parse error but LF1 and AT1** (droppable): a parse error on `kill @e[tag=a1,…]`, a2's or
-  a3's, their summons, placings or AT1's stand makes AT1 NOT RUN, recorded UNREAD with its tests, and Ben is told the
+  a3's, their summons, placings or AT1's stand makes AT1 NOT RUN, and one on LF1's stand makes LF1 NOT RUN, each recorded UNREAD with its tests, and Ben is told the
   command that leaves it out (`solar-divergence.WN1.RD1.LF1.ASK1`). **A parse error on any form WN1 or RD1 sends, OR ON
   EITHER `gamerule fall_damage` FORM, is an R0 failure: STOP, no row runs, Ben is told not to log in** (an OFF that does
   not parse would leave AT1 with fall damage on; an ON that does not parse would leave it off after AT1).
 - **If R0 fails, STOP. No other reading is readable.**
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (35), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (36), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-solar-divergence.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
-s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 35 (30 vanilla, 5 ours;
-`GateSolarDivergenceCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the 35). The table is in
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 36 (31 vanilla, 5 ours;
+`GateSolarDivergenceCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the 36). The table is in
 that sort's order. "NEW TO ANY BOOT" means no other scenario file in this tree sends the string (`comm -23` against all 97
 others, 1338 strings, EXECUTED 2026-12-17).
 
@@ -301,34 +318,35 @@ others, 1338 strings, EXECUTED 2026-12-17).
 | 5 | `execute align xz positioned ~12.5 ~ ~0.5 run tp @e[tag=a2,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~12.5 ~ ~0.5 run tp @e[tag=a2,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
 | 6 | `execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
 | 7 | `execute align xz positioned ~12.5 ~ ~2.5 run tp @e[tag=a3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~12.5 ~ ~2.5 run tp @e[tag=a3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 8 | `execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=r1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=r1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 9 | `gamerule fall_damage false` | `execute if entity @s run gamerule fall_damage false` — **NEW TO ANY BOOT** |
-| 10 | `gamerule fall_damage true` | `execute if entity @s run gamerule fall_damage true` — **NEW TO ANY BOOT** |
-| 11 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
-| 12 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
-| 13 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
-| 14 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
-| 15 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
-| 16 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 17 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
-| 18 | `kill @e[tag=a1,distance=..64]` | `execute if entity @s run kill @e[tag=a1,distance=..64]` — **NEW TO ANY BOOT** |
-| 19 | `kill @e[tag=a2,distance=..64]` | `execute if entity @s run kill @e[tag=a2,distance=..64]` — **NEW TO ANY BOOT** |
-| 20 | `kill @e[tag=a3,distance=..64]` | `execute if entity @s run kill @e[tag=a3,distance=..64]` — **NEW TO ANY BOOT** |
-| 21 | `kill @e[tag=r1,distance=..16]` | `execute if entity @s run kill @e[tag=r1,distance=..16]` — **NEW TO ANY BOOT** |
-| 22 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 23 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 24 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 25 | `rpg heal 1000000` | `rpg heal 1000000` (ours; from the console: never a parse error) |
-| 26 | `rpg mana refill` | `rpg mana refill` (ours; from the console: never a parse error) |
-| 27 | `rpg strength set 100` | `rpg strength set 100` (ours; from the console: never a parse error) |
-| 28 | `rpg strength set 90` | `rpg strength set 90` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
-| 29 | `summon zombie ~12 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~12 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 30 | `summon zombie ~12 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~12 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 31 | `summon zombie ~12 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~12 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 32 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["r1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.2},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["r1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.2},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` — **NEW TO ANY BOOT** |
-| 33 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 34 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 35 | `weather clear` | `execute if entity @s run weather clear` |
+| 8 | `execute align xz positioned ~21.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~21.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
+| 9 | `execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=r1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=r1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 10 | `gamerule fall_damage false` | `execute if entity @s run gamerule fall_damage false` — **NEW TO ANY BOOT** |
+| 11 | `gamerule fall_damage true` | `execute if entity @s run gamerule fall_damage true` — **NEW TO ANY BOOT** |
+| 12 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 13 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 14 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 15 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 16 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 17 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 18 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
+| 19 | `kill @e[tag=a1,distance=..64]` | `execute if entity @s run kill @e[tag=a1,distance=..64]` — **NEW TO ANY BOOT** |
+| 20 | `kill @e[tag=a2,distance=..64]` | `execute if entity @s run kill @e[tag=a2,distance=..64]` — **NEW TO ANY BOOT** |
+| 21 | `kill @e[tag=a3,distance=..64]` | `execute if entity @s run kill @e[tag=a3,distance=..64]` — **NEW TO ANY BOOT** |
+| 22 | `kill @e[tag=r1,distance=..16]` | `execute if entity @s run kill @e[tag=r1,distance=..16]` — **NEW TO ANY BOOT** |
+| 23 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 24 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 25 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 26 | `rpg heal 1000000` | `rpg heal 1000000` (ours; from the console: never a parse error) |
+| 27 | `rpg mana refill` | `rpg mana refill` (ours; from the console: never a parse error) |
+| 28 | `rpg strength set 100` | `rpg strength set 100` (ours; from the console: never a parse error) |
+| 29 | `rpg strength set 90` | `rpg strength set 90` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
+| 30 | `summon zombie ~12 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~12 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 31 | `summon zombie ~12 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~12 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 32 | `summon zombie ~12 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~12 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 33 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["r1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.2},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["r1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.2},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}` — **NEW TO ANY BOOT** |
+| 34 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 35 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 36 | `weather clear` | `execute if entity @s run weather clear` |
 
 <!-- PARSE-TABLE-END -->
 
@@ -338,15 +356,20 @@ The pad's preflighted box is `-2 -13 45 13` (the setup's `preflight`: the pad's 
 `SelfTestPadShape`). The pad's floor is at Y 200, a BARRIER rim one block wide round it from the floor to 4 above it ("so
 he cannot walk, slide or be knocked off", `SelfTestPadShape`'s javadoc, READ), and **nothing is built above** (READ,
 `SelfTestPadShape`: `RIM_HEIGHT` 4, `kindAt` returns no cell above it). F is his stand after `execute align xz positioned
-~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0`; S is AT1's after `execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0`.
+~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0`; S is AT1's after `execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0`; M
+is LF1's after `execute align xz positioned ~21.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` (Amendment 3, item 2), each from F, where
+`return` puts him. **The pad's interior from F (READ, `SelfTestPadShape`): `X1` -2 to `X2` 45, `Z1` -13 to `Z2` 13**, the
+rim one block outside it.
 
 | what | where | inside the box and the pad interior |
 |---|---|---|
-| his stand, WN1, RD1, LF1 | F | yes |
+| his stand, WN1, RD1 | F | yes |
 | r1 (RD1) | F + (3, 0, 0) | yes |
+| his stand, LF1 (Amendment 3) | M = F + (21, 0, 0), the middle of the interior: from his centre to each rim's inner face 23.5 west, 24.5 east, 13.5 north, 13.5 south (13.2 less his half-width) | yes |
+| his drift in LF1, a standing launch with a movement key held throughout | up to 5.676 blocks from M (`lf1_theStandIsTheMiddle_andAStandingLaunchDriftsLessThanTheNearestRim`, EXECUTED, a MODEL, INFERRED) | yes: inside the 13.2 to the nearest rim; a running or sprinting start is NOT covered |
 | his stand, AT1 | S = F + (12, 0, 0) | yes |
 | a1, a2, a3 (AT1) | S + (12, 0, -2), S + (12, 0, 0), S + (12, 0, 2) = F + (24, 0, -2 to 2) | yes |
-| his launch over F or S (LF1, AT1) | up to 8 blocks above his feet, his head 9.8 (`LaunchPhysics.apexBlocks`, 8.000) | the column is READ before each tell: `probe_blocks: "AIR 0 0 0 0 10 0"` |
+| his launch over M or S (LF1, AT1) | up to 8 blocks above his feet, his head 9.8 (`LaunchPhysics.apexBlocks`, 8.000) | the column is READ before each tell: `probe_blocks: "AIR 0 0 0 0 10 0"` |
 | the fireball's burst (AT1, ACTS on hostile mobs by radius 5) | up to 20 blocks from his eye along his look | **NO: the seat's ruling (Amendment 1, R4): `preflight_void`, below** |
 | the crash's blast (AT1, ACTS on hostile mobs by radius 8) | at his feet where he comes to rest, up to 20 from where he fired | **NO: the same `preflight_void`, below** |
 
@@ -432,8 +455,9 @@ LAUNCH or FLOAT never needs the stone (READ, LF1).
 
 **AT1, FALL DAMAGE OFF, PUT BACK ON (the seat's ruling, Amendment 1, R3).** The crash can carry him 20 blocks any way, above
 the pad or off it, and a landing the mark did not absorb could exceed his health. So AT1 sets `gamerule fall_damage false`
-after its staging and just before its tell, and `gamerule fall_damage true` after its hands-off wait; ASK1 sets it ON again
-first (WHAT BEN TYPES says why, from the READ). **With the rule off, AT1 cannot deal him fall damage:** READ (javap, the
+after its staging and just before its tell, and puts it back ON only once he stands on the pad: after its hands-off wait,
+`return`, 20 ticks, then `gamerule fall_damage true`; ASK1 does the same as its first three steps (Amendment 3, item 1;
+WHAT BEN TYPES). **With the rule off, AT1 cannot deal him fall damage:** READ (javap, the
 26.3 server jar), `Player.isInvulnerableTo` returns true for a source tagged `IS_FALL` when `GameRules.FALL_DAMAGE` is
 false, and `LivingEntity.hurtServer` asks `isInvulnerableTo` at its head, before Paper's `handleEntityDamage` raises the
 `EntityDamageEvent`: so no FALL event is raised at all, and nothing reaches our reroute. **Still not covered, said plainly:**
@@ -441,6 +465,34 @@ if a crash carries him off the pad, what lies below it: **lava** (fire and lava 
 can drown, and a water landing reads `reason=absorbed`), and the **void** under the world (not fall damage either); and
 any harm from mobs off the pad (natural spawning is off for the run, `spawn_mobs false`, but a mob already there is not
 cleared beyond 64). Nothing new was READ for these.
+
+**A TELEPORT DOES NOT RESET HIS FALL DISTANCE (Amendment 3, item 1; READ, javap, the 26.3 server jar
+`run/versions/26.3/paper-26.3.jar`).** A Bukkit teleport of a player reaches `ServerGamePacketListenerImpl.internalTeleport`,
+which sets his position through `Entity.teleportSetPosition` (`setPosRaw`, the rotations, `reapplyPosition`,
+`setOldPosAndRot`, `setDeltaMovement`, `clearMovementThisTick`); neither writes `fallDistance`, and in `CraftEntity`,
+`CraftHumanEntity`, `CraftLivingEntity` and `CraftPlayer` the field is touched only by `getFallDistance` and
+`setFallDistance`. It is reset only by movement and contact: `Entity.checkFallDamage`, `move`, `updateFluidInteraction`,
+`makeStuckInBlock`, a bubble column, `LivingEntity`'s climbing, `Player.aiStep`, `rideTick`, and in
+`ServerGamePacketListenerImpl.handlePlayerPositionChange` when his reported position rises above the last good one. So:
+- **AT1's and ASK1's `return` while he is still falling:** he arrives on the floor carrying the fall so far; his first
+  ground contact prices it, with the rule still OFF (no FALL event, above), and `checkFallDamage` then clears it
+  (INFERRED from the method's name and its writes to the field; the order inside it was not read). The 20 ticks are that
+  landing's time. The rule then goes ON with him standing.
+- **A RUN ENDED WHILE HE IS IN MID-FALL IN AT1** (his `/rpg selftest stop`, or the server's `/stop`): **NOT COVERED.** The
+  snapshot's restore teleports him (`p.teleport` at a server stop, `teleportAsync` otherwise) and then, in the same pass,
+  puts the rule back to its run-start value, ON (C7) (READ, `SelfTestSnapshot.restore`: the teleport, then the rules in
+  `scheduler.onGlobal`). He keeps his fall distance, so his next landing prices the whole fall with the rule ON: from the
+  pad's height that can exceed his health. **C13 tells the booter: if the run must be stopped during AT1, wait until he is
+  on the ground.** No code is written for it (the amendment).
+
+**LF1'S DRIFT (Amendment 3, item 2).** LF1 has fall damage ON, and an unprotected fall from Y 200 exceeds his health. So
+LF1 stands at M, the middle of the pad: 13.5 blocks from the nearest rim (north and south), 13.2 less his half-width.
+**EXECUTED, a MODEL on vanilla's air movement, INFERRED** (`GateSolarDivergenceNumbersTest.lf1_theStandIsTheMiddle_andAStandingLaunchDriftsLessThanTheNearestRim`):
+a standing launch with a movement key held at a walk from the jump to the landing (the rise 14 ticks and the fall back to
+the floor 13 ticks at vanilla's horizontal drag, the float 30 ticks at the shipped air drag 2.968; each tick the push
+0.98 x 0.02, the move, the drag, `LaunchPhysics`' javadoc) drifts **5.676 blocks**, inside the 13.2. The model's float
+alone from rest equals `LaunchPhysics.floatSteer`, the shipped steer of 2 blocks (cross-checked). **NOT COVERED: a running
+or sprinting start**; the first tell says "Stand still: do not walk."
 
 **Nothing else aims a hit at him.**
 
@@ -526,10 +578,11 @@ open**; 40 ticks; heal; 200 ticks (the window ends); r1 killed.
 
 ### LF1 — HIS OWN LAUNCH AND FLOAT. REAL HANDS (the seat's per-gate exception), SURVIVAL. DROPPABLE
 
-**Staging:** back to the stand; clear inventory, state and accessories; the pick; his stand F; the stone, held; heal;
-Strength 100; 20 ticks; **`probe_blocks: "AIR 0 0 0 0 10 0"`** (THE OPEN SKY); **`gamerule fall_damage true`** (Amendment
+**Staging:** back to the stand; clear inventory, state and accessories; the pick; **his stand M = F + (21, 0, 0), the
+middle of the pad** (Amendment 3, item 2; 13.5 blocks from the nearest rim, COORDINATE TABLE); the stone, held; heal;
+Strength 100; 20 ticks; **`probe_blocks: "AIR 0 0 0 0 10 0"`** (THE OPEN SKY, read at M); **`gamerule fall_damage true`** (Amendment
 1, R2: ON for LF1; C7 predicts it already on, and this makes it so whatever an earlier run left); **the first `tell`**:
-*"Your turn comes in a few seconds. A bar will appear at the top of your screen. When the next message says GO, press
+*"Your turn comes in a few seconds. Stand still: do not walk. A bar will appear at the top of your screen. When the next message says GO, press
 Space once and let go. Touch nothing else until you are back on the ground and the next message appears. If the landing
 hurts you, stop and touch nothing more."*; **100 ticks**; the view one tick before; **`drop: selected` (the cast, DRIVEN,
 Amendment 2, ruling 1)**; 5 ticks; **`clear_inventory` (the stone TAKEN)**; **the second `tell`**: *"GO: press Space once
@@ -584,7 +637,9 @@ once: you are thrown up. While you are in the air, look at the zombies and right
 and you are carried to wherever it lands. Aim only at the zombies: the platform has edges. You may do that up to three
 times, pressing Space again from the ground each time. Then take your hands off until the next message."*; 1200 ticks;
 `probe` of each (reach 64); **`tell`**: *"Hands off now. The last part begins in about ten seconds."*; 220 ticks;
-**`gamerule fall_damage true`**; each killed. (`GateSolarDivergenceCommandTest.fallDamage_onInLf1_offInAt1ForItsHands_onAgainAfter_andLast`.) **Reach:** from the apex over S, his eye is 15.380 blocks from a body's feet (`at1_theBodiesAreInsideTheFireballsReachFromTheApex`,
+**`return`** (to the pad's stand F: `SelfTestDrivers.returnToStart`, READ, `teleportAsync` to `run.stage()`, `DRIVE
+return …`); **20 ticks** (standing on the floor with the rule still off); **`gamerule fall_damage true`** (Amendment 3,
+item 1: ON only while he stands on the pad); each killed, from the pad, where the bodies are. (`GateSolarDivergenceCommandTest.fallDamage_onInLf1_offInAt1ForItsHands_onAgainAfter_andLast`.) **Reach:** from the apex over S, his eye is 15.380 blocks from a body's feet (`at1_theBodiesAreInsideTheFireballsReachFromTheApex`,
 INFERRED eye height 1.62), inside the fireball's 20. **The bodies outlive three attacks that all crit on all three**
 (2760 of 5000, `at1_theBodiesOutliveThreeCritAttacks`); Scorch's ticks are REPORTED.
 
@@ -637,8 +692,10 @@ snapshot (`BukkitCombatant.snapshot`), so the crit's figure is the second allowe
   never strike him. The rule it reads is `solar_divergence.yml`'s header: *"Both strike hostile mobs only, never a player,
   by Solar Flare's own path"* (Amendment 2, ruling 3). The unit tests that hold it for a player inside each radius:
   `SolarDivergenceCastTest.theFireballBurstsTwentyBlocksOutFor200WithinFive_andReportsItsPointAndCauseOnItsTick` and
-  `SolarDivergenceCastTest.theBlastStrikesWithinEightOfThePointItIsGiven`. **No unit test puts the caster himself inside
-  either radius** (UNREAD list): this clause is the only reading of that. **It no longer witnesses a landing:** with fall
+  `SolarDivergenceCastTest.theBlastStrikesWithinEightOfThePointItIsGiven`; for the caster himself inside each radius
+  (Amendment 3), `SolarDivergenceCastTest.theCasterInsideHisOwnBurstIsUntouched_aHostileAtHisDistanceIsStruck` and
+  `SolarDivergenceCastTest.theCasterAtHisOwnBlastsOriginIsUntouched_aHostileBesideItIsStruck`: he is skipped by his id in
+  `CastExecutor.ringPass` (READ), not only by his side. **It no longer witnesses a landing:** with fall
   damage off, an unabsorbed landing writes no `HURT` either. The landing's witness is AT1d'.
 - **PRE-RULED:** no `ATTACK fire` line at all is UNREAD, not failed. A fireball that hits no zombie is not a failure: its
   hit clauses are UNREAD. **VOID** as LF1, on its own `BLOCKS AIR` line; and VOID for AT1e if a body's first `PROBE … customHP=`
@@ -646,7 +703,8 @@ snapshot (`BukkitCombatant.snapshot`), so the crit's figure is the second allowe
 
 ### ASK1 — THE ONE ASK, BEN'S OWN EYES, LAST
 
-First `gamerule fall_damage true` (Amendment 1, R3: the scenario's own put-back; the snapshot's restore is the backstop
+First `return`, 20 ticks, then `gamerule fall_damage true` (Amendment 3, item 1: ON only while he stands on the pad;
+Amendment 1, R3: the scenario's own put-back; the snapshot's restore is the backstop
 since Amendment 2, ruling 2, WHAT BEN TYPES), then `ask: "1 3600 words …"`, the seat's words: *"While Solar Divergence was active, did a red bar at the top of your screen
 show your charges and count the seconds down? Answer: yes, or no."* His answer is recorded verbatim. The bar is a vanilla
 boss bar, red (`bar_color: red`, a SEAT PLACEHOLDER of 2026-12-15), its text `<left>/<charges> Charges   <s>s`
@@ -683,9 +741,15 @@ boss bar, red (`bar_color: red`, a SEAT PLACEHOLDER of 2026-12-15), its text `<l
 - **CC'S CALL (Amendment 2), the snapshot's `RESTORED` line is unchanged:** `fall_damage` is captured and restored but
   not named on it (the ruling: that one list and its test, nothing else). C7 and C14's `game_rules.dat` reads are its
   witness.
+- **CC'S CALL (Amendment 3), LF1's stand M = F + (21, 0, 0)**: the interior's middle on x is 21.5 from F (X1 -2, X2 45),
+  so block 21 is 23.5 from the west rim and 24.5 from the east; z 0 is the middle already.
+- **CC'S CALL (Amendment 3), the caster in the new cast tests is a MOB-side body:** with a player-side caster the side
+  table alone spares him, so dropping the id skip would leave the tests green; a mob-side caster is spared by his id alone.
+- **CC'S CALL (Amendment 3), the drift model's "key held throughout" begins at the jump, from rest** (a standing launch);
+  a walk already under way at the jump is a running start, stated NOT COVERED.
 - **FOR THE SEAT, NOT CALLED HERE:** a mount during the float, Jump Boost, a sprint and a launch from water, which no test
-  holds (UNREAD); no test puts the caster himself inside his own burst or blast (UNREAD); a death during a wait stalls the
-  run (GATE-sunder's run-loop finding, still unfixed; WHAT BEN TYPES).
+  holds (UNREAD); a death during a wait stalls the run (GATE-sunder's run-loop finding, still unfixed; WHAT BEN TYPES); a
+  run ended while he is in mid-fall in AT1 is not covered (SAFETY; C13).
 
 ## THE BOOT'S READINGS
 

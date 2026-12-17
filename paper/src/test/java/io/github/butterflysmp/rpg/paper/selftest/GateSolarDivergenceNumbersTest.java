@@ -527,6 +527,62 @@ class GateSolarDivergenceNumbersTest {
     }
 
     /**
+     * LF1's STAND (Amendment 3, item 2): M = F + (21, 0, 0), the middle of the pad's interior ({@code SelfTestPadShape} X1
+     * -2 to X2 45, Z1 -13 to Z2 13, the rim one block outside it). From his centre (21.5, 0.5) to each rim's inner face:
+     * west 23.5, east 24.5, north 13.5, south 13.5; less his half-width 0.3, the nearest is 13.2.
+     *
+     * <p>THE DRIFT, A MODEL ON VANILLA'S AIR MOVEMENT, INFERRED (as {@link #launchCycleTicks} is): from a STANDING launch,
+     * a movement key held at a walk from the jump to the landing, each tick the input pushes 0.98f x 0.02f, he moves, and
+     * the horizontal velocity is dragged by {@code computeModifiedFriction(0.91f, airDrag)} ({@code LaunchPhysics}' javadoc,
+     * READ): the rise (14 ticks) and the fall back to the floor (13 ticks, the cycle's remainder) at air drag 1.0, the float
+     * (30 ticks) at the shipped 2.968. CROSS-CHECK: the float alone from rest is {@code LaunchPhysics.floatSteer}, the
+     * shipped steer of 2 blocks. NOT COVERED: a running or sprinting start.
+     */
+    @Test
+    void lf1_theStandIsTheMiddle_andAStandingLaunchDriftsLessThanTheNearestRim() {
+        assertEquals(1, steps("LF1").stream()
+                .filter("CMD execute align xz positioned ~21.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"::equals).count(), "LF1's stand M");
+        double cx = 21.5;
+        double cz = 0.5;
+        List<Double> faces = List.of(cx - SelfTestPadShape.X1, SelfTestPadShape.X2 + 1 - cx, cz - SelfTestPadShape.Z1,
+                SelfTestPadShape.Z2 + 1 - cz);
+        assertEquals(List.of(23.5, 24.5, 13.5, 13.5), faces, "west, east, north, south");
+        double nearest = faces.stream().mapToDouble(Double::doubleValue).min().orElseThrow() - 0.3;
+        assertEquals("13.200", f(nearest));
+        LaunchPlan p = plan();
+        int fall = launchCycleTicks() - p.risingTicks() - p.floatTicks() - 1;
+        assertEquals(13, fall);
+        double push = (double) 0.98f * (double) 0.02f;
+        double air = horizontalDrag(LaunchPhysics.VANILLA_AIR_DRAG);
+        double fl = horizontalDrag(p.floatAirDrag());
+        double v = 0;
+        double x = 0;
+        for (int i = 0; i < p.risingTicks() + p.floatTicks() + fall; i++) {
+            boolean floating = i >= p.risingTicks() && i < p.risingTicks() + p.floatTicks();
+            v += push;
+            x += v;
+            v *= floating ? fl : air;
+        }
+        assertEquals("5.676", f(x), "the drift from a standing launch, a key held throughout");
+        assertTrue(x < nearest);
+        double steer = 0;
+        double w = 0;
+        for (int i = 0; i < p.floatTicks(); i++) {
+            w += push;
+            steer += w;
+            w *= fl;
+        }
+        assertEquals(LaunchPhysics.floatSteer(p.floatAirDrag(), p.floatTicks()), steer, 1e-12, "the model's float is the solver's");
+        assertEquals(2.0, steer, 1e-3, "the shipped steer of 2 blocks");
+    }
+
+    /** His horizontal drag in the air, as {@code LaunchPhysics.drag} computes it with base 0.91 (READ: in float, then widened). */
+    private static double horizontalDrag(double airDrag) {
+        float m = (float) airDrag;
+        return (double) Math.max(0f, Math.min(1f, 1f - (1f - 0.91f) * m));
+    }
+
+    /**
      * AT1's LAUNCH lines (Amendment 2, ruling 1): EVERY one binds strength= and apex_ticks= at LF1's figures; its charges=
      * is REPORTED, because after a fire LaunchControl writes the charges LEFT. Executed through the real writers: three
      * launches, each followed by an attack, read 3, 2, 1.
