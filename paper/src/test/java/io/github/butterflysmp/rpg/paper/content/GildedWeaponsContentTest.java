@@ -55,9 +55,12 @@ class GildedWeaponsContentTest {
      * (2026-12-13) added Ben's Gilded Bow skin ON PURPOSE (G5): restated to the hash that build printed. The pin still
      * holds what it held: no PR moves the pack's bytes without restating it here. Then
      * 71c536576d9daa5c0c1a33ad0f4745bc9ad4224f (pack/b-gilded-bow-skin), until pack/c-gilded-crossbow-skin (2026-12-13)
-     * added Ben's Gilded Crossbow skin ON PURPOSE (X7): restated to the hash that build printed.
+     * added Ben's Gilded Crossbow skin ON PURPOSE (X7): restated to the hash that build printed. Then
+     * cd32dd7f6062fa5849913665b18e3082f0e5225e (pack/c-gilded-crossbow-skin), until pack/d-fire-flame-art (2026-12-13)
+     * put Ben's flame in fire.png and raised the icon's ascent to 8 ON PURPOSE (D3): restated to the hash that build
+     * printed.
      */
-    static final String PACK_SHA1 = "cd32dd7f6062fa5849913665b18e3082f0e5225e";
+    static final String PACK_SHA1 = "989455fa20676cda14b30d94376c141a27e35503";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(
@@ -234,7 +237,7 @@ class GildedWeaponsContentTest {
         assertEquals("stick", weapon("gilded_slingshot").material(), "the Slingshot's material, unchanged (PART 2 reads it)");
     }
 
-    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/c-gilded-crossbow-skin, X7). */
+    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/d-fire-flame-art, D3). */
     @Test
     void b3_thePackIsUnchanged() {
         assertEquals(PACK_SHA1, PackBytes.fromJar().sha1());
