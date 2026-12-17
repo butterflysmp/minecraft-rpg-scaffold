@@ -397,3 +397,114 @@ beside it, and the gate has been FROZEN since that one. **It is not a boot.** St
 
 **What Ben is told when he says "ready"** is in 3.1, unchanged. **Who boots:** the lead, by `booting.md` and the
 gate's C1 to C14 (RULEBOOK section 12, confirmed 2026-12-17).
+
+### 2026-12-17, 05:19 to 05:31 US Eastern. THE BOOT OF `GATE-second-update`: RUN, EVERY BOUND CLAUSE SAME
+
+**Booted by the lead on Ben's "ready"** (typed after the ask; no head had moved), on `gate/second-update` at
+`719349ed`, by `booting.md` and the gate's C1 to C14. **The readings are in the gate file, under THE BOOT'S READINGS,
+as ONE commit: `3b75edcefac307bbd01c8de619c77391419b7f2e`, tree `98981668e98c6f923661cdaab8643d24fb2ee364`.** Its diff
+against `719349ed` is that one file, 203 lines added and 0 removed (`git diff --numstat`), and the new blob's first
+571 lines are the whole `719349ed` blob (`cmp`). Pushed with `git push -u origin gate/second-update`; the wire read
+`719349ed` before and `3b75edce` after, 27 heads both times.
+
+**All read by the new seat itself, from the boot's own log:**
+
+- **R0, nobody online: R0a to R0k all SAME.** "R0 PASSED" went out at 05:27:22; his first `joined the game` is
+  05:28:00.
+- **The 12 rows: every bound clause SAME. None DIFFERENT, none VOID, none UNREAD, none dropped.** HS1, PI1, SW1, CL1,
+  PB1, KO1, LT1, LT2 and FI1 are AUTO PASS; SJ1 and SC1 are PASS by his own hands (1 jab of `sent=15.000`; 13 charge
+  lines, each pair a row of the gate's table).
+- **ASK1: his answer, word for word, "yes".** The line offered "flame, or box". The seat reads it as the flame showed,
+  says so in a dated note beside the reading, and tells Ben, who can correct it.
+- **C13:** the last `WORLDDROP force=` line of the whole log is `force=off`. **C14:** clean stop, `java.exe` 0, `tail`
+  0; 0 lines matching `WARN]|Refusing|Skipping|SEVERE` and 0 exceptions in the whole log; 0 `HURT` lines.
+- **Every log line the readings quote was checked against the log by a script** (200 quoted fragments; the 58 that
+  are not in the log are commands, file names, hashes and checklist output, read one by one), with a control line
+  that was never logged and missed as it must.
+
+**The seat's rulings: none are owed.** No clause read DIFFERENT or VOID, so the failed-clause rule has nothing to
+rule on.
+
+**Reported, bound by no clause:**
+
+- KO1: vanilla's reply to the refused `/ride @s dismount` reads "BaronVonYeetus stopped riding BaronVonYeetus's Wolf"
+  while he stayed on the wolf. Only that operator command prints it.
+- SC1: every charge he made on foot read `factor=0.965` or `0.789`, so each landed for a little LESS than a plain
+  jab (14.474 or 11.842 against 15.000). That is the shipped rule (a jab's worth at 6 blocks a second of closing
+  speed) and the gate predicted it. It is here because Ben may have felt it.
+- After the run restored him, Ben ran `/rpg give flint_staff` and `/rpg spawn knell` and killed the Knell before
+  `/stop`. So his dev profile now reads `lifetimeXp` 712585 (was 712580), 402 bytes, SHA-256
+  `b48f5027ab737de1144f3411efc95f2032e115884fe5d1839c624284d11fc9f0`. **Section 7's profile figures are stale by
+  this; the next gate's carried state predicts from these.** His commands are his own and are not undone.
+- The world after: difficulty `normal`, overworld `total_ticks` 25000 (unchanged), clear.
+- The backup of this boot: `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-17-pre-second-update`.
+
+**What this moves in sections 2 and 3:** `gate/second-update` is now `3b75edce` (tree `98981668`); every other head
+in section 2 is as tabled. #559 to #564 sit on `719349ed` and are rebased after the merge (3.3). **3.1 is DONE.**
+
+### 2026-12-17. THE NEW SEAT'S MERGE APPROVAL OF #539 TO #558 (3.2). IT WAITS FOR BEN'S "good to merge"
+
+**APPROVED FOR MERGE by the new seat, as a squash of each PR in order, #539 first, by
+`.claude/skills/merge-procedure/SKILL.md` to the letter. It is not a merge.** Stop 2: nothing merges until Ben types
+"good to merge" himself, after the seat's ask. A moved head voids this approval.
+
+**THE REQUIRED FINAL TREE OF MASTER, after #558's squash: `98981668e98c6f923661cdaab8643d24fb2ee364`**, the tree of
+`gate/second-update` at `3b75edce`. Master now: `9e1b9125`, tree `176d11a7`.
+
+**Every ORIGINAL head and tree** (each read EQUAL from `git ls-remote --heads origin` and `git rev-parse
+origin/<branch>^{tree}` after the readings push, 27 heads):
+
+| PR | branch | original head | original tree |
+|---|---|---|---|
+| #539 | `docs/first-update-notes` | `bc70a7f724442df7bf4353727b7aa9dad64a5fbc` | `77042d0c25b5b77c137e771f27c626672a946432` |
+| #540 | `ranger/a-gilded` | `aa47eee39d02f0ed4bd76c18cd544f43e342e60e` | `5fbbafaf45b883ab0842f44ccdcce257e657b928` |
+| #541 | `ranger/b-pierce-and-wear` | `b04d2591bbe0a159b716664f24c38dd931a20c02` | `ee3a01de9def614964f27bf9299c16cb5d8c33f3` |
+| #542 | `hud/a-notice-holds` | `5bb203757a03072822ceed4d16c241d61c5215e2` | `f4c27e63908c55c7c3e345ab0cd2d5fcfe78db8d` |
+| #543 | `hud/b-cooldown-lines` | `a4da4f3e70472c299edc05a526544d71de7241d1` | `7c70e99d16118563f1498b43c5da89da386c6525` |
+| #544 | `acc/a-piglin-belt` | `96c4c93ba19a0e75f865537a54274e68d1e8bf63` | `d6ab59e18a83c73d84b4a15b8b183857abb291d6` |
+| #545 | `hud/c-strength-colour` | `138d01f69bce133433e56e64a540ede6a164ed70` | `890375d476f03ccf316713d2015c89cea822bec1` |
+| #546 | `pack/a-fire-icon` | `ad79f2fca71320bb29555243a170b48fac5256a6` | `a702ee135b2b90d277a3cbf546742a75ff6c2f75` |
+| #547 | `pack/b-gilded-bow-skin` | `119c88ac885fce0c79e74eef7c4361c5d617d0f3` | `98a0bc21bc55a7f6317aafbae9fa873cee41145c` |
+| #548 | `pack/c-gilded-crossbow-skin` | `65c7c433a4e51429bb157773c31543f2bce88e0b` | `b0dda84e0642ed04294f124d9f53a6c8e16a958a` |
+| #549 | `pack/d-fire-flame-art` | `fa547e5768c8f8a1158ac2a224c3104eb86ad48d` | `e2e5d6c7b2eaf0e283ad826cfc6fd7a832333b35` |
+| #550 | `pack/e-slingshot-rest` | `139d1201f11ac718d69263c83771ca44036d37bf` | `7086c31a566608b8bf8b612e67726adc2e07897c` |
+| #551 | `melee/a-spear-reads` | `4e2684b92297738ad24825a7fa2da54c6b3b3366` | `873f6d2bdfcaef589f1b059d80203b04334b7b1a` |
+| #552 | `melee/b-spears` | `f2bfd8f5d0e7a49f6ab28d39f58383c3c22ae39b` | `2dbfd0488b049b2056287c01edab1469073afedc` |
+| #553 | `ench/b-lunge` | `95f8b8eabde9a40b250206ec2d21d819ec218f3e` | `3d670851e64b1346f9862952f74c43fc979ca1cd` |
+| #554 | `melee/c-spear-charge` | `ce936faf54b58d7a8697b33273dd5225751ac6a9` | `8130d1e0be56d24bc1a9bde8d27e3ade8db1e45e` |
+| #555 | `summon/a-no-knock-off` | `a967a2e10b9c52b1d833bb8640582f100f35e0b6` | `863cda98464a4ac472f7fe947e5280c74f09b85e` |
+| #556 | `loot/a-reads` | `386723aa48b8b97aab0ffc64c50afa134689b348` | `5dac34ad08f0c6c66db9cbe85d476f43250c64c3` |
+| #557 | `loot/b-world-drops` | `94a22effca70d70c623802c29c9c834ce92805b4` | `6e439bbeaf6d8a5762b677774da4b0396c5424be` |
+| #558 | `gate/second-update` | `3b75edcefac307bbd01c8de619c77391419b7f2e` | `98981668e98c6f923661cdaab8643d24fb2ee364` |
+
+**#558's row is its head AFTER the readings commit.** The head the boot ran on, and section 2's, is `719349ed`, tree
+`88401119`; the readings commit is the only thing between them, and it changes only the gate file.
+
+After each squash, master's tree must equal that PR's original tree in this table; any other tree is a STOP.
+
+**#558's squash subject, given explicitly** (its title, read from the remote, ends "(NOT RUN)"):
+`GATE-second-update: Heavy Shots, Piercing, the slingshot's wear, a cooldown line, the Piglin Belt, no knock-off,
+the loot, his own spear, one ask (RUN 2026-12-17: 12 rows, every bound clause SAME) (#558)`, on one line. It goes
+through `subject_for` like any other.
+
+**The standing rulings, included as in every merge approval (RULEBOOK section 6):**
+
+1. A CI failure that is only the Maven download ("wget: Failed to fetch ... apache-maven-...-bin.zip", exit 1,
+   before compile or test) may be re-run, the failed job only, at most twice. Squash only when both runs are green.
+2. The merge chain ends only on a line beginning "STOP:". Range-diff files are named by PR number only.
+3. A fault in the merger's own helper script may be fixed and carried past only if (a) it is scratch tooling, (b)
+   origin re-reads exactly as before, (c) the whole step is re-run with every check passing, and (d) it is recorded.
+4. Untracked files stay a STOP.
+
+**Who merges:** the lead (RULEBOOK section 12). **What this approval rests on:** the boot above, read by the new
+seat; CI on all 20 heads, read by the new seat (below); and, for the code of #539 to #557, the outgoing seat's diffs
+from origin, which the new seat has not repeated. Ben was told this before he said "ready".
+
+**CI, read by head commit (`gh run list --commit`):** `success` on the push and the pull_request run of every one of
+#539 to #557 (read at the boot's C2), and on `3b75edce`: run 50033119378 (push) and 50033128267 (pull_request), both
+`completed success`; `gh pr view 558` reads head `3b75edce`, two `build COMPLETED SUCCESS` checks. **Each PR's checks are
+read again immediately before its own squash, as the procedure says.**
+
+**After the merge, in order (3.2):** the notes PR (in `GATE-second-update.md`, under a dated heading, left open as
+the next base); the live bundle; Ben is told to swap the jar AND re-host the pack (the pack's sha1 is now
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, read at this boot's R0g).
