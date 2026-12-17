@@ -58,9 +58,11 @@ class GildedWeaponsContentTest {
      * added Ben's Gilded Crossbow skin ON PURPOSE (X7): restated to the hash that build printed. Then
      * cd32dd7f6062fa5849913665b18e3082f0e5225e (pack/c-gilded-crossbow-skin), until pack/d-fire-flame-art (2026-12-13)
      * put Ben's flame in fire.png and raised the icon's ascent to 8 ON PURPOSE (D3): restated to the hash that build
+     * printed. Then 989455fa20676cda14b30d94376c141a27e35503 (pack/d-fire-flame-art), until pack/e-slingshot-rest
+     * (2026-12-14) put Ben's slingshot picture on the Slingshot at rest ON PURPOSE (R6): restated to the hash that build
      * printed.
      */
-    static final String PACK_SHA1 = "989455fa20676cda14b30d94376c141a27e35503";
+    static final String PACK_SHA1 = "382ea14fc7708d369098c1f8b902b1c74f0febef";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(
@@ -237,7 +239,7 @@ class GildedWeaponsContentTest {
         assertEquals("stick", weapon("gilded_slingshot").material(), "the Slingshot's material, unchanged (PART 2 reads it)");
     }
 
-    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/d-fire-flame-art, D3). */
+    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/e-slingshot-rest, R6). */
     @Test
     void b3_thePackIsUnchanged() {
         assertEquals(PACK_SHA1, PackBytes.fromJar().sha1());

@@ -62,13 +62,14 @@ class MiningPackTest {
     void theFileListIsExactlyTheTree() throws IOException {
         assertEquals(new TreeSet<>(treeFiles()), new TreeSet<>(MiningPack.FILES),
                 "MiningPack.FILES must name every file under resourcepack/ and nothing else");
-        assertEquals(53, MiningPack.FILES.size(),   // 2026-12-13: 42 -> 53, + the Gilded Crossbow's skin: 1 item definition, 5 models, 5 pictures (pack/c-gilded-crossbow-skin). 2026-12-13: 33 -> 42, + the Gilded Bow's skin: 1 item definition, 4 models, 4 pictures (pack/b-gilded-bow-skin). 2026-12-13: 31 -> 33, + the icon font and its flame (pack/a-fire-icon). 2026-12-07: - the dev bow's frames (deleted). 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
+        assertEquals(55, MiningPack.FILES.size(),   // 2026-12-14: 53 -> 55, + the Slingshot's at-rest model and Ben's picture (pack/e-slingshot-rest). 2026-12-13: 42 -> 53, + the Gilded Crossbow's skin: 1 item definition, 5 models, 5 pictures (pack/c-gilded-crossbow-skin). 2026-12-13: 33 -> 42, + the Gilded Bow's skin: 1 item definition, 4 models, 4 pictures (pack/b-gilded-bow-skin). 2026-12-13: 31 -> 33, + the icon font and its flame (pack/a-fire-icon). 2026-12-07: - the dev bow's frames (deleted). 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
                 "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)"
                         + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations"
                         + " + the two short bows' pull-frame item definitions (T6 and N5, 2026-12-05)"
                         + " + the icon font rpg:icons and its one picture (2026-12-13)"
                         + " + the Gilded Bow's skin: its item definition, 4 models and Ben's 4 pictures (2026-12-13)"
-                        + " + the Gilded Crossbow's skin: its item definition, 5 models and Ben's 5 pictures (2026-12-13)");
+                        + " + the Gilded Crossbow's skin: its item definition, 5 models and Ben's 5 pictures (2026-12-13)"
+                        + " + the Slingshot's at-rest model and Ben's picture (2026-12-14)");
     }
 
     /**
@@ -103,6 +104,8 @@ class MiningPackTest {
             // pictured through layer0, which this walk does not read: WeaponModelsPackTest walks them.
             if (f.startsWith("assets/rpg/items/crossbow/")) continue;
             // The slingshot's placeholder (S4, 2026-12-06) is vanilla's stick and bow frames too: SlingshotContentTest holds it.
+            // (2026-12-14, pack/e-slingshot-rest: at rest it is now the pack's rpg:item/slingshot/slingshot, pictured through
+            // layer0, which this walk does not read: WeaponModelsPackTest walks it.)
             if (f.startsWith("assets/rpg/items/slingshot/")) continue;
             items++;
             Matcher m = model.matcher(read(f));
@@ -166,7 +169,7 @@ class MiningPackTest {
                 if (by == '\r') { withCr.add(f); break; }
             }
         }
-        assertEquals(34, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 3 bows, 4 bow models, 1 slingshot, 1 font; 2026-12-07: - the dev bow's frames; 2026-12-13: 22 -> 23, + the icon font; 2026-12-13: 23 -> 28, + the Gilded Bow's definition and 4 models; 2026-12-13: 28 -> 34, + the Gilded Crossbow's definition and 5 models)");
+        assertEquals(35, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 3 bows, 4 bow models, 1 slingshot, 1 font; 2026-12-07: - the dev bow's frames; 2026-12-13: 22 -> 23, + the icon font; 2026-12-13: 23 -> 28, + the Gilded Bow's definition and 4 models; 2026-12-13: 28 -> 34, + the Gilded Crossbow's definition and 5 models; 2026-12-14: 34 -> 35, + the Slingshot's at-rest model)");
         assertEquals(List.of(), withCr);
     }
 
