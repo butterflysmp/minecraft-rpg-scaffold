@@ -114,18 +114,24 @@ class BootCountLinesTest {
         // 2026-12-17: an ARMOUR piece's craft_result claims arrival too (Ben: vanilla armour from a chest or a mob becomes
         // ours), so the 24 pieces of leather, chainmail, copper, golden, iron and diamond join (RESTATED: 24 -> 48). The four
         // netherite pieces were already in, and still are, once each.
-        assertEquals("Convert-on-arrival: 48 materials {bow=bow, chainmail_boots=chainmail_boots, "
+        // 2026-12-17, the same day: a TOOL's and a SHIELD's craft_result claims too (Ben: "Yes", to converting the 24 tools,
+        // shears and the shield by the swords' rule), so the 24 tools of wooden, stone, copper, iron, golden and diamond, the
+        // shears and the shield join (RESTATED: 48 -> 74). The four netherite tools were already in, and still are, once each.
+        assertEquals("Convert-on-arrival: 74 materials {bow=bow, chainmail_boots=chainmail_boots, "
                         + "chainmail_chestplate=chainmail_chestplate, chainmail_helmet=chainmail_helmet, "
-                        + "chainmail_leggings=chainmail_leggings, copper_boots=copper_boots, "
-                        + "copper_chestplate=copper_chestplate, copper_helmet=copper_helmet, copper_leggings=copper_leggings, "
+                        + "chainmail_leggings=chainmail_leggings, copper_axe=copper_axe, copper_boots=copper_boots, "
+                        + "copper_chestplate=copper_chestplate, copper_helmet=copper_helmet, copper_hoe=copper_hoe, "
+                        + "copper_leggings=copper_leggings, copper_pickaxe=copper_pickaxe, copper_shovel=copper_shovel, "
                         + "copper_spear=copper_spear, copper_sword=copper_sword, "
-                        + "crossbow=crossbow, diamond_boots=diamond_boots, diamond_chestplate=diamond_chestplate, "
-                        + "diamond_helmet=diamond_helmet, diamond_leggings=diamond_leggings, "
-                        + "diamond_spear=diamond_spear, diamond_sword=diamond_sword, "
+                        + "crossbow=crossbow, diamond_axe=diamond_axe, diamond_boots=diamond_boots, "
+                        + "diamond_chestplate=diamond_chestplate, diamond_helmet=diamond_helmet, diamond_hoe=diamond_hoe, "
+                        + "diamond_leggings=diamond_leggings, diamond_pickaxe=diamond_pickaxe, diamond_shovel=diamond_shovel, "
+                        + "diamond_spear=diamond_spear, diamond_sword=diamond_sword, golden_axe=golden_axe, "
                         + "golden_boots=golden_boots, golden_chestplate=golden_chestplate, golden_helmet=golden_helmet, "
-                        + "golden_leggings=golden_leggings, "
-                        + "golden_spear=golden_spear, golden_sword=golden_sword, iron_boots=iron_boots, "
-                        + "iron_chestplate=iron_chestplate, iron_helmet=iron_helmet, iron_leggings=iron_leggings, "
+                        + "golden_hoe=golden_hoe, golden_leggings=golden_leggings, golden_pickaxe=golden_pickaxe, "
+                        + "golden_shovel=golden_shovel, golden_spear=golden_spear, golden_sword=golden_sword, "
+                        + "iron_axe=iron_axe, iron_boots=iron_boots, iron_chestplate=iron_chestplate, iron_helmet=iron_helmet, "
+                        + "iron_hoe=iron_hoe, iron_leggings=iron_leggings, iron_pickaxe=iron_pickaxe, iron_shovel=iron_shovel, "
                         + "iron_spear=iron_spear, iron_sword=iron_sword, leather_boots=leather_boots, "
                         + "leather_chestplate=leather_chestplate, leather_helmet=leather_helmet, "
                         + "leather_leggings=leather_leggings, "
@@ -133,8 +139,11 @@ class BootCountLinesTest {
                         + "netherite_chestplate=netherite_chestplate, netherite_helmet=netherite_helmet, "
                         + "netherite_hoe=netherite_hoe, netherite_leggings=netherite_leggings, "
                         + "netherite_pickaxe=netherite_pickaxe, netherite_shovel=netherite_shovel, "
-                        + "netherite_spear=netherite_spear, netherite_sword=netherite_sword, stone_spear=stone_spear, "
-                        + "stone_sword=stone_sword, wooden_spear=wooden_spear, wooden_sword=wooden_sword}",
+                        + "netherite_spear=netherite_spear, netherite_sword=netherite_sword, shears=shears, shield=shield, "
+                        + "stone_axe=stone_axe, stone_hoe=stone_hoe, stone_pickaxe=stone_pickaxe, stone_shovel=stone_shovel, "
+                        + "stone_spear=stone_spear, stone_sword=stone_sword, wooden_axe=wooden_axe, wooden_hoe=wooden_hoe, "
+                        + "wooden_pickaxe=wooden_pickaxe, wooden_shovel=wooden_shovel, "
+                        + "wooden_spear=wooden_spear, wooden_sword=wooden_sword}",
                 BootLines.convertOnArrival(boot().arrivals()));
     }
 }

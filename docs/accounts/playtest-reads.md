@@ -5001,6 +5001,9 @@ everything is shuffled together first.
     as a weapon's does (Ben: "Vanilla armour that arrives from a chest or a mob becomes our armour"), so every piece of
     the six crafted sets converts; the boot line reads `Convert-on-arrival: 48 materials` (EXECUTED,
     `BootCountLinesTest.convertOnArrivalIsMeasured`). The read above is kept as it was taken.
+  - **2026-12-17, again, `u3/d-tools-and-shield-convert`:** a tool's and a shield's `craft_result` claims arrival too
+    (Ben: "Yes", to converting the 24 tools, shears and the shield by the swords' rule); the boot line reads
+    `Convert-on-arrival: 74 materials` (EXECUTED, the same test). The 48 above is kept as it was taken.
 - **What it protects for** (READ, `DefenseModifierItems.scan`, re-read here, through `ArmorDefenseSource.authored`,
   "the tag first, then the material"): an untagged piece reads its material's authored `defense:`. `GearScore` scales
   that by an absent stamp, `100`, a factor of exactly 1 (READ, `C/weapon/GearScore`). Iron chest is 16 (READ,

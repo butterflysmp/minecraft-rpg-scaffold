@@ -226,7 +226,7 @@ public final class RpgPlugin extends JavaPlugin {
     private OreRegistry ores;
     /** The fight files, content/fights/ (PLAN-dragon-fight.md step F4). */
     private java.util.Map<String, io.github.butterflysmp.rpg.paper.content.FightContent> fights = java.util.Map.of();
-    /** Convert on arrival: which materials our gear claims (the seat's ruling, 2026-11-20; the brief, part h; armour 2026-12-17). */
+    /** Convert on arrival: which materials our gear claims (the seat's ruling, 2026-11-20; the brief, part h; armour, tools and shields 2026-12-17). */
     private io.github.butterflysmp.rpg.core.weapon.ArrivalClaims arrivals;
     /** The smithing table's upgrades of minted weapons, content/smithing.yml (the seat's brief, part g). */
     private io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing =
@@ -666,7 +666,7 @@ public final class RpgPlugin extends JavaPlugin {
         getLogger().info(io.github.butterflysmp.rpg.paper.content.BootLines.mintOnCraft(craftResults, allGear.size()));
 
         // CONVERT ON ARRIVAL (the seat's ruling, 2026-11-20): the materials our gear claims when a plain item reaches a
-        // player, from the craft index (its contests applied; weapons, and armour since 2026-12-17) and the smithing
+        // player, from the craft index (its contests applied; weapons, and armour, tools and shields since 2026-12-17) and the smithing
         // upgrades' results (the netherite sword, and every kind since RULING P). A material two claim is refused by name
         // and claims nothing.
         this.arrivals = io.github.butterflysmp.rpg.core.weapon.ArrivalClaims.build(allGear, craftResults, smithing,

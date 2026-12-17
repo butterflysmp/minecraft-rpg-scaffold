@@ -58,8 +58,16 @@ public final class CritModifierItems {
      */
     public static final Material CHANCE_MATERIAL = Material.GOLD_NUGGET;
 
-    /** The damage fixture's material. No weapon claims it today; {@code CritFixtureArrivalTest} holds that. */
-    public static final Material DAMAGE_MATERIAL = Material.GOLDEN_AXE;
+    /**
+     * THE DAMAGE FIXTURE'S MATERIAL: a ghast tear, NOT a golden axe (the seat's ruling 1 on PR D, 2026-12-17, W1's
+     * precedent: "the fix is the fixture's"). From 2026-12-17 a TOOL's craft_result claims arrival too, and
+     * {@code content/tools/golden.yml} claims {@code golden_axe}, so the old fixture would have been re-minted as a plain
+     * Golden Axe on its first slot move, losing the boost. A ghast tear is claimed and used by nothing of ours (READ: no
+     * mention in main sources or content on 2026-12-17), and vanilla gives it no placement, food, equip or use action
+     * (INFERRED, not read in the server jar), so the fixture reads as it did: its PDC key, from any equipment slot
+     * ({@link #desired}). {@code CritFixtureArrivalTest} holds that no gear claims it.
+     */
+    public static final Material DAMAGE_MATERIAL = Material.GHAST_TEAR;
 
     /** Mint a crit_chance_boost_TEMP granting {@code amount} crit chance while held or worn. */
     public static ItemStack mintChance(Keys keys, double amount) {

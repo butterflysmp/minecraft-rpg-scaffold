@@ -91,7 +91,8 @@ class ArmourArrivesContentTest {
                 CraftResultIndex.build(gear, List.of(), problems::add), b.smithing(), problems::add);
         assertEquals(List.of(), problems, "no contested craft_result and no refused arrival claim among the armour");
         assertEquals(28, armourOnly.size(), "24 crafted pieces and the four netherite ones");
-        assertEquals(48, b.arrivals().size(), "every kind together, as the boot line counts them");
+        // 2026-12-17 (PR D): the 24 tools, the shears and the shield joined, so every kind together is 74 (was 48).
+        assertEquals(74, b.arrivals().size(), "every kind together, as the boot line counts them");
     }
 
     private static String code(String file) throws IOException {
@@ -114,7 +115,9 @@ class ArmourArrivesContentTest {
         assertTrue(l.contains("player.getInventory().setItem(slot, minted);"));
         assertTrue(l.contains("ItemStack[] contents = player.getInventory().getContents();"),
                 "the join walks every slot, armour and off hand included (getStorageContents would skip them)");
-        assertTrue(l.contains(".or(() -> tools.find(id)).or(() -> armor.find(id));"), "an armour id resolves");
+        // 2026-12-17 (PR D): gearOf delegates to ArrivalConverter.gearOf, which asks the four registries (shields added).
+        assertTrue(l.contains("ArrivalConverter.gearOf(id, weapons, tools, armor, shields);"), "an armour id resolves");
+        assertTrue(code("weapon/ArrivalConverter.java").contains(".or(() -> tools.find(id)).or(() -> armor.find(id))"));
         assertTrue(code("weapon/ArmorItems.java").contains("meta.setMaxStackSize(1);"));
     }
 

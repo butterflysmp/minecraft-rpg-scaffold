@@ -11,9 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * CONVERT ON ARRIVAL (the seat's ruling, 2026-11-20; Ben's answer 5, "Yes", any route). The pure decision: an untagged
- * vanilla item whose material a weapon (or, since 2026-12-17, an armour piece) claims is MINTED; a tagged one is LEFT; an
- * unclaimed one is LEFT. A weapon or armour piece claims its material by its craft_result; any gear claims by being the
- * RESULT of a smithing upgrade (the netherite sword, which is not crafted). Each row names the mutation it reddens.
+ * vanilla item whose material a weapon (or, since 2026-12-17, an armour piece, a tool or a shield) claims is MINTED; a
+ * tagged one is LEFT; an unclaimed one is LEFT. A weapon, armour piece, tool or shield claims its material by its
+ * craft_result (an accessory never does); any gear claims by being the RESULT of a smithing upgrade (the netherite sword,
+ * which is not crafted). Each row names the mutation it reddens.
  */
 class ArrivalClaimsTest {
 
@@ -99,26 +100,88 @@ class ArrivalClaimsTest {
 
     private static final ArmorDefinition IRON_HELMET = helmet("iron_helmet", "iron_helmet", "iron_helmet");
 
-    /** Every kind but the WEAPON and the ARMOUR piece keeps its craft_result for the table only. */
+    private static ToolDefinition tool(String id, String material, ToolKind kind, String craftResult) {
+        return new ToolDefinition(id, id, Rarity.COMMON, material, kind, List.of(), Optional.ofNullable(craftResult));
+    }
+
+    private static final ShieldDefinition SHIELD = new ShieldDefinition("shield", "shield", Rarity.COMMON, "shield", 0.35,
+            List.of(), Optional.of("shield"));
+    private static final ToolDefinition IRON_PICKAXE = tool("iron_pickaxe", "iron_pickaxe", ToolKind.PICKAXE, "iron_pickaxe");
+    private static final ToolDefinition SHEARS = tool("shears", "shears", ToolKind.SHEARS, "shears");
+
+    /**
+     * Ben, 2026-12-17, asked "Do you want me to build the conversion for the 24 tools, shears and the shield, with the same
+     * rule as swords?": "Yes". A TOOL's and a SHIELD's craft_result now claims its material on arrival, as a weapon's and
+     * an armour piece's do. (This row replaced {@code shieldsAndToolsStillDoNotClaimByCraftResult}, which held the old
+     * rule: the same gear, the opposite answer.)
+     */
     @Test
-    void shieldsAndToolsStillDoNotClaimByCraftResult() {
-        // Weapons claim since 2026-11-20 (part h), armour since 2026-12-17 (Ben: vanilla armour from a chest or a mob
-        // becomes ours). A shield's or tool's craft_result still mints on craft only: nobody asked for those.
-        ShieldDefinition shield = new ShieldDefinition("shield", "shield", Rarity.COMMON, "shield", 0.35, List.of(),
-                Optional.of("shield"));
-        ToolDefinition pickaxe = new ToolDefinition("iron_pickaxe", "iron_pickaxe", Rarity.COMMON, "iron_pickaxe",
-                ToolKind.PICKAXE, List.of(), Optional.of("iron_pickaxe"));
-        List<GearDefinition> gear = List.of(IRON, shield, pickaxe);
+    void aToolShearsAndTheShieldClaimTheirMaterialsByTheirCraftResults() {
+        List<GearDefinition> gear = List.of(IRON, SHIELD, IRON_PICKAXE, SHEARS);
         List<String> problems = new ArrayList<>();
         CraftResultIndex crafts = CraftResultIndex.build(gear, List.of(), problems::add);
-        assertTrue(crafts.forResult("shield").isPresent() && crafts.forResult("iron_pickaxe").isPresent(),
-                "the control: both ARE in the craft index, so only the arrival rule leaves them out");
         ArrivalClaims c = ArrivalClaims.build(gear, crafts, new SmithingUpgrades(List.of()), problems::add);
-        assertEquals(ArrivalClaims.Kind.LEAVE_UNCLAIMED, c.decide(false, "shield").kind());
-        assertEquals(ArrivalClaims.Kind.LEAVE_UNCLAIMED, c.decide(false, "iron_pickaxe").kind());
-        assertEquals(1, c.size(), "iron_sword only");
+        assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "shield"), c.decide(false, "shield"));
+        assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "iron_pickaxe"), c.decide(false, "iron_pickaxe"));
+        assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "shears"), c.decide(false, "shears"));
+        assertEquals(ArrivalClaims.Kind.LEAVE_TAGGED, c.decide(true, "iron_pickaxe").kind(),
+                "a minted tool (ours already) is never re-minted on arrival");
+        assertEquals(4, c.size(), "the sword, the shield, the pickaxe and the shears");
         assertEquals(List.of(), problems);
-        // Mutation: let every kind claim by craft_result -> reddens (size 3).
+        // Mutation: the weapons-and-armour-only rule (the tool and shield arms false) -> reddens (LEAVE_UNCLAIMED, size 1).
+    }
+
+    /**
+     * R2 (the seat, 2026-12-17): EXACTLY four kinds claim by craft_result, and the accessory is refused BY NAME. An
+     * accessory cannot carry a craft_result today ({@code AccessoryDefinition.craftResult()} is always empty), so the
+     * rule is held on the kind itself, one definition of each of the five kinds.
+     */
+    @Test
+    void exactlyWeaponsArmourToolsAndShieldsClaimByCraftResult_andAnAccessoryDoesNot() {
+        AccessoryDefinition accessory = new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON,
+                "echo_shard", io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.UNIVERSAL, null, null,
+                java.util.Map.of(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_MANA, 10.0), List.of());
+        assertTrue(ArrivalClaims.claimsByCraftResult(IRON), "a weapon");
+        assertTrue(ArrivalClaims.claimsByCraftResult(IRON_HELMET), "an armour piece");
+        assertTrue(ArrivalClaims.claimsByCraftResult(IRON_PICKAXE), "a tool");
+        assertTrue(ArrivalClaims.claimsByCraftResult(SHIELD), "a shield");
+        assertFalse(ArrivalClaims.claimsByCraftResult(accessory),
+                "an accessory sits on an ordinary material (a book, netherite scrap): a claim would convert every one");
+        // Mutation: the accessory arm -> true reddens the last row.
+    }
+
+    /** The refusal is unchanged for tools: two DIFFERENT tools claiming one material through the two routes claim none. */
+    @Test
+    void twoToolsClaimingOneMaterialAreRefusedAndClaimNothing() {
+        ToolDefinition crafted = tool("rival_pickaxe", "netherite_pickaxe", ToolKind.PICKAXE, "netherite_pickaxe");
+        ToolDefinition upgraded = tool("netherite_pickaxe", "netherite_pickaxe", ToolKind.PICKAXE, null);
+        SmithingUpgrades up = new SmithingUpgrades(List.of(new SmithingUpgrades.Upgrade(
+                "iron_pickaxe", "netherite_upgrade_smithing_template", "netherite_ingot", "netherite_pickaxe")));
+        List<GearDefinition> gear = List.of(IRON_PICKAXE, crafted, upgraded);
+        List<String> problems = new ArrayList<>();
+        ArrivalClaims c = ArrivalClaims.build(gear, CraftResultIndex.build(gear, List.of(), problems::add), up,
+                problems::add);
+        assertEquals(ArrivalClaims.Kind.LEAVE_UNCLAIMED, c.decide(false, "netherite_pickaxe").kind());
+        assertTrue(problems.stream().anyMatch(p -> p.startsWith("Refusing arrival claim 'netherite_pickaxe'")),
+                problems.toString());
+        assertEquals(ArrivalClaims.Kind.MINT, c.decide(false, "iron_pickaxe").kind(), "the control: the rest still claim");
+    }
+
+    /** A tool claiming by both routes (its craft_result and an upgrade's result) is one claimant, not a contest. */
+    @Test
+    void aToolClaimingByBothRoutesIsOneClaimantNotAContest() {
+        ToolDefinition diamond = tool("diamond_pickaxe", "diamond_pickaxe", ToolKind.PICKAXE, "diamond_pickaxe");
+        ToolDefinition netherite = tool("netherite_pickaxe", "netherite_pickaxe", ToolKind.PICKAXE, "netherite_pickaxe");
+        SmithingUpgrades up = new SmithingUpgrades(List.of(new SmithingUpgrades.Upgrade(
+                "diamond_pickaxe", "netherite_upgrade_smithing_template", "netherite_ingot", "netherite_pickaxe")));
+        List<GearDefinition> gear = List.of(diamond, netherite);
+        List<String> problems = new ArrayList<>();
+        ArrivalClaims c = ArrivalClaims.build(gear, CraftResultIndex.build(gear, List.of(), problems::add), up,
+                problems::add);
+        assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "netherite_pickaxe"),
+                c.decide(false, "netherite_pickaxe"));
+        assertEquals(List.of(), problems, "the same id twice is not refused");
+        assertEquals(2, c.size());
     }
 
     /** Ben, 2026-12-17: vanilla armour that arrives from a chest or a mob becomes our armour, by its craft_result. */
