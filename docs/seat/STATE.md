@@ -1014,3 +1014,35 @@ the enchant columns), so a tool rolled before this PR gains nothing.
 **UPDATE 3 AS BUILT, none booted:** #568 the Solar Divergence gate (approved, deferred), #569 cooldowns survive a
 relog, #570 held press, #571 armour converts, #572 tools and shield convert, #573 tool enchants. **Five PRs since
 Ben's last stop: stop 10 and stop 4 asked together: is update 3 complete, or is there more to build?**
+
+### 2026-12-17, about 20:45 by this machine's clock. BEN: THE ABILITY STONE'S NAME AND LORE. PR "F" IS WITH THE BUILDER
+
+**The seat's stop-4 question ("Is update 3 complete as it stands ... or is there more you want built first?") was
+answered with a new task, word for word:**
+
+> Another task for you, I'd like to change the look of the ability stone's name and lore.
+> 1. First, remove the gradient from the ability stones name, leave the gradient on the nexus menu
+> 2. Second, I want the abilities in the lore to be displayed in the same fashion abilities are on weapons
+
+**The seat said it would ship item 1 as plain white, a dated placeholder. Ben then replaced item 1, word for word:**
+
+> Actually, make it's coloring the same as the nexus menu, same gradient
+
+**So the white placeholder is withdrawn and never built. Whether update 3 is complete is still unanswered.**
+
+**PR "F", `u3/f-ability-stone-look`, on #573 `33f9bd58`: WITH THE BUILDER.** READ by the seat: `StoneItems.mint` sets
+`<gradient:#f1fa8c:#ffb86c>Ability Stone</gradient>`, `NexusItems.mint` sets `<gradient:#8be9fd:#bd93f9>Nexus Menu`,
+and the stone's lore is three plain lines. The searcher's READ (of the working tree, it had no git tool): a weapon's
+ability block is a gold name with a yellow input label, gray description lines, a class-labelled damage line that
+needs the weapon, and a dark-gray `Cooldown: | Cost:` line (`WeaponLore.blocks`). **The brief's rulings:**
+- the two gradient colours are stated once, in a constant both items read; the Nexus Menu's name does not change.
+- **stones already held take the new name:** the refresh that rewrites the lore at join, respawn and loadout change
+  rewrites the name too. It writes only what the mint writes; no key or saved shape changes. STOP if anything
+  compares a stone by its name.
+- three blocks (left click, right click, the ultimate), built from the weapon's own leaf helpers and not a copy of
+  their logic; no weapon tooltip may change, and `golden-lore.txt` must pass untouched. A test holds a stone block
+  equal to the weapon's block for the same ability.
+- **the damage line ships only if the number is fully determined by the ability itself; otherwise none, and the
+  reason goes to Ben.** A number the cast does not deal is the one outcome the brief forbids (NAME THE QUANTITY).
+- no prose of ours: an ability with no authored `description:` shows no gray lines; the brief asks which have none.
+- the ultimate's label: the house's own label for that input if one exists, else `Q` as today.
