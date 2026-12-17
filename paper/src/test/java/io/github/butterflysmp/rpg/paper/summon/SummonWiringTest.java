@@ -202,7 +202,9 @@ class SummonWiringTest {
     @Test
     void theRayLogsTheBodyItPassesThrough() throws IOException {
         List<String> l = code(Path.of("adapter", "PaperCombatWorld.java"));
-        int m = at(l, "public Optional<RayHit> castRay(Vec3 from, Vec3 to, UUID ignoreId,", 0);
+        // RESTATED 2026-12-12 (P2, piercing): the trace both castRays run is now ONE private method, trace(), whose body is
+        // castRay's old body word for word. The two public castRays only choose its body filter, so the anchor moves to it.
+        int m = at(l, "private Optional<RayHit> trace(Vec3 from, Vec3 to, java.util.function.Predicate<org.bukkit.entity.Entity> live,", 0);
         int refused = at(l, "CombatSides.of(body, ctx.keys()))) return true;", m);
         int gate = at(l, "if (ctx.mobTrace().getAsBoolean() && e.getBoundingBox().expand(RAY_SIZE)", refused);
         int box = at(l, ".rayTrace(toLocation(from).toVector(), direction, distance) != null) {", gate);

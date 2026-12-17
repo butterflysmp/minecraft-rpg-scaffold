@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
 import io.github.butterflysmp.rpg.core.ability.CastSpec;
+import io.github.butterflysmp.rpg.core.ability.AbilityService.CastResult;
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.combat.FireCadence;
 import io.github.butterflysmp.rpg.core.weapon.AmmoPick;
@@ -102,8 +103,16 @@ public final class SlingshotDraw {
         int score = GearScoreItems.heldScore(player, adapters.keys(), adapters.weapons());
         SlingshotShot shot = SlingshotShot.of(picked.ammo(), material, unit.get(), bowSpeed.get(), score);
         trace(releaseLine(player.getName(), weapon.id(), ticksHeldFor, weapon.windTicks(), "shot", picked, shot));
-        WeaponFire.attemptSlingshot(player, weapons, weaponService, adapters, cooldowns, cadence, shot,
-                () -> spend(player, picked));
+        Optional<CastResult> result = WeaponFire.attemptSlingshot(player, weapons, weaponService, adapters, cooldowns,
+                cadence, shot, () -> spend(player, picked));
+        // W4 (2026-12-12): a BROKEN slingshot is refused by WeaponFire's broken gate (nothing fired, nothing spent), and
+        // says so as a broken Bow does (VanillaShots: BrokenNotice). Before its own durability no slingshot could break.
+        if (saysBroken(result)) BrokenNotice.notify(player, cooldowns);
+    }
+
+    /** W4: the release's answer is the broken gate's refusal. Its own row in {@code SlingshotDurabilityTest}. */
+    static boolean saysBroken(Optional<CastResult> result) {
+        return result.isPresent() && result.get() instanceof CastResult.Broken;
     }
 
     /**

@@ -42,6 +42,14 @@ public enum EnchantEffect {
     BASE_DAMAGE,
 
     /**
+     * PIERCES: how many MORE bodies a bolt from the weapons the enchant names may strike after its first (Piercing, the
+     * seat's P1 and P2, 2026-12-12). Content token {@code pierce} (CC'S CALL, 2026-12-12). A whole count per level, read
+     * off the held weapon at the shot ({@code CombatWorld.piercesOf}) and summed as {@link #BASE_DAMAGE}'s points are, by
+     * {@link BaseDamageEnchants#bonus}'s rule: only for a weapon the enchant names. The flight is {@code ProjectileFlight}.
+     */
+    PIERCE,
+
+    /**
      * A bonus ADDED to the block fraction of the shield it sits on. The mechanism is
      * {@link Bulwark}, and it is read off the blocking stack in the mob-&gt;player rider, so
      * {@code EnchantDefinition} refuses one that is not {@code class: shield}.

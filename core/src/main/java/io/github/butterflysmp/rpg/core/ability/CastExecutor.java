@@ -947,6 +947,9 @@ public final class CastExecutor {
                             .ticksToTravel(burst.travelBlocks(), spec.speed()));
             return;
         }
+        // PIERCING (the seat's P2, 2026-12-12): read HERE, on the shot's own frame, and only for the weapon's own trigger (a
+        // stone cast is not made by the held weapon, as for its behaviours). Fixed at the shot; 0 is the plain flight.
+        int pierces = caster.weaponHit() ? world.piercesOf(caster.id()) : 0;
         ProjectileFlight.launch(world, caster, aim.origin(), aim.direction().scale(spec.speed()),
                 spec.gravity(), spec.drag(), spec.maxLifetimeTicks(),
                 // All three presentation fields, mapped straight across. The exclusion between
@@ -954,7 +957,7 @@ public final class CastExecutor {
                 // not a decision -- and a Projectile that got past its own constructor cannot
                 // produce a Look that fails its one.
                 new ProjectileFlight.Look(spec.trail(), spec.item(), spec.body()),
-                seekOf(spec),
+                seekOf(spec), pierces,
                 (target, point) -> detonate(ability, caster, target, point));
     }
 

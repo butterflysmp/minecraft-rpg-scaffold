@@ -34,9 +34,9 @@ class UnbreakingDurabilityContentTest {
      */
     private static final List<String> LOSE_UNBREAKING = List.of(
             "blast_fungus", "blaze_kings_staff", "blaze_lantern", "bone_club", "bone_whistle", "broken_bottle",
-            // 2026-12-12 (RESTATED, B7): + gilded_slingshot, a stick as its base is (the material does not change here). Sorted.
-            "crystal_shard_staff", "cursed_emerald", "flint_staff", "gilded_slingshot", "knell_beam", "lapis_staff",
-            "living_lantern", "mini_golem_seeds", "slingshot");
+            // RESTATED 2026-12-12 (W3): - slingshot, - gilded_slingshot: each stick now carries its own durability (SlingshotItems). Sorted.
+            "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff",
+            "living_lantern", "mini_golem_seeds");
 
     /** The normal slots a roll fills: {@code EnchantRoll.kindOf} names slots 2 and 3 NORMAL. */
     private static final int NORMAL_SLOTS = 2;
@@ -119,7 +119,7 @@ class UnbreakingDurabilityContentTest {
         lost.sort(null);
         assertEquals(LOSE_UNBREAKING, lost);
         assertEquals(6, accessories, "CONTROL: the six accessories UniqueSlotContentTest counts");
-        assertEquals(103 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
+        assertEquals(103 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
     }
 
     /**
@@ -139,8 +139,8 @@ class UnbreakingDurabilityContentTest {
             if (after.size() < NORMAL_SLOTS && LOSE_UNBREAKING.contains(g.id())) one.add(g.id());
         }
         assertEquals(new TreeSet<>(List.of("blast_fungus", "blaze_kings_staff", "bone_club", "broken_bottle",
-                "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern",
-                "slingshot", "gilded_slingshot")), one,   // RESTATED 2026-12-12 (B7): + gilded_slingshot, power alone as its base
+                "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern")),
+                one,   // RESTATED 2026-12-12 (W3): - slingshot, - gilded_slingshot, which keep unbreaking now. (B7 had added gilded_slingshot.)
                 "the items U1 leaves with ONE normal candidate");
     }
 

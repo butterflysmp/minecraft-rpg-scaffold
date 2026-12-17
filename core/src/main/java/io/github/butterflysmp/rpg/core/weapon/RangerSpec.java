@@ -31,9 +31,14 @@ import java.util.Optional;
  *                  one: it is the only weapon whose look is built from its id ({@code SlingshotItems.modelOf}). That the
  *                  named model exists in the pack, and its frames fit this weapon's wind_ticks, is a test
  *                  ({@code SlingshotContentTest}), not a load rule: the pack is the jar's, fixed at build time.
+ * @param maxDamage A SLINGSHOT'S OWN DURABILITY (the seat's W1 and W2, 2026-12-12; Ben: "slingshots having
+ *                  durability"), authored {@code max_damage}: minted onto the stick as its own maximum-damage
+ *                  component ({@code SlingshotItems.applyDurability}), so the stick wears, breaks and takes
+ *                  Unbreaking as a Bow does while it stays a stick. 0 is absent. Only a slingshot may author one: every
+ *                  other weapon's durability is its material's
  */
 public record RangerSpec(RangerType type, Optional<RangerException> exception, int drawTicks, boolean chargeFan,
-                         int windTicks, Optional<String> model) {
+                         int windTicks, Optional<String> model, int maxDamage) {
     public RangerSpec {
         if (type == null) throw new IllegalArgumentException("a ranger spec needs a type (bow, crossbow or slingshot)");
         exception = exception == null ? Optional.empty() : exception;
@@ -45,6 +50,11 @@ public record RangerSpec(RangerType type, Optional<RangerException> exception, i
         if (model.isPresent() && type != RangerType.SLINGSHOT) {
             throw new IllegalArgumentException("model is a slingshot's; a " + name
                     + " wears its material's look or its own bow model");
+        }
+        if (maxDamage < 0) throw new IllegalArgumentException("max_damage must be > 0 when declared, got: " + maxDamage);
+        if (maxDamage > 0 && type != RangerType.SLINGSHOT) {
+            throw new IllegalArgumentException("max_damage is a slingshot's; a " + name
+                    + "'s durability is its material's");
         }
         if (drawTicks < 0) throw new IllegalArgumentException("draw_ticks must be > 0 when declared, got: " + drawTicks);
         if (drawTicks > 0 && type != RangerType.BOW) {
@@ -60,6 +70,12 @@ public record RangerSpec(RangerType type, Optional<RangerException> exception, i
         if (type == RangerType.SLINGSHOT && windTicks == 0) {
             throw new IllegalArgumentException("a slingshot needs wind_ticks: the hold below which a release fires nothing");
         }
+    }
+
+    /** The shape before a slingshot's own durability (W2, 2026-12-12): every caller written before it authors none. */
+    public RangerSpec(RangerType type, Optional<RangerException> exception, int drawTicks, boolean chargeFan,
+                      int windTicks, Optional<String> model) {
+        this(type, exception, drawTicks, chargeFan, windTicks, model, 0);
     }
 
     /** The shape before a borrowed model (B3, 2026-12-12): every caller written before it wears its own id's. */

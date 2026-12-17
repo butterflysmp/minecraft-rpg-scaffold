@@ -1,0 +1,10 @@
+display_name: "Piercing"               # BEN
+icon: spectral_arrow                   # SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN. Cosmetic; defaults to enchanted_book
+max_level: 3                           # BEN: three values
+effect: pierce                         # CC'S CALL 2026-12-12: the effect's content token
+class: ranger
+weapon: [crossbow, gilded_crossbow]    # BEN: "Gilded & Regular Crossbow (Weapon Slot)"
+value_by_level: [1, 2, 3]              # BEN: "Pierces 1/2/3 times": bodies struck AFTER the first, so 2 / 3 / 4 in all
+# The table line reads "pierces 1 time", "pierces 2 times", "pierces 3 times" (EnchantEffectLine): SEAT PLACEHOLDER
+# 2026-12-12, OPEN FOR BEN. A bolt passes through an ally or a spared player for its whole flight, dealing nothing and
+# spending no pierce: SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN. The flight is ProjectileFlight's piercing branch.

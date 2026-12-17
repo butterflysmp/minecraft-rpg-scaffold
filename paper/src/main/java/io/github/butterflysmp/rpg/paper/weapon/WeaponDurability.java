@@ -32,16 +32,39 @@ public final class WeaponDurability {
     private WeaponDurability() {}
 
     /**
-     * The material's maximum durability, or empty when the material has none.
+     * The stack's maximum durability: ITS OWN maximum-damage component first, its material's second, or empty when it has
+     * neither.
      *
      * Empty is the "this weapon has no durability" answer the dev command reports and the gates
-     * treat as never-broken. It is deliberately a property of the MATERIAL, not of the stack: a
-     * blaze_rod has no durability whatever meta it carries.
+     * treat as never-broken.
+     *
+     * <p><b>THE STACK'S OWN FIRST, SINCE 2026-12-12 (the seat's W3).</b> Until then this was deliberately the MATERIAL's
+     * alone ("a blaze_rod has no durability whatever meta it carries"). A slingshot is a STICK and stays one (the seat's
+     * ruling on S1), and is minted with its own maximum ({@code SlingshotItems.applyDurability}, Ben: "slingshots having
+     * durability"), so the stack must be asked. THIS IS THE ONE PLACE: the wear, the broken gate, the remint's carry
+     * ({@code GearItems.carryWear}) and the Unbreaking roll ({@code EnchantRollItems.durable}) all ask through it. Which of
+     * the two wins is {@link #maximum}, a pure rule with its own test. Only a slingshot carries the component: we write it
+     * nowhere else, and a vanilla item's meta carries only what its stack sets over its defaults (INFERRED, the meta is
+     * read off the stack's component patch), so every other item answers its material's, as before.
      */
     public static OptionalInt maxOf(ItemStack item) {
         if (item == null) return OptionalInt.empty();
-        short max = item.getType().getMaxDurability();
-        return max <= 0 ? OptionalInt.empty() : OptionalInt.of(max);
+        Integer own = item.getItemMeta() instanceof Damageable damageable && damageable.hasMaxDamage()
+                ? damageable.getMaxDamage() : null;
+        return maximum(own, () -> item.getType().getMaxDurability());
+    }
+
+    /**
+     * WHICH MAXIMUM A STACK HAS (W3): its own ({@code own}, null when it carries none) when it has one, else its
+     * material's ({@code material}, 0 or less when the material has none), else none. READ, the pinned server jar:
+     * {@code CraftMetaItem.getMaxDamage} throws unless {@code hasMaxDamage}, and {@code setMaxDamage} refuses anything
+     * below 1, so an own maximum is never 0 here. The material's figure is a SUPPLIER, asked only when the stack has none of
+     * its own: {@code Material.getMaxDurability} throws without a server, so a test can execute the own-first branch.
+     */
+    public static OptionalInt maximum(Integer own, java.util.function.IntSupplier material) {
+        if (own != null && own > 0) return OptionalInt.of(own);
+        int fromMaterial = material.getAsInt();
+        return fromMaterial <= 0 ? OptionalInt.empty() : OptionalInt.of(fromMaterial);
     }
 
     /** The stack's current durability damage; 0 for a stack that cannot carry any. */

@@ -175,6 +175,36 @@ public final class ProjectileFlight {
     }
 
     /**
+     * A PIERCING weapon shot (the seat's P2, 2026-12-12; Ben: "Pierces 1/2/3 times"): the plain shot with drag above,
+     * whose bolt may strike {@code pierces} MORE bodies after its first. Fixed here, at the shot. {@code pierces} 0 is
+     * the plain shot exactly: the same private launch, with no {@link Pierce} at all, so {@link #step} takes its old
+     * branch (P8).
+     */
+    public static void launch(CombatWorld world, Caster caster, Vec3 origin, Vec3 velocity, double gravity, double drag,
+                              int maxLifetimeTicks, Look look, Seek seek, int pierces, Impact onImpact) {
+        if (pierces < 0) throw new IllegalArgumentException("a bolt's pierces must be 0 or more, was " + pierces);
+        launch(world, caster, io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, origin, velocity, gravity,
+                drag, maxLifetimeTicks, look, seek, () -> true, pierces == 0 ? null : new Pierce(pierces, caster.id()),
+                onImpact);
+    }
+
+    /**
+     * ONE PIERCING BOLT'S OWN STATE (P2, P3, P6). Mutable, and owned by ONE flight: each step is scheduled by the one
+     * before it, so no two threads hold it at once. {@code remaining} is spent one per body struck after the first;
+     * {@code ignored} is every body the bolt has struck or passed (P3: never struck twice; P6: an ally passed for the
+     * whole flight), and the caster, whom {@link CombatWorld#castRay} already ignores by id.
+     */
+    static final class Pierce {
+        private int remaining;
+        private final java.util.Set<UUID> ignored = new java.util.HashSet<>();
+
+        Pierce(int pierces, UUID casterId) {
+            this.remaining = pierces;
+            ignored.add(casterId);
+        }
+    }
+
+    /**
      * THE FLIGHT WITH DRAG (N4). {@code drag} is the per-tick velocity multiplier vanilla names its arrow's AIR DRAG (READ,
      * javap, the 26.3 server jar: {@code AbstractArrow.getAirDrag} is {@code ldc_w 0.99f; freturn}), applied as
      * {@code AbstractArrow.tick} applies it: the move first ({@code stepMoveAndHit}, {@code setPos} at 585-598), then
@@ -183,6 +213,14 @@ public final class ProjectileFlight {
     public static void launch(CombatWorld world, Caster caster, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker,
                               Vec3 origin, Vec3 velocity, double gravity, double drag, int maxLifetimeTicks, Look look,
                               Seek seek, java.util.function.BooleanSupplier live, Impact onImpact) {
+        launch(world, caster, attacker, origin, velocity, gravity, drag, maxLifetimeTicks, look, seek, live, null,
+                onImpact);
+    }
+
+    /** Every launch above, with its {@link Pierce}: null for every bolt but a piercing one. */
+    private static void launch(CombatWorld world, Caster caster, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker,
+                               Vec3 origin, Vec3 velocity, double gravity, double drag, int maxLifetimeTicks, Look look,
+                               Seek seek, java.util.function.BooleanSupplier live, Pierce pierce, Impact onImpact) {
         // THE BODY IS SPAWNED ON THE LAUNCH FRAME, AT THE AIM ORIGIN -- which for a weapon is the
         // caster's eye, the very position step() below REFUSES to draw the trail at.
         //
@@ -232,7 +270,7 @@ public final class ProjectileFlight {
             markerId = null;
         }
         step(world, caster, attacker, origin, origin, velocity, gravity, drag, maxLifetimeTicks, 0, look, seek,
-                markerId, live, onImpact);
+                markerId, live, pierce, onImpact);
     }
 
     /**
@@ -244,7 +282,7 @@ public final class ProjectileFlight {
                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker, Vec3 spawn, Vec3 position,
                              Vec3 velocity, double gravity, double drag, int maxLifetimeTicks, int elapsed,
                              Look look, Seek seek, UUID markerId, java.util.function.BooleanSupplier live,
-                             Impact onImpact) {
+                             Pierce pierce, Impact onImpact) {
         // ENDED FROM OUTSIDE (F8): no trail, no trace, no impact; the body goes. See the six-argument launch's javadoc.
         if (!live.getAsBoolean()) {
             resolve(world, markerId);
@@ -273,6 +311,11 @@ public final class ProjectileFlight {
 
         Vec3 next = position.add(velocity);
 
+        // A PIERCING BOLT (P2 to P7) resolves its segment on its own branch, and goes on to the drive below only when the
+        // segment did not end it. Every other bolt never enters it: pierce is null, and what follows is the old step.
+        if (pierce != null) {
+            if (pierceSegment(world, caster, attacker, position, next, seek, markerId, pierce, onImpact)) return;
+        } else {
         Optional<RayHit> hit = world.castRay(position, next, caster.id(), attacker);
         if (hit.isPresent()) {
             resolve(world, markerId);
@@ -293,6 +336,7 @@ public final class ProjectileFlight {
             }
             onImpact.at(admitted ? body : null, hit.get().point());
             return;
+        }
         }
 
         int nextElapsed = elapsed + 1;
@@ -364,7 +408,7 @@ public final class ProjectileFlight {
                 (drag > NO_DRAG ? velocity.scale(drag) : velocity).add(new Vec3(0, -gravity, 0)), seek);
         world.schedule(next, 1, () ->
                 step(world, caster, attacker, spawn, next, nextVelocity, gravity, drag, maxLifetimeTicks, nextElapsed,
-                        look, seek, markerId, live, onImpact));
+                        look, seek, markerId, live, pierce, onImpact));
     }
 
     /**
@@ -664,6 +708,56 @@ public final class ProjectileFlight {
      *
      * <p>Called while still on the region owning the marker, so the write is legal.
      */
+    /**
+     * ONE TICK'S SEGMENT OF A PIERCING BOLT (the seat's P2 to P7, 2026-12-12). True when the flight ENDED on it.
+     *
+     * <p>The segment is asked again and again, nearest first ({@link CombatWorld#castRay} with every body already struck
+     * or passed ignored), until it is clear (false: the bolt flies on, its velocity, gravity, drag and lifetime untouched,
+     * because the caller's step goes on exactly as for a bolt that met nothing) or something ends it:
+     * <ul>
+     *   <li>P4: a BLOCK ends it, always, as today: the body goes, then the impact at no target.</li>
+     *   <li>P6: a body the table will not let it harm (an ally, a spared player) is PASSED: added to the ignored set for
+     *       the whole flight, nothing dealt, no pierce spent. Today's bolt ends on him; a piercing one never does.</li>
+     *   <li>P2: a body it may harm takes the impact exactly as a first body does (the one {@link Caster}, frozen at the
+     *       shot: one crit, the same numbers), and is never struck again (P3). With a pierce left one is spent and the
+     *       loop goes on; with none the body goes FIRST and then the impact, today's order, and the flight ends.</li>
+     * </ul>
+     * <p>P5 needs nothing here: the dead, a down player's copy, the shooter and a refused summon are never returned by
+     * {@link CombatWorld#castRay} at all, so they cost nothing. P9: the body is removed only where the flight ends.
+     */
+    private static boolean pierceSegment(CombatWorld world, Caster caster,
+                                         io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker, Vec3 position,
+                                         Vec3 next, Seek seek, UUID markerId, Pierce pierce, Impact onImpact) {
+        while (true) {
+            Optional<RayHit> hit = world.castRay(position, next, pierce.ignored, attacker);
+            if (hit.isEmpty()) return false;
+            Combatant body = hit.get().combatant();
+            if (body == null) {
+                resolve(world, markerId);
+                onImpact.at(null, hit.get().point());
+                return true;
+            }
+            boolean admitted = io.github.butterflysmp.rpg.core.mob.MobHostility.harms(attacker, body.state().side(), false,
+                    body.state().passive(), world.allegiance().allied(caster.id(), body.id()),
+                    io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.PROJECTILE);
+            pierce.ignored.add(body.id());
+            if (!admitted) continue;
+            if (seek != null) {
+                CombatantSnapshot s = body.state();
+                double hitY = hit.get().point().y();
+                world.traceNamed(caster.id(), body.id(), (shooter, victim, tick) -> homingHitLine(shooter, victim,
+                        s.bodyAimPoint().y(), s.position().y(), s.bodyHeight(), hitY, tick));
+            }
+            if (pierce.remaining == 0) {
+                resolve(world, markerId);
+                onImpact.at(body, hit.get().point());
+                return true;
+            }
+            pierce.remaining--;
+            onImpact.at(body, hit.get().point());
+        }
+    }
+
     private static void resolve(CombatWorld world, UUID markerId) {
         if (markerId == null) return;
         world.removeMarker(markerId);

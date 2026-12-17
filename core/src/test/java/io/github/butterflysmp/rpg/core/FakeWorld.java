@@ -246,6 +246,21 @@ public final class FakeWorld implements CombatWorld {
      */
     @Override public Optional<RayHit> castRay(Vec3 from, Vec3 to, UUID ignoreId,
                                               io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker) {
+        return castRayIgnoring(from, to, ignoreId == null ? Set.of() : Set.of(ignoreId), attacker);
+    }
+
+    /** Every {@code castRay(..., Set, ...)}, in order: the bodies a piercing bolt had struck or passed when it asked. */
+    public final List<Set<UUID>> castRayIgnored = new ArrayList<>();
+
+    /** P2 to P7: the same trace, ignoring every body in the set. Both overloads are the one trace below. */
+    @Override public Optional<RayHit> castRay(Vec3 from, Vec3 to, Set<UUID> ignoreIds,
+                                              io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker) {
+        castRayIgnored.add(Set.copyOf(ignoreIds));
+        return castRayIgnoring(from, to, ignoreIds, attacker);
+    }
+
+    private Optional<RayHit> castRayIgnoring(Vec3 from, Vec3 to, Set<UUID> ignoreIds,
+                                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker) {
         castRayFrom.add(from);
         Vec3 along = to.subtract(from);
         double length = along.length();
@@ -258,7 +273,10 @@ public final class FakeWorld implements CombatWorld {
         double nearestDistance = Double.POSITIVE_INFINITY;
 
         for (Dummy candidate : entities) {
-            if (candidate.id().equals(ignoreId)) continue;
+            if (ignoreIds.contains(candidate.id())) continue;
+            // P5 (2026-12-12), as the server's castRay does (READ: LiveTargets.except, live bodies only): a dead body is
+            // never struck. Before this the fake struck a dummy at 0 health, which no server can.
+            if (candidate.health <= 0) continue;
             // Q3, as the server's castRay does: the pick passes through a body the table refuses (a summon, to a player).
             if (io.github.butterflysmp.rpg.core.mob.MobHostility.refusedSummonCell(attacker, candidate.side())) continue;
             if (!visibleColumns.contains(columnKey(candidate.position()))) continue;
@@ -510,6 +528,15 @@ public final class FakeWorld implements CombatWorld {
                 .findFirst()
                 .map(d -> d.behaviours)
                 .orElse(List.of());
+    }
+
+    /** P2: the held weapon's pierces, read LIVE off the dummy as its behaviours are. Every caster dummy carries 0. */
+    @Override public int piercesOf(UUID combatantId) {
+        return entities.stream()
+                .filter(d -> d.id().equals(combatantId))
+                .findFirst()
+                .map(d -> d.pierces)
+                .orElse(0);
     }
 
     /** This world's one long-lived behaviour executor, as paper keeps one per server. */
@@ -998,6 +1025,9 @@ public final class FakeWorld implements CombatWorld {
 
         /** The held weapon's active behaviours (B2); on the dummy so a test can change them mid-flight. */
         public List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours = List.of();
+
+        /** P2 (2026-12-12): the pierces of the weapon this dummy holds, as {@link FakeWorld#piercesOf} answers them. */
+        public int pierces = 0;
 
         /** Whether the last applyDamage was flagged a crit. The seam bit, as the port delivered it. */
         public boolean lastDamageWasCrit = false;

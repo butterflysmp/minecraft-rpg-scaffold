@@ -48,6 +48,15 @@ public interface CombatWorld {
      * that owns the region containing the segment.
      */
     Optional<RayHit> castRay(Vec3 from, Vec3 to, UUID ignoreId, io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker);
+
+    /**
+     * {@link #castRay} ignoring EVERY body in {@code ignoreIds} (the caster among them), with every other filter the
+     * same: live bodies only, and a body the sides table refuses to this attacker passed through. A PIERCING bolt
+     * (P2 to P7, 2026-12-12) asks it again along the same segment with each body it has struck or passed added, so the
+     * bodies on one segment come back nearest first. A bolt with no pierce never calls it.
+     */
+    Optional<RayHit> castRay(Vec3 from, Vec3 to, java.util.Set<UUID> ignoreIds,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker);
     // Q3 (the seat, 2026-11-24): THE PICK PASSES THROUGH a body exactly when MobHostility.refusedSummonCell(attacker,
     // body) is true, so a PLAYER's ray and projectile pass through any player's summon, and the swing, cone, swept ray,
     // ray and projectile agree. The skip lives HERE, in the one place a ray picks, in every implementation.
@@ -209,6 +218,16 @@ public interface CombatWorld {
      * never presenting a behaviour, and no row could see the stamp.
      */
     java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behavioursOf(UUID combatantId);
+
+    /**
+     * PIERCING (the seat's P2, 2026-12-12): how many MORE bodies a bolt fired now by the weapon in this combatant's main
+     * hand may strike after its first, read on his own thread at the shot, as {@link #behavioursOf} is. 0 for anything
+     * that carries no Piercing (every weapon but the two crossbows, by the enchant's own {@code weapon:} list).
+     *
+     * <p><b>Abstract</b>, for {@link #behavioursOf}'s reason: a default 0 would let a fixture compile while never
+     * presenting a pierce.
+     */
+    int piercesOf(UUID combatantId);
 
     /**
      * ONE PRIMARY HIT LANDED (B2-B4, 2026-11-23): {@code EffectApplier}'s two damage arms report every damage they

@@ -103,8 +103,12 @@ class EnchantRollDurabilityWiringTest {
     void theFactIsTheItemsMaterialMaximumThroughCoresOneFunction() throws IOException {
         String items = flat(Path.of("weapon", "EnchantRollItems.java"));
         String durable = body(items, "public static boolean durable(ItemStack item)");
-        assertEquals(1, count(durable, "return item != null && io.github.butterflysmp.rpg.core.weapon.Durability.isDurable("
-                + "item.getType().getMaxDurability());"), durable);
+        // RESTATED 2026-12-12 (the seat's W3): was "Durability.isDurable(item.getType().getMaxDurability())", the
+        // material's alone. Now WeaponDurability.maxOf, the stack's own maximum first (a slingshot's) and the material's
+        // second, the one read the wear and the broken gate make.
+        assertEquals(1, count(durable, "return item != null && WeaponDurability.maxOf(item).isPresent();"), durable);
+        String maxOf = body(flat(Path.of("weapon", "WeaponDurability.java")), "public static OptionalInt maxOf(ItemStack item)");
+        assertEquals(1, count(maxOf, "return maximum(own, () -> item.getType().getMaxDurability());"), maxOf);
         String has = body(items, "public static EnchantRoll.Has has(GearDefinition definition, java.util.function.Predicate<String> rides, boolean durable)");
         assertEquals(1, count(has, "rides.test(weapon.id()), durable);"), "a weapon's fifth quantity is the fact: " + has);
         assertEquals(1, count(has, "return new EnchantRoll.Has(false, false, false, false, durable);"),

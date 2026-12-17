@@ -129,6 +129,22 @@ public final class PaperCombatWorld implements CombatWorld {
     @Override
     public Optional<RayHit> castRay(Vec3 from, Vec3 to, UUID ignoreId,
                                     io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker) {
+        return trace(from, to, LiveTargets.except(ignoreId), attacker);
+    }
+
+    /**
+     * P2 to P7 (2026-12-12): the same one trace, ignoring every body in {@code ignoreIds} (a piercing bolt's struck and
+     * passed bodies, the caster among them). Every other filter is the one above: live bodies, Q3's pass-through.
+     */
+    @Override
+    public Optional<RayHit> castRay(Vec3 from, Vec3 to, java.util.Set<UUID> ignoreIds,
+                                    io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker) {
+        return trace(from, to, LiveTargets.exceptAll(ignoreIds), attacker);
+    }
+
+    /** Both castRays: ONE trace, its body filter the only difference between them. */
+    private Optional<RayHit> trace(Vec3 from, Vec3 to, java.util.function.Predicate<org.bukkit.entity.Entity> live,
+                                   io.github.butterflysmp.rpg.core.mob.MobHostility.Side attacker) {
         Vec3 along = to.subtract(from);
         double distance = along.length();
         if (distance <= 0) return Optional.empty();
@@ -139,7 +155,7 @@ public final class PaperCombatWorld implements CombatWorld {
                 FluidCollisionMode.NEVER, /* ignorePassableBlocks */ true, RAY_SIZE,
                 // Live bodies only: a corpse on the line of fire ended the flight and dealt nothing (LiveTargets).
                 // Q3: and PASSES THROUGH a body the one table refuses to this attacker (a summon, to a player).
-                LiveTargets.except(ignoreId).and(e -> {
+                live.and(e -> {
                     org.bukkit.entity.LivingEntity body = LiveTargets.resolve(e);
                     if (body == null || !io.github.butterflysmp.rpg.core.mob.MobHostility.refusedSummonCell(attacker,
                             CombatSides.of(body, ctx.keys()))) return true;
@@ -424,6 +440,23 @@ public final class PaperCombatWorld implements CombatWorld {
                 io.github.butterflysmp.rpg.paper.weapon.EnchantItems.read(player.getInventory().getItemInMainHand(),
                         ctx.keys()),
                 held.get(), ctx.enchants()::find);
+    }
+
+    /**
+     * PIERCING (P2, 2026-12-12): the pierces of the MINTED WEAPON in his main hand, read where {@link #behavioursOf} reads
+     * its behaviours, on his own thread, at the shot. Anything that is not a minted weapon gives 0, and so does any weapon
+     * the Piercing enchant does not name ({@code DamageEnchantItems.piercesOn}).
+     */
+    @Override
+    public int piercesOf(UUID combatantId) {
+        if (!(world.getEntity(combatantId) instanceof Player player)) return 0;
+        Regions.requireOwned(player);
+        java.util.Optional<String> held = io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(player, ctx.keys());
+        if (held.isEmpty()) return 0;
+        return io.github.butterflysmp.rpg.paper.weapon.DamageEnchantItems.piercesOn(
+                io.github.butterflysmp.rpg.paper.weapon.EnchantItems.read(player.getInventory().getItemInMainHand(),
+                        ctx.keys()),
+                held.get(), ctx.enchants());
     }
 
     /** Wildfire (2026-11-24): the server's one {@code BehaviourHits} answers the chain's factor, on the target's thread. */

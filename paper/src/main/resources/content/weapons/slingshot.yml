@@ -18,6 +18,7 @@ rarity: common                   # Ben: "Common"
 class: ranger
 ranger_type: slingshot
 wind_ticks: 12                   # Ben's "0.6s"; SEAT PLACEHOLDER 2026-12-06 as a tick count, OPEN FOR BEN
+max_damage: 384                  # BEN 2026-12-12: "slingshots having durability". 384 is the seat's reading of his "a bow" (a Bow's durability, READ), OPEN FOR BEN. The stick stays a stick and carries it as its own (SlingshotItems)
 # THE BASE (F13 (a)): a stick has no vanilla right-click use, and a minted item is never an ingredient in a vanilla
 # recipe (RpgListeners.onPrepareCraft). The wind-up is a consumable component the mint writes (SlingshotItems), and the
 # look is the pack's (rpg:slingshot/slingshot). SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN. Two things a stick brings:
