@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
+import io.github.butterflysmp.rpg.core.weapon.RangerType;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.paper.mining.PackBytes;
 import org.bukkit.NamespacedKey;
@@ -31,10 +32,23 @@ public final class BowModels {
 
     private BowModels() {}
 
-    /** The item model a weapon mints with: {@code rpg:bow/<id>} for a drawn bow whose definition the pack ships, none otherwise. */
+    /**
+     * The item model a weapon mints with: {@code rpg:bow/<id>} for a drawn bow, and {@code rpg:crossbow/<id>} for a
+     * crossbow ({@code ranger_type: crossbow}), each only when the pack ships that definition; none otherwise.
+     *
+     * <p>X3 (pack/c-gilded-crossbow-skin, 2026-12-13): the crossbow half is G3's rule in the same form. Only the Gilded
+     * Crossbow's definition is shipped, so every other crossbow mints as before, with no item model (vanilla's crossbow).
+     * {@code BowModelsTest.everyShippedCrossbowMintsWithExactlyItsModel} executes it over every shipped crossbow.
+     */
     public static Optional<NamespacedKey> modelOf(WeaponDefinition weapon) {
+        if (weapon.ranger().map(r -> r.type() == RangerType.CROSSBOW).orElse(false)) return shipped("crossbow", weapon.id());
         if (weapon.drawTicks() <= 0) return Optional.empty();
-        if (!PackBytes.FILES.contains("assets/rpg/items/bow/" + weapon.id() + ".json")) return Optional.empty();
-        return Optional.ofNullable(NamespacedKey.fromString("rpg:bow/" + weapon.id()));
+        return shipped("bow", weapon.id());
+    }
+
+    /** {@code rpg:<kind>/<id>} when {@link PackBytes#FILES} lists {@code assets/rpg/items/<kind>/<id>.json}; none otherwise. */
+    private static Optional<NamespacedKey> shipped(String kind, String id) {
+        if (!PackBytes.FILES.contains("assets/rpg/items/" + kind + "/" + id + ".json")) return Optional.empty();
+        return Optional.ofNullable(NamespacedKey.fromString("rpg:" + kind + "/" + id));
     }
 }

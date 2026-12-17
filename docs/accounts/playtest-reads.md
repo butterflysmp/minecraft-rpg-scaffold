@@ -3246,3 +3246,111 @@ ender chest or on the ground keeps the plain vanilla bow until he carries it and
   carry the item model, so the old item's empty model is not copied over the new one.
 - **READ:** nothing else re-mints chests, ender chests or dropped items.
 - **UNVERIFIED until a boot:** that the client draws the four pictures, at rest and through the draw.
+
+## X1, X5, X7 AND X8. BEN'S SKIN FOR THE GILDED CROSSBOW: THE READS (pack/c-gilded-crossbow-skin, the seat's brief of 2026-12-13) — APPENDED
+
+**Marked:** appended 2026-12-13. Nothing above is edited. Ben: *"I have these for the gilded Crossbow"*; *"I just made
+all of the pictures because I wasn't sure which ones we use. we don't have to change how it looks."* This is a re-skin:
+nothing about how a crossbow behaves, or when it changes picture, was built.
+
+**How it was read.** Client facts: the 26.3 client jar, `%APPDATA%/.minecraft/versions/26.3/26.3.jar` (41,483,720
+bytes, SHA-256 `4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d`), read only: entries copied out to
+the scratchpad with `unzip`, classes read with `javap -c -p` from the JDK under `.jdks` (26.0.1). Server facts: the
+pinned `run/versions/26.3/paper-26.3.jar`, the same way. Our code at this PR's base, `119c88ac`.
+
+### X1. How a vanilla crossbow picks its picture, and how it is held — READ
+
+**In plain words:** a vanilla crossbow has six pictures. If it is loaded with an arrow it shows the arrow picture; if
+loaded with a firework, the firework picture. Otherwise, while the player is pulling it, it steps through three pulling
+pictures; and when nothing is happening it shows the standby picture. The standby model sets how it is held in each
+hand; the other five borrow that and change only the picture.
+
+- **READ, `assets/minecraft/items/crossbow.json`:** a `minecraft:select` on `minecraft:charge_type`. Case `arrow`:
+  `minecraft:item/crossbow_arrow`. Case `rocket`: `minecraft:item/crossbow_firework`. Fallback: a `minecraft:condition`
+  on `minecraft:using_item`. Not in use: `minecraft:item/crossbow`. In use: a `minecraft:range_dispatch` on
+  `minecraft:crossbow/pull`, fallback `minecraft:item/crossbow_pulling_0`, then `crossbow_pulling_1` at threshold 0.58
+  and `crossbow_pulling_2` at 1.0. No `scale` (so 1).
+- **READ, `Charge.get` (`client/renderer/item/properties/select/Charge`):** reads the stack's `CHARGED_PROJECTILES`
+  component. Absent or empty: `NONE` (neither case matches, so the fallback). Contains a firework rocket: `ROCKET`.
+  Otherwise: `ARROW`.
+- **READ, `CrossbowPull.get`:** 0 when there is no holder or the crossbow is charged; otherwise
+  `UseDuration.useDuration` (the ticks it has been held in use) divided by `CrossbowItem.getChargeDuration`.
+  **READ, `getChargeDuration`:** `floor(1.25 x 20)`, through `EnchantmentHelper.modifyCrossbowChargingTime` (Quick
+  Charge). **EXECUTED (jshell, the same float arithmetic):** the charge is 25 ticks; `pulling_0` at 0 to 14 ticks,
+  `pulling_1` at 15 to 24, `pulling_2` from 25.
+- **READ, `assets/minecraft/models/item/crossbow.json`:** parent `item/generated`, `layer0` `item/crossbow_standby`, and
+  four display transforms. Third person, right hand: rotation `[-90, 0, -60]`, translation `[2, 0.1, -3]`, scale `0.9`.
+  Third person, left hand: rotation `[-90, 0, 30]`, the same translation and scale. First person, right hand: rotation
+  `[-90, 0, -55]`, translation `[1.13, 3.2, 1.13]`, scale `0.68`. First person, left hand: rotation `[-90, 0, 35]`, the
+  same translation and scale. Ground, head and item-frame placement come from `item/generated`, as G1 records for the
+  bow (INFERRED there, the merge code not read).
+- **READ, `crossbow_pulling_0.json`, `_1`, `_2`, `crossbow_arrow.json`, `crossbow_firework.json`:** each is parent
+  `minecraft:item/crossbow` and one texture, `layer0` `minecraft:item/crossbow_<name>`. Nothing else.
+- **So, the Gilded Crossbow (X2):** its definition `rpg:crossbow/gilded_crossbow` is vanilla's `items/crossbow.json`
+  with only the six model names changed, byte for byte otherwise (checked with `diff` against the jar's file; no final
+  newline, as vanilla's). Vanilla's firework case names Ben's ARROW model, since he drew no firework picture. Its rest
+  model is vanilla's `models/item/crossbow.json` with only `layer0` changed (to his standby picture), and its four other
+  models are vanilla's `crossbow_pulling_N.json` and `crossbow_arrow.json`, each with only `layer0` changed. `BowModelsTest`
+  holds both, value for value.
+
+### X5. Which of Ben's five pictures a player will see — READ, INFERRED and UNVERIFIED, each marked
+
+**In plain words, for Ben:** almost always the **standby** picture: in the hand, in the inventory, while a shot fires
+and while it reloads. The **first pulling** picture may **flash briefly** when right click is pressed with the crossbow
+in the main hand and arrows in the inventory. The **second and third pulling** pictures would only show for a Gilded
+Crossbow held in the **off hand** and pulled there. The **arrow** picture **cannot appear** with how our crossbow works
+today.
+
+- **In the hand, idle; and in the inventory: STANDBY. READ.** Nothing loads it (`CHARGED_PROJECTILES` is never set: see
+  the arrow line below), and it is not in use, so the definition falls to `on_false`: Ben's standby model.
+- **During a reload: STANDBY. READ.** A crossbow is reloaded by LEFT click (`crossbow.yml`'s header, the Ranger rework);
+  left click never puts an item in use, and the magazine is our own count on the item (`QuiverItems`), not
+  `CHARGED_PROJECTILES`.
+- **While right click is held, main hand: STANDBY, with at most a brief flash of PULLING 0. READ in its parts, the
+  sum INFERRED, what is on screen UNVERIFIED until a boot.**
+  - READ, the client (`MultiPlayerGameMode.useItem`'s lambda): it calls `ItemStack.use` on its OWN copy before the
+    server answers. READ, `CrossbowItem.use`: an uncharged crossbow calls `startUsingItem` if `getProjectile` finds
+    ammunition (arrows in the inventory; a creative player always has some), otherwise it returns `FAIL` and nothing
+    starts. So with arrows, the client starts a pull on its own.
+  - READ, ours: `RpgListeners.onRightClick` cancels the main-hand press of any weapon that binds `right_click`, which
+    the Gilded Crossbow does. READ, Paper (`ServerGamePacketListenerImpl.handleUseItem`): a denied use calls
+    `ServerPlayer.resyncUsingItem`, which resends the player's `DATA_LIVING_ENTITY_FLAGS` to that player
+    (`resendPossiblyDesyncedDataValues`). READ, the client (`LivingEntity.onSyncedDataUpdated`): flags that say "not
+    using" while it holds a use item clear it. So the predicted pull is ended when the server's answer arrives.
+  - INFERRED: that answer takes about one round trip, far short of the 15 ticks `pulling_1` needs, so only `pulling_0`
+    can show, and only for that moment. Whether a held right click repeats the press, and so repeats the flash, was not
+    read here. Without arrows in the inventory (survival), nothing flashes.
+- **While right click is held, off hand: all three PULLING pictures, then STANDBY. INFERRED, UNVERIFIED.**
+  `onRightClick` leaves the off hand to vanilla, so the server lets the pull run. What it shows then follows from X1's
+  thresholds; at full pull the load is refused (`onWeaponCrossbowLoad` cancels `EntityLoadCrossbowEvent` for every
+  weapon id with no `shot` trigger, which includes this one; READ), so it returns to standby. The vanilla off-hand
+  chain itself is INFERRED, as that handler's own javadoc says.
+- **The ARROW picture: NEVER, today. READ.** It shows only when `CHARGED_PROJECTILES` holds an item. Nothing in our main
+  code writes that component (`grep` for `CHARGED_PROJECTILES`, `ChargedProjectiles` and `setChargedProjectiles` finds
+  only a read in `VanillaShots`). Vanilla's own load is the one other writer (`tryLoadProjectiles`, called server-side
+  only, from `onUseTick` under `!isClientSide`), and it is cancelled for this weapon. The firework case, which also
+  shows Ben's arrow, is unreachable for the same reason.
+
+### X7. The pack's fingerprint moved on purpose
+
+- **Before:** sha1 `71c536576d9daa5c0c1a33ad0f4745bc9ad4224f`, 24,537 bytes (pack/b-gilded-bow-skin's G5). **After:**
+  sha1 `cd32dd7f6062fa5849913665b18e3082f0e5225e`, 30,710 bytes (printed by `PackBytes`' own `main` from this branch's
+  shaded jar, and the zip's `sha1sum` agrees). 53 files, 42 before: + 1 item definition, 5 models and Ben's 5 pictures.
+  `pack.mcmeta` is unchanged, and nothing under `assets/minecraft` is added.
+- Restated with it, each naming the change: `GildedWeaponsContentTest.PACK_SHA1` (and B3's look test, renamed
+  `b3_theGildedSlingshotBorrowsTheSlingshotsModel_andTheGildedBowAndCrossbowWearBensSkins`), `MiningPackTest`'s file
+  count (42 -> 53) and text-file count (28 -> 34), and `WeaponModelsPackTest`'s walk.
+
+### X8. What a Gilded Crossbow minted before this change shows — READ
+
+**In plain words:** the same as the Gilded Bow (G6). One he carries gets the new look at his next join (or at
+`/rpg refresh`). One left in a chest, an ender chest or on the ground keeps the plain vanilla crossbow until he carries
+it and rejoins.
+
+- **READ:** G6's path is unchanged at this PR's base: the join handler calls `GearRefresher.refresh`, which re-mints
+  every weapon in his own inventory through `GearItems.remint` and `WeaponItems.remint`, which starts from `mint`.
+  `mint` sets `BowModels.modelOf(weapon)`, which now gives `rpg:crossbow/gilded_crossbow`.
+- **READ:** `GearItems` names no item model, so the old item's empty model is not carried over the new one; and the
+  only weapon item-model writers in main code are `mint`'s two lines (`grep setItemModel`), so no magazine or reload
+  write removes it.
+- **UNVERIFIED until a boot:** that the client draws Ben's standby picture, held as a vanilla crossbow is.

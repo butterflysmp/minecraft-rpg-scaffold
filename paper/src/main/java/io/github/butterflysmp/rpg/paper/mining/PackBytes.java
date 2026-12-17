@@ -95,6 +95,21 @@ public final class PackBytes {
             "assets/rpg/textures/item/bow/gilded_bow_pulling_0.png",
             "assets/rpg/textures/item/bow/gilded_bow_pulling_1.png",
             "assets/rpg/textures/item/bow/gilded_bow_pulling_2.png",
+            // THE GILDED CROSSBOW'S SKIN (pack/c-gilded-crossbow-skin, 2026-12-13): BEN'S ART, his five 16x16 pictures copied
+            // byte for byte. Its item definition is vanilla's crossbow.json with only the model names changed (the firework
+            // case, which he drew no picture for, names his arrow model); each model is vanilla's crossbow model with only
+            // the picture changed. BowModels gives a crossbow its rpg:crossbow/ model only when its definition is listed here.
+            "assets/rpg/items/crossbow/gilded_crossbow.json",
+            "assets/rpg/models/item/crossbow/gilded_crossbow.json",
+            "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_0.json",
+            "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_1.json",
+            "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_2.json",
+            "assets/rpg/models/item/crossbow/gilded_crossbow_arrow.json",
+            "assets/rpg/textures/item/crossbow/gilded_crossbow_standby.png",
+            "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_0.png",
+            "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_1.png",
+            "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_2.png",
+            "assets/rpg/textures/item/crossbow/gilded_crossbow_arrow.png",
             // THE SLINGSHOT'S WIND-UP (S4, 2026-12-06): SEAT PLACEHOLDER art for Ben to skin. A stick at rest; vanilla's
             // bow pull frames while wound, use_duration scaled 1/wind_ticks (SlingshotItems; SlingshotModelTest).
             "assets/rpg/items/slingshot/slingshot.json",
