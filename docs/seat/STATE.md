@@ -340,3 +340,60 @@ section 12, "confirm as drafted?"; (3) "May I add the short pointer to `CLAUDE.m
 - #564 now changes three files: `CLAUDE.md`, `docs/seat/RULEBOOK.md`, `docs/seat/STATE.md`. Its head is read from
   `git ls-remote`, not from this file.
 - Unchanged from the entry above: the pending boot approval is still the outgoing seat's, not this seat's.
+
+### 2026-12-17, about 05:00 US Eastern. THE NEW SEAT'S BOOT APPROVAL OF `GATE-second-update` (RULEBOOK FLAGS 10 and 12)
+
+**APPROVED FOR BOOT by the new seat, for `gate/second-update` at `719349ed3c9d156b1ab64a09498b90aed99fa113`, tree
+`884011195aeeb615ee5562f6fb2d15aa6ed1b8fc`.** It replaces nothing: the outgoing seat's approval of 2026-12-15 stands
+beside it, and the gate has been FROZEN since that one. **It is not a boot.** Stop 1: the boot waits for Ben's own
+"ready", typed after this entry. A moved head voids both approvals.
+
+**The heads it covers** (read from `git ls-remote --heads origin` in this session, 27 heads, each EQUAL to section
+2's first table): master `9e1b9125`, #539 `bc70a7f7`, #540 `aa47eee3`, #541 `b04d2591`, #542 `5bb20375`, #543
+`a4da4f3e`, #544 `96c4c93b`, #545 `138d01f6`, #546 `ad79f2fc`, #547 `119c88ac`, #548 `65c7c433`, #549 `fa547e57`,
+#550 `139d1201`, #551 `4e2684b9`, #552 `f2bfd8f5`, #553 `95f8b8ea`, #554 `ce936faf`, #555 `a967a2e1`, #556
+`386723aa`, #557 `94a22eff`, #558 `719349ed`. Full SHAs are in section 2. Branches above #558 are outside it.
+
+**What the new seat read itself, all from `origin/gate/second-update`:**
+
+- `docs/gates/GATE-second-update.md`, whole (571 lines, 0 CR), and `selftest/GATE-second-update.yml`, whole (433
+  lines), row against row: every staging step the gate names is in the file, in the gate's order; 12 rows and a
+  setup; one ask, last; nothing aims a hit at him; every body NoAI with attack damage 0; night (18000).
+- #558's own diff against `loot/b-world-drops`, apart from the bodies of its two gate tests: X1 (the force switch
+  in `WorldDropService`, its node in `LootDevCommand`, the one argument in `RpgPlugin`), `WorldDropForceTest`,
+  `WorldDropWiringSignatureTest`'s re-pins, the four shared tests' counts, `index.yml`, and D1's PLAYTEST lines.
+- **Each writer of a line the gate binds, found in main source with the format the gate predicts:** `PLAYERHIT`,
+  `HUD hold-end`, `RIDE dismount-refused`, `SPEARHIT kind=charge`, `WORLDDROP kind=`, the durability reply, the
+  gear-score show's four lines (`Held:`, `Seats:`, the score line, `Next drop rolls in:`), `Landed ... at ...`, and
+  `... damaged: .../... custom HP`.
+- **The shipped numbers the predictions rest on:** crossbow `attack_damage 37`; Heavy Shots `[4, 8, 12]`; Piercing
+  `[1, 2, 3]`; iron spear 15; iron sword 23; the skeleton rule 0.025; the two desert pyramid rules at 0.20.
+- **The class term of HS1, PI1, SJ1 and FI1 is 0, READ:** no file under `content/armor` grants class damage (0
+  files); accessories are cleared in each row; the level term was removed on 2026-12-12 (`Caster`'s javadoc). The one
+  thing that could add a class term is the dev-only TEMP boost item, worn or held in his off hand. Not staged away.
+- **CI, by head commit (`gh run list --commit`): green on master and on all 20 heads, #539 to #558**, push and
+  pull-request runs both, where both exist.
+- **A dry read of the checklist's predicted values, on Ben's machine, changing nothing** (each is ticked again at
+  the boot): C8 `dev-pack-on-join: true` (line 12); C6 the profile's SHA-256 `19021c24...e0be20`, `lifetimeXp` 712580,
+  mage, fire; C5 `latest.log` 65425 bytes, `Build: aa370c79`, 0 lines matching `WARN]|Refusing|Skipping|SEVERE`; C4
+  `java.exe` 0, `tail` 0; no `run\rpgfight`; `unzip` is on Git Bash's PATH.
+
+**What this approval rests on that the new seat did NOT read, and whose word it is:**
+
+- **The code of #539 to #557.** The outgoing seat diffed each from origin and accepted it. The new seat has not.
+- The bodies of `GateSecondUpdateCommandTest` and `GateSecondUpdateNumbersTest` beyond the Heavy Shots, jab and Fire
+  Bolt tests: their names were read, and CI ran them green. Every R0 prediction (the Loaded lines, the pack line,
+  the selftest count) is their executed figure, not a figure the new seat executed.
+- The unit tests the gate's UNREAD list names.
+
+**Found while reading, none a reason to hold the boot:**
+
+- `.claude/rules/gate-rows.md`, *A DAMAGE PREDICTION NAMES EVERY TERM OF THE SUM*, still lists `weaponLevelDamage`
+  as a term of every weapon hit. Ben removed that bonus on 2026-12-12. The gate is right and the rule is stale.
+  Rewording it is a rule change, so it waits for Ben (stop 6). Added to OWED by this line.
+- The dev server ran on Java 26.0.1 at the baseline boot; the build compiles for release 25. `CLAUDE.md`'s table
+  says "Java 25 (required by Minecraft 26.1+)". Recorded, not acted on.
+- HS1 and PI1 do not empty his armour or off hand (LT1 does, later). See the class term above.
+
+**What Ben is told when he says "ready"** is in 3.1, unchanged. **Who boots:** the lead, by `booting.md` and the
+gate's C1 to C14 (RULEBOOK section 12, confirmed 2026-12-17).
