@@ -883,3 +883,52 @@ claim one material, or if conversion would break a mechanic that reads an untagg
 
 **What Ben's question did not ask for and so is not built:** nothing else. Whether update 3 is then complete is still
 his to say (stop 4).
+
+### 2026-12-17, about 18:30 by this machine's clock. PR #572 IS BUILT (TOOLS, SHEARS, SHIELD CONVERT). ONE ASK FOR BEN
+
+**#572, `u3/d-tools-and-shield-convert`, head `80b44913`, tree `e49279d8`, one commit on #571 `820c1eb1`, FULL
+(reason 1). Read from `git ls-remote`; CI green on the head (two checks, read by the seat). NOT BOOTED.**
+
+**The builder STOPPED first, building nothing, and was right to.** The dev fixture `crit_damage_boost_TEMP` sat on
+`GOLDEN_AXE` and carries none of the five gear ids `ArrivalConverter.tagged` reads; with tools claiming it would have
+been re-minted as a plain Golden Axe. It EXECUTED the proof: `CritFixtureArrivalTest.theDamageFixtureIsLeftAlone` red.
+**The seat's rulings (Amendment 1):**
+- the fixture moves off the claimed material, as W1 did for its sibling on 2026-11-29; `tagged` is NOT widened. The
+  builder chose `GHAST_TEAR` (no file in the sources names it).
+- `RpgListeners.gearOf` did not look in the shield registry, so a shield would have decided MINT and minted nothing.
+  It now delegates to `ArrivalConverter.gearOf` over four registries, and a test walks all 74 claims through it.
+- accessories do not claim, by name: an exhaustive `switch` over the sealed `GearDefinition`, with a test.
+
+**READ by the seat from origin:** the whole main-source change (the `switch`, the guard in `ArrivalClaims.build`, the
+lookup, the one constant). `Convert-on-arrival: 74 materials` (48 plus 24 tools, `shears`, `shield`) is the builder's
+EXECUTED line. Tests, the builder's word: core 3567, storage 138, paper 3858; seven mutations each red then restored.
+**The seat has not read the tests' bodies.**
+
+**First-pass review (Sonnet, run through the general helper with the reviewer's instructions: the four helper types
+had dropped out of this session again): no defect needing a code change.** Its notes:
+- the ghast-tear fixture can stack (the mint sets no max stack size; the gold-nugget sibling is the same). **The
+  seat's ruling: left. It is a dev fixture, and its sibling has behaved so since 2026-11-29.** Logged, not fixed.
+- two of the new assertions are source-text pins of the wiring; the 74-claim walk is real.
+- nothing of ours on the 26 materials reaches a player untagged; no shipped recipe takes one as an ingredient.
+
+**THE FINDING THAT IS BEN'S, and the reason for the ask.** After #572 nobody can own Silk Touch, Fortune or Efficiency:
+- the enchanting table, the anvil and the grindstone open our own menus (`RpgListeners`, `hijackedBlocks`). READ by
+  the seat and by the reviewer.
+- no main source writes or reads a vanilla tool enchantment: `git grep` for `addEnchant`, `EnchantItemEvent`,
+  `PrepareAnvilEvent`, Silk Touch, Fortune, Efficiency, Mending finds only `VanillaLungeItems` (control: two files name
+  `Enchantment.`). EXECUTED by the seat.
+- of our enchants only Unbreaking rolls on a tool (`class: universal`, `requires: durability`; the reviewer's READ of
+  the `GearClass.TOOL` javadoc; the pool itself INFERRED, not traced).
+- **so until today the one route was a vanilla tool that arrived already enchanted and stayed vanilla.** #572 closes
+  it, and strips the ones players hold at their next join. Ben was told the enchantments are lost; he was NOT told
+  there is no way back. **Asked before the PR is called done.**
+
+**SHIPPED SCENARIOS WHOSE MEANING CHANGES (adds to section 6):** `GATE-mining-auto.yml`, thirteen rows that stage a
+plain `minecraft:iron_pickaxe` (it converts within a tick; mining reads the material, so the readings stand, with an
+`ARRIVAL minted` line added per row); `GATE-remove-dev-weapons.yml` line 33, nine wooden shovels.
+
+**OPEN FOR BEN, in the PR's body:** a banner on a shield and a rename are lost; a converted shield gains our 0.35
+block; an old fixture on a golden axe converts and loses its boost; `/rpg critdamage` is `rpg.command.dev`, default op,
+on any server. **OWED to the body once Ben answers:** the no-way-back sentence, and the fixture stacking.
+
+**The boot of `GATE-solar-divergence` is still deferred; `e997623c` and every head its approval names are unmoved.**
