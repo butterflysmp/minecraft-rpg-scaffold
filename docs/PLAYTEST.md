@@ -65,3 +65,4 @@ Ben tries each when he is next on; what he reports comes back as an ordinary cha
 - (Build menu, 2026-12-12) Open the Nexus, then Build: pick Summoner, then pick each of the new elements in turn. Can you pick every one?
 - (Unbreaking, 2026-12-12) Enchant a staff (or any mage weapon) a few times: Unbreaking should never be offered on it. A sword or a pickaxe still gets it. Is that what you see?
 - (Piglin Belt, 2026-12-12) Run `/rpg give clump_of_gold`: it should be called "Piglin Belt" (green), with no gray italic lines under its ability. One you already carry should change at your next join; one left in a chest keeps the old name until you carry it and rejoin. Does it read right?
+- (Strength colour, 2026-12-13) Hold a melee weapon: the Strength number on the action bar is now a peach-orange (#FFBB99) instead of pink. Every other number keeps its colour. Does it read well?
