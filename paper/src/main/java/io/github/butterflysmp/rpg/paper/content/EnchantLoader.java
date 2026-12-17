@@ -70,6 +70,22 @@ public final class EnchantLoader {
     }
 
     /**
+     * THE TOOL ENCHANTS (the seat's R3, 2026-12-17): whether an id is a LOADED TOOL. Under {@code class: tool} an enchant's
+     * {@code weapon:} names tools, never weapons ({@link #weapon}). Knows none until {@link #withTools}, so every loader
+     * built without it refuses a tool id as it always did.
+     */
+    private java.util.function.Predicate<String> toolExists = id -> false;
+
+    /**
+     * Hands the loader the loaded TOOLS, so a first-column tool enchant (Silk Touch, Fortune) can name them. Returns this
+     * loader. {@code RpgPlugin} loads the tools BEFORE the enchants for it (the seat's R3, 2026-12-17).
+     */
+    public EnchantLoader withTools(java.util.function.Predicate<String> toolExists) {
+        this.toolExists = java.util.Objects.requireNonNull(toolExists);
+        return this;
+    }
+
+    /**
      * @param weaponClass a loaded weapon's class by id, empty when the id is not a loaded weapon (weapons load first, in
      *                    {@code RpgPlugin}, since the columns were re-cut)
      */
@@ -665,7 +681,8 @@ public final class EnchantLoader {
 
     /**
      * W1: absent is not weapon-specific; present makes the enchant WEAPON-SPECIFIC to that one weapon, and must name a
-     * LOADED WEAPON (not a shield, armour piece, tool or accessory: only a weapon has a weapon slot worth filling). Refused
+     * LOADED WEAPON (not a shield, armour piece or accessory: only a weapon has a weapon slot worth filling; since
+     * 2026-12-17, R3, a {@code class: tool} enchant names LOADED TOOLS instead, see {@link #withTools}). Refused
      * by name otherwise, and refused when the enchant's {@code class:} names a class other than that weapon's, because
      * such an enchant could never roll (the weapon pool applies the class filter, as the unique pool does).
      */
@@ -715,6 +732,22 @@ public final class EnchantLoader {
         if (raw == null) return null;
         String weapon = raw.trim().toLowerCase(java.util.Locale.ROOT);
         java.util.Optional<GearClass> cls = weapon.isEmpty() ? java.util.Optional.empty() : weaponClass.apply(weapon);
+        // THE TOOL ENCHANTS (the seat's R3, 2026-12-17): under class: tool, weapon: names a LOADED TOOL and nothing else;
+        // under any other class, a tool id is refused by name (only class: tool can roll on a tool). No new key.
+        if (gearClass == GearClass.TOOL) {
+            if (!weapon.isEmpty() && toolExists.test(weapon)) return weapon;
+            if (cls.isPresent()) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares weapon: " + weapon + ", which is a weapon,"
+                        + " and class: tool; a tool enchant names tools");
+            }
+            throw new IllegalArgumentException("enchant '" + id + "' declares weapon: '" + raw
+                    + "', which is not a loaded tool");
+        }
+        if (cls.isEmpty() && !weapon.isEmpty() && toolExists.test(weapon)) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares weapon: " + weapon + ", which is a tool, and"
+                    + " class: " + (gearClass == null ? "universal" : gearClass.name().toLowerCase(java.util.Locale.ROOT))
+                    + "; only class: tool may name a tool");
+        }
         if (cls.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' declares weapon: '" + raw
                     + "', which is not a loaded weapon");

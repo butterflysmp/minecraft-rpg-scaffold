@@ -55,7 +55,7 @@ class ManaNecklaceContentTest {
     static EnchantRegistry shippedEnchants() {
         List<String> warnings = new ArrayList<>();
         var weapons = new WeaponLoader(capturing(warnings)).loadAll(CONTENT.resolve("weapons").toFile());
-        return EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons::find, false)
+        return EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons::find, false).withTools(ShippedTools.ids())
                 .loadAll(CONTENT.resolve("enchants").toFile());
     }
 

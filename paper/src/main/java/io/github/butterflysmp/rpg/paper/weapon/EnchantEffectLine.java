@@ -34,6 +34,18 @@ public final class EnchantEffectLine {
     private EnchantEffectLine() {}
 
     /**
+     * The vanilla level a tool enchant at our {@code level} carries, by the ONE decision the item uses
+     * ({@code CarriedVanillaToolEnchants.level}), so the line and the item cannot disagree.
+     */
+    static int vanillaLevel(EnchantDefinition definition, int level) {
+        io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried kind =
+                io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried.of(definition.effect()).orElseThrow();
+        return io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.level(kind, java.util.List.of(
+                new io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Source(level, true,
+                        definition.valueByLevel())));
+    }
+
+    /**
      * The parenthetical suffix, leading space included, ready to concatenate.
      *
      * @param definition the enchant's content file, or {@code null} for an id the registry no
@@ -132,6 +144,14 @@ public final class EnchantEffectLine {
             // PLACEHOLDER 2026-12-14, OPEN FOR BEN.
             case LUNGE -> "each jab lunges you forward; costs 1 durability and " + level + " hunger"
                     + (level == 1 ? " point" : " points") + "; needs 7 food, and not riding, gliding or swimming";
+            // THE TOOL ENCHANTS (the seat's brief of 2026-12-17): what the tool carries, named as VANILLA'S enchantment at the
+            // vanilla level our level writes (value_by_level, CarriedVanillaToolEnchants), so the line never shows a bare
+            // number of something undefined. WORDING: CC'S CALL 2026-12-17, OPEN FOR BEN.
+            case SILK_TOUCH -> "a block you mine drops itself, as vanilla's Silk Touch";
+            case FORTUNE -> "more drops from ores and some other blocks, as vanilla's Fortune "
+                    + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(vanillaLevel(definition, level));
+            case EFFICIENCY -> "digs faster with the right tool, as vanilla's Efficiency "
+                    + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(vanillaLevel(definition, level));
             case BLOCK_DR -> {
                 // The gate is enforced at the content boundary (a BLOCK_DR enchant must be
                 // class: shield), so the only way to be holding one on the wrong gear is the dev

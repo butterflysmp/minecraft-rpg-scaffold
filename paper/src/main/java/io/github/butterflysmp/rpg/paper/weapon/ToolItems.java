@@ -31,6 +31,10 @@ import java.util.Optional;
  * the tooltip lines of any vanilla attributes the material carries."</i> A pickaxe's vanilla
  * tooltip is exactly that case.
  *
+ * <p><b>ONE EXCEPTION SINCE 2026-12-17:</b> while a tool carries vanilla's Silk Touch, Fortune or Efficiency for one
+ * of OUR enchants ({@link VanillaToolEnchantItems}), it sets {@code HIDE_ENCHANTS}, which hides vanilla's enchantment
+ * lines and nothing else, so our enchant line is the only one shown. It still pins no attribute.
+ *
  * <p>So a minted iron pickaxe mines at iron speed, harvests what iron harvests, takes iron
  * durability, and still shows vanilla's own lines. Nothing in this project ever calls
  * {@code setAttributeModifiers}, and {@code ArmorItems}' javadoc records the measured consequence
@@ -87,10 +91,12 @@ public final class ToolItems {
      * Re-render this tool's DISPLAY onto meta already being edited. The fourth arm of
      * {@link GearItems#refreshLore}.
      *
-     * <p><b>A tool is UNSCOREABLE and rolls no enchants beyond the universal pool, so nothing an
-     * acquisition writes changes what this renders</b> -- this door exists so the dispatch can be
-     * EXHAUSTIVE rather than because a tool needs it. That is the point of the exhaustive switch:
-     * the compiler, not a reader, is what guarantees no kind was forgotten.
+     * <p><b>A tool is UNSCOREABLE, but it ROLLS ENCHANTS</b> (Unbreaking, and since 2026-12-17 Silk Touch, Fortune and
+     * Efficiency), and the acquire roll writes them and then renders through this door, so the tooltip and the carried
+     * vanilla enchantments ({@link VanillaToolEnchantItems}) arrive with the roll. It is also what keeps the dispatch
+     * EXHAUSTIVE: the compiler, not a reader, is what guarantees no kind was forgotten. (This said a tool rolled no
+     * enchants beyond the universal pool and needed the door only for exhaustiveness until 2026-12-17; Unbreaking already
+     * made that untrue.)
      */
     public static void refreshLore(ItemMeta meta, ToolDefinition tool, AdapterContext adapters) {
         applyLore(meta, tool, adapters);
@@ -109,6 +115,9 @@ public final class ToolItems {
         EnchantState state = EnchantItems.read(meta, adapters.keys());
         meta.lore(tooltip(tool, state, adapters.enchants()));
         meta.setEnchantmentGlintOverride(!state.effective().isEmpty());
+        // SILK TOUCH, FORTUNE AND EFFICIENCY (the seat's R6, 2026-12-17): vanilla's own enchantments, carried at the levels
+        // our active enchants author, and hidden while carried. AFTER the glint, which stays ours (an explicit override).
+        VanillaToolEnchantItems.sync(meta, tool, state, adapters.enchants().all());
     }
 
     /**

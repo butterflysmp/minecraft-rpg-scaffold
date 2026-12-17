@@ -1876,8 +1876,8 @@ public final class RpgCommand {
         // they are worth keeping in one place: a shield draws SHIELD (the shield-gated enchants plus
         // the universal ones) rather than the WeaponClass roster it had no answer for; armor draws
         // ARMOR rather than being passed SHIELD "to make it work", which would have rolled Bulwark
-        // and Thorns onto a helmet; and a tool draws TOOL, whose pool is currently just the
-        // universal Unbreaking because no shipped enchant is gated on tools yet.
+        // and Thorns onto a helmet; and a tool draws TOOL: Silk Touch and Fortune in its first column
+        // when they name it, Unbreaking and Efficiency in its normal ones (2026-12-17; Unbreaking alone before).
         //
         // THE ROLL FIRES AT ACQUISITION, NEVER IN MINT -- remint calls mint, so a roll placed there
         // would re-roll on every join, refresh and enchant click. See EnchantRollItems.

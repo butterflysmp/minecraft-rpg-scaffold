@@ -33,6 +33,24 @@ class EnchantLoadOrderTest {
                 "the loader is handed the weapon registry itself (D1)");
     }
 
+    /**
+     * R3 (the seat's brief of 2026-12-17): a first-column TOOL enchant names loaded tools, so the TOOLS load before the
+     * enchants too, and the loader is handed them. With the order reversed, {@code tools} is null at the first tool id and
+     * Silk Touch and Fortune are skipped with a warning on every boot.
+     */
+    @Test
+    void theToolsLoadBeforeTheEnchantsAndTheLoaderAsksTheToolRegistry() throws IOException {
+        String src = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/RpgPlugin.java"),
+                StandardCharsets.UTF_8).replace("\r", "");
+        int tools = src.indexOf("this.tools = new ToolLoader(getLogger()).loadAll(new File(contentDir, \"tools\"));");
+        int enchants = src.indexOf("this.enchants = EnchantLoader.withWeapons(getLogger()");
+        assertTrue(tools > 0, "the tool load is not found");
+        assertTrue(tools < enchants, "the tools must load first: " + tools + " / " + enchants);
+        assertEquals(1, count(src, "this.tools = new ToolLoader("), "exactly one tool load in the enable");
+        assertTrue(src.contains("devServer)\n                .withTools(id -> tools.find(id).isPresent())\n"
+                + "                .loadAll(new File(contentDir, \"enchants\"));"), "the loader is handed the tool registry");
+    }
+
     private static int count(String haystack, String needle) {
         int n = 0;
         for (int at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) n++;

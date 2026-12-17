@@ -401,13 +401,17 @@ public final class RpgPlugin extends JavaPlugin {
         // registry beside the roster the roll draws from.
         // Since D1 (2026-11-23) the loader is handed the weapons themselves (withWeapons): their class for W1, and their
         // own gestures and quiver for a granted trigger.
+        // AND AFTER THE TOOLS (the seat's R3, 2026-12-17): a first-column TOOL enchant (Silk Touch, Fortune) names loaded
+        // tools under class: tool (withTools). The tool load reads nothing else loaded here, so it moved up from below the
+        // armor load; it logs only warnings, so a clean boot's lines keep their order.
+        this.tools = new ToolLoader(getLogger()).loadAll(new File(contentDir, "tools"));
         this.enchants = EnchantLoader.withWeapons(getLogger(), id -> elements.find(id).isPresent(), weapons::find, devServer)
+                .withTools(id -> tools.find(id).isPresent())
                 .loadAll(new File(contentDir, "enchants"));
         this.enchants.setCandidates(new io.github.butterflysmp.rpg.paper.content.EnchantCandidatesLoader(getLogger())
                 .load(new File(contentDir, "enchant_candidates.yml")));
         this.shields = new ShieldLoader(getLogger()).loadAll(new File(contentDir, "shields"));
         this.armor = new ArmorLoader(getLogger()).loadAll(new File(contentDir, "armor"));
-        this.tools = new ToolLoader(getLogger()).loadAll(new File(contentDir, "tools"));
         // AFTER the four other gear kinds, because it refuses an id any of them already holds -- a
         // REFUSAL, not the warning the loops below give the other four. See AccessoryLoader.
         // AFTER the enchants too (the seat's E1, 2026-11-30): an accessory's declared enchant must name a loaded one.

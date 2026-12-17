@@ -97,8 +97,9 @@ public final class EnchantRollItems {
         //
         // AND IT CANNOT BE LEFT TO stampOnAcquire'S RE-RENDER, which runs immediately after this at
         // every call site. That method returns EARLY for anything unscoreable -- a TOOL, or a weapon
-        // declaring unscored -- and a tool still rolls from the universal pool. Relying on the
-        // neighbour would have worked for three gear kinds and silently skipped the fourth.
+        // declaring unscored -- and a tool still rolls (Unbreaking; since 2026-12-17 Silk Touch and Fortune in its first
+        // column and Efficiency in its normal ones). Relying on the neighbour would have worked for three gear kinds and
+        // silently skipped the fourth -- and this render is also what writes a tool's carried vanilla enchantments.
         item.editMeta(meta -> {
             EnchantItems.write(meta, rolled, adapters.keys());
             GearItems.refreshLore(meta, definition, adapters);
