@@ -79,17 +79,17 @@ public final class QuiverNotice {
     private static final float SOUND_PITCH = 1.0f;
 
     /** The magazine is spent. Says what to DO, because a refusal with no remedy reads as a bug. */
-    public static void empty(Player player, CooldownTracker cooldowns) {
-        empty(player, cooldowns, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
+    public static void empty(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
+        empty(player, cooldowns, bar, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
     }
 
     /**
      * T2 OF THE RANGER REWORK (2026-12-05): the same refusal under the store's own name, {@code "Your magazine is
      * empty"} on a crossbow. {@code storeName} is {@code WeaponDefinition.storeName()}.
      */
-    public static void empty(Player player, CooldownTracker cooldowns, String storeName) {
+    public static void empty(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, String storeName) {
         if (!throttled(player, cooldowns, EMPTY_KEY)) return;
-        player.sendActionBar(Component.text(emptyText(storeName), NamedTextColor.GRAY));
+        bar.notice(player, Component.text(emptyText(storeName), NamedTextColor.GRAY), "quiver_empty");
         // Past the throttle check so message and sound are one notification and cannot drift apart,
         // exactly as BrokenNotice pairs them. Player#playSound, not World#playSound: the holder
         // hears it, nobody else does.
@@ -124,9 +124,9 @@ public final class QuiverNotice {
      * the item exactly, because <b>plain arrows only</b> — a player holding a stack of spectral arrows
      * and being told "you need arrows" would reasonably think the feature was broken.
      */
-    public static void noAmmo(Player player, CooldownTracker cooldowns, String ammo, String storeName) {
+    public static void noAmmo(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, String ammo, String storeName) {
         if (!throttled(player, cooldowns, NO_AMMO_KEY)) return;
-        player.sendActionBar(Component.text(noAmmoText(ammo, storeName), NamedTextColor.GRAY));
+        bar.notice(player, Component.text(noAmmoText(ammo, storeName), NamedTextColor.GRAY), "quiver_no_ammo");
         player.playSound(player.getLocation(), EMPTY_SOUND, SOUND_VOLUME, SOUND_PITCH);
     }
 
@@ -157,9 +157,9 @@ public final class QuiverNotice {
      * two sides ("it began" / "it is still going"), so sharing a bucket means a player who starts a
      * reload and immediately presses fire gets one message rather than two in the same tick.
      */
-    public static void reloadStarted(Player player, CooldownTracker cooldowns) {
+    public static void reloadStarted(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
         if (!throttled(player, cooldowns, RELOADING_KEY)) return;
-        player.sendActionBar(Component.text("Reloading...", NamedTextColor.GRAY));
+        bar.notice(player, Component.text("Reloading...", NamedTextColor.GRAY), "quiver_reload_started");
         player.playSound(player.getLocation(), RELOAD_SOUND, SOUND_VOLUME, SOUND_PITCH);
     }
 
@@ -170,10 +170,10 @@ public final class QuiverNotice {
      * deliberately, so it is the most repeated of the three notices and the least informative. A
      * click every two seconds for something the player already knows is noise.
      */
-    public static void reloading(Player player, CooldownTracker cooldowns, long ticksRemaining) {
+    public static void reloading(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, long ticksRemaining) {
         if (!throttled(player, cooldowns, RELOADING_KEY)) return;
-        player.sendActionBar(Component.text(
-                "Reloading -- %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY));
+        bar.notice(player, Component.text(
+                "Reloading -- %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY), "quiver_reloading");
     }
 
     /** True if this notice may be sent now; stamps the window as a side effect when it may. */

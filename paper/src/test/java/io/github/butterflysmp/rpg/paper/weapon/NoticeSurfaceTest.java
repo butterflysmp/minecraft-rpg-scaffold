@@ -83,7 +83,9 @@ class NoticeSurfaceTest {
                     .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
 
             if (code.contains("sendMessage(")) chatSenders.add(name);
-            actionBarSends += countOf(code, "sendActionBar(");
+            // RESTATED 2026-12-12 (the notice-holds brief's H1): every action-bar notice now goes through the one door,
+            // ActionBarNotices, so the token counted moved from "sendActionBar(" to "bar.notice(". The count is unchanged: 6.
+            actionBarSends += countOf(code, "bar.notice(");
         }
 
         // *** THE CHAT ASSERTION RUNS FIRST AND THE CONTROL SECOND, WHICH IS THE OPPOSITE OF THE USUAL

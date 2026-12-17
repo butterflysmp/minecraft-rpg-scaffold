@@ -413,7 +413,7 @@ public final class Quivers {
                 // "already full" or "out of ammo" on a weapon reading 7/8 is the kind of thing a
                 // player screenshots. QuiverNotice keys it separately so two refusals cannot silence
                 // each other through one throttle.
-                QuiverNotice.noAmmo(player, cooldowns, weapon.ammo(), weapon.storeName());
+                QuiverNotice.noAmmo(player, cooldowns, adapters.notices(), weapon.ammo(), weapon.storeName());
                 return false;
             }
             case BEGIN -> { /* fall through to the write below */ }
@@ -645,7 +645,7 @@ public final class Quivers {
         switch (quiver.get().reloadVerdict(now, capacity, supply.rounds())) {
             case ALREADY_RELOADING, ALREADY_FULL, RELOAD_MATURED, UNSTAMPED -> { return false; }
             case NO_AMMO -> {
-                QuiverNotice.noAmmo(player, cooldowns, weapon.ammo(), weapon.storeName());
+                QuiverNotice.noAmmo(player, cooldowns, adapters.notices(), weapon.ammo(), weapon.storeName());
                 return false;
             }
             case BEGIN -> { /* fall through to the write below */ }

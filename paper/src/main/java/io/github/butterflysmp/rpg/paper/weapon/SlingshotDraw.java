@@ -83,7 +83,7 @@ public final class SlingshotDraw {
             case SlingshotRelease.Nothing nothing -> {
                 trace(releaseLine(player.getName(), weapon.get().id(), ticksHeldFor, weapon.get().windTicks(),
                         nothing.reason().name().toLowerCase(Locale.ROOT), null, null));
-                if (nothing.reason() == SlingshotRelease.Reason.NO_AMMO) SlingshotNotice.noAmmo(player, cooldowns);
+                if (nothing.reason() == SlingshotRelease.Reason.NO_AMMO) SlingshotNotice.noAmmo(player, cooldowns, adapters.notices());
             }
             case SlingshotRelease.Shot shot -> fire(player, weapon.get(), ticksHeldFor, shot.picked());
         }

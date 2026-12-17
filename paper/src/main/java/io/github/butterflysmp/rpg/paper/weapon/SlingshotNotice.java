@@ -23,10 +23,10 @@ public final class SlingshotNotice {
     private static final int THROTTLE_TICKS = 40;
     private static final String EMPTY_SOUND = "block.dispenser.fail";
 
-    public static void noAmmo(Player player, CooldownTracker cooldowns) {
+    public static void noAmmo(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
         if (!cooldowns.isReady(player.getUniqueId(), NO_AMMO_KEY)) return;
         cooldowns.trigger(player.getUniqueId(), NO_AMMO_KEY, THROTTLE_TICKS);
-        player.sendActionBar(Component.text(NO_AMMO_TEXT, NamedTextColor.GRAY));
+        bar.notice(player, Component.text(NO_AMMO_TEXT, NamedTextColor.GRAY), "slingshot_no_ammo");
         player.playSound(player.getLocation(), EMPTY_SOUND, 1.0f, 1.0f);
     }
 }

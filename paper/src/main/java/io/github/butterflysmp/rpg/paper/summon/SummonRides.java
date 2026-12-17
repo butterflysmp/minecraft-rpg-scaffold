@@ -1,7 +1,6 @@
 package io.github.butterflysmp.rpg.paper.summon;
 
 import io.github.butterflysmp.rpg.core.Vec3;
-import io.github.butterflysmp.rpg.core.hud.ActionBarHolds;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonLeap;
 import io.github.butterflysmp.rpg.core.summon.SummonRegistry;
@@ -56,12 +55,10 @@ public final class SummonRides {
 
     private final AdapterContext ctx;
     private final Supplier<SummonRegistry> registry;
-    private final ActionBarHolds<Component> holds;
 
-    SummonRides(AdapterContext ctx, Supplier<SummonRegistry> registry, ActionBarHolds<Component> holds) {
+    SummonRides(AdapterContext ctx, Supplier<SummonRegistry> registry) {
         this.ctx = ctx;
         this.registry = registry;
-        this.holds = holds;
     }
 
     // ------------------------------------------------------------------------------------------------ R2, R3: getting on
@@ -306,8 +303,7 @@ public final class SummonRides {
     /** R14: at EVERY mount, the notice holds his action bar for {@code ride.notice_ticks}, and is sent at once. */
     private void notice(Player him, SummonDefinition.Ride ride, long now) {
         Component text = notice();
-        holds.hold(him.getUniqueId(), text, HOLD_REASON, now, ride.noticeTicks(), ctx.mobTrace().getAsBoolean());
-        him.sendActionBar(text);
+        ctx.notices().send(him, text, HOLD_REASON, now, ride.noticeTicks(), ctx.mobTrace().getAsBoolean());   // held, and sent at once
     }
 
     private static Vec3 vec(Location l) {

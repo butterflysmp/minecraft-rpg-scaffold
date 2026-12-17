@@ -69,8 +69,9 @@ public final class StatsBarSystem {
     private final Map<UUID, TaskHandle> tasks = new ConcurrentHashMap<>();
 
     /**
-     * Who owns each player's bar (Mining S1-c). Shared with whatever starts a hold -- today only
-     * {@code MiningService}'s DENIED notice -- and read here on each beat. See {@link ActionBarHolds}.
+     * Who owns each player's bar (Mining S1-c). Since 2026-12-12 (the notice-holds brief's H1) every action-bar notice
+     * starts its hold through the one door, {@link ActionBarNotices}, and it is read here on each beat. See
+     * {@link ActionBarHolds}.
      */
     private final ActionBarHolds<Component> holds;
     /**

@@ -191,7 +191,10 @@ class MiningWiringSignatureTest {
         String joined = String.join("\n", body);
         assertTrue(joined.contains("MiningNotices.DENIED_HOLD_TICKS"), "the ONE named value (ruling 3)");
         assertTrue(joined.contains("MiningNotices.DENIED_TEXT"), joined);
-        assertTrue(body.stream().anyMatch(l -> l.strip().equals("player.sendActionBar(text);")), "sent at once");
+        // RESTATED 2026-12-12 (the notice-holds brief's H1): "player.sendActionBar(text);" after holds.hold(...) became the one
+        // door's send, which holds and sends at once (ActionBarNoticesTest executes that order).
+        assertTrue(body.stream().anyMatch(l -> l.strip().startsWith("ActionBarHolds.Hold<Component> hold = notices.send(player, text, \"denied\", tick,")), "held and sent at once");
+        assertTrue(body.stream().noneMatch(l -> l.contains("sendActionBar(")), "no direct send");
         assertTrue(body.stream().noneMatch(l -> l.matches(".*[^A-Za-z_]30[^0-9].*")), "no literal 30 at the call site");
         // Mutation: replace MiningNotices.DENIED_HOLD_TICKS with 30 -> reddens twice over.
     }
@@ -217,7 +220,8 @@ class MiningWiringSignatureTest {
         List<String> svc = lines("mining/MiningService.java");
         List<String> body = blockAt(svc, indexOf(svc, "private void deny(Player player, Slot slot, OreDefinition ore, long tick) {"), "    ");
         int asked = indexOfIn(body, "boolean noLiveHold = !holds.isLive(player.getUniqueId(), tick);");
-        int held = indexOfIn(body, "holds.hold(player.getUniqueId(), text, \"denied\", tick,");
+        // RESTATED 2026-12-12 (H1): the new hold starts in the door's send, not in holds.hold(player.getUniqueId(), ...).
+        int held = indexOfIn(body, "ActionBarHolds.Hold<Component> hold = notices.send(player, text, \"denied\", tick,");
         assertTrue(asked < held, "isLive is asked before the new hold: " + body);
         indexOfIn(body, "if (noLiveHold) playAt(player, slot, ore.deniedSound());");
         // Mutations: move the isLive line below hold() -> reddens; drop "if (noLiveHold)" -> reddens.

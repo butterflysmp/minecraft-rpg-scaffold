@@ -130,14 +130,14 @@ public final class StoneCaster {
         Optional<io.github.butterflysmp.rpg.storage.PlayerProfile> profile = profiles.profile(playerId);
         Optional<Equipped> equipped = stones.equippedFor(playerId, profile);
         if (equipped.isEmpty()) {
-            StoneNotice.noLoadout(player, cooldowns);
+            StoneNotice.noLoadout(player, cooldowns, adapters.notices());
             return;
         }
         // A SAVED loadout may leave a slot empty (an id the pool no longer offers there -- LoadoutResolution).
         // Nothing to cast is said on the action bar, like every other refusal here.
         Optional<String> abilityId = equipped.get().idFor(slot);
         if (abilityId.isEmpty()) {
-            StoneNotice.emptySlot(player, cooldowns);
+            StoneNotice.emptySlot(player, cooldowns, adapters.notices());
             return;
         }
         Set<String> castable = Set.copyOf(equipped.get().ids());
@@ -181,9 +181,9 @@ public final class StoneCaster {
                 run(player, eye, success);
             }
             case CastResult.OnCooldown onCooldown ->
-                    StoneNotice.onCooldown(player, cooldowns, displayName(abilityId.get()), onCooldown.ticksRemaining());
+                    StoneNotice.onCooldown(player, cooldowns, adapters.notices(), displayName(abilityId.get()), onCooldown.ticksRemaining());
             case CastResult.InsufficientResource lacking ->
-                    StoneNotice.notEnoughMana(player, cooldowns, displayName(abilityId.get()),
+                    StoneNotice.notEnoughMana(player, cooldowns, adapters.notices(), displayName(abilityId.get()),
                             lacking.resourceId(), lacking.required(), lacking.available());
             // A pool naming an ability nothing defines is refused at load (PoolLoader), so this is a
             // registry that changed after the pools loaded -- nothing in this build does that.

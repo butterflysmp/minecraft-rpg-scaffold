@@ -5,6 +5,7 @@ import io.github.butterflysmp.rpg.core.mining.Click;
 import io.github.butterflysmp.rpg.core.mining.ClickOutcome;
 import io.github.butterflysmp.rpg.core.mining.FaceFrame;
 import io.github.butterflysmp.rpg.core.hud.ActionBarHolds;
+import io.github.butterflysmp.rpg.paper.hud.ActionBarNotices;
 import io.github.butterflysmp.rpg.core.mining.MiningBook;
 import io.github.butterflysmp.rpg.core.mining.MiningNotices;
 import io.github.butterflysmp.rpg.core.mining.MiningTraceLine;
@@ -89,6 +90,8 @@ public final class MiningService {
     private final boolean packOnJoin;
     /** Who owns each player's action bar; DENIED takes it for MiningNotices.DENIED_HOLD_TICKS (S1-c). */
     private final ActionBarHolds<Component> holds;
+    /** THE ONE DOOR to the action bar (the notice-holds brief's H1, 2026-12-12): DENIED is sent through it. */
+    private final ActionBarNotices notices;
     /** S2 (the seat's ruling 9): the miss sound's per-player cooldown, MiningNotices.MISS_SOUND_COOLDOWN_TICKS. */
     private final MissSoundCooldown missSounds = new MissSoundCooldown();
     private final Set<UUID> tracing = new HashSet<>();
@@ -107,7 +110,7 @@ public final class MiningService {
 
     public MiningService(Logger log, Scheduler scheduler, OreRegistry ores, VeinSizeRegistry sizes,
                          SlotRegistry slots, MiningBook book, MiningPack pack, PopupEntityIds ids,
-                         boolean packOnJoin, ActionBarHolds<Component> holds) {
+                         boolean packOnJoin, ActionBarNotices notices) {
         this.log = log;
         this.scheduler = scheduler;
         this.ores = ores;
@@ -118,7 +121,8 @@ public final class MiningService {
         this.pack = pack;
         this.ids = ids;
         this.packOnJoin = packOnJoin;
-        this.holds = holds;
+        this.notices = notices;
+        this.holds = notices.holds();
     }
 
     // --- Events -------------------------------------------------------------------------------
@@ -194,9 +198,8 @@ public final class MiningService {
     private void deny(Player player, Slot slot, OreDefinition ore, long tick) {
         boolean noLiveHold = !holds.isLive(player.getUniqueId(), tick);
         Component text = Component.text(MiningNotices.DENIED_TEXT, NamedTextColor.RED);
-        ActionBarHolds.Hold<Component> hold = holds.hold(player.getUniqueId(), text, "denied", tick,
-                MiningNotices.DENIED_HOLD_TICKS, tracing.contains(player.getUniqueId()));
-        player.sendActionBar(text);
+        ActionBarHolds.Hold<Component> hold = notices.send(player, text, "denied", tick,
+                MiningNotices.DENIED_HOLD_TICKS, tracing.contains(player.getUniqueId()));   // held, and sent at once
         if (noLiveHold) playAt(player, slot, ore.deniedSound());
         trace(player, MiningTraceLine.hold(player.getName(), hold.reason(), hold.start(), hold.until(), noLiveHold));
     }
