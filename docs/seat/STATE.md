@@ -810,3 +810,53 @@ risks. Ben's answer, word for word: "Could we continue building for update 3 ins
 
 **No gate file in any of the three: the update gets one gate at its end, as the second update did.** Each PR's body
 lists the gate rows it owes.
+
+### 2026-12-17, about 17:20 by this machine's clock. UPDATE 3'S THREE PIECES ARE BUILT: #569, #570, #571. NONE BOOTED
+
+**The stack above `gate/solar-divergence` `e997623c`, each one commit, each read from `git ls-remote` and each with CI
+green on its head (two checks, read by the seat):**
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #569 | `u3/a-cooldowns-survive-relog` | `ef3e604c` | `78fa18bf` | FULL (reason 1) |
+| #570 | `u3/b-held-press-no-cooldown-line` | `a71bdfba` | `22624b12` | LIGHT |
+| #571 | `u3/c-vanilla-armour-converts` | `820c1eb1` | `0e277dd8` | FULL (reason 1) |
+
+Each was built by the `builder` helper from the seat's brief with no STOP, first-pass reviewed by the
+`first-pass-reviewer` helper with no defect needing a code change, and its main-source diff READ by the seat from origin.
+**The seat has not read their tests' bodies. No gate file exists for them; each PR's body lists the gate rows it owes.**
+
+**#569.** `RpgListeners.onQuit` calls `CooldownTracker.onQuit(quitter, isOnline)` in place of `clear`: live cooldowns
+stay, entries already over are dropped for the quitter and for anyone not online. In memory only.
+- **OPEN FOR BEN:** a server restart still clears every cooldown (the seat ruled no saved player data without his word).
+- **FOUND, NOT TOUCHED:** a relog still refills mana and Strength (`resources.clear` at quit), and the Blink Tome's
+  charges (`BlinkTomes.onQuit`, already open for Ben). `BlinkTomes`' comment "as the old cooldown's quit-clear did" now
+  describes history; left, because #570 and #571 sit on this head.
+
+**#570.** `core/hud/HeldPress`: a refused weapon press whose previous press, fired or refused, was at most 6 ticks
+before starts no weapon cooldown line. Recorded once per press in `WeaponFire.attempt`, kept in the tracker under
+`__weapon_last_press`. **The rule and the 6 are SEAT PLACEHOLDERS of 2026-12-17, OPEN FOR BEN**, and say so in the code.
+- Every held stream this repo recorded reads gaps of exactly 4 (the builder's READ of three gates' `INPUTS` lines).
+- **Consequences, told to Ben:** a re-click inside 6 ticks reads as held; a left and a right press inside 6 ticks are
+  one stream; on a long cooldown a held button never shows the line.
+- **"Once per cooldown", the old offer's words, would not have fixed it:** the 10-tick throttle already makes a held
+  16-tick staff show the line once per cooldown, for 10 ticks of every 16. The seat's reading of the code.
+
+**#571.** `ArrivalClaims.build` lets an armour piece's `craft_result` claim its material, as a weapon's does: one line.
+`Convert-on-arrival: 48 materials` (24 before, plus 24 pieces of leather, iron, golden, copper, chainmail, diamond),
+executed by `BootCountLinesTest`. Ben's word for the enchantments: "Same as swords today".
+- **LOST AT CONVERSION, OPEN FOR BEN, told to him:** leather dye, an armour trim, an anvil name, and every vanilla
+  enchantment, the two curses included. A converted piece is stamped with a banded score, so the wearer's Defense moves.
+- **READ by the builder:** the armour slots and the off hand convert in place; the join path walks the inventory, the
+  armour slots and the off hand, NOT the ender chest; there is no equip handler, a 5-tick pass re-reads the worn slots.
+- **READ by the seat (javap, the 26.3 server jar):** `DyedItemColor.applyDyes` copies the stack and sets the colour, so
+  a dyed piece of ours keeps its tag and does not convert a second time. Our own craft listener's part in that is unread.
+- **FROZEN GATE ROWS THAT WOULD READ DIFFERENTLY TODAY (adds to section 6):** `GATE-armor-sets` AS1, AS2, AS4, AS5, AS7,
+  AS8, AS10, AS11, AS17 (they stage vanilla armour, which now converts within a tick; AS10 was the UNTAGGED row);
+  `GATE-mana-battery` MB5 and `GATE-recovery-chronos` RC5 (vanilla iron boots as a control). The reviewer could not
+  confirm the list is complete. `GATE-solar-divergence` stages only air in armour slots (READ by the reviewer).
+- **OWED:** comments in `Keys`, `ArmorDefenseSource`, `ArmorSetItems` and `ArmorCoverage` still describe untagged armour
+  as a common state; true only for materials nothing claims now.
+
+**The boot of `GATE-solar-divergence` is still deferred on Ben's word; the approval of `e997623c` stands, no head it
+names has moved.** That gate reads the jar of its own head, so it does not read #569 to #571.
