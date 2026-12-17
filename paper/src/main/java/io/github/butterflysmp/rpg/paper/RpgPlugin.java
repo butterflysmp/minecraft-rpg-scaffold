@@ -1126,6 +1126,7 @@ public final class RpgPlugin extends JavaPlugin {
         io.github.butterflysmp.rpg.paper.health.VoidHits voidHits = new io.github.butterflysmp.rpg.paper.health.VoidHits();
         listeners.bindVoidRule(worldDamage.voidShare(), voidHits);
         listeners.bindPunch(worldDamage.punchDamage());   // Ben, 2026-12-12: "Yes punching should do 5"
+        listeners.bindSpearCharge(worldDamage.spearCharge());   // Ben, 2026-12-14: "On scaled by speed"; seat placeholders
         listeners.bindSmithing(smithing);   // the seat's brief, part g: the smithing table's upgrades
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets

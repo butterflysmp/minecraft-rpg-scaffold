@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -115,15 +117,82 @@ class FightDragonSourceTest {
      * any part but the head AND THE NECK: READ, {@code EnderDragon.hurt}, 2026-12-04). The
      * melee rider TOKENS that amount and lands the weapon's own figure, so the scaling touches only the token: the
      * rider must never read the event's amount.
+     *
+     * <p><b>ONE NAMED EXCEPTION, RESTATED 2026-12-14 (the seat's RULING 2, C1 and C6).</b> A spear's CHARGE recovers its
+     * closing speed from vanilla's amount. So the rule now reads: (1) the rider tokens vanilla's amount and lands our own
+     * figure; (2) the amount is read NOWHERE for a swing or a jab: not in the rider, not in the landing it calls; (3) it is
+     * read in exactly ONE place, {@code SpearHits.chargeAmount}, behind core's {@code SpearCharge.readsAmount(kind,
+     * multiPart)} (a CHARGE, on a body that is NOT multi-part: never a dragon's part, whose amount is the scaled one this
+     * rule exists for), called once, before the token. {@code SpearChargeTest} executes the guard's truth table; this holds
+     * where it sits. A method reference counts as a read ({@code getDamage} is matched without its parentheses), so the read
+     * cannot be moved behind another name and pass. The CONTROL below feeds the same scan a second read and requires it
+     * to be seen.
      */
     @Test
     void theMeleeRiderTokensVanillasAmountAndNeverReadsIt() throws IOException {
-        String m = body(code("listener/RpgListeners.java"), "public void onPlayerMeleeAttack(EntityDamageByEntityEvent event)");
+        String listener = code("listener/RpgListeners.java");
+        String spear = code("weapon/SpearHits.java");
+        String fire = code("weapon/WeaponFire.java");
+        assertEquals(List.of(), amountReads(listener, spear, fire), "the rule and its one exception, on the shipped source");
+
+        // The counter itself: a damager is not an amount; a call and a reference each are.
+        assertEquals(0, reads("event.getDamager();"));
+        assertEquals(3, reads("event.getDamage(); event::getDamage; event.getFinalDamage();"));
+        // CONTROL: each way a second read could arrive is SEEN by the same scan.
+        String inRider = listener.replace("event.setDamage(TOKEN_DAMAGE);", "double v = event.getDamage(); event.setDamage(TOKEN_DAMAGE);");
+        String byReference = listener.replace("event.setDamage(TOKEN_DAMAGE);", "java.util.function.DoubleSupplier v = event::getDamage; event.setDamage(TOKEN_DAMAGE);");
+        String secondCall = listener.replace("floorSoTokenCannotKill(victim);", "floorSoTokenCannotKill(victim); SpearHits.chargeAmount(event, spearKind, multiPart);");
+        String inSpear = spear.replace("return event.getDamage();", "double again = event.getFinalDamage(); return event.getDamage();");
+        String unguarded = spear.replace("if (!SpearCharge.readsAmount(kind, multiPart)) return Double.NaN;", "");
+        String inLanding = fire.replace("Optional<String> heldId = WeaponItems.heldWeaponId(attacker, adapters.keys());",
+                "Optional<String> heldId = WeaponItems.heldWeaponId(attacker, adapters.keys()); attacker.getLastDamageCause().getDamage();");
+        for (String[] c : new String[][] {{"a read in the rider", inRider, spear, fire},
+                {"a read by method reference", byReference, spear, fire},
+                {"a second call of the one read", secondCall, spear, fire},
+                {"a second read in SpearHits", listener, inSpear, fire},
+                {"the read without its guard", listener, unguarded, fire},
+                {"a read in the landing", listener, spear, inLanding}}) {
+            assertTrue(!c[1].equals(listener) || !c[2].equals(spear) || !c[3].equals(fire), "CONTROL applied: " + c[0]);
+            assertFalse(amountReads(c[1], c[2], c[3]).isEmpty(), "CONTROL, the scan sees " + c[0]);
+        }
+    }
+
+    /** The violations of the rule and its one exception; empty when it holds. Every string is comment-stripped source. */
+    private static List<String> amountReads(String listener, String spear, String fire) {
+        List<String> v = new java.util.ArrayList<>();
+        String m = body(listener, "public void onPlayerMeleeAttack(EntityDamageByEntityEvent event)");
         int token = m.indexOf("event.setDamage(TOKEN_DAMAGE);");
         int land = m.indexOf("WeaponFire.landVanillaMelee(");
-        assertTrue(token > 0 && land > token, "tokened, then our own figure landed: " + m);
-        assertTrue(!m.contains("event.getDamage()") && !m.contains("event.getFinalDamage()"),
-                "vanilla's (scaled) amount is never read into ours: " + m);
+        if (!(token > 0 && land > token)) v.add("(1) not tokened, then our own figure landed");
+        if (reads(m) != 0) v.add("(2) the rider reads the amount " + reads(m) + " time(s)");
+        int call = m.indexOf("SpearHits.chargeAmount(event, spearKind, multiPart);");
+        if (count(m, "chargeAmount(") != 1 || !(call > 0 && call < token)) {
+            v.add("(3) the one read is not called exactly once, before the token: " + count(m, "chargeAmount("));
+        }
+        for (String sig : new String[] {"public static Optional<Landed> landVanillaMelee(",
+                "public static Optional<Landed> landSpearCharge(", "private static Optional<Landed> land("}) {
+            if (reads(body(fire, sig)) != 0) v.add("(2) the landing " + sig + " reads the amount");
+        }
+        if (reads(spear) != 1) v.add("(3) SpearHits reads the amount " + reads(spear) + " time(s), not once");
+        String one = body(spear, "public static double chargeAmount(");
+        int guard = one.indexOf("if (!SpearCharge.readsAmount(kind, multiPart)) return Double.NaN;");
+        int read = one.indexOf("return event.getDamage();");
+        if (!(guard > 0 && read > guard)) v.add("(3) the one read is not behind its guard");
+        return v;
+    }
+
+    /** Every read of an event's amount, called or referenced; {@code getDamager()} is not one (the word must end there). */
+    private static int reads(String code) {
+        java.util.regex.Matcher r = java.util.regex.Pattern.compile("get(Final|Original)?Damage(?![A-Za-z0-9_])").matcher(code);
+        int n = 0;
+        while (r.find()) n++;
+        return n;
+    }
+
+    private static int count(String code, String needle) {
+        int n = 0;
+        for (int i = code.indexOf(needle); i >= 0; i = code.indexOf(needle, i + 1)) n++;
+        return n;
     }
 
     /** Every landed hit is logged from the store's one seam, and the tap sits before mobDeath in the composite. */

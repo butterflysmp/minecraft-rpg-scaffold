@@ -597,6 +597,13 @@ public final class RpgListeners implements Listener {
         this.punchDamage = java.util.Objects.requireNonNull(damage);
     }
 
+    /** The spear charge's rule ({@code WorldDamageLoader.Rules.spearCharge}, 2026-12-14); empty: a charge deals nothing of ours. */
+    private java.util.Optional<io.github.butterflysmp.rpg.core.combat.SpearCharge.Rule> spearCharge = java.util.Optional.empty();
+
+    public void bindSpearCharge(java.util.Optional<io.github.butterflysmp.rpg.core.combat.SpearCharge.Rule> rule) {
+        this.spearCharge = java.util.Objects.requireNonNull(rule);
+    }
+
     /** Binds the void rule and the hit marks the HURT line reads. */
     public void bindVoidRule(java.util.OptionalDouble share, io.github.butterflysmp.rpg.paper.health.VoidHits hits) {
         this.voidShare = java.util.Objects.requireNonNull(share);
@@ -3540,6 +3547,15 @@ public final class RpgListeners implements Listener {
         // one combination that could reach it -- a direct_summon left click with an attack_damage -- is refused at
         // load by WeaponDefinition.
 
+        // C1 (the seat's RULING 2, 2026-12-14): THE ONE READ of vanilla's amount, and the only exception to this rider's
+        // rule that it never reads it. SpearHits.chargeAmount reads it ONLY for a spear's CHARGE on a body that is not
+        // multi-part, and hands NaN otherwise; a jab and every sword's swing never reach the read. It must come BEFORE the
+        // token below replaces the amount. It feeds only the charge's speed recovery, never a figure. FightDragonSourceTest.
+        io.github.butterflysmp.rpg.core.combat.SpearCharge.Kind spearKind =
+                io.github.butterflysmp.rpg.paper.weapon.SpearHits.kind(attacker);
+        boolean multiPart = io.github.butterflysmp.rpg.paper.weapon.SpearHits.multiPart(victim);
+        double chargeAmount = io.github.butterflysmp.rpg.paper.weapon.SpearHits.chargeAmount(event, spearKind, multiPart);
+
         event.setDamage(TOKEN_DAMAGE);                                   // flash + i-frames, no double
         floorSoTokenCannotKill(victim);
 
@@ -3574,14 +3590,24 @@ public final class RpgListeners implements Listener {
         // untouched.
         boolean stabs = io.github.butterflysmp.rpg.paper.weapon.SpearHits.stabs(attacker.getInventory().getItemInMainHand());
         io.github.butterflysmp.rpg.paper.weapon.StrengthStamps stamps = strength;
-        // A SPEAR'S CHARGE (the seat's K1 to K5, 2026-12-14; BEN: "3. On scaled by speed"), told from a jab by vanilla's own
-        // test (SpearHits.kind, K4). ITS NUMBER IS STOPPED (K3): the closing speed has no source the rules allow. Recovering
-        // it from the event's damage would break the seat's standing rule that this rider never reads vanilla's amount (a
-        // dragon part scales it first: FightDragonSourceTest), and vanilla's own read (getKnownSpeed) is not in the API.
-        // Until the seat rules, a charge's landing deals NOTHING of ours (fail closed: the token above, vanilla's push and
-        // knock-off stand) and still stamps Strength. Core's SpearCharge holds the decision, built and executed, unwired.
-        if (io.github.butterflysmp.rpg.paper.weapon.SpearHits.kind(attacker) == io.github.butterflysmp.rpg.core.combat.SpearCharge.Kind.CHARGE) {
+        // A SPEAR'S CHARGE (the seat's K1 to K5 and C1 to C8, 2026-12-14; BEN: "3. On scaled by speed"), told from a jab by
+        // vanilla's own test (SpearHits.kind, K4). It lands the spear's FULL-BAR jab times core's factor (the closing speed
+        // recovered from the amount read above, over the reference, capped; 1.0 on a multi-part body), through the SAME seam
+        // as a jab, so our crit applies and the spear wears (C4, C5). Past the window claim above (K6). Its contact stamps
+        // Strength, landed or not (C8, T1 as built). No authored rule (refused or absent) or no kinetic weapon in hand: it
+        // deals nothing of ours, as before 2026-12-14.
+        if (spearKind == io.github.butterflysmp.rpg.core.combat.SpearCharge.Kind.CHARGE) {
             if (stabs && stamps != null) stamps.onSwing(attacker);
+            var priced = spearCharge.flatMap(rule -> io.github.butterflysmp.rpg.paper.weapon.SpearHits.price(
+                    attacker, multiPart, chargeAmount, rule));
+            if (priced.isEmpty()) return;
+            WeaponFire.landSpearCharge(attacker, victim, priced.get().factor(), strength, weapons, adapters, cooldowns)
+                    .ifPresent(hit -> meleeHits.recordPrimaryHit(attacker.getUniqueId(), hit.amount(), hit.element()));
+            if (adapters.mobTrace().getAsBoolean()) {
+                adapters.log().info(io.github.butterflysmp.rpg.core.combat.SpearCharge.chargeLine(attacker.getUniqueId(),
+                        victim.getUniqueId(), WeaponItems.heldWeaponId(attacker, adapters.keys()).orElse("?"),
+                        priced.get()));
+            }
             return;
         }
 

@@ -7,9 +7,9 @@
 #
 # The left click is the JAB, vanilla-driven as a sword's swing is: our weapon damage, in full, on EVERY body on the jab's
 # line (BEN 2026-12-14: "2. yes"), under the attack bar's scale. Holding right click is vanilla's CHARGE, which this file
-# does not bind (binding right_click would cancel it, SP6). BEN 2026-12-14: "3. On scaled by speed". ITS NUMBER IS STOPPED
-# for the seat (K3: no allowed source for the closing speed), so until it is ruled a charge's landing deals nothing of
-# ours; vanilla's push and knock-off stand. The cast's reach
+# does not bind (binding right_click would cancel it, SP6). BEN 2026-12-14: "3. On scaled by speed". ITS NUMBER (the seat's
+# ruling, 2026-12-14): this weapon's full-bar jab x closing speed / the reference in content/world_damage.yml, capped
+# there; our crit applies. Vanilla's push and knock-off stand. The cast's reach
 # and arc below are the swords' and are NOT read by a vanilla-driven swing (CastExecutor.landBasicMelee): a spear's
 # reach is vanilla's own, 2 to 4.5 blocks (SP1).
 #
