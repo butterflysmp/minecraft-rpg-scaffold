@@ -665,3 +665,48 @@ committed; these are its rulings, so a fresh seat can review the PR against them
 
 **NEXT:** the builder's report; the `first-pass-reviewer` on its PR; the seat's own review from origin; the ruling on
 the fall figure; the seat's boot approval; then stop 1, Ben's "ready".
+
+### 2026-12-17, about 09:20 US Eastern. THE GATE IS PR #568; THE FIRST-PASS REVIEW; THE SEAT'S RULINGS; AMENDMENT 1
+
+**PR #568, `gate/solar-divergence`, head `f9a1c4d8401a6c4ff15e06bb8b9fc60676e29f1f`, tree `34e21c0c`, on
+`melee/h-solar-divergence` `ee5ef139`; `Tier: FULL (reason 6)`; 13 files; CI green on that head (two checks, read by the
+seat).** Built by the `builder` helper with no STOP. NOT booted. **This head will move: Amendment 1 is with the builder.**
+
+**What the seat read from origin itself:** the gate file's header, WHAT BEN TYPES, the coordinate table, SAFETY and every
+row; the scenario's setup; `SafeLanding`, `SafeLandings` and `Touchdown`. **Not yet read by the seat: the scenario's rows,
+the two tests, PART A.** They are read on the amended head, before any approval.
+
+**The builder's figures (its word, EXECUTED in its tests):** planned damage to Ben 1.200 (RD1: a seeded 1.000 hit with no
+window, and the same hit cut to 0.200); one unabsorbed fall from the launch's apex 87.500 of his 350 (79.545 at his staged
+Defense 10); counts core 3545, storage 138, paper 3829. No dev code was needed: RD1's hit is vanilla
+`damage @s 0.2 minecraft:mob_attack by <r1>`, GATE-armor-sets AS18's form.
+
+**The first-pass reviewer (Sonnet), on `f9a1c4d8`:** no likely boot failure in WN1 or RD1; every predicted line's format
+compared with its writer character by character and found equal. Its findings, each answered in Amendment 1: the off-pad
+reach unmitigated and `preflight_void` unused; AT1d's order clauses have no executing test; several predicted lines are
+re-typed in the test, not produced by their writers; two equal stagings without a stated reason; LF1a stricter than its
+tell.
+
+**THE SEAT'S RULINGS (told to Ben in plain words at about 09:10):**
+
+1. **The brief had the stamp order backwards; the builder followed the code.** READ by the seat in `WindowAttacks`: the
+   blast, the blast's restamp, then the `CRASH end` line; the `ATTACK burst` line, then the burst's restamp.
+2. **LF1 keeps fall damage on.** It is the only witness that the launch's fall is absorbed, and the mark is the one
+   Sunder's leap already uses. The worst case is stated in SAFETY, not planned: 87.500 a fall. The builder executes how
+   many launches fit one window and STOPs if that many unabsorbed falls reach 350 at his staged Defense.
+   **This is a stated exception to "total damage to Ben at most 20.000 in a gate": the planned sum is 1.200, and the
+   87.500 is a failure case. Ben is told again in the ask for his "ready", so he can refuse it.**
+3. **AT1 runs with the fall-damage game rule off, put back on.** READ by the seat: the crash carries him up to 20 blocks
+   any way, the pad is at Y 200, and `SafeLanding` clears a mark in mid-air when the fall distance returns to 0
+   (`ABSORBED`), after which nothing protects the fall. Whether an upward carry does that was never read. No staged
+   death. **The lines still show it:** `SafeLandings.step` fires the hook on the LANDED step with no FALL event, so
+   `CRASH end ... reason= feet=` is REPORTED and the seat reads it: `absorbed` with his feet in mid-air is a finding.
+   AT1's no-hurt clause now witnesses only that his own bursts never strike him.
+4. **The reach that cannot fit the pad:** `preflight_void` for the volume the bursts can act on, and the table says what
+   it cannot cover. The tell says to aim only at the zombies.
+
+**FOUND, NO TEST HOLDS THEM (the builder's read; none gets a row):** a mount during the launch or the float (no handler
+either); Jump Boost; a sprint; a launch from water or a float into it. OPEN: to tell Ben with the boot's results.
+
+**NEXT:** the builder's report on Amendment 1; the seat reads the amended diff, the scenario's rows, PART A and the two
+tests from origin; CI on the new head; the seat's boot approval; stop 1, Ben's "ready".
