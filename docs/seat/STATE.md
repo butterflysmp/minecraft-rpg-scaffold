@@ -589,3 +589,39 @@ files); (2) the seat writes the gate's brief from section 5's list, with the per
 ruled explicitly, the SAFETY sum for the reduction row executed, and the two promised items (the crash blast's
 placeholder visual; `melee_fire.yml`'s header comment); (3) the builder builds the gate PR from that brief; (4) the
 first-pass reviewer, then the seat, from origin; (5) the seat's boot approval; (6) stop 1, Ben's "ready".
+
+### 2026-12-17, about 07:50 US Eastern. THE SEAT'S OWN READ OF #560 TO #563; STOP 4 REACHED, BEN ASKED
+
+**Read by the new seat, from origin, whole:** the non-test diff of each of #560 `e8646912`, #561 `c2be0b3e`, #562
+`19c2f298` and #563 `ee5ef139` against the PR below it (three-dot), and the four PR bodies. About 2,400 added lines of
+main source and content. **NOT read: the tests (about 3,050 added lines), and `docs/accounts/melee-ultimate-reads.md`
+beyond its headings and the part #560 appends.** CI ran the tests green on these heads; that is CI's word.
+
+**Nothing found that holds the gate.** The code is what the PR bodies say. Three paths the gate's author should know,
+each read in `WindowAttacks`, `LaunchControl` and `UltimateWindow`:
+
+- He can land while the fireball is still flying (it flies up to 10 ticks). The window stays in ATTACK, and the crash
+  then begins from the ground: the carry runs until the point, no progress or its bound, and the mark blasts at his
+  feet. This is section 6's "a crash that begins on the ground".
+- An attack that ends with no blast (a teleport, a world change, a mount, a fireball that never bursts) leaves the
+  window AIRBORNE with this launch spent, perhaps with him standing on the ground. His next jump heals it: `onJump`
+  reads AIRBORNE as "he landed first".
+- The window's reduction stays on through the crash and ends the moment the third attack ends.
+
+**The lines a gate row can read, all under `/rpg mobtrace`, formats READ in the diffs:**
+`REDUCTION victim= source= in= out=`; `WINDOW open player= ability= charges=`; `WINDOW end player= ability= charges=
+reason=` (duration, charges_spent, death, quit, disabled); `LAUNCH player= strength= apex_ticks= charges=`;
+`FLOAT begin player= t= gravity= air_drag= ticks=`; `FLOAT end player= t= float_ticks= reason=` (float_ticks, landed,
+teleport, world_change, glide, crash, or the window's own end reason); `ATTACK fire player= range= charges=`;
+`ATTACK burst player= cause= at=`; `ATTACK dropped player= stage= reason=`; `CRASH begin player= from= to= dist=
+speed= bound=`; `CRASH carry_end player= reason= steps= feet=` (point, ground, no_progress, bound);
+`CRASH end player= stage= reason= blast=`; and the Strength stamp line with weapon `solar_divergence:burst` or
+`:blast`. Both bursts are priced and scaled as every ability's hit is (`commit`), so a damage row names every term.
+
+**STOP 4 (RULEBOOK section 11): the stack is built and its gate is not written.** Ben is asked whether Solar
+Divergence's contents are complete. **Until his word, no gate brief is handed to a builder.** What he was told is
+still open inside it: its two description lines (his to write; it ships with none); whether Harvester gets the 80%
+rule; and the stand-ins of section 4 he will judge in game. The gate's PR will also carry the two promised items of
+3.3 (the crash blast's placeholder visual; `melee_fire.yml`'s header comment).
+
+**#566 and #567 are rebased onto this commit again; their heads are in `git ls-remote`, not here.**
