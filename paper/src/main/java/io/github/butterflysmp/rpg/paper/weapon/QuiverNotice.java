@@ -172,8 +172,15 @@ public final class QuiverNotice {
      */
     public static void reloading(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, long ticksRemaining) {
         if (!throttled(player, cooldowns, RELOADING_KEY)) return;
-        bar.notice(player, Component.text(
-                "Reloading -- %.1fs".formatted(ticksRemaining / 20.0), NamedTextColor.GRAY), "quiver_reloading");
+        // A COOLDOWN LINE since 2026-12-12 (the cooldown-lines brief, L1 and L2): held 10 ticks or what remains, counting
+        // down. READ: the reload's end is a tick STAMPED when it starts (QuiverState / PlayerQuiver completesAt) on
+        // Bukkit's current tick, the door's clock, and ticksRemaining is completesAt minus THIS tick; nothing moves a
+        // running reload's end. So completesAt minus the refresh's tick IS what really remains.
+        long completesAt = bar.now() + ticksRemaining;
+        bar.countdown(player, "quiver_reloading", new io.github.butterflysmp.rpg.core.hud.ActionBarHolds.Countdown<>(
+                tick -> Math.max(0, completesAt - tick),
+                remaining -> Component.text(io.github.butterflysmp.rpg.core.hud.CooldownLine.reloading(remaining),
+                        NamedTextColor.GRAY)));
     }
 
     /** True if this notice may be sent now; stamps the window as a side effect when it may. */

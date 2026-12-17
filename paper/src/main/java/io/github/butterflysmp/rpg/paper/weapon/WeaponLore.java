@@ -232,8 +232,9 @@ public final class WeaponLore {
             var damage = WeaponLoreLines.triggerDamage(ability.onHit(), terms.weaponBase(weapon.attackDamage()));
             // FR5 (2026-12-08): a jump attack has a basic attack's payload but is an ABILITY (a name, prose and a cost), so
             // it renders as an ability block, never as the stat block and never skipped.
-            boolean isBasicAttack = DamagePayload.isBasicAttack(ability.onHit())
-                    && !binding.input().equals(io.github.butterflysmp.rpg.core.weapon.WeaponDefinition.JUMP_ATTACK);
+            // 2026-12-12: the ONE rule (TriggerNames) the weapon's cooldown line asks too, so a trigger shown by name here is
+            // exactly a trigger whose cooldown shows (the cooldown-lines brief, L3 and L4).
+            boolean isBasicAttack = !io.github.butterflysmp.rpg.core.weapon.TriggerNames.named(binding.input(), ability.onHit());
 
             // Only the FIRST basic attack becomes the stat block; a second weapon_damage trigger
             // would have nowhere to go, and no shipped weapon declares one.

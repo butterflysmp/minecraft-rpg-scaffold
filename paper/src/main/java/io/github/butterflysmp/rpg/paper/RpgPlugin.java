@@ -838,6 +838,8 @@ public final class RpgPlugin extends JavaPlugin {
         ActionBarHolds<net.kyori.adventure.text.Component> actionBarHolds = adapters.notices().holds();
         this.statsBar = new StatsBarSystem(scheduler, stats, resources, adapters, actionBarHolds,
                 Bukkit::getCurrentTick);
+        // L2 of the cooldown-lines brief (2026-12-12): a cooldown line sent through the door starts its live refresh here.
+        adapters.notices().bindLive(statsBar::startLive);
 
         // Passive health regeneration: its own per-player loop, on its own clock. See the class
         // javadoc for why it is not folded into the reconcile loop that already visits everyone.

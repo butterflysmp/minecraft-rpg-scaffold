@@ -20,19 +20,8 @@ class NoticeHoldsTest {
         assertEquals(30, NoticeHolds.HOLD_TICKS);
     }
 
-    @Test
-    void h3_aCooldownLineNeverOutlastsItsCooldown() {
-        // The brief's three executed rows.
-        assertEquals(30, NoticeHolds.forCooldown(100), "remaining 100 holds 30");
-        assertEquals(8, NoticeHolds.forCooldown(8), "remaining 8 holds 8");
-        assertEquals(1, NoticeHolds.forCooldown(0), "remaining 0 holds 1");
-        assertEquals(1, NoticeHolds.forCooldown(-1), "remaining less than 0 holds 1");
-        // The edges.
-        assertEquals(30, NoticeHolds.forCooldown(31));
-        assertEquals(30, NoticeHolds.forCooldown(30));
-        assertEquals(29, NoticeHolds.forCooldown(29));
-        assertEquals(1, NoticeHolds.forCooldown(1));
-        assertEquals(30, NoticeHolds.forCooldown(Long.MAX_VALUE), "a remainder past int is capped, never wrapped");
-        assertEquals(1, NoticeHolds.forCooldown(Long.MIN_VALUE));
-    }
+    // RESTATED 2026-12-12 (the cooldown-lines brief, L2): h3_aCooldownLineNeverOutlastsItsCooldown pinned
+    // NoticeHolds.forCooldown, min(30, remaining) at least 1 (100 -> 30, 8 -> 8, 0 -> 1). It is retired: a cooldown line
+    // holds min(10, remaining) at least 1, pinned by CooldownLineTest.l2_aCooldownLineHoldsTenOrWhatRemains_andAtLeastOne
+    // (100 -> 10, 6 -> 6, 0 -> 1).
 }

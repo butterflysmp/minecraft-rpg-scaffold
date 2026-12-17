@@ -2986,3 +2986,62 @@ in N ticks"). OPEN for the seat: whether row 8 is capped too.
   is still on screen after a respawn only if he respawns within about 20 ticks of dying.
 - UNVERIFIED: a death and a respawn inside one 10-tick period, which the loop's restart guard would meet with the old
   loop still running.
+
+### A1, DATED NOTE 2026-12-12: THE COOLDOWN LINES (the seat's cooldown-lines brief, L1 to L7). APPENDED; THE TABLE ABOVE IS NOT EDITED
+
+Ben, 2026-12-12, asked whether a weapon pressed on cooldown should show a line, and whether its "Not enough mana" line
+should move from chat to the action bar: "1. Only long cooldowns. Say 4 seconds and higher 2. Yes". Then: "Before I
+send this, a few quick changes. I want every cooldown to show no matter how long it has left but only show for 0.5s and
+the timer should update while it occupies the action bar". The later words win: there is no four-second rule.
+
+- **Row 1** (`<ability> -- ready in <s.s>s`, the Ability Stone): now a COOLDOWN LINE. It holds the bar 10 ticks
+  (CooldownLine.HOLD_TICKS, BEN 2026-12-12 "only show for 0.5s"), or what remains if less, at least 1; its seconds are
+  re-read from the cooldown tracker under the cast's own key every 2 ticks while it holds; when it ends (time up, or
+  ready) the stats line is drawn at that refresh. Its throttle is unchanged: 10 ticks, `__stone_cooldown_notice`. Its
+  words and colours are unchanged.
+- **Row 8** (`Reloading -- <s.s>s`): now a COOLDOWN LINE, the same rule. What remains is the reload's stamped end
+  (completesAt, on Bukkit's current tick) minus the refresh's tick. READ: that end is written only when a reload starts
+  (Quivers, the reload's start) or copied whole at a re-mint (QuiverItems), so nothing moves it while it runs. Its
+  throttle is UNCHANGED: 40 ticks, SHARED with row 7 under `__quiver_reloading_notice`. The brief's L2 says a cooldown
+  line's throttle "stays 10 ticks under its own key"; for this row that is not what the code holds, and the throttle was
+  not changed. OPEN FOR THE SEAT. Words unchanged.
+- **C6** (`Not enough <resource>: <n> needed, <n> available`): MOVED from chat to the ACTION BAR, sent through the door's
+  notice entry: the same words, gray, held 30 ticks (NoticeHolds.HOLD_TICKS), fixed text, under a throttle of its own
+  (10 ticks, `__weapon_resource_notice`; it had none in chat). Sent only where it was sent before: a weapon's RIGHT
+  click, not a basic attack. A left click short of its resource stays silent, as before. It is NOT a cooldown line.
+- **NEW ROW, W1** (`<trigger name> -- ready in <s.s>s`): a weapon trigger WITH A NAME pressed and refused on cooldown.
+  The name GOLD, as the weapon's tooltip draws an ability's name; the rest gray (colours a SEAT PLACEHOLDER 2026-12-12,
+  OPEN FOR BEN). A COOLDOWN LINE, as row 1. Throttle 10 ticks, `__weapon_cooldown_notice`. No threshold. Sent from
+  WeaponFire, the one place every press of a weapon trigger passes (right click, left click, the drawn bows' release
+  through attemptFan, a slingshot's release, a summon), so every input has it. A bow shot drawn and loosed by VANILLA
+  (VanillaShots) never passes it and is never refused on a cooldown of ours. No chat line. A trigger has a name when its tooltip shows it
+  as an ability: every trigger but a basic attack (a `weapon_damage` payload), and a jump attack is named
+  (TriggerNames, the one rule the tooltip, the right-click handler's silence and this line ask).
+
+**Every shipped named weapon trigger with a cooldown, and the line it shows at its full cooldown (EXECUTED,
+CooldownLineContentTest, the shipped weapons and enchants through the real loaders):**
+
+| weapon, input | its line at full cooldown | cooldown |
+|---|---|---|
+| blast_fungus, right click | `Fungal Barrage -- ready in 7.0s` | 140 |
+| blaze_kings_staff, right click | `Fireball -- ready in 0.4s` | 8 |
+| blaze_lantern, right click | `Kindle the Blaze -- ready in 20.0s` | 400 |
+| bone_whistle, right click | `Call the Wolf -- ready in 20.0s` | 400 |
+| breacher, right click | `Breacher -- ready in 1.0s` (the weapon's own name: no `name:` authored) | 20 |
+| crystal_shard_staff, right click | `Crystal Shard -- ready in 0.8s` | 16 |
+| cursed_emerald, right click | `Cursed Volley -- ready in 1.6s` | 32 |
+| dragons_breath, right click | `Dragon's Breath -- ready in 1.6s` (the weapon's own name: no `name:` authored) | 32 |
+| flint_staff, right click | `Fire Bolt -- ready in 1.2s` | 24 |
+| knell_beam, right click | `Knell's Toll -- ready in 2.4s` | 48 |
+| lapis_staff, left click (granted by Lapis Crystal) | `Lapis Crystal -- ready in 30.0s` | 600 |
+| lapis_staff, right click | `Lapis Beam -- ready in 1.2s` | 24 |
+| living_lantern, right click | `Lantern's Breath -- ready in 2.0s` | 40 |
+| mini_golem_seeds, right click | `Raise the Golem -- ready in 20.0s` | 400 |
+
+**The nameless triggers with a cooldown, which send nothing (EXECUTED, the same test):** boltor, crossbow,
+gilded_crossbow, locust and revenant_repeater, each its right click, a crossbow's time between shots. **The seat READ
+seven; EXECUTED, it is five.** The Breacher and Dragon's Breath shoot a literal `damage` payload, not a basic attack,
+so their tooltips head an ability block with a gold name, the weapon's own by WeaponLoader's fallback (golden-lore.txt:
+`Breacher Right-Click`). By L3's definition ("the ability name its tooltip shows") both are named, and their time
+between shots shows a line on this branch; Ben was told a crossbow's time between shots stays silent. A STOP for the
+seat, OPEN. The jump attack (bone_club) has no cooldown and never refuses on one.

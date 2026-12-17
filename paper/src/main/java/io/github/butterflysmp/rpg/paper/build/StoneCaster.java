@@ -181,7 +181,7 @@ public final class StoneCaster {
                 run(player, eye, success);
             }
             case CastResult.OnCooldown onCooldown ->
-                    StoneNotice.onCooldown(player, cooldowns, adapters.notices(), displayName(abilityId.get()), onCooldown.ticksRemaining());
+                    StoneNotice.onCooldown(player, cooldowns, adapters.notices(), displayName(abilityId.get()), abilityId.get());
             case CastResult.InsufficientResource lacking ->
                     StoneNotice.notEnoughMana(player, cooldowns, adapters.notices(), displayName(abilityId.get()),
                             lacking.resourceId(), lacking.required(), lacking.available());

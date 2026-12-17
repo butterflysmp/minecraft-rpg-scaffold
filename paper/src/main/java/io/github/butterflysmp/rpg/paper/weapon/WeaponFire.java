@@ -152,6 +152,18 @@ public final class WeaponFire {
         }
     }
 
+    /**
+     * L3 OF THE COOLDOWN-LINES BRIEF (the seat, 2026-12-12): THE ONE SEAM. Every pressed trigger's result reaches here,
+     * from every input and caller, so a NAMED trigger refused on cooldown gets its cooldown line whichever path pressed
+     * it ({@link WeaponCooldownNotice#onCooldown}; a nameless one, and every other result, nothing). The result is
+     * returned unchanged, for the caller to react to as before.
+     */
+    private static Optional<CastResult> told(Player player, TriggerBinding binding, Optional<CastResult> result,
+                                             CooldownTracker cooldowns, AdapterContext adapters) {
+        result.ifPresent(r -> WeaponCooldownNotice.onCooldown(player, binding, r, cooldowns, adapters.notices()));
+        return result;
+    }
+
     private static Optional<CastResult> attempt(Player player, String input,
                                                WeaponRegistry weapons,
                                                WeaponService weaponService,
@@ -279,15 +291,18 @@ public final class WeaponFire {
             // C2 (2026-12-08): the summoner enchants on the SAME main hand, read at the cast and fixed on the summon.
             io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants = io.github.butterflysmp.rpg.paper.summon
                     .SummonEnchantItems.atCast(player.getInventory().getItemInMainHand(), adapters.keys(), adapters.enchants());
-            return Optional.of(summons.cast(player, weapon, summonCast, score, enchants,
-                    () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours)));
+            return told(player, binding.get(), Optional.of(summons.cast(player, weapon, summonCast, score, enchants,
+                    () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours))), cooldowns, adapters);
         }
         // THE LEFT CLICK'S ORDER (4c, D5): picked BEFORE it is charged; nothing picked is nothing at all (empty).
         if (binding.get().ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.DirectSummon direct) {
             if (summons == null) return Optional.empty();
-            return summons.direct(player, weapon, direct, () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours));
+            return told(player, binding.get(),
+                    summons.direct(player, weapon, direct, () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours)),
+                    cooldowns, adapters);
         }
-        Optional<CastResult> result = Optional.of(weaponService.fire(caster, binding.get(), aim, pressBehaviours));
+        Optional<CastResult> result = told(player, binding.get(),
+                Optional.of(weaponService.fire(caster, binding.get(), aim, pressBehaviours)), cooldowns, adapters);
         result.ifPresent(r -> {
             if (r instanceof CastResult.Success success) {
                 // Q7's FIRE COUNTER, the other half of the pair. Reached only on a real Success --

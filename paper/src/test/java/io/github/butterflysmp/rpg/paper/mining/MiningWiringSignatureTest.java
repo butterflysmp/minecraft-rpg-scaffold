@@ -168,7 +168,9 @@ class MiningWiringSignatureTest {
         // the stats line is drawn. Bounded by the case's own next two lines.
         List<String> bar = lines("hud/StatsBarSystem.java");
         int at = indexOf(bar, "case ActionBarHolds.Beat.Held<Component> held -> {");
-        assertEquals("player.sendActionBar(held.hold().message());", bar.get(at + 1).strip(), "the re-send");
+        // RESTATED 2026-12-12 (the cooldown-lines brief, L2): held.hold().message() -> held.message(), the text drawn at this beat
+        // (a fixed notice's own; a cooldown line's live text).
+        assertEquals("player.sendActionBar(held.message());", bar.get(at + 1).strip(), "the re-send");
         assertEquals("return true;", bar.get(at + 2).strip(), "and nothing else this beat");
         // Mutations: delete the re-send, or the return (the stats line would overwrite it) -> reddens.
     }

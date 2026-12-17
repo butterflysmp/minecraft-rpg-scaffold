@@ -1958,9 +1958,12 @@ public final class RpgListeners implements Listener {
                     if (firesABasicAttack(event.getPlayer())) return;
 
                     // The words are core's WeaponRefusalWords, and this sends exactly those: since 2026-12-11 (Ben,
-                    // Q1) a press on cooldown says nothing; "Not enough ..." is unchanged.
+                    // Q1) a press on cooldown says nothing HERE (a named trigger's cooldown line is WeaponFire's, L3,
+                    // 2026-12-12); "Not enough ..." is unchanged in its words and, since 2026-12-12 (the cooldown-lines
+                    // brief, L5; Ben: "Yes"), goes to the ACTION BAR, held 30 ticks, throttled 10, no longer to chat.
                     io.github.butterflysmp.rpg.core.ability.WeaponRefusalWords.of(result).ifPresent(words ->
-                            event.getPlayer().sendMessage(Component.text(words, NamedTextColor.GRAY)));
+                            io.github.butterflysmp.rpg.paper.weapon.WeaponCooldownNotice.notEnough(event.getPlayer(), words,
+                                    cooldowns, adapters.notices()));
                 });
 
         // THE DRAGON'S PLUME'S DRAW STARTS HERE, AND ONLY FOR A WEAPON THAT BINDS NO right_click.
@@ -2238,7 +2241,8 @@ public final class RpgListeners implements Listener {
         return WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
                 .flatMap(weapon -> weapon.trigger("right_click"))
-                .map(binding -> DamagePayload.isBasicAttack(binding.ability().onHit()))
+                // A basic attack is a NAMELESS trigger: the one rule the tooltip and the cooldown line ask (2026-12-12).
+                .map(binding -> !io.github.butterflysmp.rpg.core.weapon.TriggerNames.named(binding))
                 .orElse(false);
     }
 
