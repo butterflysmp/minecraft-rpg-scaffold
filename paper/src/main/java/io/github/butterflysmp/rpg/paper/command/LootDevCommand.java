@@ -59,10 +59,19 @@ public final class LootDevCommand {
         String land(org.bukkit.entity.Player caller, String kind, String key);
     }
 
+    /** X1: the dev-only force switch, handed in as {@code land} is handed its {@link Lander}; returns the reply. */
+    @FunctionalInterface
+    public interface Forcer {
+        String force(boolean on, boolean devServer);
+    }
+
     public static LiteralCommandNode<CommandSourceStack> build(Supplier<Map<String, LootContent>> loot, Logger log,
-                                                             boolean devServer, Lander lander) {
+                                                             boolean devServer, Lander lander, Forcer forcer) {
         return Commands.literal("loot")
                 .requires(source -> MiningDevCommand.permitted(source.getSender().hasPermission(Permissions.DEV), devServer))
+                .then(Commands.literal("force")
+                        .then(Commands.literal("on").executes(ctx -> force(ctx, forcer, true, devServer)))
+                        .then(Commands.literal("off").executes(ctx -> force(ctx, forcer, false, devServer))))
                 .then(Commands.literal("land")
                         .then(Commands.argument("kind", StringArgumentType.word())
                                 .executes(ctx -> land(ctx, lander, ""))
@@ -109,6 +118,11 @@ public final class LootDevCommand {
             return say(ctx, List.of("Only a player can land loot: it is minted for him."), NamedTextColor.RED);
         }
         return say(ctx, List.of(lander.land(caller, StringArgumentType.getString(ctx, "kind"), key)), NamedTextColor.GOLD);
+    }
+
+    /** X1: any sender the node admits may flip it (the console included); the reply is the forcer's. */
+    private static int force(CommandContext<CommandSourceStack> ctx, Forcer forcer, boolean on, boolean devServer) {
+        return say(ctx, List.of(forcer.force(on, devServer)), NamedTextColor.GOLD);
     }
 
     private static int odds(CommandContext<CommandSourceStack> ctx, Supplier<Map<String, LootContent>> loot) {
