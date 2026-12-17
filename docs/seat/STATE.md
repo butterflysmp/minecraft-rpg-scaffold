@@ -860,3 +860,26 @@ executed by `BootCountLinesTest`. Ben's word for the enchantments: "Same as swor
 
 **The boot of `GATE-solar-divergence` is still deferred on Ben's word; the approval of `e997623c` stands, no head it
 names has moved.** That gate reads the jar of its own head, so it does not read #569 to #571.
+
+### 2026-12-17, about 17:35 by this machine's clock. BEN: TOOLS, SHEARS AND THE SHIELD CONVERT TOO. PR "D" IS WITH THE BUILDER
+
+**Asked what should happen next after #569 to #571, Ben answered with a question, word for word: "We did armor and
+swords, what about tools and spears?"**
+
+- **The seat's answer, from the executed boot line on #571 (`BootCountLinesTest`, 48 materials):** swords and spears of
+  all seven tiers, the bow, the crossbow and all armour convert; of the tools only the four netherite ones do, through
+  their smithing rows. 24 tools (pickaxe, axe, shovel, hoe in wood, stone, copper, iron, gold, diamond), shears and the
+  shield each have a definition of ours with a `craft_result` that mints on craft only.
+- **Told to him before he answered:** a converting tool loses Efficiency, Fortune, Silk Touch, Mending and any rename
+  and gets our own enchant roll, wear kept; tools players already carry convert at their next join.
+- **Asked "Do you want me to build the conversion for the 24 tools, shears and the shield, with the same rule as
+  swords?", Ben answered: "Yes".**
+
+**PR "D", `u3/d-tools-and-shield-convert`, on #571 `820c1eb1`: WITH THE BUILDER.** The seat's rulings in its brief:
+tools and shields claim by `craft_result` as weapons and armour do; **accessories do not claim, by name** (an accessory
+sits on an ordinary material such as a book, and a claim would convert every vanilla one); STOP if any item of ours on
+a newly claimed material would read as untagged (the crit fixture sits on `golden_axe`), or if two shipped definitions
+claim one material, or if conversion would break a mechanic that reads an untagged vanilla tool.
+
+**What Ben's question did not ask for and so is not built:** nothing else. Whether update 3 is then complete is still
+his to say (stop 4).
