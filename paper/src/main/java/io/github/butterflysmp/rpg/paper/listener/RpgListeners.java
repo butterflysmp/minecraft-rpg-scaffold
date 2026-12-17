@@ -3569,6 +3569,22 @@ public final class RpgListeners implements Listener {
             return;
         }
 
+        // T1 (2026-12-14): a spear never raises the arm swing a sword's Strength stamp rides (SP3), so its LANDED hit, jab or
+        // charge, stamps through the same StrengthStamps.onSwing. Asked only of a main hand that stabs: a sword's stamp is
+        // untouched.
+        boolean stabs = io.github.butterflysmp.rpg.paper.weapon.SpearHits.stabs(attacker.getInventory().getItemInMainHand());
+        io.github.butterflysmp.rpg.paper.weapon.StrengthStamps stamps = strength;
+        // A SPEAR'S CHARGE (the seat's K1 to K5, 2026-12-14; BEN: "3. On scaled by speed"), told from a jab by vanilla's own
+        // test (SpearHits.kind, K4). ITS NUMBER IS STOPPED (K3): the closing speed has no source the rules allow. Recovering
+        // it from the event's damage would break the seat's standing rule that this rider never reads vanilla's amount (a
+        // dragon part scales it first: FightDragonSourceTest), and vanilla's own read (getKnownSpeed) is not in the API.
+        // Until the seat rules, a charge's landing deals NOTHING of ours (fail closed: the token above, vanilla's push and
+        // knock-off stand) and still stamps Strength. Core's SpearCharge holds the decision, built and executed, unwired.
+        if (io.github.butterflysmp.rpg.paper.weapon.SpearHits.kind(attacker) == io.github.butterflysmp.rpg.core.combat.SpearCharge.Kind.CHARGE) {
+            if (stabs && stamps != null) stamps.onSwing(attacker);
+            return;
+        }
+
         // STASH WHAT IT DEALT, for the sweep rider. The number is observed through EffectApplier's
         // damage seam, not recomputed, so sweep cannot drift from the hit it is a fraction of; and it
         // is absent whenever nothing was dealt, which is what makes sweep fail closed.
@@ -3577,8 +3593,10 @@ public final class RpgListeners implements Listener {
         // has already replaced: it reaches nothing of ours (JA4). A critical hit may cast the jump attack instead.
         WeaponFire.landVanillaMelee(attacker, victim, swing.get().charge(), event.isCritical(), strength,
                 weapons, adapters, cooldowns)
-                .ifPresent(hit -> meleeHits.recordPrimaryHit(
-                        attacker.getUniqueId(), hit.amount(), hit.element()));
+                .ifPresent(hit -> {
+                    meleeHits.recordPrimaryHit(attacker.getUniqueId(), hit.amount(), hit.element());
+                    if (stabs && stamps != null) stamps.onSwing(attacker);
+                });
     }
 
     /**

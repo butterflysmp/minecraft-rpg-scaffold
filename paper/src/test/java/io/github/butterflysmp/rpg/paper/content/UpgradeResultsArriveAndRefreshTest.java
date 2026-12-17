@@ -77,7 +77,7 @@ class UpgradeResultsArriveAndRefreshTest {
     @Test
     void p_everyUpgradesResult_claimsArrivalForItsMaterial_andATaggedItemIsLeft() {
         Shipped s = shipped();
-        assertEquals(9, s.upgrades().size(), "the control: the sword, four tools, four armor pieces");
+        assertEquals(10, s.upgrades().size(), "the control: the sword, the spear (2026-12-14, RESTATED: 9 -> 10), four tools, four armor pieces");
         int kinds = 0;
         for (SmithingUpgrades.Upgrade u : s.upgrades().all()) {
             GearDefinition result = s.find(u.result()).orElseThrow(() -> new AssertionError(u.result()));
@@ -87,7 +87,7 @@ class UpgradeResultsArriveAndRefreshTest {
             assertEquals(ArrivalClaims.Kind.LEAVE_TAGGED, s.arrivals().decide(true, material).kind(), u.result());
             kinds++;
         }
-        assertEquals(9, kinds);
+        assertEquals(10, kinds);   // 2026-12-14: + the spear (RESTATED: 9 -> 10)
         // Mutation: the upgrade loop over WEAPONS only (the old rule) -> the eight tool and armor rows red.
     }
 

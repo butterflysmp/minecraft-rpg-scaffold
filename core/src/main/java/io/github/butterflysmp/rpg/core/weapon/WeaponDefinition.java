@@ -133,7 +133,8 @@ public record WeaponDefinition(
         }
         // The SWEEP fraction: what a bystander caught by vanilla's sweeping swing takes, as a share
         // of the number the primary target took. Absent (0) means this weapon does not sweep, which
-        // is how a non-blade simply has none -- there is no hard-coded exclusion list anywhere.
+        // is how a non-blade simply has none. (Since 2026-12-14 a declared sweep must also be on a material vanilla
+        // sweeps with: SweepShare.VANILLA_SWEEPERS, read from the server's swords tag, below.)
         // Negative is a content bug.
         if (sweep < 0) throw new IllegalArgumentException("weapon '" + id + "' sweep must be >= 0, got: " + sweep);
         // A declared sweep with nothing to sweep FROM can never fire, so it is named rather than
@@ -144,6 +145,13 @@ public record WeaponDefinition(
         if (SweepShare.sweeps(sweep) && !hasVanillaMeleeTrigger(triggers)) {
             throw new IllegalArgumentException("weapon '" + id
                     + "' declares sweep but has no vanilla-driven melee trigger, so it can never sweep");
+        }
+        // A4 (the seat's brief of 2026-12-14): a declared sweep on a material vanilla never sweeps with is the same silent
+        // no-op, by the material rather than the trigger (SP6: a spear's `sweep:` loaded and never fired). READ, 26.3:
+        // vanilla sweeps only with #minecraft:swords (SweepShare.VANILLA_SWEEPERS says where).
+        if (SweepShare.sweeps(sweep) && !SweepShare.vanillaSweepsWith(material)) {
+            throw new IllegalArgumentException("weapon '" + id + "' declares sweep but vanilla cannot sweep with '"
+                    + material + "' (only a sword sweeps), so it can never sweep");
         }
         // THE QUIVER. quiver_size 0 means this weapon has no magazine, which is how every weapon
         // shipped before the quiver existed simply has none -- there is no opt-in flag and no

@@ -64,6 +64,22 @@ public final class SweepShare {
     }
 
     /**
+     * THE MATERIALS VANILLA SWEEPS WITH (the seat's brief of 2026-12-14, A4). READ, 26.3 build 273:
+     * {@code Player.isSweepAttack} returns {@code getItemInHand(MAIN_HAND).is(ItemTags.SWORDS)} (offsets 50 to 63), and
+     * the server's {@code data/minecraft/tags/item/swords.json} holds exactly these seven. A spear is not among them: its
+     * jab never reaches {@code Player.attack} at all (SP3), so a {@code sweep:} on one would load and never fire.
+     */
+    public static final java.util.Set<String> VANILLA_SWEEPERS = java.util.Set.of(
+            "wooden_sword", "stone_sword", "copper_sword", "golden_sword", "iron_sword", "diamond_sword",
+            "netherite_sword");
+
+    /** Can vanilla sweep with this material? {@code material} is a weapon file's {@code material:}, namespaced or not. */
+    public static boolean vanillaSweepsWith(String material) {
+        return material != null
+                && VANILLA_SWEEPERS.contains(io.github.butterflysmp.rpg.core.weapon.CraftResultToken.token(material));
+    }
+
+    /**
      * The damage one swept mob takes, given what the primary took and the weapon's declared fraction.
      *
      * <p>A plain multiply, and it should stay one. Every modifier that ought to reach a swept mob has

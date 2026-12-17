@@ -159,6 +159,35 @@ class WeaponDefinitionTest {
         // exists to prevent -> reddens.
     }
 
+    /**
+     * A4 (the seat's brief of 2026-12-14): a sweep on a material vanilla cannot sweep with is refused BY NAME. SP6 read
+     * that a spear's `sweep:` loaded silently and never fired. Every sword material still sweeps, bare or namespaced.
+     */
+    @Test
+    void aSweepOnASpearIsRefusedByName() {
+        for (String spear : List.of("wooden_spear", "stone_spear", "copper_spear", "golden_spear", "iron_spear",
+                "diamond_spear", "netherite_spear", "minecraft:iron_spear")) {
+            var thrown = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("spear_w", "W", "kinetic",
+                    Rarity.COMMON, WeaponClass.MELEE, spear, 15.0, 1.053, 0.5,
+                    List.of(new TriggerBinding("left_click", trigger(MELEE, new EffectSpec.WeaponDamage("kinetic")))),
+                    List.of()), spear);
+            assertTrue(thrown.getMessage().contains("'spear_w'"), thrown.getMessage());
+            assertTrue(thrown.getMessage().contains("vanilla cannot sweep with '" + spear + "'"), thrown.getMessage());
+        }
+        for (String sword : List.of("wooden_sword", "stone_sword", "copper_sword", "golden_sword", "iron_sword",
+                "diamond_sword", "netherite_sword", "MINECRAFT:IRON_SWORD")) {
+            assertDoesNotThrow(() -> new WeaponDefinition("sword_w", "W", "kinetic", Rarity.COMMON, WeaponClass.MELEE,
+                    sword, 23.0, 1.6, 0.5,
+                    List.of(new TriggerBinding("left_click", trigger(MELEE, new EffectSpec.WeaponDamage("kinetic")))),
+                    List.of()), sword);
+        }
+        assertDoesNotThrow(() -> new WeaponDefinition("spear_w", "W", "kinetic", Rarity.COMMON, WeaponClass.MELEE,
+                "iron_spear", 15.0, 1.053, SweepShare.NONE,
+                List.of(new TriggerBinding("left_click", trigger(MELEE, new EffectSpec.WeaponDamage("kinetic")))),
+                List.of()), "a spear with no sweep loads");
+        // Mutation: drop the material guard -> a spear's sweep loads and never fires, the SP6 silent no-op -> reddens.
+    }
+
     @Test
     void aDeclaredSweepIsCarriedThroughUntouched() {
         assertEquals(0.5, weapon(8.0, 1.6, 0.5, MELEE, new EffectSpec.WeaponDamage("kinetic")).sweep(), 1e-9);

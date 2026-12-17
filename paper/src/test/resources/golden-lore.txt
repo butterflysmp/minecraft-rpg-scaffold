@@ -106,6 +106,13 @@
    "Crit Chance: " color=#AAAAAA O=. B=. S=. U=. I=F ["+10%" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- copper_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["11" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.2" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- copper_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -141,6 +148,13 @@
    "Cooldown: 1.6s | Mana Cost: 15" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- diamond_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["18" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- diamond_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -207,11 +221,25 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- golden_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["13" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.1" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- golden_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["20" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- iron_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["15" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.1" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- iron_sword
@@ -278,6 +306,13 @@
    "Plant iron, reap a guardian." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- netherite_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["20" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- netherite_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -324,6 +359,13 @@
    "What it cuts, it keeps." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Rare Melee Weapon" color=#5555FF O=. B=. S=. U=. I=F
+-- stone_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- stone_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -338,6 +380,13 @@
    "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.8s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- wooden_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["7" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- wooden_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1050,6 +1099,13 @@ armor.slotNoun(FEET) = Boots
    "Crit Chance: " color=#AAAAAA O=. B=. S=. U=. I=F ["+10%" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- copper_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["12.65" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.2" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- copper_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1123,6 +1179,13 @@ armor.slotNoun(FEET) = Boots
    "Cooldown: 1.6s | Mana Cost: 15" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- diamond_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["20.7" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- diamond_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1209,11 +1272,25 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- golden_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["14.95" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.1" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- golden_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["23" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- iron_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["17.25" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.1" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- iron_sword + sharpness 3
@@ -1289,6 +1366,13 @@ armor.slotNoun(FEET) = Boots
    "and asks nothing of the season." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Rare Ranged Weapon" color=#5555FF O=. B=. S=. U=. I=F
+-- netherite_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["23" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- netherite_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1335,6 +1419,13 @@ armor.slotNoun(FEET) = Boots
    "What it cuts, it keeps." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Rare Melee Weapon" color=#5555FF O=. B=. S=. U=. I=F
+-- stone_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["10.35" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- stone_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1349,6 +1440,13 @@ armor.slotNoun(FEET) = Boots
    "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.8s" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Ranged Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- wooden_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["8.05" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- wooden_sword + sharpness 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1357,4 +1455,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 172 renderings ===
+=== 186 renderings ===

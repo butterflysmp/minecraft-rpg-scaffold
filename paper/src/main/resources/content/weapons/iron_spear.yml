@@ -1,0 +1,35 @@
+# THE SPEARS (the seat's brief of 2026-12-14, A1). BEN 2026-12-14: "I'd like to mint spears and bring them up to speed."
+#
+# attack_damage: BEN 2026-12-14, "1. That's fine", to the seat's offer of 15 for the iron spear.
+# attack_speed: vanilla's for this tier, as docs/accounts/playtest-reads.md SP1 printed it (the seat's ruling, told to
+# Ben). Rarity follows the sword of its tier (told to Ben). The name is vanilla's. No flavor: Ben has given none, and
+# flair lines are his alone. NO sweep: vanilla never sweeps with a spear, and one here is refused at load (A4).
+#
+# The left click is the JAB, vanilla-driven as a sword's swing is: our weapon damage, in full, on EVERY body on the jab's
+# line (BEN 2026-12-14: "2. yes"), under the attack bar's scale. Holding right click is vanilla's CHARGE, which this file
+# does not bind (binding right_click would cancel it, SP6). BEN 2026-12-14: "3. On scaled by speed". ITS NUMBER IS STOPPED
+# for the seat (K3: no allowed source for the closing speed), so until it is ruled a charge's landing deals nothing of
+# ours; vanilla's push and knock-off stand. The cast's reach
+# and arc below are the swords' and are NOT read by a vanilla-driven swing (CastExecutor.landBasicMelee): a spear's
+# reach is vanilla's own, 2 to 4.5 blocks (SP1).
+#
+# craft_result: crafting a vanilla iron_spear mints this weapon. Exactly one gear claims it.
+
+id: iron_spear
+display_name: "Iron Spear"
+element: kinetic
+rarity: common
+class: melee
+material: iron_spear
+attack_damage: 15
+attack_speed: 1.053
+craft_result: iron_spear
+triggers:
+  left_click:
+    cast:
+      type: melee
+      reach: 3.0
+      arc_degrees: 120
+    on_hit:
+      - type: weapon_damage
+        element: kinetic

@@ -75,7 +75,9 @@ class SmithingToolsLoaderTest {
         ArmorRegistry armor = new ArmorLoader(quiet).loadAll(content("armor"));
         SmithingUpgrades u = new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(),
                 armorSlots(armor), name -> true).load(content("smithing.yml"));
-        List<String> results = List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots");
+        // 2026-12-14: + the spear, second, as smithing.yml lists it (RESTATED: 9 -> 10 rows).
+        List<String> results = List.of("sword", "spear", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings",
+                "boots");
         List<SmithingUpgrades.Upgrade> expected = new ArrayList<>();
         StringBuilder named = new StringBuilder();
         for (String r : results) {
@@ -84,7 +86,7 @@ class SmithingToolsLoaderTest {
             named.append("diamond_").append(r).append(" + ").append(T).append(" + ").append(I).append(" -> netherite_").append(r);
         }
         assertEquals(expected, u.all());
-        assertEquals(List.of("INFO Loaded smithing: 9 upgrades [" + named + "]"), lines, "no Refusing line");
+        assertEquals(List.of("INFO Loaded smithing: 10 upgrades [" + named + "]"), lines, "no Refusing line");
     }
 
     private SmithingUpgrades load(String yaml) throws IOException {

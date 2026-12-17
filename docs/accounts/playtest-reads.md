@@ -3881,3 +3881,194 @@ listener is MONITOR by design.
   stands only as the record of 2026-12-12's reading.
 - A spear has no "interaction range" of its own: it carries an `attack_range` component, and the player's
   `entity_interaction_range` attribute is unchanged (SP1).
+
+## A, K, T1, D1. THE SEVEN SPEARS AS WEAPONS OF OURS (melee/b-spears, the seat's brief of 2026-12-14) — APPENDED
+
+What PR A built, and what it read on the way. Figures are EXECUTED where marked; the vanilla figures are READ from the
+pinned server jar (`run/versions/26.3/paper-26.3.jar`, 26.3-273) and from vanilla's data reports, regenerated from
+`run/cache/mojang_26.3.jar` with `--reports` (1658 items, 84 with a `max_damage`: the same control
+`ShippedDurability` records).
+
+### IN PLAIN WORDS (for Ben)
+
+- **The seven spears are weapons of ours.** Each mints as a sword of its tier does: Ben's damage (wooden 7, stone 9,
+  copper 11, golden 13, iron 15, diamond 18, netherite 20), vanilla's attack speed for that tier, kinetic, melee, the
+  sword's rarity. None carries a flair line. The netherite spear is smithed from the diamond spear.
+- **The jab** (left click) deals the spear's full damage to every mob on its line, scaled by the attack bar as a
+  sword's swing is.
+- **The charge (holding right click) is NOT priced yet. It deals none of our damage.** Ben said "on, scaled by speed".
+  The speed has no source that the standing rules allow (K3 below), so the seat must rule before the charge deals our
+  damage. Until then a charge still pushes mobs and knocks riders off, as vanilla's does.
+- **A spear's hit stops Strength regenerating**, as a sword's swing does (T1).
+- **A mob riding something, hit by your charge, is knocked off it.** Our Skreel rides its spider, so your charge can
+  unseat it. A zombie, piglin or zombified piglin charging you while you ride the Bone Whistle wolf can knock you off
+  the wolf. Our ride log names that dismount `other`, or `sneak` if you were holding Shift (D1).
+
+### K3. THE CLOSING SPEED: STOPPED — READ
+
+The brief allows two sources for the speed vanilla priced a charge's landing at. Each collides with something read:
+
+1. **Recover it from vanilla's amount.** Vanilla adds `floor(relative speed x damage_multiplier)` to the base attack
+   (`KineticWeapon.damageEntities` offsets 354 to 370), so the amount gives the speed back, to one bucket. But
+   `FightDragonSourceTest.theMeleeRiderTokensVanillasAmountAndNeverReadsIt` is a standing rule of the seat's: the melee
+   rider NEVER reads the event's amount. A dragon part has already scaled it (`amount / 4 + min(amount, 1)`) before our
+   event fires, so the recovered speed would be wrong on every part but the head. Built this way, that test went red.
+2. **Read it where vanilla reads it.** Vanilla reads `getMotion(attacker)`: for a non-player passenger its root
+   vehicle's, otherwise `getKnownSpeed().scale(20.0)` (`KineticWeapon.getMotion`). The Paper API has no
+   `getKnownSpeed`. It has `getVelocity()`, which is the entity's delta movement, and for a player that is not the
+   figure vanilla uses. Reading it would be a second measurement of ours, which K3 forbids.
+
+**So nothing prices a charge.** `onPlayerMeleeAttack` tells a charge from a jab (K4). A charge stamps Strength and
+returns, so it deals our damage to no one. The token, vanilla's push and the knock-off still stand. The decision itself
+is built and executed in core (`SpearCharge`: the factor, the cap, the amount, the recovery and the trace line, under
+`SpearChargeTest`), and none of it is wired. The two numbers (reference 6.0 blocks a second, cap 3.0) are NOT authored
+in `world_damage.yml`: a rule that loads and that nothing reads would log a false "Loaded" line.
+
+**If the seat rules route 1** (the amount, except where the victim is a dragon part), here is how coarse the recovered
+speed is. It is one bucket, `1 / damage_multiplier` blocks a second. EXECUTED:
+
+| tier | damage_multiplier | bucket (blocks a second) | bucket, in jabs (bucket / 6.0) |
+|---|---|---|---|
+| wooden, golden | 0.7 | 1.4286 | 0.238 |
+| stone, copper | 0.82 | 1.2195 | 0.203 |
+| iron | 0.95 | 1.0526 | 0.175 |
+| diamond | 1.075 | 0.9302 | 0.155 |
+| netherite | 1.2 | 0.8333 | 0.139 |
+
+`SpearCharge.closingSpeed` returns the bucket's LOWER edge, raised to the 4.6 threshold. That is CC'S CALL; the
+alternative is the bucket's midpoint. Under it, the iron spear at gear score 100 (a full-bar jab of 15) would deal,
+EXECUTED:
+
+| true speed (blocks a second) | vanilla's amount | speed recovered | factor | damage |
+|---|---|---|---|---|
+| 4.6 | 5 | 4.600 | 0.767 | 11.5 |
+| 6 | 6 | 5.263 | 0.877 | 13.16 |
+| 9 | 9 | 8.421 | 1.404 | 21.05 |
+| 12 | 12 | 11.579 | 1.930 | 28.95 |
+| 18 | 18 | 17.895 | 2.982 | 44.74 |
+| 19 and over | 19 and over | 18.947 and over | 3.0 | 45 |
+
+(A speed below 4.6 never lands at all: vanilla's damage condition refuses it.) At the exact speeds, `SpearChargeTest`
+pins 3 → 7.5, 4.6 → 11.5, 6 → 15, 9 → 22.5, 12 → 30, 18 → 45 and 40 → 45, and the cap at its edge.
+
+**A hazard for route 1, to report.** The STAB packet's server path (`ServerGamePacketListenerImpl.handlePlayerAction`)
+does not check `isUsingItem`. A vanilla client never jabs mid-charge, because while an item is in use
+`Minecraft.handleKeybinds` (offsets 467 to 510) consumes the attack click. A MODIFIED client could jab mid-charge. That
+jab passes vanilla's own charge test and would be priced from the jab's amount: for iron, 15 → step 14 → about 14.7
+blocks a second → factor 2.46. The cap bounds it.
+
+### K4. A CHARGE TOLD FROM A JAB — READ
+
+Vanilla's own test, at offsets 79 to 94 of `Player.stabAttack`: is the attacker using an item, in this hit's hand? If
+so, the bar does not scale the hit. The damage event is raised inside `stabAttack`, synchronously, so the same state is
+read through the API. `hasActiveItem()` is `isUsingItem()`, and `getActiveItemHand()` is `getUsedItemHand()`
+(`CraftLivingEntity`). `SpearHits.kind` asks it only of a main hand carrying `kinetic_weapon`. Timing plays no part.
+
+### A3, A5, A6
+
+- **A3, the jab: EXECUTED.** `SpearJabTest` lands one jab on two and on three bodies; each takes the full 15 at a full
+  bar and 6.0 at a half bar. Every body reads the same bar, because `PiercingWeapon.attack` resets it after its loop
+  (offset 152). READ.
+- **A5, EXECUTED** (`SpearTiersContentTest`, against the real registry, built with the element and weapon lookups).
+  All seven spears offer exactly what their tier sword offers:
+
+  | slot | offered |
+  |---|---|
+  | 0, weapon | nothing |
+  | 1, unique | `kinetic_tremors` |
+  | 2, normal | `sharpness`, `unbreaking` |
+  | 3, normal | `sharpness`, `unbreaking` |
+
+- **A6:** an unminted spear carries no `weapon_id`, so the punch rule (#536) deals its 5. Unchanged by this PR; READ
+  from the punch branch, not executed.
+
+### NO CRIT: A STOP — READ
+
+A3 and K2 both say "No crit". But the path SP6 named (`landVanillaMelee` → `BukkitCombatant.snapshot`) rolls OUR crit
+on every melee hit, a sword's included: a player's base 15% chance at 2.0x. Vanilla's own crit (`Player.attack`) never
+fires on a stab, and the token has already replaced its x1.5. So **a spear's jab crits through ours exactly as a
+sword's swing does.** Turning that off for spears alone changes the melee path a sword shares, and it is a design
+call. Nothing is built for it. The seat rules: either a spear's jab keeps our crit (as a sword's swing does), or the
+crit is suppressed when the main hand stabs.
+
+### K6. A JAB, THEN A CHARGE LANDING AT ONCE — EXECUTED
+
+`MeleeHits`' window is one claim per attacker per body per 10 ticks. A charge landing within 10 ticks of a jab on the
+SAME body is refused (it deals nothing of ours; the token stands). A body the jab did not touch is not refused.
+Vanilla's own contact memory does not block it either, because a jab never calls `rememberStabbedEntity` (READ).
+`SpearJabTest.aChargeLandingRightAfterAJabIsRefusedByTheWindowUntilItReopens` pins ticks 1 to 9 refused and tick 10
+reopened. With the charge priced at nothing (K3), this matters only once it is priced.
+
+### K7. WEAR — OPEN FOR BEN, nothing changed
+
+- **A jab through three bodies costs 3 of our wear:** one per landed hit, through
+  `landVanillaMelee` → `applyWearOnUse`. INFERRED from the code path, not executed.
+- **Ten seconds of charging costs 0 of our wear today**, because a charge lands nothing of ours (K3). Once priced, it
+  would cost one per landing. A landing on one body is refused for 10 ticks (K6), and iron's damage window runs from
+  tick 12 to tick 225 of the use. So 10 seconds against one body would cost at most about 19. INFERRED.
+- **Vanilla's own wear:** SP6's reading stands. Both attacks reach `Player.itemAttackInteraction` (`hurtEnemy`,
+  `postHurtEnemy`), as the sword does, and the sword measured single wear (STA3). Vanilla's wear on a spear is
+  INFERRED from that, not measured.
+
+### T1. STRENGTH — BUILT
+
+A spear raises no `PlayerArmSwingEvent` (SP3), so the sword's stamp never fires for it. `onPlayerMeleeAttack` now
+calls the same `StrengthStamps.onSwing` when the main hand `stabs` (`piercing_weapon`), in two places: after a landed
+jab, and for a charge's landing (which is otherwise refused, K3). A sword's main hand never stabs, so a sword's stamp
+is untouched. `SpearWiringSignatureTest` holds the order. That the stamp lands in game is UNREAD until a boot.
+
+### D1. A CHARGE AND A RIDER — READ, nothing built
+
+**The rule** (`Player.stabAttack` offsets 254 to 280; `KineticWeapon.damageEntities`; `KineticWeapon$Condition.test`):
+- A charge's landing knocks the TARGET off whatever it rides, if the target is a passenger and the spear's dismount
+  condition holds.
+- The one exemption is the entity tag `cannot_be_dismounted_by_item_usage`, which holds only `minecraft:interaction`.
+- The condition holds when three things are true:
+  1. the use is at most `max_duration_ticks` past the delay;
+  2. the attacker's speed along its look is at least `min_speed x f`;
+  3. the relative speed is at least `min_relative_speed x f`.
+- `f` is 1.0 for a player and 0.2 for any other attacker. A non-player passenger's speed is read off its root vehicle.
+
+**The seven dismount conditions,** read from the reports:
+
+| spear | dismount: max ticks | dismount: min speed (player) | as a mob (x 0.2) |
+|---|---|---|---|
+| wooden | 100 | 14.0 | 2.8 |
+| stone | 90 | 13.0 | 2.6 |
+| copper | 80 | 12.0 | 2.4 |
+| golden | 70 | 13.0 | 2.6 |
+| iron | 50 | 11.0 | 2.2 |
+| diamond | 60 | 10.0 | 2.0 |
+| netherite | 50 | 9.0 | 1.8 |
+
+1. **A player's charge on a mounted mob of ours.** The Skreel rides its Withered Mount. A player charging the Skreel at
+   the tier's dismount speed or faster, inside that window, knocks it off. The Withered Mount, as its own file says,
+   carries on as a plain fast spider. Charging the MOUNT instead (not a passenger) knocks no one off. Whether a player
+   reaches 9 to 14 blocks a second, on foot or mounted, is UNREAD (SP7 left even 4.6 on a sprint UNVERIFIED).
+2. **A spear-carrying mob's charge on a player riding the Bone Whistle wolf.** Only zombies (with the subclasses that
+   keep their goals), zombified piglins and piglins use a spear's charge. A sweep of every entity class's constant pool
+   for the spear goals finds `Zombie`, `ZombifiedPiglin` and `PiglinAi`, and nothing else. **Our Skreel never
+   charges.** A charging mob's iron spear dismounts at 2.2 blocks a second, a golden one at 2.6, inside the window. A
+   player riding the wolf is a passenger, so he is knocked off the wolf. The mobs' actual charge speeds are UNREAD.
+3. **Can our code tell a spear's dismount from any other? No.** `EntityDismountEvent` carries no cause, only the
+   entity and what it left. `SummonRides.dismounted` sets the reason from our own eject, else
+   `SummonRide.vanilla(sneaking)`: `sneak` if he is holding Shift, `other` otherwise. **So a spear's knock-off of a
+   rider holding Shift is logged `RIDE dismount ... sneak`. That is a misattribution, reported, not fixed.** The damage
+   event fires before the knock-off (offset 199, then 280), so the victim is still riding when we see it. Correlating
+   the two would be inference from timing, which the brief rules out.
+
+### A4. A `sweep:` ON A SPEAR — BUILT
+
+`WeaponDefinition` now refuses a `sweep:` on a material vanilla cannot sweep with, by name. Vanilla sweeps only with
+`#minecraft:swords` (`Player.isSweepAttack` offsets 50 to 63; `swords.json` holds the seven swords). Held by
+`WeaponDefinitionTest.aSweepOnASpearIsRefusedByName`.
+
+### UNREAD UNTIL A BOOT
+
+- That a jab lands 15 on each body in game.
+- That a charge deals nothing of ours while it still pushes and unseats.
+- That the Strength stamp lands for a jab and for a charge.
+- Every tooltip as the client draws it.
+- The netherite spear's smithing in the table.
+- The dismount speeds players and mobs actually reach.
+- What the attack bar reads mid-charge (SP7's open item).
