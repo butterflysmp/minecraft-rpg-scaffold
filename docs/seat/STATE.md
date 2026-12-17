@@ -710,3 +710,58 @@ either); Jump Boost; a sprint; a launch from water or a float into it. OPEN: to 
 
 **NEXT:** the builder's report on Amendment 1; the seat reads the amended diff, the scenario's rows, PART A and the two
 tests from origin; CI on the new head; the seat's boot approval; stop 1, Ben's "ready".
+
+### 2026-12-17, about 09:10 by this machine's clock. THE GATE AFTER THREE AMENDMENTS, AND THE SEAT'S BOOT APPROVAL
+
+**PR #568, `gate/solar-divergence`, head `e997623ce62db92c5da70578357e878146bb854d`, tree `8526ed43`, three commits on
+`melee/h-solar-divergence` `ee5ef139`; `Tier: FULL (reason 6)`; CI green on that head (two checks, read by the seat).**
+NOT booted.
+
+**THE THREE AMENDMENTS (each one commit by the builder; the earlier heads were `f9a1c4d8` and `875d7b38`):**
+
+1. **Amendment 1** (the entry above). The builder STOPPED on it, correctly: with the stone in his hand in LF1 a right
+   click fires, the crash lands with fall damage on, and five such landings price 397.727 at his Defense 10, above 350.
+2. **Amendment 2, the seat's ruling on that STOP.** In LF1 the cast is DRIVEN and the stone is then TAKEN
+   (`clear_inventory`), so no fire can happen; LF1 binds 0 `ATTACK fire`. Its worst case is four unabsorbed falls,
+   318.182 at Defense 10 (the builder's executed model). **ONE PIECE OF CODE, ruled by the seat:** `SelfTestSnapshot`
+   captures and restores the world's `fall_damage` rule beside the four it already covered (four lines, READ by the
+   seat). The builder READ that a death inside a wait stalls the run and so does not reach the restore by itself.
+3. **Amendment 3, from the seat's own read of `875d7b38`.** (a) Fall damage goes back ON only after `return` and 20
+   ticks, in AT1 and in ASK1: before, it came back wherever he was, mid-fall included. (b) LF1's stand moved from F,
+   2.5 blocks from the west rim, to the middle of the pad, 13.5 from the nearest rim; the builder's executed model of a
+   standing launch with a key held drifts 5.676. (c) Two unit tests put the caster inside his own burst and at his own
+   blast's origin; dropping `CastExecutor.ringPass`'s id skip turns both red.
+
+**THE SEAT'S ERRORS HERE, SAID FIRST.** The brief put Ben's hands on a new movement ability at Y 200 and priced none of
+its falls: the stone left in his hand in LF1, LF1's stand beside the rim, and the rule switched back on with no regard
+to where he stood were all the brief's, found afterwards, the first by the builder. Three rounds went on it. A gate
+brief that asks for real hands on a movement ability prices every fall before the builder starts.
+
+**READ BY THE SEAT, FROM ORIGIN:** the scenario whole at `875d7b38` and its diff to `e997623c`; the gate file's rows,
+SAFETY, coordinate table, CARRIED STATE and PART A, and all three amendments' diffs to it; `SelfTestSnapshot`'s diff;
+`SelfTestDrivers.returnToStart`; `CastExecutor.ringPass`, `burstAt`, `blastAt` (the caster is skipped by his id);
+`SafeLanding`, `SafeLandings`, `Touchdown`; both tests' method lists and the fall-damage order test's body; the two new
+cast tests. By javap on the 26.3 server jar: `Entity.checkFallDamage` resets the fall distance on every ground contact,
+whatever the game rule says (the gate marks this INFERRED; the seat READ it).
+**NOT READ BY THE SEAT:** the bodies of the other 32 gate tests (CI ran them green); the builder's models of his
+movement (the drift, the launches a window holds), which are INFERRED and say so; the reads doc of #559 beyond what the
+gate quotes.
+
+**APPROVED FOR THE BOOT, by the seat, 2026-12-17: `GATE-solar-divergence` at `gate/solar-divergence` `e997623c`**, on
+these heads, each read from `git ls-remote` at the time of writing and each with CI green: master `17153337`, #565
+`965a4fd3`, #559 `80283b0e`, #560 `e8646912`, #561 `c2be0b3e`, #562 `19c2f298`, #563 `ee5ef139`. **A moved head voids
+it. It waits on Ben's own "ready".** The gate is frozen from here.
+
+**THE SEAT'S PER-GATE RULINGS, STATED:**
+- **Real hands in LF1 and AT1**: no driver presses the jump key.
+- **Planned damage to Ben: 1.200** (RD1's two scripted hits).
+- **LF1 runs with fall damage on; a failure there is not planned and is not bounded by 20.000**: one unabsorbed landing
+  is 79.545, four are 318.182, of his 350. Ben is told this in the ask for his "ready".
+- **AT1 runs with fall damage off.** Its landings are read from `CRASH end ... reason= feet=`.
+
+**NOT COVERED, AND TOLD TO BEN BEFORE HIS "READY":** lava or deep water under the pad if a crash carries him off it; a
+running start in LF1. **NOT COVERED, AND THE BOOTER'S TO MIND (C13):** a run stopped while he is in mid-fall in AT1; a
+death inside a wait stalls the run until `/rpg selftest stop`.
+
+**OWED AFTER THE BOOT, OPEN FOR BEN:** no test holds a mount during the launch or float, Jump Boost, a sprint, or a
+launch from water. The run-loop stall on a death is GATE-sunder's finding, still unfixed.
