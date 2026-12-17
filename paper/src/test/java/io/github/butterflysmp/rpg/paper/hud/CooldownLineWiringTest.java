@@ -58,7 +58,28 @@ class CooldownLineWiringTest {
             from = charge + 1;
         }
         String told = body(fire, "private static Optional<CastResult> told(");
-        assertTrue(told.contains("WeaponCooldownNotice.onCooldown(player, binding, r, cooldowns, adapters.notices())"), told);
+        // Update 3, PR "B" (2026-12-17): the seam now carries the press's held answer, so the needle names it.
+        assertTrue(told.contains("WeaponCooldownNotice.onCooldown(player, binding, r, cooldowns, adapters.notices(), held)"), told);
+    }
+
+    /**
+     * A HELD PRESS (update 3, PR "B", the seat's R3, 2026-12-17): every press is recorded ONCE, at the input counter that
+     * every bound press passes before any gate, and its answer reaches every one of the seam's three calls.
+     */
+    @Test
+    void heldPress_everyPressIsRecordedAtTheInputCounter_andItsAnswerReachesTheSeam() throws IOException {
+        String fire = code("weapon/WeaponFire.java");
+        String press = "boolean pressHeld = io.github.butterflysmp.rpg.core.hud.HeldPress.press(cooldowns, player.getUniqueId());";
+        assertEquals(1, count(fire, "HeldPress.press("), "recorded in one place");
+        String input = "cadence.record(player.getUniqueId(), input, FireCadence.Kind.INPUT, weapon.id());";
+        assertEquals(1, count(fire, input), "CONTROL: the one input counter");
+        int at = fire.indexOf(input) + input.length();
+        assertTrue(fire.startsWith(" " + press, at), "the very next statement after the input counter: "
+                + fire.substring(at, Math.min(fire.length(), at + 200)));
+        assertTrue(fire.indexOf(press) < fire.indexOf("WeaponDurability.isBroken("), "before the broken gate");
+        assertEquals(3, count(fire, "cooldowns, adapters, pressHeld)"), "each of the seam's three calls passes it");
+        assertTrue(body(fire, "private static Optional<CastResult> told(").contains(
+                "CooldownTracker cooldowns, AdapterContext adapters, boolean held)"));
     }
 
     /** L2: the live refresh draws the line while it holds, and the stats line THE MOMENT it ends. */

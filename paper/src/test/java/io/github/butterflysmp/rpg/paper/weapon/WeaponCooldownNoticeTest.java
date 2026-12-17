@@ -137,6 +137,72 @@ class WeaponCooldownNoticeTest {
         assertEquals(2, sent.size(), "past the throttle at 1010");
     }
 
+    // ---- A HELD PRESS (update 3, PR "B", the seat's R1, 2026-12-17; a SEAT PLACEHOLDER, OPEN FOR BEN). Each press is
+    // recorded as WeaponFire's input counter records it, by HeldPress.press, and its answer is handed to the notice. ----
+
+    /** One press of the 16-tick staff at the clock's tick: recorded, and refused on cooldown (the fire is staged apart). */
+    private void refusedPress() {
+        boolean held = io.github.butterflysmp.rpg.core.hud.HeldPress.press(cooldowns, BEN);
+        WeaponCooldownNotice.onCooldown(ben, NAMED, new CastResult.OnCooldown(cooldowns.ticksRemaining(BEN,
+                NAMED.ability().id())), cooldowns, door, held);
+    }
+
+    /** The fire: recorded as a press, and its 16-tick cooldown started. */
+    private void firedPress() {
+        io.github.butterflysmp.rpg.core.hud.HeldPress.press(cooldowns, BEN);
+        cooldowns.trigger(BEN, NAMED.ability().id(), 16);
+    }
+
+    @Test
+    void held_aRefusedPressFourTicksAfterAFiredOne_sendsNothing() {
+        firedPress();
+        tick = 1004;
+        refusedPress();
+        assertEquals(List.of(), sent);
+        assertInstanceOf(ActionBarHolds.Beat.Stats.class, door.holds().beat(BEN, tick), "nothing holds the bar");
+        assertEquals(List.of(), refreshed);
+    }
+
+    @Test
+    void fresh_aRefusedPressWithNoPressInTheLastSixTicks_showsTheLiveLineAsToday() {
+        firedPress();
+        tick = 1007;
+        refusedPress();
+        assertEquals(1, sent.size());
+        assertEquals("Arcane Bolt -- ready in 0.5s", plain(sent.get(0)), "9 remaining at 1007");
+        assertEquals(1007L + 9, held().until(), "held what remains, 9 (L2)");
+        assertEquals(List.of(BEN), refreshed, "its live refresh started");
+    }
+
+    @Test
+    void held_aStreamOfPressesAcrossAWholeSixteenTickCooldown_showsNoLineAtAll() {
+        for (long t = 1000; t <= 1032; t += 4) {
+            tick = t;
+            if (cooldowns.isReady(BEN, NAMED.ability().id())) firedPress();
+            else refusedPress();
+        }
+        assertEquals(1032L, tick, "CONTROL: three fires (1000, 1016, 1032) and six refused presses ran");
+        assertEquals(List.of(), sent, "no line, through two whole cooldowns");
+        assertEquals(List.of(), refreshed);
+        tick = 1032 + 7;   // he lets go and clicks again: fresh
+        refusedPress();
+        assertEquals(1, sent.size(), "a fresh click after the stream shows the line");
+    }
+
+    @Test
+    void held_aLineAlreadyOnTheBarRunsOutItsHold_andAHeldPressDoesNotRestartIt() {
+        cooldowns.trigger(BEN, NAMED.ability().id(), 300);
+        refusedPress();   // fresh: the line, held to 1010
+        assertEquals(1, sent.size());
+        tick = 1004;
+        refusedPress();   // held
+        tick = 1008;
+        refusedPress();   // held
+        assertEquals(1, sent.size(), "no second send");
+        assertEquals(1010L, held().until(), "the hold is the first line's, not restarted");
+        assertEquals("Arcane Bolt -- ready in 14.6s", plain(held().messageAt(tick)), "and it goes on counting");
+    }
+
     @Test
     void l5_theResourceRefusalIsTheFixedLine_heldThirty_underAThrottleOfItsOwn() {
         String words = "Not enough mana: 60 needed, 12 available";
