@@ -4382,3 +4382,122 @@ call, a second read in `SpearHits`, the guard removed, a read in the landing) an
 - Our crit landing on a spear.
 - The armadillo and the invulnerability window in game.
 - The shimmer on a spear carrying Lunge.
+
+## R1, R2, K1 TO K7. A PLAYER IS NOT KNOCKED OFF THE BONE WHISTLE WOLF (summon/a-no-knock-off, the seat's brief of 2026-12-15) — APPENDED
+
+Ben, asked *"should a player on the Bone Whistle wolf be immune to being knocked off by a spear?"*: *"No a player should
+not be able to be knocked off a bone whistle. This is subject to change however"*.
+
+Server facts are READ by `javap -c -p` on the pinned server jar `run/versions/26.3/paper-26.3.jar` (its manifest:
+`Implementation-Version 26.3-273-f9a9898`, `Build-Number 273`, the build `pom.xml`'s `paper.version` names) and from
+`paper-api-26.3.build.273-stable-sources.jar`. Offsets are bytecode offsets in the method named. Our code is READ at this
+branch. Each statement is marked READ, INFERRED or UNREAD.
+
+### IN PLAIN WORDS (for Ben)
+
+- **What still takes him off the wolf:** his own Shift; the wolf dying or being removed (a recast, his quit, his death,
+  his changing world, a clear); his own death or quit; a teleport of any kind (a command, an ender pearl, a fight's
+  entry, a Blink); his getting into a boat or onto a horse or a minecart; his lying down in a bed; and a
+  switch to spectator mode.
+- **What no longer can:** a spear's charge, while he is not holding Shift. A spear's charge while he IS holding Shift
+  still takes him off, because he was getting off anyway (K5).
+- **Also refused, listed first because they cannot be told apart from a spear at the moment it happens (K3):**
+  1. **The wolf carrying him through a nether or end portal.** The server first throws its riders off, with nothing to
+     say why, so that is refused like a spear. What happens next is UNREAD: by the read he is then carried through with
+     it and taken off at his own teleport, and the wolf goes when he changes world, as today.
+  2. **A chorus fruit** (or anything that teleports him at random when eaten). Its first step throws him off before
+     anything says why, so that step is refused. By the read the fruit's teleport then takes him off. UNREAD.
+  3. **The `/ride <him> dismount` command,** and **another plugin taking him off.** Both are refused. Our own code is
+     not refused: it marks itself first.
+- **Water** never took him off the wolf, and still does not: the wolf is not one of the animals that throw riders under
+  water (READ). He can still drown aboard, as before.
+- **Only the Bone Whistle wolf is changed.** A summon whose file does not say otherwise can be knocked off as before.
+
+### R1. THE ONE EVENT, AND WHAT A CANCEL DOES
+
+- **READ: `EntityDismountEvent` is raised in exactly one place,** `Entity.removePassenger(Entity, boolean)` offsets
+  165-217. The instrument: a byte search of every class in the jar for `stopRiding`, `removeVehicle`, `ejectPassengers`
+  and `unRide` found 22 classes, and each was disassembled. No other class names the event (a byte search for
+  `EntityDismountEvent` found `Entity` and the remapper `Commodore` only).
+- **READ: it is cancellable unless the boolean is true, and no caller on 26.3 passes true.** Every site calls
+  `stopRiding()` or `removeVehicle()`, which pass `false` (`Entity` `stopRiding()` 0-2, `removeVehicle()` 0-2); the
+  overrides only forward their argument (`LivingEntity.stopRiding(boolean)` 5-7, `Player` and `ServerPlayer`
+  `removeVehicle(boolean)`). **So every dismount on this version can be cancelled.** It is raised only while the
+  VEHICLE's `valid` field is true (192-203).
+- **READ: a cancel changes nothing.** The event comes before the passenger list is edited (218-284); a cancel returns
+  false (213-217); `removeVehicle` then puts the vehicle back (17-28); `LivingEntity.stopRiding` moves him only when his
+  vehicle changed (10-41), so he is not moved. **Three things still happen:** a dismount game event (a vibration) is
+  sent anyway (`removeVehicle` 31-59, READ); `Player.removeVehicle` sets his boarding cooldown to 0 (READ, no effect on a
+  ride he is in); and `ServerPlayer.removeVehicle` sends him the vehicle's passenger list and a removal of each of the
+  vehicle's potion effects (10-97, READ). INFERRED: the passenger list shows him still seated; the effect removals drop
+  any effect icons of the wolf's from his screen while he rides (the wolf normally has none).
+- **READ: `VehicleExitEvent` is not raised for the wolf.** It is raised only for a Bukkit `Vehicle` (50-58), and `Wolf`
+  extends `Tameable`, `Animals`, `Breedable` (paper-api, READ), none of them `Vehicle`.
+
+### R1. EVERY WAY A PLAYER LEAVES A MOUNT ON 26.3
+
+Every row raises `EntityDismountEvent`, cancellable (above). "Told apart" is what our code can read AT THAT EVENT.
+
+| # | cause | where the server does it (READ) | if the dismount were cancelled | told apart at the event? | under K1 |
+|---|---|---|---|---|---|
+| 1 | his Shift | `Player.rideTick` 10-25: `wantsToStopRiding` is `isShiftKeyDown` | he stays seated (INFERRED: it asks again every tick he holds it) | YES: `isSneaking()` | ALLOWED (a) |
+| 2 | a spear's charge | `Player.stabAttack` 256-280, `LivingEntity.stabAttack` 137-161: any passenger not tagged `cannot_be_dismounted_by_item_usage` | he stays seated; the hit's damage and push have already happened (D1: offset 199 before 280) | NO (D1, 3) | REFUSED; with Shift held it is row 1 (K5) |
+| 3 | the wolf dies | ours first: `onSummonBodyDeath` → `SummonRemovals.discard` → `SummonRides.eject`, marked. The server's: `Entity.setRemoved` 80-90 and 104-112, `Entity.baseTick` 53-71 | — | YES: our mark; then the vehicle is removed, so `isValid()` is false | ALLOWED (c), else (b) |
+| 4 | the wolf removed by us (replace, quit, owner death, world change, clear, stop, backstop, void, killed) | `SummonRemovals.discard` → `SummonRides.eject` (R2) | — | YES: our mark | ALLOWED (c) |
+| 5 | the wolf removed otherwise | `Entity.setRemoved` (skipped for `UNLOADED_TO_CHUNK`, 94-100); `ServerLevel` tick 34-64 and `tickPassenger` 0-16 | — | YES: the vehicle is removed or no longer lists him; and a vehicle whose `valid` is false raises no event at all | ALLOWED (b) |
+| 6 | under water | `LivingEntity.baseTick` 364-389, only if `vehicle.dismountsUnderwater()` (`#dismounts_underwater`) | — | n/a: the tag (26.3 data) is camel, chicken, donkey, happy_ghast, horse, llama, mule, pig, ravager, spider, strider, trader_llama, zombie_horse. No wolf | NEVER HAPPENS on the wolf |
+| 7 | any teleport of him: a command, an ender pearl, a plugin (our fight's entry and exit, a Blink), his world change | `ServerPlayer.teleport`: `PlayerTeleportEvent` 206-257, then `removeVehicle` 304-311 unless `asPassenger`; `Entity.teleport` 529-536 | **the teleport goes on** (315-356, nothing after 311 asks): he would be moved while still the wolf's passenger (INFERRED: pulled back to it, or, across worlds, split from it) | YES, by the server's own `PlayerTeleportEvent`, raised just before in the same call | ALLOWED: our eject at that event, reason `teleport` (K1 (c); (d) for a world change) |
+| 8 | he mounts another vehicle (a boat, a horse, a minecart, a command) | `Entity.startRiding`: `EntityMountEvent` 195-233, then `stopRiding` 235-242, then **his vehicle is overwritten and he is added to the new one** (246-262) | he would be listed on both | YES, by the preceding `EntityMountEvent` | ALLOWED: our eject, reason `mount` |
+| 9 | he lies down in a bed | `ServerPlayer.startSleepInBed`: `PlayerBedEnterEvent` 70, then `Player.startSleepInBed` (97) → `LivingEntity.startSleeping` 55-59 | INFERRED: asleep in the bed while listed on the wolf | YES, by the preceding `PlayerBedEnterEvent`, which is cancelled exactly when he will not sleep (API source, `isCancelled`) | ALLOWED: our eject, reason `bed` |
+| 10 | a switch to spectator | `ServerPlayer.setGameMode`: the mode changes (13), then `stopRiding` (59-70) | INFERRED: a spectator seated on the wolf | YES: `getGameMode()` is SPECTATOR at the event (INFERRED that the change at 13 sets it) | ALLOWED (K3) |
+| 11 | his death | ours first: `onSummonOwnerDeath` → `removeAllOf(OWNER_DEATH)` → `eject`, marked. The server's later removal at his respawn (`setRemoved`) | — | YES: our mark; and `isDead()` | ALLOWED (c), (d) |
+| 12 | his quit | ours first: `onQuit` → `removeAllOf(QUIT)` → `eject`, inside `PlayerQuitEvent` (`PlayerList.remove` 30-57). Then `CraftPlayer.disconnect` (66; INFERRED that it reaches `ServerPlayer.disconnect`, whose body is READ: it sets `disconnected` (2) then calls `stopRiding` (27)); `PlayerList.remove` 176-208 | — | YES: our mark; and `isConnected()` is false (`CraftPlayer.isConnected` is `!hasDisconnected`, which reads that field) | ALLOWED (c), (d) |
+| 13 | **the wolf carries him through a portal** | `Entity.canUsePortal` refuses only a PASSENGER, so the wolf may (READ); `Entity.teleportCrossDimension` 23 throws its passengers off before anything else | INFERRED: the passengers are then teleported with it (28-86), his own teleport raises `PlayerTeleportEvent` and row 7 takes him off; the old wolf is removed (163) | **NO**: nothing at the event says portal | **REFUSED (K3), listed first** |
+| 14 | **a chorus fruit** (any `teleport_randomly` consume effect) | `TeleportRandomlyConsumeEffect.apply` 112-119 `stopRiding`, then `randomTeleport` (142) | INFERRED: the random teleport then raises `PlayerTeleportEvent` and row 7 takes him off | **NO** at the first dismount | **REFUSED (K3), listed** |
+| 15 | **`/ride <him> dismount`** | `RideCommand.dismount` 20-21 | he stays seated | **NO** | **REFUSED (K3), listed** |
+| 16 | **another plugin's call** | `CraftEntity.leaveVehicle` 13, `eject` 13, `removePassenger` 22 | he stays seated | **NO** (ours mark themselves; R2) | **REFUSED (K3), listed** |
+| 17 | the server re-adding him to a world | `ServerLevel.addPlayer` 28-29 `unRide`, after a warning | — | NO | REFUSED; INFERRED unreachable in play |
+| 18 | end credits | `ServerPlayer.showEndCredits` `unRide` | — | — | UNREACHABLE while he rides: a passenger cannot use a portal (row 13) |
+| 19 | a lead | `Leashable.setLeashedTo` 114-118 | — | — | UNREACHABLE: `Player` is not `Leashable` (its class header) |
+| 20 | mob and vehicle sites: `AgeableMob`, `BeehiveBlockEntity`, `ConversionType`, `Display`, `DismountOrSkipMounting`, `ForceUnmount`, `PiglinAi`, `RunAroundLikeCrazyGoal`, `Shulker`, `AbstractBoat`, `Minecart` | each acts on its own mob or its own vehicle's passengers | — | — | NOT HIM ON THE WOLF |
+
+### R2. WHAT OUR OWN RIDE CODE ENDS, AND WHERE
+
+- **READ, before this branch: one path.** `SummonRides.eject` (R12), called from `SummonRemovals.discard` for every
+  removal cause (rows 3, 4, 11, 12). It marks him (`SummonStore.ejecting`), calls `body.removePassenger`, which raises the
+  dismount synchronously, and takes the mark after. `SummonRides.mount` adds a passenger and removes none. `MobPouncer`
+  removes a mob rider, never a player.
+- **READ: our other code that dismounts a player does it through the server's teleport,** unmarked until now: the fight's
+  teleports (`FightInstance`, `FightFixtures`, `player.teleport`), and the Blink tome (`BlinkTomes`,
+  `player.teleportAsync`; INFERRED that it reaches `ServerPlayer.teleport` as `teleport0` does). Row 7.
+- **Built on this branch: `SummonRides.leaving`,** which ejects him through the same `eject` at the three events of rows
+  7, 8 and 9, only on a ride that cannot be knocked off.
+
+### K1 TO K7 — BUILT
+
+- **K2: the setting is `ride.can_be_knocked_off`** (CC'S CALL, the name), a boolean, optional; not authored, it is true
+  and the ride behaves as before. `bone_whistle_wolf.yml` sets it `false`, marked BEN 2026-12-15 with his words. Any
+  other value is refused by name (`SummonLoaderRideTest.theKnockOffSetting_loadsBothWays_defaultsToToday_andRefusesANonBoolean`).
+- **K1, K6: the decision is `SummonRide.refusesDismount`** over `SummonRide.Leave` (the setting, sneaking, mount gone,
+  ours ending, rider leaving, spectating), executed by `SummonNoKnockOffTest`, every combination of the six.
+- **The wiring:** `RpgListeners.onRideDismountGuard` (HIGH), for a player only, asks `SummonRides.refuses`, which reads
+  the six values (`SummonRides.leave`) and asks core; the handler cancels, and writes the trace line through
+  `SummonRides.refused` only when the cancel stood. (`SummonRides` itself cancels nothing, so R11's pinned
+  `SummonRideWiringTest.theOneDismountListenerNeverCancels_andUndoesTheRide` stands unchanged.) `onRideTeleport`,
+  `onRideRemount` and `onRideBed` (MONITOR, only an event that stands) call `SummonRides.leaving`.
+  `NoKnockOffWiringTest` EXECUTES `refuses` and `leaving` over the shipped wolf's file, a real store and stand-ins for him
+  and the wolf, and pins the four handlers' priorities and bodies by their source.
+- **K4:** a refused dismount is cancelled at HIGH, so `onRideDismount` (MONITOR, `ignoreCancelled`) never runs: his ride,
+  its loop, its notice and its log stand. A traced ride logs one `RIDE dismount-refused rider= body= summon= tick=` line.
+  It names no cause, because R1 found none the event can name.
+- **K5:** unchanged. A knock-off while he holds Shift is allowed and logged `reason=sneak`.
+- **K7:** unchanged. The guard asks only about a PLAYER getting off a body of ours, so a player's charge still unseats a
+  mounted mob of ours (`NoKnockOffWiringTest.aMobGettingOff_isNotAsked`).
+
+### UNREAD UNTIL A BOOT
+
+- That a spear's charge on him, mounted, leaves him seated, and what his client shows in the moment.
+- That the trace line is written, with its tick.
+- That each of rows 7 to 12 takes him off with the reason this read gives (`teleport`, `mount`, `bed`, sneak, and the
+  removals' own), and that rows 13 and 14 end as INFERRED above.
+- That the server raises these events in the order R1 read them.

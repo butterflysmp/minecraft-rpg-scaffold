@@ -73,7 +73,7 @@ class RideWolfNumbersTest {
                         new SummonDefinition.Guard(8, 30, 72, 48, 40, 100,
                         java.util.Optional.of(new SummonDefinition.Bite(3.0, 120, 1.0, "bone_whistle_bite")),
                         java.util.Optional.of(new SummonDefinition.Leap(7.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap")),
-                        java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60)))),
+                        java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, false)))),   // BEN 2026-12-15: cannot be knocked off
                 wolf(), "Ben's 160, 23, B (1.6) and 2s (40); the guard's other numbers unchanged");
     }
 

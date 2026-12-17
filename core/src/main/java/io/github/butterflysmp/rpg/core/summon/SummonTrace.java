@@ -158,6 +158,16 @@ public final class SummonTrace {
                 rider, body, in.forward(), in.backward(), in.left(), in.right(), in.jump(), tick);
     }
 
+    /**
+     * A REFUSED DISMOUNT (summon/a-no-knock-off, K4), written only under the trace switch: the rider, the body, the summon's
+     * id and the tick. No cause: R1 found none the event can name (a spear's knock-off, a plugin's eject and a command's
+     * look the same), so the line says only that a dismount nobody of K1's list asked for was refused.
+     */
+    public static String rideRefused(UUID rider, UUID body, String summonId, long tick) {
+        return String.format(Locale.ROOT, "RIDE dismount-refused rider=%s body=%s summon=%s tick=%d", rider, body, summonId,
+                tick);
+    }
+
     /** A DISMOUNT (R15): the rider, the body, why ({@link SummonRide.Dismount#token}), and the tick. */
     public static String rideDismount(UUID rider, UUID body, SummonRide.Dismount reason, long tick) {
         return String.format(Locale.ROOT, "RIDE dismount rider=%s body=%s reason=%s tick=%d", rider, body, reason.token(),

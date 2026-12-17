@@ -72,7 +72,7 @@ class SummonLoaderRideTest {
         SummonDefinition wolf = loader().loadAll(SUMMONS.toFile()).find("bone_whistle_wolf").orElseThrow();
         assertEquals(List.of(), warnings);
         SummonDefinition.Ride ride = wolf.ride().orElseThrow();
-        assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60), ride);
+        assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60, false), ride, "BEN 2026-12-15: he cannot be knocked off");
         assertEquals(0.35, SummonRide.steer(-90, new SummonRide.Input(true, false, false, false, false),
                 ride.speed()).x(), 1e-12, "executed: 7.0 a second, forward at yaw -90, is +x 0.35 a tick");
     }
@@ -96,6 +96,20 @@ class SummonLoaderRideTest {
         refuses(wolf() + "ride: 7\n", "'ride' must be a section of");
         refuses(wolf() + RIDE + "  flying: true\n", "'ride.flying' is not a ride key");
         refuses(wolf() + RIDE.replace("speed: 7.0", "speed: 0"), "ride.speed must be more than 0, was 0.0");
+    }
+
+    /** K2 (summon/a-no-knock-off, 2026-12-15): the one optional key, both ways, and its refusal by name. */
+    @Test
+    void theKnockOffSetting_loadsBothWays_defaultsToToday_andRefusesANonBoolean() throws IOException {
+        assertEquals(Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, false)),
+                load(wolf() + RIDE + "  can_be_knocked_off: false\n").find("bad").orElseThrow().ride());
+        assertEquals(List.of(), warnings);
+        assertEquals(Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, true)),
+                load(wolf() + RIDE + "  can_be_knocked_off: true\n").find("bad").orElseThrow().ride());
+        assertTrue(load(wolf() + RIDE).find("bad").orElseThrow().ride().orElseThrow().canBeKnockedOff(),
+                "not authored: he can be knocked off, as before");
+        refuses(wolf() + RIDE + "  can_be_knocked_off: 0\n", "'ride.can_be_knocked_off' must be true or false, was 0");
+        refuses(wolf() + RIDE + "  can_be_knocked_off: never\n", "'ride.can_be_knocked_off' must be true or false, was never");
     }
 
     @Test
