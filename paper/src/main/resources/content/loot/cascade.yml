@@ -12,6 +12,11 @@
 #   sources:  each drop source by id. Its own `tiers:` override the default's chances (absent: the default's), and its
 #             `pools:` name, per rarity, the item ids it can give. A rarity that lands with no pool falls through to the
 #             next tier.
+#
+# 2026-12-15 (the seat's loot brief, W2; loot/b-world-drops): THE WORLD DROPS DO NOT USE THIS CASCADE. Ben's sources of
+# 2026-12-15 (skeletons, piglin brutes, the structure chests, the piglin barter) are each their OWN roll at exactly their
+# chance, in world/drops.yml, read by WorldDropLoader, never by LootLoader. This file is unchanged by that pass and still
+# rolls nothing in the game.
 default:
   tiers:
     # Ben's placeholders.

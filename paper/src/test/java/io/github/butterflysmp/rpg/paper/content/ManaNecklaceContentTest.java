@@ -107,12 +107,21 @@ class ManaNecklaceContentTest {
         assertEquals("Mana: +30", atIII.get(2));
     }
 
+    /**
+     * Ben's "8. Loot only". Revised 2026-12-15 (the seat's loot brief, loot/b-world-drops): until then no loot file
+     * existed to name it, and this read "no loot table names it". Ben's list of that day gives it three sources
+     * ("Mana Necklace - 20% from desert temple chests. 20% from Buried Treasure chests, 10% from Shipwreck chests."), so
+     * the WORLD DROPS (content/loot/world/) now name it, and only they: still no recipe, no cascade source, no smithing.
+     */
     @Test
     void n1_lootOnly_noRecipeAndNoLootTableNamesIt() throws IOException {
         int scanned = 0;
+        Path world = CONTENT.resolve("loot").resolve("world");
+        assertTrue(Files.readString(world.resolve("drops.yml"), StandardCharsets.UTF_8).contains("item: mana_necklace"),
+                "the world drops name it (Ben, 2026-12-15)");
         for (String where : List.of("recipes", "loot")) {
             try (Stream<Path> files = Files.walk(CONTENT.resolve(where))) {
-                for (Path f : files.filter(p -> p.toString().endsWith(".yml")).toList()) {
+                for (Path f : files.filter(p -> p.toString().endsWith(".yml")).filter(p -> !p.startsWith(world)).toList()) {
                     scanned++;
                     assertFalse(Files.readString(f, StandardCharsets.UTF_8).contains("mana_necklace"), f.toString());
                 }

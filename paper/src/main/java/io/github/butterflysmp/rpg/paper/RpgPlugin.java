@@ -236,6 +236,9 @@ public final class RpgPlugin extends JavaPlugin {
     private AccessoryRegistry accessoryRegistry;
     /** The cascading loot tables, content/loot/ (PLAN-loot.md). Loaded and logged; nothing rolls them yet. */
     private java.util.Map<String, io.github.butterflysmp.rpg.paper.content.LootContent> loot;
+    /** THE WORLD DROPS' RULES (the seat's loot brief, 2026-12-15), content/loot/world/; published to the service. */
+    private java.util.List<io.github.butterflysmp.rpg.core.loot.WorldDropRule> worldDropRules = java.util.List.of();
+    private io.github.butterflysmp.rpg.paper.loot.WorldDropService worldDrops;
     private MobRegistry mobs;
     private MobElementResolver mobElements;
     private RecipeRegistry recipes;
@@ -409,6 +412,15 @@ public final class RpgPlugin extends JavaPlugin {
             if (g.isEmpty()) g = accessoryRegistry.find(id);
             return g.map(io.github.butterflysmp.rpg.core.weapon.GearDefinition::rarity);
         }, devServer, accessoryLoader.devItems()::contains).loadAll(new File(contentDir, "loot")); // D3: no table names a dev item
+        // THE WORLD DROPS (the seat's loot brief, W1, 2026-12-15): content/loot/world/, one folder below the cascade's
+        // files, which LootLoader never reads. Every item, mob type and chest table is asked of what is loaded and of the
+        // server; a file naming one it does not know is refused whole, by name.
+        this.worldDropRules = new io.github.butterflysmp.rpg.paper.content.WorldDropLoader(getLogger(),
+                id -> gearDefinition(id).isPresent(),
+                accessoryLoader.devItems()::contains,
+                RpgPlugin::worldDropMobKnown,
+                key -> worldDropChestKnown(key))
+                .loadAll(new File(new File(contentDir, "loot"), "world"));
         // A mob's element must name a loaded element, so elements load first (above) and the mob loader asks.
         this.mobs = new MobLoader(getLogger(), id -> elements.find(id).isPresent(),
                 RpgPlugin::soundKnown, k -> org.bukkit.Material.matchMaterial(k) != null)
@@ -1129,6 +1141,12 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindSpearCharge(worldDamage.spearCharge());   // Ben, 2026-12-14: "On scaled by speed"; seat placeholders
         listeners.bindSmithing(smithing);   // the seat's brief, part g: the smithing table's upgrades
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
+        // THE WORLD DROPS (the seat's loot brief, 2026-12-15): a death, a chest and a barter, each ADDING ours. The death
+        // hook reads the death system's ONE credited killer; the mint is /rpg give's (WorldDropMint).
+        this.worldDrops = new io.github.butterflysmp.rpg.paper.loot.WorldDropService(this::gearDefinition, adapters,
+                mobDeath.credit(), getLogger());
+        worldDrops.publish(worldDropRules);
+        listeners.bindWorldDrops(worldDrops);
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
@@ -1227,8 +1245,9 @@ public final class RpgPlugin extends JavaPlugin {
             var rpg = RpgCommand.build(abilities, abilityService, adapters, profiles, weapons, shields, armor, tools, mobs, nameplates, resources, fireCadence, vaults, mining, souls, devServer);
             rpg.addChild(SelfTestCommand.build(selfTest));   // /rpg selftest, without growing build()'s signature
             // /rpg loot roll|odds (PLAN-loot.md, the wiring order's first step): dev only, and it gives nothing.
+            // W10: /rpg loot land, the same node and the same dev gate, landing through the hooks' own service.
             rpg.addChild(io.github.butterflysmp.rpg.paper.command.LootDevCommand.build(() -> this.loot, getLogger(),
-                    devServer));
+                    devServer, (caller, kind, key) -> worldDrops.landForCommand(caller, kind, key)));
             rpg.addChild(io.github.butterflysmp.rpg.paper.fight.FightCommand.build(fightFixtures,
                     new io.github.butterflysmp.rpg.paper.fight.FightCommand.RiftOps() {
                         @Override public String open(org.bukkit.entity.Player caller, boolean withDragon) {
@@ -1310,6 +1329,39 @@ public final class RpgPlugin extends JavaPlugin {
             return commit.isEmpty() ? "unknown" : commit;
         } catch (Exception e) {
             return "unknown";
+        }
+    }
+
+    /** An item id's gear definition, in /rpg give's order: weapons, shields, armour, tools, accessories. */
+    private java.util.Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition> gearDefinition(String id) {
+        java.util.Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition> g = weapons.find(id);
+        if (g.isEmpty()) g = shields.find(id);
+        if (g.isEmpty()) g = armor.find(id);
+        if (g.isEmpty()) g = tools.find(id);
+        if (g.isEmpty()) g = accessoryRegistry.find(id);
+        return g;
+    }
+
+    /**
+     * W1: a world drop's mob type is a vanilla LIVING type the server knows, and not one of the three #556's Q4 left out
+     * as not mobs (player, armor_stand, mannequin).
+     */
+    static boolean worldDropMobKnown(String key) {
+        if (java.util.Set.of("player", "armor_stand", "mannequin").contains(key)) return false;
+        try {
+            org.bukkit.entity.EntityType type = org.bukkit.Registry.ENTITY_TYPE.get(org.bukkit.NamespacedKey.minecraft(key));
+            return type != null && type.isAlive();
+        } catch (IllegalArgumentException ex) {   // a key NamespacedKey refuses (an upper-case letter, a space)
+            return false;
+        }
+    }
+
+    /** W1: a chest key names a loot table minecraft:chests/key the server has (READ: getLootTable is null otherwise). */
+    static boolean worldDropChestKnown(String key) {
+        try {
+            return Bukkit.getLootTable(org.bukkit.NamespacedKey.minecraft("chests/" + key)) != null;
+        } catch (IllegalArgumentException ex) {
+            return false;
         }
     }
 

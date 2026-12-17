@@ -326,6 +326,14 @@ public final class RpgListeners implements Listener {
         this.parties = java.util.Objects.requireNonNull(parties);
     }
 
+    /** THE WORLD DROPS (the seat's loot brief, 2026-12-15). Until bound, no death, chest or barter adds anything of ours. */
+    private io.github.butterflysmp.rpg.paper.loot.WorldDropService worldDrops;
+
+    /** Binds the world drops' three hooks below. */
+    public void bindWorldDrops(io.github.butterflysmp.rpg.paper.loot.WorldDropService worldDrops) {
+        this.worldDrops = java.util.Objects.requireNonNull(worldDrops);
+    }
+
     /** Binds the arrival claims. Until bound, nothing converts. */
     public void bindArrivals(io.github.butterflysmp.rpg.core.weapon.ArrivalClaims claims) {
         this.arrivals = java.util.Objects.requireNonNull(claims);
@@ -1511,6 +1519,31 @@ public final class RpgListeners implements Listener {
                             event.getEntity().getUniqueId(), event.getEntity().getType().getKey().getKey(), c,
                             Bukkit.getCurrentTick()));
                 });
+    }
+
+    /**
+     * W3 (the seat's loot brief, 2026-12-15): a death's world drops, ADDED to its drops. HIGH, so
+     * {@link #onSummonDeathDrops} (HIGHEST) still clears a summon's after it, as Ben ruled; a cancelled (revived) death
+     * rolls nothing. The rule, the credit and the mint are {@code WorldDropService.onDeath}'s.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onWorldDropDeath(EntityDeathEvent event) {
+        if (worldDrops != null) worldDrops.onDeath(event);
+    }
+
+    /**
+     * W4: a container's loot roll, ADDED to its loot. Vanilla places the whole list after this (READ,
+     * {@code LootTable.fill}: the event, then the shuffle and the free slots), so ours is placed like any other stack.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onWorldDropChest(org.bukkit.event.world.LootGenerateEvent event) {
+        if (worldDrops != null) worldDrops.onChestLoot(event);
+    }
+
+    /** W5: a completed barter, ADDED to the outcome the piglin throws. */
+    @EventHandler(ignoreCancelled = true)
+    public void onWorldDropBarter(org.bukkit.event.entity.PiglinBarterEvent event) {
+        if (worldDrops != null) worldDrops.onBarter(event);
     }
 
     /**

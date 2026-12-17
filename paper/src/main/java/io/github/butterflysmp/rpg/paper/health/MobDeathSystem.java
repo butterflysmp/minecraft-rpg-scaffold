@@ -58,6 +58,14 @@ public final class MobDeathSystem implements HealthListener {
         this.scheduler = scheduler;
     }
 
+    /** W3: the credited killer, readable by a death handler while {@code setHealth(0)} raises the death. */
+    private final DeathCredit<Player> credit = new DeathCredit<>();
+
+    /** The credit a death handler reads (the world drops' death hook). */
+    public DeathCredit<Player> credit() {
+        return credit;
+    }
+
     /** A kill this system credited to an online player (S4). Called on the MOB's thread, the victim still alive. */
     @FunctionalInterface
     public interface CreditedKill {
@@ -98,7 +106,11 @@ public final class MobDeathSystem implements HealthListener {
         // and the mob survives. setHealth(0) fires EntityDeathEvent without a damage event, bypassing the
         // rider entirely. Cleanup is free: death -> EntityRemoveFromWorldEvent -> onMobRemove clears the
         // nameplate AND the custom HP store.
-        mob.setHealth(0);
+        // W3 (the seat's loot brief, 2026-12-15): the SAME killer is held for the length of this call, which raises
+        // EntityDeathEvent inside it, so a world drop asks OUR credit and never vanilla's lastHurtByPlayer.
+        credit.during(mob.getUniqueId(), killer, () -> {
+            mob.setHealth(0);
+        });
 
         // THE KILL STATISTIC, which setHealth(0) does not award.
         //
