@@ -625,3 +625,43 @@ rule; and the stand-ins of section 4 he will judge in game. The gate's PR will a
 3.3 (the crash blast's placeholder visual; `melee_fire.yml`'s header comment).
 
 **#566 and #567 are rebased onto this commit again; their heads are in `git ls-remote`, not here.**
+
+### 2026-12-17, about 08:20 US Eastern. STOP 4 ANSWERED; THE HELPERS LOADED; THE GATE'S BRIEF IS WITH THE BUILDER
+
+**Ben's answer to "Is Solar Divergence complete as it stands, so I can write its gate?", his words exactly: "The
+ability is yes but it's not been seen ingame and is likely requiring polish".** Read by the seat as: the contents are
+complete, the gate is written now, and polish follows the first boot as ordinary changes. Stop 4 is passed.
+
+**The four helpers DID load in this session, later.** The agent list showed `builder`, `searcher`, `test-runner` and
+`first-pass-reviewer` after Ben's next message, some forty minutes after the files were written. So the earlier entry's
+"not yet loadable" was true when written and is no longer. What triggered the load was not observed.
+
+**The gate's brief went to the `builder` helper (Opus) at about 08:15, in its own git worktree.** Briefs are not
+committed; these are its rulings, so a fresh seat can review the PR against them:
+
+- **Branch `gate/solar-divergence`, from `melee/h-solar-divergence` `ee5ef139`; PR base that branch; `Tier: FULL
+  (reason 6)`.** It is a SIBLING of #564, not above it, because every entry here moves #564's head and a gate's head
+  must not move after its approval. The gate's CARRIED STATE names master, #565, #559 to #563 and the gate branch, and
+  NOT the seat's three branches.
+- **Rows.** WN1 (AUTO): a driven cast opens the window; 70 Strength; a driven left click and a second ultimate press
+  are swallowed; `WINDOW end … charges=3 reason=duration`. RD1 (AUTO, the SAFETY row): one scripted mob-credited hit
+  with the window open reads one `REDUCTION` line and the cut `HURT`; the same hit with no window is the control.
+  LF1 and AT1 (REAL HANDS, the seat's per-gate exception, both droppable): his own launch and float, then his own
+  attack on staged NoAI zombies about 12 blocks ahead, up to three times. ASK1, last: "While Solar Divergence was
+  active, did a red bar at the top of your screen show your charges and count the seconds down? Answer: yes, or no."
+- **Bound and not bound.** `LAUNCH`'s `strength=` and `apex_ticks=`, `FLOAT begin`'s `gravity=`, `air_drag=` and
+  `ticks=`, `CRASH begin`'s `speed=`, the `ATTACK fire` charges 2, 1, 0, the stamp lines, and each burst's hit on a
+  staged zombie at its executed figure are BOUND. `FLOAT begin`'s `t=`, every `reason=`, `at=`, `from=`, `to=`,
+  `dist=`, `bound=` and `blast=` are REPORTED for the seat to read, never bound. No hurt line for Ben in LF1 or AT1.
+  No reading at all in LF1 or AT1 is UNREAD, not failed.
+- **SAFETY.** The PLANNED damage to Ben is RD1's only, at most 12.000, every term executed. Separately the builder
+  executes what ONE unabsorbed fall from the launch's apex would cost him and how many launches the tells ask for.
+  **The seat rules on that figure before any boot approval; it is not yet ruled.**
+- **Pre-ruled fallbacks.** If no shipped command can credit a hit to a mob through `applyNow`: no live-AI mob; the
+  reduction goes to the UNREAD list with its tests and SAFETY is 0.000. Dev-only code only if a READ shows the gate
+  cannot be read without it, and then the smallest dev-gated piece, reported.
+- **Riding in the same PR (3.3's two promises):** `attack.crash.pulse: solar_flare_burst` as a SEAT PLACEHOLDER dated
+  2026-12-17; and `melee_fire.yml`'s header comment corrected.
+
+**NEXT:** the builder's report; the `first-pass-reviewer` on its PR; the seat's own review from origin; the ruling on
+the fall figure; the seat's boot approval; then stop 1, Ben's "ready".
