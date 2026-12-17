@@ -9,20 +9,23 @@ import java.util.function.Consumer;
 
 /**
  * CONVERT ON ARRIVAL (the seat's ruling, 2026-11-20; PLAN-weapon-tiers.md 1.2, Ben's answer 5, "Yes": a sword obtained by
- * ANY route is minted). Which vanilla materials a WEAPON claims when an untagged item of that material reaches a player,
+ * ANY route is minted). Which vanilla materials our gear claims when an untagged item of that material reaches a player,
  * and the pure decision for one item.
  *
  * <ul>
- *   <li><b>A weapon claims by its {@code craft_result}</b>, exactly as the craft index resolved it, so a contested craft
- *       claim (dropped there) claims nothing here either.</li>
+ *   <li><b>A weapon or an armour piece claims by its {@code craft_result}</b>, exactly as the craft index resolved it, so
+ *       a contested craft claim (dropped there) claims nothing here either.</li>
  *   <li><b>And by being the RESULT of a smithing upgrade</b>: the netherite sword is not crafted, but a netherite sword
  *       found in loot must still convert. Its material is claimed by the upgrade's result weapon.</li>
- *   <li><b>Fail closed:</b> two weapons claiming one material through the two routes claim NOTHING, and the caller logs
+ *   <li><b>Fail closed:</b> two gear definitions claiming one material through the two routes claim NOTHING, and the caller logs
  *       {@code Refusing arrival claim '<m>'}.</li>
  * </ul>
  *
- * <p>Only WEAPONS claim by {@code craft_result} on arrival. A shield's, armour piece's or tool's {@code craft_result} still
- * mints on craft only; part h is the swords'.
+ * <p><b>WEAPONS and ARMOUR PIECES claim by {@code craft_result} on arrival.</b> Weapons since part h (the swords',
+ * 2026-11-20); armour since 2026-12-17 (Ben chose "Vanilla armour that arrives from a chest or a mob becomes our armour",
+ * and for its vanilla enchantments "Same as swords today": dropped, our roll, wear kept). A shield's or tool's
+ * {@code craft_result} still mints on craft only. One rule over the kinds, no per-set list: a future armour set with a
+ * {@code craft_result} claims by it.
  *
  * <p><b>RULING P (the seat's addendum 1 to the tools brief, 2026-12-02): AN UPGRADE'S RESULT CLAIMS ARRIVAL FOR EVERY KIND
  * OF GEAR</b>, as the Netherite Sword's did. One rule: a plain netherite pickaxe or chestplate converts by the path the plain
@@ -44,7 +47,7 @@ public final class ArrivalClaims {
     }
 
     /**
-     * @param gear      every gear definition; only the WEAPONS among them claim by {@code craft_result}
+     * @param gear      every gear definition; only the WEAPONS and ARMOUR PIECES among them claim by {@code craft_result}
      * @param crafts    the craft index (its contests and refusals already applied)
      * @param upgrades  the smithing upgrades; each result, of ANY kind, claims its own material (RULING P)
      * @param onProblem called once per contested material, naming it
@@ -53,10 +56,12 @@ public final class ArrivalClaims {
                                       SmithingUpgrades upgrades, Consumer<String> onProblem) {
         Map<String, List<String>> claimants = new LinkedHashMap<>();
         for (GearDefinition g0 : gear) {
-            if (!(g0 instanceof WeaponDefinition w) || w.craftResult().isEmpty()) continue;
-            String material = w.craftResult().get();
-            crafts.forResult(material).filter(g -> g.id().equals(w.id()))
-                    .ifPresent(g -> add(claimants, material, w.id()));
+            // A WEAPON or an ARMOUR piece claims by its craft_result (armour since 2026-12-17); a shield, tool or accessory
+            // does not. ("x instanceof T" is true when x is a T.)
+            if (!(g0 instanceof WeaponDefinition || g0 instanceof ArmorDefinition) || g0.craftResult().isEmpty()) continue;
+            String material = g0.craftResult().get();
+            crafts.forResult(material).filter(g -> g.id().equals(g0.id()))
+                    .ifPresent(g -> add(claimants, material, g0.id()));
         }
         for (SmithingUpgrades.Upgrade u : upgrades.all()) {
             for (GearDefinition g : gear) {

@@ -111,9 +111,24 @@ class BootCountLinesTest {
         // armor pieces join the netherite sword: 17 (was 9). Counted over smithing.yml's rows in UpgradeResultsArriveAndRefreshTest.
         // 2026-12-14: + the seven spears (RESTATED: 17 -> 24): six claim their crafted material, and the netherite spear
         // arrives as the smithing row's result, as the netherite sword does.
-        assertEquals("Convert-on-arrival: 24 materials {bow=bow, copper_spear=copper_spear, copper_sword=copper_sword, "
-                        + "crossbow=crossbow, diamond_spear=diamond_spear, diamond_sword=diamond_sword, "
-                        + "golden_spear=golden_spear, golden_sword=golden_sword, iron_spear=iron_spear, iron_sword=iron_sword, "
+        // 2026-12-17: an ARMOUR piece's craft_result claims arrival too (Ben: vanilla armour from a chest or a mob becomes
+        // ours), so the 24 pieces of leather, chainmail, copper, golden, iron and diamond join (RESTATED: 24 -> 48). The four
+        // netherite pieces were already in, and still are, once each.
+        assertEquals("Convert-on-arrival: 48 materials {bow=bow, chainmail_boots=chainmail_boots, "
+                        + "chainmail_chestplate=chainmail_chestplate, chainmail_helmet=chainmail_helmet, "
+                        + "chainmail_leggings=chainmail_leggings, copper_boots=copper_boots, "
+                        + "copper_chestplate=copper_chestplate, copper_helmet=copper_helmet, copper_leggings=copper_leggings, "
+                        + "copper_spear=copper_spear, copper_sword=copper_sword, "
+                        + "crossbow=crossbow, diamond_boots=diamond_boots, diamond_chestplate=diamond_chestplate, "
+                        + "diamond_helmet=diamond_helmet, diamond_leggings=diamond_leggings, "
+                        + "diamond_spear=diamond_spear, diamond_sword=diamond_sword, "
+                        + "golden_boots=golden_boots, golden_chestplate=golden_chestplate, golden_helmet=golden_helmet, "
+                        + "golden_leggings=golden_leggings, "
+                        + "golden_spear=golden_spear, golden_sword=golden_sword, iron_boots=iron_boots, "
+                        + "iron_chestplate=iron_chestplate, iron_helmet=iron_helmet, iron_leggings=iron_leggings, "
+                        + "iron_spear=iron_spear, iron_sword=iron_sword, leather_boots=leather_boots, "
+                        + "leather_chestplate=leather_chestplate, leather_helmet=leather_helmet, "
+                        + "leather_leggings=leather_leggings, "
                         + "netherite_axe=netherite_axe, netherite_boots=netherite_boots, "
                         + "netherite_chestplate=netherite_chestplate, netherite_helmet=netherite_helmet, "
                         + "netherite_hoe=netherite_hoe, netherite_leggings=netherite_leggings, "
