@@ -269,3 +269,53 @@ Recorded so it is not lost. None is urgent.
 
 **Keep this file true.** Update it at every stop and before a session ends. A state file that disagrees with git is
 worse than none.
+
+---
+
+## 9. THE NEW SEAT'S LOG
+
+Appended by the seat now leading in Claude Code. Newest entry last. Sections 1 to 8 above are the outgoing seat's,
+kept as it wrote them (their bytes are commit `57a97bbe40858e463d54d1324bab9f0f8b898b5b`). **Where an entry here
+differs from a line above, the entry here is the later reading.** Every head below is still PERISHABLE.
+
+### 2026-12-17, the first session. Section 8, steps 1 to 3 done; steps 4 and 5 asked, NOT ANSWERED
+
+**Step 2, read by the new seat itself.**
+
+- `git ls-remote --heads origin` printed 26 heads. Master and all 25 heads of section 2 matched, full SHA, and so did
+  all 26 trees (`git rev-parse origin/<branch>^{tree}`). Each branch is an ancestor of the next, one commit apart,
+  except `gate/second-update`, which is two above `loot/b-world-drops`. Nothing had moved.
+- `gh pr list`: #539 to #563 are open, each based on the branch below it, each head as in section 2. The first line
+  of every PR body was read, and every tier matches section 2's tables. **So PR numbers, bases and tiers are no
+  longer only CC's word.**
+- **Still CC's word, not read by the new seat:** test counts, mutations, CI results on #539 to #563, both pack
+  fingerprints, and the dev profile of section 7.
+
+**Step 3.**
+
+- The two files were committed byte for byte as found: commit `57a97bbe40858e463d54d1324bab9f0f8b898b5b`, tree
+  `850646a34e77529f4c2b253c389d6fdf579bb2ff`, branch `docs/seat-handoff`, **PR #564**, `Tier: LIGHT`, based on
+  `melee/h-solar-divergence` at `75c01fdf5cafd69ad636b1901726f7dd5bdbde30`.
+- As found, and in the blobs of that commit (each blob compared with a copy taken before `git add`): LF, 0 CR, ASCII.
+  `RULEBOOK.md` 28134 bytes, sha256 `053de1b7b72e47389429609b7072ff3c6aa6d00f2096d997ab45cd9032caf4e7`.
+  `STATE.md` 18170 bytes, sha256 `8af539ca3290491ed892fa3cff9803509277693905033b3826b2f4d741a57352`.
+  The outgoing seat's own fingerprints are in its last message to Ben. The new seat has not seen them; Ben can compare.
+- **Origin now has 27 heads**, and the line is 26 branches on master. `docs/seat-handoff` is outside the list that
+  3.1's approval covers, and no head on that list moved.
+- This log is a second commit on the same branch. It changes this file only and removes no line.
+
+**Where these two files are, until #564 merges.** Only on `docs/seat-handoff`. On any other checkout (a boot checks
+out `gate/second-update`) `docs/seat/` does not exist, and the working tree is clean without it. Read them there with
+`git show origin/docs/seat-handoff:docs/seat/STATE.md`. #564 sits above Solar Divergence, so it is not part of the
+second update's merge (3.2) and is rebased with #559 to #563 after it.
+
+**Steps 4 and 5: asked of Ben on 2026-12-17. No answer yet.** RULEBOOK sections 11 and 12 are still PROPOSED, NOT
+CONFIRMED, and the `CLAUDE.md` pointer of section 13 is not added. Until he answers, the seat stops where the old
+arrangement would have: before every boot, before every merge, and for anything in RULEBOOK section 2.
+
+**The pending boot approval (3.1) is still the outgoing seat's, not this seat's** (RULEBOOK FLAG 12). The new seat has
+not read `GATE-second-update.md`, its scenario, or the code of any PR in the stack. Before it asks Ben for his
+"ready" it reads them from origin and writes its own approval here, with the heads and the time (FLAG 10), or says
+here that it has not.
+
+**Not started:** 3.1, 3.2, 3.3. No boot, no merge, no helper defined, no rule file edited, no settings changed.
