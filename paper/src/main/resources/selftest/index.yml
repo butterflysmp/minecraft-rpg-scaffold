@@ -308,3 +308,7 @@ gates:
 # KO1, LT1, LT2, SJ1, SC1, FI1, then ASK1. Typed alone: /rpg selftest second-update. Its document is
 # docs/gates/GATE-second-update.md.
   - second-update
+# solar-divergence (2026-12-17, gate/solar-divergence): Solar Divergence's one gate (#559 to #563). WN1 and RD1 driven;
+# LF1 and AT1 his own hands (the seat's per-gate exception); then ASK1. Typed alone: /rpg selftest solar-divergence.
+# Its document is docs/gates/GATE-solar-divergence.md.
+  - solar-divergence

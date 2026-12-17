@@ -54,5 +54,6 @@ cast:
       radius: 8.0                               # Ben: "8 block radius"
       damage: 260                               # Ben: "260 damage"
       speed_blocks: 1.5                         # blocks a tick: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+      pulse: solar_flare_burst                  # Solar Flare's burst: SEAT PLACEHOLDER 2026-12-17, OPEN FOR BEN
 
 on_hit: []

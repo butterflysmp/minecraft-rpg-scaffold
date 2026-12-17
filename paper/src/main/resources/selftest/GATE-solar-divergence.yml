@@ -1,0 +1,236 @@
+# GATE-solar-divergence (docs/gates/GATE-solar-divergence.md): SOLAR DIVERGENCE'S ONE GATE (the seat's gate brief,
+# 2026-12-17; #559 to #563). Typed by Ben ALONE, after "R0 PASSED":
+#   /rpg selftest solar-divergence
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. Every row picks Fire Melee with Solar Divergence on Q through the Build screen (his saved melee/fire cell names
+# ultimate_placeholder_melee, READ), as GATE-solar-flare-3's SF12 picks; the run's snapshot puts his cell and builds back.
+#
+# WN1: the stone's ultimate cast DRIVEN (drop: selected): the window opens; 70 Strength read by probe_strength before and
+# after; a driven Left and a driven second Q while it is open are swallowed; a wait past its 200 ticks ends it.
+# RD1 (THE SAFETY ROW): one scripted hit on him credited to r1, a NoAI zombie (attack damage 0.2, so a seeded 1.000), by
+# GATE-armor-sets AS18's form, with NO window (the control), then the same hit with a window open (cut by 0.80).
+# LF1, AT1: HIS OWN HANDS (the seat's per-gate exception: no driver for the jump key). LF1: one launch and float. AT1: up to
+# three attacks at three NoAI zombies 12 ahead of his stand (a1, a2, a3; attack damage 0, max health 1000).
+# Every staged mob is summoned by vanilla `summon` (no mob_id of ours), placed by G1 one tick after its summon and probed
+# after. The only hits aimed at him are RD1's two. ONE ask, ASK1, the last row.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 20
+  - probe_self: ""
+
+# WN1: THE WINDOW. Fire Melee, Solar Divergence on Q; Strength set to 100 and read; Q driven (the cast); Strength read 5
+# ticks later (30.000: a spend restarts the 100-tick idle). A driven Left, then a driven second Q, each with the view set
+# one tick before: both swallowed by the takeover. 240 ticks: the window ends at its duration.
+WN1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Q: "
+  - wait: 3
+  - click: "Solar Divergence"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee fire"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - stone: ""
+  - hold: stone
+  - wait: 20
+  - cmd: "rpg mana refill"
+  - cmd: "rpg strength set 100"
+  - wait: 2
+  - probe_strength: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 5
+  - probe_strength: ""
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - swing: HAND
+  - wait: 5
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 240
+
+# RD1: THE REDUCTION, THE GATE'S SAFETY ROW. r1 at F + (3, 0, 0), NoAI, attack damage 0.2 (seeded 5 x 100/100 x 0.2 =
+# 1.000). The control: one `damage ... mob_attack by r1` with no window (HURT before=1.000, 0 REDUCTION). Then Q driven (the
+# window), and the same hit 5 ticks later: REDUCTION in=1.000 out=0.200, HURT before=0.200. 200 ticks: the window ends.
+RD1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Q: "
+  - wait: 3
+  - click: "Solar Divergence"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee fire"
+  - stone: ""
+  - hold: stone
+  - cmd: "rpg heal 1000000"
+  - wait: 20
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["r1","selftest"],attributes:[{id:"minecraft:max_health",base:200.0},{id:"minecraft:attack_damage",base:0.2},{id:"minecraft:movement_speed",base:0.0}],Health:200.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=r1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: r1
+  - probe_at: r1
+  - cmd: "damage @s 0.2 minecraft:mob_attack by @e[tag=r1,distance=..16,limit=1]"
+  - wait: 40
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg strength set 100"
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - drop: selected
+  - wait: 5
+  - cmd: "damage @s 0.2 minecraft:mob_attack by @e[tag=r1,distance=..16,limit=1]"
+  - wait: 40
+  - cmd: "rpg heal 1000000"
+  - wait: 200
+  - cmd: "kill @e[tag=r1,distance=..16]"
+
+# LF1: HIS OWN LAUNCH AND FLOAT (real hands). His stand F; his column read for open air before the tell; nothing driven.
+LF1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Q: "
+  - wait: 3
+  - click: "Solar Divergence"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee fire"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - stone: ""
+  - hold: stone
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg strength set 100"
+  - wait: 20
+  - probe_blocks: "AIR 0 0 0 0 10 0"
+  - tell: "Your turn now. Press the Ability Stone's ultimate key once. Then press Space once and let go. Touch nothing until you are back on the ground and the next message appears."
+  - wait: 600
+  - tell: "Hands off now. The next part begins in about ten seconds."
+  - wait: 220
+
+# AT1: HIS OWN ATTACK (real hands). His stand S = F + (12, 0, 0); a1, a2, a3 at S + (12, 0, -2), S + (12, 0, 0),
+# S + (12, 0, 2), NoAI, attack damage 0, movement speed 0, max health 1000 (seeded 5000). Up to three attacks.
+AT1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: clear
+  - wait: 2
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Melee"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Q: "
+  - wait: 3
+  - click: "Solar Divergence"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "melee fire"
+  - stone: ""
+  - hold: stone
+  - cmd: "rpg heal 1000000"
+  - cmd: "rpg strength set 100"
+  - wait: 20
+  - cmd: "execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~12 ~ ~-2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - cmd: 'summon zombie ~12 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - cmd: 'summon zombie ~12 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["a3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~12.5 ~ ~-1.5 run tp @e[tag=a1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~12.5 ~ ~0.5 run tp @e[tag=a2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~12.5 ~ ~2.5 run tp @e[tag=a3,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 40
+  - probe: a1
+  - probe: a2
+  - probe: a3
+  - probe_at: a1
+  - probe_at: a2
+  - probe_at: a3
+  - probe_blocks: "AIR 0 0 0 0 10 0"
+  - tell: "Your turn now. Three zombies stand 12 blocks in front of you. Press the Ability Stone's ultimate key once. Then press Space once: you are thrown up. While you are in the air, look at the zombies and right-click with the stone: a fireball flies at them, and you crash down where it lands. You may do that up to three times, pressing Space again from the ground each time. Then take your hands off until the next message."
+  - wait: 1200
+  - probe: "a1 64"
+  - probe: "a2 64"
+  - probe: "a3 64"
+  - tell: "Hands off now. The last part begins in about ten seconds."
+  - wait: 220
+  - cmd: "kill @e[tag=a1,distance=..64]"
+  - cmd: "kill @e[tag=a2,distance=..64]"
+  - cmd: "kill @e[tag=a3,distance=..64]"
+
+# ASK1: THE ONE ASK, Ben's own eyes, after the rows (the seat's words). Its own row.
+ASK1:
+  - ask: "1 3600 words While Solar Divergence was active, did a red bar at the top of your screen show your charges and count the seconds down? Answer: yes, or no."
