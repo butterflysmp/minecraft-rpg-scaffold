@@ -874,7 +874,7 @@ final class SelfTestDrivers {
             String who = target == null ? "none"
                     : target.getUniqueId().equals(p.getUniqueId()) ? "self"
                     : target.getType().getKey().getKey() + " " + target.getUniqueId();
-            // The Clump of Gold's gate (2026-11-30): a piglin's or brute's brain ANGRY_AT, the server's own "provoked"
+            // The Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold)'s gate (2026-11-30): a piglin's or brute's brain ANGRY_AT, the server's own "provoked"
             // (G2b), appended for those kinds alone, so every other mob's TARGET line keeps its shape.
             String anger = "";
             if (mob instanceof org.bukkit.entity.PiglinAbstract) {

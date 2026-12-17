@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * GATE-accessory-stack: every figure its predictions print, EXECUTED on the SHIPPED content (the seat's rule: a number in a
  * prediction is executed, never derived), and the SAFETY sum's terms (S-1).
  *
- * <p><b>ONE ROW RETIRED 2026-12-01</b> (the Clump of Gold made uncommon, Ben's word): CG1's HELD line executed the
+ * <p><b>ONE ROW RETIRED 2026-12-01</b> (the Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold) made uncommon, Ben's word): CG1's HELD line executed the
  * Clump's tooltip at mint, ending "Common Accessory". That prediction describes the code at the gate's own head
  * (GATE-accessory-stack.md, frozen, read PASS) and stays true of that head. The uncommon tooltip is
  * {@code ClumpOfGoldPaperTest.g4_theTooltip_atMint_andRaised}, and the stack's next gate reads it.

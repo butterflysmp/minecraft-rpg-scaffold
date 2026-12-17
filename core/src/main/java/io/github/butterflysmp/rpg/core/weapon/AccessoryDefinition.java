@@ -85,7 +85,7 @@ public record AccessoryDefinition(
      * that would take one. {@code PLAN-accessory-enchants.md} N2 has the table.
      */
     /*
-     * raw_gold is the third that is NOT inert (the Clump of Gold, Ben's material, 2026-11-30: "Any slot, Raw Gold, Loot
+     * raw_gold is the third that is NOT inert (the Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold), Ben's material, 2026-11-30: "Any slot, Raw Gold, Loot
      * only"; the seat's G5). READ in the 26.1.2 build 74 server jar, every runtime use: smelting and blasting into a gold
      * ingot (recipe/gold_ingot_from_smelting_raw_gold.json, ..._blasting_raw_gold.json); the 3x3 raw_gold_block recipe;
      * the piglin_loved tag (a piglin wants, picks up and admires one). NOT a use: recipe/raw_gold.json TAKES the block;

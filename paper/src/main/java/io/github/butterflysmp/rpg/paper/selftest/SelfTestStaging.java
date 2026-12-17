@@ -344,7 +344,7 @@ final class SelfTestStaging {
                 || a.matches("pickup_read [A-Za-z0-9_]+");
     }
 
-    /** PROBE_FIRE_RESISTANCE's line (the Clump of Gold's gate). {@code ticks} is the remaining duration, -1 infinite, 0 none. */
+    /** PROBE_FIRE_RESISTANCE's line (the Clump of Gold (2026-12-12: now the Piglin Belt, id still clump_of_gold)'s gate). {@code ticks} is the remaining duration, -1 infinite, 0 none. */
     static String fireResistanceLine(boolean present, int ticks, boolean ambient, boolean particles) {
         return "FIRERES present=" + present + " ticks=" + ticks + " ambient=" + ambient + " particles=" + particles;
     }
