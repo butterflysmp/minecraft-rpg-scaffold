@@ -966,3 +966,51 @@ the two ship together and no player is without a route in between. **If he meant
 enchant, so Silk Touch and Fortune cannot be on one tool together.
 
 **The four helper types loaded again partway through this turn; the searcher ran through the general helper on Haiku.**
+
+### 2026-12-17, about 20:15 by this machine's clock. PR #573 IS BUILT (SILK TOUCH, FORTUNE, EFFICIENCY). STOP 4 AND 10 ASKED
+
+**#573, `u3/e-tool-enchants`, head `33f9bd58`, tree `3d5ce61c`, one commit on #572 `80b44913`, FULL (reason 5).
+Read from `git ls-remote`; CI green on the head (two checks, read by the seat). NOT BOOTED. Origin has 16 heads.**
+
+**THE SEAT'S ERROR, said first to Ben:** the brief gave Efficiency `max_level: 5`. `EnchantState.MAX_LEVEL` is 3, and
+the cap is in the saved item codec and the price table (`EnchantCost` prices I to III only). The seat had not read it.
+The builder STOPPED before building, rightly. **The seat's ruling (Amendment 1):** the cap stays 3; the VANILLA level
+each of our levels writes is authored in the content file as `value_by_level`: Silk Touch `[1]`, Fortune `[1, 2, 3]`,
+Efficiency `[1, 3, 5]`. **All three lists are SEAT PLACEHOLDERS of 2026-12-17, marked in their files.**
+
+**What it is (READ by the seat from origin: every non-comment line of the main-source change, and `efficiency.yml`):**
+- `core/enchant/CarriedVanillaToolEnchants`: the pure decision. `paper/weapon/VanillaToolEnchantItems.sync`: writes or
+  removes vanilla's own three enchantments on the tool and sets `HIDE_ENCHANTS` while any is carried; ONE call, at the
+  end of `ToolItems.applyLore`, which every render path reaches (the builder's and the reviewer's READ).
+- `EnchantLoader.withTools`: `weapon:` may name a tool under `class: tool`. `RpgPlugin` loads tools before enchants.
+- Silk Touch and Fortune name the 28 digging tools (first column); Efficiency is `class: tool` (normal columns).
+- The builder's own additions, accepted: Silk Touch and Fortune MUST name tools; a tool id under `class: universal` is
+  refused. Tooltip lines, the builder's wording, marked open for Ben in the code, quoted to him by the seat.
+- Tests, the builder's word: core 3573, storage 138, paper 3869; fourteen mutations each red then restored. 49 enchant
+  files (46 before). **The seat has not read the tests' bodies.**
+
+**First-pass review (the `first-pass-reviewer` helper, loaded again): no defect needing a code change.** Its notes:
+- **the item write itself is executed by no test** (the decision and the call site are; the Lunge mirror has the same
+  gap). So that the client hides vanilla's lines, and every in-game effect, is UNREAD until a boot.
+- a both-active state (dev `/rpg enchant` only) carries both; vanilla's loot table then gives Silk Touch the drop.
+- the vanilla maxima 1 / 3 / 5 sit in a core enum. **The seat's ruling: a fact about vanilla, read from the 26.3
+  jar, not content; it stays.**
+
+**THE SEAT'S READ OF TWO EDITED TESTS, and a consequence for the gates:** `GateSecondUpdateNumbersTest` and
+`GateSolarDivergenceNumbersTest` restate the boot's `Loaded` line from `46 enchants` to `49 enchants`, each with a dated
+comment that the gate read 46 on its own head. Accepted: a test describes the head it sits on. **But
+`GATE-solar-divergence.md` (frozen, on `e997623c`) predicts `46 enchants`, true only of a jar built at that head.**
+**So the approved boot of `e997623c` reads none of #569 to #573, and update 3's own gate must predict 49.**
+
+**READ by the builder and told to Ben:** vanilla blocks take vanilla drops and speed from our tools; on a placed
+mining-patch block none of the three acts; one active enchant per column (`EnchantSlot.activeIndex`); a level costs
+352 / 910 / 2920 XP points with no shelves; no enchant has ever been migrated onto rolled items (Ben's V4, and G3 of
+the enchant columns), so a tool rolled before this PR gains nothing.
+
+**#572's body gained two bullets (the builder's EXECUTED edit; its head is unmoved at `80b44913`).**
+
+**CI green, read by the seat, on #564 `afbebfd8`, #566 `c0949fc7`, #567 `5e00617f` as they stood at this read.**
+
+**UPDATE 3 AS BUILT, none booted:** #568 the Solar Divergence gate (approved, deferred), #569 cooldowns survive a
+relog, #570 held press, #571 armour converts, #572 tools and shield convert, #573 tool enchants. **Five PRs since
+Ben's last stop: stop 10 and stop 4 asked together: is update 3 complete, or is there more to build?**
