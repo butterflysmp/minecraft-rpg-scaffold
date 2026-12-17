@@ -779,3 +779,34 @@ risks. Ben's answer, word for word: "Could we continue building for update 3 ins
 - **What update 3 holds beyond Solar Divergence is Ben's to say** (stop 3). Section 4 lists what is asked and not
   answered, what was offered and not taken up, and what is named and not designed. Nothing in it is decided. The seat
   asked him which of it he wants built.
+
+### 2026-12-17, later. UPDATE 3'S NEXT THREE PIECES, CHOSEN BY BEN; THE FIRST IS WITH THE BUILDER
+
+**Asked which of section 4's items to build next, Ben chose two of four offered (his selection in the question dialog):
+"Two known bug fixes" and "Vanilla armour converts".** Not chosen: Solar Divergence's loose ends; something new.
+
+- **The two fixes, as the option he chose described them:** "Logging out and back in resets every ability cooldown,
+  ultimates included. And a held fast staff keeps its cooldown line on screen."
+- **Asked what happens to a vanilla armour piece's vanilla enchantments when it converts, and told that this also
+  reaches vanilla armour players already carry at their next join, Ben chose: "Same as swords today"**: the vanilla
+  enchantments are dropped, the piece gets our own enchant roll, wear is kept.
+
+**THE THREE PRs STACK ON `gate/solar-divergence` `e997623c`, in this order, one builder at a time:**
+
+1. **A, `u3/a-cooldowns-survive-relog`. WITH THE BUILDER.** READ by a searcher: one `CooldownTracker`, in memory, keyed
+   by player then ability, deadlines in server ticks; `RpgListeners.onQuit` calls `cooldowns.clear(playerId)`, and that
+   call is the bug. **The seat's rulings:** a quit no longer clears live cooldowns, for ultimates, abilities and weapon
+   presses alike; **nothing is written to saved player data** (so a server restart still clears them: a known limit,
+   OPEN FOR BEN); the tracker stays bounded by dropping entries that are over.
+2. **B, the held staff's cooldown line. NOT STARTED.** READ by a searcher: a refused press on cooldown starts the line
+   (`WeaponCooldownNotice.onCooldown`), throttled to once in 10 ticks, held 10 ticks or what remains. On a held
+   16-tick staff that is the line up for 10 ticks of every 16. A test's name records that a threshold was refused
+   before (`l3_thereIsNoThreshold_aShortCooldownShowsAsALongOneDoes`). **The seat's placeholder, to be dated in the
+   code and OPEN FOR BEN:** a refused press that is part of a HELD stream shows no line; a fresh click does.
+3. **C, vanilla armour converts on arrival. NOT STARTED.** READ by a searcher: `ArrivalClaims.build` lets only WEAPONS
+   claim a material by `craft_result`; leather, iron, golden, copper, chainmail and diamond armour each carry a
+   `craft_result` that mints on craft only; netherite claims through its smithing rows; `wither_rot` shares netherite's
+   material and claims nothing. Enchantments by Ben's answer above.
+
+**No gate file in any of the three: the update gets one gate at its end, as the second update did.** Each PR's body
+lists the gate rows it owes.
