@@ -765,3 +765,17 @@ death inside a wait stalls the run until `/rpg selftest stop`.
 
 **OWED AFTER THE BOOT, OPEN FOR BEN:** no test holds a mount during the launch or float, Jump Boost, a sprint, or a
 launch from water. The run-loop stall on a death is GATE-sunder's finding, still unfixed.
+
+### 2026-12-17, later. STOP 1 ASKED FOR `GATE-solar-divergence`; BEN: BUILD MORE FOR UPDATE 3 FIRST
+
+**The seat asked for Ben's "ready" to boot `GATE-solar-divergence` (stop 1), with the run's steps and its remaining
+risks. Ben's answer, word for word: "Could we continue building for update 3 instead".**
+
+- **No "ready" was given. Nothing is booted.** The boot is deferred on his word, not refused.
+- **The seat's approval of `gate/solar-divergence` `e997623c` stands while the heads it names do not move.** New work
+  stacks ABOVE that head, on its own branches, so the approved head stays where it is. A boot of this gate checks that
+  branch out; a later combined gate for the update, as the second update had, is the seat's to propose when the
+  update's contents are known.
+- **What update 3 holds beyond Solar Divergence is Ben's to say** (stop 3). Section 4 lists what is asked and not
+  answered, what was offered and not taken up, and what is named and not designed. Nothing in it is decided. The seat
+  asked him which of it he wants built.
