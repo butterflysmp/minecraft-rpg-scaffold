@@ -59,8 +59,9 @@ class SlingshotContentTest {
         assertTrue(SlingshotDraw.isSlingshot(s));
         assertEquals(0.5, drawSpeed("slingshot"), "a unit: Ben's half a normal bow's velocity (2026-12-07)");
         assertEquals(3.0, drawSpeed(SlingshotDraw.BOW_ID), "the plain Bow's full-force speed, READ from bow.yml");
-        // Nothing else is a slingshot.
-        assertEquals(1, WEAPONS.all().stream().filter(SlingshotDraw::isSlingshot).count());
+        // Nothing else is a slingshot but the Gilded Slingshot. RESTATED 2026-12-12 (B2, the seat's B7): 1 -> 2.
+        assertEquals(java.util.Set.of("slingshot", "gilded_slingshot"), WEAPONS.all().stream()
+                .filter(SlingshotDraw::isSlingshot).map(WeaponDefinition::id).collect(java.util.stream.Collectors.toSet()));
     }
 
     /**
@@ -148,6 +149,28 @@ class SlingshotContentTest {
         assertTrue(SlingshotItems.modelOf(WEAPONS.find("bow").orElseThrow()).isEmpty(), "a bow wears no slingshot model");
         String pack = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/mining/PackBytes.java"));   // the pack's FILES moved here from MiningPack (L1, 2026-12-11)
         assertTrue(pack.contains("\"assets/rpg/items/slingshot/slingshot.json\""), "the pack ships the file");
+    }
+
+    /**
+     * B3 (2026-12-12): EVERY loaded slingshot, the borrowers included, names a model the pack SHIPS (in PackBytes' list),
+     * and that model's frames finish at THIS weapon's wind_ticks. A borrower whose wind-up differs from its model's would
+     * show a pull that ends early or late; one naming a model the pack lacks shows the missing-model cube.
+     */
+    @Test
+    void everySlingshotWearsAShippedModelScaledToItsOwnWindTicks() throws IOException {
+        String pack = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/mining/PackBytes.java"));
+        int slingshots = 0;
+        for (WeaponDefinition w : WEAPONS.all()) {
+            var key = SlingshotItems.modelOf(w);
+            if (key.isEmpty()) continue;
+            slingshots++;
+            String file = "assets/rpg/items/" + key.get().getKey() + ".json";
+            assertTrue(pack.contains("\"" + file + "\""), w.id() + " wears " + key.get() + ", which the pack does not ship");
+            Matcher m = SCALE.matcher(Files.readString(Path.of("src/main/resources/resourcepack/" + file), StandardCharsets.UTF_8));
+            assertTrue(m.find(), "no scale in " + file);
+            assertEquals(1.0, Double.parseDouble(m.group(1)) * w.windTicks(), 1e-9, w.id() + ": the frames finish at its wind-up");
+        }
+        assertEquals(2, slingshots, "CONTROL: the Slingshot and the Gilded Slingshot");
     }
 
     // ------------------------------------------------------------------ the recipe

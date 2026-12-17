@@ -93,6 +93,24 @@ public final class DamageEnchantItems {
     }
 
     /**
+     * HEAVY SHOTS (B6, 2026-12-12): the flat points this item's ACTIVE {@code base_damage} enchants add to the authored
+     * base of {@code weaponId}, by {@code BaseDamageEnchants.bonus}: an enchant counts only while the weapon holding it is
+     * one it names. The ONE read both {@code WeaponAttackItems} (the stat a shot reads) and {@code ItemEnchantTermsReader}
+     * (the tooltip) take, so the two cannot disagree. Pure over plain values, so a test holds it.
+     */
+    public static double baseDamageOn(EnchantState state, String weaponId, EnchantRegistry enchants) {
+        if (state == null || weaponId == null || enchants == null) return 0.0;
+        java.util.List<io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants.Grant> grants = new java.util.ArrayList<>();
+        for (ActiveEnchant active : state.effective()) {
+            EnchantDefinition definition = enchants.find(active.enchantId()).orElse(null);
+            if (definition == null || definition.effect() != EnchantEffect.BASE_DAMAGE) continue;
+            grants.add(new io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants.Grant(definition.weapons(),
+                    definition.valueByLevel(), active.level()));
+        }
+        return io.github.butterflysmp.rpg.core.enchant.BaseDamageEnchants.bonus(weaponId, grants);
+    }
+
+    /**
      * The damage-enchant grants ACTIVE on this item, keyed by enchant id.
      *
      * <p>Reads {@code EnchantState.effective()}, so the level here is literally the level the

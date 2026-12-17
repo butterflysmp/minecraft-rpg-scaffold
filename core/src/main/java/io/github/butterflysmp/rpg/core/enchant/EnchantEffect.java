@@ -34,6 +34,14 @@ public enum EnchantEffect {
     DAMAGE,
 
     /**
+     * FLAT POINTS ADDED TO THE BASE ATTACK DAMAGE of the weapons the enchant names (Heavy Shots, the seat's B6,
+     * 2026-12-12), inside the gear score. Content token {@code base_damage} (SEAT PLACEHOLDER 2026-12-12). The mechanism
+     * is {@link BaseDamageEnchants}. A SECOND mechanism beside {@link #DAMAGE}, by this enum's own rule: that one
+     * multiplies the scored base; this one adds to the authored figure before anything multiplies it.
+     */
+    BASE_DAMAGE,
+
+    /**
      * A bonus ADDED to the block fraction of the shield it sits on. The mechanism is
      * {@link Bulwark}, and it is read off the blocking stack in the mob-&gt;player rider, so
      * {@code EnchantDefinition} refuses one that is not {@code class: shield}.

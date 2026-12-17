@@ -213,13 +213,29 @@ public final class EnchantRollItems {
                 ? EnchantRoll.armorSlotPool(armor.slot()) : definition.id();
     }
 
-    /** The roll's roster: each enchant's id, class, quantity requirement (ruling H) and element (U1). Tests build it here too. */
+    /**
+     * The roll's roster: each enchant's id, class, quantity requirement (ruling H) and element (U1). Tests build it here too.
+     *
+     * <p>ONE ROLLABLE PER SLOT-0 KEY (B6, 2026-12-12): an enchant naming several weapons (Heavy Shots: the Crossbow and the
+     * Gilded Crossbow) is one entry per weapon, each keyed to that weapon, so {@code EnchantRoll.weaponPoolFor} of either
+     * finds it exactly once and core's roll is unchanged. An entry is WEAPON kind, so the unique and normal pools skip
+     * every one of them. Every enchant naming one weapon or none is one entry, as before.
+     */
     public static List<Rollable> roster(java.util.Collection<EnchantDefinition> enchants) {
         List<Rollable> roster = new ArrayList<>();
         for (EnchantDefinition definition : enchants) {
-            roster.add(new Rollable(definition.id(), definition.gearClass(), definition.requires(), definition.element(),
-                    definition.armorSlot() != null ? EnchantRoll.armorSlotPool(definition.armorSlot()) : definition.weapon(),
-                    definition.guaranteed()));
+            List<String> keys = definition.armorSlot() != null
+                    ? List.of(EnchantRoll.armorSlotPool(definition.armorSlot()))
+                    : definition.weapons();
+            if (keys.isEmpty()) {
+                roster.add(new Rollable(definition.id(), definition.gearClass(), definition.requires(),
+                        definition.element(), null, definition.guaranteed()));
+                continue;
+            }
+            for (String key : keys) {
+                roster.add(new Rollable(definition.id(), definition.gearClass(), definition.requires(),
+                        definition.element(), key, definition.guaranteed()));
+            }
         }
         return roster;
     }

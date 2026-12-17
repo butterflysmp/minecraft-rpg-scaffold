@@ -34,8 +34,9 @@ class UnbreakingDurabilityContentTest {
      */
     private static final List<String> LOSE_UNBREAKING = List.of(
             "blast_fungus", "blaze_kings_staff", "blaze_lantern", "bone_club", "bone_whistle", "broken_bottle",
-            "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern",
-            "mini_golem_seeds", "slingshot");
+            // 2026-12-12 (RESTATED, B7): + gilded_slingshot, a stick as its base is (the material does not change here). Sorted.
+            "crystal_shard_staff", "cursed_emerald", "flint_staff", "gilded_slingshot", "knell_beam", "lapis_staff",
+            "living_lantern", "mini_golem_seeds", "slingshot");
 
     /** The normal slots a roll fills: {@code EnchantRoll.kindOf} names slots 2 and 3 NORMAL. */
     private static final int NORMAL_SLOTS = 2;
@@ -57,7 +58,7 @@ class UnbreakingDurabilityContentTest {
         gear.addAll(new AccessoryLoader(q, 100.0).loadAll(new File(c, "accessories"), id -> false).all());
         EnchantRegistry enchants = EnchantLoader.withWeapons(q, id -> elements.find(id).isPresent(), w::find, false)
                 .loadAll(new File(c, "enchants"));
-        assertEquals(100, gear.size(), "CONTROL: the 100 shipped gear UniqueSlotContentTest counts loaded");
+        assertEquals(103, gear.size(), "CONTROL: the 103 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
         assertTrue(enchants.find("unbreaking").isPresent(), "CONTROL: unbreaking loaded");
         return new Loaded(gear, EnchantRollItems.roster(enchants.all()), ShippedRides.over(w));
     }
@@ -118,7 +119,7 @@ class UnbreakingDurabilityContentTest {
         lost.sort(null);
         assertEquals(LOSE_UNBREAKING, lost);
         assertEquals(6, accessories, "CONTROL: the six accessories UniqueSlotContentTest counts");
-        assertEquals(100 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");
+        assertEquals(103 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
     }
 
     /**
@@ -139,7 +140,8 @@ class UnbreakingDurabilityContentTest {
         }
         assertEquals(new TreeSet<>(List.of("blast_fungus", "blaze_kings_staff", "bone_club", "broken_bottle",
                 "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern",
-                "slingshot")), one, "the items U1 leaves with ONE normal candidate");
+                "slingshot", "gilded_slingshot")), one,   // RESTATED 2026-12-12 (B7): + gilded_slingshot, power alone as its base
+                "the items U1 leaves with ONE normal candidate");
     }
 
     /** The seat's read, executed: every shipped MAGE weapon has no durability, so every one loses Unbreaking. */

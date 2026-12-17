@@ -227,7 +227,9 @@ public final class WeaponLore {
         for (TriggerBinding own : weapon.triggers()) ownTuned.add(CastTunes.tune(own.ability(), terms.behaviours()));
         for (TriggerBinding binding : triggers) {
             AbilityDefinition ability = CastTunes.tune(binding.ability(), terms.behaviours());
-            var damage = WeaponLoreLines.triggerDamage(ability.onHit(), weapon.attackDamage());
+            // B6 (2026-12-12): a weapon_damage hit starts from attack_damage PLUS this item's base_damage enchants
+            // (terms.weaponBase), the base the stat scales, so the Ranged Damage line shows the raised number.
+            var damage = WeaponLoreLines.triggerDamage(ability.onHit(), terms.weaponBase(weapon.attackDamage()));
             // FR5 (2026-12-08): a jump attack has a basic attack's payload but is an ABILITY (a name, prose and a cost), so
             // it renders as an ability block, never as the stat block and never skipped.
             boolean isBasicAttack = DamagePayload.isBasicAttack(ability.onHit())

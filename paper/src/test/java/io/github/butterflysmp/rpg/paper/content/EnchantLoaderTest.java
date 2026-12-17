@@ -274,6 +274,51 @@ class EnchantLoaderTest {
                 + " class: melee; it could never roll")), warnings.toString());
     }
 
+    /**
+     * B6 (2026-12-12): weapon: takes a LIST, each id held to the scalar's rules by name. A behaviour enchant may name one
+     * weapon only, a base_damage enchant must name at least one, and an empty list or a repeated id is refused.
+     */
+    @Test
+    void weaponTakesAListOfLoadedWeapons_andEachRuleIsRefusedByName(@TempDir Path dir) throws IOException {
+        String head = "display_name: \"X\"\nmax_level: 1\nclass: ranger\n";
+        Files.writeString(dir.resolve("two.yml"), head + "effect: base_damage\nweapon: [crossbow, gilded_crossbow]\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("one_in_a_list.yml"), head + "effect: base_damage\nweapon: [crossbow]\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("scalar.yml"), head + "effect: base_damage\nweapon: crossbow\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("empty.yml"), head + "effect: base_damage\nweapon: []\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("unloaded.yml"), head + "effect: base_damage\nweapon: [crossbow, crossbowe]\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("twice.yml"), head + "effect: base_damage\nweapon: [crossbow, crossbow]\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("none.yml"), head + "effect: base_damage\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("wrong_class.yml"), head.replace("ranger", "mage")
+                + "effect: base_damage\nweapon: [crossbow]\nvalue_by_level: [4]\n");
+        Files.writeString(dir.resolve("chain_two.yml"), "display_name: \"C\"\nmax_level: 1\nclass: universal\n"
+                + "effect: hit_chain\nweapon: [crossbow, gilded_crossbow]\n"
+                + "hit_chain:\n  window_ticks: 40\n  cap_percent: 50\n  step_percent_by_level: [10]\n");
+        List<String> warnings = new java.util.ArrayList<>();
+        java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.GearClass>> weapons =
+                id -> id.equals("crossbow") || id.equals("gilded_crossbow")
+                        ? java.util.Optional.of(io.github.butterflysmp.rpg.core.weapon.GearClass.RANGER)
+                        : java.util.Optional.empty();
+        EnchantRegistry r = new EnchantLoader(capturing(warnings), Set.of("kinetic")::contains, weapons, false).loadAll(dir.toFile());
+
+        EnchantDefinition two = r.find("two").orElseThrow(() -> new AssertionError(warnings.toString()));
+        assertEquals(List.of("crossbow", "gilded_crossbow"), two.weapons());
+        assertTrue(two.isWeaponSpecific());
+        assertTrue(assertThrows(IllegalStateException.class, two::weapon).getMessage().contains("read weapons()"));
+        assertEquals(List.of("crossbow"), r.find("one_in_a_list").orElseThrow().weapons());
+        assertEquals("crossbow", r.find("scalar").orElseThrow().weapon(), "the control: a scalar reads as before");
+        for (String refused : List.of("empty", "unloaded", "twice", "none", "wrong_class", "chain_two")) {
+            assertTrue(r.find(refused).isEmpty(), refused + " loaded: " + warnings);
+        }
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("'empty' declares weapon: [] with no weapon in it")), warnings.toString());
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("'unloaded' declares weapon: 'crossbowe'")
+                && w.contains("not a loaded weapon")), warnings.toString());
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("'twice' names a weapon twice")), warnings.toString());
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("'none' has effect: base_damage and names no weapon")), warnings.toString());
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("'wrong_class' declares weapon: crossbow (class ranger) and"
+                + " class: mage")), warnings.toString());
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("chain_two")), warnings.toString());
+    }
+
     /** The 3-argument loader knows no weapon, so ANY weapon: is refused (every test that loads the normal roster). */
     @Test
     void theLoaderWithNoWeaponsRefusesEveryWeaponKey(@TempDir Path dir) throws IOException {
@@ -292,10 +337,10 @@ class EnchantLoaderTest {
     @Test
     void noElementKeyIsANormalEnchant() throws IOException {
         EnchantRegistry r = shippedElementsLoader().loadAll(shippedEnchantsDir());
-        assertEquals(43, r.size(), "2026-12-08: + soul_bond, 43 (ls content/enchants/*.yml | wc -l); 2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); the twenty-four shipped enchants (recounted: ls content/enchants/*.yml | wc -l; 23 before sharpened_glass, 2026-11-25; 22 before mana_burn, 21 before wildfire, 16 before the five cast tunes, 2026-11-24)");
-        assertEquals(27, r.all().stream().filter(e -> e.element() == null && e.weapon() == null).count(), "twenty-seven name no element or weapon (2026-12-08: + soul_bond; 2026-12-08: + empower, + thick_skin; 2026-12-07: + extended_mag; 2026-12-01: + blink, + mirage, + blink_range; + radiant_pulse, + pulsar, + overflow, + refund, class: accessory, in no pool; 2026-11-30: + one_of_us, class: accessory, in no pool; 2026-11-28: + soul_bank; + chronos, whose armor_slot puts it in slot 0, not the normal pool; + recovery; 2026-11-27: + mana_battery; grep -L -E '^(element|weapon):' content/enchants/*.yml | wc -l)");
-        assertEquals(List.of("airburst_flames", "cluster_bombs", "drumming_beat", "early_toll", "echo_beam", "fast_and_fungal", "focused_beam", "lapis_crystal", "large_sparks", "polished_scepter", "sharp_crystals", "sharpened_glass", "shatter_caps", "wildfire"), r.all().stream().filter(EnchantDefinition::isWeaponSpecific)
-                .map(EnchantDefinition::id).sorted().toList(), "the fourteen weapon-specific enchants (nine of them guaranteed; 2026-11-26: + drumming_beat (guaranteed), 13 / 8 at 921c953c; 2026-11-25: + sharpened_glass; 2026-11-26: + fast_and_fungal, + cluster_bombs (not guaranteed); grep -lE '^weapon:' content/enchants/*.yml | wc -l)");
+        assertEquals(44, r.size(), "2026-12-12: + heavy_shots, 44 (ls content/enchants/*.yml | wc -l; RESTATED, B7: 43 -> 44); 2026-12-08: + soul_bond, 43 (ls content/enchants/*.yml | wc -l); 2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); the twenty-four shipped enchants (recounted: ls content/enchants/*.yml | wc -l; 23 before sharpened_glass, 2026-11-25; 22 before mana_burn, 21 before wildfire, 16 before the five cast tunes, 2026-11-24)");
+        assertEquals(27, r.all().stream().filter(e -> e.element() == null && e.weapons().isEmpty()).count(), "twenty-seven name no element or weapon (2026-12-08: + soul_bond; 2026-12-08: + empower, + thick_skin; 2026-12-07: + extended_mag; 2026-12-01: + blink, + mirage, + blink_range; + radiant_pulse, + pulsar, + overflow, + refund, class: accessory, in no pool; 2026-11-30: + one_of_us, class: accessory, in no pool; 2026-11-28: + soul_bank; + chronos, whose armor_slot puts it in slot 0, not the normal pool; + recovery; 2026-11-27: + mana_battery; grep -L -E '^(element|weapon):' content/enchants/*.yml | wc -l)");
+        assertEquals(List.of("airburst_flames", "cluster_bombs", "drumming_beat", "early_toll", "echo_beam", "fast_and_fungal", "focused_beam", "lapis_crystal", "large_sparks", "polished_scepter", "sharp_crystals", "sharpened_glass", "shatter_caps", "wildfire", "heavy_shots").stream().sorted().toList(), r.all().stream().filter(EnchantDefinition::isWeaponSpecific)
+                .map(EnchantDefinition::id).sorted().toList(), "the fifteen weapon-specific enchants (RESTATED 2026-12-12, B7: 14 -> 15, + heavy_shots, which names two weapons by a list; nine of them guaranteed; 2026-11-26: + drumming_beat (guaranteed), 13 / 8 at 921c953c; 2026-11-25: + sharpened_glass; 2026-11-26: + fast_and_fungal, + cluster_bombs (not guaranteed); grep -lE '^weapon:' content/enchants/*.yml | wc -l)");
         assertEquals("living_lantern", r.find("airburst_flames").orElseThrow().weapon());
     }
 

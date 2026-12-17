@@ -1,0 +1,38 @@
+# THE GILDED BOW (the seat's brief, 2026-12-12, B2). Ben, verbatim: "Next I want to build some new Ranger Weapons.
+# Gilded Slingshot, Gilded Bow, Gilded Crossbow. These are improved versions of the normal three obtained from the
+# nether. But we will add that in the loot pass. They will also have skins later with our pack"; "Gilded Bow / Damage
+# 36 / Draw time 1.0s / Kinetic Uncommon".
+#
+# bow.yml WITH ONLY THESE DIFFERENCES (GildedWeaponsContentTest holds every other field equal): its id and name, rarity
+# uncommon, attack_damage 36, and no craft_result (a crafted or dropped vanilla bow still becomes the plain Bow). It
+# draws, fires through the bow engine, reloads the PLAYER's quiver and wears as the Bow does (that file's header is the
+# account). No recipe: reached by `rpg give` until the loot pass.
+#
+# ITS LOOK, UNTIL BEN'S SKIN (B3): its material's, a vanilla bow (draw_ticks 20 is vanilla's own, so BowModels gives it
+# no rpg:bow/ model, as it gives the Bow none).
+
+id: gilded_bow
+display_name: "Gilded Bow"     # BEN
+element: kinetic               # BEN: "Kinetic"
+rarity: uncommon               # BEN: "Uncommon" (the Bow is common)
+class: ranger
+ranger_type: bow
+draw_ticks: 20                 # BEN: "Draw time 1.0s" (the Bow's 20)
+material: bow
+attack_damage: 36              # BEN: "Damage 36" (the Bow's 23)
+reload_ticks: 160              # the Bow's (Ben, 2026-12-08: "Increase the base quiver reload time to 8s")
+ammo: arrow
+triggers:
+  draw:
+    cast:
+      type: projectile
+      speed: 3.0               # READ: vanilla's bow arrow at full force (power x 3.0f)
+      gravity: 0.05            # READ: AbstractArrow.getDefaultGravity
+      drag: 0.99               # N4 (2026-12-05): READ, AbstractArrow.getAirDrag 0.99f, applied after the move and before gravity
+      max_lifetime_ticks: 120  # ours; vanilla's arrow has no flight limit (above)
+      body: arrow
+    on_hit:
+      - type: weapon_damage
+        element: kinetic
+      - type: knockback
+        strength: 0.1          # Ben, 2026-12-05: "2. sure" (0.1, the short bows' value, as a starting point)

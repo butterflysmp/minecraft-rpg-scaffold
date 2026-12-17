@@ -39,7 +39,8 @@ public final class BehaviourItems {
         for (ActiveEnchant active : state.effective()) {
             find.apply(active.enchantId())
                     .filter(EnchantDefinition::isBehavioural)
-                    .filter(def -> def.weapon() == null || def.weapon().equals(weaponId))
+                    // weaponId != null FIRST: an immutable list's contains(null) throws (BehaviourWeaponFilterTest's null row).
+                    .filter(def -> def.weapons().isEmpty() || (weaponId != null && def.weapons().contains(weaponId)))
                     .ifPresent(def -> out.add(new ActiveBehaviour(def.id(), active.level(), def.behaviour())));
         }
         return List.copyOf(out);

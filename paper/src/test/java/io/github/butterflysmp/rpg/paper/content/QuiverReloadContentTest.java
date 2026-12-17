@@ -46,8 +46,8 @@ class QuiverReloadContentTest {
     void everyBowAuthorsTheOneBase() {
         Map<String, Integer> reloads = bowReloads();
         assertFalse(reloads.isEmpty(), "the walk found no bow at all");
-        assertEquals(List.of("bow", "dragons_plume", "short_bow", "withered_shortbow"), List.copyOf(reloads.keySet()),
-                "the bows read");
+        assertEquals(List.of("bow", "dragons_plume", "gilded_bow", "short_bow", "withered_shortbow"), List.copyOf(reloads.keySet()),
+                "the bows read (RESTATED 2026-12-12, B7: + gilded_bow)");
         for (Map.Entry<String, Integer> e : reloads.entrySet()) {
             assertEquals(BASE, e.getValue(), e.getKey() + "'s reload_ticks");
         }

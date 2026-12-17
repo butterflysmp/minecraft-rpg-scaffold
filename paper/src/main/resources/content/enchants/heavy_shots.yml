@@ -1,0 +1,20 @@
+# HEAVY SHOTS (the seat's brief, 2026-12-12, B6). Ben, verbatim: "Some new enchants / Gilded Crossbow & Regular Crossbow
+# (Weapon Slot) : Heavy Shots - +4/8/12 damage".
+#
+# THE RULE (the seat's): the level's value is ADDED TO THE WEAPON'S AUTHORED attack_damage, INSIDE the base, so the gear
+# score and Power multiply it as they multiply the weapon: (attack_damage + value) x score/100 x the rest of the sum,
+# unchanged. One place does the addition (core BaseDamageEnchants.scaledBase); the ATTACK_DAMAGE stat a shot reads and
+# the tooltip's Ranged Damage line both reach it. EXECUTED (BaseDamageEnchantsTest): the Crossbow at score 100 hits
+# 41 / 45 / 49, the Gilded Crossbow 80 / 84 / 88, and the Crossbow at score 200 with Heavy Shots III and Power III 112.7.
+#
+# NAME THE QUANTITY. It moves attack_damage: Crossbow 37, Gilded Crossbow 76. Both non-zero and continuous, so a flat
+# curve grants what it says. ELIGIBILITY: a WEAPON-SLOT enchant (slot 0) of exactly the two weapons below, and read only
+# while one of them is in his hand. Never the Bow, the Boltor or any other crossbow (GildedWeaponsContentTest).
+display_name: "Heavy Shots"            # BEN
+icon: anvil                            # SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN. Cosmetic; defaults to enchanted_book
+max_level: 3                           # BEN: three values
+effect: base_damage                    # SEAT PLACEHOLDER 2026-12-12: the effect's content token
+class: ranger
+# A WEAPON-SLOT ENCHANT OF SEVERAL WEAPONS (B6): weapon: takes a list since 2026-12-12; a single id still loads as before.
+weapon: [crossbow, gilded_crossbow]    # BEN: "Gilded Crossbow & Regular Crossbow (Weapon Slot)"
+value_by_level: [4, 8, 12]             # BEN: "+4/8/12 damage"

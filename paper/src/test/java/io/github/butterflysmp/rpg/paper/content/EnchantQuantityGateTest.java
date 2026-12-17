@@ -49,7 +49,10 @@ class EnchantQuantityGateTest {
             Map.entry("broken_bottle", "unbreaking"), Map.entry("crystal_shard_staff", "unbreaking"),
             Map.entry("cursed_emerald", "unbreaking"), Map.entry("flint_staff", "unbreaking"),
             Map.entry("knell_beam", "unbreaking"), Map.entry("lapis_staff", "unbreaking"),
-            Map.entry("living_lantern", "unbreaking"));
+            Map.entry("living_lantern", "unbreaking"),
+            // 2026-12-12 (B2, B4; RESTATED, B7): + two gilded weapons, each losing exactly its base's row above. The Gilded
+            // Crossbow, like the Crossbow, has a magazine and a reload and loses nothing, so it is absent as its base is.
+            Map.entry("gilded_bow", "extended_mag"), Map.entry("gilded_slingshot", "deft_hands,extended_mag,unbreaking"));
             // 2026-12-07 (the seat's E1): expanded_quiver is class armor, so no weapon's class-alone pool holds it either,
             // and the before/after of this row cannot see it. The four bows (Q2) and these two lost it, and it left the map
             // entirely: ExpandedQuiverContentInvariantTest.noWeaponRollsExpandedQuiver pins that no weapon rolls it.

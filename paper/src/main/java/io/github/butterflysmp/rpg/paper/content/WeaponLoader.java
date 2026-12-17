@@ -160,7 +160,9 @@ public final class WeaponLoader {
             "id", "display_name", "element", "rarity", "class", "material",
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
             "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting",
-            "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks", "dev_item");
+            "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks", "dev_item",
+            // B3 (2026-12-12): a slingshot's BORROWED pack model (RangerSpec.model).
+            "model");
 
     /**
      * Every key a single {@code triggers:} entry may author -- a SEPARATE namespace from
@@ -476,8 +478,15 @@ public final class WeaponLoader {
             if (s.contains("draw_ticks") || s.contains("charge_fan") || s.contains("wind_ticks")) {
                 throw new IllegalArgumentException("weapon '" + id + "' declares a bow's draw or a slingshot's wind-up but no ranger_type");
             }
+            if (s.contains("model")) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares model: but no ranger_type; model is a slingshot's");
+            }
             return Optional.empty();
         }
+        // B3 (2026-12-12): the slingshot whose pack model this one wears. RangerSpec refuses it on anything else, and blank.
+        Optional<String> model = s.contains("model")
+                ? Optional.of(String.valueOf(s.get("model")).trim().toLowerCase(java.util.Locale.ROOT))
+                : Optional.empty();
         // T4 (2026-12-05): a bow's draw. RangerSpec refuses them on a crossbow, and charge_fan without draw_ticks.
         int drawTicks = s.getInt("draw_ticks", 0);
         boolean chargeFan = s.getBoolean("charge_fan", false);
@@ -489,7 +498,7 @@ public final class WeaponLoader {
                     + "'; expected bow, crossbow or slingshot");
         }
         if (rawException == null) {
-            return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.empty(), drawTicks, chargeFan, windTicks));
+            return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.empty(), drawTicks, chargeFan, windTicks, model));
         }
         io.github.butterflysmp.rpg.core.weapon.RangerException exception =
                 io.github.butterflysmp.rpg.core.weapon.RangerException.fromName(rawException);
@@ -497,7 +506,7 @@ public final class WeaponLoader {
             throw new IllegalArgumentException("Unknown ranger_exception '" + rawException + "' in weapon '" + id
                     + "'; expected soul_fed or other_ammo");
         }
-        return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.of(exception), drawTicks, chargeFan, windTicks));
+        return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.of(exception), drawTicks, chargeFan, windTicks, model));
     }
 
     private static Rarity rarity(String raw) {

@@ -67,13 +67,15 @@ class PlayerQuiverContentTest {
                 assertTrue(w.reloadTicks() > 0, w.id() + " declares a reload");
             }
         }
-        assertEquals(Map.of("boltor", 8, "breacher", 2, "crossbow", 5, "dragons_breath", 5, "locust", 12),
-                sized, "the five crossbows' magazines, unmoved");
-        assertEquals(new TreeMap<>(Map.of(
-                "bow", "PLAYER_QUIVER", "short_bow", "PLAYER_QUIVER", "withered_shortbow", "PLAYER_QUIVER",
-                "dragons_plume", "PLAYER_QUIVER",
-                "boltor", "ITEM", "breacher", "ITEM", "crossbow", "ITEM", "dragons_breath", "ITEM", "locust", "ITEM")),
-                stores, "the slingshot and the Revenant Repeater use no store, so are absent");
+        assertEquals(Map.of("boltor", 8, "breacher", 2, "crossbow", 5, "dragons_breath", 5, "gilded_crossbow", 6, "locust", 12),
+                sized, "the six crossbows' magazines (RESTATED 2026-12-12, B7: five -> six, + gilded_crossbow's 6, Ben's \"Magazine 6\"); the five unmoved");
+        // RESTATED 2026-12-12 (B7): + the gilded bow and crossbow, each its base's store. Eleven pairs pass Map.of's ten.
+        assertEquals(new TreeMap<>(Map.ofEntries(
+                Map.entry("bow", "PLAYER_QUIVER"), Map.entry("short_bow", "PLAYER_QUIVER"), Map.entry("withered_shortbow", "PLAYER_QUIVER"),
+                Map.entry("dragons_plume", "PLAYER_QUIVER"), Map.entry("gilded_bow", "PLAYER_QUIVER"),
+                Map.entry("boltor", "ITEM"), Map.entry("breacher", "ITEM"), Map.entry("crossbow", "ITEM"),
+                Map.entry("dragons_breath", "ITEM"), Map.entry("locust", "ITEM"), Map.entry("gilded_crossbow", "ITEM"))),
+                stores, "the slingshot, the Gilded Slingshot and the Revenant Repeater use no store, so are absent");
     }
 
     /**

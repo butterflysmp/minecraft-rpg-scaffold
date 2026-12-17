@@ -27,16 +27,33 @@ import java.util.Optional;
  * @param critPercentPoints the summed CRIT_CHANCE enchant points ({@code EnchantValues.totalFor}), as the stat takes them
  * @param prose             the replacement ability description each active behaviour enchant authors
  *                          ({@code ability_description:}, T7), by enchant id; absent when it authors none
+ * @param baseDamage        the flat points its active BASE_DAMAGE enchants add to THIS weapon's authored attack_damage
+ *                          ({@code BaseDamageEnchants.bonus}; Heavy Shots, B6, 2026-12-12), before the score scales it
  */
 public record ItemEnchantTerms(List<ActiveBehaviour> behaviours, double damagePercent, double critPercentPoints,
-                               Map<String, List<String>> prose) {
+                               Map<String, List<String>> prose, double baseDamage) {
 
     /** An unenchanted item: every term neutral, so every line renders exactly as it did before this slice. */
-    public static final ItemEnchantTerms NONE = new ItemEnchantTerms(List.of(), 0.0, 0.0, Map.of());
+    public static final ItemEnchantTerms NONE = new ItemEnchantTerms(List.of(), 0.0, 0.0, Map.of(), 0.0);
 
     public ItemEnchantTerms {
         behaviours = behaviours == null ? List.of() : List.copyOf(behaviours);
         prose = prose == null ? Map.of() : Map.copyOf(prose);
+    }
+
+    /** Every term but base damage: every caller written before Heavy Shots (B6, 2026-12-12). */
+    public ItemEnchantTerms(List<ActiveBehaviour> behaviours, double damagePercent, double critPercentPoints,
+                            Map<String, List<String>> prose) {
+        this(behaviours, damagePercent, critPercentPoints, prose, 0.0);
+    }
+
+    /**
+     * THE AUTHORED BASE A weapon_damage HIT OF THIS ITEM STARTS FROM: the weapon's {@code attack_damage} plus
+     * {@link #baseDamage}, the figure {@code BaseDamageEnchants.scaledBase} scales, so the tooltip's damage line is the
+     * stat's. Equal to {@code attackDamage} for every item with no such enchant.
+     */
+    public double weaponBase(double attackDamage) {
+        return attackDamage + baseDamage;
     }
 
     /**

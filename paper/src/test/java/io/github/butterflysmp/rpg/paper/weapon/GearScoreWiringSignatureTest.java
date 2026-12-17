@@ -97,7 +97,12 @@ class GearScoreWiringSignatureTest {
     @Test
     void weaponDamageIsSCALEDByTheHeldItemsScore() throws IOException {
         List<String> lines = read(ATTACK, 60);
-        assertTrue(indexOf(lines, "GearScore.scaledDamage(weapon.attackDamage(), score)") > 0,
+        // NEEDLE MOVED 2026-12-12 (B6, Heavy Shots; RESTATED, B7): the stat is BaseDamageEnchants.scaledBase(attack_damage,
+        // the item's base_damage, score), which IS GearScore.scaledDamage(attack_damage + base, score) (core's
+        // BaseDamageEnchantsTest executes it at score 200). It was "GearScore.scaledDamage(weapon.attackDamage(), score)".
+        // BOTH HALVES OF THE CALL ARE NEEDLES: the first names the seam, the second that the score is its last argument.
+        assertTrue(indexOf(lines, "BaseDamageEnchants.scaledBase(weapon.attackDamage(),") > 0
+                        && indexOf(lines, "DamageEnchantItems.baseDamageOn(EnchantItems.read(held, keys), weapon.id(), enchants), score)));") > 0,
                 "the MAIN_HAND modifier must be the SCALED damage. Without this the stat converges to"
                         + " the authored figure and no weapon in the game scales, while the tooltip"
                         + " says it does.");

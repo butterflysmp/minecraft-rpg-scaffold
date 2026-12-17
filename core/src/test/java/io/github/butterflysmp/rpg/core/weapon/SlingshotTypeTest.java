@@ -125,4 +125,25 @@ class SlingshotTypeTest {
         assertEquals(RangerType.SLINGSHOT, RangerType.fromName("slingshot"));
         assertEquals(RangerType.SLINGSHOT, RangerType.fromName(" Slingshot "));
     }
+
+    // ------------------------------------------------------------------ B3 (2026-12-12): a borrowed model
+
+    /** The Gilded Slingshot wears the Slingshot's pack model until Ben's skin: model: slingshot. */
+    @Test
+    void aSlingshotMayBorrowAnotherSlingshotsModel() {
+        RangerSpec gilded = new RangerSpec(RangerType.SLINGSHOT, Optional.empty(), 0, false, 12, Optional.of("slingshot"));
+        assertEquals(Optional.of("slingshot"), gilded.model());
+        assertEquals(Optional.empty(), RangerSpec.slingshot(12).model(), "absent: it wears its own id's model");
+    }
+
+    @Test
+    void onlyASlingshotMayBorrowAModel_andABlankOneIsRefused() {
+        String bow = refused(() -> new RangerSpec(RangerType.BOW, Optional.empty(), 20, false, 0, Optional.of("slingshot")));
+        assertTrue(bow.contains("model is a slingshot's"), bow);
+        String crossbow = refused(() -> new RangerSpec(RangerType.CROSSBOW, Optional.empty(), 0, false, 0,
+                Optional.of("slingshot")));
+        assertTrue(crossbow.contains("model is a slingshot's"), crossbow);
+        String blank = refused(() -> new RangerSpec(RangerType.SLINGSHOT, Optional.empty(), 0, false, 12, Optional.of(" ")));
+        assertTrue(blank.contains("a blank model"), blank);
+    }
 }

@@ -75,7 +75,8 @@ class WildfireContentTest {
     void itSharesSlotZeroWithAirburstFlames() {
         EnchantRegistry r = shipped();
         assertEquals(List.of("airburst_flames", "wildfire"), r.all().stream()
-                .filter(d -> "living_lantern".equals(d.weapon())).map(EnchantDefinition::id).sorted().toList());
+                // weapons(), not weapon() (2026-12-12, B6): Heavy Shots names two weapons, and weapon() refuses to pick one.
+                .filter(d -> d.weapons().contains("living_lantern")).map(EnchantDefinition::id).sorted().toList());
         assertEquals(0, io.github.butterflysmp.rpg.core.enchant.EnchantRoll.WEAPON_SLOT,
                 "both roll in the weapon slot, whose ONE active candidate is the only one that acts (B2)");
     }
