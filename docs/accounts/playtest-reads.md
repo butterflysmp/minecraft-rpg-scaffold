@@ -3449,3 +3449,435 @@ stick was.
 - Restated with it: `GildedWeaponsContentTest.PACK_SHA1`; `MiningPackTest.theFileListIsExactlyTheTree` (53 -> 55);
   `MiningPackTest.theTextFilesAreLfSoTheHashDoesNotDependOnTheCheckout` (34 -> 35); `WeaponModelsPackTest`'s walk
   (+ the model, + the picture).
+
+## SP1 TO SP7. VANILLA'S SPEARS, BEFORE THEY BECOME WEAPONS OF OURS (melee/a-spear-reads, the seat's brief of 2026-12-14) — APPENDED, READS ONLY, NOTHING BUILT
+
+Ben, 2026-12-14: *"I looked at it and i'm going to make some tweaks and send the other phases later. In the mean time,
+I'd like to mint spears and bring them up to speed."* The seat's brief asks P1 to P7; they are answered here as SP1 to
+SP7, because this file already has a P9 and a P10. Every line number is at `139d1201` (`pack/e-slingshot-rest`).
+Paths: `P/` is `paper/src/main/java/io/github/butterflysmp/rpg/paper/`, `C/` is
+`core/src/main/java/io/github/butterflysmp/rpg/core/`. Each statement is marked **READ** (the code or data that does it
+was read), **INFERRED** (follows from what was read, not seen directly) or **UNVERIFIED**. **The instruments:** `javap
+-p -c -constants` on `run/versions/26.3/paper-26.3.jar` (its manifest: `Implementation-Version: 26.3-273-f9a9898`,
+`Build-Number: 273`, the pin in `pom.xml`); the server jar's own `data/` files; `javap` on the pinned
+`paper-api-26.3.build.273-stable` jar; and, for what the CLIENT sends, `javap` on `.minecraft/versions/26.3/26.3.jar`
+(its `version.json` says `26.3`), extracted read-only into the scratchpad. Every per-tier number below that comes out
+of float arithmetic was EXECUTED: a scratch Java program repeating the bytecode's own operations (`f * 20f` then
+`(int)`, `(double)(1f / f) - 4.0`, and so on) printed them. None was worked out by hand.
+
+### IN PLAIN WORDS (for Ben)
+
+**What a spear is in vanilla.** There are seven, the same tiers as the swords. Next to the sword of its tier, a spear
+hits much more weakly with a left click (iron: 3 against the sword's 6) and swings a little slower (iron: about once a
+second, against the sword's 1.6 times). In exchange it reaches further: 2 to 4.5 blocks, where a sword reaches 0 to 3.
+**A spear cannot hit anything closer than 2 blocks.** Each spear lasts exactly as long as the sword of its tier.
+
+**Left click, the jab.** It only goes off when the attack bar is full. It hits EVERY creature on a straight line from 2
+to 4.5 blocks in front of you, not just the one under the crosshair, and pushes each one back. It never knocks a rider
+off. A jab into empty air still happens. It is not a normal attack: no sweep and no critical hit.
+
+**Holding right click, the charge.** You keep your full walking and sprinting speed. For the first 0.4 to 0.75 seconds
+(by tier) nothing happens. After that, every tick, the spear checks the same 2-to-4.5-block line in front of you. Three
+things can happen to a creature on that line, and each has its own rule:
+- **Damage** if you are closing on it at 4.6 blocks a second or more. The hit is worth 1, plus your closing speed
+  times the tier's multiplier, rounded down: an iron spear closing at 8 blocks a second hits for 8. **The charge
+  ignores how strong the spear is:** the material's bonus is not in it, and neither is the attack bar.
+- **Knockback** if you yourself are moving at 5.1 blocks a second or more.
+- **Knocking a rider off its mount** if you yourself are moving at 9 to 14 blocks a second, by tier. That is a
+  galloping mount's speed, not a sprint's; what speed a sprint or a horse actually reaches was not read.
+
+Each rule also has a time limit, counted from when the charge starts to count. Knock-off goes first (after 2.5 to 5
+seconds), knockback next (5.5 to 10), damage last (8.75 to 15). One creature can be charged once every half second.
+The charge can hit several creatures at once.
+
+**A creature holding a spear** charges the same way, but at a fifth of each speed threshold. Spears turn up in vanilla
+on some zombies, husks and zombie villagers; the zombie riding a naturally spawned zombie horse; some husks riding a
+camel; some piglins; and some zombified piglins. **Our own Skreel already carries an iron spear.**
+
+**Today, in our game, a plain spear is a fist.** Since the punch (#536), anything that is not a weapon of ours deals the
+flat punch, 5. A jab deals 5 to EVERY mob on its line, each with its own red flash, number and push. A charge deals 5
+each time it lands on a mob, at most once every half second per mob, however fast you are going. A spear-holding mob
+that hits you deals its usual melee number, from what it is holding, whether it jabbed or charged.
+
+**How a player gets one today:** crafted (a diagonal: the tier's material at top right, sticks in the middle and
+bottom left); netherite by the smithing table from a diamond spear; or found in eight kinds of chest. No villager sells
+one. Nothing of ours turns a vanilla spear into one of our weapons: it stays plain.
+
+**Making it ours.** Most of the work is already there: a spear file can name a spear as its material, claim it when
+crafted or picked up, and mint it. Three things would behave differently from a sword and are listed in SP6. (1) A
+jab deals the full weapon damage to EVERY mob on its line. (2) The charge would deal our weapon damage on each hit,
+whatever the speed. (3) A spear never builds or spends Strength, because neither the game's normal swing nor its
+critical hit happens with a spear. SP7 lists, for each of the two attacks, the ways to make it deal our damage or to
+switch it off.
+
+### SP1. The seven spears as registered, each beside the sword of its tier — READ, figures EXECUTED
+
+READ: `Items.<clinit>` registers each spear as `new Item.Properties().spear(ToolMaterial.<TIER>, nine floats)` (iron,
+golden, diamond and netherite as listed; the wooden one adds `cookingFuel`, the netherite one adds `fireResistant`).
+Each sword is `.sword(ToolMaterial.<TIER>, 3.0f, -2.4f)`. `Item$Properties.spear` writes the spear's ATTACK_DAMAGE
+modifier as `0 + material.attackDamageBonus` and its ATTACK_SPEED modifier as `(1 / swing seconds) - 4`, both
+`ADD_VALUE` on `MAINHAND`. `ToolMaterial.createSwordAttributes` writes `3 + bonus` and `-2.4`. A player's base attack
+damage is 1.0 (`Player.createAttributes`, `dconst_1`, re-read) and base attack speed 4.0 (N2's read). Durability and
+enchantability come from `ToolMaterial` for both kinds (`applyCommonProperties` and the first three calls in `spear`).
+
+| tier | spear attack damage | spear attacks / s | spear reach (blocks) | sword attack damage | sword attacks / s | sword reach | durability, both | enchantability, both |
+|---|---|---|---|---|---|---|---|---|
+| wooden | 1.0 | 1.538 | 2.0 to 4.5 | 4.0 | 1.6 | 0 to 3.0 | 59 | 15 |
+| stone | 2.0 | 1.333 | 2.0 to 4.5 | 5.0 | 1.6 | 0 to 3.0 | 131 | 5 |
+| copper | 2.0 | 1.176 | 2.0 to 4.5 | 5.0 | 1.6 | 0 to 3.0 | 190 | 13 |
+| golden | 1.0 | 1.053 | 2.0 to 4.5 | 4.0 | 1.6 | 0 to 3.0 | 32 | 22 |
+| iron | 3.0 | 1.053 | 2.0 to 4.5 | 6.0 | 1.6 | 0 to 3.0 | 250 | 14 |
+| diamond | 4.0 | 0.952 | 2.0 to 4.5 | 7.0 | 1.6 | 0 to 3.0 | 1561 | 10 |
+| netherite | 5.0 | 0.870 | 2.0 to 4.5 | 8.0 | 1.6 | 0 to 3.0 | 2031 | 15 |
+
+- **Attacks per second** are the executed doubles rounded to three places: wooden `1.5384615659713745`, stone
+  `1.3333333730697632`, copper `1.1764705181121826`, golden and iron `1.0526316165924072`, diamond `0.9523810148239136`,
+  netherite `0.8695652484893799`; every sword `1.5999999046325684`. READ (the operands), EXECUTED (the values).
+- **Reach.** A spear carries an `ATTACK_RANGE` component, `AttackRange(min_reach 2.0, max_reach 4.5,
+  min_creative_reach 2.0, max_creative_reach 6.5, hitbox_margin 0.125, mob_factor 0.5)`, the same for every tier. A
+  sword carries none. With none, `LivingEntity.getAttackRangeWith` falls back to `AttackRange.defaultFor`, which is `0`
+  to the wielder's `ENTITY_INTERACTION_RANGE` (registered default `3.0`, which `Player.createAttributes` does not
+  override), with margin 0 and mob factor 1. READ. The spear does not change the player's interaction-range attribute;
+  it replaces the reach of its own attacks. READ. How `mob_factor` scales a mob's reach was not read: UNVERIFIED.
+- **Other attributes:** none. Each item carries exactly the two modifiers above. READ.
+- Both kinds carry `minecraft:weapon` with item damage per attack 1 (`new Weapon(1)`). READ. A sword also carries a
+  `minecraft:tool` (cobweb and sword-efficient blocks); a spear carries none. READ.
+- `docs/accounts/reads-26.3.md` B011 already records that `Item$Properties.spear` did not change in fact from 26.1.2 to
+  26.3 (only `SWING_ANIMATION` was renamed `ATTACK_ANIMATION`). READ.
+
+### SP2. What a spear has that a sword does not, and what each piece does — READ unless marked
+
+**The components `Item$Properties.spear` adds**, beyond durability, repair and enchantability, with the nine floats
+mapped to their fields by reading the method (parameters `f2` to `f10` in order):
+
+| component | value |
+|---|---|
+| `minecraft:damage_type` | `minecraft:spear` (`exhaustion 0.1`, `message_id "spear"`, `scaling when_caused_by_living_non_player`; in the damage-type tags `is_player_attack` and `no_knockback`) |
+| `minecraft:kinetic_weapon` | `contact_cooldown_ticks 10`, `delay_ticks = (int)(f4 x 20)`, `dismount_conditions = (max (int)(f5 x 20) ticks, min_speed f6)`, `knockback_conditions = (max (int)(f7 x 20), min_speed f8)`, `damage_conditions = (max (int)(f9 x 20), min_relative_speed f10)`, `forward_movement 0.38`, `damage_multiplier f3`, use and hit sounds (the wooden spear's own pair, the others share one) |
+| `minecraft:piercing_weapon` | `deals_knockback true`, `dismounts false`, attack and hit sounds |
+| `minecraft:attack_range` | as SP1 |
+| `minecraft:minimum_attack_charge` | `1.0` |
+| `minecraft:attack_animation` | `STAB`, `(int)(f2 x 20)` ticks |
+| `minecraft:use_effects` | `can_sprint true`, `interact_vibrations false`, `speed_multiplier 1.0` |
+
+**Per tier, EXECUTED** (ticks; speeds in blocks per second, because `KineticWeapon.getMotion` is
+`getKnownSpeed().scale(20.0)`):
+
+| tier | jab animation | charge delay | knock-off: within, own speed >= | knockback: within, own speed >= | damage: within, closing speed >= | damage multiplier |
+|---|---|---|---|---|---|---|
+| wooden | 13 | 15 | 100, 14.0 | 200, 5.1 | 300, 4.6 | 0.7 |
+| stone | 15 | 14 | 90, 13.0 | 180, 5.1 | 275, 4.6 | 0.82 |
+| copper | 17 | 13 | 80, 12.0 | 165, 5.1 | 250, 4.6 | 0.82 |
+| golden | 19 | 14 | 70, 13.0 | 170, 5.1 | 275, 4.6 | 0.7 |
+| iron | 19 | 12 | 50, 11.0 | 135, 5.1 | 225, 4.6 | 0.95 |
+| diamond | 21 | 10 | 60, 10.0 | 130, 5.1 | 200, 4.6 | 1.075 |
+| netherite | 23 | 8 | 50, 9.0 | 110, 5.1 | 175, 4.6 | 1.2 |
+
+"Within" counts from the end of the delay: `damageEntities` returns until `elapsed >= delay_ticks`, then subtracts the
+delay, and `Condition.test` requires `elapsed <= max_duration_ticks`. READ.
+
+**The left click (the jab).** READ, server and client:
+- The client (`Minecraft.startAttack`, 26.3 client jar) checks `cannotAttackWithItem(stack, 0)` and sends nothing if the
+  bar is short of the minimum charge. Holding a `piercing_weapon`, it calls `MultiPlayerGameMode.piercingAttack`, which
+  sends `ServerboundPlayerActionPacket(STAB)`, plays the swing locally and returns. This happens BEFORE the branch on
+  what the crosshair is on, so a jab at air is sent. It sends no attack packet and no `ServerboundPunchPacket`.
+- The server (`ServerGamePacketListenerImpl.handlePlayerAction`, case `STAB`): a spectator returns. Then
+  `cannotAttackWithItem(mainHand, 5)`: refused while `(attackStrengthTicker + 5) / delay < minimum_attack_charge`.
+  The server forgives 5 ticks; the client forgives none. Otherwise `PiercingWeapon.attack(player, MAINHAND)`.
+- `PiercingWeapon.attack`: amount = `getAttributeValue(ATTACK_DAMAGE)`, the TOTAL with the item's modifier. Its
+  targets are `ProjectileUtil.getHitEntitiesAlong(attacker, attackRange, canHitEntity, COLLIDER)`, every one of them.
+  Then `stabAttack(slot, each, amount, damage=true, knockback=dealsKnockback, dismount=dismounts)`, then `onAttack`,
+  `postPiercingAttack`, the sounds, and `swingAndResetAttackStrength`.
+- `canHitEntity`: not invulnerable to piercing weapons, alive, and `canBeHitByProjectile` (an `Interaction` is always
+  allowed). A player target also needs `canHarmPlayer`. Never a fellow passenger of the same vehicle.
+- In `Player.stabAttack`, outside a use of this hand, the amount is multiplied by `baseDamageScaleFactor()` =
+  `0.2 + 0.8 x s^2`, with `s = getAttackStrengthScale(0.5)`, and the enchantment bonus by `s`. This is a sword's
+  charge rule.
+- **Knockback:** yes, every tier. **Knock-off:** no, every tier. **Several bodies:** yes.
+- **No crit and no sweep:** both are `Player.attack`'s, and the jab never calls it (SP3). INFERRED from `Player.attack`
+  being absent from the path; `Player.attack` itself was not re-read.
+
+**Holding right click (the charge).** READ:
+- `Item.use` checks components in order: `consumable` (start eating), `equippable` (swap), `blocks_attacks` (raise),
+  `kinetic_weapon` (`startUsingItem`, then the use sound). **An item carrying a `consumable` never charges.**
+  `getUseDuration` is `72000` and `getUseAnimation` is `SPEAR`.
+- Every server tick of the use, `ItemStack.onUseTick` calls `KineticWeapon.damageEntities(stack, remaining, user,
+  usedHandSlot)`. The use survives the stack in the hand being replaced by one of the same item (`updatingUsingItem`
+  tests `ItemStack.isSameItem`), so our wear write-back does not end a charge. INFERRED (that `isSameItem` compares
+  the item only was not re-read).
+- `damageEntities`:
+  - `attackerSpeed` = look direction · the attacker's motion. For a non-player passenger the motion is its root
+    vehicle's; for a player it is always the player's own.
+  - `factor` is 1.0 for a player and 0.2 for any other attacker.
+  - The amount's base is `getAttributeBaseValue(ATTACK_DAMAGE)`, the BASE and not the total
+    (`AttributeMap.getBaseValue`, re-read). Targets: the same line as the jab.
+  - Per target: an `EnderDragonPart` becomes its dragon. A target stabbed by this attacker within
+    `contact_cooldown_ticks` (10) is skipped, otherwise it is remembered.
+  - `relative` = `max(0, attackerSpeed - look · target motion)`.
+  - The three conditions are tested as `elapsed <= max`, `attackerSpeed >= min_speed x factor` and
+    `relative >= min_relative_speed x factor`.
+  - If any holds: `stabAttack(slot, target, (float)base + floor(relative x damage_multiplier), damage, knockback,
+    dismount)`.
+- In `Player.stabAttack`, while the player is using this very hand, the charge scaling above is SKIPPED: **the attack
+  bar does not touch the charge.** The enchantment bonus is added unscaled. READ.
+- A charge's amount is `1.0 + floor(relative x multiplier)` for a player with no base change, plus enchantments.
+  EXECUTED at closing speeds 4.6, 8, 12 and 16 b/s: wooden 4/6/9/12, stone 4/7/10/14, copper 4/7/10/14, iron
+  5/8/12/16, golden 4/6/9/12, diamond 5/9/13/18, netherite 6/10/15/20. **The material's attack bonus is not in it.**
+- **Knock-off:** `stopRiding` on a target that is a passenger, unless its type is tagged
+  `cannot_be_dismounted_by_item_usage` (the tag holds only `minecraft:interaction`, READ).
+- **Movement while held:** `can_sprint true`; the client reads `use_effects.speed_multiplier` in
+  `LocalPlayer.itemUseSpeedMultiplier`. That 1.0 means no slowdown is INFERRED from the name; the method's body was not
+  read. What `forward_movement 0.38` does: UNVERIFIED (no server class reads it beyond its own record).
+- **Several bodies:** yes. **Cooldowns:** the 10-tick contact cooldown per target; the delay; each condition's window.
+  There is no cooldown between charges and no attack-bar gate. Releasing does nothing; a held use lasts up to 72000
+  ticks (INFERRED: nothing in `damageEntities` ends it).
+
+**Lunge**, the spear's own enchantment (`data/minecraft/enchantment/lunge.json`; `supported_items
+#minecraft:enchantable/lunge` = `#minecraft:spears`; max level 3). On `post_piercing_attack`, if the user is not
+riding, not gliding, not in water, and is in creative or has food at 7 or more, it: wears the item 1; adds exhaustion 4
+per level; pushes the user forward 0.458 per level; plays a lunge sound. READ. Spears are also in
+`#minecraft:enchantable/melee_weapon` and `/durability`. READ.
+
+### SP3. The server path of each attack, and the mobs that carry one — READ unless marked
+
+**The jab:** `handlePlayerAction(STAB)` -> `PiercingWeapon.attack` -> `Player.stabAttack` per body. **The charge:**
+`LivingEntity.updatingUsingItem` -> `ItemStack.onUseTick` -> `KineticWeapon.damageEntities` -> `Player.stabAttack` per
+body. `Player.stabAttack`, in order:
+1. Paper's **`PrePlayerAttackEntityEvent`** `(player, target, willAttack = !cannotAttack(target))`. Cancelled, or
+   `cannotAttack`: return false, and nothing happens to that body.
+2. `source = createAttackSource(stack)` = `stack.getDamageSource(player)`: the item's `damage_type`, so
+   `minecraft:spear`, caused by the player.
+3. The enchantment bonus and the charge scaling of SP2.
+4. If damage applies: **`target.hurtOrSimulate(source, amount)`**. For a living target that is the damage path that
+   raises Bukkit's event. `CraftEventFactory.handleEntityDamageEvent` picks the cause: the damager is
+   `eventEntityDamager()`, else `getDirectEntity()` (the player). With a damager, the default is `ENTITY_ATTACK`,
+   replaced only by `knownCause()` or one of a fixed list of types (fireworks, explosions, projectiles, thorns, sonic
+   boom, falling blocks, lightning, dragon breath, magic). `spear` is not in that list, and nothing on this path sets a
+   known cause. **So both attacks raise `EntityDamageByEntityEvent`, cause `ENTITY_ATTACK`, damager the player.** READ,
+   with one INFERRED step: that the event raised with a damager is the `EntityDamageByEntityEvent` subclass, which the
+   sword path through the same factory already shows in game. For a non-living target,
+   `CraftEventFactory.handleNonLivingEntityDamageEvent`.
+5. If knockback applies: `causeExtraKnockback` twice (0.4, then `getKnockback`), each through
+   `LivingEntity.knockback(..., EntityKnockbackEvent.Cause.ENTITY_ATTACK)`. The hurt itself pushes nothing, because
+   `spear` is in `no_knockback`. READ (that `no_knockback` suppresses the hurt's own push is INFERRED from the tag's
+   name).
+6. Knock-off, then `attackVisualEffects`, `setLastHurtMob`, `itemAttackInteraction` (the item's `hurtEnemy` and
+   `postHurtEnemy`, which is where vanilla wear would land), stats and hearts, and food exhaustion
+   `EntityExhaustionEvent.ExhaustionReason.ATTACK`.
+
+- **`Player#attack` is never called by either.** `handleAttack` (the ordinary attack packet) skips everything when the
+  main-hand item `has(PIERCING_WEAPON)`, and a spear's client does not send that packet for a left click anyway (SP2).
+  READ.
+- **The attack bar:** the jab is gated by it (`minimum_attack_charge 1.0`, 5 ticks' grace on the server), scaled by
+  it, and resets it. The charge is neither gated nor scaled by it, and does not reset it. READ.
+- **No `PlayerArmSwingEvent`.** The server raises it only in `handlePunch`, from `ServerboundPunchPacket`, which the
+  client's jab path does not send. READ (server and client jars).
+
+**Mobs that carry a spear on 26.3.** A sweep of every class for the bare field names `*_SPEAR`. Its control: an
+earlier sweep for `_SPEAR:L` had missed Piglin, because a field's name and type are separate constant-pool entries.
+The rerun finds Zombie, ZombifiedPiglin and Piglin, plus:
+
+| mob | how it gets one |
+|---|---|
+| zombie, and the subclasses that do not override `populateDefaultEquipmentSlots` (husk, zombie villager; the drowned overrides it) | `nextFloat() < (HARD ? 0.05 : 0.01)`, then `nextInt(6)`: 0 an iron sword, 1 an **iron spear**, else an iron shovel |
+| zombie horse | on a NATURAL spawn, a ZOMBIE is created as a jockey, given an **iron spear** in the main hand, and set riding it |
+| husk | on a natural spawn, under conditions not itemised (offsets 125 and 140), `nextFloat() < 0.1`: an **iron spear**, a camel husk to ride, and a Parched riding the camel |
+| piglin | `createSpawnWeapon`: `nextFloat() < 0.5` a crossbow; else `nextInt(10) == 0` a **golden spear**, else a golden sword |
+| zombified piglin | `nextInt(20) == 0` a **golden spear**, else a golden sword |
+| **our Skreel** (`content/mobs/skreel.yml`, a wither skeleton) | `main_hand: iron_spear`, always (READ) |
+
+- **How a mob deals spear damage.** The zombie and zombified piglin add `SpearUseGoal` (`addBehaviourGoals`), and the
+  piglin's fight activity adds `SpearApproach`, `SpearAttack` and `SpearRetreat`. Both `startUsingItem` with a
+  `kinetic_weapon` item, so their spear hits are the charge, through `LivingEntity.stabAttack`. That method:
+  - amount: `EnchantmentHelper.modifyDamage(the charge's amount)`;
+  - `target.hurtServer(spear source)`;
+  - knockback and knock-off as the player's;
+  - `hurtEnemy` and post-attack effects.
+  It raises no `PrePlayerAttackEntityEvent`. READ. A mob's ordinary melee (`Mob.doHurtTarget`) also uses
+  `getWeaponItem().getDamageSource`, so a spear-holding mob's plain hit is `minecraft:spear` too, at its full attribute
+  value. READ.
+- **The Skreel:** no class in the wither skeleton's line names a spear goal (the class sweep above). So it never
+  charges and fights with its ordinary melee hit, typed `spear`. INFERRED.
+- Whether mobs can also pick a spear up, and what share of a server's mobs carry one, was not read. UNVERIFIED.
+
+### SP4. Today, in our game — READ unless marked
+
+**(a) A player with a plain vanilla spear left-clicks one of our mobs.**
+1. Every body on the line raises `PrePlayerAttackEntityEvent`:
+   - `onCopyAttacked` (`P/listener/RpgListeners.java` 3340) refuses a fight copy;
+   - `onPrePlayerAttack` (3345) records his swing against that mob with `getAttackCooldown()` (3359). The pending
+     swing is ONE slot per attacker (`P/weapon/MeleeHits.java` 116), recorded then consumed per body by the same
+     `stabAttack` call, so each body pairs with its own record. INFERRED.
+2. Each damage event reaches `onPlayerMeleeAttack` (3521):
+   - `ENTITY_ATTACK` passes (3526);
+   - no `weapon_id`, so not broken (3531);
+   - the Blink ends (3537);
+   - the token 0.01 and the floor (3543-3544);
+   - the swing is consumed (3549) and HIS 10-tick window on this mob claimed (3551);
+   - the flash inside vanilla's window (3554);
+   - then **the punch** (3562): `PunchHits.held` (`P/weapon/PunchHits.java` 34-44) finds no weapon id and no tool id,
+     so `Untagged`, which `C/combat/Punch.decide` makes `PUNCH`. **5 lands on each mob's custom health**, through the
+     same `applyDamage` door a weapon hit uses (`PunchHits.land`, 55-57): a number, no crit, no element.
+3. **Vanilla still:** the spear's own amount (attack damage x charge scale) is replaced by the token. Each mob is
+   pushed, because the push's `EntityKnockbackEvent` (`ENTITY_ATTACK`) reaches `onCombatKnockback` (4420) in the tick
+   the claim landed (`pushStands`, 4430). INFERRED. Vanilla's wear on a plain spear stands: no handler cancels a plain
+   item's `PlayerItemDamageEvent`. INFERRED, as 2c of `PLAN-weapon-tiers.md` found for a plain sword.
+4. **He sees:** each mob on the line flashes, shows a 5 and is pushed; the spear's sounds. No sweep. No Strength stamp
+   (`PlayerArmSwingEvent` is never raised, SP3, and the stamp's one seam is `P/listener/WeaponLeftClickListener.java`
+   79-83 -> 115).
+
+**(b) He holds right click into one.** Our `onRightClick` (1795) calls `WeaponFire.attempt(..., "right_click", ...)`
+(1905). With no weapon id nothing binds, so nothing is cancelled (1910-1913), and vanilla's `Item.use` starts the
+charge. INFERRED, per 2b's "no trigger fires" for an unminted item. Then, on each tick that meets a condition:
+- **Damage condition met** (closing speed >= 4.6 b/s): the same steps as (a) per body. **5 per landing, at most one per
+  mob per 10 ticks.** Two independent limits agree: vanilla's 10-tick contact cooldown, and our 10-tick window
+  (`MeleeHits.WINDOW_TICKS`, 90). The speed changes nothing of ours, because the vanilla amount is the token's to
+  replace. INFERRED.
+- **Knockback met without damage** (his own speed >= 5.1 b/s, closing speed under 4.6): no damage event, so no claim.
+  `onCombatKnockback` then finds no landing this tick and cancels the push. INFERRED. The pre-attack record is left
+  pending and is overwritten by his next swing (`MeleeHits.record`'s own javadoc).
+- **Knock-off met:** the rider comes off. Nothing of ours cancels a dismount: our one `EntityDismountEvent` handler
+  (1537) is MONITOR and never cancels. So a fast enough charge would take **a Skreel off its mount**. INFERRED.
+
+**(c) A spear-carrying mob hits a player.** Its ordinary hit and its charge alike are `ENTITY_ATTACK` with the mob as
+damager (SP3). So both reach `onMobMeleeAttack` (3609):
+- `ENTITY_ATTACK` passes (3637); the seed is taken (3643);
+- the blow is the mob's custom attack stat (3661), not vanilla's amount; the shield block; the token (3692);
+- the blow is applied to his custom health (3698).
+
+The stat is seeded as the mob's base plus the held weapon's ADD modifiers (`C/mob/MeleeSeed.java`, whose javadoc names
+"spears" among the builders it read), so a zombie's spear adds its bonus to the zombie's seed. READ. **What lands is
+that seeded number, the same for a charge at any speed and for an ordinary hit.** INFERRED. A charge's knock-off can
+take him off a mount, our Bone Whistle wolf included: `SummonRides.dismounted` cleans up after any way off and never
+cancels. INFERRED. Whether natural spawns put these mobs on our server at all (spawn rules, our mob content) was not
+read: UNVERIFIED.
+
+### SP5. How a spear reaches a player — READ unless marked
+
+- **Recipes** (`data/minecraft/recipe/<tier>_spear.json`): `crafting_shaped`, category `equipment`, pattern `"  X" /
+  " # " / "#  "`, `#` = `minecraft:stick`, `X` = `#minecraft:<tier>_tool_materials`, for wooden, stone, copper,
+  golden, iron and diamond. The first reading of these patterns was taken through `tr -d ' '`, which deleted the spaces
+  that make it a diagonal; it is voided and replaced by the raw file's.
+- **Netherite:** `netherite_spear_smithing.json`, `smithing_transform`: base `minecraft:diamond_spear`, template
+  `minecraft:netherite_upgrade_smithing_template`, addition `#minecraft:netherite_tool_materials`.
+- **Loot tables** (a case-insensitive sweep of every data file for `spear`, 46 files; the recipes, nugget recipes and
+  advancements set aside):
+
+| chest | spear (weight where read) |
+|---|---|
+| `abandoned_camp_common_chest` | copper |
+| `abandoned_camp_secret_chest` | iron |
+| `buried_treasure` | iron |
+| `bastion_treasure` | diamond, two entries, weight 6 each (one with `set_damage` 0.8 to 1.0) |
+| `end_city_treasure` | diamond, weight 3, `enchant_with_levels` 20 to 39 |
+| `underwater_ruin_big` | stone, weight 2 |
+| `underwater_ruin_small` | stone, weight 2 |
+| `village/village_weaponsmith` | iron weight 5, copper weight 7 |
+
+  The functions on each entry are not itemised beyond the column.
+- **Trades: none.** Trades are data on 26.3 (`villager_trade/`, `trade_set/`), and the sweep covered them and the
+  `trade_rebalance` datapack. **Piglin bartering: none** (the sweep covered `loot_table/gameplay`). **Mob drops:** the
+  mobs in SP3's table can drop what they hold by vanilla's equipment drop chance; not read, UNVERIFIED. A spear is in
+  `piglin_loved` (golden) and `piglin_preferred_weapons` (golden).
+- **Our crafting screen:** the crafting table is ours (`CraftingMenu`). `InventoryCraft` takes
+  `Bukkit.craftItemResult` (`P/menu/InventoryCraft.java` 299) and asks `RecipeProbe.claimedBy` (382). A spear has
+  durability, so it passes the gate (`P/menu/RecipeProbe.java` 393). But nothing claims `*_spear`: no file under
+  `content/` names one except `skreel.yml`'s `main_hand` (`git grep -i spear`). **So he gets a plain spear.** INFERRED,
+  by the same path 2e of `PLAN-weapon-tiers.md` read for swords before they were claimed. The 2x2 inventory grid
+  cannot hold a three-row diagonal. The Crafter refuses every durable output; `GATE-crafting.md` names spears among
+  them.
+- **Smithing:** `content/smithing.yml`: *"An unminted (plain) item is vanilla's own smith."* No row names a spear, so a
+  plain diamond spear becomes a plain netherite spear. READ (the file), INFERRED (the outcome).
+- **Convert on arrival:** `C/weapon/ArrivalClaims.build` claims a material for a WEAPON's `craft_result`, or for an
+  upgrade's result. No weapon claims a spear and no upgrade yields one, so a picked-up spear is left unclaimed and
+  stays plain. INFERRED from the build's two loops.
+
+### SP6. What minting a spear as a melee weapon of ours would touch — one line each
+
+| thing | as the code stands? | read |
+|---|---|---|
+| **The loader's rules** | WORKS. `material:` is free text resolved by `Material.matchMaterial` (an unknown falls back to `IRON_SWORD`, `P/weapon/WeaponItems.java` 349-352); the pinned API has all seven `*_SPEAR` materials. A `class: melee` weapon with a vanilla-driven melee trigger must declare `attack_speed > 0` (`C/weapon/WeaponDefinition.java` 130-133). Nothing refuses a spear. | READ |
+| **A `craft_result` claim** | WORKS: `craft_result: iron_spear` passes the durability gate, enters the index and claims arrival. Netherite needs one row in `content/smithing.yml` (`base: diamond_spear`, `result: netherite_spear`), which is content; its result then claims arrival by RULING P. | READ (the gates), INFERRED (that a spear row behaves as the sword's) |
+| **What the mint does to the item** | `new ItemStack(material)` keeps every default component of SP2: kinetic, piercing, reach, minimum charge, animation, use effects, damage type, `weapon(1)`, max damage. It writes ONE attack-damage modifier, authored minus 1, on `MAINHAND` (`WeaponItems.mint` 141-154), plus `HIDE_ATTRIBUTES` (162), and nothing about any component. Writing a modifier replaces the material's default ones, so the spear's own speed modifier is gone too. INFERRED, as `PLAN-weapon-tiers.md` 2b inferred for swords. | READ / INFERRED |
+| ... and vanilla's own spear damage | Still computed. The JAB from the TOTAL attack damage, which the mint sets to the authored figure. The CHARGE from the BASE (1.0, untouched) plus speed. Both are replaced by the 0.01 token in `onPlayerMeleeAttack` (3543), so neither reaches custom health. | READ / INFERRED |
+| **The melee hit window** | WORKS, one claim per attacker per mob per 10 ticks. The charge's own contact cooldown is also 10. | READ |
+| **Our attack-damage and attack-speed modifiers** | WORK, material-blind. The stat is `scaledBase(attack_damage, score)` from the held weapon id (`P/weapon/WeaponAttackItems.java` 42-62). The player's vanilla attack speed is driven to the authored `attack_speed` (`P/health/AttackSpeedAttributeOverride.java` 52), and that is the bar the jab's minimum charge is measured against. INFERRED. The `attack_animation` duration stays vanilla's per tier; what it governs beyond the animation was not read. UNVERIFIED. | READ / INFERRED |
+| **The sweep** | NEVER FIRES. Vanilla's sweep is `Player.attack`'s, and a spear never reaches it. `WeaponDefinition` would still LOAD a `sweep:` on a spear, because the guard asks only for a vanilla-driven melee trigger (143-146), so it would be a silent no-op. **Instead, the jab is a hit on every body in its line, and each would land the FULL weapon damage** through the rider: each has its own record, claim and `landVanillaMelee`. | READ / INFERRED |
+| **Durability and wear** | Ours: one wear per LANDED hit (`landVanillaMelee` -> `applyWearOnUse`, `P/weapon/WeaponFire.java` 488), so a jab through three mobs wears 3. INFERRED. Vanilla's own: the sword measured SINGLE wear (`GATE-sword-tiers.md`, STA3: `239/250 (damage 11)` after ten hits), through `Player.itemAttackInteraction`, which `stabAttack` also calls. So the same outcome is INFERRED for both spear attacks, not measured. Lunge's own wear needs vanilla Lunge on the item, which the converter strips and our table never offers. INFERRED. | READ / INFERRED / UNVERIFIED |
+| **The Strength jump attack** | NEVER CASTS, and Strength is never STAMPED by a spear. `JumpAttack.decide` returns `Plain` unless `critical` (`C/weapon/JumpAttack.java` 53), and the critical flag is `Player.attack`'s. The stamp rides `PlayerArmSwingEvent` (`WeaponLeftClickListener` 79-83, 115), which a jab never raises. **Needs a change if a spear is to use Strength.** | READ (stamp, decide, events), INFERRED (critical stays false) |
+| **The tooltip** | WORKS, material-blind: the lore is the definition's (`SwordTiersContentTest.aMintedTierSwordsTooltipReads` shows the shape). Whether the client adds lines of its own for the kinetic or piercing components despite `HIDE_ATTRIBUTES` was not read. UNVERIFIED. | READ / UNVERIFIED |
+| **The enchant pools** | WORK: pools key on `class:` plus a declared `requires:` (`C/enchant/EnchantRoll.java`, `Requires`). A spear is durable, so `unbreaking`'s `DURABILITY` is met. The tier swords' pool is exactly `[sharpness, unbreaking]` (`SwordTiersContentTest.aTierSwordIsOfferedSharpnessAndUnbreakingOnly`); a `class: melee` spear would be offered the same. INFERRED. | READ / INFERRED |
+| **The punch rule (#536)** | WORKS: a minted spear carries a weapon id, so `PunchHits.held` returns `Weapon`, never a punch. With a melee trigger it is `WEAPON_SWING` -> `landVanillaMelee`. | READ |
+| **The right-click trigger** | A spear file that binds `right_click` gets its right-click CANCELLED (`onRightClick` 1913), which per this file's own reading of the pinned API (1987-1988) denies the item use. **So binding `right_click` would switch the charge off.** With no `right_click`, the charge runs as vanilla's. | READ / INFERRED |
+| **A `consumable` component** | Must not be added: `Item.use` reaches `consumable` first, and the charge would never start (SP2). No path adds one to a melee weapon today (the slingshot's is its own, `SlingshotItems.applyWindUp`). | READ |
+| **The charge in our damage** | Our weapon damage x the charge scale (`AttackCharge.scale` of the pre-attack `getAttackCooldown()`), per landing, at any speed at or above vanilla's threshold. What the bar reads mid-charge was not read. UNVERIFIED. | READ / UNVERIFIED |
+
+### SP7. The spear's two attacks in our damage system: the ways, none chosen — INFERRED throughout; NOTHING BUILT
+
+**The jab.**
+- **J1. Take it as it comes.** Mint with `left_click: melee` and `weapon_damage`, as the swords do. Each body on the
+  line lands the full weapon damage through the rider. *Needs:* content only. *Risks:* it is a full-damage multi-hit,
+  stronger than a sword's sweep at a fraction; no Strength, no jump attack; reach starts at 2 blocks. *A test could
+  execute:* a selftest row jabbing two mobs on one line and reading two `PLAYERHIT` lines and two wears.
+- **J2. Limit the line in the rider.** Only the first body on a jab lands, or each later body a fraction, like the
+  sweep. *Needs:* a per-swing primary stash keyed on the jab: one `stabAttack` call per body in the same tick, the
+  first being the nearest (the order `getHitEntitiesAlong` returns was not read, UNVERIFIED). A change in
+  `RpgListeners`, so FULL. *Risks:* identifying "the same jab" across bodies. *Test:* the share rule in `core/`, as
+  `SweepShare` is; the order on a boot.
+- **J3. Turn the spear into a sword-like weapon.** Unset `piercing_weapon` at mint (`DataComponentTypes.PIERCING_WEAPON`
+  is in the pinned API). Then the client takes the ordinary attack path, `handleAttack` stops skipping, and
+  `Player.attack` runs: crit, Strength stamp, jump attack. *Risks:* the reach floor of 2 stays while `attack_range`
+  stays (`isWithinAttackRange` reads it); it loses what makes it a spear; the client's own copy must lose the component
+  too (it syncs from the server stack, UNVERIFIED). *Test:* a boot row; no paper test can build an `ItemStack`.
+- **J4. Switch it off.** Cancel `PrePlayerAttackEntityEvent` for a minted spear's jab, told apart from a charge by
+  `isHandRaised()` / the active item. *Risks:* a left click that does nothing. *Test:* a boot row.
+
+**The charge.**
+- **C1. Take it as it comes.** Each landing deals our weapon damage x charge, whatever the speed past vanilla's
+  threshold. *Needs:* nothing. *Risks:* a held right click while sprinting into mobs is a hit every half second with
+  no attack-bar gate. Whether a sprint reaches 4.6 b/s closing speed is UNVERIFIED. *Test:* a boot row reading
+  `PLAYERHIT` cadence.
+- **C2. Make it speed-aware.** Before tokening, read the vanilla amount (`event.getDamage()` = `1 +
+  floor(relative x multiplier)` + enchantments; base 1.0 is untouched by our mint) and turn it into a factor on our
+  weapon damage. *Needs:* a rider branch in `RpgListeners` (FULL) that recognises a charge hit (the player is using a
+  `kinetic_weapon` item in the hit's hand), and a pure function in `core/` from that amount to a factor. *Risks:* a
+  vanilla Strength potion moves the attribute's total, not its base, so it does not reach the charge (READ: the base
+  is read); a vanilla enchantment would (none survives our mint, INFERRED). *Test:* the function in `core/` with its
+  whole grid executed; the wiring on a boot.
+- **C3. Switch it off by content:** bind a `right_click` trigger. Its cancel denies the use (SP6). *Risks:* right
+  click then does that trigger's thing instead; the comment's reading of the API is not re-read here.
+- **C4. Switch it off at mint:** unset `kinetic_weapon` (`DataComponentTypes.KINETIC_WEAPON`). `Item.use` then returns
+  PASS and the use animation becomes none (SP2). *Risks:* the spear loses its signature; a code change in
+  `WeaponItems.mint`, scoped to spears. *Test:* a boot row.
+- **C5. Switch it off in the rider:** cancel a charge's damage event in `onPlayerMeleeAttack`. *Risks:* vanilla's
+  knock-off still lands, because it runs whether or not the damage event stands; FULL. *Test:* a boot row.
+
+**The mob's side** (one line each). **M1:** keep pricing a mob's spear hit as its seeded melee, as now (SP4 c). **M2:**
+price a charge by the vanilla amount, as C2. **M3:** guard our summon rider against a knock-off, by cancelling
+`EntityDismountEvent` for a player on our summon when no input of his caused it. That is new behaviour, and R11's
+listener is MONITOR by design.
+
+### SP1 TO SP7: WHAT WAS NOT READ, AND WHERE THE BRIEF AND THE READ DISAGREE
+
+**UNVERIFIED:**
+- `mob_factor`'s effect on a mob's reach.
+- What `forward_movement 0.38` does.
+- That `use_effects.speed_multiplier 1.0` means no slowdown (the reader's body was not read).
+- Mob pick-up of spears, and drop chances.
+- The unlisted conditions on the husk's camel spawn.
+- Whether natural spawns put spear-carrying mobs on our server.
+- What `attack_animation`'s duration governs beyond the animation.
+- Client tooltip lines for the spear's components.
+- What the attack bar reads mid-charge.
+- The order `getHitEntitiesAlong` returns bodies in.
+- Whether a sprint reaches 4.6 b/s closing speed.
+- That an unset component reaches the client's copy.
+- How a mounted player's speed is measured. `getMotion` uses a PLAYER's own speed even when riding; what
+  `getKnownSpeed` reports for a riding player was not read.
+
+**The brief and the read:**
+- The brief's `content/weapons/iron_sword.yml` is at `paper/src/main/resources/content/weapons/iron_sword.yml`.
+- N1 to N4 describe a hit with an untagged item as dealing 0. Since #536 it deals the punch's 5 (SP4), and N1's table
+  stands only as the record of 2026-12-12's reading.
+- A spear has no "interaction range" of its own: it carries an `attack_range` component, and the player's
+  `entity_interaction_range` attribute is unchanged (SP1).
