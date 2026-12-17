@@ -16,12 +16,14 @@ fresh seat can start from files alone. The moving facts are in `docs/seat/STATE.
 - **POINTER**: the rule's home is another file in this repo, named by section. This file does not restate it
   (`CLAUDE.md`, *WHERE THE RULES LIVE*: two accounts drift).
 - **PROPOSED, NOT CONFIRMED**: the outgoing seat's draft. It binds nobody until Ben confirms it in his own words.
-  Sections 11 and 12 are entirely this.
+  Sections 11 and 12 are entirely this. *(They were, until 2026-12-17: Ben confirmed both that day. Each section
+  carries his words. The "in its place" lines of section 10 are still proposals.)*
 - **FLAG**: something that worked only because the seat was a separate chat. Section 10.
 
 **What is not yet in the repo's own rules.** `CLAUDE.md` and `.claude/rules/*.md` still speak of "the seat" and
 "Claude Code" as two parties. Nothing in them was edited for this handoff. Section 13 lists the places, and a pointer
-block for `CLAUDE.md` is drafted there for Ben to approve.
+block for `CLAUDE.md` is drafted there for Ben to approve. *(Approved by Ben and added to `CLAUDE.md`, 2026-12-17.
+See section 13. The places section 13 lists are still unedited.)*
 
 ---
 
@@ -40,7 +42,7 @@ block for `CLAUDE.md` is drafted there for Ben to approve.
 
 **As Ben has now decided.** The seat is the lead session in Claude Code, on Fable. Opus is a coding helper. Cheaper
 helpers do code search, test runs and first-pass review. Ben no longer relays. Which helper does what is in section
-12, and is his to confirm.
+12, and is his to confirm. *(He confirmed it on 2026-12-17.)*
 
 **What does not change.** Ben rules what he ruled. The seat rules mechanism and what a test must prove. Nobody but Ben
 starts a boot or a merge.
@@ -366,9 +368,17 @@ the approval its own, or say that it has not. Ben's "ready" is needed either way
 
 ---
 
-## 11. STOP POINTS. PROPOSED, NOT CONFIRMED: BEN'S TO CONFIRM
+## 11. STOP POINTS. CONFIRMED BY BEN, 2026-12-17
 
-A stop point is where the lead stops work and waits for Ben. Stops 1 and 2 are existing rules; the rest are drafts.
+> **CONFIRMED, 2026-12-17.** The new seat asked Ben three numbered questions in the lead session: (1) stop points,
+> this section, "confirm as drafted?"; (2) the helper list, section 12, "confirm as drafted?"; (3) "May I add the
+> short pointer to `CLAUDE.md`?". **Ben's answer, his words exactly: "yes yes and yes".** Until then this heading
+> read "PROPOSED, NOT CONFIRMED: BEN'S TO CONFIRM". The table below is unchanged from the draft. **Stop 10's two
+> numbers:** Ben was told both were the outgoing seat's placeholders and asked to say if he wanted others. He named
+> none, so one full stack or five PRs stands, and the marker in the row is kept as the record of where they came from.
+
+A stop point is where the lead stops work and waits for Ben. Stops 1 and 2 are existing rules; the rest were drafts
+until the confirmation above.
 
 | # | The lead stops | And waits for |
 |---|---|---|
@@ -391,7 +401,16 @@ between his looks. They also mean a wrong turn runs further before he sees it. U
 
 ---
 
-## 12. THE HELPER LIST. PROPOSED, NOT CONFIRMED: BEN'S TO CONFIRM
+## 12. THE HELPER LIST. CONFIRMED BY BEN, 2026-12-17
+
+> **CONFIRMED, 2026-12-17**, by the same answer as section 11: **"yes yes and yes"**, to "confirm as drafted?". Until
+> then this heading read "PROPOSED, NOT CONFIRMED: BEN'S TO CONFIRM". The table below is unchanged from the draft.
+> What Ben was told the draft says, in the question he answered: Fable leads and reviews and writes no code, content
+> or tests; Opus builds from a brief; Haiku searches the repo and runs tests; Sonnet does a first-pass review, never
+> of its own work; the lead runs the boot checklist and the merge procedure; the lead may not make even a one-line
+> fix; and Haiku and Sonnet were the outgoing seat's guess at "cheaper". **So the first two open points beneath the
+> table are settled as the draft had them. The third (how helpers are defined in Claude Code) is still open, and is
+> the seat's to READ.**
 
 Ben named the shape: Fable leads, Opus codes, cheaper helpers search, run tests and review first. The split below is
 the outgoing seat's draft. The models marked * are its guess at "cheaper".
@@ -429,6 +448,10 @@ work. Under the new arrangement the outgoing seat reads "the seat" as the lead s
   rule ("The seat rules every failed clause").
 - `.claude/rules/gate-tiers.md`: *Review and merge of a LIGHT PR* ("The seat diffs them from origin once").
 - `.claude/skills/merge-procedure/SKILL.md`: the STOP rule ("Report it to the seat BEFORE the next step runs").
+
+> **APPROVED BY BEN AND ADDED, 2026-12-17** ("yes yes and yes"; the third yes, see section 11). The block below is
+> in `CLAUDE.md` word for word, as its first section, above *Commands*. Until then the next line read "Not added."
+> **It is loaded only on a checkout that contains it**: `docs/seat-handoff` (#564) until that PR merges.
 
 **A pointer for `CLAUDE.md`, drafted for Ben's approval. Not added.** `CLAUDE.md` is loaded every session, and a
 fresh lead will not know these two files exist unless it says so:
