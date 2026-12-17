@@ -51,9 +51,11 @@ class GildedWeaponsContentTest {
     /**
      * B3: the pack's SHA-1. Was a4d838ebdb29f0891f7148d9a87bac192154e96c, the pack before #540 (the seat's figure), until
      * pack/a-fire-icon (2026-12-13) added the icon font and its flame ON PURPOSE (F5): restated to the hash that build
-     * printed. The pin still holds what it held: no PR moves the pack's bytes without restating it here.
+     * printed. Then e351db894bbffd125a1051609b776cd79363a27f (pack/a-fire-icon), until pack/b-gilded-bow-skin
+     * (2026-12-13) added Ben's Gilded Bow skin ON PURPOSE (G5): restated to the hash that build printed. The pin still
+     * holds what it held: no PR moves the pack's bytes without restating it here.
      */
-    static final String PACK_SHA1 = "e351db894bbffd125a1051609b776cd79363a27f";
+    static final String PACK_SHA1 = "71c536576d9daa5c0c1a33ad0f4745bc9ad4224f";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(
@@ -204,11 +206,19 @@ class GildedWeaponsContentTest {
 
     // ================================================================== B3, their look
 
+    /**
+     * B3, RESTATED 2026-12-13 (pack/b-gilded-bow-skin, G5). Was {@code b3_..._andTheOthersWearTheirMaterial}, asserting
+     * the Gilded Bow wore no model ("a 20-tick draw wears the vanilla bow's look"). It now wears Ben's skin,
+     * {@code rpg:bow/gilded_bow}. The Gilded Crossbow still wears its material and the Gilded Slingshot still borrows the
+     * Slingshot's model, both unchanged.
+     */
     @Test
-    void b3_theGildedSlingshotBorrowsTheSlingshotsModel_andTheOthersWearTheirMaterial() {
+    void b3_theGildedSlingshotBorrowsTheSlingshotsModel_theGildedBowWearsBensSkin_andTheCrossbowWearsItsMaterial() {
         assertEquals("rpg:slingshot/slingshot", SlingshotItems.modelOf(weapon("gilded_slingshot")).orElseThrow().toString());
         assertEquals("rpg:slingshot/slingshot", SlingshotItems.modelOf(weapon("slingshot")).orElseThrow().toString());
-        assertTrue(BowModels.modelOf(weapon("gilded_bow")).isEmpty(), "a 20-tick draw wears the vanilla bow's look");
+        assertEquals("rpg:bow/gilded_bow", BowModels.modelOf(weapon("gilded_bow")).orElseThrow().toString(),
+                "the Gilded Bow wears Ben's skin (G3)");
+        assertTrue(SlingshotItems.modelOf(weapon("gilded_bow")).isEmpty(), "and no slingshot model over it");
         assertTrue(SlingshotItems.modelOf(weapon("gilded_crossbow")).isEmpty());
         assertTrue(BowModels.modelOf(weapon("gilded_crossbow")).isEmpty());
         assertEquals("bow", weapon("gilded_bow").material());
@@ -216,7 +226,7 @@ class GildedWeaponsContentTest {
         assertEquals("stick", weapon("gilded_slingshot").material(), "the Slingshot's material, unchanged (PART 2 reads it)");
     }
 
-    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/a-fire-icon, F5). */
+    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/b-gilded-bow-skin, G5). */
     @Test
     void b3_thePackIsUnchanged() {
         assertEquals(PACK_SHA1, PackBytes.fromJar().sha1());

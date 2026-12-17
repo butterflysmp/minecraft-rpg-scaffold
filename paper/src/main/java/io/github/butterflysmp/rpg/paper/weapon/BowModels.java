@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
+import io.github.butterflysmp.rpg.paper.mining.PackBytes;
 import org.bukkit.NamespacedKey;
 
 import java.util.Optional;
@@ -17,17 +18,23 @@ import java.util.Optional;
  * <p>The model lives at {@code resourcepack/assets/rpg/items/bow/<id>.json}; {@code BowModelsTest} binds each file's
  * scale to its bow's {@code draw_ticks}, so the two cannot drift. <b>The pack is offered, not required</b>
  * ({@code MiningPack.offer}): a client that declines it draws the missing-model cube for every bow.
+ *
+ * <p>G3 (pack/b-gilded-bow-skin, 2026-12-13): <b>A BOW WEARS {@code rpg:bow/<id>} EXACTLY WHEN THE PACK SHIPS THAT
+ * DEFINITION</b>, read from {@link PackBytes#FILES}, the list the zip is built from ({@code MiningPackTest} holds it equal
+ * to the pack's tree). Before, the rule was "a draw that is not 20"; the Gilded Bow is drawn in 20 and has Ben's skin.
+ * Every bow minted as before: the Short Bow and the Withered Shortbow ship their definitions, and the Bow and Dragon's
+ * Plume ship none (N5, 2026-12-05: a 20-tick bow without a skin keeps vanilla's look). A bow whose draw is not 20 and
+ * that shipped no definition would now wear vanilla's frames rather than the missing-model cube;
+ * {@code BowModelsTest.everyDrawnBowsModelScalesItsPullToItsOwnDraw} refuses that content.
  */
 public final class BowModels {
 
     private BowModels() {}
 
-    /** The item model a weapon mints with: {@code rpg:bow/<id>} for a drawn bow whose draw is not 20 ticks, none otherwise. */
+    /** The item model a weapon mints with: {@code rpg:bow/<id>} for a drawn bow whose definition the pack ships, none otherwise. */
     public static Optional<NamespacedKey> modelOf(WeaponDefinition weapon) {
         if (weapon.drawTicks() <= 0) return Optional.empty();
-        // N5 (the seat, 2026-12-05): a bow drawn in vanilla's own 20 ticks gets NO model from this stack, and keeps what it
-        // had on master (no item model: vanilla's bow). Only a bow whose draw differs needs its frames rescaled.
-        if (weapon.drawTicks() == io.github.butterflysmp.rpg.core.combat.BowForce.VANILLA_DRAW_TICKS) return Optional.empty();
+        if (!PackBytes.FILES.contains("assets/rpg/items/bow/" + weapon.id() + ".json")) return Optional.empty();
         return Optional.ofNullable(NamespacedKey.fromString("rpg:bow/" + weapon.id()));
     }
 }

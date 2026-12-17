@@ -1,14 +1,21 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponRegistry;
 import io.github.butterflysmp.rpg.paper.content.WeaponLoader;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Logger;
@@ -20,10 +27,15 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * T6 OF THE RANGER REWORK (2026-12-05): each drawn bow's pack model scales {@code use_duration} by {@code 1/draw_ticks},
  * so the pull frames and the server's force cannot drift. Read off the SHIPPED content and the SHIPPED pack files.
+ *
+ * <p>G3 (pack/b-gilded-bow-skin, 2026-12-13): a drawn bow wears {@code rpg:bow/<id>} exactly when the pack ships that
+ * item definition ({@link BowModels#modelOf}). Before, a bow whose draw was vanilla's 20 never did; the Gilded Bow is
+ * drawn in 20 and wears Ben's skin.
  */
 class BowModelsTest {
 
     private static final Pattern SCALE = Pattern.compile("\"scale\"\\s*:\\s*([0-9.]+)");
+    private static final Path PACK = Path.of("src/main/resources/resourcepack");
 
     private static WeaponRegistry shipped() {
         Logger quiet = Logger.getLogger("BowModelsTest-" + System.nanoTime());
@@ -43,24 +55,46 @@ class BowModelsTest {
     void everyDrawnBowsModelScalesItsPullToItsOwnDraw() throws IOException {
         Map<String, Integer> checked = new TreeMap<>();
         for (WeaponDefinition weapon : shipped().all()) {
-            // N5 (2026-12-05): no draw, or vanilla's own 20, means NO model from this stack, and no pack file.
-            if (weapon.drawTicks() <= 0 || weapon.drawTicks() == 20) {
-                assertTrue(BowModels.modelOf(weapon).isEmpty(), weapon.id() + " wears no model of this stack");
-                assertFalse(Files.exists(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/" + weapon.id()
-                        + ".json")), weapon.id() + ": no pack model");
+            if (weapon.drawTicks() <= 0) {
+                assertTrue(BowModels.modelOf(weapon).isEmpty(), weapon.id() + " draws nothing and wears no bow model");
                 continue;
             }
-            var key = BowModels.modelOf(weapon).orElseThrow();
-            assertEquals("rpg:bow/" + weapon.id(), key.asString());
-            Path model = Path.of("src/main/resources/resourcepack/assets/rpg/items/" + key.getKey() + ".json");
-            assertTrue(Files.isRegularFile(model), "missing pack model for " + weapon.id() + ": " + model);
-            double scale = scaleIn(model);
+            var key = BowModels.modelOf(weapon);
+            Path definition = PACK.resolve("assets/rpg/items/bow/" + weapon.id() + ".json");
+            if (key.isEmpty()) {
+                // G3 (2026-12-13): no model means no pack file, and only a bow drawn in vanilla's own 20 may go without
+                // one (N5, 2026-12-05): its frames are vanilla's, at vanilla's 20, which is its own draw.
+                assertFalse(Files.exists(definition), weapon.id() + ": a pack definition no mint reaches");
+                assertEquals(20, weapon.drawTicks(), weapon.id() + ": a draw that is not 20 needs its own frames");
+                continue;
+            }
+            assertEquals("rpg:bow/" + weapon.id(), key.get().asString());
+            assertTrue(Files.isRegularFile(definition), "missing pack model for " + weapon.id() + ": " + definition);
+            double scale = scaleIn(definition);
             assertEquals(1.0, scale * weapon.drawTicks(), 1e-9,
                     weapon.id() + ": scale " + scale + " x draw_ticks " + weapon.drawTicks() + " must be 1");
             checked.put(weapon.id(), weapon.drawTicks());
         }
-        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16), checked,   // 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11)
-                "the two bows whose draw is not 20, each checked (the loop is not empty)");
+        // 2026-12-13: + gilded_bow 20 (pack/b-gilded-bow-skin, G3). 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11)
+        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16, "gilded_bow", 20), checked,
+                "every bow that wears its own definition, each checked (the loop is not empty)");
+    }
+
+    /** G3: what EVERY shipped bow mints with, executed over the shipped content. The Bow and Dragon's Plume as before. */
+    @Test
+    void everyShippedBowMintsWithExactlyItsModel() {
+        Map<String, String> minted = new TreeMap<>();
+        for (WeaponDefinition weapon : shipped().all()) {
+            if (weapon.drawTicks() <= 0) continue;
+            minted.put(weapon.id(), BowModels.modelOf(weapon).map(Object::toString).orElse("none"));
+        }
+        assertEquals(Map.of(
+                "bow", "none",                                   // vanilla's bow, as on master
+                "dragons_plume", "none",                         // vanilla's bow, as on master
+                "gilded_bow", "rpg:bow/gilded_bow",              // Ben's skin (G3)
+                "short_bow", "rpg:bow/short_bow",                // as on master
+                "withered_shortbow", "rpg:bow/withered_shortbow" // as on master
+        ), minted);
     }
 
     /** The mint wears it. Read from SOURCE (mint needs a live ItemMeta): UNGUARDABLE, NOT UNGUARDED, beyond this line. */
@@ -75,13 +109,90 @@ class BowModelsTest {
     @Test
     void theModelIsVanillasBowJsonButForItsScale() throws IOException {
         // READ, the 26.3 client jar: assets/minecraft/items/bow.json, scale 0.05, thresholds 0.65 and 0.9.
-        String bow = Files.readString(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/withered_shortbow.json"));
-        String shortBow = Files.readString(Path.of("src/main/resources/resourcepack/assets/rpg/items/bow/short_bow.json"));
+        String bow = Files.readString(PACK.resolve("assets/rpg/items/bow/withered_shortbow.json"));
+        String shortBow = Files.readString(PACK.resolve("assets/rpg/items/bow/short_bow.json"));
         assertEquals(bow.replaceAll("\"scale\": [0-9.]+", "S"), shortBow.replaceAll("\"scale\": [0-9.]+", "S"),
                 "the models differ by their scale and nothing else");
         for (String frame : new String[]{"minecraft:item/bow_pulling_0", "minecraft:item/bow_pulling_1",
                 "minecraft:item/bow_pulling_2", "\"threshold\": 0.65", "\"threshold\": 0.9", "minecraft:use_duration"}) {
             assertTrue(bow.contains(frame), frame);
         }
+    }
+
+    // ================================================================== G2, the Gilded Bow's skin
+
+    /**
+     * G2: THE GILDED BOW'S DEFINITION IS short_bow.json'S SHAPE: the same condition on {@code using_item}, the same
+     * thresholds (0.65, 0.9), and only its four models and its scale differ. Its scale (0.05) is held to its draw_ticks
+     * by {@link #everyDrawnBowsModelScalesItsPullToItsOwnDraw}.
+     */
+    @Test
+    void theGildedBowsDefinitionIsTheShortBowsShapeWithItsOwnFourModels() throws IOException {
+        String gilded = Files.readString(PACK.resolve("assets/rpg/items/bow/gilded_bow.json"));
+        String shortBow = Files.readString(PACK.resolve("assets/rpg/items/bow/short_bow.json"));
+        String asShortBow = gilded
+                .replace("\"rpg:item/bow/gilded_bow_pulling_", "\"minecraft:item/bow_pulling_")
+                .replace("\"rpg:item/bow/gilded_bow\"", "\"minecraft:item/bow\"");
+        assertEquals(shortBow.replaceAll("\"scale\": [0-9.]+", "S"), asShortBow.replaceAll("\"scale\": [0-9.]+", "S"),
+                "the Gilded Bow's definition differs from the Short Bow's by its models and its scale, nothing else");
+        for (String model : new String[]{"\"rpg:item/bow/gilded_bow\"", "\"rpg:item/bow/gilded_bow_pulling_0\"",
+                "\"rpg:item/bow/gilded_bow_pulling_1\"", "\"rpg:item/bow/gilded_bow_pulling_2\""}) {
+            assertEquals(1, gilded.split(Pattern.quote(model), -1).length - 1, model + " named exactly once");
+        }
+        assertFalse(gilded.contains("minecraft:item/bow"), "no vanilla bow picture left in the Gilded Bow's definition");
+    }
+
+    /**
+     * G2: THE FOUR MODELS ARE VANILLA'S BOW MODELS WITH ONLY THE PICTURE CHANGED, so the Gilded Bow is held and angled as
+     * a vanilla bow is. READ, the 26.3 client jar ({@code docs/accounts/playtest-reads.md}, G1): {@code item/bow} parents
+     * {@code item/generated} and carries the four hand transforms below; each {@code bow_pulling_N} parents
+     * {@code minecraft:item/bow} and sets only {@code layer0}.
+     */
+    @Test
+    void theGildedBowsFourModelsAreVanillasWithOnlyThePictureChanged() throws IOException {
+        JsonObject rest = json("assets/rpg/models/item/bow/gilded_bow.json");
+        assertEquals("item/generated", rest.get("parent").getAsString(), "vanilla's item/bow parent, as vanilla spells it");
+        assertEquals(JsonParser.parseString("{\"layer0\": \"rpg:item/bow/gilded_bow\"}"), rest.get("textures"));
+        assertEquals(JsonParser.parseString(VANILLA_BOW_DISPLAY), rest.get("display"), "vanilla's bow display, unchanged");
+        assertEquals(3, rest.size(), "parent, textures, display: nothing else");
+        for (int n = 0; n < 3; n++) {
+            JsonObject pulling = json("assets/rpg/models/item/bow/gilded_bow_pulling_" + n + ".json");
+            assertEquals(JsonParser.parseString("{\"parent\": \"minecraft:item/bow\", \"textures\": {\"layer0\":"
+                    + " \"rpg:item/bow/gilded_bow_pulling_" + n + "\"}}"), pulling, "gilded_bow_pulling_" + n);
+        }
+    }
+
+    /** READ, the 26.3 client jar, {@code assets/minecraft/models/item/bow.json}'s {@code display}, value for value. */
+    private static final String VANILLA_BOW_DISPLAY = "{"
+            + "\"thirdperson_righthand\": {\"rotation\": [-80, 260, -40], \"translation\": [-1, -2, 2.5], \"scale\": [0.9, 0.9, 0.9]},"
+            + "\"thirdperson_lefthand\": {\"rotation\": [-80, -280, 40], \"translation\": [-1, -2, 2.5], \"scale\": [0.9, 0.9, 0.9]},"
+            + "\"firstperson_righthand\": {\"rotation\": [0, -90, 25], \"translation\": [1.13, 3.2, 1.13], \"scale\": [0.68, 0.68, 0.68]},"
+            + "\"firstperson_lefthand\": {\"rotation\": [0, 90, -25], \"translation\": [1.13, 3.2, 1.13], \"scale\": [0.68, 0.68, 0.68]}"
+            + "}";
+
+    /**
+     * G2: BEN'S FOUR PICTURES, BYTE FOR BYTE. Each file's SHA-256 is the one read on the files he gave (2026-12-13), and
+     * each is 16x16. A re-save, resize or recolour changes the hash and reddens here.
+     */
+    @Test
+    void theGildedBowsFourPicturesAreBensFilesByteForByte() throws IOException, NoSuchAlgorithmException {
+        Map<String, String> sha256 = Map.of(
+                "gilded_bow", "7bbd1c5defdbfb8278414d745df395c39b6fc70b5de62a74d9065b9f12c7450e",
+                "gilded_bow_pulling_0", "108b009092ef94934023f1da82a02493f4b5c10ee35497e748f146d1393f89a6",
+                "gilded_bow_pulling_1", "a6ecf1b37ee21df7e5977f3b2410e69f55bc8177bf7075a6869ddbda0915924b",
+                "gilded_bow_pulling_2", "8e5508b89be401a8592caaa6bdd9323df780e6af13fdcc413e92ef1f65cbabf3");
+        for (var e : sha256.entrySet()) {
+            Path png = PACK.resolve("assets/rpg/textures/item/bow/" + e.getKey() + ".png");
+            byte[] bytes = Files.readAllBytes(png);
+            assertEquals(e.getValue(), HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)), png.toString());
+            BufferedImage img = ImageIO.read(png.toFile());
+            assertNotNull(img, png + " decodes");
+            assertEquals(16, img.getWidth(), png.toString());
+            assertEquals(16, img.getHeight(), png.toString());
+        }
+    }
+
+    private static JsonObject json(String rel) throws IOException {
+        return JsonParser.parseString(Files.readString(PACK.resolve(rel))).getAsJsonObject();
     }
 }
