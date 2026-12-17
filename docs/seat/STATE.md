@@ -319,3 +319,24 @@ not read `GATE-second-update.md`, its scenario, or the code of any PR in the sta
 here that it has not.
 
 **Not started:** 3.1, 3.2, 3.3. No boot, no merge, no helper defined, no rule file edited, no settings changed.
+
+### 2026-12-17, later the same session. Steps 4 and 5 ANSWERED: "yes yes and yes"
+
+**Ben's answer, his words exactly, typed in the lead session: "yes yes and yes".** It answered three numbered
+questions, in this order: (1) stop points, RULEBOOK section 11, "confirm as drafted?"; (2) the helper list, RULEBOOK
+section 12, "confirm as drafted?"; (3) "May I add the short pointer to `CLAUDE.md`?".
+
+- **RULEBOOK sections 11 and 12 are CONFIRMED**, as drafted, tables unchanged. Each now carries his words under its
+  heading. Stop 10's two numbers (one full stack, or five PRs) stand: he was told they were placeholders and named
+  no others.
+- **Settled with section 12:** the lead runs the boot checklist and the merge procedure; the lead makes no fix
+  itself, not even one line. **Still open, and the seat's:** how helpers are defined in Claude Code. No helper is
+  defined yet. That is READ in Claude Code's documentation before any definition is written.
+- **The `CLAUDE.md` pointer is ADDED**, word for word as RULEBOOK section 13 drafted it, as `CLAUDE.md`'s first
+  section. It is loaded only on a checkout that contains it, which is `docs/seat-handoff` until #564 merges.
+- **Section 8 is done through step 5.** Step 6 is 3.1, and it waits on Ben being ready to boot. He has not said so.
+- **NOT confirmed, because Ben was not asked:** the "in its place" lines of RULEBOOK section 10, except where
+  section 12 says the same thing (FLAG 2). FLAG 3's permission rule in Claude Code's settings is not set.
+- #564 now changes three files: `CLAUDE.md`, `docs/seat/RULEBOOK.md`, `docs/seat/STATE.md`. Its head is read from
+  `git ls-remote`, not from this file.
+- Unchanged from the entry above: the pending boot approval is still the outgoing seat's, not this seat's.
