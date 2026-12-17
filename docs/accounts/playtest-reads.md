@@ -516,6 +516,8 @@ The table is `C/mob/MobHostility.java`. PLAYER→PLAYER is `!victimAllied && pat
 | Other resets | at death: blink, recall window, safe landing, waypoint channel, drum. At respawn: damage window, scorch, wither | **READ** L3181, L3197-3198, L385, L1584-1586, L3263-3268 |
 | Inside an arena fight | the death is cancelled and he goes DOWN as a spectator until he is revived or the fight ends. He keeps his inventory | **READ** `FightFixtures.onPlayerDeath` L377-393 |
 
+*2026-12-17, on the Cooldowns row's "`cooldowns.clear` is called only at quit and by the selftest": true until update 3's PR "Ability cooldowns survive a relog"; since it, only the selftest calls it, and a quit keeps his live cooldowns (`CooldownTracker.onQuit`).*
+
 ### P5: the 3 findings that matter most
 1. **Death costs nothing.** He keeps his inventory and vanilla XP on every world, whatever the gamerule. Health, mana and Strength come back full. Souls and quiver are unchanged. **READ** (L3189-3193, HealthArrivals L110, StrengthStamps L58, PlayerQuivers L34) + **INFERRED** (souls).
 2. **His summons are removed when he dies,** and so are his orbs and pending pulses. **READ** (L1406-1433).

@@ -43,6 +43,8 @@ and `content/fights/dragon.yml`. In the repo they are under `paper/src/main/reso
 | Q11 | Most of S1 to S6 is pure and executes in core. Only Ben's own Space proves the client's launch. The self-test has no jump driver; `RIDE_INPUT` raises the input event, which is not the client's jump. | READ | Unit tests for the clock, the takeover, the reduction, the physics and the burst; a gate for the rest |
 | Q12 | Six PRs and a gate, five of them FULL | — | below |
 
+*2026-12-17, on Q10's "Quitting already clears every cooldown": true until update 3's PR "Ability cooldowns survive a relog"; since it, a quit keeps his live cooldowns (`CooldownTracker.onQuit`). A server restart still clears them.*
+
 ---
 
 ## Q1. THE JUMP KEY
@@ -589,6 +591,7 @@ bursts at his live feet, wherever that is.
 - **Nothing needs saving.** A logout ends the window. Quitting already clears every cooldown (`cooldowns.clear` in the
   quit handler, READ). **A relog resets the 6-minute cooldown, as it resets every ultimate's today.** Recorded, not
   new.
+  *2026-12-17: true until update 3's PR "Ability cooldowns survive a relog"; since it, a relog keeps every cooldown, this one included (a server restart still clears them).*
 
 | edge | what the window, the float and the crash should do | left behind if we did nothing |
 |---|---|---|
@@ -692,6 +695,7 @@ applies to those rows. That is reason 6 for the PRs whose rows do it.
 - **S5, the fireball:** a passive animal or a player in its path stops it, and its burst cannot hurt them (Q8).
 - **S1, the cost:** an ability cannot cost Strength today (ST5, Q6).
 - **The ultimate's cooldown** resets on a relog, as every ultimate's does today (Q10).
+  *2026-12-17: true until update 3's PR "Ability cooldowns survive a relog"; since it, the cooldown survives a relog (a server restart still clears it).*
 
 ---
 

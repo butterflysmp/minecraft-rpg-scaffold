@@ -37,7 +37,8 @@ import org.bukkit.entity.Player;
  *
  * <p>The throttle reuses {@link CooldownTracker} rather than adding a second per-player map: it is
  * already concurrent (Folia has two players on two region threads), already keyed per player, and
- * already cleared on quit by {@code RpgListeners.onQuit}, so this adds no state that can leak.
+ * already bounded at every quit ({@code CooldownTracker.onQuit} drops entries already over; until
+ * 2026-12-17 a quit cleared them all), so this adds no state that can leak.
  */
 public final class BrokenNotice {
 

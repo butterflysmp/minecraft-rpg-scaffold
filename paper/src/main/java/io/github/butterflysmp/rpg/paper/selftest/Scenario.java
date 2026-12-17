@@ -383,7 +383,7 @@ public record Scenario(String gate, String row, List<Step> steps) {
         CLEAR_INVENTORY,
         /**
          * {@code ""}: forget his per-player combat state, so a row presses from a CLEARED cooldown and a fresh record
-         * (the seat's rule 2): every cooldown ({@code CooldownTracker#clear}, his quit's own call), his behaviour
+         * (the seat's rule 2): every cooldown ({@code CooldownTracker#clear}; his quit's call until 2026-12-17), his behaviour
          * enchants' hit streaks ({@code ShockwaveStreaks#forgetPlayer}, his quit's), and his Lapis Crystal orb, if one
          * stands ({@code OrbRemovals#remove}, cause {@code selftest}, which writes its own {@code ORB removed} line).
          * Logs {@code STAGE clear_state cooldowns=cleared streaks=forgotten orb=<removed|none>}.

@@ -3296,7 +3296,9 @@ public final class RpgListeners implements Listener {
         event.getPlayer().closeInventory();
 
         UUID playerId = event.getPlayer().getUniqueId();
-        cooldowns.clear(playerId);
+        // HIS COOLDOWNS ARE KEPT (update 3, 2026-12-17): they are deadlines in server ticks and run on while he is away.
+        // Only entries already over go, his and those of anyone not online (CooldownTracker.onQuit, the bound).
+        cooldowns.onQuit(playerId, id -> Bukkit.getPlayer(id) != null);
         stoneCaster.forget(playerId);         // the Q-swing guard's drop tick, and the recast state
         adapters.safeLandings().forget(playerId);   // a leap's fall-damage mark (section 7.6)
         adapters.reductions().close(playerId);      // the Melee ultimate's reduction (A7): never outlives his session

@@ -12,7 +12,9 @@ import org.bukkit.entity.Player;
  * {@link CooldownTracker} under a {@code __}-prefixed id that no content filename could produce.
  * That class's javadoc gives the reason and it holds unchanged here -- the tracker is <i>"already
  * concurrent (Folia has two players on two region threads), already keyed per player, and already
- * cleared on quit by RpgListeners.onQuit, so this adds no state that can leak."</i>
+ * cleared on quit by RpgListeners.onQuit, so this adds no state that can leak."</i> (As quoted when
+ * written. Since 2026-12-17 a quit no longer clears the tracker; {@code CooldownTracker.onQuit} drops
+ * the entries already over, which keeps the same no-leak property.)
  *
  * <h2>WHY NOT JUST CALL BrokenNotice</h2>
  *
