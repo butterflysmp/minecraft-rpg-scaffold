@@ -932,3 +932,37 @@ block; an old fixture on a golden axe converts and loses its boost; `/rpg critda
 on any server. **OWED to the body once Ben answers:** the no-way-back sentence, and the fixture stacking.
 
 **The boot of `GATE-solar-divergence` is still deferred; `e997623c` and every head its approval names are unmoved.**
+
+### 2026-12-17, about 19:00 by this machine's clock. BEN'S ANSWER ON TOOL ENCHANTMENTS. PR "E" IS WITH THE BUILDER
+
+**The seat asked what should happen to vanilla tools that carry enchantments, with three options (leave enchanted
+tools alone, recommended; convert them all, as built; hold #572). Ben chose none and answered, word for word:**
+
+> Silk touch, and Fortune will be "weapon specific enchants" aka first column. Efficiency can be a roll for 3rd/4th
+> column
+
+**The seat's reading, told to him and NOT confirmed by him:** the three come back as our own enchants, so #572 stays
+as built, with no exception for enchanted tools; and the enchants are built as the next PR of update 3, on #572, so
+the two ship together and no player is without a route in between. **If he meant otherwise, #572 is the PR to change.**
+
+**PR "E", `u3/e-tool-enchants`, on #572 `80b44913`: WITH THE BUILDER.** From the searcher's READ of the columns
+(`EnchantRoll`: `WEAPON_SLOT = 0` is the first column, keyed by gear id; the column is derived from `weapon:` and
+`element:`, there is no column key; `EnchantLoader` resolves `weapon:` against weapons only). The brief's rulings:
+- three content files; display names in Ben's words; no `flavor:`, no description prose of ours.
+- the loader lets `weapon:` name a tool when `class: tool`; Silk Touch and Fortune name the digging tools, Efficiency
+  is `class: tool` in the normal columns.
+- **the mechanism is the Lunge mirror:** our enchant writes vanilla's own enchantment on the tool, hidden, at the
+  bought level, and removes it at level 0. Vanilla does the digging and the drops; we reimplement nothing.
+- **SEAT PLACEHOLDERS of 2026-12-17, each to be marked in its file and listed for Ben:** levels 1 / 3 / 5 (vanilla's);
+  Silk Touch and Fortune on pickaxe, axe, shovel and hoe and not shears; Efficiency on every tool. Cost and roll
+  chances: no new number, the existing rules.
+- **STEP 0, a STOP:** if our mining system decides ore drops or dig time itself, so that the three would do nothing
+  where a player expects them, the builder stops before building (CLAUDE.md, NAME THE QUANTITY).
+- **no migration:** a tool of ours rolled before this PR has an empty first column and gains none of the three; to be
+  reported and left OPEN FOR BEN (changing held items is saved player data, stop 7).
+- a converted vanilla Silk Touch tool does not keep Silk Touch (his "Same as swords today"); listed for him.
+
+**INFERRED by the seat and told to Ben as such, to be READ by the builder:** that one column holds one active
+enchant, so Silk Touch and Fortune cannot be on one tool together.
+
+**The four helper types loaded again partway through this turn; the searcher ran through the general helper on Haiku.**
