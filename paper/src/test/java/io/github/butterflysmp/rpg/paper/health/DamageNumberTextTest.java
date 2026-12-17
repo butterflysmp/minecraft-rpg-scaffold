@@ -1,9 +1,18 @@
 package io.github.butterflysmp.rpg.paper.health;
 
+import io.github.butterflysmp.rpg.paper.content.ElementLoader;
+import io.github.butterflysmp.rpg.paper.content.ElementRegistry;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -115,6 +124,52 @@ class DamageNumberTextTest {
         // there and nowhere else. Old note:
         // root.color() is no longer null -> reddens on the first assertion, and the glyph would have
         // inherited it in game.
+    }
+
+    /** One drawn run of text: its characters and the font and colour it ends up drawn in, inherited from its parents. */
+    private record Drawn(String text, Key font, TextColor color) {}
+
+    /** Every non-empty text node in the tree, with the font and colour it INHERITS: what the client draws it in. */
+    private static List<Drawn> drawn(Component root) {
+        List<Drawn> out = new ArrayList<>();
+        walk(root, null, null, out);
+        return out;
+    }
+
+    private static void walk(Component c, Key font, TextColor color, List<Drawn> out) {
+        Key f = c.font() != null ? c.font() : font;
+        TextColor col = c.color() != null ? c.color() : color;
+        if (c instanceof TextComponent t && !t.content().isEmpty()) out.add(new Drawn(t.content(), f, col));
+        for (Component child : c.children()) walk(child, f, col, out);
+    }
+
+    /**
+     * F3 (pack/a-fire-icon, 2026-12-13): THE SHIPPED FIRE MARK, read through the loader and the popup's own lookup, is
+     * drawn in rpg:icons and in gold, and THE DIGITS ARE NOT. The row above proves the composition on a fixture glyph;
+     * this one proves it on the glyph that ships, because the font now sits INSIDE fire's damage_symbol, where no fixture
+     * reaches. Asserted on what each character INHERITS, since a font on any ancestor of the digits draws them in it.
+     */
+    @Test
+    void theSHIPPEDFireMarkDrawsInTheIconFontAndTheDIGITSDoNot() {
+        Logger log = Logger.getAnonymousLogger();
+        log.setUseParentHandlers(false);
+        ElementRegistry elements = new ElementLoader(log).loadAll(new File("src/main/resources/content/elements"));
+        Component symbol = DamagePopupManager.symbolFor(elements, "fire");
+        assertNotNull(symbol, "shipped fire is marked");
+
+        for (boolean crit : new boolean[] {false, true}) {
+            Component root = DamageNumberText.of(28.0, crit, symbol);
+            assertNull(root.font(), "the assembled ROOT carries no font (crit=" + crit + ")");
+            assertNull(root.color(), "nor a colour (crit=" + crit + ")");
+            assertEquals(List.of(
+                            new Drawn("\uE000", Key.key("rpg", "icons"), NamedTextColor.GOLD),
+                            new Drawn(" ", null, null),
+                            new Drawn("28", null, crit ? NamedTextColor.YELLOW : NamedTextColor.WHITE)),
+                    drawn(root),
+                    "the flame in rpg:icons and gold; the gap and the DIGITS in the default font (crit=" + crit + ")");
+        }
+        // Mutation: set a font on the assembled root in DamageNumberText.of -> root.font() is no longer null, and the gap
+        // and the digits inherit rpg:icons -> reddens here and on the fixture row above.
     }
 
     @Test

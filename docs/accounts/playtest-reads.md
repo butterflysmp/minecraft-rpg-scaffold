@@ -3086,3 +3086,109 @@ id and the file stay `clump_of_gold` (the seat's ruling). Nothing else about the
   Clump of Gold?". `AccessoryStackGateCommandTest` pins that ask's text verbatim, unchanged.
 - `paper/src/main/resources/selftest/GATE-blaze-lantern.yml` (CU1's comment) and `selftest/index.yml` (a comment).
 - Plans, historical and not edited: `docs/plans/PLAN-clump-of-gold.md`, `docs/plans/PLAN-accessory-multi-enchant.md`.
+
+## I1 TO I4. THE FIRE SYMBOL BECOMES A PACK ICON: THE READS (pack/a-fire-icon, the seat's brief of 2026-12-13)
+
+Ben: *"we can start with the fire symbol"*. Every client fact below is READ from the **26.3 client jar** on this machine,
+`.minecraft/versions/26.3/26.3.jar` (SHA-256 `4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d`),
+opened read-only: entries copied out to a scratch folder and read with the JDK's `javap` (JDK 26.0.1). The jar is not
+obfuscated, so the names below are its own. PacketEvents facts are READ from `packetevents-api-2.14.0-sources.jar`, the
+pinned version.
+
+### I1. How a pack adds its own font — READ
+
+**In plain words:** a pack adds a font by putting a small file in a `font` folder, which says "this character is this
+picture". Our font is `rpg:icons`, its file is `assets/rpg/font/icons.json`, and its one picture is
+`assets/rpg/textures/font/fire.png`. The game's own letters and digits are drawn from an 8-pixel-tall grid with the
+baseline one pixel up from the bottom, so our picture uses the same numbers and stands exactly as tall as a digit.
+
+- **READ: where the font file lives.** `FontManager`'s static initialiser: `FONT_DEFINITIONS =
+  FileToIdConverter.json("font")`, listed with `listMatchingResourceStacks` over every namespace. So font `rpg:icons` is
+  the file `assets/rpg/font/icons.json`, and a pack may add a font in its own namespace without touching
+  `assets/minecraft`.
+- **READ: a bitmap provider's fields.** `BitmapProvider$Definition`'s codec (`lambda$static$2`): `file` (an identifier,
+  required), `height` (int, optional, **default 8**: `bipush 8` then `optionalFieldOf`), `ascent` (int, required),
+  `chars` (a list of strings, required). `validate` refuses a provider whose `ascent > height`. `validateDimensions`
+  refuses an empty grid and rows of unequal length.
+- **READ: where its texture lives.** `BitmapProvider$Definition.load` offsets 0-6: `file.withPrefix("textures/")`. So
+  `"file": "rpg:font/fire.png"` is `assets/rpg/textures/font/fire.png`.
+- **READ: how a picture is scaled and how wide it is.** `load` offsets 38-69: each cell is the image's width over the
+  number of columns and its height over the number of rows, and the scale is `height / cell height`. The advance
+  (offsets 164-219) is `(int)(0.5 + inked width x scale) + 1`, the inked width measured from the picture's own
+  transparent columns (`getActualGlyphWidth`, which reads `getLuminanceOrAlpha`).
+- **READ: what the vanilla digits use.** `assets/minecraft/font/default.json` references `minecraft:include/default`;
+  in it, the provider for `minecraft:font/ascii.png` (which holds `0` to `9`) declares `"ascent": 7` and **no
+  `height`, so 8**. `ascii.png` is 128x128 (16x16 cells, so 8x8 each). Measured on its pixels: every digit `0`-`9` is
+  inked on **rows 0-6 and columns 0-4** of its 8x8 cell, row 7 left empty.
+- **So, INFERRED from those reads:** a provider with `height 8`, `ascent 7` and an 8x8 picture inked on rows 0-6 is drawn
+  in the same box as a digit, standing on the same baseline. Not yet seen on a screen; a boot shows it.
+
+### I2. A bitmap glyph takes the colour of its text — READ
+
+**In plain words:** yes. The game multiplies the picture by the text's colour, so a white picture comes out in exactly
+the colour the text asks for. Fire's flame is drawn white and `<gold>` paints it, as the triangle was painted.
+
+- **READ: the colour comes from the text's style.** `Font$PreparedTextBuilder.accept(int, Style, BakedGlyph)` offsets
+  14-23: `style.getColor()` through `getTextColor`, passed to `BakedGlyph.createGlyph` as the glyph instance's colour.
+  No branch on the kind of glyph. `BakedSheetGlyph.renderChar` writes `GlyphInstance.color()` to the vertex.
+- **READ: the shader multiplies.** `assets/minecraft/shaders/core/text.fsh`: `color = texColor * vertexColor *
+  ColorModulator`. `text.vsh` passes the vertex colour through (times the lightmap in the world, unchanged when
+  `IS_SEE_THROUGH` is defined). A white texel times gold is gold.
+- **INFERRED:** the damage number's display is see-through (`PacketDamagePopupSender`'s style byte `0x07`), so its glyph
+  takes the see-through variant of the same shader; the multiplication is the same line either way.
+
+### I3. How a damage number reaches the client, and whether a font on one child survives — READ
+
+**In plain words:** the number is a floating text entity that only the hitter's client knows about. Its text travels as
+one piece of styled text with its parts kept separate, and each part keeps its own font. So the flame can be in our font
+while the digits stay in the normal one. No PacketEvents listener is on this path.
+
+- **READ, our code:** `DamagePopupManager.onChange` builds the text with `DamageNumberText.of(amount, crit, symbol)`,
+  `symbol` being the element's `damage_symbol` parsed once at load (`ElementLoader`). It hands it to
+  `PacketDamagePopupSender.spawn`, which SENDS a `TEXT_DISPLAY` spawn packet and a metadata packet whose index 23 is
+  `EntityDataTypes.ADV_COMPONENT` carrying that component, through `PacketEvents.getAPI().getPlayerManager().sendPacket`.
+  That is PacketEvents writing a packet we built, not a listener; this PR adds or changes no listener.
+- **READ, PacketEvents 2.14.0:** `ADV_COMPONENT` writes with `PacketWrapper::writeComponent`, which on a server newer
+  than 1.20.3 calls `writeComponentAsNBT`, then `AdventureSerializer.asNbtTag`, then `AdventureNBTSerializer`. Its
+  `serializeComponent` writes each component's own style (`serializeStyle`, which writes `"font"` when `style.font()` is
+  set) and then each child through `serializeComponentList`, which calls `serializeComponent` again. **So a font set on
+  one child is written on that child alone.**
+- **READ, the 26.3 client:** `Style$Serializer`'s codec reads `"font"` with `FontDescription.CODEC`.
+- **READ, our code, the composition:** `DamageNumberText.of` returns an EMPTY root with no style, then the symbol, a gap
+  and the number as siblings. Fire's symbol is `<gold><font:rpg:icons>\uE000</font></gold>`, so the font is inside the
+  symbol's own subtree. `DamageNumberTextTest.theSHIPPEDFireMarkDrawsInTheIconFontAndTheDIGITSDoNot` asserts, on the
+  shipped file, the font and colour each run of text INHERITS: the flame in `rpg:icons` and gold, the gap and the digits
+  in no font.
+- **UNVERIFIED until a boot:** that the flame is seen on a client over a mob. Nothing here has been rendered.
+
+### I4. pack.mcmeta needs no change — READ, with one INFERRED step
+
+**In plain words:** no. The pack's version line already matches 26.3, and fonts are found by their folder, not by
+anything in that file.
+
+- **READ:** the 26.3 client's `SharedConstants.RESOURCE_PACK_FORMAT_MAJOR = 97`, `_MINOR = 1`, which is the pack's
+  `min_format` and `max_format` (`[97, 1]`; `MiningPackTest.packMcmetaDeclaresExactly97Point1`).
+- **READ:** fonts are found by listing `font/*.json` (I1), not through any metadata section.
+- **INFERRED:** no `pack.mcmeta` section turns fonts on or off. The metadata section codecs were not read one by one.
+
+### F2. The picture, and what Ben draws
+
+- **SEAT PLACEHOLDER ART, 2026-12-13, OPEN FOR BEN.** An 8x8 PNG, 97 bytes, a white flame on transparent, inked on rows
+  0-6 and columns 0-4 (the digits' box, I1), row 7 empty. Made by a 48-line Java file run once from a scratch folder and
+  not committed: it measured `ascii.png`'s digits, set the pixels, wrote the PNG with `ImageIO` and read it back.
+- **To redraw it, Ben draws at 8x8**, white on transparent, the flame on the top 7 rows with the bottom row empty, and
+  replaces `assets/rpg/textures/font/fire.png`. **INFERRED from I1's scale:** a 16x16 drawing (the bottom 2 rows empty)
+  also works with no change to `icons.json`, drawn at the same size in finer pixels. Any colour he draws is multiplied by
+  gold (I2), so a picture that is not white comes out darker.
+- `ElementIconsPackTest.everyPictureTheFontNamesIsInThePackAndInPackBytesList` checks every pixel is white or
+  transparent; a coloured redraw will need that row restated, on Ben's word.
+
+### F5. The pack's fingerprint moved on purpose
+
+- **Before:** sha1 `a4d838ebdb29f0891f7148d9a87bac192154e96c`, 19,822 bytes (read with `sha1sum` and `ls -l` on
+  `live-bundle/pack/rpg-pack.zip`, built from master `9e1b9125`). **After:** sha1
+  `e351db894bbffd125a1051609b776cd79363a27f`, 20,329 bytes (printed by `PackBytes`' own `main` from this branch's
+  `paper/target/classes`). Built the same way: `PackBytes.FILES` in order, the fixed 1980-02-01 entry stamps.
+- `docs/LIVE-SERVER.md`, *Updating to a new build*, step 4, already says it, so it is unchanged: *"If `pack_sha1=` in
+  the new `BUNDLE.txt` differs from the old one, the pack changed: upload the new `rpg-pack.zip`, so the link gives the
+  new file; in Server Settings, change `resource-pack-sha1` to the new fingerprint."*

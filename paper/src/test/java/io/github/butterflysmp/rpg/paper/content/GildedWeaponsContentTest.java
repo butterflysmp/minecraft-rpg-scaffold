@@ -48,8 +48,12 @@ class GildedWeaponsContentTest {
     private static final Set<String> ELEMENTS = Set.of("fire", "kinetic", "nature", "undead", "void", "water", "wither");
     private static final Path CONTENT = Path.of("src", "main", "resources", "content");
 
-    /** B3: the pack's SHA-1 before this PR, read off origin/docs/first-update-notes's build (the seat's figure). */
-    static final String PACK_SHA1 = "a4d838ebdb29f0891f7148d9a87bac192154e96c";
+    /**
+     * B3: the pack's SHA-1. Was a4d838ebdb29f0891f7148d9a87bac192154e96c, the pack before #540 (the seat's figure), until
+     * pack/a-fire-icon (2026-12-13) added the icon font and its flame ON PURPOSE (F5): restated to the hash that build
+     * printed. The pin still holds what it held: no PR moves the pack's bytes without restating it here.
+     */
+    static final String PACK_SHA1 = "e351db894bbffd125a1051609b776cd79363a27f";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(
@@ -212,7 +216,7 @@ class GildedWeaponsContentTest {
         assertEquals("stick", weapon("gilded_slingshot").material(), "the Slingshot's material, unchanged (PART 2 reads it)");
     }
 
-    /** B3: NO FILE UNDER resourcepack CHANGES. The pack this jar builds is byte for byte the one before this PR. */
+    /** B3: NO FILE UNDER resourcepack CHANGES unless {@link #PACK_SHA1} is restated with it (last: pack/a-fire-icon, F5). */
     @Test
     void b3_thePackIsUnchanged() {
         assertEquals(PACK_SHA1, PackBytes.fromJar().sha1());
