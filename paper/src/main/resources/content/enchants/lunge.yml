@@ -1,0 +1,21 @@
+# LUNGE (the seat's brief, 2026-12-14, N1 to N5). Ben, verbatim: "I'd like for the Vanilla lunge enchantment to be
+# converted to an enchantment in our enchanting system. Weapon specific to spears".
+#
+# THE RULE: a spear whose Lunge is ACTIVE at level L carries VANILLA'S OWN minecraft:lunge at level L, written by our
+# render of the weapon (WeaponItems.applyLore: the mint, every remint, every enchant write) and by nothing else; the item
+# hides vanilla's line and shows ours. No Lunge active: it carries none (core CarriedVanillaLunge). So the jab lunges
+# EXACTLY as vanilla's Lunge does, with vanilla's costs (READ, lunge.json, 26.3): every full-bar jab, hit or miss, pushes
+# you forward 0.458 x L, costs 1 durability and 4 x L exhaustion, only when not riding, gliding or in water, and in
+# survival only on 7 food or more. Those costs are vanilla's and are NOT changed here (N4).
+#
+# NAME THE QUANTITY: vanilla's lunge level, 1 to 3 (its max_level), which vanilla honours on any item in
+# #minecraft:enchantable/lunge = #minecraft:spears, the seven spears' materials. ELIGIBILITY: a WEAPON-SLOT enchant
+# (slot 0) of exactly the seven spears below, so every item it can roll on possesses the quantity.
+display_name: "Lunge"                  # BEN: "the Vanilla lunge enchantment"
+icon: feather                          # SEAT PLACEHOLDER 2026-12-14, OPEN FOR BEN. Cosmetic; defaults to enchanted_book
+max_level: 3                           # VANILLA'S (lunge.json max_level 3), the seat's N1
+effect: lunge                          # the effect's content token
+class: melee
+weapon: [wooden_spear, stone_spear, copper_spear, golden_spear, iron_spear, diamond_spear, netherite_spear]   # BEN: "Weapon specific to spears"
+# Not guaranteed (N1). The table line, "each jab lunges you forward; costs 1 durability and L hunger point(s); needs 7
+# food, and not riding, gliding or swimming" (EnchantEffectLine): SEAT PLACEHOLDER 2026-12-14, OPEN FOR BEN.

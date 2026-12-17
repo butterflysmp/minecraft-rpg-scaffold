@@ -4072,3 +4072,163 @@ is untouched. `SpearWiringSignatureTest` holds the order. That the stamp lands i
 - The netherite spear's smithing in the table.
 - The dismount speeds players and mobs actually reach.
 - What the attack bar reads mid-charge (SP7's open item).
+
+## U1 TO U4, N1 TO N5. LUNGE, VANILLA'S AND OURS (ench/b-lunge, the seat's brief of 2026-12-14) — APPENDED
+
+Server data is READ from inside the pinned server jar (`run/versions/26.3/paper-26.3.jar`, 26.3-273): the files under
+`data/minecraft/`, and the classes disassembled with `javap`. Our code is READ at this branch.
+
+### IN PLAIN WORDS (for Ben)
+
+- **Lunge is BUILT as an enchant of ours.** It sits in the weapon slot of the seven spears and of nothing else. It has
+  three levels, as vanilla's does, and is never guaranteed.
+- **What it does:** each jab at a full attack bar, hit or miss, throws you forward. Level II throws you twice as far
+  as I, and III three times as far.
+- **What it costs, per jab:** 1 durability, and 1 / 2 / 3 hunger points by level.
+- **When it does not work:** it does nothing while you ride, glide or swim, or (in survival) when your food is below 7.
+- **These are vanilla's own costs, unchanged.** The durability goes around our Unbreaking: Unbreaking does not
+  protect a spear from Lunge's wear.
+- **How it works:** the spear carries vanilla's own Lunge enchantment, at exactly the level of ours, and only while
+  ours is the active one. Vanilla's line is hidden, so the spear shows only our line.
+
+### U1. VANILLA'S LUNGE AS THE SERVER HOLDS IT — READ
+
+`data/minecraft/enchantment/lunge.json`, in full:
+
+| field | value |
+|---|---|
+| `max_level` | 3 |
+| `supported_items` | `#minecraft:enchantable/lunge` → `#minecraft:spears` (the seven spears) |
+| `slots` | `hand` |
+| `weight` | 5 |
+| `anvil_cost` | 2 |
+| `min_cost` | 5 + 8 per level above the first |
+| `max_cost` | 25 + 8 per level above the first |
+
+**Its one effect: `post_piercing_attack`, all of:**
+- `change_item_damage` 1.0;
+- `apply_exhaustion` 4 × level;
+- `apply_impulse` along the look, horizontal only (`coordinate_scale [1, 0, 1]`), magnitude 0.458 × level;
+- a `spear.lunge_1..3` sound.
+
+**Its requirements, all of:**
+1. not in a vehicle;
+2. not `is_fall_flying`;
+3. not `is_in_water`;
+4. and one of: not a player, a player in creative, or a player with `food.level` ≥ 7.
+
+**When it fires.**
+- `PiercingWeapon.attack` calls `LivingEntity.postPiercingAttack` UNCONDITIONALLY after its loop (offsets 122 to
+  127). That calls `EnchantmentHelper.doPostPiercingAttackEffects`.
+- So it fires on every jab, hit or miss.
+- A jab needs a full bar (`minimum_attack_charge 1.0`, SP3).
+- The charge never calls it. Only the jab path does (SP3).
+
+**Costs.**
+- No cooldown.
+- The exhaustion goes through `causeFoodExhaustion`, with Paper's `EntityExhaustionEvent`. 4 exhaustion is one
+  saturation point, or one food point once saturation is gone. So I/II/III cost 1/2/3.
+- The durability goes through `ItemStack.hurtAndBreak` (`ChangeItemDamage`, READ), which raises
+  `PlayerItemDamageEvent`.
+
+### U2. HOW IT REACHES A PLAYER TODAY — READ
+
+**Vanilla's routes.** Lunge is in `#minecraft:non_treasure`, which `in_enchanting_table`, `tradeable`,
+`on_random_loot`, `on_mob_spawn_equipment` and `on_traded_equipment` all include. So vanilla offers it four ways:
+1. at the table, on a spear or a book;
+2. on traded books and equipment;
+3. in random enchanted loot;
+4. on mobs' spawn spears.
+
+**What our game does with each:**
+
+| route | in our game |
+|---|---|
+| the enchanting table, every anvil (`ANVIL`, `CHIPPED_ANVIL`, `DAMAGED_ANVIL`) and the grindstone | **never open.** `RpgListeners.hijackedBlocks` cancels the click before the sneak check and opens ours |
+| a plain spear arriving with vanilla Lunge (loot, a mob's drop, a trade) | `ArrivalConverter.convert` mints it **fresh**: "Its VANILLA ENCHANTMENTS are NOT carried". The seven spear materials are claimed by PR A |
+| a Lunge BOOK (a trade, loot) | inert: every anvil is ours, and none of our screens reads a vanilla enchantment |
+
+Our screens read no vanilla enchantment. The only read of an item's vanilla enchantments in `paper/src/main` is the
+converter's count for its `ARRIVAL` line.
+
+### U3. CAN AN ITEM OF OURS CARRY IT AT A LEVEL WE SET? — READ
+
+**Yes, and the API holds every piece:**
+- `Enchantment.LUNGE` exists in the pinned paper-api (26.3.build.273).
+- So do `ItemMeta.addEnchant(enchantment, level, ignoreLevelRestriction)`, `removeEnchant` and
+  `ItemFlag.HIDE_ENCHANTS`.
+
+**Every write of our enchant state is followed by a render** that reaches `WeaponItems.applyLore`:
+
+| path | what renders |
+|---|---|
+| the acquisition roll (`EnchantRollItems.rollOnAcquire`) | `refreshLore` |
+| the enchant table (`EnchantMenu`) | `remint` |
+| the grindstone (`GrindstoneMenu`) | `remint` |
+| `/rpg enchant` | `finishEnchant` |
+| the smithing upgrade (`WeaponItems.upgrade`) | `remint` |
+| the join refresh (`GearRefresher`) | `remint` |
+| the mint itself | `applyLore`, directly |
+
+- A remint mints FRESH (no vanilla enchantment), carries our enchant blob (`carryInstanceData`), THEN renders. So a
+  carried Lunge is re-derived from our state on every remint, never copied.
+- "Active" is a property of our state alone (`EnchantState.activeLevel`; no gear score or player input), so the
+  render sees everything that decides it.
+- **The tooltip:** `HIDE_ENCHANTS` hides vanilla's line. That the client hides it is UNREAD until a boot.
+- **The glint:** `applyLore` sets the glint override explicitly from our state, so the vanilla enchantment adds no
+  glint of its own.
+- **Our three screens:**
+  - The anvil transfers gear score only, and refreshes the target in place (the render re-derives).
+  - The grindstone strips OUR candidates and remints (re-derived to none if Lunge goes).
+  - The enchant table writes our state and remints.
+  - None copies, exposes or strips vanilla's Lunge apart from ours.
+
+### U4. WHAT ITS COSTS TOUCH IN OUR GAME — READ
+
+- **Hunger is vanilla's here.** No code in `paper/src/main` handles food or exhaustion
+  (`FoodLevelChangeEvent`, `EntityExhaustionEvent`, `setFoodLevel` and `setExhaustion`: no hits; the selftest's `setSaturation` is a fixture). So Lunge's hunger is
+  real, and a player below 7 food cannot lunge. What else food feeds in our game is not read here.
+- **Its durability goes AROUND our wear and our Unbreaking.** `ChangeItemDamage` calls vanilla's
+  `ItemStack.hurtAndBreak`, which raises `PlayerItemDamageEvent`. Our only cancels of that event are the
+  vanilla-shot weapons', the shield's and the armour's (`onVanillaShotWeaponWear`, `onShieldItemDamage`,
+  `onArmorItemDamage`), and none covers a spear.
+  - So each lunge takes 1 durability through vanilla. Our Unbreaking never rolls on it, and our wear accounting
+    (`applyWearOnUse`, the broken notice) never sees it.
+  - It is the same durability bar, so a spear at 1 left breaks the vanilla way. INFERRED from the read.
+  - Changed nothing (N4).
+- **Together with PR A's jab wear:** a Lunge jab through three mobs costs 3 of ours (one per landed hit) plus 1 of
+  vanilla's. A Lunge jab that misses costs 1 of vanilla's.
+
+### N3. THE FOUR CONDITIONS — ALL HOLD BY READ, SO N2 IS BUILT
+
+| | condition | holds by |
+|---|---|---|
+| (a) | the mint sets it; a remint keeps it in step, both ways | U3: one call at the end of `applyLore`, which every write's render reaches; a remint re-derives it from our state |
+| (b) | vanilla's own tooltip line does not show | `HIDE_ENCHANTS` while carried (READ in the API; the client is UNREAD until a boot) |
+| (c) | none of our screens exposes, copies or strips it apart from our enchant | U3: none reads vanilla enchantments, and each re-renders from our state |
+| (d) | no player can put vanilla's lunge on an item except through our enchant | U2: the table and every anvil are ours, arrivals mint fresh, and books are inert |
+
+**Out of scope for (d), and stated:**
+- An operator's `/enchant` or `/give` with components can still put it on anything.
+- `/rpg enchant` (dev) can write an active Lunge onto a sword's state, but `CarriedVanillaLunge` carries nothing on a
+  weapon Lunge does not name (`LungeContentTest.noOtherWeaponEverCarriesIt`).
+
+### N2 AND N5. WHAT WAS BUILT
+
+**The pieces:**
+- `content/enchants/lunge.yml`: weapon slot of the seven spears, `max_level: 3`, `effect: lunge`. Its icon (`feather`)
+  and its table line are SEAT PLACEHOLDERS.
+- `EnchantEffect.LUNGE`. `EnchantDefinition` gates it MAIN_HAND_ONLY with no curve, and refuses one that names no
+  weapon.
+- Core `CarriedVanillaLunge`: the highest active level among Lunge enchants naming this weapon, capped at vanilla's 3.
+- `VanillaLungeItems.sync`, called once, at the end of `WeaponItems.applyLore`.
+
+**The table line**, EXECUTED: *"each jab lunges you forward; costs 1 durability and 1 hunger point; needs 7 food, and
+not riding, gliding or swimming"*. The same at II and III, with 2 and 3 hunger points.
+
+### UNREAD UNTIL A BOOT
+
+- That a minted spear's tooltip hides vanilla's line.
+- That the jab lunges at each level.
+- The hunger and durability charged in game.
+- That an enchant-table write, a grindstone strip and a join refresh each leave the vanilla level in step.

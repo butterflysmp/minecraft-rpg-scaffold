@@ -126,6 +126,12 @@ public final class EnchantEffectLine {
                 long times = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole counts
                 yield "pierces " + times + (times == 1 ? " time" : " times");
             }
+            // LUNGE (N1, 2026-12-14): what vanilla's Lunge does at this level (READ, lunge.json): every jab at a full bar,
+            // hit or miss, pushes you forward 0.458 x level, costs 1 durability and 4 x level exhaustion (level hunger
+            // points), and only when not riding, gliding or in water and, in survival, on 7 food or more. WORDING: SEAT
+            // PLACEHOLDER 2026-12-14, OPEN FOR BEN.
+            case LUNGE -> "each jab lunges you forward; costs 1 durability and " + level + " hunger"
+                    + (level == 1 ? " point" : " points") + "; needs 7 food, and not riding, gliding or swimming";
             case BLOCK_DR -> {
                 // The gate is enforced at the content boundary (a BLOCK_DR enchant must be
                 // class: shield), so the only way to be holding one on the wrong gear is the dev
