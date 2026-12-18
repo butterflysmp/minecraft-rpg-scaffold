@@ -2213,3 +2213,38 @@ with no vanilla use (not an ender eye); no flair. **A guardian is not a blaze:**
 out of water, its laser and its sounds are each to be read from the server jar and dealt with or STOPPED on.
 
 **STACK ORDER INTENDED:** #586 b, then #588 c (Whisper), #587 d (waves 3, to be restacked onto c), then e (the Eye).
+
+### 2026-12-18. #588 REVIEWED (R1 amendment 1 out); R2's BUILDER STOPPED ON THE GUARDIAN'S THORNS; THE SEAT RULED
+
+**#587 `e1600630` and #588 `91368fda`: CI green x2 each (read by the seat).**
+
+**#588 (the Whisper). First-pass review: NO DEFECT; four gaps.** READ BY THE SEAT from origin: `voidPullImpact`,
+`VoidPulls`, `DragVictims`, `startDrag`'s diff, both content files key by key. No defect found.
+- **R1 AMENDMENT 1, with the builder:** B1 **the pull never moves a boss** (a dated placeholder, OPEN FOR BEN): one new
+  mob-file key (content, not Java; the seat suggested `immovable: true`) on the dragon's and the Mage's files, honoured
+  by the drag and the single pull, with a named accessor for R2; the arrow's damage is untouched, and a pull placed
+  on the dragon still drags other mobs to it. B2 a test for an arrow whose damage does not land on its first body.
+  B3 three loader refusals untested. B4 a javadoc line (the count is per launched projectile). B5 a placeholder tag.
+  B6 prove a carrying arrow's hit equals a plain arrow's hit plus the pull (it builds its own `EffectApplier` where a
+  plain arrow calls `detonate`).
+- Review notes accepted: a "passive" mob that is targeting a player counts as hostile and is dragged (the shared
+  rule); the drag's wiring is pinned by source text only, so a boot row is owed for a wolf, a villager and a rider.
+
+**R2 (the Eye): THE BUILDER STOPPED, correctly, having built nothing.** READ by it from the server jar:
+`Guardian.hurtServer` hurts a melee attacker for 2.0 (cause THORNS, the guardian as the source) BEFORE the damage
+event on the guardian fires, whenever it is "not moving"; a summon with no goals never sets that flag, so the spikes
+are always out; no existing handler refuses vanilla damage DEALT by a summon body.
+- **RULED: a summon body deals no vanilla damage of its own.** The THORNS event whose damager carries `summonOwner`
+  is cancelled before our reroute, keyed on the tag and the cause, never the entity type. FULL. A boot row is owed
+  (a zombie punching the Eye takes nothing).
+- **THE SEAT'S BRIEF WAS WRONG ON THE PUSH:** it said knockback resistance "applies as it does elsewhere"; it
+  applies nowhere (`KnockbackPush.added` adds velocity and reads no resistance). Struck. The existing route is used.
+- **"ATTACKING THE OWNER" FOLLOWS BEN'S HOUSE RULE (A6, "summons belong to the party just the same as their
+  caster"):** the Eye reuses the wolf's and golem's defended set (the owner plus online party members) and their
+  damaged-window feed. **OPEN FOR BEN, first in its body: he chose "only mobs attacking me".**
+- The boss exemption for the push waits on R1's key: the R2 builder rebases onto #588's amended head before it
+  commits, or commits locally and waits.
+- Executed by the builder: scale 0.125 / 0.85 = 0.147; damage 55 x 23 / 28.5 = 44.39, so 44; material
+  `popped_chorus_fruit` (no vanilla use; the others the seat named are taken). A new summon key for silence.
+
+**IN FLIGHT (three builders):** R1 amendment 1; W3 amendment 1; R2. Nothing is booted or merged.
