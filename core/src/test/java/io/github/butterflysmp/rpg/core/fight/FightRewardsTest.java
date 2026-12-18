@@ -214,4 +214,66 @@ class FightRewardsTest {
         assertEquals("FIGHT rewards t=1234 entrants=3 paid=2 held=1", FightRewards.summaryLine(1234, 3, 2, 1));
         assertNotEquals(FightRewards.summaryLine(1, 3, 2, 1), FightRewards.summaryLine(1, 3, 1, 2), "CONTROL: paid and held are two fields");
     }
+
+    // --- amendment 1 (the seat, 2026-12-18): D1, D3, D4 ----------------------------------------------------------------
+
+    /** D1: a held reward is handed over at the first moment its owner is online and not in a fight world. */
+    @Test
+    void handOrKeep_theWholeGrid() {
+        assertEquals(FightRewards.HandOver.HAND, FightRewards.handOver(true, false));
+        assertEquals(FightRewards.HandOver.KEEP_IN_FIGHT_WORLD, FightRewards.handOver(true, true));
+        assertEquals(FightRewards.HandOver.KEEP_OFFLINE, FightRewards.handOver(false, false));
+        assertEquals(FightRewards.HandOver.KEEP_OFFLINE, FightRewards.handOver(false, true));
+        assertFalse(FightRewards.HandOver.HAND.keeps());
+        assertTrue(FightRewards.HandOver.KEEP_OFFLINE.keeps());
+        assertTrue(FightRewards.HandOver.KEEP_IN_FIGHT_WORLD.keeps());
+        assertEquals("offline", FightRewards.HandOver.KEEP_OFFLINE.reason());
+        assertEquals("still-in-fight-world", FightRewards.HandOver.KEEP_IN_FIGHT_WORLD.reason());
+    }
+
+    /** D1: a hand-over that a teleport's completion triggered names the teleport's outcome; the other triggers do not. */
+    @Test
+    void theTeleportsOutcomeTravelsInWhy() {
+        assertEquals("end teleport=ok", FightRewards.afterTeleport("end", true, false));
+        assertEquals("end teleport=failed", FightRewards.afterTeleport("end", false, false));
+        assertEquals("left teleport=error", FightRewards.afterTeleport("left", false, true));
+        assertEquals("FIGHT reward-kept player=Bob item=voidren_eye why=end teleport=failed world=rpgfight_x"
+                        + " reason=still-in-fight-world",
+                FightRewards.keptLine("Bob", "voidren_eye", FightRewards.afterTeleport("end", false, false), "rpgfight_x",
+                        FightRewards.HandOver.KEEP_IN_FIGHT_WORLD.reason()));
+    }
+
+    /** D3: item by item; an item leaves the list only once given, and a throw leaves the remainder held. */
+    @Test
+    void handOverEach_removesOnlyWhatWasGiven() {
+        List<String> held = new java.util.ArrayList<>(List.of("a", "b", "c"));
+        List<String> given = new java.util.ArrayList<>();
+        List<String> told = new java.util.ArrayList<>();
+        assertEquals(3, FightRewards.handOverEach(held, given::add, told::add));
+        assertEquals(List.of(), held);
+        assertEquals(List.of("a", "b", "c"), given);
+        assertEquals(List.of("a", "b", "c"), told);
+
+        List<String> held2 = new java.util.ArrayList<>(List.of("a", "b", "c"));
+        List<String> given2 = new java.util.ArrayList<>();
+        RuntimeException e = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () ->
+                FightRewards.handOverEach(held2, s -> {
+                    if (s.equals("b")) throw new IllegalStateException("give b");
+                    given2.add(s);
+                }, s -> {}));
+        assertEquals("give b", e.getMessage());
+        assertEquals(List.of("a"), given2);
+        assertEquals(List.of("b", "c"), held2, "the one that threw and everything after it stay held");
+
+        List<String> held3 = new java.util.ArrayList<>(List.of("a", "b"));
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () ->
+                FightRewards.handOverEach(held3, s -> {}, s -> { throw new IllegalStateException("told " + s); }));
+        assertEquals(List.of("b"), held3, "a throw AFTER the give: that one was given and left; the rest stay held");
+    }
+
+    /** D4: a fight that names a reward and pays nobody says so. */
+    @Test
+    void theNoneLine_whole() {
+        assertEquals("FIGHT rewards none t=77 reason=no-arena", FightRewards.noneLine(77, "no-arena"));
+    }
 }

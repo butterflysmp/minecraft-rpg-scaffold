@@ -88,7 +88,9 @@ class FightRewardWiringSourceTest {
         String d = body(code("fight/FightInstance.java"), "private io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery deliverReward(");
         assertTrue(d.contains("io.github.butterflysmp.rpg.paper.loot.WorldDropMint.mintFor(def.get(), p, adapters)"), d);
         assertEquals(1, count(d, "mintFor("), "one mint per payee");
-        int in = d.indexOf("if (p.getWorld() == world) {");
+        // RESTATED 2026-12-18 (amendment 1, D2): ANY fight world holds, not only this one. Was "if (p.getWorld() == world) {".
+        assertFalse(d.contains("p.getWorld() == world"), "this world alone no longer decides: " + d);
+        int in = d.indexOf("if (FightWorlds.isFightWorld(p.getWorld())) {");
         int out = d.indexOf("} else {", in);
         assertTrue(in >= 0 && out > in, d);
         String arena = d.substring(in, out);
@@ -104,21 +106,82 @@ class FightRewardWiringSourceTest {
     void theHeldRewardIsHandedOverOnReturn() throws IOException {
         String c = code("fight/FightFixtures.java");
         String ret = body(c, "private void returnPlayer(Player p, String why)");
+        // RESTATED 2026-12-18 (amendment 1, D1): the why now carries the teleport's outcome. Was "... handOverHeld(p, why)));".
         assertTrue(ret.contains("p.teleportAsync(to).whenComplete((moved, error) -> adapters.scheduler().onEntity(p, ()"
-                + " -> handOverHeld(p, why)));"), ret);
+                + " -> handOverHeld(p,"), ret);
+        assertTrue(ret.contains("FightRewards.afterTeleport(why, Boolean.TRUE.equals(moved),"), ret);
         assertTrue(body(c, "private void endArena(ArenaFight a, boolean now)").contains("handOverHeld(p, \"end-disable\");"));
         assertTrue(body(c, "public void onPlayerRespawn(PlayerRespawnEvent event)")
                 .contains("adapters.scheduler().onEntityLater(p, () -> handOverHeld(p, \"died\"), 1);"));
         String hand = body(c, "private void handOverHeld(Player p, String why)");
-        assertTrue(hand.contains("FightWorlds.isFightWorld(p.getWorld())"), "never handed over inside a fight world: " + hand);
-        assertTrue(hand.contains("!p.isOnline()"), hand);
+        // RESTATED 2026-12-18 (amendment 1, D1): the hand/keep decision is core's. Was an inline "!p.isOnline()" test.
+        assertTrue(hand.contains("FightRewards.handOver(p.isOnline(),")
+                && hand.contains("FightWorlds.isFightWorld(p.getWorld())"), "never handed over inside a fight world: " + hand);
         assertTrue(hand.contains("io.github.butterflysmp.rpg.paper.menu.MenuSafety.give(p, h.item());"), hand);
         // startArena holds two anonymous hooks, whose @Override lines would end body(): bounded by its own statements.
         int start = c.indexOf("private ArenaFight startArena(");
         String arena = c.substring(start, c.indexOf("return a;", start));
         assertTrue(arena.contains("started.rewardHook(new FightInstance.RewardHook() {"), arena);
         assertTrue(c.contains("heldRewards.computeIfAbsent(who.getUniqueId(), k -> new ArrayList<>())"), "held by the holder");
-        assertEquals(4, count(c, "handOverHeld("), "the declaration and three returns");
+        // RESTATED 2026-12-18 (amendment 1, D1): was 4, "the declaration and three returns". Now the declaration, the
+        // return's completion, the disable, the respawn, the settled join and the world change.
+        assertEquals(6, count(c, "handOverHeld("), "the declaration and five triggers");
+    }
+
+    /**
+     * AMENDMENT 1, D1 (the seat, 2026-12-18): A HELD REWARD IS HANDED OVER AT THE FIRST MOMENT ITS OWNER IS ONLINE AND
+     * NOT IN A FIGHT WORLD. The three triggers beyond the return, each on its existing handler, each unconditional of a
+     * saved fight return, and each reached from the one registration point (RpgListeners) with no condition in front.
+     */
+    @Test
+    void aHeldRewardHasASecondChance_join_worldChange_respawn() throws IOException {
+        String c = code("fight/FightFixtures.java");
+        String join = body(c, "public void onJoinSettled(Player p)");
+        int noReturn = join.indexOf("if (back.isEmpty()) {");
+        int login = join.indexOf("handOverHeld(p, \"login\");");
+        assertTrue(noReturn >= 0 && login > noReturn && join.indexOf("return;", noReturn) > login,
+                "a settled join with no return hands over: " + join);
+        String world = body(c, "public void onWorldChange(Player p, World from)");
+        int spectator = world.indexOf("returnPlayer(p, \"spectator-left\");");
+        int change = world.indexOf("handOverHeld(p, \"world-change\");");
+        assertTrue(spectator >= 0 && change > spectator, "every world change, after the down-spectator loop: " + world);
+        assertEquals(1, count(world, "handOverHeld("), world);
+        String respawn = body(c, "public void onPlayerRespawn(PlayerRespawnEvent event)");
+        int held = respawn.indexOf("if (heldRewards.containsKey(p.getUniqueId())) {");
+        int arena = respawn.indexOf("if (arenaHolding(p.getUniqueId()) != null) return;");
+        int noBack = respawn.indexOf("if (back.isEmpty()) return;");
+        assertTrue(held >= 0 && held < arena && held < noBack, "every respawn, before either early return: " + respawn);
+        String l = strip(Files.readString(PAPER.resolve("listener/RpgListeners.java")));
+        assertTrue(body(l, "public void onFightWorldLeft(org.bukkit.event.player.PlayerChangedWorldEvent event)")
+                .contains("fights.onWorldChange(event.getPlayer(), event.getFrom());"), "the world change's handler");
+        assertTrue(body(l, "public void onJoin(PlayerJoinEvent event)")
+                .contains("() -> fights.onJoinSettled(fightJoiner)));"), "the join's handler");
+        assertTrue(body(l, "public void onPlayerRespawn(PlayerRespawnEvent event)").contains("fights.onPlayerRespawn(event);"),
+                "the respawn's handler");
+    }
+
+    /** AMENDMENT 1, D3: item by item, by core's handOverEach; a throw leaves the remainder held and logs one warning. */
+    @Test
+    void theHandOverIsItemByItem() throws IOException {
+        String hand = body(code("fight/FightFixtures.java"), "private void handOverHeld(Player p, String why)");
+        assertTrue(hand.contains("FightRewards.handOverEach(list,"), hand);
+        assertFalse(hand.contains("heldRewards.remove(p.getUniqueId());\n        for"), "the list is not removed before the loop");
+        int each = hand.indexOf("FightRewards.handOverEach(list,");
+        int remove = hand.indexOf("heldRewards.remove(p.getUniqueId());");
+        assertTrue(remove > each && hand.contains("if (list.isEmpty()) heldRewards.remove(p.getUniqueId());"),
+                "only an emptied list leaves the map, after the hand-over: " + hand);
+        assertEquals(1, count(hand, "heldRewards.remove("), hand);
+        assertTrue(hand.contains("} catch (RuntimeException e) {") && hand.contains("FIGHT reward-handover failed"), hand);
+    }
+
+    /** AMENDMENT 1, D4: a named reward with no arena says so; an absent key stays silent. */
+    @Test
+    void aRewardWithNoArenaIsNeverSilent() throws IOException {
+        String pay = body(code("fight/FightInstance.java"), "private void payRewards()");
+        int absent = pay.indexOf("if (reward.isEmpty()) return;");
+        int none = pay.indexOf("FightRewards.noneLine(t, \"no-arena\")");
+        assertTrue(absent >= 0 && none > absent, pay);
+        assertFalse(pay.contains("rewardHook == null) return;"), "never a silent return on a missing hook: " + pay);
     }
 
     /** The plugin passes the cascade to the fight loader and the gear to the fixtures: no second registry. */
