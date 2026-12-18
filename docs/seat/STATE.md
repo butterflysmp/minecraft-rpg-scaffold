@@ -2030,3 +2030,34 @@ site finds; `wavesStart` at the first slow close; gear score 100; no drops; Ende
 split's `adopt` hook and the Skreel's mount; the log lines; `paper/**/fight/**` is FULL.
 
 **UPDATE 3:** Ben is "not ready yet"; the approval of `e5835afe` stands. **OWED BY BEN:** his reward list.
+
+### 2026-12-18. BEN GIVES THE FIRST REWARD ITEM: THE WHISPER OF THE VOID, REWORKED. Not yet briefed (reads first)
+
+**BEN, word for word:**
+> I want to bring the Wisper of the Void from the old repo with a rework
+> 1. Instead of bouncing from targets like the old repo, targets that are hit have the Phage's void pull placed at their
+> feet. The weapon enchant will be used to increase it's power. Default the void pull is 4 blocks and every 4th shot.
+> Level 1 is 5 blocks, level 2 is 6 blocks and 3rd shot, level 3 is 7 blocks and 2nd shot.
+
+**The seat's dialog, whether the pull also deals damage. He chose the option "Pull only (Recommended)"** (described to
+him: it drags nearby hostile mobs toward the target for about a second and deals no damage of its own).
+
+**THE TABLE, from his words:** no enchant: 4 blocks, every 4th shot. Level 1: 5 blocks, every 4th. Level 2: 6 blocks,
+every 3rd. Level 3: 7 blocks, every 2nd.
+
+**READ BY THE SEAT, from the old game on GitHub** (`CreaperCrusher/Butterfly-SMP` at `cfde8222`, by `gh api`, text into
+the scratchpad; the same source the plan's survey of 2026-11-06 read): `WhisperVoidWeapon.java` whole (a bounce chain:
+radius 8 by 5, 3 ticks a hop, a crit roll per hop, a Knell side-steps); `RangedData` (**an Epic bow, 44 to 56 at level
+1, "the Voidpiercer ability", up to two bounces; the plain bow 22 to 35**); `ItemFactory` (material BOW). Nothing of it
+is in this repo beyond the id in two tables of `PLAN-dragon-fight.md`.
+
+**THE SEAT'S PLACEHOLDERS, told to Ben, each to be dated in the content:** the enchant's name "Voidpiercer" (the old
+ability's name); damage, draw and reload scaled from our plain bow as the old Whisper stood to the old plain bow; the
+shot count per player, in memory, counting shots FIRED (a counted shot that misses loses its pull); the pull drags
+hostile mobs only (not him, his party or his summons); no flair line; obtainable only by `/rpg give` until the reward
+pool is built. **NAME THE QUANTITY (CLAUDE.md) is owed in the brief:** the radius is continuous; the shot count is an
+integer and is authored FLAT per level, not as a curve; only this bow has either.
+
+**A helper is reading** (its word when it reports): how the Phage's blast and drag run and whether a weapon effect can
+reach them; how a first-column enchant is declared and whether one enchant can carry two per-level quantities; any
+existing per-shot counter; the bows' content. **The brief waits on it and on #586-to-be (W2), whose head is its base.**
