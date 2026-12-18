@@ -1,7 +1,11 @@
 package io.github.butterflysmp.rpg.paper.content;
 
 import io.github.butterflysmp.rpg.core.fight.FightSettings;
+import io.github.butterflysmp.rpg.core.fight.FodderSettings;
 import io.github.butterflysmp.rpg.core.fight.RingLook;
+import io.github.butterflysmp.rpg.core.fight.WaveGroup;
+import io.github.butterflysmp.rpg.core.fight.WaveSettings;
+import io.github.butterflysmp.rpg.core.mob.MobGearScore;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -69,7 +73,7 @@ public final class FightLoader {
                         + "disc %d x %d, %d pillars %d wide on %.1f to +%d, time %d, entry (%.1f, %.1f), environment %s, all down %s; "
                         + "dragon '%s' "
                         + "Mages below %s, win return %d ticks, bar %s, bite %.1f, wing %.1f, breath %.1f/s, one contact hit per %d ticks; "
-                        + "revive within %.2f blocks for %d s at %.2f of max, %s, label '%s'",
+                        + "revive within %.2f blocks for %d s at %.2f of max, %s, label '%s'; %s",
                 f.id(), s.borderRadiusBlocks(), s.mageRingRadiusBlocks(), s.fastCloseBlocksPerSecond(),
                 s.slowCloseBlocksPerSecond(), s.killExpansionBlocks(), s.crystalCount(), s.crystalIntervalTicks(),
                 s.strikeIntervalTicks(), s.firstStrikeDamage(), l.particleKey(), l.red(), l.green(), l.blue(),
@@ -88,7 +92,27 @@ public final class FightLoader {
                 f.dragon().attacks().breathPerSecond(), f.dragon().attacks().contactHitIntervalTicks(),
                 f.revive().radiusBlocks(), f.revive().seconds(), f.revive().healthFraction(),
                 f.revive().maxRevives().isEmpty() ? "no limit" : "at most " + f.revive().maxRevives().getAsInt(),
-                f.revive().label());
+                f.revive().label(), wavesClause(f.waves()));
+    }
+
+    /**
+     * The loaded line's waves (F10 part 2): when they start, the gear score, each group in the roll's order with its
+     * counting members of all its members, the fraction as written, the wave cap, the gap, the radius; then the fodder.
+     */
+    static String wavesClause(FightContent.Waves waves) {
+        WaveSettings w = waves.settings();
+        StringBuilder groups = new StringBuilder();
+        for (WaveGroup g : w.groups()) {
+            if (!groups.isEmpty()) groups.append(", ");
+            groups.append(g.id()).append(' ').append(w.countingSize(g)).append('/').append(g.totalCount());
+        }
+        return String.format(Locale.ROOT,
+                "waves from %s at GS %d: %d groups [%s] (counting/all), the next at %s left, at most %d alive, "
+                        + "%d ticks apart, within %.1f blocks; fodder %s, %d every %d ticks, at most %d alive",
+                waves.start().fileName(), waves.gearScore(), w.groups().size(), groups, w.nextGroupAtFractionLeft(),
+                w.maxAlive(), w.minTicksBetweenGroups(), w.spawnRadiusBlocks(), w.fodderMobId(),
+                waves.fodder().tricklePerSpawn(), waves.fodder().trickleIntervalTicks(),
+                waves.fodder().maxAliveAllFodder());
     }
 
     FightContent parse(String id, ConfigurationSection root) {
@@ -149,7 +173,110 @@ public final class FightLoader {
         double reach = positive(fx, "participant_radius_blocks");
         return new FightContent(id, settings, look, mob, refused, crystalRadius, crystalHeight, lit, reach,
                 arena(section(root, "arena"), settings), dragon(section(root, "dragon")), landingLightning,
-                revive(section(root, "revive")));
+                revive(section(root, "revive")), waves(section(root, "waves"), section(root, "fodder")));
+    }
+
+    /**
+     * Every vanilla entity key that names a LIVING type other than {@code player}: the ids {@code /rpg spawn} accepts
+     * with no mob file ({@code MobSpawner.spawn}'s first refusal). Read from {@link org.bukkit.entity.EntityType}, the
+     * enum the pinned API ships, as {@code StatusLoader.KNOWN_ENTITY_TYPES} is (which {@code MobElementLoader} asks), so
+     * the loader needs no running server: {@code isAlive()} reads a field the enum's constructor sets from the type's
+     * class (READ, {@code javap -c} on paper-api 26.3 build 273). {@code UNKNOWN} has no key and is skipped.
+     */
+    static final java.util.Set<String> LIVING_VANILLA_TYPES = java.util.Arrays.stream(
+                    org.bukkit.entity.EntityType.values())
+            .filter(t -> t != org.bukkit.entity.EntityType.UNKNOWN && t != org.bukkit.entity.EntityType.PLAYER)
+            .filter(org.bukkit.entity.EntityType::isAlive)
+            .map(t -> t.getKey().getKey())
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+
+    /**
+     * {@code waves:} and {@code fodder:} (step F10 part 2, the seat's brief W2). EVERY KEY REQUIRED. The ranges are the
+     * core records' ({@link WaveSettings}, {@link WaveGroup}, {@link FodderSettings}): their message is the reason, under
+     * {@code waves:} or {@code fodder:}. The paper side checks only what core cannot know: {@code start}'s two values,
+     * {@code gear_score} inside {@link MobGearScore}'s stored range, the {@code fodder_mob} a living vanilla type
+     * ({@link #LIVING_VANILLA_TYPES}), and every member a loaded mob file or the {@code fodder_mob}.
+     *
+     * <p><b>THE GROUPS' ORDER IS THE FILE'S</b>, because the director's roll indexes the list and a seed must reproduce:
+     * {@code getKeys(false)} is a {@code LinkedHashSet} over the section's {@code LinkedHashMap} (READ, {@code javap -c}
+     * on {@code MemorySection}), and {@code FightLoaderTest} proves it on an order no sort produces.
+     */
+    private FightContent.Waves waves(ConfigurationSection w, ConfigurationSection f) {
+        String startKey = w.getString("start");
+        FightContent.WavesStart start;
+        if ("first_slow_close".equals(startKey)) start = FightContent.WavesStart.FIRST_SLOW_CLOSE;
+        else if ("fight_start".equals(startKey)) start = FightContent.WavesStart.FIGHT_START;
+        else throw new IllegalArgumentException("waves.start must be 'first_slow_close' or 'fight_start'"
+                + (startKey == null ? ", and it is missing" : ", got '" + startKey + "'"));
+        double fraction = number(w, "next_group_at_fraction_left");
+        int maxAlive = whole(w, "max_alive");
+        int gap = whole(w, "min_ticks_between_groups");
+        double radius = number(w, "spawn_radius_blocks");
+        int gearScore = whole(w, "gear_score");
+        if (!MobGearScore.isValidStored(gearScore)) {
+            throw new IllegalArgumentException("waves.gear_score must be " + MobGearScore.MIN + " to " + MobGearScore.CAP
+                    + ", got " + gearScore);
+        }
+        String fodderMob = w.getString("fodder_mob");
+        if (fodderMob == null) throw new IllegalArgumentException("waves has no 'fodder_mob:'");
+        if (!LIVING_VANILLA_TYPES.contains(fodderMob)) {
+            throw new IllegalArgumentException("waves.fodder_mob '" + fodderMob + "' names no living vanilla entity type"
+                    + " (a bare key like enderman; it has no mob file)");
+        }
+        ConfigurationSection g = section(w, "groups");
+        List<WaveGroup> groups = new java.util.ArrayList<>();
+        for (String groupId : g.getKeys(false)) {
+            ConfigurationSection members = g.getConfigurationSection(groupId);
+            if (members == null) {
+                throw new IllegalArgumentException("waves.groups." + groupId + " needs its members as mob: count, got '"
+                        + g.get(groupId) + "'");
+            }
+            List<WaveGroup.Member> list = new java.util.ArrayList<>();
+            for (String mobId : members.getKeys(false)) {
+                if (!mobId.equals(fodderMob) && !mobKnown.test(mobId)) {
+                    throw new IllegalArgumentException("waves.groups." + groupId + " names '" + mobId + "', which is"
+                            + " neither a loaded mob file (content/mobs/) nor the fodder_mob '" + fodderMob + "'");
+                }
+                if (!members.isInt(mobId)) {
+                    throw new IllegalArgumentException("waves.groups." + groupId + "." + mobId
+                            + " must be a whole number, got '" + members.get(mobId) + "'");
+                }
+                list.add(member(groupId, mobId, members.getInt(mobId)));
+            }
+            groups.add(group(groupId, list));
+        }
+        WaveSettings settings;
+        try {
+            settings = new WaveSettings(groups, fraction, maxAlive, gap, radius, fodderMob);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("waves: " + ex.getMessage());
+        }
+        int interval = whole(f, "trickle_interval_ticks");
+        int perSpawn = whole(f, "trickle_per_spawn");
+        int fodderCap = whole(f, "max_alive_all_fodder");
+        FodderSettings fodder;
+        try {
+            fodder = new FodderSettings(interval, perSpawn, fodderCap);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("fodder: " + ex.getMessage());
+        }
+        return new FightContent.Waves(start, gearScore, settings, fodder);
+    }
+
+    private static WaveGroup.Member member(String groupId, String mobId, int count) {
+        try {
+            return new WaveGroup.Member(mobId, count);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("waves.groups." + groupId + ": " + ex.getMessage());
+        }
+    }
+
+    private static WaveGroup group(String groupId, List<WaveGroup.Member> members) {
+        try {
+            return new WaveGroup(groupId, members);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("waves.groups: " + ex.getMessage());
+        }
     }
 
     /**
