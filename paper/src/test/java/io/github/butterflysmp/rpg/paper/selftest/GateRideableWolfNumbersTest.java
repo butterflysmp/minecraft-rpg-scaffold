@@ -333,19 +333,22 @@ class GateRideableWolfNumbersTest {
 
     // ---- R0 ----
 
+    /**
+     * THE VISUALS FIELD GATE-rideable-wolf's R0e QUOTES FOR ITS OWN HEAD ("`64 visuals` → `66 visuals`", 64 on
+     * origin/master 8e1ee981 by git ls-tree, + bone_whistle_bite, bone_whistle_leap), FROZEN with the gate: asserted ONLY
+     * against the gate's document. The gate is booted at its own head only (the seat's ruling, 2026-12-18).
+     * SPLIT 2026-12-18 (R2, amendment 1): until then the 66 was DERIVED, this head's count less a set of later stacks'
+     * files (bone_club_fracture, 2026-12-08), and tied to no document; the live count is asserted below.
+     */
+    static final String GATE_RIDEABLE_WOLF_OWN_HEAD_VISUALS = "66 visuals";
+
     @Test
-    void r0_theVisualsAre66_twoMoreThanMaster() {
-        // LATER STACKS' VISUALS (dated, 2026-12-08): GATE-rideable-wolf is FROZEN and cites this method by name, so it keeps
-        // its claim about ITS tree: today's visuals less those a later stack added. str/b-jump-attack added
-        // bone_club_fracture; GATE-strength's numbers test pins the new total, 67.
-        // 2026-12-18 (R2): + voidren_eye_beam, the Voidren Eye's beam, a later stack's too.
-        java.util.Set<String> later = java.util.Set.of("bone_club_fracture", "voidren_eye_beam");
+    void r0_theVisualsAre66_twoMoreThanMaster() throws java.io.IOException {
+        String md = java.nio.file.Files.readString(Path.of("..", "docs", "gates", "GATE-rideable-wolf.md"),
+                java.nio.charset.StandardCharsets.UTF_8).replace("\r", "");
+        assertTrue(md.contains("`" + GATE_RIDEABLE_WOLF_OWN_HEAD_VISUALS + "`"), "the gate's document keeps its own head's figure");
         var loaded = new VisualLoader(quiet()).loadAll(CONTENT.resolve("visuals").toFile());
-        for (String id : later) {
-            assertTrue(new File(CONTENT.resolve("visuals").toFile(), id + ".yml").isFile(), "control: " + id + " is shipped");
-        }
-        assertEquals(66, loaded.size() - later.size(),
-                "Loaded ... 66 visuals (64 on origin/master 8e1ee981, by git ls-tree; + bone_whistle_bite, bone_whistle_leap)");
+        assertEquals(68, loaded.size(), "this head's visuals (2026-12-18, R2: + voidren_eye_beam; 2026-12-08: + bone_club_fracture)");
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_bite.yml").isFile());
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_leap.yml").isFile());
     }

@@ -443,6 +443,26 @@ final class ScenarioLint {
             "type=minecraft:iron_golem",   // GATE-mini-golem, 2026-12-01: the Mini Golem Seeds' golem
             "type=minecraft:guardian");   // R2, 2026-12-18: the Voidren Eye
 
+    /**
+     * X1: THE GATES SUMMON_UNSTAGED FOUND WHEN {@code type=minecraft:guardian} JOINED {@link #SUMMON_SELECTORS} (R2, the
+     * Voidren Eye, 2026-12-18; the seat's amendment 1 to brief R2), by name; frozen, not re-staged here. Each is a scenario
+     * that predates the Voidren Eye and sweeps vanilla guardians in its SETUP
+     * ({@code kill @e[type=minecraft:guardian,distance=..64,tag=!selftest]}): a bestiary sweep of a vanilla type that
+     * happens to be a summon's entity, not a read of a summon. The rule is NOT relaxed for that shape (the seat's ruling);
+     * these gates are named instead. Edited by NOBODY but a ruling. Pinned, with its count and its one finding per gate, by
+     * {@code SummonUnstagedLintTest}. EXECUTED at the base {@code 33d56347}: 0 SUMMON_UNSTAGED findings over all 99 gates;
+     * with the guardian selector, exactly these five, each its setup's guardian sweep.
+     */
+    static final java.util.Set<String> SUMMON_RULE_PREDATES = java.util.Set.of("breacher", "breacher-rework", "knell-beam",
+            "living-lantern", "vanilla-bows");
+
+    /** SUMMON_UNSTAGED alone, for any gate, the predating list ignored (the predating list's own test runs it). */
+    static List<Finding> summonUnstagedIgnoringPredates(String gate, List<Scenario> scenarios) {
+        List<Finding> all = new ArrayList<>();
+        for (Scenario s : scenarios) row(gate, s, Optional.empty(), false, all);
+        return all.stream().filter(f -> f.rule() == Rule.SUMMON_UNSTAGED).toList();
+    }
+
     /** X1: does this step read a summon: a {@code probe_summon}, or a command whose selector names a summon's entity. */
     static boolean usesSummon(Scenario.Verb v, String a) {
         if (v == Scenario.Verb.PROBE_SUMMON) return true;
@@ -575,6 +595,9 @@ final class ScenarioLint {
         for (Scenario s : scenarios) {
             anySummon |= row(gate, s, box, pad, out);
         }
+        // X1's predating gates (R2 amendment 1, 2026-12-18): SUMMON_UNSTAGED is not reported for them, as each other
+        // rule's predating gates are skipped; SummonUnstagedLintTest pins what the rule finds in them.
+        if (SUMMON_RULE_PREDATES.contains(gate)) out.removeIf(f -> f.rule() == Rule.SUMMON_UNSTAGED);
         if (anySummon && box.isEmpty()) {
             out.add(new Finding(gate, Scenario.SETUP, Rule.GROUND, "the gate summons mobs and declares no preflight"));
         }
