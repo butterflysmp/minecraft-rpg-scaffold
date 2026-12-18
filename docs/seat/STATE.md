@@ -1994,3 +1994,8 @@ Endermen, the 24 counting only non-fodder; a 40-tick gap between groups; the six
 
 **NEXT:** the seat asks Ben for "ready". On it: the booting checklist, "BOOTING NOW" in its own message, "R0 PASSED" in
 its own message before he logs in.
+
+### 2026-12-18. BEN, asked for his "ready" for the boot of `gate/third-update` `e5835afe`: "not ready yet."
+
+**No boot.** The seat's approval of `e5835afe` stands while the named heads do not move. The seat does not ask again
+until Ben raises it or a head moves. Update 4 goes on: #585's amendment 1 is with its builder; his reward list is owed.
