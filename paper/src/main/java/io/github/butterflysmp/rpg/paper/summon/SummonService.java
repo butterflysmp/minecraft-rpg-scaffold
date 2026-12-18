@@ -183,6 +183,11 @@ public final class SummonService {
             Vec3 point = io.github.butterflysmp.rpg.core.summon.SummonSentry.hoverPoint(sentry, him,
                     him.add(new Vec3(facing.getZ(), 0, -facing.getX())));
             at = new Location(at.getWorld(), point.x(), point.y(), point.z(), at.getYaw(), 0);
+        } else if (def.kind() instanceof SummonDefinition.Watcher watcher) {
+            // R2: a watcher is born ON ITS ORBIT POINT for this tick (above him, never in his feet or his aim).
+            Vec3 point = io.github.butterflysmp.rpg.core.summon.SummonWatcher.orbitPoint(watcher, vec(at),
+                    Bukkit.getCurrentTick());
+            at = new Location(at.getWorld(), point.x(), point.y(), point.z(), at.getYaw(), 0);
         } else if (def.kind() instanceof SummonDefinition.Vanguard) {
             // CC'S CALL (the Mini Golem Seeds brief): a vanguard is born VANGUARD_BIRTH blocks on his LEFT, level with his
             // feet (not in his feet, which pushed him for the wolf, V7 (b); not in front of his aim). Alternative: his feet.
@@ -218,6 +223,12 @@ public final class SummonService {
             }
             // M4: a sentry holds itself in the air by our velocity; with gravity on, a goal-less blaze sinks (READ).
             if (def.kind() instanceof SummonDefinition.Sentry) mob.setGravity(false);
+            // R2: a watcher holds itself on its orbit by our velocity, as the sentry does its hover.
+            if (def.kind() instanceof SummonDefinition.Watcher) mob.setGravity(false);
+            // R2 (the seat's ruling on R2's STOP): the file's optional silent. READ (javap, 26.3 jar): the ambient
+            // (Mob.playAmbientSound), hurt (LivingEntity.playHurtSound) and death (LivingEntity.handleEntityEvent) sounds
+            // all reach Entity.playSound(SoundEvent, float, float), whose first act is isSilent(). Absent, nothing is set.
+            if (def.silent()) mob.setSilent(true);
             mob.customName(Component.text(def.name().replace("{owner}", owner.getName())));
             mob.setCustomNameVisible(true);
             placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants);
@@ -235,6 +246,8 @@ public final class SummonService {
             case SummonDefinition.Sentry s -> Bukkit.getMobGoals().addGoal(body, 0, new SummonSentryGoal(ctx, placed[0], s, body, scaledEye[0]));
             case SummonDefinition.Vanguard v -> Bukkit.getMobGoals().addGoal(body, 0,
                     new SummonVanguardGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));
+            case SummonDefinition.Watcher w -> Bukkit.getMobGoals().addGoal(body, 0,
+                    new SummonWatcherGoal(ctx, feeds, placed[0], w, body, scaledEye[0]));
         }
         replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));
     }

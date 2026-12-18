@@ -51,12 +51,12 @@ class CatalogueGateArithmeticTest {
     /** CT2: 93 listed, 3 pages of 45; the first page is entries 0 to 44, all "???" when nothing is found: 0 / 93. */
     @Test
     void ct2_93Listed_threePages_theFirstIs45() {
-        assertEquals(109, ALL.size());   // 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 108 -> 109); 2026-12-14: + the seven spears (RESTATED: 101 -> 108); 2026-12-12: + the three gilded weapons (RESTATED, B7: 98 -> 101); 2026-12-06: + slingshot; 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
+        assertEquals(110, ALL.size());   // 2026-12-18 (R2): + voidren_eye (RESTATED: 109 -> 110); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 108 -> 109); 2026-12-14: + the seven spears (RESTATED: 101 -> 108); 2026-12-12: + the three gilded weapons (RESTATED, B7: 98 -> 101); 2026-12-06: + slingshot; 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
         assertEquals(3, PageMath.pageCount(ALL.size(), CatalogueLayout.ENTRIES_PER_PAGE));
         assertEquals(45, PageMath.endIndex(0, CatalogueLayout.ENTRIES_PER_PAGE, ALL.size()));
         assertEquals("chainmail_boots", ALL.get(0).id(), "slot 0");
         assertEquals("wooden_sword", ALL.get(44).id(), "slot 44 (2026-12-14: the seven spears ahead of it, READ off the run, RESTATED: breacher -> wooden_sword; 2026-12-03: four armor entries ahead of it, READ off the run; GATE-catalogue read withered_shortbow)");
-        assertEquals("Discovered 0 / 109",   // RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
+        assertEquals("Discovered 0 / 110",   // RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of()), ALL.size()));
     }
 
@@ -66,7 +66,7 @@ class CatalogueGateArithmeticTest {
         assertEquals(14, ids(ALL).indexOf("iron_helmet"));
         assertEquals(14, (int) CatalogueLayout.ENTRY_SLOTS.get(14));
         assertEquals(27, ids(ALL).indexOf("netherite_helmet"));
-        assertEquals("Discovered 1 / 109",   // RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
+        assertEquals("Discovered 1 / 110",   // RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of("iron_helmet")), ALL.size()));
         assertEquals("Iron Helmet", def("iron_helmet").displayName());
         assertEquals("Netherite Helmet", def("netherite_helmet").displayName());

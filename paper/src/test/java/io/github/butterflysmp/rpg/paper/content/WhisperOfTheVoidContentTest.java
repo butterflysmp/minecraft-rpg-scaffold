@@ -204,7 +204,7 @@ class WhisperOfTheVoidContentTest {
         }
         assertEquals(Set.of(WHISPER), rolls);
         assertEquals(all.size() * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");
-        assertEquals(43, all.size(), "ls content/weapons/*.yml | wc -l = 43 (2026-12-18)");
+        assertEquals(44, all.size(), "ls content/weapons/*.yml | wc -l = 44 (RESTATED 2026-12-18, R2: 43 -> 44, + voidren_eye)");
     }
 
     /** Obtainable by `/rpg give` only: no loot file, and no recipe, names it. */

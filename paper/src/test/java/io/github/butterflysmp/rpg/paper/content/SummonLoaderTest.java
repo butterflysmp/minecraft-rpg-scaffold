@@ -34,7 +34,7 @@ class SummonLoaderTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "zombie", "blaze", "iron_golem")::contains);
+        return new SummonLoader(log, Set.of("wolf", "zombie", "blaze", "iron_golem", "guardian")::contains);
     }
 
     private static final Path FIXTURE = Path.of("src", "test", "resources", "fixtures", "summons", "test_wolf.yml");
@@ -53,7 +53,7 @@ class SummonLoaderTest {
         // 3a said "no summon ships"; PR 5 (2026-11-25) ships one. Recount: ls content/summons/*.yml | wc -l = 1.
         SummonRegistry shipped = loader().loadAll(Path.of("src", "main", "resources", "content", "summons").toFile());
         assertEquals(List.of(), warnings, "the shipped file loads clean");
-        assertEquals(3, shipped.size(), "2026-12-01: + blaze_lantern_blaze; + mini_golem (ls content/summons/*.yml | wc -l = 3)");
+        assertEquals(4, shipped.size(), "RESTATED 2026-12-18, R2: + voidren_eye_guardian (ls content/summons/*.yml | wc -l = 4); 2026-12-01: + blaze_lantern_blaze; + mini_golem (3)");
         // 2026-12-08: Ben's rework, "100 -> 160", "20 -> 23", "B sounds good" (scale 1.6) and "2s" (cadence 40); was
         // 100, 20, no scale and 20. The numbers' own test is RideWolfNumbersTest.
         assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 160, 23,

@@ -32,4 +32,22 @@ class SummonWorldDamageTest {
         assertEquals(REMOVE_KILLED, SummonWorldDamage.decide(DamageCause.KILL, false));
         assertEquals(REMOVE_KILLED, SummonWorldDamage.decide(DamageCause.KILL, true));
     }
+
+    /**
+     * R2 (the seat's ruling on R2's STOP, 2026-12-18): A SUMMON BODY DEALS NO VANILLA DAMAGE OF ITS OWN. Over the WHOLE
+     * enum: THORNS whose damager is a summon is refused; THORNS from anything else, and every other cause from a summon,
+     * passes (a summon's hits are ours, priced by the store, never a vanilla event this rule sees).
+     */
+    @SuppressWarnings("deprecation")
+    @Test
+    void aSummonsThornsIsRefused_andNothingElse() {
+        int passed = 0;
+        for (DamageCause c : DamageCause.values()) {
+            boolean thorns = c == DamageCause.THORNS;
+            assertEquals(thorns, SummonWorldDamage.refusesDealt(c, true), c + " from a summon");
+            assertEquals(false, SummonWorldDamage.refusesDealt(c, false), c + " from anything else");
+            if (!thorns) passed++;
+        }
+        assertEquals(DamageCause.values().length - 1, passed, "CONTROL: the walk saw every cause, THORNS once");
+    }
 }

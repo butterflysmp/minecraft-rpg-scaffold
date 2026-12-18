@@ -1,0 +1,28 @@
+# The Voidren Eye's beam (the seat's brief R2, 2026-12-18): a void-purple dust line from the Eye to the mob it strikes,
+# modelled on boltor_beam.yml. Id is the filename: voidren_eye_beam.
+#
+# ONE FILE, TWO USES, and that is why it may carry a sound step. The Eye's summon file names it twice: as beam_visual,
+# drawn along the line by PaperCombatWorld.presentAlong, which plays PARTICLE steps only (it skips a sound step by
+# design, so the sound cannot repeat per segment); and as beam_sound, presented ONCE at the Eye as it fires, which plays
+# the sound step (and one dust mote at the Eye). The brief allows one new visual, so the sound lives here rather than in
+# a second file. ContentValidator's "no sound in a beam" check reads weapon ray casts only; this is no ray cast.
+#
+# THE SOUND is one our visuals already use: block.respawn_anchor.deplete, the Phage's void implosion's (void_implosion.yml).
+#
+# THE COLOUR is owned by nothing else, checked against every DUST colour in content/visuals/ on 2026-12-18: the nearest are
+# knell_warning [95, 35, 165], void_implosion [88, 24, 140] and crystal_trail [180, 110, 230]. SEAT PLACEHOLDER
+# 2026-12-18, OPEN FOR BEN, as are its size and density. A beam is at most 24 blocks (the Eye's range): about 96 points.
+
+steps:
+  - type: particle
+    particle: DUST
+    color: [140, 50, 210]    # void purple; SEAT PLACEHOLDER 2026-12-18
+    size: 1.0                # SEAT PLACEHOLDER 2026-12-18
+    count: 1                 # per SAMPLE POINT
+    spread: 0.0
+    speed: 0.0               # inert for DUST; authored so its absence is not read as a choice
+    samples_per_block: 4     # the figure every shipped beam uses
+  - type: sound
+    key: block.respawn_anchor.deplete   # void_implosion.yml's; SEAT PLACEHOLDER 2026-12-18
+    volume: 0.6                         # SEAT PLACEHOLDER 2026-12-18
+    pitch: 1.4                          # SEAT PLACEHOLDER 2026-12-18

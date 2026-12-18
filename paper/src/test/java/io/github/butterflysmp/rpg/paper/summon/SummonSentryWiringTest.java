@@ -85,7 +85,8 @@ class SummonSentryWiringTest {
         assertTrue(service.contains("if (def.kind() instanceof SummonDefinition.Sentry) mob.setGravity(false);"),
                 "gravity off for a sentry only");
         assertTrue(service.contains("mob.getAttribute(Attribute.SCALE)"), "the scale reaches the body");
-        assertEquals(1, service.split("setGravity\\(", -1).length - 1, "one gravity write, the sentry's");
+        assertTrue(service.contains("if (def.kind() instanceof SummonDefinition.Watcher) mob.setGravity(false);"), "R2: the watcher's");
+        assertEquals(2, service.split("setGravity\\(", -1).length - 1, "two gravity writes, the sentry's and the watcher's (RESTATED 2026-12-18, R2: 1 -> 2)");
     }
 
     @Test
@@ -121,7 +122,7 @@ class SummonSentryWiringTest {
         }
         assertEquals(List.of(), named);
         // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8 (SummonBolt, S1/G5; SummonVanguardGoal); ls core/.../core/summon/*.java | wc -l = 14 (SummonVanguard; SummonDrops).
-        assertEquals(35, read, "control: the summon code was walked");   // RESTATED 2026-12-17 (the seat's brief "L"): 35, core summon 20 (+ RideHeadroom), paper summon 15. 2026-12-08 (Soul Bond): paper summon 15 (+ RideableWeapons), core 19 (+ SoulBond); 32 before. 2026-12-08 (summoner enchants): paper summon 14 (+ SummonEnchantItems), core 18 (+ SummonEnchants); 30 before. 2026-12-08: paper summon 13 (+ SummonBites, SummonLeaps, SummonRides, BiteSweep), core 17 (+ SummonBite, SummonLeap, SummonRide)
+        assertEquals(37, read, "control: the summon code was walked");   // RESTATED 2026-12-18 (R2): 37, core summon 21 (+ SummonWatcher), paper summon 16 (+ SummonWatcherGoal). RESTATED 2026-12-17 (the seat's brief "L"): 35, core summon 20 (+ RideHeadroom), paper summon 15. 2026-12-08 (Soul Bond): paper summon 15 (+ RideableWeapons), core 19 (+ SoulBond); 32 before. 2026-12-08 (summoner enchants): paper summon 14 (+ SummonEnchantItems), core 18 (+ SummonEnchants); 30 before. 2026-12-08: paper summon 13 (+ SummonBites, SummonLeaps, SummonRides, BiteSweep), core 17 (+ SummonBite, SummonLeap, SummonRide)
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
                 .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
     }

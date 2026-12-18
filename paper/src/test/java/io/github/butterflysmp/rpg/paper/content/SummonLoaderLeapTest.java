@@ -44,7 +44,7 @@ class SummonLoaderLeapTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem")::contains);
+        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian")::contains);
     }
 
     private SummonRegistry load(String yaml) throws IOException {

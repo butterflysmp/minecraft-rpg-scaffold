@@ -435,6 +435,21 @@ the fight".
 Built as `whisper_of_the_void` (an epic bow) and its guaranteed first-column enchant `voidpiercer` (the seat's brief
 R1). It is in no loot pool yet: the dragon's reward pool waits on Ben's list (the thirteenth message).
 
+### Fifteenth: the Voidren Eye, its own summoner weapon, 2026-12-18
+
+*Ben, verbatim, 2026-12-18:*
+
+> "I also want to bring the Voidren Eye set bonus from the Voidren set into it's own summoner weapon.
+> 1. Not ridable
+> 2. Small about an 8th of a block tall"
+
+*The seat asked whether it can be hurt. Ben chose "Has health, like the others" (the wolf and the blaze). The seat asked
+what it shoots. Ben chose "Only mobs attacking me (Recommended)", described to him as: every 3 seconds it beams the
+closest hostile mob that is targeting you, and the hit throws that mob back; it never starts a fight on its own.*
+
+Built as `voidren_eye` (a rare summoner weapon) and its summon `voidren_eye_guardian`, a fourth summon kind, the watcher
+(the seat's brief R2). It is in no loot pool yet, for the same reason as the Whisper.
+
 ---
 
 ## 2. SEAT READINGS
@@ -947,6 +962,9 @@ square is acceptable. **Ben picks** (F4 waits on it). And the ring's damage neve
 
 *2026-12-18 (the seat's brief R1): `WHISPER_OF_THE_VOID` now exists, reworked (`weapons/whisper_of_the_void.yml`, a pull
 in place of the old bounce; section 1, the fourteenth message), and is in no loot pool yet.*
+
+*2026-12-18 (the seat's brief R2): the `VOID_BEARER` set's Voidren Eye bonus now exists as its own summoner weapon
+(`weapons/voidren_eye.yml`; section 1, the fifteenth message), and is in no loot pool yet. The set itself still does not.*
 
 **So 1 of the 25 old ids exists, the legendary; none of the epic or rare pools does.** The wider search's other hits
 are names that share a word (`withered_shortbow`, `withering`, `withered_mount`), not these items.

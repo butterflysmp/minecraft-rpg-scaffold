@@ -25,4 +25,20 @@ public final class SummonWorldDamage {
         if (cause == DamageCause.KILL) return Outcome.REMOVE_KILLED;
         return mobSourced ? Outcome.MOB_HIT : Outcome.REFUSED;
     }
+
+    /**
+     * THE SEAT'S RULING ON R2'S STOP (2026-12-18): A SUMMON BODY DEALS NO VANILLA DAMAGE OF ITS OWN. The spawn sets its
+     * attack damage to 0 for melee; the one vanilla route that ignores that is a guardian's THORNS. READ (javap, 26.3 jar):
+     * {@code Guardian.hurtServer}, while {@code !isMoving()} (always, for a summon with no goals: only
+     * {@code GuardianMoveControl.tick} sets it, and with nothing to move to it sets false), hurts a melee attacker for 2.0
+     * with {@code damageSources().thorns(this)}, BEFORE it calls {@code Monster.hurtServer}, so cancelling the hit ON the
+     * summon does not stop it. That source is {@code DamageSource(THORNS, guardian, guardian)}, so the attacker's
+     * {@code EntityDamageByEntityEvent} has cause {@code THORNS} and the summon body as its damager
+     * ({@code CraftEventFactory.handleEntityDamageEvent}: {@code eventEntityDamager()}, null here, else
+     * {@code getDirectEntity()}). Refused: that event is cancelled before {@code VanillaDamagePolicy} could reroute it.
+     * Keyed on the cause and the summon tag, never on the entity type. Every other cause, and any non-summon damager, passes.
+     */
+    public static boolean refusesDealt(DamageCause cause, boolean damagerIsSummon) {
+        return damagerIsSummon && cause == DamageCause.THORNS;
+    }
 }

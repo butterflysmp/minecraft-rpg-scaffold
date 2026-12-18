@@ -1851,6 +1851,21 @@ public final class RpgListeners implements Listener {
         }
     }
 
+    /**
+     * THE SEAT'S RULING ON R2'S STOP (2026-12-18): A SUMMON BODY DEALS NO VANILLA DAMAGE OF ITS OWN. A guardian summon's
+     * THORNS on whoever strikes it in melee (a mob or a player) is cancelled HERE, at LOWEST, before every pricing handler
+     * (each is ignoreCancelled; {@code onEnvironmentalDamage} would REROUTE it), so the attacker takes nothing. The hit ON
+     * the summon is a separate event and still goes through {@link #onSummonDamaged}. The rule is
+     * {@code SummonWorldDamage.refusesDealt}'s.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onSummonDealtThorns(EntityDamageByEntityEvent event) {
+        if (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.refusesDealt(event.getCause(),
+                isSummon(event.getDamager()))) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onBehaviourTargetDeath(EntityDeathEvent event) {
         if (event.getEntity() instanceof Player) return;
