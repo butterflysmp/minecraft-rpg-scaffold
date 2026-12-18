@@ -24,7 +24,7 @@
 # NOT CRAFTABLE AND IN NO LOOT POOL: reached by `rpg give` only, until the dragon's reward pool (a later PR).
 
 id: whisper_of_the_void
-display_name: "Whisper of the Void"   # the old item's name (Ben wrote "Wisper"; the old game's spelling kept)
+display_name: "Whisper of the Void"   # SEAT PLACEHOLDER 2026-12-18: the old item's name, Ben's "Wisper" corrected to the old game's spelling. OPEN FOR BEN
 element: void
 rarity: epic
 class: ranger

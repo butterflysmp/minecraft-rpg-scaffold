@@ -220,4 +220,155 @@ class WhisperVoidPullShotTest {
         assertEquals(1, world.drags.size(), "one pull for the carrying arrow");
         assertEquals(FEET.x(), world.drags.get(0).origin().x(), EPS, "at the first body");
     }
+
+    // ===================================================================================== B2 (amendment 1, 2026-12-18)
+
+    /**
+     * B2: a carrying arrow whose damage does NOT land on its first body places NO pull there; with a pierce left, the pull
+     * goes to the FIRST body its damage DOES land on. The refused first body is CAUSED ({@code struckAsDead}: the ray
+     * strikes it, its snapshot says not alive, so the Damage arm refuses it). NO SHIPPED PATH REACHES THIS: the server's
+     * ray returns live bodies only and the snapshot reads alive at the same moment; the arm's other refusal (a resolved
+     * amount of 0) refuses every body of the arrow alike. Mutation: the {@code !landed[0]} clause deleted.
+     */
+    @Test
+    void aCarryingArrowWhoseDamageDoesNotLandOnItsFirstBodyPlacesThePullAtTheNextBodyItLandsOn() {
+        var world = world();
+        var caster = shooter(world);
+        caster.pierces = 1;
+        caster.behaviours = voidpiercer(3);   // every 2nd
+        var refused = body(world, FEET);
+        refused.struckAsDead = true;
+        var second = body(world, new Vec3(13, 0, 0));
+        fireAndLand(world, caster);
+        fireAndLand(world, caster);
+        assertEquals(0, refused.damageCalls, "CONTROL: the Damage arm refused the first body both times");
+        assertEquals(2, second.damageCalls, "and both arrows pierced on to the second, where it landed");
+        assertEquals(1, world.drags.size(), "one pull for the carrying arrow");
+        assertEquals(13.0, world.drags.get(0).origin().x(), EPS, "at the second body's feet, never the refused first's (9)");
+        assertTrue(world.namedLines.stream().anyMatch(l -> l.startsWith("VOIDPULL placed ") && l.contains(" "
+                + second.id() + " at=13.000 0.000 0.000 reach=7 ")), world.namedLines.toString());
+    }
+
+    /** B2, with no pierce: the arrow ends on the refused body, and no pull is placed anywhere. */
+    @Test
+    void aCarryingArrowThatEndsOnABodyItsDamageDoesNotLandOnPlacesNothing() {
+        var world = world();
+        var caster = shooter(world);
+        caster.behaviours = voidpiercer(3);
+        var refused = body(world, FEET);
+        refused.struckAsDead = true;
+        fireAndLand(world, caster);
+        fireAndLand(world, caster);
+        assertEquals(0, refused.damageCalls);
+        assertEquals(0, world.drags.size(), "no landed damage, no pull");
+        assertEquals(0, world.shotCounts().of(caster.id(), SOURCE), "the count returned to 0 all the same");
+    }
+
+    // ===================================================================================== B6 (amendment 1, 2026-12-18)
+
+    /** The same arrow WITHOUT the pull: what a plain hit of this weapon does. */
+    static AbilityDefinition plainArrow() {
+        var a = arrow();
+        return new AbilityDefinition(a.id(), a.displayName(), a.element(), a.cooldownTicks(), a.cost(), a.cast(),
+                a.onHit().stream().filter(e -> !(e instanceof EffectSpec.ShotPull)).toList());
+    }
+
+    /**
+     * B6: A CARRYING ARROW'S HIT IS A PLAIN ARROW'S HIT PLUS THE PULL, AND NOTHING ELSE. READ: {@code detonate} is one
+     * {@code effects.applyAll(ability.onHit(), caster, target, impact)}, and the carrying path runs that same applyAll
+     * through an applier on the same world that wraps the same listener. EXECUTED here: four arrows each way, at the
+     * same body, in two fresh worlds. EVERY collection and map the fake world records is compared (ids named by role,
+     * any other id and identity hash masked); the five the pull is allowed to add differ by EXACTLY the pull's entries.
+     * The target's and the caster's every public field match. The DirectDamage listener sees the same calls.
+     * Mutation: the carrying path's listener not forwarded.
+     */
+    @Test
+    void aCarryingHitEqualsAPlainHitPlusThePull() throws Exception {
+        var carrying = world();
+        var carryingCaster = shooter(carrying);
+        var carryingTarget = body(carrying, FEET);
+        List<String> carryingDirect = new java.util.ArrayList<>();
+        var plain = world();
+        var plainCaster = shooter(plain);
+        var plainTarget = body(plain, FEET);
+        List<String> plainDirect = new java.util.ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            fireWith(carrying, carryingCaster, arrow(), carryingDirect);
+            fireWith(plain, plainCaster, plainArrow(), plainDirect);
+        }
+        assertEquals(1, carrying.drags.size(), "CONTROL: the 4th carrying arrow placed its pull");
+        assertEquals(0, plain.drags.size(), "CONTROL: the plain arrows placed none");
+        assertEquals(4, plainDirect.size(), "CONTROL: four plain hits reported");
+        assertEquals(4, plain.traced.size(), "CONTROL: the records compared below are not empty: four HURT traces");
+        assertEquals(4, plain.primaryHits.size(), "CONTROL: and four primary hits");
+        assertEquals(plainDirect, carryingDirect, "the listener saw the same hits");
+
+        var allowed = java.util.Set.of("drags", "presented", "presentedAt", "presentedRadius", "namedLines");
+        int compared = 0;
+        for (var f : FakeWorld.class.getFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getName().equals("entities")) continue;
+            Object c = f.get(carrying);
+            Object p = f.get(plain);
+            if (!(c instanceof java.util.Collection<?>) && !(c instanceof java.util.Map<?, ?>)) continue;
+            compared++;
+            List<String> cs = normalised(c, carryingCaster, carryingTarget);
+            List<String> ps = normalised(p, plainCaster, plainTarget);
+            if (allowed.contains(f.getName())) continue;
+            assertEquals(ps, cs, "the fake world's " + f.getName());
+        }
+        // 44: FakeWorld's 45 `public final` List, Map and Set fields at this branch, less `entities` (the dummies, compared
+        // field by field below). A field added to the fake moves this, so a new record cannot be silently left out.
+        assertEquals(44, compared, "every collection and map the fake world declares");
+        assertEquals(List.of("void_implosion"), carrying.presented, "the pull's visual, and nothing else drawn");
+        assertEquals(List.of(), plain.presented);
+        assertEquals(List.of(4.0), carrying.presentedRadius);
+        assertEquals(List.of(), plain.presentedRadius);
+        assertEquals(List.of(FEET), carrying.presentedAt);
+        assertEquals(List.of(), plain.presentedAt);
+        assertEquals(List.of(), plain.namedLines, "a plain arrow writes no named line");
+        assertEquals(5, carrying.namedLines.size(), "four shot lines and one placed line");
+        assertTrue(carrying.namedLines.stream().allMatch(l -> l.startsWith("VOIDPULL ")), carrying.namedLines.toString());
+
+        assertEquals(fields(plainTarget), fields(carryingTarget), "the struck body, field by field");
+        assertEquals(fields(plainCaster), fields(carryingCaster), "the shooter, field by field");
+    }
+
+    private static void fireWith(FakeWorld world, FakeWorld.Dummy caster, AbilityDefinition def, List<String> direct) {
+        var registry = new AbilityRegistry();
+        registry.register(def);
+        var service = new AbilityService(registry, new CooldownTracker(() -> 0L), new ResourcePool(() -> 0L, 100, 1));
+        var success = assertInstanceOf(AbilityService.CastResult.Success.class,
+                service.fireTrigger(caster.snapshot(), def, EAST));
+        new CastExecutor(world, () -> {}, (amount, element) -> direct.add(amount + " " + element)).execute(success);
+        world.advanceTicks(45);
+    }
+
+    private static final java.util.regex.Pattern UUID_TEXT =
+            java.util.regex.Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+
+    private static String mask(Object o, FakeWorld.Dummy caster, FakeWorld.Dummy target) {
+        String s = String.valueOf(o).replace(caster.id().toString(), "CASTER").replace(target.id().toString(), "TARGET");
+        return UUID_TEXT.matcher(s).replaceAll("<id>").replaceAll("@[0-9a-f]+", "@obj");
+    }
+
+    private static List<String> normalised(Object value, FakeWorld.Dummy caster, FakeWorld.Dummy target) {
+        List<String> out = new java.util.ArrayList<>();
+        if (value instanceof java.util.Map<?, ?> m) {
+            for (var e : m.entrySet()) out.add(mask(e.getKey(), caster, target) + "=" + mask(e.getValue(), caster, target));
+            java.util.Collections.sort(out);   // a map keyed by a random marker id has no order to compare
+        } else {
+            for (Object o : (java.util.Collection<?>) value) out.add(mask(o, caster, target));
+            if (value instanceof java.util.Set<?>) java.util.Collections.sort(out);
+        }
+        return out;
+    }
+
+    private static java.util.Map<String, String> fields(FakeWorld.Dummy d) throws IllegalAccessException {
+        var out = new java.util.TreeMap<String, String>();
+        for (var f : FakeWorld.Dummy.class.getFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            out.put(f.getName(), UUID_TEXT.matcher(String.valueOf(f.get(d))).replaceAll("<id>").replaceAll("@[0-9a-f]+", "@obj"));
+        }
+        return out;
+    }
 }

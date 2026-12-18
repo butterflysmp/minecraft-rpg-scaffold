@@ -62,8 +62,49 @@ class MobLoaderStanceTest {
         assertEquals("Withered Dark Mage", mage.displayName());
         assertEquals(6000.0, mage.maxHealth(), 0.0, "Ben, 2026-11-18: \"Change the Mage health to 6,000\"");
         assertEquals("void", mage.element());
-        assertEquals(new MobStance(true, true), mage.stance());
+        // RESTATED 2026-12-18 (amendment 1 to brief R1): was new MobStance(true, true), glowing and stationary; the Mage
+        // now also says immovable: true, so the same two flags plus the third.
+        assertEquals(new MobStance(true, true, true), mage.stance());
         assertTrue(warnings.isEmpty(), "no warning loading the shipped mobs: " + warnings.size());
+    }
+
+    /**
+     * B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN: a player's pull does not move a boss): EXECUTED
+     * over every shipped mob file, exactly the dragon and the Mage say {@code immovable: true}, and no other does. The
+     * file count is asserted, so a directory that loads nothing cannot pass.
+     */
+    @Test
+    void exactlyTheDragonAndTheMageAreImmovable() {
+        MobRegistry all = load(new File("src/main/resources/content/mobs"));
+        File[] files = new File("src/main/resources/content/mobs").listFiles((d, n) -> n.endsWith(".yml"));
+        assertEquals(7, files.length, "the shipped mob files at this branch");
+        List<String> immovable = new ArrayList<>();
+        for (File f : files) {
+            String id = f.getName().substring(0, f.getName().length() - ".yml".length());
+            MobDefinition def = all.find(id).orElseThrow(() -> new AssertionError("not loaded: " + id));
+            if (def.stance().immovable()) immovable.add(id);
+        }
+        java.util.Collections.sort(immovable);
+        assertEquals(List.of("dark_mage", "ender_dragon"), immovable);
+        assertTrue(warnings.isEmpty(), "no warning loading the shipped mobs: " + warnings.size());
+    }
+
+    @Test
+    void immovableIsReadOnItsOwnAndAbsentMeansFalse() throws IOException {
+        assertEquals(new MobStance(false, false, true),
+                write("base_entity: zombie\nmax_health: 20\nimmovable: true\n").find("m").orElseThrow().stance());
+        assertEquals(new MobStance(false, false, false),
+                write("base_entity: zombie\nmax_health: 20\nimmovable: false\n").find("m").orElseThrow().stance());
+        assertTrue(!write("base_entity: zombie\nmax_health: 20\n").find("m").orElseThrow().stance().immovable(),
+                "absent is false");
+    }
+
+    @Test
+    void aNonBooleanImmovableIsRefusedByName() throws IOException {
+        MobRegistry r = write("base_entity: zombie\nmax_health: 20\nimmovable: yes please\n");
+        assertTrue(r.find("m").isEmpty(), "refused, never read as false");
+        assertTrue(warnings.get(0).getMessage().contains("'immovable' must be true or false, got 'yes please'"),
+                warnings.get(0).getMessage());
     }
 
     @Test

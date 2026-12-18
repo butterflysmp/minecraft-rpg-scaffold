@@ -337,7 +337,9 @@ public final class EffectApplier {
                             caster, c, origin);
                 }
             }
-            if (!im.shape().drags()) c.handle().applyPull(origin, im.shape());
+            // B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): a body whose mob file says immovable (the
+            // dragon, the Mage) is never moved by a pull; it took the damage above all the same. The drag asks it in DragVictims.
+            if (!im.shape().drags() && !c.state().immovable()) c.handle().applyPull(origin, im.shape());
         }
         if (im.shape().drags()) world.startDrag(origin, im.shape(), im.affects(), caster.id());
     }

@@ -1020,6 +1020,11 @@ public final class CastExecutor {
      * arrow then places the pull at the FEET of the FIRST body its own damage landed on (a direct damage reported by this
      * impact's applier), ONCE for the arrow: a pierced second body gets none (RULED for R1). A wall, a miss or a spent
      * lifetime resolves no body and places nothing; the count has already returned to 0 (SEAT PLACEHOLDER 2026-12-18).
+     *
+     * <p>THE COUNT IS PER LAUNCHED PROJECTILE (B4, amendment 1, 2026-12-18): it is taken here, once per {@code launchOne}.
+     * So a spread or a Shatter weapon that authored a {@code void_pull} would count each body it launches, and a staged
+     * Airburst returns before this point and would count nothing. The Whisper fires one arrow a draw, so for it a launch
+     * is a shot.
      */
     private ProjectileFlight.Impact voidPullImpact(AbilityDefinition ability, Caster caster, EffectSpec.ShotPull pull) {
         var force = io.github.butterflysmp.rpg.core.enchant.VoidPulls.inForce(pull, ability.id(), caster.behaviours());
