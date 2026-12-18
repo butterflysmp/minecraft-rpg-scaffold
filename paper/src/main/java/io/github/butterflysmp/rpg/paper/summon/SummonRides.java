@@ -117,8 +117,8 @@ public final class SummonRides {
 
     /**
      * R7, EVERY TICK FROM THE MOUNT TO THE DISMOUNT, on the body's entity scheduler: turn the body to his yaw (pitch 0);
-     * in a leap's flight write nothing else; otherwise set the velocity to the steering's horizontal and the body's OWN
-     * vertical. It never writes the vertical and never paths. It ends itself when his ride is over or a newer one began
+     * in a leap's flight write nothing else; otherwise, for a ride without {@code fly}, set the velocity to the steering's
+     * horizontal and the body's OWN vertical. Such a ride never writes the vertical; no ride paths. It ends itself when his ride is over or a newer one began
      * (the serial), when he is no longer the passenger, or when the body is invalid.
      *
      * <p>J2 (the seat's brief "J", 2026-12-17): A RIDE WITH A {@code fly} BLOCK (a sentry's, the blaze's) takes the flown
@@ -161,6 +161,7 @@ public final class SummonRides {
         Location eyeAt = him.getEyeLocation();
         World world = eyeAt.getWorld();
         Vec3 eye = vec(eyeAt);
+        if (world == null || !RideHeadroom.finite(eye)) return v;   // A2: no world or a non-finite eye: v as given, this tick
         double width = him.getWidth();
         RideHeadroom.Choice c = RideHeadroom.choose(v, offset -> blocked(world, RideHeadroom.box(eye, width, offset)));
         RideHeadroom.Edge edge = RideHeadroom.edge(guard[0], c.pick());

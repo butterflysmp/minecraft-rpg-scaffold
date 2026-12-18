@@ -85,38 +85,109 @@ class RideHeadroomTest {
         assertEquals(new Vec3(0, 0.0, 0), c.velocity());
     }
 
+    /**
+     * RESTATED 2026-12-17 (amendment 1, A1): this blocked only {@code sinking} and read NO_STEER after the asks
+     * {@code [sinking, zero, (0, -0.19, 0)]}. The new LEVEL candidate {@code (0.2, 0, -0.25)} now comes before no-steer and
+     * was free in that fixture, so the fixture blocks level too, to keep testing what its name says: no steer keeps the sink.
+     */
     @Test
     void l2_candidate4_keepsASink_whenSteeringIsBlockedAndTheBodySinks() {
         Vec3 sinking = new Vec3(0.2, -0.19, -0.25);
-        // v does not rise, so "no rise" IS v and is not asked twice; "no steer" keeps the sink.
-        Blocked b = new Blocked(sinking);
+        Vec3 level = new Vec3(0.2, 0, -0.25);
+        // v does not rise, so "no rise" IS v and is not asked twice; level is blocked; "no steer" keeps the sink.
+        Blocked b = new Blocked(sinking, level);
         RideHeadroom.Choice c = RideHeadroom.choose(sinking, b);
         assertEquals(RideHeadroom.Pick.NO_STEER, c.pick());
         assertEquals(new Vec3(0, -0.19, 0), c.velocity());
-        assertEquals(List.of(sinking, Vec3.ZERO, new Vec3(0, -0.19, 0)), b.asked, "no duplicate ask");
+        assertEquals(List.of(sinking, Vec3.ZERO, level, new Vec3(0, -0.19, 0)), b.asked, "no duplicate ask");
     }
 
     /**
-     * HOLD is reached only when {@code v} does not rise: a rising {@code v}'s fourth candidate is zero itself, which is free
-     * whenever he is not already in a wall. So the fixture sinks, its steering and its sink both blocked.
+     * HOLD is reached only when {@code v} does not rise: a rising {@code v}'s last override is zero itself, which is free
+     * whenever he is not already in a wall. So the fixture sinks, its level, its steering and its sink all blocked.
+     *
+     * <p>RESTATED 2026-12-17 (amendment 1, A1): this blocked {@code sinking} and {@code (0, -0.19, 0)} only, with the asks
+     * {@code [sinking, zero, (0, -0.19, 0)]}; LEVEL was free there and would now be taken, so it is blocked here too.
      */
     @Test
-    void l2_candidate5_hold_whenEveryMoveIsBlocked() {
+    void l2_candidate6_hold_whenEveryMoveIsBlocked() {
         Vec3 sinking = new Vec3(0.2, -0.19, -0.25);
-        Blocked b = new Blocked(sinking, new Vec3(0, -0.19, 0));
+        Vec3 level = new Vec3(0.2, 0, -0.25);
+        Blocked b = new Blocked(sinking, level, new Vec3(0, -0.19, 0));
         RideHeadroom.Choice c = RideHeadroom.choose(sinking, b);
         assertEquals(RideHeadroom.Pick.HOLD, c.pick());
         assertEquals(Vec3.ZERO, c.velocity(), "hold still: the blaze has gravity off and hovers");
-        assertEquals(List.of(sinking, Vec3.ZERO, new Vec3(0, -0.19, 0)), b.asked, "zero was asked as the trap test");
+        assertEquals(List.of(sinking, Vec3.ZERO, level, new Vec3(0, -0.19, 0)), b.asked, "zero was asked as the trap test");
     }
 
-    /** The worst case is five asks: v, zero, and three distinct overrides. */
+    /** A1, the reviewer's case with its numbers: zero free, v and the straight sink blocked, level free: LEVEL. */
     @Test
-    void l5_atMostFiveAsks() {
-        Blocked all = new Blocked(V, new Vec3(0.2, 0.0, -0.25), new Vec3(0, 0.11, 0));
-        RideHeadroom.Choice c = RideHeadroom.choose(V, all);
-        assertEquals(RideHeadroom.Pick.NO_STEER_NO_RISE, c.pick());
-        assertEquals(5, all.asked.size(), "v, zero, no rise, no steer, neither: " + all.asked);
+    void a1_theReviewersCase_aSinkingRideBlockedBelow_goesLevel_andKeepsSteering() {
+        Vec3 v = new Vec3(0.2, -0.19, 0);
+        Blocked b = new Blocked(v, new Vec3(0, -0.19, 0));
+        RideHeadroom.Choice c = RideHeadroom.choose(v, b);
+        assertEquals(RideHeadroom.Pick.LEVEL, c.pick());
+        assertEquals(new Vec3(0.2, 0, 0), c.velocity(), "neither rise nor sink, the steering kept");
+        assertEquals(List.of(v, Vec3.ZERO, new Vec3(0.2, 0, 0)), b.asked);
+        assertEquals("level", RideHeadroom.Pick.LEVEL.token());
+        assertTrue(RideHeadroom.Pick.LEVEL.overrides());
+    }
+
+    /** A1: the reviewer's case with level blocked too: no steer, keeping the sink, then hold when that is blocked. */
+    @Test
+    void a1_levelBlockedToo_fallsToNoSteer_thenHold() {
+        Vec3 v = new Vec3(0.2, -0.19, 0);
+        RideHeadroom.Choice c = RideHeadroom.choose(v, new Blocked(v, new Vec3(0.2, 0, 0)));
+        assertEquals(RideHeadroom.Pick.NO_STEER, c.pick());
+        assertEquals(new Vec3(0, -0.19, 0), c.velocity());
+        RideHeadroom.Choice held = RideHeadroom.choose(v, new Blocked(v, new Vec3(0.2, 0, 0), new Vec3(0, -0.19, 0)));
+        assertEquals(RideHeadroom.Pick.HOLD, held.pick());
+        assertEquals(Vec3.ZERO, held.velocity());
+    }
+
+    /** A1: a rising v's level IS its no-rise, so it is never asked twice. */
+    @Test
+    void a1_aRisingVsLevelIsItsNoRise_askedOnce() {
+        Blocked b = new Blocked(V);
+        RideHeadroom.Choice c = RideHeadroom.choose(V, b);
+        assertEquals(RideHeadroom.Pick.NO_RISE, c.pick());
+        assertEquals(List.of(V, Vec3.ZERO, new Vec3(0.2, 0.0, -0.25)), b.asked);
+    }
+
+    /**
+     * The worst case, EXECUTED for each kind of v. RESTATED 2026-12-17 (amendment 1, A1): this was {@code l5_atMostFiveAsks}
+     * and read 5 for the rising v (v, zero, no rise, no steer, and zero again as "neither"). Zero, once asked free, is now
+     * never asked again, so the rising worst case is 4; the sinking worst case (v, zero, level, no steer) is 4 too.
+     */
+    @Test
+    void l5_atMostFourAsks_risingAndSinking() {
+        Blocked rising = new Blocked(V, new Vec3(0.2, 0.0, -0.25), new Vec3(0, 0.11, 0));
+        RideHeadroom.Choice r = RideHeadroom.choose(V, rising);
+        assertEquals(RideHeadroom.Pick.NO_STEER_NO_RISE, r.pick());
+        assertEquals(4, rising.asked.size(), "v, zero, no rise (= level), no steer; neither is zero: " + rising.asked);
+        Vec3 sinking = new Vec3(0.2, -0.19, -0.25);
+        Blocked down = new Blocked(sinking, new Vec3(0.2, 0, -0.25), new Vec3(0, -0.19, 0));
+        RideHeadroom.Choice s = RideHeadroom.choose(sinking, down);
+        assertEquals(RideHeadroom.Pick.HOLD, s.pick());
+        assertEquals(4, down.asked.size(), "v (= no rise), zero, level, no steer (= neither): " + down.asked);
+    }
+
+    // ------------------------------------------------------------------------------------------------ A2: non-finite
+
+    /** A2: NaN and both infinities, in each component: GIVEN, v itself, and NOTHING asked. */
+    @Test
+    void a2_aNonFiniteV_isGivenAndAsksNothing() {
+        for (double bad : new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            for (Vec3 v : List.of(new Vec3(bad, 0.11, 0.2), new Vec3(0.2, bad, 0.2), new Vec3(0.2, 0.11, bad))) {
+                Blocked everything = new Blocked(v, Vec3.ZERO);
+                RideHeadroom.Choice c = RideHeadroom.choose(v, everything);
+                assertEquals(RideHeadroom.Pick.GIVEN, c.pick(), v.toString());
+                assertSame(v, c.velocity(), v.toString());
+                assertEquals(List.of(), everything.asked, "no ask: " + v);
+                assertFalse(RideHeadroom.finite(v));
+            }
+        }
+        assertTrue(RideHeadroom.finite(V), "control: a finite v is finite");
     }
 
     // ------------------------------------------------------------------------------------------------ L4: never a trap

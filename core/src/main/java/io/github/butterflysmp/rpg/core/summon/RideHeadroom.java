@@ -47,11 +47,13 @@ public final class RideHeadroom {
 
     /**
      * L2: which candidate was written. GIVEN is {@code v} itself (nothing in the way); ESCAPE is {@code v} too, written because
-     * his box was ALREADY blocked where he is (L4); the other four are the overrides, in the brief's order.
+     * his box was ALREADY blocked where he is (L4); the other five are the overrides, in amendment 1's order.
      */
     public enum Pick {
         GIVEN("given"),
         NO_RISE("no-rise"),
+        /** Amendment 1, A1 (2026-12-17): neither rise nor sink, the steering kept. */
+        LEVEL("level"),
         NO_STEER("no-steer"),
         NO_STEER_NO_RISE("no-steer-no-rise"),
         HOLD("hold"),
@@ -108,28 +110,48 @@ public final class RideHeadroom {
         return new Box(x - half, y - VANILLA_HEIGHT / 2.0, z - half, x + half, y + MARGIN, z + half);
     }
 
+    /** A2: every component is a number and not infinite. */
+    public static boolean finite(Vec3 v) {
+        return Double.isFinite(v.x()) && Double.isFinite(v.y()) && Double.isFinite(v.z());
+    }
+
     /**
-     * L2 AND L4, THE CHOICE. {@code blockedAt} answers "would his box be blocked if his eye moved by this offset?". The
-     * first candidate that is not blocked is written, in this order: {@code v}; {@code v} with no rise; no steering; no
-     * steering and no rise; zero (hold). Two short-circuits, neither of which changes the answer:
+     * L2 (AS REVISED BY AMENDMENT 1, 2026-12-17) AND L4, THE CHOICE. {@code blockedAt} answers "would his box be blocked if
+     * his eye moved by this offset?". The first candidate that is not blocked is written, in this order (SEAT PLACEHOLDER
+     * 2026-12-17): {@code v}; no rise {@code (v.x, min(v.y, 0), v.z)}; LEVEL {@code (v.x, 0, v.z)}, neither rise nor sink;
+     * no steering {@code (0, v.y, 0)}; no steering and no rise {@code (0, min(v.y, 0), 0)}; zero (hold). The short-circuits,
+     * none of which changes the answer:
      * <ul>
+     *   <li>A2: a {@code v} with a NaN or infinite component returns GIVEN and asks NOTHING (an infinite box would make the
+     *       world read's cell loop run without end). No shipped content reaches it (READ: {@code ride.speed},
+     *       {@code fly.rise} and {@code fly.sink} must be finite to load, and the server disconnects a client whose move
+     *       packet carries a non-finite rotation); only {@code RideHeadroomTest} exercises this arm.</li>
      *   <li>{@code v} is asked FIRST: free, it is returned as the same object, so a ride in open air asks one box and writes
      *       exactly what it wrote before this guard.</li>
      *   <li>Blocked, the offset ZERO is asked next. Blocked too, he is already in a wall (L4): {@code v} is written as given
-     *       (ESCAPE), so he can fly out. Free, it IS candidate 5, so HOLD needs no further ask.</li>
+     *       (ESCAPE), so he can fly out. Free, zero is never asked again: a candidate equal to it is taken at once.</li>
+     *   <li>A candidate equal to one already asked and blocked is not asked again.</li>
      * </ul>
-     * A candidate equal to one already asked (no rise when {@code v} does not rise) is not asked twice. At most five asks.
+     * At most four asks (EXECUTED, {@code RideHeadroomTest}): a rising {@code v}'s level is its no-rise and its last
+     * override is zero; a sinking {@code v}'s no-rise is {@code v} and its last override is its no-steer.
      */
     public static Choice choose(Vec3 v, Predicate<Vec3> blockedAt) {
+        if (!finite(v)) return new Choice(Pick.GIVEN, v);   // A2: never reaches the world read
         if (!blockedAt.test(v)) return new Choice(Pick.GIVEN, v);
         if (blockedAt.test(Vec3.ZERO)) return new Choice(Pick.ESCAPE, v);   // L4: already in a wall; never a trap
-        Vec3 noRise = new Vec3(v.x(), Math.min(v.y(), 0), v.z());
-        Vec3 noSteer = new Vec3(0, v.y(), 0);
-        Vec3 neither = new Vec3(0, Math.min(v.y(), 0), 0);
-        if (!noRise.equals(v) && !blockedAt.test(noRise)) return new Choice(Pick.NO_RISE, noRise);
-        if (!noSteer.equals(v) && !noSteer.equals(noRise) && !blockedAt.test(noSteer)) return new Choice(Pick.NO_STEER, noSteer);
-        if (!neither.equals(v) && !neither.equals(noRise) && !neither.equals(noSteer) && !blockedAt.test(neither)) {
-            return new Choice(Pick.NO_STEER_NO_RISE, neither);
+        java.util.List<Vec3> blocked = new java.util.ArrayList<>(java.util.List.of(v));
+        Pick[] picks = {Pick.NO_RISE, Pick.LEVEL, Pick.NO_STEER, Pick.NO_STEER_NO_RISE};
+        Vec3[] candidates = {
+                new Vec3(v.x(), Math.min(v.y(), 0), v.z()),
+                new Vec3(v.x(), 0, v.z()),
+                new Vec3(0, v.y(), 0),
+                new Vec3(0, Math.min(v.y(), 0), 0)};
+        for (int i = 0; i < candidates.length; i++) {
+            Vec3 c = candidates[i];
+            if (c.equals(Vec3.ZERO)) return new Choice(picks[i], c);   // zero was asked, and is free
+            if (blocked.contains(c)) continue;                          // asked, and blocked
+            if (!blockedAt.test(c)) return new Choice(picks[i], c);
+            blocked.add(c);
         }
         return new Choice(Pick.HOLD, Vec3.ZERO);
     }

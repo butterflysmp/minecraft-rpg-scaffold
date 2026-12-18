@@ -71,9 +71,12 @@ class RideHeadroomWiringTest {
         assertEquals(1, code(l, "RideHeadroom.applies("), "L1: the one gate, in the loop");
         assertEquals(1, code(l, "headroom(him, id, v, guard)"), "the guard's one caller");
         assertEquals(1, code(l, "RideHeadroom.choose("), "core chooses, once");
-        at(l, "RideHeadroom.Choice c = RideHeadroom.choose(v, offset -> blocked(world, RideHeadroom.box(eye, width, offset)));");
-        at(l, "double width = him.getWidth();");   // L3: his width READ, never a hard-coded 0.6
-        at(l, "Location eyeAt = him.getEyeLocation();");
+        int width = at(l, "double width = him.getWidth();");   // L3: his width READ, never a hard-coded 0.6
+        int eye = at(l, "Location eyeAt = him.getEyeLocation();");
+        // A2 (amendment 1): no world or a non-finite eye skips the guard this tick, before any world read.
+        int skip = at(l, "if (world == null || !RideHeadroom.finite(eye)) return v;   // A2: no world or a non-finite eye: v as given, this tick");
+        int choose = at(l, "RideHeadroom.Choice c = RideHeadroom.choose(v, offset -> blocked(world, RideHeadroom.box(eye, width, offset)));");
+        assertTrue(eye < skip && skip < choose && width < choose, "the eye guard comes before the choice");
     }
 
     @Test
