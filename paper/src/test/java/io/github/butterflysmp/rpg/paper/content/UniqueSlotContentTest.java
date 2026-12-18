@@ -43,7 +43,7 @@ class UniqueSlotContentTest {
     private static final List<String> MASTER_POOLS = List.of(
             "blast_fungus=attunement",   // 2026-11-26: + blast_fungus, a nature mage weapon (attunement, unbreaking)
             "blaze_kings_staff=attunement",
-            "blaze_lantern=empower,thick_skin",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-12-01: NEW gear, not a change; a summoner weapon's pool, as the whistle's
+            "blaze_lantern=empower,soul_bond,thick_skin",   // RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride, so soul_bond's requires: ride is met; was empower,thick_skin). 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-12-01: NEW gear, not a change; a summoner weapon's pool, as the whistle's
             "boltor=deft_hands,extended_mag,power,unbreaking",   // 2026-12-07 (E1): - expanded_quiver, a leggings enchant now   // 2026-12-07 (M1): + extended_mag
             "bone_club=sharpness",   // 2026-11-26: NEW gear, not a change; a melee weapon's pool, as the bottle's (M10)
             "bone_whistle=empower,soul_bond,thick_skin",   // 2026-12-08 (C3): + empower, + thick_skin, the summoner enchants. 2026-11-25 (PR 5): a summoner weapon's pool is the universal one; 2026-12-08 (C3, S2): + soul_bond, the one summoner weapon whose summon can be ridden.

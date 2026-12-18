@@ -69,8 +69,9 @@ public final class SummonLoader {
 
     /**
      * A GUARD's OPTIONAL BLOCKS (the seat's brief "THE RIDEABLE BONE WHISTLE WOLF", 2026-12-08): each is a section, read only
-     * when present. They are a guard's own keys, so a sentry or a vanguard file that declares one is refused by name
-     * ({@link #foreign}). A guard with none behaves exactly as before.
+     * when present. They are a guard's own keys, so a vanguard file that declares one is refused by name ({@link #foreign}),
+     * and so is a sentry file, except for {@code ride} (the seat's brief "J", J1, 2026-12-17: a sentry's ride, which must
+     * carry {@link #FLY_KEYS}). A guard with none behaves exactly as before.
      */
     static final List<String> GUARD_BLOCKS = List.of("bite", "leap", "ride");
 
@@ -89,6 +90,14 @@ public final class SummonLoader {
      * (today's behaviour), so no other summon's file changes. CC'S CALL, the name.
      */
     static final String KNOCK_OFF_KEY = "can_be_knocked_off";
+
+    /**
+     * J1 (the seat's brief "J", 2026-12-17): a SENTRY's ride's required sub-block, {@code ride.fly}, and its two keys, both
+     * required, both numbers more than 0 ({@link SummonDefinition.Fly}). A guard's ride refuses the block by name.
+     */
+    static final String FLY_KEY = "fly";
+
+    static final List<String> FLY_KEYS = List.of("rise", "sink");
 
     /** The keys only a guard declares: refused in a sentry file. */
     static final List<String> GUARD_ONLY = List.of("guard_radius", "trigger_radius", "give_up_range",
@@ -119,6 +128,7 @@ public final class SummonLoader {
         OWN.put("guard", java.util.Set.copyOf(guard));
         java.util.Set<String> sentry = new java.util.HashSet<>(SENTRY_REQUIRED);
         sentry.addAll(SENTRY_VISUALS);
+        sentry.add("ride");   // J1 (2026-12-17): a sentry may declare a ride, which must fly
         OWN.put("sentry", java.util.Set.copyOf(sentry));
         java.util.Set<String> vanguard = new java.util.HashSet<>(VANGUARD_REQUIRED);
         vanguard.addAll(VANGUARD_VISUALS);
@@ -208,7 +218,7 @@ public final class SummonLoader {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
-                    s.getInt("damaged_window_ticks"), bite(s), leap(s), ride(s)));
+                    s.getInt("damaged_window_ticks"), bite(s), leap(s), ride(s, false)));
         }
         for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
             if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
@@ -227,7 +237,7 @@ public final class SummonLoader {
                 s.getInt("shot_gap_ticks"), s.getInt("lost_sight_ticks"), s.getDouble("prefer_radius"),
                 s.getDouble("range"), s.getDouble("bolt_speed"), s.getDouble("follow_radius"),
                 s.getDouble("hover_height"), s.getDouble("hover_standoff"), s.getDouble("hover_speed"),
-                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual")));
+                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual"), ride(s, true)));
     }
 
     /**
@@ -297,12 +307,19 @@ public final class SummonLoader {
      * of {@link #RIDE_KEYS}: {@code speed} and {@code step_height} numbers, {@code notice_ticks} a whole number. The range
      * checks are {@link SummonDefinition.Ride}'s. A key it does not declare is refused by name, as the bite's and the leap's
      * (CC'S CALL, the same reason: a misspelt key would read as working).
+     *
+     * <p>J1 (the seat's brief "J", 2026-12-17): {@code flies} is true for a SENTRY's ride, which must declare
+     * {@code fly:} with {@link #FLY_KEYS}; a GUARD's ride ({@code flies} false) refuses {@code fly:} by name.
      */
-    static java.util.Optional<SummonDefinition.Ride> ride(ConfigurationSection s) {
+    static java.util.Optional<SummonDefinition.Ride> ride(ConfigurationSection s, boolean flies) {
         if (!s.contains("ride")) return java.util.Optional.empty();
         ConfigurationSection r = s.getConfigurationSection("ride");
         if (r == null) throw new IllegalArgumentException("'ride' must be a section of " + RIDE_KEYS);
+        if (!flies && r.contains(FLY_KEY)) {
+            throw new IllegalArgumentException("'ride." + FLY_KEY + "' is a sentry's; a guard's ride does not fly");
+        }
         for (String key : r.getKeys(false)) {
+            if (flies && FLY_KEY.equals(key)) continue;
             if (!RIDE_KEYS.contains(key) && !KNOCK_OFF_KEY.equals(key)) {
                 throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS
                         + " and, optionally, " + KNOCK_OFF_KEY);
@@ -321,6 +338,32 @@ public final class SummonLoader {
                     + r.get("notice_ticks"));
         }
         return java.util.Optional.of(new SummonDefinition.Ride(r.getDouble("speed"), r.getDouble("step_height"),
-                r.getInt("notice_ticks"), r.getBoolean(KNOCK_OFF_KEY, true)));
+                r.getInt("notice_ticks"), r.getBoolean(KNOCK_OFF_KEY, true),
+                flies ? java.util.Optional.of(fly(r)) : java.util.Optional.empty()));
+    }
+
+    /**
+     * J1: a sentry's {@code ride.fly}, required, a section of exactly {@link #FLY_KEYS}, both numbers. Unknown keys are
+     * refused by name, as in every block here; the range checks are {@link SummonDefinition.Fly}'s.
+     */
+    private static SummonDefinition.Fly fly(ConfigurationSection r) {
+        if (!r.contains(FLY_KEY)) {
+            throw new IllegalArgumentException("'ride." + FLY_KEY + "' is missing; a sentry's ride flies and declares "
+                    + FLY_KEYS);
+        }
+        ConfigurationSection f = r.getConfigurationSection(FLY_KEY);
+        if (f == null) throw new IllegalArgumentException("'ride." + FLY_KEY + "' must be a section of " + FLY_KEYS);
+        for (String key : f.getKeys(false)) {
+            if (!FLY_KEYS.contains(key)) {
+                throw new IllegalArgumentException("'ride.fly." + key + "' is not a fly key; the fly declares only "
+                        + FLY_KEYS);
+            }
+        }
+        for (String key : FLY_KEYS) {
+            if (!f.isInt(key) && !f.isDouble(key)) {
+                throw new IllegalArgumentException("'ride.fly." + key + "' is missing or not a number; it has no default");
+            }
+        }
+        return new SummonDefinition.Fly(f.getDouble("rise"), f.getDouble("sink"));
     }
 }

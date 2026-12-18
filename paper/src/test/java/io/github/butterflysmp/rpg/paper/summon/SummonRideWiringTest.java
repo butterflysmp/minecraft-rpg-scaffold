@@ -69,6 +69,35 @@ class SummonRideWiringTest {
         assertTrue(yield < decide, "R4: before decide");
     }
 
+    /**
+     * J3 (the seat's brief "J", 2026-12-17): RIDDEN, THE SENTRY GOAL STANDS DOWN WHOLE, by the wolf's seam (R4 above): the
+     * first statement of its tick asks the store for a rider, drops the held target and the burst in progress, and returns
+     * before the owner is read, before decide, the teleport, the burst, the hover write and the look.
+     */
+    @Test
+    void j3_theSentryGoalStandsDownWhileRidden_asTheFirstThingItsTickDoes() throws IOException {
+        List<String> l = lines("summon", "SummonSentryGoal.java");
+        int tick = at(l, "@Override public void tick() {");
+        int yield = at(l, "if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // J3: ridden, it stands down whole, before decide");
+        assertEquals(tick + 1, yield, "J3: the first statement");
+        assertEquals("held = Optional.empty();   // no target held", l.get(yield + 1));
+        assertEquals("burst = Optional.empty();   // a burst in progress ends; lastStart is kept (CC'S CALL)", l.get(yield + 2));
+        assertEquals("return;", l.get(yield + 3), "J3: it returns");
+        assertEquals("}", l.get(yield + 4));
+        int owner = at(l, "Player owner = Bukkit.getPlayer(summon.owner());");
+        assertEquals(yield + 5, owner, "nothing between the stand-down and today's tick");
+        for (String later : List.of(
+                "SummonSentry.Decision d = SummonSentry.decide(def, him, at, directed, held, candidates, now);",
+                "body.teleport(new Location(body.getWorld(), to.x(), to.y(), to.z(), body.getLocation().getYaw(), 0));",
+                "SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now);",
+                "body.setVelocity(new Vector(v.x(), v.y(), v.z()));",
+                "if (target != null) body.lookAt(target); else body.lookAt(owner);")) {
+            assertTrue(yield < at(l, later), "J3: after the stand-down: " + later);
+        }
+        assertEquals(2, code(l, "lastStart = "),
+                "J3, CC'S CALL: the burst clock is written only by its declaration and the burst step; the stand-down keeps it");
+    }
+
     @Test
     void theClickIsCancelledFirst_thenOfferedToTheMount_andTheMountStartsTheRideInTheBriefsOrder() throws IOException {
         List<String> ls = lines("listener", "RpgListeners.java");
@@ -120,8 +149,14 @@ class SummonRideWiringTest {
         int ended = at(l, "if (r.isEmpty() || r.get().serial() != serial) return false;   // dismounted, or a newer ride");
         int gone = at(l, "if (!body.isValid() || !body.getPassengers().contains(him)) return false;");
         int turn = at(l, "body.setRotation(yaw, 0f);");
-        int vel = at(l, "SummonRide.tickVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride.speed(),");
+        // RESTATED 2026-12-17 (the seat's brief "J", J2): this line read SummonRide.tickVelocity(ctx.summons().inFlight(id),
+        // yaw, r.get().input(), ride.speed(), and now hands the whole ride to core's chooser, which is exactly tickVelocity
+        // for a ride without fly (SummonRideFlyTest.j2_aRideWithoutFlyIsTheWolfsTickVelocity_exactly_overAGrid) and the
+        // flown arithmetic for one with it. The body's own vertical is still passed, and the wolf's path still returns it.
+        int vel = at(l, "SummonRide.rideVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride,");
         assertEquals("body.getVelocity().getY())", l.get(vel + 1), "R7: the vertical is the body's own");
+        assertEquals(0, code(l, "tickVelocity("), "J2: the loop's one velocity call is the chooser");
+        assertEquals(0, code(l, "flownVelocity("), "J2: the loop never picks the arithmetic itself");
         assertEquals(".ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));", l.get(vel + 2));
         assertTrue(task < ended && ended < gone && gone < turn && turn < vel, "R7's order");
         assertEquals(0, code(l, "moveTo("), "R7: never the pathfinder");

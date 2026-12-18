@@ -112,12 +112,88 @@ class SummonLoaderRideTest {
         refuses(wolf() + RIDE + "  can_be_knocked_off: never\n", "'ride.can_be_knocked_off' must be true or false, was never");
     }
 
+    /**
+     * RESTATED 2026-12-17 (the seat's brief "J", J1: a sentry may declare a ride). Until then this was
+     * {@code aSentryOrAVanguardWithARideIsRefusedByTheForeignKeyRule}, and read
+     * {@code refuses(blaze + RIDE, "declares 'ride', which only a guard has; this summon is a sentry")} and the golem's
+     * {@code "... which only a guard has; this summon is a vanguard"}. A sentry's walked ride is now refused for its missing
+     * fly (below, and {@code j1_*}); a vanguard's is still refused by the foreign-key rule, which now names both owners.
+     */
     @Test
-    void aSentryOrAVanguardWithARideIsRefusedByTheForeignKeyRule() throws IOException {
-        String blaze = Files.readString(SUMMONS.resolve("blaze_lantern_blaze.yml")).replace("\r\n", "\n");
+    void aVanguardWithARideIsRefusedByTheForeignKeyRule_naming_aGuardOrASentry() throws IOException {
         String golem = Files.readString(SUMMONS.resolve("mini_golem.yml")).replace("\r\n", "\n");
         assertEquals(1, load(golem).size(), "control");
-        refuses(blaze + RIDE, "declares 'ride', which only a guard has; this summon is a sentry");
-        refuses(golem + RIDE, "declares 'ride', which only a guard has; this summon is a vanguard");
+        refuses(golem + RIDE, "declares 'ride', which only a guard or a sentry has; this summon is a vanguard");
+    }
+
+    // ---------------------------------------------------------------------------------------------- J1: a sentry's ride
+
+    private static final String FLY = "  fly:\n    rise: 0.11\n    sink: 0.19\n";
+
+    /** The shipped blaze with its own ride block cut off, so a test can append a ride of its own. */
+    private static String blazeWithoutRide() throws IOException {
+        String blaze = Files.readString(SUMMONS.resolve("blaze_lantern_blaze.yml")).replace("\r\n", "\n");
+        int at = blaze.indexOf("\nride:");
+        assertTrue(at > 0, "control: the shipped blaze declares a ride");
+        return blaze.substring(0, at + 1);
+    }
+
+    @Test
+    void j1_aSentryWithAFullRideLoadsIt() throws IOException {
+        SummonDefinition d = load(blazeWithoutRide() + RIDE + FLY).find("bad").orElseThrow();
+        assertEquals(List.of(), warnings);
+        assertEquals(Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, true,
+                Optional.of(new SummonDefinition.Fly(0.11, 0.19)))), d.ride());
+        assertEquals(1, load(blazeWithoutRide()).size(), "control: the blaze without a ride still loads");
+        assertEquals(Optional.empty(), load(blazeWithoutRide()).find("bad").orElseThrow().ride(), "and has none");
+    }
+
+    @Test
+    void j1_aSentrysRideWithoutFlyIsRefusedByName() throws IOException {
+        refuses(blazeWithoutRide() + RIDE, "'ride.fly' is missing; a sentry's ride flies and declares [rise, sink]");
+        refuses(blazeWithoutRide() + RIDE + "  fly: 3\n", "'ride.fly' must be a section of [rise, sink]");
+    }
+
+    @Test
+    void j1_aGuardsRideWithFlyIsRefusedByName() throws IOException {
+        refuses(wolf() + RIDE + FLY, "'ride.fly' is a sentry's; a guard's ride does not fly");
+        assertEquals(1, load(wolf() + RIDE).size(), "control: the same guard's ride without fly loads");
+    }
+
+    @Test
+    void j1_anUnknownFlyKey_aMissingOne_andRiseOrSinkOfZeroOrLess_areRefused() throws IOException {
+        String blaze = blazeWithoutRide() + RIDE;
+        refuses(blaze + FLY + "    hover: 0.0\n", "'ride.fly.hover' is not a fly key; the fly declares only [rise, sink]");
+        refuses(blaze + "  fly:\n    sink: 0.19\n", "'ride.fly.rise' is missing or not a number; it has no default");
+        refuses(blaze + "  fly:\n    rise: 0.11\n", "'ride.fly.sink' is missing or not a number; it has no default");
+        refuses(blaze + "  fly:\n    rise: up\n    sink: 0.19\n", "'ride.fly.rise' is missing or not a number");
+        refuses(blaze + FLY.replace("rise: 0.11", "rise: 0"), "ride.fly.rise must be more than 0, was 0.0");
+        refuses(blaze + FLY.replace("rise: 0.11", "rise: -0.11"), "ride.fly.rise must be more than 0, was -0.11");
+        refuses(blaze + FLY.replace("sink: 0.19", "sink: 0"), "ride.fly.sink must be more than 0, was 0.0");
+        refuses(blaze + FLY.replace("sink: 0.19", "sink: -0.19"), "ride.fly.sink must be more than 0, was -0.19");
+        refuses(blaze + "  flying: true\n" + FLY, "'ride.flying' is not a ride key");
+    }
+
+    /** J4, EXECUTED on the real file through the real loader: the blaze's ride, every number as the brief gives it. */
+    @Test
+    void j4_theShippedBlazesRide_throughTheRealLoader() {
+        SummonDefinition blaze = loader().loadAll(SUMMONS.toFile()).find("blaze_lantern_blaze").orElseThrow();
+        assertEquals(List.of(), warnings);
+        SummonDefinition.Ride ride = blaze.ride().orElseThrow();
+        assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60, false, Optional.of(new SummonDefinition.Fly(0.11, 0.19))), ride);
+        assertEquals(0.11, ride.fly().orElseThrow().rise(), 0.0);
+        assertEquals(0.19, ride.fly().orElseThrow().sink(), 0.0);
+        assertEquals(Optional.of(0.5), blaze.scale().isPresent() ? Optional.of(blaze.scale().getAsDouble()) : Optional.empty(),
+                "its scale: 0.5 stays");
+        assertEquals(3, blaze.sentry().shots(), "a sentry still, every other number unchanged (SummonLoaderSentryTest)");
+    }
+
+    /** J2's other half: the SHIPPED wolf's ride is unchanged by the fly block (it has none). */
+    @Test
+    void j2_theShippedWolfsRideIsUnchanged_andDoesNotFly() {
+        SummonDefinition wolf = loader().loadAll(SUMMONS.toFile()).find("bone_whistle_wolf").orElseThrow();
+        assertEquals(List.of(), warnings);
+        assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60, false), wolf.ride().orElseThrow());
+        assertEquals(Optional.empty(), wolf.ride().orElseThrow().fly());
     }
 }
