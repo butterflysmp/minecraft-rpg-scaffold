@@ -40,11 +40,24 @@ public final class WeaponCooldownNotice {
     static final String RESOURCE_KEY = "__weapon_resource_notice";
     static final int THROTTLE_TICKS = 10;
 
-    /** L3 and L4, for the trigger pressed and its result. Does nothing unless it is a named trigger on cooldown. */
+    /** L3 and L4 for a FRESH press (not part of a held stream): exactly {@code onCooldown(..., false)}. */
     public static void onCooldown(Player player, TriggerBinding binding, CastResult result, CooldownTracker cooldowns,
                                   ActionBarNotices bar) {
+        onCooldown(player, binding, result, cooldowns, bar, false);
+    }
+
+    /**
+     * L3 and L4, for the trigger pressed and its result. Does nothing unless it is a named trigger on cooldown.
+     *
+     * <p>{@code held}: this press is part of a HELD stream ({@code HeldPress.press}, decided at {@code WeaponFire}'s
+     * input seam). A held press starts no line: the seat's R1, a SEAT PLACEHOLDER 2026-12-17, OPEN FOR BEN. It does not
+     * touch the throttle, and a line already on the bar runs out its hold as before.
+     */
+    public static void onCooldown(Player player, TriggerBinding binding, CastResult result, CooldownTracker cooldowns,
+                                  ActionBarNotices bar, boolean held) {
         if (!(WeaponRefusalWords.line(TriggerNames.named(binding), binding.ability().displayName(), result)
                 instanceof WeaponRefusalWords.Line.Cooldown line)) return;
+        if (held) return;
         if (!throttled(player, cooldowns, COOLDOWN_KEY)) return;
         Component name = Component.text(line.name(), NamedTextColor.GOLD);
         UUID id = player.getUniqueId();

@@ -156,11 +156,12 @@ public final class WeaponFire {
      * L3 OF THE COOLDOWN-LINES BRIEF (the seat, 2026-12-12): THE ONE SEAM. Every pressed trigger's result reaches here,
      * from every input and caller, so a NAMED trigger refused on cooldown gets its cooldown line whichever path pressed
      * it ({@link WeaponCooldownNotice#onCooldown}; a nameless one, and every other result, nothing). The result is
-     * returned unchanged, for the caller to react to as before.
+     * returned unchanged, for the caller to react to as before. {@code held} is this press's answer from
+     * {@code HeldPress.press}, taken at the input counter in {@link #attempt}: a held press starts no line.
      */
     private static Optional<CastResult> told(Player player, TriggerBinding binding, Optional<CastResult> result,
-                                             CooldownTracker cooldowns, AdapterContext adapters) {
-        result.ifPresent(r -> WeaponCooldownNotice.onCooldown(player, binding, r, cooldowns, adapters.notices()));
+                                             CooldownTracker cooldowns, AdapterContext adapters, boolean held) {
+        result.ifPresent(r -> WeaponCooldownNotice.onCooldown(player, binding, r, cooldowns, adapters.notices(), held));
         return result;
     }
 
@@ -223,6 +224,10 @@ public final class WeaponFire {
         // reason stays true if someone later binds a melee ability to right_click; "it is a
         // left-click concern" would not.
         cadence.record(player.getUniqueId(), input, FireCadence.Kind.INPUT, weapon.id());
+        // A HELD PRESS (update 3, the seat's R1 and R3, a SEAT PLACEHOLDER 2026-12-17, OPEN FOR BEN): recorded HERE, beside
+        // the input counter and for its reason, so EVERY press this weapon binds is recorded, fired or refused by any gate
+        // below. The answer reaches the cooldown line through told(): a held press starts no weapon cooldown line.
+        boolean pressHeld = io.github.butterflysmp.rpg.core.hud.HeldPress.press(cooldowns, player.getUniqueId());
 
         // THE BROKEN GATE, for both entry points at once -- the packet swing and the interact
         // handler both arrive here. Before the snapshot and before weaponService.fire, so a broken
@@ -292,17 +297,17 @@ public final class WeaponFire {
             io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants = io.github.butterflysmp.rpg.paper.summon
                     .SummonEnchantItems.atCast(player.getInventory().getItemInMainHand(), adapters.keys(), adapters.enchants());
             return told(player, binding.get(), Optional.of(summons.cast(player, weapon, summonCast, score, enchants,
-                    () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours))), cooldowns, adapters);
+                    () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours))), cooldowns, adapters, pressHeld);
         }
         // THE LEFT CLICK'S ORDER (4c, D5): picked BEFORE it is charged; nothing picked is nothing at all (empty).
         if (binding.get().ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.DirectSummon direct) {
             if (summons == null) return Optional.empty();
             return told(player, binding.get(),
                     summons.direct(player, weapon, direct, () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours)),
-                    cooldowns, adapters);
+                    cooldowns, adapters, pressHeld);
         }
         Optional<CastResult> result = told(player, binding.get(),
-                Optional.of(weaponService.fire(caster, binding.get(), aim, pressBehaviours)), cooldowns, adapters);
+                Optional.of(weaponService.fire(caster, binding.get(), aim, pressBehaviours)), cooldowns, adapters, pressHeld);
         result.ifPresent(r -> {
             if (r instanceof CastResult.Success success) {
                 // Q7's FIRE COUNTER, the other half of the pair. Reached only on a real Success --
