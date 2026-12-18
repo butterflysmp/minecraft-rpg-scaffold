@@ -83,14 +83,14 @@ class PartiesGateArithmeticTest {
         assertEquals("SIDEBAR lines=9"
                 + " l0=\"Dec 2, 2026\" [gray]"
                 + " l1=\"\" []"
-                + " l2=\"Level\" [white bold]"
-                + " l3=\"Lv: 13 1,234/2,770\" [aqua, gray]"
-                + " l4=\"■■■■■■■■■■\" [aqua, dark_gray]"
+                + " l2=\"Level: 13\" [gray, aqua]"
+                + " l3=\"■■■■■■■■■■\" [aqua, dark_gray]"
+                + " l4=\"1,234/2,770\" [gray]"
                 + " l5=\"Gear Score: 0\" [gray, aqua]"
                 + " l6=\"\" []"
                 + " l7=\"Resources\" [white bold]"
                 + " l8=\"XP: 55\" [white, green]", SelfTestDrivers.sidebarLine(Optional.of(lines)));
-        assertEquals("■■■■", lines.get(4).spans().get(0).text(), "four aqua");
+        assertEquals("■■■■", lines.get(3).spans().get(0).text(), "four aqua");
     }
 
     // ---- SB2
@@ -141,9 +141,9 @@ class PartiesGateArithmeticTest {
         var lines = Sidebar.lines(new Sidebar.Input(DEC_2, 0, 0, 55,
                 Optional.of(List.of(new Sidebar.Member(HIM, true, true, 100, 100)))));
         assertEquals(12, lines.size());
-        assertEquals("Lv: 1 0/1,000", lines.get(3).plain());
-        assertEquals("SIDEBAR lines=12 l0=\"Dec 2, 2026\" [gray] l1=\"\" [] l2=\"Level\" [white bold]"
-                + " l3=\"Lv: 1 0/1,000\" [aqua, gray] l4=\"■■■■■■■■■■\" [dark_gray]"
+        assertEquals("0/1,000", lines.get(4).plain());
+        assertEquals("SIDEBAR lines=12 l0=\"Dec 2, 2026\" [gray] l1=\"\" [] l2=\"Level: 1\" [gray, aqua]"
+                + " l3=\"■■■■■■■■■■\" [dark_gray] l4=\"0/1,000\" [gray]"
                 + " l5=\"Gear Score: 0\" [gray, aqua] l6=\"\" [] l7=\"Resources\" [white bold]"
                 + " l8=\"XP: 55\" [white, green] l9=\"\" [] l10=\"Party\" [white bold]"
                 + " l11=\"★ BaronVonYeetus ❤100/100\" [gold, white, red, white]",

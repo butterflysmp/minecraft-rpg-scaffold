@@ -310,6 +310,8 @@ record shows.** I did not trace each row through every later `-R` or notes gate 
   - a status ticking when two players become allies;
   - whether XP is shared;
   - the 15-row sidebar cut for a party of 5 or 6;
+    *(2026-12-17, the sidebar's level lines, Ben's five items: below the level cap the rows are unchanged and the cut
+    stands; at the cap the level section is one row, so a party of six there is 15 rows and nothing is cut.)*
   - the wording of the full, promoted and removed messages.
 - `GATE-parties.md:314` — "a spared ray or shot ends on an ally, unhurt" (unread with two players, INFERRED from the box).
 - `GATE-pylons.md:3`–`14` — "NO BOOT OF IT READS A RULE THAT NEEDS TWO. UNREAD", each held by a unit test:
