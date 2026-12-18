@@ -2286,3 +2286,31 @@ cleared target is re-acquired by the Enderman's own goal within ticks, by an eve
 - Read so far for SAFETY: a vanilla Enderman's base attack is 7.0; our pricing at gear score 100 is not yet executed.
 
 **IN FLIGHT:** R1 amendment 1 (#588), R2 (the Eye), W4. Nothing is booted or merged.
+
+### 2026-12-18. #588 AMENDED (`33d56347`, CI green x2): A PLAYER'S PULL NEVER MOVES A BOSS
+
+**#588 `u4/c-whisper-of-the-void`: `33d56347` (tree `d159e749`), one more commit on `91368fda`. CI green x2 (the
+seat's read).** READ BY THE SEAT from origin: every changed main-code line and both mob files. No defect found.
+- **B1 as ruled (a SEAT PLACEHOLDER, OPEN FOR BEN):** a new mob-file key `immovable: true` (`MobStance.immovable()`),
+  on `ender_dragon.yml` and `dark_mage.yml` only; `MobSpawner.stampCustom` stamps PDC `Keys.mobImmovable`; read by
+  `CombatSides.immovable(Entity, Keys)` and carried as `CombatantSnapshot.immovable()`. The drag (`DragVictims.dragged`,
+  one more argument) and the single pull (`EffectApplier.implode`) both refuse it. Not `stationary` (that removes
+  every goal; the dragon must fly). The Phage's own blast is unchanged.
+- **NOT COVERED: a dragon VANILLA spawns (the real End's fight) carries no stamp and would still be dragged.** OPEN.
+- **B6: nothing to fix.** `detonate` is one `applyAll`; a test compares a carrying hit with a plain hit across all 44
+  of the fake world's records, and only the pull's own five differ.
+- **B2: the case does not exist on a shipped path** (the ray returns live bodies only). The test causes it with a
+  fake-only field, `struckAsDead`, said so in its javadoc. The seat accepts it: it pins the `landed` clause.
+- **THE BUILDER'S FINDING (READ, untested): "landed" means core SENT the damage. A Phalanx's shield absorbs on the
+  paper side afterwards, so a carrying arrow the shield eats still places its pull at that Phalanx.** OPEN FOR BEN; a
+  boot row is owed.
+- B3: four refusals asserted by their whole message. B4, B5: comments.
+- The builder's counts: core 3706, storage 138, paper 4024; seven more mutations red.
+- Gate rows the body now owes: a carrying arrow at the dragon and at the Mage places the pull and moves neither; a
+  zombie in reach is dragged to the dragon.
+
+**R2's builder has been told the key and its accessor**, and rebases its unpushed work onto `33d56347`.
+
+**RESTACK OWED BY THE SEAT, once W4 and R2 are pushed:** #587 (d) and its child (f) sit on `033999fa` (b), beside
+#588 (c). Both sides touch `MobSpawner`, `Keys`, `RpgListeners` and the count tests, so the restack onto c may
+conflict; a conflict in code goes to a builder, never resolved by the seat.
