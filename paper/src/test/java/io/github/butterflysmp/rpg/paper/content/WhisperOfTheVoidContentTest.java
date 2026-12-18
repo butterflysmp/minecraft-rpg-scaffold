@@ -207,11 +207,15 @@ class WhisperOfTheVoidContentTest {
         assertEquals(44, all.size(), "ls content/weapons/*.yml | wc -l = 44 (RESTATED 2026-12-18, R2: 43 -> 44, + voidren_eye)");
     }
 
-    /** Obtainable by `/rpg give` only: no loot file, and no recipe, names it. */
+    /**
+     * No recipe names it, and it joins EXACTLY the dragon's source and no other. RESTATED 2026-12-18 (F11, the reward):
+     * was "no loot file, and no recipe, names it" (assertFalse over every loot and recipe file's whole text); Ben gave it
+     * as a reward item in his own words, so it now joins the dragon_fight source's epic pool, exact to exact.
+     */
     @Test
     void itIsInNoLootPoolAndNoRecipe() throws IOException {
         int read = 0;
-        for (String dir : List.of("loot", "recipes")) {
+        for (String dir : List.of("recipes")) {
             Path root = CONTENT.resolve(dir);
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> files = Files.walk(root)) {
@@ -221,7 +225,13 @@ class WhisperOfTheVoidContentTest {
                 }
             }
         }
-        assertTrue(read > 0, "CONTROL: the walk read some loot or recipe file");
+        assertTrue(read > 0, "CONTROL: the walk read some recipe file");
+        // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): the Eye joined this epic pool; was
+        // "epic: [knell_beam, whisper_of_the_void]".
+        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, voidren_eye]"),
+                ShippedLootPools.nonCommentLinesNaming("loot", WHISPER), "one loot line names it: the dragon's epic pool");
+        assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming(WHISPER),
+                "it joins exactly the dragon's source and no other, dev sources counted");
         assertTrue(Files.readString(CONTENT.resolve("loot").resolve("cascade.yml"), StandardCharsets.UTF_8).contains("bow"),
                 "CONTROL: the needle finds a weapon a loot file does name");
     }

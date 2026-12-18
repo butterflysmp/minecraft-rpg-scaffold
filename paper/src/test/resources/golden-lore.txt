@@ -384,7 +384,7 @@
    "and throws it back. Recast to summon it anew." color=#AAAAAA O=. B=. S=. U=. I=F
    "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Summoner Weapon" color=#5555FF O=. B=. S=. U=. I=F
+   "Epic Summoner Weapon" color=#AA00AA O=. B=. S=. U=. I=F
 -- whisper_of_the_void
    "Void" color=#AA00AA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F

@@ -901,6 +901,11 @@ public final class FightInstance {
         adapters.log().info(String.format(Locale.ROOT, "FIGHT win t=%d dragon=%s exp_suppressed=%d drops_suppressed=%d"
                 + " return_in=%d", fixture.fightTick(), dragon.getUniqueId(), dropped, drops, after));
         port.tell("The Ender Dragon is dead. You win.");
+        // F11 (2026-12-18): the reward, ONCE (the won guard above makes this death single), before the return is
+        // scheduled below. A throw is contained: the win's return must still be scheduled.
+        try { payRewards(); } catch (RuntimeException e) {
+            adapters.log().warning("FIGHT rewards failed t=" + fixture.fightTick() + " -- " + e);
+        }
         logMageHealth("win");
         removeMage();
         // F10 part 3 (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN): the waves stop and every body goes the moment it dies.
@@ -911,6 +916,133 @@ public final class FightInstance {
             adapters.log().info("FIGHT win-return t=" + fixture.fightTick() + " after=" + after);
             finish("win");
         }, Math.max(1, after));
+    }
+
+    // --- step F11: the reward ----------------------------------------------------------------------------------------
+
+    /** What the holder gives the reward: the rolled id's gear, and a place to HOLD what did not fit until his return. */
+    public interface RewardHook {
+        /** The gear an item id names ({@code /rpg give}'s lookup), or empty. */
+        java.util.Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition> gear(String id);
+
+        /** Keep {@code item} for {@code player} and hand it over where he arrives when he is returned. */
+        void hold(Player player, org.bukkit.inventory.ItemStack item,
+                  io.github.butterflysmp.rpg.core.weapon.GearDefinition definition);
+    }
+
+    private RewardHook rewardHook;
+
+    /**
+     * Set once by the holder (the arena only). An ordinary-world fixture has none and pays nothing, and says so: a
+     * {@code FIGHT rewards none reason=no-arena} line (amendment 1, D4).
+     */
+    void rewardHook(RewardHook hook) {
+        this.rewardHook = hook;
+    }
+
+    /**
+     * F11 (the seat's brief, 2026-12-18): ONE ITEM PER ENTRANT, EACH HIS OWN ROLL of the fight's reward source. Who and
+     * the roll are core's ({@link io.github.butterflysmp.rpg.core.fight.FightRewards}); here they are gathered, minted
+     * as {@code /rpg give} mints ({@code WorldDropMint.mintFor}) and delivered. Called from {@link #onDragonDeath} only.
+     */
+    private void payRewards() {
+        java.util.Optional<FightContent.Reward> reward = fight.reward();
+        if (reward.isEmpty()) return; // no reward: key absent, silent as before F11
+        long t = fixture.fightTick();
+        if (rewardHook == null) {
+            // AMENDMENT 1, D4: a fight that names a reward and pays nobody says so (the ordinary-world fixture).
+            adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.noneLine(t, "no-arena"));
+            return;
+        }
+        FightContent.Reward r = reward.get();
+        if (r.source() == null) {
+            adapters.log().warning("FIGHT rewards unresolved t=" + t + " source=" + r.sourceId()
+                    + " -- the fight file was loaded without the cascade; nobody is paid");
+            return;
+        }
+        java.util.Set<UUID> entrants = site.entrants();
+        java.util.Set<UUID> downed = site.downed();
+        List<io.github.butterflysmp.rpg.core.fight.FightRewards.Candidate> candidates = new java.util.ArrayList<>();
+        for (UUID e : entrants) {
+            Player p = org.bukkit.Bukkit.getPlayer(e);
+            candidates.add(new io.github.butterflysmp.rpg.core.fight.FightRewards.Candidate(e,
+                    p == null ? e.toString() : p.getName(), true, downed.contains(e), p != null && p.isOnline()));
+        }
+        for (Player p : world.getPlayers()) {
+            if (entrants.contains(p.getUniqueId())) continue;
+            candidates.add(new io.github.butterflysmp.rpg.core.fight.FightRewards.Candidate(p.getUniqueId(), p.getName(),
+                    false, false, p.isOnline()));
+        }
+        List<io.github.butterflysmp.rpg.core.fight.FightRewards.Paid> rolls =
+                io.github.butterflysmp.rpg.core.fight.FightRewards.roll(
+                        io.github.butterflysmp.rpg.core.fight.FightRewards.payees(candidates), r.source().table(),
+                        r.source().pools(), random::nextDouble, io.github.butterflysmp.rpg.core.loot.PoolPick.UNIFORM);
+        int paid = 0;
+        int held = 0;
+        for (io.github.butterflysmp.rpg.core.fight.FightRewards.Paid roll : rolls) {
+            io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery d;
+            try {
+                d = deliverReward(roll, r.sourceId(), t);
+            } catch (RuntimeException e) {
+                adapters.log().warning("FIGHT reward failed player=" + roll.payee().name() + " t=" + t + " -- " + e);
+                continue;
+            }
+            if (d != io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.NONE) paid++;
+            if (d == io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.HELD) held++;
+        }
+        adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.summaryLine(t, entrants.size(), paid, held));
+    }
+
+    /**
+     * One payee's item: minted for HIM, then delivered so that A REWARD IS NEVER LOST TO A FULL INVENTORY OR TO THE
+     * ARENA'S DELETION. In ANY fight world (amendment 1, D2), what fits goes into his inventory now (a spectator's
+     * included: READ, {@code CraftInventory.addItem} asks no game mode) and what does not is HELD by the holder, never
+     * dropped on a floor that is deleted later. Outside every fight world, {@code MenuSafety.give} as anywhere else. He alone is
+     * told, by name in the rarity's colour (SEAT PLACEHOLDER wording, 2026-12-18; not a flair line).
+     */
+    private io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery deliverReward(
+            io.github.butterflysmp.rpg.core.fight.FightRewards.Paid roll, String sourceId, long t) {
+        io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery d =
+                io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.NONE;
+        Player p = org.bukkit.Bukkit.getPlayer(roll.payee().id());
+        java.util.Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition> def =
+                roll.result().gave() ? rewardHook.gear(roll.result().item()) : java.util.Optional.empty();
+        if (p != null && def.isPresent()) {
+            org.bukkit.inventory.ItemStack item =
+                    io.github.butterflysmp.rpg.paper.loot.WorldDropMint.mintFor(def.get(), p, adapters);
+            // AMENDMENT 1, D2 (the seat, 2026-12-18): ANY fight world decides, not this one. A living entrant who changed
+            // world stays an entrant, and another fight's arena floor is deleted too; only outside every fight world may
+            // MenuSafety.give drop at his feet.
+            if (FightWorlds.isFightWorld(p.getWorld())) {
+                java.util.Map<Integer, org.bukkit.inventory.ItemStack> left = p.getInventory().addItem(item);
+                d = io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.INVENTORY;
+                for (org.bukkit.inventory.ItemStack rest : left.values()) {
+                    rewardHook.hold(p, rest, def.get());
+                    d = io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.HELD;
+                }
+            } else {
+                boolean fits = io.github.butterflysmp.rpg.paper.menu.MenuSafety.fits(p, item);
+                io.github.butterflysmp.rpg.paper.menu.MenuSafety.give(p, item);
+                d = fits ? io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.INVENTORY
+                        : io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.FEET;
+            }
+            p.sendMessage(rewardName("The dragon's reward: ", def.get()));
+            if (d == io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.HELD) {
+                p.sendMessage(net.kyori.adventure.text.Component.text("Your inventory is full: it is held for you, and"
+                        + " handed to you when you leave the arena.", net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            }
+        }
+        adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.rewardLine(roll.payee().name(), sourceId,
+                roll.result(), d, t));
+        return d;
+    }
+
+    /** {@code prefix} in gold, then the item's display name in its rarity's colour (the tooltips' {@code RarityColors}). */
+    static net.kyori.adventure.text.Component rewardName(String prefix,
+                                                         io.github.butterflysmp.rpg.core.weapon.GearDefinition def) {
+        return net.kyori.adventure.text.Component.text(prefix, net.kyori.adventure.text.format.NamedTextColor.GOLD)
+                .append(net.kyori.adventure.text.Component.text(def.displayName(),
+                        io.github.butterflysmp.rpg.paper.weapon.RarityColors.of(def.rarity())));
     }
 
     /**

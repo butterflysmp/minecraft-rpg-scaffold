@@ -70,6 +70,14 @@ public interface FightSite {
         return java.util.Set.of();
     }
 
+    /**
+     * F11 (2026-12-18): who entered and is not yet out (left or quit), downed included, in the order they entered. Only
+     * the arena has entrants; the ordinary-world dev fixture has none, so its fight pays no reward. A copy.
+     */
+    default java.util.Set<java.util.UUID> entrants() {
+        return java.util.Set.of();
+    }
+
     /** F9e e: how many times he has been revived in this fight (only the arena revives). */
     default int revives(java.util.UUID id) {
         return 0;

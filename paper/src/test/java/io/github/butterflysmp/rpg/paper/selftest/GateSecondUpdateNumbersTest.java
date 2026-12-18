@@ -176,8 +176,24 @@ class GateSecondUpdateNumbersTest {
     static final String MAIN_DEV = "Loaded 35 abilities, 68 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
             + " 7 aspects, 44 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
-    /** RN1: on a dev boot the loot line names the dev table. */
-    static final String LOOT_DEV_TAIL = "; 1 sources [dev_example_not_a_drop]";
+    /**
+     * RN1: on a dev boot the loot line names the dev table. RESTATED 2026-12-18 (F11, the reward): this head's tail lists
+     * the first real source before the dev one; was "; 1 sources [dev_example_not_a_drop]", which is the gate's own
+     * figure, {@link #GATE_SECOND_UPDATE_OWN_HEAD_LOOT_DEV_TAIL}.
+     */
+    static final String LOOT_DEV_TAIL = "; 2 sources [dragon_fight, dev_example_not_a_drop]";
+
+    /**
+     * THE LOOT TAIL GATE-second-update's A1 READ ON ITS OWN HEAD, FROZEN with the gate: asserted ONLY against the gate's
+     * document. SPLIT 2026-12-18 (F11): this head's is {@link #LOOT_DEV_TAIL}.
+     */
+    static final String GATE_SECOND_UPDATE_OWN_HEAD_LOOT_DEV_TAIL = "; 1 sources [dev_example_not_a_drop]";
+
+    @Test
+    void a1_theGatesOwnLootTailStaysInItsDocument() throws Exception {
+        assertTrue(GateSecondUpdateCommandTest.doc().contains("`" + GATE_SECOND_UPDATE_OWN_HEAD_LOOT_DEV_TAIL + "`"),
+                "the gate's document keeps its own head's loot tail");
+    }
 
     /**
      * A1, A3: the dev boot's lines are LiveLoadedLinesTest.LIVE_LINES with exactly two lines moved by the flag (the six
