@@ -91,6 +91,12 @@ public record Scenario(String gate, String row, List<Step> steps) {
         /** GATE-armor-sets (2026-11-25): log each worn slot, {@code ARMOR slot=<HEAD|CHEST|LEGS|FEET> item=<id> damage=<d> max=<m> broken=<b>}. */
         PROBE_ARMOR,
         /**
+         * {@code "held"} or {@code "<slot 0-40>"} (GATE-third-update, the seat's G11, 2026-12-18): READ-ONLY. One line for
+         * the item in that inventory slot: its id, material, which of our gear tags it carries, its VANILLA enchantments at their levels, its
+         * damage and whether vanilla's enchantment lines are hidden ({@link SelfTestEnchantProbe#line}). Changes nothing.
+         */
+        PROBE_ENCHANTS,
+        /**
          * One LEFT-CLICK as the shipped left-click handler takes it: {@code WeaponLeftClickListener.swing}, the same method
          * its {@code PlayerArmSwingEvent(HAND)} handler calls, on the player's own thread. So a quiver weapon RELOADS (or
          * refuses, with its notice) on the shipped path. It SKIPS the event, its main-hand check and the arm-swing animation (an AUTO
