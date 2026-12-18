@@ -1,6 +1,9 @@
 package io.github.butterflysmp.rpg.paper.fight;
 
+import io.github.butterflysmp.rpg.core.fight.ChannelAggro;
 import io.github.butterflysmp.rpg.core.fight.MageCycle;
+import io.github.butterflysmp.rpg.core.fight.Ring;
+import io.github.butterflysmp.rpg.core.fight.RingFixture;
 import io.github.butterflysmp.rpg.core.fight.WaveDirector;
 import io.github.butterflysmp.rpg.core.fight.WaveGround;
 import io.github.butterflysmp.rpg.core.fight.WaveGroup;
@@ -11,10 +14,12 @@ import io.github.butterflysmp.rpg.core.fight.WaveStartRule;
 import io.github.butterflysmp.rpg.core.mob.MobRegistry;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
+import io.github.butterflysmp.rpg.paper.adapter.MobTargets;
 import io.github.butterflysmp.rpg.paper.content.FightContent;
 import io.github.butterflysmp.rpg.paper.health.MobSpawner;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.persistence.PersistentDataType;
@@ -36,7 +41,18 @@ import java.util.UUID;
  * normal vanilla agro or when the mage is channeling. For mob spawning I suggest a random wave roll system. We will
  * design several different groups of mobs with a mixture of endermen, knells, skreels, phages, and phalanx, and when the
  * previous group is basically defeated, say 25% of them left, the next group spawns in spread out throughout the
- * arena." NOT HERE: an Enderman angered while a Mage channels (part 4). Here an Enderman behaves as vanilla.
+ * arena."
+ *
+ * <p><b>F10 PART 4 (the seat's brief W4 and its ruling, 2026-12-18): THE CHANNEL.</b> While the ring's phase is
+ * SLOW_CLOSE (Ben, 2026-11-21: "Channelling is when the slow close starts"), every fodder body this fight owns that is
+ * alive and has NO target is turned on the participant inside the ring nearest to it ({@link ChannelAggro}): when the
+ * phase becomes SLOW_CLOSE, then every {@link ChannelAggro#REAPPLY_PERIOD_TICKS} while it lasts. The target goes through
+ * the engine's one seam ({@link MobTargets#set}), so the target guard (a blinked player is hidden) is asked; a refusal
+ * leaves that Enderman with no target this beat, uncounted. Outside the channel an Enderman behaves as vanilla.
+ * <b>Nothing is ever calmed (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN):</b> READ (javap, paper 26.3), an Enderman's
+ * {@code aiStep} turns any target it holds into its vanilla persistent anger at that player, renewed every tick it holds
+ * him, and {@code org.bukkit.entity.Enderman} offers no call that ends it; so an Enderman a channel angers stays angry
+ * the game's own way after the channel ends.
  *
  * <p><b>THREADING (CLAUDE.md, THREADING).</b> Every call arrives on the thread that owns the fight's centre: the
  * fight's loop runs there ({@code FightInstance.RegionTarget}, {@code Scheduler.onRegionLater}), and so does the death
@@ -90,6 +106,13 @@ final class FightWaves {
     private long capFor = -1;
     private long stallLoggedFor = -1;
 
+    /** F10 part 4: the ring's phase as last told ({@link #phaseChanged}); the channel is SLOW_CLOSE. */
+    private MageCycle.Phase phase = MageCycle.Phase.IDLE;
+    /** The phase became SLOW_CLOSE since the last tick: the channel's first application is due. */
+    private boolean channelStarted;
+    /** The phase left SLOW_CLOSE since the last tick: the channel's end line is due. */
+    private boolean channelEnded;
+
     FightWaves(AdapterContext adapters, FightContent.Waves content, MobRegistry mobs, FightSite site, UUID fightId,
                Random random) {
         this.adapters = adapters;
@@ -110,8 +133,14 @@ final class FightWaves {
         if (startRule.fightStarted()) startWaves(t);
     }
 
-    /** The ring's phase changed to {@code now} on {@code t}: {@code first_slow_close}'s waves, once. */
+    /**
+     * The ring's phase changed to {@code now} on {@code t}: {@code first_slow_close}'s waves, once; and (F10 part 4) the
+     * channel's start or end noted, for this same loop tick's {@link #tick} to apply and log.
+     */
     void phaseChanged(MageCycle.Phase now, long t) {
+        if (ChannelAggro.applies(now)) channelStarted = true;
+        else if (ChannelAggro.applies(phase)) channelEnded = true;
+        phase = now;
         if (startRule.phaseChanged(now)) startWaves(t);
     }
 
@@ -129,11 +158,14 @@ final class FightWaves {
 
     /**
      * One loop tick, after the ring's: the director's orders, each spawned or failed; a roll, a release and a stall
-     * logged; and every {@link #SWEEP_PERIOD_TICKS} the sweep.
+     * logged; the channel (F10 part 4); and every {@link #SWEEP_PERIOD_TICKS} the sweep.
      *
-     * @param players each participant's feet as {dx, dz} from the centre (nothing spawns near one)
+     * @param participants the fight's participants this tick (nothing spawns near one; the channel chooses among them)
+     * @param ring         the ring this tick ({@code FightInstance.ringNow()}), whose {@link Ring#contains} says who is
+     *                     inside
      */
-    void tick(long t, List<double[]> players) {
+    void tick(long t, List<RingFixture.Participant> participants, Ring ring) {
+        List<double[]> players = offsets(participants);
         WaveDirector.Snapshot before = director.snapshot();
         List<WaveDirector.SpawnOrder> orders = director.tick(t);
         WaveDirector.Snapshot after = director.snapshot();
@@ -157,7 +189,72 @@ final class FightWaves {
         }
         for (WaveDirector.SpawnOrder o : orders) spawn(o, t, players);
         noteStall(director.snapshot(), t);
+        channel(t, participants, ring);
         if (t % SWEEP_PERIOD_TICKS == 0) sweep(t);
+    }
+
+    /** Each participant's feet as {dx, dz} from the centre: nothing of the waves spawns near one (F10 part 3). */
+    private List<double[]> offsets(List<RingFixture.Participant> participants) {
+        List<double[]> out = new java.util.ArrayList<>();
+        for (RingFixture.Participant p : participants) {
+            out.add(new double[] {p.feetXBlocks() - centre.getX(), p.feetZBlocks() - centre.getZ()});
+        }
+        return out;
+    }
+
+    /**
+     * F10 PART 4: THE CHANNEL (the seat's brief W4 and its ruling, 2026-12-18). The end line when the phase has left
+     * SLOW_CLOSE; then, only while it IS SLOW_CLOSE, on the tick it began and on each {@link ChannelAggro#beat}: every
+     * fodder body alive with no target is given the participant inside the ring nearest to it, through the seam.
+     * Nothing here clears a target or cancels an event.
+     */
+    private void channel(long t, List<RingFixture.Participant> participants, Ring ring) {
+        String fodderMob = content.settings().fodderMobId();
+        if (channelEnded) {
+            channelEnded = false;
+            java.util.Set<UUID> ids = new java.util.HashSet<>();
+            for (RingFixture.Participant p : participants) ids.add(p.id());
+            int alive = 0;
+            int onParticipant = 0;
+            for (WaveRoster.Entry e : roster.entries()) {
+                if (!ChannelAggro.isFodder(e, fodderMob)) continue;
+                LivingEntity ent = entities.get(e.body());
+                if (!(ent instanceof Mob mob) || !mob.isValid()) continue;
+                alive++;
+                LivingEntity target = mob.getTarget();
+                if (target != null && ids.contains(target.getUniqueId())) onParticipant++;
+            }
+            log(WaveLines.channelEnd(t, alive, onParticipant));
+        }
+        if (!ChannelAggro.applies(phase)) return;
+        boolean start = channelStarted;
+        channelStarted = false;
+        if (!start && !ChannelAggro.beat(t)) return;
+        int alive = 0;
+        int targeted = 0;
+        for (WaveRoster.Entry e : roster.entries()) {
+            if (!ChannelAggro.isFodder(e, fodderMob)) continue;
+            LivingEntity ent = entities.get(e.body());
+            // "instanceof Mob mob" tests the type and, when it matches, names the value already cast.
+            if (!(ent instanceof Mob mob) || !mob.isValid()) continue;
+            alive++;
+            if (!ChannelAggro.wants(e, fodderMob, mob.getTarget() != null)) continue;
+            Location at = mob.getLocation();
+            Optional<UUID> who = ChannelAggro.choose(at.getX(), at.getZ(), ring, participants);
+            if (who.isEmpty()) continue;
+            Player p = org.bukkit.Bukkit.getPlayer(who.get());
+            if (p == null) continue;
+            // The seam asks the target guard; a refused one (a blinked player) gets no target this beat, uncounted.
+            if (MobTargets.set(mob, p, adapters.targetGuard()) && p.equals(mob.getTarget())) {
+                roster.angered(e.body());
+                targeted++;
+            }
+        }
+        if (start) {
+            log(WaveLines.channelStart(t, alive, targeted, ChannelAggro.insideCount(ring, participants)));
+        } else if (targeted > 0) {
+            log(WaveLines.channelAgain(t, targeted, alive, ChannelAggro.insideCount(ring, participants)));
+        }
     }
 
     /** The STALL line: a rolled group waiting on the CAP for {@link #STALL_TICKS}, once per wait. */
@@ -349,7 +446,7 @@ final class FightWaves {
 
     /** The probe's clause: the director's snapshot and what this fight owns. */
     String probeClause() {
-        return WaveLines.probe(director.snapshot(), roster.size(), roster.mounts());
+        return WaveLines.probe(director.snapshot(), roster.size(), roster.mounts(), roster.angeredCount());
     }
 
     // --- helpers ------------------------------------------------------------------------------------------------------

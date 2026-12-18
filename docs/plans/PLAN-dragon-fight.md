@@ -1755,6 +1755,88 @@ This changes 6.13's "Where waves run". The text above is kept as the record of w
   - a scorched body's Ignite detonation.
   - The behaviour streaks and chains on the target are only forgotten, which pays nothing.
 
+### 6.14 F10 PART 4 AS BUILT (`u4/f-fight-waves-endermen`, 2026-12-18): THE ENDERMEN WHILE THE MAGE CHANNELS
+
+*The seat's brief W4 and its ruling on the builder's STOP, both 2026-12-18.*
+
+Ben's words: *"Endermen should spawn frequently throughout the fight but only agro the players inside either via normal
+vanilla agro or when the mage is channeling."* (2026-11-19) and *"Channelling is when the slow close starts"*
+(2026-11-21).
+
+**The rule (core `ChannelAggro`, wired in `FightWaves.channel`):**
+1. While the ring's phase is `SLOW_CLOSE`, every fodder Enderman the fight owns that is alive and has NO target is
+   given one: the participant INSIDE the ring nearest to it.
+   - A fodder body is a roster entry with a token whose mob id is the waves' `fodder_mob`, whether the trickle or a
+     group ordered it. A mount is never one, and neither is any other wave mob.
+   - "Inside" is `Ring.contains(feetX, feetZ)` on `ringNow()`, the question the lightning and the kill rule ask: the
+     edge is inside, a closed ring holds nobody. Nearest is horizontal distance; a tie goes to the lower uuid.
+   - Nobody inside: no target. A participant outside the ring is never chosen. A downed player is a spectator and not
+     a participant, so he is never chosen; a copy or a summon is never a participant.
+   - An Enderman that already has ANY target is left alone, whoever it is.
+   - Where the ENDERMAN stands plays no part: one that teleported outside the ring is still turned on the nearest
+     player inside.
+2. It runs when the phase BECOMES `SLOW_CLOSE` and again every 20 fight ticks while it lasts
+   (`ChannelAggro.REAPPLY_PERIOD_TICKS`). A forced target holds by itself (READ, below), so the beat exists only to
+   pick up an Enderman with no target: a new one from the trickle, or one whose player died or went down.
+3. **DROPPED (the seat's ruling, 2026-12-18, SEAT PLACEHOLDER, OPEN FOR BEN):** the brief's rule 3, "clear the target
+   of every Enderman we angered when the channel ends". The fight never clears a target and cancels no target event.
+   - Why, READ below: a target given to an Enderman becomes its vanilla anger, the API cannot end that anger, and a
+     cleared Enderman re-acquires its player within ticks. A clear would be a log line that lies.
+   - So an Enderman a channel angers stays angry the game's own way: on its player until it dies, loses him, or its
+     anger runs out after it loses him.
+4. Vanilla aggro is otherwise untouched, in and out of the phase, inside and outside the ring.
+5. Only with waves on: the channel runs from `FightWaves.tick`, which only the guarded, contained call in the fight's
+   loop reaches. A throw ends the waves (`wavesFailed("tick", ...)`), never the fight. No new scheduler use.
+
+**The target goes through the engine's one seam**, `MobTargets.set(mob, player, adapters.targetGuard())`, never a bare
+`setTarget(`. The guard is `TargetGuard.all(blinkTomes, oneOfUs)`: the blink refuses any mob taking a blinked player,
+and One of Us refuses only piglins and brutes. A refused Enderman gets no target this beat and is not counted. It is
+not offered the next nearest player.
+
+**The count.** `WaveRoster` keeps the uuids a channel has given a target; only its size is read (the probe's
+`angered=`). It is forgotten exactly where the roster forgets a body (`gone`: the death and the sweep; `removeAll`: the
+end and the win), so it cannot leak past a body or a fight.
+
+**The logs (`WaveLines`, each executed whole in `WaveLinesTest`):**
+- `FIGHT wave-channel-start t=1200 fodder_alive=6 targeted=4 inside=2` when the channel starts;
+- `FIGHT wave-channel-target t=1220 targeted=1 fodder_alive=7 inside=2` on a later beat that targets at least one (a
+  quiet beat logs nothing);
+- `FIGHT wave-channel-end t=1800 fodder_alive=5 on_participant=4` when it ends: facts only, nothing calmed;
+- the probe's clause ends `... stopped=false angered=3`.
+
+**What was READ about how a target holds** (javap, `run/versions/26.3/paper-26.3.jar` and paper-api
+`26.3.build.273-stable`):
+- `CraftMob.setTarget(LivingEntity)` calls `Mob.setTarget(handle, null)`. With a null reason `Mob.setTarget` skips the
+  event block and writes the field, so no `EntityTargetLivingEntityEvent` is raised and none of our target handlers
+  sees it. `asValidTarget` turns a creative or spectator player into null.
+- `Enderman.setTarget` overrides it: on a target it sets `DATA_CREEPY` and adds the attacking speed modifier.
+- `Enderman.aiStep` calls `updatePersistentAnger(level, true)`. With a target held, that sets the persistent anger
+  target to him and, because of the `true`, restarts the anger timer every tick (`PERSISTENT_ANGER_TIME` =
+  `rangeOfSeconds(20, 39)`). No goal drops a forced target, because it is no running goal's own.
+- After `setTarget(null)` the anger target and its end time stay. `EndermanLookForPlayerGoal` starts on
+  `isBeingStaredBy(p) || isAngryAt(p)` within `FOLLOW_RANGE` 64 with line of sight, so it re-acquires him after
+  `adjustedTickDelay(5)`, through `setTarget` WITH a reason, the same reason a stare gives.
+- `org.bukkit.entity.Enderman` and `Mob` expose no anger call (no persistent anger target, no timer).
+
+**Edge cases, by the rule as built (no special code):**
+- A player who goes down becomes a spectator. An Enderman already on him: vanilla's business (`asValidTarget` nulls a
+  spectator target; INFERRED that it then has no target and the next beat turns it on someone inside).
+- A player who leaves the ring is not chosen again. An Enderman already on him stays on him.
+- An Enderman carrying a block: `MOB_GRIEFING` is false in a fight world (6.13.1), so none does there.
+- An Enderman in water keeps its target as far as this rule goes; what water does to it is vanilla's (not read).
+
+**SEAT PLACEHOLDERS, 2026-12-18, OPEN FOR BEN:**
+- an Enderman angered by a channel stays angry after the channel ends, as a provoked Enderman does (the game gives no
+  way to calm one); Endermen that spawn after the channel are calm until the next one;
+- the re-apply every 20 fight ticks;
+- the nearest participant inside, measured horizontally, ties to the lower uuid;
+- a refused target (a blinked player) is not passed to the next nearest player.
+
+**F10 IS NOW BUILT END TO END** (parts 1 to 4, §6.11 to §6.14). **Its gate owes:** that the bodies appear, stand,
+fight, drop nothing and vanish at the end and the win (6.13); that the channel turns the idle Endermen on the nearest
+player inside and only inside, picks up a new one within a second, and that after the channel ends the angered ones
+stay on him and new ones do not come (6.14); and the SAFETY of a channel's Endermen reaching one player.
+
 ## 7. OPEN, FOR BEN
 
 *Listed, not answered.*

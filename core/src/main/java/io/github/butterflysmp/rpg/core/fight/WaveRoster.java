@@ -39,6 +39,13 @@ public final class WaveRoster {
 
     private final Map<UUID, Entry> bodies = new LinkedHashMap<>();
 
+    /**
+     * F10 part 4: the owned bodies a channel has turned on a player ({@link ChannelAggro}). Only a count is read from it
+     * (the probe); it is forgotten exactly where {@link #bodies} is ({@link #gone}, {@link #removeAll}), so it cannot
+     * outlive a body or the fight.
+     */
+    private final java.util.Set<UUID> angered = new java.util.HashSet<>();
+
     /** A tokened body exists: a spawned order's, or an adopted child's. A second call for one uuid replaces it. */
     public void owned(UUID body, WaveDirector.Token token, String mobId, String groupId) {
         if (token == null) throw new IllegalArgumentException("a tokened body needs its token: " + body);
@@ -59,7 +66,21 @@ public final class WaveRoster {
      * never owned it (or already forgot it).
      */
     public Optional<Entry> gone(UUID body) {
+        angered.remove(body);
         return Optional.ofNullable(bodies.remove(body));
+    }
+
+    /**
+     * F10 part 4: a channel gave this owned body a target. True the first time; false when it was already counted or
+     * the roster does not own it.
+     */
+    public boolean angered(UUID body) {
+        return bodies.containsKey(body) && angered.add(body);
+    }
+
+    /** How many owned bodies a channel has turned on a player (the probe's {@code angered=}). */
+    public int angeredCount() {
+        return angered.size();
     }
 
     /** Every owned body, tokened and mounts, in the order owned. A copy. */
@@ -74,6 +95,7 @@ public final class WaveRoster {
     public List<UUID> removeAll() {
         List<UUID> out = new ArrayList<>(bodies.keySet());
         bodies.clear();
+        angered.clear();
         return out;
     }
 
