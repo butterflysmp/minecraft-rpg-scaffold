@@ -1915,3 +1915,82 @@ of the seat's: waves start at the first slow close; every wave mob and Enderman 
 the Mage are; they drop nothing. `paper/**/fight/**` is FULL: it gets gate rows, and that gate endangers Ben by design.
 
 **UPDATE 3, unchanged:** #584's builder is on amendment 1. No approval, no boot, no merge.
+
+### 2026-12-18. THE SEAT'S BOOT APPROVAL: `gate/third-update` AT `e5835afe`. THE GATE IS FROZEN FROM HERE
+
+**APPROVED FOR ONE BOOT, at `gate/third-update` `e5835afe` (tree `b57156a4`), on Ben's own "ready" and not before.**
+`GATE-third-update.md` and its scenario are FROZEN from this entry. The approval of `gate/solar-divergence` `e997623c`
+for a boot of its own is SUPERSEDED: its frozen rows run in this boot by its own scenario, unchanged.
+
+**THE HEADS THIS APPROVAL NAMES (read from `git ls-remote` by the seat; CI green, both runs, on every one, read by
+the seat). A moved head voids it.**
+```
+master                                    17153337
+#565 docs/second-update-notes             965a4fd3
+#559 melee/d-ultimate-reads               80283b0e
+#560 melee/e-ultimate-groundwork          e8646912
+#561 melee/f-window                       c2be0b3e
+#562 melee/g-launch-float                 19c2f298
+#563 melee/h-solar-divergence             ee5ef139
+#568 gate/solar-divergence                e997623c
+#569 u3/a-cooldowns-survive-relog         ef3e604c
+#570 u3/b-held-press-no-cooldown-line     a71bdfba
+#571 u3/c-vanilla-armour-converts         820c1eb1
+#572 u3/d-tools-and-shield-convert        80b44913
+#573 u3/e-tool-enchants                   33f9bd58
+#574 u3/f-ability-stone-look              95877d7e
+#575 u3/g-sidebar-level-lines             8f391dab
+#576 u3/h-catalogue-prediscovered         c39617ca
+#577 u3/i-bone-whistle-jump-and-sounds    b8dcfd54
+#579 u3/j-rideable-blaze-flight           9abb9a57
+#581 u3/k-rideable-blaze-burst            438c5fb8
+#578 u3/settings-menu-rework              8e577015
+#580 u3/hide-attribute-lines              d5f48f3c
+#582 u3/m-creative-takes-no-damage        6b9cf136
+#583 u3/l-ride-headroom                   eab97fab
+#584 gate/third-update                    e5835afe
+```
+
+**WHAT THE APPROVAL RESTS ON.**
+- READ BY THE SEAT, from origin: the gate file whole at `83be4ec5`; at `e5835afe` its SAFETY section whole, its HR1 row,
+  RL1 and C13/C14; the scenario whole at `83be4ec5` and every changed line of it at `e5835afe` (the HR1 row re-read
+  whole). Every changed code line of #580 to #583 and the code of the earlier update-3 PRs as each was built (entries
+  above). The frozen `GATE-solar-divergence` and its scenario (the earlier approval).
+- A FIRST-PASS REVIEW of `83be4ec5` (its word): it walked the scenario against the selftest's drivers and the end paths;
+  its findings became amendment 1. **No second review ran on `e5835afe`**; the seat read the amendment's scenario diff
+  and gate sections itself.
+- THE BUILDER'S WORD, executed by it and not by the seat: the test counts (3625 / 138 / 3981), the sweep, the mutations.
+- NOT READ BY THE SEAT: the numbers test's body; the code of #559 to #563 line by line (the earlier seat's review; this
+  seat read the four code PRs' main sources on 2026-12-17).
+
+**AMENDMENT 1 AS BUILT (all of A1 to A11, no STOP), and the seat's rulings on it:**
+- **HR1's hold is 13 ticks, not the seat's 16. The seat's 16 was wrong too:** executed over seats 0.00 to 0.70 and
+  three sink rates, 14 to 23 ticks cost THREE hurts; 10 to 13 cost two. The seat had worked 16 by hand to two. The
+  failure price, a guard that never fires: 2 x 17.500 = **35.000**, a bound over the sweep.
+- The ceiling is turned to air from a marker's position and read (27 cells) before HR1's dismount. Dismount waits are
+  stated as fixed waits with their margins; `probe_ride` is called a reading.
+- **RULED: a failed guard AND Ben's own Shift together reach three hurts, 52.500. Accepted as a stated risk** (two
+  failures at once; the `tell` line is the only guard against his hands). Ben is told before he types "ready".
+- RL1: neither Smolder nor Solar Grenade can hurt its caster (the builder's read of `ringPass` and `applyToEach`); the
+  stone is his eighth hotbar slot. C14 now predicts NO cooldown key in his saved file.
+- BZ1k is BZ1g's control (an unridden click stores an order). An unridden blaze shoots within about 2 ticks, against
+  BZ1d's 83. A non-wait step costs no tick (`SelfTestRun.advance`).
+
+**THE BOOT'S SAFETY, as the seat states it to Ben:** planned damage 1.200 of 350 (the frozen RD1's two hits; this
+gate's own scenario plans 0.000). Risks, none planned: HR1 with a failed guard, 35.000; his own Shift in HR1's 13
+ticks, 17.500; both at once, 52.500. Highest his feet are: 2.419 blocks (the wolf's leap). Every drop an abort can
+make is under 4 blocks and costs 0. The frozen scenario's own risks stand as that gate states them (a failed safe
+landing: one landing of 79.5).
+
+**NOT PROVEN BY THIS BOOT, stated in the gate:** every row of #582 (Ben: "It will get tested later"); arrivals from a
+chest, a drop and a join; the table's offerings and digging with the three enchants; a restart clearing cooldowns; the
+guard against a wall and a ledge; everything a client draws; the six LIGHT PRs.
+
+**UPDATE 4 MEANWHILE:** #585 `u4/a-fight-waves-core` `09b7e1f1` (the waves' pure model, LIGHT, core/ only) is built,
+read by the seat (no logic defect) and first-pass reviewed (none found; six behaviours unpinned). **The seat's
+placeholder was wrong:** group Endermen counted toward the 24 cap and never have to die, so the cap would fill with
+idle Endermen and waves would stop. Amendment 1 is with its builder: ONE shared fodder cap (12) for trickle and group
+Endermen, the 24 counting only non-fodder; a 40-tick gap between groups; the six tests. It is NOT part of this boot.
+
+**NEXT:** the seat asks Ben for "ready". On it: the booting checklist, "BOOTING NOW" in its own message, "R0 PASSED" in
+its own message before he logs in.
