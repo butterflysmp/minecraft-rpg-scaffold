@@ -173,6 +173,49 @@ class SolarDivergenceCastTest {
         assertEquals(1000.0, him.health);
     }
 
+    // ============================================================== THE CASTER INSIDE HIS OWN BURST AND BLAST
+
+    /**
+     * GATE-solar-divergence (the seat's Amendment 3, item 3, 2026-12-17): the caster is skipped BY HIS ID in
+     * {@code CastExecutor.ringPass} ({@code c.id().equals(caster.id())}), which both the burst and the blast reach. The
+     * caster here is a MOB-side body (not a player), so the side table would strike him: only the id skip spares him, and a
+     * mutation that drops it turns this red. CONTROL: a hostile body at his distance from the point is struck.
+     */
+    private static FakeWorld.Dummy mobSideCaster(FakeWorld world) {
+        return body(world, 0, 0, 0);   // player=false: the side table alone would not spare him
+    }
+
+    /** His own burst: a mob 3 ahead stops the fireball, which bursts at its feet, 3 from him; he is untouched. */
+    @Test
+    void theCasterInsideHisOwnBurstIsUntouched_aHostileAtHisDistanceIsStruck() {
+        var world = world();
+        var him = mobSideCaster(world);
+        var stopper = body(world, 3, 1.62, 0);
+        var control = body(world, 3, 1.62, 3);   // 3 from the burst point, as he is
+        List<Report> reports = fire(world, him, WindowAttacks.fireballAbility("solar_divergence", "fire", FIREBALL));
+        world.advanceTicks(30);
+        assertEquals(1, reports.size());
+        assertEquals("mob", reports.get(0).cause());
+        assertEquals(new Vec3(3, 1.62, 0), reports.get(0).point());
+        assertEquals(800.0, stopper.health, 1e-9);
+        assertEquals(800.0, control.health, 1e-9, "the control: a hostile 3 from the burst is struck");
+        assertEquals(1000.0, him.health, "the caster, 3 from his own burst, is untouched");
+    }
+
+    /** His own blast, at his own feet as it always is in the game: he is untouched; a hostile 2 away is struck. */
+    @Test
+    void theCasterAtHisOwnBlastsOriginIsUntouched_aHostileBesideItIsStruck() {
+        var world = world();
+        var him = mobSideCaster(world);
+        var control = body(world, 2, 0, 0);
+        new CastExecutor(world).blastAt(new AbilityService.CastResult.Success(
+                WindowAttacks.crashAbility("solar_divergence", "fire", CRASH), him.snapshot(), eye(him), false),
+                him.position());
+        world.advanceTicks(5);
+        assertEquals(740.0, control.health, 1e-9, "the control: a hostile 2 from the blast is struck");
+        assertEquals(1000.0, him.health, "the caster at his own blast's origin is untouched");
+    }
+
     /** blastAt takes one instant front only. */
     @Test
     void blastAtRefusesAnythingButOneInstantFront() {

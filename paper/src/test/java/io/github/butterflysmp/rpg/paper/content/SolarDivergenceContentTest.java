@@ -72,7 +72,7 @@ class SolarDivergenceContentTest {
                 new CastSpec.Window.Attack(
                         new CastSpec.Window.Fireball(20.0, 2.0, "solar_flare_trail", "fire_charge", 2.5, "solar_flare_cast",
                                 5.0, "solar_flare_burst", 200.0),
-                        new CastSpec.Window.Crash(1.5, 8.0, 260.0, null))), a.cast());
+                        new CastSpec.Window.Crash(1.5, 8.0, 260.0, "solar_flare_burst"))), a.cast());   // G4, 2026-12-17: was null
         assertEquals(List.of(), a.description(), "no description key");
         assertEquals(List.of(), a.onHit());
         assertEquals(List.of(), a.onCast());
@@ -112,7 +112,7 @@ class SolarDivergenceContentTest {
     void theWindowArmReportsAnAttacksMissingVisuals() throws IOException {
         String text = Files.readString(FILE, StandardCharsets.UTF_8)
                 .replace("trail: solar_flare_trail", "trail: no_such_trail")
-                .replace("      speed_blocks: 1.5", "      speed_blocks: 1.5\n      pulse: no_such_blast");
+                .replace("      pulse: solar_flare_burst                  # Solar Flare's burst: SEAT", "      pulse: no_such_blast   # SEAT");   // G4: the crash now names a pulse
         Files.writeString(dir.resolve("solar_divergence.yml"), text, StandardCharsets.UTF_8);
         var problems = validator().validate(new AbilityLoader(log).loadAll(dir.toFile()));
         assertEquals(2, problems.size(), problems.toString());

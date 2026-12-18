@@ -1,6 +1,9 @@
 # The Fire Melee's POOL (PLAN-melee-class.md section 7, slice M1; ruling A: the first melee cell is fire).
 #
-# EVERY ABILITY AND ASPECT HERE IS A PLACEHOLDER, and the cell exists now so a Melee player exists to feel
+# WHAT THIS FILE HOLDS (corrected 2026-12-17, GATE-solar-divergence G4; until then this said every ability and
+# aspect here was a placeholder). The default ultimate, solar_divergence, is Ben's ability: its file quotes his words
+# (Solar Divergence part 3, 2026-12-15). Everything else this file lists is a PLACEHOLDER: ultimate_placeholder_melee,
+# active_placeholder_melee, the five fragments and both aspects. The cell was first made so a Melee player exists to feel
 # Sunder when it lands (section 9.1). The display name is Ben's (Q7, 2026-09-29).
 #
 # SUNDER IS CLASS-WIDE (section 4): it is listed in melee.yml and merged in at load, so it is NOT listed below

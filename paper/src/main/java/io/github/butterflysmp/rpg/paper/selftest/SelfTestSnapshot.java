@@ -109,6 +109,8 @@ final class SelfTestSnapshot {
     /** In the restore set since SU8's death_rules (2026-11-10): a row sets both, and an aborted row must not leave them set. */
     private final Boolean keepInventory;
     private final Boolean immediateRespawn;
+    /** In the restore set since GATE-solar-divergence (Amendment 2, 2026-12-17): its LF1 and AT1 set it, and an aborted row must not leave it set. */
+    private final Boolean fallDamage;
     /** The world's difficulty at RUN START, put back by the one restore (GATE-dragon-fix.md, C5). */
     private final org.bukkit.Difficulty difficulty;
     private final long time;
@@ -198,6 +200,7 @@ final class SelfTestSnapshot {
         this.spawnPhantoms = world.getGameRuleValue(GameRules.SPAWN_PHANTOMS);
         this.keepInventory = world.getGameRuleValue(GameRules.KEEP_INVENTORY);
         this.immediateRespawn = world.getGameRuleValue(GameRules.IMMEDIATE_RESPAWN);
+        this.fallDamage = world.getGameRuleValue(GameRules.FALL_DAMAGE);
         this.difficulty = world.getDifficulty();
         this.time = world.getTime();
         this.storm = world.hasStorm();
@@ -530,6 +533,7 @@ final class SelfTestSnapshot {
             if (spawnPhantoms != null) world.setGameRule(GameRules.SPAWN_PHANTOMS, spawnPhantoms);
             if (keepInventory != null) world.setGameRule(GameRules.KEEP_INVENTORY, keepInventory);
             if (immediateRespawn != null) world.setGameRule(GameRules.IMMEDIATE_RESPAWN, immediateRespawn);
+            if (fallDamage != null) world.setGameRule(GameRules.FALL_DAMAGE, fallDamage);
             world.setTime(time);
             world.setStorm(storm);
             world.setThundering(thundering);

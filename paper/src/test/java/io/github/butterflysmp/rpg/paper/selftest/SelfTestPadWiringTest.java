@@ -65,6 +65,21 @@ class SelfTestPadWiringTest {
         assertTrue(restore.contains("\" spawn_phantoms=\" + spawnPhantoms"), "and named on the RESTORED line");
     }
 
+    /**
+     * GATE-solar-divergence (the seat's Amendment 2, ruling 2, 2026-12-17): LF1 turns fall damage ON and AT1 turns it
+     * OFF for his hands, so a run that ends between those steps must not leave the world's rule where a row set it. The
+     * capture is at RUN START; the put-back is inside the one restore every end of a run reaches.
+     */
+    @Test
+    void theSnapshotCapturesAndRestoresFallDamage() throws IOException {
+        String snap = src("SelfTestSnapshot.java");
+        String restore = snap.substring(snap.indexOf("String restore(Player p,"));
+        assertTrue(snap.substring(0, snap.indexOf("String restore(Player p,"))
+                .contains("this.fallDamage = world.getGameRuleValue(GameRules.FALL_DAMAGE);"), "captured at run start");
+        assertTrue(restore.contains("if (fallDamage != null) world.setGameRule(GameRules.FALL_DAMAGE, fallDamage);"),
+                "restored by the one restore");
+    }
+
     @Test
     void thePadCommandsAreTheServicesAndTheServiceRefusesOffTheDevServer() throws IOException {
         String cmd = src("SelfTestCommand.java");
