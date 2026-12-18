@@ -932,7 +932,10 @@ public final class FightInstance {
 
     private RewardHook rewardHook;
 
-    /** Set once by the holder (the arena only; an ordinary-world fixture has no entrants and pays nothing). */
+    /**
+     * Set once by the holder (the arena only). An ordinary-world fixture has none and pays nothing, and says so: a
+     * {@code FIGHT rewards none reason=no-arena} line (amendment 1, D4).
+     */
     void rewardHook(RewardHook hook) {
         this.rewardHook = hook;
     }
@@ -944,8 +947,13 @@ public final class FightInstance {
      */
     private void payRewards() {
         java.util.Optional<FightContent.Reward> reward = fight.reward();
-        if (reward.isEmpty() || rewardHook == null) return;
+        if (reward.isEmpty()) return; // no reward: key absent, silent as before F11
         long t = fixture.fightTick();
+        if (rewardHook == null) {
+            // AMENDMENT 1, D4: a fight that names a reward and pays nobody says so (the ordinary-world fixture).
+            adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.noneLine(t, "no-arena"));
+            return;
+        }
         FightContent.Reward r = reward.get();
         if (r.source() == null) {
             adapters.log().warning("FIGHT rewards unresolved t=" + t + " source=" + r.sourceId()
@@ -987,9 +995,9 @@ public final class FightInstance {
 
     /**
      * One payee's item: minted for HIM, then delivered so that A REWARD IS NEVER LOST TO A FULL INVENTORY OR TO THE
-     * ARENA'S DELETION. In this fight's world, what fits goes into his inventory now (a spectator's included: READ,
-     * {@code CraftInventory.addItem} asks no game mode) and what does not is HELD by the holder, never dropped on a floor
-     * that is deleted {@code win_return_ticks} later. Outside it, {@code MenuSafety.give} as anywhere else. He alone is
+     * ARENA'S DELETION. In ANY fight world (amendment 1, D2), what fits goes into his inventory now (a spectator's
+     * included: READ, {@code CraftInventory.addItem} asks no game mode) and what does not is HELD by the holder, never
+     * dropped on a floor that is deleted later. Outside every fight world, {@code MenuSafety.give} as anywhere else. He alone is
      * told, by name in the rarity's colour (SEAT PLACEHOLDER wording, 2026-12-18; not a flair line).
      */
     private io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery deliverReward(
@@ -1002,7 +1010,10 @@ public final class FightInstance {
         if (p != null && def.isPresent()) {
             org.bukkit.inventory.ItemStack item =
                     io.github.butterflysmp.rpg.paper.loot.WorldDropMint.mintFor(def.get(), p, adapters);
-            if (p.getWorld() == world) {
+            // AMENDMENT 1, D2 (the seat, 2026-12-18): ANY fight world decides, not this one. A living entrant who changed
+            // world stays an entrant, and another fight's arena floor is deleted too; only outside every fight world may
+            // MenuSafety.give drop at his feet.
+            if (FightWorlds.isFightWorld(p.getWorld())) {
                 java.util.Map<Integer, org.bukkit.inventory.ItemStack> left = p.getInventory().addItem(item);
                 d = io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.INVENTORY;
                 for (org.bukkit.inventory.ItemStack rest : left.values()) {

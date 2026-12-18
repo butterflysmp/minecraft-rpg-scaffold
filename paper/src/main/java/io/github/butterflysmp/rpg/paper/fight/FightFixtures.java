@@ -110,29 +110,45 @@ public final class FightFixtures {
 
     /**
      * F11: HIS HELD REWARDS, HANDED OVER WHERE HE ARRIVES, by {@code MenuSafety.give} (inventory, else at his feet in the
-     * world he is in). Not while he is offline or still in a fight world (a failed return, or not moved yet): they stay
-     * held, for the next return (his login's, at the latest), and a {@code reward-kept} line says why.
+     * world he is in). AMENDMENT 1, D1 (the seat, 2026-12-18): THEY ARE HANDED OVER AT THE FIRST MOMENT HE IS ONLINE AND
+     * NOT IN A FIGHT WORLD, WHATEVER BROUGHT HIM THERE. The decision is core's ({@code FightRewards.handOver}); the
+     * triggers are a return's teleport completing ({@link #returnPlayer}), his join settling ({@link #onJoinSettled},
+     * every join), his arrival in another world ({@link #onWorldChange}, every world change) and his respawn
+     * ({@link #onPlayerRespawn}). While he is offline or in a fight world they stay held and a {@code reward-kept} line says
+     * why; the next of those triggers hands them over. Each trigger is a no-op when he holds nothing: one map lookup.
+     * D3: item by item ({@code FightRewards.handOverEach}): an item leaves the list only once it has been given, and a
+     * throw leaves the remainder held and logs one warning.
      */
     private void handOverHeld(Player p, String why) {
         java.util.List<HeldReward> list = heldRewards.get(p.getUniqueId());
         if (list == null || list.isEmpty()) return;
-        String reason = !p.isOnline() ? "offline" : FightWorlds.isFightWorld(p.getWorld()) ? "still-in-fight-world" : null;
-        if (reason != null) {
+        io.github.butterflysmp.rpg.core.fight.FightRewards.HandOver now =
+                io.github.butterflysmp.rpg.core.fight.FightRewards.handOver(p.isOnline(),
+                        FightWorlds.isFightWorld(p.getWorld()));
+        if (now.keeps()) {
             for (HeldReward h : list) {
                 adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.keptLine(p.getName(),
-                        h.definition().id(), why, p.getWorld().getName(), reason));
+                        h.definition().id(), why, p.getWorld().getName(), now.reason()));
             }
             return;
         }
-        heldRewards.remove(p.getUniqueId());
-        for (HeldReward h : list) {
-            boolean fits = io.github.butterflysmp.rpg.paper.menu.MenuSafety.fits(p, h.item());
-            io.github.butterflysmp.rpg.paper.menu.MenuSafety.give(p, h.item());
-            p.sendMessage(FightInstance.rewardName("The dragon's reward, held for you: ", h.definition()));
-            adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.handedLine(p.getName(),
-                    h.definition().id(), why, p.getWorld().getName(), fits
-                            ? io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.INVENTORY
-                            : io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.FEET));
+        boolean[] fits = new boolean[1];
+        try {
+            io.github.butterflysmp.rpg.core.fight.FightRewards.handOverEach(list, h -> {
+                fits[0] = io.github.butterflysmp.rpg.paper.menu.MenuSafety.fits(p, h.item());
+                io.github.butterflysmp.rpg.paper.menu.MenuSafety.give(p, h.item());
+            }, h -> {
+                p.sendMessage(FightInstance.rewardName("The dragon's reward, held for you: ", h.definition()));
+                adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.handedLine(p.getName(),
+                        h.definition().id(), why, p.getWorld().getName(), fits[0]
+                                ? io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.INVENTORY
+                                : io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.FEET));
+            });
+        } catch (RuntimeException e) {
+            adapters.log().warning("FIGHT reward-handover failed player=" + p.getName() + " why=" + why + " still_held="
+                    + list.size() + " -- " + e);
+        } finally {
+            if (list.isEmpty()) heldRewards.remove(p.getUniqueId());
         }
     }
 
@@ -561,11 +577,18 @@ public final class FightFixtures {
             returnPlayer(p, "spectator-left");
             return;
         }
+        // F11 amendment 1, D1: his arrival in another world, by any means, is a moment a held reward can be his.
+        handOverHeld(p, "world-change");
     }
 
     /** A respawn with a return pending and no fight holding him: he respawns at his return location. */
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         Player p = event.getPlayer();
+        // F11 (amendment 1, D1): EVERY respawn, return or not. The respawn event fires before he is moved; a tick later he
+        // stands where he respawned, and a held reward is his if that is not a fight world. Scheduled only if he holds one.
+        if (heldRewards.containsKey(p.getUniqueId())) {
+            adapters.scheduler().onEntityLater(p, () -> handOverHeld(p, "died"), 1);
+        }
         if (arenaHolding(p.getUniqueId()) != null) return;
         Optional<FightReturn> back = profiles.fightReturn(p.getUniqueId());
         if (back.isEmpty()) return;
@@ -574,8 +597,6 @@ public final class FightFixtures {
         restoreMode(p, back, "died");
         profiles.clearFightReturn(p.getUniqueId());
         adapters.log().info("FIGHTWORLD returned player=" + p.getName() + " to=" + where(back.get()) + " why=died");
-        // F11: the respawn event fires before he is moved; a tick later he stands at his return, and a held reward is his.
-        adapters.scheduler().onEntityLater(p, () -> handOverHeld(p, "died"), 1);
     }
 
     /** A quit inside: he is out of the fight; his return stays saved for his next login. */
@@ -599,7 +620,12 @@ public final class FightFixtures {
     public void onJoinSettled(Player p) {
         if (!p.isOnline() || arenaHolding(p.getUniqueId()) != null) return;
         Optional<FightReturn> back = profiles.fightReturn(p.getUniqueId());
-        if (back.isEmpty()) return;
+        if (back.isEmpty()) {
+            // F11 amendment 1, D1: EVERY settled join. With no return saved nothing will move him, so a held reward is
+            // handed over here, if he is not in a fight world. A map lookup; it reads no saved file.
+            handOverHeld(p, "login");
+            return;
+        }
         Location at = p.getLocation();
         adapters.log().info(String.format(Locale.ROOT, "FIGHTWORLD stale login caught player=%s at=%s %.2f %.2f %.2f"
                 + " to=%s", p.getName(), at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), where(back.get())));
@@ -611,8 +637,12 @@ public final class FightFixtures {
         Optional<FightReturn> back = profiles.fightReturn(p.getUniqueId());
         Location to = back.map(this::locationOf).orElse(Bukkit.getWorlds().getFirst().getSpawnLocation());
         restoreMode(p, back, why);
-        // F11: a held reward is handed over where he ARRIVES, once the teleport has completed, on his own thread.
-        p.teleportAsync(to).whenComplete((moved, error) -> adapters.scheduler().onEntity(p, () -> handOverHeld(p, why)));
+        // F11: a held reward is handed over where he ARRIVES, once the teleport has completed, on his own thread. The why
+        // carries the teleport's outcome (amendment 1, D1). A failed teleport, or a quit before this runs, leaves it held
+        // for the next trigger (a world change, a respawn, a settled join): see handOverHeld.
+        p.teleportAsync(to).whenComplete((moved, error) -> adapters.scheduler().onEntity(p, () -> handOverHeld(p,
+                io.github.butterflysmp.rpg.core.fight.FightRewards.afterTeleport(why, Boolean.TRUE.equals(moved),
+                        error != null))));
         profiles.clearFightReturn(p.getUniqueId());
         adapters.log().info("FIGHTWORLD returned player=" + p.getName() + " to="
                 + back.map(FightFixtures::where).orElse("spawn (no return saved)") + " why=" + why);

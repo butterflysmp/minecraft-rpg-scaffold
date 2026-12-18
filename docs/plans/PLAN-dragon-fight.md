@@ -1952,6 +1952,25 @@ win line, before the return is scheduled; a throw is caught so the return is sti
   which needs Ben. Only the overflow of a full inventory is ever held, so this needs a full inventory AND a quit in the
   window AND a restart before his login. **A STOP item for the seat.**
 
+**AMENDMENT 1 (the seat's review, 2026-12-18), D1 to D4. The list above is the first build's reading; two of its lines
+were untrue and are corrected here, not rewritten.** "The next return hands it over" was untrue: the return clears his
+fight return, so a failed teleport, or a quit before the teleport's callback ran, left a held reward that nothing ever
+handed over again. **THE RULE NOW (ruled by the seat): a held reward is handed over at the first moment its owner is
+online and not in a fight world, whatever brought him there** (core `FightRewards.handOver`). The triggers, each on its
+existing handler and each one map lookup when he holds nothing:
+- a return's teleport completing (as built; its `why=` now ends ` teleport=ok|failed|error`);
+- **every settled join** (`onJoinSettled`, with no fight return saved: `why=login`; with one saved, the return as before);
+- **every world change** (`onWorldChange`, after the down-spectator rule: `why=world-change`). This fires DURING a
+  return's teleport out of a fight world, so a normal return's hand-over usually logs `why=world-change`, and the
+  teleport's completion then finds nothing held (INFERRED from the event's order; unread until a boot);
+- **every respawn** (`onPlayerRespawn`, with or without a return, a tick later: `why=died`).
+
+**D2:** an entrant standing in ANY fight world when the dragon dies has the overflow HELD, not only in this one;
+`MenuSafety.give` (which drops at his feet) is reached only outside every fight world. **D3:** the hand-over is item by
+item (`FightRewards.handOverEach`): an item leaves the held list only once given, and a throw leaves the rest held and
+logs `FIGHT reward-handover failed … still_held=N`. **D4:** a fight that names a reward but has no arena logs `FIGHT
+rewards none t= reason=no-arena`; an absent `reward:` key stays silent.
+
 **The logs (`FightRewards`, each executed whole in `FightRewardsTest`):**
 - `FIGHT reward player=Ann source=dragon_fight rarity=epic item=knell_beam fell_through=[legendary] delivered=inventory t=1234`
   (one per roll; `delivered=` is `inventory`, `held`, `feet` or `none`);

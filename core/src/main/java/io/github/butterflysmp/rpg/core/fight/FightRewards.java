@@ -136,6 +136,71 @@ public final class FightRewards {
         return "FIGHT rewards t=" + t + " entrants=" + entrants + " paid=" + paid + " held=" + held;
     }
 
+    /** D4 (amendment 1, 2026-12-18): a fight that names a reward and pays nobody says so, and why. */
+    public static String noneLine(long t, String reason) {
+        return "FIGHT rewards none t=" + t + " reason=" + reason;
+    }
+
+    /**
+     * D1 (amendment 1, the seat, 2026-12-18): what to do with a player's held rewards NOW. The rule: they are handed over
+     * at the first moment he is online and not in a fight world, whatever brought him there. Otherwise they stay held,
+     * and the reason is the {@code reason=} of the {@code reward-kept} line.
+     */
+    public enum HandOver {
+        HAND(null), KEEP_OFFLINE("offline"), KEEP_IN_FIGHT_WORLD("still-in-fight-world");
+
+        private final String reason;
+
+        HandOver(String reason) {
+            this.reason = reason;
+        }
+
+        /** Whether they stay held. */
+        public boolean keeps() {
+            return this != HAND;
+        }
+
+        /** The kept line's reason; null for {@link #HAND}. */
+        public String reason() {
+            return reason;
+        }
+    }
+
+    /** D1: hand over, or keep and why. Offline is checked first: an offline player is never handed anything. */
+    public static HandOver handOver(boolean online, boolean inFightWorld) {
+        if (!online) return HandOver.KEEP_OFFLINE;
+        if (inFightWorld) return HandOver.KEEP_IN_FIGHT_WORLD;
+        return HandOver.HAND;
+    }
+
+    /**
+     * D1: the {@code why=} of a hand-over a teleport's completion triggered: the return's reason, then the teleport's
+     * outcome ({@code ok}, {@code failed} when it completed with false, {@code error} when it completed exceptionally),
+     * so a gate can see a failed teleport.
+     */
+    public static String afterTeleport(String why, boolean moved, boolean threw) {
+        return why + " teleport=" + (threw ? "error" : moved ? "ok" : "failed");
+    }
+
+    /**
+     * D3 (amendment 1, 2026-12-18): HAND OVER ITEM BY ITEM. Each item is given ({@code give}), THEN removed from
+     * {@code held}, THEN reported ({@code after}). A throw from {@code give} leaves that item and every later one held; a
+     * throw from {@code after} leaves every later one held. The throw propagates; the caller logs it. Returns how many
+     * were given.
+     */
+    public static <T> int handOverEach(List<T> held, java.util.function.Consumer<T> give,
+                                       java.util.function.Consumer<T> after) {
+        int n = 0;
+        while (!held.isEmpty()) {
+            T item = held.get(0);
+            give.accept(item);
+            held.remove(0);
+            n++;
+            after.accept(item);
+        }
+        return n;
+    }
+
     private static String name(Rarity r) {
         return r.name().toLowerCase(Locale.ROOT);
     }

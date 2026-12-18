@@ -115,6 +115,23 @@ class FightRewardContentTest {
         assertTrue(lines.getFirst().endsWith("; reward from 'dragon_fight'"), lines.getFirst());
     }
 
+    /**
+     * AMENDMENT 1, D5 (the seat, 2026-12-18): A REFUSED cascade.yml REFUSES dragon.yml WHOLE. With no loaded cascade the
+     * lookup finds nothing, and the shipped fight file is refused by name: the fight is then ABSENT, not rewardless.
+     * EXECUTED here and printed for the PR body.
+     */
+    @Test
+    void aRefusedCascadeRefusesTheShippedFightWhole_loudlyAndByName() {
+        lines.clear();
+        Map<String, FightContent> fights = new FightLoader(capturing(), FightLoaderTest.MOBS::contains,
+                FightLoaderTest.SOUNDS::contains, null, id -> Optional.empty())
+                .loadAll(new File("src/main/resources/content/fights"));
+        assertFalse(fights.containsKey("dragon"), "absent, not rewardless: " + fights.keySet());
+        assertEquals(List.of("WARNING Refusing fight 'dragon' in dragon.yml: reward.source 'dragon_fight' names no source"
+                + " in the loaded cascade (content/loot/, sources:)"), lines);
+        System.out.println("F11 A1 REFUSED " + lines.getFirst());
+    }
+
     /** The Loaded loot lines as a live and a dev server print them, EXECUTED and printed for the report. */
     @Test
     void theLootLoadedLines_liveAndDev() {
