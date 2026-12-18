@@ -21,10 +21,10 @@ import java.util.Optional;
  *   Butterfly SMP ETS                 the title (the objective's name), gold, bold        TITLE
  *   Dec 2, 2026                       America/New_York, "MMM d, yyyy", gray (the clock is injected)
  *   (blank)
- *   Level                             white, bold
- *   Lv: 13 1,234/2,770                "Lv: 13 " aqua, the numbers gray; at the cap "Lv: 50 " + "MAX" gold bold
+ *   Level: 13                         "Level: " gray, the number aqua; at the cap "Level: 50 MAX", 50 and MAX gold (MAX bold)
  *   ■■■■■■■■■■                        floor(10 x into / needed) aqua, the rest dark gray; NONE at the cap
- *   Gear Score: 87                    label gray, number aqua (the item line's; C1, 2026-12-12)
+ *   1,234/2,770                       into/needed, gray, its own line under the bar; NONE at the cap
+ *   Gear Score: 87                    label gray, number aqua (C1, 2026-12-12); the number GOLD at GearScore.HARD_CAP
  *   (blank)
  *   Resources                         white, bold
  *   XP: 6,152                         his VANILLA XP total; label white, number green. NO Coins line.
@@ -44,6 +44,15 @@ import java.util.Optional;
  * <p>SEAT PLACEHOLDERS / CC'S CALLS where the old layout does not settle it: numbers with thousands separators
  * ({@link PlayerLevelLines#amount}, as the stats sheet); a member's name and his health figures white; health rounded
  * half-up ({@link Math#round}); the date in {@link Locale#ENGLISH}.
+ *
+ * <p><b>THE LEVEL SECTION, REDRAWN (BEN, 2026-12-17):</b> <i>"1. Remove the "LEVEL" Line. This will save us some space
+ * on the side bar 2. Expand the Lv: to Level: X to show the whole word. Change the word Level to Gray and the actual
+ * number to Cyan (Same blue as the gearscore number) 3. Move the X/Y xp bar to it's own line below the 10 segment bar
+ * keeping the gray color. 4. When the player is max level, the number should be the same gold color as the MAX word.
+ * 5. When a player is max gearscore, the number should be the same gold color."</i> Until that day the section was a
+ * bold white {@code Level} header, then {@code "Lv: 13 "} aqua with {@code 1,234/2,770} gray on the same line, then the
+ * bar. The row count below the cap is unchanged (one header gone, one figures line added: 17 with a full party of six);
+ * at the cap it is one fewer (15 with six, where it was 16), so a full party at the cap now drops no blank.
  */
 public final class Sidebar {
 
@@ -58,6 +67,9 @@ public final class Sidebar {
 
     private static final String SQUARE = "■";
     private static final int BAR_SQUARES = 10;
+
+    /** The level line's label, colon and space included, in the shape of {@code "Gear Score: "} (Ben, 2026-12-17). */
+    static final String LEVEL_LABEL = "Level: ";
 
     /** The colours the sidebar uses; the paper side maps each to Adventure's named colour of the same name. */
     public enum Colour { GOLD, GRAY, WHITE, AQUA, DARK_GRAY, LIGHT_PURPLE, GREEN, RED }
@@ -102,28 +114,42 @@ public final class Sidebar {
         List<Line> out = new ArrayList<>();
         out.add(line(new Span(LocalDate.now(in.clock().withZone(ZONE)).format(DATE), Colour.GRAY, false)));
         out.add(blankLine());
-        out.add(line(new Span("Level", Colour.WHITE, true)));
+        // BEN, 2026-12-17, item 1: "Remove the "LEVEL" Line." There is no header line; the next line is the level itself.
         long xp = in.lifetimeXp();
         int level = PlayerLevel.effectiveLevel(xp);
         var toNext = PlayerLevel.xpToNextEffectiveLevel(xp);
         if (toNext.isEmpty()) {
-            out.add(line(new Span("Lv: " + level + " ", Colour.AQUA, false), new Span("MAX", Colour.GOLD, true)));
+            // Item 4: "When the player is max level, the number should be the same gold color as the MAX word."
+            // SEAT PLACEHOLDER 2026-12-17 (OPEN FOR BEN): the number is GOLD and NOT bold (his words name the colour, not
+            // the weight); MAX stays gold and bold; the one space between them is its own span, so plain() reads
+            // "Level: 50 MAX". No bar and no figures line here: the quantity does not exist at the cap (PlayerLevelLines).
+            out.add(line(new Span(LEVEL_LABEL, Colour.GRAY, false), new Span(String.valueOf(level), Colour.GOLD, false),
+                    new Span(" ", Colour.GOLD, false), new Span("MAX", Colour.GOLD, true)));
         } else {
             long into = PlayerLevel.intoCurrentLevel(xp);
             long needed = into + toNext.getAsLong();
-            out.add(line(new Span("Lv: " + level + " ", Colour.AQUA, false),
-                    new Span(PlayerLevelLines.amount(into) + "/" + PlayerLevelLines.amount(needed), Colour.GRAY, false)));
+            // Item 2: "Change the word Level to Gray and the actual number to Cyan (Same blue as the gearscore number)".
+            // That blue is Colour.AQUA, the colour the Gear Score number below uses; the label carries its colon and space.
+            out.add(line(new Span(LEVEL_LABEL, Colour.GRAY, false), new Span(String.valueOf(level), Colour.AQUA, false)));
             int filled = (int) Math.max(0, Math.min(BAR_SQUARES, BAR_SQUARES * into / needed));
             List<Span> bar = new ArrayList<>();
             if (filled > 0) bar.add(new Span(SQUARE.repeat(filled), Colour.AQUA, false));
             if (filled < BAR_SQUARES) bar.add(new Span(SQUARE.repeat(BAR_SQUARES - filled), Colour.DARK_GRAY, false));
             out.add(new Line(bar));
+            // Item 3: "Move the X/Y xp bar to it's own line below the 10 segment bar keeping the gray color."
+            out.add(line(new Span(PlayerLevelLines.amount(into) + "/" + PlayerLevelLines.amount(needed), Colour.GRAY, false)));
         }
         // C1 (BEN, 2026-12-12: "When I said coloring I meant the coloring of the score board. not the item tool tip. I want them
         // to match"): the item's Gear Score line's colours (GearLore.scoreLines), label GRAY and number AQUA. They were
         // LIGHT_PURPLE and WHITE until then.
-        out.add(line(new Span("Gear Score: ", Colour.GRAY, false),
-                new Span(String.valueOf(in.gearScore()), Colour.AQUA, false)));
+        // Item 5 (BEN, 2026-12-17): "When a player is max gearscore, the number should be the same gold color." The shown
+        // number is GearScore.averageOf, which clamps every seat to GearScore.HARD_CAP, so HARD_CAP is the top it can
+        // reach (five seats at HARD_CAP). CC'S CALL, OPEN FOR BEN: drops stop at GearScore.SOFT_CAP (400), so no player
+        // reaches HARD_CAP in play today; only /rpg gearscore set (DEV) stamps above 400. The item tooltip stays AQUA.
+        // (Written in full, not imported, so the class javadoc's READ line keeps the line number reads-26.3.md cites.)
+        int score = in.gearScore();
+        out.add(line(new Span("Gear Score: ", Colour.GRAY, false), new Span(String.valueOf(score),
+                score >= io.github.butterflysmp.rpg.core.weapon.GearScore.HARD_CAP ? Colour.GOLD : Colour.AQUA, false)));
         out.add(blankLine());
         out.add(line(new Span("Resources", Colour.WHITE, true)));
         out.add(line(new Span("XP: ", Colour.WHITE, false),
