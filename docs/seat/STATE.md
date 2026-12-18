@@ -1392,3 +1392,29 @@ own javadoc counts rows and columns from 1 ("22 ... Row 3, column 5").
 **It is built beside PR "J" from the same base (`b8dcfd54`), as Ben allowed for the sidebar ("you can run at the
 same time").** They share no source file; both append one line to `docs/PLAYTEST.md`, which the seat resolves when it
 moves "S" onto the top of the blaze's stack (base retargeted BEFORE the rebased head is pushed, the #543 lesson).
+
+### 2026-12-17, night. BEN'S NEXT CHANGE FOR UPDATE 3: NO "WHEN IN MAIN HAND" LINES. PR "T" IS BRIEFED, BESIDE "J" AND "S"
+
+**Ben, word for word (given while PRs "J" and "S" are being built):**
+
+> One small unrelated change. Can we remove the "When in main hand" under pickaxes. I haven't checked where these
+> appear across the game but I don't want any of them
+
+**READ by the seat from origin (`b8dcfd54`):** the line is the game's own attribute block ("When in Main Hand:",
+then attack damage and attack speed). `WeaponItems.mint` and `ArmorItems.mint` already hide it
+(`ItemFlag.HIDE_ATTRIBUTES`; display only, the modifiers stay, and `ArmorItems`' javadoc says why they must).
+`ToolItems` deliberately does NOT ("IT PINS NOTHING AND HIDES NOTHING, and that is the whole design"), following
+`ShieldItems`, which has nothing to hide. `EquipmentMenu` hides it on one label. Nothing else sets the flag. That
+javadoc is the old seat's and Claude Code's reasoning, not a ruling of Ben's; his word above replaces it.
+
+**THE SEAT'S RULINGS (PR "T", branch `u3/hide-attribute-lines` on #577 `b8dcfd54`, LIGHT unless it must touch list 1):**
+- T1. Every item WE mint, and every menu icon we build, hides the game's attribute block: his "I don't want any of
+  them". Tools gain the flag; the builder audits every place an `ItemStack` is made and classifies each.
+- T2. DISPLAY ONLY. Nothing calls `setAttributeModifiers`; a pickaxe mines, hits and wears as before.
+- T3. The flag is written at the mint AND in the door that re-renders an item's lore, so a tool minted before this
+  PR gains it when it is next re-rendered. No migration; the builder reports when that is.
+- T4. NOT OURS, NOT TOUCHED: a vanilla item we do not mint or convert (a trident, a mace, an elytra) keeps the
+  game's lines. The seat tells Ben so.
+
+**Built beside "J" and "S" from the same base**; it shares no source file with either (the builder STOPS if it
+finds it must edit `SettingsMenu*` or a summon file). The seat restacks the three and resolves `docs/PLAYTEST.md`.
