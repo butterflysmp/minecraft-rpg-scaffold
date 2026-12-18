@@ -15,6 +15,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -73,6 +74,8 @@ public final class StoneItems {
             meta.getPersistentDataContainer().set(keys.buildStone, PersistentDataType.BYTE, (byte) 1);
             meta.setMaxStackSize(1);
             meta.lore(lore(equipped, storeUnavailable, abilities, derive));
+            // Vanilla's attribute block, hidden (Ben, 2026-12-17: "I don't want any of them"). Display only; refreshLore too.
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         });
         return item;
     }
@@ -100,6 +103,7 @@ public final class StoneItems {
         item.editMeta(meta -> {
             meta.displayName(name());
             meta.lore(lore(equipped, storeUnavailable, abilities, derive));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);   // as mint writes it (2026-12-17), so an old stone gains it here
         });
     }
 

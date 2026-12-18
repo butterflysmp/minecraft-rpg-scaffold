@@ -12,6 +12,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -35,10 +36,14 @@ import java.util.Optional;
  * directly, and the durability helpers on {@link WeaponDurability} are reused because they ask pure
  * ITEM questions, not weapon questions.
  *
- * <p>What a shield does not have, and what is therefore absent here: no attribute modifiers (a
- * shield pins no attack stats), and so no {@code HIDE_ATTRIBUTES} either -- there is nothing to
- * hide, and adding the flag anyway would suppress the tooltip lines of any vanilla attributes the
- * material carries.
+ * <p>What a shield does not have: no attribute modifiers of its own (a shield pins no attack stats).
+ * <b>It DOES carry {@code HIDE_ATTRIBUTES} since 2026-12-17</b>, written in {@link #applyLore} so the
+ * mint, the re-mint and the in-place refresh all carry it, on Ben's word that day: <i>"Can we remove the
+ * "When in main hand" under pickaxes. I haven't checked where these appear across the game but I don't
+ * want any of them"</i>. Until then this said there was <i>"nothing to hide, and adding the flag anyway
+ * would suppress the tooltip lines of any vanilla attributes the material carries"</i>; suppressing those
+ * lines is now what is wanted, on every item we mint. The flag is DISPLAY ONLY: never strip the modifiers
+ * with {@code setAttributeModifiers} instead ({@code ArmorItems}' javadoc says what that breaks).
  */
 public final class ShieldItems {
 
@@ -112,6 +117,8 @@ public final class ShieldItems {
         // same Bulwark.effectiveDr.
         meta.lore(tooltip(shield, state, adapters.enchants(), GearScoreItems.readMeta(meta, adapters.keys())));
         meta.setEnchantmentGlintOverride(!state.effective().isEmpty());
+        // Vanilla's attribute block, hidden (Ben, 2026-12-17). DISPLAY ONLY; here so an old shield gains it at its next render.
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
     }
 
     /**

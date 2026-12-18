@@ -59,11 +59,12 @@ import java.util.Optional;
  * whole set, the bar would be visibly wrong, the Defense stat would still look right, and nothing
  * anywhere would fail. It is the quietest way to break this slice.
  *
- * <p>The flag is present here and absent from {@link ShieldItems} for the reason
- * {@code WeaponItems.mint} states: the custom lore block IS the stat display, so vanilla's must be
- * hidden or the tooltip carries two sets of numbers saying different things. A shield has nothing to
- * hide; armor has two lines to hide, and the second of them -- Armor Toughness -- advertises a stat
- * this project does not implement at all.
+ * <p>The flag is present here for the reason {@code WeaponItems.mint} states: the custom lore block IS
+ * the stat display, so vanilla's must be hidden or the tooltip carries two sets of numbers saying
+ * different things. Armor has two lines to hide, and the second of them -- Armor Toughness --
+ * advertises a stat this project does not implement at all. (This said the flag was absent from
+ * {@link ShieldItems} until 2026-12-17; since then every item we mint carries it, tools and shields
+ * included, on Ben's word: <i>"I don't want any of them"</i>.)
  *
  * <p><b>Deliberate duplication of {@link ShieldItems} and {@link WeaponItems}.</b> mint / remint /
  * carry-forward repeat their shape. This is the THIRD copy, and the one the project has been waiting

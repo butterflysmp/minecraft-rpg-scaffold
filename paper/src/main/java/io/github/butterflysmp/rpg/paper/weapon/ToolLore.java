@@ -13,8 +13,9 @@ import java.util.List;
  *
  * Every sibling opens with a stat line -- a weapon's damage, a shield's Damage Reduction, a piece of
  * armor's Defense -- rendered from a number its content file authored. A tool authors none. Mining
- * speed, harvest level and durability all belong to vanilla, and {@link ToolItems#mint} pins nothing
- * and hides nothing, so vanilla's own tooltip lines are still there underneath ours.
+ * speed, harvest level and durability all belong to vanilla, and {@link ToolItems#mint} pins nothing.
+ * (Until 2026-12-17 it hid nothing either, and vanilla's "When in Main Hand" block showed underneath
+ * ours; since then it is hidden, on Ben's word: <i>"I don't want any of them"</i>.)
  *
  * <p><b>That absence is the design, not a gap to fill later.</b> A "Mining Speed: 6" line here would
  * be a number this project displays and does not own -- which is exactly the split
