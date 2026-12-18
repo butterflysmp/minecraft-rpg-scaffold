@@ -59,7 +59,7 @@ class MiniGolemSeedsContentTest {
     }
 
     private SummonLoader loader() {
-        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem")::contains);
+        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains);
     }
 
     /** Exactly the numbers the summon file declares, each with whose it is (the file's comments). */
@@ -177,7 +177,7 @@ class MiniGolemSeedsContentTest {
         refuses(with("screen_distance", "9"), "it would never stand there");
         refuses(with("give_up_range", "19"), "could never reach a mob it must attack");
         refuses(with("knock_up", "0"), "knock_up must be more than 0");
-        refuses(with("kind", "turret"), "a summon is a guard, a sentry or a vanguard");
+        refuses(with("kind", "turret"), "a summon is a guard, a sentry, a vanguard or a watcher");   // RESTATED 2026-12-18 (R2): + the watcher
     }
 
     @Test

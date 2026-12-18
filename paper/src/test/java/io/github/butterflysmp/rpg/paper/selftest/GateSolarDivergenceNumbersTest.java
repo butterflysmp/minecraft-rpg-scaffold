@@ -178,16 +178,17 @@ class GateSolarDivergenceNumbersTest {
     /** R0e: the main Loaded line on a dev boot, through LiveLoadedLinesTest's own boot (GateSecondUpdateNumbersTest's walk). */
     // 2026-12-17 (the tool enchants, RESTATED): 46 enchants became 49 (+ silk_touch, + fortune, + efficiency); the gate read 46 on its own head.
     // 2026-12-18 (the Whisper of the Void, R1, RESTATED): 49 enchants became 50 (+ voidpiercer) and 42 weapons 43 (+ whisper_of_the_void); the gate read 49 and 42 on its own head.
-    static final String MAIN_DEV = "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
-            + " 7 aspects, 43 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+    // 2026-12-18 (the Voidren Eye, R2, RESTATED): 67 visuals became 68 (+ voidren_eye_beam) and 43 weapons 44 (+ voidren_eye); the gate read 67 and its own weapons on its own head.
+    static final String MAIN_DEV = "Loaded 35 abilities, 68 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
+            + " 7 aspects, 44 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
 
     @Test
     void r0e_theDevOnMainLoadedLine_35Abilities() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         assertEquals(MAIN_DEV, dev.getLast());
-        assertTrue(dev.getLast().replace("Loaded 35 abilities", "Loaded 34 abilities").startsWith("Loaded 34 abilities, 67 visuals"),
-                "control: only the abilities count moved from GATE-second-update's reading");
+        assertTrue(dev.getLast().replace("Loaded 35 abilities", "Loaded 34 abilities").replace(" 68 visuals, ", " 67 visuals, ").startsWith("Loaded 34 abilities, 67 visuals"),
+                "control: only the abilities count moved from GATE-second-update's reading, and the visuals R2 added (RESTATED 2026-12-18: 68 -> 67 undone here)");
         String loot = dev.stream().filter(l -> l.startsWith("Loaded loot 'cascade'")).findFirst().orElseThrow();
         assertTrue(loot.endsWith(GateSecondUpdateNumbersTest.LOOT_DEV_TAIL), loot);
     }

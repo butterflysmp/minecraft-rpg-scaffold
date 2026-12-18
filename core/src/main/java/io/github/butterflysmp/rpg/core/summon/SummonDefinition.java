@@ -24,15 +24,52 @@ import java.util.OptionalDouble;
  *
  * <p>{@code scale} is optional for any kind (the brief's M2): absent leaves the body's size as vanilla made it.
  *
+ * <p>{@code silent} is optional for any kind (the seat's ruling on R2's STOP, 2026-12-18): true, the body is spawned with
+ * {@code setSilent(true)}, so its ambient, hurt and death sounds never play (READ in {@code SummonService.spawn}'s
+ * javadoc). Absent is false, so the wolf, the blaze and the golem are spawned exactly as before.
+ *
  * <p>(A {@code record} is a small immutable class: Java writes its constructor and getters from the list. The block
  * after the header is the "compact constructor", which runs first and refuses a bad value. A {@code sealed interface}
  * lists every class allowed to implement it, so a {@code switch} over it is known to be complete.)
  */
 public record SummonDefinition(String id, String entity, String name, double health, double damage,
-                               OptionalDouble scale, Kind kind) {
+                               OptionalDouble scale, Kind kind, boolean silent) {
 
-    /** What a summon DOES: the wolf's guard, the Blaze's sentry, or the golem's vanguard. */
-    public sealed interface Kind permits Guard, Sentry, Vanguard {}
+    /**
+     * Every summon before R2 (2026-12-18): not silent. (A record may declare extra constructors; each hands every field to
+     * the main one with {@code this(...)}.)
+     */
+    public SummonDefinition(String id, String entity, String name, double health, double damage, OptionalDouble scale,
+                            Kind kind) {
+        this(id, entity, name, health, damage, scale, kind, false);
+    }
+
+    /** What a summon DOES: the wolf's guard, the Blaze's sentry, the golem's vanguard, or the Voidren Eye's watcher. */
+    public sealed interface Kind permits Guard, Sentry, Vanguard, Watcher {}
+
+    /**
+     * THE WATCHER (the seat's brief R2, 2026-12-18; Ben: "I also want to bring the Voidren Eye set bonus from the Voidren
+     * set into it's own summoner weapon. 1. Not ridable 2. Small about an 8th of a block tall", and asked what it shoots,
+     * "Only mobs attacking me (Recommended)"). It circles its owner and beams, instantly, a mob that is attacking him or his
+     * party ({@link SummonWatcher}). It has no ride, no Mark and no travelling bolt. NAME THE QUANTITY, each (every one a
+     * SEAT PLACEHOLDER 2026-12-18, the old game's value unless said, OPEN FOR BEN):
+     *
+     * @param orbitRadius      BLOCKS, level, from his feet to the orbit's circle (1.5)
+     * @param orbitHeight      BLOCKS above his FEET (2.6)
+     * @param orbitPeriodTicks TICKS for one whole turn (120); the angle is a function of the server tick, never of his look
+     * @param orbitSpeed       BLOCKS PER TICK: the fastest velocity the goal sets toward its orbit point (CC's call)
+     * @param teleportBack     BLOCKS from him beyond which it is put back on its orbit point (8)
+     * @param range            BLOCKS from HIM: the farthest mob it may beam (24)
+     * @param beamEveryTicks   TICKS between beams, counted from the last beam (60)
+     * @param damagedWindowTicks TICKS a mob that damaged him (or a party member) stays a reason to beam it (100, the wolf's)
+     * @param pushHorizontal   BLOCKS PER TICK added to the struck mob's velocity, level, directly away from HIM
+     * @param pushLift         BLOCKS PER TICK added upward
+     * @param beamVisual       a visual id: the dust line drawn from its eye to the target
+     * @param beamSound        a visual id: played at its eye as it fires
+     */
+    public record Watcher(double orbitRadius, double orbitHeight, int orbitPeriodTicks, double orbitSpeed,
+                          double teleportBack, double range, int beamEveryTicks, int damagedWindowTicks,
+                          double pushHorizontal, double pushLift, String beamVisual, String beamSound) implements Kind {}
 
     /**
      * THE GUARD (D4, G1 to G8): the wolf's numbers, as they always were, and its OPTIONAL moves (the seat's brief "THE
@@ -337,7 +374,44 @@ public record SummonDefinition(String id, String entity, String name, double hea
             case Guard g -> checkGuard(id, g);
             case Sentry s -> checkSentry(id, s);
             case Vanguard v -> checkVanguard(id, v);
+            case Watcher w -> checkWatcher(id, w);
         }
+    }
+
+    private static void checkWatcher(String id, Watcher w) {
+        positive(id, "orbit_radius", w.orbitRadius());
+        positive(id, "orbit_period_ticks", w.orbitPeriodTicks());
+        positive(id, "orbit_speed", w.orbitSpeed());
+        positive(id, "teleport_back", w.teleportBack());
+        positive(id, "range", w.range());
+        positive(id, "beam_every_ticks", w.beamEveryTicks());
+        positive(id, "damaged_window_ticks", w.damagedWindowTicks());
+        positive(id, "push_horizontal", w.pushHorizontal());
+        if (!(w.orbitHeight() >= 0 && Double.isFinite(w.orbitHeight()))) {
+            throw new IllegalArgumentException("summon '" + id + "' orbit_height must be 0 or more, was " + w.orbitHeight());
+        }
+        if (!(w.pushLift() >= 0 && Double.isFinite(w.pushLift()))) {
+            throw new IllegalArgumentException("summon '" + id + "' push_lift must be 0 or more, was " + w.pushLift());
+        }
+        // Its orbit point must lie inside the snap-back, or it would teleport at rest.
+        double orbit = Math.hypot(w.orbitRadius(), w.orbitHeight());
+        if (orbit >= w.teleportBack()) {
+            throw new IllegalArgumentException("summon '" + id + "' orbit point " + orbit + " from him is not inside its"
+                    + " teleport_back " + w.teleportBack());
+        }
+        if (w.beamVisual() == null || w.beamVisual().isBlank()) {
+            throw new IllegalArgumentException("summon '" + id + "' names no beam_visual");
+        }
+        if (w.beamSound() == null || w.beamSound().isBlank()) {
+            throw new IllegalArgumentException("summon '" + id + "' names no beam_sound");
+        }
+    }
+
+    /** The watcher's numbers. Another kind has none: asking is a wiring defect, said by name. */
+    public Watcher watcher() {
+        if (kind instanceof Watcher w) return w;
+        throw new IllegalStateException("summon '" + id + "' is a " + kind.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT)
+                + ", not a watcher: it has no watcher numbers");
     }
 
     private static void checkGuard(String id, Guard g) {

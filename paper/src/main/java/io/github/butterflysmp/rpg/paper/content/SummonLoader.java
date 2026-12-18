@@ -120,6 +120,24 @@ public final class SummonLoader {
 
     static final List<String> VANGUARD_VISUALS = List.of("bolt_trail", "shot_visual");
 
+    /**
+     * The numbers a WATCHER file must declare (the seat's brief R2, 2026-12-18: the Voidren Eye), and its two visual ids.
+     * Each is required: no default is invented. {@code teleport_back} is every other kind's key too, {@code range} a
+     * sentry's, {@code damaged_window_ticks} a guard's and a vanguard's. A watcher declares no {@code ride}: a {@code ride:}
+     * block in its file is refused by name ({@link #foreign}), so it can never be mounted.
+     */
+    static final List<String> WATCHER_REQUIRED = List.of("health", "damage", "orbit_radius", "orbit_height",
+            "orbit_period_ticks", "orbit_speed", "teleport_back", "range", "beam_every_ticks", "damaged_window_ticks",
+            "push_horizontal", "push_lift");
+
+    static final List<String> WATCHER_VISUALS = List.of("beam_visual", "beam_sound");
+
+    /**
+     * R2 (the seat's ruling on R2's STOP, 2026-12-18): {@code silent}, optional for EVERY kind, true or false; absent is
+     * false. True, the body is spawned silent ({@code SummonService.spawn}). No kind owns it, so it is never foreign.
+     */
+    static final String SILENT_KEY = "silent";
+
     /** Every key each kind declares (its numbers and its visuals), in the order the kinds are named. */
     private static final java.util.Map<String, java.util.Set<String>> OWN = new java.util.LinkedHashMap<>();
     static {
@@ -133,6 +151,9 @@ public final class SummonLoader {
         java.util.Set<String> vanguard = new java.util.HashSet<>(VANGUARD_REQUIRED);
         vanguard.addAll(VANGUARD_VISUALS);
         OWN.put("vanguard", java.util.Set.copyOf(vanguard));
+        java.util.Set<String> watcher = new java.util.HashSet<>(WATCHER_REQUIRED);
+        watcher.addAll(WATCHER_VISUALS);
+        OWN.put("watcher", java.util.Set.copyOf(watcher));
     }
 
     /**
@@ -181,8 +202,9 @@ public final class SummonLoader {
             case "guard" -> REQUIRED;
             case "sentry" -> SENTRY_REQUIRED;
             case "vanguard" -> VANGUARD_REQUIRED;
+            case "watcher" -> WATCHER_REQUIRED;
             default -> throw new IllegalArgumentException("unknown kind '" + kind
-                    + "'; a summon is a guard, a sentry or a vanguard");
+                    + "'; a summon is a guard, a sentry, a vanguard or a watcher");
         };
         boolean sentry = kind.equals("sentry");
         for (String key : required) {
@@ -214,11 +236,26 @@ public final class SummonLoader {
             }
             scale = OptionalDouble.of(s.getDouble("scale"));
         }
+        if (s.contains(SILENT_KEY) && !s.isBoolean(SILENT_KEY)) {
+            throw new IllegalArgumentException("'" + SILENT_KEY + "' must be true or false, was " + s.get(SILENT_KEY));
+        }
+        boolean silent = s.getBoolean(SILENT_KEY, false);
         if (kind.equals("guard")) {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
-                    s.getInt("damaged_window_ticks"), bite(s), leap(s), ride(s, false)));
+                    s.getInt("damaged_window_ticks"), bite(s), leap(s), ride(s, false)), silent);
+        }
+        if (kind.equals("watcher")) {
+            for (String key : WATCHER_VISUALS) {
+                if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
+            }
+            return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
+                    scale, new SummonDefinition.Watcher(s.getDouble("orbit_radius"), s.getDouble("orbit_height"),
+                    s.getInt("orbit_period_ticks"), s.getDouble("orbit_speed"), s.getDouble("teleport_back"),
+                    s.getDouble("range"), s.getInt("beam_every_ticks"), s.getInt("damaged_window_ticks"),
+                    s.getDouble("push_horizontal"), s.getDouble("push_lift"), s.getString("beam_visual"),
+                    s.getString("beam_sound")), silent);
         }
         for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
             if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
@@ -230,14 +267,14 @@ public final class SummonLoader {
                     s.getDouble("bolt_range"), s.getDouble("bolt_speed"), s.getInt("bolt_every_ticks"),
                     s.getDouble("bolt_fraction"), s.getInt("melee_cadence_ticks"), s.getDouble("give_up_range"),
                     s.getDouble("teleport_back"), s.getInt("damaged_window_ticks"), s.getDouble("knock_up"),
-                    s.getString("bolt_trail"), s.getString("shot_visual")));
+                    s.getString("bolt_trail"), s.getString("shot_visual")), silent);
         }
         return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                 scale, new SummonDefinition.Sentry(s.getInt("burst_shots"), s.getInt("burst_every_ticks"),
                 s.getInt("shot_gap_ticks"), s.getInt("lost_sight_ticks"), s.getDouble("prefer_radius"),
                 s.getDouble("range"), s.getDouble("bolt_speed"), s.getDouble("follow_radius"),
                 s.getDouble("hover_height"), s.getDouble("hover_standoff"), s.getDouble("hover_speed"),
-                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual"), ride(s, true)));
+                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual"), ride(s, true)), silent);
     }
 
     /**

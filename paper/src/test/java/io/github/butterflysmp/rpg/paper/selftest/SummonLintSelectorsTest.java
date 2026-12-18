@@ -23,7 +23,7 @@ class SummonLintSelectorsTest {
         log.setUseParentHandlers(false);
         var shipped = new SummonLoader(log, e -> true)
                 .loadAll(Path.of("src", "main", "resources", "content", "summons").toFile());
-        assertEquals(3, shipped.size(), "CONTROL: ls content/summons/*.yml | wc -l = 3 (2026-12-01: + blaze_lantern_blaze; + mini_golem)");
+        assertEquals(4, shipped.size(), "CONTROL: ls content/summons/*.yml | wc -l = 4 (RESTATED 2026-12-18, R2: + voidren_eye_guardian; 3 before, 2026-12-01: + blaze_lantern_blaze; + mini_golem)");
         Set<String> want = new TreeSet<>();
         for (SummonDefinition d : shipped.all()) want.add("type=minecraft:" + d.entity());
         assertEquals(want, new TreeSet<>(ScenarioLint.SUMMON_SELECTORS));
