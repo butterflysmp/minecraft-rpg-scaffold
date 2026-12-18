@@ -21,7 +21,9 @@
 # quits, and NOT reset by swapping away from the bow (SEAT PLACEHOLDER 2026-12-18). Voidpiercer (enchants/voidpiercer.yml)
 # replaces the reach and the N per level; this file is the "Default" row.
 #
-# NOT CRAFTABLE AND IN NO LOOT POOL: reached by `rpg give` only, until the dragon's reward pool (a later PR).
+# NOT CRAFTABLE, AND IN EXACTLY ONE LOOT POOL, THE DRAGON'S: since 2026-12-18 (F11, u4/g-dragon-reward) the epic pool of
+# cascade.yml's source dragon_fight, the dragon fight's reward, and no other source. Otherwise `rpg give`. (Until then:
+# "IN NO LOOT POOL: reached by `rpg give` only, until the dragon's reward pool (a later PR).")
 
 id: whisper_of_the_void
 display_name: "Whisper of the Void"   # SEAT PLACEHOLDER 2026-12-18: the old item's name, Ben's "Wisper" corrected to the old game's spelling. OPEN FOR BEN

@@ -125,7 +125,9 @@ class FightWavesSeamRuleTest {
     void thePluginGivesTheLoaderTheMobFiles() throws IOException {
         String plugin = Files.readString(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper",
                 "RpgPlugin.java"));
-        assertTrue(plugin.contains("id -> mobs.find(id).isPresent(), RpgPlugin::soundKnown, mobs::find)"),
+        // RESTATED 2026-12-18 (F11, the reward): the call gained a fifth argument, the cascade's sources, after mobs::find.
+        // Was "... RpgPlugin::soundKnown, mobs::find)".
+        assertTrue(plugin.contains("id -> mobs.find(id).isPresent(), RpgPlugin::soundKnown, mobs::find, this::lootSource)"),
                 "RpgPlugin builds FightLoader with mobs::find");
     }
 

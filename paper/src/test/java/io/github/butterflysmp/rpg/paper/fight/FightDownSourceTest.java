@@ -115,7 +115,9 @@ class FightDownSourceTest {
         assertTrue(fx.contains("from.getYaw(), from.getPitch(), p.getGameMode().name());"), "saved on entry");
         String ret = body(fx, "private void returnPlayer(Player p, String why)");
         int restore = ret.indexOf("restoreMode(p, back, why);");
-        int tp = ret.indexOf("p.teleportAsync(to);");
+        // RESTATED 2026-12-18 (F11, the reward): the teleport now hands a held reward over once it completes. Was
+        // "p.teleportAsync(to);".
+        int tp = ret.indexOf("p.teleportAsync(to).whenComplete(");
         assertTrue(restore > 0 && tp > restore, "the leave, the end, the stale login and a spectator leaving: " + ret);
         String end = body(fx, "private void endArena(ArenaFight a, boolean now)");
         assertTrue(end.contains("restoreMode(p, back, \"end-disable\");"), "a server stop");

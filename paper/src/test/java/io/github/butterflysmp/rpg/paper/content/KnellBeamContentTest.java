@@ -121,7 +121,11 @@ class KnellBeamContentTest {
         }
     }
 
-    /** No recipe mints it, and no loot pool names it (Ben: "It will be a dragon drop later"). */
+    /**
+     * No recipe mints it, and it joins EXACTLY the dragon's source and no other (Ben: "It will be a dragon drop later").
+     * RESTATED 2026-12-18 (F11, the reward): was "no loot pool names it" (assertFalse over cascade.yml's non-comment
+     * lines); the dragon fight's reward is the drop Ben named, so it now joins that one pool, exact to exact.
+     */
     @Test
     void itHasNoRecipeAndJoinsNoLootPool() throws IOException {
         var recipes = new RecipeLoader(collecting(new ArrayList<>())).loadAll(dir("recipes"));
@@ -129,8 +133,11 @@ class KnellBeamContentTest {
         assertTrue(recipes.all().stream().noneMatch(r -> r.mints().equals("knell_beam")), "no recipe mints it");
         String loot = Files.readString(dir("loot").toPath().resolve("cascade.yml"), StandardCharsets.UTF_8);
         assertTrue(loot.contains("flint_staff"), "CONTROL: the loot scan sees a pooled id");
-        assertFalse(loot.lines().filter(l -> !l.trim().startsWith("#")).anyMatch(l -> l.contains("knell_beam")),
-                "no pool names it");
+        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void]"),
+                ShippedLootPools.nonCommentLinesNaming("loot", "knell_beam"), "one loot line names it: the dragon's epic pool");
+        assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming("knell_beam"),
+                "it joins exactly the dragon's source and no other, dev sources counted");
+        assertFalse(ShippedLootPools.sourcesNaming("flint_staff").isEmpty(), "CONTROL: the source walk sees a pooled id");
     }
 
     /**

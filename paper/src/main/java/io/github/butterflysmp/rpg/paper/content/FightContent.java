@@ -23,11 +23,25 @@ import io.github.butterflysmp.rpg.core.fight.RingLook;
  * @param mageLandingLightning     a lightning EFFECT at the Mage's landing spot on the landing tick (F9b, section 6;
  *                                 Ben: "Add a lightning strike to the mage landing"), both sites
  * @param waves                    the waves and the fodder (F10 part 2); nothing reads it yet but tests
+ * @param reward                   F11 (2026-12-18): the win's reward, or empty when the file has no {@code reward:} key
+ *                                 (a win then gives nothing, as before F11)
  */
 public record FightContent(String id, FightSettings settings, RingLook look, String mageMob, Cue refusedCue,
                            double crystalRingRadiusBlocks, double crystalHeightBlocks, Cue litCue,
                            double participantRadiusBlocks, Arena arena, Dragon dragon, boolean mageLandingLightning,
-                           Revive revive, Waves waves) {
+                           Revive revive, Waves waves, java.util.Optional<Reward> reward) {
+
+    /**
+     * THE WIN'S REWARD (step F11, the seat's brief, 2026-12-18): one item per entrant, each his own roll of a cascade
+     * source.
+     *
+     * @param sourceId the cascade source's id ({@code reward.source}; shipped {@code dragon_fight})
+     * @param source   that source as LOADED, checked by {@code FightLoader} to always give an item; {@code null} ONLY
+     *                 under a loader built without the cascade (the tests that predate F11), where it is unchecked. The
+     *                 plugin always passes the cascade ({@code FightRewardWiringSourceTest} pins it), and a fight whose
+     *                 reward is unresolved pays nothing and says so at the win.
+     */
+    public record Reward(String sourceId, LootContent.Source source) {}
 
     /**
      * THE WAVES AND THE FODDER (step F10 part 2, the seat's brief W2, 2026-12-18): core's two records, and the two values

@@ -153,11 +153,19 @@ class VoidrenEyeContentTest {
         assertTrue(whistle.contains("soul_bond"), "CONTROL: the same walk offers Soul Bond on the whistle: " + whistle);
     }
 
-    /** Obtainable by `/rpg give` only: no loot file, and no recipe, names it. */
+    /**
+     * No recipe names it, and it joins EXACTLY the dragon's source and no other. RESTATED 2026-12-18 (F11, the reward):
+     * was "no loot file, and no recipe, names it" (assertFalse over every loot and recipe file's whole text); Ben gave it
+     * as a reward item in his own words, so it now joins the dragon_fight source's rare pool, exact to exact.
+     */
     @Test
     void itIsInNoLootPoolAndNoRecipe() throws IOException {
+        assertEquals(List.of("rare: [voidren_eye]"), ShippedLootPools.nonCommentLinesNaming("loot", EYE),
+                "one loot line names it: the dragon's rare pool");
+        assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming(EYE),
+                "it joins exactly the dragon's source and no other, dev sources counted");
         int read = 0;
-        for (String dir : List.of("loot", "recipes")) {
+        for (String dir : List.of("recipes")) {
             Path root = CONTENT.resolve(dir);
             if (!Files.isDirectory(root)) continue;
             try (Stream<Path> files = Files.walk(root)) {

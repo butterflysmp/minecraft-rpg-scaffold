@@ -1,0 +1,217 @@
+package io.github.butterflysmp.rpg.core.fight;
+
+import io.github.butterflysmp.rpg.core.loot.CascadeLoot;
+import io.github.butterflysmp.rpg.core.loot.CascadeTable;
+import io.github.butterflysmp.rpg.core.loot.PoolPick;
+import io.github.butterflysmp.rpg.core.weapon.Rarity;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.DoubleSupplier;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * F11 (the seat's brief, 2026-12-18): THE DRAGON FIGHT'S REWARD, the pure half. Who is paid, one roll each by an injected
+ * random, and the log lines whole. The table and pools here are the SHIPPED {@code dragon_fight} source's, written out
+ * (the paper side's {@code FightRewardContentTest} loads the real file and checks it equals these).
+ */
+class FightRewardsTest {
+
+    /** The shipped dragon_fight tiers: legendary 0.02, epic 0.13, rare 1.0 (SEAT PLACEHOLDERS 2026-12-18). */
+    static final CascadeTable SHIPPED = new CascadeTable(List.of(
+            new CascadeTable.Tier(Rarity.LEGENDARY, 0.02),
+            new CascadeTable.Tier(Rarity.EPIC, 0.13),
+            new CascadeTable.Tier(Rarity.RARE, 1.0)));
+
+    /** The shipped pools: no legendary pool; epic knell_beam and whisper_of_the_void; rare voidren_eye. */
+    static Map<Rarity, List<String>> shippedPools() {
+        Map<Rarity, List<String>> p = new EnumMap<>(Rarity.class);
+        p.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void"));
+        p.put(Rarity.RARE, List.of("voidren_eye"));
+        return p;
+    }
+
+    private static final UUID A = new UUID(0, 1);
+    private static final UUID B = new UUID(0, 2);
+    private static final UUID C = new UUID(0, 3);
+    private static final UUID D = new UUID(0, 4);
+
+    /** A scripted random: each draw in order, and a count of how many were taken. */
+    private static final class Script implements DoubleSupplier {
+        final Deque<Double> q = new ArrayDeque<>();
+        int taken;
+
+        Script(double... d) {
+            for (double x : d) q.add(x);
+        }
+
+        @Override public double getAsDouble() {
+            taken++;
+            return q.removeFirst();
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ who is paid
+
+    /**
+     * RULE 3: every ENTRANT still in the fight (online) at the dragon's death, DOWNED INCLUDED; never someone who is not
+     * an entrant (a player who left or quit is no longer one; an onlooker never was), never an entrant who is offline.
+     */
+    @Test
+    void everyOnlineEntrantIsPaid_downedIncluded_andNobodyElse() {
+        List<FightRewards.Payee> paid = FightRewards.payees(List.of(
+                new FightRewards.Candidate(A, "Ann", true, false, true),    // fighting
+                new FightRewards.Candidate(B, "Bob", true, true, true),     // DOWN, a spectator, still an entrant
+                new FightRewards.Candidate(C, "Cid", false, false, true),   // in the world, not an entrant (left, or a creative onlooker)
+                new FightRewards.Candidate(D, "Dee", true, false, false))); // an entrant gone offline
+        assertEquals(List.of(new FightRewards.Payee(A, "Ann", false), new FightRewards.Payee(B, "Bob", true)), paid);
+    }
+
+    /** A downed entrant is paid: the mutation "a downed entrant not paid" turns this red. */
+    @Test
+    void aDownedEntrantAloneIsPaid() {
+        List<FightRewards.Payee> paid = FightRewards.payees(List.of(new FightRewards.Candidate(B, "Bob", true, true, true)));
+        assertEquals(List.of(new FightRewards.Payee(B, "Bob", true)), paid);
+    }
+
+    /** A player who left is no longer an entrant, and is not paid however present he is: the "left paid" mutation. */
+    @Test
+    void aPlayerWhoLeftIsNotPaid() {
+        assertEquals(List.of(), FightRewards.payees(List.of(new FightRewards.Candidate(C, "Cid", false, false, true))));
+        assertEquals(List.of(), FightRewards.payees(List.of(new FightRewards.Candidate(C, "Cid", false, true, true))),
+                "nor one marked down who is not an entrant");
+    }
+
+    /** Each player at most once, whatever the gathering hands in twice (an entrant who is also in the world's list). */
+    @Test
+    void eachPlayerIsAPayeeAtMostOnce() {
+        List<FightRewards.Payee> paid = FightRewards.payees(List.of(
+                new FightRewards.Candidate(A, "Ann", true, false, true),
+                new FightRewards.Candidate(A, "Ann", true, false, true),
+                new FightRewards.Candidate(B, "Bob", true, false, true)));
+        assertEquals(List.of(new FightRewards.Payee(A, "Ann", false), new FightRewards.Payee(B, "Bob", false)), paid);
+    }
+
+    // ------------------------------------------------------------------------------------------------ one roll each
+
+    /** One roll per payee, his own, in order: three draws each here (legendary, epic, rare), and one more for the pick. */
+    @Test
+    void oneRollEach_byTheInjectedRandom_eachRarityReached() {
+        List<FightRewards.Payee> payees = List.of(new FightRewards.Payee(A, "Ann", false),
+                new FightRewards.Payee(B, "Bob", true), new FightRewards.Payee(C, "Cid", false));
+        // Ann: legendary misses (0.5), epic LANDS (0.10 < 0.13), pick 0.75 of two -> whisper_of_the_void.
+        // Bob: legendary misses, epic misses (0.5), rare lands (0.99 < 1.0), pick 0.0 of one -> voidren_eye.
+        // Cid: legendary misses, epic lands, pick 0.25 -> knell_beam.
+        Script s = new Script(0.5, 0.10, 0.75, 0.5, 0.5, 0.99, 0.0, 0.5, 0.0, 0.25);
+        List<FightRewards.Paid> rolls = FightRewards.roll(payees, SHIPPED, shippedPools(), s, PoolPick.UNIFORM);
+        assertEquals(3, rolls.size(), "exactly one roll per payee");
+        assertEquals(10, s.taken, "every draw taken, none twice: 3 + 4 + 3");
+        assertEquals(new FightRewards.Paid(payees.get(0), new CascadeLoot.Result(Rarity.EPIC, "whisper_of_the_void", List.of())),
+                rolls.get(0));
+        assertEquals(new FightRewards.Paid(payees.get(1), new CascadeLoot.Result(Rarity.RARE, "voidren_eye", List.of())),
+                rolls.get(1));
+        assertEquals(new FightRewards.Paid(payees.get(2), new CascadeLoot.Result(Rarity.EPIC, "knell_beam", List.of())),
+                rolls.get(2));
+    }
+
+    /**
+     * A LEGENDARY THAT LANDS FALLS THROUGH: the shipped source has no legendary pool (Dragon's Plume is not the dragon's
+     * until Ben says so), so the next tier is rolled as usual (Ben, 2026-11-19: "general skip that rarity").
+     */
+    @Test
+    void aLandedLegendaryFallsThroughToTheEpicRoll() {
+        List<FightRewards.Payee> one = List.of(new FightRewards.Payee(A, "Ann", false));
+        Script s = new Script(0.01, 0.12, 0.0);
+        FightRewards.Paid r = FightRewards.roll(one, SHIPPED, shippedPools(), s, PoolPick.UNIFORM).getFirst();
+        assertEquals(new CascadeLoot.Result(Rarity.EPIC, "knell_beam", List.of(Rarity.LEGENDARY)), r.result());
+        Script s2 = new Script(0.01, 0.5, 0.99, 0.0);
+        FightRewards.Paid r2 = FightRewards.roll(one, SHIPPED, shippedPools(), s2, PoolPick.UNIFORM).getFirst();
+        assertEquals(new CascadeLoot.Result(Rarity.RARE, "voidren_eye", List.of(Rarity.LEGENDARY)), r2.result(),
+                "and on an epic miss, the guaranteed rare");
+    }
+
+    /** Nobody to pay: no roll and no draw. */
+    @Test
+    void nobodyToPayDrawsNothing() {
+        Script s = new Script();
+        assertEquals(List.of(), FightRewards.roll(List.of(), SHIPPED, shippedPools(), s, PoolPick.UNIFORM));
+        assertEquals(0, s.taken);
+    }
+
+    // ------------------------------------------------------------------------------------------------ always gives
+
+    /** A reward source must always give an item: its last tier guaranteed, and that tier's pool not empty. */
+    @Test
+    void theShippedSourceAlwaysGives_andTwoWaysItWouldNot() {
+        assertTrue(FightRewards.alwaysGives(SHIPPED, shippedPools()));
+        CascadeTable notGuaranteed = new CascadeTable(List.of(new CascadeTable.Tier(Rarity.EPIC, 0.13),
+                new CascadeTable.Tier(Rarity.RARE, 0.99)));
+        assertFalse(FightRewards.alwaysGives(notGuaranteed, shippedPools()), "the last tier may miss");
+        Map<Rarity, List<String>> noRare = new EnumMap<>(Rarity.class);
+        noRare.put(Rarity.EPIC, List.of("knell_beam"));
+        assertFalse(FightRewards.alwaysGives(SHIPPED, noRare), "the guaranteed tier has no pool, so it falls through to nothing");
+        noRare.put(Rarity.RARE, List.of());
+        assertFalse(FightRewards.alwaysGives(SHIPPED, noRare), "an empty pool is no pool");
+    }
+
+    /** The true odds of the shipped table, EXECUTED: what the Loaded line's arithmetic would print for this source. */
+    @Test
+    void theShippedTablesTrueOdds() {
+        CascadeTable.Odds o = SHIPPED.trueOdds();
+        assertEquals("2.000 12.740 85.260 0.000", String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f %.3f",
+                100 * o.of(Rarity.LEGENDARY), 100 * o.of(Rarity.EPIC), 100 * o.of(Rarity.RARE), 100 * o.nothing()));
+        // With NO legendary pool the 2% that lands legendary goes on to roll epic at 13%, so what is GIVEN is epic 13% and
+        // rare 87%, exactly: P(epic) = 0.13 whatever the legendary draw did.
+        double epicGiven = 0.02 * 0.13 + 0.98 * 0.13;
+        assertEquals("13.000 87.000", String.format(java.util.Locale.ROOT, "%.3f %.3f", 100 * epicGiven,
+                100 * (1 - epicGiven)));
+        assertEquals("13.000", String.format(java.util.Locale.ROOT, "%.3f", 100 * FightRewards.givenOdds(SHIPPED,
+                shippedPools()).getOrDefault(Rarity.EPIC, 0.0)));
+        assertEquals("87.000", String.format(java.util.Locale.ROOT, "%.3f", 100 * FightRewards.givenOdds(SHIPPED,
+                shippedPools()).getOrDefault(Rarity.RARE, 0.0)));
+        assertEquals(0.0, FightRewards.givenOdds(SHIPPED, shippedPools()).getOrDefault(Rarity.LEGENDARY, 0.0));
+    }
+
+    // ------------------------------------------------------------------------------------------------ the lines
+
+    @Test
+    void theRewardLine_whole() {
+        assertEquals("FIGHT reward player=Ann source=dragon_fight rarity=epic item=knell_beam fell_through=[legendary]"
+                        + " delivered=inventory t=1234",
+                FightRewards.rewardLine("Ann", "dragon_fight", new CascadeLoot.Result(Rarity.EPIC, "knell_beam",
+                        List.of(Rarity.LEGENDARY)), FightRewards.Delivery.INVENTORY, 1234));
+        assertEquals("FIGHT reward player=Bob source=dragon_fight rarity=rare item=voidren_eye fell_through=[]"
+                        + " delivered=held t=7",
+                FightRewards.rewardLine("Bob", "dragon_fight", new CascadeLoot.Result(Rarity.RARE, "voidren_eye",
+                        List.of()), FightRewards.Delivery.HELD, 7));
+        assertEquals("FIGHT reward player=Cid source=dragon_fight rarity=none item=none fell_through=[epic, rare]"
+                        + " delivered=none t=7",
+                FightRewards.rewardLine("Cid", "dragon_fight", new CascadeLoot.Result(null, null,
+                        List.of(Rarity.EPIC, Rarity.RARE)), FightRewards.Delivery.NONE, 7));
+        assertEquals("FIGHT reward player=Dee source=dragon_fight rarity=rare item=voidren_eye fell_through=[]"
+                        + " delivered=feet t=9",
+                FightRewards.rewardLine("Dee", "dragon_fight", new CascadeLoot.Result(Rarity.RARE, "voidren_eye",
+                        List.of()), FightRewards.Delivery.FEET, 9));
+    }
+
+    @Test
+    void theHandedAndSummaryLines_whole() {
+        assertEquals("FIGHT reward-handed player=Bob item=voidren_eye why=end world=world delivered=inventory",
+                FightRewards.handedLine("Bob", "voidren_eye", "end", "world", FightRewards.Delivery.INVENTORY));
+        assertEquals("FIGHT reward-handed player=Bob item=knell_beam why=login world=world_nether delivered=feet",
+                FightRewards.handedLine("Bob", "knell_beam", "login", "world_nether", FightRewards.Delivery.FEET));
+        assertEquals("FIGHT reward-kept player=Bob item=voidren_eye why=end world=rpgfight_x reason=still-in-fight-world",
+                FightRewards.keptLine("Bob", "voidren_eye", "end", "rpgfight_x", "still-in-fight-world"));
+        assertEquals("FIGHT rewards t=1234 entrants=3 paid=2 held=1", FightRewards.summaryLine(1234, 3, 2, 1));
+        assertNotEquals(FightRewards.summaryLine(1, 3, 2, 1), FightRewards.summaryLine(1, 3, 1, 2), "CONTROL: paid and held are two fields");
+    }
+}

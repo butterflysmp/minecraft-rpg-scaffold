@@ -238,7 +238,7 @@ public final class RpgPlugin extends JavaPlugin {
     private io.github.butterflysmp.rpg.paper.fight.FightFixtures fightFixtures;
     private VeinSizeRegistry veinSizes;
     private AccessoryRegistry accessoryRegistry;
-    /** The cascading loot tables, content/loot/ (PLAN-loot.md). Loaded and logged; nothing rolls them yet. */
+    /** The cascading loot tables, content/loot/ (PLAN-loot.md). Loaded and logged; since F11 (2026-12-18) the dragon fight's reward rolls its source (lootSource). */
     private java.util.Map<String, io.github.butterflysmp.rpg.paper.content.LootContent> loot;
     /** THE WORLD DROPS' RULES (the seat's loot brief, 2026-12-15), content/loot/world/; published to the service. */
     private java.util.List<io.github.butterflysmp.rpg.core.loot.WorldDropRule> worldDropRules = java.util.List.of();
@@ -422,7 +422,8 @@ public final class RpgPlugin extends JavaPlugin {
                 id -> weapons.find(id).isPresent() || shields.find(id).isPresent()
                         || armor.find(id).isPresent() || tools.find(id).isPresent());
         // The cascading loot tables (PLAN-loot.md): AFTER every gear kind, because a pool's item id must name one. Loaded
-        // and logged only; NOTHING in the game rolls them yet.
+        // and logged; the one thing in the game that rolls them is the dragon fight's reward (F11, 2026-12-18; until then
+        // this said "NOTHING in the game rolls them yet").
         // A pool holds only items of its own rarity (the seat's ruling, 2026-11-19), so the loader asks each item's.
         this.loot = new io.github.butterflysmp.rpg.paper.content.LootLoader(getLogger(), id -> {
             java.util.Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition> g = weapons.find(id);
@@ -456,8 +457,10 @@ public final class RpgPlugin extends JavaPlugin {
         this.veinSizes = miningLoader.loadVeinSizes(new File(contentDir, "vein_sizes"));
         this.ores = miningLoader.loadOres(new File(contentDir, "ores"));
         // The dragon fight (PLAN-dragon-fight.md step F4): one Loaded line per fight file, or a Refusing line naming why.
+        // F11 (2026-12-18): a fight's reward: names a cascade source, asked of THIS.loot, loaded above (after every gear
+        // kind), so the reward is checked against the one loot registry there is.
         this.fights = new io.github.butterflysmp.rpg.paper.content.FightLoader(getLogger(),
-                id -> mobs.find(id).isPresent(), RpgPlugin::soundKnown, mobs::find)
+                id -> mobs.find(id).isPresent(), RpgPlugin::soundKnown, mobs::find, this::lootSource)
                 .loadAll(new File(contentDir, "fights"));
         if (fights.isEmpty()) {
             getLogger().warning("No fights loaded from content/fights -- /rpg fight has nothing to run. "
@@ -1061,6 +1064,7 @@ public final class RpgPlugin extends JavaPlugin {
                 () -> this.mobs, profiles,
                 new io.github.butterflysmp.rpg.paper.fight.FightWorlds(adapters.scheduler(), getLogger()),
                 new File(getDataFolder(), "arenas").toPath());   // its revive line holds through adapters.notices()
+        fightFixtures.bindRewardGear(this::gearDefinition);   // F11: the reward's rolled id, minted as /rpg give mints it
         // PYLONS AND THE RIFT (the seat's brief of 2026-12-03): the one book and the one channel, in memory. The store's ear
         // feeds the fight AND the channel (W3: any damage taken ends his channel, whatever dealt it).
         this.waypoints = new io.github.butterflysmp.rpg.paper.waypoint.WaypointService(adapters, resources,
@@ -1360,6 +1364,16 @@ public final class RpgPlugin extends JavaPlugin {
         } catch (Exception e) {
             return "unknown";
         }
+    }
+
+    /** F11: a cascade source by id, from the loaded loot tables in file order (the first file that has it). */
+    private java.util.Optional<io.github.butterflysmp.rpg.paper.content.LootContent.Source> lootSource(String id) {
+        if (loot == null) return java.util.Optional.empty();
+        for (io.github.butterflysmp.rpg.paper.content.LootContent c : loot.values()) {
+            io.github.butterflysmp.rpg.paper.content.LootContent.Source s = c.sources().get(id);
+            if (s != null) return java.util.Optional.of(s);
+        }
+        return java.util.Optional.empty();
     }
 
     /** An item id's gear definition, in /rpg give's order: weapons, shields, armour, tools, accessories. */

@@ -17,7 +17,9 @@
 #   cost 60 mana          the Blaze Lantern's (SEAT PLACEHOLDER 2026-12-18).
 #   NO left_click         it has no Mark: nothing directs it (Ben: "Only mobs attacking me").
 #   NO flavor             a flair line is Ben's alone, and he gave none.
-#   NO recipe, NO loot    obtained ONLY by /rpg give; the dragon's reward pool is a later PR.
+#   NO recipe, ONE pool   the rare pool of cascade.yml's source dragon_fight, the dragon fight's reward, and no other
+#                         source (F11, 2026-12-18); otherwise /rpg give. (Until then: "NO loot, obtained ONLY by /rpg give;
+#                         the dragon's reward pool is a later PR.")
 #
 # THE CAP (Ben's D6, standing): with another summon weapon's summon alive at max_summons 1 the cast is REFUSED, as the
 # whistle's and the lantern's are. A recast of THIS weapon replaces its own Eye at full cost.

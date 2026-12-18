@@ -185,3 +185,26 @@ rare and below.
 
 **Not merging yet** (the seat, 2026-11-19): #219 waits until the fight stack (#216, #217, #218) is merged. Then it is
 rebased onto master, and the next gate's R0c predicts its Loaded line.
+
+## 6. THE FIRST WIRED SOURCE: THE DRAGON FIGHT'S REWARD (F11, `u4/g-dragon-reward`, 2026-12-18)
+
+*An addition; nothing above is rewritten. The fight side is `PLAN-dragon-fight.md` section 6.15.*
+
+Section 4's step 3, wired (Ben, 2026-11-18: "we will keep one guaranteed item per player but I want to build a
+cascading loot table system for all drops, not just this fight"). The "Status" line and sections 1.b, 3 and 4 above
+("Nothing in the game uses it", "No source", "No item is given") were true at `868df417` and are not true from this PR.
+
+- **`cascade.yml` gains ONE real source, `dragon_fight`:** its own tiers, legendary 0.02, epic 0.13, rare **1.0**
+  (SEAT PLACEHOLDERS 2026-12-18, the old game's odds); pools epic `[knell_beam, whisper_of_the_void]`, rare
+  `[voidren_eye]`, no legendary pool. It is the first source with a GUARANTEED last tier, the case `CascadeTable`'s
+  "only the last tier may be guaranteed" reading was written for.
+- **The empty legendary pool falls through** (Ben's "general skip that rarity"): the table's true odds are 2.000 /
+  12.740 / 85.260%, and what is GIVEN is epic 13.000% and rare 87.000% (EXECUTED, `FightRewardContentTest`).
+- **Its first epic pool.** Section 4's "an epic that lands falls through at EVERY source" no longer holds at this source.
+  The dev example still has no epic pool.
+- **The Loaded line** now ends `; 1 sources [dragon_fight]` (live) and `; 2 sources [dragon_fight,
+  dev_example_not_a_drop]` (dev). It still prints only the default's tiers.
+- **A source is now READ by content outside this folder:** `content/fights/dragon.yml`'s `reward.source`, checked by
+  `FightLoader` against the loaded tables (not loaded, a dev source, or able to give nothing are refused by name; core's
+  `FightRewards.alwaysGives`).
+- **Still open:** the content layout (section 5). The guaranteed-last-tier reading is now relied on by a shipped source.
