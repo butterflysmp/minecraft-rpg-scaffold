@@ -2421,3 +2421,42 @@ after the win).
   over where he is returned**; no saved player data; no broadcast; one line to the receiver.
 - The live loot Loaded line moves (`0 sources []` to one), so three gate-numbers tests are split by the frozen-gate
   pattern; no frozen file is edited.
+
+### 2026-12-18. #590 `92b85b61` GREEN; #591 (F11, the dragon's reward) BUILT AND REVIEWED; F11 AMENDMENT 1 OUT
+
+**#590 `92b85b61`: CI green x2 (the seat's read).** All six built pieces of update 4 are then reviewed and green.
+
+**#591 `u4/g-dragon-reward`: `775e258e` (tree `5ac737ea`), one commit on `92b85b61`. FULL. 32 files. CI green x2 (the
+reviewer's `gh pr checks`; the seat's own read showed it in progress).** The builder's word: core 3762, storage 138,
+paper 4095; seven mutations red; check-crlf CLEAN (control PASS). The seat's own greps: 0 frozen files, 0 `flavor`
+added, 0 files under `storage/`.
+- **READ BY THE SEAT from origin:** the whole `paper/**/fight` diff (`payRewards`, `deliverReward`, `handOverHeld`,
+  the hook, `ArenaSite.entrants`, `FightSite`), `cascade.yml`'s and `dragon.yml`'s diffs. No defect in the roll, the
+  payee rule or the content.
+- As ruled: source `dragon_fight` (legendary 0.02 with no pool, epic 0.13, rare 1.0); pools epic `knell_beam`,
+  `whisper_of_the_void`, rare `voidren_eye`; `dragon.yml` `reward: {source: dragon_fight}`; the loader refuses an
+  unknown or non-guaranteed source; paid in `onDragonDeath` before the return is scheduled, inside a `try`; minted by
+  `WorldDropMint.mintFor`; overflow held in `FightFixtures.heldRewards` (memory) and handed over on return.
+- **TRUE ODDS, EXECUTED by the builder: given, epic 13.000%, rare 87.000%** (the empty legendary tier falls through
+  into the epic roll); per item `knell_beam` 6.5%, `whisper_of_the_void` 6.5%, `voidren_eye` 87%.
+- The live loot line now ends `; 1 sources [dragon_fight]`; three frozen gates' own tails split into
+  `GATE_LOOT_ROLL_OWN_HEAD_LOOT_DEV`, `GATE_SECOND_UPDATE_OWN_HEAD_LOOT_DEV_TAIL`,
+  `GATE_SOLAR_DIVERGENCE_OWN_HEAD_LOOT_DEV_TAIL`, each asserted against its own document. The seat's brief predicted
+  `GateThirdUpdateNumbersTest` would go red; it did not (it asserts the main line, not the loot line).
+- **THE BUILDER'S STOP, FOR BEN (stop 7, saved player data): a held reward lives only in memory. Inventory full at the
+  win + logged out before the return + the server restarts before his next login = that item is lost.** Closing it
+  means saving the held item in his player file. Told to Ben with the seat's recommendation (leave it); no answer yet;
+  NOTHING is built for it.
+- **First-pass review, two real gaps the builder's report did not list, sent as F11 AMENDMENT 1:**
+  D1 a held reward is STRANDED when the return's teleport fails or he quits before its callback (the fight return is
+  already cleared, so no later trigger exists): ruled, a held reward is handed over at the first moment its owner is
+  online and not in a fight world (join settled ALWAYS, world change, respawn, the return), by a pure hand/keep
+  function; D2 an entrant standing in ANOTHER fight's arena was paid by `MenuSafety.give`, whose overflow drops on a
+  floor that is deleted: any fight world now holds; D3 the held list is removed before the give loop (a throw loses
+  the rest): item by item; D4 a configured reward with no arena returned silently: one line; D5 the body.
+- Noted, not amended: a refused `cascade.yml` now refuses `dragon.yml` whole at boot (loud); the wiring tests pin
+  source text and execute no teleport; a spectator's inventory taking an item is READ by javap, unseen until a boot.
+
+**IN FLIGHT:** F11 amendment 1. **STILL TO DO FOR UPDATE 4:** Ben's further reward items if any; the gate (a live wave
+fight cannot put Ben among twelve 35-a-hit Endermen in survival under section 5); the small items for the gate's PR
+(#589's same-world check, the missing `TargetSeamTest`).
