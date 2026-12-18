@@ -1300,3 +1300,57 @@ SEAT PLACEHOLDER 2026-12-17 unless it is Ben's word above:**
 - the ridden burst: 3 bolts, 4 ticks apart, each along his look at its own tick, at most one burst every 50
   ticks on a ride clock in the store; no mana; the click is the burst and not the Mark, as the wolf's bite is.
 - getting off in the air, or the blaze ending under him, is an ordinary fall (Ben: "Normal fall damage").
+
+### 2026-12-17, night. #577 (THE BONE WHISTLE: NO JUMP COOLDOWN, 10 BLOCKS, THE SOUNDS) IS BUILT; PR "J" IS WITH THE BUILDER
+
+**Read from `git ls-remote`; origin has 20 heads; nothing else moved:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #577 | `u3/i-bone-whistle-jump-and-sounds` | `b8dcfd54` (one commit) | `6380312e` | FULL | `u3/h-catalogue-prediscovered` `c39617ca` |
+
+**What it is (READ by the seat from origin: every line of the main-source and content change, five files).**
+- W1: `SummonLeap.mayLaunch` gains a four-argument form with `saddle`; the clock refuses only `!saddle`. The
+  three-argument form is the wolf's own and delegates with false; `SummonGoal` still calls it. `SummonRides.jump`
+  passes true and still reads the clock, for the refusal line's `remaining=` only.
+- W2: `distance: 10.0`, Ben's. W3: the leap's visual gains `entity.wolf.growl`, 1.0, 1.0. W4: the bite's key is
+  `entity.evoker_fangs.attack`, SEAT PLACEHOLDER 2026-12-17. No brief error: the builder hit no stop.
+
+**The builder's EXECUTED figures on the shipped content:** the ridden flight is 14 ticks at 0.7142857 blocks a tick
+(the line prints `travel=10.000 ticks=14 speed=0.7143`); the leap-end band 9.286 to 10.714; the apex 1.7088,
+unchanged, so 0 fall damage on the level; the wolf's own leap travels the same at 10.0 as at 7.0 on a 1210-point
+grid (93 of them leap). `entity.evoker_fangs.attack` is a literal key in the 26.3 `SoundEvents` (javap) and in the
+pinned api's `Sound`. `ContentValidator` only warns, it never stops the plugin (its READ).
+
+**Tests, the builder's word:** core 3582, storage 138, paper 3890, none failing. Mutations red and restored: the
+paper call passing false; the core `!saddle` removed; `distance` back to 7.0 (7 failures). `check-crlf.sh`: control
+PASS, 2758 files, 0 MIXED, CLEAN. Eight tests restated, none deleted; the three `Gate*NumbersTest` classes keep the
+frozen `7.000 0.5000` and `6.500 7.500` as dated comments. One test renamed (`..._aDustPuffThenTheBitesOldGrowl`).
+
+**First-pass review (Sonnet, from origin, no Maven): no behaviour defect.** Two callers of `mayLaunch`, only the
+saddle's passes true; no overlap of flights is possible (`inFlight` refuses until `landed`); nothing clamps the
+faster flight; no test weakened or deleted; no frozen record or flair line in the diff; FULL is right. Its findings:
+- three javadocs now overstate (`SummonStore.lastLeap`, `SummonDefinition.Leap`'s `cooldownTicks`,
+  `SummonTrace.leapRefused`'s order). **Ruled: fixed in the blaze's next PR, which opens those files anyway.**
+
+**For Ben, said in the summary:** each jump needs a fresh press of Space (holding does not repeat); the growl plays
+on the wolf's own leaps too; the own leap still waits 60 ticks from the last leap of either kind.
+
+**GATE ROWS OWED BY #577 (for the update's gate):** two ridden jumps under 60 ticks apart, both `SUMMON leap
+ridden=true travel=10.000 ticks=14 speed=0.7143`; `leap-refused reason=flying` and `reason=airborne`; after a
+dismount the own leap no earlier than 60 ticks from his last jump; `leap-end travelled=` in [9.286, 10.714]; the
+two sounds are heard by Ben only; no `[Rpg]` WARN naming either sound key at startup.
+
+**FROZEN ROWS THAT WOULD READ DIFFERENTLY (adds to section 6; the builder's READ):** RW4, RW4R, RW4R2
+(`travel=10.000 speed=0.7143`); RW7, RW7R, RW7R2 (his own hands: no `reason=cooldown` in the saddle, and 10.000);
+`GATE-first-update`'s note that `BoneWhistleBiteSoundTest` holds the growl. RW2, RW2R, RW2R2 read the same.
+
+**PR "J" (the rideable blaze: the ride and the flight), briefed and with the builder,
+`u3/j-rideable-blaze-flight` on #577 `b8dcfd54`, FULL.** The seat's rulings: J1 a sentry may declare `ride:` with a
+required `fly:` block (`rise`, `sink`), refused on a guard; J2 the flown loop writes the wolf's horizontal and
+`+rise` while Space is held, else `-sink`; J3 ridden, the sentry goal does nothing at all; J4 the content: speed 7.0,
+step 1.0, notice 60, cannot be knocked off, `rise: 0.11`, `sink: 0.19` (the written velocity; a blaze damps a fall
+by 0.6); J5 the mount, dismount, notice and eject are the wolf's code; no safe landing (Ben: "Normal fall damage");
+J6 not in it: the ridden burst, any headroom guard. It also READS for the seat: whether a rider suffocates when
+carried into a block, the server's fly check, where he is put when he gets off, how our path prices a fall
+(executed at 4, 10, 23 and 40 blocks), and what a gate could read.
