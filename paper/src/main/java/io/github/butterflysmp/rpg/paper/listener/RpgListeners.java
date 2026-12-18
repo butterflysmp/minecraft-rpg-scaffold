@@ -292,7 +292,7 @@ public final class RpgListeners implements Listener {
     private io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing =
             new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of());
 
-    /** Convert on arrival (the seat's ruling, 2026-11-20): the materials weapons claim when a plain item arrives. */
+    /** Convert on arrival (the seat's ruling, 2026-11-20): the materials our weapons and armour claim when a plain item arrives. */
     private io.github.butterflysmp.rpg.core.weapon.ArrivalClaims arrivals = io.github.butterflysmp.rpg.core.weapon.ArrivalClaims
             .build(java.util.List.of(), io.github.butterflysmp.rpg.core.weapon.CraftResultIndex.build(java.util.List.of(),
                     java.util.List.of(), p -> { }), new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of()),
@@ -509,7 +509,9 @@ public final class RpgListeners implements Listener {
      * creative and a picked-up mob drop all arrive here, under any open screen.
      *
      * <p>The event fires inside the menu's broadcast, so the slot is converted on the player's next scheduled tick, and
-     * only if it still holds an untagged item the same weapon claims.
+     * only if it still holds an untagged item the same gear claims (a weapon, an armour piece since 2026-12-17, or an upgrade's
+     * result). An armour or off-hand slot is a slot like any other here: the slot is the inventory's own index (36 to 39
+     * the armour, 40 the off hand), so a worn vanilla piece is replaced by ours in the slot it is worn in.
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventorySlotChange(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event) {

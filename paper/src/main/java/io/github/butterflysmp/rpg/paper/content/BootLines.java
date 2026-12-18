@@ -27,7 +27,7 @@ public final class BootLines {
                 + (index.refused() > 0 ? ", " + index.refused() + " refused" : "");
     }
 
-    /** The materials weapons claim when a plain item reaches a player, sorted (a TreeMap) so the line is stable. */
+    /** The materials our gear claims when a plain item reaches a player, sorted (a TreeMap) so the line is stable. */
     public static String convertOnArrival(ArrivalClaims arrivals) {
         return "Convert-on-arrival: " + arrivals.size() + " materials " + new TreeMap<>(arrivals.all());
     }

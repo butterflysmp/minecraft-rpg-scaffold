@@ -11,9 +11,11 @@ import org.bukkit.inventory.meta.ItemMeta;
  * CONVERT ON ARRIVAL, THE MINT (the seat's ruling, 2026-11-20; core's {@code ArrivalClaims} decides WHETHER). A plain
  * vanilla sword reaching a player becomes the weapon that claims its material, with every acquisition's roll and stamp:
  * the same sequence as the crafting mint ({@code InventoryCraft.commitCraft}): mint, then the enchant roll, then the gear
- * score banded on the player's average.
+ * score banded on the player's average. Since 2026-12-17 a plain vanilla ARMOUR piece takes this same path, unchanged
+ * (Ben: "Same as swords today").
  *
  * <ul>
+ *   <li><b>Nothing else is carried:</b> not an anvil name, not an armour trim, not a leather dye. The mint is fresh.</li>
  *   <li><b>Its WEAR is carried</b> (clamped to the material's maximum, which is the same material): a used sword stays
  *       used.</li>
  *   <li><b>Its VANILLA ENCHANTMENTS are NOT carried.</b> The minted sword is a fresh mint whose enchants are our roll; a

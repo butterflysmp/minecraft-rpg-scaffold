@@ -57,7 +57,9 @@ class CritFixtureArrivalTest {
         allGear.addAll(new ArmorLoader(log).loadAll(content("armor")).all());
         allGear.addAll(new ToolLoader(log).loadAll(content("tools")).all());
         CraftResultIndex crafts = CraftResultIndex.build(allGear, recipes.all(), log::warning, definition -> false);
-        return ArrivalClaims.build(weapons.all(), crafts, smithing, log::warning);
+        // ALL the gear, as RpgPlugin passes it (since RULING P, and armour claims by craft_result since 2026-12-17): a
+        // weapons-only list here would miss an armour or tool claim on a fixture's material.
+        return ArrivalClaims.build(allGear, crafts, smithing, log::warning);
     }
 
     private static String token(Material m) {

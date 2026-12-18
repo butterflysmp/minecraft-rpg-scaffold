@@ -4997,6 +4997,10 @@ everything is shuffled together first.
   `content/smithing.yml`). The boot line `Convert-on-arrival: 17 materials` of 2026-12-12 lists the four netherite
   pieces and no other armour (READ, an older `run/logs/latest.log` that predates the spears). That this still holds at
   `386723aa` is INFERRED from `build`'s rule, not re-read in a log.
+  - **2026-12-17, superseded by `u3/c-vanilla-armour-converts`:** an armour piece's `craft_result` now claims arrival
+    as a weapon's does (Ben: "Vanilla armour that arrives from a chest or a mob becomes our armour"), so every piece of
+    the six crafted sets converts; the boot line reads `Convert-on-arrival: 48 materials` (EXECUTED,
+    `BootCountLinesTest.convertOnArrivalIsMeasured`). The read above is kept as it was taken.
 - **What it protects for** (READ, `DefenseModifierItems.scan`, re-read here, through `ArmorDefenseSource.authored`,
   "the tag first, then the material"): an untagged piece reads its material's authored `defense:`. `GearScore` scales
   that by an absent stamp, `100`, a factor of exactly 1 (READ, `C/weapon/GearScore`). Iron chest is 16 (READ,
