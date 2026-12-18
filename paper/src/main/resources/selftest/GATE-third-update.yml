@@ -177,10 +177,12 @@ TE3:
   - probe_enchants: "held"
 
 # HR1 (#583): DRIVEN, IN THE SADDLE: THE HEADROOM GUARD UNDER A STONE CEILING. A 3 x 3 stone ceiling at Y 204 (its underside
-# 204.0, three blocks above the floor's top), saved first so the run's restore puts the air back. His blaze is placed on the
-# floor under it, he is mounted, and jump is held 29 ticks (the guard's predicted tick, 9, plus the seat's 20): ONE
-# `RIDE headroom start ... took=no-rise`; the body held below the ceiling; NO HURT line; released, ONE `RIDE headroom stop
-# ... took=given`; the body sinks to the floor; read on the ground, then the dismount.
+# 204.0, three blocks above the floor's top), saved first so the run's restore puts the air back. A marker h1 is left at F
+# before the mount: the ceiling's removal is anchored on it, never on where the saddle holds him. His blaze is placed on the
+# floor under the ceiling, he is mounted, and jump is held 13 ticks (amendment 1, A1: reads at +4, +10, +11, +12, three
+# after the guard's predicted 9th tick, nothing after +13): ONE `RIDE headroom start ... took=no-rise`; the body held below
+# the ceiling; NO HURT line; released, ONE `RIDE headroom stop ... took=given`; 40 ticks for the sink; a ground read; THEN
+# (A2) the nine stone blocks turned back to air from h1 and read as air; only then the dismount.
 HR1:
   - return: ""
   - wait: 2
@@ -197,6 +199,7 @@ HR1:
   - cmd: "rpg mana refill"
   - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
   - wait: 1
+  - cmd: 'summon marker ~ ~ ~ {NoAI:1b,Tags:["h1","selftest"]}'
   - save_blocks: "1 3 -1 3 3 1"
   - cmd: "fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:stone"
   - wait: 1
@@ -216,20 +219,20 @@ HR1:
   - ride_input: "0 0 0 0 1"
   - wait: 4
   - probe_ride: blaze_lantern
-  - wait: 8
+  - wait: 6
   - probe_ride: blaze_lantern
-  - wait: 4
-  - probe_ride: blaze_lantern
-  - wait: 4
-  - probe_ride: blaze_lantern
-  - wait: 4
-  - probe_ride: blaze_lantern
-  - wait: 4
+  - wait: 1
   - probe_ride: blaze_lantern
   - cmd: "rotate @s -90 0"
   - wait: 1
+  - probe_ride: blaze_lantern
+  - wait: 1
   - ride_input: "0 0 0 0 0"
-  - wait: 24
+  - wait: 40
+  - probe_ride: blaze_lantern
+  - cmd: "execute at @e[type=minecraft:marker,tag=h1,distance=..16,limit=1] run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:air"
+  - wait: 1
+  - probe_blocks: "AIR -1 2 -1 1 4 1"
   - probe_ride: blaze_lantern
   - sneak: "on"
   - wait: 2
@@ -237,6 +240,7 @@ HR1:
   - wait: 2
   - probe_ride: blaze_lantern
   - probe_self: ""
+  - cmd: "kill @e[tag=h1,distance=..48]"
 
 # BZ1 (#579, #581): DRIVEN, IN THE SADDLE: THE BLAZE RIDDEN. One summon and one mount serve every clause. (a) The mount on
 # the floor. (b) The rise: jump held, two reads 10 ticks apart, 1.100 apart. (c) The sink: released, y falls every read until
@@ -244,7 +248,7 @@ HR1:
 # n=1/3, 2/3, 3/3, 0, 4 and 8 ticks apart, one burst=; each strikes z1 (sent=36.000). (f) A click 11 ticks later: one
 # burst-refused remaining=39, no saddle-shot. (g) No order stored. (h) A click at the NoAI cow c1 after the clock: its bolts
 # spared on c1, no hit on it, its health unchanged. (i) Read on the ground, then the dismount. (j) The goal's own next shot,
-# at or after the cow click's burst= + 50.
+# at or after the cow click's burst= + 50. (k) A8's control for (g): dismounted, one driven click at z1: directed=<z1>.
 BZ1:
   - return: ""
   - wait: 2
@@ -334,6 +338,11 @@ BZ1:
   - wait: 100
   - probe_summon: "16"
   - probe: "z1 16"
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 1
+  - probe_summon: "16"
   - cmd: "kill @e[tag=z1,distance=..48]"
   - cmd: "kill @e[tag=c1,distance=..48]"
 

@@ -108,17 +108,22 @@ class GateThirdUpdateCommandTest {
     void safety_nothingIsAimedAtHim_everyMobIsNoAi() {
         for (String s : all()) {
             assertFalse(s.startsWith("CMD damage") || s.startsWith("CMD rpg damage") || s.startsWith("CMD kill @s"), s);
-            if (s.startsWith("CMD summon ")) assertTrue(s.contains("NoAI:1b"), s);
+            if (s.startsWith("CMD summon ") && !s.startsWith("CMD summon marker ")) assertTrue(s.contains("NoAI:1b"), s);
         }
-        assertEquals(2, all().stream().filter(s -> s.startsWith("CMD summon ")).count(), "z1 and c1, BZ1's");
+        assertEquals(2, all().stream().filter(s -> s.startsWith("CMD summon ") && !s.startsWith("CMD summon marker ")).count(),
+                "z1 and c1, BZ1's");
+        assertEquals(List.of("CMD summon marker ~ ~ ~ {NoAI:1b,Tags:[\"h1\",\"selftest\"]}"),
+                all().stream().filter(s -> s.startsWith("CMD summon marker ")).toList(), "HR1's anchor, a marker (no AI, no body)");
     }
 
     /**
-     * G4: in a saddle, every {@code sneak: on} (the dismount) is preceded by a {@code probe_ride} with nothing between but
-     * a wait, so the dismount's reading of the ground is the line just before it; no step teleports him once mounted.
+     * A3: a {@code probe_ride} precedes every {@code sneak: on}, AND NO MORE THAN THAT. The probe is a READING: it returns
+     * at once and waits for nothing, so the dismount follows a FIXED wait whatever it reads (the waits against the sink are
+     * executed in {@code GateThirdUpdateNumbersTest.a3_eachDismountsFixedWait_againstTheSink}). No step teleports him once
+     * mounted.
      */
     @Test
-    void everyDismountIsReadOnTheGroundFirst_andNoTeleportInASaddle() {
+    void aProbeRidePrecedesEverySneak_andNoTeleportInASaddle() {
         for (String row : List.of("HR1", "BZ1", "BW1")) {
             List<String> st = steps(row);
             int on = st.indexOf("SNEAK on");
@@ -141,6 +146,39 @@ class GateThirdUpdateCommandTest {
         int read = st.indexOf("PROBE_BLOCKS STONE 1 3 -1 3 3 1");
         assertTrue(save >= 0 && save < fill && fill < read, st.toString());
         assertTrue(read < st.indexOf("USE "), "the ceiling stands before the blaze is cast");
+        assertTrue(st.indexOf("CMD summon marker ~ ~ ~ {NoAI:1b,Tags:[\"h1\",\"selftest\"]}") < st.indexOf(st.stream()
+                .filter(s -> s.startsWith("MOUNT ")).findFirst().orElseThrow()), "the anchor is left at F before the mount");
+    }
+
+    /**
+     * A2: after the release and its ground read, BEFORE the dismount, the nine blocks go back to air by a command anchored
+     * on the marker h1 (never on him: no {@code @s}, no position of his), and are READ as air before the sneak.
+     */
+    @Test
+    void hr1_theCeilingIsAirBeforeTheDismount_anchoredOnTheMarker() {
+        List<String> st = steps("HR1");
+        String air = "CMD execute at @e[type=minecraft:marker,tag=h1,distance=..16,limit=1] run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:air";
+        int release = st.indexOf("RIDE_INPUT 0 0 0 0 0");
+        int fill = st.indexOf(air);
+        int read = st.indexOf("PROBE_BLOCKS AIR -1 2 -1 1 4 1");
+        int sneak = st.indexOf("SNEAK on");
+        assertTrue(release < fill && fill < read && read < sneak, st.toString());
+        assertTrue(st.subList(release, fill).contains("PROBE_RIDE blaze_lantern"), "the ground read comes first");
+        assertFalse(air.contains("@s"), air);
+        assertEquals("CMD kill @e[tag=h1,distance=..48]", st.get(st.size() - 1), "the marker leaves with the row");
+    }
+
+    /**
+     * A8: BZ1g's control. After BZ1j's window (its last read of z1), dismounted, one driven click at z1 with the lantern,
+     * then a SUMMONPROBE one tick later: the order the saddle never stores, stored here.
+     */
+    @Test
+    void bz1_theOrderControlComesAfterTheGoalsWindow() {
+        List<String> st = steps("BZ1");
+        int sneak = st.indexOf("SNEAK on");
+        int j = st.lastIndexOf("PROBE z1 16");
+        assertTrue(sneak < j, "BZ1j's window ends after the dismount");
+        assertEquals(List.of("CMD rotate @s -90 0", "WAIT 1", "RELOAD ", "WAIT 1", "PROBE_SUMMON 16"), st.subList(j + 1, j + 6));
     }
 
     /** ONE ask, in ASK1, the last row, the seat's words; the bite and the jump it asks about are BW1's, just before. */

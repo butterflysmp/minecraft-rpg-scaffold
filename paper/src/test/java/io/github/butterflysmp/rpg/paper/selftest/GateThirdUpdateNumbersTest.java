@@ -114,7 +114,8 @@ class GateThirdUpdateNumbersTest {
     static final double BLAZE_HEIGHT = 1.8;
     static final double PLAYER_VEHICLE_ATTACHMENT = 0.6;
     static final double PLAYER_EYE = 1.62;
-    static final double BLAZE_SCALE = 0.5;
+    /** A11: read from the shipped {@code blaze_lantern_blaze.yml}, as the wolf's is, never a literal. */
+    static final double BLAZE_SCALE = blaze().scale().orElseThrow();
     static final double BLAZE_BOX = BLAZE_HEIGHT * BLAZE_SCALE;
     static final double SEAT_ABOVE_BODY = BLAZE_BOX - PLAYER_VEHICLE_ATTACHMENT;
     /** INFERRED (the builder of #579's READ, not re-read): a falling blaze's vertical x 0.6 in {@code Blaze.aiStep}. */
@@ -124,6 +125,7 @@ class GateThirdUpdateNumbersTest {
     void theShippedBlaze_rise0_11_sink0_19_scale_theSeat() {
         assertEquals(0.11, fly().rise(), 0.0);
         assertEquals(0.19, fly().sink(), 0.0);
+        assertEquals(0.5, BLAZE_SCALE, 0.0);
         assertEquals("0.900", f(BLAZE_BOX));
         assertEquals("0.300", f(SEAT_ABOVE_BODY));
         assertEquals("0.114", f(SINK_SLOWEST));
@@ -135,9 +137,13 @@ class GateThirdUpdateNumbersTest {
     // ------------------------------------------------------------------------------------------------ BZ1 (b): the rise
 
     /** The written vertical while jump is held, through the ride kernel itself. */
+    /** Read once per JVM: the sweeps call it in their inner loops. */
+    private static Double rise;
+
     static double risePerTick() {
+        if (rise != null) return rise;
         SummonDefinition.Ride ride = blaze().ride().orElseThrow();
-        return SummonRide.rideVelocity(false, -90.0, new SummonRide.Input(false, false, false, false, true), ride, 0.0)
+        return rise = SummonRide.rideVelocity(false, -90.0, new SummonRide.Input(false, false, false, false, true), ride, 0.0)
                 .orElseThrow().y();
     }
 
@@ -164,7 +170,9 @@ class GateThirdUpdateNumbersTest {
      * BZ1 (b): the rise between the two reads is 10 x 0.11 = 1.100, inside +/- 0.010 (the basis: the two 3-decimal reads'
      * 0.001 of rounding, with margin). THE BAND IS A CONTROL, NOT A RANGE: it EXCLUDES no rise (0), the sink's rate
      * risen instead (10 x 0.19 = 1.900), the sink's slowed rate (10 x 0.114 = 1.140), the rise with vanilla's gravity left in
-     * (10 x (0.11 - 0.08) = 0.300), and one tick more or fewer between the reads (0.990, 1.210).
+     * (10 x (0.11 - 0.08) = 0.300), and one tick more or fewer between the reads (0.990, 1.210). NOT EXCLUDED, UNREAD (A11):
+     * vanilla's own blaze drift ({@code Blaze.aiStep}'s vertical terms while it is ridden) is not modelled here; a reading
+     * off the band by such a term would be a finding, not a pass.
      */
     @Test
     void bz1_theRise_1_100_plusMinus0_010_andTheBandExcludesTheOtherRates() {
@@ -191,10 +199,14 @@ class GateThirdUpdateNumbersTest {
     }
 
     /** HR1: jump held from its press to its release. */
+    /** Read once per JVM: the sweeps call it in their inner loops. */
+    private static Long held;
+
     static long hrHeld() {
+        if (held != null) return held;
         List<String> st = steps("HR1");
         long[] c = clock(st);
-        return c[nth(st, "RIDE_INPUT 0 0 0 0 0", 0)] - c[nth(st, "RIDE_INPUT 0 0 0 0 1", 0)];
+        return held = c[nth(st, "RIDE_INPUT 0 0 0 0 0", 0)] - c[nth(st, "RIDE_INPUT 0 0 0 0 1", 0)];
     }
 
     /** The price of a fall from {@code blocks}, through our own pricing (vanilla's rule, then the reroute at his max 350). */
@@ -213,10 +225,10 @@ class GateThirdUpdateNumbersTest {
      * {@code getDismountLocationForPassenger}; {@code Entity}'s is {@code (x, boundingBox.maxY, z)}, the top of the box, and
      * the blaze has no override; the wolf's ({@code Animal}'s) searches floor spots beside it and falls back to that top.
      * INFERRED: in the air no floor spot is found, so the top is the worst. At every height a row can hold him, the drop from
-     * there costs 0: BZ1's rise at its worst (14 ticks), HR1's held body, HR1 with the guard FAILED (the body stopped by the
-     * ceiling's underside at 204.0), the blaze unplaced at its hover point (1.5 above the floor), and the wolf at the apex of
-     * its leap. FOUR of the five are at or under 3 blocks; THE WOLF'S IS 3.069, over the seat's 3-block line and under 4:
-     * vanilla's {@code calculateFallDamage} FLOORS (READ, {@code Mth.floor}), so it costs 0 (OPEN FOR THE SEAT, G4).
+     * there costs 0: BZ1's rise at its worst (14 ticks), HR1's held body, HR1 with the guard FAILED (the body risen the whole
+     * 13-tick hold, 1.430, under the ceiling's stop), the blaze unplaced at its hover point (1.5 above the floor), and the wolf at the apex of
+     * its leap. FOUR of the five are at or under 3 blocks; THE WOLF'S IS 3.069, under 4 blocks, so it costs 0 (EXECUTED; accepted by the seat in amendment 1):
+     * vanilla's {@code calculateFallDamage} FLOORS (READ, {@code Mth.floor}).
      * CONTROL: 4 blocks costs 17.5 (the builder of #579's figure, executed again here).
      */
     @Test
@@ -224,13 +236,13 @@ class GateThirdUpdateNumbersTest {
         assertEquals(14, bzRiseTicksWorst());
         double bzBody = FLOOR + bzRiseTicksWorst() * risePerTick();
         double hrBody = hrHeldBody();
-        double hrFailedBody = 204.0 - BLAZE_BOX;
+        double hrFailedBody = hrFailedBody();
         double unplaced = FLOOR + sentry().hoverHeight();
         double wolfApex = SummonLeap.apex(wolf().leap().orElseThrow().launchUp(), SummonLeap.VANILLA_GRAVITY);
         double wolfBox = 0.85f * (float) wolf().scale().getAsDouble();   // RideWolfNumbersTest: WOLF sized(0.6, 0.85) x its scale 1.6
         double[] drops = {bzBody + BLAZE_BOX - FLOOR, hrBody + BLAZE_BOX - FLOOR, hrFailedBody + BLAZE_BOX - FLOOR,
                 unplaced + BLAZE_BOX - FLOOR, wolfApex + wolfBox};
-        assertEquals(List.of("2.440", "1.780", "3.000", "2.400", "3.069"),
+        assertEquals(List.of("2.440", "1.780", "2.330", "2.400", "3.069"),
                 java.util.Arrays.stream(drops).mapToObj(GateThirdUpdateNumbersTest::f).toList());
         for (double d : drops) {
             assertEquals(0, SummonLeap.fallDamage(d), f(d));
@@ -243,7 +255,7 @@ class GateThirdUpdateNumbersTest {
     /**
      * G4: THE HIGHEST HIS FEET EVER ARE IN THIS GATE, above the floor's top. Planned: the wolf's leap's apex plus his seat on
      * it (RideWolfNumbersTest: the wolf's passenger point 1.31; less his 0.6), 2.419; then BZ1's rise, 14 x 0.11 + 0.3 = 1.84;
-     * then HR1's held body, 0.88 + 0.3 = 1.18. With HR1's guard FAILED: the body under 204.0, 2.1 + 0.3 = 2.40.
+     * then HR1's held body, 0.88 + 0.3 = 1.18. With HR1's guard FAILED: 13 x 0.11 + 0.3 = 1.73.
      */
     @Test
     void g4_theHighestHisFeetAre() {
@@ -253,7 +265,7 @@ class GateThirdUpdateNumbersTest {
         assertEquals("2.419", f(wolfApex + wolfSeat));
         assertEquals("1.840", f(bzRiseTicksWorst() * risePerTick() + SEAT_ABOVE_BODY));
         assertEquals("1.180", f(hrHeldBody() - FLOOR + SEAT_ABOVE_BODY));
-        assertEquals("2.400", f(204.0 - BLAZE_BOX - FLOOR + SEAT_ABOVE_BODY));
+        assertEquals("1.730", f(hrFailedBody() - FLOOR + SEAT_ABOVE_BODY));
     }
 
     // ------------------------------------------------------------------------------------------------ HR1
@@ -264,15 +276,18 @@ class GateThirdUpdateNumbersTest {
         return b.maxY() > 204.0 && b.minY() < 205.0;   // the block's own frame: the cell's 0..1, moved by -204
     }
 
-    /** HR1, the guard as shipped, tick by tick: [the tick it engaged (1 = the first tick of the hold), eye before, body]. */
-    static double[] hrGuard() {
+    /**
+     * HR1, the guard as shipped, tick by tick, at a given seat: [the tick it engaged (1 = the first tick of the hold; -1 if
+     * it never did while held), the eye before that tick's move, the body at the release, the start lines].
+     */
+    static double[] hrGuard(double seat) {
         double body = FLOOR;
         Vec3 v = new Vec3(0, risePerTick(), 0);
         RideHeadroom.Pick before = RideHeadroom.Pick.GIVEN;
         double engagedAt = -1, eyeAt = -1;
         int starts = 0;
         for (int t = 1; t <= hrHeld(); t++) {
-            Vec3 eye = new Vec3(2.5, body + SEAT_ABOVE_BODY + PLAYER_EYE, 0.5);
+            Vec3 eye = new Vec3(2.5, body + seat + PLAYER_EYE, 0.5);
             RideHeadroom.Choice c = RideHeadroom.choose(v, off -> blockedByCeiling(eye, off));
             if (RideHeadroom.edge(before, c.pick()) == RideHeadroom.Edge.START) {
                 starts++;
@@ -282,8 +297,14 @@ class GateThirdUpdateNumbersTest {
             before = c.pick();
             body += c.velocity().y();
         }
-        assertEquals(1, starts, "one start line");
-        return new double[] {engagedAt, eyeAt, body};
+        return new double[] {engagedAt, eyeAt, body, starts};
+    }
+
+    /** At the inferred seat: exactly one start line. */
+    static double[] hrGuard() {
+        double[] g = hrGuard(SEAT_ABOVE_BODY);
+        assertEquals(1.0, g[3], "one start line");
+        return g;
     }
 
     static double hrHeldBody() {
@@ -293,11 +314,12 @@ class GateThirdUpdateNumbersTest {
     /**
      * HR1: the guard engages on the 9th tick of the hold with his eye before the move inside (203.790, 203.900]: free at
      * 203.79 + 0.11 + 0.1 = 204.0, blocked one tick later (that window does not depend on the inferred seat: it is
-     * C - rise - margin to C - margin, C the ceiling's underside); the body is then held at 201.880. Jump is held 29 ticks:
-     * the predicted tick, 9, plus the seat's 20. The start line's text, by its writer, up to the uuids and the tick.
+     * C - rise - margin to C - margin, C the ceiling's underside); the body is then held at 201.880. Jump is held 13 ticks
+     * (A1: the longest hold whose failure price is 2 hurts; see the sweep). The start line's text, by its writer, up to the
+     * uuids and the tick.
      */
     @Test
-    void hr1_theGuardEngagesOnThe9thTick_eyeInsideTheWindow_bodyHeld201_880_held29() {
+    void hr1_theGuardEngagesOnThe9thTick_eyeInsideTheWindow_bodyHeld201_880_held13() {
         double[] g = hrGuard();
         assertEquals(9.0, g[0]);
         assertEquals("203.800", f(g[1]));
@@ -305,7 +327,7 @@ class GateThirdUpdateNumbersTest {
         assertEquals("203.790", f(204.0 - risePerTick() - RideHeadroom.MARGIN));
         assertEquals("203.900", f(204.0 - RideHeadroom.MARGIN));
         assertEquals("201.880", f(g[2]));
-        assertEquals(29, hrHeld(), "the 9th tick plus 20");
+        assertEquals(13, hrHeld(), "A1: the longest hold at 2 hurts");
         UUID him = new UUID(0, 1), body = new UUID(0, 2);
         assertEquals("RIDE headroom start rider=" + him + " body=" + body + " took=no-rise eye=2.500,203.800,0.500 tick=7",
                 SummonTrace.rideHeadroom(him, body, RideHeadroom.Edge.START, RideHeadroom.Pick.NO_RISE, new Vec3(2.5, g[1], 0.5), 7));
@@ -316,7 +338,25 @@ class GateThirdUpdateNumbersTest {
         assertEquals(RideHeadroom.Edge.STOP, RideHeadroom.edge(RideHeadroom.Pick.NO_RISE, released.pick()));
     }
 
-    /** HR1's probes while held: the reads after the 9th tick all fall on the held body (equal y). */
+    /**
+     * The engaging tick depends on the INFERRED seat, so it is swept too: over every seat 0.00 to 0.70 the guard engages
+     * between the 6th and the 12th tick, ONE start line at each, and always inside the 13-tick hold. The 9th is the
+     * inferred seat's; at a seat under 0.30 the +10 and +11 reads can fall before the engagement.
+     */
+    @Test
+    void hr1_theEngagingTickOverTheSeatSweep_7to12_alwaysInsideTheHold() {
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (int s = 0; s <= SEAT_STEPS; s++) {
+            double[] g = hrGuard(s / 100.0);
+            assertEquals(1.0, g[3], "one start line at seat " + s);
+            lo = Math.min(lo, (int) g[0]);
+            hi = Math.max(hi, (int) g[0]);
+        }
+        assertEquals(List.of(6, 12), List.of(lo, hi));
+        assertTrue(hi < hrHeld());
+    }
+
+    /** HR1's probes while held: three after the 9th tick, nothing after the release. */
     @Test
     void hr1_theReadsAfterTheEngagingTickAreTheHeldOnes() {
         List<String> st = steps("HR1");
@@ -325,47 +365,195 @@ class GateThirdUpdateNumbersTest {
         int release = nth(st, "RIDE_INPUT 0 0 0 0 0", 0);
         List<Long> reads = new ArrayList<>();
         for (int i = press; i < release; i++) if (st.get(i).equals("PROBE_RIDE blaze_lantern")) reads.add(c[i] - c[press]);
-        assertEquals(List.of(4L, 12L, 16L, 20L, 24L, 28L), reads);
-        assertEquals(5, reads.stream().filter(r -> r > 9).count(), "five reads of the held body, one before it");
-        // The sink to the floor from the held body, at the slowest rate, is under the wait before the dismount's read.
-        long down = c[indexAfter(st, release, "PROBE_RIDE blaze_lantern")] - c[release];
-        assertTrue((g9() - FLOOR) / SINK_SLOWEST < down, "the held body is down before the read");
-        assertTrue((204.0 - BLAZE_BOX - FLOOR) / SINK_SLOWEST < down, "and so is a body the ceiling stopped (the guard failed)");
+        assertEquals(List.of(4L, 10L, 11L, 12L), reads);
+        assertEquals(3, reads.stream().filter(r -> r > 9).count(), "three reads of the held body, one before it");
     }
 
-    private static double g9() {
-        return hrHeldBody();
+    /** A1: every seat 0.00 to 0.70 in steps of 0.01 (the seat is INFERRED, so it is swept, not trusted). */
+    static final int SEAT_STEPS = 70;
+
+    /** A1's sweep: the sink at the slowed rate (0.6 x 0.19), at the shipped rate and at half the slowed one. */
+    static double[] sweptSinks() {
+        return new double[] {SINK_SLOWEST, fly().sink(), SINK_SLOWEST / 2};
     }
 
     /**
-     * HR1, THE FAILURE PRICE (the seat's ruling): with the guard deleted, the body rises 29 ticks until the ceiling's
-     * underside stops its box (203.1), then sinks at the slowest rate; his eye is in the stone cell [204, 205) for two runs
-     * of ticks, each shorter than vanilla's 10-tick hurt interval, so TWO hurts: 2 x 17.5 = 35.0. A RISK, not planned.
+     * A1: the in-wall ticks of a guard that NEVER fires. Jump held {@code hold} ticks, the body rising 0.11 a tick and its own
+     * box stopped by the ceiling's underside (204.0 - the box); then the sink at {@code sink} to the floor. His eye is
+     * body + seat + 1.62; READ (javap, the 26.3 jar), {@code Entity.isInWall} is a box of height 1.0E-6 at the eye, so he
+     * is in the wall on a tick whose eye lies in the stone cell [204, 205).
      */
-    @Test
-    void hr1_theFailurePrice_twoSuffocationHurts_35_0() {
+    static List<Integer> failedInWall(int hold, double seat, double sink) {
         double body = FLOOR;
         List<Integer> inWall = new ArrayList<>();
         int t = 0;
-        for (; t < hrHeld(); t++) {
+        while (t < hold) {
+            t++;
             body = Math.min(body + risePerTick(), 204.0 - BLAZE_BOX);
-            double eye = body + SEAT_ABOVE_BODY + PLAYER_EYE;
-            if (eye >= 204.0 && eye < 205.0) inWall.add(t + 1);
+            double eye = body + seat + PLAYER_EYE;
+            if (eye >= 204.0 && eye < 205.0) inWall.add(t);
         }
         while (body > FLOOR) {
             t++;
-            body = Math.max(FLOOR, body - SINK_SLOWEST);
-            double eye = body + SEAT_ABOVE_BODY + PLAYER_EYE;
+            body = Math.max(FLOOR, body - sink);
+            double eye = body + seat + PLAYER_EYE;
             if (eye >= 204.0 && eye < 205.0) inWall.add(t);
         }
-        int hurts = 0;
-        int last = -100;
+        return inWall;
+    }
+
+    /**
+     * The hurts those ticks make. READ: vanilla's {@code LivingEntity.baseTick} hurts an in-wall entity 1.0 on every tick
+     * it is in the wall; SUFFOCATION is rerouted ({@code VanillaDamagePolicy.forCause}) and {@code DamageWindow.claim}
+     * passes the first and none sooner than {@code WINDOW_TICKS} (10) after it.
+     */
+    static int hurts(List<Integer> inWall) {
+        int n = 0;
+        long last = Long.MIN_VALUE / 2;
         for (int tick : inWall) {
-            if (tick - last >= 10) { hurts++; last = tick; }
+            if (tick - last >= 10) { n++; last = tick; }
         }
-        assertEquals(2, hurts, "in wall at " + inWall);
+        return n;
+    }
+
+    /** The most hurts a failed guard can cost over the whole sweep, at this hold. */
+    static int failedHurtsMax(int hold) {
+        int max = 0;
+        for (int s = 0; s <= SEAT_STEPS; s++) {
+            for (double sink : sweptSinks()) max = Math.max(max, hurts(failedInWall(hold, s / 100.0, sink)));
+        }
+        return max;
+    }
+
+    /**
+     * HR1, THE FAILURE PRICE (A1, the seat's ruling): a guard that never fires, swept over every seat 0.00 to 0.70 and the
+     * sinks 0.114, 0.19 and 0.057. THE WHOLE TABLE of the maximum, by hold: 8 and 9 cost 1; 10 to 13 cost 2; 14 to 23 cost
+     * 3; 24 to 29 cost 4. So the brief's 29 cost 4 and the amendment's 16 cost 3; 13 is the longest hold at 2, and the
+     * scenario holds 13. The price: 2 x 17.500 = 35.000. A RISK, not planned.
+     */
+    @Test
+    void hr1_theFailurePrice_sweptOverSeatAndSink_atMost2Hurts_35_0() {
+        List<Integer> table = new ArrayList<>();
+        for (int h = 8; h <= 29; h++) table.add(failedHurtsMax(h));
+        assertEquals(List.of(1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4), table);
+        assertEquals(2, failedHurtsMax((int) hrHeld()), "the scenario's own hold");
         assertEquals("17.500", f(suffocationHurt()));
-        assertEquals("35.000", f(hurts * suffocationHurt()));
+        assertEquals("35.000", f(failedHurtsMax((int) hrHeld()) * suffocationHurt()));
+    }
+
+    /** HR1's sink after the release, and the dismount's wait (A3). */
+    static long hrSinkWait() {
+        List<String> st = steps("HR1");
+        long[] c = clock(st);
+        int release = nth(st, "RIDE_INPUT 0 0 0 0 0", 0);
+        return c[nth(st, "SNEAK on", 0)] - c[release];
+    }
+
+    /** HR1 with the guard FAILED: the highest body the scenario's hold can reach (its box capped by the ceiling). */
+    static double hrFailedBody() {
+        return Math.min(FLOOR + hrHeld() * risePerTick(), 204.0 - BLAZE_BOX);
+    }
+
+    /** The clock gap from the Nth step {@code from} to the first {@code SNEAK on} after it. */
+    static long toSneak(String row, String from, int n) {
+        List<String> st = steps(row);
+        long[] c = clock(st);
+        int a = nth(st, from, n);
+        return c[indexAfter(st, a, "SNEAK on")] - c[a];
+    }
+
+    /** Ticks a sink at {@code rate} needs to bring a body {@code height} above the floor down to it. */
+    static long sinkTicks(double height, double rate) {
+        return (long) Math.ceil(height / rate);
+    }
+
+    /**
+     * A3: probe_ride is a READING, never a guard: it waits for nothing. Each dismount follows a FIXED wait, and here is each
+     * wait against what the body needs, at the slowed sink 0.114 and at half that, from the HIGHEST body the row can hold
+     * (and, for HR1, the body of a guard that failed); then the drop from the dismount point (the box's top) and its price,
+     * if the body is still up. As "[wait, ticks at 0.114, ticks at 0.057, drop, price]". BW1's wolf does not sink: its leap
+     * flies 14 ticks and lands by vanilla's gravity, against the wait from its last press.
+     */
+    @Test
+    void a3_eachDismountsFixedWait_againstTheSink() {
+        double hrHeld = hrHeldBody() - FLOOR, hrFailed = hrFailedBody() - FLOOR;
+        double bz = bzRiseTicksWorst() * risePerTick();
+        List<String> got = new ArrayList<>();
+        for (double h : new double[] {hrHeld, hrFailed}) {
+            got.add(hrSinkWait() + " " + sinkTicks(h, SINK_SLOWEST) + " " + sinkTicks(h, SINK_SLOWEST / 2) + " "
+                    + f(h + BLAZE_BOX) + " " + f(fallPrice(h + BLAZE_BOX)));
+        }
+        long bzWait = toSneak("BZ1", "RIDE_INPUT 0 0 0 0 0", 0);
+        got.add(bzWait + " " + sinkTicks(bz, SINK_SLOWEST) + " " + sinkTicks(bz, SINK_SLOWEST / 2) + " "
+                + f(bz + BLAZE_BOX) + " " + f(fallPrice(bz + BLAZE_BOX)));
+        double wolfDrop = SummonLeap.apex(wolf().leap().orElseThrow().launchUp(), SummonLeap.VANILLA_GRAVITY)
+                + 0.85f * (float) wolf().scale().getAsDouble();
+        got.add(toSneak("BW1", "RIDE_INPUT 0 0 0 0 1", 2) + " " + SummonLeap.flightTicks(wolf().leap().orElseThrow(), SummonLeap.VANILLA_GRAVITY) + " - "
+                + f(wolfDrop) + " " + f(fallPrice(wolfDrop)));
+        assertEquals(List.of("41 8 16 1.780 0.000", "41 13 26 2.330 0.000", "139 14 28 2.440 0.000", "39 14 - 3.069 0.000"), got);
+    }
+
+    /** His free fall from a dismount point, vanilla's law (the leap kernel's): y += v; v = (v - 0.08) x 0.98. */
+    static List<Double> freeFallEyes(double feet, double floor) {
+        List<Double> eyes = new ArrayList<>();
+        double y = feet, v = 0;
+        while (y > floor) {
+            eyes.add(y + PLAYER_EYE);
+            y = Math.max(floor, y + v);
+            v = (v - SummonLeap.VANILLA_GRAVITY) * io.github.butterflysmp.rpg.core.mob.MobPounce.AIR_DRAG;
+        }
+        return eyes;
+    }
+
+    /**
+     * A4: BEN'S OWN SHIFT DURING A HELD RISE, a stated risk (the `tell` asking for hands off is the only guard). In HR1 with
+     * the ceiling in place he is put at the box's top, his eye in or under the stone, and falls: "[feet, in-wall ticks,
+     * hurts, price, drop price]" at the held body and at a failed guard's highest body. In BZ1 and BW1 only the drop.
+     */
+    @Test
+    void a4_hisOwnShiftDuringAHeldRise() {
+        List<String> got = new ArrayList<>();
+        for (double body : new double[] {hrHeldBody(), hrFailedBody()}) {
+            double feet = body + BLAZE_BOX;
+            List<Integer> in = new ArrayList<>();
+            List<Double> eyes = freeFallEyes(feet, FLOOR);
+            for (int i = 0; i < eyes.size(); i++) if (eyes.get(i) >= 204.0 && eyes.get(i) < 205.0) in.add(i + 1);
+            got.add(f(feet) + " " + in.size() + " " + hurts(in) + " " + f(hurts(in) * suffocationHurt()) + " "
+                    + f(fallPrice(feet - FLOOR)));
+        }
+        assertEquals(List.of("202.780 4 1 17.500 0.000", "203.330 6 1 17.500 0.000"), got);
+    }
+
+    /**
+     * A4 WITH A1: a guard that never fires AND his shift, at ANY tick of the hold or the sink, over the whole sweep (every
+     * seat 0.00 to 0.70, the three sinks): the in-wall ticks of the failed ride up to the shift, then those of his fall from
+     * the box's top. The most hurts any such path makes, and its price.
+     */
+    @Test
+    void a4_aFailedGuardAndHisShift_theWorstOverTheSweep() {
+        int max = 0;
+        for (int s = 0; s <= SEAT_STEPS; s++) {
+            double seat = s / 100.0;
+            for (double sink : sweptSinks()) {
+                List<Double> bodies = new ArrayList<>();   // the body after each tick of the failed ride, from tick 1
+                double body = FLOOR;
+                for (int t = 0; t < hrHeld(); t++) bodies.add(body = Math.min(body + risePerTick(), 204.0 - BLAZE_BOX));
+                while (body > FLOOR) bodies.add(body = Math.max(FLOOR, body - sink));
+                for (int k = 1; k <= bodies.size(); k++) {
+                    List<Integer> in = new ArrayList<>();
+                    for (int t = 1; t <= k; t++) {
+                        double eye = bodies.get(t - 1) + seat + PLAYER_EYE;
+                        if (eye >= 204.0 && eye < 205.0) in.add(t);
+                    }
+                    List<Double> fall = freeFallEyes(bodies.get(k - 1) + BLAZE_BOX, FLOOR);
+                    for (int i = 1; i < fall.size(); i++) {
+                        if (fall.get(i) >= 204.0 && fall.get(i) < 205.0) in.add(k + i);
+                    }
+                    max = Math.max(max, hurts(in));
+                }
+            }
+        }
+        assertEquals("3 52.500", max + " " + f(max * suffocationHurt()), "a risk of two failures at once: the guard's and his hands'");
     }
 
     // ------------------------------------------------------------------------------------------------ BZ1 (d) to (j)
@@ -601,15 +789,15 @@ class GateThirdUpdateNumbersTest {
     }
 
     /**
-     * G12: THE WAITS OF EACH COMMAND, IN TICKS (20 a second). third-update: 662 ticks, 33.1 seconds of waits; solar-divergence: 2919 ticks, 146.0 seconds; plus each
+     * G12: THE WAITS OF EACH COMMAND, IN TICKS (20 a second). third-update: 665 ticks, 33.25 seconds of waits; solar-divergence: 2919 ticks, 146.0 seconds; plus each
      * row's steps' own passes and the ask's answer. solar-divergence's rows are its own (LF1 and AT1 are real hands: their
      * waits are the windows given him). The estimate in the gate adds a margin for the row starts; it is an ESTIMATE.
      */
     @Test
     void g12_theWaitsOfEachCommand() {
-        assertEquals(List.of("setup=20", "AR1=36", "AR2=6", "AR3=6", "AR4=7", "TE1=14", "TE2=14", "TE3=14", "HR1=108", "BZ1=309",
+        assertEquals(List.of("setup=20", "AR1=36", "AR2=6", "AR3=6", "AR4=7", "TE1=14", "TE2=14", "TE3=14", "HR1=109", "BZ1=311",
                 "BW1=128", "ASK1=0"), rowTicks("third-update"));
-        assertEquals(662, rowTicks("third-update").stream().mapToLong(r -> Long.parseLong(r.substring(r.indexOf('=') + 1))).sum());
+        assertEquals(665, rowTicks("third-update").stream().mapToLong(r -> Long.parseLong(r.substring(r.indexOf('=') + 1))).sum());
         assertEquals(List.of("setup=20", "WN1=302", "RD1=376", "LF1=673", "AT1=1528", "ASK1=20"), rowTicks("solar-divergence"));
         assertEquals(2919, rowTicks("solar-divergence").stream().mapToLong(r -> Long.parseLong(r.substring(r.indexOf('=') + 1))).sum());
     }
@@ -630,6 +818,6 @@ class GateThirdUpdateNumbersTest {
         assertEquals("1.200", f(frozen));
         assertEquals("1.200", f(frozen + mine));
         assertTrue(frozen + mine < 20.0);
-        assertEquals("36.200", f(frozen + mine + 2 * suffocationHurt()), "with HR1's failure: still under his 350, not under 20");
+        assertEquals("36.200", f(frozen + mine + failedHurtsMax((int) hrHeld()) * suffocationHurt()), "with HR1's failure: still under his 350, not under 20");
     }
 }

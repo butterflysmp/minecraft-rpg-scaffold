@@ -29,7 +29,7 @@ them. It is reachable only inside `/rpg selftest`, which `SelfTestGuard` refuses
 
 **BEN'S TIME (the seat's G12; an ESTIMATE from the scenarios' waits, `GateThirdUpdateNumbersTest.g12_theWaitsOfEachCommand`,
 EXECUTED):** `/rpg selftest solar-divergence`, 2919 ticks of waits (146 s), its two real-hands rows' windows and its ask
-included: **about 3 minutes**. `/rpg selftest third-update`, 662 ticks of waits (33.1 s) plus the ask's answer: **about 1
+included: **about 3 minutes**. `/rpg selftest third-update`, 665 ticks of waits (33.25 s) plus the ask's answer: **about 1
 minute**. The relog row: about 20 seconds away, a join and four presses: **about 2 minutes**. **In all, about 6 minutes
 after his login.** The waits are executed; the margin for row starts, typing and a join is estimated.
 
@@ -106,8 +106,8 @@ is NOT on cooldown: he casts it.** `third-update` casts no stone ability (it giv
   row 4) and **a stone ability over a minute** (#569 row 1: RL1's ultimate stands for a long cooldown). Held by
   `CooldownTrackerTest`.
 - **The headroom guard against a wall, past a ledge and from inside a block; the wolf under a ceiling; the dismount under a
-  ceiling** (#583 rows 2, 2b, 3, 4). Held by `RideHeadroomTest` and the wiring test. HR1 dismounts under its ceiling, but on
-  the floor (its body on the ground, the ceiling three blocks above the floor's top), and binds nothing about the spot.
+  ceiling** (#583 rows 2, 2b, 3, 4). Held by `RideHeadroomTest` and the wiring test. HR1 dismounts on the floor AFTER turning
+  its ceiling back to air (amendment 1, A2), so no row dismounts under a ceiling.
 - **WASD on the blaze** (#579 row 8) and **a dismount between two saddle bolts** (#581 row 7, K5); **the wolf's own leap
   after a ridden one, and `reason=airborne`** (#577's W1, own leap). Not in the seat's G5. Held by `SummonRideTest`,
   `SaddleBurstWiringTest`, `SummonLeapTest`.
@@ -124,6 +124,15 @@ is NOT on cooldown: he casts it.** `third-update` casts no stone ability (it giv
 - `SUMMON …`, `RIDE …` and `RIDEPROBE` lines end in `tick=` (the server tick). **The ticks bound here are BZ1's three
   `saddle-shot` lines (0, 4, 8 apart, the line's own `tick=`), and BW1's and BZ1's ORDER.** Every other `tick=` is
   reported. `ARRIVAL`, `ENCHANTS`, `PROBE`, `HURT` carry no tick. Order is the log's.
+- **A NON-WAIT STEP COSTS NO SERVER TICK (amendment 1, A10; READ, `SelfTestRun.advance`).** The steps run in one `while`
+  loop in the same tick. The loop returns, to resume later, only at a `wait` (`onEntityLater(player, this::advance, n)`), an
+  `ask`, `pad`, `strike_at_age`, `await_fuse` or `await_fight`, a failed `preflight`, a SKIPPED step, and a `kill` command
+  (`SelfTestStaging.isKill`, then `settle(0)`, which goes on in the SAME tick when no `LivingEntity` within 48 is dying,
+  and otherwise a tick at a time). So `cmd`, `rotate`, `ride_input`, `reload`, `hold`, `mount`, `sneak` and every probe land
+  in the tick of the wait before them, and a row's clock is the sum of its waits (`clock`). **Every tick-exact binding
+  here rests on that read:** BZ1f's `remaining=39`, BW1's presses at +5 and +27, BZ1d's 83, HR1's 13-tick hold. The one
+  kill inside a row's clock before a binding is none: every `kill` is a row's last steps. BZ1's three saddle-shot gaps
+  (0, 4, 8) are the lines' own `tick=` and do not rest on it.
 
 ## WHAT BEN TYPES
 
@@ -141,7 +150,10 @@ is NOT on cooldown: he casts it.** `third-update` casts no stone ability (it giv
 What `third-update` changes, and what the run puts back (READ, `SelfTestSnapshot`): his inventory, worn armour and off hand
 (emptied, then the rows' items), his accessories (cleared), his class (set to mage by each riding row: `class: "mage"`), his
 gear-score stamp (dev `gearscore set`), his mana, the trace switch (on), night, clear weather, difficulty normal, two
-gamerules, and the three-by-three ceiling (`save_blocks`, put back to air at the next row's start and at the run's end).
+gamerules, and the three-by-three ceiling. **HR1 turns the ceiling back to air ITSELF, before its dismount** (amendment 1,
+A2: a `fill … minecraft:air` anchored on the marker h1, read as air), so the `save_blocks` restore at the next row's start
+and at the run's end then puts air back over air: it has nothing to do unless HR1 stopped before its own removal. The
+marker h1 (tagged `selftest`) is killed at HR1's end, and the restore removes any tagged entity left.
 His summons are removed at the run's end (`SelfTestRun.end`, READ).
 
 ## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`, every line ticked)
@@ -174,7 +186,18 @@ C13. **BEFORE RL1, THE BOOTER TURNS THE TRACE ON:** appends `rpg mobtrace` to th
     OFF. **If the reply reads `OFF`, it is appended once more.** After RL1, once more, and its reply read `OFF`.
 C14. After his `/stop`: the clean-stop lines; `java.exe` 0; the booter's own `tail` stopped and named first, then the feeder
     stopped and counted (step 9a). His profile, builds and the world read again against the backup; every field that moved
-    is named. **RL1 is expected to move his profile's saved cooldowns (#569); named, not a finding.**
+    is named. **CORRECTED BY AMENDMENT 1 (A6): #569 WRITES NOTHING TO SAVED PLAYER DATA.** Its tracker is in memory only
+    (READ: `CooldownTracker.onQuit` keeps his live entries in the map; `PlayerProfile`'s record has no cooldown component,
+    and `cooldown` matches nothing under `storage/src/main/java` or `paper/…/profile/`, 0 files, against `mana`'s 3, the
+    control). **PREDICTED: after RL1 his profile file holds NO cooldown key, and none moved.** His file's keys before the
+    boot (READ, `run/plugins/Rpg/players/<his uuid>.json`): `schemaVersion`, `playerId`, `archetypeId`, `elementId`,
+    `level`, `experience`, `unlockedAbilities`, `lastSeenEpochMillis`, `nexusSlot`, `lifetimeXp`, `starEnabled`,
+    `vaultMigrated`, `stoneEnabled`, `souls`, `health`, `mana`. **EXPECTED TO MOVE, named, not findings:**
+    `lastSeenEpochMillis` (every quit); `mana` and `health` (a quit saves his live pool and health, READ, `RpgListeners`'
+    quit: "the profile's save captures his LIVE MANA"); `souls` (his souls go into the cached profile at a quit); and
+    `experience`, `lifetimeXp`, `level` only if a Smolder pulse or the grenade kills a mob near him (ordinary play). A
+    `quiver` key may appear (the record's last component; INFERRED, not read, whether a mage's quit writes it). **ANY
+    COOLDOWN DATA IN A SAVED FILE IS A FINDING FOR THE SEAT.**
 
 ## PART A — THE DEV BOOT, NOBODY ONLINE. IF ANY R0 FAILS, STOP
 
@@ -212,19 +235,19 @@ nothing in this stack moves their sources). What moves:
 - **R0i, NAMED ABSENCES, before his join:** **0** lines matching `WARN]|Refusing|Skipping|SEVERE`; **0** stack traces naming
   our package; **0** `ARRIVAL`, `ENCHANTS`, `RIDE`, `SUMMON`, `EXEMPT` lines. **A prediction no test executes.**
 - **R0k, THE PARSE CHECK** (booting.md step 5a), **STATED BY COUNT**: every command of the table below, in its order,
-  bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row (48 console lines between the brackets,
-  50 in all). **PREDICTED:** 2 `[Server]` lines; **exactly 1 parse reply** after `Done`, the control's (`Expected
+  bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row (51 console lines between the brackets,
+  53 in all). **PREDICTED:** 2 `[Server]` lines; **exactly 1 parse reply** after `Done`, the control's (`Expected
   double`); **0** of the 16 rows of ours a parse error (their replies REPORTED). **A parse error on any form is an R0
   failure: STOP**, except a form used only by BW1 (the wolf's placing), which makes BW1 and ASK1 NOT RUN and is told to the
   seat before Ben logs in.
 - **If R0 fails, STOP. No other reading is readable.**
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (47), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (50), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-third-update.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
-s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 47 (31 vanilla, 16 ours;
-`GateThirdUpdateCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the 47). "NEW TO ANY BOOT":
-no other scenario file sends the string (`comm -23` against the 98 others, 1356 strings, EXECUTED 2026-12-18): 15. RL1's
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 50 (34 vanilla, 16 ours;
+`GateThirdUpdateCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the 50). "NEW TO ANY BOOT":
+no other scenario file sends the string (`comm -23` against the 98 others, 1356 strings, EXECUTED 2026-12-18): 18 (15, and amendment 1's marker, its air fill and its kill). RL1's
 console line (`rpg mobtrace`, C13) is ours and is not in the table.
 
 <!-- PARSE-TABLE-BEGIN -->
@@ -235,49 +258,52 @@ console line (`rpg mobtrace`, C13) is ours and is not in the table.
 | 2 | `execute align xz positioned ~2.5 ~ ~-5.5 run tp @e[tag=c1,distance=..16,limit=1] ~ ~ ~ 0 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~-5.5 run tp @e[tag=c1,distance=..16,limit=1] ~ ~ ~ 0 0` — **NEW TO ANY BOOT** |
 | 3 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
 | 4 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` |
-| 5 | `execute positioned ~ 201 ~ align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=z1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute positioned ~ 201 ~ align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=z1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 6 | `fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:stone` | `execute if entity @s run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:stone` — **NEW TO ANY BOOT** |
-| 7 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
-| 8 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
-| 9 | `give @s minecraft:shears` | `execute if entity @s run give @s minecraft:shears` — **NEW TO ANY BOOT** |
-| 10 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
-| 11 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
-| 12 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
-| 13 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 14 | `item replace entity @s armor.legs with minecraft:golden_leggings` | `execute if entity @s run item replace entity @s armor.legs with minecraft:golden_leggings` — **NEW TO ANY BOOT** |
-| 15 | `item replace entity @s weapon.mainhand with minecraft:iron_pickaxe[enchantments={"minecraft:efficiency":3,"minecraft:unbreaking":2},damage=100]` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:iron_pickaxe[enchantments={"minecraft:efficiency":3,"minecraft:unbreaking":2},damage=100]` — **NEW TO ANY BOOT** |
-| 16 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
-| 17 | `item replace entity @s weapon.offhand with minecraft:shield` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:shield` — **NEW TO ANY BOOT** |
-| 18 | `kill @e[tag=c1,distance=..48]` | `execute if entity @s run kill @e[tag=c1,distance=..48]` |
-| 19 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 20 | `kill @e[tag=z1,distance=..48]` | `execute if entity @s run kill @e[tag=z1,distance=..48]` — **NEW TO ANY BOOT** |
-| 21 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
-| 22 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 23 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
-| 24 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 25 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
-| 26 | `rotate @s 180 0` | `execute if entity @s run rotate @s 180 0` — **NEW TO ANY BOOT** |
-| 27 | `rpg enchant active 0 0` | `rpg enchant active 0 0` (ours; from the console: never a parse error) |
-| 28 | `rpg enchant candidate 0 efficiency` | `rpg enchant candidate 0 efficiency` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
-| 29 | `rpg enchant candidate 0 fortune` | `rpg enchant candidate 0 fortune` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
-| 30 | `rpg enchant candidate 0 silk_touch` | `rpg enchant candidate 0 silk_touch` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
-| 31 | `rpg enchant clear` | `rpg enchant clear` (ours; from the console: never a parse error) |
-| 32 | `rpg enchant deactivate 0` | `rpg enchant deactivate 0` (ours; from the console: never a parse error) |
-| 33 | `rpg enchant level 0 0 1` | `rpg enchant level 0 0 1` (ours; from the console: never a parse error) |
-| 34 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3` (ours; from the console: never a parse error) |
-| 35 | `rpg gearscore set 100` | `rpg gearscore set 100` (ours; from the console: never a parse error) |
-| 36 | `rpg gearscore set 120` | `rpg gearscore set 120` (ours; from the console: never a parse error) |
-| 37 | `rpg give blaze_lantern` | `rpg give blaze_lantern` (ours; from the console: never a parse error) |
-| 38 | `rpg give bone_whistle` | `rpg give bone_whistle` (ours; from the console: never a parse error) |
-| 39 | `rpg give iron_pickaxe` | `rpg give iron_pickaxe` (ours; from the console: never a parse error) |
-| 40 | `rpg mana refill` | `rpg mana refill` (ours; from the console: never a parse error) |
-| 41 | `rpg maxsummons reset` | `rpg maxsummons reset` (ours; from the console: never a parse error) |
-| 42 | `rpg stats` | `rpg stats` (ours; from the console: never a parse error) |
-| 43 | `summon cow ~2 ~ ~-6 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["c1","selftest"]}` | `execute if entity @s run summon cow ~2 ~ ~-6 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["c1","selftest"]}` — **NEW TO ANY BOOT** |
-| 44 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 45 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 46 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 47 | `weather clear` | `execute if entity @s run weather clear` |
+| 5 | `execute at @e[type=minecraft:marker,tag=h1,distance=..16,limit=1] run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:air` | `execute if entity @s run execute at @e[type=minecraft:marker,tag=h1,distance=..16,limit=1] run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:air` — **NEW TO ANY BOOT** |
+| 6 | `execute positioned ~ 201 ~ align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=z1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute positioned ~ 201 ~ align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=z1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 7 | `fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:stone` | `execute if entity @s run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:stone` — **NEW TO ANY BOOT** |
+| 8 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 9 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 10 | `give @s minecraft:shears` | `execute if entity @s run give @s minecraft:shears` — **NEW TO ANY BOOT** |
+| 11 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 12 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 13 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 14 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 15 | `item replace entity @s armor.legs with minecraft:golden_leggings` | `execute if entity @s run item replace entity @s armor.legs with minecraft:golden_leggings` — **NEW TO ANY BOOT** |
+| 16 | `item replace entity @s weapon.mainhand with minecraft:iron_pickaxe[enchantments={"minecraft:efficiency":3,"minecraft:unbreaking":2},damage=100]` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:iron_pickaxe[enchantments={"minecraft:efficiency":3,"minecraft:unbreaking":2},damage=100]` — **NEW TO ANY BOOT** |
+| 17 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
+| 18 | `item replace entity @s weapon.offhand with minecraft:shield` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:shield` — **NEW TO ANY BOOT** |
+| 19 | `kill @e[tag=c1,distance=..48]` | `execute if entity @s run kill @e[tag=c1,distance=..48]` |
+| 20 | `kill @e[tag=h1,distance=..48]` | `execute if entity @s run kill @e[tag=h1,distance=..48]` — **NEW TO ANY BOOT** |
+| 21 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 22 | `kill @e[tag=z1,distance=..48]` | `execute if entity @s run kill @e[tag=z1,distance=..48]` — **NEW TO ANY BOOT** |
+| 23 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 24 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 25 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 26 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 27 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
+| 28 | `rotate @s 180 0` | `execute if entity @s run rotate @s 180 0` — **NEW TO ANY BOOT** |
+| 29 | `rpg enchant active 0 0` | `rpg enchant active 0 0` (ours; from the console: never a parse error) |
+| 30 | `rpg enchant candidate 0 efficiency` | `rpg enchant candidate 0 efficiency` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
+| 31 | `rpg enchant candidate 0 fortune` | `rpg enchant candidate 0 fortune` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
+| 32 | `rpg enchant candidate 0 silk_touch` | `rpg enchant candidate 0 silk_touch` (ours; from the console: never a parse error) — **NEW TO ANY BOOT** |
+| 33 | `rpg enchant clear` | `rpg enchant clear` (ours; from the console: never a parse error) |
+| 34 | `rpg enchant deactivate 0` | `rpg enchant deactivate 0` (ours; from the console: never a parse error) |
+| 35 | `rpg enchant level 0 0 1` | `rpg enchant level 0 0 1` (ours; from the console: never a parse error) |
+| 36 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3` (ours; from the console: never a parse error) |
+| 37 | `rpg gearscore set 100` | `rpg gearscore set 100` (ours; from the console: never a parse error) |
+| 38 | `rpg gearscore set 120` | `rpg gearscore set 120` (ours; from the console: never a parse error) |
+| 39 | `rpg give blaze_lantern` | `rpg give blaze_lantern` (ours; from the console: never a parse error) |
+| 40 | `rpg give bone_whistle` | `rpg give bone_whistle` (ours; from the console: never a parse error) |
+| 41 | `rpg give iron_pickaxe` | `rpg give iron_pickaxe` (ours; from the console: never a parse error) |
+| 42 | `rpg mana refill` | `rpg mana refill` (ours; from the console: never a parse error) |
+| 43 | `rpg maxsummons reset` | `rpg maxsummons reset` (ours; from the console: never a parse error) |
+| 44 | `rpg stats` | `rpg stats` (ours; from the console: never a parse error) |
+| 45 | `summon cow ~2 ~ ~-6 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["c1","selftest"]}` | `execute if entity @s run summon cow ~2 ~ ~-6 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["c1","selftest"]}` — **NEW TO ANY BOOT** |
+| 46 | `summon marker ~ ~ ~ {NoAI:1b,Tags:["h1","selftest"]}` | `execute if entity @s run summon marker ~ ~ ~ {NoAI:1b,Tags:["h1","selftest"]}` — **NEW TO ANY BOOT** |
+| 47 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 48 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 49 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 50 | `weather clear` | `execute if entity @s run weather clear` |
 <!-- PARSE-TABLE-END -->
 
 ## THE COORDINATE TABLE
@@ -289,7 +315,8 @@ The pad's preflighted box is `-2 -13 45 13` (the setup's `preflight`: the pad's 
 | what | where (from F's block) | inside the box and the pad interior |
 |---|---|---|
 | F, every row's stand | (0, 0, 0) | yes |
-| HR1's ceiling, 3 x 3 stone, saved and put back | x 1 to 3, y +3 (block Y 204, underside 204.0), z -1 to 1 | yes (y is above the floor; the box is x and z) |
+| HR1's ceiling, 3 x 3 stone, saved, placed, turned back to air from h1 before the dismount | x 1 to 3, y +3 (block Y 204, underside 204.0), z -1 to 1 | yes (y is above the floor; the box is x and z) |
+| HR1's marker h1, the ceiling's anchor | (0.5, 0, 0.5): F itself | yes |
 | the blaze (HR1, BZ1) and the wolf (BW1), placed | (2.5, 0, 0.5): two blocks east of F | yes |
 | z1, NoAI zombie (BZ1), placed at the floor's absolute height | (10.5, 0, 0.5) | yes |
 | c1, NoAI cow (BZ1), placed | (2.5, 0, -5.5) | yes |
@@ -298,44 +325,82 @@ The pad's preflighted box is `-2 -13 45 13` (the setup's `preflight`: the pad's 
 **Reaches that ACT:** the saddle bolts and the blaze's own goal shots strike along their flights (z1 or c1 in their path);
 the wolf's bite (`reach` from the wolf); none acts by radius on him. Every cleanup is by the row's own tag.
 
-## SAFETY — PLANNED 0.000 HERE; THE BOOT'S PLANNED SUM 1.200; HR1'S FAILURE PRICE 35.000, A RISK
+## SAFETY — PLANNED 0.000 HERE; THE BOOT'S PLANNED SUM 1.200; HR1'S FAILURE PRICE 35.000 (SWEPT), A RISK
 
-All figures `GateThirdUpdateNumbersTest`, EXECUTED, at his maximum 350 (`GateSolarDivergenceNumbersTest.hisMax`).
+All figures `GateThirdUpdateNumbersTest`, EXECUTED, at his maximum 350 (`GateSolarDivergenceNumbersTest.hisMax`). **One
+suffocation hurt is 17.500** (vanilla's in-wall 1.0 through `RerouteDamagePrice` at 350, `suffocationHurt`).
 
 - **THIS GATE PLANS ZERO DAMAGE TO HIM** (`GateThirdUpdateCommandTest.safety_nothingIsAimedAtHim_everyMobIsNoAi`: no
-  `damage`, no `kill @s`; the only two mobs are NoAI). A saddle bolt passes through every player (READ, #581's SAFETY,
-  `SummonBolt`); a summon's hit is never let land on a player (READ, #582's body: "a summon's victim, which the summon row
-  never lets be a player").
+  `damage`, no `kill @s`; the only two mobs are NoAI; HR1's marker h1 is a marker, no body, summoned `NoAI:1b` for the
+  lint). A saddle bolt passes through every player (READ, #581's SAFETY, `SummonBolt`); a summon's hit is never let land
+  on a player (READ, #582's body: "a summon's victim, which the summon row never lets be a player").
 - **THE BOOT'S PLANNED SUM (S-1 to S-3): 1.200, under 20.000.** The frozen RD1's two hits, executed by ITS OWN functions at
   the pad's worst score (100, the overworld's at every distance) and his worst Defense (0): 1.000 + 0.200; plus this
   gate's 0.000 (`safety_theBootsPlannedSum_1_200_andHr1sFailurePriceApart`). LF1's and AT1's falls are that gate's own
-  SAFETY, unchanged.
-- **HR1'S FAILURE PRICE, A RISK, NOT PLANNED (the seat's ruling):** if the guard never fires, his eye enters the stone in
-  two runs of ticks, each shorter than the 10-tick hurt interval: **TWO suffocation hurts, 2 x 17.500 = 35.000**
-  (`hr1_theFailurePrice_twoSuffocationHurts_35_0`; one hurt is vanilla's in-wall 1.0 through `RerouteDamagePrice` at 350).
-  Jump is held 29 ticks: the guard's predicted tick, 9, plus the seat's 20 (`hr1_theGuardEngagesOnThe9thTick_…`). That
-  model rests on the INFERRED seat height (below); #583's own SAFETY counted ceil(N/10), 3 hurts (52.5) in a 30-tick row,
-  as a bound with no tick model. **With it: 1.200 + 35.000 = 36.200**, under his 350, NOT under 20.
-- **G4, HEIGHT. He is never dismounted, and no body removed, while a `RIDEPROBE` reads the body off the ground:** every
-  `sneak: on` in a saddle row is preceded, with only a wait between, by a `probe_ride` (`GateThirdUpdateCommandTest.
-  everyDismountIsReadOnTheGroundFirst_andNoTeleportInASaddle`), and the row's prediction is that line's `on_ground=true`.
-  **No step teleports him in a saddle.** **WHAT AN END OR AN ABORT DOES (READ, `SelfTestRun.end`):** it restores the
-  snapshot (his teleport back: ASYNC, except at a quit or a server stop, when it is synchronous) and then, in the same
-  pass, `SummonRemovals.removeAllOf`, which EJECTS HIM in that tick and removes the body. **So an abort can put him off a
-  body in the air, for at most the ticks until the teleport lands.** He then falls from the dismount point: the top of
-  the body's box (READ, javap: `LivingEntity.dismountVehicle` asks `getDismountLocationForPassenger`; `Entity`'s is `(x,
-  boundingBox.maxY, z)`; the blaze does not override it; the wolf's (`Animal`'s) tries floor spots beside it and falls back
-  to the top). A teleport does not reset his fall distance (GATE-solar-divergence's SAFETY, READ). **Every such drop,
-  EXECUTED (`g4_everyDropAnAbortCanMakeCosts0_theWolfsIsOver3AndUnder4`):** BZ1's rise at its worst (14 ticks) 2.440;
-  HR1's held body 1.780; HR1 with the guard failed 3.000; the blaze unplaced at its hover 2.400; **the wolf at its apex
-  3.069**. Vanilla's `calculateFallDamage` FLOORS (READ, javap: `Mth.floor`), so each costs **0**; the CONTROL, 4 blocks,
-  costs 17.500. **The wolf's 3.069 is over the seat's 3-block line and under 4: OPEN FOR THE SEAT.**
+  SAFETY, unchanged. **RL1 is outside the sum** (its own SAFETY, under RL1).
+- **HR1'S FAILURE PRICE, A RISK, NOT PLANNED (amendment 1, A1): AT MOST 2 HURTS, 35.000, OVER THE WHOLE SWEEP.** The model
+  (`failedInWall`): a guard that NEVER fires; jump held, the body rising 0.110 a tick, its own box stopped by the ceiling's
+  underside (204.0 less the box, 0.900); then released, the body sinking to the floor. **THE HURT RULE, READ:** javap on
+  the 26.3 jar, `Entity.isInWall` tests `AABB.ofSize(getEyePosition(), width x 0.8, 1.0E-6, width x 0.8)`, so he is in
+  the wall on a tick whose EYE lies in the stone cell [204, 205); `LivingEntity.baseTick` hurts an in-wall entity 1.0 on
+  every such tick; SUFFOCATION is rerouted (`VanillaDamagePolicy.forCause`) and `DamageWindow.claim` passes the first hurt
+  and none sooner than `WINDOW_TICKS`, 10, after it (`hurts`). **THE RANGE SWEPT, because the seat is INFERRED:** every
+  seat (his feet above the body) 0.00 to 0.70 in steps of 0.01, and every sink rate in {0.114, 0.190, 0.057} (the
+  inferred slowed sink, the shipped `sink`, half the slowed). **THE MAXIMUM OVER THE SWEEP, BY HOLD (the whole table,
+  `hr1_theFailurePrice_sweptOverSeatAndSink_atMost2Hurts_35_0`):** 8 and 9 ticks, 1; **10 to 13, 2**; 14 to 23, 3; 24 to
+  29, 4. The brief's 29-tick hold cost 4 (70.000); the amendment's 16 cost 3 (52.500). **So the hold is 13, the longest at
+  2,** and it still gives three reads after the predicted engagement (+10, +11, +12). **HR1's failure price: 2 x 17.500 =
+  35.000. With it: 1.200 + 35.000 = 36.200**, under his 350, NOT under 20. The guard's own engaging tick over the same
+  seat sweep is the 6th to the 12th, always inside the 13-tick hold (`hr1_theEngagingTickOverTheSeatSweep_…`).
+- **BEN'S OWN SHIFT DURING A HELD RISE, A STATED RISK (amendment 1, A4). THE `tell` LINE ASKING FOR HANDS OFF IS THE ONLY
+  GUARD.** A shift is a dismount at the moment he presses it, to the top of the body's box (READ, below). EXECUTED
+  (`a4_hisOwnShiftDuringAHeldRise`, his fall by the leap kernel's law: `y += v; v = (v − 0.08) x 0.98`):
+  - **HR1, at the held body, the ceiling in place:** his feet 202.780, **his eye in the stone for 4 ticks, 1 hurt, 17.500**;
+    the 1.780-block fall costs 0. At a FAILED guard's highest body (13 ticks risen): feet 203.330, 6 ticks, 1 hurt,
+    17.500; the fall costs 0.
+  - **A FAILED GUARD AND HIS SHIFT AT ONCE** (two failures, the guard's and his hands'), at any tick of the hold or the
+    sink, over the whole sweep: **at most 3 hurts, 52.500** (`a4_aFailedGuardAndHisShift_theWorstOverTheSweep`). OPEN FOR
+    THE SEAT.
+  - **BZ1:** the drop from its highest body (14 ticks risen) 2.440, costs 0. **BW1:** the wolf at its leap's apex, 3.069,
+    costs 0.
+- **G4, HEIGHT, CORRECTED BY AMENDMENT 1 (A3). `probe_ride` IS A READING, NEVER A GUARD: it returns at once and waits for
+  nothing.** Each dismount (`sneak: on`) follows a FIXED wait, with a `probe_ride` just before it
+  (`GateThirdUpdateCommandTest.aProbeRidePrecedesEverySneak_andNoTeleportInASaddle`, which claims no more than that), and
+  the row's prediction is that line's `on_ground=true`: if it reads otherwise, the dismount happens anyway, and the row
+  says so. **No step teleports him in a saddle.** EXECUTED (`a3_eachDismountsFixedWait_againstTheSink`), each as: the
+  ticks waited; the ticks the sink needs at 0.114 and at half that, 0.057, from the highest body the row can hold; the
+  drop and its price if the body is still up:
+
+  | dismount | waited | at 0.114 | at 0.057 | drop if still up | price |
+  |---|---|---|---|---|---|
+  | HR1, the held body (0.880 up) | 41 | 8 | 16 | 1.780 | 0.000 |
+  | HR1, a failed guard's highest (1.430 up) | 41 | 13 | 26 | 2.330 | 0.000 |
+  | BZ1, its highest (14 ticks risen, 1.540 up) | 139 | 14 | 28 | 2.440 | 0.000 |
+  | BW1, from the last leap's press | 39 | the leap flies 14 | — | 3.069 (the wolf's apex) | 0.000 |
+
+  Every wait exceeds the half-rate sink; every drop is under 4 blocks, so costs 0 (vanilla's `calculateFallDamage` FLOORS,
+  READ, javap: `Mth.floor`; the CONTROL, 4 blocks, costs 17.500). **The wolf's 3.069 is under 4 blocks and costs 0,
+  EXECUTED** (accepted by the seat in amendment 1).
+- **WHAT AN END OR AN ABORT DOES (READ, `SelfTestRun.end`), AND THE GOOD NEWS (amendment 1, A5).** Every end path, the
+  FINISHED one, `/rpg selftest stop`, an abort, his quit (`endAtQuit`) and a server stop (`endAtDisable`), goes through the
+  one `end`: `restoreRowRules`, then **`SelfTestSnapshot.restore`, which puts the row's saved blocks back FIRST**
+  (`blocks.drainNewestFirst()`, each `BlockState.update(true, false)`, inline), then his inventory, worn slots and game
+  mode, then his teleport (ASYNC, except at a quit or a server stop, when it is synchronous); **and only after it
+  `SummonRemovals.removeAllOf`, which EJECTS HIM in that tick and removes the body.** So on every end path HR1's ceiling is
+  air again BEFORE he can be put off the blaze. An abort can still put him off a body in the air, for at most the ticks
+  until the teleport lands; he then falls from the dismount point: the top of the body's box (READ, javap:
+  `LivingEntity.dismountVehicle` asks `getDismountLocationForPassenger`; `Entity`'s is `(x, boundingBox.maxY, z)`; the
+  blaze does not override it; the wolf's (`Animal`'s) tries floor spots beside it and falls back to the top). A teleport
+  does not reset his fall distance (GATE-solar-divergence's SAFETY, READ). **Every such drop, EXECUTED
+  (`g4_everyDropAnAbortCanMakeCosts0_theWolfsIsOver3AndUnder4`):** BZ1's rise at its worst 2.440; HR1's held body 1.780;
+  HR1 with the guard failed 2.330; the blaze unplaced at its hover 2.400; the wolf at its apex 3.069. Each costs **0**.
 - **THE HIGHEST HIS FEET EVER ARE IN THIS GATE (`g4_theHighestHisFeetAre`, EXECUTED on INFERRED seats):** **2.419 blocks**
   above the floor's top, on the wolf at its leap's apex (1.709, executed) plus his seat on it (0.81875 x 1.6 − 0.6,
   `RideWolfNumbersTest`'s figures). On the blaze: BZ1 1.840 (14 x 0.110 + 0.300), HR1 1.180; HR1 with the guard failed
-  2.400. **The seat on the blaze, 0.300 = 0.9 − 0.6, is INFERRED:** the blaze's box `sized(0.6, 1.8)` x scale 0.5 and its
-  passenger point at the box's top, less the player's vehicle attachment 0.6 (READ, javap; composed, not executed in game).
-  `RIDEPROBE`'s `him=` y reads it at the boot.
+  1.730. **The seat on the blaze, 0.300 = 0.9 − 0.6, is INFERRED:** the blaze's box `sized(0.6, 1.8)` x its scale (0.5,
+  READ from the shipped `blaze_lantern_blaze.yml` by the test, amendment 1, A11) and its passenger point at the box's
+  top, less the player's vehicle attachment 0.6 (READ, javap; composed, not executed in game). `RIDEPROBE`'s `him=` y
+  reads it at the boot.
 
 ## PART B — THE ROWS OF `third-update`. BEN ONLINE, SURVIVAL, AUTO
 
@@ -411,24 +476,39 @@ As TE1 with `efficiency` at level 3. **TE3-i** `vanilla=none`; **TE3-ii** `vanil
 **THIS ROW SETTLES WHAT NO UNIT TEST CAN: that `CraftVoxelShape.overlaps` takes the block's own frame** (the wiring test's
 fake assumes it). Carried: mage class, a fresh Blaze Lantern at score 120, mana full, the trace ON (the setup: the ride's
 headroom line is written only while `ctx.mobTrace()` is on, READ, `SummonRides`; that is the switch `trace: on` sets and
-the snapshot restores). Steps: the ceiling saved, filled and read (`BLOCKS STONE …`); the cast (`use`); the blaze placed
-on the floor at (2.5, 0, 0.5); `mount`; `probe_ride`; `ride_input "0 0 0 0 1"` held **29 ticks**, read at +4, +12, +16,
-+20, +24, +28; released; 24 ticks; `probe_ride`; dismount; `probe_ride`; `probe_self`.
+the snapshot restores). Steps: at F, the marker h1 summoned (the ceiling's anchor, amendment 1, A2); the ceiling saved,
+filled and read (`BLOCKS STONE …`); the cast (`use`); the blaze placed on the floor at (2.5, 0, 0.5); `mount`;
+`probe_ride`; `ride_input "0 0 0 0 1"` held **13 ticks** (amendment 1, A1: the longest hold whose failure price, swept, is
+2 hurts; SAFETY), read at **+4, +10, +11, +12**; released at +13; **40 ticks**; `probe_ride`; the nine blocks turned back
+to air by `execute at @e[type=minecraft:marker,tag=h1,…] run fill … minecraft:air` (its target depends on the marker,
+never on his height or his place in the saddle); 1 tick; `probe_blocks "AIR -1 2 -1 1 4 1"`; `probe_ride`; dismount;
+`probe_ride`; `probe_self`; the marker killed.
 - **HR1a:** `RIDE mount … summon=blaze_lantern_blaze result=mounted`; the first `RIDEPROBE … on_ground=true`.
 - **HR1b:** exactly ONE `RIDE headroom start … took=no-rise eye=<x>,<y>,<z>` while jump is held, with **y inside (203.790,
   203.900]** (free at the move that ends at 204.0 − 0.1 margin; the window is the ceiling's underside less one tick's rise
-  and the margin, so it does not depend on the inferred seat). Predicted 203.800, on the hold's 9th tick (INFERRED seat).
-- **HR1c:** the `RIDEPROBE` lines at +12 to +28 (after the 9th tick) all read the SAME `body_at` y, below 203.1 (predicted
-  201.880, INFERRED seat); the +4 read is below them.
+  and the margin, so it does not depend on the inferred seat). Predicted 203.800, on the hold's 9th tick (INFERRED seat);
+  over the swept seats 0.00 to 0.70 the 6th to the 12th, always inside the hold.
+- **HR1c:** the `RIDEPROBE` lines at +10, +11 and +12 (after the 9th tick) all read the SAME `body_at` y, below 203.1
+  (predicted 201.880, INFERRED seat); the +4 read is below them. **At a seat under the inferred 0.300 the guard engages
+  later (as late as the 12th tick), and the +10 and +11 reads (at the lowest seats the +12 too: the read's phase against
+  the move is not read) may then still be rising: reported, not a failure, when HR1b's eye is inside its window.** The
+  seat is read at the boot by `RIDEPROBE`'s `him=` y less its `body_at` y.
 - **HR1d, NAMED ABSENCE:** **0 `HURT` lines** in the row. (A suffocation hurt reads `dealer=none dealerType=none` with no
   `cause=`, READ, `SelfTestBlast.hurtLine`; so the absence of every HURT line is the reading.)
 - **HR1e:** after the release, exactly ONE `RIDE headroom stop … took=given`.
-- **HR1f:** the `RIDEPROBE` 24 ticks after the release reads `on_ground=true` (the held body at the slowest sink, 0.114 a
-  tick, is down inside the wait, `hr1_theReadsAfterTheEngagingTickAreTheHeldOnes`); then `RIDE dismount … reason=sneak`;
-  then `RIDEPROBE none …`.
-- **Deleted-rule check:** without the guard, no headroom line, the body rises to the ceiling, and HURT lines appear.
+- **HR1f:** the `RIDEPROBE` 40 ticks after the release reads `on_ground=true` (the wait against the sink is SAFETY's table:
+  41 ticks to the dismount, against 16 for the held body at half the slowed sink).
+- **HR1g, THE CEILING IS AIR BEFORE THE DISMOUNT (amendment 1, A2):** after HR1f, `BLOCKS AIR count=27 box=-1 2 -1 1 4 1`
+  (three rows of nine around the ceiling's row, so a one-block error in his feet's height still covers Y 204; READ,
+  `SelfTestDrivers`' `BLOCKS` writer). **VOID if it is not 27:** the dismount follows anyway (the probe guards nothing),
+  and the ceiling is then put back to air by the restore before any eject (SAFETY, A5). The read is relative to HIS block
+  (`probe_blocks`), so it reads the ceiling's cells only while he sits on the blaze at (2.5, 0, 0.5): the `RIDEPROBE`'s
+  `him=` beside it says where he was. **Then `RIDE dismount … reason=sneak`, then `RIDEPROBE none …`.** The saved-blocks
+  restore at the next row's start then puts air back over air: it has nothing to do.
+- **Deleted-rule check:** without the guard, no headroom line, the body rises 13 ticks (to 202.430, his eye into the
+  stone at the inferred seat), and HURT lines appear.
 - **VOID** if HR1a's first `RIDEPROBE` is not on the ground, or the line before the cast is not `BLOCKS STONE count=9
-  box=1 3 -1 3 3 1` (READ, `SelfTestDrivers`' `BLOCKS` writer).
+  box=1 3 -1 3 3 1`, or HR1g is not 27.
 
 ### BZ1 — THE BLAZE RIDDEN (#579, #581). AUTO (DRIVEN, IN THE SADDLE), SURVIVAL
 
@@ -439,12 +519,21 @@ floor's absolute height (`execute positioned ~ 201 ~ …`), read by `probe_at` a
 - **BZ1b, THE RISE:** jump held; two `RIDEPROBE` lines 10 ticks apart (`bz1_theRise_…`): **`body_at` y of the second less
   the first = 1.100 ± 0.010**. The tolerance's basis: two reads each printed to 3 decimals carry 0.001 of rounding; ±0.010
   holds that with margin. **The band EXCLUDES:** no rise (0.000), the sink's rate risen (1.900), the slowed sink (1.140),
-  the rise with vanilla's gravity left in (0.300), one tick more or fewer (1.210, 0.990), all executed.
+  the rise with vanilla's gravity left in (0.300), one tick more or fewer (1.210, 0.990), all executed. **NOT EXCLUDED,
+  UNREAD (amendment 1, A11): vanilla's own blaze drift** (`Blaze.aiStep`'s vertical terms while it is ridden), which no
+  test models; a reading off the band by such a term is a finding, not a pass.
 - **BZ1c, THE SINK, RECORDED, NOT BOUND:** released, the six reads 4 apart: `body_at` y falls at every read until a read
   shows `on_ground=true`, and then holds. **The rate is reported, not bound:** the 0.114 a tick (0.6 x 0.19) is #579's
   INFERRED read of `Blaze.aiStep`, not re-read here.
 - **BZ1d, THE GOAL SILENT WHILE RIDDEN:** from the mount to the first click, **83 ticks** (`bz1_theGoalSilentWindow_…`) with
-  z1 inside its range (8 blocks; range 24): **0 `SUMMON shot` lines** in that span.
+  z1 inside its range (8 blocks; range 24): **0 `SUMMON shot` lines** in that span. **ITS CONTROL, BESIDE THE 83
+  (amendment 1, A9; READ):** an UNRIDDEN blaze shoots a hostile that appears in range within about **2 ticks**. The goal
+  runs every other server tick (`SummonSentryGoal`'s javadoc, READ there, not re-read in the jar); `SummonSentry.choose`
+  has no acquire delay (a fresh eligible target in range and sight is `ACQUIRED` on the first goal tick that sees it);
+  `SummonSentry.burst` fires shot 1 on that same goal tick when `now − lastStart ≥ burst_every_ticks` (50), and a body
+  that never burst reads `NEVER` (`SummonStore.lastBurst`), as this fresh blaze does. **83 is about 40 times that.** z1
+  is summoned in the mount's own tick, so the goal never sees it unridden before the mount. BZ1j stays the in-row proof
+  that the goal can still shoot.
 - **BZ1e, ONE CLICK, THE BURST:** `reload` (the driven left click with the lantern in hand): **three `SUMMON saddle-shot`
   lines, `n=1/3`, `2/3`, `3/3`, their `tick=` 0, 4 and 8 apart, one `burst=` value** (`bz1_theBurst_0_4_8_…`). **Each
   bolt strikes z1:** `SUMMON hit … victim=<z1> authored=30.000 score=120 sent=36.000 crit=none class=0 level=0
@@ -454,16 +543,24 @@ floor's absolute height (`execute positioned ~ 201 ~ …`), read by `probe_at` a
   click (after the mount, and 40 ticks later) **EQUAL** (the control: night, NoAI); the read after the burst **lower**.
 - **BZ1f, A SECOND CLICK 11 TICKS LATER:** ONE `SUMMON burst-refused … remaining=39` (50 − 11, through the store's clock,
   `bz1_theSecondClick_remaining39`) and **0 `saddle-shot` lines** after it before the cow click.
-- **BZ1g, NO ORDER STORED:** every `SUMMONPROBE` after a click reads **`directed=none`**.
+- **BZ1g, NO ORDER STORED:** every `SUMMONPROBE` after a SADDLE click (after BZ1f's, and after BZ1h's) reads
+  **`directed=none`** (READ: `SummonService.direct` returns before its ray when `rides.bite` or `rides.burst` takes the
+  click, so `store().direct` is never reached from the saddle). Its control is BZ1k.
 - **BZ1h, A CLICK AT THE NoAI COW** (turned to yaw 180, 52 ticks after the first click, the clock clear,
   `bz1_theCowClick…`): one `SUMMON bolt-spared … victim=<c1> reason=passive` **for each bolt that strikes it, predicted
-  THREE** (READ, `SummonBolt.fly`: the line is written per strike; the brief's "one" is OPEN FOR THE SEAT); **0 `SUMMON
+  THREE** (READ, `SummonBolt.fly`: the line is written per strike; THREE accepted by the seat in amendment 1); **0 `SUMMON
   hit … victim=<c1>`**; c1's two `PROBE` reads, before and after, **EQUAL** (a cow is seeded, READ,
   `MobNameplateManager.seed`).
 - **BZ1i, THE DISMOUNT ON THE GROUND:** `RIDEPROBE … on_ground=true`, then `RIDE dismount … reason=sneak`, then
   `RIDEPROBE none`.
 - **BZ1j, THE GOAL RESUMES:** in the 100 ticks after the dismount, a `SUMMON shot … n=1/3` whose `tick=` is **at or after
   the cow click's `burst=` + 50**.
+- **BZ1k, BZ1g'S CONTROL (amendment 1, A8), AFTER BZ1j'S WINDOW SO IT DOES NOT DISTURB IT:** dismounted, facing z1 (yaw
+  −90), the lantern in hand, ONE driven click (`reload`), and one tick later `SUMMONPROBE … directed=<z1>`: the order the
+  saddle never stores, stored by the same click off the saddle (READ: unridden, `SummonService.direct` ray-traces 32
+  blocks, skipping his own blaze by `CombatSides.refused`, and on `CastResult.Success` calls `store().direct`; the
+  precedent is `GATE-blaze-lantern.md` BL6, which read `directed=<b6f>` after a driven `reload`). 3 ticks, no new step.
+  **If it reads `directed=none`, BZ1g is VOID** (its instrument never showed an order), not passed.
 
 ### BW1 — THE BONE WHISTLE'S RIDDEN JUMP (#577). AUTO (DRIVEN, IN THE SADDLE), SURVIVAL
 
@@ -493,15 +590,34 @@ sound is `entity.wolf.growl` (`bone_whistle_leap.yml`, Ben's); the bite's `entit
 cooldowns (the known limit) and gets no row. **Before it, C13 (the booter turns the trace on).** He is where the second
 run's restore left him (his own ground). The booter tells him the steps, which he follows:
 
+**RL1'S SAFETY (amendment 1, A7). RL1 IS ORDINARY PLAY, OUTSIDE THE PLANNED SUM:** on his own ground, at the world's own
+time, with natural spawns back on (each run's restore puts the spawn rules and the time back), and nothing staged.
+**NEITHER ABILITY CAN HURT, IGNITE, PUSH OR SLOW ITS CASTER (READ):**
+- **`smolder`** (`content/abilities/smolder.yml`): four pulses 30 ticks apart, each `on_hit` one `damage` of 160 fire
+  within 12 blocks. The pulses resolve in `CastExecutor.ringPass`, which skips the caster by id (`c.id().equals(caster.id())
+  … continue`), and only bodies `MobHostility.harms` admits. **To a mob near him:** 160 fire per pulse, and the fire
+  element's scorch through the hit (its description: "scorches").
+- **`solar_grenade`** (`solar_grenade.yml`): a thrown projectile; on its hit 8 fire, a visual, a `burst` (radius 4: 6
+  fire and `rooted` for 60 ticks) and an `area` (radius 4, 100 ticks, 2 fire every 20). The projectile's ray ignores the
+  caster (`ProjectileFlight`, `world.castRay(…, caster.id(), …)`, `LiveTargets.except`); the burst and the area resolve in
+  `EffectApplier.applyToEach`, which skips the caster by id. **To a mob near the landing:** 8, then 6 and rooted (it
+  cannot move for 3 seconds), then 2 a second for 5 seconds.
+- **HOW HE HOLDS A STONE (READ):** the run's restore puts back his inventory and his held slot as they were at the run's
+  start (`SelfTestSnapshot`, `getContents` then `setContents`, `setHeldItemSlot`). His join converges the stone when it is
+  switched on (`RpgListeners.convergeStone`); his profile reads `"stoneEnabled": true` and stores no stone slot, so it is
+  `LockedSlots.DEFAULT_STONE_SLOT`, 7 (**his eighth hotbar key**; the star is in the ninth, `nexusSlot` 8). He joined for
+  this boot, so it is there. **No command hands a stone** (READ: `RpgCommand` has none); if it is missing, the relog of
+  step 5 to 7 converges it, and step 2 is then done after step 7.
+
 1. Type `/rpg mana refill`.
-2. Hold the ability stone in your hand. **Do not left-click** (left is Ember Step, a dash).
+2. Press **8** to hold the Ability Stone (your eighth hotbar slot). **Do not left-click** (left is Ember Step, a dash).
 3. Press **Q** once (Smolder, your ultimate). It casts.
 4. Right-click once, toward open ground (Solar Grenade). It casts.
 5. Disconnect from the server.
 6. Wait about 20 seconds.
 7. Join again.
 8. Type `/rpg mana refill`.
-9. Hold the stone. Press **Q** once. It should say it is still cooling down.
+9. Press **8** to hold the stone. Press **Q** once. It should say it is still cooling down.
 10. Right-click once toward open ground. It should cast.
 11. Tell the booter you are done.
 
@@ -526,9 +642,12 @@ run's restore left him (his own ground). The booter tells him the steps, which h
 - **SEAT PLACEHOLDERS read here, none set here:** the bite's `entity.evoker_fangs.attack` (2026-12-17); the headroom margin
   0.1 (#583); the saddle-bolt rules (K6, 2026-12-17). No number a player sees is added by this branch.
 - **CC'S CALLS (not made by the brief):** one probe serves AR and TE; the bodies placed while he rides are placed at the
-  floor's absolute height; HR1's dismount is under its ceiling, on the ground; RL1 runs on his own ground after the runs
+  floor's absolute height; HR1's dismount is on the ground with its ceiling already air (amendment 1, A2); RL1 runs on his own ground after the runs
   with Smolder and Solar Grenade, his cell's defaults; RL1's remaining time is derived, not printed; AR1's Defense is read
-  10 ticks after the arrival.
+  10 ticks after the arrival. **Amendment 1's calls:** the hold 13 (A1's rule chose it; the reads +4, +10, +11, +12); the
+  sink wait 40 (it covers a failed guard's body at half the slowed sink, 26); the air read three rows tall, count 27; the
+  marker anchor (summoned `NoAI:1b` for the lint `MOB_ACT_UNSTAGED`, which flags any summon without it); BZ1k's place
+  after BZ1j's last read; the combined A1-and-A4 sweep (3 hurts, 52.500), which no ruling asked for.
 
 ## THE BOOT'S READINGS
 
