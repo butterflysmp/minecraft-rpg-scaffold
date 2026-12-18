@@ -1807,3 +1807,57 @@ used: one boot, at the top head.**
 **OPEN FOR BEN, unanswered, none blocking:** players in SURVIVAL can hurt each other by the paths that land today
 (never his ruling); Soul Bond rolls on the Blaze Lantern; the dismount under a ceiling; the creative fix reaches live
 only with update 3; PR #566 (the CI-carried merge rule) and #567 (the helpers) to approve at the merge.
+
+### 2026-12-18. THE GATE IS BUILT AS #584 AND SENT BACK ONCE (AMENDMENT 1). BEN OPENS UPDATE 4: THE DRAGON FIGHT
+
+**#584 `gate/third-update` `83be4ec5` (tree `8828dd0f`), on `u3/l-ride-headroom` `eab97fab`. CI green, both runs (read by
+the seat). NOT APPROVED. NOT BOOTED.** 14 files: the gate, its scenario, one read-only probe (`probe_enchants`), three
+new tests, four count restatements. The builder raised the tier to FULL (checking it wounds Ben); the seat agrees.
+
+**The seat read the gate file whole and the scenario whole from origin. A first-pass review ran.** As briefed: one boot,
+two commands and the relog row; SURVIVAL; this gate's own scenario plans 0.000 (the boot's planned sum 1.200, the frozen
+RD1's); both mobs NoAI, night; exactly one ask; every row of #582 named NOT RUN with Ben's words.
+
+**THE SEAT'S OWN FINDINGS, before the review reported:**
+- HR1's failure price (35.000, two hurts) rested on an INFERRED seat height. The review then worked it: the count
+  holds only for a seat of 0.28 or more (the gate's is 0.300); below that it is three hurts, 52.5. **The seat's brief
+  said "at most two hurts" and set a hold (20 ticks past engagement) that does not deliver it. The seat's error.**
+- C14 said RL1 "is expected to move his profile's saved cooldowns". #569 writes nothing to saved data (read again
+  from #569's body). A cooldown in a saved file would be a FINDING, not an expectation.
+
+**AMENDMENT 1, sent to the builder (A1 to A11):**
+- A1: HR1's hold cut to 16 ticks; the failure price EXECUTED as a maximum over seats 0.00 to 0.70 and three sink
+  rates, the in-wall rule read from the jar; shorten further until the bound is two hurts, or STOP with the table.
+- A2: the ceiling turned to air and READ as air BEFORE HR1's dismount (a dismount lands him at the top of the
+  body's box; with the body still up, that was his head in the stone, unpriced).
+- A3: G4 says what is true: `probe_ride` is a reading, never a guard; each dismount follows a fixed wait, its margin
+  stated; a wait-for-ground step is used if one exists and none is added.
+- A4: Ben's own Shift during a held rise priced as a stated risk. A5: the ceiling is restored before the eject on
+  every end path (the review's read; the builder reads it itself).
+- A6: C14 corrected. A7: RL1's safety written (can Smolder or Solar Grenade hurt its caster: STOP if so; how he holds
+  a stone after the restore). A8: BZ1g gets a control or the label RECORDED, NO CONTROL. A9: BZ1d states the unridden
+  goal's first-shot delay beside its 83. A10: whether a non-wait step costs a tick, READ. A11: the blaze's scale read
+  from content.
+- **RULED:** the wolf's 3.069 drop is accepted (under 4, costs 0, executed); three `bolt-spared` lines in BZ1h.
+
+**UPDATE 4. BEN, word for word:**
+> in the meantime, can we work on update 4?
+
+(dialog: "Something new from me")
+> With Update 4 I want to finish the dragon fight.
+
+**What exists, read:** the seat read `PLAN-dragon-fight.md` section 6 (the build order, F1 to F12) and section 7 (OPEN, FOR
+BEN) at `eab97fab`. A helper read both dragon plans and the fight's code and content (its word, not the seat's): F1 to
+F9 are built and booted, and Ben has won the fight; **F10 (Endermen and waves), F11 (one guaranteed item per player)
+and F12 (dialogue) are not built**; the fight is entered only by an op on a dev server (`/rpg fight ...`, the Rift);
+the win gives no item and no XP (`content/loot/cascade.yml` has `sources: {}`); the four fight mobs exist only by
+`/rpg spawn`.
+
+**The seat's dialog, which pieces update 4 builds (four options: waves and Endermen; a reward for winning; a real
+way in; dialogue). BEN, word for word:**
+> Waves and Endermen, A reward for winning, The rewards are not in yet so we have to do that too
+
+**The seat's reading, marked as the seat's:** waves and Endermen (F10) and the reward (F11) are in; the reward ITEMS do
+not exist yet and are part of the work; the real way in and dialogue were not picked and stay out. His earlier word on
+waves (2026-11-21, "I don't want to start waves yet") is replaced by this pick. **Nothing is briefed: the wave groups
+and the reward items are his to describe (stop 3), and the seat asks next.** Update 4 stacks above `gate/third-update`.
