@@ -80,7 +80,9 @@ class VoidrenEyeContentTest {
     void theWeaponAsAuthored() {
         WeaponDefinition w = eye();
         assertEquals("Voidren Eye", w.displayName());
-        assertEquals(Rarity.RARE, w.rarity(), "SEAT PLACEHOLDER 2026-12-18: the old set's rarity");
+        // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3, "A quick fix for update 4, Voidren Eye should be
+        // Epic rarity."): was RARE, "SEAT PLACEHOLDER 2026-12-18: the old set's rarity".
+        assertEquals(Rarity.EPIC, w.rarity(), "Ben's ruling, 2026-12-18");
         assertEquals("void", w.element());
         assertEquals(WeaponClass.SUMMONER, w.weaponClass());
         assertEquals("popped_chorus_fruit", w.material(), "SEAT PLACEHOLDER 2026-12-18");
@@ -157,11 +159,13 @@ class VoidrenEyeContentTest {
      * No recipe names it, and it joins EXACTLY the dragon's source and no other. RESTATED 2026-12-18 (F11, the reward):
      * was "no loot file, and no recipe, names it" (assertFalse over every loot and recipe file's whole text); Ben gave it
      * as a reward item in his own words, so it now joins the dragon_fight source's rare pool, exact to exact.
+     * RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): the rare pool became the epic pool; was the line
+     * "rare: [voidren_eye]".
      */
     @Test
     void itIsInNoLootPoolAndNoRecipe() throws IOException {
-        assertEquals(List.of("rare: [voidren_eye]"), ShippedLootPools.nonCommentLinesNaming("loot", EYE),
-                "one loot line names it: the dragon's rare pool");
+        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, voidren_eye]"),
+                ShippedLootPools.nonCommentLinesNaming("loot", EYE), "one loot line names it: the dragon's epic pool");
         assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming(EYE),
                 "it joins exactly the dragon's source and no other, dev sources counted");
         int read = 0;

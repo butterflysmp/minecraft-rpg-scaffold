@@ -146,5 +146,7 @@ class CataloguePreDiscoveredTest {
     // that adds, removes or re-rarities a listed piece moves these; restate them with the date.
     // RESTATED 2026-12-18 (R1): + whisper_of_the_void, epic, listed: EPIC 1 -> 2, TOTAL 108 -> 109.
     // RESTATED 2026-12-18 (R2): + voidren_eye, rare, listed: RARE 9 -> 10, TOTAL 109 -> 110.
-    private static final int COMMON = 65, UNCOMMON = 30, RARE = 10, EPIC = 2, LEGENDARY = 3, EXOTIC = 0, TOTAL = 110;
+    // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): voidren_eye rare -> epic, so it is no longer
+    // prediscovered: RARE 10 -> 9, EPIC 2 -> 3, TOTAL unchanged at 110.
+    private static final int COMMON = 65, UNCOMMON = 30, RARE = 9, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 110;
 }

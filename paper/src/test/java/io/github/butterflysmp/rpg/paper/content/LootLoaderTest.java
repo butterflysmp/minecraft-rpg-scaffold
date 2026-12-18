@@ -36,9 +36,10 @@ class LootLoaderTest {
     /** Each fixture item and its own rarity, as the content gives them (weapons/*.yml). */
     // RESTATED 2026-12-18 (F11, the reward): + knell_beam and whisper_of_the_void (epic) and voidren_eye (rare), the
     // dragon_fight source's pools, each its own file's rarity, so the shipped table loads here.
+    // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): voidren_eye RARE -> EPIC, its file's rarity now.
     private static final Map<String, Rarity> ITEMS = Map.of("emberblade", Rarity.RARE, "locust", Rarity.RARE,
             "dragons_plume", Rarity.LEGENDARY, "volley_stone", Rarity.EXOTIC, "knell_beam", Rarity.EPIC,
-            "whisper_of_the_void", Rarity.EPIC, "voidren_eye", Rarity.RARE);
+            "whisper_of_the_void", Rarity.EPIC, "voidren_eye", Rarity.EPIC);
 
     private static java.util.Optional<Rarity> rarityOf(String id) {
         return java.util.Optional.ofNullable(ITEMS.get(id));

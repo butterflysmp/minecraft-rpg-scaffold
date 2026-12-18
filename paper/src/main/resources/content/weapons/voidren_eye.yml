@@ -9,7 +9,9 @@
 #
 # WHAT EACH KEY DOES HERE (shaped as blaze_lantern.yml; the summon's own numbers are voidren_eye_guardian.yml's):
 #   element void          the brief's. The summon hits in the WEAPON's element (E1).
-#   rarity rare           SEAT PLACEHOLDER 2026-12-18: the old Voidren set's rarity. OPEN FOR BEN.
+#   rarity epic           Ben's ruling, 2026-12-18, verbatim: "A quick fix for update 4, Voidren Eye should be Epic
+#                         rarity." No longer a placeholder. (Until then: rare, "SEAT PLACEHOLDER 2026-12-18: the old
+#                         Voidren set's rarity. OPEN FOR BEN.")
 #   material              popped_chorus_fruit, SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN. Used by no other item of ours
 #                         (grep of content/, 2026-12-18), and READ (javap, 26.3 jar, Items): registered as a plain item
 #                         with no properties, so its vanilla right click does nothing.
@@ -17,8 +19,9 @@
 #   cost 60 mana          the Blaze Lantern's (SEAT PLACEHOLDER 2026-12-18).
 #   NO left_click         it has no Mark: nothing directs it (Ben: "Only mobs attacking me").
 #   NO flavor             a flair line is Ben's alone, and he gave none.
-#   NO recipe, ONE pool   the rare pool of cascade.yml's source dragon_fight, the dragon fight's reward, and no other
-#                         source (F11, 2026-12-18); otherwise /rpg give. (Until then: "NO loot, obtained ONLY by /rpg give;
+#   NO recipe, ONE pool   the epic pool of cascade.yml's source dragon_fight, the dragon fight's reward, and no other
+#                         source (F11, 2026-12-18; the rare pool until F11 amendment 3 the same day, when Ben ruled it
+#                         epic); otherwise /rpg give. (Until then: "NO loot, obtained ONLY by /rpg give;
 #                         the dragon's reward pool is a later PR.")
 #
 # THE CAP (Ben's D6, standing): with another summon weapon's summon alive at max_summons 1 the cast is REFUSED, as the
@@ -29,7 +32,7 @@
 id: voidren_eye
 display_name: "Voidren Eye"
 element: void
-rarity: rare
+rarity: epic
 class: summoner
 material: popped_chorus_fruit
 triggers:
