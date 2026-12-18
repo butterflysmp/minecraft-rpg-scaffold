@@ -55,25 +55,45 @@ class FightRewardContentTest {
         assertTrue(s.table().guaranteed(), "the last tier is guaranteed");
     }
 
-    /** Exactly these pools: no legendary pool (Dragon's Plume is not added), the two epics, the one rare. */
+    /**
+     * Exactly these pools: the Plume's legendary (Ben's ruling), the two epics, the one rare. RESTATED 2026-12-18 (F11
+     * amendment 2; Ben: "The Dragons Plume will join the reward pool"): was "no legendary pool (Dragon's Plume is not
+     * added)", with an assertion that no legendary pool exists and that no dragon_fight pool names dragons_plume.
+     */
     @Test
     void theShippedSourcesPoolsAreExactlyThese() {
         Map<Rarity, List<String>> want = new EnumMap<>(Rarity.class);
+        want.put(Rarity.LEGENDARY, List.of("dragons_plume"));
         want.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void"));
         want.put(Rarity.RARE, List.of("voidren_eye"));
         assertEquals(want, dragonFight(false).pools());
-        assertFalse(dragonFight(false).pools().containsKey(Rarity.LEGENDARY), "no legendary pool");
-        assertEquals(List.of(), ShippedLootPools.sourcesNaming("dragons_plume").stream()
-                .filter("dragon_fight"::equals).toList(), "Dragon's Plume is in no pool of the dragon's");
-        assertFalse(ShippedLootPools.sourcesNaming("dragons_plume").isEmpty(),
-                "CONTROL: the walk sees dragons_plume in the dev example's legendary pool");
+        assertEquals(List.of("dragons_plume"), dragonFight(false).pools().get(Rarity.LEGENDARY), "the legendary pool");
         assertEquals(dragonFight(false).table().tiers(), dragonFight(true).table().tiers(), "the same tiers on a dev server");
         assertEquals(dragonFight(false).pools(), dragonFight(true).pools(), "and the same pools");
     }
 
     /**
-     * THE TRUE ODDS, EXECUTED: the table's (legendary 2%, epic 12.74%, rare 85.26%, nothing 0%), and what is GIVEN once
-     * the empty legendary pool falls through (epic 13%, rare 87%). Printed for the PR body.
+     * AMENDMENT 2, E3 (Ben, 2026-12-18: "The Dragons Plume will join the reward pool"): DRAGON'S PLUME JOINS EXACTLY THE
+     * DRAGON'S SOURCE AND NO OTHER on a live load; on a dev load, the dragon's and the dev example. Two instruments, as
+     * for the other three items: the one non-comment loot line, and the loaded sources.
+     */
+    @Test
+    void dragonsPlumeJoinsExactlyTheDragonsSourceAndNoOther() {
+        assertEquals(List.of("dragon_fight"), ShippedLootPools.load(false, capturing()).get("cascade").sources()
+                .entrySet().stream().filter(e -> e.getValue().pools().values().stream()
+                        .anyMatch(p -> p.contains("dragons_plume"))).map(Map.Entry::getKey).toList(), "live: one pool");
+        assertEquals(List.of("dragon_fight", "dev_example_not_a_drop"), ShippedLootPools.sourcesNaming("dragons_plume"),
+                "dev: the dragon's and the dev example");
+        assertEquals(List.of("legendary: [dragons_plume]", "legendary: [blaze_kings_staff, dragons_breath, dragons_plume]"),
+                ShippedLootPools.nonCommentLinesNaming("loot", "dragons_plume"),
+                "the two loot lines that name it, nothing else");
+    }
+
+    /**
+     * THE TRUE ODDS, EXECUTED, and what is GIVEN. RESTATED 2026-12-18 (F11 amendment 2; Ben: "The Dragons Plume will
+     * join the reward pool"): the legendary pool is no longer empty, so nothing falls through and what is given equals
+     * the table's own odds, legendary 2%, epic 12.74%, rare 85.26%. Was: given "epic 13.000%, rare 87.000%, legendary
+     * 0.000%" and per item "6.500 6.500 87.000". Printed for the PR body.
      */
     @Test
     void theTrueOddsAndWhatIsGiven_executed() {
@@ -88,11 +108,14 @@ class FightRewardContentTest {
         System.out.println("F11 ODDS table " + table);
         System.out.println("F11 ODDS given " + gave);
         assertEquals("legendary 2.000%, epic 12.740%, rare 85.260%, nothing 0.000%", table);
-        assertEquals("epic 13.000%, rare 87.000%, legendary 0.000%", gave);
+        assertEquals("epic 12.740%, rare 85.260%, legendary 2.000%", gave);
         assertTrue(FightRewards.alwaysGives(s.table(), s.pools()), "a roll always gives one item");
-        // Per item, uniform within a rarity (Ben, 2026-11-19): 6.5% each epic, 87% the Voidren Eye.
-        assertEquals("6.500 6.500 87.000", String.format(Locale.ROOT, "%.3f %.3f %.3f",
-                100 * given.get(Rarity.EPIC) / 2, 100 * given.get(Rarity.EPIC) / 2, 100 * given.get(Rarity.RARE)));
+        // Per item, uniform within a rarity (Ben, 2026-11-19): the Plume, each epic, the Voidren Eye.
+        String perItem = String.format(Locale.ROOT, "dragons_plume %.3f knell_beam %.3f whisper_of_the_void %.3f"
+                        + " voidren_eye %.3f", 100 * given.get(Rarity.LEGENDARY), 100 * given.get(Rarity.EPIC) / 2,
+                100 * given.get(Rarity.EPIC) / 2, 100 * given.get(Rarity.RARE));
+        System.out.println("F11 ODDS per item " + perItem);
+        assertEquals("dragons_plume 2.000 knell_beam 6.370 whisper_of_the_void 6.370 voidren_eye 85.260", perItem);
     }
 
     /**

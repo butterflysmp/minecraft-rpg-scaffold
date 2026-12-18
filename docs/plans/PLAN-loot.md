@@ -208,3 +208,12 @@ cascading loot table system for all drops, not just this fight"). The "Status" l
   `FightLoader` against the loaded tables (not loaded, a dev source, or able to give nothing are refused by name; core's
   `FightRewards.alwaysGives`).
 - **Still open:** the content layout (section 5). The guaranteed-last-tier reading is now relied on by a shipped source.
+
+**2026-12-18, later the same day (F11 amendment 2): the pool is Ben's.** Word for word: "The Dragons Plume will join the
+reward pool". The source's pools are now legendary `[dragons_plume]`, epic `[knell_beam, whisper_of_the_void]`, rare
+`[voidren_eye]`. The bullets above that say "no legendary pool" and "the empty legendary pool falls through" are the first
+build's, kept as the record. **Nothing falls through at this source any more**, so what is given equals the table's own
+true odds, **EXECUTED** (`FightRewardContentTest`): legendary 2.000%, epic 12.740%, rare 85.260%; per item dragons_plume
+2.000%, knell_beam 6.370%, whisper_of_the_void 6.370%, voidren_eye 85.260%. The fall-through is still executed, on a
+fixture source (`FightRewardsTest`). `dragons_plume` is now named by two sources on a dev server (this one and
+`dev_example_not_a_drop`) and by one on a live server. The Loaded line does not move.

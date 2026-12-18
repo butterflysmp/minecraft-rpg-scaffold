@@ -481,6 +481,11 @@ fifteenth). Of `knell_beam`, earlier (`PLAN-weapon-tiers.md`): "Nothing right no
 **What is a placeholder:** the three odds, the pool (Dragon's Plume out), who is paid (a downed player in), the two
 chat lines' wording, and the gear score banded on the receiver (`/rpg give`'s rule, carried). Built as section 6.15.
 
+**THE POOL, RULED LATER THE SAME DAY (Ben, 2026-12-18, word for word): "The Dragons Plume will join the reward pool".**
+The two sentences above that keep the Plume out ("No legendary pool", "the pool (Dragon's Plume out)") are the first
+build's, kept as the record. The pool is now legendary `dragons_plume`, epic `knell_beam` and `whisper_of_the_void`,
+rare `voidren_eye`; the tiers are unchanged and are still SEAT PLACEHOLDERS. Built as F11 amendment 2 (section 6.15).
+
 ---
 
 ## 2. SEAT READINGS
@@ -1991,6 +1996,16 @@ inventory). Nothing in the Catalogue or convert-on-arrival was changed.
 - the gear score banded on the receiver (built: `/rpg give`'s rule);
 - the two chat lines' wording.
 
+**AMENDMENT 2, 2026-12-18: THE POOL IS RULED. Ben, word for word: "The Dragons Plume will join the reward pool".** The
+first item of the list above is answered, and the "no legendary pool" text earlier in this section is the first build's,
+kept as the record. `cascade.yml`'s `dragon_fight` now has `legendary: [dragons_plume]` (READ: `dragons_plume.yml` is
+`rarity: legendary`, so the loader accepts it). Nothing falls through on the shipped source any more, so what is GIVEN is
+the tiers' own odds, **EXECUTED** (`FightRewardContentTest`, printed): **legendary 2.000%, epic 12.740%, rare 85.260%**;
+per item **dragons_plume 2.000%, knell_beam 6.370%, whisper_of_the_void 6.370%, voidren_eye 85.260%**. The fall-through
+mechanism stays executed on a fixture source with no legendary pool (`FightRewardsTest`). On a live server the Plume is in
+one pool, the dragon's; on a dev server also in `dev_example_not_a_drop`'s. The Loaded lines do not move (they print the
+source count and ids only). Still SEAT PLACEHOLDERS: the odds 2 / 13 / 100, and the other four items above.
+
 **Its gate owes (FULL; no rows written here):** a win with two entrants, one downed, each paid one item and the summary
 line; an onlooker not paid; a full inventory held and handed over at the return, never on the arena floor; `fight leave`
 in the window; a quit in the window and the hand-over at the next login; the dev route (`dragon kill`) paying the same
@@ -2065,6 +2080,9 @@ way; and what Ben sees.
     paid (built: yes), no broadcast (built: none), the gear score banded on the receiver, and the two chat lines'
     wording. **And one for the seat:** a held reward is lost if its player is offline when the server stops (§6.15);
     keeping it across a restart needs saved player data.
+    **The pool ANSWERED 2026-12-18:** "The Dragons Plume will join the reward pool" (§1 sixteenth, §6.15 amendment 2).
+    The given odds are now legendary 2%, epic 12.74%, rare 85.26%. Still open: the odds themselves, a downed player
+    paid, no broadcast, the gear score on the receiver, the wording, and the held reward lost across a restart.
 
 ---
 
