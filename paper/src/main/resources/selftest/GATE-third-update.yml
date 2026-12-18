@@ -1,0 +1,418 @@
+# GATE-third-update (docs/gates/GATE-third-update.md): THE ONE GATE FOR UPDATE 3 (the seat's brief "G3", 2026-12-18), its
+# AUTO rows. Typed by Ben ALONE, SECOND, after /rpg selftest solar-divergence (that gate's own frozen scenario):
+#   /rpg selftest third-update
+# SURVIVAL (the run refuses any other mode, SelfTestGuard), on the pad, at night (18000), weather clear, difficulty normal,
+# no natural spawns; each put back by the run's restore. EVERY ROW STAGES ITSELF (the row-start clean, then return,
+# clear_inventory, clear_state, accessory clear). PLANNED DAMAGE TO HIM: 0.000. Every staged mob is NoAI.
+#
+# AR1 to AR4: vanilla gear converts on arrival (#571, #572). TE1 to TE3: the three tool enchants on the real item (#573),
+# read by probe_enchants (the one read-only probe this gate adds, G11). HR1: the headroom guard under a stone ceiling
+# (#583). BZ1: the blaze ridden (#579, #581). BW1: the Bone Whistle's ridden jump (#577). ASK1: the one ask, last.
+#
+# THE FRAME: every row's stand is F, the pad's middle block, facing east (yaw -90). The pad's floor is Y 200, so its top is
+# 201.0 (SelfTestPadShape.FLOOR_Y). IN A SADDLE NO STEP TELEPORTS HIM: his view is set by `rotate @s <yaw> <pitch>`
+# (ScenarioLint.turns). A body placed while he rides is placed at the floor's absolute height, `positioned ~ 201 ~`, so the
+# place does not depend on where the saddle holds him.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - wait: 20
+  - probe_self: ""
+
+# AR1 (#571): A VANILLA PIECE PUT ON HIS LEGS CONVERTS WHERE IT IS WORN. His Defense read with his legs empty, then the
+# golden leggings put on the worn slot: one `ARRIVAL minted ... slot=37 ... weapon=golden_leggings`; the piece worn is ours
+# (`gear=armor:golden_leggings`); his Defense rises by the piece's own figure at the line's score, read 10 ticks later.
+AR1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 20
+  - cmd: "rpg stats"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs with minecraft:golden_leggings"
+  - wait: 2
+  - probe_armor: ""
+  - probe_enchants: "37"
+  - wait: 10
+  - cmd: "rpg stats"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+
+# AR2 (#572): AN ENCHANTED, WORN VANILLA TOOL CONVERTS IN THE HAND. An iron pickaxe with Efficiency III and Unbreaking II and
+# 100 damage put in the selected (empty) slot: one `ARRIVAL minted ... weapon=iron_pickaxe wear=100 vanilla_enchants=2`;
+# the held pickaxe is ours, its vanilla enchantments gone, its damage kept.
+AR2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - wait: 2
+  - cmd: 'item replace entity @s weapon.mainhand with minecraft:iron_pickaxe[enchantments={"minecraft:efficiency":3,"minecraft:unbreaking":2},damage=100]'
+  - wait: 2
+  - probe_held: ""
+  - probe_enchants: "held"
+
+# AR3 (#572): A VANILLA SHIELD PUT IN THE OFF HAND CONVERTS THERE: one `ARRIVAL minted ... slot=40 ... weapon=shield`, and
+# the off hand holds ours.
+AR3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand with minecraft:shield"
+  - wait: 2
+  - probe_held: ""
+  - probe_enchants: "40"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+
+# AR4 (#572): VANILLA SHEARS GIVEN INTO HIS INVENTORY CONVERT: one `ARRIVAL minted ... weapon=shears`, and the shears he
+# then holds are ours.
+AR4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - wait: 2
+  - cmd: "give @s minecraft:shears"
+  - wait: 2
+  - hold: shears
+  - wait: 1
+  - probe_enchants: "held"
+
+# TE1 (#573): OUR SILK TOUCH PUTS VANILLA'S ON THE ITEM, AND TAKES IT OFF. A minted iron pickaxe, its enchants cleared; Silk
+# Touch added and unlocked to I but not active (CONTROL: nothing carried); made active (silk_touch:1, vanilla's lines
+# hidden); deactivated (nothing carried, the lines no longer hidden).
+TE1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 silk_touch"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 1"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg enchant deactivate 0"
+  - wait: 2
+  - probe_enchants: "held"
+
+# TE2 (#573): OUR FORTUNE AT ITS TOP LEVEL, III, PUTS VANILLA'S FORTUNE III ON THE ITEM, AND TAKES IT OFF.
+TE2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 fortune"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 3"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg enchant deactivate 0"
+  - wait: 2
+  - probe_enchants: "held"
+
+# TE3 (#573): OUR EFFICIENCY III PUTS VANILLA'S EFFICIENCY V ON THE ITEM, AND TAKES IT OFF.
+TE3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 efficiency"
+  - wait: 2
+  - cmd: "rpg enchant level 0 0 3"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg enchant deactivate 0"
+  - wait: 2
+  - probe_enchants: "held"
+
+# HR1 (#583): DRIVEN, IN THE SADDLE: THE HEADROOM GUARD UNDER A STONE CEILING. A 3 x 3 stone ceiling at Y 204 (its underside
+# 204.0, three blocks above the floor's top), saved first so the run's restore puts the air back. A marker h1 is left at F
+# before the mount: the ceiling's removal is anchored on it, never on where the saddle holds him. His blaze is placed on the
+# floor under the ceiling, he is mounted, and jump is held 13 ticks (amendment 1, A1: reads at +4, +10, +11, +12, three
+# after the guard's predicted 9th tick, nothing after +13): ONE `RIDE headroom start ... took=no-rise`; the body held below
+# the ceiling; NO HURT line; released, ONE `RIDE headroom stop ... took=given`; 40 ticks for the sink; a ground read; THEN
+# (A2) the nine stone blocks turned back to air from h1 and read as air; only then the dismount.
+HR1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: 'summon marker ~ ~ ~ {NoAI:1b,Tags:["h1","selftest"]}'
+  - save_blocks: "1 3 -1 3 3 1"
+  - cmd: "fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:stone"
+  - wait: 1
+  - probe_blocks: "STONE 1 3 -1 3 3 1"
+  - tell: "The next three rows ride your summons for you: keep your hands off your mouse and keys until a question appears."
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - hold: empty
+  - mount: blaze_lantern
+  - wait: 2
+  - probe_ride: blaze_lantern
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 1"
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 6
+  - probe_ride: blaze_lantern
+  - wait: 1
+  - probe_ride: blaze_lantern
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_ride: blaze_lantern
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 40
+  - probe_ride: blaze_lantern
+  - cmd: "execute at @e[type=minecraft:marker,tag=h1,distance=..16,limit=1] run fill ~1 ~3 ~-1 ~3 ~3 ~1 minecraft:air"
+  - wait: 1
+  - probe_blocks: "AIR -1 2 -1 1 4 1"
+  - probe_ride: blaze_lantern
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: blaze_lantern
+  - probe_self: ""
+  - cmd: "kill @e[tag=h1,distance=..48]"
+
+# BZ1 (#579, #581): DRIVEN, IN THE SADDLE: THE BLAZE RIDDEN. One summon and one mount serve every clause. (a) The mount on
+# the floor. (b) The rise: jump held, two reads 10 ticks apart, 1.100 apart. (c) The sink: released, y falls every read until
+# on_ground=true. (d) The goal silent for 83 ticks with the NoAI zombie z1 in its range. (e) One click: three saddle-shots
+# n=1/3, 2/3, 3/3, 0, 4 and 8 ticks apart, one burst=; each strikes z1 (sent=36.000). (f) A click 11 ticks later: one
+# burst-refused remaining=39, no saddle-shot. (g) No order stored. (h) A click at the NoAI cow c1 after the clock: its bolts
+# spared on c1, no hit on it, its health unchanged. (i) Read on the ground, then the dismount. (j) The goal's own next shot,
+# at or after the cow click's burst= + 50. (k) A8's control for (g): dismounted, one driven click at z1: directed=<z1>.
+BZ1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give blaze_lantern"
+  - wait: 2
+  - hold: blaze_lantern
+  - cmd: "rpg gearscore set 120"
+  - cmd: "rpg mana refill"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: 'summon cow ~2 ~ ~-6 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["c1","selftest"]}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~-5.5 run tp @e[tag=c1,distance=..16,limit=1] ~ ~ ~ 0 0"
+  - wait: 2
+  - probe_at: c1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - hold: empty
+  - mount: blaze_lantern
+  - wait: 1
+  - cmd: "execute positioned ~ 201 ~ align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=z1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 1
+  - probe_ride: blaze_lantern
+  - probe_at: z1
+  - probe: "z1 16"
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 1"
+  - wait: 2
+  - probe_ride: blaze_lantern
+  - wait: 10
+  - probe_ride: blaze_lantern
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 4
+  - probe_ride: blaze_lantern
+  - wait: 40
+  - probe: "z1 16"
+  - probe_summon: "8"
+  - hold: blaze_lantern
+  - wait: 2
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 10
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 20
+  - probe: "z1 16"
+  - probe_summon: "8"
+  - probe: "c1 16"
+  - wait: 20
+  - cmd: "rotate @s 180 0"
+  - wait: 1
+  - reload: ""
+  - wait: 20
+  - probe: "c1 16"
+  - probe_summon: "8"
+  - probe_ride: blaze_lantern
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: blaze_lantern
+  - wait: 100
+  - probe_summon: "16"
+  - probe: "z1 16"
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 1
+  - probe_summon: "16"
+  - cmd: "kill @e[tag=z1,distance=..48]"
+  - cmd: "kill @e[tag=c1,distance=..48]"
+
+# BW1 (#577): DRIVEN, IN THE SADDLE: THE BONE WHISTLE'S RIDDEN JUMP. The wolf placed at W = F + (2, 0, 0), he is mounted, and
+# jumps along yaw -90: a press at 0 (SUMMON leap ridden=true travel=10.000 ticks=14 speed=0.7143); a press 5 ticks into its
+# flight (leap-refused reason=flying); the first leap's leap-end reason=landed in the band; a press 27 ticks after the first,
+# on the ground (a second leap, no leap-refused reason=cooldown); its leap-end in the band. Then one bite (the ask's sound),
+# and the dismount on the ground.
+BW1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - wait: 40
+  - cmd: "rpg maxsummons reset"
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - hold: empty
+  - wait: 2
+  - cmd: "tp @s ~ ~ ~ -90 0"
+  - wait: 1
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 1"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 3
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 1"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 20
+  - probe_ride: bone_whistle
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 1"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 30
+  - probe_ride: bone_whistle
+  - hold: bone_whistle
+  - wait: 2
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - reload: ""
+  - wait: 5
+  - probe_ride: bone_whistle
+  - sneak: "on"
+  - wait: 2
+  - sneak: "off"
+  - wait: 2
+  - probe_ride: bone_whistle
+
+# ASK1, THE ONE ASK (G7): the Bone Whistle's two sounds, heard in BW1 just before.
+ASK1:
+  - ask: "1 3600 words Did you hear a growl when the wolf jumped, and a different, snapping sound when it bit? Answer: yes, or no."

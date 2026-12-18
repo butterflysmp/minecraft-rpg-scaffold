@@ -312,3 +312,7 @@ gates:
 # LF1 and AT1 his own hands (the seat's per-gate exception); then ASK1. Typed alone: /rpg selftest solar-divergence.
 # Its document is docs/gates/GATE-solar-divergence.md.
   - solar-divergence
+# third-update (2026-12-18, gate/third-update): update 3's one gate (#568 to #583). AR1 to AR4, TE1 to TE3, HR1, BZ1 and
+# BW1 driven, then ASK1. Typed alone, SECOND, after /rpg selftest solar-divergence: /rpg selftest third-update. Then the
+# relog row, his own hands. Its document is docs/gates/GATE-third-update.md.
+  - third-update

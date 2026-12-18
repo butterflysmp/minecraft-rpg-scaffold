@@ -119,6 +119,7 @@ final class SelfTestDrivers {
                 }
                 yield Optional.empty();
             }
+            case PROBE_ENCHANTS -> probeEnchants(p, a);   // GATE-third-update (G11): read-only
             case RELOAD -> {
                 run.log("DRIVE reload held=" + itemId(p.getInventory().getItemInMainHand()));
                 run.leftClick().accept(p);
@@ -1971,6 +1972,36 @@ final class SelfTestDrivers {
                 for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
                     blocks.add(origin.getRelative(x, y, z));
         return blocks;
+    }
+
+    /**
+     * PROBE_ENCHANTS (GATE-third-update, the seat's G11, 2026-12-18): READ-ONLY, one {@link SelfTestEnchantProbe#line} for
+     * the item in one inventory slot. It reads the stack, its meta and its persistent data, and writes nothing back.
+     */
+    private Optional<String> probeEnchants(Player p, String arg) {
+        int asked = SelfTestEnchantProbe.parseSlot(arg).orElseThrow();   // the loader refused anything else
+        int slot = asked == SelfTestEnchantProbe.HELD ? p.getInventory().getHeldItemSlot() : asked;
+        String named = asked == SelfTestEnchantProbe.HELD ? "held:" + slot : Integer.toString(slot);
+        ItemStack item = p.getInventory().getItem(slot);
+        java.util.Map<String, Integer> vanilla = new java.util.TreeMap<>();
+        String gear = "none";
+        boolean hide = false;
+        if (item != null && !item.isEmpty()) {
+            item.getEnchantments().forEach((enchantment, level) -> vanilla.put(enchantment.getKey().getKey(), level));
+            if (item.hasItemMeta()) {
+                var meta = item.getItemMeta();
+                var pdc = meta.getPersistentDataContainer();
+                hide = meta.hasItemFlag(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
+                org.bukkit.persistence.PersistentDataType<String, String> s = org.bukkit.persistence.PersistentDataType.STRING;
+                if (pdc.has(keys.weaponId, s)) gear = "weapon:" + pdc.get(keys.weaponId, s);
+                else if (pdc.has(keys.toolId, s)) gear = "tool:" + pdc.get(keys.toolId, s);
+                else if (pdc.has(keys.armorId, s)) gear = "armor:" + pdc.get(keys.armorId, s);
+                else if (pdc.has(keys.shieldId, s)) gear = "shield:" + pdc.get(keys.shieldId, s);
+            }
+        }
+        run.log(SelfTestEnchantProbe.line(named, itemId(item), item == null ? "AIR" : item.getType().name(), gear, vanilla,
+                io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.damageOf(item), hide));
+        return Optional.empty();
     }
 
     private String itemId(ItemStack item) {
