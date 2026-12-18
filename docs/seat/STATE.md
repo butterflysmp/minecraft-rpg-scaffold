@@ -2141,3 +2141,33 @@ summon uses a guardian; no summon attack is instant and none pushes; one body pe
 The seat's planned placeholders: scale 0.125 / the guardian's height (executed); an instant void beam every 60 ticks,
 range 24, with a push away from the owner; an orbit above the owner's head; no "Mark" left click (he chose "only mobs
 attacking me"); cost and cooldown as the Blaze Lantern's; rare; no flair line.
+
+### 2026-12-18. R1's BUILDER STOPPED (a frozen gate file would have to change). THE SEAT RULED; R1 RESUMED
+
+**THE STOP, correct.** `GateThirdUpdateNumbersTest.r0_theLoadedLine_49Enchants` asserts the live Loaded line equals a
+constant AND that `GATE-third-update.md` quotes that constant (the tie was added by the gate's own PR, #584). The
+Whisper moves two of its figures: 49 to 50 enchants, 42 to 43 weapons. No earlier PR had met a doc tie (#573 restated
+two gate tests that had none). Nothing was committed or pushed.
+
+**RULED BY THE SEAT (read by the seat: that test, and the gate's R0c):** the gate is approved to boot at ITS OWN head,
+`e5835afe`, and its R0c predicts the build line naming that head; it is never booted on a head that contains update 4.
+- **`GATE-third-update.md` and its scenario are NOT edited.** The seat's approval of `e5835afe` is untouched.
+- The constant is split: a frozen one (49, 42: what the gate read on its own head), asserted only against the gate's
+  document; a live one with this head's counts. The javadoc says so. **Every later content PR in update 4 repeats this
+  pattern** (the Eye moves weapons, summons and visuals), and the PR body records how.
+- **THE COST, accepted:** from R1 on, no test says update 3's R0e line is what the tip of the stack loads. That is
+  true by design: the tip is update 4.
+- **A CONSEQUENCE FOR THE BOOT:** update 3's gate is booted from `gate/third-update` `e5835afe` checked out, as its
+  C-lines already say. Booting it from any later head would read 50 and 43 and fail R0e.
+
+**The builder's four calls, ruled:** `startDrag`'s MOBS predicate narrowed for every caller (accepted; the Phage's own
+path, `MobBlaster`, is separate and gets a test pinning that); the loader refuses the enchant on a weapon with no
+pull (accepted); the unenchanted bow's tooltip says nothing of its default pull, because the lore has no place for it
+(accepted, OPEN FOR BEN); shot counts cleared on quit and by the selftest's `clear_state` if that step already clears
+such memory, not by death or a world change (placeholder).
+
+**As built so far, uncommitted (the builder's word):** damage 40 (23 x 50 / 28.5 = 40.35, executed); a new effect
+`type: void_pull`; the enchant's icon an ender eye; one tooltip line per level, "Every N-th arrow places a void pull at
+its target's feet, reaching R blocks". Core 3701 green; 39 paper failures, all counts awaiting restatement.
+
+**IN FLIGHT:** R1 (resumed); W3 (`u4/d-fight-waves-spawn`). R2 (the Eye) waits on R1's head.
