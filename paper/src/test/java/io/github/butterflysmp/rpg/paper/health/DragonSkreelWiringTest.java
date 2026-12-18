@@ -21,23 +21,35 @@ class DragonSkreelWiringTest {
 
     // --- the pair is one spawn ------------------------------------------------------------------------------------------
 
-    /** /rpg spawn's one path spawns the mount after the rider, with the rider's score and the same pre-add, then pairs. */
+    /**
+     * /rpg spawn's one path spawns the mount after the rider, with the rider's score and the same pre-add, then pairs.
+     *
+     * <p>RESTATED 2026-12-18 (F10 part 2, the seat's brief W2): the path moved from {@code RpgCommand} into the spawn
+     * seam, {@code MobSpawner.spawn}, which {@code RpgCommand.spawnFor} calls. The same needles are read there:
+     * {@code adapters.keys()} is the seam's {@code keys}, and the tail is now the no-mount return directly followed by
+     * the mount's (was: {@code if (mountDef != null) spawnMount(...)} directly followed by the return). ADDED: the
+     * rider's {@code afterBody} hook comes directly before both, so {@code /rpg spawn}'s Spawned line still precedes the
+     * mount.
+     */
     @Test
     void theOneSpawnPathSpawnsTheMountWithTheRidersScoreAndPairsThem() throws IOException {
-        List<String> code = file("command", "RpgCommand.java");
-        int tail = indexOf(code, "if (mountDef != null) spawnMount(player, spawned, mountDef, mountType, stored, adapters, preAdd);");
-        int ret = indexAfter(code, tail, "return Optional.of(spawned);");
-        assertTrue(tail > 0 && ret == tail + 1, "the mount after the rider, before the return: " + tail + " " + ret);
-        int m = indexOf(code, "private static void spawnMount(");
-        int stamp = indexAfter(code, m, "MobSpawner.stampCustom(entity, mountDef, 1, adapters.keys());");
-        int score = indexAfter(code, stamp, ".set(adapters.keys().mobGearScore, PersistentDataType.INTEGER, riderScore);");
+        List<String> code = file("health", "MobSpawner.java");
+        int hook = indexOf(code, "afterBody.accept(body);");
+        int tail = indexOf(code, "if (mountDef == null) return new Spawned(body, Optional.empty());");
+        int ret = indexAfter(code, tail,
+                "return new Spawned(body, Optional.of(spawnMount(spawned, mountDef, mountType, stored, keys, preAdd)));");
+        assertTrue(hook > 0 && tail == hook + 1 && ret == tail + 1,
+                "the hook, then the mount after the rider, in the return: " + hook + " " + tail + " " + ret);
+        int m = indexOf(code, "private static Body spawnMount(");
+        int stamp = indexAfter(code, m, "stampCustom(entity, mountDef, 1, keys);");
+        int score = indexAfter(code, stamp, ".set(keys.mobGearScore, PersistentDataType.INTEGER, riderScore);");
         // The mount's score IS the rider's whenever the rider has one (a hostile rider always does): the guard is only
         // the null of a passive rider. A mutation that skips it (the mount rolling its own) survived every row until this
         // pin; the gate's server reading is PS1, spawned at 300 where the overworld rolls 100.
         assertTrue(score > 0 && code.get(score - 2).trim().equals("if (riderScore != null) {"), "the guard: " + score);
         int pre = indexAfter(code, score, "preAdd.accept(entity);");
         // THE MARK INSIDE THE CONSUMER, before the add event, or the add event finds no pair and the loop never starts.
-        int mark = indexAfter(code, pre, "MobPouncer.mark(entity, rider.getUniqueId(), adapters.keys());");
+        int mark = indexAfter(code, pre, "MobPouncer.mark(entity, rider.getUniqueId(), keys);");
         int close = indexAfter(code, pre, "});");
         int pair = indexAfter(code, pre, "MobPouncer.pair((org.bukkit.entity.Mob) mount,");
         assertTrue(m > 0 && stamp > m && score > stamp && pre > score && mark > pre && close > mark && pair > close,

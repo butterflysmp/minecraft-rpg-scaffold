@@ -52,15 +52,26 @@ class DragonFixWiringTest {
      * (D2: the clean's removals run a tick later, on each mob's own scheduler, so a nearest-selector tag after the
      * spawn could pick the old one).
      */
+    /*
+     * RESTATED 2026-12-18 (F10 part 2, the seat's brief W2): the command's spawn moved into the seam, MobSpawner.spawn,
+     * which RpgCommand.spawnFor (and so the SPAWN step) calls. The same needles are read there; the end needle was
+     * "UUID id = spawned.getUniqueId();", now the Body record, the first line after the spawn returns. ADDED: the stored
+     * gear score is written between the stamp and preAdd (the brief's pre-add order: the stamp, the score, the caller's).
+     */
     @Test
     void theInstrumentsTagGoesOnInsideThePreSpawnConsumer() throws IOException {
-        List<String> command = codeLines(MAIN.resolve(Path.of("command", "RpgCommand.java")));
-        int spawnStart = indexOf(command, "LivingEntity spawned = player.getWorld().spawn(");
-        int stamp = indexOf(command, "MobSpawner.stampCustom(entity, def, atStage, adapters.keys());");
+        List<String> command = codeLines(MAIN.resolve(Path.of("health", "MobSpawner.java")));
+        int spawnStart = indexOf(command, "LivingEntity spawned = at.getWorld().spawn(");
+        int stamp = indexOf(command, "stampCustom(entity, def, atStage, keys);");
+        int score = indexOf(command, ".set(keys.mobGearScore, PersistentDataType.INTEGER, gearScore);");
         int pre = indexOf(command, "preAdd.accept(entity);");
-        int spawnEnd = indexOf(command, "UUID id = spawned.getUniqueId();");
-        assertTrue(spawnStart > 0 && stamp > spawnStart && pre > stamp && pre < spawnEnd,
-                "inside spawn(), after the stamp: " + spawnStart + " < " + stamp + " < " + pre + " < " + spawnEnd);
+        int spawnEnd = indexOf(command, "Body body = new Body(spawned, def, type, baseEntity, atStage);");
+        assertTrue(spawnStart > 0 && stamp > spawnStart && score > stamp && pre > score && pre < spawnEnd,
+                "inside spawn(), the stamp, the score, then preAdd: " + spawnStart + " < " + stamp + " < " + score
+                        + " < " + pre + " < " + spawnEnd);
+        List<String> rpg = codeLines(MAIN.resolve(Path.of("command", "RpgCommand.java")));
+        assertTrue(indexOf(rpg, "stage, preAdd, body -> player.sendMessage(spawnedLine(body, gearScore, adapters)));") > 0,
+                "/rpg spawn hands its preAdd to the seam unchanged");
 
         List<String> drivers = codeLines(MAIN.resolve(Path.of("selftest", "SelfTestDrivers.java")));
         int tag = indexOf(drivers, "entity.addScoreboardTag(spec.tag());");

@@ -33,9 +33,13 @@ class FightLoaderTest {
     private final List<String> lines = new ArrayList<>();
     private final Logger log = capturing();
 
-    /** The mobs and sounds a server would know; the refusal rows use names outside these. */
-    private static final Set<String> MOBS = Set.of("dark_mage", "knell", "ender_dragon");
-    private static final Set<String> SOUNDS = Set.of("item.shield.block", "block.beacon.power_select");
+    /**
+     * The mobs and sounds a server would know; the refusal rows use names outside these. F10 part 2 (W2): + phage,
+     * phalanx and skreel, the mob files the shipped waves name. {@code enderman} is NOT here: the fodder mob has no mob
+     * file, and the loader checks it as a vanilla type.
+     */
+    static final Set<String> MOBS = Set.of("dark_mage", "knell", "ender_dragon", "phage", "phalanx", "skreel");
+    static final Set<String> SOUNDS = Set.of("item.shield.block", "block.beacon.power_select");
 
     private Logger capturing() {
         Logger l = Logger.getAnonymousLogger();
@@ -52,7 +56,11 @@ class FightLoaderTest {
         return new FightLoader(log, MOBS::contains, SOUNDS::contains);
     }
 
-    private static final String GOOD = """
+    /**
+     * A good file. F10 part 2 (W2): + {@code waves:} and {@code fodder:}, every value different from the shipped one, and
+     * the groups in an order no sort produces (zeta, alpha, mid), so {@code FightWavesLoaderTest} reads the file's order.
+     */
+    static final String GOOD = """
             settings:
               border_radius_blocks: 48.0
               mage_ring_radius_blocks: 12.0
@@ -116,6 +124,22 @@ class FightLoaderTest {
               revive_seconds: 4
               revive_health_fraction: 0.6
               label: "test {player} {seconds}"
+            waves:
+              start: fight_start
+              next_group_at_fraction_left: 0.5
+              max_alive: 9
+              min_ticks_between_groups: 7
+              spawn_radius_blocks: 30.0
+              gear_score: 150
+              fodder_mob: enderman
+              groups:
+                zeta: { knell: 2, enderman: 1 }
+                alpha: { phage: 3 }
+                mid: { phalanx: 1, skreel: 1 }
+            fodder:
+              trickle_interval_ticks: 60
+              trickle_per_spawn: 2
+              max_alive_all_fodder: 5
             """;
 
     private Map<String, FightContent> load(String yaml) throws IOException {
@@ -157,7 +181,11 @@ class FightLoaderTest {
                 + " [0.8, 0.6, 0.4, 0.2], win"
                 + " return 200 ticks, bar purple, bite 80.0, wing 40.0, breath 30.0/s, one contact hit per 20 ticks;"
                 + " revive within 1.50 blocks for 3 s at 0.50 of max, no limit,"
-                + " label '{player} is down: sneak on them for {seconds} seconds to revive'"), lines);
+                + " label '{player} is down: sneak on them for {seconds} seconds to revive';"
+                // F10 part 2 (W2, 2026-12-18): the waves' clause, appended; everything before it is unchanged.
+                + " waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5,"
+                + " host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0"
+                + " blocks; fodder enderman, 1 every 100 ticks, at most 12 alive"), lines);
         assertEquals(new FightContent.Dragon("ender_dragon", List.of(0.80, 0.60, 0.40, 0.20), 200, "purple",
                 new io.github.butterflysmp.rpg.core.fight.DragonAttacks(80.0, 40.0, 30.0, 20)),
                 d.dragon(), "Ben: \"let's do 80 60 40 and 20 percent\"; the win's 200 and purple are SEAT PLACEHOLDERS;"

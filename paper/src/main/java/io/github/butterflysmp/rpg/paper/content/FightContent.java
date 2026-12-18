@@ -22,11 +22,31 @@ import io.github.butterflysmp.rpg.core.fight.RingLook;
  * @param dragon                   the arena fight's dragon (step F9)
  * @param mageLandingLightning     a lightning EFFECT at the Mage's landing spot on the landing tick (F9b, section 6;
  *                                 Ben: "Add a lightning strike to the mage landing"), both sites
+ * @param waves                    the waves and the fodder (F10 part 2); nothing reads it yet but tests
  */
 public record FightContent(String id, FightSettings settings, RingLook look, String mageMob, Cue refusedCue,
                            double crystalRingRadiusBlocks, double crystalHeightBlocks, Cue litCue,
                            double participantRadiusBlocks, Arena arena, Dragon dragon, boolean mageLandingLightning,
-                           Revive revive) {
+                           Revive revive, Waves waves) {
+
+    /**
+     * THE WAVES AND THE FODDER (step F10 part 2, the seat's brief W2, 2026-12-18): core's two records, and the two values
+     * only the paper side needs. Loaded and read by tests only: the fight reads it from part 3 on.
+     *
+     * @param start     when the first group is rolled ({@code start}; SEAT PLACEHOLDER {@code first_slow_close})
+     * @param gearScore every wave and fodder body's gear score ({@code gear_score}; SEAT PLACEHOLDER 100), 1 to 500
+     * @param settings  the table, the fraction, the wave cap, the gap, the radius and the fodder mob
+     * @param fodder    the trickle and the one fodder cap
+     */
+    public record Waves(WavesStart start, int gearScore, io.github.butterflysmp.rpg.core.fight.WaveSettings settings,
+                        io.github.butterflysmp.rpg.core.fight.FodderSettings fodder) {}
+
+    /** When the first group is rolled: {@code first_slow_close} or {@code fight_start} in the file. */
+    public enum WavesStart {
+        FIRST_SLOW_CLOSE, FIGHT_START;
+
+        public String fileName() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
 
     /**
      * THE REVIVE (step F9e; Ben, PLAN-dragon-fight.md section 1, 0d and 0e).

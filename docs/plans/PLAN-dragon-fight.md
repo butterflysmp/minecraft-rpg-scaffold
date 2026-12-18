@@ -1552,6 +1552,84 @@ offset and reports `failed` when there is none. It spawns the bodies, owns them,
 Phage's split children. It decides the bodies' gear score, whether they drop anything, and how an Enderman is angered
 while a Mage channels. And it writes the placeholder groups as content, with their loader.
 
+### 6.12 F10 PART 2 AS BUILT (`u4/b-fight-waves-content`, 2026-12-18): THE CONTENT, THE LOADER, AND ONE SPAWN SEAM
+
+*The seat's brief W2, 2026-12-18. NO FIGHT BEHAVIOUR CHANGES: `FightInstance` is untouched, and nothing spawns in a
+fight yet. Part 3 wires it.*
+
+**The content** (`content/fights/dragon.yml`, two new sections; every key required, never defaulted):
+- `waves:`
+  - `start: first_slow_close` (SEAT PLACEHOLDER 2026-12-18; the other value is `fight_start`);
+  - `next_group_at_fraction_left: 0.25` (Ben: "say 25% of them left");
+  - `max_alive: 24`, `min_ticks_between_groups: 40`, `spawn_radius_blocks: 40.0`, `gear_score: 100` (each a SEAT
+    PLACEHOLDER 2026-12-18);
+  - `fodder_mob: enderman` (Ben, 2026-11-18: "the enderman are now the main fodder enemy").
+- `fodder:` `trickle_interval_ticks: 100`, `trickle_per_spawn: 1`, `max_alive_all_fodder: 12` (each a SEAT PLACEHOLDER
+  2026-12-18).
+- **The five SEAT PLACEHOLDER groups, 2026-12-18**, small to large, in the roll's order (the ids are the seat's labels,
+  never shown to a player):
+
+  | group | members | counting / all |
+  |---|---|---|
+  | `scouts` | enderman 3, phage 2 | 2 / 5 |
+  | `bells` | knell 2, enderman 2 | 2 / 4 |
+  | `wall` | phalanx 2, phage 2 | 4 / 4 |
+  | `riders` | skreel 2, enderman 3 | 2 / 5 |
+  | `host` | knell 1, phalanx 1, skreel 1, phage 2, enderman 2 | 5 / 7 |
+
+  A `skreel` member is one Skreel with its Withered Mount (`skreel.yml`'s `mount:`); the mount is not a member. A
+  `phage` member is a stage 1 Phage, the stage `/rpg spawn` gives one with no stage. Executed by `FightWavesLoaderTest`.
+
+**The loader** (`FightLoader`, into `FightContent.Waves`: `start`, `gearScore`, core's `WaveSettings` and
+`FodderSettings`):
+- A missing section or key, a wrong type, or an unknown `start` refuses the whole file with `Refusing fight ...`,
+  naming the key.
+- The core records' own refusals arrive as that same refusal, under `waves:` or `fodder:`, with the record's message.
+- `gear_score` must be 1 to 500 (`MobGearScore.isValidStored`).
+- **The fodder mob** must be a LIVING vanilla type other than `player`. This is checked against the pinned API's
+  `EntityType` enum, as `StatusLoader.KNOWN_ENTITY_TYPES` is, so the loader needs no server and no new predicate.
+  `isAlive()` reads a field the enum's constructor sets (READ, `javap -c`, build 273).
+- **Every member** must be a loaded mob file (the existing `mobKnown`) or the `fodder_mob`.
+- **The group order is the file's.** `getKeys(false)` is a `LinkedHashSet` over the section's `LinkedHashMap` (READ,
+  `javap -c` on `MemorySection`), and a test proves it on an order no sort gives.
+- The 0.25 reaches core as exactly 1/4, EXECUTED through the loader on the shipped file.
+- The loaded line gains the waves' clause (FightLoaderTest and LiveLoadedLinesTest restated):
+  `waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5, host 5/7]
+  (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0 blocks; fodder enderman, 1 every
+  100 ticks, at most 12 alive`.
+- **A director built from the shipped settings** (seed 20261218) runs eight groups end to end in
+  `FightWavesLoaderTest`:
+  - released: `bells, scouts, riders, wall, host, bells, riders, wall`, at ticks 1, 41, 81 and on to 281;
+  - the Endermen reach the one cap of 12 and stop there.
+
+**The spawn seam** (`MobSpawner.spawn`, in `paper/health`, beside `stampCustom`):
+- What it takes: a location (its world is the location's), a mob id, the registry, the keys, an optional gear score,
+  an optional stage, the pre-add consumer, and an optional `afterBody` hook.
+- What it returns: `Refused(why, def, atStage)` or `Spawned(body, Optional<mount>)`. Each body carries its entity, mob
+  file, type and stage.
+- It covers a content mob and a bare vanilla type (an `enderman` goes through the vanilla branch).
+- It holds no state and no player, and runs on the thread that owns the location; it schedules nothing.
+- `/rpg spawn` (`RpgCommand.spawnFor`, and so the selftest's SPAWN step) calls it, and words its refusals and its two
+  lines as before. The `Spawned` line is sent in `afterBody`, after the body and before the mount, so the chat order
+  is unchanged.
+- The pre-add order is unchanged: the stamp, then the stored gear score, then the caller's consumer. The mount gets
+  the rider's score, the same consumer, then the mark.
+- The four source tests that pinned the command's text now read the seam, at equal strength or stronger.
+- What only a boot can show: that `/rpg spawn` prints and spawns exactly as before.
+
+**What part 3 owes:**
+- a fight-owned list of the bodies;
+- spawning from the director's orders, on ground the site finds (`failed` when there is none);
+- calling `wavesStart` at the first slow close (the content's `start`), and `fightStarted` and `tick` from one tick
+  source;
+- gear score 100 stamped through the seam;
+- no drops from a wave or fodder body;
+- the Endermen angered at the players while a Mage channels;
+- the split's children handed to `adopt`;
+- the Skreel's mount: the seam returns it, and the fight must own it and remove it with its rider. The director does
+  not count it.
+- the log lines: a release, a stall from the snapshot's `waitReason` and `waitingSinceTick`, and a failed spawn.
+
 ## 7. OPEN, FOR BEN
 
 *Listed, not answered.*
