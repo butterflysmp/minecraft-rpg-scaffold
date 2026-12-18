@@ -2248,3 +2248,41 @@ are always out; no existing handler refuses vanilla damage DEALT by a summon bod
   `popped_chorus_fruit` (no vanilla use; the others the seat named are taken). A new summon key for silence.
 
 **IN FLIGHT (three builders):** R1 amendment 1; W3 amendment 1; R2. Nothing is booted or merged.
+
+### 2026-12-18. #587 AMENDED (`819e227c`, CI green x2); W4's BUILDER STOPPED ON VANILLA ANGER AND THE SEAT RULED
+
+**#587 `u4/d-fight-waves-spawn`: `819e227c` (tree `14114a57`), one more commit on `e1600630`. CI green x2 (the seat's
+read).** READ BY THE SEAT from origin: every changed main-code line of the amendment.
+- **A1 as ruled:** plain `start`, `enter` and `enter nodragon` run NO waves; `start waves`, `enter waves` and
+  `enter nodragon waves` ask for them; a Rift with the dragon runs them by default; `nowaves` is gone. **EXECUTED BY
+  THE SEAT: no shipped scenario line carries a `waves` literal (0; the control, plain `enter` lines, found 3 files)
+  and none opens a Rift with the dragon.** So no frozen scenario gains waves.
+- **A2:** the four calls into the waves (start, tick, phase, death) are each contained; on a throw one WARNING
+  (`FIGHT waves-failed t= where= error=`), `waves = null`, `end("error")`; the fight goes on. The builder's read: a
+  throw in the loop ITSELF still stops the ring and removes nothing until `/rpg fight stop`, a disable or the world's
+  unload (as before this stack; OPEN, not this PR's).
+- **A3:** `afterSplit()` in a `finally`. **A4:** the start line is `WaveLines.armed`, executed. **A5:** the scripted
+  test renamed `WaveDirectorRosterScriptTest`, seed 20261218 releasing scouts, bells, riders, bells, host, no fallback.
+  **A6:** the Pylons test reads the mob ids from `content/mobs`.
+- The builder's counts: core 3694, storage 138, paper 4028; four more mutations red.
+- **READS (the builder's word):** `MOB_GRIEFING` is FALSE in a fight world, so an Enderman takes no block there (the
+  ordinary-world fixture keeps its world's rule). A downed player is a spectator, not a participant; his spot is not
+  protected by the 8 blocks (INFERRED harmless). The finder guarantees 3 clear blocks and checks no border or build
+  height. **Heights executed: the Knell is 3.84 tall, the only wave mob above 3** (a Knell can spawn with its head in
+  a block: OPEN, for the gate to watch). A wave kill still pays a Soul, kill statistics, a nearby Phage's growth and a
+  scorch detonation: **OPEN FOR BEN.**
+
+**W4 (`u4/f-fight-waves-endermen` on `819e227c`): THE BUILDER STOPPED, correctly, having built nothing.** READ by it
+from the server jar: a target given to an Enderman becomes vanilla's own persistent anger on its next tick, renewed
+every tick the target is held (20 to 39 s after it is lost); the API has no call that clears an Enderman's anger; a
+cleared target is re-acquired by the Enderman's own goal within ticks, by an event a stare also produces.
+- **THE SEAT'S RULE 3 (clear the targets when the channel ends) ASSUMED "angered by us" AND "vanilla-angry" WERE
+  SEPARATE SETS. THEY ARE NOT. RULE 3 IS DROPPED, a dated placeholder, OPEN FOR BEN:** an Enderman a channel angers
+  stays angry the game's own way; one that spawns afterwards is calm until the next channel. No target is cleared and
+  no target event is cancelled (cancelling would break "normal vanilla agro").
+- The target goes through the existing seam `MobTargets.set(mob, target, guard)`. **FINDING: its javadoc names a
+  `TargetSeamTest` that forbids a bare `setTarget(`; NO SUCH TEST EXISTS** (a guard that never landed). The builder
+  counts the bare calls and reports; the test is not written in W4. OPEN FOR THE SEAT.
+- Read so far for SAFETY: a vanilla Enderman's base attack is 7.0; our pricing at gear score 100 is not yet executed.
+
+**IN FLIGHT:** R1 amendment 1 (#588), R2 (the Eye), W4. Nothing is booted or merged.
