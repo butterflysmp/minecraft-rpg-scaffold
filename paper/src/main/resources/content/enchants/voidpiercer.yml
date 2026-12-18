@@ -1,0 +1,27 @@
+# VOIDPIERCER -- the Whisper of the Void's GUARANTEED weapon enchant (the seat's brief R1, 2026-12-18). Ben, verbatim:
+#   "I want to bring the Wisper of the Void from the old repo with a rework
+#    1. Instead of bouncing from targets like the old repo, targets that are hit have the Phage's void pull placed at
+#    their feet. The weapon enchant will be used to increase it's power. Default the void pull is 4 blocks and every 4th
+#    shot. Level 1 is 5 blocks, level 2 is 6 blocks and 3rd shot, level 3 is 7 blocks and 2nd shot."
+# Asked whether the pull also deals damage, he chose "Pull only (Recommended)".
+#
+# THE TABLE (the seat reads "blocks" as the pull's reach, its radius; the Phage's own is 6):
+#   none: reach 4, every 4th (the WEAPON's row, whisper_of_the_void.yml)   level 1: 5, every 4th
+#   level 2: 6, every 3rd                                                     level 3: 7, every 2nd
+# ONE place picks the row in force: core VoidPulls.inForce, on the shot's own frame, from the level the cast froze.
+#
+# NAME THE QUANTITY. The REACH: the pull's radius, origin to feet, authored 4 / 5 / 6 / 7, non-zero and continuous at
+# each, feeding the drag's factor 1 - d / reach. The EVERY-Nth: an INTEGER (which arrow carries the pull), authored 4 / 4 /
+# 3 / 2, FLAT per level, never a curve. ELIGIBILITY: the only gear with either quantity is the Whisper of the Void (the
+# loader refuses this block on a weapon whose on_hit authors no void_pull), and weapon: names it alone, so it rolls nowhere
+# else.
+display_name: "Voidpiercer"                # SEAT PLACEHOLDER 2026-12-18: the old ability's name. OPEN FOR BEN
+icon: ender_eye                            # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN. Cosmetic
+max_level: 3                               # BEN: three levels
+effect: void_pull
+class: ranger
+weapon: whisper_of_the_void                # its slot 0
+guaranteed: true                           # SEAT PLACEHOLDER 2026-12-18: as Drumming Beat on the Bone Club, so the first column always offers it
+void_pull:
+  reach_by_level: [5, 6, 7]                # BEN: "Level 1 is 5 blocks, level 2 is 6 blocks ... level 3 is 7 blocks"
+  every_by_level: [4, 3, 2]                # BEN: level 1 keeps "every 4th shot"; "level 2 is ... 3rd shot, level 3 is ... 2nd shot"

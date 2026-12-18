@@ -13,7 +13,53 @@ import java.util.List;
 public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, EnchantBehaviour.Airburst,
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
-        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink {
+        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink, EnchantBehaviour.VoidPull {
+
+    /**
+     * {@code effect: void_pull} (Voidpiercer, the Whisper of the Void's; the seat's brief R1, 2026-12-18). Ben, verbatim:
+     * "targets that are hit have the Phage's void pull placed at their feet. The weapon enchant will be used to increase
+     * it's power. Default the void pull is 4 blocks and every 4th shot. Level 1 is 5 blocks, level 2 is 6 blocks and 3rd
+     * shot, level 3 is 7 blocks and 2nd shot." The DEFAULT row is the WEAPON's ({@code EffectSpec.ShotPull}); this
+     * carries the three bought levels: {@code reachByLevel} the pull's reach in BLOCKS (its radius, origin to feet), and
+     * {@code everyByLevel} which arrow carries it (every Nth, a whole number of 1 or more). {@link VoidPulls#inForce} is
+     * the one place that picks the row in force. Refused by name: a blank weapon; a reach not above 0; an N below 1; two
+     * lists of different lengths.
+     */
+    record VoidPull(String weaponId, List<Double> reachByLevel, List<Integer> everyByLevel) implements EnchantBehaviour {
+        public VoidPull {
+            if (weaponId == null || weaponId.isBlank()) throw new IllegalArgumentException("void_pull needs its weapon id");
+            reachByLevel = positive("reach_by_level", reachByLevel);
+            if (everyByLevel == null || everyByLevel.isEmpty()) {
+                throw new IllegalArgumentException("every_by_level is required: one value per level");
+            }
+            for (int i = 0; i < everyByLevel.size(); i++) {
+                Integer n = everyByLevel.get(i);
+                if (n == null || n < 1) {
+                    throw new IllegalArgumentException("every_by_level at level " + (i + 1)
+                            + " must be 1 or more (every Nth arrow), was " + n);
+                }
+            }
+            everyByLevel = List.copyOf(everyByLevel);
+            if (reachByLevel.size() != everyByLevel.size()) {
+                throw new IllegalArgumentException("void_pull reach_by_level has " + reachByLevel.size()
+                        + " entries and every_by_level " + everyByLevel.size() + "; one each per level");
+            }
+        }
+
+        /** The reach at {@code level} (1-based, clamped into the authored levels), in blocks. */
+        public double reachAt(int level) {
+            return reachByLevel.get(clamp(level, reachByLevel.size()) - 1);
+        }
+
+        /** Which arrow carries the pull at {@code level} (1-based, clamped): every Nth. */
+        public int everyAt(int level) {
+            return everyByLevel.get(clamp(level, everyByLevel.size()) - 1);
+        }
+
+        public int levels() {
+            return reachByLevel.size();
+        }
+    }
 
     /**
      * {@code effect: drumming_beat} (Drumming Beat, the Bone Club's; the seat's M3 to M8, 2026-11-26). Ben: "every

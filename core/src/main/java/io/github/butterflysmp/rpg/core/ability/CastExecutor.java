@@ -3,6 +3,7 @@ package io.github.butterflysmp.rpg.core.ability;
 import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.ability.effect.DamagePayload;
 import io.github.butterflysmp.rpg.core.ability.effect.EffectApplier;
+import io.github.butterflysmp.rpg.core.ability.effect.EffectSpec;
 import io.github.butterflysmp.rpg.core.build.LandingHook;
 import io.github.butterflysmp.rpg.core.build.Touchdown;
 import io.github.butterflysmp.rpg.core.combat.Aim;
@@ -994,6 +995,11 @@ public final class CastExecutor {
         // PIERCING (the seat's P2, 2026-12-12): read HERE, on the shot's own frame, and only for the weapon's own trigger (a
         // stone cast is not made by the held weapon, as for its behaviours). Fixed at the shot; 0 is the plain flight.
         int pierces = caster.weaponHit() ? world.piercesOf(caster.id()) : 0;
+        // THE WHISPER OF THE VOID (brief R1, 2026-12-18): an arrow of a weapon whose on_hit authors a void pull is COUNTED
+        // here, on the shot's own frame, and the row in force travels with it (voidPullImpact). Only the weapon's own trigger.
+        ProjectileFlight.Impact impact = (target, point) -> detonate(ability, caster, target, point);
+        Optional<EffectSpec.ShotPull> pull = io.github.butterflysmp.rpg.core.enchant.VoidPulls.authored(ability.onHit());
+        if (pull.isPresent() && caster.weaponHit()) impact = voidPullImpact(ability, caster, pull.get());
         ProjectileFlight.launch(world, caster, aim.origin(), aim.direction().scale(spec.speed()),
                 spec.gravity(), spec.drag(), spec.maxLifetimeTicks(),
                 // All three presentation fields, mapped straight across. The exclusion between
@@ -1001,8 +1007,40 @@ public final class CastExecutor {
                 // not a decision -- and a Projectile that got past its own constructor cannot
                 // produce a Look that fails its one.
                 new ProjectileFlight.Look(spec.trail(), spec.item(), spec.body()),
-                seekOf(spec), pierces,
-                (target, point) -> detonate(ability, caster, target, point));
+                seekOf(spec), pierces, impact);
+    }
+
+    /**
+     * ONE ARROW OF A WEAPON THAT CARRIES A VOID PULL (the Whisper of the Void; the seat's brief R1, 2026-12-18). ON THE
+     * SHOT'S FRAME: the row in force ({@code VoidPulls.inForce}: the weapon's default, or the active Voidpiercer level the
+     * cast froze), and the player's count, decided and remembered ({@code ShotCounts.shoot}), with its {@code VOIDPULL shot}
+     * line. Both travel with this arrow: what he does to the bow while it flies changes nothing.
+     *
+     * <p>AT EACH IMPACT the arrow's own on_hit lands as every arrow's does (its damage and knockback unchanged). A CARRYING
+     * arrow then places the pull at the FEET of the FIRST body its own damage landed on (a direct damage reported by this
+     * impact's applier), ONCE for the arrow: a pierced second body gets none (RULED for R1). A wall, a miss or a spent
+     * lifetime resolves no body and places nothing; the count has already returned to 0 (SEAT PLACEHOLDER 2026-12-18).
+     */
+    private ProjectileFlight.Impact voidPullImpact(AbilityDefinition ability, Caster caster, EffectSpec.ShotPull pull) {
+        var force = io.github.butterflysmp.rpg.core.enchant.VoidPulls.inForce(pull, ability.id(), caster.behaviours());
+        var decision = world.shotCounts().shoot(caster.id(), ability.id(), force.every());
+        world.traceNamed(caster.id(), (name, tick) ->
+                io.github.butterflysmp.rpg.core.enchant.VoidPulls.shotLine(name, ability.id(), force, decision, tick));
+        if (!decision.carries()) return (target, point) -> detonate(ability, caster, target, point);
+        boolean[] placed = {false};
+        return (target, point) -> {
+            boolean[] landed = {false};
+            new EffectApplier(world, (amount, element) -> {
+                landed[0] = true;
+                onDirectDamage.accept(amount, element);
+            }).applyAll(ability.onHit(), caster, target, point);
+            if (target == null || !landed[0] || placed[0]) return;
+            placed[0] = true;
+            Vec3 centre = target.state().position();   // the FEET (CombatantSnapshot.position), never the impact point
+            world.traceNamed(caster.id(), target.id(), (name, victim, tick) -> io.github.butterflysmp.rpg.core.enchant
+                    .VoidPulls.placedLine(name, ability.id(), victim, target.id(), centre, force.reach(), tick));
+            effects.placeShotPull(pull, force.reach(), caster, centre);
+        };
     }
 
     /**

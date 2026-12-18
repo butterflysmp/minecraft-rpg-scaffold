@@ -345,7 +345,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // only a ranger weapon authors one. NOT universal, for the reason above. Its pool is narrowed further by requires: quiver.
             case MAGAZINE_SIZE -> Gate.RANGER_ONLY;
             // A BEHAVIOUR acts on the hits of the weapon in the MAIN HAND that made them (B2), so a fighting class or universal.
-            case SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT -> Gate.MAIN_HAND_ONLY;
+            case SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL -> Gate.MAIN_HAND_ONLY;
             // K9 (2026-11-25): read off the MAIN HAND, as DAMAGE is, and every fighting class's hit rolls crit.
             case CRIT_CHANCE -> Gate.MAIN_HAND_ONLY;
             // G1 (the seat, 2026-11-30): an ACCESSORY BEHAVIOUR runs off the WORN accessory that declares it, so it must be
@@ -364,7 +364,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // share the curve rules below, and one more: requireVanillaLevels.
             case SILK_TOUCH, FORTUNE, EFFICIENCY -> true;
             case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
-            case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US, LUNGE                                  -> false;
+            case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
         };
 
         // The two rules are shared rather than copied per arm: three effects now hold the same curve
@@ -399,6 +399,12 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         if (behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.DrummingBeat beat
                 && !beat.weaponId().equals(weapon)) {
             throw new IllegalArgumentException("enchant '" + id + "' drums '" + beat.weaponId()
+                    + "' but declares weapon: " + weapon);
+        }
+        // Voidpiercer (R1, 2026-12-18): a void pull is ONE weapon's arrows, so the same rule.
+        if (behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.VoidPull pull
+                && !pull.weaponId().equals(weapon)) {
+            throw new IllegalArgumentException("enchant '" + id + "' pulls for '" + pull.weaponId()
                     + "' but declares weapon: " + weapon);
         }
         // D1 (2026-11-23): a trigger is granted to ONE weapon, so the enchant must name it (weapon:), and the grant must
@@ -648,6 +654,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     ? h.levels() : -1;
             case DRUMMING_BEAT -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.DrummingBeat d
                     ? d.levels() : -1;
+            case VOID_PULL -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.VoidPull v
+                    ? v.levels() : -1;
             case CAST_TUNE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.CastTune t
                     ? t.levels() : -1;
             case GRANT_TRIGGER -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.GrantTrigger g

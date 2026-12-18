@@ -453,6 +453,15 @@ public final class EnchantEffectLine {
                 }
                 yield "+" + number(d.stepPercentFor(level)) + "% Crit Chance per consecutive hit";
             }
+            // VOIDPIERCER (R1, 2026-12-18): the level's every-Nth and reach, as authored, which is exactly what the shot uses
+            // (VoidPulls.inForce reads the same record). CONDITIONAL: no stat line moves. WORDING: SEAT PLACEHOLDER
+            // 2026-12-18, OPEN FOR BEN.
+            case VOID_PULL -> {
+                if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.VoidPull v)) {
+                    yield "unknown enchant -- grants nothing";
+                }
+                yield voidPullLine(v.everyAt(level), v.reachAt(level));
+            }
             // FOCUSED BEAM (B5): the level's beam damage and its range, as authored (the gear score scales it in play).
             // WORDING: SEAT PLACEHOLDER 2026-11-24, OPEN FOR BEN.
             case FOCUSED_BEAM -> {
@@ -496,6 +505,27 @@ public final class EnchantEffectLine {
      */
     static String storeRoundsLine(int rounds, io.github.butterflysmp.rpg.core.weapon.RangerType storeType) {
         return "+" + rounds + " " + storeType.storeName() + " " + storeType.roundNoun() + (rounds == 1 ? "" : "s");
+    }
+
+    /**
+     * VOIDPIERCER'S LINE (R1, 2026-12-18): "Every 3rd arrow places a void pull at its target's feet, reaching 6 blocks".
+     * Plain, functional, the numbers in force. WORDING: SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN.
+     */
+    static String voidPullLine(int every, double reach) {
+        String nth = every == 1 ? "Every" : "Every " + ordinal(every);
+        return nth + " arrow places a void pull at its target's feet, reaching " + number(reach) + " blocks";
+    }
+
+    /** 2nd, 3rd, 4th, 11th, 21st: English ordinals. */
+    static String ordinal(int n) {
+        int mod100 = n % 100;
+        String suffix = mod100 >= 11 && mod100 <= 13 ? "th" : switch (n % 10) {
+            case 1 -> "st";
+            case 2 -> "nd";
+            case 3 -> "rd";
+            default -> "th";
+        };
+        return n + suffix;
     }
 
     static String number(double v) {

@@ -1,0 +1,63 @@
+# THE WHISPER OF THE VOID (the seat's brief R1, 2026-12-18). Ben, verbatim, 2026-12-18:
+#   "I want to bring the Wisper of the Void from the old repo with a rework
+#    1. Instead of bouncing from targets like the old repo, targets that are hit have the Phage's void pull placed at
+#    their feet. The weapon enchant will be used to increase it's power. Default the void pull is 4 blocks and every 4th
+#    shot. Level 1 is 5 blocks, level 2 is 6 blocks and 3rd shot, level 3 is 7 blocks and 2nd shot."
+# Asked by the seat whether the pull also deals damage, he chose "Pull only (Recommended)".
+#
+# THE OLD GAME (the seat's read of CreaperCrusher/Butterfly-SMP at cfde8222; facts about the old game, never adopted as
+# ours): an Epic bow, material BOW, damage 44 to 56 at level 1 against the plain bow's 22 to 35; its ability was named
+# "Voidpiercer" (a bounce chain), which Ben has REPLACED with the pull below.
+#
+# bow.yml's DRAW, FLIGHT, QUIVER AND RELOAD, line for line (that file's header is the account: vanilla draws it, the bow
+# engine flies our arrow, the PLAYER's quiver pays, wear by our rule). What differs: its id and name, rarity epic,
+# element void, attack_damage, no craft_result, and the void pull in its on_hit.
+#
+# THE PULL (core VoidPulls, EffectSpec.ShotPull; CastExecutor counts each arrow on the shot's own frame): every Nth arrow
+# this player fires from it carries the Phage's drag; that arrow, on the FIRST living body its own damage lands on, places
+# the pull at that body's FEET. It deals no damage, and drags only hostile, non-passive mobs (core DragVictims): never a
+# player, never a summon, never a passive mob, never the shooter. An arrow that carries it and hits a wall or nothing places
+# nothing, and the count has still returned to 0 (SEAT PLACEHOLDER 2026-12-18). The count is in memory, dropped when he
+# quits, and NOT reset by swapping away from the bow (SEAT PLACEHOLDER 2026-12-18). Voidpiercer (enchants/voidpiercer.yml)
+# replaces the reach and the N per level; this file is the "Default" row.
+#
+# NOT CRAFTABLE AND IN NO LOOT POOL: reached by `rpg give` only, until the dragon's reward pool (a later PR).
+
+id: whisper_of_the_void
+display_name: "Whisper of the Void"   # the old item's name (Ben wrote "Wisper"; the old game's spelling kept)
+element: void
+rarity: epic
+class: ranger
+ranger_type: bow
+draw_ticks: 20                 # the plain Bow's (SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN: vanilla's own full draw)
+material: bow
+# SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: our plain Bow's 23 scaled as the old Whisper's midpoint stood to the old plain
+# bow's: 23 x (50 / 28.5), where 50 = (44 + 56) / 2 and 28.5 = (22 + 35) / 2. EXECUTED (jshell): 40.35087719298245; the
+# nearest whole number is 40.
+attack_damage: 40
+reload_ticks: 160              # the plain Bow's (Ben, 2026-12-08: "Increase the base quiver reload time to 8s")
+ammo: arrow                    # the plain Bow's
+triggers:
+  draw:
+    cast:
+      type: projectile         # the plain Bow's
+      speed: 3.0               # the plain Bow's. READ: vanilla's bow arrow at full force (power x 3.0f)
+      gravity: 0.05            # the plain Bow's. READ: AbstractArrow.getDefaultGravity
+      drag: 0.99               # the plain Bow's. N4 (2026-12-05): READ, AbstractArrow.getAirDrag 0.99f
+      max_lifetime_ticks: 120  # the plain Bow's; vanilla's arrow has no flight limit
+      body: arrow              # the plain Bow's
+    on_hit:
+      - type: weapon_damage
+        element: void
+      - type: knockback
+        strength: 0.1          # the plain Bow's (Ben, 2026-12-05: "2. sure"); a travelling ranged weapon authors one (2026-09-13)
+      - type: void_pull
+        every: 4                       # BEN: "Default the void pull is ... every 4th shot"
+        reach: 4                       # BEN: "Default the void pull is 4 blocks" (the seat's reading: its reach, a radius)
+        falloff: vanilla_explosion     # SEAT PLACEHOLDER 2026-12-18: the Phage's own value (MobBlast.implosion); inert, no damage
+        pull: 0                        # SEAT PLACEHOLDER 2026-12-18: the Phage's own value (a drag has no single pull)
+        lift: 0                        # SEAT PLACEHOLDER 2026-12-18: the Phage's own value
+        resistance: explosion_knockback   # SEAT PLACEHOLDER 2026-12-18: the Phage's own value (MobBlast.implosion)
+        duration_ticks: 20             # SEAT PLACEHOLDER 2026-12-18: the Phage's own value (phage.yml blast)
+        drag: 0.33                     # SEAT PLACEHOLDER 2026-12-18: the Phage's own value (phage.yml blast)
+        visual: void_implosion         # SEAT PLACEHOLDER 2026-12-18: the Phage's own value (phage.yml blast)

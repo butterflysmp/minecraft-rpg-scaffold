@@ -95,7 +95,7 @@ class DrummingBeatWiringTest {
         List<String> d = code("selftest/SelfTestDrivers.java");
         int clear = at(d, "private Optional<String> clearState(Player p) {", 0);
         assertTrue(at(d, "adapters.behaviourHits().drums().forget(id);", clear) > clear, "clear_state");
-        assertTrue(at(d, "+ \" summons=\" + summoned + \" fused=\" + fused + \" drum=\" + drum + \" blink=\" + (blink ? \"ended\" : \"none\"));", clear) > clear, "and says the n");
+        assertTrue(at(d, "+ \" summons=\" + summoned + \" fused=\" + fused + \" drum=\" + drum + \" blink=\" + (blink ? \"ended\" : \"none\") + \" voidshots=\" + voidShots);", clear) > clear, "and says the n");   // RESTATED 2026-12-18 (R1): + voidshots, appended last
         List<String> r = code("selftest/SelfTestRun.java");
         int forget = at(r, "drumStreaks.forget(player.getUniqueId());", 0);
         int clean = at(r, "log(\"CLEAN blocks=", forget);

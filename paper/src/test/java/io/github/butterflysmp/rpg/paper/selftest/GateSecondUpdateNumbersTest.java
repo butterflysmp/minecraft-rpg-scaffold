@@ -171,8 +171,9 @@ class GateSecondUpdateNumbersTest {
      * head, where it is still 34. Was "Loaded 34 abilities, ...".
      */
     // 2026-12-17 (the tool enchants, RESTATED): 46 enchants became 49 (+ silk_touch, + fortune, + efficiency); the gate read 46 on its own head.
-    static final String MAIN_DEV = "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 49 enchants, 28 pools, 8 fragments,"
-            + " 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+    // 2026-12-18 (the Whisper of the Void, R1, RESTATED): 49 enchants became 50 (+ voidpiercer) and 42 weapons 43 (+ whisper_of_the_void); the gate read 49 and 42 on its own head.
+    static final String MAIN_DEV = "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
+            + " 7 aspects, 43 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /** RN1: on a dev boot the loot line names the dev table. */
     static final String LOOT_DEV_TAIL = "; 1 sources [dev_example_not_a_drop]";

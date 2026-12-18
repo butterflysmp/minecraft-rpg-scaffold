@@ -948,6 +948,12 @@ public final class ContentValidator {
             case EffectSpec.Heal ignored -> { }
             case EffectSpec.Knockback ignored -> { }
             case EffectSpec.AmmoImpact ignored -> { }   // S6: never authored, so content cannot carry one to check
+            // R1 (2026-12-18): the Whisper of the Void's pull names a visual, checked as an implosion's is.
+            case EffectSpec.ShotPull pull -> {
+                if (pull.visual() != null && visuals.find(pull.visual()).isEmpty()) {
+                    problems.add(ownerLabel + " names void_pull visual '" + pull.visual() + "', which no visual defines");
+                }
+            }
         }
     }
 }

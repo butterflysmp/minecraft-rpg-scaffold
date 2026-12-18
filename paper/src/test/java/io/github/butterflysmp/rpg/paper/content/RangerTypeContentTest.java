@@ -52,10 +52,10 @@ class RangerTypeContentTest {
             read.put(weapon.id(), spec.type().name() + spec.exception().map(e -> "/" + e.name()).orElse(""));
         }
         assertEquals(new TreeMap<>(Map.ofEntries(
-                Map.entry("bow", "BOW"), Map.entry("short_bow", "BOW"), Map.entry("withered_shortbow", "BOW"), Map.entry("dragons_plume", "BOW"), Map.entry("slingshot", "SLINGSHOT"), Map.entry("gilded_bow", "BOW"), Map.entry("gilded_slingshot", "SLINGSHOT"),
+                Map.entry("bow", "BOW"), Map.entry("short_bow", "BOW"), Map.entry("withered_shortbow", "BOW"), Map.entry("dragons_plume", "BOW"), Map.entry("slingshot", "SLINGSHOT"), Map.entry("gilded_bow", "BOW"), Map.entry("gilded_slingshot", "SLINGSHOT"), Map.entry("whisper_of_the_void", "BOW"),
                 Map.entry("crossbow", "CROSSBOW"), Map.entry("boltor", "CROSSBOW"), Map.entry("locust", "CROSSBOW"), Map.entry("dragons_breath", "CROSSBOW"), Map.entry("gilded_crossbow", "CROSSBOW"),
                 Map.entry("revenant_repeater", "CROSSBOW/SOUL_FED"), Map.entry("breacher", "CROSSBOW/OTHER_AMMO"))), read,
-                "the fourteen Ranger weapons, each with its type and any declared exception (2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow, each its base's type, RESTATED, B7: eleven -> fourteen; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
+                "the fifteen Ranger weapons, each with its type and any declared exception (2026-12-18, R1: + whisper_of_the_void, a bow, RESTATED: fourteen -> fifteen; 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow, each its base's type, RESTATED, B7: eleven -> fourteen; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
     }
 
     @Test
@@ -65,7 +65,7 @@ class RangerTypeContentTest {
         for (WeaponDefinition weapon : shipped().all()) {
             if (weapon.drawTicks() > 0) read.put(weapon.id(), weapon.drawTicks() + (weapon.chargeFan() ? " fan" : ""));
         }
-        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan", "short_bow", "12", "withered_shortbow", "16", "gilded_bow", "20")),   // 2026-12-12: + gilded_bow, BEN: "Draw time 1.0s" (RESTATED, B7). 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11)
+        assertEquals(new TreeMap<>(Map.of("bow", "20", "dragons_plume", "20 fan", "short_bow", "12", "withered_shortbow", "16", "gilded_bow", "20", "whisper_of_the_void", "20")),   // 2026-12-18: + whisper_of_the_void, the plain Bow's 20 (RESTATED, R1). 2026-12-12: + gilded_bow, BEN: "Draw time 1.0s" (RESTATED, B7). 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11)
                 read, "every bow draws, at its own N (PR D adds the short bows: F6)");
         WeaponDefinition plume = shipped().find("dragons_plume").orElseThrow();
         assertEquals(java.util.List.of("draw"), plume.triggers().stream().map(t -> t.input()).toList(),
@@ -76,7 +76,7 @@ class RangerTypeContentTest {
     void theBowAndTheCrossbowAuthorTheShortBowsKnockback() {
         // N2 (Ben, 2026-12-05: "2. sure"): 0.1, by the short bows' key. The short bow is the control: the same value.
         WeaponRegistry weapons = shipped();
-        for (String id : java.util.List.of("bow", "crossbow", "short_bow")) {
+        for (String id : java.util.List.of("bow", "crossbow", "short_bow", "whisper_of_the_void")) {   // 2026-12-18 (R1): + the Whisper, the Bow's 0.1
             var hit = weapons.find(id).orElseThrow().triggers().getFirst().ability().onHit();
             assertTrue(hit.contains(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Knockback(0.1)),
                     id + ": knockback 0.1 in " + hit);
@@ -96,7 +96,7 @@ class RangerTypeContentTest {
                 }
             }
         }
-        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99, "slingshot", 0.99, "gilded_bow", 0.99, "gilded_crossbow", 0.99, "gilded_slingshot", 0.99)),   // 2026-12-12: + the three gilded weapons, each its base's drag (RESTATED, B7). 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11), a copy of the Bow; + slingshot, the Bow's drag (SEAT PLACEHOLDER)
+        assertEquals(new TreeMap<>(Map.of("bow", 0.99, "short_bow", 0.99, "withered_shortbow", 0.99, "crossbow", 0.99, "slingshot", 0.99, "gilded_bow", 0.99, "gilded_crossbow", 0.99, "gilded_slingshot", 0.99, "whisper_of_the_void", 0.99)),   // 2026-12-18: + whisper_of_the_void, the plain Bow's drag (RESTATED, R1). 2026-12-12: + the three gilded weapons, each its base's drag (RESTATED, B7). 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11), a copy of the Bow; + slingshot, the Bow's drag (SEAT PLACEHOLDER)
                 read);
     }
 

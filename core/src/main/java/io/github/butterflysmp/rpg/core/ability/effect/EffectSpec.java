@@ -21,7 +21,34 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
 
     /** Needs a victim. Skipped entirely when the cast resolved no target. */
     sealed interface Targeted extends EffectSpec
-            permits Damage, Heal, Knockback, Status, WeaponDamage {}
+            permits Damage, Heal, Knockback, Status, WeaponDamage, ShotPull {}
+
+    /**
+     * A VOID PULL CARRIED BY EVERY NTH ARROW ({@code type: void_pull}; the Whisper of the Void, the seat's brief R1,
+     * 2026-12-18; Ben: "targets that are hit have the Phage's void pull placed at their feet ... Default the void pull is
+     * 4 blocks and every 4th shot"). The WEAPON's default row: {@code every} (which arrow carries it) and the pull's
+     * {@code shape}, whose {@code reach} is the default reach; the enchant's levels ({@code EnchantBehaviour.VoidPull})
+     * replace those two numbers and nothing else ({@code VoidPulls.inForce}).
+     *
+     * <p><b>NOT APPLIED BY {@code EffectApplier}'S ARMS.</b> Which arrow carries it is decided on the SHOT's frame
+     * ({@code CastExecutor}, from the player's count), so the arm that sees it at the impact does nothing; the shot
+     * places it, through {@code EffectApplier#placeShotPull}, at the FEET of the first body its own damage lands on. It
+     * pulls only (no damage), and it drags only hostile, non-passive mobs ({@code DragVictims}). Targeted, so a shot that
+     * resolves no body (a wall, a miss, its lifetime spent) places nothing.
+     */
+    record ShotPull(int every, io.github.butterflysmp.rpg.core.shape.Implosion shape, String visual) implements Targeted {
+        public ShotPull {
+            if (every < 1) throw new IllegalArgumentException("Effect 'void_pull' every must be 1 or more, got: " + every);
+            if (shape == null) throw new IllegalArgumentException("Effect 'void_pull' needs a shape");
+            if (visual != null && visual.isBlank()) visual = null;
+        }
+
+        /** The pull's shape at {@code reach}: every other number as authored. */
+        public io.github.butterflysmp.rpg.core.shape.Implosion shapeAt(double reach) {
+            return new io.github.butterflysmp.rpg.core.shape.Implosion(reach, shape.falloff(), shape.pull(), shape.lift(),
+                    shape.resistance(), shape.durationTicks(), shape.drag());
+        }
+    }
 
     /** Acts on the world rather than a victim. Always runs. */
     sealed interface Untargeted extends EffectSpec

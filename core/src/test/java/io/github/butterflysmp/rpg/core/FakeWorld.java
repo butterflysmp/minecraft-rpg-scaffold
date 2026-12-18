@@ -556,6 +556,11 @@ public final class FakeWorld implements CombatWorld {
         behaviourHits.onHit(this, caster, target);
     }
 
+    /** The Whisper of the Void's counts (brief R1), this world's behaviour executor's, as paper's are its BehaviourHits'. */
+    @Override public io.github.butterflysmp.rpg.core.enchant.ShotCounts shotCounts() {
+        return behaviourHits.shotCounts();
+    }
+
     @Override public long currentTick() {
         return now;
     }
