@@ -1861,3 +1861,57 @@ way in; dialogue). BEN, word for word:**
 not exist yet and are part of the work; the real way in and dialogue were not picked and stay out. His earlier word on
 waves (2026-11-21, "I don't want to start waves yet") is replaced by this pick. **Nothing is briefed: the wave groups
 and the reward items are his to describe (stop 3), and the seat asks next.** Update 4 stacks above `gate/third-update`.
+
+### 2026-12-18. UPDATE 4: BEN PICKS PLACEHOLDER WAVE GROUPS AND HIS OWN REWARD LIST. BRIEF W1 (the waves' pure model) IS OUT
+
+**The seat's dialog, two questions. BEN's answers, as the dialog returned them:**
+- How the wave groups are decided for the first build: he chose the option **"Placeholder groups (Recommended)"**
+  (described to him: about five dated placeholder groups mixing the five mobs, in one content file; he fights them and
+  then says what to change).
+- Which reward items update 4 makes (the old game's 23 missing items were listed to him): he chose **"A list of my
+  own"**. **THE LIST IS OWED BY BEN AND ASKED FOR. No reward work is briefed until he gives it** (stop 3). Flair lines
+  stay his.
+
+**His own earlier words, read by the seat in `PLAN-dragon-fight.md` section 1 (h, 2026-11-19), the basis of the waves:**
+> Endermen should spawn frequently throughout the fight but only agro the players inside either via normal vanilla
+> agro or when the mage is channeling. For mob spawning I suggest a random wave roll system. We will design several
+> different groups of mobs with a mixture of endermen, knells, skreels, phages, and phalanx, and when the previous group
+> is basically defeated, say 25% of them left, the next group spawns in spread out throughout the arena.
+
+**THE SEAT'S ERROR:** the first read of the fight's code went to the searcher with an instruction to read from a git
+ref. The searcher has no shell and stopped, correctly, having read nothing. Re-run with a helper that has one.
+
+**READ BY THAT HELPER at `eab97fab` (its word, not the seat's; part 2's brief rests on it and its builder re-reads):**
+- The fight spawns only the dragon and the Mage, by two hand-written `world.spawn` sites in `FightInstance`, each
+  stamping `MobSpawner.stampCustom` and a gear score of 100. It keeps no list of fight-owned mobs; `finish(why)` removes
+  the Mage, the dragon, the copies and the crystals.
+- `/rpg spawn`'s route (`RpgCommand.spawnFor`) is tied to a Player. A fight needs the same stamp at a location: a
+  shared seam is owed. The Phage's split (`MobSplitter.onDeath`) has an `adopt` hook, used only by the selftest today.
+- A mob not given a score gets 300 in an END world near (0, 0) (`DimensionGearScore.end`); the fight's two are 100.
+- A mob's death already reaches `FightInstance.onDeath`; any mob a participant kills from inside the ring in the slow
+  close expands it (`MageCycle.kill`), with no filter.
+- `MageCycle.Phase`: IDLE, FAST_CLOSE, SLOW_CLOSE, RETURNING, CLOSED, POWERED. The loop is a per-tick `RepeatingTask`
+  on the centre's region.
+- The fight's world sets `SPAWN_MOBS` and `SPAWN_MONSTERS` false. No Enderman-specific code exists; an Enderman is
+  Void by `mob_elements.yml`.
+- `FightLoader` requires every key; a new section touches the loader, `FightContent`, the loaded line and the file.
+
+**BRIEF W1, with a builder: `u4/a-fight-waves-core` on `u3/l-ride-headroom` `eab97fab`; core/ only, no paper/, no
+content.** The seat restacks it above update 3's gate when that head is final.
+- A table of groups (id, members by mob id and count), the 0.25 of Ben's words, and a trickle of Endermen.
+- A director the fight owns: it hands out spawn orders (group or trickle) with offsets spread over a disc, and is told
+  spawned, failed, died or removed. The next group is rolled at random when the current one's counting members are at
+  or below 0.25 of its size, and waits while it does not fit under the cap. The comparison is exact, its grid executed.
+- **SEAT PLACEHOLDERS, 2026-12-18, each dated in the code and the plan:** the cap of 24 alive; the spread radius 40;
+  the trickle (one Enderman every 100 ticks, at most 8); never the same group twice running; a split child is
+  fight-owned and counts toward the cap, not toward its group (the plan's Q27); **an Enderman in a group does not count
+  toward that group's 25%** (it is neutral until looked at or until a Mage channels, so a group that waited on its
+  Endermen could never be "basically defeated").
+- The plan gains a thirteenth entry with his words of today, and "F10 PART 1 AS BUILT".
+
+**PART 2 (not briefed):** the content (about five placeholder groups), the loader, a spawn seam shared with
+`/rpg spawn`, the fight-owned list and its removal, the Endermen angered while a Mage channels, and these placeholders
+of the seat's: waves start at the first slow close; every wave mob and Enderman at gear score 100, as the dragon and
+the Mage are; they drop nothing. `paper/**/fight/**` is FULL: it gets gate rows, and that gate endangers Ben by design.
+
+**UPDATE 3, unchanged:** #584's builder is on amendment 1. No approval, no boot, no merge.
