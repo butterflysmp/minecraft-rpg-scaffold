@@ -217,6 +217,8 @@ public final class Stones {
      * Re-render the lore of every stone the player carries, for a loadout that changed under it (a class
      * or element change, a saved slot, a build that finished loading). Convergence keeps an existing stone
      * rather than re-minting it, so without this a stone would keep naming abilities it no longer casts.
+     * Since 2026-12-17 it rewrites the stone's NAME as well ({@code StoneItems.refreshLore}), so a stone minted
+     * before Ben's Nexus-gradient name takes it here.
      */
     public void refreshLore(Player player, Optional<PlayerProfile> profile) {
         Optional<Equipped> equipped = equippedFor(player.getUniqueId(), profile);
