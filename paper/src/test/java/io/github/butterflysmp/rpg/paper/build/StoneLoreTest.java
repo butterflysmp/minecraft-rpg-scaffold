@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 
@@ -82,6 +83,9 @@ class StoneLoreTest {
             "fixture_sun", "Sunfall", "fire",
             7200, new ResourceCost("strength", 70), new CastSpec.Projectile(1.6, 0.03, 100),
             List.of(new EffectSpec.Damage(200, "fire")), List.of("The sky falls."));
+
+    /** No aspect, no fragment: what {@code Stones.deriveFor} returns when nothing is slotted (its identity arm). */
+    private static final UnaryOperator<AbilityDefinition> ID = UnaryOperator.identity();
 
     private static AbilityRegistry registry(AbilityDefinition... defs) {
         AbilityRegistry r = new AbilityRegistry();
@@ -136,7 +140,7 @@ class StoneLoreTest {
     @Test
     void noLoadoutIsTheOneGrayLine() {
         assertEquals(List.of(line("Choose a class and an element to use it.", GRAY)),
-                describeAll(StoneItems.lore(Optional.empty(), false, registry())));
+                describeAll(StoneItems.lore(Optional.empty(), false, registry(), ID)));
     }
 
     @Test
@@ -154,7 +158,7 @@ class StoneLoreTest {
                 header("Sunfall", GOLD, "Q"),
                 line("The sky falls.", GRAY),
                 line("Cooldown: 360.0s | Strength Cost: 70", DARK_GRAY)
-        ), describeAll(StoneItems.lore(Optional.of(equipped), false, registry(BOLT, STEP, SUN))));
+        ), describeAll(StoneItems.lore(Optional.of(equipped), false, registry(BOLT, STEP, SUN), ID)));
     }
 
     @Test
@@ -167,18 +171,18 @@ class StoneLoreTest {
                 line("Cooldown: 5.0s", DARK_GRAY),
                 BLANK,
                 header("no_such_ability", RED, "Q")
-        ), describeAll(StoneItems.lore(Optional.of(equipped), false, registry(STEP))));
+        ), describeAll(StoneItems.lore(Optional.of(equipped), false, registry(STEP), ID)));
     }
 
     @Test
     void anUnavailableStoreEndsWithABlankAndTheRedLine() {
         Equipped equipped = new Equipped("fixture_sun", "fixture_bolt", "fixture_step", true);
-        List<String> lore = describeAll(StoneItems.lore(Optional.of(equipped), true, registry(BOLT, STEP, SUN)));
+        List<String> lore = describeAll(StoneItems.lore(Optional.of(equipped), true, registry(BOLT, STEP, SUN), ID));
         assertEquals(List.of(BLANK, line("Build unavailable -- casting the default.", RED)),
                 lore.subList(lore.size() - 2, lore.size()));
         assertEquals(13, lore.size(), String.join("\n", lore));
         // The same lore without the notice, as its first eleven lines: the notice adds and moves nothing.
-        assertEquals(describeAll(StoneItems.lore(Optional.of(equipped), false, registry(BOLT, STEP, SUN))),
+        assertEquals(describeAll(StoneItems.lore(Optional.of(equipped), false, registry(BOLT, STEP, SUN), ID)),
                 lore.subList(0, 11));
     }
 
@@ -219,7 +223,7 @@ class StoneLoreTest {
                 60, new ResourceCost("mana", 40), new CastSpec.Projectile(1.6, 0.03, 100),
                 List.of(new EffectSpec.Damage(12, "fire")),
                 List.of("Hurl a bursting ember.", "It burns on landing."));
-        List<Component> stone = StoneItems.block("Right-Click", Optional.of("fixture_bolt"), registry(plainBolt));
+        List<Component> stone = StoneItems.block("Right-Click", Optional.of("fixture_bolt"), registry(plainBolt), ID);
         assertEquals(weaponBlock(plainBolt), stone);
         assertEquals(4, stone.size(), "header, two description lines, cadence: " + describeAll(stone));
     }
@@ -229,7 +233,7 @@ class StoneLoreTest {
         AbilityDefinition plainBolt = new AbilityDefinition(
                 "fixture_bolt", "Fire Bolt", "fire",
                 BOLT.cooldownTicks(), BOLT.cost(), BOLT.cast(), BOLT.onHit(), BOLT.description());
-        List<Component> tagged = StoneItems.block("Right-Click", Optional.of("fixture_bolt"), registry(BOLT));
+        List<Component> tagged = StoneItems.block("Right-Click", Optional.of("fixture_bolt"), registry(BOLT), ID);
         assertEquals(weaponBlock(plainBolt), tagged);
         assertEquals("Fire Bolt", ((TextComponent) tagged.get(0)).content(), "the tags are gone, the words kept");
     }
@@ -297,7 +301,7 @@ class StoneLoreTest {
         int tagged = 0;
         for (AbilityDefinition def : abilities.all()) {
             if (def.displayName().contains("<")) tagged++;
-            Component header = StoneItems.block("Q", Optional.of(def.id()), abilities).get(0);
+            Component header = StoneItems.block("Q", Optional.of(def.id()), abilities, ID).get(0);
             String name = ((TextComponent) header).content();
             assertFalse(name.isBlank(), def.id() + ": empty header");
             assertFalse(name.contains("<") || name.contains(">"), def.id() + ": a tag reached the lore: " + name);
@@ -313,7 +317,7 @@ class StoneLoreTest {
         PoolRegistry pools = shippedPools();
         for (PoolDefinition pool : pools.all()) {
             Equipped equipped = LoadoutResolution.resolve(pool, Optional.empty());
-            List<Component> lore = StoneItems.lore(Optional.of(equipped), false, abilities);
+            List<Component> lore = StoneItems.lore(Optional.of(equipped), false, abilities, ID);
             List<List<Component>> blocks = new ArrayList<>();
             List<Component> current = new ArrayList<>();
             for (Component c : lore) {
@@ -338,6 +342,103 @@ class StoneLoreTest {
                 System.out.println("STONE-LORE " + cell + "\n  " + String.join("\n  ", lore.stream().map(StoneLoreTest::plain).toList()));
             }
         }
+    }
+
+    // ------------------------------------------------------------------ the derived definition (Amendment 2)
+
+    private static String cadenceOf(List<Component> block) {
+        return plain(block.get(block.size() - 1));
+    }
+
+    /** A derive that moves the cooldown and the cost: the block shows the DERIVED cadence; the identity, the authored. */
+    @Test
+    void theCadenceLineIsTheDerivedDefinitions() {
+        UnaryOperator<AbilityDefinition> derive = def -> new AbilityDefinition(def.id(), def.displayName(), def.element(),
+                def.cooldownTicks() + 40, new ResourceCost("souls", 20), def.cast(), def.onHit(), def.description());
+        List<Component> derived = StoneItems.block("Left-Click", Optional.of("fixture_bolt"), registry(BOLT), derive);
+        assertEquals("Cooldown: 5.0s | Souls Cost: 20", cadenceOf(derived));
+        // The control: the identity derivation shows the authored numbers, so the two fixtures differ.
+        assertEquals("Cooldown: 3.0s | Mana Cost: 40",
+                cadenceOf(StoneItems.block("Left-Click", Optional.of("fixture_bolt"), registry(BOLT), ID)));
+    }
+
+    private static final File CONTENT = Path.of("src", "main", "resources", "content").toFile();
+
+    /**
+     * THE CAST-AGREEMENT TEST, over SHIPPED aspects: Cinder Wake (+40 ticks on Ember Step's cooldown) and Thrash (Sunder's
+     * cost replaced). The derive is built the way {@code Stones.deriveFor} builds it ({@code AspectApplication.derive}
+     * over {@code activeFor} and {@code activeFragmentsFor}); {@code Stones} itself needs a running plugin for its
+     * {@code Keys}, so it is not constructed here. The stone's cadence carries the DERIVED numbers (the object the cast is
+     * handed), and they are the numbers the Build screen's number lines ({@code AspectLore.lines}, which
+     * {@code BuildMenu.numberLines} wraps) print for the same derived definition.
+     */
+    @Test
+    void theStoneTheCastAndTheBuildScreenAgreeUnderAShippedAspect() {
+        Logger log = quietLog();
+        AbilityRegistry abilities = new AbilityLoader(log).loadAll(new File(CONTENT, "abilities"));
+        var aspects = new io.github.butterflysmp.rpg.paper.content.AspectLoader(log).loadAll(new File(CONTENT, "aspects"));
+        io.github.butterflysmp.rpg.core.build.AspectApplication application =
+                new io.github.butterflysmp.rpg.core.build.AspectApplication();
+        for (String[] pair : new String[][] {{"ember_step", "cinder_wake"}, {"sunder", "thrash"}}) {
+            String abilityId = pair[0];
+            List<io.github.butterflysmp.rpg.core.build.AspectDefinition> slotted =
+                    List.of(aspects.find(pair[1]).orElseThrow(() -> new AssertionError(pair[1] + " is not shipped")));
+            java.util.Set<String> equipped = java.util.Set.of(abilityId);
+            UnaryOperator<AbilityDefinition> derive = def -> application.derive(def,
+                    io.github.butterflysmp.rpg.core.build.AspectApplication.activeFor(def.id(), slotted, equipped),
+                    io.github.butterflysmp.rpg.core.build.AspectApplication.activeFragmentsFor(def.id(), List.of(), equipped));
+            AbilityDefinition base = abilities.find(abilityId).orElseThrow();
+            AbilityDefinition derived = derive.apply(base);
+
+            String stone = cadenceOf(StoneItems.block("Left-Click", Optional.of(abilityId), abilities, derive));
+            assertEquals(io.github.butterflysmp.rpg.core.weapon.WeaponLoreLines.cadenceLine(
+                    derived.cooldownTicks(), derived.cost()), stone, abilityId + " under " + pair[1]);
+            // The control: the aspect moved something, so "equals the derived" is not "equals the authored".
+            assertNotEquals(cadenceOf(StoneItems.block("Left-Click", Optional.of(abilityId), abilities, ID)), stone,
+                    pair[1] + " changed nothing on " + abilityId);
+
+            // The Build screen's numbers for the same derived definition.
+            String cooldown = null, cost = null;
+            for (var line : io.github.butterflysmp.rpg.core.build.AspectLore.lines(base, derived)) {
+                if (line.label().equals("Cooldown")) cooldown = line.value();
+                if (line.label().equals("Cost")) cost = line.value();
+            }
+            assertNotNull(cooldown);
+            assertNotNull(cost);
+            assertTrue(stone.contains("Cooldown: " + cooldown.replace(" s", "s")),
+                    "stone '" + stone + "' vs Build screen cooldown '" + cooldown + "'");
+            String amount = cost.split(" ")[0];
+            assertTrue(stone.contains("Cost: " + amount), "stone '" + stone + "' vs Build screen cost '" + cost + "'");
+            System.out.println("STONE-ASPECT " + abilityId + " + " + pair[1] + ": authored '"
+                    + cadenceOf(StoneItems.block("Left-Click", Optional.of(abilityId), abilities, ID))
+                    + "' -> derived '" + stone + "'; Build screen Cooldown=" + cooldown + " Cost=" + cost);
+        }
+    }
+
+    private static final Path STONES_SOURCE = Path.of("src", "main", "java", "io", "github", "butterflysmp",
+            "rpg", "paper", "build", "Stones.java");
+    private static final Path PICKER_SOURCE = Path.of("src", "main", "java", "io", "github", "butterflysmp",
+            "rpg", "paper", "menu", "BuildPickerMenu.java");
+
+    /**
+     * The WIRING, pinned by reading source (a {@code Stones} needs a running plugin): both stone writers hand the lore this
+     * player's derive, and every build save in the picker (a class or element, an ability, a fragment, an aspect)
+     * refreshes the stone, so a changed derive reaches the lore without a rejoin.
+     */
+    @Test
+    void bothStoneWritersPassThePlayersDeriveAndEverySaveRefreshes() throws IOException {
+        String stones = Files.readString(STONES_SOURCE, StandardCharsets.UTF_8);
+        assertTrue(body(stones, "public LockedItem lockedItem(").contains("deriveFor(playerId, profile)"), "the mint");
+        assertTrue(body(stones, "public void refreshLore(").contains("deriveFor(player.getUniqueId(), profile)"),
+                "the refresh");
+        String picker = Files.readString(PICKER_SOURCE, StandardCharsets.UTF_8);
+        int saves = 0, refreshes = 0;
+        for (int i = picker.indexOf("builds.save("); i >= 0; i = picker.indexOf("builds.save(", i + 1)) saves++;
+        for (int i = picker.indexOf("adapters.stones().refreshLore("); i >= 0;
+             i = picker.indexOf("adapters.stones().refreshLore(", i + 1)) refreshes++;
+        assertEquals(3, saves, "the picker's build saves: an ability, a fragment, an aspect");
+        // One per save, plus applyCell's (a class or element change).
+        assertEquals(saves + 1, refreshes, "a build save that does not refresh the stone");
     }
 
     // ------------------------------------------------------------------ the name (N1, N2)

@@ -86,7 +86,9 @@ public final class Stones {
      * THIS PLAYER'S DERIVE (slice 5): an ability as their ACTIVE aspects change it. An aspect is active when its
      * target is one of the three abilities the cell has equipped (amendment 2); an inactive one contributes
      * nothing. The stone's cast, a non-op's /rpg cast and the Build screen's lore all call this, so the tooltip
-     * and the cast cannot disagree. An operator's dev cast does NOT (ruling 10: the base ability). Never the
+     * and the cast cannot disagree. Since 2026-12-17 the stone's OWN lore calls it too ({@code StoneItems.block},
+     * its cadence line), so the stone, the Build screen and the cast show one cooldown and one cost.
+     * An operator's dev cast does NOT (ruling 10: the base ability). Never the
      * registry: another player casting the same ability gets the base.
      */
     public java.util.function.UnaryOperator<io.github.butterflysmp.rpg.core.ability.AbilityDefinition> deriveFor(
@@ -209,7 +211,8 @@ public final class Stones {
     /** The stone as a locked item: hotbar only (ruling 2), default slot 7 (ruling 13). */
     public LockedItem lockedItem(UUID playerId, Optional<PlayerProfile> profile) {
         return new LockedItem("the Ability Stone", item -> StoneItems.isStone(item, keys),
-                () -> StoneItems.mint(keys, equippedFor(playerId, profile), storeUnavailable(playerId), abilities),
+                () -> StoneItems.mint(keys, equippedFor(playerId, profile), storeUnavailable(playerId), abilities,
+                        deriveFor(playerId, profile)),
                 LockedSlots.DEFAULT_STONE_SLOT, LockedSlots.STONE_MAX_SLOT);
     }
 
@@ -223,10 +226,14 @@ public final class Stones {
     public void refreshLore(Player player, Optional<PlayerProfile> profile) {
         Optional<Equipped> equipped = equippedFor(player.getUniqueId(), profile);
         boolean unavailable = storeUnavailable(player.getUniqueId());
+        java.util.function.UnaryOperator<io.github.butterflysmp.rpg.core.ability.AbilityDefinition> derive =
+                deriveFor(player.getUniqueId(), profile);
         PlayerInventory inventory = player.getInventory();
         for (int index = 0; index < inventory.getSize(); index++) {
             ItemStack item = inventory.getItem(index);
-            if (StoneItems.isStone(item, keys)) StoneItems.refreshLore(item, keys, equipped, unavailable, abilities);
+            if (StoneItems.isStone(item, keys)) {
+                StoneItems.refreshLore(item, keys, equipped, unavailable, abilities, derive);
+            }
         }
     }
 }

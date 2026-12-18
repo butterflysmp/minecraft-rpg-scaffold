@@ -997,9 +997,10 @@ This is cheap: a pool has a handful of aspects.
 - An aspect's own icon lists its changes as authored (`−25% damage`) and its additions as lines.
 - The stone's lore names abilities only, not numbers.
   *(2026-12-17, Ben: the abilities "displayed in the same fashion abilities are on weapons". The stone's lore is now
-  one weapon-style block per slot, and each block carries the ability's AUTHORED cooldown and cost
-  (`StoneItems.block`). It shows no damage line, and it does not show an aspect's changes or the player's cooldown
-  reduction. The name is now in the Nexus Menu's gradient.)*
+  one weapon-style block per slot, and each block carries the ability's cooldown and cost AFTER his aspects, from
+  `Stones.deriveFor` (the definition the cast uses, as the Build screen shows it), in `StoneItems.block`. It shows
+  no damage line, and it does not apply the player's cooldown-reduction stat. The name is now in the Nexus Menu's
+  gradient.)*
 
 **The three examples, each with a `modify` added and resolved by hand:**
 

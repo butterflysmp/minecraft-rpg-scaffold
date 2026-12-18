@@ -21,6 +21,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 /**
  * The Ability Stone item (PLAN-build-system.md section 2.5): mint, identify, and render its name and lore.
@@ -60,15 +61,18 @@ public final class StoneItems {
      *
      * @param storeUnavailable the build store failed this session, so the stone is casting the pool
      *                         default; the lore says so (slice 2, gate row BS7)
+     * @param derive           this player's derive, {@code Stones.deriveFor}: each ability as his active aspects change
+     *                         it, the same definition the cast uses. (A {@code UnaryOperator} is a function that takes a
+     *                         value and returns one of the same type.)
      */
     public static ItemStack mint(Keys keys, Optional<Equipped> equipped, boolean storeUnavailable,
-                                 AbilityRegistry abilities) {
+                                 AbilityRegistry abilities, UnaryOperator<AbilityDefinition> derive) {
         ItemStack item = new ItemStack(MATERIAL);
         item.editMeta(meta -> {
             meta.displayName(name());
             meta.getPersistentDataContainer().set(keys.buildStone, PersistentDataType.BYTE, (byte) 1);
             meta.setMaxStackSize(1);
-            meta.lore(lore(equipped, storeUnavailable, abilities));
+            meta.lore(lore(equipped, storeUnavailable, abilities, derive));
         });
         return item;
     }
@@ -91,11 +95,11 @@ public final class StoneItems {
      * respawn, a loadout change): exactly what {@link #mint} writes, and no key, no saved shape.
      */
     public static void refreshLore(ItemStack item, Keys keys, Optional<Equipped> equipped, boolean storeUnavailable,
-                                   AbilityRegistry abilities) {
+                                   AbilityRegistry abilities, UnaryOperator<AbilityDefinition> derive) {
         if (!isStone(item, keys)) return;
         item.editMeta(meta -> {
             meta.displayName(name());
-            meta.lore(lore(equipped, storeUnavailable, abilities));
+            meta.lore(lore(equipped, storeUnavailable, abilities, derive));
         });
     }
 
@@ -104,14 +108,15 @@ public final class StoneItems {
      * and, when the build store failed, a blank and the red notice -- all placed by {@link Tooltip}, the weapon
      * tooltip's assembler (the red notice rides its footer, which keeps the blank above it).
      */
-    static List<Component> lore(Optional<Equipped> equipped, boolean storeUnavailable, AbilityRegistry abilities) {
+    static List<Component> lore(Optional<Equipped> equipped, boolean storeUnavailable, AbilityRegistry abilities,
+                                UnaryOperator<AbilityDefinition> derive) {
         if (equipped.isEmpty()) {
             return List.of(GearLore.plain("Choose a class and an element to use it.", NamedTextColor.GRAY));
         }
         List<List<Component>> blocks = List.of(
-                block(WeaponLoreLines.inputLabel(ACTIVE_1_INPUT), equipped.get().idFor(LoadoutSlot.ACTIVE_1), abilities),
-                block(WeaponLoreLines.inputLabel(ACTIVE_2_INPUT), equipped.get().idFor(LoadoutSlot.ACTIVE_2), abilities),
-                block(ULTIMATE_LABEL, equipped.get().idFor(LoadoutSlot.ULTIMATE), abilities));
+                block(WeaponLoreLines.inputLabel(ACTIVE_1_INPUT), equipped.get().idFor(LoadoutSlot.ACTIVE_1), abilities, derive),
+                block(WeaponLoreLines.inputLabel(ACTIVE_2_INPUT), equipped.get().idFor(LoadoutSlot.ACTIVE_2), abilities, derive),
+                block(ULTIMATE_LABEL, equipped.get().idFor(LoadoutSlot.ULTIMATE), abilities, derive));
         List<Component> footer = storeUnavailable
                 ? List.of(GearLore.plain("Build unavailable -- casting the default.", NamedTextColor.RED))
                 : List.of();
@@ -120,19 +125,24 @@ public final class StoneItems {
 
     /**
      * One slot's block, in the weapon's form ({@code WeaponLore.blocks}, its ability block): the gold name and the yellow
-     * input, the authored description in gray, and the cadence in dark gray. An empty slot is "(empty)" in dark gray and
-     * an unknown id is the raw id in red, each with the label and nothing else.
+     * input, the authored description in gray, and the cadence in dark gray, all read from the DERIVED definition, so the
+     * cooldown and cost shown are the ones the stone casts with after his aspects (as the Build screen shows them), and
+     * before his cooldown-reduction stat (as a weapon's tooltip, which has no player to ask). An empty slot is "(empty)"
+     * in dark gray and an unknown id is the raw id in red, each with the label and nothing else.
      *
      * <p><b>NO DAMAGE LINE (the seat's L4 ruling, 2026-12-17).</b> A weapon's damage line needs its class and its number;
      * a stone has no class, and a stone ability's hit is priced by the caster's held score, enchants, class bonus,
      * charge and crit, so no number here would be the one dealt.
      */
-    static List<Component> block(String inputLabel, Optional<String> id, AbilityRegistry abilities) {
+    static List<Component> block(String inputLabel, Optional<String> id, AbilityRegistry abilities,
+                                 UnaryOperator<AbilityDefinition> derive) {
         Component label = GearLore.plain(" " + inputLabel, NamedTextColor.YELLOW);
         if (id.isEmpty()) return List.of(GearLore.plain("(empty)", NamedTextColor.DARK_GRAY).append(label));
         Optional<AbilityDefinition> found = abilities.find(id.get());
         if (found.isEmpty()) return List.of(GearLore.plain(id.get(), NamedTextColor.RED).append(label));
-        AbilityDefinition ability = found.get();
+        // THE DERIVED DEFINITION, the one the cast uses (Stones.deriveFor; Amendment 2, 2026-12-17): an aspect can move the
+        // cooldown and the cost, and the derive never changes the name or the description (AspectApplication.deriveUncached).
+        AbilityDefinition ability = derive.apply(found.get());
         List<Component> block = new ArrayList<>();
         block.add(GearLore.plain(plainName(ability.displayName()), NamedTextColor.GOLD).append(label));
         for (String line : DescriptionTokens.fill(ability.description(), ability.cast())) {
