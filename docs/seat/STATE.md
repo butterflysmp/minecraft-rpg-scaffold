@@ -1106,3 +1106,37 @@ the builder's commit `ebec8d6d`. The PR's base was moved to `u3/f-ability-stone-
 lesson), pushed with a lease on `ebec8d6d`; both CI runs started on `8f391dab`.
 
 **STILL UNANSWERED: whether update 3 is complete (stop 4).** As built: #568 to #575, eight PRs, none booted.
+
+### 2026-12-17, late evening. BEN'S NEXT CHANGE FOR UPDATE 3: COMMON, UNCOMMON AND RARE COME PREDISCOVERED. PR "H" IS BRIEFED
+
+**Ben, word for word, in answer to the seat's stop-4 ask ("Is update 3 complete now ... or is there more to build
+first?"):**
+
+> keep working on update 3. Next change, all common, uncommon, and rare items come prediscovered in the catalogue
+
+**So update 3 is NOT complete; stop 4 is not passed; no gate is written yet.** The boot of `GATE-solar-divergence`
+stays deferred on his earlier word. Origin has 18 heads, every one equal to entry 19's table (read from
+`git ls-remote` before the brief): the top of the stack is #575 `8f391dab`.
+
+**READ by the seat from origin (`8f391dab`) before the brief, so the brief is not a guess this time:**
+- `Catalogue.discoveredBy` is the one function the list screen reads (`CatalogueMenu.discovered`); it feeds the
+  icon ("???" or the preview), the click to the detail screen, and "Discovered x / y". Nothing else reads it.
+- `Catalogue.possess` / `discover` is the one place a discovery is decided and recorded; `chatLine` is the
+  "Added to your Catalogue:" line. `SelfTestSnapshot` and `/rpg catalogue` read the SAVED set from the service.
+- `Rarity` is COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, EXOTIC. `CatalogueEntry` carries its rarity.
+
+**THE SEAT'S RULINGS IN THE BRIEF (PR "H", branch `u3/h-catalogue-prediscovered` on #575, tier LIGHT):**
+- H1. Prediscovery is DERIVED WHEN READ, from the entry's rarity. Nothing is written to any player's file, no file
+  changes shape, there is no migration. So stop 7 (saved player data) is not reached. The builder STOPS if it finds it
+  must touch `storage/**`, `RpgListeners.java` or any other list-1 path.
+- H2. A prediscovered entry reads exactly as a discovered one: its own preview, a click opens its detail, and it
+  counts in "Discovered x / y". It shows even while his file is still loading or failed to load.
+- H3. What he has HELD is still recorded as today (same file, same `CATALOGUE DISCOVERED` trace line), so a later
+  change of an item's rarity cannot take a held item away from him.
+- H4. SEAT PLACEHOLDER 2026-12-17: holding a prediscovered item for the first time sends NO "Added to your
+  Catalogue:" chat line (it was never missing from his Catalogue). Epic and above announce as today.
+- H5. Epic, legendary and exotic are unchanged: "???" until held.
+- The builder executes and reports the count of listed entries at each rarity, and lists every frozen gate row and
+  shipped scenario row that would read differently (`GATE-catalogue` at the least).
+
+**OPEN FOR BEN, to be said in the PR's summary:** H4; `/rpg catalogue clear` no longer makes those entries "???".
