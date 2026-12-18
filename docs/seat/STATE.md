@@ -2382,3 +2382,42 @@ file and no `flavor:` in the diff (the seat re-ran both greps: 0 and 0).
 
 **OWED BY THE SEAT:** restack e onto f (`cf07c8ef`) once the amendment lands; #589's same-world check and the
 missing `TargetSeamTest` go to the update's gate PR as small items.
+
+### 2026-12-18. #590 AMENDED AND RESTACKED ONTO #589 (`92b85b61`); BRIEF F11 (the dragon's reward) OUT
+
+**#590 R2 amendment 1: `9ed06af4` on `7b19cb05` (4 files).** READ BY THE SEAT: the `ScenarioLint` diff.
+- C1: `GATE_STRENGTH_OWN_HEAD_VISUALS = "67 visuals"` and `GATE_RIDEABLE_WOLF_OWN_HEAD_VISUALS = "66 visuals"`, each
+  asserted only against its own gate's document. **The rideable-wolf 66 had NOT been tied to its document before
+  this stack either** (it was derived through a `later` set): found by the read, fixed.
+- C2, EXECUTED by the builder: the lint over 99 shipped gates gives 300 findings at the base and 305 at the head; the
+  difference is exactly five `SUMMON_UNSTAGED` findings, each a frozen scenario's setup sweep of guardians. Pinned as
+  `ScenarioLint.SUMMON_RULE_PREDATES` (five gates) with `SummonUnstagedLintTest` (each named gate earns exactly that
+  one raw finding; no other gate earns any; a control). **The pin HIDES the five from the lint's report, as the
+  other `_PREDATES` sets do: the seat accepts it** (the raw rule is still executed by the test). The reviewer's
+  inference about blaze and iron golem did not hold: no shipped scenario sweeps either.
+- The builder's counts: core 3722, storage 138, paper 4045; four more mutations red.
+
+**THE RESTACK (the seat's own): `git rebase --onto cf07c8ef 33d56347` of the Eye's two commits.** One conflict,
+`docs/PLAYTEST.md` (both sides add a line at the same spot): both kept (0 markers; CR 94 of 94; the Eye's, the
+waves' and the Whisper's lines each 1). `RpgListeners` auto-merged. Each commit's patch outside `PLAYTEST.md` hashes
+the SAME before and after. **EXECUTED by the seat on the restacked tree `c4ef198b`: `./mvnw clean package` exit 0;
+core 3751, storage 138, paper 4073, no failure or error** (3735 + 16 and 4052 + 21).
+- #590's base set to `u4/f-fight-waves-endermen` FIRST, then pushed with a lease: `9ed06af4` -> **`92b85b61`**.
+
+**THE LINE NOW:** `e5835afe` (gate/third-update) <- a `0b65b0f5` #585 <- b `033999fa` #586 <- c `33d56347` #588
+<- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590. CI on `92b85b61` not yet read.
+
+**BRIEF F11, with a builder: `u4/g-dragon-reward` on `92b85b61`. FULL.** From a helper's read of the loot system (the
+cascade is loaded and rolled by NOTHING in the game today; a win gives no item; the arena world is deleted 200 ticks
+after the win).
+- Ben's words: "we will keep one guaranteed item per player but I want to build a cascading loot table system for
+  all drops, not just this fight". Of `knell_beam`, earlier: "It will be a dragon drop later". **So Knell Beam joins
+  the pool on his own words; the seat asked twice whether Dragon's Plume does and has no answer: it stays OUT.**
+- RULED, each a dated placeholder: one real cascade source (`dragon_fight`), tiers legendary 0.02 (no pool), epic
+  0.13, rare 1.0 guaranteed (the old game's 2 / 13 / 85); pools epic `knell_beam`, `whisper_of_the_void`, rare
+  `voidren_eye`; the fight file names its source and a source that can roll nothing is refused at load; EVERY
+  ENTRANT STILL IN THE FIGHT AT THE DRAGON'S DEATH IS PAID ONE, DOWNED INCLUDED, never one who quit or left; minted
+  by `WorldDropMint.mintFor`; **a reward is never dropped in the arena world: what does not fit is held and handed
+  over where he is returned**; no saved player data; no broadcast; one line to the receiver.
+- The live loot Loaded line moves (`0 sources []` to one), so three gate-numbers tests are split by the frozen-gate
+  pattern; no frozen file is edited.
