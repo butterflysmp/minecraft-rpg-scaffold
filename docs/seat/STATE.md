@@ -2652,3 +2652,51 @@ re-homed the same way. Stop 4 for update 4 is still open: Ben has not said it is
 
 **After the merge:** the notes PR, the live bundle, and Ben is told what to swap. The pack's fingerprint at this head is
 `382ea14fc7708d369098c1f8b902b1c74f0febef`, the same as the live server's since the second update.
+
+### 2026-12-18. UPDATE 3 IS MERGED: 23 SQUASHES, MASTER `da6b07c6`; NOTES PR #592; THE BUNDLE; TEN PRs RE-HOMED
+
+**Ben's word: "yes"**, to the seat's question "Good to merge update 3 (PRs #565, #559 to #563 and #568 to #584) into
+master?". The seat ran the merge procedure itself.
+
+- **The chain (EXECUTED, scratch `merge3/chain.sh`, adapted from the second update's to an ordered list):** start
+  17:30:55, "STOP: chain complete" 17:44:40. 23 squashes on `17153337`, each one parent, each tree EQUAL to its PR's
+  original tree. #565 on its own green checks; the other 22 under Ben's CI-carried rule (none fell to the wait).
+  `check-absorbed.sh`'s verdict with its control line is in each PR's conversation. No standing ruling was used.
+- **`master` = `da6b07c62e6e209387ecfbac67dd8c825525feda`, tree `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569`**, EQUAL to
+  the approval's required final tree. Master's own push run on it: `completed success`, read before the bundle.
+- **Squash bodies:** each opens with a fresh summary, the boot's reading where one exists, the tip and tree, and the
+  defects found. Four claims in the seat's drafts were checked against the diffs before the chain and corrected: a
+  "gravity is off" line (#579, not in the diff), where three stale cooldown comments were corrected (#581, not #579),
+  a brief-error line the seat could not source (#582, removed), and the guard's candidate order (#583, read from
+  `RideHeadroom`).
+- **One hang, before the chain:** a `git ls-remote` of the seat's own pre-check hung four minutes. The seat stopped
+  that one call, repeated the check (34 heads, all 23 EQUAL, CI green on #584), and gave the chain's network calls
+  time limits.
+- **Clean-up:** #564 and #585 were pointed at `master` first; then the 23 branches were deleted on origin (wire 34
+  heads before, 11 after; ten PRs still open). Locally: 17 clean helper worktrees removed, 23 branches deleted.
+- **Notes: PR #592, `docs/third-update-notes` `461f3ce6` on `master`**, LIGHT: 108 lines appended to
+  `GATE-third-update.md` (its first 906 lines byte-identical), sections A (ruling), B (the merge's record), C (open or
+  owed). Left open as the next base.
+- **The live bundle (EXECUTED, `./scripts/live-bundle.sh`, exit 0) on `da6b07c6`:** plugin jar SHA-256
+  `796ffa46a6c41bdbeae923ea95a396183ddee21b7e06a427e149a4326b4168c4`, CHANGED. Pack sha1
+  `382ea14fc7708d369098c1f8b902b1c74f0febef`, UNCHANGED; `custom.jar` and the PacketEvents jar byte-identical to the
+  last bundle's. Ben swaps the plugin jar only.
+- **Re-homed onto #592 (scratch `merge3/rehome.sh`; base moved before each push; every commit `=` in `git range-diff`
+  and each branch's diff byte-identical before and after; wire EQUAL):**
+
+| PR | branch | head after | base |
+|---|---|---|---|
+| #564 | `docs/seat-handoff` | (this commit) | `docs/third-update-notes` |
+| #566 | `docs/merge-ci-carried` | (rebased by this commit) | `docs/seat-handoff` |
+| #567 | `docs/seat-helpers` | (rebased by this commit) | `docs/merge-ci-carried` |
+| #585 | `u4/a-fight-waves-core` | `52d99523` | `docs/third-update-notes` |
+| #586 | `u4/b-fight-waves-content` | `23a2a674` | `u4/a-fight-waves-core` |
+| #588 | `u4/c-whisper-of-the-void` | `227347c6` | `u4/b-fight-waves-content` |
+| #587 | `u4/d-fight-waves-spawn` | `a5e60aae` | `u4/c-whisper-of-the-void` |
+| #589 | `u4/f-fight-waves-endermen` | `250fcbc1` | `u4/d-fight-waves-spawn` |
+| #590 | `u4/e-voidren-eye` | `36f013f7` | `u4/f-fight-waves-endermen` |
+| #591 | `u4/g-dragon-reward` | `12fa86a9` | `u4/e-voidren-eye` |
+
+**STILL OPEN.** Stop 4 for update 4: Ben has not said #585 to #591 are complete; its gate is not designed. CI on the
+re-homed heads is read after this entry. #564, #566, #567 and #592 merge only on Ben's word. Open for Ben: section C
+of the notes in `GATE-third-update.md`.
