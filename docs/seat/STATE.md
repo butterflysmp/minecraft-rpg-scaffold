@@ -1617,3 +1617,67 @@ Each conflicted only in `docs/PLAYTEST.md` (every PR appends one line); both sid
 moved heads is NOT yet read.
 
 **THE STACK NOW:** ... #577 -> #579 -> #581 -> #578 -> #580 -> "M" (building) -> "L" (the headroom guard, not briefed).
+
+### 2026-12-17, late night. #582 (NOBODY IN CREATIVE TAKES DAMAGE) IS BUILT; "L" (THE RIDE'S HEADROOM) IS BRIEFED
+
+**Read from `git ls-remote`; origin has 25 heads; `gate/solar-divergence` is still `e997623c`:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #582 | `u3/m-creative-takes-no-damage` | `6b9cf136` (two commits) | `8da5ec64` | FULL | `u3/hide-attribute-lines` `d5f48f3c` |
+
+**CI, read by the seat: green, both runs, on #578 `8e577015`, #580 `d5f48f3c` and #581 `438c5fb8`.** #581's
+pull_request run first failed on the known Maven download (`wget: Failed to fetch ...apache-maven-3.9.9-bin.zip`,
+before any compile); the seat re-ran it and it passed. #582's runs are NOT yet read.
+
+**#582. READ by the seat from origin: every changed code line of both commits.**
+- `core/mob/CreativeExemption`: `exempt(player, mode)` is true for a player in CREATIVE or SPECTATOR only;
+  `refusesHit(player, mode, voidTick)` = exempt and not a void tick; `refusesStatus(player, mode, selfApplied)` =
+  exempt and not his own; three `EXEMPT refused ...` lines. `paper/adapter/ExemptModes` maps Bukkit's mode to core's.
+- `BukkitCombatant.applyNow`: `if (refusedByMode(sourceId, amount, element, voidTick)) return null;` is its second
+  statement, after the sides guard and before the shot, the shield, the gate, the reduction, the bond and the store.
+  The mode is read inside the deferred task.
+- `applyStatus`: `refusedStatusByMode(applierId, statusId)` inside its task (M6). "Himself" is the applier's id.
+- `applyKnockback`: `refusedKnockbackByMode(strength)` inside its task, before `setVelocity` (M7, the second commit).
+- the builder's word: core 3606, storage 138, paper 3933; five mutations red and restored; `check-crlf.sh` control
+  PASS, 2767 files, 0 MIXED, CLEAN. No existing test was edited. One margin is used up: `DragonShotWiringTest`'s
+  "the shot's strike within 5 code lines of `applyNow`'s signature" now holds at exactly 5.
+- ITS READS (its word): the bypass tag holds only `out_of_world` and `generic_kill`, and `generic_kill` is passed to
+  vanilla, so only the void passes the door. Every `applyDamage*` caller reaches the door (effects, scorch and wither
+  ticks, Ignite, the mob drivers, summons, thorns, the reroute, the Storm). The Storm and the fight refuse a creative
+  player at `takesPart` first. The only shipped status steps are rooted and soaked, and both arms already returned
+  early for a player, so M6's door is not reached by shipped content.
+- THE BREACHER (`cast: projectile`, four pellets of 40) and THE LAPIS STAFF (`cast: ray`, 34) both reached `applyNow`
+  through `EffectApplier`'s Damage arm with nothing reading the victim's mode; each hit is now refused there.
+- **THE SEAT'S SECOND ERROR IN THIS BRIEF: it said knockback was "already exempt". That sentence is about PULLS.**
+  `applyKnockback` had no mode check, and the Breacher's 0.1 push still moved a creative player. The builder's read
+  caught it; amendment 2 ruled M7, after the builder read both callers and found neither can push the caster.
+- LEFT AS IT IS, OPEN FOR BEN: `/rpg damage <n>` on himself still lowers his health in creative (his own dev
+  command, `stats.damage` directly); the void still kills; a creative player still stops a shot and is still
+  selected by area paths (each hit refused); the Drumming Beat streak still advances on a melee hit on him;
+  spectator is included; the EXEMPT lines print every time, not under a trace switch (the builder's call, accepted).
+- **GATE ROWS OWED: five need a SECOND REAL PLAYER** (the selftest cannot stage a body that hits a creative player):
+  the Breacher, the Lapis Staff, the same in spectator, a survival control, a status. One AUTO row: Ben in creative
+  under `damage @s <n> minecraft:out_of_world`, which wounds him and owes an executed SAFETY sum.
+- FROZEN ROWS: the builder found no frozen row that wounded Ben while its gate declared creative (it read the
+  declared-mode lines of 30 of the 67 gates that mention creative; not every row of every gate).
+- A first-pass review of `6b9cf136` is running; its first question is whether any way is left.
+
+**BEN WAS TOLD, and has not answered (none blocking):** it is on live too; players in SURVIVAL can hurt each other by
+the same paths, party members excepted, and that was never his ruling; the fix ships with update 3 unless he asks
+for one straight onto `master`.
+
+**BRIEF "L" (the ride's headroom), with the builder: `u3/l-ride-headroom` on #582 `6b9cf136`, FULL.**
+- L1: for a FLOWN ride only (the blaze); the wolf is not changed by one tick.
+- L2: each tick, of five candidates in order (`v`; no rise; no steering; neither; hold still) write the first that
+  would not put his suffocation box into a suffocating block. Pure core choice; the world read is paper's.
+- L3: the box mirrors vanilla's `isInWall` (at his eyes, 0.8 of his width), with a 0.1 headroom margin (PLACEHOLDER).
+- L4: never a trap: already inside a block, the guard does nothing, so he can fly out.
+- L5: it only changes the velocity written. L6: a trace line when it starts and stops overriding.
+- L7: `adapter/Keys.java`'s `toolId` javadoc, made true (ruled into this PR when #580 was built).
+- the builder javaps `isInWall` first and STOPS if the api cannot express it; it reports the dismount under a low
+  ceiling (not changed), which blocks suffocate, and what a failed guard would cost Ben in a gate row.
+- The seat confirmed by javap on the pinned `paper-api-26.3.build.273-stable.jar`: `Block.isSuffocating()`,
+  `Block.getCollisionShape()`, `VoxelShape.overlaps(BoundingBox)`, `RegionAccessor.hasCollisionsIn(BoundingBox)`.
+
+**THE STACK NOW:** ... #577 -> #579 -> #581 -> #578 -> #580 -> #582 -> "L" (building).
