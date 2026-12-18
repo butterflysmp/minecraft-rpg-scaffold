@@ -80,7 +80,11 @@ class PylonsGateArithmeticTest {
      */
     @Test
     void rf1_noStrikeFallsWhileHeIsInside() throws IOException {
-        Map<String, FightContent> fights = new FightLoader(Logger.getAnonymousLogger(), id -> true, s -> true)
+        // RESTATED 2026-12-18 (F10 part 3, part C): the mob predicate was "id -> true", which now also says the fodder
+        // mob 'enderman' is a loaded mob file, and the loader refuses that by name. It names the shipped mob files.
+        Map<String, FightContent> fights = new FightLoader(Logger.getAnonymousLogger(),
+                java.util.Set.of("dark_mage", "ender_dragon", "knell", "phage", "phalanx", "skreel", "withered_mount")::contains,
+                s -> true)
                 .loadAll(new File("src/main/resources/content/fights"));
         FightContent dragon = fights.get(FightFixtures.FIGHT_ID);
         long interval = dragon.settings().strikeIntervalTicks();

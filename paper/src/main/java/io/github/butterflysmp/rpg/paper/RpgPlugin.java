@@ -457,7 +457,7 @@ public final class RpgPlugin extends JavaPlugin {
         this.ores = miningLoader.loadOres(new File(contentDir, "ores"));
         // The dragon fight (PLAN-dragon-fight.md step F4): one Loaded line per fight file, or a Refusing line naming why.
         this.fights = new io.github.butterflysmp.rpg.paper.content.FightLoader(getLogger(),
-                id -> mobs.find(id).isPresent(), RpgPlugin::soundKnown)
+                id -> mobs.find(id).isPresent(), RpgPlugin::soundKnown, mobs::find)
                 .loadAll(new File(contentDir, "fights"));
         if (fights.isEmpty()) {
             getLogger().warning("No fights loaded from content/fights -- /rpg fight has nothing to run. "

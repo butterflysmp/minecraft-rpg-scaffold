@@ -1413,7 +1413,17 @@ public final class RpgListeners implements Listener {
         MobGrower.onDeath(event.getEntity(), nameplates.mobs(), mobElements, adapters.keys(), adapters.stats(),
                 adapters.scheduler(), adapters.log());
         MobSplitter.onDeath(event.getEntity(), nameplates.mobs(), adapters.keys(), nameplates, adapters.log(),
-                selfTest::adoptSplitChild);
+                this::adoptSplitChild);
+        fights.afterSplit(); // F10 part 3: a fight's child that no fight adopted is removed, now it is in the world
+    }
+
+    /**
+     * A split child, inside its pre-spawn consumer: the selftest's tag inheritance first, as before, then the fights'
+     * adoption (F10 part 3), which touches only a child of a FIGHT'S parent. Outside a fight the split is unchanged.
+     */
+    private void adoptSplitChild(LivingEntity parent, LivingEntity child) {
+        selfTest.adoptSplitChild(parent, child);
+        fights.adoptSplitChild(parent, child);
     }
 
     // --- THE PHALANX'S SHOT (dragon-mobs step R7a; MobShooter's javadoc carries the whole account) -------------------

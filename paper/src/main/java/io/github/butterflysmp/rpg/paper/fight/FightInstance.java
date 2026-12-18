@@ -83,6 +83,9 @@ public final class FightInstance {
     private final Consumer<FightInstance> onFinished;
     private final Random random = new Random();
 
+    /** F10 part 3: this fight's waves, or null when it runs without them (then no director call is reachable). */
+    private final FightWaves waves;
+
     /** The dragon is spawned this far above the arena's floor at its centre, blocks (CC's choice; recorded in the gate). */
     static final double DRAGON_SPAWN_HEIGHT_BLOCKS = 20.0;
 
@@ -118,9 +121,22 @@ public final class FightInstance {
         this(adapters, fight, mobs, site, startedBy, false, onFinished);
     }
 
-    /** As above; {@code withDragon} spawns the fight's dragon at its start (step F9: the arena fight only). */
+    /** As above; {@code withDragon} spawns the fight's dragon at its start (step F9: the arena fight only). No waves. */
     FightInstance(AdapterContext adapters, FightContent fight, MobRegistry mobs, FightSite site, String startedBy,
                   boolean withDragon, Consumer<FightInstance> onFinished) {
+        this(adapters, fight, mobs, site, startedBy, withDragon, false, onFinished);
+    }
+
+    /**
+     * As above; {@code withWaves} runs the fight's waves (F10 part 3, the seat's brief W3, 2026-12-18, part A, RULED):
+     * on for the fight entered the real way, with the dragon ({@code /rpg fight enter}, and a Rift with the dragon);
+     * off for every other dev fixture unless its command asks ({@code start waves}, {@code enter nodragon waves}).
+     * WHY: the frozen fight scenarios ({@code selftest/GATE-fight-*.yml}) were approved with no hostile mob in them and
+     * plan little or no damage to the owner; a fixture that now spawned Knells into them would endanger him on a
+     * re-run. Off, {@link #waves} is null and no director call is reachable.
+     */
+    FightInstance(AdapterContext adapters, FightContent fight, MobRegistry mobs, FightSite site, String startedBy,
+                  boolean withDragon, boolean withWaves, Consumer<FightInstance> onFinished) {
         this.adapters = adapters;
         this.fight = fight;
         this.mobs = mobs;
@@ -136,12 +152,19 @@ public final class FightInstance {
                 world.getName(), centre.getX(), centre.getY(), centre.getZ(), startedBy, site.kind()));
         RingFixture ring = fixture;
         if (withDragon) spawnDragon();
+        // F10 part 3: the waves, only when asked for. The fight's own tick is their one clock (READ, RingFixture: its only
+        // write is fightTick++ in tick(), so it never repeats or runs backwards while the loop runs).
+        this.waves = withWaves ? new FightWaves(adapters, fight.waves(), mobs, site, id, random) : null;
+        adapters.log().info("FIGHT waves " + (waves == null ? "off" : "on start=" + fight.waves().start().fileName()
+                + " gs=" + fight.waves().gearScore()) + " t=" + fixture.fightTick());
+        if (waves != null) waves.fightStarted(fixture.fightTick());
         loop = RepeatingTask.start(new RegionTarget(centre, ring), 1, "fight-fixture", () -> {
             if (won) return true; // the win's wait: the ring is stopped, the return is scheduled (onDragonDeath)
             ring.tick();
             tickCopies(); // F9e: each copy against this tick's ring, and the revive
             notePhaseForMage(ring);
             pinMage();
+            if (waves != null) waves.tick(ring.fightTick(), participantOffsets()); // F10 part 3: after the ring, before the ends
             if (dragon != null) {
                 trackBossBar();
                 releaseQueuedMage(ring);
@@ -568,6 +591,7 @@ public final class FightInstance {
         line.append(" crystals=").append(live.size()).append(" beamsOnMage=").append(onMage);
         line.append(" wall=").append(fixture.wallStartArcs().stream()
                 .map(a -> String.format(Locale.ROOT, "%.3f", a)).collect(Collectors.joining(",")));
+        line.append(waves == null ? io.github.butterflysmp.rpg.core.fight.WaveLines.probeOff() : waves.probeClause());
         adapters.log().info(line.toString());
         return line.toString();
     }
@@ -600,6 +624,7 @@ public final class FightInstance {
         removeMage();
         removeDragon(why);
         for (Copy c : new java.util.ArrayList<>(copies.values())) removeCopy(c, "end"); // F9e a: no copy outlives the fight
+        if (waves != null) waves.end(why, fixture.fightTick()); // F10 part 3: no wave body outlives the fight
         port.clearCrystals();
         adapters.log().info("FIGHT ended reason=" + why);
         play = false;
@@ -643,6 +668,9 @@ public final class FightInstance {
             }
             return;
         }
+        // F10 part 3: a body of this fight's waves: told to the director and forgotten (its drops cleared), THEN the
+        // ring's kill rule below, unchanged: its death expands the ring as any kill does.
+        if (waves != null) waves.onDeath(event, fixture.fightTick());
         Player killer = dead.getKiller();
         // F9d b: a kill counts only for a participant (a down player's kills are impossible).
         if (killer == null || killer.getWorld() != world || !site.takesPart(killer)) return;
@@ -686,6 +714,25 @@ public final class FightInstance {
         if (now == lastPhase) return;
         logMageHealth(lastPhase + "->" + now);
         lastPhase = now;
+        if (waves != null) waves.phaseChanged(now, ring.fightTick()); // F10 part 3: first_slow_close, once
+    }
+
+    /** Each participant's feet as {dx, dz} from C: nothing of the waves spawns near one (F10 part 3). */
+    private List<double[]> participantOffsets() {
+        List<double[]> out = new java.util.ArrayList<>();
+        for (RingFixture.Participant p : port.participants()) {
+            out.add(new double[] {p.feetXBlocks() - centre.getX(), p.feetZBlocks() - centre.getZ()});
+        }
+        return out;
+    }
+
+    /**
+     * F10 part 3: a Phage's split child, inside its pre-spawn consumer, offered to this fight's waves. Not this fight's
+     * (no waves, ended, or another parent): {@link FightWaves.Adoption#NOT_OURS}.
+     */
+    FightWaves.Adoption adoptSplitChild(LivingEntity parent, LivingEntity child) {
+        if (waves == null || finished) return FightWaves.Adoption.NOT_OURS;
+        return waves.adopt(parent, child, fixture.fightTick());
     }
 
     private void logMageHealth(String when) {
@@ -837,6 +884,8 @@ public final class FightInstance {
         port.tell("The Ender Dragon is dead. You win.");
         logMageHealth("win");
         removeMage();
+        // F10 part 3 (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN): the waves stop and every body goes the moment it dies.
+        if (waves != null) waves.end("win", fixture.fightTick());
         port.clearCrystals();
         fixture.stop();
         adapters.scheduler().onRegionLater(centre, () -> {

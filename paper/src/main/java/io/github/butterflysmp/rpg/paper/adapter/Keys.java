@@ -263,6 +263,16 @@ public final class Keys {
     public final NamespacedKey fightMage;
 
     /**
+     * THE FIGHT'S WAVE BODIES (F10 part 3). {@code fightBody}: a STRING, the owning fight's id, on every body a fight's
+     * waves spawn or adopt, its mounts included, so its death, its drops and its split are told from any other mob's.
+     * {@code fightWaveToken}: a LONG, the director's token, on a TOKENED body only (never a mount), so a Phage's split
+     * child can be adopted from its parent after the parent's death has been forgotten. Neither is saved: every body
+     * carrying them is not persistent.
+     */
+    public final NamespacedKey fightBody;
+    public final NamespacedKey fightWaveToken;
+
+    /**
      * THE SKREEL PAIR (dragon-mobs step R8). {@code mountRider}: a STRING on the MOUNT, its rider's uuid, written when
      * the pair is made and removed when it breaks; in the PDC, so a pair that unloads and loads again finds itself.
      * {@code mountWidowed}: a BYTE on a mount whose pair broke (its rider died or was separated): it keeps its ridden
@@ -565,6 +575,8 @@ public final class Keys {
         this.mobImmovable = new NamespacedKey(plugin, "mob_immovable");
         this.fightCrystal = new NamespacedKey(plugin, "fight_crystal");
         this.fightMage = new NamespacedKey(plugin, "fight_mage");
+        this.fightBody = new NamespacedKey(plugin, "fight_body");
+        this.fightWaveToken = new NamespacedKey(plugin, "fight_wave_token");
         this.mountRider = new NamespacedKey(plugin, "mount_rider");
         this.mountWidowed = new NamespacedKey(plugin, "mount_widowed");
         this.mountRidden = new NamespacedKey(plugin, "mount_ridden");
