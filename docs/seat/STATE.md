@@ -2171,3 +2171,45 @@ such memory, not by death or a world change (placeholder).
 its target's feet, reaching R blocks". Core 3701 green; 39 paper failures, all counts awaiting restatement.
 
 **IN FLIGHT:** R1 (resumed); W3 (`u4/d-fight-waves-spawn`). R2 (the Eye) waits on R1's head.
+
+### 2026-12-18. #587 (W3) AND #588 (R1) ARE BUILT; W3 AMENDMENT 1 OUT; BRIEF R2 (the Voidren Eye) OUT
+
+**#587 `u4/d-fight-waves-spawn`: `e1600630`, one commit on `033999fa`. FULL. CI: one run green, one in progress when
+read.** The builder's word: 26 files; `FightWaves` (new), four pure core pieces (`WaveGround`, `WaveLines`,
+`WaveRoster`, `WaveStartRule`); counts core 3694, storage 138, paper 4026; eight mutations red; no STOP.
+- **READ BY THE SEAT from origin:** `FightInstance`'s whole diff and every code line of `FightWaves`. No logic defect.
+- **THE BUILDER'S FINDING, AT ITS TOP: three FROZEN scenarios use plain `/rpg fight enter`** (`GATE-fight-dragon`,
+  `-end`, `-rules`), so under the seat's brief waves would have run in them. **THE SEAT'S RULING IN THE BRIEF WAS
+  WRONG FOR THAT, AND IS CHANGED (amendment 1, A1): waves run by default ONLY through a Rift with the dragon; every dev
+  command, plain `enter` included, runs without them unless it carries `waves`.** After it, no frozen scenario may
+  have waves; the builder proves that by grep, or stops.
+- First-pass review: no behaviour change found with waves off; `/rpg spawn`'s refusal order unchanged after the second
+  refactor. Its findings, all in amendment 1: a throw inside the loop would leave wave bodies unowned (A2: the waves'
+  calls are contained; on a throw the waves end, the fight goes on); a split child could linger after a throw (A3);
+  the fight-start line executed by no test (A4); `FightWavesScriptedRunTest` never touches `FightWaves` and does not
+  assert which branch ran (A5); a hard-coded mob list in `PylonsGateArithmeticTest` (A6).
+- READS OWED by A7: mob griefing in a fight world (an Enderman takes blocks; the trickle never ends); whether a downed
+  player's spot is protected; the finder's headroom against each mob's executed height; what still pays on a wave
+  kill (**a wave kill still gives a Soul: OPEN FOR BEN**).
+
+**#588 `u4/c-whisper-of-the-void`: `91368fda`, one commit on `033999fa`. FULL. 60 files.** The builder's word: counts
+core 3701, storage 138, paper 4019; eight mutations red; the frozen gate's line split as ruled
+(`GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV`), no frozen file edited; golden lore regenerated, additions only.
+- **AT ITS TOP: THE ENDER DRAGON WOULD BE DRAGGED by the pull (a hostile mob, resistance 0, it moves by its velocity);
+  the Dark Mage is dragged and re-pinned each tick.** NOT YET RULED IN CODE. The seat's intent: a dated placeholder,
+  the pull never drags the dragon or the Mage, as amendment 1 to R1 once its review is in.
+- The three enchant lines as rendered: "Every 4th / 3rd / 2nd arrow places a void pull at its target's feet, reaching
+  5 / 6 / 7 blocks". Gate lines `VOIDPULL shot ...` and `VOIDPULL placed ...`. The STAGE line gained ` voidshots=<n>`.
+- No Knell side-step for arrows exists; Piercing, Heavy Shots and Punch cannot roll on this bow.
+- **A first-pass review of #588 is running. The seat has NOT yet read its code.**
+
+**BRIEF R2, with a builder: `u4/e-voidren-eye` on `91368fda`** (the seat restacks if R1 is amended). Ben's words and
+his two answers in it. Ruled: a guardian at scale 0.125 / its height (executed); no `ride:`; health 160 and cost and
+cooldown as the Blaze Lantern's (placeholders); an orbit (1.5 out, 2.6 up, 120 ticks: the old values, placeholders);
+it shoots only a hostile mob whose target is the owner or that damaged him inside the wolf's existing window, the one
+closest to the OWNER, within 24; one instant beam every 60 ticks, damage 55 x 23 / 28.5 executed (about 44); a push
+away from the owner by the existing knockback route, never on the dragon or the Mage; no left click; rare; material
+with no vanilla use (not an ender eye); no flair. **A guardian is not a blaze:** its vanilla thorns, its behaviour
+out of water, its laser and its sounds are each to be read from the server jar and dealt with or STOPPED on.
+
+**STACK ORDER INTENDED:** #586 b, then #588 c (Whisper), #587 d (waves 3, to be restacked onto c), then e (the Eye).
