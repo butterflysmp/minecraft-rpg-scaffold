@@ -207,6 +207,8 @@ public final class RpgPlugin extends JavaPlugin {
     private ElementRegistry elements;
     private EnchantRegistry enchants;
     private PoolRegistry pools;
+    /** The timed windows (Solar Divergence part 2, PR 1): built before the stone, ended at disable. */
+    private io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService ultimateWindows;
     /** melee.yml's ultimate_damage_reduction (A6), read at load and bound to the reductions once the adapters exist. */
     private java.util.OptionalDouble meleeUltimateReduction = java.util.OptionalDouble.empty();
     private FragmentRegistry fragments;
@@ -994,7 +996,11 @@ public final class RpgPlugin extends JavaPlugin {
         // A second instance would be a second lifetime cache -- see recipeCatalogue()'s javadoc.
         // The Ability Stone's input side. Built here, not beside Stones, because it needs the ability
         // service and the profiles, which do not exist when AdapterContext is built.
-        StoneCaster stoneCaster = new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones());
+        // THE TIMED WINDOW (Solar Divergence part 2, W1 to W6, 2026-12-15): the stone opens it and asks it first.
+        this.ultimateWindows = new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService(adapters, elements,
+                java.util.List.of());
+        StoneCaster stoneCaster = new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones(),
+                ultimateWindows);
         // Mining slice 1 (PLAN-mining.md 5.4). Slots, patches and regrowth clocks are IN MEMORY and lost
         // on restart (the seat's ruling 4). The join toggle reads config with a false default, because
         // saveDefaultConfig never rewrites an existing run/ config.yml.
@@ -1640,6 +1646,8 @@ OLD
         // listeners are gone, so nothing else restores the run. It restores here, synchronously, before the profile
         // flush below, which must carry the lifetime XP and cell the restore writes back.
         if (selfTest != null) selfTest.onDisable();
+        // EVERY OPEN WINDOW, AT STOP (Solar Divergence part 2, W3): its reduction, its bar and its modifier end with it.
+        if (ultimateWindows != null) ultimateWindows.onDisable();
         // EVERY ORB, AT STOP (Lapis Crystal's D2, B6): removed before the worlds save, each with its ORB removed cause=stop line.
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.removeAll(adapters);
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAll(adapters);   // F2: every fused chunk at stop, cause=stop

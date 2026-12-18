@@ -103,6 +103,9 @@ final class AbilitySchema {
             case "vanilla"    -> new CastSpec.Vanilla();
             // THE SUMMON CAST (3a): names a content/summons file; run by the summon service, never by the engine.
             case "summon"     -> new CastSpec.Summon(s.getString("summon"));
+            // A TIMED WINDOW (the Solar Divergence brief, W1, 2026-12-15): every key REQUIRED, none defaulted. bar_color is an
+            // Adventure boss-bar colour name, checked here so a typo is a named, skipped file.
+            case "window"     -> new CastSpec.Window(reqInt(s, "duration_ticks"), reqInt(s, "charges"), barColor(s));
             // THE LEFT CLICK'S ORDER (4c, D5): reach is REQUIRED (no default is invented); 0 or absent is refused by the record.
             case "direct_summon" -> new CastSpec.DirectSummon(s.getDouble("reach", 0.0));
             // `beam` is OPTIONAL and absent means null -- a ray that draws nothing between the
@@ -366,6 +369,8 @@ final class AbilitySchema {
                     "it is priced by what ONE cost consumed; a second shot would have consumed nothing");
             case CastSpec.Devour ignored -> throw notRepeatable("devour",
                     "it reads every weaker body once at the cast; a second shot would halve them again unruled");
+            case CastSpec.Window ignored -> throw notRepeatable("window",
+                    "it is one timed window of the Ability Stone; a volley of windows is nothing anyone has ruled");
         }
         return inner;
     }
@@ -488,6 +493,19 @@ final class AbilitySchema {
             throw new IllegalArgumentException("Missing required field: " + s.getName() + "." + path);
         }
         return s.getDouble(path);
+    }
+
+    /**
+     * A window's {@code bar_color} (W5): REQUIRED, and one of Adventure's boss-bar colour names, the set FightLoader checks
+     * a dragon's bar against. A name outside it is refused by name, so the bar can never fall back to a colour nobody chose.
+     */
+    static String barColor(ConfigurationSection s) {
+        String colour = req(s, "bar_color");
+        if (net.kyori.adventure.bossbar.BossBar.Color.NAMES.value(colour) == null) {
+            throw new IllegalArgumentException("window bar_color must be one of "
+                    + net.kyori.adventure.bossbar.BossBar.Color.NAMES.keys() + ", got '" + colour + "'");
+        }
+        return colour;
     }
 
     private static IllegalArgumentException notRepeatable(String type, String why) {

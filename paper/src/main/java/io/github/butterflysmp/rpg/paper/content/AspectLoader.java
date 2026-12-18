@@ -152,6 +152,11 @@ public final class AspectLoader {
         if (abilities.apply(followUp).isEmpty()) {
             return Optional.of("its recast names '" + followUp + "', which is no loaded ability");
         }
+        // A TIMED WINDOW (W1, 2026-12-15) is opened by the stone's own cast, never by a free follow-up.
+        if (abilities.apply(followUp).get().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window) {
+            return Optional.of("its recast's follow-up '" + followUp + "' is a 'type: window' cast, which only the Ability"
+                    + " Stone's own cast opens");
+        }
         for (PoolDefinition pool : pools.all()) {
             if (pool.ultimates().contains(followUp) || pool.actives().contains(followUp)) {
                 return Optional.of("its recast's follow-up '" + followUp + "' is offered by pool "

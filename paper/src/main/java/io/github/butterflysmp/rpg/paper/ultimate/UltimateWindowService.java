@@ -1,0 +1,153 @@
+package io.github.butterflysmp.rpg.paper.ultimate;
+
+import io.github.butterflysmp.rpg.core.ability.AbilityDefinition;
+import io.github.butterflysmp.rpg.core.ability.CastSpec;
+import io.github.butterflysmp.rpg.core.ultimate.ReductionHold;
+import io.github.butterflysmp.rpg.core.ultimate.UltimateWindow;
+import io.github.butterflysmp.rpg.core.ultimate.UltimateWindows;
+import io.github.butterflysmp.rpg.core.ultimate.WindowBars;
+import io.github.butterflysmp.rpg.core.ultimate.WindowContext;
+import io.github.butterflysmp.rpg.core.ultimate.WindowHold;
+import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
+import io.github.butterflysmp.rpg.paper.content.ElementRegistry;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * THE TIMED WINDOW, ON THE SERVER (the seat's build brief, Solar Divergence part 2, PR 1, 2026-12-15). Owns the one
+ * {@link UltimateWindows} store, the boss bar it draws, and each window's tick task.
+ *
+ * <p>What a window holds open (W3), in this order, opened together and closed together on EVERY end by the store:
+ * #560's reduction ({@link ReductionHold}), the bar ({@link WindowBars} over {@link BossBarSink}), and whatever
+ * {@link #holds} adds later (the launch's modifier, PR 2).
+ *
+ * <p><b>THREADING.</b> A window opens from the stone's cast, on his own thread. Its clock is a task on his own entity
+ * scheduler, one tick at a time, carrying a token so a stale task from an earlier window does nothing. His death and
+ * quit reach the store through {@code StoneCaster}, on his thread. Nothing here runs on a packet thread.
+ */
+public final class UltimateWindowService {
+
+    private final AdapterContext adapters;
+    private final UltimateWindows windows;
+    private final Map<UUID, Object> clocks = new ConcurrentHashMap<>();
+
+    /**
+     * @param extra holds added after the reduction and the bar (PR 2's launch modifier); none in PR 1
+     */
+    public UltimateWindowService(AdapterContext adapters, ElementRegistry elements, List<WindowHold> extra) {
+        this.adapters = adapters;
+        List<WindowHold> holds = new ArrayList<>();
+        holds.add(new ReductionHold(adapters.reductions()));
+        holds.add(new WindowBars(new BossBarSink(elements)));
+        holds.addAll(extra);
+        this.windows = new UltimateWindows(holds, line -> {
+            if (adapters.mobTrace().getAsBoolean()) adapters.log().info(line);   // W6: under the existing trace switch
+        });
+    }
+
+    public UltimateWindows windows() {
+        return windows;
+    }
+
+    /** W1: the stone's cast succeeded (cost spent, cooldown started): open his window and start its clock. */
+    public void open(Player player, AbilityDefinition ability, CastSpec.Window spec) {
+        UUID id = player.getUniqueId();
+        if (!windows.open(id, player.getName(), new WindowContext(ability.id(), ability.element(), spec))) return;
+        Object token = new Object();
+        clocks.put(id, token);
+        adapters.scheduler().onEntityLater(player, () -> tick(player, token), 1);
+    }
+
+    private void tick(Player player, Object token) {
+        UUID id = player.getUniqueId();
+        if (clocks.get(id) != token) return;   // ended, or a newer window's clock owns him now
+        windows.tick(id);
+        if (windows.isOpen(id)) {
+            adapters.scheduler().onEntityLater(player, () -> tick(player, token), 1);
+        } else {
+            clocks.remove(id, token);
+        }
+    }
+
+    /**
+     * W4: THE FIRE HOOK. The window answered "fire" (a charge is spent, the attack is under way). It does nothing yet: the
+     * next brief wires the fireball and the crash here, and their ends to {@code windows().attackEnded}.
+     */
+    public void fired(Player player) {
+    }
+
+    /** His death: the window ends, and everything it holds with it. */
+    public void onDeath(UUID id) {
+        clocks.remove(id);
+        windows.exit(id, UltimateWindow.End.DEATH);
+    }
+
+    /** His quit: the window ends, and everything it holds with it. */
+    public void onQuit(UUID id) {
+        clocks.remove(id);
+        windows.exit(id, UltimateWindow.End.QUIT);
+    }
+
+    /** The plugin's disable: every window ends, so no bar or modifier outlives the plugin. */
+    public void onDisable() {
+        clocks.clear();
+        windows.exitAll(UltimateWindow.End.DISABLED);
+    }
+
+    /**
+     * W5: the boss bar at the top of his screen. Ten notches ({@code NOTCHED_10}, READ in the pinned Adventure 5.2.0),
+     * the window's own {@code bar_color}, and its text in the ability's element's colour ({@link ElementColour}).
+     */
+    static final class BossBarSink implements WindowBars.BarSink {
+
+        private final ElementRegistry elements;
+        private final Map<UUID, Shown> bars = new ConcurrentHashMap<>();
+
+        private record Shown(BossBar bar, TextColor colour) {}
+
+        BossBarSink(ElementRegistry elements) {
+            this.elements = elements;
+        }
+
+        @Override
+        public void show(UUID who, String text, float progress, WindowContext ctx) {
+            TextColor colour = elements.find(ctx.element()).map(ElementColour::of).orElse(null);
+            BossBar bar = BossBar.bossBar(Component.text(text, colour), clamp(progress),
+                    java.util.Objects.requireNonNull(BossBar.Color.NAMES.value(ctx.spec().barColor())),
+                    BossBar.Overlay.NOTCHED_10);
+            Shown previous = bars.put(who, new Shown(bar, colour));
+            Player p = Bukkit.getPlayer(who);
+            if (previous != null && p != null) p.hideBossBar(previous.bar());
+            if (p != null) p.showBossBar(bar);
+        }
+
+        @Override
+        public void update(UUID who, String text, float progress) {
+            Shown shown = bars.get(who);
+            if (shown == null) return;
+            shown.bar().name(Component.text(text, shown.colour()));
+            shown.bar().progress(clamp(progress));
+        }
+
+        @Override
+        public void hide(UUID who) {
+            Shown shown = bars.remove(who);
+            if (shown == null) return;
+            Player p = Bukkit.getPlayer(who);
+            if (p != null) p.hideBossBar(shown.bar());
+        }
+
+        private static float clamp(float progress) {
+            return Math.max(0f, Math.min(1f, progress));
+        }
+    }
+}

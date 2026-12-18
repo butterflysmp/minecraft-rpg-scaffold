@@ -53,6 +53,8 @@ public final class StoneCaster {
     private final ProfileService profiles;
     private final CooldownTracker cooldowns;
     private final Stones stones;
+    /** The timed window (Solar Divergence part 2, W1 to W4): opened by a window cast, and asked first by every input. */
+    private final io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService windows;
 
     /** Each player's most recent stone DROP ATTEMPT tick, for the Q-swing guard. */
     private final Map<UUID, Long> lastDropAttempt = new ConcurrentHashMap<>();
@@ -64,7 +66,9 @@ public final class StoneCaster {
     private final Map<UUID, RecastTracker> recasts = new ConcurrentHashMap<>();
 
     public StoneCaster(AbilityService abilityService, AdapterContext adapters, ProfileService profiles,
-                       CooldownTracker cooldowns, Stones stones) {
+                       CooldownTracker cooldowns, Stones stones,
+                       io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService windows) {
+        this.windows = windows;
         this.abilityService = abilityService;
         this.adapters = adapters;
         this.profiles = profiles;
@@ -117,16 +121,30 @@ public final class StoneCaster {
     public void forget(UUID playerId) {
         lastDropAttempt.remove(playerId);
         recasts.remove(playerId);
+        windows.onQuit(playerId);   // W2: his quit ends his window, and everything it holds
     }
 
     /** Death closes any recast window: the respawned player did not cast what it was opened for. */
     public void onDeath(UUID playerId) {
+        windows.onDeath(playerId);   // W2: his death ends his window, and everything it holds
         RecastTracker tracker = recasts.get(playerId);
         if (tracker != null) tracker.clear();
     }
 
     private void cast(Player player, LoadoutSlot slot, long inputTick) {
         UUID playerId = player.getUniqueId();
+        // W4, THE TAKEOVER (Solar Divergence part 2, 2026-12-15), FIRST: before the loadout, before the recast tracker. While
+        // his window is open, LEFT, the ultimate key and any recast follow-up are swallowed (R7), silently; RIGHT fires only
+        // when the window answers fire (R4). His weapons never come here.
+        switch (io.github.butterflysmp.rpg.core.ultimate.WindowTakeover.decide(windows.windows().isOpen(playerId), slot,
+                windows.windows().canFire(playerId))) {
+            case PASS -> { }
+            case SWALLOW -> { return; }
+            case FIRE -> {
+                if (windows.windows().fire(playerId)) windows.fired(player);
+                return;
+            }
+        }
         Optional<io.github.butterflysmp.rpg.storage.PlayerProfile> profile = profiles.profile(playerId);
         Optional<Equipped> equipped = stones.equippedFor(playerId, profile);
         if (equipped.isEmpty()) {
@@ -178,7 +196,12 @@ public final class StoneCaster {
             case CastResult.Success success -> {
                 // A recast aspect active on this ability opens its window; a cast of it without one closes any.
                 tracker.castSucceeded(abilityId.get(), inputTick, stones.recastFor(playerId, profile, abilityId.get()));
-                run(player, eye, success);
+                // W1: a window cast is never run by the engine. Its cost is spent and its cooldown started; the window opens.
+                if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window window) {
+                    windows.open(player, success.ability(), window);
+                } else {
+                    run(player, eye, success);
+                }
             }
             case CastResult.OnCooldown onCooldown ->
                     StoneNotice.onCooldown(player, cooldowns, adapters.notices(), displayName(abilityId.get()), abilityId.get());

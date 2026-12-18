@@ -376,6 +376,10 @@ public final class CastExecutor {
                     + " the summon service, before the cast is charged");
             case CastSpec.Summon s -> throw new IllegalStateException("summon cast '" + s.summonId()
                     + "' reached the engine; it is run by the summon service, before the cast is charged");
+            // A WINDOW NEVER REACHES THE ENGINE (the Solar Divergence brief, W1, 2026-12-15): the stone opens it after the cast is
+            // charged (StoneCaster). One arriving here is a wiring defect, named.
+            case CastSpec.Window w -> throw new IllegalStateException("a window cast reached the engine; the Ability Stone"
+                    + " opens it after the cast is charged");
         }
     }
 
@@ -1870,6 +1874,7 @@ public final class CastExecutor {
             case CastSpec.DirectSummon ignored -> throw new IllegalStateException(notRepeatable("direct_summon"));
             case CastSpec.ConsumedBurst ignored -> throw new IllegalStateException(notRepeatable("consumed_burst"));
             case CastSpec.Devour ignored -> throw new IllegalStateException(notRepeatable("devour"));
+            case CastSpec.Window ignored -> throw new IllegalStateException(notRepeatable("window"));
         }
     }
 

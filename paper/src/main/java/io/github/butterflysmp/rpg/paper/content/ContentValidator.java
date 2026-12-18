@@ -817,6 +817,7 @@ public final class ContentValidator {
             // then no shipped content names a summon (none ships before PR 5).
             case CastSpec.Summon ignored -> { }
             case CastSpec.DirectSummon ignored -> { }   // names no visual
+            case CastSpec.Window ignored -> { }         // names no visual; its bar_color is AbilitySchema's to refuse
             // A CONSUMED BURST (Harvester, U3): its visual is presented once at the cast (a sound belongs there), and its
             // element is a damage effect's element, checked through the damage effect's own arm rather than a copy.
             case CastSpec.ConsumedBurst burst -> {

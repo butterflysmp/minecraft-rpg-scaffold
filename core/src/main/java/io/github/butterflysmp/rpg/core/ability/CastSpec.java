@@ -248,6 +248,23 @@ public sealed interface CastSpec {
     record Vanilla() implements CastSpec {}
 
     /**
+     * A TIMED WINDOW (YAML {@code type: window}; the seat's build brief, Solar Divergence part 2, W1, 2026-12-15). Casting
+     * spends the cost and starts the cooldown as every ability does; then the window opens for {@code durationTicks} with
+     * {@code charges} attacks ({@code core.ultimate.UltimateWindow}). Ben: <i>"The actual ability has a 10 second
+     * duration. Casting it starts the timer and takes control of the ability stone right and left click casts."</i>
+     *
+     * <p>{@code barColor} is the bar's colour, an Adventure boss-bar colour name (the loader checks it). <b>The engine never
+     * executes one</b>: the stone opens the window ({@code StoneCaster}), and the engine's arm throws, as a summon's does.
+     */
+    record Window(int durationTicks, int charges, String barColor) implements CastSpec {
+        public Window {
+            if (durationTicks <= 0) throw new IllegalArgumentException("a window needs duration_ticks above 0, was " + durationTicks);
+            if (charges <= 0) throw new IllegalArgumentException("a window needs charges above 0, was " + charges);
+            if (barColor == null || barColor.isBlank()) throw new IllegalArgumentException("a window must name its bar_color");
+        }
+    }
+
+    /**
      * THE SUMMON CAST (the Summoner slice, 3a; D2 and D6): {@code type: summon} with {@code summon: <id>}, naming a file in
      * {@code content/summons/}. <b>The engine never executes one.</b> A summon cast is decided by the summon service
      * BEFORE the cast is charged, because a refusal at the cap (D6) costs no mana and starts no cooldown; the engine's
@@ -1135,6 +1152,7 @@ public sealed interface CastSpec {
             case DirectSummon ignored -> 0;   // an order, never in flight
             case ConsumedBurst ignored -> 0;  // one burst at the cast, nothing in flight (U3)
             case Devour ignored -> 0;         // one selection at the cast, nothing in flight (U4)
+            case Window ignored -> 0;         // the stone swallows its key while the window is open (W4): never two at once
         };
     }
 }
