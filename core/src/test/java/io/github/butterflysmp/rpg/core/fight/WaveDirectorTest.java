@@ -17,18 +17,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * F10 PART 1, THE WAVE DIRECTOR (the seat's brief W1, 2026-12-18, M2). Ben, 2026-11-19: "when the previous group is
- * basically defeated, say 25% of them left, the next group spawns in spread out throughout the arena", and "Endermen
- * should spawn frequently throughout the fight".
+ * F10 PART 1, THE WAVE DIRECTOR (the seat's brief W1, 2026-12-18, M2, and its amendment A1 to A6). Ben, 2026-11-19:
+ * "when the previous group is basically defeated, say 25% of them left, the next group spawns in spread out throughout
+ * the arena", and "Endermen should spawn frequently throughout the fight".
  *
  * <p>The groups here are TEST FIXTURES, not the placeholder groups (those are content, part 2). The fraction is Ben's
  * 0.25; every other number is a SEAT PLACEHOLDER of 2026-12-18 or a fixture value chosen so the row can tell its cases
- * apart. The fodder mob is {@code enderman}.
+ * apart. Most rows run with no gap between groups (0) so the gap is tested only where it is named. The fodder mob is
+ * {@code enderman}.
  */
 class WaveDirectorTest {
 
     private static final String FODDER = "enderman";
-    private static final TrickleSettings TRICKLE = new TrickleSettings(100, 1, 8);
+    private static final FodderSettings FODDER_12 = new FodderSettings(100, 1, 12);
 
     private static WaveGroup group(String id, Object... mobAndCount) {
         List<WaveGroup.Member> members = new ArrayList<>();
@@ -38,17 +39,18 @@ class WaveDirectorTest {
         return new WaveGroup(id, members);
     }
 
-    private static WaveDirector director(long seed, int maxAlive, TrickleSettings trickle, WaveGroup... groups) {
-        return new WaveDirector(new WaveSettings(List.of(groups), 0.25, maxAlive, 40.0, FODDER), trickle,
+    private static WaveDirector director(long seed, int maxAlive, long gap, FodderSettings fodder,
+                                         WaveGroup... groups) {
+        return new WaveDirector(new WaveSettings(List.of(groups), 0.25, maxAlive, gap, 40.0, FODDER), fodder,
                 new Random(seed));
     }
 
-    private static WaveDirector director(long seed, int maxAlive, WaveGroup... groups) {
-        return director(seed, maxAlive, TRICKLE, groups);
+    private static WaveDirector director(long seed, int maxAlive, FodderSettings fodder, WaveGroup... groups) {
+        return director(seed, maxAlive, 0L, fodder, groups);
     }
 
-    private static List<WaveDirector.SpawnOrder> ofKind(List<WaveDirector.SpawnOrder> orders, WaveDirector.Kind kind) {
-        return orders.stream().filter(o -> o.kind() == kind).toList();
+    private static WaveDirector director(long seed, int maxAlive, WaveGroup... groups) {
+        return director(seed, maxAlive, 0L, FODDER_12, groups);
     }
 
     private static void spawnAll(WaveDirector d, List<WaveDirector.SpawnOrder> orders) {
@@ -57,6 +59,10 @@ class WaveDirectorTest {
 
     private static List<WaveDirector.SpawnOrder> counting(List<WaveDirector.SpawnOrder> orders) {
         return orders.stream().filter(o -> !o.mobId().equals(FODDER)).toList();
+    }
+
+    private static List<WaveDirector.SpawnOrder> fodderOf(List<WaveDirector.SpawnOrder> orders) {
+        return orders.stream().filter(o -> o.mobId().equals(FODDER)).toList();
     }
 
     /** Every order of one release names the same group, and the release is the whole group, member by member. */
@@ -121,13 +127,14 @@ class WaveDirectorTest {
         WaveSettings settings = new WaveSettings(List.of(
                 group("a", "phage", 4),
                 group("b", "knell", 8),
-                group("c", "skreel", 3, FODDER, 1)), 0.25, 24, 40.0, FODDER);
-        WaveDirector d = new WaveDirector(settings, TRICKLE, new Random(7));
+                group("c", "skreel", 3, FODDER, 1)), 0.25, 24, 0L, 40.0, FODDER);
+        WaveDirector d = new WaveDirector(settings, FODDER_12, new Random(7));
         long t = 0;
         d.wavesStart(t);
         List<WaveDirector.SpawnOrder> orders = d.tick(++t);
         Set<WaveDirector.Token> tokens = new HashSet<>();
-        int leftovers = 0;
+        int countingLeft = 0;
+        int fodderLeft = 0;
         String previous = null;
         for (int n = 0; n < 6; n++) {
             String id = oneGroup(orders, settings);
@@ -136,11 +143,13 @@ class WaveDirectorTest {
             spawnAll(d, orders);
             List<WaveDirector.SpawnOrder> count = counting(orders);
             int size = count.size();
+            fodderLeft += fodderOf(orders).size();
             int releaseAt = size / 4; // the grid of WaveSettingsTest, for 0.25
             assertEquals(id, d.snapshot().currentGroupId());
             assertEquals(size, d.snapshot().countingSize());
             assertEquals(size, d.snapshot().countingAlive());
-            assertEquals(leftovers + orders.size(), d.snapshot().waveAlive());
+            assertEquals(countingLeft + size, d.snapshot().waveAlive(), "wave bodies: counting members only");
+            assertEquals(fodderLeft, d.snapshot().fodderAlive());
             List<WaveDirector.SpawnOrder> next = List.of();
             for (int k = 0; k < size; k++) {
                 assertTrue(d.died(count.get(k).token()));
@@ -156,7 +165,7 @@ class WaveDirectorTest {
                 }
             }
             assertFalse(d.snapshot().waitingOnCap(), "the run never fills 24");
-            leftovers += orders.size() - (size - releaseAt);
+            countingLeft += releaseAt;
             orders = next;
             previous = id;
         }
@@ -197,7 +206,7 @@ class WaveDirectorTest {
         assertEquals(List.of("solo", "solo", "solo", "solo", "solo"), ids);
     }
 
-    // --- the cap ----------------------------------------------------------------------------------------------------
+    // --- the wave cap -----------------------------------------------------------------------------------------------
 
     @Test
     void theCapMakesARolledGroupWaitAndReleasesTheSameGroupOnTheTickRoomAppears() {
@@ -208,20 +217,26 @@ class WaveDirectorTest {
         spawnAll(d, first);
         for (int k = 0; k < 6; k++) d.died(first.get(k).token());
         // 2 of 8 alive is 25% left: the next group is rolled, but 2 + 8 = 10 is over 9.
-        assertEquals(List.of(), d.tick(++t));
+        long rolledOn = ++t;
+        assertEquals(List.of(), d.tick(rolledOn));
         WaveDirector.Snapshot waiting = d.snapshot();
         assertTrue(waiting.waitingOnCap());
+        assertEquals(WaveDirector.Wait.CAP, waiting.waitReason());
+        assertEquals(rolledOn, waiting.waitingSinceTick(), "A3: the tick it was rolled on");
         String rolled = waiting.waitingGroupId();
         assertNotEquals(waiting.currentGroupId(), rolled);
         for (int i = 0; i < 50; i++) {
             assertEquals(List.of(), d.tick(++t));
             assertEquals(rolled, d.snapshot().waitingGroupId(), "the SAME group waits; nothing is re-rolled");
+            assertEquals(rolledOn, d.snapshot().waitingSinceTick(), "and the tick it was rolled on does not move");
         }
         d.died(first.get(6).token()); // 1 + 8 = 9 fits
         List<WaveDirector.SpawnOrder> released = d.tick(++t);
         assertEquals(8, released.size());
         for (WaveDirector.SpawnOrder o : released) assertEquals(rolled, o.groupId());
         assertFalse(d.snapshot().waitingOnCap());
+        assertEquals(WaveDirector.Wait.NONE, d.snapshot().waitReason());
+        assertEquals(-1L, d.snapshot().waitingSinceTick(), "nothing waits");
         assertEquals(rolled, d.snapshot().currentGroupId());
         assertEquals(9, d.snapshot().waveAlive());
     }
@@ -258,11 +273,12 @@ class WaveDirectorTest {
         }
         assertEquals(0, d.snapshot().countingSize());
         List<WaveDirector.SpawnOrder> next = d.tick(++t);
-        assertEquals(4, next.size(), "passed on the next tick");
-        assertEquals(2 + 4, d.snapshot().waveAlive(), "its Endermen stay fight-owned");
+        assertEquals(4, next.size(), "passed on the next tick (no gap here)");
+        assertEquals(2, d.snapshot().waveAlive(), "the new group's two Phages");
+        assertEquals(2 + 2, d.snapshot().fodderAlive(), "its Endermen stay fight-owned, under the fodder cap");
     }
 
-    // --- adopted children and fodder members ------------------------------------------------------------------------
+    // --- adopted children -------------------------------------------------------------------------------------------
 
     @Test
     void adoptedChildrenCountTowardTheCapAndNotTowardTheFraction() {
@@ -289,41 +305,6 @@ class WaveDirectorTest {
     }
 
     @Test
-    void fodderMembersOfAGroupDoNotHoldTheFraction() {
-        WaveDirector d = director(1, 24, group("a", "knell", 4, FODDER, 4));
-        long t = 0;
-        d.wavesStart(t);
-        List<WaveDirector.SpawnOrder> orders = d.tick(++t);
-        spawnAll(d, orders);
-        List<WaveDirector.SpawnOrder> knells = counting(orders);
-        assertEquals(4, knells.size());
-        d.died(knells.get(0).token());
-        d.died(knells.get(1).token());
-        assertEquals(List.of(), d.tick(++t));
-        d.died(knells.get(2).token());
-        // 1 of 4 knells alive with all 4 Endermen alive: released.
-        assertEquals(8, d.tick(++t).size());
-    }
-
-    @Test
-    void fodderMembersOfAGroupCountTowardTheCap() {
-        WaveDirector d = director(1, 12, group("a", "knell", 4, FODDER, 4));
-        long t = 0;
-        d.wavesStart(t);
-        List<WaveDirector.SpawnOrder> orders = d.tick(++t);
-        spawnAll(d, orders);
-        List<WaveDirector.SpawnOrder> knells = counting(orders);
-        for (int k = 0; k < 3; k++) d.died(knells.get(k).token());
-        // 1 knell + 4 Endermen + 8 = 13 is over 12.
-        assertEquals(List.of(), d.tick(++t));
-        assertTrue(d.snapshot().waitingOnCap());
-        WaveDirector.SpawnOrder anEnderman = orders.stream().filter(o -> o.mobId().equals(FODDER)).findFirst()
-                .orElseThrow();
-        d.removed(anEnderman.token());
-        assertEquals(8, d.tick(++t).size());
-    }
-
-    @Test
     void adoptionNeedsATokenThisDirectorIssued() {
         WaveDirector d = director(1, 24, group("a", "phage", 1));
         assertEquals(Optional.empty(), d.adopt(new WaveDirector.Token(1)));
@@ -332,6 +313,235 @@ class WaveDirectorTest {
         WaveDirector.Token child = d.adopt(o.token()).orElseThrow();
         assertTrue(d.adopt(child).isPresent(), "a child's child is adopted too");
         assertEquals(Optional.empty(), d.adopt(new WaveDirector.Token(999)));
+    }
+
+    // --- A1: THE FODDER SHARES ONE CAP AND FILLS NO WAVE CAP --------------------------------------------------------
+
+    @Test
+    void aGroupsFodderHoldsNeitherTheFractionNorTheWaveCap() {
+        WaveDirector d = director(1, 5, group("a", "knell", 4, FODDER, 4));
+        long t = 0;
+        d.wavesStart(t);
+        List<WaveDirector.SpawnOrder> orders = d.tick(++t);
+        assertEquals(8, orders.size());
+        spawnAll(d, orders);
+        assertEquals(4, d.snapshot().waveAlive());
+        assertEquals(4, d.snapshot().fodderAlive());
+        List<WaveDirector.SpawnOrder> knells = counting(orders);
+        d.died(knells.get(0).token());
+        d.died(knells.get(1).token());
+        assertEquals(List.of(), d.tick(++t));
+        d.died(knells.get(2).token());
+        // 1 of 4 knells alive, all 4 Endermen alive: released, and 1 + 4 = 5 fits the wave cap of 5.
+        List<WaveDirector.SpawnOrder> next = d.tick(++t);
+        assertEquals(8, next.size());
+        assertEquals(5, d.snapshot().waveAlive());
+        assertEquals(8, d.snapshot().fodderAlive());
+    }
+
+    @Test
+    void aGroupsFodderPastTheFodderCapIsSkippedAndTheGroupStillReleases() {
+        WaveDirector d = director(1, 24, new FodderSettings(100, 1, 3), group("solo", "knell", 2, FODDER, 4));
+        long t = 0;
+        d.wavesStart(t);
+        List<WaveDirector.SpawnOrder> first = d.tick(++t);
+        assertEquals(2, counting(first).size());
+        assertEquals(3, fodderOf(first).size(), "the fourth Enderman is skipped at the fodder cap of 3");
+        spawnAll(d, first);
+        for (WaveDirector.SpawnOrder k : counting(first)) d.died(k.token());
+        List<WaveDirector.SpawnOrder> second = d.tick(++t);
+        assertEquals(2, second.size(), "released anyway, with every Enderman skipped");
+        assertEquals(0, fodderOf(second).size());
+        assertEquals(3, d.snapshot().fodderAlive());
+        assertEquals(2, d.snapshot().countingSize(), "skipped fodder never touches the group's size");
+    }
+
+    @Test
+    void theTrickleAndAGroupsFodderShareOneCap() {
+        WaveDirector d = director(1, 24, new FodderSettings(10, 1, 4), group("a", "knell", 1, FODDER, 3));
+        d.fightStarted(0);
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> group = d.tick(1);
+        assertEquals(4, group.size());
+        spawnAll(d, group);
+        assertEquals(3, d.snapshot().fodderAlive());
+        List<WaveDirector.SpawnOrder> one = d.tick(10);
+        assertEquals(1, one.size(), "one place left under 4");
+        assertEquals(WaveDirector.Kind.TRICKLE, one.get(0).kind());
+        assertEquals(List.of(), d.tick(20), "the group's Endermen and the trickle's fill one cap");
+        d.died(fodderOf(group).get(0).token());
+        assertEquals(1, d.tick(30).size(), "a group's Enderman dying frees a place for the trickle");
+    }
+
+    // --- A2: THE GAP BETWEEN GROUPS ---------------------------------------------------------------------------------
+
+    @Test
+    void aThresholdReachedAtOnceStillWaitsOutTheGap() {
+        WaveDirector d = director(1, 24, 40L, FODDER_12, group("solo", "knell", 1));
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> first = d.tick(1);
+        assertEquals(1, first.size(), "the first group waits on no gap");
+        spawnAll(d, first);
+        d.died(first.get(0).token());
+        assertEquals(List.of(), d.tick(2));
+        WaveDirector.Snapshot s = d.snapshot();
+        assertEquals("solo", s.waitingGroupId());
+        assertTrue(s.waitingOnGap());
+        assertEquals(WaveDirector.Wait.GAP, s.waitReason());
+        assertEquals(2L, s.waitingSinceTick(), "A3: rolled on tick 2");
+        for (long t = 3; t <= 40; t++) assertEquals(List.of(), d.tick(t), "tick " + t + " is inside the gap");
+        assertEquals(1, d.tick(41).size(), "41 is 40 after the release on 1");
+    }
+
+    @Test
+    void aGroupWhoseMembersAllFailDoesNotRollEveryTick() {
+        WaveDirector d = director(1, 24, 40L, FODDER_12, group("solo", "phage", 2));
+        d.wavesStart(0);
+        List<Long> releases = new ArrayList<>();
+        for (long t = 1; t <= 200; t++) {
+            List<WaveDirector.SpawnOrder> out = d.tick(t);
+            if (out.isEmpty()) continue;
+            releases.add(t);
+            for (WaveDirector.SpawnOrder o : out) assertTrue(d.failed(o.token()));
+        }
+        assertEquals(List.of(1L, 41L, 81L, 121L, 161L), releases);
+    }
+
+    @Test
+    void aGapOfZeroMeansNoGap() {
+        WaveDirector d = director(1, 24, 0L, FODDER_12, group("solo", "knell", 1));
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> first = d.tick(1);
+        spawnAll(d, first);
+        d.died(first.get(0).token());
+        assertEquals(1, d.tick(2).size());
+    }
+
+    @Test
+    void theGapNeverChangesWhichGroupWasRolled() {
+        WaveDirector d = director(9, 24, 40L, FODDER_12, group("a", "knell", 1), group("b", "knell", 1),
+                group("c", "knell", 1));
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> first = d.tick(1);
+        spawnAll(d, first);
+        d.died(first.get(0).token());
+        assertEquals(List.of(), d.tick(2));
+        String rolled = d.snapshot().waitingGroupId();
+        for (long t = 3; t <= 40; t++) {
+            assertEquals(List.of(), d.tick(t));
+            assertEquals(rolled, d.snapshot().waitingGroupId());
+        }
+        List<WaveDirector.SpawnOrder> released = d.tick(41);
+        assertEquals(rolled, released.get(0).groupId());
+    }
+
+    // --- A5: THE SIX GAPS THE REVIEW NAMED --------------------------------------------------------------------------
+
+    /** A5 (1): a leftover's death and a failure are charged to the body's OWN group, never to the current one. */
+    @Test
+    void eachBodyIsChargedToItsOwnGroupNotTheCurrentOne() {
+        WaveDirector d = director(1, 24, group("a", "knell", 8), group("b", "knell", 8));
+        long t = 0;
+        d.wavesStart(t);
+        List<WaveDirector.SpawnOrder> first = d.tick(++t);
+        String firstId = first.get(0).groupId();
+        spawnAll(d, first.subList(0, 7)); // the eighth stays an unplaced order
+        for (int k = 0; k < 6; k++) d.died(first.get(k).token());
+        // 1 spawned + 1 unplaced = 2 of 8: the next group.
+        List<WaveDirector.SpawnOrder> second = d.tick(++t);
+        assertEquals(8, second.size());
+        assertNotEquals(firstId, second.get(0).groupId());
+        spawnAll(d, second);
+        assertTrue(d.died(first.get(6).token()), "a leftover of the first group dies");
+        assertTrue(d.failed(first.get(7).token()), "and the first group's unplaced member fails");
+        WaveDirector.Snapshot s = d.snapshot();
+        assertEquals(second.get(0).groupId(), s.currentGroupId());
+        assertEquals(8, s.countingAlive(), "the current group's count does not move");
+        assertEquals(8, s.countingSize());
+        assertEquals(List.of(), d.tick(++t), "and nothing is rolled");
+        assertNull(d.snapshot().waitingGroupId());
+    }
+
+    /** A5 (2): skipped ticks do not pile up, and the same tick twice hands out nothing the second time. */
+    @Test
+    void skippedTicksDoNotPileUpTrickleSpawns() {
+        WaveDirector d = director(1, 24, group("a", "knell", 1));
+        d.fightStarted(0);
+        assertEquals(1, d.tick(1000).size(), "ten intervals late: one spawn's worth");
+        assertEquals(List.of(), d.tick(1000), "the same tick again: nothing");
+        for (long t = 1001; t < 1100; t++) assertEquals(List.of(), d.tick(t), "tick " + t);
+        assertEquals(1, d.tick(1100).size(), "the next multiple of the interval");
+    }
+
+    /** A5 (3): events after stop() are accepted, so the snapshot's counts stay true. */
+    @Test
+    void eventsAfterStopAreStillCounted() {
+        WaveDirector d = director(1, 24, group("a", "knell", 4));
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> orders = d.tick(1);
+        spawnAll(d, orders);
+        d.stop();
+        assertTrue(d.died(orders.get(0).token()));
+        assertEquals(3, d.snapshot().countingAlive());
+        assertEquals(3, d.snapshot().waveAlive());
+    }
+
+    /** A5 (4): the roll happens in tick(), never inside the death. */
+    @Test
+    void theRollHappensInTheTickNotInTheDeath() {
+        WaveDirector d = director(1, 24, 40L, FODDER_12, group("solo", "knell", 4));
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> orders = d.tick(1);
+        spawnAll(d, orders);
+        for (int k = 0; k < 3; k++) d.died(orders.get(k).token());
+        WaveDirector.Snapshot afterDeath = d.snapshot();
+        assertNull(afterDeath.waitingGroupId(), "straight after the death: nothing rolled");
+        assertEquals(-1L, afterDeath.waitingSinceTick());
+        assertEquals(List.of(), d.tick(2));
+        assertEquals("solo", d.snapshot().waitingGroupId(), "after the tick: rolled");
+        assertEquals(2L, d.snapshot().waitingSinceTick());
+    }
+
+    /** A5 (5): a GROUP body counts as alive from its order, before spawned(), for the fraction and for the wave cap. */
+    @Test
+    void anUnplacedOrderCountsForTheFractionAndTheWaveCap() {
+        WaveDirector d = director(1, 4, group("a", "knell", 4), group("b", "knell", 4));
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> orders = d.tick(1);
+        assertEquals(4, orders.size());
+        // Nothing is reported spawned.
+        assertEquals(4, d.snapshot().countingAlive());
+        assertEquals(4, d.snapshot().waveAlive());
+        assertEquals(List.of(), d.tick(2), "4 unplaced of 4 is not 25% left");
+        assertNull(d.snapshot().waitingGroupId());
+        for (int k = 0; k < 3; k++) assertTrue(d.removed(orders.get(k).token()));
+        assertEquals(List.of(), d.tick(3));
+        assertTrue(d.snapshot().waitingOnCap(), "1 unplaced + 4 is over 4: the unplaced order fills the cap");
+    }
+
+    /** A5 (6): children of a trickle body and of an old group are wave bodies; one token, two events; token 0. */
+    @Test
+    void adoptionFromATrickleBodyAndFromAnOldGroupAndTheTokenEdges() {
+        WaveDirector d = director(1, 24, new FodderSettings(100, 1, 12), group("solo", "knell", 4));
+        d.fightStarted(0);
+        d.wavesStart(0);
+        List<WaveDirector.SpawnOrder> first = d.tick(1);
+        spawnAll(d, first);
+        List<WaveDirector.SpawnOrder> trickle = d.tick(100);
+        assertEquals(WaveDirector.Kind.TRICKLE, trickle.get(0).kind());
+        assertTrue(d.adopt(trickle.get(0).token()).isPresent());
+        assertEquals(4 + 1, d.snapshot().waveAlive(), "a trickle body's child is a wave body");
+        assertEquals(1, d.snapshot().fodderAlive(), "and not fodder");
+        for (int k = 0; k < 3; k++) d.died(first.get(k).token());
+        List<WaveDirector.SpawnOrder> second = d.tick(101);
+        assertEquals(4, second.size());
+        assertTrue(d.adopt(first.get(3).token()).isPresent(), "a child of the old group's leftover");
+        assertEquals(1 + 1 + 4 + 1, d.snapshot().waveAlive());
+        assertEquals(4, d.snapshot().countingAlive(), "the current group's count does not move");
+        assertEquals(4, d.snapshot().countingSize());
+        assertTrue(d.failed(second.get(0).token()));
+        assertFalse(d.died(second.get(0).token()), "failed then died on one token: the second is refused");
+        assertEquals(Optional.empty(), d.adopt(new WaveDirector.Token(0)), "token 0 was never issued");
     }
 
     // --- events -----------------------------------------------------------------------------------------------------
@@ -359,7 +569,7 @@ class WaveDirectorTest {
 
     @Test
     void theTrickleComesEveryIntervalUntilItsCapAndAGoneOneFreesItsPlace() {
-        WaveDirector d = director(1, 24, group("a", "knell", 2));
+        WaveDirector d = director(1, 24, new FodderSettings(100, 1, 8), group("a", "knell", 2));
         d.fightStarted(0);
         List<Long> dueTicks = new ArrayList<>();
         List<WaveDirector.SpawnOrder> all = new ArrayList<>();
@@ -375,7 +585,7 @@ class WaveDirectorTest {
             all.addAll(out);
         }
         assertEquals(List.of(100L, 200L, 300L, 400L, 500L, 600L, 700L, 800L), dueTicks, "eight, then the cap");
-        assertEquals(8, d.snapshot().trickleAlive());
+        assertEquals(8, d.snapshot().fodderAlive());
         assertEquals(0, d.snapshot().waveAlive(), "the trickle's bodies are not wave bodies");
         d.died(all.get(0).token());
         for (long t = 1001; t < 1100; t++) assertEquals(List.of(), d.tick(t));
@@ -386,8 +596,8 @@ class WaveDirectorTest {
     }
 
     @Test
-    void perSpawnIsClampedByTheTrickleCap() {
-        WaveDirector d = director(1, 24, new TrickleSettings(10, 3, 5), group("a", "knell", 2));
+    void perSpawnIsClampedByTheFodderCap() {
+        WaveDirector d = director(1, 24, new FodderSettings(10, 3, 5), group("a", "knell", 2));
         d.fightStarted(0);
         assertEquals(3, d.tick(10).size());
         assertEquals(2, d.tick(20).size());
@@ -395,27 +605,27 @@ class WaveDirectorTest {
     }
 
     @Test
-    void theTrickleAndTheGroupsDoNotBlockEachOther() {
-        WaveDirector d = director(1, 2, new TrickleSettings(10, 8, 8), group("a", "knell", 2));
+    void aFullFodderCapDoesNotHoldAGroupsCountingMembersAndAFullWaveCapDoesNotHoldTheTrickle() {
+        WaveDirector d = director(1, 2, new FodderSettings(10, 8, 8), group("a", "knell", 2));
         d.fightStarted(0);
         List<WaveDirector.SpawnOrder> trickle = d.tick(10);
         assertEquals(8, trickle.size());
         spawnAll(d, trickle);
         d.wavesStart(10);
         List<WaveDirector.SpawnOrder> wave = d.tick(11);
-        assertEquals(2, wave.size(), "a full trickle does not hold a group under the wave cap of 2");
+        assertEquals(2, wave.size(), "a full fodder cap does not hold a group's counting members");
         spawnAll(d, wave);
         d.died(trickle.get(0).token());
         assertEquals(1, d.tick(20).size(), "a full wave cap does not hold the trickle");
         assertEquals(2, d.snapshot().waveAlive());
-        assertEquals(8, d.snapshot().trickleAlive());
+        assertEquals(8, d.snapshot().fodderAlive());
     }
 
     // --- stop -------------------------------------------------------------------------------------------------------
 
     @Test
     void afterStopNoOrderIsEverHandedOutAgain() {
-        WaveDirector d = director(1, 24, new TrickleSettings(1, 1, 50), group("a", "knell", 1));
+        WaveDirector d = director(1, 24, new FodderSettings(1, 1, 50), group("a", "knell", 1));
         d.fightStarted(0);
         d.wavesStart(0);
         List<WaveDirector.SpawnOrder> before = d.tick(1);
@@ -435,7 +645,7 @@ class WaveDirectorTest {
 
     @Test
     void fiveThousandOffsetsAllLieInsideTheSpawnRadius() {
-        WaveDirector d = director(5, 24, new TrickleSettings(1, 50, 50), group("a", "knell", 1));
+        WaveDirector d = director(5, 24, new FodderSettings(1, 50, 50), group("a", "knell", 1));
         d.fightStarted(0);
         int draws = 0;
         int outerHalf = 0;
@@ -455,7 +665,7 @@ class WaveDirectorTest {
     }
 
     private static List<WaveDirector.SpawnOrder> script(long seed) {
-        WaveDirector d = director(seed, 24, new TrickleSettings(40, 2, 6),
+        WaveDirector d = director(seed, 24, 40L, new FodderSettings(40, 2, 6),
                 group("a", "phage", 4), group("b", "knell", 3, FODDER, 2), group("c", "skreel", 2));
         List<WaveDirector.SpawnOrder> all = new ArrayList<>();
         List<WaveDirector.Token> alive = new ArrayList<>();

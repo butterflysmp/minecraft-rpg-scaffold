@@ -25,7 +25,7 @@ class WaveSettingsTest {
     }
 
     private static WaveSettings withGroups(List<WaveGroup> groups) {
-        return new WaveSettings(groups, 0.25, 24, 40.0, "enderman");
+        return new WaveSettings(groups, 0.25, 24, 40L, 40.0, "enderman");
     }
 
     private static String refusal(Runnable r) {
@@ -72,7 +72,7 @@ class WaveSettingsTest {
         List<WaveGroup> g = List.of(group("a", "knell", 1));
         for (double bad : new double[] {0.0, 1.0, -0.25, 1.5, Double.NaN, Double.POSITIVE_INFINITY}) {
             assertEquals("nextGroupAtFractionLeft must lie strictly between 0 and 1: " + bad,
-                    refusal(() -> new WaveSettings(g, bad, 24, 40.0, "enderman")));
+                    refusal(() -> new WaveSettings(g, bad, 24, 40L, 40.0, "enderman")));
         }
     }
 
@@ -80,14 +80,14 @@ class WaveSettingsTest {
     void theFractionMayHaveAtMostNineDecimalPlaces() {
         List<WaveGroup> g = List.of(group("a", "knell", 1));
         assertEquals("nextGroupAtFractionLeft must have at most 9 decimal places: 0.1234567891",
-                refusal(() -> new WaveSettings(g, 0.1234567891, 24, 40.0, "enderman")));
-        new WaveSettings(g, 0.123456789, 24, 40.0, "enderman"); // nine is accepted
+                refusal(() -> new WaveSettings(g, 0.1234567891, 24, 40L, 40.0, "enderman")));
+        new WaveSettings(g, 0.123456789, 24, 40L, 40.0, "enderman"); // nine is accepted
     }
 
     @Test
     void maxAliveBelowOneIsRefusedByName() {
         assertEquals("maxAlive must be >= 1: 0",
-                refusal(() -> new WaveSettings(List.of(group("a", "knell", 1)), 0.25, 0, 40.0, "enderman")));
+                refusal(() -> new WaveSettings(List.of(group("a", "knell", 1)), 0.25, 0, 40L, 40.0, "enderman")));
     }
 
     @Test
@@ -95,14 +95,14 @@ class WaveSettingsTest {
         List<WaveGroup> g = List.of(group("a", "knell", 1));
         for (double bad : new double[] {0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY}) {
             assertEquals("spawnRadiusBlocks must be finite and > 0: " + bad,
-                    refusal(() -> new WaveSettings(g, 0.25, 24, bad, "enderman")));
+                    refusal(() -> new WaveSettings(g, 0.25, 24, 40L, bad, "enderman")));
         }
     }
 
     @Test
     void aBlankFodderMobIdIsRefusedByName() {
         assertEquals("fodderMobId must not be blank",
-                refusal(() -> new WaveSettings(List.of(group("a", "knell", 1)), 0.25, 24, 40.0, " ")));
+                refusal(() -> new WaveSettings(List.of(group("a", "knell", 1)), 0.25, 24, 40L, 40.0, " ")));
     }
 
     @Test
@@ -113,18 +113,28 @@ class WaveSettingsTest {
     }
 
     @Test
-    void aGroupLargerThanMaxAliveIsRefused() {
-        // It could never fit under the cap, so it would wait for ever.
-        assertEquals("wave group 'big' holds 25 members, more than maxAlive 24: it could never spawn",
-                refusal(() -> withGroups(List.of(group("big", "knell", 20, "enderman", 5)))));
-        withGroups(List.of(group("fits", "knell", 20, "enderman", 4))); // exactly 24 is accepted
+    void aGroupWhoseCountingMembersExceedMaxAliveIsRefused() {
+        // Its counting members could never fit under the wave cap, so it would wait for ever (amendment A1).
+        assertEquals("wave group 'big' holds 25 counting members, more than maxAlive 24: it could never spawn",
+                refusal(() -> withGroups(List.of(group("big", "knell", 20, "phage", 5)))));
+        withGroups(List.of(group("fits", "knell", 20, "phage", 4))); // exactly 24 is accepted
+        // Fodder fills no wave cap: 24 counting and 30 Endermen is accepted.
+        withGroups(List.of(group("fodder-heavy", "knell", 24, "enderman", 30)));
     }
 
     @Test
-    void theTrickleRefusesEachFieldBelowOneByName() {
-        assertEquals("intervalTicks must be >= 1: 0", refusal(() -> new TrickleSettings(0, 1, 8)));
-        assertEquals("perSpawn must be >= 1: 0", refusal(() -> new TrickleSettings(100, 0, 8)));
-        assertEquals("maxAlive must be >= 1: 0", refusal(() -> new TrickleSettings(100, 1, 0)));
+    void theGapMayBeZeroButNotLess() {
+        List<WaveGroup> g = List.of(group("a", "knell", 1));
+        assertEquals("minTicksBetweenGroups must be >= 0: -1",
+                refusal(() -> new WaveSettings(g, 0.25, 24, -1L, 40.0, "enderman")));
+        assertEquals(0L, new WaveSettings(g, 0.25, 24, 0L, 40.0, "enderman").minTicksBetweenGroups());
+    }
+
+    @Test
+    void theFodderRefusesEachFieldBelowOneByName() {
+        assertEquals("trickleIntervalTicks must be >= 1: 0", refusal(() -> new FodderSettings(0, 1, 12)));
+        assertEquals("tricklePerSpawn must be >= 1: 0", refusal(() -> new FodderSettings(100, 0, 12)));
+        assertEquals("maxAliveAllFodder must be >= 1: 0", refusal(() -> new FodderSettings(100, 1, 0)));
     }
 
     @Test
@@ -188,7 +198,7 @@ class WaveSettingsTest {
     void theRationalIsExactWhereTheDoubleProductIsNot() {
         double product = 0.29 * 100;
         assertFalse(29 <= product, "the double product lands below 29: " + product);
-        WaveSettings s = new WaveSettings(List.of(group("a", "knell", 1)), 0.29, 24, 40.0, "enderman");
+        WaveSettings s = new WaveSettings(List.of(group("a", "knell", 1)), 0.29, 24, 40L, 40.0, "enderman");
         assertTrue(s.releasesNext(29, 100));
         assertFalse(s.releasesNext(30, 100));
     }
