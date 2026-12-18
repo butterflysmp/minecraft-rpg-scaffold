@@ -450,6 +450,37 @@ closest hostile mob that is targeting you, and the hit throws that mob back; it 
 Built as `voidren_eye` (a rare summoner weapon) and its summon `voidren_eye_guardian`, a fourth summon kind, the watcher
 (the seat's brief R2). It is in no loot pool yet, for the same reason as the Whisper.
 
+### Sixteenth: the reward for winning, 2026-12-18
+
+*Ben's words, verbatim, each as the seat's brief F11 quoted them.*
+
+> "8. we will keep one guaranteed item per player but I want to build a cascading loot table system for all drops, not
+> just this fight" (2026-11-18, the first message, answer 8)
+
+> "Waves and Endermen, A reward for winning, The rewards are not in yet so we have to do that too" (2026-12-18, the
+> thirteenth)
+
+He then gave two reward items in his own words: the Whisper of the Void (the fourteenth) and the Voidren Eye (the
+fifteenth). Of `knell_beam`, earlier (`PLAN-weapon-tiers.md`): "Nothing right now, It will be a dragon drop later".
+
+**THE SEAT'S RULINGS (the brief F11, 2026-12-18), each a SEAT PLACEHOLDER, OPEN FOR BEN, unless it quotes him:**
+- **The source is content:** `cascade.yml` gains one real source, `dragon_fight`: legendary 0.02, epic 0.13, rare 1.0
+  (the old game's 2 / 13 / 85, section 3.7 fact 32, in cascade form; the last tier guaranteed). Pools: epic
+  `knell_beam` and `whisper_of_the_void`, rare `voidren_eye`. **No legendary pool:** `dragons_plume` is not added,
+  because Ben has not said it is the dragon's.
+- **The fight names its source in its own file:** `dragon.yml` `reward: { source: dragon_fight }`, refused at load if
+  the source is not loaded, is a dev source, or might give nothing.
+- **Who:** every entrant still in the fight when the dragon dies, DOWNED INCLUDED, each one item, each his own roll.
+  Never a player who quit or left, never an onlooker who is not an entrant. (The old game gave to everyone in the
+  world; that is not carried.)
+- **When and how:** in `onDragonDeath`, before the return is scheduled; minted as `/rpg give` mints; what does not fit
+  is HELD and handed over where he arrives on his return, never dropped on the arena's floor.
+- **What he is told:** one line naming the item in its rarity's colour, to him alone. No broadcast, no top-damage
+  announcement (the old game's, section 3.7 fact 31; not asked for).
+
+**What is a placeholder:** the three odds, the pool (Dragon's Plume out), who is paid (a downed player in), the two
+chat lines' wording, and the gear score banded on the receiver (`/rpg give`'s rule, carried). Built as section 6.15.
+
 ---
 
 ## 2. SEAT READINGS
@@ -978,6 +1009,13 @@ completion bonus, overflow dropping at the player's feet (`MiningService`, THE P
 player through `/rpg give` and recipes; the mint paths say they are built for "a loot drop" later
 (`EnchantRollItems`, `GearScoreItems`, their class comments). **The cascading loot system Ben named is a separate
 design and is not designed here.**
+
+*2026-12-18 (F11, `u4/g-dragon-reward`): **the paragraph above is STALE** and is kept as the 2026-11-18 reading. "Our game
+has no loot table and no drop system" stopped being true when the cascading loot system was built (`PLAN-loot.md`,
+`content/loot/cascade.yml`, `LootLoader`) and the world drops were wired (`content/loot/world/drops.yml`,
+`WorldDropService`, 2026-12-15). Since F11 the dragon fight's win rolls the cascade's source `dragon_fight` (section
+6.15), and the two 2026-12-18 notes above ("in no loot pool yet") are stale too: `WHISPER_OF_THE_VOID` and `KNELL_BEAM`
+are in its epic pool and the Voidren Eye in its rare pool.*
 
 ---
 
@@ -1855,6 +1893,90 @@ fight, drop nothing and vanish at the end and the win (6.13); that the channel t
 player inside and only inside, picks up a new one within a second, and that after the channel ends the angered ones
 stay on him and new ones do not come (6.14); and the SAFETY of a channel's Endermen reaching one player.
 
+### 6.15 F11 AS BUILT (`u4/g-dragon-reward`, 2026-12-18): ONE GUARANTEED ITEM PER PLAYER, BY THE CASCADE
+
+*The seat's brief F11, 2026-12-18. Ben's words and the seat's rulings are section 1, the sixteenth. The cascade's first
+real use; `PLAN-loot.md` section 6 is the loot side.*
+
+**The source (content, `content/loot/cascade.yml`, `sources.dragon_fight`):** legendary 0.02, epic 0.13, rare 1.0, each a
+SEAT PLACEHOLDER 2026-12-18 (the old game's odds); pools epic `[knell_beam, whisper_of_the_void]`, rare `[voidren_eye]`,
+no legendary pool.
+- **READ: `LootLoader` does not require a pool per tier.** A tier with no pool loads, and a legendary that lands falls
+  through to the epic roll (`CascadeLoot.roll`), so the legendary tier is KEPT.
+- **The odds, EXECUTED** (`FightRewardContentTest`, `FightRewardsTest`): the table's own true odds are legendary 2.000%,
+  epic 12.740%, rare 85.260%, nothing 0.000%. What is GIVEN, with the empty legendary pool falling through, is **epic
+  13.000% (6.500% each) and rare 87.000%**; a legendary is never given.
+- **The Loaded line does not print a source's tiers** (READ, `LootLoader.loadedLine`: the default's tiers, then the
+  source count and ids). It now ends `; 1 sources [dragon_fight]` on a live server and `; 2 sources [dragon_fight,
+  dev_example_not_a_drop]` on a dev one.
+
+**The fight file (`content/fights/dragon.yml`, `reward: { source: dragon_fight }`), read by `FightLoader`:** OPTIONAL
+(absent, a win gives nothing, as before). Refused by name when `source:` is missing, is a dev source (`dev_`), names no
+source in the loaded cascade, is not guaranteed, or its guaranteed tier has no pool (core `FightRewards.alwaysGives`).
+The check needs no second registry: `RpgPlugin` loads `loot` before `fights` (READ) and hands the loader
+`this::lootSource`, which asks that one map; the loaded `Source` object itself is kept in `FightContent.Reward`. A loader
+built without it (the tests that predate F11) records the source unchecked and unresolved, and such a fight pays nobody
+and logs `FIGHT rewards unresolved` at the win. The fight's Loaded line ends `; reward from 'dragon_fight'` (or `; no
+reward`).
+
+**Who and the roll (core `FightRewards`):** a payee is a candidate who is an ENTRANT and ONLINE, downed or not, each id
+once. The paper side's candidates are the site's entrants (`FightSite.entrants()`, the arena's set, now on the
+interface) and every other player in the fight's world (not entrants, so never paid). One `CascadeLoot.roll` per payee,
+on the fight's own `Random`.
+
+**Delivery (`FightInstance.payRewards` and `deliverReward`, called once from `onDragonDeath`, after `won = true` and the
+win line, before the return is scheduled; a throw is caught so the return is still scheduled):**
+- minted by `WorldDropMint.mintFor(def, player, adapters)`, so it is `/rpg give`'s item, the gear score banded on the
+  receiver;
+- **in the fight's world:** `addItem`; what does not fit is HELD by `FightFixtures` (in memory) and never dropped on the
+  arena's floor. **A spectator's inventory takes an item: READ**, `javap -c` on `run/versions/26.3/paper-26.3.jar`:
+  `CraftInventory.addItem` fills by `firstPartial`, `firstEmpty` and `setItem`, and neither `CraftInventory` nor
+  `CraftInventoryPlayer` names a game mode. `mintFor`'s three calls name no game mode either (READ: no `gamemode` or
+  `spectator` token in `GearItems`, `EnchantRollItems`, `GearScoreItems`);
+- **outside it** (an entrant moved out by other means): `MenuSafety.give`, inventory else his feet there;
+- he alone is told `The dragon's reward: <name>` (gold, the name in `RarityColors`), and if held, `Your inventory is
+  full: it is held for you, and handed to you when you leave the arena.` (SEAT PLACEHOLDER wording; not flair lines).
+
+**Each path a held reward can take (READ in `FightFixtures`):**
+- **the win's end** (`endArena` -> `returnPlayer(p, "end")`): after `teleportAsync` completes, on his own thread,
+  `handOverHeld` gives it by `MenuSafety.give` where he arrived, with `The dragon's reward, held for you: <name>`;
+- **`/rpg fight leave` in the 200 ticks**, and **a down spectator leaving the world**: both through `returnPlayer`, the same;
+- **the plugin disabled in the 200 ticks** (`endArena(now)`): the synchronous teleport, then `handOverHeld` at once;
+- **dead at the end** (`isDead`, left to his respawn): `onPlayerRespawn` sets his return and hands it over a tick later;
+- **a quit in the 200 ticks**: he is out, his return kept; it is handed over by `returnPlayer(p, "login")` at his next
+  login (`onJoinSettled`), if the server has not restarted;
+- **not handed over while he is offline or still in a fight world** (a failed teleport): it stays held, a
+  `FIGHT reward-kept` line says why, and the next return hands it over.
+- **LOST, AND NOT FIXED HERE:** a held reward of a player who is OFFLINE when the server stops (he quit in the 200
+  ticks, or crashed, and has not come back before the restart). Holding it across a restart needs saved player data,
+  which needs Ben. Only the overflow of a full inventory is ever held, so this needs a full inventory AND a quit in the
+  window AND a restart before his login. **A STOP item for the seat.**
+
+**The logs (`FightRewards`, each executed whole in `FightRewardsTest`):**
+- `FIGHT reward player=Ann source=dragon_fight rarity=epic item=knell_beam fell_through=[legendary] delivered=inventory t=1234`
+  (one per roll; `delivered=` is `inventory`, `held`, `feet` or `none`);
+- `FIGHT reward-handed player=Bob item=voidren_eye why=end world=world delivered=inventory` (one per held reward handed over);
+- `FIGHT reward-kept player=Bob item=voidren_eye why=end world=rpgfight_x reason=still-in-fight-world`;
+- `FIGHT rewards t=1234 entrants=3 paid=2 held=1` (one per win with a reward). The `FIGHT win` line is unchanged.
+
+**What the player sees (INFERRED, unread until a boot):** the win line, then his reward line; for an epic, the
+Catalogue's own `Added to your Catalogue: …` line, which `RpgListeners.onInventorySlotChange` raises on an item reaching
+his inventory (READ that it is the one discovery site; NOT READ whether the slot-change event fires for a SPECTATOR's
+inventory). Nothing in the Catalogue or convert-on-arrival was changed.
+
+**SEAT PLACEHOLDERS 2026-12-18, OPEN FOR BEN:**
+- the pool: whether Dragon's Plume (or anything else) joins, and at what rarity;
+- the odds 2 / 13 / 100, and so what is given, 13 / 87;
+- whether a downed player is paid (built: yes);
+- no broadcast and no top-damage announcement (built: none);
+- the gear score banded on the receiver (built: `/rpg give`'s rule);
+- the two chat lines' wording.
+
+**Its gate owes (FULL; no rows written here):** a win with two entrants, one downed, each paid one item and the summary
+line; an onlooker not paid; a full inventory held and handed over at the return, never on the arena floor; `fight leave`
+in the window; a quit in the window and the hand-over at the next login; the dev route (`dragon kill`) paying the same
+way; and what Ben sees.
+
 ## 7. OPEN, FOR BEN
 
 *Listed, not answered.*
@@ -1919,6 +2041,11 @@ stay on him and new ones do not come (6.14); and the SAFETY of a channel's Ender
     first slow close, which is the moment Ben's 2026-11-21 words said not to start waves "yet". **Still open:** whether
     the first slow close is now the right moment. The Endermen's trickle runs from the fight's start ("throughout the
     fight").
+19. **The reward (F11, 2026-12-18, §1 sixteenth and §6.15).** Built on SEAT PLACEHOLDERS, each Ben's to set: the pool
+    (whether Dragon's Plume joins), the odds (2 / 13 / 100, so 13% epic and 87% rare given), whether a downed player is
+    paid (built: yes), no broadcast (built: none), the gear score banded on the receiver, and the two chat lines'
+    wording. **And one for the seat:** a held reward is lost if its player is offline when the server stops (§6.15);
+    keeping it across a restart needs saved player data.
 
 ---
 

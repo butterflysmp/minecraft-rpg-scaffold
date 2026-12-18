@@ -84,6 +84,58 @@ public final class FightFixtures {
     /** Item 2 (C3): the template-file arena source, and the export. */
     private final ArenaTemplates templates;
 
+    // --- step F11: the reward's held items ----------------------------------------------------------------------------
+
+    /** A reward that did not fit when the dragon died: the minted item, and what it is (for his line). */
+    private record HeldReward(org.bukkit.inventory.ItemStack item,
+                              io.github.butterflysmp.rpg.core.weapon.GearDefinition definition) {}
+
+    /**
+     * F11: REWARDS HELD FOR THEIR PLAYER, by his id, until his return hands them over ({@link #handOverHeld}). Held HERE,
+     * not by the arena's site, because a player who quits inside is returned at his NEXT LOGIN, after the arena is gone.
+     * IN MEMORY ONLY: nothing is written to saved player data (that needs Ben), so a server stop while a held reward's
+     * player is OFFLINE loses it. Online players at a stop are handed theirs by {@link #endArena}'s disable branch.
+     */
+    private final Map<UUID, java.util.List<HeldReward>> heldRewards = new LinkedHashMap<>();
+
+    /** F11: the reward's rolled id to its gear ({@code /rpg give}'s lookup); bound by the plugin. */
+    private java.util.function.Function<String, Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition>>
+            rewardGear = id -> Optional.empty();
+
+    /** F11: binds the reward's gear lookup (the plugin's {@code gearDefinition}). */
+    public void bindRewardGear(
+            java.util.function.Function<String, Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition>> gear) {
+        this.rewardGear = gear;
+    }
+
+    /**
+     * F11: HIS HELD REWARDS, HANDED OVER WHERE HE ARRIVES, by {@code MenuSafety.give} (inventory, else at his feet in the
+     * world he is in). Not while he is offline or still in a fight world (a failed return, or not moved yet): they stay
+     * held, for the next return (his login's, at the latest), and a {@code reward-kept} line says why.
+     */
+    private void handOverHeld(Player p, String why) {
+        java.util.List<HeldReward> list = heldRewards.get(p.getUniqueId());
+        if (list == null || list.isEmpty()) return;
+        String reason = !p.isOnline() ? "offline" : FightWorlds.isFightWorld(p.getWorld()) ? "still-in-fight-world" : null;
+        if (reason != null) {
+            for (HeldReward h : list) {
+                adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.keptLine(p.getName(),
+                        h.definition().id(), why, p.getWorld().getName(), reason));
+            }
+            return;
+        }
+        heldRewards.remove(p.getUniqueId());
+        for (HeldReward h : list) {
+            boolean fits = io.github.butterflysmp.rpg.paper.menu.MenuSafety.fits(p, h.item());
+            io.github.butterflysmp.rpg.paper.menu.MenuSafety.give(p, h.item());
+            p.sendMessage(FightInstance.rewardName("The dragon's reward, held for you: ", h.definition()));
+            adapters.log().info(io.github.butterflysmp.rpg.core.fight.FightRewards.handedLine(p.getName(),
+                    h.definition().id(), why, p.getWorld().getName(), fits
+                            ? io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.INVENTORY
+                            : io.github.butterflysmp.rpg.core.fight.FightRewards.Delivery.FEET));
+        }
+    }
+
     /** How long one progress line holds the bar, ticks (the stats bar redraws every 10). */
     static final int REVIVE_BAR_HOLD_TICKS = 10;
 
@@ -329,6 +381,17 @@ public final class FightFixtures {
                 adapters.notices().send(who, line, "revive", Bukkit.getCurrentTick(), REVIVE_BAR_HOLD_TICKS, false);
             }
         });
+        started.rewardHook(new FightInstance.RewardHook() {
+            @Override public Optional<? extends io.github.butterflysmp.rpg.core.weapon.GearDefinition> gear(String id) {
+                return rewardGear.apply(id);
+            }
+
+            @Override public void hold(Player who, org.bukkit.inventory.ItemStack item,
+                                       io.github.butterflysmp.rpg.core.weapon.GearDefinition definition) {
+                heldRewards.computeIfAbsent(who.getUniqueId(), k -> new ArrayList<>())
+                        .add(new HeldReward(item, definition));
+            }
+        });
         fights.put(started.id(), started);
         arenas.put(started.id(), a);
         if (running()) current.stop("replaced by an arena fight");
@@ -511,6 +574,8 @@ public final class FightFixtures {
         restoreMode(p, back, "died");
         profiles.clearFightReturn(p.getUniqueId());
         adapters.log().info("FIGHTWORLD returned player=" + p.getName() + " to=" + where(back.get()) + " why=died");
+        // F11: the respawn event fires before he is moved; a tick later he stands at his return, and a held reward is his.
+        adapters.scheduler().onEntityLater(p, () -> handOverHeld(p, "died"), 1);
     }
 
     /** A quit inside: he is out of the fight; his return stays saved for his next login. */
@@ -546,7 +611,8 @@ public final class FightFixtures {
         Optional<FightReturn> back = profiles.fightReturn(p.getUniqueId());
         Location to = back.map(this::locationOf).orElse(Bukkit.getWorlds().getFirst().getSpawnLocation());
         restoreMode(p, back, why);
-        p.teleportAsync(to);
+        // F11: a held reward is handed over where he ARRIVES, once the teleport has completed, on his own thread.
+        p.teleportAsync(to).whenComplete((moved, error) -> adapters.scheduler().onEntity(p, () -> handOverHeld(p, why)));
         profiles.clearFightReturn(p.getUniqueId());
         adapters.log().info("FIGHTWORLD returned player=" + p.getName() + " to="
                 + back.map(FightFixtures::where).orElse("spawn (no return saved)") + " why=" + why);
@@ -641,6 +707,7 @@ public final class FightFixtures {
                 p.teleport(back.map(this::locationOf).orElse(Bukkit.getWorlds().getFirst().getSpawnLocation()));
                 profiles.clearFightReturn(p.getUniqueId());
                 adapters.log().info("FIGHTWORLD returned player=" + p.getName() + " why=end-disable");
+                handOverHeld(p, "end-disable"); // F11: the teleport above is synchronous; he is where he arrives
             } else if (entrant || profiles.fightReturn(p.getUniqueId()).isPresent()) {
                 returnPlayer(p, "end");
             } else {

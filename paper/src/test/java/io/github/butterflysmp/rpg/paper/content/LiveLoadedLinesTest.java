@@ -85,7 +85,7 @@ class LiveLoadedLinesTest {
         var accessories = accessoryLoader.loadAll(new File(CONTENT, "accessories"),
                 id -> weapons.find(id).isPresent() || shields.find(id).isPresent()
                         || armor.find(id).isPresent() || tools.find(id).isPresent());
-        new LootLoader(log, id -> {
+        var loot = new LootLoader(log, id -> {
             Optional<? extends GearDefinition> g = weapons.find(id);
             if (g.isEmpty()) g = shields.find(id);
             if (g.isEmpty()) g = armor.find(id);
@@ -101,7 +101,10 @@ class LiveLoadedLinesTest {
         MiningContentLoader mining = new MiningContentLoader(log);
         var veinSizes = mining.loadVeinSizes(new File(CONTENT, "vein_sizes"));
         var ores = mining.loadOres(new File(CONTENT, "ores"));
-        new FightLoader(log, id -> mobs.find(id).isPresent(), key -> true).loadAll(new File(CONTENT, "fights"));
+        // F11 (2026-12-18): the reward's source is asked of the cascade loaded above, as RpgPlugin's lootSource asks it.
+        new FightLoader(log, id -> mobs.find(id).isPresent(), key -> true, mobs::find,
+                id -> loot.values().stream().map(c -> c.sources().get(id)).filter(java.util.Objects::nonNull).findFirst())
+                .loadAll(new File(CONTENT, "fights"));
         new WorldDamageLoader(log).load(new File(CONTENT, "world_damage.yml"));
         new SmithingLoader(log, id -> weapons.find(id).isPresent(), id -> tools.find(id).isPresent(),
                 SmithingToolsLoaderTest.armorSlots(armor), name -> true).load(new File(CONTENT, "smithing.yml"));
@@ -187,10 +190,13 @@ class LiveLoadedLinesTest {
             "Loaded 4 summon(s)",   // RESTATED 2026-12-18 (R2): 3 -> 4, + voidren_eye_guardian (ls content/summons/*.yml | wc -l = 4)
             "Loaded 8 ammo type(s) covering 23 item(s)",
             "Loaded enchant candidates: 4 at 10.00% (truly 10.000%), 3 at 40.00% (truly 36.000%), 2 at 70.00% (truly 37.800%), 1 at 100.00% (truly 16.200%)",
-            "Loaded loot 'cascade': default exotic 1.00% (truly 1.000%), legendary 3.00% (truly 2.970%), epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon 20.00% (truly 15.549%), common 40.00% (truly 24.879%), nothing truly 37.318%; 0 sources []",
+            // RESTATED 2026-12-18 (F11, the reward): 0 sources [] became 1 sources [dragon_fight], the first real source; the default's figures did not move.
+            "Loaded loot 'cascade': default exotic 1.00% (truly 1.000%), legendary 3.00% (truly 2.970%), epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon 20.00% (truly 15.549%), common 40.00% (truly 24.879%), nothing truly 37.318%; 1 sources [dragon_fight]",
             "Loaded fight 'dragon': border 48.0, mage ring 12.0, v_fast 3.80, v_slow 0.60, e_kill 1.00, 10 crystals every 240 ticks, a strike every 40 ticks from 20.0; ring dust (170,0,255) size 1.60 every 1.00 blocks at [0.2, 1.7, 3.2, 4.7, 6.2, 7.7], row shift 0.25, turn 1.00/s alternating, every 4 ticks; mage 'dark_mage' refused item.shield.block, landing lightning on; crystals at 40.0, 12.0 up, lit block.beacon.power_select; participants within 128.0; arena at (0, 0) floor y 64, disc 56 x 3, 10 pillars 3 wide on 40.0 to +12, time 18000, entry (0.0, 0.0), environment end, all down 5 s; dragon 'ender_dragon' Mages below [0.8, 0.6, 0.4, 0.2], win return 200 ticks, bar purple, bite 80.0, wing 40.0, breath 30.0/s, one contact hit per 20 ticks; revive within 1.50 blocks for 3 s at 0.50 of max, no limit, label '{player} is down: sneak on them for {seconds} seconds to revive'"
                     // 2026-12-18 (F10 part 2, W2): the waves' clause appended to the fight line; nothing before it moved.
-                    + "; waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5, host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0 blocks; fodder enderman, 1 every 100 ticks, at most 12 alive",
+                    + "; waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5, host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0 blocks; fodder enderman, 1 every 100 ticks, at most 12 alive"
+                    // RESTATED 2026-12-18 (F11, the reward): the reward's clause appended, checked against the cascade loaded above; nothing before it moved.
+                    + "; reward from 'dragon_fight'",
             "Loaded world damage: void takes 0.10 of a player's maximum health per void tick, defence bypassed; mobs unchanged",
             "Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in hand",
             "Loaded spear charge: one full-bar jab at 6.00 blocks a second of closing speed, never more than 3.00 jabs; one jab on a part of a multi-part body",

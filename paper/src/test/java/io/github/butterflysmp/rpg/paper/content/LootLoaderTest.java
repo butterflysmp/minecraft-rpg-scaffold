@@ -34,8 +34,11 @@ class LootLoaderTest {
     private final Logger log = capturing();
 
     /** Each fixture item and its own rarity, as the content gives them (weapons/*.yml). */
+    // RESTATED 2026-12-18 (F11, the reward): + knell_beam and whisper_of_the_void (epic) and voidren_eye (rare), the
+    // dragon_fight source's pools, each its own file's rarity, so the shipped table loads here.
     private static final Map<String, Rarity> ITEMS = Map.of("emberblade", Rarity.RARE, "locust", Rarity.RARE,
-            "dragons_plume", Rarity.LEGENDARY, "volley_stone", Rarity.EXOTIC);
+            "dragons_plume", Rarity.LEGENDARY, "volley_stone", Rarity.EXOTIC, "knell_beam", Rarity.EPIC,
+            "whisper_of_the_void", Rarity.EPIC, "voidren_eye", Rarity.RARE);
 
     private static java.util.Optional<Rarity> rarityOf(String id) {
         return java.util.Optional.ofNullable(ITEMS.get(id));
@@ -159,7 +162,9 @@ class LootLoaderTest {
         assertEquals(0.03, c.defaultTable().tiers().get(1).chance(), 0.0);
         assertEquals(0.08, c.defaultTable().tiers().get(2).chance(), 0.0);
         assertEquals(0.12, c.defaultTable().tiers().get(3).chance(), 0.0);
-        assertEquals(Map.of(), c.sources(), "NO source is wired");
+        // RESTATED 2026-12-18 (F11, the reward): was assertEquals(Map.of(), c.sources(), "NO source is wired"). The shipped
+        // table now has EXACTLY ONE real source, the dragon fight's reward; its tiers and pools are FightRewardContentTest's.
+        assertEquals(List.of("dragon_fight"), List.copyOf(c.sources().keySet()), "exactly one real source is wired");
     }
 
     /**
@@ -197,7 +202,10 @@ class LootLoaderTest {
                 for (Path f : files.toList()) {
                     String id = f.getFileName().toString().replace(".yml", "");
                     String r = Files.readAllLines(f).stream().filter(l -> l.startsWith("rarity:")).findFirst()
-                            .map(l -> l.substring("rarity:".length()).trim()).orElse("common");
+                            // RESTATED 2026-12-18 (F11): a trailing "# ..." is cut, as YAML reads it; knell_beam's
+                            // "rarity: epic  # SEAT PLACEHOLDER ..." is now in a loaded pool (the dragon's), and was read
+                            // as no rarity at all before.
+                            .map(l -> l.substring("rarity:".length()).replaceAll("#.*", "").trim()).orElse("common");
                     real.put(id, Rarity.fromName(r));
                 }
             }
@@ -207,10 +215,13 @@ class LootLoaderTest {
                 .loadAll(dir.toFile()).get("cascade");
         LootContent.Source ex = c.sources().get("dev_example_not_a_drop");
         assertTrue(ex != null, lines.toString());
-        // GATE-loot-roll.md R0c predicts this line verbatim, on a dev server.
+        // GATE-loot-roll.md R0c predicted this line verbatim, on a dev server, at its own head. SPLIT 2026-12-18 (F11, the
+        // reward): that figure is GATE_LOOT_ROLL_OWN_HEAD_LOOT_DEV, asserted against the gate's document only
+        // (theLootRollGatesOwnLineStaysInItsDocument); this head's dev line ends 2 sources, + dragon_fight, listed first.
         assertEquals("INFO Loaded loot 'cascade': default exotic 1.00% (truly 1.000%), legendary 3.00% (truly 2.970%),"
                 + " epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon 20.00% (truly 15.549%),"
-                + " common 40.00% (truly 24.879%), nothing truly 37.318%; 1 sources [dev_example_not_a_drop]", lines.get(0));
+                + " common 40.00% (truly 24.879%), nothing truly 37.318%; 2 sources [dragon_fight, dev_example_not_a_drop]",
+                lines.get(0));
         assertTrue(!ex.pools().containsKey(Rarity.EPIC) || ex.pools().get(Rarity.EPIC).isEmpty(), "no epic pool, so the skip shows (2026-11-21: knell_beam is epic, but joins no pool)");
         // 2026-11-24 (PR B): the Volley Stone, the only exotic, was deleted and its pool with it. NO EXOTIC POOL now, so an
         // exotic that lands is skipped like an epic; the Loaded line above is unchanged (it prints the tiers, not pools).
@@ -231,6 +242,23 @@ class LootLoaderTest {
         assertEquals(List.of("locust"), ex.pools().get(Rarity.RARE), "the rare pool, one entry, as written");
         assertEquals(List.of("boltor", "cursed_emerald", "lapis_staff", "withered_shortbow"), ex.pools().get(Rarity.UNCOMMON),
                 "the uncommon pool, four entries, as written");
+    }
+
+    /**
+     * THE DEV LOOT LINE GATE-loot-roll.md's R0c READ ON ITS OWN HEAD, FROZEN with the gate: asserted ONLY against the
+     * gate's document, never against this head's load. SPLIT 2026-12-18 (F11, the reward): this head's dev line ends
+     * {@code 2 sources [dragon_fight, dev_example_not_a_drop]} (the test above).
+     */
+    static final String GATE_LOOT_ROLL_OWN_HEAD_LOOT_DEV = "Loaded loot 'cascade': default exotic 1.00% (truly 1.000%),"
+            + " legendary 3.00% (truly 2.970%), epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon 20.00%"
+            + " (truly 15.549%), common 40.00% (truly 24.879%), nothing truly 37.318%; 1 sources [dev_example_not_a_drop]";
+
+    @Test
+    void theLootRollGatesOwnLineStaysInItsDocument() throws IOException {
+        String md = Files.readString(Path.of("..", "docs", "gates", "GATE-loot-roll.md"), StandardCharsets.UTF_8)
+                .replace("\r", "");
+        assertTrue(md.contains("`[Rpg] " + GATE_LOOT_ROLL_OWN_HEAD_LOOT_DEV + "`"), "the gate's document keeps its own line");
+        assertTrue(md.contains("`LootLoaderTest` asserts it verbatim"), "CONTROL: the passage that names this test");
     }
 
     @Test

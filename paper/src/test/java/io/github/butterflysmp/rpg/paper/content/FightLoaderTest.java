@@ -185,7 +185,10 @@ class FightLoaderTest {
                 // F10 part 2 (W2, 2026-12-18): the waves' clause, appended; everything before it is unchanged.
                 + " waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5,"
                 + " host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0"
-                + " blocks; fodder enderman, 1 every 100 ticks, at most 12 alive"), lines);
+                + " blocks; fodder enderman, 1 every 100 ticks, at most 12 alive"
+                // RESTATED 2026-12-18 (F11, the reward): the reward's clause, appended; everything before it is unchanged.
+                // This loader is built without the cascade, so the source is recorded unchecked (FightRewardLoaderTest).
+                + "; reward from 'dragon_fight'"), lines);
         assertEquals(new FightContent.Dragon("ender_dragon", List.of(0.80, 0.60, 0.40, 0.20), 200, "purple",
                 new io.github.butterflysmp.rpg.core.fight.DragonAttacks(80.0, 40.0, 30.0, 20)),
                 d.dragon(), "Ben: \"let's do 80 60 40 and 20 percent\"; the win's 200 and purple are SEAT PLACEHOLDERS;"
