@@ -156,14 +156,18 @@ public final class SummonRides {
         return new SummonRide.Input(in.isForward(), in.isBackward(), in.isLeft(), in.isRight(), in.isJump());
     }
 
-    /** R9: the PR 3 leap along his yaw, travel {@code leap.distance}, under L4; refused, one {@code SUMMON leap-refused} line. */
+    /**
+     * R9: the PR 3 leap along his yaw, travel {@code leap.distance}, under L4 AS THE SADDLE'S (W1, Ben 2026-12-17: "Remove
+     * the cooldown on the jump while riding"): refused only FLYING or AIRBORNE, never for the leap clock; refused, one
+     * {@code SUMMON leap-refused} line. The clock is still read, for that line's {@code remaining=} only.
+     */
     private void jump(Player him, UUID id, long now) {
         Optional<SummonStore.Summon> summon = ctx.summons().of(id);
         if (summon.isEmpty() || !(Bukkit.getEntity(id) instanceof Mob body)) return;
         Optional<SummonDefinition.Leap> leap = registry.get().find(summon.get().summonId()).flatMap(SummonDefinition::leap);
         if (leap.isEmpty()) return;
-        long remaining = ctx.summons().leapRemaining(id, now, leap.get().cooldownTicks());
-        Optional<SummonLeap.Refusal> refused = SummonLeap.mayLaunch(body.isOnGround(), remaining, ctx.summons().inFlight(id));
+        long remaining = ctx.summons().leapRemaining(id, now, leap.get().cooldownTicks());   // the line's figure only (W1)
+        Optional<SummonLeap.Refusal> refused = SummonLeap.mayLaunch(body.isOnGround(), remaining, ctx.summons().inFlight(id), true);
         if (refused.isPresent()) {
             ctx.log().info(SummonTrace.leapRefused(summon.get(), vec(body.getLocation()), refused.get(), remaining, now));
             return;

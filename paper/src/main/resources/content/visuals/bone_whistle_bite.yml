@@ -11,6 +11,11 @@
 # there are wolf_angry, wolf_big, wolf_cute, wolf_grumpy, wolf_puglin, wolf_sad and baby_wolf.
 # Plays at the cone's front with the particle, for every bite, ridden or not.
 #
+# 2026-12-17 (Ben: "we need a different sound for the Bite attack"; he named none): the growl
+# above moved to the leap (bone_whistle_leap.yml, his "Add a sound for the jump. The current
+# bite"), and the bite's key is entity.evoker_fangs.attack, a SEAT PLACEHOLDER open for Ben. It is
+# a literal key in net.minecraft.sounds.SoundEvents on the pinned 26.3 server jar (javap).
+#
 # SWEEP_ATTACK takes no data object (VisualLoader refuses one that does, at load).
 
 steps:
@@ -20,6 +25,6 @@ steps:
     spread: 0.0
     speed: 0.0                # CC'S CALL: authored, not left to the 1.0 default (VisualSpec); alternative 1.0
   - type: sound
-    key: entity.wolf.growl    # SEAT PLACEHOLDER 2026-12-12, open for Ben
+    key: entity.evoker_fangs.attack   # SEAT PLACEHOLDER 2026-12-17, open for Ben: he asked for "a different sound for the Bite attack" and named none (was entity.wolf.growl, SEAT PLACEHOLDER 2026-12-12)
     volume: 1.0               # SEAT PLACEHOLDER 2026-12-12: the visuals' most common one-shot volume (28 of 54 steps)
     pitch: 1.0                # SEAT PLACEHOLDER 2026-12-12: the visuals' most common pitch (12 of 54 steps)

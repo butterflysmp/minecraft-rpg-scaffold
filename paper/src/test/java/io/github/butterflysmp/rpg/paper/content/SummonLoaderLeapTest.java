@@ -73,14 +73,45 @@ class SummonLoaderLeapTest {
         SummonDefinition wolf = loader().loadAll(SUMMONS.toFile()).find("bone_whistle_wolf").orElseThrow();
         assertEquals(List.of(), warnings);
         SummonDefinition.Leap leap = wolf.leap().orElseThrow();
-        assertEquals(new SummonDefinition.Leap(7.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap"), leap);
+        // RESTATED 2026-12-17 (W2, BEN: "10 blocks"): distance 10.0, was 7.0 (SEAT PLACEHOLDER 2026-12-08), whose held
+        // speed was 0.5, "his jump: 7 in 14". Nothing else in the block moved.
+        assertEquals(new SummonDefinition.Leap(10.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap"), leap);
         int ticks = SummonLeap.flightTicks(leap, SummonLeap.VANILLA_GRAVITY);
-        assertEquals(14, ticks, "executed: launch_up 0.5 under 0.08");
-        assertEquals(0.5, SummonLeap.heldSpeed(leap.distance(), ticks), 0.0, "his jump: 7 in 14");
+        assertEquals(14, ticks, "executed: launch_up 0.5 under 0.08 (the distance does not move it)");
+        assertEquals(0.7142857142857143, SummonLeap.heldSpeed(leap.distance(), ticks), 0.0,
+                "his jump: 10 in 14, EXECUTED 2026-12-17 (read off a first run that held 0.0)");
         assertEquals(0.39285714285714285, SummonLeap.heldSpeed(7.0 - leap.autoLandShort(), ticks), 0.0,
                 "its own leap at a target 7 away: 5.5 in 14");
         assertEquals(1.7088339133399502, SummonLeap.apex(leap.launchUp(), SummonLeap.VANILLA_GRAVITY), 0.0);
         assertEquals(0, SummonLeap.fallDamage(SummonLeap.apex(leap.launchUp(), SummonLeap.VANILLA_GRAVITY)));
+    }
+
+    /**
+     * W2: the wolf's OWN leap is the auto_* numbers' alone, so moving his distance from 7.0 to 10.0 leaves its travel the
+     * same at every distance it could be asked for, inside its band and out, on either side of its rise.
+     */
+    @Test
+    void theShippedWolfsOwnLeap_travelsTheSameAtTenAsAtSeven() {
+        SummonDefinition.Leap now = loader().loadAll(SUMMONS.toFile()).find("bone_whistle_wolf").orElseThrow().leap().orElseThrow();
+        SummonDefinition.Leap atSeven = new SummonDefinition.Leap(7.0, now.launchUp(), now.autoMin(), now.autoMax(),
+                now.autoLandShort(), now.autoMaxRise(), now.cooldownTicks(), now.visual());
+        assertEquals(10.0, now.distance(), 0.0, "the fixture's two distances differ");
+        int asked = 0;
+        int leapt = 0;
+        for (int i = 0; i <= 120; i++) {
+            double d = i / 10.0;   // 0.0 to 12.0 blocks, a tenth apart: past both ends of [auto_min, auto_max]
+            for (double rise : new double[] {-1.6, -1.5, 0.0, 1.5, 1.6}) {
+                for (boolean seen : new boolean[] {true, false}) {
+                    java.util.OptionalDouble a = SummonLeap.autoTravel(now, false, d, rise, () -> seen);
+                    assertEquals(SummonLeap.autoTravel(atSeven, false, d, rise, () -> seen), a,
+                            "d=" + d + " rise=" + rise + " seen=" + seen);
+                    asked++;
+                    if (a.isPresent()) leapt++;
+                }
+            }
+        }
+        assertEquals(1210, asked);
+        assertEquals(93, leapt, "control: the grid reaches the band (EXECUTED 2026-12-17, read off a first run that held 0)");
     }
 
     @Test

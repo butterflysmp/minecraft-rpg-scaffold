@@ -31,13 +31,16 @@ leap:                           # THE LEAP (the seat's L1, 2026-12-08). Ben: "Ju
                                 # jump about 6-8 blocks forward.)", "I want the wolf while autonomous to actually use the
                                 # jump move to close the distance on targets" and "only a leap meant to close distance".
                                 # It deals no damage. Its flight: 14 ticks at launch_up 0.5, apex 1.71 (SummonLeapTest).
-  distance: 7.0                 # SEAT PLACEHOLDER 2026-12-08: blocks, his jump's travel (inside Ben's 6-8)
+  distance: 10.0                # BEN, 2026-12-17: "10 blocks" (his choice; his words: "Increase the jump distance for the
+                                # jump."). Blocks, his jump's travel. Was 7.0, SEAT PLACEHOLDER 2026-12-08 (inside his 6-8).
   launch_up: 0.5                # SEAT PLACEHOLDER 2026-12-08: blocks a tick, upward at the launch
   auto_min: 5.0                 # SEAT PLACEHOLDER 2026-12-08: blocks, the nearest target it leaps at on its own
   auto_max: 8.0                 # SEAT PLACEHOLDER 2026-12-08: blocks, the farthest
   auto_land_short: 1.5          # SEAT PLACEHOLDER 2026-12-08: blocks short of the target it comes down
   auto_max_rise: 1.5            # SEAT PLACEHOLDER 2026-12-08: blocks the target may stand above or below it
-  cooldown_ticks: 60            # BEN, 2026-12-08: "cooldown for the jump is 3s"
+  cooldown_ticks: 60            # BEN, 2026-12-08: "cooldown for the jump is 3s"; BEN, 2026-12-17: "Remove the cooldown on
+                                # the jump while riding": it is now the wolf's own leap's only. His jump still writes this
+                                # clock, so its own next leap waits it out from his last jump (SummonLeap.mayLaunch).
   visual: bone_whistle_leap     # SEAT PLACEHOLDER 2026-12-08: content/visuals/bone_whistle_leap.yml
 ride:                           # THE RIDE (the seat's R1, 2026-12-08). Ben: "Getting on is a simple right click on the summon
                                 # with a bare hand", "You gain full control of the summon while riding it", and "Shift while

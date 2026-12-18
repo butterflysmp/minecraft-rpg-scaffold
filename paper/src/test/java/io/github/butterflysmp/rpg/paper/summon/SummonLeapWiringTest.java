@@ -86,20 +86,33 @@ class SummonLeapWiringTest {
         int path = at(g, "body.getPathfinder().moveTo(victim, SPEED);");
         assertTrue(published < flight && flight < leap && leap < path, "after decide, before any path or bite");
         at(g, "java.util.OptionalDouble travel = SummonLeap.autoTravel(leap, false, d, to.y() - at.y(),");
-        at(g, "if (SummonLeap.mayLaunch(body.isOnGround(), ctx.summons().leapRemaining(id, now, leap.cooldownTicks()),");
+        int own = at(g, "if (SummonLeap.mayLaunch(body.isOnGround(), ctx.summons().leapRemaining(id, now, leap.cooldownTicks()),");
+        // W1 (2026-12-17): the wolf's OWN leap keeps the clock: the three-argument form, never the saddle's
+        assertEquals("ctx.summons().inFlight(id)).isPresent()) return false;", g.get(own + 1));
         at(g, "SummonLeaps.launch(ctx, summon, leap, body, SummonBite.yawToward(at, to), travel.getAsDouble(), false, now);");
     }
 
+    /**
+     * RESTATED 2026-12-17 (was {@code theLeapsVisualLoads_aDustPuffAndNoSound}, which asserted one step and no sound,
+     * SEAT PLACEHOLDER 2026-12-08). W3, Ben: "Add a sound for the jump. The current bite": the dust puff, unchanged, then
+     * ONE sound step, the growl the bite played until this date, at the bite's 1.0 and 1.0.
+     */
     @Test
-    void theLeapsVisualLoads_aDustPuffAndNoSound() {
+    void theLeapsVisualLoads_aDustPuffThenTheBitesOldGrowl() {
         Logger quiet = Logger.getLogger("SummonLeapWiringTest-v-" + System.nanoTime());
         quiet.setUseParentHandlers(false);
         var visuals = new VisualLoader(quiet).loadAll(Path.of("src", "main", "resources", "content", "visuals").toFile());
         VisualDefinition leap = visuals.find("bone_whistle_leap").orElseThrow();
-        assertEquals(1, leap.steps().size(), "one step, no sound (SEAT PLACEHOLDER 2026-12-08)");
+        assertEquals(2, leap.steps().size(), "the dust, then one sound (one step and no sound until 2026-12-17)");
         VisualSpec.Particles p = (VisualSpec.Particles) leap.steps().get(0);
         assertEquals(Particle.DUST, p.particle());
         assertEquals(10, p.count());
+        assertEquals(0.35, p.spread());
+        assertEquals(0.0, p.speed());
+        VisualSpec.Sound s = (VisualSpec.Sound) leap.steps().get(1);
+        assertEquals("minecraft:entity.wolf.growl", s.namespacedKey().toString(), "W3: the bite's growl, moved to the jump");
+        assertEquals(1.0f, s.volume());
+        assertEquals(1.0f, s.pitch());
         assertTrue(visuals.find("no_such_leap_visual").isEmpty(), "control: the registry can say no");
     }
 }

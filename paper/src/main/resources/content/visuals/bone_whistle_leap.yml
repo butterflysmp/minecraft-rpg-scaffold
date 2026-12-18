@@ -4,6 +4,11 @@
 # SEAT PLACEHOLDER 2026-12-08, the whole look: a small puff of earth-coloured dust and no sound. Ben
 # has not chosen a look for the leap; this is the placeholder he is shown.
 #
+# THE SOUND (Ben, 2026-12-17: "Add a sound for the jump. The current bite"): the growl the bite
+# played until 2026-12-17 (bone_whistle_bite.yml, entity.wolf.growl, 1.0, 1.0). The "no sound"
+# above is the 2026-12-08 placeholder's, kept as written. This visual plays at the launch of
+# EVERY leap, his jump and the wolf's own alike (SummonLeaps.launch): open for Ben.
+#
 # DUST takes a colour and a size (VisualLoader refuses a colour on a particle that cannot use one).
 
 steps:
@@ -14,3 +19,7 @@ steps:
     count: 10
     spread: 0.35
     speed: 0.0    # inert for DUST
+  - type: sound
+    key: entity.wolf.growl    # BEN, 2026-12-17: "Add a sound for the jump. The current bite"
+    volume: 1.0               # BEN, 2026-12-17: the bite's, as it was (SEAT PLACEHOLDER 2026-12-12 there)
+    pitch: 1.0                # BEN, 2026-12-17: the bite's, as it was (SEAT PLACEHOLDER 2026-12-12 there)
