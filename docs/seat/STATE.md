@@ -1140,3 +1140,55 @@ stays deferred on his earlier word. Origin has 18 heads, every one equal to entr
   shipped scenario row that would read differently (`GATE-catalogue` at the least).
 
 **OPEN FOR BEN, to be said in the PR's summary:** H4; `/rpg catalogue clear` no longer makes those entries "???".
+
+### 2026-12-17, late evening. #576 (COMMON, UNCOMMON AND RARE COME PREDISCOVERED) IS BUILT; NOT BOOTED, NOT MERGED
+
+**Read from `git ls-remote`; origin has 19 heads; nothing else moved (`gate/solar-divergence` is still `e997623c`):**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #576 | `u3/h-catalogue-prediscovered` | `c39617ca` (one commit) | `e6b0daa4` | LIGHT | `u3/g-sidebar-level-lines` `8f391dab` |
+
+**What it is (READ by the seat from origin: every line of the main-source change, 59 lines in three files).**
+- `core/catalogue/Discoveries.isPreDiscovered(Rarity)`: an exhaustive switch, COMMON/UNCOMMON/RARE true, the other
+  three false, no default arm. `preDiscovered(listing)` gives the ids. The three rarities are named there only.
+- `Catalogue`: the prediscovered ids are computed once in the constructor; `discoveredBy` returns the saved ids with
+  them, and them alone when his file is not loaded; `announces(id, announce)` is the H4 placeholder and `possess`
+  sends the chat line through it. `discover`, the join catch-up, the dev command and the snapshot are unchanged.
+- `CatalogueMenu`: one comment paragraph, no code. One line in `docs/PLAYTEST.md`.
+- No stop was reached: the builder found nothing at `8f391dab` that disagreed with the brief. No brief error this time.
+
+**THE COUNT, the builder's EXECUTED (a test over the shipped content; the seat READ that the test loads the real
+content files through the five loaders, `CatalogueShippedContent.gear`):** 65 common, 30 uncommon, 9 rare, 1 epic
+(`knell_beam`), 3 legendary, 0 exotic; 108 listed. **So 104 of 108 are prediscovered and a new player starts at
+"Discovered 104 / 108".** Told to Ben in plain words.
+
+**Tests, the builder's word:** core 3581, storage 138, paper 3889, none failing. Three mutations went red and were
+restored (RARE dropped from the rule; `announces` returning `announce`; `possess` not calling `announces`).
+`check-crlf.sh`: control PASS, 2758 files, 0 MIXED, CLEAN. No existing test was changed.
+
+**First-pass review (Sonnet, read from origin, ran no tests): no code defect.** It confirmed H1 to H5, the reader
+sweep (the list screen is the only reader of the union; `CatalogueDetailMenu` reads nothing from his saved set),
+the catch-up unchanged, no off-thread access, LIGHT is right, no frozen record in the diff. Its findings, ruled:
+- the shipped scenario `GATE-catalogue.yml` (CT2, CT3) would go red if re-run: recorded below, not edited (frozen).
+- `possess_sendsTheChatLineOnlyThroughAnnounces` pins one source line: accepted, as the house does where no
+  `ItemStack` can be built; the decision itself is tested by behaviour.
+- `CatalogueFilter`'s class comment ("narrows the ??? lines exactly as ...") is true now only of epic and above:
+  a stale comment for a later PR, with the others in section 6.
+- the dev command's count (held items) and the screen's count (held plus prediscovered) differ by design.
+
+**CI on `c39617ca`:** one run SUCCESS, one IN_PROGRESS at this writing. The seat reads it again before saying green.
+CI is green, both runs, on the three docs heads after entry 20: #564 `2f8b54e8`, #566 `5b3a5180`, #567 `2cf5de94`.
+
+**FROZEN GATE ROWS AND SHIPPED SCENARIOS THAT WOULD READ DIFFERENTLY (adds to section 6; the builder's READ):**
+- `GATE-catalogue` CT2 (all "???", "Discovered 0 / 93"), CT3 (slot 14 "???", the "Added to your Catalogue: Iron
+  Helmet" reply), CT4 (the other cells "???"; 1 / 29 and 1 / 93), CT5 (other cells show previews).
+- `GATE-paper-26.3` CG1: as CT3. `GATE-catalogue-2`: F3's dyed "???" icons would show only on epic and legendary.
+- the `CATALOGUE DISCOVERED` trace lines and the catch-up counts read the same.
+
+**OPEN FOR BEN (not blocking):** H4, no chat line on first pickup of a common, uncommon or rare item (SEAT
+PLACEHOLDER 2026-12-17); only four items are left to discover; `/rpg catalogue clear` turns only those four back.
+
+**UNREAD until a boot:** the list in game, a click on a prediscovered entry, the live count, the absent chat line.
+
+**UPDATE 3 AS BUILT: #568 to #576, nine PRs, none booted. Stop 4 is asked again: is it complete, or more to build?**
