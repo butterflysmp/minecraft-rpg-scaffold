@@ -31,10 +31,12 @@ public final class DragVictims {
      * @param exempt       the body is a player in creative or spectator
      * @param side         the body's side ({@code CombatSides.of})
      * @param passive      the body is a passive mob-side body ({@code CombatSides.passive})
+     * @param immovable    the body's mob file says {@code immovable: true} ({@code CombatSides.immovable}; amendment 1 to R1,
+     *                     2026-12-18, SEAT PLACEHOLDER, OPEN FOR BEN): never moved, whatever the rest says
      */
     public static boolean dragged(EffectSpec.Affects affects, boolean caster, boolean shotCarrier, boolean exempt,
-                                  MobHostility.Side side, boolean passive) {
-        if (caster || shotCarrier) return false;
+                                  MobHostility.Side side, boolean passive, boolean immovable) {
+        if (caster || shotCarrier || immovable) return false;
         return switch (affects) {
             case MOBS -> side == MobHostility.Side.MOB
                     && MobHostility.harms(MobHostility.ENGINE_ATTACKER, side, exempt, passive, false,

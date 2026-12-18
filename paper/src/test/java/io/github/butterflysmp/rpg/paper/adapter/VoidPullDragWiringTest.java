@@ -34,6 +34,32 @@ class VoidPullDragWiringTest {
         assertTrue(body.contains("io.github.butterflysmp.rpg.core.ability.effect.DragVictims.dragged(affects,"), body);
         assertTrue(body.contains("CombatSides.of(l, ctx.keys()), CombatSides.passive(l, ctx.keys())"), body);
         assertFalse(body.contains("instanceof Player"), "the pre-R1 predicate (every other non-player) is gone: " + body);
+        // B1 (amendment 1 to R1, 2026-12-18): and the body's immovable stamp, through the one reader.
+        assertTrue(body.contains("CombatSides.passive(l, ctx.keys()),\n                        CombatSides.immovable(l, ctx.keys())),"),
+                body);
+    }
+
+    /**
+     * B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): the mob file's {@code immovable:} reaches a live
+     * body as ONE byte stamped at its spawn, is read by ONE reader, and that reader feeds the snapshot the single pull asks.
+     * Mutation: the stamp dropped from stampCustom.
+     */
+    @Test
+    void immovableIsStampedAtSpawnAndReadByTheOneReader() throws IOException {
+        String spawner = code("health/MobSpawner.java");
+        int stamp = spawner.indexOf("public static void stampCustom(");
+        assertTrue(stamp > 0, "CONTROL: stampCustom found");
+        String body = spawner.substring(stamp, spawner.indexOf("\n    }\n", stamp));
+        assertTrue(body.contains("if (def.stance().immovable()) {\n"
+                + "            entity.getPersistentDataContainer().set(keys.mobImmovable, PersistentDataType.BYTE, (byte) 1);"), body);
+        String sides = code("adapter/CombatSides.java");
+        assertTrue(sides.contains("return entity.getPersistentDataContainer().has(keys.mobImmovable);"));
+        assertTrue(code("adapter/BukkitCombatant.java").contains("CombatSides.immovable(entity, keys));"),
+                "the snapshot's last field");
+        assertEquals(3, count(code("adapter/BukkitCombatant.java") + code("adapter/PaperCombatWorld.java")
+                + sides, "keys.mobImmovable") + count(code("adapter/PaperCombatWorld.java"), "CombatSides.immovable(")
+                + count(code("adapter/BukkitCombatant.java"), "CombatSides.immovable("),
+                "the reader's one read, and its two callers");
     }
 
     /**
@@ -82,5 +108,6 @@ class VoidPullDragWiringTest {
         assertTrue(blaster.contains("ImplosionDrags.start(adapters, world, vec(at), shape, l -> !l.getUniqueId().equals(phageId)"));
         assertTrue(blaster.contains("&& MobHostility.hostileTo(io.github.butterflysmp.rpg.paper.adapter.CombatSides.of(l, adapters.keys()),"));
         assertFalse(blaster.contains("DragVictims"), "the Phage's blast never asks the ability path's rule");
+        assertFalse(blaster.contains("immovable"), "nor B1's stamp (amendment 1, 2026-12-18): the Phage's blast is unchanged");
     }
 }

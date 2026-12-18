@@ -18,50 +18,62 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DragVictimsTest {
 
-    // dragged(affects, caster, carrier, exempt, side, passive)
+    // dragged(affects, caster, carrier, exempt, side, passive, immovable)
 
     @Test
     void aHostileMobIsDragged() {
-        assertTrue(DragVictims.dragged(MOBS, false, false, false, Side.MOB, false));
+        assertTrue(DragVictims.dragged(MOBS, false, false, false, Side.MOB, false, false));
     }
 
     @Test
     void theCasterIsNot() {
-        assertFalse(DragVictims.dragged(MOBS, true, false, false, Side.MOB, false), "even on the mob side");
-        assertFalse(DragVictims.dragged(MOBS, true, false, false, Side.PLAYER, false));
+        assertFalse(DragVictims.dragged(MOBS, true, false, false, Side.MOB, false, false), "even on the mob side");
+        assertFalse(DragVictims.dragged(MOBS, true, false, false, Side.PLAYER, false, false));
     }
 
     @Test
     void aShotsCarrierIsNot() {
-        assertFalse(DragVictims.dragged(MOBS, false, true, false, Side.MOB, false));
+        assertFalse(DragVictims.dragged(MOBS, false, true, false, Side.MOB, false, false));
     }
 
     /** The caster's own summon, an ally's and a stranger's are all SUMMON-side: the server's one tag, any owner. */
     @Test
     void noSummonWhoeverOwnsIt() {
-        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.SUMMON, false));
-        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.SUMMON, true));
+        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.SUMMON, false, false));
+        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.SUMMON, true, false));
     }
 
     @Test
     void aPassiveMobIsNot() {
-        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.MOB, true));
+        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.MOB, true, false));
+    }
+
+    /**
+     * B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): a body whose MOB FILE says {@code immovable:
+     * true} (the dragon, the Mage) is never moved, though every other fact would drag it. The control is the same facts
+     * with the flag off. Mutation: the flag ignored.
+     */
+    @Test
+    void anImmovableBossIsNot() {
+        assertTrue(DragVictims.dragged(MOBS, false, false, false, Side.MOB, false, false), "CONTROL: a hostile mob is");
+        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.MOB, false, true), "the same body, immovable");
+        assertFalse(DragVictims.dragged(PLAYERS, false, false, false, Side.PLAYER, false, true), "on either use");
     }
 
     /** A player, allied or not, creative or not: the bow's drag never moves one. */
     @Test
     void noPlayer() {
-        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.PLAYER, false));
-        assertFalse(DragVictims.dragged(MOBS, false, false, true, Side.PLAYER, false));
+        assertFalse(DragVictims.dragged(MOBS, false, false, false, Side.PLAYER, false, false));
+        assertFalse(DragVictims.dragged(MOBS, false, false, true, Side.PLAYER, false, false));
     }
 
     /** affects: players, unchanged by R1: every player not exempt; never a mob. */
     @Test
     void thePlayersUseIsUnchanged() {
-        assertTrue(DragVictims.dragged(PLAYERS, false, false, false, Side.PLAYER, false));
-        assertFalse(DragVictims.dragged(PLAYERS, false, false, true, Side.PLAYER, false));
-        assertFalse(DragVictims.dragged(PLAYERS, false, false, false, Side.MOB, false));
-        assertFalse(DragVictims.dragged(PLAYERS, false, false, false, Side.SUMMON, false));
+        assertTrue(DragVictims.dragged(PLAYERS, false, false, false, Side.PLAYER, false, false));
+        assertFalse(DragVictims.dragged(PLAYERS, false, false, true, Side.PLAYER, false, false));
+        assertFalse(DragVictims.dragged(PLAYERS, false, false, false, Side.MOB, false, false));
+        assertFalse(DragVictims.dragged(PLAYERS, false, false, false, Side.SUMMON, false, false));
     }
 
     /**

@@ -11,3 +11,8 @@ display_name: "Ender Dragon"
 max_health: 20000
 # The fight is Void (PLAN-dragon-mobs.md section 6 C6).
 element: void
+# SEAT PLACEHOLDER 2026-12-18: a player's pull does not move a boss. OPEN FOR BEN
+# (Amendment 1 to brief R1. NOT stationary: that takes every goal away, and the dragon must fly. This only refuses an
+# ability's pull and drag; its damage, and its own flight, are untouched. A dragon vanilla spawns carries no mob file and
+# no stamp, so it is not covered.)
+immovable: true

@@ -179,7 +179,10 @@ public final class BukkitCombatant {
                 stats.tracks(entity.getUniqueId()) ? stats.max(entity.getUniqueId()) : Double.NaN,
                 // H1 (the seat, 2026-11-29): the body's HEIGHT, from its bounding box, read here on its own thread. Only
                 // CombatantSnapshot.bodyAimPoint asks for it: a homing shot steers at feet + height x AIM_FRACTION.
-                entity.getBoundingBox().getHeight());
+                entity.getBoundingBox().getHeight(),
+                // B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): its mob file says immovable, read
+                // here on its own thread by the one reader, so a pull never moves the dragon or the Mage.
+                CombatSides.immovable(entity, keys));
     }
 
     /** Dispatches onto the entity's own thread. Never reads the world, never returns state. */

@@ -18,3 +18,7 @@ element: void
 glowing: true
 # No movement, no attacks, no targeting; no knockback moves him (the fight pins him where he landed).
 stationary: true
+# SEAT PLACEHOLDER 2026-12-18: a player's pull does not move a boss. OPEN FOR BEN
+# (Amendment 1 to brief R1. Not stationary's job: stationary takes away his goals, and the fight re-pins him each tick;
+# this only refuses an ability's pull and drag. His damage is untouched.)
+immovable: true

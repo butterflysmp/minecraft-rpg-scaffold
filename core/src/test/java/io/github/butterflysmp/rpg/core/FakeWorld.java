@@ -947,6 +947,15 @@ public final class FakeWorld implements CombatWorld {
 
         /** A PASSIVE mob-side body (U1; tests only): its snapshot carries it, and only the area arm of the table reads it. */
         public boolean passive = false;
+        /** B1 (amendment 1 to R1, 2026-12-18): its mob file says immovable: true (the server's CombatSides.immovable). */
+        public boolean immovable = false;
+        /**
+         * B2 (amendment 1 to R1, 2026-12-18): the ray still STRIKES this body (it has health), but its snapshot says NOT
+         * alive, so the Damage arm refuses it. A STATE NO SERVER PRODUCES: the server's ray returns live bodies only
+         * (LiveTargets.isLive) and BukkitCombatant reads alive at the same moment. Only WhisperVoidPullShotTest's B2 test
+         * sets it, to CAUSE the carrying path's "damage did not land" clause, which no shipped path reaches.
+         */
+        public boolean struckAsDead = false;
 
         /** The custom max health this dummy's snapshot carries (U4; Hunger compares and halves it). Default 100. */
         public double maxHealth = 100;
@@ -1148,9 +1157,9 @@ public final class FakeWorld implements CombatWorld {
         public Vec3 position() { return pos; }
 
         public CombatantSnapshot snapshot() {
-            return new CombatantSnapshot(id, pos, eyeHeight, health > 0, side(), attackSpeed, attackDamage,
+            return new CombatantSnapshot(id, pos, eyeHeight, health > 0 && !struckAsDead, side(), attackSpeed, attackDamage,
                     classDamageBonus, enchantDamagePercent, critMultiplier, 0.0, passive, maxHealth,
-                    bodyHeight);
+                    bodyHeight, immovable);
         }
 
         /**

@@ -298,4 +298,60 @@ class WhisperOfTheVoidContentTest {
         assertHas(warnings, "Effect 'void_pull' may not declare 'damage': it pulls hostile mobs only and deals no damage");
         assertHas(warnings, "Effect 'void_pull' every must be 1 or more, got: 0");
     }
+
+    /**
+     * B3 (amendment 1 to R1, 2026-12-18): three more weapon-side refusals, each by its EXACT message (asserted as the
+     * whole text after the loader's file prefix, with each message's token counted once). {@code every: 2.5} (the parser's
+     * whole-number rule); a {@code void_pull} nested inside a burst (the parser's nesting rule); a {@code reach} of 0 and
+     * of -1 (READ: the {@code Implosion} record refuses both, and that is the message; nothing new was written for it).
+     */
+    @Test
+    void theWeaponLoaderRefusesAFractionANestingAndANonPositiveReach() throws IOException {
+        String shipped = Files.readString(CONTENT.resolve("weapons").resolve(WHISPER + ".yml"), StandardCharsets.UTF_8)
+                .replace("\r", "");
+        String every = "        every: 4 ";
+        String reach = "        reach: 4 ";
+        String block = "      - type: void_pull\n";
+        for (String needle : List.of(every, reach, block)) {
+            assertEquals(1, shipped.split(java.util.regex.Pattern.quote(needle), -1).length - 1,
+                    "CONTROL: '" + needle + "' is in the shipped file once");
+        }
+        int at = shipped.indexOf(block);
+        assertEquals(shipped.length(), shipped.indexOf("\n", shipped.lastIndexOf("visual: void_implosion")) + 1,
+                "CONTROL: the void_pull block is the file's last, so re-indenting its tail moves only it");
+        String nested = shipped.substring(0, at) + "      - type: burst\n        radius: 2\n        effects:\n          - type: void_pull\n"
+                + shipped.substring(at + block.length()).replaceAll("(?m)^(?=.)", "    ");
+        Path dir = Files.createTempDirectory("whisper-b3");
+        Files.writeString(dir.resolve("ok.yml"), shipped.replace("id: " + WHISPER, "id: ok"));
+        Files.writeString(dir.resolve("fraction.yml"), shipped.replace("id: " + WHISPER, "id: fraction")
+                .replace(every, "        every: 2.5 "));
+        Files.writeString(dir.resolve("nested.yml"), nested.replace("id: " + WHISPER, "id: nested"));
+        Files.writeString(dir.resolve("zeroreach.yml"), shipped.replace("id: " + WHISPER, "id: zeroreach")
+                .replace(reach, "        reach: 0 "));
+        Files.writeString(dir.resolve("negreach.yml"), shipped.replace("id: " + WHISPER, "id: negreach")
+                .replace(reach, "        reach: -1 "));
+        List<String> warnings = new ArrayList<>();
+        var r = new WeaponLoader(capturing(warnings)).loadAll(dir.toFile());
+        warnings.forEach(w -> System.out.println("VOIDPULL B3 REFUSAL " + w));
+        assertTrue(r.find("ok").isPresent(), "CONTROL: the shipped file, renamed, loads: " + warnings);
+        for (String refused : List.of("fraction", "nested", "zeroreach", "negreach")) {
+            assertTrue(r.find(refused).isEmpty(), refused + " was refused: " + warnings);
+        }
+        assertEquals(5, warnings.size(), "one warning per refused file, the loader's summary, none for the control: "
+                + warnings);
+        assertTrue(warnings.contains("4 weapon file(s) were skipped. The server is still running, but that weapon is not"
+                + " loaded."), warnings.toString());
+        assertEndsWith(warnings, "fraction", "Effect 'void_pull' field 'every' must be a whole number, got: 2.5");
+        assertEndsWith(warnings, "nested", "Effect 'void_pull' cannot be nested inside burst; it rides a weapon's own"
+                + " projectile on_hit");
+        assertEndsWith(warnings, "zeroreach", "implosion reach must be a positive number of blocks, was 0.0");
+        assertEndsWith(warnings, "negreach", "implosion reach must be a positive number of blocks, was -1.0");
+    }
+
+    /** The one warning naming {@code file} ends with {@code message}, whole. */
+    private static void assertEndsWith(List<String> warnings, String file, String message) {
+        List<String> mine = warnings.stream().filter(w -> w.contains(file + ".yml")).toList();
+        assertEquals(1, mine.size(), "exactly one warning names " + file + ".yml: " + warnings);
+        assertTrue(mine.get(0).endsWith(message), "'" + mine.get(0) + "' ends with '" + message + "'");
+    }
 }

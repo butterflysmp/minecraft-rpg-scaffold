@@ -176,11 +176,13 @@ public final class MobLoader {
     }
 
     /**
-     * The optional {@code glowing:} and {@code stationary:} (the dragon fight's step F6): each {@code true} or
-     * {@code false}, absent meaning false. Anything else is refused by name, never read as false.
+     * The optional {@code glowing:} and {@code stationary:} (the dragon fight's step F6), and {@code immovable:}
+     * (amendment 1 to R1, 2026-12-18: a player's pull never moves it): each {@code true} or {@code false}, absent meaning
+     * false. Anything else is refused by name, never read as false.
      */
     private static io.github.butterflysmp.rpg.core.mob.MobStance stance(ConfigurationSection s) {
-        return new io.github.butterflysmp.rpg.core.mob.MobStance(flag(s, "glowing"), flag(s, "stationary"));
+        return new io.github.butterflysmp.rpg.core.mob.MobStance(flag(s, "glowing"), flag(s, "stationary"),
+                flag(s, "immovable"));
     }
 
     private static boolean flag(ConfigurationSection s, String key) {
