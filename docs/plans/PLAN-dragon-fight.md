@@ -1717,6 +1717,44 @@ the last place (executed in `FightWavesSeamRuleTest`).
 **What only a boot shows:** that the bodies appear, stand on the ground, fight, are removed at the end and on the
 win, and that no item, orb or world drop falls from one.
 
+#### 6.13.1 AMENDMENT 1 (the seat, 2026-12-18, after its review of #587)
+
+This changes 6.13's "Where waves run". The text above is kept as the record of what was first built.
+
+- **Where waves run, RULED AGAIN.** Waves run by default ONLY for a fight entered through a Rift with the dragon. Every
+  dev command, plain `/rpg fight enter` included, runs without them unless it carries `waves`: `start waves`,
+  `enter waves`, `enter nodragon waves`. The `nowaves` literal is gone, and no `rift nowaves` was added.
+  - Why: three frozen scenarios use plain `enter`. Measured by grep, no shipped `selftest/*.yml` now runs waves.
+- **A throw from the waves ends the waves, never the fight.**
+  - Each of the four calls into the waves (start, tick, phase, death) is wrapped. A throw logs ONE
+    `FIGHT waves-failed t= where= error=` WARNING and turns the waves off for the rest of that fight. Every owned
+    body is removed (`end("error")`). Nothing else in the loop is wrapped.
+  - Today a throw anywhere else in the loop stops the loop and the ring (`loopFailed`, `owner.stop()`). It does not
+    call `finish`, so the Mage, the dragon, the copies, the crystals and any wave bodies stay until `/rpg fight stop`,
+    the plugin's disable, or the arena world's unload.
+- **A split child no fight adopted is removed even if the growth or the split throws.** `afterSplit` runs in a
+  `finally` around exactly those two calls, and the throw still propagates.
+- The fight-start line is `WaveLines.armed`, executed in `WaveLinesTest`.
+- **Reads:**
+  - **Mob griefing.** `FightWorlds.create` sets `MOB_GRIEFING` false. Both Enderman block goals read it in `canUse`
+    (javap), so in a fight world no Enderman takes or places a block.
+    - The ordinary-world fixture (`start waves`) keeps its world's own rule.
+  - **Downed players.** A downed player is a spectator, and `ArenaSite.takesPart` leaves him out of the
+    participants, so the 8-block skip does not protect his spot.
+    - His copy is an invulnerable Mannequin.
+  - **Heights against the finder's 3 non-solid blocks** (javap `EntityTypes` sizes times the file's scale, executed):
+    - Knell 3.84, the only one taller;
+    - Phalanx 2.4, Enderman 2.9, Phage 1.0 at stage 1 and 3.0 at stage 5;
+    - a mounted Skreel's top 2.6725, assuming the spider's seat scales with its 1.5 scale.
+    - The finder checks neither the world border nor the build height. "Clear" means non-solid, so water or lava
+      counts as clear.
+- **OPEN FOR BEN: a wave kill still pays.** Nothing below was changed:
+  - a Soul (`MobDeathSystem` to `SoulKills.onCreditedKill`);
+  - the vanilla kill statistics (`MOB_KILLS`, `KILL_ENTITY`);
+  - a nearby Phage's growth (`MobGrower`);
+  - a scorched body's Ignite detonation.
+  - The behaviour streaks and chains on the target are only forgotten, which pays nothing.
+
 ## 7. OPEN, FOR BEN
 
 *Listed, not answered.*

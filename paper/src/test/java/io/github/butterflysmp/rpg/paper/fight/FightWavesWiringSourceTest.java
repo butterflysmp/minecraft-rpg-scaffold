@@ -99,16 +99,23 @@ class FightWavesWiringSourceTest {
         assertEquals(8, calls, "fightStarted, tick, phaseChanged, adopt, onDeath, end x2, probeClause");
     }
 
-    /** Only the real way in runs waves: plain enter (the dragon), and a Rift with the dragon; the rest ask for them. */
+    /**
+     * THE SEAT'S AMENDMENT A1, 2026-12-18: only the real way in runs waves by default, a Rift with the dragon. Every dev
+     * command, plain enter included, runs without them unless it carries {@code waves}.
+     */
     @Test
     void onlyTheRealWayInRunsWavesUnlessTheCommandAsks() throws IOException {
         String f = code("fight/FightFixtures.java");
         assertTrue(body(f, "public String start(Player caller, Location at) {").contains("return start(caller, at, false);"),
                 "plain start: no waves");
+        assertTrue(body(f, "public String enter(Player p, boolean withDragon) {")
+                .contains("return enterPath(p, withDragon, NO_ONE);"), "plain enter takes the three-argument path");
         assertTrue(body(f, "private String enterPath(Player p, boolean withDragon, java.util.function.Consumer<Entry> done)")
-                .contains("return enterPath(p, withDragon, withDragon, done);"), "plain enter: the waves follow the dragon");
+                .contains("return enterPath(p, withDragon, false, done);"), "plain enter and enter nodragon: no waves");
         assertTrue(body(f, "public void enterByRift(Player p, boolean withDragon,")
                 .contains("enterPath(p, withDragon, withDragon, e -> {"), "a Rift: the waves follow the dragon");
+        assertTrue(body(f, "public String enter(Player p, boolean withDragon, boolean withWaves)")
+                .contains("return enterPath(p, withDragon, withWaves, NO_ONE);"), "enter ... waves asks");
         assertTrue(body(f, "private ArenaFight startArena(").contains(
                 "new FightInstance(adapters, f, mobs.get(), site, p.getName(), withDragon, withWaves,"));
         String start = body(f, "public String start(Player caller, Location at, boolean withWaves)");
@@ -118,10 +125,45 @@ class FightWavesWiringSourceTest {
         once(cmd, "Commands.literal(\"waves\").executes(ctx -> reply(ctx, devServer,\n"
                 + "                                p -> fixtures.start(p, ctx.getSource().getLocation(), true)))");
         once(cmd, "Commands.literal(\"enter\").executes(ctx -> reply(ctx, devServer, p -> fixtures.enter(p, true)))");
-        once(cmd, "Commands.literal(\"nowaves\").executes(ctx -> reply(ctx, devServer,\n"
-                + "                                p -> fixtures.enter(p, true, false))))");
+        once(cmd, "Commands.literal(\"waves\").executes(ctx -> reply(ctx, devServer,\n"
+                + "                                p -> fixtures.enter(p, true, true))))");
         once(cmd, "p -> fixtures.enter(p, false)))");
         once(cmd, "p -> fixtures.enter(p, false, true))))))");
+        assertFalse(cmd.contains("nowaves"), "no nowaves literal: nothing needs it now");
+        assertEquals(2, cmd.split("fixtures\\.enter\\(p, [a-z]+, true\\)", -1).length - 1,
+                "exactly two enter forms ask for waves");
+    }
+
+    // --- amendment A2: a throw from the waves ends the waves, never the fight ----------------------------------------
+
+    /** Each of the four calls into the waves from the fight's own thread is contained, and nothing else is wrapped. */
+    @Test
+    void eachCallIntoTheWavesIsContained() throws IOException {
+        String i = instance();
+        for (String[] c : new String[][] {
+                {"waves.fightStarted(fixture.fightTick());", "start"},
+                {"waves.tick(ring.fightTick(), participantOffsets());", "tick"},
+                {"waves.phaseChanged(now, ring.fightTick());", "phase"},
+                {"waves.onDeath(event, fixture.fightTick());", "death"}}) {
+            once(i, "if (waves != null) try { " + c[0] + " } catch (RuntimeException e) { wavesFailed(\"" + c[1]
+                    + "\", e); }");
+        }
+        assertEquals(4, i.split("catch \\(RuntimeException e\\) \\{ wavesFailed\\(", -1).length - 1, "four, no more");
+        String loop = i.substring(once(i, "loop = RepeatingTask.start("), once(i, "if (site.failureKills()) {"));
+        assertEquals(1, loop.split("try \\{", -1).length - 1, "only the waves' call is wrapped in the loop: " + loop);
+        String failed = body(i, "private void wavesFailed(String where, RuntimeException e)");
+        int warn = failed.indexOf("adapters.log().warning(WaveLines.failed(t, where, String.valueOf(e)));");
+        int off = failed.indexOf("waves = null;");
+        int end = failed.indexOf("gone.end(\"error\", t);");
+        assertTrue(warn > 0 && off > warn && end > off, "one warning, waves off, every body removed: " + failed);
+        assertEquals(1, failed.split("warning\\(WaveLines\\.failed\\(t, where", -1).length - 1, "ONE warning line");
+        assertTrue(failed.indexOf("throw") < 0, "the fight goes on: nothing is rethrown: " + failed);
+    }
+
+    /** The fight-start line is WaveLines.armed, executed in WaveLinesTest (amendment A4). */
+    @Test
+    void theFightStartLineIsWaveLinesArmed() throws IOException {
+        once(instance(), "adapters.log().info(WaveLines.armed(fixture.fightTick(), withWaves,");
     }
 
     // --- part B: the loop, the start, the deaths, the end -------------------------------------------------------------
@@ -132,11 +174,11 @@ class FightWavesWiringSourceTest {
         int won = once(i, "if (won) return true;");
         int ring = once(i, "            ring.tick();\n            tickCopies();");
         int phase = once(i, "            notePhaseForMage(ring);\n            pinMage();");
-        int tick = once(i, "if (waves != null) waves.tick(ring.fightTick(), participantOffsets());");
+        int tick = once(i, "if (waves != null) try { waves.tick(ring.fightTick(), participantOffsets()); }");
         int ends = once(i, "if (site.failureKills()) {");
         assertTrue(won < ring && ring < phase && phase < tick && tick < ends,
                 won + " " + ring + " " + phase + " " + tick + " " + ends);
-        int started = once(i, "if (waves != null) waves.fightStarted(fixture.fightTick());");
+        int started = once(i, "if (waves != null) try { waves.fightStarted(fixture.fightTick()); }");
         assertTrue(started < once(i, "loop = RepeatingTask.start("), "the trickle's clock starts before the loop");
     }
 
@@ -146,7 +188,7 @@ class FightWavesWiringSourceTest {
         String note = body(instance(), "private void notePhaseForMage(RingFixture ring)");
         int same = note.indexOf("if (now == lastPhase) return;");
         int set = note.indexOf("lastPhase = now;");
-        int call = note.indexOf("if (waves != null) waves.phaseChanged(now, ring.fightTick());");
+        int call = note.indexOf("if (waves != null) try { waves.phaseChanged(now, ring.fightTick()); }");
         assertTrue(same > 0 && set > same && call > set, note);
         String w = waves();
         assertTrue(body(w, "void phaseChanged(MageCycle.Phase now, long t)")
@@ -159,7 +201,7 @@ class FightWavesWiringSourceTest {
     void aWaveBodysDeathIsToldBeforeTheUnchangedKillRule() throws IOException {
         String d = body(instance(), "public void onDeath(EntityDeathEvent event)");
         int mage = d.indexOf("fixture.mageDie();");
-        int waves = d.indexOf("if (waves != null) waves.onDeath(event, fixture.fightTick());");
+        int waves = d.indexOf("if (waves != null) try { waves.onDeath(event, fixture.fightTick()); }");
         int killer = d.indexOf("Player killer = dead.getKiller();");
         int rule = d.indexOf("if (killer == null || killer.getWorld() != world || !site.takesPart(killer)) return;");
         int kill = d.indexOf("fixture.kill(killer.getUniqueId(), feet.getX(), feet.getZ());");
@@ -231,10 +273,16 @@ class FightWavesWiringSourceTest {
         int owned = a.indexOf("roster.owned(child.getUniqueId(), token.get(), mob, null);");
         assertTrue(ours > 0 && mark > ours && adopt > mark && remove > adopt && owned > remove, a);
         String l = code("listener/RpgListeners.java");
+        // Amendment A3: the removal runs in a finally around exactly the growth and the split, whatever they throw.
+        int tryAt = once(l, "try { MobGrower.onDeath(event.getEntity(),");
         int split = once(l, "MobSplitter.onDeath(event.getEntity(), nameplates.mobs(), adapters.keys(), nameplates, adapters.log(),\n"
-                + "                this::adoptSplitChild);");
+                + "                    this::adoptSplitChild);");
+        int fin = once(l, "        } finally {\n            fights.afterSplit();\n        }\n    }");
         int after = once(l, "fights.afterSplit();");
-        assertTrue(after > split, "the unadopted are removed once the split returns");
+        assertTrue(tryAt < split && split < fin && fin < after, "try < split < finally < afterSplit: " + tryAt + " "
+                + split + " " + fin + " " + after);
+        String handler = body(l, "public void onMobDeath(EntityDeathEvent event)");
+        assertFalse(handler.contains("catch"), "nothing is swallowed: the throw still propagates");
         String hook = body(l, "private void adoptSplitChild(LivingEntity parent, LivingEntity child)");
         assertTrue(hook.indexOf("selfTest.adoptSplitChild(parent, child);") > 0
                 && hook.indexOf("fights.adoptSplitChild(parent, child);") > hook.indexOf("selfTest.adoptSplitChild("), hook);
