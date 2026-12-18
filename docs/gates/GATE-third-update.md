@@ -904,3 +904,111 @@ Every row of #582 (Ben: "It will get tested later"); arrivals from a chest, a dr
 digging with the three enchants; a restart clearing cooldowns; the guard against a wall and a ledge; everything a client
 draws; the six LIGHT PRs. **Seen by Ben's own play in this boot, reported and not bound:** a blaze ridden and fired by
 hand at height, a wolf ridden, four copper pieces from `/rpg give`, Knells fought at gear score 500.
+
+## NOTES AFTER THE MERGE OF UPDATE 3 (#565, #559 TO #563, #568 TO #584)
+
+*Appended 2026-12-18 by the seat (the lead session). Nothing above this heading is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-18)
+
+**GATE-third-update: RUN on `e5835afe` (readings `36e7b3dd`), with GATE-solar-divergence's frozen scenario inside the
+same boot. Every bound clause SAME but one: BZ1e's ticks (read 0, 3, 7 on the driven click; predicted 0, 4, 8), RULED A
+WRONG PREDICTION and closed by the dated note under BZ1 above; no new row.** LF1's float clauses (LF1b, LF1c) are UNREAD:
+Ben's one jump came on the window's last tick, and the float comes off at the window's end (`LaunchControl`, L5). No
+row VOID, no row dropped. Both asks answered `yes`. No second boot was asked for.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+Ben's word: **"yes"**, to the seat's question "Good to merge update 3 (PRs #565, #559 to #563 and #568 to #584) into
+master?". Twenty-three squashes on `17153337`, in the stack's order, each a single-parent commit whose tree equals its
+PR's original head's tree (`git rev-list --parents` and `git rev-parse <squash>^{tree}`, read by the chain after each
+squash):
+
+| PR | squash | tree |
+|---|---|---|
+| #565 | `d59da93c` | `110db88e` |
+| #559 | `b4729909` | `035f4736` |
+| #560 | `06cea6b8` | `996ad22d` |
+| #561 | `a4847a93` | `6b74f803` |
+| #562 | `a86b722d` | `d8fbf22d` |
+| #563 | `a750e024` | `42d92a46` |
+| #568 | `384d423e` | `8526ed43` |
+| #569 | `891d3566` | `78fa18bf` |
+| #570 | `6289681f` | `22624b12` |
+| #571 | `0225d997` | `0e277dd8` |
+| #572 | `92f9f790` | `e49279d8` |
+| #573 | `00d5dcbb` | `3d5ce61c` |
+| #574 | `fcd280a8` | `8c0b3845` |
+| #575 | `c8b39aa3` | `32e8b34c` |
+| #576 | `79bfb794` | `e6b0daa4` |
+| #577 | `8324ac89` | `6380312e` |
+| #579 | `1a3f5374` | `279f3f8f` |
+| #581 | `2a6a871e` | `c4ae25f3` |
+| #578 | `54c1b888` | `795a8584` |
+| #580 | `634fc6f0` | `6073eb37` |
+| #582 | `fc8bc884` | `8da5ec64` |
+| #583 | `02e78150` | `b68016e8` |
+| #584 | `da6b07c6` | `c6ae0f85` |
+
+`master` is `da6b07c62e6e209387ecfbac67dd8c825525feda`; its tree `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569` equals
+`gate/third-update`'s at `36e7b3dd`, the required final tree of the seat's merge approval. #565 needed no rebase (its
+base was master's tip). Each of the other 22 was rebased onto the squash below it (`git range-diff`: every commit `=`;
+the tree EQUAL before and after), with its base moved to `master` before the rebased head was pushed.
+`check-absorbed.sh`'s verdict, with its control line, is in each PR's conversation. The 23 branches were deleted after
+#564 and #585 were pointed at `master`: the wire read 34 heads before and 11 after, and the ten other PRs are still
+open.
+
+**BEN'S CI-CARRIED RULE (2026-12-17, "yes i do") was used for 22 of the 23.** #565 was squashed on green checks read on
+its own head. #559 to #584 were squashed without a second wait: each rebased head's tree was byte-identical to its
+original head's, on which every run had completed success. None fell to the wait. After the last squash the push run on
+`da6b07c6` read `completed success` before the bundle was built. **The rule is still not in
+`.claude/skills/merge-procedure/SKILL.md`: PR #566 carries it and waits for Ben.**
+
+**The chain ran once, start 17:30:55, complete 17:44:40, and ended on its own "STOP: chain complete" line. No standing
+ruling was used: no CI re-run, no helper-script fault, no untracked file.** Before it started, one `git ls-remote` of the
+seat's own pre-check hung for four minutes on the network; the seat stopped that one call and repeated the check, and
+gave the chain's network calls time limits so a hang would read as a STOP.
+
+**Squash subjects given explicitly:** #568 and #584 (each now says RUN 2026-12-18), and #569 to #575, whose titles ended
+"(NOT BOOTED)": the boot ran them, so the suffix was dropped.
+
+**The live bundle was built on `da6b07c6`** by `./scripts/live-bundle.sh` (the seat ran it, 2026-12-18, exit 0): plugin
+jar SHA-256 `796ffa46a6c41bdbeae923ea95a396183ddee21b7e06a427e149a4326b4168c4` (4075786 bytes), CHANGED from the second
+update's `3564430f`. **Pack sha1 `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, UNCHANGED** (zip SHA-256
+`f8a74525...`, the same as the last bundle's). `custom.jar` and the PacketEvents jar are byte-identical to the last
+bundle's; Paper (`26.3.build.273-stable`) and PacketEvents (`2.14.0`) are its pins. `SERVER-SETTINGS.txt` differs only
+in the build id on its first line (READ). So the live server needs the plugin jar swapped and nothing else.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+- **THE CREATIVE FIX (#582) HAS NEVER BEEN SEEN IN A GAME.** Ben: "It will get tested later". The two-player checks for
+  him on live: in creative, another player's Breacher and Lapis Staff deal him nothing and do not push him; in survival
+  the same shots hurt.
+- **Found by the boot, for Ben to judge:** a jump in Solar Divergence's last moment gets the launch and no float.
+- **Unseen by any boot:** a float that runs its whole 30 ticks, and the fall after one; arrivals from a chest, a mob drop
+  and a join; the enchanting table's offers and digging with Silk Touch, Fortune and Efficiency; a restart clearing
+  cooldowns; the headroom guard against a wall and a ledge; everything only a client draws (the Ability Stone's lore,
+  the sidebar, the Settings screen, the Catalogue, the hidden attribute block); the held-press rule.
+- **SEAT PLACEHOLDERS, OPEN FOR BEN:** Solar Divergence's bar colour, fireball look and sounds, crash speed and blast
+  visual; the held-press rule and its 6 ticks; Efficiency's I, III, V and the three tool enchants' tooltip lines; the
+  stone's all-gold names; the sidebar's unbolded gold number; no chat line for a prediscovered pickup; the bite's sound;
+  every number in the blaze's ride and its description line; the Settings screen's three wordings; spectator treated as
+  creative, the void passing the door; the headroom margin 0.1.
+- **OPEN FOR BEN, never ruled:** survival PvP (players can hurt each other, party members excepted); Soul Bond rolling
+  on the Blaze Lantern; whether Harvester opens the 80% reduction; Solar Divergence's two description lines (his).
+- **KNOWN LIMITS:** a server restart clears cooldowns; the Blink Tome's charges still refill on a relog; converted gear
+  loses vanilla enchantments, renames, dyes, trims and banners; tools rolled before this update gain none of the three
+  enchants; getting off the blaze under a low ceiling can cost one hit (17.5); the lantern shows no cooldown sweep for
+  the saddle burst; a diagonal flight into a wall stops rather than slides.
+- **OWED:** `.claude/rules/gate-rows.md` still lists `weaponLevelDamage` as a term of every weapon hit. A rule change, so
+  it waits for Ben. **OWED:** `CLAUDE.md` says Java 25; the dev server runs Java 26.
+- **OWED, for the next gate's writer:** after a driven click, a tick scheduled on another entity's scheduler lands one
+  sooner; and a gate that runs a second scenario feeds both parse tables.
+- **OWED:** #564, #566, #567 (the seat's files, the CI rule, the helpers) and #585 to #591 (update 4, built on
+  `e5835afe`) are rebased onto this PR's branch. Update 4's stop 4 is open: Ben has not said it is complete.
+- Ben's dev profile after this boot: `lifetimeXp` 712607; his builds file's melee/fire Q is `solar_divergence`, his own
+  pick (SHA-256 `094567d636065941b7d09fe57e72110d288b8f96736421727447a7f52b60462c`). A later gate's carried state
+  predicts from these.
+- The old seat's reviews stand behind #559's reads and the first drafts of #560 to #563; the seat read #560 to #563's
+  main code itself before their gate was written.
+- Whether Ben's live server now runs `da6b07c6` is not known to the seat: he updates it himself.
