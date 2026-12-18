@@ -283,11 +283,49 @@ public final class BukkitCombatant {
             return true;
         }
 
+        /**
+         * THE CREATIVE DOOR (brief M, M1; Ben, 2026-12-17: "there shouldn't be any way to damage someone in creative
+         * mode"): refuses a hit on a player in creative or spectator, whoever threw it, except a void tick, through core's
+         * {@link io.github.butterflysmp.rpg.core.mob.CreativeExemption}. On this entity's own thread, at the moment of the
+         * hit; one {@code EXEMPT refused damage} line per refusal, unconditionally, as the SIDES line is.
+         */
+        private boolean refusedByMode(UUID sourceId, double amount, String element, boolean voidTick) {
+            io.github.butterflysmp.rpg.core.mob.CreativeExemption.Mode mode = ExemptModes.of(entity);
+            if (!io.github.butterflysmp.rpg.core.mob.CreativeExemption.refusesHit(entity instanceof Player, mode, voidTick)) {
+                return false;
+            }
+            ctx.log().info(io.github.butterflysmp.rpg.core.mob.CreativeExemption.hitLine(
+                    entity.getName(), entity.getUniqueId(), mode, sourceId, amount, element));
+            return true;
+        }
+
+        /**
+         * THE SAME DOOR FOR A STATUS (brief M, M6): a status put on a creative or spectator player by anyone but himself
+         * (another player, a mob, a summon, no source) is refused: no fire ticks, no potion effect, nothing stored. One
+         * {@code EXEMPT refused status=} line per refusal.
+         */
+        private boolean refusedStatusByMode(UUID applierId, String statusId) {
+            io.github.butterflysmp.rpg.core.mob.CreativeExemption.Mode mode = ExemptModes.of(entity);
+            if (!io.github.butterflysmp.rpg.core.mob.CreativeExemption.refusesStatus(entity instanceof Player, mode,
+                    entity.getUniqueId().equals(applierId))) {
+                return false;
+            }
+            ctx.log().info(io.github.butterflysmp.rpg.core.mob.CreativeExemption.statusLine(
+                    entity.getName(), entity.getUniqueId(), mode, applierId, statusId));
+            return true;
+        }
+
         private DamageOutcome applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,
                               CritState crit, DefenseRule defense, String element,
                               HitAccrual accrual, HitOrigin origin, boolean voidTick) {
                 // THE SIDES GUARD (2b), before anything else: a refused summon cell reaches nothing below.
                 if (refusedBySides(sourceId, attackerSide, "damage")) return null;
+                // NOBODY IN CREATIVE TAKES DAMAGE (Ben, 2026-12-17; brief M, M1): a creative or spectator player's hit is
+                // refused HERE, before anything below can act for him: no shot, shield, gate, reduction, Soul Bond redirect,
+                // store, accrual, Ignite, number, flash or aggro. Every attacker and every path; the void tick excepted
+                // (amendment 1). His mode is read now, on his own thread, inside the deferred task. After the sides guard,
+                // CC'S CALL: a summon's hit on him keeps its existing SIDES line, and neither guard acts for him.
+                if (refusedByMode(sourceId, amount, element, voidTick)) return null;
                 // THE PHALANX'S SHOT (dragon-mobs step R7a, the seat's ruling 2): ANY damage that reaches a shot
                 // destroys it, whatever the amount, and nothing below runs for it: no store, no status, no accrual,
                 // no Ignite, no aggro, no flash. FIRST, so no later line can be reached by a shot.
@@ -696,6 +734,7 @@ public final class BukkitCombatant {
                 // it instead. Wither, Ignite's scorch, Freeze, Rooted, Soaked: every status lands here or in
                 // applyDamage's accrual, and both ask first.
                 if (refusedBySides(applierId, null, "status=" + statusId)) return;   // 2b: the same guard, for a status
+                if (refusedStatusByMode(applierId, statusId)) return;   // brief M, M6: not on him in creative, unless his own
                 if (ctx.shots().strike(entity, "ability status=" + statusId)) return;
                 if (ctx.shields().suppressRider(entity, "status=" + statusId)) return;   // step R7b
                 switch (def) {
