@@ -203,6 +203,18 @@ public final class SummonTrace {
     }
 
     /**
+     * L6 (the seat's brief "L", 2026-12-17): THE HEADROOM GUARD STARTED OR STOPPED OVERRIDING a flown ride's velocity
+     * ({@link RideHeadroom#edge}), written only under the trace switch and never once a tick. {@code took=} is the candidate
+     * written on this tick ({@code given} or {@code escape} on a stop); {@code eye=} is his eye BEFORE the move.
+     */
+    public static String rideHeadroom(UUID rider, UUID body, RideHeadroom.Edge edge, RideHeadroom.Pick took, Vec3 eye,
+                                      long tick) {
+        return String.format(Locale.ROOT, "RIDE headroom %s rider=%s body=%s took=%s eye=%.3f,%.3f,%.3f tick=%d",
+                edge == RideHeadroom.Edge.START ? "start" : "stop", rider, body, took.token(), eye.x(), eye.y(), eye.z(),
+                tick);
+    }
+
+    /**
      * S8 (Soul Bond, 2026-12-08): ONE PER HIT ON HIM THAT HIS SUMMON TOOK. {@code in} is the hit as it reached him, priced;
      * {@code took} is what left the summon's health (after the bond and its defence; the rest of its health on the hit that
      * empties it, S6). His own health does not move for it.
