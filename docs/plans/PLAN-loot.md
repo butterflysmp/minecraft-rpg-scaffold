@@ -217,3 +217,11 @@ true odds, **EXECUTED** (`FightRewardContentTest`): legendary 2.000%, epic 12.74
 2.000%, knell_beam 6.370%, whisper_of_the_void 6.370%, voidren_eye 85.260%. The fall-through is still executed, on a
 fixture source (`FightRewardsTest`). `dragons_plume` is now named by two sources on a dev server (this one and
 `dev_example_not_a_drop`) and by one on a live server. The Loaded line does not move.
+
+**2026-12-18, later still (F11 amendment 3): the Voidren Eye is epic.** Ben, word for word: "A quick fix for update 4,
+Voidren Eye should be Epic rarity." The paragraph above is amendment 2's, kept as the record. The Eye moved to the epic
+pool (a pool holds only items of its own rarity), the rare pool went, and with it the rare tier: the source is now
+legendary 0.02, epic **1.0**, the epic the guaranteed last tier (a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN, forced by
+`FightLoader`'s always-gives check, not Ben's number). This is the first shipped source whose guaranteed last tier is not
+rare. What is given, **EXECUTED** (`FightRewardContentTest`): legendary 2.000%, epic 98.000%; per item dragons_plume
+2.000%, knell_beam 32.667%, whisper_of_the_void 32.667%, voidren_eye 32.667%. The Loaded line does not move.

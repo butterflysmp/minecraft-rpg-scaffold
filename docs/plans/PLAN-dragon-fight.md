@@ -486,6 +486,13 @@ The two sentences above that keep the Plume out ("No legendary pool", "the pool 
 build's, kept as the record. The pool is now legendary `dragons_plume`, epic `knell_beam` and `whisper_of_the_void`,
 rare `voidren_eye`; the tiers are unchanged and are still SEAT PLACEHOLDERS. Built as F11 amendment 2 (section 6.15).
 
+**THE EYE'S RARITY, RULED LATER STILL (Ben, 2026-12-18, word for word): "A quick fix for update 4, Voidren Eye should be
+Epic rarity."** The paragraph above and the "rare summoner weapon" of the fifteenth are kept as the record. The Eye is
+now epic, so the pool is legendary `dragons_plume`, epic `knell_beam`, `whisper_of_the_void` and `voidren_eye`, and no
+rare pool. With no rare item left, the rare tier went and the epic tier became the guaranteed last tier: legendary 0.02,
+epic 1.0 (the 1.0 is a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: a consequence of his ruling, not his number). Built as
+F11 amendment 3 (section 6.15).
+
 ---
 
 ## 2. SEAT READINGS
@@ -1020,7 +1027,8 @@ has no loot table and no drop system" stopped being true when the cascading loot
 `content/loot/cascade.yml`, `LootLoader`) and the world drops were wired (`content/loot/world/drops.yml`,
 `WorldDropService`, 2026-12-15). Since F11 the dragon fight's win rolls the cascade's source `dragon_fight` (section
 6.15), and the two 2026-12-18 notes above ("in no loot pool yet") are stale too: `WHISPER_OF_THE_VOID` and `KNELL_BEAM`
-are in its epic pool and the Voidren Eye in its rare pool.*
+are in its epic pool and the Voidren Eye in its rare pool.* *(2026-12-18, F11 amendment 3: the Voidren Eye is epic on
+Ben's ruling and is in that epic pool too; the source has no rare pool.)*
 
 ---
 
@@ -2005,6 +2013,19 @@ per item **dragons_plume 2.000%, knell_beam 6.370%, whisper_of_the_void 6.370%, 
 mechanism stays executed on a fixture source with no legendary pool (`FightRewardsTest`). On a live server the Plume is in
 one pool, the dragon's; on a dev server also in `dev_example_not_a_drop`'s. The Loaded lines do not move (they print the
 source count and ids only). Still SEAT PLACEHOLDERS: the odds 2 / 13 / 100, and the other four items above.
+
+**AMENDMENT 3, 2026-12-18: THE EYE IS EPIC. Ben, word for word: "A quick fix for update 4, Voidren Eye should be Epic
+rarity."** Amendment 2's paragraph above is kept as the record. `voidren_eye.yml` is `rarity: epic` (its header note no
+longer a placeholder), and `dragon_fight` is now tiers legendary 0.02, epic **1.0**, pools legendary `[dragons_plume]`,
+epic `[knell_beam, whisper_of_the_void, voidren_eye]`, no rare pool and no rare tier. READ: `FightLoader` refuses a reward
+source whose last tier is not guaranteed or whose guaranteed tier has no pool (`FightRewards.alwaysGives`), and
+`LootLoader` refuses a pool item of another rarity, so the Eye could not stay in a rare pool and a guaranteed rare tier
+with no pool would be refused: epic had to become the guaranteed last tier. That 1.0 is a SEAT PLACEHOLDER 2026-12-18,
+OPEN FOR BEN, a consequence of his ruling and not his number. What is GIVEN, **EXECUTED** (`FightRewardContentTest`,
+printed): **legendary 2.000%, epic 98.000%**; per item **dragons_plume 2.000%, knell_beam 32.667%, whisper_of_the_void
+32.667%, voidren_eye 32.667%**. For a player: the Eye's name, reward chat line and footer are purple ("Epic Summoner
+Weapon"), it shows "???" in the Catalogue until held and announces "Added to your Catalogue" the first time, and an
+anvil transfer into it costs epic's XP. No number of the item or its summon moves. The Loaded lines do not move.
 
 **Its gate owes (FULL; no rows written here):** a win with two entrants, one downed, each paid one item and the summary
 line; an onlooker not paid; a full inventory held and handed over at the return, never on the arena floor; `fight leave`

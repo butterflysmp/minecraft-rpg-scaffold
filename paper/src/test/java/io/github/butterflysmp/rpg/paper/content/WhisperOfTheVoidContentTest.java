@@ -226,7 +226,9 @@ class WhisperOfTheVoidContentTest {
             }
         }
         assertTrue(read > 0, "CONTROL: the walk read some recipe file");
-        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void]"),
+        // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): the Eye joined this epic pool; was
+        // "epic: [knell_beam, whisper_of_the_void]".
+        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, voidren_eye]"),
                 ShippedLootPools.nonCommentLinesNaming("loot", WHISPER), "one loot line names it: the dragon's epic pool");
         assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming(WHISPER),
                 "it joins exactly the dragon's source and no other, dev sources counted");

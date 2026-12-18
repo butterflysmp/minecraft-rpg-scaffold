@@ -7,7 +7,9 @@
 # date this said "NOTHING IN THE GAME ROLLS THIS YET".) The Loaded line prints each DEFAULT tier's written chance and its
 # TRUE odds (its chance times every miss above it), so the written 3% and the real 2.97% are both visible, then the
 # number of sources and their ids; it does not print a source's own tiers. Its pools (2026-12-18): legendary
-# dragons_plume (Ben's ruling), epic knell_beam and whisper_of_the_void, rare voidren_eye.
+# dragons_plume (Ben's ruling), epic knell_beam, whisper_of_the_void and voidren_eye (Ben ruled the Eye epic, F11
+# amendment 3), and no rare pool. (Until amendment 3 this said "epic knell_beam and whisper_of_the_void, rare
+# voidren_eye".)
 #
 # Layout (CC's proposal, flagged):
 #   default:  the one cascade, rarest to commonest, each a rarity and a chance in [0, 1]. Only the last tier may be
@@ -45,12 +47,13 @@ sources:
       # SEAT PLACEHOLDER 2026-12-18: the old game's odds. OPEN FOR BEN. (cfde822's 2% legendary, the first draw.)
       - rarity: legendary
         chance: 0.02
-      # SEAT PLACEHOLDER 2026-12-18: the old game's odds. OPEN FOR BEN. (cfde822's 13% epic, of what the legendary missed.)
+      # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN. GUARANTEED (1.0), now the last tier: a CONSEQUENCE of Ben's ruling that
+      # the Voidren Eye is epic (no rare item is left in the dragon's pool), not his own number. "One guaranteed item per
+      # player" needs a roll that always gives, and FightLoader refuses a reward source whose last tier may miss or has no
+      # pool. (F11 amendment 3, 2026-12-18. Until then this tier was "SEAT PLACEHOLDER 2026-12-18: the old game's odds.
+      # OPEN FOR BEN. (cfde822's 13% epic, of what the legendary missed.)" at chance 0.13, and a third tier followed:
+      # rare at 1.0, "SEAT PLACEHOLDER 2026-12-18: the old game's odds. OPEN FOR BEN. GUARANTEED (1.0), the last tier".)
       - rarity: epic
-        chance: 0.13
-      # SEAT PLACEHOLDER 2026-12-18: the old game's odds. OPEN FOR BEN. GUARANTEED (1.0), the last tier: "one guaranteed
-      # item per player" needs a roll that always gives, and FightLoader refuses a reward source that might not.
-      - rarity: rare
         chance: 1.0
     # NO LEGENDARY POOL: Dragon's Plume is not added, because Ben has not said it is the dragon's. A legendary that lands
     # (2%) FALLS THROUGH and the epic tier is rolled as usual (Ben, 2026-11-19: "general skip that rarity"), so what is
@@ -59,13 +62,18 @@ sources:
     # Ben ruled the Plume in ("The Dragons Plume will join the reward pool"), so there IS a legendary pool now, nothing
     # falls through, and what is given is the tiers' own odds: legendary 2%, epic 12.74%, rare 85.26%
     # (FightRewardContentTest executes them).
+    # 2026-12-18, LATER STILL (F11 amendment 3): THE SENTENCE ABOVE IS AMENDMENT 2'S, KEPT AS THE RECORD. Ben: "A quick fix
+    # for update 4, Voidren Eye should be Epic rarity." The Eye moved to the epic pool, the rare pool and the rare tier
+    # went, and epic became the guaranteed last tier, so what is given is legendary 2%, epic 98%: per item, as
+    # FightRewardContentTest executes them, dragons_plume 2.000%, and knell_beam, whisper_of_the_void and voidren_eye
+    # 32.667% each.
     pools:
       # Ben, 2026-12-18: "The Dragons Plume will join the reward pool". HIS ruling, not a placeholder.
       legendary: [dragons_plume]
       # Ben, of knell_beam (PLAN-weapon-tiers.md): "Nothing right now, It will be a dragon drop later". Ben, 2026-12-18,
-      # gave the Whisper of the Void and the Voidren Eye as reward items in his own words.
-      epic: [knell_beam, whisper_of_the_void]
-      rare: [voidren_eye]
+      # gave the Whisper of the Void and the Voidren Eye as reward items in his own words. Ben, 2026-12-18: "A quick fix
+      # for update 4, Voidren Eye should be Epic rarity." (Until then the Eye was the rare pool, rare: [voidren_eye].)
+      epic: [knell_beam, whisper_of_the_void, voidren_eye]
 
 # DEV ONLY (the seat's queue, item 6): an EXAMPLE source for `/rpg loot roll`, loaded ONLY on a dev server and used by
 # nothing in the game. It is named so it cannot be mistaken for a drop source: every dev source starts dev_, and no real
