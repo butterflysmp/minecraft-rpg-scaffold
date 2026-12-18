@@ -80,11 +80,16 @@ class PylonsGateArithmeticTest {
      */
     @Test
     void rf1_noStrikeFallsWhileHeIsInside() throws IOException {
-        // RESTATED 2026-12-18 (F10 part 3, part C): the mob predicate was "id -> true", which now also says the fodder
-        // mob 'enderman' is a loaded mob file, and the loader refuses that by name. It names the shipped mob files.
-        Map<String, FightContent> fights = new FightLoader(Logger.getAnonymousLogger(),
-                java.util.Set.of("dark_mage", "ender_dragon", "knell", "phage", "phalanx", "skreel", "withered_mount")::contains,
-                s -> true)
+        // RESTATED 2026-12-18 (F10 part 3, part C, and amendment A6): the mob predicate was "id -> true", which now also
+        // says the fodder mob 'enderman' is a loaded mob file, and the loader refuses that by name. It is now the shipped
+        // mob files themselves, read from content/mobs (so it cannot drift from them).
+        java.util.Set<String> shippedMobs = new java.util.HashSet<>();
+        for (File m : java.util.Objects.requireNonNull(new File("src/main/resources/content/mobs")
+                .listFiles((d, n) -> n.endsWith(".yml")))) {
+            shippedMobs.add(m.getName().substring(0, m.getName().length() - ".yml".length()));
+        }
+        assertTrue(shippedMobs.contains("dark_mage") && !shippedMobs.contains("enderman"), "the mob files: " + shippedMobs);
+        Map<String, FightContent> fights = new FightLoader(Logger.getAnonymousLogger(), shippedMobs::contains, s -> true)
                 .loadAll(new File("src/main/resources/content/fights"));
         FightContent dragon = fights.get(FightFixtures.FIGHT_ID);
         long interval = dragon.settings().strikeIntervalTicks();

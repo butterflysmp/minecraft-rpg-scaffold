@@ -1410,11 +1410,16 @@ public final class RpgListeners implements Listener {
         // THE DEV FIGHT FIXTURE (GATE-fight-ring.md): a kill by a player, any mob (the seat's placeholder), reaches its
         // ring at the killer's feet. It does nothing while no fixture runs.
         fights.onDeath(event);
-        MobGrower.onDeath(event.getEntity(), nameplates.mobs(), mobElements, adapters.keys(), adapters.stats(),
+        // F10 part 3 (amendment A3): a fight's split child that no fight adopted is removed even if the growth or the
+        // split throws (the finally; the throw still propagates). `try {` shares the growth's line so the split stays
+        // within six code lines of the handler (DragonSplitWiringTest).
+        try { MobGrower.onDeath(event.getEntity(), nameplates.mobs(), mobElements, adapters.keys(), adapters.stats(),
                 adapters.scheduler(), adapters.log());
-        MobSplitter.onDeath(event.getEntity(), nameplates.mobs(), adapters.keys(), nameplates, adapters.log(),
-                this::adoptSplitChild);
-        fights.afterSplit(); // F10 part 3: a fight's child that no fight adopted is removed, now it is in the world
+            MobSplitter.onDeath(event.getEntity(), nameplates.mobs(), adapters.keys(), nameplates, adapters.log(),
+                    this::adoptSplitChild);
+        } finally {
+            fights.afterSplit();
+        }
     }
 
     /**

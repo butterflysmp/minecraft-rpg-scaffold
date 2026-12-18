@@ -8,6 +8,7 @@ import io.github.butterflysmp.rpg.core.fight.DragonParts;
 import io.github.butterflysmp.rpg.core.fight.MageCycle;
 import io.github.butterflysmp.rpg.core.fight.RandomLanding;
 import io.github.butterflysmp.rpg.core.fight.RingFixture;
+import io.github.butterflysmp.rpg.core.fight.WaveLines;
 import io.github.butterflysmp.rpg.core.mob.MobDefinition;
 import io.github.butterflysmp.rpg.core.mob.MobRegistry;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -83,8 +84,11 @@ public final class FightInstance {
     private final Consumer<FightInstance> onFinished;
     private final Random random = new Random();
 
-    /** F10 part 3: this fight's waves, or null when it runs without them (then no director call is reachable). */
-    private final FightWaves waves;
+    /**
+     * F10 part 3: this fight's waves, or null when it runs without them (then no director call is reachable). Not final:
+     * a contained throw turns them off for the rest of the fight ({@link #wavesFailed}, amendment A2).
+     */
+    private FightWaves waves;
 
     /** The dragon is spawned this far above the arena's floor at its centre, blocks (CC's choice; recorded in the gate). */
     static final double DRAGON_SPAWN_HEIGHT_BLOCKS = 20.0;
@@ -129,8 +133,9 @@ public final class FightInstance {
 
     /**
      * As above; {@code withWaves} runs the fight's waves (F10 part 3, the seat's brief W3, 2026-12-18, part A, RULED):
-     * on for the fight entered the real way, with the dragon ({@code /rpg fight enter}, and a Rift with the dragon);
-     * off for every other dev fixture unless its command asks ({@code start waves}, {@code enter nodragon waves}).
+     * on by default only for the fight entered the real way, through a Rift with the dragon; off for every dev command,
+     * plain {@code /rpg fight enter} included, unless it asks ({@code start waves}, {@code enter waves},
+     * {@code enter nodragon waves}) (the seat's amendment A1, 2026-12-18).
      * WHY: the frozen fight scenarios ({@code selftest/GATE-fight-*.yml}) were approved with no hostile mob in them and
      * plan little or no damage to the owner; a fixture that now spawned Knells into them would endanger him on a
      * re-run. Off, {@link #waves} is null and no director call is reachable.
@@ -155,16 +160,18 @@ public final class FightInstance {
         // F10 part 3: the waves, only when asked for. The fight's own tick is their one clock (READ, RingFixture: its only
         // write is fightTick++ in tick(), so it never repeats or runs backwards while the loop runs).
         this.waves = withWaves ? new FightWaves(adapters, fight.waves(), mobs, site, id, random) : null;
-        adapters.log().info("FIGHT waves " + (waves == null ? "off" : "on start=" + fight.waves().start().fileName()
-                + " gs=" + fight.waves().gearScore()) + " t=" + fixture.fightTick());
-        if (waves != null) waves.fightStarted(fixture.fightTick());
+        adapters.log().info(WaveLines.armed(fixture.fightTick(), withWaves,
+                withWaves ? fight.waves().start().fileName() : "-", withWaves ? fight.waves().gearScore() : 0));
+        // Amendment A2: each call into the waves is contained; a throw ends the waves, never the fight (wavesFailed).
+        if (waves != null) try { waves.fightStarted(fixture.fightTick()); } catch (RuntimeException e) { wavesFailed("start", e); }
         loop = RepeatingTask.start(new RegionTarget(centre, ring), 1, "fight-fixture", () -> {
             if (won) return true; // the win's wait: the ring is stopped, the return is scheduled (onDragonDeath)
             ring.tick();
             tickCopies(); // F9e: each copy against this tick's ring, and the revive
             notePhaseForMage(ring);
             pinMage();
-            if (waves != null) waves.tick(ring.fightTick(), participantOffsets()); // F10 part 3: after the ring, before the ends
+            // F10 part 3: after the ring, before the ends. Contained (A2): only this call is wrapped, nothing else here.
+            if (waves != null) try { waves.tick(ring.fightTick(), participantOffsets()); } catch (RuntimeException e) { wavesFailed("tick", e); }
             if (dragon != null) {
                 trackBossBar();
                 releaseQueuedMage(ring);
@@ -591,7 +598,7 @@ public final class FightInstance {
         line.append(" crystals=").append(live.size()).append(" beamsOnMage=").append(onMage);
         line.append(" wall=").append(fixture.wallStartArcs().stream()
                 .map(a -> String.format(Locale.ROOT, "%.3f", a)).collect(Collectors.joining(",")));
-        line.append(waves == null ? io.github.butterflysmp.rpg.core.fight.WaveLines.probeOff() : waves.probeClause());
+        line.append(waves == null ? WaveLines.probeOff() : waves.probeClause());
         adapters.log().info(line.toString());
         return line.toString();
     }
@@ -670,7 +677,7 @@ public final class FightInstance {
         }
         // F10 part 3: a body of this fight's waves: told to the director and forgotten (its drops cleared), THEN the
         // ring's kill rule below, unchanged: its death expands the ring as any kill does.
-        if (waves != null) waves.onDeath(event, fixture.fightTick());
+        if (waves != null) try { waves.onDeath(event, fixture.fightTick()); } catch (RuntimeException e) { wavesFailed("death", e); }
         Player killer = dead.getKiller();
         // F9d b: a kill counts only for a participant (a down player's kills are impossible).
         if (killer == null || killer.getWorld() != world || !site.takesPart(killer)) return;
@@ -714,7 +721,27 @@ public final class FightInstance {
         if (now == lastPhase) return;
         logMageHealth(lastPhase + "->" + now);
         lastPhase = now;
-        if (waves != null) waves.phaseChanged(now, ring.fightTick()); // F10 part 3: first_slow_close, once
+        // F10 part 3: first_slow_close, once. Contained (A2).
+        if (waves != null) try { waves.phaseChanged(now, ring.fightTick()); } catch (RuntimeException e) { wavesFailed("phase", e); }
+    }
+
+    /**
+     * THE SEAT'S AMENDMENT A2, 2026-12-18: A THROW FROM THE WAVES ENDS THE WAVES, NEVER THE FIGHT. Without this a throw in
+     * the loop reaches {@code RepeatingTask}, which stops the loop ({@code loopFailed}) and nothing else, so every wave
+     * body would outlive its owner. Here: ONE WARNING line, the waves turned off for the rest of this fight (so no
+     * director call is reachable again), and every owned body removed ({@code end("error")}). The fight goes on.
+     * Only a {@link RuntimeException} is caught: an {@link Error} still reaches the loop as before.
+     */
+    private void wavesFailed(String where, RuntimeException e) {
+        long t = fixture.fightTick();
+        adapters.log().warning(WaveLines.failed(t, where, String.valueOf(e)));
+        FightWaves gone = waves;
+        waves = null;
+        try {
+            gone.end("error", t);
+        } catch (RuntimeException again) {
+            adapters.log().warning(WaveLines.failed(t, "end", String.valueOf(again)));
+        }
     }
 
     /** Each participant's feet as {dx, dz} from C: nothing of the waves spawns near one (F10 part 3). */

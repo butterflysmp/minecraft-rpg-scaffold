@@ -149,9 +149,10 @@ public final class FightFixtures {
     }
 
     /**
-     * {@code enter nowaves} and {@code enter nodragon waves} (F10 part 3, part A, RULED): a NEW arena fight runs its
-     * waves when {@code withWaves}. Plain {@code enter} (with the dragon) runs them and {@code enter nodragon} does
-     * not ({@link #enter(Player, boolean)}: the waves follow the dragon). Joining a fight that already runs ignores it.
+     * {@code enter waves} and {@code enter nodragon waves} (F10 part 3, part A, the seat's amendment A1, 2026-12-18): a
+     * NEW arena fight runs its waves when {@code withWaves}. Plain {@code enter} and {@code enter nodragon} do NOT
+     * ({@link #enter(Player, boolean)}): they are dev commands, and three frozen scenarios use plain {@code enter}.
+     * Joining a fight that already runs ignores it.
      */
     public String enter(Player p, boolean withDragon, boolean withWaves) {
         if (riftOpen.getAsBoolean()) return RIFT_OPEN;
@@ -204,7 +205,7 @@ public final class FightFixtures {
      */
     public void enterByRift(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
         boolean[] pending = {true};
-        // F10 part 3: through a Rift the waves follow the dragon, as plain enter's do (CC's call, OPEN FOR THE SEAT).
+        // F10 part 3 (amendment A1, RULED): through a Rift with the dragon, the real way in, the waves run by default.
         String line = enterPath(p, withDragon, withDragon, e -> {
             // A refusal AFTER this call returned (the END world's check) has nobody else to tell him; an arrival then
             // is told by finishEndStart, as the command's is.
@@ -251,9 +252,14 @@ public final class FightFixtures {
         return join(p, a, f, done);
     }
 
-    /** Plain {@code enter}'s and {@code enter nodragon}'s path: the waves follow the dragon (F10 part 3, part A). */
+    /**
+     * Plain {@code enter}'s and {@code enter nodragon}'s path: NO waves (F10 part 3, the seat's amendment A1,
+     * 2026-12-18). A dev command runs them only with the {@code waves} literal; the frozen scenarios
+     * {@code GATE-fight-dragon}, {@code -end} and {@code -rules} use plain {@code enter} and were approved with no
+     * hostile mob in them.
+     */
     private String enterPath(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
-        return enterPath(p, withDragon, withDragon, done);
+        return enterPath(p, withDragon, false, done);
     }
 
     private static String refused(java.util.function.Consumer<Entry> done, String line) {

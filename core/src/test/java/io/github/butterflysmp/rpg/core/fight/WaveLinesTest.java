@@ -20,6 +20,11 @@ class WaveLinesTest {
         Locale before = Locale.getDefault();
         Locale.setDefault(Locale.GERMANY);
         try {
+            assertEquals("FIGHT waves on start=first_slow_close gs=100 t=0",
+                    WaveLines.armed(0, true, "first_slow_close", 100));
+            assertEquals("FIGHT waves off t=0", WaveLines.armed(0, false, "first_slow_close", 100));
+            assertEquals("FIGHT waves-failed t=77 where=tick error=java.lang.IllegalStateException: no wave group 'x' a b",
+                    WaveLines.failed(77, "tick", "java.lang.IllegalStateException: no wave group 'x'\na b"));
             assertEquals("FIGHT waves-start t=12 rule=first_slow_close", WaveLines.start(12, "first_slow_close"));
             assertEquals("FIGHT wave-roll t=12 group=bells counting_size=2", WaveLines.roll(12, "bells", 2));
             assertEquals("FIGHT wave-release t=13 group=host counting_size=5 orders=6 fodder_skipped=1",

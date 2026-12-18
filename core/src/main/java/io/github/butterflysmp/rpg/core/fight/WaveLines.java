@@ -91,6 +91,21 @@ public final class WaveLines {
                 + " counting_size=%d max_alive=%d", t, group, capSince, t - capSince, waveAlive, countingSize, maxAlive);
     }
 
+    /** The fight's start: whether it runs waves, and if so by which start rule and at which gear score (amendment A4). */
+    public static String armed(long t, boolean on, String rule, int gearScore) {
+        return on ? String.format(Locale.ROOT, "FIGHT waves on start=%s gs=%d t=%d", rule, gearScore, t)
+                : String.format(Locale.ROOT, "FIGHT waves off t=%d", t);
+    }
+
+    /**
+     * A throw from the waves, contained by the fight (amendment A2): where it came from and what it was. The fight goes
+     * on without waves after it. {@code error} is the throwable's {@code toString()}, newlines folded to spaces.
+     */
+    public static String failed(long t, String where, String error) {
+        return String.format(Locale.ROOT, "FIGHT waves-failed t=%d where=%s error=%s", t, where,
+                error.replace('\n', ' ').replace('\r', ' '));
+    }
+
     /** The waves ended: why, and how many owned bodies were removed (tokened and mounts). */
     public static String end(long t, String why, int removed, int tokened, int mounts) {
         return String.format(Locale.ROOT, "FIGHT waves-end t=%d why=%s removed=%d tokened=%d mounts=%d", t, why, removed,
