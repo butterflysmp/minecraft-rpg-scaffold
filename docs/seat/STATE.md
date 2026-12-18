@@ -1681,3 +1681,76 @@ for one straight onto `master`.
   `Block.getCollisionShape()`, `VoxelShape.overlaps(BoundingBox)`, `RegionAccessor.hasCollisionsIn(BoundingBox)`.
 
 **THE STACK NOW:** ... #577 -> #579 -> #581 -> #578 -> #580 -> #582 -> "L" (building).
+
+### 2026-12-18, early. #582 IS REVIEWED; #583 (THE RIDE'S HEADROOM) IS BUILT, REVIEWED AND AMENDED. THE STACK IS 16 PRS
+
+**Read from `git ls-remote`; origin has 26 heads; `master` `17153337` and `gate/solar-divergence` `e997623c` unmoved:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #583 | `u3/l-ride-headroom` | `eab97fab` (two commits) | `b68016e8` | FULL | `u3/m-creative-takes-no-damage` `6b9cf136` |
+
+**CI, read by the seat: green, both runs, on #582 `6b9cf136`. #583's runs on `eab97fab` are IN_PROGRESS.**
+
+**UPDATE 3'S STACK, bottom to top (every head as read from the wire in this entry's fetch):**
+`gate/solar-divergence` `e997623c` (#568) -> `u3/a` `ef3e604c` (#569) -> `u3/b` `a71bdfba` (#570) -> `u3/c`
+`820c1eb1` (#571) -> `u3/d` `80b44913` (#572) -> `u3/e` `33f9bd58` (#573) -> `u3/f` `95877d7e` (#574) -> `u3/g`
+`8f391dab` (#575) -> `u3/h` `c39617ca` (#576) -> `u3/i` `b8dcfd54` (#577) -> `u3/j` `9abb9a57` (#579) -> `u3/k`
+`438c5fb8` (#581) -> `u3/settings-menu-rework` `8e577015` (#578) -> `u3/hide-attribute-lines` `d5f48f3c` (#580) ->
+`u3/m` `6b9cf136` (#582) -> `u3/l` `eab97fab` (#583). None is booted. None is merged.
+
+**#582'S FIRST-PASS REVIEW (Sonnet, from origin, no Maven): it found no way left to damage, burn, poison or shove a
+creative player through our code**, other than the three exceptions already ruled (a void tick; a status he puts on
+himself; `/rpg damage` on himself, `RpgCommand`'s direct `stats.damage`). It read `BukkitCombatant` whole: the only
+`stats().damage` is in `applyNow`; no status arm runs before the status door; `voidTick == true` appears only in
+`applyVoidTick`, whose one caller is the void listener. Its notes, none ruled a defect by the seat:
+- MEDIUM as it judged: `EffectApplier`'s Damage arms still run `onDirectDamage`, `primaryHit` and `hitChainFactor`
+  for a refused hit (`applyDamage` is a void port; "inside the gate" means alive and amount > 0). The builder had
+  READ that behaviour enchants and the chain factor are limited to mob victims (`countsAsAMobHit`), which leaves the
+  Drumming Beat streak advancing on a melee hit. **The seat's ruling: left as it is; it is what a hit on any player
+  does today and does nothing to the creative player. OPEN FOR BEN.** The comment "a refused hit reports nothing" at
+  those lines is now loose; listed with the stale comments.
+- a burn already on a player who switches to creative stays visible and logs one EXEMPT line a second until it ends.
+- the paper tests are source-text pins; nothing pins that no non-void caller passes the void flag (it read: none does).
+
+**#583. READ by the seat from origin: `RideHeadroom` whole (both commits) and every changed code line of
+`SummonRides`.** Built to L1 to L7, then amended.
+- `RideHeadroom.applies(ride)` is `ride.fly().isPresent()`; the loop gains one line,
+  `.map(v -> RideHeadroom.applies(ride) ? headroom(him, id, v, guard) : v)`, between `rideVelocity` and the write.
+- the box: his eye plus the candidate, `(float) width * 0.8f` wide, from vanilla's floor (0.5e-6 below the eye, the
+  builder's call) to the eye plus `MARGIN` 0.1. `SummonRides.blocked(world, box)` walks the cells, skips an unloaded
+  chunk, clamps to the world's height, asks `isSuffocating()` then `getCollisionShape().overlaps(...)` in the
+  block's own frame.
+- the builder's javap of 26.3 (its word): `Entity.isInWall` is a slab 1e-6 thin CENTRED on the eye, 0.8 of the width,
+  against `isSuffocating` blocks whose collision shape intersects by more than 1e-7; `LivingEntity` hurts 1.0 every
+  tick in a wall; our `DamageWindow` lets one land per 10 ticks at 17.5 (EXECUTED in jshell). Suffocating = in
+  `#blocks_motion` AND a full cube; glass, leaves and a moving piston never; stairs, doors, one slab no.
+- the dismount (READ): his feet go to the top of the blaze's box with no search. INFERRED by the builder: getting off
+  under a ceiling the guard stopped at can put his head into it (one hurt, then he falls clear). **Not changed;
+  a follow-up if Ben wants it. He has been told.**
+- **THE FIRST-PASS REVIEW FOUND A GAP IN THE SEAT'S OWN LIST (the seat's error):** L2 had no LEVEL candidate, so a
+  SINKING ride whose box would clip a block's top was held still although flying level was free (worked: sink 0.19,
+  `v = (0.2, -0.19, 0)`). A stall, not a trap: Space or steering away freed him. It also READ that a non-finite `v`
+  would make `blocked`'s cell loop run from `Integer.MIN_VALUE` and never end.
+- AMENDMENT 1, the second commit: the list is now `v`; no rise; LEVEL `(v.x, 0, v.z)`; no steering; neither; hold.
+  A non-finite `v` returns GIVEN and asks nothing; a null world or non-finite eye skips the guard for the tick. The
+  loop's javadoc is made true. Worst case 4 asks for a rising or a sinking `v` (EXECUTED and asserted). The builder
+  READ that shipped surface cannot produce a non-finite `v` (the records and the move-packet check refuse one).
+- the builder's word at `eab97fab`: core 3625, storage 138, paper 3941; mutations red and restored (the guard skipped,
+  the escape removed, the guard on a ride without `fly`, the level candidate removed); `check-crlf.sh` control PASS,
+  2770 files, 0 MIXED, CLEAN. Restated, none deleted: `SummonRideWiringTest` (the write one line lower), the two
+  walked-file counts 34 -> 35, and three `RideHeadroomTest` cases the level candidate changed (two renamed).
+- OPEN FOR BEN: no wall-slide (a diagonal flight into a wall at head height stops); the 0.1 margin; the dismount.
+- **UNREAD UNTIL A BOOT, and it matters: that `CraftVoxelShape.overlaps` takes the block's own frame** (the builder's
+  javap READ; the tests' fake assumes it). If it were the world's frame the guard would never fire. The gate row
+  "rise under a stone ceiling, no SUFFOCATION hurt" settles it; a failed guard costs Ben 17.5 a hurt, 52.5 in 30
+  ticks, which the row's SAFETY sum must price.
+- GATE ROWS OWED (in the PR body): the ceiling (`took=no-rise`), a head-height block (`took=no-steer`), sinking past
+  a ledge (`took=level`), already inside a block (no start line, flies out), the wolf (no `RIDE headroom` line).
+
+**THE SEAT'S ERRORS SINCE THE LAST COUNT, in one place:** the `RpgListeners` citation in brief "M" (a grep hit, not
+read); "knockback is already exempt" in brief "M" (a javadoc about pulls); "the sweep if it is a small change" in
+brief "K" (the mint's stamp not read); the candidate list in brief "L" (no level candidate; never worked through
+for a sinking `v`). Each was caught by a builder's STOP or a first-pass review before anything shipped.
+
+**STOP 4 IS OPEN: the seat asks Ben again whether update 3 is complete, so that its ONE gate can be written.**
