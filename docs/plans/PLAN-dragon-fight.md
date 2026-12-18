@@ -370,7 +370,7 @@ The game-wide account is `PLAN-world-damage.md`.
 
 ### Thirteenth: update 4, waves and Endermen, 2026-12-18
 
-*Ben's three answers to the seat on 2026-12-18, verbatim. Where the seat asked a question, the question comes first, in
+*Ben's four answers to the seat on 2026-12-18, verbatim. Where the seat asked a question, the question comes first, in
 the seat's words.*
 
 > "With Update 4 I want to finish the dragon fight."
@@ -385,6 +385,12 @@ groups (Recommended)", which the seat had described to him as: "I build the wave
 placeholder groups mixing the five mobs, small to large, all in one content file. You fight them, then tell me what to
 change. Nothing is tuned until you have seen it."*
 
+*The seat asked which reward items update 4 makes. Its dialog listed the old game's 23 missing items and offered three
+options: all 23 from the old game; weapons and accessories first; a list of my own. Ben chose the option labelled "A
+list of my own".*
+
+**The reward list is owed by Ben.** No reward work is briefed until he gives it.
+
 **So waves are now wanted.** The 2026-11-19 shape stands (h, answer 1): a random roll among groups, the next group
 when the previous is down to "say 25% of them left", spread out over the arena, and Endermen "frequently throughout
 the fight".
@@ -393,16 +399,27 @@ the fight".
 - **the groups themselves:** about five, mixing the five mobs, small to large, in one content file (part 2). SEAT
   PLACEHOLDER 2026-12-18.
 - **`nextGroupAtFractionLeft` 0.25:** Ben's own "say 25% of them left", compared exactly.
-- **`maxAlive` 24:** the most fight-owned wave bodies alive at once. SEAT PLACEHOLDER 2026-12-18.
+- **`maxAlive` 24 (the WAVE cap):** the most wave bodies alive at once. A wave body is a group's counting member or an
+  adopted child, never fodder. SEAT PLACEHOLDER 2026-12-18.
+- **`minTicksBetweenGroups` 40:** a group is not released sooner than 40 ticks after the previous release. Without the
+  gap, a group passed because none of its counting members found ground would be replaced every tick. The gap delays a
+  release; it never changes which group was rolled. SEAT PLACEHOLDER 2026-12-18 (the brief's amendment, A2).
 - **`spawnRadiusBlocks` 40.0:** "spread out throughout the arena", uniform over the disc about the centre. SEAT
   PLACEHOLDER 2026-12-18.
-- **the trickle:** `intervalTicks` 100, `perSpawn` 1, `maxAlive` 8, from the fight's start. SEAT PLACEHOLDER 2026-12-18.
+- **the trickle:** `trickleIntervalTicks` 100 and `tricklePerSpawn` 1, from the fight's start. SEAT PLACEHOLDER
+  2026-12-18.
+- **ONE FODDER CAP, `maxAliveAllFodder` 12:** shared by every fodder body, the trickle's and the groups'. A group's
+  fodder past it is skipped, and the group is released anyway. SEAT PLACEHOLDER 2026-12-18 (the brief's amendment, A1).
+  - **WITHDRAWN, the same day:** the first form gave the trickle a cap of its own (`maxAlive` 8) and counted a group's
+    Endermen toward the wave cap. Endermen are neutral and never have to die. A few groups later, the wave cap would
+    have been full of idle Endermen, and no group would ever have been released again, with no error. The seat's own
+    error, caught in review before any build used it.
 - **the fodder does not count toward a group's 25%:** an Enderman is neutral until looked at or until a Mage channels,
-  so a group that waited on its Endermen could never be "basically defeated". It still counts toward `maxAlive`. SEAT
-  RULING AND PLACEHOLDER 2026-12-18.
+  so a group that waited on its Endermen could never be "basically defeated". Since amendment A1 it does not count
+  toward the wave cap either. SEAT RULING AND PLACEHOLDER 2026-12-18.
 - **never the same group twice running** when the table holds more than one. SEAT PLACEHOLDER 2026-12-18.
-- **a split child is adopted:** fight-owned, counts toward `maxAlive`, not toward any group's size or its 25% (Q27 in
-  `PLAN-dragon-mobs.md`). SEAT PLACEHOLDER 2026-12-18.
+- **a split child is adopted:** fight-owned, counts toward the wave cap, and not toward any group's size or its 25%
+  (Q27 in `PLAN-dragon-mobs.md`). A child of a trickle Enderman is a wave body too. SEAT PLACEHOLDER 2026-12-18.
 
 ---
 
@@ -1486,26 +1503,49 @@ pointer). `FightEndSourceTest` asserts one call in all of `paper`'s main code, t
 
 ### 6.11 F10 PART 1 AS BUILT (`u4/a-fight-waves-core`, 2026-12-18): THE WAVE MODEL IN `core/`
 
-*The seat's brief W1. Pure Java in `core/.../core/fight/`, no `paper/` code, no content file. Part 2 (the loader, the
-content, the spawning) is a later brief.*
+*The seat's brief W1 and its amendment 1, both 2026-12-18. Pure Java in `core/.../core/fight/`, no `paper/` code, no
+content file. Part 2 (the loader, the content, the spawning) is a later brief.*
 
 **What the model does.**
-- **The table** (`WaveGroup`, `WaveSettings`, `TrickleSettings`): immutable records, each refusal naming its field.
-  A group with no member but the fodder mob is refused, and so is a group larger than `maxAlive` (it could never fit).
+- **The table** (`WaveGroup`, `WaveSettings`, `FodderSettings`): immutable records, each refusal naming its field.
+  - A group with no member but the fodder mob is refused.
+  - So is a group whose COUNTING members exceed `maxAlive`, since it could never fit.
+  - *Withdrawn by amendment A1:* "a group larger than `maxAlive` is refused", which counted the group's fodder.
+  - `TrickleSettings` is renamed `FodderSettings`, because its cap is now every fodder body's.
 - **The exact 25%** (`DecimalFraction`): the fraction is held as the rational of its decimal (0.25 is 1/4), and a
-  group releases the next when `alive x 4 <= 1 x size`. `WaveSettingsTest` executes the grid for sizes 1 to 16.
+  group releases the next when `alive x 4 <= 1 x size`. `WaveSettingsTest` executes the grid for sizes 1 to 16. The
+  director asks `WaveSettings.releasesNext`, the method the grid pins, so the comparison has one code path
+  (amendment A4).
 - **The director** (`WaveDirector`, one per fight, the tick and the `Random` passed in, no static state). It hands
   out spawn orders (GROUP or TRICKLE, the group id, the mob id, an offset from the centre, a token of its own) and is
   told per token: spawned, failed (no ground: the member never existed and its group shrinks), died or removed.
   - **The next group** is rolled once the current group's counting members alive are at or below 25% of its counting
-    size. The roll is uniform, never the last group again when there are two or more.
-  - **The cap:** the rolled group is released only when every wave body alive plus its whole size fits under
-    `maxAlive`; until then the SAME group waits.
-  - **Children:** a split child is adopted. It counts toward the cap, not the 25%.
-  - **The trickle:** every `intervalTicks` from the fight's start, under its own cap.
-  - **`stop()`** ends all orders.
+    size. The roll is uniform, never the last group again when there are two or more. It happens in `tick()`, never
+    inside a death.
+  - **The gap (amendment A2):** the rolled group is not released sooner than `minTicksBetweenGroups` (40) after the
+    previous release.
+  - **The wave cap:** it is released only when every wave body alive plus its COUNTING members fits under `maxAlive`.
+    Until then the SAME group waits.
+  - **The snapshot** says which wait it is (`GAP` or `CAP`) and the tick the group was rolled on (amendment A3), so
+    part 2 can log a stall.
+  - **The fodder (amendment A1):** one cap, `maxAliveAllFodder` (12), for the trickle's and the groups' Endermen. A
+    group's fodder past it is skipped, and the group is released anyway. Fodder never fills the wave cap. *Withdrawn:*
+    the brief's first form, a trickle cap of its own (8) and a group's fodder counted toward the wave cap (§1,
+    thirteenth).
+  - **Children:** a split child is adopted, from any group or from the trickle. It counts toward the wave cap, not
+    the 25%.
+  - **Ownership:** each body is charged to its OWN group, so a leftover's death never moves the current group's count.
+  - **The trickle:** every `trickleIntervalTicks` from the fight's start, under the fodder cap. Skipped ticks do not
+    pile up.
+  - **`stop()`** ends all orders. Events are still accepted, so the counts stay true.
 - **An order's body counts as alive from the moment the order is handed out**, before the spawn is reported. The
   builder's choice; the brief did not say. Otherwise a freshly released group would pass its own 25% at once.
+
+**What part 2 must do as the caller (amendment A6, in `WaveDirector`'s class comment):**
+- remove an entity whose `spawned` returned false;
+- remove a split child born after `stop()`, since `adopt` returns empty then;
+- feed `fightStarted`, `wavesStart` and `tick` from one tick source;
+- queue deaths seen off the fight's own thread for the fight's loop to deliver.
 
 **What part 2 owes.** It calls `wavesStart` (when waves start is Ben's: item 18). It finds the ground under each
 offset and reports `failed` when there is none. It spawns the bodies, owns them, and reports each death. It adopts the
@@ -1535,9 +1575,9 @@ while a Mage channels. And it writes the placeholder groups as content, with the
 8. **The wave tables** (Ben: "we will rework it entirely").
    **PARTLY ANSWERED 2026-12-18** (§1, thirteenth): waves are wanted now, and the first build runs on "Placeholder
    groups (Recommended)". The shape is Ben's of 2026-11-19 (a random roll, the next group at "say 25% of them left",
-   spread over the arena). **Still open:** the groups themselves, `maxAlive`, the spawn radius and the trickle's
-   numbers. All are SEAT PLACEHOLDERS of 2026-12-18 until he has fought them. The model is built (§6.11); the content
-   is part 2.
+   spread over the arena). **Still open:** the groups themselves, `maxAlive`, the gap between groups, the spawn radius,
+   the trickle's numbers and the one fodder cap. All are SEAT PLACEHOLDERS of 2026-12-18 until he has fought them.
+   The model is built (§6.11); the content is part 2.
 9. **Endermen growing Phages** (§2 f): intended or not.
    **Still unruled; the waves stand on it as a placeholder (2026-12-18).** Endermen now come from the trickle and from
    the groups, and by C6 every one that dies near a small Phage grows it. The wave model neither stops nor counts this.
