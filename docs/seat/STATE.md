@@ -2460,3 +2460,34 @@ added, 0 files under `storage/`.
 **IN FLIGHT:** F11 amendment 1. **STILL TO DO FOR UPDATE 4:** Ben's further reward items if any; the gate (a live wave
 fight cannot put Ben among twelve 35-a-hit Endermen in survival under section 5); the small items for the gate's PR
 (#589's same-world check, the missing `TargetSeamTest`).
+
+### 2026-12-18. #591 AMENDED (`b5a25bfc`, CI green x2). EVERYTHING BEN HAS ASKED FOR IN UPDATE 4 IS BUILT. STOP 4
+
+**#591 `u4/g-dragon-reward`: `b5a25bfc` (tree `4ecaaeec`), one more commit on `775e258e` (7 files). CI green x2 (the
+seat's read).** READ BY THE SEAT from origin: every changed main-code line. No defect found. 0 frozen files, 0 files
+under `storage/`.
+- D1: `FightRewards.handOver(online, inFightWorld)` (HAND / KEEP_OFFLINE / KEEP_IN_FIGHT_WORLD); a held reward is now
+  also handed over on a settled join with no fight return, on every world change, and on a respawn; the return's
+  completion logs `why=<why> teleport=ok|failed|error`. D2: `deliverReward` branches on
+  `FightWorlds.isFightWorld(p.getWorld())`. D3: `handOverEach` gives, then removes, one item at a time. D4:
+  `FIGHT rewards none t= reason=no-arena`. D5: the body's table of every way out.
+- The builder's counts: core 3766, storage 138, paper 4099; five more mutations red.
+- The builder's inference (unread until a boot): a NORMAL return will hand over by the world-change trigger
+  (`why=world-change`), the completion finding nothing.
+- **STILL BEN'S (stop 7): a held reward is lost if its owner is offline when the server stops.** Not built.
+
+**THE LINE, ALL GREEN, NONE BOOTED:** `e5835afe` (gate/third-update, frozen) <- a `0b65b0f5` #585 <- b `033999fa` #586
+<- c `33d56347` #588 <- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590 <- g `b5a25bfc` #591.
+
+**UPDATE 4 AS BEN DESCRIBED IT ("Waves and Endermen, A reward for winning, The rewards are not in yet so we have to
+do that too"): waves (#585, #586, #587), Endermen (#589), the reward (#591), two reward items in his words (#588 the
+Whisper of the Void, #590 the Voidren Eye).** His reward list ("A list of my own") has had two items; whether there
+are more is his to say.
+
+**STOP 4 REACHED: the stack is built; before its gate is written, Ben is asked whether update 4 is complete.**
+
+**OWED BY THE SEAT WHEN HE SAYS IT IS:** the gate's design, which must face: twelve fodder Endermen at 35 a hit that
+stay angry (420 a second, his health 350) against section 5's 20.000; the wave mobs' own hits at gear score 100
+(unexecuted); a guardian's thorns row; the reward's rows (a win by the dev kill route pays; a full inventory holds;
+the hand-over on return); the pull's rows; and the small items carried to the gate's PR (#589's same-world check,
+the missing `TargetSeamTest`). Update 3's gate (`e5835afe`) is still approved, frozen and unbooted beneath it.
