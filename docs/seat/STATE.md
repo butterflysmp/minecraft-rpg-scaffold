@@ -2061,3 +2061,44 @@ integer and is authored FLAT per level, not as a curve; only this bow has either
 **A helper is reading** (its word when it reports): how the Phage's blast and drag run and whether a weapon effect can
 reach them; how a first-column enchant is declared and whether one enchant can carry two per-level quantities; any
 existing per-shot counter; the bows' content. **The brief waits on it and on #586-to-be (W2), whose head is its base.**
+
+### 2026-12-18. #586 (W2) IS BUILT; BRIEF R1 (the Whisper) IS OUT; BEN GIVES A SECOND REWARD ITEM: THE VOIDREN EYE
+
+**Ben interrupted the seat once here (no words). The seat stopped, offered once, and he answered with a new task,
+beginning "I also want": read as the earlier work still wanted. Nothing was booted or merged.**
+
+**#586 `u4/b-fight-waves-content`: `033999fa`, one commit on `0b65b0f5`. Tier FULL (the builder's: `MobSpawner` is
+under `paper/**/health/**`, and new loader keys).** The builder's word, not yet the seat's: 13 files; `FightInstance`
+untouched; no gate file touched; the seam is `MobSpawner.spawn(Location, mobId, MobRegistry, Keys, gearScore, stage,
+preAdd[, afterBody])` returning a sealed `Outcome` (`Refused` or `Spawned(body, mount)`); `/rpg spawn` calls it;
+four source-text tests re-pointed; five mutations red; counts core 3678, storage 138, paper 4005. No STOP.
+- The loaded line's new clause (the builder's, executed): `; waves from first_slow_close at GS 100: 5 groups [scouts
+  2/5, bells 2/4, wall 4/4, riders 2/5, host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks
+  apart, within 40.0 blocks; fodder enderman, 1 every 100 ticks, at most 12 alive`.
+- OPEN, from its report: scouts, bells and riders have 2 counting members, so at 1/4 the next group comes only when
+  both are dead (told to Ben); the Skreel's mount is a body the director never counts; an order carries no stage.
+- **A first-pass review of #586 is running** (the `/rpg spawn` equivalence first). CI: one run green, one in progress.
+  #585 `0b65b0f5`: CI green x2 (read by the seat).
+
+**BRIEF R1, with a builder: `u4/c-whisper-of-the-void` on `033999fa`.** From the helper's read and the seat's own read
+of `EffectApplier.implode` and `PaperCombatWorld.startDrag`:
+- `type: implosion` is already a weapon effect, and a drag; three gaps the PR closes: the centre (the impact point
+  today; Ben said the feet); the enchant cannot reach an implosion (a new behaviour with two per-level lists; the
+  default row authored on the weapon); and **WHO IS DRAGGED: today a player-caused `affects: mobs` drag pulls every
+  non-player body, the caster's own summon and passive mobs included. RULED: hostile, non-passive mobs only, on every
+  tick; the Phage's own blast unchanged.** (The seat had told Ben "hostile mobs only" before reading this.)
+- Placeholders in it: damage 23 x (50 / 28.5), executed (about 40); the enchant "Voidpiercer", guaranteed in the first
+  column; the count is of arrows fired, per player, in memory, not reset by a swap; a carrying arrow that misses
+  places nothing; one pull per carrying arrow; plain functional tooltip text; no flair; in no loot pool.
+- The seat told Ben it reads his "4 blocks" as the pull's reach (radius). He has not answered that.
+
+**BEN, word for word, the second reward item:**
+> I also want to bring the Voidren Eye set bonus from the Voidren set into it's own summoner weapon.
+> 1. Not ridable
+> 2. Small about an 8th of a block tall
+
+**READ BY THE SEAT from the old game** (`cfde8222`, `armor/VoidBearerSet.java`): the Voidren Eye was a Guardian at
+scale 0.3, invulnerable, unaware, no gravity, named "Voidren Eye", orbiting its owner (radius 1.5, height 2.6, one turn
+in 120 ticks); every 60 ticks it beamed the closest hostile mob TARGETING THE OWNER within 24 blocks (never a Knell):
+an instant beam, 55 damage, and a push of 2.0 with 0.45 lift away from the owner. The elite set had a second Eye at 75.
+It existed only while the full set was worn. **A helper is reading how summons work here; no brief until it reports.**
