@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -52,6 +53,12 @@ public final class MenuIcons {
      *
      * <p>FAILS LOUDLY when unwired: an unmarked icon would quietly show ammo lines again, which is the defect this
      * fixes.
+     *
+     * <p><b>AND IT HIDES VANILLA'S ATTRIBUTE BLOCK, since 2026-12-17</b> (Ben: <i>"Can we remove the "When in main hand"
+     * under pickaxes. I haven't checked where these appear across the game but I don't want any of them"</i>). Here
+     * because this is the one call every icon built from nothing passes through, so a pickaxe or sword icon on any screen
+     * shows no "When in Main Hand" block. Display only. An icon that IS a minted item ({@code GearItems.mint}) carries
+     * the flag from its own mint, not from here.
      */
     static void mark(ItemMeta meta) {
         NamespacedKey key = marker;
@@ -59,6 +66,7 @@ public final class MenuIcons {
             throw new IllegalStateException("MenuIcons.markWith was never called: RpgPlugin hands it keys.menuIcon at enable");
         }
         meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
     }
 
     /**

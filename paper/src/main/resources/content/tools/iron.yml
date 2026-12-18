@@ -19,9 +19,9 @@
 # THE SECTION KEY IS THE ID AND THE MATERIAL. One string, so the two cannot disagree, and it is
 # already what a player would type at /rpg give.
 #
-# WHAT A MINTED TOOL DOES NOT CHANGE: mining speed, harvest level, durability, and vanilla's own
-# tooltip lines. ToolItems.mint pins no attribute modifier and sets no item flag, so a minted
-# iron pickaxe digs exactly as a plain one does. There is no stat key here because there is no
+# WHAT A MINTED TOOL DOES NOT CHANGE: mining speed, harvest level and durability. ToolItems.mint
+# pins no attribute modifier, so a minted iron pickaxe digs exactly as a plain one does. (Since
+# 2026-12-17 it hides vanilla's "When in Main Hand" block, display only, on Ben's word.) There is no stat key here because there is no
 # stat -- a tool's whole mechanical content is vanilla's, and we add rarity, a name and an
 # enchant container on top of an item that already worked.
 #

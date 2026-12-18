@@ -15,8 +15,9 @@ import java.util.Optional;
  *
  * A weapon has attack damage, a shield has {@code block_dr}, a piece of armor has {@code defense}.
  * A tool has nothing of ours. Mining speed, harvest level and durability are vanilla's, and
- * {@code ToolItems.mint} pins no attribute modifier and sets no item flag, so a minted iron pickaxe
- * digs exactly as a plain one does. Inventing a mining-speed number here would mean either
+ * {@code ToolItems.mint} pins no attribute modifier, so a minted iron pickaxe digs exactly as a plain
+ * one does. (It sets one display-only flag since 2026-12-17, {@code HIDE_ATTRIBUTES}, on Ben's word: the
+ * "When in Main Hand" block is hidden; the modifiers behind it are untouched.) Inventing a mining-speed number here would mean either
  * overriding vanilla's (a mechanic this slice does not want) or displaying a figure nothing reads --
  * which is the "authored value that vanilla actually owns" trap {@code ArmorConsistency} exists to
  * catch one kind over.

@@ -99,11 +99,16 @@ class MenuIconMarkingWiringTest {
                 .contains("return icon("));
     }
 
-    /** The mark writes the one key it was given, and nothing else. */
+    /**
+     * The mark writes the one key it was given. (This said "and nothing else" until 2026-12-17; since then it also hides
+     * vanilla's attribute block, on Ben's word, which {@code HideAttributesEverywhereTest} pins. It still writes no other
+     * KEY: the PDC set below is its only one.)
+     */
     @Test
     void theMarkWritesTheMenuIconKey() throws IOException {
         String mark = body(read(ICONS), "static void mark(ItemMeta meta) {");
         assertTrue(mark.contains("meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);"), mark);
+        assertEquals(1, mark.split("getPersistentDataContainer\\(\\)", -1).length - 1, "one PDC write: " + mark);
         assertTrue(mark.contains("throw new IllegalStateException("), "an unwired mark fails loudly, never silently");
     }
 

@@ -7,6 +7,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -45,6 +46,7 @@ public final class AttackSpeedModifierItems {
                     .deserialize("<yellow>Attack Speed <gray>(+" + amount + ") <dark_gray>[TEMP]")
                     .decoration(TextDecoration.ITALIC, false));
             meta.getPersistentDataContainer().set(keys.attackSpeedBoost, PersistentDataType.DOUBLE, amount);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);   // vanilla's attribute block, hidden (Ben, 2026-12-17)
         });
         return item;
     }

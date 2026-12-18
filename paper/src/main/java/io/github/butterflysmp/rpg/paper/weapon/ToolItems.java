@@ -8,6 +8,7 @@ import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -22,22 +23,35 @@ import java.util.Optional;
  * one merged {@code gear_id} would let an item answer to two registries, and the boot-time
  * collision warning is what currently keeps ids unique across them.
  *
- * <h2>IT PINS NOTHING AND HIDES NOTHING, and that is the whole design</h2>
+ * <h2>IT PINS NOTHING, AND SINCE 2026-12-17 IT HIDES VANILLA'S ATTRIBUTE BLOCK</h2>
  *
  * {@link WeaponItems#mint} pins an attack-damage modifier and adds {@code HIDE_ATTRIBUTES} because
  * its custom lore block IS the stat display. {@link ArmorItems#mint} adds the flag for the same
- * reason. This does neither, following {@link ShieldItems} -- whose javadoc states the cost of
- * adding the flag anyway: <i>"there is nothing to hide, and adding the flag anyway would suppress
- * the tooltip lines of any vanilla attributes the material carries."</i> A pickaxe's vanilla
- * tooltip is exactly that case.
+ * reason. A tool still pins no attribute. <b>It hides vanilla's attribute block too, on Ben's word
+ * (2026-12-17): <i>"Can we remove the "When in main hand" under pickaxes. I haven't checked where these
+ * appear across the game but I don't want any of them"</i>.</b> Until then this followed {@link ShieldItems},
+ * whose javadoc argued that adding the flag <i>"would suppress the tooltip lines of any vanilla attributes
+ * the material carries"</i>; that was the builders' reasoning, never a ruling, and suppressing exactly those
+ * lines is now what is wanted.
  *
- * <p><b>ONE EXCEPTION SINCE 2026-12-17:</b> while a tool carries vanilla's Silk Touch, Fortune or Efficiency for one
- * of OUR enchants ({@link VanillaToolEnchantItems}), it sets {@code HIDE_ENCHANTS}, which hides vanilla's enchantment
- * lines and nothing else, so our enchant line is the only one shown. It still pins no attribute.
+ * <p><b>THE FLAG IS DISPLAY ONLY</b> (read by javap on the 26.3 server jar, 2026-12-17: {@code CraftMetaItem}
+ * maps it to hiding the {@code attribute_modifiers} component in {@code tooltip_display}, and vanilla's
+ * {@code ItemStack.addAttributeTooltips} checks that before listing ANY modifier, the material's defaults
+ * included). The modifiers stay on the item and keep working. <b>Never call {@code setAttributeModifiers}
+ * to remove the lines instead</b>: that would take the pickaxe's attack damage and speed with them, and
+ * {@code ArmorItems}' javadoc records what the same edit does to the armour bar.
+ *
+ * <p>It is written in {@link #applyLore}, which the mint, the re-mint, the upgrade and the in-place
+ * {@link #refreshLore} all run, so a tool minted before 2026-12-17 gains the flag the next time its
+ * display is rendered. Nothing sweeps old tools for it.
+ *
+ * <p><b>AND {@code HIDE_ENCHANTS} SINCE 2026-12-17:</b> while a tool carries vanilla's Silk Touch, Fortune or
+ * Efficiency for one of OUR enchants ({@link VanillaToolEnchantItems}), it sets {@code HIDE_ENCHANTS}, which hides
+ * vanilla's enchantment lines and nothing else, so our enchant line is the only one shown. It still pins no attribute.
  *
  * <p>So a minted iron pickaxe mines at iron speed, harvests what iron harvests, takes iron
- * durability, and still shows vanilla's own lines. Nothing in this project ever calls
- * {@code setAttributeModifiers}, and {@code ArmorItems}' javadoc records the measured consequence
+ * durability, and shows our lines without vanilla's "When in Main Hand" block. Nothing in this project
+ * ever calls {@code setAttributeModifiers}, and {@code ArmorItems}' javadoc records the measured consequence
  * one kind over: <i>"a minted diamond helmet and a plain one contribute the identical 3."</i>
  *
  * <p><b>The failure this avoids has a name.</b> {@code ShieldDefinition} records the shape: a shield
@@ -54,7 +68,8 @@ public final class ToolItems {
      * Mint a fresh tool from its definition.
      *
      * <p>Four statements, like {@link ShieldItems#mint}: name, tag, stack size, lore. There is no
-     * fifth because there is no stat to pin -- see the class javadoc.
+     * fifth because there is no stat to pin -- see the class javadoc. The {@code HIDE_ATTRIBUTES} flag
+     * (2026-12-17) is written by the lore step, {@link #applyLore}, so every render carries it.
      *
      * <p>{@code setMaxStackSize(1)} is not inherited from the material. Every vanilla tool already
      * stacks to one, so this is belt-and-braces rather than a correction -- but it is stated for the
@@ -118,6 +133,11 @@ public final class ToolItems {
         // SILK TOUCH, FORTUNE AND EFFICIENCY (the seat's R6, 2026-12-17): vanilla's own enchantments, carried at the levels
         // our active enchants author, and hidden while carried. AFTER the glint, which stays ours (an explicit override).
         VanillaToolEnchantItems.sync(meta, tool, state, adapters.enchants().all());
+        // VANILLA'S "When in Main Hand" BLOCK, HIDDEN (Ben, 2026-12-17: "I don't want any of them"). DISPLAY ONLY: the
+        // modifiers stay and the tool hits, mines and harvests as before. Here, not only in mint, so a tool minted before
+        // this gains it at its next render (see the class javadoc). sync's removeItemFlags(HIDE_ENCHANTS) removes only the
+        // enchantments component from the hidden set (javap, CraftMetaItem.removeItemFlags), never this one.
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
     }
 
     /**

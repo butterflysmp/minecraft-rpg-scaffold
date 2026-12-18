@@ -13,6 +13,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -66,6 +67,7 @@ public final class ClassDamageModifierItems {
             var pdc = meta.getPersistentDataContainer();
             pdc.set(keys.classDamageBoost, PersistentDataType.DOUBLE, amount);
             pdc.set(keys.classDamageBoostClass, PersistentDataType.STRING, weaponClass.name());
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);   // vanilla's attribute block, hidden (Ben, 2026-12-17)
         });
         return item;
     }

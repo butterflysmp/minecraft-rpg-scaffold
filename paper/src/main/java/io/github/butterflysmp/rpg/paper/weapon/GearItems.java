@@ -37,9 +37,10 @@ import java.util.Optional;
  *
  * <ul>
  *   <li><b>{@code mint}'s BODY.</b> A weapon pins an attack-damage modifier and hides it; a shield
- *       pins nothing and hides nothing; armor pins nothing and hides vanilla's armor lines. Three
- *       different answers to "what attributes does this item carry", and the shield's javadoc
- *       explicitly argues AGAINST the flag armor requires.
+ *       pins nothing; armor pins nothing and hides vanilla's armor lines. Three different answers to
+ *       "what attributes does this item carry". (Until 2026-12-17 the shield also hid nothing and its
+ *       javadoc argued AGAINST the flag; since then every kind hides vanilla's attribute block, on Ben's
+ *       word, so the flag is shared and the modifiers are still not.)
  *   <li><b>{@code materialOf}.</b> Three different fallbacks, each load-bearing for its own reason:
  *       a weapon falls back to a sword so a give never crashes, a shield to {@code SHIELD} because
  *       anything else would mint fine and then never block, and armor PER SLOT because a single

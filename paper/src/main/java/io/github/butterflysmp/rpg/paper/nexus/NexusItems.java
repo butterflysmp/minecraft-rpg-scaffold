@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -86,6 +87,10 @@ public final class NexusItems {
             // collect-to-cursor refusal in NexusLock reachable by a route that is currently
             // closed by arithmetic, and one write to a stack of two would edit both.
             meta.setMaxStackSize(1);
+
+            // Vanilla's attribute block, hidden (Ben, 2026-12-17: "I don't want any of them"). A star and the mirror's
+            // arrows carry none today; set anyway so a material change cannot bring one back. The mirror copies this meta.
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         });
         return item;
     }

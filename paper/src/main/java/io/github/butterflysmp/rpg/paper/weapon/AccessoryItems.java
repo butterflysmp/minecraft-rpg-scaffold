@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -34,9 +35,11 @@ import java.util.Optional;
  *
  * <h2>What the mint does not do</h2>
  *
- * No attribute modifiers (the materials carry none), no durability (none of them has any), no enchant
- * container and no gear score (ruling A4). {@code setMaxStackSize(1)} per the standing decision: every
- * minted item is a single item, and the four accessory materials stack to 64 on their own.
+ * No attribute modifiers (the materials carry none; the {@code HIDE_ATTRIBUTES} flag is set anyway since
+ * 2026-12-17, in {@code applyLore}, so a later material change cannot bring vanilla's block back), no
+ * durability (none of them has any), no enchant container and no gear score (ruling A4).
+ * {@code setMaxStackSize(1)} per the standing decision: every minted item is a single item, and the
+ * four accessory materials stack to 64 on their own.
  */
 public final class AccessoryItems {
 
@@ -125,6 +128,9 @@ public final class AccessoryItems {
     }
 
     private static void applyLore(ItemMeta meta, AccessoryDefinition accessory, AdapterContext adapters) {
+        // Vanilla's attribute block, hidden (Ben, 2026-12-17: "I don't want any of them"). DISPLAY ONLY. FIRST, above the
+        // early return, so both arms carry it; the mint renders through here, so an old accessory gains it at its next render.
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         if (!accessory.enchantable()) {
             meta.lore(AccessoryLore.build(accessory));   // the eight: unchanged
             return;
