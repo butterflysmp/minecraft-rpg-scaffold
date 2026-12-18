@@ -1192,3 +1192,52 @@ PLACEHOLDER 2026-12-17); only four items are left to discover; `/rpg catalogue c
 **UNREAD until a boot:** the list in game, a click on a prediscovered entry, the live count, the absent chat line.
 
 **UPDATE 3 AS BUILT: #568 to #576, nine PRs, none booted. Stop 4 is asked again: is it complete, or more to build?**
+
+### 2026-12-17, night. BEN'S NEXT TASK FOR UPDATE 3: THE BLAZE LANTERN BECOMES RIDEABLE, AND FOUR BONE WHISTLE CHANGES
+
+**Ben, word for word, in answer to the seat's stop-4 ask after #576:**
+
+> another thing for update 3. It's time to make the Blaze Lantern a ridable summon. The Controls are below
+> 1. Same right click with an empty hand to mount.
+> 2. WASD to move around. Hold space to float upwards (should be about the same speed as a normal blaze flying up)
+> 3. Left click with the Blaze Lantern while riding it shoots it's main fireball attack
+> While we're at it, some changes for the Bone Whistle too
+> 1. Remove the cooldown on the jump while riding
+> 2. we need a different sound for the Bite attack
+> 3. Add a sound for the jump. The current bite
+> 4. Increase the jump distance for the jump.
+
+**So update 3 is still not complete; stop 4 is not passed; no gate is written.** Origin has 19 heads, unmoved since
+entry 21 (top of the stack: #576 `c39617ca`; `gate/solar-divergence` `e997623c`; master `17153337`).
+
+**Three questions asked in one dialog (each one thing), and Ben's answers, word for word:**
+- "While riding the Blaze, what should one left click with the Blaze Lantern fire?" He chose **"Its 3-bolt burst
+  (Recommended)"**: the same burst it fires on its own (3 bolts of 30 fire), aimed where he looks, on its 2.5 s clock.
+- "The Blaze flies, so Shift can take you off it high in the air. What should happen to the rider then?" He chose
+  **"Normal fall damage"** (the seat had recommended no fall damage). So getting off in the air, or the blaze
+  ending under him, is an ordinary fall. THIS PRICES A GATE: a row that takes Ben off the blaze in the air wounds him.
+- "The wolf's ridden jump travels 7 blocks today. How far should it go?" He chose **"10 blocks (Recommended)"**.
+
+**The seat's reading of the Bone Whistle list:** point 3 is two sentences: add a sound to the jump, and that sound
+is the one the bite plays today (`entity.wolf.growl`, a SEAT PLACEHOLDER of 2026-12-12). Point 2: he named no new
+bite sound, so the seat picks one as a dated placeholder for him to judge by ear.
+
+**READ by the seat from origin (`c39617ca`) before any brief:** `SummonRides` whole (the mount, the loop that writes
+the horizontal velocity and never the vertical, the keys from `PlayerInputEvent`, the jump under
+`leap.cooldown_ticks`, the bite from the `direct_summon` path, the dismount and the eject); the two summon files and
+the two weapon files; the two visuals. The blaze is `kind: sentry`, `scale: 0.5`, with no `ride:` block. No summon
+main source has changed since master (`git diff --name-only origin/master...` names none).
+
+**A reads pass is running (a helper, read-only, Opus)** on what the seat has NOT read and will not state from
+memory: the vanilla blaze's rise and fall in the 26.3 jar, what the server does to a velocity we set each tick, where
+a rider sits on a half-size blaze, whether the held jump key stays true, the sentry goal's movement, how a burst is
+fired and whether it needs a target, the removal paths, the leap's clock and visual, how a sound key is validated,
+and the tests and frozen rows that pin 7.0, 60 and the growl. **No builder is briefed until it reports.**
+
+**The plan, the seat's:** PR "I" the four Bone Whistle changes; then the rideable blaze as its own PR or two (the
+ride and the flight; the ridden burst). All FULL (`core/**/summon/**`, `paper/**/summon/**`).
+
+**Open, to be ruled in the briefs as dated placeholders unless Ben says otherwise:** how it comes down when Space is
+released (the seat will have it sink as a blaze falls, since Shift is the dismount and there is no down key); its
+forward speed; whether it fires on its own while ridden (the wolf does not attack on its own while ridden); whether
+it can be knocked off (the wolf cannot, on Ben's word of 2026-12-15, given for the Bone Whistle only); its size.
