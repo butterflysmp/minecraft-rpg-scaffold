@@ -2347,3 +2347,38 @@ roster's diff. No defect found. First-pass review: NO DEFECT; rulings 1 to 8 hol
 
 **THE LINE NOW:** gate/third-update `e5835afe` <- a `0b65b0f5` (#585) <- b `033999fa` (#586) <- c `33d56347` (#588)
 <- d `fc1ebdee` (#587) <- f `cf07c8ef` (#589). **R2 (the Eye) is being built on c and will be restacked onto f.**
+
+### 2026-12-18. #587 `fc1ebdee` AND #589 `cf07c8ef` GREEN AFTER THE RESTACK; #590 (R2, the Voidren Eye) BUILT, REVIEWED
+
+**CI green x2 on both restacked heads** (the seat's read): #587 `fc1ebdee`, #589 `cf07c8ef`.
+
+**#590 `u4/e-voidren-eye`: `7b19cb05` (tree `1bca1323`), one commit on `33d56347` (#588). FULL. 59 files.** The
+builder's word: core 3722, storage 138, paper 4043; ten mutations red; check-crlf CLEAN (control PASS); no frozen
+file and no `flavor:` in the diff (the seat re-ran both greps: 0 and 0).
+- **READ BY THE SEAT from origin:** `SummonWatcherGoal` whole, core `SummonWatcher` whole, the three content files key
+  by key, the `RpgListeners`, `SummonService`, `SummonWorldDamage` and `ScenarioLint` diffs. No defect found.
+- As ruled: a new summon kind `watcher`; guardian at `scale: 0.147`, `silent: true` (a new key), gravity off, an orbit
+  (1.5 out, 2.6 up, 120 ticks), snap beyond 8; it picks the hostile mob closest to the OWNER within 24, in sight,
+  that targets a defended player or damaged one inside 100 ticks (`SummonCandidates.defended`,
+  `SummonFeeds.damagedAnyAt`); one beam every 60 ticks, 44 authored, by `applyDamageAs(SUMMON, ..)` and the existing
+  `SUMMON hit` line; a push of 0.8 / 0.4 away from the owner (about 4.13 blocks by the builder's executed air model,
+  an ESTIMATE), refused for `CombatSides.immovable`. Weapon `voidren_eye`: rare, void, summoner,
+  `popped_chorus_fruit`, cooldown 400, mana 60, no left click, no flair, no craft, in no pool.
+- **THE THORNS RULE:** `onSummonDealtThorns` at LOWEST, `ignoreCancelled`, cancels a THORNS hit whose damager carries
+  the summon tag. **READ BY THE SEAT: the reroute that would price it (`onEnvironmentalDamage`) is at HIGH with
+  `ignoreCancelled`, so the order inside LOWEST does not matter to the attacker's health.**
+- **THE BUILDER'S FINDING, AT ITS TOP: the Knell, the Phalanx, the Skreel and the Phage can each hurt a player without
+  targeting him by vanilla's target, so the Eye answers them only from their SECOND hit** (the damaged-window feed).
+  OPEN FOR BEN.
+- **OPEN FOR BEN, first in the body:** the Eye also answers mobs attacking party members (the house rule), where he
+  chose "Only mobs attacking me". Also: a vanilla-spawned dragon is pushed (no stamp).
+- First-pass review: NO DEFECT. Two gaps, sent as **R2 AMENDMENT 1:** C1 `GateStrengthNumbersTest`'s own-head 67 is
+  arithmetic on the live count, not a constant asserted against the gate's document (and the rideable-wolf 66 to be
+  read the same way); C2 the new lint selector `type=minecraft:guardian` gives five FROZEN scenarios' setup sweeps
+  (`kill @e[type=minecraft:guardian,..,tag=!selftest]`) a `SUMMON_UNSTAGED` finding nothing pins (INFERRED; the
+  builder executes the lint at base and head and pins the difference in the `_PREDATES` style; the rule is not
+  relaxed); C3 three lines in the body. The lint is test-time only (no main-code caller of `lint`), so no gate's
+  run is affected.
+
+**OWED BY THE SEAT:** restack e onto f (`cf07c8ef`) once the amendment lands; #589's same-world check and the
+missing `TargetSeamTest` go to the update's gate PR as small items.
