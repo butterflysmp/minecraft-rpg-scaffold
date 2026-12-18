@@ -99,9 +99,11 @@ class SoulBondContentTest {
                     sorted(EnchantRoll.normalPoolFor(has, GearClass.SUMMONER, roster))));
         }
         System.out.print("C4 OUTPUT (soul bond)\n" + out);
+        // RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride): the Blaze Lantern's row was
+        // "ROLL blaze_lantern ride=false weapon=[] unique=[] normal=[empower, thick_skin]"; read off this run's output.
         assertEquals("""
                 ENCHANT soul_bond name="Soul Bond" effect=soul_bond class=summoner max_level=3 values=[10, 20, 30] icon=saddle requires=ride element=null weapon=null
-                ROLL blaze_lantern ride=false weapon=[] unique=[] normal=[empower, thick_skin]
+                ROLL blaze_lantern ride=true weapon=[] unique=[] normal=[empower, soul_bond, thick_skin]
                 ROLL bone_whistle ride=true weapon=[] unique=[] normal=[empower, soul_bond, thick_skin]
                 ROLL mini_golem_seeds ride=false weapon=[] unique=[] normal=[empower, thick_skin]
                 """.replace("\r", ""), out.toString().replace("\r", ""));
@@ -109,16 +111,25 @@ class SoulBondContentTest {
 
     // ---------------------------------------------------------------------------------------------- S2, C3
 
-    /** S2 on shipped content: of every shipped weapon, the Bone Whistle alone casts a summon that can be ridden. */
+    /**
+     * S2 on shipped content: of every shipped weapon, the Bone Whistle and the Blaze Lantern cast a summon that can be ridden.
+     * RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride): was the Bone Whistle alone, [bone_whistle]. The
+     * name is kept, so the history reads; the Mini Golem Seeds are the control that still does not ride.
+     */
     @Test
     void s2_theBoneWhistleAloneRides() {
         Shipped s = shipped();
         List<String> riding = s.weapons().all().stream().map(WeaponDefinition::id).filter(s.rides()).sorted().toList();
-        assertEquals(List.of("bone_whistle"), riding);
+        assertEquals(List.of("blaze_lantern", "bone_whistle"), riding);
         assertTrue(s.summons().find("bone_whistle_wolf").orElseThrow().ride().isPresent(), "control: the wolf has its ride block");
+        assertTrue(s.summons().find("blaze_lantern_blaze").orElseThrow().ride().isPresent(), "the blaze has its ride block");
+        assertFalse(s.summons().find("mini_golem").orElseThrow().ride().isPresent(), "control: the golem has none");
     }
 
-    /** C3: Soul Bond reaches no slot of any weapon but the Bone Whistle's slots 2 and 3. */
+    /**
+     * C3: Soul Bond reaches no slot of any weapon but the Bone Whistle's and the Blaze Lantern's slots 2 and 3. RESTATED
+     * 2026-12-17 (the seat's brief "J"): was [bone_whistle@2, bone_whistle@3].
+     */
     @Test
     void c3_soulBondRollsOnTheBoneWhistleAndNowhereElse() {
         Shipped s = shipped();
@@ -132,7 +143,7 @@ class SoulBondContentTest {
             }
         }
         carrying.sort(null);
-        assertEquals(List.of("bone_whistle@2", "bone_whistle@3"), carrying);
+        assertEquals(List.of("blaze_lantern@2", "blaze_lantern@3", "bone_whistle@2", "bone_whistle@3"), carrying);
     }
 
     /** S2, the closed failure: the roll's one-argument has answers "no" for ride, so an unbound roll never offers Soul Bond. */
@@ -147,7 +158,10 @@ class SoulBondContentTest {
         RideableWeapons.Late bound = new RideableWeapons.Late();
         bound.bind(s.rides());
         assertTrue(bound.rides("bone_whistle"), "bound over shipped content, as RpgPlugin binds it");
-        assertFalse(bound.rides("blaze_lantern"));
+        // RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride): this read assertFalse(bound.rides("blaze_lantern")).
+        // The lantern rides now; the bound control that does not is the Mini Golem Seeds.
+        assertTrue(bound.rides("blaze_lantern"));
+        assertFalse(bound.rides("mini_golem_seeds"));
     }
 
     // ---------------------------------------------------------------------------------------------- S1's gate and words

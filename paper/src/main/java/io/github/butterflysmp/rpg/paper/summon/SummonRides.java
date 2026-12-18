@@ -115,6 +115,10 @@ public final class SummonRides {
      * in a leap's flight write nothing else; otherwise set the velocity to the steering's horizontal and the body's OWN
      * vertical. It never writes the vertical and never paths. It ends itself when his ride is over or a newer one began
      * (the serial), when he is no longer the passenger, or when the body is invalid.
+     *
+     * <p>J2 (the seat's brief "J", 2026-12-17): A RIDE WITH A {@code fly} BLOCK (a sentry's, the blaze's) takes the flown
+     * arithmetic instead ({@link SummonRide#rideVelocity} chooses): the same steering, and the vertical WRITTEN, {@code +rise}
+     * while his jump key is held, else {@code -sink}. A ride without one is exactly the wolf's, above.
      */
     private void loop(Player him, Mob body, SummonDefinition.Ride ride, long serial) {
         UUID rider = him.getUniqueId();
@@ -126,7 +130,7 @@ public final class SummonRides {
                     if (!body.isValid() || !body.getPassengers().contains(him)) return false;
                     float yaw = him.getLocation().getYaw();
                     body.setRotation(yaw, 0f);
-                    SummonRide.tickVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride.speed(),
+                    SummonRide.rideVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride,
                                     body.getVelocity().getY())
                             .ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));
                     return true;

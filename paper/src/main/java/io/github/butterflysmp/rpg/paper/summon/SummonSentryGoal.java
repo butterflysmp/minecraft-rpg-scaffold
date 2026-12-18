@@ -110,7 +110,20 @@ public final class SummonSentryGoal implements Goal<Mob> {
         return EnumSet.of(GoalType.MOVE, GoalType.LOOK);
     }
 
+    /**
+     * J3 (the seat's brief "J", 2026-12-17): RIDDEN, IT STANDS DOWN WHOLE, as the wolf's goal does (R4): no decision, no
+     * teleport back, no target held, no burst begun or continued, no hover velocity and no {@code lookAt}; the ride loop
+     * alone moves the body. A burst in progress at the mount ends here, silently (no {@code burst-end} line). CC'S CALL: the
+     * burst clock {@code lastStart} is KEPT across the ride, so after he gets off the next burst still waits out
+     * {@code burst_every_ticks} from the last burst's first shot (alternative: reset it, and the blaze may fire on its first
+     * tick after the dismount). Off, the goal carries on as before on its next tick.
+     */
     @Override public void tick() {
+        if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // J3: ridden, it stands down whole, before decide
+            held = Optional.empty();   // no target held
+            burst = Optional.empty();   // a burst in progress ends; lastStart is kept (CC'S CALL)
+            return;
+        }
         Player owner = Bukkit.getPlayer(summon.owner());
         if (owner == null || !owner.isOnline() || !owner.getWorld().equals(body.getWorld())) return;   // the backstop's
         long now = Bukkit.getCurrentTick();

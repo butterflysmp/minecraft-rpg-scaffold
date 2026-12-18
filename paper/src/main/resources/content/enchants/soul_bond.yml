@@ -17,8 +17,9 @@
 # 10/20/30% of a 0.5 hit is 0.05/0.10/0.15 off (SoulBondTest).
 #
 # ELIGIBILITY. `class: summoner` (soul_bond is Gate.SUMMONER_ONLY), and `requires: ride` (S2): only a weapon one of whose
-# summon casts names a summon with a `ride:` block. On shipped content that is the Bone Whistle alone (its wolf); the
-# Blaze Lantern's blaze and the Mini Golem cannot be ridden, so it never rolls on them (SoulBondContentTest).
+# summon casts names a summon with a `ride:` block. On shipped content that is the Bone Whistle (its wolf) and, since
+# 2026-12-17 (the seat's brief "J": the blaze gained a ride), the Blaze Lantern (its blaze); the Mini Golem cannot be
+# ridden, so it never rolls on the Mini Golem Seeds (SoulBondContentTest). The Blaze Lantern's roll is OPEN FOR BEN.
 display_name: "Soul Bond"          # BEN
 # SEAT PLACEHOLDER 2026-12-08. Cosmetic, and it defaults to enchanted_book when absent.
 icon: saddle

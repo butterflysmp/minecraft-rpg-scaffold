@@ -85,7 +85,7 @@ public final class SummonRide {
         }
     }
 
-    /** The ride block of {@code def}, or none: only a guard has one (R1). */
+    /** The ride block of {@code def}, or none: a guard (R1) or a sentry (J1, 2026-12-17) may have one. */
     public static Optional<SummonDefinition.Ride> rideOf(SummonDefinition def) {
         return def.ride();
     }
@@ -132,6 +132,28 @@ public final class SummonRide {
         if (inFlight) return Optional.empty();
         Vec3 h = steer(yaw, in, speedPerSecond);
         return Optional.of(new Vec3(h.x(), currentY, h.z()));
+    }
+
+    /**
+     * J2, ONE FLOWN TICK (the seat's brief "J", 2026-12-17; Ben: "WASD to move around. Hold space to float upwards"): the
+     * horizontal is the wolf's {@link #steer}, and the vertical is WRITTEN: {@code +rise} while his jump key is held, else
+     * {@code -sink}. The body's own vertical is never passed back, so there is no hover: released, it sinks until the ground
+     * stops it.
+     */
+    public static Vec3 flownVelocity(double yaw, Input in, double speedPerSecond, SummonDefinition.Fly fly) {
+        Vec3 h = steer(yaw, in, speedPerSecond);
+        return new Vec3(h.x(), in.jump() ? fly.rise() : -fly.sink(), h.z());
+    }
+
+    /**
+     * J2, THE LOOP'S ONE CALL: EMPTY in a leap's flight (either kind; no sentry has a leap, so it never holds for one); a ride
+     * with a {@code fly} block takes {@link #flownVelocity}; one without is exactly {@link #tickVelocity}, the wolf's.
+     */
+    public static Optional<Vec3> rideVelocity(boolean inFlight, double yaw, Input in, SummonDefinition.Ride ride,
+                                              double currentY) {
+        if (ride.fly().isEmpty()) return tickVelocity(inFlight, yaw, in, ride.speed(), currentY);
+        if (inFlight) return Optional.empty();
+        return Optional.of(flownVelocity(yaw, in, ride.speed(), ride.fly().get()));
     }
 
     /** R9: the jump key went from up to down between two snapshots. Held, it does not leap again. */

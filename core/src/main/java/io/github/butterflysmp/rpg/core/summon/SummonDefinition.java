@@ -167,7 +167,8 @@ public record SummonDefinition(String id, String entity, String name, double hea
      *                    False: only his Shift, a mount gone, our own ride code, or his death, quit or leaving the world
      *                    may ({@link SummonRide#refusesDismount}). Not authored: true, today's behaviour.
      */
-    public record Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff) {
+    public record Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff,
+                       java.util.Optional<Fly> fly) {
         /**
          * A ride that does not author {@code can_be_knocked_off}: he can be knocked off, as before the setting existed.
          * (A record may declare extra constructors; each must hand every field to the main one with {@code this(...)}.)
@@ -176,7 +177,13 @@ public record SummonDefinition(String id, String entity, String name, double hea
             this(speed, stepHeight, noticeTicks, true);
         }
 
+        /** A ride that does not fly: every guard's (J1, 2026-12-17: a guard's ride refuses a {@code fly} block). */
+        public Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff) {
+            this(speed, stepHeight, noticeTicks, canBeKnockedOff, java.util.Optional.empty());
+        }
+
         public Ride {
+            if (fly == null) throw new IllegalArgumentException("ride.fly must be present or empty, not null");
             if (!(speed > 0 && Double.isFinite(speed))) {
                 throw new IllegalArgumentException("ride.speed must be more than 0, was " + speed);
             }
@@ -185,6 +192,27 @@ public record SummonDefinition(String id, String entity, String name, double hea
             }
             if (noticeTicks <= 0) {
                 throw new IllegalArgumentException("ride.notice_ticks must be more than 0, was " + noticeTicks);
+            }
+        }
+    }
+
+    /**
+     * THE FLIGHT OF A RIDE (the seat's brief "J", J1, 2026-12-17; Ben: "Hold space to float upwards (should be about the same
+     * speed as a normal blaze flying up)"). Only a sentry's ride has one, and a sentry's ride must ({@link #checkSentry},
+     * {@link #checkGuard}). Present, the every-tick ride loop writes the vertical itself ({@link SummonRide#flownVelocity})
+     * instead of passing the body's own back. NAME THE QUANTITY, each:
+     *
+     * @param rise BLOCKS PER TICK, upward: the vertical velocity WRITTEN each tick while his jump key is held
+     * @param sink BLOCKS PER TICK, downward: the vertical velocity WRITTEN (as {@code -sink}) each tick while it is not. What
+     *             the body then moves is the server's: READ, a blaze's own {@code aiStep} multiplies a falling velocity by 0.6
+     */
+    public record Fly(double rise, double sink) {
+        public Fly {
+            if (!(rise > 0 && Double.isFinite(rise))) {
+                throw new IllegalArgumentException("ride.fly.rise must be more than 0, was " + rise);
+            }
+            if (!(sink > 0 && Double.isFinite(sink))) {
+                throw new IllegalArgumentException("ride.fly.sink must be more than 0, was " + sink);
             }
         }
     }
@@ -204,10 +232,27 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * </ul>
      * All distances are measured FROM THE BLAZE except {@code followRadius}, {@code teleportBack} and the hover, which are
      * from HIM (the brief's M3 and M4).
+     *
+     * <p>{@code ride} (the seat's brief "J", J1, 2026-12-17): the sentry's OPTIONAL ride block, the guard's four keys plus a
+     * REQUIRED {@link Fly}. Absent, it cannot be mounted, as every sentry before. The fourteen-number constructor is a
+     * sentry with no ride.
      */
     public record Sentry(int shots, int burstEveryTicks, int shotGapTicks, int lostSightTicks, double preferRadius,
                          double range, double boltSpeed, double followRadius, double hoverHeight, double hoverStandoff,
-                         double hoverSpeed, double teleportBack, String boltTrail, String shotVisual) implements Kind {
+                         double hoverSpeed, double teleportBack, String boltTrail, String shotVisual,
+                         java.util.Optional<Ride> ride) implements Kind {
+
+        public Sentry {
+            if (ride == null) throw new IllegalArgumentException("a sentry's ride must be present or empty, not null");
+        }
+
+        /** A sentry with no ride: every sentry before 2026-12-17. */
+        public Sentry(int shots, int burstEveryTicks, int shotGapTicks, int lostSightTicks, double preferRadius,
+                      double range, double boltSpeed, double followRadius, double hoverHeight, double hoverStandoff,
+                      double hoverSpeed, double teleportBack, String boltTrail, String shotVisual) {
+            this(shots, burstEveryTicks, shotGapTicks, lostSightTicks, preferRadius, range, boltSpeed, followRadius,
+                    hoverHeight, hoverStandoff, hoverSpeed, teleportBack, boltTrail, shotVisual, java.util.Optional.empty());
+        }
 
         /**
          * How many ticks a bolt flies before it ends: the fewest whole ticks at {@code boltSpeed} that cover {@code range}
@@ -310,6 +355,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
             throw new IllegalArgumentException("summon '" + id + "' teleport_back " + g.teleportBack()
                     + " must be beyond its guard_radius " + g.guardRadius());
         }
+        // J1 (2026-12-17): a guard walks; only a sentry's ride flies.
+        if (g.ride().flatMap(Ride::fly).isPresent()) {
+            throw new IllegalArgumentException("summon '" + id + "' ride declares a fly block, which only a sentry's ride"
+                    + " has; this summon is a guard");
+        }
     }
 
     private static void checkSentry(String id, Sentry s) {
@@ -351,6 +401,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
         }
         if (s.shotVisual() == null || s.shotVisual().isBlank()) {
             throw new IllegalArgumentException("summon '" + id + "' names no shot_visual");
+        }
+        // J1 (2026-12-17): a sentry has no ground to walk; its ride, when it has one, flies.
+        if (s.ride().isPresent() && s.ride().get().fly().isEmpty()) {
+            throw new IllegalArgumentException("summon '" + id + "' ride has no fly block: a sentry's ride flies"
+                    + " (ride.fly: rise, sink)");
         }
     }
 
@@ -444,9 +499,14 @@ public record SummonDefinition(String id, String entity, String name, double hea
         return kind instanceof Guard g ? g.leap() : java.util.Optional.empty();
     }
 
-    /** The ride block (R1), or none. Only a guard has one; asking another kind answers none, never throws. */
+    /**
+     * The ride block (R1), or none. A guard or a sentry may have one (J1, 2026-12-17: the sentry's flies); asking a vanguard
+     * answers none, never throws.
+     */
     public java.util.Optional<Ride> ride() {
-        return kind instanceof Guard g ? g.ride() : java.util.Optional.empty();
+        if (kind instanceof Guard g) return g.ride();
+        if (kind instanceof Sentry s) return s.ride();
+        return java.util.Optional.empty();
     }
 
     private static void positive(String id, String key, double v) {

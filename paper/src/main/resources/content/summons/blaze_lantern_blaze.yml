@@ -28,3 +28,23 @@ hover_speed: 0.6                # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: its fa
 teleport_back: 16               # SEAT PLACEHOLDER 2026-12-01: beyond 16 of him it is put back beside him, target or not
 bolt_trail: blaze_lantern_bolt_trail   # SEAT PLACEHOLDER 2026-12-01
 shot_visual: blaze_lantern_shot        # SEAT PLACEHOLDER 2026-12-01
+ride:                           # THE RIDE (the seat's brief "J", J1 to J5, 2026-12-17). Ben: "It's time to make the Blaze
+                                # Lantern a ridable summon", "1. Same right click with an empty hand to mount." and "2. WASD
+                                # to move around. Hold space to float upwards (should be about the same speed as a normal
+                                # blaze flying up)". Getting off in the air: "Normal fall damage". While he rides it the
+                                # blaze stands down whole: it fires nothing, holds no target and does not hover.
+  speed: 7.0                    # SEAT PLACEHOLDER 2026-12-17: the wolf's, blocks a second
+  step_height: 1.0              # SEAT PLACEHOLDER 2026-12-17: the loader requires one; the wolf's
+  notice_ticks: 60              # SEAT PLACEHOLDER 2026-12-17: the wolf's
+  can_be_knocked_off: false     # SEAT PLACEHOLDER 2026-12-17: the wolf's (Ben's word of 2026-12-15 was for the Bone Whistle)
+  fly:                          # A sentry's ride flies (J1). There is no down key: Shift is the dismount. Ben gave no word
+                                # on coming down; releasing Space sinks it.
+    rise: 0.11                  # BEN, 2026-12-17: "should be about the same speed as a normal blaze flying up". The figure
+                                # is a SEAT PLACEHOLDER: blocks a tick WRITTEN upward while Space is held. It comes from a
+                                # SIMULATION of the 26.3 jar's Blaze arithmetic (aiStep, customServerAiStep, travel), which
+                                # rises a steady 0.1118 a tick, about 2.2 blocks a second. INFERRED, never seen in game;
+                                # unread until a boot.
+    sink: 0.19                  # SEAT PLACEHOLDER 2026-12-17: blocks a tick WRITTEN downward while Space is up. It is the
+                                # written velocity, not the fall: a blaze's own aiStep multiplies a falling velocity by 0.6
+                                # before it moves (READ), so it should sink about 0.114 a tick, a vanilla blaze's simulated
+                                # fall. INFERRED; unread until a boot.

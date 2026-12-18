@@ -40,7 +40,9 @@ class EnchantQuantityGateTest {
             // 2026-12-08 (Soul Bond, S2): soul_bond is class summoner, requires: ride, so the two summoner weapons whose summon
             // cannot be ridden lose it; the Bone Whistle's wolf can be ridden, and keeps it.
             // 2026-12-11 (U1): + unbreaking on both, a lantern and pumpkin seeds have no durability.
-            Map.entry("blaze_lantern", "soul_bond,unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
+            // RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride): the Blaze Lantern's blaze can be ridden now,
+            // so it keeps soul_bond and loses unbreaking alone (was "soul_bond,unbreaking").
+            Map.entry("blaze_lantern", "unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
             // 2026-12-11 (U1; Ben: "Unbreaking shouldn't be available on magic weapons as they don't have durability"):
             // unbreaking requires: durability, so every weapon on a material with no durability loses it. Every mage weapon,
             // and the bone, the bottle and the whistle (UnbreakingDurabilityContentTest holds the whole table).
