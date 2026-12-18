@@ -4,19 +4,27 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Where everything sits on the Nexus settings screen: <b>a row of BUTTONS.</b>
+ * Where everything sits on the Nexus settings screen: <b>a header, then the settings under it.</b>
  *
- * <p>Six rows, like every other screen here. A short band of settings in the body, chrome in the
- * bottom row, filler everywhere else.
+ * <p>Six rows, like every other screen here. Rows and columns count FROM 1. A header at the top, the settings in the
+ * body, chrome in the bottom row, filler everywhere else.
  *
  * <pre>
- *   22   SLOT      opens the Nexus slot picker as its own screen
- *   24   (filler: the star's switch until S9, 2026-12-06)
- *   31   STONE SLOT
- *   33   STONE TOGGLE
+ *    4   HEADER         row 1, column 5: the redstone torch named "Settings". Inert.
+ *   10   NEXUS SLOT     row 2, column 2: opens the Nexus slot picker as its own screen
+ *   12   STONE SLOT     row 2, column 4: opens the Ability Stone's slot picker
+ *   21   STONE TOGGLE   row 3, column 4: directly below the stone's selector
  *   48   Back to the Nexus
  *   49   Close
  * </pre>
+ *
+ * <h2>THE LAYOUT IS BEN'S, 2026-12-17</h2>
+ *
+ * His words: <i>"Add a Redstone torch item in the top middle slot"</i>, <i>"Move the "Nexus Slot" item to Row 2 column
+ * 2"</i>, <i>"Move the Ability Stone item to Row 2 column 4"</i>, <i>"Move the Ability Stone On/off button to Row 3
+ * column 4"</i>. Until then the two selectors sat at 22 and 31 and the switch at 33; all three cells are filler now.
+ * <b>The switch sits directly below the selector of the item it switches</b>, so the stone's two settings still read
+ * as one column of one thing.
  *
  * <h2>*** THIS FILE'S ORGANISING ARGUMENT HAS NOW BEEN REWRITTEN THREE TIMES, AND THIS IS THE
  * REWRITE THAT CHANGED WHAT THE SCREEN IS ***</h2>
@@ -35,13 +43,6 @@ import java.util.Set;
  * <b>Leaving the choosers here would have stacked a third layer of argument in a file that had
  * stopped being about them</b>, which is why Ben ruled the picker into its own class rather than a
  * second section of this one.
- *
- * <h2>TWO BUTTONS, SPACED, RATHER THAN ADJACENT</h2>
- *
- * 22 and 24 leave a gap at 23. <b>They are not a band</b> in {@code NexusMenuLayout}'s sense -- the
- * hub's three stations are a contiguous run because a player reads them as one group of the same
- * kind. These two are different kinds of thing: one opens a screen, one flips a switch. The gap
- * says so without a label.
  *
  * <h2>CHROME IN THE BOTTOM ROW, per the hub's standing rule</h2>
  *
@@ -71,24 +72,24 @@ final class SettingsMenuLayout {
     /** Close. <b>49</b>, the one button that must never move between our screens. */
     static final int CLOSE_SLOT = 49;
 
-    /** Open the slot picker. Row 3, column 5 -- left of centre. */
-    static final int SLOT_SETTING_SLOT = 22;
-
     /**
-     * WHERE THE STAR'S SWITCH WAS: row 3, column 7. Since S9 (2026-12-06, the Nexus always on) there is no switch and
-     * the cell is filler. Kept as a named number so the stone's switch below can still say where it sits, and so no
-     * future setting lands here without someone reading this line.
+     * The header: a redstone torch named "Settings". Row 1, column 5, the top middle (Ben, 2026-12-17).
+     *
+     * <p><b>PAINTED, BUT NOT A SETTING.</b> A click on it does nothing, like filler, so it is not in
+     * {@link #SETTING_SLOTS}; it is a picture, so it is not in {@link #FILLER_SLOTS} either. It is subtracted from the
+     * filler by name, and {@code SettingsMenuLayoutTest} checks that every cell is exactly one of filler, a setting, this
+     * header, Back or Close.
      */
-    static final int FORMER_STAR_TOGGLE_SLOT = 24;
+    static final int HEADER_SLOT = 4;
 
-    /**
-     * Open the Ability Stone's slot picker (hotbar only, ruling 2). Row 4, DIRECTLY BELOW the star's
-     * picker, so the two items' settings read as two rows of one table (PLAN-build-system.md 2.5).
-     */
-    static final int STONE_SLOT_SETTING_SLOT = 31;
+    /** Open the Nexus slot picker. Row 2, column 2 (Ben, 2026-12-17). */
+    static final int SLOT_SETTING_SLOT = 10;
 
-    /** Switch the Ability Stone on or off. Row 4, directly below where the star's switch was. */
-    static final int STONE_TOGGLE_SETTING_SLOT = 33;
+    /** Open the Ability Stone's slot picker (hotbar only, ruling 2). Row 2, column 4 (Ben, 2026-12-17). */
+    static final int STONE_SLOT_SETTING_SLOT = 12;
+
+    /** Switch the Ability Stone on or off. Row 3, column 4: directly below the stone's selector (Ben, 2026-12-17). */
+    static final int STONE_TOGGLE_SETTING_SLOT = 21;
 
     /**
      * Every settings button, so the filler and the click handler read one list.
@@ -102,7 +103,7 @@ final class SettingsMenuLayout {
             STONE_SLOT_SETTING_SLOT, STONE_TOGGLE_SETTING_SLOT);
 
     /**
-     * Everything that is plain filler -- all of it except the settings and the two buttons.
+     * Everything that is plain filler -- all of it except the settings, the header and the two buttons.
      *
      * <p>Built by SET SUBTRACTION, the construction {@code NexusMenuLayout.FILLER_SLOTS} uses:
      * <b>a filler pane painted over a live button is invisible until someone clicks it.</b>
@@ -113,6 +114,7 @@ final class SettingsMenuLayout {
         Set<Integer> slots = new LinkedHashSet<>();
         for (int slot = 0; slot < SIZE; slot++) slots.add(slot);
         slots.removeAll(SETTING_SLOTS);
+        slots.remove(HEADER_SLOT);
         slots.remove(BACK_SLOT);
         slots.remove(CLOSE_SLOT);
         return Set.copyOf(slots);

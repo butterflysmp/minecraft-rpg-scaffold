@@ -21,12 +21,18 @@ import java.util.function.Supplier;
  * <p>Which inventory slot the star lives in; and the Ability Stone's slot and its switch:
  *
  * <pre>
- *   Nexus  ->  Settings  ->  Nexus Slot
- *              Settings  ->  Ability Stone Slot, and its toggle in place
+ *   Nexus  ->  Settings  ->  Nexus Menu Slot Selector       (the Nexus slot picker)
+ *              Settings  ->  Ability Stone Slot Selector    (the stone's picker), and its toggle in place
  * </pre>
  *
+ * <p><b>THE SCREEN'S ICONS ARE PLAIN MENU ICONS</b> (Ben, 2026-12-17: a redstone torch header, a Nether Star and an
+ * Echo Shard for the two selectors). They are built by {@link MenuIcons#icon}, which writes the menu-icon marker and
+ * nothing else, so neither is the real Nexus star nor the real Ability Stone: those are known by their own PDC keys
+ * ({@code NexusItems.isNexus}, {@code StoneItems.isStone}), never by material. And none can be taken out: this menu has
+ * no input slots and {@code Menu.handleClick} cancels every click first.
+ *
  * <p><b>THE STAR HAS NO SWITCH SINCE S9</b> (Ben, 2026-12-06: "2. Yes, there's no live server yet so it doesn't
- * matter"). Its toggle, at slot 24, is gone and the cell is filler. The star is always on: a stored
+ * matter"). Its toggle, then at slot 24, is gone. The star is always on: a stored
  * {@code starEnabled=false} is left in the file and read by nothing, and the join and respawn paths converge the star
  * into its slot like anyone's.
  *
@@ -115,7 +121,7 @@ public final class SettingsMenu extends Menu {
         if (click.slot() == SettingsMenuLayout.STONE_TOGGLE_SETTING_SLOT) {
             setStone(!profiles.stoneEnabled(viewer.getUniqueId()));
         }
-        // Filler is inert and deliberately has no branch of its own.
+        // Filler and the header (HEADER_SLOT) are inert and deliberately have no branch of their own.
     }
 
     /**
@@ -174,30 +180,17 @@ public final class SettingsMenu extends Menu {
         getInventory().setItem(SettingsMenuLayout.BACK_SLOT,
                 MenuIcons.back(Material.ARROW, "the Nexus"));
 
-        int current = NexusSlots.chosenSlotOf(viewer, profiles);
-        String where = current == io.github.butterflysmp.rpg.paper.nexus.NexusLock.NO_LOCKED_SLOT
-                ? "not known yet"
-                : NexusSlotPickerLayout.slotName(current);
+        getInventory().setItem(SettingsMenuLayout.HEADER_SLOT,
+                MenuIcons.icon(HEADER_ICON, headerName(), headerLore()));
 
-        getInventory().setItem(SettingsMenuLayout.SLOT_SETTING_SLOT, MenuIcons.icon(
-                Material.ITEM_FRAME,
-                MenuIcons.name("Nexus Slot"),
-                List.of(MenuIcons.line("Currently: " + where, NamedTextColor.DARK_GRAY),
-                        MenuIcons.line("Click to choose a different cell.",
-                                NamedTextColor.DARK_GRAY))));
+        String where = whereOf(NexusSlots.chosenSlotOf(viewer, profiles));
+        getInventory().setItem(SettingsMenuLayout.SLOT_SETTING_SLOT,
+                MenuIcons.icon(NEXUS_SELECTOR_ICON, nexusSelectorName(), nexusSelectorLore(where)));
 
-        // THE ABILITY STONE'S ROW, directly below the star's (PLAN-build-system.md 2.5). Same two cells,
-        // same wording shape, so the pair reads as one table.
-        int stoneSlot = NexusSlots.stoneChosenSlotOf(viewer, profiles);
-        String stoneWhere = stoneSlot == io.github.butterflysmp.rpg.paper.nexus.NexusLock.NO_LOCKED_SLOT
-                ? "not known yet"
-                : NexusSlotPickerLayout.slotName(stoneSlot);
-        getInventory().setItem(SettingsMenuLayout.STONE_SLOT_SETTING_SLOT, MenuIcons.icon(
-                Material.ITEM_FRAME,
-                MenuIcons.name("Ability Stone Slot"),
-                List.of(MenuIcons.line("Currently: " + stoneWhere, NamedTextColor.DARK_GRAY),
-                        MenuIcons.line("Click to choose a different hotbar cell.",
-                                NamedTextColor.DARK_GRAY))));
+        // THE ABILITY STONE'S COLUMN: its selector in row 2, its switch directly below in row 3 (Ben, 2026-12-17).
+        String stoneWhere = whereOf(NexusSlots.stoneChosenSlotOf(viewer, profiles));
+        getInventory().setItem(SettingsMenuLayout.STONE_SLOT_SETTING_SLOT,
+                MenuIcons.icon(STONE_SELECTOR_ICON, stoneSelectorName(), stoneSelectorLore(stoneWhere)));
         boolean stoneEnabled = profiles.stoneEnabled(viewer.getUniqueId());
         getInventory().setItem(SettingsMenuLayout.STONE_TOGGLE_SETTING_SLOT, MenuIcons.icon(
                 stoneEnabled ? Material.LIME_DYE : Material.GRAY_DYE,
@@ -208,5 +201,69 @@ public final class SettingsMenu extends Menu {
                                 NamedTextColor.DARK_GRAY))
                         : List.of(MenuIcons.line("Click to put it back in " + stoneWhere + ".",
                                 NamedTextColor.DARK_GRAY))));
+    }
+
+    // ---- WHAT THE HEADER AND THE TWO SELECTORS SHOW, as plain values a unit test can read without a server ----
+    // (An ItemStack needs a running server; a Material and a Component do not. SettingsMenuTest reads these.)
+
+    /** The header's picture (Ben, 2026-12-17: "a Redstone torch item in the top middle slot"). */
+    static final Material HEADER_ICON = Material.REDSTONE_TORCH;
+
+    /** The Nexus selector's picture (Ben, 2026-12-17: "change it's material to Nether Star"). */
+    static final Material NEXUS_SELECTOR_ICON = Material.NETHER_STAR;
+
+    /** The stone selector's picture (Ben, 2026-12-17: "change it's material to Echo Shard"). */
+    static final Material STONE_SELECTOR_ICON = Material.ECHO_SHARD;
+
+    /** Where an item sits, in words: the picker's cell name, or "not known yet" before the profile has loaded. */
+    static String whereOf(int inventorySlot) {
+        return inventorySlot == io.github.butterflysmp.rpg.paper.nexus.NexusLock.NO_LOCKED_SLOT
+                ? "not known yet"
+                : NexusSlotPickerLayout.slotName(inventorySlot);
+    }
+
+    /** Ben, 2026-12-17: "a lime name that says "Settings"". GREEN is Minecraft's lime, the "ON" switch's colour. */
+    static Component headerName() {
+        return MenuIcons.line("Settings", NamedTextColor.GREEN);
+    }
+
+    /**
+     * Ben, 2026-12-17: lore "Manage your settings here.". SEAT PLACEHOLDER 2026-12-17: the line's colour, GRAY; he gave
+     * none.
+     */
+    static List<Component> headerLore() {
+        return List.of(MenuIcons.line("Manage your settings here.", NamedTextColor.GRAY));
+    }
+
+    /** Ben, 2026-12-17: "Change the name of the Nexus Slot item to "Nexus Menu Slot Selector"". */
+    static Component nexusSelectorName() {
+        return MenuIcons.name("Nexus Menu Slot Selector");
+    }
+
+    /**
+     * Ben, 2026-12-17: first line "Click to move your Nexus Menu" (Light Gray), second line the slot it lies in (Dark
+     * grey). SEAT PLACEHOLDER 2026-12-17: the second line's wording, "Currently: &lt;where&gt;", kept from before; he
+     * gave none.
+     */
+    static List<Component> nexusSelectorLore(String where) {
+        return List.of(MenuIcons.line("Click to move your Nexus Menu", NamedTextColor.GRAY),
+                MenuIcons.line("Currently: " + where, NamedTextColor.DARK_GRAY));
+    }
+
+    /**
+     * Ben, 2026-12-17: "Same changes as #5 with the Ability Slot item". SEAT PLACEHOLDER 2026-12-17: the name; he gave
+     * no wording.
+     */
+    static Component stoneSelectorName() {
+        return MenuIcons.name("Ability Stone Slot Selector");
+    }
+
+    /**
+     * Ben's #5 shape, for the stone. SEAT PLACEHOLDER 2026-12-17: the first line's wording, and the second line's
+     * "Currently: &lt;where&gt;" kept from before; he gave neither.
+     */
+    static List<Component> stoneSelectorLore(String where) {
+        return List.of(MenuIcons.line("Click to move your Ability Stone", NamedTextColor.GRAY),
+                MenuIcons.line("Currently: " + where, NamedTextColor.DARK_GRAY));
     }
 }
