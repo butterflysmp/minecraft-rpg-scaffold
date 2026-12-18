@@ -2782,3 +2782,30 @@ blazes count (the seat told Ben they do: nothing in the drop path names spawners
 `gate-tiers.md` to the files it changed and names the clause.
 
 **The Skreel Spear's brief waits** for the Lantern's PR, to stack on it (`u4/i-skreel-spear`).
+
+### 2026-12-18. THE BLAZE LANTERN'S DROP IS BUILT: PR #593 (LIGHT). THE SKREEL SPEAR IS WITH ITS BUILDER
+
+**#593, `u4/h-blaze-lantern-drop` `f8d1e91012edf2bb3c27ae5d74c805da695f69e9`** (tree `0524e5b3`), one commit on
+`u4/g-dragon-reward` `2a56caee`. `Tier: LIGHT` by `gate-tiers.md` section 1's "Otherwise it is LIGHT" (the builder's
+application of the rule; no tier was lowered). Not booted.
+
+- **READ by the seat from origin:** 5 files, no main Java, no gate file. The one content rule: `source: mob_death`,
+  `applies_to: [blaze]`, `item: blaze_lantern`, `chance: 0.025`, ruled with Ben's words. `blaze_lantern.yml`: comments
+  only.
+- **The Lantern's own blaze cannot drop a Lantern, by two layers, not by the `mob_id` clause the brief assumed.** A
+  summoned body carries `summon_owner`, never `mob_id` (builder, READ: `SummonService`). Layer 1: our kill credit never
+  names a player for a summon (builder, READ: `MobHostility.harms(PLAYER, SUMMON)` false; `SummonWorldDamage.decide`
+  lets a summon take only a mob's hit). Layer 2, READ BY THE SEAT: `RpgListeners.onWorldDropDeath` is `HIGH` and adds
+  to `event.getDrops()` (`WorldDropService.onDeath`); `onSummonDeathDrops` is `HIGHEST` and clears the drops of any
+  body carrying `summon_owner`. **The seat's ruling: accepted, not a STOP.** The brief's STOP was "not excluded"; it is
+  excluded in effect, twice, and the builder said plainly which clause does it. A new test pins it on the real
+  `decide`.
+- **Spawner blazes count** (builder, READ: nothing in the drop path reads a spawn reason). Looting does not change the
+  chance. A kill by his own summon credits him (INFERRED by the builder from the call sites).
+- Builder's suite (EXECUTED): core 3767, storage 138, paper 4102, 0 failures; the mutation `0.025 -> 0.25` reds two
+  named tests. A stray empty file was caught and removed before the push. CI on `f8d1e910` is read before more rests
+  on it.
+
+**The Skreel Spear's builder started** (Opus, own worktree) from `f8d1e910`, branch `u4/i-skreel-spear`, PR base
+`u4/h-blaze-lantern-drop`, from the brief of the entry above this one's (branch names updated; the epic pool it joins
+now holds three).
