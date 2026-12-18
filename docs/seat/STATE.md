@@ -2314,3 +2314,36 @@ seat's read).** READ BY THE SEAT from origin: every changed main-code line and b
 **RESTACK OWED BY THE SEAT, once W4 and R2 are pushed:** #587 (d) and its child (f) sit on `033999fa` (b), beside
 #588 (c). Both sides touch `MobSpawner`, `Keys`, `RpgListeners` and the count tests, so the restack onto c may
 conflict; a conflict in code goes to a builder, never resolved by the seat.
+
+### 2026-12-18. #589 (W4) BUILT AND REVIEWED; THE SEAT RESTACKED #587 AND #589 ONTO #588 (one line again)
+
+**#589 `u4/f-fight-waves-endermen`, FULL, built as `587263d0` on `819e227c`; CI green x2 on that head (the seat's
+read).** READ BY THE SEAT from origin: `ChannelAggro` whole, `FightWaves.channel` and every changed paper line, the
+roster's diff. No defect found. First-pass review: NO DEFECT; rulings 1 to 8 hold.
+- As ruled: while the phase is SLOW_CLOSE, a fodder Enderman with NO target is given the nearest participant inside
+  the ring (`Ring.contains`), on entering the phase and on every 20th fight tick; through `MobTargets.set(.., guard)`
+  only; nothing is cleared and no event cancelled. Lines `wave-channel-start|target|end`; the probe gains `angered=`.
+- **SAFETY READ (the builder's; 35.0 EXECUTED from `MobScaling.attackDamage(7.0, false, true, 100)`): an Enderman at
+  gear score 100 hits for 35; twelve may be alive; about one swing each a second (INFERRED); so 420 a second before
+  defence against Ben's 350, and the anger does not end.** UPDATE 4'S GATE CANNOT PUT BEN IN A LIVE WAVE FIGHT IN
+  SURVIVAL UNDER RULE BOOK SECTION 5 (20.000 at most). The gate's design is the seat's next hard problem.
+- Review gaps, for one small amendment LATER (batched, not yet sent): no same-world check between the Enderman and
+  the chosen player before the seam (safe today only because participants come from the site's world); `angered=`
+  counts owned bodies a channel ever targeted, `on_participant` is a live read, and the body does not say which is
+  which; no end line if the fight ends mid-channel; a non-Mob fodder would be skipped silently.
+- FINDING STANDS: `MobTargets`' javadoc names a `TargetSeamTest` that does not exist. One bare call exists
+  (`BlinkTomes.forget`, a clear, which the seam exempts). OPEN FOR THE SEAT.
+
+**THE RESTACK (the seat's own, by the procedure): `git rebase --onto 33d56347 033999fa` of the three waves commits.**
+- The only conflicts were in `docs/PLAYTEST.md`, twice (both sides add a line at the same spot): resolved by keeping
+  the Whisper's line and the waves' line, the second time the waves' line AS AMENDED (old line 1 before, 0 after; new
+  line 1; Whisper line 1; 0 markers; CR 92 of 92 lines). `Keys`, `MobSpawner`, `RpgListeners` auto-merged.
+- EXECUTED: each commit's patch outside `PLAYTEST.md` hashes the SAME before and after (three of three).
+- **EXECUTED on the restacked tree `f6152dea`, by the seat: `./mvnw clean package` exit 0; core 3735, storage 138,
+  paper 4052, no failure or error** (3678 + 28 + 29 and 4005 + 19 + 28: the two sides' additions, summed).
+- #587's base set to `u4/c-whisper-of-the-void` FIRST, then pushed with a lease:
+  `u4/d-fight-waves-spawn` `819e227c` -> **`fc1ebdee`**; `u4/f-fight-waves-endermen` `587263d0` -> **`cf07c8ef`**.
+  Wire read before and after. CI on the two new heads NOT YET READ.
+
+**THE LINE NOW:** gate/third-update `e5835afe` <- a `0b65b0f5` (#585) <- b `033999fa` (#586) <- c `33d56347` (#588)
+<- d `fc1ebdee` (#587) <- f `cf07c8ef` (#589). **R2 (the Eye) is being built on c and will be restacked onto f.**
