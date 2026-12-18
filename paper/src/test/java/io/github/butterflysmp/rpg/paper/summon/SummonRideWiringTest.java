@@ -81,7 +81,9 @@ class SummonRideWiringTest {
         int yield = at(l, "if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // J3: ridden, it stands down whole, before decide");
         assertEquals(tick + 1, yield, "J3: the first statement");
         assertEquals("held = Optional.empty();   // no target held", l.get(yield + 1));
-        assertEquals("burst = Optional.empty();   // a burst in progress ends; lastStart is kept (CC'S CALL)", l.get(yield + 2));
+        // RESTATED 2026-12-17 (the seat's brief "K", K3): the comment read "a burst in progress ends; lastStart is kept (CC'S
+        // CALL)" while the clock was the goal's private field. It is now the store's one clock per body, still kept.
+        assertEquals("burst = Optional.empty();   // a burst in progress ends; the store's burst clock is kept (K3)", l.get(yield + 2));
         assertEquals("return;", l.get(yield + 3), "J3: it returns");
         assertEquals("}", l.get(yield + 4));
         int owner = at(l, "Player owner = Bukkit.getPlayer(summon.owner());");
@@ -94,8 +96,12 @@ class SummonRideWiringTest {
                 "if (target != null) body.lookAt(target); else body.lookAt(owner);")) {
             assertTrue(yield < at(l, later), "J3: after the stand-down: " + later);
         }
-        assertEquals(2, code(l, "lastStart = "),
-                "J3, CC'S CALL: the burst clock is written only by its declaration and the burst step; the stand-down keeps it");
+        // RESTATED 2026-12-17 (K3): this read assertEquals(2, code(l, "lastStart = ")), the private field's declaration and
+        // the burst step's write. The clock moved to the store; the one remaining hit is the local read from it, and the
+        // stand-down still writes no clock (SaddleBurstWiringTest pins the read and the write).
+        assertEquals(1, code(l, "lastStart = "),
+                "J3, CC'S CALL, K3: the stand-down writes no burst clock; the one hit is the tick's read from the store");
+        assertEquals(0, code(l.subList(yield, yield + 5), "burstBegan("), "the stand-down keeps the store's clock");
     }
 
     @Test
@@ -198,7 +204,9 @@ class SummonRideWiringTest {
         assertTrue(body < bite && bite < ray, "R10: before the ray");
         assertTrue(bite < charge, "R10: and before the charge, so it costs nothing");
         List<String> l = rides();
-        int clock = at(l, "if (remaining > 0) {");
+        // RESTATED 2026-12-17 (brief "K", K4): this read at(l, "if (remaining > 0) {"), found once in the file; the saddle's
+        // burst now has its own clock check of the same words, so the bite's is found from the bite's own head.
+        int clock = at(l, at(l, "public boolean bite(Player him, UUID id) {"), "if (remaining > 0) {");
         assertEquals("ctx.log().info(SummonTrace.biteRefused(summon.get(), vec(body.getLocation()), remaining, now));", l.get(clock + 1));
         int lands = at(l, "SummonBites.bite(ctx, summon.get(), def.get().bite().get(), body, body.getEyeHeight(),");
         assertEquals("him.getLocation().getYaw(), null, true, now);", l.get(lands + 1),

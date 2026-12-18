@@ -77,7 +77,8 @@ public final class SummonSentryGoal implements Goal<Mob> {
     private final double scaledEye;
     private Optional<SummonSentry.Held> held = Optional.empty();
     private Optional<SummonSentry.Burst> burst = Optional.empty();
-    private long lastStart = SummonSentry.NEVER;
+    // K3 (the seat's brief "K", 2026-12-17): the burst clock is no longer a field here. It is the store's ONE per body
+    // (SummonStore.lastBurst), shared with the saddle's burst, read and written on each tick below.
 
     SummonSentryGoal(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Sentry def, Mob body,
                      double scaledEye) {
@@ -113,15 +114,15 @@ public final class SummonSentryGoal implements Goal<Mob> {
     /**
      * J3 (the seat's brief "J", 2026-12-17): RIDDEN, IT STANDS DOWN WHOLE, as the wolf's goal does (R4): no decision, no
      * teleport back, no target held, no burst begun or continued, no hover velocity and no {@code lookAt}; the ride loop
-     * alone moves the body. A burst in progress at the mount ends here, silently (no {@code burst-end} line). CC'S CALL: the
-     * burst clock {@code lastStart} is KEPT across the ride, so after he gets off the next burst still waits out
-     * {@code burst_every_ticks} from the last burst's first shot (alternative: reset it, and the blaze may fire on its first
-     * tick after the dismount). Off, the goal carries on as before on its next tick.
+     * alone moves the body. A burst in progress at the mount ends here, silently (no {@code burst-end} line). The burst
+     * clock is KEPT across the ride (J3's CC'S CALL), and since K3 (2026-12-17) it is the store's ONE clock per body, which
+     * the saddle's burst also starts: after he gets off, the goal's next burst waits out {@code burst_every_ticks} from the
+     * last burst of EITHER kind. Off, the goal carries on as before on its next tick.
      */
     @Override public void tick() {
         if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // J3: ridden, it stands down whole, before decide
             held = Optional.empty();   // no target held
-            burst = Optional.empty();   // a burst in progress ends; lastStart is kept (CC'S CALL)
+            burst = Optional.empty();   // a burst in progress ends; the store's burst clock is kept (K3)
             return;
         }
         Player owner = Bukkit.getPlayer(summon.owner());
@@ -152,13 +153,14 @@ public final class SummonSentryGoal implements Goal<Mob> {
 
         boolean heldInSight = d.target().flatMap(id -> find(id, candidates))
                 .map(SummonSentry.Candidate::inSight).orElse(false);
+        long lastStart = ctx.summons().lastBurst(body.getUniqueId());   // K3: the ONE clock, either kind's last start
         SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now);
         step.ended().ifPresent(b -> ctx.log().info(SummonTrace.burstEnd(summon, at, b, def.shots(), now)));
         burst = step.burst();
-        lastStart = step.lastStart();
+        if (step.lastStart() != lastStart) ctx.summons().burstBegan(body.getUniqueId(), step.lastStart());   // K3: a goal burst began
         Entity target = d.target().map(Bukkit::getEntity).orElse(null);
         if (step.fire().isPresent() && target instanceof LivingEntity victim) {
-            shoot(owner, victim, step.fire().get(), lastStart, now);
+            shoot(owner, victim, step.fire().get(), step.lastStart(), now);
         }
 
         // M4: the hover, target or not. Never toward the target.

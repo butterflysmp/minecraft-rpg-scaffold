@@ -248,6 +248,37 @@ public final class SummonSentry {
         return new BurstStep(Optional.empty(), Optional.empty(), lastStart, Optional.empty());
     }
 
+    // ------------------------------------------------------------------------------------------------ the saddle's burst (K)
+
+    /**
+     * K2 (the seat's brief "K", 2026-12-17; Ben: "Its 3-bolt burst"): the ticks after his click at which each saddle bolt
+     * leaves, {@code k x shot_gap_ticks} for {@code k} from 0 to {@code shots - 1}. The first is the click's own tick. The
+     * shipped blaze: 0, 4, 8.
+     */
+    public static List<Long> saddleShotTicks(SummonDefinition.Sentry def) {
+        List<Long> out = new ArrayList<>(def.shots());
+        for (int k = 0; k < def.shots(); k++) out.add((long) k * def.shotGapTicks());
+        return List.copyOf(out);
+    }
+
+    /**
+     * K2: HIS LOOK, a unit vector from his yaw and pitch in degrees, by the same arithmetic as Bukkit's
+     * {@code Location#getDirection} (the Mark's ray reads that): {@code y = -sin(pitch)}, the level part {@code cos(pitch)}
+     * split as {@code x = -cos(pitch) sin(yaw)}, {@code z = cos(pitch) cos(yaw)}. Straight up or down the level part is
+     * {@code cos(+-90 degrees)}, a tiny number and never a division, so it is never NaN (executed in its test).
+     */
+    public static Vec3 look(double yawDegrees, double pitchDegrees) {
+        double yaw = Math.toRadians(yawDegrees);
+        double pitch = Math.toRadians(pitchDegrees);
+        double level = Math.cos(pitch);
+        return new Vec3(-level * Math.sin(yaw), -Math.sin(pitch), level * Math.cos(yaw));
+    }
+
+    /** K2: where one saddle bolt flies: from the blaze's eye along HIS look at that bolt's tick, {@code range} blocks out. */
+    public static Vec3 saddleAim(Vec3 from, double yawDegrees, double pitchDegrees, double range) {
+        return from.add(look(yawDegrees, pitchDegrees).scale(range));
+    }
+
     // ------------------------------------------------------------------------------------------------ the hover (M4)
 
     /**

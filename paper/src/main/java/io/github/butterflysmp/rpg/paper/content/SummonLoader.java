@@ -321,8 +321,9 @@ public final class SummonLoader {
         for (String key : r.getKeys(false)) {
             if (flies && FLY_KEY.equals(key)) continue;
             if (!RIDE_KEYS.contains(key) && !KNOCK_OFF_KEY.equals(key)) {
+                // K12 (2026-12-17): a sentry's ride also declares fly, so its refusal names it; a guard's reads as before
                 throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS
-                        + " and, optionally, " + KNOCK_OFF_KEY);
+                        + (flies ? ", " + FLY_KEY : "") + " and, optionally, " + KNOCK_OFF_KEY);
             }
         }
         if (r.contains(KNOCK_OFF_KEY) && !r.isBoolean(KNOCK_OFF_KEY)) {

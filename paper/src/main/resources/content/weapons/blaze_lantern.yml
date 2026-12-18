@@ -50,6 +50,7 @@ triggers:
     description:                                    # SEAT PLACEHOLDER 2026-12-01
       - "Turns your blaze's fire on the mob you point at"
       - "(up to 32 blocks). It does not leave your side."
+      - "While riding it: your blaze fires its burst where you look."   # SEAT PLACEHOLDER 2026-12-17 (K9)
     cast:
       type: direct_summon
       reach: 32                                     # SEAT PLACEHOLDER 2026-12-01 (the whistle's)

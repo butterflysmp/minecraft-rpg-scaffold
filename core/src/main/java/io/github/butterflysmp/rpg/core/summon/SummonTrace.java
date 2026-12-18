@@ -129,9 +129,9 @@ public final class SummonTrace {
     }
 
     /**
-     * A SADDLE JUMP THAT DID NOT LEAP (the seat's R9, 2026-12-08): the identity fields; the first refusal
-     * ({@link SummonLeap#mayLaunch}'s order: flying, cooldown, airborne); and the ticks left on its leap clock (0 when the
-     * clock is not why).
+     * A SADDLE JUMP THAT DID NOT LEAP (the seat's R9, 2026-12-08): the identity fields; the first refusal (the saddle's
+     * order in {@link SummonLeap#mayLaunch}: flying, then airborne; since W1, 2026-12-17, a saddle's line never reads
+     * {@code reason=cooldown}); and the ticks left on its leap clock, written for reading only.
      */
     public static String leapRefused(SummonStore.Summon s, Vec3 at, SummonLeap.Refusal reason, long remaining, long tick) {
         return String.format(Locale.ROOT, "SUMMON leap-refused %s reason=%s remaining=%d tick=%d", where(s, at),
@@ -141,6 +141,34 @@ public final class SummonTrace {
     /** A SADDLE BITE ON ITS CLOCK (the seat's R10, 2026-12-08): the identity fields and the ticks left before it may bite. */
     public static String biteRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
         return String.format(Locale.ROOT, "SUMMON bite-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
+    }
+
+    /**
+     * A SADDLE CLICK ON THE BURST CLOCK (the seat's brief "K", K4, 2026-12-17), in the shape of {@link #biteRefused}: the
+     * identity fields and the ticks left on the body's ONE burst clock. The click is consumed; no Mark.
+     */
+    public static String burstRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
+        return String.format(Locale.ROOT, "SUMMON burst-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
+    }
+
+    /**
+     * ONE SADDLE BOLT (K8): its own kind, {@code saddle-shot}, so a gate tells it from the goal's {@code SUMMON shot}, which
+     * names a victim this one has none of. {@code at=} is where it leaves (the blaze's eye); {@code n/shots}; {@code burst=}
+     * the tick of the click; his {@code yaw} and {@code pitch} at THIS bolt's tick; and the aim point it flies toward.
+     */
+    public static String saddleShot(SummonStore.Summon s, Vec3 from, int n, int shots, long burst, float yaw, float pitch,
+                                    Vec3 aim, long tick) {
+        return String.format(Locale.ROOT, "SUMMON saddle-shot %s n=%d/%d burst=%d yaw=%.2f pitch=%.2f aim=%.2f %.2f %.2f"
+                + " tick=%d", where(s, from), n, shots, burst, yaw, pitch, aim.x(), aim.y(), aim.z(), tick);
+    }
+
+    /**
+     * A SADDLE BOLT THAT STOPPED ON A BODY IT SPARES (the seat's ruling of K6, 2026-12-17): the identity fields, the body
+     * spared, and why. It took nothing: no damage, no element, no hit line. {@code at=} is the blaze's feet when read.
+     */
+    public static String boltSpared(SummonStore.Summon s, Vec3 at, UUID victim, long tick) {
+        return String.format(Locale.ROOT, "SUMMON bolt-spared %s victim=%s reason=passive tick=%d", where(s, at), victim,
+                tick);
     }
 
     /**
