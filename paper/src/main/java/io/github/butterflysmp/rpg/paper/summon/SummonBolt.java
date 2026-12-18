@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.combat.DefenseRule;
 import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.combat.ProjectileFlight;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
+import io.github.butterflysmp.rpg.core.summon.SummonBite;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -52,6 +53,23 @@ final class SummonBolt {
      */
     static boolean launch(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
                           int lifetimeTicks, String trail, String shotVisual, double amount, double authored) {
+        return fly(ctx, summon, body, from, aim, speed, lifetimeTicks, trail, shotVisual, amount, authored, false);   // K6: a goal's bolt, never spared
+    }
+
+    /**
+     * K2 and the seat's ruling of K6 (2026-12-17, SEAT PLACEHOLDER, open for Ben): A SADDLE'S BOLT, the same flight and the
+     * same hit as {@link #launch}, but a strike on a body the saddle's bite would spare ({@link SummonBite#boltSpares}: a
+     * passive body) deals it NOTHING (no damage, no element, no hit line) and writes one {@code SUMMON bolt-spared} line.
+     * The bolt is spent there. The flight itself ({@code ProjectileFlight}) is untouched.
+     */
+    static boolean saddle(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
+                          int lifetimeTicks, String trail, String shotVisual, double amount, double authored) {
+        return fly(ctx, summon, body, from, aim, speed, lifetimeTicks, trail, shotVisual, amount, authored, true);   // K6: from the saddle
+    }
+
+    private static boolean fly(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
+                               int lifetimeTicks, String trail, String shotVisual, double amount, double authored,
+                               boolean fromSaddle) {
         Vec3 along = aim.subtract(from);
         if (along.lengthSquared() < 1e-12) return false;
         Vec3 velocity = along.normalize().scale(speed);
@@ -63,6 +81,10 @@ final class SummonBolt {
                 new ProjectileFlight.Look(trail, null), null, () -> ctx.summons().owns(bodyId),
                 (struck, point) -> {
                     if (struck == null) return;
+                    if (SummonBite.boltSpares(fromSaddle, struck.state().passive(), struck.id())) {   // K6: spent, and nothing dealt
+                        ctx.log().info(SummonTrace.boltSpared(summon, vec(Bukkit.getEntity(bodyId)), struck.id(), Bukkit.getCurrentTick()));
+                        return;
+                    }
                     struck.handle().applyDamageAs(MobHostility.Side.SUMMON, amount,
                             summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
                     Entity self = Bukkit.getEntity(bodyId);   // FOLIA DEBT: read off the body's region; correct on Paper
@@ -71,5 +93,12 @@ final class SummonBolt {
                             struck.id(), authored, amount, summon.element(), Bukkit.getCurrentTick()));
                 });
         return true;
+    }
+
+    /** The body's feet, or null when it is gone (the line then reads {@code at=unknown}). FOLIA DEBT, as the hit's read. */
+    private static Vec3 vec(Entity self) {
+        if (self == null) return null;
+        Location at = self.getLocation();
+        return new Vec3(at.getX(), at.getY(), at.getZ());
     }
 }

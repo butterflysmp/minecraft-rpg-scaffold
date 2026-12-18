@@ -125,6 +125,23 @@ public final class SummonBite {
     public static final double LEVEL_EPSILON = 1e-6;
 
     /**
+     * A1: THE ONE SPARING RULE. A passive body is spared unless it is the one aimed at ({@code aimedAt}, null for none).
+     * The bite asks it ({@link #bitten}), and so does a saddle's bolt ({@link #boltSpares}), so the two cannot drift.
+     */
+    public static boolean spares(boolean passive, UUID body, UUID aimedAt) {
+        return passive && !body.equals(aimedAt);
+    }
+
+    /**
+     * K6, THE SEAT'S RULING (2026-12-17, SEAT PLACEHOLDER, open for Ben): a bolt that left FROM THE SADDLE and stopped on a
+     * body the saddle's bite would spare (aimed at nothing, so every passive body) deals it nothing. A goal's own bolt is
+     * never spared here: it still lands on a passive body in its path, as before.
+     */
+    public static boolean boltSpares(boolean fromSaddle, boolean passive, UUID body) {
+        return fromSaddle && spares(passive, body, null);
+    }
+
+    /**
      * Every body the bite reaches, nearest first by level distance (W1).
      *
      * @param feet       the wolf's feet
@@ -157,7 +174,7 @@ public final class SummonBite {
             // c: HEIGHT, the two spans overlap, the wolf's widened by vertical
             if (at.y() > wolfTop + bite.vertical() || at.y() + c.state().eyeHeight() < feet.y() - bite.vertical()) continue;
             if (!MobHostility.summonHarms(c.state().side(), c.state().passive())) continue;
-            if (c.state().passive() && !c.id().equals(aimedAt)) continue;   // A1: the area arm (U1); aimed, it lands
+            if (spares(c.state().passive(), c.id(), aimedAt)) continue;   // A1: the area arm (U1); aimed, it lands
             if (!sightClear.test(eye, c.state().sightPoint())) continue;
             in.add(new In(c, level));
         }

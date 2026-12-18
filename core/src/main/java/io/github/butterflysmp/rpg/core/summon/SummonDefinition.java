@@ -119,7 +119,8 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * @param autoMax       BLOCKS, the same, inclusive: the farthest
      * @param autoLandShort BLOCKS: an own leap's travel is the distance less this, so it lands short of the target
      * @param autoMaxRise   BLOCKS: the most the target's feet may lie above or below the wolf's for an own leap
-     * @param cooldownTicks TICKS from one launch to the next, ridden or not (one clock per body)
+     * @param cooldownTicks TICKS the wolf's OWN leap waits after any launch, its own or the saddle's (one clock per body);
+     *                      the saddle's jump never waits on it (W1, 2026-12-17)
      * @param visual        a visual id, played at its feet at the launch
      */
     public record Leap(double distance, double launchUp, double autoMin, double autoMax, double autoLandShort,

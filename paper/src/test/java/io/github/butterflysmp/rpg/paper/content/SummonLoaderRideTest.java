@@ -174,6 +174,19 @@ class SummonLoaderRideTest {
         refuses(blaze + "  flying: true\n" + FLY, "'ride.flying' is not a ride key");
     }
 
+    /**
+     * K12 (the seat's amendment 1 to brief "K", 2026-12-17): an unknown ride key's refusal names {@code fly} for a SENTRY's
+     * ride, which requires it, and only there. Each message asserted WHOLE, so a partial change cannot hide in a contains.
+     */
+    @Test
+    void k12_aSentrysUnknownRideKeyRefusalNamesFly_aGuardsIsUnchanged() throws IOException {
+        refuses(blazeWithoutRide() + RIDE + "  flying: true\n" + FLY, "'ride.flying' is not a ride key; the ride declares only"
+                + " [speed, step_height, notice_ticks], fly and, optionally, can_be_knocked_off");
+        refuses(wolf() + RIDE + "  flying: true\n", "'ride.flying' is not a ride key; the ride declares only"
+                + " [speed, step_height, notice_ticks] and, optionally, can_be_knocked_off");
+        assertTrue(warnings.stream().noneMatch(w -> w.contains("fly and")), "the guard's names no fly: " + warnings);
+    }
+
     /** J4, EXECUTED on the real file through the real loader: the blaze's ride, every number as the brief gives it. */
     @Test
     void j4_theShippedBlazesRide_throughTheRealLoader() {

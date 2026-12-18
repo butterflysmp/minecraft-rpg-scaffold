@@ -5,6 +5,7 @@ import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonLeap;
 import io.github.butterflysmp.rpg.core.summon.SummonRegistry;
 import io.github.butterflysmp.rpg.core.summon.SummonRide;
+import io.github.butterflysmp.rpg.core.summon.SummonSentry;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -207,6 +208,66 @@ public final class SummonRides {
         BiteSweep.heal(him.getInventory().getItemInMainHand(), summon.get().weaponId(), ctx.keys());   // S2: one minted before
         sweep(him, id, now);   // S1: the sweep for the clock the bite just started
         return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ K1 to K5: the burst
+
+    /**
+     * K1 (the seat's brief "K", 2026-12-17; Ben: "Left click with the Blaze Lantern while riding it shoots it's main fireball
+     * attack", his choice "Its 3-bolt burst"): his left click with the weapon, from the {@code direct_summon} path BEFORE its
+     * ray, as R10's bite. True when he rides THIS body and its summon is a SENTRY that can be ridden: the click IS the
+     * saddle's burst (no ray, no order, no cost), or, on the body's ONE burst clock (K3), one {@code SUMMON burst-refused}
+     * line and nothing else (K4). False otherwise, and the Mark runs as before.
+     *
+     * <p>K2: {@code burst_shots} bolts, {@code shot_gap_ticks} apart, the first on this tick, each from the body's eye along
+     * HIS look AT ITS OWN TICK ({@link #saddleShot}). The later ones are scheduled on the body's entity scheduler and fire
+     * only while the ride this click was made in stands (K5). The eye: the body's own, scaled by now, as the saddle's bite
+     * reads it (CC'S CALL; the goal's spawn-time {@code scaledEye} is private to the goal).
+     */
+    public boolean burst(Player him, UUID id) {
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        if (r.isEmpty() || !r.get().body().equals(id)) return false;
+        Optional<SummonStore.Summon> summon = ctx.summons().of(id);
+        if (summon.isEmpty() || !(Bukkit.getEntity(id) instanceof Mob body)) return false;
+        Optional<SummonDefinition.Sentry> sentry = registry.get().find(summon.get().summonId())
+                .map(SummonDefinition::kind)
+                .filter(k -> k instanceof SummonDefinition.Sentry s && s.ride().isPresent())
+                .map(k -> (SummonDefinition.Sentry) k);
+        if (sentry.isEmpty()) return false;
+        long now = Bukkit.getCurrentTick();
+        long remaining = ctx.summons().burstRemaining(id, now, sentry.get().burstEveryTicks());
+        if (remaining > 0) {
+            ctx.log().info(SummonTrace.burstRefused(summon.get(), vec(body.getLocation()), remaining, now));
+            return true;
+        }
+        ctx.summons().burstBegan(id, now);   // K3: the ONE clock, started before the first bolt
+        long serial = r.get().serial();
+        List<Long> ticks = SummonSentry.saddleShotTicks(sentry.get());
+        for (int k = 0; k < ticks.size(); k++) {
+            int n = k + 1;
+            if (ticks.get(k) == 0) saddleShot(him, body, summon.get(), sentry.get(), serial, n, now);
+            else ctx.scheduler().onEntityLater(body, () -> saddleShot(him, body, summon.get(), sentry.get(), serial, n, now),
+                    ticks.get(k));
+        }
+        return true;
+    }
+
+    /**
+     * K2, K5: ONE SADDLE BOLT, on the body's thread. Fired only while the ride the click was made in stands
+     * ({@link SummonRide#rideStands}); otherwise nothing, and no line. His yaw and pitch are read NOW, at this bolt's tick.
+     * The damage is the goal's own: {@code summon.damage()}, traced beside {@code summon.authoredDamage()}.
+     */
+    private void saddleShot(Player him, Mob body, SummonStore.Summon summon, SummonDefinition.Sentry sentry, long serial,
+                            int n, long burst) {
+        if (!SummonRide.rideStands(ctx.summons().riding(him.getUniqueId()), body.getUniqueId(), serial, body.isValid(),
+                body.getPassengers().contains(him))) return;   // K5: off, ejected, a new ride, or the body ended
+        Location look = him.getLocation();
+        Vec3 from = SummonBolt.eye(body, body.getEyeHeight());
+        Vec3 aim = SummonSentry.saddleAim(from, look.getYaw(), look.getPitch(), sentry.range());
+        ctx.log().info(SummonTrace.saddleShot(summon, from, n, sentry.shots(), burst, look.getYaw(), look.getPitch(), aim,
+                Bukkit.getCurrentTick()));
+        SummonBolt.saddle(ctx, summon, body, from, aim, sentry.boltSpeed(), sentry.boltLifetimeTicks(), sentry.boltTrail(),
+                sentry.shotVisual(), summon.damage(), summon.authoredDamage());
     }
 
     /**

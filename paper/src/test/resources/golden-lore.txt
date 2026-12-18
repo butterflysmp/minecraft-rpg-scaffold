@@ -33,6 +33,7 @@
    "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Turns your blaze's fire on the mob you point at" color=#AAAAAA O=. B=. S=. U=. I=F
    "(up to 32 blocks). It does not leave your side." color=#AAAAAA O=. B=. S=. U=. I=F
+   "While riding it: your blaze fires its burst where you look." color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F

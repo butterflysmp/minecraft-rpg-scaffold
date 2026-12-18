@@ -77,10 +77,19 @@ public final class SummonStore {
     private final Map<UUID, Long> lastBite = new HashMap<>();
 
     /**
-     * THE LEAP CLOCK (the seat's L4, 2026-12-08): the tick of each body's last LAUNCH, ONE per body, shared by its own leaps
-     * and the saddle's jump. Its period is the leap block's {@code cooldown_ticks} (Ben: "cooldown for the jump is 3s").
+     * THE LEAP CLOCK (the seat's L4, 2026-12-08): the tick of each body's last LAUNCH, ONE per body, still written by its own
+     * leaps and the saddle's jump alike. Since W1 (2026-12-17, Ben: "Remove the cooldown on the jump while riding") only the
+     * wolf's OWN leap waits on its period, the leap block's {@code cooldown_ticks}; the saddle's jump never does.
      */
     private final Map<UUID, Long> lastLeap = new HashMap<>();
+
+    /**
+     * THE BURST CLOCK (the seat's brief "K", K3, 2026-12-17; Ben: "Same numbers ridden or not, as the wolf's bite is"): the
+     * tick each body's last burst BEGAN, ONE per body, shared by the sentry goal's own bursts and the saddle's. A burst of
+     * either kind may begin only {@code burst_every_ticks} after the last of either kind began. Until K3 this was the goal's
+     * private {@code lastStart}. Gone with the body ({@link #forget}).
+     */
+    private final Map<UUID, Long> lastBurst = new HashMap<>();
 
     /** L4: the bodies whose leap flight is running now (from the launch to its end). */
     private final Set<UUID> flights = new HashSet<>();
@@ -109,6 +118,7 @@ public final class SummonStore {
         current.remove(body);
         lastBite.remove(body);
         lastLeap.remove(body);
+        lastBurst.remove(body);
         flights.remove(body);
         UUID rider = riderOf.remove(body);
         if (rider != null) rides.remove(rider);
@@ -165,6 +175,36 @@ public final class SummonStore {
     /** L4's bound, for its test: how many flights are running. */
     public synchronized int flightsRunning() {
         return flights.size();
+    }
+
+    /**
+     * K3: the tick this body's last burst began, either kind; {@link SummonSentry#NEVER} when it never burst, so the first
+     * may begin at once. The goal hands this to {@link SummonSentry#burst} as its {@code lastStart}.
+     */
+    public synchronized long lastBurst(UUID body) {
+        Long last = lastBurst.get(body);
+        return last == null ? SummonSentry.NEVER : last;
+    }
+
+    /**
+     * K3: ticks before a burst of either kind may begin on this body; 0 when it may. Ready when {@code now - last >= every},
+     * exactly {@link SummonSentry#burst}'s start rule, so the goal and the saddle cannot disagree.
+     */
+    public synchronized long burstRemaining(UUID body, long now, int everyTicks) {
+        Long last = lastBurst.get(body);
+        return last == null ? 0 : Math.max(0, last + everyTicks - now);
+    }
+
+    /** K3: a burst of either kind began on this body at {@code now}. Only an owned body keeps a clock; false for any other. */
+    public synchronized boolean burstBegan(UUID body, long now) {
+        if (!byBody.containsKey(body)) return false;
+        lastBurst.put(body, now);
+        return true;
+    }
+
+    /** K3's bound, for its test: how many bodies have a burst clock. Never more than the owned bodies. */
+    public synchronized int burstClocks() {
+        return lastBurst.size();
     }
 
     /** B5's bound, for its test: how many bodies have a bite clock. Never more than the owned bodies. */
@@ -228,6 +268,7 @@ public final class SummonStore {
         current.clear();   // R3
         lastBite.clear();
         lastLeap.clear();
+        lastBurst.clear();
         flights.clear();
         rides.clear();
         riderOf.clear();
