@@ -59,7 +59,9 @@ class FightRiftSourceTest {
         String path = body(f, "private String enterPath(Player p, boolean withDragon,");
         assertEquals(5, count(path, "return refused(done, "), "each early refusal tells the door");
         assertEquals(1, count(path, "return join(p, a, f, done);"));
-        assertEquals(1, count(path, "finishEndStart(who, f, w, withDragon, done)"), "the END world's check carries it");
+        // RESTATED 2026-12-18 (F10 part 3): the END world's check also carries withWaves; the same needle, one argument longer.
+        assertEquals(1, count(path, "finishEndStart(who, f, w, withDragon, withWaves, done)"),
+                "the END world's check carries it");
         String join = body(f, "private String join(Player p, ArenaFight a, FightContent f,");
         int teleport = join.indexOf("p.teleportAsync(entry);");
         int entered = join.indexOf("done.accept(new Entry.Entered(a.fight().id(), entry.clone()));");

@@ -1647,6 +1647,76 @@ fight yet. Part 3 wires it.*
   not count it.
 - the log lines: a release, a stall from the snapshot's `waitReason` and `waitingSinceTick`, and a failed spawn.
 
+### 6.13 F10 PART 3 AS BUILT (`u4/d-fight-waves-spawn`, 2026-12-18): THE FIGHT SPAWNS THEM
+
+Ben's words, the ones this implements: *"Endermen should spawn frequently throughout the fight but only agro the
+players inside either via normal vanilla agro or when the mage is channeling. For mob spawning I suggest a random wave
+roll system. ... when the previous group is basically defeated, say 25% of them left, the next group spawns in spread
+out throughout the arena."* Here an Enderman behaves as vanilla.
+
+**Where waves run (the seat's brief W3, part A, RULED):**
+- ON: `/rpg fight enter` (with the dragon), and a Rift with the dragon (the waves follow the dragon there; CC's call,
+  open for the seat).
+- OFF: every other dev fixture: `start`, `enter nodragon`, `enter nowaves`, `rift nodragon`. `start waves` and
+  `enter nodragon waves` ask for them.
+- Why: the frozen fight scenarios (`selftest/GATE-fight-*.yml`) were approved with no hostile mob in them and plan
+  little or no damage to the owner. A fixture that now spawned Knells into them would endanger him on a re-run.
+- Of the frozen scenarios, `GATE-fight-dragon`, `GATE-fight-end` and `GATE-fight-rules` use plain `/rpg fight enter`,
+  so waves WOULD run in them now. The seat rules before any of them is run again. No scenario was edited.
+
+**The wiring (`FightWaves`, owned by `FightInstance`, null when off):**
+- The director is built from `fight.waves()` with the fight's own `Random`. `fightStarted` at the fight's start;
+  `wavesStart` at once (`fight_start`) or on the first change of the ring's phase into `SLOW_CLOSE`
+  (`first_slow_close`, once, where `notePhaseForMage` sees phases).
+- The clock is the ring's `fightTick()`. Its only write is `fightTick++` in `RingFixture.tick()`, so it never repeats
+  or runs backwards while the loop runs.
+- Each loop tick, after the ring, the copies, the phase and the Mage's pin, and before the end checks (never while
+  `won`): `director.tick`, then each order spawned.
+- Ground: the site's own finder (`mageFloorAt`, `StandableColumn.highest`: a solid block with 3 air above it, within 8
+  of the centre's height) at the order's offset, then the same direction at 3/4, 1/2 and 1/4. A candidate within 8.0
+  blocks of a participant is skipped. No ground: `failed`.
+- The spawn: `MobSpawner.spawn` at the waves' gear score, no stage, with a pre-add mark (the fight's id in the PDC
+  key `fight_body`, the tag `fight_wave`, not persistent, not removed when far away). The token goes on the body's PDC
+  (`fight_wave_token`) after the spawn, so a mount never carries one. `Refused`: `failed`.
+- A Skreel's mount: marked by the same pre-add, owned, removed at the end. It has no token and counts toward nothing.
+- Deaths: a fight body's death clears its drops and XP, is forgotten, and (tokened) is told to the director, THEN the
+  ring's kill rule runs unchanged: a wave body's death expands the ring as any kill does.
+- The Phage's split: `RpgListeners` hands each child to the selftest's hook, then to the fights. Only a child of a
+  parent marked as a fight's is touched. A token from `adopt`: owned. None: removed once the split returns
+  (`afterSplit`). A child inherits the parent's stored gear score (`MobSplitter`, `inheritGearScore`), so the
+  waves' score.
+- Every 20 fight ticks the owned bodies are swept. One no longer valid is told `removed`.
+- The end (`finish`) and the win (the dragon's death): `director.stop()`, every owned body removed (tokened, mounts,
+  children).
+- No world drop: `WorldDropService.onDeath` returns first for a `fight_body` (a new route, two lines, before the
+  roll).
+- The probe gains `waves=on group=... counting=a/b wave_alive=... fodder_alive=... waiting=... owned=... mounts=...
+  stopped=...`, or `waves=off`.
+
+**The loader (part C):** `FightLoader` refuses, by name, a fodder mob or a member the seam would refuse on every spawn
+at the waves' gear score (`MobSpawner.refusal`, the seam's own checks with no world, called by both), and a fodder mob
+that is also a loaded mob file. A group id written twice is NOT refused: the last one's members win and it moves to
+the last place (executed in `FightWavesSeamRuleTest`).
+
+**SEAT PLACEHOLDERS, 2026-12-18, OPEN FOR BEN:**
+- nothing spawns within 8.0 blocks of a participant (`WaveGround.MIN_PLAYER_DISTANCE_BLOCKS`);
+- the ground search tries 1, 3/4, 1/2 and 1/4 of the distance (`WaveGround.FRACTIONS`);
+- a Skreel's mount counts toward nothing;
+- every wave body is removed the moment the dragon dies;
+- a wave body drops no item, no vanilla XP (our kill XP is those orbs), and rolls no world drop (the plan's Q11);
+- the sweep every 20 ticks and the stall line after 200 ticks waiting on the cap are log periods, not player numbers.
+
+**What part 4 owes:** the Endermen angered at the players while a Mage channels.
+
+**Still OPEN FOR BEN:**
+- item 18: *"Channelling is when the slow close starts but I don't want to start waves yet"* against the placeholder
+  `start: first_slow_close`;
+- each placeholder above;
+- a Soul is still gained for a credited kill of a wave body (not XP, so not excluded here).
+
+**What only a boot shows:** that the bodies appear, stand on the ground, fight, are removed at the end and on the
+win, and that no item, orb or world drop falls from one.
+
 ## 7. OPEN, FOR BEN
 
 *Listed, not answered.*

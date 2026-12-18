@@ -16,6 +16,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * THE ONE PATH A CUSTOM MOB IS MADE OURS (PLAN-dragon-mobs.md steps R1 and R2). {@code /rpg spawn} and the Phage's
@@ -126,47 +127,19 @@ public final class MobSpawner {
     public static Outcome spawn(Location at, String mobId, MobRegistry mobs, Keys keys, Integer gearScore,
                                 Integer stage, Consumer<? super LivingEntity> preAdd,
                                 Consumer<? super Body> afterBody) {
+        Function<String, EntityType> serverTypes =
+                key -> Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(key.toLowerCase(Locale.ROOT)));
+        Optional<Refused> refused = refusal(mobId, mobs::find, serverTypes, gearScore, stage);
+        if (refused.isPresent()) return refused.get();
+
+        // Every lookup below already passed refusal(), in the same order, from the same sources.
         MobDefinition def = mobs.find(mobId).orElse(null);
         String baseEntity = def != null ? def.baseEntity() : mobId;
-
-        EntityType type = Registry.ENTITY_TYPE.get(
-                NamespacedKey.minecraft(baseEntity.toLowerCase(Locale.ROOT)));
-        if (def == null && (type == null || !type.isAlive() || type == EntityType.PLAYER)) {
-            return new Refused(Refusal.UNKNOWN_MOB, null, stage == null ? 1 : stage);
-        }
-        // Both already warned at boot by ContentValidator; refused here rather than thrown.
-        if (type == null || !type.isAlive()) {
-            return new Refused(Refusal.NOT_LIVING, def, stage == null ? 1 : stage);
-        }
-
+        EntityType type = serverTypes.apply(baseEntity);
         Class<? extends LivingEntity> entityClass = type.getEntityClass().asSubclass(LivingEntity.class);
-        // The same line MobClassifier draws on a live entity (M21), asked of the class before one exists.
-        if (gearScore != null && !Enemy.class.isAssignableFrom(entityClass)) {
-            return new Refused(Refusal.PASSIVE_GEAR_SCORE, def, stage == null ? 1 : stage);
-        }
-        // THE STAGE (PLAN-dragon-mobs.md step R1). Refused, not dropped, for a mob without stages, for the same reason
-        // a gear score is refused for a passive mob: a silently ignored argument reads as a spawn that worked. A staged
-        // mob given no stage is stage 1.
-        boolean staged = def != null && def.stages() != null;
-        if (stage != null && !staged) {
-            return new Refused(Refusal.NO_STAGES, def, stage);
-        }
         int atStage = stage == null ? 1 : stage;
-        if (staged && !def.stages().isValid(atStage)) {
-            return new Refused(Refusal.NO_SUCH_STAGE, def, atStage);
-        }
-
-        // THE MOUNT (dragon-mobs step R8): a mob whose file names a mount is spawned RIDING one, both through this one
-        // path. Refused, not half-spawned, when the mount names no mob file or no living mob: a Skreel on foot would
-        // read as a spawn that worked.
         MobDefinition mountDef = def == null || def.mount() == null ? null : mobs.find(def.mount()).orElse(null);
-        EntityType mountType = mountDef == null ? null
-                : Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(mountDef.baseEntity().toLowerCase(Locale.ROOT)));
-        if (def != null && def.mount() != null && (mountDef == null || mountType == null || !mountType.isAlive()
-                || !org.bukkit.entity.Mob.class.isAssignableFrom(mountType.getEntityClass())
-                || !org.bukkit.entity.Mob.class.isAssignableFrom(entityClass))) {
-            return new Refused(Refusal.NO_MOUNT, def, atStage);
-        }
+        EntityType mountType = mountDef == null ? null : serverTypes.apply(mountDef.baseEntity());
 
         LivingEntity spawned = at.getWorld().spawn(
                 at, entityClass, CreatureSpawnEvent.SpawnReason.CUSTOM, def == null,
@@ -190,6 +163,81 @@ public final class MobSpawner {
         afterBody.accept(body);
         if (mountDef == null) return new Spawned(body, Optional.empty());
         return new Spawned(body, Optional.of(spawnMount(spawned, mountDef, mountType, stored, keys, preAdd)));
+    }
+
+    /**
+     * THE NO-WORLD HALF OF {@link #spawn}'s ELIGIBILITY, ONE RULE FOR THE SEAM AND THE FIGHT'S LOADER (F10 part 3, the
+     * seat's brief W3, 2026-12-18, part C). Every refusal {@link #spawn} can make before anything exists, in
+     * {@code /rpg spawn}'s order; empty when it would spawn. It reads no world and no server: the caller supplies how a
+     * mob id becomes a file ({@code defs}) and how an entity key becomes a type ({@code types}).
+     * <ul>
+     *   <li>{@link #spawn} passes the registry and {@code Registry.ENTITY_TYPE}, as it always looked them up;</li>
+     *   <li>{@code FightLoader} passes the loaded mob files and {@link #ENUM_TYPES}, the {@code EntityType} enum the
+     *       pinned API ships, which gives a type's class and {@code isAlive()} with no server (READ, {@code javap -c}
+     *       on paper-api 26.3 build 273: {@code getEntityClass} returns the field {@code clazz}, {@code isAlive} the
+     *       field {@code living}, both set by the enum's constructor).</li>
+     * </ul>
+     * So a fight file that names a mob the seam would refuse at the waves' gear score is refused at load, by name.
+     */
+    public static Optional<Refused> refusal(String mobId, Function<String, Optional<MobDefinition>> defs,
+                                            Function<String, EntityType> types, Integer gearScore, Integer stage) {
+        MobDefinition def = defs.apply(mobId).orElse(null);
+        String baseEntity = def != null ? def.baseEntity() : mobId;
+        int asked = stage == null ? 1 : stage;
+
+        EntityType type = types.apply(baseEntity);
+        if (def == null && (type == null || !type.isAlive() || type == EntityType.PLAYER)) {
+            return Optional.of(new Refused(Refusal.UNKNOWN_MOB, null, asked));
+        }
+        // Both already warned at boot by ContentValidator; refused here rather than thrown.
+        if (type == null || !type.isAlive()) {
+            return Optional.of(new Refused(Refusal.NOT_LIVING, def, asked));
+        }
+
+        Class<?> entityClass = type.getEntityClass();
+        // The same line MobClassifier draws on a live entity (M21), asked of the class before one exists.
+        if (gearScore != null && !Enemy.class.isAssignableFrom(entityClass)) {
+            return Optional.of(new Refused(Refusal.PASSIVE_GEAR_SCORE, def, asked));
+        }
+        // THE STAGE (PLAN-dragon-mobs.md step R1). Refused, not dropped, for a mob without stages, for the same reason
+        // a gear score is refused for a passive mob: a silently ignored argument reads as a spawn that worked. A staged
+        // mob given no stage is stage 1.
+        boolean staged = def != null && def.stages() != null;
+        if (stage != null && !staged) {
+            return Optional.of(new Refused(Refusal.NO_STAGES, def, stage));
+        }
+        if (staged && !def.stages().isValid(asked)) {
+            return Optional.of(new Refused(Refusal.NO_SUCH_STAGE, def, asked));
+        }
+
+        // THE MOUNT (dragon-mobs step R8): a mob whose file names a mount is spawned RIDING one, both through this one
+        // path. Refused, not half-spawned, when the mount names no mob file or no living mob: a Skreel on foot would
+        // read as a spawn that worked.
+        MobDefinition mountDef = def == null || def.mount() == null ? null : defs.apply(def.mount()).orElse(null);
+        EntityType mountType = mountDef == null ? null : types.apply(mountDef.baseEntity());
+        if (def != null && def.mount() != null && (mountDef == null || mountType == null || !mountType.isAlive()
+                || !org.bukkit.entity.Mob.class.isAssignableFrom(mountType.getEntityClass())
+                || !org.bukkit.entity.Mob.class.isAssignableFrom(entityClass))) {
+            return Optional.of(new Refused(Refusal.NO_MOUNT, def, asked));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Every entity key the pinned API's {@code EntityType} enum names, to its type: {@link #refusal}'s lookup where
+     * there is no server (the loader). {@code UNKNOWN} has no key and is skipped. Lower-cased as the seam's own lookup
+     * lower-cases.
+     */
+    public static final Function<String, EntityType> ENUM_TYPES;
+
+    static {
+        java.util.Map<String, EntityType> byKey = new java.util.HashMap<>();
+        for (EntityType t : EntityType.values()) {
+            if (t == EntityType.UNKNOWN) continue;
+            byKey.put(t.getKey().getKey(), t);
+        }
+        java.util.Map<String, EntityType> frozen = java.util.Map.copyOf(byKey);
+        ENUM_TYPES = key -> frozen.get(key.toLowerCase(Locale.ROOT));
     }
 
     /**
