@@ -1418,3 +1418,72 @@ javadoc is the old seat's and Claude Code's reasoning, not a ruling of Ben's; hi
 
 **Built beside "J" and "S" from the same base**; it shares no source file with either (the builder STOPS if it
 finds it must edit `SettingsMenu*` or a summon file). The seat restacks the three and resolves `docs/PLAYTEST.md`.
+
+### 2026-12-17, night. #578 (THE SETTINGS SCREEN) AND #579 (THE BLAZE'S RIDE AND FLIGHT) ARE BUILT; PR "K" IS WITH THE BUILDER
+
+**Read from `git ls-remote`; origin has 22 heads; `gate/solar-divergence` is still `e997623c`; neither is booted:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #578 | `u3/settings-menu-rework` | `1f1eb64f` (one commit) | `43286e2f` | LIGHT | `u3/i-bone-whistle-jump-and-sounds` `b8dcfd54` |
+| #579 | `u3/j-rideable-blaze-flight` | `9abb9a57` (one commit) | `279f3f8f` | FULL | `u3/i-bone-whistle-jump-and-sounds` `b8dcfd54` |
+
+**#578, the Settings screen.** READ by the seat from origin: every changed code line of `SettingsMenu` and
+`SettingsMenuLayout`. `HEADER_SLOT = 4` (REDSTONE_TORCH, "Settings" green, "Manage your settings here." gray, inert,
+kept out of `SETTING_SLOTS` and removed from the filler by name); `SLOT_SETTING_SLOT = 10` (NETHER_STAR, "Nexus
+Menu Slot Selector"); `STONE_SLOT_SETTING_SLOT = 12` (ECHO_SHARD, "Ability Stone Slot Selector");
+`STONE_TOGGLE_SETTING_SLOT = 21`; each selector's lore is "Click to move your ..." gray then "Currently: <where>"
+dark gray. `FORMER_STAR_TOGGLE_SLOT` is removed (the builder's call, accepted: nothing refers to row 3 column 7).
+- the builder's word: core 3582, storage 138, paper 3897; three mutations red and restored; `check-crlf.sh` control
+  PASS, 2759 files, 0 MIXED, CLEAN; no test deleted; a new `SettingsMenuTest` reads names, lore and colours.
+- its READ: `MenuIcons.name` is green (Ben's "Green names", 2026-09-29), so both selectors' names are green like the
+  header; the icons carry only the menu-icon key, the real star and stone are known by their own keys, and
+  `Menu.handleClick` cancels every click first, so neither icon can be taken (read in code, not exercised).
+- **No separate first-pass review was run on #578: the seat read every changed code line, and it is a layout.**
+- OPEN FOR BEN: the header lore's gray; "Currently: <where>"; the stone selector's name and first line (three SEAT
+  PLACEHOLDERS 2026-12-17); the picker screens are still titled "Nexus Slot" and "Ability Stone Slot".
+- FROZEN ROWS THAT WOULD READ DIFFERENTLY (adds to section 6): `GATE-build-stone` ST7 (slot 31) and ST8 (slot 33);
+  `GATE-nexus-polish` G1 (the names and the dump); `GATE-nexus` ROW 81 (slot 22), ROW 82, ROW 90;
+  `GATE-vanilla-bows` VM9 and VM10 click the dyes by material and still land on the switch.
+
+**#579, the blaze's ride and flight.** READ by the seat from origin: the core change (`SummonDefinition`,
+`SummonRide`) and the `paper/summon` change (`SummonRides.loop`, `SummonSentryGoal`). NOT READ by the seat: the
+loader's 49 lines (the first-pass reviewer is asked to). No stop was reached.
+- `Ride` gains `Optional<Fly> fly`; `Sentry` gains `Optional<Ride> ride`; the old constructors are kept as
+  overloads; `Fly(rise, sink)`, both more than 0; `checkGuard` refuses a flying guard and `checkSentry` a sentry ride
+  with no `fly`; `ride()` answers for either kind.
+- `SummonRide.rideVelocity`: no `fly`, exactly `tickVelocity`; with it, `steer` and `jump ? +rise : -sink`.
+- `SummonSentryGoal.tick`'s first statement: ridden, drop `held` and `burst`, return. `lastStart` is kept.
+- the content: speed 7.0, step 1.0, notice 60, cannot be knocked off, `rise: 0.11`, `sink: 0.19`.
+- the builder's word: core 3590, storage 138, paper 3897; three mutations red and restored; the wolf's velocity
+  pinned unchanged over 1280 cases; `check-crlf.sh` control PASS, 0 MIXED, CLEAN.
+
+**WHAT THE BUILDER READ IN THE 26.3 JAR FOR THE SEAT (its word; javap unless marked):**
+- R-a, HE CAN SUFFOCATE. `Entity.isInWall` tests a flat box at his EYES, 0.8 of his width (0.48 x 0.48), against
+  suffocating blocks; only `noPhysics` exempts, a passenger is not exempt. Our policy reroutes it: 17.5 a hurt at
+  350. The api has `RegionAccessor.hasCollisionsIn`, `Entity.collidesAt`, `Block.isSuffocating`,
+  `Block.getCollisionShape` with `VoxelShape.overlaps`. **Nothing guards it yet; it is the next PR after "K".**
+- R-b, NO FLY KICK: the server's player counter is skipped while he is a passenger, and its vehicle counter runs
+  only when he is the controlling passenger, which he is not. INFERRED from those conditions. `allow-flight=false`.
+- R-c, getting off puts him at the top of the blaze's box, with no search for a free spot.
+- R-d, A FALL, EXECUTED through our own price at 350 health and no armour: 4 blocks 17.5; 10 blocks 122.5;
+  **23 blocks 350.0, all of it**; 40 blocks 647.5. The blaze's own landing passes him no fall.
+- R-e, a gate can hold jump (`ride_input "0 0 0 0 1"`) and read `probe_ride`'s `body_at`, `tick`, `on_ground`;
+  it cannot read the body's velocity, the goal's state or his fall distance.
+
+**WHAT ELSE IS NOW TRUE BECAUSE THE BLAZE RIDES (the builder's READ; OPEN FOR BEN, none blocking):**
+- Soul Bond now rolls on the Blaze Lantern (normal pool `empower, soul_bond, thick_skin`). On a ridden, bonded
+  blaze, a mob's hit on him and any hit with no attacker (fire, lava, drowning, a status tick) is taken from the
+  blaze instead; the hit that empties the blaze drops him, in the air if he is flying.
+- until "K" lands, a left click in the saddle is still the Mark, and the order waits until he gets off.
+
+**PR "K" (the ridden burst), briefed and with the builder, `u3/k-rideable-blaze-burst` on #579 `9abb9a57`, FULL.**
+K1 the click is the burst, not the Mark, no cost; K2 three bolts, 4 ticks apart, each along his look at its own
+tick, the goal's own damage through one shared function; K3 ONE burst clock per body in the store, ridden or not
+(Ben: "Same numbers ridden or not"), so the goal's private clock moves there; K4 a click on the clock is consumed and
+writes `burst-refused`; K5 the rest of a burst fires only while he still rides; **K6 the builder READS what a bolt
+strikes before it builds, and STOPS if a saddle's bolt would hurt whatever he aims at (a villager, a pet, a player)**;
+K7 the item's sweep if it is a small change; K8 trace lines; K9 one placeholder description line on the Mark; K10
+the three javadocs #577's review found; K11 not in it: the headroom guard.
+
+**A first-pass review of #579 is running. PR "T" (no attribute lines) is still with its builder.**
