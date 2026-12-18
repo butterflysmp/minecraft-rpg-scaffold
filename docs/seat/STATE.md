@@ -1999,3 +1999,34 @@ its own message before he logs in.
 
 **No boot.** The seat's approval of `e5835afe` stands while the named heads do not move. The seat does not ask again
 until Ben raises it or a head moves. Update 4 goes on: #585's amendment 1 is with its builder; his reward list is owed.
+
+### 2026-12-18. #585 IS AMENDED AND RESTACKED ABOVE THE GATE; BRIEF W2 (the waves' content, loader and spawn seam) IS OUT
+
+**#585 `u4/a-fight-waves-core`: `0b65b0f5`, two commits, base now `gate/third-update` `e5835afe`** (restacked by the
+seat from `3a5e6c9f` on `u3/l-ride-headroom`: range-diff `=` on both commits, numstat identical, the PR's base
+retargeted BEFORE the push, the wire read before and after). LIGHT, core/ only. CI on the restacked head not yet read.
+- Amendment 1 as built (the builder's word for the counts: core 3678, storage 138, paper 3941; fifteen mutations, all
+  red): `FodderSettings` (one cap, 12, for the trickle's and the groups' Endermen; a group's fodder past it is skipped
+  and the group still releases); the 24 cap counts only counting members and adopted children; `minTicksBetweenGroups`
+  (40); the snapshot says whether a rolled group waits on the GAP or the CAP and since which tick; the director's only
+  comparison is `WaveSettings.releasesNext`; six tests for the review's six gaps.
+- READ BY THE SEAT from origin at `3a5e6c9f`: `tick`, `release`, `free` and `adopt` of the director. No defect found.
+  The plan's diff against the base removes 0 lines.
+- A first-pass review ran on `09b7e1f1` (no logic defect; six unpinned behaviours, now pinned). None on the amendment.
+
+**BRIEF W2, with a builder: `u4/b-fight-waves-content` on `0b65b0f5`. No fight behaviour changes in it.**
+- `fights/dragon.yml` gains `waves:` and `fodder:`; every value not Ben's is commented SEAT PLACEHOLDER 2026-12-18.
+- **THE FIVE PLACEHOLDER GROUPS, the seat's, for Ben to change after he has fought them:** scouts (3 Endermen,
+  2 Phages); bells (2 Knells, 2 Endermen); wall (2 Phalanxes, 2 Phages); riders (2 Skreels, 3 Endermen); host (1 Knell,
+  1 Phalanx, 1 Skreel, 2 Phages, 2 Endermen). A Skreel member is one Skreel with its mount.
+- Also placeholders: `start: first_slow_close` (the other value `fight_start`); `gear_score: 100`.
+- `FightLoader`: every key required; group order is the file's; the fodder mob validated as a vanilla type without a
+  server; 0.25 proven to reach the core as 1/4; the loaded line restated wherever it is asserted, no frozen gate
+  file edited (STOP if one would be).
+- One spawn seam at a LOCATION, shared with `/rpg spawn`, which must not change in what it does or prints.
+
+**PART 3 (not briefed):** `FightInstance` owns a director and a fight-owned list; spawns from its orders on ground the
+site finds; `wavesStart` at the first slow close; gear score 100; no drops; Endermen angered while a Mage channels; the
+split's `adopt` hook and the Skreel's mount; the log lines; `paper/**/fight/**` is FULL.
+
+**UPDATE 3:** Ben is "not ready yet"; the approval of `e5835afe` stands. **OWED BY BEN:** his reward list.
