@@ -29,6 +29,9 @@ import java.util.function.Function;
  *   <li>{@code probe}: one FIGHTPROBE line, the instrument's reading of the Mage and the crystals.</li>
  *   <li>{@code stop}: the fixture ends; nothing it made remains.</li>
  *   <li>{@code rift [nodragon] | rift remove}: the Rift (the seat's W4 and ruling (b), 2026-12-03); see {@link RiftOps}.</li>
+ *   <li>THE WAVES (F10 part 3, the seat's brief W3 and its amendment A1, 2026-12-18): they run by default only for
+ *       a fight entered through a Rift with the dragon. Every command here runs without them unless it carries
+ *       {@code waves}: {@code start waves}, {@code enter waves}, {@code enter nodragon waves}.</li>
  * </ul>
  */
 public final class FightCommand {
@@ -54,11 +57,18 @@ public final class FightCommand {
                                 p -> rifts.open(p, false))))
                         .then(Commands.literal("remove").executes(ctx -> reply(ctx, devServer, rifts::remove))))
                 .then(Commands.literal("start").executes(ctx -> reply(ctx, devServer,
-                        p -> fixtures.start(p, ctx.getSource().getLocation()))))
+                        p -> fixtures.start(p, ctx.getSource().getLocation())))
+                        // F10 part 3, part A: a dev fixture runs waves only when its command asks.
+                        .then(Commands.literal("waves").executes(ctx -> reply(ctx, devServer,
+                                p -> fixtures.start(p, ctx.getSource().getLocation(), true)))))
                 .then(Commands.literal("probe").executes(ctx -> reply(ctx, devServer, p -> fixtures.probe())))
                 .then(Commands.literal("enter").executes(ctx -> reply(ctx, devServer, p -> fixtures.enter(p, true)))
+                        .then(Commands.literal("waves").executes(ctx -> reply(ctx, devServer,
+                                p -> fixtures.enter(p, true, true))))
                         .then(Commands.literal("nodragon").executes(ctx -> reply(ctx, devServer,
-                                p -> fixtures.enter(p, false)))))
+                                p -> fixtures.enter(p, false)))
+                                .then(Commands.literal("waves").executes(ctx -> reply(ctx, devServer,
+                                        p -> fixtures.enter(p, false, true))))))
                 .then(Commands.literal("dragon")
                         .then(Commands.literal("probe").executes(ctx -> reply(ctx, devServer, p -> fixtures.dragonProbe())))
                         .then(Commands.literal("kill").executes(ctx -> reply(ctx, devServer, p -> fixtures.dragonKill())))

@@ -102,12 +102,21 @@ public final class FightFixtures {
      * caller's feet, or wherever {@code execute positioned} put it), ending the one it started before.
      */
     public String start(Player caller, Location at) {
+        return start(caller, at, false);
+    }
+
+    /**
+     * {@code start} or {@code start waves} (F10 part 3, part A): the ordinary-world fixture runs WITHOUT waves unless
+     * its command asks for them (the frozen {@code GATE-fight-site} scenario starts it plain).
+     */
+    public String start(Player caller, Location at, boolean withWaves) {
         Optional<FightContent> content = fight.get();
         if (content.isEmpty()) return "No fight '" + FIGHT_ID + "' is loaded (see the startup log).";
         if (running()) current.stop("replaced by a new start");
         FightContent f = content.get();
         FightSite site = new OrdinaryWorldSite(at, f);
-        FightInstance started = new FightInstance(adapters, f, mobs.get(), site, caller.getName(), this::forget);
+        FightInstance started = new FightInstance(adapters, f, mobs.get(), site, caller.getName(), false, withWaves,
+                this::forget);
         fights.put(started.id(), started);
         current = started;
         Location c = site.centre();
@@ -137,6 +146,17 @@ public final class FightFixtures {
         // runningArena(); with its instance running, enter would join it and spend none of its uses. Both collide.
         if (riftOpen.getAsBoolean()) return RIFT_OPEN;
         return enterPath(p, withDragon, NO_ONE);
+    }
+
+    /**
+     * {@code enter waves} and {@code enter nodragon waves} (F10 part 3, part A, the seat's amendment A1, 2026-12-18): a
+     * NEW arena fight runs its waves when {@code withWaves}. Plain {@code enter} and {@code enter nodragon} do NOT
+     * ({@link #enter(Player, boolean)}): they are dev commands, and three frozen scenarios use plain {@code enter}.
+     * Joining a fight that already runs ignores it.
+     */
+    public String enter(Player p, boolean withDragon, boolean withWaves) {
+        if (riftOpen.getAsBoolean()) return RIFT_OPEN;
+        return enterPath(p, withDragon, withWaves, NO_ONE);
     }
 
     /** The command's refusal while a Rift is open (the seat's ruling (b)); SEAT PLACEHOLDER wording. */
@@ -185,7 +205,8 @@ public final class FightFixtures {
      */
     public void enterByRift(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
         boolean[] pending = {true};
-        String line = enterPath(p, withDragon, e -> {
+        // F10 part 3 (amendment A1, RULED): through a Rift with the dragon, the real way in, the waves run by default.
+        String line = enterPath(p, withDragon, withDragon, e -> {
             // A refusal AFTER this call returned (the END world's check) has nobody else to tell him; an arrival then
             // is told by finishEndStart, as the command's is.
             if (!pending[0] && e instanceof Entry.Refused r && p.isOnline()) tell(p, r.line());
@@ -199,8 +220,11 @@ public final class FightFixtures {
         p.sendMessage(net.kyori.adventure.text.Component.text(line, net.kyori.adventure.text.format.NamedTextColor.GRAY));
     }
 
-    /** {@code enter}'s path, unchanged, with {@code done} told of each final outcome. Returns the line to say now. */
-    private String enterPath(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
+    /**
+     * {@code enter}'s path, unchanged, with {@code done} told of each final outcome. Returns the line to say now.
+     * {@code withWaves} (F10 part 3) reaches a NEW fight only.
+     */
+    private String enterPath(Player p, boolean withDragon, boolean withWaves, java.util.function.Consumer<Entry> done) {
         Optional<FightContent> content = fight.get();
         if (content.isEmpty()) return refused(done, "No fight '" + FIGHT_ID + "' is loaded (see the startup log).");
         if (FightWorlds.isFightWorld(p.getWorld())) return refused(done, "You are already in a fight world.");
@@ -217,15 +241,25 @@ public final class FightFixtures {
                 // F9c: an END world is checked before anything is built in it or anyone enters it (section 3 c).
                 preparing = w;
                 UUID who = p.getUniqueId();
-                adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, done),
+                adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, withWaves, done),
                         END_CHECK_DELAY_TICKS);
                 return "Preparing an End world for the fight; you enter once vanilla's dragon fight is checked inert.";
             }
-            a = startArena(p, f, w, withDragon);
+            a = startArena(p, f, w, withDragon, withWaves);
         } else {
             a.site().addEntrant(p.getUniqueId());
         }
         return join(p, a, f, done);
+    }
+
+    /**
+     * Plain {@code enter}'s and {@code enter nodragon}'s path: NO waves (F10 part 3, the seat's amendment A1,
+     * 2026-12-18). A dev command runs them only with the {@code waves} literal; the frozen scenarios
+     * {@code GATE-fight-dragon}, {@code -end} and {@code -rules} use plain {@code enter} and were approved with no
+     * hostile mob in them.
+     */
+    private String enterPath(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
+        return enterPath(p, withDragon, false, done);
     }
 
     private static String refused(java.util.function.Consumer<Entry> done, String line) {
@@ -244,7 +278,7 @@ public final class FightFixtures {
      * enters. NOT inert: a loud line, that world ended through the normal unload-and-delete, and a NORMAL world made
      * instead, so a fight never runs beside vanilla's. Gone or already fighting meanwhile: the world is ended unused.
      */
-    private void finishEndStart(UUID who, FightContent f, World w, boolean withDragon,
+    private void finishEndStart(UUID who, FightContent f, World w, boolean withDragon, boolean withWaves,
                                 java.util.function.Consumer<Entry> done) {
         preparing = null;
         io.github.butterflysmp.rpg.core.fight.EndFightCheck.Reading r = worlds.endSelfCheck(w, f.arena().shape());
@@ -271,16 +305,16 @@ public final class FightFixtures {
             done.accept(new Entry.Refused("The fight's world was prepared but could not be used; try again."));
             return;
         }
-        ArenaFight a = startArena(p, f, use, withDragon);
+        ArenaFight a = startArena(p, f, use, withDragon, withWaves);
         p.sendMessage(net.kyori.adventure.text.Component.text(join(p, a, f, done),
                 net.kyori.adventure.text.format.NamedTextColor.GRAY));
     }
 
     /** Builds the arena in {@code w} and starts its fight with {@code p} its first entrant. */
-    private ArenaFight startArena(Player p, FightContent f, World w, boolean withDragon) {
+    private ArenaFight startArena(Player p, FightContent f, World w, boolean withDragon, boolean withWaves) {
         ArenaSite site = new ArenaSite(w, buildArena(w, f), f.arena().allDownSeconds() * 20);
         site.addEntrant(p.getUniqueId());
-        FightInstance started = new FightInstance(adapters, f, mobs.get(), site, p.getName(), withDragon,
+        FightInstance started = new FightInstance(adapters, f, mobs.get(), site, p.getName(), withDragon, withWaves,
                 this::forget);
         ArenaFight a = new ArenaFight(started, site, w, FightWorlds.folderOf(w));
         started.reviveHook(new FightInstance.ReviveHook() {
@@ -876,6 +910,42 @@ public final class FightFixtures {
         for (FightInstance f : new ArrayList<>(fights.values())) {
             f.onDeath(event);
         }
+    }
+
+    /** F10 part 3: split children of a fight's parent that no fight adopted, removed once the split returns. */
+    private final java.util.List<org.bukkit.entity.LivingEntity> unadopted = new ArrayList<>();
+
+    /**
+     * F10 part 3: A SPLIT CHILD, inside its pre-spawn consumer ({@code MobSplitter}'s {@code adopt} hook, after the
+     * selftest's). Offered to every fight; the one whose waves own the parent adopts it. A child of a fight's parent
+     * that no fight adopts (that fight's director is stopped, or the parent's token is unknown, or that fight is
+     * gone) is REMOVED at once, by {@link #afterSplit}. A parent that is no fight's: untouched, so a split OUTSIDE a fight
+     * is exactly what it was.
+     */
+    public void adoptSplitChild(org.bukkit.entity.LivingEntity parent, org.bukkit.entity.LivingEntity child) {
+        if (!parent.getPersistentDataContainer().has(adapters.keys().fightBody,
+                org.bukkit.persistence.PersistentDataType.STRING)) return;
+        for (FightInstance f : new ArrayList<>(fights.values())) {
+            FightWaves.Adoption a = f.adoptSplitChild(parent, child);
+            if (a == FightWaves.Adoption.ADOPTED) return;
+            if (a == FightWaves.Adoption.REMOVE) {
+                unadopted.add(child);
+                return;
+            }
+        }
+        // A fight's parent whose fight is gone: its child is no world mob either.
+        adapters.log().info("FIGHT wave-adopt parent=" + parent.getUniqueId() + " child=none id=" + child.getUniqueId()
+                + " removed=true why=no-fight");
+        unadopted.add(child);
+    }
+
+    /** F10 part 3: after the split returns (its children now in the world), every child no fight adopted is removed. */
+    public void afterSplit() {
+        if (unadopted.isEmpty()) return;
+        for (org.bukkit.entity.LivingEntity child : unadopted) {
+            if (child.isValid()) child.remove();
+        }
+        unadopted.clear();
     }
 
     /** Plugin disable or server stop: every fight ends cleanly; an arena's people go home at once. */

@@ -91,12 +91,14 @@ class FightEndSourceTest {
         int inert = f.indexOf("if (io.github.butterflysmp.rpg.core.fight.EndFightCheck.inert(r)) {");
         int end = f.indexOf("worlds.unloadAndDeleteNow(w, FightWorlds.folderOf(w));");
         int normal = f.indexOf("use = worlds.create(f.arena(), FightContent.Environment.NORMAL);");
-        int start = f.indexOf("startArena(p, f, use, withDragon);");
+        // RESTATED 2026-12-18 (F10 part 3): startArena and finishEndStart also carry withWaves; the same needles, one
+        // argument longer.
+        int start = f.indexOf("startArena(p, f, use, withDragon, withWaves);");
         assertTrue(check > 0 && inert > check && end > inert && normal > end && start > normal, f);
         // (2026-12-03: enter's path is enterPath, shared with the Rift's door; it carries the door's done.)
         String e = body(code("fight/FightFixtures.java"), "private String enterPath(Player p, boolean withDragon,");
         assertTrue(e.contains("if (w.getEnvironment() == World.Environment.THE_END) {")
-                && e.contains("adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, done),")
+                && e.contains("adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, withWaves, done),")
                 && e.contains("END_CHECK_DELAY_TICKS);"), "an END world is checked before anything is built: " + e);
     }
 
