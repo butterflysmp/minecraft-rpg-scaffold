@@ -13,19 +13,20 @@ import java.util.function.Consumer;
  * and the pure decision for one item.
  *
  * <ul>
- *   <li><b>A weapon or an armour piece claims by its {@code craft_result}</b>, exactly as the craft index resolved it, so
- *       a contested craft claim (dropped there) claims nothing here either.</li>
+ *   <li><b>A weapon, an armour piece, a tool or a shield claims by its {@code craft_result}</b>, exactly as the craft index
+ *       resolved it, so a contested craft claim (dropped there) claims nothing here either. An accessory never does.</li>
  *   <li><b>And by being the RESULT of a smithing upgrade</b>: the netherite sword is not crafted, but a netherite sword
  *       found in loot must still convert. Its material is claimed by the upgrade's result weapon.</li>
  *   <li><b>Fail closed:</b> two gear definitions claiming one material through the two routes claim NOTHING, and the caller logs
  *       {@code Refusing arrival claim '<m>'}.</li>
  * </ul>
  *
- * <p><b>WEAPONS and ARMOUR PIECES claim by {@code craft_result} on arrival.</b> Weapons since part h (the swords',
+ * <p><b>WEAPONS, ARMOUR PIECES, TOOLS and SHIELDS claim by {@code craft_result} on arrival.</b> Weapons since part h (the swords',
  * 2026-11-20); armour since 2026-12-17 (Ben chose "Vanilla armour that arrives from a chest or a mob becomes our armour",
- * and for its vanilla enchantments "Same as swords today": dropped, our roll, wear kept). A shield's or tool's
- * {@code craft_result} still mints on craft only. One rule over the kinds, no per-set list: a future armour set with a
- * {@code craft_result} claims by it.
+ * and for its vanilla enchantments "Same as swords today": dropped, our roll, wear kept). <b>TOOLS and the SHIELD since
+ * 2026-12-17 too</b> (Ben, asked "Do you want me to build the conversion for the 24 tools, shears and the shield, with the
+ * same rule as swords?": "Yes"). An accessory's never claims ({@link #claimsByCraftResult}). One rule over the kinds, no
+ * per-item list: a future armour set or tool with a {@code craft_result} claims by it.
  *
  * <p><b>RULING P (the seat's addendum 1 to the tools brief, 2026-12-02): AN UPGRADE'S RESULT CLAIMS ARRIVAL FOR EVERY KIND
  * OF GEAR</b>, as the Netherite Sword's did. One rule: a plain netherite pickaxe or chestplate converts by the path the plain
@@ -47,7 +48,8 @@ public final class ArrivalClaims {
     }
 
     /**
-     * @param gear      every gear definition; only the WEAPONS and ARMOUR PIECES among them claim by {@code craft_result}
+     * @param gear      every gear definition; the WEAPONS, ARMOUR PIECES, TOOLS and SHIELDS among them claim by
+     *                  {@code craft_result}, never an accessory
      * @param crafts    the craft index (its contests and refusals already applied)
      * @param upgrades  the smithing upgrades; each result, of ANY kind, claims its own material (RULING P)
      * @param onProblem called once per contested material, naming it
@@ -56,9 +58,8 @@ public final class ArrivalClaims {
                                       SmithingUpgrades upgrades, Consumer<String> onProblem) {
         Map<String, List<String>> claimants = new LinkedHashMap<>();
         for (GearDefinition g0 : gear) {
-            // A WEAPON or an ARMOUR piece claims by its craft_result (armour since 2026-12-17); a shield, tool or accessory
-            // does not. ("x instanceof T" is true when x is a T.)
-            if (!(g0 instanceof WeaponDefinition || g0 instanceof ArmorDefinition) || g0.craftResult().isEmpty()) continue;
+            // A weapon, armour piece, tool or shield claims by its craft_result; an accessory never does (claimsByCraftResult).
+            if (!claimsByCraftResult(g0) || g0.craftResult().isEmpty()) continue;
             String material = g0.craftResult().get();
             crafts.forResult(material).filter(g -> g.id().equals(g0.id()))
                     .ifPresent(g -> add(claimants, material, g0.id()));
@@ -78,6 +79,26 @@ public final class ArrivalClaims {
             }
         }
         return new ArrivalClaims(resolved);
+    }
+
+    /**
+     * WHICH KINDS OF GEAR CLAIM ARRIVAL BY THEIR {@code craft_result}: weapons (2026-11-20), armour pieces, tools and shields
+     * (2026-12-17), and NOT accessories. The accessory is refused BY NAME (the seat's R2): an accessory sits on an ordinary
+     * material (a book, netherite scrap, lapis), so if one ever carried a craft_result, claiming would convert every
+     * vanilla item of that material. Today {@code AccessoryDefinition.craftResult()} is always empty; this arm is the rule
+     * in case that changes.
+     *
+     * <p>A {@code switch} over a SEALED interface (one whose {@code permits} lists every kind) must name every kind, with no
+     * default arm, so a sixth kind of gear will not compile here until someone decides whether it claims.
+     */
+    static boolean claimsByCraftResult(GearDefinition gear) {
+        return switch (gear) {
+            case WeaponDefinition weapon -> true;
+            case ArmorDefinition armour -> true;
+            case ToolDefinition tool -> true;
+            case ShieldDefinition shield -> true;
+            case AccessoryDefinition accessory -> false;
+        };
     }
 
     private static void add(Map<String, List<String>> claimants, String material, String id) {

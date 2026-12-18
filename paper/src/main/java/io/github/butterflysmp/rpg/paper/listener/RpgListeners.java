@@ -292,7 +292,7 @@ public final class RpgListeners implements Listener {
     private io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing =
             new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of());
 
-    /** Convert on arrival (the seat's ruling, 2026-11-20): the materials our weapons and armour claim when a plain item arrives. */
+    /** Convert on arrival (the seat's ruling, 2026-11-20): the materials our weapons, armour, tools and shields claim when a plain item arrives. */
     private io.github.butterflysmp.rpg.core.weapon.ArrivalClaims arrivals = io.github.butterflysmp.rpg.core.weapon.ArrivalClaims
             .build(java.util.List.of(), io.github.butterflysmp.rpg.core.weapon.CraftResultIndex.build(java.util.List.of(),
                     java.util.List.of(), p -> { }), new io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades(java.util.List.of()),
@@ -509,9 +509,10 @@ public final class RpgListeners implements Listener {
      * creative and a picked-up mob drop all arrive here, under any open screen.
      *
      * <p>The event fires inside the menu's broadcast, so the slot is converted on the player's next scheduled tick, and
-     * only if it still holds an untagged item the same gear claims (a weapon, an armour piece since 2026-12-17, or an upgrade's
-     * result). An armour or off-hand slot is a slot like any other here: the slot is the inventory's own index (36 to 39
-     * the armour, 40 the off hand), so a worn vanilla piece is replaced by ours in the slot it is worn in.
+     * only if it still holds an untagged item the same gear claims (a weapon; an armour piece, a tool or a shield since
+     * 2026-12-17; or an upgrade's result). An armour or off-hand slot is a slot like any other here: the slot is the
+     * inventory's own index (36 to 39 the armour, 40 the off hand), so a worn vanilla piece is replaced by ours in the slot
+     * it is worn in, and a vanilla shield in the off hand by ours in the off hand.
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventorySlotChange(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event) {
@@ -566,12 +567,12 @@ public final class RpgListeners implements Listener {
     }
 
     /**
-     * The gear an arrival claim names (RULING P, the seat's addendum 1 to the tools brief, 2026-12-02): a weapon, a tool or
-     * an armor piece, by its id; the claims never name a shield or an accessory.
+     * The gear an arrival claim names (RULING P, the seat's addendum 1 to the tools brief, 2026-12-02): a weapon, a tool,
+     * an armor piece or, since 2026-12-17, a SHIELD, by its id; the claims never name an accessory. The lookup is
+     * {@code ArrivalConverter.gearOf}, so a test can resolve every shipped claim through the same four registries.
      */
     private java.util.Optional<io.github.butterflysmp.rpg.core.weapon.GearDefinition> gearOf(String id) {
-        return weapons.find(id).<io.github.butterflysmp.rpg.core.weapon.GearDefinition>map(w -> w)
-                .or(() -> tools.find(id)).or(() -> armor.find(id));
+        return io.github.butterflysmp.rpg.paper.weapon.ArrivalConverter.gearOf(id, weapons, tools, armor, shields);
     }
 
     /** THE BACKSTOP: on join, every plain claimed item already in his inventory converts (part h: "converts on join"). */
@@ -1158,7 +1159,7 @@ public final class RpgListeners implements Listener {
         // THE SIDEBAR (S3): the objective is made now; its lines arrive once his profile has loaded (refresh skips until).
         if (parties != null) parties.joined(event.getPlayer());   // P-5: back before 6000, so not removed
         if (sidebar != null) sidebar.join(event.getPlayer());
-        // CONVERT ON ARRIVAL'S BACKSTOP (the seat's brief, part h): a plain claimed sword already held converts here. After
+        // CONVERT ON ARRIVAL'S BACKSTOP (the seat's brief, part h): a plain claimed item already held converts here (a sword, and since 2026-12-17 any claimed weapon, armour piece, tool or shield). After
         // the refresh, which leaves untagged items alone, so the two never touch one item.
         convertArrivalsOnJoin(event.getPlayer());
         // AFTER the refresh and not before, because the refresh RE-MINTS every carried weapon --

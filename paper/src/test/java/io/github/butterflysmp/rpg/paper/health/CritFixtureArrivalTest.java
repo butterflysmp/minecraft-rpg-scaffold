@@ -32,7 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * <p>This builds the claims the way {@code RpgPlugin.onEnable} does ({@code BootCountLinesTest}'s steps, over the real
  * {@code content/}) and asks them about each fixture's material token ({@code RpgListeners.materialTokenOf}: the
- * material's key). Until 2026-11-29 the chance fixture was a GOLDEN_SWORD, which {@code golden_sword.yml} claims.
+ * material's key). Until 2026-11-29 the chance fixture was a GOLDEN_SWORD, which {@code golden_sword.yml} claims; until
+ * 2026-12-17 the damage fixture was a GOLDEN_AXE, which {@code tools/golden.yml} claims from that day (PR D, ruling 1).
  */
 class CritFixtureArrivalTest {
 
@@ -57,8 +58,8 @@ class CritFixtureArrivalTest {
         allGear.addAll(new ArmorLoader(log).loadAll(content("armor")).all());
         allGear.addAll(new ToolLoader(log).loadAll(content("tools")).all());
         CraftResultIndex crafts = CraftResultIndex.build(allGear, recipes.all(), log::warning, definition -> false);
-        // ALL the gear, as RpgPlugin passes it (since RULING P, and armour claims by craft_result since 2026-12-17): a
-        // weapons-only list here would miss an armour or tool claim on a fixture's material.
+        // ALL the gear, as RpgPlugin passes it (since RULING P, and armour, tools and shields claim by craft_result since
+        // 2026-12-17): a weapons-only list here would miss an armour or tool claim on a fixture's material.
         return ArrivalClaims.build(allGear, crafts, smithing, log::warning);
     }
 
@@ -71,6 +72,16 @@ class CritFixtureArrivalTest {
     void aPlainGoldenSwordIsClaimed() {
         assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "golden_sword"),
                 claims().decide(false, "golden_sword"));
+    }
+
+    /**
+     * CONTROL (the seat's ruling 1 on PR D, 2026-12-17): a plain golden AXE, the damage fixture's material until that day,
+     * IS minted now that a tool's craft_result claims arrival ({@code content/tools/golden.yml}).
+     */
+    @Test
+    void aPlainGoldenAxeIsClaimed() {
+        assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "golden_axe"),
+                claims().decide(false, "golden_axe"));
     }
 
     @Test

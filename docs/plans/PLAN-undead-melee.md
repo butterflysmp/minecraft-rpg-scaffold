@@ -27,6 +27,9 @@ CALL. Sections are added by the branch that builds them.
   `golden_sword`. That is the loss the boot of `d79366ad` read.
 - **The fix is the fixture's** (the seat's ruling): the chance fixture is now a `GOLD_NUGGET`. The arrival rule is
   untouched. The damage fixture stays a `GOLDEN_AXE`, which no weapon claims today; the test holds both.
+  - **2026-12-17, `u3/d-tools-and-shield-convert` (the seat's ruling 1):** a tool's `craft_result` now claims arrival
+    and `tools/golden.yml` claims `golden_axe`, so the damage fixture moved to a `GHAST_TEAR` by this same precedent.
+    The sentence above is kept as it was written.
 - **The test:** `CritFixtureArrivalTest` builds the claims as `RpgPlugin.onEnable` does, over the real `content/`, and
   asks them about each fixture's material token. Control row: a plain `golden_sword` IS minted.
 - **Mutation `MUTW1`** (`CHANCE_MATERIAL` back to `GOLDEN_SWORD`): marker 1, original 0, 1 line changed against the

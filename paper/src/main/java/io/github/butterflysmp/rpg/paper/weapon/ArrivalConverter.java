@@ -12,10 +12,11 @@ import org.bukkit.inventory.meta.ItemMeta;
  * vanilla sword reaching a player becomes the weapon that claims its material, with every acquisition's roll and stamp:
  * the same sequence as the crafting mint ({@code InventoryCraft.commitCraft}): mint, then the enchant roll, then the gear
  * score banded on the player's average. Since 2026-12-17 a plain vanilla ARMOUR piece takes this same path, unchanged
- * (Ben: "Same as swords today").
+ * (Ben: "Same as swords today"), and so do a plain TOOL, SHEARS and SHIELD (Ben: "Yes", to the same rule as swords).
  *
  * <ul>
- *   <li><b>Nothing else is carried:</b> not an anvil name, not an armour trim, not a leather dye. The mint is fresh.</li>
+ *   <li><b>Nothing else is carried:</b> not an anvil name, not an armour trim, not a leather dye, not a shield's banner
+ *       pattern. The mint is fresh.</li>
  *   <li><b>Its WEAR is carried</b> (clamped to the material's maximum, which is the same material): a used sword stays
  *       used.</li>
  *   <li><b>Its VANILLA ENCHANTMENTS are NOT carried.</b> The minted sword is a fresh mint whose enchants are our roll; a
@@ -34,6 +35,22 @@ public final class ArrivalConverter {
         EnchantRollItems.rollOnAcquire(minted, weapon, adapters);
         GearScoreItems.stampOnAcquire(minted, weapon, player, adapters);
         return minted;
+    }
+
+    /**
+     * THE GEAR AN ARRIVAL CLAIM NAMES, by its id: a weapon, a tool, an armour piece or (since 2026-12-17) a SHIELD. A claim
+     * never names an accessory ({@code ArrivalClaims.claimsByCraftResult}). The one lookup {@code RpgListeners.gearOf}
+     * uses: until 2026-12-17 it asked three registries, so a shield claim would decide MINT and then mint nothing, silently.
+     * {@code ToolsAndShieldArriveContentTest} resolves every shipped claim through it.
+     */
+    public static java.util.Optional<GearDefinition> gearOf(String id,
+                                                            io.github.butterflysmp.rpg.core.weapon.WeaponRegistry weapons,
+                                                            io.github.butterflysmp.rpg.core.weapon.ToolRegistry tools,
+                                                            io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor,
+                                                            io.github.butterflysmp.rpg.core.weapon.ShieldRegistry shields) {
+        // map(w -> w) widens Optional<WeaponDefinition> to Optional<GearDefinition>, so each .or can offer another kind.
+        return weapons.find(id).<GearDefinition>map(w -> w)
+                .or(() -> tools.find(id)).or(() -> armor.find(id)).or(() -> shields.find(id));
     }
 
     /** Whether the item already carries ANY gear id: a minted weapon, shield, armour piece, tool or accessory. */
