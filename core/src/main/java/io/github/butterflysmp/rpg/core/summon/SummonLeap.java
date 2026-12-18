@@ -155,12 +155,24 @@ public final class SummonLeap {
     }
 
     /**
-     * L4: may it launch now? Refused while a flight is running, then while its ONE leap clock is not ready, then when it
-     * is not on the ground. Empty when it may.
+     * L4: may the wolf's OWN leap launch now? {@link #mayLaunch(boolean, long, boolean, boolean)} with {@code saddle}
+     * false: refused while a flight is running, then while its ONE leap clock is not ready, then when it is not on the
+     * ground. Empty when it may.
      */
     public static Optional<Refusal> mayLaunch(boolean onGround, long leapRemaining, boolean flying) {
+        return mayLaunch(onGround, leapRemaining, flying, false);
+    }
+
+    /**
+     * L4, AND W1 (Ben, 2026-12-17: "Remove the cooldown on the jump while riding"): may it launch now? Refused while a
+     * flight is running (FLYING), then, for the wolf's OWN leap only, while its ONE leap clock is not ready (COOLDOWN),
+     * then when it is not on the ground (AIRBORNE). Empty when it may. {@code saddle} is true for his jump from the
+     * saddle, which the clock never refuses; the clock is still WRITTEN by every launch ({@code SummonStore.launched}),
+     * his included, so the wolf's own next leap waits out {@code cooldown_ticks} from his last jump.
+     */
+    public static Optional<Refusal> mayLaunch(boolean onGround, long leapRemaining, boolean flying, boolean saddle) {
         if (flying) return Optional.of(Refusal.FLYING);
-        if (leapRemaining > 0) return Optional.of(Refusal.COOLDOWN);
+        if (!saddle && leapRemaining > 0) return Optional.of(Refusal.COOLDOWN);   // W1: the own leap's clock only
         if (!onGround) return Optional.of(Refusal.AIRBORNE);
         return Optional.empty();
     }

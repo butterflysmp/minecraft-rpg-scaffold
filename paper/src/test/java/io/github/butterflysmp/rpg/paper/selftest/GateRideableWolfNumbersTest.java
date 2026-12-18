@@ -245,10 +245,12 @@ class GateRideableWolfNumbersTest {
         SummonDefinition.Leap leap = wolf().leap().orElseThrow();
         int ticks = SummonLeap.flightTicks(leap, 0.08);
         double speed = SummonLeap.heldSpeed(leap.distance(), ticks);
-        assertEquals("7.000", f(leap.distance()), "SUMMON leap travel=, ridden: the distance");
-        assertEquals("0.5000", String.format(Locale.ROOT, "%.4f", speed));
-        assertEquals("6.500", f((ticks - 1) * speed));
-        assertEquals("7.500", f((ticks + 1) * speed));
+        // 2026-12-17 (W2, the ridden jump's distance, RESTATED): leap.distance 7.0 became 10.0 (BEN, "10 blocks"); the
+        // gate predicted travel=7.000 speed=0.5000 and the band 6.500 to 7.500, and read travel=7.000 on its own head: preserved.
+        assertEquals("10.000", f(leap.distance()), "SUMMON leap travel=, ridden: the distance");
+        assertEquals("0.7143", String.format(Locale.ROOT, "%.4f", speed));
+        assertEquals("9.286", f((ticks - 1) * speed));
+        assertEquals("10.714", f((ticks + 1) * speed));
         assertTrue(st.indexOf("CMD kill @e[tag=c4,distance=..48]") < st.indexOf("RIDE_INPUT 0 0 0 0 1"), "c4 gone before the leap");
         assertTrue(w("RW4") + (ticks + 1) * speed + 0.48 < 24, "inside the preflighted box");
     }

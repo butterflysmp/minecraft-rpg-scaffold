@@ -102,8 +102,9 @@ class SummonBiteWiringTest {
             assertTrue(visuals.find(d.bite().get().visual()).isPresent(), id + "'s bite visual loads");
         }
         assertEquals(1, bites, "the wolf's alone");
-        // B7, SEAT PLACEHOLDER 2026-12-08: one vanilla sweep particle. Until 2026-12-12 it had no sound; since then a
-        // growl follows the particle (Ben: "Add a noise to the bone whistle bite attack"; BoneWhistleBiteSoundTest).
+        // B7, SEAT PLACEHOLDER 2026-12-08: one vanilla sweep particle. Until 2026-12-12 it had no sound; from then to
+        // 2026-12-17 a growl followed the particle (Ben: "Add a noise to the bone whistle bite attack"); since 2026-12-17
+        // the sound is the evoker fangs' (W4, a SEAT PLACEHOLDER; BoneWhistleBiteSoundTest holds the key).
         VisualDefinition bite = visuals.find("bone_whistle_bite").orElseThrow();
         assertEquals(2, bite.steps().size(), "the particle, then one sound (one step and no sound until 2026-12-12)");
         VisualSpec.Particles p = (VisualSpec.Particles) bite.steps().get(0);

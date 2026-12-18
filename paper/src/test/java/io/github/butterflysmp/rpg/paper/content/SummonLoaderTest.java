@@ -59,7 +59,8 @@ class SummonLoaderTest {
         assertEquals(new SummonDefinition("bone_whistle_wolf", "wolf", "{owner}'s Wolf", 160, 23,
                         java.util.OptionalDouble.of(1.6), new SummonDefinition.Guard(8, 30, 72, 48, 40, 100,
                         java.util.Optional.of(new SummonDefinition.Bite(3.0, 120, 1.0, "bone_whistle_bite")),
-                        java.util.Optional.of(new SummonDefinition.Leap(7.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap")),
+                        // RESTATED 2026-12-17: distance 10.0, BEN "10 blocks" (was 7.0, SEAT PLACEHOLDER 2026-12-08)
+                        java.util.Optional.of(new SummonDefinition.Leap(10.0, 0.5, 5.0, 8.0, 1.5, 1.5, 60, "bone_whistle_leap")),
                         java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, false)))),   // BEN 2026-12-15: cannot be knocked off
                 shipped.find("bone_whistle_wolf").orElseThrow(), "Ben's 160 and 23, 8 and 30, 72 (G3), B and 2s; the seat's placeholders");
         assertEquals(0, loader().loadAll(dir.resolve("absent").toFile()).size(), "a missing directory is no summons");

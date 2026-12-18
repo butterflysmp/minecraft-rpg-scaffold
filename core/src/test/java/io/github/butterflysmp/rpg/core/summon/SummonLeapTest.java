@@ -167,6 +167,34 @@ class SummonLeapTest {
         assertEquals(Optional.of(SummonLeap.Refusal.AIRBORNE), SummonLeap.mayLaunch(false, 0, false));
     }
 
+    /**
+     * W1 (Ben, 2026-12-17: "Remove the cooldown on the jump while riding"): THE SADDLE'S JUMP IS NEVER REFUSED FOR THE
+     * LEAP CLOCK, at any remaining value. It is still refused while a flight runs (FLYING) and off the ground (AIRBORNE),
+     * in that order. The wolf's OWN leap is refused for the clock exactly as before, and the three-argument form is the
+     * own leap's.
+     */
+    @Test
+    void theSaddlesJumpHasNoCooldown_butIsStillRefusedFlyingThenAirborne_andItsOwnLeapKeepsTheClock() {
+        for (long remaining : new long[] {0, 1, 5, 59, 60, Long.MAX_VALUE}) {
+            assertEquals(Optional.empty(), SummonLeap.mayLaunch(true, remaining, false, true),
+                    "the saddle on the ground, no flight: never refused for the clock, remaining " + remaining);
+            assertEquals(Optional.of(SummonLeap.Refusal.FLYING), SummonLeap.mayLaunch(false, remaining, true, true),
+                    "the saddle in a flight, remaining " + remaining);
+            assertEquals(Optional.of(SummonLeap.Refusal.FLYING), SummonLeap.mayLaunch(true, remaining, true, true),
+                    "the saddle in a flight while it reads the ground, remaining " + remaining);
+            assertEquals(Optional.of(SummonLeap.Refusal.AIRBORNE), SummonLeap.mayLaunch(false, remaining, false, true),
+                    "the saddle off the ground, no flight: AIRBORNE, never COOLDOWN, remaining " + remaining);
+        }
+        // the wolf's own leap: the clock as before, and the three-argument form is its
+        assertEquals(Optional.of(SummonLeap.Refusal.COOLDOWN), SummonLeap.mayLaunch(true, 1, false, false));
+        assertEquals(Optional.of(SummonLeap.Refusal.COOLDOWN), SummonLeap.mayLaunch(true, 60, false, false));
+        assertEquals(Optional.of(SummonLeap.Refusal.COOLDOWN), SummonLeap.mayLaunch(false, 5, false, false),
+                "own: the clock before the ground");
+        assertEquals(Optional.empty(), SummonLeap.mayLaunch(true, 0, false, false));
+        assertEquals(Optional.of(SummonLeap.Refusal.COOLDOWN), SummonLeap.mayLaunch(true, 1, false),
+                "the three-argument form is the own leap's");
+    }
+
     @Test
     void onItsOwnItLeapsOnlyInTheBand_level_seen_andUnridden_landingShort() {
         assertEquals(OptionalDouble.of(5.5), SummonLeap.autoTravel(LEAP, false, 7.0, 0.0, () -> true), "7 away: 5.5");

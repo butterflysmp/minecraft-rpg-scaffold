@@ -140,7 +140,11 @@ class SummonRideWiringTest {
         assertEquals("if (before.isEmpty()) return;   // not a rider", l.get(store + 1));
         at(l, "if (ctx.mobTrace().getAsBoolean()) ctx.log().info(SummonTrace.rideInput(him.getUniqueId(), r.get().body(), now, tick));");
         at(l, "if (SummonRide.jumpPressed(before.get(), now)) jump(him, r.get().body(), tick);");
-        int refused = at(l, "Optional<SummonLeap.Refusal> refused = SummonLeap.mayLaunch(body.isOnGround(), remaining, ctx.summons().inFlight(id));");
+        // W1 (Ben, 2026-12-17: "Remove the cooldown on the jump while riding"): the saddle's form, saddle = true, so the
+        // clock never refuses his jump (SummonLeapTest holds the rule); it is the ONLY mayLaunch call in this file.
+        int refused = at(l, "Optional<SummonLeap.Refusal> refused = SummonLeap.mayLaunch(body.isOnGround(), remaining, ctx.summons().inFlight(id), true);");
+        assertEquals(1, code(l, "SummonLeap.mayLaunch("), "W1: one decision in the saddle, and it is the saddle's");
+        at(l, "long remaining = ctx.summons().leapRemaining(id, now, leap.get().cooldownTicks());   // the line's figure only (W1)");
         int line = at(l, "ctx.log().info(SummonTrace.leapRefused(summon.get(), vec(body.getLocation()), refused.get(), remaining, now));");
         int launch = at(l, "SummonLeaps.launch(ctx, summon.get(), leap.get(), body, him.getLocation().getYaw(), leap.get().distance(), true, now);");
         assertTrue(refused < line && line < launch, "R9: L4 first, then the leap");

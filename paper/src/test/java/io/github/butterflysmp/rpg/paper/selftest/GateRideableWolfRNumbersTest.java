@@ -221,8 +221,10 @@ class GateRideableWolfRNumbersTest {
         SummonDefinition.Leap leap = wolf().leap().orElseThrow();
         int ticks = SummonLeap.flightTicks(leap, 0.08);
         double speed = SummonLeap.heldSpeed(leap.distance(), ticks);
-        assertEquals("7.000 0.5000", f(leap.distance()) + " " + String.format(Locale.ROOT, "%.4f", speed));
-        assertEquals("6.500 7.500", f((ticks - 1) * speed) + " " + f((ticks + 1) * speed), "leap-end travelled= bounds");
+        // 2026-12-17 (W2, the ridden jump's distance, RESTATED): leap.distance 7.0 became 10.0 (BEN, "10 blocks"); the
+        // gate predicted "7.000 0.5000" and the band "6.500 7.500", and read travel=7.000 on its own head: preserved readings.
+        assertEquals("10.000 0.7143", f(leap.distance()) + " " + String.format(Locale.ROOT, "%.4f", speed));
+        assertEquals("9.286 10.714", f((ticks - 1) * speed) + " " + f((ticks + 1) * speed), "leap-end travelled= bounds");
         int jump = st.indexOf("RIDE_INPUT 0 0 0 0 1");
         assertEquals(29, BlazeLanternGateArithmeticTest.ticksBetween(st, clicks.get(0), jump));
         assertTrue(29 + ticks + 2 < third, "the leap has ended before the third click");
