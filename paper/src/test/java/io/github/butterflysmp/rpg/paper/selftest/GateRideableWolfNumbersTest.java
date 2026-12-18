@@ -338,7 +338,8 @@ class GateRideableWolfNumbersTest {
         // LATER STACKS' VISUALS (dated, 2026-12-08): GATE-rideable-wolf is FROZEN and cites this method by name, so it keeps
         // its claim about ITS tree: today's visuals less those a later stack added. str/b-jump-attack added
         // bone_club_fracture; GATE-strength's numbers test pins the new total, 67.
-        java.util.Set<String> later = java.util.Set.of("bone_club_fracture");
+        // 2026-12-18 (R2): + voidren_eye_beam, the Voidren Eye's beam, a later stack's too.
+        java.util.Set<String> later = java.util.Set.of("bone_club_fracture", "voidren_eye_beam");
         var loaded = new VisualLoader(quiet()).loadAll(CONTENT.resolve("visuals").toFile());
         for (String id : later) {
             assertTrue(new File(CONTENT.resolve("visuals").toFile(), id + ".yml").isFile(), "control: " + id + " is shipped");

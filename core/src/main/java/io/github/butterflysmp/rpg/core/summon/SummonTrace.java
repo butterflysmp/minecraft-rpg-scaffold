@@ -85,6 +85,28 @@ public final class SummonTrace {
                 strength, tick);
     }
 
+    /**
+     * ONE BEAM OF THE WATCHER (the seat's brief R2, part C, 2026-12-18): written as it fires, BEFORE its hit line. The
+     * identity fields ({@code at=} its feet), the victim, WHY it was eligible ({@code targeting} or {@code damaged},
+     * {@link SummonWatcher.Why}), the victim's distance from HIM, and the tick. Its damage follows as an ordinary
+     * {@link #hit} line, format unchanged.
+     */
+    public static String beam(SummonStore.Summon s, Vec3 at, UUID victim, SummonWatcher.Why why, double distHim,
+                              long tick) {
+        return String.format(Locale.ROOT, "SUMMON beam %s victim=%s why=%s dist_him=%.3f tick=%d", where(s, at), victim,
+                why.token(), distHim, tick);
+    }
+
+    /**
+     * THE WATCHER'S PUSH (R2, part C): the velocity ADDED to the victim ({@code push=x y z}, blocks a tick), or
+     * {@code push=none reason=immovable} for a mob that is never pushed.
+     */
+    public static String push(SummonStore.Summon s, Vec3 at, UUID victim, java.util.Optional<Vec3> push, long tick) {
+        String what = push.map(p -> String.format(Locale.ROOT, "push=%.3f %.3f %.3f", p.x(), p.y(), p.z()))
+                .orElse("push=none reason=immovable");
+        return String.format(Locale.ROOT, "SUMMON push %s victim=%s %s tick=%d", where(s, at), victim, what, tick);
+    }
+
     /** One bolt leaving the Blaze (M5): shot n of the burst that began at {@code burst}, and where it was aimed. */
     public static String shot(SummonStore.Summon s, Vec3 at, UUID victim, int n, int shots, long burst, Vec3 aim,
                               long tick) {

@@ -55,7 +55,7 @@ class SaddleBurstWiringTest {
     }
 
     private static SummonDefinition shippedBlaze() {
-        return new SummonLoader(Logger.getLogger("SaddleBurstWiringTest"), Set.of("wolf", "blaze", "iron_golem")::contains)
+        return new SummonLoader(Logger.getLogger("SaddleBurstWiringTest"), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
                 .loadAll(SUMMONS.toFile()).find("blaze_lantern_blaze").orElseThrow();
     }
 

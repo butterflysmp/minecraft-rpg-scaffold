@@ -561,7 +561,11 @@ class GateStrengthNumbersTest {
     void r0e_theVisualsAre67() {
         File[] files = Path.of("src", "main", "resources", "content", "visuals").toFile()
                 .listFiles((d, n) -> n.endsWith(".yml"));
-        assertEquals(67, files.length);
+        // SPLIT 2026-12-18 (R2): GATE-strength read 67 on its own head and is booted at its own head only (the seat's ruling,
+        // 2026-12-18). This head ships 68 (+ voidren_eye_beam); the gate's own 67 is this head's less that one later file.
+        assertEquals(68, files.length, "this head's visuals (RESTATED 2026-12-18, R2: 67 -> 68)");
+        assertTrue(new File(files[0].getParentFile(), "voidren_eye_beam.yml").isFile(), "control: the later file is shipped");
+        assertEquals(67, files.length - 1, "the gate's own head's 67");
         assertTrue(new File(files[0].getParentFile(), "bone_club_fracture.yml").isFile(), "the one this stack added");
     }
 }

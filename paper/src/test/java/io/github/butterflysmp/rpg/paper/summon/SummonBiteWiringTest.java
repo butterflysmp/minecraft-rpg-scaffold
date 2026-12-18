@@ -89,7 +89,7 @@ class SummonBiteWiringTest {
     @Test
     void everyShippedBiteNamesAShippedVisual() {
         Logger log = Logger.getLogger("SummonBiteWiringTest");
-        var summons = new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem")::contains)
+        var summons = new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
                 .loadAll(Path.of("src", "main", "resources", "content", "summons").toFile());
         Logger quiet = Logger.getLogger("SummonBiteWiringTest-v-" + System.nanoTime());
         quiet.setUseParentHandlers(false);
