@@ -32,11 +32,25 @@ class FightRewardsTest {
             new CascadeTable.Tier(Rarity.EPIC, 0.13),
             new CascadeTable.Tier(Rarity.RARE, 1.0)));
 
-    /** The shipped pools: no legendary pool; epic knell_beam and whisper_of_the_void; rare voidren_eye. */
+    /**
+     * The shipped pools: legendary dragons_plume; epic knell_beam and whisper_of_the_void; rare voidren_eye. RESTATED
+     * 2026-12-18 (F11 amendment 2; Ben: "The Dragons Plume will join the reward pool"): was "no legendary pool".
+     */
     static Map<Rarity, List<String>> shippedPools() {
         Map<Rarity, List<String>> p = new EnumMap<>(Rarity.class);
+        p.put(Rarity.LEGENDARY, List.of("dragons_plume"));
         p.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void"));
         p.put(Rarity.RARE, List.of("voidren_eye"));
+        return p;
+    }
+
+    /**
+     * A FIXTURE, not shipped: the shipped pools WITHOUT a legendary pool (the first build's). Kept so the fall-through
+     * mechanism stays executed now that the shipped source no longer exercises it (F11 amendment 2, E2).
+     */
+    static Map<Rarity, List<String>> noLegendaryPool() {
+        Map<Rarity, List<String>> p = new EnumMap<>(shippedPools());
+        p.remove(Rarity.LEGENDARY);
         return p;
     }
 
@@ -124,19 +138,34 @@ class FightRewardsTest {
     }
 
     /**
-     * A LEGENDARY THAT LANDS FALLS THROUGH: the shipped source has no legendary pool (Dragon's Plume is not the dragon's
-     * until Ben says so), so the next tier is rolled as usual (Ben, 2026-11-19: "general skip that rarity").
+     * A LEGENDARY THAT LANDS ON AN EMPTY POOL FALLS THROUGH, and the next tier is rolled as usual (Ben, 2026-11-19:
+     * "general skip that rarity"). RESTATED 2026-12-18 (F11 amendment 2; Ben: "The Dragons Plume will join the reward
+     * pool"): this read "the shipped source has no legendary pool" and rolled the shipped pools; the shipped source now
+     * has one, so the mechanism is executed on the FIXTURE {@link #noLegendaryPool()}, the same draws, the same results.
      */
     @Test
     void aLandedLegendaryFallsThroughToTheEpicRoll() {
         List<FightRewards.Payee> one = List.of(new FightRewards.Payee(A, "Ann", false));
         Script s = new Script(0.01, 0.12, 0.0);
-        FightRewards.Paid r = FightRewards.roll(one, SHIPPED, shippedPools(), s, PoolPick.UNIFORM).getFirst();
+        FightRewards.Paid r = FightRewards.roll(one, SHIPPED, noLegendaryPool(), s, PoolPick.UNIFORM).getFirst();
         assertEquals(new CascadeLoot.Result(Rarity.EPIC, "knell_beam", List.of(Rarity.LEGENDARY)), r.result());
         Script s2 = new Script(0.01, 0.5, 0.99, 0.0);
-        FightRewards.Paid r2 = FightRewards.roll(one, SHIPPED, shippedPools(), s2, PoolPick.UNIFORM).getFirst();
+        FightRewards.Paid r2 = FightRewards.roll(one, SHIPPED, noLegendaryPool(), s2, PoolPick.UNIFORM).getFirst();
         assertEquals(new CascadeLoot.Result(Rarity.RARE, "voidren_eye", List.of(Rarity.LEGENDARY)), r2.result(),
                 "and on an epic miss, the guaranteed rare");
+    }
+
+    /**
+     * F11 amendment 2 (Ben, 2026-12-18: "The Dragons Plume will join the reward pool"): ON THE SHIPPED POOLS A LANDED
+     * LEGENDARY GIVES THE PLUME, with nothing fallen through: two draws, the tier and the pick of one.
+     */
+    @Test
+    void aLandedLegendaryGivesThePlume() {
+        List<FightRewards.Payee> one = List.of(new FightRewards.Payee(A, "Ann", false));
+        Script s = new Script(0.01, 0.0);
+        FightRewards.Paid r = FightRewards.roll(one, SHIPPED, shippedPools(), s, PoolPick.UNIFORM).getFirst();
+        assertEquals(new CascadeLoot.Result(Rarity.LEGENDARY, "dragons_plume", List.of()), r.result());
+        assertEquals(2, s.taken, "the legendary tier and the pick, nothing more");
     }
 
     /** Nobody to pay: no roll and no draw. */
@@ -169,16 +198,21 @@ class FightRewardsTest {
         CascadeTable.Odds o = SHIPPED.trueOdds();
         assertEquals("2.000 12.740 85.260 0.000", String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f %.3f",
                 100 * o.of(Rarity.LEGENDARY), 100 * o.of(Rarity.EPIC), 100 * o.of(Rarity.RARE), 100 * o.nothing()));
-        // With NO legendary pool the 2% that lands legendary goes on to roll epic at 13%, so what is GIVEN is epic 13% and
-        // rare 87%, exactly: P(epic) = 0.13 whatever the legendary draw did.
+        // RESTATED 2026-12-18 (F11 amendment 2; Ben: "The Dragons Plume will join the reward pool"): the shipped pools now
+        // have a legendary pool, so what is GIVEN equals the table's own odds. Was epic "13.000", rare "87.000", legendary 0.
+        Map<Rarity, Double> shippedGiven = FightRewards.givenOdds(SHIPPED, shippedPools());
+        assertEquals("2.000 12.740 85.260", String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f",
+                100 * shippedGiven.get(Rarity.LEGENDARY), 100 * shippedGiven.get(Rarity.EPIC), 100 * shippedGiven.get(Rarity.RARE)));
+        // THE FALL-THROUGH ON THE FIXTURE (no legendary pool): the 2% that lands legendary goes on to roll epic at 13%, so
+        // what is GIVEN is epic 13% and rare 87%, exactly: P(epic) = 0.13 whatever the legendary draw did.
         double epicGiven = 0.02 * 0.13 + 0.98 * 0.13;
         assertEquals("13.000 87.000", String.format(java.util.Locale.ROOT, "%.3f %.3f", 100 * epicGiven,
                 100 * (1 - epicGiven)));
         assertEquals("13.000", String.format(java.util.Locale.ROOT, "%.3f", 100 * FightRewards.givenOdds(SHIPPED,
-                shippedPools()).getOrDefault(Rarity.EPIC, 0.0)));
+                noLegendaryPool()).getOrDefault(Rarity.EPIC, 0.0)));
         assertEquals("87.000", String.format(java.util.Locale.ROOT, "%.3f", 100 * FightRewards.givenOdds(SHIPPED,
-                shippedPools()).getOrDefault(Rarity.RARE, 0.0)));
-        assertEquals(0.0, FightRewards.givenOdds(SHIPPED, shippedPools()).getOrDefault(Rarity.LEGENDARY, 0.0));
+                noLegendaryPool()).getOrDefault(Rarity.RARE, 0.0)));
+        assertEquals(0.0, FightRewards.givenOdds(SHIPPED, noLegendaryPool()).getOrDefault(Rarity.LEGENDARY, 0.0));
     }
 
     // ------------------------------------------------------------------------------------------------ the lines
@@ -201,6 +235,11 @@ class FightRewardsTest {
                         + " delivered=feet t=9",
                 FightRewards.rewardLine("Dee", "dragon_fight", new CascadeLoot.Result(Rarity.RARE, "voidren_eye",
                         List.of()), FightRewards.Delivery.FEET, 9));
+        // F11 amendment 2 (Ben, 2026-12-18: "The Dragons Plume will join the reward pool"): the legendary case.
+        assertEquals("FIGHT reward player=Eve source=dragon_fight rarity=legendary item=dragons_plume fell_through=[]"
+                        + " delivered=inventory t=11",
+                FightRewards.rewardLine("Eve", "dragon_fight", new CascadeLoot.Result(Rarity.LEGENDARY, "dragons_plume",
+                        List.of()), FightRewards.Delivery.INVENTORY, 11));
     }
 
     @Test
