@@ -1,6 +1,12 @@
 # THE WORLD DROPS (the seat's loot brief, 2026-12-15, W1 to W7; loot/b-world-drops). Ben's list of 2026-12-15, turned into
 # the seat's fifteen rules. NOTHING HERE USES THE CASCADE (../cascade.yml): each rule is ITS OWN ROLL at exactly its chance,
 # once per event, and two rules of one source are independent, so both can land.
+# 2026-12-18 (u4/h-blaze-lantern-drop): SIXTEEN RULES FOR SIXTEEN SOURCES. The sixteenth, last below, is Ben's, verbatim:
+# "1 in 40 from blazes for the Blaze lantern" (mob_death:blaze, blaze_lantern, 0.025, the skeleton's form). The Lantern's
+# OWN summoned blaze rolls nothing: our kill credit never names a player for a summon (MobHostility: PLAYER -> SUMMON is
+# "no", and a summon's body takes only a mob's hit), and RpgListeners.onSummonDeathDrops (HIGHEST) clears a summon's
+# drops after this roll (HIGH) in any case. A summon carries summon_owner, NOT mob_id, so the mob_id clause below is
+# not what excludes it. The "fifteen rules" above and "Every item NOT named here" below are kept as the record.
 #
 # A rule:
 #   source:      mob_death | chest | barter
@@ -106,3 +112,9 @@ rules:
     item: blink_tome
     chance: 0.10
     ruled: 'BEN 2026-12-15: "10% chance from Stronghold Library chests."'
+
+  - source: mob_death
+    applies_to: [blaze]
+    item: blaze_lantern
+    chance: 0.025
+    ruled: 'BEN 2026-12-18: "1 in 40 from blazes for the Blaze lantern"'
