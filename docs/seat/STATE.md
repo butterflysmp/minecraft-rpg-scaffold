@@ -1241,3 +1241,62 @@ ride and the flight; the ridden burst). All FULL (`core/**/summon/**`, `paper/**
 released (the seat will have it sink as a blaze falls, since Shift is the dismount and there is no down key); its
 forward speed; whether it fires on its own while ridden (the wolf does not attack on its own while ridden); whether
 it can be knocked off (the wolf cannot, on Ben's word of 2026-12-15, given for the Bone Whistle only); its size.
+
+### 2026-12-17, night. THE READS FOR THE RIDEABLE BLAZE ARE IN; PR "I" (THE BONE WHISTLE) IS WITH THE BUILDER
+
+**The reads pass (a read-only helper on Opus; its word, not the seat's, except where marked).** Code read at
+`c39617ca`; the server read by javap from `run/versions/26.3/paper-26.3.jar`, the jar the ride's reads account of
+2026-12-08 (`docs/accounts/rideable-summons-reads.md`) names. What changes a brief:
+
+*The wolf.*
+- ONE leap clock per body, shared by its own leap and the saddle's jump (`SummonLeaps.launch` -> `launched`).
+  `mayLaunch` refuses FLYING, then COOLDOWN, then AIRBORNE. `Leap` refuses `cooldown_ticks <= 0`.
+- the ridden jump uses `distance`, `launch_up`, `cooldown_ticks`; the wolf's own leap uses the `auto_*` numbers.
+- the leap's visual plays at the launch only, for both; the bite's visual plays from one path, ridden or not.
+- a sound key is checked for syntax by `VisualLoader` and for existence at startup by `ContentValidator`.
+  `entity.evoker_fangs.attack`, `entity.phantom.bite`, `entity.fox.bite`, `entity.ravager.attack` exist in 26.3
+  (EXECUTED javap of `SoundEvents`); the wolf's adult sounds are per-variant keys and `entity.wolf.growl` exists.
+- nine test classes read the shipped 7.0, 60 or the growl; three frozen gates carry `travel=7.000` (in section 6).
+
+*The blaze.*
+- A `ride:` block on a `kind: sentry` file is REFUSED by the loader, and `SummonDefinition.ride()` is guard-only.
+- `SummonSentryGoal` has NO rider check (the wolf's goal returns at its first line when ridden). It moves the body
+  only by `setVelocity` and `teleport`, every other tick, INSIDE the entity's tick; our ride loop's write lands
+  BEFORE the tick. So unridden-goal logic would overwrite the ride and keep firing on its own. It must stand down.
+- our sentry is spawned with gravity OFF. So a written vertical of 0 HOVERS; it does not sink.
+- vanilla `Blaze`: the lift is `y += (0.3 - y) * 0.3` in `customServerAiStep` while its target is above it; a
+  falling `y` is multiplied by 0.6 in `aiStep` before the move. **The helper's simulation of that arithmetic in the
+  bytecode's order: a vanilla blaze rises 0.1118 blocks a tick (about 2.2 blocks a second) and falls 0.114 a tick.
+  INFERRED from READ bytecode, never seen in game.** Blaze is in the `fall_damage_immune` tag, so its landing
+  passes no fall to its rider; a rider's own fall distance is reset every tick he rides.
+- a burst is keyed to a target entity and its clock is private to the goal; `SummonBolt.launch` takes any aim
+  point, so one bolt along a look works, and a ridden burst needs its own small clock.
+- the lantern's left click is `direct_summon`, the path the wolf's ridden bite already hooks (`SummonService.direct`).
+- every removal goes through `SummonRemovals.discard`, which ejects the rider first; kind-agnostic.
+- the seat at scale 0.5 is 0.9 above the blaze's feet; the rider's feet are about 0.3 above them; the body's box is
+  0.3 wide and 0.9 tall. **So the rider's body stands far outside the body's collision box.** NOT READ: whether a
+  rider suffocates when the body carries him into a block (the seat will have the builder read it and guard it).
+- `ctx.safeLandings().arm` is a shared, public safe landing. Ben chose normal fall damage, so it is NOT used.
+- once the blaze has a ride, the enchant Soul Bond (`requires: ride`) becomes eligible on the Blaze Lantern.
+
+**PR "I", briefed and with the builder (branch `u3/i-bone-whistle-jump-and-sounds` on #576 `c39617ca`, FULL):**
+- W1. The saddle's jump is never refused for the clock; still refused FLYING and AIRBORNE. The wolf's own leap keeps
+  60 ticks, and a ridden jump still writes the shared clock (it also marks the flight), as today.
+- W2. `leap.distance: 10.0` (Ben's choice). Nothing else in the block moves.
+- W3. The leap's visual gains a sound step: `entity.wolf.growl`, 1.0, 1.0 (Ben: "The current bite"). It plays on
+  the wolf's own leaps too, since it is one visual: OPEN FOR BEN.
+- W4. The bite's sound becomes `entity.evoker_fangs.attack`. SEAT PLACEHOLDER 2026-12-17: Ben named none.
+- the three `Gate*NumbersTest` classes are restated the house's way (the frozen figure kept as a dated reading); no
+  gate file and no shipped scenario is edited.
+
+**THE BLAZE, THE SEAT'S RULINGS FOR THE NEXT TWO BRIEFS (J the ride and the flight, K the ridden burst), each a
+SEAT PLACEHOLDER 2026-12-17 unless it is Ben's word above:**
+- the rise while Space is held is authored at a vanilla blaze's simulated 0.11 blocks a tick (Ben: "about the same
+  speed as a normal blaze flying up"). It is slow beside the 7 blocks a second forward; Ben is told.
+- with Space released and off the ground it sinks at about a vanilla blaze's fall; on the ground it rests.
+- forward speed 7.0 blocks a second (the wolf's placeholder); `can_be_knocked_off: false`; scale stays 0.5.
+- ridden, the sentry goal stands down whole: no hover, no teleport, no target, no burst of its own.
+- the ride must not carry the RIDER'S box into a block (a headroom guard), if the read shows he can suffocate.
+- the ridden burst: 3 bolts, 4 ticks apart, each along his look at its own tick, at most one burst every 50
+  ticks on a ride clock in the store; no mana; the click is the burst and not the Mark, as the wolf's bite is.
+- getting off in the air, or the blaze ending under him, is an ordinary fall (Ben: "Normal fall damage").
