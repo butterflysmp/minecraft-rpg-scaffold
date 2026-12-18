@@ -625,6 +625,11 @@ final class AbilitySchema {
                         "Effect '" + m.get("type") + "' cannot be nested inside " + parentType + "; "
                                 + "only targeted effects (damage, heal, knockback, status) can");
             }
+            // R1 (2026-12-18): a void pull is a SHOT's (CastExecutor counts arrows); nested, nothing would ever place it.
+            if (t instanceof EffectSpec.ShotPull) {
+                throw new IllegalArgumentException("Effect 'void_pull' cannot be nested inside " + parentType
+                        + "; it rides a weapon's own projectile on_hit");
+            }
             out.add(t);
         }
         return out;
@@ -672,6 +677,8 @@ final class AbilitySchema {
                     strOrNull(m, "trail"));    // optional per-tick flame trail along the arc
             // The void implosion (2026-11-17): core's reusable shape, named by a use. See EffectSpec.Implosion.
             case "implosion" -> parseImplosion(m, type);
+            // The Whisper of the Void's pull (R1, 2026-12-18): the shape above, carried by every Nth arrow. See EffectSpec.ShotPull.
+            case "void_pull" -> parseShotPull(m, type);
             default -> throw new IllegalArgumentException("Unknown effect type: " + type);
         };
     }
@@ -687,19 +694,7 @@ final class AbilitySchema {
      * lift, or with no drag, by name.
      */
     private static EffectSpec.Implosion parseImplosion(Map<?, ?> m, String type) {
-        double duration = numOr(m, type, "duration_ticks", 1.0);
-        if (duration != Math.rint(duration)) {
-            throw new IllegalArgumentException("Effect '" + type + "' field 'duration_ticks' must be a whole number of"
-                    + " ticks, got: " + m.get("duration_ticks"));
-        }
-        var shape = new io.github.butterflysmp.rpg.core.shape.Implosion(
-                num(m, type, "reach"),
-                word(m, type, "falloff", "vanilla_explosion", io.github.butterflysmp.rpg.core.shape.Implosion.Falloff.class),
-                num(m, type, "pull"),
-                numOr(m, type, "lift", 0.0),
-                word(m, type, "resistance", "none", io.github.butterflysmp.rpg.core.shape.Implosion.Resistance.class),
-                (int) duration,
-                numOr(m, type, "drag", 0.0));
+        var shape = implosionShape(m, type);
         EffectSpec.Affects affects = word(m, type, "affects", null, EffectSpec.Affects.class);
         EffectSpec.Damage damage = null;
         if (m.get("damage") != null) {
@@ -707,6 +702,45 @@ final class AbilitySchema {
             damage = new EffectSpec.Damage(num(d, type + ".damage", "amount"), str(d, type + ".damage", "element"));
         }
         return new EffectSpec.Implosion(shape, affects, strOrNull(m, "visual"), damage);
+    }
+
+    /**
+     * {@code type: void_pull} (the Whisper of the Void; the seat's brief R1, 2026-12-18): {@code every} (a whole number of
+     * 1 or more: which arrow carries the pull, the weapon's default row) and the implosion's shape keys exactly as
+     * {@link #parseImplosion} reads them ({@code reach} the default reach), with {@code visual}. Its victims are a fixed rule
+     * ({@code DragVictims}, the mob side) and it deals none (Ben: "Pull only"), so {@code affects} and {@code damage} are
+     * refused by name rather than read and ignored.
+     */
+    private static EffectSpec.ShotPull parseShotPull(Map<?, ?> m, String type) {
+        for (String refused : List.of("affects", "damage")) {
+            if (m.containsKey(refused)) {
+                throw new IllegalArgumentException("Effect '" + type + "' may not declare '" + refused + "': it pulls"
+                        + " hostile mobs only and deals no damage");
+            }
+        }
+        double every = num(m, type, "every");
+        if (every != Math.rint(every)) {
+            throw new IllegalArgumentException("Effect '" + type + "' field 'every' must be a whole number, got: "
+                    + m.get("every"));
+        }
+        return new EffectSpec.ShotPull((int) every, implosionShape(m, type), strOrNull(m, "visual"));
+    }
+
+    /** The implosion's shape keys, shared by {@code implosion} and {@code void_pull} (unchanged since 2026-11-18). */
+    private static io.github.butterflysmp.rpg.core.shape.Implosion implosionShape(Map<?, ?> m, String type) {
+        double duration = numOr(m, type, "duration_ticks", 1.0);
+        if (duration != Math.rint(duration)) {
+            throw new IllegalArgumentException("Effect '" + type + "' field 'duration_ticks' must be a whole number of"
+                    + " ticks, got: " + m.get("duration_ticks"));
+        }
+        return new io.github.butterflysmp.rpg.core.shape.Implosion(
+                num(m, type, "reach"),
+                word(m, type, "falloff", "vanilla_explosion", io.github.butterflysmp.rpg.core.shape.Implosion.Falloff.class),
+                num(m, type, "pull"),
+                numOr(m, type, "lift", 0.0),
+                word(m, type, "resistance", "none", io.github.butterflysmp.rpg.core.shape.Implosion.Resistance.class),
+                (int) duration,
+                numOr(m, type, "drag", 0.0));
     }
 
     /** A lower-case content word naming one of {@code kind}'s constants; {@code fallback} when absent, null = required. */

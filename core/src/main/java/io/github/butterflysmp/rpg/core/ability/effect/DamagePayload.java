@@ -126,6 +126,7 @@ public final class DamagePayload {
             case EffectSpec.Visual v       -> Optional.empty();
             case EffectSpec.ThrowEmbers t  -> Optional.empty();
             case EffectSpec.AmmoImpact a   -> Optional.empty();   // S6: an ammunition's effect deals no damage itself
+            case EffectSpec.ShotPull p     -> Optional.empty();   // R1: the Whisper's pull deals none (Ben: "Pull only")
         };
     }
 }

@@ -36,7 +36,7 @@ class EnchantQuantityGateTest {
             // 2026-12-07 (M1): extended_mag is class ranger, requires: quiver, so every ranger weapon with no magazine ON ITS
             // ITEM loses it: the four bows (their arrows are the player's) and the two above.
             Map.entry("bow", "extended_mag"), Map.entry("dragons_plume", "extended_mag"), Map.entry("short_bow", "extended_mag"),
-            Map.entry("withered_shortbow", "extended_mag"),
+            Map.entry("withered_shortbow", "extended_mag"), Map.entry("whisper_of_the_void", "extended_mag"),   // RESTATED 2026-12-18 (R1): + the Whisper, a bow, as the plain Bow
             // 2026-12-08 (Soul Bond, S2): soul_bond is class summoner, requires: ride, so the two summoner weapons whose summon
             // cannot be ridden lose it; the Bone Whistle's wolf can be ridden, and keeps it.
             // 2026-12-11 (U1): + unbreaking on both, a lantern and pumpkin seeds have no durability.

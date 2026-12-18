@@ -318,6 +318,32 @@ public final class EnchantLoader {
                         : new IllegalArgumentException("enchant '" + id + "' drumming_beat: " + ex.getMessage(), ex);
             }
         }
+        // void_pull (Voidpiercer, the Whisper of the Void's; the seat's brief R1, 2026-12-18): reach_by_level and
+        // every_by_level, one each per level (EnchantDefinition.requireBehaviour holds both to max_level); its weapon is the
+        // enchant's own weapon:, which must be one this loader can see AND whose own on_hit authors the void pull the levels
+        // replace (NAME THE QUANTITY: a weapon with no pull has no reach and no N for a level to move).
+        if (name.equals("void_pull")) {
+            if (weapon == null) {
+                throw new IllegalArgumentException("enchant '" + id + "' void_pull: changes one weapon's void pull, so the"
+                        + " enchant must declare weapon: <id>");
+            }
+            io.github.butterflysmp.rpg.core.weapon.WeaponDefinition w = weaponDefinition.apply(weapon).orElseThrow(() ->
+                    new IllegalArgumentException("enchant '" + id + "' void_pull: weapon '" + weapon
+                            + "' is not a weapon this loader can see"));
+            boolean authors = w.triggers().stream().anyMatch(t ->
+                    io.github.butterflysmp.rpg.core.enchant.VoidPulls.authored(t.ability().onHit()).isPresent());
+            if (!authors) {
+                throw new IllegalArgumentException("enchant '" + id + "' void_pull: weapon '" + weapon
+                        + "' authors no void_pull in its on_hit, so there is no pull for a level to change");
+            }
+            try {
+                return new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.VoidPull(weapon,
+                        requiredDoubles(b, "reach_by_level", id), requiredInts(b, "every_by_level", id));
+            } catch (IllegalArgumentException ex) {
+                throw ex.getMessage().startsWith("enchant '") ? ex
+                        : new IllegalArgumentException("enchant '" + id + "' void_pull: " + ex.getMessage(), ex);
+            }
+        }
         // radiant_pulse (the Healing Tome's, the seat's T1, 2026-12-01): radius and interval_ticks REQUIRED and validated by
         // the record (radius > 0, interval >= 1), named here when missing; the look optional, each particle a real one. No
         // element and no weapon: it sits on an accessory. Its heal is the file's value_by_level.
@@ -558,7 +584,7 @@ public final class EnchantLoader {
     /** Every behaviour block a file may declare, one at most (B1). */
     private static final java.util.List<String> BEHAVIOUR_BLOCKS = java.util.List.of("shockwave", "airburst", "shatter",
             "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat",
-            "radiant_pulse", "blink");
+            "radiant_pulse", "blink", "void_pull");
 
     /**
      * FOCUSED BEAM'S WEAPON, refused by name (the seat's brief of 2026-11-24): the enchant must be weapon-specific, its
@@ -667,6 +693,19 @@ public final class EnchantLoader {
                         + "', which is not a number");
             }
             out.add(n.doubleValue());
+        }
+        return out;
+    }
+
+    /** A list of WHOLE numbers, one per level (R1's every_by_level): a fraction is refused by name, never truncated. */
+    private static java.util.List<Integer> requiredInts(ConfigurationSection b, String key, String id) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (double d : requiredDoubles(b, key, id)) {
+            if (d != Math.rint(d) || Math.abs(d) > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("enchant '" + id + "' " + b.getName() + ": '" + key + "' holds " + d
+                        + ", which is not a whole number");
+            }
+            out.add((int) d);
         }
         return out;
     }

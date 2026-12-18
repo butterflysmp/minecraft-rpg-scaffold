@@ -340,6 +340,6 @@ class GildedWeaponsContentTest {
             assertEquals(List.of(value), def.weapons(), id);
             assertEquals(value, def.weapon(), id);
         }
-        assertEquals(14, scalars, "CONTROL: the fourteen weapon-specific enchants that name one weapon by a scalar");
+        assertEquals(15, scalars, "CONTROL: the fifteen weapon-specific enchants that name one weapon by a scalar (RESTATED 2026-12-18, R1: 14 -> 15, + voidpiercer)");
     }
 }

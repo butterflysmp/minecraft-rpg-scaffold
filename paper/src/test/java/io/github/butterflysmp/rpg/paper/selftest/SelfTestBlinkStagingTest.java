@@ -46,7 +46,7 @@ class SelfTestBlinkStagingTest {
     void theThreeClears() throws IOException {
         String d = source("SelfTestDrivers.java");
         assertTrue(d.contains("adapters.attacks().attacked(p, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);"));
-        assertTrue(d.contains("+ \" drum=\" + drum + \" blink=\" + (blink ? \"ended\" : \"none\"));"), "clear_state's field");
+        assertTrue(d.contains("+ \" drum=\" + drum + \" blink=\" + (blink ? \"ended\" : \"none\") + \" voidshots=\" + voidShots);"), "clear_state's field");   // RESTATED 2026-12-18 (R1): + voidshots, appended last
         String r = source("SelfTestRun.java");
         assertEquals(2, count(r, "attacks().attacked(player, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);"),
                 "the CLEAN and the run's end");

@@ -47,7 +47,7 @@ class DeftHandsContentInvariantTest {
      * breacher, whose class and reload_ticks lines carry a trailing "# BEN" comment: a pre-existing blind spot of this
      * row (it read 6 without breacher on the base too). The pool rows below load real definitions and include it.
      */
-    private static final int KNOWN_RANGER_WEAPONS = 12;   // 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
+    private static final int KNOWN_RANGER_WEAPONS = 13;   // 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 12 -> 13; the same grep). 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
 
     /** The weapons the reload pattern matches: the ranger weapons above but the Crossbow, which has no reload. */
     private static final int KNOWN_RELOADING_WEAPONS = 7;   // 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11), a copy of the Bow

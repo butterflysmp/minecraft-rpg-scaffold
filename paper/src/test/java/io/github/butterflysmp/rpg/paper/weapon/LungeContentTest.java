@@ -107,7 +107,7 @@ class LungeContentTest {
             }
         }
         assertEquals(new TreeSet<>(SPEARS), rolls);
-        assertEquals(42 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");
+        assertEquals(43 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N2 and N5: a spear carries vanilla's lunge at exactly our active level; none when inactive or absent. */
@@ -133,7 +133,7 @@ class LungeContentTest {
             asked++;
             assertEquals(0, carried(w.id(), activeAt(3)), w.id());
         }
-        assertEquals(42 - 7, asked, "CONTROL: every other shipped weapon was asked");
+        assertEquals(43 - 7, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N1: the table line, at each level, from U1's read. SEAT PLACEHOLDER 2026-12-14. */

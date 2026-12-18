@@ -55,6 +55,13 @@ public final class BehaviourHits {
         return drums;
     }
 
+    private final io.github.butterflysmp.rpg.core.enchant.ShotCounts shotCounts = new io.github.butterflysmp.rpg.core.enchant.ShotCounts();
+
+    /** The Whisper of the Void's arrow counts, one per player (brief R1, 2026-12-18), kept as Drumming Beat's streaks are. */
+    public io.github.butterflysmp.rpg.core.enchant.ShotCounts shotCounts() {
+        return shotCounts;
+    }
+
     /**
      * WILDFIRE (the seat's brief of 2026-11-24, PR E): the factor THIS primary hit's damage is multiplied by, recording the
      * hit on its chain. Asked by both damage arms INSIDE their gate (a hit that lands), BEFORE {@code applyDamage}, so the
@@ -131,6 +138,8 @@ public final class BehaviourHits {
                 case EnchantBehaviour.RadiantPulse ignored -> { }
                 // Blink is an ACCESSORY behaviour too (BlinkTomes' clock), never on a weapon, never a hit.
                 case EnchantBehaviour.Blink ignored -> { }
+                // Voidpiercer acts on the SHOT (CastExecutor, the arrow's count and its row), never on a hit.
+                case EnchantBehaviour.VoidPull ignored -> { }
             }
         }
     }

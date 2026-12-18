@@ -374,6 +374,13 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- whisper_of_the_void
+   "Void" color=#AA00AA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["40" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Epic Ranged Weapon" color=#AA00AA O=. B=. S=. U=. I=F
 -- withered_shortbow
    "Wither" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1434,6 +1441,13 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- whisper_of_the_void + power 3
+   "Void" color=#AA00AA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["46" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Epic Ranged Weapon" color=#AA00AA O=. B=. S=. U=. I=F
 -- withered_shortbow + power 3
    "Wither" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1456,4 +1470,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 186 renderings ===
+=== 188 renderings ===

@@ -280,6 +280,13 @@ public interface CombatWorld {
     FusedChunks fusedChunks();
 
     /**
+     * The server's one {@link io.github.butterflysmp.rpg.core.enchant.ShotCounts} (the Whisper of the Void, brief R1,
+     * 2026-12-18): each player's arrows toward the next void pull. Held by its {@code BehaviourHits}. Abstract, so the
+     * fixture keeps its own.
+     */
+    io.github.butterflysmp.rpg.core.enchant.ShotCounts shotCounts();
+
+    /**
      * Tag a fused chunk's body (an item marker from {@link #spawnMarker}) as a fused chunk's, so a sweep can find it once
      * no live chunk owns it. Called AFTER {@link FusedChunks#add} owns its id (the orb's order: the seat's fix of #265).
      */

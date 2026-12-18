@@ -261,7 +261,23 @@ public final class EffectApplier {
             case EffectSpec.Status s ->
                     target.handle().applyStatus(s.statusId(), s.durationTicks(), s.amplifier(),
                             caster.id(), caster.payloadDamage());
+            // THE WHISPER OF THE VOID'S PULL (brief R1, 2026-12-18): NOTHING HERE. Which arrow carries it is the SHOT's
+            // decision (CastExecutor, the player's count on the shot's frame); the shot places it through placeShotPull.
+            // An arm that acted here would place one on every arrow.
+            case EffectSpec.ShotPull ignored -> { }
         }
+    }
+
+    /**
+     * PLACE THE WHISPER OF THE VOID'S PULL (brief R1, 2026-12-18; Ben: "targets that are hit have the Phage's void pull
+     * placed at their feet"), centred on {@code centre}, which the shot passes as the struck body's FEET
+     * ({@code CombatantSnapshot.position}), never the impact point. The pull at {@code reach} (the row in force,
+     * {@code VoidPulls.inForce}), as the void implosion every ability names ({@link #implode}): its visual once at the
+     * centre at that reach, NO damage (Ben: "Pull only"), and its drag handed to the world on {@code affects: mobs}, whose
+     * victims are {@link DragVictims}'s.
+     */
+    public void placeShotPull(EffectSpec.ShotPull pull, double reach, Caster caster, Vec3 centre) {
+        implode(new EffectSpec.Implosion(pull.shapeAt(reach), EffectSpec.Affects.MOBS, pull.visual(), null), caster, centre);
     }
 
     private void applyUntargeted(EffectSpec.Untargeted spec, Caster caster, Vec3 origin, Vec3 direction) {
@@ -321,7 +337,9 @@ public final class EffectApplier {
                             caster, c, origin);
                 }
             }
-            if (!im.shape().drags()) c.handle().applyPull(origin, im.shape());
+            // B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): a body whose mob file says immovable (the
+            // dragon, the Mage) is never moved by a pull; it took the damage above all the same. The drag asks it in DragVictims.
+            if (!im.shape().drags() && !c.state().immovable()) c.handle().applyPull(origin, im.shape());
         }
         if (im.shape().drags()) world.startDrag(origin, im.shape(), im.affects(), caster.id());
     }
