@@ -2102,3 +2102,42 @@ scale 0.3, invulnerable, unaware, no gravity, named "Voidren Eye", orbiting its 
 in 120 ticks); every 60 ticks it beamed the closest hostile mob TARGETING THE OWNER within 24 blocks (never a Knell):
 an instant beam, 55 damage, and a push of 2.0 with 0.45 lift away from the owner. The elite set had a second Eye at 75.
 It existed only while the full set was worn. **A helper is reading how summons work here; no brief until it reports.**
+
+### 2026-12-18. #586 REVIEWED AND ACCEPTED AS BUILT; BRIEF W3 (the fight spawns the waves) IS OUT; BEN'S TWO ANSWERS ON THE EYE
+
+**BEN, by the seat's dialog, on the Voidren Eye:**
+- Whether it can be hurt: he chose **"Has health, like the others"** (the seat had recommended "Cannot be hurt").
+- What it shoots: he chose **"Only mobs attacking me (Recommended)"** (as the old game: the closest hostile mob that is
+  targeting the owner; it never starts a fight).
+
+**#586 `033999fa`: CI green x2 (read by the seat). First-pass review: NO observable difference in `/rpg spawn`**
+(refusal order and texts, the vanilla branch, the pre-add order, the chat timing); none of the four re-pointed source
+tests weakened; no key defaulted; content matches the brief key by key. **READ BY THE SEAT from origin:** every added
+code line of `MobSpawner` (the seam and `spawnMount`). No defect found. **RULED: #586 stands as built.**
+- The review's one latent DEFECT goes to W3, not to an amendment (the Whisper's builder is on this head): the loader
+  accepts a fodder mob or member the seam then refuses on every spawn (a non-`Enemy` type, because waves carry a gear
+  score). Also to W3: a fodder id that is also a content mob. GAP noted, not fixed: no test pins `/rpg spawn`'s
+  refusal texts (true before the PR); duplicate group ids in the YAML probably collapse silently.
+
+**BRIEF W3, with a builder: `u4/d-fight-waves-spawn` on `033999fa`, in parallel with R1 (the seat restacks). FULL.**
+From the seat's own read of `FightInstance` (the loop, `onDeath`, `finish`, `spawnMage`):
+- **RULED: waves run only where the fight is entered the real way (`/rpg fight enter`, with the dragon); every other
+  dev fixture runs without them unless a new command literal asks.** Why: the frozen `GATE-fight-*` scenarios were
+  approved with no hostile mob in them. The builder lists every shipped scenario that starts a fight and whether waves
+  would now run in it; a frozen scenario on the plain `enter` comes to the seat before it is ever run again.
+- The wiring: a director per fight; `wavesStart` on the first SLOW_CLOSE; ground by the site's finder, with nearer
+  fallbacks; nothing within 8 blocks of a participant; the seam at the content's gear score; deaths reported, then
+  the ring's kill rule UNCHANGED; the Phage's children adopted; a 20-tick sweep for removals; everything removed at
+  the end and at the win; the Skreel's mount owned but uncounted; logs and a probe line.
+- **Seat placeholders in it (dated in the content or code, OPEN FOR BEN):** the 8 blocks; bodies removed the moment the
+  dragon dies; no drops, no vanilla XP, no world drop and no kill XP from a fight's mobs; the mount counts for nothing.
+- **NOT in it: the Endermen angered while a Mage channels (part 4).** Its gate (not briefed) puts Ben in a fight with
+  hostile mobs at gear score 100; the builder lists what each mob can do per hit for the SAFETY section.
+
+**THE EYE (R2), not briefed; it stacks on the Whisper.** A helper's read (its word): summons are `content/summons/*.yml`
+(`SummonDefinition`, kinds guard / sentry / vanguard); the blaze is a sentry (hover by velocity, travelling bolts,
+nearest eligible mob); not-ridable is the absence of `ride:`, and Soul Bond (`requires: ride`) then never rolls; no
+summon uses a guardian; no summon attack is instant and none pushes; one body per weapon, recast replaces; no timer.
+The seat's planned placeholders: scale 0.125 / the guardian's height (executed); an instant void beam every 60 ticks,
+range 24, with a push away from the owner; an orbit above the owner's head; no "Mark" left click (he chose "only mobs
+attacking me"); cost and cooldown as the Blaze Lantern's; rare; no flair line.
