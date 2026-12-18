@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.nexus;
 
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
@@ -46,6 +47,22 @@ public final class NexusItems {
     private NexusItems() {}
 
     /**
+     * THE NEXUS MENU'S GRADIENT, STATED ONCE (Ben, 2026-12-17: the Ability Stone's name is coloured "the same as the
+     * nexus menu, same gradient"). The Nexus star's name and the Ability Stone's name ({@code StoneItems.name}) are both
+     * built here, so the two cannot drift. It lives in {@code nexus} because the gradient is the Nexus Menu's own, and
+     * {@code build} already imports this package ({@code Stones} reads {@link LockedItem}), so no new dependency.
+     */
+    static final String GRADIENT_FROM = "#8be9fd";
+    static final String GRADIENT_TO = "#bd93f9";
+
+    /** {@code text} in the Nexus Menu's gradient, italic off. {@code text} is plain words, never MiniMessage. */
+    public static Component inNexusGradient(String text) {
+        return MiniMessage.miniMessage()
+                .deserialize("<gradient:" + GRADIENT_FROM + ":" + GRADIENT_TO + ">" + text + "</gradient>")
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    /**
      * Mint the Nexus star. One per player, placed and held at THAT PLAYER'S locked slot --
      * {@link NexusLock#DEFAULT_LOCKED_SLOT} until they choose another. The slot is per-player and
      * lives in their profile; {@code NexusSlots.converge} is what puts the star there.
@@ -53,9 +70,7 @@ public final class NexusItems {
     public static ItemStack mint(Keys keys) {
         ItemStack item = new ItemStack(Material.NETHER_STAR);
         item.editMeta(meta -> {
-            meta.displayName(MiniMessage.miniMessage()
-                    .deserialize("<gradient:#8be9fd:#bd93f9>Nexus Menu</gradient>")
-                    .decoration(TextDecoration.ITALIC, false));
+            meta.displayName(inNexusGradient("Nexus Menu"));
 
             // A BYTE whose VALUE is never read. Presence is the whole tag -- isNexus asks
             // has(), not get() == 1, so a future value change cannot silently un-tag every

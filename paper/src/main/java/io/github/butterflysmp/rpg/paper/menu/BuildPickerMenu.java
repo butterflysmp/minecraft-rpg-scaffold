@@ -303,6 +303,7 @@ public final class BuildPickerMenu extends Menu {
         boolean accepted = builds.save(viewer.getUniqueId(), next, ok ->
                 adapters.scheduler().onEntity(viewer, () -> {
                     if (!viewer.isOnline()) return;
+                    if (ok) adapters.stones().refreshLore(viewer, profiles.profile(viewer.getUniqueId()));   // a behaviour fragment changes the derive (2026-12-17)
                     viewer.sendMessage(ok
                             ? Component.text("Saved: Fragment " + (slotIndex + 1) + " = ", NamedTextColor.AQUA).append(what)
                             : Component.text("The build could not be written; see the server log.", NamedTextColor.RED));
@@ -357,6 +358,7 @@ public final class BuildPickerMenu extends Menu {
         boolean accepted = builds.save(viewer.getUniqueId(), next, ok ->
                 adapters.scheduler().onEntity(viewer, () -> {
                     if (!viewer.isOnline()) return;
+                    if (ok) adapters.stones().refreshLore(viewer, profiles.profile(viewer.getUniqueId()));   // an aspect changes the derive (2026-12-17)
                     viewer.sendMessage(ok
                             ? Component.text("Saved: Aspect " + (slotIndex + 1) + " = ", NamedTextColor.AQUA).append(what)
                             : Component.text("The build could not be written; see the server log.", NamedTextColor.RED));
