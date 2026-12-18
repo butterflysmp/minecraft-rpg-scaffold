@@ -39,6 +39,10 @@ import java.util.function.Supplier;
  * function the Recipe Book previews with. An UNDISCOVERED entry is "???" (gray) with "Undiscovered" (dark gray), the old
  * game's words, and clicking it does nothing. Four filter buttons step left (next) and right (previous) and show their
  * value; the count reads "Discovered x / y" of what the filters show.
+ *
+ * <p><b>2026-12-17, Ben: "all common, uncommon, and rare items come prediscovered in the catalogue".</b> "Discovered"
+ * here is {@code Catalogue.discoveredBy}: what he has held, together with every COMMON, UNCOMMON and RARE entry. So
+ * only an EPIC, LEGENDARY or EXOTIC entry he has not held is "???".
  */
 public final class CatalogueMenu extends Menu {
 
