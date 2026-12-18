@@ -63,6 +63,8 @@ public final class Catalogue {
 
     private final List<CatalogueEntry> listing;
     private final Set<String> listedIds;
+    /** Every listed id whose rarity is prediscovered (2026-12-17), computed once from the listing. */
+    private final Set<String> preDiscovered;
     private final Map<String, GearDefinition> byId;
     private final List<String> elementIds;
     private final io.github.butterflysmp.rpg.core.weapon.SmithingUpgrades smithing;
@@ -84,6 +86,7 @@ public final class Catalogue {
         Set<String> ids = new HashSet<>();
         for (CatalogueEntry e : listing) ids.add(e.id());
         this.listedIds = Set.copyOf(ids);
+        this.preDiscovered = Discoveries.preDiscovered(listing);
         Map<String, GearDefinition> defs = new LinkedHashMap<>();
         for (GearDefinition g : gear) defs.putIfAbsent(g.id(), g);
         this.byId = Map.copyOf(defs);
@@ -114,16 +117,36 @@ public final class Catalogue {
         return Optional.empty();
     }
 
-    /** His discovered ids, or empty when his file is not loaded. */
+    /**
+     * The ids his Catalogue shows as discovered: his SAVED ids together with every prediscovered id (Ben, 2026-12-17:
+     * "all common, uncommon, and rare items come prediscovered in the catalogue"; {@link Discoveries#isPreDiscovered}).
+     * When his file is not loaded (still loading, or failed) it is the prediscovered ids alone, never empty for a listing
+     * that has one. The prediscovered ids are never written to his file; the dev command and the selftest snapshot read
+     * the SAVED set from {@link DiscoveryService}, not this.
+     */
     public Set<String> discoveredBy(UUID playerId) {
-        return discoveries.discoveries(playerId).map(d -> Set.copyOf(d.ids())).orElse(Set.of());
+        Optional<PlayerDiscoveries> saved = discoveries.discoveries(playerId);
+        if (saved.isEmpty()) return preDiscovered;
+        Set<String> ids = new HashSet<>(preDiscovered);
+        ids.addAll(saved.get().ids());
+        return Set.copyOf(ids);
+    }
+
+    /**
+     * Whether a new discovery of {@code id} sends the chat line. SEAT PLACEHOLDER 2026-12-17 (the seat's H4): a
+     * prediscovered id sends NONE, as it was never missing from his Catalogue; EPIC and above announce as before.
+     * Package-private, so a unit test can drive the decision without an ItemStack.
+     */
+    boolean announces(String id, boolean announce) {
+        return announce && !preDiscovered.contains(id);
     }
 
     // --- the one place a discovery is decided -------------------------------------------------------------------
 
     /**
      * {@code item} is in {@code player}'s possession: discover its gear if it is listed and new. Announced with one chat
-     * line when {@code announce}; the trace line is written either way.
+     * line when {@code announce} and the gear is not prediscovered ({@link #announces}); the trace line is written
+     * either way, and a prediscovered id is still recorded in his file.
      *
      * @return true when this was a new discovery
      */
@@ -131,7 +154,7 @@ public final class Catalogue {
         Optional<String> carried = GearIds.idOf(item, keys);
         if (carried.isEmpty()) return false;                        // the common case, first: not one of ours
         Optional<GearDefinition> fresh = discover(player.getUniqueId(), player.getName(), carried, via);
-        if (fresh.isPresent() && announce) player.sendMessage(chatLine(fresh.get()));
+        if (fresh.isPresent() && announces(fresh.get().id(), announce)) player.sendMessage(chatLine(fresh.get()));
         return fresh.isPresent();
     }
 
