@@ -754,3 +754,77 @@ boss bar, red (`bar_color: red`, a SEAT PLACEHOLDER of 2026-12-15), its text `<l
 ## THE BOOT'S READINGS
 
 *(Empty. The gate is NOT RUN.)*
+
+**Booted 2026-12-18, INSIDE GATE-third-update's ONE boot (that gate's PART A superseded this one's; this document's frozen
+scenario ran first, unchanged), on `e5835afe` (tree `b57156a4`), which holds this gate's `e997623c` under it. By the
+seat's BOOT APPROVAL of 2026-12-18 and Ben's own typed "Ready to test update 3". Booted and read by the lead session, the
+seat. The line above, "(Empty. The gate is NOT RUN.)", and the status line at the top are kept as they were written:
+nothing above this note was edited. THE CHECKLIST AND PART A ARE IN `GATE-third-update.md`'s THE BOOT'S READINGS, appended
+by the same commit; this document's own C7 and C13 (the fall-damage rule) are ticked there, as are its parse table's 36
+commands (fed as a second bracket, `PARSECHECK-SOLAR`, all parsed before "R0 PASSED").**
+
+**STATUS, APPENDED 2026-12-18: RUN. `SELFTEST RUN START solar-divergence rows=5 selftest=e5835afe` (16:45:09), `RUN
+FINISHED` (16:47:49), no `ABORTED` line. Every bound clause that had a line to read is SAME. LF1's float clauses (LF1b,
+LF1c) are UNREAD: his one jump came on the window's last tick. No row VOID, neither droppable row dropped. ASK1: "yes".**
+
+### PART B — THE ROWS
+
+**Every row's `CELL class=melee element=fire`** (the pick staged, as the rows' VOID rule asks). The jar's
+`selftest/GATE-solar-divergence.yml`: 11082 bytes, SHA-256
+`3831a1f0558ced1be48fe56b45fd2739e028ec78a0ca8b991c9bcb9a9c87696c`, EQUAL to the checked-out file.
+
+- **WN1: AUTO PASS (selftest e5835afe).** WN1a `WINDOW open player=BaronVonYeetus ability=solar_divergence charges=3`,
+  once. **WN1b `STRENGTH current=90.000 max=100.000 tick=10370`, then `STRENGTH current=20.000 max=100.000 tick=10376`:
+  the 70.** WN1c `COOLDOWN start player=BaronVonYeetus key=solar_divergence base=7200 reduction=0 ticks=7200
+  kind=ultimate tick=10371`, once. WN1d, between `DRIVE swing` and `DONE`: **0** `COOLDOWN start`, **0** `WINDOW open`,
+  **0** refusal action bars (control: the row holds 25 action-bar lines). WN1e `WINDOW end … charges=3 reason=duration`,
+  once (16:45:23, ten seconds after the open).
+- **RD1: AUTO PASS. NOT VOID:** r1 `PROBE … customHP=1000.000/1000.000`, `AT tag=r1 … x=107.500 y=201.000 z=-3.500`.
+  **RD1a, the control:** `HURT before=1.000 after=0.909 defense=10.000 dealer=<r1> dealerType=zombie`, once, and **0**
+  `REDUCTION` before the `DRIVE drop`. RD1b `WINDOW open … charges=3`, once. **RD1c, THE CUT: `REDUCTION
+  victim=BaronVonYeetus source=mob in=1.000 out=0.200`, then `HURT before=0.200 after=0.182 defense=10.000 dealer=<r1>
+  dealerType=zombie`.** RD1d `WINDOW end … charges=3 reason=duration`. **Damage to him: 0.909 + 0.182 = 1.091** (planned
+  1.200 before defence; the gate's whole planned damage). Reported: both `MOBHIT cause=ENTITY_ATTACK direct=zombie …
+  raw=0.200 … applied=1.000 ratio=5.000 victimMax=350.0`; one `tp` reply read `102.511432` (he had stepped a little
+  before the row placed him).
+- **LF1 (HIS HANDS): NOT VOID, NOT DROPPED. EVERY CLAUSE WITH A LINE IS SAME; THE FLOAT IS UNREAD.** `BLOCKS AIR count=11
+  box=0 0 0 0 10 0`. LF1w `WINDOW open … charges=3` (16:45:53), once. **LF1a: ONE `LAUNCH player=BaronVonYeetus
+  strength=1.1848 apex_ticks=14 charges=3`, at 16:46:03: ten seconds after "GO", in the same second as `WINDOW end …
+  charges=3 reason=duration`.** **LF1b, LF1c: UNREAD. 0 `FLOAT begin` and 0 `FLOAT end` lines in the row.** LF1d **0**
+  `HURT`. LF1e **0** `ATTACK fire`.
+
+  > **WHY THERE IS NO FLOAT, AND WHAT THE ROW STILL SHOWED (the seat, 2026-12-18).** READ, `LaunchControl`'s contract,
+  > L5: *"the float comes off at the first of: float_ticks, a landing, the window's end (any reason …)"*. His jump landed
+  > on the window's last moment, so the window ended inside the rise and the float never began: **the game did what its
+  > rule says, and no clause failed** (LF1b and LF1c bind "every" FLOAT line, and there is none). **What the row DID
+  > show, for the first time in a game:** a real launch with fall damage ON (`gamerule fall_damage true`, "already set to
+  > true") and **no `HURT` line after it**: the bare safe landing, armed at the jump (L3), held although the window had
+  > ended. **THE FLOAT'S FIGURES WERE THEN READ IN AT1, three times** (`FLOAT begin … t=14 gravity=0.00386
+  > air_drag=2.968 ticks=30`, the figures LF1b binds). **STILL UNSEEN BY ANY BOOT:** a float that runs its whole 30 ticks
+  > and ends by itself (every float in this boot ended `reason=crash`), and the fall after such a float with fall damage
+  > on. **FOR BEN TO JUDGE, not a failure:** a jump in the window's last moment gets the launch and no float.
+
+- **AT1 (HIS HANDS): NOT VOID, NOT DROPPED. EVERY BOUND CLAUSE SAME.** a1, a2, a3 `PROBE … customHP=5000.000/5000.000`,
+  `AT` (128.500, 201.000, -5.500 / -3.500 / -1.500); `BLOCKS AIR count=11`. `gamerule fall_damage false` ("is now set to
+  false", 16:46:24), and `true` again ("is now set to true", 16:47:36).
+  **AT1L: three `LAUNCH … strength=1.1848 apex_ticks=14`, `charges=3`, `2`, `1`.** **AT1a: three `ATTACK fire …
+  range=20.0`, `charges=2`, `1`, `0`.** **AT1b: three `ATTACK burst … cause=mob at=128.50 201.00 -3.50`** (each followed
+  at once by `STRENGTH stamp … weapon=solar_divergence:burst value=30.000`). **AT1c: three `CRASH begin … speed=1.50`**
+  (reported: `dist=12.28 bound=19`, `dist=9.07 bound=17`, `dist=8.69 bound=16`). **AT1d: three `CRASH carry_end …
+  reason=point` (steps 9, 7, 6) and three `CRASH end … stage=falling reason=landed blast=true feet=… 201.00 …`**, each
+  with its `STRENGTH stamp … solar_divergence:blast value=30.000` before it: by AT1d', every crash landed on the floor's
+  own height.
+  **AT1e, THE HITS, 18 `PLAYERHIT` lines, all `triggerScore=100`, six on each body:** the burst, `source=solar_divergence`:
+  3 x `sent=200.000 crit=false`, 6 x `sent=400.000 crit=true`; the crash, `source=solar_divergence_crash`: 6 x
+  `sent=260.000 crit=false`, 3 x `sent=520.000 crit=true`. **AT1f: `WINDOW end … charges=0 reason=charges_spent`, once.**
+  **AT1g: 0 `HURT`.**
+  Reported: `FLOAT begin … t=14 gravity=0.00386 air_drag=2.968 ticks=30` three times; `FLOAT end … reason=crash`,
+  `float_ticks=9`, `4`, `5`; his second `ATTACK fire` is logged before that launch's `FLOAT begin` (he clicked inside the
+  rise); 30 `DOTTICK` lines of Scorch (`sent=130.000`); each body ended `customHP=1660.000/5000.000` (5000 less 1000 of
+  bursts, 1040 of crashes, 1300 of Scorch).
+- **ASK1 — BEN'S OWN EYES.** `ASK 1 question="While Solar Divergence was active, did a red bar at the top of your screen
+  show your charges and count the seconds down? Answer: yes, or no." answer="yes" ticks=177`. **His word, verbatim:
+  "yes".** `CMD /gamerule fall_damage true`: "already set to true".
+- **The run's end:** `SELFTEST RUN RESTORED … cell=mage/fire …` with his builds as it found them
+  (`melee/fire:Q=ultimate_placeholder_melee`), `BUILDS restore write settled ok=true`. **The fall-damage rule after the
+  server's stop, read from the world: `fall_damage=1`** (GATE-third-update's C14).

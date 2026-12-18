@@ -652,3 +652,255 @@ time, with natural spawns back on (each run's restore puts the spawn rules and t
 ## THE BOOT'S READINGS
 
 *(Empty until the boot.)*
+
+**Booted 2026-12-18 on `e5835afe` (tree `b57156a4`), by the seat's BOOT APPROVAL of 2026-12-18 (`docs/seat/STATE.md`
+section 9, on `docs/seat-handoff`, #564) and Ben's own words, typed in the lead session: "Ready to test update 3" (after
+his earlier "not ready yet."). Booted and read by the lead session, the seat. The line above, "(Empty until the boot.)",
+and the status line at the top are kept as they were written: nothing above this note was edited.**
+
+**STATUS, APPENDED 2026-12-18: RUN. Both commands ran whole (5 rows, then 11), then RL1 by his hands. Every bound clause
+read SAME but ONE: BZ1e's tick gaps (read 0, 3, 7 on the DRIVEN click; predicted 0, 4, 8), RULED A WRONG PREDICTION and
+closed by the dated note under BZ1 below. No row VOID, no row dropped, no `ABORTED` line. Both asks answered "yes".
+Damage to him inside the rows: the frozen RD1's two hits, 0.909 and 0.182 (planned sum 1.200 before defence).**
+
+### THE CHECKLIST (C1 TO C14)
+
+- **C1:** the approval above; Ben's "Ready to test update 3".
+- **C2:** `git ls-remote --heads origin` (34 heads) at 16:27:28 and again just before the boot command (16:34:31): all 24
+  heads the approval names EQUAL, `gate/third-update` `e5835afeee9bdd706b727912a3cd1114e2e19ab1`. CI `SUCCESS` on both
+  runs of each of the 23 PR heads (`gh pr view`), and `success` on master `17153337`. `git status --porcelain` printed
+  nothing; `git rev-parse HEAD` the wire's (a detached checkout of `origin/gate/third-update`).
+- **C3:** `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still
+  flagged; the sweep is not blind`; `swept 2776 files … 67 LF, 2709 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is
+  mixed.`
+- **C4:** `java.exe` 0; `tail` 0. Control: `tasklist` printed 264 `.exe` lines.
+- **C5, the baseline:** `run/logs/latest.log` copied, **168294 bytes both, 1220 lines, `[05:26:19] … [Rpg] Build:
+  719349ed`, as GATE-solar-divergence's C5 predicted.** `WARN]|Refusing|Skipping|SEVERE`: 0. Control: `INFO]` 1217.
+- **C6:** backup `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-18-pre-third-update` (absent before): `world` 196
+  files / 196 copied (207452800 bytes both); `Rpg` 321 / 321 (1309196 bytes both). His profile: 402 bytes, **SHA-256
+  `b48f5027ab737de1144f3411efc95f2032e115884fe5d1839c624284d11fc9f0` as predicted**, `lifetimeXp` 712585,
+  `lastSeenEpochMillis` 1797503473912, `archetypeId` mage, `elementId` fire, the 16 keys C14 lists. His builds file: 775
+  bytes, **SHA-256 `ece78d65ec2486cb78307b519524c80bb94c588a5f330c442928e0a245d7658b` as predicted**, its melee/fire
+  `ultimate` `ultimate_placeholder_melee`.
+- **C7, before** (the scratch perl NBT dump on the backup's copies; the log stayed 168294 bytes): `level.dat`
+  `difficulty = "normal"`, `hardcore = 0b`, `locked = 0b`; overworld `total_ticks = 25000L`; `raining = 0b`,
+  `thundering = 0b`, `clear_weather_time = 47490`. **The fall-damage rule, by GATE-solar-divergence's C7 instrument on the
+  backup's `game_rules.dat` (809 bytes): `fall_damage=1`, control `keep_inventory=0`, as predicted.** (Also read:
+  `spawn_mobs=0`, `spawn_phantoms=1`.)
+- **C8, reported:** `run/plugins/Rpg/config.yml` line 12 `  dev-pack-on-join: true` under `mining:` (line 11);
+  `run/rpgfight` absent.
+- **C9:** "BOOTING NOW" was a message that ended a turn with no boot command in it, with "Ben: do NOT log in until I tell
+  you R0 passed." The boot command went out in the next turn, started by a 40-second timer and by no word of Ben's.
+- **C10:** `tail -n +1 -f <feed> | ./scripts/dev-server.sh --refresh-content`. **Start mark (the feed file) 16:34:36.233;
+  deployed jar (`run/plugins/rpg-0.1.0-SNAPSHOT.jar`, listed by `ls`) 16:36:27.819, NEWER than the mark; `latest.log`'s
+  first line `[16:36:28]`, after the jar.** `Done (6.579s)!` at 16:36:34 in that log.
+- **C11:** PART A read with 0 players online (the last R0 read at 16:36:53, the log then holding 0 `joined the game`
+  lines). **"R0 PASSED" sent in its own message at about 16:37:05** (a watcher started in that turn printed 16:37:05
+  with 0 joined lines). **His first `joined the game`: 16:45:03**, after it.
+- **C12:** he typed `/rpg selftest solar-divergence` (`SELFTEST RUN START solar-divergence rows=5 selftest=e5835afe`,
+  16:45:09; `RUN FINISHED` 16:47:49), then **played by his own hand for six minutes** (`/give` steak, dye, amethyst, gold
+  nuggets; `/rpg give slingshot`; `/rpg spawn sheep`; `/rpg spawn knell`, killed; `/gamemode creative` then `survival`;
+  **his class changed to Melee and his melee/fire Q picked, Solar Divergence**), then `/rpg selftest third-update` (`RUN
+  START third-update rows=11`, 16:54:09; `RUN FINISHED` 16:54:55). **GATE-solar-divergence's C13, ticked from the run:**
+  LF1's `CMD /gamerule fall_damage true` (reply "already set to true"), AT1's `false` ("is now set to false", 16:46:24)
+  and `true` ("is now set to true", 16:47:36), ASK1's `true` ("already set to true"). No `ABORTED` line.
+- **C13:** `rpg mobtrace` appended to the feed at 16:55:12, reply `Mob trace ON (…)`; after RL1, once more at 16:59:35,
+  reply `Mob trace OFF (…)`.
+- **C14:** clean stop on his `/stop` (17:00:48): `Stopping server`, `[Rpg] Disabling Rpg v0.1.0-SNAPSHOT`, `Saving
+  players`, `Saving worlds`, the Moonrise pools' termination lines; `java.exe` 0. The booter ran no `tail` of its own, so
+  the count read **1**, the feeder (pid 181, started 16:34:36); killed; **`tail` 0**. Whole log: 407827 bytes, 2576
+  lines, **0** `WARN]|Refusing|Skipping|SEVERE`, **0** exceptions, **0** stack traces naming our package, 2 `joined the
+  game` (the boot's and RL1's), 2 `HURT` (RD1's).
+  **After, against the backup. His profile:** 389 bytes, SHA-256
+  `fd5f1103ba76fe991cc53c9726ea498f79076d2f4469b0eda443be122a2eed0e`; the same 16 keys; **NO cooldown key and 0
+  matches of `cooldown` in the file, AS PREDICTED (amendment 1, A6).** Three fields moved, all on the EXPECTED list:
+  `lastSeenEpochMillis` 1797503473912 to 1797631248233, `lifetimeXp` 712585 to 712607 (his own Knells, after the runs),
+  `mana` 82.80000000000001 to 94.5. `archetypeId` is `mage` again (he changed back for RL1, as asked).
+  **His builds file MOVED, by his own hand, not the run's:** 765 bytes, SHA-256
+  `094567d636065941b7d09fe57e72110d288b8f96736421727447a7f52b60462c`; its melee/fire `ultimate` reads `solar_divergence`.
+  The first run put the builds back as it found them (`SELFTEST RUN RESTORED … melee/fire:Q=ultimate_placeholder_melee`
+  and `BUILDS restore write settled ok=true`, 16:47:49); the second run's `CAPTURED` line (16:54:09) already reads
+  `melee/fire:Q=solar_divergence`, so the pick was his, between the runs. **A later gate's predicted builds SHA-256
+  starts from this one.**
+  **`Rpg`:** 321 to 325 files: 4 new (`content/abilities/solar_divergence.yml`, `content/enchants/efficiency.yml`,
+  `fortune.yml`, `silk_touch.yml`), 0 removed, 25 changed (22 content files, the stack's `--refresh-content`; his builds,
+  discoveries and profile). `world` 196 files.
+  **The world after** (the same dump, on the live files, the server down): `difficulty = "normal"`; overworld
+  `total_ticks = 25000L`, unchanged; `raining = 0b`, `thundering = 0b`, `clear_weather_time` 47490 to 22564.
+  **The fall-damage rule AFTER: `fall_damage=1`, control `keep_inventory=0`, AS PREDICTED**; `spawn_mobs=0` and
+  `spawn_phantoms=1`, as before. `git status --porcelain` after: nothing.
+  **A NOTE ON RL1'S SAFETY TEXT:** it says natural spawns are back on after the runs. They were OFF before the boot
+  (`spawn_mobs=0` in the backup; the first run's reply, "Game rule spawn_mobs is already set to false"), and each restore
+  put back what it found (`spawn_mobs=false`). Nothing bound rests on it.
+
+### PART A — R0, NOBODY ONLINE
+
+- **R0a: SAME.** `This server is running Paper version 26.3-273-main@f9a9898 (2026-12-01T09:41:35Z) (Implementing API
+  version 26.3.build.273-stable)`. **R0b: SAME.** `[packetevents] Loading server plugin packetevents v2.14.0`.
+- **R0c: SAME.** `[16:36:33] … [Rpg] Build: e5835afe`, once; tree `b57156a4cd872299ef96461b206a127e11ae7ad3`; not
+  `-dirty`.
+- **R0d: SAME, all three pairs EQUAL.** `selftest/GATE-third-update.yml` (14855 bytes)
+  `4fedd9c700f24531fd146f539d29f5fbbfb13df4dea02e12d3f9202eb5307f29`; `SelfTestEnchantProbe.class` (3727 bytes)
+  `21cfa0c7d3661354cf971aec4ddfddae1adc0e1f0306e4566f0695612b1b74b9`; `RideHeadroom.class` (4484 bytes)
+  `b8e10cee24fedd0e2211af993d4d709cf9b2c67a50ef6201a75338b26ac4aafb`. **Also read:** `selftest/GATE-solar-divergence.yml`
+  (11082 bytes) `3831a1f0558ced1be48fe56b45fd2739e028ec78a0ca8b991c9bcb9a9c87696c`, jar EQUAL to the checked-out file.
+- **R0e: SAME.** The main line whole: `Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 49 enchants, 28 pools, 8
+  fragments, 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1
+  ores, 4 vein sizes`. The other nine lines of `LiveLoadedLinesTest.LIVE_LINES` each exactly once, whole (the summons,
+  the ammo, the enchant candidates, the fight, the world damage, the punch, the spear charge, the smithing; the loot line
+  with its dev tail `; 1 sources [dev_example_not_a_drop]`). `Loaded 3 summon(s)`; **0** `Skipping malformed`, **0**
+  `Skipping summon`. **A3's world-drops line** once, whole, equal to the baseline boot's own. **0** `Refusing ability`.
+- **R0e2: SAME.** The `Convert-on-arrival: 74 materials {…}` line once, compared whole with this document's own (2153
+  characters); **0** `Refusing arrival claim`. **R0e3: SAME.** **0** lines naming either sound.
+- **R0f: SAME.** Exactly one `[Rpg] Selftest: dev server, 860 scenarios across 99 gates [melee-cell, level, …,
+  first-update, second-update, solar-divergence, third-update]`.
+- **R0g: SAME.** `PACK file=pack/rpg-pack.zip sha1=382ea14fc7708d369098c1f8b902b1c74f0febef bytes=31826`; `PACK
+  server=none required=false hash=absent`; **0** PACK warnings. **R0h: SAME.** **0** `CONTENT ` lines; no `.shipped`.
+- **R0i: SAME.** Before his join: **0** `WARN]|Refusing|Skipping|SEVERE`, **0** exceptions, **0** stack traces, **0**
+  `ARRIVAL`, `ENCHANTS`, `RIDE`, `SUMMON`, `EXEMPT`, `PLAYERHIT`, `WINDOW`, `REDUCTION`, `HURT` lines. Control: `INFO]` 108.
+- **R0j: SAME.** `FIGHTWORLD sweep path=C:\Users\Neb91\IdeaProjects\minecraft-rpg-scaffold\run\world\dimensions\rpgfight
+  folders=0`; no `deleting`, no `orphan`.
+- **R0k: SAME, by count.** 53 lines fed at 16:36:43, built from this document's table: the two `say` brackets, the
+  control, and 50 commands (34 under the guard, 16 `rpg`), the same 50 strings as the scenario's distinct `cmd:` lines
+  (`comm` both ways 0).
+  Read at 16:36:47: **2** `[Server]` lines (`PARSECHECK BEGIN`, `PARSECHECK END`, both `[16:36:44]`); **exactly 1** parse
+  reply, `Expected double` / `...ft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]<--[HERE]`, the control's; **16** replies of
+  ours (14 `Players only.`, 2 `Run this as a player.`), none a parse error.
+- **AN ADDITION BY THE SEAT, AND THE SEAT'S OMISSION IT REPAIRS (2026-12-18).** This gate's table holds the 50 commands of
+  its own scenario. The FROZEN scenario's 36 were to be parsed under GATE-solar-divergence's R0k, which this gate's PART A
+  supersedes: **21 of them are in neither bracket** (both `gamerule fall_damage` forms and RD1's `damage @s …` among
+  them), and no boot had ever parsed them. The seat approved this gate without seeing that. **At the boot the seat fed
+  GATE-solar-divergence's own table too, as a second bracket** (`say PARSECHECK-SOLAR BEGIN` … `END`, 39 lines, fed
+  16:36:49, after the reading above): **2** more `[Server]` lines, **1** more parse reply (its control's), **5** replies
+  of ours (`Players only.`: its 4 `rpg` lines and `build`), none a parse error. Its table equals the frozen scenario's 36 distinct `cmd:`
+  lines (`comm` both ways 0). Both brackets together: 21 replies of ours (19 `Players only.`, 2 `Run this as a
+  player.`), 2 control replies, 0 unknown-command or incorrect-argument lines. **All 71 distinct commands the boot's two
+  runs send (50 and 36, 15 in both) had parsed before "R0 PASSED".**
+
+### PART B — `/rpg selftest solar-divergence` (5 ROWS). ITS READINGS ARE IN `GATE-solar-divergence.md`
+
+Every bound clause of WN1, RD1, LF1, AT1 SAME; ASK1 "yes". One thing went unseen in LF1 (its float) and was seen in AT1.
+The account is that document's own THE BOOT'S READINGS, appended by the same commit as this.
+
+### PART B — `/rpg selftest third-update` (11 ROWS). `**AUTO PASS** (selftest e5835afe)` where every clause is SAME
+
+**The setup:** the pad `ok=7250`, both preflights `ok`, `DIFFICULTY found=NORMAL set=NORMAL`, `DRIVE trace on=true`, time
+18000, clear, the five worn slots emptied, `SELF customHP=350.000/350.000`. **His class at this run's start was MELEE**
+(his own change between the runs): AR and TE read no class; each riding row set it (`STAGE class found=melee set=mage
+element=fire ok=true`, HR1's line). No row was touched by it. **0 `HURT` lines in the whole run.**
+
+- **AR1: AUTO PASS.** AR1a `ARRIVAL minted player=BaronVonYeetus slot=37 material=golden_leggings weapon=golden_leggings
+  wear=0 vanilla_enchants=0 score=100 via=slot-change`, once. AR1b `ENCHANTS slot=37 item=golden_leggings
+  material=GOLDEN_LEGGINGS gear=armor:golden_leggings vanilla=none damage=0 hide_enchants=false`. AR1c `Defense` 10, then
+  17: +7, `scaledDefense(7, 100)`.
+- **AR2: AUTO PASS.** AR2a `ARRIVAL minted … slot=0 material=iron_pickaxe weapon=iron_pickaxe wear=100 vanilla_enchants=2
+  score=null via=slot-change`, once (**`score=null`, reported: a tool's arrival line carries no score**). AR2b `ENCHANTS
+  slot=held:0 item=iron_pickaxe material=IRON_PICKAXE gear=tool:iron_pickaxe vanilla=none damage=100 hide_enchants=false`.
+  Reported: `HELDID slot=0 item=iron_pickaxe offhand=empty`.
+- **AR3: AUTO PASS.** AR3a `ARRIVAL minted … slot=40 material=shield weapon=shield wear=0 vanilla_enchants=0 score=100
+  via=slot-change`. AR3b `ENCHANTS slot=40 item=shield material=SHIELD gear=shield:shield vanilla=none damage=0
+  hide_enchants=false`.
+- **AR4: AUTO PASS.** AR4a `ARRIVAL minted … slot=0 material=shears weapon=shears wear=0 vanilla_enchants=0 score=null
+  via=slot-change`. AR4b `ENCHANTS slot=held:0 item=shears material=SHEARS gear=tool:shears vanilla=none damage=0
+  hide_enchants=false`.
+- **Reported on all four:** each arrival also wrote `CATALOGUE DISCOVERED player=BaronVonYeetus id=<item> via=slot-change
+  total=13` to `16`.
+- **TE1: AUTO PASS.** i `vanilla=none … hide_enchants=false`; ii **`vanilla=silk_touch:1 … hide_enchants=true`**; iii
+  `vanilla=none … hide_enchants=false`. Replies: `Slot 0: Silk Touch unlocked to I.`, `Slot 0 active: Silk Touch I (a
+  block you mine drops itself, as vanilla's Silk Touch).`, `Slot 0 deactivated -- every candidate keeps its level.`
+- **TE2: AUTO PASS.** i `vanilla=none`; ii **`vanilla=fortune:3 … hide_enchants=true`**; iii `vanilla=none …
+  hide_enchants=false`. Reply: `Slot 0 active: Fortune III (more drops from ores and some other blocks, as vanilla's
+  Fortune III).`
+- **TE3: AUTO PASS.** i `vanilla=none`; ii **`vanilla=efficiency:5 … hide_enchants=true`**; iii `vanilla=none …
+  hide_enchants=false`. Reply: `Slot 0 active: Efficiency III (digs faster with the right tool, as vanilla's Efficiency
+  V).`
+- **HR1: AUTO PASS. NOT VOID:** `BLOCKS STONE count=9 box=1 3 -1 3 3 1` before the cast; the first `RIDEPROBE`
+  `on_ground=true`; `BLOCKS AIR count=27 box=-1 2 -1 1 4 1`.
+  HR1a `RIDE mount … summon=blaze_lantern_blaze result=mounted tick=21315`. **HR1b: exactly ONE `RIDE headroom start …
+  took=no-rise eye=106.500,203.800,-3.500 tick=21326`: y 203.800, inside (203.790, 203.900], the predicted figure, on the
+  hold's 9th tick** (jump held from 21318). **HR1c:** the reads at +10, +11, +12 all `body_at` y **201.880** (the
+  predicted figure), the +4 read 201.440. **The seat, read: `him=` y less `body_at` y = 0.300, the inferred seat.** HR1d
+  **0** `HURT`. HR1e ONE `RIDE headroom stop … took=given tick=21331` (the release's tick). HR1f `on_ground=true` at
+  21371. HR1g the air fill `Successfully filled 9 block(s)`, `BLOCKS AIR count=27`, then `RIDE dismount … reason=sneak
+  tick=21372`, then `RIDEPROBE … vehicle=none passengers=[]`. **So `CraftVoxelShape.overlaps` takes the block's own
+  frame: the guard stopped the rise where the wiring test's fake said it would.** Reported: after the dismount, `SELF
+  customHP=350.000/350.000 at=106.48 201.13 -3.50 onGround=false fall=0.768`.
+- **BZ1: every clause SAME but BZ1e's ticks.**
+  BZ1a mounted at 21432, `on_ground=true`. **BZ1b: `body_at` y 201.220 (21437) and 202.320 (21447): 1.100, inside 1.100
+  ± 0.010.** BZ1c (recorded): 201.974, 201.518, 201.062, then `on_ground=true` at 201.000 three times; 0.456 a read,
+  0.114 a tick. **BZ1d: 0 `SUMMON shot` lines from the mount (21432) to the first click (21515), 83 ticks.**
+  **BZ1e: three `SUMMON saddle-shot` lines, `n=1/3`, `2/3`, `3/3`, one `burst=21515`; each bolt struck z1** (three
+  `SUMMON hit … victim=<z1> authored=30.000 score=120 sent=36.000 crit=none class=0 level=0 element=fire`, 21521, 21524,
+  21528); z1 5000.000, 5000.000 before, 4874.000 after (3 x 36, and one Scorch tick of 18). **ITS TICKS: DIFFERENT. Read
+  21515, 21518, 21522: 0, 3, 7. Predicted 0, 4, 8.** (The cow click's three, 21567, 21570, 21574: 0, 3, 7 too.)
+  BZ1f ONE `SUMMON burst-refused … remaining=39 tick=21526` (the click 11 ticks after the first) and 0 saddle-shots
+  before the cow click. BZ1g both `SUMMONPROBE` reads after a saddle click `directed=none`. **BZ1h: the cow click at
+  21567 (52 ticks after the first): THREE `SUMMON bolt-spared … victim=<c1> reason=passive`, 0 `SUMMON hit …
+  victim=<c1>`,
+  c1 50.000 before and after.** BZ1i `on_ground=true`, `RIDE dismount … reason=sneak tick=21587`, `RIDEPROBE …
+  vehicle=none`. **BZ1j: `SUMMON shot … n=1/3 burst=21618 tick=21618`, at or after 21567 + 50 = 21617.** BZ1k, off the
+  saddle: `SUMMONPROBE … tier=directed … directed=<z1>`: BZ1g's instrument shows an order, so BZ1g is not void. **0**
+  `HURT`.
+
+  > **BZ1e's TICKS, RULED BY THE SEAT 2026-12-18: A WRONG PREDICTION. THE GAME IS RIGHT. CLOSED BY THIS NOTE, NO NEW
+  > ROW** (`.claude/rules/gate-rows.md`, *A FAILED CLAUSE IS RE-RUN ONLY WHEN THE GAME WAS WRONG OR THE ROW WAS VOID*).
+  > **Predicted:** the three `saddle-shot` lines' `tick=` 0, 4 and 8 apart. **Read:** 0, 3, 7, on both DRIVEN clicks.
+  > **THE SOURCE THAT SHOWS THE GAME RIGHT, EXECUTED, IN THIS BOOT'S OWN LOG:** after the run Ben rode the blaze by his
+  > own hand and fired **14 bursts** (16:55:20 onward, `burst=22509` the first). **All 14 read 0, 4, 8.** Of the log's
+  > 16 saddle bursts, the only two that read 0, 3, 7 are the two the selftest's `reload` drove. **And READ,
+  > `SummonRides.burst`:** bolt 1 is fired in the click's own call; bolts 2 and 3 are `onEntityLater(body, …, 4)` and
+  > `(…, 8)`, the ticks of `SummonSentry.saddleShotTicks` (k x `shot_gap_ticks`, 4), on the BODY's entity scheduler.
+  > **What the prediction missed:** it took a delay on the body's scheduler to count from the click's tick whoever makes
+  > the click. A real click arrives as his packet; the driven one is made inside the selftest's own task on HIS entity
+  > scheduler, at another point of the tick, and the body's delayed tasks then land one tick sooner. **THE MECHANISM IS
+  > INFERRED (Paper's scheduler was not read in the jar); the two populations, 14 and 2, are EXECUTED.**
+  > `bz1_theBurst_0_4_8_…` executes the tick list, which is right; it cannot see a scheduler's phase. **A later gate that
+  > binds a tick on ANOTHER entity's scheduler after a driven click predicts it one sooner, or binds the gap between the
+  > scheduled ones (here 4, read 4).** Nothing a player sees moved.
+
+- **BW1: AUTO PASS.** BW1a `SUMMON leap … ridden=true yaw=-90.00 travel=10.000 ticks=14 speed=0.7143 tick=21797`. BW1b at
+  +5 (21802) `SUMMON leap-refused … reason=flying` (its `remaining=55` reported). BW1c `SUMMON leap-end …
+  travelled=10.000
+  reason=landed tick=21811`, then `RIDEPROBE … on_ground=true` (21823). BW1d at +27 (21824) the second `SUMMON leap …
+  travel=10.000 ticks=14 speed=0.7143`, and **0** `leap-refused … reason=cooldown`. BW1e `leap-end … travelled=10.000
+  reason=landed tick=21838`. BW1f `SUMMON bite … ridden=true yaw=-90.04 hits=0 tick=21858`, `on_ground=true`, `RIDE
+  dismount … reason=sneak tick=21863`, `RIDEPROBE … vehicle=none`. **0** `HURT`.
+- **ASK1 — BEN'S OWN EARS.** `ASK 1 question="Did you hear a growl when the wolf jumped, and a different, snapping sound
+  when it bit? Answer: yes, or no." answer="yes" ticks=147`. **His word, verbatim: "yes".**
+- **The run's end:** `SELFTEST RUN RESTORED xp=712585 cell=melee/fire gamemode=SURVIVAL held=2 mana=100.0 trace=false
+  spawn_mobs=false time=1000 weather=clear blocks=9 blocksBack=0/0 … difficulty=NORMAL health=350.000 …`; `SELFTEST RUN
+  HEALTH saved=350.000 customHP=350.000/350.000 wrote=none`.
+
+### RL1 — A RELOG KEEPS HIS COOLDOWNS. HIS OWN HANDS
+
+**Before it, by his own hand** (16:55:01 to 16:57:15): `/rpg give bone_whistle`, four copper armour pieces, two Knells; he
+rode the wolf and the blaze (the 14 bursts above). **The seat asked him to set his class back to Mage/Fire first** (the
+row is written for his mage cell's Smolder and Solar Grenade), and he did. The trace was ON (C13).
+
+- **RL1a: SAME.** `COOLDOWN start player=BaronVonYeetus key=smolder base=6000 reduction=0 ticks=6000 kind=ultimate
+  tick=26209` (16:58:25); `COOLDOWN start … key=solar_grenade base=200 reduction=0 ticks=200 kind=active tick=26480`
+  (16:58:38, after one press refused for mana, `HUD hold-end … reason=stone_not_enough`, and a second `/rpg mana refill`).
+  **Also, his left click, which the steps asked him not to make:** `COOLDOWN start … key=ember_step base=160 … ticks=160
+  kind=active tick=26558`. Harmless: a dash.
+- **RL1b: SAME.** `left the game` 16:58:45; `joined the game` 16:58:58 (**13 seconds away, not the 20 asked**; nothing
+  bound rests on the 20: Solar Grenade's 200 ticks ended at tick 26680). **0** exceptions or stack traces anywhere in the
+  log.
+- **RL1c, THE ULTIMATE REFUSED: SAME.** After his rejoin: **NO second `COOLDOWN start` for `smolder`**, and `HUD hold-end
+  player=BaronVonYeetus reason=stone_cooldown start=26952 until=26962 tick=26962`. At tick 26952 Smolder is the only
+  stone ability of his still cooling (Solar Grenade ended at 26680, Ember Step at 26718), so the refused press is his Q.
+  **Derived, not read: 26209 + 6000 - 26952 = 5257 ticks left.** He did not type step 8's `/rpg mana refill`; the refusal
+  read `stone_cooldown`, not `stone_not_enough`.
+- **RL1d, THE SHORT ONE CASTS: SAME.** `COOLDOWN start … key=solar_grenade base=200 reduction=0 ticks=200 kind=active
+  tick=26997` (16:59:04).
+- **The deleted-rule check holds:** without #569 his quit clears his cooldowns, and the press at 26952 writes a `COOLDOWN
+  start` for `smolder` in place of the refusal.
+- **After RL1, by his own hand, before `/stop`:** `/rpg gearscore set 500` six times, `/rpg mana refill`, `/rpg spawn
+  knell` three times (and two misspelt). His lowest health in any `HEALTH SAVE` line of the whole log: 331.373, in his
+  own play. No death.
+
+### WHAT THIS BOOT DID NOT PROVE (unchanged from the gate's own list)
+
+Every row of #582 (Ben: "It will get tested later"); arrivals from a chest, a drop and a join; the table's offerings and
+digging with the three enchants; a restart clearing cooldowns; the guard against a wall and a ledge; everything a client
+draws; the six LIGHT PRs. **Seen by Ben's own play in this boot, reported and not bound:** a blaze ridden and fired by
+hand at height, a wolf ridden, four copper pieces from `/rpg give`, Knells fought at gear score 500.
