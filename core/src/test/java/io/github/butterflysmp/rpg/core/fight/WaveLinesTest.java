@@ -59,7 +59,14 @@ class WaveLinesTest {
             assertEquals("FIGHT waves-end t=600 why=win removed=9 tokened=8 mounts=1",
                     WaveLines.end(600, "win", 9, 8, 1));
             assertEquals(" waves=on group=bells counting=1/2 wave_alive=5 fodder_alive=7 waiting=wall(CAP since 300)"
-                    + " owned=12 mounts=1 stopped=false", WaveLines.probe(SNAP, 12, 1));
+                    + " owned=12 mounts=1 stopped=false angered=3", WaveLines.probe(SNAP, 12, 1, 3));
+            // F10 part 4 (the seat's brief W4 and its ruling, 2026-12-18): the channel's three lines.
+            assertEquals("FIGHT wave-channel-start t=1200 fodder_alive=6 targeted=4 inside=2",
+                    WaveLines.channelStart(1200, 6, 4, 2));
+            assertEquals("FIGHT wave-channel-target t=1220 targeted=1 fodder_alive=7 inside=2",
+                    WaveLines.channelAgain(1220, 1, 7, 2));
+            assertEquals("FIGHT wave-channel-end t=1800 fodder_alive=5 on_participant=4",
+                    WaveLines.channelEnd(1800, 5, 4));
             assertEquals(" waves=off", WaveLines.probeOff());
         } finally {
             Locale.setDefault(before);

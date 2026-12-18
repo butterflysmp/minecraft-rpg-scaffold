@@ -80,4 +80,37 @@ class WaveRosterTest {
         assertTrue(r.entries().isEmpty());
         assertEquals(List.of(), r.removeAll(), "a second end removes nothing");
     }
+
+    // --- F10 part 4: the count of bodies a channel turned on a player (the seat's ruling on W4, 2026-12-18) ----------
+
+    @Test
+    void aBodyIsCountedAngeredOnceAndOnlyIfOwned() {
+        WaveRoster r = new WaveRoster();
+        r.owned(id(1), token(1), "enderman", null);
+        r.owned(id(2), token(2), "enderman", "scouts");
+        assertTrue(r.angered(id(1)), "first time");
+        assertFalse(r.angered(id(1)), "a second channel's target does not count it twice");
+        assertFalse(r.angered(id(9)), "a body the roster does not own is never counted");
+        assertEquals(1, r.angeredCount());
+        assertTrue(r.angered(id(2)));
+        assertEquals(2, r.angeredCount());
+    }
+
+    @Test
+    void theCountForgetsABodyOnItsDeathItsRemovalAndTheEnd() {
+        WaveRoster r = new WaveRoster();
+        r.owned(id(1), token(1), "enderman", null);
+        r.owned(id(2), token(2), "enderman", null);
+        r.owned(id(3), token(3), "enderman", null);
+        r.angered(id(1));
+        r.angered(id(2));
+        r.angered(id(3));
+        r.gone(id(1)); // a death and the sweep's removal both forget through gone()
+        assertEquals(2, r.angeredCount());
+        r.owned(id(1), token(4), "enderman", null); // the same uuid owned again is not angered
+        assertEquals(2, r.angeredCount());
+        r.removeAll(); // the end
+        assertEquals(0, r.angeredCount());
+        assertFalse(r.angered(id(2)), "nothing is owned after the end");
+    }
 }

@@ -112,13 +112,40 @@ public final class WaveLines {
                 tokened, mounts);
     }
 
-    /** The probe's clause: the director's snapshot and what the fight owns. */
-    public static String probe(WaveDirector.Snapshot s, int owned, int mounts) {
+    /**
+     * The probe's clause: the director's snapshot, what the fight owns, and (F10 part 4) how many of its bodies alive a
+     * channel has turned on a player.
+     */
+    public static String probe(WaveDirector.Snapshot s, int owned, int mounts, int angered) {
         String waiting = s.waitingGroupId() == null ? "none"
                 : s.waitingGroupId() + "(" + s.waitReason() + " since " + s.waitingSinceTick() + ")";
         return String.format(Locale.ROOT, " waves=on group=%s counting=%d/%d wave_alive=%d fodder_alive=%d waiting=%s"
-                        + " owned=%d mounts=%d stopped=%s", g(s.currentGroupId()), s.countingAlive(), s.countingSize(),
-                s.waveAlive(), s.fodderAlive(), waiting, owned, mounts, s.stopped());
+                        + " owned=%d mounts=%d stopped=%s angered=%d", g(s.currentGroupId()), s.countingAlive(),
+                s.countingSize(), s.waveAlive(), s.fodderAlive(), waiting, owned, mounts, s.stopped(), angered);
+    }
+
+    /**
+     * F10 part 4: the Mage started channelling (the phase became SLOW_CLOSE): the fodder bodies alive, how many were
+     * given a target on this tick, and how many participants the ring contains.
+     */
+    public static String channelStart(long t, int fodderAlive, int targeted, int inside) {
+        return String.format(Locale.ROOT, "FIGHT wave-channel-start t=%d fodder_alive=%d targeted=%d inside=%d", t,
+                fodderAlive, targeted, inside);
+    }
+
+    /** F10 part 4: a later beat of the channel that gave at least one Enderman a target. */
+    public static String channelAgain(long t, int targeted, int fodderAlive, int inside) {
+        return String.format(Locale.ROOT, "FIGHT wave-channel-target t=%d targeted=%d fodder_alive=%d inside=%d", t,
+                targeted, fodderAlive, inside);
+    }
+
+    /**
+     * F10 part 4: the channel ended (the phase left SLOW_CLOSE). Facts only: the fodder bodies alive, and how many of them
+     * hold a participant as their target at that moment. Nothing is calmed (the seat's ruling, 2026-12-18).
+     */
+    public static String channelEnd(long t, int fodderAlive, int onParticipant) {
+        return String.format(Locale.ROOT, "FIGHT wave-channel-end t=%d fodder_alive=%d on_participant=%d", t,
+                fodderAlive, onParticipant);
     }
 
     /** The probe's clause when the fight runs without waves. */
