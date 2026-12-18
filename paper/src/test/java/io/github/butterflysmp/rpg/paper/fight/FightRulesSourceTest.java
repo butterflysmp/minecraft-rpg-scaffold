@@ -135,7 +135,7 @@ class FightRulesSourceTest {
         String a = body(code("adapter/BukkitCombatant.java"), "@Override public void applyDamageIf(");
         int defer = a.indexOf("ctx.scheduler().onEntity(entity, () -> {");
         int ask = a.indexOf("if (!applies.getAsBoolean()) {");
-        int apply = a.indexOf("applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), false);");   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
+        int apply = a.indexOf("applyNow(null, amount, sourceId, crit, defense, null, HitAccrual.weapon(), origin, false);");   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void; 2026-12-15 (A3): and the declared origin
         assertTrue(defer > 0 && ask > defer && apply > ask, "the question and the damage in one task: " + a);
     }
 

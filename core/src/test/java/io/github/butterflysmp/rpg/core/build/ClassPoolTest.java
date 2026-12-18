@@ -61,4 +61,24 @@ class ClassPoolTest {
         assertThrows(IllegalArgumentException.class, () -> new ClassPool(" ", List.of(), List.of("recall")));
         assertThrows(IllegalArgumentException.class, () -> new ClassPool("ranger", List.of(), List.of()));
     }
+
+    /** A6 (the seat's groundwork brief, 2026-12-15): melee's class file carries the ultimate's reduction; absent, empty. */
+    @Test
+    void a6_meleesClassFileCarriesTheUltimateReduction() {
+        assertEquals(java.util.OptionalDouble.of(0.5),
+                new ClassPool("melee", List.of(), List.of("sunder"), java.util.OptionalDouble.of(0.5)).ultimateDamageReduction());
+        assertEquals(java.util.OptionalDouble.empty(), RANGER.ultimateDamageReduction());
+    }
+
+    /** A6: refused in a class file that is not melee's, and refused outside 0 to 1, each by name. */
+    @Test
+    void a6_theReductionIsRefusedOutsideMeleeAndOutsideZeroToOne() {
+        var notMelee = assertThrows(IllegalArgumentException.class,
+                () -> new ClassPool("ranger", List.of(), List.of("recall"), java.util.OptionalDouble.of(0.5)));
+        assertTrue(notMelee.getMessage().contains("ultimate_damage_reduction")
+                && notMelee.getMessage().contains("ranger"), notMelee.getMessage());
+        var outside = assertThrows(IllegalArgumentException.class,
+                () -> new ClassPool("melee", List.of(), List.of("sunder"), java.util.OptionalDouble.of(1.2)));
+        assertTrue(outside.getMessage().contains("ultimate_damage_reduction"), outside.getMessage());
+    }
 }

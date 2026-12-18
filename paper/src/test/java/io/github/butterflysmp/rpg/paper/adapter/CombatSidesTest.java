@@ -82,7 +82,7 @@ class CombatSidesTest {
     void applyDamageAsCarriesTheSideToTheGuardAndTheCreditOnward() throws IOException {
         List<String> c = code(Path.of("adapter", "BukkitCombatant.java"));
         int as = at(c, "@Override public void applyDamageAs(", 0);
-        assertTrue(as > 0 && at(c, "applyNow(attacker, amount, creditId, crit, defense, element, accrual, false)", as) > as);   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void
+        assertTrue(as > 0 && at(c, "applyNow(attacker, amount, creditId, crit, defense, element, accrual, HitOrigin.SORTED, false)", as) > as);   // 2026-12-08 (Soul Bond, S5): applyNow returns its outcome and is told the void; 2026-12-15 (A3): and the hit's origin
         int guard = at(c, "private boolean refusedBySides(UUID sourceId,", 0);
         assertTrue(at(c, "Side source = CombatSides.attackerOf(explicit, () -> CombatSides.ofSource(sourceId, ctx.keys()));",
                 guard) > guard, "the guard reads the explicit side first");

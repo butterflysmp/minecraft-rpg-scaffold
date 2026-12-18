@@ -207,6 +207,8 @@ public final class RpgPlugin extends JavaPlugin {
     private ElementRegistry elements;
     private EnchantRegistry enchants;
     private PoolRegistry pools;
+    /** melee.yml's ultimate_damage_reduction (A6), read at load and bound to the reductions once the adapters exist. */
+    private java.util.OptionalDouble meleeUltimateReduction = java.util.OptionalDouble.empty();
     private FragmentRegistry fragments;
     /** The Slingshot's ammunition, content/ammo/ (S2, 2026-12-06). One Loaded line; the slingshot's release reads it. */
     private io.github.butterflysmp.rpg.core.weapon.AmmoRegistry ammo;
@@ -365,11 +367,23 @@ public final class RpgPlugin extends JavaPlugin {
         // same-target pair, is resolved against its target (section 2.4.1), and a refused one leaves the registry.
         var aspectLoader = new io.github.butterflysmp.rpg.paper.content.AspectLoader(getLogger());
         AspectRegistry parsedAspects = aspectLoader.loadAll(new File(contentDir, "aspects"));
-        this.pools = new PoolLoader(getLogger()).loadAll(new File(contentDir, "builds"),
+        PoolLoader poolLoader = new PoolLoader(getLogger());
+        java.util.function.Supplier<PoolRegistry> loadPools = () -> poolLoader.loadAll(new File(contentDir, "builds"),
                 id -> abilities.find(id).isPresent(), id -> fragments.find(id).isPresent(),
                 id -> parsedAspects.find(id).map(io.github.butterflysmp.rpg.core.build.AspectDefinition::target),
                 // Section 7.3: a BEHAVIOUR fragment's target, so a pool offering one on an ability it lacks is refused.
                 id -> fragments.find(id).map(io.github.butterflysmp.rpg.core.build.FragmentDefinition::target));
+        this.pools = loadPools.get();
+        // B1 (the Melee ultimate's groundwork, 2026-12-15; ST5 widened): an ability costing Strength is kept only if a pool
+        // offers it and every pool offering it is class: melee. A refusal leaves the registry, and the pools are loaded again
+        // against what is left, so a pool still naming it is refused by name rather than left with a hole.
+        AbilityRegistry strengthChecked = new AbilityLoader(getLogger()).refuseStrengthOutsideMelee(abilities, pools);
+        if (strengthChecked != abilities) {
+            this.abilities = strengthChecked;
+            this.pools = loadPools.get();
+        }
+        // A6: the Melee ultimate's reduction, from melee.yml and nowhere else; bound once the adapters exist.
+        this.meleeUltimateReduction = poolLoader.meleeUltimateDamageReduction();
         // status.duration_ticks is allowed only on a status kind TRACED continuous in its duration (slice 5):
         // rooted/freeze (a per-tick countdown) and soaked (the same). Scorch is excluded by the plan; fire and
         // potion hand the duration to vanilla, which was not re-read from the pinned jar, so they stay refused.
@@ -1109,6 +1123,8 @@ public final class RpgPlugin extends JavaPlugin {
         adapters.rideable().bind(weaponId -> weapons.find(weaponId)
                 .map(w -> io.github.butterflysmp.rpg.paper.summon.RideableWeapons.rides(w, id -> summonDefs.find(id)))
                 .orElse(false));
+        // THE MELEE ULTIMATE'S REDUCTION (A6, A7, 2026-12-15): the fraction melee.yml carries. Nothing opens a reduction yet.
+        adapters.reductions().bindUltimate(meleeUltimateReduction);
         Runnable[] partyTick = new Runnable[1];
         partyTick[0] = () -> {
             if (!isEnabled()) return;

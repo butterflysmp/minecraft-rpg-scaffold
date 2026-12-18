@@ -49,6 +49,16 @@ final class AbilitySchema {
         return cost;
     }
 
+    /**
+     * {@link #parseCost} for an ABILITY OF THE STONE (the seat's groundwork brief, 2026-12-15, B1; ST5 widened): Strength
+     * parses here, and is judged after the pools load, by {@code AbilityStrengthCost}: allowed only if at least one pool
+     * offers the ability and every pool that offers it is class: melee. An aspect's replace_cost and an enchant's ability
+     * still parse through {@link #parseCost}, which refuses it (B2).
+     */
+    static ResourceCost parseAbilityCost(ConfigurationSection s) {
+        return parseWeaponCost(s);
+    }
+
     /** {@link #parseCost} for a WEAPON TRIGGER: Strength allowed here, and judged by the weapon's class (ST5). */
     static ResourceCost parseWeaponCost(ConfigurationSection s) {
         if (s == null) return ResourceCost.FREE;

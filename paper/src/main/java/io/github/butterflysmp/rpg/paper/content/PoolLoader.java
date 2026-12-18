@@ -28,7 +28,8 @@ import java.util.logging.Logger;
  * <p><b>TWO KINDS OF FILE, TOLD APART BY {@code element:}.</b> A file with no {@code element:} is a CLASS file,
  * and its filename stem must equal its {@code class:} -- so a cell file that merely forgot its element (stem
  * {@code ranger_fire}, class {@code ranger}) is refused as loudly as before, never read as a class file. A class
- * file may carry {@code class}, {@code actives} and {@code ultimates}; anything else is refused by name, because
+ * file may carry {@code class}, {@code actives} and {@code ultimates}, and melee.yml alone {@code ultimate_damage_reduction}
+ * (A6, 2026-12-15); anything else is refused by name, because
  * a silently ignored key reads as a feature that works.
  *
  * <p><b>TWO PASSES.</b> Every class file is parsed first ({@link ClassPool}); then each cell is parsed with its
@@ -44,9 +45,13 @@ import java.util.logging.Logger;
 public final class PoolLoader {
 
     /** The keys a class file may carry (section 7.1). */
-    static final Set<String> CLASS_FILE_KEYS = Set.of("class", "actives", "ultimates");
+    static final Set<String> CLASS_FILE_KEYS = Set.of("class", "actives", "ultimates",
+            io.github.butterflysmp.rpg.core.combat.DamageReduction.KEY);   // A6: melee.yml's alone, ClassPool refuses it elsewhere
 
     private final Logger log;
+
+    /** The class files the last {@link #loadAll} parsed, by class id: what {@link #meleeUltimateDamageReduction} reads. */
+    private Map<String, ClassPool> lastClassPools = Map.of();
 
     public PoolLoader(Logger log) {
         this.log = log;
@@ -93,6 +98,8 @@ public final class PoolLoader {
             }
         }
 
+        lastClassPools = Map.copyOf(classPools);
+
         // Pass 2: the cells, each with its class's ids merged in.
         for (File f : cellFiles) {
             try {
@@ -117,6 +124,15 @@ public final class PoolLoader {
         return registry;
     }
 
+    /**
+     * THE MELEE ULTIMATE'S REDUCTION, as melee.yml carries it (the seat's groundwork brief, 2026-12-15, A6): the ONE home of
+     * the number. Empty when melee.yml carries no {@code ultimate_damage_reduction}, or was refused.
+     */
+    public java.util.OptionalDouble meleeUltimateDamageReduction() {
+        ClassPool melee = lastClassPools.get(io.github.butterflysmp.rpg.core.weapon.WeaponClass.MELEE.name().toLowerCase(java.util.Locale.ROOT));
+        return melee == null ? java.util.OptionalDouble.empty() : melee.ultimateDamageReduction();
+    }
+
     /** A class file (section 7.1). Package-private so its rules are testable against a hand-built YAML section. */
     static ClassPool parseClass(String stem, ConfigurationSection s, Predicate<String> abilityExists) {
         String classId = req(s, "class");
@@ -130,7 +146,12 @@ public final class PoolLoader {
             throw new IllegalArgumentException("a class file may carry only " + CLASS_FILE_KEYS.stream().sorted().toList()
                     + ", and this one carries " + refusedKeys + " (fragments, aspects and a default belong to a cell)");
         }
-        ClassPool pool = new ClassPool(classId, s.getStringList("ultimates"), s.getStringList("actives"));
+        String reductionKey = io.github.butterflysmp.rpg.core.combat.DamageReduction.KEY;
+        if (s.contains(reductionKey) && !s.isDouble(reductionKey) && !s.isInt(reductionKey)) {
+            throw new IllegalArgumentException(reductionKey + " must be a number, was '" + s.get(reductionKey) + "'");
+        }
+        ClassPool pool = new ClassPool(classId, s.getStringList("ultimates"), s.getStringList("actives"),
+                s.contains(reductionKey) ? java.util.OptionalDouble.of(s.getDouble(reductionKey)) : java.util.OptionalDouble.empty());
         List<String> unknown = new ArrayList<>();
         for (String id : pool.ultimates()) if (!abilityExists.test(id)) unknown.add(id);
         for (String id : pool.actives()) if (!abilityExists.test(id)) unknown.add(id);

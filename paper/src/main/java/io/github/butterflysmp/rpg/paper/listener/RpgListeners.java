@@ -3223,6 +3223,7 @@ public final class RpgListeners implements Listener {
         cooldowns.clear(playerId);
         stoneCaster.forget(playerId);         // the Q-swing guard's drop tick, and the recast state
         adapters.safeLandings().forget(playerId);   // a leap's fall-damage mark (section 7.6)
+        adapters.reductions().close(playerId);      // the Melee ultimate's reduction (A7): never outlives his session
         meleeHits.forgetAttacker(playerId);   // drop any swing that never landed
         damageWindow.forget(playerId);        // and their environmental window, or the map grows
         voidHits.forget(playerId);            // and any void mark the HURT line never took
@@ -3293,6 +3294,8 @@ public final class RpgListeners implements Listener {
         // leap a safe landing was armed for.
         stoneCaster.onDeath(event.getPlayer().getUniqueId());
         adapters.safeLandings().forget(event.getPlayer().getUniqueId());
+        // A7 (the Melee ultimate's groundwork, 2026-12-15): his reduction does not outlive his death, a fight's DOWN included.
+        adapters.reductions().close(event.getPlayer().getUniqueId());
     }
 
     /**

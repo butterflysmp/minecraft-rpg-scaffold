@@ -4,3 +4,8 @@
 class: melee
 actives:
   - sunder
+
+# THE MELEE ULTIMATE'S REDUCTION (the seat's groundwork brief, 2026-12-15, A6): the ONE home of the number. Live only while a
+# Melee ultimate's window is open (a later PR); nothing opens one yet. A mob's or another player's hit is cut by it; the
+# world, himself, the void, a summon and the dragon fight's Storm never are.
+ultimate_damage_reduction: 0.80   # BEN 2026-12-15: "a flat 80% damage reduction to non environmental damage"

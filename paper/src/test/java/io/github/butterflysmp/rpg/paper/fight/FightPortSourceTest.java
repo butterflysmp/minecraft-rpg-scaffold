@@ -48,7 +48,9 @@ class FightPortSourceTest {
         String code = code();
         // F9b fix B: the strike is the store's conditional entry now (applied only if he still takes part), through
         // armour, no element (the four-argument form's element is null).
-        assertEquals(1, count(code, "amount, player, CritState\\.NORMAL, DefenseRule\\.APPLIES\\);"));
+        // 2026-12-15 (the Melee ultimate's groundwork, A3): and DECLARED environmental, so the ultimate's reduction never cuts it.
+        assertEquals(1, count(code, "amount, player, CritState\\.NORMAL, DefenseRule\\.APPLIES,\\s+"
+                + "io\\.github\\.butterflysmp\\.rpg\\.core\\.combat\\.HitOrigin\\.DECLARED_ENVIRONMENT\\);"));
         assertEquals(1, count(code, "\\.applyDamageIf\\(\\(\\) -> site\\.takesPart\\(p\\),"));
         assertEquals(0, count(code, "DefenseRule\\.BYPASSED"), "armour is not skipped (Ben, 2026-11-18: \"yes\")");
     }

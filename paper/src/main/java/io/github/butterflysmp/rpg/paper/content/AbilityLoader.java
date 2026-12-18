@@ -76,6 +76,33 @@ public final class AbilityLoader {
     }
 
     /**
+     * B1 (the seat's groundwork brief, 2026-12-15; ST5 widened), asked AFTER the pools load: an ability costing Strength
+     * that no pool offers, or that any pool not of class: melee offers, is refused by name and leaves the registry. Returns
+     * {@code loaded} itself when nothing is refused, otherwise a new registry without the refused ones, and the caller then
+     * loads the pools again, so a pool still naming a refused ability is refused by the pools' own rule (a pool naming an
+     * ability nothing defines), never left with a hole the stone would cast as UnknownAbility.
+     */
+    public AbilityRegistry refuseStrengthOutsideMelee(AbilityRegistry loaded,
+                                                      io.github.butterflysmp.rpg.core.build.PoolRegistry pools) {
+        java.util.Map<String, String> refused = new java.util.LinkedHashMap<>();
+        for (AbilityDefinition a : loaded.all()) {
+            if (!ResourceCost.STRENGTH.equals(a.cost().resourceId())) continue;
+            io.github.butterflysmp.rpg.core.build.AbilityStrengthCost.refusal(a.id(), pools.all())
+                    .ifPresent(why -> refused.put(a.id(), why));
+        }
+        if (refused.isEmpty()) return loaded;
+        AbilityRegistry kept = new AbilityRegistry();
+        for (AbilityDefinition a : loaded.all()) {
+            if (refused.containsKey(a.id())) {
+                log.warning("Refusing ability '" + a.id() + ".yml': " + refused.get(a.id()));
+            } else {
+                kept.register(a);
+            }
+        }
+        return kept;
+    }
+
+    /**
      * Ability files DELETED by a ruling, skipped if a stale copy survives in a data folder. The stale-kit-file
      * handling (named once, never deleted), plus a skip: this loader reads every file in the directory, so
      * without it a stale copy would still register the deleted ability.
@@ -111,7 +138,7 @@ public final class AbilityLoader {
                 s.getString("display_name", AbilitySchema.req(s, "id")),
                 AbilitySchema.req(s, "element"),
                 s.getInt("cooldown_ticks", 0),
-                AbilitySchema.parseCost(s.getConfigurationSection("cost")),
+                AbilitySchema.parseAbilityCost(s.getConfigurationSection("cost")),   // B1: Strength judged after the pools load
                 AbilitySchema.parseCast(s.getConfigurationSection("cast")),
                 AbilitySchema.parseEffects(s.getMapList("on_hit")),
                 // THE BUILD MENU'S PROSE (Smolder's Z9, 2026-11-27): a YAML list of lines, shown above the cooldown in the

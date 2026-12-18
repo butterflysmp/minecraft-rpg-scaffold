@@ -184,6 +184,17 @@ public interface CombatantHandle {
      */
     default void applyDamageIf(java.util.function.BooleanSupplier applies, Runnable refused, double amount,
                                UUID sourceId, CritState crit, DefenseRule defense) {
+        applyDamageIf(applies, refused, amount, sourceId, crit, defense, HitOrigin.SORTED);
+    }
+
+    /**
+     * {@link #applyDamageIf(java.util.function.BooleanSupplier, Runnable, double, UUID, CritState, DefenseRule)} with the
+     * hit's declared {@link HitOrigin} (the seat's groundwork brief, 2026-12-15, A3): the Storm passes
+     * {@code DECLARED_ENVIRONMENT}, which the Melee ultimate's reduction never cuts. This default applies at once and has
+     * no reduction to consult; the Paper adapter carries the origin to its one damage seam.
+     */
+    default void applyDamageIf(java.util.function.BooleanSupplier applies, Runnable refused, double amount,
+                               UUID sourceId, CritState crit, DefenseRule defense, HitOrigin origin) {
         if (applies.getAsBoolean()) {
             applyDamage(amount, sourceId, crit, defense);
         } else {
