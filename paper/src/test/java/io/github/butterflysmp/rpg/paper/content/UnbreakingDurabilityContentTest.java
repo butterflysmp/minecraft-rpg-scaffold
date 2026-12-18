@@ -58,7 +58,7 @@ class UnbreakingDurabilityContentTest {
         gear.addAll(new AccessoryLoader(q, 100.0).loadAll(new File(c, "accessories"), id -> false).all());
         EnchantRegistry enchants = EnchantLoader.withWeapons(q, id -> elements.find(id).isPresent(), w::find, false)
                 .loadAll(new File(c, "enchants"));
-        assertEquals(110, gear.size(), "CONTROL: the 110 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-14: 103 -> 110, + the seven spears; RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
+        assertEquals(111, gear.size(), "CONTROL: the 111 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-18, R1: 110 -> 111, + whisper_of_the_void; RESTATED 2026-12-14: 103 -> 110, + the seven spears; RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
         assertTrue(enchants.find("unbreaking").isPresent(), "CONTROL: unbreaking loaded");
         return new Loaded(gear, EnchantRollItems.roster(enchants.all()), ShippedRides.over(w));
     }
@@ -119,7 +119,7 @@ class UnbreakingDurabilityContentTest {
         lost.sort(null);
         assertEquals(LOSE_UNBREAKING, lost);
         assertEquals(6, accessories, "CONTROL: the six accessories UniqueSlotContentTest counts");
-        assertEquals(110 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
+        assertEquals(111 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-18 (R1: 110 -> 111 gear, + whisper_of_the_void, a bow, durable). // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
     }
 
     /**

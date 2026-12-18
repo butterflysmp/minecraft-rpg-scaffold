@@ -1491,6 +1491,9 @@ final class SelfTestDrivers {
         // Drumming Beat's streak too (the Bone Club's M5, 2026-11-26): logged as the n that was forgotten.
         int drum = adapters.behaviourHits().drums().of(id).n();
         adapters.behaviourHits().drums().forget(id);
+        // The Whisper of the Void's arrow counts too (R1; the seat's ruling, 2026-12-18): a row starts from a known count.
+        int voidShots = adapters.behaviourHits().shotCounts().total(id);
+        adapters.behaviourHits().shotCounts().forget(id);
         boolean orb = adapters.orbs().of(id).isPresent();
         io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.remove(adapters, id, "selftest");
         int fused = io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAllOf(adapters, id, "selftest");   // F2: his fused chunks, never to go off
@@ -1503,7 +1506,7 @@ final class SelfTestDrivers {
         boolean blink = adapters.blinked().isBlinked(id);
         adapters.attacks().attacked(p, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.CLEARED);
         run.log("STAGE clear_state cooldowns=cleared streaks=forgotten chains=forgotten orb=" + (orb ? "removed" : "none")
-                + " summons=" + summoned + " fused=" + fused + " drum=" + drum + " blink=" + (blink ? "ended" : "none"));
+                + " summons=" + summoned + " fused=" + fused + " drum=" + drum + " blink=" + (blink ? "ended" : "none") + " voidshots=" + voidShots);
         return Optional.empty();
     }
 

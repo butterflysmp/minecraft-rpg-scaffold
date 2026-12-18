@@ -98,6 +98,7 @@ class BowModelsTest {
                 "bow", "none",                                   // vanilla's bow, as on master
                 "dragons_plume", "none",                         // vanilla's bow, as on master
                 "gilded_bow", "rpg:bow/gilded_bow",              // Ben's skin (G3)
+                "whisper_of_the_void", "none",                   // R1 (2026-12-18): vanilla's bow; no skin, no new visual
                 "short_bow", "rpg:bow/short_bow",                // as on master
                 "withered_shortbow", "rpg:bow/withered_shortbow" // as on master
         ), minted);

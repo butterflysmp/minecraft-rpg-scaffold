@@ -108,7 +108,7 @@ class ExpandedQuiverContentInvariantTest {
      * <p><b>6 -&gt; 8 on 2026-11-22: bow and crossbow added</b> (the same grep). It does not see breacher, whose class
      * line carries a trailing "# BEN" comment: a pre-existing blind spot of this row; the pool rows load real definitions.
      */
-    private static final int KNOWN_RANGER_WEAPONS = 12;   // 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
+    private static final int KNOWN_RANGER_WEAPONS = 13;   // 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 12 -> 13; the same grep). 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
 
     // THE ONE EXEMPTION WENT WITH ITS WEAPON, 2026-11-21. EXEMPT_DEV_WEAPONS held only hunters_bow (class: ranger, no
     // quiver_size), exempt because it was scheduled for deletion (ruled 2026-09-12). It was deleted that day, so every

@@ -3277,6 +3277,8 @@ public final class RpgListeners implements Listener {
         adapters.behaviourHits().chains().forgetPlayer(event.getPlayer().getUniqueId());
         // And his Drumming Beat streak (the Bone Club's M5, 2026-11-26).
         adapters.behaviourHits().drums().forget(event.getPlayer().getUniqueId());
+        // And his Whisper of the Void arrow count (brief R1, 2026-12-18: in memory, never saved, dropped when he quits).
+        adapters.behaviourHits().shotCounts().forget(event.getPlayer().getUniqueId());
         // And his orb (Lapis Crystal's D2, B6: removed on his quit).
         io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.remove(adapters, event.getPlayer().getUniqueId(), "quit");
         // And his fused chunks (the seat's F2, 2026-11-26: removed on his quit; none goes off after he leaves).

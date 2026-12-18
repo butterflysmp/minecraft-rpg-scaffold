@@ -144,5 +144,6 @@ class CataloguePreDiscoveredTest {
 
     // EXECUTED 2026-12-17 at 8f391dab's content (read off this test's first run, which held -1 in each). A content change
     // that adds, removes or re-rarities a listed piece moves these; restate them with the date.
-    private static final int COMMON = 65, UNCOMMON = 30, RARE = 9, EPIC = 1, LEGENDARY = 3, EXOTIC = 0, TOTAL = 108;
+    // RESTATED 2026-12-18 (R1): + whisper_of_the_void, epic, listed: EPIC 1 -> 2, TOTAL 108 -> 109.
+    private static final int COMMON = 65, UNCOMMON = 30, RARE = 9, EPIC = 2, LEGENDARY = 3, EXOTIC = 0, TOTAL = 109;
 }

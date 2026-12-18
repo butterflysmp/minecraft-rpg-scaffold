@@ -122,6 +122,8 @@ public final class BehaviourBlocks {
             // Radiant Pulse sits on an accessory only (class: accessory), never on a weapon: no ability of its to rewrite.
             case EnchantBehaviour.RadiantPulse ignored -> Optional.empty();
             case EnchantBehaviour.Blink ignored -> Optional.empty();   // the Blink Tome's, likewise accessory-only
+            // Voidpiercer (2026-12-18): CONDITIONAL, as T8's are: a pull on every Nth arrow, no damage, so no line moves.
+            case EnchantBehaviour.VoidPull ignored -> Optional.empty();
         };
     }
 

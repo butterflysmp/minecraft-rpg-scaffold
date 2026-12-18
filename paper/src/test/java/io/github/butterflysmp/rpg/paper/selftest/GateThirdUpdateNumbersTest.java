@@ -756,13 +756,31 @@ class GateThirdUpdateNumbersTest {
         assertFalse(blaze().ride().orElseThrow().canBeKnockedOff());
     }
 
-    /** R0: the main Loaded line, 49 enchants, by GATE-solar-divergence's own walk (restated by #573). */
+    /**
+     * THE LINE GATE-third-update's R0e READ ON ITS OWN HEAD ({@code e5835afe}), FROZEN with the gate: asserted ONLY against
+     * the gate's document, never against this head's load. The pattern for every later content PR: a frozen gate's quoted
+     * line lives in a {@code GATE_<NAME>_OWN_HEAD_<LINE>} constant; the live line moves in its own constant.
+     */
+    static final String GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV = "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements,"
+            + " 49 enchants, 28 pools, 8 fragments, 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 10 accessories,"
+            + " 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes";
+
+    /**
+     * R0: the main Loaded line, by GATE-solar-divergence's own walk (restated by #573). SPLIT 2026-12-18 (the Whisper of the
+     * Void, R1): the gate read 49 enchants and 42 weapons on its own head {@code e5835afe}; this head loads 50 and 43. The
+     * gate is booted at its own head only (the seat's ruling, 2026-12-18), so its document keeps its own line.
+     */
     @Test
     void r0_theLoadedLine_49Enchants() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        assertTrue(dev.getLast().contains(" 49 enchants, "));
-        assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + GateSolarDivergenceNumbersTest.MAIN_DEV + "`"));
+        assertTrue(dev.getLast().contains(" 50 enchants, "));
+        assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV + "`"));
+        assertTrue(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 49 enchants, ")
+                && GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 42 weapons, "), "the gate's own head's figures");
+        assertEquals(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV,
+                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 43 weapons, ", " 42 weapons, "),
+                "control: only the enchant and weapon counts moved from the gate's own head");
     }
 
     /** R0: the pack this head serves, unchanged by the stack (no resourcepack file moved, READ by git diff). */

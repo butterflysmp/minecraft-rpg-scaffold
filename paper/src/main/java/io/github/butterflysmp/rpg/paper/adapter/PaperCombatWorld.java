@@ -356,18 +356,26 @@ public final class PaperCombatWorld implements CombatWorld {
 
     /**
      * AN ABILITY'S IMPLOSION THAT DRAGS (2026-11-18): {@link ImplosionDrags}, the runner the Phage's blast uses, on the
-     * origin's region. The use's predicate, as {@code BukkitCombatant#applyPull} applies it to a single pull: never the
-     * caster, never a shot's carrier, never a creative or spectator player; {@code MOBS} every other non-player,
-     * {@code PLAYERS} every other player.
+     * origin's region. Who it moves is core's {@code DragVictims}, asked by the runner of every body on EVERY tick, from the
+     * facts read here on the body's own thread by the snapshot's own readers ({@link CombatSides#of},
+     * {@link CombatSides#passive}): never the caster, never a shot's carrier; {@code MOBS} only a hostile, non-passive
+     * mob (since R1, 2026-12-18: never a player, never a summon, never a passive mob; it was every other non-player);
+     * {@code PLAYERS} every player not in creative or spectator, unchanged.
      */
     @Override
     public void startDrag(Vec3 origin, io.github.butterflysmp.rpg.core.shape.Implosion shape,
                           io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Affects affects, UUID casterId) {
-        boolean players = affects == io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Affects.PLAYERS;
         ctx.scheduler().onRegion(toLocation(origin), () -> ImplosionDrags.start(ctx, world, origin, shape,
-                l -> !l.getUniqueId().equals(casterId) && !l.getPersistentDataContainer().has(ctx.keys().mobShot)
-                        && !ImplosionFooting.exempt(l) && (l instanceof Player) == players,
+                l -> io.github.butterflysmp.rpg.core.ability.effect.DragVictims.dragged(affects,
+                        l.getUniqueId().equals(casterId), l.getPersistentDataContainer().has(ctx.keys().mobShot),
+                        ImplosionFooting.exempt(l), CombatSides.of(l, ctx.keys()), CombatSides.passive(l, ctx.keys())),
                 "ability", casterId));
+    }
+
+    /** The Whisper of the Void's counts (brief R1): the server's one {@code BehaviourHits}'. */
+    @Override
+    public io.github.butterflysmp.rpg.core.enchant.ShotCounts shotCounts() {
+        return ctx.behaviourHits().shotCounts();
     }
 
     /**
