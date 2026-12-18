@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.summon;
 
 import io.github.butterflysmp.rpg.core.Vec3;
+import io.github.butterflysmp.rpg.core.summon.RideHeadroom;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonLeap;
 import io.github.butterflysmp.rpg.core.summon.SummonRegistry;
@@ -16,15 +17,18 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 import java.util.List;
@@ -113,17 +117,23 @@ public final class SummonRides {
 
     /**
      * R7, EVERY TICK FROM THE MOUNT TO THE DISMOUNT, on the body's entity scheduler: turn the body to his yaw (pitch 0);
-     * in a leap's flight write nothing else; otherwise set the velocity to the steering's horizontal and the body's OWN
-     * vertical. It never writes the vertical and never paths. It ends itself when his ride is over or a newer one began
+     * in a leap's flight write nothing else; otherwise, for a ride without {@code fly}, set the velocity to the steering's
+     * horizontal and the body's OWN vertical. Such a ride never writes the vertical; no ride paths. It ends itself when his ride is over or a newer one began
      * (the serial), when he is no longer the passenger, or when the body is invalid.
      *
      * <p>J2 (the seat's brief "J", 2026-12-17): A RIDE WITH A {@code fly} BLOCK (a sentry's, the blaze's) takes the flown
      * arithmetic instead ({@link SummonRide#rideVelocity} chooses): the same steering, and the vertical WRITTEN, {@code +rise}
      * while his jump key is held, else {@code -sink}. A ride without one is exactly the wolf's, above.
+     *
+     * <p>L2 (the seat's brief "L", 2026-12-17): A FLOWN RIDE'S VELOCITY PASSES THE HEADROOM GUARD ({@link #headroom}) after
+     * {@code rideVelocity} and before {@code setVelocity}; a ride without {@code fly} never asks it (L1). The guard only
+     * changes what is written (L5). {@code guard} holds the last tick's pick for the trace's edges (L6); it is touched only
+     * by this task, on the body's scheduler.
      */
     private void loop(Player him, Mob body, SummonDefinition.Ride ride, long serial) {
         UUID rider = him.getUniqueId();
         UUID id = body.getUniqueId();
+        RideHeadroom.Pick[] guard = {RideHeadroom.Pick.GIVEN};
         RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, "summon-ride",
                 () -> {
                     Optional<SummonStore.Riding> r = ctx.summons().riding(rider);
@@ -133,10 +143,58 @@ public final class SummonRides {
                     body.setRotation(yaw, 0f);
                     SummonRide.rideVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride,
                                     body.getVelocity().getY())
+                            .map(v -> RideHeadroom.applies(ride) ? headroom(him, id, v, guard) : v)   // L1, L2
                             .ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));
                     return true;
                 },
                 () -> { });
+    }
+
+    /**
+     * L2 to L6, ONE TICK OF THE HEADROOM GUARD for a flown ride: core chooses ({@link RideHeadroom#choose}) from the world's
+     * answer to "would his suffocation box be blocked if his eye moved by this offset?" ({@link #blocked}). His eye and his
+     * width are read now, on the body's thread (he is its passenger, so he is in its region). One {@code RIDE headroom} line
+     * at each edge, under the trace switch (L6). When the ride ends while the guard is overriding, no stop line is written:
+     * the {@code RIDE dismount} line ends it.
+     */
+    private Vec3 headroom(Player him, UUID body, Vec3 v, RideHeadroom.Pick[] guard) {
+        Location eyeAt = him.getEyeLocation();
+        World world = eyeAt.getWorld();
+        Vec3 eye = vec(eyeAt);
+        if (world == null || !RideHeadroom.finite(eye)) return v;   // A2: no world or a non-finite eye: v as given, this tick
+        double width = him.getWidth();
+        RideHeadroom.Choice c = RideHeadroom.choose(v, offset -> blocked(world, RideHeadroom.box(eye, width, offset)));
+        RideHeadroom.Edge edge = RideHeadroom.edge(guard[0], c.pick());
+        guard[0] = c.pick();
+        if (edge != RideHeadroom.Edge.NONE && ctx.mobTrace().getAsBoolean()) {
+            ctx.log().info(SummonTrace.rideHeadroom(him.getUniqueId(), body, edge, c.pick(), eye, Bukkit.getCurrentTick()));
+        }
+        return c.velocity();
+    }
+
+    /**
+     * L3 AND L5, THE WORLD'S ANSWER, mirroring vanilla's {@code Entity.isInWall} (READ, 26.3): every block cell the box
+     * touches whose block {@code isSuffocating()} and whose collision shape, in the block's own 0 to 1 frame, overlaps the
+     * box moved into that frame. Vanilla asks the same two things in the same order ({@code BlockState.isSuffocating}, then
+     * {@code getCollisionShape} against the box moved by minus the cell). Reads only: a cell in a chunk that is not loaded,
+     * or outside the world's height, is NOT blocked and is never read (vanilla's own test loads the chunk; this never does).
+     */
+    static boolean blocked(World world, RideHeadroom.Box box) {
+        int minY = Math.max(box.cellMinY(), world.getMinHeight());
+        int maxY = Math.min(box.cellMaxY(), world.getMaxHeight() - 1);
+        for (int x = box.cellMinX(); x <= box.cellMaxX(); x++) {
+            for (int z = box.cellMinZ(); z <= box.cellMaxZ(); z++) {
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;   // L5: never load a chunk; unloaded reads as free
+                for (int y = minY; y <= maxY; y++) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if (!block.isSuffocating()) continue;
+                    RideHeadroom.Box local = box.moved(-x, -y, -z);
+                    if (block.getCollisionShape().overlaps(new BoundingBox(local.minX(), local.minY(), local.minZ(),
+                            local.maxX(), local.maxY(), local.maxZ()))) return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------------------------------------ R5, R9: his keys

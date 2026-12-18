@@ -44,8 +44,9 @@ public final class Keys {
      *
      * <p>Like {@link #armorId}, this governs DISPLAY AND IDENTITY ONLY, and more completely so: an
      * untagged vanilla pickaxe mines exactly as a minted one does, because {@code ToolItems.mint}
-     * pins no attributes and hides none. This key adds rarity, a footer noun, flavour and an enchant
-     * container on top of an item that already worked.
+     * pins no attributes. (Since 2026-12-17 {@code ToolItems} hides vanilla's attribute block on every render,
+     * {@code HIDE_ATTRIBUTES}; that hides the lines only, and the modifiers still apply.) This key adds
+     * rarity, a footer noun, flavour and an enchant container on top of an item that already worked.
      *
      * <p>A FOURTH key rather than a merged {@code gear_id} plus a kind byte, for the reason
      * {@code GearItems} states: one key would let a single item answer to two registries during any

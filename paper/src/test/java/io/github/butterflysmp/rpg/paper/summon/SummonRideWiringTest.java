@@ -163,7 +163,11 @@ class SummonRideWiringTest {
         assertEquals("body.getVelocity().getY())", l.get(vel + 1), "R7: the vertical is the body's own");
         assertEquals(0, code(l, "tickVelocity("), "J2: the loop's one velocity call is the chooser");
         assertEquals(0, code(l, "flownVelocity("), "J2: the loop never picks the arithmetic itself");
-        assertEquals(".ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));", l.get(vel + 2));
+        // RESTATED 2026-12-17 (the seat's brief "L", L2): this read the write at vel + 2. The headroom guard's one line now
+        // stands between the chooser and the write; for a ride without fly it hands v through untouched (L1,
+        // RideHeadroomWiringTest), so the wolf's write is still the chooser's value.
+        assertEquals(".map(v -> RideHeadroom.applies(ride) ? headroom(him, id, v, guard) : v)   // L1, L2", l.get(vel + 2));
+        assertEquals(".ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));", l.get(vel + 3));
         assertTrue(task < ended && ended < gone && gone < turn && turn < vel, "R7's order");
         assertEquals(0, code(l, "moveTo("), "R7: never the pathfinder");
         assertEquals(2, code(l, ".setVelocity("), "the loop's, and the dismount's zeroing; no other write");
