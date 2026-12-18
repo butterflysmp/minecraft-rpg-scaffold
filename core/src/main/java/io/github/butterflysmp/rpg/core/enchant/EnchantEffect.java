@@ -57,6 +57,22 @@ public enum EnchantEffect {
     LUNGE,
 
     /**
+     * SILK TOUCH (the seat's brief of 2026-12-17, R2 and R6): the tools the enchant names CARRY VANILLA'S OWN
+     * {@code minecraft:silk_touch} at the level its {@code value_by_level} authors for the active level
+     * ({@link CarriedVanillaToolEnchants}). Content token {@code silk_touch}. First column of tools only; it must name them.
+     */
+    SILK_TOUCH,
+
+    /** FORTUNE: as {@link #SILK_TOUCH}, carrying {@code minecraft:fortune}. Content token {@code fortune}. */
+    FORTUNE,
+
+    /**
+     * EFFICIENCY: carries {@code minecraft:efficiency} at the authored level, on ANY tool (a normal-column enchant, class
+     * tool). Content token {@code efficiency}.
+     */
+    EFFICIENCY,
+
+    /**
      * A bonus ADDED to the block fraction of the shield it sits on. The mechanism is
      * {@link Bulwark}, and it is read off the blocking stack in the mob-&gt;player rider, so
      * {@code EnchantDefinition} refuses one that is not {@code class: shield}.

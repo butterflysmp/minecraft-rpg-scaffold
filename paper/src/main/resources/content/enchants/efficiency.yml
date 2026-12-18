@@ -1,0 +1,21 @@
+# EFFICIENCY (the seat's brief of 2026-12-17, R1, R2, R4, R6, and its amendment 1). Ben, verbatim: "Silk touch, and
+# Fortune will be "weapon specific enchants" aka first column. Efficiency can be a roll for 3rd/4th column".
+#
+# THE RULE: a tool of ours whose Efficiency is ACTIVE at our level N carries VANILLA'S OWN minecraft:efficiency at the
+# level value_by_level authors for N, written by our render of the tool (ToolItems.applyLore) and by nothing else; the item
+# hides vanilla's line and shows ours (core CarriedVanillaToolEnchants). A normal-column enchant: no weapon:, no element:.
+#
+# NAME THE QUANTITY: vanilla's efficiency level, 1 to 5 (its max_level, READ from the 26.3 server jar's efficiency.json).
+# It adds level squared plus one to the holder's minecraft:mining_efficiency (READ: efficiency.json's levels_squared with
+# added 1.0, and javap of LevelBasedValue$LevelsSquared.calculate, square(level) + added), so [1, 3, 5] adds +2, +10 and
+# +26. ELIGIBILITY: vanilla gives it to #minecraft:enchantable/mining = axes, pickaxes, shovels, hoes AND shears (READ, the
+# same jar), so every shipped tool. A placed mining-patch block is never dug (our click, our timing), so it does nothing
+# there.
+display_name: "Efficiency"             # BEN: "Efficiency"
+max_level: 3                           # THE SEAT'S AMENDMENT 1: our cap is EnchantState.MAX_LEVEL, 3
+effect: efficiency                     # the effect's content token
+class: tool                            # BEN: "a roll for 3rd/4th column", of tools
+# THE VANILLA LEVEL our level N writes on the tool (the seat's amendment 1, ruling 2): our III is vanilla's V, the top of
+# vanilla's ladder. SEAT PLACEHOLDER 2026-12-17, OPEN FOR BEN. Each entry must be 1..5 (vanilla's maximum); the loader
+# refuses anything else by name.
+value_by_level: [1, 3, 5]

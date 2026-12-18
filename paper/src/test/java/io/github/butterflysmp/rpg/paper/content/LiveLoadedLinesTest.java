@@ -73,12 +73,14 @@ class LiveLoadedLinesTest {
                 id -> statuses.find(id).map(def -> def instanceof StatusDefinition.Immobilize
                         || def instanceof StatusDefinition.Soaked).orElse(false));
         var weapons = new WeaponLoader(log, id -> summons.find(id).isPresent()).loadAll(new File(CONTENT, "weapons"));
+        // R3 (2026-12-17): the tools load before the enchants, as in RpgPlugin, and the loader is handed them.
+        var tools = new ToolLoader(log).loadAll(new File(CONTENT, "tools"));
         var enchants = EnchantLoader.withWeapons(log, id -> elements.find(id).isPresent(), weapons::find, devServer)
+                .withTools(id -> tools.find(id).isPresent())
                 .loadAll(new File(CONTENT, "enchants"));
         enchants.setCandidates(new EnchantCandidatesLoader(log).load(new File(CONTENT, "enchant_candidates.yml")));
         var shields = new ShieldLoader(log).loadAll(new File(CONTENT, "shields"));
         var armor = new ArmorLoader(log).loadAll(new File(CONTENT, "armor"));
-        var tools = new ToolLoader(log).loadAll(new File(CONTENT, "tools"));
         AccessoryLoader accessoryLoader = new AccessoryLoader(log, 100.0, enchants::find, devServer);
         var accessories = accessoryLoader.loadAll(new File(CONTENT, "accessories"),
                 id -> weapons.find(id).isPresent() || shields.find(id).isPresent()
@@ -191,7 +193,7 @@ class LiveLoadedLinesTest {
             "Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in hand",
             "Loaded spear charge: one full-bar jab at 6.00 blocks a second of closing speed, never more than 3.00 jabs; one jab on a part of a multi-part body",
             "Loaded smithing: 10 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword, diamond_spear + netherite_upgrade_smithing_template + netherite_ingot -> netherite_spear, diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel + netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe, diamond_helmet + netherite_upgrade_smithing_template + netherite_ingot -> netherite_helmet, diamond_chestplate + netherite_upgrade_smithing_template + netherite_ingot -> netherite_chestplate, diamond_leggings + netherite_upgrade_smithing_template + netherite_ingot -> netherite_leggings, diamond_boots + netherite_upgrade_smithing_template + netherite_ingot -> netherite_boots]",
-            // 2026-12-15 (Solar Divergence part 3, S4): 34 abilities became 35, solar_divergence; nothing else on it moved.
-            "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 46 enchants, 28 pools, 8 fragments, 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
+            // 2026-12-15 (Solar Divergence part 3, S4): 34 abilities became 35, solar_divergence; nothing else on it moved. 2026-12-17 (the tool enchants): 46 enchants became 49.
+            "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 49 enchants, 28 pools, 8 fragments, 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

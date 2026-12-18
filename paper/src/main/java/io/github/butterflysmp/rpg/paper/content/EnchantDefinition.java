@@ -257,6 +257,12 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             throw new IllegalArgumentException("enchant '" + id + "' has effect: lunge and names no weapon:; the weapons it"
                     + " names carry vanilla's lunge, so it must name them");
         }
+        // SILK TOUCH AND FORTUNE (the seat's R2, 2026-12-17; Ben: "weapon specific enchants aka first column"): carried only
+        // by the tools they name (CarriedVanillaToolEnchants), so one naming none would sit in no column and do nothing.
+        if ((effect == EnchantEffect.SILK_TOUCH || effect == EnchantEffect.FORTUNE) && weapons.isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' has effect: " + token(effect) + " and names no"
+                    + " weapon:; it is a first-column tool enchant, so it must name the tools that carry it");
+        }
         String weapon = weapons.size() == 1 ? weapons.get(0) : null;   // the rules below are about one weapon
         // E1 (the seat, 2026-11-25): armor_slot: places an enchant in slot 0 of that slot's armor pieces. Refused with
         // weapon: (slot 0 has one owner) and on any class but armor (only armor has an armor slot). CC'S CALL: refused
@@ -349,8 +355,14 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // THE SUMMONER ENCHANTS (the seat's brief of 2026-12-08, C1): read off the weapon in his hand AT THE CAST of a summon, and
             // only a summoner weapon casts one. Universal would put them in every weapon's pool, inert.
             case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> Gate.SUMMONER_ONLY;
+            // THE TOOL ENCHANTS (the seat's brief of 2026-12-17): carried as vanilla's own enchantment by a tool of ours,
+            // written by the tool's render (ToolItems.applyLore) and by nothing else, so only class: tool can carry them.
+            case SILK_TOUCH, FORTUNE, EFFICIENCY -> Gate.TOOL_ONLY;
         };
         boolean curved = switch (effect) {
+            // The tool enchants' curve is THE VANILLA LEVEL our level N writes (the seat's amendment 1, ruling 2), so they
+            // share the curve rules below, and one more: requireVanillaLevels.
+            case SILK_TOUCH, FORTUNE, EFFICIENCY -> true;
             case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, ONE_OF_US, LUNGE                                  -> false;
         };
@@ -359,6 +371,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         // rules, and three copies of "size must equal max_level" is how they drift.
         if (curved) {
             requireCurve(id, effect, maxLevel, valueByLevel);
+            requireVanillaLevels(id, effect, valueByLevel);
         } else {
             requireNoCurve(id, effect, valueByLevel);
         }
@@ -403,7 +416,29 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     }
 
     /** Which gates an effect's mechanism can actually be read through. See {@link #requireGate}. */
-    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY }
+    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY, TOOL_ONLY }
+
+    /**
+     * THE TOOL ENCHANTS' CURVE (the seat's amendment 1, ruling 2, 2026-12-17): each entry is the VANILLA level our level
+     * N writes on the tool, so it must be a level vanilla's enchantment has: at least 1 (a 0 would carry nothing while the
+     * tooltip sells the level) and at most vanilla's own {@code max_level}
+     * ({@link io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried#vanillaMaxLevel}). Runs after
+     * {@link #requireCurve}, which has already required the list, its size and no negative. Every other effect: nothing.
+     */
+    private static void requireVanillaLevels(String id, EnchantEffect effect, List<Integer> valueByLevel) {
+        java.util.Optional<io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried> carried =
+                io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried.of(effect);
+        if (carried.isEmpty()) return;
+        int max = carried.get().vanillaMaxLevel();
+        for (int i = 0; i < valueByLevel.size(); i++) {
+            int value = valueByLevel.get(i);
+            if (value < 1 || value > max) {
+                throw new IllegalArgumentException("enchant '" + id + "' has effect: " + token(effect)
+                        + " and value_by_level " + value + " at level " + (i + 1) + "; each entry is the vanilla "
+                        + token(effect) + " level it carries, 1.." + max);
+            }
+        }
+    }
 
     /**
      * A file may not claim a control it does not have -- the rule the durability arm has enforced
@@ -524,6 +559,13 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                             + (gearClass == null
                                     ? " (universal would put it in every weapon's pool, inert)"
                                     : ", was class: " + gearClass.name().toLowerCase());
+            // THE TOOL ENCHANTS (2026-12-17): written onto a tool by the tool's own render, which nothing else reaches. Stated
+            // as what the gate CAN be, MAIN_HAND_ONLY's lesson.
+            case TOOL_ONLY -> gearClass == GearClass.TOOL ? null
+                    : "must be class: tool -- it is carried as vanilla's own enchantment by a tool of ours, and nothing"
+                            + " else carries it" + (gearClass == null
+                                    ? " (universal would put it in every weapon's pool, inert)"
+                                    : ", was class: " + gearClass.name().toLowerCase());
         };
 
         if (complaint != null) {
@@ -618,6 +660,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case BLINK -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Blink ? maxLevel : -1;
             case RADIANT_PULSE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.RadiantPulse
                     ? maxLevel : -1;
+            case SILK_TOUCH, FORTUNE, EFFICIENCY -> null;
             case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {

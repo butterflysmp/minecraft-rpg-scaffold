@@ -67,10 +67,11 @@ public enum GearClass {
      * vanilla item is it". A pickaxe-only enchant, if one ever lands, is a job for {@code ToolKind},
      * not for a widening of this enum.
      *
-     * <p><b>Its roll pool is currently ONE: Unbreaking.</b> No shipped enchant is gated on tools, so
-     * {@code EnchantRoll.normalPoolFor(TOOL, ..)} returns the universal set and nothing else. That is a
-     * content gap, not a defect -- and it is stated here because a pool of one caps every slot's count at
-     * one (the cascade's count is capped at the pool's size), so every normal slot offers the same single
+     * <p><b>Its pools since 2026-12-17</b> (the seat's brief; Ben: <i>"Silk touch, and Fortune will be "weapon specific
+     * enchants" aka first column. Efficiency can be a roll for 3rd/4th column"</i>): the first column offers Silk Touch and
+     * Fortune on the tools they name (every pickaxe, axe, shovel and hoe; not shears), and the normal columns offer
+     * Unbreaking and Efficiency ({@code class: tool}). A pool of two caps a normal slot's count at two (the cascade's count
+     * is capped at the pool's size). It WAS Unbreaking alone until then, which offered every normal slot the same single
      * book. (Said {@code candidateCount}'s {@code 1..min(poolSize, 3)} until 2026-11-23.)
      *
      * <p>Like {@link #SHIELD} and {@link #ARMOR}, {@link #of} can never produce this value -- a tool

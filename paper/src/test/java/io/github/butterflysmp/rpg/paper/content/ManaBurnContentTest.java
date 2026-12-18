@@ -57,7 +57,7 @@ class ManaBurnContentTest {
     private static EnchantRegistry shipped() {
         File dir = Path.of("src", "main", "resources", "content", "enchants").toFile();
         List<String> warnings = new ArrayList<>();
-        EnchantRegistry r = EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons()::find, false)
+        EnchantRegistry r = EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons()::find, false).withTools(ShippedTools.ids())
                 .loadAll(dir);
         assertTrue(r.find("mana_burn").isPresent(), "mana_burn did not load: " + warnings);
         assertEquals(List.of(), warnings, "the shipped enchants load with no warning");
@@ -129,7 +129,7 @@ class ManaBurnContentTest {
         Files.writeString(dir.resolve("zero.yml"), head + good.replace("[10, 20, 30]", "[10, 0, 30]"));
         Files.writeString(dir.resolve("two_levels.yml"), head + good.replace("[10, 20, 30]", "[10, 20]"));
         List<String> warnings = new ArrayList<>();
-        EnchantRegistry r = EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons()::find, false)
+        EnchantRegistry r = EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons()::find, false).withTools(ShippedTools.ids())
                 .loadAll(dir.toFile());
         assertTrue(r.find("good").isPresent(), "the control: " + warnings);
         for (String bad : List.of("no_block", "no_levels", "zero", "two_levels")) {

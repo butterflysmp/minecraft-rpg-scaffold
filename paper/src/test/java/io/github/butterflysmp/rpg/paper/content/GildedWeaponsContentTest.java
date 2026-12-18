@@ -89,7 +89,7 @@ class GildedWeaponsContentTest {
     }
 
     private static EnchantRegistry enchants(List<String> warnings) {
-        return EnchantLoader.withWeapons(into(warnings), ELEMENTS::contains, weapons()::find, false)
+        return EnchantLoader.withWeapons(into(warnings), ELEMENTS::contains, weapons()::find, false).withTools(ShippedTools.ids())
                 .loadAll(CONTENT.resolve("enchants").toFile());
     }
 
