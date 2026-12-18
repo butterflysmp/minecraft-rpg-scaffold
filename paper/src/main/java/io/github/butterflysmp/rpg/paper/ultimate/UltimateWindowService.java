@@ -28,8 +28,8 @@ import java.util.function.Consumer;
  * {@link UltimateWindows} store, the boss bar it draws, and each window's tick task.
  *
  * <p>What a window holds open (W3), in this order, opened together and closed together on EVERY end by the store:
- * #560's reduction ({@link ReductionHold}), the bar ({@link WindowBars} over {@link BossBarSink}), and the launch and
- * its float ({@link LaunchService}, PR 2).
+ * #560's reduction ({@link ReductionHold}), the bar ({@link WindowBars} over {@link BossBarSink}), the launch and its
+ * float ({@link LaunchService}, PR 2), and the attack ({@link AttackService}, part 3).
  *
  * <p><b>THREADING.</b> A window opens from the stone's cast, on his own thread. Its clock is a task on his own entity
  * scheduler, one tick at a time, carrying a token so a stale task from an earlier window does nothing. His death and
@@ -40,6 +40,7 @@ public final class UltimateWindowService {
     private final AdapterContext adapters;
     private final UltimateWindows windows;
     private final LaunchService launches;
+    private final AttackService attacks;
     private final Map<UUID, Object> clocks = new ConcurrentHashMap<>();
 
     public UltimateWindowService(AdapterContext adapters, ElementRegistry elements) {
@@ -52,13 +53,21 @@ public final class UltimateWindowService {
         holds.add(new ReductionHold(adapters.reductions()));
         holds.add(new WindowBars(new BossBarSink(elements)));
         holds.add(launches.control());
+        this.attacks = new AttackService(adapters, launches.control(), trace);
+        holds.add(attacks.attacks());
         this.windows = new UltimateWindows(holds, trace);
         launches.bindWindows(windows);
+        attacks.bindWindows(windows);
     }
 
     /** The launch and the float (PR 2): its events come from RpgListeners. */
     public LaunchService launches() {
         return launches;
+    }
+
+    /** The attack (part 3): its teleport, world and mount events come from RpgListeners; its stamps from RpgPlugin. */
+    public AttackService attacks() {
+        return attacks;
     }
 
     public UltimateWindows windows() {
@@ -86,10 +95,12 @@ public final class UltimateWindowService {
     }
 
     /**
-     * W4: THE FIRE HOOK. The window answered "fire" (a charge is spent, the attack is under way). It does nothing yet: the
-     * next brief wires the fireball and the crash here, and their ends to {@code windows().attackEnded}.
+     * W4: THE FIRE HOOK. The window answered "fire" (a charge is spent, the attack is under way): part 3 fires the
+     * window's attack here, the fireball and then the crash ({@link AttackService}), whose end tells
+     * {@code windows().attackEnded}.
      */
     public void fired(Player player) {
+        attacks.fired(player);
     }
 
     /** His death: the window ends, and everything it holds with it. */

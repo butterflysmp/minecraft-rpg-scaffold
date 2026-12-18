@@ -192,16 +192,21 @@ class WindowCastContentTest {
                 + " Stone's own cast opens"), AspectLoader.recastRefusal(aspect, new PoolRegistry(), registry::find));
     }
 
-    /** NO SHIPPED ABILITY USES THE CAST TYPE IN THIS PR. */
+    /**
+     * NO SHIPPED ABILITY USED THE CAST TYPE IN PR 1. 2026-12-15 (Solar Divergence part 3, S1): exactly ONE does now,
+     * {@code solar_divergence.yml}, on the seat's brief. Was {@code noShippedContentUsesTheWindowType}, asserting none.
+     */
     @Test
-    void noShippedContentUsesTheWindowType() throws IOException {
+    void onlySolarDivergenceUsesTheWindowType() throws IOException {
         List<String> using = new ArrayList<>();
         try (Stream<Path> files = Files.walk(Path.of("src/main/resources/content"))) {
             for (Path p : files.filter(f -> f.toString().endsWith(".yml")).toList()) {
-                if (Files.readString(p, StandardCharsets.UTF_8).matches("(?s).*type:\\s*window\\b.*")) using.add(p.toString());
+                if (Files.readString(p, StandardCharsets.UTF_8).matches("(?s).*type:\\s*window\\b.*")) {
+                    using.add(p.getFileName().toString());
+                }
             }
         }
-        assertEquals(List.of(), using);
+        assertEquals(List.of("solar_divergence.yml"), using);
         assertTrue(FIXTURE.matches("(?s).*type:\\s*window\\b.*"), "CONTROL: the needle sees a window cast");
     }
 }

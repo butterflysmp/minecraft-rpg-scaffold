@@ -108,7 +108,7 @@ final class AbilitySchema {
             // PR 2 (L1, L4): an optional launch: block, every key in it REQUIRED, in Ben's units; solved here so numbers no
             // jump or float can reach are a named, skipped file rather than a surprise at the cast.
             case "window"     -> new CastSpec.Window(reqInt(s, "duration_ticks"), reqInt(s, "charges"), barColor(s),
-                    launch(s.getConfigurationSection("launch")));
+                    launch(s.getConfigurationSection("launch")), attack(s.getConfigurationSection("attack")));
             // THE LEFT CLICK'S ORDER (4c, D5): reach is REQUIRED (no default is invented); 0 or absent is refused by the record.
             case "direct_summon" -> new CastSpec.DirectSummon(s.getDouble("reach", 0.0));
             // `beam` is OPTIONAL and absent means null -- a ray that draws nothing between the
@@ -481,6 +481,26 @@ final class AbilitySchema {
                 reqDouble(l, "float_sink_blocks"), reqDouble(l, "float_steer_blocks"));
         io.github.butterflysmp.rpg.core.ultimate.LaunchPlan.of(launch);
         return launch;
+    }
+
+    /**
+     * A window's {@code attack:} block (part 3, F1 to F5), or null when it has none: its {@code fireball:} and its
+     * {@code crash:}, both REQUIRED in it. In each, the distances and the damage are REQUIRED (no default is invented); the
+     * look keys are optional, absent meaning none, as a projectile's are. The records refuse an attack with no launch and a
+     * range that is not a whole number of ticks at its speed.
+     */
+    static CastSpec.Window.Attack attack(ConfigurationSection a) {
+        if (a == null) return null;
+        ConfigurationSection f = a.getConfigurationSection("fireball");
+        ConfigurationSection c = a.getConfigurationSection("crash");
+        if (f == null) throw new IllegalArgumentException("Missing required field: " + a.getName() + ".fireball");
+        if (c == null) throw new IllegalArgumentException("Missing required field: " + a.getName() + ".crash");
+        return new CastSpec.Window.Attack(
+                new CastSpec.Window.Fireball(reqDouble(f, "range_blocks"), reqDouble(f, "speed"), f.getString("trail"),
+                        f.getString("item"), f.getDouble("body_scale", 0.0), f.getString("cast_visual"),
+                        reqDouble(f, "radius"), f.getString("pulse"), reqDouble(f, "damage")),
+                new CastSpec.Window.Crash(reqDouble(c, "speed_blocks"), reqDouble(c, "radius"), reqDouble(c, "damage"),
+                        c.getString("pulse")));
     }
 
     private static int reqInt(ConfigurationSection s, String path) {

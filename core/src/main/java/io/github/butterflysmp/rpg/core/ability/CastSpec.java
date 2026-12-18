@@ -258,17 +258,96 @@ public sealed interface CastSpec {
      *
      * <p>{@code launch} (PR 2, L1 and L4): the launch and the float in Ben's units, or null for a window with no launch, in
      * which a jump is only a jump and RIGHT never fires.
+     *
+     * <p>{@code attack} (part 3, F1 to F5): what a right click in the launch fires, the fireball and the crash, or null for
+     * a window whose fire spends a charge and does nothing more (part 2's shape). An attack needs a launch: it is fired
+     * only in one.
      */
-    record Window(int durationTicks, int charges, String barColor, Launch launch) implements CastSpec {
+    record Window(int durationTicks, int charges, String barColor, Launch launch, Attack attack) implements CastSpec {
         public Window {
             if (durationTicks <= 0) throw new IllegalArgumentException("a window needs duration_ticks above 0, was " + durationTicks);
             if (charges <= 0) throw new IllegalArgumentException("a window needs charges above 0, was " + charges);
             if (barColor == null || barColor.isBlank()) throw new IllegalArgumentException("a window must name its bar_color");
+            if (attack != null && launch == null) {
+                throw new IllegalArgumentException("a window's attack is fired in its launch: give the window a 'launch:'");
+            }
+        }
+
+        /** A window with no attack (part 2's shape). THE NEW FIELD WENT ON THE END, the ladder's rule. */
+        public Window(int durationTicks, int charges, String barColor, Launch launch) {
+            this(durationTicks, charges, barColor, launch, null);
         }
 
         /** A window with no launch. */
         public Window(int durationTicks, int charges, String barColor) {
             this(durationTicks, charges, barColor, null);
+        }
+
+        /**
+         * THE ATTACK (YAML {@code attack:}; the seat's build brief, Solar Divergence part 3, F1 to F5, 2026-12-15). Ben:
+         * <i>"Right clicking the ability stone while in this jump shoots a fire ball in the direct the player is looking,
+         * dealing massive damage. After the fire ball lands, the player crashes towards where the fireball landed dealing
+         * another instance of damage."</i> Both bursts deal the ability's own element.
+         */
+        public record Attack(Fireball fireball, Crash crash) {
+            public Attack {
+                if (fireball == null) throw new IllegalArgumentException("an attack needs its 'fireball:'");
+                if (crash == null) throw new IllegalArgumentException("an attack needs its 'crash:'");
+            }
+        }
+
+        /**
+         * THE FIREBALL (F1, F2): straight, no gravity, from his eye down his look, for {@code rangeBlocks} at {@code speed}
+         * blocks a tick; where it stops it bursts, {@code damage} within {@code radius} blocks, as Solar Flare's shot does.
+         * {@code trail}, {@code item}, {@code bodyScale} and {@code castVisual} are its look; {@code pulse} is the burst's
+         * visual (each nullable but {@code item}). PRE-RULED (F1): the flight takes a lifetime in ticks, so the range must be
+         * a whole number of ticks at the speed, and {@link #lifetimeTicks} is it.
+         */
+        public record Fireball(double rangeBlocks, double speed, String trail, String item, double bodyScale,
+                               String castVisual, double radius, String pulse, double damage) {
+            public Fireball {
+                if (!(rangeBlocks > 0 && Double.isFinite(rangeBlocks))) {
+                    throw new IllegalArgumentException("a fireball needs range_blocks above 0, was " + rangeBlocks);
+                }
+                if (!(speed > 0 && Double.isFinite(speed))) {
+                    throw new IllegalArgumentException("a fireball needs speed above 0, was " + speed);
+                }
+                double ticks = rangeBlocks / speed;
+                if (Math.abs(ticks - Math.rint(ticks)) > 1e-9) {
+                    throw new IllegalArgumentException("a fireball's range_blocks " + rangeBlocks + " at speed " + speed
+                            + " is " + ticks + " ticks of flight: it must be a whole number of ticks");
+                }
+                if (!(radius > 0 && Double.isFinite(radius))) {
+                    throw new IllegalArgumentException("a fireball needs radius above 0, was " + radius);
+                }
+                if (!(damage > 0 && Double.isFinite(damage))) {
+                    throw new IllegalArgumentException("a fireball needs damage above 0, was " + damage);
+                }
+            }
+
+            /** The flight's lifetime: range / speed, a whole number by the record's own check. */
+            public int lifetimeTicks() {
+                return (int) Math.rint(rangeBlocks / speed);
+            }
+        }
+
+        /**
+         * THE CRASH (F4, F5): he is carried toward the fireball's point at {@code speedBlocks} a tick; where he comes to
+         * rest it bursts at his feet, {@code damage} within {@code radius} blocks. {@code pulse} is the blast's visual, or
+         * null for none.
+         */
+        public record Crash(double speedBlocks, double radius, double damage, String pulse) {
+            public Crash {
+                if (!(speedBlocks > 0 && Double.isFinite(speedBlocks))) {
+                    throw new IllegalArgumentException("a crash needs speed_blocks above 0, was " + speedBlocks);
+                }
+                if (!(radius > 0 && Double.isFinite(radius))) {
+                    throw new IllegalArgumentException("a crash needs radius above 0, was " + radius);
+                }
+                if (!(damage > 0 && Double.isFinite(damage))) {
+                    throw new IllegalArgumentException("a crash needs damage above 0, was " + damage);
+                }
+            }
         }
 
         /**

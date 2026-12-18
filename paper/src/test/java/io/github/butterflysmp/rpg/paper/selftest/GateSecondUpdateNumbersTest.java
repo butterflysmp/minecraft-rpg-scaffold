@@ -165,8 +165,12 @@ class GateSecondUpdateNumbersTest {
         return (List<String>) lines.invoke(b);
     }
 
-    /** A1's main Loaded line on a dev boot, EXECUTED 2026-12-15 (printed by this test's first run). */
-    static final String MAIN_DEV = "Loaded 34 abilities, 67 visuals, 5 statuses, 7 elements, 46 enchants, 28 pools, 8 fragments,"
+    /**
+     * A1's main Loaded line on a dev boot, EXECUTED 2026-12-15 (printed by this test's first run). 2026-12-15 (Solar
+     * Divergence part 3, S4): 34 abilities became 35, solar_divergence, on this branch; the gate boots its own branch's
+     * head, where it is still 34. Was "Loaded 34 abilities, ...".
+     */
+    static final String MAIN_DEV = "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 46 enchants, 28 pools, 8 fragments,"
             + " 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /** RN1: on a dev boot the loot line names the dev table. */

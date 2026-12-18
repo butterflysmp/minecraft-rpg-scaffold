@@ -1,0 +1,58 @@
+# SOLAR DIVERGENCE, THE FIRE MELEE'S ULTIMATE (Ben; the seat's build briefs, Solar Divergence parts 2 and 3, 2026-12-15).
+# melee_fire.yml names it as its default ultimate. Cast from the Ability Stone: it opens a timed window.
+#
+# BEN'S WORDS, VERBATIM: "Right clicking the ability stone while in this jump shoots a fire ball in the direct the player
+# is looking, dealing massive damage. After the fire ball lands, the player crashes towards where the fireball landed
+# dealing another instance of damage. The player can use this attack up to three times during the duration. Using all
+# three attacks before the end of the duration causes the timer to end early." And: "2. 5 block radius, 200 damage
+# 3. 8 block radius, 260 damage 4. 6 minutes 5. 70 strength" (2 the fireball, 3 the crash), and "3. 20 blocks" (the
+# fireball's range).
+#
+# THE WINDOW (part 2): casting spends 70 Strength and starts the 6-minute cooldown, then opens a 10-second window with
+# three charges and a bar at the top of the screen. While it is open his damage taken is reduced (#560), and a jump
+# launches him 8 blocks up into a 1.5-second float. A right click with the stone in that launch fires the attack, spending
+# one charge.
+#
+# THE ATTACK (part 3): ONE fireball from his eye down his look, straight, 20 blocks (range_blocks / speed = 10 ticks of
+# flight), bursting where it stops as Solar Flare's shot bursts: 200 fire within 5 blocks. On the burst's tick he crashes
+# toward that point; where he comes to rest, at his own feet, 260 fire within 8 blocks. Both strike hostile mobs only, never
+# a player, by Solar Flare's own path, and both are FIRE, so Scorch follows by the element. Strength is restamped at each.
+#
+# cooldown_ticks is a multiple of 4 (PLAN-build-system.md 2.4.1). 7200 ticks = 6 minutes.
+
+id: solar_divergence
+display_name: "<gold>Solar Divergence</gold>"   # Ben's name
+element: fire
+cooldown_ticks: 7200                            # Ben: "6 minutes"
+
+cost:
+  resource: strength
+  amount: 70                                    # Ben: "70 strength"
+
+cast:
+  type: window
+  duration_ticks: 200                           # Ben: "a 10 second duration"
+  charges: 3                                    # Ben: "up to three times"
+  bar_color: red                                # SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+  launch:
+    height_blocks: 8.0                          # Ben: "about 8 blocks"
+    float_ticks: 30                             # Ben: "1.5 seconds works"
+    float_sink_blocks: 2.0                      # Ben: "2 blocks"
+    float_steer_blocks: 2.0                     # Ben: "2"
+  attack:
+    fireball:
+      range_blocks: 20.0                        # Ben: "20 blocks"
+      radius: 5.0                               # Ben: "5 block radius"
+      damage: 200                               # Ben: "200 damage"
+      speed: 2.0                                # Solar Flare's: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+      item: fire_charge                         # Solar Flare's body: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+      body_scale: 2.5                           # Solar Flare's body: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+      trail: solar_flare_trail                  # Solar Flare's trail: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+      cast_visual: solar_flare_cast             # Solar Flare's cast sound: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+      pulse: solar_flare_burst                  # Solar Flare's burst, as its shot stops (F1): CC'S CALL, OPEN FOR BEN
+    crash:
+      radius: 8.0                               # Ben: "8 block radius"
+      damage: 260                               # Ben: "260 damage"
+      speed_blocks: 1.5                         # blocks a tick: SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN
+
+on_hit: []

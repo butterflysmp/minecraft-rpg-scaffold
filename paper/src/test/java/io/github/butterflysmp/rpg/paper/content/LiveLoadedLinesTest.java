@@ -169,7 +169,8 @@ class LiveLoadedLinesTest {
             String main = boot(dev).loadedLines().stream().filter(l -> l.contains(" abilities, ")).findFirst()
                     .orElseThrow(() -> new AssertionError("no main Loaded line, dev=" + dev));
             System.out.println("A6 dev=" + dev + " " + main);
-            assertTrue(main.startsWith("Loaded 34 abilities, "), main);
+            // 2026-12-15 (Solar Divergence part 3, S4): +1, solar_divergence. Was "Loaded 34 abilities, ".
+            assertTrue(main.startsWith("Loaded 35 abilities, "), main);
             assertTrue(main.contains(", 28 pools, "), main);
         }
     }
@@ -190,6 +191,7 @@ class LiveLoadedLinesTest {
             "Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in hand",
             "Loaded spear charge: one full-bar jab at 6.00 blocks a second of closing speed, never more than 3.00 jabs; one jab on a part of a multi-part body",
             "Loaded smithing: 10 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword, diamond_spear + netherite_upgrade_smithing_template + netherite_ingot -> netherite_spear, diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel + netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe, diamond_helmet + netherite_upgrade_smithing_template + netherite_ingot -> netherite_helmet, diamond_chestplate + netherite_upgrade_smithing_template + netherite_ingot -> netherite_chestplate, diamond_leggings + netherite_upgrade_smithing_template + netherite_ingot -> netherite_leggings, diamond_boots + netherite_upgrade_smithing_template + netherite_ingot -> netherite_boots]",
-            "Loaded 34 abilities, 67 visuals, 5 statuses, 7 elements, 46 enchants, 28 pools, 8 fragments, 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
+            // 2026-12-15 (Solar Divergence part 3, S4): 34 abilities became 35, solar_divergence; nothing else on it moved.
+            "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 46 enchants, 28 pools, 8 fragments, 7 aspects, 42 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

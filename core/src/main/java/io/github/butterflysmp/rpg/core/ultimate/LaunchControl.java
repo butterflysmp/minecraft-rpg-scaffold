@@ -131,6 +131,18 @@ public final class LaunchControl implements WindowHold {
         flights.replace(who, f, new Flight(f.id(), next));
     }
 
+    /**
+     * R11 (part 3): his crash began. The flight is over: the float's two modifiers come off now (the launch's own stays, for
+     * his next jump), and nothing steps it further. His landing belongs to the crash's mark, and the window hears of it
+     * from the crash, not from here. The two come off whether or not a flight is held (a crash begun from the ground).
+     */
+    public void crashBegan(UUID who) {
+        Flight f = flights.remove(who);
+        body.remove(who, Mod.FLOAT_GRAVITY);
+        body.remove(who, Mod.FLOAT_DRAG);
+        if (f != null && f.flight().floating()) traceFloatEnd(who, f.flight(), LaunchFlight.End.CRASH.token());
+    }
+
     /** L7: at join, nothing of ours is on him, whatever ended his last session. */
     public void onJoin(UUID who) {
         strip(who);
