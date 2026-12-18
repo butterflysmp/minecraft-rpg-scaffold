@@ -2753,3 +2753,32 @@ change for anyone not holding the spear. It owes the safety answers (never landi
 **Ben asked: "what is the current source for the Blaze Lantern?"** Answered from `master` (READ by the seat:
 `blaze_lantern.yml`'s header, and a grep of `content/` that finds it in no recipe, drop or pool): `/rpg give` only; no
 recipe on his own word ("minus the crafting recipe"). He was offered a source; he has not asked for one.
+
+### 2026-12-18. THE VOIDREN EYE IS EPIC: BUILT (`2a56caee` ON #591). BEN RULES THE BLAZE LANTERN'S SOURCE: BRIEFED
+
+**#591, F11 amendment 3, `u4/g-dragon-reward` `12fa86a9` -> `2a56caeec862bf10a29b04990017fc4235ca7ebc`** (tree
+`188ecea9`), a fast-forward. READ by the seat from origin: 13 files, no main Java, no gate file, no scenario; the content
+lines that moved are exactly `rarity: rare` -> `epic`, the Eye into the epic pool, the rare pool and the rare tier
+gone, epic's chance 0.13 -> 1.0; no `flavor:` key. The tests' diff is the builder's word; CI is being read.
+
+- **EXECUTED by the builder (`FightRewardContentTest`'s print):** dragons_plume 2.000, knell_beam 32.667,
+  whisper_of_the_void 32.667, voidren_eye 32.667. Before: 2.000 / 6.370 / 6.370 / 85.260.
+- **What rarity drives (READ by the builder):** the name's colour (blue -> dark purple); Catalogue prediscovery (the Eye
+  is now "???" until held; total stays 110, RARE 10 -> 9, EPIC 2 -> 3); the anvil transfer cost into it (level 25 -> 40,
+  910 -> 2920 XP points, `AnvilCost`); the pool it may sit in. Not enchants, not gear score, no number of the item or
+  its summon. **The anvil cost was not foreseen by the brief; Ben is told.**
+- Final suite (builder, EXECUTED): core 3767, storage 138, paper 4100, 0 failures. Mutation: rare again reds 17 paper
+  tests and errors one. `FightRewardLoaderTest`'s hand-built fixtures still name the Eye in a rare pool (left; they test
+  the loader's refusals).
+- **CI:** the push run on `2a56caee` failed at the Maven 3.9.9 `wget` before any compile; the seat re-ran the failed job
+  only, once. Its result is read before anything further rests on it.
+- PR #591's body carries an "Amendment 3" section.
+
+**Ben, to the seat's offer of a source for the Blaze Lantern, word for word: "1 in 40 from blazes for the Blaze
+lantern".** Briefed (builder: Opus; `u4/h-blaze-lantern-drop` on `2a56caee`, its own PR): one `mob_death` rule in
+`world/drops.yml`, `applies_to: [blaze]`, `chance: 0.025`, in the Bone Club rule's form. The builder must PROVE the
+Lantern's own summoned blaze is excluded by the drop predicate and STOPS if it is not; it reports whether spawner
+blazes count (the seat told Ben they do: nothing in the drop path names spawners, READ by grep). It applies
+`gate-tiers.md` to the files it changed and names the clause.
+
+**The Skreel Spear's brief waits** for the Lantern's PR, to stack on it (`u4/i-skreel-spear`).
