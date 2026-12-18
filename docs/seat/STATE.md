@@ -1046,3 +1046,63 @@ needs the weapon, and a dark-gray `Cooldown: | Cost:` line (`WeaponLore.blocks`)
   reason goes to Ben.** A number the cast does not deal is the one outcome the brief forbids (NAME THE QUANTITY).
 - no prose of ours: an ability with no authored `description:` shows no gray lines; the brief asks which have none.
 - the ultimate's label: the house's own label for that input if one exists, else `Q` as today.
+
+### 2026-12-17, about 22:30 by this machine's clock. #574 (THE ABILITY STONE'S LOOK) AND #575 (THE SIDEBAR) ARE BUILT
+
+**Ben's second task of the evening, word for word, given while PR "F" was being built:**
+
+> Some more small changes you can run at the same time. To the side bar this. Specifically the "LEVEL" part of it.
+> 1. Remove the "LEVEL" Line. This will save us some space on the side bar
+> 2. Expand the Lv: to Level: X to show the whole word. Change the word Level to Gray and the actual number to Cyan
+> (Same blue as the gearscore number)
+> 3. Move the X/Y xp bar to it's own line below the 10 segment bar keeping the gray color.
+> 4. When the player is max level, the number should be the same gold color as the MAX word.
+> 5. When a player is max gearscore, the number should be the same gold color.
+
+**The stack above #573 `33f9bd58`, read from `git ls-remote`; origin has 18 heads; neither is booted:**
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #574 | `u3/f-ability-stone-look` | `95877d7e` (two commits) | `8c0b3845` | LIGHT |
+| #575 | `u3/g-sidebar-level-lines` | `8f391dab` (one commit) | `32e8b34c` | LIGHT |
+
+**#574.** The stone's name is `Ability Stone` through `NexusItems.inNexusGradient`, the one place the two colours
+are written; the refresh rewrites the name, so a held stone is renamed at its owner's next join. The lore is three
+blocks laid out by the weapon's `Tooltip`: the name in gold (tags removed) with a yellow `Left-Click`, `Right-Click`
+or `Q`; the authored description in gray; `WeaponLoreLines.cadenceLine` in dark gray. No damage line.
+- **THE SEAT'S FIRST ERROR:** the brief said to treat a tagged name "as `WeaponLore` does". `WeaponLore` does not
+  handle tags (no weapon ability name has one; all 35 stone abilities do). The builder STOPPED. Ruled: plain text, gold.
+- **THE SEAT'S SECOND ERROR, found by the first-pass reviewer:** the brief's L6 had the block read the AUTHORED
+  cooldown and cost. `StoneCaster` casts through `Stones.deriveFor`, an aspect can change both, and `BuildMenu` already
+  shows the derived numbers; the first head `185d9ac1` could print a number the cast does not use. **Fixed in the
+  second commit:** the block renders `derive.apply(def)`, the same function the cast is handed.
+  - the builder found that saving an ASPECT or a FRAGMENT did not refresh the stone, and added one refresh line at
+    each of the two save callbacks in `BuildPickerMenu` (not on list 1). **The seat accepts "one line per path".**
+  - shipped proof the lines move (the builder's EXECUTED): Cinder Wake makes Ember Step `Cooldown: 10.0s` (8.0
+    authored); Thrash makes Sunder `Souls Cost: 20` (Mana 30 authored); the Build screen reads the same.
+- READ by the seat from origin: every non-comment line of both commits' main-source change. CI green on `95877d7e`.
+- **OPEN FOR BEN, in the body:** every name gold (24 names lose 7 colours); no damage line (a hit is scaled by
+  score, class bonus, enchants, crit); `Q` (the house has no label for the ultimate key); 31 of 35 abilities have no
+  `description:` (the four that do: harvester, hunger, smolder, solar_flare); placeholder names show; the cooldown
+  shown is after his aspects and before his cooldown-reduction stat, as on a weapon; a behaviour fragment adds no line.
+- UNREAD until a boot: the rename of a real stone (those two tests pin source text), the gradient on a client.
+
+**#575.** `Sidebar.lines`: no `Level` header; `Level: ` gray and the number aqua; the bar; the `into/needed` figures
+gray on their own line; at the cap `Level: ` gray, the number gold (NOT bold: SEAT PLACEHOLDER 2026-12-17), `MAX` gold
+bold, no bar and no figures. The gear score number is gold at `GearScore.HARD_CAP`.
+- **Asked which maximum (400, the highest a drop reaches today, recommended; or 500, the hard ceiling nothing
+  reaches yet), Ben chose: "500, as built".** So gold shows only through the dev command until the activity tier exists.
+- below the cap the section is still three lines; at the cap it is one where it was two. A party of six still fits.
+- first-pass review: no finding. READ by the seat: the whole main-source change.
+- **FROZEN GATE ROWS THAT WOULD READ DIFFERENTLY (adds to section 6):** every `probe_sidebar` row of `GATE-parties`
+  (SB1, SB2, PT1, PT2, PT3) and `GATE-catalogue` SB2R: `l2` to `l4` change shape. No shipped `expect` reads the
+  sidebar, so none would fail. `GATE-paper-26.3` PY1 and `GATE-solar-divergence` are unaffected.
+
+**THE SEAT REBASED #575 ONTO #574.** Both were built from #573 at the same time and each added a line at the same
+place in `docs/PLAYTEST.md`; left alone, that conflict would have stopped a merge chain mid-way. In a scratch worktree:
+`git rebase`, the one conflict resolved by keeping both lines (#574's first), `git range-diff` showing only that
+file's context moved, numstat against the new base equal to the builder's six rows, every other file identical to
+the builder's commit `ebec8d6d`. The PR's base was moved to `u3/f-ability-stone-look` BEFORE the push (the #543
+lesson), pushed with a lease on `ebec8d6d`; both CI runs started on `8f391dab`.
+
+**STILL UNANSWERED: whether update 3 is complete (stop 4).** As built: #568 to #575, eight PRs, none booted.
