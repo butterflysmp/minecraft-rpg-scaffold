@@ -2524,3 +2524,131 @@ not in the diff, and its `rarity:` is `legendary`.
 <- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590 <- g `15f237f2` #591.
 
 **STOP 4 IS STILL OPEN: Ben has not said whether update 4 is complete.** Asked again with this entry's summary.
+
+### 2026-12-18. THE BOOT OF `gate/third-update` `e5835afe`: RUN, READ, AND THE SEAT'S MERGE APPROVAL OF UPDATE 3
+
+**Ben's "ready", typed in the lead session: "Ready to test update 3".** The boot ran once, on `e5835afe`: both selftest
+commands whole (5 rows, then 11), then RL1 by his hands; his `/stop` at 17:00:48; a clean stop. The readings are in the
+two gate files, appended by ONE commit on `gate/third-update`: **`36e7b3dd`** (parent `e5835afe`; 252 lines added to
+`GATE-third-update.md`, 74 to `GATE-solar-divergence.md`, 0 removed, nothing else touched). Wire before `e5835afe`, after
+`36e7b3dd`, 34 heads both. The seat booted and read it itself (RULEBOOK section 12).
+
+**The result.** Checklist C1 to C14 and PART A (R0a to R0k): every line SAME. "R0 PASSED" at about 16:37:05; his first
+join 16:45:03.
+
+| run | rows | reading |
+|---|---|---|
+| solar-divergence | WN1, RD1, AT1 | every bound clause SAME |
+| solar-divergence | LF1 | SAME where a line exists; LF1b and LF1c (the float) UNREAD |
+| solar-divergence | ASK1 | "yes" (the red bar) |
+| third-update | AR1 to AR4, TE1 to TE3, HR1, BW1 | AUTO PASS |
+| third-update | BZ1 | every clause SAME but BZ1e's ticks: read 0, 3, 7; predicted 0, 4, 8 |
+| third-update | ASK1 | "yes" (the wolf's two sounds) |
+| by hand | RL1 | SAME; no cooldown key in his profile after it |
+
+Damage to Ben inside the rows: RD1's 0.909 and 0.182. 0 HURT lines in the third-update run. Whole log (407827 bytes,
+2576 lines): 0 warnings, 0 exceptions, 0 stack traces.
+
+**THE SEAT'S RULINGS ON THIS BOOT.**
+
+1. **BZ1e's ticks: A WRONG PREDICTION, the game right, closed by a dated note beside the reading, no new row**
+   (`gate-rows.md`, the failed-clause rule). The source, EXECUTED in the boot's own log: 16 saddle bursts; the 14 Ben
+   fired by hand all read 0, 4, 8; only the two the selftest drove read 0, 3, 7. READ: `SummonRides.burst` schedules
+   bolts 2 and 3 at 4 and 8 ticks on the body's scheduler. The mechanism (a driven click is made at another point of the
+   tick than his packet) is INFERRED. A later gate binds such a tick one sooner, or binds the gap between the scheduled
+   ones.
+2. **LF1's float: UNREAD, not failed, no second boot asked.** His one jump came on the window's last tick; READ,
+   `LaunchControl` L5 takes the float off at the window's end. The float's figures were read in AT1, three times. The row
+   did show, for the first time in a game, a launch with fall damage ON and no HURT after it. STILL UNSEEN BY ANY BOOT: a
+   float that runs its whole 30 ticks, and the fall after it with fall damage on. Open for Ben as a behaviour to judge: a
+   jump in the window's last moment gets the launch and no float.
+3. **THE SEAT'S OWN ERROR.** The approved gate's parse check (R0k) fed only third-update's 50 commands; 21 of the frozen
+   Solar scenario's 36 were in neither bracket and had never been parsed by a boot. The seat approved the gate without
+   seeing it. Repaired at the boot without editing the frozen gate: the Solar table was fed as a second bracket; all 71
+   distinct commands parsed before "R0 PASSED". Recorded in the gate file as the seat's addition and omission.
+4. **RL1 was run after the seat asked Ben to set his class back to Mage/Fire** (he had changed to Melee between the
+   runs, by his own hand). He was away 13 seconds, not 20; he also cast Ember Step; he skipped one mana refill. None
+   touches a bound clause.
+5. **His builds file moved by his own pick** (melee/fire Q is now `solar_divergence`; SHA-256 `094567d6...`), not by a
+   failed restore: run 1 restored the placeholder, run 2 captured his pick. A later gate's predicted builds hash starts
+   from this one. His profile: 389 bytes, SHA-256 `fd5f1103...`, `lifetimeXp` 712607.
+
+**NOT PROVEN BY THIS BOOT, unchanged:** every row of #582 (Ben: "It will get tested later"); arrivals from a chest, a
+drop and a join; the table's offerings and digging with the three enchants; a restart clearing cooldowns; the guard
+against a wall and a ledge; everything a client draws; the six LIGHT PRs.
+
+#### THE SEAT'S MERGE APPROVAL OF UPDATE 3 (23 PRs). IT WAITS FOR BEN'S OWN TYPED APPROVAL
+
+**APPROVED FOR MERGE by the seat, as a squash of each PR in the order of the table, #565 first, by
+`.claude/skills/merge-procedure/SKILL.md` to the letter.** Stop 2: nothing merges until Ben types his approval himself,
+after the seat's ask. A moved head voids this approval.
+
+**THE REQUIRED FINAL TREE OF MASTER, after #584's squash: `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569`**, the tree of
+`gate/third-update` at `36e7b3dd`. Master now: `17153337`, tree `98981668`.
+
+**Every ORIGINAL head and tree** (each head read EQUAL to `gh pr view`'s from `git ls-remote --heads origin`, 34 heads,
+after the readings push; each PR's base is the row above it, and each branch holds the one above):
+
+| PR | branch | original head | original tree |
+|---|---|---|---|
+| #565 | `docs/second-update-notes` | `965a4fd3a5817aa383b32107bfd5f06e08a125b5` | `110db88e4ffe8d8bea4db72e0467c3ecb896ed63` |
+| #559 | `melee/d-ultimate-reads` | `80283b0ec3d3dc0bd72c82341e9e2fa20d3ab5f7` | `035f4736e5129ef4517171afff6bce743676435f` |
+| #560 | `melee/e-ultimate-groundwork` | `e864691274149e2e7ad64d51d1bdd0978ce52644` | `996ad22dd7390c4be70053ef11a9c73e7df0f998` |
+| #561 | `melee/f-window` | `c2be0b3eb99590da47625827795926850de50950` | `6b74f803947395b17f3244c017c3d113fc30754e` |
+| #562 | `melee/g-launch-float` | `19c2f298dc20b1506c6142a38828f1ac33d8a64d` | `d8fbf22da64b541ca8efb9f4c1a09f5e1b4623e7` |
+| #563 | `melee/h-solar-divergence` | `ee5ef13998f40c174f831a0f6b19eb65a91d7adf` | `42d92a46de6582e419db4a8dae71dd5fd17bf95f` |
+| #568 | `gate/solar-divergence` | `e997623ce62db92c5da70578357e878146bb854d` | `8526ed4393f1a648d57d37176e6d8692686dcb49` |
+| #569 | `u3/a-cooldowns-survive-relog` | `ef3e604cfe58d76331a5729c08c5f39125cbf08b` | `78fa18bfc132b9922dbdd0f73043f3221e66aea7` |
+| #570 | `u3/b-held-press-no-cooldown-line` | `a71bdfba5981f8137ca067f5db87d9dd295979f1` | `22624b12bc988c84c883ef88e679185cab751fa5` |
+| #571 | `u3/c-vanilla-armour-converts` | `820c1eb1a1e6bde2f31447d6464ea95cc09b46bf` | `0e277dd84ea0b5c2a2bd600e0605644b7b399c53` |
+| #572 | `u3/d-tools-and-shield-convert` | `80b44913b40e429337a66cafc1d38403fe1ecdd5` | `e49279d8bb6523a2d9908ca4735ecd40d810445c` |
+| #573 | `u3/e-tool-enchants` | `33f9bd583cbb6d594454059c67198aa2bae43af5` | `3d5ce61c680f3749c8caf1f603f80317373659c2` |
+| #574 | `u3/f-ability-stone-look` | `95877d7e3f29d993e0160b94e75e3ba9f90967bf` | `8c0b3845d55398c5805863c090f923896fa7c55c` |
+| #575 | `u3/g-sidebar-level-lines` | `8f391dab147186c82bcf6b5414e42b675edfb329` | `32e8b34c26160ad68803c1495b05b084e8e6ee40` |
+| #576 | `u3/h-catalogue-prediscovered` | `c39617ca6cf1c84d2773f055e29d99e36d04dbd5` | `e6b0daa44bcc7d5f0d7d4825fd6878cab419c66a` |
+| #577 | `u3/i-bone-whistle-jump-and-sounds` | `b8dcfd544ab4b6750838c590c65b556967deb2a8` | `6380312eecc0f96a363fb3ee4e1c01c9860011ed` |
+| #579 | `u3/j-rideable-blaze-flight` | `9abb9a57842ed3f5db931b6949978e7c4c4472d5` | `279f3f8f6a5cf6fbdad511d72a7f36bd81a5a3c5` |
+| #581 | `u3/k-rideable-blaze-burst` | `438c5fb85da9d6c27bd87a25af6a5271d81c33e9` | `c4ae25f3ce94e5773a19f0cb628d394f3dc33a38` |
+| #578 | `u3/settings-menu-rework` | `8e577015d495a7eaead8e7a3e29d91bf0dfdda61` | `795a858471cff01434997f5bdd84d49a234f7d6d` |
+| #580 | `u3/hide-attribute-lines` | `d5f48f3c4f6544e53e0dd38158b1a58df5619051` | `6073eb3723b8244531868553aa98a29027c9d592` |
+| #582 | `u3/m-creative-takes-no-damage` | `6b9cf13628f4afdef6b837fe35436f50e97f8d3e` | `8da5ec64d5a138f8ab88a33947c7a1383915d256` |
+| #583 | `u3/l-ride-headroom` | `eab97fabca158ef586fe1f024d2afc2eea628df4` | `b68016e85e47da12930fd489bb06aabb91d3695c` |
+| #584 | `gate/third-update` | `36e7b3ddc4ee094df1c4429f66fe7549bcd24d02` | `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569` |
+
+**#584's row is its head AFTER the readings commit.** The head the boot ran on is `e5835afe`, tree `b57156a4`; the
+readings commit is the only thing between them, and it changes only the two gate files. After each squash, master's tree
+must equal that PR's original tree in this table; any other tree is a STOP.
+
+**Squash subjects given explicitly** (each through `subject_for` like any other, on one line, with its PR number):
+- #568: `GATE-solar-divergence: the window, the reduction, his own launch and his own attack, and one ask (RUN
+  2026-12-18: 5 rows, every bound clause SAME; LF1's float unread)`.
+- #569 to #575: the title with its closing ` (NOT BOOTED)` removed, nothing else changed (the boot of 2026-12-18 ran
+  them).
+- #584: `The one gate for update 3: GATE-third-update, its scenario, its numbers, one read-only probe (RUN 2026-12-18:
+  16 rows and RL1; BZ1e's ticks a wrong prediction, closed by a note)`.
+
+**CI:** read by the seat, SUCCESS on both runs of each of the 22 heads under #584 (`gh pr view`, after the readings
+push). **#584's new head `36e7b3dd` was IN_PROGRESS when this was written: the approval holds only once both its runs
+are green, and the seat reads them before the first squash.**
+
+**BEN'S CI-CARRIED RULE** (his "yes i do", 2026-12-17; PR #566, not yet merged) is applied as in the last merge: a
+rebased copy whose tree is identical to a head CI passed is squashed without a second wait; any other waits; master's own
+CI is read after the last squash and before any live bundle.
+
+**The standing rulings, included as in every merge approval (RULEBOOK section 6):**
+
+1. A CI failure that is only the Maven download ("wget: Failed to fetch ... apache-maven-...-bin.zip", exit 1, before
+   compile or test) may be re-run, the failed job only, at most twice. Squash only when both runs are green.
+2. The merge chain ends only on a line beginning "STOP:". Range-diff files are named by PR number only.
+3. A fault in the merger's own helper script may be fixed and carried past only if (a) it is scratch tooling, (b) origin
+   re-reads exactly as before, (c) the whole step is re-run with every check passing, and (d) it is recorded.
+4. Untracked files stay a STOP.
+
+**Who merges:** the lead. **What this approval rests on:** the boot above, read by the seat; CI, read by the seat; the
+seat's own read of each PR's main code from origin as it was built (#560 to #563, #569 to #583), and a first-pass review
+of each. **Not in this merge:** #564, #566, #567 (the seat's files, the CI rule's text, the helpers), which sit on
+`melee/h-solar-divergence` and are re-homed onto the notes PR after it; #585 to #591 (update 4), built on `e5835afe`,
+re-homed the same way. Stop 4 for update 4 is still open: Ben has not said it is complete.
+
+**After the merge:** the notes PR, the live bundle, and Ben is told what to swap. The pack's fingerprint at this head is
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, the same as the live server's since the second update.
