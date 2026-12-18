@@ -772,3 +772,96 @@ Answer: flame, or box." answer="yes" ticks=201`. **His answer, word for word: "y
 > line asked ("Did the damage number show your flame in front of it?"), so the seat reads it as: the flame showed. Ben
 > is told this reading in the boot's result and can correct it; if he does, his words are appended here.
 
+## NOTES AFTER THE MERGE OF #539 TO #558
+
+*Appended 2026-12-17 by the seat (the lead session). Nothing above this heading is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-17)
+
+**GATE-second-update: RUN on `719349ed` (readings `3b75edce`). Every bound clause SAME: none DIFFERENT, none VOID, none
+UNREAD, no row dropped.** No failed clause, so the failed-clause rule had nothing to rule on. ASK1's answer: `yes`; the
+seat reads it as the flame showed, and Ben was told he can correct that.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+Ben's word: **"yes"**, to the seat's question "Good to merge #539 to #558 into master?". Twenty squashes on `9e1b9125`,
+bottom first, each a single-parent commit whose tree equals its PR's original head's tree (`git rev-list --parents`
+and `git rev-parse <squash>^{tree}`, read after each squash and again after the last):
+
+| PR | squash | tree |
+|---|---|---|
+| #539 | `1476cea6` | `77042d0c` |
+| #540 | `d093091d` | `5fbbafaf` |
+| #541 | `600840f1` | `ee3a01de` |
+| #542 | `b018a4d1` | `f4c27e63` |
+| #543 | `380b7425` | `7c70e99d` |
+| #544 | `d4430e38` | `d6ab59e1` |
+| #545 | `8adfed3e` | `890375d4` |
+| #546 | `3e3c6c7f` | `a702ee13` |
+| #547 | `221bca47` | `98a0bc21` |
+| #548 | `75988204` | `b0dda84e` |
+| #549 | `fbfeff90` | `e2e5d6c7` |
+| #550 | `d8e3dad6` | `7086c31a` |
+| #551 | `807aa613` | `873f6d2b` |
+| #552 | `22d5bbf4` | `2dbfd048` |
+| #553 | `56164203` | `3d670851` |
+| #554 | `ac13842c` | `8130d1e0` |
+| #555 | `cddab115` | `863cda98` |
+| #556 | `ba4cc471` | `5dac34ad` |
+| #557 | `d2e94441` | `6e439bbe` |
+| #558 | `17153337` | `98981668` |
+
+`master`'s tree `98981668e98c6f923661cdaab8643d24fb2ee364` equals `gate/second-update`'s at `3b75edce`, the required
+final tree of the seat's merge approval. Each PR but #539 was rebased onto the squash below it (`git range-diff`: every
+commit `=`; the tree EQUAL before and after), and `check-absorbed.sh`'s verdict, with its control line, is in each PR's
+conversation. The 20 branches were deleted after #559 was pointed at `master`: the wire read 27 heads before and 7
+after, and #559 to #564 are still open.
+
+**The seat's standing ruling 3 (a fault in the merger's own helper script) was used once, on #543.** The chain pushed
+#543's rebased head while the PR still pointed at its old base branch. GitHub read a conflict with that base and started
+no pull_request run, and the chain waited 30 minutes for a second check that never came. Nothing had been squashed past
+#542. The script was changed to move each PR's base to `master` BEFORE its rebased head is pushed; origin re-read as
+before; the four squashes re-verified; #543 was rebased again (`b5affcff`) and both runs were green before its squash.
+**While it waited, the seat told Ben "about 12 minutes per PR", a figure taken from totals and wrong.**
+
+**BEN'S RULE OF 2026-12-17, USED FROM #545 ON.** His words: *"What if we have a system for making sure CI isn't run
+multiple times, that way if a PR gets to the merge point without CI ever being run, it runs at this stage, while the rest
+of the PRs all skip. This would be a massive time save in the long run"*. The seat's wording, which he approved, and its
+use in this merge, with *"yes i do"*:
+
+1. Before each squash, the rebased head's tree is compared with the tree of the head CI already passed on.
+2. Identical, and every run on that head completed success: the squash does not wait for CI on the rebased head, and
+   the record names the commit CI passed on.
+3. Not identical, or CI never passed on it: CI is awaited on the new head, as before.
+4. After the last squash, CI on `master` itself is read before any live bundle is built. Red is a STOP.
+
+#539 to #544 were squashed on green checks read on their own heads; #545 to #558 under points 1 and 2 (14 PRs, none fell
+to point 3). Point 4: the push run on `17153337` read `completed success` before the bundle was built. **OWED: the rule
+is not yet in `.claude/skills/merge-procedure/SKILL.md`. It goes there as its own PR, for Ben.**
+
+**The live bundle was built on `17153337`** by `./scripts/live-bundle.sh` (the seat ran it, 2026-12-17): plugin jar
+SHA-256 `3564430f711bcc9fa617ce944d4863aaf1dde9994a371419a2ab5a28f031c5f1`; **pack sha1
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, CHANGED** from the first update's `a4d838eb`, 19822 bytes. Paper
+(`26.3.build.273-stable`) and PacketEvents (`2.14.0`) are the pins of the last bundle: `pom.xml` is unchanged since
+`9e1b9125`.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+- **SEAT PLACEHOLDERS, OPEN FOR BEN:** Heavy Shots' table line, icon and effect token; Piercing's icon and table line,
+  and a bolt passing an ally at no cost; the slingshot's 384; the 30-tick notice hold; the cooldown line's colours; the
+  flame's ascent of 8; Lunge's icon and table line; the charge's 6.0 and 3.0; the barter's 0.05.
+- **Told to Ben at the boot's result:** a charge on foot lands a little under a plain jab (14.474 or 11.842 against
+  15.000), by the rule as shipped. Whether Lunge's wear should pass through Unbreaking is open with it.
+- **Unread by any boot, each on `docs/PLAYTEST.md` or in its PR's account:** Lunge in game; the chest and barter hooks
+  fired by a real chest or a real piglin; the three skins and the Strength colour on a client; a spear's charge on a
+  mounted player; the wolf through a portal or after a chorus fruit; the fuel guard at a real furnace.
+- **OWED:** `.claude/rules/gate-rows.md` still lists `weaponLevelDamage` as a term of every weapon hit; Ben removed that
+  bonus on 2026-12-12. A rule change, so it waits for Ben.
+- **OWED:** `CLAUDE.md` says Java 25; the dev server ran this boot on Java 26.0.1. Recorded, not acted on.
+- **OWED:** #559 to #564 still sit on `719349ed` and are rebased onto this PR before Solar Divergence's gate is written.
+- KO1: vanilla's reply to a refused `/ride <him> dismount` still says "stopped riding" while he stays on the wolf.
+- Ben's dev profile reads `lifetimeXp` 712585 after this boot (his own commands after the run); a later gate's carried
+  state predicts from that.
+- The new seat did not re-read the code of #539 to #557; the merge rests there on the outgoing seat's diffs, on CI and
+  on the boot.
+- Whether Ben's live server now runs `17153337` is not known to the seat: he updates it himself.
