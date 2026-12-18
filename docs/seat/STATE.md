@@ -2726,3 +2726,30 @@ Eye should be Epic rarity."** Stop 4 for update 4 stays OPEN: he did not say it 
 - **Told to Ben:** epic is not prediscovered in the Catalogue, so the Eye becomes "???" until held.
 - The builder lists everything rarity drives for this item and reports any number that moves; it STOPS if main Java
   would have to change or a frozen gate would.
+
+### 2026-12-18. BEN ADDS THE SKREEL SPEAR TO UPDATE 4, AND ASKS THE BLAZE LANTERN'S SOURCE
+
+**Ben, word for word:** "I'd also like to build a new Epic Melee weapon. Skreel Spear. This will drop from the dragon
+fight as well. This comes with an ability. Hold shift to charge up a jump attack similar to the Skreels attack."
+
+**Read first (a searcher, READ; the seat has not re-read these lines itself):** the Skreel's pounce (`skreel.yml`
+`pounce:`, `MobPounce`, `MobPouncer`: wind-up 20 ticks, `launch_vertical` 1.2, reach 3, damage 55, push 0.7/0.4, period
+120); spears (`left_click` jab, the vanilla charge on an UNBOUND right click, Lunge by id list); no sneak trigger and
+no `PlayerToggleSneakEvent` listener exists; Shift already dismounts a ride, opens a hijacked block with the stone and
+REVIVES in the dragon fight; `CastSpec.Dash` with `on_land` and `SafeLandings` is the reusable launch-and-land piece;
+a player's `BURST` lands on non-allied players, `PULSE` spares them.
+
+**The seat's brief (builder: Opus; new branch `u4/h-skreel-spear` on `u4/g-dragon-reward` after amendment 3; FULL).**
+Ben's: epic, melee, a spear, from the dragon, held Shift charges a jump attack like the Skreel's. SEAT PLACEHOLDERS,
+dated, OPEN FOR BEN: netherite spear's look and speed, `attack_damage` 24; ability name "Pounce"; charge 20 ticks,
+release at full to launch, early release cancels; one impulse toward the looked-at point, at most 12 blocks, the
+Skreel's arc if the executed arithmetic lands it; no fall damage (the existing safe-landing arm); landing hits HOSTILE
+MOBS ONLY within 3.0 for 40 kinetic and the Skreel's push; cooldown 120 and a Strength cost, both taken at the launch;
+no charge while riding, flying, swimming, off the ground, downed, or within the revive radius of a downed ally;
+cooldown and Strength notices only once a hold reaches full. No flair line, no description line. The builder STOPS if
+one impulse cannot land within about 1.5 blocks at 12, if only a packet listener could read Shift, or if Shift would
+change for anyone not holding the spear. It owes the safety answers (never landing, a ceiling, any damage to a player).
+
+**Ben asked: "what is the current source for the Blaze Lantern?"** Answered from `master` (READ by the seat:
+`blaze_lantern.yml`'s header, and a grep of `content/` that finds it in no recipe, drop or pool): `/rpg give` only; no
+recipe on his own word ("minus the crafting recipe"). He was offered a source; he has not asked for one.
