@@ -20,6 +20,9 @@
 # not promise anything about another weapon's summon.
 #
 # OBTAINED: ONLY BY /rpg give until the world-loot pass, in the form soul_knife.yml uses: in NO loot table, no recipe.
+# 2026-12-18 (u4/h-blaze-lantern-drop): NOW ONE SOURCE. Ben, verbatim: "1 in 40 from blazes for the Blaze lantern". A
+# blaze's death with our kill credit naming a player rolls it at 0.025 (loot/world/drops.yml, its mob_death:blaze rule).
+# Still no recipe and no cascade table. The line above is kept as the record. No key here changed.
 #
 # SEAT PLACEHOLDERS 2026-12-01, OPEN FOR BEN: the flavor, both ability names and both descriptions (their numbers are
 # real: the summon file's, at score 100).

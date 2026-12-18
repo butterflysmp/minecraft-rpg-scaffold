@@ -116,7 +116,8 @@ class WorldDropForceTest {
     void forcedTheSkeletonLandsTheBoneClub_theStrayNothing() {
         WorldDropService s = service();
         List<WorldDropRule> shipped = shippedRules();
-        assertEquals(15, shipped.size(), "control: the shipped file's fifteen rules were read");
+        // RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): 15 -> 16, + mob_death:blaze.
+        assertEquals(16, shipped.size(), "control: the shipped file's sixteen rules were read");
         s.force(true, true);
         List<WorldDropRule> skeleton = WorldDrops.decide(shipped,
                 new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true), s.draw());
