@@ -46,12 +46,17 @@ class DragonBodiesWiringTest {
      * writes live in {@code MobSpawner.stampCustom}, shared with the split, so this reads both files: the command
      * calls it inside {@code spawn(...)}, and the stamp writes {@code mob_id} before it applies the body.
      */
+    /*
+     * RESTATED 2026-12-18 (F10 part 2, the seat's brief W2): the command's spawn moved into the seam,
+     * MobSpawner.spawn, which RpgCommand.spawnFor calls. The same three needles are read there: the spawn's start, the
+     * stamp, and the first line after the spawn returns (was "UUID id = spawned.getUniqueId();", now the Body record).
+     */
     @Test
     void theSpawnAppliesTheBodyInsideThePreSpawnConsumer() throws IOException {
-        List<String> command = codeLines(MAIN.resolve(Path.of("command", "RpgCommand.java")));
-        int spawnStart = indexOf(command, "LivingEntity spawned = player.getWorld().spawn(");
-        int stamp = indexOf(command, "MobSpawner.stampCustom(entity, def, atStage, adapters.keys());");
-        int spawnEnd = indexOf(command, "UUID id = spawned.getUniqueId();");
+        List<String> command = codeLines(MAIN.resolve(Path.of("health", "MobSpawner.java")));
+        int spawnStart = indexOf(command, "LivingEntity spawned = at.getWorld().spawn(");
+        int stamp = indexOf(command, "stampCustom(entity, def, atStage, keys);");
+        int spawnEnd = indexOf(command, "Body body = new Body(spawned, def, type, baseEntity, atStage);");
         assertTrue(spawnStart > 0 && stamp > spawnStart && stamp < spawnEnd,
                 "the stamp runs inside spawn(): " + spawnStart + " < " + stamp + " < " + spawnEnd);
 
