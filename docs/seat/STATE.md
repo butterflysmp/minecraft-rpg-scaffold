@@ -2491,3 +2491,16 @@ stay angry (420 a second, his health 350) against section 5's 20.000; the wave m
 (unexecuted); a guardian's thorns row; the reward's rows (a win by the dev kill route pays; a full inventory holds;
 the hand-over on return); the pull's rows; and the small items carried to the gate's PR (#589's same-world check,
 the missing `TargetSeamTest`). Update 3's gate (`e5835afe`) is still approved, frozen and unbooted beneath it.
+
+### 2026-12-18. BEN RULES THE POOL: "The Dragons Plume will join the reward pool". F11 AMENDMENT 2 OUT
+
+**BEN, word for word, in answer to the seat's summary of update 4 (which ended by asking whether update 4 is complete):
+"The Dragons Plume will join the reward pool".**
+- **What it settles:** the pool. `dragons_plume` (legendary) joins the `dragon_fight` source's legendary pool. His ruling,
+  not a placeholder.
+- **What it does NOT settle: whether update 4 is complete (stop 4).** He did not answer that. NO GATE IS WRITTEN on this
+  message. The seat asks again when the amendment is in.
+- **F11 AMENDMENT 2, with the builder, on `b5a25bfc`:** E1 `legendary: [dragons_plume]` added to the source's pools, the
+  tiers unchanged (0.02 / 0.13 / 1.0, still placeholders); E2 the given odds move (the legendary tier no longer falls
+  through) and are to be EXECUTED, every assertion on the old 13 / 87 restated, and the fall-through mechanism kept
+  executed on a fixture; E3 a pin for the Plume; E4 docs and body; E5 one mutation. No flair line is touched.
