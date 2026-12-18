@@ -1550,3 +1550,70 @@ spares every passive body.
 
 **THE STACK'S ORDER TO COME (the seat's plan):** #577 -> #579 -> "K" -> #578 (Settings) -> #580 (attribute lines)
 -> "L" (the headroom guard, with the `Keys.java` javadoc). #578 and #580 are moved by the seat once "K" has a head.
+
+### 2026-12-17, late night. BEN'S BUG: DAMAGE TO A PLAYER IN CREATIVE. #581 (THE RIDDEN BURST) IS BUILT; THE STACK IS RESTACKED
+
+**BEN, word for word, sent while the seat was working:**
+> I've found a pretty major bug. Some weapons, if not all, are able to deal damage to players in creative mode. The
+> breacher and lapis staff both do this right now. there shouldn't be any way to damage someone in creative mode
+
+**THE CAUSE, READ by the seat at `origin/u3/k-rideable-blaze-burst`, and the same file on `master` `17153337`:**
+`MobHostility.harms`' PLAYER -> PLAYER cell is `!victimAllied && path.landsOnAPlayer()` and never reads the victim's
+game mode; every player-attacker caller passes a literal `false` for `victimExempt`. A MOB's hit already exempts a
+creative or spectator player at selection. Our health is our own, so vanilla's creative invulnerability never sees a
+player's weapon hit. **So it is live too, and it is every weapon whose path lands on a player** (SWING, RAY,
+PROJECTILE, CONE, BURST, AREA, IMPLOSION, STATUS_TICK), not only the two Ben named.
+
+**BRIEF "M", with the builder: `u3/m-creative-takes-no-damage` on `u3/hide-attribute-lines` `d5f48f3c`, FULL.**
+- M1, THE DOOR: `BukkitCombatant.applyNow` (the one point every damage path passes) refuses a `Player` victim in
+  CREATIVE or SPECTATOR first, whatever the attacker, path or amount; the mode is read on his own thread at the hit;
+  one trace line per refusal. Spectator is a SEAT PLACEHOLDER (the pair every existing exemption uses).
+- M2: the builder lists every other way our code lowers a player's health and gives a hit, tick or blast the same
+  refusal where that is small; costs, dev commands and drivers are listed, not changed.
+- M3: what still fires on a creative player (does a shot stop on him; on-hit side effects) is READ and reported;
+  **no selection code is changed** (`harms`, `PvpPath`, `ProjectileFlight`).
+- M4: the dev steps and frozen rows this breaks on purpose are listed. M5: survival is unchanged.
+- **THE SEAT'S ERROR, said first to the builder: the brief cited an `RpgListeners` javadoc for "vanilla refuses a
+  creative player's world damage" from a grep hit without reading the paragraph. It is about a creative ATTACKER and
+  an End Crystal.** The builder stopped on it and read the fact itself by javap: `Player.hurtServer` returns false at
+  its start when `abilities.invulnerable` is set and the source is not in `BYPASSES_INVULNERABILITY` (READ; "before
+  the Bukkit event" is INFERRED). The memory note "read the range around a grep hit" exists for exactly this.
+- AMENDMENT 1 (the seat's rulings on what the stop found, both SEAT PLACEHOLDERS, open for Ben):
+  - THE VOID IS NOT REFUSED. `out_of_world` bypasses vanilla's invulnerability and our void tick goes through
+    `applyNow`; a creative player still dies in the void, as in vanilla. The door refuses everything but a void tick.
+  - M6: `applyStatus` is a second door (fire ticks, potion effects) that asks only the sides guard. A status put on a
+    creative or spectator player by anyone but himself is refused there; his own is unchanged. The builder STOPS if
+    the method cannot tell the source, or if an ally's beneficial status would be refused.
+- **Where it ships: on update 3's stack.** A fix straight onto `master` (its own FULL gate, boot and merge) is Ben's
+  to ask for; the seat told him so.
+
+**#581, THE RIDDEN BURST. `u3/k-rideable-blaze-burst` `438c5fb8`, tree `c4ae25f3`, one commit, FULL, base #579.**
+READ by the seat from origin: every changed code line of the paper side (`SummonRides.burst` and `saddleShot`,
+`SummonBolt.launch`/`saddle`/`fly`, the goal's clock, the one hook in `SummonService.direct`, the loader message, the
+one yml line). NOT READ by the seat: the core side (the first-pass reviewer read it).
+- built to K1 to K6, K8 to K10, K12 under amendments 1 and 2. K7 (the sweep) is not built.
+- the builder's word: core 3599, storage 138, paper 3907; four mutations red and restored; `check-crlf.sh` control
+  PASS, 2761 files, 0 MIXED, CLEAN. A saddle bolt sends 30.0 at score 100, 36.0 at 120, 150.0 at 500, 172.5 at 500
+  with Empower III (EXECUTED in its test; its first guess at the last was wrong and the test asserts the printout).
+- its READ for Ben: unridden, a Mark on a cow is stored and the goal then drops it (`order_dropped:passive`), so the
+  blaze never shoots a cow ridden or not. A bolt cannot hurt its rider by any path read.
+- **FIRST-PASS REVIEW (Sonnet, from origin, no Maven): no defect.** The unridden blaze is tick for tick what it was
+  (`lastBurst` returns the same `NEVER`; the store is written only on a fresh start); a running goal burst is dropped
+  at the mount and a saddle click inside its 50 ticks is refused; the clock goes with the body in `forget` and
+  `removeAll`; the hook is before the ray, the charge and the order; `spares` equals the bite's old line. Its notes,
+  all LOW: the saddle bolt's sparing is pinned by source text and core's boolean, not executed (a gate row is owed:
+  a bolt at a cow); the paper tests are text pins; `SummonService.direct`'s javadoc does not mention the saddle.
+- GATE ROWS OWED (seven, in the PR body). FROZEN: `GATE-blaze-lantern` BL1's "Mark and its two lines" is now three.
+
+**RESTACKED BY THE SEAT (each PR's base moved BEFORE its head was pushed; `--force-with-lease` on the old head):**
+
+| PR | branch | was | is | base now |
+|---|---|---|---|---|
+| #578 | `u3/settings-menu-rework` | `1f1eb64f` | `8e577015`, tree `795a8584` | `u3/k-rideable-blaze-burst` `438c5fb8` |
+| #580 | `u3/hide-attribute-lines` | `3db4f291` | `d5f48f3c`, tree `6073eb37` | `u3/settings-menu-rework` `8e577015` |
+
+Each conflicted only in `docs/PLAYTEST.md` (every PR appends one line); both sides kept, markers 3 -> 0 counted;
+`git range-diff` shows only that file's context differs and `--numstat` is identical for each commit. CI on the two
+moved heads is NOT yet read.
+
+**THE STACK NOW:** ... #577 -> #579 -> #581 -> #578 -> #580 -> "M" (building) -> "L" (the headroom guard, not briefed).
