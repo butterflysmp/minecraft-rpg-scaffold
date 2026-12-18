@@ -60,4 +60,14 @@ public final class CreativeExemption {
         return "EXEMPT refused status=" + statusId + " victim=" + victimName + " id=" + victim + " mode=" + mode
                 + " source=" + source;
     }
+
+    /**
+     * One line per refused knockback (the seat's M7, amendment 2, SEAT PLACEHOLDER 2026-12-17). The knockback port
+     * carries no source, so the line names none; the door asks {@link #exempt} alone, because no caller pushes the caster
+     * himself through it.
+     */
+    public static String knockbackLine(String victimName, UUID victim, Mode mode, double strength) {
+        return String.format(Locale.ROOT, "EXEMPT refused knockback victim=%s id=%s mode=%s strength=%.3f",
+                victimName, victim, mode, strength);
+    }
 }

@@ -98,5 +98,9 @@ class CreativeExemptionTest {
         assertEquals("EXEMPT refused status=rooted victim=Ben id=00000000-0000-0000-0000-00000000000a mode=CREATIVE"
                         + " source=00000000-0000-0000-0000-00000000000b",
                 CreativeExemption.statusLine("Ben", victim, Mode.CREATIVE, source, "rooted"));
+        // M7 (amendment 2): a knockback carries no source, so its line names none.
+        assertEquals("EXEMPT refused knockback victim=Ben id=00000000-0000-0000-0000-00000000000a mode=SPECTATOR"
+                        + " strength=0.100",
+                CreativeExemption.knockbackLine("Ben", victim, Mode.SPECTATOR, 0.1));
     }
 }

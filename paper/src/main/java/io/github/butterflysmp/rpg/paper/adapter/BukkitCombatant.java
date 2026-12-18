@@ -315,6 +315,19 @@ public final class BukkitCombatant {
             return true;
         }
 
+        /**
+         * THE SAME DOOR FOR A KNOCKBACK (the seat's M7, amendment 2): a creative or spectator player is not pushed by a
+         * knockback. The port carries no source; every caller's target is a struck victim, never the caster, so the rule is
+         * {@code exempt} alone. One {@code EXEMPT refused knockback} line per refusal.
+         */
+        private boolean refusedKnockbackByMode(double strength) {
+            io.github.butterflysmp.rpg.core.mob.CreativeExemption.Mode mode = ExemptModes.of(entity);
+            if (!io.github.butterflysmp.rpg.core.mob.CreativeExemption.exempt(entity instanceof Player, mode)) return false;
+            ctx.log().info(io.github.butterflysmp.rpg.core.mob.CreativeExemption.knockbackLine(
+                    entity.getName(), entity.getUniqueId(), mode, strength));
+            return true;
+        }
+
         private DamageOutcome applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,
                               CritState crit, DefenseRule defense, String element,
                               HitAccrual accrual, HitOrigin origin, boolean voidTick) {
@@ -653,6 +666,10 @@ public final class BukkitCombatant {
                     return;
                 }
                 if (ctx.shields().suppressRider(entity, String.format(java.util.Locale.ROOT, "knockback=%.3f", strength))) return;
+                // M7 (amendment 2, SEAT PLACEHOLDER 2026-12-17): a creative or spectator player is not pushed. Every caller
+                // pushes a struck victim, never the caster. After the shot and the shield, which only act on mobs, as the
+                // pull's ImplosionFooting.exempt comes after its shot check.
+                if (refusedKnockbackByMode(strength)) return;
                 // K2 (2026-12-09): the sum moved to core unchanged, so a test executes it beside vanilla's.
                 Vector now = entity.getVelocity();
                 Vec3 after = io.github.butterflysmp.rpg.core.combat.KnockbackPush.added(

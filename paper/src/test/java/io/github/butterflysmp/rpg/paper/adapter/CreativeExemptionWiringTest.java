@@ -151,6 +151,34 @@ class CreativeExemptionWiringTest {
                 door);
     }
 
+    /**
+     * M7 (amendment 2): applyKnockback asks the knockback door inside its deferred task, after the shot and the shield,
+     * and BEFORE the velocity is written. The dash's impulse is his own movement and is not asked.
+     */
+    @Test
+    void m7_theKnockbackDoorIsAskedInsideTheTaskBeforeTheVelocity() throws IOException {
+        String c = combatant();
+        String kb = body(c, "@Override public void applyKnockback(Vec3 direction, double strength) {");
+        String[] order = {
+                "ctx.scheduler().onEntity(entity, () -> {",
+                "if (ctx.shots().strike(entity, String.format(java.util.Locale.ROOT, \"ability knockback=%.3f\", strength))) {",
+                "if (ctx.shields().suppressRider(entity, String.format(java.util.Locale.ROOT, \"knockback=%.3f\", strength))) return;",
+                "if (refusedKnockbackByMode(strength)) return;",
+                "entity.setVelocity("};
+        int at = -1;
+        for (String step : order) {
+            int i = kb.indexOf(step);
+            assertTrue(i > at, "in order, after " + at + ": " + step + " at " + i);
+            at = i;
+        }
+        assertEquals(2, count(c, "refusedKnockbackByMode("), "its definition and its one call");
+        String door = body(c, "private boolean refusedKnockbackByMode(");
+        assertTrue(door.contains("CreativeExemption.Mode mode = ExemptModes.of(entity);"), door);
+        assertTrue(door.contains("CreativeExemption.exempt(entity instanceof Player, mode)"), door);
+        assertEquals(0, count(body(c, "@Override public void applyImpulse(Vec3 velocity) {"), "refusedKnockbackByMode("),
+                "the dash is his own movement");
+    }
+
     /** The one read of the mode, from Bukkit's enum to ours, every value named. */
     @Test
     void exemptModesMapsEveryBukkitMode() {
