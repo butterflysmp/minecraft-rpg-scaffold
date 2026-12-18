@@ -1354,3 +1354,41 @@ by 0.6); J5 the mount, dismount, notice and eject are the wolf's code; no safe l
 J6 not in it: the ridden burst, any headroom guard. It also READS for the seat: whether a rider suffocates when
 carried into a block, the server's fly check, where he is put when he gets off, how our path prices a fall
 (executed at 4, 10, 23 and 40 blocks), and what a gate could read.
+
+### 2026-12-17, night. BEN'S NEXT TASK FOR UPDATE 3: THE SETTINGS SUBMENU'S REWORK. PR "S" IS BRIEFED, BESIDE PR "J"
+
+**Ben, word for word (given while PR "J", the blaze's flight, is being built):**
+
+> Another task for you for update 3. A rework of the Settings submenu
+> 1. Add a Redstone torch item in the top middle slot with a lime name that says "Settings" and lore that says
+> "Manage your settings here."
+> 2. Move the "Nexus Slot" item to Row 2 column 2 and change it's material to Nether Star
+> 3. Move the Ability Stone item to Row 2 column 4 and change it's material to Echo Shard.
+> 4. Move the Ability Stone On/off button to Row 3 column 4
+> 5. Change the name of the Nexus Slot item to "Nexus Menu Slot Selector" with lore that reads on the first line
+> "Click to move your Nexus Menu"(Light Gray text)  and the second line showing what slot it lies in (Dark grey)
+> 6. Same changes as #5 with the Ability Slot item
+
+**CI on #577 `b8dcfd54`: green, both runs (read by the seat after entry 24).** Origin has 20 heads, unmoved.
+
+**READ by the seat from origin (`b8dcfd54`), whole: `SettingsMenuLayout` and `SettingsMenu`.** Six rows of nine. Today:
+slot 22 "Nexus Slot" (ITEM_FRAME; "Currently: <where>", "Click to choose a different cell.", both dark gray); slot 31
+"Ability Stone Slot" (ITEM_FRAME; the same two lines, "hotbar cell"); slot 33 the stone's switch (LIME_DYE or
+GRAY_DYE); 48 Back, 49 Close; all else filler, built by set subtraction from ONE list of setting slots. The file's
+own javadoc counts rows and columns from 1 ("22 ... Row 3, column 5").
+
+**THE SEAT'S READING OF HIS SIX POINTS (PR "S", branch `u3/settings-menu-rework`, LIGHT: `paper/**/menu/Settings*`):**
+- rows and columns from 1, as the file's javadoc does: top middle is slot 4; row 2 column 2 is slot 10; row 2
+  column 4 is slot 12; row 3 column 4 is slot 21 (directly under the stone's selector).
+- slot 4: REDSTONE_TORCH, "Settings" in the chat colour green (the lime of the switch's "ON"), lore "Manage your
+  settings here." It is a header: clicking it does nothing. Its lore colour he did not give: gray, SEAT PLACEHOLDER.
+- slot 10: NETHER_STAR, "Nexus Menu Slot Selector"; lore "Click to move your Nexus Menu" (gray), then the slot it
+  lies in (dark gray). The second line's wording he did not give: today's "Currently: <where>" is kept.
+- slot 12: ECHO_SHARD; point 6 by analogy: "Ability Stone Slot Selector", "Click to move your Ability Stone"
+  (gray), "Currently: <where>" (dark gray). SEAT PLACEHOLDER wording, since he wrote only "Same changes as #5".
+- slot 21: the stone's switch, moved; its dye, name and lore unchanged.
+- 22, 31 and 33 become filler; 48 and 49 stay; what each button DOES is unchanged.
+
+**It is built beside PR "J" from the same base (`b8dcfd54`), as Ben allowed for the sidebar ("you can run at the
+same time").** They share no source file; both append one line to `docs/PLAYTEST.md`, which the seat resolves when it
+moves "S" onto the top of the blaze's stack (base retargeted BEFORE the rebased head is pushed, the #543 lesson).
