@@ -96,13 +96,15 @@ class UltimateWindowWiringTest {
                         + " onDeath=" + listeners.contains("stoneCaster.onDeath("));
     }
 
-    /** W3: the reduction, then the bar, then PR 2's holds: one list, one store, opened and closed by it alone. */
+    /** W3: the reduction, then the bar, then (PR 2) the launch: one list, one store, opened and closed by it alone. */
     @Test
     void w3_theHoldsAreOneListInOneStore() throws IOException {
         String service = flat("ultimate", "UltimateWindowService.java");
-        String ctor = body(service, "public UltimateWindowService(AdapterContext adapters, ElementRegistry elements, List<WindowHold> extra)");
+        String ctor = body(service, "public UltimateWindowService(AdapterContext adapters, ElementRegistry elements)");
+        // PR 2: the launch joined the list, and the store and the launch share one trace. Was " holds.addAll(extra);".
         assertTrue(ctor.contains("holds.add(new ReductionHold(adapters.reductions())); holds.add(new WindowBars(new BossBarSink(elements)));"
-                + " holds.addAll(extra); this.windows = new UltimateWindows(holds,"), ctor);
+                + " holds.add(launches.control()); this.windows = new UltimateWindows(holds, trace); launches.bindWindows(windows);"),
+                ctor);
         assertEquals(1, count(service, "new UltimateWindows("));
         assertEquals(0, count(service, "openUltimate("), "the reduction opens only through its hold");
         assertEquals(0, count(service, ".close("), "...and closes only through the store");

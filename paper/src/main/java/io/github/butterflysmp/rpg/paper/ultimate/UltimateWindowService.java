@@ -21,14 +21,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * THE TIMED WINDOW, ON THE SERVER (the seat's build brief, Solar Divergence part 2, PR 1, 2026-12-15). Owns the one
  * {@link UltimateWindows} store, the boss bar it draws, and each window's tick task.
  *
  * <p>What a window holds open (W3), in this order, opened together and closed together on EVERY end by the store:
- * #560's reduction ({@link ReductionHold}), the bar ({@link WindowBars} over {@link BossBarSink}), and whatever
- * {@link #holds} adds later (the launch's modifier, PR 2).
+ * #560's reduction ({@link ReductionHold}), the bar ({@link WindowBars} over {@link BossBarSink}), and the launch and
+ * its float ({@link LaunchService}, PR 2).
  *
  * <p><b>THREADING.</b> A window opens from the stone's cast, on his own thread. Its clock is a task on his own entity
  * scheduler, one tick at a time, carrying a token so a stale task from an earlier window does nothing. His death and
@@ -38,20 +39,26 @@ public final class UltimateWindowService {
 
     private final AdapterContext adapters;
     private final UltimateWindows windows;
+    private final LaunchService launches;
     private final Map<UUID, Object> clocks = new ConcurrentHashMap<>();
 
-    /**
-     * @param extra holds added after the reduction and the bar (PR 2's launch modifier); none in PR 1
-     */
-    public UltimateWindowService(AdapterContext adapters, ElementRegistry elements, List<WindowHold> extra) {
+    public UltimateWindowService(AdapterContext adapters, ElementRegistry elements) {
         this.adapters = adapters;
+        Consumer<String> trace = line -> {
+            if (adapters.mobTrace().getAsBoolean()) adapters.log().info(line);   // W6, L8: under the existing trace switch
+        };
+        this.launches = new LaunchService(adapters, trace);
         List<WindowHold> holds = new ArrayList<>();
         holds.add(new ReductionHold(adapters.reductions()));
         holds.add(new WindowBars(new BossBarSink(elements)));
-        holds.addAll(extra);
-        this.windows = new UltimateWindows(holds, line -> {
-            if (adapters.mobTrace().getAsBoolean()) adapters.log().info(line);   // W6: under the existing trace switch
-        });
+        holds.add(launches.control());
+        this.windows = new UltimateWindows(holds, trace);
+        launches.bindWindows(windows);
+    }
+
+    /** The launch and the float (PR 2): its events come from RpgListeners. */
+    public LaunchService launches() {
+        return launches;
     }
 
     public UltimateWindows windows() {

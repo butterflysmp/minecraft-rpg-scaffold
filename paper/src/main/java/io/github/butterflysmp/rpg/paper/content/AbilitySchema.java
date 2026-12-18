@@ -105,7 +105,10 @@ final class AbilitySchema {
             case "summon"     -> new CastSpec.Summon(s.getString("summon"));
             // A TIMED WINDOW (the Solar Divergence brief, W1, 2026-12-15): every key REQUIRED, none defaulted. bar_color is an
             // Adventure boss-bar colour name, checked here so a typo is a named, skipped file.
-            case "window"     -> new CastSpec.Window(reqInt(s, "duration_ticks"), reqInt(s, "charges"), barColor(s));
+            // PR 2 (L1, L4): an optional launch: block, every key in it REQUIRED, in Ben's units; solved here so numbers no
+            // jump or float can reach are a named, skipped file rather than a surprise at the cast.
+            case "window"     -> new CastSpec.Window(reqInt(s, "duration_ticks"), reqInt(s, "charges"), barColor(s),
+                    launch(s.getConfigurationSection("launch")));
             // THE LEFT CLICK'S ORDER (4c, D5): reach is REQUIRED (no default is invented); 0 or absent is refused by the record.
             case "direct_summon" -> new CastSpec.DirectSummon(s.getDouble("reach", 0.0));
             // `beam` is OPTIONAL and absent means null -- a ray that draws nothing between the
@@ -468,6 +471,18 @@ final class AbilitySchema {
      * count of bodies. {@code getInt} on an authored {@code 7.5} truncates silently, so the
      * fractional form is refused here rather than becoming a seven nobody typed.
      */
+    /**
+     * A window's {@code launch:} block (PR 2, L1 and L4), or null when it has none. Its four keys are Ben's units; the
+     * attribute values are solved from them ({@code LaunchPlan.of}), here once so an unreachable number is refused by name.
+     */
+    static CastSpec.Window.Launch launch(ConfigurationSection l) {
+        if (l == null) return null;
+        CastSpec.Window.Launch launch = new CastSpec.Window.Launch(reqDouble(l, "height_blocks"), reqInt(l, "float_ticks"),
+                reqDouble(l, "float_sink_blocks"), reqDouble(l, "float_steer_blocks"));
+        io.github.butterflysmp.rpg.core.ultimate.LaunchPlan.of(launch);
+        return launch;
+    }
+
     private static int reqInt(ConfigurationSection s, String path) {
         if (!s.isSet(path)) {
             throw new IllegalArgumentException("Missing required field: " + s.getName() + "." + path);

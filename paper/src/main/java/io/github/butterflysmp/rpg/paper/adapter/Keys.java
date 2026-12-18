@@ -273,6 +273,15 @@ public final class Keys {
      */
     public final NamespacedKey rideStep;
 
+    /**
+     * THE WINDOW'S LAUNCH AND FLOAT (Solar Divergence part 2, PR 2, L2 and L4, 2026-12-15): key the TRANSIENT modifiers a
+     * window puts on him. {@code ultimateLaunch} on {@code JUMP_STRENGTH} for as long as the window is open; the two float
+     * keys on {@code GRAVITY} and {@code AIR_DRAG_MODIFIER} for as long as he floats. Never saved; swept at join (L7).
+     */
+    public final NamespacedKey ultimateLaunch;
+    public final NamespacedKey ultimateFloatGravity;
+    public final NamespacedKey ultimateFloatDrag;
+
     /** Reserved opt-out: a mob carrying this (BYTE) PDC gets no health nameplate. For future NPCs/cosmetics. */
     public final NamespacedKey nameplateOptOut;
 
@@ -553,6 +562,9 @@ public final class Keys {
         this.mountRidden = new NamespacedKey(plugin, "mount_ridden");
         this.pounceRoot = new NamespacedKey(plugin, "pounce_root");
         this.rideStep = new NamespacedKey(plugin, "ride_step");
+        this.ultimateLaunch = new NamespacedKey(plugin, "ultimate_launch");
+        this.ultimateFloatGravity = new NamespacedKey(plugin, "ultimate_float_gravity");
+        this.ultimateFloatDrag = new NamespacedKey(plugin, "ultimate_float_drag");
         this.nameplateOptOut = new NamespacedKey(plugin, "nameplate_opt_out");
         this.summonOwner = new NamespacedKey(plugin, "summon_owner");
         this.waypointMarker = new NamespacedKey(plugin, "waypoint_marker");

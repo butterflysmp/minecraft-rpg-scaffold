@@ -997,8 +997,7 @@ public final class RpgPlugin extends JavaPlugin {
         // The Ability Stone's input side. Built here, not beside Stones, because it needs the ability
         // service and the profiles, which do not exist when AdapterContext is built.
         // THE TIMED WINDOW (Solar Divergence part 2, W1 to W6, 2026-12-15): the stone opens it and asks it first.
-        this.ultimateWindows = new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService(adapters, elements,
-                java.util.List.of());
+        this.ultimateWindows = new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService(adapters, elements);
         StoneCaster stoneCaster = new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones(),
                 ultimateWindows);
         // Mining slice 1 (PLAN-mining.md 5.4). Slots, patches and regrowth clocks are IN MEMORY and lost
@@ -1173,6 +1172,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
         listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
+        listeners.bindLaunches(ultimateWindows.launches());   // Solar Divergence part 2, PR 2: the jump, teleport, world, glide and join
         // THE TIMED SAVE (the seat's S2 to S6, 2026-12-11): one timer per player on his own entity scheduler, started at
         // join and ended at quit; idle while a selftest run is in progress.
         listeners.bindAutosave(new io.github.butterflysmp.rpg.paper.profile.ProfileAutosave(

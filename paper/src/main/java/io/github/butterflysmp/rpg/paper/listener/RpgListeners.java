@@ -383,6 +383,51 @@ public final class RpgListeners implements Listener {
 
     private io.github.butterflysmp.rpg.paper.waypoint.WaypointService waypoints;
 
+    /** Solar Divergence part 2, PR 2 (L3, L5, L7): the window's launch and float, told of his jump, teleport, world, glide and join. */
+    public void bindLaunches(io.github.butterflysmp.rpg.paper.ultimate.LaunchService launches) {
+        this.launches = java.util.Objects.requireNonNull(launches);
+    }
+
+    private io.github.butterflysmp.rpg.paper.ultimate.LaunchService launches;
+
+    /**
+     * L3: A LAUNCH is a jump while his window is open AND his current input holds jump (R1). MONITOR and ignoreCancelled:
+     * a jump another handler cancelled did not happen. On his own thread, as every player event is.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLaunchJump(com.destroystokyo.paper.event.player.PlayerJumpEvent event) {
+        if (launches != null) launches.onJump(event.getPlayer(), event.getPlayer().getCurrentInput().isJump());
+    }
+
+    /** L5, R5: a teleport ends the float. A change of world arrives as a teleport too, and as its own event below. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLaunchTeleport(org.bukkit.event.player.PlayerTeleportEvent event) {
+        if (launches != null) {
+            launches.interrupt(event.getPlayer(), io.github.butterflysmp.rpg.core.ultimate.LaunchFlight.End.TELEPORT);
+        }
+    }
+
+    @EventHandler
+    public void onLaunchWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        if (launches != null) {
+            launches.interrupt(event.getPlayer(), io.github.butterflysmp.rpg.core.ultimate.LaunchFlight.End.WORLD_CHANGE);
+        }
+    }
+
+    /** L5: starting to glide ends the float. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLaunchGlide(org.bukkit.event.entity.EntityToggleGlideEvent event) {
+        if (launches != null && event.isGliding() && event.getEntity() instanceof Player p) {
+            launches.interrupt(p, io.github.butterflysmp.rpg.core.ultimate.LaunchFlight.End.GLIDE);
+        }
+    }
+
+    /** L7: at join, no modifier under the window's keys is left on him. */
+    @EventHandler
+    public void onLaunchJoin(PlayerJoinEvent event) {
+        if (launches != null) launches.onJoin(event.getPlayer());
+    }
+
     /** W5: a chunk loaded; a waypoint standing in it gets its marker back (a marker is never saved). */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWaypointChunkLoad(org.bukkit.event.world.ChunkLoadEvent event) {
