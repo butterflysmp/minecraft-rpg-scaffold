@@ -556,16 +556,22 @@ class GateStrengthNumbersTest {
         assertTrue(2.5 + farthest < SelfTestPadShape.X2 + 1 - 0.3);
     }
 
-    /** R0e: the visuals count moves 66 to 67 (Fracture's); the reference boot read 66. */
+    /**
+     * THE VISUALS FIELD GATE-strength's R0e QUOTES FOR ITS OWN HEAD ("`66 visuals` becomes `67 visuals`"), FROZEN with the
+     * gate: asserted ONLY against the gate's document. The gate read it on its own head and is booted at its own head only
+     * (the seat's ruling, 2026-12-18). SPLIT 2026-12-18 (R2, amendment 1): this head ships 68, asserted live below.
+     */
+    static final String GATE_STRENGTH_OWN_HEAD_VISUALS = "67 visuals";
+
+    /** R0e: the visuals count moved 66 to 67 (Fracture's) on the gate's own head; the reference boot read 66. */
     @Test
-    void r0e_theVisualsAre67() {
+    void r0e_theVisualsAre67() throws java.io.IOException {
+        String md = java.nio.file.Files.readString(Path.of("..", "docs", "gates", "GATE-strength.md"),
+                java.nio.charset.StandardCharsets.UTF_8).replace("\r", "");
+        assertTrue(md.contains("`" + GATE_STRENGTH_OWN_HEAD_VISUALS + "`"), "the gate's document keeps its own head's figure");
         File[] files = Path.of("src", "main", "resources", "content", "visuals").toFile()
                 .listFiles((d, n) -> n.endsWith(".yml"));
-        // SPLIT 2026-12-18 (R2): GATE-strength read 67 on its own head and is booted at its own head only (the seat's ruling,
-        // 2026-12-18). This head ships 68 (+ voidren_eye_beam); the gate's own 67 is this head's less that one later file.
-        assertEquals(68, files.length, "this head's visuals (RESTATED 2026-12-18, R2: 67 -> 68)");
-        assertTrue(new File(files[0].getParentFile(), "voidren_eye_beam.yml").isFile(), "control: the later file is shipped");
-        assertEquals(67, files.length - 1, "the gate's own head's 67");
-        assertTrue(new File(files[0].getParentFile(), "bone_club_fracture.yml").isFile(), "the one this stack added");
+        assertEquals(68, files.length, "this head's visuals (RESTATED 2026-12-18, R2: 67 -> 68, + voidren_eye_beam)");
+        assertTrue(new File(files[0].getParentFile(), "bone_club_fracture.yml").isFile(), "the one the gate's stack added");
     }
 }
