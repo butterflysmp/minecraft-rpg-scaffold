@@ -1754,3 +1754,56 @@ brief "K" (the mint's stamp not read); the candidate list in brief "L" (no level
 for a sinking `v`). Each was caught by a builder's STOP or a first-pass review before anything shipped.
 
 **STOP 4 IS OPEN: the seat asks Ben again whether update 3 is complete, so that its ONE gate can be written.**
+
+### 2026-12-18, early. STOP 4 IS PASSED: UPDATE 3 IS COMPLETE (BEN). ITS ONE GATE IS BRIEFED: `gate/third-update`
+
+**BEN, word for word, to "Is update 3 complete as it stands, so I can write its gate, or is there more to build
+first?":**
+> yes that is update 3 in it's entirety
+
+**BEN, word for word, to whether a second player could join the dev server for the gate so the creative fix could be
+read in game (the seat's dialog; his own typed answer, not one of its options):**
+> It will get tested later
+
+**So the gate has NO creative rows, and says so: no boot will have shown #582.** It is held by its unit tests and the
+first-pass review. Its five two-player rows are owed after the update, for Ben to run on live.
+
+**CI, read by the seat: green, both runs, on #583 `eab97fab`. Every PR of the stack, #568 to #583, is green.**
+
+**THE GATE'S BRIEF ("G3"), with the builder: `gate/third-update` on `u3/l-ride-headroom` `eab97fab`.** The seat read
+the owed-rows section of every FULL PR's body (#569, #571, #572, #573, #577, #579, #581, #582, #583) before writing.
+- G1: ONE boot at the gate's head, one login: `/rpg selftest solar-divergence` (GATE-solar-divergence's own FROZEN
+  scenario, unchanged; its R0 superseded), then `/rpg selftest third-update`, then one real-hands row. **The builder
+  first reads each frozen prediction against the top head and STOPS if a PR above #568 changes one.**
+- G2: SURVIVAL throughout. G3: this gate's own scenario plans ZERO damage to Ben; the boot's planned total, with the
+  frozen scenario's hit, stays under 20.000, each term executed.
+- G4: he is never dismounted, and the blaze never removed, off the ground; the scenario's end and aborts included.
+- G5, the AUTO rows: AR (a worn slot, an enchanted worn tool, a shield into the off hand, shears); TE (the three tool
+  enchants reach the real item at the mapped vanilla level, read from the server's item; the step no unit test runs);
+  BW (two ridden jumps inside 60 ticks, the 10-block travel and its band, a press in flight); BZ (mount, rise at
+  0.11 a tick inside a derived tolerance, sink to the ground, the goal silent while ridden, three saddle-shots 4
+  ticks apart, a refusal inside 50, a hit with every term named, a cow spared, no Mark order, the dismount on the
+  ground and the goal waiting out the clock); HR (rise under a placed stone ceiling: the guard's start line, y held,
+  no SUFFOCATION hurt; **this row settles `VoxelShape.overlaps`' frame**).
+- HR's SAFETY, ruled: jump held at most 20 ticks past the predicted engagement, so a guard that never fires costs
+  at most two hurts, 35.0, stated as a risk apart from the planned sum.
+- G6: THE RELOG ROW (#569), real hands, the seat's per-gate exception: an ultimate on cooldown is refused after a
+  relog and a short cooldown that ran out casts; proof from the server; a restart gets no row.
+- G7: THE ONE ASK: the Bone Whistle's two sounds. (The frozen scenario carries its own gate's ask.)
+- G8: R0: the build line, `49 enchants`, `Convert-on-arrival: 74 materials {...}` copied from the test's output, no
+  WARN naming either sound key, the pack lines.
+- G9: NOT RUN, written in the gate: every row of #582; chest, drop and join arrivals; the table's offerings; digging
+  with the three enchants; the guard against a wall, a ledge and from inside; the dismount under a ceiling; all a
+  client draws; the six LIGHT PRs (their looks are `docs/PLAYTEST.md` lines).
+- G10: every binding figure executed in a numbers test, re-executed and not carried from an earlier report.
+- G11: main sources gain only the scenario and, at most, dev-only read-only probes a row cannot be read without.
+- G12: Ben's time estimated from the tick counts.
+
+**WHAT COMES NEXT, in order:** the builder's report; the seat's own read of the gate and its scenario from origin,
+row against row; a first-pass review; the seat's approval written here, naming every head; then the ask for Ben's
+"ready". **The approval of `gate/solar-divergence` `e997623c` for its own boot is superseded by that one and is not
+used: one boot, at the top head.**
+
+**OPEN FOR BEN, unanswered, none blocking:** players in SURVIVAL can hurt each other by the paths that land today
+(never his ruling); Soul Bond rolls on the Blaze Lantern; the dismount under a ceiling; the creative fix reaches live
+only with update 3; PR #566 (the CI-carried merge rule) and #567 (the helpers) to approve at the merge.
