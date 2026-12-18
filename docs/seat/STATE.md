@@ -1487,3 +1487,66 @@ K7 the item's sweep if it is a small change; K8 trace lines; K9 one placeholder 
 the three javadocs #577's review found; K11 not in it: the headroom guard.
 
 **A first-pass review of #579 is running. PR "T" (no attribute lines) is still with its builder.**
+
+### 2026-12-17, late night. #580 (NO ATTRIBUTE LINES) IS BUILT; #579'S REVIEW IS CLEAN; "K" STOPPED AT K6 AND IS RULED
+
+**Read from `git ls-remote`; origin has 23 heads; `gate/solar-divergence` is still `e997623c`:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #580 | `u3/hide-attribute-lines` | `3db4f291` (one commit) | `b7bc8c75` | LIGHT | `u3/i-bone-whistle-jump-and-sounds` `b8dcfd54` |
+
+**CI: green, both runs, on #578 `1f1eb64f` and #579 `9abb9a57` (read by the seat). #580's runs are IN_PROGRESS.**
+
+**#580.** READ by the seat from origin: every changed CODE line of the main sources. It is nine added
+`meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)` lines and their imports, and nothing else that executes: in
+`ToolItems.applyLore`, `ShieldItems.applyLore`, `AccessoryItems.applyLore`, `MenuIcons.mark` (the one point every
+menu icon goes through), `StoneItems.mint` and `refreshLore`, `NexusItems.mint`, and the two weapon-package TEMP
+fixtures. The rest is javadoc made true (`ToolItems`, `ShieldItems`, `ArmorItems`, `GearItems`, `ToolLore`,
+`ToolDefinition`, `tools/iron.yml`'s header). Nothing calls `setAttributeModifiers` (the builder's scan, pinned).
+- the builder's javap of 26.3: `CraftMetaItem.addItemFlags` puts `ATTRIBUTE_MODIFIERS` in the tooltip display's
+  hidden set, and the server's copy of `ItemStack.addAttributeTooltips` returns before it reads any modifier, the
+  material's defaults included. So the flag hides the block on a tool that carries no modifier of its own. It hides
+  that component only: lore, enchant lines and durability each check their own. The CLIENT's copy is unread.
+- WHEN AN OLD TOOL LOSES THE BLOCK (its READ): at its owner's next JOIN (`GearRefresher.refresh` re-mints every
+  tagged item he carries, armour and off hand included), at `/rpg refresh`, and at the enchant table, grindstone,
+  anvil and smithing. NEVER while it sits in a chest, ender chest, shulker or the vault.
+- the builder's word: core 3582, storage 138, paper 3902; each flag line deleted in turn went red and was restored;
+  `check-crlf.sh` control PASS, 2759 files, 0 MIXED, CLEAN. Two tests restated, none deleted.
+- **THE BUILDER'S TWO STOPS, RULED BY THE SEAT:**
+  1. the six dev-fixture mints under `paper/health/` (list 1) are LEFT ALONE, class (d): they are dev fixtures on
+     materials that carry no attributes, and touching them would make a display PR FULL.
+  2. `adapter/Keys.java`'s `toolId` javadoc ("pins no attributes and hides none") is now half false and sits on
+     list 1. **Ruled: corrected in the headroom-guard PR, which is FULL and is built above #580.**
+- OPEN FOR BEN: a tool's and a shield's attack damage and speed are now shown nowhere; vanilla items that are not
+  ours still show the block (trident, mace, turtle helmet; an unclaimed vanilla result in a recipe preview); old
+  tools in chests keep it until carried through a join.
+- FROZEN ROWS (adds to section 6): `GATE-crafting` T7 ("vanilla's own tooltip lines are still shown").
+- No separate first-pass review: the seat read every changed code line, and they are nine identical flag writes.
+
+**#579'S FIRST-PASS REVIEW (Sonnet, from origin, no Maven): no defect in J1 to J5.** It traced the loader for every
+bad `ride:` and `fly:` shape (each refused), found one builder of a `Ride` and one of a `Sentry` in main sources
+(both carry the new fields), confirmed the goal's rider check is the first statement of its only entry point and
+that later shots of a burst are fired inside `tick` (so the early return stops them), and that a bonded blaze's
+death ejects its rider the same tick. Its findings, ruled:
+- until "K", a left click in the saddle falls through to the Mark and stores an order: fixed by K1 (amendment 1
+  asks its test to assert that no order is stored).
+- the loader's unknown-key message for a sentry's ride omits `fly`: **amendment 1 to "K", as K12.**
+
+**"K" STOPPED AT K6 BEFORE BUILDING, AS BRIEFED. Its READ at `9abb9a57`:** a bolt's ray passes through him, every
+other player, every summon and the body it left from (`MobHostility.refusedSummonCell`); the first MOB-side body on
+the line is struck, PASSIVE OR NOT (a villager, a cow, another player's tamed pet). The goal never CHOOSES a
+passive target, but its bolts already strike one in their path (its own javadoc: OPEN FOR BEN). The saddle's bite
+spares every passive body.
+- **THE SEAT'S RULING, amendment 2 (SEAT PLACEHOLDER 2026-12-17, open for Ben): alternative (b).** A saddle's bolt
+  flies the existing flight unchanged; when it ends on a PASSIVE body it deals nothing (no damage, no accrual, no
+  hurt line) and is spent; one trace line names the body spared. The goal's own bolts are unchanged. Local to the
+  summon packages; `ProjectileFlight` is not touched.
+- **K7 (the lantern's cooldown sweep) is DROPPED from "K":** it needs a change inside `WeaponItems`' mint (the group
+  is stamped only for a weapon whose summon bites), and those files were fenced. A later PR; OPEN FOR BEN meanwhile.
+- **THE SEAT'S ERROR, small:** the brief asked for the sweep "if it is a small change" without having read how the
+  group is stamped. The builder's read caught it before anything was built.
+- "K" is building again from amendment 2.
+
+**THE STACK'S ORDER TO COME (the seat's plan):** #577 -> #579 -> "K" -> #578 (Settings) -> #580 (attribute lines)
+-> "L" (the headroom guard, with the `Keys.java` javadoc). #578 and #580 are moved by the seat once "K" has a head.
