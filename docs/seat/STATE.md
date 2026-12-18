@@ -2700,3 +2700,11 @@ master?". The seat ran the merge procedure itself.
 **STILL OPEN.** Stop 4 for update 4: Ben has not said #585 to #591 are complete; its gate is not designed. CI on the
 re-homed heads is read after this entry. #564, #566, #567 and #592 merge only on Ben's word. Open for Ben: section C
 of the notes in `GATE-third-update.md`.
+
+### 2026-12-18. CI ON THE RE-HOMED HEADS: GREEN ON ALL ELEVEN OPEN PRs (ONE MAVEN-DOWNLOAD RE-RUN)
+
+READ from GitHub after entry 54's push: #592 `461f3ce6`, #564 `a2dcf3fd`, #566 `9a1487d1`, #567 `5712fae0`, #585
+`52d99523`, #586 `23a2a674`, #588 `227347c6`, #587 `a5e60aae`, #589 `250fcbc1`, #590 `36f013f7`, #591 `12fa86a9`: both
+runs `COMPLETED/SUCCESS` on each. **One re-run:** #585's push run `50404909174` failed at `wget: Failed to fetch` the
+Maven 3.9.9 zip, before any compile (the known download failure). The seat re-ran the failed job only, once; it
+passed. Nothing else was re-run. Stop 4 for update 4 is still open.
