@@ -2504,3 +2504,23 @@ the missing `TargetSeamTest`). Update 3's gate (`e5835afe`) is still approved, f
   tiers unchanged (0.02 / 0.13 / 1.0, still placeholders); E2 the given odds move (the legendary tier no longer falls
   through) and are to be EXECUTED, every assertion on the old 13 / 87 restated, and the fall-through mechanism kept
   executed on a fixture; E3 a pin for the Plume; E4 docs and body; E5 one mutation. No flair line is touched.
+
+### 2026-12-18. #591 `15f237f2` (CI green x2): THE DRAGON'S PLUME IS IN THE POOL, ON BEN'S WORD
+
+**#591 `u4/g-dragon-reward`: `15f237f2` (tree `dfe091ff`), one more commit on `b5a25bfc` (6 files: `cascade.yml`, two
+tests, three docs). CI green x2 (the seat's read).** READ BY THE SEAT from origin: `cascade.yml`'s whole diff and the
+source as it now stands. 0 frozen files, 0 main Java files, 0 `flavor:` lines added or removed; `dragons_plume.yml` is
+not in the diff, and its `rarity:` is `legendary`.
+- The source now: tiers legendary 0.02, epic 0.13, rare 1.0 (placeholders); pools `legendary: [dragons_plume]` (BEN'S
+  RULING), `epic: [knell_beam, whisper_of_the_void]`, `rare: [voidren_eye]`.
+- **ODDS AS EXECUTED by the builder (`FightRewardContentTest` prints them; it first ran the unchanged test as a probe
+  and it went red on the old 13 / 87): given, legendary 2.000%, epic 12.740%, rare 85.260%; per item `dragons_plume`
+  2.000, `knell_beam` 6.370, `whisper_of_the_void` 6.370, `voidren_eye` 85.260.**
+- The Loaded lines did not move (the loot line prints source ids, not pools). The fall-through mechanism stays executed
+  on a fixture. One mutation (the Plume removed) red on three tests.
+- The builder's counts: core 3767, storage 138, paper 4100.
+
+**THE LINE, ALL GREEN, NONE BOOTED:** `e5835afe` <- a `0b65b0f5` #585 <- b `033999fa` #586 <- c `33d56347` #588
+<- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590 <- g `15f237f2` #591.
+
+**STOP 4 IS STILL OPEN: Ben has not said whether update 4 is complete.** Asked again with this entry's summary.
