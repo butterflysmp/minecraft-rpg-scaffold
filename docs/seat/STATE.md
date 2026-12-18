@@ -2708,3 +2708,21 @@ READ from GitHub after entry 54's push: #592 `461f3ce6`, #564 `a2dcf3fd`, #566 `
 runs `COMPLETED/SUCCESS` on each. **One re-run:** #585's push run `50404909174` failed at `wget: Failed to fetch` the
 Maven 3.9.9 zip, before any compile (the known download failure). The seat re-ran the failed job only, once; it
 passed. Nothing else was re-run. Stop 4 for update 4 is still open.
+
+### 2026-12-18. BEN, AFTER THE MERGE: "A quick fix for update 4, Voidren Eye should be Epic rarity." BRIEFED
+
+Asked whether update 4 is complete, Ben answered with a change, word for word: **"A quick fix for update 4, Voidren
+Eye should be Epic rarity."** Stop 4 for update 4 stays OPEN: he did not say it is complete.
+
+**The seat's reading and brief (builder: Opus, own worktree; one commit on `u4/g-dragon-reward` `12fa86a9`, fast-forward,
+"F11 amendment 3"):**
+
+- `voidren_eye.yml`: `rarity: epic`, the note changed from a seat placeholder to Ben's ruling. No flair line.
+- **A consequence the seat ruled, as a dated placeholder OPEN FOR BEN:** the Eye was the dragon pool's only rare.
+  `FightLoader` refuses a reward source whose last tier is not guaranteed or has no pool (READ by the seat:
+  `FightLoader`'s reward-source check; `CascadeLoot`'s javadoc). So `dragon_fight` becomes legendary 0.02
+  (`dragons_plume`), then epic 1.0 (`knell_beam`, `whisper_of_the_void`, `voidren_eye`); the rare tier goes. The old
+  game's 13% epic placeholder goes with it. The odds per item are to be EXECUTED by the builder, not derived.
+- **Told to Ben:** epic is not prediscovered in the Catalogue, so the Eye becomes "???" until held.
+- The builder lists everything rarity drives for this item and reports any number that moves; it STOPS if main Java
+  would have to change or a frozen gate would.
