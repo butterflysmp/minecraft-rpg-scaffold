@@ -1476,6 +1476,7 @@ final class SelfTestDrivers {
     /**
      * CLEAR_STATE (the seat's rule 2, 2026-11-23): his quit's own three forgettings, so a row presses from a cleared
      * cooldown and a fresh record, whatever ran before it: every cooldown, his behaviour enchants' streaks, and his orb.
+     * (Since 2026-12-17 his quit keeps his live cooldowns; this clear of every cooldown stays, for the row's sake.)
      */
     private Optional<String> clearState(Player p) {
         java.util.UUID id = p.getUniqueId();

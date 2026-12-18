@@ -22,7 +22,7 @@ import org.bukkit.entity.Player;
  * {@link CooldownTracker}. Reusing that key would mean a broken WEAPON silences the shield notice
  * for two seconds and vice versa -- and a player fighting with a spent sword and a spent shield is
  * exactly the situation where both need to speak. Two keys, two buckets, no interference. Both are
- * cleared by {@code cooldowns.clear(playerId)} on quit, so neither leaks.
+ * dropped once over by {@code CooldownTracker.onQuit} at every quit, so neither leaks.
  *
  * <h2>WHAT THE PLAYER SEES IS NOT WHAT THE PLAYER GETS, and only a boot can settle it</h2>
  *

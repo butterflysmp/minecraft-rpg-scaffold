@@ -43,8 +43,8 @@ import org.bukkit.entity.Player;
  * be the loudest thing the Nexus does, attached to its least important event.</b>
  *
  * <p>The throttle reuses {@link CooldownTracker} for the reasons {@code BrokenNotice} records: it is
- * already concurrent, already keyed per player, and already cleared on quit by
- * {@code RpgListeners.onQuit}, so this adds no state that can leak.
+ * already concurrent, already keyed per player, and already bounded at every quit
+ * ({@code CooldownTracker.onQuit} drops entries already over), so this adds no state that can leak.
  */
 public final class NexusCollisionNotice {
 

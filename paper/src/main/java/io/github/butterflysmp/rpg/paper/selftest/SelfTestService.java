@@ -89,7 +89,7 @@ public final class SelfTestService {
 
     /**
      * CLEAR_STATE's route (the seat's rule 2, 2026-11-23): the plugin's one {@code CooldownTracker}, the one every press
-     * reads, so a row's clear is the clear his quit does. Bound once by RpgPlugin; a CLEAR_STATE before it SKIPS its row.
+     * reads, so a row's clear reaches every cooldown he has (his quit cleared them too until 2026-12-17). Bound once by RpgPlugin; a CLEAR_STATE before it SKIPS its row.
      */
     public void bindCooldowns(io.github.butterflysmp.rpg.core.combat.CooldownTracker tracker) {
         this.cooldowns = java.util.Objects.requireNonNull(tracker);

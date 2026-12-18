@@ -11,7 +11,8 @@ import org.bukkit.entity.Player;
  * <p>{@link QuiverNotice}'s mechanism, reused wholesale: a throttle keyed in the existing
  * {@link CooldownTracker} under {@code __}-prefixed ids no content filename could produce. That
  * class's argument holds unchanged -- the tracker is already concurrent, already keyed per player,
- * and already cleared on quit by {@code RpgListeners.onQuit}, so this adds no state that can leak.
+ * and already bounded at every quit ({@code CooldownTracker.onQuit} drops entries already over), so
+ * this adds no state that can leak.
  *
  * <h2>THREE REASONS REACH A RELEASE AND THEY ARE NOT ONE REFUSAL</h2>
  *
