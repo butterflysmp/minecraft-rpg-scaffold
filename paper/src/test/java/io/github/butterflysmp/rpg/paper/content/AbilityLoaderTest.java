@@ -86,6 +86,18 @@ class AbilityLoaderTest {
     }
 
     /**
+     * A STANDALONE ABILITY NEVER WEARS (the seat's H2b, 2026-12-19): {@code wears:} is a WEAPON trigger's key, and this loader
+     * builds its abilities with it false. A file that authors it anyway loads, does not wear, and the key is read by nothing.
+     */
+    @Test
+    void aStandaloneAbilityDropsWearsEvenWhenAuthored() throws IOException {
+        write("solar_grenade.yml", VALID + "wears: true\n");
+        AbilityDefinition def = load().find("solar_grenade").orElseThrow();
+        assertEquals(200, def.cooldownTicks(), "CONTROL: the file was read");
+        assertFalse(def.wears());
+    }
+
+    /**
      * A projectile's optional trail: authored -> carried, absent -> null.
      *
      * The absent half is what makes this NOT a change to hunters_bow and ember_staff. They name no

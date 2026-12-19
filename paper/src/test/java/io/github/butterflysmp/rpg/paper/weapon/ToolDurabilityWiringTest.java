@@ -127,8 +127,8 @@ class ToolDurabilityWiringTest {
         List<String> wear = body(code(Path.of("weapon", "ToolDurability.java")), "public static void floorVanillaWear(");
         assertTrue(has(wear, "boolean weapon = !ours && WeaponItems.weaponId(item, keys).isPresent();"),
                 "a minted weapon is counted, by its weapon_id");
-        assertTrue(has(wear, "ToolWear.Decision decision = weapon ? ToolWear.decideWeapon(current, amount, max.getAsInt())"),
-                "a weapon asks core's weapon decision");
+        assertTrue(has(wear, "ToolWear.Decision decision = weapon ? HitWear.decide(charged, charged, current, amount, max.getAsInt())"),
+                "a weapon asks core's weapon decision (H1: HitWear.decide, G2's decideWeapon for every uncharged wear)");
         assertTrue(has(wear, "if (decision.tellPlayer() && player != null && weapon) BrokenNotice.notify(player, cooldowns);"),
                 "the weapon's own notice, on core's crossing, never for a mob");
         assertTrue(wear.stream().noneMatch(line -> line.contains("return;")

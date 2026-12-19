@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.weapon;
 
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.enchant.Unbreaking;
+import io.github.butterflysmp.rpg.core.weapon.HitWear;
 import io.github.butterflysmp.rpg.core.weapon.ToolWear;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import org.bukkit.GameMode;
@@ -43,9 +44,15 @@ public final class ToolDurability {
      * whose vanilla wear reaches here (one no earlier handler cancelled: a vanilla-shot weapon's is, in
      * {@code onVanillaShotWeaponWear}) is floored by core's {@code ToolWear.decideWeapon}: kept, broken, and the weapon's
      * own broken notice on the crossing. Our Unbreaking is not rolled on it (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN).
+     *
+     * <p><b>ONE WEAR A HIT (Ben, 2026-12-19: "1 a hit (Recommended)"; the seat's H1).</b> {@code chargedHit} is asked for a
+     * weapon of ours only, once: was ours charged for the landed hit this wear belongs to ({@code HitWear.Window#take})? Then
+     * core's {@code HitWear.decide} cancels vanilla's point; otherwise it is G2's answer exactly. A mob's wear passes
+     * {@code () -> false}.
      */
     public static void floorVanillaWear(ItemStack item, int amount, IntConsumer setDamage, Runnable cancel,
-                                        Player player, Keys keys, CooldownTracker cooldowns) {
+                                        Player player, Keys keys, CooldownTracker cooldowns,
+                                        java.util.function.BooleanSupplier chargedHit) {
         OptionalInt max = WeaponDurability.maxOf(item);
         if (max.isEmpty()) return;
         boolean ours = ToolItems.toolId(item, keys).isPresent();
@@ -55,7 +62,9 @@ public final class ToolDurability {
         int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;
         // N1 (amendment 2): the whole decision is core's, executed in ToolWearTest; this only carries it out.
         // G2: a weapon of ours is core's decideWeapon, executed in WeaponVanillaWearTest.
-        ToolWear.Decision decision = weapon ? ToolWear.decideWeapon(current, amount, max.getAsInt())
+        // H1: and a charged hit's wear is cancelled, core's HitWear.decide, executed in HitWearTest. Asked of a weapon only.
+        boolean charged = weapon && chargedHit.getAsBoolean();
+        ToolWear.Decision decision = weapon ? HitWear.decide(charged, charged, current, amount, max.getAsInt())
                 : ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,
                 () -> ThreadLocalRandom.current().nextDouble());
         if (decision.action() == ToolWear.Action.CANCEL) cancel.run();

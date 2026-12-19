@@ -50,13 +50,14 @@ class SpearWiringSignatureTest {
         int stabs = first(l, "boolean stabs = io.github.butterflysmp.rpg.paper.weapon.SpearHits.stabs(attacker.getInventory().getItemInMainHand());", punch);
         int kind = first(l, "if (spearKind == io.github.butterflysmp.rpg.core.combat.SpearCharge.Kind.CHARGE) {", stabs);
         int price = first(l, "var priced = spearCharge.flatMap(rule -> io.github.butterflysmp.rpg.paper.weapon.SpearHits.price(", kind);
-        int charge = first(l, "WeaponFire.landSpearCharge(attacker, victim, priced.get().factor(), strength, weapons, adapters, cooldowns)", price);
+        int charge = first(l, "WeaponFire.landSpearCharge(attacker, victim, priced.get().factor(), strength, weapons, adapters, cooldowns,", price);
         int chargeReturn = first(l, "return;", charge);
         int land = first(l, "WeaponFire.landVanillaMelee(", chargeReturn);
         int hitStamp = first(l, "if (stabs && stamps != null) stamps.onSwing(attacker);", land);
         assertEquals("if (stabs && stamps != null) stamps.onSwing(attacker);", l.get(kind + 1).trim(), "a charge stamps, first (C8)");
         assertEquals("if (priced.isEmpty()) return;", l.get(price + 2).trim(), "no rule or no kinetic weapon: nothing of ours");
-        assertTrue(l.get(charge + 1).contains("meleeHits.recordPrimaryHit(attacker.getUniqueId(), hit.amount(), hit.element())"),
+        assertTrue(l.get(charge + 1).contains("() -> hitWear.open(attacker.getUniqueId()))"), "H1: a charge charged by ours opens its hit window");
+        assertTrue(l.get(charge + 2).contains("meleeHits.recordPrimaryHit(attacker.getUniqueId(), hit.amount(), hit.element())"),
                 "a landed charge is stashed as a jab is");
         assertTrue(l.subList(charge, chargeReturn).stream().anyMatch(x -> x.contains("SpearCharge.chargeLine(")),
                 "its trace line names it a charge (C5)");
@@ -91,7 +92,7 @@ class SpearWiringSignatureTest {
         List<String> f = Files.readAllLines(PAPER.resolve("weapon/WeaponFire.java"), StandardCharsets.UTF_8);
         int spear = first(f, "public static Optional<Landed> landSpearCharge(", 0);
         int shared = first(f, "private static Optional<Landed> land(", spear);
-        assertEquals("return land(attacker, victim, factor, true, false, strength, weapons, adapters, cooldowns);",
+        assertEquals("return land(attacker, victim, factor, true, false, strength, weapons, adapters, cooldowns, oursCharged);",
                 f.get(first(f, "return land(attacker, victim, factor,", spear)).trim(), "the factor, a full bar, no vanilla crit");
         int end = first(f, "return Optional.ofNullable(landed[0]);", shared);
         List<String> body = f.subList(shared, end);

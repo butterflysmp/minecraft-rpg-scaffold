@@ -433,10 +433,11 @@ public final class WeaponFire {
      */
     public static Optional<Landed> landVanillaMelee(Player attacker, LivingEntity victim,
                                         double charge, boolean critical, StrengthStamps strength,
-                                        WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns) {
+                                        WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns,
+                                        Runnable oursCharged) {
         double chargeScale = io.github.butterflysmp.rpg.core.combat.AttackCharge.scale(charge);
         boolean charged = charge >= io.github.butterflysmp.rpg.core.combat.AttackCharge.FULL_CHARGE;
-        return land(attacker, victim, chargeScale, charged, critical, strength, weapons, adapters, cooldowns);
+        return land(attacker, victim, chargeScale, charged, critical, strength, weapons, adapters, cooldowns, oursCharged);
     }
 
     /**
@@ -448,14 +449,16 @@ public final class WeaponFire {
      */
     public static Optional<Landed> landSpearCharge(Player attacker, LivingEntity victim, double factor,
                                                    StrengthStamps strength, WeaponRegistry weapons,
-                                                   AdapterContext adapters, CooldownTracker cooldowns) {
-        return land(attacker, victim, factor, true, false, strength, weapons, adapters, cooldowns);
+                                                   AdapterContext adapters, CooldownTracker cooldowns,
+                                                   Runnable oursCharged) {
+        return land(attacker, victim, factor, true, false, strength, weapons, adapters, cooldowns, oursCharged);
     }
 
     /** The one landing both entries share: {@code chargeScale} multiplies the full-bar hit; {@code charged} is a full bar. */
     private static Optional<Landed> land(Player attacker, LivingEntity victim, double chargeScale, boolean charged,
                                          boolean critical, StrengthStamps strength,
-                                         WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns) {
+                                         WeaponRegistry weapons, AdapterContext adapters, CooldownTracker cooldowns,
+                                         Runnable oursCharged) {
         Optional<String> heldId = WeaponItems.heldWeaponId(attacker, adapters.keys());
         Optional<WeaponDefinition> held = heldId.flatMap(weapons::find);
         Optional<AbilityDefinition> trigger = held.flatMap(WeaponDefinition::vanillaMeleeTrigger);
@@ -509,7 +512,10 @@ public final class WeaponFire {
         // landBasicMelee call below.
         Landed[] landed = {null};
         new CastExecutor(new PaperCombatWorld(victim.getWorld(), adapters),
-                () -> WeaponDurability.applyWearOnUse(attacker, adapters.keys(), cooldowns),
+                () -> {
+                    WeaponDurability.applyWearOnUse(attacker, adapters.keys(), cooldowns);
+                    oursCharged.run();   // H1: the hit is charged, so vanilla's after-hit point for it is cancelled (HitWear)
+                },
                 (amount, element) -> { if (landed[0] == null) landed[0] = new Landed(amount, element); })
                 .landBasicMelee(trigger.get(), caster, target, chargeScale);
         // The streak moves only on a hit that LANDED (M4); a swing that dealt nothing neither counts nor resets.
