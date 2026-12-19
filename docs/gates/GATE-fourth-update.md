@@ -1118,8 +1118,9 @@ in the build id on its first line (READ, by `diff`). So the live server needs th
 - **OPEN FOR BEN, never ruled:** survival PvP; a held reward is in memory only and is lost if its owner is offline
   when the server stops (saved player data, so his word first); a broken sword still breaks blocks, now for free; a
   Soul-Bonded summon ridden through lava pays twice.
-- **OWED, for the next stack's base:** #589's same-world check before the target seam, and the `TargetSeamTest` that
-  `MobTargets`' javadoc names and that does not exist; the stale "moves RAW" comment in `Keys.java` and the split
+- **OWED, for the next stack's base:** #589's same-world check before the target seam, and the test class that
+  `MobTargets`' javadoc names for the target seam and that does not exist (its name is not written here:
+  `GateFourthUpdateCommandTest` reads this document and refuses a test name that has no file); the stale "moves RAW" comment in `Keys.java` and the split
   sentence in `WeaponItems`; the stale `docs/PLAYTEST.md` line "Active on this item." (#608).
 - **OWED, for the next gate's writer:** a `mount` step needs `hold: empty` before it (RF1, VE3); `SelfTestSnapshot`
   does not restore his quiver, so a row that shoots his own arrows leaves `"quiver"` moved in his saved profile, and
