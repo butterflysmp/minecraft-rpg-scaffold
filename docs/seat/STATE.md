@@ -3443,3 +3443,36 @@ files. **CI: both runs `COMPLETED/SUCCESS` on `66c84916`.**
      block-breaking, a vanilla hit or Lunge; an ore-patch hit wearing nothing; `carryWear` copying raw damage when a
      maximum changes, which is what a rebalance does to every item players already hold).
 - **Not yet told to Ben:** any TNT, his own included, now damages a summon (#601's amendment report).
+
+### 2026-12-19. BEN'S DURABILITY NUMBERS, BY RARITY
+
+**BEN, 2026-12-19, verbatim:**
+
+```
+Here's what I want for the durability
+Common - 596
+Uncommon - 988
+Rare - 1365
+Epic - 2051
+Legendary - 3862
+Exotic - 5680
+```
+
+**The seat's reading (told to Ben; nothing is briefed until the two searchers report):**
+
+- Every item that HAS durability today takes its rarity's number: weapons, spears, tools, every armour piece, both
+  shields. The material and the tier no longer set it. So every common is 596 (a wooden pickaxe and an iron one
+  alike; gold rises from 32), and **diamond and netherite gear (uncommon) FALLS from 1561 and 2031 to 988**. All four
+  pieces of an armour set carry the same number. No exotic item exists yet; its 5680 is in the table for when one
+  does.
+- The 14 weapons and the accessories that have NO durability today keep none: his ruling of 2026-12-11 stands
+  ("Unbreaking shouldn't be available on magic weapons as they don't have durability"). The seat does not read
+  "all items" as overturning it; said to him so he can.
+- What a use costs is unchanged (a flat 1; a tool vanilla's amount), and Unbreaking's curve is unchanged.
+- The slingshots' authored 384 was the seat's reading of his "a bow" (OPEN FOR BEN); the rarity number replaces it.
+- **How it will be built (the seat's design, to be confirmed against the reads):** one rarity-to-durability table
+  in content, written onto each minted stack as its own max-damage component, which `WeaponDurability.maxOf` already
+  reads first.
+- **OPEN, AND A STOP-7 QUESTION FOR BEN ONCE THE SEARCHER HAS READ `carryWear`:** what happens to gear players
+  already hold when its maximum changes. If raw damage is copied, a diamond sword with 1000 used of 1561 becomes 1000
+  of 988 and is instantly broken.
