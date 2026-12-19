@@ -14,6 +14,10 @@ import java.util.List;
  * and it works because a Dash's untargeted effects fire once at the origin whether or not it
  * catches anyone. A PROJECTILE is where that idiom breaks: its {@code onHit} fires at the impact
  * point, after flight, so there was nowhere to hang "you hear the staff fire". This is that place.
+ *
+ * <p>{@code wears} (Ben, 2026-12-19: "Yes, the Breacher should wear one a shot") is a weapon trigger's authored
+ * {@code wears: true}: this cast costs its weapon one use of durability as a basic attack does, though its damage is a
+ * literal. Read only by {@code CastExecutor.charges}. False for every ability that does not author it.
  */
 public record AbilityDefinition(
         String id,
@@ -24,7 +28,8 @@ public record AbilityDefinition(
         CastSpec cast,
         List<EffectSpec> onHit,
         List<String> description,
-        List<EffectSpec.Visual> onCast
+        List<EffectSpec.Visual> onCast,
+        boolean wears
 ) {
     public AbilityDefinition {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("ability id required");
@@ -43,6 +48,13 @@ public record AbilityDefinition(
         if (all && !(cast instanceof CastSpec.ConsumedBurst)) {
             throw new IllegalArgumentException("ability " + id + ": a cost of 'all' is read only by a consumed_burst cast");
         }
+    }
+
+    /** An ability that does not author {@code wears} -- every call site that predates the key (2026-12-19). */
+    public AbilityDefinition(String id, String displayName, String element,
+                             int cooldownTicks, ResourceCost cost, CastSpec cast,
+                             List<EffectSpec> onHit, List<String> description, List<EffectSpec.Visual> onCast) {
+        this(id, displayName, element, cooldownTicks, cost, cast, onHit, description, onCast, false);
     }
 
     /**
@@ -68,11 +80,13 @@ public record AbilityDefinition(
 
     /** This ability with another cast, every other field kept (the bow engine's force-scaled launch, T4, 2026-12-05). */
     public AbilityDefinition withCast(CastSpec newCast) {
-        return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, newCast, onHit, description, onCast);
+        return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, newCast, onHit, description, onCast,
+                wears);
     }
 
     /** This ability with another on-hit payload, every other field kept (one slingshot shot's, S6, 2026-12-06). */
     public AbilityDefinition withOnHit(List<EffectSpec> newOnHit) {
-        return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, cast, newOnHit, description, onCast);
+        return new AbilityDefinition(id, displayName, element, cooldownTicks, cost, cast, newOnHit, description, onCast,
+                wears);
     }
 }

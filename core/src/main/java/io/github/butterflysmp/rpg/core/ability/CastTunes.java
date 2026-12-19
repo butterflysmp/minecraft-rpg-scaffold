@@ -78,7 +78,7 @@ public final class CastTunes {
                             + "' at " + left + " (from " + a.cooldownTicks() + "); a cooldown stays 1 tick or more");
                 }
                 yield new AbilityDefinition(a.id(), a.displayName(), a.element(), left, a.cost(), a.cast(), a.onHit(),
-                        a.description(), a.onCast());
+                        a.description(), a.onCast(), a.wears());
             }
         };
     }
@@ -89,6 +89,6 @@ public final class CastTunes {
 
     private static AbilityDefinition with(AbilityDefinition a, CastSpec cast, List<EffectSpec> onHit) {
         return new AbilityDefinition(a.id(), a.displayName(), a.element(), a.cooldownTicks(), a.cost(), cast, onHit,
-                a.description(), a.onCast());
+                a.description(), a.onCast(), a.wears());
     }
 }
