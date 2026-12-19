@@ -184,7 +184,7 @@ class LiveLoadedLinesTest {
 
     /** The lines, in the order the plugin logs them. Re-measure by running this test and reading its L4 LIVE output. */
     static final List<String> LIVE_LINES = List.of(
-            "Loaded 3 summon(s)",
+            "Loaded 4 summon(s)",   // RESTATED 2026-12-18 (R2): 3 -> 4, + voidren_eye_guardian (ls content/summons/*.yml | wc -l = 4)
             "Loaded 8 ammo type(s) covering 23 item(s)",
             "Loaded enchant candidates: 4 at 10.00% (truly 10.000%), 3 at 40.00% (truly 36.000%), 2 at 70.00% (truly 37.800%), 1 at 100.00% (truly 16.200%)",
             "Loaded loot 'cascade': default exotic 1.00% (truly 1.000%), legendary 3.00% (truly 2.970%), epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon 20.00% (truly 15.549%), common 40.00% (truly 24.879%), nothing truly 37.318%; 0 sources []",
@@ -195,7 +195,7 @@ class LiveLoadedLinesTest {
             "Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in hand",
             "Loaded spear charge: one full-bar jab at 6.00 blocks a second of closing speed, never more than 3.00 jabs; one jab on a part of a multi-part body",
             "Loaded smithing: 10 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword, diamond_spear + netherite_upgrade_smithing_template + netherite_ingot -> netherite_spear, diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel + netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe, diamond_helmet + netherite_upgrade_smithing_template + netherite_ingot -> netherite_helmet, diamond_chestplate + netherite_upgrade_smithing_template + netherite_ingot -> netherite_chestplate, diamond_leggings + netherite_upgrade_smithing_template + netherite_ingot -> netherite_leggings, diamond_boots + netherite_upgrade_smithing_template + netherite_ingot -> netherite_boots]",
-            // 2026-12-15 (Solar Divergence part 3, S4): 34 abilities became 35, solar_divergence; nothing else on it moved. 2026-12-17 (the tool enchants): 46 enchants became 49. 2026-12-18 (the Whisper of the Void, R1): 49 enchants became 50 (+ voidpiercer) and 42 weapons 43 (+ whisper_of_the_void).
-            "Loaded 35 abilities, 67 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments, 7 aspects, 43 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
+            // 2026-12-15 (Solar Divergence part 3, S4): 34 abilities became 35, solar_divergence; nothing else on it moved. 2026-12-17 (the tool enchants): 46 enchants became 49. 2026-12-18 (the Whisper of the Void, R1): 49 enchants became 50 (+ voidpiercer) and 42 weapons 43 (+ whisper_of_the_void). 2026-12-18 (the Voidren Eye, R2): 67 visuals became 68 (+ voidren_eye_beam) and 43 weapons 44 (+ voidren_eye).
+            "Loaded 35 abilities, 68 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments, 7 aspects, 44 weapons, 1 shields, 32 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

@@ -1,0 +1,44 @@
+# THE VOIDREN EYE'S EYE (the seat's brief R2 and its rulings on R2's STOP, 2026-12-18). The entity comes from here; no
+# Java names a guardian. A WATCHER: it circles him and beams, instantly, a mob that is attacking him or his party; it
+# never starts a fight; its hit is in the WEAPON's element (E1).
+#
+# Ben, 2026-12-18, verbatim: "I also want to bring the Voidren Eye set bonus from the Voidren set into it's own summoner
+# weapon. 1. Not ridable 2. Small about an 8th of a block tall". Asked by the seat, he chose "Has health, like the others"
+# (the wolf and the blaze) and "Only mobs attacking me (Recommended)".
+#
+# NOT RIDABLE: no ride block. A watcher's file that declares one is refused by name (SummonLoader), so it can never be
+# mounted and Soul Bond (requires: ride) never rolls on its weapon.
+#
+# "ATTACKING" (the seat's ruling 3): its vanilla target is him or an online party member, or it damaged one of them within
+# damaged_window_ticks, the wolf's and the golem's own rule (Ben's A6: "summons belong to the party just the same as their
+# caster"). OPEN FOR BEN: he chose "only mobs attacking me"; the Eye also answers mobs attacking his party.
+#
+# Every number below the name is a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN; "old" means the old game's Voidren Eye's
+# value, as the seat read it (CreaperCrusher/Butterfly-SMP at cfde8222, armor/VoidBearerSet.java).
+kind: watcher
+entity: guardian
+name: "{owner}'s Voidren Eye"   # the other summons' form
+health: 160                     # SEAT PLACEHOLDER 2026-12-18: the Blaze Lantern's blaze's; x gear score / 100 at the cast
+damage: 44                      # SEAT PLACEHOLDER 2026-12-18: PER BEAM. The old 55 scaled as the Whisper of the Void
+                                # was: 55 x 23 / 28.5 = 44.3859649122807 (executed), the nearest whole number. x gear score
+                                # / 100 and x Empower at the cast
+scale: 0.147                    # BEN: "Small about an 8th of a block tall". READ (javap, 26.3 jar, EntityTypes): a guardian
+                                # is sized 0.85 x 0.85. 0.125 / 0.85 = 0.14705882352941177 (executed; 0.125 / (double)
+                                # 0.85f = 0.14705881940452298), to three decimals 0.147: 0.147 x 0.85 = 0.12495 blocks tall.
+                                # The scale attribute's range is 0.0625 to 16 (READ, Attributes), so 0.147 is allowed.
+silent: true                    # R2: the old game silenced it. Its beam's sound (beam_sound) is the only sound it makes
+orbit_radius: 1.5               # SEAT PLACEHOLDER 2026-12-18 (old): blocks, level, from his feet
+orbit_height: 2.6               # SEAT PLACEHOLDER 2026-12-18 (old): blocks above his FEET
+orbit_period_ticks: 120         # SEAT PLACEHOLDER 2026-12-18 (old): one turn every 6 s, by the server tick
+orbit_speed: 0.6                # SEAT PLACEHOLDER 2026-12-18, CC'S CALL: its fastest velocity toward the orbit point,
+                                # blocks a tick (the blaze's hover_speed)
+teleport_back: 8                # SEAT PLACEHOLDER 2026-12-18 (old): beyond 8 of him it is put back on its orbit point
+range: 24                       # SEAT PLACEHOLDER 2026-12-18 (old): the farthest mob it beams, FROM HIM
+beam_every_ticks: 60            # SEAT PLACEHOLDER 2026-12-18 (old): one beam every 3 s while it has a target
+damaged_window_ticks: 100       # SEAT PLACEHOLDER 2026-12-18: the wolf's and the golem's window
+push_horizontal: 0.8            # SEAT PLACEHOLDER 2026-12-18: blocks a tick ADDED, level, away from HIM
+push_lift: 0.4                  # SEAT PLACEHOLDER 2026-12-18: blocks a tick ADDED upward. With 0.8 it throws an unresisting
+                                # body 4.1326 blocks on flat ground in vanilla's step (SummonWatcher.throwBlocks, executed;
+                                # an ESTIMATE: no walking input, no blocks). Only a server shows the real throw.
+beam_visual: voidren_eye_beam   # SEAT PLACEHOLDER 2026-12-18: the dust line, drawn eye to target
+beam_sound: voidren_eye_beam    # SEAT PLACEHOLDER 2026-12-18: the same file's sound, played once at the eye

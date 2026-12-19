@@ -69,7 +69,7 @@ class GateThirdUpdateNumbersTest {
     }
 
     static SummonDefinition summon(String id) {
-        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem")::contains)
+        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile()).find(id).orElseThrow(() -> new AssertionError("no " + id));
     }
 
@@ -746,12 +746,25 @@ class GateThirdUpdateNumbersTest {
         assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + line + "`"), "the gate quotes it whole: " + line);
     }
 
-    /** R0: the summons' Loaded line, the blaze's file loaded whole (its ride and fly parse, or the file is skipped). */
+    /**
+     * THE SUMMON LINE GATE-third-update's R0e READ ON ITS OWN HEAD ({@code e5835afe}), FROZEN with the gate: asserted ONLY
+     * against the gate's document. The gate read it on its own head and is booted at its own head only (the seat's ruling,
+     * 2026-12-18). SPLIT 2026-12-18 (R2, the Voidren Eye): this head loads four.
+     */
+    static final String GATE_THIRD_UPDATE_OWN_HEAD_SUMMONS = "Loaded 3 summon(s)";
+
+    /**
+     * R0: the summons' Loaded line, the blaze's file loaded whole (its ride and fly parse, or the file is skipped). The
+     * gate's own line is {@link #GATE_THIRD_UPDATE_OWN_HEAD_SUMMONS}, against its document; this head's line is the live
+     * one, against this head's load (RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian).
+     */
     @Test
-    void r0_threeSummonsLoaded_theBlazeWithItsRideAndFly() {
-        var all = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem")::contains)
+    void r0_theSummonsLoaded_theBlazeWithItsRideAndFly() throws Exception {
+        assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + GATE_THIRD_UPDATE_OWN_HEAD_SUMMONS + "`"),
+                "the gate's document keeps its own head's line");
+        var all = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
-        assertEquals("Loaded 3 summon(s)", "Loaded " + all.size() + " summon(s)");
+        assertEquals("Loaded 4 summon(s)", "Loaded " + all.size() + " summon(s)");
         assertTrue(blaze().ride().orElseThrow().fly().isPresent());
         assertFalse(blaze().ride().orElseThrow().canBeKnockedOff());
     }
@@ -779,8 +792,8 @@ class GateThirdUpdateNumbersTest {
         assertTrue(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 49 enchants, ")
                 && GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 42 weapons, "), "the gate's own head's figures");
         assertEquals(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 43 weapons, ", " 42 weapons, "),
-                "control: only the enchant and weapon counts moved from the gate's own head");
+                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 68 visuals, ", " 67 visuals, "),
+                "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }
 
     /** R0: the pack this head serves, unchanged by the stack (no resourcepack file moved, READ by git diff). */
