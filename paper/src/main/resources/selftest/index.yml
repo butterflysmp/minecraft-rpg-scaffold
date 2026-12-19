@@ -316,3 +316,7 @@ gates:
 # BW1 driven, then ASK1. Typed alone, SECOND, after /rpg selftest solar-divergence: /rpg selftest third-update. Then the
 # relog row, his own hands. Its document is docs/gates/GATE-third-update.md.
   - third-update
+# fourth-update (2026-12-19, gate/fourth-update): update 4's one gate (#585 to #609). DU1 to DU3, WG1 to WG4, TL1 to
+# TL3, AR1 to AR5, EN1 to EN5, EN7 to EN9, FK1, FK2, SW1, SW2, RF1, WV1 to WV3, VE1 to VE3, SP1, SP2 and HS2, all driven;
+# no ask (HS1 is UNREAD). Typed alone: /rpg selftest fourth-update. Its document is docs/gates/GATE-fourth-update.md.
+  - fourth-update
