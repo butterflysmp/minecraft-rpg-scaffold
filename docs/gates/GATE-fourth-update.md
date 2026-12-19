@@ -1006,3 +1006,130 @@ the run and before his `/stop`, Ben typed `/rpg give breacher` (09:05:33), his o
    gate's "WHAT THE RUN LEAVES MOVED" does not name it. Told to Ben.
 6. **STILL UNREAD BY ANY BOOT, as the UNREAD list above says:** every live wave, the fight's reward, the hurt sound
    on him, the pounce, lava's sound, and everything a client draws.
+
+## NOTES AFTER THE MERGE OF UPDATE 4 (#592, #585 TO #610)
+
+*Appended 2026-12-19 by the seat (the lead session). Nothing above this heading is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-19)
+
+**GATE-fourth-update: RUN on `bee33253` (readings `470cf18d`). PART A every line SAME. 37 of 37 rows ran; every bound
+clause of 35 rows SAME. No clause FAILED.** RF1 is VOID and VE3 is UNREAD (hollow in KIND), both by one staging miss:
+each row sends `mount` while Ben still holds the summoning item, and `SummonRides.interact` asks for an empty main
+hand. The seat approved those rows. **Ben ruled no second boot** (*"no, it will get tested on the live server later.
+Prepare to merge"*), so #597's ridden fall and "the Eye cannot be ridden" went to master read by no boot. EN7's `raw:`
+strings (reported only) were not read. 0 `HURT` lines: no damage to Ben. CI on the readings commit read `completed
+success` on both runs before the seat ruled.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+Ben's word: **"good to merge"**, to the seat's question "Good to merge Update 4 (pull requests #592 and #585 to #610)
+into master?". Twenty-six squashes on `da6b07c6`, in the stack's order, each a single-parent commit whose tree equals
+its PR's original head's tree and whose subject is the one given (read by the chain after each squash, and again by
+the seat from the wire after the chain):
+
+| PR | squash | tree |
+|---|---|---|
+| #592 | `7ad596a9` | `b52648ad` |
+| #585 | `b9123c8b` | `0b7d8d7c` |
+| #586 | `0e98a366` | `d89eaaf4` |
+| #588 | `b22f366f` | `8ac60189` |
+| #587 | `85ca4cf0` | `bd26a461` |
+| #589 | `d0b35778` | `b40cf6bd` |
+| #590 | `20a9a8c5` | `01dee85b` |
+| #591 | `87294fe4` | `188ecea9` |
+| #593 | `5387220b` | `0524e5b3` |
+| #594 | `775220fd` | `743a3ab9` |
+| #595 | `b9d95326` | `c31067c1` |
+| #596 | `41424779` | `b5b1e551` |
+| #597 | `1d299941` | `3399ff62` |
+| #598 | `cf44b1b2` | `817a8fea` |
+| #599 | `69694956` | `b3fb5b4b` |
+| #600 | `83ecd9a6` | `d6bbcb0e` |
+| #601 | `db8751c9` | `fd7a1e41` |
+| #602 | `8503788b` | `54d0551e` |
+| #603 | `572c16cb` | `80568287` |
+| #604 | `5d850306` | `6bf2dfbd` |
+| #605 | `dc35a972` | `42849c8e` |
+| #606 | `efbe997f` | `7b4d0b9f` |
+| #607 | `1b4a97a6` | `6bae5aa9` |
+| #608 | `cfc7097b` | `dd452ace` |
+| #609 | `605ec4c1` | `ae12a8e9` |
+| #610 | `5f77add2` | `d2f3880c` |
+
+`master` is `5f77add2977cfd464b48adb739cf2e5d39f270cc`; its tree `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290` equals
+`gate/fourth-update`'s at `470cf18d`, the required final tree of the seat's merge approval. #592 needed no rebase (its
+base was master's tip). Each of the other 25 was rebased onto the squash below it (`git range-diff`: every commit `=`;
+the tree EQUAL before and after), with its base moved to `master` before the rebased head was pushed.
+`check-absorbed.sh`'s verdict, with its control line, is in each PR's conversation (26 of 26 `control: PASS` and
+`ABSORBED`). The 26 branches were deleted after #564 was pointed at `master`: the wire read 30 heads before and 4
+after, and #564, #566 and #567 are still open.
+
+**BEN'S CI-CARRIED RULE (2026-12-17) was used for 25 of the 26.** #592 was squashed on green checks read on its own
+head. The other 25 were squashed without a second wait: each rebased head's tree was byte-identical to its original
+head's, on which every run had completed success. None fell to the wait. After the last squash the push run on
+`5f77add2` read `completed success` before the bundle was built. **The rule is still not in
+`.claude/skills/merge-procedure/SKILL.md`: PR #566 carries it and waits for Ben.**
+
+**The chain ran once, start 09:22:02, complete 09:38:24, and ended on its own "STOP: chain complete" line. No standing
+ruling was used: no CI re-run, no helper-script fault, no untracked file.**
+
+**Squash subjects were given explicitly for all 26**, built from the titles as read from the remote, with
+"(NOT BOOTED)" and the brief codes dropped. Three were reworded by the seat: #590 names no rarity (rare at its own
+head, epic from #591); #602 says "a world hazard's absorbed tick", the code after its amendment 1; #610 says what the
+boot read. **The bodies** were drafted by two helpers from each PR's body, its diff, the seat's log and the readings;
+the seat read all 26 and checked a sample of their claims against the code at each head.
+
+**The seat's own slip in the clean-up:** its count of the absorbed verdicts, taken just before the delete, printed 0
+because a path was mangled on its way into `xargs`, and the delete did not wait on it. The chain had already stopped
+on each verdict itself; the count was re-run after the delete and read 26 of 26. A check that did not run was read as
+nothing, which is the failure this repo's rules name first.
+
+**The live bundle was built on `5f77add2`** by `./scripts/live-bundle.sh` (the seat ran it, 2026-12-19, exit 0): plugin
+jar SHA-256 `96a22e47581dcbed9507d8667859698aa28ce8a62c3f102e5bb2e0d7195dbc03` (4334921 bytes), CHANGED from update
+3's `796ffa46`. **Pack sha1 `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, UNCHANGED** (zip SHA-256
+`f8a74525...`, the same as the last bundle's). `custom.jar` and the PacketEvents jar are byte-identical to the last
+bundle's; Paper (`26.3.build.273-stable`) and PacketEvents (`2.14.0`) are its pins. `SERVER-SETTINGS.txt` differs only
+in the build id on its first line (READ, by `diff`). So the live server needs the plugin jar swapped and nothing else.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+- **READ BY NO BOOT, and Ben's to try on the live server:** a fall while riding (the wolf pays, he does not); that the
+  Voidren Eye cannot be mounted; every live wave and the Endermen turning during the Mage's channel; the dragon's
+  reward and its hand-over; the hurt sound on a player; the Skreel Spear's Pounce; lava's sizzle; a spear's jab through
+  two bodies; a Blaze Lantern dropping; a real craft, arrival and block with the Buckler; the join re-mint, a smithing
+  upgrade and a grindstone merge under the new durability numbers; everything only a client draws (the dyes, the name
+  colours, the hover's 148-character line, the Eye's look).
+- **TWO WRONG PR NUMBERS IN THIS DOCUMENT, above, left as written because the gate is frozen:** it names the Buckler
+  as #593 (in the UNREAD list and in R0e's notes) and the Blaze Lantern's drop as #595. The Lantern is #593 and the
+  Buckler is #595.
+- **Told to Ben, not answered:** any TNT, his own included, now damages a summon; hunger no longer drains fast in
+  lava; a spear's jab through two bodies costs 2 (one a body), where he was first told "1 a hit"; players are told
+  nothing when a fourth enchant is removed; gear in a chest keeps its old maximum and gray names until carried and
+  re-minted; the Bone Whistle wolf's own leap at a mob is silent too.
+- **SEAT PLACEHOLDERS, OPEN FOR BEN:** the five wave groups and every wave number but the 25%; the Endermen staying
+  angry after a channel; the reward's tiers (legendary 2%, else an epic); every number of the Voidren Eye but its
+  scale, and of the Skreel Spear; the Whisper's 40 damage and Voidpiercer's wording; the Buckler's look; repair's
+  string (bows, crossbows, slingshots) and iron ingot (shears), its quarter rounded up, and every sentence the Anvil
+  screen prints; the enchanting headers' lore, the hover's words, "Built into this accessory.", the right-click lines;
+  an un-equipped enchant's Next line showing the level-up price; the new roll odds 40 / 42 / 18; what a broken tool may
+  still do; Unbreaking not thinning vanilla's wear on a weapon; the hurt sound's rule (no throttle); every fire kill
+  cooking, wet mobs included.
+- **OPEN FOR BEN, never ruled:** survival PvP; a held reward is in memory only and is lost if its owner is offline
+  when the server stops (saved player data, so his word first); a broken sword still breaks blocks, now for free; a
+  Soul-Bonded summon ridden through lava pays twice.
+- **OWED, for the next stack's base:** #589's same-world check before the target seam, and the `TargetSeamTest` that
+  `MobTargets`' javadoc names and that does not exist; the stale "moves RAW" comment in `Keys.java` and the split
+  sentence in `WeaponItems`; the stale `docs/PLAYTEST.md` line "Active on this item." (#608).
+- **OWED, for the next gate's writer:** a `mount` step needs `hold: empty` before it (RF1, VE3); `SelfTestSnapshot`
+  does not restore his quiver, so a row that shoots his own arrows leaves `"quiver"` moved in his saved profile, and
+  the gate's list of what a run leaves moved must name it; `/rpg enchant show` refuses an accessory, so a `raw:`
+  clause on one cannot be read that way; the selftest's `sneak` raises no `PlayerToggleSneakEvent`, so the Pounce has
+  no driver.
+- **OWED, carried from update 3 and still waiting for Ben:** `.claude/rules/gate-rows.md` lists `weaponLevelDamage` as
+  a term of every weapon hit; `CLAUDE.md` says Java 25 while the dev server runs Java 26.
+- **OWED:** #564, #566 and #567 (the seat's files, the CI rule, the helpers) are rebased onto this PR's branch.
+- Ben's dev profile after this boot: `lifetimeXp` 712607; a new `"quiver": 9`; `mana` 100.0; his builds file
+  unchanged (SHA-256 `094567d636065941...`). The world: difficulty "normal", `fall_damage` on, `spawn_mobs` off. A
+  later gate's carried state predicts from these.
+- Whether Ben's live server now runs `5f77add2` is not known to the seat: he updates it himself.
