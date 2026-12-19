@@ -138,6 +138,68 @@ class WeaponWearsContentTest {
     }
 
     /**
+     * A weapon vanilla shoots: its one trigger is {@code shot}, a {@code type: vanilla} cast we never cast. A MAGE's bow: a
+     * ranger's bow must bind {@code draw} and a ranger's crossbow {@code right_click}, and {@code shot} beside either is
+     * refused (READ: the first two in this file's first runs, by their text; the third in
+     * {@code WeaponDefinition.validateShot}), so no ranger can author it today.
+     */
+    private static String vanillaShot(String wearsLine) {
+        return "id: fixture\nelement: kinetic\nrarity: common\nclass: mage\nmaterial: bow\n"
+                + "triggers:\n  shot:\n" + wearsLine
+                + "    cast:\n      type: vanilla\n"
+                + "    on_hit:\n      - type: weapon_damage\n        element: kinetic\n";
+    }
+
+    /**
+     * {@code wears: true} WHERE IT CAN DO NOTHING (the seat's H2c, 2026-12-19): on a {@code shot} trigger, whose
+     * {@code type: vanilla} cast we never cast, so our hook never runs for it. ONE warning, naming the weapon and the
+     * trigger, read by its whole text; the file still loads. No shipped file reaches this arm: only this test does.
+     */
+    @Test
+    void wearsOnAVanillaShotIsWarnedOnceAndTheFileLoads() throws IOException {
+        WeaponRegistry silent = loadOne(vanillaShot(""));
+        assertTrue(silent.find("fixture").isPresent(), "CONTROL: the fixture loads without the key: " + warnings);
+        assertEquals(List.of(), warnings, "CONTROL: and is silent");
+
+        WeaponRegistry registry = loadOne(vanillaShot("    wears: true\n"));
+        assertTrue(registry.find("fixture").isPresent(), "the file still loads: " + warnings);
+        assertEquals(List.of("weapon 'fixture' trigger 'shot' has wears: true on a vanilla shot (type: vanilla), which we"
+                + " never cast, so it wears nothing; vanilla wears the weapon at the shot. Ignoring it."), warnings);
+    }
+
+    /** No shipped trigger authors the key on a cast the vanilla game fires: the arm above is reached by no shipped file. */
+    @Test
+    void noShippedVanillaShotAuthorsTheKey() throws IOException {
+        WeaponRegistry registry = shipped();
+        assertEquals(List.of(), List.copyOf(triggers(registry, t -> t.ability().wears()
+                && t.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Vanilla)));
+        assertTrue(warnings.stream().noneMatch(w -> w.contains("on a vanilla shot")), "and nothing warned: " + warnings);
+    }
+
+    /**
+     * EVERY SHIPPED WEAPON VANILLA WEARS ON A HIT (a sword or spear material, READ: the {@code weapon} component) has a
+     * vanilla-driven melee trigger that wears (the seat's H1, B): so its landed, claimed hit is charged by ours, and
+     * vanilla's after-hit point for it is cancelled. Listed by name, 16, written from the shipped
+     * files' {@code material:} lines (READ, 2026-12-19) and passed on this test's first run.
+     */
+    @Test
+    void everyShippedSwordAndSpearChargesOursOnAVanillaHit() throws IOException {
+        WeaponRegistry registry = shipped();
+        TreeSet<String> wornByVanilla = new TreeSet<>();
+        TreeSet<String> charged = new TreeSet<>();
+        for (WeaponDefinition w : registry.all()) {
+            String material = w.material().toLowerCase(java.util.Locale.ROOT);
+            if (!material.endsWith("_sword") && !material.endsWith("_spear")) continue;
+            wornByVanilla.add(w.id());
+            if (w.vanillaMeleeTrigger().map(CastExecutor::charges).orElse(false)) charged.add(w.id());
+        }
+        assertEquals(List.of("copper_spear", "copper_sword", "diamond_spear", "diamond_sword", "golden_spear",
+                "golden_sword", "iron_spear", "iron_sword", "netherite_spear", "netherite_sword", "skreel_spear",
+                "soul_knife", "stone_spear", "stone_sword", "wooden_spear", "wooden_sword"), List.copyOf(wornByVanilla));
+        assertEquals(wornByVanilla, charged, "every one is charged by ours on a vanilla-driven hit");
+    }
+
+    /**
      * A {@code wears:} that is not a boolean refuses the file, by name, as a weapon's {@code dev_item} does. No shipped file
      * reaches this arm; only this test does, by authoring the bad value.
      */

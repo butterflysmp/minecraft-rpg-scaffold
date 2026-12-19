@@ -252,6 +252,16 @@ public final class RpgListeners implements Listener {
     private final MeleeHits meleeHits = new MeleeHits(Bukkit::getCurrentTick);
 
     /**
+     * ONE WEAR A HIT (Ben, 2026-12-19: "1 a hit (Recommended)"; the seat's H1): the open hit windows, opened when ours is
+     * charged for a landed melee hit and taken by the weapon's own wear event for that hit, which vanilla raises inside the
+     * same {@code Player.attack} or {@code stabAttack} call. Core's {@code HitWear}, whose javadoc lists every closer and the
+     * javap lines; the closers are {@link #onHitWearSwingEnd}, {@link #onHitWearCancelled}, {@link #onHitWearBlockBreak},
+     * {@link #onHitWearSwingStart} and {@link #onQuit}. An instance, like {@link #meleeHits}, never a static.
+     */
+    private final io.github.butterflysmp.rpg.core.weapon.HitWear.Window hitWear =
+            new io.github.butterflysmp.rpg.core.weapon.HitWear.Window(Bukkit::getCurrentTick);
+
+    /**
      * The Dragon's Plume's draw: the charge tracker, its rising tick, and the release that suppresses
      * vanilla's shot. Slice H1 -- it FIRES NOTHING, deliberately; see {@link PlumeDraw}.
      *
@@ -3409,6 +3419,7 @@ public final class RpgListeners implements Listener {
         if (spearPounces != null) spearPounces.clear(event.getPlayer(), io.github.butterflysmp.rpg.core.weapon.PounceCharges.Reason.QUIT);   // K2
         adapters.reductions().close(playerId);      // the Melee ultimate's reduction (A7): never outlives his session
         meleeHits.forgetAttacker(playerId);   // drop any swing that never landed
+        hitWear.close(playerId);              // H1: and any hit window (one never outlives its tick anyway)
         damageWindow.forget(playerId);        // and their environmental window, or the map grows
         voidHits.forget(playerId);            // and any void mark the HURT line never took
         adapters.scorch().forget(playerId);   // and their burn
@@ -3857,7 +3868,8 @@ public final class RpgListeners implements Listener {
             var priced = spearCharge.flatMap(rule -> io.github.butterflysmp.rpg.paper.weapon.SpearHits.price(
                     attacker, multiPart, chargeAmount, rule));
             if (priced.isEmpty()) return;
-            WeaponFire.landSpearCharge(attacker, victim, priced.get().factor(), strength, weapons, adapters, cooldowns)
+            WeaponFire.landSpearCharge(attacker, victim, priced.get().factor(), strength, weapons, adapters, cooldowns,
+                    () -> hitWear.open(attacker.getUniqueId()))
                     .ifPresent(hit -> meleeHits.recordPrimaryHit(attacker.getUniqueId(), hit.amount(), hit.element()));
             if (adapters.mobTrace().getAsBoolean()) {
                 adapters.log().info(io.github.butterflysmp.rpg.core.combat.SpearCharge.chargeLine(attacker.getUniqueId(),
@@ -3874,7 +3886,7 @@ public final class RpgListeners implements Listener {
         // DamageSource.isCritical(), set by Player.attack). Its x1.5 landed on the vanilla damage, which the token above
         // has already replaced: it reaches nothing of ours (JA4). A critical hit may cast the jump attack instead.
         WeaponFire.landVanillaMelee(attacker, victim, swing.get().charge(), event.isCritical(), strength,
-                weapons, adapters, cooldowns)
+                weapons, adapters, cooldowns, () -> hitWear.open(attacker.getUniqueId()))
                 .ifPresent(hit -> {
                     meleeHits.recordPrimaryHit(attacker.getUniqueId(), hit.amount(), hit.element());
                     if (stabs && stamps != null) stamps.onSwing(attacker);
@@ -4619,7 +4631,8 @@ public final class RpgListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onToolItemDamage(PlayerItemDamageEvent event) {
         io.github.butterflysmp.rpg.paper.weapon.ToolDurability.floorVanillaWear(event.getItem(), event.getDamage(),
-                event::setDamage, () -> event.setCancelled(true), event.getPlayer(), adapters.keys(), cooldowns);
+                event::setDamage, () -> event.setCancelled(true), event.getPlayer(), adapters.keys(), cooldowns,
+                () -> hitWear.take(event.getPlayer().getUniqueId()));
     }
 
     /**
@@ -4629,7 +4642,49 @@ public final class RpgListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onToolItemDamageByMob(io.papermc.paper.event.entity.EntityDamageItemEvent event) {
         io.github.butterflysmp.rpg.paper.weapon.ToolDurability.floorVanillaWear(event.getItem(), event.getDamage(),
-                event::setDamage, () -> event.setCancelled(true), null, adapters.keys(), cooldowns);
+                event::setDamage, () -> event.setCancelled(true), null, adapters.keys(), cooldowns,
+                () -> false);
+    }
+
+    /**
+     * H1's WINDOW ENDS WITH THE SWING. READ, javap on the 26.3 server jar: {@code Player.attack} raises the {@code ATTACK}
+     * exhaustion (offset 457) after the weapon's wear ({@code itemAttackInteraction}, 433), and {@code stabAttack} does the
+     * same per body struck (349 after 325). So a charged hit whose wear never came (a material with no {@code weapon}
+     * component, vanilla's own Unbreaking spared it) leaves nothing open past it. MONITOR: it changes nothing the event carries,
+     * and cancelled or not, the swing has ended.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onHitWearSwingEnd(org.bukkit.event.entity.EntityExhaustionEvent event) {
+        if (event.getExhaustionReason() != org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.ATTACK) return;
+        hitWear.close(event.getEntity().getUniqueId());
+    }
+
+    /**
+     * A HIT CANCELLED AFTER OURS WAS CHARGED raises no wear (READ: {@code actuallyHurt} returns false on a cancelled event, so
+     * {@code Player.attack} skips {@code itemAttackInteraction}), so its window closes here. Only the PRIMARY hit
+     * ({@code ENTITY_ATTACK}): a sweep's events come between the hit and its wear, and a cancelled sweep must not close it.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onHitWearCancelled(EntityDamageByEntityEvent event) {
+        if (!event.isCancelled()) return;
+        if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+        if (event.getDamager() instanceof Player attacker) hitWear.close(attacker.getUniqueId());
+    }
+
+    /**
+     * A BLOCK'S WEAR IS NEVER A HIT'S, EVEN IN THE SAME TICK (the seat's H1). READ: the break event is raised before
+     * {@code mineBlock}'s wear ({@code onBrokenToolBreak}'s javadoc), so closing here means a block's two can never meet an
+     * open window, and is G2's answer.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onHitWearBlockBreak(BlockBreakEvent event) {
+        hitWear.close(event.getPlayer().getUniqueId());
+    }
+
+    /** A NEW SWING closes any window an earlier one left: READ, both {@code attack} and {@code stabAttack} raise this first. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onHitWearSwingStart(PrePlayerAttackEntityEvent event) {
+        hitWear.close(event.getPlayer().getUniqueId());
     }
 
     /**

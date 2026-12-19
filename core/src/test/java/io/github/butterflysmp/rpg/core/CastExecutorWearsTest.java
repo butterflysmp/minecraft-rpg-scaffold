@@ -139,6 +139,32 @@ class CastExecutorWearsTest {
         assertEquals(1, uses[0]);
     }
 
+    /**
+     * THE FAN (the seat's H2a, 2026-12-19): a wearing cast released along three directions through {@code executeFan} is
+     * ONE press and is charged ONCE, as a fanned bow's basic shot is. The same fan without the key is charged nothing.
+     */
+    @Test
+    void aWearingCastFannedThreeWaysIsChargedOnce() {
+        for (boolean wears : new boolean[] {true, false}) {
+            AbilityDefinition def = new AbilityDefinition("fan/right_click", "Fan", "kinetic", 20, ResourceCost.FREE,
+                    new CastSpec.Projectile(3.0, 0, 6, null, "arrow"), literal(), List.of(), List.of(), wears);
+            var world = new FakeWorld();
+            var caster = new FakeWorld.Dummy(new Vec3(8, 0, 8));
+            world.entities.add(caster);
+            var registry = new AbilityRegistry();
+            registry.register(def);
+            var service = new AbilityService(registry, new CooldownTracker(() -> 0L), new ResourcePool(() -> 0L, 100, 1));
+            var success = assertInstanceOf(AbilityService.CastResult.Success.class,
+                    service.cast(caster.snapshot(), def.id(), EYE_FORWARD, Set.of(def.id())));
+
+            int[] uses = {0};
+            new CastExecutor(world, () -> uses[0]++).executeFan(success, new double[] {-10, 0, 10});
+            world.advanceTicks(20);
+            assertEquals(3, world.markersEverSpawned.size(), "CONTROL: three arrows left, one a direction");
+            assertEquals(wears ? 1 : 0, uses[0], "wears " + wears + ": one release, " + (wears ? "one use" : "no use"));
+        }
+    }
+
     /** The rule itself, on the four corners: a basic attack, the key, both, neither. */
     @Test
     void chargesIsABasicAttackOrTheKey() {
