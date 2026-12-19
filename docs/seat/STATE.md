@@ -5101,3 +5101,29 @@ builder now): a set-made Eye has no summon weapon, so it cannot be dismissed by 
 
 **Handed to:** one builder (Opus, its own worktree), brief `u5/brief-voidren-set.md`. The wire at the hand-off: 6
 heads; `u5/a-summon-dismiss` `3f43985d`.
+
+### 2026-12-19, 13:36 (clock read). #612 REVIEWED: NO DEFECT; IT STANDS AS BUILT. BRIEF W (the weapon deleted) IS DRAFTED
+
+**First-pass review of #612 `3f43985d` (its word; READ from origin, nothing built or run): NO DEFECT FOUND.** The mark
+is set only after the rule passed and the removal returned true; any main-hand swing consumes it, so a stale mark is
+dropped by the next swing and cannot eat a later click; the early return in `onSwing` skips exactly the reload and
+the fire; the three other handlers of the attack event act on disjoint targets; `SummonRide.of`'s explicit list maps
+the same nine causes the old `default` did. **RULED: #612 stands as built.**
+
+**GAPS, for the gate's writer (none a defect):**
+- That the client sends the attack BEFORE the punch is the builder's read of the client jar. No test or row covers
+  it. If the punch came first, the weapon's left click would fire. **A by-hand row is owed** (left click a wolf with
+  the Whistle while a mob stands behind it: no Sic).
+- The one-tick window is the builder's call, not a measurement: under lag a punch two or more ticks late would fire
+  the left click.
+- No test executes "mana, cooldown and wear do not move"; the wiring test's proof is the absence of words in a method
+  body. A selftest row reading mana and the cooldown line before and after is owed.
+- A selftest `swing` step within one tick of a scripted dismiss is swallowed (test scenarios only).
+
+**BRIEF W is drafted in scratch** (`u5/brief-voidren-eye-deleted.md`, 80 lines; its start sha is filled when V is
+pushed): the weapon file removed, the dragon's epic pool to three with the odds EXECUTED, every count restated only if
+one weapon leaving explains it, `(deleted 2026-12)` marks in the 2026-11 manner, and an exemption in
+`SelfTestWeaponIdsTest` pinned step by step to GATE-fourth-update's VE1 to VE3, the frozen files untouched.
+
+**Told to Ben:** #612's summary (stop 10); the set as it is being built; the three placeholders (names, tooltip line,
+no summon slot); the two things not carried over (Summon Damage per piece, the weapon's enchants).
