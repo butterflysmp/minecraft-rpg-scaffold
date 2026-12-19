@@ -13,8 +13,9 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
  * (Bone Whistle) fall damage is delt to the player not the summon". The rule, Ben's: while a player rides his summon, a
  * fall is the summon's and not the rider's. The details are SEAT PLACEHOLDERS (2026-12-18), OPEN FOR BEN: the rider's
  * FALL is cancelled ({@link #cancelsRiderFall}); the summon's own FALL, while it carries a player, is {@link
- * Outcome#RIDDEN_FALL}, taken into its custom HP by {@code RpgListeners.onEnvironmentalDamage}'s reroute at the price it
- * gives any tracked mob's fall. An unridden summon still takes no world cause, and a ridden one takes no other.
+ * Outcome#RIDDEN_FALL}, taken into its custom HP by {@code RpgListeners.onEnvironmentalDamage}'s reroute, priced on a
+ * PLAYER's share of the fall ({@link #isRiddenFall}; amendment 1, Ben: "Same share as a player"). An unridden summon
+ * still takes no world cause, and a ridden one takes no other.
  * READ (javap, the 26.3 jar): {@code LivingEntity.causeFallDamage} calls {@code Entity.causeFallDamage} first, which hands
  * the SAME distance to each passenger ({@code propagateFallToPassengers}), and only then prices its own
  * ({@code calculateFallDamage}, {@code hurtServer}); so one landing raises the rider's FALL and then the summon's.
@@ -56,6 +57,17 @@ public final class SummonWorldDamage {
      */
     public static boolean cancelsRiderFall(DamageCause cause, boolean vehicleIsSummon) {
         return vehicleIsSummon && cause == DamageCause.FALL;
+    }
+
+    /**
+     * AMENDMENT 1 (R1, R3; 2026-12-18): THE REROUTE'S KEY for a ridden fall: a FALL on a summon body that carries a
+     * player. {@code RpgListeners.onEnvironmentalDamage} prices it on a PLAYER's share (Ben, verbatim: "Same share as a
+     * player (Recommended)": the vanilla amount over a player's vanilla max, 20, times the summon's own max) and lands it
+     * as a MOB-side hit credited to the body. Keyed on the fall, never on the summon tag alone, so no other event on a
+     * summon that ever reaches the reroute uncancelled is priced or landed this way.
+     */
+    public static boolean isRiddenFall(DamageCause cause, boolean summon, boolean carriesPlayer) {
+        return cause == DamageCause.FALL && summon && carriesPlayer;
     }
 
     /**

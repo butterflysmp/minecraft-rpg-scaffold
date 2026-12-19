@@ -78,6 +78,28 @@ class SummonWorldDamageTest {
     }
 
     /**
+     * AMENDMENT 1 (R1, R3; 2026-12-18): THE REROUTE'S KEY. A FALL on a SUMMON that CARRIES A PLAYER is a ridden fall,
+     * priced on a player's share and landed as a MOB-side hit on the body; nothing else is. Over the whole enum and all
+     * four combinations of the two facts.
+     */
+    @SuppressWarnings("deprecation")
+    @Test
+    void theRiddenFallKey_isAFallOnASummonThatCarriesAPlayer_only() {
+        int ridden = 0;
+        for (DamageCause c : DamageCause.values()) {
+            for (boolean summon : new boolean[] {false, true}) {
+                for (boolean carries : new boolean[] {false, true}) {
+                    boolean expected = c == DamageCause.FALL && summon && carries;
+                    assertEquals(expected, SummonWorldDamage.isRiddenFall(c, summon, carries),
+                            c + " summon=" + summon + " carries=" + carries);
+                    if (SummonWorldDamage.isRiddenFall(c, summon, carries)) ridden++;
+                }
+            }
+        }
+        assertEquals(1, ridden, "CONTROL: one cell of the whole walk, FALL on a ridden summon");
+    }
+
+    /**
      * R2 (the seat's ruling on R2's STOP, 2026-12-18): A SUMMON BODY DEALS NO VANILLA DAMAGE OF ITS OWN. Over the WHOLE
      * enum: THORNS whose damager is a summon is refused; THORNS from anything else, and every other cause from a summon,
      * passes (a summon's hits are ours, priced by the store, never a vanilla event this rule sees).
