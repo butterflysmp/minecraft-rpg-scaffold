@@ -5193,3 +5193,29 @@ restacks if #613 is amended).
   READs first (what `RepeatingTask.step` does, whether `World.spawn` throws, what a throw after `place` leaves).
   The strikes' same exposure is reported, not changed.
 - W (`u5/c-voidren-eye-deleted`) keeps building on `48a83e19`; the seat restacks it onto the amended head.
+
+### 2026-12-19, 14:27 (clock read). #613's AMENDMENT 1 IS PUSHED AND READ: `e0eaae5f`. ACCEPTED
+
+**`u5/b-voidren-set`: `e0eaae5f`, a second commit on `48a83e19` (a fast-forward; two commits on `3f43985d`).
+Five files, +193 -26. CI on it was in progress when read.**
+- READ BY THE SEAT from origin, every changed main-code line:
+  - A1: one predicate, `AdapterContext.unhurtable(Entity)` (= `SetSummon.refusesHurt` of the store's record), asked
+    where the victim sets are built: `MobBlaster`'s bystander loop and its drag predicate, `MobPouncer.land`'s
+    bystander loop. The body is left out of the list, not marked exempt (the builder's READ: MOB -> SUMMON ignores
+    the exempt flag). The sides table is untouched.
+  - A2: `ArmorSummonDriver.pass` runs each removal and each live entry inside `guarded(...)`, which catches a
+    `RuntimeException`, warns once per player and set, and removes a record whose body is missing or invalid with
+    cause `backstop`. `SummonService` is untouched.
+- The builder's word, not the seat's: `World.spawn` on 26.3 does NOT throw on a refused add, it returns an entity
+  that was never added (javap, `CraftRegionAccessor.addEntity`); `RepeatingTask.step` does stop the loop on a throw;
+  core 3934, storage 138, paper 4276, 0 failures; five mutations red (one first ran GREEN against a weak test, which
+  it strengthened and re-ran); sweep CLEAN. Its sweep table found no other door a set-kept body can reach.
+- Its calls, accepted: the bodiless record goes by `backstop`; the predicate sits on `AdapterContext`, so no
+  summon-code file count moves.
+- **LEFT, reported and not changed:** a spawn another plugin always refuses would be retried about every 20 ticks
+  (no plugin here does that); `ArmorStrikeDriver.pass` can still end the health loop the same way (OWED, the next
+  stack's base); vanilla's own displacement (TNT's push, collision, potions, the look of flames, currents) UNREAD
+  until a boot.
+
+**RULED: #613 stands at `e0eaae5f`.** W (`u5/c-voidren-eye-deleted`) is still building on `48a83e19`; when it
+pushes, the seat restacks it onto `e0eaae5f` and verifies the range.
