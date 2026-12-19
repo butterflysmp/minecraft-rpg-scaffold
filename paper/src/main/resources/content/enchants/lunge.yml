@@ -16,6 +16,9 @@ icon: feather                          # SEAT PLACEHOLDER 2026-12-14, OPEN FOR B
 max_level: 3                           # VANILLA'S (lunge.json max_level 3), the seat's N1
 effect: lunge                          # the effect's content token
 class: melee
-weapon: [wooden_spear, stone_spear, copper_spear, golden_spear, iron_spear, diamond_spear, netherite_spear]   # BEN: "Weapon specific to spears"
+weapon: [wooden_spear, stone_spear, copper_spear, golden_spear, iron_spear, diamond_spear, netherite_spear, skreel_spear]   # BEN: "Weapon specific to spears"
+# 2026-12-18 (the seat's brief K1): + skreel_spear. NAME THE QUANTITY: vanilla's lunge level, honoured on #minecraft:spears;
+# the Skreel Spear is minted from netherite_spear, so it carries that material's kinetic_weapon component exactly as the
+# netherite spear does (SpearHits reads it off the hand). Until this date the list was the seven spears above.
 # Not guaranteed (N1). The table line, "each jab lunges you forward; costs 1 durability and L hunger point(s); needs 7
 # food, and not riding, gliding or swimming" (EnchantEffectLine): SEAT PLACEHOLDER 2026-12-14, OPEN FOR BEN.

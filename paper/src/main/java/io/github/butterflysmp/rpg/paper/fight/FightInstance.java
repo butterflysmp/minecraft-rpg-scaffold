@@ -399,6 +399,30 @@ public final class FightInstance {
         }
     }
 
+    /**
+     * THE SKREEL SPEAR'S POUNCE ASKS THIS (the seat's brief K2, 2026-12-18): whether {@code p}'s Shift held now would be
+     * offered to a revive, so the held Shift that revives an ally never also charges a pounce. The predicate is
+     * {@link #offerRevive}'s own: the fight runs; {@code p} is one of its participants; a copy lies that is valid, REVIVABLE
+     * (as the last {@link #tickCopies} judged it) and not his own; and his distance to it is at most
+     * {@code revive_radius_blocks} ({@code ReviveTracker}: beyond the radius is {@code > radius}). Sneaking is not asked:
+     * the pounce asks it itself.
+     */
+    public boolean inReviveReach(Player p) {
+        if (!running() || copies.isEmpty()) return false;
+        boolean participant = false;
+        for (RingFixture.Participant part : port.participants()) {
+            if (part.id().equals(p.getUniqueId())) { participant = true; break; }
+        }
+        if (!participant) return false;
+        Location feet = p.getLocation();
+        for (Copy c : copies.values()) {
+            if (!c.revivable || !c.body.isValid() || p.getUniqueId().equals(c.player)) continue;
+            if (c.body.getWorld() != feet.getWorld()) continue;
+            if (feet.distance(c.body.getLocation()) <= fight.revive().radiusBlocks()) return true;
+        }
+        return false;
+    }
+
     /** F9e c: the living participants offered to this copy's revive, and what came of it. */
     private void offerRevive(Copy c, Location at) {
         java.util.List<io.github.butterflysmp.rpg.core.fight.ReviveTracker.Attempt> attempts = new java.util.ArrayList<>();

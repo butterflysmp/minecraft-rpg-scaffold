@@ -71,7 +71,9 @@ class FightRewardContentTest {
     void theShippedSourcesPoolsAreExactlyThese() {
         Map<Rarity, List<String>> want = new EnumMap<>(Rarity.class);
         want.put(Rarity.LEGENDARY, List.of("dragons_plume"));
-        want.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void", "voidren_eye"));
+        // RESTATED 2026-12-18 (K1: + skreel_spear, K3; Ben: "This will drop from the dragon fight as well"): was
+        // [knell_beam, whisper_of_the_void, voidren_eye].
+        want.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void", "voidren_eye", "skreel_spear"));
         assertEquals(want, dragonFight(false).pools());
         assertFalse(dragonFight(false).pools().containsKey(Rarity.RARE), "no rare pool");
         assertEquals(List.of("dragons_plume"), dragonFight(false).pools().get(Rarity.LEGENDARY), "the legendary pool");
@@ -120,12 +122,22 @@ class FightRewardContentTest {
         assertEquals("legendary 2.000%, epic 98.000%, rare 0.000%, nothing 0.000%", table);
         assertEquals("epic 98.000%, rare 0.000%, legendary 2.000%", gave);
         assertTrue(FightRewards.alwaysGives(s.table(), s.pools()), "a roll always gives one item");
-        // Per item, uniform within a rarity (Ben, 2026-11-19): the Plume, then each of the three epics.
-        String perItem = String.format(Locale.ROOT, "dragons_plume %.3f knell_beam %.3f whisper_of_the_void %.3f"
-                        + " voidren_eye %.3f", 100 * given.get(Rarity.LEGENDARY), 100 * given.get(Rarity.EPIC) / 3,
-                100 * given.get(Rarity.EPIC) / 3, 100 * given.get(Rarity.EPIC) / 3);
+        // Per item, uniform within a rarity (Ben, 2026-11-19): each pool's items, its rarity's given share over the pool's
+        // LOADED size. RESTATED 2026-12-18 (K1: + skreel_spear, K3): the divisor was a literal 3, so a fourth epic left this
+        // green at 32.667 each; it is now the pool's own size, read from the load. Was "dragons_plume 2.000 knell_beam 32.667
+        // whisper_of_the_void 32.667 voidren_eye 32.667".
+        StringBuilder each = new StringBuilder();
+        for (Rarity r : List.of(Rarity.LEGENDARY, Rarity.EPIC)) {
+            List<String> pool = s.pools().get(r);
+            for (String item : pool) {
+                each.append(each.isEmpty() ? "" : " ").append(item)
+                        .append(String.format(Locale.ROOT, " %.3f", 100 * given.get(r) / pool.size()));
+            }
+        }
+        String perItem = each.toString();
         System.out.println("F11 ODDS per item " + perItem);
-        assertEquals("dragons_plume 2.000 knell_beam 32.667 whisper_of_the_void 32.667 voidren_eye 32.667", perItem);
+        assertEquals("dragons_plume 2.000 knell_beam 24.500 whisper_of_the_void 24.500 voidren_eye 24.500"
+                + " skreel_spear 24.500", perItem);
     }
 
     /**

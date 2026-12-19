@@ -1,0 +1,11 @@
+# The id of this visual is its filename: skreel_spear_launch.
+#
+# THE SKREEL SPEAR'S LAUNCH (the seat's brief K2, 2026-12-18): once, at his feet as he leaves the ground. The Skreel's
+# launch sound (content/mobs/skreel.yml, pounce.launch_sounds: entity.spider.hurt, 1.0, 1.0). Key READ present in the
+# pinned 26.3 jar's net/minecraft/sounds/SoundEvents.class, 2026-12-18.
+
+steps:
+  - type: sound
+    key: entity.spider.hurt
+    volume: 1.0
+    pitch: 1.0

@@ -1,0 +1,12 @@
+# The id of this visual is its filename: skreel_spear_full.
+#
+# THE SKREEL SPEAR'S CHARGE IS FULL (the seat's brief K2, 2026-12-18): once, on the tick the held Shift reaches
+# charge_ticks, so he knows a release now launches. The whole cue is a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: a
+# note-block pling, in the file form every visual here takes. Key READ present in the pinned 26.3 jar's
+# net/minecraft/sounds/SoundEvents.class, 2026-12-18.
+
+steps:
+  - type: sound
+    key: block.note_block.pling
+    volume: 1.0
+    pitch: 1.5
