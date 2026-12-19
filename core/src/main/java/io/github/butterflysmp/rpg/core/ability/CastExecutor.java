@@ -282,9 +282,16 @@ public final class CastExecutor {
      *
      * <p>A method rather than a local, now that {@link #execute} and {@link #executeFan} both need
      * it: two copies of this expression is two places for the rule to drift.
+     *
+     * <p><b>OR THE TRIGGER SAYS IT WEARS</b> (Ben, 2026-12-19: "Yes, the Breacher should wear one a shot"; the seat's
+     * mechanism): a weapon trigger that authors {@code wears: true} ({@link AbilityDefinition#wears}) is charged exactly
+     * as a basic attack is, at the same three sites and the same moment (at commit for a shot, so ONE use a press
+     * however many pellets land). Its damage stays a literal: it is NOT made a basic attack, so the tooltip, the cooldown
+     * scaler and every other reader of {@code isBasicAttack} see it as before. Only the Breacher's {@code right_click}
+     * authors it. Public so the content test can name every shipped trigger that wears.
      */
-    private static boolean charges(AbilityDefinition ability) {
-        return DamagePayload.isBasicAttack(ability.onHit());
+    public static boolean charges(AbilityDefinition ability) {
+        return DamagePayload.isBasicAttack(ability.onHit()) || ability.wears();
     }
 
     /**
@@ -719,7 +726,9 @@ public final class CastExecutor {
                 // B2: the swing is made by the weapon in hand NOW, so its behaviours are read now.
                 .withBehaviours(world.behavioursOf(caster.id())),
                 target, target.state().position(), knockback);
-        if (DamagePayload.isBasicAttack(ability.onHit())) onBasicAttackUse.run();
+        // The one rule (charges), as the other two sites ask it. Reached only for a vanilla-driven melee trigger, which is a
+        // basic attack by construction (BasicMelee), so for every shipped weapon this is the isBasicAttack it replaced.
+        if (charges(ability)) onBasicAttackUse.run();
     }
 
     /**
@@ -1944,7 +1953,8 @@ public final class CastExecutor {
         List<io.github.butterflysmp.rpg.core.ability.effect.EffectSpec> onHit =
                 BehaviourCasts.replaceDamage(ability.onHit(), amount, beam.element());
         AbilityDefinition focused = new AbilityDefinition(ability.id(), ability.displayName(), ability.element(),
-                ability.cooldownTicks(), ability.cost(), ability.cast(), onHit, ability.description(), ability.onCast());
+                ability.cooldownTicks(), ability.cost(), ability.cast(), onHit, ability.description(), ability.onCast(),
+                ability.wears());
         world.traceFocusedBeam(source.id(), ability.id(), aim.origin(), beam.range(), pressTick);
         launchRay(focused, source.withPayloadDamage(amount), aim,
                 new CastSpec.Ray(beam.range(), ray.beam(), false, ray.tolerance()));

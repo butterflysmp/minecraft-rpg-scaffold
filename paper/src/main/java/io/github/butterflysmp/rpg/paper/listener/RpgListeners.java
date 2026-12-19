@@ -4611,6 +4611,10 @@ public final class RpgListeners implements Listener {
      * item (mining, a hit, tilling, stripping, a path, shearing an entity or a block) reaches {@code ItemStack.hurtAndBreak},
      * which raises this event before {@code applyDamage}, where the break is. HIGHEST, so the amount it cuts is the one the
      * other handlers left; none of them touches a tool.
+     *
+     * <p>A MINTED WEAPON IS FLOORED HERE TOO (the seat's G2, 2026-12-19): a sword's or spear's vanilla wear (a landed hit,
+     * a broken block) stops one use short of its maximum, through the same helper ({@code ToolWear.decideWeapon}). A weapon
+     * vanilla shoots never arrives: {@link #onVanillaShotWeaponWear} cancels its wear first, and this ignores cancelled.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onToolItemDamage(PlayerItemDamageEvent event) {
