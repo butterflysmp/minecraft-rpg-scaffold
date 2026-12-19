@@ -4988,3 +4988,31 @@ it. Run the gate's own tests on the notes before the push. CI on `e2730ad7` is n
 Read bound to the PR's head (`gh pr view 611 --json headRefOid,statusCheckRollup`): head `e2730ad7`, `build COMPLETED
 SUCCESS` twice; `gh run list --commit`: `pull_request completed success`, `push completed success`. Ben is told.
 #611 stays open as the next stack's base. Nothing is being built; update 5's contents are Ben's to name.
+
+### 2026-12-19, 10:06 (clock read). UPDATE 5 OPENS. BEN RULES A SUMMON DISMISS: "Left click the summon with its summon weapon to despawn it. Nothing more."
+
+**Ben's words.** He asked: *"Is there a way to despawn Summons?"* The seat READ `SummonRemoval` on `5f77add2` and
+answered no: a summon leaves only by death, the void, its owner's death, quit or world change, or a recast's replace.
+It suggested Shift + right click, free, with the cooldown and mana his call. He typed: *"Left click the summon with
+its summon weapon to despawn it. Nothing more."* The seat's suggestion is dropped; his input wins.
+
+**The seat's reading of "Nothing more", built as mechanism and listed OPEN FOR BEN where a player could notice:** the
+dismiss is the whole feature. No cost and no refund; the weapon's cooldown keeps running; no message, sound or visual
+is added; no tooltip line says it exists; the weapon's own left click (the direct order on the Whistle, the Lantern
+and the golem seeds) does not also fire for that click. Only the owner, only with the weapon that made that summon,
+only in the main hand.
+
+**Brief (scratch, never committed):** `u5/brief-summon-dismiss.md`, 92 lines, the rule book's seven parts. Branch
+`u5/a-summon-dismiss` from `docs/fourth-update-notes` `e2730ad7f004aaf284a07ba3ccdf5f6c1f035e03` (PR #611), FULL by
+list 1 (`core/**/summon/**`, `paper/**/summon/**`, `RpgListeners.java`). One pure decision in core, a new
+`SummonRemoval.DISMISS`, through `SummonRemovals.remove`. Pre-ruled: a ridden summon is dismissed like any other and
+he is ejected; all game modes but spectator; vanilla's own reach. Six mutations named. STOP if the click cannot be told
+apart before damage logic, or the left-click trigger cannot be suppressed without a static, a lock or a packet
+listener.
+
+**Handed to:** one builder (Opus, `general-purpose`, its own worktree). The wire at the hand-off: 5 heads; `master`
+`5f77add2`, `docs/fourth-update-notes` `e2730ad7`.
+
+**NOT YET BRIEFED, owed from update 4's notes (section C), the seat's to give out next on top of this piece:** #589's
+same-world check and the missing target-seam test; the stale comments in `Keys.java` and `WeaponItems`; the stale
+PLAYTEST line; the selftest restore of his quiver; a `mount` step's empty hand.
