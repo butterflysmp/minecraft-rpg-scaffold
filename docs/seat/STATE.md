@@ -3688,3 +3688,25 @@ restacks `u4/r-durability-by-rarity` onto the new head (a range-diff, as on 2026
 **Told to Ben:** the hunger side effect and the flash's timing (with #602's summary); the seat's error and the
 amendment (with this entry). **BEN, 2026-12-19, verbatim: "can you summarize what changes Update 4 has?"** Answered
 from the PR titles on the wire and the entries above.
+
+### 2026-12-19, 02:30 (clock read). BEN RULES REPAIR'S LAYOUT: THE ANVIL'S OWN, ITEM LEFT, MATERIAL MIDDLE, OUTPUT RIGHT
+
+**BEN, 2026-12-19, verbatim:** "I want the repair to use the same layout that the anvil has right now, The first slot
+for the item you want repaired, and the middle slot for the repair material, the right slot as the output"
+
+- He wrote it after the seat's summary of update 4 said "Repair in the Anvil screen (I'll show you a layout first)".
+- **The seat's reading:** no new screen and no new slot. TARGET (20) takes the worn item, DONOR (22) takes the repair
+  material, OUTPUT (24) shows the repaired item. Which of the screen's two jobs runs is told by what is in the middle
+  slot: gear of ours is today's gear-score transfer, unchanged; a repair material is a repair.
+- **ONE ASK, put to Ben in the seat's message:** today the right slot is a preview that can never be taken, and the
+  confirm button (3 seconds to arm) does the work. Does repair work the same way, or is the repaired item TAKEN from
+  the right slot as in the normal game? The seat recommends the confirm button, as today.
+- **The seat's placeholders, told to Ben (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN):** a repair costs the material
+  only, no XP (his "The item's own material"); one material restores a quarter of the bar and one confirm uses as
+  many as it takes to fill the bar, up to four, the rest staying in the slot and coming back on close ("as in the
+  normal game"); a broken item can be repaired; an unworn item and a wrong material are refused with a line of text;
+  string for bows, crossbows and slingshots and an iron ingot for shears (the entry of about 02:12).
+- **Mechanism, the seat's, for the brief:** the repair materials are a content table, executed in tests without a
+  server, its vanilla-backed rows equal to the seat's jar read; the decision is pure in core beside
+  `AnvilTransfer`. The brief waits for the durability PR (a quarter of the bar is a quarter of the rarity's number).
+- Running: the lava-sound builder (amendment 1), the durability builder.
