@@ -11,6 +11,7 @@ import io.github.butterflysmp.rpg.core.combat.FireCadence;
 import io.github.butterflysmp.rpg.core.combat.Ignite;
 import io.github.butterflysmp.rpg.core.combat.DamageScale;
 import io.github.butterflysmp.rpg.core.combat.RerouteDamagePrice;
+import io.github.butterflysmp.rpg.core.combat.RerouteTick;
 import io.github.butterflysmp.rpg.core.mob.MobDamagePricing;
 import io.github.butterflysmp.rpg.core.mob.VanillaDifficulty;
 import io.github.butterflysmp.rpg.core.combat.DamageWindow;
@@ -4167,9 +4168,15 @@ public final class RpgListeners implements Listener {
      * reroutes like any other. Ours is a SHIELD enchant reflected through {@code applyDamage}, which
      * raises no event. Two sources, not one mechanism applied twice.)
      *
-     * <p><b>No window claim.</b> {@link MeleeHits}' window is melee's anti-spam guard, keyed on our own
-     * hit history. Environmental cadence is vanilla's, and tokening rather than cancelling is what
-     * preserves it -- lava keeps damaging every ten ticks because vanilla's i-frames survive the ride.
+     * <p><b>No MELEE window claim.</b> {@link MeleeHits}' window is melee's anti-spam guard, keyed on our own
+     * hit history. <i>Corrected 2026-12-19:</i> this paragraph went on to say that environmental cadence is
+     * vanilla's and that tokening preserves it, "lava keeps damaging every ten ticks because vanilla's i-frames
+     * survive the ride". That was disproved by GATE-vanilla-damage's D3 (2026-09-06): the token poisons vanilla's
+     * ratchet, and the cadence is OURS, through {@link DamageWindow}'s claim below. And since Ben's bug of
+     * 2026-12-19 ("Bug, when a player is in lava, the lava sound plays every tick") a WORLD HAZARD's tick with an amount
+     * that the window absorbs is CANCELLED, not tokened ({@code RerouteTick}); an absorbed event with no amount, or one
+     * an entity dealt, keeps its token and floor (amendment 1, Z1, after the first-pass review of 2026-12-19), and every
+     * exit where damage lands still tokens.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEnvironmentalDamage(EntityDamageEvent event) {
@@ -4216,8 +4223,11 @@ public final class RpgListeners implements Listener {
         // consume window budget: claiming first would let a zero-damage fire tick open a window that
         // absorbs a real lava hit for the next ten ticks (DamageWindow.claim's ratchet arm), which
         // would make being scorched a DEFENSIVE BUFF against lava. It still tokens and still floors,
-        // because it must not reach vanilla either -- the same shape as the absorbed branch below,
-        // minus the claim.
+        // because it must not reach vanilla either. (It was "the same shape as the absorbed branch
+        // below, minus the claim". Since 2026-12-19, on Ben's "Bug, when a player is in lava, the lava
+        // sound plays every tick", a world hazard's absorbed tick with an amount is CANCELLED there, and
+        // only the other absorbed events (no amount, or an entity's hit; amendment 1, Z1) keep this
+        // shape. This gate was not in that change.)
         //
         // NAMED DEBT: THIS SUPPRESSES ONE MEMBER OF A FAMILY OF FOUR, AND THE OTHER THREE DOUBLE-DIP.
         //
@@ -4292,12 +4302,29 @@ public final class RpgListeners implements Listener {
                 ? VanillaDifficulty.undifficulted(eventAmount, difficultyOf(target.getWorld()),
                         event.getDamageSource().scalesWithDifficulty(), isGuardianBeam(event))
                 : eventAmount;
+        // A WORLD HAZARD'S ABSORBED TICK IS CANCELLED, NOT TOKENED (Ben's bug, 2026-12-19: "Bug, when a player is in lava,
+        // the lava sound plays every tick"). Core's RerouteTick decides it, on the claim's answer, the amount the claim was
+        // given, and whether an entity dealt the hit. Vanilla's Entity.lavaHurt plays its burn sound whenever hurtServer
+        // returns true, and a token made it return true on every tick the window absorbs (the token is vanilla's lastHurt,
+        // so its ratchet admits each): 20 sounds a second for two hits. Cancelled, hurtServer returns false before lastHurt
+        // or the cooldown is written, so the tick does nothing in vanilla either. No floor: a cancelled event moves no
+        // vanilla health (READ, actuallyHurt returns at its cancelled check, before setHealth).
+        //
+        // EVERY OTHER ABSORBED EVENT KEEPS ITS TOKEN AND ITS FLOOR, as before this rule (amendment 1, Z1, 2026-12-19, after
+        // the first-pass review of that day found the first cut too wide): an event with no amount (the claim answers 0
+        // for it before reading any window, so its 0 is not an absorption) and an ENTITY's hit (an arrow, a trident, an
+        // explosion, Thorns), which Ben's bug never concerned and whose vanilla handling follows hurtServer's answer (READ:
+        // an arrow answered false is deflected back, a cancelled explosion pushes nobody).
+        //
+        // Either absorbed branch resolves no shield and wears no durability, because nothing landed. Every exit where damage
+        // lands keeps its token. (This exit was said here to be "logged with applied=0"; it wrote no line before
+        // 2026-12-19, and writes none now.)
         double toDeal = damageWindow.claim(id, vanillaAmount, false);
+        if (RerouteTick.decide(vanillaAmount, toDeal, event instanceof EntityDamageByEntityEvent) == RerouteTick.Vanilla.CANCEL) {
+            event.setCancelled(true);
+            return;
+        }
         if (toDeal <= 0.0) {
-            // Absorbed. It still tokens and still floors -- it must not reach vanilla either -- but it
-            // resolves no shield and wears no durability, because nothing landed. Logged with
-            // applied=0 so an absorbed event is VISIBLE rather than silent: a window that is working
-            // and a handler that never fired must not look the same in the log.
             event.setDamage(TOKEN_DAMAGE);
             floorSoTokenCannotKill(target);
             return;
