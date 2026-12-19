@@ -3196,3 +3196,29 @@ EQUAL`.
 
 **The bug-fix line of update 4 is now one row:** #596 `9234c730` -> #597 `37cefe73` -> #598 `3594d12d` -> #599
 `afaeca3a`. A first-pass review (Sonnet) of #599 is running; its CI is read next.
+
+### 2026-12-19. #599: THE FIRST-PASS REVIEW FOUND ONE REAL DEFECT (THE BROKEN NOTICE). AMENDMENT 2 (N1, N2) BRIEFED
+
+**First-pass review (Sonnet, READ only) of `afaeca3a`:**
+
+- **DEFECT, confirmed by the seat from the code it had already read:** `ToolDurability.floorVanillaWear` returns at
+  `if (landed == amount) return;` before the notice, and asks `crossesIntoBroken` only in the cut branch. The
+  ordinary crossing (a pickaxe at 248 of 250 mining one block) lands on 249, broken, with no notice; the player first
+  hears of it at the next refused break. `ToolDurabilityWiringTest` pins that order. **The seat read this function
+  twice (the build and amendment 1) and did not see it. The seat's error.**
+- No finding in: the arithmetic (no overflow, never above `max - 1`, never more than vanilla's amount); other gear
+  (the `ours` test is the tool id, so weapons, bows, shields, armour, spears, rods and tridents are untouched); the
+  six refusals (one hand never affects the other; `DENY` on the item leaves doors and chests working); the patch arm
+  (an unbroken tool, a bare hand and a vanilla tool reach `mining.onBlockDamage` as before); threading and banned
+  patterns.
+- Pins missing from the wiring test: the creative exemption, `RIGHT_CLICK_BLOCK` and `DENY`, the dispenser's
+  `SHEARS` check, the cancels in the refusals.
+- Recorded, OPEN FOR BEN: a broken tool still hits (the builder READ it as a punch for 5; the reviewer inferred the
+  tool's vanilla damage: unexecuted either way); a broken tool's dig shows the crack and the block comes back; a
+  broken non-pickaxe on a patch now gets the tool notice in place of "You need a pickaxe"; the notice says "repair
+  it" and nothing repairs in play.
+
+**AMENDMENT 2** (scratch `u4/amend-tools-floor-2.md`), with the builder, from `afaeca3a`: N1, the whole wear decision
+becomes one pure core value (leave / set to N / cancel, and notify) EXECUTED in tests written first, so the notice
+follows the wear that crosses whatever happened to the amount; N2, the missing pins. Mutations 8 to 12. CI on
+`afaeca3a` is not read: the head is about to move.
