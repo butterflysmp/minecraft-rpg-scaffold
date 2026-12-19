@@ -236,6 +236,7 @@ public final class WeaponItems {
      *
      * <p>It is also where the ordering problem dies. {@code mint} builds display from current
      * content and cannot know this item's enchants; {@code remint} carries the raw blob across
+     * (2026-12-19: raw unless it is a canonical {@code v1} string the candidate cap cuts; see {@code carryEnchants})
      * FIRST and calls this after, so lore is never built before the state it describes has arrived.
      * Getting this backwards -- the obvious arrangement, where remint prepends onto whatever mint
      * produced -- is fine today and doubles the block the moment the roster pass gives {@code mint}
@@ -454,6 +455,10 @@ public final class WeaponItems {
      * this one cannot parse, arrives on the fresh item byte for byte -- so a version skew degrades
      * to "renders as unenchanted until you update" instead of "silently rewritten into the old
      * grammar, losing whatever the new one added". Only READERS parse; the carry moves bytes.
+     *
+     * <p><b>EXCEPT ONE CASE, SINCE 2026-12-19</b> (Ben's "Bottom one, no refund"): a CANONICAL {@code v1} string whose
+     * candidate cap cuts a column is rewritten to the cut alone ({@code GearItems.carriedEnchantData}, via
+     * {@code EnchantCodec.recapped}). Every other string, a future grammar's included, still moves byte for byte.
      *
      * <p>It is also what makes {@code EnchantCodec.decode}'s unknown-version arm safe to write as
      * "return empty": that arm would be data loss if this method round-tripped through it.

@@ -42,7 +42,9 @@ final class EnchantCharge {
         return switch (intent) {
             case UNLOCK -> 1;
             case LEVEL_UP -> currentLevel + 1;
-            case ACTIVATE, AT_MAX, EMPTY, UNKNOWN_ENCHANT -> FREE;
+            // 2026-12-19: UNEQUIP is free as ACTIVATE is (a level rides the candidate, so taking it off costs nothing and
+            // putting it back costs nothing), and NOTHING changes nothing.
+            case ACTIVATE, AT_MAX, EMPTY, UNKNOWN_ENCHANT, UNEQUIP, NOTHING -> FREE;
         };
     }
 }
