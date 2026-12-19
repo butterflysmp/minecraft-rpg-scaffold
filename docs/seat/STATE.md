@@ -2909,3 +2909,28 @@ table and no rewriting of drops. A STOP if it changes damage, a status or anothe
 
 **Brief:** scratch `u4/brief-fire-kills-cook.md`; base `8ca08c42`, branch `u4/k-fire-kills-cook`, PR base
 `u4/j-buckler`, expected `Tier: FULL` (`paper/**/health/**`). It goes in update 4 unless Ben asks for it sooner.
+
+### 2026-12-18. THE COOKED-DROP FIX IS BUILT: PR #596 (FULL), `u4/k-fire-kills-cook` `9234c730`. NOT BOOTED
+
+**#596, `9234c730c11553dcd0b11900fc07111cfe3cfbe1`** (tree `b5b1e551`), one commit on `u4/j-buckler` `8ca08c42`;
+5 files; `Tier: FULL (reason 1)`.
+
+- **READ by the seat from origin:** core `FireKill.cooks` is true only for a DAMAGE change that reached zero, not on a
+  player, whose element equals `"fire"`. `FireKill.die` sets an UNLIT body to 20 fire ticks, runs the death, and in a
+  `finally` puts the old ticks back if the body is not dead. `MobDeathSystem.onChange` wraps its one `setHealth(0)` in
+  it, inside `credit.during`. Main code changed: those two files only. No drops rewritten, no item table.
+- **Builder's word (READ with `javap` and the loot JSON of the pinned 26.3 server jar):** the cooked drop is
+  `furnace_smelt` on the victim's `is_on_fire`, which is `!fireImmune() && remainingFireTicks > 0`; `setFireTicks`
+  raises no event; `setHealth(0)` drops loot before the death event, inside our call. A dead body takes no burn damage
+  (`hurtServer` returns false), Scorch and Ignite read `isScorched`, not the flame. `HealthChange` already carried the
+  element. 16 loot tables cook; beyond meat and fish the only change is the rare potato of zombie, husk and
+  zombie_villager dropping baked. Suite: core 3809, storage 138, paper 4115, 0 failures; five mutations each red.
+- **OPEN FOR BEN, all SEAT or builder placeholders:** every fire-element kill cooks, not the Flint Staff alone; a mob
+  killed by fire IN WATER OR RAIN still cooks (his E1 ruling on water covers Scorch and Ignite, not this); 20 ticks
+  of flame on the corpse; an Ignite blast's kill cooks too.
+- **NOT PROVEN BY ANY TEST:** a real mob dying and what it drops. Gate rows owed, listed in the PR: Flint Staff cow
+  cooked; a non-fire control raw; a scorched cow with no second Ignite; a cow in water; a fire-killed zombie's corpse.
+- **Brief error, the seat's:** it said the Flint Staff applies "no status"; true of its YAML, but the fire element
+  itself accrues Scorch (`fire.yml`). The cause stood, because a killing blow accrues nothing.
+
+A first-pass review (Sonnet) is running; CI is read below.
