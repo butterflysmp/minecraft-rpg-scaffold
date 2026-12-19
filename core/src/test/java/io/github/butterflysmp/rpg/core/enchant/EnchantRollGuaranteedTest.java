@@ -34,12 +34,12 @@ class EnchantRollGuaranteedTest {
 
     /**
      * Ben's cascade. READ ({@code CandidateCascade.count}): it takes ONE DRAW PER TIER IT TRIES, rarest first, and none for
-     * the last (guaranteed) tier; a pool of 0 takes none. So a draw of 0.99 misses three tiers and lands the fourth: three
-     * draws for the count, then one per candidate picked.
+     * the last (guaranteed) tier; a pool of 0 takes none. So a draw of 0.99 misses two tiers and lands the third: two
+     * draws for the count, then one per candidate picked. (Three tiers since 2026-12-19: Ben's 4-at-10% tier is gone.)
      */
     private static final CandidateCascade BENS = new CandidateCascade(List.of(
-            new Tier(4, 0.10), new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));
-    private static final CandidateCascade ALWAYS_FOUR = new CandidateCascade(List.of(new Tier(4, 1.0)));
+            new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));
+    private static final CandidateCascade ALWAYS_THREE = new CandidateCascade(List.of(new Tier(3, 1.0)));
 
     private static Double[] repeat(double v, int n) {
         Double[] out = new Double[n];
@@ -67,27 +67,27 @@ class EnchantRollGuaranteedTest {
 
     @Test
     void theGuaranteedOneIsListedFirstAndTheRestRollsBesideIt() {
-        // Slot 0: the REST is [staff_behaviour] (size 1): 3 tier draws + 1 pick = 4. Slot 1: no element, 0.
-        // Slots 2 and 3: [attunement] (size 1): 4 each. Total 12. This row pins the ORDER and the locks; the next one
+        // Slot 0: the REST is [staff_behaviour] (size 1): 2 tier draws + 1 pick = 3. Slot 1: no element, 0.
+        // Slots 2 and 3: [attunement] (size 1): 3 each. Total 9. This row pins the ORDER and the locks; the next one
         // pins that the guaranteed one is kept out of the cascade's pool.
-        Draws draws = new Draws(repeat(0.99, 12));
+        Draws draws = new Draws(repeat(0.99, 9));
         EnchantState state = EnchantRoll.roll("staff", Optional.empty(), Has.EVERY, GearClass.MAGE, ROSTER, BENS, draws);
         assertEquals(List.of("staff_tune", "staff_behaviour"), ids(state.slots().get(0)),
                 "the guaranteed one FIRST, though the roster lists it after the behavioural one");
         assertEquals(EnchantSlot.NONE, state.slots().get(0).activeIndex(), "nothing active: the player buys");
         assertTrue(state.slots().get(0).candidates().stream().allMatch(c -> c.level() == 0), "every candidate locked");
-        assertEquals(12, draws.taken, "the guaranteed one consumed no draw");
+        assertEquals(9, draws.taken, "the guaranteed one consumed no draw");
     }
 
     @Test
     void anEmptyRestConsumesNoDrawForTheSlot() {
-        // The wand's pool is its guaranteed one alone, so the REST is empty: slot 0 takes NO draw. Slots 2 and 3 take 4
-        // each (3 tier draws + 1 pick), 8 in all; only 8 are supplied, so one draw spent on slot 0 runs the source dry.
-        Draws draws = new Draws(repeat(0.99, 8));
+        // The wand's pool is its guaranteed one alone, so the REST is empty: slot 0 takes NO draw. Slots 2 and 3 take 3
+        // each (2 tier draws + 1 pick), 6 in all; only 6 are supplied, so one draw spent on slot 0 runs the source dry.
+        Draws draws = new Draws(repeat(0.99, 6));
         EnchantState state = EnchantRoll.roll("wand", Optional.empty(), Has.EVERY, GearClass.MAGE, ROSTER, BENS, draws);
         assertEquals(List.of("wand_tune"), ids(state.slots().get(0)));
         assertEquals(List.of("attunement"), ids(state.slots().get(2)));
-        assertEquals(8, draws.taken, "slots 2 and 3 only");
+        assertEquals(6, draws.taken, "slots 2 and 3 only");
     }
 
     @Test
@@ -96,23 +96,23 @@ class EnchantRollGuaranteedTest {
         roster.add(Rollable.forWeapon("g1", null, Requires.NONE, "staff", true));
         roster.add(Rollable.forWeapon("g2", null, Requires.NONE, "staff", true));
         for (int i = 0; i < 5; i++) roster.add(Rollable.forWeapon("b" + i, null, Requires.NONE, "staff"));
-        // ALWAYS_FOUR offers 4 with no draw; with two guaranteed there is room for 2 more: 2 picks of 0.0 (each the first
+        // ALWAYS_THREE offers 3 with no draw; with two guaranteed there is room for 1 more: 1 pick of 0.0 (the first
         // of what remains). No normal enchant in this roster, so slots 1-3 draw nothing.
-        Draws draws = new Draws(repeat(0.0, 2));
-        EnchantState state = EnchantRoll.roll("staff", Optional.empty(), Has.EVERY, GearClass.MAGE, roster, ALWAYS_FOUR,
+        Draws draws = new Draws(repeat(0.0, 1));
+        EnchantState state = EnchantRoll.roll("staff", Optional.empty(), Has.EVERY, GearClass.MAGE, roster, ALWAYS_THREE,
                 draws);
         assertEquals(EnchantRoll.MAX_CANDIDATES, state.slots().get(0).candidates().size());
-        assertEquals(List.of("g1", "g2", "b0", "b1"), ids(state.slots().get(0)));
+        assertEquals(List.of("g1", "g2", "b0"), ids(state.slots().get(0)));
     }
 
     @Test
     void aWeaponNoGuaranteedEnchantNamesRollsAsToday() {
         Rollable plain = Rollable.forWeapon("plain", null, Requires.NONE, "rod");
-        Draws a = new Draws(repeat(0.99, 12));
+        Draws a = new Draws(repeat(0.99, 9));
         EnchantState state = EnchantRoll.roll("rod", Optional.empty(), Has.EVERY, GearClass.MAGE,
                 List.of(ATTUNEMENT, plain, WAND_TUNE), BENS, a);
         assertEquals(List.of("plain"), ids(state.slots().get(0)), "another weapon's guaranteed one is not offered");
-        assertEquals(12, a.taken, "3 tier draws and a pick for slot 0, as before the guaranteed candidate existed");
+        assertEquals(9, a.taken, "2 tier draws and a pick for slot 0, as before the guaranteed candidate existed");
     }
 
     @Test

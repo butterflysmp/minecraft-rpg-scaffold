@@ -153,7 +153,7 @@ class DrummingBeatContentTest {
     @Test
     void slotZeroOverManyRolls() {
         var roster = EnchantRollItems.roster(shipped(new ArrayList<>()).all());
-        var cascade = new CandidateCascade(List.of(new CandidateCascade.Tier(4, 0.10), new CandidateCascade.Tier(3, 0.40),
+        var cascade = new CandidateCascade(List.of(new CandidateCascade.Tier(3, 0.40),   // no 4-at-10% tier since 2026-12-19
                 new CandidateCascade.Tier(2, 0.70), new CandidateCascade.Tier(1, 1.0)));
         WeaponRegistry w = weapons();
         Random random = new Random(20261126L);

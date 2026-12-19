@@ -2,6 +2,7 @@ package io.github.butterflysmp.rpg.paper.content;
 
 import io.github.butterflysmp.rpg.core.enchant.CandidateCascade;
 import io.github.butterflysmp.rpg.core.enchant.CandidateCascade.Tier;
+import io.github.butterflysmp.rpg.core.enchant.EnchantRoll;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -18,17 +19,18 @@ import java.util.logging.Logger;
  *
  * <pre>
  *   tiers:                  # rarest first; the last guaranteed
- *     - candidates: 4
- *       chance: 0.10
+ *     - candidates: 3
+ *       chance: 0.40
  *     ...
  *     - candidates: 1
  *       chance: 1.0
  * </pre>
  *
  * The WHOLE file is refused, by name and reason, for anything {@link CandidateCascade}'s constructor refuses (not rarest
- * first, a chance outside [0, 1], a count outside 1..4, a last tier that is not guaranteed, a guaranteed tier above
+ * first, a chance outside [0, 1], a count below 1, a last tier that is not guaranteed, a guaranteed tier above
  * another), and for a missing file, a missing {@code tiers:} or a tier missing a key. A refused file leaves
- * {@link CandidateCascade#ONE}: every slot offers one candidate, toward fewer, until it is fixed.
+ * {@link CandidateCascade#ONE}: every slot offers one candidate, toward fewer, until it is fixed. A tier ABOVE the
+ * column's bound (3 since 2026-12-19) is ignored with one warning instead, and the rest loads ({@link #parse}).
  *
  * <p>Its Loaded line prints each written chance and its TRUE odds, the way {@code LootLoader}'s does.
  */
@@ -44,7 +46,7 @@ public final class EnchantCandidatesLoader {
     public CandidateCascade load(File file) {
         try {
             if (!file.isFile()) throw new IllegalArgumentException("the file is missing");
-            CandidateCascade cascade = parse(YamlConfiguration.loadConfiguration(file));
+            CandidateCascade cascade = parse(YamlConfiguration.loadConfiguration(file), file.getName(), log::warning);
             log.info(loadedLine(cascade));
             return cascade;
         } catch (RuntimeException ex) {
@@ -54,7 +56,16 @@ public final class EnchantCandidatesLoader {
         }
     }
 
-    static CandidateCascade parse(ConfigurationSection root) {
+    /**
+     * The cascade the file declares.
+     *
+     * <p><b>A TIER ABOVE {@code EnchantRoll.MAX_CANDIDATES} IS IGNORED, NOT REFUSED (2026-12-19).</b> The column went from
+     * four to three (Ben), and a server whose content does not follow the jar (a dev server, by default) keeps its old
+     * file, whose first tier is {@code candidates: 4}. Refusing it would collapse EVERY column to one candidate. So that
+     * tier is skipped with ONE warning naming it and the file, and the rest loads. Every other refusal is unchanged. Only
+     * {@code EnchantCandidatesLoaderTest}'s stale-file row reaches this arm: the shipped file has no such tier.
+     */
+    static CandidateCascade parse(ConfigurationSection root, String fileName, java.util.function.Consumer<String> warn) {
         List<Map<?, ?>> raw = root.getMapList("tiers");
         if (raw.isEmpty()) throw new IllegalArgumentException("needs 'tiers:', a list of candidates and chance");
         List<Tier> tiers = new ArrayList<>();
@@ -66,12 +77,18 @@ public final class EnchantCandidatesLoader {
             if (n.doubleValue() != n.intValue()) {
                 throw new IllegalArgumentException("tier " + (i + 1) + " 'candidates' must be a whole number, was " + n);
             }
+            if (n.intValue() > EnchantRoll.MAX_CANDIDATES) {
+                warn.accept("Ignoring tier " + (i + 1) + " (candidates: " + n.intValue() + ", chance: " + c
+                        + ") in enchant candidates " + fileName + ": a column shows at most " + EnchantRoll.MAX_CANDIDATES
+                        + "; the other tiers load");
+                continue;
+            }
             tiers.add(new Tier(n.intValue(), c.doubleValue()));
         }
         return new CandidateCascade(tiers);
     }
 
-    /** {@code Loaded enchant candidates: 4 at 10.00% (truly 10.000%), 3 at 40.00% (truly 36.000%), ...}. */
+    /** {@code Loaded enchant candidates: 3 at 40.00% (truly 40.000%), 2 at 70.00% (truly 42.000%), ...}. */
     static String loadedLine(CandidateCascade cascade) {
         List<Double> odds = cascade.trueOdds();
         List<String> parts = new ArrayList<>();
