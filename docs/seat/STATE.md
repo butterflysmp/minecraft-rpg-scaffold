@@ -4298,3 +4298,46 @@ Running: the one-wear builder, the #606 reviewer. Waiting on Ben: the enchant bu
   corrected, `Keys.java` left (adapter) and owed.
 
 Running: the one-wear builder, the enchant builder (unequip, with U5 to U8).
+
+### 2026-12-19, 04:45 (clock read). ONE WEAR A HIT IS BUILT: #607 (FULL) `9aa0942b`. THE SEAT'S READ AND ONE RULING
+
+**#607 `u4/v-one-wear-a-hit`, READ by the seat from origin:** the wire reads
+`9aa0942bf026b9e3cef4690f245ad5fc0dd48bf2` (tree `6bae5aa9`), one commit on `09371f8a` (the tip of #606), 15 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`; the
+message's last line is the builder's Co-Authored-By. 27 heads on the wire. PR base `u4/u-enchant-three-rows` (the
+builder's read-back). CI: both runs pending at this reading.
+
+- **Read:** `HitWear.decide(oursCharged, fromHit, ...)` cancels only when both are true, else answers
+  `ToolWear.decideWeapon` (#604's floor); `HitWear.Window` is a map from player to the tick it was opened, `take`
+  removes the entry and answers true only in that same tick. It is an INSTANCE field of `RpgListeners` built on
+  `Bukkit::getCurrentTick`. Opened in `WeaponFire.land`'s wear hook right after `applyWearOnUse`; taken in
+  `onToolItemDamage` through a new supplier on `floorVanillaWear`, asked only for a weapon of ours (the mob handler
+  passes `() -> false`); closed by the ATTACK exhaustion event, a cancelled ENTITY_ATTACK event of that damager, a
+  block break, the next `PrePlayerAttackEntityEvent`, and a quit.
+- **The builder's word:** core 3903 (1 skipped), storage 138, paper 4202, 0 failures; the sweep's control PASS, 2891
+  files, 0 MIXED, CLEAN; ten mutation runs each red (two re-run after the marker missed); a grid of 416 cells; all
+  16 shipped swords and spears are charged by ours on a landed vanilla-driven hit. The rebase's one conflict was
+  `docs/PLAYTEST.md`, its line placed after the two below.
+- **Its jar READs (javap, 26.3):** within one `Player.attack` call the pre-attack event, the damage event, the
+  sweep, `itemAttackInteraction` -> `postHurtEnemy` -> `hurtAndBreak`, then the ATTACK exhaustion, in that order;
+  a spear's `stabAttack` the same, once a body. Its INFERRED step of #604 is now READ: a tokened, uncancelled hit
+  is a hurt, so vanilla's wear runs. Our melee wear runs inside the damage event, with no hop. A re-hit inside the
+  i-frames reaches no event, so nothing is charged.
+- **A fact the seat had wrong when it wrote to Ben:** a spear that strikes several bodies is charged by OURS once a
+  body, so a jab through two costs two. "One a hit" holds a body. To be said to Ben.
+- **Hits ours does not charge** (a player victim, a summon victim, a refused swing) still cost vanilla's one,
+  floored. OPEN FOR BEN, with #604's Unbreaking placeholder (now only block wear and uncharged hits).
+
+**THE SEAT'S RULING on its question (does a window that can stay open after its swing meet the brief's STOP):
+NO, ACCEPTED.** The window cannot outlive its tick (`take` compares the tick), and in the three paths where
+nothing takes it (creative, an invulnerable player, a blocked mob victim) a block break or the next swing closes
+it before any wear of that player's weapon could reach it. It is a transient per-tick marker in an instance
+field, the pattern `MeleeHits` already uses; not a static, not a lock.
+
+**Sent:** a first-pass review of #607 (Sonnet, READ only), asked hardest for a free hit, a free block, and a double
+wear that survives a closer firing early.
+
+**The stack's line now:** #603 r `f4cf2929`, #604 s `12b41fdb`, #605 t `db3d65e2`, #606 u `09371f8a`, #607 v
+`9aa0942b`; then w (un-equip, building) and x (the hover, briefed, not sent).
+
+Running: the enchant builder (unequip), the #607 reviewer.
