@@ -3514,3 +3514,18 @@ were working on".
 - The crashed session's scratch survives (`...\claude\s\680958642095\scratchpad`, briefs under `u4\`); this
   session's is `...\claude\s\334889395454\scratchpad`, with a worktree `wt-seat` on `docs/seat-handoff` that is
   never built in.
+
+### 2026-12-19, about 02:25. STOP 7 ANSWERED: BEN RULES HELD GEAR. "Keep the same share of the bar"
+
+- **The seat's ask, as Ben read it:** "Which do you want for gear players already hold: (1) keep the same share of
+  the bar, (2) keep the uses spent, as the code does today, or (3) everything arrives fully repaired once?" He was
+  told that under (2) diamond and netherite gear with more than 988 uses spent would arrive broken (kept,
+  repairable, unusable until repaired), and that the seat recommended (1): "a sword at half stays at half".
+- **BEN, 2026-12-19, verbatim: "Keep the same share of the bar".**
+- **What it binds (the seat's reading):** when an item a player already holds takes its rarity's new maximum, its
+  wear is rescaled so the bar shows the same fraction before and after. Nothing arrives broken that was not broken;
+  nothing is repaired by the update. The rounding, and what an item already at its floor becomes, are the seat's to
+  rule in the brief, with the numbers executed in a test.
+- **Also told to Ben, no answer asked or given:** any TNT, his own included, now damages a summon (#601).
+- Nothing is briefed for the durability balance or for repair: both wait for the two searchers. The lava-sound
+  builder is still running.
