@@ -4498,3 +4498,14 @@ Running: the #609 reviewer. No builder is running.
   unexercised: gate rows.
 
 No amendment to #609. No helper is running. **Awaiting Ben on stop 4** (is Update 4's content complete).
+
+### 2026-12-19, 05:42 (clock read). STOP 4 IS PASSED: UPDATE 4 IS COMPLETE (BEN). THE SEAT DESIGNS ITS ONE GATE
+
+**Asked** "Is Update 4's content complete, so I can design its gate, or is there more to add first?", **Ben typed:
+"Update 4 is complete, design the gate"**.
+
+So Update 4 is #585 to #609 (25 PRs) on the notes PR #592, its tip `u4/x-enchant-hover` `12bbab14`, all green on
+CI, none booted. Next, in order: (1) the seat collects the gate rows each PR owes and reads `gate-rows.md`,
+`booting.md` and the newest worked example at the stack's tip; (2) the seat writes the gate's brief (never
+committed); (3) a builder builds the gate PR, last on the stack; (4) the seat reads the gate file and the scenario
+whole from origin, with a first-pass review; (5) STOP 1: no boot without Ben's typed "ready".
