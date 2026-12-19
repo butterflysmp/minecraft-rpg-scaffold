@@ -4589,3 +4589,63 @@ UNREAD); no driver reaches `stabAttack` (WG5 UNREAD) or sends a middle click or 
   #603), never a PR body's stale one. A5: WG1 first, as before.
 
 Running: the gate's builder (resumed).
+
+### 2026-12-19, 07:01 (clock read). THE GATE IS PUSHED: PR #610, `gate/fourth-update` `431d465c`. THE SEAT'S OWN READ, WHOLE; TWO RULINGS; EIGHT WORDING FINDINGS
+
+**READ BY THE SEAT, FROM THE WIRE:** `gate/fourth-update` = `431d465cbf4a007e5d2fc395b04b19b586b6dd3e`, tree
+`9e4e14a6`, ONE commit on `u4/x-enchant-hover` `12bbab14`; 18 files; `--name-status`: `docs/PLAYTEST.md` (6 added),
+the new `docs/gates/GATE-fourth-update.md` (791 lines), the new scenario (1331 lines) and its index line, Java in
+`paper/**/selftest/**` only, tests. 0 CR in every changed blob (`tr -cd '\r' | wc -c`). 0 files outside the
+selftest package, docs and tests. 0 `flavor:` lines. The builder's own Co-Authored-By. CI on `431d465c`: build pass,
+build pass (read at 07:00). 31 heads on the wire.
+
+**READ BY THE SEAT, WHOLE:** both new drivers (D1 `break_block` = `Player#breakBlock`; D2 `shift_click_material` =
+the same `InventoryClickEvent` the existing `shift_click` raises, routed to `MenuRouting.shiftMove`, moving nothing
+itself); the gate document top to bottom; the scenario top to bottom, row against row.
+
+**THE BUILDER'S WORD, NOT THE SEAT'S:** 37 rows; planned damage 0.000; waits 1759 ticks, about 3 minutes of Ben's
+time; final suite core 3915 / storage 138 / paper 4255, 0 failures; sweep CLEAN (2907 files, 0 MIXED); R0's
+predicted lines executed by `GateFourthUpdateNumbersTest`.
+
+**NOT BUILT, AND THE SEAT'S RULINGS:**
+
+- **HS1 AND ASK1 (the hurt sound on Ben): UNREAD, RULED, 2026-12-19. NO ASK IN THIS GATE.** The builder's READ: no
+  shipped dev route reaches him through our own damage door (`/rpg damage` writes the stat; `/rpg mobdamage` keeps
+  only live mobs). The one route left is a live mob's ability (a Knell's beam, 65 at gear score 100). The seat does
+  not rule that in: it puts a live, targeting mob on the pad for one question about a sound, in a gate that
+  otherwise plans 0.000, and section 5 says prefer 0. Held by `PlayerHurtSoundTest` and #598's wiring tests; a
+  `docs/PLAYTEST.md` line is Ben's. **THE SEAT TOLD BEN THE ASK WOULD BE THE HURT SOUND; that is now wrong and he is
+  told so.**
+- **FT1 TO FT3 (the fight with waves off, and the reward): UNREAD, RULED, 2026-12-19,** on the brief's own clause:
+  no executable SAFETY sum for a live dragon (bite 80.0, wing 40.0, the push, the End's void). **THE SEAT TOLD BEN
+  THE REWARD WOULD BE TESTED WITH WAVES OFF; that is now wrong and he is told so.** Held by `FightRewardsTest` and
+  #591's hand-over tests. Ben can run the whole fight in creative.
+- RF1 pinning his level at 1 and restaging 13: ACCEPTED (the snapshot puts his Lifetime XP back; C6 reads
+  `lifetimeXp` before and after).
+- The INFERRED clauses the gate marks as reported, not bound (FK1's one-bolt kill, EN7's 110 and raw string, TL2's
+  `broke=false`, WG3's second hit, RF1's run): ACCEPTED as marked.
+
+**THE SEAT'S READS THAT CLOSED A DOUBT:** no class gate on a weapon's use exists (grep of `core` and `paper` main,
+controlled: 20 files name `WeaponClass`), so WG1, WG3, DU and SW2 do not need a `class:` step; the frozen
+GATE-third-update's sword rows set none either. The ridden wolf's speed is `bone_whistle_wolf.yml`'s `speed: 7.0`
+blocks a second (0.35 a tick), so RF1's 12 ticks are 4.2 blocks and it leaves a step whose edge is 2.5 blocks from
+it.
+
+**THE SEAT'S FINDINGS, ALL WORDING OR ORDER, NONE A ROW'S DESIGN (for amendment 2, with the review's):**
+
+- S1. The scenario's header comment says "VE2's v2"; the mob with its AI is e2.
+- S2. The WG and EN headers put the COMMITS' words in quote marks under Ben's name. A quote of Ben is his own typed
+  words: "1 a hit (Recommended)", "Yes, the Breacher should wear one a shot", his five numbered lines, "Bottom one,
+  no refund", "Make it work on accessories", "Both places", "Unique and three common ".
+- S3. The coordinate table puts RF1's wolf at (4.5, 4, 0.5). The seat computes 3.5: the wolf's `tp` runs from HIS
+  new place (block 2), `align` then `~1.5`. And "INFERRED under 10 blocks" has a READ figure: 0.35 a tick.
+- S4. FK1 and FK2 clean the items BEFORE the tag kill of the cow, so a cow that survived drops raw beef on the pad
+  after the cleanup. Kill the cow first.
+- S5. The try-it line for the fight does not name the reward; the gate does not read it, so it belongs there.
+- S6. "OPEN FOR THE SEAT" (the UNREAD list's first entry; calls 1 and 2) becomes the two rulings above, dated.
+- S7. EN2 and SW2 bind only an absence of change. Each needs its driver's own line (the click's, the attack's) as
+  the positive control, by named fields.
+- S8. The UNREAD list does not say Ben was told the ask and the reward were coming; the document should not need
+  to, but the PR body must not claim either.
+
+**OPEN:** the first-pass review of #610 (running). No approval yet. The gate stays editable.
