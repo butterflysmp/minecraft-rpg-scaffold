@@ -4982,3 +4982,9 @@ wire EQUAL; 5 heads.
 
 **OWED, for the next notes' writer:** a gate whose document is scanned by its own test binds the notes appended to
 it. Run the gate's own tests on the notes before the push. CI on `e2730ad7` is not yet read.
+
+### 2026-12-19, 09:51 (clock read). CI ON THE NOTES PR #611's CORRECTED HEAD `e2730ad7`: GREEN
+
+Read bound to the PR's head (`gh pr view 611 --json headRefOid,statusCheckRollup`): head `e2730ad7`, `build COMPLETED
+SUCCESS` twice; `gh run list --commit`: `pull_request completed success`, `push completed success`. Ben is told.
+#611 stays open as the next stack's base. Nothing is being built; update 5's contents are Ben's to name.
