@@ -59,7 +59,7 @@ class UnbreakingDurabilityContentTest {
         gear.addAll(new AccessoryLoader(q, 100.0).loadAll(new File(c, "accessories"), id -> false).all());
         EnchantRegistry enchants = EnchantLoader.withWeapons(q, id -> elements.find(id).isPresent(), w::find, false)
                 .loadAll(new File(c, "enchants"));
-        assertEquals(113, gear.size(), "CONTROL: the 113 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-18, K1: 112 -> 113, + skreel_spear; RESTATED 2026-12-18, R2: 111 -> 112, + voidren_eye; RESTATED 2026-12-18, R1: 110 -> 111, + whisper_of_the_void; RESTATED 2026-12-14: 103 -> 110, + the seven spears; RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
+        assertEquals(114, gear.size(), "CONTROL: the 114 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-18, Ben: + buckler, 113 -> 114; RESTATED 2026-12-18, K1: 112 -> 113, + skreel_spear; RESTATED 2026-12-18, R2: 111 -> 112, + voidren_eye; RESTATED 2026-12-18, R1: 110 -> 111, + whisper_of_the_void; RESTATED 2026-12-14: 103 -> 110, + the seven spears; RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
         assertTrue(enchants.find("unbreaking").isPresent(), "CONTROL: unbreaking loaded");
         return new Loaded(gear, EnchantRollItems.roster(enchants.all()), ShippedRides.over(w));
     }
@@ -120,7 +120,7 @@ class UnbreakingDurabilityContentTest {
         lost.sort(null);
         assertEquals(LOSE_UNBREAKING, lost);
         assertEquals(6, accessories, "CONTROL: the six accessories UniqueSlotContentTest counts");
-        assertEquals(113 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-18 (K1: 112 -> 113 gear, + skreel_spear, a netherite_spear with durability, so durable +1). // RESTATED 2026-12-18 (R2: 111 -> 112 gear, + voidren_eye, no durability, so in LOSE_UNBREAKING: durable unchanged). // RESTATED 2026-12-18 (R1: 110 -> 111 gear, + whisper_of_the_void, a bow, durable). // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
+        assertEquals(114 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-18 (Ben: + buckler: 113 -> 114 gear, a shield with durability, so durable +1). RESTATED 2026-12-18 (K1: 112 -> 113 gear, + skreel_spear, a netherite_spear with durability, so durable +1). // RESTATED 2026-12-18 (R2: 111 -> 112 gear, + voidren_eye, no durability, so in LOSE_UNBREAKING: durable unchanged). // RESTATED 2026-12-18 (R1: 110 -> 111 gear, + whisper_of_the_void, a bow, durable). // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
     }
 
     /**

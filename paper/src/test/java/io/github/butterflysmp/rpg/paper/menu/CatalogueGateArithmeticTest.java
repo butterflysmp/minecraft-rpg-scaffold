@@ -51,22 +51,22 @@ class CatalogueGateArithmeticTest {
     /** CT2: 93 listed, 3 pages of 45; the first page is entries 0 to 44, all "???" when nothing is found: 0 / 93. */
     @Test
     void ct2_93Listed_threePages_theFirstIs45() {
-        assertEquals(111, ALL.size());   // RESTATED 2026-12-18 (K1): + skreel_spear (110 -> 111); 2026-12-18 (R2): + voidren_eye (RESTATED: 109 -> 110); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 108 -> 109); 2026-12-14: + the seven spears (RESTATED: 101 -> 108); 2026-12-12: + the three gilded weapons (RESTATED, B7: 98 -> 101); 2026-12-06: + slingshot; 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
+        assertEquals(112, ALL.size());   // RESTATED 2026-12-18 (Ben: + buckler): 111 -> 112; RESTATED 2026-12-18 (K1): + skreel_spear (110 -> 111); 2026-12-18 (R2): + voidren_eye (RESTATED: 109 -> 110); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 108 -> 109); 2026-12-14: + the seven spears (RESTATED: 101 -> 108); 2026-12-12: + the three gilded weapons (RESTATED, B7: 98 -> 101); 2026-12-06: + slingshot; 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
         assertEquals(3, PageMath.pageCount(ALL.size(), CatalogueLayout.ENTRIES_PER_PAGE));
         assertEquals(45, PageMath.endIndex(0, CatalogueLayout.ENTRIES_PER_PAGE, ALL.size()));
-        assertEquals("chainmail_boots", ALL.get(0).id(), "slot 0");
-        assertEquals("wooden_sword", ALL.get(44).id(), "slot 44 (2026-12-14: the seven spears ahead of it, READ off the run, RESTATED: breacher -> wooden_sword; 2026-12-03: four armor entries ahead of it, READ off the run; GATE-catalogue read withered_shortbow)");
-        assertEquals("Discovered 0 / 111",   // RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
+        assertEquals("buckler", ALL.get(0).id(), "slot 0 (RESTATED 2026-12-18, Ben: + buckler, READ off the run: chainmail_boots -> buckler, which sorts first among the Armor entries)");
+        assertEquals("wooden_spear", ALL.get(44).id(), "slot 44 (RESTATED 2026-12-18, Ben: + buckler ahead of it, READ off the run: wooden_sword -> wooden_spear; 2026-12-14: the seven spears ahead of it, READ off the run, RESTATED: breacher -> wooden_sword; 2026-12-03: four armor entries ahead of it, READ off the run; GATE-catalogue read withered_shortbow)");
+        assertEquals("Discovered 0 / 112",   // RESTATED 2026-12-18 (Ben: + buckler: 111 -> 112); RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of()), ALL.size()));
     }
 
     /** CT3 and CT5: the Iron Helmet is entry 14 (slot 14, page 1); the Netherite Helmet 27; one found reads 1 / 93. */
     @Test
     void ct3_theIronHelmetIsSlot14_andOneFoundIs1Of93() {
-        assertEquals(14, ids(ALL).indexOf("iron_helmet"));
-        assertEquals(14, (int) CatalogueLayout.ENTRY_SLOTS.get(14));
-        assertEquals(27, ids(ALL).indexOf("netherite_helmet"));
-        assertEquals("Discovered 1 / 111",   // RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
+        assertEquals(15, ids(ALL).indexOf("iron_helmet"));   // RESTATED 2026-12-18 (Ben: + buckler, ahead of it, READ off the run): 14 -> 15
+        assertEquals(15, (int) CatalogueLayout.ENTRY_SLOTS.get(15));   // RESTATED 2026-12-18 (Ben: + buckler): slot 14 -> 15
+        assertEquals(28, ids(ALL).indexOf("netherite_helmet"));   // RESTATED 2026-12-18 (Ben: + buckler): 27 -> 28
+        assertEquals("Discovered 1 / 112",   // RESTATED 2026-12-18 (Ben: + buckler: 111 -> 112); RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of("iron_helmet")), ALL.size()));
         assertEquals("Iron Helmet", def("iron_helmet").displayName());
         assertEquals("Netherite Helmet", def("netherite_helmet").displayName());
@@ -81,11 +81,11 @@ class CatalogueGateArithmeticTest {
         CatalogueFilter armor = CatalogueMenu.stepped(CatalogueFilter.ALL, CatalogueLayout.CATEGORY_SLOT, +1, List.of());
         assertEquals(Optional.of(CatalogueCategory.ARMOR), armor.category());
         List<CatalogueEntry> shown = armor.apply(ALL);
-        assertEquals(33, shown.size());   // 2026-12-03: + the four wither_rot pieces; GATE-catalogue read 29
+        assertEquals(34, shown.size());   // RESTATED 2026-12-18 (Ben: + buckler, a shield lists under Armor): 33 -> 34; 2026-12-03: + the four wither_rot pieces; GATE-catalogue read 29
         assertEquals(1, PageMath.pageCount(shown.size(), CatalogueLayout.ENTRIES_PER_PAGE));
-        assertEquals(14, ids(shown).indexOf("iron_helmet"));
-        assertEquals("netherite_leggings", shown.get(28).id(), "slot 28, the last");
-        assertEquals("Discovered 1 / 33", CatalogueMenu.countText(Discoveries.discoveredAmong(shown, Set.of("iron_helmet")),
+        assertEquals(15, ids(shown).indexOf("iron_helmet"));   // RESTATED 2026-12-18 (Ben: + buckler, ahead of it): 14 -> 15
+        assertEquals("netherite_leggings", shown.get(29).id(), "slot 29, the last (RESTATED 2026-12-18, Ben: + buckler: 28 -> 29)");
+        assertEquals("Discovered 1 / 34", /* RESTATED 2026-12-18 (Ben: + buckler): 33 -> 34 */ CatalogueMenu.countText(Discoveries.discoveredAmong(shown, Set.of("iron_helmet")),
                 shown.size()));
         CatalogueFilter back = CatalogueMenu.stepped(armor, CatalogueLayout.CATEGORY_SLOT, -1, List.of());
         assertEquals(CatalogueFilter.ALL, back);

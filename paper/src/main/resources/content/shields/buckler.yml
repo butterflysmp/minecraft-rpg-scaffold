@@ -1,0 +1,27 @@
+# The second shield. BEN, 2026-12-18: "I'd like to add a new shield called the Buckler Common Shield".
+# Asked how it differs from the plain Shield, he chose "Same as the Shield"; asked where it comes from, "No source yet".
+#
+# So every number here is the Shield's (shield.yml carries the account of each key; it is not repeated here). The only
+# differences are the name and the id, and the two things below.
+#
+# NO SOURCE (Ben: "No source yet"): no recipe, no world drop, no loot pool. Until one is ruled it is obtainable only by
+# /rpg give buckler.
+#
+# NO craft_result, AND IT MUST NEVER HAVE ONE WHILE shield.yml HOLDS craft_result: shield. Crafting a vanilla shield, and a
+# plain vanilla shield arriving in a player's inventory, both become the plain Shield because shield.yml is the ONE claim
+# on `shield`. A second claim does not make a crafted shield a Buckler: CraftResultIndex drops a contested result, so
+# NEITHER mints and every vanilla shield stays vanilla. BucklerContentTest pins the claim staying with the Shield.
+#
+# SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: it looks exactly like the vanilla shield (and so like the Shield). No art
+# exists for it, and the resource pack does not change. Its name is the only thing that tells the two apart.
+#
+# NO flavor: key. Flair lines are Ben's alone, and he gave none for the Buckler.
+
+display_name: "Buckler"
+rarity: common
+
+# The only vanilla item that blocks; see shield.yml for why a wrong value fails silently.
+material: shield
+
+# Ben: "Same as the Shield". The Shield's block_dr, 0.35.
+block_dr: 0.35
