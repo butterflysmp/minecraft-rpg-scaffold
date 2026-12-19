@@ -4065,3 +4065,47 @@ builder's own Co-Authored-By. 24 heads on the wire. PR title, base `u4/r-durabil
 `12b41fdb`, to go on top of `u4/t-anvil-repair`.
 
 Running: the anvil-repair builder, the enchant three-rows builder, the #604 reviewer.
+
+### 2026-12-19, 04:03 (clock read). BEN RULES ONE WEAR A HIT AND THE NAME COLOUR ("Both places"); ADDS THE TOOLTIP ORDER. #604 REVIEWED, CI GREEN
+
+**Two answers, each chosen by Ben from options in a question dialog (labels quoted as chosen):**
+
+1. **Asked:** "A landed sword or spear hit costs 2 durability today: 1 from our plugin (Unbreaking can save it) and 1
+   from the normal game (Unbreaking cannot). What should one landed hit cost?" **Ben chose: "1 a hit
+   (Recommended)"** (the option read: only our plugin's wear counts; the normal game's extra point on a hit is
+   cancelled).
+2. **Asked:** "You want the enchant's name to match the colour of its column's dye (yellow, blue or white). Where
+   should the name take that colour?" **Ben chose: "Both places"** (the option read: the item's tooltip and the
+   enchanting screen; in the screen the name would no longer turn green or gray; the glow and the "Equipped" line
+   would show the state instead).
+
+**BEN, 2026-12-19, verbatim: "another small change, and this might already be the case, I want the order of
+enchantments in the tooltips to be Unique -> Elemental -> common -> common".**
+
+- **READ by the seat at `12b41fdb`: it is already the case.** `EnchantLore.lines` walks `EnchantState.effective()`,
+  which walks the slots in index order (0 the gear's own = his Unique, 1 by element = his Elemental, 2 and 3 normal
+  = his Common) into a `LinkedHashMap`; an enchant equipped in two columns prints once, where its first column
+  falls. Nothing pins that order as Ben's: a test will, in the enchant PR that colours the names.
+
+**First-pass review of #604 `12b41fdb` (Sonnet, READ only): no defect found.** The hook runs once a press for the
+four-pellet spread (three hook sites, all read); every rebuild of an `AbilityDefinition` in main code carries
+`wears` except the three that must not (`WindowAttacks`, `PounceArc`, `AbilityLoader`); the tool path of
+`floorVanillaWear` is unchanged against the base; six cells of `decideWeapon` worked by hand match; the four
+item-damage handlers cannot both act on one weapon. Its notes: `wears: true` is accepted where it can do nothing
+(a `shot` trigger); no test covers `executeFan` with the key, nor the flag surviving `CastTunes`,
+`AspectApplication` and the Focused Beam's rebuild; the wiring test reads source text. It ran nothing and read no
+jar. **CI on `12b41fdb`, read by the seat: both runs pass.**
+
+**THE SEAT'S RULINGS:**
+
+- **One wear a hit is its own PR, `u4/v-one-wear-a-hit`, above the first enchant PR**, built by the wear-gaps
+  builder (its jar reads intact). The outcome ruled: a landed melee hit for which OUR wear was charged costs only
+  ours (one, Unbreaking rolled), and vanilla's after-hit point for that swing is cancelled; a hit ours does not
+  charge still costs vanilla's one; a sword breaking a block still costs vanilla's two, floored. The reviewer's
+  three test gaps and a load-time warning for a `wears:` that can do nothing ride in the same PR.
+- **The stack's line:** #603 r, #604 s, t anvil repair, u enchant three rows, v one wear a hit, w enchant right
+  click, x enchant hover with the name colours and the pinned tooltip order.
+- **Name colour, both places:** the gear's tooltip and the screen's cell name take the column's colour; the cell's
+  name no longer carries locked or equipped (the glint and the status line do). For PR x.
+
+Running: the anvil-repair builder, the enchant three-rows builder.
