@@ -36,21 +36,32 @@ public final class ToolDurability {
      * Floor one vanilla wear on {@code item}: cancel it at the floor, cut it to land on the floor, play the notice on the
      * crossing. {@code player} is null for a mob's wear (no notice). Called from {@code RpgListeners.onToolItemDamage} and
      * {@code onToolItemDamageByMob}.
+     *
+     * <p><b>A MINTED WEAPON TOO (the seat's G2, 2026-12-19, after Ben's "tools can fully break").</b> Vanilla wears a sword
+     * or a spear of ours (READ, the 26.3 server jar: a landed hit's 1 through {@code ItemStack.postHurtEnemy}, a broken
+     * block's 2 through {@code Item.mineBlock}), and with no floor it destroyed one at its maximum. Now a weapon of ours
+     * whose vanilla wear reaches here (one no earlier handler cancelled: a vanilla-shot weapon's is, in
+     * {@code onVanillaShotWeaponWear}) is floored by core's {@code ToolWear.decideWeapon}: kept, broken, and the weapon's
+     * own broken notice on the crossing. Our Unbreaking is not rolled on it (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN).
      */
     public static void floorVanillaWear(ItemStack item, int amount, IntConsumer setDamage, Runnable cancel,
                                         Player player, Keys keys, CooldownTracker cooldowns) {
         OptionalInt max = WeaponDurability.maxOf(item);
         if (max.isEmpty()) return;
         boolean ours = ToolItems.toolId(item, keys).isPresent();
+        boolean weapon = !ours && WeaponItems.weaponId(item, keys).isPresent();
         int current = WeaponDurability.damageOf(item);
         // T1 (amendment 1): OUR Unbreaking, read off THE TOOL's own stack, rolled per point the way ShieldDurability draws.
         int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;
         // N1 (amendment 2): the whole decision is core's, executed in ToolWearTest; this only carries it out.
-        ToolWear.Decision decision = ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,
+        // G2: a weapon of ours is core's decideWeapon, executed in WeaponVanillaWearTest.
+        ToolWear.Decision decision = weapon ? ToolWear.decideWeapon(current, amount, max.getAsInt())
+                : ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,
                 () -> ThreadLocalRandom.current().nextDouble());
         if (decision.action() == ToolWear.Action.CANCEL) cancel.run();
         if (decision.action() == ToolWear.Action.SET) setDamage.accept(decision.amount());
-        if (decision.tellPlayer() && player != null) ToolBrokenNotice.notify(player, cooldowns);
+        if (decision.tellPlayer() && player != null && weapon) BrokenNotice.notify(player, cooldowns);
+        if (decision.tellPlayer() && player != null && !weapon) ToolBrokenNotice.notify(player, cooldowns);
     }
 
     /** Is this use of {@code item} by {@code player} refused: a broken tool of ours, outside creative? */
