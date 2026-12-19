@@ -3054,3 +3054,37 @@ wire). Its read (READ with `javap`, paper-api and the 26.3 server jar; timing IN
 - **H3.** `World.playSound(Location, ...)` with the entity's own sound, category, volume and pitch, null-guarded, and
   one trace line beside it.
 - **H4.** Recorded only: `MeleeFlash`'s inside-window PvP hit stays silent; mobs are not changed.
+
+### 2026-12-18. #597 AMENDMENT 1 IS BUILT (`37cefe73`). BEN REPORTS A FOURTH BUG: "tools can fully break". BRIEFED
+
+**#597, amendment 1, `u4/l-ridden-fall` `2ce4cb76` -> `37cefe732b8bec11ddb94682789a263b33d565ef`** (tree `3399ff62`),
+a fast-forward; 5 files. CI on it was IN_PROGRESS when read; it is read again before anything is built on it.
+
+- **READ by the seat from origin:** the rider arm now calls `safeLandings().consumeFall(rider)` after the cancel (R2);
+  `onEnvironmentalDamage` computes `riddenFall = SummonWorldDamage.isRiddenFall(cause, isSummon(target), <a Player
+  passenger>)`, prices with `isBarPuppeted(id) || riddenFall`, and the summon arm is `if (riddenFall)` (R1, R3).
+- **Builder's word (EXECUTED, `RiddenFallPriceTest`, before Defense), a 160 wolf at GS 100:** 4 blocks 8; 5 blocks
+  16; 10 blocks 56; 22 blocks 152; 23 blocks 160, a kill. They equal Ben's option text. The 20 is the existing
+  `DamageScale.VANILLA_BAR_POINTS`; no new number. The generic mob price did not move (an unridden wolf's 10 blocks is
+  still 140, tested). A bonded wolf's 10 blocks: 50.4 / 44.8 / 39.2 at Soul Bond 10 / 20 / 30%. If the rule failed, Ben
+  would take 17.5 at max 350 from a 4-block drop. Suite core 3814, storage 138, paper 4122, 0 failures; mutations 5
+  to 8 each red (its "original count" for 8 proved nothing; the red test did).
+- **READ with `javap` by the builder:** a passenger never reads on-ground (`Player.tick` sets it false), so
+  `SafeLandings.step` could not have cleared a rider's mark: R2 was needed.
+- **A consequence the amendment did not state:** a rider holding a mark has it spent while the wolf still pays its own
+  fall; before this PR a mark made a ridden landing free for both. In the PR body, OPEN FOR BEN.
+
+**Ben, verbatim (sent while the seat was reading the above):** "Bug, tools can fully break, tested on Iron Pickaxe"
+
+**The cause, READ by the seat from `origin/u4/k-fire-kills-cook` `9234c730`:** `Durability` floors our gear at
+`max - 1` ("never destroyed"). Weapons wear only by our own clamped call; `onShieldItemDamage` and `onArmorItemDamage`
+cancel vanilla's wear. Tools have no handler: vanilla wears them with no floor. `WeaponDurability.isHeldWeaponBroken`'s
+javadoc names it as "a future pass".
+
+**The rule:** the floor is the standing rule, extended to our tools. **SEAT PLACEHOLDER, OPEN FOR BEN:** a broken tool
+is inert as a broken weapon is: it breaks no block and its right-click uses are refused (otherwise the floor is an
+unbreakable tool); creative is not refused. Vanilla's wear amounts and our Unbreaking are not to change.
+
+**Brief:** scratch `u4/brief-tools-floor.md`; base `9234c730`, branch `u4/n-tools-never-break`, PR base
+`u4/k-fire-kills-cook` for now. **Three branches now sit on `9234c730`** (`l` amended, `m` building, `n` building);
+the seat re-homes them into one line, `l` then `m` then `n`, when they land. Stop 4 stays open.
