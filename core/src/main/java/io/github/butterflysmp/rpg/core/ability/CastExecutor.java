@@ -1950,14 +1950,23 @@ public final class CastExecutor {
                              io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour active,
                              io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.FocusedBeam beam, long pressTick) {
         double amount = beam.damageAt(active.level());
-        List<io.github.butterflysmp.rpg.core.ability.effect.EffectSpec> onHit =
-                BehaviourCasts.replaceDamage(ability.onHit(), amount, beam.element());
-        AbilityDefinition focused = new AbilityDefinition(ability.id(), ability.displayName(), ability.element(),
-                ability.cooldownTicks(), ability.cost(), ability.cast(), onHit, ability.description(), ability.onCast(),
-                ability.wears());
+        AbilityDefinition focused = focusedBeamAbility(ability, amount, beam.element());
         world.traceFocusedBeam(source.id(), ability.id(), aim.origin(), beam.range(), pressTick);
         launchRay(focused, source.withPayloadDamage(amount), aim,
                 new CastSpec.Ray(beam.range(), ray.beam(), false, ray.tolerance()));
+    }
+
+    /**
+     * The Focused Beam's derived ability: the weapon's own, with every damage replaced by {@code amount} in {@code element}.
+     * It keeps the weapon's {@code wears} (the seat's H2b, 2026-12-19), as every rebuild of a weapon cast does;
+     * {@code CastExecutorRebuildsWearsTest} executes it.
+     */
+    static AbilityDefinition focusedBeamAbility(AbilityDefinition ability, double amount, String element) {
+        List<io.github.butterflysmp.rpg.core.ability.effect.EffectSpec> onHit =
+                BehaviourCasts.replaceDamage(ability.onHit(), amount, element);
+        return new AbilityDefinition(ability.id(), ability.displayName(), ability.element(),
+                ability.cooldownTicks(), ability.cost(), ability.cast(), onHit, ability.description(), ability.onCast(),
+                ability.wears());
     }
 
     /**
