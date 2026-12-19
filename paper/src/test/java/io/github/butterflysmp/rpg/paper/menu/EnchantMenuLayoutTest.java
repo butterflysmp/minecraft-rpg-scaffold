@@ -3,6 +3,8 @@ package io.github.butterflysmp.rpg.paper.menu;
 import io.github.butterflysmp.rpg.core.enchant.EnchantCodec;
 import io.github.butterflysmp.rpg.core.enchant.EnchantRoll;
 import io.github.butterflysmp.rpg.core.enchant.EnchantState;
+import io.github.butterflysmp.rpg.core.weapon.GearClass;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -19,28 +21,31 @@ import static org.junit.jupiter.api.Assertions.*;
  * arithmetic it checks cannot fail. The literals are the design decision; the formula is only how it is reached.
  *
  * <p><b>REWRITTEN 2026-11-23 for Ben's layout</b> (the seat's amendment): the info item at the top right (8), the
- * bookshelf left of it (7), the input where the info item was (4), the unique slot in column 2 and the normal slots in
- * columns 4, 6 and 8, four candidates each down rows 2-5 (the rows are the seat's placeholder). In 1-based prose,
+ * bookshelf left of it (7), the input where the info item was (4), the columns 2, 4, 6 and 8. In 1-based prose,
  * {@code index = (row-1)*9 + (col-1)}. The Back and Close rows are kept as they were.
+ *
+ * <p><b>AND AGAIN 2026-12-19, Ben's:</b> <i>"Moving the maxium enchants per column from 4 to 3"</i>, <i>"Shifting the
+ * enchants down one slot (rows 3 4 and 5 slots 2 4 6 and 8)"</i>, and a dye above each column: yellow "Unique Enchants",
+ * blue "Elemental Enchants", white "Common Enchants" (twice: he chose white for the fourth).
  */
 class EnchantMenuLayoutTest {
 
-    /** Every candidate cell, as the seat's amendment lists them. */
+    /** Every candidate cell, as Ben's 2026-12-19 rows put them: prose rows 3, 4 and 5. */
     @Test
     void theFourColumnsSitAtTheDesignedSlots() {
         int[][] expected = {
-                {10, 19, 28, 37},   // slot 0, the UNIQUE slot: column 2
-                {12, 21, 30, 39},   // slot 1: column 4
-                {14, 23, 32, 41},   // slot 2: column 6
-                {16, 25, 34, 43},   // slot 3: column 8
+                {19, 28, 37},   // slot 0, the weapon slot (Ben's "Unique Enchants"): column 2
+                {21, 30, 39},   // slot 1 (Ben's "Elemental Enchants"): column 4
+                {23, 32, 41},   // slot 2: column 6
+                {25, 34, 43},   // slot 3: column 8
         };
         for (int slot = 0; slot < 4; slot++) {
-            for (int c = 0; c < 4; c++) {
+            for (int c = 0; c < 3; c++) {
                 assertEquals(expected[slot][c], EnchantMenuLayout.rawSlotFor(slot, c), "slot " + slot + " candidate " + c);
             }
         }
         // The lowest rank stays clear of the chrome row (45-53).
-        assertTrue(EnchantMenuLayout.rawSlotFor(3, 3) < 45);
+        assertTrue(EnchantMenuLayout.rawSlotFor(3, 2) < 45);
     }
 
     @Test
@@ -52,27 +57,106 @@ class EnchantMenuLayoutTest {
         assertEquals(49, EnchantMenuLayout.CLOSE_SLOT, "Close does not move");
         assertEquals(54, EnchantMenuLayout.SIZE);
         assertEquals(4, EnchantMenuLayout.SLOTS);
-        assertEquals(4, EnchantMenuLayout.CANDIDATES);
+        assertEquals(3, EnchantMenuLayout.CANDIDATES, "Ben, 2026-12-19: three a column");
     }
 
+    // ---- the headers (Ben, 2026-12-19) ----------------------------------------------------------------------------
+
+    /** The four header slots are EXACTLY 10, 12, 14 and 16: prose row 2, above each column. */
+    @Test
+    void theHeadersSitOnRowTwoAboveEachColumn() {
+        assertEquals(List.of(10, 12, 14, 16), List.of(EnchantMenuLayout.headerSlotFor(0), EnchantMenuLayout.headerSlotFor(1),
+                EnchantMenuLayout.headerSlotFor(2), EnchantMenuLayout.headerSlotFor(3)));
+        for (int slot = 0; slot < 4; slot++) {
+            assertEquals(EnchantMenuLayout.headerSlotFor(slot), EnchantMenuLayout.headerFor(slot, null).rawSlot());
+            assertEquals(EnchantMenuLayout.headerSlotFor(slot) + 9, EnchantMenuLayout.rawSlotFor(slot, 0),
+                    "the header is directly above its column's first cell");
+        }
+        assertThrows(IllegalArgumentException.class, () -> EnchantMenuLayout.headerSlotFor(4));
+        assertThrows(IllegalArgumentException.class, () -> EnchantMenuLayout.headerSlotFor(-1));
+    }
+
+    /** A header is never a cell: a click on one resolves to nothing, so the screen does nothing with it. */
+    @Test
+    void aHeaderIsNeverACandidateCell() {
+        for (int slot = 0; slot < 4; slot++) {
+            assertEquals(Optional.empty(), EnchantMenuLayout.cellAt(EnchantMenuLayout.headerSlotFor(slot)), "header " + slot);
+        }
+        for (int raw = 9; raw <= 17; raw++) assertTrue(EnchantMenuLayout.cellAt(raw).isEmpty(), "row 2, raw " + raw);
+    }
+
+    /** Ben's dyes and names, exactly; the column-to-colour mapping in its one place. */
+    @Test
+    void bensDyesAndNames() {
+        record Want(String material, String name, NamedTextColor color) {}
+        List<Want> want = List.of(
+                new Want("YELLOW_DYE", "Unique Enchants", NamedTextColor.YELLOW),
+                new Want("BLUE_DYE", "Elemental Enchants", NamedTextColor.BLUE),
+                new Want("WHITE_DYE", "Common Enchants", NamedTextColor.WHITE),
+                new Want("WHITE_DYE", "Common Enchants", NamedTextColor.WHITE));
+        for (int slot = 0; slot < 4; slot++) {
+            EnchantMenuLayout.Header h = EnchantMenuLayout.headerFor(slot, null);
+            assertEquals(want.get(slot).material(), h.dye().material(), "slot " + slot);
+            assertEquals(want.get(slot).name(), h.name(), "slot " + slot);
+            assertEquals(want.get(slot).color(), h.dye().color(), "slot " + slot);
+            assertEquals(h.dye(), EnchantMenuLayout.columnDye(slot), "one mapping: the header's dye IS the column's");
+        }
+        // EnchantMenu resolves each name with Material.valueOf: every one must BE a material, or the screen throws.
+        assertEquals(org.bukkit.Material.YELLOW_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.YELLOW.material()));
+        assertEquals(org.bukkit.Material.BLUE_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.BLUE.material()));
+        assertEquals(org.bukkit.Material.WHITE_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.WHITE.material()));
+    }
+
+    /** The header lore: SEAT PLACEHOLDERS 2026-12-19, word for word, so a change to one is a visible diff here. */
+    @Test
+    void theHeaderLoreIsTheSeatsPlaceholders() {
+        String last = "One enchant in each column can be equipped.";
+        assertEquals(List.of("Enchants only this item can roll.", last), EnchantMenuLayout.headerFor(0, null).lore());
+        assertEquals(List.of("Enchants only this item can roll.", last), EnchantMenuLayout.headerFor(0, GearClass.MELEE).lore());
+        assertEquals(List.of("Enchants only this armor slot can roll.", last),
+                EnchantMenuLayout.headerFor(0, GearClass.ARMOR).lore());
+        for (GearClass kind : new GearClass[] {null, GearClass.ARMOR, GearClass.MAGE}) {
+            assertEquals(List.of("Enchants tied to this item's element.", last), EnchantMenuLayout.headerFor(1, kind).lore());
+            assertEquals(List.of("Enchants any gear of this class can roll.", last), EnchantMenuLayout.headerFor(2, kind).lore());
+            assertEquals(List.of("Enchants any gear of this class can roll.", last), EnchantMenuLayout.headerFor(3, kind).lore());
+        }
+    }
+
+    // ---- the empty markers --------------------------------------------------------------------------------------
+
     /**
-     * W3 (2026-11-23): the two columns that can be empty each have their marker, with its own words; a normal column has
-     * none. The wordings are SEAT PLACEHOLDERS (the unique one is #249's, unchanged).
+     * W3 (2026-11-23): the two columns that can be empty each have their marker; a normal column has none. RENAMED
+     * 2026-12-19 to Ben's column names (SEAT PLACEHOLDERS): "No unique enchant" over his "Unique Enchants", "No elemental
+     * enchant" over his "Elemental Enchants". Each sits in its column's first cell, prose row 3.
      */
     @Test
     void theWeaponAndUniqueColumnsHaveEmptyMarkersAndTheNormalOnesDoNot() {
-        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No weapon enchant", "Nothing is tied to this weapon yet.")),
+        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No unique enchant", "Nothing is tied to this weapon yet.")),
                 EnchantMenuLayout.emptyMarkerFor(0));
-        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No unique enchant",
-                "Nothing unique is tied to this item's element yet.")), EnchantMenuLayout.emptyMarkerFor(1));
+        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No elemental enchant",
+                "Nothing is tied to this item's element yet.")), EnchantMenuLayout.emptyMarkerFor(1));
         assertEquals(Optional.empty(), EnchantMenuLayout.emptyMarkerFor(2));
         assertEquals(Optional.empty(), EnchantMenuLayout.emptyMarkerFor(3));
-        // Each marker sits in its column's first cell, which is where the seat's W3 says the cells did not move.
-        assertEquals(10, EnchantMenuLayout.rawSlotFor(0, 0), "column 2, the weapon slot's first cell");
-        assertEquals(12, EnchantMenuLayout.rawSlotFor(1, 0), "column 4, the unique slot's first cell");
+        assertEquals(19, EnchantMenuLayout.rawSlotFor(0, 0), "column 2's first cell, under its header");
+        assertEquals(21, EnchantMenuLayout.rawSlotFor(1, 0), "column 4's first cell, under its header");
     }
 
-    /** No two things share an index:sixteen cells and five fixtures, twenty-one distinct indices (the "Unique" label at 1 was removed, W3). */
+    /** An ARMOR piece's empty index 0 keeps its piece-specific lore line under the new name; every other kind the weapon's. */
+    @Test
+    void armorsEmptySlotZeroReadsPieceAndEveryOtherKindKeepsTheWeaponsWords() {
+        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No unique enchant", "Nothing is tied to this armor slot yet.")),
+                EnchantMenuLayout.emptyMarkerFor(0, GearClass.ARMOR));
+        for (GearClass kind : GearClass.values()) {
+            if (kind == GearClass.ARMOR) continue;
+            assertEquals(EnchantMenuLayout.emptyMarkerFor(0), EnchantMenuLayout.emptyMarkerFor(0, kind), kind.name());
+        }
+        assertEquals(EnchantMenuLayout.emptyMarkerFor(1), EnchantMenuLayout.emptyMarkerFor(1, GearClass.ARMOR),
+                "elemental: same words");
+    }
+
+    // ---- no raw slot is two things --------------------------------------------------------------------------------
+
+    /** Twelve cells, four headers and five fixtures: twenty-one distinct indices, none of them two things. */
     @Test
     void noTwoThingsShareAnIndex() {
         Set<Integer> seen = new HashSet<>();
@@ -80,6 +164,9 @@ class EnchantMenuLayoutTest {
             for (int c = 0; c < EnchantMenuLayout.CANDIDATES; c++) {
                 assertTrue(seen.add(EnchantMenuLayout.rawSlotFor(slot, c)), "cell (" + slot + "," + c + ") collides");
             }
+        }
+        for (int slot = 0; slot < EnchantMenuLayout.SLOTS; slot++) {
+            assertTrue(seen.add(EnchantMenuLayout.headerSlotFor(slot)), "header " + slot + " collides");
         }
         for (int fixture : List.of(EnchantMenuLayout.INFO_SLOT, EnchantMenuLayout.BOOKSHELF_SLOT, EnchantMenuLayout.INPUT_SLOT,
                 EnchantMenuLayout.BACK_SLOT, EnchantMenuLayout.CLOSE_SLOT)) {
@@ -90,15 +177,18 @@ class EnchantMenuLayoutTest {
 
     @Test
     void everyCellRoundTripsThroughItsRawSlot() {
+        int cells = 0;
         for (int slot = 0; slot < EnchantMenuLayout.SLOTS; slot++) {
             for (int c = 0; c < EnchantMenuLayout.CANDIDATES; c++) {
                 assertEquals(Optional.of(new EnchantMenuLayout.Cell(slot, c)),
                         EnchantMenuLayout.cellAt(EnchantMenuLayout.rawSlotFor(slot, c)));
+                cells++;
             }
         }
+        assertEquals(12, cells);
     }
 
-    /** The other direction, over all 54 indices: exactly the sixteen cells are cells, and each maps back to itself. */
+    /** The other direction, over all 54 indices: exactly the TWELVE cells are cells, and each maps back to itself. */
     @Test
     void everyRawSlotRoundTripsBackToItself_theOtherDirection() {
         int cells = 0;
@@ -109,7 +199,7 @@ class EnchantMenuLayoutTest {
                 assertEquals(raw, EnchantMenuLayout.rawSlotFor(cell.get().slot(), cell.get().candidate()));
             }
         }
-        assertEquals(16, cells, "exactly sixteen indices address a candidate cell");
+        assertEquals(12, cells, "exactly twelve indices address a candidate cell");
     }
 
     @Test
@@ -118,9 +208,9 @@ class EnchantMenuLayoutTest {
                 EnchantMenuLayout.BACK_SLOT, EnchantMenuLayout.CLOSE_SLOT)) {
             assertTrue(EnchantMenuLayout.cellAt(fixture).isEmpty(), "fixture " + fixture);
         }
-        assertTrue(EnchantMenuLayout.cellAt(11).isEmpty(), "the gap between columns 2 and 4");
-        assertTrue(EnchantMenuLayout.cellAt(9).isEmpty(), "column 1 of a candidate row");
-        assertTrue(EnchantMenuLayout.cellAt(17).isEmpty(), "column 9 of a candidate row");
+        assertTrue(EnchantMenuLayout.cellAt(20).isEmpty(), "the gap between columns 2 and 4");
+        assertTrue(EnchantMenuLayout.cellAt(18).isEmpty(), "column 1 of a candidate row");
+        assertTrue(EnchantMenuLayout.cellAt(26).isEmpty(), "column 9 of a candidate row");
         assertTrue(EnchantMenuLayout.cellAt(46).isEmpty(), "row 6 is below the band");
         assertTrue(EnchantMenuLayout.cellAt(-1).isEmpty());
         assertTrue(EnchantMenuLayout.cellAt(EnchantMenuLayout.SIZE).isEmpty());
@@ -129,7 +219,7 @@ class EnchantMenuLayoutTest {
     @Test
     void aCellOutsideTheBoundIsRefusedRatherThanWrappingOntoAnotherRow() {
         assertThrows(IllegalArgumentException.class, () -> EnchantMenuLayout.rawSlotFor(4, 0));
-        assertThrows(IllegalArgumentException.class, () -> EnchantMenuLayout.rawSlotFor(0, 4));
+        assertThrows(IllegalArgumentException.class, () -> EnchantMenuLayout.rawSlotFor(0, 3));
         assertThrows(IllegalArgumentException.class, () -> EnchantMenuLayout.rawSlotFor(-1, 0));
     }
 
@@ -148,12 +238,14 @@ class EnchantMenuLayoutTest {
         assertEquals(SettingsMenuLayout.CLOSE_SLOT, EnchantMenuLayout.CLOSE_SLOT, "and with settings");
     }
 
-    /** Every candidate of a 4 x 4 state has a cell, so it FITS. */
+    // ---- overflow -------------------------------------------------------------------------------------------------
+
+    /** Every candidate of a 4 x 3 state has a cell, so it FITS. */
     @Test
-    void aFourByFourStateFits() {
+    void aFourByThreeStateFits() {
         EnchantState full = full();
         assertEquals(4, full.slots().size());
-        assertTrue(EnchantMenuLayout.overflow(full).isEmpty(), "exactly 4x4 must FIT");
+        assertTrue(EnchantMenuLayout.overflow(full).isEmpty(), "exactly 4x3 must FIT");
         for (int slot = 0; slot < 4; slot++) {
             for (int c = 0; c < full.slots().get(slot).candidates().size(); c++) {
                 EnchantMenuLayout.rawSlotFor(slot, c);   // throws if any candidate has no cell
@@ -169,64 +261,54 @@ class EnchantMenuLayoutTest {
         assertTrue(problem.get().contains("5"), "the refusal must name the count: " + problem.get());
     }
 
+    /**
+     * THE CANDIDATE ARM IS A GUARD NOTHING SHIPPED REACHES (2026-12-19): the codec caps every stored slot at three. So the
+     * state is BUILT here, directly, with four in slot 0, and the arm still refuses it by slot and count.
+     */
     @Test
-    void aFifthCandidateInOneSlotIsReportedAndNamesTheSlot() {
+    void aFourthCandidateInOneSlotIsReportedAndNamesTheSlot() {
         EnchantState tooMany = EnchantState.empty()
                 .addCandidate(0, "sharpness").addCandidate(0, "unbreaking")
-                .addCandidate(0, "power").addCandidate(0, "attunement").addCandidate(0, "thorns");
+                .addCandidate(0, "power").addCandidate(0, "attunement");
         Optional<String> problem = EnchantMenuLayout.overflow(tooMany);
         assertTrue(problem.isPresent());
-        assertTrue(problem.get().contains("1"), "name the slot at fault: " + problem.get());
-        assertTrue(problem.get().contains("5"), "name the count: " + problem.get());
+        assertEquals("enchant slot 1 offers 4 candidates and the table shows 3", problem.get());
+        // And the same four, stored and read back, never reach it: the codec cut the fourth.
+        EnchantState read = EnchantCodec.decode(EnchantCodec.encode(tooMany));
+        assertEquals(3, read.slots().get(0).candidates().size());
+        assertTrue(EnchantMenuLayout.overflow(read).isEmpty());
     }
 
+    /** One number, read by the table from the roll, so they cannot drift (Ben, 2026-12-19: three). */
     @Test
     void whatTheRollProducesIsWhatTheTableCanShow() {
         assertEquals(EnchantMenuLayout.SLOTS, EnchantRoll.SLOTS, "the roll makes more slots than the table shows");
         assertEquals(EnchantMenuLayout.CANDIDATES, EnchantRoll.MAX_CANDIDATES,
                 "the roll can fill a slot fuller than the table shows");
+        assertEquals(3, EnchantRoll.MAX_CANDIDATES);
     }
 
     /**
-     * V4: AN ITEM ROLLED UNDER THE OLD THREE-SLOT SHAPE fits the new table: three slots of up to three candidates is
-     * inside four of four, so the table accepts it rather than refusing it at the door, and every candidate it carries
-     * has a cell (slot 0's NORMAL candidates show in the unique column; slot 3's column stays filler).
+     * V4: AN ITEM ROLLED UNDER THE OLD THREE-SLOT SHAPE fits the new table: three slots of up to three candidates, and
+     * every candidate it carries has a cell (slot 0's NORMAL candidates show in column 2; slot 3's column stays filler).
      */
     @Test
     void anOldThreeSlotItemFitsAndEveryCandidateHasACell() {
         EnchantState old = EnchantCodec.decode("v1;sharpness=2,unbreaking=0,power=0:0;unbreaking=1:-1;sharpness=0,unbreaking=3:1");
         assertEquals(3, old.slots().size());
         assertTrue(EnchantMenuLayout.overflow(old).isEmpty());
-        assertEquals(10, EnchantMenuLayout.rawSlotFor(0, 0), "its slot 0 renders in the unique column");
+        assertEquals(19, EnchantMenuLayout.rawSlotFor(0, 0), "its slot 0 renders in column 2");
         for (int slot = 0; slot < old.slots().size(); slot++) {
             for (int c = 0; c < old.slots().get(slot).candidates().size(); c++) EnchantMenuLayout.rawSlotFor(slot, c);
         }
     }
 
-    /** Exactly what the table can show: four slots, four candidates each. */
+    /** Exactly what the table can show: four slots, three candidates each. */
     private static EnchantState full() {
         EnchantState s = EnchantState.empty();
         for (int slot = 0; slot < 4; slot++) {
-            for (String id : List.of("sharpness", "unbreaking", "power", "attunement")) s = s.addCandidate(slot, id);
+            for (String id : List.of("sharpness", "unbreaking", "power")) s = s.addCandidate(slot, id);
         }
         return s;
-    }
-
-    /**
-     * THE MARKER BY THE GEAR'S KIND (the seat, 2026-11-25): an ARMOR piece's empty slot 0 is piece-specific (E1), so it
-     * reads "No piece enchant" (SEAT PLACEHOLDER); every other kind keeps the weapon's words exactly, and the unique
-     * column's words are the same for every kind.
-     */
-    @Test
-    void armorsEmptySlotZeroReadsPieceAndEveryOtherKindKeepsTheWeaponsWords() {
-        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No piece enchant", "Nothing is tied to this armor slot yet.")),
-                EnchantMenuLayout.emptyMarkerFor(0, io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR));
-        for (io.github.butterflysmp.rpg.core.weapon.GearClass kind : io.github.butterflysmp.rpg.core.weapon.GearClass.values()) {
-            if (kind == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR) continue;
-            assertEquals(EnchantMenuLayout.emptyMarkerFor(0), EnchantMenuLayout.emptyMarkerFor(0, kind), kind.name());
-        }
-        assertEquals(EnchantMenuLayout.emptyMarkerFor(1),
-                EnchantMenuLayout.emptyMarkerFor(1, io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR), "unique: same words");
-        // Mutation: drop the armor arm -> "No weapon enchant" on a helmet -> reddens.
     }
 }

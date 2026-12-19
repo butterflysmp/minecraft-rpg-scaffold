@@ -441,6 +441,10 @@ public final class EnchantMenu extends Menu {
         ItemStack placed = getInventory().getItem(INPUT_SLOT);
         PlacedGear gear = resolveGear(placed);
 
+        // THE COLUMN HEADERS (Ben, 2026-12-19), painted on EVERY repaint and BEFORE the early return below, so they are
+        // there with or without gear in the input, for the reason Back is painted above it.
+        renderHeaders(gear == null ? null : gear.gearClass());
+
         if (gear == null) {
             // 2026-11-23: the input moved to the top row (Ben's 3), so "below" became false. The new wording is a SEAT
             // PLACEHOLDER 2026-11-23, OPEN FOR BEN.
@@ -465,11 +469,32 @@ public final class EnchantMenu extends Menu {
     }
 
     /**
+     * THE FOUR COLUMN HEADERS (Ben, 2026-12-19): a dye on row 2 above each column, named in the dye's colour, with
+     * {@link EnchantMenuLayout#headerFor}'s lore (SEAT PLACEHOLDERS, OPEN FOR BEN). A display item, never a cell:
+     * {@link EnchantMenuLayout#cellAt} answers empty on row 2, so {@link #onClick} does nothing with a click on one, by the
+     * same line every filler slot already takes.
+     */
+    private void renderHeaders(GearClass heldClass) {
+        for (int slot = 0; slot < EnchantMenuLayout.SLOTS; slot++) {
+            EnchantMenuLayout.Header header = EnchantMenuLayout.headerFor(slot, heldClass);
+            List<Component> lore = new ArrayList<>();
+            for (int i = 0; i < header.lore().size(); i++) {
+                // The column's own sentence in gray, the rule shared by every header in dark gray (CC's call).
+                boolean last = i == header.lore().size() - 1;
+                lore.add(MenuIcons.line(header.lore().get(i), last ? NamedTextColor.DARK_GRAY : NamedTextColor.GRAY));
+            }
+            getInventory().setItem(header.rawSlot(), MenuIcons.icon(Material.valueOf(header.dye().material()),
+                    MenuIcons.line(header.name(), header.dye().color()), lore));
+        }
+    }
+
+    /**
      * THE EMPTY-SLOT MARKERS (2026-11-23; the columns re-cut the same day, the seat's W3). One in the FIRST cell of each
      * of the two columns that can be empty, the weapon column (slot 0) and the unique column (slot 1), when that slot has
      * no candidate. Their wordings are {@link EnchantMenuLayout#emptyMarkerFor}'s, SEAT PLACEHOLDERS, OPEN FOR BEN. The
      * "Unique" name tag that sat at index 1 was REMOVED (Ben: "We can remove the placeholder names/labels above the
-     * columns."); nothing replaces it.
+     * columns."); since 2026-12-19 a named dye sits above each column on row 2 ({@link #renderHeaders}, Ben's), and each
+     * marker sits on the column's first candidate row, prose row 3.
      *
      * <p>A click on a marker resolves to (slot, candidate 0), which {@link #applyCandidateClick} returns from at its
      * "filler, not a refusal" line before anything is read, priced or written: the slot has no candidate 0. So it changes
@@ -528,7 +553,8 @@ public final class EnchantMenu extends Menu {
     }
 
     /**
-     * The four columns (three until 2026-11-23). A slot that rolled fewer than four candidates leaves filler behind; an
+     * The four columns (three until 2026-11-23), three candidates deep (four from 2026-11-23 until 2026-12-19). A slot that
+     * rolled fewer than three candidates leaves filler behind; an
      * EMPTY weapon or unique slot shows {@link #renderEmptyMarkers}'s item instead of filler in its first cell.
      */
     private void renderCandidates(EnchantState state, GearClass heldClass) {

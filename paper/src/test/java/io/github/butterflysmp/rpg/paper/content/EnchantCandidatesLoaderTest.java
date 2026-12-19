@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@code content/enchant_candidates.yml}: Ben's cascade, authored in content (the seat's ruling V3, 2026-11-23).
- * The shipped file IS his numbers; anything else is refused whole, by name, leaving one candidate a slot.
+ * The shipped file IS his numbers; anything else is refused whole, by name, leaving one candidate a slot -- except a tier
+ * above what a column shows, which is ignored with one warning (2026-12-19).
  */
 class EnchantCandidatesLoaderTest {
 
@@ -38,12 +39,12 @@ class EnchantCandidatesLoaderTest {
         return log;
     }
 
-    /** Ben's "1 enchant = 100%; 2 enchants = 70%; 3 enchants = 40%; 4 enchants = 10%", rarest first. */
+    /** Ben's "1 enchant = 100%; 2 enchants = 70%; 3 enchants = 40%", rarest first (his 4-at-10% tier went on 2026-12-19). */
     @Test
     void theShippedFileIsBensCascade() {
         List<String> log = new ArrayList<>();
         CandidateCascade c = new EnchantCandidatesLoader(capturing(log)).load(SHIPPED);
-        assertEquals(List.of(new Tier(4, 0.10), new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)), c.tiers());
+        assertEquals(List.of(new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)), c.tiers());
         assertEquals(1, log.size(), log.toString());
     }
 
@@ -52,13 +53,35 @@ class EnchantCandidatesLoaderTest {
     void theLoadedLinePrintsEachWrittenChanceAndItsTrueOdds() {
         List<String> log = new ArrayList<>();
         new EnchantCandidatesLoader(capturing(log)).load(SHIPPED);
-        assertEquals(List.of("INFO Loaded enchant candidates: 4 at 10.00% (truly 10.000%), 3 at 40.00% (truly 36.000%),"
-                + " 2 at 70.00% (truly 37.800%), 1 at 100.00% (truly 16.200%)"), log);
+        assertEquals(List.of("INFO Loaded enchant candidates: 3 at 40.00% (truly 40.000%), 2 at 70.00% (truly 42.000%),"
+                + " 1 at 100.00% (truly 18.000%)"), log);
+    }
+
+    /**
+     * A STALE FILE KEEPS ITS OTHER TIERS (2026-12-19). A server whose content does not follow the jar keeps the file as it
+     * shipped until today, whose first tier is {@code candidates: 4}. Fed that file's EXACT text (a byte copy of it at
+     * {@code 12b41fdb}, in test resources), the loader ignores the four-tier with ONE warning naming the tier and the file,
+     * and loads the other three: NOT {@link CandidateCascade#ONE}. And the shipped file draws no such warning (the row
+     * above: one log line, the Loaded one).
+     */
+    @Test
+    void theStaleFourTierFileLoadsItsOtherThreeTiersWithOneWarning() {
+        File stale = Path.of("src", "test", "resources", "fixtures", "enchant", "enchant_candidates-before-2026-12-19.yml")
+                .toFile();
+        assertTrue(stale.isFile(), "the fixture is there");
+        List<String> log = new ArrayList<>();
+        CandidateCascade c = new EnchantCandidatesLoader(capturing(log)).load(stale);
+        assertEquals(List.of(new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)), c.tiers());
+        assertEquals(List.of(
+                "WARNING Ignoring tier 1 (candidates: 4, chance: 0.1) in enchant candidates"
+                        + " enchant_candidates-before-2026-12-19.yml: a column shows at most 3; the other tiers load",
+                "INFO Loaded enchant candidates: 3 at 40.00% (truly 40.000%), 2 at 70.00% (truly 42.000%),"
+                        + " 1 at 100.00% (truly 18.000%)"), log);
     }
 
     @Test
     void aFileNotRarestFirstIsRefusedWholeByNameAndLeavesOne(@TempDir Path dir) throws IOException {
-        assertRefused(dir, "tiers:\n  - candidates: 3\n    chance: 0.4\n  - candidates: 4\n    chance: 0.1\n"
+        assertRefused(dir, "tiers:\n  - candidates: 2\n    chance: 0.7\n  - candidates: 3\n    chance: 0.4\n"
                 + "  - candidates: 1\n    chance: 1.0\n", "rarest first");
     }
 
