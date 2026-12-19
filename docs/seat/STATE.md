@@ -5056,3 +5056,48 @@ or goes to three.
 "full set worn" is decided, how a summon is bound to a weapon id, every reference to `voidren_eye`, and how the dev
 weapons were deleted. **No brief until it reports.** This piece stacks on the dismiss PR (`u5/a-summon-dismiss`, with a
 builder now): a set-made Eye has no summon weapon, so it cannot be dismissed by a click; taking a piece off removes it.
+
+### 2026-12-19, 13:34 (clock read). #612 (THE DISMISS) IS BUILT AND READ; BEN'S FOUR ANSWERS ON THE VOIDREN SET; BRIEF V (the set) IS OUT
+
+**#612 `u5/a-summon-dismiss`: `3f43985d`, one commit on `e2730ad7`, tree `c20e1bfc`. Tier FULL (reason 1). CI
+`pull_request completed success`, `push completed success` (read by the seat). NOT BOOTED.**
+- READ BY THE SEAT from origin, every added main-code line (13 files, numstat as the builder gave it): a pure
+  `SummonDismiss.dismisses(summon, clicker, mainHandWeaponId)` (owner AND the record's `weaponId`), a new
+  `SummonRemoval.DISMISS("dismiss")`, `SummonRide.of`'s `default` replaced by an explicit list, the handler
+  `onSummonDismiss` on `PrePlayerAttackEntityEvent` at LOWEST cancelling the attack, and a one-tick mark on
+  `SummonService` that makes the same click's arm swing fire no `left_click`. No defect found.
+- The builder's word, not the seat's: `Player.attack` returns before damage, knockback, sound and wear when that event
+  is cancelled (javap, 26.3); the client sends the attack before the punch; core 3923, storage 138, paper 4261, 0
+  failures; seven mutations red; sweep CLEAN. No STOP.
+- Its calls, accepted: the swing window is this tick or the next; three summon-code file counts restated 37 to 38.
+- UNREAD until a boot: the click order on a live server; a rider's click on his own mount; whether the tiny Eye can be
+  clicked at all (moot once the weapon is deleted). Gate rows owed are listed in the PR; one needs a second player.
+- **ATTRIBUTION:** the builder ended its commit and PR with its session line as its own instructions require. The
+  seat's briefs now say "the attribution lines your own session's instructions give" and no longer forbid a line.
+
+**BEN, by the seat's dialog, on the Voidren set (each the option he chose):**
+- Rarity and Defense: **"Rare, Wither Rot's Defense (Recommended)"** (read to him: Rare, on diamond pieces, Defense
+  14 / 18 / 12 / 10).
+- Where players get it: **"Command only for now (Recommended)"** (read to him: only `/rpg give`; the dragon's reward
+  becomes the Plume 1 in 50, otherwise one of the three remaining epics; he places the set in loot later).
+- When a mob attacks the Eye: **"Cannot be hurt (Recommended)"** (as in the old game). This replaces, for the set's
+  Eye, his "Has health, like the others" of 2026-12-18, which was about the weapon.
+- The Eye's strength: **"Average of the four pieces (Recommended)"** (the average gear score of the four worn pieces).
+
+**THE SEAT'S RULINGS (mechanism) AND PLACEHOLDERS (OPEN FOR BEN), in brief V:**
+- Two PRs, not one: **V `u5/b-voidren-set`** on `3f43985d` (the set and a set bonus that keeps a summon; the weapon
+  still ships), then **W** (the weapon deleted, the dragon's pool to three, the counts restated), briefed when V is
+  pushed.
+- A new `set_bonus` type `summon` as data (a summon id, an element, a tooltip description, a piece count); a driver
+  called from the 5-tick reconcile loop in `ArmorStrikeDriver`'s manner; the store key `armorset:<tier>`, so no weapon
+  can dismiss or replace it; removal on taking a piece off by a new cause `UNEQUIP("unequip")`; death, quit and world
+  change remove it as today and the loop brings it back; the mean of the four scores rounded down, the body replaced
+  when that mean changes; unhurtable as data.
+- PLACEHOLDERS, dated in the content: the names "Voidren Helmet / Chestplate / Leggings / Boots"; the tooltip line
+  "Voidren Eye: beams mobs attacking you"; **the set's Eye uses no summon slot**. NOT BUILT, to be said to him: the
+  old set's flat Summon Damage per piece; no enchant reaches the Eye (the weapon's Empower, Thick Skin and Soul Bond
+  go with the weapon).
+- No `flavor:` key. Ids `voidren_helmet`, `voidren_chestplate`, `voidren_leggings`, `voidren_boots`.
+
+**Handed to:** one builder (Opus, its own worktree), brief `u5/brief-voidren-set.md`. The wire at the hand-off: 6
+heads; `u5/a-summon-dismiss` `3f43985d`.
