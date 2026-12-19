@@ -3423,3 +3423,23 @@ files. **CI: both runs `COMPLETED/SUCCESS` on `66c84916`.**
   him where repair happens and what it costs.
 - **READ by the seat (the test table `ShippedDurability.MAX_DAMAGE` and every weapon file's rarity, material and
   class at `66c84916`):** the census's numbers match. The full list is given to Ben in the seat's message.
+
+### 2026-12-19. THE LAVA-SOUND BUILDER IS RUNNING. BEN GIVEN EVERY ITEM'S DURABILITY. HIS REPAIR RULINGS. TWO SEARCHERS SENT
+
+- **The lava-sound builder** is running on `66c84916` (`u4/q-lava-sound`).
+- **Ben was given the full durability list** (every durable item by name, with the 24 that have none) in the seat's
+  message, and told: send the numbers per item or per group; anything not mentioned stays as it is. **His numbers are
+  awaited; nothing is briefed for the balance.**
+- **BEN ON REPAIR, 2026-12-19 (two answers to the seat's ask):**
+  - "where should a player repair an item?": **"Our Anvil screen (Recommended)"**.
+  - "What should a repair cost the player?": **"The item's own material (Recommended)"**. The option he chose read:
+    iron ingots repair iron gear, diamonds diamond gear, each one restoring a quarter of the bar, as in the normal
+    game; for items with no obvious material (bows, crossbows, slingshots, shields, Soul Knife, Skreel Spear) the
+    seat sets placeholder materials for him to change.
+- **Two searchers (Explore, READ only, at `66c84916`) are reading before any brief:**
+  1. the Anvil screen (its slots, what it does and charges today, the house pattern for a screen that consumes
+     items, what identifies an item's material, vanilla's repair materials in the 26.3 jar, the tier);
+  2. the census's four INFERRED gaps (the Breacher never wearing; vanilla wear destroying a minted sword or spear by
+     block-breaking, a vanilla hit or Lunge; an ore-patch hit wearing nothing; `carryWear` copying raw damage when a
+     maximum changes, which is what a rebalance does to every item players already hold).
+- **Not yet told to Ben:** any TNT, his own included, now damages a summon (#601's amendment report).
