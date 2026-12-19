@@ -2858,3 +2858,32 @@ pay unlaunched.** Five findings; the seat's rulings:
 
 Amendment 1 is with the spear's builder (one commit on `e25d2f5e`, fast-forward). **The Buckler's builder** is working
 on `u4/j-buckler` from `e25d2f5e`; when both land, the seat re-homes `u4/j-buckler` onto the amended spear.
+
+### 2026-12-18. THE SPEAR'S AMENDMENT 1 (`1fd65089`) AND THE BUCKLER (PR #595, LIGHT, `8ca08c42`) ARE BUILT
+
+**#594, K amendment 1, `u4/i-skreel-spear` `e25d2f5e` -> `1fd65089fda2852d86302b48edae5c6aa7891aca`** (tree
+`743a3ab9`), a fast-forward; 10 files, +340/-10.
+
+- **READ by the seat from origin:** K5, `PounceCharges.release` asks `port.footing(...).blocker()` again for a full
+  hold, all but NOT_SNEAKING, and cancels before `port.launch`. K6, `PounceService.land` asks
+  `PounceArc.landingRefusal(weaponId, held)` before the one `blastAt`; refused, it presents the landing visual, traces
+  and returns. The numstat names no gate file, scenario or rule file.
+- **Builder's word:** K7 refuses a `type: pounce` cast at load in `AbilityLoader` AND in `EnchantLoader` (a second door
+  the amendment had not named: an enchant's `grant_trigger`); K8 grounds a clamped aim and falls back to his feet height
+  when the probe finds nothing or starts in a block (the Bukkit ray traces READ, never run). Suite: core 3798, storage
+  138, paper 4109, 0 failures; one mutation each for K5, K6 (two) and K7, each red. Freezing the launch-time score was
+  looked at and not taken (it would need a new port).
+
+**#595, `u4/j-buckler`, `Tier: LIGHT`** (the builder's application of `gate-tiers.md`; no tier lowered). Built on
+`e25d2f5e` as `0d9bf597`; the spear's amendment landed meanwhile, so **the seat re-homed it onto `1fd65089`:
+`8ca08c42`**, 1 of 1 `=` in `git range-diff`, its diff byte-identical, wire EQUAL (scratch `rehome.sh`). The two commits
+share no file. **The rebased pair has been built by CI only**, read below.
+
+- **READ by the seat from origin:** `buckler.yml`'s keys are `display_name: "Buckler"`, `rarity: common`,
+  `material: shield`, `block_dr: 0.35`; no `craft_result`, no `flavor:`; no other main file changed.
+- **Builder's word (READ, and EXECUTED in `BucklerContentTest`):** mint-on-craft and convert-on-arrival key on
+  `craft_result`, never on `material`, so a vanilla shield still becomes the plain Shield, unambiguously and whatever
+  the load order. Nothing in main code assumes one shield. The anvil lets a Shield and a Buckler trade gear score. A
+  player can tell the two apart by the name only. Mutation: a `craft_result: shield` on the Buckler is NOT refused by
+  the loader; the index drops the contested result and neither mints; 8 tests go red.
+- Counts restated from a run: Catalogue 112 listed of 118 gear; prediscovered common 66; shields 2.
