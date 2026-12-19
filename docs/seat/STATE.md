@@ -5127,3 +5127,35 @@ one weapon leaving explains it, `(deleted 2026-12)` marks in the 2026-11 manner,
 
 **Told to Ben:** #612's summary (stop 10); the set as it is being built; the three placeholders (names, tooltip line,
 no summon slot); the two things not carried over (Summon Damage per piece, the weapon's enchants).
+
+### 2026-12-19, 14:09 (clock read). #613 (THE VOIDREN SET) IS BUILT AND READ; ITS REVIEW AND BRIEF W ARE OUT
+
+**#613 `u5/b-voidren-set`: `48a83e19`, one commit on `3f43985d`, 57 files. Tier FULL (reasons 1 and 5, the
+builder's). NOT BOOTED. CI when read: pull_request completed success | push in_progress .** No file under `docs/gates/`, `selftest/`, `.claude/` or
+`CLAUDE.md` in its diff (counted by the seat: 0). No `flavor:` key (counted: 0).
+- READ BY THE SEAT from origin: `voidren.yml` whole (Ben's rarity, materials and four Defense numbers; the four
+  names and the tooltip line dated SEAT PLACEHOLDER); every added main-code line of core and paper outside the
+  loader. The shape: `ArmorSetBonus` gains `Optional<ArmorSummon>` (summon id, element, description,
+  `can_be_hurt`); a pure `SetSummon` (the key `armorset:<tier>`, `meanDown`, `decide` = KEEP / SPAWN /
+  REPLACE / REMOVE, `refusesHurt`); `SummonCap` skips set keys; `Summon` gains `canBeHurt` (true for every
+  cast); `ArmorSummonDriver.pass` called from the reconcile loop after the strikes' pass; `SummonService.spawn`
+  opened package-private with one new argument; the unhurtable check at `BukkitCombatant`'s damage, knockback, pull
+  and status doors and in `SummonWorldDamage.decide`; a third `TargetGuard` rule. No defect seen on this read.
+- The builder's word, not the seat's: core 3934, storage 138, paper 4273, 0 failures; ten mutations red; sweep CLEAN;
+  an unscored piece counts 100 (`GearScore.orAbsent`); summons load before armour, so a bad summon id refuses the
+  tier at enable; mobs COULD target summons before, so a guard was added for the unhurtable ones only.
+- **WHERE THE SEAT'S BRIEF WAS WRONG (the builder found it):** "a weapon id cannot contain `:`" is false; the loader
+  refuses only a blank id. The builder pinned it on shipped content (`noShippedWeaponIdIsASetKey`) and ruled
+  nothing. **ACCEPTED as built:** a content author would have to name a weapon `armorset:...` to collide.
+- Its calls, accepted pending the review: `can_be_hurt` lives on the set's entry, not the summon file, so the
+  weapon's Eye is untouched; armour takes armour's normal enchant pool; `GateFourthUpdateNumbersTest`'s boot line
+  split into a frozen constant because the gate document holds `32 armor`.
+- OPEN, from its report: a spectator keeps his Eye; the loop can spawn while his profile is still loading, where a
+  cast is refused; two 2-piece summon entries could both be live (no shipped set does this).
+
+**A first-pass review of #613 is running** (ten points: the driver's iteration and failure paths, an endless replace,
+the cap, `canBeHurt` surviving a record copy, every damage door, what `hides` does beyond mob targeting, the
+restated counts, the edit to the update-4 numbers test).
+
+**BRIEF W is with a builder: `u5/c-voidren-eye-deleted` on `48a83e19`**, in parallel with the review (the seat
+restacks if #613 is amended).
