@@ -96,23 +96,25 @@ class SummonLeapWiringTest {
      * RESTATED 2026-12-17 (was {@code theLeapsVisualLoads_aDustPuffAndNoSound}, which asserted one step and no sound,
      * SEAT PLACEHOLDER 2026-12-08). W3, Ben: "Add a sound for the jump. The current bite": the dust puff, unchanged, then
      * ONE sound step, the growl the bite played until this date, at the bite's 1.0 and 1.0.
+     *
+     * <p>RESTATED 2026-12-19 (was {@code theLeapsVisualLoads_aDustPuffThenTheBitesOldGrowl}). Ben: "small change,
+     * remove the sound from the bone whistle jump": the growl step is removed, the dust puff is unchanged, and the
+     * loaded visual has NO sound step. It plays at every leap, ridden or the wolf's own, so both are silent.
      */
     @Test
-    void theLeapsVisualLoads_aDustPuffThenTheBitesOldGrowl() {
+    void theLeapsVisualLoads_aDustPuffAndNoSound() {
         Logger quiet = Logger.getLogger("SummonLeapWiringTest-v-" + System.nanoTime());
         quiet.setUseParentHandlers(false);
         var visuals = new VisualLoader(quiet).loadAll(Path.of("src", "main", "resources", "content", "visuals").toFile());
         VisualDefinition leap = visuals.find("bone_whistle_leap").orElseThrow();
-        assertEquals(2, leap.steps().size(), "the dust, then one sound (one step and no sound until 2026-12-17)");
+        assertEquals(1, leap.steps().size(), "the dust alone (a growl followed it from 2026-12-17 to 2026-12-19)");
+        assertEquals(0, leap.steps().stream().filter(s -> s instanceof VisualSpec.Sound).count(),
+                "Ben, 2026-12-19: no sound step on the jump: " + leap.steps());
         VisualSpec.Particles p = (VisualSpec.Particles) leap.steps().get(0);
         assertEquals(Particle.DUST, p.particle());
         assertEquals(10, p.count());
         assertEquals(0.35, p.spread());
         assertEquals(0.0, p.speed());
-        VisualSpec.Sound s = (VisualSpec.Sound) leap.steps().get(1);
-        assertEquals("minecraft:entity.wolf.growl", s.namespacedKey().toString(), "W3: the bite's growl, moved to the jump");
-        assertEquals(1.0f, s.volume());
-        assertEquals(1.0f, s.pitch());
         assertTrue(visuals.find("no_such_leap_visual").isEmpty(), "control: the registry can say no");
     }
 }
