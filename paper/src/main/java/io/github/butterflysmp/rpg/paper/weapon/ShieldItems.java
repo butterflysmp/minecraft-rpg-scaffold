@@ -66,6 +66,8 @@ public final class ShieldItems {
             meta.displayName(WeaponItems.displayName(shield.displayName(), shield.rarity()));
             meta.getPersistentDataContainer().set(keys.shieldId, PersistentDataType.STRING, shield.id());
             meta.setMaxStackSize(1);   // a shield is always a single item
+            // Ben, 2026-12-19: every durable item carries its RARITY's maximum as its own (GearItems.applyDurability).
+            GearItems.applyDurability(meta, shield, item.getType(), adapters.durability());
             applyLore(meta, shield, adapters);
         });
         return item;
@@ -236,7 +238,7 @@ public final class ShieldItems {
         if (oldMeta == null) return fresh;   // no meta means no tag; the caller would not have got here
         fresh.editMeta(meta -> {
             GearItems.carryInstanceData(oldMeta, meta, adapters.keys().shieldId,
-                    adapters.keys(), fresh.getType());
+                    adapters.keys(), old.getType(), fresh.getType());
             applyLore(meta, current, adapters);
         });
         return fresh;

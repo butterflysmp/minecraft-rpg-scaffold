@@ -10,7 +10,7 @@ import java.util.Map;
  *
  * <ul>
  *   <li><b>UPGRADE:</b> a minted base with a declared rule. The Paper side mints the upgrade and carries the base's
- *       enchants, wear (clamped to the new maximum) and gear score.</li>
+ *       enchants, wear (the same share of the bar, Ben 2026-12-19) and gear score.</li>
  *   <li><b>REFUSE:</b> a minted base with no rule for these inputs. There is no result, so nothing can be taken and no
  *       ingot is spent. Before this, a minted weapon in a smithing table silently lost its identity (the survey's
  *       2e).</li>

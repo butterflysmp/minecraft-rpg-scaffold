@@ -46,6 +46,9 @@ public final class WeaponDurability {
      * the two wins is {@link #maximum}, a pure rule with its own test. Only a slingshot carries the component: we write it
      * nowhere else, and a vanilla item's meta carries only what its stack sets over its defaults (INFERRED, the meta is
      * read off the stack's component patch), so every other item answers its material's, as before.
+     * <b>2026-12-19 (Ben: "We need to do a Durability Balance across all items"): every durable item we mint now carries
+     * its rarity's maximum as its own ({@code GearItems.applyDurability}), so the stack's own answers for every one of
+     * them; an item minted before that answers its material's until its next re-mint. This method is unchanged.</b>
      */
     public static OptionalInt maxOf(ItemStack item) {
         if (item == null) return OptionalInt.empty();
