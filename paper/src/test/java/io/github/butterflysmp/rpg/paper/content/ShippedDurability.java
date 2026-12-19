@@ -108,7 +108,6 @@ public final class ShippedDurability {
             Map.entry("netherite_shovel", 2031),
             Map.entry("netherite_spear", 2031),   // 2026-12-14: read from the regenerated 26.3 reports, as netherite_sword
             Map.entry("netherite_sword", 2031),
-            Map.entry("popped_chorus_fruit", 0),   // 2026-12-18 (R2, the Voidren Eye): read from the regenerated 26.3 reports (1658 items, 84 with a max_damage): no max_damage
             Map.entry("prismarine_crystals", 0),
             Map.entry("pumpkin_seeds", 0),
             Map.entry("raw_gold", 0),

@@ -1014,6 +1014,7 @@ in place of the old bounce; section 1, the fourteenth message), and is in no loo
 
 *2026-12-18 (the seat's brief R2): the `VOID_BEARER` set's Voidren Eye bonus now exists as its own summoner weapon
 (`weapons/voidren_eye.yml`; section 1, the fifteenth message), and is in no loot pool yet. The set itself still does not.*
+*2026-12-19: the set ships (`armor/voidren.yml`) and keeps the Eye as its bonus again; the weapon `voidren_eye` is deleted.*
 
 **So 1 of the 25 old ids exists, the legendary; none of the epic or rare pools does.** The wider search's other hits
 are names that share a word (`withered_shortbow`, `withering`, `withered_mount`), not these items.
@@ -2040,6 +2041,8 @@ legendary `[dragons_plume]`, epic `[knell_beam, whisper_of_the_void, voidren_eye
 loaded pool's size, where it was a literal 3): **legendary 2.000%, epic 98.000%**; per item **dragons_plume 2.000%,
 knell_beam 24.500%, whisper_of_the_void 24.500%, voidren_eye 24.500%, skreel_spear 24.500%**. The weapon itself and its
 held-Shift pounce are `content/weapons/skreel_spear.yml` (the seat's brief K1 to K4).
+
+*2026-12-19 (update 5): the Voidren Eye weapon (`voidren_eye`) is deleted (Ben: "This means the weapon will not exist anymore"); `dragon_fight`'s epic pool is `[knell_beam, whisper_of_the_void, skreel_spear]`, 32.667% each, EXECUTED (`FightRewardContentTest`); the Eye is the Voidren armour set's bonus again.*
 
 **Its gate owes (FULL; no rows written here):** a win with two entrants, one downed, each paid one item and the summary
 line; an onlooker not paid; a full inventory held and handed over at the return, never on the arena floor; `fight leave`

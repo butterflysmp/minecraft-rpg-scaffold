@@ -44,7 +44,7 @@ class EnchantQuantityGateTest {
             // so it keeps soul_bond and loses unbreaking alone (was "soul_bond,unbreaking").
             Map.entry("blaze_lantern", "unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
             // RESTATED 2026-12-18 (R2): + the Voidren Eye, as the golem's seeds: its eye has no ride, and popped chorus fruit no durability.
-            Map.entry("voidren_eye", "soul_bond,unbreaking"),
+            // RESTATED 2026-12-19: - voidren_eye, deleted, and its row ("soul_bond,unbreaking") with it.
             // 2026-12-11 (U1; Ben: "Unbreaking shouldn't be available on magic weapons as they don't have durability"):
             // unbreaking requires: durability, so every weapon on a material with no durability loses it. Every mage weapon,
             // and the bone, the bottle and the whistle (UnbreakingDurabilityContentTest holds the whole table).

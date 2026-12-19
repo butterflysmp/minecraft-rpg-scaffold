@@ -176,8 +176,9 @@ class GateSecondUpdateNumbersTest {
     // RESTATED 2026-12-18 (K1: + skreel_spear): 68 visuals became 73 (+ the five skreel_spear_* cues) and 44 weapons 45 (+ skreel_spear).
     // RESTATED 2026-12-18 (Ben: + buckler): 1 shields became 2 (+ buckler).
     // RESTATED 2026-12-19 (the Voidren set): 32 armor became 36 (+ the four voidren pieces).
+    // RESTATED 2026-12-19 (the Voidren Eye weapon deleted): 45 weapons became 44 (- voidren_eye).
     static final String MAIN_DEV = "Loaded 35 abilities, 73 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
-            + " 7 aspects, 45 weapons, 2 shields, 36 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+            + " 7 aspects, 44 weapons, 2 shields, 36 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /**
      * RN1: on a dev boot the loot line names the dev table. RESTATED 2026-12-18 (F11, the reward): this head's tail lists

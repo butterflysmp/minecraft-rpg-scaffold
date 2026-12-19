@@ -2,6 +2,13 @@
 # Java names a guardian. A WATCHER: it circles him and beams, instantly, a mob that is attacking him or his party; it
 # never starts a fight; its hit is in the WEAPON's element (E1).
 #
+# 2026-12-19: THE VOIDREN EYE WEAPON (voidren_eye.yml, deleted 2026-12) IS DELETED, and no weapon casts this summon now.
+# Ben, 2026-12-19: "move the voidren heart summon weapon into the set bonus again. This means the weapon will not exist
+# anymore." Its one keeper is the Voidren armour set's bonus (armor/voidren.yml): there the hit is in the SET's element
+# (element: void), "x gear score / 100" is x the average gear score of the four worn pieces / 100, no enchant reaches it
+# (so "x Empower" below no longer applies), and it cannot be hurt. Where a line below says "the cast", "the weapon" or
+# "its weapon", it was written for the deleted weapon and is kept as the record; no number in this file moves.
+#
 # Ben, 2026-12-18, verbatim: "I also want to bring the Voidren Eye set bonus from the Voidren set into it's own summoner
 # weapon. 1. Not ridable 2. Small about an 8th of a block tall". Asked by the seat, he chose "Has health, like the others"
 # (the wolf and the blaze) and "Only mobs attacking me (Recommended)".

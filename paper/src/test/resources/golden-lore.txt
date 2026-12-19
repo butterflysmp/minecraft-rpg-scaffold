@@ -385,17 +385,6 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
--- voidren_eye
-   "Void" color=#AA00AA O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
-   "Summon Voidren Eye" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Summons a small eye that circles you: 160 health." color=#AAAAAA O=. B=. S=. U=. I=F
-   "Every 3s it beams the closest mob attacking you or" color=#AAAAAA O=. B=. S=. U=. I=F
-   "your party for 44 void damage (x gear score / 100)" color=#AAAAAA O=. B=. S=. U=. I=F
-   "and throws it back. Recast to summon it anew." color=#AAAAAA O=. B=. S=. U=. I=F
-   "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
-   "Epic Summoner Weapon" color=#AA00AA O=. B=. S=. U=. I=F
 -- whisper_of_the_void
    "Void" color=#AA00AA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1547,4 +1536,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 199 renderings ===
+=== 198 renderings ===

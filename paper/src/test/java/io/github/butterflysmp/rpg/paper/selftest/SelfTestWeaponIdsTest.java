@@ -8,7 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -209,26 +211,62 @@ class SelfTestWeaponIdsTest {
             "crystal-shard-staff#ES1 PROBE_INVENTORY ember_staff", "crystal-shard-staff#ES1 CMD ember_staff",
             "crystal-shard-staff#ES1 PROBE_INVENTORY ember_staff");
 
+    /**
+     * THE THIRD, ADDED 2026-12-19 (the Voidren Eye weapon deleted; Ben: "This means the weapon will not exist anymore"):
+     * GATE-fourth-update is FROZEN (its scenario and document are not edited), and its rows VE1, VE2 and VE3 give and
+     * hold {@code voidren_eye}, read on its own head before the weapon was deleted. Pinned EXACTLY, step by step, like
+     * the first two: VE3's {@code mount: voidren_eye} is no step this resolver reads ({@link #named}), so it is not here.
+     * A server running those rows now gets "Unknown weapon" for the give and skips each row at the hold.
+     */
+    static final String VOIDREN_EYE_GATE = "fourth-update";
+    static final List<String> VOIDREN_EYE_GATE_STEPS = List.of(
+            "fourth-update#VE1 CMD voidren_eye", "fourth-update#VE1 HOLD voidren_eye",
+            "fourth-update#VE2 CMD voidren_eye", "fourth-update#VE2 HOLD voidren_eye",
+            "fourth-update#VE3 CMD voidren_eye", "fourth-update#VE3 HOLD voidren_eye");
+
+    /**
+     * Every breach, over the given gates: each unresolved step of a gate with no exemption, and each pinned gate whose
+     * unresolved steps are not EXACTLY its pinned list. Empty when every id resolves or is pinned. (Extracted 2026-12-19
+     * from {@link #everyWeaponIdAScenarioNamesShips} so a fixture can prove the pins are not a blanket.)
+     */
+    static List<String> breaches(Map<String, List<Scenario>> gates, Set<String> weapons, Set<String> other,
+                                 List<String> seen) {
+        List<String> bad = new ArrayList<>();
+        List<String> deletionGate = new ArrayList<>();
+        List<String> emberStaffGate = new ArrayList<>();
+        List<String> voidrenEyeGate = new ArrayList<>();
+        for (var gate : gates.entrySet()) {
+            List<String> found = unresolved(gate.getValue(), weapons, other, seen);
+            if (gate.getKey().equals(DELETION_GATE)) deletionGate.addAll(found);
+            else if (gate.getKey().equals(EMBER_STAFF_GATE)) emberStaffGate.addAll(found);
+            else if (gate.getKey().equals(VOIDREN_EYE_GATE)) voidrenEyeGate.addAll(found);
+            else bad.addAll(found);
+        }
+        if (gates.containsKey(DELETION_GATE) && !DELETION_GATE_STEPS.equals(deletionGate)) {
+            bad.add("the deletion gate names the four deleted ids in exactly its two reading rows, and nothing else "
+                    + "unresolved: " + deletionGate);
+        }
+        if (gates.containsKey(EMBER_STAFF_GATE) && !EMBER_STAFF_GATE_STEPS.equals(emberStaffGate)) {
+            bad.add("the crystal staff gate names ember_staff in exactly its one reading row, and nothing else "
+                    + "unresolved: " + emberStaffGate);
+        }
+        if (gates.containsKey(VOIDREN_EYE_GATE) && !VOIDREN_EYE_GATE_STEPS.equals(voidrenEyeGate)) {
+            bad.add("the fourth update's gate names voidren_eye in exactly the give and hold of VE1 to VE3, and nothing "
+                    + "else unresolved: " + voidrenEyeGate);
+        }
+        return bad;
+    }
+
     @Test
     void everyWeaponIdAScenarioNamesShips() {
         Set<String> weapons = weaponIds();
         Set<String> other = fileNamedGearIds();
         List<String> seen = new ArrayList<>();
-        List<String> bad = new ArrayList<>();
-        List<String> deletionGate = new ArrayList<>();
-        List<String> emberStaffGate = new ArrayList<>();
-        for (var gate : shipped().gates().entrySet()) {
-            List<String> found = unresolved(gate.getValue(), weapons, other, seen);
-            if (gate.getKey().equals(DELETION_GATE)) deletionGate.addAll(found);
-            else if (gate.getKey().equals(EMBER_STAFF_GATE)) emberStaffGate.addAll(found);
-            else bad.addAll(found);
-        }
-        assertEquals(List.of(), bad, "scenario steps naming a weapon that does not ship; each would fail on a server, "
-                + "not in the build");
-        assertEquals(DELETION_GATE_STEPS, deletionGate,
-                "the deletion gate names the four deleted ids in exactly its two reading rows, and nothing else unresolved");
-        assertEquals(EMBER_STAFF_GATE_STEPS, emberStaffGate,
-                "the crystal staff gate names ember_staff in exactly its one reading row, and nothing else unresolved");
+        Map<String, List<Scenario>> gates = shipped().gates();
+        assertTrue(gates.keySet().containsAll(List.of(DELETION_GATE, EMBER_STAFF_GATE, VOIDREN_EYE_GATE)),
+                "CONTROL: the three pinned gates ship, so each pin is compared, not skipped: " + gates.keySet());
+        assertEquals(List.of(), breaches(gates, weapons, other, seen), "scenario steps naming a weapon that does not "
+                + "ship; each would fail on a server, not in the build");
         // THE POSITIVE CONTROL: the scan saw the steps. Every GIVE, HOLD (not stone/empty), PROBE_INVENTORY and
         // SHIFT_CLICK in the shipped scenarios, counted from the files on 2026-11-21 after the deletion:
         // grep -hE '^\s*- (hold|probe_inventory|shift_click):|rpg give ' paper/src/main/resources/selftest/*.yml
@@ -259,6 +297,51 @@ class SelfTestWeaponIdsTest {
         assertEquals(List.of("probe#X1 CMD emberblade", "probe#X1 HOLD emberblade", "probe#X1 PROBE_INVENTORY emberblade",
                         "probe#X1 SHIFT_CLICK emberblade"),
                 unresolved(List.of(s), weapons, fileNamedGearIds(), new ArrayList<>()));
+    }
+
+    /**
+     * 2026-12-19: THE FOURTH UPDATE'S PIN IS NOT A BLANKET. Fixtures, never the frozen scenario: (a) the shipped VE rows'
+     * exact steps pass; (b) the same rows with ONE more missing id in VE1 are a breach; (c) a VE row's exact steps under
+     * ANOTHER gate's name are a breach, step by step; (d) a fourth-update row other than VE1 to VE3 naming voidren_eye is
+     * a breach.
+     */
+    @Test
+    void theFourthUpdatePinIsStepByStep_notTheWholeScenario() {
+        Set<String> weapons = weaponIds();
+        Set<String> other = fileNamedGearIds();
+        assertFalse(weapons.contains("voidren_eye"), "the fixture: voidren_eye no longer ships (deleted 2026-12-19)");
+        List<Scenario> ve = new ArrayList<>();
+        for (String row : List.of("VE1", "VE2", "VE3")) ve.add(veRow(VOIDREN_EYE_GATE, row));
+        // (a) exactly the pinned steps: no breach.
+        assertEquals(List.of(), breaches(Map.of(VOIDREN_EYE_GATE, ve), weapons, other, new ArrayList<>()));
+        // (b) one more missing id in VE1's own steps.
+        List<Scenario> plus = new ArrayList<>(ve);
+        List<Scenario.Step> ve1 = new ArrayList<>(ve.getFirst().steps());
+        ve1.add(new Scenario.Step(Scenario.Verb.HOLD, "emberblade"));
+        plus.set(0, new Scenario(VOIDREN_EYE_GATE, "VE1", ve1));
+        assertEquals(List.of("the fourth update's gate names voidren_eye in exactly the give and hold of VE1 to VE3, and "
+                        + "nothing else unresolved: [fourth-update#VE1 CMD voidren_eye, fourth-update#VE1 HOLD voidren_eye, "
+                        + "fourth-update#VE1 HOLD emberblade, fourth-update#VE2 CMD voidren_eye, fourth-update#VE2 HOLD "
+                        + "voidren_eye, fourth-update#VE3 CMD voidren_eye, fourth-update#VE3 HOLD voidren_eye]"),
+                breaches(Map.of(VOIDREN_EYE_GATE, plus), weapons, other, new ArrayList<>()));
+        // (c) the same steps under another gate: every one reported.
+        Map<String, List<Scenario>> two = new LinkedHashMap<>();
+        two.put(VOIDREN_EYE_GATE, ve);
+        two.put("some-other-gate", List.of(veRow("some-other-gate", "VE1")));
+        assertEquals(List.of("some-other-gate#VE1 CMD voidren_eye", "some-other-gate#VE1 HOLD voidren_eye"),
+                breaches(two, weapons, other, new ArrayList<>()));
+        // (d) a fourth row in the pinned gate.
+        List<Scenario> four = new ArrayList<>(ve);
+        four.add(veRow(VOIDREN_EYE_GATE, "SP1"));
+        assertEquals(1, breaches(Map.of(VOIDREN_EYE_GATE, four), weapons, other, new ArrayList<>()).size());
+    }
+
+    /** A VE row's two steps that name the weapon, as the frozen scenario authors them. */
+    private static Scenario veRow(String gate, String row) {
+        return new Scenario(gate, row, List.of(
+                new Scenario.Step(Scenario.Verb.CMD, "rpg give voidren_eye"),
+                new Scenario.Step(Scenario.Verb.HOLD, "voidren_eye"),
+                new Scenario.Step(Scenario.Verb.CMD, "rpg give iron_sword")));
     }
 
     /** 2026-12-02 (GATE-tools): a HOLD or PROBE_INVENTORY may name a shipped tool; armor is still refused there. */

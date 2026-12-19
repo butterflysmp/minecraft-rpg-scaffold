@@ -148,8 +148,9 @@ class EmpowerThickSkinContentTest {
         }
         carrying.sort(null);
         // RESTATED 2026-12-18 (R2): + voidren_eye, the fourth summoner weapon, both normal slots (the name keeps "Three").
+        // RESTATED 2026-12-19: - voidren_eye, deleted (its two slots leave): the three summoner weapons again.
         assertEquals(List.of("blaze_lantern@2", "blaze_lantern@3", "bone_whistle@2", "bone_whistle@3",
-                "mini_golem_seeds@2", "mini_golem_seeds@3", "voidren_eye@2", "voidren_eye@3"), carrying);
+                "mini_golem_seeds@2", "mini_golem_seeds@3"), carrying);
     }
 
     // ---------------------------------------------------------------------------------------------- E1

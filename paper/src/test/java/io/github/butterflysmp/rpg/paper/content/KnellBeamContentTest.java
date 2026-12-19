@@ -135,7 +135,7 @@ class KnellBeamContentTest {
         assertTrue(loot.contains("flint_staff"), "CONTROL: the loot scan sees a pooled id");
         // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): the Eye joined this epic pool; was
         // "epic: [knell_beam, whisper_of_the_void]".
-        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, voidren_eye, skreel_spear]"),   // RESTATED 2026-12-18 (K1: + skreel_spear)
+        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, skreel_spear]"),   // RESTATED 2026-12-18 (K1: + skreel_spear); RESTATED 2026-12-19: - voidren_eye, deleted
                 ShippedLootPools.nonCommentLinesNaming("loot", "knell_beam"), "one loot line names it: the dragon's epic pool");
         assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming("knell_beam"),
                 "it joins exactly the dragon's source and no other, dev sources counted");
