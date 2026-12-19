@@ -3398,3 +3398,28 @@ The lava-sound builder starts on the amended head.
   destroy it (the tools bug's sibling); an ore-patch hit wears nothing.
 - **Stop 3:** the balance itself is Ben's design. Asked: what the numbers should follow, and whether repair is part
   of this pass.
+
+### 2026-12-19. #601 AMENDMENT 1 IS BUILT (`66c84916`), CI GREEN. BEN ON DURABILITY: HE WANTS EVERY ITEM'S NUMBER FIRST; "Yes, add repair"
+
+**#601, amendment 1, `f13e1ada` -> `66c849161d13284e4afa6157be032b5a88619766`** (tree `fd7a1e41`), a fast-forward; 5
+files. **CI: both runs `COMPLETED/SUCCESS` on `66c84916`.**
+
+- **READ by the seat from origin:** `decide(cause, mobSourced, carriesPlayer, tracked)` calls the three-argument rule
+  and returns REFUSED when the body is untracked and the outcome is WORLD_HIT or RIDDEN_FALL; `onSummonDamaged` passes
+  `adapters.stats().tracks(body.getUniqueId())`. A tracked summon pays exactly what it paid at `f13e1ada`.
+- **Builder's word:** mutations 7 and 8 each red; suite core 3841, storage 138, paper 4137, 0 failures. No ordinary
+  path leaves a summon body without a health record (READ; bodies are not persistent). A summon's Defense is 0
+  because mobs are never reconciled (its first reason was wrong; the comment is corrected).
+- **A CORRECTION BY THE BUILDER, READ from the 26.3 jar:** primed TNT raises BLOCK_EXPLOSION, not ENTITY_EXPLOSION,
+  so **any TNT, the owner's own included, now damages a summon.** In the PR body under OPEN FOR BEN. Not yet told to
+  Ben by the seat.
+
+**The lava-sound builder is sent** on this head (`u4/q-lava-sound`, PR base `u4/p-summons-world-damage`).
+
+**BEN ON THE DURABILITY BALANCE, 2026-12-19 (two answers to the seat's ask):**
+
+- To "what should the new numbers follow?": **"Before I give numbers I want to see the numbers of every item"**.
+- To "should repair be part of this durability pass?": **"Yes, add repair"**. He described no design; the seat asks
+  him where repair happens and what it costs.
+- **READ by the seat (the test table `ShippedDurability.MAX_DAMAGE` and every weapon file's rarity, material and
+  class at `66c84916`):** the census's numbers match. The full list is given to Ben in the seat's message.
