@@ -3172,3 +3172,27 @@ booted. The tools builder (`u4/n-tools-never-break`, on `9234c730`) has not repo
 
 Amendment 1 (scratch `u4/amend-tools-floor-1.md`) is with the builder. After it lands: re-home `n` onto `m`
 (`3594d12d`), a first-pass review, CI.
+
+### 2026-12-19. #599 AMENDMENT 1 IS BUILT (`cd11eb0a`) AND RE-HOMED ONTO #598 AS `afaeca3a`
+
+**#599, amendment 1, `950eba61` -> `cd11eb0a0910150ae92218ba17c74f83470f647b`** (tree `473fad4e`), a fast-forward; 7
+files. **Re-homed by the seat** (scratch `rehome.sh`, the fixed check): base read `u4/m-player-hurt-sound`
+`3594d12d`; `MOVED u4/n-tools-never-break cd11eb0a -> afaeca3a; 2 of 2 "="; diff identical but for line numbers; wire
+EQUAL`.
+
+- **READ by the seat from origin:** T1, core `ToolWear.wearToLand` returns `landed` unchanged at level 0 or for a
+  tool that is not ours; otherwise it asks `Unbreaking.consumes(level, roll)` once per point, stopping once the
+  consumed points fill the room above the floor, then floors what was consumed. `ToolDurability` reads the level with
+  `EnchantItems.activeLevel(item, keys, Unbreaking.ID)` and draws from `ThreadLocalRandom`. T2, `onMiningBlockDamage`
+  cancels and plays the tool notice when `ToolDurability.refuses(...) && mining.isSlotBlock(block)`, before the patch
+  is asked. T3, `WeaponDurability`: +3/-2, javadoc.
+- **Builder's word:** vanilla's own Unbreaking cannot also act on a tool of ours (`VanillaToolEnchantItems` carries
+  only Silk Touch, Fortune and Efficiency; READ). Suite core 3821, storage 138, paper 4119, 0 failures; mutations 5 to
+  7 each red (7 by a source-text test). **A PATCH HIT WEARS NO TOOL TODAY (READ):** an unbroken pickaxe mines our
+  ore patches for free. Recorded in the PR body, OPEN FOR BEN, not changed. A broken non-pickaxe tool on a slot now
+  gets the tool notice where it got "You need a pickaxe" (INFERRED).
+- **For the gate:** a real control for "a vanilla tool still breaks" needs a tool convert-on-arrival never claims
+  (one a mob holds, or a material with no `craft_result` claim); both INFERRED, untested.
+
+**The bug-fix line of update 4 is now one row:** #596 `9234c730` -> #597 `37cefe73` -> #598 `3594d12d` -> #599
+`afaeca3a`. A first-pass review (Sonnet) of #599 is running; its CI is read next.
