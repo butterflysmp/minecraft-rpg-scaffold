@@ -4022,3 +4022,46 @@ Brief 1 is scratch `u4\brief-enchant-three-rows.md`. It is sent when the wear-ga
 once on this machine, not three); it starts from that tip and goes on top of `u4/t-anvil-repair`.
 
 Running: the wear-gaps builder, the anvil-repair builder.
+
+### 2026-12-19, 03:59 (clock read). WEAR GAPS IS BUILT: #604 (FULL) `12b41fdb`. BEN ADDS A SIXTH ENCHANTING CHANGE. THE ENCHANT BUILDER IS OUT
+
+**BEN, 2026-12-19, verbatim: "one more little change, I want the name of the enchant in the lore to match the color
+of the dye the enchant is located under".** Not yet briefed: the seat asks him WHERE (the gear's own tooltip, the
+enchanting screen's cell, or both). READ by the seat: the tooltip's enchant lines are all GRAY today
+(`EnchantLore.lines`); the screen's cell name is DARK_GRAY locked, GREEN equipped, WHITE otherwise (the searcher's
+word). Brief 1 was changed for it in one line only: each header's name takes its dye's colour and the mapping lives
+in one place; no enchant name is coloured in PR 1.
+
+**#604 `u4/s-wear-gaps`, READ by the seat from origin:** the wire reads `12b41fdb30c19db1be5361effbad730f58d630e7`
+(tree `6bf2dfbd`), one commit on `f4cf2929`, 14 files, 0 CR in every changed blob, no path under `docs/gates/`,
+`resources/selftest/`, `.claude/` or `storage/`, no `flavor` line in the content diff; the message ends with the
+builder's own Co-Authored-By. 24 heads on the wire. PR title, base `u4/r-durability-by-rarity`, head, first line
+(`Tier: FULL (reason 1)...`) and last line read back. CI on `12b41fdb`: both runs pending at this reading.
+
+- **G1, read:** `AbilityDefinition` gains `wears` (the nine-argument constructor keeps false); `CastExecutor.charges`
+  is `isBasicAttack(onHit) || wears`, and `landBasicMelee` now asks it; `WeaponLoader` accepts the trigger key
+  `wears` and refuses a non-boolean; only `breacher.yml`'s `right_click` authors it. The Breacher's header comment
+  carries a dated correction.
+- **G2, read:** `ToolWear.decideWeapon` is `decide(true, ..., Unbreaking 0, a roll that throws)`;
+  `ToolDurability.floorVanillaWear` counts an item that is not a tool and carries a weapon id, and plays the
+  weapon's `BrokenNotice`.
+- **The builder's word:** core 3870 (1 skipped), storage 138, paper 4169, 0 failures; the sweep's control PASS,
+  2870 files, 0 MIXED, CLEAN; seven mutations (and 5b) each red; 33 shipped triggers wear and the one added is
+  `breacher/right_click` (executed).
+- **Its jar READs (javap, 26.3), the answers the seat asked for:**
+  - **B. ONE LANDED HIT WEARS A SWORD OR SPEAR OF OURS TWICE TODAY:** ours 1 (Unbreaking rolled) and vanilla's 1
+    (`postHurtEnemy`, not rolled), because our handler tokens the damage instead of cancelling it. A spear: 2 a body
+    struck. One step of that chain is INFERRED (that a tokened hit counts as a hurt). NOT CHANGED: Ben's to rule.
+  - **C.** Vanilla could destroy one of ours until this PR (594 of 596, one hit; or a sword breaking a block, 2).
+  - A sword breaking a block costs 2 (vanilla), an instant block 0; a spear has no tool component (blocks cost 0);
+    a sweep costs 0; bows, crossbows and sticks are not worn by vanilla (part INFERRED).
+  - **Found, not changed:** a BROKEN sword is not refused from breaking blocks (a tool is); at the floor its wear is
+    now cancelled, so it mines on for nothing.
+- **OPEN FOR BEN:** B (once or twice a hit: asked now); our Unbreaking does not thin vanilla's wear on a weapon (the
+  seat's placeholder); the broken sword that still breaks blocks.
+- **Not proven:** no boot. The try-it line's readings were derived, not seen.
+
+**Sent:** a first-pass review of #604 (Sonnet, READ only); the enchant builder (Opus) on brief 1, starting from
+`12b41fdb`, to go on top of `u4/t-anvil-repair`.
+
+Running: the anvil-repair builder, the enchant three-rows builder, the #604 reviewer.
