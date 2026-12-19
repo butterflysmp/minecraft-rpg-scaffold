@@ -133,13 +133,20 @@ public final class AbilityLoader {
     }
 
     private AbilityDefinition parse(ConfigurationSection s) {
+        CastSpec cast = AbilitySchema.parseCast(s.getConfigurationSection("cast"));
+        // K7 (the seat's amendment 1, 2026-12-18): A POUNCE IS LAUNCHED ONLY BY A WEAPON'S HELD SHIFT. A standalone ability
+        // has no hold, and the engine refuses to run one (CastExecutor), so it is refused here, by file, at load.
+        if (cast instanceof CastSpec.Pounce) {
+            throw new IllegalArgumentException("ability '" + AbilitySchema.req(s, "id") + "' cast: a 'type: pounce' cast"
+                    + " belongs only under a melee weapon's 'sneak_charge' trigger");
+        }
         return new AbilityDefinition(
                 AbilitySchema.req(s, "id"),
                 s.getString("display_name", AbilitySchema.req(s, "id")),
                 AbilitySchema.req(s, "element"),
                 s.getInt("cooldown_ticks", 0),
                 AbilitySchema.parseAbilityCost(s.getConfigurationSection("cost")),   // B1: Strength judged after the pools load
-                AbilitySchema.parseCast(s.getConfigurationSection("cast")),
+                cast,
                 AbilitySchema.parseEffects(s.getMapList("on_hit")),
                 // THE BUILD MENU'S PROSE (Smolder's Z9, 2026-11-27): a YAML list of lines, shown above the cooldown in the
                 // build menu (BuildMenu.abilityLore). Until Smolder, a standalone ability carried none and this was

@@ -28,7 +28,8 @@ import java.util.function.Consumer;
  *   <li><b>{@link #tick}</b>: a blocker, or the weapon leaving his hand, cancels silently. At {@code charge_ticks} a
  *       refused hold shows the notice and ends; a charge asks the refusal again (it shows the notice and ends if one
  *       arose) and is FULL, with the full cue. Held past full, it stays full; there is no more power.</li>
- *   <li><b>{@link #release}</b>: Shift up. A full charge LAUNCHES ({@link Port#launch}, which spends the cost and starts the
+ *   <li><b>{@link #release}</b>: Shift up. A full charge whose footing has no blocker now (K5: asked again here, every
+ *       blocker but NOT_SNEAKING) LAUNCHES ({@link Port#launch}, which spends the cost and starts the
  *       cooldown, both here at the launch and never at the press); anything short of full ends with no cost, no cooldown
  *       and no message.</li>
  * </ol>
@@ -183,6 +184,15 @@ public final class PounceCharges {
         if (h == null) return;
         if (!h.full()) {
             cancelled(who, h, h.refused() == Refusal.NONE ? Reason.EARLY_RELEASE : Reason.REFUSED);
+            return;
+        }
+        // K5 (the seat's amendment 1, 2026-12-18): THE RELEASE ASKS THE FOOTING AGAIN, as a tick does. A slot change, a
+        // mount, water, a DOWN or an ally going down in reach can land in the same server tick as the Shift release, after
+        // the last tick asked; launching then would spend the cost with no spear in hand. Every blocker but NOT_SNEAKING
+        // (Shift has just come up) cancels silently, with its own reason: nothing spent, no cooldown.
+        Optional<Reason> blocker = port.footing(who, h.weaponId()).blocker().filter(r -> r != Reason.NOT_SNEAKING);
+        if (blocker.isPresent()) {
+            cancelled(who, h, blocker.get());
             return;
         }
         boolean launched = port.launch(who, h.weaponId(), h.trigger());

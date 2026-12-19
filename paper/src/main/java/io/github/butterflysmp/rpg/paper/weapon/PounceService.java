@@ -197,12 +197,12 @@ public final class PounceService implements PounceCharges.Port {
             say(p, result);
             return false;
         }
-        Vec3 aim = PounceArc.clampAim(feet, aimOf(p, eye, feet, spec.range()), spec.range());
+        Vec3 aim = groundedAim(p, eye, feet, aimOf(p, eye, feet, spec.range()), spec.range());
         PounceArc.Launch launch = PounceArc.solve(feet, aim, spec.launchVertical());
         p.setVelocity(new Vector(launch.velocity().x(), launch.velocity().y(), launch.velocity().z()));
         adapters.safeLandings().arm(p, adapters.scheduler(), new LandingHook() {
             @Override public void landed(Vec3 where, Touchdown how) {
-                land(p, trigger, spec, where, how);
+                land(p, weaponId, trigger, spec, where, how);   // K6: the launching weapon's id travels to the landing
             }
 
             @Override public void ended(Touchdown how) {
@@ -214,10 +214,25 @@ public final class PounceService implements PounceCharges.Port {
         return true;
     }
 
-    /** The landing, on his thread from the mark's hook: one instant front at his feet, and the Skreel's push. */
-    private void land(Player p, TriggerBinding trigger, CastSpec.Pounce spec, Vec3 feet, Touchdown how) {
+    /**
+     * The landing, on his thread from the mark's hook: one instant front at his feet, and the Skreel's push.
+     *
+     * <p>K6 (the seat's amendment 1, 2026-12-18; SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN): only with the weapon of the
+     * id that launched him still in his main hand ({@link PounceArc#landingRefusal}). Otherwise the landing is still safe
+     * (the mark already ended) and still heard ({@code land_visual} at his feet), and strikes and pushes nothing, with one
+     * {@code POUNCE nohit} line. The engine prices a hit from what he holds when it commits, so this keeps a swap in the
+     * air from changing the price either way.
+     */
+    private void land(Player p, String weaponId, TriggerBinding trigger, CastSpec.Pounce spec, Vec3 feet, Touchdown how) {
         trace(PounceArc.landLine(p.getName(), how, feet));
         if (!p.isOnline() || p.isDead()) return;
+        Optional<String> held = WeaponItems.heldWeaponId(p, adapters.keys());
+        Optional<String> refusal = PounceArc.landingRefusal(weaponId, held);
+        if (refusal.isPresent()) {
+            if (spec.landVisual() != null) new PaperCombatWorld(p.getWorld(), adapters).present(feet, spec.landVisual());
+            trace(PounceArc.noHitLine(p.getName(), weaponId, held, refusal.get()));
+            return;
+        }
         CastResult.Success landing = new CastResult.Success(PounceArc.landingAbility(trigger.ability(), spec),
                 BukkitCombatant.snapshot(p, adapters.stats(), adapters.keys()), ViewAim.of(p.getEyeLocation()), true);
         new CastExecutor(new PaperCombatWorld(p.getWorld(), adapters))
@@ -249,10 +264,33 @@ public final class PounceService implements PounceCharges.Port {
         Vector level = new Vector(dir.getX(), 0, dir.getZ());
         if (level.lengthSquared() < 1e-9) return feet;
         level.normalize().multiply(range);
-        Location ahead = new Location(w, feet.x() + level.getX(), eye.getY(), feet.z() + level.getZ());
-        RayTraceResult ground = w.rayTraceBlocks(ahead, new Vector(0, -1, 0), GROUND_PROBE_BLOCKS,
+        return new Vec3(feet.x() + level.getX(),
+                groundUnder(w, feet.x() + level.getX(), eye.getY(), feet.z() + level.getZ(), feet.y()),
+                feet.z() + level.getZ());
+    }
+
+    /**
+     * K8 (the seat's amendment 1, 2026-12-18): THE AIM, CLAMPED AND GROUNDED. An aim within {@code range} is kept as the
+     * crosshair found it. A farther one is pulled in to {@code range} along the level line ({@link PounceArc#clampAim})
+     * and its height is the ground under that point: the downward probe starts on his line of sight there
+     * ({@link PounceArc#probeStartY}). The arithmetic is core's and tested; the ray traces are only READ.
+     */
+    private static Vec3 groundedAim(Player p, Location eye, Vec3 feet, Vec3 aim, double range) {
+        if (!PounceArc.clamps(feet, aim, range)) return aim;
+        Vec3 clamped = PounceArc.clampAim(feet, aim, range);
+        double startY = PounceArc.probeStartY(new Vec3(eye.getX(), eye.getY(), eye.getZ()), aim, range);
+        return new Vec3(clamped.x(), groundUnder(p.getWorld(), clamped.x(), startY, clamped.z(), feet.y()), clamped.z());
+    }
+
+    /**
+     * The top of the first block within {@link #GROUND_PROBE_BLOCKS} below {@code (x, startY, z)}; his {@code feetY} when
+     * none is found, or when the probe would start inside a block that is not passable ({@link PounceArc#groundY}).
+     */
+    private static double groundUnder(World w, double x, double startY, double z, double feetY) {
+        Location start = new Location(w, x, startY, z);
+        boolean inside = !w.getBlockAt(start).isPassable();
+        RayTraceResult ground = inside ? null : w.rayTraceBlocks(start, new Vector(0, -1, 0), GROUND_PROBE_BLOCKS,
                 FluidCollisionMode.NEVER, true);
-        double y = ground == null ? feet.y() : ground.getHitPosition().getY();
-        return new Vec3(ahead.getX(), y, ahead.getZ());
+        return PounceArc.groundY(ground == null ? null : ground.getHitPosition().getY(), inside, feetY);
     }
 }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -104,6 +105,57 @@ class PounceArcTest {
         assertEquals(60.0, diag.y());
         Vec3 inside = new Vec3(3, 64, 4);
         assertEquals(inside, PounceArc.clampAim(feet, inside, 12));
+    }
+
+    /**
+     * K8: the probe under a CLAMPED aim starts at his line of sight's height at `range`: a body 36 out and 20 up, from an
+     * eye at 65.62, is looked for under 65.62 + 20 x 12/36 = 72.287, not at 85.62. An aim within range answers its own
+     * height; one straight above him (no horizontal distance) answers its own height with no division.
+     */
+    @Test
+    void theProbeUnderAClampedAimStartsOnHisLineOfSight() {
+        Vec3 eye = new Vec3(0, 65.62, 0);
+        Vec3 far = new Vec3(36, 85.62, 0);
+        assertTrue(PounceArc.clamps(new Vec3(0, 64, 0), far, 12));
+        assertEquals(65.62 + 20.0 * 12.0 / 36.0, PounceArc.probeStartY(eye, far, 12), 1e-12);
+        Vec3 near = new Vec3(5, 70, 5);
+        assertFalse(PounceArc.clamps(new Vec3(0, 64, 0), near, 12));
+        assertEquals(70.0, PounceArc.probeStartY(eye, near, 12));
+        Vec3 above = new Vec3(0, 90, 0);
+        assertEquals(90.0, PounceArc.probeStartY(eye, above, 12));
+        assertTrue(Double.isFinite(PounceArc.probeStartY(eye, eye, 12)));
+        // Zero distance through the whole chain: no clamp, no NaN, straight up.
+        Vec3 feet = new Vec3(1, 64, 1);
+        assertFalse(PounceArc.clamps(feet, feet, 12));
+        assertEquals(feet, PounceArc.clampAim(feet, feet, 12));
+        PounceArc.Launch l = PounceArc.solve(feet, feet, SKREEL_VERTICAL);
+        assertTrue(Double.isFinite(l.velocity().x()) && Double.isFinite(l.velocity().z()));
+        assertEquals(new Vec3(0, SKREEL_VERTICAL, 0), l.velocity());
+    }
+
+    /** K8: the probe's answer: the block it met; nothing met, or a probe that started inside a block, is his feet. */
+    @Test
+    void theGroundUnderTheAimFallsBackToHisFeet() {
+        assertEquals(61.0, PounceArc.groundY(61.0, false, 64.0));
+        assertEquals(64.0, PounceArc.groundY(null, false, 64.0), "nothing within the probe's reach");
+        assertEquals(64.0, PounceArc.groundY(61.0, true, 64.0), "the probe started inside a block");
+        assertEquals(64.0, PounceArc.groundY(Double.NaN, false, 64.0), "never a NaN");
+    }
+
+    /**
+     * K6: the landing strikes only with the SAME weapon id that launched in the main hand; a swap in the air (another
+     * weapon, or nothing of ours) strikes nothing, with the reason. Forces red: a rule that strikes whatever he holds.
+     */
+    @Test
+    void theLandingStrikesOnlyWithTheLaunchingWeaponInHand() {
+        assertEquals(java.util.Optional.empty(),
+                PounceArc.landingRefusal("skreel_spear", java.util.Optional.of("skreel_spear")));
+        assertEquals(java.util.Optional.of("spear_not_in_hand"),
+                PounceArc.landingRefusal("skreel_spear", java.util.Optional.of("netherite_sword")));
+        assertEquals(java.util.Optional.of("spear_not_in_hand"),
+                PounceArc.landingRefusal("skreel_spear", java.util.Optional.empty()));
+        assertEquals("POUNCE nohit player=Ben weapon=skreel_spear held=netherite_sword reason=spear_not_in_hand",
+                PounceArc.noHitLine("Ben", "skreel_spear", java.util.Optional.of("netherite_sword"), "spear_not_in_hand"));
     }
 
     /** The landing cast: one instant front of the radius, the trigger's own on_hit, free, its land visual as the pulse. */

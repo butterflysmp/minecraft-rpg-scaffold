@@ -159,6 +159,43 @@ class PounceChargesTest {
     }
 
     /**
+     * K5 (the seat's amendment 1, 2026-12-18): THE RELEASE OF A FULL HOLD ASKS THE FOOTING AGAIN. The blocker arrives in
+     * the same server tick as the Shift release, after the last tick: the spear left the hand, he mounted, he left the
+     * ground, an ally went down in reach. Each cancels silently with its own reason; nothing launches (nothing spent, no
+     * cooldown). Forces red: a release that launches a full hold without asking.
+     */
+    @Test
+    void aBlockerArrivingWithTheReleaseCancelsAFullHold() {
+        List<PounceCharges.Footing> atRelease = List.of(
+                new PounceCharges.Footing(false, false, false, false, false, false, false, true, false),
+                new PounceCharges.Footing(true, true, false, false, false, false, false, true, false),
+                new PounceCharges.Footing(true, false, false, false, false, false, false, false, false),
+                new PounceCharges.Footing(true, false, false, false, false, false, true, true, false));
+        List<String> reasons = List.of("not_held", "riding", "not_on_ground", "revive_reach");
+        for (int i = 0; i < atRelease.size(); i++) {
+            port.footing = standing();
+            long id = charges.press(HIM, "skreel_spear", TRIGGER);
+            tick(id, 25);
+            assertTrue(charges.hold(HIM).get().full());
+            port.footing = atRelease.get(i);   // arrives with the release, after the last tick asked
+            charges.release(HIM);
+            assertTrue(charges.hold(HIM).isEmpty());
+            assertEquals("POUNCE cancel player=Ben reason=" + reasons.get(i) + " held=25", trace.get(trace.size() - 1));
+        }
+        assertFalse(port.calls.stream().anyMatch(c -> c.startsWith("launch") || c.startsWith("notice")), port.calls.toString());
+    }
+
+    /** K5's control: Shift has just come up, so not sneaking at the release is no blocker; a clean release launches. */
+    @Test
+    void aCleanReleaseStillLaunches_notSneakingIsNoBlockerThere() {
+        long id = charges.press(HIM, "skreel_spear", TRIGGER);
+        tick(id, 20);
+        port.footing = new PounceCharges.Footing(true, false, false, false, false, false, false, true, false);
+        charges.release(HIM);
+        assertEquals("launch skreel_spear", port.calls.get(port.calls.size() - 1));
+    }
+
+    /**
      * ON COOLDOWN, OR SHORT OF STRENGTH: the hold is kept with no cue; a short one says nothing; one held to charge_ticks
      * shows the existing notice once, then ends. Nothing launches.
      */
