@@ -5219,3 +5219,41 @@ Five files, +193 -26. CI on it was in progress when read.**
 
 **RULED: #613 stands at `e0eaae5f`.** W (`u5/c-voidren-eye-deleted`) is still building on `48a83e19`; when it
 pushes, the seat restacks it onto `e0eaae5f` and verifies the range.
+
+### 2026-12-19, 14:36 (clock read). #614 (THE WEAPON DELETED) IS BUILT, RESTACKED BY THE SEAT ONTO `e0eaae5f`, AND READ
+
+**#614 `u5/c-voidren-eye-deleted`: built as `62f30d3b` on `48a83e19`; RESTACKED BY THE SEAT to `c0185b3d` on
+`e0eaae5f`** (`git rebase --onto`, one commit, range-diff `=`, patch-id equal `9eb86c948635`, no file in common
+with amendment 1 (counted: 0); pushed with `--force-with-lease` naming `62f30d3b`; wire `c0185b3d`; the PR's head
+read back as `c0185b3d`). **Tier LIGHT (the builder's: no main Java in the diff; counted by the seat: 0 of 36 files, and 0
+frozen or rule files). NOT BOOTED.**
+- CI when read: #613 `e0eaae5f`: pull_request completed success | push completed success. #614 `c0185b3d`: pull_request in_progress  | push in_progress .
+- READ BY THE SEAT from origin: the weapon file is gone and the summon file stays (counted 0 and 1); `cascade.yml`'s
+  `dragon_fight` is tiers unchanged and `epic: [knell_beam, whisper_of_the_void, skreel_spear]`; the dated notes
+  in `voidren.yml` and `voidren_eye_guardian.yml` change no number; `VoidrenSetContentTest`'s one line flipped
+  from "still ships" to "is deleted"; `GateFourthUpdateNumbersTest`'s control gained the 44-to-45 replace; the new
+  pin in `SelfTestWeaponIdsTest` names exactly VE1 to VE3's give and hold, with a fixture test of four cases.
+- The builder's word, not the seat's: the reward's odds EXECUTED, before `knell_beam 24.500 ... voidren_eye 24.500
+  skreel_spear 24.500`, after `dragons_plume 2.000 knell_beam 32.667 whisper_of_the_void 32.667 skreel_spear
+  32.667`; twelve counts each moved by one weapon (weapons 45 to 44, gear 118 to 117, catalogue 116 of 122 to 115 of
+  121, tooltip cases 2610 to 2598, golden 199 to 198, and the rest in its table); no enchant left without an item
+  (Empower and Thick Skin still roll on three summoner weapons); core 3934, storage 138, paper 4271 on `48a83e19`,
+  and 4274 with 0 failures for the commit applied onto `e0eaae5f` in its scratch; four mutations red; sweep CLEAN.
+- Its calls, accepted: it flipped `VoidrenSetContentTest`'s line instead of stopping (a pin of the previous PR's
+  state, not a dependency); it extracted the pin check into a static `breaches()` so a fixture can prove the pin is
+  not a blanket; it followed the Dev Bow precedent (#489) for the weapon's own content test; it added dated notes to
+  two plans though no plan table lists the weapon as shipped. It did NOT rebase when its base moved under it, and
+  said so: right.
+- **THE SEAT'S BRIEF MISSED** `DurabilityByRarityContentTest` and `RepairContentTest` in its list (the searcher's
+  list, passed on as "verify and complete"; the builder's full run found them).
+- LIGHT: by the tier rule its one review comes after the boot.
+
+**THE UPDATE 5 STACK, read from the wire:** #611 `docs/fourth-update-notes` `e2730ad7` (base master `5f77add2`),
+then #612 `u5/a-summon-dismiss` `3f43985d`, #613 `u5/b-voidren-set` `e0eaae5f`, #614
+`u5/c-voidren-eye-deleted` `c0185b3d`. None booted. No gate designed (stop 4: Ben has not said the stack is
+built).
+
+**OPEN FOR BEN, update 5 so far:** the four piece names; the tooltip line; the Eye uses no summon slot; no Summon
+Damage on the pieces; no enchant reaches the Eye; a spectator keeps his Eye; an unscored piece counts 100; nothing in
+the game tells a player a click dismisses a summon. UNREAD until a boot: the dismiss's click order; vanilla's own
+shoves on the Eye; the Loaded line's `44 weapons`.
