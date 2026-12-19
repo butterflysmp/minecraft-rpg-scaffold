@@ -3120,3 +3120,23 @@ step re-run:** `MOVED u4/m-player-hurt-sound 822af990 -> 3594d12d; 1 of 1 "="; w
 stopped run.
 
 A first-pass review (Sonnet) of `3594d12d` is running; its CI is read next. The tools builder is still working.
+
+### 2026-12-18. #598: CI GREEN ON `3594d12d`; THE FIRST-PASS REVIEW FOUND NO DEFECT, THREE PLACEHOLDERS FOR BEN
+
+- **CI, read by the seat:** #598 head `3594d12d`, base `u4/l-ridden-fall`, both runs `COMPLETED/SUCCESS`.
+- **First-pass review (Sonnet, READ only, ran nothing; never approves):** every refusal in `applyNow` (sides, creative,
+  shot, shield, the mage's gate, Soul Bond's redirect) returns before the new lines; `outcome` is never null there; a
+  summon body can never pass `entity instanceof Player`; the string building sits behind the trace check; no banned
+  pattern; nothing reachable from a packet thread. The wiring test catches the block moved above the flash,
+  duplicated, moved out of `applyNow`, or the flash's own line edited; it would not catch an extra conditional or an
+  early return added between the flash and the sound.
+- **Recorded, NOT changed, OPEN FOR BEN:**
+  1. A KILLING hit plays the hurt sound as well as the death sound (vanilla plays only the death sound). `dealt` is
+     not clamped to the health left, so an overkill hit sounds.
+  2. N door hits on a player in one tick give N sounds, as they already give N flashes: our door sets no i-frames.
+  3. The sound is always the generic player hurt, never vanilla's burning or drowning variant.
+- Not traced by the reviewer: whether a DOWNED player in the dragon fight can be hit through the door. Owed to the
+  gate's design.
+
+Update 4's bug fixes in one line so far: #596 `9234c730` -> #597 `37cefe73` -> #598 `3594d12d`, all CI green, none
+booted. The tools builder (`u4/n-tools-never-break`, on `9234c730`) has not reported.
