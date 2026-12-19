@@ -148,6 +148,9 @@ class ChronosCooldownTableTest {
             "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "revenant_repeater/right_click base=16 I=14 II=13 III=11 floor=0",   // 2026-11-29
             "short_bow/draw base=0 I=0 II=0 III=0 floor=0",   // a draw bow, 2026-12-05
+            // RESTATED 2026-12-18 (K1: + skreel_spear): its jab, and the held-Shift Pounce at 120 (READ off the run).
+            "skreel_spear/left_click base=0 I=0 II=0 III=0 floor=0",
+            "skreel_spear/sneak_charge base=120 I=108 II=96 III=84 floor=0",
             "slingshot/draw base=0 I=0 II=0 III=0 floor=0",   // 2026-12-06 (S1): its release, no interval
             "soul_knife/left_click base=0 I=0 II=0 III=0 floor=0",
             "stone_spear/left_click base=0 I=0 II=0 III=0 floor=0",

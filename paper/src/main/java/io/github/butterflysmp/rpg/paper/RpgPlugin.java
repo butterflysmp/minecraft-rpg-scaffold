@@ -250,6 +250,8 @@ public final class RpgPlugin extends JavaPlugin {
     private CooldownTracker cooldowns;
     private FireCadence fireCadence;
     private ResourcePool resources;
+    /** The Skreel Spear's held-Shift pounce (K2, 2026-12-18): built in onEnable, its holds ended in onDisable. */
+    private io.github.butterflysmp.rpg.paper.weapon.PounceService pounces;
     private CombatantStats stats;
     private PlayerHealthSystem healthSystem;
     private MobNameplateManager nameplates;
@@ -1209,6 +1211,11 @@ public final class RpgPlugin extends JavaPlugin {
         leftClick.bindStrength(strengthStamps);
         listeners.bindStrength(strengthStamps);
         ultimateWindows.attacks().bindStrength(strengthStamps);   // Solar Divergence part 3, R12: the bursts restamp
+        // THE SKREEL SPEAR'S POUNCE (the seat's brief K2, 2026-12-18): one service, bound before registerEvents' events
+        // can reach it (no player can join inside onEnable); its holds end at disable.
+        this.pounces = new io.github.butterflysmp.rpg.paper.weapon.PounceService(adapters, weaponService, cooldowns,
+                resources, fightFixtures);
+        listeners.bindPounce(pounces);
         getServer().getPluginManager().registerEvents(leftClick, this);
         selfTest.bindLeftClick(leftClick::swing);
         // A reload with players online: no join fires, and his client still holds the old objective. join() sends REMOVE
@@ -1669,6 +1676,7 @@ OLD
         if (selfTest != null) selfTest.onDisable();
         // EVERY OPEN WINDOW, AT STOP (Solar Divergence part 2, W3): its reduction, its bar and its modifier end with it.
         if (ultimateWindows != null) ultimateWindows.onDisable();
+        if (pounces != null) pounces.onDisable();   // K2: every held Shift charge ends, silently
         // EVERY ORB, AT STOP (Lapis Crystal's D2, B6): removed before the worlds save, each with its ORB removed cause=stop line.
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.removeAll(adapters);
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAll(adapters);   // F2: every fused chunk at stop, cause=stop

@@ -105,6 +105,9 @@ public final class WeaponLoreLines {
     public static String inputLabel(String input) {
         // JA1 (2026-12-08): the jump attack reads "Jump Attack", SEAT PLACEHOLDER; the rule below would give "Jump-Attack".
         if (WeaponDefinition.JUMP_ATTACK.equals(input)) return "Jump Attack";
+        // K4 (the seat's brief, 2026-12-18): the held-Shift pounce reads "Hold Shift" (the brief's label); the rule below
+        // would give "Sneak-Charge".
+        if (WeaponDefinition.SNEAK_CHARGE.equals(input)) return "Hold Shift";
         String[] parts = input.split("_");
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < parts.length; i++) {
@@ -418,6 +421,7 @@ public final class WeaponLoreLines {
             case CastSpec.ConsumedBurst ignored -> 1;  // one burst per press (U3)
             case CastSpec.Devour ignored -> 1;         // one selection per press (U4)
             case CastSpec.Window ignored -> 1;         // never on a weapon (WeaponDefinition refuses it); one window per press
+            case CastSpec.Pounce ignored -> 1;         // one landing per launch (K2)
         };
     }
 

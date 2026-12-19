@@ -164,7 +164,7 @@ class VoidrenEyeContentTest {
      */
     @Test
     void itIsInNoLootPoolAndNoRecipe() throws IOException {
-        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, voidren_eye]"),
+        assertEquals(List.of("epic: [knell_beam, whisper_of_the_void, voidren_eye, skreel_spear]"),   // RESTATED 2026-12-18 (K1: + skreel_spear)
                 ShippedLootPools.nonCommentLinesNaming("loot", EYE), "one loot line names it: the dragon's epic pool");
         assertEquals(List.of("dragon_fight"), ShippedLootPools.sourcesNaming(EYE),
                 "it joins exactly the dragon's source and no other, dev sources counted");

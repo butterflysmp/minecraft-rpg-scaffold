@@ -298,6 +298,15 @@ public record MobPounce(double acquireRange, double bandNear, double bandFar, do
      * the landing point has no horizontal direction and is pushed straight up.
      */
     public Vec3 push(Vec3 landing, Vec3 victimFeet, double resistance) {
+        return push(landing, victimFeet, resistance, knockbackHorizontal, knockbackVertical);
+    }
+
+    /**
+     * {@link #push(Vec3, Vec3, double)} with the two numbers given, so the Skreel Spear's pounce (K2, 2026-12-18), which
+     * authors them in its own file, pushes by this rule rather than a copy of it. Unchanged arithmetic.
+     */
+    public static Vec3 push(Vec3 landing, Vec3 victimFeet, double resistance, double knockbackHorizontal,
+                            double knockbackVertical) {
         double keep = 1.0 - Math.max(0.0, Math.min(1.0, resistance));
         double dx = victimFeet.x() - landing.x();
         double dz = victimFeet.z() - landing.z();

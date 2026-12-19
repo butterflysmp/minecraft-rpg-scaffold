@@ -962,6 +962,50 @@ public sealed interface CastSpec {
     }
 
     /**
+     * THE HELD-SHIFT POUNCE (the Skreel Spear, the seat's brief K2, 2026-12-18). Ben: <i>"Hold shift to charge up a jump
+     * attack similar to the Skreels attack."</i> Legal ONLY under a melee weapon's {@code sneak_charge} trigger
+     * ({@code WeaponDefinition}); the engine never runs it ({@code CastExecutor} refuses it by name): the held-Shift charge
+     * ({@code core.weapon.PounceCharges}) times it, and the launch is ONE impulse ({@code core.weapon.PounceArc}) with the
+     * dash's landing mark. Its trigger's {@code on_hit} lands at his feet where he comes down, as one instant pulse front of
+     * {@code radius} ({@code PounceArc.landingAbility}, the PULSE path: never a player, a summon or a passive body).
+     *
+     * <ul>
+     *   <li>{@code chargeTicks}: TICKS of held Shift to a full charge. A release before it launches nothing.</li>
+     *   <li>{@code range}: BLOCKS, the most the aim may lie from his feet, horizontally.</li>
+     *   <li>{@code launchVertical}: BLOCKS PER TICK upward at the launch (the Skreel's {@code launch_vertical}).</li>
+     *   <li>{@code radius}: BLOCKS, the landing front's radius about his feet.</li>
+     *   <li>{@code knockbackHorizontal}, {@code knockbackVertical}: BLOCKS PER TICK added to each struck body's velocity, away
+     *       from his feet and up (the Skreel's push).</li>
+     *   <li>visuals, each optional (null: none): {@code chargeVisual} at his feet every {@code chargeEveryTicks} of the
+     *       charge, {@code startVisual} once at its start, {@code fullVisual} once when it is full, {@code launchVisual} at
+     *       the launch, {@code landVisual} at the landing (the front's own pulse visual).</li>
+     * </ul>
+     */
+    record Pounce(int chargeTicks, double range, double launchVertical, double radius, double knockbackHorizontal,
+                  double knockbackVertical, String chargeVisual, int chargeEveryTicks, String startVisual,
+                  String fullVisual, String launchVisual, String landVisual) implements CastSpec {
+
+        public Pounce {
+            if (chargeTicks < 1) throw new IllegalArgumentException("pounce charge_ticks must be 1 or more, was " + chargeTicks);
+            if (!(range > 0 && Double.isFinite(range))) throw new IllegalArgumentException("pounce range must be above 0, was " + range);
+            if (!(launchVertical > 0 && Double.isFinite(launchVertical))) {
+                throw new IllegalArgumentException("pounce launch_vertical must be above 0, was " + launchVertical);
+            }
+            if (!(radius > 0 && Double.isFinite(radius))) throw new IllegalArgumentException("pounce radius must be above 0, was " + radius);
+            if (!(knockbackHorizontal >= 0 && Double.isFinite(knockbackHorizontal))) {
+                throw new IllegalArgumentException("pounce knockback.horizontal must be 0 or more, was " + knockbackHorizontal);
+            }
+            if (!(knockbackVertical >= 0 && Double.isFinite(knockbackVertical))) {
+                throw new IllegalArgumentException("pounce knockback.vertical must be 0 or more, was " + knockbackVertical);
+            }
+            if (chargeVisual != null && chargeEveryTicks < 1) {
+                throw new IllegalArgumentException("pounce charge_visual needs charge_every_ticks of 1 or more, was "
+                        + chargeEveryTicks);
+            }
+        }
+    }
+
+    /**
      * A cast that runs ANOTHER cast {@code shots} times, {@code intervalTicks} apart, after a
      * {@code windupTicks} telegraph. The repeating primitive the schema did not have.
      *
@@ -1254,6 +1298,7 @@ public sealed interface CastSpec {
             case ConsumedBurst ignored -> 0;  // one burst at the cast, nothing in flight (U3)
             case Devour ignored -> 0;         // one selection at the cast, nothing in flight (U4)
             case Window ignored -> 0;         // the stone swallows its key while the window is open (W4): never two at once
+            case Pounce ignored -> 0;         // one charge per player; its cooldown is authored, and stamped at the launch
         };
     }
 }

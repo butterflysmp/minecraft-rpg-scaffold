@@ -108,7 +108,10 @@ class AttackWiringTest {
     void f5_theBlastIsTheEnginesAtThePointCoreNames() throws IOException {
         String blast = body(flat("ultimate", "AttackService.java"), "public void blast(UUID who, AbilityDefinition crash, Vec3 at)");
         assertTrue(blast.contains("new CastExecutor(new PaperCombatWorld(p.getWorld(), adapters)).blastAt(success, at);"), blast);
-        assertEquals(1, count(allMain(), ".blastAt("), "the crash is blastAt's only caller");
+        // RESTATED 2026-12-18 (K1: + skreel_spear, K2): was 1, "the crash is blastAt's only caller". The Skreel Spear's pounce
+        // lands through the same instant front (PounceService.land), so there are two callers, the crash and the landing.
+        assertEquals(2, count(allMain(), ".blastAt("), "the crash and the pounce's landing are blastAt's only callers");
+        assertEquals(1, count(flat("weapon", "PounceService.java"), ".blastAt("), "the second caller is the pounce's landing");
     }
 
     /** R12: two stamp sites, the swing and the ultimate's bursts; the plugin binds the stamps to the attack. */
