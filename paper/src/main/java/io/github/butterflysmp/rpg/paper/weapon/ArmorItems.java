@@ -103,6 +103,9 @@ public final class ArmorItems {
             // See the class javadoc: stripping them instead is the quiet way to break this.
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
+            // Ben, 2026-12-19: every durable item carries its RARITY's maximum as its own (GearItems.applyDurability).
+            GearItems.applyDurability(meta, armor, item.getType(), adapters.durability());
+
             applyLore(meta, armor, adapters);
         });
         return item;
@@ -121,7 +124,7 @@ public final class ArmorItems {
         if (oldMeta == null) return fresh;   // no meta means no tag; the caller would not have got here
         fresh.editMeta(meta -> {
             GearItems.carryInstanceData(oldMeta, meta, adapters.keys().armorId,
-                    adapters.keys(), fresh.getType());
+                    adapters.keys(), old.getType(), fresh.getType());
             applyLore(meta, current, adapters);
         });
         return fresh;
@@ -130,7 +133,7 @@ public final class ArmorItems {
     /**
      * NETHERITE AT THE SMITHING TABLE, FOR AN ARMOR PIECE (RULING A, the seat's addendum 1 to the tools brief, 2026-12-02).
      * {@link WeaponItems#upgrade}'s shape, by the seat's ruling of ONE mechanism: the base re-minted AS the upgrade (the carry
-     * is {@code GearItems.carryInstanceData}: wear clamped to the new material, enchants and the rolled mark as raw bytes,
+     * is {@code GearItems.carryInstanceData}: wear as the same share of the bar (Ben, 2026-12-19), enchants and the rolled mark as raw bytes,
      * the gear score, and since 2026-12-02 an armor TRIM, {@code GearItems.carryTrim}), then the id restamped to the
      * upgrade's, since the carry copied the base's. Name and lore are the upgrade's. NOT carried, because the carry never
      * carried it: a leather piece's dye (no leather piece has an upgrade row).

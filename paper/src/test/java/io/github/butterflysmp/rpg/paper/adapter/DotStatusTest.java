@@ -31,7 +31,7 @@ class DotStatusTest {
     @Test
     void aWitherApplicationNeverScorches() {
         var ctx = new AdapterContext(null, null, null, null, null, null, null, null, 0.0, null, null, null,
-                null, null, () -> false);
+                null, null, () -> false, null);
         var clock = new FakeTickTarget();
         var sink = new FakeScorchSink(clock, 100.0);
         UUID id = UUID.randomUUID();

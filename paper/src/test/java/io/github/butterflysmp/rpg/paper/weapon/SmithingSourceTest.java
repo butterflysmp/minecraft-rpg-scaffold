@@ -63,7 +63,7 @@ class SmithingSourceTest {
         String r = body(code("weapon/WeaponItems.java"),
                 "public static ItemStack remint(ItemStack old, WeaponDefinition current, AdapterContext adapters)");
         assertTrue(r.contains("GearItems.carryInstanceData(oldMeta, meta, adapters.keys().weaponId,\n"
-                + "                    adapters.keys(), fresh.getType());"), "the carry, clamped to the NEW type: " + r);
+                + "                    adapters.keys(), old.getType(), fresh.getType());"), "the carry, from the OLD type onto the NEW (2026-12-19: the same share of the bar): " + r);
     }
 
     /** Bound from content before the one registration. */

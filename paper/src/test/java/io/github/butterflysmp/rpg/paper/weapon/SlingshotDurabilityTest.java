@@ -56,30 +56,79 @@ class SlingshotDurabilityTest {
 
     // ================================================================== W1, W2, the authored number
 
+    /**
+     * RESTATED 2026-12-19 (Ben: "We need to do a Durability Balance across all items"). Until then both slingshots authored
+     * max_damage: 384 (W2). Now each is durable because it is a slingshot (a stick has no vanilla maximum), at its rarity's
+     * number from content/durability.yml: the Slingshot is common (596), the Gilded Slingshot uncommon (988). Executed
+     * through the mint's own GearItems.maximumAtMint over the stick's measured 0; every other stick weapon has none.
+     */
     @Test
-    void w2_bothSlingshotsAuthor384AndNoOtherWeaponAuthorsAny() {
-        assertEquals(OptionalInt.of(384), SlingshotItems.maxDamageOf(weapon("slingshot")));
-        assertEquals(OptionalInt.of(384), SlingshotItems.maxDamageOf(weapon("gilded_slingshot")));
+    void w2_bothSlingshotsAreDurableAtTheirRaritysNumberAndNoOtherStickIs() {
+        var table = ShippedDurability.TABLE;
+        assertEquals(0, ShippedDurability.materialMaxOf(weapon("slingshot")), "a stick has no vanilla maximum");
+        assertEquals(OptionalInt.of(596), GearItems.maximumAtMint(weapon("slingshot"), 0, table), "common");
+        assertEquals(OptionalInt.of(988), GearItems.maximumAtMint(weapon("gilded_slingshot"), 0, table), "uncommon");
         List<String> others = new ArrayList<>();
         for (WeaponDefinition w : C.weapons()) {
             if (w.id().endsWith("slingshot")) continue;
-            if (SlingshotItems.maxDamageOf(w).isPresent()) others.add(w.id());
+            if (w.material().equals("stick") && GearItems.maximumAtMint(w, 0, table).isPresent()) others.add(w.id());
         }
-        assertEquals(List.of(), others, "no other weapon has an own maximum");
+        assertEquals(List.of(), others, "no other stick weapon is durable");
         assertEquals("stick", weapon("slingshot").material(), "the stick stays a stick");
         assertEquals("stick", weapon("gilded_slingshot").material(), "the stick stays a stick");
     }
 
-    /** W2: a weapon that is not a slingshot may not author it, and says so. Only this row reaches the refusal. */
+    /**
+     * RESTATED 2026-12-19 (the seat's amendment 2, A1): a weapon that still authors max_damage: LOADS, takes its rarity's
+     * number like every other, and the loader says ONCE, per weapon, that the key is ignored, naming durability.yml. The
+     * case is real: saveResource never overwrites, so a server whose content does not follow the jar keeps both old
+     * slingshot files, which author max_damage: 384 (the line below is the one they carried until 2026-12-19, verbatim).
+     * Both slingshots and a bow (any weapon, not only a slingshot), through the production WeaponLoader on files this test
+     * writes, beside a control without the key. Only this row reaches the warning.
+     */
     @Test
-    void w2_aBowAuthoringMaxDamageIsRefusedByName() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new RangerSpec(io.github.butterflysmp.rpg.core.weapon.RangerType.BOW, Optional.empty(), 20, false, 0,
-                        Optional.empty(), 384));
-        assertTrue(e.getMessage().contains("max_damage is a slingshot's"), e.getMessage());
-        assertThrows(IllegalArgumentException.class,
-                () -> new RangerSpec(io.github.butterflysmp.rpg.core.weapon.RangerType.SLINGSHOT, Optional.empty(), 0, false,
-                        12, Optional.empty(), -1), "a negative is refused");
+    void w2_aWeaponAuthoringMaxDamageLoadsAtItsRaritysNumberAndIsWarnedOnce(@org.junit.jupiter.api.io.TempDir Path dir)
+            throws IOException {
+        List<String> warnings = new ArrayList<>();
+        java.util.logging.Logger log = java.util.logging.Logger.getLogger("SlingshotDurabilityTest-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        log.addHandler(new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord r) {
+                if (r.getLevel().intValue() >= java.util.logging.Level.WARNING.intValue()) warnings.add(r.getMessage());
+            }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+        String staleLine = "\nmax_damage: 384                  # BEN 2026-12-12: \"slingshots having durability\". 384 is the"
+                + " seat's reading of his \"a bow\" (a Bow's durability, READ), OPEN FOR BEN. The stick stays a stick and"
+                + " carries it as its own (SlingshotItems)\n";
+        Path weapons = Path.of("src", "main", "resources", "content", "weapons");
+        String sling = Files.readString(weapons.resolve("slingshot.yml"), StandardCharsets.UTF_8);
+        String gilded = Files.readString(weapons.resolve("gilded_slingshot.yml"), StandardCharsets.UTF_8);
+        String bow = Files.readString(weapons.resolve("bow.yml"), StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("slingshot.yml"), sling + staleLine, StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("gilded_slingshot.yml"), gilded + staleLine, StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("bow.yml"), bow + "\nmax_damage: 500\n", StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("control.yml"), sling.replace("id: slingshot", "id: control"), StandardCharsets.UTF_8);
+        var loaded = new io.github.butterflysmp.rpg.paper.content.WeaponLoader(log).loadAll(dir.toFile());
+        for (String id : List.of("slingshot", "gilded_slingshot", "bow", "control")) {
+            assertTrue(loaded.find(id).isPresent(), id + " loads: " + warnings);
+        }
+        var table = ShippedDurability.TABLE;
+        assertEquals(596, ShippedDurability.maxOf(loaded.find("slingshot").orElseThrow()), "common's, not the 384");
+        assertEquals(988, ShippedDurability.maxOf(loaded.find("gilded_slingshot").orElseThrow()), "uncommon's, not the 384");
+        assertEquals(596, ShippedDurability.maxOf(loaded.find("bow").orElseThrow()), "common's, not the 500");
+        assertEquals(table.maximumOf(io.github.butterflysmp.rpg.core.weapon.Rarity.COMMON),
+                ShippedDurability.maxOf(loaded.find("control").orElseThrow()), "CONTROL: the same number without the key");
+        List<String> expected = new ArrayList<>();
+        for (String id : List.of("bow", "gilded_slingshot", "slingshot")) {
+            expected.add("weapon '" + id + "' declares max_damage:, which is ignored: every durable item's maximum is its"
+                    + " rarity's, in content/durability.yml. Delete the line.");
+        }
+        List<String> sorted = new ArrayList<>(warnings);
+        java.util.Collections.sort(sorted);
+        assertEquals(expected, sorted, "exactly one warning per weapon that authors the key: no unknown-key warning, no"
+                + " skip, nothing for the control");
     }
 
     // ================================================================== W3, the pools
@@ -135,9 +184,11 @@ class SlingshotDurabilityTest {
      */
     @Test
     void w5_aStickRefreshedAtJoinGainsItsMaximumWithNoWear() {
-        OptionalInt max = WeaponDurability.maximum(384, () -> 0);
-        assertEquals(OptionalInt.of(384), max);
-        assertEquals(0, Durability.clamp(0, max.getAsInt()), "a stick that never had wear carries none");
+        // RESTATED 2026-12-19: the fresh stick's own maximum is now its rarity's (596 for the common Slingshot), and the carry
+        // is Durability.rescale with the OLD stick's maximum, none (0): it arrives unworn whatever damage it carried.
+        OptionalInt max = WeaponDurability.maximum(596, () -> 0);
+        assertEquals(OptionalInt.of(596), max);
+        assertEquals(0, Durability.rescale(0, 0, max.getAsInt()), "a stick that never had wear carries none");
         assertEquals(OptionalInt.empty(), WeaponDurability.maximum(null, () -> 0),
                 "CONTROL: an un-refreshed stick has no maximum: it fires and never wears");
     }
@@ -167,16 +218,21 @@ class SlingshotDurabilityTest {
         return haystack.split(Pattern.quote(needle), -1).length - 1;
     }
 
-    /** W1: the mint writes the own maximum onto every weapon it mints, before the lore and the remint's carry read it. */
+    /**
+     * W1, RESTATED 2026-12-19: the weapon mint writes the rarity's maximum (GearItems.applyDurability, every durable weapon
+     * and the slingshots) before the lore and the remint's carry read it; the maximum before the damage.
+     */
     @Test
     void w1_theMintWritesTheOwnMaximumBeforeTheLore() throws IOException {
         String items = flat(Path.of("weapon", "WeaponItems.java"));
-        int durability = items.indexOf("SlingshotItems.applyDurability(meta, weapon);");
+        String call = "GearItems.applyDurability(meta, weapon, item.getType(), adapters.durability());";
+        int durability = items.indexOf(call);
         assertTrue(durability >= 0, "the mint writes it");
-        assertEquals(1, count(items, "SlingshotItems.applyDurability(meta, weapon);"));
+        assertEquals(1, count(items, call));
         assertTrue(durability < items.indexOf("applyLore(meta, weapon, adapters);"), "before the lore");
-        String apply = body(flat(Path.of("weapon", "SlingshotItems.java")),
-                "public static void applyDurability(org.bukkit.inventory.meta.ItemMeta meta, WeaponDefinition weapon)");
+        String apply = body(flat(Path.of("weapon", "GearItems.java")),
+                "public static void applyDurability(ItemMeta meta, GearDefinition definition, Material material, DurabilityTable table)");
+        assertTrue(apply.indexOf("damageable.setMaxDamage(max.getAsInt());") >= 0, apply);
         assertTrue(apply.indexOf("damageable.setMaxDamage(max.getAsInt());") < apply.indexOf("damageable.setDamage(0);"),
                 "the maximum first: setDamage checks against it");
     }

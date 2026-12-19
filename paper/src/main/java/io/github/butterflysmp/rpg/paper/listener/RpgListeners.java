@@ -692,7 +692,7 @@ public final class RpgListeners implements Listener {
         var pdc = result.getItemMeta().getPersistentDataContainer();
         int wear = result.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : -1;
         plugin.getLogger().info("SMITH took player=" + event.getWhoClicked().getName() + " from=" + from + " to=" + to
-                + " material=" + result.getType().getKey().getKey() + " wear=" + wear + "/" + result.getType().getMaxDurability()
+                + " material=" + result.getType().getKey().getKey() + " wear=" + wear + "/" + io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.maxOf(result).orElse(0)
                 + " enchant_data=" + pdc.get(adapters.keys().enchantData, org.bukkit.persistence.PersistentDataType.STRING)
                 + " score=" + pdc.get(adapters.keys().gearScore, org.bukkit.persistence.PersistentDataType.INTEGER));
     }

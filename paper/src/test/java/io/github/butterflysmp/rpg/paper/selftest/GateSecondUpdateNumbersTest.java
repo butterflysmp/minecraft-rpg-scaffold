@@ -273,9 +273,33 @@ class GateSecondUpdateNumbersTest {
      * reply, in its own format: 384/384 (damage 0) before; after the shot, the command's own +1 reads damage 2. Damage 1
      * would mean the shot wore nothing.
      */
+    /**
+     * SW1's maximum AS THE GATE RAN IT, FROZEN: 384, the slingshot's authored max_damage from 2026-12-12 to 2026-12-19. It is
+     * asserted only against the gate's own document, never against live content, because the gate is a record.
+     */
+    static final int SW1_GATE_MAXIMUM = 384;
+
+    /**
+     * THE SLINGSHOT'S LIVE MAXIMUM TODAY: 596, its rarity's (common). Ben, 2026-12-19: "We need to do a Durability Balance
+     * across all items", "Common - 596". A re-run of SW1 on today's build would read 596, not the gate's 384.
+     */
+    static final int SW1_LIVE_MAXIMUM = 596;
+
+    /** The split (2026-12-19): the frozen figure is the gate document's; the live one is today's content's. */
+    @Test
+    void sw1_theGatesFrozen384_andTheLive596() throws IOException {
+        String gate = Files.readString(Path.of("..", "docs", "gates", "GATE-second-update.md"), StandardCharsets.UTF_8);
+        assertTrue(gate.contains("`" + SW1_GATE_MAXIMUM + "/" + SW1_GATE_MAXIMUM + " uses left (damage 0)`"),
+                "the gate's own SW1a reads the frozen figure");
+        assertEquals(OptionalInt.of(SW1_LIVE_MAXIMUM),
+                GearItems.maximumAtMint(weapon("slingshot"), 0, io.github.butterflysmp.rpg.paper.content.ShippedDurability.TABLE),
+                "the live slingshot: a stick (no vanilla maximum), durable as a slingshot, at common's number");
+    }
+
     @Test
     void sw1_384_andOneShotWearsOne_theTwoReplies() throws IOException {
-        assertEquals(OptionalInt.of(384), SlingshotItems.maxDamageOf(weapon("slingshot")));
+        int max = SW1_GATE_MAXIMUM;   // 2026-12-19: the frozen figure; the live one is sw1_theGatesFrozen384_andTheLive596's
+        assertEquals(384, max);
         for (double roll : new double[] {0.0, 0.5, Math.nextDown(1.0)}) assertTrue(Unbreaking.consumes(0, roll));
         assertEquals(1, WeaponDurability.WEAR_PER_USE);
         String format = "%d/%d uses left (damage %d)%s";

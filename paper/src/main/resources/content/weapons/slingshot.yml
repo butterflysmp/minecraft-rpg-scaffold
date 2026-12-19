@@ -18,11 +18,14 @@ rarity: common                   # Ben: "Common"
 class: ranger
 ranger_type: slingshot
 wind_ticks: 12                   # Ben's "0.6s"; SEAT PLACEHOLDER 2026-12-06 as a tick count, OPEN FOR BEN
-max_damage: 384                  # BEN 2026-12-12: "slingshots having durability". 384 is the seat's reading of his "a bow" (a Bow's durability, READ), OPEN FOR BEN. The stick stays a stick and carries it as its own (SlingshotItems)
+# DURABILITY (2026-12-19, Ben: "We need to do a Durability Balance across all items"): this weapon authored max_damage: 384
+# from 2026-12-12 (Ben: "slingshots having durability"). It is durable because it is a slingshot, and its maximum is its
+# rarity's, from content/durability.yml, like every durable item's; a max_damage: still authored is ignored, with a warning (amendment 2, 2026-12-19).
 # THE BASE (F13 (a)): a stick has no vanilla right-click use, and a minted item is never an ingredient in a vanilla
 # recipe (RpgListeners.onPrepareCraft). The wind-up is a consumable component the mint writes (SlingshotItems), and the
 # look is the pack's (rpg:slingshot/slingshot). SEAT PLACEHOLDER 2026-12-06, OPEN FOR BEN. Two things a stick brings:
-# it has no durability, so the Slingshot never wears or breaks (the Flint Staff's case, flint_staff.yml); and it is
+# it has no vanilla durability (CORRECTED 2026-12-19: the Slingshot DOES wear and break, since 2026-12-12; see DURABILITY
+# above: its maximum is its rarity's, from content/durability.yml. The Flint Staff, a stick too, has none); and it is
 # furnace fuel, and only accessories are refused by a furnace today, so a minted stick weapon can be burned (the Flint
 # Staff's case too; a finding, not this file's to fix).
 material: stick

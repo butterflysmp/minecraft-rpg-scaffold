@@ -9,6 +9,9 @@ package io.github.butterflysmp.rpg.core.weapon;
  *
  * This rides VANILLA durability rather than adding a stat: {@code maxDurability} is the material's
  * own maximum (iron_sword 250, bow 384), and the damage value is the one the item already carries.
+ * (2026-12-19, Ben: "We need to do a Durability Balance across all items": every durable item we mint now carries
+ * its RARITY's maximum as its own, from {@code content/durability.yml} ({@link DurabilityTable}); the arithmetic here
+ * is unchanged and takes whichever maximum the item has.)
  * Paper owns that I/O; this owns the decisions, which is the half worth testing. Same split as
  * {@link RefreshVerdict} and {@link ClassDamageModifiers}: an {@code ItemStack} cannot be built
  * without a running server, so anything expressed as arithmetic here is anything that does not have
@@ -42,9 +45,11 @@ public final class Durability {
      *  - the lower clamp to 0 stops a negative damage value, which is not "extra durability" but a
      *    malformed item.
      *
-     * Also the clamp {@code WeaponItems.carryWear} applies across a re-mint: copying a raw damage
+     * Also the clamp {@code GearItems.carryWear} applied across a re-mint until 2026-12-19: copying a raw damage
      * value onto a lower-maximum material (iron 250 to gold 32) would otherwise land past the new
-     * maximum, and a display refresh would destroy the weapon it was refreshing.
+     * maximum, and a display refresh would destroy the weapon it was refreshing. Since then the carry is
+     * {@link #rescale} (Ben, 2026-12-19: "Keep the same share of the bar"), which still calls this when the two
+     * maxima are equal.
      *
      * Worked: {@code (9999, 250) -> 249}; {@code (0, 250) -> 0}; {@code (-5, 250) -> 0};
      * {@code (50, 32) -> 31} (the re-mint case); {@code (50, 0) -> 0} (not damageable).
@@ -98,6 +103,43 @@ public final class Durability {
         long proposed = (long) currentDamage + (long) amount;
         return clamp((int) Math.max(Integer.MIN_VALUE, Math.min(proposed, Integer.MAX_VALUE)),
                 maxDurability);
+    }
+
+    /**
+     * THE SAME SHARE OF THE BAR, ACROSS A CHANGE OF MAXIMUM (Ben, 2026-12-19, asked what happens to the wear on gear players
+     * already hold when its maximum changes: "Keep the same share of the bar"). The damage an item worn to
+     * {@code oldDamage} of {@code oldMax} carries onto a fresh item whose maximum is {@code newMax}.
+     * {@code GearItems.carryWear} calls it at every re-mint.
+     *
+     * <p>Whole numbers only: the product is taken in {@code long} (a {@code long} is a 64-bit whole number, so
+     * {@code oldDamage * newMax} cannot overflow), and no {@code double} is involved, so no rounding error can land in one
+     * cell of the grid. In order:
+     * <ol>
+     *   <li>{@code newMax <= 0}: 0, the fresh item has no durability. {@code oldMax <= 0}: 0, the old item had none (a stick
+     *       slingshot minted before its durability existed), so it arrives unworn.</li>
+     *   <li>{@code oldMax == newMax}: {@link #clamp}, the identity on every legal damage. This is the case that runs at
+     *       every join once an item carries its rarity's maximum.</li>
+     *   <li>{@code oldDamage <= 0}: 0.</li>
+     *   <li>The old item was {@link #isBroken}: {@code newMax - MIN_USES}. Broken stays broken; a change of maximum repairs
+     *       nothing.</li>
+     *   <li>Otherwise {@code oldDamage * newMax / oldMax} rounded half up, never more than {@code newMax - MIN_USES - 1}, so
+     *       an item that was not broken never arrives broken. (Nor below 0, which only a {@code newMax} under 2 could ask
+     *       for; the content table refuses any maximum under 3, {@code DurabilityTable.MIN_MAXIMUM}.)</li>
+     * </ol>
+     *
+     * Worked (executed in {@code DurabilityRescaleTest}): {@code (1000, 1561, 988) -> 633}; {@code (125, 250, 596) -> 298};
+     * {@code (383, 384, 596) -> 595} (broken stays broken); {@code (382, 384, 596) -> 593}.
+     */
+    public static int rescale(int oldDamage, int oldMax, int newMax) {
+        if (newMax <= 0) return 0;
+        if (oldMax <= 0) return 0;
+        if (oldMax == newMax) return clamp(oldDamage, newMax);
+        if (oldDamage <= 0) return 0;
+        if (isBroken(oldDamage, oldMax)) return newMax - MIN_USES;
+        // Half up: floor((2 * damage * newMax + oldMax) / (2 * oldMax)), all in long.
+        long scaled = (2L * oldDamage * newMax + oldMax) / (2L * oldMax);
+        long notBroken = Math.max(0L, (long) newMax - MIN_USES - 1);
+        return (int) Math.min(scaled, notBroken);
     }
 
     /**
