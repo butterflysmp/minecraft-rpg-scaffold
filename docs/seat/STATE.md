@@ -2809,3 +2809,18 @@ application of the rule; no tier was lowered). Not booted.
 **The Skreel Spear's builder started** (Opus, own worktree) from `f8d1e910`, branch `u4/i-skreel-spear`, PR base
 `u4/h-blaze-lantern-drop`, from the brief of the entry above this one's (branch names updated; the epic pool it joins
 now holds three).
+
+### 2026-12-18. BEN ADDS THE BUCKLER TO UPDATE 4; #593's CI IS GREEN
+
+**Ben, word for word:** "I'd like to add a new shield called the Buckler Common Shield". The seat read `shields/`
+(one shield today: `shield.yml`, common, `material: shield`, `craft_result: shield`, `block_dr: 0.35`) and asked two
+questions. How it differs from the Shield: **"Same as the Shield"**. Where it comes from: **"No source yet"**.
+
+**The seat's brief (written, held until the Skreel Spear's branch exists, to stack on it as `u4/j-buckler`):**
+`buckler.yml`, common, `material: shield`, `block_dr: 0.35`, no `craft_result`, no recipe, no `flavor:`; the vanilla
+shield's look (a seat placeholder; the pack does not change). The builder must show that a vanilla shield still
+resolves to the plain Shield with two definitions on one material, and STOPS if that lookup becomes ambiguous or
+order-dependent; it reports anything that assumes exactly one shield. It applies `gate-tiers.md` and names the clause.
+
+**CI, READ:** #593 `f8d1e910` both runs `COMPLETED/SUCCESS`. #591 `2a56caee` both `COMPLETED/SUCCESS` after the one
+Maven-download re-run. The Skreel Spear's builder is still running. Stop 4 for update 4 is open.
