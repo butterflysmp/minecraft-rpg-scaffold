@@ -140,8 +140,9 @@ public final class ShippedDurability {
     private static io.github.butterflysmp.rpg.core.weapon.DurabilityTable loadTable() {
         java.util.logging.Logger quiet = java.util.logging.Logger.getLogger("ShippedDurability-" + System.nanoTime());
         quiet.setUseParentHandlers(false);
+        // No fallback (a null jar copy): a refused shipped file throws here, rather than being read again as itself.
         return new DurabilityLoader(quiet).load(java.nio.file.Path.of("src", "main", "resources", "content",
-                "durability.yml").toFile());
+                "durability.yml").toFile(), () -> null);
     }
 
     /**

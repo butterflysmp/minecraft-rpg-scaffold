@@ -10,8 +10,10 @@
 # enchant table, the grindstone, an arrival). Ben, 2026-12-19, asked what happens to its wear: "Keep the same share of the
 # bar" (core's Durability.rescale).
 #
-# STRICT: all six rarities, each exactly once, each a whole number of at least 3, and no other key. A file that breaks
-# any of these, or is absent, is refused, and the plugin does not enable (DurabilityLoader).
+# STRICT: all six rarities, each exactly once (in any spelling, quoted or not), each a whole number of at least 3, and
+# no other key. A file that breaks any of these, or is absent, is refused in one SEVERE "Refusing content/durability.yml"
+# line, and the numbers built into the plugin's jar (its own copy of this file) are used instead until it is fixed. The
+# plugin keeps running either way (DurabilityLoader).
 
 common: 596        # Ben, 2026-12-19: "Common - 596"
 uncommon: 988      # Ben, 2026-12-19: "Uncommon - 988"

@@ -475,10 +475,11 @@ public final class RpgPlugin extends JavaPlugin {
         this.worldDamage = new io.github.butterflysmp.rpg.paper.content.WorldDamageLoader(getLogger())
                 .load(new File(contentDir, "world_damage.yml"));
         // Every durable item's maximum, by its rarity (Ben, 2026-12-19: "We need to do a Durability Balance across all
-        // items"). One Loaded line; a refused file throws here and the plugin does not enable (DurabilityLoader). Handed to
-        // the mints through the AdapterContext below.
+        // items"). One Loaded line. An absent or refused server file is named in one SEVERE line and the jar's own copy is
+        // read instead, through the same rules (amendment 2, A2); only a refused jar copy throws, a build defect
+        // (DurabilityLoader). Handed to the mints through the AdapterContext below.
         this.durability = new io.github.butterflysmp.rpg.paper.content.DurabilityLoader(getLogger())
-                .load(new File(contentDir, "durability.yml"));
+                .load(new File(contentDir, "durability.yml"), () -> getResource(CONTENT_PREFIX + "durability.yml"));
         // The smithing table's upgrades of minted weapons, tools and armor (the seat's brief, part g; tools and armor 2026-12-02). One Loaded line, or a Refusing line
         // per bad row; a minted weapon or tool with no upgrade is refused at the table rather than silently lost.
         this.smithing = new io.github.butterflysmp.rpg.paper.content.SmithingLoader(getLogger(),
