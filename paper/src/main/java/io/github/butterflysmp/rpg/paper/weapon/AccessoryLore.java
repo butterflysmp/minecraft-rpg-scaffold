@@ -87,7 +87,9 @@ public final class AccessoryLore {
             }
         }
         // O3 (2026-12-12): no slot line; the footer names the class and type ("Rare Mage Tome").
-        return new Tooltip(EnchantLore.lines(state, enchants), base, abilities, List.of(), GearLore.flavorLines(accessory),
+        // 2026-12-19: ACCESSORY, so its enchants' names take "Unique and three common" (Ben), index 0 yellow, the rest white.
+        return new Tooltip(EnchantLore.lines(state, enchants, io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY),
+                base, abilities, List.of(), GearLore.flavorLines(accessory),
                 footer(accessory)).lines();
     }
 
