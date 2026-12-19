@@ -2887,3 +2887,25 @@ share no file. **The rebased pair has been built by CI only**, read below.
   player can tell the two apart by the name only. Mutation: a `craft_result: shield` on the Buckler is NOT refused by
   the loader; the index drops the contested result and neither mints; 8 tests go red.
 - Counts restated from a run: Catalogue 112 listed of 118 gear; prediscovered common 66; shields 2.
+
+### 2026-12-18. BEN REPORTS A BUG: "Killing a mob with a flint staff doesn't yield the cooked variant of food". CI GREEN ON #594 AND #595. BRIEFED
+
+**CI, read by the seat:** #594 `1fd65089` and #595 `8ca08c42` (base `u4/i-skreel-spear`), both runs
+`COMPLETED/SUCCESS`. Ben was given update 4's summary and asked stop 4 again; he answered with this bug instead, so
+**stop 4 stays open.**
+
+**Ben, verbatim:** "Bug: Killing a mob with a flint staff doesn't yield the cooked variant of food"
+
+**The cause, READ by the seat from `origin/u4/j-buckler` `8ca08c42`:** `flint_staff.yml`'s `on_hit` is fire-element
+damage with no status; of 17 fire-element weapon and ability files only `solar_grenade.yml` applies one. Vanilla cooks
+a drop only when the dying mob is alight. Our kill is `MobDeathSystem.onChange` -> `setHealth(0)`; the only thing that
+lights a mob for a fire hit is the Scorch accrual arm in `BukkitCombatant`, and a killing blow accrues nothing. No
+main code or doc mentions cooked drops. So it is not the Flint Staff alone: every fire-element kill that lands before
+a Scorch drops raw food. INFERRED, not executed: the vanilla loot condition (the builder reads it with `javap`).
+
+**The seat's rule, a SEAT PLACEHOLDER OPEN FOR BEN:** a mob whose KILLING hit is fire-element dies alight, so
+vanilla's own loot table cooks the drop. Every fire-element killing hit, not the Flint Staff alone. No raw-to-cooked
+table and no rewriting of drops. A STOP if it changes damage, a status or another mob, or needs either of those.
+
+**Brief:** scratch `u4/brief-fire-kills-cook.md`; base `8ca08c42`, branch `u4/k-fire-kills-cook`, PR base
+`u4/j-buckler`, expected `Tier: FULL` (`paper/**/health/**`). It goes in update 4 unless Ben asks for it sooner.
