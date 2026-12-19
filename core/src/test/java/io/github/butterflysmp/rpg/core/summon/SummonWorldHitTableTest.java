@@ -31,7 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * <p>The bodies: the wolf, the blaze and the Eye at {@code health: 160}, the mini golem at {@code 320}, each x GS / 100
  * at GS 100. On the player's basis the vanilla attribute is not read, so the wolf's row is also the blaze's and the Eye's.
- * Defense 0 (the spawn's {@code bootstrapIfAbsent(id, health, 0.0, false)}) and no Soul Bond: both apply after the price.
+ * Defense 0 and no Soul Bond: both apply after the price. CORRECTED 2026-12-19 (amendment 1): this cited the spawn's
+ * {@code bootstrapIfAbsent(id, health, 0.0, false)}, whose 0.0 is the BASE ATTACK, not Defense. Defense is 0 because a
+ * mob's state is never reconciled ({@code CombatantStats.defenseValue}: "MOBS ARE NEVER RECONCILED, so every mob in the
+ * game resolves to 0"), and a summon is a mob there (READ).
  */
 class SummonWorldHitTableTest {
 

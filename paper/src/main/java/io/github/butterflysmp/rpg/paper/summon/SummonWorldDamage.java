@@ -83,6 +83,22 @@ public final class SummonWorldDamage {
     }
 
     /**
+     * AMENDMENT 1, W1 (the lead, 2026-12-19): as above, and whether OUR HEALTH TRACKS the body. A world cause is left to
+     * land ({@link Outcome#WORLD_HIT}, {@link Outcome#RIDDEN_FALL}) only on a tracked body: the reroute returns early for
+     * an untracked one, before the token and the floor, so an uncancelled event there would land vanilla's raw amount on
+     * its vanilla health. Untracked, those two are refused, as every world cause was before 2026-12-19. Every other
+     * outcome is unchanged (VOID and KILL still remove it; a mob's hit is still MOB_HIT, cancelled, and our store's damage
+     * on an untracked id does nothing). Tracked, this is exactly {@link #decide(DamageCause, boolean, boolean)}.
+     *
+     * @param tracked our health ({@code CombatantStats.tracks}) holds a record for the body
+     */
+    public static Outcome decide(DamageCause cause, boolean mobSourced, boolean carriesPlayer, boolean tracked) {
+        Outcome outcome = decide(cause, mobSourced, carriesPlayer);
+        boolean leftForTheReroute = outcome == Outcome.WORLD_HIT || outcome == Outcome.RIDDEN_FALL;
+        return !tracked && leftForTheReroute ? Outcome.REFUSED : outcome;
+    }
+
+    /**
      * THE RIDER'S HALF (2026-12-18, SEAT PLACEHOLDER, OPEN FOR BEN): is this damage on a PLAYER cancelled because it is a
      * fall taken on a summon? True only for a FALL while his vehicle, at the moment of the event, is a summon body,
      * whoever owns it. A fall with no vehicle (Ben's "Normal fall damage" for getting off in the air) is untouched.
