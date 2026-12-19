@@ -3088,3 +3088,35 @@ unbreakable tool); creative is not refused. Vanilla's wear amounts and our Unbre
 **Brief:** scratch `u4/brief-tools-floor.md`; base `9234c730`, branch `u4/n-tools-never-break`, PR base
 `u4/k-fire-kills-cook` for now. **Three branches now sit on `9234c730`** (`l` amended, `m` building, `n` building);
 the seat re-homes them into one line, `l` then `m` then `n`, when they land. Stop 4 stays open.
+
+### 2026-12-18. THE HURT-SOUND FIX IS BUILT: PR #598 (FULL). RE-HOMED ONTO #597 (`3594d12d`) AFTER A STOP IN THE SEAT'S OWN SCRIPT
+
+**CI, read by the seat:** #597 head `37cefe73`, both runs `COMPLETED/SUCCESS`.
+
+**#598, `u4/m-player-hurt-sound`, built as `822af990`** on `9234c730`; 5 files; `Tier: FULL (reason 1)`. Not booted.
+
+- **READ by the seat from origin:** `BukkitCombatant` +9, directly after the unchanged flash block: if
+  `PlayerHurtSound.sounds(entity instanceof Player, entity.getNoDamageTicks() == 0, outcome.dealt())` then
+  `PlayerHurtSounds.play(...)`. Core's `sounds` is `victimIsPlayer && flashGateOpen && dealt > 0.0`. The paper helper
+  null-guards `getHurtSound()`, plays through `World.playSound(Location, ...)` with the entity's own category, volume
+  and pitch, and writes one `HURTSOUND` line when `mobTrace` is on.
+- **Builder's word:** now sound: the Knell's beam, the Phage's blast, a Phalanx shot, a Skreel pounce, the dragon's
+  breath, and PvP abilities when the gate is open. Do not: tokened melee, dragon contact, rerouted world damage
+  (vanilla sounded them; the gate is closed). Never reach the site: creative, shield, sides, Soul Bond's redirect.
+  Mobs stay silent. Suite core 3814, storage 138, paper 4121, 0 failures; four mutations each red (1 to 3 by
+  source-text pins, not by running `applyNow`). **No test proves anyone hears anything.**
+- **The trace switch is `mobTrace`** (the Knell's own `BEAM sound` lines are behind no switch; the seat's H3 assumed
+  one). Accepted by the seat: a gate row turns `/rpg mobtrace` on.
+
+**THE RE-HOME, AND A STOP IN THE SEAT'S OWN SCRATCH SCRIPT (recorded before the next step, standing ruling 3):**
+`merge3/rehome.sh` retargeted #598 to `u4/l-ridden-fall`, rebased, and STOPPED before any push: `range-diff 1 of 1`,
+but its raw diff hashes differed (`9ff225a372b0` against `6012dcbe7030`). **Cause, EXECUTED:** the two diffs differ in
+exactly two lines, `BukkitCombatant`'s blob `index` line and one hunk header (`@@ -574` against `@@ -576`), because
+#597 adds two comment lines above the site. `git patch-id --stable` is equal (`91ce65b12488e01b`), and with the index
+line and hunk numbers dropped the hashes are equal (`07d661bd476d`). The script's check was stricter than "the commit
+is unchanged". **Fixed in scratch only** (a `norm` filter; old copy kept as `rehome.v1.sh`), its control run (same
+content equal, a changed content line different), origin re-read (`l` `37cefe73`, `m` `822af990`), and **the whole
+step re-run:** `MOVED u4/m-player-hurt-sound 822af990 -> 3594d12d; 1 of 1 "="; wire EQUAL`. Nothing was pushed by the
+stopped run.
+
+A first-pass review (Sonnet) of `3594d12d` is running; its CI is read next. The tools builder is still working.
