@@ -37,9 +37,9 @@ class EnchantRollUniqueTest {
     private static final List<Rollable> ROSTER =
             List.of(FIRE_ANY, KINETIC_ANY, KINETIC_MELEE, KINETIC_QUIVER, POWER, SHARPNESS, UNBREAKING);
 
-    private static final CandidateCascade ALWAYS_FOUR = new CandidateCascade(List.of(new Tier(4, 1.0)));
+    private static final CandidateCascade ALWAYS_THREE = new CandidateCascade(List.of(new Tier(3, 1.0)));
     private static final CandidateCascade BENS = new CandidateCascade(List.of(
-            new Tier(4, 0.10), new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));
+            new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));   // no 4-at-10% tier since 2026-12-19
 
     private static List<String> ids(List<Rollable> pool) {
         return pool.stream().map(Rollable::enchantId).toList();
@@ -102,7 +102,7 @@ class EnchantRollUniqueTest {
 
     @Test
     void fourSlotsSlotOneUniqueAndTheLastTwoNormal() {
-        EnchantState state = EnchantRoll.roll("g", Optional.of("kinetic"), Has.EVERY, GearClass.MELEE, ROSTER, ALWAYS_FOUR,
+        EnchantState state = EnchantRoll.roll("g", Optional.of("kinetic"), Has.EVERY, GearClass.MELEE, ROSTER, ALWAYS_THREE,
                 () -> 0.0);
         assertEquals(4, state.slots().size());
         assertEquals(List.of(), ids(state.slots().get(EnchantRoll.WEAPON_SLOT)), "no enchant names weapon g");
@@ -138,7 +138,7 @@ class EnchantRollUniqueTest {
 
     @Test
     void noElementGivesTheUniqueSlotNoCandidates() {
-        EnchantState state = EnchantRoll.roll("g", Optional.empty(), Has.EVERY, GearClass.ARMOR, ROSTER, ALWAYS_FOUR, () -> 0.0);
+        EnchantState state = EnchantRoll.roll("g", Optional.empty(), Has.EVERY, GearClass.ARMOR, ROSTER, ALWAYS_THREE, () -> 0.0);
         assertEquals(4, state.slots().size(), "no gear loses a slot");
         assertEquals(List.of(), state.slots().get(1).candidates());
         assertEquals(List.of("unbreaking"), ids(state.slots().get(2)), "the control: the normal slots still roll");
@@ -146,7 +146,7 @@ class EnchantRollUniqueTest {
 
     @Test
     void anEmptyUniquePoolGivesTheUniqueSlotNoCandidates() {
-        EnchantState state = EnchantRoll.roll("g", Optional.of("water"), Has.EVERY, GearClass.MAGE, ROSTER, ALWAYS_FOUR, () -> 0.0);
+        EnchantState state = EnchantRoll.roll("g", Optional.of("water"), Has.EVERY, GearClass.MAGE, ROSTER, ALWAYS_THREE, () -> 0.0);
         assertEquals(List.of(), state.slots().get(1).candidates());
         assertEquals(EnchantSlot.NONE, state.slots().get(1).activeIndex());
         assertEquals(List.of("unbreaking"), ids(state.slots().get(2)), "the control: the normal slots still roll");
@@ -155,7 +155,7 @@ class EnchantRollUniqueTest {
     /** With one unique in the pool, the unique slot offers that one (U4), however many the cascade rolled. */
     @Test
     void aUniquePoolOfOneOffersThatOne() {
-        EnchantState state = EnchantRoll.roll("g", Optional.of("fire"), Has.EVERY, GearClass.MAGE, ROSTER, ALWAYS_FOUR, () -> 0.0);
+        EnchantState state = EnchantRoll.roll("g", Optional.of("fire"), Has.EVERY, GearClass.MAGE, ROSTER, ALWAYS_THREE, () -> 0.0);
         assertEquals(List.of("f_any"), ids(state.slots().get(1)));
     }
 
@@ -180,13 +180,14 @@ class EnchantRollUniqueTest {
      * The one draw-order row. Kinetic MELEE gear "g": weapon pool [] (no draw at all), unique [k_any, k_melee], normal
      * [sharpness, unbreaking].
      * slot 0: an empty pool, so NO draw (CandidateCascade.count returns 0 for a pool of 0 before drawing).
-     * slot 1: 0.05 lands the 10% -> 4, capped 2; picks 0.0 -> k_any, 0.0 -> k_melee.
-     * slot 2: 0.5 misses 10% and 40%, 0.6 lands 70% -> 2; picks 0.9 -> unbreaking, 0.0 -> sharpness.
-     * slot 3: 0.9, 0.9, 0.9 miss all three -> 1 (no draw for the guaranteed tier); pick 0.0 -> sharpness.
+     * slot 1: 0.05 lands the 40% -> 3, capped 2; picks 0.0 -> k_any, 0.0 -> k_melee.
+     * slot 2: 0.5 misses 40%, 0.6 lands 70% -> 2; picks 0.9 -> unbreaking, 0.0 -> sharpness.
+     * slot 3: 0.9, 0.9 miss both -> 1 (no draw for the guaranteed tier); pick 0.0 -> sharpness.
+     * (Three tiers since 2026-12-19; until then the 10% tier took one more draw in slots 2 and 3.)
      */
     @Test
     void aFullRollReadsSlotBySlot() {
-        double[] d = {0.05, 0.0, 0.0,   0.5, 0.5, 0.6, 0.9, 0.0,   0.9, 0.9, 0.9, 0.0};
+        double[] d = {0.05, 0.0, 0.0,   0.5, 0.6, 0.9, 0.0,   0.9, 0.9, 0.0};
         int[] cursor = {0};
         EnchantState state = EnchantRoll.roll("g", Optional.of("kinetic"), Has.EVERY, GearClass.MELEE, ROSTER, BENS,
                 () -> d[cursor[0]++]);

@@ -60,6 +60,27 @@ import java.util.Optional;
  * <p>(This block read, until 2026-11-23: the hint at index 4, the bookshelf at 8, the input at 10, three columns at
  * 4/6/8 on rows 2-4, Close at 49. That diagram was itself already stale: the input had moved to 19 and the block down
  * a row, as the constants' own javadoc records.)
+ *
+ * <h2>2026-12-19: THREE ROWS OF ENCHANTS UNDER A NAMED DYE (Ben's)</h2>
+ *
+ * Ben, verbatim: <i>"1. Moving the maxium enchants per column from 4 to 3 2. Shifting the enchants down one slot (rows 3
+ * 4 and 5 slots 2 4 6 and 8) 3. The previous top slot of each column will now be a Dye with info about what that column
+ * is. The first column will be yellow dye named Unique Enchants. The second column Elemental Enchants with blue dye. The
+ * third Common Enchants with white dye."</i> Asked about the fourth column, he chose white, "Common Enchants".
+ *
+ * <pre>
+ *   row 1     col 5   the INPUT slot            index  4
+ *             col 8   the bookshelf readout     index  7
+ *             col 9   the info item             index  8
+ *   row 2     cols 2, 4, 6, 8   the column headers   indices 10 12 14 16   ({@link #headerSlotFor})
+ *                                yellow "Unique Enchants", blue "Elemental Enchants", white "Common Enchants" x2
+ *   rows 3-5  col 2   index 0's candidates      indices 19 28 37
+ *             cols 4, 6, 8                       indices 21 30 39 / 23 32 41 / 25 34 43
+ *   row 6     col 5   Back 48, col 6 Close 49
+ * </pre>
+ *
+ * <p>The headers are display items, never cells: {@link #cellAt} answers empty on row 2, because the candidate rows now
+ * START at row 3. The code's names for the columns are NOT Ben's: see {@code EnchantRoll.Kind}.
  */
 public final class EnchantMenuLayout {
 
@@ -179,19 +200,21 @@ public final class EnchantMenuLayout {
 
     /**
      * THE TWO EMPTY-SLOT MARKERS (the seat's W3, 2026-11-23): the two columns that can be empty, each with its own words.
-     * A normal slot never shows one (it has the normal pool, which no shipped gear has empty). <b>BOTH WORDINGS ARE SEAT
-     * PLACEHOLDERS 2026-11-23, OPEN FOR BEN</b> (he was told the marker stays unless he says otherwise): the unique one is
-     * #249's, unchanged; the weapon one is new.
+     * A normal slot never shows one (it has the normal pool, which no shipped gear has empty). The wordings are
+     * {@link #emptyMarkerFor(int, io.github.butterflysmp.rpg.core.weapon.GearClass)}'s.
      */
     public static Optional<EmptyMarker> emptyMarkerFor(int slot) {
         return emptyMarkerFor(slot, null);
     }
 
     /**
-     * THE ONE PLACE the empty-column wording is chosen, BY THE GEAR'S KIND (the seat, 2026-11-25). Slot 0 on ARMOR is
-     * piece-specific (E1), so it reads "No piece enchant" (SEAT PLACEHOLDER 2026-11-25, OPEN FOR BEN, with its lore
-     * line); every other kind keeps the weapon's words exactly (the golden files and {@code EnchantMenuLayoutTest} prove
-     * it). The unique column's words are the same for every kind.
+     * THE ONE PLACE the empty-column wording is chosen, BY THE GEAR'S KIND (the seat, 2026-11-25).
+     *
+     * <p><b>RENAMED TO BEN'S COLUMN NAMES, 2026-12-19: SEAT PLACEHOLDERS, OPEN FOR BEN.</b> The header above index 0 now
+     * reads "Unique Enchants" and the one above index 1 "Elemental Enchants" (Ben's), so the old marker words ("No weapon
+     * enchant", "No piece enchant", "No unique enchant") would have contradicted the header over them. Index 0 reads "No
+     * unique enchant" for every kind, its lore line by kind (armour's piece-specific E1 pool keeps its own line); index 1
+     * reads "No elemental enchant" for every kind. These replace the seat's placeholders of 2026-11-23 and 2026-11-25.
      *
      * @param gearClass the placed gear's class, or null for none (the weapon's words)
      */
@@ -199,12 +222,111 @@ public final class EnchantMenuLayout {
         boolean armor = gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR;
         return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
             case WEAPON -> Optional.of(armor
-                    ? new EmptyMarker("No piece enchant", "Nothing is tied to this armor slot yet.")
-                    : new EmptyMarker("No weapon enchant", "Nothing is tied to this weapon yet."));
-            case UNIQUE -> Optional.of(new EmptyMarker("No unique enchant",
-                    "Nothing unique is tied to this item's element yet."));
+                    ? new EmptyMarker("No unique enchant", "Nothing is tied to this armor slot yet.")
+                    : new EmptyMarker("No unique enchant", "Nothing is tied to this weapon yet."));
+            case UNIQUE -> Optional.of(new EmptyMarker("No elemental enchant",
+                    "Nothing is tied to this item's element yet."));
             case NORMAL -> Optional.empty();
         };
+    }
+
+    /**
+     * THE COLOUR OF A COLUMN (Ben, 2026-12-19): the dye over it, and the colour text about that column is printed in. ONE
+     * place, by {@link #columnDye}, so a later change can colour each enchant's name by the column it sits in (Ben: <i>"I
+     * want the name of the enchant in the lore to match the color of the dye the enchant is located under"</i>; NOT built
+     * here). {@code material} is a Bukkit {@code Material} NAME, kept as a string so this class stays free of Bukkit and
+     * testable in the two-second loop; {@code EnchantMenu} resolves it.
+     *
+     * <p>The text colours are the nearest of Minecraft's sixteen named chat colours to each dye: {@code YELLOW},
+     * {@code BLUE}, {@code WHITE}. CC'S CALL, OPEN FOR BEN (the dye's own RGB, blue above all, reads far darker).
+     */
+    public enum ColumnDye {
+        YELLOW("YELLOW_DYE", net.kyori.adventure.text.format.NamedTextColor.YELLOW),
+        BLUE("BLUE_DYE", net.kyori.adventure.text.format.NamedTextColor.BLUE),
+        WHITE("WHITE_DYE", net.kyori.adventure.text.format.NamedTextColor.WHITE);
+
+        private final String material;
+        private final net.kyori.adventure.text.format.NamedTextColor color;
+
+        ColumnDye(String material, net.kyori.adventure.text.format.NamedTextColor color) {
+            this.material = material;
+            this.color = color;
+        }
+
+        /** The dye's {@code Material} name. */
+        public String material() {
+            return material;
+        }
+
+        /** The chat colour the column's name is printed in. */
+        public net.kyori.adventure.text.format.NamedTextColor color() {
+            return color;
+        }
+    }
+
+    /**
+     * The dye over enchant slot {@code slot}, by its kind (Ben, 2026-12-19): index 0 ({@code WEAPON}, his "Unique
+     * Enchants") yellow, index 1 ({@code UNIQUE}, his "Elemental Enchants") blue, the {@code NORMAL} ones (his "Common
+     * Enchants") white. THE ONE PLACE a column's colour is chosen.
+     */
+    public static ColumnDye columnDye(int slot) {
+        return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
+            case WEAPON -> ColumnDye.YELLOW;
+            case UNIQUE -> ColumnDye.BLUE;
+            case NORMAL -> ColumnDye.WHITE;
+        };
+    }
+
+    /** One column's header: where it sits, its dye, its name (Ben's) and its lore lines (placeholders). */
+    public record Header(int rawSlot, ColumnDye dye, String name, java.util.List<String> lore) {}
+
+    /** The last lore line on every header. SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN. */
+    public static final String HEADER_LAST_LINE = "One enchant in each column can be equipped.";
+
+    /**
+     * THE HEADER OVER COLUMN {@code slot} (Ben, 2026-12-19: <i>"The previous top slot of each column will now be a Dye
+     * with info about what that column is"</i>). Its NAME and DYE are Ben's; its lore lines are SEAT PLACEHOLDERS
+     * 2026-12-19, OPEN FOR BEN:
+     * <ul>
+     *   <li>"Unique Enchants": "Enchants only this item can roll." (armour in the input: "Enchants only this armor slot can
+     *       roll.")</li>
+     *   <li>"Elemental Enchants": "Enchants tied to this item's element."</li>
+     *   <li>"Common Enchants": "Enchants any gear of this class can roll."</li>
+     *   <li>then, on every header, {@link #HEADER_LAST_LINE}.</li>
+     * </ul>
+     *
+     * @param gearClass the placed gear's class, or null when the input is empty
+     */
+    public static Header headerFor(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass gearClass) {
+        boolean armor = gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR;
+        String name;
+        String line;
+        switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
+            case WEAPON -> {
+                name = "Unique Enchants";
+                line = armor ? "Enchants only this armor slot can roll." : "Enchants only this item can roll.";
+            }
+            case UNIQUE -> {
+                name = "Elemental Enchants";
+                line = "Enchants tied to this item's element.";
+            }
+            default -> {
+                name = "Common Enchants";
+                line = "Enchants any gear of this class can roll.";
+            }
+        }
+        return new Header(headerSlotFor(slot), columnDye(slot), name, java.util.List.of(line, HEADER_LAST_LINE));
+    }
+
+    /**
+     * The chest index of column {@code slot}'s header: the row ABOVE its first candidate, from the same constants as
+     * {@link #rawSlotFor} (2026-12-19): 0 -> 10, 1 -> 12, 2 -> 14, 3 -> 16.
+     */
+    public static int headerSlotFor(int slot) {
+        if (slot < 0 || slot >= SLOTS) {
+            throw new IllegalArgumentException("slot " + slot + " is outside 0.." + (SLOTS - 1));
+        }
+        return (FIRST_CANDIDATE_ROW - 1) * COLUMNS + (FIRST_SLOT_COLUMN + COLUMN_STRIDE * slot);
     }
 
     /**
@@ -218,30 +340,37 @@ public final class EnchantMenuLayout {
      * guards the reachable surface rather than the model.
      *
      * <p>It is NOT a truncation. See {@link #overflow}.
+     *
+     * <p><b>2026-12-19: THREE candidates a column</b> (Ben: <i>"Moving the maxium enchants per column from 4 to 3"</i>).
+     * {@code CANDIDATES} now READS {@code EnchantRoll.MAX_CANDIDATES} rather than repeating it: nothing argued for two
+     * numbers, and the codec now caps every stored slot at the roll's bound, so the table and the read share one.
      */
     public static final int SLOTS = 4;
-    public static final int CANDIDATES = 4;
+    public static final int CANDIDATES = io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES;
 
     /**
-     * The first row of candidates, 0-BASED -- prose row 2. Row 0 carries the label, the input, the bookshelf and the
-     * info item.
+     * The first row of candidates, 0-BASED -- prose row 3. Row 0 carries the input, the bookshelf and the info item; row
+     * 1 (prose row 2) carries the column headers ({@link #headerSlotFor}).
      *
-     * <p><b>It was 1, then 2 when Ben ruled the block down one row, and is 1 again on 2026-11-23</b>: four candidates a
-     * column need four rows, and the chrome row (prose 6: Back 48, Close 49) does not move, so the block runs prose rows
-     * 2-5 (the seat's placeholder; see the class javadoc). The lowest rank lands on indices 37-43, still clear of 45-53.
+     * <p><b>It was 1, then 2 when Ben ruled the block down one row, then 1 again on 2026-11-23</b> (four candidates a
+     * column needed four rows), <b>and is 2 again on 2026-12-19</b>, Ben's: <i>"Shifting the enchants down one slot (rows
+     * 3 4 and 5 slots 2 4 6 and 8)"</i>, three candidates on prose rows 3-5, the row above them the headers. The lowest
+     * rank lands on indices 37-43, still clear of the chrome row (45-53).
      */
-    private static final int FIRST_CANDIDATE_ROW = 1;
+    private static final int FIRST_CANDIDATE_ROW = 2;
     /**
-     * The leftmost enchant-slot column, 0-BASED -- prose column 2, the UNIQUE slot's (Ben: "The Unique enchantments
-     * should go in collum 2 and the normal ones where they are today"). The normal slots then land on prose columns 4, 6
-     * and 8, where they were. Was 3 (prose column 4) until 2026-11-23.
+     * The leftmost enchant-slot column, 0-BASED -- prose column 2, index 0's (the weapon slot since the re-cut of
+     * 2026-11-23, Ben's "Unique Enchants" since 2026-12-19; until this was corrected it said "the UNIQUE slot's", which
+     * was index 0 only before the re-cut). The other slots then land on prose columns 4, 6 and 8. Was 3 (prose column 4)
+     * until 2026-11-23.
      */
     private static final int FIRST_SLOT_COLUMN = 1;
     private static final int COLUMN_STRIDE = 2;
 
     /**
-     * The chest index a candidate cell occupies: slot 0 (unique) -> {10, 19, 28, 37}, 1 -> {12, 21, 30, 39},
-     * 2 -> {14, 23, 32, 41}, 3 -> {16, 25, 34, 43}.
+     * The chest index a candidate cell occupies (2026-12-19): slot 0 (the weapon slot, Ben's "Unique Enchants") ->
+     * {19, 28, 37}, 1 -> {21, 30, 39}, 2 -> {23, 32, 41}, 3 -> {25, 34, 43}. (Until 2026-12-19 each column began a row
+     * higher and ran four deep, and this javadoc called slot 0 "unique", which it had stopped being on 2026-11-23.)
      */
     public static int rawSlotFor(int slot, int candidate) {
         if (slot < 0 || slot >= SLOTS) {
@@ -273,7 +402,7 @@ public final class EnchantMenuLayout {
      * either.
      *
      * <p><b>That is a claim about today's code, not a guarantee about tomorrow's</b>, which is why
-     * {@code EnchantMenuLayoutTest} round-trips all SIXTEEN positions (nine until 2026-11-23):
+     * {@code EnchantMenuLayoutTest} round-trips all TWELVE positions (nine until 2026-11-23, sixteen until 2026-12-19):
      * {@code rawSlotFor(cellAt(n)) == n}. A future change that touched one direction and not the
      * other would compile, would move the screen, and would be caught only there -- a click landing
      * on one cell and resolving to another is silent, and the player sees the wrong enchant
@@ -303,7 +432,7 @@ public final class EnchantMenuLayout {
     /**
      * What this item carries that the table CANNOT SHOW, or empty when it all fits.
      *
-     * <p><b>The table refuses an oversized item rather than rendering the first sixteen cells and
+     * <p><b>The table refuses an oversized item rather than rendering the first twelve cells and
      * saying nothing.</b> Truncating would be display-only -- the extra slots survive every
      * transition and keep working -- and that is exactly what makes it dangerous: an enchant that is
      * ACTIVE and INVISIBLE. It is the same defect {@code EnchantLore} refuses to create when it
@@ -312,6 +441,11 @@ public final class EnchantMenuLayout {
      *
      * <p>Returns a sentence rather than a boolean because the refusal is shown to a player, and
      * "this weapon has 4 enchant slots" is actionable where "cannot open" is not.
+     *
+     * <p><b>THE CANDIDATE ARM IS NOW A GUARD NOTHING SHIPPED REACHES (2026-12-19).</b> {@code EnchantCodec.decode} caps
+     * every stored slot at {@code EnchantRoll.MAX_CANDIDATES}, which IS {@link #CANDIDATES}, so no state read off an item
+     * can trip it. It is kept, and {@code EnchantMenuLayoutTest} exercises it by building a state directly; only that test
+     * reaches it. The slot arm is still reachable (the codec does not cap the slot count).
      */
     public static Optional<String> overflow(EnchantState state) {
         if (state.slots().size() > SLOTS) {

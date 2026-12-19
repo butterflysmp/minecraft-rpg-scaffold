@@ -152,7 +152,6 @@ class CastTuneContentTest {
         EnchantRegistry r = shipped(warnings);
         var roster = EnchantRollItems.roster(r.all());
         var cascade = new io.github.butterflysmp.rpg.core.enchant.CandidateCascade(List.of(
-                new io.github.butterflysmp.rpg.core.enchant.CandidateCascade.Tier(4, 0.10),
                 new io.github.butterflysmp.rpg.core.enchant.CandidateCascade.Tier(3, 0.40),
                 new io.github.butterflysmp.rpg.core.enchant.CandidateCascade.Tier(2, 0.70),
                 new io.github.butterflysmp.rpg.core.enchant.CandidateCascade.Tier(1, 1.0)));
@@ -246,6 +245,6 @@ class CastTuneContentTest {
         for (int i = 1; i <= EnchantRoll.MAX_CANDIDATES + 1; i++) {
             assertTrue(r.find("g" + i).isEmpty(), "g" + i);
         }
-        assertTrue(warnings.stream().anyMatch(w -> w.contains("weapon 'flint_staff' has 5 guaranteed enchants")), warnings.toString());
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("weapon 'flint_staff' has 4 guaranteed enchants")), warnings.toString());
     }
 }
