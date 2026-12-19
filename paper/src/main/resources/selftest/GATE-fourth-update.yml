@@ -1,0 +1,1333 @@
+# GATE-fourth-update (docs/gates/GATE-fourth-update.md): THE ONE GATE FOR UPDATE 4 (the seat's brief "G4" and its
+# amendments 1 and 2, 2026-12-19), its AUTO rows. Typed by Ben ALONE:
+#   /rpg selftest fourth-update
+# SURVIVAL (the run refuses any other mode, SelfTestGuard), on the pad, at night (18000), weather clear, difficulty normal,
+# no natural spawns; each put back by the run's restore. EVERY ROW STAGES ITSELF (the row-start clean, then return,
+# clear_inventory, clear_state, accessory clear). PLANNED DAMAGE TO HIM: 0.000. Every staged mob is NoAI but VE2's e2,
+# which must target him and keeps its AI with attack_damage 0 and movement_speed 0 (the pad rules).
+#
+# DU: durability follows rarity (#603). WG and TL: one wear a hit, the Breacher's press, tools never break (#604, #607,
+# #599), the block breaks by D1 (break_block). AR: repair in the Anvil screen (#605), the material moved by D2
+# (shift_click_material). EN: enchanting (#606, #608, #609), the cells read by dump: menu. FK: a fire kill cooks (#596).
+# SW and RF: summons take world damage, the ridden fall (#601, #597). WV: the Whisper of the Void (#588). VE: the Voidren
+# Eye (#590). SP: the spawn seam (#586). HS2: no hurt sound on a mob (#598). NO ASK: HS1 is UNREAD (the gate says why).
+#
+# THE FRAME: every row's stand is F, the pad's middle block, facing east (yaw -90), set by the row's own aligned tp. The
+# pad's floor is Y 200, so its top is 201.0 (SelfTestPadShape.FLOOR_Y). His level is staged ONCE, in the setup, to 13
+# (/anvil needs 7, /enchanting 10); RF1 alone sets it to 1 (its SAFETY pins his maximum). The run's snapshot puts his
+# Lifetime XP and his vanilla XP bar back (SelfTestSnapshot, READ).
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - cmd: "gamerule fall_damage true"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "rpg playerxp set @s 13 levels"
+  - wait: 40
+  - tell: "The fourth update's gate is running. Keep your hands off the keys and the mouse until it says it is done. Nothing here is meant to hurt you."
+  - probe_self: ""
+
+# DU1 (#603): A FRESH MINT OF EACH KIND READS ITS RARITY'S NUMBER, FULL. A sword (soul_knife, rare), a tool (iron_pickaxe,
+# common), an armour piece (diamond_chestplate, uncommon) and a shield (shield, common), each given into the selected
+# empty slot and read by `rpg durability set 0` (a write of the damage it already has).
+DU1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give soul_knife"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give diamond_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give shield"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg durability set 0"
+  - wait: 2
+
+# DU2 (#603): A PART-WORN VANILLA DIAMOND SWORD ARRIVES AS OURS AT THE SAME SHARE OF ITS BAR: 780 of vanilla's 1561 is
+# 494 of the uncommon 988 (Durability.rescale, executed).
+DU2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:diamond_sword[damage=780]"
+  - wait: 2
+  - probe_held: ""
+  - probe_enchants: "held"
+  - cmd: "rpg durability set 494"
+  - wait: 2
+
+# DU3 (#603): HELD GEAR KEEPS ITS SHARE. An iron sword carrying our weapon id (a vanilla item component writes the key:
+# custom_data's PublicBukkitValues is the item's persistent data) with the OLD maximum 250 and damage 125; `rpg refresh`
+# re-mints it at the common 596, damage 298 (Durability.rescale, executed). It carries our id, so no ARRIVAL.
+DU3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: 'item replace entity @s weapon.mainhand with minecraft:iron_sword[custom_data={PublicBukkitValues:{"rpg:weapon_id":"iron_sword"}},max_damage=250,damage=125]'
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg refresh"
+  - wait: 2
+  - probe_enchants: "held"
+  - cmd: "rpg durability set 298"
+  - wait: 2
+
+# WG1 (#607), THE ORDER ROW, FIRST IN ITS FAMILY: an iron sword of ours, no enchant at all (`rpg enchant clear`), damage 0,
+# FIVE landed hits by `attack` (Player#attack: PrePlayerAttackEntityEvent, then vanilla's own after-hit wear point) on a
+# NoAI zombie of 1000 that survives all five, 20 ticks apart (past its 10 i-frame ticks, a full charge): damage 5. Before
+# #607 it read 10.
+WG1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["w1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=w1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 0"
+  - wait: 20
+  - probe_enchants: "held"
+  - probe: "w1 8"
+  - aim: w1
+  - wait: 1
+  - attack: w1
+  - wait: 19
+  - aim: w1
+  - wait: 1
+  - attack: w1
+  - wait: 19
+  - aim: w1
+  - wait: 1
+  - attack: w1
+  - wait: 19
+  - aim: w1
+  - wait: 1
+  - attack: w1
+  - wait: 19
+  - aim: w1
+  - wait: 1
+  - attack: w1
+  - wait: 2
+  - probe_enchants: "held"
+  - probe: "w1 8"
+  - cmd: "kill @e[tag=w1,distance=..48]"
+
+# WG2 (#604, #607): ONE STONE BLOCK BROKEN BY THE SWORD THROUGH D1 (break_block, Player#breakBlock): its damage moves by
+# 2 (vanilla's block wear, Item.mineBlock, untouched). The block is saved, placed, broken, read as air.
+WG2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - save_blocks: "2 0 0 2 0 0"
+  - cmd: "setblock ~2 ~ ~0 minecraft:stone"
+  - wait: 1
+  - probe_blocks: "STONE 2 0 0 2 0 0"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - break_block: "2 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - probe_blocks: "AIR 2 0 0 2 0 0"
+  - probe_entities: "item 6"
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:item,dx=10,dy=4,dz=6]"
+
+# WG3 (#604, #607): THE SWORD AT ONE USE FROM ITS FLOOR (set 594; the floor is 595, max - 1), ONE LANDED HIT: it reads its
+# floor, it is still in his hand, the broken notice is written once. A further hit: nothing moves.
+WG3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["w3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=w3,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 594"
+  - wait: 20
+  - probe: "w3 8"
+  - aim: w3
+  - wait: 1
+  - attack: w3
+  - wait: 2
+  - probe_enchants: "held"
+  - probe_held: ""
+  - probe: "w3 8"
+  - wait: 17
+  - aim: w3
+  - wait: 1
+  - attack: w3
+  - wait: 2
+  - probe_enchants: "held"
+  - probe: "w3 8"
+  - cmd: "kill @e[tag=w3,distance=..48]"
+
+# WG4 (#604): THE BREACHER WEARS ONE A PRESS. Three presses from 0: the first at a NoAI zombie (a hit), the second and third
+# west into the pad's barrier rim (misses); damage 3. CONTROL: the Boltor the same, damage 3 (a basic attack charges).
+WG4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["w4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=w4,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give breacher"
+  - wait: 2
+  - hold: breacher
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 0"
+  - cmd: "rpg rounds 2"
+  - wait: 2
+  - probe_enchants: "held"
+  - aim: w4
+  - wait: 1
+  - use: ""
+  - wait: 24
+  - cmd: "rotate @s 90 0"
+  - wait: 1
+  - use: ""
+  - wait: 24
+  - cmd: "rpg rounds 2"
+  - wait: 1
+  - cmd: "rotate @s 90 0"
+  - wait: 1
+  - use: ""
+  - wait: 24
+  - probe_enchants: "held"
+  - clear_inventory: ""
+  - hold: empty
+  - cmd: "rpg give boltor"
+  - wait: 2
+  - hold: boltor
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 0"
+  - cmd: "rpg rounds 8"
+  - wait: 2
+  - probe_enchants: "held"
+  - aim: w4
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: "rotate @s 90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: "rotate @s 90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe_enchants: "held"
+  - cmd: "kill @e[tag=w4,distance=..48]"
+
+# TL1 (#599): AN IRON PICKAXE OF OURS AT ONE USE FROM ITS FLOOR (set 594) MINES ONE STONE BY D1: it reads its floor, 595,
+# still in his hand, the broken-tool notice once, one cobblestone dropped (cleaned).
+TL1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - save_blocks: "2 0 0 2 0 0"
+  - cmd: "setblock ~2 ~ ~0 minecraft:stone"
+  - wait: 1
+  - hold: empty
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 594"
+  - wait: 2
+  - break_block: "2 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - probe_held: ""
+  - probe_blocks: "AIR 2 0 0 2 0 0"
+  - probe_entities: "item 6"
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:item,dx=10,dy=4,dz=6]"
+
+# TL2 (#599): THE BROKEN PICKAXE (set 595) ON THE NEXT BLOCK: the block STAYS (BlockBreakEvent cancelled at LOWEST),
+# nothing drops, the damage does not move, the notice once (40 ticks past TL1's, the notice's throttle).
+TL2:
+  - return: ""
+  - wait: 40
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - save_blocks: "2 0 0 2 0 0"
+  - cmd: "setblock ~2 ~ ~0 minecraft:stone"
+  - wait: 1
+  - hold: empty
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 595"
+  - wait: 2
+  - break_block: "2 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - probe_blocks: "STONE 2 0 0 2 0 0"
+  - probe_entities: "item 6"
+
+# TL3 (#599): `rpg repair` ON THE BROKEN PICKAXE, then one stone: it breaks, the wear is 1.
+TL3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - save_blocks: "2 0 0 2 0 0"
+  - cmd: "setblock ~2 ~ ~0 minecraft:stone"
+  - wait: 1
+  - hold: empty
+  - cmd: "rpg give iron_pickaxe"
+  - wait: 2
+  - hold: iron_pickaxe
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 595"
+  - wait: 2
+  - cmd: "rpg repair"
+  - wait: 2
+  - break_block: "2 0 0"
+  - wait: 2
+  - probe_enchants: "held"
+  - probe_blocks: "AIR 2 0 0 2 0 0"
+  - probe_entities: "item 6"
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:item,dx=10,dy=4,dz=6]"
+
+# AR1 (#605): A WORN IRON SWORD (set 400) AND FIVE IRON INGOTS. The sword shift-clicked to the left slot FIRST, then the
+# ingots by D2 (shift_click_material) to the middle; the cells read by dump: menu while arming and once armed (60 ticks);
+# the confirm clicked: the sword full, two ingots back from the middle at the close, his vanilla XP unchanged.
+AR1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 400"
+  - wait: 2
+  - cmd: "give @s minecraft:iron_ingot 5"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - shift_click_material: "iron_ingot"
+  - wait: 2
+  - dump: menu
+  - wait: 70
+  - dump: menu
+  - click: "Repair to"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - probe_items: iron_ingot
+  - hold: iron_sword
+  - probe_enchants: "held"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# AR2 (#605): A BROKEN SWORD (set 595) WITH ONE INGOT: a quarter of the bar, rounded up (149), so 150/596; the ingot gone.
+AR2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 595"
+  - wait: 2
+  - cmd: "give @s minecraft:iron_ingot 1"
+  - wait: 2
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - shift_click_material: "iron_ingot"
+  - wait: 70
+  - dump: menu
+  - click: "Repair to"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - probe_items: iron_ingot
+  - hold: iron_sword
+  - probe_enchants: "held"
+
+# AR3 (#605): THE REFUSALS BY THEIR WORDS. (a) Ingots shift-clicked with the left slot empty: "Repair materials go in the
+# middle slot." (b) A gold ingot for the worn iron sword. (c) The sword unworn. (d) The Bone Club (no durability).
+AR3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 400"
+  - wait: 2
+  - cmd: "give @s minecraft:iron_ingot 5"
+  - cmd: "give @s minecraft:gold_ingot 1"
+  - cmd: "rpg give bone_club"
+  - wait: 2
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click_material: "iron_ingot"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - shift_click_material: "gold_ingot"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg durability set 0"
+  - wait: 2
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - shift_click_material: "iron_ingot"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom bone_club"
+  - wait: 2
+  - shift_click_material: "iron_ingot"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - probe_items: iron_ingot
+  - probe_items: gold_ingot
+
+# AR4 (#605): THE SCREEN CLOSED WITH FIVE INGOTS IN THE MIDDLE: all five come back to his inventory; the sword unrepaired.
+AR4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg durability set 400"
+  - wait: 2
+  - cmd: "give @s minecraft:iron_ingot 5"
+  - wait: 2
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - shift_click_material: "iron_ingot"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - probe_items: iron_ingot
+  - hold: iron_sword
+  - probe_enchants: "held"
+
+# AR5 (#605): GEAR IN THE MIDDLE IS STILL THE GEAR-SCORE TRANSFER. An iron sword at 100 on the left, a diamond sword at 120
+# in the middle: the transfer's preview and button, read armed; nothing confirmed, nothing repaired, his XP unchanged.
+AR5:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg gearscore set 100"
+  - hold: empty
+  - cmd: "rpg give diamond_sword"
+  - wait: 2
+  - hold: diamond_sword
+  - cmd: "rpg gearscore set 120"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "anvil"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - shift_click: "bottom diamond_sword"
+  - wait: 70
+  - dump: menu
+  - close: ""
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# EN1 (#606): THE FOUR DYES BEFORE ANYTHING IS PLACED, then an iron sword staged with three candidates in its first column
+# (sharpness, unbreaking, lunge, all locked): the dyes, the candidates on rows 3 to 5 only, no fourth in a column.
+EN1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 sharpness"
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - cmd: "rpg enchant candidate 0 lunge"
+  - wait: 2
+  - cmd: "enchanting"
+  - wait: 3
+  - dump: menu
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - dump: menu
+  - close: ""
+  - wait: 2
+
+# EN2 (#606): A CLICK ON A DYE DOES NOTHING: no chat line, his XP and the item's raw string unchanged.
+EN2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 sharpness"
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - cmd: "rpg enchant candidate 0 lunge"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - click: "Unique Enchants"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# EN3 (#609): THE PRICE IS THE CHARGE. The locked Sharpness's hover in full; a left click unlocks and equips it at I for
+# the Next line's 352 (bookshelf power 0); the equipped cell's hover; a second left click raises it to II for 910.
+EN3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 sharpness"
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - cmd: "rpg enchant candidate 0 lunge"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - dump: menu
+  - click: "Sharpness"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - dump: menu
+  - click: "Sharpness I"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - dump: menu
+  - close: ""
+  - wait: 2
+
+# EN4 (#608): A RIGHT CLICK TAKES THE EQUIPPED ENCHANT OFF, ITS LEVEL KEPT; A LEFT CLICK PUTS IT BACK, FREE. Sharpness
+# staged at II and active; read by `rpg enchant show` (the main hand) between screens.
+EN4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 sharpness"
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - cmd: "rpg enchant candidate 0 lunge"
+  - cmd: "rpg enchant level 0 0 2"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - click_right: "Sharpness II"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - click: "Sharpness II"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# EN5 (#608): A RIGHT CLICK ON A LOCKED CANDIDATE (Unbreaking) AND ON AN UNLOCKED ONE NOT EQUIPPED (Lunge I): one chat line
+# each, nothing bought, the raw string and his XP unchanged. (An empty row and a column's marker: UNREAD, the gate says.)
+EN5:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 sharpness"
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - cmd: "rpg enchant candidate 0 lunge"
+  - cmd: "rpg enchant level 0 2 1"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom iron_sword"
+  - wait: 2
+  - click_right: "Unbreaking"
+  - wait: 2
+  - click_right: "Lunge I"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# EN7 (#606, #608): AN ACCESSORY. A fresh Mana Necklace worn: maximum mana 110 (the control). A second: on the table (the
+# yellow dye and three white, each "Built into this accessory."), a right click on Mana Bank, then worn: 100. A third: a
+# right click then a left click on Mana Bank, then worn: 110. His XP unchanged throughout.
+EN7:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "rpg playerxp set @s 13 levels"
+  - wait: 40
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - wait: 2
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "rpg enchant show"
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_mana: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom mana_necklace"
+  - wait: 2
+  - dump: menu
+  - click_right: "Mana Bank"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "rpg enchant show"
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_mana: ""
+  - accessory: "clear"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give mana_necklace"
+  - wait: 2
+  - cmd: "enchanting"
+  - wait: 3
+  - shift_click: "bottom mana_necklace"
+  - wait: 2
+  - click_right: "Mana Bank"
+  - wait: 2
+  - click: "Mana Bank"
+  - wait: 2
+  - close: ""
+  - wait: 2
+  - hold: mana_necklace
+  - cmd: "rpg enchant show"
+  - accessory: "equip 1"
+  - wait: 10
+  - probe_mana: ""
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# EN8 (#606): THE FOURTH ENCHANT IN A COLUMN IS CUT. An iron sword carrying our id and a stored string with four in its
+# first column, the fourth active (#606's own example); `rpg refresh` re-mints it: the capped string, nothing active in
+# that column, his XP unchanged.
+EN8:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "xp set @s 30 levels"
+  - cmd: "xp set @s 0 points"
+  - hold: empty
+  - cmd: 'item replace entity @s weapon.mainhand with minecraft:iron_sword[custom_data={PublicBukkitValues:{"rpg:weapon_id":"iron_sword","rpg:enchant_data":"v1;sharpness=1,unbreaking=2,power=0,attunement=3:3;thorns=2:0"}}]'
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+  - cmd: "rpg refresh"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - cmd: "xp query @s levels"
+  - cmd: "xp query @s points"
+
+# EN9 (#606): `rpg enchant candidate` ON A COLUMN OF THREE: the refusal's words, nothing written.
+EN9:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 sharpness"
+  - cmd: "rpg enchant candidate 0 unbreaking"
+  - cmd: "rpg enchant candidate 0 lunge"
+  - wait: 2
+  - cmd: "rpg enchant show"
+  - cmd: "rpg enchant candidate 0 power"
+  - wait: 2
+  - cmd: "rpg enchant show"
+
+# FK1 (#596): A COW KILLED BY ONE FIRE-ELEMENT HIT (the Flint Staff's bolt) DROPS COOKED BEEF. The cow's vanilla maximum
+# is staged at 2 (ours 10), so one bolt kills it; the drops read from the server's item entities, then cleaned.
+FK1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon cow ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Age:0,Tags:["c1","selftest"],attributes:[{id:"minecraft:max_health",base:2.0}],Health:2.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=c1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give flint_staff"
+  - wait: 2
+  - hold: flint_staff
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 2
+  - probe: "c1 8"
+  - aim: c1
+  - wait: 1
+  - use: ""
+  - wait: 30
+  - probe_entities: "cow 8"
+  - probe_entities: "item 8"
+  - cmd: "kill @e[tag=c1,distance=..48]"
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:item,dx=10,dy=4,dz=6]"
+
+# FK2 (#596), THE CONTROL: A COW KILLED BY ONE HIT OF THE IRON SWORD (kinetic) DROPS RAW BEEF.
+FK2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "melee"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon cow ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Age:0,Tags:["c2","selftest"],attributes:[{id:"minecraft:max_health",base:2.0}],Health:2.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=c2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 2
+  - hold: iron_sword
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 20
+  - probe: "c2 8"
+  - aim: c2
+  - wait: 1
+  - attack: c2
+  - wait: 30
+  - probe_entities: "cow 8"
+  - probe_entities: "item 8"
+  - cmd: "kill @e[tag=c2,distance=..48]"
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:item,dx=10,dy=4,dz=6]"
+
+# SW1 (#601): HIS WOLF, UNRIDDEN, FALLS 5 BLOCKS: floor(5 - 3) = 2 of vanilla, a player's share of its 160: 16, so
+# 144.000/160.000 (executed). The frozen GATE-summoner SM8A read world damage refused; it is stale now.
+SW1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 5
+  - probe_summon: "8"
+  - cmd: "execute as @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] at @s run tp @s ~ ~5 ~"
+  - wait: 30
+  - probe_summon: "16"
+
+# SW2 (#601): HE HITS HIS OWN WOLF WITH A SWORD: nothing (its health unchanged).
+SW2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - cmd: "tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s2"
+  - hold: empty
+  - cmd: "rpg give iron_sword"
+  - wait: 20
+  - hold: iron_sword
+  - probe_summon: "8"
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - attack: s2
+  - wait: 5
+  - probe_summon: "8"
+
+# RF1 (#597): RIDING THE WOLF OFF A 4-BLOCK STONE STEP, the lowest drop that prices above zero on it: the wolf loses 8 of
+# 160 (floor(4 - 3) = 1 of vanilla at a player's share), and NO HURT on him. His level pinned at 1 (his maximum 100) for
+# the failure price. The step is saved, placed east of F, and put back at the next row's start. No step teleports him in
+# the saddle; the dismount is read on the ground first.
+RF1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 40
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - save_blocks: "2 0 -1 5 3 1"
+  - cmd: "fill ~2 ~ ~-1 ~5 ~3 ~1 minecraft:stone"
+  - wait: 1
+  - probe_blocks: "STONE 2 0 -1 5 3 1"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: "execute align xz positioned ~2.5 ~4 ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "execute align xz positioned ~1.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0"
+  - wait: 2
+  - probe_self: ""
+  - probe_summon: "8"
+  - mount: bone_whistle
+  - wait: 2
+  - probe_ride: bone_whistle
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "1 0 0 0 0"
+  - wait: 11
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - ride_input: "0 0 0 0 0"
+  - wait: 30
+  - probe_summon: "16"
+  - probe_ride: bone_whistle
+  - sneak: "on"
+  - wait: 5
+  - sneak: "off"
+  - wait: 2
+  - probe_self: ""
+  - cmd: "rpg playerxp set @s 13 levels"
+  - wait: 40
+
+# WV1 (#588): FOUR ARROWS OF THE WHISPER OF THE VOID INTO A NoAI ZOMBIE: `VOIDPULL shot` before 0, 1, 2, 3, the fourth
+# carries; its `VOIDPULL placed` at the struck body's feet; the zombie 2 blocks from it is dragged (`DRAG`), and he is not.
+WV1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~8 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - cmd: 'summon zombie ~8 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=v1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~8.5 ~ ~2.5 run tp @e[tag=v2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg rounds 10"
+  - wait: 2
+  - probe_at: v1
+  - probe_at: v2
+  - aim: v1
+  - wait: 1
+  - release: 20
+  - wait: 9
+  - aim: v1
+  - wait: 1
+  - release: 20
+  - wait: 9
+  - aim: v1
+  - wait: 1
+  - release: 20
+  - wait: 9
+  - aim: v1
+  - wait: 1
+  - release: 20
+  - wait: 30
+  - probe_at: v1
+  - probe_at: v2
+  - cmd: "execute positioned ~-2 ~-1 ~-3 run kill @e[type=minecraft:arrow,dx=12,dy=5,dz=6]"
+  - cmd: "kill @e[tag=v1,distance=..48]"
+  - cmd: "kill @e[tag=v2,distance=..48]"
+
+# WV2 (#588): A CARRYING ARROW INTO A WALL. Three arrows into a NoAI zombie, the fourth NORTH into the barrier rim, 13
+# blocks from him and from v3 (beyond the pull's reach of 4, amendment 2, A7): it carries (`after=0`) and places nothing; the next arrow reads `before=0`.
+WV2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~8 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=v3,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg rounds 10"
+  - wait: 2
+  - aim: v3
+  - wait: 1
+  - release: 20
+  - wait: 9
+  - aim: v3
+  - wait: 1
+  - release: 20
+  - wait: 9
+  - aim: v3
+  - wait: 1
+  - release: 20
+  - wait: 10
+  - cmd: "rotate @s 180 0"
+  - wait: 1
+  - release: 20
+  - wait: 20
+  - aim: v3
+  - wait: 1
+  - release: 20
+  - wait: 10
+  - cmd: "execute positioned ~-2 ~-1 ~-3 run kill @e[type=minecraft:arrow,dx=12,dy=5,dz=6]"
+  - cmd: "kill @e[tag=v3,distance=..48]"
+
+# WV3 (#588): `clear_state` REPORTS THE COUNT AND FORGETS IT. Two arrows, then clear_state (`voidshots=2`), then the next
+# arrow reads `before=0`.
+WV3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~8 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~8.5 ~ ~0.5 run tp @e[tag=v4,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg rounds 10"
+  - wait: 2
+  - aim: v4
+  - wait: 1
+  - release: 20
+  - wait: 9
+  - aim: v4
+  - wait: 1
+  - release: 20
+  - wait: 10
+  - clear_state: ""
+  - cmd: "rpg rounds 10"
+  - wait: 2
+  - aim: v4
+  - wait: 1
+  - release: 20
+  - wait: 10
+  - cmd: "execute positioned ~-2 ~-1 ~-3 run kill @e[type=minecraft:arrow,dx=12,dy=5,dz=6]"
+  - cmd: "kill @e[tag=v4,distance=..48]"
+
+# VE1 (#590), THE CONTROL FIRST: the Eye out, a NoAI zombie that has not turned on him (no target, no hit on him): no
+# `SUMMON beam` over 100 ticks (the Eye beams every 60, and at once when it first has a pick).
+VE1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give voidren_eye"
+  - wait: 2
+  - hold: voidren_eye
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=e1,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - wait: 100
+  - probe_summon: "8"
+  - probe_target: e1
+  - cmd: "kill @e[tag=e1,distance=..48]"
+
+# VE2 (#590): A ZOMBIE MADE TO TARGET HIM (its AI kept, attack_damage 0, movement_speed 0): `SUMMON beam why=targeting`,
+# `SUMMON hit` at 44 x 100/100 = 44.000 (no Empower, class 0, level 0, no crit), `SUMMON push`.
+VE2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give voidren_eye"
+  - wait: 2
+  - hold: voidren_eye
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - cmd: 'summon zombie ~6 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=e2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - mob_target: e2
+  - wait: 70
+  - probe_target: e2
+  - probe_summon: "8"
+  - cmd: "kill @e[tag=e2,distance=..48]"
+
+# VE3 (#590): THE EYE CANNOT BE RIDDEN. The mount driver's right click on it (PlayerInteractEntityEvent HAND, the event a
+# real right click on an entity raises): cancelled, no vehicle, no `RIDE mount` line.
+VE3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give voidren_eye"
+  - wait: 2
+  - hold: voidren_eye
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 10
+  - mount: voidren_eye
+  - wait: 2
+  - probe_summon: "8"
+
+# SP1 (#586): THE SCENARIO'S OWN `spawn` STEP STILL TAGS AND FREEZES, through the shared seam: a Skreel with its mount, a
+# Phage at stage 3, an Enderman (the branch the fodder uses). Each spawned frozen at his feet, read, and killed at once.
+SP1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - spawn: "s1 frozen skreel"
+  - wait: 2
+  - probe_entities: "wither_skeleton 4"
+  - probe_entities: "spider 4"
+  - cmd: "kill @e[tag=s1,distance=..16]"
+  - wait: 2
+  - spawn: "s3 frozen phage stage 3"
+  - wait: 2
+  - probe_entities: "creeper 4"
+  - cmd: "kill @e[tag=s3,distance=..16]"
+  - wait: 2
+  - spawn: "s4 frozen enderman"
+  - wait: 2
+  - probe_entities: "enderman 4"
+  - cmd: "kill @e[tag=s4,distance=..16]"
+  - wait: 2
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:item,dx=10,dy=4,dz=6]"
+  - cmd: "execute positioned ~-1 ~-1 ~-3 run kill @e[type=minecraft:experience_orb,dx=10,dy=4,dz=6]"
+
+# SP2 (#586): THE TWO REFUSALS BY THEIR WORDS: a passive mob given a gear score; an unknown id. Nothing spawned.
+SP2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg spawn cow 100"
+  - cmd: "rpg spawn nosuchmob"
+  - wait: 2
+  - probe_entities: "cow 4"
+
+# HS2 (#598), LAST: A MOB STRUCK BY HIS OWN ABILITY (the Flint Staff's bolt on a NoAI zombie): its PLAYERHIT line, and NO
+# `HURTSOUND` line (the sound is a player's only). No ask follows: HS1 is UNREAD (the gate says why).
+HS2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["h2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=h2,distance=..16,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give flint_staff"
+  - wait: 2
+  - hold: flint_staff
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 2
+  - aim: h2
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe: "h2 8"
+  - cmd: "kill @e[tag=h2,distance=..48]"
+  - tell: "The fourth update's gate is done. Thank you."

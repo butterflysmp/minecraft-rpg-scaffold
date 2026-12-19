@@ -434,6 +434,12 @@ final class SelfTestStaging {
             case PROBE_ENCHANTS -> SelfTestEnchantProbe.parseSlot(arg).isPresent() ? java.util.Optional.empty()
                     : java.util.Optional.of("probe_enchants takes held or an inventory slot, 0 to "
                             + SelfTestEnchantProbe.MAX_SLOT + ", got '" + arg + "'");
+            case BREAK_BLOCK -> SelfTestBreakBlock.parse(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("break_block takes '<dx> <dy> <dz>', whole blocks within "
+                            + SelfTestBreakBlock.MAX_OFFSET + ", got '" + arg + "'");
+            case SHIFT_CLICK_MATERIAL -> SelfTestShiftMaterial.parse(arg).isPresent() ? java.util.Optional.empty()
+                    : java.util.Optional.of("shift_click_material takes one vanilla material key (iron_ingot), got '"
+                            + arg + "'");
             case SATURATION -> saturationArg(arg) ? java.util.Optional.empty()
                     : java.util.Optional.of("saturation takes a number from 0 to 20, got '" + arg + "'");
             case CLEAR_INVENTORY, CLEAR_STATE, PAD, PROBE_REGEN, PROBE_INVISIBILITY, PROBE_FIRE_RESISTANCE, STONE, OLD_FORM, PROBE_ACCESSORIES -> arg.isBlank() ? java.util.Optional.empty()

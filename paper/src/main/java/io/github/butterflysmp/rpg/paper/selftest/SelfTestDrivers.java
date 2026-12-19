@@ -152,6 +152,8 @@ final class SelfTestDrivers {
             case CLICK_RIGHT -> clickNamed(p, a, ClickType.RIGHT, InventoryAction.PICKUP_HALF);
             case CLICK_MATERIAL -> click(p, a, item -> item.getType().name().equalsIgnoreCase(a), "material=" + a);
             case SHIFT_CLICK -> shiftClick(p, a);
+            case SHIFT_CLICK_MATERIAL -> shiftClickMaterial(p, a);   // GATE-fourth-update, amendment 1, D2
+            case BREAK_BLOCK -> breakBlock(p, a);                    // GATE-fourth-update, amendment 1, D1
             case CLOSE -> { p.closeInventory(); run.log("DRIVE close"); yield Optional.empty(); }
             case DUMP -> dump(p, a);
             case PROBE -> probe(p, a);
@@ -1218,6 +1220,50 @@ final class SelfTestDrivers {
             return Optional.empty();
         }
         return Optional.of("no " + f[0] + " slot of " + top.getHolder().getClass().getSimpleName() + " holds " + f[1]);
+    }
+
+    /**
+     * SHIFT_CLICK_MATERIAL (GATE-fourth-update, amendment 1, D2): {@link #shiftClick}'s event, on the first slot of the
+     * BOTTOM half holding a plain stack of the named vanilla material (no persistent key in our namespace), so
+     * {@code MenuRouting.shiftMove} performs the move ({@link SelfTestShiftMaterial}).
+     */
+    private Optional<String> shiftClickMaterial(Player p, String arg) {
+        String name = SelfTestShiftMaterial.parse(arg).orElseThrow();   // the loader refused anything else
+        Material material = Material.matchMaterial(name);
+        if (material == null || !material.isItem()) return Optional.of("shift_click_material: no item material '" + name + "'");
+        InventoryView view = p.getOpenInventory();
+        Inventory top = view.getTopInventory();
+        if (!(top.getHolder() instanceof Menu)) return Optional.of("no menu is open to shift-click " + name);
+        String ours = keys.weaponId.getNamespace();
+        for (int raw = top.getSize(); raw < view.countSlots(); raw++) {
+            ItemStack item = view.getItem(raw);
+            if (item == null || item.isEmpty() || item.getType() != material) continue;
+            if (item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer().getKeys().stream()
+                    .anyMatch(k -> k.getNamespace().equals(ours))) continue;   // ours: never a "vanilla material"
+            run.log(SelfTestShiftMaterial.line(raw, name, item.getAmount()));
+            Bukkit.getPluginManager().callEvent(new InventoryClickEvent(view, view.getSlotType(raw), raw,
+                    ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY));
+            return Optional.empty();
+        }
+        return Optional.of("no bottom slot of " + top.getHolder().getClass().getSimpleName() + " holds a plain " + name);
+    }
+
+    /**
+     * BREAK_BLOCK (GATE-fourth-update, amendment 1, D1): the one named block, broken by his main-hand item through
+     * {@code Player#breakBlock} ({@link SelfTestBreakBlock}); the held item's damage read before and after.
+     */
+    private Optional<String> breakBlock(Player p, String arg) {
+        SelfTestBreakBlock.Offset o = SelfTestBreakBlock.parse(arg).orElseThrow();   // the loader refused anything else
+        Block b = p.getLocation().getBlock().getRelative(o.dx(), o.dy(), o.dz());
+        String was = b.getType().name();
+        ItemStack before = p.getInventory().getItemInMainHand();
+        String item = itemId(before);
+        int damageBefore = io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.damageOf(before);
+        boolean broke = p.breakBlock(b);
+        int damageAfter = io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.damageOf(p.getInventory().getItemInMainHand());
+        run.log(SelfTestBreakBlock.line(b.getX(), b.getY(), b.getZ(), was, item, damageBefore, damageAfter, broke,
+                b.getType().name(), Bukkit.getCurrentTick()));
+        return Optional.empty();
     }
 
     /**
