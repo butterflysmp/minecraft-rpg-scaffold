@@ -4223,3 +4223,33 @@ known-version string in any way other than dropping the fourth. The second encha
 pinned order) is written, not sent.
 
 Running: the one-wear builder, the enchant builder (unequip), the #606 reviewer.
+
+### 2026-12-19, 04:33 (clock read). A STOP FROM THE ENCHANT BUILDER: UN-EQUIPPING AN ACCESSORY'S ENCHANT WOULD DESTROY ITS LEVELS. ASKED OF BEN
+
+**The builder's STOP on the second enchant brief (nothing committed, nothing pushed; its branch
+`u4/w-enchant-unequip` sits clean at `09371f8a` in its own worktree):**
+
+- **Its READ:** the table reads an accessory through `AccessoryItems.honoured` -> `GuaranteedEnchant.read`, which
+  keeps a stored slot only if it is "active exactly when that level is 1 or more" (`honours()` ends
+  `return slot.activeIndex() == (only.level() >= 1 ? 0 : EnchantSlot.NONE);`); any other slot reads back as freshly
+  minted, and the table's write stores that.
+- **Its EXECUTION (a scratch probe, not committed), the Mana Necklace:** un-equipping Mana Bank III gives Mana Bank I,
+  still equipped; un-equipping Mana Battery II gives it locked at 0. So on all four enchantable accessories (Blink
+  Tome, Piglin Belt, Healing Tome, Mana Necklace) a right click would silently drop the enchant to its starting
+  level, the XP spent lost, and a left click could not bring it back. That breaks "it keeps its level".
+- **The seat's brief was wrong here:** its section B expected at worst an accessory that stops working until a left
+  click; the seat had not read `GuaranteedEnchant`. The builder was right to stop.
+- **Its options, none chosen:** (1) a right click on an accessory's enchant changes nothing and says so; (2)
+  accessories learn to hold an un-equipped enchant, which changes how stored accessory data is read (FULL, reason
+  2, its own tests).
+
+**Whether a right click works on accessories is player-facing behaviour: Ben's.** Asked now, with the seat's
+recommendation (1). Asked with it, the open item from #606: accessories' built-in enchants sit one a column by
+index, so the four dyes and the name colours do not describe them; the seat recommends one plain header and one
+colour for accessories.
+
+Also READ by the builder, for the brief when it resumes: `MenuClick` already carries the `ClickType`, so no change
+to `Menu` or `MenuRouting` is needed; `EnchantCharge.targetLevel` has no default arm, so the new intents must be
+priced there.
+
+Running: the one-wear builder, the #606 reviewer. Waiting on Ben: the enchant builder (unequip).
