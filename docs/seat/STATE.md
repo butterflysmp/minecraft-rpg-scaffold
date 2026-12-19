@@ -5016,3 +5016,43 @@ listener.
 **NOT YET BRIEFED, owed from update 4's notes (section C), the seat's to give out next on top of this piece:** #589's
 same-world check and the missing target-seam test; the stale comments in `Keys.java` and `WeaponItems`; the stale
 PLAYTEST line; the selftest restore of his quiver; a `mount` step's empty hand.
+
+### 2026-12-19, 10:16 (clock read). BEN: BRING THE VOIDREN ARMOUR SET OVER; THE EYE GOES BACK INTO ITS SET BONUS; THE WEAPON IS DELETED
+
+**BEN, word for word:**
+> Bring the Voidren armor set over from the old repo and move the voidren heart summon weapon into the set bonus
+> again. This means the weapon will not exist anymore. There is no copies of it on the test server or the live server
+> so no need to worry about what happens to it.
+
+**The seat's reading, to be said to him:** "the voidren heart summon weapon" is our `voidren_eye` (the Voidren Eye, a
+popped chorus fruit, #590). It is the only summoner weapon that came out of a set bonus ("again"), and nothing in this
+repo is named Voidren Heart (grep of `origin/master`: the name appears only in `PLAN-dragon-fight.md`'s old-game
+tables; control: "voidren eye" hits in 4 content files). In the OLD game the Voidren Heart was an ACCESSORY (a popped
+chorus fruit too: Rare, Empower III, a summon-damage percentage), never a summon weapon. He has not asked for that
+accessory.
+
+**He has ruled that no copy of the weapon exists on either server**, so no carry or conversion of a held item is
+built. (The seat does not check his servers.)
+
+**READ BY THE SEAT from the old game** (`CreaperCrusher/Butterfly-SMP` at `cfde8222`, by `gh api`, into scratch
+`u5/old/`; its head is still `cfde8222`, 2026-07-09):
+- The set's key is `VOID_BEARER`, its name **"Voidren"**; four pieces on DIAMOND armour, no dye, no trim, no model;
+  **Rare**. Per piece (helmet, chestplate, leggings, boots): Defense 6/9/8/5 at level 1 rising to 11/14/13/10 at the
+  cap; Health +10/25/20/5 rising to +60/75/70/65; **Summon Damage +5/8/7/4**, flat.
+- Its 4-piece bonus is the Voidren Eye and nothing else (no defence or health set bonus). Tooltip, old words:
+  "Set Bonus (4-piece): Voidren Eye / Summons a Voidren Eye that orbits you and beams the closest mob targeting you
+  every 3s, dealing 55 damage."
+- The Eye existed only while the full set was worn: made on equip and on join, removed on unequip, quit and death.
+  Invulnerable there. (Ours has health, on Ben's ruling of 2026-12-18; that ruling was made for the weapon.)
+- An Elite (netherite) Voidren set, Epic, with two Eyes at 75. NOT asked for.
+
+**NOT YET DECIDED, HIS (numbers a player feels, and where a player gets it):** the set's rarity and numbers in OUR
+armour system (ours is gear-score based; the old level curve does not carry over as written); whether a "Summon
+Damage" line exists here; where the set comes from; what the Eye's strength follows now that no weapon carries a gear
+score for it; whether the dragon's reward pool, which holds the Voidren Eye weapon as one of four epics, gets the set
+or goes to three.
+
+**A searcher is mapping** (its word when it reports) our armour content and loader, the set-bonus types and where
+"full set worn" is decided, how a summon is bound to a weapon id, every reference to `voidren_eye`, and how the dev
+weapons were deleted. **No brief until it reports.** This piece stacks on the dismiss PR (`u5/a-summon-dismiss`, with a
+builder now): a set-made Eye has no summon weapon, so it cannot be dismissed by a click; taking a piece off removes it.
