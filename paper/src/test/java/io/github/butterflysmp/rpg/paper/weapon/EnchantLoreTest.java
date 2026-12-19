@@ -58,14 +58,15 @@ class EnchantLoreTest {
     }
 
     @Test
-    void anActiveEnchantRendersItsNameAndRomanNumeralGreyAndNotItalic() {
-        // What boot gate step 3 reads off the screen: grey, upright, roman. Arabic or a missing
+    void anActiveEnchantRendersItsNameAndRomanNumeralInItsColumnsColourAndNotItalic() {
+        // What boot gate step 3 reads off the screen: upright, roman (and grey until 2026-12-19). Arabic or a missing
         // numeral is the difference between a tooltip that reads like Minecraft and one that reads
         // like a debug line.
         List<Component> lines = EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking());
 
         assertEquals(List.of("Unbreaking III"), textLines(lines));
-        assertEquals(NamedTextColor.GRAY, colorOf(lines.get(0)));
+        // Gray until 2026-12-19; now its column's dye colour (Ben): Unbreaking sits in column 0, yellow.
+        assertEquals(NamedTextColor.YELLOW, colorOf(lines.get(0)));
         assertEquals(TextDecoration.State.FALSE, lines.get(0).decoration(TextDecoration.ITALIC),
                 "enchant lines opt out of italic like every other lore line; only flavour keeps it");
         // Mutation: emit the arabic level -> "Unbreaking 3" -> reddens.

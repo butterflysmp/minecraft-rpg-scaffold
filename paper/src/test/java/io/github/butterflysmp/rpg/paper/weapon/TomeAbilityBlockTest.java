@@ -62,7 +62,8 @@ class TomeAbilityBlockTest {
         assertEquals(NamedTextColor.GRAY, lore.get(6).color());
         assertEquals(NamedTextColor.GRAY, lore.get(7).color());
         assertEquals(NamedTextColor.DARK_GRAY, lore.get(8).color());
-        for (int i = 0; i < 4; i++) assertEquals(NamedTextColor.GRAY, lore.get(i).color(), "an enchant name is gray");
+        assertEquals(NamedTextColor.YELLOW, lore.get(0).color(), "Radiant Pulse, column 0: yellow (2026-12-19, Ben's dye colours)");
+        for (int i = 1; i < 4; i++) assertEquals(NamedTextColor.WHITE, lore.get(i).color(), "an accessory's columns 1 to 3: white");
     }
 
     @Test

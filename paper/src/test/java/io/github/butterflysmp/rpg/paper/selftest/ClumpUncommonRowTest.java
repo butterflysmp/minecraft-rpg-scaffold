@@ -36,6 +36,6 @@ class ClumpUncommonRowTest {
     // RESTATED 2026-12-12 (the Piglin Belt, N1 and N2): the name "Clump of Gold" -> "Piglin Belt"; the flair block (its
     // two lines and their blank) is gone. BEN 2026-12-12: "Just remove the flair lines and change the name".
     static final String NAME = "\"Piglin Belt\" [green]";
-    static final List<String> LORE = List.of("\"One of Us I\" [gray]", "\"\" []", "\"Piglins are neutral\" [gold]",
+    static final List<String> LORE = List.of("\"One of Us I\" [yellow]", "\"\" []", "\"Piglins are neutral\" [gold]",
             "\"\" []", "\"Uncommon Universal Accessory\" [green]");
 }

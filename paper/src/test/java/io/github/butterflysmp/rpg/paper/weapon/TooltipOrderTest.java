@@ -193,7 +193,7 @@ class TooltipOrderTest {
         // Colours, the HEAD's and one of each block's.
         assertEquals(NamedTextColor.GRAY, lore.get(0).color());
         assertEquals(NamedTextColor.AQUA, lore.get(0).children().getFirst().color());
-        assertEquals(NamedTextColor.GRAY, lore.get(2).color(), "an enchant name is gray");
+        assertEquals(NamedTextColor.YELLOW, lore.get(2).color(), "an enchant name is its column's colour (2026-12-19): column 0, yellow");
         assertEquals(NamedTextColor.GOLD, lore.get(9).color());
         assertEquals(NamedTextColor.YELLOW, lore.get(9).children().getFirst().color());
         assertFalse(lore.stream().anyMatch(l -> l.decoration(TextDecoration.ITALIC) == TextDecoration.State.TRUE),

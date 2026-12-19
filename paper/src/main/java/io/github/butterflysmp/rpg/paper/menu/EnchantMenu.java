@@ -567,74 +567,43 @@ public final class EnchantMenu extends Menu {
             for (int index = 0; index < EnchantMenuLayout.CANDIDATES
                     && index < enchantSlot.candidates().size(); index++) {
                 getInventory().setItem(EnchantMenuLayout.rawSlotFor(slot, index),
-                        candidateIcon(enchantSlot, index, heldClass));
+                        candidateIcon(slot, enchantSlot, index, heldClass));
             }
         }
     }
 
     /**
-     * One candidate cell.
+     * One candidate cell (Ben's hover, 2026-12-19): its lines are {@link EnchantCellLines}' (the words and their order are
+     * core's {@code EnchantHoverLines}, SEAT PLACEHOLDERS); this method only turns each line's role into a colour.
      *
-     * <p>The four states differ ONLY cosmetically -- the icon, the name colour, and the last lore
-     * line. The enchant's identity and its effect are on every one of them.
+     * <p>THE NAME IS ITS COLUMN'S COLOUR, WHATEVER ITS STATE (Ben, 2026-12-19: "I want the name of the enchant in the lore to
+     * match the color of the dye the enchant is located under", "Both places"): {@link EnchantMenuLayout#columnDye}, the one
+     * mapping. Until 2026-12-19 it was dark gray when locked, green when active and white otherwise; the glint (equipped)
+     * and the status line carry the state now.
+     *
+     * <p>THE PRICE ON THE "NEXT" LINE IS THE CHARGE'S OWN CALL: {@link EnchantCharge#price}, at this table's
+     * {@code bookshelfPower}, the call {@link #applyCandidateClick} charges with. One expression, not two that agree today.
      */
-    private ItemStack candidateIcon(EnchantSlot enchantSlot, int index, GearClass heldClass) {
+    private ItemStack candidateIcon(int slot, EnchantSlot enchantSlot, int index, GearClass heldClass) {
         EnchantCandidate candidate = enchantSlot.candidates().get(index);
         boolean active = enchantSlot.activeIndex() == index;
         EnchantDefinition definition =
                 adapters.enchants().find(candidate.enchantId()).orElse(null);
-
-        String name = definition != null ? definition.displayName() : candidate.enchantId();
-        int maxLevel = definition != null ? definition.maxLevel() : EnchantState.MAX_LEVEL;
         boolean locked = candidate.isLocked();
+        GearClass lineClass = AccessoryTable.lineClass(heldClass, definition);
 
-        // THE PRICE ON THIS CELL COMES FROM THE SAME TWO CALLS THE CLICK MAKES. Not a re-derivation
-        // from `locked` and `active`: if the printed number and the charged number came from two
-        // expressions, they would drift and the boot gate would be checking one against itself --
-        // the reason Unbreaking.consumeChance is shared with its tooltip rather than duplicated.
-        EnchantClickIntent intent = EnchantClickIntent.of(enchantSlot, index, definition);
-        int target = EnchantCharge.targetLevel(intent, candidate.level());
-        String price = target == EnchantCharge.FREE
-                ? ""
-                : " -- " + EnchantCost.xpPoints(target, bookshelfPower) + " XP";
+        List<io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Line> lines = EnchantCellLines.of(candidate, active,
+                definition,
+                level -> EnchantEffectLine.bare(definition, level, lineClass, adapters.weapons()::find, placedStoreType()),
+                bookshelfPower);
 
-        // A LOCKED candidate is described at the level it would BECOME. Describing it at its own
-        // level 0 would read "+0% damage" for a damage enchant and, worse, "consumes durability on
-        // 100% of uses" for Unbreaking -- backwards, and reads as a curse. The "unlock at I" line
-        // below says the same number, so the two agree by construction.
-        int describedLevel = Math.max(1, candidate.level());
-
+        Component title = MenuIcons.line(lines.get(0).text(), EnchantMenuLayout.columnDye(slot, heldClass).color());
         List<Component> lore = new ArrayList<>();
-        lore.add(MenuIcons.line(EnchantEffectLine.bare(definition, describedLevel,
-                        AccessoryTable.lineClass(heldClass, definition), adapters.weapons()::find, placedStoreType()),
-                NamedTextColor.GRAY));
-        lore.add(MenuIcons.blank());
-        if (locked) {
-            lore.add(MenuIcons.line("Locked. Click to unlock at "
-                    + EnchantLoreLines.romanNumeral(1) + price + ".", NamedTextColor.DARK_GRAY));
-        } else if (active) {
-            lore.add(MenuIcons.line("Active on this item.", NamedTextColor.GREEN));
-            // 2026-12-19 (U3): one more line, and only where a right click WOULD take it off (never on an enchant with no
-            // content file, which a right click refuses). SEAT PLACEHOLDER.
-            if (EnchantClickIntent.of(enchantSlot, index, definition, EnchantClickIntent.Button.RIGHT)
-                    == EnchantClickIntent.UNEQUIP) {
-                lore.add(MenuIcons.line(EnchantMenuLayout.UNEQUIP_CELL_LINE, NamedTextColor.GRAY));
-            }
-            // Driven off the INTENT rather than off the cap arithmetic it used to repeat. Same
-            // answer for every shipped case, and it also stops advertising a price on a candidate
-            // whose content file is missing -- that click is refused at any price.
-            if (intent == EnchantClickIntent.LEVEL_UP) {
-                lore.add(MenuIcons.line("Click to raise its level" + price + ".", NamedTextColor.GRAY));
-            }
-        } else {
-            lore.add(MenuIcons.line("Unlocked. Click to make it active.", NamedTextColor.GRAY));
+        for (io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Line line : lines.subList(1, lines.size())) {
+            lore.add(line.role() == io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Role.BLANK
+                    ? MenuIcons.blank()
+                    : MenuIcons.line(line.text(), roleColor(line.role())));
         }
-
-        // Level 0 has no numeral, so a locked candidate reads as its bare name.
-        Component title = MenuIcons.line(
-                EnchantLoreLines.label(name, candidate.level(), maxLevel),
-                locked ? NamedTextColor.DARK_GRAY : active ? NamedTextColor.GREEN : NamedTextColor.WHITE);
-
         ItemStack icon = MenuIcons.icon(iconMaterial(definition, locked), title, lore);
 
         // THE GLINT IS THE SELECTION MARK, AND IT IS SET IN BOTH DIRECTIONS. Explicitly false on an
@@ -663,6 +632,22 @@ public final class EnchantMenu extends Menu {
         // file type -- not merely at too few files.
         icon.editMeta(meta -> meta.setEnchantmentGlintOverride(active));
         return icon;
+    }
+
+    /**
+     * The colour of a cell line by its role. CC'S CALLS 2026-12-19, OPEN FOR BEN: the stats lines gray as the one stats line
+     * was; each level under "All levels:" dark gray and the current one white; the status words green when equipped
+     * (today's "Active on this item."), gray when unlocked, dark gray when locked (today's locked line); the click lines
+     * gray. The NAME is never coloured here: it takes its column's colour.
+     */
+    static NamedTextColor roleColor(io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Role role) {
+        return switch (role) {
+            case CURRENT, NEXT, HEADING, UNLOCKED, ACTION, UNEQUIP -> NamedTextColor.GRAY;
+            case LEVEL, LOCKED -> NamedTextColor.DARK_GRAY;
+            case LEVEL_CURRENT -> NamedTextColor.WHITE;
+            case EQUIPPED -> NamedTextColor.GREEN;
+            case NAME, BLANK -> throw new IllegalArgumentException(role + " is not coloured by its role");
+        };
     }
 
     /**
@@ -764,8 +749,8 @@ public final class EnchantMenu extends Menu {
         // so an unaffordable click is a click that did not happen -- the same shape as acceptsInput
         // refusing a place. The wallet is the player's WHOLE bank including the part-full bar, not a
         // level count: levels are not a linear currency and 40 of them is not twice 20.
-        int target = EnchantCharge.targetLevel(intent, candidate.level());
-        int cost = target == EnchantCharge.FREE ? 0 : EnchantCost.xpPoints(target, bookshelfPower);
+        // 2026-12-19: EnchantCharge.price, the ONE call the cell's "Next" line also prices with (Ben's hover).
+        int cost = EnchantCharge.price(intent, candidate.level(), bookshelfPower);
         int wallet = XpCurve.totalPoints(viewer.getLevel(), viewer.getExp());
         if (wallet < cost) {
             say(name + " costs " + cost + " XP; you have " + wallet + ".", NamedTextColor.RED);

@@ -120,7 +120,7 @@ class ToolsGateArithmeticTest {
         assertEquals("Netherite Pickaxe", nether.displayName());
         // RULING L (the seat's addendum 1, 2026-12-02): ONE blank between the enchant block and the footer. (This row read
         // two until then: EnchantLore.applied added its separator over the footer's own blank; a finding, now fixed.)
-        assertEquals("[\"Unbreaking II\" [gray]; \"\" []; \"Uncommon Pickaxe\" [green]]",
+        assertEquals("[\"Unbreaking II\" [yellow]; \"\" []; \"Uncommon Pickaxe\" [green]]",
                 lore(io.github.butterflysmp.rpg.paper.weapon.ToolItems.tooltip(nether, tl3State(), enchants)),
                 "the offer's lore: its enchant block, one blank, the footer");
         // Wear: READ (the pinned server jar, ToolMaterial): DIAMOND 1561, NETHERITE 2031; the carry clamps to the NEW max.
@@ -147,7 +147,7 @@ class ToolsGateArithmeticTest {
         EnchantState state = EnchantState.empty().addCandidate(0, "protection").withLevel(0, 0, 1).withActive(0, 0);
         assertEquals("v1;protection=1:0", EnchantCodec.encode(state), "enchant_data and input_enchant_data, the same bytes");
         EnchantRegistry enchants = new EnchantLoader(log, e -> true, true).loadAll(content("enchants"));
-        assertEquals("[\"Protection I\" [gray]]", lore(EnchantLore.lines(state, enchants)), "the lore's first entry");
+        assertEquals("[\"Protection I\" [yellow]]", lore(EnchantLore.lines(state, enchants)), "the lore's first entry");
         io.github.butterflysmp.rpg.core.weapon.ArmorDefinition chest = armor.find("netherite_chestplate").orElseThrow();
         assertEquals("Netherite Chestplate", chest.displayName());
         assertEquals(io.github.butterflysmp.rpg.core.weapon.Rarity.UNCOMMON, chest.rarity());
