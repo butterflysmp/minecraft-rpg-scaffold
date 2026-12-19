@@ -104,6 +104,21 @@ final class AnvilFace {
     }
 
     /**
+     * A REPAIR's state (Ben, 2026-12-19: "Use the confirm button as the anvil does today"): the same five states and so the
+     * same colours, the transfer's {@link #stateOf(AnvilDecision)} twin. A repair costs no XP, so it is never
+     * {@code CANNOT_AFFORD}. Exhaustive, no default arm: a sixth repair verdict is a compile error here.
+     */
+    static State stateOf(io.github.butterflysmp.rpg.core.anvil.RepairVerdict verdict) {
+        return switch (verdict) {
+            case io.github.butterflysmp.rpg.core.anvil.RepairVerdict.Ready ignored -> State.READY;
+            case io.github.butterflysmp.rpg.core.anvil.RepairVerdict.SlotEmpty ignored -> State.EMPTY;
+            case io.github.butterflysmp.rpg.core.anvil.RepairVerdict.NotDurable ignored -> State.REFUSED;
+            case io.github.butterflysmp.rpg.core.anvil.RepairVerdict.NothingToRepair ignored -> State.REFUSED;
+            case io.github.butterflysmp.rpg.core.anvil.RepairVerdict.WrongMaterial ignored -> State.REFUSED;
+        };
+    }
+
+    /**
      * The CONFIRM BUTTON's icon for a state. A lookup, not a decision.
      *
      * <p>Paired with {@link #paneFor} exactly as {@code GrindstoneButton} pairs its two: the button

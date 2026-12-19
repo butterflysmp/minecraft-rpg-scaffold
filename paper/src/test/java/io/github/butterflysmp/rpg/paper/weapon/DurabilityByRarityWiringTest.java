@@ -116,7 +116,8 @@ class DurabilityByRarityWiringTest {
                 "loaded once, with the jar's own copy as the fallback (amendment 2, A2)");
         assertEquals(1, count(plugin, "private static final String CONTENT_PREFIX = \"content/\";"),
                 "the jar's copy is the resource content/durability.yml");
-        assertEquals(1, count(plugin, "nameplates::tracing, durability);"), "handed to the context");
+        // 2026-12-19: the anvil's repair table (content/repair.yml) rides in the next argument, after this one.
+        assertEquals(1, count(plugin, "nameplates::tracing, durability, repairs);"), "handed to the context");
         assertEquals(0, count(flat(Path.of("listener", "RpgListeners.java")), "result.getType().getMaxDurability()"));
         assertEquals(1, count(flat(Path.of("listener", "RpgListeners.java")),
                 "\" wear=\" + wear + \"/\" + io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.maxOf(result).orElse(0)"));

@@ -189,7 +189,7 @@ final class MenuRouting {
         boolean similar = !restingEmpty && !isEmpty(cursor) && resting.isSimilar(cursor);
 
         boolean accepted = GridClickIntent.consultsAcceptance(action, click, policy)
-                && menu.acceptsInput(cursor);
+                && menu.acceptsInput(slot, cursor);
 
         // Exhaustive switch EXPRESSION, no default arm: a sixth intent is a compile error here
         // until someone says what the router should DO about it.
@@ -654,7 +654,7 @@ final class MenuRouting {
         };
         if (!occupancyOk) return false;
 
-        return menu.acceptsInput(incoming);
+        return menu.acceptsInput(slot, incoming);
     }
 
     /**
