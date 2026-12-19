@@ -3529,3 +3529,69 @@ were working on".
 - **Also told to Ben, no answer asked or given:** any TNT, his own included, now damages a summon (#601).
 - Nothing is briefed for the durability balance or for repair: both wait for the two searchers. The lava-sound
   builder is still running.
+
+### 2026-12-19, about 02:20. BOTH SEARCHERS REPORTED; VANILLA'S REPAIR MATERIALS READ; THE DURABILITY BRIEF IS WRITTEN, NOT SENT
+
+**A correction to the two entries above, the seat's error:** their headings say "about 02:15" and "about 02:25", and
+the first says "Re-sent, 02:10". Those were guesses written without reading the clock. Their commits are stamped
+02:05:26 and 02:07:11; the helpers were sent at about 02:03.
+
+**Searcher 1 (the Anvil screen), its word unless marked:**
+
+- The screen is `AnvilMenu` with `AnvilMenuLayout`, `AnvilButton`, `AnvilFace`, and core's `anvil` package. Every anvil
+  block and the hub's Anvil station open it. It does ONE thing today: it raises the target's gear score to the
+  donor's, destroys the donor, and charges XP by the target's rarity (10, 16, 25, 40, 60, 90 levels) after a
+  3-second confirm. **READ by the seat:** slots TARGET 20, DONOR 22, OUTPUT 24 (a preview, never takeable), CONFIRM
+  31, INFO 8, BACK 48, CLOSE 49; both inputs accept one item of ours at a time and refuse anything else.
+- Returning items: `Menu.returnEverything()`, clear the slot and then give. No test constructs `AnvilMenu`.
+- An item's id, kind, rarity and material come from its definition (`GearItems`, `GearDefinition.rarity()`).
+- `/rpg repair` sets damage to 0; `/rpg durability damage|repair|set` goes through `WeaponDurability`. Both DEV.
+- **READ by the seat, `docs/NEXT.md`, PARKED - DURABILITY REPAIR:** repair's home was deliberately left undecided
+  there, and "Anything proposes a second use for the anvil screen" is one of its triggers: "The cell at 31 is
+  taken ... a third function now needs a layout conversation for real". Ben has since chosen the Anvil screen
+  (2026-12-19). The layout of repair inside it is not designed; it is a player-facing choice.
+
+**Searcher 2 (the gaps), its word unless marked:**
+
+- **The Breacher never wears**, though its own file says it wears "exactly as the Boltor does": wear is charged only
+  to a basic attack (first damage effect `weapon_damage`), and the Breacher's is a literal `damage: 40`. The Dragon's
+  Breath does not wear and says so. The Skreel Spear's jab wears; its Pounce does not. OPEN FOR BEN.
+- **Vanilla wear on our swords and spears passes through untouched**: of the four `PlayerItemDamageEvent` handlers,
+  one cancels shot weapons, one shields, one armour, and the tools' floor (#599) acts only on a tool id. Whether
+  vanilla can take one from below the floor to destroyed, and whether a landed hit wears twice (ours and
+  vanilla's), are jar READs nobody has done. **Owed: its own small brief, after the durability PR.**
+- A hit on an ore patch wears no pickaxe (the handler's own javadoc says so).
+- **Re-mints of held gear:** join (`GearRefresher`, the player's own inventory), `/rpg refresh`, an enchant write,
+  the enchant table, the grindstone; an arrival conversion mints and carries wear. Nothing walks an ender chest, a
+  chest in the world or an item frame. So an item sitting in a chest keeps its old maximum until its holder joins
+  with it in the inventory.
+- Rarity is on every definition and reachable in each of the four mints. The only writer of a maximum is
+  `SlingshotItems.applyDurability`. **READ by the seat:** that method, `WeaponItems.mint`'s call of it,
+  `WeaponLoader`'s `max_damage` (refused off a slingshot), `slingshot.yml` (`rarity: common`, `max_damage: 384`),
+  `ToolDurability.floorVanillaWear` and `ToolWear.decide`, `carryInstanceData`, `ArrivalConverter.convert`.
+- About 29 test classes read `ShippedDurability.MAX_DAMAGE`; two tests pin `maxOf`'s body text; sixteen gate
+  documents and three scenario files quote the old maxima (records, not edited).
+
+**READ by the seat (javap and the tag files, 26.3 server jar): vanilla's repair ingredients.** Wooden tools and the
+shield: any planks. Stone: cobblestone, blackstone or cobbled deepslate. Copper, iron, gold, netherite: their ingot;
+diamond: a diamond. Armour: leather takes leather; chainmail and iron take an iron ingot; gold, copper, diamond,
+netherite as the tools. The bow (384), the crossbow (465) and shears (238) declare NO repair ingredient. **The
+seat's placeholders, told to Ben, for the repair brief:** string for bows, crossbows and slingshots; an iron ingot
+for shears (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN).
+
+**THE DURABILITY BRIEF (scratch `u4\brief-durability-by-rarity.md`), written, NOT sent: it waits for its base, the
+lava-sound branch.** Branch `u4/r-durability-by-rarity`, FULL. The seat's rulings in it:
+
+- D1, one table `content/durability.yml`, Ben's six numbers, a strict loader, the value pure in core.
+- D2, the durable set does not change; each of the four mints writes its rarity's number as the stack's own
+  maximum; `maxOf` is untouched.
+- D3, a slingshot is durable because it is a slingshot; the authored `max_damage` key goes.
+- D4, Ben's ruling as `Durability.rescale(oldDamage, oldMax, newMax)`, whole numbers only: equal maxima are the
+  identity; 0 stays 0; broken stays broken; otherwise the share rounded half up, capped so nothing arrives broken
+  that was not. The whole grid is executed, not samples.
+- D5, no new trigger: an item takes its number where it is re-minted today.
+- D7, a frozen gate's numbers test splits its constant (frozen against the gate's document, live for today), as
+  ruled on 2026-12-18 for R1. No gate document or scenario is edited.
+- Not in it: repair, the Breacher, vanilla wear on swords and spears.
+
+The lava-sound builder is still running; `u4/q-lava-sound` is not on the wire.
