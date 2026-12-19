@@ -392,6 +392,8 @@ public final class BukkitCombatant {
                 // mage's gate too, none of which ever acts on a player (a shot, a shielded mob and the mage are mobs).
                 // Nothing below runs for him: no store, no HURT line, no accrual on him.
                 // The vanilla flash was the token's, upstream, and stays.
+                // 2026-12-18 (Ben's bug): a FALL while he rides a summon never arrives here. RpgListeners.onSummonDamaged
+                // cancels his, and the summon's own fall is rerouted into its HP (SummonWorldDamage.RIDDEN_FALL).
                 if (entity instanceof Player rider
                         && takenByBond(rider, attackerSide, amount, sourceId, crit, defense, element, accrual, voidTick)) {
                     return null;

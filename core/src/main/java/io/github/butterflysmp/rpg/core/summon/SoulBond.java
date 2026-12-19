@@ -21,7 +21,9 @@ public final class SoulBond {
      * <ul>
      *   <li>{@link #VOID}: the void tick, which the seam is told of by its caller (S7: unchanged);</li>
      *   <li>{@link #WORLD_OR_SELF}: the hit's source is HIM (every rerouted cause with no causing entity is credited to its
-     *       victim: a fall, fire, lava, drowning), or the hit names no source at all;</li>
+     *       victim: a fall, fire, lava, drowning), or the hit names no source at all. 2026-12-18 (Ben's bug, "fall damage
+     *       is delt to the player not the summon"): a FALL taken while he rides a summon never reaches this sort; paper
+     *       cancels his and the summon takes its own ({@code SummonWorldDamage}), so S3 still reduces it on a bonded one;</li>
      *   <li>{@link #OTHER_PLAYER}: the attacker's side is PLAYER (another player, PvP);</li>
      *   <li>{@link #SUMMON}: the attacker's side is SUMMON;</li>
      *   <li>{@link #MOB}: the attacker's side is MOB (a mob's melee, shot, beam, blast or status tick).</li>

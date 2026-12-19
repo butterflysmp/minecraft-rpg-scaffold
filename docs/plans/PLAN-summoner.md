@@ -300,6 +300,9 @@ amount, creditId, ...)`; the guard reads the explicit side first (`CombatSides.a
 `SummonWorldDamage.decide` (VOID removes, KILL removes, a mob-sourced hit lands, every other cause refused), applied by
 `RpgListeners.onSummonDamaged` at LOWEST: a mob's hit is priced (`MobDamagePricing`) and applied with side MOB; the
 vanilla event is cancelled. READ before Q4: a vanilla mob's melee on a NON-player was priced nowhere.
+*(2026-12-18, Ben's bug, "fall damage is delt to the player not the summon": one exception since. A summon that carries
+a player TAKES its FALL into its customHP (`RIDDEN_FALL`), and the rider's FALL is cancelled. Every other cause, and
+every fall on an unridden summon, is as above.)*
 
 **The cast (D6):** `WeaponFire.attempt` hands a `type: summon` cast to `SummonService.cast` before
 `weaponService.fire` (the charge); `SummonCap` decides; a refusal returns `CastResult.SummonRefused(notice)` (a new
