@@ -82,8 +82,10 @@ class ToolsAndShieldArriveContentTest {
     @Test
     void theShieldClaimsItsOwnMaterial() {
         Shipped s = shipped();
-        assertEquals(1, s.shields().all().size(), "the control: the one shipped shield loaded");
-        ShieldDefinition shield = s.shields().all().iterator().next();
+        // RESTATED 2026-12-18 (Ben: + buckler): two shields load, and the claim is the plain Shield's alone (BucklerContentTest).
+        assertEquals(2, s.shields().all().size(), "the control: the two shipped shields loaded (shield, buckler)");
+        ShieldDefinition shield = s.shields().find("shield").orElseThrow();
+        assertEquals(Optional.empty(), s.shields().find("buckler").orElseThrow().craftResult(), "the Buckler claims nothing");
         assertEquals(Optional.of("shield"), shield.craftResult());
         assertEquals(new ArrivalClaims.Decision(ArrivalClaims.Kind.MINT, "shield"), s.arrivals().decide(false, "shield"),
                 "a plain vanilla shield becomes ours");

@@ -426,6 +426,22 @@
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
 === SHIELDS ===
+-- buckler @bulwark=0.0
+   "Damage Reduction: " color=#AAAAAA O=. B=. S=. U=. I=F ["35%" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Shield" color=#FFFFFF O=. B=. S=. U=. I=F
+-- buckler @bulwark=0.15
+   "Damage Reduction: " color=#AAAAAA O=. B=. S=. U=. I=F ["35.2%" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Shield" color=#FFFFFF O=. B=. S=. U=. I=F
+-- buckler @bulwark=0.3
+   "Damage Reduction: " color=#AAAAAA O=. B=. S=. U=. I=F ["35.3%" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Shield" color=#FFFFFF O=. B=. S=. U=. I=F
+-- buckler @bulwark=0.45
+   "Damage Reduction: " color=#AAAAAA O=. B=. S=. U=. I=F ["35.4%" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Shield" color=#FFFFFF O=. B=. S=. U=. I=F
 -- shield @bulwark=0.0
    "Damage Reduction: " color=#AAAAAA O=. B=. S=. U=. I=F ["35%" color=#55FF55 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -1503,4 +1519,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 191 renderings ===
+=== 195 renderings ===
