@@ -3739,3 +3739,47 @@ one commit; the same 6 files (5/3, 21/12, 75/18, 1/1, 31/13, 37/11). PR base `u4
 **THE DURABILITY BUILDER IS TOLD THE BASE MOVED (its amendment 1, sent while it works):** its one commit's parent
 must be `0e0e75bd`; it rebases its own unpushed work before its final suite and resolves only conflicts in lines it
 wrote. So no restack by the seat is expected.
+
+### 2026-12-19, 02:50 (clock read). #602 IS GREEN ON `0e0e75bd`. THE DURABILITY PR IS BUILT: #603 (FULL) `911f911b`. THE SEAT'S READ; A FIRST-PASS REVIEW IS RUNNING
+
+**CI on #602 `0e0e75bd`, read by the seat:** both runs `pass`.
+
+**#603, `u4/r-durability-by-rarity` `911f911b18774df9cb6cf624ef986e17f93be6ae`** (tree `3f65c6ae`), one commit whose
+parent is `0e0e75bd` (the builder rebased its own unpushed work on the seat's amendment 1; no conflict, its word);
+36 files (8 added, 28 modified); `Tier: FULL (reason 1)`; PR base `u4/q-lava-sound`. Not booted. The wire has 23
+heads.
+
+- **READ by the seat from origin:** an ancestor link, one commit; all 36 blobs have 0 carriage returns (`tr`); no
+  path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`; no `flavor` line in the content diff.
+  - `content/durability.yml`: the six rarities with Ben's six numbers, each line quoting him.
+  - `Durability.rescale`: 0 for a non-positive new or old maximum; `clamp` when the maxima are equal; 0 stays 0;
+    broken gives `newMax - 1`; otherwise `(2*d*new + old) / (2*old)` in `long`, capped at `newMax - 2`.
+  - `GearItems.maximumAtMint`: empty unless the material is durable or the definition is a slingshot; else the
+    table's number for the definition's rarity. `applyDurability` writes the maximum, then damage 0; called once in
+    each of the four mints. `carryWear(from, fromMaterial, to, toMaterial)` takes the OLD maximum from the worn
+    item (its own first, else the old stack's material) and rescales; the four remints pass `old.getType()`, the
+    arrival passes `plain.getType()`.
+  - The table reaches the mints as a new component of `AdapterContext`, loaded once in `RpgPlugin`.
+  - **An in-place upgrade gets the file:** `saveDefaultContent` scans the jar for every `content/**.yml` and saves
+    each that is absent, and a live server's content follows the jar (`docs/LIVE-SERVER.md`).
+- **Builder's word:** suite core 3858 (1 skipped), storage 138, paper 4160, 0 failures; the sweep CLEAN, 0 MIXED;
+  six mutations (the fourth run once per mint) each red. **Executed counts: 94 durable, 24 not, of 118.** Executed
+  examples: a diamond sword 1000 of 1561 becomes 633 of 988, and 780 becomes 494; an iron sword 125 of 250 becomes
+  298 of 596; a bow 383 of 384 (broken) becomes 595 of 596 (broken), and 382 becomes 593. The whole grid (68916
+  cells) holds; a re-mint after the first is the identity.
+- **Its READs (javap, 26.3):** vanilla breaks an item at the STACK's own maximum (`ItemStack.getMaxDamage` is the
+  component), so a tool of ours wears against its rarity's number; `getContents` on a player's inventory covers the
+  armour slots and the off hand. No re-mint reaches an ender chest, a container, a shulker box, a bundle, an item
+  frame, an armour stand, a dropped item or the cursor (INFERRED from `GearRefresher`).
+- **Bukkit's YAML keeps the last of a repeated key silently** (its finding); the loader reads the text itself to
+  refuse a rarity named twice.
+- **D7:** `GateSecondUpdateNumbersTest` split (384 frozen against the gate's document, 596 live). Frozen gates that
+  would read otherwise if re-run: GATE-second-update SW1, GATE-tools TL3 to TL5, GATE-paper-26.3, GATE-sword-smithing.
+  Records, not edited.
+- **THE BUILDER'S CALL, NOT YET RULED BY THE SEAT (its 7a):** a refused or missing `durability.yml` throws and the
+  plugin does not enable. The nearest loader, `world_damage.yml`, logs a Refusing line and falls back. The seat
+  asked the reviewer to compare the two and rules after its report. The seat's concern: a typo in that file on the
+  live server would leave the server running with the plugin off.
+- **CI on `911f911b`:** pending when read.
+
+**A first-pass review (Sonnet, READ only) of #603 is running**, asked in particular to walk the carry by hand.
