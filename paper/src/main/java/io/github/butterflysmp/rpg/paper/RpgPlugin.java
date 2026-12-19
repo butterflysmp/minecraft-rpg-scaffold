@@ -236,6 +236,8 @@ public final class RpgPlugin extends JavaPlugin {
             io.github.butterflysmp.rpg.paper.content.WorldDamageLoader.Rules.none();
     /** Every durable item's maximum by its rarity, content/durability.yml (Ben, 2026-12-19). Loaded once at enable. */
     private io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability;
+    /** What repairs what in the anvil screen (content/repair.yml; Ben, 2026-12-19: "Yes, add repair"). */
+    private io.github.butterflysmp.rpg.core.anvil.RepairTable repairs;
     /** The dev fixture of steps F4 + F5 (GATE-fight-ring.md), kept for onDisable and the selftest run end. */
     private io.github.butterflysmp.rpg.paper.fight.FightFixtures fightFixtures;
     private VeinSizeRegistry veinSizes;
@@ -480,6 +482,12 @@ public final class RpgPlugin extends JavaPlugin {
         // (DurabilityLoader). Handed to the mints through the AdapterContext below.
         this.durability = new io.github.butterflysmp.rpg.paper.content.DurabilityLoader(getLogger())
                 .load(new File(contentDir, "durability.yml"), () -> getResource(CONTENT_PREFIX + "durability.yml"));
+        // What repairs what in the anvil screen (Ben, 2026-12-19: "Yes, add repair"; "The item's own material"). One Loaded
+        // line; a refused server file is named in one SEVERE line and the jar's own copy is read instead, as durability.yml's
+        // is (RepairLoader). Handed to the anvil through the AdapterContext below.
+        this.repairs = new io.github.butterflysmp.rpg.paper.content.RepairLoader(getLogger(),
+                name -> Material.matchMaterial(name) != null)
+                .load(new File(contentDir, "repair.yml"), () -> getResource(CONTENT_PREFIX + "repair.yml"));
         // The smithing table's upgrades of minted weapons, tools and armor (the seat's brief, part g; tools and armor 2026-12-02). One Loaded line, or a Refusing line
         // per bad row; a minted weapon or tool with no upgrade is refused at the table rather than silently lost.
         this.smithing = new io.github.butterflysmp.rpg.paper.content.SmithingLoader(getLogger(),
@@ -799,7 +807,9 @@ public final class RpgPlugin extends JavaPlugin {
                 // /rpg mobtrace's switch, read for PLAYERHIT; nameplates is built above.
                 nameplates::tracing,
                 // Every durable item's maximum by its rarity (content/durability.yml), read by the four mints.
-                durability);
+                durability,
+                // What repairs what (content/repair.yml), read by the anvil screen.
+                repairs);
 
         // core takes a tick supplier, not Bukkit, so it stays unit-testable.
         this.cooldowns = new CooldownTracker(Bukkit::getCurrentTick);

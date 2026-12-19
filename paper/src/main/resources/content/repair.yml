@@ -1,0 +1,44 @@
+# WHAT REPAIRS WHAT, IN THE ANVIL SCREEN. Read by RepairLoader, once at enable; one "Loaded repair" line.
+# Ben, 2026-12-19, verbatim: "Yes, add repair"; where: "Our Anvil screen"; the cost: "The item's own material" (iron ingots
+# repair iron gear, diamonds diamond gear, each one restoring a quarter of the bar, as in the normal game).
+#
+# HOW TO READ IT. Put the worn item in the anvil's LEFT slot and its material in the MIDDLE slot, then confirm. Every row
+# below says which items repair which gear, by the gear's base item (an iron sword's base item is iron_sword):
+#
+#   families:  a row named "iron_*" covers EVERY base item whose name begins "iron_": the iron sword, the iron spear, the
+#              four iron tools and the four iron armour pieces, all at once.
+#   items:     a row named "bow" covers that one base item exactly. An items row wins over a family.
+#
+# Each row lists one or more items, by their vanilla id; ANY ONE of them repairs. Change a row to change what repairs that
+# gear. Wooden gear and the shield list the thirteen planks one by one: no content file in this plugin names an item tag
+# (#minecraft:planks), so the tag's members are written out (read from the 26.3 server jar's tags/item/planks.json).
+#
+# What one material restores, and how many a confirm uses, are not set here (core's AnvilRepair: a quarter of the bar,
+# rounded up; the fewest that fill it). No XP is spent on a repair.
+#
+# STRICT: the two keys "families" and "items" and no other; a family's name ends in "_*", an item row's has no "*"; every
+# row lists at least one item, each a real item id, none twice; no name twice; two families may not overlap. A file that
+# breaks any of these, or is absent, is refused in one SEVERE "Refusing content/repair.yml" line, and the plugin's jar's
+# own copy of this file is used instead until it is fixed.
+#
+# Every row marked VANILLA equals the normal game's repair ingredient for that gear, READ on 2026-12-19 from the 26.3
+# server jar's item tags (tags/item/<name>.json). Every row marked SEAT PLACEHOLDER is the seat's, 2026-12-19, for Ben to
+# change: the normal game declares no repair ingredient for that gear.
+
+families:
+  wooden_*: [oak_planks, spruce_planks, birch_planks, jungle_planks, acacia_planks, dark_oak_planks, pale_oak_planks, crimson_planks, warped_planks, mangrove_planks, bamboo_planks, cherry_planks, poplar_planks]   # VANILLA: wooden_tool_materials = #minecraft:planks
+  stone_*: [cobblestone, blackstone, cobbled_deepslate]   # VANILLA: stone_tool_materials
+  copper_*: [copper_ingot]                                # VANILLA: copper_tool_materials, repairs_copper_armor
+  iron_*: [iron_ingot]                                    # VANILLA: iron_tool_materials, repairs_iron_armor
+  golden_*: [gold_ingot]                                  # VANILLA: gold_tool_materials, repairs_gold_armor
+  diamond_*: [diamond]                                    # VANILLA: diamond_tool_materials, repairs_diamond_armor
+  netherite_*: [netherite_ingot]                          # VANILLA: netherite_tool_materials, repairs_netherite_armor
+  leather_*: [leather]                                    # VANILLA: repairs_leather_armor
+  chainmail_*: [iron_ingot]                               # VANILLA: repairs_chain_armor
+
+items:
+  shield: [oak_planks, spruce_planks, birch_planks, jungle_planks, acacia_planks, dark_oak_planks, pale_oak_planks, crimson_planks, warped_planks, mangrove_planks, bamboo_planks, cherry_planks, poplar_planks]   # VANILLA: the shield is repaired with #minecraft:planks (the Shield and the Buckler)
+  bow: [string]          # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: every bow-material weapon. The normal game names none.
+  crossbow: [string]     # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: every crossbow-material weapon. The normal game names none.
+  stick: [string]        # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the slingshots (a stick has no durability in the normal game).
+  shears: [iron_ingot]   # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the normal game names none.
