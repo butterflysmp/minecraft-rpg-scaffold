@@ -2950,3 +2950,23 @@ A first-pass review (Sonnet) is running; CI is read below.
   Scorch or an Ignite, and the simplest rule is "a fire kill cooks".
 
 Update 4 is now #585 to #591 and #593 to #596, all CI green, none booted. **Stop 4 is still open.**
+
+### 2026-12-18. BEN REPORTS A SECOND BUG: A FALL WHILE RIDING HURTS THE RIDER, NOT THE SUMMON. BRIEFED
+
+Ben was given #596's summary and asked stop 4 again; he answered with this bug, so **stop 4 stays open.**
+
+**Ben, verbatim:** "Bug, when falling while riding a summon (Bone Whistle) fall damage is delt to the player not the
+summon"
+
+**The cause, READ by the seat from `origin/u4/k-fire-kills-cook` `9234c730`:** `SummonWorldDamage.decide` refuses every
+world cause on a summon (the old seat's Q4, 2026-11-24, a SEAT PLACEHOLDER that was OPEN FOR BEN), and
+`RpgListeners.onEnvironmentalDamage` reroutes a FALL on any tracked body, a rider included, into its HP. INFERRED, not
+read: vanilla hands a vehicle's fall to its passengers as well as to itself (the builder settles it with `javap`).
+
+**The rule, Ben's words with SEAT PLACEHOLDER details, OPEN FOR BEN:** while a player rides his summon, the rider's
+FALL is cancelled and the summon's FALL is taken into its HP at the existing reroute price. Unridden summons and every
+other world cause are unchanged. A STOP if the two events are not reliably paired, if the wolf's flat-ground jump
+would now cost it health, or if a new pricing number is needed. The blaze is to be read, not assumed.
+
+**Brief:** scratch `u4/brief-ridden-fall.md`; base `9234c730`, branch `u4/l-ridden-fall`, PR base
+`u4/k-fire-kills-cook`, expected `Tier: FULL`.
