@@ -4509,3 +4509,49 @@ CI, none booted. Next, in order: (1) the seat collects the gate rows each PR owe
 `booting.md` and the newest worked example at the stack's tip; (2) the seat writes the gate's brief (never
 committed); (3) a builder builds the gate PR, last on the stack; (4) the seat reads the gate file and the scenario
 whole from origin, with a first-pass review; (5) STOP 1: no boot without Ben's typed "ready".
+
+### 2026-12-19, 05:49 (clock read). THE GATE'S BRIEF ("G4") IS WITH A BUILDER: `gate/fourth-update` ON `u4/x-enchant-hover` `12bbab14`
+
+The seat read `.claude/rules/gate-rows.md` whole at the stack's tip, the worked example's shape
+(`GATE-third-update`), and the owed-rows section of every PR body, #585 to #609 (about 120 owed rows), before
+writing. The brief is scratch `u4\brief-gate-fourth-update.md`, never committed. No `gate/*` branch was on the
+wire. The builder (Opus, its own worktree) is told to re-read the wire first.
+
+- **G1:** ONE boot, ONE command (`/rpg selftest fourth-update`), every row AUTO in SURVIVAL on the pad, then ONE
+  ask. No row by his hands, no relog row, no second player, no creative row, no frozen scenario re-run.
+- **G2, SAFETY, the seat's rulings for this gate:** planned damage at most 20.000 and as near 0 as the rows allow
+  (only HS1's one hit is ruled in); a row whose FAILURE price, executed as a maximum, is above 20.000 is NOT in
+  the gate (the lesson of HR1's 35.000); no lava, fire or water placed; every placed block saved and restored.
+- **G3, THE LIVE WAVE FIGHT IS NOT STAGED (the seat's ruling, told to Ben):** a fodder Enderman hits for 35.0 at
+  gear score 100, twelve may be alive, the channel turns them on everyone in the ring, and waves start at the
+  first slow close. So no row starts a fight with waves ON; every live-wave rule (#586, #587, #589, parts of #588
+  and #591) is UNREAD here, each with the unit tests that hold it. The builder first READs whether a shipped
+  route turns waves on with every body frozen (sum 0.000) and reports; it builds nothing on it.
+- **G4, R0:** every Loaded line from the DEV-ON output; no WARN, so CARRIED STATE says how the data folder is made
+  the jar's (`--refresh-content`) and what a stale folder would print (the candidates tier, the two slingshot
+  `max_damage:` warnings, the durability and repair files).
+- **G5, the rows, by family:** DU (durability: fresh mints, a part-worn vanilla sword's share, held gear by a
+  fabricated old item if a `give` can write our keys); **WG1 first: five landed hits wear 5, not 10, the row
+  that proves #607's event order**, then a block's 2, the floor, the Breacher's one a shot with the Boltor as
+  control; TL (a tool at its floor stays, the next block stays, repair); AR (the anvil's repair: preview, arm,
+  confirm, ingots left, XP unchanged, three refusals, the close, the transfer unchanged); EN (the dyes, a dye
+  click, **the XP paid equals the price on the Next line**, right click off and left click back, right click
+  elsewhere, the Mana Necklace's headers and its switched-off Mana Bank, the fourth-enchant cut if it can be
+  fabricated, the dev refusal); FK (a fire kill drops cooked beef, a control raw); SW and RF (a summon's fall; the
+  ridden fall at the lowest pricing drop, its failure price a risk under G2); WV (the Whisper's fourth arrow);
+  VE (the Eye: the control first, then a targeting zombie); SP (the spawn seam); FT (a fight with waves OFF, the
+  dev kill, the reward paid and held); SK (the pounce, only if the drivers reach it, AUTO-PARTIAL); HS last.
+- **THE ONE ASK (ASK1):** "Did you hear the hurt sound when you were hit just now?" (#598, his own bug).
+- **G8:** an UNREAD section at the top, by PR, with what holds each rule and why it is unread; and the frozen rows
+  this stack makes stale (`GATE-summoner` SM8A, the old durability maxima, the old cell words and gray names).
+- **G9:** one dated `docs/PLAYTEST.md` block for what the gate does not read (the wave fight, watchable in
+  creative where nothing can hurt him; the pounce; lava's sound; the hover's width and colours; the wolf's jump).
+- Main sources gain only the scenario, its index entry and at most two dev-only read-only probes.
+- **NOT in the gate's PR (the seat's ruling, reversing its own note of 2026-12-18):** #589's same-world check and
+  the missing `TargetSeamTest`, the stale comments in `Keys.java` and `WeaponItems`. They are production or
+  comment changes and the gate's PR changes no main source. OWED, for the next stack's base.
+
+**WHAT COMES NEXT:** the builder's report; the seat's own read of the gate and its scenario from origin, row
+against row; a first-pass review; the seat's approval written here naming every head; then STOP 1, Ben's "ready".
+
+Running: the gate's builder.
