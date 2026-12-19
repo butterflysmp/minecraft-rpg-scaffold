@@ -432,7 +432,7 @@ public final class WeaponLoader {
             // weapon and the trigger; the file still loads. No shipped file reaches this arm: only WeaponWearsContentTest does.
             if (wears && cast instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Vanilla) {
                 log.warning("weapon '" + id + "' trigger '" + input + "' has wears: true on a vanilla shot (type: vanilla),"
-                        + " which we never cast, so it wears nothing; vanilla wears the weapon at the shot. Ignoring it.");
+                        + " which we never cast, so it wears nothing; vanilla wears the weapon at the shot. It has no effect.");
             }
             AbilityDefinition ability = new AbilityDefinition(
                     id + "/" + input,

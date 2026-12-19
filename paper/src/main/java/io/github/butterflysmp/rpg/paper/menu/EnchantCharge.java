@@ -47,4 +47,25 @@ final class EnchantCharge {
             case ACTIVATE, AT_MAX, EMPTY, UNKNOWN_ENCHANT, UNEQUIP, NOTHING -> FREE;
         };
     }
+
+    /**
+     * THE PRICE OF A CLICK, IN XP POINTS: 0 for a click that buys nothing. THE ONE EXPRESSION both the charge
+     * ({@code EnchantMenu.applyCandidateClick}) and the cell's "Next" line ({@code EnchantMenu.candidateIcon}, Ben's
+     * hover, 2026-12-19) call, with the same bookshelf power, so the shown price and the charged price cannot be two
+     * numbers that agree today.
+     */
+    static int price(EnchantClickIntent intent, int currentLevel, int bookshelfPower) {
+        int target = targetLevel(intent, currentLevel);
+        return target == FREE ? 0 : io.github.butterflysmp.rpg.core.enchant.EnchantCost.xpPoints(target, bookshelfPower);
+    }
+
+    /**
+     * The click that BUYS the next rung of a candidate at {@code currentLevel}: an unlock from 0, a level-up above it.
+     * An un-equipped candidate's next rung is bought by the same level-up once it is equipped (its left click equips
+     * first, for nothing), so its "Next" line shows the level-up's price (2026-12-19, CC's reading of Ben's "the stats
+     * of the next level and it's cost").
+     */
+    static EnchantClickIntent nextRung(int currentLevel) {
+        return currentLevel <= 0 ? EnchantClickIntent.UNLOCK : EnchantClickIntent.LEVEL_UP;
+    }
 }

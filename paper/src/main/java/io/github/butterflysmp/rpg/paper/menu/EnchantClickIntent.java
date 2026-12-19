@@ -147,10 +147,18 @@ public enum EnchantClickIntent {
         // RpgCommand.java re-checks this by hand too. The min() is belt and braces against a
         // definition built in a test rather than loaded: the record already refuses a maxLevel
         // above the model's, so it cannot fire on anything the loader produced.
-        int cap = Math.min(definition.maxLevel(), EnchantState.MAX_LEVEL);
+        int cap = capOf(definition);
         // ">=" rather than "==": a candidate already PAST its cap -- content edited down after the
         // item was enchanted -- must not level further. Fails in the same direction
         // DamageEnchants.percentAt clamps.
         return chosen.level() >= cap ? AT_MAX : LEVEL_UP;
+    }
+
+    /**
+     * The highest level {@code definition} can be bought to: its own max, never above the model's. One place (2026-12-19),
+     * read by the click above and by the cell's hover, so the cell's "Next: none" and the click's AT_MAX agree.
+     */
+    static int capOf(EnchantDefinition definition) {
+        return Math.min(definition.maxLevel(), EnchantState.MAX_LEVEL);
     }
 }

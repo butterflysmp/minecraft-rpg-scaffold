@@ -47,7 +47,7 @@ class TomesGate2ArithmeticTest {
         AccessoryDefinition tome = ManaNecklaceContentTestAccess.shippedAccessory("blink_tome");
         // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
         // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
-        assertEquals(List.of("\"Blink III\" [gray]", "\"\" []", "\"Blink Passive\" [gold, yellow]",
+        assertEquals(List.of("\"Blink III\" [yellow]", "\"\" []", "\"Blink Passive\" [gold, yellow]",
                         "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
                         "\"you teleport up to 16 blocks to safety and turn invisible for 6s.\" [gray]",
                         "\"Casting or attacking ends the invisibility.\" [gray]", "\"Cooldown: 60.0s | Charges: 3\" [dark_gray]",

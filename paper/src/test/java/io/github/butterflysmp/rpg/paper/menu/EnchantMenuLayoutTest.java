@@ -99,12 +99,41 @@ class EnchantMenuLayoutTest {
             assertEquals(want.get(slot).material(), h.dye().material(), "slot " + slot);
             assertEquals(want.get(slot).name(), h.name(), "slot " + slot);
             assertEquals(want.get(slot).color(), h.dye().color(), "slot " + slot);
-            assertEquals(h.dye(), EnchantMenuLayout.columnDye(slot), "one mapping: the header's dye IS the column's");
+            assertEquals(h.dye(), EnchantMenuLayout.columnDye(slot, null), "one mapping: the header's dye IS the column's");
         }
         // EnchantMenu resolves each name with Material.valueOf: every one must BE a material, or the screen throws.
         assertEquals(org.bukkit.Material.YELLOW_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.YELLOW.material()));
         assertEquals(org.bukkit.Material.BLUE_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.BLUE.material()));
         assertEquals(org.bukkit.Material.WHITE_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.WHITE.material()));
+    }
+
+    /**
+     * ACCESSORIES: "Unique and three common" (Ben, 2026-12-19). In the input, index 0 is the yellow "Unique Enchants" and
+     * 1 to 3 the white "Common Enchants" (no blue on an accessory); every other gear kind (and none) keeps the kinds' dyes.
+     * The header's column line on an accessory is a SEAT PLACEHOLDER 2026-12-19, with the shared last line kept.
+     */
+    @Test
+    void anAccessoryIsUniqueAndThreeCommon() {
+        String last = "One enchant in each column can be equipped.";
+        List<String> names = List.of("Unique Enchants", "Common Enchants", "Common Enchants", "Common Enchants");
+        List<EnchantMenuLayout.ColumnDye> dyes = List.of(EnchantMenuLayout.ColumnDye.YELLOW, EnchantMenuLayout.ColumnDye.WHITE,
+                EnchantMenuLayout.ColumnDye.WHITE, EnchantMenuLayout.ColumnDye.WHITE);
+        for (int slot = 0; slot < 4; slot++) {
+            EnchantMenuLayout.Header h = EnchantMenuLayout.headerFor(slot, GearClass.ACCESSORY);
+            assertEquals(names.get(slot), h.name(), "accessory slot " + slot);
+            assertEquals(dyes.get(slot), h.dye(), "accessory slot " + slot);
+            assertEquals(dyes.get(slot), EnchantMenuLayout.columnDye(slot, GearClass.ACCESSORY), "the one mapping, slot " + slot);
+            assertEquals(List.of("Built into this accessory.", last), h.lore(), "accessory slot " + slot);
+            assertEquals(EnchantMenuLayout.headerSlotFor(slot), h.rawSlot());
+        }
+        List<EnchantMenuLayout.ColumnDye> kinds = List.of(EnchantMenuLayout.ColumnDye.YELLOW, EnchantMenuLayout.ColumnDye.BLUE,
+                EnchantMenuLayout.ColumnDye.WHITE, EnchantMenuLayout.ColumnDye.WHITE);
+        for (GearClass other : GearClass.values()) {
+            if (other == GearClass.ACCESSORY) continue;
+            for (int slot = 0; slot < 4; slot++) {
+                assertEquals(kinds.get(slot), EnchantMenuLayout.columnDye(slot, other), other + " slot " + slot);
+            }
+        }
     }
 
     /** The header lore: SEAT PLACEHOLDERS 2026-12-19, word for word, so a change to one is a visible diff here. */
