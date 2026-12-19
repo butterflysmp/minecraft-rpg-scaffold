@@ -4956,3 +4956,29 @@ not until the last squash and master's own CI; he swaps it himself. Told at 09:4
 
 **STILL OPEN.** Everything in the notes' section C. No stack is being built: update 5's contents are Ben's to name.
 The next gate's writer owes `hold: empty` before a `mount`, and the quiver in the restore.
+
+### 2026-12-19, 09:48 (clock read). THE NOTES PR #611 FAILED CI ON ITS FIRST HEAD: THE SEAT'S ERROR, FIXED IN A SECOND COMMIT `e2730ad7`
+
+**What happened.** Both runs on `af95e1e1` read `completed failure`: `Tests run: 4256, Failures: 1`,
+`GateFourthUpdateCommandTest.everyTestTheGateNamesExists: expected: <[]> but was: <[TargetSeamTest]>`. That test
+(amendment 2, A3) reads the whole gate document and refuses any `...Test` name with no file. The notes' OWED line
+named the very class that does not exist.
+
+**The seat's error.** It ran that scan on the readings before pushing them (0 names) and did not run it on the
+notes. It also told Ben the merge was "cleaned up" with the notes' CI still running; he is told of the failure and
+the fix. **Master is not touched by this: `5f77add2`'s own push run was `completed success`, and the bundle is built
+from it.**
+
+**The fix (the seat's own notes text; nothing above the notes' heading moved, `cmp` YES):** one sentence reworded so
+the class is described and not named: +3 -2 lines. EXECUTED before the push: `./mvnw -q -pl paper -am test
+-Dtest='GateFourthUpdateCommandTest,GateFourthUpdateNumbersTest' -Dsurefire.failIfNoSpecifiedTests=false`, exit 0,
+`Tests run: 9, Failures: 0` and `Tests run: 15, Failures: 0` (read from the surefire reports). A second commit, not
+an amend: `docs/fourth-update-notes` `af95e1e1` -> `e2730ad7`, 128 lines against master, blob 0 CR, wire EQUAL. #611's
+text updated and read back.
+
+**Re-homed again onto `e2730ad7`:** `docs/seat-handoff` `dd137aaf` -> `e33ebed8` (128 of 128 `=`),
+`docs/merge-ci-carried` -> `86f6fb99`, `docs/seat-helpers` -> `07463279`; each diff identical but for line numbers;
+wire EQUAL; 5 heads.
+
+**OWED, for the next notes' writer:** a gate whose document is scanned by its own test binds the notes appended to
+it. Run the gate's own tests on the notes before the push. CI on `e2730ad7` is not yet read.
