@@ -4649,3 +4649,43 @@ it.
   to, but the PR body must not claim either.
 
 **OPEN:** the first-pass review of #610 (running). No approval yet. The gate stays editable.
+
+### 2026-12-19, 07:11 (clock read). THE FIRST-PASS REVIEW OF #610 IS BACK: SEVEN FINDINGS; AMENDMENT 2 IS WITH THE BUILDER. THE GATE IS NOT APPROVED
+
+**THE SEAT WAS WRONG, FIRST:** the last entry says "31 heads on the wire". That figure was not read. The wire has
+**30** (`git ls-remote --heads origin | wc -l`, read twice since).
+
+**THE REVIEW (a helper's word, read only, nothing run), and what the seat then READ itself at `431d465c`:**
+
+- 1. **EN7 is hollow in TIME.** CONFIRMED BY THE SEAT: the scenario reads mana 2 ticks after each equip;
+  `GATE-mana-necklace.md` line 163 says the reconcile pass runs every 5 ticks and its scenario waits 10.
+- 2. **RF1 predicts `cancelled=false`; the game cancels.** CONFIRMED: `RpgListeners.onSummonInteract` calls
+  `event.setCancelled(true)` before the mount; GATE-rideable-wolf read `cancelled=true vehicle=<wolf>`.
+- 3. **Four tests the UNREAD list names do not exist.** CONFIRMED by `git ls-tree`: `FightWavesTest`, `WavePlanTest`,
+  `MenuRoutingTest`, `EnchantClickTest`, 0 each (control: `WaveDirectorTest`, `EnchantClickIntentTest`, 1 each).
+- 4. **WG1 cannot tell "ours charged, vanilla's cancelled" from "ours never charged"** (vanilla alone reads 5).
+  The helper's INFERENCE; the seat agrees from `HitWear.decide`'s shape and rules a positive control.
+- 5. **RF1's wolf is at 3.5, not 4.5** (the seat's S3, found independently); **nothing sets `fall_damage`.**
+  CONFIRMED: `SelfTestSnapshot` restores `GameRules.FALL_DAMAGE`; the setup never sets it.
+- 6. **The restore does not put back food level, exhaustion, vanilla statistics or advancements,** and the gate names
+  none as left moved. The seat READ: `SelfTestSnapshot` names saturation 5 times, food level and exhaustion 0.
+- 7. The drivers' behaviour tests are source-text (stated by the gate); D1 breaks any block within 5 and the PR body
+  says "one block the row placed"; several figures have no executed assertion; SAFETY never names SP1's Phage.
+- Also the helper's: WV2's wall arrow lands about 3 blocks from him and "a block hit places nothing" is INFERRED.
+  The seat READ `whisper_of_the_void.yml`: the pull is an `on_hit` effect, reach 4.
+
+**THE SEAT'S READ, NOT IN THE REVIEW:** the Breacher's shot is damage and a 0.1 knockback, no blast
+(`breacher.yml`), so WG4's rim misses 2.5 blocks from him act on nothing.
+
+**AMENDMENT 2 (scratch, never committed), sent to the builder by SendMessage:** R1, R2 the two rulings; A1 EN7
+waits 10; A2 `cancelled=true`; A3 only tests that exist, pinned by a test; A4 WG1 and WG3 bind our hit's own line;
+A5 the table, the READ speed, a VOID clause; A6 the setup sets `fall_damage` true; A7 WV2's wall arrow to a far rim;
+B1 what the run leaves moved; B2 the Phage in SAFETY; B3 e2's price executed or struck; B4 READ sources; B5 the
+`PublicBukkitValues` READ; B6 the `Done` line; C1 to C5 the seat's own findings (S1, S2, S4, S5, S7); D the PR body.
+One commit kept on `12bbab14`.
+
+**TOLD TO BEN (07:1x):** the reward and the hurt sound are not read by the gate and it asks nothing; the seat had
+told him otherwise. He has not answered.
+
+Running: the gate's builder (resumed, amendment 2). Next: the seat reads the new head from the wire, diffs it
+against `431d465c`, reads CI, and only then writes the approval naming every head. Then STOP 1.
