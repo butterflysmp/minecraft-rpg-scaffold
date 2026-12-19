@@ -4341,3 +4341,31 @@ wear that survives a closer firing early.
 `9aa0942b`; then w (un-equip, building) and x (the hover, briefed, not sent).
 
 Running: the enchant builder (unequip), the #607 reviewer.
+
+### 2026-12-19, 04:47 (clock read). #607 REVIEWED: NO DEFECT FOUND; THE EVENT ORDER IS ITS WHOLE FOUNDATION AND ONLY A BOOT PROVES IT
+
+**First-pass review of #607 `9aa0942b` (Sonnet, READ only; it read no jar). CI on it, read by the seat: pass pass **
+
+- **No defect found in the code as written.** `Window.take` removes unconditionally and is true only in the same
+  tick; the hook runs only where `charges(ability)` is true, synchronously, inside the damage event (our handler
+  is at HIGH); armour, shield and tool wear never take the window; for a tool `floorVanillaWear` is unchanged; the
+  Focused Beam's rebuild moved without change; no assertion weakened.
+- **Its first point, which the seat adopts as the gate's first row for this PR:** nothing executed proves the
+  ORDER the design rests on (the damage event, then vanilla's wear event, then the ATTACK exhaustion). It is the
+  builder's javap READ of the 26.3 jar. If the exhaustion came before the wear, every window would close before
+  it was taken and the game would silently wear twice again with every unit test green. A boot row that counts
+  durability after five hits is the only proof.
+- **A charged hit can cost 0:** when Unbreaking saves our point the window still opens, so vanilla's is cancelled
+  too. That is the ruling as Ben chose it ("only our plugin's wear counts, so Unbreaking works fully").
+- **`fromHit` is dead in production** (`decide(charged, charged, ...)`): that a block's wear is never taken for a
+  hit rests on the closers (the block-break closer), not on `decide`. Accepted; the builder said the same.
+- **A wording defect, minor, not amended:** the loader's warning for `wears: true` on a vanilla cast ends
+  "Ignoring it." though the flag is still carried on the ability (it has no effect because such a cast is never
+  ours). Owed a word in a later PR of this stack.
+- Depends on the event order, not read by it: a spear's bodies (if all hit events came before the first wear, a
+  cancelled second body would close the first's window). The builder's READ says each body is hit, worn, then
+  exhausted in turn.
+
+No amendment to #607.
+
+Running: the enchant builder (unequip, with U5 to U8).
