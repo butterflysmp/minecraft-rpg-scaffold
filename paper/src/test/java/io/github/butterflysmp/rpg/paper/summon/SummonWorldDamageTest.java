@@ -11,28 +11,112 @@ import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.
 import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.REMOVE_KILLED;
 import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.REMOVE_VOID;
 import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.RIDDEN_FALL;
+import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.WORLD_HIT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Q4 (the seat, 2026-11-24): every world cause refused, void and kill remove it, a mob's hit lands. Over the WHOLE enum. */
+/**
+ * Q4 (the seat, 2026-11-24): void and kill remove it, a mob's hit lands. Over the WHOLE enum.
+ *
+ * <p><b>RESTATED 2026-12-19, BEN (verbatim): "Bug, Summons aren't taking damage to lava. Probably every environmental damage
+ * too".</b> The seat's 2026-11-24 placeholder (every world cause refused) is overturned: an environmental cause LANDS
+ * ({@link SummonWorldDamage.Outcome#WORLD_HIT}); SUFFOCATION and CRAMMING stay refused (S4, SEAT PLACEHOLDER 2026-12-19,
+ * OPEN FOR BEN); everything an entity deals, and every potion effect, decides exactly as before.
+ */
 class SummonWorldDamageTest {
 
+    /** The brief's LANDS row (2026-12-19), the environmental causes. */
+    @SuppressWarnings("deprecation")
+    private static final Set<DamageCause> LANDS = EnumSet.of(DamageCause.LAVA, DamageCause.FIRE, DamageCause.FIRE_TICK,
+            DamageCause.HOT_FLOOR, DamageCause.CAMPFIRE, DamageCause.DROWNING, DamageCause.FALL, DamageCause.CONTACT,
+            DamageCause.FREEZE, DamageCause.LIGHTNING, DamageCause.BLOCK_EXPLOSION, DamageCause.FALLING_BLOCK,
+            DamageCause.DRYOUT, DamageCause.MELTING, DamageCause.WORLD_BORDER, DamageCause.FLY_INTO_WALL,
+            DamageCause.STARVATION);
+
+    /** S4 (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN): we size and place summons ourselves. */
+    private static final Set<DamageCause> STILL_REFUSED = EnumSet.of(DamageCause.SUFFOCATION, DamageCause.CRAMMING);
+
+    /** Unchanged: what an entity deals, the potion effects, CUSTOM, SUICIDE, and the two removals. */
+    @SuppressWarnings("deprecation")
+    private static final Set<DamageCause> AS_BEFORE = EnumSet.of(DamageCause.ENTITY_ATTACK,
+            DamageCause.ENTITY_SWEEP_ATTACK, DamageCause.PROJECTILE, DamageCause.ENTITY_EXPLOSION, DamageCause.THORNS,
+            DamageCause.SONIC_BOOM, DamageCause.DRAGON_BREATH, DamageCause.MAGIC, DamageCause.POISON, DamageCause.WITHER,
+            DamageCause.CUSTOM, DamageCause.SUICIDE, DamageCause.VOID, DamageCause.KILL);
+
+    /**
+     * RE-PINNED 2026-12-19 (Ben: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too").
+     * This test read "every world cause is refused"; the ruling's causes now split. Fire, fall and drowning, which it named
+     * as refused, now LAND; suffocation and cramming stay refused; every cause with a mob behind it is still a mob's hit.
+     */
     @SuppressWarnings("deprecation")
     @Test
-    void everyWorldCauseIsRefusedAndOnlyAMobsHitLands() {
+    void everyWorldCauseOnceRefused_nowSplits_andAMobsHitStillLands() {
         Set<DamageCause> named = EnumSet.of(DamageCause.FALL, DamageCause.FIRE, DamageCause.FIRE_TICK, DamageCause.LAVA,
                 DamageCause.DROWNING, DamageCause.SUFFOCATION, DamageCause.HOT_FLOOR, DamageCause.CONTACT,
                 DamageCause.FREEZE, DamageCause.LIGHTNING, DamageCause.CRAMMING, DamageCause.FALLING_BLOCK);
-        for (DamageCause c : named) assertEquals(REFUSED, SummonWorldDamage.decide(c, false), c + ": the ruling's causes");
+        for (DamageCause c : named) {
+            // RE-PINNED 2026-12-19 (Ben): was REFUSED for all twelve.
+            SummonWorldDamage.Outcome expected = STILL_REFUSED.contains(c) ? REFUSED : WORLD_HIT;
+            assertEquals(expected, SummonWorldDamage.decide(c, false), c + ": the ruling's causes");
+        }
         for (DamageCause c : DamageCause.values()) {
             if (c == DamageCause.VOID || c == DamageCause.KILL) continue;
-            assertEquals(REFUSED, SummonWorldDamage.decide(c, false), c + " with no mob behind it");
+            // RE-PINNED 2026-12-19 (Ben): with no mob behind it, an environmental cause now lands.
+            assertEquals(LANDS.contains(c) ? WORLD_HIT : REFUSED, SummonWorldDamage.decide(c, false),
+                    c + " with no mob behind it");
             assertEquals(MOB_HIT, SummonWorldDamage.decide(c, true), c + " with a mob behind it: a mob's hit lands");
         }
         assertEquals(REMOVE_VOID, SummonWorldDamage.decide(DamageCause.VOID, false));
         assertEquals(REMOVE_VOID, SummonWorldDamage.decide(DamageCause.VOID, true), "the void removes it whatever pushed it");
         assertEquals(REMOVE_KILLED, SummonWorldDamage.decide(DamageCause.KILL, false));
         assertEquals(REMOVE_KILLED, SummonWorldDamage.decide(DamageCause.KILL, true));
+    }
+
+    /**
+     * BEN'S BUG (2026-12-19): EVERY CONSTANT OF THE PINNED API'S {@code DamageCause} IS CLASSIFIED, and each named row of the
+     * brief's table gives its outcome. The three sets are disjoint and together are the whole enum, so a constant a future
+     * Paper adds reddens the count here (and fails to compile in {@code SummonWorldDamage.treatment}, whose switch has no
+     * default).
+     */
+    @Test
+    void everyCauseIsClassified_andEachRowOfTheTableGivesItsOutcome() {
+        int walked = 0;
+        for (DamageCause c : DamageCause.values()) {
+            int homes = (LANDS.contains(c) ? 1 : 0) + (STILL_REFUSED.contains(c) ? 1 : 0) + (AS_BEFORE.contains(c) ? 1 : 0);
+            assertEquals(1, homes, c + " is in exactly one row of the table");
+            SummonWorldDamage.Treatment t = SummonWorldDamage.treatment(c);
+            if (LANDS.contains(c)) assertEquals(SummonWorldDamage.Treatment.LANDS, t, c.name());
+            if (STILL_REFUSED.contains(c)) assertEquals(SummonWorldDamage.Treatment.REFUSED, t, c.name());
+            if (AS_BEFORE.contains(c)) assertEquals(SummonWorldDamage.Treatment.AS_BEFORE, t, c.name());
+            walked++;
+        }
+        assertEquals(DamageCause.values().length, walked, "CONTROL: the walk saw every cause");
+        assertEquals(33, DamageCause.values().length, "the pinned API's enum: 33 constants (a new one is classified here first)");
+        assertEquals(17, LANDS.size(), "CONTROL: the LANDS row");
+        assertEquals(LANDS.size() + STILL_REFUSED.size() + AS_BEFORE.size(), DamageCause.values().length,
+                "CONTROL: the three rows are the whole enum");
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.LAVA, false, false), "Ben's bug: lava lands");
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.LAVA, false, true), "and on a ridden one");
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.DROWNING, false, true),
+                "a blaze's water and rain (DROWNING) land, ridden or not (S3, Ben: \"Both, as in the normal game\")");
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.FALL, false, false), "an unridden fall lands");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.SUFFOCATION, false, false), "S4: suffocation refused");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.CRAMMING, false, true), "S4: cramming refused");
+    }
+
+    /**
+     * A PLAYER'S VANILLA HIT, ARROW OR POTION ON A SUMMON STILL DOES NOTHING (2026-12-19). A player is never a mob source,
+     * so every cause his hand, bow or potion raises (melee, sweep, arrow, a harming or poison potion, a wither effect, his
+     * TNT's entity explosion, THORNS off his armour) is REFUSED, ridden or not, exactly as before.
+     */
+    @Test
+    void aPlayersVanillaHitArrowOrPotionOnASummonStillDoesNothing() {
+        for (DamageCause c : EnumSet.of(DamageCause.ENTITY_ATTACK, DamageCause.ENTITY_SWEEP_ATTACK, DamageCause.PROJECTILE,
+                DamageCause.MAGIC, DamageCause.POISON, DamageCause.WITHER, DamageCause.ENTITY_EXPLOSION, DamageCause.THORNS)) {
+            for (boolean carries : new boolean[] {false, true}) {
+                assertEquals(REFUSED, SummonWorldDamage.decide(c, false, carries), c + " from a player, carries=" + carries);
+            }
+        }
     }
 
     /**
@@ -44,8 +128,10 @@ class SummonWorldDamageTest {
     @Test
     void aRiddenSummonTakesItsFall_andNothingElseMoves() {
         assertEquals(RIDDEN_FALL, SummonWorldDamage.decide(DamageCause.FALL, false, true), "ridden: the fall is its own");
-        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.FALL, false, false), "unridden: still refused");
-        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.LAVA, false, true), "ridden: lava still refused");
+        // RE-PINNED 2026-12-19 (Ben: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too"):
+        // these two read REFUSED (the unridden fall, and lava on a ridden one).
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.FALL, false, false), "unridden: the fall lands too");
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.LAVA, false, true), "ridden: lava lands");
         int walked = 0;
         for (DamageCause c : DamageCause.values()) {
             for (boolean mob : new boolean[] {false, true}) {
@@ -78,25 +164,23 @@ class SummonWorldDamageTest {
     }
 
     /**
-     * AMENDMENT 1 (R1, R3; 2026-12-18): THE REROUTE'S KEY. A FALL on a SUMMON that CARRIES A PLAYER is a ridden fall,
-     * priced on a player's share and landed as a MOB-side hit on the body; nothing else is. Over the whole enum and all
-     * four combinations of the two facts.
+     * AMENDMENT 1 (R1, R3; 2026-12-18): THE REROUTE'S KEY. RE-PINNED 2026-12-19 (Ben: "Bug, Summons aren't taking damage to
+     * lava. Probably every environmental damage too"): the key was "a FALL on a summon that carries a player" (one cell of
+     * the walk). It is generalised to "a LANDS cause on a summon", ridden or not ({@link SummonWorldDamage#isWorldHit});
+     * the ridden fall is one of its cells, and nothing that is not a summon ever is.
      */
-    @SuppressWarnings("deprecation")
     @Test
-    void theRiddenFallKey_isAFallOnASummonThatCarriesAPlayer_only() {
-        int ridden = 0;
+    void theRiddenFallKey_isNowAnyLandingCauseOnASummon() {
+        int keyed = 0;
         for (DamageCause c : DamageCause.values()) {
             for (boolean summon : new boolean[] {false, true}) {
-                for (boolean carries : new boolean[] {false, true}) {
-                    boolean expected = c == DamageCause.FALL && summon && carries;
-                    assertEquals(expected, SummonWorldDamage.isRiddenFall(c, summon, carries),
-                            c + " summon=" + summon + " carries=" + carries);
-                    if (SummonWorldDamage.isRiddenFall(c, summon, carries)) ridden++;
-                }
+                boolean expected = summon && LANDS.contains(c);
+                assertEquals(expected, SummonWorldDamage.isWorldHit(c, summon), c + " summon=" + summon);
+                if (SummonWorldDamage.isWorldHit(c, summon)) keyed++;
             }
         }
-        assertEquals(1, ridden, "CONTROL: one cell of the whole walk, FALL on a ridden summon");
+        assertEquals(LANDS.size(), keyed, "CONTROL: the LANDS row on a summon, and nothing else");
+        assertEquals(true, SummonWorldDamage.isWorldHit(DamageCause.FALL, true), "the ridden fall is still keyed");
     }
 
     /**
