@@ -3246,3 +3246,31 @@ files. PR base `u4/m-player-hurt-sound`.
   and the bite's own sound are untouched. The wolf's own leap going silent too is told to Ben.
 - Brief: scratch `u4/brief-wolf-jump-silent.md`; branch `u4/o-wolf-jump-silent` on `56d59e3d`, expected LIGHT. The
   frozen `GATE-third-update` (its ask about the growl) is a record and is not edited.
+
+### 2026-12-19. #599 AND #600 ARE GREEN. BEN: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too"
+
+- **CI, read by the seat:** all fourteen of #585 to #591 and #593 to #599 `SUCCESS` on their heads (#599 on
+  `56d59e3d`).
+- **#600, `u4/o-wolf-jump-silent` `65618aa26aae9f655b39d4babfb9bdb2da0ce318`** (tree `d6bbcb0e`), one commit on
+  `56d59e3d`; `Tier: LIGHT`; 5 files. READ by the seat from origin: the `sound` step is gone from
+  `content/visuals/bone_whistle_leap.yml`, the dust step is unchanged; comments and one `PLAYTEST.md` line corrected;
+  no `src/main` Java, no `flavor:`, no gate or scenario file. Builder's word: `SummonLeapWiringTest` re-pinned to one
+  step and zero sound steps; the mutation (step restored) red; suite core 3838, storage 138, paper 4133. **CI on
+  `65618aa2`: both runs `COMPLETED/SUCCESS`.** The wolf's own leap is silent too (same visual): told to Ben.
+
+**BEN, 2026-12-19, verbatim: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too".**
+
+- **Cause, READ by the seat:** `SummonWorldDamage.decide` returns REFUSED for every cause that is not VOID, KILL, a
+  ridden FALL or mob-sourced, and `onSummonDamaged` cancels it. A seat placeholder from the summons' first build,
+  never ruled by Ben; now ruled against.
+- **READ (javap, 26.3 server jar):** `Blaze.isSensitiveToWater()`; `LivingEntity` deals drown damage when
+  `isSensitiveToWater() && isInWaterOrRain()`. **Asked, Ben chose: "Both, as in the normal game"** (the Blaze
+  Lantern's blaze is hurt by water AND rain). The seat told him a blaze dying under its rider drops him with normal
+  fall damage, and gave "roughly ten seconds in the rain" as its own estimate (INFERRED, unexecuted).
+- **The seat's rulings in the brief (scratch `u4/brief-summons-world-damage.md`):** S1, every `DamageCause` classified
+  explicitly; the environmental ones LAND, entity-dealt ones and potion effects stay as today (a player's vanilla hit
+  on a summon still does nothing). S2, the price is the player's share, Ben's 2026-12-18 ruling for the ridden fall
+  extended to every world cause (SEAT PLACEHOLDER, OPEN FOR BEN). S4, SUFFOCATION and CRAMMING stay refused, because
+  we resize and position summons ourselves (SEAT PLACEHOLDER, OPEN FOR BEN). An unridden fall now lands.
+- Branch `u4/p-summons-world-damage` on `65618aa2`, FULL. The builder stops if a cause would land every tick, if a
+  new number is needed, or if a player's attack could newly hurt a summon.
