@@ -4410,3 +4410,28 @@ on the item's tooltip, and on an accessory "Unique and three common" (Ben's word
 `9aa0942b`, #608 w `3bed25e4`; then x (the hover, building).
 
 Running: the enchant builder (hover), the #608 reviewer.
+
+### 2026-12-19, 05:03 (clock read). #608 REVIEWED: NO DEFECT FOUND; NO AMENDMENT
+
+**First-pass review of #608 `3bed25e4` (Sonnet, READ only). CI on it, read by the seat: pass pass **
+
+- **No path loses XP or gives a free level** (its section 1, READ of `applyCandidateClick` whole): OTHER returns
+  before any read; a RIGHT click can reach only UNEQUIP or NOTHING, both FREE; the charge and the applied state
+  come from one `intent` variable; `withoutActive` only sets the active index to NONE; a no-op returns before the
+  re-mint, the deduction and the feedback, so one message, never two.
+- **The accessory rule by hand:** the base and head differ at the one new line only; its test's copy of the
+  base's rule matches the base line for line. No reader takes a level from a candidate without asking whether it
+  is active (`candidates().get(0)` appears only in `honours`).
+- **The codec fix by hand:** each of the eight odd shapes comes back empty (carried raw); a canonical
+  four-candidate string is cut to three; `decode` still caps every read.
+- **F1, low, ACCEPTED as U5's consequence:** an accessory slot whose stored active index was garbage (the codec
+  repairs it to NONE) at level 1 or more used to heal to equipped at its start level and now reads un-equipped
+  at its level. Level kept; one left click restores it; reachable only by hand-edited data on the builder's READ.
+- **F2, cosmetic, ACCEPTED (the seat's own rule "unknown wins"):** a right click on an equipped enchant with no
+  content file prints the unknown-enchant refusal and cannot take it off.
+- **F3:** one comment in `WeaponItems` splits a sentence. Owed a tidy, with `Keys.java`.
+- **F4, a test weakness the builder had stated:** the handler's behaviour is pinned by source text, since
+  `EnchantMenu` cannot be built in a test; the cell line has no test. The third PR's V1 composes the cell's lines
+  in a pure function and tests them, which covers the cell line; the handler stays a gate row.
+
+Running: the enchant builder (hover).
