@@ -46,7 +46,7 @@ class HealingTomeEnchantsGateArithmeticTest {
         assertEquals("\"Healing Tome\" [blue]", name);
         // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
         // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
-        assertEquals("[\"Radiant Pulse I\" [gray]; \"\" []; \"Radiant Pulse Passive\" [gold, yellow]; "
+        assertEquals("[\"Radiant Pulse I\" [yellow]; \"\" []; \"Radiant Pulse Passive\" [gold, yellow]; "
                 + "\"Heals allies within 8 blocks for 10.\" [gray]; \"Cooldown: 12.0s\" [dark_gray]; \"\" []; "
                 + "\"Rare Mage Tome\" [blue]]", "[" + String.join("; ", lore) + "]");
     }

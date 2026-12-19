@@ -58,7 +58,7 @@ class TomesGateArithmeticTest {
         assertEquals("\"Blink Tome\" [blue]", SelfTestLines.styled(WeaponItems.displayName(tome.displayName(), tome.rarity())));
         // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
         // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
-        assertEquals(List.of("\"Blink I\" [gray]", "\"\" []", "\"Blink Passive\" [gold, yellow]",
+        assertEquals(List.of("\"Blink I\" [yellow]", "\"\" []", "\"Blink Passive\" [gold, yellow]",
                         "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
                         "\"you teleport up to 16 blocks to safety and turn invisible for 6s.\" [gray]",
                         "\"Casting or attacking ends the invisibility.\" [gray]", "\"Cooldown: 60.0s | Charges: 1\" [dark_gray]",
@@ -80,7 +80,7 @@ class TomesGateArithmeticTest {
         AccessoryDefinition tome = ManaNecklaceContentTestAccess.shippedAccessory("blink_tome");
         // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
         // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
-        assertEquals(List.of("\"Blink I\" [gray]", "\"Mirage III\" [gray]", "\"Displacement III\" [gray]", "\"\" []",
+        assertEquals(List.of("\"Blink I\" [yellow]", "\"Mirage III\" [white]", "\"Displacement III\" [white]", "\"\" []",
                         "\"Blink Passive\" [gold, yellow]",
                         "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
                         "\"you teleport up to 28 blocks to safety and turn invisible for 12s.\" [gray]",
@@ -95,8 +95,8 @@ class TomesGateArithmeticTest {
         AccessoryDefinition tome = ManaNecklaceContentTestAccess.shippedAccessory("healing_tome");
         // The frozen gate row predicted the lines before the seat's T1 to T4 and O3 (2026-12-12): the block's lines gold,
         // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
-        assertEquals(List.of("\"Radiant Pulse III\" [gray]", "\"Pulsar III\" [gray]", "\"Overflow III\" [gray]",
-                        "\"Refund III\" [gray]", "\"\" []", "\"Radiant Pulse Passive\" [gold, yellow]",
+        assertEquals(List.of("\"Radiant Pulse III\" [yellow]", "\"Pulsar III\" [white]", "\"Overflow III\" [white]",
+                        "\"Refund III\" [white]", "\"\" []", "\"Radiant Pulse Passive\" [gold, yellow]",
                         "\"Heals allies within 8 blocks for 45\" [gray]", "\"and heals you for 60.\" [gray]",
                         "\"Cooldown: 9.0s\" [dark_gray]", "\"\" []", "\"Rare Mage Tome\" [blue]"),
                 styled(AccessoryLore.build(tome, at(tome.enchants(), 3, 3, 3, 3), r())));

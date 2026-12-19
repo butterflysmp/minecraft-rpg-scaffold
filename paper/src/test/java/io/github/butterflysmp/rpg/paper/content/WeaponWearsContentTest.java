@@ -164,7 +164,7 @@ class WeaponWearsContentTest {
         WeaponRegistry registry = loadOne(vanillaShot("    wears: true\n"));
         assertTrue(registry.find("fixture").isPresent(), "the file still loads: " + warnings);
         assertEquals(List.of("weapon 'fixture' trigger 'shot' has wears: true on a vanilla shot (type: vanilla), which we"
-                + " never cast, so it wears nothing; vanilla wears the weapon at the shot. Ignoring it."), warnings);
+                + " never cast, so it wears nothing; vanilla wears the weapon at the shot. It has no effect."), warnings);
     }
 
     /** No shipped trigger authors the key on a cast the vanilla game fires: the arm above is reached by no shipped file. */

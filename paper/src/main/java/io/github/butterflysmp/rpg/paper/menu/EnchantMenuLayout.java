@@ -267,9 +267,19 @@ public final class EnchantMenuLayout {
     /**
      * The dye over enchant slot {@code slot}, by its kind (Ben, 2026-12-19): index 0 ({@code WEAPON}, his "Unique
      * Enchants") yellow, index 1 ({@code UNIQUE}, his "Elemental Enchants") blue, the {@code NORMAL} ones (his "Common
-     * Enchants") white. THE ONE PLACE a column's colour is chosen.
+     * Enchants") white. THE ONE PLACE a column's colour is chosen, for the header's dye, the cell's name and the gear's own
+     * tooltip ({@code EnchantLore}).
+     *
+     * <p>ON AN ACCESSORY (Ben, 2026-12-19: "Unique and three common"): its built-in enchants sit one a column by index, so the
+     * kinds do not describe them; index 0 is yellow and indices 1 to 3 are white. No blue on an accessory.
+     *
+     * @param gearClass the gear's class, or null when there is none; only {@link
+     *                  io.github.butterflysmp.rpg.core.weapon.GearClass#ACCESSORY} changes the answer
      */
-    public static ColumnDye columnDye(int slot) {
+    public static ColumnDye columnDye(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass gearClass) {
+        if (gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY) {
+            return slot == 0 ? ColumnDye.YELLOW : ColumnDye.WHITE;
+        }
         return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
             case WEAPON -> ColumnDye.YELLOW;
             case UNIQUE -> ColumnDye.BLUE;
@@ -283,12 +293,15 @@ public final class EnchantMenuLayout {
     /** The last lore line on every header. SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN. */
     public static final String HEADER_LAST_LINE = "One enchant in each column can be equipped.";
 
+    /** The one column line on every header over an ACCESSORY (2026-12-19). SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN. */
+    public static final String ACCESSORY_HEADER_LINE = "Built into this accessory.";
+
     /**
      * THE RIGHT CLICK's WORDS (2026-12-19, Ben's "5. I want right click to unequip the enchant."). SEAT PLACEHOLDERS,
-     * OPEN FOR BEN. The cell line sits under "Active on this item." on a candidate a right click would take off; the
-     * refusal is said once to a right click that changes nothing; the confirmation follows a right click that did.
+     * OPEN FOR BEN. The refusal is said once to a right click that changes nothing; the confirmation follows a right click
+     * that did. (The cell's own line, "Right click to unequip.", moved 2026-12-19 to {@code EnchantHoverLines}, with every
+     * other word of the cell.)
      */
-    public static final String UNEQUIP_CELL_LINE = "Right click to unequip.";
     public static final String RIGHT_CLICK_DOES_NOTHING =
             "Right click takes an equipped enchant off. Left click to unlock, equip or level.";
 
@@ -312,6 +325,12 @@ public final class EnchantMenuLayout {
      * @param gearClass the placed gear's class, or null when the input is empty
      */
     public static Header headerFor(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass gearClass) {
+        if (gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY) {
+            // Ben, 2026-12-19: "Unique and three common". The column sentences below are false on an accessory, whose
+            // enchants are built in, one a column; ACCESSORY_HEADER_LINE is a SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN.
+            return new Header(headerSlotFor(slot), columnDye(slot, gearClass), slot == 0 ? "Unique Enchants" : "Common Enchants",
+                    java.util.List.of(ACCESSORY_HEADER_LINE, HEADER_LAST_LINE));
+        }
         boolean armor = gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR;
         String name;
         String line;
@@ -329,7 +348,7 @@ public final class EnchantMenuLayout {
                 line = "Enchants any gear of this class can roll.";
             }
         }
-        return new Header(headerSlotFor(slot), columnDye(slot), name, java.util.List.of(line, HEADER_LAST_LINE));
+        return new Header(headerSlotFor(slot), columnDye(slot, gearClass), name, java.util.List.of(line, HEADER_LAST_LINE));
     }
 
     /**
