@@ -4369,3 +4369,44 @@ Running: the enchant builder (unequip), the #607 reviewer.
 No amendment to #607.
 
 Running: the enchant builder (unequip, with U5 to U8).
+
+### 2026-12-19, 05:01 (clock read). RIGHT CLICK UN-EQUIPS IS BUILT: #608 (FULL) `3bed25e4`. THE THIRD ENCHANT BRIEF IS SENT
+
+**#608 `u4/w-enchant-unequip`, READ by the seat from origin:** the wire reads
+`3bed25e495f6ba6ec625ae48ec51c268f085d980` (tree `dd452ace`), one commit on `9aa0942b` (the tip of #607), 21 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+content file, no `flavor` line; the message's last line is the builder's Co-Authored-By. 28 heads on the wire. PR
+title, head and base read back by the seat (base `u4/v-one-wear-a-hit`); first line "Tier: FULL (reason 2: ...)".
+CI at this reading: pending pass 
+
+- **Read, the click:** `EnchantClickIntent.Button {LEFT, RIGHT, OTHER}`; `of(slot, candidate, def, button)`: OTHER
+  is NOTHING first; RIGHT is UNEQUIP only when `slot.activeIndex() == candidate`, else NOTHING; the old
+  three-argument `of` is the LEFT click. `EnchantCharge` prices UNEQUIP and NOTHING as FREE.
+  `applyCandidateClick` returns at once for OTHER; `case UNEQUIP -> before.withoutActive(slotIndex)`.
+- **Read, accessories (U5):** `GuaranteedEnchant.honours` gains one line after the id and bounds checks:
+  `if (only.level() >= 1 && slot.activeIndex() == EnchantSlot.NONE) return true;`.
+- **Read, U6:** `recapped` answers empty unless `encode(whole).equals(raw)`. **U7:** `CandidateCap.isFull` and the
+  dev command's refusal before the write.
+- **The builder's word:** core 3907 (1 skipped), storage 138, paper 4210, 0 failures; the sweep's control PASS,
+  2894 files, 0 MIXED, CLEAN; ten mutations each red (3 and 6 caught by source pins only, as `EnchantMenu` cannot
+  be built in a test). A grid of 588 stored accessory shapes against a copy of the base's rule: 72 changed, all
+  the un-equipped case. Twelve declared enchants on the four shipped accessories: un-equipped gives level 0, no
+  stat, no sheet line, no tooltip line, at every reader; all go through `EnchantState.effective()`.
+- **A correction to the seat's ruling, by the builder's READ:** `/rpg enchant deactivate` refuses accessories, the
+  grindstone refuses them, they never roll, and every re-mint wrote the honoured shape. So no shipped path could
+  have stored the un-equipped shape before today, and no live accessory changes meaning.
+- **New sentences, all SEAT PLACEHOLDERS, OPEN FOR BEN:** "Right click to unequip."; "Right click takes an equipped
+  enchant off. Left click to unlock, equip or level."; "<name> is no longer active."; dev only: "Slot <n> already
+  has <k> candidate(s); a column shows at most 3."
+
+**Sent:** a first-pass review of #608 (Sonnet, READ only): lost XP or a free level, the accessory rule by hand,
+the codec fix by hand. **The third enchant brief** (scratch `u4\brief-enchant-hover.final.md`) to the enchant
+builder, its context intact: `u4/x-enchant-hover` from `3bed25e4`; V1 the hover by one pure function, the price
+on the Next line only and the same expression that charges; V2 the name takes its column's colour in the cell and
+on the item's tooltip, and on an accessory "Unique and three common" (Ben's words: column 0 yellow Unique, columns
+1 to 3 white Common); V3 the tooltip's order pinned; V4 a PLAYTEST line; V5 the #607 warning's last words.
+
+**The stack's line now:** #603 r `f4cf2929`, #604 s `12b41fdb`, #605 t `db3d65e2`, #606 u `09371f8a`, #607 v
+`9aa0942b`, #608 w `3bed25e4`; then x (the hover, building).
+
+Running: the enchant builder (hover), the #608 reviewer.
