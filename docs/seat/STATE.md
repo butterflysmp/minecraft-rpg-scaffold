@@ -3951,3 +3951,29 @@ enchants in a column (it changes items his friends hold: stop 7); and whether th
 built. No brief is written until he answers.
 
 Running meanwhile: the wear-gaps builder and the anvil-repair builder.
+
+### 2026-12-19, 03:49 (clock read). BEN RULES THE THREE ENCHANTING ASKS. A SEARCHER IS MAPPING THE SCREEN; NO BRIEF YET
+
+Each answer was chosen by Ben from options in a question dialog; the option's label is quoted as he chose it.
+
+1. **Asked:** "The enchanting screen has four columns (slots 2, 4, 6 and 8) and you named dyes for three. Slots 6 and
+   8 both hold ordinary enchants today. What should the dye above slot 8 be?"
+   **Ben chose: "White, Common Enchants (Recommended)"** (the option read: same as slot 6, a white dye named Common
+   Enchants). Four columns stay.
+2. **Asked:** "Some gear your friends already hold has four enchants in one column, and the new screen shows three.
+   One has to go from those columns. Which one, and is its XP given back?"
+   **Ben chose: "Bottom one, no refund"** (the option read: always remove the enchant in the bottom row; any XP spent
+   on it is lost). The seat had recommended removing an unbought one first, with a refund; he chose otherwise.
+   This is the stop-7 decision (it changes items players hold), made by him.
+   **What follows from it, the seat's reading, told to Ben:** if the removed enchant was the one equipped, that
+   column is left with nothing equipped, and the player equips another with a left click.
+3. **Asked:** "You said these five enchanting changes are 'some of the changes'. Should I start building these five
+   now, and where?" **Ben chose: "Build now, in Update 4 (Recommended)"** (the option read: on top of update 4's other
+   work, tested in the same gate; more enchanting changes can follow as later pieces).
+
+**Plan (the seat's):** the enchanting work stacks above the repair PR, so the stack stays one line; its builder
+starts when `u4/t-anvil-repair` is on the wire. Meanwhile a searcher (Haiku, read only, from
+`origin/u4/r-durability-by-rarity`) is mapping the cell's lore, the cost, the per-level text, the click handling, the
+saved form and every place that depends on four candidates. Its findings are its word until the seat reads them.
+
+Running: the wear-gaps builder, the anvil-repair builder, the enchant searcher.
