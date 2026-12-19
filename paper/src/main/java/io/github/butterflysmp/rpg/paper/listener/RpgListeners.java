@@ -1835,12 +1835,16 @@ public final class RpgListeners implements Listener {
     }
 
     /**
-     * Q4 (the seat's ruling, SEAT PLACEHOLDER, OPEN FOR BEN): A SUMMON TAKES NO WORLD CAUSE. First of every damage
-     * handler (LOWEST), so nothing below meets a summon's world damage. {@code SummonWorldDamage.decide}: VOID removes it
-     * ({@code cause=void}), KILL removes it ({@code cause=killed}), every other cause is cancelled, and a MOB's hit (READ
-     * before this: a vanilla mob's melee on a non-player was priced NOWHERE and would have reached its vanilla health)
-     * is priced as on a player ({@code MobDamagePricing}) and applied to its customHP with the attacker side given
-     * EXPLICITLY as MOB (Q1), the vanilla event cancelled.
+     * Q4 (the seat's ruling, SEAT PLACEHOLDER, OPEN FOR BEN): WHAT A SUMMON TAKES. First of every damage handler (LOWEST).
+     * {@code SummonWorldDamage.decide}: VOID removes it ({@code cause=void}), KILL removes it ({@code cause=killed}), a
+     * MOB's hit (READ before this: a vanilla mob's melee on a non-player was priced NOWHERE and would have reached its
+     * vanilla health) is priced as on a player ({@code MobDamagePricing}) and applied to its customHP with the attacker
+     * side given EXPLICITLY as MOB (Q1), the vanilla event cancelled; anything else it refuses is cancelled.
+     *
+     * <p><b>THE WORLD'S CAUSES LAND (Ben's bug, 2026-12-19: "Bug, Summons aren't taking damage to lava. Probably every
+     * environmental damage too").</b> Until then every world cause was cancelled here. Now an environmental cause with no
+     * mob behind it is {@code WORLD_HIT}, left uncancelled for {@link #onEnvironmentalDamage}'s reroute, exactly as the
+     * ridden fall below is; SUFFOCATION and CRAMMING are still cancelled (S4, SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN).
      *
      * <p><b>A RIDDEN FALL IS THE SUMMON'S (Ben's bug, 2026-12-18; SEAT PLACEHOLDERS, OPEN FOR BEN).</b> Until then the
      * summon's FALL was refused here and its rider's FALL rerouted into HIS HP, so he paid for the summon's landing. Now,
@@ -1870,8 +1874,10 @@ public final class RpgListeners implements Listener {
         if (!(event.getEntity() instanceof LivingEntity body) || !isSummon(body)) return;
         Optional<MobDamagePricing.Resolved> mob = mobSourceOf(event);
         boolean carriesPlayer = body.getPassengers().stream().anyMatch(p -> p instanceof Player);
+        // AMENDMENT 1, W1 (2026-12-19): a world cause is left to land only on a body our health tracks (the reroute returns
+        // early for an untracked one, before the token and the floor); untracked, the rule refuses it.
         switch (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(event.getCause(), mob.isPresent(),
-                carriesPlayer)) {
+                carriesPlayer, adapters.stats().tracks(body.getUniqueId()))) {
             case REMOVE_VOID -> {
                 event.setCancelled(true);
                 io.github.butterflysmp.rpg.paper.summon.SummonRemovals.remove(adapters, body.getUniqueId(),
@@ -1883,8 +1889,9 @@ public final class RpgListeners implements Listener {
                         io.github.butterflysmp.rpg.core.summon.SummonRemoval.KILLED);
             }
             case REFUSED -> event.setCancelled(true);
-            // 2026-12-18: NOT cancelled. onEnvironmentalDamage (HIGH) reroutes it into the summon's HP.
-            case RIDDEN_FALL -> { }
+            // NOT cancelled (the ridden fall 2026-12-18; every world cause that lands 2026-12-19, Ben: "Summons aren't
+            // taking damage to lava"). onEnvironmentalDamage (HIGH) reroutes it into the summon's HP.
+            case RIDDEN_FALL, WORLD_HIT -> { }
             case MOB_HIT -> {
                 event.setCancelled(true);
                 // P-1 (ruled 2026-11-25): a mob's MELEE is priced from its seeded attack stat, as on a player
@@ -4334,8 +4341,11 @@ public final class RpgListeners implements Listener {
         // the vanilla amount over a player's vanilla max (DamageScale.VANILLA_BAR_POINTS, 20) times the summon's own
         // custom max, which is the puppeted denominator below, so the reroute's one call stays the one call. Every
         // other event on every other body keeps its own basis (RiddenFallPriceTest.theGenericMobPriceDidNotMove).
-        boolean riddenFall = io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.isRiddenFall(
-                event.getCause(), isSummon(target), target.getPassengers().stream().anyMatch(p -> p instanceof Player));
+        // 2026-12-19 (Ben's bug, "Summons aren't taking damage to lava"): the key is generalised from the ridden fall to
+        // every world cause that lands on a summon, ridden or not (SummonWorldDamage.isWorldHit; the price is the same
+        // share, SEAT PLACEHOLDER, OPEN FOR BEN). The ridden fall is one of its cells.
+        boolean summonWorldHit = io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.isWorldHit(
+                event.getCause(), isSummon(target));
         var maxAttr = target.getAttribute(Attribute.MAX_HEALTH);
         double applied = RerouteDamagePrice.of(
                 exchange.applied(),
@@ -4343,7 +4353,7 @@ public final class RpgListeners implements Listener {
                 victimIsPlayer,
                 adapters.stats().max(id),
                 maxAttr == null ? Double.NaN : maxAttr.getValue(),
-                adapters.stats().isBarPuppeted(id) || riddenFall);
+                adapters.stats().isBarPuppeted(id) || summonWorldHit);
         if (mobSource.isPresent()) {
             MobDamagePricing.Resolved source = mobSource.get();
             if (source.from() == MobDamagePricing.From.ABSENT) {
@@ -4361,9 +4371,9 @@ public final class RpgListeners implements Listener {
 
         event.setDamage(TOKEN_DAMAGE);      // ride: keep i-frames, flash, knockback, cadence
         floorSoTokenCannotKill(target);
-        if (riddenFall) {
-            // A RIDDEN SUMMON'S FALL (2026-12-18; onSummonDamaged's RIDDEN_FALL), keyed on the fall (amendment 1, R3): any
-            // other summon event that ever reached here uncancelled keeps the generic path below.
+        if (summonWorldHit) {
+            // A WORLD HIT ON A SUMMON (onSummonDamaged's WORLD_HIT, 2026-12-19, and RIDDEN_FALL, 2026-12-18), keyed on the
+            // cause (amendment 1, R3): any other summon event that ever reached here uncancelled keeps the generic path below.
             // A fall credits its victim, and a summon crediting itself is SUMMON -> SUMMON, which the sides guard refuses
             // (MobHostility.refusedSummonCell), so the fall would vanish. So it lands as Soul Bond lands a world hit on the
             // body (BukkitCombatant.takenByBond): side MOB, credited to the body. Its price is a player's share (R1);
