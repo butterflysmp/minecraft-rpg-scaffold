@@ -171,7 +171,8 @@ public final class FightInstance {
             notePhaseForMage(ring);
             pinMage();
             // F10 part 3: after the ring, before the ends. Contained (A2): only this call is wrapped, nothing else here.
-            if (waves != null) try { waves.tick(ring.fightTick(), participantOffsets()); } catch (RuntimeException e) { wavesFailed("tick", e); }
+            // F10 part 4: it also carries the channel, so it takes the participants and this tick's ring.
+            if (waves != null) try { waves.tick(ring.fightTick(), port.participants(), ringNow()); } catch (RuntimeException e) { wavesFailed("tick", e); }
             if (dragon != null) {
                 trackBossBar();
                 releaseQueuedMage(ring);
@@ -742,15 +743,6 @@ public final class FightInstance {
         } catch (RuntimeException again) {
             adapters.log().warning(WaveLines.failed(t, "end", String.valueOf(again)));
         }
-    }
-
-    /** Each participant's feet as {dx, dz} from C: nothing of the waves spawns near one (F10 part 3). */
-    private List<double[]> participantOffsets() {
-        List<double[]> out = new java.util.ArrayList<>();
-        for (RingFixture.Participant p : port.participants()) {
-            out.add(new double[] {p.feetXBlocks() - centre.getX(), p.feetZBlocks() - centre.getZ()});
-        }
-        return out;
     }
 
     /**

@@ -142,7 +142,7 @@ class FightWavesWiringSourceTest {
         String i = instance();
         for (String[] c : new String[][] {
                 {"waves.fightStarted(fixture.fightTick());", "start"},
-                {"waves.tick(ring.fightTick(), participantOffsets());", "tick"},
+                {"waves.tick(ring.fightTick(), port.participants(), ringNow());", "tick"},
                 {"waves.phaseChanged(now, ring.fightTick());", "phase"},
                 {"waves.onDeath(event, fixture.fightTick());", "death"}}) {
             once(i, "if (waves != null) try { " + c[0] + " } catch (RuntimeException e) { wavesFailed(\"" + c[1]
@@ -174,7 +174,7 @@ class FightWavesWiringSourceTest {
         int won = once(i, "if (won) return true;");
         int ring = once(i, "            ring.tick();\n            tickCopies();");
         int phase = once(i, "            notePhaseForMage(ring);\n            pinMage();");
-        int tick = once(i, "if (waves != null) try { waves.tick(ring.fightTick(), participantOffsets()); }");
+        int tick = once(i, "if (waves != null) try { waves.tick(ring.fightTick(), port.participants(), ringNow()); }");
         int ends = once(i, "if (site.failureKills()) {");
         assertTrue(won < ring && ring < phase && phase < tick && tick < ends,
                 won + " " + ring + " " + phase + " " + tick + " " + ends);
@@ -309,5 +309,79 @@ class FightWavesWiringSourceTest {
         once(w, "if (t % SWEEP_PERIOD_TICKS == 0) sweep(t);");
         String s = body(w, "private void sweep(long t)");
         assertTrue(s.contains("if (ent != null && ent.isValid()) continue;") && s.contains("director.removed(e.token());"), s);
+    }
+
+    // --- F10 part 4: the channel (the seat's brief W4 and its ruling, 2026-12-18) -------------------------------------
+
+    /**
+     * The phase change is noted where the waves already see it: entering SLOW_CLOSE marks the channel's start, leaving it
+     * marks its end, and the waves' own start rule is unchanged after them.
+     */
+    @Test
+    void theChannelIsNotedWhereThePhaseChangeIsSeen() throws IOException {
+        String p = body(waves(), "void phaseChanged(MageCycle.Phase now, long t)");
+        int start = p.indexOf("if (ChannelAggro.applies(now)) channelStarted = true;");
+        int end = p.indexOf("else if (ChannelAggro.applies(phase)) channelEnded = true;");
+        int set = p.indexOf("phase = now;");
+        int rule = p.indexOf("if (startRule.phaseChanged(now)) startWaves(t);");
+        assertTrue(start > 0 && end > start && set > end && rule > set, p);
+    }
+
+    /**
+     * The channel runs from the contained tick only (so behind the waves-on guard and inside the containment), after the
+     * orders are spawned (a trickle Enderman of this tick is seen) and before the sweep.
+     */
+    @Test
+    void theChannelRunsInsideTheContainedTick() throws IOException {
+        String w = waves();
+        String t = body(w, "void tick(long t, List<RingFixture.Participant> participants, Ring ring)");
+        int spawn = t.indexOf("for (WaveDirector.SpawnOrder o : orders) spawn(o, t, players);");
+        int channel = t.indexOf("channel(t, participants, ring);");
+        int sweep = t.indexOf("if (t % SWEEP_PERIOD_TICKS == 0) sweep(t);");
+        assertTrue(spawn > 0 && channel > spawn && sweep > channel, t);
+        assertEquals(2, w.split("(?<![\\w.])channel\\(", -1).length - 1, "one definition and one call: the tick's");
+        once(w, "private void channel(long t, List<RingFixture.Participant> participants, Ring ring) {");
+        once(w, "channel(t, participants, ring);");
+    }
+
+    /**
+     * APPLIED ON ENTERING SLOW_CLOSE, RE-APPLIED ON THE 20-TICK BEAT ONLY WHILE IN IT: the phase guard returns before
+     * anything is targeted; the beat is asked only when the start is not due; only a body {@code ChannelAggro.wants}
+     * (fodder, no target) is chosen for, and the target goes through the seam.
+     */
+    @Test
+    void theTargetIsGivenOnlyWhileChannellingAndOnlyThroughTheSeam() throws IOException {
+        String c = body(waves(), "private void channel(long t, List<RingFixture.Participant> participants, Ring ring)");
+        int endLine = c.indexOf("log(WaveLines.channelEnd(t, alive, onParticipant));");
+        int phase = c.indexOf("if (!ChannelAggro.applies(phase)) return;");
+        int start = c.indexOf("boolean start = channelStarted;");
+        int beat = c.indexOf("if (!start && !ChannelAggro.beat(t)) return;");
+        int wants = c.indexOf("if (!ChannelAggro.wants(e, fodderMob, mob.getTarget() != null)) continue;");
+        int choose = c.indexOf("ChannelAggro.choose(at.getX(), at.getZ(), ring, participants);");
+        int seam = c.indexOf("if (MobTargets.set(mob, p, adapters.targetGuard()) && p.equals(mob.getTarget())) {");
+        int count = c.indexOf("roster.angered(e.body());");
+        assertTrue(endLine > 0 && phase > endLine && start > phase && beat > start && wants > beat && choose > wants
+                && seam > choose && count > seam, c);
+        assertTrue(c.indexOf("log(WaveLines.channelStart(t, alive, targeted,") > count, c);
+        assertTrue(c.indexOf("} else if (targeted > 0) {") > count, "a quiet beat logs nothing: " + c);
+    }
+
+    /**
+     * THE RULING (2026-12-18): nothing is ever calmed and no target event is cancelled, and the only targeting is the
+     * seam's. No bare {@code setTarget(} anywhere in FightWaves, one {@code MobTargets.set(}.
+     */
+    @Test
+    void theChannelNeverClearsATargetAndNeverBypassesTheSeam() throws IOException {
+        String w = waves();
+        assertFalse(w.contains("setTarget("), "no bare setTarget in FightWaves");
+        assertFalse(w.contains("setCancelled("), "no target event is cancelled");
+        assertEquals(1, w.split("MobTargets\\.set\\(", -1).length - 1, "one target, through the seam");
+    }
+
+    /** The probe carries the count, which lives in the roster and dies with it. */
+    @Test
+    void theProbeCarriesTheAngeredCount() throws IOException {
+        assertTrue(body(waves(), "String probeClause()").contains(
+                "WaveLines.probe(director.snapshot(), roster.size(), roster.mounts(), roster.angeredCount());"));
     }
 }
