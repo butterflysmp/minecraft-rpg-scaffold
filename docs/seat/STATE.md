@@ -3294,3 +3294,33 @@ files. PR base `u4/m-player-hurt-sound`.
   the summons PR, because both touch `onEnvironmentalDamage`.
 - This also bears on the summons brief's item A (the cadence): lava's EVENT is 20 Hz by the code's own comment; the
   window, not the event, sets how often damage lands.
+
+### 2026-12-19. THE LAVA SOUND: THE SEARCHER CONFIRMS THE CAUSE; THE SEAT'S RULING L1; THE BRIEF WAITS FOR ITS BASE
+
+**Searcher (Explore, READ only, `65618aa2` and javap on the 26.3 server jar):**
+
+- `onEnvironmentalDamage` writes `event.setDamage(TOKEN_DAMAGE)` on all three exits after
+  `damageWindow.claim(...)`, the ABSORBED exit (`toDeal <= 0.0`) included; none cancels.
+- `LivingEntity.hurtServer` (26.3): the ratchet compare is before the Bukkit event; `lastHurt` is written AFTER it,
+  from the event's own amount (so about 0.01); a CANCELLED event returns false before `lastHurt` and the cooldown; an
+  uncancelled 0.01 returns TRUE. On the ratchet path vanilla skips the hurt sound, flash and knockback, and still
+  returns true.
+- `Entity.lavaHurt` plays `GENERIC_BURN` on a true return; `shouldPlayLavaHurtSound()` is `true` for everything but
+  an item entity. So the sound plays on EVERY lava event: 20 a second, and per lava block touched on a large hitbox.
+  Vanilla plays it about twice a second.
+- The only other vanilla site with a side effect on a true return is `causeFallDamage` (one event, not periodic).
+- `DamageWindow`'s "Cancel" bullet argues against cancelling EVERY tick in place of the token (written before the
+  window owned the cadence); it does not address cancelling only absorbed ticks. The handler's javadoc ("tokening
+  rather than cancelling is what preserves it") is stale against `DamageWindow`.
+- No test pins the absorbed exit. `OWN THE CADENCE` dates from `4dd23211` (2026-09-07, #57). The sound is recorded
+  nowhere as known: it has been there since then.
+
+**THE SEAT'S RULING, L1:** in `onEnvironmentalDamage` only, the absorbed exit CANCELS the event; every landing exit
+keeps its token. The burn sound then follows the hit that lands (every 10 ticks). The scorch and wither gates, the
+void tick and the window's constants are out of scope.
+
+**Brief written (scratch `u4/brief-lava-sound.md`), NOT sent:** its base is the summons PR, because both edit that
+handler, and the summons builder has not reported. The builder must first say whether an absorbed tick can fall on
+vanilla's NORMAL path (there, today's token plays a full hurt flash and sound for no damage, and a cancel would
+remove them), and list every later listener that would stop seeing absorbed ticks; it stops if either is not a
+corner.
