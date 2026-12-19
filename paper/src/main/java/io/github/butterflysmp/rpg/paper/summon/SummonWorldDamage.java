@@ -4,18 +4,28 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 /**
  * Q4 (the seat's ruling, 2026-11-24; SEAT PLACEHOLDER, OPEN FOR BEN): WHAT A SUMMON TAKES FROM A VANILLA DAMAGE EVENT.
- * Today a tracked mob takes every world cause into its custom HP ({@code VanillaDamagePolicy} REROUTE) and passes KILL
- * and VOID. A summon takes NONE of the world causes. VOID removes it ({@code cause=void}), KILL removes it
- * ({@code cause=killed}). The ONE cause it still takes is a MOB's hit, as the one table says (MOB -> SUMMON: yes), priced
- * as a mob's hit on a player is ({@code MobDamagePricing}). Everything else is refused: nothing reaches its HP.
+ * VOID removes it ({@code cause=void}), KILL removes it ({@code cause=killed}). A MOB's hit lands, as the one table says
+ * (MOB -> SUMMON: yes), priced as a mob's hit on a player is ({@code MobDamagePricing}).
  *
- * <p><b>ONE EXCEPTION SINCE 2026-12-18: A RIDDEN SUMMON'S FALL.</b> Ben (verbatim): "Bug, when falling while riding a summon
- * (Bone Whistle) fall damage is delt to the player not the summon". The rule, Ben's: while a player rides his summon, a
- * fall is the summon's and not the rider's. The details are SEAT PLACEHOLDERS (2026-12-18), OPEN FOR BEN: the rider's
- * FALL is cancelled ({@link #cancelsRiderFall}); the summon's own FALL, while it carries a player, is {@link
- * Outcome#RIDDEN_FALL}, taken into its custom HP by {@code RpgListeners.onEnvironmentalDamage}'s reroute, priced on a
- * PLAYER's share of the fall ({@link #isRiddenFall}; amendment 1, Ben: "Same share as a player"). An unridden summon
- * still takes no world cause, and a ridden one takes no other.
+ * <p><b>THE WORLD'S CAUSES, SINCE 2026-12-19.</b> Ben (verbatim): "Bug, Summons aren't taking damage to lava. Probably every
+ * environmental damage too". Until then the seat's 2026-11-24 placeholder refused every world cause on a summon. Now every
+ * constant of {@link DamageCause} is classified, by name, in {@link #treatment}:
+ * <ul>
+ *   <li>{@link Treatment#LANDS}, the environmental causes: taken into the summon's custom HP by
+ *       {@code RpgListeners.onEnvironmentalDamage}'s reroute, on a PLAYER's share (the ridden fall's route of 2026-12-18,
+ *       Ben: "Same share as a player", extended by the seat to every world cause on a summon: SEAT PLACEHOLDER
+ *       2026-12-19, OPEN FOR BEN). No special case for the blaze: vanilla raises DROWNING for it in water and in rain,
+ *       and DROWNING lands (Ben: "Both, as in the normal game").</li>
+ *   <li>{@link Treatment#REFUSED}, SUFFOCATION and CRAMMING (S4, SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN): we size and
+ *       place summons ourselves, so a body inside a block or a crowd may be our doing, not the world's.</li>
+ *   <li>{@link Treatment#AS_BEFORE}, what an entity deals, the potion effects, CUSTOM, SUICIDE and the two removals:
+ *       exactly as before 2026-12-19. With no mob behind it (a player's swing, arrow or potion) it is refused.</li>
+ * </ul>
+ *
+ * <p><b>THE RIDDEN FALL (2026-12-18).</b> Ben (verbatim): "Bug, when falling while riding a summon (Bone Whistle) fall
+ * damage is delt to the player not the summon". While a player rides his summon, a fall is the summon's and not the
+ * rider's: the rider's FALL is cancelled ({@link #cancelsRiderFall}); the summon's own FALL, while it carries a player, is
+ * {@link Outcome#RIDDEN_FALL}, priced exactly as a {@link Outcome#WORLD_HIT}.
  * READ (javap, the 26.3 jar): {@code LivingEntity.causeFallDamage} calls {@code Entity.causeFallDamage} first, which hands
  * the SAME distance to each passenger ({@code propagateFallToPassengers}), and only then prices its own
  * ({@code calculateFallDamage}, {@code hurtServer}); so one landing raises the rider's FALL and then the summon's.
@@ -25,7 +35,29 @@ public final class SummonWorldDamage {
     private SummonWorldDamage() {}
 
     /** What a vanilla damage event does to a summon. */
-    public enum Outcome { MOB_HIT, REFUSED, REMOVE_VOID, REMOVE_KILLED, RIDDEN_FALL }
+    public enum Outcome { MOB_HIT, REFUSED, REMOVE_VOID, REMOVE_KILLED, RIDDEN_FALL, WORLD_HIT }
+
+    /** How a summon treats one cause when no mob is behind it and no player rides it into a fall (see {@link #treatment}). */
+    public enum Treatment { LANDS, REFUSED, AS_BEFORE }
+
+    /**
+     * EVERY CAUSE, BY NAME (2026-12-19). A {@code switch} written as an expression with no {@code default} arm: Java refuses
+     * to compile it unless every constant of the enum has an arm, so a cause a future Paper adds stops the build here
+     * instead of quietly taking a default.
+     */
+    @SuppressWarnings("deprecation")   // DRAGON_BREATH is deprecated in the pinned API; its arm is still required
+    public static Treatment treatment(DamageCause cause) {
+        return switch (cause) {
+            // The world's own (Ben, 2026-12-19): they land.
+            case LAVA, FIRE, FIRE_TICK, HOT_FLOOR, CAMPFIRE, DROWNING, FALL, CONTACT, FREEZE, LIGHTNING, BLOCK_EXPLOSION,
+                 FALLING_BLOCK, DRYOUT, MELTING, WORLD_BORDER, FLY_INTO_WALL, STARVATION -> Treatment.LANDS;
+            // S4, SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: still refused.
+            case SUFFOCATION, CRAMMING -> Treatment.REFUSED;
+            // Dealt by an entity, a potion effect, CUSTOM, SUICIDE, and the two removals: as before.
+            case ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, PROJECTILE, ENTITY_EXPLOSION, THORNS, SONIC_BOOM, DRAGON_BREATH,
+                 MAGIC, POISON, WITHER, CUSTOM, SUICIDE, VOID, KILL -> Treatment.AS_BEFORE;
+        };
+    }
 
     /**
      * @param cause      the event's cause
@@ -36,8 +68,9 @@ public final class SummonWorldDamage {
     }
 
     /**
-     * As above, and whether the summon CARRIES A PLAYER at the moment of the event (2026-12-18, SEAT PLACEHOLDER, OPEN FOR
-     * BEN): a ridden summon's FALL is {@link Outcome#RIDDEN_FALL}; every other cause decides as on an unridden one.
+     * As above, and whether the summon CARRIES A PLAYER at the moment of the event: a ridden summon's FALL is
+     * {@link Outcome#RIDDEN_FALL} (2026-12-18). Then a mob's hit is {@link Outcome#MOB_HIT}, as before; then a
+     * {@link Treatment#LANDS} cause is {@link Outcome#WORLD_HIT} (2026-12-19), and everything else is refused.
      *
      * @param carriesPlayer a player is among the body's passengers
      */
@@ -45,7 +78,24 @@ public final class SummonWorldDamage {
         if (cause == DamageCause.VOID) return Outcome.REMOVE_VOID;
         if (cause == DamageCause.KILL) return Outcome.REMOVE_KILLED;
         if (cause == DamageCause.FALL && carriesPlayer) return Outcome.RIDDEN_FALL;
-        return mobSourced ? Outcome.MOB_HIT : Outcome.REFUSED;
+        if (mobSourced) return Outcome.MOB_HIT;
+        return treatment(cause) == Treatment.LANDS ? Outcome.WORLD_HIT : Outcome.REFUSED;
+    }
+
+    /**
+     * AMENDMENT 1, W1 (the lead, 2026-12-19): as above, and whether OUR HEALTH TRACKS the body. A world cause is left to
+     * land ({@link Outcome#WORLD_HIT}, {@link Outcome#RIDDEN_FALL}) only on a tracked body: the reroute returns early for
+     * an untracked one, before the token and the floor, so an uncancelled event there would land vanilla's raw amount on
+     * its vanilla health. Untracked, those two are refused, as every world cause was before 2026-12-19. Every other
+     * outcome is unchanged (VOID and KILL still remove it; a mob's hit is still MOB_HIT, cancelled, and our store's damage
+     * on an untracked id does nothing). Tracked, this is exactly {@link #decide(DamageCause, boolean, boolean)}.
+     *
+     * @param tracked our health ({@code CombatantStats.tracks}) holds a record for the body
+     */
+    public static Outcome decide(DamageCause cause, boolean mobSourced, boolean carriesPlayer, boolean tracked) {
+        Outcome outcome = decide(cause, mobSourced, carriesPlayer);
+        boolean leftForTheReroute = outcome == Outcome.WORLD_HIT || outcome == Outcome.RIDDEN_FALL;
+        return !tracked && leftForTheReroute ? Outcome.REFUSED : outcome;
     }
 
     /**
@@ -60,14 +110,14 @@ public final class SummonWorldDamage {
     }
 
     /**
-     * AMENDMENT 1 (R1, R3; 2026-12-18): THE REROUTE'S KEY for a ridden fall: a FALL on a summon body that carries a
-     * player. {@code RpgListeners.onEnvironmentalDamage} prices it on a PLAYER's share (Ben, verbatim: "Same share as a
-     * player (Recommended)": the vanilla amount over a player's vanilla max, 20, times the summon's own max) and lands it
-     * as a MOB-side hit credited to the body. Keyed on the fall, never on the summon tag alone, so no other event on a
-     * summon that ever reaches the reroute uncancelled is priced or landed this way.
+     * THE REROUTE'S KEY for a world hit on a summon: a {@link Treatment#LANDS} cause on a summon body, ridden or not
+     * (2026-12-19; until then only a FALL while it carried a player, amendment 1 of 2026-12-18).
+     * {@code RpgListeners.onEnvironmentalDamage} prices it on a PLAYER's share (Ben, verbatim, for the ridden fall: "Same
+     * share as a player (Recommended)": the vanilla amount over a player's vanilla max, 20, times the summon's own max) and
+     * lands it as a MOB-side hit credited to the body. Keyed on the cause, never on the summon tag alone.
      */
-    public static boolean isRiddenFall(DamageCause cause, boolean summon, boolean carriesPlayer) {
-        return cause == DamageCause.FALL && summon && carriesPlayer;
+    public static boolean isWorldHit(DamageCause cause, boolean summon) {
+        return summon && treatment(cause) == Treatment.LANDS;
     }
 
     /**
