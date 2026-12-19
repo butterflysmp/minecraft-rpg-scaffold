@@ -4253,3 +4253,48 @@ to `Menu` or `MenuRouting` is needed; `EnchantCharge.targetLevel` has no default
 priced there.
 
 Running: the one-wear builder, the #606 reviewer. Waiting on Ben: the enchant builder (unequip).
+
+### 2026-12-19, 04:36 (clock read). BEN RULES ACCESSORIES TWICE. #606 REVIEWED: ONE REAL FINDING, CLOSED IN THE NEXT PR. THE UNEQUIP BUILD RESUMES
+
+**Two answers from Ben in a question dialog:**
+
+1. **Asked:** "Right click to unequip cannot work on accessories as they are built: an accessory's built-in enchant
+   is always on, and taking it off would reset its level and lose the XP spent. What should a right click do on an
+   accessory's enchant?" **Ben chose: "Make it work on accessories"** (the option read: change how accessories store
+   their enchants so one can be switched off and back on with its level kept; a bigger change to saved accessory
+   data). The seat had recommended the other option.
+2. **Asked:** "On accessories the four dyes don't fit: built-in enchants sit one per column, so the Healing Tome's
+   four land under Unique, Elemental, Common and Common, and their names would be yellow, blue, white and white.
+   What should accessories show?" **Ben answered in his own words: "Unique and three common ".** The seat's reading:
+   on an accessory, column 0 is the yellow "Unique Enchants" and columns 1 to 3 are each the white "Common
+   Enchants"; the names follow (yellow, then white). Written into the third brief (the hover and colours PR).
+
+**First-pass review of #606 `09371f8a` (Sonnet, READ only). CI on it, read by the seat: pass pass **
+
+- **F1, real, READ and hand-traced by it; the seat's ruling R6 did not foresee it:** `EnchantCodec.recapped`
+  returns `encode(capped(decodeUncapped(raw)))` when the cap cuts, and `decodeUncapped` has by then applied every
+  other repair (a level above the maximum clamped, an unreadable level made 0, a duplicate dropped, a slot with no
+  `:` emptied, a bad active index reset). So a string both over the cap and odd in another way has the other
+  repairs written back for good, where the carry used to move it raw. Reachable only by a corrupt or future-written
+  `v1` string that also holds four in a column; every repair is toward less enchanted.
+- **F2:** the dev command `/rpg enchant candidate` on a full column appends a fourth, which the re-mint cuts, and
+  still prints success.
+- Sound by its read: the twelve cells and four headers by hand, no collision with the chrome, the paint order, a
+  header click doing nothing, drag, number key and shift protection, the cap's logic, the loader's warning once a
+  load, every changed pre-existing test forced by three a column, the tier claim against the file list.
+- Its example by hand: `v1;a=1,b=2,c=3,d=3:3;e=1:0;:-1;f=0,g=0,h=0,i=0:-1` decodes to three a slot with slot 0's
+  active NONE, and is rewritten as `v1;a=1,b=2,c=3:-1;e=1:0;:-1;f=0,g=0,h=0:-1`.
+
+**THE SEAT'S RULINGS (scratch `u4\amend-enchant-unequip-1.md`, sent to the enchant builder, its context intact):**
+
+- **#606 is NOT amended** (two builders are stacked on its tip). F1 and F2 are closed in the next PR above it,
+  `u4/w-enchant-unequip`, and the squash bodies will say so.
+- **U5:** `GuaranteedEnchant` honours one more stored shape: the declared enchant at level 1 or more with nothing
+  active is an UN-EQUIPPED enchant, its level kept; un-equipped must read as OFF at every reader of an accessory
+  enchant's level, through a shared door or the builder STOPs. FULL, reason 2.
+- **U6 (F1):** the stored string is rewritten only when it is canonical (`encode(decodeUncapped(raw))` equals
+  `raw`), so the rewrite is the cut alone; any other string moves raw.
+- **U7 (F2):** the dev command refuses a candidate on a full column. **U8:** the stale "moves RAW" comments
+  corrected, `Keys.java` left (adapter) and owed.
+
+Running: the one-wear builder, the enchant builder (unequip, with U5 to U8).
