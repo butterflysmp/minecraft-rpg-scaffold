@@ -185,3 +185,43 @@ rare and below.
 
 **Not merging yet** (the seat, 2026-11-19): #219 waits until the fight stack (#216, #217, #218) is merged. Then it is
 rebased onto master, and the next gate's R0c predicts its Loaded line.
+
+## 6. THE FIRST WIRED SOURCE: THE DRAGON FIGHT'S REWARD (F11, `u4/g-dragon-reward`, 2026-12-18)
+
+*An addition; nothing above is rewritten. The fight side is `PLAN-dragon-fight.md` section 6.15.*
+
+Section 4's step 3, wired (Ben, 2026-11-18: "we will keep one guaranteed item per player but I want to build a
+cascading loot table system for all drops, not just this fight"). The "Status" line and sections 1.b, 3 and 4 above
+("Nothing in the game uses it", "No source", "No item is given") were true at `868df417` and are not true from this PR.
+
+- **`cascade.yml` gains ONE real source, `dragon_fight`:** its own tiers, legendary 0.02, epic 0.13, rare **1.0**
+  (SEAT PLACEHOLDERS 2026-12-18, the old game's odds); pools epic `[knell_beam, whisper_of_the_void]`, rare
+  `[voidren_eye]`, no legendary pool. It is the first source with a GUARANTEED last tier, the case `CascadeTable`'s
+  "only the last tier may be guaranteed" reading was written for.
+- **The empty legendary pool falls through** (Ben's "general skip that rarity"): the table's true odds are 2.000 /
+  12.740 / 85.260%, and what is GIVEN is epic 13.000% and rare 87.000% (EXECUTED, `FightRewardContentTest`).
+- **Its first epic pool.** Section 4's "an epic that lands falls through at EVERY source" no longer holds at this source.
+  The dev example still has no epic pool.
+- **The Loaded line** now ends `; 1 sources [dragon_fight]` (live) and `; 2 sources [dragon_fight,
+  dev_example_not_a_drop]` (dev). It still prints only the default's tiers.
+- **A source is now READ by content outside this folder:** `content/fights/dragon.yml`'s `reward.source`, checked by
+  `FightLoader` against the loaded tables (not loaded, a dev source, or able to give nothing are refused by name; core's
+  `FightRewards.alwaysGives`).
+- **Still open:** the content layout (section 5). The guaranteed-last-tier reading is now relied on by a shipped source.
+
+**2026-12-18, later the same day (F11 amendment 2): the pool is Ben's.** Word for word: "The Dragons Plume will join the
+reward pool". The source's pools are now legendary `[dragons_plume]`, epic `[knell_beam, whisper_of_the_void]`, rare
+`[voidren_eye]`. The bullets above that say "no legendary pool" and "the empty legendary pool falls through" are the first
+build's, kept as the record. **Nothing falls through at this source any more**, so what is given equals the table's own
+true odds, **EXECUTED** (`FightRewardContentTest`): legendary 2.000%, epic 12.740%, rare 85.260%; per item dragons_plume
+2.000%, knell_beam 6.370%, whisper_of_the_void 6.370%, voidren_eye 85.260%. The fall-through is still executed, on a
+fixture source (`FightRewardsTest`). `dragons_plume` is now named by two sources on a dev server (this one and
+`dev_example_not_a_drop`) and by one on a live server. The Loaded line does not move.
+
+**2026-12-18, later still (F11 amendment 3): the Voidren Eye is epic.** Ben, word for word: "A quick fix for update 4,
+Voidren Eye should be Epic rarity." The paragraph above is amendment 2's, kept as the record. The Eye moved to the epic
+pool (a pool holds only items of its own rarity), the rare pool went, and with it the rare tier: the source is now
+legendary 0.02, epic **1.0**, the epic the guaranteed last tier (a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN, forced by
+`FightLoader`'s always-gives check, not Ben's number). This is the first shipped source whose guaranteed last tier is not
+rare. What is given, **EXECUTED** (`FightRewardContentTest`): legendary 2.000%, epic 98.000%; per item dragons_plume
+2.000%, knell_beam 32.667%, whisper_of_the_void 32.667%, voidren_eye 32.667%. The Loaded line does not move.

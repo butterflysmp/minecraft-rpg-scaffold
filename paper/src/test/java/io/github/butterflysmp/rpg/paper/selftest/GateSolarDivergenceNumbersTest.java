@@ -190,7 +190,22 @@ class GateSolarDivergenceNumbersTest {
         assertTrue(dev.getLast().replace("Loaded 35 abilities", "Loaded 34 abilities").replace(" 68 visuals, ", " 67 visuals, ").startsWith("Loaded 34 abilities, 67 visuals"),
                 "control: only the abilities count moved from GATE-second-update's reading, and the visuals R2 added (RESTATED 2026-12-18: 68 -> 67 undone here)");
         String loot = dev.stream().filter(l -> l.startsWith("Loaded loot 'cascade'")).findFirst().orElseThrow();
+        // RESTATED 2026-12-18 (F11, the reward): the live tail is this head's (+ dragon_fight); the gate's own is below.
         assertTrue(loot.endsWith(GateSecondUpdateNumbersTest.LOOT_DEV_TAIL), loot);
+    }
+
+    /**
+     * THE LOOT TAIL GATE-solar-divergence's R0e READ ON ITS OWN HEAD, FROZEN with the gate: asserted ONLY against the
+     * gate's document (which breaks it across two lines, so the document's whitespace is collapsed). SPLIT 2026-12-18
+     * (F11, the reward): this head's tail is {@link GateSecondUpdateNumbersTest#LOOT_DEV_TAIL}.
+     */
+    static final String GATE_SOLAR_DIVERGENCE_OWN_HEAD_LOOT_DEV_TAIL = "; 1 sources [dev_example_not_a_drop]";
+
+    @Test
+    void r0e_theGatesOwnLootTailStaysInItsDocument() throws Exception {
+        String md = GateSolarDivergenceCommandTest.doc().replaceAll("\\s+", " ");
+        assertTrue(md.contains("`" + GATE_SOLAR_DIVERGENCE_OWN_HEAD_LOOT_DEV_TAIL + "`"),
+                "the gate's document keeps its own head's loot tail");
     }
 
     /** R0g: the pack this head serves, unchanged by the stack (no resourcepack file moved). */

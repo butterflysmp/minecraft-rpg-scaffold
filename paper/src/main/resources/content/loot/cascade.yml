@@ -2,9 +2,14 @@
 # land, the next rarest rarity is rolled and so on. In our world today, that would look something like this: Exotic 1%
 # then Legendary 3% then Epic 8% then Rare 12% and so on. Numbers are place holders.").
 #
-# NOTHING IN THE GAME ROLLS THIS YET: no mob, chest, fight or command is wired to it. The Loaded line prints each tier's
-# written chance and its TRUE odds (its chance times every miss above it), so the written 3% and the real 2.97% are both
-# visible.
+# ONE THING IN THE GAME ROLLS THIS (2026-12-18, F11, u4/g-dragon-reward): the dragon fight's reward, the source
+# dragon_fight below, named by content/fights/dragon.yml's reward: key. No mob or chest is wired to it. (Until that
+# date this said "NOTHING IN THE GAME ROLLS THIS YET".) The Loaded line prints each DEFAULT tier's written chance and its
+# TRUE odds (its chance times every miss above it), so the written 3% and the real 2.97% are both visible, then the
+# number of sources and their ids; it does not print a source's own tiers. Its pools (2026-12-18): legendary
+# dragons_plume (Ben's ruling), epic knell_beam, whisper_of_the_void and voidren_eye (Ben ruled the Eye epic, F11
+# amendment 3), and no rare pool. (Until amendment 3 this said "epic knell_beam and whisper_of_the_void, rare
+# voidren_eye".)
 #
 # Layout (CC's proposal, flagged):
 #   default:  the one cascade, rarest to commonest, each a rarity and a chance in [0, 1]. Only the last tier may be
@@ -33,7 +38,42 @@ default:
       chance: 0.20
     - rarity: common
       chance: 0.40
-sources: {}
+sources:
+  # THE DRAGON FIGHT'S REWARD (F11, the seat's brief, 2026-12-18). Ben, 2026-11-18: "we will keep one guaranteed item per
+  # player but I want to build a cascading loot table system for all drops, not just this fight". Each entrant still in
+  # the fight when the dragon dies rolls this once, his own roll (content/fights/dragon.yml, reward:).
+  dragon_fight:
+    tiers:
+      # SEAT PLACEHOLDER 2026-12-18: the old game's odds. OPEN FOR BEN. (cfde822's 2% legendary, the first draw.)
+      - rarity: legendary
+        chance: 0.02
+      # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN. GUARANTEED (1.0), now the last tier: a CONSEQUENCE of Ben's ruling that
+      # the Voidren Eye is epic (no rare item is left in the dragon's pool), not his own number. "One guaranteed item per
+      # player" needs a roll that always gives, and FightLoader refuses a reward source whose last tier may miss or has no
+      # pool. (F11 amendment 3, 2026-12-18. Until then this tier was "SEAT PLACEHOLDER 2026-12-18: the old game's odds.
+      # OPEN FOR BEN. (cfde822's 13% epic, of what the legendary missed.)" at chance 0.13, and a third tier followed:
+      # rare at 1.0, "SEAT PLACEHOLDER 2026-12-18: the old game's odds. OPEN FOR BEN. GUARANTEED (1.0), the last tier".)
+      - rarity: epic
+        chance: 1.0
+    # NO LEGENDARY POOL: Dragon's Plume is not added, because Ben has not said it is the dragon's. A legendary that lands
+    # (2%) FALLS THROUGH and the epic tier is rolled as usual (Ben, 2026-11-19: "general skip that rarity"), so what is
+    # GIVEN is epic 13% and rare 87% (FightRewardsTest and FightRewardContentTest execute both figures).
+    # 2026-12-18, LATER THE SAME DAY (F11 amendment 2): THE TWO SENTENCES ABOVE ARE THE FIRST BUILD'S, KEPT AS THE RECORD.
+    # Ben ruled the Plume in ("The Dragons Plume will join the reward pool"), so there IS a legendary pool now, nothing
+    # falls through, and what is given is the tiers' own odds: legendary 2%, epic 12.74%, rare 85.26%
+    # (FightRewardContentTest executes them).
+    # 2026-12-18, LATER STILL (F11 amendment 3): THE SENTENCE ABOVE IS AMENDMENT 2'S, KEPT AS THE RECORD. Ben: "A quick fix
+    # for update 4, Voidren Eye should be Epic rarity." The Eye moved to the epic pool, the rare pool and the rare tier
+    # went, and epic became the guaranteed last tier, so what is given is legendary 2%, epic 98%: per item, as
+    # FightRewardContentTest executes them, dragons_plume 2.000%, and knell_beam, whisper_of_the_void and voidren_eye
+    # 32.667% each.
+    pools:
+      # Ben, 2026-12-18: "The Dragons Plume will join the reward pool". HIS ruling, not a placeholder.
+      legendary: [dragons_plume]
+      # Ben, of knell_beam (PLAN-weapon-tiers.md): "Nothing right now, It will be a dragon drop later". Ben, 2026-12-18,
+      # gave the Whisper of the Void and the Voidren Eye as reward items in his own words. Ben, 2026-12-18: "A quick fix
+      # for update 4, Voidren Eye should be Epic rarity." (Until then the Eye was the rare pool, rare: [voidren_eye].)
+      epic: [knell_beam, whisper_of_the_void, voidren_eye]
 
 # DEV ONLY (the seat's queue, item 6): an EXAMPLE source for `/rpg loot roll`, loaded ONLY on a dev server and used by
 # nothing in the game. It is named so it cannot be mistaken for a drop source: every dev source starts dev_, and no real
@@ -48,7 +88,11 @@ sources: {}
 # Ember staff is also a dev weapon and should be slated for deletion", feat/ember-staff-deleted) and left the rare
 # pool, which holds four. knell_beam (2026-11-21, feat/knell-beam) is the first EPIC item, so "no content is epic
 # today" above is no longer true; it joins NO pool (Ben: "It will be a dragon drop later"), so this source still has no
-# epic pool and an epic that lands is still skipped.
+# epic pool and an epic that lands is still skipped. (2026-12-18, F11: knell_beam now joins exactly ONE pool, the real
+# source dragon_fight's above, on those words of Ben's. THIS dev source still has no epic pool, and still skips an epic.)
+# (2026-12-18, F11 amendment 2: dragons_plume, in this source's legendary pool below, now ALSO joins the real source
+# dragon_fight's legendary pool, on Ben's "The Dragons Plume will join the reward pool". On a live server it is in that
+# one pool; on a dev server, in two.)
 # 2026-11-30 (the seat's D3): the six accessories Ben marked as dev items slated for deletion ("First I'd like to mark the
 # following accessories as dev items and slated for deletion") left this source: no loot table may name a dev item, and
 # LootLoader refuses the WHOLE file for one, BY NAME. Until then the rare pool held brawlers_gauntlet, fletchers_quiver

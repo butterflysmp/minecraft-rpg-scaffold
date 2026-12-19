@@ -114,5 +114,6 @@ public final class ArenaSite implements FightSite {
         return roster.check(tick, aliveInside);
     }
 
-    Set<UUID> entrants() { return Set.copyOf(entrants); }
+    /** F11: a copy, in entry order (Set.copyOf would lose the order the reward's rolls follow). */
+    @Override public Set<UUID> entrants() { return java.util.Collections.unmodifiableSet(new LinkedHashSet<>(entrants)); }
 }

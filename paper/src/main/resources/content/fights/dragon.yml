@@ -211,3 +211,12 @@ fodder:
   # SEAT PLACEHOLDER 2026-12-18: ONE cap for every fodder body alive, the trickle's and the groups' Endermen together. A
   # group's fodder past it is skipped, and the group is released anyway.
   max_alive_all_fodder: 12
+
+# THE REWARD (step F11, the seat's brief, 2026-12-18). Ben, 2026-11-18: "we will keep one guaranteed item per player but I
+# want to build a cascading loot table system for all drops, not just this fight". OPTIONAL: absent, a win gives nothing.
+# The source is a cascade source by id (content/loot/cascade.yml, sources:), checked at load by FightLoader: a source that
+# is not loaded, starts dev_, or might roll nothing (its last tier not guaranteed, or that tier's pool empty) refuses this
+# whole file by name. Each entrant still in the fight when the dragon dies, downed included, gets ONE item, his own roll
+# (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN).
+reward:
+  source: dragon_fight

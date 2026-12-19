@@ -49,11 +49,28 @@ public final class FightLoader {
 
     public FightLoader(Logger log, Predicate<String> mobKnown, Predicate<String> soundKnown,
                        java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.mob.MobDefinition>> mobDefs) {
+        this(log, mobKnown, soundKnown, mobDefs, null);
+    }
+
+    /**
+     * F11 (2026-12-18): {@code rewardSources} answers a cascade source by id from the LOADED loot tables (the plugin's
+     * own {@code loot} map, which {@code RpgPlugin} loads before the fights: no second registry). With it, a
+     * {@code reward:} naming a source that is not loaded, is a dev source, or might give nothing is REFUSED by name. Under
+     * the constructors above it is {@code null} and the reward's source is recorded UNCHECKED and unresolved (the tests
+     * that predate F11 and load the shipped file without the cascade); the plugin always passes it.
+     */
+    public FightLoader(Logger log, Predicate<String> mobKnown, Predicate<String> soundKnown,
+                       java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.mob.MobDefinition>> mobDefs,
+                       java.util.function.Function<String, java.util.Optional<LootContent.Source>> rewardSources) {
         this.log = log;
         this.mobKnown = mobKnown;
         this.soundKnown = soundKnown;
         this.mobDefs = mobDefs;
+        this.rewardSources = rewardSources;
     }
+
+    /** F11: the loaded cascade's sources by id, or {@code null} (unchecked; see the five-argument constructor). */
+    private final java.util.function.Function<String, java.util.Optional<LootContent.Source>> rewardSources;
 
     /** Every {@code *.yml} in the directory, by file id. A refused file is absent and named. */
     public Map<String, FightContent> loadAll(File dir) {
@@ -106,7 +123,48 @@ public final class FightLoader {
                 f.dragon().attacks().breathPerSecond(), f.dragon().attacks().contactHitIntervalTicks(),
                 f.revive().radiusBlocks(), f.revive().seconds(), f.revive().healthFraction(),
                 f.revive().maxRevives().isEmpty() ? "no limit" : "at most " + f.revive().maxRevives().getAsInt(),
-                f.revive().label(), wavesClause(f.waves()));
+                f.revive().label(), wavesClause(f.waves())) + rewardClause(f.reward());
+    }
+
+    /** F11 (2026-12-18): the loaded line's last clause, the win's reward source or none. */
+    static String rewardClause(java.util.Optional<FightContent.Reward> reward) {
+        return reward.map(r -> "; reward from '" + r.sourceId() + "'").orElse("; no reward");
+    }
+
+    /**
+     * {@code reward:} (step F11, the seat's brief, 2026-12-18). OPTIONAL: absent, empty (a win gives nothing). Present, it
+     * needs {@code source:}, a cascade source's id that is not a dev source ({@code dev_}); and, when the loader was
+     * given the cascade, a source that is LOADED and ALWAYS GIVES an item (its last tier guaranteed and that tier's pool
+     * not empty, core's {@code FightRewards.alwaysGives}). Each refusal names the key and the reason, so a reward that
+     * could roll nothing is found at load, never at a win.
+     */
+    private java.util.Optional<FightContent.Reward> reward(ConfigurationSection root) {
+        if (!root.contains("reward")) return java.util.Optional.empty();
+        ConfigurationSection r = section(root, "reward");
+        String source = r.getString("source");
+        if (source == null || source.isBlank()) {
+            throw new IllegalArgumentException("reward needs 'source:', a cascade source's id (content/loot/)"
+                    + (r.contains("source") ? ", got '" + r.get("source") + "'" : ", and it is missing"));
+        }
+        if (source.startsWith(LootLoader.DEV_PREFIX)) {
+            throw new IllegalArgumentException("reward.source '" + source + "' is a dev source (it starts '"
+                    + LootLoader.DEV_PREFIX + "'): a fight's reward must name a real source");
+        }
+        if (rewardSources == null) return java.util.Optional.of(new FightContent.Reward(source, null));
+        LootContent.Source s = rewardSources.apply(source).orElseThrow(() -> new IllegalArgumentException(
+                "reward.source '" + source + "' names no source in the loaded cascade (content/loot/, sources:)"));
+        if (!s.table().guaranteed()) {
+            io.github.butterflysmp.rpg.core.loot.CascadeTable.Tier last = s.table().tiers().getLast();
+            throw new IllegalArgumentException("reward.source '" + source + "' is not guaranteed: its last tier, "
+                    + last.rarity().name().toLowerCase(Locale.ROOT) + " at " + last.chance()
+                    + ", may miss, and a fight's reward must always give one item");
+        }
+        if (!io.github.butterflysmp.rpg.core.fight.FightRewards.alwaysGives(s.table(), s.pools())) {
+            throw new IllegalArgumentException("reward.source '" + source + "' has no pool for its guaranteed tier "
+                    + s.table().tiers().getLast().rarity().name().toLowerCase(Locale.ROOT)
+                    + ", so a roll may give nothing, and a fight's reward must always give one item");
+        }
+        return java.util.Optional.of(new FightContent.Reward(source, s));
     }
 
     /**
@@ -187,7 +245,7 @@ public final class FightLoader {
         double reach = positive(fx, "participant_radius_blocks");
         return new FightContent(id, settings, look, mob, refused, crystalRadius, crystalHeight, lit, reach,
                 arena(section(root, "arena"), settings), dragon(section(root, "dragon")), landingLightning,
-                revive(section(root, "revive")), waves(section(root, "waves"), section(root, "fodder")));
+                revive(section(root, "revive")), waves(section(root, "waves"), section(root, "fodder")), reward(root));
     }
 
     /**

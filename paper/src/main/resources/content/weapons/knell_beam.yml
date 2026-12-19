@@ -24,8 +24,10 @@
 # Unbreaking is never offered on it (U1: unbreaking requires: durability). Until then it could roll here and grant
 # nothing (NAME THE QUANTITY's eligibility half failed, as on the flint and crystal staves).
 #
-# NOT IN ANY LOOT POOL, AND NO RECIPE (Ben: "It will be a dragon drop later"). It is the first epic item, and cascade.yml's
-# dev source still has no epic pool: an epic that lands is still skipped there.
+# IN EXACTLY ONE LOOT POOL, THE DRAGON'S, AND NO RECIPE (Ben: "It will be a dragon drop later"). Since 2026-12-18 (F11,
+# u4/g-dragon-reward) it is in the epic pool of cascade.yml's real source dragon_fight, the dragon fight's reward, and in
+# no other source. Until then this read "NOT IN ANY LOOT POOL". It is the first epic item, and cascade.yml's dev source
+# still has no epic pool: an epic that lands is still skipped there.
 
 id: knell_beam
 display_name: "Knell Beam"                 # SEAT PLACEHOLDER 2026-11-21: the old weapon's name
