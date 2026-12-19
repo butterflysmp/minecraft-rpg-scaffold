@@ -157,6 +157,22 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * item into a menu's input slot, and back out of a vault cell.
          */
         SHIFT_CLICK,
+        /**
+         * {@code "<material>"} (GATE-fourth-update, the seat's amendment 1, driver D2, 2026-12-19): the same
+         * {@code InventoryClickEvent SHIFT_LEFT MOVE_TO_OTHER_INVENTORY} as {@link #SHIFT_CLICK}, on the first slot of the
+         * view's BOTTOM half (his own inventory) holding a stack of that vanilla material that carries no persistent key of
+         * ours, so {@code MenuRouting.shiftMove} moves the whole stack into the open menu ({@link SelfTestShiftMaterial}).
+         * The Anvil screen's repair material (#605). Logs {@code DRIVE shift-click-material ...}.
+         */
+        SHIFT_CLICK_MATERIAL,
+        /**
+         * {@code "<dx> <dy> <dz>"} (GATE-fourth-update, the seat's amendment 1, driver D1, 2026-12-19): break the ONE block
+         * at that offset from his block with his main-hand item, through {@code Player#breakBlock}, which reaches
+         * {@code ServerPlayerGameMode.destroyBlock}: {@code BlockBreakEvent}, then vanilla's block wear
+         * ({@code ItemStack.mineBlock}) and the drops. It skips the dig time, the reach check, the client's dig packets,
+         * {@code BlockDamageEvent} and the swing ({@link SelfTestBreakBlock}). Logs {@code DRIVE break_block ...}.
+         */
+        BREAK_BLOCK,
         /** {@code Player#closeInventory}. */
         CLOSE,
         /** Log the open screen ({@code menu}) or the held item ({@code held}): names, lore, colours as the server built them. */
