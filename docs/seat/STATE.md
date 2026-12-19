@@ -3595,3 +3595,23 @@ lava-sound branch.** Branch `u4/r-durability-by-rarity`, FULL. The seat's ruling
 - Not in it: repair, the Breacher, vanilla wear on swords and spears.
 
 The lava-sound builder is still running; `u4/q-lava-sound` is not on the wire.
+
+### 2026-12-19, 02:14 (clock read). BEN RULES THE BREACHER: "Yes, the Breacher should wear one a shot"
+
+**A correction, the seat's error again:** the entry above is headed "about 02:20"; its commit is stamped 02:12. From
+this entry on a time in a heading is read from the clock or left out.
+
+- **The seat's ask, as Ben read it:** "Should the Breacher wear one durability a shot, like the Boltor?" He was told
+  its own notes say it should, that the code wears a weapon only on a basic attack and the Breacher's shot does not
+  count as one, and that the Dragon's Breath also never wears and is written down as intended.
+- **BEN, 2026-12-19, verbatim: "Yes, the Breacher should wear one a shot".**
+- **What it binds (the seat's reading):** the Breacher only. The Dragon's Breath and the Skreel Spear's Pounce stay
+  as they are. How the Breacher's shot comes to be charged (the rule today is "first damage effect is
+  `weapon_damage`", and the Breacher's is a literal `damage: 40`) is mechanism, the seat's, to be chosen from a READ.
+- **Told to Ben in the same message, no answer asked:** an ore-patch hit wears no pickaxe; vanilla wear can still
+  reach our swords and spears with no floor, and the seat will brief the tools' floor (#599) for weapons as following
+  from his tools ruling; repair's layout will be shown to him before anything is built.
+- **Not briefed yet.** The Breacher's wear and the weapons' floor go in ONE brief ("the wear gaps"), stacked after
+  the durability PR, so the wear code is edited by one builder at a time.
+- The lava-sound builder has run four mutations and is in its final verify (its scratch files, read by name and
+  time only); `u4/q-lava-sound` is not on the wire.
