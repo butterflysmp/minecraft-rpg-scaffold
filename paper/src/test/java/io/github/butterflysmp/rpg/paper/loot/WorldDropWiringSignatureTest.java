@@ -120,7 +120,9 @@ class WorldDropWiringSignatureTest {
         assertTrue(death.contains("has(adapters.keys().mobId, PersistentDataType.STRING)"));
         assertFalse(death.contains("getKiller"), "vanilla's lastHurtByPlayer is not our credit");
         String system = code(Path.of("health", "MobDeathSystem.java"));
-        assertEquals(1, count(system, "credit.during(mob.getUniqueId(), killer, () -> {\n            mob.setHealth(0);\n        });"));
+        // 2026-12-18: the death runs inside FireKill.die (a fire kill dies alight), still inside the credit.
+        assertEquals(1, count(system, "credit.during(mob.getUniqueId(), killer, () -> {\n"
+                + "            FireKill.die(cooks, fireOf(mob), () -> {\n                mob.setHealth(0);\n            });\n        });"));
         assertEquals(1, count(system, "mob.setHealth(0)"), "no death outside the credit");
     }
 

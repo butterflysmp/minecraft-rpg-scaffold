@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.health;
 
+import io.github.butterflysmp.rpg.core.combat.FireKill;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthChange;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthListener;
 import io.github.butterflysmp.rpg.paper.scheduler.Scheduler;
@@ -108,8 +109,14 @@ public final class MobDeathSystem implements HealthListener {
         // nameplate AND the custom HP store.
         // W3 (the seat's loot brief, 2026-12-15): the SAME killer is held for the length of this call, which raises
         // EntityDeathEvent inside it, so a world drop asks OUR credit and never vanilla's lastHurtByPlayer.
+        // A FIRE KILL DIES ALIGHT (Ben's bug, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): a fire-element killing hit
+        // sets an unlit mob alight immediately before setHealth(0), so vanilla's loot table cooks its food. The rule and
+        // its restore (a death that does not happen puts the fire back) are core's FireKill.
+        boolean cooks = FireKill.cooks(change);
         credit.during(mob.getUniqueId(), killer, () -> {
-            mob.setHealth(0);
+            FireKill.die(cooks, fireOf(mob), () -> {
+                mob.setHealth(0);
+            });
         });
 
         // THE KILL STATISTIC, which setHealth(0) does not award.
@@ -148,5 +155,14 @@ public final class MobDeathSystem implements HealthListener {
      */
     static boolean shouldKill(HealthChange change) {
         return change.reachedZero() && !change.targetIsPlayer();
+    }
+
+    /** The mob's fire, as {@link FireKill#die} reads and sets it. On the mob's own thread, as onChange runs. */
+    private static FireKill.Body fireOf(LivingEntity mob) {
+        return new FireKill.Body() {
+            @Override public int fireTicks() { return mob.getFireTicks(); }
+            @Override public void fireTicks(int ticks) { mob.setFireTicks(ticks); }
+            @Override public boolean dead() { return mob.isDead(); }
+        };
     }
 }
