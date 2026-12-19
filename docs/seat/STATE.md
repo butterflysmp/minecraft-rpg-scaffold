@@ -5159,3 +5159,37 @@ restated counts, the edit to the update-4 numbers test).
 
 **BRIEF W is with a builder: `u5/c-voidren-eye-deleted` on `48a83e19`**, in parallel with the review (the seat
 restacks if #613 is amended).
+
+### 2026-12-19, 14:15 (clock read). #613 REVIEWED: ONE DEFECT AND ONE HARDENING; AMENDMENT 1 IS OUT
+
+**CI on `48a83e19` when read: pull_request completed success | push completed success.**
+
+**First-pass review of #613 (its word; READ from origin, nothing run): 2 findings, everything else checked clean.**
+- **DEFECT, CONFIRMED BY THE SEAT'S OWN READ of `48a83e19`:** a mob's blast (`MobBlaster`'s landing), a pounce
+  (`MobPouncer.land`) and a drag (`ImplosionDrags.step`) each call `setVelocity` on their victims after the
+  damage call. The one sides table says MOB -> SUMMON is yes, so the Eye is a victim: its damage is refused, but it is
+  thrown or dragged. The builder guarded only `applyKnockback` and `applyPull`. **The seat's brief said "takes no
+  damage from anything" and listed causes, never the three direct velocity writes; the seat's read of the PR missed
+  them too.** Ben was told "nothing can hurt, push or kill it" before the review came back: that sentence was the
+  builder's claim relayed without its limit. To be corrected to him.
+- **HARDENING (the reviewer's PLAUSIBLE):** the set's pass runs in the reconcile loop before the stat reconciles, and
+  a `RuntimeException` out of it (a throw from `World.spawn`) would stop the wearer's whole health loop until
+  respawn or rejoin. `armorStrikes.pass` has the same exposure today.
+- Checked clean by it: `liveWeapons` is a copy; REPLACE removes the old body once; no endless replace
+  (`Summon.cast` stores the clamped score and every piece score is already clamped); the cap's verdicts unchanged
+  without a set key; nothing rebuilds a `Summon` and resets `canBeHurt`; a vanilla damage event on it is CANCELLED,
+  not zeroed, `/kill` and the void included; `hides` is read only by mob targeting code; the dismiss cannot match a
+  set key; the update-4 numbers test was not weakened; every restated count is explained by four pieces or two files.
+- GAPS: nothing executes `ArmorSummonDriver.pass` (source-text tests only); vanilla's own displacement (a TNT push,
+  collision, a splash potion, the look of flames) is unblocked and unread; a quit race could re-spawn a body the
+  backstop then removes.
+
+**AMENDMENT 1, to the same builder (resumed in its worktree), a SECOND commit on `u5/b-voidren-set`:**
+- A1: an unhurtable body is NOT A VICTIM of a mob's blast, pounce or drag (no damage call, no velocity, no
+  safe-landing arm), done where the victim sets are built if one predicate serves; the sides table unchanged; a
+  weapon-cast summon still struck; a sweep of every `setVelocity` / `teleport` / `setFireTicks` /
+  `addPotionEffect` / `damage` that can reach a summon, as a table; vanilla displacement left and listed UNREAD.
+- A2: a `RuntimeException` out of the set's pass is caught at the pass, warned once, and the loop goes on; three
+  READs first (what `RepeatingTask.step` does, whether `World.spawn` throws, what a throw after `place` leaves).
+  The strikes' same exposure is reported, not changed.
+- W (`u5/c-voidren-eye-deleted`) keeps building on `48a83e19`; the seat restacks it onto the amended head.
