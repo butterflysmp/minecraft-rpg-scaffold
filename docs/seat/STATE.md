@@ -3783,3 +3783,40 @@ heads.
 - **CI on `911f911b`:** pending when read.
 
 **A first-pass review (Sonnet, READ only) of #603 is running**, asked in particular to walk the carry by hand.
+
+### 2026-12-19, 02:52 (clock read). #603: CI GREEN; THE FIRST-PASS REVIEW; THE SEAT'S D3 WAS TOO STRICT. AMENDMENT 2 (A1 TO A5) IS WITH THE BUILDER
+
+**CI on #603 `911f911b`, read by the seat:** both runs `pass`.
+
+**First-pass review (Sonnet, READ only) of `911f911b`:**
+
+- **The carry, walked by hand, no defect:** every caller passes the OLD stack's meta and material and the fresh
+  item's; an old slingshot carrying 384 with 100 used arrives at 155 of 596; an item with no durability arrives
+  unworn; after the first re-mint the maxima are equal and nothing is rescaled twice. The mints write the component
+  before the lore and before a remint's carry. No other path creates gear of ours around the mints (its grep; the
+  craft path INFERRED). Hard rules, scope and D1 to D8: no finding. It ran nothing and read no jar.
+- **Finding 1, and it is the seat's error; both facts then READ by the seat at origin.** D3 told the loader to
+  REFUSE `max_damage:` on any weapon. `WeaponLoader.loadAll` catches a refusal as "Skipping malformed weapon", and
+  `saveResource(path, false)` never overwrites. So on a server whose content does not follow the jar
+  (`ContentFollowJar.enabled` defaults to `!devServer`: off on a dev server, on for a live one, unless the owner
+  wrote `follow-jar: false`), the old `slingshot.yml` and `gilded_slingshot.yml` still author the key and BOTH
+  SLINGSHOTS VANISH from the game. A default live server is not affected; every dev boot of this branch on an old
+  `run/` folder would have been.
+- **Finding 2:** `durability.yml` does reach an upgraded server (absent files are saved; follow-jar writes it too),
+  but the two single-file loaders differ: `WorldDamageLoader` warns and falls back, `DurabilityLoader` throws.
+- **Finding 3:** the tier is right; its stated reason omits `paper/**/adapter/**` (`AdapterContext`) and reason 5.
+- Smaller: a quoted key escapes the repeated-key scan; the try-it line's two commands were not checked by it.
+
+**THE SEAT'S RULINGS (scratch `u4\amend-durability-2.md`, sent to the same builder, its context intact):**
+
+- **A1.** A stale `max_damage:` is IGNORED WITH ONE WARNING that names `content/durability.yml`; the weapon loads and
+  takes its number from the table. On any weapon.
+- **A2 (the builder's 7a, now ruled).** A refused or absent `durability.yml` logs one SEVERE Refusing line and the
+  table is the jar's own copy, read through the same strict rules; only a refused jar copy throws. Never "no
+  table": that would re-number every held item to its material's maximum at the next join and back again.
+- A3, the repeated-key scan agrees with the parser. A4, the PR body's tier reasons and the refused-file section.
+  A5, the try-it line's commands confirmed by a READ of `RpgCommand`.
+- One new commit on `911f911b`, a fast-forward.
+
+**Next, written while it builds:** the wear-gaps brief (the Breacher wears one a shot; the tools' floor for our
+swords and spears), to stack on #603's amended head. Repair waits for Ben's answer on the confirm button.
