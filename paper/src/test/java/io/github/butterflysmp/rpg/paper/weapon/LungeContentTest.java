@@ -36,8 +36,10 @@ class LungeContentTest {
 
     private static final Set<String> ELEMENTS = Set.of("fire", "kinetic", "nature", "undead", "void", "water", "wither");
     private static final Path CONTENT = Path.of("src", "main", "resources", "content");
+    // RESTATED 2026-12-18 (K1: + skreel_spear): the Skreel Spear is a netherite_spear with the same kinetic_weapon, so
+    // lunge.yml lists it; until this date the seven vanilla spears.
     static final List<String> SPEARS = List.of("copper_spear", "diamond_spear", "golden_spear", "iron_spear",
-            "netherite_spear", "stone_spear", "wooden_spear");
+            "netherite_spear", "skreel_spear", "stone_spear", "wooden_spear");
 
     private static Logger into(List<String> lines) {
         Logger log = Logger.getLogger("LungeContentTest-" + System.nanoTime());
@@ -84,7 +86,7 @@ class LungeContentTest {
         assertEquals("Lunge", l.displayName());
         assertEquals(EnchantEffect.LUNGE, l.effect());
         assertEquals(CarriedVanillaLunge.VANILLA_MAX_LEVEL, l.maxLevel(), "vanilla's maximum level");
-        assertEquals(new TreeSet<>(SPEARS), new TreeSet<>(l.weapons()), "all seven spears");
+        assertEquals(new TreeSet<>(SPEARS), new TreeSet<>(l.weapons()), "all seven spears and the Skreel Spear (RESTATED 2026-12-18, K1)");
         assertFalse(l.guaranteed(), "not guaranteed");
     }
 
@@ -107,7 +109,7 @@ class LungeContentTest {
             }
         }
         assertEquals(new TreeSet<>(SPEARS), rolls);
-        assertEquals(44 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
+        assertEquals(45 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-18 (K1): 44 -> 45, + skreel_spear. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N2 and N5: a spear carries vanilla's lunge at exactly our active level; none when inactive or absent. */
@@ -133,7 +135,7 @@ class LungeContentTest {
             asked++;
             assertEquals(0, carried(w.id(), activeAt(3)), w.id());
         }
-        assertEquals(44 - 7, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
+        assertEquals(45 - 8, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-18 (K1): 44 - 7 -> 45 - 8, + skreel_spear, which carries it. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N1: the table line, at each level, from U1's read. SEAT PLACEHOLDER 2026-12-14. */

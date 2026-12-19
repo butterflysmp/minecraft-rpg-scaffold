@@ -220,8 +220,44 @@ final class AbilitySchema {
             // ContentValidator. CastSpec.Devour judges the values, by name.
             case "devour" -> new CastSpec.Devour(reqDouble(s, "radius"), reqDouble(s, "max_health_fraction"),
                     reqInt(s, "souls_per_body"), req(s, "element"), s.getString("visual"));
+            // THE HELD-SHIFT POUNCE (the Skreel Spear, K2, 2026-12-18): every number REQUIRED (a default would be a number
+            // nobody ruled); the visuals optional, resolved by ContentValidator. CastSpec.Pounce judges the values, by name,
+            // and WeaponDefinition refuses it anywhere but a melee weapon's sneak_charge trigger.
+            case "pounce" -> parsePounce(s);
             default -> throw new IllegalArgumentException("Unknown cast type: " + type);
         };
+    }
+
+    /**
+     * A {@code type: pounce} cast (K2):
+     *
+     * <pre>
+     * cast:
+     *   type: pounce
+     *   charge_ticks: 20
+     *   range: 12
+     *   launch_vertical: 1.2
+     *   radius: 3.0
+     *   knockback: { horizontal: 0.7, vertical: 0.4 }
+     *   charge_visual: skreel_spear_charge     # optional, with charge_every_ticks
+     *   charge_every_ticks: 5
+     *   start_visual: ...                      # optional, and the three below
+     *   full_visual: ...
+     *   launch_visual: ...
+     *   land_visual: ...
+     * </pre>
+     */
+    static CastSpec.Pounce parsePounce(ConfigurationSection s) {
+        ConfigurationSection kb = s.getConfigurationSection("knockback");
+        if (kb == null) throw new IllegalArgumentException("a pounce needs a 'knockback:' section (horizontal, vertical)");
+        String charge = s.getString("charge_visual");
+        if (charge != null && !s.contains("charge_every_ticks")) {
+            throw new IllegalArgumentException("a pounce's charge_visual needs charge_every_ticks");
+        }
+        return new CastSpec.Pounce(reqInt(s, "charge_ticks"), reqDouble(s, "range"), reqDouble(s, "launch_vertical"),
+                reqDouble(s, "radius"), reqDouble(kb, "horizontal"), reqDouble(kb, "vertical"), charge,
+                s.getInt("charge_every_ticks", 0), s.getString("start_visual"), s.getString("full_visual"),
+                s.getString("launch_visual"), s.getString("land_visual"));
     }
 
     /**
@@ -374,6 +410,8 @@ final class AbilitySchema {
                     "it reads every weaker body once at the cast; a second shot would halve them again unruled");
             case CastSpec.Window ignored -> throw notRepeatable("window",
                     "it is one timed window of the Ability Stone; a volley of windows is nothing anyone has ruled");
+            case CastSpec.Pounce ignored -> throw notRepeatable("pounce",
+                    "it is launched by a held Shift, one charge per player; a volley of pounces is nothing anyone has ruled");
         }
         return inner;
     }

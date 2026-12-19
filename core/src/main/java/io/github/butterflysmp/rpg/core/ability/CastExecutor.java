@@ -76,6 +76,27 @@ public final class CastExecutor {
         return this;
     }
 
+    /**
+     * EACH BODY A PULSE FRONT STRUCK, REPORTED (the Skreel Spear's landing, K2, 2026-12-18): the body and the front's fixed
+     * origin, on the ring's own tick and thread, AFTER the front's on_hit landed on it. Null, and nothing reported, for every
+     * executor but the one that sets it ({@link #onPulseHit}): Smolder's and the crash's never do, so they strike as before.
+     * It exists because a {@code knockback} in a pulse's on_hit is handed the victim's own position as its origin
+     * ({@link #ringPass}) and so pushes nowhere; the pounce's push is the Skreel's, away from the landing point and up.
+     */
+    private PulseHitReport pulseHitReport;
+
+    /** K2: the report out of each pulse strike. Called on the ring's thread; it must not block. */
+    @FunctionalInterface
+    public interface PulseHitReport {
+        void struck(Combatant body, Vec3 origin);
+    }
+
+    /** K2: this executor reports each body a pulse front strikes to {@code report}. Returns this, for a chained blastAt. */
+    public CastExecutor onPulseHit(PulseHitReport report) {
+        this.pulseHitReport = report;
+        return this;
+    }
+
     public CastExecutor(CombatWorld world) {
         this(world, () -> {});
     }
@@ -401,6 +422,11 @@ public final class CastExecutor {
             // charged (StoneCaster). One arriving here is a wiring defect, named.
             case CastSpec.Window w -> throw new IllegalStateException("a window cast reached the engine; the Ability Stone"
                     + " opens it after the cast is charged");
+            // A POUNCE NEVER REACHES THE ENGINE (the Skreel Spear, K2, 2026-12-18): the held-Shift charge launches it after
+            // the trigger is charged (PounceCharges), and only its LANDING comes here, as blastAt. One arriving here is a
+            // wiring defect, named.
+            case CastSpec.Pounce p -> throw new IllegalStateException("a pounce cast reached the engine; the held-Shift"
+                    + " charge launches it after the trigger is charged");
         }
     }
 
@@ -633,6 +659,7 @@ public final class CastExecutor {
             }).applyAll(ability.onHit(), caster, hit.body(), hit.body().state().position());
             world.tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine.hit(label, caster.id(), n,
                     hit.body().id(), hit.dist(), sent[0]));
+            if (pulseHitReport != null) pulseHitReport.struck(hit.body(), origin);   // K2: the pounce's push, after the hit
         }
 
         if (t >= spec.travelTicks()) return;
@@ -1958,6 +1985,7 @@ public final class CastExecutor {
             case CastSpec.ConsumedBurst ignored -> throw new IllegalStateException(notRepeatable("consumed_burst"));
             case CastSpec.Devour ignored -> throw new IllegalStateException(notRepeatable("devour"));
             case CastSpec.Window ignored -> throw new IllegalStateException(notRepeatable("window"));
+            case CastSpec.Pounce ignored -> throw new IllegalStateException(notRepeatable("pounce"));
         }
     }
 

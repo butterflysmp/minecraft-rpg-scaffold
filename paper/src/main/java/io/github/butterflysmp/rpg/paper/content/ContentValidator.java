@@ -829,6 +829,21 @@ public final class ContentValidator {
                 checkCast(io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.crashAbility("check", "check", attack.crash()).cast(),
                         ownerLabel + " attack crash", problems);
             }
+            // THE HELD-SHIFT POUNCE (K2, 2026-12-18): five optional visuals, each presented at his feet (none along a line,
+            // so a sound in any is played once where it is presented). Each must name a loaded visual.
+            case CastSpec.Pounce pounce -> {
+                java.util.Map<String, String> named = new java.util.LinkedHashMap<>();
+                named.put("charge_visual", pounce.chargeVisual());
+                named.put("start_visual", pounce.startVisual());
+                named.put("full_visual", pounce.fullVisual());
+                named.put("launch_visual", pounce.launchVisual());
+                named.put("land_visual", pounce.landVisual());
+                named.forEach((key, id) -> {
+                    if (id != null && visuals.find(id).isEmpty()) {
+                        problems.add(ownerLabel + " names pounce " + key + " '" + id + "', which no visual defines");
+                    }
+                });
+            }
             // A CONSUMED BURST (Harvester, U3): its visual is presented once at the cast (a sound belongs there), and its
             // element is a damage effect's element, checked through the damage effect's own arm rather than a copy.
             case CastSpec.ConsumedBurst burst -> {

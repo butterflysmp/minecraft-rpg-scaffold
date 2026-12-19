@@ -579,6 +579,23 @@ class ContentValidatorTest {
     }
 
     /**
+     * K2 (the Skreel Spear, 2026-12-18): EVERY VISUAL A POUNCE NAMES is checked, each by its key; a defined one is no
+     * problem. Caused, not asserted present: no bundled content names a dangling pounce visual.
+     */
+    @Test
+    void aPounceNamesEachOfItsVisualsAndADanglingOneIsNamed() {
+        var registry = new AbilityRegistry();
+        registry.register(new AbilityDefinition("skreel_spear/sneak_charge", "Pounce", "kinetic", 120,
+                new ResourceCost("strength", 10), new CastSpec.Pounce(20, 12, 1.2, 3, 0.7, 0.4, "c", 5, "s", "f", "l",
+                "d"), List.of()));
+        var dangling = validator(visualsWith("c", "s", "l"), statusesWith()).validate(registry);
+        assertEquals(List.of("ability 'skreel_spear/sneak_charge' names pounce full_visual 'f', which no visual defines",
+                "ability 'skreel_spear/sneak_charge' names pounce land_visual 'd', which no visual defines"), dangling);
+        assertTrue(validator(visualsWith("c", "s", "f", "l", "d"), statusesWith()).validate(registry).isEmpty(),
+                "CONTROL: every one defined");
+    }
+
+    /**
      * M2 (2026-11-28): A PULSES SPIRAL'S VISUAL is checked as the ring's is: a dangling id is named, a sound in it is
      * named (drawn at every point of every arm on every tick), and a sound-free one is no problem. Caused, not asserted
      * present: no bundled content names a dangling or sounding spiral.

@@ -73,7 +73,10 @@ sources:
       # Ben, of knell_beam (PLAN-weapon-tiers.md): "Nothing right now, It will be a dragon drop later". Ben, 2026-12-18,
       # gave the Whisper of the Void and the Voidren Eye as reward items in his own words. Ben, 2026-12-18: "A quick fix
       # for update 4, Voidren Eye should be Epic rarity." (Until then the Eye was the rare pool, rare: [voidren_eye].)
-      epic: [knell_beam, whisper_of_the_void, voidren_eye]
+      # 2026-12-18 (the seat's brief K3): + skreel_spear. Ben, 2026-12-18, of the Skreel Spear: "This will drop from the
+      # dragon fight as well". Each epic item is now 98% / 4 = 24.5% (FightRewardContentTest executes it); until this
+      # date the pool was [knell_beam, whisper_of_the_void, voidren_eye], 32.667% each.
+      epic: [knell_beam, whisper_of_the_void, voidren_eye, skreel_spear]
 
 # DEV ONLY (the seat's queue, item 6): an EXAMPLE source for `/rpg loot roll`, loaded ONLY on a dev server and used by
 # nothing in the game. It is named so it cannot be mistaken for a drop source: every dev source starts dev_, and no real

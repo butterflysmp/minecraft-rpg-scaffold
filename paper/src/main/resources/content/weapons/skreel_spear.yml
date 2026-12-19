@@ -1,0 +1,68 @@
+# THE SKREEL SPEAR (the seat's brief K1 to K4, 2026-12-18). BEN, 2026-12-18, verbatim: "I'd also like to build a new Epic
+# Melee weapon. Skreel Spear. This will drop from the dragon fight as well. This comes with an ability. Hold shift to
+# charge up a jump attack similar to the Skreels attack."
+#
+#   display_name, rarity epic, class melee   BEN.
+#   element kinetic                          the seat's brief (every spear's).
+#   material netherite_spear                 SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: its look, its durability (the
+#                                            netherite sword's, by the house rule: ShippedDurability), its vanilla charge
+#                                            (the held right click, which this file does not bind, as every spear) and
+#                                            vanilla's Lunge (its kinetic_weapon component is the material's own).
+#   attack_damage 24                         SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN.
+#   attack_speed 0.870                       SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: the netherite spear's.
+#   the jab (left_click)                     the netherite spear's, exactly (netherite_spear.yml says what each key does).
+#   NO flavor, NO ability description        flair lines and descriptions are Ben's alone, and he gave none.
+#   NO craft_result, NO recipe               obtained from the dragon fight's reward only (content/loot/cascade.yml, the
+#                                            epic pool), and by /rpg give.
+
+id: skreel_spear
+display_name: "Skreel Spear"
+element: kinetic
+rarity: epic
+class: melee
+material: netherite_spear   # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN
+attack_damage: 24           # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN
+attack_speed: 0.870         # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: the netherite spear's
+triggers:
+  left_click:
+    cast:
+      type: melee
+      reach: 3.0
+      arc_degrees: 120
+    on_hit:
+      - type: weapon_damage
+        element: kinetic
+  # THE POUNCE (K2). BEN: "Hold shift to charge up a jump attack similar to the Skreels attack." Shift held with this spear
+  # in the main hand, on the ground, charges it; released at full charge, he is launched ONCE toward the point under his
+  # crosshair (within range) on the Skreel's arc, and where he comes down every HOSTILE MOB within the radius takes on_hit
+  # and the Skreel's push. No fall damage from that landing. Released early: nothing, no cost, no cooldown. Never while
+  # riding, flying, gliding, swimming, off the ground, downed, or within a dragon fight's revive radius of a downed ally.
+  # The cost and the cooldown are taken AT THE LAUNCH. Every number below is a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN.
+  # The seat's amendment 1 (2026-12-18): a blocker arriving with the release cancels it as one during the hold does (K5).
+  # The landing strikes only with THIS spear still in the main hand; swapped away in the air, he lands safely and is
+  # heard, and nothing is hit or pushed (K6, SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN).
+  sneak_charge:
+    name: "Pounce"            # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN
+    cooldown_ticks: 120       # SEAT PLACEHOLDER 2026-12-18: the Skreel's period_ticks (6 s), a multiple of 4
+    cost:
+      resource: strength
+      amount: 10              # SEAT PLACEHOLDER 2026-12-18: the Bone Club's jump_attack (Fracture) cost
+    cast:
+      type: pounce
+      charge_ticks: 20        # SEAT PLACEHOLDER 2026-12-18: the Skreel's windup_ticks (1 s)
+      range: 12               # SEAT PLACEHOLDER 2026-12-18: the Skreel's band far (12 blocks), horizontally
+      launch_vertical: 1.2    # SEAT PLACEHOLDER 2026-12-18: the Skreel's (8.19 blocks up, 29 ticks on level ground: PounceArcTest)
+      radius: 3.0             # SEAT PLACEHOLDER 2026-12-18: the Skreel's reach
+      knockback:
+        horizontal: 0.7       # SEAT PLACEHOLDER 2026-12-18: the Skreel's
+        vertical: 0.4         # SEAT PLACEHOLDER 2026-12-18: the Skreel's
+      charge_visual: skreel_spear_charge   # the Skreel's crit wind-up
+      charge_every_ticks: 5                # SEAT PLACEHOLDER 2026-12-18: the Skreel's every_ticks
+      start_visual: skreel_spear_start     # the Skreel's wind-up sound
+      full_visual: skreel_spear_full       # SEAT PLACEHOLDER 2026-12-18: the full cue
+      launch_visual: skreel_spear_launch   # the Skreel's launch sound
+      land_visual: skreel_spear_land       # the Skreel's landing sound
+    on_hit:
+      - type: damage
+        amount: 40            # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: x the spear's gear score / 100
+        element: kinetic

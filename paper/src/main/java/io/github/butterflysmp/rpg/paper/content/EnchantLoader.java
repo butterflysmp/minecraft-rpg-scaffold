@@ -494,6 +494,12 @@ public final class EnchantLoader {
             throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: a 'type: window' cast is opened only by"
                     + " the Ability Stone");
         }
+        // K7 (the seat's amendment 1, 2026-12-18): a granted trigger is a click, never a held Shift, so it may not launch a
+        // pounce (WeaponDefinition refuses one off 'sneak_charge' for a weapon's own triggers; a granted one is not seen there).
+        if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Pounce) {
+            throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: a 'type: pounce' cast belongs only"
+                    + " under a melee weapon's 'sneak_charge' trigger");
+        }
         // D3: an orb's shot must name a LOADED element, by name, as every behaviour's element must.
         if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Orb orb && orb.shot() != null
                 && !elementExists.test(orb.shot().element())) {

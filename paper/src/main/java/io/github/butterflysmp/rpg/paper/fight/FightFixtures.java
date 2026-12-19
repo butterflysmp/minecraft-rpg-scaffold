@@ -564,6 +564,15 @@ public final class FightFixtures {
     }
 
     /**
+     * K2 (2026-12-18): whether he stands where his held Shift would revive a downed ally, in the arena fight that holds
+     * him ({@link FightInstance#inReviveReach}). No running fight holds him: false.
+     */
+    public boolean inReviveReach(Player p) {
+        ArenaFight a = arenaHolding(p.getUniqueId());
+        return a != null && a.fight().inReviveReach(p);
+    }
+
+    /**
      * F9d e: A DOWN SPECTATOR WHO LEAVES THE FIGHT WORLD BY ANY MEANS (a spectator teleport, a command) is out of the
      * fight and is returned, in the mode he entered in. A living entrant's world change is not this rule's.
      */

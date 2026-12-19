@@ -1,0 +1,11 @@
+# The id of this visual is its filename: skreel_spear_start.
+#
+# THE SKREEL SPEAR'S CHARGE BEGINS (the seat's brief K2, 2026-12-18): once, at the press. The Skreel's wind-up sound
+# (content/mobs/skreel.yml, pounce.windup.sounds: entity.spider.ambient, 1.0, 1.0). Key READ present in the pinned 26.3
+# jar's net/minecraft/sounds/SoundEvents.class, 2026-12-18.
+
+steps:
+  - type: sound
+    key: entity.spider.ambient
+    volume: 1.0
+    pitch: 1.0

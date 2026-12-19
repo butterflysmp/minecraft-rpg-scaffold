@@ -342,6 +342,17 @@
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- skreel_spear
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["24" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Pounce" color=#FFAA00 O=. B=. S=. U=. I=F [" Hold Shift" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["40" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 6.0s | Strength Cost: 10" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Epic Melee Weapon" color=#AA00AA O=. B=. S=. U=. I=F
 -- slingshot
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1420,6 +1431,17 @@ armor.slotNoun(FEET) = Boots
    "Shorter to answer." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- skreel_spear + sharpness 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["27.6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Pounce" color=#FFAA00 O=. B=. S=. U=. I=F [" Hold Shift" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Melee Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["46" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 6.0s | Strength Cost: 10" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Epic Melee Weapon" color=#AA00AA O=. B=. S=. U=. I=F
 -- slingshot + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1481,4 +1503,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 189 renderings ===
+=== 191 renderings ===

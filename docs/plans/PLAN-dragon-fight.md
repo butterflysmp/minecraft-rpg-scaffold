@@ -493,6 +493,12 @@ rare pool. With no rare item left, the rare tier went and the epic tier became t
 epic 1.0 (the 1.0 is a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: a consequence of his ruling, not his number). Built as
 F11 amendment 3 (section 6.15).
 
+**THE SKREEL SPEAR JOINS THE EPIC POOL (Ben, 2026-12-18, word for word): "I'd also like to build a new Epic Melee weapon.
+Skreel Spear. This will drop from the dragon fight as well. This comes with an ability. Hold shift to charge up a jump
+attack similar to the Skreels attack."** The paragraphs above are kept as the record. The pool is now legendary
+`dragons_plume`, epic `knell_beam`, `whisper_of_the_void`, `voidren_eye` and `skreel_spear`; the tiers are unchanged.
+Built by the seat's brief K1 to K4 (section 6.15, amendment 4).
+
 ---
 
 ## 2. SEAT READINGS
@@ -2026,6 +2032,14 @@ printed): **legendary 2.000%, epic 98.000%**; per item **dragons_plume 2.000%, k
 32.667%, voidren_eye 32.667%**. For a player: the Eye's name, reward chat line and footer are purple ("Epic Summoner
 Weapon"), it shows "???" in the Catalogue until held and announces "Added to your Catalogue" the first time, and an
 anvil transfer into it costs epic's XP. No number of the item or its summon moves. The Loaded lines do not move.
+
+**AMENDMENT 4, 2026-12-18: THE SKREEL SPEAR JOINS THE EPIC POOL. Ben, of the Skreel Spear, word for word: "This will drop
+from the dragon fight as well".** Amendment 3's paragraph above is kept as the record. `dragon_fight`'s pools are now
+legendary `[dragons_plume]`, epic `[knell_beam, whisper_of_the_void, voidren_eye, skreel_spear]`; the tiers do not move
+(legendary 0.02, epic 1.0). What is GIVEN, **EXECUTED** (`FightRewardContentTest`, printed; its per-item divisor is now the
+loaded pool's size, where it was a literal 3): **legendary 2.000%, epic 98.000%**; per item **dragons_plume 2.000%,
+knell_beam 24.500%, whisper_of_the_void 24.500%, voidren_eye 24.500%, skreel_spear 24.500%**. The weapon itself and its
+held-Shift pounce are `content/weapons/skreel_spear.yml` (the seat's brief K1 to K4).
 
 **Its gate owes (FULL; no rows written here):** a win with two entrants, one downed, each paid one item and the summary
 line; an onlooker not paid; a full inventory held and handed over at the return, never on the arena floor; `fight leave`

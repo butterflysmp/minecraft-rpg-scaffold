@@ -453,6 +453,30 @@ public final class RpgListeners implements Listener {
         }
     }
 
+    /** The Skreel Spear's pounce (the seat's brief K2, 2026-12-18): Shift, his world change; his quit and death below. */
+    public void bindPounce(io.github.butterflysmp.rpg.paper.weapon.PounceService spearPounces) {
+        this.spearPounces = java.util.Objects.requireNonNull(spearPounces);
+    }
+
+    private io.github.butterflysmp.rpg.paper.weapon.PounceService spearPounces;
+
+    /**
+     * K2: Shift down or up. MONITOR and never cancelled, so Shift is unchanged for everyone; the service acts only when his
+     * main hand holds a weapon that binds sneak_charge.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPounceSneak(org.bukkit.event.player.PlayerToggleSneakEvent event) {
+        if (spearPounces != null) spearPounces.onToggle(event.getPlayer(), event.isSneaking());
+    }
+
+    /** K2: a change of world ends his hold. */
+    @EventHandler
+    public void onPounceWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        if (spearPounces != null) {
+            spearPounces.clear(event.getPlayer(), io.github.butterflysmp.rpg.core.weapon.PounceCharges.Reason.WORLD_CHANGE);
+        }
+    }
+
     /** L7: at join, no modifier under the window's keys is left on him. */
     @EventHandler
     public void onLaunchJoin(PlayerJoinEvent event) {
@@ -3336,6 +3360,7 @@ public final class RpgListeners implements Listener {
         cooldowns.onQuit(playerId, id -> Bukkit.getPlayer(id) != null);
         stoneCaster.forget(playerId);         // the Q-swing guard's drop tick, and the recast state
         adapters.safeLandings().forget(playerId);   // a leap's fall-damage mark (section 7.6)
+        if (spearPounces != null) spearPounces.clear(event.getPlayer(), io.github.butterflysmp.rpg.core.weapon.PounceCharges.Reason.QUIT);   // K2
         adapters.reductions().close(playerId);      // the Melee ultimate's reduction (A7): never outlives his session
         meleeHits.forgetAttacker(playerId);   // drop any swing that never landed
         damageWindow.forget(playerId);        // and their environmental window, or the map grows
@@ -3407,6 +3432,8 @@ public final class RpgListeners implements Listener {
         // leap a safe landing was armed for.
         stoneCaster.onDeath(event.getPlayer().getUniqueId());
         adapters.safeLandings().forget(event.getPlayer().getUniqueId());
+        // K2 (2026-12-18): his pounce's hold ends with his death, a fight's DOWN included (this handler runs for both).
+        if (spearPounces != null) spearPounces.clear(event.getPlayer(), io.github.butterflysmp.rpg.core.weapon.PounceCharges.Reason.DEATH);
         // A7 (the Melee ultimate's groundwork, 2026-12-15): his reduction does not outlive his death, a fight's DOWN included.
         adapters.reductions().close(event.getPlayer().getUniqueId());
     }

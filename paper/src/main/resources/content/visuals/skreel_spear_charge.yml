@@ -1,0 +1,16 @@
+# The id of this visual is its filename: skreel_spear_charge.
+#
+# THE SKREEL SPEAR'S CHARGE (the seat's brief K2, 2026-12-18): presented at his middle at the press and every
+# charge_every_ticks of the held Shift (content/weapons/skreel_spear.yml). The Skreel's own wind-up particles
+# (content/mobs/skreel.yml, pounce.windup: crit, 15, every 5 ticks; MobPouncer draws them with spreads 0.6 0.4 0.6 and
+# speed 0.1). A visual has ONE spread for all three axes, so 0.5 here: SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN.
+#
+# CRIT ON PURPOSE, and against bone_club_fracture.yml's note ("a crit burst means OUR crit roll and nothing else"): the
+# brief asks for the Skreel's wind-up, which is crit. Raised for Ben in the PR.
+
+steps:
+  - type: particle
+    particle: CRIT
+    count: 15
+    spread: 0.5
+    speed: 0.1

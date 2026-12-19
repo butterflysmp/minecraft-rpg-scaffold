@@ -90,6 +90,14 @@ public record WeaponDefinition(
     public static final String JUMP_ATTACK = "jump_attack";
 
     /**
+     * THE HELD-SHIFT POUNCE (the Skreel Spear, the seat's brief K2, 2026-12-18; BEN: "Hold shift to charge up a jump attack
+     * similar to the Skreels attack"). No click names it: a held Shift with the weapon in the main hand charges it, and the
+     * release at full charge launches it ({@code PounceCharges}). Its cast is always a {@code type: pounce}
+     * ({@link #validateSneakCharge}).
+     */
+    public static final String SNEAK_CHARGE = "sneak_charge";
+
+    /**
      * A weapon that grants no crit chance while held: every weapon but the Broken Bottle (K2, the seat's brief of
      * 2026-11-25). The same 0-is-absent convention {@code sweep} and {@code quiver_size} use on this record.
      */
@@ -252,7 +260,8 @@ public record WeaponDefinition(
             }
         }
         validateJumpAttack(id, weaponClass, triggers);
-        ranger = ranger == null ? Optional.empty() : ranger;
+        validateSneakCharge(id, weaponClass, triggers);
+        ranger =ranger == null ? Optional.empty() : ranger;
         validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, ammo, triggers, ranger);
         triggers = List.copyOf(triggers);
         // Optional authored prose for the tooltip -- absent is empty, never null.
@@ -582,6 +591,36 @@ public record WeaponDefinition(
                 && !ResourceCost.STRENGTH.equals(cost.resourceId())) {
             throw new IllegalArgumentException(at + " that costs " + cost.resourceId()
                     + "; a jump attack costs an amount of strength, or nothing");
+        }
+    }
+
+    /**
+     * K2 (the seat's brief, 2026-12-18): a {@code type: pounce} cast is accepted ONLY under the {@link #SNEAK_CHARGE}
+     * trigger, and that trigger only with a pounce cast, only on a {@code class: melee} weapon, and costing Strength or
+     * nothing (as {@link #validateJumpAttack}: a melee ability takes Strength). Each refused by name.
+     */
+    private static void validateSneakCharge(String id, WeaponClass weaponClass, List<TriggerBinding> triggers) {
+        for (TriggerBinding binding : triggers) {
+            boolean pounce = binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Pounce;
+            boolean named = binding.input().equals(SNEAK_CHARGE);
+            if (pounce && !named) {
+                throw new IllegalArgumentException("weapon '" + id + "' binds a 'type: pounce' cast to '" + binding.input()
+                        + "'; it belongs only under the '" + SNEAK_CHARGE + "' trigger");
+            }
+            if (named && !pounce) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares a '" + SNEAK_CHARGE
+                        + "' trigger whose cast is not type pounce; a held Shift launches only a pounce");
+            }
+            if (!named) continue;
+            if (weaponClass != WeaponClass.MELEE) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares a '" + SNEAK_CHARGE + "' trigger, which"
+                        + " only a class: melee weapon may; its class is " + weaponClass.name().toLowerCase(java.util.Locale.ROOT));
+            }
+            ResourceCost cost = binding.ability().cost();
+            if (cost != null && !cost.equals(ResourceCost.FREE) && !ResourceCost.STRENGTH.equals(cost.resourceId())) {
+                throw new IllegalArgumentException("weapon '" + id + "' declares a '" + SNEAK_CHARGE + "' trigger that costs "
+                        + cost.resourceId() + "; a melee pounce costs an amount of strength, or nothing");
+            }
         }
     }
 

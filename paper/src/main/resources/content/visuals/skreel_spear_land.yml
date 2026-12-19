@@ -1,0 +1,12 @@
+# The id of this visual is its filename: skreel_spear_land.
+#
+# THE SKREEL SPEAR'S LANDING (the seat's brief K2, 2026-12-18): once, at his feet where he comes down, as the landing
+# front's pulse visual (PounceArc.landingAbility). The Skreel's landing sound (content/mobs/skreel.yml,
+# pounce.land_sounds: entity.player.attack.crit, 1.0, 1.0). Key READ present in the pinned 26.3 jar's
+# net/minecraft/sounds/SoundEvents.class, 2026-12-18.
+
+steps:
+  - type: sound
+    key: entity.player.attack.crit
+    volume: 1.0
+    pitch: 1.0
