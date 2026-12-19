@@ -3476,3 +3476,41 @@ Exotic - 5680
 - **OPEN, AND A STOP-7 QUESTION FOR BEN ONCE THE SEARCHER HAS READ `carryWear`:** what happens to gear players
   already hold when its maximum changes. If raw damage is copied, a diamond sword with 1000 used of 1561 becomes 1000
   of 988 and is instantly broken.
+
+### 2026-12-19, about 02:15. BEN'S COMPUTER CRASHED MID-SESSION. A NEW SEAT SESSION: WHAT WAS LOST, WHAT IS RE-SENT
+
+**BEN, 2026-12-19, verbatim:** "You are the seat", then "My computer crashed mid session, can you resume what we
+were working on".
+
+- **READ by the seat from the wire:** 21 heads. master `da6b07c6`; #592 `461f3ce6`; the stack #585 to #601 reads
+  head for head as the entries above record, tip #601 `66c84916`, each of its 17 links an ancestor of the next;
+  #564 `b3a6e2dd`, #566 `467031a4`, #567 `7cb6d2e7`. CI on #599, #600 and #601: both runs `pass` on each.
+- **What the crash took.** The lava-sound builder was cut off at about 01:58, before any commit. Its work is SIX
+  files staged in its own worktree (`.claude/worktrees/agent-acf775cc896834683`, local branch `u4/q-lava-sound` on
+  `66c84916`); nothing of it is on the wire. One full `clean verify` had printed BUILD SUCCESS at 01:57:07 (its scratch
+  log, the tail read by the seat); no mutation log survives; its report (A to F) is lost. Both searchers' reports
+  (the Anvil screen; the census's gaps) are lost. No other process of the old session is running.
+- **The four helper types are not loaded in this session.** Each role runs through the general helper with the
+  role's model and its file's text (`.claude/agents/` on `docs/seat-helpers`), as section 12 allows.
+- **Re-sent, 02:10:**
+  1. A new builder (Opus) RESUMES the lava sound in the same worktree. It treats the staged change as a draft it
+     did not write, re-establishes A to F itself, runs the three mutations, the final suite and the sweep, then
+     commits, pushes `u4/q-lava-sound` and opens the PR. The original brief binds it; its two `Claude-Session:`
+     lines are withdrawn. The seat glanced at the staged draft only to brief the resume (a named pure decision
+     `RerouteTick.decide`, the absorbed exit cancels, comments corrected); its review is from origin, after the push.
+  2. Two searchers (Explore on Haiku, READ only, in the clean worktree at `66c84916`): the Anvil screen and how an
+     item is identified; and the census's gaps, every re-mint of held gear, where a maximum is written, and the
+     tests that pin maxima. **Vanilla's repair materials are a jar READ and were NOT given to a searcher**; owed by
+     the seat or the repair builder.
+- **READ by the seat (`66c84916`): `GearItems.carryWear`** writes `Durability.clamp(worn.getDamage(), max)` onto the
+  fresh item: the USES SPENT are copied, clamped to the new maximum less one. So where a maximum FALLS below the
+  uses spent, the item arrives BROKEN (inert, kept, repairable), never destroyed: a diamond sword 1000 used of 1561
+  becomes 987 of 988. Where a maximum RISES, the item keeps its uses spent and gains the difference. The entry
+  above said "instantly broken"; that is the sense. When each stored place is re-minted is the searcher's read.
+- **Stop 7, ASKED of Ben in the seat's message:** what held gear's wear becomes under his new numbers. The seat's
+  recommendation: keep the same share of the bar.
+- **Told to Ben in the same message (owed since #601's amendment 1):** any TNT, his own included, now damages a
+  summon.
+- The crashed session's scratch survives (`...\claude\s\680958642095\scratchpad`, briefs under `u4\`); this
+  session's is `...\claude\s\334889395454\scratchpad`, with a worktree `wt-seat` on `docs/seat-handoff` that is
+  never built in.
