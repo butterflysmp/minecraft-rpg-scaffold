@@ -3710,3 +3710,32 @@ for the item you want repaired, and the middle slot for the repair material, the
   server, its vanilla-backed rows equal to the seat's jar read; the decision is pure in core beside
   `AnvilTransfer`. The brief waits for the durability PR (a quarter of the bar is a quarter of the rarity's number).
 - Running: the lava-sound builder (amendment 1), the durability builder.
+
+### 2026-12-19, 02:37 (clock read). #602 AMENDMENT 1 IS BUILT (`0e0e75bd`): ONLY A WORLD HAZARD'S ABSORBED TICK IS CANCELLED
+
+**#602, amendment 1, `38702c40` -> `0e0e75bd27ed67da03098b98776d879689590ec1`** (tree `54d0551e`), a fast-forward,
+one commit; the same 6 files (5/3, 21/12, 75/18, 1/1, 31/13, 37/11). PR base `u4/p-summons-world-damage`. Not booted.
+
+- **READ by the seat from origin:** `0e0e75bd`'s parent is `38702c40`; every changed blob has 0 carriage returns
+  (`tr`); `RerouteTick.decide(vanillaAmount, toDeal, byEntity)` is
+  `vanillaAmount > 0.0 && toDeal <= 0.0 && !byEntity ? CANCEL : TOKEN`; the handler asks it with
+  `event instanceof EntityDamageByEntityEvent` on the line after the claim, cancels and returns on CANCEL, and the
+  next branch is the pre-#602 one restored word for word (`if (toDeal <= 0.0) { token; floor; return; }`). No other
+  code line in main changed.
+- **Builder's word:** suite core 3848 (1 skipped), storage 138, paper 4140, 0 failures; the sweep CLEAN; mutations
+  (5), (5b), (6), (7) each red, and (1) to (3) still red against the new shape; the grid's 12 cells executed, exactly
+  one cancels. In the handler: 2 cancels, 4 tokens, 4 floors.
+- **Its Z2 (READ, javap, 26.3; its word): what the narrowing kept as it was.** A cancelled ARROW deflects and drops;
+  a tokened one lodges, knocks back and applies its effects. A TRIDENT loses its knockback. A SNOWBALL or EGG at 0
+  damage is answered false by vanilla on its own; our 0.01 token is what makes it flash and knock back today. An
+  EXPLOSION's push is skipped for a cancelled victim. So at `38702c40` each of those would have changed for a victim
+  inside the window; at `0e0e75bd` none does.
+- **The builder's call, accepted by the seat:** LIGHTNING arrives as an entity's event, so an absorbed bolt keeps
+  its token, as before this PR. Cactus and lava arrive as a block's event and are world hazards.
+- **Noted for the merge:** the PR title still says "an absorbed tick is cancelled", wider than the code now; the
+  squash subject is the seat's to give then.
+- **CI on `0e0e75bd`:** read below this entry when it finishes; not yet read as green.
+
+**THE DURABILITY BUILDER IS TOLD THE BASE MOVED (its amendment 1, sent while it works):** its one commit's parent
+must be `0e0e75bd`; it rebases its own unpushed work before its final suite and resolves only conflicts in lines it
+wrote. So no restack by the seat is expected.
