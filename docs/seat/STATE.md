@@ -3140,3 +3140,35 @@ A first-pass review (Sonnet) of `3594d12d` is running; its CI is read next. The 
 
 Update 4's bug fixes in one line so far: #596 `9234c730` -> #597 `37cefe73` -> #598 `3594d12d`, all CI green, none
 booted. The tools builder (`u4/n-tools-never-break`, on `9234c730`) has not reported.
+
+### 2026-12-19. THE TOOLS FIX IS BUILT: PR #599 (FULL) `950eba61`. THE SEAT'S READ. AMENDMENT 1 (T1 TO T3) BRIEFED
+
+**#599, `u4/n-tools-never-break` `950eba619df0996a5775d11c1f1062ae8eae7b57`** (tree `612bc4a4`), one commit on
+`9234c730` (still to be re-homed onto #598); 6 files, all additions; `Tier: FULL`. Not booted. CI not read: amended.
+
+- **READ by the seat from origin:** core `ToolWear.landed` cuts a wear through `Durability.wear` so it stops on
+  `max - 1`, only for a tool of ours; `refusesUse` is `ours && !creative && isBroken`. `ToolDurability` is thin wiring.
+  Seven handlers beside `onArmorItemDamage`: the floor on `PlayerItemDamageEvent` (HIGHEST) and on Paper's
+  `EntityDamageItemEvent` (a mob holding it); the refusals on `BlockBreakEvent` (LOWEST, with the notice),
+  `PlayerInteractEvent` right-click-block (DENY, silent), the two shear events, and a dispenser firing broken shears.
+- **Builder's word (READ with `javap`):** every `hurtAndBreak` raises `PlayerItemDamageEvent` before the break for a
+  player; a dispenser's shears raise none (closed by the dispense refusal); `getDamage()` is the amount after
+  vanilla's own Unbreaking roll. A cancelled `BlockBreakEvent` returns before the removal, drops, wear and XP. Suite
+  core 3817, storage 138, paper 4118, 0 failures; four mutations each red. **No test proves real mining or what the
+  client shows.**
+- **Findings in its report, and the seat's rulings:**
+  1. **OUR UNBREAKING DOES NOTHING ON A TOOL** (shipped; its tooltip promises fewer uses; nothing reads it for a tool,
+     and vanilla reads only its own). **FIX: T1**, through `Unbreaking.consumes`, one roll per point, before the floor.
+  2. **A broken pickaxe still mines our ore patches** (they pay on `BlockDamageEvent`). **FIX: T2.**
+  3. The stale "future pass" javadoc in `WeaponDurability`. **FIX: T3.**
+  4. **NOTHING REPAIRS GEAR IN PLAY**, tools or weapons: only `/rpg repair` and `/rpg durability`. **The seat told Ben
+     a broken tool is inert "until it's repaired"; that was said from memory and is wrong for play.** To be corrected
+     to him, and stated in the PR body. OPEN FOR BEN.
+  5. Still usable by a broken tool (floored, not refused): leash snip, equipment shear, a campfire, a copper-golem
+     statue. Recorded, OPEN FOR BEN. A broken tool still punches for 5: unchanged.
+  6. The gate's control row (a vanilla iron pickaxe breaks) is hollow in KIND: convert-on-arrival claims it. Owed to
+     the gate's design.
+  7. The builder's calls (the silent right-click refusal; the mob-held floor): CONFIRMED by the seat.
+
+Amendment 1 (scratch `u4/amend-tools-floor-1.md`) is with the builder. After it lands: re-home `n` onto `m`
+(`3594d12d`), a first-pass review, CI.
