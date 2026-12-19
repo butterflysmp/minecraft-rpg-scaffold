@@ -3398,6 +3398,7 @@ public final class RpgListeners implements Listener {
         io.github.butterflysmp.rpg.paper.summon.SummonRemovals.removeAllOf(adapters, event.getPlayer().getUniqueId(),
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.QUIT);
                 summons.feeds().forget(event.getPlayer().getUniqueId());   // 4b: nothing of his is kept
+        summons.forgetDismissed(event.getPlayer().getUniqueId());   // the dismiss's swing mark (2026-12-19)
         summons.rides().quit(event.getPlayer());   // R5: his ride and its snapshot (he was ejected just above, R12)
         // His blink (the Blink Tome's K4): a blinked state ends on his quit, taking off only what it applied, while he is
         // still valid; and his check clock stops.
@@ -3613,6 +3614,19 @@ public final class RpgListeners implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onCopyAttacked(PrePlayerAttackEntityEvent event) {
         if (io.github.butterflysmp.rpg.paper.fight.FightCopies.isCopy(event.getAttacked())) event.setCancelled(true);
+    }
+
+    /**
+     * BEN, 2026-12-19: <i>"Left click the summon with its summon weapon to despawn it. Nothing more."</i> His left click on
+     * his own summon with the weapon that made it, in his main hand, dismisses it ({@code SummonService.dismiss}) and the
+     * attack is CANCELLED here, at LOWEST: {@code Player.attack} returns at the cancelled event (READ, javap, 26.3), so no
+     * damage event, hurt flash, knockback, sound or hit wear follows, and {@link #onPrePlayerAttack} (NORMAL,
+     * ignoreCancelled) records no melee swing for it. The punch the same click sends next fires no {@code left_click}
+     * ({@code WeaponLeftClickListener}, {@code takeDismissedSwing}). Every other attack is untouched.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onSummonDismiss(PrePlayerAttackEntityEvent event) {
+        if (summons.dismiss(event.getPlayer(), event.getAttacked())) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

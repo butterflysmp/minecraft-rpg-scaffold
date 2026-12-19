@@ -114,6 +114,13 @@ public final class WeaponLeftClickListener implements Listener {
         io.github.butterflysmp.rpg.paper.weapon.StrengthStamps stamps = strength;
         if (stamps != null) stamps.onSwing(player);
 
+        // THE DISMISSING CLICK FIRES NOTHING (Ben, 2026-12-19: "Left click the summon with its summon weapon to despawn
+        // it. Nothing more."). Its attack dismissed his summon (RpgListeners.onSummonDismiss); this is the same click's
+        // punch, which the server handles after the attack (READ, the 26.3 client's startAttack), so the weapon's
+        // left_click (a Sic or a Mark at whatever stands behind, a saddle bite or burst) does not also fire. After the
+        // stamp, which only a melee weapon takes and no summoner weapon is.
+        if (summons != null && summons.takeDismissedSwing(player)) return;
+
         // THE RELOAD, AND IT IS TRIED BEFORE THE SWING. Left-click is the reload input for a quiver
         // weapon, and WeaponDefinition refuses a weapon that declares both a quiver and a left_click
         // trigger, so these two can never both apply to one item.

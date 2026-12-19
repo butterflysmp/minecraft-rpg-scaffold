@@ -148,6 +148,51 @@ public final class SummonService {
         return Optional.of(charged);
     }
 
+    // ------------------------------------------------------------------------------------------------ the dismiss
+
+    /**
+     * THE DISMISSING CLICK'S SWING (M5): his id to the tick his summon was dismissed. Set only by {@link #dismiss}, taken by
+     * the arm swing that follows ({@link #takeDismissedSwing}), dropped at his quit ({@link #forgetDismissed}), so it holds
+     * at most one entry per online player. An instance, never a static; a {@code ConcurrentHashMap}, as {@code MeleeHits}'
+     * maps are, so it takes no lock of ours.
+     */
+    private final java.util.Map<UUID, Long> dismissedAt = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * BEN, 2026-12-19: <i>"Left click the summon with its summon weapon to despawn it. Nothing more."</i> Asked by
+     * {@code RpgListeners.onSummonDismiss} at the attack, on his thread, before any damage logic. The rule is
+     * {@link io.github.butterflysmp.rpg.core.summon.SummonDismiss#dismisses}, over the store's record for the body, him,
+     * and his MAIN hand's weapon id. A dismiss is one removal, {@link SummonRemoval#DISMISS}, through
+     * {@link SummonRemovals#remove} (its rider ejected, its health record cleared, its body removed, its one line logged),
+     * and it charges nothing: no mana, no cooldown, no wear. True when the body was dismissed; the caller then cancels the
+     * attack. False, and nothing touched, for every other click.
+     */
+    public boolean dismiss(Player clicker, Entity attacked) {
+        UUID body = attacked.getUniqueId();
+        if (!io.github.butterflysmp.rpg.core.summon.SummonDismiss.dismisses(store().of(body), clicker.getUniqueId(),
+                io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(clicker, ctx.keys()))) {
+            return false;
+        }
+        if (!SummonRemovals.remove(ctx, body, SummonRemoval.DISMISS)) return false;
+        dismissedAt.put(clicker.getUniqueId(), (long) Bukkit.getCurrentTick());
+        return true;
+    }
+
+    /**
+     * M5: is this main-hand swing the dismissing click's own (its punch, which the server handles after its attack)? Taken,
+     * so it answers true once; a mark from a swing that never came (the selftest's {@code attack} drives no swing) is
+     * dropped here, stale, by the next swing.
+     */
+    public boolean takeDismissedSwing(Player player) {
+        Long at = dismissedAt.remove(player.getUniqueId());
+        return at != null && io.github.butterflysmp.rpg.core.summon.SummonDismiss.swallowsSwing(at, Bukkit.getCurrentTick());
+    }
+
+    /** His quit: nothing of his is kept. */
+    public void forgetDismissed(UUID player) {
+        dismissedAt.remove(player);
+    }
+
     /** D5: only a body the summon may harm can be ordered: a MOB, by the one table (never a player, never a summon). */
     static boolean directable(io.github.butterflysmp.rpg.core.mob.MobHostility.Side side) {
         return io.github.butterflysmp.rpg.core.mob.MobHostility.summonHarms(side, false);

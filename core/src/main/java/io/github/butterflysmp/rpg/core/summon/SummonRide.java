@@ -173,13 +173,17 @@ public final class SummonRide {
         return !before.jump() && after.jump();
     }
 
-    /** R12: our removal's cause, as the dismount's reason. A death, a replace and a quit keep their names. */
+    /**
+     * R12: our removal's cause, as the dismount's reason. A death, a replace and a quit keep their names. Every other cause
+     * is listed, with no {@code default} (2026-12-19, the dismiss): a cause added later fails to compile here until it is
+     * mapped. A dismiss is {@code removed}, as before it would have been by the default.
+     */
     public static Dismount of(SummonRemoval cause) {
         return switch (cause) {
             case DEATH -> Dismount.DEATH;
             case REPLACE -> Dismount.REPLACE;
             case QUIT -> Dismount.QUIT;
-            default -> Dismount.REMOVED;
+            case OWNER_DEATH, WORLD_CHANGE, STOP, CLEAR, ORPHAN, BACKSTOP, VOID, KILLED, DISMISS -> Dismount.REMOVED;
         };
     }
 
