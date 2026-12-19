@@ -4555,3 +4555,37 @@ wire. The builder (Opus, its own worktree) is told to re-read the wire first.
 against row; a first-pass review; the seat's approval written here naming every head; then STOP 1, Ben's "ready".
 
 Running: the gate's builder.
+
+### 2026-12-19, 05:55 (clock read). THE GATE'S BUILDER STOPPED, RIGHTLY: THE SEAT'S BRIEF NAMED THREE MECHANISMS WITHOUT A READ. AMENDMENT 1 SENT
+
+**The seat's error (rule book section 9, "ruled a number or a mechanism without a READ"), found by the builder's
+STOP before anything was written or pushed:**
+- `dig` does not break a block (READ by it, `SelfTestDrivers.dig`: a synthetic `BlockDamageEvent` only; vanilla's
+  block wear runs only inside `ServerPlayerGameMode.destroyBlock`). So WG2 and TL1 to TL3 had no route.
+- Nothing can put a material stack in a menu's input slot (`shift_click` matches only our gear ids; a synthetic
+  click moves nothing). So AR1 to AR4, all of the repair, had no route. AR5 was reachable.
+- `expect_cell` reads no menu cell (it skips a row by his Build cell). A cell's words are read by `dump: menu`.
+
+**Its G3 READ, accepted:** three dev routes arm waves (`/rpg fight start waves`, `enter waves`,
+`enter nodragon waves`); `FightWaves.mark` never freezes a body; no selftest code reads the wave tags; the fight
+world's difficulty is not set by us (INFERRED by it). No shipped route gives an executed sum of 0.000. **The live
+wave fight stays UNREAD.**
+
+**Its other READs:** `attack` enters `Player.attack`, so WG1 is not hollow; `mount` raises the event a real right
+click does (VE3 reachable); `sneak` raises no `PlayerToggleSneakEvent`, the only event the pounce listens to (SK1
+UNREAD); no driver reaches `stabAttack` (WG5 UNREAD) or sends a middle click or the drop key (EN6 UNREAD).
+
+**AMENDMENT 1 (scratch `u4\amend-gate-fourth-update-1.md`), sent to the same builder, its context intact:**
+- A1: `dump: menu` wherever the brief said `expect_cell`.
+- **A2: TWO selftest drivers are authorised, and only these:** D1, one block broken by his held item through the
+  Bukkit API's `Player#breakBlock` (WG2, TL1 to TL3); D2, a vanilla material shift-clicked from his inventory
+  through the router's own `shiftMove` (AR1 to AR4). Both under `paper/**/selftest/**` only, no class outside
+  that package changed, each with its own test, each row saying what its driver skips. If either needs a class
+  outside the selftest package: that driver's rows are UNREAD and the PR is finished with the other.
+  **Why the seat ruled drivers and not UNREAD:** tools that never break and repair in the Anvil screen are two
+  features Ben asked for by name; a gate that reads neither is not this update's gate. This widens the brief's
+  "main sources gain only the scenario and probes"; the PR body names the drivers first.
+- A3: WG5, EN6 and SK1 UNREAD on its READs; no driver for those. A4: a row quotes the HEAD's number (596 since
+  #603), never a PR body's stale one. A5: WG1 first, as before.
+
+Running: the gate's builder (resumed).
