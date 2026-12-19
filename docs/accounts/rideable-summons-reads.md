@@ -603,6 +603,11 @@ or below its start height while falling, `MobPounce.leap`'s rule:
 - **On level ground every launch in the table up to 0.8 does 0 damage** (`floor(apex + 1e-6 − 3)`, executed: −2, −2,
   −1, 0, 0). A leap off a ledge adds the drop, and then he is hurt.
 - Whether the propagated fall distance is the wolf's or his own was not read beyond D1's call: INFERRED the wolf's.
+- **SUPERSEDED 2026-12-18 (Ben's bug: "fall damage is delt to the player not the summon").** While he rides a summon,
+  his FALL is cancelled and the summon's own FALL is taken into its HP (`SummonWorldDamage.RIDDEN_FALL`,
+  `RiddenFallPriceTest`). READ that day (javap, 26.3): `LivingEntity.causeFallDamage` passes its own distance, after its
+  own impulse check, to `Entity.causeFallDamage`, so the propagated distance IS the vehicle's. The two bullets above,
+  and D1's fall row, are kept as the record of the code before that change.
 
 ### G5. The jump field while riding
 
