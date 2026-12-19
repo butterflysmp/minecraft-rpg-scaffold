@@ -45,17 +45,12 @@ public final class ToolDurability {
         int current = WeaponDurability.damageOf(item);
         // T1 (amendment 1): OUR Unbreaking, read off THE TOOL's own stack, rolled per point the way ShieldDurability draws.
         int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;
-        int landed = ToolWear.wearToLand(ours, current, amount, max.getAsInt(), unbreaking,
+        // N1 (amendment 2): the whole decision is core's, executed in ToolWearTest; this only carries it out.
+        ToolWear.Decision decision = ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,
                 () -> ThreadLocalRandom.current().nextDouble());
-        if (landed == amount) return;
-        if (landed == 0) {
-            cancel.run();
-            return;
-        }
-        setDamage.accept(landed);
-        if (player != null && ToolWear.crossesIntoBroken(current, landed, max.getAsInt())) {
-            ToolBrokenNotice.notify(player, cooldowns);
-        }
+        if (decision.action() == ToolWear.Action.CANCEL) cancel.run();
+        if (decision.action() == ToolWear.Action.SET) setDamage.accept(decision.amount());
+        if (decision.tellPlayer() && player != null) ToolBrokenNotice.notify(player, cooldowns);
     }
 
     /** Is this use of {@code item} by {@code player} refused: a broken tool of ours, outside creative? */
