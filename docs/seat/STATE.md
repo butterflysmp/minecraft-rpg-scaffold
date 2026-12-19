@@ -4477,3 +4477,24 @@ the seat (base `u4/w-enchant-unequip`). CI at this reading: pass pending
 Update 4's content complete.**
 
 Running: the #609 reviewer. No builder is running.
+
+### 2026-12-19, 05:38 (clock read). #609 REVIEWED: NO DEFECT FOUND; NO AMENDMENT. STOP 4 STANDS ASKED
+
+**First-pass review of #609 `12bbab14` (Sonnet, READ only; it ran nothing). CI on it, read by the seat: pass pass **
+
+- **The throw in `EnchantLore.firstColumn` is not reachable (its READ of both sides):** `effective()` and
+  `firstColumn` use the same inclusion test (an active candidate, not locked) over the same slots in the same
+  order, and the id compared is the map's own key; `columnDye` is total (slot 4 or more, or negative, is WHITE).
+  INFERRED by it, not confirmed: `EnchantState` is immutable.
+- **One price:** the only code call of `EnchantCost.xpPoints` under `paper/src/main` is `EnchantCharge.price`; no
+  cell shows one non-zero price and charges another. The un-equipped case (a level-up price over "Left click to
+  equip.", a free click) is as the builder said: OPEN FOR BEN.
+- `compose` by hand for seven states: every level once, at most one marked current, a price on the Next line
+  only. Every line of the cell now comes from the composed list; the glint is kept.
+- Every changed existing assertion was forced by V2 (gray to the column's colour) or V5.
+- **Tier LIGHT holds** on its reading of `gate-tiers.md` (no list-1 path; reasons 2 to 6 do not apply).
+- Minor, no change asked: `roleColor` throws for NAME and BLANK (the caller never passes them); `compose` throws
+  on inputs `EnchantCellLines` never builds. The cell's name colour and the glint are source-pinned or
+  unexercised: gate rows.
+
+No amendment to #609. No helper is running. **Awaiting Ben on stop 4** (is Update 4's content complete).
