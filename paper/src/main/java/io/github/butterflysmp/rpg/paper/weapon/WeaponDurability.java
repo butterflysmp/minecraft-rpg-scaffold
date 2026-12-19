@@ -89,8 +89,9 @@ public final class WeaponDurability {
      * Is the player's main hand holding one of OUR weapons, broken?
      *
      * The scope gate in one place: an untagged vanilla sword answers false however worn it is, so
-     * ordinary items keep breaking normally and never see a gate or a message. Broadening the
-     * no-break promise to untagged tools is a future pass, and this is the line it would change.
+     * ordinary items keep breaking normally and never see a gate or a message. Weapons only: since
+     * 2026-12-18 (Ben's bug, "tools can fully break") our TOOLS keep the no-break promise through
+     * {@link ToolDurability}, not through this line, and an untagged vanilla tool still breaks.
      */
     public static boolean isHeldWeaponBroken(Player player, Keys keys) {
         ItemStack held = player.getInventory().getItemInMainHand();

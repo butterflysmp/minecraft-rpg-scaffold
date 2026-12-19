@@ -204,6 +204,16 @@ public final class MiningService {
         trace(player, MiningTraceLine.hold(player.getName(), hold.reason(), hold.start(), hold.until(), noLiveHold));
     }
 
+    /**
+     * Is this block a placed patch slot's? Read by {@code RpgListeners.onMiningBlockDamage}, which refuses a BROKEN tool's
+     * click on one before {@link #onBlockDamage} judges it (tools amendment 1, T2, 2026-12-18): no judgement, so no payout
+     * and no regrowth. The same lookup {@link #onBlockDamage} and {@link #onBlockBreak} make.
+     */
+    public boolean isSlotBlock(Block block) {
+        return slots.at(block.getWorld().getUID().toString(),
+                new BlockPos(block.getX(), block.getY(), block.getZ())).isPresent();
+    }
+
     /** The other break route (F-M5): a creative break, or a STOP on a block left in destroyPos. */
     public void onBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
