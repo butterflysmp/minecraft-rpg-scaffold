@@ -38,6 +38,9 @@ triggers:
   # and the Skreel's push. No fall damage from that landing. Released early: nothing, no cost, no cooldown. Never while
   # riding, flying, gliding, swimming, off the ground, downed, or within a dragon fight's revive radius of a downed ally.
   # The cost and the cooldown are taken AT THE LAUNCH. Every number below is a SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN.
+  # The seat's amendment 1 (2026-12-18): a blocker arriving with the release cancels it as one during the hold does (K5).
+  # The landing strikes only with THIS spear still in the main hand; swapped away in the air, he lands safely and is
+  # heard, and nothing is hit or pushed (K6, SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN).
   sneak_charge:
     name: "Pounce"            # SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN
     cooldown_ticks: 120       # SEAT PLACEHOLDER 2026-12-18: the Skreel's period_ticks (6 s), a multiple of 4

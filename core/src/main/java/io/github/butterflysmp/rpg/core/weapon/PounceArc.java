@@ -188,6 +188,44 @@ public final class PounceArc {
         return new Vec3(feet.x() + dx * k, aim.y(), feet.z() + dz * k);
     }
 
+    /** Whether {@code aim} lies more than {@code range} blocks from {@code feet} horizontally, so {@link #clampAim} moves it. */
+    public static boolean clamps(Vec3 feet, Vec3 aim, double range) {
+        return Math.hypot(aim.x() - feet.x(), aim.z() - feet.z()) > range;
+    }
+
+    /**
+     * K8 (the seat's amendment 1, 2026-12-18): WHERE THE DOWNWARD PROBE UNDER A CLAMPED AIM STARTS. It is the height of
+     * his line of sight (from {@code eye} to the far {@code aim}) at {@code range} blocks out, so a body 36 out and 20 up
+     * is looked for under the line he looked along, not at its own height 24 blocks further on. An aim at no horizontal
+     * distance (straight up or down; never clamped) answers its own height: no division, no NaN.
+     */
+    public static double probeStartY(Vec3 eye, Vec3 aim, double range) {
+        double h = Math.hypot(aim.x() - eye.x(), aim.z() - eye.z());
+        if (h <= range) return aim.y();
+        return eye.y() + (aim.y() - eye.y()) * (range / h);
+    }
+
+    /**
+     * K8: THE AIM'S HEIGHT FROM A DOWNWARD PROBE. {@code hitY} is the top of the first block the probe met (null: none
+     * within its reach). A probe that STARTED INSIDE A BLOCK, or found nothing, falls back to his own {@code feetY}.
+     */
+    public static double groundY(Double hitY, boolean startedInsideABlock, double feetY) {
+        if (startedInsideABlock || hitY == null || !Double.isFinite(hitY)) return feetY;
+        return hitY;
+    }
+
+    /**
+     * K6 (the seat's amendment 1, 2026-12-18; SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN): WHETHER THE LANDING STRIKES. It
+     * does only when his main hand holds a weapon of the SAME id that launched him ({@code heldAtLanding}); otherwise the
+     * landing is safe and heard but hits and pushes nothing, so a swap in the air can neither raise nor lower its price.
+     * Empty when it strikes, else the reason for the trace line.
+     */
+    public static java.util.Optional<String> landingRefusal(String launchedWeaponId,
+                                                            java.util.Optional<String> heldAtLanding) {
+        if (heldAtLanding.isPresent() && heldAtLanding.get().equals(launchedWeaponId)) return java.util.Optional.empty();
+        return java.util.Optional.of("spear_not_in_hand");
+    }
+
     /**
      * THE LANDING AS A CAST: one instant pulse front of the pounce's {@code radius} at his feet ({@code CastExecutor.blastAt},
      * the PULSE path: never a player, a summon or a passive body; never the caster, by his id), carrying the trigger's own
@@ -218,6 +256,12 @@ public final class PounceArc {
     public static String landLine(String player, Touchdown how, Vec3 feet) {
         return "POUNCE land player=" + player + " how=" + how.name() + " slam=" + how.slams() + " at="
                 + (feet == null ? "-" : xyz(feet));
+    }
+
+    /** K6: the landing that strikes nothing: {@code POUNCE nohit player=<p> weapon=<launched> held=<id|-> reason=<r>}. */
+    public static String noHitLine(String player, String launchedWeaponId, java.util.Optional<String> held, String reason) {
+        return "POUNCE nohit player=" + player + " weapon=" + launchedWeaponId + " held=" + held.orElse("-")
+                + " reason=" + reason;
     }
 
     static String xyz(Vec3 v) {

@@ -70,6 +70,25 @@ class SkreelSpearContentTest {
         assertEquals(List.of(new EffectSpec.WeaponDamage("kinetic")), jab.onHit());
     }
 
+    /**
+     * K6 (the seat's amendment 1, 2026-12-18), the wiring core's {@code PounceArcTest} cannot see: the landing hook carries
+     * the LAUNCHING weapon's id to {@code land}, and {@code land} asks {@code PounceArc.landingRefusal} with his main hand
+     * BEFORE the one {@code blastAt}, returning on a refusal. Read from the source, as {@code AttackWiringTest} reads the
+     * crash's. Forces red: the check deleted, or moved after the blast.
+     */
+    @Test
+    void theLandingAsksForTheLaunchingWeaponBeforeItStrikes() throws java.io.IOException {
+        String src = java.nio.file.Files.readString(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg",
+                "paper", "weapon", "PounceService.java"), java.nio.charset.StandardCharsets.UTF_8).replace("\r", "");
+        assertEquals(true, src.contains("land(p, weaponId, trigger, spec, where, how);"), "the hook carries the id");
+        int ask = src.indexOf("PounceArc.landingRefusal(weaponId, held)");
+        int ret = src.indexOf("return;", ask);
+        int blast = src.indexOf(".blastAt(landing, feet)");
+        assertEquals(true, ask > 0 && ret > ask && blast > ret, "asked, and returned on, before the blast: " + ask
+                + " " + ret + " " + blast);
+        assertEquals(1, src.split("\\.blastAt\\(", -1).length - 1, "one blast in the file");
+    }
+
     @Test
     void thePounceAsAuthored() {
         AbilityDefinition p = spear().trigger("sneak_charge").orElseThrow().ability();
