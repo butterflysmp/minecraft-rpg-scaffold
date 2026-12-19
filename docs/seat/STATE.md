@@ -3222,3 +3222,27 @@ EQUAL`.
 becomes one pure core value (leave / set to N / cancel, and notify) EXECUTED in tests written first, so the notice
 follows the wear that crosses whatever happened to the amount; N2, the missing pins. Mutations 8 to 12. CI on
 `afaeca3a` is not read: the head is about to move.
+
+### 2026-12-19. #599 AMENDMENT 2 IS BUILT (`56d59e3d`). BEN: "small change, remove the sound from the bone whistle jump"
+
+**#599, amendment 2, `afaeca3a` -> `56d59e3d47ec369365f63631db6a91bfeaef059b`** (tree `b3fb5b4b`), a fast-forward; 4
+files. PR base `u4/m-player-hurt-sound`.
+
+- **READ by the seat from origin:** core `ToolWear.decide` returns `Decision(Action, amount, tellPlayer)`;
+  `tellPlayer = ours && landed > 0 && crossesIntoBroken(current, landed, max)` is computed BEFORE the three arms
+  (LEAVE when the amount lands whole, CANCEL when nothing lands, SET otherwise). `ToolDurability.floorVanillaWear` only
+  carries it out, and notifies when `tellPlayer && player != null`.
+- **Builder's word:** `ToolWearTest` 19 tests, executing every case the amendment listed (248 amount 1: LEAVE and
+  told); `ToolDurabilityWiringTest` 5, bounded by a method's own body; mutations 8 to 12 each red. Suite core 3838,
+  storage 138, paper 4133, 0 failures. The record's component is `tellPlayer`: `notify` does not compile.
+- CI on `56d59e3d`: being read.
+
+**BEN, 2026-12-19, verbatim: "small change, remove the sound from the bone whistle jump".**
+
+- **READ by the seat:** the growl is one `sound` step in `content/visuals/bone_whistle_leap.yml`, added 2026-12-17 on
+  his "Add a sound for the jump. The current bite". That visual plays at EVERY leap of the wolf, the rider's jump and
+  the wolf's own.
+- **The seat's reading:** remove the step; no leap of this wolf makes a sound, as before 2026-12-17. The dust puff
+  and the bite's own sound are untouched. The wolf's own leap going silent too is told to Ben.
+- Brief: scratch `u4/brief-wolf-jump-silent.md`; branch `u4/o-wolf-jump-silent` on `56d59e3d`, expected LIGHT. The
+  frozen `GATE-third-update` (its ask about the growl) is a record and is not edited.
