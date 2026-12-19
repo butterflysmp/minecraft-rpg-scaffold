@@ -3897,3 +3897,17 @@ swords and spears), to stack on #603's amended head. Repair waits for Ben's answ
   Stop 4 is open: Ben has not said update 4's contents are complete.
 - **Owed to Ben:** #603's CI result; the wear-gaps and repair PRs and their summaries; the answer to whether a landed
   melee hit wears a weapon twice.
+
+### 2026-12-19, 03:31 (clock read). BEN: "resume". #602 AND #603 ARE GREEN. BOTH BUILDERS RESUMED IN THEIR OWN WORKTREES
+
+- **Ben, 2026-12-19, verbatim: "resume".**
+- **The wire, read by the seat at 03:31:** 23 heads; `master` `da6b07c6`; `u4/q-lava-sound` `0e0e75bd`;
+  `u4/r-durability-by-rarity` `f4cf2929`; `u4/s-wear-gaps` and `u4/t-anvil-repair` absent.
+- **CI, read by the seat:** #602 `0e0e75bd` both runs pass; #603 `f4cf2929` both runs pass.
+- **The builders, and a change from the entry above:** that entry said to start each FRESH. The seat instead read
+  each stopped builder's worktree first (`u4/s-wear-gaps` and `u4/t-anvil-repair`, each at `f4cf2929`, 0 changed
+  files) and RESUMED each with its context intact: nothing of theirs existed to distrust, and a fresh builder could
+  not have made a branch a stale worktree still holds. Each was told to re-read the wire and its own
+  `git status` first and to STOP on any difference.
+- Running: the wear-gaps builder and the anvil-repair builder (Opus).
+- Nothing booted, nothing merged. Stop 4 is open.
