@@ -3274,3 +3274,23 @@ files. PR base `u4/m-player-hurt-sound`.
   we resize and position summons ourselves (SEAT PLACEHOLDER, OPEN FOR BEN). An unridden fall now lands.
 - Branch `u4/p-summons-world-damage` on `65618aa2`, FULL. The builder stops if a cause would land every tick, if a
   new number is needed, or if a player's attack could newly hurt a summon.
+
+### 2026-12-19. BEN: "Bug, when a player is in lava, the lava sound plays every tick". THE CAUSE AS FAR AS READ; NO BUILDER YET
+
+- The summons builder (`u4/p-summons-world-damage`, on `65618aa2`) is running; it edits `onSummonDamaged` and
+  `onEnvironmentalDamage`.
+- **BEN, 2026-12-19, verbatim: "Bug, when a player is in lava, the lava sound plays every tick".**
+- **READ by the seat (javap, 26.3 server jar):** `Entity.lavaHurt(BlockPos)` calls `hurtServer(..., lava, 4.0f)` and,
+  when it returns true and `shouldPlayLavaHurtSound()`, plays `SoundEvents.GENERIC_BURN` at 0.4.
+- **READ by the seat (`RpgListeners.onEnvironmentalDamage`, its own comment):** "The token we are about to write
+  becomes vanilla's lastHurt, which destroys its ratchet for any cause whose cadence IS the invulnerability window --
+  lava and suffocation measured at 20 Hz". `TOKEN_DAMAGE` is 0.01; our `DamageWindow` owns the damage cadence.
+- **INFERRED, not yet confirmed:** the tokened event makes `hurtServer` return true on every tick in lava, so
+  vanilla plays the burn sound 20 times a second, including on ticks where our window deals nothing. Whether this is
+  as old as the token, or arrived with a Paper upgrade, is unread.
+- **A searcher (Explore, read only) is reading** the absorbed branch, `DamageWindow`'s account of the dead
+  alternatives, `hurtServer`'s ratchet and return value on a cancelled event, `shouldPlayLavaHurtSound`, and which
+  other vanilla sites play a sound on a true return. **No builder is briefed until it reports**, and the fix stacks on
+  the summons PR, because both touch `onEnvironmentalDamage`.
+- This also bears on the summons brief's item A (the cadence): lava's EVENT is 20 Hz by the code's own comment; the
+  window, not the event, sets how often damage lands.
