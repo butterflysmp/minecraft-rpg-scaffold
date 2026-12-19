@@ -4895,3 +4895,14 @@ R0e. Not edited (frozen); it goes in the merge notes.
 pointed at `master` BEFORE any branch is deleted; the 26 branches deleted, the wire listed before and after; the notes
 PR in `GATE-fourth-update.md` under a dated heading, left open as the next base; the seat's three PRs re-homed on it;
 the live bundle, and Ben told what to swap and whether the pack's fingerprint changed.
+
+### 2026-12-19, 09:21 (clock read). BEN: "good to merge". THE CHAIN STARTS
+
+**Ben's words.** The seat asked: "Good to merge Update 4 (pull requests #592 and #585 to #610) into master?" He typed:
+*"good to merge"*. Typed by him in the session, after the seat's approval above and its list of what goes in unread
+by any boot (the ridden fall, the Eye's mount, the wave fight, the reward, the hurt sound on a player, the pounce,
+lava's sound, everything a client draws). He was also told a spear's jab through two bodies costs 2, and of the gate
+document's swapped PR numbers.
+
+The seat runs the chain itself (scratch `merge4/chain.sh`, `CARRY_CI=1`), in the table's order, from master
+`da6b07c6` to the required final tree `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290`.
