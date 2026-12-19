@@ -4906,3 +4906,53 @@ document's swapped PR numbers.
 
 The seat runs the chain itself (scratch `merge4/chain.sh`, `CARRY_CI=1`), in the table's order, from master
 `da6b07c6` to the required final tree `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290`.
+
+### 2026-12-19, 09:44 (clock read). UPDATE 4 IS MERGED: 26 SQUASHES, MASTER `5f77add2`; NOTES PR #611; THE BUNDLE; THE SEAT'S THREE PRs RE-HOMED
+
+**Ben's word: "good to merge"**, to the seat's question "Good to merge Update 4 (pull requests #592 and #585 to #610)
+into master?". The seat ran the merge procedure itself.
+
+- **The chain (EXECUTED, scratch `merge4/chain.sh`, `CARRY_CI=1`):** start 09:22:02, "STOP: chain complete" 09:38:24.
+  26 squashes on `da6b07c6`, each one parent, each tree EQUAL to its PR's original tree, each subject the one given
+  (re-read by the seat from the wire after the chain: 26 commits, 0 merges, 0 tree or subject mismatches). #592 on
+  its own green checks (`build COMPLETED SUCCESS` twice, on `461f3ce6`); the other 25 under Ben's CI-carried rule
+  (none fell to the wait). The subject control printed its line. No standing ruling was used: 0 re-runs, 0 script
+  faults, 0 untracked files.
+- **`master` = `5f77add2977cfd464b48adb739cf2e5d39f270cc`, tree `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290`**, EQUAL to
+  the approval's required final tree. Master's own push run on it: `completed success`, read before the bundle.
+- **The squashes** (PR, squash): #592 `7ad596a9`, #585 `b9123c8b`, #586 `0e98a366`, #588 `b22f366f`, #587 `85ca4cf0`,
+  #589 `d0b35778`, #590 `20a9a8c5`, #591 `87294fe4`, #593 `5387220b`, #594 `775220fd`, #595 `b9d95326`, #596
+  `41424779`, #597 `1d299941`, #598 `cf44b1b2`, #599 `69694956`, #600 `83ecd9a6`, #601 `db8751c9`, #602 `8503788b`,
+  #603 `572c16cb`, #604 `5d850306`, #605 `dc35a972`, #606 `efbe997f`, #607 `1b4a97a6`, #608 `cfc7097b`, #609
+  `605ec4c1`, #610 `5f77add2`.
+- **THE SEAT'S OWN SLIP IN THE CLEAN-UP.** Its count of the absorbed verdicts, taken in the same command as the
+  delete, printed 0: a path was mangled on its way into `xargs`, twenty-six "No such file" lines. The delete was not
+  made to wait on that count and ran. Nothing was lost: the chain had stopped on each verdict itself (exit 0,
+  `control: PASS`, `ABSORBED at` the squash) before posting it. Re-run after the delete with a loop: 26 files, 26
+  `control: PASS`, 26 `ABSORBED`, 0 of the other three verdicts. **The rule broken: a check that did not run was
+  followed by the action it guarded.** A guard and its action go in separate commands.
+- **Clean-up:** #564 pointed at `master` first (read back: `master OPEN`); then the 26 branches deleted on origin in
+  one push (26 "deleted" lines; wire 30 heads before, 4 after; 0 PRs closed unmerged in #585 to #610). Locally: 23
+  clean helper worktrees removed (0 dirty, 0 kept), 25 branches deleted. Left alone: local `docs/third-update-notes`
+  (checked out in the old session's scratch worktree `wt-notes3`), the old `wt-u4`, `rpg-12b`, `rpg-batch-surveys`,
+  and the harness's `worktree-agent-*` branch names.
+- **Notes: PR #611, `docs/fourth-update-notes` `af95e1e1` on `master`**, LIGHT: 127 lines appended to
+  `GATE-fourth-update.md` (its first 1008 lines byte-identical; blob 0 CR), sections A (ruling), B (the merge's
+  record, this slip included), C (open or owed). Title read back from the remote. Left open as the next base.
+  CI on it when this was written: [pull_request in_progress |push in_progress ].
+- **The live bundle (EXECUTED, `./scripts/live-bundle.sh`, exit 0, 09:38:54 to 09:40:48) on `5f77add2`:** plugin jar
+  SHA-256 `96a22e47581dcbed9507d8667859698aa28ce8a62c3f102e5bb2e0d7195dbc03` (4334921 bytes), CHANGED. Pack sha1
+  `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, UNCHANGED; `custom.jar` and the PacketEvents jar
+  byte-identical to the last bundle's (`diff` of `BUNDLE.txt`: the commit, the build, the settings file's hash and
+  the plugin jar's hash, nothing else; `SERVER-SETTINGS.txt` differs in its first line's build id only). Ben swaps
+  the plugin jar only. Ben was told.
+- **Re-homed onto #611 (scratch `merge4/rehome-seat.sh`; #564's base moved first; every commit `=` in
+  `git range-diff`, each diff identical but for line numbers; wire EQUAL):** `docs/seat-handoff` `5b85aaba` ->
+  `7d00d2f5` (127 of 127), `docs/merge-ci-carried` `e81fb6fb` -> `6990e884` (1 of 1), `docs/seat-helpers` `a81368f7`
+  -> `d419435e` (1 of 1). Wire: 5 heads. Open PRs: #564, #566, #567, #611.
+
+**Ben asked, during the chain:** "while they merge, is it possible to put the new jar on the live server?" Answered:
+not until the last squash and master's own CI; he swaps it himself. Told at 09:41 where the jar is.
+
+**STILL OPEN.** Everything in the notes' section C. No stack is being built: update 5's contents are Ben's to name.
+The next gate's writer owes `hold: empty` before a `mount`, and the quiver in the restore.
