@@ -31,6 +31,12 @@ import java.util.function.LongSupplier;
  *       9-18), and {@code hurtServer} then returns at 281, <b>before</b> {@code putfield lastHurt}
  *       (311) <b>and before</b> {@code putfield invulnerableTime} (319). The window never opens at
  *       all, so cancelling is 20 Hz too, by the opposite mechanism.
+ *       <br><i>What this rules out, and what it does not (2026-12-19, Ben's bug: "Bug, when a player is in lava, the
+ *       lava sound plays every tick"):</i> it rules out cancelling EVERY tick IN PLACE OF the token, before this window
+ *       existed, as the way to keep the cadence. It says nothing against cancelling only the ticks THIS window absorbs:
+ *       the window, not vanilla, keeps the cadence, and a tick that lands still tokens. That is now done
+ *       ({@link RerouteTick}), because a tokened absorbed tick made {@code hurtServer} return true, and lava's burn sound
+ *       follows that return, so it played 20 times a second.
  *   <li><b>Leave the amount alone</b> — {@code ArmorBarOverride} writes our damage reduction into
  *       vanilla's ARMOR attribute, and vanilla runs its own non-linear curve over it. Measured on an
  *       armoured lava hit: {@code raw=4.0000 final=3.6704}, our 20% arriving as vanilla's 8.01%.
