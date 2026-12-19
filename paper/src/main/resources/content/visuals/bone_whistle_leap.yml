@@ -9,6 +9,11 @@
 # above is the 2026-12-08 placeholder's, kept as written. This visual plays at the launch of
 # EVERY leap, his jump and the wolf's own alike (SummonLeaps.launch): open for Ben.
 #
+# THE SOUND REMOVED (Ben, 2026-12-19: "small change, remove the sound from the bone whistle jump"):
+# the growl step that followed the dust (entity.wolf.growl, 1.0, 1.0) is gone; the dust is unchanged. This
+# visual plays at the launch of EVERY leap, so his jump and the wolf's own are both silent again, as
+# they were before 2026-12-17. The bite's sound (bone_whistle_bite.yml) is not touched.
+#
 # DUST takes a colour and a size (VisualLoader refuses a colour on a particle that cannot use one).
 
 steps:
@@ -19,7 +24,3 @@ steps:
     count: 10
     spread: 0.35
     speed: 0.0    # inert for DUST
-  - type: sound
-    key: entity.wolf.growl    # BEN, 2026-12-17: "Add a sound for the jump. The current bite"
-    volume: 1.0               # BEN, 2026-12-17: the bite's, as it was (SEAT PLACEHOLDER 2026-12-12 there)
-    pitch: 1.0                # BEN, 2026-12-17: the bite's, as it was (SEAT PLACEHOLDER 2026-12-12 there)

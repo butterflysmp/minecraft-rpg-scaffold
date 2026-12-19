@@ -46,7 +46,8 @@ class BoneWhistleBiteSoundTest {
         VisualSpec.Sound sound = (VisualSpec.Sound) steps.get(1);
         // RESTATED 2026-12-17 (W4, Ben: "we need a different sound for the Bite attack", naming none): the key is
         // entity.evoker_fangs.attack, a SEAT PLACEHOLDER open for Ben. Was entity.wolf.growl (SEAT PLACEHOLDER
-        // 2026-12-12), which moved to the leap (SummonLeapWiringTest). Volume and pitch did not move.
+        // 2026-12-12), which moved to the leap (SummonLeapWiringTest). Volume and pitch did not move. 2026-12-19
+        // (Ben: "small change, remove the sound from the bone whistle jump"): the leap's growl is removed; this is not.
         assertEquals("entity.evoker_fangs.attack", sound.key(), "SEAT PLACEHOLDER 2026-12-17, open for Ben");
         assertEquals("minecraft:entity.evoker_fangs.attack", sound.namespacedKey().toString());
         assertEquals(1.0f, sound.volume(), "SEAT PLACEHOLDER 2026-12-12");

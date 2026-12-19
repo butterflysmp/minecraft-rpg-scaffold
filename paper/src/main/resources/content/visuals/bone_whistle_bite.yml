@@ -16,6 +16,10 @@
 # bite"), and the bite's key is entity.evoker_fangs.attack, a SEAT PLACEHOLDER open for Ben. It is
 # a literal key in net.minecraft.sounds.SoundEvents on the pinned 26.3 server jar (javap).
 #
+# 2026-12-19 (Ben: "small change, remove the sound from the bone whistle jump"): the growl that
+# moved to the leap is removed from it too, so the leap makes no sound. This bite's sound is
+# unchanged.
+#
 # SWEEP_ATTACK takes no data object (VisualLoader refuses one that does, at load).
 
 steps:
