@@ -299,6 +299,25 @@ public abstract class Menu implements InventoryHolder {
         return true;
     }
 
+    /**
+     * May this item be placed in THIS input slot? The router's click-place, cursor swap, shift-click, number key and F all
+     * ask this form, with the slot they are about to fill.
+     *
+     * <p><b>DEFAULTS TO {@link #acceptsInput(ItemStack)}, so every screen that does not override it answers exactly as it
+     * did before it existed.</b> Added 2026-12-19 for the anvil's repair (Ben: "The first slot for the item you want
+     * repaired, and the middle slot for the repair material"): its middle slot takes a material its left slot refuses, and
+     * the one-argument form cannot tell the two apart. A per-slot answer beside {@link #slotPolicy(int)}, which is already
+     * per slot.
+     *
+     * <p><b>The drag path still asks the one-argument form</b> ({@link #handleDrag}), once for the whole drag: a drag reaches
+     * acceptance only when every slot it touches is {@code STACKING}, and the one menu that overrides this form
+     * ({@code AnvilMenu}) has none, so no drag of its reaches the question. A menu that overrides this AND declares a
+     * stacking slot must teach the drag path first.
+     */
+    protected boolean acceptsInput(int slot, ItemStack cursor) {
+        return acceptsInput(cursor);
+    }
+
     /** A click the framework has already made safe. Never called for a click it fully handled. */
     protected abstract void onClick(MenuClick click);
 

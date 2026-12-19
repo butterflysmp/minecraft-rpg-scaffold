@@ -11408,6 +11408,19 @@ and the only restore, `WeaponItems` mints with vanilla durability, and `GearItem
 it across a re-mint. Measured at slice 13a; re-check before designing, because `carryWear`'s
 behaviour is what decides whether a repaired item keeps its enchants.
 
+> **2026-12-19: ANSWERED. REPAIR IS THE ANVIL'S, IN THE ANVIL'S OWN LAYOUT, PAID IN THE ITEM'S OWN MATERIAL** (branch
+> `u4/t-anvil-repair`, the PR titled *"Repair in the Anvil screen: the worn item, its material, the confirm button; no XP
+> (Ben, 2026-12-19)"*). Ben, verbatim: *"We need to do a Durability Balance across all items"*, and to *"should repair be
+> part of this durability pass?"*: *"Yes, add repair"*. To where: *"Our Anvil screen (Recommended)"*. To the cost: *"The
+> item's own material (Recommended)"*. *"I want the repair to use the same layout that the anvil has right now, The first
+> slot for the item you want repaired, and the middle slot for the repair material, the right slot as the output"*. And
+> *"Use the confirm button as the anvil does today"*. **So each question above has its answer:** it is the anvil's job; it
+> costs the gear's own material (`content/repair.yml`), and no XP; a broken item is repaired like a worn one. The repair
+> lowers the item's damage IN PLACE (`WeaponDurability.set`), so it is never re-minted and keeps its enchants; the
+> `carryWear` question above does not arise. One material restoring a quarter of the bar (rounded up), the fewest used,
+> the bow, crossbow, slingshot and shears materials, and every sentence the player reads are the seat's placeholders,
+> listed in that PR for Ben. The entry above is left as it was, as the record of the question.
+
 ---
 # SLICE 14 — THE DRAGON'S BREATH. TWO GREEN MUTATIONS, AND A PARKED ENCHANT'S TRIGGER FIRED.
 

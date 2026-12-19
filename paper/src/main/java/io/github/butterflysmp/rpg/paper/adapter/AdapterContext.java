@@ -72,6 +72,10 @@ import java.util.logging.Logger;
  * Durability Balance across all items"), core's immutable {@code DurabilityTable}. It rides here for the {@code elements}
  * argument: the four mints that write it take nothing but a definition and this context. Loaded once at enable, before
  * this context, as {@code world_damage.yml}'s rules are.
+ *
+ * <p>{@code repairs} is {@code content/repair.yml} (Ben, 2026-12-19: "Yes, add repair"; "The item's own material"),
+ * core's immutable {@code RepairTable}: which items repair which gear in the anvil screen. It rides here as
+ * {@code durability} does, and only {@code AnvilMenu} reads it. Loaded once at enable, before this context.
  */
 public record AdapterContext(Scheduler scheduler, Keys keys,
                              VisualRegistry visuals, StatusRegistry statuses,
@@ -105,7 +109,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late rideable,
                              io.github.butterflysmp.rpg.paper.hud.ActionBarNotices notices,
                              io.github.butterflysmp.rpg.core.combat.DamageReductions reductions,
-                             io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability) {
+                             io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability,
+                             io.github.butterflysmp.rpg.core.anvil.RepairTable repairs) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -114,7 +119,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                           CraftResultIndex craftResults, WeaponRegistry weapons, ArmorRegistry armor,
                           Accessories accessories,
                           Stones stones, BooleanSupplier mobTrace,
-                          io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability) {
+                          io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability,
+                          io.github.butterflysmp.rpg.core.anvil.RepairTable repairs) {
         this(scheduler, keys, visuals, statuses, elements, enchants, log, ConcurrentHashMap.newKeySet(),
                 new ImmobilizeStatus(), new SoakedStatus(), new ImmobilizeStatus(),
                 new ScorchStatus(statusIdOf(statuses, StatusDefinition.Scorch.class, "scorch"),
@@ -176,7 +182,10 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // from melee.yml at enable, opened by nothing yet.
                 new io.github.butterflysmp.rpg.core.combat.DamageReductions(),
                 // EVERY DURABLE ITEM'S MAXIMUM BY ITS RARITY (Ben, 2026-12-19): content/durability.yml, loaded once at enable.
-                durability);
+                durability,
+                // WHAT REPAIRS WHAT IN THE ANVIL (Ben, 2026-12-19: "The item's own material"): content/repair.yml, loaded once
+                // at enable; read by the anvil screen.
+                repairs);
     }
 
     /**

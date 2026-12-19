@@ -80,6 +80,26 @@ final class AnvilButton {
     }
 
     /**
+     * THE REPAIR'S FACE, ON THE SAME BUTTON, ARMED THE SAME WAY (Ben, 2026-12-19: "Use the confirm button as the anvil does
+     * today"). The same precedence as {@link #faceFor(AnvilDecision, int)}: a refusal shows its sentence; an actionable
+     * repair shows the countdown until {@code remainingTicks} reaches 0, then READY.
+     *
+     * <p>The READY text names the result (the durability after, of the maximum) AND what it uses (how many, of what), so
+     * it is injective over everything the preview shows change: the repaint suppression keys on this string, as the
+     * transfer's does. SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN.
+     */
+    static Face repairFaceFor(io.github.butterflysmp.rpg.core.anvil.RepairVerdict verdict, int remainingTicks) {
+        if (!(verdict instanceof io.github.butterflysmp.rpg.core.anvil.RepairVerdict.Ready ready)) {
+            return new Face(AnvilFace.stateOf(verdict), verdict.sentence());
+        }
+        if (remainingTicks > 0) {
+            return new Face(AnvilFace.State.ARMING, "Arming... " + secondsRemaining(remainingTicks));
+        }
+        return new Face(AnvilFace.State.READY, "Repair to " + (ready.maximum() - ready.damageAfter()) + "/"
+                + ready.maximum() + " -- " + ready.used() + " x " + ready.material().replace('_', ' '));
+    }
+
+    /**
      * What a non-actionable button says.
      *
      * <p>The verdict's own sentence for a refused pair, and the affordability's for a priced one the
