@@ -23,11 +23,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       right after, as his own FALL spent it before (amendment 1, R2);</li>
  *   <li>the summon's arm asks the three-argument rule with whether a player rides it, and leaves RIDDEN_FALL
  *       uncancelled;</li>
- *   <li>the reroute keys a ridden fall on the fall itself ({@code SummonWorldDamage.isRiddenFall}, R3), prices it on a
+ *   <li>the reroute keys a ridden fall on the fall itself ({@code SummonWorldDamage.isRiddenFall}, R3;
+ *       {@code isWorldHit} since 2026-12-19), prices it on a
  *       player's share (R1, Ben: "Same share as a player"), and lands it as a MOB-side hit credited to the body; every
  *       other event, on every body, as before;</li>
  *   <li>the two priorities the rule stands on: the cancel at LOWEST, the reroute at HIGH and ignoreCancelled (R4).</li>
  * </ul>
+ * RE-PINNED 2026-12-19 (Ben: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too"): the
+ * summon's arm leaves {@code WORLD_HIT} uncancelled beside {@code RIDDEN_FALL}, and the reroute's key is
+ * {@code SummonWorldDamage.isWorldHit} (every world cause that lands on a summon, ridden or not; the ridden fall is one of
+ * its cells), on the same player's-share basis and the same MOB-side landing. The four positions read are unchanged.
  * UNGUARDABLE, NOT UNGUARDED, here: that one landing raises the rider's FALL and then the summon's, and that the
  * summon's custom HP falls by the price, are facts of a running server (READ from the jar; owed as gate rows).
  */
@@ -70,7 +75,7 @@ class RiddenFallWiringTest {
         int carries = s.indexOf("boolean carriesPlayer = body.getPassengers().stream().anyMatch(p -> p instanceof Player);",
                 handler);
         int decide = s.indexOf("SummonWorldDamage.decide(event.getCause(), mob.isPresent(), carriesPlayer)", handler);
-        int ridden = s.indexOf("case RIDDEN_FALL -> { }", handler);
+        int ridden = s.indexOf("case RIDDEN_FALL, WORLD_HIT -> { }", handler);
         int next = s.indexOf("case MOB_HIT -> {", handler);
         assertTrue(handler > 0 && carries > handler && decide > carries && ridden > decide && next > ridden,
                 "passengers read, the rule asked with them, RIDDEN_FALL left alone: " + carries + " " + decide + " "
@@ -82,12 +87,12 @@ class RiddenFallWiringTest {
     void theRerouteKeysTheRiddenFall_pricesItOnAPlayersShare_andLandsItOnTheBody() throws IOException {
         String s = flat();
         int env = s.indexOf("public void onEnvironmentalDamage(EntityDamageEvent event) {");
-        int key = s.indexOf("boolean riddenFall = io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.isRiddenFall("
-                + " event.getCause(), isSummon(target), target.getPassengers().stream().anyMatch(p -> p instanceof Player));",
+        int key = s.indexOf("boolean summonWorldHit = io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.isWorldHit("
+                + " event.getCause(), isSummon(target));",
                 env);
         int price = s.indexOf("double applied = RerouteDamagePrice.of(", env);
-        int basis = s.indexOf("adapters.stats().isBarPuppeted(id) || riddenFall);", price);
-        int arm = s.indexOf("if (riddenFall) { BukkitCombatant.of(target, adapters).handle().applyDamageAs("
+        int basis = s.indexOf("adapters.stats().isBarPuppeted(id) || summonWorldHit);", price);
+        int arm = s.indexOf("if (summonWorldHit) { BukkitCombatant.of(target, adapters).handle().applyDamageAs("
                 + " io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB, applied, id,"
                 + " io.github.butterflysmp.rpg.core.combat.CritState.NORMAL,"
                 + " io.github.butterflysmp.rpg.core.combat.DefenseRule.APPLIES, null, HitAccrual.weapon()); return; }", env);

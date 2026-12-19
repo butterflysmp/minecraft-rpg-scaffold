@@ -125,8 +125,8 @@ class WorldDropContentTest {
      * assertion, stated so nobody reads the mob_id arm as the guard). Two other layers exclude it, both executed here:
      * <ol>
      *   <li>OUR CREDIT NEVER NAMES A PLAYER FOR A SUMMON: {@code MobHostility.harms(PLAYER, SUMMON)} is false and a
-     *       summon's body takes only a mob's hit ({@code SummonWorldDamage}), so {@code MobDeathSystem}'s dealer is never
-     *       a player; an uncredited death rolls nothing, and takes no draw.</li>
+     *       summon's body takes only a mob's hit, or (since 2026-12-19, Ben's bug) a world hit credited to the body itself
+     *       ({@code SummonWorldDamage}), so {@code MobDeathSystem}'s dealer is never a player; an uncredited death rolls nothing, and takes no draw.</li>
      *   <li>THE BACKSTOP: {@code RpgListeners.onSummonDeathDrops} (HIGHEST) runs {@code SummonDrops.clear} on the
      *       summon-marked body AFTER {@code onWorldDropDeath} (HIGH) added the roll, so even a landed Lantern is
      *       cleared.</li>

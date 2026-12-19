@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * javap, the 26.3 jar: {@code Attributes.MAX_HEALTH} is a {@code RangedAttribute} of default 20.0, and
  * {@code Player.createAttributes} does not set it), times the summon's own custom max. The reroute expresses it by
  * pricing a ridden fall with the puppeted basis ({@code RpgListeners.onEnvironmentalDamage}: {@code isBarPuppeted(id) ||
- * riddenFall}). Every other reroute on every other body is unmoved ({@link #theGenericMobPriceDidNotMove}).
+ * summonWorldHit}, since 2026-12-19 every world cause that lands on a summon, SummonWorldHitTableTest). Every other
+ * reroute on every other body is unmoved ({@link #theGenericMobPriceDidNotMove}).
  *
  * <p>The vanilla amount is {@link SummonLeap#fallDamage}, vanilla's {@code floor(fall + 1e-6 - safe_fall_distance)} at
  * the default 3 and a multiplier of 1 (READ, javap: {@code LivingEntity.calculateFallDamage} and
