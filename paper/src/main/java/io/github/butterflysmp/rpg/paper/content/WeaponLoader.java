@@ -427,6 +427,13 @@ public final class WeaponLoader {
                         + t.get("wears") + "; it must be true or false");
             }
             boolean wears = t.getBoolean("wears", false);
+            // H2c (the seat, 2026-12-19): on a cast the vanilla game fires (the `shot` kind, type: vanilla) the key can do nothing:
+            // we never cast it, so our hook never runs for it, and vanilla wears the weapon at the shot. ONE warning, naming the
+            // weapon and the trigger; the file still loads. No shipped file reaches this arm: only WeaponWearsContentTest does.
+            if (wears && cast instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Vanilla) {
+                log.warning("weapon '" + id + "' trigger '" + input + "' has wears: true on a vanilla shot (type: vanilla),"
+                        + " which we never cast, so it wears nothing; vanilla wears the weapon at the shot. Ignoring it.");
+            }
             AbilityDefinition ability = new AbilityDefinition(
                     id + "/" + input,
                     abilityName,
