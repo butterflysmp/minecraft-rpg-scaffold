@@ -2120,6 +2120,16 @@ public final class RpgCommand {
                             NamedTextColor.RED));
                     return;
                 }
+                // 2026-12-19 (U7): a fourth candidate would be cut by the re-mint below, after a green line claiming it
+                // was added. Refused before the write. A dev-only sentence, SEAT PLACEHOLDER all the same.
+                if (io.github.butterflysmp.rpg.core.enchant.CandidateCap.isFull(before, slot,
+                        io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES)) {
+                    player.sendMessage(Component.text("Slot " + slot + " already has "
+                            + before.slots().get(slot).candidates().size() + " candidate(s); a column shows at most "
+                            + io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES + ".",
+                            NamedTextColor.RED));
+                    return;
+                }
             } else {
                 if (slot >= before.slots().size()) {
                     player.sendMessage(Component.text("This weapon has " + before.slots().size()

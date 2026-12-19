@@ -42,4 +42,15 @@ public final class CandidateCap {
         }
         return changed ? new EnchantState(out) : state;
     }
+
+    /**
+     * True when slot {@code slot} of {@code state} already holds {@code max} candidates or more, so a candidate added to it
+     * would sit past the cap and be cut by the next read and re-mint (2026-12-19, U7: {@code /rpg enchant candidate} refuses
+     * it before the write). A slot that does not exist yet has room.
+     */
+    public static boolean isFull(EnchantState state, int slot, int max) {
+        if (state == null) throw new IllegalArgumentException("a state is required");
+        if (slot < 0 || slot >= state.slots().size()) return false;
+        return state.slots().get(slot).candidates().size() >= max;
+    }
 }

@@ -37,7 +37,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * acquisition path (a loot drop, a starter kit, a quest reward) without that path having to know
  * whether the item is new. {@code carryEnchants} moves both {@code enchant_data} and
  * {@code enchant_rolled} as raw bytes, so an item that has been rolled stays rolled through every
- * re-mint there will ever be.
+ * re-mint there will ever be. (2026-12-19: {@code enchant_data} moves raw unless it is a canonical {@code v1} string the
+ * candidate cap cuts, which is rewritten to the cut alone; {@code enchant_rolled} always moves raw.)
  *
  * <p>Called at the paths that create GEAR for a player: {@code /rpg give} -- both its weapon and
  * its shield arm since Slice 2 -- and, until kits were removed in the build system's slice 2, the kit grant.
