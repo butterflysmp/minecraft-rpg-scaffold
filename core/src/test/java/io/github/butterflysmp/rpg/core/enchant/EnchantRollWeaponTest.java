@@ -34,9 +34,9 @@ class EnchantRollWeaponTest {
     private static final List<Rollable> ROSTER =
             List.of(ATTUNEMENT, KINETIC_ANY, LANTERN_ANY, STAFF_ANY, STAFF_MAGE, STAFF_QUIVER, UNBREAKING);
 
-    private static final CandidateCascade ALWAYS_FOUR = new CandidateCascade(List.of(new Tier(4, 1.0)));
+    private static final CandidateCascade ALWAYS_THREE = new CandidateCascade(List.of(new Tier(3, 1.0)));
     private static final CandidateCascade BENS = new CandidateCascade(List.of(
-            new Tier(4, 0.10), new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));
+            new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));   // no 4-at-10% tier since 2026-12-19
 
     private static List<String> ids(List<Rollable> pool) {
         return pool.stream().map(Rollable::enchantId).toList();
@@ -109,7 +109,7 @@ class EnchantRollWeaponTest {
     @Test
     void slotZeroIsTheWeaponsSlotOneUniqueTheLastTwoNormal() {
         EnchantState state = EnchantRoll.roll("staff", Optional.of("kinetic"), Has.EVERY, GearClass.MAGE, ROSTER,
-                ALWAYS_FOUR, () -> 0.0);
+                ALWAYS_THREE, () -> 0.0);
         assertEquals(4, state.slots().size());
         assertEquals(List.of("staff_any", "staff_mage", "staff_quiver"), ids(state.slots().get(0)));
         assertEquals(List.of("k_any"), ids(state.slots().get(1)));
@@ -120,7 +120,7 @@ class EnchantRollWeaponTest {
     @Test
     void aWeaponNoEnchantNamesRollsSlotZeroEmpty() {
         EnchantState state = EnchantRoll.roll("iron_sword", Optional.of("kinetic"), Has.EVERY, GearClass.MELEE, ROSTER,
-                ALWAYS_FOUR, () -> 0.0);
+                ALWAYS_THREE, () -> 0.0);
         assertEquals(List.of(), ids(state.slots().get(0)));
         assertEquals(EnchantSlot.NONE, state.slots().get(0).activeIndex());
         assertEquals(List.of("k_any"), ids(state.slots().get(1)), "the control: the other slots still roll");
@@ -129,7 +129,7 @@ class EnchantRollWeaponTest {
     @Test
     void gearThatIsNotAWeaponRollsSlotZeroEmpty() {
         EnchantState state = EnchantRoll.roll("iron_chestplate", Optional.empty(), Has.NOTHING, GearClass.ARMOR, ROSTER,
-                ALWAYS_FOUR, () -> 0.0);
+                ALWAYS_THREE, () -> 0.0);
         assertEquals(List.of(), ids(state.slots().get(0)));
         assertEquals(List.of(), ids(state.slots().get(1)));
         assertEquals(List.of("unbreaking"), ids(state.slots().get(2)), "the control");

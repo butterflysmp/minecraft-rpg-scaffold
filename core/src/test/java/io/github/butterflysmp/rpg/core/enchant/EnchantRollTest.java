@@ -52,7 +52,7 @@ class EnchantRollTest {
 
     /** Ben's cascade as a fixture (his numbers live in content; the paper test reads the file). */
     private static final CandidateCascade BENS = new CandidateCascade(List.of(
-            new Tier(4, 0.10), new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));
+            new Tier(3, 0.40), new Tier(2, 0.70), new Tier(1, 1.0)));   // no 4-at-10% tier since 2026-12-19
 
     /** Literal draws in order; running off the end throws, so a change in arity is loud. */
     private static DoubleSupplier draws(double... values) {
@@ -60,7 +60,7 @@ class EnchantRollTest {
         return () -> values[cursor[0]++];
     }
 
-    /** Every draw the same value. Under BENS, 0.0 rolls FOUR (then capped) and 0.99 rolls ONE. */
+    /** Every draw the same value. Under BENS, 0.0 rolls THREE (then capped) and 0.99 rolls ONE. */
     private static DoubleSupplier always(double value) {
         return () -> value;
     }
@@ -114,7 +114,7 @@ class EnchantRollTest {
 
     @Test
     void withinASlotTheCandidatesAreDistinct() {
-        // always(0.0) asks for FOUR in every slot from a pool of two (melee) and four (armor): the case a non-shrinking
+        // always(0.0) asks for THREE in every slot from a pool of two (melee) and four (armor): the case a non-shrinking
         // pool would fill with the same id twice.
         for (GearClass c : List.of(GearClass.MELEE, GearClass.ARMOR, GearClass.SHIELD)) {
             for (EnchantSlot slot : roll(c, ROSTER, always(0.0)).slots()) {
@@ -161,23 +161,23 @@ class EnchantRollTest {
     }
 
     /**
-     * The pool sizes the cap meets: shield THREE, armor FOUR, every weapon TWO. A slot rolled at four fills exactly the
-     * pool, and armor is now the one shipped pool that fills all FOUR cells (the cap was three until 2026-11-23, and
-     * armor's four was clamped to three).
+     * The pool sizes the cap meets: shield THREE, armor FOUR, every weapon TWO. A slot rolled at three fills a pool of
+     * three exactly and a pool of two whole; armor's pool of four is CUT to three again (2026-12-19, Ben: "Moving the
+     * maxium enchants per column from 4 to 3"; it filled all four cells from 2026-11-23 until then).
      */
     @Test
-    void aRollOfFourFillsExactlyThePool() {
+    void aRollOfThreeFillsThePoolOrTheColumn() {
         assertEquals(3, EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, GearClass.SHIELD, ROSTER).size());
         assertEquals(4, EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, GearClass.ARMOR, ROSTER).size());
         assertEquals(2, EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, GearClass.MELEE, ROSTER).size());
         for (EnchantSlot slot : normal(roll(GearClass.SHIELD, ROSTER, always(0.0)))) assertEquals(3, slot.candidates().size());
         for (EnchantSlot slot : normal(roll(GearClass.ARMOR, ROSTER, always(0.0)))) {
-            assertEquals(4, slot.candidates().size(), "armor's four now fit the four cells");
-            assertEquals(4, distinctCount(idsIn(slot)));
+            assertEquals(3, slot.candidates().size(), "armor's pool of four is cut to the three cells");
+            assertEquals(3, distinctCount(idsIn(slot)));
         }
         for (EnchantSlot slot : normal(roll(GearClass.MELEE, ROSTER, always(0.0)))) assertEquals(2, slot.candidates().size());
-        assertEquals(4, EnchantRoll.MAX_CANDIDATES);
-        // Mutation: drop the cap in CandidateCascade.count -> a pool of two asks for four, pick runs dry -> the melee
+        assertEquals(3, EnchantRoll.MAX_CANDIDATES);
+        // Mutation: drop the cap in CandidateCascade.count -> a pool of two asks for three, pick runs dry -> the melee
         // row still reads 2 (the null-break), so the cap's own guard is CandidateCascadeTest.theCountIsCappedAtThePoolsSize.
     }
 

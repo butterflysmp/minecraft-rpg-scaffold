@@ -90,16 +90,31 @@ public final class GearItems {
      * flag without state is a roll that came up empty, and both are legal. {@code Keys}' own javadoc
      * spells out why this is NOT the two-halves-of-one-value discipline {@code classDamageBoost}
      * uses.
+     *
+     * <p><b>ONE EXCEPTION, 2026-12-19: A STRING THE CANDIDATE CAP CUTS IS WRITTEN CUT</b> (Ben: "Bottom one, no refund").
+     * When the string is of THIS build's grammar version and holds a slot of more candidates than a column shows, the
+     * re-mint writes its capped encoding ({@link #carriedEnchantData}), so the dropped candidate is really gone and does
+     * not come back if a later build raises the cap. Every other string -- an unknown version above all -- still moves
+     * raw, byte for byte, so the property above holds for every blob this build cannot read.
      */
     public static void carryEnchants(ItemMeta from, ItemMeta to, Keys keys) {
         String data = from.getPersistentDataContainer().get(keys.enchantData, PersistentDataType.STRING);
         if (data != null) {
-            to.getPersistentDataContainer().set(keys.enchantData, PersistentDataType.STRING, data);
+            to.getPersistentDataContainer().set(keys.enchantData, PersistentDataType.STRING, carriedEnchantData(data));
         }
         Byte rolled = from.getPersistentDataContainer().get(keys.enchantRolled, PersistentDataType.BYTE);
         if (rolled != null) {
             to.getPersistentDataContainer().set(keys.enchantRolled, PersistentDataType.BYTE, rolled);
         }
+    }
+
+    /**
+     * The enchant string a re-mint writes for {@code raw}: {@code raw} itself, unless {@code EnchantCodec.recapped} says
+     * the candidate cap changes it, and then the capped encoding. Pure, so a test executes it; {@link #carryEnchants} is
+     * its one caller.
+     */
+    public static String carriedEnchantData(String raw) {
+        return io.github.butterflysmp.rpg.core.enchant.EnchantCodec.recapped(raw).orElse(raw);
     }
 
     /**

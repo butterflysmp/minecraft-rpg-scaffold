@@ -28,6 +28,9 @@ import java.util.function.DoubleSupplier;
  *       {@link CandidateCascade} (Ben's cascade, authored in content) and capped at the pool's size.</li>
  * </ul>
  *
+ * <p><b>2026-12-19: THREE, not four</b> (Ben: <i>"Moving the maxium enchants per column from 4 to 3"</i>). The paragraph
+ * above is kept as written; {@link #MAX_CANDIDATES} is now 3.
+ *
  * <h2>THE COLUMNS RE-CUT, 2026-11-23 (later the same day): A WEAPON SLOT, A UNIQUE SLOT, TWO NORMAL ONES</h2>
  *
  * Ben, verbatim: <i>"The first column will be weapon specific enchantments that fundamentally change how the weapons
@@ -76,7 +79,15 @@ public final class EnchantRoll {
     /** The unique slot's index. WAS 0 until the columns were re-cut (W2, 2026-11-23); the table's column 4. */
     public static final int UNIQUE_SLOT = 1;
 
-    /** What each slot index draws from. */
+    /**
+     * What each slot index draws from.
+     *
+     * <p><b>BEN'S NAMES ARE NOT THESE NAMES (2026-12-19).</b> The table's column headers, in Ben's words, call
+     * {@link #WEAPON_SLOT} (index 0, {@code WEAPON}: the gear's own enchants, on armour the piece's) <b>"Unique
+     * Enchants"</b>, {@link #UNIQUE_SLOT} (index 1, {@code UNIQUE}: by the gear's element) <b>"Elemental Enchants"</b>,
+     * and indices 2 and 3 ({@code NORMAL}) <b>"Common Enchants"</b>. The identifiers here were NOT renamed, so in code
+     * {@code UNIQUE} is the ELEMENT column, and a player's "Unique" is {@code WEAPON}.
+     */
     public enum Kind { WEAPON, UNIQUE, NORMAL }
 
     /** The kind of slot {@code slot} is: 0 weapon-specific, 1 unique, 2 and 3 normal (W2). The one place that says so. */
@@ -87,10 +98,12 @@ public final class EnchantRoll {
     }
 
     /**
-     * The most candidates one slot may offer (Ben's "a chance for 4 enchantments in each instead of 3", V2). WAS 3. Held
-     * equal to {@code EnchantMenuLayout.CANDIDATES}; {@link CandidateCascade} refuses a tier above it.
+     * The most candidates one slot may offer: THREE (Ben, 2026-12-19: <i>"Moving the maxium enchants per column from 4 to
+     * 3"</i>). It was 4 from 2026-11-23 (Ben's "a chance for 4 enchantments in each instead of 3", V2), and 3 before that.
+     * {@code EnchantMenuLayout.CANDIDATES} reads it; {@link CandidateCascade} refuses a tier above it; {@link EnchantCodec}
+     * caps every stored slot at it ({@link CandidateCap}).
      */
-    public static final int MAX_CANDIDATES = 4;
+    public static final int MAX_CANDIDATES = 3;
 
     /**
      * One enchant, as the roll needs to see it: its id, the class it is valid on, the quantity it needs, and the element

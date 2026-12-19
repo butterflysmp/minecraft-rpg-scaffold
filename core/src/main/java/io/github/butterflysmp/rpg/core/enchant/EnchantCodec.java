@@ -43,6 +43,10 @@ import java.util.regex.Pattern;
  * different build, and an exception here would surface as a failed tooltip render or a failed join,
  * not as a diagnosable error. Every repair fails toward "less enchanted", never toward more.
  *
+ * <p><b>It caps how many candidates a slot holds, since 2026-12-19</b> (Ben's "Bottom one, no refund"): a slot with more
+ * than {@code EnchantRoll.MAX_CANDIDATES} reads as its first that many ({@link CandidateCap}). Until then the candidate
+ * count was uncapped here and only {@code EnchantMenuLayout.overflow} bounded it. The slot COUNT is still uncapped.
+ *
  * <p>Note what decode does NOT do: resolve ids. It has no idea which enchants exist. An id the
  * registry no longer knows survives decoding and is dealt with by the two readers, each of which
  * has a reason to prefer showing it to hiding it.
@@ -56,7 +60,8 @@ public final class EnchantCodec {
      * which is only safe because {@code WeaponItems.carryEnchants} moves the RAW string across a
      * re-mint without ever decoding it -- so a v2 blob read by a v1 build renders as unenchanted
      * and is handed back intact, rather than being silently rewritten into v1 and losing whatever
-     * v2 added.
+     * v2 added. (2026-12-19: the carry now rewrites a string of THIS version whose candidate cap changes it, by
+     * {@link #recapped}; a string of any other version still moves raw.)
      */
     static final String VERSION = "v1";
 
@@ -97,6 +102,15 @@ public final class EnchantCodec {
      * either side of it.
      */
     public static EnchantState decode(String raw) {
+        // THE CAP JOINS THE NORMALISATION (Ben, 2026-12-19: "Bottom one, no refund"). A slot holding more candidates
+        // than EnchantRoll.MAX_CANDIDATES reads as its first MAX_CANDIDATES, with nothing active if the active one was
+        // cut (CandidateCap). So no reader -- the table, effective(), lore, damage -- ever meets a fourth candidate,
+        // whether or not the item has been re-minted since. Toward "less enchanted", like every other repair here.
+        return CandidateCap.capped(decodeUncapped(raw), EnchantRoll.MAX_CANDIDATES);
+    }
+
+    /** {@link #decode} without the candidate cap: what the string literally holds, repaired but not cut. */
+    private static EnchantState decodeUncapped(String raw) {
         if (raw == null || raw.isBlank()) return EnchantState.empty();
 
         String[] parts = raw.split(Pattern.quote(String.valueOf(SLOT)), -1);
@@ -105,6 +119,27 @@ public final class EnchantCodec {
         List<EnchantSlot> slots = new ArrayList<>(parts.length - 1);
         for (int i = 1; i < parts.length; i++) slots.add(decodeSlot(parts[i]));
         return new EnchantState(slots);
+    }
+
+    /**
+     * THE STRING A RE-MINT SHOULD CARRY IN PLACE OF {@code raw}, or empty to carry {@code raw} itself, byte for byte
+     * (2026-12-19, the seat's mechanism for Ben's "Bottom one, no refund").
+     *
+     * <p>Present ONLY for a string of THIS grammar's version whose candidate cap changes what it decodes to: then the
+     * capped state's encoding, so the dropped candidate is really gone from the item and does not come back if a later
+     * build raises the cap. Empty for null, for a string of any other version (a future grammar this build cannot read
+     * must still arrive intact, which is {@code GearItems.carryEnchants}' stated property), and for a string the cap does
+     * not change (its other repairs -- a clamped level, a bad active index -- are made at every read, as before, and are
+     * not written back here).
+     */
+    public static java.util.Optional<String> recapped(String raw) {
+        if (raw == null || raw.isBlank()) return java.util.Optional.empty();
+        String version = raw.split(Pattern.quote(String.valueOf(SLOT)), -1)[0];
+        if (!VERSION.equals(version)) return java.util.Optional.empty();
+        EnchantState whole = decodeUncapped(raw);
+        EnchantState capped = CandidateCap.capped(whole, EnchantRoll.MAX_CANDIDATES);
+        if (capped.equals(whole)) return java.util.Optional.empty();
+        return java.util.Optional.of(encode(capped));
     }
 
     private static EnchantSlot decodeSlot(String raw) {
