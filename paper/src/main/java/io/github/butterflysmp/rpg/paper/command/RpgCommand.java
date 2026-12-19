@@ -105,11 +105,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.entity.Enemy;
 import org.bukkit.entity.EntityType;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -927,126 +923,73 @@ public final class RpgCommand {
     public static Optional<LivingEntity> spawnFor(Player player, String mobId, MobRegistry mobs, AdapterContext adapters,
                                 Integer gearScore, Integer stage,
                                 java.util.function.Consumer<? super LivingEntity> preAdd) {
-        MobDefinition def = mobs.find(mobId).orElse(null);
-        String baseEntity = def != null ? def.baseEntity() : mobId;
-
-        EntityType type = Registry.ENTITY_TYPE.get(
-                NamespacedKey.minecraft(baseEntity.toLowerCase(Locale.ROOT)));
-        if (def == null && (type == null || !type.isAlive() || type == EntityType.PLAYER)) {
-            player.sendMessage(Component.text("Unknown mob: " + mobId, NamedTextColor.RED));
-            String available = String.join(", ", mobs.all().stream().map(MobDefinition::id).toList());
-            player.sendMessage(Component.text("Custom: " + available + ", or any vanilla mob (zombie, warden, ...)",
-                    NamedTextColor.GRAY));
+        // THE SPAWN SEAM (F10 part 2, the seat's brief W2): the spawning itself is MobSpawner.spawn, shared with the
+        // dragon fight's waves. This method words its refusals and its two lines, exactly as before the move; the
+        // Spawned line goes out in the seam's afterBody hook, after the body and before its mount, as it always did.
+        MobSpawner.Outcome outcome = MobSpawner.spawn(player.getLocation(), mobId, mobs, adapters.keys(), gearScore,
+                stage, preAdd, body -> player.sendMessage(spawnedLine(body, gearScore, adapters)));
+        if (outcome instanceof MobSpawner.Refused refused) {
+            refuse(player, refused, mobId, mobs);
             return Optional.empty();
         }
-        // Both already warned at boot by ContentValidator; refuse here rather than throw, so a bad
-        // content file is a red chat line and not a stack trace in the command dispatcher.
-        if (type == null || !type.isAlive()) {
-            player.sendMessage(Component.text(
+        MobSpawner.Spawned spawned = (MobSpawner.Spawned) outcome;
+        spawned.mount().ifPresent(mount -> player.sendMessage(ridingLine(mount, adapters)));
+        return Optional.of(spawned.body().entity());
+    }
+
+    /** {@code /rpg spawn}'s refusal lines, one per {@link MobSpawner.Refusal}, worded as before the seam (W2). */
+    private static void refuse(Player player, MobSpawner.Refused refused, String mobId, MobRegistry mobs) {
+        MobDefinition def = refused.def();
+        // An arrow switch (case X -> ...) runs only the matching case, with no fall-through and no break.
+        switch (refused.why()) {
+            case UNKNOWN_MOB -> {
+                player.sendMessage(Component.text("Unknown mob: " + mobId, NamedTextColor.RED));
+                String available = String.join(", ", mobs.all().stream().map(MobDefinition::id).toList());
+                player.sendMessage(Component.text("Custom: " + available + ", or any vanilla mob (zombie, warden, ...)",
+                        NamedTextColor.GRAY));
+            }
+            // Both already warned at boot by ContentValidator; refuse here rather than throw, so a bad
+            // content file is a red chat line and not a stack trace in the command dispatcher.
+            case NOT_LIVING -> player.sendMessage(Component.text(
                     "Mob '" + def.id() + "' has base_entity '" + def.baseEntity()
                             + "', which is not a living entity. See the boot log.", NamedTextColor.RED));
-            return Optional.empty();
-        }
-
-        Class<? extends LivingEntity> entityClass = type.getEntityClass().asSubclass(LivingEntity.class);
-        // The same line MobClassifier draws on a live entity (M21), asked of the class before one exists.
-        if (gearScore != null && !Enemy.class.isAssignableFrom(entityClass)) {
-            player.sendMessage(Component.text("'" + mobId + "' is a passive mob and takes no gear score (M7)."
+            case PASSIVE_GEAR_SCORE -> player.sendMessage(Component.text("'" + mobId
+                    + "' is a passive mob and takes no gear score (M7)."
                     + " Spawn it without [gs].", NamedTextColor.RED));
-            return Optional.empty();
-        }
-        // THE STAGE (PLAN-dragon-mobs.md step R1). Refused, not dropped, for a mob without stages, for the same reason
-        // [gs] is refused for a passive mob: a silently ignored argument reads as a spawn that worked. A staged mob
-        // given no stage is stage 1.
-        boolean staged = def != null && def.stages() != null;
-        if (stage != null && !staged) {
-            player.sendMessage(Component.text("'" + mobId + "' has no stages. Spawn it without 'stage'.",
+            case NO_STAGES -> player.sendMessage(Component.text("'" + mobId + "' has no stages. Spawn it without 'stage'.",
                     NamedTextColor.RED));
-            return Optional.empty();
-        }
-        int atStage = stage == null ? 1 : stage;
-        if (staged && !def.stages().isValid(atStage)) {
-            player.sendMessage(Component.text("'" + mobId + "' has stages 1 to " + def.stages().count()
-                    + "; " + atStage + " is not one of them.", NamedTextColor.RED));
-            return Optional.empty();
-        }
-        Component name = def == null ? null : MiniMessage.miniMessage().deserialize(def.displayName());
-
-        // THE MOUNT (dragon-mobs step R8): a mob whose file names a mount is spawned RIDING one, both through this one
-        // path. Refused, not half-spawned, when the mount names no mob file or no living mob: a Skreel on foot would
-        // read as a spawn that worked.
-        MobDefinition mountDef = def == null || def.mount() == null ? null : mobs.find(def.mount()).orElse(null);
-        EntityType mountType = mountDef == null ? null
-                : Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(mountDef.baseEntity().toLowerCase(Locale.ROOT)));
-        if (def != null && def.mount() != null && (mountDef == null || mountType == null || !mountType.isAlive()
-                || !org.bukkit.entity.Mob.class.isAssignableFrom(mountType.getEntityClass())
-                || !org.bukkit.entity.Mob.class.isAssignableFrom(entityClass))) {
-            player.sendMessage(Component.text("Mob '" + def.id() + "' rides '" + def.mount()
+            case NO_SUCH_STAGE -> player.sendMessage(Component.text("'" + mobId + "' has stages 1 to "
+                    + def.stages().count() + "; " + refused.atStage() + " is not one of them.", NamedTextColor.RED));
+            case NO_MOUNT -> player.sendMessage(Component.text("Mob '" + def.id() + "' rides '" + def.mount()
                     + "', which names no mob that can carry it. See the boot log.", NamedTextColor.RED));
-            return Optional.empty();
         }
+    }
 
-        LivingEntity spawned = player.getWorld().spawn(
-                player.getLocation(), entityClass, CreatureSpawnEvent.SpawnReason.CUSTOM, def == null,
-                entity -> {
-                    // BEFORE the add event -- see the javadoc above. Order is the whole trick.
-                    if (def != null) {
-                        // The mob_id tag, the name, the body and the stage: the ONE path a mob is made ours,
-                        // shared with the Phage's split (MobSpawner, PLAN-dragon-mobs.md step R2).
-                        MobSpawner.stampCustom(entity, def, atStage, adapters.keys());
-                    }
-                    if (gearScore != null) {
-                        entity.getPersistentDataContainer()
-                                .set(adapters.keys().mobGearScore, PersistentDataType.INTEGER, gearScore);
-                    }
-                    preAdd.accept(entity);
-                });
-
-        // The add event has already seeded it, inside spawn(), so the store holds the real numbers.
+    /** {@code /rpg spawn}'s line for the body: read after the add event has seeded it, so the store holds its numbers. */
+    private static Component spawnedLine(MobSpawner.Body body, Integer gearScore, AdapterContext adapters) {
+        LivingEntity spawned = body.entity();
+        Component name = body.def() == null ? null : MiniMessage.miniMessage().deserialize(body.def().displayName());
         UUID id = spawned.getUniqueId();
         Integer stored = spawned.getPersistentDataContainer()
                 .get(adapters.keys().mobGearScore, PersistentDataType.INTEGER);
         String hp = adapters.stats().tracks(id) ? Math.round(adapters.stats().max(id)) + " HP" : "untracked";
-        player.sendMessage(Component.text("Spawned ", NamedTextColor.AQUA)
-                .append(name != null ? name : Component.text(type.getKey().getKey()))
-                .append(Component.text(" (" + baseEntity + (staged ? ", stage " + atStage : "") + ", " + hp
+        return Component.text("Spawned ", NamedTextColor.AQUA)
+                .append(name != null ? name : Component.text(body.type().getKey().getKey()))
+                .append(Component.text(" (" + body.baseEntity() + (body.staged() ? ", stage " + body.stage() : "") + ", " + hp
                         + (stored != null ? ", GS " + stored + (gearScore != null ? " given" : " rolled") : ", passive")
-                        + ")", NamedTextColor.GRAY)));
-        if (mountDef != null) spawnMount(player, spawned, mountDef, mountType, stored, adapters, preAdd);
-        return Optional.of(spawned);
+                        + ")", NamedTextColor.GRAY));
     }
 
-    /**
-     * THE PAIR (dragon-mobs step R8): the mount, spawned at the rider's feet through the same pre-spawn stamp, with the
-     * RIDER'S stored gear score written before its add event (so the pair shares one score, as a split child shares its
-     * parent's), the same {@code preAdd} (the instrument's tags, its NoAI), and its own body and health; then the rider
-     * mounts it and the pair is made ({@code MobPouncer.pair}). Each keeps its own tags, health and nameplate.
-     */
-    private static void spawnMount(Player player, LivingEntity rider, MobDefinition mountDef, EntityType mountType,
-                                   Integer riderScore, AdapterContext adapters,
-                                   java.util.function.Consumer<? super LivingEntity> preAdd) {
-        Class<? extends LivingEntity> cls = mountType.getEntityClass().asSubclass(LivingEntity.class);
-        LivingEntity mount = rider.getWorld().spawn(rider.getLocation(), cls, CreatureSpawnEvent.SpawnReason.CUSTOM, false,
-                entity -> {
-                    MobSpawner.stampCustom(entity, mountDef, 1, adapters.keys());
-                    if (riderScore != null) {
-                        entity.getPersistentDataContainer()
-                                .set(adapters.keys().mobGearScore, PersistentDataType.INTEGER, riderScore);
-                    }
-                    preAdd.accept(entity);
-                    // BEFORE its add event, so the add event's MobPouncer.onAppear finds the pair and starts its loop on
-                    // the mount's next tick, by when the rider below has mounted it.
-                    io.github.butterflysmp.rpg.paper.health.MobPouncer.mark(entity, rider.getUniqueId(), adapters.keys());
-                });
-        io.github.butterflysmp.rpg.paper.health.MobPouncer.pair((org.bukkit.entity.Mob) mount,
-                (org.bukkit.entity.Mob) rider, mountDef, adapters.keys());
-        UUID id = mount.getUniqueId();
-        Integer stored = mount.getPersistentDataContainer().get(adapters.keys().mobGearScore, PersistentDataType.INTEGER);
+    /** {@code /rpg spawn}'s line for the mount, read after the pair is made, as before the seam. */
+    private static Component ridingLine(MobSpawner.Body mount, AdapterContext adapters) {
+        UUID id = mount.entity().getUniqueId();
+        Integer stored = mount.entity().getPersistentDataContainer()
+                .get(adapters.keys().mobGearScore, PersistentDataType.INTEGER);
         String hp = adapters.stats().tracks(id) ? Math.round(adapters.stats().max(id)) + " HP" : "untracked";
-        player.sendMessage(Component.text("  riding ", NamedTextColor.AQUA)
-                .append(MiniMessage.miniMessage().deserialize(mountDef.displayName()))
-                .append(Component.text(" (" + mountDef.baseEntity() + ", " + hp
-                        + (stored != null ? ", GS " + stored : ", passive") + ")", NamedTextColor.GRAY)));
+        return Component.text("  riding ", NamedTextColor.AQUA)
+                .append(MiniMessage.miniMessage().deserialize(mount.def().displayName()))
+                .append(Component.text(" (" + mount.def().baseEntity() + ", " + hp
+                        + (stored != null ? ", GS " + stored : ", passive") + ")", NamedTextColor.GRAY));
     }
 
     /** {@code /rpg mobinfo}: everything about the looked-at mob that a mob-scaling gate row reads. */

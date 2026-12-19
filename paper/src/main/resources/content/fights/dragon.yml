@@ -162,3 +162,52 @@ revive:
 fixture:
   # Players in C's world within this many blocks of C, in survival or adventure.
   participant_radius_blocks: 128.0
+
+# THE WAVES (step F10, PLAN-dragon-fight.md section 6.11 and its part 2). Ben, 2026-11-19: "For mob spawning I suggest a
+# random wave roll system. We will design several different groups of mobs with a mixture of endermen, knells, skreels,
+# phages, and phalanx, and when the previous group is basically defeated, say 25% of them left, the next group spawns in
+# spread out throughout the arena." Ben, 2026-12-18, chose "Placeholder groups (Recommended)": about five dated
+# placeholder groups, in this one file, for him to fight and then change. FightLoader reads this section into core's
+# WaveSettings. NOTHING SPAWNS FROM IT YET: the fight reads it from part 3 on.
+waves:
+  # SEAT PLACEHOLDER 2026-12-18: when the first group is rolled. first_slow_close or fight_start. (Ben, 2026-11-21:
+  # "Channelling is when the slow close starts but I don't want to start waves yet"; whether that still stands is open.)
+  start: first_slow_close
+  # Ben's, 2026-11-19: "say 25% of them left". The next group is rolled when the current group's counting members alive
+  # are at or below this fraction of its counting size, compared EXACTLY (0.25 is held as 1/4). Strictly between 0 and 1.
+  next_group_at_fraction_left: 0.25
+  # SEAT PLACEHOLDER 2026-12-18: the most WAVE bodies alive at once (the groups' counting members and a Phage's split
+  # children; never the fodder). No group may hold more counting members than this.
+  max_alive: 24
+  # SEAT PLACEHOLDER 2026-12-18: a group is not released sooner than this many ticks after the previous one.
+  min_ticks_between_groups: 40
+  # SEAT PLACEHOLDER 2026-12-18 (Ben's "spread out throughout the arena"): each body's spot is drawn evenly over the disc
+  # of this radius about the arena's centre, blocks.
+  spawn_radius_blocks: 40.0
+  # SEAT PLACEHOLDER 2026-12-18: every wave and fodder body's gear score, as the dragon's and the Mage's (1 to 500).
+  gear_score: 100
+  # The fodder mob, a vanilla entity key with NO mob file (mob_elements.yml: an Enderman is Void and has no mob file).
+  # Ben, 2026-11-18: "the enderman are now the main fodder enemy". It does not count toward a group's 25% or the cap above.
+  fodder_mob: enderman
+  # FIVE SEAT PLACEHOLDER GROUPS, 2026-12-18, small to large: Ben changes them after he has fought them. Each id is a
+  # plain label of the seat's, never a name a player sees. Each member is a mob file's id (content/mobs/) or the
+  # fodder_mob, and how many. The roll picks among them in THIS order (a seed reproduces).
+  #   skreel  ONE Skreel with its Withered Mount (skreel.yml's mount:): the mount is spawned with it and is not a member.
+  #   phage   spawned at stage 1, the stage /rpg spawn gives a Phage with no stage (phage.yml: "default 1").
+  groups:
+    scouts: { enderman: 3, phage: 2 }
+    bells: { knell: 2, enderman: 2 }
+    wall: { phalanx: 2, phage: 2 }
+    riders: { skreel: 2, enderman: 3 }
+    host: { knell: 1, phalanx: 1, skreel: 1, phage: 2, enderman: 2 }
+
+# THE FODDER (step F10). Ben, 2026-11-19: "Endermen should spawn frequently throughout the fight but only agro the
+# players inside either via normal vanilla agro or when the mage is channeling".
+fodder:
+  # SEAT PLACEHOLDER 2026-12-18: ticks between trickle spawns, from the fight's start.
+  trickle_interval_ticks: 100
+  # SEAT PLACEHOLDER 2026-12-18: fodder bodies per trickle spawn.
+  trickle_per_spawn: 1
+  # SEAT PLACEHOLDER 2026-12-18: ONE cap for every fodder body alive, the trickle's and the groups' Endermen together. A
+  # group's fodder past it is skipped, and the group is released anyway.
+  max_alive_all_fodder: 12
