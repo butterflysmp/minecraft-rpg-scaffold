@@ -3977,3 +3977,48 @@ starts when `u4/t-anvil-repair` is on the wire. Meanwhile a searcher (Haiku, rea
 saved form and every place that depends on four candidates. Its findings are its word until the seat reads them.
 
 Running: the wear-gaps builder, the anvil-repair builder, the enchant searcher.
+
+### 2026-12-19, 03:56 (clock read). THE ENCHANT SEARCH IS BACK. THE SEAT'S RULINGS FOR THE REWORK; BRIEF 1 OF 3 IS WRITTEN, NOT SENT
+
+**The searcher's report (Haiku, read only, at `f4cf2929`; its word unless marked):**
+
+- The cell (`EnchantMenu.candidateIcon`): one line of stats at the current level (level I when locked), then a status
+  line; a price appears only on the unlock line and the level-up line. No next-level or all-levels text exists.
+  `EnchantEffectLine.bare(definition, level, ...)` can be asked for any level.
+- The cost (`EnchantCost.xpPoints(targetLevel, bookshelfPower)`): XP points, by target level and bookshelf power
+  only (base 352 / 910 / 2920 by the repo's own javadoc; not executed).
+- The click: `EnchantMenu.onClick` never reads the click type, so a RIGHT click today does what a left click does
+  (it can BUY). Left, right, middle and the drop keys all reach it; shift, number keys and double click do not.
+- The model: `EnchantState.withoutActive(slot)` exists and is used only by the dev command `deactivate`; no reader
+  assumes a column with an unlocked enchant has one active.
+- The saved form: the string `enchant_data`, version `v1`; `decode` clamps levels and a bad active index and does
+  not cap candidates; `carryEnchants` moves the raw string; nothing has ever migrated a stored blob.
+- READ by the seat: `content/enchant_candidates.yml` holds four tiers (4 at 0.10, 3 at 0.40, 2 at 0.70, 1 at 1.0,
+  Ben's numbers of 2026-11-23); `CandidateCascade` refuses a tier above `MAX_CANDIDATES` and the loader then falls
+  back to ONE candidate a column; two decode sites, both in `EnchantItems`.
+
+**THE SEAT'S RULINGS (mechanism), for the whole rework:**
+
+- **Three PRs, one builder, in this order, each above the last:** (1) `u4/u-enchant-three-rows`: three a column,
+  rows 3 to 5, the dye headers, held gear's fourth; (2) right click unequips; (3) the hover. Ben's 4 and 5 are not
+  built in (1).
+- **Headers** at raw 10, 12, 14, 16 (prose row 2), fixed, never a cell. The code's `Kind` names are not renamed;
+  the mapping to Ben's names is said once where `Kind` is declared.
+- **The chances:** the `candidates: 4` tier is removed and Ben's other three numbers stand, which gives three 40%,
+  two 42%, one 18% (the seat's arithmetic; the builder EXECUTES it). OPEN FOR BEN, told to him.
+- **A stale four-tier file is loaded with a warning, the tier ignored** (not refused: a refused file collapses
+  every column to one candidate, and a dev server's content does not follow the jar; the same trap as the seat's
+  D3 error on #603, ruled out in advance this time).
+- **Held gear:** one pure cap in core (first N kept, a dropped active index becomes NONE); `EnchantCodec.decode`
+  applies it, so every reader is capped from the first tick of the new build; the stored string is rewritten at the
+  next re-mint or write, and an unknown-version string still moves raw. No refund, and the player is told nothing
+  (the seat's reading of "no refund", OPEN FOR BEN).
+- **The empty-column markers** would contradict Ben's new headers ("No unique enchant" under "Elemental Enchants"),
+  so they are reworded: SEAT PLACEHOLDERS 2026-12-19, OPEN FOR BEN, with the four header lore lines.
+- **For PR 2 (not briefed yet):** only a LEFT click buys, equips or levels; a RIGHT click on the equipped enchant
+  unequips it, free, its level kept; a right click anywhere else changes nothing.
+
+Brief 1 is scratch `u4\brief-enchant-three-rows.md`. It is sent when the wear-gaps builder is back (two builders at
+once on this machine, not three); it starts from that tip and goes on top of `u4/t-anvil-repair`.
+
+Running: the wear-gaps builder, the anvil-repair builder.
