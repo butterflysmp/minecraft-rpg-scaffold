@@ -62,6 +62,34 @@ public final class ToolWear {
         return landed(true, currentDamage, consumed, maxDurability);
     }
 
+    /** What to do with vanilla's wear event: let it land as it is, set its amount, or cancel it. */
+    public enum Action { LEAVE, SET, CANCEL }
+
+    /**
+     * THE WHOLE DECISION FOR ONE WEAR EVENT (amendment 2, N1, 2026-12-18). A {@code record} is a small immutable data class:
+     * Java writes its constructor, its getters ({@code action()}, {@code amount()}, {@code tellPlayer()}) and its
+     * {@code equals} from the line below.
+     *
+     * @param amount the amount to set; meaningful only for {@link Action#SET}, 0 otherwise
+     * @param tellPlayer play the broken notice: this wear is the one that crosses into broken
+     */
+    public record Decision(Action action, int amount, boolean tellPlayer) {}
+
+    /**
+     * Decide one vanilla wear on a tool: {@link #wearToLand} gives what lands, and THE NOTICE FOLLOWS THE WEAR THAT CROSSES,
+     * whatever happened to the amount (passed whole, cut by the floor, or reduced by Unbreaking). Never when nothing lands,
+     * never for a tool that is not ours, never once already broken. Paper only carries the answer out
+     * ({@code ToolDurability.floorVanillaWear}), and does not notify when there is no player to tell.
+     */
+    public static Decision decide(boolean ours, int currentDamage, int amount, int maxDurability,
+                                  int unbreakingLevel, DoubleSupplier rolls) {
+        int landed = wearToLand(ours, currentDamage, amount, maxDurability, unbreakingLevel, rolls);
+        boolean tellPlayer = ours && landed > 0 && crossesIntoBroken(currentDamage, landed, maxDurability);
+        if (landed == amount) return new Decision(Action.LEAVE, 0, tellPlayer);
+        if (landed == 0) return new Decision(Action.CANCEL, 0, false);
+        return new Decision(Action.SET, landed, tellPlayer);
+    }
+
     /** Did this landed wear take the tool from usable to broken? The one wear the broken notice is played for. */
     public static boolean crossesIntoBroken(int currentDamage, int landed, int maxDurability) {
         return !Durability.isBroken(currentDamage, maxDurability)

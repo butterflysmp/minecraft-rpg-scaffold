@@ -76,17 +76,62 @@ class ToolDurabilityWiringTest {
         assertTrue(l.get(h + 7).contains("mining.onBlockDamage(event);"), "an unrefused click is judged as before");
     }
 
+    /**
+     * A method's own body, bounded structurally: from its signature to the first line after it that closes a member at
+     * four spaces' indent ({@code "    }"}). Never a line count.
+     */
+    private static List<String> body(List<String> l, String signature) {
+        int h = at(l, signature);
+        assertTrue(h >= 0, "the method exists: " + signature);
+        int end = h + 1;
+        while (end < l.size() && !l.get(end).equals("    }")) end++;
+        assertTrue(end < l.size(), "the method closes: " + signature);
+        return l.subList(h, end + 1);
+    }
+
+    private static boolean has(List<String> body, String needle) {
+        return body.stream().anyMatch(line -> line.contains(needle));
+    }
+
+    /**
+     * N1 (amendment 2): the helper carries out core's ONE decision ({@code ToolWear.decide}, executed in ToolWearTest), so
+     * the notice's condition is core's and cannot sit in a branch here that skips the ordinary crossing.
+     */
     @Test
-    void theHelperAsksCoreForEveryDecision() throws IOException {
+    void theHelperCarriesOutCoresOneDecision() throws IOException {
         List<String> t = code(Path.of("weapon", "ToolDurability.java"));
-        // T1: our Unbreaking, off the tool's own stack, into core's per-point roll before the floor.
-        int level = at(t, "int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;");
-        int landed = at(t, "int landed = ToolWear.wearToLand(ours, current, amount, max.getAsInt(), unbreaking,");
-        assertTrue(level > 0 && landed == level + 1, "the tool's Unbreaking level feeds the wear");
-        int cancel = at(t, "cancel.run();");
-        int set = at(t, "setDamage.accept(landed);");
-        assertTrue(landed > 0 && cancel > landed && set > cancel, "core's amount, then the cancel at the floor, then the cut");
-        assertTrue(at(t, "ToolWear.crossesIntoBroken(current, landed, max.getAsInt())") > set, "the notice on the crossing");
-        assertTrue(at(t, "return ToolWear.refusesUse(ToolItems.toolId(item, keys).isPresent(),") > 0, "the refusal is core's");
+        List<String> wear = body(t, "public static void floorVanillaWear(");
+        // T1: our Unbreaking, off the tool's own stack, into core's decision.
+        assertTrue(has(wear, "int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;"));
+        assertTrue(has(wear, "ToolWear.Decision decision = ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,"));
+        assertTrue(has(wear, "if (decision.action() == ToolWear.Action.CANCEL) cancel.run();"));
+        assertTrue(has(wear, "if (decision.action() == ToolWear.Action.SET) setDamage.accept(decision.amount());"));
+        assertTrue(has(wear, "if (decision.tellPlayer() && player != null) ToolBrokenNotice.notify(player, cooldowns);"));
+        int decided = at(wear, "ToolWear.Decision decision = ToolWear.decide(");
+        assertTrue(wear.subList(decided, wear.size()).stream().noneMatch(line -> line.contains("return;")),
+                "no return between the decision and the notice can skip it");
+        assertTrue(wear.stream().noneMatch(line -> line.contains("crossesIntoBroken")), "the crossing is core's to decide");
+        List<String> refuses = body(t, "public static boolean refuses(Player player, ItemStack item, Keys keys) {");
+        assertTrue(has(refuses, "return ToolWear.refusesUse(ToolItems.toolId(item, keys).isPresent(),"), "the refusal is core's");
+        // N2: the creative exemption reaches core's refusal.
+        assertTrue(has(refuses, "player != null && player.getGameMode() == GameMode.CREATIVE,"), "creative is never refused");
+    }
+
+    /** N2 (amendment 2): what each refusal actually does, inside its own handler's body. */
+    @Test
+    void eachRefusalDoesWhatItSays() throws IOException {
+        List<String> l = code(Path.of("listener", "RpgListeners.java"));
+        List<String> use = body(l, "public void onBrokenToolUse(PlayerInteractEvent event) {");
+        assertTrue(has(use, "if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) return;"),
+                "a right click on a block only");
+        assertTrue(has(use, "event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);"), "the item's own use denied");
+        List<String> dispense = body(l, "public void onBrokenToolDispense(org.bukkit.event.block.BlockDispenseEvent event) {");
+        assertTrue(has(dispense, "if (event.getItem().getType() == Material.SHEARS"), "shears only");
+        assertTrue(has(dispense, "event.setCancelled(true);"));
+        for (String signature : List.of("public void onBrokenToolBreak(BlockBreakEvent event) {",
+                "public void onBrokenToolShearEntity(org.bukkit.event.player.PlayerShearEntityEvent event) {",
+                "public void onBrokenToolShearBlock(io.papermc.paper.event.block.PlayerShearBlockEvent event) {")) {
+            assertTrue(has(body(l, signature), "event.setCancelled(true);"), "it cancels: " + signature);
+        }
     }
 }

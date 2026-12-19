@@ -129,6 +129,56 @@ class ToolWearTest {
         assertEquals(0, rolls.drawn);
     }
 
+    // N1 (amendment 2, 2026-12-18): THE WHOLE DECISION FOR ONE WEAR EVENT, EXECUTED. The notice follows the wear that
+    // crosses, whatever happened to the amount.
+
+    private static ToolWear.Decision leave(boolean notify) {
+        return new ToolWear.Decision(ToolWear.Action.LEAVE, 0, notify);
+    }
+
+    @Test
+    void theOrdinaryCrossingIsLeftAloneAndNotified() {
+        // 248 of 250 mining one block: vanilla's 1 lands whole, onto the floor. The review's case.
+        assertEquals(leave(true), ToolWear.decide(true, 248, 1, MAX, 0, new Rolls()));
+        // Mutation: the notice asked only when the amount was cut -> leave(false) -> reddens.
+    }
+
+    @Test
+    void aWearShortOfTheFloorIsLeftAloneAndSilent() {
+        assertEquals(leave(false), ToolWear.decide(true, 247, 1, MAX, 0, new Rolls()));
+    }
+
+    @Test
+    void aWearThatOvershootsIsSetToLandOnTheFloorAndNotified() {
+        assertEquals(new ToolWear.Decision(ToolWear.Action.SET, 2, true), ToolWear.decide(true, 247, 5, MAX, 0, new Rolls()));
+    }
+
+    @Test
+    void aWearAtTheFloorIsCancelledAndSilent() {
+        assertEquals(new ToolWear.Decision(ToolWear.Action.CANCEL, 0, false), ToolWear.decide(true, FLOOR, 1, MAX, 0, new Rolls()));
+    }
+
+    @Test
+    void unbreakingSparingEveryPointCancelsSilently() {
+        assertEquals(new ToolWear.Decision(ToolWear.Action.CANCEL, 0, false),
+                ToolWear.decide(true, 100, 2, MAX, 3, new Rolls(0.9, 0.9)));
+    }
+
+    @Test
+    void unbreakingSparingSomeWithTheRestReachingTheFloorNotifies() {
+        // 247, three points: the first spared, the next two consumed, landing exactly on 249: vanilla's 3 is set to 2.
+        assertEquals(new ToolWear.Decision(ToolWear.Action.SET, 2, true),
+                ToolWear.decide(true, 247, 3, MAX, 3, new Rolls(0.9, 0.0, 0.0)));
+    }
+
+    @Test
+    void aVanillaToolAndAMaterialWithNoDurabilityAreLeftAloneAndNeverNotified() {
+        assertEquals(leave(false), ToolWear.decide(false, 248, 1, MAX, 3, new Rolls()), "not ours, even crossing");
+        assertEquals(leave(false), ToolWear.decide(false, FLOOR, 1, MAX, 0, new Rolls()), "not ours, at the floor");
+        assertEquals(leave(false), ToolWear.decide(true, 0, 4, 0, 3, new Rolls()), "no durability");
+        assertEquals(leave(false), ToolWear.decide(true, 10, 0, MAX, 0, new Rolls()), "not a wear");
+    }
+
     @Test
     void aBrokenToolOfOursIsRefusedAndNothingElseIs() {
         assertTrue(ToolWear.refusesUse(true, false, FLOOR, MAX), "ours, at the floor: refused");
