@@ -4748,3 +4748,47 @@ no server JVM (the one `java.exe`, pid 24184, is IntelliJ's Maven helper, starte
 boot's scratch scripts (`r0.sh`, `wait-done.sh`, `nbt.pl`) survive in the old scratch and are reused.
 
 Now: `booting.md`, line by line, C1 to C14. "BOOTING NOW" goes out in its own message before the boot command.
+
+### 2026-12-19, 09:08 (clock read). THE BOOT OF `gate/fourth-update` `bee33253` RAN. 37 OF 37 ROWS RAN; 35 SAME; RF1 VOID AND VE3 HOLLOW (ONE STAGING MISS); 0 DAMAGE TO BEN
+
+**The checklist, ticked:** C1 the approval and Ben's "yes"; C2 `HEAD` = the wire's `bee33253`, tree `f2df24ce`,
+`git status --porcelain` 0 lines; C3 the sweep (`control: PASS ...`; `swept 2907 files ... 67 LF, 2840 CRLF, 0
+MIXED`; `CLEAN`; the first run was cut by a 540 s timeout with no verdict and was run again); C4 no server JVM (the
+one `java.exe` is IntelliJ's Maven helper, pid 24184), 0 `tail`; C5 the baseline log copied (407827 = 407827 bytes,
+`Build: e5835afe`); C6 the backup `rpg-run-backups\2026-12-19-pre-fourth-update` (world 196 = 196 files, Rpg 325 =
+325), his profile 389 bytes, SHA-256 `fd5f1103...`, `lifetimeXp` 712607, builds `094567d6...`; C7 difficulty
+"normal", overworld `fall_damage=1`, `spawn_mobs=0`, `spawn_phantoms=1`, raining 0, thundering 0; C8
+`--refresh-content`; C9 "BOOTING NOW" in its own message, the boot command sent a turn later by a 40-second timer;
+C10 start mark 08:46:34.736, jar 08:48:33.632, log first line 08:48:34, `Done` 08:48:40; C11 R0 read at 08:48:50
+with 0 `joined the game`; "R0 PASSED" sent then; his join 09:02:50; C13 his command 09:02:58; C14 his `/stop`
+09:06:13, a clean stop, the feeder (pid 1208) stopped and counted 0.
+
+**PART A, every line SAME:** `Build: bee33253`; R0d 11 of 11 pairs EQUAL (the scenario, 42222 bytes, and ten
+classes); R0e 14 of 14 predicted lines, each once; 0 `Skipping malformed`; R0f one Selftest line, 897 scenarios
+across 100 gates, ending `third-update, fourth-update]`; R0g the pack lines, 0 PACK warnings; R0i 0 warnings, 0
+traces, 0 row lines before his join; R0k 2 `[Server]` lines, exactly 1 parse failure (the control, `Expected
+double`), 0 others, 125 lines fed. The 122 console lines were extracted from the gate's own table and equal the
+scenario's 122 distinct commands (diff 0).
+
+**PART B, the seat's own read of the log (341428 bytes, 2523 lines): 37 START, 37 DONE; 0 `HURT` lines; 0
+warnings, 0 exceptions, 0 stack traces; 0 `NO_DAMAGE_EVENT`; 0 `AMBIGUOUS`; 0 `HURTSOUND`.**
+
+- DU1 to DU3, WG1 to WG4, TL1 to TL3, AR1 to AR5, EN1 to EN5, EN8, EN9, FK1, FK2, SW1, SW2, WV1 to WV3, VE1, VE2,
+  SP1, SP2, HS2: **every bound clause SAME.** WG1 read `damage=0` then `damage=5` with five `PLAYERHIT` lines
+  (w1 5000.000 to 4885.000). SW1 read 160.000 then 144.000. EN3 read 352 and 910, his wallet 26/46 then 8/21.
+- **EN7: every bound clause SAME** (max mana 110.000, 100.000, 110.000; the dyes; the replies; XP 30/0). Its `raw:`
+  strings, REPORTED only, were NOT READ: `rpg enchant show` refuses an accessory ("Hold one of our weapons,
+  shields, armor or tools.").
+- **RF1: VOID (the staging), not a failure of #597.** `DRIVE mount ... cancelled=true vehicle=none`; `RIDEPROBE
+  vehicle=none`; the wolf stayed at y 205.00, the step's top; 160.000 before and after; 0 `RIDE` lines. **THE
+  CAUSE, READ by the seat:** `SummonRides.interact` asks for an EMPTY main hand, and the row mounts with the Bone
+  Whistle still held. No `hold: empty` precedes the `mount`. The builder's miss, the reviewer's and the seat's.
+  The gate's own VOID clause (amendment 2, A5) names this reading.
+- **VE3: HOLLOW IN KIND, so UNREAD.** It read `cancelled=true vehicle=none` and no `RIDE mount` line, as predicted;
+  but he held the Voidren Eye, so the same reading would come from a summon he CAN ride. Same staging miss.
+
+**The restore:** `RUN RESTORED xp=712607 cell=mage/fire gamemode=SURVIVAL ... health=350.000`. After his `/stop`
+Ben typed `/rpg give breacher` at 09:05:33, his own command.
+
+**OWED:** the readings appended to the gate file by one commit on `gate/fourth-update`, and CI on it; the seat's
+rulings there; STOP 5 put to Ben (RF1 is void: a second boot, or his own hands).
