@@ -3379,3 +3379,22 @@ The lava-sound brief's base is this PR; it is sent after the review reports.
 
 **AMENDMENT 1** (scratch `u4/amend-summons-world-1.md`), with the builder: W1; W2 (a stale name in a test's javadoc).
 The lava-sound builder starts on the amended head.
+
+### 2026-12-19. BEN: "We need to do a Durability Balance across all items"; AND "does the blaze lantern drop in update 3?"
+
+- **His question, answered from origin (READ by the seat):** no. `origin/master`'s loot files have no `blaze_lantern`
+  entry; the 1-in-40 drop is #593 (`u4/h-blaze-lantern-drop`, `drops.yml`), update 4, unmerged. Told to Ben.
+- **BEN, 2026-12-19, verbatim: "We need to do a Durability Balance across all items".** No numbers given. A searcher
+  (Explore, READ only, at `f13e1ada`) took a census; the condensed copy is scratch `u4/durability-census.md`.
+- **The census, the searcher's word:** 94 items have durability (melee 8, spears 8, ranged 15, tools 29, armour 32,
+  shields 2); 14 weapons (every mage and summoner weapon, the Bone Club, the Broken Bottle) and all accessories have
+  none. **Every maximum is the vanilla material's, except the two slingshots (authored 384).** So durability follows
+  the material, not the rarity: every bow from common to legendary is 384, every crossbow 465, the Soul Knife 250,
+  gold 32, netherite 2031. Every wear event is a flat 1 (a weapon's basic attack only; each worn armour piece a hit
+  taken; a shield a block; a tool vanilla's amount). Unbreaking I, II, III multiplies expected life by 2, 3, 4.
+  Nothing repairs in play (Ben, 2026-09-21, in `NEXT.md`: "repair is a later conversation").
+- **Gaps the searcher INFERRED, unverified:** the Breacher never wears though its own file says it does; vanilla wear
+  on a minted MELEE weapon is neither cancelled nor floored, so a spear's Lunge or a sword mining blocks could
+  destroy it (the tools bug's sibling); an ore-patch hit wears nothing.
+- **Stop 3:** the balance itself is Ben's design. Asked: what the numbers should follow, and whether repair is part
+  of this pass.
