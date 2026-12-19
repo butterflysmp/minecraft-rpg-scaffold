@@ -90,6 +90,29 @@ public final class ToolWear {
         return new Decision(Action.SET, landed, tellPlayer);
     }
 
+    /**
+     * VANILLA'S WEAR ON A WEAPON OF OURS (the seat's G2, 2026-12-19; Ben: "We need to do a Durability Balance across all
+     * items", after his "tools can fully break"): {@link #decide} with the weapon counted as OURS, so vanilla's wear on a
+     * minted sword or spear (a landed hit's 1, a broken block's 2, READ on the 26.3 server jar) stops one use short of the
+     * maximum, as a tool's does, and the item is kept, broken. Below the floor vanilla's amount lands whole and untouched.
+     *
+     * <p><b>OUR UNBREAKING IS NOT ROLLED HERE: SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN.</b> A tool's vanilla wear is thinned
+     * by our Unbreaking point by point; whether a weapon's should be is a number a player can feel, and Ben has not said. So
+     * vanilla's wear on a weapon lands whole, as it did before this, only floored. The weapon's own wear (ours, one a use) is
+     * Unbreaking-rolled as it always was ({@code WeaponDurability.applyWearOnUse}).
+     */
+    public static Decision decideWeapon(int currentDamage, int amount, int maxDurability) {
+        return decide(true, currentDamage, amount, maxDurability, WEAPON_VANILLA_WEAR_UNBREAKING, NO_ROLL);
+    }
+
+    /** The Unbreaking level a weapon's VANILLA wear is rolled at: none (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN). */
+    static final int WEAPON_VANILLA_WEAR_UNBREAKING = 0;
+
+    /** A weapon's decision asks for no roll; one asked is a defect, named. */
+    private static final DoubleSupplier NO_ROLL = () -> {
+        throw new IllegalStateException("a weapon's vanilla wear rolls no Unbreaking (SEAT PLACEHOLDER 2026-12-19)");
+    };
+
     /** Did this landed wear take the tool from usable to broken? The one wear the broken notice is played for. */
     public static boolean crossesIntoBroken(int currentDamage, int landed, int maxDurability) {
         return !Durability.isBroken(currentDamage, maxDurability)

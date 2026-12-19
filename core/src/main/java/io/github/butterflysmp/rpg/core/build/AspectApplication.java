@@ -129,7 +129,7 @@ public final class AspectApplication {
                     onLand);
         }
         return new AbilityDefinition(base.id(), base.displayName(), base.element(), cooldown, cost, cast,
-                onHit, base.description(), onCast);
+                onHit, base.description(), onCast, base.wears());
     }
 
     /**

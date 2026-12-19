@@ -103,11 +103,11 @@ class ToolDurabilityWiringTest {
         List<String> wear = body(t, "public static void floorVanillaWear(");
         // T1: our Unbreaking, off the tool's own stack, into core's decision.
         assertTrue(has(wear, "int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;"));
-        assertTrue(has(wear, "ToolWear.Decision decision = ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,"));
+        assertTrue(has(wear, ": ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,"));
         assertTrue(has(wear, "if (decision.action() == ToolWear.Action.CANCEL) cancel.run();"));
         assertTrue(has(wear, "if (decision.action() == ToolWear.Action.SET) setDamage.accept(decision.amount());"));
-        assertTrue(has(wear, "if (decision.tellPlayer() && player != null) ToolBrokenNotice.notify(player, cooldowns);"));
-        int decided = at(wear, "ToolWear.Decision decision = ToolWear.decide(");
+        assertTrue(has(wear, "if (decision.tellPlayer() && player != null && !weapon) ToolBrokenNotice.notify(player, cooldowns);"));
+        int decided = at(wear, "ToolWear.Decision decision = ");
         assertTrue(wear.subList(decided, wear.size()).stream().noneMatch(line -> line.contains("return;")),
                 "no return between the decision and the notice can skip it");
         assertTrue(wear.stream().noneMatch(line -> line.contains("crossesIntoBroken")), "the crossing is core's to decide");
@@ -115,6 +115,24 @@ class ToolDurabilityWiringTest {
         assertTrue(has(refuses, "return ToolWear.refusesUse(ToolItems.toolId(item, keys).isPresent(),"), "the refusal is core's");
         // N2: the creative exemption reaches core's refusal.
         assertTrue(has(refuses, "player != null && player.getGameMode() == GameMode.CREATIVE,"), "creative is never refused");
+    }
+
+    /**
+     * G2 (the seat, 2026-12-19): a MINTED WEAPON's vanilla wear is floored by the same helper both handlers call, through
+     * core's {@code ToolWear.decideWeapon} (executed in WeaponVanillaWearTest), with the weapon's own broken notice. Pinned
+     * inside the helper's own body, never by a line count; the two handlers' calls are pinned above.
+     */
+    @Test
+    void aMintedWeaponsVanillaWearIsFlooredWithItsOwnNotice() throws IOException {
+        List<String> wear = body(code(Path.of("weapon", "ToolDurability.java")), "public static void floorVanillaWear(");
+        assertTrue(has(wear, "boolean weapon = !ours && WeaponItems.weaponId(item, keys).isPresent();"),
+                "a minted weapon is counted, by its weapon_id");
+        assertTrue(has(wear, "ToolWear.Decision decision = weapon ? ToolWear.decideWeapon(current, amount, max.getAsInt())"),
+                "a weapon asks core's weapon decision");
+        assertTrue(has(wear, "if (decision.tellPlayer() && player != null && weapon) BrokenNotice.notify(player, cooldowns);"),
+                "the weapon's own notice, on core's crossing, never for a mob");
+        assertTrue(wear.stream().noneMatch(line -> line.contains("return;")
+                && wear.indexOf(line) > at(wear, "boolean weapon = ")), "no return after the weapon is counted can skip it");
     }
 
     /** N2 (amendment 2): what each refusal actually does, inside its own handler's body. */

@@ -15,8 +15,14 @@
 # NEW CONTENT CITES THE BOLTOR for anything not listed (CLAUDE.md). Nothing here is taken from a deleted dev weapon.
 #
 # A CROSSBOW HAS VANILLA DURABILITY (READ: WeaponDurability.maxOf reads Material.getMaxDurability), so this wears one
-# point a use (WeaponDurability.WEAR_PER_USE) exactly as the Boltor does, and Unbreaking can roll on it and acts. The
-# vanilla crossbow's own use never runs: in the main hand RpgListeners.onRightClick cancels a right_click weapon's
+# point a use (WeaponDurability.WEAR_PER_USE) exactly as the Boltor does, and Unbreaking can roll on it and acts.
+# CORRECTED 2026-12-19: THE SENTENCE ABOVE WAS NOT TRUE UNTIL THEN. Our wear is charged only where CastExecutor.charges
+# says, and until 2026-12-19 that was a basic attack alone (a weapon_damage first effect); this shot's damage is a literal
+# (`type: damage`), so the Breacher NEVER WORE. Ben, 2026-12-19: "Yes, the Breacher should wear one a shot". Its
+# right_click now authors `wears: true`, so a press costs one use at the shot, however many of its four pellets land,
+# through the Boltor's own hook (WeaponDurability.applyWearOnUse: Unbreaking rolled, refused once broken). Its damage is
+# unchanged and it is still not a basic attack. The vanilla crossbow's own use never runs: in the main hand
+# RpgListeners.onRightClick cancels a right_click weapon's
 # interaction (the item use is denied, READ), and in either hand RpgListeners.onWeaponCrossbowLoad refuses the load
 # (feat/breacher-ammo). So it never loads or fires a vanilla arrow.
 #
@@ -65,6 +71,7 @@ triggers:
       - "a tight triangle 6 degrees wide."
     # BEN: "1s cooldown between shots". 20 is ON the 4-tick grid, so held fire delivers the tooltip's 1.0s.
     cooldown_ticks: 20
+    wears: true                            # BEN, 2026-12-19: "Yes, the Breacher should wear one a shot". One a press
     on_cast:
       - type: visual
         visual_id: breacher_cast           # SEAT PLACEHOLDER 2026-11-22

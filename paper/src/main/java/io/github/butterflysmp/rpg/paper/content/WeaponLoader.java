@@ -289,7 +289,7 @@ public final class WeaponLoader {
      * unchecked for that key. Anyone adding such a key should strengthen the test first.
      */
     static final java.util.Set<String> TRIGGER_KEYS = java.util.Set.of(
-            "name", "description", "cooldown_ticks", "cost", "cast", "on_hit", "on_cast");
+            "name", "description", "cooldown_ticks", "cost", "cast", "on_hit", "on_cast", "wears");
 
     /** The key a weapon authored until 2026-12-19; read by nothing now, and warned about once (see {@code parse}). */
     static final String STALE_MAX_DAMAGE = "max_damage";
@@ -418,6 +418,15 @@ public final class WeaponLoader {
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("weapon '" + id + "' trigger '" + input + "': " + e.getMessage());
             }
+            // WEARS (Ben, 2026-12-19: "Yes, the Breacher should wear one a shot"; the seat's G1): this trigger costs its
+            // weapon one use of durability a press, as a basic attack does, though its damage is a literal. CastExecutor
+            // .charges is its one reader. A boolean or nothing, refused by name otherwise, as a weapon's dev_item is.
+            // Absent -> false, so no file that does not author it changes.
+            if (t.contains("wears") && !t.isBoolean("wears")) {
+                throw new IllegalArgumentException("weapon '" + id + "' trigger '" + input + "' has wears: "
+                        + t.get("wears") + "; it must be true or false");
+            }
+            boolean wears = t.getBoolean("wears", false);
             AbilityDefinition ability = new AbilityDefinition(
                     id + "/" + input,
                     abilityName,
@@ -429,7 +438,8 @@ public final class WeaponLoader {
                     description,
                     // What is heard/seen the instant the trigger is pressed, as against on_hit's
                     // "where it resolves". For a projectile weapon those are ticks apart.
-                    AbilitySchema.parseCastVisuals(t.getMapList("on_cast")));
+                    AbilitySchema.parseCastVisuals(t.getMapList("on_cast")),
+                    wears);
             bindings.add(new TriggerBinding(input, ability));
         }
 
