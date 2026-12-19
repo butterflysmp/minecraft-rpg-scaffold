@@ -32,6 +32,13 @@ import java.util.function.ToIntFunction;
  * cap, and an unlock is never conjured from a bad read. CC'S CALL (E6): a level BELOW {@code starts_at} also reads as
  * minted (the table cannot produce one).
  *
+ * <p><b>U5, 2026-12-19 (Ben: "Make it work on accessories", for his right click that un-equips an enchant): ONE MORE SHAPE
+ * IS HONOURED.</b> The declared enchant at a level of 1 or more within its bounds with NOTHING active is kept as it
+ * stands: UN-EQUIPPED, its level kept, and OFF (every reader takes an accessory enchant's level through
+ * {@link EnchantState#effective()}, which counts only the active candidate). Until this date that shape read back as
+ * freshly minted, so a right click would have reset a bought level to {@code starts_at}. Every other shape reads as it
+ * did; a level-0 slot is still "locked, nothing active".
+ *
  * <p>READ (2026-11-30): the codec ({@code EnchantCodec.decode}) has already clamped every stored level to
  * 0..{@code EnchantState.MAX_LEVEL} and repaired an active index on a locked candidate to nothing-active before this rule
  * sees the state, so a blob's "level 9" arrives here as 3.
@@ -85,13 +92,18 @@ public final class GuaranteedEnchant {
         return new EnchantSlot(List.of(new EnchantCandidate(e.enchantId(), level)), level >= 1 ? 0 : EnchantSlot.NONE);
     }
 
-    /** One stored slot against one declared entry: the minted shape at a legal level, active exactly when unlocked. */
+    /**
+     * One stored slot against one declared entry: the minted shape at a legal level, active when unlocked -- or, since
+     * 2026-12-19 (U5), unlocked and UN-EQUIPPED (nothing active), its level kept.
+     */
     private static boolean honours(AccessoryEnchant declared, EnchantSlot slot, int maxLevel) {
         if (slot == null || slot.candidates().size() != 1) return false;
         EnchantCandidate only = slot.candidates().get(0);
         if (!only.enchantId().equals(declared.enchantId())) return false;
         int cap = Math.min(maxLevel, EnchantState.MAX_LEVEL);
         if (only.level() < declared.startsAt() || only.level() > cap) return false;
+        // U5: an unlocked enchant taken off by a right click. Kept, off, at its level.
+        if (only.level() >= 1 && slot.activeIndex() == EnchantSlot.NONE) return true;
         return slot.activeIndex() == (only.level() >= 1 ? 0 : EnchantSlot.NONE);
     }
 }

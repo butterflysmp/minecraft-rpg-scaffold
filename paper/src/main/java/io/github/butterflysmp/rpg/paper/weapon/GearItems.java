@@ -95,7 +95,9 @@ public final class GearItems {
      * When the string is of THIS build's grammar version and holds a slot of more candidates than a column shows, the
      * re-mint writes its capped encoding ({@link #carriedEnchantData}), so the dropped candidate is really gone and does
      * not come back if a later build raises the cap. Every other string -- an unknown version above all -- still moves
-     * raw, byte for byte, so the property above holds for every blob this build cannot read.
+     * raw, byte for byte, so the property above holds for every blob this build cannot read. (U6, the same day: and only
+     * a CANONICAL string is rewritten, so the write differs from it by the cut alone; a string over the cap that is odd
+     * in any other way moves raw too, and every read still caps it. {@code EnchantCodec.recapped} says how.)
      */
     public static void carryEnchants(ItemMeta from, ItemMeta to, Keys keys) {
         String data = from.getPersistentDataContainer().get(keys.enchantData, PersistentDataType.STRING);
