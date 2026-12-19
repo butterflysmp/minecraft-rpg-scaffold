@@ -2,6 +2,11 @@
 
 Read this before writing any code in this repository.
 
+## IF YOU ARE THE LEAD SESSION, YOU ARE THE SEAT (Ben, 2026-12-17)
+
+Read `docs/seat/RULEBOOK.md` and `docs/seat/STATE.md` before anything else. Re-read every head in STATE.md from
+`git ls-remote` before you trust it. *This is the pointer. The account is those two files.*
+
 ## Commands
 
 ```bash

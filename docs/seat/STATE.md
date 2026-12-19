@@ -1,0 +1,4691 @@
+# THE SEAT'S STATE
+
+**As of 2026-12-17, about 04:40 US Eastern.** Written by the outgoing seat for the next one. How the seat works is in
+`docs/seat/RULEBOOK.md`.
+
+**PERISHABLE. Re-read before you trust any line here; never adjust a figure by what you think changed:**
+
+```bash
+git fetch --prune
+git ls-remote --heads origin | wc -l          # 26 when this was written (this file's own branch would make 27)
+git ls-remote --heads origin                  # every head in the tables below
+```
+
+**Where each fact came from.** Heads, trees, ancestry, file contents and diffs: the outgoing seat read them from
+origin, and re-read every head on 2026-12-17. PR numbers, PR bodies, test counts, mutations and CI results: Claude
+Code's reports. The outgoing seat could not read them and they are marked *(CC's word)*.
+
+---
+
+## 1. WHAT IS LIVE
+
+- **master** `9e1b912521cd90e0eb36321d8375bf1ac7f2b4df`, tree `176d11a7c47b56df0484aa24a5a4ca70ca1cc73d`. It is the first
+  update, #529 to #538, merged 2026-12-12.
+- **Ben's playtest server** (Apex Hosting, invite only, his friends) runs that build. Ben uploads everything himself by
+  `docs/LIVE-SERVER.md`.
+- **The resource pack on that server** is hosted by Ben on Dropbox. Its fingerprint is
+  `a4d838ebdb29f0891f7148d9a87bac192154e96c` *(CC's word)*. Ben never confirmed the server console's
+  `PACK ... hash=match` line.
+- **26.4 is out. The update to it is on hold**, on Ben's word.
+
+---
+
+## 2. THE STACK ON ORIGIN
+
+One line of 25 branches on master. Every link was checked as an ancestor of the next, 2026-12-17. Every PR below was
+diffed from origin and accepted by the outgoing seat. None is merged.
+
+### The second update, #539 to #558. Built, its gate approved, NOT BOOTED
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #539 | `docs/first-update-notes` | `bc70a7f724442df7bf4353727b7aa9dad64a5fbc` | `77042d0c25b5b77c137e771f27c626672a946432` | LIGHT |
+| #540 | `ranger/a-gilded` | `aa47eee39d02f0ed4bd76c18cd544f43e342e60e` | `5fbbafaf45b883ab0842f44ccdcce257e657b928` | FULL |
+| #541 | `ranger/b-pierce-and-wear` | `b04d2591bbe0a159b716664f24c38dd931a20c02` | `ee3a01de9def614964f27bf9299c16cb5d8c33f3` | FULL |
+| #542 | `hud/a-notice-holds` | `5bb203757a03072822ceed4d16c241d61c5215e2` | `f4c27e63908c55c7c3e345ab0cd2d5fcfe78db8d` | FULL |
+| #543 | `hud/b-cooldown-lines` | `a4da4f3e70472c299edc05a526544d71de7241d1` | `7c70e99d16118563f1498b43c5da89da386c6525` | FULL |
+| #544 | `acc/a-piglin-belt` | `96c4c93ba19a0e75f865537a54274e68d1e8bf63` | `d6ab59e18a83c73d84b4a15b8b183857abb291d6` | LIGHT |
+| #545 | `hud/c-strength-colour` | `138d01f69bce133433e56e64a540ede6a164ed70` | `890375d476f03ccf316713d2015c89cea822bec1` | LIGHT |
+| #546 | `pack/a-fire-icon` | `ad79f2fca71320bb29555243a170b48fac5256a6` | `a702ee135b2b90d277a3cbf546742a75ff6c2f75` | FULL |
+| #547 | `pack/b-gilded-bow-skin` | `119c88ac885fce0c79e74eef7c4361c5d617d0f3` | `98a0bc21bc55a7f6317aafbae9fa873cee41145c` | LIGHT |
+| #548 | `pack/c-gilded-crossbow-skin` | `65c7c433a4e51429bb157773c31543f2bce88e0b` | `b0dda84e0642ed04294f124d9f53a6c8e16a958a` | LIGHT |
+| #549 | `pack/d-fire-flame-art` | `fa547e5768c8f8a1158ac2a224c3104eb86ad48d` | `e2e5d6c7b2eaf0e283ad826cfc6fd7a832333b35` | LIGHT |
+| #550 | `pack/e-slingshot-rest` | `139d1201f11ac718d69263c83771ca44036d37bf` | `7086c31a566608b8bf8b612e67726adc2e07897c` | LIGHT |
+| #551 | `melee/a-spear-reads` | `4e2684b92297738ad24825a7fa2da54c6b3b3366` | `873f6d2bdfcaef589f1b059d80203b04334b7b1a` | LIGHT |
+| #552 | `melee/b-spears` | `f2bfd8f5d0e7a49f6ab28d39f58383c3c22ae39b` | `2dbfd0488b049b2056287c01edab1469073afedc` | FULL |
+| #553 | `ench/b-lunge` | `95f8b8eabde9a40b250206ec2d21d819ec218f3e` | `3d670851e64b1346f9862952f74c43fc979ca1cd` | FULL |
+| #554 | `melee/c-spear-charge` | `ce936faf54b58d7a8697b33273dd5225751ac6a9` | `8130d1e0be56d24bc1a9bde8d27e3ade8db1e45e` | FULL |
+| #555 | `summon/a-no-knock-off` | `a967a2e10b9c52b1d833bb8640582f100f35e0b6` | `863cda98464a4ac472f7fe947e5280c74f09b85e` | FULL |
+| #556 | `loot/a-reads` | `386723aa48b8b97aab0ffc64c50afa134689b348` | `5dac34ad08f0c6c66db9cbe85d476f43250c64c3` | LIGHT |
+| #557 | `loot/b-world-drops` | `94a22effca70d70c623802c29c9c834ce92805b4` | `6e439bbeaf6d8a5762b677774da4b0396c5424be` | FULL |
+| #558 | `gate/second-update` | `719349ed3c9d156b1ab64a09498b90aed99fa113` | `884011195aeeb615ee5562f6fb2d15aa6ed1b8fc` | FULL |
+
+PR numbers and tiers are *(CC's word)*.
+
+**What it holds, in Ben's terms:** the Ranger rebalance; Gilded Slingshot, Gilded Bow and Gilded Crossbow; the Heavy
+Shots and Piercing enchants; slingshot durability; readable action-bar notices and live cooldown lines; Clump of Gold
+renamed Piglin Belt; the Strength bar's colour; the fire icon with Ben's flame; the Gilded Bow and Gilded Crossbow
+skins; the slingshot's picture; the seven spears with a speed-scaled charge; the Lunge enchant; no knock-off from the
+Bone Whistle wolf; and the first loot pass (15 rules in `content/loot/world/drops.yml`).
+
+**The pack changes with it.** New fingerprint `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31,826 bytes *(CC's word,
+executed in `GateSecondUpdateNumbersTest`)*. When this ships, Ben must re-upload the pack zip to Dropbox and change
+`resource-pack-sha1` once (`docs/LIVE-SERVER.md`, the update steps).
+
+### Solar Divergence, #559 to #563. Built and accepted. NOT GATED, NOT BOOTED
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #559 | `melee/d-ultimate-reads` | `01d374686370b082713fc2b5b2ac59f6af920c41` | `fed3073e6f9cb93161917937424e4ac27fe7d9ea` | LIGHT |
+| #560 | `melee/e-ultimate-groundwork` | `d10a3efb629d22a0b1ee0df87ef9ae3fcef9c887` | `a30fcabe7e610cb3b019fc0d9e71c3da294200b0` | FULL |
+| #561 | `melee/f-window` | `90014d87eaadfd473bb25926795c9179a9edf34a` | `42adbfbbecafc4321bd5e144f84a77be95592e33` | FULL |
+| #562 | `melee/g-launch-float` | `7c599f291d2d6bf0bec05eb1d0967f05d2bca2d4` | `81261b41b548b9002b23a30f5158f0ed589a22c2` | FULL |
+| #563 | `melee/h-solar-divergence` | `75c01fdf5cafd69ad636b1901726f7dd5bdbde30` | `7b78e3204d57865858e7f744a5b9b4dda5118e5b` | FULL |
+
+It sits on `gate/second-update`. It holds the first real Fire Melee ultimate: the reads
+(`docs/accounts/melee-ultimate-reads.md`); the 80% reduction every Melee ultimate carries, its number once in
+`content/builds/melee.yml`; an ability of the stone may cost Strength if only melee pools offer it; a timed window
+with a bar at the top of the screen; the launch and the float; the fireball, the crash and its blast; and
+`content/abilities/solar_divergence.yml`, now Fire Melee's default ultimate.
+
+**Counts at its top** *(CC's word)*: core 3545 tests (1 skipped), storage 138, paper 3804; CI green on every head.
+At `gate/second-update`: 97 gates, 844 selftest scenarios.
+
+---
+
+## 3. WHAT IS PENDING, IN ORDER
+
+### 3.1 The boot of `GATE-second-update`. Waiting only on Ben
+
+- **The outgoing seat approved this boot on 2026-12-15**, for head `719349ed`, after diffing PR #558's code and its
+  gate (571 lines) and scenario from origin. **The gate is frozen from that approval.**
+- **The gate file's own status line still reads "NEVER APPROVED".** Approvals were chat messages, and a frozen gate is
+  not edited. Its status changes only by a line appended with the readings.
+- **The approval was a block Ben holds and has not yet pasted to Claude Code.** On 2026-12-17 he said he was not ready
+  to boot. If the new seat boots it, read RULEBOOK FLAG 12 first.
+- **What the approval covers:** the 21 heads of section 2's first table plus master, unmoved. A branch outside that
+  list does not void it. A moved head does.
+- **Its conditions:** the gate's CARRIED STATE, C1 to C14, ticked in order; CI green on every head, read by head
+  commit; C8 must read `dev-pack-on-join: true` in Ben's dev config or STOP before the boot (the one ask needs the
+  pack on his client), and nobody changes his config.
+- **What Ben is told, every time:** do not log in until "R0 PASSED"; accept the server's resource pack if asked; type
+  `/rpg selftest second-update` once; hands off except when a line asks him; three lines will ask (one spear jab, one
+  spear charge, one answer: flame or box); then `/stop`.
+- **Pre-ruled in the gate:** no hit in SJ1 and no charge line in SC1 are UNREAD, not failed. Ben's answer to ASK1 is
+  recorded word for word; "box" is a reading for the seat. A parse error on a form of HS1, PI1, PB1, LT1, LT2 or FI1
+  is an R0 failure; on a form only a droppable row sends, that row is NOT RUN and Ben is given the command that
+  leaves it out.
+- **After his `/stop`:** readings appended under `## THE BOOT'S READINGS` as ONE commit, the first 571 lines byte for
+  byte; CI on that commit read; then the seat rules every DIFFERENT or VOID clause.
+
+### 3.2 The merge of #539 to #558
+
+- The seat's merge approval names every ORIGINAL head and tree from section 2's first table. **The required final tree
+  of master is the tree of `gate/second-update` after its readings commit**, and the readings commit changes only the
+  gate file.
+- The standing merge rulings are RULEBOOK section 6. #558's title says NOT RUN until the readings land, so its squash
+  subject is given explicitly.
+- Ben's "good to merge", then the merge procedure, then the notes PR (in `GATE-second-update.md`, under a dated
+  heading), then the live bundle, then Ben is told to swap the jar AND re-host the pack.
+
+### 3.3 Solar Divergence's gate
+
+- **It is written after 3.2**, because #559 to #563 are first rebased onto the merged update (check with
+  `git range-diff`), and a gate's CARRIED STATE names heads.
+- **It will be the first time any of it is seen in a game.** The jump, the float and the crash all depend on Ben's
+  client. Claude Code's lists of what a boot must settle are in section 5. The gate is written from them.
+- **Most of its rows will be Ben's own hands** (cast, Space, right click, three times): a per-gate exception the seat
+  rules explicitly. The selftest has no driver for the jump key.
+- **The reduction needs a row where a mob's hit really lands on Ben**, inside the SAFETY bound. `#560` prints one
+  `REDUCTION victim= source= in= out=` line per cut hit for that row to read.
+- **Two things the outgoing seat promised Ben it would fold into the gate's PR:**
+  1. the crash's blast has no visual at all today (Claude Code's call 10 on #563); give it Solar Flare's burst as a
+     dated placeholder;
+  2. the header comment of `content/builds/melee_fire.yml` still says every ability in it is a placeholder.
+
+---
+
+## 4. OPEN FOR BEN
+
+None of these blocks the pending boot. Each is a stand-in or an unanswered question; ship nothing as "his decision"
+that is listed here.
+
+**Asked, not answered**
+
+- The Blast Fungus barter chance. It ships at 5%, the seat's placeholder. Asked more than once.
+- Whether mobs from spawners should drop our items. Today they do.
+- **Whether Harvester gets the Melee 80% rule.** He said every Melee ultimate gets it; Harvester is one instant burst
+  with no duration, so today it gets nothing. Asked 2026-12-17.
+- **Whether to fix this:** logging out and back in resets every ability cooldown, ultimates included. Told to Ben
+  2026-12-15; the seat offered to queue a fix; no answer.
+- Solar Divergence's two description lines for the build menu. His to write; it ships with none.
+
+**Stand-ins he will judge in game**
+
+- *Solar Divergence:* the bar's colour (red; the game offers no orange); the "s" after the countdown; the fireball's
+  speed, body, trail, cast sound and burst visual (all Solar Flare's); the crash's speed (1.5 blocks a tick); the
+  crash blast's visual.
+- *Spears:* the charge's reference speed 6.0 and cap 3.0; wear of 1 per landed hit; Lunge's icon (a feather), its
+  table line, and whether its durability cost should pass through Unbreaking.
+- *Ranger:* Piercing passing through allies; its icon and its line "pierces N time(s)"; Heavy Shots' icon and
+  "+4 damage"; slingshot durability 384; the Gilded Slingshot has no skin of its own.
+- *HUD:* the weapon cooldown line's colours; the 30-tick hold of fixed notices; the flame icon raised one pixel.
+- *Loot:* a desert temple's per-structure odds come out near 59% for each of its two items (four chests at 20%).
+- *Older:* "Passive" on tome tooltips; the accessory footers; Blink's cadence line; Lapis Crystal's orb numbers;
+  shields out of gear score; 30 remaining flair lines (1 Ben's, 10 seat placeholders, 19 unmarked).
+
+**Offered, not taken up**
+
+- Converting vanilla armour to ours when it arrives from a chest or a mob. Today only netherite converts.
+- A "once per cooldown" fix for a held fast staff keeping its cooldown line up.
+
+**Waiting on his art**
+
+- His tweaks to the slingshot picture and its three pull pictures (16 by 16). A Gilded Slingshot skin.
+
+**Named for later, not designed**
+
+- A second Fire Melee ultimate. He passed on it on 2026-12-17. The placeholder `ultimate_placeholder_melee` stays in
+  Fire Melee's list until one exists, because the aspect `restless_quake` targets it.
+- Early game gear sets. Custom mob encounters. The PvP pass. More class work. Sources for the items that have none.
+
+**A design chat exists outside this repo.** On 2026-12-17 Ben took a written summary of the game to a separate chat
+to talk design. It cannot see the repo. Whatever comes out of it arrives through Ben, as his decisions, or not at all.
+
+---
+
+## 5. WHAT NO BOOT HAS SHOWN YET (Solar Divergence)
+
+From Claude Code's reports on #561, #562 and #563. Each is UNVERIFIED until a boot reads it.
+
+- The client receives and applies the three transient modifiers (jump strength, gravity, air drag) without a lag
+  that shifts the apex or the float.
+- `getCurrentInput().isJump()` is true on a real Space press, and a held Space launches again on landing.
+- The server's tick count lines up with his motion at the apex; packet jitter does not read as a ceiling.
+- Ben's numbers in play: 8 blocks up, a 2-block sink, a 2-block steer; also with a sprint and with Jump Boost.
+- The bar: ten segments, its colour and text, and its removal on death, quit and end.
+- The takeover: left click, Q and a recast are swallowed silently; weapons are untouched.
+- A teleport, a change of world and a glide each end the float.
+- The crash begins on the burst's own tick. A velocity set every tick really carries a player at about 1.5 blocks a
+  tick.
+- The re-armed landing mark spares him the crash's landing. The blast goes off at his feet, in water too.
+- A crash carried upward does not read as an absorbed fall in mid-air. (Whether vanilla resets fall distance on upward
+  motion was not read.)
+- A crash begun on flat ground blasts in place after about 5 ticks.
+- The fireball's burst strikes and scorches as Solar Flare's does. The third attack's end closes the window at once.
+
+---
+
+## 6. OWED
+
+Recorded so it is not lost. None is urgent.
+
+- `GearScoreBand`'s 182-drop simulation is stale.
+- `ScenarioLint`'s SELF_STAGED does not know a punch.
+- Spectators are not excluded from "nearest player" in `WorldDropService`.
+- A plugin's `fillInventory` also rolls our loot.
+- An armadillo halves vanilla's amount, so a spear charge on one reads slow.
+- Frozen gate rows that would read differently today: GATE-level WD1 and WD2; GATE-selftest ST1; GATE-parties SB2;
+  GATE-ranger-rework DR1 and CB1 and its r0b script; GATE-vanilla-bows R0 and VB1; GATE-accessory-stack CG1 and CG6;
+  GATE-blaze-lantern CU1.
+- Paper's chest-refill setting on Ben's server is unread.
+- `AbilityStrengthCost`: when an ability is refused and the pools are loaded again, anything that captured the first
+  ability registry earlier in `onEnable` keeps it. Bad content only; never met by shipped files.
+- A crash that begins on the ground slides about four ticks and blasts where it is (section 5).
+- Stale prose about the slingshot's stand-in look.
+
+---
+
+## 7. FACTS A NEW SEAT WILL WANT
+
+- **Ben's dev profile** *(CC's READ, 2026-12-15)*: lifetimeXp 712580, level 50, class mage, element fire. So every
+  weapon hit in a gate has two allowed readings.
+- **A staged zombie** has defense 0 and 1000 custom HP for `max_health 200` (GATE-summoner SM12; GATE-playtest MW1).
+- **The dev server hands Ben the pack on join** only while `mining.dev-pack-on-join: true` in his dev config. It read
+  true on 2026-12-15.
+- **Ben's art** reached the outgoing seat as chat uploads. The committed bytes were compared with them for every
+  picture in #547 to #550. The next picture arrives on his own disk (RULEBOOK FLAG 9).
+- **The old game**, `github.com/CreaperCrusher/Butterfly-SMP`, is a reference only when Ben asks for it. He refused it
+  for the loot pass.
+- **The outgoing seat's clone** had its push disabled and could not reach GitHub with credentials. It never wrote to
+  origin. On Ben's instruction of 2026-12-17 it wrote these two files straight into the working tree on his machine,
+  at `docs/seat/`, with his approval of the folder. **They are UNTRACKED until someone commits them** (section 8).
+
+---
+
+## 8. THE FIRST THINGS FOR A FRESH SEAT TO DO
+
+1. Read `CLAUDE.md`, then `docs/seat/RULEBOOK.md`, then this file.
+2. Re-read every head in section 2 from `git ls-remote`. If one moved, find out why before anything else.
+3. **Commit these two files before any boot or merge.** They are untracked. An untracked file fails a boot's
+   "git status is clean" and is a STOP in a merge. One docs-only PR, `Tier: LIGHT`, on top of
+   `melee/h-solar-divergence`, adding `docs/seat/RULEBOOK.md` and `docs/seat/STATE.md` and nothing else; LF in the
+   blobs. Their fingerprints as written are in the outgoing seat's last message to Ben. That PR moves no head that
+   the pending boot's approval names.
+4. Ask Ben to confirm RULEBOOK sections 11 (stop points) and 12 (the helper list). Until he does, stop where the old
+   arrangement would have: before every boot, before every merge, and for anything in RULEBOOK section 2.
+5. Ask Ben whether the `CLAUDE.md` pointer drafted in RULEBOOK section 13 may be added.
+6. Then 3.1, when Ben is ready to boot.
+
+**Keep this file true.** Update it at every stop and before a session ends. A state file that disagrees with git is
+worse than none.
+
+---
+
+## 9. THE NEW SEAT'S LOG
+
+Appended by the seat now leading in Claude Code. Newest entry last. Sections 1 to 8 above are the outgoing seat's,
+kept as it wrote them (their bytes are commit `57a97bbe40858e463d54d1324bab9f0f8b898b5b`). **Where an entry here
+differs from a line above, the entry here is the later reading.** Every head below is still PERISHABLE.
+
+### 2026-12-17, the first session. Section 8, steps 1 to 3 done; steps 4 and 5 asked, NOT ANSWERED
+
+**Step 2, read by the new seat itself.**
+
+- `git ls-remote --heads origin` printed 26 heads. Master and all 25 heads of section 2 matched, full SHA, and so did
+  all 26 trees (`git rev-parse origin/<branch>^{tree}`). Each branch is an ancestor of the next, one commit apart,
+  except `gate/second-update`, which is two above `loot/b-world-drops`. Nothing had moved.
+- `gh pr list`: #539 to #563 are open, each based on the branch below it, each head as in section 2. The first line
+  of every PR body was read, and every tier matches section 2's tables. **So PR numbers, bases and tiers are no
+  longer only CC's word.**
+- **Still CC's word, not read by the new seat:** test counts, mutations, CI results on #539 to #563, both pack
+  fingerprints, and the dev profile of section 7.
+
+**Step 3.**
+
+- The two files were committed byte for byte as found: commit `57a97bbe40858e463d54d1324bab9f0f8b898b5b`, tree
+  `850646a34e77529f4c2b253c389d6fdf579bb2ff`, branch `docs/seat-handoff`, **PR #564**, `Tier: LIGHT`, based on
+  `melee/h-solar-divergence` at `75c01fdf5cafd69ad636b1901726f7dd5bdbde30`.
+- As found, and in the blobs of that commit (each blob compared with a copy taken before `git add`): LF, 0 CR, ASCII.
+  `RULEBOOK.md` 28134 bytes, sha256 `053de1b7b72e47389429609b7072ff3c6aa6d00f2096d997ab45cd9032caf4e7`.
+  `STATE.md` 18170 bytes, sha256 `8af539ca3290491ed892fa3cff9803509277693905033b3826b2f4d741a57352`.
+  The outgoing seat's own fingerprints are in its last message to Ben. The new seat has not seen them; Ben can compare.
+- **Origin now has 27 heads**, and the line is 26 branches on master. `docs/seat-handoff` is outside the list that
+  3.1's approval covers, and no head on that list moved.
+- This log is a second commit on the same branch. It changes this file only and removes no line.
+
+**Where these two files are, until #564 merges.** Only on `docs/seat-handoff`. On any other checkout (a boot checks
+out `gate/second-update`) `docs/seat/` does not exist, and the working tree is clean without it. Read them there with
+`git show origin/docs/seat-handoff:docs/seat/STATE.md`. #564 sits above Solar Divergence, so it is not part of the
+second update's merge (3.2) and is rebased with #559 to #563 after it.
+
+**Steps 4 and 5: asked of Ben on 2026-12-17. No answer yet.** RULEBOOK sections 11 and 12 are still PROPOSED, NOT
+CONFIRMED, and the `CLAUDE.md` pointer of section 13 is not added. Until he answers, the seat stops where the old
+arrangement would have: before every boot, before every merge, and for anything in RULEBOOK section 2.
+
+**The pending boot approval (3.1) is still the outgoing seat's, not this seat's** (RULEBOOK FLAG 12). The new seat has
+not read `GATE-second-update.md`, its scenario, or the code of any PR in the stack. Before it asks Ben for his
+"ready" it reads them from origin and writes its own approval here, with the heads and the time (FLAG 10), or says
+here that it has not.
+
+**Not started:** 3.1, 3.2, 3.3. No boot, no merge, no helper defined, no rule file edited, no settings changed.
+
+### 2026-12-17, later the same session. Steps 4 and 5 ANSWERED: "yes yes and yes"
+
+**Ben's answer, his words exactly, typed in the lead session: "yes yes and yes".** It answered three numbered
+questions, in this order: (1) stop points, RULEBOOK section 11, "confirm as drafted?"; (2) the helper list, RULEBOOK
+section 12, "confirm as drafted?"; (3) "May I add the short pointer to `CLAUDE.md`?".
+
+- **RULEBOOK sections 11 and 12 are CONFIRMED**, as drafted, tables unchanged. Each now carries his words under its
+  heading. Stop 10's two numbers (one full stack, or five PRs) stand: he was told they were placeholders and named
+  no others.
+- **Settled with section 12:** the lead runs the boot checklist and the merge procedure; the lead makes no fix
+  itself, not even one line. **Still open, and the seat's:** how helpers are defined in Claude Code. No helper is
+  defined yet. That is READ in Claude Code's documentation before any definition is written.
+- **The `CLAUDE.md` pointer is ADDED**, word for word as RULEBOOK section 13 drafted it, as `CLAUDE.md`'s first
+  section. It is loaded only on a checkout that contains it, which is `docs/seat-handoff` until #564 merges.
+- **Section 8 is done through step 5.** Step 6 is 3.1, and it waits on Ben being ready to boot. He has not said so.
+- **NOT confirmed, because Ben was not asked:** the "in its place" lines of RULEBOOK section 10, except where
+  section 12 says the same thing (FLAG 2). FLAG 3's permission rule in Claude Code's settings is not set.
+- #564 now changes three files: `CLAUDE.md`, `docs/seat/RULEBOOK.md`, `docs/seat/STATE.md`. Its head is read from
+  `git ls-remote`, not from this file.
+- Unchanged from the entry above: the pending boot approval is still the outgoing seat's, not this seat's.
+
+### 2026-12-17, about 05:00 US Eastern. THE NEW SEAT'S BOOT APPROVAL OF `GATE-second-update` (RULEBOOK FLAGS 10 and 12)
+
+**APPROVED FOR BOOT by the new seat, for `gate/second-update` at `719349ed3c9d156b1ab64a09498b90aed99fa113`, tree
+`884011195aeeb615ee5562f6fb2d15aa6ed1b8fc`.** It replaces nothing: the outgoing seat's approval of 2026-12-15 stands
+beside it, and the gate has been FROZEN since that one. **It is not a boot.** Stop 1: the boot waits for Ben's own
+"ready", typed after this entry. A moved head voids both approvals.
+
+**The heads it covers** (read from `git ls-remote --heads origin` in this session, 27 heads, each EQUAL to section
+2's first table): master `9e1b9125`, #539 `bc70a7f7`, #540 `aa47eee3`, #541 `b04d2591`, #542 `5bb20375`, #543
+`a4da4f3e`, #544 `96c4c93b`, #545 `138d01f6`, #546 `ad79f2fc`, #547 `119c88ac`, #548 `65c7c433`, #549 `fa547e57`,
+#550 `139d1201`, #551 `4e2684b9`, #552 `f2bfd8f5`, #553 `95f8b8ea`, #554 `ce936faf`, #555 `a967a2e1`, #556
+`386723aa`, #557 `94a22eff`, #558 `719349ed`. Full SHAs are in section 2. Branches above #558 are outside it.
+
+**What the new seat read itself, all from `origin/gate/second-update`:**
+
+- `docs/gates/GATE-second-update.md`, whole (571 lines, 0 CR), and `selftest/GATE-second-update.yml`, whole (433
+  lines), row against row: every staging step the gate names is in the file, in the gate's order; 12 rows and a
+  setup; one ask, last; nothing aims a hit at him; every body NoAI with attack damage 0; night (18000).
+- #558's own diff against `loot/b-world-drops`, apart from the bodies of its two gate tests: X1 (the force switch
+  in `WorldDropService`, its node in `LootDevCommand`, the one argument in `RpgPlugin`), `WorldDropForceTest`,
+  `WorldDropWiringSignatureTest`'s re-pins, the four shared tests' counts, `index.yml`, and D1's PLAYTEST lines.
+- **Each writer of a line the gate binds, found in main source with the format the gate predicts:** `PLAYERHIT`,
+  `HUD hold-end`, `RIDE dismount-refused`, `SPEARHIT kind=charge`, `WORLDDROP kind=`, the durability reply, the
+  gear-score show's four lines (`Held:`, `Seats:`, the score line, `Next drop rolls in:`), `Landed ... at ...`, and
+  `... damaged: .../... custom HP`.
+- **The shipped numbers the predictions rest on:** crossbow `attack_damage 37`; Heavy Shots `[4, 8, 12]`; Piercing
+  `[1, 2, 3]`; iron spear 15; iron sword 23; the skeleton rule 0.025; the two desert pyramid rules at 0.20.
+- **The class term of HS1, PI1, SJ1 and FI1 is 0, READ:** no file under `content/armor` grants class damage (0
+  files); accessories are cleared in each row; the level term was removed on 2026-12-12 (`Caster`'s javadoc). The one
+  thing that could add a class term is the dev-only TEMP boost item, worn or held in his off hand. Not staged away.
+- **CI, by head commit (`gh run list --commit`): green on master and on all 20 heads, #539 to #558**, push and
+  pull-request runs both, where both exist.
+- **A dry read of the checklist's predicted values, on Ben's machine, changing nothing** (each is ticked again at
+  the boot): C8 `dev-pack-on-join: true` (line 12); C6 the profile's SHA-256 `19021c24...e0be20`, `lifetimeXp` 712580,
+  mage, fire; C5 `latest.log` 65425 bytes, `Build: aa370c79`, 0 lines matching `WARN]|Refusing|Skipping|SEVERE`; C4
+  `java.exe` 0, `tail` 0; no `run\rpgfight`; `unzip` is on Git Bash's PATH.
+
+**What this approval rests on that the new seat did NOT read, and whose word it is:**
+
+- **The code of #539 to #557.** The outgoing seat diffed each from origin and accepted it. The new seat has not.
+- The bodies of `GateSecondUpdateCommandTest` and `GateSecondUpdateNumbersTest` beyond the Heavy Shots, jab and Fire
+  Bolt tests: their names were read, and CI ran them green. Every R0 prediction (the Loaded lines, the pack line,
+  the selftest count) is their executed figure, not a figure the new seat executed.
+- The unit tests the gate's UNREAD list names.
+
+**Found while reading, none a reason to hold the boot:**
+
+- `.claude/rules/gate-rows.md`, *A DAMAGE PREDICTION NAMES EVERY TERM OF THE SUM*, still lists `weaponLevelDamage`
+  as a term of every weapon hit. Ben removed that bonus on 2026-12-12. The gate is right and the rule is stale.
+  Rewording it is a rule change, so it waits for Ben (stop 6). Added to OWED by this line.
+- The dev server ran on Java 26.0.1 at the baseline boot; the build compiles for release 25. `CLAUDE.md`'s table
+  says "Java 25 (required by Minecraft 26.1+)". Recorded, not acted on.
+- HS1 and PI1 do not empty his armour or off hand (LT1 does, later). See the class term above.
+
+**What Ben is told when he says "ready"** is in 3.1, unchanged. **Who boots:** the lead, by `booting.md` and the
+gate's C1 to C14 (RULEBOOK section 12, confirmed 2026-12-17).
+
+### 2026-12-17, 05:19 to 05:31 US Eastern. THE BOOT OF `GATE-second-update`: RUN, EVERY BOUND CLAUSE SAME
+
+**Booted by the lead on Ben's "ready"** (typed after the ask; no head had moved), on `gate/second-update` at
+`719349ed`, by `booting.md` and the gate's C1 to C14. **The readings are in the gate file, under THE BOOT'S READINGS,
+as ONE commit: `3b75edcefac307bbd01c8de619c77391419b7f2e`, tree `98981668e98c6f923661cdaab8643d24fb2ee364`.** Its diff
+against `719349ed` is that one file, 203 lines added and 0 removed (`git diff --numstat`), and the new blob's first
+571 lines are the whole `719349ed` blob (`cmp`). Pushed with `git push -u origin gate/second-update`; the wire read
+`719349ed` before and `3b75edce` after, 27 heads both times.
+
+**All read by the new seat itself, from the boot's own log:**
+
+- **R0, nobody online: R0a to R0k all SAME.** "R0 PASSED" went out at 05:27:22; his first `joined the game` is
+  05:28:00.
+- **The 12 rows: every bound clause SAME. None DIFFERENT, none VOID, none UNREAD, none dropped.** HS1, PI1, SW1, CL1,
+  PB1, KO1, LT1, LT2 and FI1 are AUTO PASS; SJ1 and SC1 are PASS by his own hands (1 jab of `sent=15.000`; 13 charge
+  lines, each pair a row of the gate's table).
+- **ASK1: his answer, word for word, "yes".** The line offered "flame, or box". The seat reads it as the flame showed,
+  says so in a dated note beside the reading, and tells Ben, who can correct it.
+- **C13:** the last `WORLDDROP force=` line of the whole log is `force=off`. **C14:** clean stop, `java.exe` 0, `tail`
+  0; 0 lines matching `WARN]|Refusing|Skipping|SEVERE` and 0 exceptions in the whole log; 0 `HURT` lines.
+- **Every log line the readings quote was checked against the log by a script** (200 quoted fragments; the 58 that
+  are not in the log are commands, file names, hashes and checklist output, read one by one), with a control line
+  that was never logged and missed as it must.
+
+**The seat's rulings: none are owed.** No clause read DIFFERENT or VOID, so the failed-clause rule has nothing to
+rule on.
+
+**Reported, bound by no clause:**
+
+- KO1: vanilla's reply to the refused `/ride @s dismount` reads "BaronVonYeetus stopped riding BaronVonYeetus's Wolf"
+  while he stayed on the wolf. Only that operator command prints it.
+- SC1: every charge he made on foot read `factor=0.965` or `0.789`, so each landed for a little LESS than a plain
+  jab (14.474 or 11.842 against 15.000). That is the shipped rule (a jab's worth at 6 blocks a second of closing
+  speed) and the gate predicted it. It is here because Ben may have felt it.
+- After the run restored him, Ben ran `/rpg give flint_staff` and `/rpg spawn knell` and killed the Knell before
+  `/stop`. So his dev profile now reads `lifetimeXp` 712585 (was 712580), 402 bytes, SHA-256
+  `b48f5027ab737de1144f3411efc95f2032e115884fe5d1839c624284d11fc9f0`. **Section 7's profile figures are stale by
+  this; the next gate's carried state predicts from these.** His commands are his own and are not undone.
+- The world after: difficulty `normal`, overworld `total_ticks` 25000 (unchanged), clear.
+- The backup of this boot: `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-17-pre-second-update`.
+
+**What this moves in sections 2 and 3:** `gate/second-update` is now `3b75edce` (tree `98981668`); every other head
+in section 2 is as tabled. #559 to #564 sit on `719349ed` and are rebased after the merge (3.3). **3.1 is DONE.**
+
+### 2026-12-17. THE NEW SEAT'S MERGE APPROVAL OF #539 TO #558 (3.2). IT WAITS FOR BEN'S "good to merge"
+
+**APPROVED FOR MERGE by the new seat, as a squash of each PR in order, #539 first, by
+`.claude/skills/merge-procedure/SKILL.md` to the letter. It is not a merge.** Stop 2: nothing merges until Ben types
+"good to merge" himself, after the seat's ask. A moved head voids this approval.
+
+**THE REQUIRED FINAL TREE OF MASTER, after #558's squash: `98981668e98c6f923661cdaab8643d24fb2ee364`**, the tree of
+`gate/second-update` at `3b75edce`. Master now: `9e1b9125`, tree `176d11a7`.
+
+**Every ORIGINAL head and tree** (each read EQUAL from `git ls-remote --heads origin` and `git rev-parse
+origin/<branch>^{tree}` after the readings push, 27 heads):
+
+| PR | branch | original head | original tree |
+|---|---|---|---|
+| #539 | `docs/first-update-notes` | `bc70a7f724442df7bf4353727b7aa9dad64a5fbc` | `77042d0c25b5b77c137e771f27c626672a946432` |
+| #540 | `ranger/a-gilded` | `aa47eee39d02f0ed4bd76c18cd544f43e342e60e` | `5fbbafaf45b883ab0842f44ccdcce257e657b928` |
+| #541 | `ranger/b-pierce-and-wear` | `b04d2591bbe0a159b716664f24c38dd931a20c02` | `ee3a01de9def614964f27bf9299c16cb5d8c33f3` |
+| #542 | `hud/a-notice-holds` | `5bb203757a03072822ceed4d16c241d61c5215e2` | `f4c27e63908c55c7c3e345ab0cd2d5fcfe78db8d` |
+| #543 | `hud/b-cooldown-lines` | `a4da4f3e70472c299edc05a526544d71de7241d1` | `7c70e99d16118563f1498b43c5da89da386c6525` |
+| #544 | `acc/a-piglin-belt` | `96c4c93ba19a0e75f865537a54274e68d1e8bf63` | `d6ab59e18a83c73d84b4a15b8b183857abb291d6` |
+| #545 | `hud/c-strength-colour` | `138d01f69bce133433e56e64a540ede6a164ed70` | `890375d476f03ccf316713d2015c89cea822bec1` |
+| #546 | `pack/a-fire-icon` | `ad79f2fca71320bb29555243a170b48fac5256a6` | `a702ee135b2b90d277a3cbf546742a75ff6c2f75` |
+| #547 | `pack/b-gilded-bow-skin` | `119c88ac885fce0c79e74eef7c4361c5d617d0f3` | `98a0bc21bc55a7f6317aafbae9fa873cee41145c` |
+| #548 | `pack/c-gilded-crossbow-skin` | `65c7c433a4e51429bb157773c31543f2bce88e0b` | `b0dda84e0642ed04294f124d9f53a6c8e16a958a` |
+| #549 | `pack/d-fire-flame-art` | `fa547e5768c8f8a1158ac2a224c3104eb86ad48d` | `e2e5d6c7b2eaf0e283ad826cfc6fd7a832333b35` |
+| #550 | `pack/e-slingshot-rest` | `139d1201f11ac718d69263c83771ca44036d37bf` | `7086c31a566608b8bf8b612e67726adc2e07897c` |
+| #551 | `melee/a-spear-reads` | `4e2684b92297738ad24825a7fa2da54c6b3b3366` | `873f6d2bdfcaef589f1b059d80203b04334b7b1a` |
+| #552 | `melee/b-spears` | `f2bfd8f5d0e7a49f6ab28d39f58383c3c22ae39b` | `2dbfd0488b049b2056287c01edab1469073afedc` |
+| #553 | `ench/b-lunge` | `95f8b8eabde9a40b250206ec2d21d819ec218f3e` | `3d670851e64b1346f9862952f74c43fc979ca1cd` |
+| #554 | `melee/c-spear-charge` | `ce936faf54b58d7a8697b33273dd5225751ac6a9` | `8130d1e0be56d24bc1a9bde8d27e3ade8db1e45e` |
+| #555 | `summon/a-no-knock-off` | `a967a2e10b9c52b1d833bb8640582f100f35e0b6` | `863cda98464a4ac472f7fe947e5280c74f09b85e` |
+| #556 | `loot/a-reads` | `386723aa48b8b97aab0ffc64c50afa134689b348` | `5dac34ad08f0c6c66db9cbe85d476f43250c64c3` |
+| #557 | `loot/b-world-drops` | `94a22effca70d70c623802c29c9c834ce92805b4` | `6e439bbeaf6d8a5762b677774da4b0396c5424be` |
+| #558 | `gate/second-update` | `3b75edcefac307bbd01c8de619c77391419b7f2e` | `98981668e98c6f923661cdaab8643d24fb2ee364` |
+
+**#558's row is its head AFTER the readings commit.** The head the boot ran on, and section 2's, is `719349ed`, tree
+`88401119`; the readings commit is the only thing between them, and it changes only the gate file.
+
+After each squash, master's tree must equal that PR's original tree in this table; any other tree is a STOP.
+
+**#558's squash subject, given explicitly** (its title, read from the remote, ends "(NOT RUN)"):
+`GATE-second-update: Heavy Shots, Piercing, the slingshot's wear, a cooldown line, the Piglin Belt, no knock-off,
+the loot, his own spear, one ask (RUN 2026-12-17: 12 rows, every bound clause SAME) (#558)`, on one line. It goes
+through `subject_for` like any other.
+
+**The standing rulings, included as in every merge approval (RULEBOOK section 6):**
+
+1. A CI failure that is only the Maven download ("wget: Failed to fetch ... apache-maven-...-bin.zip", exit 1,
+   before compile or test) may be re-run, the failed job only, at most twice. Squash only when both runs are green.
+2. The merge chain ends only on a line beginning "STOP:". Range-diff files are named by PR number only.
+3. A fault in the merger's own helper script may be fixed and carried past only if (a) it is scratch tooling, (b)
+   origin re-reads exactly as before, (c) the whole step is re-run with every check passing, and (d) it is recorded.
+4. Untracked files stay a STOP.
+
+**Who merges:** the lead (RULEBOOK section 12). **What this approval rests on:** the boot above, read by the new
+seat; CI on all 20 heads, read by the new seat (below); and, for the code of #539 to #557, the outgoing seat's diffs
+from origin, which the new seat has not repeated. Ben was told this before he said "ready".
+
+**CI, read by head commit (`gh run list --commit`):** `success` on the push and the pull_request run of every one of
+#539 to #557 (read at the boot's C2), and on `3b75edce`: run 50033119378 (push) and 50033128267 (pull_request), both
+`completed success`; `gh pr view 558` reads head `3b75edce`, two `build COMPLETED SUCCESS` checks. **Each PR's checks are
+read again immediately before its own squash, as the procedure says.**
+
+**After the merge, in order (3.2):** the notes PR (in `GATE-second-update.md`, under a dated heading, left open as
+the next base); the live bundle; Ben is told to swap the jar AND re-host the pack (the pack's sha1 is now
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, read at this boot's R0g).
+
+### 2026-12-17, 05:54 to 07:10 US Eastern. THE MERGE OF #539 TO #558: DONE. 3.2 IS DONE
+
+**Ben's word: "yes"**, typed in the lead session to the seat's question "Good to merge #539 to #558 into master?"; all
+20 heads were re-read EQUAL from `git ls-remote` after it and before the first squash.
+
+**Master is `171533370dc2c454bb6e51241e3ee3957809cf54`, tree `98981668e98c6f923661cdaab8643d24fb2ee364`, EQUAL to the
+required final tree.** Twenty single-parent squashes on `9e1b9125`, each with its PR's original tree. The table of
+squashes, the script fault on #543, and everything else about the merge is in the notes: **PR #565,
+`docs/second-update-notes` at `965a4fd3`, on master, LIGHT, left open as the next base** (`docs/gates/
+GATE-second-update.md`, "## NOTES AFTER THE MERGE OF #539 TO #558"). Sections 2 and 3 above are stale by this entry.
+
+**BEN'S RULE OF 2026-12-17 (stop 6: a change to the merge procedure, approved by him: "yes i do").** His words and the
+seat's four-point wording are in the notes, part B. In short: a rebased head whose tree is identical to a head CI
+passed on is squashed without waiting for CI again; anything else waits; master's own CI is read after the last squash
+and before any live bundle. Used from #545 on. **OWED: write it into `.claude/skills/merge-procedure/SKILL.md` as its
+own PR, for Ben.** Until that PR merges, the rule's only written home is the notes and this entry.
+
+**The seat's own fault in this merge, for the next seat:** the first chain script pushed a rebased head while its PR
+still pointed at the old base branch; GitHub read a conflict, started no pull_request run, and the script waited 30
+minutes. Move the PR's base to master FIRST, then push. And the seat told Ben "12 minutes per PR" from totals without
+looking at where the time went; it was 2.5 minutes of CI and one stuck wait. Look before quoting a rate.
+
+**The live bundle is built**, on `17153337`, in `live-bundle/` (ignored by git): plugin jar SHA-256
+`3564430f711bcc9fa617ce944d4863aaf1dde9994a371419a2ab5a28f031c5f1`; pack sha1
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, CHANGED. Paper and PacketEvents unchanged. Ben is told to swap
+the jar AND re-host the pack. **Section 1 (WHAT IS LIVE) is stale until he says he has done it.**
+
+**The stack on origin now** (8 heads, read from `git ls-remote --heads origin` after the pushes). #559 to #564 were
+rebased onto #565 by the seat: every commit `=` in `git range-diff`, and each PR's diff against its base byte-identical
+before and after. **CI on these six new heads was started by the pushes and has NOT been read.**
+
+| PR | branch | head | was | base |
+|---|---|---|---|---|
+| #565 | `docs/second-update-notes` | `965a4fd3` | new | `master` |
+| #559 | `melee/d-ultimate-reads` | `80283b0e` | `01d37468` | #565 |
+| #560 | `melee/e-ultimate-groundwork` | `e8646912` | `d10a3efb` | #559 |
+| #561 | `melee/f-window` | `c2be0b3e` | `90014d87` | #560 |
+| #562 | `melee/g-launch-float` | `19c2f298` | `7c599f29` | #561 |
+| #563 | `melee/h-solar-divergence` | `ee5ef139` | `75c01fdf` | #562 |
+| #564 | `docs/seat-handoff` | this commit, on `977bc305` | `f81f0361` | #563 |
+
+**NEXT, IN ORDER:** (1) read CI on the six rebased heads; (2) the merge-procedure PR for Ben's rule; (3) 3.3, Solar
+Divergence's gate, written by the seat on the rebased heads, then stop 1 (Ben's "ready") before its boot.
+
+### 2026-12-17, about 07:20 US Eastern. CI READ ON THE REBASED STACK; THE HELPERS DEFINED (#567); NOT YET LOADABLE
+
+**Ben read the merge's summary and answered "Ok".** That is stop 10 passed (a full stack summarised), and nothing
+more: it is not a "ready" and not a "good to merge".
+
+**CI, read by head from `gh pr list ... statusCheckRollup`:** two `COMPLETED SUCCESS` checks on each of #559 `80283b0e`,
+#560 `e8646912`, #561 `c2be0b3e`, #562 `19c2f298`, #563 `ee5ef139`, #564 `ed775b55`, #565 `965a4fd3` and #566
+`03a1b551`. (#564's head moves with this entry, and #566 and #567 are rebased onto it; read them again.)
+
+**Two PRs above this one, both rule or helper files, both Ben's to approve at the next merge:**
+
+- **#566, `docs/merge-ci-carried`:** Ben's rule of 2026-12-17 written into `.claude/skills/merge-procedure/SKILL.md`.
+- **#567, `docs/seat-helpers`:** the four helpers of RULEBOOK section 12, one file each under `.claude/agents/`:
+  `builder` (Opus), `searcher` (Haiku), `test-runner` (Haiku), `first-pass-reviewer` (Sonnet).
+
+**How helpers are defined (RULEBOOK section 12's third open point). READ on 2026-12-17 by a claude-code-guide helper,
+so it is that helper's word, and it said its own quotes need spot-checking:** a Markdown file in `.claude/agents/` with
+YAML frontmatter; only `name` and `description` are required; `model` takes `sonnet`, `opus`, `haiku`, `fable`,
+`inherit` or a full id; a helper starts with `CLAUDE.md` but not the conversation, and whether path-scoped rules load
+for it is not stated; a tool list cannot limit Bash to named commands (a hook or a settings rule would); a worktree
+helper branches from the default branch, not from the stack, so the builder is NOT given `isolation: worktree`.
+
+**EXECUTED, and it disagrees with the documentation:** in the session that wrote the four files, the Agent tool
+answered `Agent type 'searcher' not found`, twice, about a minute apart. So they did not load without a restart.
+**A fresh seat: list the agent types first.** If the four are there, use them. If not, run each role through the
+general helper with the role's model and the file's text as its instructions, and say so in the record.
+
+**Not enforced:** the test-runner's and the reviewer's command limits are instructions. No hook, no settings rule.
+FLAG 3 (the permission settings) is still not started.
+
+**NEXT, 3.3, Solar Divergence's gate. Nothing of it is started.** In order: (1) the seat reads #560 to #563 from
+origin itself (the outgoing seat accepted them; the new seat has not read them: about 5,500 added lines, 61 main-source
+files); (2) the seat writes the gate's brief from section 5's list, with the per-gate exception for Ben's own hands
+ruled explicitly, the SAFETY sum for the reduction row executed, and the two promised items (the crash blast's
+placeholder visual; `melee_fire.yml`'s header comment); (3) the builder builds the gate PR from that brief; (4) the
+first-pass reviewer, then the seat, from origin; (5) the seat's boot approval; (6) stop 1, Ben's "ready".
+
+### 2026-12-17, about 07:50 US Eastern. THE SEAT'S OWN READ OF #560 TO #563; STOP 4 REACHED, BEN ASKED
+
+**Read by the new seat, from origin, whole:** the non-test diff of each of #560 `e8646912`, #561 `c2be0b3e`, #562
+`19c2f298` and #563 `ee5ef139` against the PR below it (three-dot), and the four PR bodies. About 2,400 added lines of
+main source and content. **NOT read: the tests (about 3,050 added lines), and `docs/accounts/melee-ultimate-reads.md`
+beyond its headings and the part #560 appends.** CI ran the tests green on these heads; that is CI's word.
+
+**Nothing found that holds the gate.** The code is what the PR bodies say. Three paths the gate's author should know,
+each read in `WindowAttacks`, `LaunchControl` and `UltimateWindow`:
+
+- He can land while the fireball is still flying (it flies up to 10 ticks). The window stays in ATTACK, and the crash
+  then begins from the ground: the carry runs until the point, no progress or its bound, and the mark blasts at his
+  feet. This is section 6's "a crash that begins on the ground".
+- An attack that ends with no blast (a teleport, a world change, a mount, a fireball that never bursts) leaves the
+  window AIRBORNE with this launch spent, perhaps with him standing on the ground. His next jump heals it: `onJump`
+  reads AIRBORNE as "he landed first".
+- The window's reduction stays on through the crash and ends the moment the third attack ends.
+
+**The lines a gate row can read, all under `/rpg mobtrace`, formats READ in the diffs:**
+`REDUCTION victim= source= in= out=`; `WINDOW open player= ability= charges=`; `WINDOW end player= ability= charges=
+reason=` (duration, charges_spent, death, quit, disabled); `LAUNCH player= strength= apex_ticks= charges=`;
+`FLOAT begin player= t= gravity= air_drag= ticks=`; `FLOAT end player= t= float_ticks= reason=` (float_ticks, landed,
+teleport, world_change, glide, crash, or the window's own end reason); `ATTACK fire player= range= charges=`;
+`ATTACK burst player= cause= at=`; `ATTACK dropped player= stage= reason=`; `CRASH begin player= from= to= dist=
+speed= bound=`; `CRASH carry_end player= reason= steps= feet=` (point, ground, no_progress, bound);
+`CRASH end player= stage= reason= blast=`; and the Strength stamp line with weapon `solar_divergence:burst` or
+`:blast`. Both bursts are priced and scaled as every ability's hit is (`commit`), so a damage row names every term.
+
+**STOP 4 (RULEBOOK section 11): the stack is built and its gate is not written.** Ben is asked whether Solar
+Divergence's contents are complete. **Until his word, no gate brief is handed to a builder.** What he was told is
+still open inside it: its two description lines (his to write; it ships with none); whether Harvester gets the 80%
+rule; and the stand-ins of section 4 he will judge in game. The gate's PR will also carry the two promised items of
+3.3 (the crash blast's placeholder visual; `melee_fire.yml`'s header comment).
+
+**#566 and #567 are rebased onto this commit again; their heads are in `git ls-remote`, not here.**
+
+### 2026-12-17, about 08:20 US Eastern. STOP 4 ANSWERED; THE HELPERS LOADED; THE GATE'S BRIEF IS WITH THE BUILDER
+
+**Ben's answer to "Is Solar Divergence complete as it stands, so I can write its gate?", his words exactly: "The
+ability is yes but it's not been seen ingame and is likely requiring polish".** Read by the seat as: the contents are
+complete, the gate is written now, and polish follows the first boot as ordinary changes. Stop 4 is passed.
+
+**The four helpers DID load in this session, later.** The agent list showed `builder`, `searcher`, `test-runner` and
+`first-pass-reviewer` after Ben's next message, some forty minutes after the files were written. So the earlier entry's
+"not yet loadable" was true when written and is no longer. What triggered the load was not observed.
+
+**The gate's brief went to the `builder` helper (Opus) at about 08:15, in its own git worktree.** Briefs are not
+committed; these are its rulings, so a fresh seat can review the PR against them:
+
+- **Branch `gate/solar-divergence`, from `melee/h-solar-divergence` `ee5ef139`; PR base that branch; `Tier: FULL
+  (reason 6)`.** It is a SIBLING of #564, not above it, because every entry here moves #564's head and a gate's head
+  must not move after its approval. The gate's CARRIED STATE names master, #565, #559 to #563 and the gate branch, and
+  NOT the seat's three branches.
+- **Rows.** WN1 (AUTO): a driven cast opens the window; 70 Strength; a driven left click and a second ultimate press
+  are swallowed; `WINDOW end … charges=3 reason=duration`. RD1 (AUTO, the SAFETY row): one scripted mob-credited hit
+  with the window open reads one `REDUCTION` line and the cut `HURT`; the same hit with no window is the control.
+  LF1 and AT1 (REAL HANDS, the seat's per-gate exception, both droppable): his own launch and float, then his own
+  attack on staged NoAI zombies about 12 blocks ahead, up to three times. ASK1, last: "While Solar Divergence was
+  active, did a red bar at the top of your screen show your charges and count the seconds down? Answer: yes, or no."
+- **Bound and not bound.** `LAUNCH`'s `strength=` and `apex_ticks=`, `FLOAT begin`'s `gravity=`, `air_drag=` and
+  `ticks=`, `CRASH begin`'s `speed=`, the `ATTACK fire` charges 2, 1, 0, the stamp lines, and each burst's hit on a
+  staged zombie at its executed figure are BOUND. `FLOAT begin`'s `t=`, every `reason=`, `at=`, `from=`, `to=`,
+  `dist=`, `bound=` and `blast=` are REPORTED for the seat to read, never bound. No hurt line for Ben in LF1 or AT1.
+  No reading at all in LF1 or AT1 is UNREAD, not failed.
+- **SAFETY.** The PLANNED damage to Ben is RD1's only, at most 12.000, every term executed. Separately the builder
+  executes what ONE unabsorbed fall from the launch's apex would cost him and how many launches the tells ask for.
+  **The seat rules on that figure before any boot approval; it is not yet ruled.**
+- **Pre-ruled fallbacks.** If no shipped command can credit a hit to a mob through `applyNow`: no live-AI mob; the
+  reduction goes to the UNREAD list with its tests and SAFETY is 0.000. Dev-only code only if a READ shows the gate
+  cannot be read without it, and then the smallest dev-gated piece, reported.
+- **Riding in the same PR (3.3's two promises):** `attack.crash.pulse: solar_flare_burst` as a SEAT PLACEHOLDER dated
+  2026-12-17; and `melee_fire.yml`'s header comment corrected.
+
+**NEXT:** the builder's report; the `first-pass-reviewer` on its PR; the seat's own review from origin; the ruling on
+the fall figure; the seat's boot approval; then stop 1, Ben's "ready".
+
+### 2026-12-17, about 09:20 US Eastern. THE GATE IS PR #568; THE FIRST-PASS REVIEW; THE SEAT'S RULINGS; AMENDMENT 1
+
+**PR #568, `gate/solar-divergence`, head `f9a1c4d8401a6c4ff15e06bb8b9fc60676e29f1f`, tree `34e21c0c`, on
+`melee/h-solar-divergence` `ee5ef139`; `Tier: FULL (reason 6)`; 13 files; CI green on that head (two checks, read by the
+seat).** Built by the `builder` helper with no STOP. NOT booted. **This head will move: Amendment 1 is with the builder.**
+
+**What the seat read from origin itself:** the gate file's header, WHAT BEN TYPES, the coordinate table, SAFETY and every
+row; the scenario's setup; `SafeLanding`, `SafeLandings` and `Touchdown`. **Not yet read by the seat: the scenario's rows,
+the two tests, PART A.** They are read on the amended head, before any approval.
+
+**The builder's figures (its word, EXECUTED in its tests):** planned damage to Ben 1.200 (RD1: a seeded 1.000 hit with no
+window, and the same hit cut to 0.200); one unabsorbed fall from the launch's apex 87.500 of his 350 (79.545 at his staged
+Defense 10); counts core 3545, storage 138, paper 3829. No dev code was needed: RD1's hit is vanilla
+`damage @s 0.2 minecraft:mob_attack by <r1>`, GATE-armor-sets AS18's form.
+
+**The first-pass reviewer (Sonnet), on `f9a1c4d8`:** no likely boot failure in WN1 or RD1; every predicted line's format
+compared with its writer character by character and found equal. Its findings, each answered in Amendment 1: the off-pad
+reach unmitigated and `preflight_void` unused; AT1d's order clauses have no executing test; several predicted lines are
+re-typed in the test, not produced by their writers; two equal stagings without a stated reason; LF1a stricter than its
+tell.
+
+**THE SEAT'S RULINGS (told to Ben in plain words at about 09:10):**
+
+1. **The brief had the stamp order backwards; the builder followed the code.** READ by the seat in `WindowAttacks`: the
+   blast, the blast's restamp, then the `CRASH end` line; the `ATTACK burst` line, then the burst's restamp.
+2. **LF1 keeps fall damage on.** It is the only witness that the launch's fall is absorbed, and the mark is the one
+   Sunder's leap already uses. The worst case is stated in SAFETY, not planned: 87.500 a fall. The builder executes how
+   many launches fit one window and STOPs if that many unabsorbed falls reach 350 at his staged Defense.
+   **This is a stated exception to "total damage to Ben at most 20.000 in a gate": the planned sum is 1.200, and the
+   87.500 is a failure case. Ben is told again in the ask for his "ready", so he can refuse it.**
+3. **AT1 runs with the fall-damage game rule off, put back on.** READ by the seat: the crash carries him up to 20 blocks
+   any way, the pad is at Y 200, and `SafeLanding` clears a mark in mid-air when the fall distance returns to 0
+   (`ABSORBED`), after which nothing protects the fall. Whether an upward carry does that was never read. No staged
+   death. **The lines still show it:** `SafeLandings.step` fires the hook on the LANDED step with no FALL event, so
+   `CRASH end ... reason= feet=` is REPORTED and the seat reads it: `absorbed` with his feet in mid-air is a finding.
+   AT1's no-hurt clause now witnesses only that his own bursts never strike him.
+4. **The reach that cannot fit the pad:** `preflight_void` for the volume the bursts can act on, and the table says what
+   it cannot cover. The tell says to aim only at the zombies.
+
+**FOUND, NO TEST HOLDS THEM (the builder's read; none gets a row):** a mount during the launch or the float (no handler
+either); Jump Boost; a sprint; a launch from water or a float into it. OPEN: to tell Ben with the boot's results.
+
+**NEXT:** the builder's report on Amendment 1; the seat reads the amended diff, the scenario's rows, PART A and the two
+tests from origin; CI on the new head; the seat's boot approval; stop 1, Ben's "ready".
+
+### 2026-12-17, about 09:10 by this machine's clock. THE GATE AFTER THREE AMENDMENTS, AND THE SEAT'S BOOT APPROVAL
+
+**PR #568, `gate/solar-divergence`, head `e997623ce62db92c5da70578357e878146bb854d`, tree `8526ed43`, three commits on
+`melee/h-solar-divergence` `ee5ef139`; `Tier: FULL (reason 6)`; CI green on that head (two checks, read by the seat).**
+NOT booted.
+
+**THE THREE AMENDMENTS (each one commit by the builder; the earlier heads were `f9a1c4d8` and `875d7b38`):**
+
+1. **Amendment 1** (the entry above). The builder STOPPED on it, correctly: with the stone in his hand in LF1 a right
+   click fires, the crash lands with fall damage on, and five such landings price 397.727 at his Defense 10, above 350.
+2. **Amendment 2, the seat's ruling on that STOP.** In LF1 the cast is DRIVEN and the stone is then TAKEN
+   (`clear_inventory`), so no fire can happen; LF1 binds 0 `ATTACK fire`. Its worst case is four unabsorbed falls,
+   318.182 at Defense 10 (the builder's executed model). **ONE PIECE OF CODE, ruled by the seat:** `SelfTestSnapshot`
+   captures and restores the world's `fall_damage` rule beside the four it already covered (four lines, READ by the
+   seat). The builder READ that a death inside a wait stalls the run and so does not reach the restore by itself.
+3. **Amendment 3, from the seat's own read of `875d7b38`.** (a) Fall damage goes back ON only after `return` and 20
+   ticks, in AT1 and in ASK1: before, it came back wherever he was, mid-fall included. (b) LF1's stand moved from F,
+   2.5 blocks from the west rim, to the middle of the pad, 13.5 from the nearest rim; the builder's executed model of a
+   standing launch with a key held drifts 5.676. (c) Two unit tests put the caster inside his own burst and at his own
+   blast's origin; dropping `CastExecutor.ringPass`'s id skip turns both red.
+
+**THE SEAT'S ERRORS HERE, SAID FIRST.** The brief put Ben's hands on a new movement ability at Y 200 and priced none of
+its falls: the stone left in his hand in LF1, LF1's stand beside the rim, and the rule switched back on with no regard
+to where he stood were all the brief's, found afterwards, the first by the builder. Three rounds went on it. A gate
+brief that asks for real hands on a movement ability prices every fall before the builder starts.
+
+**READ BY THE SEAT, FROM ORIGIN:** the scenario whole at `875d7b38` and its diff to `e997623c`; the gate file's rows,
+SAFETY, coordinate table, CARRIED STATE and PART A, and all three amendments' diffs to it; `SelfTestSnapshot`'s diff;
+`SelfTestDrivers.returnToStart`; `CastExecutor.ringPass`, `burstAt`, `blastAt` (the caster is skipped by his id);
+`SafeLanding`, `SafeLandings`, `Touchdown`; both tests' method lists and the fall-damage order test's body; the two new
+cast tests. By javap on the 26.3 server jar: `Entity.checkFallDamage` resets the fall distance on every ground contact,
+whatever the game rule says (the gate marks this INFERRED; the seat READ it).
+**NOT READ BY THE SEAT:** the bodies of the other 32 gate tests (CI ran them green); the builder's models of his
+movement (the drift, the launches a window holds), which are INFERRED and say so; the reads doc of #559 beyond what the
+gate quotes.
+
+**APPROVED FOR THE BOOT, by the seat, 2026-12-17: `GATE-solar-divergence` at `gate/solar-divergence` `e997623c`**, on
+these heads, each read from `git ls-remote` at the time of writing and each with CI green: master `17153337`, #565
+`965a4fd3`, #559 `80283b0e`, #560 `e8646912`, #561 `c2be0b3e`, #562 `19c2f298`, #563 `ee5ef139`. **A moved head voids
+it. It waits on Ben's own "ready".** The gate is frozen from here.
+
+**THE SEAT'S PER-GATE RULINGS, STATED:**
+- **Real hands in LF1 and AT1**: no driver presses the jump key.
+- **Planned damage to Ben: 1.200** (RD1's two scripted hits).
+- **LF1 runs with fall damage on; a failure there is not planned and is not bounded by 20.000**: one unabsorbed landing
+  is 79.545, four are 318.182, of his 350. Ben is told this in the ask for his "ready".
+- **AT1 runs with fall damage off.** Its landings are read from `CRASH end ... reason= feet=`.
+
+**NOT COVERED, AND TOLD TO BEN BEFORE HIS "READY":** lava or deep water under the pad if a crash carries him off it; a
+running start in LF1. **NOT COVERED, AND THE BOOTER'S TO MIND (C13):** a run stopped while he is in mid-fall in AT1; a
+death inside a wait stalls the run until `/rpg selftest stop`.
+
+**OWED AFTER THE BOOT, OPEN FOR BEN:** no test holds a mount during the launch or float, Jump Boost, a sprint, or a
+launch from water. The run-loop stall on a death is GATE-sunder's finding, still unfixed.
+
+### 2026-12-17, later. STOP 1 ASKED FOR `GATE-solar-divergence`; BEN: BUILD MORE FOR UPDATE 3 FIRST
+
+**The seat asked for Ben's "ready" to boot `GATE-solar-divergence` (stop 1), with the run's steps and its remaining
+risks. Ben's answer, word for word: "Could we continue building for update 3 instead".**
+
+- **No "ready" was given. Nothing is booted.** The boot is deferred on his word, not refused.
+- **The seat's approval of `gate/solar-divergence` `e997623c` stands while the heads it names do not move.** New work
+  stacks ABOVE that head, on its own branches, so the approved head stays where it is. A boot of this gate checks that
+  branch out; a later combined gate for the update, as the second update had, is the seat's to propose when the
+  update's contents are known.
+- **What update 3 holds beyond Solar Divergence is Ben's to say** (stop 3). Section 4 lists what is asked and not
+  answered, what was offered and not taken up, and what is named and not designed. Nothing in it is decided. The seat
+  asked him which of it he wants built.
+
+### 2026-12-17, later. UPDATE 3'S NEXT THREE PIECES, CHOSEN BY BEN; THE FIRST IS WITH THE BUILDER
+
+**Asked which of section 4's items to build next, Ben chose two of four offered (his selection in the question dialog):
+"Two known bug fixes" and "Vanilla armour converts".** Not chosen: Solar Divergence's loose ends; something new.
+
+- **The two fixes, as the option he chose described them:** "Logging out and back in resets every ability cooldown,
+  ultimates included. And a held fast staff keeps its cooldown line on screen."
+- **Asked what happens to a vanilla armour piece's vanilla enchantments when it converts, and told that this also
+  reaches vanilla armour players already carry at their next join, Ben chose: "Same as swords today"**: the vanilla
+  enchantments are dropped, the piece gets our own enchant roll, wear is kept.
+
+**THE THREE PRs STACK ON `gate/solar-divergence` `e997623c`, in this order, one builder at a time:**
+
+1. **A, `u3/a-cooldowns-survive-relog`. WITH THE BUILDER.** READ by a searcher: one `CooldownTracker`, in memory, keyed
+   by player then ability, deadlines in server ticks; `RpgListeners.onQuit` calls `cooldowns.clear(playerId)`, and that
+   call is the bug. **The seat's rulings:** a quit no longer clears live cooldowns, for ultimates, abilities and weapon
+   presses alike; **nothing is written to saved player data** (so a server restart still clears them: a known limit,
+   OPEN FOR BEN); the tracker stays bounded by dropping entries that are over.
+2. **B, the held staff's cooldown line. NOT STARTED.** READ by a searcher: a refused press on cooldown starts the line
+   (`WeaponCooldownNotice.onCooldown`), throttled to once in 10 ticks, held 10 ticks or what remains. On a held
+   16-tick staff that is the line up for 10 ticks of every 16. A test's name records that a threshold was refused
+   before (`l3_thereIsNoThreshold_aShortCooldownShowsAsALongOneDoes`). **The seat's placeholder, to be dated in the
+   code and OPEN FOR BEN:** a refused press that is part of a HELD stream shows no line; a fresh click does.
+3. **C, vanilla armour converts on arrival. NOT STARTED.** READ by a searcher: `ArrivalClaims.build` lets only WEAPONS
+   claim a material by `craft_result`; leather, iron, golden, copper, chainmail and diamond armour each carry a
+   `craft_result` that mints on craft only; netherite claims through its smithing rows; `wither_rot` shares netherite's
+   material and claims nothing. Enchantments by Ben's answer above.
+
+**No gate file in any of the three: the update gets one gate at its end, as the second update did.** Each PR's body
+lists the gate rows it owes.
+
+### 2026-12-17, about 17:20 by this machine's clock. UPDATE 3'S THREE PIECES ARE BUILT: #569, #570, #571. NONE BOOTED
+
+**The stack above `gate/solar-divergence` `e997623c`, each one commit, each read from `git ls-remote` and each with CI
+green on its head (two checks, read by the seat):**
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #569 | `u3/a-cooldowns-survive-relog` | `ef3e604c` | `78fa18bf` | FULL (reason 1) |
+| #570 | `u3/b-held-press-no-cooldown-line` | `a71bdfba` | `22624b12` | LIGHT |
+| #571 | `u3/c-vanilla-armour-converts` | `820c1eb1` | `0e277dd8` | FULL (reason 1) |
+
+Each was built by the `builder` helper from the seat's brief with no STOP, first-pass reviewed by the
+`first-pass-reviewer` helper with no defect needing a code change, and its main-source diff READ by the seat from origin.
+**The seat has not read their tests' bodies. No gate file exists for them; each PR's body lists the gate rows it owes.**
+
+**#569.** `RpgListeners.onQuit` calls `CooldownTracker.onQuit(quitter, isOnline)` in place of `clear`: live cooldowns
+stay, entries already over are dropped for the quitter and for anyone not online. In memory only.
+- **OPEN FOR BEN:** a server restart still clears every cooldown (the seat ruled no saved player data without his word).
+- **FOUND, NOT TOUCHED:** a relog still refills mana and Strength (`resources.clear` at quit), and the Blink Tome's
+  charges (`BlinkTomes.onQuit`, already open for Ben). `BlinkTomes`' comment "as the old cooldown's quit-clear did" now
+  describes history; left, because #570 and #571 sit on this head.
+
+**#570.** `core/hud/HeldPress`: a refused weapon press whose previous press, fired or refused, was at most 6 ticks
+before starts no weapon cooldown line. Recorded once per press in `WeaponFire.attempt`, kept in the tracker under
+`__weapon_last_press`. **The rule and the 6 are SEAT PLACEHOLDERS of 2026-12-17, OPEN FOR BEN**, and say so in the code.
+- Every held stream this repo recorded reads gaps of exactly 4 (the builder's READ of three gates' `INPUTS` lines).
+- **Consequences, told to Ben:** a re-click inside 6 ticks reads as held; a left and a right press inside 6 ticks are
+  one stream; on a long cooldown a held button never shows the line.
+- **"Once per cooldown", the old offer's words, would not have fixed it:** the 10-tick throttle already makes a held
+  16-tick staff show the line once per cooldown, for 10 ticks of every 16. The seat's reading of the code.
+
+**#571.** `ArrivalClaims.build` lets an armour piece's `craft_result` claim its material, as a weapon's does: one line.
+`Convert-on-arrival: 48 materials` (24 before, plus 24 pieces of leather, iron, golden, copper, chainmail, diamond),
+executed by `BootCountLinesTest`. Ben's word for the enchantments: "Same as swords today".
+- **LOST AT CONVERSION, OPEN FOR BEN, told to him:** leather dye, an armour trim, an anvil name, and every vanilla
+  enchantment, the two curses included. A converted piece is stamped with a banded score, so the wearer's Defense moves.
+- **READ by the builder:** the armour slots and the off hand convert in place; the join path walks the inventory, the
+  armour slots and the off hand, NOT the ender chest; there is no equip handler, a 5-tick pass re-reads the worn slots.
+- **READ by the seat (javap, the 26.3 server jar):** `DyedItemColor.applyDyes` copies the stack and sets the colour, so
+  a dyed piece of ours keeps its tag and does not convert a second time. Our own craft listener's part in that is unread.
+- **FROZEN GATE ROWS THAT WOULD READ DIFFERENTLY TODAY (adds to section 6):** `GATE-armor-sets` AS1, AS2, AS4, AS5, AS7,
+  AS8, AS10, AS11, AS17 (they stage vanilla armour, which now converts within a tick; AS10 was the UNTAGGED row);
+  `GATE-mana-battery` MB5 and `GATE-recovery-chronos` RC5 (vanilla iron boots as a control). The reviewer could not
+  confirm the list is complete. `GATE-solar-divergence` stages only air in armour slots (READ by the reviewer).
+- **OWED:** comments in `Keys`, `ArmorDefenseSource`, `ArmorSetItems` and `ArmorCoverage` still describe untagged armour
+  as a common state; true only for materials nothing claims now.
+
+**The boot of `GATE-solar-divergence` is still deferred on Ben's word; the approval of `e997623c` stands, no head it
+names has moved.** That gate reads the jar of its own head, so it does not read #569 to #571.
+
+### 2026-12-17, about 17:35 by this machine's clock. BEN: TOOLS, SHEARS AND THE SHIELD CONVERT TOO. PR "D" IS WITH THE BUILDER
+
+**Asked what should happen next after #569 to #571, Ben answered with a question, word for word: "We did armor and
+swords, what about tools and spears?"**
+
+- **The seat's answer, from the executed boot line on #571 (`BootCountLinesTest`, 48 materials):** swords and spears of
+  all seven tiers, the bow, the crossbow and all armour convert; of the tools only the four netherite ones do, through
+  their smithing rows. 24 tools (pickaxe, axe, shovel, hoe in wood, stone, copper, iron, gold, diamond), shears and the
+  shield each have a definition of ours with a `craft_result` that mints on craft only.
+- **Told to him before he answered:** a converting tool loses Efficiency, Fortune, Silk Touch, Mending and any rename
+  and gets our own enchant roll, wear kept; tools players already carry convert at their next join.
+- **Asked "Do you want me to build the conversion for the 24 tools, shears and the shield, with the same rule as
+  swords?", Ben answered: "Yes".**
+
+**PR "D", `u3/d-tools-and-shield-convert`, on #571 `820c1eb1`: WITH THE BUILDER.** The seat's rulings in its brief:
+tools and shields claim by `craft_result` as weapons and armour do; **accessories do not claim, by name** (an accessory
+sits on an ordinary material such as a book, and a claim would convert every vanilla one); STOP if any item of ours on
+a newly claimed material would read as untagged (the crit fixture sits on `golden_axe`), or if two shipped definitions
+claim one material, or if conversion would break a mechanic that reads an untagged vanilla tool.
+
+**What Ben's question did not ask for and so is not built:** nothing else. Whether update 3 is then complete is still
+his to say (stop 4).
+
+### 2026-12-17, about 18:30 by this machine's clock. PR #572 IS BUILT (TOOLS, SHEARS, SHIELD CONVERT). ONE ASK FOR BEN
+
+**#572, `u3/d-tools-and-shield-convert`, head `80b44913`, tree `e49279d8`, one commit on #571 `820c1eb1`, FULL
+(reason 1). Read from `git ls-remote`; CI green on the head (two checks, read by the seat). NOT BOOTED.**
+
+**The builder STOPPED first, building nothing, and was right to.** The dev fixture `crit_damage_boost_TEMP` sat on
+`GOLDEN_AXE` and carries none of the five gear ids `ArrivalConverter.tagged` reads; with tools claiming it would have
+been re-minted as a plain Golden Axe. It EXECUTED the proof: `CritFixtureArrivalTest.theDamageFixtureIsLeftAlone` red.
+**The seat's rulings (Amendment 1):**
+- the fixture moves off the claimed material, as W1 did for its sibling on 2026-11-29; `tagged` is NOT widened. The
+  builder chose `GHAST_TEAR` (no file in the sources names it).
+- `RpgListeners.gearOf` did not look in the shield registry, so a shield would have decided MINT and minted nothing.
+  It now delegates to `ArrivalConverter.gearOf` over four registries, and a test walks all 74 claims through it.
+- accessories do not claim, by name: an exhaustive `switch` over the sealed `GearDefinition`, with a test.
+
+**READ by the seat from origin:** the whole main-source change (the `switch`, the guard in `ArrivalClaims.build`, the
+lookup, the one constant). `Convert-on-arrival: 74 materials` (48 plus 24 tools, `shears`, `shield`) is the builder's
+EXECUTED line. Tests, the builder's word: core 3567, storage 138, paper 3858; seven mutations each red then restored.
+**The seat has not read the tests' bodies.**
+
+**First-pass review (Sonnet, run through the general helper with the reviewer's instructions: the four helper types
+had dropped out of this session again): no defect needing a code change.** Its notes:
+- the ghast-tear fixture can stack (the mint sets no max stack size; the gold-nugget sibling is the same). **The
+  seat's ruling: left. It is a dev fixture, and its sibling has behaved so since 2026-11-29.** Logged, not fixed.
+- two of the new assertions are source-text pins of the wiring; the 74-claim walk is real.
+- nothing of ours on the 26 materials reaches a player untagged; no shipped recipe takes one as an ingredient.
+
+**THE FINDING THAT IS BEN'S, and the reason for the ask.** After #572 nobody can own Silk Touch, Fortune or Efficiency:
+- the enchanting table, the anvil and the grindstone open our own menus (`RpgListeners`, `hijackedBlocks`). READ by
+  the seat and by the reviewer.
+- no main source writes or reads a vanilla tool enchantment: `git grep` for `addEnchant`, `EnchantItemEvent`,
+  `PrepareAnvilEvent`, Silk Touch, Fortune, Efficiency, Mending finds only `VanillaLungeItems` (control: two files name
+  `Enchantment.`). EXECUTED by the seat.
+- of our enchants only Unbreaking rolls on a tool (`class: universal`, `requires: durability`; the reviewer's READ of
+  the `GearClass.TOOL` javadoc; the pool itself INFERRED, not traced).
+- **so until today the one route was a vanilla tool that arrived already enchanted and stayed vanilla.** #572 closes
+  it, and strips the ones players hold at their next join. Ben was told the enchantments are lost; he was NOT told
+  there is no way back. **Asked before the PR is called done.**
+
+**SHIPPED SCENARIOS WHOSE MEANING CHANGES (adds to section 6):** `GATE-mining-auto.yml`, thirteen rows that stage a
+plain `minecraft:iron_pickaxe` (it converts within a tick; mining reads the material, so the readings stand, with an
+`ARRIVAL minted` line added per row); `GATE-remove-dev-weapons.yml` line 33, nine wooden shovels.
+
+**OPEN FOR BEN, in the PR's body:** a banner on a shield and a rename are lost; a converted shield gains our 0.35
+block; an old fixture on a golden axe converts and loses its boost; `/rpg critdamage` is `rpg.command.dev`, default op,
+on any server. **OWED to the body once Ben answers:** the no-way-back sentence, and the fixture stacking.
+
+**The boot of `GATE-solar-divergence` is still deferred; `e997623c` and every head its approval names are unmoved.**
+
+### 2026-12-17, about 19:00 by this machine's clock. BEN'S ANSWER ON TOOL ENCHANTMENTS. PR "E" IS WITH THE BUILDER
+
+**The seat asked what should happen to vanilla tools that carry enchantments, with three options (leave enchanted
+tools alone, recommended; convert them all, as built; hold #572). Ben chose none and answered, word for word:**
+
+> Silk touch, and Fortune will be "weapon specific enchants" aka first column. Efficiency can be a roll for 3rd/4th
+> column
+
+**The seat's reading, told to him and NOT confirmed by him:** the three come back as our own enchants, so #572 stays
+as built, with no exception for enchanted tools; and the enchants are built as the next PR of update 3, on #572, so
+the two ship together and no player is without a route in between. **If he meant otherwise, #572 is the PR to change.**
+
+**PR "E", `u3/e-tool-enchants`, on #572 `80b44913`: WITH THE BUILDER.** From the searcher's READ of the columns
+(`EnchantRoll`: `WEAPON_SLOT = 0` is the first column, keyed by gear id; the column is derived from `weapon:` and
+`element:`, there is no column key; `EnchantLoader` resolves `weapon:` against weapons only). The brief's rulings:
+- three content files; display names in Ben's words; no `flavor:`, no description prose of ours.
+- the loader lets `weapon:` name a tool when `class: tool`; Silk Touch and Fortune name the digging tools, Efficiency
+  is `class: tool` in the normal columns.
+- **the mechanism is the Lunge mirror:** our enchant writes vanilla's own enchantment on the tool, hidden, at the
+  bought level, and removes it at level 0. Vanilla does the digging and the drops; we reimplement nothing.
+- **SEAT PLACEHOLDERS of 2026-12-17, each to be marked in its file and listed for Ben:** levels 1 / 3 / 5 (vanilla's);
+  Silk Touch and Fortune on pickaxe, axe, shovel and hoe and not shears; Efficiency on every tool. Cost and roll
+  chances: no new number, the existing rules.
+- **STEP 0, a STOP:** if our mining system decides ore drops or dig time itself, so that the three would do nothing
+  where a player expects them, the builder stops before building (CLAUDE.md, NAME THE QUANTITY).
+- **no migration:** a tool of ours rolled before this PR has an empty first column and gains none of the three; to be
+  reported and left OPEN FOR BEN (changing held items is saved player data, stop 7).
+- a converted vanilla Silk Touch tool does not keep Silk Touch (his "Same as swords today"); listed for him.
+
+**INFERRED by the seat and told to Ben as such, to be READ by the builder:** that one column holds one active
+enchant, so Silk Touch and Fortune cannot be on one tool together.
+
+**The four helper types loaded again partway through this turn; the searcher ran through the general helper on Haiku.**
+
+### 2026-12-17, about 20:15 by this machine's clock. PR #573 IS BUILT (SILK TOUCH, FORTUNE, EFFICIENCY). STOP 4 AND 10 ASKED
+
+**#573, `u3/e-tool-enchants`, head `33f9bd58`, tree `3d5ce61c`, one commit on #572 `80b44913`, FULL (reason 5).
+Read from `git ls-remote`; CI green on the head (two checks, read by the seat). NOT BOOTED. Origin has 16 heads.**
+
+**THE SEAT'S ERROR, said first to Ben:** the brief gave Efficiency `max_level: 5`. `EnchantState.MAX_LEVEL` is 3, and
+the cap is in the saved item codec and the price table (`EnchantCost` prices I to III only). The seat had not read it.
+The builder STOPPED before building, rightly. **The seat's ruling (Amendment 1):** the cap stays 3; the VANILLA level
+each of our levels writes is authored in the content file as `value_by_level`: Silk Touch `[1]`, Fortune `[1, 2, 3]`,
+Efficiency `[1, 3, 5]`. **All three lists are SEAT PLACEHOLDERS of 2026-12-17, marked in their files.**
+
+**What it is (READ by the seat from origin: every non-comment line of the main-source change, and `efficiency.yml`):**
+- `core/enchant/CarriedVanillaToolEnchants`: the pure decision. `paper/weapon/VanillaToolEnchantItems.sync`: writes or
+  removes vanilla's own three enchantments on the tool and sets `HIDE_ENCHANTS` while any is carried; ONE call, at the
+  end of `ToolItems.applyLore`, which every render path reaches (the builder's and the reviewer's READ).
+- `EnchantLoader.withTools`: `weapon:` may name a tool under `class: tool`. `RpgPlugin` loads tools before enchants.
+- Silk Touch and Fortune name the 28 digging tools (first column); Efficiency is `class: tool` (normal columns).
+- The builder's own additions, accepted: Silk Touch and Fortune MUST name tools; a tool id under `class: universal` is
+  refused. Tooltip lines, the builder's wording, marked open for Ben in the code, quoted to him by the seat.
+- Tests, the builder's word: core 3573, storage 138, paper 3869; fourteen mutations each red then restored. 49 enchant
+  files (46 before). **The seat has not read the tests' bodies.**
+
+**First-pass review (the `first-pass-reviewer` helper, loaded again): no defect needing a code change.** Its notes:
+- **the item write itself is executed by no test** (the decision and the call site are; the Lunge mirror has the same
+  gap). So that the client hides vanilla's lines, and every in-game effect, is UNREAD until a boot.
+- a both-active state (dev `/rpg enchant` only) carries both; vanilla's loot table then gives Silk Touch the drop.
+- the vanilla maxima 1 / 3 / 5 sit in a core enum. **The seat's ruling: a fact about vanilla, read from the 26.3
+  jar, not content; it stays.**
+
+**THE SEAT'S READ OF TWO EDITED TESTS, and a consequence for the gates:** `GateSecondUpdateNumbersTest` and
+`GateSolarDivergenceNumbersTest` restate the boot's `Loaded` line from `46 enchants` to `49 enchants`, each with a dated
+comment that the gate read 46 on its own head. Accepted: a test describes the head it sits on. **But
+`GATE-solar-divergence.md` (frozen, on `e997623c`) predicts `46 enchants`, true only of a jar built at that head.**
+**So the approved boot of `e997623c` reads none of #569 to #573, and update 3's own gate must predict 49.**
+
+**READ by the builder and told to Ben:** vanilla blocks take vanilla drops and speed from our tools; on a placed
+mining-patch block none of the three acts; one active enchant per column (`EnchantSlot.activeIndex`); a level costs
+352 / 910 / 2920 XP points with no shelves; no enchant has ever been migrated onto rolled items (Ben's V4, and G3 of
+the enchant columns), so a tool rolled before this PR gains nothing.
+
+**#572's body gained two bullets (the builder's EXECUTED edit; its head is unmoved at `80b44913`).**
+
+**CI green, read by the seat, on #564 `afbebfd8`, #566 `c0949fc7`, #567 `5e00617f` as they stood at this read.**
+
+**UPDATE 3 AS BUILT, none booted:** #568 the Solar Divergence gate (approved, deferred), #569 cooldowns survive a
+relog, #570 held press, #571 armour converts, #572 tools and shield convert, #573 tool enchants. **Five PRs since
+Ben's last stop: stop 10 and stop 4 asked together: is update 3 complete, or is there more to build?**
+
+### 2026-12-17, about 20:45 by this machine's clock. BEN: THE ABILITY STONE'S NAME AND LORE. PR "F" IS WITH THE BUILDER
+
+**The seat's stop-4 question ("Is update 3 complete as it stands ... or is there more you want built first?") was
+answered with a new task, word for word:**
+
+> Another task for you, I'd like to change the look of the ability stone's name and lore.
+> 1. First, remove the gradient from the ability stones name, leave the gradient on the nexus menu
+> 2. Second, I want the abilities in the lore to be displayed in the same fashion abilities are on weapons
+
+**The seat said it would ship item 1 as plain white, a dated placeholder. Ben then replaced item 1, word for word:**
+
+> Actually, make it's coloring the same as the nexus menu, same gradient
+
+**So the white placeholder is withdrawn and never built. Whether update 3 is complete is still unanswered.**
+
+**PR "F", `u3/f-ability-stone-look`, on #573 `33f9bd58`: WITH THE BUILDER.** READ by the seat: `StoneItems.mint` sets
+`<gradient:#f1fa8c:#ffb86c>Ability Stone</gradient>`, `NexusItems.mint` sets `<gradient:#8be9fd:#bd93f9>Nexus Menu`,
+and the stone's lore is three plain lines. The searcher's READ (of the working tree, it had no git tool): a weapon's
+ability block is a gold name with a yellow input label, gray description lines, a class-labelled damage line that
+needs the weapon, and a dark-gray `Cooldown: | Cost:` line (`WeaponLore.blocks`). **The brief's rulings:**
+- the two gradient colours are stated once, in a constant both items read; the Nexus Menu's name does not change.
+- **stones already held take the new name:** the refresh that rewrites the lore at join, respawn and loadout change
+  rewrites the name too. It writes only what the mint writes; no key or saved shape changes. STOP if anything
+  compares a stone by its name.
+- three blocks (left click, right click, the ultimate), built from the weapon's own leaf helpers and not a copy of
+  their logic; no weapon tooltip may change, and `golden-lore.txt` must pass untouched. A test holds a stone block
+  equal to the weapon's block for the same ability.
+- **the damage line ships only if the number is fully determined by the ability itself; otherwise none, and the
+  reason goes to Ben.** A number the cast does not deal is the one outcome the brief forbids (NAME THE QUANTITY).
+- no prose of ours: an ability with no authored `description:` shows no gray lines; the brief asks which have none.
+- the ultimate's label: the house's own label for that input if one exists, else `Q` as today.
+
+### 2026-12-17, about 22:30 by this machine's clock. #574 (THE ABILITY STONE'S LOOK) AND #575 (THE SIDEBAR) ARE BUILT
+
+**Ben's second task of the evening, word for word, given while PR "F" was being built:**
+
+> Some more small changes you can run at the same time. To the side bar this. Specifically the "LEVEL" part of it.
+> 1. Remove the "LEVEL" Line. This will save us some space on the side bar
+> 2. Expand the Lv: to Level: X to show the whole word. Change the word Level to Gray and the actual number to Cyan
+> (Same blue as the gearscore number)
+> 3. Move the X/Y xp bar to it's own line below the 10 segment bar keeping the gray color.
+> 4. When the player is max level, the number should be the same gold color as the MAX word.
+> 5. When a player is max gearscore, the number should be the same gold color.
+
+**The stack above #573 `33f9bd58`, read from `git ls-remote`; origin has 18 heads; neither is booted:**
+
+| PR | branch | head | tree | tier |
+|---|---|---|---|---|
+| #574 | `u3/f-ability-stone-look` | `95877d7e` (two commits) | `8c0b3845` | LIGHT |
+| #575 | `u3/g-sidebar-level-lines` | `8f391dab` (one commit) | `32e8b34c` | LIGHT |
+
+**#574.** The stone's name is `Ability Stone` through `NexusItems.inNexusGradient`, the one place the two colours
+are written; the refresh rewrites the name, so a held stone is renamed at its owner's next join. The lore is three
+blocks laid out by the weapon's `Tooltip`: the name in gold (tags removed) with a yellow `Left-Click`, `Right-Click`
+or `Q`; the authored description in gray; `WeaponLoreLines.cadenceLine` in dark gray. No damage line.
+- **THE SEAT'S FIRST ERROR:** the brief said to treat a tagged name "as `WeaponLore` does". `WeaponLore` does not
+  handle tags (no weapon ability name has one; all 35 stone abilities do). The builder STOPPED. Ruled: plain text, gold.
+- **THE SEAT'S SECOND ERROR, found by the first-pass reviewer:** the brief's L6 had the block read the AUTHORED
+  cooldown and cost. `StoneCaster` casts through `Stones.deriveFor`, an aspect can change both, and `BuildMenu` already
+  shows the derived numbers; the first head `185d9ac1` could print a number the cast does not use. **Fixed in the
+  second commit:** the block renders `derive.apply(def)`, the same function the cast is handed.
+  - the builder found that saving an ASPECT or a FRAGMENT did not refresh the stone, and added one refresh line at
+    each of the two save callbacks in `BuildPickerMenu` (not on list 1). **The seat accepts "one line per path".**
+  - shipped proof the lines move (the builder's EXECUTED): Cinder Wake makes Ember Step `Cooldown: 10.0s` (8.0
+    authored); Thrash makes Sunder `Souls Cost: 20` (Mana 30 authored); the Build screen reads the same.
+- READ by the seat from origin: every non-comment line of both commits' main-source change. CI green on `95877d7e`.
+- **OPEN FOR BEN, in the body:** every name gold (24 names lose 7 colours); no damage line (a hit is scaled by
+  score, class bonus, enchants, crit); `Q` (the house has no label for the ultimate key); 31 of 35 abilities have no
+  `description:` (the four that do: harvester, hunger, smolder, solar_flare); placeholder names show; the cooldown
+  shown is after his aspects and before his cooldown-reduction stat, as on a weapon; a behaviour fragment adds no line.
+- UNREAD until a boot: the rename of a real stone (those two tests pin source text), the gradient on a client.
+
+**#575.** `Sidebar.lines`: no `Level` header; `Level: ` gray and the number aqua; the bar; the `into/needed` figures
+gray on their own line; at the cap `Level: ` gray, the number gold (NOT bold: SEAT PLACEHOLDER 2026-12-17), `MAX` gold
+bold, no bar and no figures. The gear score number is gold at `GearScore.HARD_CAP`.
+- **Asked which maximum (400, the highest a drop reaches today, recommended; or 500, the hard ceiling nothing
+  reaches yet), Ben chose: "500, as built".** So gold shows only through the dev command until the activity tier exists.
+- below the cap the section is still three lines; at the cap it is one where it was two. A party of six still fits.
+- first-pass review: no finding. READ by the seat: the whole main-source change.
+- **FROZEN GATE ROWS THAT WOULD READ DIFFERENTLY (adds to section 6):** every `probe_sidebar` row of `GATE-parties`
+  (SB1, SB2, PT1, PT2, PT3) and `GATE-catalogue` SB2R: `l2` to `l4` change shape. No shipped `expect` reads the
+  sidebar, so none would fail. `GATE-paper-26.3` PY1 and `GATE-solar-divergence` are unaffected.
+
+**THE SEAT REBASED #575 ONTO #574.** Both were built from #573 at the same time and each added a line at the same
+place in `docs/PLAYTEST.md`; left alone, that conflict would have stopped a merge chain mid-way. In a scratch worktree:
+`git rebase`, the one conflict resolved by keeping both lines (#574's first), `git range-diff` showing only that
+file's context moved, numstat against the new base equal to the builder's six rows, every other file identical to
+the builder's commit `ebec8d6d`. The PR's base was moved to `u3/f-ability-stone-look` BEFORE the push (the #543
+lesson), pushed with a lease on `ebec8d6d`; both CI runs started on `8f391dab`.
+
+**STILL UNANSWERED: whether update 3 is complete (stop 4).** As built: #568 to #575, eight PRs, none booted.
+
+### 2026-12-17, late evening. BEN'S NEXT CHANGE FOR UPDATE 3: COMMON, UNCOMMON AND RARE COME PREDISCOVERED. PR "H" IS BRIEFED
+
+**Ben, word for word, in answer to the seat's stop-4 ask ("Is update 3 complete now ... or is there more to build
+first?"):**
+
+> keep working on update 3. Next change, all common, uncommon, and rare items come prediscovered in the catalogue
+
+**So update 3 is NOT complete; stop 4 is not passed; no gate is written yet.** The boot of `GATE-solar-divergence`
+stays deferred on his earlier word. Origin has 18 heads, every one equal to entry 19's table (read from
+`git ls-remote` before the brief): the top of the stack is #575 `8f391dab`.
+
+**READ by the seat from origin (`8f391dab`) before the brief, so the brief is not a guess this time:**
+- `Catalogue.discoveredBy` is the one function the list screen reads (`CatalogueMenu.discovered`); it feeds the
+  icon ("???" or the preview), the click to the detail screen, and "Discovered x / y". Nothing else reads it.
+- `Catalogue.possess` / `discover` is the one place a discovery is decided and recorded; `chatLine` is the
+  "Added to your Catalogue:" line. `SelfTestSnapshot` and `/rpg catalogue` read the SAVED set from the service.
+- `Rarity` is COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, EXOTIC. `CatalogueEntry` carries its rarity.
+
+**THE SEAT'S RULINGS IN THE BRIEF (PR "H", branch `u3/h-catalogue-prediscovered` on #575, tier LIGHT):**
+- H1. Prediscovery is DERIVED WHEN READ, from the entry's rarity. Nothing is written to any player's file, no file
+  changes shape, there is no migration. So stop 7 (saved player data) is not reached. The builder STOPS if it finds it
+  must touch `storage/**`, `RpgListeners.java` or any other list-1 path.
+- H2. A prediscovered entry reads exactly as a discovered one: its own preview, a click opens its detail, and it
+  counts in "Discovered x / y". It shows even while his file is still loading or failed to load.
+- H3. What he has HELD is still recorded as today (same file, same `CATALOGUE DISCOVERED` trace line), so a later
+  change of an item's rarity cannot take a held item away from him.
+- H4. SEAT PLACEHOLDER 2026-12-17: holding a prediscovered item for the first time sends NO "Added to your
+  Catalogue:" chat line (it was never missing from his Catalogue). Epic and above announce as today.
+- H5. Epic, legendary and exotic are unchanged: "???" until held.
+- The builder executes and reports the count of listed entries at each rarity, and lists every frozen gate row and
+  shipped scenario row that would read differently (`GATE-catalogue` at the least).
+
+**OPEN FOR BEN, to be said in the PR's summary:** H4; `/rpg catalogue clear` no longer makes those entries "???".
+
+### 2026-12-17, late evening. #576 (COMMON, UNCOMMON AND RARE COME PREDISCOVERED) IS BUILT; NOT BOOTED, NOT MERGED
+
+**Read from `git ls-remote`; origin has 19 heads; nothing else moved (`gate/solar-divergence` is still `e997623c`):**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #576 | `u3/h-catalogue-prediscovered` | `c39617ca` (one commit) | `e6b0daa4` | LIGHT | `u3/g-sidebar-level-lines` `8f391dab` |
+
+**What it is (READ by the seat from origin: every line of the main-source change, 59 lines in three files).**
+- `core/catalogue/Discoveries.isPreDiscovered(Rarity)`: an exhaustive switch, COMMON/UNCOMMON/RARE true, the other
+  three false, no default arm. `preDiscovered(listing)` gives the ids. The three rarities are named there only.
+- `Catalogue`: the prediscovered ids are computed once in the constructor; `discoveredBy` returns the saved ids with
+  them, and them alone when his file is not loaded; `announces(id, announce)` is the H4 placeholder and `possess`
+  sends the chat line through it. `discover`, the join catch-up, the dev command and the snapshot are unchanged.
+- `CatalogueMenu`: one comment paragraph, no code. One line in `docs/PLAYTEST.md`.
+- No stop was reached: the builder found nothing at `8f391dab` that disagreed with the brief. No brief error this time.
+
+**THE COUNT, the builder's EXECUTED (a test over the shipped content; the seat READ that the test loads the real
+content files through the five loaders, `CatalogueShippedContent.gear`):** 65 common, 30 uncommon, 9 rare, 1 epic
+(`knell_beam`), 3 legendary, 0 exotic; 108 listed. **So 104 of 108 are prediscovered and a new player starts at
+"Discovered 104 / 108".** Told to Ben in plain words.
+
+**Tests, the builder's word:** core 3581, storage 138, paper 3889, none failing. Three mutations went red and were
+restored (RARE dropped from the rule; `announces` returning `announce`; `possess` not calling `announces`).
+`check-crlf.sh`: control PASS, 2758 files, 0 MIXED, CLEAN. No existing test was changed.
+
+**First-pass review (Sonnet, read from origin, ran no tests): no code defect.** It confirmed H1 to H5, the reader
+sweep (the list screen is the only reader of the union; `CatalogueDetailMenu` reads nothing from his saved set),
+the catch-up unchanged, no off-thread access, LIGHT is right, no frozen record in the diff. Its findings, ruled:
+- the shipped scenario `GATE-catalogue.yml` (CT2, CT3) would go red if re-run: recorded below, not edited (frozen).
+- `possess_sendsTheChatLineOnlyThroughAnnounces` pins one source line: accepted, as the house does where no
+  `ItemStack` can be built; the decision itself is tested by behaviour.
+- `CatalogueFilter`'s class comment ("narrows the ??? lines exactly as ...") is true now only of epic and above:
+  a stale comment for a later PR, with the others in section 6.
+- the dev command's count (held items) and the screen's count (held plus prediscovered) differ by design.
+
+**CI on `c39617ca`:** one run SUCCESS, one IN_PROGRESS at this writing. The seat reads it again before saying green.
+CI is green, both runs, on the three docs heads after entry 20: #564 `2f8b54e8`, #566 `5b3a5180`, #567 `2cf5de94`.
+
+**FROZEN GATE ROWS AND SHIPPED SCENARIOS THAT WOULD READ DIFFERENTLY (adds to section 6; the builder's READ):**
+- `GATE-catalogue` CT2 (all "???", "Discovered 0 / 93"), CT3 (slot 14 "???", the "Added to your Catalogue: Iron
+  Helmet" reply), CT4 (the other cells "???"; 1 / 29 and 1 / 93), CT5 (other cells show previews).
+- `GATE-paper-26.3` CG1: as CT3. `GATE-catalogue-2`: F3's dyed "???" icons would show only on epic and legendary.
+- the `CATALOGUE DISCOVERED` trace lines and the catch-up counts read the same.
+
+**OPEN FOR BEN (not blocking):** H4, no chat line on first pickup of a common, uncommon or rare item (SEAT
+PLACEHOLDER 2026-12-17); only four items are left to discover; `/rpg catalogue clear` turns only those four back.
+
+**UNREAD until a boot:** the list in game, a click on a prediscovered entry, the live count, the absent chat line.
+
+**UPDATE 3 AS BUILT: #568 to #576, nine PRs, none booted. Stop 4 is asked again: is it complete, or more to build?**
+
+### 2026-12-17, night. BEN'S NEXT TASK FOR UPDATE 3: THE BLAZE LANTERN BECOMES RIDEABLE, AND FOUR BONE WHISTLE CHANGES
+
+**Ben, word for word, in answer to the seat's stop-4 ask after #576:**
+
+> another thing for update 3. It's time to make the Blaze Lantern a ridable summon. The Controls are below
+> 1. Same right click with an empty hand to mount.
+> 2. WASD to move around. Hold space to float upwards (should be about the same speed as a normal blaze flying up)
+> 3. Left click with the Blaze Lantern while riding it shoots it's main fireball attack
+> While we're at it, some changes for the Bone Whistle too
+> 1. Remove the cooldown on the jump while riding
+> 2. we need a different sound for the Bite attack
+> 3. Add a sound for the jump. The current bite
+> 4. Increase the jump distance for the jump.
+
+**So update 3 is still not complete; stop 4 is not passed; no gate is written.** Origin has 19 heads, unmoved since
+entry 21 (top of the stack: #576 `c39617ca`; `gate/solar-divergence` `e997623c`; master `17153337`).
+
+**Three questions asked in one dialog (each one thing), and Ben's answers, word for word:**
+- "While riding the Blaze, what should one left click with the Blaze Lantern fire?" He chose **"Its 3-bolt burst
+  (Recommended)"**: the same burst it fires on its own (3 bolts of 30 fire), aimed where he looks, on its 2.5 s clock.
+- "The Blaze flies, so Shift can take you off it high in the air. What should happen to the rider then?" He chose
+  **"Normal fall damage"** (the seat had recommended no fall damage). So getting off in the air, or the blaze
+  ending under him, is an ordinary fall. THIS PRICES A GATE: a row that takes Ben off the blaze in the air wounds him.
+- "The wolf's ridden jump travels 7 blocks today. How far should it go?" He chose **"10 blocks (Recommended)"**.
+
+**The seat's reading of the Bone Whistle list:** point 3 is two sentences: add a sound to the jump, and that sound
+is the one the bite plays today (`entity.wolf.growl`, a SEAT PLACEHOLDER of 2026-12-12). Point 2: he named no new
+bite sound, so the seat picks one as a dated placeholder for him to judge by ear.
+
+**READ by the seat from origin (`c39617ca`) before any brief:** `SummonRides` whole (the mount, the loop that writes
+the horizontal velocity and never the vertical, the keys from `PlayerInputEvent`, the jump under
+`leap.cooldown_ticks`, the bite from the `direct_summon` path, the dismount and the eject); the two summon files and
+the two weapon files; the two visuals. The blaze is `kind: sentry`, `scale: 0.5`, with no `ride:` block. No summon
+main source has changed since master (`git diff --name-only origin/master...` names none).
+
+**A reads pass is running (a helper, read-only, Opus)** on what the seat has NOT read and will not state from
+memory: the vanilla blaze's rise and fall in the 26.3 jar, what the server does to a velocity we set each tick, where
+a rider sits on a half-size blaze, whether the held jump key stays true, the sentry goal's movement, how a burst is
+fired and whether it needs a target, the removal paths, the leap's clock and visual, how a sound key is validated,
+and the tests and frozen rows that pin 7.0, 60 and the growl. **No builder is briefed until it reports.**
+
+**The plan, the seat's:** PR "I" the four Bone Whistle changes; then the rideable blaze as its own PR or two (the
+ride and the flight; the ridden burst). All FULL (`core/**/summon/**`, `paper/**/summon/**`).
+
+**Open, to be ruled in the briefs as dated placeholders unless Ben says otherwise:** how it comes down when Space is
+released (the seat will have it sink as a blaze falls, since Shift is the dismount and there is no down key); its
+forward speed; whether it fires on its own while ridden (the wolf does not attack on its own while ridden); whether
+it can be knocked off (the wolf cannot, on Ben's word of 2026-12-15, given for the Bone Whistle only); its size.
+
+### 2026-12-17, night. THE READS FOR THE RIDEABLE BLAZE ARE IN; PR "I" (THE BONE WHISTLE) IS WITH THE BUILDER
+
+**The reads pass (a read-only helper on Opus; its word, not the seat's, except where marked).** Code read at
+`c39617ca`; the server read by javap from `run/versions/26.3/paper-26.3.jar`, the jar the ride's reads account of
+2026-12-08 (`docs/accounts/rideable-summons-reads.md`) names. What changes a brief:
+
+*The wolf.*
+- ONE leap clock per body, shared by its own leap and the saddle's jump (`SummonLeaps.launch` -> `launched`).
+  `mayLaunch` refuses FLYING, then COOLDOWN, then AIRBORNE. `Leap` refuses `cooldown_ticks <= 0`.
+- the ridden jump uses `distance`, `launch_up`, `cooldown_ticks`; the wolf's own leap uses the `auto_*` numbers.
+- the leap's visual plays at the launch only, for both; the bite's visual plays from one path, ridden or not.
+- a sound key is checked for syntax by `VisualLoader` and for existence at startup by `ContentValidator`.
+  `entity.evoker_fangs.attack`, `entity.phantom.bite`, `entity.fox.bite`, `entity.ravager.attack` exist in 26.3
+  (EXECUTED javap of `SoundEvents`); the wolf's adult sounds are per-variant keys and `entity.wolf.growl` exists.
+- nine test classes read the shipped 7.0, 60 or the growl; three frozen gates carry `travel=7.000` (in section 6).
+
+*The blaze.*
+- A `ride:` block on a `kind: sentry` file is REFUSED by the loader, and `SummonDefinition.ride()` is guard-only.
+- `SummonSentryGoal` has NO rider check (the wolf's goal returns at its first line when ridden). It moves the body
+  only by `setVelocity` and `teleport`, every other tick, INSIDE the entity's tick; our ride loop's write lands
+  BEFORE the tick. So unridden-goal logic would overwrite the ride and keep firing on its own. It must stand down.
+- our sentry is spawned with gravity OFF. So a written vertical of 0 HOVERS; it does not sink.
+- vanilla `Blaze`: the lift is `y += (0.3 - y) * 0.3` in `customServerAiStep` while its target is above it; a
+  falling `y` is multiplied by 0.6 in `aiStep` before the move. **The helper's simulation of that arithmetic in the
+  bytecode's order: a vanilla blaze rises 0.1118 blocks a tick (about 2.2 blocks a second) and falls 0.114 a tick.
+  INFERRED from READ bytecode, never seen in game.** Blaze is in the `fall_damage_immune` tag, so its landing
+  passes no fall to its rider; a rider's own fall distance is reset every tick he rides.
+- a burst is keyed to a target entity and its clock is private to the goal; `SummonBolt.launch` takes any aim
+  point, so one bolt along a look works, and a ridden burst needs its own small clock.
+- the lantern's left click is `direct_summon`, the path the wolf's ridden bite already hooks (`SummonService.direct`).
+- every removal goes through `SummonRemovals.discard`, which ejects the rider first; kind-agnostic.
+- the seat at scale 0.5 is 0.9 above the blaze's feet; the rider's feet are about 0.3 above them; the body's box is
+  0.3 wide and 0.9 tall. **So the rider's body stands far outside the body's collision box.** NOT READ: whether a
+  rider suffocates when the body carries him into a block (the seat will have the builder read it and guard it).
+- `ctx.safeLandings().arm` is a shared, public safe landing. Ben chose normal fall damage, so it is NOT used.
+- once the blaze has a ride, the enchant Soul Bond (`requires: ride`) becomes eligible on the Blaze Lantern.
+
+**PR "I", briefed and with the builder (branch `u3/i-bone-whistle-jump-and-sounds` on #576 `c39617ca`, FULL):**
+- W1. The saddle's jump is never refused for the clock; still refused FLYING and AIRBORNE. The wolf's own leap keeps
+  60 ticks, and a ridden jump still writes the shared clock (it also marks the flight), as today.
+- W2. `leap.distance: 10.0` (Ben's choice). Nothing else in the block moves.
+- W3. The leap's visual gains a sound step: `entity.wolf.growl`, 1.0, 1.0 (Ben: "The current bite"). It plays on
+  the wolf's own leaps too, since it is one visual: OPEN FOR BEN.
+- W4. The bite's sound becomes `entity.evoker_fangs.attack`. SEAT PLACEHOLDER 2026-12-17: Ben named none.
+- the three `Gate*NumbersTest` classes are restated the house's way (the frozen figure kept as a dated reading); no
+  gate file and no shipped scenario is edited.
+
+**THE BLAZE, THE SEAT'S RULINGS FOR THE NEXT TWO BRIEFS (J the ride and the flight, K the ridden burst), each a
+SEAT PLACEHOLDER 2026-12-17 unless it is Ben's word above:**
+- the rise while Space is held is authored at a vanilla blaze's simulated 0.11 blocks a tick (Ben: "about the same
+  speed as a normal blaze flying up"). It is slow beside the 7 blocks a second forward; Ben is told.
+- with Space released and off the ground it sinks at about a vanilla blaze's fall; on the ground it rests.
+- forward speed 7.0 blocks a second (the wolf's placeholder); `can_be_knocked_off: false`; scale stays 0.5.
+- ridden, the sentry goal stands down whole: no hover, no teleport, no target, no burst of its own.
+- the ride must not carry the RIDER'S box into a block (a headroom guard), if the read shows he can suffocate.
+- the ridden burst: 3 bolts, 4 ticks apart, each along his look at its own tick, at most one burst every 50
+  ticks on a ride clock in the store; no mana; the click is the burst and not the Mark, as the wolf's bite is.
+- getting off in the air, or the blaze ending under him, is an ordinary fall (Ben: "Normal fall damage").
+
+### 2026-12-17, night. #577 (THE BONE WHISTLE: NO JUMP COOLDOWN, 10 BLOCKS, THE SOUNDS) IS BUILT; PR "J" IS WITH THE BUILDER
+
+**Read from `git ls-remote`; origin has 20 heads; nothing else moved:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #577 | `u3/i-bone-whistle-jump-and-sounds` | `b8dcfd54` (one commit) | `6380312e` | FULL | `u3/h-catalogue-prediscovered` `c39617ca` |
+
+**What it is (READ by the seat from origin: every line of the main-source and content change, five files).**
+- W1: `SummonLeap.mayLaunch` gains a four-argument form with `saddle`; the clock refuses only `!saddle`. The
+  three-argument form is the wolf's own and delegates with false; `SummonGoal` still calls it. `SummonRides.jump`
+  passes true and still reads the clock, for the refusal line's `remaining=` only.
+- W2: `distance: 10.0`, Ben's. W3: the leap's visual gains `entity.wolf.growl`, 1.0, 1.0. W4: the bite's key is
+  `entity.evoker_fangs.attack`, SEAT PLACEHOLDER 2026-12-17. No brief error: the builder hit no stop.
+
+**The builder's EXECUTED figures on the shipped content:** the ridden flight is 14 ticks at 0.7142857 blocks a tick
+(the line prints `travel=10.000 ticks=14 speed=0.7143`); the leap-end band 9.286 to 10.714; the apex 1.7088,
+unchanged, so 0 fall damage on the level; the wolf's own leap travels the same at 10.0 as at 7.0 on a 1210-point
+grid (93 of them leap). `entity.evoker_fangs.attack` is a literal key in the 26.3 `SoundEvents` (javap) and in the
+pinned api's `Sound`. `ContentValidator` only warns, it never stops the plugin (its READ).
+
+**Tests, the builder's word:** core 3582, storage 138, paper 3890, none failing. Mutations red and restored: the
+paper call passing false; the core `!saddle` removed; `distance` back to 7.0 (7 failures). `check-crlf.sh`: control
+PASS, 2758 files, 0 MIXED, CLEAN. Eight tests restated, none deleted; the three `Gate*NumbersTest` classes keep the
+frozen `7.000 0.5000` and `6.500 7.500` as dated comments. One test renamed (`..._aDustPuffThenTheBitesOldGrowl`).
+
+**First-pass review (Sonnet, from origin, no Maven): no behaviour defect.** Two callers of `mayLaunch`, only the
+saddle's passes true; no overlap of flights is possible (`inFlight` refuses until `landed`); nothing clamps the
+faster flight; no test weakened or deleted; no frozen record or flair line in the diff; FULL is right. Its findings:
+- three javadocs now overstate (`SummonStore.lastLeap`, `SummonDefinition.Leap`'s `cooldownTicks`,
+  `SummonTrace.leapRefused`'s order). **Ruled: fixed in the blaze's next PR, which opens those files anyway.**
+
+**For Ben, said in the summary:** each jump needs a fresh press of Space (holding does not repeat); the growl plays
+on the wolf's own leaps too; the own leap still waits 60 ticks from the last leap of either kind.
+
+**GATE ROWS OWED BY #577 (for the update's gate):** two ridden jumps under 60 ticks apart, both `SUMMON leap
+ridden=true travel=10.000 ticks=14 speed=0.7143`; `leap-refused reason=flying` and `reason=airborne`; after a
+dismount the own leap no earlier than 60 ticks from his last jump; `leap-end travelled=` in [9.286, 10.714]; the
+two sounds are heard by Ben only; no `[Rpg]` WARN naming either sound key at startup.
+
+**FROZEN ROWS THAT WOULD READ DIFFERENTLY (adds to section 6; the builder's READ):** RW4, RW4R, RW4R2
+(`travel=10.000 speed=0.7143`); RW7, RW7R, RW7R2 (his own hands: no `reason=cooldown` in the saddle, and 10.000);
+`GATE-first-update`'s note that `BoneWhistleBiteSoundTest` holds the growl. RW2, RW2R, RW2R2 read the same.
+
+**PR "J" (the rideable blaze: the ride and the flight), briefed and with the builder,
+`u3/j-rideable-blaze-flight` on #577 `b8dcfd54`, FULL.** The seat's rulings: J1 a sentry may declare `ride:` with a
+required `fly:` block (`rise`, `sink`), refused on a guard; J2 the flown loop writes the wolf's horizontal and
+`+rise` while Space is held, else `-sink`; J3 ridden, the sentry goal does nothing at all; J4 the content: speed 7.0,
+step 1.0, notice 60, cannot be knocked off, `rise: 0.11`, `sink: 0.19` (the written velocity; a blaze damps a fall
+by 0.6); J5 the mount, dismount, notice and eject are the wolf's code; no safe landing (Ben: "Normal fall damage");
+J6 not in it: the ridden burst, any headroom guard. It also READS for the seat: whether a rider suffocates when
+carried into a block, the server's fly check, where he is put when he gets off, how our path prices a fall
+(executed at 4, 10, 23 and 40 blocks), and what a gate could read.
+
+### 2026-12-17, night. BEN'S NEXT TASK FOR UPDATE 3: THE SETTINGS SUBMENU'S REWORK. PR "S" IS BRIEFED, BESIDE PR "J"
+
+**Ben, word for word (given while PR "J", the blaze's flight, is being built):**
+
+> Another task for you for update 3. A rework of the Settings submenu
+> 1. Add a Redstone torch item in the top middle slot with a lime name that says "Settings" and lore that says
+> "Manage your settings here."
+> 2. Move the "Nexus Slot" item to Row 2 column 2 and change it's material to Nether Star
+> 3. Move the Ability Stone item to Row 2 column 4 and change it's material to Echo Shard.
+> 4. Move the Ability Stone On/off button to Row 3 column 4
+> 5. Change the name of the Nexus Slot item to "Nexus Menu Slot Selector" with lore that reads on the first line
+> "Click to move your Nexus Menu"(Light Gray text)  and the second line showing what slot it lies in (Dark grey)
+> 6. Same changes as #5 with the Ability Slot item
+
+**CI on #577 `b8dcfd54`: green, both runs (read by the seat after entry 24).** Origin has 20 heads, unmoved.
+
+**READ by the seat from origin (`b8dcfd54`), whole: `SettingsMenuLayout` and `SettingsMenu`.** Six rows of nine. Today:
+slot 22 "Nexus Slot" (ITEM_FRAME; "Currently: <where>", "Click to choose a different cell.", both dark gray); slot 31
+"Ability Stone Slot" (ITEM_FRAME; the same two lines, "hotbar cell"); slot 33 the stone's switch (LIME_DYE or
+GRAY_DYE); 48 Back, 49 Close; all else filler, built by set subtraction from ONE list of setting slots. The file's
+own javadoc counts rows and columns from 1 ("22 ... Row 3, column 5").
+
+**THE SEAT'S READING OF HIS SIX POINTS (PR "S", branch `u3/settings-menu-rework`, LIGHT: `paper/**/menu/Settings*`):**
+- rows and columns from 1, as the file's javadoc does: top middle is slot 4; row 2 column 2 is slot 10; row 2
+  column 4 is slot 12; row 3 column 4 is slot 21 (directly under the stone's selector).
+- slot 4: REDSTONE_TORCH, "Settings" in the chat colour green (the lime of the switch's "ON"), lore "Manage your
+  settings here." It is a header: clicking it does nothing. Its lore colour he did not give: gray, SEAT PLACEHOLDER.
+- slot 10: NETHER_STAR, "Nexus Menu Slot Selector"; lore "Click to move your Nexus Menu" (gray), then the slot it
+  lies in (dark gray). The second line's wording he did not give: today's "Currently: <where>" is kept.
+- slot 12: ECHO_SHARD; point 6 by analogy: "Ability Stone Slot Selector", "Click to move your Ability Stone"
+  (gray), "Currently: <where>" (dark gray). SEAT PLACEHOLDER wording, since he wrote only "Same changes as #5".
+- slot 21: the stone's switch, moved; its dye, name and lore unchanged.
+- 22, 31 and 33 become filler; 48 and 49 stay; what each button DOES is unchanged.
+
+**It is built beside PR "J" from the same base (`b8dcfd54`), as Ben allowed for the sidebar ("you can run at the
+same time").** They share no source file; both append one line to `docs/PLAYTEST.md`, which the seat resolves when it
+moves "S" onto the top of the blaze's stack (base retargeted BEFORE the rebased head is pushed, the #543 lesson).
+
+### 2026-12-17, night. BEN'S NEXT CHANGE FOR UPDATE 3: NO "WHEN IN MAIN HAND" LINES. PR "T" IS BRIEFED, BESIDE "J" AND "S"
+
+**Ben, word for word (given while PRs "J" and "S" are being built):**
+
+> One small unrelated change. Can we remove the "When in main hand" under pickaxes. I haven't checked where these
+> appear across the game but I don't want any of them
+
+**READ by the seat from origin (`b8dcfd54`):** the line is the game's own attribute block ("When in Main Hand:",
+then attack damage and attack speed). `WeaponItems.mint` and `ArmorItems.mint` already hide it
+(`ItemFlag.HIDE_ATTRIBUTES`; display only, the modifiers stay, and `ArmorItems`' javadoc says why they must).
+`ToolItems` deliberately does NOT ("IT PINS NOTHING AND HIDES NOTHING, and that is the whole design"), following
+`ShieldItems`, which has nothing to hide. `EquipmentMenu` hides it on one label. Nothing else sets the flag. That
+javadoc is the old seat's and Claude Code's reasoning, not a ruling of Ben's; his word above replaces it.
+
+**THE SEAT'S RULINGS (PR "T", branch `u3/hide-attribute-lines` on #577 `b8dcfd54`, LIGHT unless it must touch list 1):**
+- T1. Every item WE mint, and every menu icon we build, hides the game's attribute block: his "I don't want any of
+  them". Tools gain the flag; the builder audits every place an `ItemStack` is made and classifies each.
+- T2. DISPLAY ONLY. Nothing calls `setAttributeModifiers`; a pickaxe mines, hits and wears as before.
+- T3. The flag is written at the mint AND in the door that re-renders an item's lore, so a tool minted before this
+  PR gains it when it is next re-rendered. No migration; the builder reports when that is.
+- T4. NOT OURS, NOT TOUCHED: a vanilla item we do not mint or convert (a trident, a mace, an elytra) keeps the
+  game's lines. The seat tells Ben so.
+
+**Built beside "J" and "S" from the same base**; it shares no source file with either (the builder STOPS if it
+finds it must edit `SettingsMenu*` or a summon file). The seat restacks the three and resolves `docs/PLAYTEST.md`.
+
+### 2026-12-17, night. #578 (THE SETTINGS SCREEN) AND #579 (THE BLAZE'S RIDE AND FLIGHT) ARE BUILT; PR "K" IS WITH THE BUILDER
+
+**Read from `git ls-remote`; origin has 22 heads; `gate/solar-divergence` is still `e997623c`; neither is booted:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #578 | `u3/settings-menu-rework` | `1f1eb64f` (one commit) | `43286e2f` | LIGHT | `u3/i-bone-whistle-jump-and-sounds` `b8dcfd54` |
+| #579 | `u3/j-rideable-blaze-flight` | `9abb9a57` (one commit) | `279f3f8f` | FULL | `u3/i-bone-whistle-jump-and-sounds` `b8dcfd54` |
+
+**#578, the Settings screen.** READ by the seat from origin: every changed code line of `SettingsMenu` and
+`SettingsMenuLayout`. `HEADER_SLOT = 4` (REDSTONE_TORCH, "Settings" green, "Manage your settings here." gray, inert,
+kept out of `SETTING_SLOTS` and removed from the filler by name); `SLOT_SETTING_SLOT = 10` (NETHER_STAR, "Nexus
+Menu Slot Selector"); `STONE_SLOT_SETTING_SLOT = 12` (ECHO_SHARD, "Ability Stone Slot Selector");
+`STONE_TOGGLE_SETTING_SLOT = 21`; each selector's lore is "Click to move your ..." gray then "Currently: <where>"
+dark gray. `FORMER_STAR_TOGGLE_SLOT` is removed (the builder's call, accepted: nothing refers to row 3 column 7).
+- the builder's word: core 3582, storage 138, paper 3897; three mutations red and restored; `check-crlf.sh` control
+  PASS, 2759 files, 0 MIXED, CLEAN; no test deleted; a new `SettingsMenuTest` reads names, lore and colours.
+- its READ: `MenuIcons.name` is green (Ben's "Green names", 2026-09-29), so both selectors' names are green like the
+  header; the icons carry only the menu-icon key, the real star and stone are known by their own keys, and
+  `Menu.handleClick` cancels every click first, so neither icon can be taken (read in code, not exercised).
+- **No separate first-pass review was run on #578: the seat read every changed code line, and it is a layout.**
+- OPEN FOR BEN: the header lore's gray; "Currently: <where>"; the stone selector's name and first line (three SEAT
+  PLACEHOLDERS 2026-12-17); the picker screens are still titled "Nexus Slot" and "Ability Stone Slot".
+- FROZEN ROWS THAT WOULD READ DIFFERENTLY (adds to section 6): `GATE-build-stone` ST7 (slot 31) and ST8 (slot 33);
+  `GATE-nexus-polish` G1 (the names and the dump); `GATE-nexus` ROW 81 (slot 22), ROW 82, ROW 90;
+  `GATE-vanilla-bows` VM9 and VM10 click the dyes by material and still land on the switch.
+
+**#579, the blaze's ride and flight.** READ by the seat from origin: the core change (`SummonDefinition`,
+`SummonRide`) and the `paper/summon` change (`SummonRides.loop`, `SummonSentryGoal`). NOT READ by the seat: the
+loader's 49 lines (the first-pass reviewer is asked to). No stop was reached.
+- `Ride` gains `Optional<Fly> fly`; `Sentry` gains `Optional<Ride> ride`; the old constructors are kept as
+  overloads; `Fly(rise, sink)`, both more than 0; `checkGuard` refuses a flying guard and `checkSentry` a sentry ride
+  with no `fly`; `ride()` answers for either kind.
+- `SummonRide.rideVelocity`: no `fly`, exactly `tickVelocity`; with it, `steer` and `jump ? +rise : -sink`.
+- `SummonSentryGoal.tick`'s first statement: ridden, drop `held` and `burst`, return. `lastStart` is kept.
+- the content: speed 7.0, step 1.0, notice 60, cannot be knocked off, `rise: 0.11`, `sink: 0.19`.
+- the builder's word: core 3590, storage 138, paper 3897; three mutations red and restored; the wolf's velocity
+  pinned unchanged over 1280 cases; `check-crlf.sh` control PASS, 0 MIXED, CLEAN.
+
+**WHAT THE BUILDER READ IN THE 26.3 JAR FOR THE SEAT (its word; javap unless marked):**
+- R-a, HE CAN SUFFOCATE. `Entity.isInWall` tests a flat box at his EYES, 0.8 of his width (0.48 x 0.48), against
+  suffocating blocks; only `noPhysics` exempts, a passenger is not exempt. Our policy reroutes it: 17.5 a hurt at
+  350. The api has `RegionAccessor.hasCollisionsIn`, `Entity.collidesAt`, `Block.isSuffocating`,
+  `Block.getCollisionShape` with `VoxelShape.overlaps`. **Nothing guards it yet; it is the next PR after "K".**
+- R-b, NO FLY KICK: the server's player counter is skipped while he is a passenger, and its vehicle counter runs
+  only when he is the controlling passenger, which he is not. INFERRED from those conditions. `allow-flight=false`.
+- R-c, getting off puts him at the top of the blaze's box, with no search for a free spot.
+- R-d, A FALL, EXECUTED through our own price at 350 health and no armour: 4 blocks 17.5; 10 blocks 122.5;
+  **23 blocks 350.0, all of it**; 40 blocks 647.5. The blaze's own landing passes him no fall.
+- R-e, a gate can hold jump (`ride_input "0 0 0 0 1"`) and read `probe_ride`'s `body_at`, `tick`, `on_ground`;
+  it cannot read the body's velocity, the goal's state or his fall distance.
+
+**WHAT ELSE IS NOW TRUE BECAUSE THE BLAZE RIDES (the builder's READ; OPEN FOR BEN, none blocking):**
+- Soul Bond now rolls on the Blaze Lantern (normal pool `empower, soul_bond, thick_skin`). On a ridden, bonded
+  blaze, a mob's hit on him and any hit with no attacker (fire, lava, drowning, a status tick) is taken from the
+  blaze instead; the hit that empties the blaze drops him, in the air if he is flying.
+- until "K" lands, a left click in the saddle is still the Mark, and the order waits until he gets off.
+
+**PR "K" (the ridden burst), briefed and with the builder, `u3/k-rideable-blaze-burst` on #579 `9abb9a57`, FULL.**
+K1 the click is the burst, not the Mark, no cost; K2 three bolts, 4 ticks apart, each along his look at its own
+tick, the goal's own damage through one shared function; K3 ONE burst clock per body in the store, ridden or not
+(Ben: "Same numbers ridden or not"), so the goal's private clock moves there; K4 a click on the clock is consumed and
+writes `burst-refused`; K5 the rest of a burst fires only while he still rides; **K6 the builder READS what a bolt
+strikes before it builds, and STOPS if a saddle's bolt would hurt whatever he aims at (a villager, a pet, a player)**;
+K7 the item's sweep if it is a small change; K8 trace lines; K9 one placeholder description line on the Mark; K10
+the three javadocs #577's review found; K11 not in it: the headroom guard.
+
+**A first-pass review of #579 is running. PR "T" (no attribute lines) is still with its builder.**
+
+### 2026-12-17, late night. #580 (NO ATTRIBUTE LINES) IS BUILT; #579'S REVIEW IS CLEAN; "K" STOPPED AT K6 AND IS RULED
+
+**Read from `git ls-remote`; origin has 23 heads; `gate/solar-divergence` is still `e997623c`:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #580 | `u3/hide-attribute-lines` | `3db4f291` (one commit) | `b7bc8c75` | LIGHT | `u3/i-bone-whistle-jump-and-sounds` `b8dcfd54` |
+
+**CI: green, both runs, on #578 `1f1eb64f` and #579 `9abb9a57` (read by the seat). #580's runs are IN_PROGRESS.**
+
+**#580.** READ by the seat from origin: every changed CODE line of the main sources. It is nine added
+`meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)` lines and their imports, and nothing else that executes: in
+`ToolItems.applyLore`, `ShieldItems.applyLore`, `AccessoryItems.applyLore`, `MenuIcons.mark` (the one point every
+menu icon goes through), `StoneItems.mint` and `refreshLore`, `NexusItems.mint`, and the two weapon-package TEMP
+fixtures. The rest is javadoc made true (`ToolItems`, `ShieldItems`, `ArmorItems`, `GearItems`, `ToolLore`,
+`ToolDefinition`, `tools/iron.yml`'s header). Nothing calls `setAttributeModifiers` (the builder's scan, pinned).
+- the builder's javap of 26.3: `CraftMetaItem.addItemFlags` puts `ATTRIBUTE_MODIFIERS` in the tooltip display's
+  hidden set, and the server's copy of `ItemStack.addAttributeTooltips` returns before it reads any modifier, the
+  material's defaults included. So the flag hides the block on a tool that carries no modifier of its own. It hides
+  that component only: lore, enchant lines and durability each check their own. The CLIENT's copy is unread.
+- WHEN AN OLD TOOL LOSES THE BLOCK (its READ): at its owner's next JOIN (`GearRefresher.refresh` re-mints every
+  tagged item he carries, armour and off hand included), at `/rpg refresh`, and at the enchant table, grindstone,
+  anvil and smithing. NEVER while it sits in a chest, ender chest, shulker or the vault.
+- the builder's word: core 3582, storage 138, paper 3902; each flag line deleted in turn went red and was restored;
+  `check-crlf.sh` control PASS, 2759 files, 0 MIXED, CLEAN. Two tests restated, none deleted.
+- **THE BUILDER'S TWO STOPS, RULED BY THE SEAT:**
+  1. the six dev-fixture mints under `paper/health/` (list 1) are LEFT ALONE, class (d): they are dev fixtures on
+     materials that carry no attributes, and touching them would make a display PR FULL.
+  2. `adapter/Keys.java`'s `toolId` javadoc ("pins no attributes and hides none") is now half false and sits on
+     list 1. **Ruled: corrected in the headroom-guard PR, which is FULL and is built above #580.**
+- OPEN FOR BEN: a tool's and a shield's attack damage and speed are now shown nowhere; vanilla items that are not
+  ours still show the block (trident, mace, turtle helmet; an unclaimed vanilla result in a recipe preview); old
+  tools in chests keep it until carried through a join.
+- FROZEN ROWS (adds to section 6): `GATE-crafting` T7 ("vanilla's own tooltip lines are still shown").
+- No separate first-pass review: the seat read every changed code line, and they are nine identical flag writes.
+
+**#579'S FIRST-PASS REVIEW (Sonnet, from origin, no Maven): no defect in J1 to J5.** It traced the loader for every
+bad `ride:` and `fly:` shape (each refused), found one builder of a `Ride` and one of a `Sentry` in main sources
+(both carry the new fields), confirmed the goal's rider check is the first statement of its only entry point and
+that later shots of a burst are fired inside `tick` (so the early return stops them), and that a bonded blaze's
+death ejects its rider the same tick. Its findings, ruled:
+- until "K", a left click in the saddle falls through to the Mark and stores an order: fixed by K1 (amendment 1
+  asks its test to assert that no order is stored).
+- the loader's unknown-key message for a sentry's ride omits `fly`: **amendment 1 to "K", as K12.**
+
+**"K" STOPPED AT K6 BEFORE BUILDING, AS BRIEFED. Its READ at `9abb9a57`:** a bolt's ray passes through him, every
+other player, every summon and the body it left from (`MobHostility.refusedSummonCell`); the first MOB-side body on
+the line is struck, PASSIVE OR NOT (a villager, a cow, another player's tamed pet). The goal never CHOOSES a
+passive target, but its bolts already strike one in their path (its own javadoc: OPEN FOR BEN). The saddle's bite
+spares every passive body.
+- **THE SEAT'S RULING, amendment 2 (SEAT PLACEHOLDER 2026-12-17, open for Ben): alternative (b).** A saddle's bolt
+  flies the existing flight unchanged; when it ends on a PASSIVE body it deals nothing (no damage, no accrual, no
+  hurt line) and is spent; one trace line names the body spared. The goal's own bolts are unchanged. Local to the
+  summon packages; `ProjectileFlight` is not touched.
+- **K7 (the lantern's cooldown sweep) is DROPPED from "K":** it needs a change inside `WeaponItems`' mint (the group
+  is stamped only for a weapon whose summon bites), and those files were fenced. A later PR; OPEN FOR BEN meanwhile.
+- **THE SEAT'S ERROR, small:** the brief asked for the sweep "if it is a small change" without having read how the
+  group is stamped. The builder's read caught it before anything was built.
+- "K" is building again from amendment 2.
+
+**THE STACK'S ORDER TO COME (the seat's plan):** #577 -> #579 -> "K" -> #578 (Settings) -> #580 (attribute lines)
+-> "L" (the headroom guard, with the `Keys.java` javadoc). #578 and #580 are moved by the seat once "K" has a head.
+
+### 2026-12-17, late night. BEN'S BUG: DAMAGE TO A PLAYER IN CREATIVE. #581 (THE RIDDEN BURST) IS BUILT; THE STACK IS RESTACKED
+
+**BEN, word for word, sent while the seat was working:**
+> I've found a pretty major bug. Some weapons, if not all, are able to deal damage to players in creative mode. The
+> breacher and lapis staff both do this right now. there shouldn't be any way to damage someone in creative mode
+
+**THE CAUSE, READ by the seat at `origin/u3/k-rideable-blaze-burst`, and the same file on `master` `17153337`:**
+`MobHostility.harms`' PLAYER -> PLAYER cell is `!victimAllied && path.landsOnAPlayer()` and never reads the victim's
+game mode; every player-attacker caller passes a literal `false` for `victimExempt`. A MOB's hit already exempts a
+creative or spectator player at selection. Our health is our own, so vanilla's creative invulnerability never sees a
+player's weapon hit. **So it is live too, and it is every weapon whose path lands on a player** (SWING, RAY,
+PROJECTILE, CONE, BURST, AREA, IMPLOSION, STATUS_TICK), not only the two Ben named.
+
+**BRIEF "M", with the builder: `u3/m-creative-takes-no-damage` on `u3/hide-attribute-lines` `d5f48f3c`, FULL.**
+- M1, THE DOOR: `BukkitCombatant.applyNow` (the one point every damage path passes) refuses a `Player` victim in
+  CREATIVE or SPECTATOR first, whatever the attacker, path or amount; the mode is read on his own thread at the hit;
+  one trace line per refusal. Spectator is a SEAT PLACEHOLDER (the pair every existing exemption uses).
+- M2: the builder lists every other way our code lowers a player's health and gives a hit, tick or blast the same
+  refusal where that is small; costs, dev commands and drivers are listed, not changed.
+- M3: what still fires on a creative player (does a shot stop on him; on-hit side effects) is READ and reported;
+  **no selection code is changed** (`harms`, `PvpPath`, `ProjectileFlight`).
+- M4: the dev steps and frozen rows this breaks on purpose are listed. M5: survival is unchanged.
+- **THE SEAT'S ERROR, said first to the builder: the brief cited an `RpgListeners` javadoc for "vanilla refuses a
+  creative player's world damage" from a grep hit without reading the paragraph. It is about a creative ATTACKER and
+  an End Crystal.** The builder stopped on it and read the fact itself by javap: `Player.hurtServer` returns false at
+  its start when `abilities.invulnerable` is set and the source is not in `BYPASSES_INVULNERABILITY` (READ; "before
+  the Bukkit event" is INFERRED). The memory note "read the range around a grep hit" exists for exactly this.
+- AMENDMENT 1 (the seat's rulings on what the stop found, both SEAT PLACEHOLDERS, open for Ben):
+  - THE VOID IS NOT REFUSED. `out_of_world` bypasses vanilla's invulnerability and our void tick goes through
+    `applyNow`; a creative player still dies in the void, as in vanilla. The door refuses everything but a void tick.
+  - M6: `applyStatus` is a second door (fire ticks, potion effects) that asks only the sides guard. A status put on a
+    creative or spectator player by anyone but himself is refused there; his own is unchanged. The builder STOPS if
+    the method cannot tell the source, or if an ally's beneficial status would be refused.
+- **Where it ships: on update 3's stack.** A fix straight onto `master` (its own FULL gate, boot and merge) is Ben's
+  to ask for; the seat told him so.
+
+**#581, THE RIDDEN BURST. `u3/k-rideable-blaze-burst` `438c5fb8`, tree `c4ae25f3`, one commit, FULL, base #579.**
+READ by the seat from origin: every changed code line of the paper side (`SummonRides.burst` and `saddleShot`,
+`SummonBolt.launch`/`saddle`/`fly`, the goal's clock, the one hook in `SummonService.direct`, the loader message, the
+one yml line). NOT READ by the seat: the core side (the first-pass reviewer read it).
+- built to K1 to K6, K8 to K10, K12 under amendments 1 and 2. K7 (the sweep) is not built.
+- the builder's word: core 3599, storage 138, paper 3907; four mutations red and restored; `check-crlf.sh` control
+  PASS, 2761 files, 0 MIXED, CLEAN. A saddle bolt sends 30.0 at score 100, 36.0 at 120, 150.0 at 500, 172.5 at 500
+  with Empower III (EXECUTED in its test; its first guess at the last was wrong and the test asserts the printout).
+- its READ for Ben: unridden, a Mark on a cow is stored and the goal then drops it (`order_dropped:passive`), so the
+  blaze never shoots a cow ridden or not. A bolt cannot hurt its rider by any path read.
+- **FIRST-PASS REVIEW (Sonnet, from origin, no Maven): no defect.** The unridden blaze is tick for tick what it was
+  (`lastBurst` returns the same `NEVER`; the store is written only on a fresh start); a running goal burst is dropped
+  at the mount and a saddle click inside its 50 ticks is refused; the clock goes with the body in `forget` and
+  `removeAll`; the hook is before the ray, the charge and the order; `spares` equals the bite's old line. Its notes,
+  all LOW: the saddle bolt's sparing is pinned by source text and core's boolean, not executed (a gate row is owed:
+  a bolt at a cow); the paper tests are text pins; `SummonService.direct`'s javadoc does not mention the saddle.
+- GATE ROWS OWED (seven, in the PR body). FROZEN: `GATE-blaze-lantern` BL1's "Mark and its two lines" is now three.
+
+**RESTACKED BY THE SEAT (each PR's base moved BEFORE its head was pushed; `--force-with-lease` on the old head):**
+
+| PR | branch | was | is | base now |
+|---|---|---|---|---|
+| #578 | `u3/settings-menu-rework` | `1f1eb64f` | `8e577015`, tree `795a8584` | `u3/k-rideable-blaze-burst` `438c5fb8` |
+| #580 | `u3/hide-attribute-lines` | `3db4f291` | `d5f48f3c`, tree `6073eb37` | `u3/settings-menu-rework` `8e577015` |
+
+Each conflicted only in `docs/PLAYTEST.md` (every PR appends one line); both sides kept, markers 3 -> 0 counted;
+`git range-diff` shows only that file's context differs and `--numstat` is identical for each commit. CI on the two
+moved heads is NOT yet read.
+
+**THE STACK NOW:** ... #577 -> #579 -> #581 -> #578 -> #580 -> "M" (building) -> "L" (the headroom guard, not briefed).
+
+### 2026-12-17, late night. #582 (NOBODY IN CREATIVE TAKES DAMAGE) IS BUILT; "L" (THE RIDE'S HEADROOM) IS BRIEFED
+
+**Read from `git ls-remote`; origin has 25 heads; `gate/solar-divergence` is still `e997623c`:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #582 | `u3/m-creative-takes-no-damage` | `6b9cf136` (two commits) | `8da5ec64` | FULL | `u3/hide-attribute-lines` `d5f48f3c` |
+
+**CI, read by the seat: green, both runs, on #578 `8e577015`, #580 `d5f48f3c` and #581 `438c5fb8`.** #581's
+pull_request run first failed on the known Maven download (`wget: Failed to fetch ...apache-maven-3.9.9-bin.zip`,
+before any compile); the seat re-ran it and it passed. #582's runs are NOT yet read.
+
+**#582. READ by the seat from origin: every changed code line of both commits.**
+- `core/mob/CreativeExemption`: `exempt(player, mode)` is true for a player in CREATIVE or SPECTATOR only;
+  `refusesHit(player, mode, voidTick)` = exempt and not a void tick; `refusesStatus(player, mode, selfApplied)` =
+  exempt and not his own; three `EXEMPT refused ...` lines. `paper/adapter/ExemptModes` maps Bukkit's mode to core's.
+- `BukkitCombatant.applyNow`: `if (refusedByMode(sourceId, amount, element, voidTick)) return null;` is its second
+  statement, after the sides guard and before the shot, the shield, the gate, the reduction, the bond and the store.
+  The mode is read inside the deferred task.
+- `applyStatus`: `refusedStatusByMode(applierId, statusId)` inside its task (M6). "Himself" is the applier's id.
+- `applyKnockback`: `refusedKnockbackByMode(strength)` inside its task, before `setVelocity` (M7, the second commit).
+- the builder's word: core 3606, storage 138, paper 3933; five mutations red and restored; `check-crlf.sh` control
+  PASS, 2767 files, 0 MIXED, CLEAN. No existing test was edited. One margin is used up: `DragonShotWiringTest`'s
+  "the shot's strike within 5 code lines of `applyNow`'s signature" now holds at exactly 5.
+- ITS READS (its word): the bypass tag holds only `out_of_world` and `generic_kill`, and `generic_kill` is passed to
+  vanilla, so only the void passes the door. Every `applyDamage*` caller reaches the door (effects, scorch and wither
+  ticks, Ignite, the mob drivers, summons, thorns, the reroute, the Storm). The Storm and the fight refuse a creative
+  player at `takesPart` first. The only shipped status steps are rooted and soaked, and both arms already returned
+  early for a player, so M6's door is not reached by shipped content.
+- THE BREACHER (`cast: projectile`, four pellets of 40) and THE LAPIS STAFF (`cast: ray`, 34) both reached `applyNow`
+  through `EffectApplier`'s Damage arm with nothing reading the victim's mode; each hit is now refused there.
+- **THE SEAT'S SECOND ERROR IN THIS BRIEF: it said knockback was "already exempt". That sentence is about PULLS.**
+  `applyKnockback` had no mode check, and the Breacher's 0.1 push still moved a creative player. The builder's read
+  caught it; amendment 2 ruled M7, after the builder read both callers and found neither can push the caster.
+- LEFT AS IT IS, OPEN FOR BEN: `/rpg damage <n>` on himself still lowers his health in creative (his own dev
+  command, `stats.damage` directly); the void still kills; a creative player still stops a shot and is still
+  selected by area paths (each hit refused); the Drumming Beat streak still advances on a melee hit on him;
+  spectator is included; the EXEMPT lines print every time, not under a trace switch (the builder's call, accepted).
+- **GATE ROWS OWED: five need a SECOND REAL PLAYER** (the selftest cannot stage a body that hits a creative player):
+  the Breacher, the Lapis Staff, the same in spectator, a survival control, a status. One AUTO row: Ben in creative
+  under `damage @s <n> minecraft:out_of_world`, which wounds him and owes an executed SAFETY sum.
+- FROZEN ROWS: the builder found no frozen row that wounded Ben while its gate declared creative (it read the
+  declared-mode lines of 30 of the 67 gates that mention creative; not every row of every gate).
+- A first-pass review of `6b9cf136` is running; its first question is whether any way is left.
+
+**BEN WAS TOLD, and has not answered (none blocking):** it is on live too; players in SURVIVAL can hurt each other by
+the same paths, party members excepted, and that was never his ruling; the fix ships with update 3 unless he asks
+for one straight onto `master`.
+
+**BRIEF "L" (the ride's headroom), with the builder: `u3/l-ride-headroom` on #582 `6b9cf136`, FULL.**
+- L1: for a FLOWN ride only (the blaze); the wolf is not changed by one tick.
+- L2: each tick, of five candidates in order (`v`; no rise; no steering; neither; hold still) write the first that
+  would not put his suffocation box into a suffocating block. Pure core choice; the world read is paper's.
+- L3: the box mirrors vanilla's `isInWall` (at his eyes, 0.8 of his width), with a 0.1 headroom margin (PLACEHOLDER).
+- L4: never a trap: already inside a block, the guard does nothing, so he can fly out.
+- L5: it only changes the velocity written. L6: a trace line when it starts and stops overriding.
+- L7: `adapter/Keys.java`'s `toolId` javadoc, made true (ruled into this PR when #580 was built).
+- the builder javaps `isInWall` first and STOPS if the api cannot express it; it reports the dismount under a low
+  ceiling (not changed), which blocks suffocate, and what a failed guard would cost Ben in a gate row.
+- The seat confirmed by javap on the pinned `paper-api-26.3.build.273-stable.jar`: `Block.isSuffocating()`,
+  `Block.getCollisionShape()`, `VoxelShape.overlaps(BoundingBox)`, `RegionAccessor.hasCollisionsIn(BoundingBox)`.
+
+**THE STACK NOW:** ... #577 -> #579 -> #581 -> #578 -> #580 -> #582 -> "L" (building).
+
+### 2026-12-18, early. #582 IS REVIEWED; #583 (THE RIDE'S HEADROOM) IS BUILT, REVIEWED AND AMENDED. THE STACK IS 16 PRS
+
+**Read from `git ls-remote`; origin has 26 heads; `master` `17153337` and `gate/solar-divergence` `e997623c` unmoved:**
+
+| PR | branch | head | tree | tier | base |
+|---|---|---|---|---|---|
+| #583 | `u3/l-ride-headroom` | `eab97fab` (two commits) | `b68016e8` | FULL | `u3/m-creative-takes-no-damage` `6b9cf136` |
+
+**CI, read by the seat: green, both runs, on #582 `6b9cf136`. #583's runs on `eab97fab` are IN_PROGRESS.**
+
+**UPDATE 3'S STACK, bottom to top (every head as read from the wire in this entry's fetch):**
+`gate/solar-divergence` `e997623c` (#568) -> `u3/a` `ef3e604c` (#569) -> `u3/b` `a71bdfba` (#570) -> `u3/c`
+`820c1eb1` (#571) -> `u3/d` `80b44913` (#572) -> `u3/e` `33f9bd58` (#573) -> `u3/f` `95877d7e` (#574) -> `u3/g`
+`8f391dab` (#575) -> `u3/h` `c39617ca` (#576) -> `u3/i` `b8dcfd54` (#577) -> `u3/j` `9abb9a57` (#579) -> `u3/k`
+`438c5fb8` (#581) -> `u3/settings-menu-rework` `8e577015` (#578) -> `u3/hide-attribute-lines` `d5f48f3c` (#580) ->
+`u3/m` `6b9cf136` (#582) -> `u3/l` `eab97fab` (#583). None is booted. None is merged.
+
+**#582'S FIRST-PASS REVIEW (Sonnet, from origin, no Maven): it found no way left to damage, burn, poison or shove a
+creative player through our code**, other than the three exceptions already ruled (a void tick; a status he puts on
+himself; `/rpg damage` on himself, `RpgCommand`'s direct `stats.damage`). It read `BukkitCombatant` whole: the only
+`stats().damage` is in `applyNow`; no status arm runs before the status door; `voidTick == true` appears only in
+`applyVoidTick`, whose one caller is the void listener. Its notes, none ruled a defect by the seat:
+- MEDIUM as it judged: `EffectApplier`'s Damage arms still run `onDirectDamage`, `primaryHit` and `hitChainFactor`
+  for a refused hit (`applyDamage` is a void port; "inside the gate" means alive and amount > 0). The builder had
+  READ that behaviour enchants and the chain factor are limited to mob victims (`countsAsAMobHit`), which leaves the
+  Drumming Beat streak advancing on a melee hit. **The seat's ruling: left as it is; it is what a hit on any player
+  does today and does nothing to the creative player. OPEN FOR BEN.** The comment "a refused hit reports nothing" at
+  those lines is now loose; listed with the stale comments.
+- a burn already on a player who switches to creative stays visible and logs one EXEMPT line a second until it ends.
+- the paper tests are source-text pins; nothing pins that no non-void caller passes the void flag (it read: none does).
+
+**#583. READ by the seat from origin: `RideHeadroom` whole (both commits) and every changed code line of
+`SummonRides`.** Built to L1 to L7, then amended.
+- `RideHeadroom.applies(ride)` is `ride.fly().isPresent()`; the loop gains one line,
+  `.map(v -> RideHeadroom.applies(ride) ? headroom(him, id, v, guard) : v)`, between `rideVelocity` and the write.
+- the box: his eye plus the candidate, `(float) width * 0.8f` wide, from vanilla's floor (0.5e-6 below the eye, the
+  builder's call) to the eye plus `MARGIN` 0.1. `SummonRides.blocked(world, box)` walks the cells, skips an unloaded
+  chunk, clamps to the world's height, asks `isSuffocating()` then `getCollisionShape().overlaps(...)` in the
+  block's own frame.
+- the builder's javap of 26.3 (its word): `Entity.isInWall` is a slab 1e-6 thin CENTRED on the eye, 0.8 of the width,
+  against `isSuffocating` blocks whose collision shape intersects by more than 1e-7; `LivingEntity` hurts 1.0 every
+  tick in a wall; our `DamageWindow` lets one land per 10 ticks at 17.5 (EXECUTED in jshell). Suffocating = in
+  `#blocks_motion` AND a full cube; glass, leaves and a moving piston never; stairs, doors, one slab no.
+- the dismount (READ): his feet go to the top of the blaze's box with no search. INFERRED by the builder: getting off
+  under a ceiling the guard stopped at can put his head into it (one hurt, then he falls clear). **Not changed;
+  a follow-up if Ben wants it. He has been told.**
+- **THE FIRST-PASS REVIEW FOUND A GAP IN THE SEAT'S OWN LIST (the seat's error):** L2 had no LEVEL candidate, so a
+  SINKING ride whose box would clip a block's top was held still although flying level was free (worked: sink 0.19,
+  `v = (0.2, -0.19, 0)`). A stall, not a trap: Space or steering away freed him. It also READ that a non-finite `v`
+  would make `blocked`'s cell loop run from `Integer.MIN_VALUE` and never end.
+- AMENDMENT 1, the second commit: the list is now `v`; no rise; LEVEL `(v.x, 0, v.z)`; no steering; neither; hold.
+  A non-finite `v` returns GIVEN and asks nothing; a null world or non-finite eye skips the guard for the tick. The
+  loop's javadoc is made true. Worst case 4 asks for a rising or a sinking `v` (EXECUTED and asserted). The builder
+  READ that shipped surface cannot produce a non-finite `v` (the records and the move-packet check refuse one).
+- the builder's word at `eab97fab`: core 3625, storage 138, paper 3941; mutations red and restored (the guard skipped,
+  the escape removed, the guard on a ride without `fly`, the level candidate removed); `check-crlf.sh` control PASS,
+  2770 files, 0 MIXED, CLEAN. Restated, none deleted: `SummonRideWiringTest` (the write one line lower), the two
+  walked-file counts 34 -> 35, and three `RideHeadroomTest` cases the level candidate changed (two renamed).
+- OPEN FOR BEN: no wall-slide (a diagonal flight into a wall at head height stops); the 0.1 margin; the dismount.
+- **UNREAD UNTIL A BOOT, and it matters: that `CraftVoxelShape.overlaps` takes the block's own frame** (the builder's
+  javap READ; the tests' fake assumes it). If it were the world's frame the guard would never fire. The gate row
+  "rise under a stone ceiling, no SUFFOCATION hurt" settles it; a failed guard costs Ben 17.5 a hurt, 52.5 in 30
+  ticks, which the row's SAFETY sum must price.
+- GATE ROWS OWED (in the PR body): the ceiling (`took=no-rise`), a head-height block (`took=no-steer`), sinking past
+  a ledge (`took=level`), already inside a block (no start line, flies out), the wolf (no `RIDE headroom` line).
+
+**THE SEAT'S ERRORS SINCE THE LAST COUNT, in one place:** the `RpgListeners` citation in brief "M" (a grep hit, not
+read); "knockback is already exempt" in brief "M" (a javadoc about pulls); "the sweep if it is a small change" in
+brief "K" (the mint's stamp not read); the candidate list in brief "L" (no level candidate; never worked through
+for a sinking `v`). Each was caught by a builder's STOP or a first-pass review before anything shipped.
+
+**STOP 4 IS OPEN: the seat asks Ben again whether update 3 is complete, so that its ONE gate can be written.**
+
+### 2026-12-18, early. STOP 4 IS PASSED: UPDATE 3 IS COMPLETE (BEN). ITS ONE GATE IS BRIEFED: `gate/third-update`
+
+**BEN, word for word, to "Is update 3 complete as it stands, so I can write its gate, or is there more to build
+first?":**
+> yes that is update 3 in it's entirety
+
+**BEN, word for word, to whether a second player could join the dev server for the gate so the creative fix could be
+read in game (the seat's dialog; his own typed answer, not one of its options):**
+> It will get tested later
+
+**So the gate has NO creative rows, and says so: no boot will have shown #582.** It is held by its unit tests and the
+first-pass review. Its five two-player rows are owed after the update, for Ben to run on live.
+
+**CI, read by the seat: green, both runs, on #583 `eab97fab`. Every PR of the stack, #568 to #583, is green.**
+
+**THE GATE'S BRIEF ("G3"), with the builder: `gate/third-update` on `u3/l-ride-headroom` `eab97fab`.** The seat read
+the owed-rows section of every FULL PR's body (#569, #571, #572, #573, #577, #579, #581, #582, #583) before writing.
+- G1: ONE boot at the gate's head, one login: `/rpg selftest solar-divergence` (GATE-solar-divergence's own FROZEN
+  scenario, unchanged; its R0 superseded), then `/rpg selftest third-update`, then one real-hands row. **The builder
+  first reads each frozen prediction against the top head and STOPS if a PR above #568 changes one.**
+- G2: SURVIVAL throughout. G3: this gate's own scenario plans ZERO damage to Ben; the boot's planned total, with the
+  frozen scenario's hit, stays under 20.000, each term executed.
+- G4: he is never dismounted, and the blaze never removed, off the ground; the scenario's end and aborts included.
+- G5, the AUTO rows: AR (a worn slot, an enchanted worn tool, a shield into the off hand, shears); TE (the three tool
+  enchants reach the real item at the mapped vanilla level, read from the server's item; the step no unit test runs);
+  BW (two ridden jumps inside 60 ticks, the 10-block travel and its band, a press in flight); BZ (mount, rise at
+  0.11 a tick inside a derived tolerance, sink to the ground, the goal silent while ridden, three saddle-shots 4
+  ticks apart, a refusal inside 50, a hit with every term named, a cow spared, no Mark order, the dismount on the
+  ground and the goal waiting out the clock); HR (rise under a placed stone ceiling: the guard's start line, y held,
+  no SUFFOCATION hurt; **this row settles `VoxelShape.overlaps`' frame**).
+- HR's SAFETY, ruled: jump held at most 20 ticks past the predicted engagement, so a guard that never fires costs
+  at most two hurts, 35.0, stated as a risk apart from the planned sum.
+- G6: THE RELOG ROW (#569), real hands, the seat's per-gate exception: an ultimate on cooldown is refused after a
+  relog and a short cooldown that ran out casts; proof from the server; a restart gets no row.
+- G7: THE ONE ASK: the Bone Whistle's two sounds. (The frozen scenario carries its own gate's ask.)
+- G8: R0: the build line, `49 enchants`, `Convert-on-arrival: 74 materials {...}` copied from the test's output, no
+  WARN naming either sound key, the pack lines.
+- G9: NOT RUN, written in the gate: every row of #582; chest, drop and join arrivals; the table's offerings; digging
+  with the three enchants; the guard against a wall, a ledge and from inside; the dismount under a ceiling; all a
+  client draws; the six LIGHT PRs (their looks are `docs/PLAYTEST.md` lines).
+- G10: every binding figure executed in a numbers test, re-executed and not carried from an earlier report.
+- G11: main sources gain only the scenario and, at most, dev-only read-only probes a row cannot be read without.
+- G12: Ben's time estimated from the tick counts.
+
+**WHAT COMES NEXT, in order:** the builder's report; the seat's own read of the gate and its scenario from origin,
+row against row; a first-pass review; the seat's approval written here, naming every head; then the ask for Ben's
+"ready". **The approval of `gate/solar-divergence` `e997623c` for its own boot is superseded by that one and is not
+used: one boot, at the top head.**
+
+**OPEN FOR BEN, unanswered, none blocking:** players in SURVIVAL can hurt each other by the paths that land today
+(never his ruling); Soul Bond rolls on the Blaze Lantern; the dismount under a ceiling; the creative fix reaches live
+only with update 3; PR #566 (the CI-carried merge rule) and #567 (the helpers) to approve at the merge.
+
+### 2026-12-18. THE GATE IS BUILT AS #584 AND SENT BACK ONCE (AMENDMENT 1). BEN OPENS UPDATE 4: THE DRAGON FIGHT
+
+**#584 `gate/third-update` `83be4ec5` (tree `8828dd0f`), on `u3/l-ride-headroom` `eab97fab`. CI green, both runs (read by
+the seat). NOT APPROVED. NOT BOOTED.** 14 files: the gate, its scenario, one read-only probe (`probe_enchants`), three
+new tests, four count restatements. The builder raised the tier to FULL (checking it wounds Ben); the seat agrees.
+
+**The seat read the gate file whole and the scenario whole from origin. A first-pass review ran.** As briefed: one boot,
+two commands and the relog row; SURVIVAL; this gate's own scenario plans 0.000 (the boot's planned sum 1.200, the frozen
+RD1's); both mobs NoAI, night; exactly one ask; every row of #582 named NOT RUN with Ben's words.
+
+**THE SEAT'S OWN FINDINGS, before the review reported:**
+- HR1's failure price (35.000, two hurts) rested on an INFERRED seat height. The review then worked it: the count
+  holds only for a seat of 0.28 or more (the gate's is 0.300); below that it is three hurts, 52.5. **The seat's brief
+  said "at most two hurts" and set a hold (20 ticks past engagement) that does not deliver it. The seat's error.**
+- C14 said RL1 "is expected to move his profile's saved cooldowns". #569 writes nothing to saved data (read again
+  from #569's body). A cooldown in a saved file would be a FINDING, not an expectation.
+
+**AMENDMENT 1, sent to the builder (A1 to A11):**
+- A1: HR1's hold cut to 16 ticks; the failure price EXECUTED as a maximum over seats 0.00 to 0.70 and three sink
+  rates, the in-wall rule read from the jar; shorten further until the bound is two hurts, or STOP with the table.
+- A2: the ceiling turned to air and READ as air BEFORE HR1's dismount (a dismount lands him at the top of the
+  body's box; with the body still up, that was his head in the stone, unpriced).
+- A3: G4 says what is true: `probe_ride` is a reading, never a guard; each dismount follows a fixed wait, its margin
+  stated; a wait-for-ground step is used if one exists and none is added.
+- A4: Ben's own Shift during a held rise priced as a stated risk. A5: the ceiling is restored before the eject on
+  every end path (the review's read; the builder reads it itself).
+- A6: C14 corrected. A7: RL1's safety written (can Smolder or Solar Grenade hurt its caster: STOP if so; how he holds
+  a stone after the restore). A8: BZ1g gets a control or the label RECORDED, NO CONTROL. A9: BZ1d states the unridden
+  goal's first-shot delay beside its 83. A10: whether a non-wait step costs a tick, READ. A11: the blaze's scale read
+  from content.
+- **RULED:** the wolf's 3.069 drop is accepted (under 4, costs 0, executed); three `bolt-spared` lines in BZ1h.
+
+**UPDATE 4. BEN, word for word:**
+> in the meantime, can we work on update 4?
+
+(dialog: "Something new from me")
+> With Update 4 I want to finish the dragon fight.
+
+**What exists, read:** the seat read `PLAN-dragon-fight.md` section 6 (the build order, F1 to F12) and section 7 (OPEN, FOR
+BEN) at `eab97fab`. A helper read both dragon plans and the fight's code and content (its word, not the seat's): F1 to
+F9 are built and booted, and Ben has won the fight; **F10 (Endermen and waves), F11 (one guaranteed item per player)
+and F12 (dialogue) are not built**; the fight is entered only by an op on a dev server (`/rpg fight ...`, the Rift);
+the win gives no item and no XP (`content/loot/cascade.yml` has `sources: {}`); the four fight mobs exist only by
+`/rpg spawn`.
+
+**The seat's dialog, which pieces update 4 builds (four options: waves and Endermen; a reward for winning; a real
+way in; dialogue). BEN, word for word:**
+> Waves and Endermen, A reward for winning, The rewards are not in yet so we have to do that too
+
+**The seat's reading, marked as the seat's:** waves and Endermen (F10) and the reward (F11) are in; the reward ITEMS do
+not exist yet and are part of the work; the real way in and dialogue were not picked and stay out. His earlier word on
+waves (2026-11-21, "I don't want to start waves yet") is replaced by this pick. **Nothing is briefed: the wave groups
+and the reward items are his to describe (stop 3), and the seat asks next.** Update 4 stacks above `gate/third-update`.
+
+### 2026-12-18. UPDATE 4: BEN PICKS PLACEHOLDER WAVE GROUPS AND HIS OWN REWARD LIST. BRIEF W1 (the waves' pure model) IS OUT
+
+**The seat's dialog, two questions. BEN's answers, as the dialog returned them:**
+- How the wave groups are decided for the first build: he chose the option **"Placeholder groups (Recommended)"**
+  (described to him: about five dated placeholder groups mixing the five mobs, in one content file; he fights them and
+  then says what to change).
+- Which reward items update 4 makes (the old game's 23 missing items were listed to him): he chose **"A list of my
+  own"**. **THE LIST IS OWED BY BEN AND ASKED FOR. No reward work is briefed until he gives it** (stop 3). Flair lines
+  stay his.
+
+**His own earlier words, read by the seat in `PLAN-dragon-fight.md` section 1 (h, 2026-11-19), the basis of the waves:**
+> Endermen should spawn frequently throughout the fight but only agro the players inside either via normal vanilla
+> agro or when the mage is channeling. For mob spawning I suggest a random wave roll system. We will design several
+> different groups of mobs with a mixture of endermen, knells, skreels, phages, and phalanx, and when the previous group
+> is basically defeated, say 25% of them left, the next group spawns in spread out throughout the arena.
+
+**THE SEAT'S ERROR:** the first read of the fight's code went to the searcher with an instruction to read from a git
+ref. The searcher has no shell and stopped, correctly, having read nothing. Re-run with a helper that has one.
+
+**READ BY THAT HELPER at `eab97fab` (its word, not the seat's; part 2's brief rests on it and its builder re-reads):**
+- The fight spawns only the dragon and the Mage, by two hand-written `world.spawn` sites in `FightInstance`, each
+  stamping `MobSpawner.stampCustom` and a gear score of 100. It keeps no list of fight-owned mobs; `finish(why)` removes
+  the Mage, the dragon, the copies and the crystals.
+- `/rpg spawn`'s route (`RpgCommand.spawnFor`) is tied to a Player. A fight needs the same stamp at a location: a
+  shared seam is owed. The Phage's split (`MobSplitter.onDeath`) has an `adopt` hook, used only by the selftest today.
+- A mob not given a score gets 300 in an END world near (0, 0) (`DimensionGearScore.end`); the fight's two are 100.
+- A mob's death already reaches `FightInstance.onDeath`; any mob a participant kills from inside the ring in the slow
+  close expands it (`MageCycle.kill`), with no filter.
+- `MageCycle.Phase`: IDLE, FAST_CLOSE, SLOW_CLOSE, RETURNING, CLOSED, POWERED. The loop is a per-tick `RepeatingTask`
+  on the centre's region.
+- The fight's world sets `SPAWN_MOBS` and `SPAWN_MONSTERS` false. No Enderman-specific code exists; an Enderman is
+  Void by `mob_elements.yml`.
+- `FightLoader` requires every key; a new section touches the loader, `FightContent`, the loaded line and the file.
+
+**BRIEF W1, with a builder: `u4/a-fight-waves-core` on `u3/l-ride-headroom` `eab97fab`; core/ only, no paper/, no
+content.** The seat restacks it above update 3's gate when that head is final.
+- A table of groups (id, members by mob id and count), the 0.25 of Ben's words, and a trickle of Endermen.
+- A director the fight owns: it hands out spawn orders (group or trickle) with offsets spread over a disc, and is told
+  spawned, failed, died or removed. The next group is rolled at random when the current one's counting members are at
+  or below 0.25 of its size, and waits while it does not fit under the cap. The comparison is exact, its grid executed.
+- **SEAT PLACEHOLDERS, 2026-12-18, each dated in the code and the plan:** the cap of 24 alive; the spread radius 40;
+  the trickle (one Enderman every 100 ticks, at most 8); never the same group twice running; a split child is
+  fight-owned and counts toward the cap, not toward its group (the plan's Q27); **an Enderman in a group does not count
+  toward that group's 25%** (it is neutral until looked at or until a Mage channels, so a group that waited on its
+  Endermen could never be "basically defeated").
+- The plan gains a thirteenth entry with his words of today, and "F10 PART 1 AS BUILT".
+
+**PART 2 (not briefed):** the content (about five placeholder groups), the loader, a spawn seam shared with
+`/rpg spawn`, the fight-owned list and its removal, the Endermen angered while a Mage channels, and these placeholders
+of the seat's: waves start at the first slow close; every wave mob and Enderman at gear score 100, as the dragon and
+the Mage are; they drop nothing. `paper/**/fight/**` is FULL: it gets gate rows, and that gate endangers Ben by design.
+
+**UPDATE 3, unchanged:** #584's builder is on amendment 1. No approval, no boot, no merge.
+
+### 2026-12-18. THE SEAT'S BOOT APPROVAL: `gate/third-update` AT `e5835afe`. THE GATE IS FROZEN FROM HERE
+
+**APPROVED FOR ONE BOOT, at `gate/third-update` `e5835afe` (tree `b57156a4`), on Ben's own "ready" and not before.**
+`GATE-third-update.md` and its scenario are FROZEN from this entry. The approval of `gate/solar-divergence` `e997623c`
+for a boot of its own is SUPERSEDED: its frozen rows run in this boot by its own scenario, unchanged.
+
+**THE HEADS THIS APPROVAL NAMES (read from `git ls-remote` by the seat; CI green, both runs, on every one, read by
+the seat). A moved head voids it.**
+```
+master                                    17153337
+#565 docs/second-update-notes             965a4fd3
+#559 melee/d-ultimate-reads               80283b0e
+#560 melee/e-ultimate-groundwork          e8646912
+#561 melee/f-window                       c2be0b3e
+#562 melee/g-launch-float                 19c2f298
+#563 melee/h-solar-divergence             ee5ef139
+#568 gate/solar-divergence                e997623c
+#569 u3/a-cooldowns-survive-relog         ef3e604c
+#570 u3/b-held-press-no-cooldown-line     a71bdfba
+#571 u3/c-vanilla-armour-converts         820c1eb1
+#572 u3/d-tools-and-shield-convert        80b44913
+#573 u3/e-tool-enchants                   33f9bd58
+#574 u3/f-ability-stone-look              95877d7e
+#575 u3/g-sidebar-level-lines             8f391dab
+#576 u3/h-catalogue-prediscovered         c39617ca
+#577 u3/i-bone-whistle-jump-and-sounds    b8dcfd54
+#579 u3/j-rideable-blaze-flight           9abb9a57
+#581 u3/k-rideable-blaze-burst            438c5fb8
+#578 u3/settings-menu-rework              8e577015
+#580 u3/hide-attribute-lines              d5f48f3c
+#582 u3/m-creative-takes-no-damage        6b9cf136
+#583 u3/l-ride-headroom                   eab97fab
+#584 gate/third-update                    e5835afe
+```
+
+**WHAT THE APPROVAL RESTS ON.**
+- READ BY THE SEAT, from origin: the gate file whole at `83be4ec5`; at `e5835afe` its SAFETY section whole, its HR1 row,
+  RL1 and C13/C14; the scenario whole at `83be4ec5` and every changed line of it at `e5835afe` (the HR1 row re-read
+  whole). Every changed code line of #580 to #583 and the code of the earlier update-3 PRs as each was built (entries
+  above). The frozen `GATE-solar-divergence` and its scenario (the earlier approval).
+- A FIRST-PASS REVIEW of `83be4ec5` (its word): it walked the scenario against the selftest's drivers and the end paths;
+  its findings became amendment 1. **No second review ran on `e5835afe`**; the seat read the amendment's scenario diff
+  and gate sections itself.
+- THE BUILDER'S WORD, executed by it and not by the seat: the test counts (3625 / 138 / 3981), the sweep, the mutations.
+- NOT READ BY THE SEAT: the numbers test's body; the code of #559 to #563 line by line (the earlier seat's review; this
+  seat read the four code PRs' main sources on 2026-12-17).
+
+**AMENDMENT 1 AS BUILT (all of A1 to A11, no STOP), and the seat's rulings on it:**
+- **HR1's hold is 13 ticks, not the seat's 16. The seat's 16 was wrong too:** executed over seats 0.00 to 0.70 and
+  three sink rates, 14 to 23 ticks cost THREE hurts; 10 to 13 cost two. The seat had worked 16 by hand to two. The
+  failure price, a guard that never fires: 2 x 17.500 = **35.000**, a bound over the sweep.
+- The ceiling is turned to air from a marker's position and read (27 cells) before HR1's dismount. Dismount waits are
+  stated as fixed waits with their margins; `probe_ride` is called a reading.
+- **RULED: a failed guard AND Ben's own Shift together reach three hurts, 52.500. Accepted as a stated risk** (two
+  failures at once; the `tell` line is the only guard against his hands). Ben is told before he types "ready".
+- RL1: neither Smolder nor Solar Grenade can hurt its caster (the builder's read of `ringPass` and `applyToEach`); the
+  stone is his eighth hotbar slot. C14 now predicts NO cooldown key in his saved file.
+- BZ1k is BZ1g's control (an unridden click stores an order). An unridden blaze shoots within about 2 ticks, against
+  BZ1d's 83. A non-wait step costs no tick (`SelfTestRun.advance`).
+
+**THE BOOT'S SAFETY, as the seat states it to Ben:** planned damage 1.200 of 350 (the frozen RD1's two hits; this
+gate's own scenario plans 0.000). Risks, none planned: HR1 with a failed guard, 35.000; his own Shift in HR1's 13
+ticks, 17.500; both at once, 52.500. Highest his feet are: 2.419 blocks (the wolf's leap). Every drop an abort can
+make is under 4 blocks and costs 0. The frozen scenario's own risks stand as that gate states them (a failed safe
+landing: one landing of 79.5).
+
+**NOT PROVEN BY THIS BOOT, stated in the gate:** every row of #582 (Ben: "It will get tested later"); arrivals from a
+chest, a drop and a join; the table's offerings and digging with the three enchants; a restart clearing cooldowns; the
+guard against a wall and a ledge; everything a client draws; the six LIGHT PRs.
+
+**UPDATE 4 MEANWHILE:** #585 `u4/a-fight-waves-core` `09b7e1f1` (the waves' pure model, LIGHT, core/ only) is built,
+read by the seat (no logic defect) and first-pass reviewed (none found; six behaviours unpinned). **The seat's
+placeholder was wrong:** group Endermen counted toward the 24 cap and never have to die, so the cap would fill with
+idle Endermen and waves would stop. Amendment 1 is with its builder: ONE shared fodder cap (12) for trickle and group
+Endermen, the 24 counting only non-fodder; a 40-tick gap between groups; the six tests. It is NOT part of this boot.
+
+**NEXT:** the seat asks Ben for "ready". On it: the booting checklist, "BOOTING NOW" in its own message, "R0 PASSED" in
+its own message before he logs in.
+
+### 2026-12-18. BEN, asked for his "ready" for the boot of `gate/third-update` `e5835afe`: "not ready yet."
+
+**No boot.** The seat's approval of `e5835afe` stands while the named heads do not move. The seat does not ask again
+until Ben raises it or a head moves. Update 4 goes on: #585's amendment 1 is with its builder; his reward list is owed.
+
+### 2026-12-18. #585 IS AMENDED AND RESTACKED ABOVE THE GATE; BRIEF W2 (the waves' content, loader and spawn seam) IS OUT
+
+**#585 `u4/a-fight-waves-core`: `0b65b0f5`, two commits, base now `gate/third-update` `e5835afe`** (restacked by the
+seat from `3a5e6c9f` on `u3/l-ride-headroom`: range-diff `=` on both commits, numstat identical, the PR's base
+retargeted BEFORE the push, the wire read before and after). LIGHT, core/ only. CI on the restacked head not yet read.
+- Amendment 1 as built (the builder's word for the counts: core 3678, storage 138, paper 3941; fifteen mutations, all
+  red): `FodderSettings` (one cap, 12, for the trickle's and the groups' Endermen; a group's fodder past it is skipped
+  and the group still releases); the 24 cap counts only counting members and adopted children; `minTicksBetweenGroups`
+  (40); the snapshot says whether a rolled group waits on the GAP or the CAP and since which tick; the director's only
+  comparison is `WaveSettings.releasesNext`; six tests for the review's six gaps.
+- READ BY THE SEAT from origin at `3a5e6c9f`: `tick`, `release`, `free` and `adopt` of the director. No defect found.
+  The plan's diff against the base removes 0 lines.
+- A first-pass review ran on `09b7e1f1` (no logic defect; six unpinned behaviours, now pinned). None on the amendment.
+
+**BRIEF W2, with a builder: `u4/b-fight-waves-content` on `0b65b0f5`. No fight behaviour changes in it.**
+- `fights/dragon.yml` gains `waves:` and `fodder:`; every value not Ben's is commented SEAT PLACEHOLDER 2026-12-18.
+- **THE FIVE PLACEHOLDER GROUPS, the seat's, for Ben to change after he has fought them:** scouts (3 Endermen,
+  2 Phages); bells (2 Knells, 2 Endermen); wall (2 Phalanxes, 2 Phages); riders (2 Skreels, 3 Endermen); host (1 Knell,
+  1 Phalanx, 1 Skreel, 2 Phages, 2 Endermen). A Skreel member is one Skreel with its mount.
+- Also placeholders: `start: first_slow_close` (the other value `fight_start`); `gear_score: 100`.
+- `FightLoader`: every key required; group order is the file's; the fodder mob validated as a vanilla type without a
+  server; 0.25 proven to reach the core as 1/4; the loaded line restated wherever it is asserted, no frozen gate
+  file edited (STOP if one would be).
+- One spawn seam at a LOCATION, shared with `/rpg spawn`, which must not change in what it does or prints.
+
+**PART 3 (not briefed):** `FightInstance` owns a director and a fight-owned list; spawns from its orders on ground the
+site finds; `wavesStart` at the first slow close; gear score 100; no drops; Endermen angered while a Mage channels; the
+split's `adopt` hook and the Skreel's mount; the log lines; `paper/**/fight/**` is FULL.
+
+**UPDATE 3:** Ben is "not ready yet"; the approval of `e5835afe` stands. **OWED BY BEN:** his reward list.
+
+### 2026-12-18. BEN GIVES THE FIRST REWARD ITEM: THE WHISPER OF THE VOID, REWORKED. Not yet briefed (reads first)
+
+**BEN, word for word:**
+> I want to bring the Wisper of the Void from the old repo with a rework
+> 1. Instead of bouncing from targets like the old repo, targets that are hit have the Phage's void pull placed at their
+> feet. The weapon enchant will be used to increase it's power. Default the void pull is 4 blocks and every 4th shot.
+> Level 1 is 5 blocks, level 2 is 6 blocks and 3rd shot, level 3 is 7 blocks and 2nd shot.
+
+**The seat's dialog, whether the pull also deals damage. He chose the option "Pull only (Recommended)"** (described to
+him: it drags nearby hostile mobs toward the target for about a second and deals no damage of its own).
+
+**THE TABLE, from his words:** no enchant: 4 blocks, every 4th shot. Level 1: 5 blocks, every 4th. Level 2: 6 blocks,
+every 3rd. Level 3: 7 blocks, every 2nd.
+
+**READ BY THE SEAT, from the old game on GitHub** (`CreaperCrusher/Butterfly-SMP` at `cfde8222`, by `gh api`, text into
+the scratchpad; the same source the plan's survey of 2026-11-06 read): `WhisperVoidWeapon.java` whole (a bounce chain:
+radius 8 by 5, 3 ticks a hop, a crit roll per hop, a Knell side-steps); `RangedData` (**an Epic bow, 44 to 56 at level
+1, "the Voidpiercer ability", up to two bounces; the plain bow 22 to 35**); `ItemFactory` (material BOW). Nothing of it
+is in this repo beyond the id in two tables of `PLAN-dragon-fight.md`.
+
+**THE SEAT'S PLACEHOLDERS, told to Ben, each to be dated in the content:** the enchant's name "Voidpiercer" (the old
+ability's name); damage, draw and reload scaled from our plain bow as the old Whisper stood to the old plain bow; the
+shot count per player, in memory, counting shots FIRED (a counted shot that misses loses its pull); the pull drags
+hostile mobs only (not him, his party or his summons); no flair line; obtainable only by `/rpg give` until the reward
+pool is built. **NAME THE QUANTITY (CLAUDE.md) is owed in the brief:** the radius is continuous; the shot count is an
+integer and is authored FLAT per level, not as a curve; only this bow has either.
+
+**A helper is reading** (its word when it reports): how the Phage's blast and drag run and whether a weapon effect can
+reach them; how a first-column enchant is declared and whether one enchant can carry two per-level quantities; any
+existing per-shot counter; the bows' content. **The brief waits on it and on #586-to-be (W2), whose head is its base.**
+
+### 2026-12-18. #586 (W2) IS BUILT; BRIEF R1 (the Whisper) IS OUT; BEN GIVES A SECOND REWARD ITEM: THE VOIDREN EYE
+
+**Ben interrupted the seat once here (no words). The seat stopped, offered once, and he answered with a new task,
+beginning "I also want": read as the earlier work still wanted. Nothing was booted or merged.**
+
+**#586 `u4/b-fight-waves-content`: `033999fa`, one commit on `0b65b0f5`. Tier FULL (the builder's: `MobSpawner` is
+under `paper/**/health/**`, and new loader keys).** The builder's word, not yet the seat's: 13 files; `FightInstance`
+untouched; no gate file touched; the seam is `MobSpawner.spawn(Location, mobId, MobRegistry, Keys, gearScore, stage,
+preAdd[, afterBody])` returning a sealed `Outcome` (`Refused` or `Spawned(body, mount)`); `/rpg spawn` calls it;
+four source-text tests re-pointed; five mutations red; counts core 3678, storage 138, paper 4005. No STOP.
+- The loaded line's new clause (the builder's, executed): `; waves from first_slow_close at GS 100: 5 groups [scouts
+  2/5, bells 2/4, wall 4/4, riders 2/5, host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks
+  apart, within 40.0 blocks; fodder enderman, 1 every 100 ticks, at most 12 alive`.
+- OPEN, from its report: scouts, bells and riders have 2 counting members, so at 1/4 the next group comes only when
+  both are dead (told to Ben); the Skreel's mount is a body the director never counts; an order carries no stage.
+- **A first-pass review of #586 is running** (the `/rpg spawn` equivalence first). CI: one run green, one in progress.
+  #585 `0b65b0f5`: CI green x2 (read by the seat).
+
+**BRIEF R1, with a builder: `u4/c-whisper-of-the-void` on `033999fa`.** From the helper's read and the seat's own read
+of `EffectApplier.implode` and `PaperCombatWorld.startDrag`:
+- `type: implosion` is already a weapon effect, and a drag; three gaps the PR closes: the centre (the impact point
+  today; Ben said the feet); the enchant cannot reach an implosion (a new behaviour with two per-level lists; the
+  default row authored on the weapon); and **WHO IS DRAGGED: today a player-caused `affects: mobs` drag pulls every
+  non-player body, the caster's own summon and passive mobs included. RULED: hostile, non-passive mobs only, on every
+  tick; the Phage's own blast unchanged.** (The seat had told Ben "hostile mobs only" before reading this.)
+- Placeholders in it: damage 23 x (50 / 28.5), executed (about 40); the enchant "Voidpiercer", guaranteed in the first
+  column; the count is of arrows fired, per player, in memory, not reset by a swap; a carrying arrow that misses
+  places nothing; one pull per carrying arrow; plain functional tooltip text; no flair; in no loot pool.
+- The seat told Ben it reads his "4 blocks" as the pull's reach (radius). He has not answered that.
+
+**BEN, word for word, the second reward item:**
+> I also want to bring the Voidren Eye set bonus from the Voidren set into it's own summoner weapon.
+> 1. Not ridable
+> 2. Small about an 8th of a block tall
+
+**READ BY THE SEAT from the old game** (`cfde8222`, `armor/VoidBearerSet.java`): the Voidren Eye was a Guardian at
+scale 0.3, invulnerable, unaware, no gravity, named "Voidren Eye", orbiting its owner (radius 1.5, height 2.6, one turn
+in 120 ticks); every 60 ticks it beamed the closest hostile mob TARGETING THE OWNER within 24 blocks (never a Knell):
+an instant beam, 55 damage, and a push of 2.0 with 0.45 lift away from the owner. The elite set had a second Eye at 75.
+It existed only while the full set was worn. **A helper is reading how summons work here; no brief until it reports.**
+
+### 2026-12-18. #586 REVIEWED AND ACCEPTED AS BUILT; BRIEF W3 (the fight spawns the waves) IS OUT; BEN'S TWO ANSWERS ON THE EYE
+
+**BEN, by the seat's dialog, on the Voidren Eye:**
+- Whether it can be hurt: he chose **"Has health, like the others"** (the seat had recommended "Cannot be hurt").
+- What it shoots: he chose **"Only mobs attacking me (Recommended)"** (as the old game: the closest hostile mob that is
+  targeting the owner; it never starts a fight).
+
+**#586 `033999fa`: CI green x2 (read by the seat). First-pass review: NO observable difference in `/rpg spawn`**
+(refusal order and texts, the vanilla branch, the pre-add order, the chat timing); none of the four re-pointed source
+tests weakened; no key defaulted; content matches the brief key by key. **READ BY THE SEAT from origin:** every added
+code line of `MobSpawner` (the seam and `spawnMount`). No defect found. **RULED: #586 stands as built.**
+- The review's one latent DEFECT goes to W3, not to an amendment (the Whisper's builder is on this head): the loader
+  accepts a fodder mob or member the seam then refuses on every spawn (a non-`Enemy` type, because waves carry a gear
+  score). Also to W3: a fodder id that is also a content mob. GAP noted, not fixed: no test pins `/rpg spawn`'s
+  refusal texts (true before the PR); duplicate group ids in the YAML probably collapse silently.
+
+**BRIEF W3, with a builder: `u4/d-fight-waves-spawn` on `033999fa`, in parallel with R1 (the seat restacks). FULL.**
+From the seat's own read of `FightInstance` (the loop, `onDeath`, `finish`, `spawnMage`):
+- **RULED: waves run only where the fight is entered the real way (`/rpg fight enter`, with the dragon); every other
+  dev fixture runs without them unless a new command literal asks.** Why: the frozen `GATE-fight-*` scenarios were
+  approved with no hostile mob in them. The builder lists every shipped scenario that starts a fight and whether waves
+  would now run in it; a frozen scenario on the plain `enter` comes to the seat before it is ever run again.
+- The wiring: a director per fight; `wavesStart` on the first SLOW_CLOSE; ground by the site's finder, with nearer
+  fallbacks; nothing within 8 blocks of a participant; the seam at the content's gear score; deaths reported, then
+  the ring's kill rule UNCHANGED; the Phage's children adopted; a 20-tick sweep for removals; everything removed at
+  the end and at the win; the Skreel's mount owned but uncounted; logs and a probe line.
+- **Seat placeholders in it (dated in the content or code, OPEN FOR BEN):** the 8 blocks; bodies removed the moment the
+  dragon dies; no drops, no vanilla XP, no world drop and no kill XP from a fight's mobs; the mount counts for nothing.
+- **NOT in it: the Endermen angered while a Mage channels (part 4).** Its gate (not briefed) puts Ben in a fight with
+  hostile mobs at gear score 100; the builder lists what each mob can do per hit for the SAFETY section.
+
+**THE EYE (R2), not briefed; it stacks on the Whisper.** A helper's read (its word): summons are `content/summons/*.yml`
+(`SummonDefinition`, kinds guard / sentry / vanguard); the blaze is a sentry (hover by velocity, travelling bolts,
+nearest eligible mob); not-ridable is the absence of `ride:`, and Soul Bond (`requires: ride`) then never rolls; no
+summon uses a guardian; no summon attack is instant and none pushes; one body per weapon, recast replaces; no timer.
+The seat's planned placeholders: scale 0.125 / the guardian's height (executed); an instant void beam every 60 ticks,
+range 24, with a push away from the owner; an orbit above the owner's head; no "Mark" left click (he chose "only mobs
+attacking me"); cost and cooldown as the Blaze Lantern's; rare; no flair line.
+
+### 2026-12-18. R1's BUILDER STOPPED (a frozen gate file would have to change). THE SEAT RULED; R1 RESUMED
+
+**THE STOP, correct.** `GateThirdUpdateNumbersTest.r0_theLoadedLine_49Enchants` asserts the live Loaded line equals a
+constant AND that `GATE-third-update.md` quotes that constant (the tie was added by the gate's own PR, #584). The
+Whisper moves two of its figures: 49 to 50 enchants, 42 to 43 weapons. No earlier PR had met a doc tie (#573 restated
+two gate tests that had none). Nothing was committed or pushed.
+
+**RULED BY THE SEAT (read by the seat: that test, and the gate's R0c):** the gate is approved to boot at ITS OWN head,
+`e5835afe`, and its R0c predicts the build line naming that head; it is never booted on a head that contains update 4.
+- **`GATE-third-update.md` and its scenario are NOT edited.** The seat's approval of `e5835afe` is untouched.
+- The constant is split: a frozen one (49, 42: what the gate read on its own head), asserted only against the gate's
+  document; a live one with this head's counts. The javadoc says so. **Every later content PR in update 4 repeats this
+  pattern** (the Eye moves weapons, summons and visuals), and the PR body records how.
+- **THE COST, accepted:** from R1 on, no test says update 3's R0e line is what the tip of the stack loads. That is
+  true by design: the tip is update 4.
+- **A CONSEQUENCE FOR THE BOOT:** update 3's gate is booted from `gate/third-update` `e5835afe` checked out, as its
+  C-lines already say. Booting it from any later head would read 50 and 43 and fail R0e.
+
+**The builder's four calls, ruled:** `startDrag`'s MOBS predicate narrowed for every caller (accepted; the Phage's own
+path, `MobBlaster`, is separate and gets a test pinning that); the loader refuses the enchant on a weapon with no
+pull (accepted); the unenchanted bow's tooltip says nothing of its default pull, because the lore has no place for it
+(accepted, OPEN FOR BEN); shot counts cleared on quit and by the selftest's `clear_state` if that step already clears
+such memory, not by death or a world change (placeholder).
+
+**As built so far, uncommitted (the builder's word):** damage 40 (23 x 50 / 28.5 = 40.35, executed); a new effect
+`type: void_pull`; the enchant's icon an ender eye; one tooltip line per level, "Every N-th arrow places a void pull at
+its target's feet, reaching R blocks". Core 3701 green; 39 paper failures, all counts awaiting restatement.
+
+**IN FLIGHT:** R1 (resumed); W3 (`u4/d-fight-waves-spawn`). R2 (the Eye) waits on R1's head.
+
+### 2026-12-18. #587 (W3) AND #588 (R1) ARE BUILT; W3 AMENDMENT 1 OUT; BRIEF R2 (the Voidren Eye) OUT
+
+**#587 `u4/d-fight-waves-spawn`: `e1600630`, one commit on `033999fa`. FULL. CI: one run green, one in progress when
+read.** The builder's word: 26 files; `FightWaves` (new), four pure core pieces (`WaveGround`, `WaveLines`,
+`WaveRoster`, `WaveStartRule`); counts core 3694, storage 138, paper 4026; eight mutations red; no STOP.
+- **READ BY THE SEAT from origin:** `FightInstance`'s whole diff and every code line of `FightWaves`. No logic defect.
+- **THE BUILDER'S FINDING, AT ITS TOP: three FROZEN scenarios use plain `/rpg fight enter`** (`GATE-fight-dragon`,
+  `-end`, `-rules`), so under the seat's brief waves would have run in them. **THE SEAT'S RULING IN THE BRIEF WAS
+  WRONG FOR THAT, AND IS CHANGED (amendment 1, A1): waves run by default ONLY through a Rift with the dragon; every dev
+  command, plain `enter` included, runs without them unless it carries `waves`.** After it, no frozen scenario may
+  have waves; the builder proves that by grep, or stops.
+- First-pass review: no behaviour change found with waves off; `/rpg spawn`'s refusal order unchanged after the second
+  refactor. Its findings, all in amendment 1: a throw inside the loop would leave wave bodies unowned (A2: the waves'
+  calls are contained; on a throw the waves end, the fight goes on); a split child could linger after a throw (A3);
+  the fight-start line executed by no test (A4); `FightWavesScriptedRunTest` never touches `FightWaves` and does not
+  assert which branch ran (A5); a hard-coded mob list in `PylonsGateArithmeticTest` (A6).
+- READS OWED by A7: mob griefing in a fight world (an Enderman takes blocks; the trickle never ends); whether a downed
+  player's spot is protected; the finder's headroom against each mob's executed height; what still pays on a wave
+  kill (**a wave kill still gives a Soul: OPEN FOR BEN**).
+
+**#588 `u4/c-whisper-of-the-void`: `91368fda`, one commit on `033999fa`. FULL. 60 files.** The builder's word: counts
+core 3701, storage 138, paper 4019; eight mutations red; the frozen gate's line split as ruled
+(`GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV`), no frozen file edited; golden lore regenerated, additions only.
+- **AT ITS TOP: THE ENDER DRAGON WOULD BE DRAGGED by the pull (a hostile mob, resistance 0, it moves by its velocity);
+  the Dark Mage is dragged and re-pinned each tick.** NOT YET RULED IN CODE. The seat's intent: a dated placeholder,
+  the pull never drags the dragon or the Mage, as amendment 1 to R1 once its review is in.
+- The three enchant lines as rendered: "Every 4th / 3rd / 2nd arrow places a void pull at its target's feet, reaching
+  5 / 6 / 7 blocks". Gate lines `VOIDPULL shot ...` and `VOIDPULL placed ...`. The STAGE line gained ` voidshots=<n>`.
+- No Knell side-step for arrows exists; Piercing, Heavy Shots and Punch cannot roll on this bow.
+- **A first-pass review of #588 is running. The seat has NOT yet read its code.**
+
+**BRIEF R2, with a builder: `u4/e-voidren-eye` on `91368fda`** (the seat restacks if R1 is amended). Ben's words and
+his two answers in it. Ruled: a guardian at scale 0.125 / its height (executed); no `ride:`; health 160 and cost and
+cooldown as the Blaze Lantern's (placeholders); an orbit (1.5 out, 2.6 up, 120 ticks: the old values, placeholders);
+it shoots only a hostile mob whose target is the owner or that damaged him inside the wolf's existing window, the one
+closest to the OWNER, within 24; one instant beam every 60 ticks, damage 55 x 23 / 28.5 executed (about 44); a push
+away from the owner by the existing knockback route, never on the dragon or the Mage; no left click; rare; material
+with no vanilla use (not an ender eye); no flair. **A guardian is not a blaze:** its vanilla thorns, its behaviour
+out of water, its laser and its sounds are each to be read from the server jar and dealt with or STOPPED on.
+
+**STACK ORDER INTENDED:** #586 b, then #588 c (Whisper), #587 d (waves 3, to be restacked onto c), then e (the Eye).
+
+### 2026-12-18. #588 REVIEWED (R1 amendment 1 out); R2's BUILDER STOPPED ON THE GUARDIAN'S THORNS; THE SEAT RULED
+
+**#587 `e1600630` and #588 `91368fda`: CI green x2 each (read by the seat).**
+
+**#588 (the Whisper). First-pass review: NO DEFECT; four gaps.** READ BY THE SEAT from origin: `voidPullImpact`,
+`VoidPulls`, `DragVictims`, `startDrag`'s diff, both content files key by key. No defect found.
+- **R1 AMENDMENT 1, with the builder:** B1 **the pull never moves a boss** (a dated placeholder, OPEN FOR BEN): one new
+  mob-file key (content, not Java; the seat suggested `immovable: true`) on the dragon's and the Mage's files, honoured
+  by the drag and the single pull, with a named accessor for R2; the arrow's damage is untouched, and a pull placed
+  on the dragon still drags other mobs to it. B2 a test for an arrow whose damage does not land on its first body.
+  B3 three loader refusals untested. B4 a javadoc line (the count is per launched projectile). B5 a placeholder tag.
+  B6 prove a carrying arrow's hit equals a plain arrow's hit plus the pull (it builds its own `EffectApplier` where a
+  plain arrow calls `detonate`).
+- Review notes accepted: a "passive" mob that is targeting a player counts as hostile and is dragged (the shared
+  rule); the drag's wiring is pinned by source text only, so a boot row is owed for a wolf, a villager and a rider.
+
+**R2 (the Eye): THE BUILDER STOPPED, correctly, having built nothing.** READ by it from the server jar:
+`Guardian.hurtServer` hurts a melee attacker for 2.0 (cause THORNS, the guardian as the source) BEFORE the damage
+event on the guardian fires, whenever it is "not moving"; a summon with no goals never sets that flag, so the spikes
+are always out; no existing handler refuses vanilla damage DEALT by a summon body.
+- **RULED: a summon body deals no vanilla damage of its own.** The THORNS event whose damager carries `summonOwner`
+  is cancelled before our reroute, keyed on the tag and the cause, never the entity type. FULL. A boot row is owed
+  (a zombie punching the Eye takes nothing).
+- **THE SEAT'S BRIEF WAS WRONG ON THE PUSH:** it said knockback resistance "applies as it does elsewhere"; it
+  applies nowhere (`KnockbackPush.added` adds velocity and reads no resistance). Struck. The existing route is used.
+- **"ATTACKING THE OWNER" FOLLOWS BEN'S HOUSE RULE (A6, "summons belong to the party just the same as their
+  caster"):** the Eye reuses the wolf's and golem's defended set (the owner plus online party members) and their
+  damaged-window feed. **OPEN FOR BEN, first in its body: he chose "only mobs attacking me".**
+- The boss exemption for the push waits on R1's key: the R2 builder rebases onto #588's amended head before it
+  commits, or commits locally and waits.
+- Executed by the builder: scale 0.125 / 0.85 = 0.147; damage 55 x 23 / 28.5 = 44.39, so 44; material
+  `popped_chorus_fruit` (no vanilla use; the others the seat named are taken). A new summon key for silence.
+
+**IN FLIGHT (three builders):** R1 amendment 1; W3 amendment 1; R2. Nothing is booted or merged.
+
+### 2026-12-18. #587 AMENDED (`819e227c`, CI green x2); W4's BUILDER STOPPED ON VANILLA ANGER AND THE SEAT RULED
+
+**#587 `u4/d-fight-waves-spawn`: `819e227c` (tree `14114a57`), one more commit on `e1600630`. CI green x2 (the seat's
+read).** READ BY THE SEAT from origin: every changed main-code line of the amendment.
+- **A1 as ruled:** plain `start`, `enter` and `enter nodragon` run NO waves; `start waves`, `enter waves` and
+  `enter nodragon waves` ask for them; a Rift with the dragon runs them by default; `nowaves` is gone. **EXECUTED BY
+  THE SEAT: no shipped scenario line carries a `waves` literal (0; the control, plain `enter` lines, found 3 files)
+  and none opens a Rift with the dragon.** So no frozen scenario gains waves.
+- **A2:** the four calls into the waves (start, tick, phase, death) are each contained; on a throw one WARNING
+  (`FIGHT waves-failed t= where= error=`), `waves = null`, `end("error")`; the fight goes on. The builder's read: a
+  throw in the loop ITSELF still stops the ring and removes nothing until `/rpg fight stop`, a disable or the world's
+  unload (as before this stack; OPEN, not this PR's).
+- **A3:** `afterSplit()` in a `finally`. **A4:** the start line is `WaveLines.armed`, executed. **A5:** the scripted
+  test renamed `WaveDirectorRosterScriptTest`, seed 20261218 releasing scouts, bells, riders, bells, host, no fallback.
+  **A6:** the Pylons test reads the mob ids from `content/mobs`.
+- The builder's counts: core 3694, storage 138, paper 4028; four more mutations red.
+- **READS (the builder's word):** `MOB_GRIEFING` is FALSE in a fight world, so an Enderman takes no block there (the
+  ordinary-world fixture keeps its world's rule). A downed player is a spectator, not a participant; his spot is not
+  protected by the 8 blocks (INFERRED harmless). The finder guarantees 3 clear blocks and checks no border or build
+  height. **Heights executed: the Knell is 3.84 tall, the only wave mob above 3** (a Knell can spawn with its head in
+  a block: OPEN, for the gate to watch). A wave kill still pays a Soul, kill statistics, a nearby Phage's growth and a
+  scorch detonation: **OPEN FOR BEN.**
+
+**W4 (`u4/f-fight-waves-endermen` on `819e227c`): THE BUILDER STOPPED, correctly, having built nothing.** READ by it
+from the server jar: a target given to an Enderman becomes vanilla's own persistent anger on its next tick, renewed
+every tick the target is held (20 to 39 s after it is lost); the API has no call that clears an Enderman's anger; a
+cleared target is re-acquired by the Enderman's own goal within ticks, by an event a stare also produces.
+- **THE SEAT'S RULE 3 (clear the targets when the channel ends) ASSUMED "angered by us" AND "vanilla-angry" WERE
+  SEPARATE SETS. THEY ARE NOT. RULE 3 IS DROPPED, a dated placeholder, OPEN FOR BEN:** an Enderman a channel angers
+  stays angry the game's own way; one that spawns afterwards is calm until the next channel. No target is cleared and
+  no target event is cancelled (cancelling would break "normal vanilla agro").
+- The target goes through the existing seam `MobTargets.set(mob, target, guard)`. **FINDING: its javadoc names a
+  `TargetSeamTest` that forbids a bare `setTarget(`; NO SUCH TEST EXISTS** (a guard that never landed). The builder
+  counts the bare calls and reports; the test is not written in W4. OPEN FOR THE SEAT.
+- Read so far for SAFETY: a vanilla Enderman's base attack is 7.0; our pricing at gear score 100 is not yet executed.
+
+**IN FLIGHT:** R1 amendment 1 (#588), R2 (the Eye), W4. Nothing is booted or merged.
+
+### 2026-12-18. #588 AMENDED (`33d56347`, CI green x2): A PLAYER'S PULL NEVER MOVES A BOSS
+
+**#588 `u4/c-whisper-of-the-void`: `33d56347` (tree `d159e749`), one more commit on `91368fda`. CI green x2 (the
+seat's read).** READ BY THE SEAT from origin: every changed main-code line and both mob files. No defect found.
+- **B1 as ruled (a SEAT PLACEHOLDER, OPEN FOR BEN):** a new mob-file key `immovable: true` (`MobStance.immovable()`),
+  on `ender_dragon.yml` and `dark_mage.yml` only; `MobSpawner.stampCustom` stamps PDC `Keys.mobImmovable`; read by
+  `CombatSides.immovable(Entity, Keys)` and carried as `CombatantSnapshot.immovable()`. The drag (`DragVictims.dragged`,
+  one more argument) and the single pull (`EffectApplier.implode`) both refuse it. Not `stationary` (that removes
+  every goal; the dragon must fly). The Phage's own blast is unchanged.
+- **NOT COVERED: a dragon VANILLA spawns (the real End's fight) carries no stamp and would still be dragged.** OPEN.
+- **B6: nothing to fix.** `detonate` is one `applyAll`; a test compares a carrying hit with a plain hit across all 44
+  of the fake world's records, and only the pull's own five differ.
+- **B2: the case does not exist on a shipped path** (the ray returns live bodies only). The test causes it with a
+  fake-only field, `struckAsDead`, said so in its javadoc. The seat accepts it: it pins the `landed` clause.
+- **THE BUILDER'S FINDING (READ, untested): "landed" means core SENT the damage. A Phalanx's shield absorbs on the
+  paper side afterwards, so a carrying arrow the shield eats still places its pull at that Phalanx.** OPEN FOR BEN; a
+  boot row is owed.
+- B3: four refusals asserted by their whole message. B4, B5: comments.
+- The builder's counts: core 3706, storage 138, paper 4024; seven more mutations red.
+- Gate rows the body now owes: a carrying arrow at the dragon and at the Mage places the pull and moves neither; a
+  zombie in reach is dragged to the dragon.
+
+**R2's builder has been told the key and its accessor**, and rebases its unpushed work onto `33d56347`.
+
+**RESTACK OWED BY THE SEAT, once W4 and R2 are pushed:** #587 (d) and its child (f) sit on `033999fa` (b), beside
+#588 (c). Both sides touch `MobSpawner`, `Keys`, `RpgListeners` and the count tests, so the restack onto c may
+conflict; a conflict in code goes to a builder, never resolved by the seat.
+
+### 2026-12-18. #589 (W4) BUILT AND REVIEWED; THE SEAT RESTACKED #587 AND #589 ONTO #588 (one line again)
+
+**#589 `u4/f-fight-waves-endermen`, FULL, built as `587263d0` on `819e227c`; CI green x2 on that head (the seat's
+read).** READ BY THE SEAT from origin: `ChannelAggro` whole, `FightWaves.channel` and every changed paper line, the
+roster's diff. No defect found. First-pass review: NO DEFECT; rulings 1 to 8 hold.
+- As ruled: while the phase is SLOW_CLOSE, a fodder Enderman with NO target is given the nearest participant inside
+  the ring (`Ring.contains`), on entering the phase and on every 20th fight tick; through `MobTargets.set(.., guard)`
+  only; nothing is cleared and no event cancelled. Lines `wave-channel-start|target|end`; the probe gains `angered=`.
+- **SAFETY READ (the builder's; 35.0 EXECUTED from `MobScaling.attackDamage(7.0, false, true, 100)`): an Enderman at
+  gear score 100 hits for 35; twelve may be alive; about one swing each a second (INFERRED); so 420 a second before
+  defence against Ben's 350, and the anger does not end.** UPDATE 4'S GATE CANNOT PUT BEN IN A LIVE WAVE FIGHT IN
+  SURVIVAL UNDER RULE BOOK SECTION 5 (20.000 at most). The gate's design is the seat's next hard problem.
+- Review gaps, for one small amendment LATER (batched, not yet sent): no same-world check between the Enderman and
+  the chosen player before the seam (safe today only because participants come from the site's world); `angered=`
+  counts owned bodies a channel ever targeted, `on_participant` is a live read, and the body does not say which is
+  which; no end line if the fight ends mid-channel; a non-Mob fodder would be skipped silently.
+- FINDING STANDS: `MobTargets`' javadoc names a `TargetSeamTest` that does not exist. One bare call exists
+  (`BlinkTomes.forget`, a clear, which the seam exempts). OPEN FOR THE SEAT.
+
+**THE RESTACK (the seat's own, by the procedure): `git rebase --onto 33d56347 033999fa` of the three waves commits.**
+- The only conflicts were in `docs/PLAYTEST.md`, twice (both sides add a line at the same spot): resolved by keeping
+  the Whisper's line and the waves' line, the second time the waves' line AS AMENDED (old line 1 before, 0 after; new
+  line 1; Whisper line 1; 0 markers; CR 92 of 92 lines). `Keys`, `MobSpawner`, `RpgListeners` auto-merged.
+- EXECUTED: each commit's patch outside `PLAYTEST.md` hashes the SAME before and after (three of three).
+- **EXECUTED on the restacked tree `f6152dea`, by the seat: `./mvnw clean package` exit 0; core 3735, storage 138,
+  paper 4052, no failure or error** (3678 + 28 + 29 and 4005 + 19 + 28: the two sides' additions, summed).
+- #587's base set to `u4/c-whisper-of-the-void` FIRST, then pushed with a lease:
+  `u4/d-fight-waves-spawn` `819e227c` -> **`fc1ebdee`**; `u4/f-fight-waves-endermen` `587263d0` -> **`cf07c8ef`**.
+  Wire read before and after. CI on the two new heads NOT YET READ.
+
+**THE LINE NOW:** gate/third-update `e5835afe` <- a `0b65b0f5` (#585) <- b `033999fa` (#586) <- c `33d56347` (#588)
+<- d `fc1ebdee` (#587) <- f `cf07c8ef` (#589). **R2 (the Eye) is being built on c and will be restacked onto f.**
+
+### 2026-12-18. #587 `fc1ebdee` AND #589 `cf07c8ef` GREEN AFTER THE RESTACK; #590 (R2, the Voidren Eye) BUILT, REVIEWED
+
+**CI green x2 on both restacked heads** (the seat's read): #587 `fc1ebdee`, #589 `cf07c8ef`.
+
+**#590 `u4/e-voidren-eye`: `7b19cb05` (tree `1bca1323`), one commit on `33d56347` (#588). FULL. 59 files.** The
+builder's word: core 3722, storage 138, paper 4043; ten mutations red; check-crlf CLEAN (control PASS); no frozen
+file and no `flavor:` in the diff (the seat re-ran both greps: 0 and 0).
+- **READ BY THE SEAT from origin:** `SummonWatcherGoal` whole, core `SummonWatcher` whole, the three content files key
+  by key, the `RpgListeners`, `SummonService`, `SummonWorldDamage` and `ScenarioLint` diffs. No defect found.
+- As ruled: a new summon kind `watcher`; guardian at `scale: 0.147`, `silent: true` (a new key), gravity off, an orbit
+  (1.5 out, 2.6 up, 120 ticks), snap beyond 8; it picks the hostile mob closest to the OWNER within 24, in sight,
+  that targets a defended player or damaged one inside 100 ticks (`SummonCandidates.defended`,
+  `SummonFeeds.damagedAnyAt`); one beam every 60 ticks, 44 authored, by `applyDamageAs(SUMMON, ..)` and the existing
+  `SUMMON hit` line; a push of 0.8 / 0.4 away from the owner (about 4.13 blocks by the builder's executed air model,
+  an ESTIMATE), refused for `CombatSides.immovable`. Weapon `voidren_eye`: rare, void, summoner,
+  `popped_chorus_fruit`, cooldown 400, mana 60, no left click, no flair, no craft, in no pool.
+- **THE THORNS RULE:** `onSummonDealtThorns` at LOWEST, `ignoreCancelled`, cancels a THORNS hit whose damager carries
+  the summon tag. **READ BY THE SEAT: the reroute that would price it (`onEnvironmentalDamage`) is at HIGH with
+  `ignoreCancelled`, so the order inside LOWEST does not matter to the attacker's health.**
+- **THE BUILDER'S FINDING, AT ITS TOP: the Knell, the Phalanx, the Skreel and the Phage can each hurt a player without
+  targeting him by vanilla's target, so the Eye answers them only from their SECOND hit** (the damaged-window feed).
+  OPEN FOR BEN.
+- **OPEN FOR BEN, first in the body:** the Eye also answers mobs attacking party members (the house rule), where he
+  chose "Only mobs attacking me". Also: a vanilla-spawned dragon is pushed (no stamp).
+- First-pass review: NO DEFECT. Two gaps, sent as **R2 AMENDMENT 1:** C1 `GateStrengthNumbersTest`'s own-head 67 is
+  arithmetic on the live count, not a constant asserted against the gate's document (and the rideable-wolf 66 to be
+  read the same way); C2 the new lint selector `type=minecraft:guardian` gives five FROZEN scenarios' setup sweeps
+  (`kill @e[type=minecraft:guardian,..,tag=!selftest]`) a `SUMMON_UNSTAGED` finding nothing pins (INFERRED; the
+  builder executes the lint at base and head and pins the difference in the `_PREDATES` style; the rule is not
+  relaxed); C3 three lines in the body. The lint is test-time only (no main-code caller of `lint`), so no gate's
+  run is affected.
+
+**OWED BY THE SEAT:** restack e onto f (`cf07c8ef`) once the amendment lands; #589's same-world check and the
+missing `TargetSeamTest` go to the update's gate PR as small items.
+
+### 2026-12-18. #590 AMENDED AND RESTACKED ONTO #589 (`92b85b61`); BRIEF F11 (the dragon's reward) OUT
+
+**#590 R2 amendment 1: `9ed06af4` on `7b19cb05` (4 files).** READ BY THE SEAT: the `ScenarioLint` diff.
+- C1: `GATE_STRENGTH_OWN_HEAD_VISUALS = "67 visuals"` and `GATE_RIDEABLE_WOLF_OWN_HEAD_VISUALS = "66 visuals"`, each
+  asserted only against its own gate's document. **The rideable-wolf 66 had NOT been tied to its document before
+  this stack either** (it was derived through a `later` set): found by the read, fixed.
+- C2, EXECUTED by the builder: the lint over 99 shipped gates gives 300 findings at the base and 305 at the head; the
+  difference is exactly five `SUMMON_UNSTAGED` findings, each a frozen scenario's setup sweep of guardians. Pinned as
+  `ScenarioLint.SUMMON_RULE_PREDATES` (five gates) with `SummonUnstagedLintTest` (each named gate earns exactly that
+  one raw finding; no other gate earns any; a control). **The pin HIDES the five from the lint's report, as the
+  other `_PREDATES` sets do: the seat accepts it** (the raw rule is still executed by the test). The reviewer's
+  inference about blaze and iron golem did not hold: no shipped scenario sweeps either.
+- The builder's counts: core 3722, storage 138, paper 4045; four more mutations red.
+
+**THE RESTACK (the seat's own): `git rebase --onto cf07c8ef 33d56347` of the Eye's two commits.** One conflict,
+`docs/PLAYTEST.md` (both sides add a line at the same spot): both kept (0 markers; CR 94 of 94; the Eye's, the
+waves' and the Whisper's lines each 1). `RpgListeners` auto-merged. Each commit's patch outside `PLAYTEST.md` hashes
+the SAME before and after. **EXECUTED by the seat on the restacked tree `c4ef198b`: `./mvnw clean package` exit 0;
+core 3751, storage 138, paper 4073, no failure or error** (3735 + 16 and 4052 + 21).
+- #590's base set to `u4/f-fight-waves-endermen` FIRST, then pushed with a lease: `9ed06af4` -> **`92b85b61`**.
+
+**THE LINE NOW:** `e5835afe` (gate/third-update) <- a `0b65b0f5` #585 <- b `033999fa` #586 <- c `33d56347` #588
+<- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590. CI on `92b85b61` not yet read.
+
+**BRIEF F11, with a builder: `u4/g-dragon-reward` on `92b85b61`. FULL.** From a helper's read of the loot system (the
+cascade is loaded and rolled by NOTHING in the game today; a win gives no item; the arena world is deleted 200 ticks
+after the win).
+- Ben's words: "we will keep one guaranteed item per player but I want to build a cascading loot table system for
+  all drops, not just this fight". Of `knell_beam`, earlier: "It will be a dragon drop later". **So Knell Beam joins
+  the pool on his own words; the seat asked twice whether Dragon's Plume does and has no answer: it stays OUT.**
+- RULED, each a dated placeholder: one real cascade source (`dragon_fight`), tiers legendary 0.02 (no pool), epic
+  0.13, rare 1.0 guaranteed (the old game's 2 / 13 / 85); pools epic `knell_beam`, `whisper_of_the_void`, rare
+  `voidren_eye`; the fight file names its source and a source that can roll nothing is refused at load; EVERY
+  ENTRANT STILL IN THE FIGHT AT THE DRAGON'S DEATH IS PAID ONE, DOWNED INCLUDED, never one who quit or left; minted
+  by `WorldDropMint.mintFor`; **a reward is never dropped in the arena world: what does not fit is held and handed
+  over where he is returned**; no saved player data; no broadcast; one line to the receiver.
+- The live loot Loaded line moves (`0 sources []` to one), so three gate-numbers tests are split by the frozen-gate
+  pattern; no frozen file is edited.
+
+### 2026-12-18. #590 `92b85b61` GREEN; #591 (F11, the dragon's reward) BUILT AND REVIEWED; F11 AMENDMENT 1 OUT
+
+**#590 `92b85b61`: CI green x2 (the seat's read).** All six built pieces of update 4 are then reviewed and green.
+
+**#591 `u4/g-dragon-reward`: `775e258e` (tree `5ac737ea`), one commit on `92b85b61`. FULL. 32 files. CI green x2 (the
+reviewer's `gh pr checks`; the seat's own read showed it in progress).** The builder's word: core 3762, storage 138,
+paper 4095; seven mutations red; check-crlf CLEAN (control PASS). The seat's own greps: 0 frozen files, 0 `flavor`
+added, 0 files under `storage/`.
+- **READ BY THE SEAT from origin:** the whole `paper/**/fight` diff (`payRewards`, `deliverReward`, `handOverHeld`,
+  the hook, `ArenaSite.entrants`, `FightSite`), `cascade.yml`'s and `dragon.yml`'s diffs. No defect in the roll, the
+  payee rule or the content.
+- As ruled: source `dragon_fight` (legendary 0.02 with no pool, epic 0.13, rare 1.0); pools epic `knell_beam`,
+  `whisper_of_the_void`, rare `voidren_eye`; `dragon.yml` `reward: {source: dragon_fight}`; the loader refuses an
+  unknown or non-guaranteed source; paid in `onDragonDeath` before the return is scheduled, inside a `try`; minted by
+  `WorldDropMint.mintFor`; overflow held in `FightFixtures.heldRewards` (memory) and handed over on return.
+- **TRUE ODDS, EXECUTED by the builder: given, epic 13.000%, rare 87.000%** (the empty legendary tier falls through
+  into the epic roll); per item `knell_beam` 6.5%, `whisper_of_the_void` 6.5%, `voidren_eye` 87%.
+- The live loot line now ends `; 1 sources [dragon_fight]`; three frozen gates' own tails split into
+  `GATE_LOOT_ROLL_OWN_HEAD_LOOT_DEV`, `GATE_SECOND_UPDATE_OWN_HEAD_LOOT_DEV_TAIL`,
+  `GATE_SOLAR_DIVERGENCE_OWN_HEAD_LOOT_DEV_TAIL`, each asserted against its own document. The seat's brief predicted
+  `GateThirdUpdateNumbersTest` would go red; it did not (it asserts the main line, not the loot line).
+- **THE BUILDER'S STOP, FOR BEN (stop 7, saved player data): a held reward lives only in memory. Inventory full at the
+  win + logged out before the return + the server restarts before his next login = that item is lost.** Closing it
+  means saving the held item in his player file. Told to Ben with the seat's recommendation (leave it); no answer yet;
+  NOTHING is built for it.
+- **First-pass review, two real gaps the builder's report did not list, sent as F11 AMENDMENT 1:**
+  D1 a held reward is STRANDED when the return's teleport fails or he quits before its callback (the fight return is
+  already cleared, so no later trigger exists): ruled, a held reward is handed over at the first moment its owner is
+  online and not in a fight world (join settled ALWAYS, world change, respawn, the return), by a pure hand/keep
+  function; D2 an entrant standing in ANOTHER fight's arena was paid by `MenuSafety.give`, whose overflow drops on a
+  floor that is deleted: any fight world now holds; D3 the held list is removed before the give loop (a throw loses
+  the rest): item by item; D4 a configured reward with no arena returned silently: one line; D5 the body.
+- Noted, not amended: a refused `cascade.yml` now refuses `dragon.yml` whole at boot (loud); the wiring tests pin
+  source text and execute no teleport; a spectator's inventory taking an item is READ by javap, unseen until a boot.
+
+**IN FLIGHT:** F11 amendment 1. **STILL TO DO FOR UPDATE 4:** Ben's further reward items if any; the gate (a live wave
+fight cannot put Ben among twelve 35-a-hit Endermen in survival under section 5); the small items for the gate's PR
+(#589's same-world check, the missing `TargetSeamTest`).
+
+### 2026-12-18. #591 AMENDED (`b5a25bfc`, CI green x2). EVERYTHING BEN HAS ASKED FOR IN UPDATE 4 IS BUILT. STOP 4
+
+**#591 `u4/g-dragon-reward`: `b5a25bfc` (tree `4ecaaeec`), one more commit on `775e258e` (7 files). CI green x2 (the
+seat's read).** READ BY THE SEAT from origin: every changed main-code line. No defect found. 0 frozen files, 0 files
+under `storage/`.
+- D1: `FightRewards.handOver(online, inFightWorld)` (HAND / KEEP_OFFLINE / KEEP_IN_FIGHT_WORLD); a held reward is now
+  also handed over on a settled join with no fight return, on every world change, and on a respawn; the return's
+  completion logs `why=<why> teleport=ok|failed|error`. D2: `deliverReward` branches on
+  `FightWorlds.isFightWorld(p.getWorld())`. D3: `handOverEach` gives, then removes, one item at a time. D4:
+  `FIGHT rewards none t= reason=no-arena`. D5: the body's table of every way out.
+- The builder's counts: core 3766, storage 138, paper 4099; five more mutations red.
+- The builder's inference (unread until a boot): a NORMAL return will hand over by the world-change trigger
+  (`why=world-change`), the completion finding nothing.
+- **STILL BEN'S (stop 7): a held reward is lost if its owner is offline when the server stops.** Not built.
+
+**THE LINE, ALL GREEN, NONE BOOTED:** `e5835afe` (gate/third-update, frozen) <- a `0b65b0f5` #585 <- b `033999fa` #586
+<- c `33d56347` #588 <- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590 <- g `b5a25bfc` #591.
+
+**UPDATE 4 AS BEN DESCRIBED IT ("Waves and Endermen, A reward for winning, The rewards are not in yet so we have to
+do that too"): waves (#585, #586, #587), Endermen (#589), the reward (#591), two reward items in his words (#588 the
+Whisper of the Void, #590 the Voidren Eye).** His reward list ("A list of my own") has had two items; whether there
+are more is his to say.
+
+**STOP 4 REACHED: the stack is built; before its gate is written, Ben is asked whether update 4 is complete.**
+
+**OWED BY THE SEAT WHEN HE SAYS IT IS:** the gate's design, which must face: twelve fodder Endermen at 35 a hit that
+stay angry (420 a second, his health 350) against section 5's 20.000; the wave mobs' own hits at gear score 100
+(unexecuted); a guardian's thorns row; the reward's rows (a win by the dev kill route pays; a full inventory holds;
+the hand-over on return); the pull's rows; and the small items carried to the gate's PR (#589's same-world check,
+the missing `TargetSeamTest`). Update 3's gate (`e5835afe`) is still approved, frozen and unbooted beneath it.
+
+### 2026-12-18. BEN RULES THE POOL: "The Dragons Plume will join the reward pool". F11 AMENDMENT 2 OUT
+
+**BEN, word for word, in answer to the seat's summary of update 4 (which ended by asking whether update 4 is complete):
+"The Dragons Plume will join the reward pool".**
+- **What it settles:** the pool. `dragons_plume` (legendary) joins the `dragon_fight` source's legendary pool. His ruling,
+  not a placeholder.
+- **What it does NOT settle: whether update 4 is complete (stop 4).** He did not answer that. NO GATE IS WRITTEN on this
+  message. The seat asks again when the amendment is in.
+- **F11 AMENDMENT 2, with the builder, on `b5a25bfc`:** E1 `legendary: [dragons_plume]` added to the source's pools, the
+  tiers unchanged (0.02 / 0.13 / 1.0, still placeholders); E2 the given odds move (the legendary tier no longer falls
+  through) and are to be EXECUTED, every assertion on the old 13 / 87 restated, and the fall-through mechanism kept
+  executed on a fixture; E3 a pin for the Plume; E4 docs and body; E5 one mutation. No flair line is touched.
+
+### 2026-12-18. #591 `15f237f2` (CI green x2): THE DRAGON'S PLUME IS IN THE POOL, ON BEN'S WORD
+
+**#591 `u4/g-dragon-reward`: `15f237f2` (tree `dfe091ff`), one more commit on `b5a25bfc` (6 files: `cascade.yml`, two
+tests, three docs). CI green x2 (the seat's read).** READ BY THE SEAT from origin: `cascade.yml`'s whole diff and the
+source as it now stands. 0 frozen files, 0 main Java files, 0 `flavor:` lines added or removed; `dragons_plume.yml` is
+not in the diff, and its `rarity:` is `legendary`.
+- The source now: tiers legendary 0.02, epic 0.13, rare 1.0 (placeholders); pools `legendary: [dragons_plume]` (BEN'S
+  RULING), `epic: [knell_beam, whisper_of_the_void]`, `rare: [voidren_eye]`.
+- **ODDS AS EXECUTED by the builder (`FightRewardContentTest` prints them; it first ran the unchanged test as a probe
+  and it went red on the old 13 / 87): given, legendary 2.000%, epic 12.740%, rare 85.260%; per item `dragons_plume`
+  2.000, `knell_beam` 6.370, `whisper_of_the_void` 6.370, `voidren_eye` 85.260.**
+- The Loaded lines did not move (the loot line prints source ids, not pools). The fall-through mechanism stays executed
+  on a fixture. One mutation (the Plume removed) red on three tests.
+- The builder's counts: core 3767, storage 138, paper 4100.
+
+**THE LINE, ALL GREEN, NONE BOOTED:** `e5835afe` <- a `0b65b0f5` #585 <- b `033999fa` #586 <- c `33d56347` #588
+<- d `fc1ebdee` #587 <- f `cf07c8ef` #589 <- e `92b85b61` #590 <- g `15f237f2` #591.
+
+**STOP 4 IS STILL OPEN: Ben has not said whether update 4 is complete.** Asked again with this entry's summary.
+
+### 2026-12-18. THE BOOT OF `gate/third-update` `e5835afe`: RUN, READ, AND THE SEAT'S MERGE APPROVAL OF UPDATE 3
+
+**Ben's "ready", typed in the lead session: "Ready to test update 3".** The boot ran once, on `e5835afe`: both selftest
+commands whole (5 rows, then 11), then RL1 by his hands; his `/stop` at 17:00:48; a clean stop. The readings are in the
+two gate files, appended by ONE commit on `gate/third-update`: **`36e7b3dd`** (parent `e5835afe`; 252 lines added to
+`GATE-third-update.md`, 74 to `GATE-solar-divergence.md`, 0 removed, nothing else touched). Wire before `e5835afe`, after
+`36e7b3dd`, 34 heads both. The seat booted and read it itself (RULEBOOK section 12).
+
+**The result.** Checklist C1 to C14 and PART A (R0a to R0k): every line SAME. "R0 PASSED" at about 16:37:05; his first
+join 16:45:03.
+
+| run | rows | reading |
+|---|---|---|
+| solar-divergence | WN1, RD1, AT1 | every bound clause SAME |
+| solar-divergence | LF1 | SAME where a line exists; LF1b and LF1c (the float) UNREAD |
+| solar-divergence | ASK1 | "yes" (the red bar) |
+| third-update | AR1 to AR4, TE1 to TE3, HR1, BW1 | AUTO PASS |
+| third-update | BZ1 | every clause SAME but BZ1e's ticks: read 0, 3, 7; predicted 0, 4, 8 |
+| third-update | ASK1 | "yes" (the wolf's two sounds) |
+| by hand | RL1 | SAME; no cooldown key in his profile after it |
+
+Damage to Ben inside the rows: RD1's 0.909 and 0.182. 0 HURT lines in the third-update run. Whole log (407827 bytes,
+2576 lines): 0 warnings, 0 exceptions, 0 stack traces.
+
+**THE SEAT'S RULINGS ON THIS BOOT.**
+
+1. **BZ1e's ticks: A WRONG PREDICTION, the game right, closed by a dated note beside the reading, no new row**
+   (`gate-rows.md`, the failed-clause rule). The source, EXECUTED in the boot's own log: 16 saddle bursts; the 14 Ben
+   fired by hand all read 0, 4, 8; only the two the selftest drove read 0, 3, 7. READ: `SummonRides.burst` schedules
+   bolts 2 and 3 at 4 and 8 ticks on the body's scheduler. The mechanism (a driven click is made at another point of the
+   tick than his packet) is INFERRED. A later gate binds such a tick one sooner, or binds the gap between the scheduled
+   ones.
+2. **LF1's float: UNREAD, not failed, no second boot asked.** His one jump came on the window's last tick; READ,
+   `LaunchControl` L5 takes the float off at the window's end. The float's figures were read in AT1, three times. The row
+   did show, for the first time in a game, a launch with fall damage ON and no HURT after it. STILL UNSEEN BY ANY BOOT: a
+   float that runs its whole 30 ticks, and the fall after it with fall damage on. Open for Ben as a behaviour to judge: a
+   jump in the window's last moment gets the launch and no float.
+3. **THE SEAT'S OWN ERROR.** The approved gate's parse check (R0k) fed only third-update's 50 commands; 21 of the frozen
+   Solar scenario's 36 were in neither bracket and had never been parsed by a boot. The seat approved the gate without
+   seeing it. Repaired at the boot without editing the frozen gate: the Solar table was fed as a second bracket; all 71
+   distinct commands parsed before "R0 PASSED". Recorded in the gate file as the seat's addition and omission.
+4. **RL1 was run after the seat asked Ben to set his class back to Mage/Fire** (he had changed to Melee between the
+   runs, by his own hand). He was away 13 seconds, not 20; he also cast Ember Step; he skipped one mana refill. None
+   touches a bound clause.
+5. **His builds file moved by his own pick** (melee/fire Q is now `solar_divergence`; SHA-256 `094567d6...`), not by a
+   failed restore: run 1 restored the placeholder, run 2 captured his pick. A later gate's predicted builds hash starts
+   from this one. His profile: 389 bytes, SHA-256 `fd5f1103...`, `lifetimeXp` 712607.
+
+**NOT PROVEN BY THIS BOOT, unchanged:** every row of #582 (Ben: "It will get tested later"); arrivals from a chest, a
+drop and a join; the table's offerings and digging with the three enchants; a restart clearing cooldowns; the guard
+against a wall and a ledge; everything a client draws; the six LIGHT PRs.
+
+#### THE SEAT'S MERGE APPROVAL OF UPDATE 3 (23 PRs). IT WAITS FOR BEN'S OWN TYPED APPROVAL
+
+**APPROVED FOR MERGE by the seat, as a squash of each PR in the order of the table, #565 first, by
+`.claude/skills/merge-procedure/SKILL.md` to the letter.** Stop 2: nothing merges until Ben types his approval himself,
+after the seat's ask. A moved head voids this approval.
+
+**THE REQUIRED FINAL TREE OF MASTER, after #584's squash: `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569`**, the tree of
+`gate/third-update` at `36e7b3dd`. Master now: `17153337`, tree `98981668`.
+
+**Every ORIGINAL head and tree** (each head read EQUAL to `gh pr view`'s from `git ls-remote --heads origin`, 34 heads,
+after the readings push; each PR's base is the row above it, and each branch holds the one above):
+
+| PR | branch | original head | original tree |
+|---|---|---|---|
+| #565 | `docs/second-update-notes` | `965a4fd3a5817aa383b32107bfd5f06e08a125b5` | `110db88e4ffe8d8bea4db72e0467c3ecb896ed63` |
+| #559 | `melee/d-ultimate-reads` | `80283b0ec3d3dc0bd72c82341e9e2fa20d3ab5f7` | `035f4736e5129ef4517171afff6bce743676435f` |
+| #560 | `melee/e-ultimate-groundwork` | `e864691274149e2e7ad64d51d1bdd0978ce52644` | `996ad22dd7390c4be70053ef11a9c73e7df0f998` |
+| #561 | `melee/f-window` | `c2be0b3eb99590da47625827795926850de50950` | `6b74f803947395b17f3244c017c3d113fc30754e` |
+| #562 | `melee/g-launch-float` | `19c2f298dc20b1506c6142a38828f1ac33d8a64d` | `d8fbf22da64b541ca8efb9f4c1a09f5e1b4623e7` |
+| #563 | `melee/h-solar-divergence` | `ee5ef13998f40c174f831a0f6b19eb65a91d7adf` | `42d92a46de6582e419db4a8dae71dd5fd17bf95f` |
+| #568 | `gate/solar-divergence` | `e997623ce62db92c5da70578357e878146bb854d` | `8526ed4393f1a648d57d37176e6d8692686dcb49` |
+| #569 | `u3/a-cooldowns-survive-relog` | `ef3e604cfe58d76331a5729c08c5f39125cbf08b` | `78fa18bfc132b9922dbdd0f73043f3221e66aea7` |
+| #570 | `u3/b-held-press-no-cooldown-line` | `a71bdfba5981f8137ca067f5db87d9dd295979f1` | `22624b12bc988c84c883ef88e679185cab751fa5` |
+| #571 | `u3/c-vanilla-armour-converts` | `820c1eb1a1e6bde2f31447d6464ea95cc09b46bf` | `0e277dd84ea0b5c2a2bd600e0605644b7b399c53` |
+| #572 | `u3/d-tools-and-shield-convert` | `80b44913b40e429337a66cafc1d38403fe1ecdd5` | `e49279d8bb6523a2d9908ca4735ecd40d810445c` |
+| #573 | `u3/e-tool-enchants` | `33f9bd583cbb6d594454059c67198aa2bae43af5` | `3d5ce61c680f3749c8caf1f603f80317373659c2` |
+| #574 | `u3/f-ability-stone-look` | `95877d7e3f29d993e0160b94e75e3ba9f90967bf` | `8c0b3845d55398c5805863c090f923896fa7c55c` |
+| #575 | `u3/g-sidebar-level-lines` | `8f391dab147186c82bcf6b5414e42b675edfb329` | `32e8b34c26160ad68803c1495b05b084e8e6ee40` |
+| #576 | `u3/h-catalogue-prediscovered` | `c39617ca6cf1c84d2773f055e29d99e36d04dbd5` | `e6b0daa44bcc7d5f0d7d4825fd6878cab419c66a` |
+| #577 | `u3/i-bone-whistle-jump-and-sounds` | `b8dcfd544ab4b6750838c590c65b556967deb2a8` | `6380312eecc0f96a363fb3ee4e1c01c9860011ed` |
+| #579 | `u3/j-rideable-blaze-flight` | `9abb9a57842ed3f5db931b6949978e7c4c4472d5` | `279f3f8f6a5cf6fbdad511d72a7f36bd81a5a3c5` |
+| #581 | `u3/k-rideable-blaze-burst` | `438c5fb85da9d6c27bd87a25af6a5271d81c33e9` | `c4ae25f3ce94e5773a19f0cb628d394f3dc33a38` |
+| #578 | `u3/settings-menu-rework` | `8e577015d495a7eaead8e7a3e29d91bf0dfdda61` | `795a858471cff01434997f5bdd84d49a234f7d6d` |
+| #580 | `u3/hide-attribute-lines` | `d5f48f3c4f6544e53e0dd38158b1a58df5619051` | `6073eb3723b8244531868553aa98a29027c9d592` |
+| #582 | `u3/m-creative-takes-no-damage` | `6b9cf13628f4afdef6b837fe35436f50e97f8d3e` | `8da5ec64d5a138f8ab88a33947c7a1383915d256` |
+| #583 | `u3/l-ride-headroom` | `eab97fabca158ef586fe1f024d2afc2eea628df4` | `b68016e85e47da12930fd489bb06aabb91d3695c` |
+| #584 | `gate/third-update` | `36e7b3ddc4ee094df1c4429f66fe7549bcd24d02` | `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569` |
+
+**#584's row is its head AFTER the readings commit.** The head the boot ran on is `e5835afe`, tree `b57156a4`; the
+readings commit is the only thing between them, and it changes only the two gate files. After each squash, master's tree
+must equal that PR's original tree in this table; any other tree is a STOP.
+
+**Squash subjects given explicitly** (each through `subject_for` like any other, on one line, with its PR number):
+- #568: `GATE-solar-divergence: the window, the reduction, his own launch and his own attack, and one ask (RUN
+  2026-12-18: 5 rows, every bound clause SAME; LF1's float unread)`.
+- #569 to #575: the title with its closing ` (NOT BOOTED)` removed, nothing else changed (the boot of 2026-12-18 ran
+  them).
+- #584: `The one gate for update 3: GATE-third-update, its scenario, its numbers, one read-only probe (RUN 2026-12-18:
+  16 rows and RL1; BZ1e's ticks a wrong prediction, closed by a note)`.
+
+**CI:** read by the seat, SUCCESS on both runs of each of the 22 heads under #584 (`gh pr view`, after the readings
+push). **#584's new head `36e7b3dd` was IN_PROGRESS when this was written: the approval holds only once both its runs
+are green, and the seat reads them before the first squash.**
+
+**BEN'S CI-CARRIED RULE** (his "yes i do", 2026-12-17; PR #566, not yet merged) is applied as in the last merge: a
+rebased copy whose tree is identical to a head CI passed is squashed without a second wait; any other waits; master's own
+CI is read after the last squash and before any live bundle.
+
+**The standing rulings, included as in every merge approval (RULEBOOK section 6):**
+
+1. A CI failure that is only the Maven download ("wget: Failed to fetch ... apache-maven-...-bin.zip", exit 1, before
+   compile or test) may be re-run, the failed job only, at most twice. Squash only when both runs are green.
+2. The merge chain ends only on a line beginning "STOP:". Range-diff files are named by PR number only.
+3. A fault in the merger's own helper script may be fixed and carried past only if (a) it is scratch tooling, (b) origin
+   re-reads exactly as before, (c) the whole step is re-run with every check passing, and (d) it is recorded.
+4. Untracked files stay a STOP.
+
+**Who merges:** the lead. **What this approval rests on:** the boot above, read by the seat; CI, read by the seat; the
+seat's own read of each PR's main code from origin as it was built (#560 to #563, #569 to #583), and a first-pass review
+of each. **Not in this merge:** #564, #566, #567 (the seat's files, the CI rule's text, the helpers), which sit on
+`melee/h-solar-divergence` and are re-homed onto the notes PR after it; #585 to #591 (update 4), built on `e5835afe`,
+re-homed the same way. Stop 4 for update 4 is still open: Ben has not said it is complete.
+
+**After the merge:** the notes PR, the live bundle, and Ben is told what to swap. The pack's fingerprint at this head is
+`382ea14fc7708d369098c1f8b902b1c74f0febef`, the same as the live server's since the second update.
+
+### 2026-12-18. UPDATE 3 IS MERGED: 23 SQUASHES, MASTER `da6b07c6`; NOTES PR #592; THE BUNDLE; TEN PRs RE-HOMED
+
+**Ben's word: "yes"**, to the seat's question "Good to merge update 3 (PRs #565, #559 to #563 and #568 to #584) into
+master?". The seat ran the merge procedure itself.
+
+- **The chain (EXECUTED, scratch `merge3/chain.sh`, adapted from the second update's to an ordered list):** start
+  17:30:55, "STOP: chain complete" 17:44:40. 23 squashes on `17153337`, each one parent, each tree EQUAL to its PR's
+  original tree. #565 on its own green checks; the other 22 under Ben's CI-carried rule (none fell to the wait).
+  `check-absorbed.sh`'s verdict with its control line is in each PR's conversation. No standing ruling was used.
+- **`master` = `da6b07c62e6e209387ecfbac67dd8c825525feda`, tree `c6ae0f85ed6fd6ad9561e4b7d86a3a68e15e4569`**, EQUAL to
+  the approval's required final tree. Master's own push run on it: `completed success`, read before the bundle.
+- **Squash bodies:** each opens with a fresh summary, the boot's reading where one exists, the tip and tree, and the
+  defects found. Four claims in the seat's drafts were checked against the diffs before the chain and corrected: a
+  "gravity is off" line (#579, not in the diff), where three stale cooldown comments were corrected (#581, not #579),
+  a brief-error line the seat could not source (#582, removed), and the guard's candidate order (#583, read from
+  `RideHeadroom`).
+- **One hang, before the chain:** a `git ls-remote` of the seat's own pre-check hung four minutes. The seat stopped
+  that one call, repeated the check (34 heads, all 23 EQUAL, CI green on #584), and gave the chain's network calls
+  time limits.
+- **Clean-up:** #564 and #585 were pointed at `master` first; then the 23 branches were deleted on origin (wire 34
+  heads before, 11 after; ten PRs still open). Locally: 17 clean helper worktrees removed, 23 branches deleted.
+- **Notes: PR #592, `docs/third-update-notes` `461f3ce6` on `master`**, LIGHT: 108 lines appended to
+  `GATE-third-update.md` (its first 906 lines byte-identical), sections A (ruling), B (the merge's record), C (open or
+  owed). Left open as the next base.
+- **The live bundle (EXECUTED, `./scripts/live-bundle.sh`, exit 0) on `da6b07c6`:** plugin jar SHA-256
+  `796ffa46a6c41bdbeae923ea95a396183ddee21b7e06a427e149a4326b4168c4`, CHANGED. Pack sha1
+  `382ea14fc7708d369098c1f8b902b1c74f0febef`, UNCHANGED; `custom.jar` and the PacketEvents jar byte-identical to the
+  last bundle's. Ben swaps the plugin jar only.
+- **Re-homed onto #592 (scratch `merge3/rehome.sh`; base moved before each push; every commit `=` in `git range-diff`
+  and each branch's diff byte-identical before and after; wire EQUAL):**
+
+| PR | branch | head after | base |
+|---|---|---|---|
+| #564 | `docs/seat-handoff` | (this commit) | `docs/third-update-notes` |
+| #566 | `docs/merge-ci-carried` | (rebased by this commit) | `docs/seat-handoff` |
+| #567 | `docs/seat-helpers` | (rebased by this commit) | `docs/merge-ci-carried` |
+| #585 | `u4/a-fight-waves-core` | `52d99523` | `docs/third-update-notes` |
+| #586 | `u4/b-fight-waves-content` | `23a2a674` | `u4/a-fight-waves-core` |
+| #588 | `u4/c-whisper-of-the-void` | `227347c6` | `u4/b-fight-waves-content` |
+| #587 | `u4/d-fight-waves-spawn` | `a5e60aae` | `u4/c-whisper-of-the-void` |
+| #589 | `u4/f-fight-waves-endermen` | `250fcbc1` | `u4/d-fight-waves-spawn` |
+| #590 | `u4/e-voidren-eye` | `36f013f7` | `u4/f-fight-waves-endermen` |
+| #591 | `u4/g-dragon-reward` | `12fa86a9` | `u4/e-voidren-eye` |
+
+**STILL OPEN.** Stop 4 for update 4: Ben has not said #585 to #591 are complete; its gate is not designed. CI on the
+re-homed heads is read after this entry. #564, #566, #567 and #592 merge only on Ben's word. Open for Ben: section C
+of the notes in `GATE-third-update.md`.
+
+### 2026-12-18. CI ON THE RE-HOMED HEADS: GREEN ON ALL ELEVEN OPEN PRs (ONE MAVEN-DOWNLOAD RE-RUN)
+
+READ from GitHub after entry 54's push: #592 `461f3ce6`, #564 `a2dcf3fd`, #566 `9a1487d1`, #567 `5712fae0`, #585
+`52d99523`, #586 `23a2a674`, #588 `227347c6`, #587 `a5e60aae`, #589 `250fcbc1`, #590 `36f013f7`, #591 `12fa86a9`: both
+runs `COMPLETED/SUCCESS` on each. **One re-run:** #585's push run `50404909174` failed at `wget: Failed to fetch` the
+Maven 3.9.9 zip, before any compile (the known download failure). The seat re-ran the failed job only, once; it
+passed. Nothing else was re-run. Stop 4 for update 4 is still open.
+
+### 2026-12-18. BEN, AFTER THE MERGE: "A quick fix for update 4, Voidren Eye should be Epic rarity." BRIEFED
+
+Asked whether update 4 is complete, Ben answered with a change, word for word: **"A quick fix for update 4, Voidren
+Eye should be Epic rarity."** Stop 4 for update 4 stays OPEN: he did not say it is complete.
+
+**The seat's reading and brief (builder: Opus, own worktree; one commit on `u4/g-dragon-reward` `12fa86a9`, fast-forward,
+"F11 amendment 3"):**
+
+- `voidren_eye.yml`: `rarity: epic`, the note changed from a seat placeholder to Ben's ruling. No flair line.
+- **A consequence the seat ruled, as a dated placeholder OPEN FOR BEN:** the Eye was the dragon pool's only rare.
+  `FightLoader` refuses a reward source whose last tier is not guaranteed or has no pool (READ by the seat:
+  `FightLoader`'s reward-source check; `CascadeLoot`'s javadoc). So `dragon_fight` becomes legendary 0.02
+  (`dragons_plume`), then epic 1.0 (`knell_beam`, `whisper_of_the_void`, `voidren_eye`); the rare tier goes. The old
+  game's 13% epic placeholder goes with it. The odds per item are to be EXECUTED by the builder, not derived.
+- **Told to Ben:** epic is not prediscovered in the Catalogue, so the Eye becomes "???" until held.
+- The builder lists everything rarity drives for this item and reports any number that moves; it STOPS if main Java
+  would have to change or a frozen gate would.
+
+### 2026-12-18. BEN ADDS THE SKREEL SPEAR TO UPDATE 4, AND ASKS THE BLAZE LANTERN'S SOURCE
+
+**Ben, word for word:** "I'd also like to build a new Epic Melee weapon. Skreel Spear. This will drop from the dragon
+fight as well. This comes with an ability. Hold shift to charge up a jump attack similar to the Skreels attack."
+
+**Read first (a searcher, READ; the seat has not re-read these lines itself):** the Skreel's pounce (`skreel.yml`
+`pounce:`, `MobPounce`, `MobPouncer`: wind-up 20 ticks, `launch_vertical` 1.2, reach 3, damage 55, push 0.7/0.4, period
+120); spears (`left_click` jab, the vanilla charge on an UNBOUND right click, Lunge by id list); no sneak trigger and
+no `PlayerToggleSneakEvent` listener exists; Shift already dismounts a ride, opens a hijacked block with the stone and
+REVIVES in the dragon fight; `CastSpec.Dash` with `on_land` and `SafeLandings` is the reusable launch-and-land piece;
+a player's `BURST` lands on non-allied players, `PULSE` spares them.
+
+**The seat's brief (builder: Opus; new branch `u4/h-skreel-spear` on `u4/g-dragon-reward` after amendment 3; FULL).**
+Ben's: epic, melee, a spear, from the dragon, held Shift charges a jump attack like the Skreel's. SEAT PLACEHOLDERS,
+dated, OPEN FOR BEN: netherite spear's look and speed, `attack_damage` 24; ability name "Pounce"; charge 20 ticks,
+release at full to launch, early release cancels; one impulse toward the looked-at point, at most 12 blocks, the
+Skreel's arc if the executed arithmetic lands it; no fall damage (the existing safe-landing arm); landing hits HOSTILE
+MOBS ONLY within 3.0 for 40 kinetic and the Skreel's push; cooldown 120 and a Strength cost, both taken at the launch;
+no charge while riding, flying, swimming, off the ground, downed, or within the revive radius of a downed ally;
+cooldown and Strength notices only once a hold reaches full. No flair line, no description line. The builder STOPS if
+one impulse cannot land within about 1.5 blocks at 12, if only a packet listener could read Shift, or if Shift would
+change for anyone not holding the spear. It owes the safety answers (never landing, a ceiling, any damage to a player).
+
+**Ben asked: "what is the current source for the Blaze Lantern?"** Answered from `master` (READ by the seat:
+`blaze_lantern.yml`'s header, and a grep of `content/` that finds it in no recipe, drop or pool): `/rpg give` only; no
+recipe on his own word ("minus the crafting recipe"). He was offered a source; he has not asked for one.
+
+### 2026-12-18. THE VOIDREN EYE IS EPIC: BUILT (`2a56caee` ON #591). BEN RULES THE BLAZE LANTERN'S SOURCE: BRIEFED
+
+**#591, F11 amendment 3, `u4/g-dragon-reward` `12fa86a9` -> `2a56caeec862bf10a29b04990017fc4235ca7ebc`** (tree
+`188ecea9`), a fast-forward. READ by the seat from origin: 13 files, no main Java, no gate file, no scenario; the content
+lines that moved are exactly `rarity: rare` -> `epic`, the Eye into the epic pool, the rare pool and the rare tier
+gone, epic's chance 0.13 -> 1.0; no `flavor:` key. The tests' diff is the builder's word; CI is being read.
+
+- **EXECUTED by the builder (`FightRewardContentTest`'s print):** dragons_plume 2.000, knell_beam 32.667,
+  whisper_of_the_void 32.667, voidren_eye 32.667. Before: 2.000 / 6.370 / 6.370 / 85.260.
+- **What rarity drives (READ by the builder):** the name's colour (blue -> dark purple); Catalogue prediscovery (the Eye
+  is now "???" until held; total stays 110, RARE 10 -> 9, EPIC 2 -> 3); the anvil transfer cost into it (level 25 -> 40,
+  910 -> 2920 XP points, `AnvilCost`); the pool it may sit in. Not enchants, not gear score, no number of the item or
+  its summon. **The anvil cost was not foreseen by the brief; Ben is told.**
+- Final suite (builder, EXECUTED): core 3767, storage 138, paper 4100, 0 failures. Mutation: rare again reds 17 paper
+  tests and errors one. `FightRewardLoaderTest`'s hand-built fixtures still name the Eye in a rare pool (left; they test
+  the loader's refusals).
+- **CI:** the push run on `2a56caee` failed at the Maven 3.9.9 `wget` before any compile; the seat re-ran the failed job
+  only, once. Its result is read before anything further rests on it.
+- PR #591's body carries an "Amendment 3" section.
+
+**Ben, to the seat's offer of a source for the Blaze Lantern, word for word: "1 in 40 from blazes for the Blaze
+lantern".** Briefed (builder: Opus; `u4/h-blaze-lantern-drop` on `2a56caee`, its own PR): one `mob_death` rule in
+`world/drops.yml`, `applies_to: [blaze]`, `chance: 0.025`, in the Bone Club rule's form. The builder must PROVE the
+Lantern's own summoned blaze is excluded by the drop predicate and STOPS if it is not; it reports whether spawner
+blazes count (the seat told Ben they do: nothing in the drop path names spawners, READ by grep). It applies
+`gate-tiers.md` to the files it changed and names the clause.
+
+**The Skreel Spear's brief waits** for the Lantern's PR, to stack on it (`u4/i-skreel-spear`).
+
+### 2026-12-18. THE BLAZE LANTERN'S DROP IS BUILT: PR #593 (LIGHT). THE SKREEL SPEAR IS WITH ITS BUILDER
+
+**#593, `u4/h-blaze-lantern-drop` `f8d1e91012edf2bb3c27ae5d74c805da695f69e9`** (tree `0524e5b3`), one commit on
+`u4/g-dragon-reward` `2a56caee`. `Tier: LIGHT` by `gate-tiers.md` section 1's "Otherwise it is LIGHT" (the builder's
+application of the rule; no tier was lowered). Not booted.
+
+- **READ by the seat from origin:** 5 files, no main Java, no gate file. The one content rule: `source: mob_death`,
+  `applies_to: [blaze]`, `item: blaze_lantern`, `chance: 0.025`, ruled with Ben's words. `blaze_lantern.yml`: comments
+  only.
+- **The Lantern's own blaze cannot drop a Lantern, by two layers, not by the `mob_id` clause the brief assumed.** A
+  summoned body carries `summon_owner`, never `mob_id` (builder, READ: `SummonService`). Layer 1: our kill credit never
+  names a player for a summon (builder, READ: `MobHostility.harms(PLAYER, SUMMON)` false; `SummonWorldDamage.decide`
+  lets a summon take only a mob's hit). Layer 2, READ BY THE SEAT: `RpgListeners.onWorldDropDeath` is `HIGH` and adds
+  to `event.getDrops()` (`WorldDropService.onDeath`); `onSummonDeathDrops` is `HIGHEST` and clears the drops of any
+  body carrying `summon_owner`. **The seat's ruling: accepted, not a STOP.** The brief's STOP was "not excluded"; it is
+  excluded in effect, twice, and the builder said plainly which clause does it. A new test pins it on the real
+  `decide`.
+- **Spawner blazes count** (builder, READ: nothing in the drop path reads a spawn reason). Looting does not change the
+  chance. A kill by his own summon credits him (INFERRED by the builder from the call sites).
+- Builder's suite (EXECUTED): core 3767, storage 138, paper 4102, 0 failures; the mutation `0.025 -> 0.25` reds two
+  named tests. A stray empty file was caught and removed before the push. CI on `f8d1e910` is read before more rests
+  on it.
+
+**The Skreel Spear's builder started** (Opus, own worktree) from `f8d1e910`, branch `u4/i-skreel-spear`, PR base
+`u4/h-blaze-lantern-drop`, from the brief of the entry above this one's (branch names updated; the epic pool it joins
+now holds three).
+
+### 2026-12-18. BEN ADDS THE BUCKLER TO UPDATE 4; #593's CI IS GREEN
+
+**Ben, word for word:** "I'd like to add a new shield called the Buckler Common Shield". The seat read `shields/`
+(one shield today: `shield.yml`, common, `material: shield`, `craft_result: shield`, `block_dr: 0.35`) and asked two
+questions. How it differs from the Shield: **"Same as the Shield"**. Where it comes from: **"No source yet"**.
+
+**The seat's brief (written, held until the Skreel Spear's branch exists, to stack on it as `u4/j-buckler`):**
+`buckler.yml`, common, `material: shield`, `block_dr: 0.35`, no `craft_result`, no recipe, no `flavor:`; the vanilla
+shield's look (a seat placeholder; the pack does not change). The builder must show that a vanilla shield still
+resolves to the plain Shield with two definitions on one material, and STOPS if that lookup becomes ambiguous or
+order-dependent; it reports anything that assumes exactly one shield. It applies `gate-tiers.md` and names the clause.
+
+**CI, READ:** #593 `f8d1e910` both runs `COMPLETED/SUCCESS`. #591 `2a56caee` both `COMPLETED/SUCCESS` after the one
+Maven-download re-run. The Skreel Spear's builder is still running. Stop 4 for update 4 is open.
+
+### 2026-12-18. THE SKREEL SPEAR IS BUILT: PR #594 (FULL). REVIEWED; AMENDMENT 1 (K5 TO K8) BRIEFED. THE BUCKLER IS BUILDING
+
+**#594, `u4/i-skreel-spear` `e25d2f5edefdcfd80dfd6567357b760a9107d0b8`** (tree `ac9cfd50`), one commit on
+`u4/h-blaze-lantern-drop` `f8d1e910`; 56 files, +1829/-53; `Tier: FULL`. Not booted.
+
+- **READ by the seat from origin:** `PounceService` whole, `PounceArc`'s solve, flight, clamp and landing ability,
+  `PounceCharges`' press, tick and release, `skreel_spear.yml`'s keys. The numstat names no gate file, scenario or rule
+  file. Shift is read from `PlayerToggleSneakEvent`; the launch pays through `WeaponService.fire` and only a Success sets
+  ONE velocity and arms the existing safe-landing mark; the landing is `CastExecutor.blastAt` on the PULSE path.
+- **Builder's word (EXECUTED by it):** the arc at 4, 8 and 12 blocks lands on the aim (29 ticks, apex 8.188, rest at
+  most 0.151 past); odds dragons_plume 2.000 and 24.500 for each of four epics; suite core 3793, storage 138, paper
+  4105, 0 failures; four mutations each red. It found and fixed a HOLLOW test (`FightRewardContentTest` divided the
+  odds by a literal 3).
+- **Placeholders, all dated in the YAML:** netherite spear's look and speed, `attack_damage` 24, "Pounce", charge 20,
+  range 12, `launch_vertical` 1.2, radius 3.0, push 0.7/0.4, damage 40, cooldown 120, Strength 10 (the Bone Club's
+  Fracture cost), the pling. Told to Ben, with: the tall arc under a ceiling; crit sparks; Sharpness raising the
+  Pounce; a hold begun on cooldown never charging.
+
+**First-pass review (Sonnet, READ; never approves): no threading or banned-pattern defect, no way to launch unpaid or
+pay unlaunched.** Five findings; the seat's rulings:
+
+1. A full hold's release launches without re-asking the blockers (a slot change and the release in one tick launch
+   him with no spear in hand). **FIX: K5.** The seat had read this as one tick of staleness and not ruled it; the
+   reviewer's scenario is right.
+2. The landing is priced from whatever he holds at landing. **K6, a SEAT PLACEHOLDER OPEN FOR BEN:** no landing hit
+   unless the launching weapon id is still in his main hand.
+3. A `type: pounce` cast outside a weapon loads and throws when run. **FIX: K7**, a refusal at load, no kernel guard.
+4. The clamped aim keeps a far target's height; a level-look probe begun inside a block aims at eye height. **FIX: K8.**
+5. One safe-landing mark per player: a Sunder or Solar Divergence armed in the air supersedes the pounce's landing.
+   **Recorded, not changed.**
+
+Amendment 1 is with the spear's builder (one commit on `e25d2f5e`, fast-forward). **The Buckler's builder** is working
+on `u4/j-buckler` from `e25d2f5e`; when both land, the seat re-homes `u4/j-buckler` onto the amended spear.
+
+### 2026-12-18. THE SPEAR'S AMENDMENT 1 (`1fd65089`) AND THE BUCKLER (PR #595, LIGHT, `8ca08c42`) ARE BUILT
+
+**#594, K amendment 1, `u4/i-skreel-spear` `e25d2f5e` -> `1fd65089fda2852d86302b48edae5c6aa7891aca`** (tree
+`743a3ab9`), a fast-forward; 10 files, +340/-10.
+
+- **READ by the seat from origin:** K5, `PounceCharges.release` asks `port.footing(...).blocker()` again for a full
+  hold, all but NOT_SNEAKING, and cancels before `port.launch`. K6, `PounceService.land` asks
+  `PounceArc.landingRefusal(weaponId, held)` before the one `blastAt`; refused, it presents the landing visual, traces
+  and returns. The numstat names no gate file, scenario or rule file.
+- **Builder's word:** K7 refuses a `type: pounce` cast at load in `AbilityLoader` AND in `EnchantLoader` (a second door
+  the amendment had not named: an enchant's `grant_trigger`); K8 grounds a clamped aim and falls back to his feet height
+  when the probe finds nothing or starts in a block (the Bukkit ray traces READ, never run). Suite: core 3798, storage
+  138, paper 4109, 0 failures; one mutation each for K5, K6 (two) and K7, each red. Freezing the launch-time score was
+  looked at and not taken (it would need a new port).
+
+**#595, `u4/j-buckler`, `Tier: LIGHT`** (the builder's application of `gate-tiers.md`; no tier lowered). Built on
+`e25d2f5e` as `0d9bf597`; the spear's amendment landed meanwhile, so **the seat re-homed it onto `1fd65089`:
+`8ca08c42`**, 1 of 1 `=` in `git range-diff`, its diff byte-identical, wire EQUAL (scratch `rehome.sh`). The two commits
+share no file. **The rebased pair has been built by CI only**, read below.
+
+- **READ by the seat from origin:** `buckler.yml`'s keys are `display_name: "Buckler"`, `rarity: common`,
+  `material: shield`, `block_dr: 0.35`; no `craft_result`, no `flavor:`; no other main file changed.
+- **Builder's word (READ, and EXECUTED in `BucklerContentTest`):** mint-on-craft and convert-on-arrival key on
+  `craft_result`, never on `material`, so a vanilla shield still becomes the plain Shield, unambiguously and whatever
+  the load order. Nothing in main code assumes one shield. The anvil lets a Shield and a Buckler trade gear score. A
+  player can tell the two apart by the name only. Mutation: a `craft_result: shield` on the Buckler is NOT refused by
+  the loader; the index drops the contested result and neither mints; 8 tests go red.
+- Counts restated from a run: Catalogue 112 listed of 118 gear; prediscovered common 66; shields 2.
+
+### 2026-12-18. BEN REPORTS A BUG: "Killing a mob with a flint staff doesn't yield the cooked variant of food". CI GREEN ON #594 AND #595. BRIEFED
+
+**CI, read by the seat:** #594 `1fd65089` and #595 `8ca08c42` (base `u4/i-skreel-spear`), both runs
+`COMPLETED/SUCCESS`. Ben was given update 4's summary and asked stop 4 again; he answered with this bug instead, so
+**stop 4 stays open.**
+
+**Ben, verbatim:** "Bug: Killing a mob with a flint staff doesn't yield the cooked variant of food"
+
+**The cause, READ by the seat from `origin/u4/j-buckler` `8ca08c42`:** `flint_staff.yml`'s `on_hit` is fire-element
+damage with no status; of 17 fire-element weapon and ability files only `solar_grenade.yml` applies one. Vanilla cooks
+a drop only when the dying mob is alight. Our kill is `MobDeathSystem.onChange` -> `setHealth(0)`; the only thing that
+lights a mob for a fire hit is the Scorch accrual arm in `BukkitCombatant`, and a killing blow accrues nothing. No
+main code or doc mentions cooked drops. So it is not the Flint Staff alone: every fire-element kill that lands before
+a Scorch drops raw food. INFERRED, not executed: the vanilla loot condition (the builder reads it with `javap`).
+
+**The seat's rule, a SEAT PLACEHOLDER OPEN FOR BEN:** a mob whose KILLING hit is fire-element dies alight, so
+vanilla's own loot table cooks the drop. Every fire-element killing hit, not the Flint Staff alone. No raw-to-cooked
+table and no rewriting of drops. A STOP if it changes damage, a status or another mob, or needs either of those.
+
+**Brief:** scratch `u4/brief-fire-kills-cook.md`; base `8ca08c42`, branch `u4/k-fire-kills-cook`, PR base
+`u4/j-buckler`, expected `Tier: FULL` (`paper/**/health/**`). It goes in update 4 unless Ben asks for it sooner.
+
+### 2026-12-18. THE COOKED-DROP FIX IS BUILT: PR #596 (FULL), `u4/k-fire-kills-cook` `9234c730`. NOT BOOTED
+
+**#596, `9234c730c11553dcd0b11900fc07111cfe3cfbe1`** (tree `b5b1e551`), one commit on `u4/j-buckler` `8ca08c42`;
+5 files; `Tier: FULL (reason 1)`.
+
+- **READ by the seat from origin:** core `FireKill.cooks` is true only for a DAMAGE change that reached zero, not on a
+  player, whose element equals `"fire"`. `FireKill.die` sets an UNLIT body to 20 fire ticks, runs the death, and in a
+  `finally` puts the old ticks back if the body is not dead. `MobDeathSystem.onChange` wraps its one `setHealth(0)` in
+  it, inside `credit.during`. Main code changed: those two files only. No drops rewritten, no item table.
+- **Builder's word (READ with `javap` and the loot JSON of the pinned 26.3 server jar):** the cooked drop is
+  `furnace_smelt` on the victim's `is_on_fire`, which is `!fireImmune() && remainingFireTicks > 0`; `setFireTicks`
+  raises no event; `setHealth(0)` drops loot before the death event, inside our call. A dead body takes no burn damage
+  (`hurtServer` returns false), Scorch and Ignite read `isScorched`, not the flame. `HealthChange` already carried the
+  element. 16 loot tables cook; beyond meat and fish the only change is the rare potato of zombie, husk and
+  zombie_villager dropping baked. Suite: core 3809, storage 138, paper 4115, 0 failures; five mutations each red.
+- **OPEN FOR BEN, all SEAT or builder placeholders:** every fire-element kill cooks, not the Flint Staff alone; a mob
+  killed by fire IN WATER OR RAIN still cooks (his E1 ruling on water covers Scorch and Ignite, not this); 20 ticks
+  of flame on the corpse; an Ignite blast's kill cooks too.
+- **NOT PROVEN BY ANY TEST:** a real mob dying and what it drops. Gate rows owed, listed in the PR: Flint Staff cow
+  cooked; a non-fire control raw; a scorched cow with no second Ignite; a cow in water; a fire-killed zombie's corpse.
+- **Brief error, the seat's:** it said the Flint Staff applies "no status"; true of its YAML, but the fire element
+  itself accrues Scorch (`fire.yml`). The cause stood, because a killing blow accrues nothing.
+
+A first-pass review (Sonnet) is running; CI is read below.
+
+### 2026-12-18. #596: CI GREEN ON `9234c730`; THE FIRST-PASS REVIEW FOUND NO CODE DEFECT, ONE OWNER CALL
+
+- **CI, read by the seat:** #596 head `9234c730`, both runs `COMPLETED/SUCCESS`.
+- **First-pass review (Sonnet, READ only, ran nothing; never approves):** `cooks` is right for a heal, a non-killing
+  hit, a player and a null element; `element()` is the killing hit's, built synchronously in the store's `damage`;
+  the lighting is inside the credit, after `setKiller`; no listener reads the vanilla flame during `setHealth(0)`
+  (Ignite and Scorch read `isScorched`); nothing is reachable from a packet thread; the two source-text tests fail if
+  the wrapper is removed, passed `false`, or `setHealth` is moved out. Its claim that a cancelled death revives the
+  mob rests on recollection, not a read; the builder READ it with `javap`.
+- **Its one finding, an owner call, NOT a defect and NOT changed:** a mob that is in water, in rain or Soaked and is
+  killed by fire still drops cooked food, while Ignite refuses on a wet body (Ben's E1: "Water should be able to put
+  out every fire ability that scorches and ignites"). **OPEN FOR BEN.** The seat leaves it as built: cooking is not a
+  Scorch or an Ignite, and the simplest rule is "a fire kill cooks".
+
+Update 4 is now #585 to #591 and #593 to #596, all CI green, none booted. **Stop 4 is still open.**
+
+### 2026-12-18. BEN REPORTS A SECOND BUG: A FALL WHILE RIDING HURTS THE RIDER, NOT THE SUMMON. BRIEFED
+
+Ben was given #596's summary and asked stop 4 again; he answered with this bug, so **stop 4 stays open.**
+
+**Ben, verbatim:** "Bug, when falling while riding a summon (Bone Whistle) fall damage is delt to the player not the
+summon"
+
+**The cause, READ by the seat from `origin/u4/k-fire-kills-cook` `9234c730`:** `SummonWorldDamage.decide` refuses every
+world cause on a summon (the old seat's Q4, 2026-11-24, a SEAT PLACEHOLDER that was OPEN FOR BEN), and
+`RpgListeners.onEnvironmentalDamage` reroutes a FALL on any tracked body, a rider included, into its HP. INFERRED, not
+read: vanilla hands a vehicle's fall to its passengers as well as to itself (the builder settles it with `javap`).
+
+**The rule, Ben's words with SEAT PLACEHOLDER details, OPEN FOR BEN:** while a player rides his summon, the rider's
+FALL is cancelled and the summon's FALL is taken into its HP at the existing reroute price. Unridden summons and every
+other world cause are unchanged. A STOP if the two events are not reliably paired, if the wolf's flat-ground jump
+would now cost it health, or if a new pricing number is needed. The blaze is to be read, not assumed.
+
+**Brief:** scratch `u4/brief-ridden-fall.md`; base `9234c730`, branch `u4/l-ridden-fall`, PR base
+`u4/k-fire-kills-cook`, expected `Tier: FULL`.
+
+### 2026-12-18. THE RIDDEN-FALL FIX IS BUILT: PR #597 (FULL) `2ce4cb76`. REVIEWED. BEN RULES THE PRICE. AMENDMENT 1 (R1 TO R4) BRIEFED
+
+**#597, `u4/l-ridden-fall` `2ce4cb76b8cd1f0ce23ea132f70120b86eb2c9c9`** (tree `d0866e96`), one commit on
+`u4/k-fire-kills-cook` `9234c730`; 9 files; `Tier: FULL`. Not booted. CI on this head was NOT read: it is being amended.
+
+- **READ by the seat from origin:** `SummonWorldDamage.decide` gains `RIDDEN_FALL` (a FALL on a summon carrying a
+  player), `cancelsRiderFall` (a FALL on a player whose vehicle is a summon). `RpgListeners.onSummonDamaged` (LOWEST)
+  cancels the rider's fall first and leaves `RIDDEN_FALL` uncancelled; `onEnvironmentalDamage` (HIGH) lands a summon
+  victim with `applyDamageAs(Side.MOB, applied, <its own id>, ...)`. `SoulBond` and `BukkitCombatant`: comments only.
+- **Builder's word (READ with `javap`, 26.3 jar):** one `LivingEntity.causeFallDamage` call hands the same distance to
+  the passengers FIRST and then prices the vehicle; `Wolf` overrides nothing; a `mayfly` player raises no fall; the
+  blaze is in `fall_damage_immune`, so nothing changes for it. The wolf's flat-ground jump: apex 1.709, priced 0
+  (EXECUTED). Suite core 3812, storage 138, paper 4120, 0 failures; four mutations each red.
+- **THE BUILT PRICE (EXECUTED by the builder, `RerouteDamagePrice.of`, before Defense), a 160 wolf at GS 100:** 4
+  blocks 20; 5 blocks 40; 10 blocks 140; 11 blocks and up kills, at any gear score. The wolf's vanilla basis is 8 (it
+  is untamed), a player's is 20. If the rule failed Ben would take 17.5 at max 350 from a 4-block drop.
+- **The builder's call, CONFIRMED by the seat:** the fall lands as side MOB credited to the body. Left to the generic
+  reroute it would be SUMMON on SUMMON, which the sides guard refuses, and the fall would vanish.
+
+**BEN, asked "How hard should a fall hit a ridden summon?" with those figures: "Same share as a player
+(Recommended)".** The option read: the summon loses the same share of its health that a player loses of theirs; 5
+blocks 16 of 160, 10 blocks 56, dies at 23 blocks. (The seat's arithmetic from the builder's table; to be EXECUTED.)
+
+**First-pass review (Sonnet, READ only; never approves): no blocking defect.** The seat's rulings:
+
+1. A mark armed on a rider is no longer spent by his ridden landing and can outlive it (free later fall; a Sunder slam
+   that never slams). **THE SEAT'S BRIEF WAS WRONG** (its item F asked for exactly this). **FIX: R2**, the ridden
+   landing spends the mark as his own FALL did before.
+2. The summon arm is keyed on `isSummon` alone. **FIX: R3**, key it on the fall.
+3. The wiring test does not pin the LOWEST/HIGH order the rule stands on. **FIX: R4.**
+4. A mob-sourced FALL on a ridden summon now reads RIDDEN_FALL; no shipped cause does it. Recorded.
+5. A creative rider raises no fall and the summon still pays; Sunder and Solar Divergence have no riding gate. OPEN
+   FOR BEN, recorded.
+6. A bonded rider's seated fall used to be redirected at the rider's price; it is now the summon's own. Recorded.
+
+Amendment 1 (scratch `u4/amend-ridden-fall-1.md`) is with the builder: R1 Ben's price, R2 to R4.
+
+### 2026-12-18. BEN REPORTS A THIRD BUG: "when a knell hits a player, there is no hit sound". BRIEFED
+
+**Ben, verbatim:** "Bug, when a knell hits a player, there is no hit sound". Stop 4 stays open. Amendment 1 to #597 is
+still with its builder (resumed by message).
+
+**The cause, READ by the seat from `origin/u4/k-fire-kills-cook` `9234c730`:** `knell.yml`'s beam has `telegraph` and
+`fire` sounds, both played at the Knell (`MobBeamer.playSounds(mob, ...)`), up to 40 blocks from its target. The
+beam's damage lands through our own door with no vanilla event; `BukkitCombatant` then plays only "Manual red hurt
+flash for the ability path", `playHurtAnimation(0f)`, gated on `getNoDamageTicks() == 0`. No sound. So it is not the
+Knell alone: every our-door hit on a player flashes and is silent. INFERRED, not read: that vanilla's hurt sound comes
+only from its own damage path.
+
+**The seat's rule, a SEAT PLACEHOLDER OPEN FOR BEN:** a PLAYER hurt through our own door hears vanilla's own player
+hurt sound where and when the manual flash plays, behind the flash's own gate. Players only. A STOP if any hit would
+sound twice, a hit that dealt nothing would sound, a status would sound every tick, or the API offers no hurt sound.
+
+**Brief:** scratch `u4/brief-hurt-sound.md`; base `9234c730` (NOT `u4/l-ridden-fall`, which is being amended), branch
+`u4/m-player-hurt-sound`, PR base `u4/k-fire-kills-cook` for now; the seat re-homes it onto the amended #597 after
+both land. Expected `Tier: FULL` (`paper/**/adapter/**`).
+
+### 2026-12-18. THE HURT-SOUND BUILDER STOPPED (STATUS TICKS); THE SEAT RULES H1 TO H4 AND IT BUILDS
+
+**The builder STOPPED under the brief's own condition, pushing nothing** (base `9234c730` confirmed, no branch on the
+wire). Its read (READ with `javap`, paper-api and the 26.3 server jar; timing INFERRED):
+
+- The API exists: `LivingEntity.getHurtSound()` (a player's is `PLAYER_HURT`, may be null), `getSoundVolume()` 1.0,
+  `getSoundPitch()` IS vanilla's random voice pitch, `getSoundCategory()` PLAYERS. `Player.playSound` excludes the
+  player himself; `World.playSound(Location, ...)` excludes nobody.
+- Paths reaching the flash with a player victim: the Knell's beam, the Phage's blast, a Phalanx shot, a Skreel
+  pounce, PvP abilities and `PunchHits`, Ignite's blast, the armour strike, the dragon's contact and breath, the void
+  tick. Tokened reroutes and melee read at least 18 i-frame ticks when our task runs: the gate is closed, no double.
+  Every refusal (sides, creative, shield, Soul Bond) returns before the flash.
+- **THE STOP:** a Scorch tick reaches the door every 20 ticks; under Fire Resistance (a potion, the One of Us
+  accessory) vanilla's burn sets no i-frames, so each tick would sound: once a second. Wither: every 40 ticks.
+- **A defect it found, existing:** the flash does not check `dealt()`; an untracked or zero hit still flashes.
+
+**The seat's rulings:**
+
+- **H1.** One rule, no throttle, no status exception: once a second is the cadence at which vanilla itself sounds a
+  burning player, and the tick already flashes. **The brief's STOP condition was written against "many a second" and
+  named no figure; the seat's fault.** SEAT PLACEHOLDER, OPEN FOR BEN.
+- **H2.** The sound requires `dealt() > 0`; the flash's own line and condition are NOT changed (the flash-on-zero
+  defect is recorded, OPEN). The decision is a pure core function, test first.
+- **H3.** `World.playSound(Location, ...)` with the entity's own sound, category, volume and pitch, null-guarded, and
+  one trace line beside it.
+- **H4.** Recorded only: `MeleeFlash`'s inside-window PvP hit stays silent; mobs are not changed.
+
+### 2026-12-18. #597 AMENDMENT 1 IS BUILT (`37cefe73`). BEN REPORTS A FOURTH BUG: "tools can fully break". BRIEFED
+
+**#597, amendment 1, `u4/l-ridden-fall` `2ce4cb76` -> `37cefe732b8bec11ddb94682789a263b33d565ef`** (tree `3399ff62`),
+a fast-forward; 5 files. CI on it was IN_PROGRESS when read; it is read again before anything is built on it.
+
+- **READ by the seat from origin:** the rider arm now calls `safeLandings().consumeFall(rider)` after the cancel (R2);
+  `onEnvironmentalDamage` computes `riddenFall = SummonWorldDamage.isRiddenFall(cause, isSummon(target), <a Player
+  passenger>)`, prices with `isBarPuppeted(id) || riddenFall`, and the summon arm is `if (riddenFall)` (R1, R3).
+- **Builder's word (EXECUTED, `RiddenFallPriceTest`, before Defense), a 160 wolf at GS 100:** 4 blocks 8; 5 blocks
+  16; 10 blocks 56; 22 blocks 152; 23 blocks 160, a kill. They equal Ben's option text. The 20 is the existing
+  `DamageScale.VANILLA_BAR_POINTS`; no new number. The generic mob price did not move (an unridden wolf's 10 blocks is
+  still 140, tested). A bonded wolf's 10 blocks: 50.4 / 44.8 / 39.2 at Soul Bond 10 / 20 / 30%. If the rule failed, Ben
+  would take 17.5 at max 350 from a 4-block drop. Suite core 3814, storage 138, paper 4122, 0 failures; mutations 5
+  to 8 each red (its "original count" for 8 proved nothing; the red test did).
+- **READ with `javap` by the builder:** a passenger never reads on-ground (`Player.tick` sets it false), so
+  `SafeLandings.step` could not have cleared a rider's mark: R2 was needed.
+- **A consequence the amendment did not state:** a rider holding a mark has it spent while the wolf still pays its own
+  fall; before this PR a mark made a ridden landing free for both. In the PR body, OPEN FOR BEN.
+
+**Ben, verbatim (sent while the seat was reading the above):** "Bug, tools can fully break, tested on Iron Pickaxe"
+
+**The cause, READ by the seat from `origin/u4/k-fire-kills-cook` `9234c730`:** `Durability` floors our gear at
+`max - 1` ("never destroyed"). Weapons wear only by our own clamped call; `onShieldItemDamage` and `onArmorItemDamage`
+cancel vanilla's wear. Tools have no handler: vanilla wears them with no floor. `WeaponDurability.isHeldWeaponBroken`'s
+javadoc names it as "a future pass".
+
+**The rule:** the floor is the standing rule, extended to our tools. **SEAT PLACEHOLDER, OPEN FOR BEN:** a broken tool
+is inert as a broken weapon is: it breaks no block and its right-click uses are refused (otherwise the floor is an
+unbreakable tool); creative is not refused. Vanilla's wear amounts and our Unbreaking are not to change.
+
+**Brief:** scratch `u4/brief-tools-floor.md`; base `9234c730`, branch `u4/n-tools-never-break`, PR base
+`u4/k-fire-kills-cook` for now. **Three branches now sit on `9234c730`** (`l` amended, `m` building, `n` building);
+the seat re-homes them into one line, `l` then `m` then `n`, when they land. Stop 4 stays open.
+
+### 2026-12-18. THE HURT-SOUND FIX IS BUILT: PR #598 (FULL). RE-HOMED ONTO #597 (`3594d12d`) AFTER A STOP IN THE SEAT'S OWN SCRIPT
+
+**CI, read by the seat:** #597 head `37cefe73`, both runs `COMPLETED/SUCCESS`.
+
+**#598, `u4/m-player-hurt-sound`, built as `822af990`** on `9234c730`; 5 files; `Tier: FULL (reason 1)`. Not booted.
+
+- **READ by the seat from origin:** `BukkitCombatant` +9, directly after the unchanged flash block: if
+  `PlayerHurtSound.sounds(entity instanceof Player, entity.getNoDamageTicks() == 0, outcome.dealt())` then
+  `PlayerHurtSounds.play(...)`. Core's `sounds` is `victimIsPlayer && flashGateOpen && dealt > 0.0`. The paper helper
+  null-guards `getHurtSound()`, plays through `World.playSound(Location, ...)` with the entity's own category, volume
+  and pitch, and writes one `HURTSOUND` line when `mobTrace` is on.
+- **Builder's word:** now sound: the Knell's beam, the Phage's blast, a Phalanx shot, a Skreel pounce, the dragon's
+  breath, and PvP abilities when the gate is open. Do not: tokened melee, dragon contact, rerouted world damage
+  (vanilla sounded them; the gate is closed). Never reach the site: creative, shield, sides, Soul Bond's redirect.
+  Mobs stay silent. Suite core 3814, storage 138, paper 4121, 0 failures; four mutations each red (1 to 3 by
+  source-text pins, not by running `applyNow`). **No test proves anyone hears anything.**
+- **The trace switch is `mobTrace`** (the Knell's own `BEAM sound` lines are behind no switch; the seat's H3 assumed
+  one). Accepted by the seat: a gate row turns `/rpg mobtrace` on.
+
+**THE RE-HOME, AND A STOP IN THE SEAT'S OWN SCRATCH SCRIPT (recorded before the next step, standing ruling 3):**
+`merge3/rehome.sh` retargeted #598 to `u4/l-ridden-fall`, rebased, and STOPPED before any push: `range-diff 1 of 1`,
+but its raw diff hashes differed (`9ff225a372b0` against `6012dcbe7030`). **Cause, EXECUTED:** the two diffs differ in
+exactly two lines, `BukkitCombatant`'s blob `index` line and one hunk header (`@@ -574` against `@@ -576`), because
+#597 adds two comment lines above the site. `git patch-id --stable` is equal (`91ce65b12488e01b`), and with the index
+line and hunk numbers dropped the hashes are equal (`07d661bd476d`). The script's check was stricter than "the commit
+is unchanged". **Fixed in scratch only** (a `norm` filter; old copy kept as `rehome.v1.sh`), its control run (same
+content equal, a changed content line different), origin re-read (`l` `37cefe73`, `m` `822af990`), and **the whole
+step re-run:** `MOVED u4/m-player-hurt-sound 822af990 -> 3594d12d; 1 of 1 "="; wire EQUAL`. Nothing was pushed by the
+stopped run.
+
+A first-pass review (Sonnet) of `3594d12d` is running; its CI is read next. The tools builder is still working.
+
+### 2026-12-18. #598: CI GREEN ON `3594d12d`; THE FIRST-PASS REVIEW FOUND NO DEFECT, THREE PLACEHOLDERS FOR BEN
+
+- **CI, read by the seat:** #598 head `3594d12d`, base `u4/l-ridden-fall`, both runs `COMPLETED/SUCCESS`.
+- **First-pass review (Sonnet, READ only, ran nothing; never approves):** every refusal in `applyNow` (sides, creative,
+  shot, shield, the mage's gate, Soul Bond's redirect) returns before the new lines; `outcome` is never null there; a
+  summon body can never pass `entity instanceof Player`; the string building sits behind the trace check; no banned
+  pattern; nothing reachable from a packet thread. The wiring test catches the block moved above the flash,
+  duplicated, moved out of `applyNow`, or the flash's own line edited; it would not catch an extra conditional or an
+  early return added between the flash and the sound.
+- **Recorded, NOT changed, OPEN FOR BEN:**
+  1. A KILLING hit plays the hurt sound as well as the death sound (vanilla plays only the death sound). `dealt` is
+     not clamped to the health left, so an overkill hit sounds.
+  2. N door hits on a player in one tick give N sounds, as they already give N flashes: our door sets no i-frames.
+  3. The sound is always the generic player hurt, never vanilla's burning or drowning variant.
+- Not traced by the reviewer: whether a DOWNED player in the dragon fight can be hit through the door. Owed to the
+  gate's design.
+
+Update 4's bug fixes in one line so far: #596 `9234c730` -> #597 `37cefe73` -> #598 `3594d12d`, all CI green, none
+booted. The tools builder (`u4/n-tools-never-break`, on `9234c730`) has not reported.
+
+### 2026-12-19. THE TOOLS FIX IS BUILT: PR #599 (FULL) `950eba61`. THE SEAT'S READ. AMENDMENT 1 (T1 TO T3) BRIEFED
+
+**#599, `u4/n-tools-never-break` `950eba619df0996a5775d11c1f1062ae8eae7b57`** (tree `612bc4a4`), one commit on
+`9234c730` (still to be re-homed onto #598); 6 files, all additions; `Tier: FULL`. Not booted. CI not read: amended.
+
+- **READ by the seat from origin:** core `ToolWear.landed` cuts a wear through `Durability.wear` so it stops on
+  `max - 1`, only for a tool of ours; `refusesUse` is `ours && !creative && isBroken`. `ToolDurability` is thin wiring.
+  Seven handlers beside `onArmorItemDamage`: the floor on `PlayerItemDamageEvent` (HIGHEST) and on Paper's
+  `EntityDamageItemEvent` (a mob holding it); the refusals on `BlockBreakEvent` (LOWEST, with the notice),
+  `PlayerInteractEvent` right-click-block (DENY, silent), the two shear events, and a dispenser firing broken shears.
+- **Builder's word (READ with `javap`):** every `hurtAndBreak` raises `PlayerItemDamageEvent` before the break for a
+  player; a dispenser's shears raise none (closed by the dispense refusal); `getDamage()` is the amount after
+  vanilla's own Unbreaking roll. A cancelled `BlockBreakEvent` returns before the removal, drops, wear and XP. Suite
+  core 3817, storage 138, paper 4118, 0 failures; four mutations each red. **No test proves real mining or what the
+  client shows.**
+- **Findings in its report, and the seat's rulings:**
+  1. **OUR UNBREAKING DOES NOTHING ON A TOOL** (shipped; its tooltip promises fewer uses; nothing reads it for a tool,
+     and vanilla reads only its own). **FIX: T1**, through `Unbreaking.consumes`, one roll per point, before the floor.
+  2. **A broken pickaxe still mines our ore patches** (they pay on `BlockDamageEvent`). **FIX: T2.**
+  3. The stale "future pass" javadoc in `WeaponDurability`. **FIX: T3.**
+  4. **NOTHING REPAIRS GEAR IN PLAY**, tools or weapons: only `/rpg repair` and `/rpg durability`. **The seat told Ben
+     a broken tool is inert "until it's repaired"; that was said from memory and is wrong for play.** To be corrected
+     to him, and stated in the PR body. OPEN FOR BEN.
+  5. Still usable by a broken tool (floored, not refused): leash snip, equipment shear, a campfire, a copper-golem
+     statue. Recorded, OPEN FOR BEN. A broken tool still punches for 5: unchanged.
+  6. The gate's control row (a vanilla iron pickaxe breaks) is hollow in KIND: convert-on-arrival claims it. Owed to
+     the gate's design.
+  7. The builder's calls (the silent right-click refusal; the mob-held floor): CONFIRMED by the seat.
+
+Amendment 1 (scratch `u4/amend-tools-floor-1.md`) is with the builder. After it lands: re-home `n` onto `m`
+(`3594d12d`), a first-pass review, CI.
+
+### 2026-12-19. #599 AMENDMENT 1 IS BUILT (`cd11eb0a`) AND RE-HOMED ONTO #598 AS `afaeca3a`
+
+**#599, amendment 1, `950eba61` -> `cd11eb0a0910150ae92218ba17c74f83470f647b`** (tree `473fad4e`), a fast-forward; 7
+files. **Re-homed by the seat** (scratch `rehome.sh`, the fixed check): base read `u4/m-player-hurt-sound`
+`3594d12d`; `MOVED u4/n-tools-never-break cd11eb0a -> afaeca3a; 2 of 2 "="; diff identical but for line numbers; wire
+EQUAL`.
+
+- **READ by the seat from origin:** T1, core `ToolWear.wearToLand` returns `landed` unchanged at level 0 or for a
+  tool that is not ours; otherwise it asks `Unbreaking.consumes(level, roll)` once per point, stopping once the
+  consumed points fill the room above the floor, then floors what was consumed. `ToolDurability` reads the level with
+  `EnchantItems.activeLevel(item, keys, Unbreaking.ID)` and draws from `ThreadLocalRandom`. T2, `onMiningBlockDamage`
+  cancels and plays the tool notice when `ToolDurability.refuses(...) && mining.isSlotBlock(block)`, before the patch
+  is asked. T3, `WeaponDurability`: +3/-2, javadoc.
+- **Builder's word:** vanilla's own Unbreaking cannot also act on a tool of ours (`VanillaToolEnchantItems` carries
+  only Silk Touch, Fortune and Efficiency; READ). Suite core 3821, storage 138, paper 4119, 0 failures; mutations 5 to
+  7 each red (7 by a source-text test). **A PATCH HIT WEARS NO TOOL TODAY (READ):** an unbroken pickaxe mines our
+  ore patches for free. Recorded in the PR body, OPEN FOR BEN, not changed. A broken non-pickaxe tool on a slot now
+  gets the tool notice where it got "You need a pickaxe" (INFERRED).
+- **For the gate:** a real control for "a vanilla tool still breaks" needs a tool convert-on-arrival never claims
+  (one a mob holds, or a material with no `craft_result` claim); both INFERRED, untested.
+
+**The bug-fix line of update 4 is now one row:** #596 `9234c730` -> #597 `37cefe73` -> #598 `3594d12d` -> #599
+`afaeca3a`. A first-pass review (Sonnet) of #599 is running; its CI is read next.
+
+### 2026-12-19. #599: THE FIRST-PASS REVIEW FOUND ONE REAL DEFECT (THE BROKEN NOTICE). AMENDMENT 2 (N1, N2) BRIEFED
+
+**First-pass review (Sonnet, READ only) of `afaeca3a`:**
+
+- **DEFECT, confirmed by the seat from the code it had already read:** `ToolDurability.floorVanillaWear` returns at
+  `if (landed == amount) return;` before the notice, and asks `crossesIntoBroken` only in the cut branch. The
+  ordinary crossing (a pickaxe at 248 of 250 mining one block) lands on 249, broken, with no notice; the player first
+  hears of it at the next refused break. `ToolDurabilityWiringTest` pins that order. **The seat read this function
+  twice (the build and amendment 1) and did not see it. The seat's error.**
+- No finding in: the arithmetic (no overflow, never above `max - 1`, never more than vanilla's amount); other gear
+  (the `ours` test is the tool id, so weapons, bows, shields, armour, spears, rods and tridents are untouched); the
+  six refusals (one hand never affects the other; `DENY` on the item leaves doors and chests working); the patch arm
+  (an unbroken tool, a bare hand and a vanilla tool reach `mining.onBlockDamage` as before); threading and banned
+  patterns.
+- Pins missing from the wiring test: the creative exemption, `RIGHT_CLICK_BLOCK` and `DENY`, the dispenser's
+  `SHEARS` check, the cancels in the refusals.
+- Recorded, OPEN FOR BEN: a broken tool still hits (the builder READ it as a punch for 5; the reviewer inferred the
+  tool's vanilla damage: unexecuted either way); a broken tool's dig shows the crack and the block comes back; a
+  broken non-pickaxe on a patch now gets the tool notice in place of "You need a pickaxe"; the notice says "repair
+  it" and nothing repairs in play.
+
+**AMENDMENT 2** (scratch `u4/amend-tools-floor-2.md`), with the builder, from `afaeca3a`: N1, the whole wear decision
+becomes one pure core value (leave / set to N / cancel, and notify) EXECUTED in tests written first, so the notice
+follows the wear that crosses whatever happened to the amount; N2, the missing pins. Mutations 8 to 12. CI on
+`afaeca3a` is not read: the head is about to move.
+
+### 2026-12-19. #599 AMENDMENT 2 IS BUILT (`56d59e3d`). BEN: "small change, remove the sound from the bone whistle jump"
+
+**#599, amendment 2, `afaeca3a` -> `56d59e3d47ec369365f63631db6a91bfeaef059b`** (tree `b3fb5b4b`), a fast-forward; 4
+files. PR base `u4/m-player-hurt-sound`.
+
+- **READ by the seat from origin:** core `ToolWear.decide` returns `Decision(Action, amount, tellPlayer)`;
+  `tellPlayer = ours && landed > 0 && crossesIntoBroken(current, landed, max)` is computed BEFORE the three arms
+  (LEAVE when the amount lands whole, CANCEL when nothing lands, SET otherwise). `ToolDurability.floorVanillaWear` only
+  carries it out, and notifies when `tellPlayer && player != null`.
+- **Builder's word:** `ToolWearTest` 19 tests, executing every case the amendment listed (248 amount 1: LEAVE and
+  told); `ToolDurabilityWiringTest` 5, bounded by a method's own body; mutations 8 to 12 each red. Suite core 3838,
+  storage 138, paper 4133, 0 failures. The record's component is `tellPlayer`: `notify` does not compile.
+- CI on `56d59e3d`: being read.
+
+**BEN, 2026-12-19, verbatim: "small change, remove the sound from the bone whistle jump".**
+
+- **READ by the seat:** the growl is one `sound` step in `content/visuals/bone_whistle_leap.yml`, added 2026-12-17 on
+  his "Add a sound for the jump. The current bite". That visual plays at EVERY leap of the wolf, the rider's jump and
+  the wolf's own.
+- **The seat's reading:** remove the step; no leap of this wolf makes a sound, as before 2026-12-17. The dust puff
+  and the bite's own sound are untouched. The wolf's own leap going silent too is told to Ben.
+- Brief: scratch `u4/brief-wolf-jump-silent.md`; branch `u4/o-wolf-jump-silent` on `56d59e3d`, expected LIGHT. The
+  frozen `GATE-third-update` (its ask about the growl) is a record and is not edited.
+
+### 2026-12-19. #599 AND #600 ARE GREEN. BEN: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too"
+
+- **CI, read by the seat:** all fourteen of #585 to #591 and #593 to #599 `SUCCESS` on their heads (#599 on
+  `56d59e3d`).
+- **#600, `u4/o-wolf-jump-silent` `65618aa26aae9f655b39d4babfb9bdb2da0ce318`** (tree `d6bbcb0e`), one commit on
+  `56d59e3d`; `Tier: LIGHT`; 5 files. READ by the seat from origin: the `sound` step is gone from
+  `content/visuals/bone_whistle_leap.yml`, the dust step is unchanged; comments and one `PLAYTEST.md` line corrected;
+  no `src/main` Java, no `flavor:`, no gate or scenario file. Builder's word: `SummonLeapWiringTest` re-pinned to one
+  step and zero sound steps; the mutation (step restored) red; suite core 3838, storage 138, paper 4133. **CI on
+  `65618aa2`: both runs `COMPLETED/SUCCESS`.** The wolf's own leap is silent too (same visual): told to Ben.
+
+**BEN, 2026-12-19, verbatim: "Bug, Summons aren't taking damage to lava. Probably every environmental damage too".**
+
+- **Cause, READ by the seat:** `SummonWorldDamage.decide` returns REFUSED for every cause that is not VOID, KILL, a
+  ridden FALL or mob-sourced, and `onSummonDamaged` cancels it. A seat placeholder from the summons' first build,
+  never ruled by Ben; now ruled against.
+- **READ (javap, 26.3 server jar):** `Blaze.isSensitiveToWater()`; `LivingEntity` deals drown damage when
+  `isSensitiveToWater() && isInWaterOrRain()`. **Asked, Ben chose: "Both, as in the normal game"** (the Blaze
+  Lantern's blaze is hurt by water AND rain). The seat told him a blaze dying under its rider drops him with normal
+  fall damage, and gave "roughly ten seconds in the rain" as its own estimate (INFERRED, unexecuted).
+- **The seat's rulings in the brief (scratch `u4/brief-summons-world-damage.md`):** S1, every `DamageCause` classified
+  explicitly; the environmental ones LAND, entity-dealt ones and potion effects stay as today (a player's vanilla hit
+  on a summon still does nothing). S2, the price is the player's share, Ben's 2026-12-18 ruling for the ridden fall
+  extended to every world cause (SEAT PLACEHOLDER, OPEN FOR BEN). S4, SUFFOCATION and CRAMMING stay refused, because
+  we resize and position summons ourselves (SEAT PLACEHOLDER, OPEN FOR BEN). An unridden fall now lands.
+- Branch `u4/p-summons-world-damage` on `65618aa2`, FULL. The builder stops if a cause would land every tick, if a
+  new number is needed, or if a player's attack could newly hurt a summon.
+
+### 2026-12-19. BEN: "Bug, when a player is in lava, the lava sound plays every tick". THE CAUSE AS FAR AS READ; NO BUILDER YET
+
+- The summons builder (`u4/p-summons-world-damage`, on `65618aa2`) is running; it edits `onSummonDamaged` and
+  `onEnvironmentalDamage`.
+- **BEN, 2026-12-19, verbatim: "Bug, when a player is in lava, the lava sound plays every tick".**
+- **READ by the seat (javap, 26.3 server jar):** `Entity.lavaHurt(BlockPos)` calls `hurtServer(..., lava, 4.0f)` and,
+  when it returns true and `shouldPlayLavaHurtSound()`, plays `SoundEvents.GENERIC_BURN` at 0.4.
+- **READ by the seat (`RpgListeners.onEnvironmentalDamage`, its own comment):** "The token we are about to write
+  becomes vanilla's lastHurt, which destroys its ratchet for any cause whose cadence IS the invulnerability window --
+  lava and suffocation measured at 20 Hz". `TOKEN_DAMAGE` is 0.01; our `DamageWindow` owns the damage cadence.
+- **INFERRED, not yet confirmed:** the tokened event makes `hurtServer` return true on every tick in lava, so
+  vanilla plays the burn sound 20 times a second, including on ticks where our window deals nothing. Whether this is
+  as old as the token, or arrived with a Paper upgrade, is unread.
+- **A searcher (Explore, read only) is reading** the absorbed branch, `DamageWindow`'s account of the dead
+  alternatives, `hurtServer`'s ratchet and return value on a cancelled event, `shouldPlayLavaHurtSound`, and which
+  other vanilla sites play a sound on a true return. **No builder is briefed until it reports**, and the fix stacks on
+  the summons PR, because both touch `onEnvironmentalDamage`.
+- This also bears on the summons brief's item A (the cadence): lava's EVENT is 20 Hz by the code's own comment; the
+  window, not the event, sets how often damage lands.
+
+### 2026-12-19. THE LAVA SOUND: THE SEARCHER CONFIRMS THE CAUSE; THE SEAT'S RULING L1; THE BRIEF WAITS FOR ITS BASE
+
+**Searcher (Explore, READ only, `65618aa2` and javap on the 26.3 server jar):**
+
+- `onEnvironmentalDamage` writes `event.setDamage(TOKEN_DAMAGE)` on all three exits after
+  `damageWindow.claim(...)`, the ABSORBED exit (`toDeal <= 0.0`) included; none cancels.
+- `LivingEntity.hurtServer` (26.3): the ratchet compare is before the Bukkit event; `lastHurt` is written AFTER it,
+  from the event's own amount (so about 0.01); a CANCELLED event returns false before `lastHurt` and the cooldown; an
+  uncancelled 0.01 returns TRUE. On the ratchet path vanilla skips the hurt sound, flash and knockback, and still
+  returns true.
+- `Entity.lavaHurt` plays `GENERIC_BURN` on a true return; `shouldPlayLavaHurtSound()` is `true` for everything but
+  an item entity. So the sound plays on EVERY lava event: 20 a second, and per lava block touched on a large hitbox.
+  Vanilla plays it about twice a second.
+- The only other vanilla site with a side effect on a true return is `causeFallDamage` (one event, not periodic).
+- `DamageWindow`'s "Cancel" bullet argues against cancelling EVERY tick in place of the token (written before the
+  window owned the cadence); it does not address cancelling only absorbed ticks. The handler's javadoc ("tokening
+  rather than cancelling is what preserves it") is stale against `DamageWindow`.
+- No test pins the absorbed exit. `OWN THE CADENCE` dates from `4dd23211` (2026-09-07, #57). The sound is recorded
+  nowhere as known: it has been there since then.
+
+**THE SEAT'S RULING, L1:** in `onEnvironmentalDamage` only, the absorbed exit CANCELS the event; every landing exit
+keeps its token. The burn sound then follows the hit that lands (every 10 ticks). The scorch and wither gates, the
+void tick and the window's constants are out of scope.
+
+**Brief written (scratch `u4/brief-lava-sound.md`), NOT sent:** its base is the summons PR, because both edit that
+handler, and the summons builder has not reported. The builder must first say whether an absorbed tick can fall on
+vanilla's NORMAL path (there, today's token plays a full hurt flash and sound for no damage, and a cancel would
+remove them), and list every later listener that would stop seeing absorbed ticks; it stops if either is not a
+corner.
+
+### 2026-12-19. THE SUMMONS FIX IS BUILT: PR #601 (FULL) `f13e1ada`, CI GREEN. THE SEAT'S READ; A FIRST-PASS REVIEW IS RUNNING
+
+**#601, `u4/p-summons-world-damage` `f13e1adaa950d80f3224828fb58c269e98fa5d38`** (tree `2ee05dc3`), one commit on
+`65618aa2`; 8 files; `Tier: FULL (reason 1)`. Not booted. **CI: both runs `COMPLETED/SUCCESS` on `f13e1ada`.**
+
+- **READ by the seat from origin:** `SummonWorldDamage.treatment` is a switch with no default over every
+  `DamageCause`: 17 LANDS, SUFFOCATION and CRAMMING REFUSED, the rest AS_BEFORE. `decide` keeps its order (VOID, KILL,
+  a ridden FALL, a mob's hit) and then returns `WORLD_HIT` for a LANDS cause. `onSummonDamaged`:
+  `case RIDDEN_FALL, WORLD_HIT -> { }`. `onEnvironmentalDamage`: the key `isRiddenFall(...)` is now
+  `isWorldHit(cause, summon)`, into the same price basis and the same `applyDamageAs(Side.MOB, ...)` arm.
+- **Builder's word:** nothing lands every tick (every LANDS event passes `damageWindow.claim`; executed, eight lava
+  events a tick for 200 ticks land 20 times). **Its executed table, 160-health wolf at gear score 100:** lava 32 a
+  hit, twice a second, dead in 40 ticks; fire tick 8 once a second; magma 8 twice a second; a wolf's drowning 16 a
+  second after its air runs out; a blaze in rain or water 8 twice a second (dead in 190 ticks, about 9.5 s); cactus
+  8; freeze 8 every two seconds; lightning 40; an unridden fall of 5 blocks 16, of 10 blocks 56. The mini golem
+  (320) pays double and dies in the same times. The ridden fall's figures did not move.
+- **READ by the builder (javap, tags):** vanilla never raises fire or falls for the blaze, nor falls or drowning for
+  the iron golem; the guardian takes no damage out of water. Lava sets 15 s of fire, so a wolf that leaves lava burns
+  for about 120 more (INFERRED): lava is usually fatal to it.
+- **A summon's death by world damage:** the normal death path; drops and XP wiped; rider ejected; **no message to
+  the owner** (READ by the builder).
+- **Suite:** core 3841, storage 138, paper 4135, 0 failures; six mutations each red (M4 and M6 by source-text pins).
+- **OPEN FOR BEN, recorded:** LIGHTNING lands, so a player's Channeling trident in a storm can hurt a summon standing
+  by (the builder's call, the seat accepts: the bolt is weather); a bed or respawn-anchor blast lands; the Eye moves
+  by velocity and may take a FALL (INFERRED); S2's extension; S4.
+- **A frozen row will read otherwise if re-run:** `GATE-summoner.yml` SM8A ("WORLD DAMAGE REFUSED"). A record, not
+  edited.
+
+The lava-sound brief's base is this PR; it is sent after the review reports.
+
+### 2026-12-19. #601: THE FIRST-PASS REVIEW. ONE HARDENING (W1), ONE DESIGN CONSEQUENCE FOR BEN (SOUL BOND). AMENDMENT 1 BRIEFED
+
+**First-pass review (Sonnet, READ only) of `f13e1ada`:**
+
+- **F1, accepted by the seat as W1:** `onEnvironmentalDamage` returns at `!adapters.stats().tracks(id)` before the
+  token and the floor. A WORLD_HIT (and, since #597, a RIDDEN_FALL) is now left uncancelled at LOWEST, so a summon
+  body with no stats entry would take vanilla's full amount on its real vanilla health. A summon is tracked at spawn
+  (`SummonService`, `bootstrapIfAbsent`); whether a body can outlive its entry is unread. **Fix: a world cause lands
+  only on a tracked body; otherwise it is refused, as before 2026-12-19.**
+- **F2, a consequence, NOT changed, OPEN FOR BEN:** Soul Bond redirects a rider's own world damage (priced on the
+  rider's max) onto his bonded summon; the summon's own hazard now lands too. A bonded summon ridden through lava or
+  deep water pays twice. Before this PR it paid only the rider's.
+- **F3, design, OPEN FOR BEN:** player-caused hazards that now reach a summon, his own or another player's: placed
+  fire or lava, a dropped anvil, a Channeling bolt, a bed or anchor blast. Primed TNT's cause is unread.
+- No finding in: `VanillaDamagePolicy` (every LANDS cause is REROUTE); double pricing (`mobSource` is computed only
+  for a player victim); the price (20 percent of the summon's own bar for lava at any gear score; no NaN path); the
+  kill credit (no killer, no souls, no XP; drops cleared at HIGHEST; `FireKill.cooks` cannot fire on a null
+  element); the cadence (the summon arm is after the claim and the absorbed exit); the totality test (33 constants,
+  each in exactly one row).
+- The table test's vanilla amounts and raise rates are hand-entered (READ from the jar), and its burn-after-lava row
+  models an endless burn: it says nothing about burn length. Nothing executes `RpgListeners`.
+
+**AMENDMENT 1** (scratch `u4/amend-summons-world-1.md`), with the builder: W1; W2 (a stale name in a test's javadoc).
+The lava-sound builder starts on the amended head.
+
+### 2026-12-19. BEN: "We need to do a Durability Balance across all items"; AND "does the blaze lantern drop in update 3?"
+
+- **His question, answered from origin (READ by the seat):** no. `origin/master`'s loot files have no `blaze_lantern`
+  entry; the 1-in-40 drop is #593 (`u4/h-blaze-lantern-drop`, `drops.yml`), update 4, unmerged. Told to Ben.
+- **BEN, 2026-12-19, verbatim: "We need to do a Durability Balance across all items".** No numbers given. A searcher
+  (Explore, READ only, at `f13e1ada`) took a census; the condensed copy is scratch `u4/durability-census.md`.
+- **The census, the searcher's word:** 94 items have durability (melee 8, spears 8, ranged 15, tools 29, armour 32,
+  shields 2); 14 weapons (every mage and summoner weapon, the Bone Club, the Broken Bottle) and all accessories have
+  none. **Every maximum is the vanilla material's, except the two slingshots (authored 384).** So durability follows
+  the material, not the rarity: every bow from common to legendary is 384, every crossbow 465, the Soul Knife 250,
+  gold 32, netherite 2031. Every wear event is a flat 1 (a weapon's basic attack only; each worn armour piece a hit
+  taken; a shield a block; a tool vanilla's amount). Unbreaking I, II, III multiplies expected life by 2, 3, 4.
+  Nothing repairs in play (Ben, 2026-09-21, in `NEXT.md`: "repair is a later conversation").
+- **Gaps the searcher INFERRED, unverified:** the Breacher never wears though its own file says it does; vanilla wear
+  on a minted MELEE weapon is neither cancelled nor floored, so a spear's Lunge or a sword mining blocks could
+  destroy it (the tools bug's sibling); an ore-patch hit wears nothing.
+- **Stop 3:** the balance itself is Ben's design. Asked: what the numbers should follow, and whether repair is part
+  of this pass.
+
+### 2026-12-19. #601 AMENDMENT 1 IS BUILT (`66c84916`), CI GREEN. BEN ON DURABILITY: HE WANTS EVERY ITEM'S NUMBER FIRST; "Yes, add repair"
+
+**#601, amendment 1, `f13e1ada` -> `66c849161d13284e4afa6157be032b5a88619766`** (tree `fd7a1e41`), a fast-forward; 5
+files. **CI: both runs `COMPLETED/SUCCESS` on `66c84916`.**
+
+- **READ by the seat from origin:** `decide(cause, mobSourced, carriesPlayer, tracked)` calls the three-argument rule
+  and returns REFUSED when the body is untracked and the outcome is WORLD_HIT or RIDDEN_FALL; `onSummonDamaged` passes
+  `adapters.stats().tracks(body.getUniqueId())`. A tracked summon pays exactly what it paid at `f13e1ada`.
+- **Builder's word:** mutations 7 and 8 each red; suite core 3841, storage 138, paper 4137, 0 failures. No ordinary
+  path leaves a summon body without a health record (READ; bodies are not persistent). A summon's Defense is 0
+  because mobs are never reconciled (its first reason was wrong; the comment is corrected).
+- **A CORRECTION BY THE BUILDER, READ from the 26.3 jar:** primed TNT raises BLOCK_EXPLOSION, not ENTITY_EXPLOSION,
+  so **any TNT, the owner's own included, now damages a summon.** In the PR body under OPEN FOR BEN. Not yet told to
+  Ben by the seat.
+
+**The lava-sound builder is sent** on this head (`u4/q-lava-sound`, PR base `u4/p-summons-world-damage`).
+
+**BEN ON THE DURABILITY BALANCE, 2026-12-19 (two answers to the seat's ask):**
+
+- To "what should the new numbers follow?": **"Before I give numbers I want to see the numbers of every item"**.
+- To "should repair be part of this durability pass?": **"Yes, add repair"**. He described no design; the seat asks
+  him where repair happens and what it costs.
+- **READ by the seat (the test table `ShippedDurability.MAX_DAMAGE` and every weapon file's rarity, material and
+  class at `66c84916`):** the census's numbers match. The full list is given to Ben in the seat's message.
+
+### 2026-12-19. THE LAVA-SOUND BUILDER IS RUNNING. BEN GIVEN EVERY ITEM'S DURABILITY. HIS REPAIR RULINGS. TWO SEARCHERS SENT
+
+- **The lava-sound builder** is running on `66c84916` (`u4/q-lava-sound`).
+- **Ben was given the full durability list** (every durable item by name, with the 24 that have none) in the seat's
+  message, and told: send the numbers per item or per group; anything not mentioned stays as it is. **His numbers are
+  awaited; nothing is briefed for the balance.**
+- **BEN ON REPAIR, 2026-12-19 (two answers to the seat's ask):**
+  - "where should a player repair an item?": **"Our Anvil screen (Recommended)"**.
+  - "What should a repair cost the player?": **"The item's own material (Recommended)"**. The option he chose read:
+    iron ingots repair iron gear, diamonds diamond gear, each one restoring a quarter of the bar, as in the normal
+    game; for items with no obvious material (bows, crossbows, slingshots, shields, Soul Knife, Skreel Spear) the
+    seat sets placeholder materials for him to change.
+- **Two searchers (Explore, READ only, at `66c84916`) are reading before any brief:**
+  1. the Anvil screen (its slots, what it does and charges today, the house pattern for a screen that consumes
+     items, what identifies an item's material, vanilla's repair materials in the 26.3 jar, the tier);
+  2. the census's four INFERRED gaps (the Breacher never wearing; vanilla wear destroying a minted sword or spear by
+     block-breaking, a vanilla hit or Lunge; an ore-patch hit wearing nothing; `carryWear` copying raw damage when a
+     maximum changes, which is what a rebalance does to every item players already hold).
+- **Not yet told to Ben:** any TNT, his own included, now damages a summon (#601's amendment report).
+
+### 2026-12-19. BEN'S DURABILITY NUMBERS, BY RARITY
+
+**BEN, 2026-12-19, verbatim:**
+
+```
+Here's what I want for the durability
+Common - 596
+Uncommon - 988
+Rare - 1365
+Epic - 2051
+Legendary - 3862
+Exotic - 5680
+```
+
+**The seat's reading (told to Ben; nothing is briefed until the two searchers report):**
+
+- Every item that HAS durability today takes its rarity's number: weapons, spears, tools, every armour piece, both
+  shields. The material and the tier no longer set it. So every common is 596 (a wooden pickaxe and an iron one
+  alike; gold rises from 32), and **diamond and netherite gear (uncommon) FALLS from 1561 and 2031 to 988**. All four
+  pieces of an armour set carry the same number. No exotic item exists yet; its 5680 is in the table for when one
+  does.
+- The 14 weapons and the accessories that have NO durability today keep none: his ruling of 2026-12-11 stands
+  ("Unbreaking shouldn't be available on magic weapons as they don't have durability"). The seat does not read
+  "all items" as overturning it; said to him so he can.
+- What a use costs is unchanged (a flat 1; a tool vanilla's amount), and Unbreaking's curve is unchanged.
+- The slingshots' authored 384 was the seat's reading of his "a bow" (OPEN FOR BEN); the rarity number replaces it.
+- **How it will be built (the seat's design, to be confirmed against the reads):** one rarity-to-durability table
+  in content, written onto each minted stack as its own max-damage component, which `WeaponDurability.maxOf` already
+  reads first.
+- **OPEN, AND A STOP-7 QUESTION FOR BEN ONCE THE SEARCHER HAS READ `carryWear`:** what happens to gear players
+  already hold when its maximum changes. If raw damage is copied, a diamond sword with 1000 used of 1561 becomes 1000
+  of 988 and is instantly broken.
+
+### 2026-12-19, about 02:15. BEN'S COMPUTER CRASHED MID-SESSION. A NEW SEAT SESSION: WHAT WAS LOST, WHAT IS RE-SENT
+
+**BEN, 2026-12-19, verbatim:** "You are the seat", then "My computer crashed mid session, can you resume what we
+were working on".
+
+- **READ by the seat from the wire:** 21 heads. master `da6b07c6`; #592 `461f3ce6`; the stack #585 to #601 reads
+  head for head as the entries above record, tip #601 `66c84916`, each of its 17 links an ancestor of the next;
+  #564 `b3a6e2dd`, #566 `467031a4`, #567 `7cb6d2e7`. CI on #599, #600 and #601: both runs `pass` on each.
+- **What the crash took.** The lava-sound builder was cut off at about 01:58, before any commit. Its work is SIX
+  files staged in its own worktree (`.claude/worktrees/agent-acf775cc896834683`, local branch `u4/q-lava-sound` on
+  `66c84916`); nothing of it is on the wire. One full `clean verify` had printed BUILD SUCCESS at 01:57:07 (its scratch
+  log, the tail read by the seat); no mutation log survives; its report (A to F) is lost. Both searchers' reports
+  (the Anvil screen; the census's gaps) are lost. No other process of the old session is running.
+- **The four helper types are not loaded in this session.** Each role runs through the general helper with the
+  role's model and its file's text (`.claude/agents/` on `docs/seat-helpers`), as section 12 allows.
+- **Re-sent, 02:10:**
+  1. A new builder (Opus) RESUMES the lava sound in the same worktree. It treats the staged change as a draft it
+     did not write, re-establishes A to F itself, runs the three mutations, the final suite and the sweep, then
+     commits, pushes `u4/q-lava-sound` and opens the PR. The original brief binds it; its two `Claude-Session:`
+     lines are withdrawn. The seat glanced at the staged draft only to brief the resume (a named pure decision
+     `RerouteTick.decide`, the absorbed exit cancels, comments corrected); its review is from origin, after the push.
+  2. Two searchers (Explore on Haiku, READ only, in the clean worktree at `66c84916`): the Anvil screen and how an
+     item is identified; and the census's gaps, every re-mint of held gear, where a maximum is written, and the
+     tests that pin maxima. **Vanilla's repair materials are a jar READ and were NOT given to a searcher**; owed by
+     the seat or the repair builder.
+- **READ by the seat (`66c84916`): `GearItems.carryWear`** writes `Durability.clamp(worn.getDamage(), max)` onto the
+  fresh item: the USES SPENT are copied, clamped to the new maximum less one. So where a maximum FALLS below the
+  uses spent, the item arrives BROKEN (inert, kept, repairable), never destroyed: a diamond sword 1000 used of 1561
+  becomes 987 of 988. Where a maximum RISES, the item keeps its uses spent and gains the difference. The entry
+  above said "instantly broken"; that is the sense. When each stored place is re-minted is the searcher's read.
+- **Stop 7, ASKED of Ben in the seat's message:** what held gear's wear becomes under his new numbers. The seat's
+  recommendation: keep the same share of the bar.
+- **Told to Ben in the same message (owed since #601's amendment 1):** any TNT, his own included, now damages a
+  summon.
+- The crashed session's scratch survives (`...\claude\s\680958642095\scratchpad`, briefs under `u4\`); this
+  session's is `...\claude\s\334889395454\scratchpad`, with a worktree `wt-seat` on `docs/seat-handoff` that is
+  never built in.
+
+### 2026-12-19, about 02:25. STOP 7 ANSWERED: BEN RULES HELD GEAR. "Keep the same share of the bar"
+
+- **The seat's ask, as Ben read it:** "Which do you want for gear players already hold: (1) keep the same share of
+  the bar, (2) keep the uses spent, as the code does today, or (3) everything arrives fully repaired once?" He was
+  told that under (2) diamond and netherite gear with more than 988 uses spent would arrive broken (kept,
+  repairable, unusable until repaired), and that the seat recommended (1): "a sword at half stays at half".
+- **BEN, 2026-12-19, verbatim: "Keep the same share of the bar".**
+- **What it binds (the seat's reading):** when an item a player already holds takes its rarity's new maximum, its
+  wear is rescaled so the bar shows the same fraction before and after. Nothing arrives broken that was not broken;
+  nothing is repaired by the update. The rounding, and what an item already at its floor becomes, are the seat's to
+  rule in the brief, with the numbers executed in a test.
+- **Also told to Ben, no answer asked or given:** any TNT, his own included, now damages a summon (#601).
+- Nothing is briefed for the durability balance or for repair: both wait for the two searchers. The lava-sound
+  builder is still running.
+
+### 2026-12-19, about 02:20. BOTH SEARCHERS REPORTED; VANILLA'S REPAIR MATERIALS READ; THE DURABILITY BRIEF IS WRITTEN, NOT SENT
+
+**A correction to the two entries above, the seat's error:** their headings say "about 02:15" and "about 02:25", and
+the first says "Re-sent, 02:10". Those were guesses written without reading the clock. Their commits are stamped
+02:05:26 and 02:07:11; the helpers were sent at about 02:03.
+
+**Searcher 1 (the Anvil screen), its word unless marked:**
+
+- The screen is `AnvilMenu` with `AnvilMenuLayout`, `AnvilButton`, `AnvilFace`, and core's `anvil` package. Every anvil
+  block and the hub's Anvil station open it. It does ONE thing today: it raises the target's gear score to the
+  donor's, destroys the donor, and charges XP by the target's rarity (10, 16, 25, 40, 60, 90 levels) after a
+  3-second confirm. **READ by the seat:** slots TARGET 20, DONOR 22, OUTPUT 24 (a preview, never takeable), CONFIRM
+  31, INFO 8, BACK 48, CLOSE 49; both inputs accept one item of ours at a time and refuse anything else.
+- Returning items: `Menu.returnEverything()`, clear the slot and then give. No test constructs `AnvilMenu`.
+- An item's id, kind, rarity and material come from its definition (`GearItems`, `GearDefinition.rarity()`).
+- `/rpg repair` sets damage to 0; `/rpg durability damage|repair|set` goes through `WeaponDurability`. Both DEV.
+- **READ by the seat, `docs/NEXT.md`, PARKED - DURABILITY REPAIR:** repair's home was deliberately left undecided
+  there, and "Anything proposes a second use for the anvil screen" is one of its triggers: "The cell at 31 is
+  taken ... a third function now needs a layout conversation for real". Ben has since chosen the Anvil screen
+  (2026-12-19). The layout of repair inside it is not designed; it is a player-facing choice.
+
+**Searcher 2 (the gaps), its word unless marked:**
+
+- **The Breacher never wears**, though its own file says it wears "exactly as the Boltor does": wear is charged only
+  to a basic attack (first damage effect `weapon_damage`), and the Breacher's is a literal `damage: 40`. The Dragon's
+  Breath does not wear and says so. The Skreel Spear's jab wears; its Pounce does not. OPEN FOR BEN.
+- **Vanilla wear on our swords and spears passes through untouched**: of the four `PlayerItemDamageEvent` handlers,
+  one cancels shot weapons, one shields, one armour, and the tools' floor (#599) acts only on a tool id. Whether
+  vanilla can take one from below the floor to destroyed, and whether a landed hit wears twice (ours and
+  vanilla's), are jar READs nobody has done. **Owed: its own small brief, after the durability PR.**
+- A hit on an ore patch wears no pickaxe (the handler's own javadoc says so).
+- **Re-mints of held gear:** join (`GearRefresher`, the player's own inventory), `/rpg refresh`, an enchant write,
+  the enchant table, the grindstone; an arrival conversion mints and carries wear. Nothing walks an ender chest, a
+  chest in the world or an item frame. So an item sitting in a chest keeps its old maximum until its holder joins
+  with it in the inventory.
+- Rarity is on every definition and reachable in each of the four mints. The only writer of a maximum is
+  `SlingshotItems.applyDurability`. **READ by the seat:** that method, `WeaponItems.mint`'s call of it,
+  `WeaponLoader`'s `max_damage` (refused off a slingshot), `slingshot.yml` (`rarity: common`, `max_damage: 384`),
+  `ToolDurability.floorVanillaWear` and `ToolWear.decide`, `carryInstanceData`, `ArrivalConverter.convert`.
+- About 29 test classes read `ShippedDurability.MAX_DAMAGE`; two tests pin `maxOf`'s body text; sixteen gate
+  documents and three scenario files quote the old maxima (records, not edited).
+
+**READ by the seat (javap and the tag files, 26.3 server jar): vanilla's repair ingredients.** Wooden tools and the
+shield: any planks. Stone: cobblestone, blackstone or cobbled deepslate. Copper, iron, gold, netherite: their ingot;
+diamond: a diamond. Armour: leather takes leather; chainmail and iron take an iron ingot; gold, copper, diamond,
+netherite as the tools. The bow (384), the crossbow (465) and shears (238) declare NO repair ingredient. **The
+seat's placeholders, told to Ben, for the repair brief:** string for bows, crossbows and slingshots; an iron ingot
+for shears (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN).
+
+**THE DURABILITY BRIEF (scratch `u4\brief-durability-by-rarity.md`), written, NOT sent: it waits for its base, the
+lava-sound branch.** Branch `u4/r-durability-by-rarity`, FULL. The seat's rulings in it:
+
+- D1, one table `content/durability.yml`, Ben's six numbers, a strict loader, the value pure in core.
+- D2, the durable set does not change; each of the four mints writes its rarity's number as the stack's own
+  maximum; `maxOf` is untouched.
+- D3, a slingshot is durable because it is a slingshot; the authored `max_damage` key goes.
+- D4, Ben's ruling as `Durability.rescale(oldDamage, oldMax, newMax)`, whole numbers only: equal maxima are the
+  identity; 0 stays 0; broken stays broken; otherwise the share rounded half up, capped so nothing arrives broken
+  that was not. The whole grid is executed, not samples.
+- D5, no new trigger: an item takes its number where it is re-minted today.
+- D7, a frozen gate's numbers test splits its constant (frozen against the gate's document, live for today), as
+  ruled on 2026-12-18 for R1. No gate document or scenario is edited.
+- Not in it: repair, the Breacher, vanilla wear on swords and spears.
+
+The lava-sound builder is still running; `u4/q-lava-sound` is not on the wire.
+
+### 2026-12-19, 02:14 (clock read). BEN RULES THE BREACHER: "Yes, the Breacher should wear one a shot"
+
+**A correction, the seat's error again:** the entry above is headed "about 02:20"; its commit is stamped 02:12. From
+this entry on a time in a heading is read from the clock or left out.
+
+- **The seat's ask, as Ben read it:** "Should the Breacher wear one durability a shot, like the Boltor?" He was told
+  its own notes say it should, that the code wears a weapon only on a basic attack and the Breacher's shot does not
+  count as one, and that the Dragon's Breath also never wears and is written down as intended.
+- **BEN, 2026-12-19, verbatim: "Yes, the Breacher should wear one a shot".**
+- **What it binds (the seat's reading):** the Breacher only. The Dragon's Breath and the Skreel Spear's Pounce stay
+  as they are. How the Breacher's shot comes to be charged (the rule today is "first damage effect is
+  `weapon_damage`", and the Breacher's is a literal `damage: 40`) is mechanism, the seat's, to be chosen from a READ.
+- **Told to Ben in the same message, no answer asked:** an ore-patch hit wears no pickaxe; vanilla wear can still
+  reach our swords and spears with no floor, and the seat will brief the tools' floor (#599) for weapons as following
+  from his tools ruling; repair's layout will be shown to him before anything is built.
+- **Not briefed yet.** The Breacher's wear and the weapons' floor go in ONE brief ("the wear gaps"), stacked after
+  the durability PR, so the wear code is edited by one builder at a time.
+- The lava-sound builder has run four mutations and is in its final verify (its scratch files, read by name and
+  time only); `u4/q-lava-sound` is not on the wire.
+
+### 2026-12-19, 02:21 (clock read). THE LAVA SOUND IS BUILT: PR #602 (FULL) `38702c40`. THE SEAT'S READ. THE DURABILITY BUILDER IS SENT
+
+**#602, `u4/q-lava-sound` `38702c405545acc59a878f08bd79d9ce32d09c23`** (tree `71eff5ce`), one commit on `66c84916`;
+6 files (6/0, 38/0, 82/0, 1/0, 21/12, 94/0); `Tier: FULL (reason 1)`; PR base `u4/p-summons-world-damage`. Not booted.
+The wire has 22 heads.
+
+- **READ by the seat from origin:** an ancestor link, one commit; every changed blob has 0 carriage returns; the
+  only code lines that changed are the import and the absorbed exit of `onEnvironmentalDamage`
+  (`if (RerouteTick.decide(toDeal) == RerouteTick.Vanilla.CANCEL) { event.setCancelled(true); return; }` in place of
+  the token and the floor); `RerouteTick.decide` is `toDeal <= 0.0 ? CANCEL : TOKEN`; the wiring test bounds the
+  handler's own body and pins two cancels and three tokens. The PR's title, base, head, tier line and last line read
+  back as the builder reported; no session line, no personal detail.
+- **A FINDING ABOUT THE SEAT'S OWN INSTRUMENT.** RULEBOOK section 3 gives `git show <ref>:<file> | grep -c $'\r'`
+  for the carriage-return count. In this session's Git Bash that grep answered 229, 38, 82, 99, 5090 and 94 on the
+  six blobs (their line counts), and answered 2 on a two-line control file with no carriage return: it matches
+  every line. `tr -cd '\r' | wc -c` answered 1 and 0 on the two controls and 0 on all six blobs. **The reading
+  above is the `tr` one.** The rule book's line is not edited here; the next seat should not trust the grep form.
+- **Builder's word (the resumed builder, Opus):** it kept the staged draft after reading every line, changing one
+  javadoc phrase ("nothing else of vanilla's either" overstated). Suite core 3846 (1 skipped), storage 138, paper
+  4139, 0 failures; the sweep CLEAN, 0 MIXED; four mutations each red (the three briefed, and its own: the decision
+  always CANCEL).
+- **Its A to F, in short (its word; the tick figures are EXECUTED in a scratch model of the bytecode, not a
+  capture):** burn sounds for a player in lava fall from 20 a second to 2, landings unchanged (20 in 200 ticks);
+  a golem touching eight lava blocks gets 1 sound a landing, not 8 a tick. **B, a corner:** when another hit (a
+  mob's, a shot) arms vanilla's cooldown just before the victim's first lava hit, the two clocks were out of step
+  and the hurt flash fell on ticks that dealt nothing for the whole stay; now the flash comes with the damage. **C:**
+  no listener, trace or gate line depends on seeing an absorbed tick. **F, what a cancelled tick no longer does:**
+  vanilla armour wear on plain vanilla armour, food exhaustion (a player in lava: about 2.0 a second down to 0.2),
+  the damage-taken statistic, and Bukkit's last-damage-cause (it now keeps the last LANDED cause).
+- **OPEN FOR BEN, to be told:** hunger no longer drains fast while standing in lava (it was a side effect of the
+  same bug).
+- **CI on `38702c40`:** one run failed in 8 seconds on the Maven download and nothing else ("wget: Failed to fetch
+  https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip", exit 1,
+  before any compile; read by the seat from the log). The failed job is re-run once. The other run was pending.
+- **A first-pass review (Sonnet, READ only) of #602 is running.**
+
+**THE DURABILITY BUILDER IS SENT** (Opus, its own worktree): the brief of the entry above with its base filled in,
+`u4/r-durability-by-rarity` on `38702c40`, PR base `u4/q-lava-sound`.
+
+### 2026-12-19, 02:25 (clock read). #602: CI GREEN; THE FIRST-PASS REVIEW FOUND THE SEAT'S RULE L1 TOO WIDE. AMENDMENT 1 (Z1 TO Z6) IS WITH THE BUILDER
+
+**The seat was wrong, and a reviewer caught it.** L1, as the seat wrote it on 2026-12-19 ("at the one exit where the
+window's claim deals nothing"), was meant as "a tick the window absorbed". The seat's own read of `38702c40` in the
+entry above accepted it.
+
+- **First-pass review (Sonnet, READ only) of `38702c40`, finding 1; both code facts then READ by the seat at
+  origin:** `DamageWindow.claim` begins `if (amount <= 0) return 0.0;`, and `VanillaDamagePolicy` gives REROUTE to
+  `PROJECTILE`, `THORNS`, `BLOCK_EXPLOSION`, `ENTITY_EXPLOSION` and `SONIC_BOOM`. So at `38702c40` the absorbed
+  exit also cancels (a) any event with a zero amount (INFERRED: a snowball, an egg) and (b) an entity's hit that an
+  open window absorbs (INFERRED: a skeleton's arrow within ten ticks of a lava landing no longer lands as a hit).
+  Until this PR both were tokened and floored. The PR body's B names neither.
+- **Its other findings:** the sound and hunger figures come from a scratch model nobody else can run (true, and
+  said to Ben as the builder's word); the hunger change is not in `PLAYTEST.md`; the scorched FIRE_TICK gate's
+  COMMENT was edited though the gate was out of scope (comment only, disclosed; accepted by the seat). Tier, hard
+  rules and the wiring test's reach: no finding. It read no jar.
+- **CI on `38702c40`, read by the seat:** both runs `pass` (the Maven-download failure's one re-run passed).
+
+**THE SEAT'S RULING, Z1 (scratch `u4\amend-lava-sound-1.md`, sent to the same builder, its context intact):** an
+event is CANCELLED only when its vanilla amount is above 0, the claim answered nothing, AND it is not dealt by an
+entity (`!(event instanceof EntityDamageByEntityEvent)`). Every other event at the absorbed exit keeps the token and
+the floor it had before this PR. `RerouteTick.decide(vanillaAmount, toDeal, byEntity)`. Why this narrow: Ben's bug is
+a world hazard's sound; what an arrow or a snowball does to a victim inside the window is unread and unseen, so it
+stays as it was. Z2: the builder READs what would have differed (arrow, trident, snowball, explosion, Thorns), to
+be told to Ben. Z3: the whole grid executed, the wiring re-pinned, three new mutations. Z5: the hunger change goes
+into the try-it line. One new commit on `38702c40`, a fast-forward.
+
+**Consequence for the stack:** the durability builder is building on `38702c40`; when the amendment lands the seat
+restacks `u4/r-durability-by-rarity` onto the new head (a range-diff, as on 2026-12-18).
+
+**Told to Ben:** the hunger side effect and the flash's timing (with #602's summary); the seat's error and the
+amendment (with this entry). **BEN, 2026-12-19, verbatim: "can you summarize what changes Update 4 has?"** Answered
+from the PR titles on the wire and the entries above.
+
+### 2026-12-19, 02:30 (clock read). BEN RULES REPAIR'S LAYOUT: THE ANVIL'S OWN, ITEM LEFT, MATERIAL MIDDLE, OUTPUT RIGHT
+
+**BEN, 2026-12-19, verbatim:** "I want the repair to use the same layout that the anvil has right now, The first slot
+for the item you want repaired, and the middle slot for the repair material, the right slot as the output"
+
+- He wrote it after the seat's summary of update 4 said "Repair in the Anvil screen (I'll show you a layout first)".
+- **The seat's reading:** no new screen and no new slot. TARGET (20) takes the worn item, DONOR (22) takes the repair
+  material, OUTPUT (24) shows the repaired item. Which of the screen's two jobs runs is told by what is in the middle
+  slot: gear of ours is today's gear-score transfer, unchanged; a repair material is a repair.
+- **ONE ASK, put to Ben in the seat's message:** today the right slot is a preview that can never be taken, and the
+  confirm button (3 seconds to arm) does the work. Does repair work the same way, or is the repaired item TAKEN from
+  the right slot as in the normal game? The seat recommends the confirm button, as today.
+- **The seat's placeholders, told to Ben (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN):** a repair costs the material
+  only, no XP (his "The item's own material"); one material restores a quarter of the bar and one confirm uses as
+  many as it takes to fill the bar, up to four, the rest staying in the slot and coming back on close ("as in the
+  normal game"); a broken item can be repaired; an unworn item and a wrong material are refused with a line of text;
+  string for bows, crossbows and slingshots and an iron ingot for shears (the entry of about 02:12).
+- **Mechanism, the seat's, for the brief:** the repair materials are a content table, executed in tests without a
+  server, its vanilla-backed rows equal to the seat's jar read; the decision is pure in core beside
+  `AnvilTransfer`. The brief waits for the durability PR (a quarter of the bar is a quarter of the rarity's number).
+- Running: the lava-sound builder (amendment 1), the durability builder.
+
+### 2026-12-19, 02:37 (clock read). #602 AMENDMENT 1 IS BUILT (`0e0e75bd`): ONLY A WORLD HAZARD'S ABSORBED TICK IS CANCELLED
+
+**#602, amendment 1, `38702c40` -> `0e0e75bd27ed67da03098b98776d879689590ec1`** (tree `54d0551e`), a fast-forward,
+one commit; the same 6 files (5/3, 21/12, 75/18, 1/1, 31/13, 37/11). PR base `u4/p-summons-world-damage`. Not booted.
+
+- **READ by the seat from origin:** `0e0e75bd`'s parent is `38702c40`; every changed blob has 0 carriage returns
+  (`tr`); `RerouteTick.decide(vanillaAmount, toDeal, byEntity)` is
+  `vanillaAmount > 0.0 && toDeal <= 0.0 && !byEntity ? CANCEL : TOKEN`; the handler asks it with
+  `event instanceof EntityDamageByEntityEvent` on the line after the claim, cancels and returns on CANCEL, and the
+  next branch is the pre-#602 one restored word for word (`if (toDeal <= 0.0) { token; floor; return; }`). No other
+  code line in main changed.
+- **Builder's word:** suite core 3848 (1 skipped), storage 138, paper 4140, 0 failures; the sweep CLEAN; mutations
+  (5), (5b), (6), (7) each red, and (1) to (3) still red against the new shape; the grid's 12 cells executed, exactly
+  one cancels. In the handler: 2 cancels, 4 tokens, 4 floors.
+- **Its Z2 (READ, javap, 26.3; its word): what the narrowing kept as it was.** A cancelled ARROW deflects and drops;
+  a tokened one lodges, knocks back and applies its effects. A TRIDENT loses its knockback. A SNOWBALL or EGG at 0
+  damage is answered false by vanilla on its own; our 0.01 token is what makes it flash and knock back today. An
+  EXPLOSION's push is skipped for a cancelled victim. So at `38702c40` each of those would have changed for a victim
+  inside the window; at `0e0e75bd` none does.
+- **The builder's call, accepted by the seat:** LIGHTNING arrives as an entity's event, so an absorbed bolt keeps
+  its token, as before this PR. Cactus and lava arrive as a block's event and are world hazards.
+- **Noted for the merge:** the PR title still says "an absorbed tick is cancelled", wider than the code now; the
+  squash subject is the seat's to give then.
+- **CI on `0e0e75bd`:** read below this entry when it finishes; not yet read as green.
+
+**THE DURABILITY BUILDER IS TOLD THE BASE MOVED (its amendment 1, sent while it works):** its one commit's parent
+must be `0e0e75bd`; it rebases its own unpushed work before its final suite and resolves only conflicts in lines it
+wrote. So no restack by the seat is expected.
+
+### 2026-12-19, 02:50 (clock read). #602 IS GREEN ON `0e0e75bd`. THE DURABILITY PR IS BUILT: #603 (FULL) `911f911b`. THE SEAT'S READ; A FIRST-PASS REVIEW IS RUNNING
+
+**CI on #602 `0e0e75bd`, read by the seat:** both runs `pass`.
+
+**#603, `u4/r-durability-by-rarity` `911f911b18774df9cb6cf624ef986e17f93be6ae`** (tree `3f65c6ae`), one commit whose
+parent is `0e0e75bd` (the builder rebased its own unpushed work on the seat's amendment 1; no conflict, its word);
+36 files (8 added, 28 modified); `Tier: FULL (reason 1)`; PR base `u4/q-lava-sound`. Not booted. The wire has 23
+heads.
+
+- **READ by the seat from origin:** an ancestor link, one commit; all 36 blobs have 0 carriage returns (`tr`); no
+  path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`; no `flavor` line in the content diff.
+  - `content/durability.yml`: the six rarities with Ben's six numbers, each line quoting him.
+  - `Durability.rescale`: 0 for a non-positive new or old maximum; `clamp` when the maxima are equal; 0 stays 0;
+    broken gives `newMax - 1`; otherwise `(2*d*new + old) / (2*old)` in `long`, capped at `newMax - 2`.
+  - `GearItems.maximumAtMint`: empty unless the material is durable or the definition is a slingshot; else the
+    table's number for the definition's rarity. `applyDurability` writes the maximum, then damage 0; called once in
+    each of the four mints. `carryWear(from, fromMaterial, to, toMaterial)` takes the OLD maximum from the worn
+    item (its own first, else the old stack's material) and rescales; the four remints pass `old.getType()`, the
+    arrival passes `plain.getType()`.
+  - The table reaches the mints as a new component of `AdapterContext`, loaded once in `RpgPlugin`.
+  - **An in-place upgrade gets the file:** `saveDefaultContent` scans the jar for every `content/**.yml` and saves
+    each that is absent, and a live server's content follows the jar (`docs/LIVE-SERVER.md`).
+- **Builder's word:** suite core 3858 (1 skipped), storage 138, paper 4160, 0 failures; the sweep CLEAN, 0 MIXED;
+  six mutations (the fourth run once per mint) each red. **Executed counts: 94 durable, 24 not, of 118.** Executed
+  examples: a diamond sword 1000 of 1561 becomes 633 of 988, and 780 becomes 494; an iron sword 125 of 250 becomes
+  298 of 596; a bow 383 of 384 (broken) becomes 595 of 596 (broken), and 382 becomes 593. The whole grid (68916
+  cells) holds; a re-mint after the first is the identity.
+- **Its READs (javap, 26.3):** vanilla breaks an item at the STACK's own maximum (`ItemStack.getMaxDamage` is the
+  component), so a tool of ours wears against its rarity's number; `getContents` on a player's inventory covers the
+  armour slots and the off hand. No re-mint reaches an ender chest, a container, a shulker box, a bundle, an item
+  frame, an armour stand, a dropped item or the cursor (INFERRED from `GearRefresher`).
+- **Bukkit's YAML keeps the last of a repeated key silently** (its finding); the loader reads the text itself to
+  refuse a rarity named twice.
+- **D7:** `GateSecondUpdateNumbersTest` split (384 frozen against the gate's document, 596 live). Frozen gates that
+  would read otherwise if re-run: GATE-second-update SW1, GATE-tools TL3 to TL5, GATE-paper-26.3, GATE-sword-smithing.
+  Records, not edited.
+- **THE BUILDER'S CALL, NOT YET RULED BY THE SEAT (its 7a):** a refused or missing `durability.yml` throws and the
+  plugin does not enable. The nearest loader, `world_damage.yml`, logs a Refusing line and falls back. The seat
+  asked the reviewer to compare the two and rules after its report. The seat's concern: a typo in that file on the
+  live server would leave the server running with the plugin off.
+- **CI on `911f911b`:** pending when read.
+
+**A first-pass review (Sonnet, READ only) of #603 is running**, asked in particular to walk the carry by hand.
+
+### 2026-12-19, 02:52 (clock read). #603: CI GREEN; THE FIRST-PASS REVIEW; THE SEAT'S D3 WAS TOO STRICT. AMENDMENT 2 (A1 TO A5) IS WITH THE BUILDER
+
+**CI on #603 `911f911b`, read by the seat:** both runs `pass`.
+
+**First-pass review (Sonnet, READ only) of `911f911b`:**
+
+- **The carry, walked by hand, no defect:** every caller passes the OLD stack's meta and material and the fresh
+  item's; an old slingshot carrying 384 with 100 used arrives at 155 of 596; an item with no durability arrives
+  unworn; after the first re-mint the maxima are equal and nothing is rescaled twice. The mints write the component
+  before the lore and before a remint's carry. No other path creates gear of ours around the mints (its grep; the
+  craft path INFERRED). Hard rules, scope and D1 to D8: no finding. It ran nothing and read no jar.
+- **Finding 1, and it is the seat's error; both facts then READ by the seat at origin.** D3 told the loader to
+  REFUSE `max_damage:` on any weapon. `WeaponLoader.loadAll` catches a refusal as "Skipping malformed weapon", and
+  `saveResource(path, false)` never overwrites. So on a server whose content does not follow the jar
+  (`ContentFollowJar.enabled` defaults to `!devServer`: off on a dev server, on for a live one, unless the owner
+  wrote `follow-jar: false`), the old `slingshot.yml` and `gilded_slingshot.yml` still author the key and BOTH
+  SLINGSHOTS VANISH from the game. A default live server is not affected; every dev boot of this branch on an old
+  `run/` folder would have been.
+- **Finding 2:** `durability.yml` does reach an upgraded server (absent files are saved; follow-jar writes it too),
+  but the two single-file loaders differ: `WorldDamageLoader` warns and falls back, `DurabilityLoader` throws.
+- **Finding 3:** the tier is right; its stated reason omits `paper/**/adapter/**` (`AdapterContext`) and reason 5.
+- Smaller: a quoted key escapes the repeated-key scan; the try-it line's two commands were not checked by it.
+
+**THE SEAT'S RULINGS (scratch `u4\amend-durability-2.md`, sent to the same builder, its context intact):**
+
+- **A1.** A stale `max_damage:` is IGNORED WITH ONE WARNING that names `content/durability.yml`; the weapon loads and
+  takes its number from the table. On any weapon.
+- **A2 (the builder's 7a, now ruled).** A refused or absent `durability.yml` logs one SEVERE Refusing line and the
+  table is the jar's own copy, read through the same strict rules; only a refused jar copy throws. Never "no
+  table": that would re-number every held item to its material's maximum at the next join and back again.
+- A3, the repeated-key scan agrees with the parser. A4, the PR body's tier reasons and the refused-file section.
+  A5, the try-it line's commands confirmed by a READ of `RpgCommand`.
+- One new commit on `911f911b`, a fast-forward.
+
+**Next, written while it builds:** the wear-gaps brief (the Breacher wears one a shot; the tools' floor for our
+swords and spears), to stack on #603's amended head. Repair waits for Ben's answer on the confirm button.
+
+### 2026-12-19, 02:57 (clock read). BEN RULES REPAIR'S CONFIRM: "Use the confirm button as the anvil does today". THE WEAR-GAPS BRIEF IS WRITTEN
+
+- **The seat's ask, as Ben read it:** "should repair use the confirm button as the anvil does today, or should you take
+  the repaired item out of the right slot?" He had been told that today the right slot is only a preview, that the
+  confirm button takes 3 seconds to arm, that the item on the left is changed in place, and that the seat recommended
+  the same for repair.
+- **BEN, 2026-12-19, verbatim: "Use the confirm button as the anvil does today".**
+- **What it binds:** repair is confirmed by the anvil's own button; the right slot shows the repaired item and is
+  never taken from; the item in the left slot is repaired in place. With his layout ruling above, repair's screen is
+  decided. The placeholders of that entry stand (no XP; a quarter of the bar a material, up to four a confirm; the
+  refusal lines; string and the iron ingot).
+- **The wear-gaps brief is written (scratch `u4\brief-wear-gaps.md`), NOT sent:** it waits for #603's amended head.
+  Branch `u4/s-wear-gaps`, FULL. G1, the Breacher's `right_click` authors `wears: true` and `charges` becomes "a
+  basic attack, or the trigger says it wears"; one point a press, not a pellet; it is NOT made a basic attack. G2,
+  `ToolWear.decide` counts a minted weapon as ours, so vanilla's wear stops at the floor; our Unbreaking does NOT
+  thin vanilla's wear on a weapon (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN). Its builder must READ whether a
+  landed melee hit wears a weapon twice today (ours and vanilla's) and change nothing if so: that is Ben's.
+- **Told to Ben:** the seat's D3 error and its correction; the refused-file ruling; the reviewer's hand walk of the
+  carry.
+- Running: the durability builder (amendment 2).
+
+### 2026-12-19, 03:08 (clock read). #603 AMENDMENT 2 IS PUSHED: `f4cf2929`. THE SEAT'S READ. TWO BUILDERS ARE OUT: WEAR GAPS AND ANVIL REPAIR
+
+**#603 `u4/r-durability-by-rarity`, READ by the seat from origin:** the wire reads
+`f4cf2929086a5f497afd17f5152c85438663537e` (tree `80568287`), one commit on `911f911b` (a fast-forward), ten files,
+0 CR in every changed blob (`tr -cd '\r' | wc -c`). 23 heads on the wire. The base `u4/q-lava-sound` still reads
+`0e0e75bd`.
+
+- **A1, read:** `WeaponLoader.parse` no longer throws on `max_damage`; it logs one warning ("... declares
+  max_damage:, which is ignored: every durable item's maximum is its rarity's, in content/durability.yml. Delete
+  the line.") and the unknown-key loop skips that key, so the line prints once.
+- **A2, read:** `DurabilityLoader.load(File, Supplier<InputStream>)`: the server's file first; refused or absent,
+  one SEVERE "Refusing content/durability.yml: <why>. The numbers built into this jar are used instead, until the
+  file is fixed.", then the jar's copy through the same `parse`; only a refused or missing jar copy throws.
+  `RpgPlugin` passes `() -> getResource(CONTENT_PREFIX + "durability.yml")`.
+- **A3, read:** the parser is the judge of a repeated key (SnakeYAML with duplicate keys refused, on the same text).
+  The builder's call; the library is reached through paper-api, no pom change. Accepted.
+- **The builder's word:** core 3858 (1 skipped), storage 138, paper 4164, 0 failures; the sweep's control PASS,
+  2867 files, 0 MIXED, CLEAN; mutation (7) (the key refused again) and (8) (the fallback removed) each red; the old
+  text scan put back as a control went red on a double-quoted key. Its javap READ: Paper catches a throw in
+  `onEnable`, logs it and DISABLES the plugin while the server runs on, which is the outcome A2 avoids. Its A5
+  READ: `/rpg durability repair <n>` and `set <n>` exist as the try-it line writes them. PR body's first and last
+  lines read back by it.
+- **CI on `f4cf2929`:** both runs pending at this reading.
+- **Its noted gap, accepted:** an owner's valid edit of the file is used as written; only a refusal falls back.
+- **Not proven:** no boot. `getResource` on the real shaded jar is unread until one.
+
+**TWO BUILDERS (Opus, each in its own worktree), both from `f4cf2929`, briefs in scratch
+(`u4\brief-wear-gaps.final.md`, `u4\brief-anvil-repair.final.md`):**
+
+- `u4/s-wear-gaps`, PR base `u4/r-durability-by-rarity`: G1 the Breacher wears one a press (`wears: true` on its
+  trigger), G2 vanilla's wear floored on our minted weapons, G3 a try-it line. It must READ whether a landed melee
+  hit wears a weapon twice today and change nothing.
+- `u4/t-anvil-repair`: repair in the Anvil screen on Ben's three rulings (our screen; the item's own material; the
+  anvil's layout and its confirm button). It rebases onto `u4/s-wear-gaps`'s pushed tip before its final suite and
+  opens its PR on that base; if that branch is not on the wire it waits and does not push. The stack stays one line.
+- **SEAT PLACEHOLDERS 2026-12-19 in the repair brief, OPEN FOR BEN:** a quarter of the maximum a material, rounded
+  UP so four always fill a bar; a confirm uses the fewest that reach full; string for bows, crossbows and
+  slingshots, an iron ingot for shears; every sentence the screen prints. Told to Ben.
+
+### 2026-12-19, 03:08 (clock read). THE SEAT STOPS: BEN'S USAGE LIMIT WAS REACHED. BOTH BUILDERS STOPPED BY THE SEAT, NOTHING PUSHED BY THEM
+
+- **Why:** the session's usage limit was reached. Helpers draw on the same allowance and would have been cut off
+  without warning, so the seat stopped both itself, minutes after their launch.
+- **Stopped:** the wear-gaps builder (worktree `.claude/worktrees/agent-a7014ecda6c353597`) and the anvil-repair
+  builder (worktree `.claude/worktrees/agent-a77592b3ad67b480d`). Each was still reading; the seat has NOT looked
+  in either worktree. On the wire at this reading: 0 of the two branches `u4/s-wear-gaps`, `u4/t-anvil-repair`
+  exist (0 means neither pushed anything).
+- **To resume:** start each builder FRESH from its brief (scratch `u4\brief-wear-gaps.final.md`,
+  `u4\brief-anvil-repair.final.md`); both start from `f4cf2929`. Treat anything found in the two worktrees as a
+  draft nobody reviewed. If the scratch folder is gone, the briefs are rebuilt from this log's entries of today.
+- **CI on #603 `f4cf2929` at this reading:** pending pending 
+- **The stack:** ... #601 `66c84916`, #602 `0e0e75bd` (green), #603 `f4cf2929`. Nothing booted, nothing merged.
+  Stop 4 is open: Ben has not said update 4's contents are complete.
+- **Owed to Ben:** #603's CI result; the wear-gaps and repair PRs and their summaries; the answer to whether a landed
+  melee hit wears a weapon twice.
+
+### 2026-12-19, 03:31 (clock read). BEN: "resume". #602 AND #603 ARE GREEN. BOTH BUILDERS RESUMED IN THEIR OWN WORKTREES
+
+- **Ben, 2026-12-19, verbatim: "resume".**
+- **The wire, read by the seat at 03:31:** 23 heads; `master` `da6b07c6`; `u4/q-lava-sound` `0e0e75bd`;
+  `u4/r-durability-by-rarity` `f4cf2929`; `u4/s-wear-gaps` and `u4/t-anvil-repair` absent.
+- **CI, read by the seat:** #602 `0e0e75bd` both runs pass; #603 `f4cf2929` both runs pass.
+- **The builders, and a change from the entry above:** that entry said to start each FRESH. The seat instead read
+  each stopped builder's worktree first (`u4/s-wear-gaps` and `u4/t-anvil-repair`, each at `f4cf2929`, 0 changed
+  files) and RESUMED each with its context intact: nothing of theirs existed to distrust, and a fresh builder could
+  not have made a branch a stale worktree still holds. Each was told to re-read the wire and its own
+  `git status` first and to STOP on any difference.
+- Running: the wear-gaps builder and the anvil-repair builder (Opus).
+- Nothing booted, nothing merged. Stop 4 is open.
+
+### 2026-12-19, 03:47 (clock read). BEN BRINGS AN ENCHANTING REWORK (FIVE CHANGES, "some of the changes"). THE SEAT'S READ OF TODAY'S SCREEN; THREE ASKS
+
+**BEN, 2026-12-19, verbatim:**
+
+> I have a rework for enchanting. Here are some of the changes
+> 1. Moving the maxium enchants per column from 4 to 3
+> 2. Shifting the enchants down one slot (rows 3 4 and 5 slots 2 4 6 and 8)
+> 3. The previous top slot of each column will now be a Dye with info about what that column is. The first column will be yellow dye named Unique Enchants. The second column Elemental Enchants with blue dye. The third Common Enchants with white dye.
+> 4. I want each enchant, when hovered, to display the stats of the current level, the stats of the next level and it's cost, and the stats of all available levels.
+> 5. I want right click to unequip the enchant.
+
+**Today, READ by the seat at `origin/u4/r-durability-by-rarity` `f4cf2929`:**
+
+- `EnchantMenuLayout`: FOUR columns (`SLOTS = 4`) of FOUR candidates (`CANDIDATES = 4`), prose columns 2, 4, 6, 8 and
+  prose rows 2 to 5 (`FIRST_CANDIDATE_ROW = 1`, `FIRST_SLOT_COLUMN = 1`, `COLUMN_STRIDE = 2`). `cellAt` and
+  `rawSlotFor` are computed from the same constants. `overflow` REFUSES to open an item that holds more slots or
+  candidates than the table shows.
+- `EnchantRoll`: `SLOTS = 4`, `MAX_CANDIDATES = 4`; column 2 is the WEAPON kind (weapon-specific; on armour the
+  piece's), column 4 the UNIQUE kind (keyed by the gear's element), columns 6 and 8 the NORMAL kind. Each column is
+  rolled 0 to 4 locked candidates at the mint.
+- `EnchantClickIntent`: a locked candidate is unlocked at I and made active; an unlocked one is made active for
+  nothing and the previous one keeps its level; the active one is levelled; at its cap a click does nothing, with
+  feedback. THERE IS NO WAY TO HAVE NO ACTIVE ENCHANT in a column once one is chosen.
+
+**How the seat reads his five (told to him):**
+
+- His column names against today's kinds: column 2 (weapon-specific) is "Unique Enchants", yellow dye; column 4
+  (by element; the code's own word for it today is "unique") is "Elemental Enchants", blue dye; column 6 (normal) is
+  "Common Enchants", white dye. He named three columns and listed four ("slots 2 4 6 and 8"): COLUMN 8 IS UNNAMED.
+- 1 and 2: three candidates a column, on prose rows 3, 4, 5; row 2 of each column is the dye.
+- 5: a right click on the active enchant leaves the column with none active; the enchant keeps its level and a left
+  click equips it again for nothing (the seat's reading of "unequip"; no refund, nothing lost).
+- 4: every word of the hover is his to change; the seat ships placeholders and shows them to him.
+
+**Asked of Ben (three asks, each one thing):** column 8's header; what happens to gear that already holds four
+enchants in a column (it changes items his friends hold: stop 7); and whether this is the whole list and where it is
+built. No brief is written until he answers.
+
+Running meanwhile: the wear-gaps builder and the anvil-repair builder.
+
+### 2026-12-19, 03:49 (clock read). BEN RULES THE THREE ENCHANTING ASKS. A SEARCHER IS MAPPING THE SCREEN; NO BRIEF YET
+
+Each answer was chosen by Ben from options in a question dialog; the option's label is quoted as he chose it.
+
+1. **Asked:** "The enchanting screen has four columns (slots 2, 4, 6 and 8) and you named dyes for three. Slots 6 and
+   8 both hold ordinary enchants today. What should the dye above slot 8 be?"
+   **Ben chose: "White, Common Enchants (Recommended)"** (the option read: same as slot 6, a white dye named Common
+   Enchants). Four columns stay.
+2. **Asked:** "Some gear your friends already hold has four enchants in one column, and the new screen shows three.
+   One has to go from those columns. Which one, and is its XP given back?"
+   **Ben chose: "Bottom one, no refund"** (the option read: always remove the enchant in the bottom row; any XP spent
+   on it is lost). The seat had recommended removing an unbought one first, with a refund; he chose otherwise.
+   This is the stop-7 decision (it changes items players hold), made by him.
+   **What follows from it, the seat's reading, told to Ben:** if the removed enchant was the one equipped, that
+   column is left with nothing equipped, and the player equips another with a left click.
+3. **Asked:** "You said these five enchanting changes are 'some of the changes'. Should I start building these five
+   now, and where?" **Ben chose: "Build now, in Update 4 (Recommended)"** (the option read: on top of update 4's other
+   work, tested in the same gate; more enchanting changes can follow as later pieces).
+
+**Plan (the seat's):** the enchanting work stacks above the repair PR, so the stack stays one line; its builder
+starts when `u4/t-anvil-repair` is on the wire. Meanwhile a searcher (Haiku, read only, from
+`origin/u4/r-durability-by-rarity`) is mapping the cell's lore, the cost, the per-level text, the click handling, the
+saved form and every place that depends on four candidates. Its findings are its word until the seat reads them.
+
+Running: the wear-gaps builder, the anvil-repair builder, the enchant searcher.
+
+### 2026-12-19, 03:56 (clock read). THE ENCHANT SEARCH IS BACK. THE SEAT'S RULINGS FOR THE REWORK; BRIEF 1 OF 3 IS WRITTEN, NOT SENT
+
+**The searcher's report (Haiku, read only, at `f4cf2929`; its word unless marked):**
+
+- The cell (`EnchantMenu.candidateIcon`): one line of stats at the current level (level I when locked), then a status
+  line; a price appears only on the unlock line and the level-up line. No next-level or all-levels text exists.
+  `EnchantEffectLine.bare(definition, level, ...)` can be asked for any level.
+- The cost (`EnchantCost.xpPoints(targetLevel, bookshelfPower)`): XP points, by target level and bookshelf power
+  only (base 352 / 910 / 2920 by the repo's own javadoc; not executed).
+- The click: `EnchantMenu.onClick` never reads the click type, so a RIGHT click today does what a left click does
+  (it can BUY). Left, right, middle and the drop keys all reach it; shift, number keys and double click do not.
+- The model: `EnchantState.withoutActive(slot)` exists and is used only by the dev command `deactivate`; no reader
+  assumes a column with an unlocked enchant has one active.
+- The saved form: the string `enchant_data`, version `v1`; `decode` clamps levels and a bad active index and does
+  not cap candidates; `carryEnchants` moves the raw string; nothing has ever migrated a stored blob.
+- READ by the seat: `content/enchant_candidates.yml` holds four tiers (4 at 0.10, 3 at 0.40, 2 at 0.70, 1 at 1.0,
+  Ben's numbers of 2026-11-23); `CandidateCascade` refuses a tier above `MAX_CANDIDATES` and the loader then falls
+  back to ONE candidate a column; two decode sites, both in `EnchantItems`.
+
+**THE SEAT'S RULINGS (mechanism), for the whole rework:**
+
+- **Three PRs, one builder, in this order, each above the last:** (1) `u4/u-enchant-three-rows`: three a column,
+  rows 3 to 5, the dye headers, held gear's fourth; (2) right click unequips; (3) the hover. Ben's 4 and 5 are not
+  built in (1).
+- **Headers** at raw 10, 12, 14, 16 (prose row 2), fixed, never a cell. The code's `Kind` names are not renamed;
+  the mapping to Ben's names is said once where `Kind` is declared.
+- **The chances:** the `candidates: 4` tier is removed and Ben's other three numbers stand, which gives three 40%,
+  two 42%, one 18% (the seat's arithmetic; the builder EXECUTES it). OPEN FOR BEN, told to him.
+- **A stale four-tier file is loaded with a warning, the tier ignored** (not refused: a refused file collapses
+  every column to one candidate, and a dev server's content does not follow the jar; the same trap as the seat's
+  D3 error on #603, ruled out in advance this time).
+- **Held gear:** one pure cap in core (first N kept, a dropped active index becomes NONE); `EnchantCodec.decode`
+  applies it, so every reader is capped from the first tick of the new build; the stored string is rewritten at the
+  next re-mint or write, and an unknown-version string still moves raw. No refund, and the player is told nothing
+  (the seat's reading of "no refund", OPEN FOR BEN).
+- **The empty-column markers** would contradict Ben's new headers ("No unique enchant" under "Elemental Enchants"),
+  so they are reworded: SEAT PLACEHOLDERS 2026-12-19, OPEN FOR BEN, with the four header lore lines.
+- **For PR 2 (not briefed yet):** only a LEFT click buys, equips or levels; a RIGHT click on the equipped enchant
+  unequips it, free, its level kept; a right click anywhere else changes nothing.
+
+Brief 1 is scratch `u4\brief-enchant-three-rows.md`. It is sent when the wear-gaps builder is back (two builders at
+once on this machine, not three); it starts from that tip and goes on top of `u4/t-anvil-repair`.
+
+Running: the wear-gaps builder, the anvil-repair builder.
+
+### 2026-12-19, 03:59 (clock read). WEAR GAPS IS BUILT: #604 (FULL) `12b41fdb`. BEN ADDS A SIXTH ENCHANTING CHANGE. THE ENCHANT BUILDER IS OUT
+
+**BEN, 2026-12-19, verbatim: "one more little change, I want the name of the enchant in the lore to match the color
+of the dye the enchant is located under".** Not yet briefed: the seat asks him WHERE (the gear's own tooltip, the
+enchanting screen's cell, or both). READ by the seat: the tooltip's enchant lines are all GRAY today
+(`EnchantLore.lines`); the screen's cell name is DARK_GRAY locked, GREEN equipped, WHITE otherwise (the searcher's
+word). Brief 1 was changed for it in one line only: each header's name takes its dye's colour and the mapping lives
+in one place; no enchant name is coloured in PR 1.
+
+**#604 `u4/s-wear-gaps`, READ by the seat from origin:** the wire reads `12b41fdb30c19db1be5361effbad730f58d630e7`
+(tree `6bf2dfbd`), one commit on `f4cf2929`, 14 files, 0 CR in every changed blob, no path under `docs/gates/`,
+`resources/selftest/`, `.claude/` or `storage/`, no `flavor` line in the content diff; the message ends with the
+builder's own Co-Authored-By. 24 heads on the wire. PR title, base `u4/r-durability-by-rarity`, head, first line
+(`Tier: FULL (reason 1)...`) and last line read back. CI on `12b41fdb`: both runs pending at this reading.
+
+- **G1, read:** `AbilityDefinition` gains `wears` (the nine-argument constructor keeps false); `CastExecutor.charges`
+  is `isBasicAttack(onHit) || wears`, and `landBasicMelee` now asks it; `WeaponLoader` accepts the trigger key
+  `wears` and refuses a non-boolean; only `breacher.yml`'s `right_click` authors it. The Breacher's header comment
+  carries a dated correction.
+- **G2, read:** `ToolWear.decideWeapon` is `decide(true, ..., Unbreaking 0, a roll that throws)`;
+  `ToolDurability.floorVanillaWear` counts an item that is not a tool and carries a weapon id, and plays the
+  weapon's `BrokenNotice`.
+- **The builder's word:** core 3870 (1 skipped), storage 138, paper 4169, 0 failures; the sweep's control PASS,
+  2870 files, 0 MIXED, CLEAN; seven mutations (and 5b) each red; 33 shipped triggers wear and the one added is
+  `breacher/right_click` (executed).
+- **Its jar READs (javap, 26.3), the answers the seat asked for:**
+  - **B. ONE LANDED HIT WEARS A SWORD OR SPEAR OF OURS TWICE TODAY:** ours 1 (Unbreaking rolled) and vanilla's 1
+    (`postHurtEnemy`, not rolled), because our handler tokens the damage instead of cancelling it. A spear: 2 a body
+    struck. One step of that chain is INFERRED (that a tokened hit counts as a hurt). NOT CHANGED: Ben's to rule.
+  - **C.** Vanilla could destroy one of ours until this PR (594 of 596, one hit; or a sword breaking a block, 2).
+  - A sword breaking a block costs 2 (vanilla), an instant block 0; a spear has no tool component (blocks cost 0);
+    a sweep costs 0; bows, crossbows and sticks are not worn by vanilla (part INFERRED).
+  - **Found, not changed:** a BROKEN sword is not refused from breaking blocks (a tool is); at the floor its wear is
+    now cancelled, so it mines on for nothing.
+- **OPEN FOR BEN:** B (once or twice a hit: asked now); our Unbreaking does not thin vanilla's wear on a weapon (the
+  seat's placeholder); the broken sword that still breaks blocks.
+- **Not proven:** no boot. The try-it line's readings were derived, not seen.
+
+**Sent:** a first-pass review of #604 (Sonnet, READ only); the enchant builder (Opus) on brief 1, starting from
+`12b41fdb`, to go on top of `u4/t-anvil-repair`.
+
+Running: the anvil-repair builder, the enchant three-rows builder, the #604 reviewer.
+
+### 2026-12-19, 04:03 (clock read). BEN RULES ONE WEAR A HIT AND THE NAME COLOUR ("Both places"); ADDS THE TOOLTIP ORDER. #604 REVIEWED, CI GREEN
+
+**Two answers, each chosen by Ben from options in a question dialog (labels quoted as chosen):**
+
+1. **Asked:** "A landed sword or spear hit costs 2 durability today: 1 from our plugin (Unbreaking can save it) and 1
+   from the normal game (Unbreaking cannot). What should one landed hit cost?" **Ben chose: "1 a hit
+   (Recommended)"** (the option read: only our plugin's wear counts; the normal game's extra point on a hit is
+   cancelled).
+2. **Asked:** "You want the enchant's name to match the colour of its column's dye (yellow, blue or white). Where
+   should the name take that colour?" **Ben chose: "Both places"** (the option read: the item's tooltip and the
+   enchanting screen; in the screen the name would no longer turn green or gray; the glow and the "Equipped" line
+   would show the state instead).
+
+**BEN, 2026-12-19, verbatim: "another small change, and this might already be the case, I want the order of
+enchantments in the tooltips to be Unique -> Elemental -> common -> common".**
+
+- **READ by the seat at `12b41fdb`: it is already the case.** `EnchantLore.lines` walks `EnchantState.effective()`,
+  which walks the slots in index order (0 the gear's own = his Unique, 1 by element = his Elemental, 2 and 3 normal
+  = his Common) into a `LinkedHashMap`; an enchant equipped in two columns prints once, where its first column
+  falls. Nothing pins that order as Ben's: a test will, in the enchant PR that colours the names.
+
+**First-pass review of #604 `12b41fdb` (Sonnet, READ only): no defect found.** The hook runs once a press for the
+four-pellet spread (three hook sites, all read); every rebuild of an `AbilityDefinition` in main code carries
+`wears` except the three that must not (`WindowAttacks`, `PounceArc`, `AbilityLoader`); the tool path of
+`floorVanillaWear` is unchanged against the base; six cells of `decideWeapon` worked by hand match; the four
+item-damage handlers cannot both act on one weapon. Its notes: `wears: true` is accepted where it can do nothing
+(a `shot` trigger); no test covers `executeFan` with the key, nor the flag surviving `CastTunes`,
+`AspectApplication` and the Focused Beam's rebuild; the wiring test reads source text. It ran nothing and read no
+jar. **CI on `12b41fdb`, read by the seat: both runs pass.**
+
+**THE SEAT'S RULINGS:**
+
+- **One wear a hit is its own PR, `u4/v-one-wear-a-hit`, above the first enchant PR**, built by the wear-gaps
+  builder (its jar reads intact). The outcome ruled: a landed melee hit for which OUR wear was charged costs only
+  ours (one, Unbreaking rolled), and vanilla's after-hit point for that swing is cancelled; a hit ours does not
+  charge still costs vanilla's one; a sword breaking a block still costs vanilla's two, floored. The reviewer's
+  three test gaps and a load-time warning for a `wears:` that can do nothing ride in the same PR.
+- **The stack's line:** #603 r, #604 s, t anvil repair, u enchant three rows, v one wear a hit, w enchant right
+  click, x enchant hover with the name colours and the pinned tooltip order.
+- **Name colour, both places:** the gear's tooltip and the screen's cell name take the column's colour; the cell's
+  name no longer carries locked or equipped (the glint and the status line do). For PR x.
+
+Running: the anvil-repair builder, the enchant three-rows builder.
+
+### 2026-12-19, 04:06 (clock read). REPAIR IS BUILT: #605 (FULL) `db3d65e2`. THE SEAT'S READ AND TWO RULINGS. THE ONE-WEAR BUILDER IS OUT
+
+**#605 `u4/t-anvil-repair`, READ by the seat from origin:** the wire reads
+`db3d65e22bb4325b836dfb3cb9056f7a45beb00a` (tree `42849c8e`), one commit on `12b41fdb` (the tip of #604), 23 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+`flavor` line in the content diff; the message's last line is the builder's Co-Authored-By. 25 heads on the wire.
+PR base `u4/s-wear-gaps` (the builder's read-back). CI on `db3d65e2`: both runs pending at this reading.
+
+- **The table, read:** `content/repair.yml` has `families:` (a prefix such as `iron_*`) and `items:` (one base item,
+  which wins). The seat compared its planks row with the 26.3 server jar's own tag file
+  (`data/minecraft/tags/item/planks.json`): the same 13 items. The four placeholder rows are marked
+  (`bow`, `crossbow`, `stick`: string; `shears`: iron ingot).
+- **The decision, read (`AnvilRepair`, core):** `perMaterial = (max - 1) / 4 + 1`; `used = min(fewest that reach 0,
+  the count held)`; refusals in order: a slot empty, not durable, nothing to repair, the wrong material.
+- **The builder's word:** core 3883 (1 skipped), storage 138, paper 4185, 0 failures; the sweep's control PASS,
+  2881 files, 0 MIXED, CLEAN; nine mutations each red; the grid of 87,252 cells against a brute-force walk; 94
+  durable shipped items each resolve to a material. One conflict on the rebase (`docs/PLAYTEST.md`, both sides
+  appended a line), resolved by removing the markers only. A first full run was red on a wiring pin of #603
+  (`DurabilityByRarityWiringTest`, the new `AdapterContext` argument); the needle was updated.
+- **Its jar READ (javap, `AnvilMenu.createResult`):** the normal game restores a quarter rounded DOWN a material,
+  takes the fewest, and charges a level a material. Ours rounds up and charges nothing: 149 against 149 on 596,
+  342 against 341 on 1365.
+
+**THE SEAT'S RULINGS on its two calls:**
+
+- **(a) `Menu.acceptsInput(int slot, ItemStack)`, a per-slot door that defaults to the old one-argument answer,
+  with `MenuRouting`'s two calls passing the slot: ACCEPTED.** READ by the seat: the default body is
+  `return acceptsInput(cursor);`, and of the 17 screens that override the one-argument form only `AnvilMenu`
+  overrides the new one. It is not "changing how Menu treats every screen's inputs". The reviewer is asked to
+  confirm it path by path, the drag path included.
+- **(b) `RepairLoader` falls back to the jar's copy on a refused server file, as `DurabilityLoader` does since A2:
+  ACCEPTED.** The seat had ruled that pattern for the sibling file and should have said so in this brief.
+
+**OPEN FOR BEN (told to him):** every sentence the screen prints; material names shown as the id with spaces
+("iron ingot"); the wrong-material line that lists all 13 planks; the quarter rounded up; string and the iron ingot.
+**Not proven:** no boot; no real stack has been put in that slot; every `AnvilMenu` test reads source text.
+
+**Sent:** a first-pass review of #605 (Sonnet, READ only), asked hardest about duplication and loss of a stack,
+the confirm's order, and the transfer being unchanged. The second brief (scratch `u4\brief-one-wear-a-hit.md`) to
+the wear-gaps builder, its context intact: `u4/v-one-wear-a-hit`, to go on top of `u4/u-enchant-three-rows`.
+
+Running: the enchant three-rows builder, the one-wear builder, the #605 reviewer.
+
+### 2026-12-19, 04:10 (clock read). #605 REVIEWED: NO DUPLICATION OR LOSS FOUND; CI GREEN. NO AMENDMENT
+
+**CI on #605 `db3d65e2`, read by the seat: both runs pass.**
+
+**First-pass review (Sonnet, READ only):**
+
+- **No path duplicates or loses a stack (its READ of `GridClickIntent.exclusive`, `MenuRouting`, `Menu`):** both
+  anvil slots stay EXCLUSIVE, so only a whole-stack left-click place into an empty slot, a whole pick-up, a whole
+  shift move and a one-way number-key swap are permitted; right click, halves, merges, drags, double-click collect,
+  drop and creative clone are refused. A material cannot reach the left slot; gear above one cannot enter either.
+  `returnEverything` clears then gives, on every close path it read (death and disconnect INFERRED).
+- **The confirm (`attemptRepair`):** both slots re-read at the click, the decision made again and compared with
+  what was shown, then the item written, then the stack less what was used, taken from that same fresh read. A
+  moved item re-arms synchronously, so a transfer's arm cannot fire a repair nor the reverse.
+- **The transfer:** `attemptTransfer` and its three writes untouched; the differences are the confirm's dispatch,
+  the repaint's first branch, and TWO NEW LINES IN THE INFO CELL, which the PR body does not mention (the seat's
+  squash body will).
+- **F1, a wart, not a defect:** shift-clicking a material while the LEFT slot is empty is refused with "Repair
+  materials go in the middle slot." (the router tries the first empty input only). With the item placed first it
+  works. NOT amended: it is a gate row and an OPEN FOR BEN line.
+- **F2:** the door and the confirm are pinned by source text only; nothing executes them. Known and stated by the
+  builder; they are gate rows.
+- Six cells of the arithmetic worked by hand match the code.
+
+**READ by the seat, on its question 7:** `isRepairMaterial` refuses any stack carrying a key in our namespace. The
+one minted item made of a repair material that the seat found (`ClassDamageModifierItems`, a gold ingot) carries
+`classDamageBoost`; accessories carry `accessoryId`; no accessory file's `material:` is a repair material.
+
+Running: the enchant three-rows builder, the one-wear builder.
+
+### 2026-12-19, 04:32 (clock read). THE ENCHANT LAYOUT IS BUILT: #606 (FULL) `09371f8a`. THE SEAT'S READ. THE UNEQUIP BRIEF IS OUT
+
+**#606 `u4/u-enchant-three-rows`, READ by the seat from origin:** the wire reads
+`09371f8a43516e2089ea405bd9669c72430e3429` (tree `7b4d0b9f`), one commit on `db3d65e2` (the tip of #605), 27 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+`flavor` line in the content diff; the message's last line is the builder's Co-Authored-By. 26 heads on the wire.
+PR base `u4/t-anvil-repair`, head, first line (`Tier: FULL (reason 2...)`) and last line read back. CI: both runs
+pending at this reading.
+
+- **Read:** `EnchantRoll.MAX_CANDIDATES = 3` and `EnchantMenuLayout.CANDIDATES` reads it (one constant);
+  `FIRST_CANDIDATE_ROW = 2`; `headerSlotFor` is computed from the same constants (10, 12, 14, 16);
+  `columnDye(slot)` is the one mapping (WEAPON yellow, UNIQUE blue, NORMAL white); `CandidateCap.capped` keeps the
+  first N and turns a dropped active index to NONE; `EnchantCodec.decode` is `capped(decodeUncapped(raw), 3)`;
+  `recapped(raw)` answers only for a `v1` string the cap changes, and `carryEnchants` writes
+  `recapped(raw).orElse(raw)`; the shipped file is three tiers (3 at 0.40, 2 at 0.70, 1 at 1.0).
+- **The builder's word:** core 3892 (1 skipped), storage 138, paper 4194, 0 failures; the sweep's control PASS,
+  2887 files, 0 MIXED, CLEAN; ten mutations each red; the odds EXECUTED: three 40.0%, two 42.0%, one 18.0%; 108
+  shipped gear times 300 rolls, no column above three, no gear with more than one guaranteed; no scenario or dev
+  line addresses candidate index 3; a stale four-tier file loads its three tiers with one warning. One conflict on
+  the rebase (`docs/PLAYTEST.md`), markers removed only.
+- **Its findings, recorded as OPEN, none changed:**
+  - The header sentences are FALSE in three cases: on ACCESSORIES (their built-in enchants sit one a column by
+    index, so the Healing Tome's four land under Unique, Elemental, Common, Common, and nothing "rolls"); on Heavy
+    Shots, which names two crossbows ("only this item"); and "any gear of this class" ignores `requires:`.
+    Placeholder words, so OPEN FOR BEN, and the accessory case also touches his name-colour ruling.
+  - A data folder that does not follow the jar keeps the old four-tier file and logs the Ignoring line at every
+    boot (same outcome; the line will show in R0 on an unrefreshed `run/`).
+  - Comments in `Keys`, `WeaponItems`, `ShieldItems`, `EnchantRollItems` and `EnchantMenu` still say the carry
+    moves the RAW string; partly stale now. Owed a correction in a later PR of this stack.
+  - Three places read the raw string without decoding it (two dev/log lines and the selftest dump), so they show
+    the fourth until the item is re-minted.
+- **Not proven:** no boot.
+
+**Sent:** a first-pass review of #606 (Sonnet, READ only), asked hardest whether `recapped` can now rewrite a
+known-version string in any way other than dropping the fourth. The second enchant brief (scratch
+`u4\brief-enchant-unequip.final.md`) to the same builder: `u4/w-enchant-unequip` from `09371f8a`, to go on top of
+`u4/v-one-wear-a-hit`. The third brief (`u4\brief-enchant-hover.md`: the hover, the name colours in both places, the
+pinned order) is written, not sent.
+
+Running: the one-wear builder, the enchant builder (unequip), the #606 reviewer.
+
+### 2026-12-19, 04:33 (clock read). A STOP FROM THE ENCHANT BUILDER: UN-EQUIPPING AN ACCESSORY'S ENCHANT WOULD DESTROY ITS LEVELS. ASKED OF BEN
+
+**The builder's STOP on the second enchant brief (nothing committed, nothing pushed; its branch
+`u4/w-enchant-unequip` sits clean at `09371f8a` in its own worktree):**
+
+- **Its READ:** the table reads an accessory through `AccessoryItems.honoured` -> `GuaranteedEnchant.read`, which
+  keeps a stored slot only if it is "active exactly when that level is 1 or more" (`honours()` ends
+  `return slot.activeIndex() == (only.level() >= 1 ? 0 : EnchantSlot.NONE);`); any other slot reads back as freshly
+  minted, and the table's write stores that.
+- **Its EXECUTION (a scratch probe, not committed), the Mana Necklace:** un-equipping Mana Bank III gives Mana Bank I,
+  still equipped; un-equipping Mana Battery II gives it locked at 0. So on all four enchantable accessories (Blink
+  Tome, Piglin Belt, Healing Tome, Mana Necklace) a right click would silently drop the enchant to its starting
+  level, the XP spent lost, and a left click could not bring it back. That breaks "it keeps its level".
+- **The seat's brief was wrong here:** its section B expected at worst an accessory that stops working until a left
+  click; the seat had not read `GuaranteedEnchant`. The builder was right to stop.
+- **Its options, none chosen:** (1) a right click on an accessory's enchant changes nothing and says so; (2)
+  accessories learn to hold an un-equipped enchant, which changes how stored accessory data is read (FULL, reason
+  2, its own tests).
+
+**Whether a right click works on accessories is player-facing behaviour: Ben's.** Asked now, with the seat's
+recommendation (1). Asked with it, the open item from #606: accessories' built-in enchants sit one a column by
+index, so the four dyes and the name colours do not describe them; the seat recommends one plain header and one
+colour for accessories.
+
+Also READ by the builder, for the brief when it resumes: `MenuClick` already carries the `ClickType`, so no change
+to `Menu` or `MenuRouting` is needed; `EnchantCharge.targetLevel` has no default arm, so the new intents must be
+priced there.
+
+Running: the one-wear builder, the #606 reviewer. Waiting on Ben: the enchant builder (unequip).
+
+### 2026-12-19, 04:36 (clock read). BEN RULES ACCESSORIES TWICE. #606 REVIEWED: ONE REAL FINDING, CLOSED IN THE NEXT PR. THE UNEQUIP BUILD RESUMES
+
+**Two answers from Ben in a question dialog:**
+
+1. **Asked:** "Right click to unequip cannot work on accessories as they are built: an accessory's built-in enchant
+   is always on, and taking it off would reset its level and lose the XP spent. What should a right click do on an
+   accessory's enchant?" **Ben chose: "Make it work on accessories"** (the option read: change how accessories store
+   their enchants so one can be switched off and back on with its level kept; a bigger change to saved accessory
+   data). The seat had recommended the other option.
+2. **Asked:** "On accessories the four dyes don't fit: built-in enchants sit one per column, so the Healing Tome's
+   four land under Unique, Elemental, Common and Common, and their names would be yellow, blue, white and white.
+   What should accessories show?" **Ben answered in his own words: "Unique and three common ".** The seat's reading:
+   on an accessory, column 0 is the yellow "Unique Enchants" and columns 1 to 3 are each the white "Common
+   Enchants"; the names follow (yellow, then white). Written into the third brief (the hover and colours PR).
+
+**First-pass review of #606 `09371f8a` (Sonnet, READ only). CI on it, read by the seat: pass pass **
+
+- **F1, real, READ and hand-traced by it; the seat's ruling R6 did not foresee it:** `EnchantCodec.recapped`
+  returns `encode(capped(decodeUncapped(raw)))` when the cap cuts, and `decodeUncapped` has by then applied every
+  other repair (a level above the maximum clamped, an unreadable level made 0, a duplicate dropped, a slot with no
+  `:` emptied, a bad active index reset). So a string both over the cap and odd in another way has the other
+  repairs written back for good, where the carry used to move it raw. Reachable only by a corrupt or future-written
+  `v1` string that also holds four in a column; every repair is toward less enchanted.
+- **F2:** the dev command `/rpg enchant candidate` on a full column appends a fourth, which the re-mint cuts, and
+  still prints success.
+- Sound by its read: the twelve cells and four headers by hand, no collision with the chrome, the paint order, a
+  header click doing nothing, drag, number key and shift protection, the cap's logic, the loader's warning once a
+  load, every changed pre-existing test forced by three a column, the tier claim against the file list.
+- Its example by hand: `v1;a=1,b=2,c=3,d=3:3;e=1:0;:-1;f=0,g=0,h=0,i=0:-1` decodes to three a slot with slot 0's
+  active NONE, and is rewritten as `v1;a=1,b=2,c=3:-1;e=1:0;:-1;f=0,g=0,h=0:-1`.
+
+**THE SEAT'S RULINGS (scratch `u4\amend-enchant-unequip-1.md`, sent to the enchant builder, its context intact):**
+
+- **#606 is NOT amended** (two builders are stacked on its tip). F1 and F2 are closed in the next PR above it,
+  `u4/w-enchant-unequip`, and the squash bodies will say so.
+- **U5:** `GuaranteedEnchant` honours one more stored shape: the declared enchant at level 1 or more with nothing
+  active is an UN-EQUIPPED enchant, its level kept; un-equipped must read as OFF at every reader of an accessory
+  enchant's level, through a shared door or the builder STOPs. FULL, reason 2.
+- **U6 (F1):** the stored string is rewritten only when it is canonical (`encode(decodeUncapped(raw))` equals
+  `raw`), so the rewrite is the cut alone; any other string moves raw.
+- **U7 (F2):** the dev command refuses a candidate on a full column. **U8:** the stale "moves RAW" comments
+  corrected, `Keys.java` left (adapter) and owed.
+
+Running: the one-wear builder, the enchant builder (unequip, with U5 to U8).
+
+### 2026-12-19, 04:45 (clock read). ONE WEAR A HIT IS BUILT: #607 (FULL) `9aa0942b`. THE SEAT'S READ AND ONE RULING
+
+**#607 `u4/v-one-wear-a-hit`, READ by the seat from origin:** the wire reads
+`9aa0942bf026b9e3cef4690f245ad5fc0dd48bf2` (tree `6bae5aa9`), one commit on `09371f8a` (the tip of #606), 15 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`; the
+message's last line is the builder's Co-Authored-By. 27 heads on the wire. PR base `u4/u-enchant-three-rows` (the
+builder's read-back). CI: both runs pending at this reading.
+
+- **Read:** `HitWear.decide(oursCharged, fromHit, ...)` cancels only when both are true, else answers
+  `ToolWear.decideWeapon` (#604's floor); `HitWear.Window` is a map from player to the tick it was opened, `take`
+  removes the entry and answers true only in that same tick. It is an INSTANCE field of `RpgListeners` built on
+  `Bukkit::getCurrentTick`. Opened in `WeaponFire.land`'s wear hook right after `applyWearOnUse`; taken in
+  `onToolItemDamage` through a new supplier on `floorVanillaWear`, asked only for a weapon of ours (the mob handler
+  passes `() -> false`); closed by the ATTACK exhaustion event, a cancelled ENTITY_ATTACK event of that damager, a
+  block break, the next `PrePlayerAttackEntityEvent`, and a quit.
+- **The builder's word:** core 3903 (1 skipped), storage 138, paper 4202, 0 failures; the sweep's control PASS, 2891
+  files, 0 MIXED, CLEAN; ten mutation runs each red (two re-run after the marker missed); a grid of 416 cells; all
+  16 shipped swords and spears are charged by ours on a landed vanilla-driven hit. The rebase's one conflict was
+  `docs/PLAYTEST.md`, its line placed after the two below.
+- **Its jar READs (javap, 26.3):** within one `Player.attack` call the pre-attack event, the damage event, the
+  sweep, `itemAttackInteraction` -> `postHurtEnemy` -> `hurtAndBreak`, then the ATTACK exhaustion, in that order;
+  a spear's `stabAttack` the same, once a body. Its INFERRED step of #604 is now READ: a tokened, uncancelled hit
+  is a hurt, so vanilla's wear runs. Our melee wear runs inside the damage event, with no hop. A re-hit inside the
+  i-frames reaches no event, so nothing is charged.
+- **A fact the seat had wrong when it wrote to Ben:** a spear that strikes several bodies is charged by OURS once a
+  body, so a jab through two costs two. "One a hit" holds a body. To be said to Ben.
+- **Hits ours does not charge** (a player victim, a summon victim, a refused swing) still cost vanilla's one,
+  floored. OPEN FOR BEN, with #604's Unbreaking placeholder (now only block wear and uncharged hits).
+
+**THE SEAT'S RULING on its question (does a window that can stay open after its swing meet the brief's STOP):
+NO, ACCEPTED.** The window cannot outlive its tick (`take` compares the tick), and in the three paths where
+nothing takes it (creative, an invulnerable player, a blocked mob victim) a block break or the next swing closes
+it before any wear of that player's weapon could reach it. It is a transient per-tick marker in an instance
+field, the pattern `MeleeHits` already uses; not a static, not a lock.
+
+**Sent:** a first-pass review of #607 (Sonnet, READ only), asked hardest for a free hit, a free block, and a double
+wear that survives a closer firing early.
+
+**The stack's line now:** #603 r `f4cf2929`, #604 s `12b41fdb`, #605 t `db3d65e2`, #606 u `09371f8a`, #607 v
+`9aa0942b`; then w (un-equip, building) and x (the hover, briefed, not sent).
+
+Running: the enchant builder (unequip), the #607 reviewer.
+
+### 2026-12-19, 04:47 (clock read). #607 REVIEWED: NO DEFECT FOUND; THE EVENT ORDER IS ITS WHOLE FOUNDATION AND ONLY A BOOT PROVES IT
+
+**First-pass review of #607 `9aa0942b` (Sonnet, READ only; it read no jar). CI on it, read by the seat: pass pass **
+
+- **No defect found in the code as written.** `Window.take` removes unconditionally and is true only in the same
+  tick; the hook runs only where `charges(ability)` is true, synchronously, inside the damage event (our handler
+  is at HIGH); armour, shield and tool wear never take the window; for a tool `floorVanillaWear` is unchanged; the
+  Focused Beam's rebuild moved without change; no assertion weakened.
+- **Its first point, which the seat adopts as the gate's first row for this PR:** nothing executed proves the
+  ORDER the design rests on (the damage event, then vanilla's wear event, then the ATTACK exhaustion). It is the
+  builder's javap READ of the 26.3 jar. If the exhaustion came before the wear, every window would close before
+  it was taken and the game would silently wear twice again with every unit test green. A boot row that counts
+  durability after five hits is the only proof.
+- **A charged hit can cost 0:** when Unbreaking saves our point the window still opens, so vanilla's is cancelled
+  too. That is the ruling as Ben chose it ("only our plugin's wear counts, so Unbreaking works fully").
+- **`fromHit` is dead in production** (`decide(charged, charged, ...)`): that a block's wear is never taken for a
+  hit rests on the closers (the block-break closer), not on `decide`. Accepted; the builder said the same.
+- **A wording defect, minor, not amended:** the loader's warning for `wears: true` on a vanilla cast ends
+  "Ignoring it." though the flag is still carried on the ability (it has no effect because such a cast is never
+  ours). Owed a word in a later PR of this stack.
+- Depends on the event order, not read by it: a spear's bodies (if all hit events came before the first wear, a
+  cancelled second body would close the first's window). The builder's READ says each body is hit, worn, then
+  exhausted in turn.
+
+No amendment to #607.
+
+Running: the enchant builder (unequip, with U5 to U8).
+
+### 2026-12-19, 05:01 (clock read). RIGHT CLICK UN-EQUIPS IS BUILT: #608 (FULL) `3bed25e4`. THE THIRD ENCHANT BRIEF IS SENT
+
+**#608 `u4/w-enchant-unequip`, READ by the seat from origin:** the wire reads
+`3bed25e495f6ba6ec625ae48ec51c268f085d980` (tree `dd452ace`), one commit on `9aa0942b` (the tip of #607), 21 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+content file, no `flavor` line; the message's last line is the builder's Co-Authored-By. 28 heads on the wire. PR
+title, head and base read back by the seat (base `u4/v-one-wear-a-hit`); first line "Tier: FULL (reason 2: ...)".
+CI at this reading: pending pass 
+
+- **Read, the click:** `EnchantClickIntent.Button {LEFT, RIGHT, OTHER}`; `of(slot, candidate, def, button)`: OTHER
+  is NOTHING first; RIGHT is UNEQUIP only when `slot.activeIndex() == candidate`, else NOTHING; the old
+  three-argument `of` is the LEFT click. `EnchantCharge` prices UNEQUIP and NOTHING as FREE.
+  `applyCandidateClick` returns at once for OTHER; `case UNEQUIP -> before.withoutActive(slotIndex)`.
+- **Read, accessories (U5):** `GuaranteedEnchant.honours` gains one line after the id and bounds checks:
+  `if (only.level() >= 1 && slot.activeIndex() == EnchantSlot.NONE) return true;`.
+- **Read, U6:** `recapped` answers empty unless `encode(whole).equals(raw)`. **U7:** `CandidateCap.isFull` and the
+  dev command's refusal before the write.
+- **The builder's word:** core 3907 (1 skipped), storage 138, paper 4210, 0 failures; the sweep's control PASS,
+  2894 files, 0 MIXED, CLEAN; ten mutations each red (3 and 6 caught by source pins only, as `EnchantMenu` cannot
+  be built in a test). A grid of 588 stored accessory shapes against a copy of the base's rule: 72 changed, all
+  the un-equipped case. Twelve declared enchants on the four shipped accessories: un-equipped gives level 0, no
+  stat, no sheet line, no tooltip line, at every reader; all go through `EnchantState.effective()`.
+- **A correction to the seat's ruling, by the builder's READ:** `/rpg enchant deactivate` refuses accessories, the
+  grindstone refuses them, they never roll, and every re-mint wrote the honoured shape. So no shipped path could
+  have stored the un-equipped shape before today, and no live accessory changes meaning.
+- **New sentences, all SEAT PLACEHOLDERS, OPEN FOR BEN:** "Right click to unequip."; "Right click takes an equipped
+  enchant off. Left click to unlock, equip or level."; "<name> is no longer active."; dev only: "Slot <n> already
+  has <k> candidate(s); a column shows at most 3."
+
+**Sent:** a first-pass review of #608 (Sonnet, READ only): lost XP or a free level, the accessory rule by hand,
+the codec fix by hand. **The third enchant brief** (scratch `u4\brief-enchant-hover.final.md`) to the enchant
+builder, its context intact: `u4/x-enchant-hover` from `3bed25e4`; V1 the hover by one pure function, the price
+on the Next line only and the same expression that charges; V2 the name takes its column's colour in the cell and
+on the item's tooltip, and on an accessory "Unique and three common" (Ben's words: column 0 yellow Unique, columns
+1 to 3 white Common); V3 the tooltip's order pinned; V4 a PLAYTEST line; V5 the #607 warning's last words.
+
+**The stack's line now:** #603 r `f4cf2929`, #604 s `12b41fdb`, #605 t `db3d65e2`, #606 u `09371f8a`, #607 v
+`9aa0942b`, #608 w `3bed25e4`; then x (the hover, building).
+
+Running: the enchant builder (hover), the #608 reviewer.
+
+### 2026-12-19, 05:03 (clock read). #608 REVIEWED: NO DEFECT FOUND; NO AMENDMENT
+
+**First-pass review of #608 `3bed25e4` (Sonnet, READ only). CI on it, read by the seat: pass pass **
+
+- **No path loses XP or gives a free level** (its section 1, READ of `applyCandidateClick` whole): OTHER returns
+  before any read; a RIGHT click can reach only UNEQUIP or NOTHING, both FREE; the charge and the applied state
+  come from one `intent` variable; `withoutActive` only sets the active index to NONE; a no-op returns before the
+  re-mint, the deduction and the feedback, so one message, never two.
+- **The accessory rule by hand:** the base and head differ at the one new line only; its test's copy of the
+  base's rule matches the base line for line. No reader takes a level from a candidate without asking whether it
+  is active (`candidates().get(0)` appears only in `honours`).
+- **The codec fix by hand:** each of the eight odd shapes comes back empty (carried raw); a canonical
+  four-candidate string is cut to three; `decode` still caps every read.
+- **F1, low, ACCEPTED as U5's consequence:** an accessory slot whose stored active index was garbage (the codec
+  repairs it to NONE) at level 1 or more used to heal to equipped at its start level and now reads un-equipped
+  at its level. Level kept; one left click restores it; reachable only by hand-edited data on the builder's READ.
+- **F2, cosmetic, ACCEPTED (the seat's own rule "unknown wins"):** a right click on an equipped enchant with no
+  content file prints the unknown-enchant refusal and cannot take it off.
+- **F3:** one comment in `WeaponItems` splits a sentence. Owed a tidy, with `Keys.java`.
+- **F4, a test weakness the builder had stated:** the handler's behaviour is pinned by source text, since
+  `EnchantMenu` cannot be built in a test; the cell line has no test. The third PR's V1 composes the cell's lines
+  in a pure function and tests them, which covers the cell line; the handler stays a gate row.
+
+Running: the enchant builder (hover).
+
+### 2026-12-19, 05:36 (clock read). THE HOVER AND THE NAME COLOURS ARE BUILT: #609 (LIGHT, the builder's call) `12bbab14`. THE STACK AS BRIEFED IS BUILT
+
+**#609 `u4/x-enchant-hover`, READ by the seat from origin:** the wire reads
+`12bbab14e61e1c2754122b0856556a41e965c944` (tree `ae12a8e9`), one commit on `3bed25e4` (the tip of #608), 23 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+content file, no list-1 path. The two diff lines holding the word `flavor` are the untouched Java call
+`GearLore.flavorLines(accessory)` on a re-wrapped line of `AccessoryLore`; no flair line is touched. The
+message's last line is the builder's Co-Authored-By. 29 heads on the wire. PR title, head and base read back by
+the seat (base `u4/w-enchant-unequip`). CI at this reading: pass pending 
+
+- **Read, the price:** `EnchantCharge.price(intent, currentLevel, bookshelfPower)`; `applyCandidateClick` charges
+  `EnchantCharge.price(intent, candidate.level(), bookshelfPower)` and `EnchantCellLines.of` shows
+  `EnchantCharge.price(EnchantCharge.nextRung(level), level, bookshelfPower)`: one function for both.
+- **Read, the colours:** `columnDye(slot, gearClass)`: on ACCESSORY slot 0 is YELLOW and the rest WHITE;
+  `headerFor` on ACCESSORY names "Unique Enchants" / "Common Enchants" with the line "Built into this accessory."
+  (SEAT PLACEHOLDER). `EnchantLore.lines(state, enchants, gearClass)` colours each name by
+  `columnDye(firstColumn(state, id), gearClass)`; `AccessoryLore` passes ACCESSORY; the two-argument form passes
+  null. **`firstColumn` THROWS if it finds no column: the reviewer is asked first whether any state can reach
+  that throw while an item is rendered.**
+- **The builder's word:** core 3915 (1 skipped), storage 138, paper 4224, 0 failures; the sweep's control PASS,
+  2899 files, 0 MIXED, CLEAN; eight mutations each red (5, the cell's name colour, by a source pin only). The
+  shown price against the charged price for every rung of all 50 shipped enchants at bookshelf power 0, 15 and
+  30: 738 comparisons, equal. Longest cell 12 lines; **widest line 148 characters** (Lapis Crystal's Next line).
+  Each accessory: Blink Tome (Blink yellow; Mirage, Displacement white), Piglin Belt (One of Us yellow; Growth,
+  Recovery white), Healing Tome (Radiant Pulse yellow; Pulsar, Overflow, Refund white), Mana Necklace (Mana Bank
+  yellow; Mana Battery white). Eleven tests in eight files that pinned a gray name now pin the column colour.
+  Frozen gate files that predict the old words or gray names were not edited (accessory-stack, enchant-columns,
+  mage-guaranteed, mana-necklace, nexus-polish, tomes-2, tomes, unique-enchant-slot): their rows are stale.
+- **Its calls, OPEN FOR BEN:** an un-equipped enchant's Next line shows the level-up price though its left click
+  equips for free; the role colours (stats gray, levels dark gray with the current one white, Equipped green,
+  Unlocked gray, Locked dark gray); every word of the cell (SEAT PLACEHOLDERS, shown to Ben earlier).
+- **Tier LIGHT is the builder's call;** the reviewer is asked to hold it against `gate-tiers.md`.
+
+**Sent:** a first-pass review of #609 (Sonnet, READ only).
+
+**THE STACK, built, none booted (master `da6b07c6`; notes PR #592 below #585):** #585 to #601 as recorded, then
+#602 q `0e0e75bd`, #603 r `f4cf2929`, #604 s `12b41fdb`, #605 t `db3d65e2`, #606 u `09371f8a`, #607 v
+`9aa0942b`, #608 w `3bed25e4`, #609 x `12bbab14`. **Nothing further is briefed. STOP 4 is asked of Ben: is
+Update 4's content complete.**
+
+Running: the #609 reviewer. No builder is running.
+
+### 2026-12-19, 05:38 (clock read). #609 REVIEWED: NO DEFECT FOUND; NO AMENDMENT. STOP 4 STANDS ASKED
+
+**First-pass review of #609 `12bbab14` (Sonnet, READ only; it ran nothing). CI on it, read by the seat: pass pass **
+
+- **The throw in `EnchantLore.firstColumn` is not reachable (its READ of both sides):** `effective()` and
+  `firstColumn` use the same inclusion test (an active candidate, not locked) over the same slots in the same
+  order, and the id compared is the map's own key; `columnDye` is total (slot 4 or more, or negative, is WHITE).
+  INFERRED by it, not confirmed: `EnchantState` is immutable.
+- **One price:** the only code call of `EnchantCost.xpPoints` under `paper/src/main` is `EnchantCharge.price`; no
+  cell shows one non-zero price and charges another. The un-equipped case (a level-up price over "Left click to
+  equip.", a free click) is as the builder said: OPEN FOR BEN.
+- `compose` by hand for seven states: every level once, at most one marked current, a price on the Next line
+  only. Every line of the cell now comes from the composed list; the glint is kept.
+- Every changed existing assertion was forced by V2 (gray to the column's colour) or V5.
+- **Tier LIGHT holds** on its reading of `gate-tiers.md` (no list-1 path; reasons 2 to 6 do not apply).
+- Minor, no change asked: `roleColor` throws for NAME and BLANK (the caller never passes them); `compose` throws
+  on inputs `EnchantCellLines` never builds. The cell's name colour and the glint are source-pinned or
+  unexercised: gate rows.
+
+No amendment to #609. No helper is running. **Awaiting Ben on stop 4** (is Update 4's content complete).
+
+### 2026-12-19, 05:42 (clock read). STOP 4 IS PASSED: UPDATE 4 IS COMPLETE (BEN). THE SEAT DESIGNS ITS ONE GATE
+
+**Asked** "Is Update 4's content complete, so I can design its gate, or is there more to add first?", **Ben typed:
+"Update 4 is complete, design the gate"**.
+
+So Update 4 is #585 to #609 (25 PRs) on the notes PR #592, its tip `u4/x-enchant-hover` `12bbab14`, all green on
+CI, none booted. Next, in order: (1) the seat collects the gate rows each PR owes and reads `gate-rows.md`,
+`booting.md` and the newest worked example at the stack's tip; (2) the seat writes the gate's brief (never
+committed); (3) a builder builds the gate PR, last on the stack; (4) the seat reads the gate file and the scenario
+whole from origin, with a first-pass review; (5) STOP 1: no boot without Ben's typed "ready".
+
+### 2026-12-19, 05:49 (clock read). THE GATE'S BRIEF ("G4") IS WITH A BUILDER: `gate/fourth-update` ON `u4/x-enchant-hover` `12bbab14`
+
+The seat read `.claude/rules/gate-rows.md` whole at the stack's tip, the worked example's shape
+(`GATE-third-update`), and the owed-rows section of every PR body, #585 to #609 (about 120 owed rows), before
+writing. The brief is scratch `u4\brief-gate-fourth-update.md`, never committed. No `gate/*` branch was on the
+wire. The builder (Opus, its own worktree) is told to re-read the wire first.
+
+- **G1:** ONE boot, ONE command (`/rpg selftest fourth-update`), every row AUTO in SURVIVAL on the pad, then ONE
+  ask. No row by his hands, no relog row, no second player, no creative row, no frozen scenario re-run.
+- **G2, SAFETY, the seat's rulings for this gate:** planned damage at most 20.000 and as near 0 as the rows allow
+  (only HS1's one hit is ruled in); a row whose FAILURE price, executed as a maximum, is above 20.000 is NOT in
+  the gate (the lesson of HR1's 35.000); no lava, fire or water placed; every placed block saved and restored.
+- **G3, THE LIVE WAVE FIGHT IS NOT STAGED (the seat's ruling, told to Ben):** a fodder Enderman hits for 35.0 at
+  gear score 100, twelve may be alive, the channel turns them on everyone in the ring, and waves start at the
+  first slow close. So no row starts a fight with waves ON; every live-wave rule (#586, #587, #589, parts of #588
+  and #591) is UNREAD here, each with the unit tests that hold it. The builder first READs whether a shipped
+  route turns waves on with every body frozen (sum 0.000) and reports; it builds nothing on it.
+- **G4, R0:** every Loaded line from the DEV-ON output; no WARN, so CARRIED STATE says how the data folder is made
+  the jar's (`--refresh-content`) and what a stale folder would print (the candidates tier, the two slingshot
+  `max_damage:` warnings, the durability and repair files).
+- **G5, the rows, by family:** DU (durability: fresh mints, a part-worn vanilla sword's share, held gear by a
+  fabricated old item if a `give` can write our keys); **WG1 first: five landed hits wear 5, not 10, the row
+  that proves #607's event order**, then a block's 2, the floor, the Breacher's one a shot with the Boltor as
+  control; TL (a tool at its floor stays, the next block stays, repair); AR (the anvil's repair: preview, arm,
+  confirm, ingots left, XP unchanged, three refusals, the close, the transfer unchanged); EN (the dyes, a dye
+  click, **the XP paid equals the price on the Next line**, right click off and left click back, right click
+  elsewhere, the Mana Necklace's headers and its switched-off Mana Bank, the fourth-enchant cut if it can be
+  fabricated, the dev refusal); FK (a fire kill drops cooked beef, a control raw); SW and RF (a summon's fall; the
+  ridden fall at the lowest pricing drop, its failure price a risk under G2); WV (the Whisper's fourth arrow);
+  VE (the Eye: the control first, then a targeting zombie); SP (the spawn seam); FT (a fight with waves OFF, the
+  dev kill, the reward paid and held); SK (the pounce, only if the drivers reach it, AUTO-PARTIAL); HS last.
+- **THE ONE ASK (ASK1):** "Did you hear the hurt sound when you were hit just now?" (#598, his own bug).
+- **G8:** an UNREAD section at the top, by PR, with what holds each rule and why it is unread; and the frozen rows
+  this stack makes stale (`GATE-summoner` SM8A, the old durability maxima, the old cell words and gray names).
+- **G9:** one dated `docs/PLAYTEST.md` block for what the gate does not read (the wave fight, watchable in
+  creative where nothing can hurt him; the pounce; lava's sound; the hover's width and colours; the wolf's jump).
+- Main sources gain only the scenario, its index entry and at most two dev-only read-only probes.
+- **NOT in the gate's PR (the seat's ruling, reversing its own note of 2026-12-18):** #589's same-world check and
+  the missing `TargetSeamTest`, the stale comments in `Keys.java` and `WeaponItems`. They are production or
+  comment changes and the gate's PR changes no main source. OWED, for the next stack's base.
+
+**WHAT COMES NEXT:** the builder's report; the seat's own read of the gate and its scenario from origin, row
+against row; a first-pass review; the seat's approval written here naming every head; then STOP 1, Ben's "ready".
+
+Running: the gate's builder.
+
+### 2026-12-19, 05:55 (clock read). THE GATE'S BUILDER STOPPED, RIGHTLY: THE SEAT'S BRIEF NAMED THREE MECHANISMS WITHOUT A READ. AMENDMENT 1 SENT
+
+**The seat's error (rule book section 9, "ruled a number or a mechanism without a READ"), found by the builder's
+STOP before anything was written or pushed:**
+- `dig` does not break a block (READ by it, `SelfTestDrivers.dig`: a synthetic `BlockDamageEvent` only; vanilla's
+  block wear runs only inside `ServerPlayerGameMode.destroyBlock`). So WG2 and TL1 to TL3 had no route.
+- Nothing can put a material stack in a menu's input slot (`shift_click` matches only our gear ids; a synthetic
+  click moves nothing). So AR1 to AR4, all of the repair, had no route. AR5 was reachable.
+- `expect_cell` reads no menu cell (it skips a row by his Build cell). A cell's words are read by `dump: menu`.
+
+**Its G3 READ, accepted:** three dev routes arm waves (`/rpg fight start waves`, `enter waves`,
+`enter nodragon waves`); `FightWaves.mark` never freezes a body; no selftest code reads the wave tags; the fight
+world's difficulty is not set by us (INFERRED by it). No shipped route gives an executed sum of 0.000. **The live
+wave fight stays UNREAD.**
+
+**Its other READs:** `attack` enters `Player.attack`, so WG1 is not hollow; `mount` raises the event a real right
+click does (VE3 reachable); `sneak` raises no `PlayerToggleSneakEvent`, the only event the pounce listens to (SK1
+UNREAD); no driver reaches `stabAttack` (WG5 UNREAD) or sends a middle click or the drop key (EN6 UNREAD).
+
+**AMENDMENT 1 (scratch `u4\amend-gate-fourth-update-1.md`), sent to the same builder, its context intact:**
+- A1: `dump: menu` wherever the brief said `expect_cell`.
+- **A2: TWO selftest drivers are authorised, and only these:** D1, one block broken by his held item through the
+  Bukkit API's `Player#breakBlock` (WG2, TL1 to TL3); D2, a vanilla material shift-clicked from his inventory
+  through the router's own `shiftMove` (AR1 to AR4). Both under `paper/**/selftest/**` only, no class outside
+  that package changed, each with its own test, each row saying what its driver skips. If either needs a class
+  outside the selftest package: that driver's rows are UNREAD and the PR is finished with the other.
+  **Why the seat ruled drivers and not UNREAD:** tools that never break and repair in the Anvil screen are two
+  features Ben asked for by name; a gate that reads neither is not this update's gate. This widens the brief's
+  "main sources gain only the scenario and probes"; the PR body names the drivers first.
+- A3: WG5, EN6 and SK1 UNREAD on its READs; no driver for those. A4: a row quotes the HEAD's number (596 since
+  #603), never a PR body's stale one. A5: WG1 first, as before.
+
+Running: the gate's builder (resumed).
+
+### 2026-12-19, 07:01 (clock read). THE GATE IS PUSHED: PR #610, `gate/fourth-update` `431d465c`. THE SEAT'S OWN READ, WHOLE; TWO RULINGS; EIGHT WORDING FINDINGS
+
+**READ BY THE SEAT, FROM THE WIRE:** `gate/fourth-update` = `431d465cbf4a007e5d2fc395b04b19b586b6dd3e`, tree
+`9e4e14a6`, ONE commit on `u4/x-enchant-hover` `12bbab14`; 18 files; `--name-status`: `docs/PLAYTEST.md` (6 added),
+the new `docs/gates/GATE-fourth-update.md` (791 lines), the new scenario (1331 lines) and its index line, Java in
+`paper/**/selftest/**` only, tests. 0 CR in every changed blob (`tr -cd '\r' | wc -c`). 0 files outside the
+selftest package, docs and tests. 0 `flavor:` lines. The builder's own Co-Authored-By. CI on `431d465c`: build pass,
+build pass (read at 07:00). 31 heads on the wire.
+
+**READ BY THE SEAT, WHOLE:** both new drivers (D1 `break_block` = `Player#breakBlock`; D2 `shift_click_material` =
+the same `InventoryClickEvent` the existing `shift_click` raises, routed to `MenuRouting.shiftMove`, moving nothing
+itself); the gate document top to bottom; the scenario top to bottom, row against row.
+
+**THE BUILDER'S WORD, NOT THE SEAT'S:** 37 rows; planned damage 0.000; waits 1759 ticks, about 3 minutes of Ben's
+time; final suite core 3915 / storage 138 / paper 4255, 0 failures; sweep CLEAN (2907 files, 0 MIXED); R0's
+predicted lines executed by `GateFourthUpdateNumbersTest`.
+
+**NOT BUILT, AND THE SEAT'S RULINGS:**
+
+- **HS1 AND ASK1 (the hurt sound on Ben): UNREAD, RULED, 2026-12-19. NO ASK IN THIS GATE.** The builder's READ: no
+  shipped dev route reaches him through our own damage door (`/rpg damage` writes the stat; `/rpg mobdamage` keeps
+  only live mobs). The one route left is a live mob's ability (a Knell's beam, 65 at gear score 100). The seat does
+  not rule that in: it puts a live, targeting mob on the pad for one question about a sound, in a gate that
+  otherwise plans 0.000, and section 5 says prefer 0. Held by `PlayerHurtSoundTest` and #598's wiring tests; a
+  `docs/PLAYTEST.md` line is Ben's. **THE SEAT TOLD BEN THE ASK WOULD BE THE HURT SOUND; that is now wrong and he is
+  told so.**
+- **FT1 TO FT3 (the fight with waves off, and the reward): UNREAD, RULED, 2026-12-19,** on the brief's own clause:
+  no executable SAFETY sum for a live dragon (bite 80.0, wing 40.0, the push, the End's void). **THE SEAT TOLD BEN
+  THE REWARD WOULD BE TESTED WITH WAVES OFF; that is now wrong and he is told so.** Held by `FightRewardsTest` and
+  #591's hand-over tests. Ben can run the whole fight in creative.
+- RF1 pinning his level at 1 and restaging 13: ACCEPTED (the snapshot puts his Lifetime XP back; C6 reads
+  `lifetimeXp` before and after).
+- The INFERRED clauses the gate marks as reported, not bound (FK1's one-bolt kill, EN7's 110 and raw string, TL2's
+  `broke=false`, WG3's second hit, RF1's run): ACCEPTED as marked.
+
+**THE SEAT'S READS THAT CLOSED A DOUBT:** no class gate on a weapon's use exists (grep of `core` and `paper` main,
+controlled: 20 files name `WeaponClass`), so WG1, WG3, DU and SW2 do not need a `class:` step; the frozen
+GATE-third-update's sword rows set none either. The ridden wolf's speed is `bone_whistle_wolf.yml`'s `speed: 7.0`
+blocks a second (0.35 a tick), so RF1's 12 ticks are 4.2 blocks and it leaves a step whose edge is 2.5 blocks from
+it.
+
+**THE SEAT'S FINDINGS, ALL WORDING OR ORDER, NONE A ROW'S DESIGN (for amendment 2, with the review's):**
+
+- S1. The scenario's header comment says "VE2's v2"; the mob with its AI is e2.
+- S2. The WG and EN headers put the COMMITS' words in quote marks under Ben's name. A quote of Ben is his own typed
+  words: "1 a hit (Recommended)", "Yes, the Breacher should wear one a shot", his five numbered lines, "Bottom one,
+  no refund", "Make it work on accessories", "Both places", "Unique and three common ".
+- S3. The coordinate table puts RF1's wolf at (4.5, 4, 0.5). The seat computes 3.5: the wolf's `tp` runs from HIS
+  new place (block 2), `align` then `~1.5`. And "INFERRED under 10 blocks" has a READ figure: 0.35 a tick.
+- S4. FK1 and FK2 clean the items BEFORE the tag kill of the cow, so a cow that survived drops raw beef on the pad
+  after the cleanup. Kill the cow first.
+- S5. The try-it line for the fight does not name the reward; the gate does not read it, so it belongs there.
+- S6. "OPEN FOR THE SEAT" (the UNREAD list's first entry; calls 1 and 2) becomes the two rulings above, dated.
+- S7. EN2 and SW2 bind only an absence of change. Each needs its driver's own line (the click's, the attack's) as
+  the positive control, by named fields.
+- S8. The UNREAD list does not say Ben was told the ask and the reward were coming; the document should not need
+  to, but the PR body must not claim either.
+
+**OPEN:** the first-pass review of #610 (running). No approval yet. The gate stays editable.
+
+### 2026-12-19, 07:11 (clock read). THE FIRST-PASS REVIEW OF #610 IS BACK: SEVEN FINDINGS; AMENDMENT 2 IS WITH THE BUILDER. THE GATE IS NOT APPROVED
+
+**THE SEAT WAS WRONG, FIRST:** the last entry says "31 heads on the wire". That figure was not read. The wire has
+**30** (`git ls-remote --heads origin | wc -l`, read twice since).
+
+**THE REVIEW (a helper's word, read only, nothing run), and what the seat then READ itself at `431d465c`:**
+
+- 1. **EN7 is hollow in TIME.** CONFIRMED BY THE SEAT: the scenario reads mana 2 ticks after each equip;
+  `GATE-mana-necklace.md` line 163 says the reconcile pass runs every 5 ticks and its scenario waits 10.
+- 2. **RF1 predicts `cancelled=false`; the game cancels.** CONFIRMED: `RpgListeners.onSummonInteract` calls
+  `event.setCancelled(true)` before the mount; GATE-rideable-wolf read `cancelled=true vehicle=<wolf>`.
+- 3. **Four tests the UNREAD list names do not exist.** CONFIRMED by `git ls-tree`: `FightWavesTest`, `WavePlanTest`,
+  `MenuRoutingTest`, `EnchantClickTest`, 0 each (control: `WaveDirectorTest`, `EnchantClickIntentTest`, 1 each).
+- 4. **WG1 cannot tell "ours charged, vanilla's cancelled" from "ours never charged"** (vanilla alone reads 5).
+  The helper's INFERENCE; the seat agrees from `HitWear.decide`'s shape and rules a positive control.
+- 5. **RF1's wolf is at 3.5, not 4.5** (the seat's S3, found independently); **nothing sets `fall_damage`.**
+  CONFIRMED: `SelfTestSnapshot` restores `GameRules.FALL_DAMAGE`; the setup never sets it.
+- 6. **The restore does not put back food level, exhaustion, vanilla statistics or advancements,** and the gate names
+  none as left moved. The seat READ: `SelfTestSnapshot` names saturation 5 times, food level and exhaustion 0.
+- 7. The drivers' behaviour tests are source-text (stated by the gate); D1 breaks any block within 5 and the PR body
+  says "one block the row placed"; several figures have no executed assertion; SAFETY never names SP1's Phage.
+- Also the helper's: WV2's wall arrow lands about 3 blocks from him and "a block hit places nothing" is INFERRED.
+  The seat READ `whisper_of_the_void.yml`: the pull is an `on_hit` effect, reach 4.
+
+**THE SEAT'S READ, NOT IN THE REVIEW:** the Breacher's shot is damage and a 0.1 knockback, no blast
+(`breacher.yml`), so WG4's rim misses 2.5 blocks from him act on nothing.
+
+**AMENDMENT 2 (scratch, never committed), sent to the builder by SendMessage:** R1, R2 the two rulings; A1 EN7
+waits 10; A2 `cancelled=true`; A3 only tests that exist, pinned by a test; A4 WG1 and WG3 bind our hit's own line;
+A5 the table, the READ speed, a VOID clause; A6 the setup sets `fall_damage` true; A7 WV2's wall arrow to a far rim;
+B1 what the run leaves moved; B2 the Phage in SAFETY; B3 e2's price executed or struck; B4 READ sources; B5 the
+`PublicBukkitValues` READ; B6 the `Done` line; C1 to C5 the seat's own findings (S1, S2, S4, S5, S7); D the PR body.
+One commit kept on `12bbab14`.
+
+**TOLD TO BEN (07:1x):** the reward and the hurt sound are not read by the gate and it asks nothing; the seat had
+told him otherwise. He has not answered.
+
+Running: the gate's builder (resumed, amendment 2). Next: the seat reads the new head from the wire, diffs it
+against `431d465c`, reads CI, and only then writes the approval naming every head. Then STOP 1.
