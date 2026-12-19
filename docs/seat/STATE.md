@@ -4821,3 +4821,77 @@ CI on it: `push completed success`; `pull_request` still in progress when this w
 
 **The seat's own error, told to Ben:** RF1 and VE3 tested nothing because the gate mounts with the item still held.
 The seat approved those rows.
+
+### 2026-12-19, 09:20 (clock read). THE SEAT'S MERGE APPROVAL FOR UPDATE 4 (#592, #585 TO #610), WAITING ON BEN'S "good to merge". NOTHING IS MERGED
+
+**The seat rules the gate:** GATE-fourth-update RUN on `bee33253`, readings `470cf18d`. Every bound clause of 35 rows
+SAME. RF1 VOID and VE3 UNREAD by one staging miss (the seat's approval of those rows was the error); by Ben's word
+there is no second boot, so #597's ridden fall and "the Eye cannot be ridden" go to master read by no boot. No clause
+FAILED, so the failed-clause rule re-runs nothing. **CI on the readings commit `470cf18d`, read before this ruling:
+`pull_request completed success`, `push completed success`.**
+
+**The seat approves the merge of these 26 PRs, in this order, each squashed onto the one before, subject to Ben's own
+typed word.** Master is `da6b07c62e6e209387ecfbac67dd8c825525feda`. **The required final tree of master:
+`d2f3880c52f26ca80dbfed7fadfce1bc0edd3290`** (#610's). Each line: PR, branch, ORIGINAL head, tree. Every head read
+from the wire (30 heads) and EQUAL to its PR's head; each an ancestor of the next; each PR's base the branch above.
+
+| PR | branch | original head | tree |
+|---|---|---|---|
+| #592 | `docs/third-update-notes` | `461f3ce66b635efd606f19da72624a69070ef741` | `b52648adeadbd6aed6498315ba6deed3415b21d7` |
+| #585 | `u4/a-fight-waves-core` | `52d99523a24084a134eef6d730750053fc5d08e2` | `0b7d8d7c6a61689ea0f41fe6d75bfadfef1c2ede` |
+| #586 | `u4/b-fight-waves-content` | `23a2a674e051f99b7cc42673a55fbd814015f445` | `d89eaaf4a344f2bfb407353d8c32d02e65469e85` |
+| #588 | `u4/c-whisper-of-the-void` | `227347c617727eb538780d2d283723e4264a16d0` | `8ac601895aec7fca60a37c8631fe11fd26a3f87e` |
+| #587 | `u4/d-fight-waves-spawn` | `a5e60aaef67541d01c7a12d28b4561ebf241fb88` | `bd26a46181ff8cbb481a8fb5ed387f8bcb7238d4` |
+| #589 | `u4/f-fight-waves-endermen` | `250fcbc1497c4a81e9d1be6a1f4b0535e30595af` | `b40cf6bd731a358542fc4c04758097e753d7f9fa` |
+| #590 | `u4/e-voidren-eye` | `36f013f73fb7091d3076c388759bb8d59f911d4a` | `01dee85bab6f332ef251af539f8f43d048b94372` |
+| #591 | `u4/g-dragon-reward` | `2a56caeec862bf10a29b04990017fc4235ca7ebc` | `188ecea93fec8166ed1169675e3b38e9564ac514` |
+| #593 | `u4/h-blaze-lantern-drop` | `f8d1e91012edf2bb3c27ae5d74c805da695f69e9` | `0524e5b3f9a73ea041b0a14d422a61f44b34343c` |
+| #594 | `u4/i-skreel-spear` | `1fd65089fda2852d86302b48edae5c6aa7891aca` | `743a3ab9540bac8482359fccdcc47376c024eecc` |
+| #595 | `u4/j-buckler` | `8ca08c4228b1a617d5962e93aa16c72d6f1a76dc` | `c31067c1895c61da312ec1769be361e3cdbcf0da` |
+| #596 | `u4/k-fire-kills-cook` | `9234c730c11553dcd0b11900fc07111cfe3cfbe1` | `b5b1e5513f8d0856e04c5a7a317e2ee3af794cfd` |
+| #597 | `u4/l-ridden-fall` | `37cefe732b8bec11ddb94682789a263b33d565ef` | `3399ff62190e87e992777e71b4561b1d6c06b011` |
+| #598 | `u4/m-player-hurt-sound` | `3594d12df61dbc1dbf1006f94c3de272eca9c541` | `817a8feaa00f2199eefaa7e3673f61960240f912` |
+| #599 | `u4/n-tools-never-break` | `56d59e3d47ec369365f63631db6a91bfeaef059b` | `b3fb5b4bee18f99198688cb46ed2a4170aaa49bd` |
+| #600 | `u4/o-wolf-jump-silent` | `65618aa26aae9f655b39d4babfb9bdb2da0ce318` | `d6bbcb0ea65720aee2ceaa8b16d30d139d25c39c` |
+| #601 | `u4/p-summons-world-damage` | `66c849161d13284e4afa6157be032b5a88619766` | `fd7a1e4157d59dc986543e24650f08b74c2817d1` |
+| #602 | `u4/q-lava-sound` | `0e0e75bd27ed67da03098b98776d879689590ec1` | `54d0551eaf0fcca83f97a188977dff3eb454abc9` |
+| #603 | `u4/r-durability-by-rarity` | `f4cf2929086a5f497afd17f5152c85438663537e` | `8056828742502cda150f562597d643ad43dd6bb3` |
+| #604 | `u4/s-wear-gaps` | `12b41fdb30c19db1be5361effbad730f58d630e7` | `6bf2dfbd645d8aba2b9a0be5990ba7ed96b5398d` |
+| #605 | `u4/t-anvil-repair` | `db3d65e22bb4325b836dfb3cb9056f7a45beb00a` | `42849c8ea1f56e88614f667fff4d81b8db7ee713` |
+| #606 | `u4/u-enchant-three-rows` | `09371f8a43516e2089ea405bd9669c72430e3429` | `7b4d0b9f92f2b63a61fbad8dae76b727e4b9c8b5` |
+| #607 | `u4/v-one-wear-a-hit` | `9aa0942bf026b9e3cef4690f245ad5fc0dd48bf2` | `6bae5aa9544997cc764dcc3d889931e0f66cd233` |
+| #608 | `u4/w-enchant-unequip` | `3bed25e495f6ba6ec625ae48ec51c268f085d980` | `dd452ace14a21fb9aa5fecd781796ac3dd6cbcbb` |
+| #609 | `u4/x-enchant-hover` | `12bbab14e61e1c2754122b0856556a41e965c944` | `ae12a8e99e8caf923509923f73b812a4dac59b1f` |
+| #610 | `gate/fourth-update` | `470cf18d32b2a8d8551fbb6f31f30a51c18c7d28` | `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290` |
+
+**CI on every original head: all 26 read `pull_request completed success | push completed success`.** Ben's
+CI-carried rule (2026-12-17) applies to the rebased heads, as in update 3; master's own run is read after the last
+squash and before any bundle.
+
+**The standing rulings, included:** (1) a Maven-download-only CI failure may be re-run, the failed job only, at most
+twice; (2) the chain ends only on a line beginning "STOP:"; (3) a fault in the chain's own scratch script may be
+fixed and carried past only if origin re-reads exactly as before, the whole step is re-run with every check passing,
+and it is recorded; (4) untracked files stay a STOP.
+
+**The subjects (scratch `merge4/subjects.txt`): explicit for all 26.** Built from the titles as read from the remote,
+with "(NOT BOOTED)" and the brief codes removed. Three reworded by the seat: #590 names no rarity (rare at its own
+head, epic from #591); #602 says "a world hazard's absorbed tick", the code after its amendment 1; #610 says what the
+boot read. 0 match the NOT RUN case (control 1).
+
+**The bodies (scratch `merge4/bodies.txt`, 26, 493 lines, ASCII, LF):** drafted by two helpers (Opus, read-only on
+the repo) from each PR's body, its diff, this log and the readings; each opens with the final state and what the boot
+read or did not, then `Final state:`, the tip line, `Defects found:`, the approval. **The seat read all 26** and
+checked these against the code at each head: 17 LANDS causes in `SummonWorldDamage` (counted), `MAX_CANDIDATES = 3`,
+the odds 0.40 / 0.70 / 1.0 cumulative, `WEAPON_VANILLA_WEAR_UNBREAKING = 0`, the 40-tick notice throttle, and that 16
+named classes exist at the tip (control: an absent name counts 0). **Three corrections by the seat:** #605's formula
+quoted as written in the code (`(maximum - 1) / 4 + 1`); #607's "to be said to him" (the spear's one wear a body is
+said to Ben with the merge); #610 gains the gate document's own number mix-up.
+
+**A finding, the helpers': the frozen gate document names the Buckler as #593 (two places) and the Blaze Lantern's
+drop as #595 (one).** The Lantern is #593 and the Buckler #595. READ by the seat at lines of sections "UNREAD" and
+R0e. Not edited (frozen); it goes in the merge notes.
+
+**After the merge, in order:** `check-absorbed.sh`'s verdict in each PR's conversation (the chain posts it); #564
+pointed at `master` BEFORE any branch is deleted; the 26 branches deleted, the wire listed before and after; the notes
+PR in `GATE-fourth-update.md` under a dated heading, left open as the next base; the seat's three PRs re-homed on it;
+the live bundle, and Ben told what to swap and whether the pack's fingerprint changed.
