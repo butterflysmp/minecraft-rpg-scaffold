@@ -3820,3 +3820,24 @@ heads.
 
 **Next, written while it builds:** the wear-gaps brief (the Breacher wears one a shot; the tools' floor for our
 swords and spears), to stack on #603's amended head. Repair waits for Ben's answer on the confirm button.
+
+### 2026-12-19, 02:57 (clock read). BEN RULES REPAIR'S CONFIRM: "Use the confirm button as the anvil does today". THE WEAR-GAPS BRIEF IS WRITTEN
+
+- **The seat's ask, as Ben read it:** "should repair use the confirm button as the anvil does today, or should you take
+  the repaired item out of the right slot?" He had been told that today the right slot is only a preview, that the
+  confirm button takes 3 seconds to arm, that the item on the left is changed in place, and that the seat recommended
+  the same for repair.
+- **BEN, 2026-12-19, verbatim: "Use the confirm button as the anvil does today".**
+- **What it binds:** repair is confirmed by the anvil's own button; the right slot shows the repaired item and is
+  never taken from; the item in the left slot is repaired in place. With his layout ruling above, repair's screen is
+  decided. The placeholders of that entry stand (no XP; a quarter of the bar a material, up to four a confirm; the
+  refusal lines; string and the iron ingot).
+- **The wear-gaps brief is written (scratch `u4\brief-wear-gaps.md`), NOT sent:** it waits for #603's amended head.
+  Branch `u4/s-wear-gaps`, FULL. G1, the Breacher's `right_click` authors `wears: true` and `charges` becomes "a
+  basic attack, or the trigger says it wears"; one point a press, not a pellet; it is NOT made a basic attack. G2,
+  `ToolWear.decide` counts a minted weapon as ours, so vanilla's wear stops at the floor; our Unbreaking does NOT
+  thin vanilla's wear on a weapon (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN). Its builder must READ whether a
+  landed melee hit wears a weapon twice today (ours and vanilla's) and change nothing if so: that is Ben's.
+- **Told to Ben:** the seat's D3 error and its correction; the refused-file ruling; the reviewer's hand walk of the
+  carry.
+- Running: the durability builder (amendment 2).
