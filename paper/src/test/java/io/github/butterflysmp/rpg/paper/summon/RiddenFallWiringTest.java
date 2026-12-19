@@ -1,5 +1,9 @@
 package io.github.butterflysmp.rpg.paper.summon;
 
+import io.github.butterflysmp.rpg.paper.listener.RpgListeners;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -8,18 +12,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * BEN'S BUG (2026-12-18): A RIDDEN FALL IS THE SUMMON'S. The rule is {@code SummonWorldDamageTest}'s; this reads its
- * three joints from the source:
+ * BEN'S BUG (2026-12-18): A RIDDEN FALL IS THE SUMMON'S. The rule is {@code SummonWorldDamageTest}'s and the price
+ * {@code RiddenFallPriceTest}'s; this reads its joints from the source:
  * <ul>
- *   <li>the rider's arm, FIRST in {@code onSummonDamaged} (LOWEST), before the summon gate, and so before
- *       {@code onEnvironmentalDamage} (HIGH, ignoreCancelled) could spend a safe-landing mark on his fall;</li>
+ *   <li>the rider's arm, FIRST in {@code onSummonDamaged}: his FALL cancelled, and his safe-landing mark spent once
+ *       right after, as his own FALL spent it before (amendment 1, R2);</li>
  *   <li>the summon's arm asks the three-argument rule with whether a player rides it, and leaves RIDDEN_FALL
  *       uncancelled;</li>
- *   <li>the reroute lands a summon's fall as a MOB-side hit credited to the body (a SUMMON -> SUMMON hit is refused by
- *       the sides guard), and every other victim as before.</li>
+ *   <li>the reroute keys a ridden fall on the fall itself ({@code SummonWorldDamage.isRiddenFall}, R3), prices it on a
+ *       player's share (R1, Ben: "Same share as a player"), and lands it as a MOB-side hit credited to the body; every
+ *       other event, on every body, as before;</li>
+ *   <li>the two priorities the rule stands on: the cancel at LOWEST, the reroute at HIGH and ignoreCancelled (R4).</li>
  * </ul>
  * UNGUARDABLE, NOT UNGUARDED, here: that one landing raises the rider's FALL and then the summon's, and that the
  * summon's custom HP falls by the price, are facts of a running server (READ from the jar; owed as gate rows).
@@ -38,17 +45,22 @@ class RiddenFallWiringTest {
         return String.join(" ", code).replaceAll("\\s+", " ");
     }
 
+    /** R2: the cancel, then the mark spent once, inside the rider's arm, which opens the handler. */
     @Test
-    void theRidersFallIsCancelledFirst_beforeTheSummonGate() throws IOException {
+    void theRidersFallIsCancelledFirst_andHisMarkIsStillSpent() throws IOException {
         String s = flat();
-        int handler = s.indexOf("public void onSummonDamaged(EntityDamageEvent event) {");
+        String open = "public void onSummonDamaged(EntityDamageEvent event) { ";
+        int handler = s.indexOf(open);
         int rider = s.indexOf("if (event.getEntity() instanceof Player rider) { Entity vehicle = rider.getVehicle();"
                 + " if (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.cancelsRiderFall(event.getCause(),"
-                + " vehicle != null && isSummon(vehicle))) { event.setCancelled(true); } return; }", handler);
+                + " vehicle != null && isSummon(vehicle))) { event.setCancelled(true);"
+                + " adapters.safeLandings().consumeFall(rider); } return; }", handler);
         int gate = s.indexOf("if (!(event.getEntity() instanceof LivingEntity body) || !isSummon(body)) return;", handler);
-        assertTrue(handler > 0 && rider == handler + "public void onSummonDamaged(EntityDamageEvent event) { ".length()
-                && gate > rider, "the rider's arm opens the handler, before the summon gate: " + handler + " " + rider
-                + " " + gate);
+        assertTrue(handler > 0 && rider == handler + open.length() && gate > rider,
+                "the rider's arm (cancel, then the mark spent) opens the handler, before the summon gate: " + handler
+                        + " " + rider + " " + gate);
+        int body = s.indexOf(open, handler + 1);
+        assertEquals(-1, body, "CONTROL: one onSummonDamaged");
     }
 
     @Test
@@ -65,17 +77,38 @@ class RiddenFallWiringTest {
                         + ridden + " " + next);
     }
 
+    /** R1 and R3: one key, read off the fall; it prices on a player's share and selects the summon's landing. */
     @Test
-    void theRerouteLandsASummonsFallAsAMobSideHitOnTheBody() throws IOException {
+    void theRerouteKeysTheRiddenFall_pricesItOnAPlayersShare_andLandsItOnTheBody() throws IOException {
         String s = flat();
         int env = s.indexOf("public void onEnvironmentalDamage(EntityDamageEvent event) {");
-        int summon = s.indexOf("if (isSummon(target)) { BukkitCombatant.of(target, adapters).handle().applyDamageAs("
+        int key = s.indexOf("boolean riddenFall = io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.isRiddenFall("
+                + " event.getCause(), isSummon(target), target.getPassengers().stream().anyMatch(p -> p instanceof Player));",
+                env);
+        int price = s.indexOf("double applied = RerouteDamagePrice.of(", env);
+        int basis = s.indexOf("adapters.stats().isBarPuppeted(id) || riddenFall);", price);
+        int arm = s.indexOf("if (riddenFall) { BukkitCombatant.of(target, adapters).handle().applyDamageAs("
                 + " io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB, applied, id,"
                 + " io.github.butterflysmp.rpg.core.combat.CritState.NORMAL,"
                 + " io.github.butterflysmp.rpg.core.combat.DefenseRule.APPLIES, null, HitAccrual.weapon()); return; }", env);
         int others = s.indexOf("BukkitCombatant.of(target, adapters).handle() .applyDamage(applied, attributableId(event,"
                 + " target)); }", env);
-        assertTrue(env > 0 && summon > env && others > summon, "the summon's arm, then everyone else's: " + env + " "
-                + summon + " " + others);
+        assertTrue(env > 0 && key > env && price > key && basis > price && arm > basis && others > arm,
+                "the key, the price on its basis, the summon's arm, then everyone else's: " + env + " " + key + " "
+                        + price + " " + basis + " " + arm + " " + others);
+        assertEquals(-1, s.indexOf("if (isSummon(target)) {", env), "CONTROL: the arm is never keyed on the tag alone");
+    }
+
+    /** R4: the order the rule stands on. */
+    @Test
+    void theCancelIsLowest_andTheRerouteIsHighAndSkipsACancelledEvent() throws Exception {
+        EventHandler summon = RpgListeners.class.getDeclaredMethod("onSummonDamaged", EntityDamageEvent.class)
+                .getAnnotation(EventHandler.class);
+        assertEquals(EventPriority.LOWEST, summon.priority(), "the rider's cancel and the summon's rule: LOWEST");
+        assertTrue(summon.ignoreCancelled(), "onSummonDamaged ignores a cancelled event");
+        EventHandler reroute = RpgListeners.class.getDeclaredMethod("onEnvironmentalDamage", EntityDamageEvent.class)
+                .getAnnotation(EventHandler.class);
+        assertEquals(EventPriority.HIGH, reroute.priority(), "the reroute: HIGH, after the cancel");
+        assertTrue(reroute.ignoreCancelled(), "the reroute never meets his cancelled fall");
     }
 }

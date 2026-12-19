@@ -1845,9 +1845,16 @@ public final class RpgListeners implements Listener {
      * <p><b>A RIDDEN FALL IS THE SUMMON'S (Ben's bug, 2026-12-18; SEAT PLACEHOLDERS, OPEN FOR BEN).</b> Until then the
      * summon's FALL was refused here and its rider's FALL rerouted into HIS HP, so he paid for the summon's landing. Now,
      * HERE and first: a FALL on a player whose vehicle is a summon body is cancelled ({@code SummonWorldDamage
-     * .cancelsRiderFall}), at LOWEST, so {@link #onEnvironmentalDamage} never meets it and never spends a safe-landing
-     * mark of his on it; and the summon's own FALL while it carries a player is {@code RIDDEN_FALL}, left uncancelled
-     * for {@link #onEnvironmentalDamage}'s reroute to take into its HP at the price any tracked mob's fall pays.
+     * .cancelsRiderFall}), at LOWEST, so {@link #onEnvironmentalDamage} never meets it; and the summon's own FALL while
+     * it carries a player is {@code RIDDEN_FALL}, left uncancelled for {@link #onEnvironmentalDamage}'s reroute to take
+     * into its HP, on a player's share (amendment 1, R1, Ben: "Same share as a player").
+     *
+     * <p><b>AMENDMENT 1, R2 (the lead, 2026-12-18): HIS SAFE-LANDING MARK IS STILL SPENT</b>, once, here, right after the
+     * cancel, exactly as his own FALL spent it in {@link #onEnvironmentalDamage} before this rule (its slam hook
+     * included). Unspent, it would outlive the landing: a passenger never reads on-ground (READ, javap, 26.3:
+     * {@code Player.tick} sets {@code setOnGround(false)} while {@code isPassenger()}, and the passenger branch of
+     * {@code ServerGamePacketListenerImpl.handlePlayerPositionChange} never writes it), so {@code SafeLandings.step}
+     * could not clear it, and his next, unrelated fall after he gets off would be free.
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSummonDamaged(EntityDamageEvent event) {
@@ -1856,6 +1863,7 @@ public final class RpgListeners implements Listener {
             if (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.cancelsRiderFall(event.getCause(),
                     vehicle != null && isSummon(vehicle))) {
                 event.setCancelled(true);
+                adapters.safeLandings().consumeFall(rider);   // R2: spent once, as his own FALL spent it
             }
             return;
         }
@@ -4309,6 +4317,14 @@ public final class RpgListeners implements Listener {
         // (commit 1's invariant), and the shield's DR and reflect are PERCENTAGES, so they COMMUTE
         // with a scalar -- converting before or after them is the same number. The ordering here is
         // documentation, not correctness.
+        //
+        // A RIDDEN SUMMON'S FALL (Ben's bug, 2026-12-18; amendment 1, R1 and R3). Keyed on the fall itself, never on
+        // the summon tag alone. BEN, verbatim: "Same share as a player (Recommended)": it is priced on a PLAYER's basis,
+        // the vanilla amount over a player's vanilla max (DamageScale.VANILLA_BAR_POINTS, 20) times the summon's own
+        // custom max, which is the puppeted denominator below, so the reroute's one call stays the one call. Every
+        // other event on every other body keeps its own basis (RiddenFallPriceTest.theGenericMobPriceDidNotMove).
+        boolean riddenFall = io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.isRiddenFall(
+                event.getCause(), isSummon(target), target.getPassengers().stream().anyMatch(p -> p instanceof Player));
         var maxAttr = target.getAttribute(Attribute.MAX_HEALTH);
         double applied = RerouteDamagePrice.of(
                 exchange.applied(),
@@ -4316,7 +4332,7 @@ public final class RpgListeners implements Listener {
                 victimIsPlayer,
                 adapters.stats().max(id),
                 maxAttr == null ? Double.NaN : maxAttr.getValue(),
-                adapters.stats().isBarPuppeted(id));
+                adapters.stats().isBarPuppeted(id) || riddenFall);
         if (mobSource.isPresent()) {
             MobDamagePricing.Resolved source = mobSource.get();
             if (source.from() == MobDamagePricing.From.ABSENT) {
@@ -4334,11 +4350,13 @@ public final class RpgListeners implements Listener {
 
         event.setDamage(TOKEN_DAMAGE);      // ride: keep i-frames, flash, knockback, cadence
         floorSoTokenCannotKill(target);
-        if (isSummon(target)) {
-            // A RIDDEN SUMMON'S FALL (2026-12-18), the one summon event that reaches here (onSummonDamaged's RIDDEN_FALL).
+        if (riddenFall) {
+            // A RIDDEN SUMMON'S FALL (2026-12-18; onSummonDamaged's RIDDEN_FALL), keyed on the fall (amendment 1, R3): any
+            // other summon event that ever reached here uncancelled keeps the generic path below.
             // A fall credits its victim, and a summon crediting itself is SUMMON -> SUMMON, which the sides guard refuses
             // (MobHostility.refusedSummonCell), so the fall would vanish. So it lands as Soul Bond lands a world hit on the
-            // body (BukkitCombatant.takenByBond): side MOB, credited to the body. Same price, same Defense, same accrual.
+            // body (BukkitCombatant.takenByBond): side MOB, credited to the body. Its price is a player's share (R1);
+            // Defense and Soul Bond's reduction apply after it, as on any hit.
             BukkitCombatant.of(target, adapters).handle().applyDamageAs(
                     io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB, applied, id,
                     io.github.butterflysmp.rpg.core.combat.CritState.NORMAL,
