@@ -3354,3 +3354,28 @@ corner.
   edited.
 
 The lava-sound brief's base is this PR; it is sent after the review reports.
+
+### 2026-12-19. #601: THE FIRST-PASS REVIEW. ONE HARDENING (W1), ONE DESIGN CONSEQUENCE FOR BEN (SOUL BOND). AMENDMENT 1 BRIEFED
+
+**First-pass review (Sonnet, READ only) of `f13e1ada`:**
+
+- **F1, accepted by the seat as W1:** `onEnvironmentalDamage` returns at `!adapters.stats().tracks(id)` before the
+  token and the floor. A WORLD_HIT (and, since #597, a RIDDEN_FALL) is now left uncancelled at LOWEST, so a summon
+  body with no stats entry would take vanilla's full amount on its real vanilla health. A summon is tracked at spawn
+  (`SummonService`, `bootstrapIfAbsent`); whether a body can outlive its entry is unread. **Fix: a world cause lands
+  only on a tracked body; otherwise it is refused, as before 2026-12-19.**
+- **F2, a consequence, NOT changed, OPEN FOR BEN:** Soul Bond redirects a rider's own world damage (priced on the
+  rider's max) onto his bonded summon; the summon's own hazard now lands too. A bonded summon ridden through lava or
+  deep water pays twice. Before this PR it paid only the rider's.
+- **F3, design, OPEN FOR BEN:** player-caused hazards that now reach a summon, his own or another player's: placed
+  fire or lava, a dropped anvil, a Channeling bolt, a bed or anchor blast. Primed TNT's cause is unread.
+- No finding in: `VanillaDamagePolicy` (every LANDS cause is REROUTE); double pricing (`mobSource` is computed only
+  for a player victim); the price (20 percent of the summon's own bar for lava at any gear score; no NaN path); the
+  kill credit (no killer, no souls, no XP; drops cleared at HIGHEST; `FireKill.cooks` cannot fire on a null
+  element); the cadence (the summon arm is after the claim and the absorbed exit); the totality test (33 constants,
+  each in exactly one row).
+- The table test's vanilla amounts and raise rates are hand-entered (READ from the jar), and its burn-after-lava row
+  models an endless burn: it says nothing about burn length. Nothing executes `RpgListeners`.
+
+**AMENDMENT 1** (scratch `u4/amend-summons-world-1.md`), with the builder: W1; W2 (a stale name in a test's javadoc).
+The lava-sound builder starts on the amended head.
