@@ -1874,8 +1874,10 @@ public final class RpgListeners implements Listener {
         if (!(event.getEntity() instanceof LivingEntity body) || !isSummon(body)) return;
         Optional<MobDamagePricing.Resolved> mob = mobSourceOf(event);
         boolean carriesPlayer = body.getPassengers().stream().anyMatch(p -> p instanceof Player);
+        // AMENDMENT 1, W1 (2026-12-19): a world cause is left to land only on a body our health tracks (the reroute returns
+        // early for an untracked one, before the token and the floor); untracked, the rule refuses it.
         switch (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(event.getCause(), mob.isPresent(),
-                carriesPlayer)) {
+                carriesPlayer, adapters.stats().tracks(body.getUniqueId()))) {
             case REMOVE_VOID -> {
                 event.setCancelled(true);
                 io.github.butterflysmp.rpg.paper.summon.SummonRemovals.remove(adapters, body.getUniqueId(),

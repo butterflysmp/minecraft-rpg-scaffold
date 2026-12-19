@@ -184,6 +184,43 @@ class SummonWorldDamageTest {
     }
 
     /**
+     * AMENDMENT 1, W1 (the lead, 2026-12-19): A WORLD CAUSE IS LEFT TO LAND ONLY ON A BODY OUR HEALTH TRACKS. The reroute
+     * returns early for an untracked body, before the token and the floor, so an uncancelled world cause there would land
+     * vanilla's raw amount. Untracked: WORLD_HIT and RIDDEN_FALL are refused, as every world cause was before 2026-12-19;
+     * VOID and KILL still remove it; a mob's hit is a MOB_HIT as before (cancelled; our store's damage on an untracked id
+     * is a no-op, {@code DamageOutcome.UNTRACKED}). Tracked: exactly the three-argument rule. Over the whole enum.
+     */
+    @Test
+    void aWorldCauseLandsOnlyOnATrackedBody() {
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.LAVA, false, false, true), "tracked lava lands");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.LAVA, false, false, false), "untracked lava refused");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.FALL, false, true, false), "untracked ridden fall refused");
+        assertEquals(RIDDEN_FALL, SummonWorldDamage.decide(DamageCause.FALL, false, true, true), "tracked ridden fall");
+        assertEquals(REMOVE_VOID, SummonWorldDamage.decide(DamageCause.VOID, false, false, false), "untracked void");
+        assertEquals(REMOVE_KILLED, SummonWorldDamage.decide(DamageCause.KILL, false, false, false), "untracked kill");
+        assertEquals(MOB_HIT, SummonWorldDamage.decide(DamageCause.ENTITY_ATTACK, true, false, false),
+                "untracked mob hit: as before");
+        int refusedOnlyWhenUntracked = 0;
+        for (DamageCause c : DamageCause.values()) {
+            for (boolean mob : new boolean[] {false, true}) {
+                for (boolean carries : new boolean[] {false, true}) {
+                    SummonWorldDamage.Outcome tracked = SummonWorldDamage.decide(c, mob, carries, true);
+                    assertEquals(SummonWorldDamage.decide(c, mob, carries), tracked,
+                            c + " mob=" + mob + " carries=" + carries + ": tracked is the three-argument rule");
+                    SummonWorldDamage.Outcome untracked = SummonWorldDamage.decide(c, mob, carries, false);
+                    boolean leftForTheReroute = tracked == WORLD_HIT || tracked == RIDDEN_FALL;
+                    assertEquals(leftForTheReroute ? REFUSED : tracked, untracked,
+                            c + " mob=" + mob + " carries=" + carries + ": untracked");
+                    if (leftForTheReroute) refusedOnlyWhenUntracked++;
+                }
+            }
+        }
+        // CONTROL: the LANDS row with no mob (17 causes x 2 rides; FALL ridden is RIDDEN_FALL), plus a ridden FALL with a
+        // mob behind it (RIDDEN_FALL precedes the mob arm): 34 + 1.
+        assertEquals(LANDS.size() * 2 + 1, refusedOnlyWhenUntracked, "CONTROL: the cells the guard turns");
+    }
+
+    /**
      * R2 (the seat's ruling on R2's STOP, 2026-12-18): A SUMMON BODY DEALS NO VANILLA DAMAGE OF ITS OWN. Over the WHOLE
      * enum: THORNS whose damager is a summon is refused; THORNS from anything else, and every other cause from a summon,
      * passes (a summon's hits are ours, priced by the store, never a vanilla event this rule sees).
