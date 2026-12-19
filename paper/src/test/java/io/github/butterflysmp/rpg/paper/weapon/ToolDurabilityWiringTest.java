@@ -62,10 +62,27 @@ class ToolDurabilityWiringTest {
                 "ToolDurability.refuses(");
     }
 
+    /** T2 (amendment 1): a broken tool's click on a patch slot is refused BEFORE the patch judges it, with the notice. */
+    @Test
+    void aBrokenToolMinesNoPatch() throws IOException {
+        List<String> l = code(Path.of("listener", "RpgListeners.java"));
+        int h = at(l, "public void onMiningBlockDamage(BlockDamageEvent event) {");
+        assertTrue(h > 0, "the patch's handler exists");
+        assertTrue(l.get(h + 1).contains("ToolDurability.refuses(event.getPlayer(), event.getItemInHand(), adapters.keys())")
+                && l.get(h + 2).contains("mining.isSlotBlock(event.getBlock())"), "it asks the refusal, on a slot block");
+        assertTrue(l.get(h + 3).contains("event.setCancelled(true);")
+                && l.get(h + 4).contains("ToolBrokenNotice.notify(event.getPlayer(), cooldowns);")
+                && l.get(h + 5).contains("return;"), "refused: protected, told, and never judged");
+        assertTrue(l.get(h + 7).contains("mining.onBlockDamage(event);"), "an unrefused click is judged as before");
+    }
+
     @Test
     void theHelperAsksCoreForEveryDecision() throws IOException {
         List<String> t = code(Path.of("weapon", "ToolDurability.java"));
-        int landed = at(t, "int landed = ToolWear.landed(ours, current, amount, max.getAsInt());");
+        // T1: our Unbreaking, off the tool's own stack, into core's per-point roll before the floor.
+        int level = at(t, "int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;");
+        int landed = at(t, "int landed = ToolWear.wearToLand(ours, current, amount, max.getAsInt(), unbreaking,");
+        assertTrue(level > 0 && landed == level + 1, "the tool's Unbreaking level feeds the wear");
         int cancel = at(t, "cancel.run();");
         int set = at(t, "setDamage.accept(landed);");
         assertTrue(landed > 0 && cancel > landed && set > cancel, "core's amount, then the cancel at the floor, then the cut");

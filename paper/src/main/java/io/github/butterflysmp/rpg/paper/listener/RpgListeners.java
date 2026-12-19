@@ -2805,9 +2805,20 @@ public final class RpgListeners implements Listener {
      * <p>NOT {@code ignoreCancelled}: {@link #onStoneBlockDamage} may already have cancelled this
      * event for a held stone, and the patch block must be protected and judged regardless (a stone
      * is not a pickaxe, so that click is Denied).
+     *
+     * <p><b>A BROKEN TOOL MINES NO PATCH</b> (tools amendment 1, T2, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): refused here,
+     * where the patch takes its hit, before the judgement, so there is no charge, no payout and no regrowth. The slot block is
+     * still protected (the dig is cancelled), and the notice is the block break's. A patch hit wears no tool (READ: nothing in
+     * {@code paper/mining} or {@code core/mining} touches durability), so an unbroken pickaxe still mines one for free.
      */
     @EventHandler
     public void onMiningBlockDamage(BlockDamageEvent event) {
+        if (io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(event.getPlayer(), event.getItemInHand(), adapters.keys())
+                && mining.isSlotBlock(event.getBlock())) {
+            event.setCancelled(true);
+            io.github.butterflysmp.rpg.paper.weapon.ToolBrokenNotice.notify(event.getPlayer(), cooldowns);
+            return;
+        }
         mining.onBlockDamage(event);
     }
 

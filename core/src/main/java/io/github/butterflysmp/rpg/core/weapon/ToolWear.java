@@ -1,5 +1,9 @@
 package io.github.butterflysmp.rpg.core.weapon;
 
+import io.github.butterflysmp.rpg.core.enchant.Unbreaking;
+
+import java.util.function.DoubleSupplier;
+
 /**
  * OUR TOOLS NEVER BREAK (Ben's bug, 2026-12-18: "Bug, tools can fully break, tested on Iron Pickaxe"), decided purely.
  * A weapon, a shield and an armour piece already floor at {@code max - 1} and go inert; a tool wore by vanilla's own
@@ -30,6 +34,32 @@ public final class ToolWear {
         if (!ours) return amount;
         if (amount <= 0 || !Durability.isDurable(maxDurability)) return amount;
         return Math.max(0, Durability.wear(currentDamage, amount, maxDurability) - currentDamage);
+    }
+
+    /**
+     * THE WEAR THAT LANDS ON A TOOL, OUR UNBREAKING INCLUDED (amendment 1, T1, 2026-12-18). Each point of vanilla's
+     * {@code amount} is consumed or spared by {@link Unbreaking#consumes} at the tool's {@code unbreakingLevel}, ONE roll per
+     * point, the weapon's and the shield's function and curve; THEN {@link #landed} floors what is left. Before the floor, so
+     * a spared point is never spent against the floor's cut.
+     *
+     * <p>Level 0 (or less) draws no roll and is {@link #landed} exactly: today's amounts. A tool that is not ours, a
+     * non-wear and a material with no durability are passed through as {@link #landed} passes them, unrolled.
+     *
+     * @param rolls uniform draws in [0, 1), one asked per point
+     */
+    public static int wearToLand(boolean ours, int currentDamage, int amount, int maxDurability,
+                                 int unbreakingLevel, DoubleSupplier rolls) {
+        if (!ours || amount <= 0 || !Durability.isDurable(maxDurability) || unbreakingLevel <= 0) {
+            return landed(ours, currentDamage, amount, maxDurability);
+        }
+        // Rolling stops once the consumed points fill the room left above the floor: any more would be cut by it anyway, so
+        // the answer is the same and an absurd amount from another plugin cannot spin here.
+        long room = Math.max(0L, (long) maxDurability - Durability.MIN_USES - currentDamage);
+        int consumed = 0;
+        for (int point = 0; point < amount && consumed < room; point++) {
+            if (Unbreaking.consumes(unbreakingLevel, rolls.getAsDouble())) consumed++;
+        }
+        return landed(true, currentDamage, consumed, maxDurability);
     }
 
     /** Did this landed wear take the tool from usable to broken? The one wear the broken notice is played for. */
