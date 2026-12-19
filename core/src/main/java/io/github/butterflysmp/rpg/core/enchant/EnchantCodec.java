@@ -129,14 +129,22 @@ public final class EnchantCodec {
      * capped state's encoding, so the dropped candidate is really gone from the item and does not come back if a later
      * build raises the cap. Empty for null, for a string of any other version (a future grammar this build cannot read
      * must still arrive intact, which is {@code GearItems.carryEnchants}' stated property), and for a string the cap does
-     * not change (its other repairs -- a clamped level, a bad active index -- are made at every read, as before, and are
-     * not written back here).
+     * not change.
+     *
+     * <p><b>AND EMPTY FOR A STRING THAT IS NOT ALREADY CANONICAL (2026-12-19, #606's first-pass review)</b>: rewritten
+     * only when {@code encode(decodeUncapped(raw))} equals {@code raw} exactly, so the string written back differs from
+     * the stored one by the dropped candidates ALONE. A string that is over the cap AND odd in another way (a level above
+     * the maximum, an unreadable level, a candidate with no {@code =}, a duplicate or blank id, a slot with no {@code :},
+     * a bad active index, a {@code +3}) moves raw, as every string did before this stack. Its other repairs, and the cap
+     * itself, are still made at every read; none of them is written back here.
      */
     public static java.util.Optional<String> recapped(String raw) {
         if (raw == null || raw.isBlank()) return java.util.Optional.empty();
         String version = raw.split(Pattern.quote(String.valueOf(SLOT)), -1)[0];
         if (!VERSION.equals(version)) return java.util.Optional.empty();
         EnchantState whole = decodeUncapped(raw);
+        // CANONICAL ONLY: a string decode would repair in any other way than the cap moves raw.
+        if (!encode(whole).equals(raw)) return java.util.Optional.empty();
         EnchantState capped = CandidateCap.capped(whole, EnchantRoll.MAX_CANDIDATES);
         if (capped.equals(whole)) return java.util.Optional.empty();
         return java.util.Optional.of(encode(capped));

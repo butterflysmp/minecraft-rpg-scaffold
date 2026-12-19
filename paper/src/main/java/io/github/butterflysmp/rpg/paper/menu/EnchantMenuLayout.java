@@ -284,6 +284,20 @@ public final class EnchantMenuLayout {
     public static final String HEADER_LAST_LINE = "One enchant in each column can be equipped.";
 
     /**
+     * THE RIGHT CLICK's WORDS (2026-12-19, Ben's "5. I want right click to unequip the enchant."). SEAT PLACEHOLDERS,
+     * OPEN FOR BEN. The cell line sits under "Active on this item." on a candidate a right click would take off; the
+     * refusal is said once to a right click that changes nothing; the confirmation follows a right click that did.
+     */
+    public static final String UNEQUIP_CELL_LINE = "Right click to unequip.";
+    public static final String RIGHT_CLICK_DOES_NOTHING =
+            "Right click takes an equipped enchant off. Left click to unlock, equip or level.";
+
+    /** What a player is told after an UNEQUIP. SEAT PLACEHOLDER 2026-12-19, CC's words. */
+    public static String unequipped(String enchantName) {
+        return enchantName + " is no longer active.";
+    }
+
+    /**
      * THE HEADER OVER COLUMN {@code slot} (Ben, 2026-12-19: <i>"The previous top slot of each column will now be a Dye
      * with info about what that column is"</i>). Its NAME and DYE are Ben's; its lore lines are SEAT PLACEHOLDERS
      * 2026-12-19, OPEN FOR BEN:

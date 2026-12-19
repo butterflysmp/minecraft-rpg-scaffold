@@ -27,6 +27,19 @@ class CarryRecapTest {
         assertSame(repairOnly, GearItems.carriedEnchantData(repairOnly), "a repair that is not the cap: raw");
     }
 
+    /**
+     * U6 (2026-12-19, #606's first-pass review): a string over the cap that is ALSO odd in another way moves raw, the
+     * same instance, so none of its other repairs is written back. The canonical four is still cut (the row above).
+     */
+    @Test
+    void aStringOverTheCapThatIsNotCanonicalMovesAsTheSameInstance() {
+        for (String odd : java.util.List.of("v1;a=9,b=1,c=1,d=1:0", "v1;a=x,b=1,c=1,d=1:1", "v1;a,b=1,c=1,d=1:1",
+                "v1;a=1,a=2,b=1,c=1,d=1:0", "v1;=1,a=1,b=1,c=1,d=1:0", "v1;a=1,b=1,c=1,d=1:0;x=1",
+                "v1;a=1,b=1,c=1,d=1:7", "v1;a=+3,b=1,c=1,d=1:0")) {
+            assertSame(odd, GearItems.carriedEnchantData(odd), odd);
+        }
+    }
+
     /** The one write in {@code carryEnchants} goes through {@code carriedEnchantData}, and nothing else encodes there. */
     @Test
     void carryEnchantsWritesThroughTheRecapAndNothingElse() throws Exception {

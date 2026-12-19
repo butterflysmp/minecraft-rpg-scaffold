@@ -188,10 +188,11 @@ class AccessoryMultiEnchantTest {
                 AccessoryMultiEnchantTest::capThree), "active at level 0, both slots");
         assertThrows(IllegalArgumentException.class, () -> active("mana_battery", 0),
                 "the model cannot even hold a locked candidate active");
-        // Unlocked but NOT active (the gear shape a level >= 1 with no active index): not the accessory shape -> minted.
+        // Unlocked but NOT active (a level >= 1 with no active index). Until 2026-12-19 this read as minted (locked here);
+        // since U5 (Ben: "Make it work on accessories") it is an UN-EQUIPPED enchant, kept as stored, its level kept.
         EnchantState inactive = state(active("mana_bank", 2),
                 new EnchantSlot(List.of(new EnchantCandidate("mana_battery", 2)), EnchantSlot.NONE));
-        assertEquals(state(active("mana_bank", 2), locked("mana_battery")),
+        assertSame(inactive,
                 GuaranteedEnchant.read(NECKLACE, inactive, AccessoryMultiEnchantTest::capThree), "unlocked but inactive");
         // Two candidates in a slot (a rolled gear blob): that slot reads as minted.
         EnchantState rolled = state(active("mana_bank", 3),

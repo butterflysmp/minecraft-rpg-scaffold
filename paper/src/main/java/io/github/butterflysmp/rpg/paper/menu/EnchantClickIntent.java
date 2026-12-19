@@ -6,7 +6,9 @@ import io.github.butterflysmp.rpg.core.enchant.EnchantState;
 import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
 
 /**
- * What a single left-click on a candidate cell DOES.
+ * What a single left-click on a candidate cell DOES -- and, since 2026-12-19, a right click (Ben: "5. I want right click
+ * to unequip the enchant."): {@link #UNEQUIP} on the active candidate, {@link #NOTHING} anywhere else. Only a left click
+ * buys. The model below is the LEFT click's, unchanged.
  *
  * <p>One button, and the cell's own state decides what it means: a locked candidate unlocks, an
  * unlocked one becomes active, the active one levels up. That is the whole interaction model, and
@@ -72,23 +74,69 @@ public enum EnchantClickIntent {
      * describe what it does nor bound how far it levels -- and changing a level nothing defines a
      * maximum for is the one edit that cannot be undone by looking at it.
      */
-    UNKNOWN_ENCHANT;
+    UNKNOWN_ENCHANT,
+
+    /**
+     * A RIGHT click on the column's ACTIVE candidate -> take it off (Ben, 2026-12-19: "5. I want right click to unequip
+     * the enchant."). {@code EnchantState.withoutActive}: free, and the candidate keeps its level, so a left click
+     * (ACTIVATE, free) puts it back as it was. Whatever its level, at its cap or not.
+     */
+    UNEQUIP,
+
+    /**
+     * A click that changes nothing and buys nothing (2026-12-19): a RIGHT click on anything but the active candidate (a
+     * locked one, an unlocked one that is not active, an empty row), and any OTHER button. The handler says one line for
+     * a right click ({@code AT_MAX}'s "a no-op WITH feedback") and nothing for any other button.
+     */
+    NOTHING;
+
+    /**
+     * WHICH BUTTON (2026-12-19). Bukkit-free on purpose, so this enum's tests need no {@code ClickType}; the menu maps the
+     * event's click to one of these ({@link #buttonOf}). Only LEFT buys, equips or levels.
+     */
+    public enum Button { LEFT, RIGHT, OTHER }
+
+    /**
+     * The button a menu click pressed: {@code LEFT} and {@code RIGHT} as themselves, every other type {@code OTHER} (the
+     * ones that reach a candidate cell are MIDDLE, DROP and CONTROL_DROP; a shifted click, a number key, F, a double click
+     * and a creative click are taken by {@code MenuRouting} before {@code onClick}).
+     */
+    public static Button buttonOf(org.bukkit.event.inventory.ClickType click) {
+        if (click == org.bukkit.event.inventory.ClickType.LEFT) return Button.LEFT;
+        if (click == org.bukkit.event.inventory.ClickType.RIGHT) return Button.RIGHT;
+        return Button.OTHER;
+    }
+
+    /** What a LEFT click means: {@link #of(EnchantSlot, int, EnchantDefinition, Button)} with {@link Button#LEFT}. */
+    public static EnchantClickIntent of(EnchantSlot slot, int candidate, EnchantDefinition definition) {
+        return of(slot, candidate, definition, Button.LEFT);
+    }
 
     /**
      * What this click means.
+     *
+     * <p>Since 2026-12-19 the BUTTON is part of the answer. LEFT: exactly the answers this had before, for every state.
+     * RIGHT: {@link #UNEQUIP} on the active candidate, {@link #NOTHING} on anything else, and {@link #UNKNOWN_ENCHANT}
+     * still wins over both (a left click could not put back an enchant no content file defines). OTHER:
+     * {@link #NOTHING}, always and silently.
      *
      * @param slot       the enchant slot the clicked column belongs to.
      * @param candidate  the index within it. MAY be past the end -- the table always paints three
      *                   rows and a slot may have rolled fewer -- which is {@link #EMPTY}.
      * @param definition the candidate's content file, or {@code null} for an id the registry no
      *                   longer knows.
+     * @param button     which button was pressed.
      */
-    public static EnchantClickIntent of(EnchantSlot slot, int candidate, EnchantDefinition definition) {
-        if (candidate < 0 || candidate >= slot.candidates().size()) return EMPTY;
+    public static EnchantClickIntent of(EnchantSlot slot, int candidate, EnchantDefinition definition, Button button) {
+        if (button == Button.OTHER) return NOTHING;
+        if (candidate < 0 || candidate >= slot.candidates().size()) return button == Button.LEFT ? EMPTY : NOTHING;
 
         // BEFORE the state branches, deliberately. An unknown enchant is refused whatever its state:
         // unlocking one would put a level on something the menu cannot even name.
         if (definition == null) return UNKNOWN_ENCHANT;
+
+        // A RIGHT click never buys: it takes the active candidate off, and does nothing anywhere else.
+        if (button == Button.RIGHT) return slot.activeIndex() == candidate ? UNEQUIP : NOTHING;
 
         EnchantCandidate chosen = slot.candidates().get(candidate);
         if (chosen.isLocked()) return UNLOCK;

@@ -114,4 +114,24 @@ class CandidateCapTest {
         EnchantState empty = EnchantState.empty();
         assertSame(empty, CandidateCap.capped(empty, 3));
     }
+
+    /**
+     * U7 (2026-12-19): {@code /rpg enchant candidate} refuses a candidate the cap would cut. A slot is full at the cap and
+     * past it; below it, and a slot that does not exist yet (the next one), have room. And a full slot is exactly one
+     * whose next {@code addCandidate} the cap would undo.
+     */
+    @Test
+    void aSlotIsFullAtTheCap_andTheCandidateItWouldTakeIsTheOneTheCapCuts() {
+        EnchantState s = EnchantState.empty();
+        for (int n = 0; n <= 4; n++) {
+            assertEquals(n >= 3, CandidateCap.isFull(s, 0, 3), n + " candidates");
+            EnchantState added = s.addCandidate(0, "e" + n);
+            assertEquals(n >= 3, CandidateCap.capped(added, 3).equals(CandidateCap.capped(s, 3)),
+                    n + " candidates: the next add survives the cap exactly when the slot is not full");
+            s = added;
+        }
+        assertEquals(false, CandidateCap.isFull(s, 1, 3), "the next slot, not yet there, has room");
+        assertEquals(false, CandidateCap.isFull(s, -1, 3), "no such slot");
+        assertThrows(IllegalArgumentException.class, () -> CandidateCap.isFull(null, 0, 3));
+    }
 }

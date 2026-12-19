@@ -261,6 +261,9 @@ public final class ShieldItems {
      * The two keys move INDEPENDENTLY: state without the flag is an item enchanted by hand, the
      * flag without state is a roll that came up empty, and both are legal. Verbatim the contract
      * {@code WeaponItems.carryEnchants} documents, because it is the same container.
+     *
+     * <p>2026-12-19: except a CANONICAL {@code v1} string whose candidate cap cuts a column, which is rewritten to the
+     * cut alone ({@code GearItems.carriedEnchantData}). Every other string still moves byte for byte.
      */
 
     /**

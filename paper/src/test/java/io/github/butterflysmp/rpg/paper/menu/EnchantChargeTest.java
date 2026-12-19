@@ -58,7 +58,7 @@ class EnchantChargeTest {
     }
 
     @Test
-    void exactlyTwoOfTheSixIntentsEverCostAnything() {
+    void exactlyTwoOfTheEightIntentsEverCostAnything() {
         // Walks the WHOLE enum. A seventh intent cannot compile without being priced -- the switch
         // has no default arm -- but an existing one being quietly moved into the free list would
         // compile fine, and this is what catches that.
@@ -67,7 +67,8 @@ class EnchantChargeTest {
             if (EnchantCharge.targetLevel(intent, 1) != EnchantCharge.FREE) charged++;
         }
         assertEquals(2, charged, "only UNLOCK and LEVEL_UP are ever paid for");
-        assertEquals(6, EnchantClickIntent.values().length,
+        // 2026-12-19: 6 -> 8, UNEQUIP and NOTHING (Ben's right click), both priced FREE deliberately.
+        assertEquals(8, EnchantClickIntent.values().length,
                 "a new intent has to be priced deliberately, not counted accidentally");
     }
 

@@ -404,7 +404,10 @@ public final class EnchantMenu extends Menu {
         // A candidate cell, or chrome. cellAt returns empty for filler, chrome, and every raw slot
         // in the player's own inventory, so a click that is not a candidate simply is not one.
         EnchantMenuLayout.cellAt(click.slot())
-                .ifPresent(cell -> applyCandidateClick(cell.slot(), cell.candidate()));
+                // 2026-12-19: the BUTTON rides along (Ben: "5. I want right click to unequip the enchant."). Only a left
+                // click buys; see EnchantClickIntent.of.
+                .ifPresent(cell -> applyCandidateClick(cell.slot(), cell.candidate(),
+                        EnchantClickIntent.buttonOf(click.click())));
     }
 
     @Override
@@ -611,6 +614,12 @@ public final class EnchantMenu extends Menu {
                     + EnchantLoreLines.romanNumeral(1) + price + ".", NamedTextColor.DARK_GRAY));
         } else if (active) {
             lore.add(MenuIcons.line("Active on this item.", NamedTextColor.GREEN));
+            // 2026-12-19 (U3): one more line, and only where a right click WOULD take it off (never on an enchant with no
+            // content file, which a right click refuses). SEAT PLACEHOLDER.
+            if (EnchantClickIntent.of(enchantSlot, index, definition, EnchantClickIntent.Button.RIGHT)
+                    == EnchantClickIntent.UNEQUIP) {
+                lore.add(MenuIcons.line(EnchantMenuLayout.UNEQUIP_CELL_LINE, NamedTextColor.GRAY));
+            }
             // Driven off the INTENT rather than off the cap arithmetic it used to repeat. Same
             // answer for every shipped case, and it also stops advertising a price on a candidate
             // whose content file is missing -- that click is refused at any price.
@@ -701,9 +710,14 @@ public final class EnchantMenu extends Menu {
      *
      * <p><b>Never patches lore.</b> Every edit routes through {@code WeaponItems.remint}, which
      * rebuilds the tooltip from the state that just landed and carries the enchant blob across
-     * raw. Patching would let the enchant block double or go stale.
+     * raw (2026-12-19: unless it is a canonical {@code v1} string the candidate cap cuts, rewritten to the cut alone;
+     * the state written here is within the cap, so this path's own write always moves raw). Patching would let the
+     * enchant block double or go stale.
      */
-    private void applyCandidateClick(int slotIndex, int candidateIndex) {
+    private void applyCandidateClick(int slotIndex, int candidateIndex, EnchantClickIntent.Button button) {
+        // 2026-12-19: any button but left and right (middle, the drop keys) changes nothing, SILENTLY, before anything is
+        // read: not even the empty-table line below.
+        if (button == EnchantClickIntent.Button.OTHER) return;
         ItemStack input = getInventory().getItem(INPUT_SLOT);
         if (input == null || input.getType().isAir()) {
             // "on the left" until 2026-11-23, when the input moved to the top (Ben's 3). SEAT PLACEHOLDER 2026-11-23.
@@ -730,14 +744,21 @@ public final class EnchantMenu extends Menu {
         if (gear == null) return;
 
         EnchantState before = stateOf(gear, input);
-        if (slotIndex >= before.slots().size()) return;                   // filler, not a refusal
+        // Filler (an empty row, or an empty column's marker), not a refusal. A LEFT click on it is silent, as before; a
+        // RIGHT click is told once what a right click does (2026-12-19), EnchantClickIntent's NOTHING for an empty row.
+        if (slotIndex >= before.slots().size()
+                || candidateIndex >= before.slots().get(slotIndex).candidates().size()) {
+            if (button == EnchantClickIntent.Button.RIGHT) {
+                say(EnchantMenuLayout.RIGHT_CLICK_DOES_NOTHING, NamedTextColor.GRAY);
+            }
+            return;
+        }
         EnchantSlot slot = before.slots().get(slotIndex);
-        if (candidateIndex >= slot.candidates().size()) return;           // filler, not a refusal
 
         EnchantCandidate candidate = slot.candidates().get(candidateIndex);
         EnchantDefinition enchant = adapters.enchants().find(candidate.enchantId()).orElse(null);
         String name = enchant != null ? enchant.displayName() : candidate.enchantId();
-        EnchantClickIntent intent = EnchantClickIntent.of(slot, candidateIndex, enchant);
+        EnchantClickIntent intent = EnchantClickIntent.of(slot, candidateIndex, enchant, button);
 
         // THE COST CHECK, IN FRONT OF THE TRANSITION. Nothing has been written and nothing charged,
         // so an unaffordable click is a click that did not happen -- the same shape as acceptsInput
@@ -770,6 +791,17 @@ public final class EnchantMenu extends Menu {
                     yield before;
                 }
                 case EMPTY -> before;
+                // 2026-12-19, Ben's right click. Off, its level kept, for nothing; through the same write and re-mint
+                // below as every other change, so the item's tooltip, its glint and its vanilla enchants follow.
+                case UNEQUIP -> before.withoutActive(slotIndex);
+                // A right click that changes nothing is told so once ("a no-op WITH feedback"); the button check is
+                // belt and braces, since OTHER returned at the top of this method.
+                case NOTHING -> {
+                    if (button == EnchantClickIntent.Button.RIGHT) {
+                        say(EnchantMenuLayout.RIGHT_CLICK_DOES_NOTHING, NamedTextColor.GRAY);
+                    }
+                    yield before;
+                }
             };
         } catch (IllegalArgumentException ex) {
             // The model's own refusal, verbatim. It knows why better than a paraphrase here would.
@@ -840,12 +872,14 @@ public final class EnchantMenu extends Menu {
             // transaction.
             case UNLOCK -> "Unlocked " + name + " I and made it active for " + cost + " XP." + effect;
             case ACTIVATE -> name + " is now active." + effect;
+            // 2026-12-19: no effect line -- the enchant no longer has one on this item. SEAT PLACEHOLDER.
+            case UNEQUIP -> EnchantMenuLayout.unequipped(name);
             case LEVEL_UP -> name + " is now " + EnchantLoreLines.romanNumeral(level)
                     + " for " + cost + " XP." + effect;
-            // Unreachable: these three arms return `before`, so equals() short-circuits above them.
+            // Unreachable: these four arms return `before`, so equals() short-circuits above them.
             // Kept because the switch is exhaustive and a silent default arm is how a new intent
             // ships with no words.
-            case AT_MAX, UNKNOWN_ENCHANT, EMPTY -> name + " is unchanged.";
+            case AT_MAX, UNKNOWN_ENCHANT, EMPTY, NOTHING -> name + " is unchanged.";
         };
     }
 

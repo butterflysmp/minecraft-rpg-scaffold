@@ -63,4 +63,37 @@ class EnchantCodecCapTest {
         // The control: the same shape under v1 with a fourth candidate IS rewritten, so the rows above can fail.
         assertEquals(Optional.of("v1;a=1,b=1,c=1:-1"), EnchantCodec.recapped("v1;a=1,b=1,c=1,d=1:3"));
     }
+
+    /**
+     * U6 (2026-12-19, #606's first-pass review): OVER THE CAP AND ODD IN ANOTHER WAY MOVES RAW. Each row is a four-candidate
+     * string carrying one of the review's shapes; beside it, its CANONICAL TWIN (the same four, written as encode writes
+     * them), which IS rewritten to the cut alone. The twin is the control: it proves the odd row is over the cap, so its
+     * empty answer comes from the canonical check and from nothing else.
+     */
+    @Test
+    void aStringOverTheCapThatIsNotCanonicalMovesRawAndItsCanonicalTwinIsCut() {
+        String[][] rows = {
+                // the odd string,                    its canonical twin,              the twin's rewrite
+                {"v1;a=9,b=1,c=1,d=1:0",              "v1;a=3,b=1,c=1,d=1:0",          "v1;a=3,b=1,c=1:0"},    // a level 9
+                {"v1;a=x,b=1,c=1,d=1:1",              "v1;a=0,b=1,c=1,d=1:1",          "v1;a=0,b=1,c=1:1"},    // a level x
+                {"v1;a,b=1,c=1,d=1:1",                "v1;a=0,b=1,c=1,d=1:1",          "v1;a=0,b=1,c=1:1"},    // no '='
+                {"v1;a=1,a=2,b=1,c=1,d=1:0",          "v1;a=1,b=1,c=1,d=1:0",          "v1;a=1,b=1,c=1:0"},    // a duplicate id
+                {"v1;=1,a=1,b=1,c=1,d=1:0",           "v1;a=1,b=1,c=1,d=1:0",          "v1;a=1,b=1,c=1:0"},    // a blank id
+                {"v1;a=1,b=1,c=1,d=1:0;x=1",          "v1;a=1,b=1,c=1,d=1:0;:-1",      "v1;a=1,b=1,c=1:0;:-1"}, // a slot with no ':'
+                {"v1;a=1,b=1,c=1,d=1:7",              "v1;a=1,b=1,c=1,d=1:-1",         "v1;a=1,b=1,c=1:-1"},   // an active index 7
+                {"v1;a=+3,b=1,c=1,d=1:0",             "v1;a=3,b=1,c=1,d=1:0",          "v1;a=3,b=1,c=1:0"},    // a +3
+        };
+        List<org.junit.jupiter.api.function.Executable> checks = new java.util.ArrayList<>();
+        for (String[] row : rows) {
+            checks.add(() -> assertEquals(Optional.empty(), EnchantCodec.recapped(row[0]), "moves raw: " + row[0]));
+            checks.add(() -> assertEquals(EnchantCodec.decode(row[1]), EnchantCodec.decode(row[0]),
+                    "the twin is the same state: " + row[0]));
+            checks.add(() -> assertEquals(Optional.of(row[2]), EnchantCodec.recapped(row[1]), "the twin is cut: " + row[1]));
+            checks.add(() -> assertEquals(3, EnchantCodec.decode(row[0]).slots().get(0).candidates().size(),
+                    "every read still caps it: " + row[0]));
+        }
+        org.junit.jupiter.api.Assertions.assertAll(checks);
+        // Ben's worked example, canonical: still rewritten to the cut alone.
+        assertEquals(Optional.of("v1;sharpness=1,unbreaking=2,power=0:-1;thorns=2:0"), EnchantCodec.recapped(FOUR));
+    }
 }
