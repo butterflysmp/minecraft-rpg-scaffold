@@ -3324,3 +3324,33 @@ handler, and the summons builder has not reported. The builder must first say wh
 vanilla's NORMAL path (there, today's token plays a full hurt flash and sound for no damage, and a cancel would
 remove them), and list every later listener that would stop seeing absorbed ticks; it stops if either is not a
 corner.
+
+### 2026-12-19. THE SUMMONS FIX IS BUILT: PR #601 (FULL) `f13e1ada`, CI GREEN. THE SEAT'S READ; A FIRST-PASS REVIEW IS RUNNING
+
+**#601, `u4/p-summons-world-damage` `f13e1adaa950d80f3224828fb58c269e98fa5d38`** (tree `2ee05dc3`), one commit on
+`65618aa2`; 8 files; `Tier: FULL (reason 1)`. Not booted. **CI: both runs `COMPLETED/SUCCESS` on `f13e1ada`.**
+
+- **READ by the seat from origin:** `SummonWorldDamage.treatment` is a switch with no default over every
+  `DamageCause`: 17 LANDS, SUFFOCATION and CRAMMING REFUSED, the rest AS_BEFORE. `decide` keeps its order (VOID, KILL,
+  a ridden FALL, a mob's hit) and then returns `WORLD_HIT` for a LANDS cause. `onSummonDamaged`:
+  `case RIDDEN_FALL, WORLD_HIT -> { }`. `onEnvironmentalDamage`: the key `isRiddenFall(...)` is now
+  `isWorldHit(cause, summon)`, into the same price basis and the same `applyDamageAs(Side.MOB, ...)` arm.
+- **Builder's word:** nothing lands every tick (every LANDS event passes `damageWindow.claim`; executed, eight lava
+  events a tick for 200 ticks land 20 times). **Its executed table, 160-health wolf at gear score 100:** lava 32 a
+  hit, twice a second, dead in 40 ticks; fire tick 8 once a second; magma 8 twice a second; a wolf's drowning 16 a
+  second after its air runs out; a blaze in rain or water 8 twice a second (dead in 190 ticks, about 9.5 s); cactus
+  8; freeze 8 every two seconds; lightning 40; an unridden fall of 5 blocks 16, of 10 blocks 56. The mini golem
+  (320) pays double and dies in the same times. The ridden fall's figures did not move.
+- **READ by the builder (javap, tags):** vanilla never raises fire or falls for the blaze, nor falls or drowning for
+  the iron golem; the guardian takes no damage out of water. Lava sets 15 s of fire, so a wolf that leaves lava burns
+  for about 120 more (INFERRED): lava is usually fatal to it.
+- **A summon's death by world damage:** the normal death path; drops and XP wiped; rider ejected; **no message to
+  the owner** (READ by the builder).
+- **Suite:** core 3841, storage 138, paper 4135, 0 failures; six mutations each red (M4 and M6 by source-text pins).
+- **OPEN FOR BEN, recorded:** LIGHTNING lands, so a player's Channeling trident in a storm can hurt a summon standing
+  by (the builder's call, the seat accepts: the bolt is weather); a bed or respawn-anchor blast lands; the Eye moves
+  by velocity and may take a FALL (INFERRED); S2's extension; S4.
+- **A frozen row will read otherwise if re-run:** `GATE-summoner.yml` SM8A ("WORLD DAMAGE REFUSED"). A record, not
+  edited.
+
+The lava-sound brief's base is this PR; it is sent after the review reports.
