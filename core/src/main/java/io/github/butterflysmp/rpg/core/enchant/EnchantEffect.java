@@ -338,6 +338,13 @@ public enum EnchantEffect {
     DRUMMING_BEAT,
 
     /**
+     * A BEHAVIOUR (B1): {@link EnchantBehaviour.VoidPull}, the file's {@code void_pull:} block (Voidpiercer, the Whisper of
+     * the Void's; the seat's brief R1, 2026-12-18): the reach and the every-Nth of the pull the weapon's arrows carry, per
+     * level ({@link VoidPulls#inForce}, asked on the shot's frame). No {@code value_by_level} at the top level.
+     */
+    VOID_PULL,
+
+    /**
      * Percent points of CRIT CHANCE while the weapon carrying it is in the MAIN HAND (K9, Sharpened Glass, 2026-11-25).
      * The mechanism is {@link CritChanceEnchant}. A stat, like {@link #MAX_MANA}: a {@code value_by_level}, no behaviour
      * block. Read off the main hand, like {@link #DAMAGE}, and every fighting class's hits roll crit, so the gate is

@@ -104,13 +104,29 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
                                 io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
                                 double classDamageBonus, double enchantDamagePercent,
                                 double critMultiplier,
-                                double cooldownReductionPercent, boolean passive, double maxHealth, double bodyHeight) {
+                                double cooldownReductionPercent, boolean passive, double maxHealth, double bodyHeight,
+                                boolean immovable) {
 
     /**
      * H1's AIM FRACTION: how far up the body, from the feet, a homing shot aims. 0.5 is the middle. SEAT PLACEHOLDER
      * 2026-11-29, OPEN FOR BEN. The ONE value: there is no per-weapon one (H1).
      */
     public static final double AIM_FRACTION = 0.5;
+
+    /**
+     * Every snapshot before B1 (amendment 1 to the seat's brief R1, 2026-12-18): not immovable. {@code immovable} is the
+     * body's MOB FILE saying {@code immovable: true} (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN: a player's pull does not
+     * move a boss), read by the paper classifier ({@code CombatSides.immovable}) on the body's own thread. Asked by an
+     * implosion's single pull ({@code EffectApplier.implode}); the drag asks the same fact through {@code DragVictims}.
+     */
+    public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,
+                             io.github.butterflysmp.rpg.core.mob.MobHostility.Side side, double attackSpeed, double attackDamage,
+                             double classDamageBonus, double enchantDamagePercent,
+                             double critMultiplier, double cooldownReductionPercent,
+                             boolean passive, double maxHealth, double bodyHeight) {
+        this(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus, enchantDamagePercent,
+                critMultiplier, cooldownReductionPercent, passive, maxHealth, bodyHeight, false);
+    }
 
     /** Every snapshot before H1: body height unknown (NaN), so {@link #bodyAimPoint} is the feet. */
     public CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolean alive,

@@ -421,6 +421,20 @@ the fight".
 - **a split child is adopted:** fight-owned, counts toward the wave cap, and not toward any group's size or its 25%
   (Q27 in `PLAN-dragon-mobs.md`). A child of a trickle Enderman is a wave body too. SEAT PLACEHOLDER 2026-12-18.
 
+### Fourteenth: the Whisper of the Void, reworked, 2026-12-18
+
+*Ben, verbatim, 2026-12-18:*
+
+> "I want to bring the Wisper of the Void from the old repo with a rework
+> 1. Instead of bouncing from targets like the old repo, targets that are hit have the Phage's void pull placed at
+> their feet. The weapon enchant will be used to increase it's power. Default the void pull is 4 blocks and every 4th
+> shot. Level 1 is 5 blocks, level 2 is 6 blocks and 3rd shot, level 3 is 7 blocks and 2nd shot."
+
+*The seat asked whether the pull also deals damage. Ben chose the option labelled "Pull only (Recommended)".*
+
+Built as `whisper_of_the_void` (an epic bow) and its guaranteed first-column enchant `voidpiercer` (the seat's brief
+R1). It is in no loot pool yet: the dragon's reward pool waits on Ben's list (the thirteenth message).
+
 ---
 
 ## 2. SEAT READINGS
@@ -930,6 +944,9 @@ square is acceptable. **Ben picks** (F4 waits on it). And the ring's damage neve
 | `WITHERED_FALCHION`, `WHISPER_OF_THE_VOID`, `KNELL_BEAM`, `VOIDBLOOM_CHARM` | no |
 | `WITHERED_KNIGHT`, `DRAGON_SCALE`, `GOLDROT`, `VOID_BEARER` armour sets | no (our `armor/` holds only the six vanilla materials) |
 | `WITHERED_GAUNTLET`, `VOID_QUIVER`, `GOLDROT_CHALICE`, `VOIDREN_HEART` | no (our `accessories/` holds `brawlers_gauntlet`, `fletchers_quiver`, and four others; none of these) |
+
+*2026-12-18 (the seat's brief R1): `WHISPER_OF_THE_VOID` now exists, reworked (`weapons/whisper_of_the_void.yml`, a pull
+in place of the old bounce; section 1, the fourteenth message), and is in no loot pool yet.*
 
 **So 1 of the 25 old ids exists, the legendary; none of the epic or rare pools does.** The wider search's other hits
 are names that share a word (`withered_shortbow`, `withering`, `withered_mount`), not these items.

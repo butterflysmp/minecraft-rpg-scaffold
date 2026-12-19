@@ -282,6 +282,8 @@ public final class AspectApplication {
                             s.amplifier());
                 }
                 case EffectSpec.WeaponDamage w -> w;
+                // R1 (2026-12-18): a weapon's own pull (the Whisper of the Void's); no aspect field reaches it, passed through.
+                case EffectSpec.ShotPull p -> p;
             };
         }
     }

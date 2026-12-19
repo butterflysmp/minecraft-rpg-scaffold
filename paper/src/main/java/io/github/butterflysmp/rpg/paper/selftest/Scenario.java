@@ -392,7 +392,9 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * (the seat's rule 2): every cooldown ({@code CooldownTracker#clear}; his quit's call until 2026-12-17), his behaviour
          * enchants' hit streaks ({@code ShockwaveStreaks#forgetPlayer}, his quit's), and his Lapis Crystal orb, if one
          * stands ({@code OrbRemovals#remove}, cause {@code selftest}, which writes its own {@code ORB removed} line).
-         * Logs {@code STAGE clear_state cooldowns=cleared streaks=forgotten orb=<removed|none>}.
+         * Logs {@code STAGE clear_state cooldowns=cleared streaks=forgotten orb=<removed|none>}, and the fields later
+         * appended after it; the last, since R1 (2026-12-18), {@code voidshots=<n>}: the Whisper of the Void's arrow counts
+         * it forgot, summed.
          */
         CLEAR_STATE,
         /**

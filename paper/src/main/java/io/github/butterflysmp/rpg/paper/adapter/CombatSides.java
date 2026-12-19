@@ -64,6 +64,17 @@ public final class CombatSides {
                 entity instanceof Mob m && m.getTarget() instanceof Player);
     }
 
+    /**
+     * IMMOVABLE (amendment 1 to the seat's brief R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN: "a player's pull does not
+     * move a boss"): the body's MOB FILE says {@code immovable: true}, stamped on it at its spawn
+     * ({@code MobSpawner.stampCustom}, {@code Keys.mobImmovable}). THE ONE READER: an ability's pull and drag ask it
+     * ({@code BukkitCombatant}'s snapshot, {@code PaperCombatWorld.startDrag}), and so should any other push of a player's.
+     * False for a body no mob file made: a vanilla-spawned Ender Dragon carries no stamp, so it is NOT immovable.
+     */
+    public static boolean immovable(Entity entity, Keys keys) {
+        return entity.getPersistentDataContainer().has(keys.mobImmovable);
+    }
+
     /** The rule, on its three facts, so it unit-tests without a server. */
     static boolean passive(boolean hostileKind, boolean oneOfOurs, boolean targetingAPlayer) {
         return !hostileKind && !oneOfOurs && !targetingAPlayer;

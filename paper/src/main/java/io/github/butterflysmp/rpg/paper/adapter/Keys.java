@@ -250,6 +250,12 @@ public final class Keys {
     /** A STATIONARY MOB (the dragon fight's step F6, {@code stationary: true}): a BYTE set at its spawn; it targets nothing. */
     public final NamespacedKey mobStationary;
 
+    /**
+     * AN IMMOVABLE MOB (amendment 1 to R1, 2026-12-18, {@code immovable: true}): a BYTE set at its spawn; a player's pull
+     * never moves it. Read only through {@code CombatSides.immovable}.
+     */
+    public final NamespacedKey mobImmovable;
+
     /** THE FIGHT'S OWN CRYSTAL (step F7): a BYTE on each crystal the fixture lights; only these are made unbreakable. */
     public final NamespacedKey fightCrystal;
 
@@ -556,6 +562,7 @@ public final class Keys {
         this.blinkReadyAt = new NamespacedKey(plugin, "blink_ready_at");
         this.mobShield = new NamespacedKey(plugin, "mob_shield");
         this.mobStationary = new NamespacedKey(plugin, "mob_stationary");
+        this.mobImmovable = new NamespacedKey(plugin, "mob_immovable");
         this.fightCrystal = new NamespacedKey(plugin, "fight_crystal");
         this.fightMage = new NamespacedKey(plugin, "fight_mage");
         this.mountRider = new NamespacedKey(plugin, "mount_rider");

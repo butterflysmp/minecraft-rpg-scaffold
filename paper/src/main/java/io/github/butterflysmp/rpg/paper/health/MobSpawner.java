@@ -237,6 +237,11 @@ public final class MobSpawner {
             if (kb != null) kb.setBaseValue(1.0);
             if (entity instanceof org.bukkit.entity.Mob mob) org.bukkit.Bukkit.getMobGoals().removeAllGoals(mob);
         }
+        // IMMOVABLE (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): a player's pull never moves it. Only
+        // the byte: its goals, its flight and its own movement are untouched (that is stationary's job, not this).
+        if (def.stance().immovable()) {
+            entity.getPersistentDataContainer().set(keys.mobImmovable, PersistentDataType.BYTE, (byte) 1);
+        }
         // THE FUSE, from content (dragon-mobs step R3): vanilla's swell is the Phage's fuse (the seat's ruling 20), and
         // its length is the server's maxSwell, which Creeper#setMaxFuseTicks writes (CraftCreeper, javap build 74:
         // putfield maxSwell) and the creeper saves as "Fuse", so it survives an unload. Growth never changes it.

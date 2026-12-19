@@ -59,6 +59,25 @@ class ImplosionEffectTest {
         assertEquals(0, caster.pullCalls, "never the caster");
     }
 
+    /**
+     * B1 (amendment 1 to R1, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): the SINGLE pull never moves a body whose mob file
+     * says {@code immovable: true}; it still takes the use's damage. The control is a plain hostile mob beside it.
+     * Mutation: the single-pull branch ignores the flag.
+     */
+    @Test
+    void theSinglePullNeverMovesAnImmovableBody() {
+        var world = new FakeWorld();
+        var caster = at(world, -20, true);
+        var plain = at(world, 2, false);
+        var boss = at(world, 3, false);
+        boss.immovable = true;
+        new EffectApplier(world).applyAll(List.of(new EffectSpec.Implosion(SHAPE, EffectSpec.Affects.MOBS, null,
+                new EffectSpec.Damage(10, "void"))), caster.asCaster(), null, POINT);
+        assertEquals(1, plain.pullCalls, "CONTROL: the plain mob is pulled");
+        assertEquals(0, boss.pullCalls, "the immovable one is not");
+        assertEquals(1, boss.damageCalls, "and it still takes the use's damage: only the movement is refused");
+    }
+
     @Test
     void itDealsNoDamageWhenTheUseAuthorsNone() {
         var world = new FakeWorld();
