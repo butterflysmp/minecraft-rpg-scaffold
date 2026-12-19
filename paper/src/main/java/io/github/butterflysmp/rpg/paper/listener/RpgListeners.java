@@ -2805,9 +2805,20 @@ public final class RpgListeners implements Listener {
      * <p>NOT {@code ignoreCancelled}: {@link #onStoneBlockDamage} may already have cancelled this
      * event for a held stone, and the patch block must be protected and judged regardless (a stone
      * is not a pickaxe, so that click is Denied).
+     *
+     * <p><b>A BROKEN TOOL MINES NO PATCH</b> (tools amendment 1, T2, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): refused here,
+     * where the patch takes its hit, before the judgement, so there is no charge, no payout and no regrowth. The slot block is
+     * still protected (the dig is cancelled), and the notice is the block break's. A patch hit wears no tool (READ: nothing in
+     * {@code paper/mining} or {@code core/mining} touches durability), so an unbroken pickaxe still mines one for free.
      */
     @EventHandler
     public void onMiningBlockDamage(BlockDamageEvent event) {
+        if (io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(event.getPlayer(), event.getItemInHand(), adapters.keys())
+                && mining.isSlotBlock(event.getBlock())) {
+            event.setCancelled(true);
+            io.github.butterflysmp.rpg.paper.weapon.ToolBrokenNotice.notify(event.getPlayer(), cooldowns);
+            return;
+        }
         mining.onBlockDamage(event);
     }
 
@@ -4552,6 +4563,90 @@ public final class RpgListeners implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onArmorItemDamage(PlayerItemDamageEvent event) {
         if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isOurArmor(event.getItem(), adapters.keys(), armor)) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * OUR TOOLS NEVER BREAK (Ben's bug, 2026-12-18: "Bug, tools can fully break, tested on Iron Pickaxe"). Vanilla keeps
+     * wearing a tool of ours by its own amounts; a wear that would pass {@code max - 1} is cut to land on it, and a tool at
+     * it takes no more ({@code ToolWear}, core). READ, javap on the 26.3 server jar: every vanilla wear on a player's held
+     * item (mining, a hit, tilling, stripping, a path, shearing an entity or a block) reaches {@code ItemStack.hurtAndBreak},
+     * which raises this event before {@code applyDamage}, where the break is. HIGHEST, so the amount it cuts is the one the
+     * other handlers left; none of them touches a tool.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onToolItemDamage(PlayerItemDamageEvent event) {
+        io.github.butterflysmp.rpg.paper.weapon.ToolDurability.floorVanillaWear(event.getItem(), event.getDamage(),
+                event::setDamage, () -> event.setCancelled(true), event.getPlayer(), adapters.keys(), cooldowns);
+    }
+
+    /**
+     * The same floor when a MOB holds a tool of ours (a zombie that picked one up): READ, {@code hurtAndBreak} raises
+     * Paper's {@code EntityDamageItemEvent}, not the player's, for any other living holder. No notice: nobody to tell.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onToolItemDamageByMob(io.papermc.paper.event.entity.EntityDamageItemEvent event) {
+        io.github.butterflysmp.rpg.paper.weapon.ToolDurability.floorVanillaWear(event.getItem(), event.getDamage(),
+                event::setDamage, () -> event.setCancelled(true), null, adapters.keys(), cooldowns);
+    }
+
+    /**
+     * A BROKEN TOOL BREAKS NO BLOCK (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN). Refused at the break, which is where
+     * vanilla's own break happens (READ, {@code ServerPlayerGameMode.destroyBlock}: a cancelled event returns before
+     * {@code removeBlock}, the drops and {@code mineBlock}'s wear). LOWEST, so every later handler that ignores cancelled
+     * events sees nothing to pay out; the one other break handler here ({@link #onMiningBlockBreak}) only cancels.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBrokenToolBreak(BlockBreakEvent event) {
+        if (io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(event.getPlayer(),
+                event.getPlayer().getInventory().getItemInMainHand(), adapters.keys())) {
+            event.setCancelled(true);
+            io.github.butterflysmp.rpg.paper.weapon.ToolBrokenNotice.notify(event.getPlayer(), cooldowns);
+        }
+    }
+
+    /**
+     * A BROKEN TOOL'S RIGHT-CLICK USE ON A BLOCK IS REFUSED: tilling, stripping, scraping, waxing off, a path, shears on a
+     * growing plant. READ, {@code ServerPlayerGameMode.useItemOn}: {@code useItemInHand() == DENY} skips the item's own
+     * {@code useOn}, and leaves the block's own use (a door, a chest) alone. SILENT, CC'S CALL: this event fires for every
+     * right click on any block, so a notice here would speak on a door opened with a broken axe in hand.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onBrokenToolUse(PlayerInteractEvent event) {
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) return;
+        if (io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(event.getPlayer(), event.getItem(), adapters.keys())) {
+            event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        }
+    }
+
+    /** Broken shears shear no entity (a sheep, a mooshroom, a snow golem, a bogged, a copper golem). */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBrokenToolShearEntity(org.bukkit.event.player.PlayerShearEntityEvent event) {
+        if (io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(event.getPlayer(), event.getItem(), adapters.keys())) {
+            event.setCancelled(true);
+            io.github.butterflysmp.rpg.paper.weapon.ToolBrokenNotice.notify(event.getPlayer(), cooldowns);
+        }
+    }
+
+    /** Broken shears shear no block (READ: a pumpkin's carving and a beehive's harvest raise this). */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBrokenToolShearBlock(io.papermc.paper.event.block.PlayerShearBlockEvent event) {
+        if (io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(event.getPlayer(), event.getItem(), adapters.keys())) {
+            event.setCancelled(true);
+            io.github.butterflysmp.rpg.paper.weapon.ToolBrokenNotice.notify(event.getPlayer(), cooldowns);
+        }
+    }
+
+    /**
+     * A DISPENSER DOES NOT USE BROKEN SHEARS OF OURS. READ, {@code ShearsDispenseItemBehavior.execute}: it wears the shears
+     * through {@code hurtAndBreak} with NO entity, so no wear event is raised and the floor above is never asked; at the
+     * floor the next shear would destroy them. Refusing the dispense of broken shears closes that one route.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBrokenToolDispense(org.bukkit.event.block.BlockDispenseEvent event) {
+        if (event.getItem().getType() == Material.SHEARS
+                && io.github.butterflysmp.rpg.paper.weapon.ToolDurability.refuses(null, event.getItem(), adapters.keys())) {
             event.setCancelled(true);
         }
     }
