@@ -2970,3 +2970,40 @@ would now cost it health, or if a new pricing number is needed. The blaze is to 
 
 **Brief:** scratch `u4/brief-ridden-fall.md`; base `9234c730`, branch `u4/l-ridden-fall`, PR base
 `u4/k-fire-kills-cook`, expected `Tier: FULL`.
+
+### 2026-12-18. THE RIDDEN-FALL FIX IS BUILT: PR #597 (FULL) `2ce4cb76`. REVIEWED. BEN RULES THE PRICE. AMENDMENT 1 (R1 TO R4) BRIEFED
+
+**#597, `u4/l-ridden-fall` `2ce4cb76b8cd1f0ce23ea132f70120b86eb2c9c9`** (tree `d0866e96`), one commit on
+`u4/k-fire-kills-cook` `9234c730`; 9 files; `Tier: FULL`. Not booted. CI on this head was NOT read: it is being amended.
+
+- **READ by the seat from origin:** `SummonWorldDamage.decide` gains `RIDDEN_FALL` (a FALL on a summon carrying a
+  player), `cancelsRiderFall` (a FALL on a player whose vehicle is a summon). `RpgListeners.onSummonDamaged` (LOWEST)
+  cancels the rider's fall first and leaves `RIDDEN_FALL` uncancelled; `onEnvironmentalDamage` (HIGH) lands a summon
+  victim with `applyDamageAs(Side.MOB, applied, <its own id>, ...)`. `SoulBond` and `BukkitCombatant`: comments only.
+- **Builder's word (READ with `javap`, 26.3 jar):** one `LivingEntity.causeFallDamage` call hands the same distance to
+  the passengers FIRST and then prices the vehicle; `Wolf` overrides nothing; a `mayfly` player raises no fall; the
+  blaze is in `fall_damage_immune`, so nothing changes for it. The wolf's flat-ground jump: apex 1.709, priced 0
+  (EXECUTED). Suite core 3812, storage 138, paper 4120, 0 failures; four mutations each red.
+- **THE BUILT PRICE (EXECUTED by the builder, `RerouteDamagePrice.of`, before Defense), a 160 wolf at GS 100:** 4
+  blocks 20; 5 blocks 40; 10 blocks 140; 11 blocks and up kills, at any gear score. The wolf's vanilla basis is 8 (it
+  is untamed), a player's is 20. If the rule failed Ben would take 17.5 at max 350 from a 4-block drop.
+- **The builder's call, CONFIRMED by the seat:** the fall lands as side MOB credited to the body. Left to the generic
+  reroute it would be SUMMON on SUMMON, which the sides guard refuses, and the fall would vanish.
+
+**BEN, asked "How hard should a fall hit a ridden summon?" with those figures: "Same share as a player
+(Recommended)".** The option read: the summon loses the same share of its health that a player loses of theirs; 5
+blocks 16 of 160, 10 blocks 56, dies at 23 blocks. (The seat's arithmetic from the builder's table; to be EXECUTED.)
+
+**First-pass review (Sonnet, READ only; never approves): no blocking defect.** The seat's rulings:
+
+1. A mark armed on a rider is no longer spent by his ridden landing and can outlive it (free later fall; a Sunder slam
+   that never slams). **THE SEAT'S BRIEF WAS WRONG** (its item F asked for exactly this). **FIX: R2**, the ridden
+   landing spends the mark as his own FALL did before.
+2. The summon arm is keyed on `isSummon` alone. **FIX: R3**, key it on the fall.
+3. The wiring test does not pin the LOWEST/HIGH order the rule stands on. **FIX: R4.**
+4. A mob-sourced FALL on a ridden summon now reads RIDDEN_FALL; no shipped cause does it. Recorded.
+5. A creative rider raises no fall and the summon still pays; Sunder and Solar Divergence have no riding gate. OPEN
+   FOR BEN, recorded.
+6. A bonded rider's seated fall used to be redirected at the rider's price; it is now the summon's own. Recorded.
+
+Amendment 1 (scratch `u4/amend-ridden-fall-1.md`) is with the builder: R1 Ben's price, R2 to R4.
