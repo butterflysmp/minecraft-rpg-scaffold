@@ -3841,3 +3841,42 @@ swords and spears), to stack on #603's amended head. Repair waits for Ben's answ
 - **Told to Ben:** the seat's D3 error and its correction; the refused-file ruling; the reviewer's hand walk of the
   carry.
 - Running: the durability builder (amendment 2).
+
+### 2026-12-19, 03:08 (clock read). #603 AMENDMENT 2 IS PUSHED: `f4cf2929`. THE SEAT'S READ. TWO BUILDERS ARE OUT: WEAR GAPS AND ANVIL REPAIR
+
+**#603 `u4/r-durability-by-rarity`, READ by the seat from origin:** the wire reads
+`f4cf2929086a5f497afd17f5152c85438663537e` (tree `80568287`), one commit on `911f911b` (a fast-forward), ten files,
+0 CR in every changed blob (`tr -cd '\r' | wc -c`). 23 heads on the wire. The base `u4/q-lava-sound` still reads
+`0e0e75bd`.
+
+- **A1, read:** `WeaponLoader.parse` no longer throws on `max_damage`; it logs one warning ("... declares
+  max_damage:, which is ignored: every durable item's maximum is its rarity's, in content/durability.yml. Delete
+  the line.") and the unknown-key loop skips that key, so the line prints once.
+- **A2, read:** `DurabilityLoader.load(File, Supplier<InputStream>)`: the server's file first; refused or absent,
+  one SEVERE "Refusing content/durability.yml: <why>. The numbers built into this jar are used instead, until the
+  file is fixed.", then the jar's copy through the same `parse`; only a refused or missing jar copy throws.
+  `RpgPlugin` passes `() -> getResource(CONTENT_PREFIX + "durability.yml")`.
+- **A3, read:** the parser is the judge of a repeated key (SnakeYAML with duplicate keys refused, on the same text).
+  The builder's call; the library is reached through paper-api, no pom change. Accepted.
+- **The builder's word:** core 3858 (1 skipped), storage 138, paper 4164, 0 failures; the sweep's control PASS,
+  2867 files, 0 MIXED, CLEAN; mutation (7) (the key refused again) and (8) (the fallback removed) each red; the old
+  text scan put back as a control went red on a double-quoted key. Its javap READ: Paper catches a throw in
+  `onEnable`, logs it and DISABLES the plugin while the server runs on, which is the outcome A2 avoids. Its A5
+  READ: `/rpg durability repair <n>` and `set <n>` exist as the try-it line writes them. PR body's first and last
+  lines read back by it.
+- **CI on `f4cf2929`:** both runs pending at this reading.
+- **Its noted gap, accepted:** an owner's valid edit of the file is used as written; only a refusal falls back.
+- **Not proven:** no boot. `getResource` on the real shaded jar is unread until one.
+
+**TWO BUILDERS (Opus, each in its own worktree), both from `f4cf2929`, briefs in scratch
+(`u4\brief-wear-gaps.final.md`, `u4\brief-anvil-repair.final.md`):**
+
+- `u4/s-wear-gaps`, PR base `u4/r-durability-by-rarity`: G1 the Breacher wears one a press (`wears: true` on its
+  trigger), G2 vanilla's wear floored on our minted weapons, G3 a try-it line. It must READ whether a landed melee
+  hit wears a weapon twice today and change nothing.
+- `u4/t-anvil-repair`: repair in the Anvil screen on Ben's three rulings (our screen; the item's own material; the
+  anvil's layout and its confirm button). It rebases onto `u4/s-wear-gaps`'s pushed tip before its final suite and
+  opens its PR on that base; if that branch is not on the wire it waits and does not push. The stack stays one line.
+- **SEAT PLACEHOLDERS 2026-12-19 in the repair brief, OPEN FOR BEN:** a quarter of the maximum a material, rounded
+  UP so four always fill a bar; a confirm uses the fewest that reach full; string for bows, crossbows and
+  slingshots, an iron ingot for shears; every sentence the screen prints. Told to Ben.
