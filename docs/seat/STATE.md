@@ -3880,3 +3880,20 @@ swords and spears), to stack on #603's amended head. Repair waits for Ben's answ
 - **SEAT PLACEHOLDERS 2026-12-19 in the repair brief, OPEN FOR BEN:** a quarter of the maximum a material, rounded
   UP so four always fill a bar; a confirm uses the fewest that reach full; string for bows, crossbows and
   slingshots, an iron ingot for shears; every sentence the screen prints. Told to Ben.
+
+### 2026-12-19, 03:08 (clock read). THE SEAT STOPS: BEN'S USAGE LIMIT WAS REACHED. BOTH BUILDERS STOPPED BY THE SEAT, NOTHING PUSHED BY THEM
+
+- **Why:** the session's usage limit was reached. Helpers draw on the same allowance and would have been cut off
+  without warning, so the seat stopped both itself, minutes after their launch.
+- **Stopped:** the wear-gaps builder (worktree `.claude/worktrees/agent-a7014ecda6c353597`) and the anvil-repair
+  builder (worktree `.claude/worktrees/agent-a77592b3ad67b480d`). Each was still reading; the seat has NOT looked
+  in either worktree. On the wire at this reading: 0 of the two branches `u4/s-wear-gaps`, `u4/t-anvil-repair`
+  exist (0 means neither pushed anything).
+- **To resume:** start each builder FRESH from its brief (scratch `u4\brief-wear-gaps.final.md`,
+  `u4\brief-anvil-repair.final.md`); both start from `f4cf2929`. Treat anything found in the two worktrees as a
+  draft nobody reviewed. If the scratch folder is gone, the briefs are rebuilt from this log's entries of today.
+- **CI on #603 `f4cf2929` at this reading:** pending pending 
+- **The stack:** ... #601 `66c84916`, #602 `0e0e75bd` (green), #603 `f4cf2929`. Nothing booted, nothing merged.
+  Stop 4 is open: Ben has not said update 4's contents are complete.
+- **Owed to Ben:** #603's CI result; the wear-gaps and repair PRs and their summaries; the answer to whether a landed
+  melee hit wears a weapon twice.
