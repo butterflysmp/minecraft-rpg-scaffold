@@ -2934,3 +2934,19 @@ table and no rewriting of drops. A STOP if it changes damage, a status or anothe
   itself accrues Scorch (`fire.yml`). The cause stood, because a killing blow accrues nothing.
 
 A first-pass review (Sonnet) is running; CI is read below.
+
+### 2026-12-18. #596: CI GREEN ON `9234c730`; THE FIRST-PASS REVIEW FOUND NO CODE DEFECT, ONE OWNER CALL
+
+- **CI, read by the seat:** #596 head `9234c730`, both runs `COMPLETED/SUCCESS`.
+- **First-pass review (Sonnet, READ only, ran nothing; never approves):** `cooks` is right for a heal, a non-killing
+  hit, a player and a null element; `element()` is the killing hit's, built synchronously in the store's `damage`;
+  the lighting is inside the credit, after `setKiller`; no listener reads the vanilla flame during `setHealth(0)`
+  (Ignite and Scorch read `isScorched`); nothing is reachable from a packet thread; the two source-text tests fail if
+  the wrapper is removed, passed `false`, or `setHealth` is moved out. Its claim that a cancelled death revives the
+  mob rests on recollection, not a read; the builder READ it with `javap`.
+- **Its one finding, an owner call, NOT a defect and NOT changed:** a mob that is in water, in rain or Soaked and is
+  killed by fire still drops cooked food, while Ignite refuses on a wet body (Ben's E1: "Water should be able to put
+  out every fire ability that scorches and ignites"). **OPEN FOR BEN.** The seat leaves it as built: cooking is not a
+  Scorch or an Ignite, and the simplest rule is "a fire kill cooks".
+
+Update 4 is now #585 to #591 and #593 to #596, all CI green, none booted. **Stop 4 is still open.**
