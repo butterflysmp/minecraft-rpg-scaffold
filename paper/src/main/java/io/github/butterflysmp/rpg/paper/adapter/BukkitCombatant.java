@@ -576,6 +576,15 @@ public final class BukkitCombatant {
                 if (entity.getNoDamageTicks() == 0) {
                     entity.playHurtAnimation(0f);
                 }
+                // THE HURT SOUND (Ben, 2026-12-18: "Bug, when a knell hits a player, there is no hit sound"; SEAT
+                // PLACEHOLDER 2026-12-18, OPEN FOR BEN): a PLAYER whose hit passed the flash's own gate and dealt more than
+                // zero hears vanilla's hurt sound, and so do those near him. The flash above is not changed. See
+                // PlayerHurtSound (the rule) and PlayerHurtSounds (the call).
+                if (io.github.butterflysmp.rpg.core.combat.PlayerHurtSound.sounds(
+                        entity instanceof Player, entity.getNoDamageTicks() == 0, outcome.dealt())) {
+                    PlayerHurtSounds.play(entity, PlayerHurtSounds.REGISTRY_KEY, ctx.mobTrace(), ctx.log()::info,
+                            Bukkit::getCurrentTick);
+                }
                 return outcome;
         }
 
