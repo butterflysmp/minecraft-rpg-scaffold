@@ -114,7 +114,7 @@ public final class SummonService {
             return new CastResult.SummonRefused(notice(verdict, max));
         }
         CastResult charged = charge.get();
-        if (charged instanceof CastResult.Success) spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants);
+        if (charged instanceof CastResult.Success) spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants, true);
         return charged;
     }
 
@@ -209,9 +209,15 @@ public final class SummonService {
      * {@code Tameable.setTamed(false)}, {@code setOwner(null)}: untamed and ownerless (its interactions are cancelled)
      * <br> {@code ATTACK_DAMAGE} base 0: D1(e), no vanilla hit may deal anything; its health stays vanilla's (8 for a
      * wolf, READ) because its HP is our customHP, {@code bootstrapIfAbsent} with the scaled health before it is added.
+     *
+     * <p><b>THE ONE SPAWN PATH, for a weapon's cast and an armour set's kept summon (the Voidren set's V4, 2026-12-19).</b>
+     * Package-private, not private, so {@link ArmorSummonDriver} (this package) reaches it; nothing outside the summon
+     * package can. A cast passes its weapon id, its enchants and {@code canBeHurt} true; a set passes its key
+     * ({@code armorset:<tier>}), {@code AtCast.NONE} and its entry's {@code can_be_hurt}. {@code weaponId} is the STORE
+     * KEY either way.
      */
-    private void spawn(Player owner, String weaponId, SummonDefinition def, int score, String element,
-                       io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants) {
+    void spawn(Player owner, String weaponId, SummonDefinition def, int score, String element,
+               io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants, boolean canBeHurt) {
         EntityType type = Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(def.entity()));
         if (type == null || type.getEntityClass() == null || !Mob.class.isAssignableFrom(type.getEntityClass())) {
             ctx.warnOnce("Summon '" + def.id() + "' names '" + def.entity() + "', which is not a mob; nothing spawned");
@@ -276,7 +282,8 @@ public final class SummonService {
             if (def.silent()) mob.setSilent(true);
             mob.customName(Component.text(def.name().replace("{owner}", owner.getName())));
             mob.setCustomNameVisible(true);
-            placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants);
+            placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants,
+                    canBeHurt);
             replaced[0] = store().place(placed[0]);   // THE STORE OWNS IT before it is added to the world
             ctx.stats().bootstrapIfAbsent(mob.getUniqueId(), placed[0].health(), 0.0, false);
         });

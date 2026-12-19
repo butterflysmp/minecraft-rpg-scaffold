@@ -150,5 +150,6 @@ class CataloguePreDiscoveredTest {
     // prediscovered: RARE 10 -> 9, EPIC 2 -> 3, TOTAL unchanged at 110.
     // RESTATED 2026-12-18 (K1: + skreel_spear), epic, listed: EPIC 3 -> 4, TOTAL 110 -> 111.
     // RESTATED 2026-12-18 (Ben: + buckler), common, listed: COMMON 65 -> 66, TOTAL 111 -> 112.
-    private static final int COMMON = 66, UNCOMMON = 30, RARE = 9, EPIC = 4, LEGENDARY = 3, EXOTIC = 0, TOTAL = 112;
+    // RESTATED 2026-12-19 (the Voidren set, V1): + the four voidren pieces, rare, listed: RARE 9 -> 13, TOTAL 112 -> 116.
+    private static final int COMMON = 66, UNCOMMON = 30, RARE = 13, EPIC = 4, LEGENDARY = 3, EXOTIC = 0, TOTAL = 116;
 }

@@ -45,6 +45,27 @@ public final class ArmorSetItems {
         return ArmorSetDecision.active(worn);
     }
 
+    /**
+     * THE VOIDREN SET'S V4 (2026-12-19; Ben: "Average of the four pieces"): each worn piece OF THIS SET, in its own slot
+     * (the decision's rule), as its score ({@code SetSummon.pieceScore}: its stamp, or 100 when it carries none, as the five
+     * seats read it). The mean is core's ({@code SetSummon.meanDown}). Resolved through the same lookup as {@link #active},
+     * so the pieces counted here are the ones the decision counted.
+     */
+    public static java.util.List<Integer> pieceScores(Player player, Keys keys, ArmorRegistry armor, String setId) {
+        EntityEquipment equipment = player.getEquipment();
+        if (equipment == null || armor == null) return java.util.List.of();
+        java.util.List<Integer> scores = new java.util.ArrayList<>();
+        for (ArmorSlot slot : ArmorSlot.values()) {
+            ItemStack item = equipment.getItem(EquipmentSlot.valueOf(slot.name()));
+            var piece = ArmorDefenseSource.resolve(armor, ArmorItems.armorId(item, keys), DefenseModifierItems.tokenOf(item), slot);
+            if (piece.isPresent() && piece.get().slot() == slot && piece.get().set().filter(setId::equals).isPresent()) {
+                scores.add(io.github.butterflysmp.rpg.core.summon.SetSummon.pieceScore(
+                        io.github.butterflysmp.rpg.paper.weapon.GearScoreItems.read(item, keys)));
+            }
+        }
+        return scores;
+    }
+
     public static ArmorSetContributions contributions(Player player, Keys keys, ArmorRegistry armor) {
         return ArmorSetContributions.of(active(player, keys, armor));
     }

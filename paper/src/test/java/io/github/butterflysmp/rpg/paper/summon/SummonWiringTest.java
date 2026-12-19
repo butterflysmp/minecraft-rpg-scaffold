@@ -50,7 +50,8 @@ class SummonWiringTest {
     void theMemberBoundStopsAtTheNextMember() throws IOException {
         List<String> s = code(Path.of("summon", "SummonService.java"));
         int cast = at(s, "public CastResult cast(Player player,", 0);
-        assertTrue(end(s, cast) <= at(s, "private void spawn(Player owner,", cast), "cast ends before spawn begins");
+        // RESTATED 2026-12-19 (the Voidren set, V4): the one spawn path is package-private, no longer private ("private void spawn(Player owner,").
+        assertTrue(end(s, cast) <= at(s, "void spawn(Player owner,", cast), "cast ends before spawn begins");
         List<String> l = code(Path.of("listener", "RpgListeners.java"));
         int death = at(l, "public void onSummonOwnerDeath(PlayerDeathEvent event) {", 0);
         assertTrue(end(l, death) < at(l, "public void onSummonOwnerChangedWorld(", death),
@@ -73,7 +74,8 @@ class SummonWiringTest {
     @Test
     void theBodyIsSetUpBeforeItIsAddedAndTaggedAfter() throws IOException {
         List<String> c = code(Path.of("summon", "SummonService.java"));
-        int spawn = at(c, "private void spawn(Player owner,", 0);
+        // RESTATED 2026-12-19 (V4): package-private, was "private void spawn(Player owner,".
+        int spawn = at(c, "void spawn(Player owner,", 0);
         int open = at(c, "Mob body = (Mob) at.getWorld().spawn(at, type.getEntityClass(), e -> {", spawn);
         int close = at(c, "});", open);
         for (String step : List.of("mob.setPersistent(false);", "Bukkit.getMobGoals().removeAllGoals(mob);",

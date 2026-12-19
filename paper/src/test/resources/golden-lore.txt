@@ -724,6 +724,34 @@
    "Salvaged from something that did not survive the fall." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Leggings" color=#55FF55 O=. B=. S=. U=. I=F
+-- voidren_boots
+   "Defense: " color=#AAAAAA O=. B=. S=. U=. I=F ["10" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Set Bonus (4 pieces):" color=#FFAA00 O=. B=. S=. U=. I=F
+   "Voidren Eye: beams mobs attacking you" color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Boots" color=#5555FF O=. B=. S=. U=. I=F
+-- voidren_chestplate
+   "Defense: " color=#AAAAAA O=. B=. S=. U=. I=F ["18" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Set Bonus (4 pieces):" color=#FFAA00 O=. B=. S=. U=. I=F
+   "Voidren Eye: beams mobs attacking you" color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Chestplate" color=#5555FF O=. B=. S=. U=. I=F
+-- voidren_helmet
+   "Defense: " color=#AAAAAA O=. B=. S=. U=. I=F ["14" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Set Bonus (4 pieces):" color=#FFAA00 O=. B=. S=. U=. I=F
+   "Voidren Eye: beams mobs attacking you" color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Helmet" color=#5555FF O=. B=. S=. U=. I=F
+-- voidren_leggings
+   "Defense: " color=#AAAAAA O=. B=. S=. U=. I=F ["12" color=#55FF55 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Set Bonus (4 pieces):" color=#FFAA00 O=. B=. S=. U=. I=F
+   "Voidren Eye: beams mobs attacking you" color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Leggings" color=#5555FF O=. B=. S=. U=. I=F
 -- wither_rot_boots
    "Defense: " color=#AAAAAA O=. B=. S=. U=. I=F ["10" color=#55FF55 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -1519,4 +1547,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 195 renderings ===
+=== 199 renderings ===

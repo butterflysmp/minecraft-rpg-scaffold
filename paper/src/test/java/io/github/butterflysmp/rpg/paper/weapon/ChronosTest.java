@@ -117,8 +117,8 @@ class ChronosTest {
             assertFalse(EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                     .anyMatch(x -> x.enchantId().equals("chronos")), "never a normal");
         }
-        assertEquals(8, chests, "eight tiers of chestplate (2026-12-03: + wither_rot)");
-        assertEquals(24, others);   // 2026-12-03: + the three non-chest wither_rot pieces
+        assertEquals(9, chests, "nine tiers of chestplate (RESTATED 2026-12-19: + voidren, 8 -> 9; 2026-12-03: + wither_rot)");
+        assertEquals(27, others);   // RESTATED 2026-12-19: + the three non-chest voidren pieces (24 -> 27); 2026-12-03: + the three non-chest wither_rot pieces
     }
 
     /**

@@ -140,6 +140,13 @@ public final class PlayerHealthSystem implements HealthListener {
         this.armorStrikes = armorStrikes;
     }
 
+    /** An armour set's KEPT SUMMON (the Voidren set's V4, 2026-12-19), bound after the summon service it spawns through. */
+    private volatile io.github.butterflysmp.rpg.paper.summon.ArmorSummonDriver armorSummons;
+
+    public void bindArmorSummons(io.github.butterflysmp.rpg.paper.summon.ArmorSummonDriver armorSummons) {
+        this.armorSummons = armorSummons;
+    }
+
     /** The Blink's check clocks (the Blink Tome, 2026-11-26), bound after the accessories, the pulse's reason. */
     public void bindOneOfUs(io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard guard) {
         this.oneOfUs = guard;
@@ -411,6 +418,8 @@ public final class PlayerHealthSystem implements HealthListener {
             io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions fromSet =
                     io.github.butterflysmp.rpg.core.weapon.ArmorSetContributions.of(activeSets);
             if (armorStrikes != null) armorStrikes.pass(player, activeSets);
+            // V4 (the Voidren set, 2026-12-19): the set's kept summon, asked on this same thread with this same reading.
+            if (armorSummons != null) armorSummons.pass(player, activeSets);
             Map<String, Double> desiredMax = new HashMap<>(HealthModifierItems.desiredModifiers(player, keys));
             desiredMax.putAll(GrowthModifierItems.desiredModifiers(player, keys, enchants));
             stats.reconcileMaxModifiers(id, AccessoryContributions.merged(AccessoryContributions.merged(desiredMax, fromSet.sources(AccessoryStat.MAX_HEALTH)),

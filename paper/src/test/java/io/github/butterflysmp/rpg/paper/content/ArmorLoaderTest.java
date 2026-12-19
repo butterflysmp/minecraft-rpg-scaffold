@@ -46,7 +46,7 @@ class ArmorLoaderTest {
 
     /** The seven tiers that ship (copper joined 2026-11-25, C1). Used only to assert the DISCOVERED set matches. */
     private static final List<String> SHIPPED_TIERS =
-            List.of("chainmail", "copper", "diamond", "golden", "iron", "leather", "netherite", "wither_rot");
+            List.of("chainmail", "copper", "diamond", "golden", "iron", "leather", "netherite", "voidren", "wither_rot");   // voidren: 2026-12-19 (V1)
 
     @TempDir
     Path dir;
@@ -134,6 +134,12 @@ class ArmorLoaderTest {
                 assertTrue(piece.material().startsWith("netherite_"), piece.id() + " is on netherite (BEN)");
                 continue;
             }
+            // And Voidren (V1, 2026-12-19), on diamond items, whose ids are voidren_<slot noun>.
+            if (piece.set().equals(java.util.Optional.of("voidren"))) {
+                assertEquals("voidren_" + piece.material().substring("diamond_".length()), piece.id(), piece.id());
+                assertTrue(piece.material().startsWith("diamond_"), piece.id() + " is on diamond (BEN)");
+                continue;
+            }
             assertEquals(piece.material(), piece.id(),
                     "an armor piece's id is its material token, not its filename");
         }
@@ -157,6 +163,7 @@ class ArmorLoaderTest {
         ben.put("diamond", new double[] {15, 24, 21, 12});
         ben.put("netherite", new double[] {15, 24, 21, 12});
         ben.put("wither_rot", new double[] {14, 18, 12, 10});   // BEN 2026-12-03
+        ben.put("voidren", new double[] {14, 18, 12, 10});   // BEN 2026-12-19 ("Rare, Wither Rot's Defense")
         String[] pieces = {"helmet", "chestplate", "leggings", "boots"};
         int checked = 0;
         for (var tier : ben.entrySet()) {
@@ -167,8 +174,8 @@ class ArmorLoaderTest {
                 checked++;
             }
         }
-        assertEquals(32, checked, "the control: eight sets of four were each read (2026-12-03: + wither_rot)");
-        assertEquals(32, registry.size(), "and no piece ships outside Ben's table");
+        assertEquals(36, checked, "the control: nine sets of four were each read (2026-12-03: + wither_rot; 2026-12-19: + voidren, 32 before)");
+        assertEquals(36, registry.size(), "and no piece ships outside Ben's table (2026-12-19: 36, + voidren's four; 32 before)");
         // Mutation: swap leather's 8 and 7 in the content file -> reddens on the chestplate row.
     }
 
@@ -344,11 +351,18 @@ class ArmorLoaderTest {
                 checked++;
                 continue;
             }
+            if (tier.equals("voidren")) {   // 2026-12-19 (V2): the kept Voidren Eye, at 4 (BEN), as voidren.yml authors it
+                assertEquals(List.of(ArmorSetBonus.summon(new io.github.butterflysmp.rpg.core.weapon.ArmorSummon(
+                        "voidren_eye_guardian", "void", "Voidren Eye: beams mobs attacking you", false), 4)),
+                        piece.setBonus(), piece.id());
+                checked++;
+                continue;
+            }
             ArmorSetBonus expected = ben.get(tier);
             assertEquals(expected == null ? List.of() : List.of(expected), piece.setBonus(), piece.id());
             checked++;
         }
-        assertEquals(32, checked, "the control: every shipped piece was read (2026-12-03: + wither_rot)");
+        assertEquals(36, checked, "the control: every shipped piece was read (2026-12-03: + wither_rot; 2026-12-19: + voidren, 32 before)");
         assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50)),
                 registry.find("chainmail_helmet").orElseThrow().setBonus(),
                 "chainmail's 50% off the reload (C1, 2026-12-07; +50% quiver from Q3, 2026-11-25, until then)");
@@ -442,6 +456,45 @@ class ArmorLoaderTest {
         assertEquals(0, load("t.yml", withBonus("set_bonus:\n" + STRIKE.replace("radius: 8", "radius: -1"))).size());
         // POSITIVE CONTROL: the whole entry loads.
         assertEquals(4, load("t.yml", withBonus("set_bonus:\n" + STRIKE)).size());
+    }
+
+    // --- V2 (the Voidren set, 2026-12-19): type: summon ------------------------------------------
+
+    private static final String SUMMON = "  - type: summon\n    pieces: 4\n    summon: eye\n    element: void\n"
+            + "    can_be_hurt: false\n    description: \"Eye: beams\"\n";
+
+    /** The plugin's form: only {@code eye} is a loaded summon, only {@code void} a loaded element. */
+    private ArmorRegistry loadWithRegistries(String yaml) throws IOException {
+        Files.writeString(dir.resolve("t.yml"), yaml, StandardCharsets.UTF_8);
+        return new ArmorLoader(LOG, "eye"::equals, "void"::equals).loadAll(new File(dir.toString()));
+    }
+
+    @Test
+    void aSummonEntryParsesEveryTerm() throws IOException {
+        ArmorRegistry r = loadWithRegistries(withBonus("set_bonus:\n" + SUMMON));
+        assertEquals(List.of(ArmorSetBonus.summon(new io.github.butterflysmp.rpg.core.weapon.ArmorSummon("eye", "void",
+                "Eye: beams", false), 4)), r.find("t_helmet").orElseThrow().setBonus());
+        assertEquals(true, loadWithRegistries(withBonus("set_bonus:\n" + SUMMON.replace("can_be_hurt: false",
+                "can_be_hurt: true"))).find("t_helmet").orElseThrow().setBonus().get(0).summon().orElseThrow().canBeHurt());
+    }
+
+    /** Each refusal named: an unknown or missing summon, a bad or missing element, a missing description or flag. */
+    @Test
+    void aSummonEntryNamingAnUnloadedSummonOrElement_orMissingATerm_refusesTheWholeTier() throws IOException {
+        assertEquals(0, loadWithRegistries(withBonus("set_bonus:\n" + SUMMON.replace("summon: eye", "summon: nope")))
+                .size(), "an unknown summon id");
+        assertEquals(0, loadWithRegistries(withBonus("set_bonus:\n" + SUMMON.replace("element: void", "element: nope")))
+                .size(), "an unknown element");
+        for (String key : new String[] {"summon", "element", "description", "can_be_hurt"}) {
+            String missing = SUMMON.replaceAll("    " + key + ": [^\\n]*\\n", "");
+            assertEquals(0, loadWithRegistries(withBonus("set_bonus:\n" + missing)).size(), "missing " + key);
+        }
+        assertEquals(0, loadWithRegistries(withBonus("set_bonus:\n" + SUMMON.replace("can_be_hurt: false",
+                "can_be_hurt: nope"))).size(), "a flag that is not true/false");
+        assertEquals(0, loadWithRegistries(withBonus("set_bonus:\n" + SUMMON.replace("pieces: 4", "pieces: 5")))
+                .size(), "pieces is still 1 to 4");
+        // POSITIVE CONTROL: the whole entry loads.
+        assertEquals(4, loadWithRegistries(withBonus("set_bonus:\n" + SUMMON)).size());
     }
 
     // --- A1 (the seat, 2026-12-03): a piece may name its own id ----------------------------------

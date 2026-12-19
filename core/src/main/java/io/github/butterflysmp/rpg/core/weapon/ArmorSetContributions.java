@@ -63,10 +63,13 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
                     case MANA_REGEN -> AccessoryStat.MANA_REGEN;
                     case MAX_HEALTH -> AccessoryStat.MAX_HEALTH;
                     case DEFENSE -> AccessoryStat.DEFENSE;
-                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT, RELOAD_TIME_PERCENT, STRIKE -> null;
+                    case MAX_SUMMONS, QUIVER_SIZE_PERCENT, RELOAD_TIME_PERCENT, STRIKE, SUMMON -> null;
                 };
                 // A3: a strike is no stat and no source; it acts, through ArmorStrikeDriver, which reads the live entry.
                 if (bonus.type() == ArmorSetBonus.Type.STRIKE) continue;
+                // V2 (2026-12-19): a kept summon is no stat and no source either, and never a max_summons grant; it acts,
+                // through ArmorSummonDriver, which reads the live entry.
+                if (bonus.type() == ArmorSetBonus.Type.SUMMON) continue;
                 if (bonus.type() == ArmorSetBonus.Type.RELOAD_TIME_PERCENT) {
                     // C1 (2026-12-07): the reload's own percent term, under the same one key, merged nowhere else.
                     reloadPercent.merge(key, bonus.engineValue(), Double::sum);

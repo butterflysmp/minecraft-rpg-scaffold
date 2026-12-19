@@ -417,7 +417,10 @@ public final class RpgPlugin extends JavaPlugin {
         this.enchants.setCandidates(new io.github.butterflysmp.rpg.paper.content.EnchantCandidatesLoader(getLogger())
                 .load(new File(contentDir, "enchant_candidates.yml")));
         this.shields = new ShieldLoader(getLogger()).loadAll(new File(contentDir, "shields"));
-        this.armor = new ArmorLoader(getLogger()).loadAll(new File(contentDir, "armor"));
+        // V2 (the Voidren set, 2026-12-19): a summon set bonus naming a summon or an element not loaded refuses its tier by
+        // name. The summons and the elements load above, so both are known here.
+        this.armor = new ArmorLoader(getLogger(), id -> summonDefs.find(id).isPresent(), id -> elements.find(id).isPresent())
+                .loadAll(new File(contentDir, "armor"));
         // AFTER the four other gear kinds, because it refuses an id any of them already holds -- a
         // REFUSAL, not the warning the loops below give the other four. See AccessoryLoader.
         // AFTER the enchants too (the seat's E1, 2026-11-30): an accessory's declared enchant must name a loaded one.
@@ -972,7 +975,9 @@ public final class RpgPlugin extends JavaPlugin {
         this.oneOfUs = new io.github.butterflysmp.rpg.paper.accessory.OneOfUsGuard(healthSystem::accessoryContributionsFor,
                 getLogger(), adapters.mobTrace(), Bukkit::getCurrentTick);
         this.healthSystem.bindOneOfUs(oneOfUs);
-        adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs));
+        // V5 (the Voidren set, 2026-12-19): a third named rule, a summon that cannot be hurt is hidden from every mob.
+        adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs,
+                io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons())));
         adapters.attacks().bind(blinkTomes);
         // B4 (the seat, 2026-12-01): THE ONE PLACE A CAST ENDS THE INVISIBILITY: every cast the ability service ACCEPTS (a
         // weapon trigger or a stone, active or ultimate, a recast's follow-up), unless its cast type declares it does not (the
@@ -1122,6 +1127,10 @@ public final class RpgPlugin extends JavaPlugin {
         selfTest.refusals().forEach(getLogger()::warning);
         this.summons = new io.github.butterflysmp.rpg.paper.summon.SummonService(adapters, () -> summonDefs, profiles, armor,
                 summonFeeds);   // R14: the ride notice holds the one action bar, through adapters.notices()
+        // V4 (the Voidren set, 2026-12-19): an armour set's kept summon, asked by the same reconcile pass as the strike,
+        // spawning through the summon service's one spawn path. Bound here, after the service it needs.
+        this.healthSystem.bindArmorSummons(new io.github.butterflysmp.rpg.paper.summon.ArmorSummonDriver(adapters, summons,
+                () -> summonDefs, armor));
         // D7's BACKSTOP and D1(a)'s goal guard, every SummonBackstop.PERIOD_TICKS (20), self-rescheduling on the global
         // scheduler while the plugin is enabled. FOLIA DEBT: it reads bodies by id off their regions; correct on Paper today.
         Runnable[] summonBackstop = new Runnable[1];

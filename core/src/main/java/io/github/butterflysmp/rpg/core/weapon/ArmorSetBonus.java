@@ -21,7 +21,26 @@ import java.util.Locale;
  * a STOP for that stat alone. Absent from the enum, an authored {@code quiver_size_percent} is refused as unknown, so no
  * chainmail tooltip can advertise a bonus nothing delivers.
  */
-public record ArmorSetBonus(Type type, double value, int pieces, java.util.Optional<ArmorStrike> strike) {
+public record ArmorSetBonus(Type type, double value, int pieces, java.util.Optional<ArmorStrike> strike,
+                            java.util.Optional<ArmorSummon> summon) {
+
+    /**
+     * THE VOIDREN SET'S V2 (2026-12-19): a stat or strike entry, which keeps no summon (every entry before the summon type).
+     */
+    public ArmorSetBonus(Type type, double value, int pieces, java.util.Optional<ArmorStrike> strike) {
+        this(type, value, pieces, strike, java.util.Optional.empty());
+    }
+
+    /**
+     * V2: a SUMMON entry's {@code value}. It keeps ONE summon, so its value is 1, and the record's existing value check (a
+     * finite, non-zero number) holds for it unchanged, as a strike's value is its damage. Nothing reads it as a stat.
+     */
+    public static final double SUMMON_VALUE = 1;
+
+    /** V2: a SUMMON entry at a count. Its terms are content ({@link ArmorSummon}); its value is {@link #SUMMON_VALUE}. */
+    public static ArmorSetBonus summon(ArmorSummon summon, int pieces) {
+        return new ArmorSetBonus(Type.SUMMON, SUMMON_VALUE, pieces, java.util.Optional.empty(), java.util.Optional.of(summon));
+    }
 
     /**
      * THE COUNT AN ENTRY NEEDS WHEN IT DECLARES NONE (the seat's A2, 2026-12-03, the Wither Rot brief): the whole set, so
@@ -83,7 +102,12 @@ public record ArmorSetBonus(Type type, double value, int pieces, java.util.Optio
          */
         RELOAD_TIME_PERCENT,
         /** A3 (2026-12-03): a STRIKE that acts (ArmorStrike); its value is its damage, and it is no stat. */
-        STRIKE;
+        STRIKE,
+        /**
+         * V2 (2026-12-19, the Voidren set): a SUMMON the set keeps while the entry is live ({@link ArmorSummon}); its value
+         * is {@link #SUMMON_VALUE}, and it is no stat.
+         */
+        SUMMON;
 
         /** The YAML token: {@code health_regen}. */
         public String token() {
@@ -115,6 +139,12 @@ public record ArmorSetBonus(Type type, double value, int pieces, java.util.Optio
         if ((type == Type.STRIKE) != strike.isPresent()) {
             throw new IllegalArgumentException("set bonus " + type.token() + (type == Type.STRIKE
                     ? " needs its strike terms" : " cannot carry strike terms"));
+        }
+        // V2 (2026-12-19): a summon entry carries its terms, and only a summon entry does.
+        summon = summon == null ? java.util.Optional.empty() : summon;
+        if ((type == Type.SUMMON) != summon.isPresent()) {
+            throw new IllegalArgumentException("set bonus " + type.token() + (type == Type.SUMMON
+                    ? " needs its summon terms" : " cannot carry summon terms"));
         }
         if (type == Type.MAX_SUMMONS && value != Math.rint(value)) {
             throw new IllegalArgumentException("set bonus max_summons has value " + value + "; it must be a whole number");

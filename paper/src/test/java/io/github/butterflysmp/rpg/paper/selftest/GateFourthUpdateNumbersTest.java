@@ -266,13 +266,28 @@ class GateFourthUpdateNumbersTest {
 
     // ---- R0 ----
 
-    /** R0e: every content line of a dev boot at this head, executed through the dev-on walk; the main line quoted whole. */
+    /**
+     * THE MAIN LINE GATE-fourth-update's R0e READ ON ITS OWN HEAD, FROZEN with the gate: asserted ONLY against the gate's
+     * document. SPLIT 2026-12-19 (the Voidren set): this head loads 36 armor ({@link GateSolarDivergenceNumbersTest#MAIN_DEV}).
+     */
+    static final String GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV = "Loaded 35 abilities, 73 visuals, 5 statuses, 7 elements,"
+            + " 50 enchants, 28 pools, 8 fragments, 7 aspects, 45 weapons, 2 shields, 32 armor, 29 tools, 10 accessories,"
+            + " 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes";
+
+    /**
+     * R0e: every content line of a dev boot at this head, executed through the dev-on walk; the main line quoted whole.
+     * SPLIT 2026-12-19 (the Voidren set): every line but the main one is still the gate's; the main line is checked live
+     * against MAIN_DEV, and the gate's document keeps its own head's, {@link #GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV}.
+     */
     @Test
     void r0_theDevLoadedLines_atThisHead() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         dev.forEach(l -> System.out.println("G4DEV " + l));
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        for (String l : dev) inDoc("`" + l + "`");
+        for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
+        inDoc("`" + GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
+        assertEquals(GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV,
+                dev.getLast().replace(" 36 armor, ", " 32 armor, "), "control: only the armour count moved from the gate's line");
     }
 
     static Logger capturing(List<String> lines) {

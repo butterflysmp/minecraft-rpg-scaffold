@@ -127,7 +127,7 @@ class BlinkTomesWiringTest {
         }
         String rp = source("RpgPlugin.java");
         assertTrue(rp.contains("adapters.blinked(), id -> this.adapters.enchants().find(id), getLogger(),"));
-        assertTrue(rp.contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs));") /* G2a: the blink is one named rule of the one guard */ && rp.contains("adapters.attacks().bind(blinkTomes);"));
+        assertTrue(rp.replaceAll("\\s+", " ").contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs, io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons())));") /* G2a: the blink is one named rule of the one guard; RESTATED 2026-12-19 (the Voidren set, V5): + a third rule, unhurtableSummons */ && rp.contains("adapters.attacks().bind(blinkTomes);"));
     }
 
     // --- K4, K5 and B4: the state's end -------------------------------------------------------------------------------

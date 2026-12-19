@@ -14,6 +14,7 @@ import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.
 import static io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.WORLD_HIT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Q4 (the seat, 2026-11-24): void and kill remove it, a mob's hit lands. Over the WHOLE enum.
@@ -236,5 +237,37 @@ class SummonWorldDamageTest {
             if (!thorns) passed++;
         }
         assertEquals(DamageCause.values().length - 1, passed, "CONTROL: the walk saw every cause, THORNS once");
+    }
+
+    /**
+     * THE VOIDREN SET'S V5 (2026-12-19; Ben: "Cannot be hurt"): a body that cannot be hurt is REFUSED for every cause, every
+     * mob-sourced and ridden combination, tracked or not, VOID and KILL included; a body that can be hurt is exactly the
+     * four-argument rule, every cell (so no weapon's summon takes anything differently).
+     */
+    @Test
+    void aBodyThatCannotBeHurt_refusesEveryCause_andOneThatCanIsUnchanged() {
+        int cells = 0;
+        int landedForAHurtableBody = 0;
+        for (DamageCause cause : DamageCause.values()) {
+            for (boolean mob : new boolean[] {false, true}) {
+                for (boolean ridden : new boolean[] {false, true}) {
+                    for (boolean tracked : new boolean[] {false, true}) {
+                        assertEquals(REFUSED, SummonWorldDamage.decide(cause, mob, ridden, tracked, false),
+                                cause + " mob=" + mob + " ridden=" + ridden + " tracked=" + tracked);
+                        SummonWorldDamage.Outcome hurtable = SummonWorldDamage.decide(cause, mob, ridden, tracked, true);
+                        assertEquals(SummonWorldDamage.decide(cause, mob, ridden, tracked), hurtable, cause.name());
+                        if (hurtable != REFUSED) landedForAHurtableBody++;
+                        cells++;
+                    }
+                }
+            }
+        }
+        assertEquals(DamageCause.values().length * 8, cells, "CONTROL: every cell walked");
+        assertTrue(landedForAHurtableBody > 0, "CONTROL: a hurtable body is not refused everything");
+        assertEquals(REMOVE_VOID, SummonWorldDamage.decide(DamageCause.VOID, false, false, true, true), "control: void");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.VOID, false, false, true, false), "void cannot arise");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.KILL, false, false, true, false), "killed cannot arise");
+        assertEquals(WORLD_HIT, SummonWorldDamage.decide(DamageCause.LAVA, false, false, true, true), "control: lava lands");
+        assertEquals(REFUSED, SummonWorldDamage.decide(DamageCause.LAVA, false, false, true, false), "lava does not");
     }
 }

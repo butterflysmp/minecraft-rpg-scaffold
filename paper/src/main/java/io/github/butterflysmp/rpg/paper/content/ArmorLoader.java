@@ -47,9 +47,24 @@ public final class ArmorLoader {
     static final String PIECES = "pieces";
 
     private final Logger log;
+    /**
+     * V2 (the Voidren set, 2026-12-19): does this id name a loaded summon? And a loaded element? A {@code type: summon} set
+     * bonus naming one that is not is REFUSED here, at load, so the whole tier is skipped by name at enable, never silently
+     * at the first equip. READ (RpgPlugin.onEnable): the summons and the elements load BEFORE the armour, and content loads
+     * once, at enable. The plugin passes both registries; the one-argument form accepts every id (the tests' fixtures).
+     */
+    private final java.util.function.Predicate<String> isLoadedSummon;
+    private final java.util.function.Predicate<String> isLoadedElement;
 
     public ArmorLoader(Logger log) {
+        this(log, id -> true, id -> true);
+    }
+
+    public ArmorLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon,
+                       java.util.function.Predicate<String> isLoadedElement) {
         this.log = log;
+        this.isLoadedSummon = isLoadedSummon;
+        this.isLoadedElement = isLoadedElement;
     }
 
     public ArmorRegistry loadAll(File armorDir) {
@@ -112,7 +127,7 @@ public final class ArmorLoader {
 
         // B1 (2026-11-25): THE SET is the four pieces of this file, and set_bonus: its typed list. Refused whole, like
         // any other bad key, so a typo'd type never loads as a set that silently grants nothing.
-        List<ArmorSetBonus> setBonus = setBonus(tier, s);
+        List<ArmorSetBonus> setBonus = setBonus(tier, s, isLoadedSummon, isLoadedElement);
 
         ConfigurationSection pieces = s.getConfigurationSection(PIECES);
         if (pieces == null) {
@@ -147,7 +162,9 @@ public final class ArmorLoader {
      * non-list, an entry that is not a map, an unknown type, a missing or non-numeric value; and (by
      * {@link ArmorSetBonus}) a non-finite or zero value.
      */
-    static List<ArmorSetBonus> setBonus(String tier, ConfigurationSection s) {
+    static List<ArmorSetBonus> setBonus(String tier, ConfigurationSection s,
+                                        java.util.function.Predicate<String> isLoadedSummon,
+                                        java.util.function.Predicate<String> isLoadedElement) {
         if (!s.contains(SET_BONUS)) return List.of();
         if (!s.isList(SET_BONUS)) {
             throw new IllegalArgumentException("armor tier '" + tier + "' has a '" + SET_BONUS
@@ -170,6 +187,15 @@ public final class ArmorLoader {
                 int pieces = pieces(tier, type, map.get(PIECES_NEEDED));
                 try {
                     bonuses.add(ArmorSetBonus.strike(strike(tier, map), pieces));
+                } catch (IllegalArgumentException ex) {
+                    throw new IllegalArgumentException("armor tier '" + tier + "': " + ex.getMessage());
+                }
+                continue;
+            }
+            if (type == ArmorSetBonus.Type.SUMMON) {
+                int pieces = pieces(tier, type, map.get(PIECES_NEEDED));
+                try {
+                    bonuses.add(ArmorSetBonus.summon(summon(tier, map, isLoadedSummon, isLoadedElement), pieces));
                 } catch (IllegalArgumentException ex) {
                     throw new IllegalArgumentException("armor tier '" + tier + "': " + ex.getMessage());
                 }
@@ -216,6 +242,45 @@ public final class ArmorLoader {
                 number(tier, m, "radius"), number(tier, m, "damage"), whole(tier, m, "cooldown_ticks"),
                 text(tier, m, "element"), whole(tier, m, "max_targets"), number(tier, m, "jump_range"),
                 whole(tier, m, "hit_memory_ticks"), text(tier, m, "bolt_visual"), text(tier, m, "sound_visual"));
+    }
+
+    /**
+     * V2 (the Voidren set, 2026-12-19): one {@code type: summon} entry's terms. Every key REQUIRED, none defaulted:
+     * {@code summon} (a loaded summon's id), {@code element} (a loaded element), {@code description} (the tooltip's line)
+     * and {@code can_be_hurt} (a YAML boolean, so whoever authors a second summon-keeping set must decide it). No
+     * {@code value:} (a summon entry's value is {@link ArmorSetBonus#SUMMON_VALUE}). Each refusal names its key.
+     */
+    static io.github.butterflysmp.rpg.core.weapon.ArmorSummon summon(String tier, java.util.Map<?, ?> m,
+                                                                     java.util.function.Predicate<String> isLoadedSummon,
+                                                                     java.util.function.Predicate<String> isLoadedElement) {
+        String summon = summonText(tier, m, "summon");
+        if (!isLoadedSummon.test(summon)) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a summon set bonus naming summon '" + summon
+                    + "', which no file in content/summons defines");
+        }
+        String element = summonText(tier, m, "element");
+        if (!isLoadedElement.test(element)) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a summon set bonus naming element '" + element
+                    + "', which no file in content/elements defines");
+        }
+        String description = summonText(tier, m, "description");
+        if (!(m.get(CAN_BE_HURT) instanceof Boolean canBeHurt)) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a summon set bonus whose " + CAN_BE_HURT
+                    + " is missing or not true/false: " + m.get(CAN_BE_HURT));
+        }
+        return new io.github.butterflysmp.rpg.core.weapon.ArmorSummon(summon, element, description, canBeHurt);
+    }
+
+    /** V5: the key that says whether a set's kept summon can be hurt. */
+    static final String CAN_BE_HURT = "can_be_hurt";
+
+    private static String summonText(String tier, java.util.Map<?, ?> m, String key) {
+        Object v = m.get(key);
+        if (!(v instanceof String s) || s.isBlank()) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' has a summon set bonus whose " + key
+                    + " is missing or blank: " + v);
+        }
+        return s.trim();
     }
 
     private static double number(String tier, java.util.Map<?, ?> m, String key) {

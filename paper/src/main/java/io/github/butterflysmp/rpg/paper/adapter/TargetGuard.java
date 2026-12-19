@@ -50,6 +50,28 @@ public interface TargetGuard {
         };
     }
 
+    /**
+     * THE THIRD NAMED RULE (the Voidren set's V5, 2026-12-19; Ben: "Cannot be hurt"): a summon body whose record says it
+     * cannot be hurt ({@code SetSummon.refusesHurt}) is HIDDEN from every mob, so no mob takes it as a target at vanilla's
+     * event, at {@link MobTargets#set}, or in our mob abilities' victim choice. Before it, a mob could target any summon
+     * (the one table's MOB -> SUMMON, H5), and that is unchanged for every summon that can be hurt. It logs nothing (CC'S
+     * CALL: the refusal changes no number a reading needs; the alternative is a once-per-mob line, as the blink's).
+     */
+    static TargetGuard unhurtableSummons(io.github.butterflysmp.rpg.core.summon.SummonStore store) {
+        return new TargetGuard() {
+            @Override
+            public boolean hides(Entity entity) {
+                return entity != null && io.github.butterflysmp.rpg.core.summon.SetSummon.refusesHurt(
+                        store.of(entity.getUniqueId()));
+            }
+
+            @Override
+            public boolean refuses(Entity mob, LivingEntity target) {
+                return hides(target);
+            }
+        };
+    }
+
     /** Bound once at enable (the guard needs the context); until then, and in a unit test, nothing is hidden. */
     final class Late implements TargetGuard {
         private volatile TargetGuard to;

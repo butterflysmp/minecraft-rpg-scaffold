@@ -30,10 +30,19 @@ public final class SummonStore {
      */
     public record Summon(UUID owner, String weaponId, UUID body, String summonId, int score, double health,
                          double damage, double authoredDamage, String element,   // element: the WEAPON's (E1)
-                         SummonEnchants.AtCast enchants) {
+                         SummonEnchants.AtCast enchants, boolean canBeHurt) {
 
         public Summon {
             if (enchants == null) throw new IllegalArgumentException("a summon's enchants are NONE or a value, never null");
+        }
+
+        /**
+         * A summon that can be hurt: every weapon's summon (every summon before the Voidren set, 2026-12-19). Only a set
+         * bonus entry that declares {@code can_be_hurt: false} makes one that cannot ({@link SetSummon#refusesHurt}).
+         */
+        public Summon(UUID owner, String weaponId, UUID body, String summonId, int score, double health, double damage,
+                      double authoredDamage, String element, SummonEnchants.AtCast enchants) {
+            this(owner, weaponId, body, summonId, score, health, damage, authoredDamage, element, enchants, true);
         }
 
         /** A summon cast with no enchants (every summon before 2026-12-08). */
@@ -53,11 +62,21 @@ public final class SummonStore {
          */
         public static Summon cast(UUID owner, String weaponId, UUID body, SummonDefinition def, int score, String element,
                                   SummonEnchants.AtCast enchants) {
+            return cast(owner, weaponId, body, def, score, element, enchants, true);
+        }
+
+        /**
+         * THE ONE SCALING, for a weapon's cast and a set's kept summon alike (the Voidren set's V4, 2026-12-19): a set keeps
+         * its summon through this with {@link SummonEnchants.AtCast#NONE} (no enchant reaches it) and its entry's
+         * {@code canBeHurt}.
+         */
+        public static Summon cast(UUID owner, String weaponId, UUID body, SummonDefinition def, int score, String element,
+                                  SummonEnchants.AtCast enchants, boolean canBeHurt) {
             int used = GearScore.clamp(score);   // READ: scaledDamage clamps the score (MIN 100); keep the one used
             return new Summon(owner, weaponId, body, def.id(), used,
                     SummonEnchants.health(GearScore.scaledDamage(def.health(), used), enchants.thickSkin()),
                     SummonEnchants.damage(GearScore.scaledDamage(def.damage(), used), enchants.empower()),
-                    def.damage(), element, enchants);
+                    def.damage(), element, enchants, canBeHurt);
         }
     }
 

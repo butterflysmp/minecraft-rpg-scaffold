@@ -48,8 +48,8 @@ class SummonEnchantsWiringTest {
     @Test
     void c2_theServiceFixesThemOnTheSummonByTheOneCast() throws IOException {
         String service = flat(PAPER.resolve("summon/SummonService.java"));
-        assertEquals(1, count(service, "spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants)"));
-        assertEquals(1, count(service, "SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants)"));
+        assertEquals(1, count(service, "spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants, true)"));   // RESTATED 2026-12-19 (the Voidren set, V5): + canBeHurt, true for every cast
+        assertEquals(1, count(service, "SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants, canBeHurt)"));   // RESTATED 2026-12-19 (V5): the spawn passes its flag
         assertEquals(0, count(service, "element)"), "no cast without the enchants is left in the service");
         assertTrue(service.contains("ctx.stats().bootstrapIfAbsent(mob.getUniqueId(), placed[0].health(), 0.0, false)"),
                 "T2: born full at the stored max health");

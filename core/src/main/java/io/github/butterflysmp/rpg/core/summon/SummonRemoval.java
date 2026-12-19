@@ -28,7 +28,12 @@ public enum SummonRemoval {
     /** A KILL damage cause, /kill (Q4). */
     KILLED("killed"),
     /** Its owner left-clicked it with the weapon that made it (Ben, 2026-12-19; {@link SummonDismiss}). */
-    DISMISS("dismiss");
+    DISMISS("dismiss"),
+    /**
+     * The armour set that kept it is no longer live: a piece came off, or was swapped for another set's (the Voidren set's
+     * V4, 2026-12-19; {@link SetSummon}).
+     */
+    UNEQUIP("unequip");
 
     private final String token;
 

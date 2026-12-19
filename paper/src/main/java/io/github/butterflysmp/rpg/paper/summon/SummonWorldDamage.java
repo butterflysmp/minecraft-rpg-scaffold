@@ -99,6 +99,22 @@ public final class SummonWorldDamage {
     }
 
     /**
+     * THE VOIDREN SET'S V5 (2026-12-19; Ben: "Cannot be hurt"): as above, and whether the body CAN BE HURT
+     * ({@code SummonStore.Summon.canBeHurt}). A body that cannot is {@link Outcome#REFUSED} for EVERY cause: a mob's hit, a
+     * player's, every world cause (the 17 that land since 2026-12-19, SUFFOCATION and CRAMMING), and VOID and KILL too, so
+     * neither {@code cause=void} nor {@code cause=killed} can arise from damage for it. The event is cancelled at LOWEST, so
+     * it plays no hurt flash and takes no knockback. A body that can be hurt is exactly
+     * {@link #decide(DamageCause, boolean, boolean, boolean)}, so no weapon's summon takes anything differently.
+     *
+     * @param canBeHurt the body's record says it can be hurt (every weapon's summon; true for a body with no record)
+     */
+    public static Outcome decide(DamageCause cause, boolean mobSourced, boolean carriesPlayer, boolean tracked,
+                                 boolean canBeHurt) {
+        if (!canBeHurt) return Outcome.REFUSED;
+        return decide(cause, mobSourced, carriesPlayer, tracked);
+    }
+
+    /**
      * THE RIDER'S HALF (2026-12-18, SEAT PLACEHOLDER, OPEN FOR BEN): is this damage on a PLAYER cancelled because it is a
      * fall taken on a summon? True only for a FALL while his vehicle, at the moment of the event, is a summon body,
      * whoever owns it. A fall with no vehicle (Ben's "Normal fall damage" for getting off in the air) is untouched.
