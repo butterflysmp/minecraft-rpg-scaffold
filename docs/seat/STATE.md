@@ -3027,3 +3027,30 @@ sound twice, a hit that dealt nothing would sound, a status would sound every ti
 **Brief:** scratch `u4/brief-hurt-sound.md`; base `9234c730` (NOT `u4/l-ridden-fall`, which is being amended), branch
 `u4/m-player-hurt-sound`, PR base `u4/k-fire-kills-cook` for now; the seat re-homes it onto the amended #597 after
 both land. Expected `Tier: FULL` (`paper/**/adapter/**`).
+
+### 2026-12-18. THE HURT-SOUND BUILDER STOPPED (STATUS TICKS); THE SEAT RULES H1 TO H4 AND IT BUILDS
+
+**The builder STOPPED under the brief's own condition, pushing nothing** (base `9234c730` confirmed, no branch on the
+wire). Its read (READ with `javap`, paper-api and the 26.3 server jar; timing INFERRED):
+
+- The API exists: `LivingEntity.getHurtSound()` (a player's is `PLAYER_HURT`, may be null), `getSoundVolume()` 1.0,
+  `getSoundPitch()` IS vanilla's random voice pitch, `getSoundCategory()` PLAYERS. `Player.playSound` excludes the
+  player himself; `World.playSound(Location, ...)` excludes nobody.
+- Paths reaching the flash with a player victim: the Knell's beam, the Phage's blast, a Phalanx shot, a Skreel
+  pounce, PvP abilities and `PunchHits`, Ignite's blast, the armour strike, the dragon's contact and breath, the void
+  tick. Tokened reroutes and melee read at least 18 i-frame ticks when our task runs: the gate is closed, no double.
+  Every refusal (sides, creative, shield, Soul Bond) returns before the flash.
+- **THE STOP:** a Scorch tick reaches the door every 20 ticks; under Fire Resistance (a potion, the One of Us
+  accessory) vanilla's burn sets no i-frames, so each tick would sound: once a second. Wither: every 40 ticks.
+- **A defect it found, existing:** the flash does not check `dealt()`; an untracked or zero hit still flashes.
+
+**The seat's rulings:**
+
+- **H1.** One rule, no throttle, no status exception: once a second is the cadence at which vanilla itself sounds a
+  burning player, and the tick already flashes. **The brief's STOP condition was written against "many a second" and
+  named no figure; the seat's fault.** SEAT PLACEHOLDER, OPEN FOR BEN.
+- **H2.** The sound requires `dealt() > 0`; the flash's own line and condition are NOT changed (the flash-on-zero
+  defect is recorded, OPEN). The decision is a pure core function, test first.
+- **H3.** `World.playSound(Location, ...)` with the entity's own sound, category, volume and pitch, null-guarded, and
+  one trace line beside it.
+- **H4.** Recorded only: `MeleeFlash`'s inside-window PvP hit stays silent; mobs are not changed.
