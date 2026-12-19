@@ -3007,3 +3007,23 @@ blocks 16 of 160, 10 blocks 56, dies at 23 blocks. (The seat's arithmetic from t
 6. A bonded rider's seated fall used to be redirected at the rider's price; it is now the summon's own. Recorded.
 
 Amendment 1 (scratch `u4/amend-ridden-fall-1.md`) is with the builder: R1 Ben's price, R2 to R4.
+
+### 2026-12-18. BEN REPORTS A THIRD BUG: "when a knell hits a player, there is no hit sound". BRIEFED
+
+**Ben, verbatim:** "Bug, when a knell hits a player, there is no hit sound". Stop 4 stays open. Amendment 1 to #597 is
+still with its builder (resumed by message).
+
+**The cause, READ by the seat from `origin/u4/k-fire-kills-cook` `9234c730`:** `knell.yml`'s beam has `telegraph` and
+`fire` sounds, both played at the Knell (`MobBeamer.playSounds(mob, ...)`), up to 40 blocks from its target. The
+beam's damage lands through our own door with no vanilla event; `BukkitCombatant` then plays only "Manual red hurt
+flash for the ability path", `playHurtAnimation(0f)`, gated on `getNoDamageTicks() == 0`. No sound. So it is not the
+Knell alone: every our-door hit on a player flashes and is silent. INFERRED, not read: that vanilla's hurt sound comes
+only from its own damage path.
+
+**The seat's rule, a SEAT PLACEHOLDER OPEN FOR BEN:** a PLAYER hurt through our own door hears vanilla's own player
+hurt sound where and when the manual flash plays, behind the flash's own gate. Players only. A STOP if any hit would
+sound twice, a hit that dealt nothing would sound, a status would sound every tick, or the API offers no hurt sound.
+
+**Brief:** scratch `u4/brief-hurt-sound.md`; base `9234c730` (NOT `u4/l-ridden-fall`, which is being amended), branch
+`u4/m-player-hurt-sound`, PR base `u4/k-fire-kills-cook` for now; the seat re-homes it onto the amended #597 after
+both land. Expected `Tier: FULL` (`paper/**/adapter/**`).
