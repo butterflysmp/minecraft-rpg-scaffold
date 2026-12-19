@@ -4689,3 +4689,50 @@ told him otherwise. He has not answered.
 
 Running: the gate's builder (resumed, amendment 2). Next: the seat reads the new head from the wire, diffs it
 against `431d465c`, reads CI, and only then writes the approval naming every head. Then STOP 1.
+
+### 2026-12-19, 07:37 (clock read). THE SEAT APPROVES THE BOOT OF GATE-fourth-update AT `bee33253`. THE GATE IS FROZEN FROM HERE. STOP 1: Ben's own "ready" is asked
+
+**AMENDMENT 2 IS BUILT. READ BY THE SEAT, FROM THE WIRE:** `gate/fourth-update` =
+`bee33253045519eb0185f4742757bffffc5a1438`, tree `f2df24cec13a02a48958e929e98b733809711f47`, ONE commit on
+`u4/x-enchant-hover` `12bbab14` (amended over `431d465c`). 18 files against its base, 0 outside the selftest
+package, docs and tests; 0 CR in every changed blob (control: 1); 0 `flavor:` lines; the builder's Co-Authored-By.
+Against `431d465c`: the gate document 299/191, the scenario 12/10, `GateFourthUpdateCommandTest` 20/0,
+`docs/PLAYTEST.md` 1/1. PR #610 read back: head `bee33253`, base `u4/x-enchant-hover`, `Tier: FULL`. **CI on
+`bee33253`, read by its sha: build success, build success.**
+
+**THE SEAT READ EVERY CHANGED LINE of the scenario, the test and the try-it line, and every added line of the
+document.** Each item of amendment 2 is in it: the two rulings stand where "OPEN FOR THE SEAT" stood (count 0);
+EN7 waits 10 (`PlayerHealthSystem.RECONCILE_PERIOD_TICKS = 5`); RF1 predicts `cancelled=true` (`cancelled=false`
+count 0); every test named exists, pinned by `everyTestTheGateNamesExists`; WG1 and WG3 bind our own `PLAYERHIT`
+lines and the `DRIVE attack` lines; RF1's wolf at 3.5, its run from the READ speed, a VOID clause; the setup sends
+`gamerule fall_damage true`; WV2's wall arrow goes north to the far rim; what the run leaves moved is named (food,
+exhaustion, statistics, advancements UNCHECKED); SP1's Phage is in SAFETY; e2 claims no price; the cow is killed
+before the cleanup; EN2 and SW2 bind their driver's line; quotes under Ben's name are his typed words.
+
+**THE BUILDER'S WORD, NOT THE SEAT'S:** final suite core 3915 (1 skipped), storage 138, paper 4256, 0 failures;
+sweep CLEAN (2907 files, 0 MIXED); two mutation controls red as predicted; waits 1783 ticks.
+
+**TWO PARTIAL STOPS, RULED:**
+
+- **B2. THE SEAT WAS WRONG:** amendment 2 said SP1's spawns are "killed in the same tick". They are killed 2 ticks
+  after each spawn. The seat had read the scenario with its `wait: 2` lines filtered out of view. **Ruled: keep the
+  2 ticks.** The safety rests on what is READ (AI off inside the pre-spawn consumer; `PhageFuser.step` reads a target
+  only with AI; vanilla's `SwellGoal` removed), not on the tick count.
+- **C2.** Ben's numbered lines 1 to 3 are in no PR body, so the gate does not quote them. Ruled: left unquoted.
+- B5's refinement CONFIRMED: DU3's proof is `gear=weapon:iron_sword`, read from `rpg:weapon_id`.
+
+**THE APPROVAL. THE SEAT HAS DIFFED THE CODE AND THE GATE FROM ORIGIN, AND APPROVES ONE BOOT OF THESE HEADS**
+(read from the wire at this entry, 30 heads, each link an ancestor of the next, each CI green by its PR):
+master `da6b07c6`; #592 `461f3ce6`; #585 `52d99523`; #586 `23a2a674`; #588 `227347c6`; #587 `a5e60aae`;
+#589 `250fcbc1`; #590 `36f013f7`; #591 `2a56caee`; #593 `f8d1e910`; #594 `1fd65089`; #595 `8ca08c42`;
+#596 `9234c730`; #597 `37cefe73`; #598 `3594d12d`; #599 `56d59e3d`; #600 `65618aa2`; #601 `66c84916`;
+#602 `0e0e75bd`; #603 `f4cf2929`; #604 `12b41fdb`; #605 `db3d65e2`; #606 `09371f8a`; #607 `9aa0942b`;
+#608 `3bed25e4`; #609 `12bbab14`; **#610 `bee33253`, the head that is booted.**
+
+**THE GATE:** one boot, `./scripts/dev-server.sh --refresh-content`; PART A with nobody online; then Ben types
+`/rpg selftest fourth-update`, hands off, about 3 minutes; then `/stop`. SURVIVAL. Planned damage to Ben 0.000;
+RF1's risks 5.000 and 10.000. NO ASK. **NOT READ BY IT, told to Ben twice:** every live wave, the fight's reward,
+the hurt sound on him, the pounce, lava's sound, everything a client draws.
+
+**FROZEN FROM THIS APPROVAL.** No boot until Ben types "ready". The boot follows `.claude/rules/booting.md` line
+by line, C1 to C14.
