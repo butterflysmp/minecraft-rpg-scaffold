@@ -4435,3 +4435,45 @@ Running: the enchant builder (hover), the #608 reviewer.
   in a pure function and tests them, which covers the cell line; the handler stays a gate row.
 
 Running: the enchant builder (hover).
+
+### 2026-12-19, 05:36 (clock read). THE HOVER AND THE NAME COLOURS ARE BUILT: #609 (LIGHT, the builder's call) `12bbab14`. THE STACK AS BRIEFED IS BUILT
+
+**#609 `u4/x-enchant-hover`, READ by the seat from origin:** the wire reads
+`12bbab14e61e1c2754122b0856556a41e965c944` (tree `ae12a8e9`), one commit on `3bed25e4` (the tip of #608), 23 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+content file, no list-1 path. The two diff lines holding the word `flavor` are the untouched Java call
+`GearLore.flavorLines(accessory)` on a re-wrapped line of `AccessoryLore`; no flair line is touched. The
+message's last line is the builder's Co-Authored-By. 29 heads on the wire. PR title, head and base read back by
+the seat (base `u4/w-enchant-unequip`). CI at this reading: pass pending 
+
+- **Read, the price:** `EnchantCharge.price(intent, currentLevel, bookshelfPower)`; `applyCandidateClick` charges
+  `EnchantCharge.price(intent, candidate.level(), bookshelfPower)` and `EnchantCellLines.of` shows
+  `EnchantCharge.price(EnchantCharge.nextRung(level), level, bookshelfPower)`: one function for both.
+- **Read, the colours:** `columnDye(slot, gearClass)`: on ACCESSORY slot 0 is YELLOW and the rest WHITE;
+  `headerFor` on ACCESSORY names "Unique Enchants" / "Common Enchants" with the line "Built into this accessory."
+  (SEAT PLACEHOLDER). `EnchantLore.lines(state, enchants, gearClass)` colours each name by
+  `columnDye(firstColumn(state, id), gearClass)`; `AccessoryLore` passes ACCESSORY; the two-argument form passes
+  null. **`firstColumn` THROWS if it finds no column: the reviewer is asked first whether any state can reach
+  that throw while an item is rendered.**
+- **The builder's word:** core 3915 (1 skipped), storage 138, paper 4224, 0 failures; the sweep's control PASS,
+  2899 files, 0 MIXED, CLEAN; eight mutations each red (5, the cell's name colour, by a source pin only). The
+  shown price against the charged price for every rung of all 50 shipped enchants at bookshelf power 0, 15 and
+  30: 738 comparisons, equal. Longest cell 12 lines; **widest line 148 characters** (Lapis Crystal's Next line).
+  Each accessory: Blink Tome (Blink yellow; Mirage, Displacement white), Piglin Belt (One of Us yellow; Growth,
+  Recovery white), Healing Tome (Radiant Pulse yellow; Pulsar, Overflow, Refund white), Mana Necklace (Mana Bank
+  yellow; Mana Battery white). Eleven tests in eight files that pinned a gray name now pin the column colour.
+  Frozen gate files that predict the old words or gray names were not edited (accessory-stack, enchant-columns,
+  mage-guaranteed, mana-necklace, nexus-polish, tomes-2, tomes, unique-enchant-slot): their rows are stale.
+- **Its calls, OPEN FOR BEN:** an un-equipped enchant's Next line shows the level-up price though its left click
+  equips for free; the role colours (stats gray, levels dark gray with the current one white, Equipped green,
+  Unlocked gray, Locked dark gray); every word of the cell (SEAT PLACEHOLDERS, shown to Ben earlier).
+- **Tier LIGHT is the builder's call;** the reviewer is asked to hold it against `gate-tiers.md`.
+
+**Sent:** a first-pass review of #609 (Sonnet, READ only).
+
+**THE STACK, built, none booted (master `da6b07c6`; notes PR #592 below #585):** #585 to #601 as recorded, then
+#602 q `0e0e75bd`, #603 r `f4cf2929`, #604 s `12b41fdb`, #605 t `db3d65e2`, #606 u `09371f8a`, #607 v
+`9aa0942b`, #608 w `3bed25e4`, #609 x `12bbab14`. **Nothing further is briefed. STOP 4 is asked of Ben: is
+Update 4's content complete.**
+
+Running: the #609 reviewer. No builder is running.
