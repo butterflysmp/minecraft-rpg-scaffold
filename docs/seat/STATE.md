@@ -2824,3 +2824,37 @@ order-dependent; it reports anything that assumes exactly one shield. It applies
 
 **CI, READ:** #593 `f8d1e910` both runs `COMPLETED/SUCCESS`. #591 `2a56caee` both `COMPLETED/SUCCESS` after the one
 Maven-download re-run. The Skreel Spear's builder is still running. Stop 4 for update 4 is open.
+
+### 2026-12-18. THE SKREEL SPEAR IS BUILT: PR #594 (FULL). REVIEWED; AMENDMENT 1 (K5 TO K8) BRIEFED. THE BUCKLER IS BUILDING
+
+**#594, `u4/i-skreel-spear` `e25d2f5edefdcfd80dfd6567357b760a9107d0b8`** (tree `ac9cfd50`), one commit on
+`u4/h-blaze-lantern-drop` `f8d1e910`; 56 files, +1829/-53; `Tier: FULL`. Not booted.
+
+- **READ by the seat from origin:** `PounceService` whole, `PounceArc`'s solve, flight, clamp and landing ability,
+  `PounceCharges`' press, tick and release, `skreel_spear.yml`'s keys. The numstat names no gate file, scenario or rule
+  file. Shift is read from `PlayerToggleSneakEvent`; the launch pays through `WeaponService.fire` and only a Success sets
+  ONE velocity and arms the existing safe-landing mark; the landing is `CastExecutor.blastAt` on the PULSE path.
+- **Builder's word (EXECUTED by it):** the arc at 4, 8 and 12 blocks lands on the aim (29 ticks, apex 8.188, rest at
+  most 0.151 past); odds dragons_plume 2.000 and 24.500 for each of four epics; suite core 3793, storage 138, paper
+  4105, 0 failures; four mutations each red. It found and fixed a HOLLOW test (`FightRewardContentTest` divided the
+  odds by a literal 3).
+- **Placeholders, all dated in the YAML:** netherite spear's look and speed, `attack_damage` 24, "Pounce", charge 20,
+  range 12, `launch_vertical` 1.2, radius 3.0, push 0.7/0.4, damage 40, cooldown 120, Strength 10 (the Bone Club's
+  Fracture cost), the pling. Told to Ben, with: the tall arc under a ceiling; crit sparks; Sharpness raising the
+  Pounce; a hold begun on cooldown never charging.
+
+**First-pass review (Sonnet, READ; never approves): no threading or banned-pattern defect, no way to launch unpaid or
+pay unlaunched.** Five findings; the seat's rulings:
+
+1. A full hold's release launches without re-asking the blockers (a slot change and the release in one tick launch
+   him with no spear in hand). **FIX: K5.** The seat had read this as one tick of staleness and not ruled it; the
+   reviewer's scenario is right.
+2. The landing is priced from whatever he holds at landing. **K6, a SEAT PLACEHOLDER OPEN FOR BEN:** no landing hit
+   unless the launching weapon id is still in his main hand.
+3. A `type: pounce` cast outside a weapon loads and throws when run. **FIX: K7**, a refusal at load, no kernel guard.
+4. The clamped aim keeps a far target's height; a level-look probe begun inside a block aims at eye height. **FIX: K8.**
+5. One safe-landing mark per player: a Sunder or Solar Divergence armed in the air supersedes the pounce's landing.
+   **Recorded, not changed.**
+
+Amendment 1 is with the spear's builder (one commit on `e25d2f5e`, fast-forward). **The Buckler's builder** is working
+on `u4/j-buckler` from `e25d2f5e`; when both land, the seat re-homes `u4/j-buckler` onto the amended spear.
