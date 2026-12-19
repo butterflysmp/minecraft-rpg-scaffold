@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.weapon.ShieldDefinition;
 import io.github.butterflysmp.rpg.core.weapon.ToolDefinition;
 import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.core.weapon.Durability;
+import io.github.butterflysmp.rpg.core.weapon.DurabilityTable;
 import io.github.butterflysmp.rpg.core.weapon.GearClass;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
@@ -102,22 +103,64 @@ public final class GearItems {
     }
 
     /**
-     * Carry accumulated durability damage across a re-mint, clamped so a material change can never
-     * turn a display refresh into a destroyed item.
+     * THE MAXIMUM A MINT WRITES (Ben, 2026-12-19: "We need to do a Durability Balance across all items"): the definition's
+     * RARITY's number from {@code content/durability.yml} when the item is durable, else none. Durable is exactly what it
+     * was before: its material has a vanilla maximum ({@code materialMaximum}, {@code Material.getMaxDurability()}), or it
+     * is a slingshot (a stick, durable because it is a slingshot). Pure, so a test executes it over all shipped content
+     * with each material's measured maximum ({@code ShippedDurability}); {@link #applyDurability} is its one caller.
+     */
+    public static java.util.OptionalInt maximumAtMint(GearDefinition definition, int materialMaximum, DurabilityTable table) {
+        boolean slingshot = definition instanceof WeaponDefinition weapon && SlingshotDraw.isSlingshot(weapon);
+        if (!Durability.isDurable(materialMaximum) && !slingshot) return java.util.OptionalInt.empty();
+        return java.util.OptionalInt.of(table.maximumOf(definition.rarity()));
+    }
+
+    /**
+     * Write the rarity's maximum onto a durable item's meta as ITS OWN max-damage component, then a damage of 0
+     * ({@link #maximumAtMint}); a non-durable item is left as it is. Called by the four mints ({@code WeaponItems},
+     * {@code ToolItems}, {@code ArmorItems}, {@code ShieldItems}) on the meta they are building, before the lore and before
+     * a re-mint's carry, which reads this maximum as the fresh item's ({@link #carryWear}).
+     *
+     * <p>The maximum FIRST, as {@code SlingshotItems.applyDurability} did since W1 (2026-12-12), for its reason, READ in the
+     * pinned server jar: {@code setDamage} checks the damage against a stored maximum. Every item's meta is a
+     * {@code CraftMetaItem}, which IS {@code Damageable}; {@code setMaxDamage} refuses anything below 1, and the table's
+     * least is 3. And READ (javap, the 26.3 server jar): vanilla's own {@code ItemStack.getMaxDamage} is
+     * {@code getOrDefault(MAX_DAMAGE, 0)} on the stack's components, so the component written here is the maximum vanilla
+     * itself wears and breaks the item at.
+     */
+    public static void applyDurability(ItemMeta meta, GearDefinition definition, Material material, DurabilityTable table) {
+        java.util.OptionalInt max = maximumAtMint(definition, material.getMaxDurability(), table);
+        if (max.isEmpty() || !(meta instanceof Damageable damageable)) return;
+        damageable.setMaxDamage(max.getAsInt());
+        damageable.setDamage(0);
+    }
+
+    /**
+     * Carry accumulated durability damage across a re-mint as THE SAME SHARE OF THE BAR (Ben, 2026-12-19, asked what
+     * happens to the wear on gear players already hold when its maximum changes: "Keep the same share of the bar"), by
+     * core's {@link Durability#rescale}: never a destroyed item, broken stays broken, unbroken never arrives broken.
      *
      * <p>Losing this would be a relog-to-repair exploit, since a re-mint happens on join and on
      * every {@code /rpg enchant} write.
      *
-     * <p><b>The FRESH item's maximum, by {@link WeaponDurability#maximum}</b> (W3, 2026-12-12): its own component first (a
-     * slingshot's, written by the mint before this runs), its material's second. So a stick slingshot minted before its
-     * durability existed carries its damage of 0 onto a fresh one with its maximum: it gains the maximum with no wear (W5).
+     * <p><b>Both maxima by {@link WeaponDurability#maximum}</b> (W3, 2026-12-12), each item's own component first and its
+     * material's second: the OLD item's ({@code from}, {@code fromMaterial}), the FRESH item's ({@code to}, {@code
+     * toMaterial}; its own is the rarity's, written by the mint before this runs). Once an item carries its rarity's
+     * maximum the two are equal at every later re-mint and the carry is the identity on its wear. An old item with no
+     * maximum (a stick slingshot minted before its durability existed) arrives unworn.
+     *
+     * <p><b>A material change moves too.</b> Until 2026-12-19 this copied the uses spent and clamped them to the fresh
+     * maximum, so an iron sword 125 of 250 upgraded onto gold's 32 arrived broken-adjacent at 31. Since Ben's ruling it
+     * keeps the same share whatever the maxima, which follows from his words: the share of the bar is what is kept.
      */
-    public static void carryWear(ItemMeta from, ItemMeta to, Material material) {
+    public static void carryWear(ItemMeta from, Material fromMaterial, ItemMeta to, Material toMaterial) {
         if (!(from instanceof Damageable worn) || !(to instanceof Damageable fresh)) return;
-        java.util.OptionalInt maxDurability = WeaponDurability.maximum(
-                fresh.hasMaxDamage() ? fresh.getMaxDamage() : null, () -> material.getMaxDurability());
-        if (maxDurability.isEmpty()) return;   // no durability of its own or of its material -- nothing to carry
-        fresh.setDamage(Durability.clamp(worn.getDamage(), maxDurability.getAsInt()));
+        java.util.OptionalInt newMax = WeaponDurability.maximum(
+                fresh.hasMaxDamage() ? fresh.getMaxDamage() : null, () -> toMaterial.getMaxDurability());
+        if (newMax.isEmpty()) return;   // no durability of its own or of its material -- nothing to carry
+        java.util.OptionalInt oldMax = WeaponDurability.maximum(
+                worn.hasMaxDamage() ? worn.getMaxDamage() : null, () -> fromMaterial.getMaxDurability());
+        fresh.setDamage(Durability.rescale(worn.getDamage(), oldMax.orElse(0), newMax.getAsInt()));
     }
 
     /**
@@ -257,9 +300,9 @@ public final class GearItems {
      * notice afterwards.
      */
     public static void carryInstanceData(ItemMeta from, ItemMeta to, NamespacedKey idKey,
-                                         Keys keys, Material material) {
+                                         Keys keys, Material fromMaterial, Material material) {
         carryTag(from, to, idKey);
-        carryWear(from, to, material);
+        carryWear(from, fromMaterial, to, material);
         carryEnchants(from, to, keys);
         QuiverItems.carry(from, to, keys);
         GearScoreItems.carry(from, to, keys);

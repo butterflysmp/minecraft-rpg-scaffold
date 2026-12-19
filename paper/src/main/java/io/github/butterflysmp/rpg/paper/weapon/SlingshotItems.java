@@ -53,30 +53,11 @@ public final class SlingshotItems {
         return Optional.ofNullable(NamespacedKey.fromString("rpg:slingshot/" + wears));
     }
 
-    /**
-     * A SLINGSHOT'S OWN MAXIMUM DURABILITY (the seat's W1 and W2, 2026-12-12; Ben: "slingshots having durability"): its
-     * authored {@code max_damage} ({@code RangerSpec.maxDamage}), or empty for anything that is not a slingshot or authors
-     * none. The mint writes it onto the stick ({@link #applyDurability}); the Unbreaking content tests read the same answer.
-     */
-    public static java.util.OptionalInt maxDamageOf(WeaponDefinition weapon) {
-        if (!SlingshotDraw.isSlingshot(weapon)) return java.util.OptionalInt.empty();
-        int max = weapon.ranger().map(io.github.butterflysmp.rpg.core.weapon.RangerSpec::maxDamage).orElse(0);
-        return max > 0 ? java.util.OptionalInt.of(max) : java.util.OptionalInt.empty();
-    }
-
-    /**
-     * W1: the stick's own maximum-damage component and a damage of 0, written on the mint's meta. READ, the pinned server
-     * jar: every item's meta is a {@code CraftMetaItem}, which IS {@code Damageable}; {@code setMaxDamage} stores the
-     * component, and {@code ItemStack.isDamageableItem} is {@code MAX_DAMAGE} present, {@code UNBREAKABLE} absent and
-     * {@code DAMAGE} present, so the damage is written too ({@code setDamage(0)} stores 0, and {@code applyToItem} writes
-     * any stored damage). The maximum first: {@code setDamage} checks the damage against a stored maximum.
-     */
-    public static void applyDurability(org.bukkit.inventory.meta.ItemMeta meta, WeaponDefinition weapon) {
-        java.util.OptionalInt max = maxDamageOf(weapon);
-        if (max.isEmpty() || !(meta instanceof org.bukkit.inventory.meta.Damageable damageable)) return;
-        damageable.setMaxDamage(max.getAsInt());
-        damageable.setDamage(0);
-    }
+    // A SLINGSHOT'S OWN MAXIMUM DURABILITY lived here from W1 and W2 (2026-12-12; Ben: "slingshots having durability"):
+    // maxDamageOf read its authored max_damage (384) and applyDurability wrote it onto the stick. Since 2026-12-19 (Ben: "We
+    // need to do a Durability Balance across all items") a slingshot is durable because it is a slingshot, and its maximum
+    // is its rarity's like every durable item's: GearItems.maximumAtMint and GearItems.applyDurability, which keep this
+    // method's order (the maximum first, then a damage of 0) for its reason.
 
     /** The wind-up: the consumable component above, on a minted slingshot only. Called after the meta is written. */
     public static void applyWindUp(ItemStack item, WeaponDefinition weapon) {

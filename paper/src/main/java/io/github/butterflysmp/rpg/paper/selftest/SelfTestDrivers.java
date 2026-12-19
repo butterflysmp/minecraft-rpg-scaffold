@@ -1309,7 +1309,7 @@ final class SelfTestDrivers {
 
     private static String wearOf(ItemStack item) {
         return (item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d ? d.getDamage() : -1)
-                + "/" + item.getType().getMaxDurability();
+                + "/" + io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.maxOf(item).orElse(0);   // the stack's own maximum first (2026-12-19)
     }
 
     private String enchantDataOf(ItemStack item) {

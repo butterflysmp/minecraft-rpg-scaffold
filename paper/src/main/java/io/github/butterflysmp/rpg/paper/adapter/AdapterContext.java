@@ -67,6 +67,11 @@ import java.util.logging.Logger;
  * <p>{@code mobTrace} is {@code /rpg mobtrace}'s switch, read by {@code PaperCombatWorld.traceHit} for the
  * {@code PLAYERHIT} line (PLAN-melee-class.md, Q8). The switch itself stays on {@code MobNameplateManager},
  * beside {@code MOBSEED} and {@code MOBHIT}; this is a read of it, not a second copy.
+ *
+ * <p>{@code durability} is the rarity table of {@code content/durability.yml} (Ben, 2026-12-19: "We need to do a
+ * Durability Balance across all items"), core's immutable {@code DurabilityTable}. It rides here for the {@code elements}
+ * argument: the four mints that write it take nothing but a definition and this context. Loaded once at enable, before
+ * this context, as {@code world_damage.yml}'s rules are.
  */
 public record AdapterContext(Scheduler scheduler, Keys keys,
                              VisualRegistry visuals, StatusRegistry statuses,
@@ -99,7 +104,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late biteSweep,
                              io.github.butterflysmp.rpg.paper.summon.RideableWeapons.Late rideable,
                              io.github.butterflysmp.rpg.paper.hud.ActionBarNotices notices,
-                             io.github.butterflysmp.rpg.core.combat.DamageReductions reductions) {
+                             io.github.butterflysmp.rpg.core.combat.DamageReductions reductions,
+                             io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -107,7 +113,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                           CombatantStats stats, double anchorDrift,
                           CraftResultIndex craftResults, WeaponRegistry weapons, ArmorRegistry armor,
                           Accessories accessories,
-                          Stones stones, BooleanSupplier mobTrace) {
+                          Stones stones, BooleanSupplier mobTrace,
+                          io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability) {
         this(scheduler, keys, visuals, statuses, elements, enchants, log, ConcurrentHashMap.newKeySet(),
                 new ImmobilizeStatus(), new SoakedStatus(), new ImmobilizeStatus(),
                 new ScorchStatus(statusIdOf(statuses, StatusDefinition.Scorch.class, "scorch"),
@@ -167,7 +174,9 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                         () -> org.bukkit.Bukkit.getCurrentTick(), mobTrace),
                 // WHO CARRIES A LIVE REDUCTION (the Melee ultimate's groundwork, A7, 2026-12-15): one per server, in memory; bound
                 // from melee.yml at enable, opened by nothing yet.
-                new io.github.butterflysmp.rpg.core.combat.DamageReductions());
+                new io.github.butterflysmp.rpg.core.combat.DamageReductions(),
+                // EVERY DURABLE ITEM'S MAXIMUM BY ITS RARITY (Ben, 2026-12-19): content/durability.yml, loaded once at enable.
+                durability);
     }
 
     /**

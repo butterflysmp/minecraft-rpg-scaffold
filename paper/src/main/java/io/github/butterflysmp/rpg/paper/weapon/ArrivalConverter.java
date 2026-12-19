@@ -17,8 +17,10 @@ import org.bukkit.inventory.meta.ItemMeta;
  * <ul>
  *   <li><b>Nothing else is carried:</b> not an anvil name, not an armour trim, not a leather dye, not a shield's banner
  *       pattern. The mint is fresh.</li>
- *   <li><b>Its WEAR is carried</b> (clamped to the material's maximum, which is the same material): a used sword stays
- *       used.</li>
+ *   <li><b>Its WEAR is carried</b> as the same share of the bar (Ben, 2026-12-19: "Keep the same share of the bar"): from
+ *       the plain item's maximum, its material's, onto the minted one's, its rarity's ({@code GearItems.carryWear}). A
+ *       used sword stays used by the same share. (Until 2026-12-19 the uses spent were copied, clamped to the same
+ *       material's maximum.)</li>
  *   <li><b>Its VANILLA ENCHANTMENTS are NOT carried.</b> The minted sword is a fresh mint whose enchants are our roll; a
  *       vanilla Sharpness from a villager or a mob's gear is gone. Flagged for Ben.</li>
  * </ul>
@@ -31,7 +33,7 @@ public final class ArrivalConverter {
     public static ItemStack convert(ItemStack plain, GearDefinition weapon, Player player, AdapterContext adapters) {
         ItemStack minted = GearItems.mint(weapon, adapters);
         ItemMeta old = plain.getItemMeta();
-        if (old != null) minted.editMeta(meta -> GearItems.carryWear(old, meta, minted.getType()));
+        if (old != null) minted.editMeta(meta -> GearItems.carryWear(old, plain.getType(), meta, minted.getType()));
         EnchantRollItems.rollOnAcquire(minted, weapon, adapters);
         GearScoreItems.stampOnAcquire(minted, weapon, player, adapters);
         return minted;

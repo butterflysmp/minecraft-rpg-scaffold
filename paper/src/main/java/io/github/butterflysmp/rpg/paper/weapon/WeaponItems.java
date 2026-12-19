@@ -211,9 +211,10 @@ public final class WeaponItems {
             BowModels.modelOf(weapon).ifPresent(meta::setItemModel);
             // S4 (2026-12-06): a slingshot wears its own wind-up frames (SlingshotItems).
             SlingshotItems.modelOf(weapon).ifPresent(meta::setItemModel);
-            // W1 (2026-12-12): a slingshot stays a stick and carries a maximum durability of its own (SlingshotItems).
-            // Before applyLore and before remint's carry, which reads this maximum (GearItems.carryWear).
-            SlingshotItems.applyDurability(meta, weapon);
+            // Ben, 2026-12-19: every durable weapon carries its RARITY's maximum as its own (GearItems.applyDurability); a
+            // slingshot stays a stick and is durable because it is a slingshot (W1, 2026-12-12, until then its authored
+            // max_damage). Before applyLore and before remint's carry, which reads this maximum (GearItems.carryWear).
+            GearItems.applyDurability(meta, weapon, item.getType(), adapters.durability());
 
             // Derived stats + authored flavour, plus any enchant block the item's own state calls
             // for. Purely additive; the block above is untouched.
@@ -394,7 +395,7 @@ public final class WeaponItems {
     /**
      * THE SMITHING UPGRADE (the seat's brief, part g): {@code base} re-minted AS {@code into}, a different weapon. It is
      * {@link #remint}, so the base's instance data is carried by {@link GearItems#carryInstanceData}: its enchants, its
-     * gear score, its quiver, and its wear, clamped to {@code into}'s material's maximum (the fresh item's type). Then the
+     * gear score, its quiver, and its wear, as the same share of the bar onto {@code into}'s maximum (Ben, 2026-12-19: "Keep the same share of the bar"). Then the
      * id is re-stamped, because the carry copied the BASE's id and the item is now {@code into}.
      */
     public static ItemStack upgrade(ItemStack base, WeaponDefinition into, AdapterContext adapters) {
@@ -410,7 +411,7 @@ public final class WeaponItems {
         if (oldMeta == null) return fresh;   // no meta means no tag; the caller would not have got here
         fresh.editMeta(meta -> {
             GearItems.carryInstanceData(oldMeta, meta, adapters.keys().weaponId,
-                    adapters.keys(), fresh.getType());
+                    adapters.keys(), old.getType(), fresh.getType());
             // ...and only NOW render the enchant block, from the state that just arrived. mint()
             // above already ran applyLore against an empty container, which was a no-op; this is
             // the call that can actually see this item's enchants. Order is load-bearing.

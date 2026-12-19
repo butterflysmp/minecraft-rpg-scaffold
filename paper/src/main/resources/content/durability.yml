@@ -1,0 +1,21 @@
+# EVERY DURABLE ITEM'S MAXIMUM DURABILITY, BY ITS RARITY. Read by DurabilityLoader, once at enable; one "Loaded durability"
+# line. Ben, 2026-12-19, verbatim: "We need to do a Durability Balance across all items".
+#
+# Every weapon, tool, armour piece and shield we mint that is durable carries its rarity's number below as its OWN maximum
+# (the max-damage component the mint writes). Which items are durable does not change: an item is durable when its
+# material has a vanilla maximum, or it is a slingshot. Magic weapons, summoner weapons, the bone club, the broken bottle
+# and every accessory stay without durability.
+#
+# Gear a player already holds takes its new maximum at its next re-mint (a join, /rpg refresh, an enchant write, the
+# enchant table, the grindstone, an arrival). Ben, 2026-12-19, asked what happens to its wear: "Keep the same share of the
+# bar" (core's Durability.rescale).
+#
+# STRICT: all six rarities, each exactly once, each a whole number of at least 3, and no other key. A file that breaks
+# any of these, or is absent, is refused, and the plugin does not enable (DurabilityLoader).
+
+common: 596        # Ben, 2026-12-19: "Common - 596"
+uncommon: 988      # Ben, 2026-12-19: "Uncommon - 988"
+rare: 1365         # Ben, 2026-12-19: "Rare - 1365"
+epic: 2051         # Ben, 2026-12-19: "Epic - 2051"
+legendary: 3862    # Ben, 2026-12-19: "Legendary - 3862"
+exotic: 5680       # Ben, 2026-12-19: "Exotic - 5680"

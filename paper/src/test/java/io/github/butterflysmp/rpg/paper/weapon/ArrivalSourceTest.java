@@ -60,7 +60,7 @@ class ArrivalSourceTest {
         String m = body(code("weapon/ArrivalConverter.java"),
                 "public static ItemStack convert(ItemStack plain, GearDefinition weapon, Player player, AdapterContext adapters)");   // RULING P, 2026-12-02: any upgrade result
         int mint = m.indexOf("ItemStack minted = GearItems.mint(weapon, adapters);");
-        int wear = m.indexOf("GearItems.carryWear(old, meta, minted.getType())");
+        int wear = m.indexOf("GearItems.carryWear(old, plain.getType(), meta, minted.getType())");
         int roll = m.indexOf("EnchantRollItems.rollOnAcquire(minted, weapon, adapters);");
         int stamp = m.indexOf("GearScoreItems.stampOnAcquire(minted, weapon, player, adapters);");
         assertTrue(mint > 0 && wear > mint && roll > wear && stamp > roll, "mint, wear, roll, stamp: " + m);
