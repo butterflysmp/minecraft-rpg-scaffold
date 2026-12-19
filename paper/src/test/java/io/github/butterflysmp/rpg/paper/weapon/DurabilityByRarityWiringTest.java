@@ -112,7 +112,10 @@ class DurabilityByRarityWiringTest {
     void theTableIsLoadedOnceAndHandedOn_andTheTwoReadersPrintMaxOf() throws IOException {
         String plugin = flat(Path.of("RpgPlugin.java"));
         assertEquals(1, count(plugin, "this.durability = new io.github.butterflysmp.rpg.paper.content.DurabilityLoader(getLogger())"
-                + " .load(new File(contentDir, \"durability.yml\"));"), "loaded once");
+                + " .load(new File(contentDir, \"durability.yml\"), () -> getResource(CONTENT_PREFIX + \"durability.yml\"));"),
+                "loaded once, with the jar's own copy as the fallback (amendment 2, A2)");
+        assertEquals(1, count(plugin, "private static final String CONTENT_PREFIX = \"content/\";"),
+                "the jar's copy is the resource content/durability.yml");
         assertEquals(1, count(plugin, "nameplates::tracing, durability);"), "handed to the context");
         assertEquals(0, count(flat(Path.of("listener", "RpgListeners.java")), "result.getType().getMaxDurability()"));
         assertEquals(1, count(flat(Path.of("listener", "RpgListeners.java")),

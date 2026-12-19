@@ -291,20 +291,26 @@ public final class WeaponLoader {
     static final java.util.Set<String> TRIGGER_KEYS = java.util.Set.of(
             "name", "description", "cooldown_ticks", "cost", "cast", "on_hit", "on_cast");
 
+    /** The key a weapon authored until 2026-12-19; read by nothing now, and warned about once (see {@code parse}). */
+    static final String STALE_MAX_DAMAGE = "max_damage";
+
     private WeaponDefinition parse(String id, ConfigurationSection s) {
-        // REFUSED, BEFORE THE UNKNOWN-KEY WARNING BELOW (Ben, 2026-12-19: "We need to do a Durability Balance across all
-        // items"). A weapon authored its own max_damage: from W2 (2026-12-12, the two slingshots' 384) until that day. Now
-        // every durable item's maximum is its rarity's, in content/durability.yml, so a weapon that still authors one is a
-        // named, skipped file rather than a number read by nobody.
-        if (s.contains("max_damage")) {
-            throw new IllegalArgumentException("weapon '" + id + "' declares max_damage:, which no weapon may author: every"
-                    + " durable item's maximum is its rarity's, in content/durability.yml");
+        // IGNORED WITH ONE WARNING, never refused (the seat's amendment 2, 2026-12-19, A1). A weapon authored its own
+        // max_damage: from W2 (2026-12-12, the two slingshots' 384) until Ben's "We need to do a Durability Balance across
+        // all items" (2026-12-19). Now every durable item's maximum is its rarity's, in content/durability.yml. But
+        // saveResource never overwrites, so a server whose content does not follow the jar (a dev server by default, a
+        // live one with content.follow-jar: false) still holds both old slingshot files with max_damage: 384; refusing the
+        // key would drop both slingshots from the game. So the weapon loads, takes its rarity's number like every other,
+        // and this one line says the key is ignored. The unknown-key loop below skips it, so it is said once.
+        if (s.contains(STALE_MAX_DAMAGE)) {
+            log.warning("weapon '" + id + "' declares max_damage:, which is ignored: every durable item's maximum is"
+                    + " its rarity's, in content/durability.yml. Delete the line.");
         }
         // WARN, never skip. An unknown key is a typo in a file whose other fields are fine, and
         // refusing the whole weapon over one misspelling would be a worse trade than loading it and
         // saying so -- the same call the scalar-`flavor:` warning below makes.
         for (String key : s.getKeys(false)) {
-            if (!KNOWN_KEYS.contains(key)) {
+            if (!KNOWN_KEYS.contains(key) && !key.equals(STALE_MAX_DAMAGE)) {
                 log.warning("weapon '" + id + "' has unknown key '" + key + "'; it is read by nothing"
                         + " and will be ignored. Check the spelling against the weapon schema.");
             }

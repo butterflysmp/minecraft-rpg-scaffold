@@ -79,31 +79,56 @@ class SlingshotDurabilityTest {
     }
 
     /**
-     * 2026-12-19: no weapon may author max_damage: any more; the loader refuses the file by name, naming durability.yml.
-     * A slingshot and a bow, through the production WeaponLoader on files this test writes. Only this row reaches it.
+     * RESTATED 2026-12-19 (the seat's amendment 2, A1): a weapon that still authors max_damage: LOADS, takes its rarity's
+     * number like every other, and the loader says ONCE, per weapon, that the key is ignored, naming durability.yml. The
+     * case is real: saveResource never overwrites, so a server whose content does not follow the jar keeps both old
+     * slingshot files, which author max_damage: 384 (the line below is the one they carried until 2026-12-19, verbatim).
+     * Both slingshots and a bow (any weapon, not only a slingshot), through the production WeaponLoader on files this test
+     * writes, beside a control without the key. Only this row reaches the warning.
      */
     @Test
-    void w2_aWeaponAuthoringMaxDamageIsRefusedNamingDurabilityYml(@org.junit.jupiter.api.io.TempDir Path dir)
+    void w2_aWeaponAuthoringMaxDamageLoadsAtItsRaritysNumberAndIsWarnedOnce(@org.junit.jupiter.api.io.TempDir Path dir)
             throws IOException {
         List<String> warnings = new ArrayList<>();
         java.util.logging.Logger log = java.util.logging.Logger.getLogger("SlingshotDurabilityTest-" + System.nanoTime());
         log.setUseParentHandlers(false);
         log.addHandler(new java.util.logging.Handler() {
-            @Override public void publish(java.util.logging.LogRecord r) { warnings.add(r.getMessage()); }
+            @Override public void publish(java.util.logging.LogRecord r) {
+                if (r.getLevel().intValue() >= java.util.logging.Level.WARNING.intValue()) warnings.add(r.getMessage());
+            }
             @Override public void flush() {}
             @Override public void close() {}
         });
-        String sling = Files.readString(Path.of("src", "main", "resources", "content", "weapons", "slingshot.yml"),
-                StandardCharsets.UTF_8);
-        Files.writeString(dir.resolve("slingshot.yml"), sling + "\nmax_damage: 384\n", StandardCharsets.UTF_8);
+        String staleLine = "\nmax_damage: 384                  # BEN 2026-12-12: \"slingshots having durability\". 384 is the"
+                + " seat's reading of his \"a bow\" (a Bow's durability, READ), OPEN FOR BEN. The stick stays a stick and"
+                + " carries it as its own (SlingshotItems)\n";
+        Path weapons = Path.of("src", "main", "resources", "content", "weapons");
+        String sling = Files.readString(weapons.resolve("slingshot.yml"), StandardCharsets.UTF_8);
+        String gilded = Files.readString(weapons.resolve("gilded_slingshot.yml"), StandardCharsets.UTF_8);
+        String bow = Files.readString(weapons.resolve("bow.yml"), StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("slingshot.yml"), sling + staleLine, StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("gilded_slingshot.yml"), gilded + staleLine, StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("bow.yml"), bow + "\nmax_damage: 500\n", StandardCharsets.UTF_8);
         Files.writeString(dir.resolve("control.yml"), sling.replace("id: slingshot", "id: control"), StandardCharsets.UTF_8);
         var loaded = new io.github.butterflysmp.rpg.paper.content.WeaponLoader(log).loadAll(dir.toFile());
-        assertTrue(loaded.find("slingshot").isEmpty(), "refused: " + warnings);
-        assertTrue(loaded.find("control").isPresent(), "CONTROL: the same file without max_damage loads: " + warnings);
-        assertEquals(List.of("Skipping malformed weapon 'slingshot.yml': weapon 'slingshot' declares max_damage:, which no"
-                + " weapon may author: every durable item's maximum is its rarity's, in content/durability.yml",
-                "1 weapon file(s) were skipped. The server is still running, but that weapon is not loaded."), warnings,
-                "the refusal, then the loader's own count; no unknown-key warning");
+        for (String id : List.of("slingshot", "gilded_slingshot", "bow", "control")) {
+            assertTrue(loaded.find(id).isPresent(), id + " loads: " + warnings);
+        }
+        var table = ShippedDurability.TABLE;
+        assertEquals(596, ShippedDurability.maxOf(loaded.find("slingshot").orElseThrow()), "common's, not the 384");
+        assertEquals(988, ShippedDurability.maxOf(loaded.find("gilded_slingshot").orElseThrow()), "uncommon's, not the 384");
+        assertEquals(596, ShippedDurability.maxOf(loaded.find("bow").orElseThrow()), "common's, not the 500");
+        assertEquals(table.maximumOf(io.github.butterflysmp.rpg.core.weapon.Rarity.COMMON),
+                ShippedDurability.maxOf(loaded.find("control").orElseThrow()), "CONTROL: the same number without the key");
+        List<String> expected = new ArrayList<>();
+        for (String id : List.of("bow", "gilded_slingshot", "slingshot")) {
+            expected.add("weapon '" + id + "' declares max_damage:, which is ignored: every durable item's maximum is its"
+                    + " rarity's, in content/durability.yml. Delete the line.");
+        }
+        List<String> sorted = new ArrayList<>(warnings);
+        java.util.Collections.sort(sorted);
+        assertEquals(expected, sorted, "exactly one warning per weapon that authors the key: no unknown-key warning, no"
+                + " skip, nothing for the control");
     }
 
     // ================================================================== W3, the pools

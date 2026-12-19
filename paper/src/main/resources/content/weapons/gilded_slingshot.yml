@@ -18,7 +18,7 @@ ranger_type: slingshot
 wind_ticks: 12                     # BEN: "0.6s wind up" (the Slingshot's 12)
 # DURABILITY (2026-12-19, Ben: "We need to do a Durability Balance across all items"): this weapon authored max_damage: 384
 # from 2026-12-12 (Ben: "slingshots having durability"). It is durable because it is a slingshot, and its maximum is its
-# rarity's, from content/durability.yml, like every durable item's; a weapon may no longer author max_damage.
+# rarity's, from content/durability.yml, like every durable item's; a max_damage: still authored is ignored, with a warning (amendment 2, 2026-12-19).
 model: slingshot                   # B3: wears rpg:slingshot/slingshot until Ben's skin. CC'S CALL 2026-12-12
 material: stick
 attack_damage: 14                  # BEN: "Damage 14" (the Slingshot's 6)
