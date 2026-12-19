@@ -897,3 +897,112 @@ sound is played for a player victim only). **If #598 played it for every victim:
 ## THE BOOT'S READINGS
 
 *(None. The gate is NOT RUN.)*
+
+### THE BOOT OF `bee33253`, 2026-12-19: RUN. 37 OF 37 ROWS RAN; 35 SAME; RF1 VOID AND VE3 UNREAD BY ONE STAGING MISS; 0 DAMAGE TO BEN
+
+**Appended by the seat after the boot. Nothing above this heading was changed.** The lines above that say the gate is
+not run were true until this boot. The seat booted and read it itself; every figure here is from the boot's own log
+(`run/logs/latest.log`, 341428 bytes, 2523 lines, copied before anything else was read) unless it says otherwise.
+
+**Ben's "ready":** asked "Are you ready for me to boot the dev server for this gate?", he typed *"yes"*.
+
+#### THE CHECKLIST (C1 to C14), ticked
+
+| step | what it printed |
+|---|---|
+| C1 | the seat's approval of `bee33253` from origin; Ben's "yes" |
+| C2 | `git ls-remote --heads origin gate/fourth-update` = `bee33253045519eb0185f4742757bffffc5a1438` = `git rev-parse HEAD`; `git status --porcelain` 0 lines; tree `f2df24cec13a02a48958e929e98b733809711f47`; CI on `bee33253`: build success, build success |
+| C3 | `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 2907 files in the WORKING TREE (tracked + untracked, ignores honoured): 67 LF, 2840 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.` The first run was cut by the seat's own 540-second time limit after its control line and gave no verdict; it was run again whole |
+| C4 | `java.exe` count 1, pid 24184, IntelliJ's Maven helper started 01:59 (its command line read), not a server and left alone; `tail` 0 |
+| C5 | the baseline log copied, 407827 = 407827 bytes, `[Rpg] Build: e5835afe` |
+| C6 | `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-19-pre-fourth-update`: world 196 = 196 files, `plugins\Rpg` 325 = 325; his profile 389 bytes, SHA-256 `fd5f1103ba76fe991cc53c9726ea498f79076d2f4469b0eda443be122a2eed0e`, `lifetimeXp` 712607; his builds file `094567d6...` |
+| C7 | before: difficulty "normal"; overworld `fall_damage = 1b`, `spawn_mobs = 0b`, `spawn_phantoms = 1b`, `keep_inventory = 0b`, `immediate_respawn = 0b`; `raining = 0b`, `thundering = 0b`, `clear_weather_time = 22564`; overworld `total_ticks = 25000L`. After: the same five rules, difficulty "normal", `raining = 0b`, `thundering = 0b`, `clear_weather_time = 3764` |
+| C8 | the boot command was `./scripts/dev-server.sh --refresh-content`; none of the four stale-folder lines printed |
+| C9 | "BOOTING NOW" in its own message; the boot command went out in the next turn, started by a 40-second timer and by no word of Ben's |
+| C10 | start mark 08:46:34.736; the deployed jar 08:48:33.632; `latest.log`'s first line 08:48:34; `Done (5.996s)!` at 08:48:40 in that log |
+| C11 | R0 read at 08:48:50 with 0 `joined the game` lines; "R0 PASSED" sent then; his first `joined the game` 09:02:50 |
+| C12 | the setup staged level 13; `RUN RESTORED xp=712607` |
+| C13 | 09:02:58 `BaronVonYeetus issued server command: /rpg selftest fourth-update` |
+| C14 | his `/stop` 09:06:13, `Stopping server`, `Saving worlds`, the I/O pools awaited; `java.exe` 1 (the same pid 24184); the seat ran no `tail` of its own; the feeder (pid 1208) stopped, then the count 0. His profile after: 405 bytes, `4cba5af9...`; moved: `lastSeenEpochMillis`, `mana` 94.5 to 100.0, **and a new `"quiver": 9`**; `lifetimeXp` 712607 unchanged; his builds file unchanged |
+
+#### PART A: EVERY LINE SAME
+
+- **R0c:** `[Rpg] Build: bee33253`, once; not dirty.
+- **R0d:** 11 of 11 pairs EQUAL: the scenario (42222 bytes) and the ten classes named above.
+- **R0e:** each of the 14 predicted lines found whole, once each; 0 `Skipping malformed`; the fight's line carries
+  its waves clause and its reward clause.
+- **R0f:** one `Selftest: dev server, 897 scenarios across 100 gates [melee-cell, ... , third-update, fourth-update]`.
+- **R0g:** the PACK line once; `PACK server=none required=false hash=absent` once; 0 PACK warnings.
+- **R0i:** 0 lines matching `WARN]|Refusing|Skipping|SEVERE`; 0 stack traces; 0 row lines before his join.
+- **R0k:** 125 lines fed (the two brackets, the control, 122 commands). 2 `[Server] PARSECHECK` lines; exactly 1
+  parse failure, the control's (`Expected double`, `<--[HERE]` once); 0 `Unknown or incomplete command`, 0
+  `Incorrect argument`. The 122 console lines were extracted from this file's own table and compared with the
+  scenario's 122 distinct commands: no difference.
+
+#### PART B: THE ROWS
+
+Whole run: 37 `START`, 37 `DONE`; **0 `HURT` lines; 0 warnings, 0 exceptions, 0 stack traces; 0 `NO_DAMAGE_EVENT`;
+0 `AMBIGUOUS`; 0 `HURTSOUND`.**
+
+| row | reading | verdict |
+|---|---|---|
+| DU1 | `1365/1365`, `596/596`, `988/988`, `596/596 uses left (damage 0)` [green], each after its held-item line (soul_knife, iron_pickaxe, diamond_chestplate, shield) | SAME |
+| DU2 | `ARRIVAL minted ... weapon=diamond_sword wear=780 ... via=slot-change`; `ENCHANTS ... damage=494`; `494/988 uses left (damage 494)` | SAME |
+| DU3 | `ENCHANTS ... gear=weapon:iron_sword ... damage=125`; `Refreshed 1 item(s) from current content.`; `damage=298`; `298/596 uses left (damage 298)` | SAME |
+| WG1 | `damage=0`; five `DRIVE attack Player#attack target=<w1> zombie d=3.000 charge=1.000 attack_damage=23.000`; five `PLAYERHIT ... source=iron_sword/left_click target=<w1> ... sent=23.000`; `damage=5`; w1 `customHP=5000.000/5000.000` then `4885.000/5000.000` | SAME |
+| WG2 | `DRIVE break_block Player#breakBlock block=106,201,-4 was=STONE item=iron_sword damage=0->2 broke=true now=AIR`; `damage=2`; `BLOCKS AIR count=1`; `ENTITIES ITEM count=0` | SAME |
+| WG3 | `2/596 uses left (damage 594)`; one `DRIVE attack` and one `PLAYERHIT` on w3, 5000.000 to 4977.000; `damage=595`; held `iron_sword`; `Your weapon is broken -- repair it before using it.` [gray] once; second attack: `damage=595`, w3 still `4977.000`, no `PLAYERHIT` | SAME; the INFERRED second-hit clause read as inferred |
+| WG4 | Breacher `damage=0` then `damage=3` (three `PLAYERHIT` pellets on press 1 at 40.000 each, presses 2 and 3 into the rim); Boltor `damage=0` then `damage=3` | SAME |
+| TL1 | `damage=594->595 broke=true now=AIR`; `damage=595`; held `iron_pickaxe`; the broken-tool notice once; `types=[cobblestone x1]` | SAME |
+| TL2 | `1/596 uses left (damage 595) -- BROKEN` [yellow]; `damage=595->595 broke=false now=STONE`; `BLOCKS STONE count=1`; `ENTITIES ITEM count=0`; the notice once | SAME; `broke=false` read as inferred |
+| TL3 | `596/596 uses left (damage 0)`; `damage=0->1 broke=true now=AIR`; `damage=1`; `types=[cobblestone x1]` | SAME |
+| AR1 | `196/596 uses left (damage 400)`; `DRIVE shift-click-material ... bottom slot=82 iron_ingot x5`; slot 24 `Uses 3 x iron ingot. Durability after: 596/596.`; slot 31 `YELLOW_DYE` `Arming... 3`, then `LIME_DYE` `Repair to 596/596 -- 3 x iron ingot`; `Repaired to 596/596, using 3 x iron ingot.` [gray]; `ITEMS material=iron_ingot count=2`; `damage=0`; XP 30 / 0 before and after | SAME |
+| AR2 | slot 24 `Uses 1 x iron ingot. Durability after: 150/596.`; `Repair to 150/596 -- 1 x iron ingot`; `Repaired to 150/596, using 1 x iron ingot.`; `count=0`; `damage=446` | SAME |
+| AR3 | (a) `Repair materials go in the middle slot.` [gray]; (b) slot 31 `RED_DYE` `That does not repair this item.`, slot 24's lore `It is repaired with iron ingot.`; (c) `This item is not worn. There is nothing to repair.`; (d) `This item has no durability to repair.`; `iron_ingot count=5`, `gold_ingot count=1` | SAME |
+| AR4 | `ITEMS material=iron_ingot count=5`; `damage=400` | SAME |
+| AR5 | slot 24's lore `Sacrifice to raise this to 120.`; slot 31 `Raise to 120 -- 160 XP`; no `Repaired` line; XP 30 / 0 before and after | SAME |
+| EN1 | both dumps: slot 10 `YELLOW_DYE` `Unique Enchants`, slot 12 `BLUE_DYE` `Elemental Enchants`, slots 14 and 16 `WHITE_DYE` `Common Enchants`, each with its lore line and `One enchant in each column can be equipped.` [dark_gray]; cells 19, 28, 37 `Sharpness`, `Unbreaking`, `Lunge` [white, yellow]; no `SLOT 46`, `SLOT 50` or `SLOT 52` | SAME |
+| EN2 | `DRIVE click InventoryClickEvent LEFT PICKUP_ALL slot=10 "Unique Enchants"`; no reply after it; `raw: v1;sharpness=0,unbreaking=0,lunge=0:-1` and XP 30 / 0 before and after | SAME |
+| EN3 | the locked cell's lore in full as predicted; `Unlocked Sharpness I and made it active for 352 XP. (+5% damage)`; `26 experience levels`, `46 experience points`; `Next (II): +10% damage -- 910 XP`, `Equipped.` [green], `Left click to raise its level.`, `Right click to unequip.`; `Sharpness is now II for 910 XP. (+10% damage)`; `8 experience levels`, `21 experience points` | SAME |
+| EN4 | `raw: ...lunge=0:0`; `DRIVE click InventoryClickEvent RIGHT PICKUP_HALF slot=19 "Sharpness II"`; `Sharpness is no longer active.`; `raw: v1;sharpness=2,unbreaking=0,lunge=0:-1`; left click, `Sharpness is now active. (+10% damage)`; `raw: ...:0`; XP 30 / 0 throughout | SAME |
+| EN5 | right clicks on slot 28 `Unbreaking` and slot 37 `Lunge I`, each `Right click takes an equipped enchant off. Left click to unlock, equip or level.`; `raw: v1;sharpness=0,unbreaking=0,lunge=1:-1` before and after; XP unchanged | SAME |
+| EN7 | `MANA ... max=110.000`; slot 10 `YELLOW_DYE` `Unique Enchants`, slots 12, 14, 16 `WHITE_DYE` `Common Enchants`, each `Built into this accessory.`; `Mana Bank is no longer active.`; `max=100.000`; right then left click, `Mana Bank is now active. (+10 Max Mana)`; `max=110.000`; XP 30 / 0 | SAME. Its `raw:` strings (REPORTED only) were NOT READ: `rpg enchant show` answered `Hold one of our weapons, shields, armor or tools.` for the necklace |
+| EN8 | `raw: v1;sharpness=1,unbreaking=2,power=0,attunement=3:3;thorns=2:0`; `Refreshed 1 item(s) from current content.`; `raw: v1;sharpness=1,unbreaking=2,power=0:-1;thorns=2:0`; XP unchanged | SAME |
+| EN9 | `Slot 0 already has 3 candidate(s); a column shows at most 3.` [red]; the raw string the same before and after | SAME |
+| FK1 | c1 `customHP=10.000/10.000`; one `PLAYERHIT ... source=flint_staff/right_click ... element=fire sent=20.000`; `ENTITIES COW count=0`; `types=[cooked_beef x1, leather x1]` | SAME |
+| FK2 | one `PLAYERHIT ... source=iron_sword/left_click ... element=kinetic sent=23.000`; `ENTITIES COW count=0`; `types=[beef x1, leather x1]` | SAME |
+| SW1 | `health=160.000/160.000`, then `health=144.000/160.000` | SAME |
+| SW2 | `DRIVE attack Player#attack target=<the wolf> wolf d=2.086 charge=1.000 attack_damage=23.000`; `health=160.000/160.000` before and after | SAME |
+| RF1 | `DRIVE mount weapon=bone_whistle body=<the wolf> cancelled=true vehicle=none`; `RIDEPROBE ... vehicle=none passengers=[]`; the wolf at `107.50 205.00 -3.50` before and after the input (the step's top); `health=160.000/160.000`; 0 `RIDE` lines; his `customHP=100.000/100.000` before and after, `fall=0.000` | **VOID (the staging)** |
+| WV1 | four `VOIDPULL shot ... every=4 reach=4` lines, `before=0 after=1 carries=false`, `before=1`, `before=2`, `before=3 after=0 carries=true`; `VOIDPULL placed ... target=zombie <v1> at=112.500 201.000 -3.500 reach=4`; `DRAG ... victim=zombie <v2> ...`; no `DRAG` line naming a player | SAME |
+| WV2 | the fourth `shot` reads `before=3 after=0 carries=true`; no `VOIDPULL placed` line in the row; the next arrow `before=0 after=1` | SAME; "a block hit places nothing" read as inferred |
+| WV3 | `STAGE clear_state ... voidshots=2`; the next arrow `before=0 after=1` | SAME |
+| VE1 | no `SUMMON beam` line in the row; `TARGET tag=e1 ... target=none` | SAME |
+| VE2 | `SUMMON beam ... victim=<e2> why=targeting`; `SUMMON hit ... authored=44.000 score=100 sent=44.000 crit=none class=0 level=0 element=void`; `SUMMON push ... push=0.800 0.400 0.000`; a second beam 60 ticks later; `TARGET tag=e2 ... target=self` | SAME |
+| VE3 | `DRIVE mount weapon=voidren_eye ... cancelled=true vehicle=none`; no `RIDE mount` line | as predicted, but **UNREAD: hollow in KIND** |
+| SP1 | `DRIVE spawn tag=s1 ... skreel frozen`, `WITHER_SKELETON count=1`, `SPIDER count=1`; `tag=s3 ... phage frozen`, `Spawned Phage (creeper, stage 3, ...)`, `CREEPER count=1`; `tag=s4 ... enderman frozen`, `ENDERMAN count=1` | SAME |
+| SP2 | `'cow' is a passive mob and takes no gear score (M7). Spawn it without [gs].` [red]; `Unknown mob: nosuchmob` [red]; `Custom: dark_mage, ender_dragon, knell, phage, phalanx, skreel, withered_mount, or any vanilla mob (zombie, warden, ...)` [gray]; `ENTITIES COW count=0` | SAME |
+| HS2 | one `PLAYERHIT ... source=flint_staff/right_click target=<h2> zombie element=fire sent=20.000`; 0 `HURTSOUND` lines | SAME |
+
+`SELFTEST RUN RESTORED xp=712607 cell=mage/fire gamemode=SURVIVAL ... difficulty=NORMAL health=350.000 ...`. After
+the run and before his `/stop`, Ben typed `/rpg give breacher` (09:05:33), his own command.
+
+#### THE SEAT'S RULINGS ON THIS BOOT
+
+1. **RF1 IS VOID (THE STAGING). IT IS NOT A FAILURE OF #597, AND NOTHING ABOUT #597 WAS READ.** The cause, READ by
+   the seat at this head: `SummonRides.interact` builds its ask with `getItemInMainHand().getType().isAir()`, an EMPTY
+   main hand, and the row sends `mount` while he still holds the Bone Whistle. No `hold: empty` precedes it. The game
+   was right to refuse. The row's own VOID clause (amendment 2, A5) names the reading: the wolf's y after the ride is
+   the step's top. The miss is the builder's, the first-pass reviewer's and the seat's: the seat approved the row.
+2. **VE3 IS UNREAD: HOLLOW IN KIND.** It read exactly as predicted, and it would have read the same for a summon he
+   CAN ride, because he held the Voidren Eye. Same miss. "The Eye cannot be ridden" stays held by its unit tests.
+3. **NO SECOND BOOT. BEN'S WORD, 2026-12-19:** asked "Do you want to test the ridden fall by hand, or should I
+   prepare a second boot that re-runs those two rows?", he typed *"no, it will get tested on the live server later.
+   Prepare to merge"*. So #597's ridden fall and VE3 go to the merge UNREAD BY ANY BOOT, on his word.
+4. **EN7's `raw:` strings are UNREAD** (reported-only clauses; the dev command refuses an accessory). Every bound
+   clause of EN7 is SAME.
+5. **A FINDING FOR THE NEXT STACK, not a failed clause: the run left `"quiver": 9` in his saved profile.** The field
+   was absent before the boot. The WV rows shoot his own quiver and `SelfTestSnapshot` does not put it back; this
+   gate's "WHAT THE RUN LEAVES MOVED" does not name it. Told to Ben.
+6. **STILL UNREAD BY ANY BOOT, as the UNREAD list above says:** every live wave, the fight's reward, the hurt sound
+   on him, the pounce, lava's sound, and everything a client draws.
