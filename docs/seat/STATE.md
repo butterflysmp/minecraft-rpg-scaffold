@@ -3654,3 +3654,37 @@ The wire has 22 heads.
 
 **THE DURABILITY BUILDER IS SENT** (Opus, its own worktree): the brief of the entry above with its base filled in,
 `u4/r-durability-by-rarity` on `38702c40`, PR base `u4/q-lava-sound`.
+
+### 2026-12-19, 02:25 (clock read). #602: CI GREEN; THE FIRST-PASS REVIEW FOUND THE SEAT'S RULE L1 TOO WIDE. AMENDMENT 1 (Z1 TO Z6) IS WITH THE BUILDER
+
+**The seat was wrong, and a reviewer caught it.** L1, as the seat wrote it on 2026-12-19 ("at the one exit where the
+window's claim deals nothing"), was meant as "a tick the window absorbed". The seat's own read of `38702c40` in the
+entry above accepted it.
+
+- **First-pass review (Sonnet, READ only) of `38702c40`, finding 1; both code facts then READ by the seat at
+  origin:** `DamageWindow.claim` begins `if (amount <= 0) return 0.0;`, and `VanillaDamagePolicy` gives REROUTE to
+  `PROJECTILE`, `THORNS`, `BLOCK_EXPLOSION`, `ENTITY_EXPLOSION` and `SONIC_BOOM`. So at `38702c40` the absorbed
+  exit also cancels (a) any event with a zero amount (INFERRED: a snowball, an egg) and (b) an entity's hit that an
+  open window absorbs (INFERRED: a skeleton's arrow within ten ticks of a lava landing no longer lands as a hit).
+  Until this PR both were tokened and floored. The PR body's B names neither.
+- **Its other findings:** the sound and hunger figures come from a scratch model nobody else can run (true, and
+  said to Ben as the builder's word); the hunger change is not in `PLAYTEST.md`; the scorched FIRE_TICK gate's
+  COMMENT was edited though the gate was out of scope (comment only, disclosed; accepted by the seat). Tier, hard
+  rules and the wiring test's reach: no finding. It read no jar.
+- **CI on `38702c40`, read by the seat:** both runs `pass` (the Maven-download failure's one re-run passed).
+
+**THE SEAT'S RULING, Z1 (scratch `u4\amend-lava-sound-1.md`, sent to the same builder, its context intact):** an
+event is CANCELLED only when its vanilla amount is above 0, the claim answered nothing, AND it is not dealt by an
+entity (`!(event instanceof EntityDamageByEntityEvent)`). Every other event at the absorbed exit keeps the token and
+the floor it had before this PR. `RerouteTick.decide(vanillaAmount, toDeal, byEntity)`. Why this narrow: Ben's bug is
+a world hazard's sound; what an arrow or a snowball does to a victim inside the window is unread and unseen, so it
+stays as it was. Z2: the builder READs what would have differed (arrow, trident, snowball, explosion, Thorns), to
+be told to Ben. Z3: the whole grid executed, the wiring re-pinned, three new mutations. Z5: the hunger change goes
+into the try-it line. One new commit on `38702c40`, a fast-forward.
+
+**Consequence for the stack:** the durability builder is building on `38702c40`; when the amendment lands the seat
+restacks `u4/r-durability-by-rarity` onto the new head (a range-diff, as on 2026-12-18).
+
+**Told to Ben:** the hunger side effect and the flash's timing (with #602's summary); the seat's error and the
+amendment (with this entry). **BEN, 2026-12-19, verbatim: "can you summarize what changes Update 4 has?"** Answered
+from the PR titles on the wire and the entries above.
