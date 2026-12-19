@@ -231,4 +231,15 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
     public void warnOnce(String message) {
         if (warned.add(message)) log.warning(message);
     }
+
+    /**
+     * A SUMMON BODY THAT CANNOT BE HURT (the Voidren set's V5; the seat's amendment 1, A1, 2026-12-19): its store record's
+     * flag, never an id. The ONE predicate a mob's area act asks where it builds its victims (MobBlaster's blast and its
+     * drag, MobPouncer's landing), so such a body is no victim of any of them: no damage call, no velocity, no safe-landing
+     * arm, no line naming it struck. A weapon's summon reads false, so it is a victim exactly as before; the sides table
+     * ({@code MobHostility}) is untouched.
+     */
+    public boolean unhurtable(org.bukkit.entity.Entity e) {
+        return e != null && io.github.butterflysmp.rpg.core.summon.SetSummon.refusesHurt(summons.of(e.getUniqueId()));
+    }
 }

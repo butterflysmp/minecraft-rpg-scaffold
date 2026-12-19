@@ -12,7 +12,9 @@ import io.github.butterflysmp.rpg.core.weapon.ArmorSetDecision;
 import io.github.butterflysmp.rpg.core.weapon.ArmorSummon;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.health.ArmorSetItems;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 import java.util.LinkedHashMap;
@@ -20,7 +22,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
@@ -82,7 +86,18 @@ public final class ArmorSummonDriver {
         return live;
     }
 
-    /** One reconcile pass, on his thread, with the sets that pass read. */
+    /** Each player and set whose pass has thrown once already: the warning is written once per pair (amendment 1, A2). */
+    private final Set<String> failed = ConcurrentHashMap.newKeySet();
+
+    /**
+     * One reconcile pass, on his thread, with the sets that pass read.
+     *
+     * <p><b>A FAILURE HERE NEVER ENDS HIS HEALTH LOOP (the seat's amendment 1, A2, 2026-12-19).</b> The loop is a
+     * {@code RepeatingTask}, whose {@code step} reports a {@code RuntimeException} from its body and STOPS the task, so a
+     * throw escaping this pass would end his max-health, attack, speed and defence reconciles until he respawns or
+     * rejoins. Each set's work runs inside {@link #guarded}, which catches it HERE, at the pass, never inside
+     * {@link SummonService#spawn} (a cast behaves as before), writes it once per player and set, and lets the loop go on.
+     */
     public void pass(Player player, List<ArmorSetDecision.ActiveSet> active) {
         UUID him = player.getUniqueId();
         SummonStore store = ctx.summons();
@@ -91,36 +106,67 @@ public final class ArmorSummonDriver {
 
         // The bodies his sets keep that are no longer live: removed, cause UNEQUIP.
         for (String key : store.liveWeapons(him)) {
-            if (!SetSummon.isSetKey(key) || live.containsKey(key.substring(SetSummon.KEY_PREFIX.length()))) continue;
-            Optional<UUID> body = store.bodyOf(him, key);
-            if (body.isEmpty()) continue;
-            if (SetSummon.decide(false, able, scoreOf(store, body), 0) == SetSummon.Action.REMOVE) {
-                SummonRemovals.remove(ctx, body.get(), SummonRemoval.UNEQUIP);
-            }
+            if (!SetSummon.isSetKey(key)) continue;
+            String setId = key.substring(SetSummon.KEY_PREFIX.length());
+            if (live.containsKey(setId)) continue;
+            guarded(player, setId, () -> {
+                Optional<UUID> body = store.bodyOf(him, key);
+                if (body.isEmpty()) return;
+                if (SetSummon.decide(false, able, scoreOf(store, body), 0) == SetSummon.Action.REMOVE) {
+                    SummonRemovals.remove(ctx, body.get(), SummonRemoval.UNEQUIP);
+                }
+            });
         }
 
         // Every live entry: made, kept or replaced.
         for (Map.Entry<String, ArmorSummon> e : live.entrySet()) {
-            String key = SetSummon.key(e.getKey());
-            ArmorSummon terms = e.getValue();
-            Optional<UUID> body = store.bodyOf(him, key);
-            List<Integer> pieces = ArmorSetItems.pieceScores(player, ctx.keys(), armor, e.getKey());
-            if (pieces.isEmpty()) continue;   // unreachable while the entry is live: a live entry has a worn piece
-            int score = SetSummon.meanDown(pieces);
-            switch (SetSummon.decide(true, able, scoreOf(store, body), score)) {
-                case SPAWN, REPLACE -> {
-                    Optional<SummonDefinition> def = registry.get().find(terms.summonId());
-                    if (def.isEmpty()) {
-                        // The loader refuses a summon id not loaded, so only a summon registry swapped after the armour
-                        // loaded could reach here; there is no content reload today.
-                        ctx.warnOnce("Armor set '" + e.getKey() + "' keeps summon '" + terms.summonId() + "', which is not loaded");
-                        continue;
-                    }
-                    summons.spawn(player, key, def.get(), score, terms.element(), SummonEnchants.AtCast.NONE,
-                            terms.canBeHurt());
+            guarded(player, e.getKey(), () -> keep(player, store, able, e.getKey(), e.getValue()));
+        }
+    }
+
+    /** One live entry: made, kept or replaced. */
+    private void keep(Player player, SummonStore store, boolean able, String setId, ArmorSummon terms) {
+        String key = SetSummon.key(setId);
+        Optional<UUID> body = store.bodyOf(player.getUniqueId(), key);
+        List<Integer> pieces = ArmorSetItems.pieceScores(player, ctx.keys(), armor, setId);
+        if (pieces.isEmpty()) return;   // unreachable while the entry is live: a live entry has a worn piece
+        int score = SetSummon.meanDown(pieces);
+        switch (SetSummon.decide(true, able, scoreOf(store, body), score)) {
+            case SPAWN, REPLACE -> {
+                Optional<SummonDefinition> def = registry.get().find(terms.summonId());
+                if (def.isEmpty()) {
+                    // The loader refuses a summon id not loaded, so only a summon registry swapped after the armour
+                    // loaded could reach here; there is no content reload today.
+                    ctx.warnOnce("Armor set '" + setId + "' keeps summon '" + terms.summonId() + "', which is not loaded");
+                    return;
                 }
-                case KEEP, REMOVE -> { }
+                summons.spawn(player, key, def.get(), score, terms.element(), SummonEnchants.AtCast.NONE,
+                        terms.canBeHurt());
             }
+            case KEEP, REMOVE -> { }
+        }
+    }
+
+    /**
+     * AMENDMENT 1, A2: one set's work, with any {@code RuntimeException} caught at the pass. The first throw for this player
+     * and set is written through the warn-once door with the exception's class and message; a later one is not. Then a
+     * record the throw left placed WITHOUT A BODY in the world (a throw inside the spawn's consumer after the store's
+     * place, before the add) is removed now, cause {@code backstop} (the cause the backstop would give it within its 20
+     * ticks; CC'S CALL), rather than left for the backstop. A body that IS in the world is left: it is a summon like any.
+     */
+    private void guarded(Player player, String setId, Runnable work) {
+        try {
+            work.run();
+        } catch (RuntimeException failure) {
+            if (failed.add(player.getUniqueId() + " " + setId)) {
+                ctx.warnOnce("Armor set '" + setId + "' summon pass failed for " + player.getName() + " ("
+                        + player.getUniqueId() + "): " + failure.getClass().getName() + ": " + failure.getMessage()
+                        + " -- his health loop goes on");
+            }
+            ctx.summons().bodyOf(player.getUniqueId(), SetSummon.key(setId)).ifPresent(id -> {
+                Entity e = Bukkit.getEntity(id);
+                if (e == null || !e.isValid()) SummonRemovals.remove(ctx, id, SummonRemoval.BACKSTOP);
+            });
         }
     }
 
