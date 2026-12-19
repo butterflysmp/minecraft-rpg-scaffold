@@ -4792,3 +4792,32 @@ Ben typed `/rpg give breacher` at 09:05:33, his own command.
 
 **OWED:** the readings appended to the gate file by one commit on `gate/fourth-update`, and CI on it; the seat's
 rulings there; STOP 5 put to Ben (RF1 is void: a second boot, or his own hands).
+
+### 2026-12-19, 09:15 (clock read). BEN: NO SECOND BOOT, "Prepare to merge". THE READINGS ARE `470cf18d`. THE MERGE IS BEING PREPARED; HIS "good to merge" IS NOT YET GIVEN
+
+**Ben's words.** Asked "Do you want to test the ridden fall by hand, or should I prepare a second boot that re-runs
+those two rows?", he typed: *"no, it will get tested on the live server later. Prepare to merge"*. So RF1 (#597's
+ridden fall) and VE3 go to the merge UNREAD BY ANY BOOT, on his word. **"Prepare to merge" is not "good to merge":**
+the seat prepares and asks.
+
+**The readings commit (the seat's own, as with update 3's `36e7b3dd`):** `gate/fourth-update` `bee33253` ->
+`470cf18d32b2a8d8551fbb6f31f30a51c18c7d28`, tree `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290`, one commit, fast
+forward. `docs/gates/GATE-fourth-update.md` +109 -0 under "THE BOOT'S READINGS"; its first 899 lines byte-identical
+(`cmp` on the first 77,000-odd bytes: YES); working tree 1008 lines / 1008 CR, blob 0 CR. Wire read back EQUAL.
+CI on it: `push completed success`; `pull_request` still in progress when this was written.
+
+**Prepared, in scratch `merge4/` (nothing pushed, nothing merged):**
+- The table: 26 PRs in stack order, #592, #585, #586, #588, #587, #589, #590, #591, #593 to #610. Each wire head
+  EQUAL to its PR's head; each an ancestor chain of the one above; each PR's base the branch above. Master
+  `da6b07c6`. The required final tree of master is #610's: `d2f3880c52f26ca80dbfed7fadfce1bc0edd3290`.
+- CI on every original head: 25 of 26 read `pull_request completed success | push completed success`; #610's
+  `470cf18d` is the one still running.
+- The subjects: explicit for all 26, built from the titles read from the remote, with "(NOT BOOTED)" and the brief
+  codes removed. #590's says no rarity (it was rare at its own head; #591's amendment 3 made it epic). #610's says
+  what the boot read. 0 match the NOT RUN case (its control matches 1).
+- The chain script: update 3's `chain.sh` with four lines changed (its paths, the final tree, the control's live PR).
+- The bodies: two helpers (Opus, read-only on the repo, writing scratch only) draft 13 each from the PR bodies, the
+  diffs, this log and the readings. The seat checks them before any squash.
+
+**The seat's own error, told to Ben:** RF1 and VE3 tested nothing because the gate mounts with the item still held.
+The seat approved those rows.
