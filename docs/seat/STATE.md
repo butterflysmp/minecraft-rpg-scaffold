@@ -4109,3 +4109,46 @@ jar. **CI on `12b41fdb`, read by the seat: both runs pass.**
   name no longer carries locked or equipped (the glint and the status line do). For PR x.
 
 Running: the anvil-repair builder, the enchant three-rows builder.
+
+### 2026-12-19, 04:06 (clock read). REPAIR IS BUILT: #605 (FULL) `db3d65e2`. THE SEAT'S READ AND TWO RULINGS. THE ONE-WEAR BUILDER IS OUT
+
+**#605 `u4/t-anvil-repair`, READ by the seat from origin:** the wire reads
+`db3d65e22bb4325b836dfb3cb9056f7a45beb00a` (tree `42849c8e`), one commit on `12b41fdb` (the tip of #604), 23 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+`flavor` line in the content diff; the message's last line is the builder's Co-Authored-By. 25 heads on the wire.
+PR base `u4/s-wear-gaps` (the builder's read-back). CI on `db3d65e2`: both runs pending at this reading.
+
+- **The table, read:** `content/repair.yml` has `families:` (a prefix such as `iron_*`) and `items:` (one base item,
+  which wins). The seat compared its planks row with the 26.3 server jar's own tag file
+  (`data/minecraft/tags/item/planks.json`): the same 13 items. The four placeholder rows are marked
+  (`bow`, `crossbow`, `stick`: string; `shears`: iron ingot).
+- **The decision, read (`AnvilRepair`, core):** `perMaterial = (max - 1) / 4 + 1`; `used = min(fewest that reach 0,
+  the count held)`; refusals in order: a slot empty, not durable, nothing to repair, the wrong material.
+- **The builder's word:** core 3883 (1 skipped), storage 138, paper 4185, 0 failures; the sweep's control PASS,
+  2881 files, 0 MIXED, CLEAN; nine mutations each red; the grid of 87,252 cells against a brute-force walk; 94
+  durable shipped items each resolve to a material. One conflict on the rebase (`docs/PLAYTEST.md`, both sides
+  appended a line), resolved by removing the markers only. A first full run was red on a wiring pin of #603
+  (`DurabilityByRarityWiringTest`, the new `AdapterContext` argument); the needle was updated.
+- **Its jar READ (javap, `AnvilMenu.createResult`):** the normal game restores a quarter rounded DOWN a material,
+  takes the fewest, and charges a level a material. Ours rounds up and charges nothing: 149 against 149 on 596,
+  342 against 341 on 1365.
+
+**THE SEAT'S RULINGS on its two calls:**
+
+- **(a) `Menu.acceptsInput(int slot, ItemStack)`, a per-slot door that defaults to the old one-argument answer,
+  with `MenuRouting`'s two calls passing the slot: ACCEPTED.** READ by the seat: the default body is
+  `return acceptsInput(cursor);`, and of the 17 screens that override the one-argument form only `AnvilMenu`
+  overrides the new one. It is not "changing how Menu treats every screen's inputs". The reviewer is asked to
+  confirm it path by path, the drag path included.
+- **(b) `RepairLoader` falls back to the jar's copy on a refused server file, as `DurabilityLoader` does since A2:
+  ACCEPTED.** The seat had ruled that pattern for the sibling file and should have said so in this brief.
+
+**OPEN FOR BEN (told to him):** every sentence the screen prints; material names shown as the id with spaces
+("iron ingot"); the wrong-material line that lists all 13 planks; the quarter rounded up; string and the iron ingot.
+**Not proven:** no boot; no real stack has been put in that slot; every `AnvilMenu` test reads source text.
+
+**Sent:** a first-pass review of #605 (Sonnet, READ only), asked hardest about duplication and loss of a stack,
+the confirm's order, and the transfer being unchanged. The second brief (scratch `u4\brief-one-wear-a-hit.md`) to
+the wear-gaps builder, its context intact: `u4/v-one-wear-a-hit`, to go on top of `u4/u-enchant-three-rows`.
+
+Running: the enchant three-rows builder, the one-wear builder, the #605 reviewer.
