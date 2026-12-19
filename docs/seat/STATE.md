@@ -3615,3 +3615,42 @@ this entry on a time in a heading is read from the clock or left out.
   the durability PR, so the wear code is edited by one builder at a time.
 - The lava-sound builder has run four mutations and is in its final verify (its scratch files, read by name and
   time only); `u4/q-lava-sound` is not on the wire.
+
+### 2026-12-19, 02:21 (clock read). THE LAVA SOUND IS BUILT: PR #602 (FULL) `38702c40`. THE SEAT'S READ. THE DURABILITY BUILDER IS SENT
+
+**#602, `u4/q-lava-sound` `38702c405545acc59a878f08bd79d9ce32d09c23`** (tree `71eff5ce`), one commit on `66c84916`;
+6 files (6/0, 38/0, 82/0, 1/0, 21/12, 94/0); `Tier: FULL (reason 1)`; PR base `u4/p-summons-world-damage`. Not booted.
+The wire has 22 heads.
+
+- **READ by the seat from origin:** an ancestor link, one commit; every changed blob has 0 carriage returns; the
+  only code lines that changed are the import and the absorbed exit of `onEnvironmentalDamage`
+  (`if (RerouteTick.decide(toDeal) == RerouteTick.Vanilla.CANCEL) { event.setCancelled(true); return; }` in place of
+  the token and the floor); `RerouteTick.decide` is `toDeal <= 0.0 ? CANCEL : TOKEN`; the wiring test bounds the
+  handler's own body and pins two cancels and three tokens. The PR's title, base, head, tier line and last line read
+  back as the builder reported; no session line, no personal detail.
+- **A FINDING ABOUT THE SEAT'S OWN INSTRUMENT.** RULEBOOK section 3 gives `git show <ref>:<file> | grep -c $'\r'`
+  for the carriage-return count. In this session's Git Bash that grep answered 229, 38, 82, 99, 5090 and 94 on the
+  six blobs (their line counts), and answered 2 on a two-line control file with no carriage return: it matches
+  every line. `tr -cd '\r' | wc -c` answered 1 and 0 on the two controls and 0 on all six blobs. **The reading
+  above is the `tr` one.** The rule book's line is not edited here; the next seat should not trust the grep form.
+- **Builder's word (the resumed builder, Opus):** it kept the staged draft after reading every line, changing one
+  javadoc phrase ("nothing else of vanilla's either" overstated). Suite core 3846 (1 skipped), storage 138, paper
+  4139, 0 failures; the sweep CLEAN, 0 MIXED; four mutations each red (the three briefed, and its own: the decision
+  always CANCEL).
+- **Its A to F, in short (its word; the tick figures are EXECUTED in a scratch model of the bytecode, not a
+  capture):** burn sounds for a player in lava fall from 20 a second to 2, landings unchanged (20 in 200 ticks);
+  a golem touching eight lava blocks gets 1 sound a landing, not 8 a tick. **B, a corner:** when another hit (a
+  mob's, a shot) arms vanilla's cooldown just before the victim's first lava hit, the two clocks were out of step
+  and the hurt flash fell on ticks that dealt nothing for the whole stay; now the flash comes with the damage. **C:**
+  no listener, trace or gate line depends on seeing an absorbed tick. **F, what a cancelled tick no longer does:**
+  vanilla armour wear on plain vanilla armour, food exhaustion (a player in lava: about 2.0 a second down to 0.2),
+  the damage-taken statistic, and Bukkit's last-damage-cause (it now keeps the last LANDED cause).
+- **OPEN FOR BEN, to be told:** hunger no longer drains fast while standing in lava (it was a side effect of the
+  same bug).
+- **CI on `38702c40`:** one run failed in 8 seconds on the Maven download and nothing else ("wget: Failed to fetch
+  https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip", exit 1,
+  before any compile; read by the seat from the log). The failed job is re-run once. The other run was pending.
+- **A first-pass review (Sonnet, READ only) of #602 is running.**
+
+**THE DURABILITY BUILDER IS SENT** (Opus, its own worktree): the brief of the entry above with its base filled in,
+`u4/r-durability-by-rarity` on `38702c40`, PR base `u4/q-lava-sound`.
