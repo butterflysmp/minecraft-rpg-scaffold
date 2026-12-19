@@ -1841,12 +1841,29 @@ public final class RpgListeners implements Listener {
      * before this: a vanilla mob's melee on a non-player was priced NOWHERE and would have reached its vanilla health)
      * is priced as on a player ({@code MobDamagePricing}) and applied to its customHP with the attacker side given
      * EXPLICITLY as MOB (Q1), the vanilla event cancelled.
+     *
+     * <p><b>A RIDDEN FALL IS THE SUMMON'S (Ben's bug, 2026-12-18; SEAT PLACEHOLDERS, OPEN FOR BEN).</b> Until then the
+     * summon's FALL was refused here and its rider's FALL rerouted into HIS HP, so he paid for the summon's landing. Now,
+     * HERE and first: a FALL on a player whose vehicle is a summon body is cancelled ({@code SummonWorldDamage
+     * .cancelsRiderFall}), at LOWEST, so {@link #onEnvironmentalDamage} never meets it and never spends a safe-landing
+     * mark of his on it; and the summon's own FALL while it carries a player is {@code RIDDEN_FALL}, left uncancelled
+     * for {@link #onEnvironmentalDamage}'s reroute to take into its HP at the price any tracked mob's fall pays.
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSummonDamaged(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player rider) {
+            Entity vehicle = rider.getVehicle();
+            if (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.cancelsRiderFall(event.getCause(),
+                    vehicle != null && isSummon(vehicle))) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         if (!(event.getEntity() instanceof LivingEntity body) || !isSummon(body)) return;
         Optional<MobDamagePricing.Resolved> mob = mobSourceOf(event);
-        switch (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(event.getCause(), mob.isPresent())) {
+        boolean carriesPlayer = body.getPassengers().stream().anyMatch(p -> p instanceof Player);
+        switch (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(event.getCause(), mob.isPresent(),
+                carriesPlayer)) {
             case REMOVE_VOID -> {
                 event.setCancelled(true);
                 io.github.butterflysmp.rpg.paper.summon.SummonRemovals.remove(adapters, body.getUniqueId(),
@@ -1858,6 +1875,8 @@ public final class RpgListeners implements Listener {
                         io.github.butterflysmp.rpg.core.summon.SummonRemoval.KILLED);
             }
             case REFUSED -> event.setCancelled(true);
+            // 2026-12-18: NOT cancelled. onEnvironmentalDamage (HIGH) reroutes it into the summon's HP.
+            case RIDDEN_FALL -> { }
             case MOB_HIT -> {
                 event.setCancelled(true);
                 // P-1 (ruled 2026-11-25): a mob's MELEE is priced from its seeded attack stat, as on a player
@@ -4315,6 +4334,17 @@ public final class RpgListeners implements Listener {
 
         event.setDamage(TOKEN_DAMAGE);      // ride: keep i-frames, flash, knockback, cadence
         floorSoTokenCannotKill(target);
+        if (isSummon(target)) {
+            // A RIDDEN SUMMON'S FALL (2026-12-18), the one summon event that reaches here (onSummonDamaged's RIDDEN_FALL).
+            // A fall credits its victim, and a summon crediting itself is SUMMON -> SUMMON, which the sides guard refuses
+            // (MobHostility.refusedSummonCell), so the fall would vanish. So it lands as Soul Bond lands a world hit on the
+            // body (BukkitCombatant.takenByBond): side MOB, credited to the body. Same price, same Defense, same accrual.
+            BukkitCombatant.of(target, adapters).handle().applyDamageAs(
+                    io.github.butterflysmp.rpg.core.mob.MobHostility.Side.MOB, applied, id,
+                    io.github.butterflysmp.rpg.core.combat.CritState.NORMAL,
+                    io.github.butterflysmp.rpg.core.combat.DefenseRule.APPLIES, null, HitAccrual.weapon());
+            return;
+        }
         BukkitCombatant.of(target, adapters).handle()
                 .applyDamage(applied, attributableId(event, target));
     }
