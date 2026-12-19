@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
+import io.github.butterflysmp.rpg.core.enchant.Unbreaking;
 import io.github.butterflysmp.rpg.core.weapon.ToolWear;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import org.bukkit.GameMode;
@@ -8,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.OptionalInt;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntConsumer;
 
 /**
@@ -19,7 +21,12 @@ import java.util.function.IntConsumer;
  * reach the tool exactly as before, and only the part that would pass {@code max - 1} is cut. READ, javap on the 26.3
  * server jar, {@code ItemStack.hurtAndBreak}: the event is raised with the amount AFTER {@code processDurabilityChange}
  * (vanilla's own Unbreaking roll), the event's {@code getDamage()} is what lands, and a cancel or a 0 returns before
- * {@code applyDamage}, where the break is. So nothing here moves a tool that is not near its floor.
+ * {@code applyDamage}, where the break is. So nothing here moves a tool that is not near its floor, except our Unbreaking.
+ *
+ * <p><b>OUR UNBREAKING (amendment 1, T1, 2026-12-18)</b> acts here, the tool's one wear site, as it does at a weapon's and a
+ * shield's: one {@code Unbreaking.consumes} roll per point of vanilla's amount, before the floor ({@code ToolWear.wearToLand}).
+ * Vanilla's own Unbreaking never acts on a tool of ours: {@code VanillaToolEnchantItems} carries only Silk Touch, Fortune and
+ * Efficiency, and the arrival mint carries no vanilla enchantment, so the two cannot both act on one tool.
  */
 public final class ToolDurability {
 
@@ -36,7 +43,10 @@ public final class ToolDurability {
         if (max.isEmpty()) return;
         boolean ours = ToolItems.toolId(item, keys).isPresent();
         int current = WeaponDurability.damageOf(item);
-        int landed = ToolWear.landed(ours, current, amount, max.getAsInt());
+        // T1 (amendment 1): OUR Unbreaking, read off THE TOOL's own stack, rolled per point the way ShieldDurability draws.
+        int unbreaking = ours ? EnchantItems.activeLevel(item, keys, Unbreaking.ID) : 0;
+        int landed = ToolWear.wearToLand(ours, current, amount, max.getAsInt(), unbreaking,
+                () -> ThreadLocalRandom.current().nextDouble());
         if (landed == amount) return;
         if (landed == 0) {
             cancel.run();

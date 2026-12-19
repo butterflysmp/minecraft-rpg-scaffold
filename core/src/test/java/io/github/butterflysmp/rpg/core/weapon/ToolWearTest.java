@@ -76,6 +76,59 @@ class ToolWearTest {
         assertFalse(ToolWear.crossesIntoBroken(0, 3, 0), "no durability: never broken");
     }
 
+    /** Rolls handed out in order, counted, so a test can say how many were drawn. */
+    private static final class Rolls implements java.util.function.DoubleSupplier {
+        private final double[] values;
+        int drawn;
+
+        Rolls(double... values) {
+            this.values = values;
+        }
+
+        @Override
+        public double getAsDouble() {
+            return values[drawn++];
+        }
+    }
+
+    // T1 (amendment 1, 2026-12-18): OUR UNBREAKING ON A TOOL. Unbreaking III consumes on a roll below 0.25
+    // (Unbreaking.consumeChance(3) = 1/4): 0.0 consumes, 0.9 spares.
+
+    @Test
+    void levelZeroPassesVanillasAmountThroughUntouched() {
+        Rolls rolls = new Rolls();
+        assertEquals(2, ToolWear.wearToLand(true, 100, 2, MAX, 0, rolls), "today's amount, byte for byte");
+        assertEquals(0, rolls.drawn, "level 0 draws nothing");
+    }
+
+    @Test
+    void aRollThatSparesSparesExactlyThatPointAndEveryPointRollsOnce() {
+        Rolls rolls = new Rolls(0.0, 0.9, 0.0);
+        assertEquals(2, ToolWear.wearToLand(true, 100, 3, MAX, 3, rolls), "three points, the middle one spared");
+        assertEquals(3, rolls.drawn, "one roll per point");
+        Rolls none = new Rolls(0.9, 0.9);
+        assertEquals(0, ToolWear.wearToLand(true, 100, 2, MAX, 3, none), "every point spared: nothing lands");
+        // Mutation: Unbreaking ignored for a tool -> 3 and 2 -> reddens.
+    }
+
+    @Test
+    void unbreakingRollsBeforeTheFloorIsApplied() {
+        // 248 is one use short. Three points, the first spared and the next two consumed: 2 reach the floor, which cuts them
+        // to 1. Floored FIRST instead, only one point would be left to roll, it would draw the 0.9 and be spared: 0.
+        Rolls rolls = new Rolls(0.9, 0.0, 0.0);
+        assertEquals(1, ToolWear.wearToLand(true, 248, 3, MAX, 3, rolls));
+        // Mutation: the floor applied before Unbreaking -> 0 -> reddens.
+    }
+
+    @Test
+    void unbreakingNeverTouchesAVanillaToolOrANonWear() {
+        Rolls rolls = new Rolls();
+        assertEquals(5, ToolWear.wearToLand(false, 247, 5, MAX, 3, rolls), "not ours: vanilla's amount, unrolled");
+        assertEquals(-3, ToolWear.wearToLand(true, 10, -3, MAX, 3, rolls));
+        assertEquals(4, ToolWear.wearToLand(true, 0, 4, 0, 3, rolls), "no durability");
+        assertEquals(0, rolls.drawn);
+    }
+
     @Test
     void aBrokenToolOfOursIsRefusedAndNothingElseIs() {
         assertTrue(ToolWear.refusesUse(true, false, FLOOR, MAX), "ours, at the floor: refused");
