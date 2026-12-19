@@ -4182,3 +4182,44 @@ one minted item made of a repair material that the seat found (`ClassDamageModif
 `classDamageBoost`; accessories carry `accessoryId`; no accessory file's `material:` is a repair material.
 
 Running: the enchant three-rows builder, the one-wear builder.
+
+### 2026-12-19, 04:32 (clock read). THE ENCHANT LAYOUT IS BUILT: #606 (FULL) `09371f8a`. THE SEAT'S READ. THE UNEQUIP BRIEF IS OUT
+
+**#606 `u4/u-enchant-three-rows`, READ by the seat from origin:** the wire reads
+`09371f8a43516e2089ea405bd9669c72430e3429` (tree `7b4d0b9f`), one commit on `db3d65e2` (the tip of #605), 27 files,
+0 CR in every changed blob, no path under `docs/gates/`, `resources/selftest/`, `.claude/` or `storage/`, no
+`flavor` line in the content diff; the message's last line is the builder's Co-Authored-By. 26 heads on the wire.
+PR base `u4/t-anvil-repair`, head, first line (`Tier: FULL (reason 2...)`) and last line read back. CI: both runs
+pending at this reading.
+
+- **Read:** `EnchantRoll.MAX_CANDIDATES = 3` and `EnchantMenuLayout.CANDIDATES` reads it (one constant);
+  `FIRST_CANDIDATE_ROW = 2`; `headerSlotFor` is computed from the same constants (10, 12, 14, 16);
+  `columnDye(slot)` is the one mapping (WEAPON yellow, UNIQUE blue, NORMAL white); `CandidateCap.capped` keeps the
+  first N and turns a dropped active index to NONE; `EnchantCodec.decode` is `capped(decodeUncapped(raw), 3)`;
+  `recapped(raw)` answers only for a `v1` string the cap changes, and `carryEnchants` writes
+  `recapped(raw).orElse(raw)`; the shipped file is three tiers (3 at 0.40, 2 at 0.70, 1 at 1.0).
+- **The builder's word:** core 3892 (1 skipped), storage 138, paper 4194, 0 failures; the sweep's control PASS,
+  2887 files, 0 MIXED, CLEAN; ten mutations each red; the odds EXECUTED: three 40.0%, two 42.0%, one 18.0%; 108
+  shipped gear times 300 rolls, no column above three, no gear with more than one guaranteed; no scenario or dev
+  line addresses candidate index 3; a stale four-tier file loads its three tiers with one warning. One conflict on
+  the rebase (`docs/PLAYTEST.md`), markers removed only.
+- **Its findings, recorded as OPEN, none changed:**
+  - The header sentences are FALSE in three cases: on ACCESSORIES (their built-in enchants sit one a column by
+    index, so the Healing Tome's four land under Unique, Elemental, Common, Common, and nothing "rolls"); on Heavy
+    Shots, which names two crossbows ("only this item"); and "any gear of this class" ignores `requires:`.
+    Placeholder words, so OPEN FOR BEN, and the accessory case also touches his name-colour ruling.
+  - A data folder that does not follow the jar keeps the old four-tier file and logs the Ignoring line at every
+    boot (same outcome; the line will show in R0 on an unrefreshed `run/`).
+  - Comments in `Keys`, `WeaponItems`, `ShieldItems`, `EnchantRollItems` and `EnchantMenu` still say the carry
+    moves the RAW string; partly stale now. Owed a correction in a later PR of this stack.
+  - Three places read the raw string without decoding it (two dev/log lines and the selftest dump), so they show
+    the fourth until the item is re-minted.
+- **Not proven:** no boot.
+
+**Sent:** a first-pass review of #606 (Sonnet, READ only), asked hardest whether `recapped` can now rewrite a
+known-version string in any way other than dropping the fourth. The second enchant brief (scratch
+`u4\brief-enchant-unequip.final.md`) to the same builder: `u4/w-enchant-unequip` from `09371f8a`, to go on top of
+`u4/v-one-wear-a-hit`. The third brief (`u4\brief-enchant-hover.md`: the hover, the name colours in both places, the
+pinned order) is written, not sent.
+
+Running: the one-wear builder, the enchant builder (unequip), the #606 reviewer.
