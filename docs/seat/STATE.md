@@ -3911,3 +3911,43 @@ swords and spears), to stack on #603's amended head. Repair waits for Ben's answ
   `git status` first and to STOP on any difference.
 - Running: the wear-gaps builder and the anvil-repair builder (Opus).
 - Nothing booted, nothing merged. Stop 4 is open.
+
+### 2026-12-19, 03:47 (clock read). BEN BRINGS AN ENCHANTING REWORK (FIVE CHANGES, "some of the changes"). THE SEAT'S READ OF TODAY'S SCREEN; THREE ASKS
+
+**BEN, 2026-12-19, verbatim:**
+
+> I have a rework for enchanting. Here are some of the changes
+> 1. Moving the maxium enchants per column from 4 to 3
+> 2. Shifting the enchants down one slot (rows 3 4 and 5 slots 2 4 6 and 8)
+> 3. The previous top slot of each column will now be a Dye with info about what that column is. The first column will be yellow dye named Unique Enchants. The second column Elemental Enchants with blue dye. The third Common Enchants with white dye.
+> 4. I want each enchant, when hovered, to display the stats of the current level, the stats of the next level and it's cost, and the stats of all available levels.
+> 5. I want right click to unequip the enchant.
+
+**Today, READ by the seat at `origin/u4/r-durability-by-rarity` `f4cf2929`:**
+
+- `EnchantMenuLayout`: FOUR columns (`SLOTS = 4`) of FOUR candidates (`CANDIDATES = 4`), prose columns 2, 4, 6, 8 and
+  prose rows 2 to 5 (`FIRST_CANDIDATE_ROW = 1`, `FIRST_SLOT_COLUMN = 1`, `COLUMN_STRIDE = 2`). `cellAt` and
+  `rawSlotFor` are computed from the same constants. `overflow` REFUSES to open an item that holds more slots or
+  candidates than the table shows.
+- `EnchantRoll`: `SLOTS = 4`, `MAX_CANDIDATES = 4`; column 2 is the WEAPON kind (weapon-specific; on armour the
+  piece's), column 4 the UNIQUE kind (keyed by the gear's element), columns 6 and 8 the NORMAL kind. Each column is
+  rolled 0 to 4 locked candidates at the mint.
+- `EnchantClickIntent`: a locked candidate is unlocked at I and made active; an unlocked one is made active for
+  nothing and the previous one keeps its level; the active one is levelled; at its cap a click does nothing, with
+  feedback. THERE IS NO WAY TO HAVE NO ACTIVE ENCHANT in a column once one is chosen.
+
+**How the seat reads his five (told to him):**
+
+- His column names against today's kinds: column 2 (weapon-specific) is "Unique Enchants", yellow dye; column 4
+  (by element; the code's own word for it today is "unique") is "Elemental Enchants", blue dye; column 6 (normal) is
+  "Common Enchants", white dye. He named three columns and listed four ("slots 2 4 6 and 8"): COLUMN 8 IS UNNAMED.
+- 1 and 2: three candidates a column, on prose rows 3, 4, 5; row 2 of each column is the dye.
+- 5: a right click on the active enchant leaves the column with none active; the enchant keeps its level and a left
+  click equips it again for nothing (the seat's reading of "unequip"; no refund, nothing lost).
+- 4: every word of the hover is his to change; the seat ships placeholders and shows them to him.
+
+**Asked of Ben (three asks, each one thing):** column 8's header; what happens to gear that already holds four
+enchants in a column (it changes items his friends hold: stop 7); and whether this is the whole list and where it is
+built. No brief is written until he answers.
+
+Running meanwhile: the wear-gaps builder and the anvil-repair builder.
