@@ -157,8 +157,7 @@ class GildedWeaponsContentTest {
                     abilityName, a.element(), cooldown, a.cost(), a.cast(), a.onHit(), a.description(), a.onCast())));
         }
         var ranger = base.ranger().map(r -> new io.github.butterflysmp.rpg.core.weapon.RangerSpec(r.type(), r.exception(),
-                r.drawTicks(), r.chargeFan(), r.windTicks(), model,
-                r.maxDamage()));   // W2 (2026-12-12): the base's own durability, carried as every other field is
+                r.drawTicks(), r.chargeFan(), r.windTicks(), model));   // 2026-12-19: no max_damage any more (W2's 384 went to content/durability.yml)
         return new WeaponDefinition(id, name, base.element(), Rarity.UNCOMMON, base.weaponClass(), base.material(), damage,
                 base.attackSpeed(), base.sweep(), quiver, reload, triggers, base.flavor(), craftResult, base.unscored(),
                 base.ammo(), base.critChance(), base.soulHarvesting(), ranger, base.devItem());

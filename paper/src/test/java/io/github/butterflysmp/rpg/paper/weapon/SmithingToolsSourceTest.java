@@ -86,7 +86,7 @@ class SmithingToolsSourceTest {
             String r = body(code("weapon/" + k[0] + ".java"),
                     "public static ItemStack remint(ItemStack old, " + k[1] + " current, AdapterContext adapters)");
             assertTrue(r.contains("GearItems.carryInstanceData(oldMeta, meta, adapters.keys()." + k[2] + ",\n"
-                    + "                    adapters.keys(), fresh.getType());"), k[0] + ": the same carry, clamped to the NEW type: " + r);
+                    + "                    adapters.keys(), old.getType(), fresh.getType());"), k[0] + ": the same carry, from the OLD type onto the NEW (2026-12-19): " + r);
         }
         // Mutation: stamp the base's id (or none) -> the netherite piece would answer to diamond_* -> reddens.
     }

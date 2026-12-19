@@ -84,6 +84,8 @@ public final class ToolItems {
             meta.displayName(WeaponItems.displayName(tool.displayName(), tool.rarity()));
             meta.getPersistentDataContainer().set(keys.toolId, PersistentDataType.STRING, tool.id());
             meta.setMaxStackSize(1);
+            // Ben, 2026-12-19: every durable item carries its RARITY's maximum as its own (GearItems.applyDurability).
+            GearItems.applyDurability(meta, tool, item.getType(), adapters.durability());
             applyLore(meta, tool, adapters);
         });
         return item;
@@ -205,7 +207,7 @@ public final class ToolItems {
         if (oldMeta == null) return fresh;   // no meta means no tag; the caller would not have got here
         fresh.editMeta(meta -> {
             GearItems.carryInstanceData(oldMeta, meta, adapters.keys().toolId,
-                    adapters.keys(), fresh.getType());
+                    adapters.keys(), old.getType(), fresh.getType());
             applyLore(meta, current, adapters);
         });
         return fresh;
@@ -214,7 +216,7 @@ public final class ToolItems {
     /**
      * NETHERITE AT THE SMITHING TABLE, FOR A TOOL (the seat's brief of 2026-12-02, T3; Ben: "3. yes"). The same shape as
      * {@link WeaponItems#upgrade}, by the seat's ruling of ONE mechanism: the base re-minted AS the upgrade (so the carry
-     * is {@code GearItems.carryInstanceData}, the code every kind's re-mint uses: wear clamped to the new material,
+     * is {@code GearItems.carryInstanceData}, the code every kind's re-mint uses: wear as the same share of the bar (Ben, 2026-12-19),
      * enchants as raw bytes, quiver and score), then the id restamped to the upgrade's, since the carry copied the base's.
      * The name and lore are the upgrade's, rebuilt from its definition.
      */

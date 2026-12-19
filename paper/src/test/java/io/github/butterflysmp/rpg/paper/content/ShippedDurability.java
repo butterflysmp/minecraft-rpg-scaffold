@@ -131,14 +131,33 @@ public final class ShippedDurability {
             Map.entry("wooden_sword", 59)
     );
 
-    /** The vanilla max_damage of this gear's material; refuses a token the table does not hold. */
+    /**
+     * THE SHIPPED RARITY TABLE, {@code content/durability.yml}, read by the production loader (Ben, 2026-12-19: "We need to
+     * do a Durability Balance across all items").
+     */
+    public static final io.github.butterflysmp.rpg.core.weapon.DurabilityTable TABLE = loadTable();
+
+    private static io.github.butterflysmp.rpg.core.weapon.DurabilityTable loadTable() {
+        java.util.logging.Logger quiet = java.util.logging.Logger.getLogger("ShippedDurability-" + System.nanoTime());
+        quiet.setUseParentHandlers(false);
+        // No fallback (a null jar copy): a refused shipped file throws here, rather than being read again as itself.
+        return new DurabilityLoader(quiet).load(java.nio.file.Path.of("src", "main", "resources", "content",
+                "durability.yml").toFile(), () -> null);
+    }
+
+    /**
+     * THE MAXIMUM THIS GEAR IS MINTED WITH, 0 when it has none: since 2026-12-19 its rarity's ({@link #TABLE}) when it is
+     * durable, by the mint's own {@code GearItems.maximumAtMint} over its material's measured maximum. An accessory's mint
+     * writes none, and every accessory material measures 0, so it answers 0 here too.
+     * (Until 2026-12-19 this answered the material's maximum, or a slingshot's authored 384.)
+     */
     public static int maxOf(GearDefinition gear) {
-        // W3 (2026-12-12): a slingshot's OWN maximum first, the answer the mint writes onto the stick
-        // (SlingshotItems.maxDamageOf), as WeaponDurability.maximum orders the two on a real stack.
-        if (gear instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
-            java.util.OptionalInt own = io.github.butterflysmp.rpg.paper.weapon.SlingshotItems.maxDamageOf(weapon);
-            if (own.isPresent()) return own.getAsInt();
-        }
+        if (gear instanceof io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition) return 0;
+        return io.github.butterflysmp.rpg.paper.weapon.GearItems.maximumAtMint(gear, materialMaxOf(gear), TABLE).orElse(0);
+    }
+
+    /** The vanilla max_damage of this gear's material; refuses a token the table does not hold. */
+    public static int materialMaxOf(GearDefinition gear) {
         Integer max = MAX_DAMAGE.get(gear.material());
         if (max == null) {
             throw new IllegalStateException("gear '" + gear.id() + "' mints on '" + gear.material()

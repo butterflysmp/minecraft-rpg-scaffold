@@ -54,7 +54,7 @@ class NoKnockOffWiringTest {
     private final Keys keys = new Keys((Plugin) Proxy.newProxyInstance(Plugin.class.getClassLoader(),
             new Class<?>[]{Plugin.class}, (p, m, a) -> m.getName().equals("getName") || m.getName().equals("namespace") ? "rpg" : null));
     private final AdapterContext ctx = new AdapterContext(null, keys, null, null, null, null, quiet(), null, 0.0, null,
-            null, null, null, null, () -> false);
+            null, null, null, null, () -> false, null);
     private final SummonStore store = ctx.summons();
     private final SummonRegistry registry = new SummonRegistry();
     private final SummonRides rides = new SummonRides(ctx, () -> registry);
