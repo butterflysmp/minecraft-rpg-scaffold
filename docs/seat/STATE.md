@@ -4736,3 +4736,15 @@ the hurt sound on him, the pounce, lava's sound, everything a client draws.
 
 **FROZEN FROM THIS APPROVAL.** No boot until Ben types "ready". The boot follows `.claude/rules/booting.md` line
 by line, C1 to C14.
+
+### 2026-12-19, 08:31 (clock read). STOP 1 PASSED: Ben's own word for the boot of GATE-fourth-update. The checklist begins
+
+Asked by the seat, "Are you ready for me to boot the dev server for this gate?", **Ben typed: "yes"** (in the lead
+session, at about 07:53). The seat takes that as his "ready" for ONE boot of `gate/fourth-update` `bee33253`.
+
+The session then hit its usage limit before the boot command; nothing was booted. Done before the stop: the gate's
+commit checked out detached in the main worktree (`git status --porcelain` 0 lines; `HEAD` = the wire's `bee33253`);
+no server JVM (the one `java.exe`, pid 24184, is IntelliJ's Maven helper, started 01:59, left alone). The update-3
+boot's scratch scripts (`r0.sh`, `wait-done.sh`, `nbt.pl`) survive in the old scratch and are reused.
+
+Now: `booting.md`, line by line, C1 to C14. "BOOTING NOW" goes out in its own message before the boot command.
