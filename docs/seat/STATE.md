@@ -4152,3 +4152,33 @@ the confirm's order, and the transfer being unchanged. The second brief (scratch
 the wear-gaps builder, its context intact: `u4/v-one-wear-a-hit`, to go on top of `u4/u-enchant-three-rows`.
 
 Running: the enchant three-rows builder, the one-wear builder, the #605 reviewer.
+
+### 2026-12-19, 04:10 (clock read). #605 REVIEWED: NO DUPLICATION OR LOSS FOUND; CI GREEN. NO AMENDMENT
+
+**CI on #605 `db3d65e2`, read by the seat: both runs pass.**
+
+**First-pass review (Sonnet, READ only):**
+
+- **No path duplicates or loses a stack (its READ of `GridClickIntent.exclusive`, `MenuRouting`, `Menu`):** both
+  anvil slots stay EXCLUSIVE, so only a whole-stack left-click place into an empty slot, a whole pick-up, a whole
+  shift move and a one-way number-key swap are permitted; right click, halves, merges, drags, double-click collect,
+  drop and creative clone are refused. A material cannot reach the left slot; gear above one cannot enter either.
+  `returnEverything` clears then gives, on every close path it read (death and disconnect INFERRED).
+- **The confirm (`attemptRepair`):** both slots re-read at the click, the decision made again and compared with
+  what was shown, then the item written, then the stack less what was used, taken from that same fresh read. A
+  moved item re-arms synchronously, so a transfer's arm cannot fire a repair nor the reverse.
+- **The transfer:** `attemptTransfer` and its three writes untouched; the differences are the confirm's dispatch,
+  the repaint's first branch, and TWO NEW LINES IN THE INFO CELL, which the PR body does not mention (the seat's
+  squash body will).
+- **F1, a wart, not a defect:** shift-clicking a material while the LEFT slot is empty is refused with "Repair
+  materials go in the middle slot." (the router tries the first empty input only). With the item placed first it
+  works. NOT amended: it is a gate row and an OPEN FOR BEN line.
+- **F2:** the door and the confirm are pinned by source text only; nothing executes them. Known and stated by the
+  builder; they are gate rows.
+- Six cells of the arithmetic worked by hand match the code.
+
+**READ by the seat, on its question 7:** `isRepairMaterial` refuses any stack carrying a key in our namespace. The
+one minted item made of a repair material that the seat found (`ClassDamageModifierItems`, a gold ingot) carries
+`classDamageBoost`; accessories carry `accessoryId`; no accessory file's `material:` is a repair material.
+
+Running: the enchant three-rows builder, the one-wear builder.
