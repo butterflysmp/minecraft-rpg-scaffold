@@ -39,7 +39,8 @@ class LootLoaderTest {
     // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): voidren_eye RARE -> EPIC, its file's rarity now.
     private static final Map<String, Rarity> ITEMS = Map.of("emberblade", Rarity.RARE, "locust", Rarity.RARE,
             "dragons_plume", Rarity.LEGENDARY, "volley_stone", Rarity.EXOTIC, "knell_beam", Rarity.EPIC,
-            "whisper_of_the_void", Rarity.EPIC, "voidren_eye", Rarity.EPIC);
+            "whisper_of_the_void", Rarity.EPIC, "voidren_eye", Rarity.EPIC,
+            "skreel_spear", Rarity.EPIC);   // RESTATED 2026-12-18 (K1: + skreel_spear): the dragon's epic pool names it
 
     private static java.util.Optional<Rarity> rarityOf(String id) {
         return java.util.Optional.ofNullable(ITEMS.get(id));

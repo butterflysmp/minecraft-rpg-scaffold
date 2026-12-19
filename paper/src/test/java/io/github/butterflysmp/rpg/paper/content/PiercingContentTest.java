@@ -131,7 +131,7 @@ class PiercingContentTest {
             }
         }
         assertEquals(new TreeSet<>(List.of("crossbow", "gilded_crossbow")), rolls);
-        assertEquals(44 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // 2026-12-18 (R2): + voidren_eye (RESTATED: 43 -> 44, ls content/weapons/*.yml | wc -l = 44); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 42 -> 43, ls content/weapons/*.yml | wc -l = 43); 2026-12-14: + the seven spears (RESTATED: 35 -> 42, ls content/weapons/*.yml | wc -l = 42)
+        assertEquals(45 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-18 (K1: + skreel_spear): 44 -> 45, ls content/weapons/*.yml | wc -l = 45. 2026-12-18 (R2): + voidren_eye (RESTATED: 43 -> 44, ls content/weapons/*.yml | wc -l = 44); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 42 -> 43, ls content/weapons/*.yml | wc -l = 43); 2026-12-14: + the seven spears (RESTATED: 35 -> 42, ls content/weapons/*.yml | wc -l = 42)
     }
 
     /** P2 and P8: the count the server reads at the shot (PaperCombatWorld.piercesOf) is the level's, on a named weapon only. */
