@@ -135,6 +135,9 @@ public final class WorldDropService {
         if (mob instanceof Player) return;
         NamespacedKey type = mob.getType().getKey();
         if (!NamespacedKey.MINECRAFT.equals(type.getNamespace())) return;
+        // F10 part 3 (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN, the plan's Q11): a body of a dragon fight's waves rolls
+        // nothing, even a fodder Enderman, which carries no mob_id. Before the roll, so no draw is taken.
+        if (mob.getPersistentDataContainer().has(adapters.keys().fightBody, PersistentDataType.STRING)) return;
         boolean ours = mob.getPersistentDataContainer().has(adapters.keys().mobId, PersistentDataType.STRING);
         Optional<Player> killer = credit.killerOf(mob.getUniqueId()).filter(Player::isOnline);
         WorldDropEvent e = new WorldDropEvent(WorldDropKind.MOB_DEATH, type.getKey(), ours, killer.isPresent());

@@ -35,10 +35,24 @@ public final class FightLoader {
     private final Predicate<String> mobKnown;
     private final Predicate<String> soundKnown;
 
+    /**
+     * The loaded mob files, for the waves' one-rule check (F10 part 3, part C): or {@code null} under the three-argument
+     * constructor, which the tests written before part C use. Then a CONTENT member's spawn eligibility is not checked
+     * (there is no file to read its {@code base_entity} from); the fodder's always is. The plugin passes them
+     * ({@code RpgPlugin}, pinned by {@code FightWavesLoaderTest}).
+     */
+    private final java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.mob.MobDefinition>> mobDefs;
+
     public FightLoader(Logger log, Predicate<String> mobKnown, Predicate<String> soundKnown) {
+        this(log, mobKnown, soundKnown, null);
+    }
+
+    public FightLoader(Logger log, Predicate<String> mobKnown, Predicate<String> soundKnown,
+                       java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.mob.MobDefinition>> mobDefs) {
         this.log = log;
         this.mobKnown = mobKnown;
         this.soundKnown = soundKnown;
+        this.mobDefs = mobDefs;
     }
 
     /** Every {@code *.yml} in the directory, by file id. A refused file is absent and named. */
@@ -223,6 +237,15 @@ public final class FightLoader {
             throw new IllegalArgumentException("waves.fodder_mob '" + fodderMob + "' names no living vanilla entity type"
                     + " (a bare key like enderman; it has no mob file)");
         }
+        // F10 part 3, part C: the loader treats the fodder as VANILLA, but the seam looks a mob file up first and would
+        // spawn the content mob instead. So an id that is both is refused by name.
+        if (mobKnown.test(fodderMob)) {
+            throw new IllegalArgumentException("waves.fodder_mob '" + fodderMob + "' is also a loaded mob file"
+                    + " (content/mobs/): the fodder is a vanilla type, and the spawn seam would spawn the mob file instead");
+        }
+        // ...and the seam's own pre-spawn checks at the waves' gear score: a passive vanilla type is refused on every
+        // spawn (PASSIVE_GEAR_SCORE), so it is refused here, by the SAME rule (MobSpawner.refusal).
+        seamRefusal("waves.fodder_mob '" + fodderMob + "'", fodderMob, id -> java.util.Optional.empty(), gearScore);
         ConfigurationSection g = section(w, "groups");
         List<WaveGroup> groups = new java.util.ArrayList<>();
         for (String groupId : g.getKeys(false)) {
@@ -236,6 +259,9 @@ public final class FightLoader {
                 if (!mobId.equals(fodderMob) && !mobKnown.test(mobId)) {
                     throw new IllegalArgumentException("waves.groups." + groupId + " names '" + mobId + "', which is"
                             + " neither a loaded mob file (content/mobs/) nor the fodder_mob '" + fodderMob + "'");
+                }
+                if (!mobId.equals(fodderMob) && mobDefs != null) {
+                    seamRefusal("waves.groups." + groupId + "." + mobId, mobId, mobDefs, gearScore);
                 }
                 if (!members.isInt(mobId)) {
                     throw new IllegalArgumentException("waves.groups." + groupId + "." + mobId
@@ -261,6 +287,25 @@ public final class FightLoader {
             throw new IllegalArgumentException("fodder: " + ex.getMessage());
         }
         return new FightContent.Waves(start, gearScore, settings, fodder);
+    }
+
+    /**
+     * F10 part 3, part C: THE SEAM'S OWN PRE-SPAWN CHECKS ({@code MobSpawner.refusal}), asked with no server of
+     * {@code mobId} at the waves' {@code gearScore} and no stage, as the fight will spawn it. A refusal refuses the
+     * file, naming the key and the seam's reason.
+     */
+    private static void seamRefusal(String what, String mobId,
+                                    java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.mob.MobDefinition>> defs,
+                                    int gearScore) {
+        java.util.Optional<io.github.butterflysmp.rpg.paper.health.MobSpawner.Refused> r =
+                io.github.butterflysmp.rpg.paper.health.MobSpawner.refusal(mobId, defs,
+                        io.github.butterflysmp.rpg.paper.health.MobSpawner.ENUM_TYPES, gearScore, null);
+        if (r.isPresent()) {
+            throw new IllegalArgumentException(what + " would be refused by the spawn seam on every spawn at gear score "
+                    + gearScore + ": " + r.get().why() + (r.get().why()
+                    == io.github.butterflysmp.rpg.paper.health.MobSpawner.Refusal.PASSIVE_GEAR_SCORE
+                    ? " (not an Enemy type; waves always carry a gear score)" : ""));
+        }
     }
 
     private static WaveGroup.Member member(String groupId, String mobId, int count) {
