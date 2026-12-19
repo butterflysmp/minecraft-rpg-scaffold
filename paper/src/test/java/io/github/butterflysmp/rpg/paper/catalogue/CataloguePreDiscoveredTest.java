@@ -149,5 +149,6 @@ class CataloguePreDiscoveredTest {
     // RESTATED 2026-12-18 (Ben: Voidren Eye epic; F11 amendment 3): voidren_eye rare -> epic, so it is no longer
     // prediscovered: RARE 10 -> 9, EPIC 2 -> 3, TOTAL unchanged at 110.
     // RESTATED 2026-12-18 (K1: + skreel_spear), epic, listed: EPIC 3 -> 4, TOTAL 110 -> 111.
-    private static final int COMMON = 65, UNCOMMON = 30, RARE = 9, EPIC = 4, LEGENDARY = 3, EXOTIC = 0, TOTAL = 111;
+    // RESTATED 2026-12-18 (Ben: + buckler), common, listed: COMMON 65 -> 66, TOTAL 111 -> 112.
+    private static final int COMMON = 66, UNCOMMON = 30, RARE = 9, EPIC = 4, LEGENDARY = 3, EXOTIC = 0, TOTAL = 112;
 }
