@@ -495,6 +495,7 @@ final class ScenarioLint {
     static boolean changesHeld(Scenario.Verb v, String arg) {
         return switch (v) {
             case HOLD, HOLD_ONLY, CLEAR_INVENTORY, DROP, CLICK, CLICK_RIGHT, CLICK_MATERIAL, SHIFT_CLICK -> true;
+            case SHIFT_CLICK_MATERIAL -> true;   // D2, GATE-fourth-update (2026-12-19): a menu moves the stack
             case CMD -> {
                 String c = arg.trim();
                 yield c.startsWith("rpg give ") || c.startsWith("give ") || c.startsWith("clear ") || c.equals("clear")
