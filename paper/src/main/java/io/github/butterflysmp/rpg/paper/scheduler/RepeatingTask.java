@@ -149,7 +149,16 @@ public final class RepeatingTask implements TaskHandle {
 
     private void step() {
         if (!running) return;                          // cancelled between arming and firing
-        if (!target.isActive()) { stop(); return; }    // removed/dead -- stop, touch nothing
+        if (!target.isActive()) {                      // removed/dead -- stop, touch nothing
+            // R5 (2026-12-19): report only, BEFORE onStop runs. The finally keeps the stop unconditional: a report
+            // that threw would otherwise skip stop() and wedge the handle as isRunning(), the 2026-09-24 bug above.
+            try {
+                target.stoppedInactive(name);
+            } finally {
+                stop();
+            }
+            return;
+        }
 
         boolean again;
         try {

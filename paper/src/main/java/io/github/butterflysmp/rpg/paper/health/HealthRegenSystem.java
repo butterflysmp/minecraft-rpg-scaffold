@@ -2,15 +2,18 @@ package io.github.butterflysmp.rpg.paper.health;
 
 import io.github.butterflysmp.rpg.core.combat.HealthRegen;
 import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
-import io.github.butterflysmp.rpg.paper.adapter.EntityTaskTarget;
+import io.github.butterflysmp.rpg.paper.adapter.OnlinePlayerTaskTarget;
 import io.github.butterflysmp.rpg.paper.scheduler.RepeatingTask;
 import io.github.butterflysmp.rpg.paper.scheduler.Scheduler;
 import io.github.butterflysmp.rpg.paper.scheduler.TaskHandle;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
 
 /**
  * Pays each player their passive health regeneration, on their own thread, once a second.
@@ -47,9 +50,22 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <h2>Lifecycle</h2>
  *
- * {@link EntityTaskTarget#isActive()} is {@code isValid() && !isDead()}, so the loop SELF-CANCELS on
- * the death screen and must be restarted on respawn. Three entry points, not one -- the trap
- * {@code StatsBarSystem} names and the reason {@code RpgListeners} calls in from three places.
+ * <b>The loop runs while he is ONLINE, and a death does not end it (corrected 2026-12-19, Ben's bug: "players don't
+ * regenerate health at all").</b> Until then it ran on {@code EntityTaskTarget}, active while
+ * {@code isValid() && !isDead()}, and this javadoc said it self-cancelled on the death screen and was restarted on
+ * respawn. That was the mechanism of the bug: {@code RepeatingTask} stops FOR GOOD at the first step that finds its
+ * target inactive, so ONE step landing on ONE tick where he was not alive, at any moment after his last join or
+ * respawn, ended his regeneration until his next death or relog. The live server's log showed exactly that, and which
+ * moment it was is NOT known. So it runs on {@link OnlinePlayerTaskTarget} instead, and ends only at his quit
+ * ({@link #onQuit} cancels it) or if its body throws.
+ *
+ * <p>A step on a tick when he is dead or not valid pays nothing and touches nothing, and the server log names the
+ * stretch: {@code REGEN idle ...} at its first skipped step, {@code REGEN resumed ...} at the first step after it
+ * ({@link RegenLines}). A death writes one pair; an {@code idle} line with {@code dead=false} is the moment nobody has
+ * found by reading.
+ *
+ * <p>Three entry points still call {@code start}: join, respawn, and (through it) a restart after a body that threw.
+ * {@code start} returns early while a loop is running, which after a death it normally is.
  */
 public final class HealthRegenSystem {
 
@@ -65,7 +81,7 @@ public final class HealthRegenSystem {
     static final int REGEN_PERIOD_TICKS = 20;
 
     private final Scheduler scheduler;
-    /** Where a crashed repeating loop is reported -- see EntityTaskTarget.loopFailed. */
+    /** Where a crashed repeating loop is reported (OnlinePlayerTaskTarget.loopFailed), and the two REGEN lines. */
     private final java.util.logging.Logger log;
     private final CombatantStats stats;
 
@@ -77,10 +93,24 @@ public final class HealthRegenSystem {
      */
     private final Map<UUID, TaskHandle> tasks = new ConcurrentHashMap<>();
 
+    /** The server's tick, for the two {@code REGEN} lines. */
+    private final LongSupplier tick;
+
     public HealthRegenSystem(Scheduler scheduler, CombatantStats stats, java.util.logging.Logger log) {
+        this(scheduler, stats, log, Bukkit::getCurrentTick);
+    }
+
+    /** The unit tests' constructor: their own tick, since {@code Bukkit.getCurrentTick} needs a server. */
+    HealthRegenSystem(Scheduler scheduler, CombatantStats stats, java.util.logging.Logger log, LongSupplier tick) {
         this.log = log;
         this.scheduler = scheduler;
         this.stats = stats;
+        this.tick = tick;
+    }
+
+    /** Players with a live regeneration handle. Bounded by the online count; the leak and doubling check. */
+    int running() {
+        return tasks.size();
     }
 
     /** Start this player's regeneration on join. */
@@ -89,10 +119,10 @@ public final class HealthRegenSystem {
     }
 
     /**
-     * Restart after a death. Load-bearing for the same reason {@code StatsBarSystem.onRespawn} is:
-     * the loop self-cancelled while the player was dead, so without this a respawned player never
-     * regenerates again for the rest of the session -- and unlike a missing action bar, that failure
-     * is invisible until someone notices they are not healing.
+     * After a death. Since 2026-12-19 the loop normally survives the death (it runs while he is online), so this
+     * usually finds it running and does nothing. It stays because it is the one door that restarts a loop whose body
+     * threw: {@code RepeatingTask} stops such a loop and frees its handle, and without a door a player whose loop
+     * threw would not regenerate again until he relogged.
      */
     public void onRespawn(Player player) {
         start(player);
@@ -109,8 +139,24 @@ public final class HealthRegenSystem {
         TaskHandle existing = tasks.get(id);
         if (existing != null && existing.isRunning()) return;
 
-        EntityTaskTarget target = new EntityTaskTarget(player, scheduler, log);
+        OnlinePlayerTaskTarget target = new OnlinePlayerTaskTarget(player, scheduler, log);
+        int[] idleSteps = {0};   // this loop's current stretch of skipped steps; only its own thread touches it
         TaskHandle task = RepeatingTask.start(target, REGEN_PERIOD_TICKS, "health-regen", () -> {
+            // R3 (2026-12-19): dead or not valid (the death screen, or a moment nobody has found yet) -- pay nothing,
+            // read and write nothing in the store, and keep the loop. The first skipped step of a stretch says so.
+            if (player.isDead() || !player.isValid()) {
+                if (idleSteps[0]++ == 0) {
+                    log.info(RegenLines.idle(player.getName(), player.isDead(), player.isValid(), player.getHealth(),
+                            player.getGameMode().name().toLowerCase(Locale.ROOT), player.getWorld().getName(),
+                            tick.getAsLong()));
+                }
+                return true;
+            }
+            if (idleSteps[0] > 0) {
+                log.info(RegenLines.resumed(player.getName(), idleSteps[0], tick.getAsLong()));
+                idleSteps[0] = 0;
+            }
+
             // Not yet bootstrapped: skip rather than throw. current/max THROW for an untracked id.
             // Health registers synchronously in PlayerHealthSystem.onJoin, so this is the edge.
             if (!stats.tracks(id)) return true;
@@ -127,7 +173,7 @@ public final class HealthRegenSystem {
             // HealthChange consumer see regeneration exactly as they see any other heal. Self-dealt:
             // the player is both target and dealer, which is what a passive heal is.
             stats.heal(id, healed, id, true);
-            return true; // never done: runs until the player quits or dies
+            return true; // never done: runs until the player quits (a death no longer ends it, 2026-12-19)
         }, () -> tasks.remove(id));
 
         // start() only SCHEDULES the first tick, so the task cannot have stopped -- and its onStop

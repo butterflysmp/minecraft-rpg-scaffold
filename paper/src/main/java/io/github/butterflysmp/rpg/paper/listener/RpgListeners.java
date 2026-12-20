@@ -3573,7 +3573,9 @@ public final class RpgListeners implements Listener {
                 weapons, adapters, Bukkit.getCurrentTick());
         nameplates.onViewerJoin(event.getPlayer());    // restart the per-viewer nameplate LOS loop
         statsBar.onRespawn(event.getPlayer());         // restart the action-bar loop, dead since the death screen
-        healthRegen.onRespawn(event.getPlayer());      // and the regeneration loop, dead for the same reason
+        // The regeneration loop is NOT dead here since 2026-12-19 (Ben's bug: it runs while he is online, and a death no
+        // longer ends it), so this usually finds it running and does nothing; it restarts one whose body threw.
+        healthRegen.onRespawn(event.getPlayer());
         // NOT a leak fix -- a CORRECTNESS one. onQuit does not run on death and onEntityRemove filters
         // players out, so without this a player who died mid-window respawns still holding it and the
         // next environmental hit inside WINDOW_TICKS is absorbed. Respawning into lava or a wall is

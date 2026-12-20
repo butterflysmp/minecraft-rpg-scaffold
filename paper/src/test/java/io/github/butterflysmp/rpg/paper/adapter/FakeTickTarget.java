@@ -45,7 +45,14 @@ final class FakeTickTarget implements RepeatingTaskTarget {
     /** The causes, kept beside {@link #failures} so a row can assert the ORIGINAL throwable survives. */
     final List<RuntimeException> failureCauses = new ArrayList<>();
 
+    /** Every {@code stoppedInactive} report, newest last: the loop names, recorded for the R5 rows. */
+    final List<String> inactiveStops = new ArrayList<>();
+
     @Override public boolean isActive() { return active; }
+
+    @Override public void stoppedInactive(String loopName) {
+        inactiveStops.add(loopName);
+    }
 
     @Override public void loopFailed(String loopName, RuntimeException cause) {
         failures.add(loopName);
