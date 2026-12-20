@@ -6751,3 +6751,28 @@ is being built: update 6's contents are Ben's to name.
 - **Pre-existing, unchanged:** a player holding a NORMAL-GAME Mending item has that item repaired first, and an orb
   it uses up entirely never reaches lifetime XP. None of our items carries it.
 - **CI on `b3a2aa0e` (READ):** pull_request completed success | push completed success
+
+### 2026-12-20, 12:58 (clock read). #642 (INSTANT BEAMS) IS UP AND READ; THE SEAT'S DELAY FIGURE WAS LOW; ITS REVIEWER AND THE NUMBER BUILDER START
+
+- **THE SEAT'S FIGURE WAS LOW (told to Ben):** the seat told Ben the delay at 96 blocks was "0.3 to 0.45 seconds",
+  its arithmetic. EXECUTED by the builder over `ChunkTraversal.segmentEndpoints`: 96 blocks crosses 6 planes
+  straight (0.3 s), and up to 10 at the worst angle (0.5 s, at 30.4 degrees); 35 blocks crosses up to 4 (0.2 s, as
+  told). The maximum was 0.5, not 0.45.
+- **PR #642, `u6/i-instant-beams` = `616690d8` on `u6/d-mending` `b3a2aa0e`, `Tier: FULL (reason 1)`** (READ: 10
+  files, none frozen; CI in progress when read). **READ BY THE SEAT, every changed main line:** the port method
+  `CombatWorld.continueAt(near, task)`; `stepRay` and `stepSweep` hand the next segment to it, asked at the MIDPOINT
+  of the next segment (never the plane itself); `PaperCombatWorld.continueAt` runs inline when
+  `Scheduler.ownsChunk` (default false; `PaperScheduler`: `Bukkit.isOwnedByCurrentRegion`) and else schedules one
+  tick later as before; a `RAY player= source= fired= tick= waited= length= planes= columns=` trace line. No defect
+  seen.
+- **The builder's word:** the block trace does not load chunks (`getBlockStateIfLoaded`, READ in the jar); that the
+  entity lookup loads none is INFERRED (given to the reviewer to settle). From the press to the hurt: the cast runs
+  at P+1 (the one `onRegion` hop every weapon cast shares) and the ray now resolves there at any range; the beam is
+  drawn at P+2. Five mutations red. Suite core 4095 / storage 138 / paper 4494, 0 failures; sweep CLEAN. Five
+  `CastExecutorTest` rows were moved onto the not-owning path to keep their per-tick assertions. Stale passages in
+  eight frozen gate documents are listed in its report (none edited).
+- **Launched:** a first-pass reviewer for #642 (Sonnet, read-only; `u6\review-instant-beams.md`). **The number
+  builder** (SONNET, worktree, as Ben ruled; `u6\brief-numbers.md`; branch `u6/m-numbers` from `616690d8`, base
+  `u6/i-instant-beams`; `Tier: LIGHT (number change)`): Focused Beam range 48 -> 96; Polished Scepter `[4, 8, 12]`
+  -> `[10, 20, 30]`. Two writers: the class changes and the numbers.
+- **The two lines:** g -> c -> d -> i -> m; and g -> h -> j -> k -> l. Queued: the join, the tidy piece.
