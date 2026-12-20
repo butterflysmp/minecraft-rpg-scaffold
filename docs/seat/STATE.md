@@ -6951,3 +6951,32 @@ is being built: update 6's contents are Ben's to name.
 - **With the tidy piece Update 6's built content is: #633 to #645 and the tidy PR.** Ben has NOT said Update 6 is
   complete. OPEN FOR BEN, asked, unanswered: overlapping trails burning 20 a second.
 - **Writers now: one.**
+
+### 2026-12-20, 15:19 (clock read). THE TIDY PIECE IS UP: #646, READ BY THE SEAT; T10 (a) RULED, ONE FOLLOW-UP ASKED
+
+- **PR #646, `u6/n-tidy` = `3b952cd9` on m `c4781a4d`, `Tier: FULL (reason 1)`** (FULL by path: it touches main
+  sources under `core/**/ability/**` and others; it changes nothing a player feels). 42 files, 0 frozen, 0
+  `flavor:` lines, no non-comment YAML line (all READ). CI when read: pull_request completed success | push completed success.
+- **READ BY THE SEAT, every changed non-comment main line: no defect seen.** `ServerPackCheck.PACK_ITEMS` and
+  `namedItems()` (the none-set WARNING now names nine items); `RpgPlugin`'s "Expected 6." dropped;
+  `EnchantRollItems.slotLabel(slot, gearClass)` (dev label); `ElementResetNotice.pending(...)` split out, same
+  short-circuit; a third `CombatWorld.traceNamed(casterId, Combatant body, line)` used by Purify's heal and dead lines
+  (the target named by its type from the body handed to the link, as the id form names it); `charges` and
+  `ownScoreFor` swapped back under their own javadocs. The rest is comments and tests.
+- **The builder's word:** T1 to T4, T6 to T9, T10 (b), T11, T12 built; 19 mutations red then restored; suite core
+  4139 / storage 155 / paper 4522, 0 failures; sweep CLEAN with its control line. One red run on the way (a comment
+  between an `if` and its `else` broke a source pin; the comment was moved, the pin untouched).
+- **T10 (a), the builder STOPPED on the item as briefed:** `on_hit` is NOT the only list: a dash's `on_land` (and an
+  aspect's `add_on_land`) can nest a damage, and `gear_score: own` parses there, but `ownScoreFor` asks
+  `ability.onHit()` only, so it would be scored at 100. No shipped content does it (`on_land` only in
+  `sunder.yml`, `add_on_land` only in `thrash.yml`; `gear_score: own` only in the two Shatter Step files).
+  **RULED (the seat READ `CastExecutor` at this head: the one `source` Caster of `commit` is what the landing
+  applies `dash.onLand()` with):** A1 `ownScoreFor` also asks a dash's `on_land`; a row and a mutation. A2
+  `landVanillaShot` and summon casts keep BASELINE, NOT changed (a shot's scores are captured at release): a javadoc
+  line, and the shipped-content pin in `ShatterStepContentTest` is read and widened if a path is uncovered.
+  One follow-up commit on `u6/n-tidy`; the builder was RESUMED with it.
+- **GATE NOTES from this piece:** the none-set `PACK` WARNING's nine names (a non-dev boot only); `/rpg enchant
+  rollstats` on armour: four unlabelled lines; a Purify heal on a body in another world names it by type, not "gone".
+- **Left, said by the builder:** frozen `GATE-third-update.md` still cites the old test name
+  `r0_thePackLine_unchanged`; two other orphaned javadocs; helpers named `classItem` / `classAccessory`.
+- **Writers now: one.**
