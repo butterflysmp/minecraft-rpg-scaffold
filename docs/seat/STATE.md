@@ -5841,3 +5841,32 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **Ben, 2026-12-20, typed to the seat, in answer to "Are you ready for me to boot the dev server for this gate?":** *"ready"*.
 - **The seat's approval (C1):** the code of #612 to #629 and the gate #630 at `0bb7ec8f9306885a0ea885c779e97e9068f67af4`, each read from origin (the entries above); CI green on that head.
 - The boot follows `.claude/rules/booting.md` and the gate's C1 to C15, each ticked in the readings. Boot command: `./scripts/dev-server.sh --refresh-content`, its console fed from a file. Scratch: `boot5`.
+
+### 2026-12-20, 07:58 (clock read). UPDATE 5'S GATE IS BOOTED AND READ: 41 ROWS RAN, NONE FAILED, NONE VOID. READINGS AT `cfb414a9`. NEXT IS STOP 2
+
+- **The boot.** Ben's typed "ready". Checklist C1 to C10 ticked (sweep CLEAN 2951 files 0 MIXED; backup
+  `rpg-run-backups\2026-12-20-pre-fifth-update`; only java.exe was IntelliJ's helper pid 24184). "BOOTING NOW" in
+  its own message; boot of `0bb7ec8f` with `--refresh-content`. R0 read at 07:42:20 with nobody online, every line
+  as predicted (build line, 13 of 13 pairs, 14 lines, 169 commands parsed, one failure = the control). "R0 PASSED"
+  sent; Ben joined 07:43:02, ran `/rpg selftest fifth-update` 07:43:09, restored 07:46:34, his `/stop` 07:47:23.
+  Feeder (pid 1884, mine) stopped after; tail count 0.
+- **The run (READ by the seat from the copied log, 523579 bytes).** 41 of 41 rows, 0 HURT, 0 warnings, 0 exceptions.
+  28 SAME to the letter. 13 SAME in the testing clause with a wrong word in the prediction; the game right in each;
+  no re-run by the failed-clause rule. ASK1 "yes". C15: 0 / 0 / 0, control 3.
+- **THE SEAT WAS WRONG (approved rows with wrong predictions):** ten rows (BL2, MR1 to MR6, BF1, BF2, CB1) give a
+  test zombie's health out of 1000; it is out of 5000 (MOBSEED max=5000; the fourth update's boot read the same).
+  BL3 predicted `cancelled=false` (reads true, vehicle = the blaze) and `onGround=true` (read 2 ticks after the
+  dismount, mid-drop). VS1 predicted `item=voidren_...` (the probe prints the material; READ `itemId`). EL3
+  predicted the material in upper case. LESSON for the next gate brief: a summoned zombie's custom health is 5 x its
+  `max_health`; the ARMOR probe prints materials; a `SELF` straight after a dismount is mid-air.
+- **C14.** World and game rules back as before. Profile: lastSeen and health (350 to 458 of the new 500) moved.
+  Respawn point now the pad's F (unset before). His saved inventory lacks three weapons and four copper pieces:
+  HIS OWN HAND after the restore (`RUN RESTORED ... armour=4`; statistics `drop` 1581 to 1588, +1 each). Not a
+  finding and not offered back.
+- **Recorded.** 128 lines appended to `docs/gates/GATE-fifth-update.md` (1052 above byte-identical, CRLF kept);
+  commit `cfb414a941135725c10996aa832361286530a5e6` on `gate/fifth-update`, plain push, read back from the wire.
+  PR #630 title and body updated and read back (title now "... (RUN 2026-12-20: 41 rows, none failed)"; the squash
+  subject is still given explicitly). CI on `cfb414a9` was in progress when this was written.
+- **Still unknown:** the regeneration trigger. **Still unread by any boot:** the gate's UNREAD list.
+- **NEXT:** read CI on `cfb414a9`; tell Ben; STOP 2: ask "good to merge" for #611 and #612 to #630. Merge
+  nothing before his typed words. Scratch: `boot5\` (log, digest, readings, before/after dumps).
