@@ -6733,3 +6733,21 @@ is being built: update 6's contents are Ben's to name.
   builder** (Opus, worktree; `u6\brief-instant-beams.md` re-pointed at `u6/d-mending` `b3a2aa0e`; branch
   `u6/i-instant-beams`). Two writers: the class changes (pieces two and three) and instant beams.
 - **The two lines:** g -> c -> d -> i; and g -> h -> j -> k -> l. Queued: the number piece, the tidy piece, the join.
+
+### 2026-12-20, 12:39 (clock read). #641 REVIEWED: NO BLOCKING DEFECT
+
+- **The review of #641 (Sonnet, read-only; javap on the server jar, no test run), its word:** no XP lost or
+  doubled, no item duplicated, no locked or unselected Mending repairing. `callPlayerExpChangeEvent` has ONE caller
+  in the server jar (`ExperienceOrb.playerTouch`, after the normal game's own repair and only when something is
+  left), so only picked-up orbs reach the handler; `CraftPlayer.giveExp` raises no event. The handler is the only
+  listener of the event in main; lifetime XP takes the whole pickup once and never re-reads the event. The held
+  stacks are live mirrors, so the write-back cannot duplicate or hit another item. A not-yet-converted weapon or
+  armour piece is never offered Mending (`has` answers from the definition). The narrowed hover needle still has a
+  control.
+- **For the gate:** `mendOnPickup` is executed by no test (its wiring is source-pinned): the write-back, the damage
+  change and the `MENDING` line are unread until a boot. A row spawns an orb of a known value at the player with a
+  damaged Mending tool in hand, and reads the line, the damage and the XP bar. Also unread: whether writing the
+  elytra back to the chest slot raises an armour-change event.
+- **Pre-existing, unchanged:** a player holding a NORMAL-GAME Mending item has that item repaired first, and an orb
+  it uses up entirely never reaches lifetime XP. None of our items carries it.
+- **CI on `b3a2aa0e` (READ):** pull_request completed success | push completed success
