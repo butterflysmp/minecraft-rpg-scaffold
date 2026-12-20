@@ -6776,3 +6776,24 @@ is being built: update 6's contents are Ben's to name.
   `u6/i-instant-beams`; `Tier: LIGHT (number change)`): Focused Beam range 48 -> 96; Polished Scepter `[4, 8, 12]`
   -> `[10, 20, 30]`. Two writers: the class changes and the numbers.
 - **The two lines:** g -> c -> d -> i -> m; and g -> h -> j -> k -> l. Queued: the join, the tidy piece.
+
+### 2026-12-20, 13:03 (clock read). #642 REVIEWED: NO BLOCKING DEFECT; FOUR POINTS RECORDED ON THE PR, THE COMMENTS QUEUED FOR THE TIDY PIECE
+
+- **The review of #642 (Sonnet, read-only; javap on the server jar, no test run), its word:** nothing changed in
+  which body is struck, pierce counts, draw order, damage or kill credit. The hand-off is the LAST statement of both
+  steppers, so nothing reads state after the nested step ran; `carried` is an immutable copy. `isOwnedByCurrentRegion`
+  is `Thread.currentThread() instanceof TickThread` on Paper: true on the main thread, false elsewhere, never a throw.
+  SETTLED in the jar: neither the block trace nor the entity lookup loads a chunk.
+- **Its four points, RULED: no change to the commit; recorded in the PR description by the seat (READ back):**
+  (1) the beam is DRAWN one tick after the damage (`presentAlong` -> `onRegion`), all at once: the PR's "drawn in the
+  tick it is fired" was one tick generous; a gate row reads the draw at T+1. (2) the not-owned hand-off is scheduled
+  at the next segment's midpoint, not the plane: a correction on the Folia path, not "unchanged". (3) a throw in a
+  later segment now unwinds into the caller (a volley's remaining shots); segment 0 always had that exposure and no
+  shipped effect throws: recorded, NOT guarded (a guard needs a reachable input). (4) stale "one column per tick"
+  sentences in three weapon files, `CastSpec`, one test and `PaperCombatWorld.castRay`'s javadoc.
+- **`boltor.yml` carries an author's note "FLIGHT TIME IS A FEATURE HERE, NOT A LIMITATION".** It is a note in the
+  file, not a ruling found in `standing-decisions.md` or `CLAUDE.md`. Ben's "yes" of 2026-12-20 named the Boltor.
+  Told to Ben, so that he knows the old note is overturned by his word.
+- **Queued (`u6\tidy-queue.md` T7, T8), at the TIP, so the number builder's base does not move:** the stale
+  sentences; a -z and a diagonal ownership row; the two javadoc notes.
+- **CI on `616690d8` (READ):** pull_request success, push success.
