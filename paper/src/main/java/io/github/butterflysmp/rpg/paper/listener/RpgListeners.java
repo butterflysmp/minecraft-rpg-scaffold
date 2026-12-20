@@ -3573,8 +3573,9 @@ public final class RpgListeners implements Listener {
                 weapons, adapters, Bukkit.getCurrentTick());
         nameplates.onViewerJoin(event.getPlayer());    // restart the per-viewer nameplate LOS loop
         statsBar.onRespawn(event.getPlayer());         // restart the action-bar loop, dead since the death screen
-        // The regeneration loop is NOT dead here since 2026-12-19 (Ben's bug: it runs while he is online, and a death no
-        // longer ends it), so this usually finds it running and does nothing; it restarts one whose body threw.
+        // 2026-12-19 (Ben's bug, "players don't regenerate health at all"): the regeneration loop is NOT dead here. It
+        // runs while he is online, and a death only makes it skip steps. This call ALWAYS cancels the loop he has and
+        // starts a fresh one, so a respawn leaves exactly one loop whatever state the old handle was in.
         healthRegen.onRespawn(event.getPlayer());
         // NOT a leak fix -- a CORRECTNESS one. onQuit does not run on death and onEntityRemove filters
         // players out, so without this a player who died mid-window respawns still holding it and the
