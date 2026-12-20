@@ -6816,3 +6816,42 @@ is being built: update 6's contents are Ben's to name.
   thousand tokens for BOTH changes. Update 5's five number changes used 156 to 277 thousand EACH, on Opus.
 - **The class builder has pushed `u6/k-shatter-step` = `98a6c0fc`** (seen on the wire; no report yet).
 - **Writers now: one** (the class changes). The tidy piece waits for the join, because it touches both lines.
+
+### 2026-12-20, 13:39 (clock read). THE CLASS PIECES ARE UP: #644 (SHATTER STEP) AND #645 (PURIFY), BOTH READ BY THE SEAT; TWO REVIEWS RUNNING; THE JOIN IS BRIEFED
+
+- **The class builder reported, no STOP in pieces two and three.** Wire (READ): `u6/k-shatter-step` = `98a6c0fc` on j
+  `3f69152c` (**PR #644**, `Tier: FULL (reason 5)`); `u6/l-purify` = `f12eddd3` on k (**PR #645**,
+  `Tier: FULL (reason 5)`). 0 frozen files and 0 `flavor:` lines in both diffs (READ).
+- **CI (READ):** `98a6c0fc` pull_request success, push success. `f12eddd3` push success; pull_request FAILED on the
+  known Maven download (`wget: Failed to fetch ...apache-maven-3.9.9-bin.zip`), re-run by the seat, in progress.
+  `7408d69b` (#643) pull_request success, push success.
+- **#644, READ BY THE SEAT, every changed main line and the three content files: no defect seen.** `shatter_step.yml`
+  (dash 12, cooldown 160, mana 30; `damage 40, element kinetic, gear_score: own`; knockback 1.0); `second_step.yml`
+  (`recast` of its own target, window 60: the first cast's cooldown is stamped 60 ticks longer and a repeat re-stamps
+  the normal cooldown, costing no mana, `AbilityService.recastRepeat`); `fragment_ember_step.yml` (a `trail`: width 2,
+  100 ticks, a burn every 20, `damage 10, element fire, gear_score: own`, the `ember_trail` visual every 5).
+  `EffectSpec.Damage` gains `scoredBy` (HELD by default, so nothing else moves; `withAmount` keeps it at every
+  rebuild site in the diff). `PaperCombatWorld.ownScoreOf` = `GearScoreItems.averageOf`, BASELINE for a non-player.
+  Build schema 2 -> 3 (`ember_step` -> `shatter_step`; `cinder_wake` emptied).
+- **#645, READ BY THE SEAT, every changed main line and `purify.yml`: no defect seen.** `purify.yml` (cooldown 600,
+  mana 40, self cast; radius 8, ten heals of 10 every 20 ticks). `Purification.isAlly`: himself; else a PLAYER or
+  SUMMON body, allied, alive, within 8. `BukkitCombatant.cleanse` on the target's own thread: Scorch, Withering,
+  Freeze, Rooted, Soaked, every HARMFUL potion effect, fire ticks. A recast replaces the heal chain
+  (`Regimens`). Build schema 3 -> 4 (`solar_grenade` emptied everywhere, `solar_lance` in the Fire Mage cell only,
+  `lingering_sun` emptied). `solar_grenade.yml` and `lingering_sun.yml` deleted.
+- **THE SEAT'S OWN OPEN POINT ON #645, put to the reviewer as its first question:** the HARMFUL sweep removes
+  levitation, slowness and the rest from the caster and his allies. If one of OUR OWN mechanisms uses such an effect
+  on a player (an ultimate's float, a channel), Purify would break it. Not yet read.
+- **The builder's word:** k: core 4073 / storage 150 / paper 4492; l: core 4080 / storage 155 / paper 4496, 0
+  failures; 11 + 10 mutations red (two source-pin blind spots stayed green and are said); sweep CLEAN with its control
+  line. Trail Scorch figures EXECUTED by it. HARMFUL list (16) READ by it from the server jar.
+- **The builder's calls, to tell Ben:** the first heal lands one second after the cast; Rooted, Freeze and Soaked end
+  at the next tick; a dash and its Second Step lay two trails that overlap; `rooted.yml` kept (`/rpg apply` uses it)
+  and the rooted_TEMP fixture left with Solar Grenade.
+- **Two first-pass reviews launched (Sonnet, read-only, by SHA):** `u6\review-shatter-step.md`, `u6\review-purify.md`.
+- **THE JOIN, briefed (`u6\brief-join.md`), NOT launched until the two reviews are in:** `git merge-tree` of the two
+  tips (READ): 13 files touched by both lines, NINE conflict, all tests or `docs/PLAYTEST.md` (`FakeWorld`,
+  `WhisperVoidPullShotTest`, `LiveLoadedLinesTest`, five `Gate*NumbersTest`); four main files merge clean
+  (`CastExecutor`, `CombatWorld`, `PaperCombatWorld`, `RpgListeners`). Line A (c, d, i, m) is rebased onto l; line B
+  does not move, so a follow-up on k or l stays possible. Each new head must build on its own.
+- **Writers now: none.** Two reviewers.
