@@ -6015,3 +6015,24 @@ Ben's choices, each the option's own label, 2026-12-19:
 **STILL OPEN.** Everything in the notes' section C. FIRST for the next base: `scripts/check-absorbed.sh`'s here-string.
 Then the `gate-tiers.md` PR and the roles row for Ben's two rulings of today. Scorch and Ignite wait on Ben. No stack
 is being built: update 6's contents are Ben's to name.
+
+### 2026-12-20, 09:03 (clock read). CI GREEN ON #631. BEN: "Go ahead and start with that". THE SCRIPT FIX IS WITH A BUILDER; THE RULE IS PR #632; THE RULE BOOK HAS THE NUMBER-CHANGE ROW
+
+- **CI on #631 (`73822371`):** pull_request success, push success (READ, 08:58).
+- **Ben was told** the merge was done, the jar's path, what to watch on the live server, and: "What I'd build first
+  next, unless you say otherwise: the fix for the script that froze during this merge (it will freeze every future
+  merge), and the rules pull request for your two rulings." **Ben, verbatim:** "Go ahead and start with that".
+- **Update 6, piece 1, with a builder (Opus, worktree):** `u6/a-check-absorbed-pipe` from `docs/fifth-update-notes`
+  `73822371`. Brief in scratch `u6\brief-check-absorbed.md` (58 lines): the seat rules the mechanism
+  (`printf '%s\n' "$HISTORY" | awk`); the builder reproduces the hang first (a STOP if it does not hang), proves
+  byte-identical output on a 799-commit base before and after, mutates the positive control, adds one unit test that
+  keeps a here-string out of the script, and READS `check-crlf.sh`'s two here-strings. Expected LIGHT. Not yet reported.
+- **PR #632, `docs/number-change-rule` `1789c38c` on `docs/fifth-update-notes`, written by the seat (rules and docs
+  only):** `.claude/rules/gate-tiers.md` gains section 1a (26 added, 1 changed) and `CLAUDE.md`'s pointer gains a dated
+  sentence (5 added, 1 changed). Stop 6: Ben's ruling of today is the word for writing it; it merges only on his
+  "good to merge". **The four limits in 1a are the seat's wording, marked so in the file and to be shown to Ben.**
+  The seat reads the ruling to cover a number in Java on a FULL path; Ben was told and has not corrected it.
+  To be restacked above the builder's branch when that is on the wire. CI not yet read.
+- **This commit also edits `RULEBOOK.md`** (sections 4 and 12, on Ben's "yes let's do that"): the roles table gains
+  "Builder of an update's number changes: Sonnet", with a dated note of the question, his answer and the measured
+  basis; section 4 gains the rule that number changes are queued and built together, and the third tier line.

@@ -171,8 +171,15 @@ it knows only that message and the repo. In this order:
 **RULE. Placeholders.** Where Ben gave no number, name or wording, the content says `SEAT PLACEHOLDER <date>`, and the
 item is listed OPEN FOR BEN in the report and in `STATE.md`.
 
-**RULE. Tiers and stacks** (**POINTER**: `.claude/rules/gate-tiers.md`). Every PR body opens `Tier: LIGHT` or
-`Tier: FULL (reason n)`. PRs are stacked, each on the one below, with the stack's ONE gate branch last. A LIGHT PR
+**RULE. Number changes are queued and built together** (Ben, 2026-12-20: "Skip gates for pure number changes", and
+"yes let's do that" to batching them for a Sonnet builder; section 12). When Ben asks for a pure number change, the
+seat records it in `STATE.md` with his words, tells him it is queued, and launches no builder for it. Late in the
+update, or sooner on his word, the queue goes out as ONE brief to ONE Sonnet builder and comes back as ONE PR that
+opens `Tier: LIGHT (number change)`. It gets no gate rows; a unit test pins each new value; the seat reads its diff
+from origin once. A change that is more than a number is built the ordinary way.
+
+**RULE. Tiers and stacks** (**POINTER**: `.claude/rules/gate-tiers.md`). Every PR body opens `Tier: LIGHT`,
+`Tier: LIGHT (number change)` or `Tier: FULL (reason n)`. PRs are stacked, each on the one below, with the stack's ONE gate branch last. A LIGHT PR
 with something to see adds a line to `docs/PLAYTEST.md`. Fold small items into work that is happening anyway: too many
 small PRs was a real cost.
 
@@ -419,9 +426,17 @@ the outgoing seat's draft. The models marked * are its guess at "cheaper".
 |---|---|---|---|
 | **Lead (the seat)** | Fable | talk to Ben; rule mechanism; write briefs; review from origin; approve boots and merges; update `STATE.md` | write production code, content or tests; boot or merge without Ben's words |
 | **Builder** | Opus | write code, tests and content from a brief; commit and push its own branch; open its PR; STOP | rule a STOP; touch a branch it was not given; boot; merge; write a flair line |
+| **Builder of an update's number changes** | Sonnet | the same as a builder, for the ONE PR that holds every pure number change of an update (`gate-tiers.md`, section 1a) | the same as a builder; build anything that is more than a value, its comment, a tooltip's figure and the tests that pin it (it STOPs) |
 | **Searcher** | Haiku* | read and search the repo; report file and section | edit anything; state a server or library fact (those are READs, and go to the builder or the lead) |
 | **Test runner** | Haiku* | run `./mvnw` and `check-crlf.sh`; report counts and failures word for word | edit anything; summarise a failure in place of quoting it |
 | **First-pass reviewer** | Sonnet* | read one PR's diff from origin against its brief and the FULL list; report findings | approve; edit; review a change it wrote |
+
+> **ADDED 2026-12-20, ON BEN'S WORDS: the row "Builder of an update's number changes".** Ben asked whether a lower
+> model for very small changes would save tokens. The seat measured this session's helpers (the harness's per-run
+> figure): the five number-change builders of update 5 used 156336 to 276657 tokens each, 1031171 together, against
+> 187091 to 365763 for a feature build, because a builder's cost is its fixed overhead and not the size of the change.
+> The seat asked: "Do you want pure number changes batched into one piece per update and built by Sonnet?" Ben typed:
+> **"yes let's do that"**. Sonnet is no longer only a first-pass reviewer; it never reviews the PR it built.
 
 **Open points in this draft, each Ben's or the new seat's to settle:**
 
