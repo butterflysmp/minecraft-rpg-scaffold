@@ -243,6 +243,16 @@ public final class EnchantMenu extends Menu {
                 .orElse(io.github.butterflysmp.rpg.core.weapon.RangerType.BOW);
     }
 
+    /**
+     * THE DEFENSE REWORK (Ben, 2026-12-20): the score of the piece on the table as its Defense reads it, so a Protection
+     * line (the hover's current, next and every-level lines, and the click's feedback) says what that level adds ON THIS
+     * PIECE. A weapon reads its own score here and no arm but DEFENSE reads it.
+     */
+    private int placedPieceScore() {
+        return io.github.butterflysmp.rpg.paper.health.DefenseModifierItems.pieceScore(
+                getInventory().getItem(INPUT_SLOT), adapters.keys(), armor);
+    }
+
     private PlacedGear resolveGear(ItemStack placed) {
         if (placed == null || placed.getType().isAir()) return null;
 
@@ -594,7 +604,8 @@ public final class EnchantMenu extends Menu {
 
         List<io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Line> lines = EnchantCellLines.of(candidate, active,
                 definition,
-                level -> EnchantEffectLine.bare(definition, level, lineClass, adapters.weapons()::find, placedStoreType()),
+                level -> EnchantEffectLine.bare(definition, level, lineClass, adapters.weapons()::find, placedStoreType(),
+                        placedPieceScore()),
                 bookshelfPower);
 
         Component title = MenuIcons.line(lines.get(0).text(), EnchantMenuLayout.columnDye(slot, heldClass).color());
@@ -849,7 +860,7 @@ public final class EnchantMenu extends Menu {
         EnchantDefinition enchant = adapters.enchants().find(enchantId).orElse(null);
         int level = after.activeLevel(enchantId);
         String effect = EnchantEffectLine.of(enchant, Math.max(1, level), AccessoryTable.lineClass(heldClass, enchant),
-                adapters.weapons()::find, placedStoreType());
+                adapters.weapons()::find, placedStoreType(), placedPieceScore());
 
         return switch (intent) {
             // The spend is named on the two arms that spend, and NOT on ACTIVATE -- whose silence

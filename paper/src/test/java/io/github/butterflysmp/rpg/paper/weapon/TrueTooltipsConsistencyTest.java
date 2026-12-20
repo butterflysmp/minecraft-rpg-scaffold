@@ -16,7 +16,6 @@ import io.github.butterflysmp.rpg.core.enchant.EnchantRoll;
 import io.github.butterflysmp.rpg.core.enchant.EnchantState;
 import io.github.butterflysmp.rpg.core.enchant.Growth;
 import io.github.butterflysmp.rpg.core.enchant.ManaBank;
-import io.github.butterflysmp.rpg.core.enchant.Protection;
 import io.github.butterflysmp.rpg.core.weapon.ArmorDefinition;
 import io.github.butterflysmp.rpg.core.weapon.ArmorLoreLines;
 import io.github.butterflysmp.rpg.core.weapon.GearDefinition;
@@ -64,7 +63,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Shatter Caps on a spread; Airburst on a body that reaches its split; a granted orb's shot) and prices each hit's ITEM
  * term with {@code HitDamage.hitBase} at the player's bonus 0, from the enchant curves themselves
  * ({@code damageAt}, {@code orbShotAmount}). Armor and shields are priced by the reconcile's own functions
- * ({@code Protection.effectiveDefense}, {@code Growth}/{@code ManaBank.contribution}, {@code Bulwark.effectiveDr}).
+ * ({@code GearScore.armorDefense} (until 2026-12-20 {@code Protection.effectiveDefense}), {@code Growth}/{@code ManaBank.contribution}, {@code Bulwark.effectiveDr}).
  *
  * <p><b>Nothing-else-moves:</b> where the engine says an enchant changes none of the item's numbers (Polished Scepter,
  * Early Toll, Deft Hands, Expanded Quiver, the conditional ones), the whole tooltip must equal the bare one. That is
@@ -391,8 +390,12 @@ class TrueTooltipsConsistencyTest {
                         EnchantState state = activeAt(e, level);
                         List<String> lore = plain(ArmorItems.statLore(a, state, c.enchants(), OptionalInt.of(score)));
                         String label = a.id() + " + " + e + " " + level + " @" + score;
-                        double defense = Protection.effectiveDefense(GearScore.scaledDefense(a.defense(), score),
-                                EnchantValues.totalFor(state, c.enchants(), EnchantEffect.DEFENSE));
+                        // RESTATED 2026-12-20 (the Defense rework; Ben: "Per piece: Defense = (base + 25 + Protection) x
+                        // score/100 - 25"): the scan's one function, GearScore.armorDefense, with the piece's score as the scan
+                        // reads it (an unscored piece reads 100). It was effectiveDefense(scaledDefense(defense, score), protection).
+                        double defense = GearScore.armorDefense(a.defense(),
+                                EnchantValues.totalFor(state, c.enchants(), EnchantEffect.DEFENSE),
+                                GearScore.pieceScore(a.unscored(), OptionalInt.of(score)));
                         // RESTATED 2026-12-19 (the elytra, E9: "A piece with 0 Defense shows no Defense line"): a resolved
                         // Defense of 0 is shown as NO line; every other value as before.
                         if (ArmorLoreLines.showsDefense(defense)) {

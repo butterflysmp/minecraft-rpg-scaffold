@@ -4,6 +4,7 @@ import io.github.butterflysmp.rpg.core.enchant.DamageEnchants;
 import io.github.butterflysmp.rpg.core.enchant.EnchantCurve;
 import io.github.butterflysmp.rpg.core.enchant.Unbreaking;
 import io.github.butterflysmp.rpg.core.weapon.GearClass;
+import io.github.butterflysmp.rpg.core.weapon.GearScore;
 import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
 
 /**
@@ -108,6 +109,25 @@ public final class EnchantEffectLine {
     public static String bare(EnchantDefinition definition, int level, GearClass heldClass,
             java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.WeaponDefinition>> weapons,
             io.github.butterflysmp.rpg.core.weapon.RangerType storeType) {
+        // No item: a DEFENSE line shows its authored points (the Defense rework, 2026-12-20).
+        return bare(definition, level, heldClass, weapons, storeType, GearScore.BASELINE);
+    }
+
+    /**
+     * THE DEFENSE REWORK (Ben, 2026-12-20): the same, on an armour piece at {@code pieceScore}. A DEFENSE enchant's line
+     * then says what that level really adds on THAT piece, {@code points x score / 100} ({@link GearScore#protectionOnPiece}):
+     * Ben, "+9 per piece at score 100 becomes +36 per piece at score 400". Every other arm ignores the score.
+     */
+    public static String of(EnchantDefinition definition, int level, GearClass heldClass,
+            java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.WeaponDefinition>> weapons,
+            io.github.butterflysmp.rpg.core.weapon.RangerType storeType, int pieceScore) {
+        return " (" + bare(definition, level, heldClass, weapons, storeType, pieceScore) + ")";
+    }
+
+    /** See {@link #of(EnchantDefinition, int, GearClass, java.util.function.Function, io.github.butterflysmp.rpg.core.weapon.RangerType, int)}. */
+    public static String bare(EnchantDefinition definition, int level, GearClass heldClass,
+            java.util.function.Function<String, java.util.Optional<io.github.butterflysmp.rpg.core.weapon.WeaponDefinition>> weapons,
+            io.github.butterflysmp.rpg.core.weapon.RangerType storeType, int pieceScore) {
         if (definition == null) return "unknown enchant -- grants nothing";
 
         // No default arm, deliberately -- the same discipline as WeaponClassLabel.of. A third
@@ -201,8 +221,14 @@ public final class EnchantEffectLine {
                 // THE SAME WORD THE ITEM USES: ArmorLoreLines.DEFENSE_LABEL prints "Defense" on the
                 // piece itself, so the enchant that modifies that stat must not call it something
                 // else. Same rule the BLOCK_DR arm follows for "Damage Reduction".
-                double points = EnchantCurve.valueAt(definition.valueByLevel(), level);
-                yield String.format("+%.0f Defense", points);
+                //
+                // THE DEFENSE REWORK (Ben, 2026-12-20: "+9 per piece at score 100 becomes +36 per piece at score
+                // 400"): what this level really adds ON THE PIECE, at its score. With no item, pieceScore is 100 and
+                // the line is the authored points, as before. TRIMMED, not rounded (CC'S CALL 2026-12-20; it was "%.0f"):
+                // 3 at 150 is 4.5, which the piece's own Defense line prints as 4.5 (ArmorLoreLines.defenseValue's
+                // trim), and "+5" would claim half a point the piece does not get. Whole values read exactly as before.
+                double points = GearScore.protectionOnPiece(EnchantCurve.valueAt(definition.valueByLevel(), level), pieceScore);
+                yield "+" + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(points) + " Defense";
             }
             case MAX_HEALTH -> {
                 if (definition.gearClass() != heldClass) {

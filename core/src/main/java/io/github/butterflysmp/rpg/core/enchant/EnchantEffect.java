@@ -446,7 +446,7 @@ public enum EnchantEffect {
      *       {@code HealthRegen.perSecondFromPerFiveSeconds}, inside the one shared function.</li>
      *   <li>{@code CRIT_CHANCE}: read off the MAIN HAND only (MAIN_HAND_ONLY), in percent points where the accessory stat is
      *       a fraction: not a stat of the wearer.</li>
-     *   <li>{@code DEFENSE}: composed INTO the piece's own Defense ({@code Protection.effectiveDefense}), not a wearer sum.</li>
+     *   <li>{@code DEFENSE}: composed INTO the piece's own Defense ({@code GearScore.armorDefense} since 2026-12-20; it was {@code Protection.effectiveDefense}), not a wearer sum.</li>
      *   <li>{@code MAX_SOULS}: the accessory loader refuses that stat (the seat's U2). {@code COOLDOWN_REDUCTION},
      *       {@code DURABILITY}, {@code DAMAGE}, {@code BLOCK_DR}, {@code REFLECT}, {@code QUIVER_SIZE},
      *       {@code RELOAD_TIME}: no accessory stat. Every behaviour: not a stat.</li>

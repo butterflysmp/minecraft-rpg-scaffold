@@ -30,7 +30,7 @@ pieces:
   # defense: IS THE PIECE'S DEFENSE. (Rewritten 2026-11-25, the seat's A1.)
   #
   # This number is what a worn piece contributes to the Defense stat, scaled by the piece's own gear
-  # score (GearScore.scaledDefense: x score/100). DefenseModifierItems reads it through
+  # score (GearScore.armorDefense since 2026-12-20: (defense + 25 + Protection) x score/100 - 25; it was x score/100). DefenseModifierItems reads it through
   # ArmorDefenseSource, by the piece's tag and then by its MATERIAL, so an untagged diamond helmet off
   # a mob reads this same 15 at the base score (A3). Editing it buffs or nerfs the piece.
   #

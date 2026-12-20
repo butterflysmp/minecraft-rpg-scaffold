@@ -84,10 +84,16 @@ public record ArmorSetContributions(Map<AccessoryStat, Map<String, Double>> bySt
                     summons += (int) bonus.engineValue();
                     continue;
                 }
+                // THE DEFENSE REWORK (Ben, 2026-12-20: "3. Set bonus Defense (Diamond +20, Netherite +40): multiplied by
+                // the set's average gear score / 100"): a DEFENSE entry, and ONLY a DEFENSE entry, is multiplied by the
+                // average of the set's worn pieces' scores. Max Health, the regens and every other entry stay flat.
+                double amount = bonus.type() == ArmorSetBonus.Type.DEFENSE
+                        ? GearScore.setDefense(bonus.engineValue(), set.averageScore())
+                        : bonus.engineValue();
                 // Through the same per-stat seam an accessory's modifier goes through (HealthRegen.contribution and
                 // ManaRegen.contribution for the two rates), so a future cap or curve on either reaches the set too.
                 byStat.computeIfAbsent(stat, s -> new java.util.HashMap<>())
-                        .merge(key, AccessoryContributions.sourceValue(stat, bonus.engineValue()), Double::sum);
+                        .merge(key, AccessoryContributions.sourceValue(stat, amount), Double::sum);
             }
         }
         return new ArmorSetContributions(byStat, summons, quiverPercent, reloadPercent);

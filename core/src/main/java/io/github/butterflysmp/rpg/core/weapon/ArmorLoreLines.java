@@ -129,7 +129,20 @@ public final class ArmorLoreLines {
      * in their authored unit, which is the engine's.
      */
     public static String setBonusLine(ArmorSetBonus bonus) {
-        String value = bonusValue(bonus.value());
+        return setBonusLine(bonus, GearScore.BASELINE);
+    }
+
+    /**
+     * The same line on a piece at {@code pieceScore} (the Defense rework, 2026-12-20). A {@code defense} entry shows its
+     * bonus multiplied by THIS piece's own score over 100 ({@link GearScore#setDefense}): the tooltip is static and does
+     * not know what else is worn, so the number is exact when all four pieces share a score. SEAT PLACEHOLDER
+     * 2026-12-20, OPEN FOR BEN. Every other entry is unchanged. The one-argument form above is the line with no item,
+     * at the authored value.
+     */
+    public static String setBonusLine(ArmorSetBonus bonus, int pieceScore) {
+        String value = bonus.type() == ArmorSetBonus.Type.DEFENSE
+                ? bonusValue(GearScore.setDefense(bonus.value(), GearScore.clamp(pieceScore)))
+                : bonusValue(bonus.value());
         return switch (bonus.type()) {
             case HEALTH_REGEN -> regenLine(bonus.engineValue(), AccessoryStat.HEALTH_REGEN);
             case MANA_REGEN -> regenLine(bonus.engineValue(), AccessoryStat.MANA_REGEN);

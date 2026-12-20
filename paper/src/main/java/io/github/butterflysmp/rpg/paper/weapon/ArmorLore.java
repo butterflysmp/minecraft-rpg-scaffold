@@ -104,7 +104,7 @@ public final class ArmorLore {
      * whole invariant about. It is also what lets the boot gate read the expected number off the
      * screen BEFORE taking a hit.
      *
-     * <p>Composed through {@link Protection#effectiveDefense}, the same function
+     * <p>Composed through {@code GearScore.armorDefense} (until 2026-12-20 {@code Protection.effectiveDefense}), the same function
      * {@code DefenseModifierItems.scan} calls, so the two cannot drift.
      * {@code Protection.NONE} makes the unenchanted case an exact identity -- which is why the
      * one-argument overload above changes nothing and the golden stays green.
@@ -157,8 +157,12 @@ public final class ArmorLore {
         // its value: this line and the action bar's field report the SAME STAT, so a player
         // glancing between them must not see two colours, and a compile-time reference is what
         // makes that true rather than merely true today.
-        double effectiveDefense = Protection.effectiveDefense(
-                GearScore.scaledDefense(armor.defense(), GearScore.orAbsent(shownScore)), protectionPoints);
+        // THE DEFENSE REWORK (Ben, 2026-12-20): "Per piece: Defense = (base + 25 + Protection) x score/100 - 25", through
+        // GearScore.armorDefense, the ONE function DefenseModifierItems.scan also calls, at the score the scan reads
+        // (GearScore.pieceScore: an unscored piece reads 100 whatever its PDC holds). It was Protection.effectiveDefense(
+        // GearScore.scaledDefense(defense, score), protection) until that day.
+        int pieceScore = GearScore.pieceScore(armor.unscored(), score);
+        double effectiveDefense = GearScore.armorDefense(armor.defense(), protectionPoints, pieceScore);
         if (ArmorLoreLines.showsDefense(effectiveDefense)) {
             stats.add(GearLore.plain(ArmorLoreLines.DEFENSE_LABEL, NamedTextColor.GRAY)
                     .append(GearLore.plain(ArmorLoreLines.defenseValue(effectiveDefense), StatsBarText.DEFENSE_COLOR)));
@@ -180,7 +184,7 @@ public final class ArmorLore {
             ArmorLoreLines.setBonusTiers(armor.setBonus()).forEach((pieces, entries) -> {
                 setBonus.add(GearLore.plain(ArmorLoreLines.setBonusHeader(pieces), NamedTextColor.GOLD));
                 for (var entry : entries) {
-                    setBonus.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry), NamedTextColor.GRAY));
+                    setBonus.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry, pieceScore), NamedTextColor.GRAY));
                 }
             });
         }

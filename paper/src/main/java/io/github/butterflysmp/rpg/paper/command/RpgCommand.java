@@ -2224,7 +2224,9 @@ public final class RpgCommand {
                     // like its siblings while the shared string stays exactly what show prints.
                     player.sendMessage(Component.text("Slot " + slot + " active: " + name + " "
                             + EnchantLoreLines.romanNumeral(effective)
-                            + gear.effectSuffix(enchantDef, effective)
+                            + gear.effectSuffix(enchantDef, effective,
+                                    io.github.butterflysmp.rpg.paper.health.DefenseModifierItems.pieceScore(
+                                            player.getInventory().getItemInMainHand(), adapters.keys(), armor))
                             + ".", NamedTextColor.GREEN));
                     // Belt and braces on top of effective()'s max rule: say so, rather than letting
                     // a dev wonder why activating a second copy changed nothing.
@@ -2334,8 +2336,10 @@ public final class RpgCommand {
         }
 
         /** The " -- does X" tail on an ACTIVE reply. Honest for every kind. */
-        String effectSuffix(EnchantDefinition enchantDef, int effectiveLevel) {
-            return EnchantEffectLine.of(enchantDef, effectiveLevel, gearClass());
+        String effectSuffix(EnchantDefinition enchantDef, int effectiveLevel, int pieceScore) {
+            // The Defense rework (2026-12-20): a Protection tail says what the level adds on the held piece, at its score.
+            return EnchantEffectLine.of(enchantDef, effectiveLevel, gearClass(), id -> java.util.Optional.empty(),
+                    io.github.butterflysmp.rpg.core.weapon.RangerType.BOW, pieceScore);
         }
 
         /**
@@ -2467,11 +2471,15 @@ public final class RpgCommand {
             }
             player.sendMessage(Component.text(line.append(']').toString(), NamedTextColor.GRAY));
         }
+        // The Defense rework (2026-12-20): a Protection line says what the level adds on the held piece, at its score.
+        int pieceScore = io.github.butterflysmp.rpg.paper.health.DefenseModifierItems.pieceScore(
+                player.getInventory().getItemInMainHand(), adapters.keys(), adapters.armor());
         for (var active : state.effective()) {
             player.sendMessage(Component.text("  active: " + active.enchantId() + " "
                     + EnchantLoreLines.romanNumeral(active.level())
                     + EnchantEffectLine.of(adapters.enchants().find(active.enchantId()).orElse(null),
-                            active.level(), gear.gearClass(), adapters.weapons()::find), NamedTextColor.GRAY));
+                            active.level(), gear.gearClass(), adapters.weapons()::find,
+                            io.github.butterflysmp.rpg.core.weapon.RangerType.BOW, pieceScore), NamedTextColor.GRAY));
         }
         player.sendMessage(Component.text("  raw: " + raw, NamedTextColor.DARK_GRAY));
     }
