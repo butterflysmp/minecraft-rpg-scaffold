@@ -5870,3 +5870,29 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **Still unknown:** the regeneration trigger. **Still unread by any boot:** the gate's UNREAD list.
 - **NEXT:** read CI on `cfb414a9`; tell Ben; STOP 2: ask "good to merge" for #611 and #612 to #630. Merge
   nothing before his typed words. Scratch: `boot5\` (log, digest, readings, before/after dumps).
+
+### 2026-12-20, 08:10 (clock read). CI GREEN ON THE READINGS; STOP 2 ASKED; THE MERGE IS PREPARED (TABLE, SUBJECTS, 20 BODIES, CHAIN); THE LIGHT REVIEW DONE; NOTHING MERGED
+
+- **CI on `cfb414a9`:** pull_request success, push success (READ).
+- **STOP 2 asked of Ben:** "Good to merge Update 5 (pull requests #611 and #612 to #630) into master?" **No answer yet.
+  Nothing merges before his typed words.** He was told the result, the seat's wording errors in 13 rows, the UNREAD
+  list, what ships as built, and the dev respawn point.
+- **Prepared in scratch `merge5\`:** `table.txt` (20 rows in stack order, read from the wire: 611, 612 to 621, 623,
+  622, 624 to 630; every head EQUAL to the wire, each an ancestor of the next), `subjects.txt` (titles with the
+  "(Ben, date)" and "(NOT BOOTED)" tails removed; 630's given explicitly), `chain.sh` (update 4's, four lines
+  changed; FINAL_TREE `e7bf194caebb2dd022c9251df17aa5dc92d017a9`), `bodies.txt` (20 bodies, each with its four
+  parts). CI on all 20 heads success (#626 also carries one cancelled, superseded run, so its CI is awaited, not
+  carried). `approval.txt` is NOT written: it needs Ben's words.
+- **The bodies:** drafted by two read-only helpers (Sonnet) from the PR bodies, the diffs, this log and the readings;
+  the seat read all 20 and checked a sample of claims against the code at each head (all held). Four small edits by
+  the seat (624, 625, 630 wording; 616's note that #622 moved the range).
+- **THE LIGHT REVIEW AFTER THE BOOT (gate-tiers section 2), by the seat, from origin, once:** #611, #614, #617, #619,
+  #622, #624, #625. The boot's three lines: `[Rpg] Build: 0bb7ec8f` (the stack's tip under the gate), the 14 loaded
+  lines whole, 0 `Skipping malformed`. Each diff's changed main and content lines are exactly Ben's words. No defect.
+- **Two corrections owed to Ben, now closed:** (1) the Cluster Bombs centre claim (entry of 02:52) was corrected to
+  him today in the merge request's follow-up. (2) #613's "nothing can hurt, push or kill it": amendment 1 guarded
+  the three velocity writes, so the sentence is true of what merges; nothing further owed.
+- **#564 (docs/seat-handoff) is based on `docs/fourth-update-notes`:** re-home it before that branch is deleted
+  (model: `merge4\rehome-seat.sh`).
+- **NEXT, on Ben's "good to merge":** write `approval.txt`, a STATE entry, then `CARRY_CI=1 bash merge5/chain.sh`;
+  then retarget/re-home, delete the 20 branches, the notes PR, the live bundle (say whether the pack changed).
