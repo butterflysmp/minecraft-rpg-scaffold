@@ -299,10 +299,19 @@ public final class CastExecutor {
      * walks his whole inventory, and only a {@code gear_score: own} damage reads the value, so every other cast, swing and
      * shot keeps {@link io.github.butterflysmp.rpg.core.weapon.GearScore#BASELINE} and reads nothing. {@code ability} is the DERIVED definition (its aspects and
      * fragments already appended by {@code AspectApplication}), so an Ember Step trail added by its fragment is seen.
+     *
+     * <p><b>THE LISTS IT ASKS ABOUT</b> (the seat's ruling on T10 (a), 2026-12-20): {@code on_hit}, and for a dash its
+     * {@code on_land}, which the landing applies with the Caster frozen at this cast ({@link #slam}); an aspect's
+     * {@code add_on_land} is already in it. There are no others: an ability carries three effect lists, and the third,
+     * {@code on_cast}, is visuals only. Until this ruling a dash's {@code on_land} was not asked about, so an own damage
+     * authored there would have been priced at the baseline score. No shipped file authors one.
      */
     private int ownScoreFor(AbilityDefinition ability, UUID casterId) {
-        return io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(ability.onHit())
-                ? world.ownScoreOf(casterId) : io.github.butterflysmp.rpg.core.weapon.GearScore.BASELINE;
+        // `instanceof CastSpec.Dash dash` is a pattern match: it tests the type and names the cast value `dash` in one step.
+        boolean own = io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(ability.onHit())
+                || (ability.cast() instanceof CastSpec.Dash dash
+                        && io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(dash.onLand()));
+        return own ? world.ownScoreOf(casterId) : io.github.butterflysmp.rpg.core.weapon.GearScore.BASELINE;
     }
 
     /**
@@ -764,6 +773,11 @@ public final class CastExecutor {
     /**
      * The same, with the BEHAVIOURS of the bow that released it (B2, 2026-11-23): stamped at the shot with the score,
      * never read at the hit.
+     *
+     * <p>THE OWN SCORE IS NOT CARRIED HERE (the seat's ruling on T10 (a), 2026-12-20): this Caster keeps
+     * {@code GearScore.BASELINE} as its own score, because a shot's scores are captured at release and handed in, and
+     * carrying the own score would take a new argument through the paper callers, so a {@code gear_score: own} damage
+     * on a {@code shot} trigger would be priced at 100 ({@code ShatterStepContentTest} turns red on one in shipped content).
      */
     public void landVanillaShot(AbilityDefinition ability, CombatantSnapshot caster, int triggerScore,
                                 List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours,
