@@ -5316,3 +5316,11 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **SEAT PLACEHOLDERS 2026-12-19, OPEN FOR BEN:** the bolt's `fire_charge` at scale 0.6; the fireball's speed 1.8, range 24, `fire_charge` at scale 2.0; three new visuals (trail, cast, burst); the fireball bursts at the end of its range; its blast ignores walls; no knockback; nothing shows its cooldown; tooltip lines "Summons a blaze beside you: 160 health." and "While riding it: hurls a fireball where you look," / "60 fire damage within 3 blocks, every 5s."; a bolt may now fly 25.2 blocks (14 ticks at 1.8).
 - **Tier expected FULL (reason 1):** `core/**/summon/**` and `paper/**/summon/**`.
 - Builder B launched (Opus, worktree).
+
+### 2026-12-19, 20:49 (clock read). BEN ASKS FOR THE ELYTRA AS ONE OF OUR ITEMS; SEARCH OUT
+
+- **Ben, 2026-12-19, verbatim:** "Next I want the elytra to become one of our items. / 1. Rare item / 2. This might already be the case but support for repairing it in our anvil with phantom membrane" (numbered lines joined here with slashes).
+- **READ by the seat at `ad8e83c1`:** no main code or content names `elytra`, and `phantom_membrane` appears only as an enchant's icon. Armour content is one file per tier of four pieces; a chest-slot item with no set has no shape yet. So this is not "already the case": a vanilla elytra is not one of our items today, and the Anvil screen's repair has never been asked about one.
+- A read-only searcher (Haiku, Explore) is mapping: the item kinds and what minting writes; whether an armour file may hold one piece; shields as a single-item precedent; every route by which a vanilla item becomes ours (craft, loot, pick-up, an item already held); durability by rarity and its carry; wear and the no-break floor; how the Anvil screen finds a repair material; gear score; enchants and vanilla enchantments on our items; tooltip, catalogue, give and the count pins.
+- **Likely Ben's to rule once the map is back:** whether it has Defense, a gear score and enchants; what happens to elytras already held and to ones found in End ships; what happens to vanilla Unbreaking and Mending on them. Rare gives it 1365 durability by his numbers of 2026-12-19 (vanilla's is 432), to be told to him.
+- The piece stacks on `u5/e-blaze-lantern-polish`, whose builder is running; no second builder starts until that one has pushed.
