@@ -6366,3 +6366,19 @@ is being built: update 6's contents are Ben's to name.
   the one-tick mushroom is INFERRED to be the client predicting a block item's placement, which a plain item cures.
   **Ruled (a):** the model as the slingshot's, G3 corrected. `u6\amend-fungus-item-1.md` is written and is SENT WHEN
   A BUILDER SLOT FREES (two are writing: Looting and Critical, and #635's amendment).
+
+### 2026-12-20, 10:37 (clock read). #635'S BUILDER STOPPED ON AMENDMENT 1's A2 (RIGHTLY): NO ITEM CAN BE BUILT IN A UNIT TEST. AMENDMENT 2 SENT
+
+- **THE SEAT'S ERROR in amendment 1:** A2 asked for a behaviour test through each kind's own mint and re-mint.
+  `new ItemStack(...)` throws without a server here (the builder EXECUTED a probe; two existing test notes say the
+  same; there is no MockBukkit). Nothing was built or pushed; `u6/b-armour-common` is still `39990a41`.
+- **A5, the builder's READ of the server jar:** `CraftInventory.getItem` and `getContents` return live mirrors
+  (`CraftInventoryPlayer` overrides neither; the custom menu inventory is INFERRED the same). And READ in source:
+  each of the three call sites writes the re-minted item back explicitly, so the guarantee rests on each kind's
+  re-mint carrying the stamp, which is exactly where the accessory fails.
+- **Amendment 2, sent (the builder's smaller variant, ruled):** the stamp and carry stay in meta-level functions; the
+  accessory gets one for its carry and a stamp at its enchantable mint; the behaviour test drives the two carry
+  functions over proxy metas; one source pin per kind that its re-mint reaches its carry, with its blind spot
+  written in the test; the first real reading of an accessory levelling at the table is the gate's.
+- **For the gate:** a row that places an enchantable accessory in the table, buys one level, and reads no
+  `ENCHANT-CONVERT` line on the second click.
