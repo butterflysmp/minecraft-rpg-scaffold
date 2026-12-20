@@ -6284,3 +6284,20 @@ is being built: update 6's contents are Ben's to name.
 - **Amendment 2 sent:** one death route for every credited kill; the Fire Aspect case accepted by the seat as the
   normal game's own behaviour and listed OPEN FOR BEN; both hand-awarded statistics removed so each counts once;
   the listener pass finished; the rest as briefed.
+
+### 2026-12-20, 10:25 (clock read). #634'S AMENDMENT 1 IS PUSHED AND READ: `u6/f-soul-siphon` IS NOW `2c5b6358`
+
+- **READ from GitHub:** `u6/f-soul-siphon` = `2c5b63589dcc54ac07e10dd683d76948d1561828`, parent `aa013f62`, tree
+  `32f82579`; #634 open on `docs/number-change-rule`, title unchanged; four files (5/0 `PlayerHealthSystem`, 12/7
+  `SoulsService`, two tests 65/0 and 24/1). CI on `2c5b6358` in progress when read.
+- **READ BY THE SEAT, both changed main files:** the roll, its line and the extra now sit inside
+  `if (seeded.contains(killer))`; an unseeded killer gets the old refusal result. `onRespawn` clears the kept siphon
+  (`souls.siphon(id, Held.NONE)`). No defect found.
+- **The builder's word:** A2's window is real (READ: `register` replaces the state, the loop's first pass is
+  scheduled 5 ticks out, a credited kill can finish later). **The seat's amendment was off in one place:** "at the
+  same place the stats are reset" collided with a pin that `arrivals.begin` is the line right after the register;
+  the builder did not edit that pin and put the clear one line lower. Three mutations red then green. Suite: core
+  4030, storage 138, paper 4427, 0 failures; sweep CLEAN (2957 files, 0 MIXED).
+- **Owed:** `u6/e-looting-critical` is being built on `aa013f62`; the seat restacks it onto `2c5b6358` when it lands.
+  #634's body still says the held-weapon question is Ben's; he has answered "Yes, add it", and it is built in the
+  unbreakable piece's conversion, not here.
