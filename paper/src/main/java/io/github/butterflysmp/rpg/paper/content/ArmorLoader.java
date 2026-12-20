@@ -62,10 +62,24 @@ public final class ArmorLoader {
 
     public ArmorLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon,
                        java.util.function.Predicate<String> isLoadedElement) {
+        this(log, isLoadedSummon, isLoadedElement, YamlConfiguration::loadConfiguration);
+    }
+
+    /**
+     * How one file is read. Production always reads with {@code YamlConfiguration.loadConfiguration}; this
+     * package-private form exists so a test can hand in a reader that THROWS (the seat's amendment 1, 2026-12-19,
+     * ArmorStandaloneLoaderTest), which is the only way the "could not be loaded" arm below is ever exercised.
+     */
+    ArmorLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon,
+                java.util.function.Predicate<String> isLoadedElement,
+                java.util.function.Function<File, YamlConfiguration> reader) {
         this.log = log;
         this.isLoadedSummon = isLoadedSummon;
         this.isLoadedElement = isLoadedElement;
+        this.reader = reader;
     }
+
+    private final java.util.function.Function<File, YamlConfiguration> reader;
 
     public ArmorRegistry loadAll(File armorDir) {
         ArmorRegistry registry = new ArmorRegistry();
@@ -76,11 +90,16 @@ public final class ArmorLoader {
         int skippedFiles = 0;
         int skippedPieces = 0;
         for (File f : files) {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(f);
-            // A STANDALONE file (piece:) defines one piece; a tier file (pieces:) four. Decided before parsing, so the
-            // warning names what THIS file cost.
-            int defines = yaml.contains(PIECE) ? 1 : ArmorSlot.values().length;
+            // 0 means "not read": the file's load itself threw, so what it defines is not known.
+            int defines = 0;
             try {
+                // THE LOAD IS INSIDE THE GUARD (the seat's amendment 1, 2026-12-19): a file whose read throws costs
+                // that file, never the whole armour load at enable. It sat here until #618 moved it out to count the
+                // pieces; the count is now taken after the read, inside the same try.
+                YamlConfiguration yaml = reader.apply(f);
+                // A STANDALONE file (piece:) defines one piece; a tier file (pieces:) four. Decided before parsing, so
+                // the warning names what THIS file cost.
+                defines = yaml.contains(PIECE) ? 1 : ArmorSlot.values().length;
                 List<ArmorDefinition> parsed = yaml.contains(PIECE) ? List.of(parseStandalone(tierOf(f), yaml))
                         : parseTier(tierOf(f), yaml);
                 for (ArmorDefinition piece : parsed) {
@@ -88,14 +107,18 @@ public final class ArmorLoader {
                 }
             } catch (RuntimeException ex) {
                 skippedFiles++;
-                skippedPieces += defines;
+                // An unread file is COUNTED as a tier's four in the tally, as the base did (CC's call): the tally
+                // names a loss, and four is the most one file can cost. Its own warning says the count is not known.
+                skippedPieces += defines == 0 ? ArmorSlot.values().length : defines;
                 // Naming the piece count is the point of this message. "Skipping malformed armor
                 // 'diamond.yml'" understates the loss by a factor of four, and a roster that is
                 // four pieces short does not look broken from in-game -- it looks like a tier
                 // nobody has authored yet.
-                log.warning("Skipping malformed armor tier '" + f.getName() + "': " + ex.getMessage()
-                        + " -- this file defines " + defines
-                        + (defines == 1 ? " piece, and it is now missing." : " pieces, and ALL of them are now missing."));
+                String cost = defines == 0
+                        ? " -- this file could not be read, so the pieces it defines are not known; ALL of them are now missing."
+                        : defines == 1 ? " -- this file defines 1 piece, and it is now missing."
+                        : " -- this file defines " + defines + " pieces, and ALL of them are now missing.";
+                log.warning("Skipping malformed armor tier '" + f.getName() + "': " + ex.getMessage() + cost);
             }
         }
         if (skippedFiles > 0) {

@@ -120,6 +120,29 @@ class ArmorStandaloneLoaderTest {
         refused(WING + "  unscored: maybe\n", "has an 'unscored:' that is not true/false: maybe");
     }
 
+    /**
+     * The seat's amendment 1 (2026-12-19): a file whose LOAD throws costs that file, and the others still load. EXECUTED
+     * through the loader's package-private reader seam, with a reader that throws for one file only.
+     */
+    @Test
+    void aFileWhoseLoadThrowsIsSkippedAndTheOthersStillLoad() throws IOException {
+        Files.writeString(dir.resolve("wing.yml"), WING, StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("broken.yml"), "rarity: rare\n", StandardCharsets.UTF_8);
+        java.util.function.Function<File, org.bukkit.configuration.file.YamlConfiguration> reader = f -> {
+            if (f.getName().equals("broken.yml")) throw new IllegalStateException("the read itself failed");
+            return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+        };
+        ArmorRegistry r = new ArmorLoader(log(), id -> true, id -> true, reader).loadAll(new File(dir.toString()));
+        assertEquals(1, r.size(), "the other file still loads: " + warnings);
+        assertTrue(r.find("elytra").isPresent());
+        assertEquals(List.of("Skipping malformed armor tier 'broken.yml': the read itself failed -- this file could not be"
+                        + " read, so the pieces it defines are not known; ALL of them are now missing.",
+                        "1 armor tier file(s) were skipped, costing 4 pieces. The server is still running, but those pieces"
+                                + " cannot be minted."),
+                warnings);
+        // Mutation (amendment 1): move the read back out of the try -> the exception escapes loadAll -> reddens.
+    }
+
     @Test
     void aTierFileMissingASlotIsStillRefusedWholeBesideAStandalone() throws IOException {
         Files.writeString(dir.resolve("wing.yml"), WING, StandardCharsets.UTF_8);
