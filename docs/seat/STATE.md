@@ -6183,3 +6183,28 @@ is being built: update 6's contents are Ben's to name.
   empty tooltip box (its name is an empty string, not absent); whether GREEN is his "lime".
 - **Launched:** the armour builder (Opus, worktree), `u6/b-armour-common` from `u6/a-enchant-screen` `7e50bdda`, brief
   `u6\brief-armour-common.md` (67 lines). The Soul Siphon builder is still working. Two builders, the cap.
+
+### 2026-12-20, 10:06 (clock read). #634 (SOUL SIPHON) IS UP AND READ; ITS REVIEW AND THE LOOTING + CRITICAL BUILDER ARE LAUNCHED
+
+- **CI on #633 `7e50bdda`:** pull_request success, push success (READ 10:04).
+- **PR #634, `u6/f-soul-siphon` `aa013f62` on `docs/number-change-rule` `9771dc27`, `Tier: FULL (reason 1)`** (READ from
+  GitHub). One commit, 32 files. CI when read: pull_request completed success | push completed success.
+- **READ BY THE SEAT from origin, every changed main line but the new core class:** `soul_siphon.yml` (undead,
+  universal, `[1, 3, 5]`, `chance_percent: 20`, no flair); `SoulGain.apply(..., extra)` adds to the one gain;
+  `SoulsService` keeps one immutable `Held` per player in an instance map, written by the health pass and removed on
+  quit, and `onKill` rolls with an injected draw and logs `SOULS siphon ...` for every roll under the trace flag;
+  `PlayerHealthSystem` reads the main hand in the same pass as harvesting. **No defect found in the read; the core
+  class and the 17 changed tests go to the reviewer.**
+- **The builder's word:** both weapons author `soul_harvesting: 1`; MAX souls comes only from Soul Bank (armour) and
+  Soul Vessel (a fragment), so **a player with only one of these weapons holds no souls and Soul Siphon shows
+  nothing** (OPEN FOR BEN; he was warned it might). 13 mutations red then green. Suite: core 4030, storage 138, paper
+  4424, 0 failures; sweep CLEAN. Five frozen-gate number tests restated for the enchant count 50 -> 51 (no gate file
+  edited). A 20% roll cannot be forced in game: a gate row needs many kills or a dev hook; none was built.
+  Placeholders: icon `soul_torch`; wording "20% chance on a kill: +N souls" ("+1 soul" singular is the builder's call).
+- **Launched:** a first-pass reviewer for #634 (Sonnet, read-only; `u6\review-soul-siphon.md`), and the Looting and
+  Critical builder (Opus, worktree), `u6/e-looting-critical` from `u6/f-soul-siphon` `aa013f62`, brief
+  `u6\brief-looting-critical.md` (66 lines): Looting on the four weapon classes, each level the normal game's level
+  (the seat's preferred mechanism: carry the normal game's own enchantment, as Fortune is; no second loot roll);
+  Critical on melee, `[5, 10, 15]` points. The armour builder is still working. Two builders, the cap.
+- **Two lines for now** (a -> b, and f -> e); the seat restacks them into one before the gate. Still to brief:
+  unbreakable gear with the held-weapon Soul Siphon fill (on b), and Mending (on e).
