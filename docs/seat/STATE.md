@@ -6578,3 +6578,23 @@ is being built: update 6's contents are Ben's to name.
   pin from the run, re-run mutations only where a file conflicted, verify, sweep, push, open the PR on
   `u6/g-fungus-item`. Two writers: Artifacts (rebasing) and unbreakable.
 - **Owed by the seat:** tell a running builder before its base moves, or wait for it.
+
+### 2026-12-20, 11:57 (clock read). #638 (ARTIFACTS) IS UP AND READ; ITS REVIEWER AND THE CLASS-CHANGES BUILDER START
+
+- **PR #638, `u6/h-artifacts` = `009c335c` on `u6/g-fungus-item` `55f4ef8f`, `Tier: FULL (reason 1)`** (READ from
+  GitHub: tree `f3a4280e`, 65 files; none under `docs/gates`, the selftest resources or `storage/`; no `flavor:`
+  line in the content diff). CI in progress when read. CI on g `55f4ef8f`: pull_request success, push success.
+- **The builder's word on the rebase:** no conflict; range-diff `=`; `golden-lore.txt` regenerated from a run on the
+  new base and equal to git's merge; one mutation re-run (the only mutated file the base changed); suite core 4052 /
+  storage 138 / paper 4480, 0 failures; sweep CLEAN.
+- **READ BY THE SEAT, every changed core and paper main line:** `canEquip(slot, def)` is kind against slot only; the
+  contributions and both sheets take no class; the menu's class lock, "inactive" lore and wrong-class message are
+  gone; the five words are the ruled placeholders; content changes are the ten `slot:` tokens. No defect seen.
+  **One risk the seat could not settle by reading the diff:** the loader refuses the old `slot:` words with no
+  fallback, so a server still reading OLD accessory files from disk would load no accessory. It is the reviewer's
+  first check, and the live bundle's.
+- **Launched:** a first-pass reviewer for #638 (Sonnet, read-only; `u6\review-artifacts.md`). **The class-changes
+  builder** (Opus, worktree; `u6\brief-fire-mage.md`, 100 lines): three stacked pieces from `009c335c`:
+  `u6/j-kinetic-removed`, `u6/k-shatter-step`, `u6/l-purify`. Two writers: unbreakable and the class changes.
+- **The two lines:** g -> c (unbreakable, building) -> Mending; and g -> h -> j -> k -> l. Queued: Mending, instant
+  beams, the Blast Fungus follow-up, the number piece.
