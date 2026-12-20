@@ -6598,3 +6598,22 @@ is being built: update 6's contents are Ben's to name.
   `u6/j-kinetic-removed`, `u6/k-shatter-step`, `u6/l-purify`. Two writers: unbreakable and the class changes.
 - **The two lines:** g -> c (unbreakable, building) -> Mending; and g -> h -> j -> k -> l. Queued: Mending, instant
   beams, the Blast Fungus follow-up, the number piece.
+
+### 2026-12-20, 11:59 (clock read). #638 REVIEWED: NO BLOCKING DEFECT; THE LIVE SERVER FOLLOWS THE JAR, SO THE OLD-WORDS RISK DOES NOT REACH IT
+
+- **The review of #638 (Sonnet, read-only; it ran nothing), its word:** no blocking defect. Deleted verdicts and
+  helpers have no caller left; class damage keys on the HELD weapon's class; no profile-class read remains under
+  the accessory packages; the changed strings are the five ruled placeholders and the two footers; no `flavor:`
+  line moved; the three test files it diffed closely turned their "wrong class" tests round rather than dropping
+  them. **Not reached by it:** a line-by-line diff of about 25 other changed tests; the selftest scenario files.
+- **The seat's risk, settled (READ by the reviewer AND by the seat in `config.yml` and `ContentFollowJar`):**
+  `content.follow-jar` is TRUE when absent off a dev server, so at enable the live server rewrites every shipped
+  content file from the new jar before any loader runs. Only a server with `follow-jar: false` set by hand, or a dev
+  server not refreshed, keeps the old `slot:` words; there each accessory file is skipped with a log line, worn
+  items are KEPT and contribute nothing until the content is fixed, and nothing is destroyed. **For the bundle:**
+  confirm the live `config.yml` does not set `follow-jar: false`. **For the boot:** the dev server needs
+  `--refresh-content` (the boot checklist's own step).
+- **Small findings, queued for one TIDY piece at the tip (`u6\tidy-queue.md`, which now also holds the Blast Fungus
+  follow-up, so no branch below is restacked):** the "Expected 6" accessories warning is stale; stale "universal" /
+  "class slot" words in tests and comments; the Folia comments owed in `MobDeathSystem`; the ROLLSTATS label.
+- **CI (READ):** `009c335c` (#638) pull_request success, push success.
