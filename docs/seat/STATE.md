@@ -6659,3 +6659,32 @@ is being built: update 6's contents are Ben's to name.
 - **Not reached by it:** the three new test files line by line; every re-mint route carrying the stamp; the normal
   game's other uses of an unbreakable item (smithing, villagers, dispensers).
 - **CI on `2b350104` (READ):** pull_request completed success | push completed success
+
+### 2026-12-20, 12:31 (clock read). #640 (KINETIC REMOVED) IS UP AND READ; THE CLASS BUILDER STOPPED AT PIECE TWO ON THE SEAT'S ERROR, AND IS RULED AND RESUMED
+
+- **THE SEAT WAS WRONG (told to Ben):** the brief's S3 gave the trail's look as "the flame particles Cinder Wake's
+  patch used". That patch draws nothing: `cinder_wake.yml` is an `area` with a nested `damage` and no visual, and
+  `EffectSpec.Area` has no visual field. The builder STOPPED before writing piece two, rightly. A look named from
+  an ability's description, never read in its file.
+- **PR #640, `u6/j-kinetic-removed` = `3f69152c` on `u6/h-artifacts` `009c335c`, `Tier: FULL (reason 2)`** (READ:
+  31 files, none frozen; CI pull_request success, push success). **READ BY THE SEAT, every changed main line:**
+  profile schema 5 -> 6 (`ProfileMigrations`: element kinetic -> none, class kept, a new nullable field
+  `elementResetFrom`); build schema 1 -> 2 (`BuildMigrations` drops every kinetic cell; the builder's call);
+  `ElementResetNotice.deliver` at join (the gray line, `ELEMENT RESET player= class= from=kinetic to=none tick=`,
+  then the clear written through); seven content files deleted. No defect seen. Builder's suite: core 4052 /
+  storage 145 / paper 4484, 0 failures; sweep CLEAN; one mutation stayed green (a guard in front of the source-pinned
+  call: the pin's known blind spot, said by the builder).
+- **Launched:** a first-pass reviewer for #640 (Sonnet, read-only; `u6\review-kinetic-removed.md`: aimed at saved
+  data damaged, a non-kinetic player changed, saved data still naming a deleted ability, the notice's once-only).
+- **THE RULING (`u6\amend-fire-mage-1.md`, sent; the builder is resumed):** A1 the trail draws the existing
+  `ember_trail` (one FLAME) at one point per block every 5 ticks, no sound: SEAT PLACEHOLDER 2026-12-20, OPEN FOR
+  BEN. A2 a content flag on a `damage` effect selects the caster's OWN score (best five), captured as a value on his
+  thread at the cast; default unchanged; a first use (FULL). A3 the trail's shape must cover the path actually
+  travelled, hit a mob at most once a second, and read entities only in a task scheduled where it reads; composed
+  circular areas preferred over a new shape. A4 the two frozen scenarios casting `solar_grenade`
+  (`GATE-dragon-blink`, `GATE-dragon-shot`) go stale and are listed, never edited; a STOP only if a test or a
+  startup check fails on them. A5 (found by the seat) `Scorch.java` and `Ignite.java` cite Solar Grenade's numbers:
+  the builder reads whether any rule or test reads shipped content for them and STOPS if a player-felt number on
+  untouched content would move.
+- **The builder's finding worth keeping:** an ability's damage today scales with the gear score of the ITEM IN THE
+  MAIN HAND at the cast (`triggerScore`), never the caster's own score.
