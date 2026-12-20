@@ -6268,3 +6268,19 @@ is being built: update 6's contents are Ben's to name.
   death's source or cause. A death with no credited player keeps today's path. FULL.
 - **To tell Ben:** the ruling, that kills may newly count for the normal game's kill advancements, and Critical's
   true figures.
+
+### 2026-12-20, 10:14 (clock read). THE LOOTING BUILDER STOPPED AGAIN (RIGHTLY): TWO REACTIONS OF THE NORMAL GAME. BEN RULED BOTH IN
+
+- **The builder's second STOP (its word, READ from the server jar; nothing built):** with the player as the death's
+  source, `Villager.die` tells witnesses of a murder and `Raider.die` adds the player to the raid's heroes; neither
+  happens today. Also: 19 loot tables cook their drops when the direct attacker's main hand has the normal game's
+  Fire Aspect; Paper's source builder refuses a causing entity without a direct one. And a finding: `MOB_KILLS` is
+  already awarded by the normal game today through last-hurt-by-player, so with `MobDeathSystem`'s hand award it is
+  counted TWICE today (INFERRED, not measured); `KILL_ENTITY` is the hand award's alone. One death event and one XP
+  drop both ways; no other difference found.
+- **THE SEAT'S ERROR in amendment 1:** it treated the kill statistic as the hand award's alone. Corrected in amendment 2.
+- **Ben's answer, verbatim (dialog), to whether he wants villagers remembering a player's kill and raid kills
+  counting toward Hero of the Village:** **"Both, as the normal game (Recommended)"**.
+- **Amendment 2 sent:** one death route for every credited kill; the Fire Aspect case accepted by the seat as the
+  normal game's own behaviour and listed OPEN FOR BEN; both hand-awarded statistics removed so each counts once;
+  the listener pass finished; the rest as briefed.
