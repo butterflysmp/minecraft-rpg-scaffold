@@ -5634,3 +5634,13 @@ Ben's choices, each the option's own label, 2026-12-19:
 
 - **Read at 01:39, each by its full sha, pull_request and push both completed success:** `ccaad45e` (#623), `6bbd5479` (#622), `a9925345` (#624). These are the heads the wire showed after the restack.
 - **Update 5 stands at thirteen PRs in one line, #612 to #624, every head green on CI, none booted.** No helper running. Waiting on Ben: his two range questions, and his word that the contents are complete (stop 4) before any gate is designed.
+
+### 2026-12-20, 02:36 (clock read). BEN: THE BLAST FUNGUS'S AND CLUSTER BOMBS' BLAST SIZES; BUILDER N OUT (FOURTEENTH PIECE)
+
+- **Ben asked, and the seat answered from the files (READ at `a9925345`):** the Blast Fungus's burst radius is 3 (his "3 block blast radius"); Cluster Bombs' big chunk is radius 5 (his "make the blast size of the big bomb 5 blocks") and each of its three small chunks goes off as the weapon's own chunk, radius 3.
+- **Ben, verbatim:** "Change it to 6.5 diameter for the big one and 4.5 diameter for the small ones".
+- **Two things were his to decide, asked by dialog, answered:** which he meant: **"Diameters: smaller blasts"** (big radius 3.25, down from 5; small radius 2.25, down from 3). Whether the small size applies to the normal Blast Fungus: **"Normal Blast Fungus too"** (the seat had recommended the enchant's chunks only; built as he chose).
+- **Mechanism (READ):** `splitCluster` detonates each small chunk with `ability.onHit()`, the weapon's own burst, so one number in `blast_fungus.yml` sizes both; no new key, no Java. `cluster_bombs.radius` is loaded by `requiredDouble`.
+- **A CONSEQUENCE THE SEAT SEES, for the builder to execute and for Ben to be told:** `split_distance` is 2.5 (a SEAT PLACEHOLDER), and the small radius is now 2.25, so a mob standing where the big chunk burst is no longer inside any of the three small blasts (it was inside all three at radius 3).
+- **Brief `u5/brief-fungus-blast-size.final.md`** (61 lines, counted): two content numbers, their comments, the pins, one PLAYTEST line placed after the mage-ranges line; A to E to establish; three mutations; expected `Tier: LIGHT`. A visual drawn at the old size is NOT to be changed (a look is Ben's): reported as OPEN FOR BEN.
+- **Builder N launched** (Opus, own worktree) from `u5/m-mage-ranges` `a99253451cf1e4a250afa650cccdb84bf4c70535`, branch `u5/n-fungus-blast-size`, PR base `u5/m-mage-ranges`. One builder running.
