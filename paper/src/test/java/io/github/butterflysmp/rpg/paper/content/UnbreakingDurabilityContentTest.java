@@ -112,6 +112,9 @@ class UnbreakingDurabilityContentTest {
                 assertFalse(inAnyPool(g, has, l.roster(), "unbreaking"), g.id() + " has no durability: never offered, in any slot");
                 List<String> expected = new ArrayList<>(now);
                 expected.remove("unbreaking");
+                // 2026-12-20 (Mending, update 6): Mending requires durability as Unbreaking does, so it leaves with it.
+                assertFalse(inAnyPool(g, has, l.roster(), "mending"), g.id() + " has no durability: never offered Mending");
+                expected.remove("mending");
                 assertEquals(expected, after, g.id() + ": Unbreaking alone leaves; nothing else moves");
                 lost.add(g.id());
             }

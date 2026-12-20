@@ -135,6 +135,11 @@ public final class EnchantEffectLine {
         return switch (definition.effect()) {
             case DURABILITY -> "consumes durability on "
                     + Math.round(Unbreaking.consumeChance(level) * 100) + "% of uses";
+            // MENDING (the seat's brief of 2026-12-20, E7): the level's rate, in Unbreaking's pattern. WORDING: SEAT
+            // PLACEHOLDER 2026-12-20, OPEN FOR BEN.
+            case MENDING -> "restores "
+                    + io.github.butterflysmp.rpg.core.enchant.Mending.perPointAt(definition.valueByLevel(), level)
+                    + " durability per XP point picked up";
             case DAMAGE -> {
                 if (!definition.isUniversal() && definition.gearClass() != heldClass) {
                     // The held side is a NOUN PHRASE, not a bare label with "weapon" glued on.

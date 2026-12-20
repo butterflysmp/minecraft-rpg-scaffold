@@ -1,0 +1,27 @@
+# MENDING (the seat's brief of 2026-12-20, update 6, E1 to E9). Ben, verbatim: "8. Add Mending into the pool of common
+# enchants for tools". Asked what it should do: "Three levels, 2/3/4 durability per xp point picked up. xp Picked up DOES NOT
+# go to your XP resource but DOES count toward your player level". Asked what happens to the rest of the XP once the tool
+# is full: "It goes to you as normal" ("Only the XP needed for the repair is used up. Once the tool is at full durability,
+# picked-up XP fills your XP bar as usual."). Asked which of Unbreaking and Mending the elytra can roll: "Unbreaking and
+# Mending".
+#
+# WHAT IT DOES (core Mending; paper MendingItems, at the orb pickup's PlayerExpChangeEvent): each XP point a player PICKS UP
+# while a damaged item with this enchant ACTIVE is held or worn restores value_by_level[L] durability. The points used are
+# the fewest that restore what the item is missing; they never reach the XP bar, and they still count toward the player's
+# level. What the item does not need goes to the next damaged one (main hand, then off hand, then a worn elytra: SEAT
+# PLACEHOLDER 2026-12-20), then to the XP bar. XP given by a command or a refund is not a pickup and mends nothing.
+#
+# NAME THE QUANTITY: durability restored per XP point picked up, a whole number, against the item's missing durability
+# (its damage value). The maxima it meets (content/durability.yml): a Common tool 596, an Uncommon tool 988, the elytra
+# (Rare) 1365. At level I a Common tool at its floor (595 missing) takes 298 points; at III, 149.
+# ELIGIBILITY: `requires: durability`, as Unbreaking. Since update 6 every weapon, shield and hit-worn armour piece is
+# unbreakable, so the gear with durability is the tools and the elytra, and nothing else (MendingContentTest walks it).
+#
+# This is OUR Mending, not vanilla's: nothing of ours carries minecraft:mending.
+display_name: "Mending"                # BEN: "Mending"
+icon: experience_bottle                # SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN: a material no other enchant file uses
+max_level: 3                           # BEN: "Three levels"
+effect: mending
+class: universal                       # nothing gates it by class; requires: durability narrows it
+requires: durability                   # BEN: "for tools", and the elytra
+value_by_level: [2, 3, 4]              # BEN: "2/3/4 durability per xp point picked up"

@@ -445,7 +445,16 @@ public enum EnchantEffect {
      * {@code minecraft:looting} on the weapon at the vanilla level its {@code value_by_level} writes for the active level
      * ({@link CarriedVanillaLooting}), so vanilla's loot tables do the arithmetic at the death. Nothing of ours reads it.
      */
-    LOOTING;
+    LOOTING,
+
+    /**
+     * MENDING (the seat's brief of 2026-12-20, update 6; Ben: "Add Mending into the pool of common enchants for tools",
+     * "Three levels, 2/3/4 durability per xp point picked up"). Content token {@code mending}. Its {@code value_by_level} is
+     * the durability restored per XP point PICKED UP while the item is held (main hand, then off hand) or worn (the elytra).
+     * The rule is {@link Mending}; the seam is the orb pickup's {@code PlayerExpChangeEvent}. Universal, gated by
+     * {@code requires: durability}, as Unbreaking is.
+     */
+    MENDING;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

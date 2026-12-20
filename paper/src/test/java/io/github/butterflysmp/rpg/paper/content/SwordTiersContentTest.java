@@ -194,7 +194,7 @@ class SwordTiersContentTest {
         for (String id : List.of("iron_sword", "netherite_sword")) {
             GearClass gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(weapons.find(id).orElseThrow());
             List<String> pool = EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList();
-            assertEquals(List.of("critical", "looting", "sharpness", "unbreaking"), pool, id);   // 2026-12-20 (update 6): + critical, + looting
+            assertEquals(List.of("critical", "looting", "mending", "sharpness", "unbreaking"), pool, id);   // 2026-12-20 (Mending, update 6): + mending, under Has.EVERY (requires: durability, as Unbreaking). 2026-12-20 (update 6): + critical, + looting
         }
     }
 }
