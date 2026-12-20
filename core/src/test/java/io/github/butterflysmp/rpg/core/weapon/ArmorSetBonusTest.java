@@ -68,6 +68,41 @@ class ArmorSetBonusTest {
         org.junit.jupiter.api.Assertions.assertEquals(ArmorSetBonus.Type.STRIKE, ArmorSetBonus.Type.fromToken("strike"));
     }
 
+    /** V2 (the Voidren set, 2026-12-19): a summon entry carries its terms, value 1, and only a summon entry does. */
+    @Test
+    void aSummonEntryCarriesItsTermsAndOnlyASummonEntryDoes() {
+        ArmorSummon terms = new ArmorSummon("eye", "void", "Eye: beams", false);
+        ArmorSetBonus s = ArmorSetBonus.summon(terms, 4);
+        org.junit.jupiter.api.Assertions.assertEquals(ArmorSetBonus.Type.SUMMON, s.type());
+        org.junit.jupiter.api.Assertions.assertEquals(1, s.value(), 0.0);
+        org.junit.jupiter.api.Assertions.assertEquals(4, s.pieces());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Optional.of(terms), s.summon());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Optional.empty(), s.strike());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ArmorSetBonus(ArmorSetBonus.Type.SUMMON, 1, 4), "a summon entry with no terms");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 1, 4, java.util.Optional.empty(),
+                        java.util.Optional.of(terms)), "a stat with summon terms");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new ArmorSetBonus(ArmorSetBonus.Type.STRIKE, 80, 4, java.util.Optional.of(strike()),
+                        java.util.Optional.of(terms)), "a strike with summon terms");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ArmorSetBonus.summon(terms, 5), "pieces is still 1 to 4");
+        org.junit.jupiter.api.Assertions.assertEquals(ArmorSetBonus.Type.SUMMON, ArmorSetBonus.Type.fromToken("summon"));
+        for (Runnable bad : new Runnable[] {
+                () -> new ArmorSummon(" ", "void", "d", false),
+                () -> new ArmorSummon("eye", null, "d", false),
+                () -> new ArmorSummon("eye", "void", "", false)}) {
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, bad::run);
+        }
+        // V3: the tooltip line is the entry's own description, and it is no stat and no max_summons grant.
+        org.junit.jupiter.api.Assertions.assertEquals("Eye: beams", ArmorLoreLines.setBonusLine(s));
+        ArmorSetContributions c = ArmorSetContributions.of(java.util.List.of(
+                new ArmorSetDecision.ActiveSet("v", 4, java.util.List.of(s))));
+        org.junit.jupiter.api.Assertions.assertEquals(0, c.maxSummons());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Map.of(), c.byStat());
+    }
+
     @Test
     void aStrikeRefusesEveryOutOfRangeTerm() {
         Runnable[] bad = {

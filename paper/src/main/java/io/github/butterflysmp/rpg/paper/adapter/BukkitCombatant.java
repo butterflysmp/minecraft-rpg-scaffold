@@ -331,6 +331,11 @@ public final class BukkitCombatant {
             return true;
         }
 
+        /** V5 (2026-12-19): is this entity a summon that cannot be hurt? Read on its own thread, at the moment of the act. */
+        private boolean unhurtable() {
+            return io.github.butterflysmp.rpg.core.summon.SetSummon.refusesHurt(ctx.summons().of(entity.getUniqueId()));
+        }
+
         private DamageOutcome applyNow(io.github.butterflysmp.rpg.core.mob.MobHostility.Side attackerSide, double amount, UUID sourceId,
                               CritState crit, DefenseRule defense, String element,
                               HitAccrual accrual, HitOrigin origin, boolean voidTick) {
@@ -356,6 +361,12 @@ public final class BukkitCombatant {
                         "dealer=%s element=%s amount=%.3f", sourceId, element, amount))) {
                     return null;
                 }
+                // A SUMMON THAT CANNOT BE HURT (the Voidren set's V5, 2026-12-19; Ben: "Cannot be hurt"): every hit that
+                // reaches its custom health (a weapon, an ability, a status tick, a blast, a rerouted vanilla hit) is refused
+                // here, before anything below: no store, no number, no accrual, no aggro, no flash. By its record's flag
+                // (SetSummon.refusesHurt), never by an id; a weapon's summon always passes. After the shot and the one-hit
+                // shield (neither is ever one of ours), so they stay the first acts on a hit.
+                if (unhurtable()) return null;
                 // THE MAGE'S GATE (the dragon fight's step F6): while the fight says he cannot be hurt, EVERY damage that
                 // reaches a mob's custom health (weapon, ability, status tick, blast, a rerouted vanilla hit) is refused
                 // here, before the store: no health change, no number, no accrual, no aggro, no flash. The rule logs the
@@ -684,6 +695,7 @@ public final class BukkitCombatant {
                 // pushes a struck victim, never the caster. After the shot and the shield, which only act on mobs, as the
                 // pull's ImplosionFooting.exempt comes after its shot check.
                 if (refusedKnockbackByMode(strength)) return;
+                if (unhurtable()) return;   // V5 (2026-12-19): a summon that cannot be hurt is not pushed by a hit
                 // K2 (2026-12-09): the sum moved to core unchanged, so a test executes it beside vanilla's.
                 Vector now = entity.getVelocity();
                 Vec3 after = io.github.butterflysmp.rpg.core.combat.KnockbackPush.added(
@@ -718,6 +730,7 @@ public final class BukkitCombatant {
             ctx.scheduler().onEntity(entity, () -> {
                 if (entity.getPersistentDataContainer().has(ctx.keys().mobShot)) return;
                 if (ImplosionFooting.exempt(entity)) return;
+                if (unhurtable()) return;   // V5 (2026-12-19): nor pulled
                 Implosion.Pull pull = shape.pull(origin, ImplosionFooting.of(entity, shape.resistance())).orElse(null);
                 if (pull == null) return;   // beyond the reach by now
                 ctx.log().info(String.format(java.util.Locale.ROOT,
@@ -766,6 +779,7 @@ public final class BukkitCombatant {
                 // applyDamage's accrual, and both ask first.
                 if (refusedBySides(applierId, null, "status=" + statusId)) return;   // 2b: the same guard, for a status
                 if (refusedStatusByMode(applierId, statusId)) return;   // brief M, M6: not on him in creative, unless his own
+                if (unhurtable()) return;   // V5 (2026-12-19): no status lands on a summon that cannot be hurt
                 if (ctx.shots().strike(entity, "ability status=" + statusId)) return;
                 if (ctx.shields().suppressRider(entity, "status=" + statusId)) return;   // step R7b
                 switch (def) {

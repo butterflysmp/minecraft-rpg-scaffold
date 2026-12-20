@@ -120,6 +120,7 @@ public final class MobBlaster {
         Map<UUID, LivingEntity> bodies = new HashMap<>();
         for (Entity e : world.getNearbyEntities(at, r, r, r)) {
             if (!LiveTargets.isLive(e)) continue;
+            if (adapters.unhurtable(e)) continue;   // amendment 1, A1 (2026-12-19): a body that cannot be hurt is no bystander
             LivingEntity living = (LivingEntity) e;
             boolean exempt = living instanceof Player p
                     && (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR);
@@ -170,6 +171,7 @@ public final class MobBlaster {
         // never one of its own victims.
         if (shape.drags()) {
             ImplosionDrags.start(adapters, world, vec(at), shape, l -> !l.getUniqueId().equals(phageId)
+                    && !adapters.unhurtable(l)   // amendment 1, A1: nor is it dragged
                     && MobHostility.hostileTo(io.github.butterflysmp.rpg.paper.adapter.CombatSides.of(l, adapters.keys()),
                     ImplosionFooting.exempt(l)), "phage", phageId);
         }

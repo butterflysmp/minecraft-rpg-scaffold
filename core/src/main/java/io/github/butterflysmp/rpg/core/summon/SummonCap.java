@@ -33,7 +33,11 @@ public final class SummonCap {
      */
     public static Verdict decide(String weaponId, Set<String> liveWeapons, OptionalInt maxSummons) {
         if (maxSummons.isEmpty()) return Verdict.REFUSED_UNKNOWN;
-        int others = liveWeapons.size() - (liveWeapons.contains(weaponId) ? 1 : 0);
+        // THE VOIDREN SET'S V4 (2026-12-19; SEAT PLACEHOLDER, OPEN FOR BEN): a body an armour set keeps (its key
+        // armorset:<tier>, SetSummon.isSetKey) uses no summon slot. It is not counted, so it never refuses a cast, and a
+        // weapon id is never a set key, so a cast never REPLACES it.
+        int others = 0;
+        for (String live : liveWeapons) if (!SetSummon.isSetKey(live) && !live.equals(weaponId)) others++;
         if (others + 1 > maxSummons.getAsInt()) return Verdict.REFUSED_FULL;
         return liveWeapons.contains(weaponId) ? Verdict.REPLACE : Verdict.NEW;
     }

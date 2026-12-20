@@ -1,0 +1,68 @@
+# THE VOIDREN SET (the old game's Voidren armour, brought over; the seat's brief V1 to V7, 2026-12-19).
+#
+# Ben, verbatim, 2026-12-19: "Bring the Voidren armor set over from the old repo and move the voidren heart summon weapon
+# into the set bonus again. This means the weapon will not exist anymore. There is no copies of it on the test server or
+# the live server so no need to worry about what happens to it." The seat read "the voidren heart summon weapon" as the
+# Voidren Eye weapon (voidren_eye.yml); Ben answered its four questions without correcting that. Each answer, as chosen:
+#   "Rare, Wither Rot's Defense (Recommended)"   Rare, on diamond pieces, Defense 14 / 18 / 12 / 10
+#   "Command only for now (Recommended)"         like Wither Rot today, only /rpg give; he places the set in loot later
+#   "Cannot be hurt (Recommended)"               as in the old game: the Eye is there whenever all four pieces are worn,
+#                                                and nothing can kill it
+#   "Average of the four pieces (Recommended)"   the Eye uses the average gear score of the four Voidren pieces worn
+# And of the Eye, 2026-12-18, standing: "1. Not ridable  2. Small about an 8th of a block tall"; it beams "Only mobs
+# attacking me". The Eye itself is voidren_eye_guardian.yml, the same file the Voidren Eye weapon summons; this PR changes
+# none of its numbers, its look or its sound. (The weapon still ships here; a later piece deletes it.)
+#
+# ON DIAMOND ITEMS, WITH IDS OF THEIR OWN (Wither Rot's A1 form). diamond.yml's pieces hold the diamond materials as their
+# ids, so these cannot. An UNTAGGED diamond piece (crafted, smithed, arriving from the world) is still plain DIAMOND and
+# never one of these; only a minted Voidren piece, tagged with its own id, is.
+#
+# COMMAND ONLY (BEN): no craft_result (nothing vanilla mints it), no smithing row, in NO loot table and no world drop.
+# Until Ben places it, obtainable only by /rpg give voidren_helmet (and _chestplate, _leggings, _boots).
+#
+# NOT BUILT HERE: the old game's set also gave flat Summon Damage on each piece (+5 / +8 / +7 / +4). No per-piece stat but
+# Defense exists for armour, so it is not on these pieces. OPEN FOR BEN.
+#
+# NO flavor: a flair line is Ben's alone, and he gave none. NO trim.
+
+rarity: rare                       # BEN ("Rare, Wither Rot's Defense")
+
+# THE SET BONUS (V2): all four pieces keep a Voidren Eye, a summon that is no cast: no mana, no cooldown, no notice.
+#
+#   summon       the summon file it keeps; refused at load if none is loaded                                  BEN (the Eye)
+#   element      the element its beam wears (the weapon's was void)                                           the brief's
+#   can_be_hurt  false: nothing hurts it, and no mob may target it                                            BEN ("Cannot be hurt")
+#   description  the tooltip's line under "Set Bonus (4 pieces):"                                             SEAT PLACEHOLDER 2026-12-19
+#
+# Its health and damage are the summon file's x the AVERAGE gear score of the four worn pieces / 100, rounded down (BEN),
+# as a cast scales by its weapon's; no enchant reaches it. It uses no summon slot (SEAT PLACEHOLDER 2026-12-19, OPEN FOR
+# BEN: in the old game the set's Eye was no summon at all).
+set_bonus:
+  - type: summon
+    pieces: 4                                                     # BEN ("whenever all four pieces are worn")
+    summon: voidren_eye_guardian
+    element: void
+    can_be_hurt: false                                            # BEN
+    description: "Voidren Eye: beams mobs attacking you"          # SEAT PLACEHOLDER 2026-12-19
+
+pieces:
+  head:
+    id: voidren_helmet
+    material: diamond_helmet                # BEN ("on diamond pieces")
+    display_name: "Voidren Helmet"          # SEAT PLACEHOLDER 2026-12-19: the old game's set name with the piece
+    defense: 14                             # BEN
+  chest:
+    id: voidren_chestplate
+    material: diamond_chestplate            # BEN
+    display_name: "Voidren Chestplate"      # SEAT PLACEHOLDER 2026-12-19
+    defense: 18                             # BEN
+  legs:
+    id: voidren_leggings
+    material: diamond_leggings              # BEN
+    display_name: "Voidren Leggings"        # SEAT PLACEHOLDER 2026-12-19
+    defense: 12                             # BEN
+  feet:
+    id: voidren_boots
+    material: diamond_boots                 # BEN
+    display_name: "Voidren Boots"           # SEAT PLACEHOLDER 2026-12-19
+    defense: 10                             # BEN

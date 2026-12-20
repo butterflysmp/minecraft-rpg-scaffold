@@ -1887,8 +1887,11 @@ public final class RpgListeners implements Listener {
         boolean carriesPlayer = body.getPassengers().stream().anyMatch(p -> p instanceof Player);
         // AMENDMENT 1, W1 (2026-12-19): a world cause is left to land only on a body our health tracks (the reroute returns
         // early for an untracked one, before the token and the floor); untracked, the rule refuses it.
+        // V5 (the Voidren set, 2026-12-19; Ben: "Cannot be hurt"): a body whose record says it cannot be hurt refuses every
+        // cause, VOID and KILL included (SummonWorldDamage.decide, five arguments).
         switch (io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(event.getCause(), mob.isPresent(),
-                carriesPlayer, adapters.stats().tracks(body.getUniqueId()))) {
+                carriesPlayer, adapters.stats().tracks(body.getUniqueId()),
+                !io.github.butterflysmp.rpg.core.summon.SetSummon.refusesHurt(adapters.summons().of(body.getUniqueId())))) {
             case REMOVE_VOID -> {
                 event.setCancelled(true);
                 io.github.butterflysmp.rpg.paper.summon.SummonRemovals.remove(adapters, body.getUniqueId(),

@@ -215,7 +215,8 @@ class ClumpOfGoldPaperTest {
         assertTrue(TargetGuard.all(none, refuseAll).refuses(null, null), "any rule refusing refuses");
         assertFalse(TargetGuard.all(none, none).refuses(null, null));
         String plugin = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/RpgPlugin.java"));
-        assertTrue(plugin.contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs));"));
+        // RESTATED 2026-12-19 (the Voidren set, V5): a third named rule, unhurtableSummons; was "...TargetGuard.all(blinkTomes, oneOfUs));".
+        assertTrue(plugin.replaceAll("\\s+", " ").contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs, io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons())));"));
         String listeners = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/listener/RpgListeners.java"));
         assertEquals(1, listeners.split("targetGuard\\(\\)\\.refuses\\(", -1).length - 1,
                 "one listener asks the one guard: no second listener for the same event");

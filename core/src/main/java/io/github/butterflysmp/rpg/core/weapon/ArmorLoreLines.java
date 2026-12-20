@@ -142,6 +142,9 @@ public final class ArmorLoreLines {
             case RELOAD_TIME_PERCENT -> "-" + trimNumber(bonus.value()) + "% Reload Time";
             // A3: the strike's own numbers, all from content. Wording SEAT PLACEHOLDER 2026-12-03.
             case STRIKE -> strikeLine(bonus.strike().orElseThrow());
+            // V3 (the Voidren set, 2026-12-19): the entry's own description, as authored in the content. No number is
+            // composed here: the kept summon's numbers depend on the worn pieces' scores, which a tooltip does not know.
+            case SUMMON -> bonus.summon().orElseThrow().description();
         };
     }
 

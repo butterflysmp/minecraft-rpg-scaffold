@@ -432,6 +432,7 @@ public final class MobPouncer {
         Map<UUID, LivingEntity> bodies = new HashMap<>();
         for (Entity e : world.getNearbyEntities(mount.getLocation(), r, r, r)) {
             if (!(e instanceof LivingEntity l) || l.equals(mount) || l.equals(p.rider) || !LiveTargets.isLive(l)) continue;
+            if (adapters.unhurtable(l)) continue;   // amendment 1, A1 (2026-12-19): a body that cannot be hurt is no bystander
             bystanders.add(new MobBlast.Bystander(l.getUniqueId(), side(l), exempt(l), l.getWorld().getName(),
                     vec(l.getLocation())));
             bodies.put(l.getUniqueId(), l);

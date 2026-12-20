@@ -134,7 +134,7 @@ class SelfTestWeaponIdsTest {
     @org.junit.jupiter.api.Test
     void armorAndToolIdsLoad() {
         Set<String> ids = armorAndToolIds();
-        org.junit.jupiter.api.Assertions.assertEquals(61, ids.size(), ids.toString());   // 2026-12-03: + the four wither_rot pieces (32 armor + 29 tools); 2026-12-02: + the twenty crafted tools and the four netherite tools (28 armor + 29 tools)
+        org.junit.jupiter.api.Assertions.assertEquals(65, ids.size(), ids.toString());   // RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces (36 armor + 29 tools), 61 -> 65; 2026-12-03: + the four wither_rot pieces (32 armor + 29 tools); 2026-12-02: + the twenty crafted tools and the four netherite tools (28 armor + 29 tools)
         org.junit.jupiter.api.Assertions.assertTrue(ids.contains("iron_chestplate"));
         org.junit.jupiter.api.Assertions.assertTrue(ids.contains("iron_pickaxe"));
     }

@@ -96,7 +96,8 @@ class RiddenFallWiringTest {
         String body = s.substring(handler, end);
         int gate = body.indexOf("if (!(event.getEntity() instanceof LivingEntity body) || !isSummon(body)) return;");
         int asked = body.indexOf("SummonWorldDamage.decide(event.getCause(), mob.isPresent(), carriesPlayer,"
-                + " adapters.stats().tracks(body.getUniqueId()))) {");
+                + " adapters.stats().tracks(body.getUniqueId()),"
+                + " !io.github.butterflysmp.rpg.core.summon.SetSummon.refusesHurt(adapters.summons().of(body.getUniqueId())))) {");   // RESTATED 2026-12-19 (the Voidren set, V5): + the cannot-be-hurt flag, the fifth argument
         int left = body.indexOf("case RIDDEN_FALL, WORLD_HIT -> { }");
         assertTrue(handler > 0 && end > handler && gate > 0 && asked > gate && left > asked,
                 "inside onSummonDamaged: the summon gate, the rule asked with tracks(body), then the arm that leaves it: "
