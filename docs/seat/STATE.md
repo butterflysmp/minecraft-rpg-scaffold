@@ -6036,3 +6036,29 @@ is being built: update 6's contents are Ben's to name.
 - **This commit also edits `RULEBOOK.md`** (sections 4 and 12, on Ben's "yes let's do that"): the roles table gains
   "Builder of an update's number changes: Sonnet", with a dated note of the question, his answer and the measured
   basis; section 4 gains the rule that number changes are queued and built together, and the third tier line.
+
+### 2026-12-20, 09:07 (clock read). THE SEAT WAS WRONG ABOUT THE SCRIPT: IT HUNG AT EXACTLY 800 COMMITS, NOT FROM 800 ON. THE BUILDER STOPPED; THE RECORD IS CORRECTED; NO FIX IS BEING BUILT
+
+- **The builder's STOP (its word, marked EXECUTED by it; a STOP the brief itself asked for):** before any edit it ran
+  the unchanged script at 812 commits and it answered in about a second (control PASS, ABSORBED, exit 0), four times.
+  On real history: 798 and 799 commits read, 800 hangs, 812 read. On synthetic strings: read up to length 65535 and
+  from 65664 up (to 131072); hangs at every length it tried from 65536 to 65663. It INFERS bash moves from a pipe to
+  a temp file above the window. `printf | awk` read every size it tried. Nothing edited, committed or pushed.
+- **THE SEAT'S ERROR.** It ran three sizes (798, 799, 800), saw the third hang, and wrote "from 800 commits on" and
+  "every run" as if measured: in entry 202 above, in the notes of #631, in 13 PR comments, in memory, in the brief's
+  section 4, and to Ben twice ("it will freeze for every future merge"). **Ben approved the fix on that premise.**
+  The seat's own re-run of the builder's sizes was declined by Ben (he then typed "continue"), so the window is the
+  builder's word; the seat has not executed it.
+- **Told to Ben first, before any correction:** what is true, that the mistake was the seat's, that the builder
+  changed nothing, and that the seat is not restarting it: the one-line hardening is to be folded into the next piece
+  that touches `scripts/`. He has not answered.
+- **Corrected:** the notes, by a second commit on `docs/fifth-update-notes` (`ebd06529`: section B gains the
+  correction in place, section C's bullet reworded; 146 lines over master; the gate's first 1180 lines unchanged);
+  PR #631's body; one correction comment on each of #618 to #630 (13 of 13 posted, the last read back); the two
+  memory notes. Entry 202 above stays as written: this entry is its correction.
+- **Restacked onto `ebd06529`, every commit `=`:** #632 `docs/number-change-rule` `1789c38c` -> `9771dc27`;
+  `docs/seat-handoff` `d2b43014` -> `e292a0fe` (204 of 204), `docs/merge-ci-carried` -> `006b3c4e`,
+  `docs/seat-helpers` -> `3cb3bd20`. Wire: 6 heads. Open PRs: #564, #566, #567, #631, #632.
+- **The lesson, for section 9:** a boundary found by walking up to it says nothing about what lies past it. Test one
+  size ABOVE before writing "from here on".
+- **Open:** CI on `ebd06529` and `9771dc27` not yet read. No builder is running. Update 6 has no piece being built.
