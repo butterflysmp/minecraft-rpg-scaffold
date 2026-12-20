@@ -27,6 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * of the big bomb 5 blocks", "Yes it rises"). The Blast Fungus's shot as shipped (speed 0.7, gravity 0.04, fuse 40, three
  * at 25, a burst of 3 carrying 55) thrown from his eye 1.62 above a FLOOR at y 0, east; the enchant as shipped (radius 5,
  * three splits, 2.5 out, a 20-tick fuse, lift 0.25). Every tick counts from the throw (tick 0).
+ *
+ * <p>2026-12-20: "as shipped" above was true on 2026-11-26. Ben's blasts are now 6.5 and 4.5 across (radius 3.25 for
+ * the big chunk, 2.25 for each small one and the weapon's own); the content tests pin those. The radii 5 and 3 here are
+ * KEPT as MECHANISM fixtures (the box reach at 4.5 in and 5.5 out of a radius of 5), not copies of the shipped files.
  */
 class ClusterBombsTest {
 
