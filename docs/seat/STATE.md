@@ -6208,3 +6208,20 @@ is being built: update 6's contents are Ben's to name.
   Critical on melee, `[5, 10, 15]` points. The armour builder is still working. Two builders, the cap.
 - **Two lines for now** (a -> b, and f -> e); the seat restacks them into one before the gate. Still to brief:
   unbreakable gear with the held-weapon Soul Siphon fill (on b), and Mending (on e).
+
+### 2026-12-20, 10:07 (clock read). BEN: THE BLAST FUNGUS STOPS BEING A MUSHROOM AND WEARS HIS TEXTURE. BRIEFED, QUEUED FOR A FREE BUILDER
+
+- **Ben, verbatim:** "Small change, I want to change the blast fungus material to something that isn't place-able to
+  avoid the problem of the ocasional mushroom appearing for one tick. I also have a texture for it so it doesn't look
+  odd. use Blast Fungus.png in the Download/ folder"
+- **READ BY THE SEAT:** his file is `Downloads\Blast Fungus.png`, 333 bytes, 16 x 16, SHA-256 `fa1d1c7b...e735a6e89`
+  (copied to scratch `u6\art\`, hashes equal; the seat looked at it: a small red fungus). A second file there,
+  `MCDBlastFungus.png`, is not the one he named. The pack already carries item textures (bow, crossbow, slingshot,
+  mining, waypoint) and `WeaponItems.mint` sets an item model for bows and slingshots; `gilded_slingshot.yml` names
+  one with `model:`. `blast_fungus.yml` has `material: red_mushroom` ("BEN: Red mushroom") and a guard against
+  placing it (`MintedMushroomUse`, F11).
+- **Not a number change.** Drafted `u6\mid-fungus-item.md`: SEAT PLACEHOLDER material `popped_chorus_fruit` (the
+  builder READS the server jar that it has no use of its own; `nether_brick` as the fallback; else STOP); his PNG byte
+  for byte; held Blast Fungi must change at re-mint or the builder STOPs; the guard stays; the pack's sha1 changes, so
+  **the live server's pack must be swapped for this piece**. Both builder slots are taken (armour, Looting and
+  Critical); it launches when one frees.
