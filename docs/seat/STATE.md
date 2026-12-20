@@ -5908,3 +5908,48 @@ Ben's choices, each the option's own label, 2026-12-19:
   `e7bf194caebb2dd022c9251df17aa5dc92d017a9`. A step that does not go as written is a STOP and a report.
 - Owed after it: re-home #564/#566/#567, delete the 20 branches (retarget first), the notes PR, the live bundle,
   the patch notes in his format.
+
+### 2026-12-20, 08:29 (clock read). BEN RULES: "Skip gates for pure number changes". THE RULE PR IS OWED. (Written while the chain ran; appended after it.)
+
+- **Ben asked (verbatim):** "an honest question, what percentage of tokens is being put towards the auto tests verse the
+  actual coding of the plugin?" The seat's answer: tokens are not measurable from here; by lines, update 5 added 13469:
+  plugin Java 3009 and content 327 (25%), unit tests 7075 (53%), the gate's scenario 1720 and documents 1308 (22%)
+  (`git diff --numstat 5f77add2 cfb414a9`, by path). Estimate, the seat's own: 15 to 25% of tokens write the plugin.
+  The seat said the gate found no game bug in update 4 or 5 and recommended shrinking it first.
+- **BEN'S RULING (verbatim, 2026-12-20):** "A few things / 1. Skip gates for pure number changes / 2. What models do
+  the builders use?"
+- **The seat's reading of ruling 1, told to Ben as the seat's own:** a PR whose only change to the game is the VALUE of
+  numbers that already exist (a range, a chance, a radius, a damage or health figure, a duration), with no new
+  behaviour, gets NO gate rows and waits for no gate, whatever folder the number lives in. It keeps: unit tests that
+  pin the new values, CI, one review by the seat from origin, the nobody-online boot check when content changed, a
+  line in `docs/PLAYTEST.md`, and Ben's "good to merge". In update 5 that would have been #619, #622, #624, #625 (all
+  already LIGHT, yet the gate carried MR1 to MR6, BF1, CB1 and the range half of BL2 for them) and #626.
+  **The widening Ben has NOT been asked about in so many words:** a number in Java on a FULL path (#626's table).
+- **OWED:** a PR to `.claude/rules/gate-tiers.md` with this rule and his words (stop 6 is met by his ruling; the PR
+  still merges only on his word). Until it lands, the seat applies the ruling when it writes a gate brief.
+- **Answer to 2 (READ from RULEBOOK section on roles):** builders are Opus; searchers and test runners Haiku; the
+  first-pass reviewer Sonnet; the lead is Fable. Today's squash-body drafters were Sonnet.
+
+### 2026-12-20, 08:37 (clock read). STOP IN THE CHAIN AT 8 OF 20: `check-absorbed.sh` HANGS FROM 800 COMMITS ON. THE SEAT'S RULING: A PIPED COPY FOR THIS MERGE; THE SCRIPT'S FIX IS OWED
+
+- **What happened (READ):** the chain squashed #611 to #618 (master `5a58038f`, tree `0391fe10` EQUAL to #618's). The
+  absorbed check for #618 then printed its two header lines and nothing more for 18 minutes: three bash processes, no
+  git or awk child. The seat stopped those three (its own) and the chain printed `STOP: #618: check-absorbed exit 143`.
+  Restarted, the chain skipped 611 to 617 as ALREADY MERGED and hung at the same place; stopped the same way.
+- **Cause, EXECUTED:** `awk ... <<<"$HISTORY"` in `find_tree`. With `git log --format='%H %T'` of 798 and 799 commits
+  (65435 and 65517 bytes) the here-string is read; at 800 commits (65599 bytes) it never is (timeout 15, exit 124); the
+  same 800 lines through a pipe are read. bash 5.3.9 (x86_64-pc-cygwin). master reached 800 commits at #618's squash.
+  **The script will hang on every run from now on, for anyone on Git Bash.**
+- **The seat's ruling (mechanism), told to Ben:** for the 12 squashes left, the chain calls
+  `merge5\check-absorbed-piped.sh`: the script with two lines changed (the here-string becomes
+  `printf '%s\n' "$HISTORY" | awk`; the `cd` takes the repo from `CHECK_ABSORBED_REPO`), under `timeout 300`.
+  **Controls EXECUTED:** on `--base origin/master~1` (799 commits) the copy and the script print byte-identical output
+  for an absorbed branch (`u5/f-gear-score-floor`: control PASS, ABSORBED at `bd5ba515`, exit 0) and for one not yet
+  squashed (`u5/r-fungus-walls`: control PASS, INCONCLUSIVE, exit 2); on #618 the copy prints control PASS and
+  `ABSORBED at 5a58038f...`, exit 0. The verdict comment on each PR says it came from the copy and why.
+  The chain's own tree-equality check after each squash is unchanged.
+- **The seat's first copy changed nothing** (a perl one-liner interpolated `$1`); its printed counts were empty and
+  `diff` read identical, so nothing was believed. Redone with a script file that dies unless each edit matches once.
+- **OWED, next base, a builder:** fix `scripts/check-absorbed.sh` (no here-string over the history), and read
+  `scripts/check-crlf.sh`, which also uses `<<<`. The merge-procedure skill names the script, so the fix is stop 6
+  only if the procedure's text changes; the script's own fix is a normal PR.
