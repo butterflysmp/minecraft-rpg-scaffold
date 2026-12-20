@@ -320,3 +320,7 @@ gates:
 # TL3, AR1 to AR5, EN1 to EN5, EN7 to EN9, FK1, FK2, SW1, SW2, RF1, WV1 to WV3, VE1 to VE3, SP1, SP2 and HS2, all driven;
 # no ask (HS1 is UNREAD). Typed alone: /rpg selftest fourth-update. Its document is docs/gates/GATE-fourth-update.md.
   - fourth-update
+# fifth-update (2026-12-20, gate/fifth-update): update 5's one gate (#612 to #629). LH1, LH2, RG1, LC2, BL1 to BL4
+# (ASK1 inside BL3), SD1 to SD3, VS1, VS2, VS4 to VS6, DF1 to DF5, EL1 to EL4, GF1, MR1 to MR6, BF1, BF2, CB1, PT1 to PT3,
+# BT1 and BT3, all driven. Typed alone: /rpg selftest fifth-update. Its document is docs/gates/GATE-fifth-update.md.
+  - fifth-update
