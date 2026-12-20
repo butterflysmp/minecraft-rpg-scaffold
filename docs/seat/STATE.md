@@ -6479,3 +6479,22 @@ is being built: update 6's contents are Ben's to name.
   Two writers: the joiner (f and e onto `bdcfe992`) and Artifacts.
 - **The lines now:** a -> b -> (f -> e, being joined); and b -> g -> h. They join after the first: g and h move onto
   e, by the seat if clean, by a builder if a test conflicts.
+
+### 2026-12-20, 11:20 (clock read). #637 REVIEWED: NO BLOCKING DEFECT; A SMALL FOLLOW-UP IS WRITTEN AND WAITS FOR A SLOT
+
+- **The review of #637 (Sonnet, read-only; it ran no build), its word:** no blocking defect. READ in the 26.3 server
+  data: popped chorus fruit is an ingredient only of end rod and purpur block and the RESULT of one smelt; no tag,
+  loot table or trade names it; a plain item with no food, durability or block. The crafting guards
+  (`onPrepareCraft`, `onCrafterCraft`, `isGear`) and `FuelGuard` key on the minted id, so neither recipe can eat a
+  Blast Fungus. The loader routes a Ranger weapon's `model:` as before; no weapon gets two models or loses one; the
+  two pack JSONs match the 26.3 client's own shapes and paths; the PNG hash matches (EXECUTED by it too). `GearRefresher`
+  re-mints every tagged item at the join; nothing in main keys on the new material.
+- **Its small findings:** the `ServerPackCheck` warning omits the Blast Fungus and both gilded skins (the builder's
+  own finding); a stale javadoc in `VoidrenEyeDeletedTest`; `GateThirdUpdateNumbersTest.r0_thePackLine_unchanged`
+  is misnamed now, and the five gate tests compare build and document to two unrelated literals; the re-mint test's
+  wear arm never runs through the carry (a proxy limit), and the mint's model is pinned by source text.
+- **The seat's ruling:** a follow-up commit (`u6\amend-fungus-item-2.md`, 10 lines): the warning names every pack
+  item, the javadoc and the test name are made true, one home for the current pack figure if small. **NOT SENT:** two
+  writers are running (the joiner, Artifacts); it goes when one finishes. `u6/h-artifacts` then moves onto it.
+- **CI (READ):** `9f94dc78` (#637) pull_request success, push success; `831067a7` (#636) pull_request success, push
+  success.
