@@ -6560,3 +6560,21 @@ is being built: update 6's contents are Ben's to name.
   branch moves onto the line when it reports) and unbreakable.
 - **Queued, in order as slots free:** Mending (on unbreakable); the three class pieces; instant beams; the Blast
   Fungus follow-up (`u6\amend-fungus-item-2.md`); the number piece (`u6\number-queue.md`, Sonnet).
+
+### 2026-12-20, 11:47 (clock read). ARTIFACTS IS BUILT LOCALLY AND STOPPED AT THE PUSH: THE SEAT MOVED ITS BASE (THE SEAT'S ERROR); RULED
+
+- **The Artifacts builder STOPPED before pushing, rightly:** its base `u6/g-fungus-item` read `55f4ef8f`, not the
+  `9f94dc78` it was built on. **That is the seat's error:** I restacked g onto the joined line while it was building
+  and did not tell it. Nothing was pushed; its commit `e143fdaa` (on `9f94dc78`) is local.
+- **Its word on the build:** 65 files; `AccessorySlotKind` is ARTIFACT / ACCESSORY, content `slot: artifact` /
+  `slot: accessory` (the old words refused, no fallback); `canEquip` answers OK or WRONG_SLOT_KIND only;
+  CLASS_SLOT_LOCKED, WRONG_CLASS, `contributes` and the "inactive (requires X)" line are deleted; footers
+  "<Rarity> Artifact" / "<Rarity> Accessory"; no storage change (only slot and item are saved); 8 mutations red;
+  suite on the old base core 4036 / storage 138 / paper 4447, 0 failures; sweep CLEAN; tier FULL (reason 1:
+  `PlayerHealthSystem`). **Each Artifact on another class (its READ):** the tomes work fully; the Scroll's,
+  Gauntlet's and Quiver's other stats work fully, and their +3 class damage counts only with a weapon of that class
+  in hand. Two frozen gate steps now read otherwise (GATE-blink-tome BT10, GATE-healing-tome HT6).
+- **The seat's ruling, sent:** rebase the one commit onto `55f4ef8f`, re-derive `golden-lore.txt` and any counted
+  pin from the run, re-run mutations only where a file conflicted, verify, sweep, push, open the PR on
+  `u6/g-fungus-item`. Two writers: Artifacts (rebasing) and unbreakable.
+- **Owed by the seat:** tell a running builder before its base moves, or wait for it.
