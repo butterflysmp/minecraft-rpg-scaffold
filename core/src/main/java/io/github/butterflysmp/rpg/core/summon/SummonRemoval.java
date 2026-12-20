@@ -26,7 +26,9 @@ public enum SummonRemoval {
     /** It fell into the void (Q4). */
     VOID("void"),
     /** A KILL damage cause, /kill (Q4). */
-    KILLED("killed");
+    KILLED("killed"),
+    /** Its owner left-clicked it with the weapon that made it (Ben, 2026-12-19; {@link SummonDismiss}). */
+    DISMISS("dismiss");
 
     private final String token;
 
