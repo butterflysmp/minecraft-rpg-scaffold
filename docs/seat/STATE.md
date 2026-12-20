@@ -6163,3 +6163,23 @@ is being built: update 6's contents are Ben's to name.
   (`class: melee`, `[5, 10, 15]`). It is a new enchant, not a number change. **The seat folds it into the Looting
   piece** (both add an enchant to weapons' Common pools and move the same pool pins).
 - **The held-weapon Soul Siphon fill goes into the unbreakable piece's conversion step** (the same ladder).
+
+### 2026-12-20, 09:50 (clock read). #633 (THE SCREEN) IS UP AND READ BY THE SEAT; THE ARMOUR BUILDER IS LAUNCHED ON IT
+
+- **PR #633, `u6/a-enchant-screen` `7e50bdda` on `docs/number-change-rule` `9771dc27`, `Tier: LIGHT`** (title, base,
+  head and first body line READ from GitHub). One commit, 8 files. CI when read: pull_request in_progress  | push in_progress .
+- **READ BY THE SEAT from origin, every changed main line:** `ColumnDye` is `ColumnPane` with the three stained glass
+  panes; `headerShown(slot, placedClass)` gives `greyHeaderFor` (grey pane, name "", no lore) for a null class and
+  `renderHeaders` calls it; the Enchanting item is painted once, before the empty-slot return, from
+  `enchantingLore()` (Ben's four rows, GRAY, "four" and "3" built from `EnchantRoll.SLOTS` and `MAX_CANDIDATES`);
+  `bookshelfName` is GREEN; `bookshelfLore` is his two rows and "Current discount: N%", GRAY, row 2 built from
+  `clampPower(1)` and `MAX_POWER`. The old with-gear lore ("Click a candidate to unlock it,") is gone, as ruled.
+  **No defect found in the read.** LIGHT: its one review is after the boot.
+- **The builder's word:** 16 mutations, each red then green; M12 first stayed green (a substring match), the test was
+  tightened and the commit amended before the push. Suite: core 4020, storage 138, paper 4420, 0 failures; sweep
+  CLEAN, control PASS. The filler is a BLACK pane, so a grey header is visibly different. A drag cannot reach the
+  input slot. The headers repaint through `render()` on every permitted put-in and take-out (INFERRED, not booted).
+- **For Ben's eyes at the boot:** how grey reads against the black filler; whether hovering a grey pane shows an
+  empty tooltip box (its name is an empty string, not absent); whether GREEN is his "lime".
+- **Launched:** the armour builder (Opus, worktree), `u6/b-armour-common` from `u6/a-enchant-screen` `7e50bdda`, brief
+  `u6\brief-armour-common.md` (67 lines). The Soul Siphon builder is still working. Two builders, the cap.
