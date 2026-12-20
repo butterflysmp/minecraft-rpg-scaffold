@@ -36,6 +36,23 @@ class WaypointWordsTest {
         assertEquals(WaypointWords.CANCELLED_DAMAGED, WaypointWords.cancelled(ChannelBook.Why.DAMAGED));
     }
 
+    /** SEAT PLACEHOLDERS, 2026-12-19, pinned word for word: his bed (Ben: "teleport to your bed"). */
+    @Test
+    void theBedsFourLinesWordForWord() {
+        assertEquals("Your Bed", WaypointWords.BED_NAME);
+        assertEquals("Teleported to your Bed", WaypointWords.teleportedTo(WaypointWords.BED_ARRIVAL).text());
+        assertEquals(WaypointWords.Tone.GREEN, WaypointWords.teleportedTo(WaypointWords.BED_ARRIVAL).tone());
+        assertEquals("Teleport cancelled — your bed is gone.", WaypointWords.BED_GONE_AT_START.text());
+        assertEquals(WaypointWords.Tone.RED, WaypointWords.BED_GONE_AT_START.tone());
+        assertEquals("Teleport failed — your bed is gone.", WaypointWords.BED_GONE_AT_END.text());
+        assertEquals(WaypointWords.Tone.RED, WaypointWords.BED_GONE_AT_END.tone());
+    }
+
+    @Test
+    void aPlaceIsWrittenAsAPylonsIs() {
+        assertEquals("world_nether -12 70 5", WaypointWords.where(new Place("world_nether", -11.5, 70.9, 5.0)));
+    }
+
     @Test
     void timeLeftRoundsUpToTheSecond() {
         assertEquals("20:00", WaypointWords.timeLeft(24000));

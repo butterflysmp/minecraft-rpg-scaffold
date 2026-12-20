@@ -65,6 +65,20 @@ public final class WaypointWords {
     /** SEAT PLACEHOLDER: refused at the start. */
     public static final Msg IN_A_FIGHT = new Msg("You can't teleport from inside a fight.", Tone.RED);
 
+    // ---- his bed (Ben, 2026-12-19): SEAT PLACEHOLDERS, 2026-12-19
+
+    /** SEAT PLACEHOLDER, 2026-12-19: the bed's entry on the screen. */
+    public static final String BED_NAME = "Your Bed";
+
+    /** SEAT PLACEHOLDER, 2026-12-19: what the arrival line names, as {@code teleportedTo(BED_ARRIVAL)}. */
+    public static final String BED_ARRIVAL = "your Bed";
+
+    /** SEAT PLACEHOLDER, 2026-12-19: at the click, he has no bed (any more). */
+    public static final Msg BED_GONE_AT_START = new Msg("Teleport cancelled — your bed is gone.", Tone.RED);
+
+    /** SEAT PLACEHOLDER, 2026-12-19: at the end of the channel, his bed is gone, broken or blocked. */
+    public static final Msg BED_GONE_AT_END = new Msg("Teleport failed — your bed is gone.", Tone.RED);
+
     // ---- names (SEAT PLACEHOLDER: the marker's "<owner>'s Pylon")
 
     public static String name(Kind kind, String owner) {
@@ -113,8 +127,12 @@ public final class WaypointWords {
     }
 
     public static String where(WaypointBook.Waypoint w) {
-        return w.place().map(p -> String.format(Locale.ROOT, "%s %d %d %d", p.world(),
-                        (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z())))
-                .orElse("the Dragon Fight (it begins at the first arrival)");
+        return w.place().map(WaypointWords::where).orElse("the Dragon Fight (it begins at the first arrival)");
+    }
+
+    /** A place as "world x y z", each floored to its block: a pylon's and his bed's alike. */
+    public static String where(WaypointBook.Place p) {
+        return String.format(Locale.ROOT, "%s %d %d %d", p.world(),
+                (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()));
     }
 }

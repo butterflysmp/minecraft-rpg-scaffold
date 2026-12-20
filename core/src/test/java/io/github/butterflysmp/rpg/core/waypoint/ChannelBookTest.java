@@ -131,6 +131,38 @@ class ChannelBookTest {
         assertEquals(new Step.Complete(9), step(A, START));
     }
 
+    // ---- HIS BED (Ben, 2026-12-19: "Same 15 seconds"): an ordinary channel under a reserved id
+
+    @Test
+    void theBedsIdIsNegative_soNoWaypointCanHaveIt() {
+        assertEquals(-1L, ChannelBook.BED);
+        assertTrue(ChannelBook.BED <= 0, "WaypointBook issues ids from 1 upward");
+    }
+
+    @Test
+    void aBedChannelCompletesOnTick300AndNotBefore_countingDownAsAPylons() {
+        channels.start(A, ChannelBook.BED, START);
+        List<Integer> said = new ArrayList<>();
+        for (now = 501; now < 800; now++) {
+            Step s = step(A, START);
+            assertInstanceOf(Step.Continue.class, s, "tick " + now);
+            if (((Step.Continue) s).announce()) said.add(((Step.Continue) s).secondsLeft());
+        }
+        assertEquals(List.of(14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1), said);
+        assertEquals(new Step.Complete(ChannelBook.BED), step(A, START));
+        assertTrue(channels.of(A).isEmpty());
+    }
+
+    @Test
+    void aBedChannelIsCancelledByMovingAndFromOutside_asAPylons() {
+        channels.start(A, ChannelBook.BED, START);
+        now++;
+        assertEquals(new Step.Cancelled(Why.MOVED, ChannelBook.BED),
+                step(A, new ChannelBook.At("world", 10.51, 64.0, 10.0)));
+        channels.start(A, ChannelBook.BED, START);
+        assertEquals(Optional.of(ChannelBook.BED), channels.cancel(A).map(ChannelBook.Channel::waypoint));
+    }
+
     @Test
     void twoPlayersChannelApart() {
         channels.start(A, 7, START);

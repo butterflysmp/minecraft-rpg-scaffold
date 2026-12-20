@@ -111,6 +111,76 @@ class WaypointPaperTest {
         assertTrue(s.indexOf("book.release(held);", failed) > failed, "a failed send releases the use");
     }
 
+    // ---- HIS BED (Ben, 2026-12-19: "teleport to your bed via the rifts and pylons menu")
+
+    private static String between(String s, String from, String to) {
+        int a = s.indexOf(from);
+        assertTrue(a >= 0, "declared: " + from);
+        int b = s.indexOf(to, a + from.length());
+        assertTrue(b > a, "followed by: " + to);
+        return s.substring(a, b);
+    }
+
+    @Test
+    void theBedIsReadCheaplyOrValidated_andAFightWorldsIsNoBed() throws IOException {
+        String bedOf = between(src("waypoint/WaypointService.java"), "public Optional<Location> bedOf(Player player,"
+                + " boolean validate)", "/** The screen's read of his bed");
+        assertTrue(bedOf.contains("player.getRespawnLocation(validate);"), "the API's own read, no NMS");
+        assertTrue(bedOf.contains("FightWorlds.isFightWorld(bed.getWorld())"), "a bed in a fight world is no bed");
+        assertTrue(src("waypoint/WaypointService.java").contains("return bedOf(player, false);"), "the screen's: cheap");
+    }
+
+    @Test
+    void aBedChannelIsRefusedInAFightFirst_thenWithNoBed_thenStarts() throws IOException {
+        String start = between(src("waypoint/WaypointService.java"), "public boolean startBedChannel(Player player)",
+                "private void completeBed(Player p)");
+        int fight = start.indexOf("if (FightWorlds.isFightWorld(player.getWorld())) {");
+        int fightLine = start.indexOf("tell(player, WaypointWords.IN_A_FIGHT);", fight);
+        int noBed = start.indexOf("if (bedOf(player).isEmpty()) {");
+        int noBedLine = start.indexOf("tell(player, WaypointWords.BED_GONE_AT_START);", noBed);
+        int channel = start.indexOf("channels.start(player.getUniqueId(), ChannelBook.BED, atOf(at));");
+        assertTrue(fight >= 0 && fightLine > fight && noBed > fightLine && noBedLine > noBed && channel > noBedLine,
+                "the fight's refusal first, then no bed, then the channel");
+        assertTrue(start.contains("waypoint=bed kind=bed"));
+        assertEquals(0, start.split("book\\.", -1).length - 1, "the waypoint book is never touched");
+        assertEquals(0, start.split("resources\\.", -1).length - 1, "no mana");
+    }
+
+    @Test
+    void theTickNeverAsksTheBookAboutABed_andTheEndGoesToTheBedsOwn() throws IOException {
+        String tick = between(src("waypoint/WaypointService.java"), "public void tick()", "public void onHealthChange(");
+        assertTrue(tick.contains("Optional<Waypoint> w = bed ? Optional.empty() : book.find(c.get().waypoint());"));
+        assertTrue(tick.contains("boolean allowed = bed || (w.isPresent() && WaypointBook.mayUse(w.get(), id,"
+                + " ctx.allegiance()));"));
+        assertTrue(tick.contains("channels.step(id, atOf(p.getLocation()), bed || w.isPresent(), allowed);"));
+        assertTrue(tick.contains("if (k.waypoint() == ChannelBook.BED) completeBed(p);"));
+    }
+
+    @Test
+    void theEndReadsTheBedAgainValidated_thenSendsHimFacingHisOwnWay_andNeverTouchesTheBook() throws IOException {
+        String end = between(src("waypoint/WaypointService.java"), "private void completeBed(Player p)",
+                "/** A channel's waypoint in a trace");
+        int read = end.indexOf("Optional<Location> bed = bedOf(p, true);");
+        int gone = end.indexOf("bar(p, WaypointWords.BED_GONE_AT_END);", read);
+        int refused = end.indexOf("waypoint=bed why=bed-gone", gone);
+        int send = end.indexOf("p.teleportAsync(dest).whenComplete((ok, err) -> ctx.scheduler().onEntity(p, () -> {");
+        assertTrue(read >= 0 && gone > read && refused > gone && send > refused,
+                "read again, validated; gone says so and refuses; only then is he sent");
+        assertTrue(end.contains("Location dest = new Location(to.getWorld(), to.getX(), to.getY(), to.getZ(),"
+                + " here.getYaw(), here.getPitch());"), "his own facing, kept");
+        assertEquals(0, end.split("to\\.getYaw\\(\\)|to\\.getPitch\\(\\)", -1).length - 1, "never the bed's");
+        assertTrue(end.indexOf("bar(p, WaypointWords.SEND_FAILED);", send) > send);
+        assertTrue(end.indexOf("bar(p, WaypointWords.teleportedTo(WaypointWords.BED_ARRIVAL));", send) > send);
+        assertTrue(end.contains("CHANNEL sent player=%s waypoint=bed to=%s %.3f %.3f %.3f tick=%d"));
+        assertEquals(0, end.split("book\\.", -1).length - 1, "no use reserved, held, spent or released");
+    }
+
+    @Test
+    void aBedsTracesSayBed_andAWaypointsItsId() {
+        assertEquals("bed", WaypointService.label(io.github.butterflysmp.rpg.core.waypoint.ChannelBook.BED));
+        assertEquals("7", WaypointService.label(7));
+    }
+
     @Test
     void damageDeathAndQuitAreWired() throws IOException {
         String plugin = src("RpgPlugin.java");

@@ -104,11 +104,65 @@ class RiftsAndPylonsScreenTest {
     @Test
     void aClickOnAnEntryClosesTheScreenAndStartsTheChannel_andTheButtonsCallTheService() throws IOException {
         String click = body(read("RiftsAndPylonsMenu.java"), "protected void onClick(MenuClick click)");
-        int start = click.indexOf("s.startChannel(viewer, shown.get(index.getAsInt()).id());");
+        int start = click.indexOf("s.startChannel(viewer, shown.get(entry.waypoint()).id());");
         int close = click.lastIndexOf("viewer.closeInventory();");
         assertTrue(start >= 0 && close > start, "the channel starts, then the screen closes (the census's action close)");
         assertEquals(1, count(click, "s.place(viewer);"), "the place button calls the one placing");
         assertEquals(1, count(click, "s.remove(viewer);"), "the remove button calls the one removal");
+    }
+
+    // ---- HIS BED (Ben, 2026-12-19: "First in the list")
+
+    @Test
+    void hisBedIsTheFirstEntry_thenEveryWaypointInTheServicesOrder() {
+        RiftsAndPylonsLayout.Entry bed = RiftsAndPylonsLayout.Entry.BED;
+        assertEquals(List.of(bed, new RiftsAndPylonsLayout.Entry(false, 0), new RiftsAndPylonsLayout.Entry(false, 1),
+                new RiftsAndPylonsLayout.Entry(false, 2)), RiftsAndPylonsLayout.order(true, 3));
+        assertEquals(0, RiftsAndPylonsLayout.order(true, 3).get(1).waypoint(),
+                "entry 1 with a bed is the FIRST waypoint");
+        assertEquals(List.of(bed), RiftsAndPylonsLayout.order(true, 0), "his bed alone");
+    }
+
+    @Test
+    void withNoBedTheListIsTodays_andEmptyIsEmpty() {
+        assertEquals(List.of(new RiftsAndPylonsLayout.Entry(false, 0), new RiftsAndPylonsLayout.Entry(false, 1)),
+                RiftsAndPylonsLayout.order(false, 2));
+        assertTrue(RiftsAndPylonsLayout.order(false, 0).isEmpty(), "no entry at all: the barrier shows");
+    }
+
+    @Test
+    void withABedSeventeenWaypointsFit_andTheRestAreNotShown() {
+        List<RiftsAndPylonsLayout.Entry> full = RiftsAndPylonsLayout.order(true, 30);
+        assertEquals(18, full.size());
+        assertTrue(full.getFirst().bed());
+        assertEquals(16, full.getLast().waypoint(), "waypoints 0..16: seventeen");
+        assertEquals(18, RiftsAndPylonsLayout.order(false, 30).size());
+        assertEquals(17, RiftsAndPylonsLayout.order(false, 30).getLast().waypoint());
+    }
+
+    @Test
+    void hisBedSaysWhereAndWhatAClickDoes_andNothingElse() {
+        assertEquals(List.of("Where: world 10 64 -4", "Click to travel: stand still for 15 s"),
+                RiftsAndPylonsMenu.bedLines(new Place("world", 10.5, 64.0, -3.5)));
+    }
+
+    @Test
+    void aClickOnHisBedStartsTheBedChannelAndCloses_andTheScreenShowsIt() throws IOException {
+        String src = read("RiftsAndPylonsMenu.java");
+        String click = body(src, "protected void onClick(MenuClick click)");
+        int bed = click.indexOf("if (entry.bed()) {");
+        int start = click.indexOf("s.startBedChannel(viewer);", bed);
+        int close = click.indexOf("viewer.closeInventory();", start);
+        int pylon = click.indexOf("s.startChannel(viewer, shown.get(entry.waypoint()).id());");
+        assertTrue(bed >= 0 && start > bed && close > start && pylon > close, "his bed's own arm, before a waypoint's");
+        assertEquals(1, count(click, "s.startBedChannel(viewer);"));
+        String render = body(src, "private void render()");
+        assertTrue(render.contains("entries = RiftsAndPylonsLayout.order(bed.isPresent(), shown.size());"),
+                "the screen draws the one order the click reads");
+        assertTrue(render.contains("service.flatMap(s -> s.bedOf(viewer))"), "the cheap read, on the screen");
+        assertTrue(render.contains("if (entries.isEmpty()) {"), "the barrier only when there is no entry, bed included");
+        assertTrue(src.contains("MenuIcons.icon(Material.RED_BED, MenuIcons.line(WaypointWords.BED_NAME,"
+                + " NamedTextColor.YELLOW),"), "a red bed, Your Bed in yellow");
     }
 
     @Test
