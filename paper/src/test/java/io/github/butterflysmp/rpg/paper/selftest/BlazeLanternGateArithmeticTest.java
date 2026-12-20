@@ -348,7 +348,9 @@ class BlazeLanternGateArithmeticTest {
         SummonDefinition.Sentry s = sentry();
         // The Blaze's box over every row, from his feet at F: within its follow radius 4 of him (x and z), its feet 0..4
         // up; BL7 carries it to F + (8, 0) and BL2 stands at G = F + (20, 0).
-        int fr = (int) s.followRadius(), range = (int) s.range();
+        // FROZEN 2026-12-19: the range this gate ran at, 24, a frozen literal. The shipped file now reads 35 (Ben: "change
+        // the range of the blaze lanterns 3 shot burst attack to 35 blocks"); this gate's reach is not re-derived from it.
+        int fr = (int) s.followRadius(), range = 24;
         int bx1 = -fr, bx2 = 20 + fr, bz1 = -fr, bz2 = fr, by1 = 0, by2 = 4;
         assertEquals(List.of(-4, 24, -4, 4), List.of(bx1, bx2, bz1, bz2));
         int[] reach = {bx1 - range, bx2 + range, bz1 - range, bz2 + range, by1 - range, by2 + range};

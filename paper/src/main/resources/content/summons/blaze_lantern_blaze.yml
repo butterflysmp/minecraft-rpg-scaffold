@@ -17,6 +17,11 @@
 # "60 (Recommended)" to each mob in the burst; "5 seconds, no mana (Recommended)"; the bolts fly "36 blocks a second
 # (Recommended)". So: scale 1.0 (was 0.5), bolt_speed 1.8 (was 1.2; range stays 24, so a bolt flies 14 ticks, 25.2 blocks at
 # most), a bolt body (bolt_item, bolt_scale), and ride.fireball. The lines below that say otherwise are kept as the record.
+#
+# 2026-12-19 (the seat's brief for the blaze's burst range). Ben, verbatim: "change the range of the blaze lanterns 3 shot
+# burst attack to 35 blocks". So range 35 (was 24): the blaze picks and keeps targets out to 35 blocks from itself, and a
+# bolt flies 20 ticks, 36.0 blocks at most (EXECUTED in BlazeLanternContentTest). ride.fireball.range stays 24: he moved
+# the burst only. The "range stays 24", "14 ticks" and "25.2 blocks" above are kept as the record.
 kind: sentry
 entity: blaze
 name: "{owner}'s Blaze"         # SEAT PLACEHOLDER 2026-12-01
@@ -28,7 +33,7 @@ burst_every_ticks: 50           # BEN: "2.5s", counted from the burst's first sh
 shot_gap_ticks: 4               # SEAT PLACEHOLDER 2026-12-01
 lost_sight_ticks: 20            # BEN: "more than a second"
 prefer_radius: 12               # BEN
-range: 24                       # SEAT PLACEHOLDER 2026-12-01: a bolt flies 24 blocks (20 ticks at 1.2; 14 ticks at 1.8)
+range: 35                       # BEN, 2026-12-19: "change the range of the blaze lanterns 3 shot burst attack to 35 blocks" (was 24, a seat placeholder of 2026-12-01). A bolt flies 20 ticks at 1.8, 36.0 blocks at most (EXECUTED); at 24 it was 14 ticks, 25.2 blocks
 bolt_speed: 1.8                 # BEN, 2026-12-19: "36 blocks a second" (was 1.2, the old game's), blocks a tick
 follow_radius: 4                # SEAT PLACEHOLDER 2026-12-01
 hover_height: 1.5               # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: its feet 1.5 above his, so its body is at his head
@@ -66,7 +71,7 @@ ride:                           # THE RIDE (the seat's brief "J", J1 to J5, 2026
     radius: 3                   # BEN: "bursts on impact dealing damage with a 3 block radius"
     cooldown_ticks: 100         # BEN: "5 seconds, no mana (Recommended)"; its own clock, not the burst's
     speed: 1.8                  # SEAT PLACEHOLDER 2026-12-19: the bolts', blocks a tick
-    range: 24                   # SEAT PLACEHOLDER 2026-12-19: the bolts'; it bursts where its range ends (14 ticks)
+    range: 24                   # SEAT PLACEHOLDER 2026-12-19: it bursts where its range ends (14 ticks). It was the bolts' range until 2026-12-19, when Ben moved the burst to 35; this stays 24 (OPEN FOR BEN)
     item: fire_charge           # SEAT PLACEHOLDER 2026-12-19: its body, an item display
     body_scale: 2.0             # SEAT PLACEHOLDER 2026-12-19: "big"
     trail: blaze_lantern_fireball_trail        # SEAT PLACEHOLDER 2026-12-19
