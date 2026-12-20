@@ -6130,3 +6130,18 @@ is being built: update 6's contents are Ben's to name.
   has; the Enchanting item shows his four rows with or without an item; a removed Unbreaking is replaced by one fresh
   roll and the rest of its column is kept; the refund is the full undiscounted price unless the price paid is
   recorded; Mending's XP is used up only while it repairs, and what is left over reaches the player.
+
+### 2026-12-20, 09:33 (clock read). UPDATE 6: TWO BUILDERS LAUNCHED (THE SCREEN, SOUL SIPHON); THE ARMOUR BRIEF IS DRAFTED
+
+- **`u6/a-enchant-screen`** (Ben's 1, 2, 10, 11, 12) and **`u6/f-soul-siphon`** (his 5): Opus builders, each in its own
+  worktree, both from `docs/number-change-rule` `9771dc27` (wire read: master `a2189441`). Briefs in scratch
+  `u6\brief-enchant-screen.md` (77 lines) and `u6\brief-soul-siphon.md` (63 lines), built from shared standing sections
+  (`u6\standing-head.md`, `u6\standing-tail.md`). The Soul Siphon builder is told not to touch the two menu classes
+  and not to convert held items; f is to be restacked into the line when it lands.
+- **Drafted, not sent (it stacks on a):** `u6\mid-armour.md`, the armour piece (his 3, 4 as replaced, and the refund).
+  **The seat's mechanism ruling in it:** held-gear conversion is a numbered ladder of steps, recorded by one new
+  INTEGER key on the item; the blob's `v1` is not touched; no conversion where there is no player to refund.
+- **Still to brief:** unbreakable weapons, armour and shields with Unbreaking on tools and the elytra only (7, 9);
+  Looting (6: three levels, each a vanilla level); Mending (8: 2 / 3 / 4 durability per XP point, tools and the elytra).
+- **OPEN FOR BEN, to ask:** whether a Revenant Repeater or Soul Knife a player already holds should gain Soul Siphon
+  (its Elemental column was rolled empty and stays so unless converted).
