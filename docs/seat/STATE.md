@@ -6707,3 +6707,29 @@ is being built: update 6's contents are Ben's to name.
 - **The migration is in memory until the first save** (the notice's clear, autosave or quit); idempotent, harmless.
 - **Queued for the tidy piece (T6):** the two source pins on the notice's wiring are bounded by order only.
 - **Not reached by it:** it ran no suite; the five `Gate*NumbersTest` restatements were not read line by line.
+
+### 2026-12-20, 12:35 (clock read). #641 (MENDING) IS UP AND READ; ITS REVIEWER AND THE INSTANT-BEAMS BUILDER START
+
+- **PR #641, `u6/d-mending` = `b3a2aa0e` on `u6/c-unbreakable` `2b350104`, `Tier: FULL (reason 1)`** (READ: tree
+  `d0d3ffb7`, 36 files, none frozen, no `flavor:` line; CI in progress when read).
+- **READ BY THE SEAT, every changed main line:** `mending.yml` (three levels, `[2, 3, 4]`, `class: universal`,
+  `requires: durability`, icon `experience_bottle`: the builder's pick, SEAT PLACEHOLDER); core `Mending.repair`
+  (used = ceil(missing / rate) capped at the pickup; restored = min(missing, used x rate); left = pickup - used) and
+  `split` (in order, each takes what is left); `MendingItems.mendOnPickup` (main hand, off hand, a worn glide piece
+  of ours; only an effective Mending; written back to its own slot; the trace line); `RpgListeners`: lifetime XP
+  takes the whole pickup FIRST, then `event.setAmount(left)`. No defect seen.
+- **The builder's word:** READ in the server jar: the orb's order is the pickup event, the normal game's own
+  repair, then `PlayerExpChangeEvent` only if something is left; `/xp`, the table's spend, the grindstone's and the
+  conversion's refunds raise no event, so they neither mend nor are reduced. 30 of 118 shipped gear roll it (29
+  tools and the elytra). 10 mutations, 9 red at once and the tenth after a row was added. Suite core 4083 /
+  storage 138 / paper 4492, 0 failures; sweep CLEAN. Tooltip cases 2502 -> 2508.
+- **Its one call for the seat, RULED: no change.** A held elytra still at step 0 has columns 0 and 1 rerolled by
+  step 1 (it is armour) and can so be offered Mending. That is Ben's own two rules meeting ("Affected columns
+  should reroll"; the elytra rolls "Unbreaking and Mending"); no special case is built. Held TOOLS are not
+  converted and cannot offer Mending: told to Ben.
+- **For Ben:** three things are now called "Mending" (this enchant, the `mending_charm` accessory, the
+  `fragment_mending` fragment). One `MENDING` log line per item repaired, under `/rpg mobtrace`.
+- **Launched:** a first-pass reviewer for #641 (Sonnet, read-only; `u6\review-mending.md`). **The instant-beams
+  builder** (Opus, worktree; `u6\brief-instant-beams.md` re-pointed at `u6/d-mending` `b3a2aa0e`; branch
+  `u6/i-instant-beams`). Two writers: the class changes (pieces two and three) and instant beams.
+- **The two lines:** g -> c -> d -> i; and g -> h -> j -> k -> l. Queued: the number piece, the tidy piece, the join.
