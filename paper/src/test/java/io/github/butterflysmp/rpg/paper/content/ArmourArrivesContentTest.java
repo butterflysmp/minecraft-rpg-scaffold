@@ -90,9 +90,9 @@ class ArmourArrivesContentTest {
         ArrivalClaims armourOnly = ArrivalClaims.build(gear,
                 CraftResultIndex.build(gear, List.of(), problems::add), b.smithing(), problems::add);
         assertEquals(List.of(), problems, "no contested craft_result and no refused arrival claim among the armour");
-        assertEquals(28, armourOnly.size(), "24 crafted pieces and the four netherite ones");
+        assertEquals(29, armourOnly.size(), "24 crafted pieces, the four netherite ones and the elytra (RESTATED 2026-12-19: 28 -> 29)");
         // 2026-12-17 (PR D): the 24 tools, the shears and the shield joined, so every kind together is 74 (was 48).
-        assertEquals(74, b.arrivals().size(), "every kind together, as the boot line counts them");
+        assertEquals(75, b.arrivals().size(), "every kind together, as the boot line counts them (RESTATED 2026-12-19: + the elytra, 74 -> 75)");
     }
 
     private static String code(String file) throws IOException {

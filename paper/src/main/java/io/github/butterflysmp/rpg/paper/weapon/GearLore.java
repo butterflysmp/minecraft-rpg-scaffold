@@ -202,7 +202,7 @@ public final class GearLore {
         return switch (gear) {
             case io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon ->
                     WeaponClassLabel.of(weapon.weaponClass()) + " Weapon";
-            case io.github.butterflysmp.rpg.core.weapon.ArmorDefinition armor -> ArmorLoreLines.slotNoun(armor.slot());
+            case io.github.butterflysmp.rpg.core.weapon.ArmorDefinition armor -> ArmorLoreLines.footerNoun(armor);   // the elytra: its own word
             case io.github.butterflysmp.rpg.core.weapon.ShieldDefinition shield -> "Shield";
             case io.github.butterflysmp.rpg.core.weapon.ToolDefinition tool ->
                     io.github.butterflysmp.rpg.core.weapon.ToolLoreLines.kindNoun(tool.kind());

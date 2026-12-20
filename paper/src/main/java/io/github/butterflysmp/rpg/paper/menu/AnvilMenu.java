@@ -1014,6 +1014,9 @@ public final class AnvilMenu extends Menu {
      * the stamp path; the two are separate because neither module may reach the other's private.
      */
     private static boolean declaredUnscored(GearDefinition definition) {
+        // 2026-12-19, THE ELYTRA (BEN: "Enchants only"): an armour piece may now declare it too, so an elytra is
+        // UNSCOREABLE here and a transfer with it on either side is refused, never handed a score.
+        if (definition instanceof ArmorDefinition piece) return piece.unscored();
         return definition instanceof WeaponDefinition weapon && weapon.unscored();
     }
 

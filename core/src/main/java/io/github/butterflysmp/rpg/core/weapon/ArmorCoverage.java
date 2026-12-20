@@ -30,6 +30,20 @@ public final class ArmorCoverage {
      */
     public static List<String> problems(Map<String, ArmorSlot> serverArmor, Collection<ArmorDefinition> pieces,
                                         Set<String> excluded) {
+        return problems(serverArmor, Map.of(), pieces, excluded);
+    }
+
+    /**
+     * THE ELYTRA (2026-12-19): the same check, with the items the server lets be WORN in an armour slot although they grant
+     * no armour points ({@code serverWearable}: the elytra, READ in 26.3, equippable in the chest with no armour modifier).
+     * A content piece on one of those is NOT "armor the server lacks": it mints on its own material and is worn in its own
+     * slot. The first half, "a server armor with no content piece", still reads {@code serverArmor} alone, so a wearable
+     * nobody authored (a carved pumpkin, a head) is not reported.
+     *
+     * @param serverWearable material token to the armour slot it is worn in, for items with no armour points
+     */
+    public static List<String> problems(Map<String, ArmorSlot> serverArmor, Map<String, ArmorSlot> serverWearable,
+                                        Collection<ArmorDefinition> pieces, Set<String> excluded) {
         List<String> problems = new ArrayList<>();
         // A1 (2026-12-03): keyed on the pieces whose ID IS their material. A second set on the same items (Wither Rot on
         // netherite) names ids of its own, and the A3 lookup resolves an UNTAGGED item by its material token as an id, so
@@ -51,7 +65,7 @@ public final class ArmorCoverage {
                 problems.add("armor '" + p.id() + "' names '" + p.material() + "', which is excluded from content");
                 continue;
             }
-            ArmorSlot actual = serverArmor.get(p.material());
+            ArmorSlot actual = serverArmor.getOrDefault(p.material(), serverWearable.get(p.material()));
             if (actual == null) {
                 problems.add("armor '" + p.id() + "' names '" + p.material()
                         + "', which is not armor the server has; it will mint as a leather fallback");

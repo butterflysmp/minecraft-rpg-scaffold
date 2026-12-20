@@ -142,23 +142,27 @@ public final class ArmorLore {
         List<Component> setBonus = new ArrayList<>();
 
         // THE GEAR SCORE, THE HEAD (with the enchant names ArmorItems adds after it), exactly as on a weapon and a shield.
-        List<Component> head = GearLore.scoreLines(score);
+        // A piece that DECLARES itself unscored (the elytra, BEN: "Enchants only") shows none, whatever its PDC holds:
+        // WeaponLore's rule for an unscored weapon, so a hand-stamped number never reads as a score it carries.
+        OptionalInt shownScore = armor.unscored() ? OptionalInt.empty() : score;
+        List<Component> head = GearLore.scoreLines(shownScore);
 
-        // The stat block. One line, unconditionally -- including for a piece that declares no
-        // defense at all, which then honestly reads "Defense: 0". Hiding the line at zero would
-        // make a mis-authored piece look like one with no stat rather than one with a zero stat.
+        // The stat block. Until 2026-12-19 one line, unconditionally, so a piece with no defense read "Defense: 0".
+        // THE ELYTRA (the seat's E9, 2026-12-19): "A piece with 0 Defense shows no Defense line", so the line is shown
+        // only when the number it prints is above 0 (ArmorLoreLines.showsDefense). Every piece before the elytra authors a
+        // Defense above 0, so each renders exactly as before; an elytra shows one only when its Protection gives it some.
         //
         // GRAY label, coloured number -- the split WeaponLore's damage line and ShieldLore's
         // reduction line both use. The colour is StatsBarText.DEFENSE_COLOR ITSELF, not a copy of
         // its value: this line and the action bar's field report the SAME STAT, so a player
         // glancing between them must not see two colours, and a compile-time reference is what
         // makes that true rather than merely true today.
-        stats.add(GearLore.plain(ArmorLoreLines.DEFENSE_LABEL, NamedTextColor.GRAY)
-                .append(GearLore.plain(ArmorLoreLines.defenseValue(
-                        Protection.effectiveDefense(
-                                GearScore.scaledDefense(armor.defense(), GearScore.orAbsent(score)),
-                                protectionPoints)),
-                        StatsBarText.DEFENSE_COLOR)));
+        double effectiveDefense = Protection.effectiveDefense(
+                GearScore.scaledDefense(armor.defense(), GearScore.orAbsent(shownScore)), protectionPoints);
+        if (ArmorLoreLines.showsDefense(effectiveDefense)) {
+            stats.add(GearLore.plain(ArmorLoreLines.DEFENSE_LABEL, NamedTextColor.GRAY)
+                    .append(GearLore.plain(ArmorLoreLines.defenseValue(effectiveDefense), StatsBarText.DEFENSE_COLOR)));
+        }
 
         for (StatBonus bonus : bonuses) {
             GearLore.appendFlatBonus(stats, bonus.points(), bonus.label(), bonus.shown(), bonus.color());

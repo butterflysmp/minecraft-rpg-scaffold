@@ -66,9 +66,30 @@ class ArmorDurabilityWiringTest {
         List<String> l = code(Path.of("listener", "RpgListeners.java"));
         int handler = at(l, "public void onArmorItemDamage(PlayerItemDamageEvent event) {");
         assertTrue(handler > 0, "the handler exists");
-        assertTrue(l.get(handler + 1).contains("ArmorDurability.isOurArmor(event.getItem(), adapters.keys(), armor)")
-                && l.get(handler + 2).contains("event.setCancelled(true);"), "it cancels for our armor");
+        // RESTATED 2026-12-19 (the elytra, E5): the cancel asks the PIECE's wear rule, so a glide-worn piece is left to vanilla
+        // (and floored by ToolDurability.floorVanillaWear); every hit-worn piece is cancelled as before. Was isOurArmor(...).
+        assertTrue(l.get(handler + 1).contains("ArmorDurability.cancelsVanillaWear(event.getItem(), adapters.keys(), armor)")
+                && l.get(handler + 2).contains("event.setCancelled(true);"), "it cancels for our hit-worn armor");
         assertTrue(l.get(handler - 1).contains("@EventHandler(ignoreCancelled = true)"), "and it is registered");
+        // Mutation (5): cancelsVanillaWear returns true for the glide piece too -> ElytraPieceTest reddens (core's rule).
+    }
+
+    /**
+     * E4/E5 (the elytra, 2026-12-19): the hit's wear skips a piece whose wear is not HIT, and the glide piece is the one
+     * vanilla wear is floored on, through the same helper the tools use, with the armour's own notice.
+     */
+    @Test
+    void theGlidePieceIsSkippedOnAHit_andItsVanillaWearIsFloored() throws IOException {
+        List<String> a = code(Path.of("weapon", "ArmorDurability.java"));
+        assertTrue(at(a, "if (worn(piece, slot, keys, armor).filter(ArmorWear::wearsOnHit).isEmpty()) continue;") > 0,
+                "a hit wears only a piece whose wear is HIT");
+        assertTrue(at(a, "return pieceOf(item, keys, armor).filter(ArmorWear::cancelsVanillaWear).isPresent();") > 0);
+        assertTrue(at(a, "return pieceOf(item, keys, armor).filter(ArmorWear::floorsVanillaWear).isPresent();") > 0);
+        List<String> t = code(Path.of("weapon", "ToolDurability.java"));
+        assertTrue(at(t, "boolean glide = ArmorDurability.floorsVanillaWear(item, keys, armor);") > 0, "the floor asks the armour");
+        assertTrue(at(t, "boolean ours = ToolItems.toolId(item, keys).isPresent() || glide;") > 0, "a glide piece is ours to floor");
+        assertTrue(at(t, "if (decision.tellPlayer() && player != null && glide) ArmorBrokenNotice.notify(player, cooldowns);") > 0,
+                "the glide piece's last use tells the player with the armour's notice");
     }
 
     @Test

@@ -250,7 +250,7 @@ public final class GearScoreItems {
         GearScore.Kind kind = kindOf(item, keys);
         if (kind == null) return Optional.empty();
         ArmorSlot slot = kind == GearScore.Kind.ARMOR ? armorSlotOf(item, keys, armor) : null;
-        return Optional.of(new GearScore.Carried(kind, slot, declaredUnscored(item, keys, weapons), read(item, keys)));
+        return Optional.of(new GearScore.Carried(kind, slot, declaredUnscored(item, keys, weapons, armor), read(item, keys)));
     }
 
     /** The gear tag this item carries, or {@code null} for none. One tag per item: the mints write one. */
@@ -282,6 +282,8 @@ public final class GearScoreItems {
      * the missing-definition rule below -- <b>only a positive declaration removes anything.</b>
      */
     private static boolean declaredUnscored(GearDefinition definition) {
+        // 2026-12-19, THE ELYTRA (BEN: "Enchants only"): an armour piece may now declare it too (unscored: true).
+        if (definition instanceof ArmorDefinition piece) return piece.unscored();
         return definition instanceof WeaponDefinition weapon && weapon.unscored();
     }
 
@@ -320,6 +322,17 @@ public final class GearScoreItems {
                 .flatMap(weapons::find)
                 .map(WeaponDefinition::unscored)
                 .orElse(false);
+    }
+
+    /**
+     * The seats' form (2026-12-19, THE ELYTRA, BEN: "Enchants only"): the weapon's declaration above, OR an armour piece's
+     * own {@code unscored: true}, resolved by its {@code armor_id} tag. A piece whose definition cannot be found is not
+     * declared (it already fills no seat: {@link #armorSlotOf}), so the missing-definition ruling above is unchanged.
+     */
+    private static boolean declaredUnscored(ItemStack item, Keys keys, WeaponRegistry weapons, ArmorRegistry armor) {
+        if (declaredUnscored(item, keys, weapons)) return true;
+        if (armor == null) return false;
+        return GearItems.idOf(item, keys.armorId).flatMap(armor::find).map(ArmorDefinition::unscored).orElse(false);
     }
 
     // ---------------------------------------------------------------- the held weapon

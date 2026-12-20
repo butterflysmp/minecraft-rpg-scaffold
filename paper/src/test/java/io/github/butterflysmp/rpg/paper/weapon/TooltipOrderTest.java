@@ -55,7 +55,7 @@ class TooltipOrderTest {
         boolean scored = switch (r.gear()) {
             case WeaponDefinition w -> io.github.butterflysmp.rpg.core.weapon.GearScore.carriesScore(GearItems.gearClassOf(w),
                     w.unscored());
-            case io.github.butterflysmp.rpg.core.weapon.ArmorDefinition a -> true;
+            case io.github.butterflysmp.rpg.core.weapon.ArmorDefinition a -> !a.unscored();   // RESTATED 2026-12-19 (the elytra, BEN: "Enchants only"): an unscored piece shows none; was true
             case io.github.butterflysmp.rpg.core.weapon.ShieldDefinition s -> true;
             default -> false;
         };

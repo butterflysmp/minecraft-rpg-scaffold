@@ -117,7 +117,7 @@ class ToolsAndShieldArriveContentTest {
     void theShippedGearRefusesNothing() {
         Shipped s = shipped();
         assertEquals(List.of(), s.problems(), "no contested craft_result and no refused arrival claim, over every kind");
-        assertEquals(74, s.arrivals().size(), "48 before, + 24 tools, the shears and the shield");
+        assertEquals(75, s.arrivals().size(), "48 before, + 24 tools, the shears and the shield; RESTATED 2026-12-19: + the elytra, 74 -> 75");
     }
 
     /**

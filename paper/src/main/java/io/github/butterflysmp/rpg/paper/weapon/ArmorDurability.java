@@ -40,11 +40,42 @@ public final class ArmorDurability {
         return ArmorItems.armorId(item, keys).flatMap(armor::find).or(() -> armor.find(token)).isPresent();
     }
 
+    /** The piece this item is, in any slot (the tag, then the material): {@link #isOurArmor}'s lookup, with its answer. */
+    static java.util.Optional<io.github.butterflysmp.rpg.core.weapon.ArmorDefinition> pieceOf(ItemStack item, Keys keys,
+                                                                                            ArmorRegistry armor) {
+        if (item == null || item.getType().isAir() || armor == null) return java.util.Optional.empty();
+        String token = item.getType().name().toLowerCase(Locale.ROOT);
+        return ArmorItems.armorId(item, keys).flatMap(armor::find).or(() -> armor.find(token));
+    }
+
+    /**
+     * Is the normal game's own wear on this item CANCELLED (D4')? Our armour worn by hits, as before; never a glide piece
+     * (the elytra, BEN: "Gliding only"), whose normal-game wear is its only wear. Core decides ({@link ArmorWear#cancelsVanillaWear}).
+     */
+    public static boolean cancelsVanillaWear(ItemStack item, Keys keys, ArmorRegistry armor) {
+        return pieceOf(item, keys, armor).filter(ArmorWear::cancelsVanillaWear).isPresent();
+    }
+
+    /**
+     * Is the normal game's own wear on this item let through the TOOLS' floor (never below 1 use left, our Unbreaking)?
+     * Exactly our glide pieces (the elytra). {@code ToolDurability.floorVanillaWear} asks it. Core decides
+     * ({@link ArmorWear#floorsVanillaWear}).
+     */
+    public static boolean floorsVanillaWear(ItemStack item, Keys keys, ArmorRegistry armor) {
+        return pieceOf(item, keys, armor).filter(ArmorWear::floorsVanillaWear).isPresent();
+    }
+
     /** Is the piece in this worn slot ours? The same lookup the Defense scan and the set decision use. */
     static boolean isOurs(ItemStack item, EquipmentSlot slot, Keys keys, ArmorRegistry armor) {
-        if (item == null || item.getType().isAir() || armor == null) return false;
+        return worn(item, slot, keys, armor).isPresent();
+    }
+
+    /** The piece in this worn slot, by the same lookup as {@link #isOurs}. */
+    static java.util.Optional<io.github.butterflysmp.rpg.core.weapon.ArmorDefinition> worn(ItemStack item, EquipmentSlot slot,
+                                                                                         Keys keys, ArmorRegistry armor) {
+        if (item == null || item.getType().isAir() || armor == null) return java.util.Optional.empty();
         return ArmorDefenseSource.resolve(armor, ArmorItems.armorId(item, keys),
-                item.getType().name().toLowerCase(Locale.ROOT), ArmorSlot.valueOf(slot.name())).isPresent();
+                item.getType().name().toLowerCase(Locale.ROOT), ArmorSlot.valueOf(slot.name()));
     }
 
     /** D3': is this piece broken, by the weapons' own predicate (damage at max - 1)? */
@@ -62,7 +93,8 @@ public final class ArmorDurability {
         boolean broke = false;
         for (EquipmentSlot slot : SLOTS) {
             ItemStack piece = equipment.getItem(slot);
-            if (!isOurs(piece, slot, keys, armor)) continue;
+            // THE ELYTRA (BEN, 2026-12-19: "Gliding only"): a piece of ours that is not worn by hits takes nothing here.
+            if (worn(piece, slot, keys, armor).filter(ArmorWear::wearsOnHit).isEmpty()) continue;
             OptionalInt max = WeaponDurability.maxOf(piece);
             if (max.isEmpty()) continue;
             int unbreaking = EnchantItems.activeLevel(piece, keys, Unbreaking.ID);

@@ -570,6 +570,9 @@
    "Cut from a single lattice, and cold to the touch." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Leggings" color=#55FF55 O=. B=. S=. U=. I=F
+-- elytra
+   "" color=- O=. B=. S=. U=. I=F
+   "Rare Elytra" color=#5555FF O=. B=. S=. U=. I=F
 -- golden_boots
    "Defense: " color=#AAAAAA O=. B=. S=. U=. I=F ["4" color=#55FF55 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
@@ -1537,4 +1540,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 198 renderings ===
+=== 199 renderings ===

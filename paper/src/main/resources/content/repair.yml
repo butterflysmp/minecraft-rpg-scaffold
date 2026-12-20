@@ -42,3 +42,4 @@ items:
   crossbow: [string]     # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: every crossbow-material weapon. The normal game names none.
   stick: [string]        # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the slingshots (a stick has no durability in the normal game).
   shears: [iron_ingot]   # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the normal game names none.
+  elytra: [phantom_membrane]   # VANILLA: Items.ELYTRA, repairable(phantom_membrane), READ in the 26.3 server jar. BEN, 2026-12-19: "support for repairing it in our anvil with phantom membrane"

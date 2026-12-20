@@ -4625,10 +4625,15 @@ public final class RpgListeners implements Listener {
      * <p>The one new piece beside the shield's handler: the scope is our armor by the ONE lookup (tag, then material,
      * A3), so an untagged piece of a content material is suppressed too and wears only by our call. A turtle helmet is
      * left to vanilla. Cancels ALL vanilla wear on those items, as the shield's handler does, for the same reason.
+     *
+     * <p>EXCEPT A GLIDE PIECE (the elytra, BEN 2026-12-19: "Gliding only"): its normal-game wear is its only wear, so it is
+     * not cancelled here; {@link #onToolItemDamage} floors it as a tool's (never below 1 use left, our Unbreaking). READ,
+     * 26.3: {@code Items.ELYTRA} is built with {@code setDamageOnHurt(false)}, so {@code doHurtEquipment} never wears it,
+     * and the wear that reaches it is {@code updateFallFlying}'s glide tick.
      */
     @EventHandler(ignoreCancelled = true)
     public void onArmorItemDamage(PlayerItemDamageEvent event) {
-        if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isOurArmor(event.getItem(), adapters.keys(), armor)) {
+        if (io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.cancelsVanillaWear(event.getItem(), adapters.keys(), armor)) {
             event.setCancelled(true);
         }
     }
@@ -4648,7 +4653,7 @@ public final class RpgListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onToolItemDamage(PlayerItemDamageEvent event) {
         io.github.butterflysmp.rpg.paper.weapon.ToolDurability.floorVanillaWear(event.getItem(), event.getDamage(),
-                event::setDamage, () -> event.setCancelled(true), event.getPlayer(), adapters.keys(), cooldowns,
+                event::setDamage, () -> event.setCancelled(true), event.getPlayer(), adapters.keys(), cooldowns, armor,
                 () -> hitWear.take(event.getPlayer().getUniqueId()));
     }
 
@@ -4659,7 +4664,7 @@ public final class RpgListeners implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onToolItemDamageByMob(io.papermc.paper.event.entity.EntityDamageItemEvent event) {
         io.github.butterflysmp.rpg.paper.weapon.ToolDurability.floorVanillaWear(event.getItem(), event.getDamage(),
-                event::setDamage, () -> event.setCancelled(true), null, adapters.keys(), cooldowns,
+                event::setDamage, () -> event.setCancelled(true), null, adapters.keys(), cooldowns, armor,
                 () -> false);
     }
 

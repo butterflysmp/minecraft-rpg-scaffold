@@ -287,7 +287,7 @@ class GateFourthUpdateNumbersTest {
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
         inDoc("`" + GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
         assertEquals(GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 36 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 76 visuals, ", " 73 visuals, "),   // RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 fireball visuals, 73 -> 76)
+                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 76 visuals, ", " 73 visuals, "),   // RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 fireball visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the armour, weapon and visual counts moved from the gate's line");
     }
 
@@ -317,7 +317,13 @@ class GateFourthUpdateNumbersTest {
         lines.forEach(l -> System.out.println("G4LOAD " + l));
         assertTrue(lines.stream().allMatch(l -> l.startsWith("INFO Loaded ")), lines.toString());
         assertEquals(3, lines.size(), lines.toString());
-        for (String l : lines) inDoc("`" + l.substring("INFO ".length()) + "`");
+        // SPLIT 2026-12-19 (the elytra, E7: + the row elytra: [phantom_membrane]): this head loads 6 items and 24 materials;
+        // the gate's document keeps its own head's 5 and 23, FROZEN here.
+        assertTrue(lines.contains("INFO Loaded repair: 9 families, 6 items, 24 materials"), lines.toString());
+        for (String l : lines) {
+            inDoc("`" + l.substring("INFO ".length()).replace("Loaded repair: 9 families, 6 items, 24 materials",
+                    "Loaded repair: 9 families, 5 items, 23 materials") + "`");
+        }
     }
 
     /** R0g: the pack this head serves. */

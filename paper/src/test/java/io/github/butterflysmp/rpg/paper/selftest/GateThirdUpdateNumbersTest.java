@@ -754,8 +754,14 @@ class GateThirdUpdateNumbersTest {
         ArrivalClaims arrivals = ArrivalClaims.build(gear, CraftResultIndex.build(gear, recipes.all(), log::warning, d -> false),
                 smithing, log::warning);
         String line = BootLines.convertOnArrival(arrivals);
-        assertTrue(line.startsWith("Convert-on-arrival: 74 materials {bow=bow, "), line);
-        assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + line + "`"), "the gate quotes it whole: " + line);
+        // SPLIT 2026-12-19 (the elytra, E8: craft_result: elytra): this head claims 75 materials, elytra=elytra among them;
+        // the gate quotes its own head's 74, FROZEN here as the live line with that one claim taken out.
+        assertTrue(line.startsWith("Convert-on-arrival: 75 materials {bow=bow, "), line);
+        assertTrue(line.contains(", elytra=elytra, "), line);
+        String gates = line.replace("Convert-on-arrival: 75 materials", "Convert-on-arrival: 74 materials")
+                .replace(", elytra=elytra, ", ", ");
+        assertTrue(gates.startsWith("Convert-on-arrival: 74 materials {bow=bow, "), gates);
+        assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + gates + "`"), "the gate quotes it whole: " + gates);
     }
 
     /**
@@ -804,7 +810,7 @@ class GateThirdUpdateNumbersTest {
         assertTrue(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 49 enchants, ")
                 && GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 42 weapons, "), "the gate's own head's figures");
         assertEquals(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 76 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 36 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 visuals, 73 -> 76)
+                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 76 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 37 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }
 

@@ -55,8 +55,34 @@ public record ArmorDefinition(
         List<String> flavor,
         Optional<String> craftResult,
         Optional<String> set,
-        List<ArmorSetBonus> setBonus
+        List<ArmorSetBonus> setBonus,
+        boolean unscored,
+        Wear wear,
+        Optional<String> footerNoun
 ) implements GearDefinition {
+
+    /**
+     * WHAT WEARS THIS PIECE (the elytra, Ben, 2026-12-19: "Gliding only"). Authored as {@code wear:} on the piece; absent is
+     * {@link #HIT}, so every piece written before it reads as before. (An {@code enum} is a fixed set of named values.)
+     *
+     * <ul>
+     *   <li>{@link #HIT}: ours. Each hit taken that went through Defense wears it 1 ({@link ArmorWear#wears}), and the
+     *       normal game's own wear on it is cancelled.</li>
+     *   <li>{@link #GLIDE}: the normal game's. A hit wears it nothing; the normal game's own wear on it (gliding: READ, 26.3,
+     *       {@code LivingEntity.updateFallFlying}, 1 every 20 ticks) is let through the same floor a tool's goes through,
+     *       never below 1 use left, our Unbreaking applied ({@link ArmorWear#floorsVanillaWear}).</li>
+     * </ul>
+     */
+    public enum Wear {
+        HIT, GLIDE;
+
+        /** {@code "glide"} to {@link #GLIDE}, any case; {@code null} for a token no constant is. */
+        public static Wear fromToken(String token) {
+            if (token == null) return null;
+            for (Wear w : values()) if (w.name().equalsIgnoreCase(token.trim())) return w;
+            return null;
+        }
+    }
 
     public ArmorDefinition {
         if (id == null || id.isBlank()) {
@@ -95,6 +121,19 @@ public record ArmorDefinition(
         if (set.isEmpty() && !setBonus.isEmpty()) {
             throw new IllegalArgumentException("armor '" + id + "' declares a set bonus but belongs to no set");
         }
+        // The elytra (2026-12-19): absent is the armour's own hit wear, and a blank footer word is no footer word.
+        wear = wear == null ? Wear.HIT : wear;
+        footerNoun = footerNoun == null ? Optional.empty() : footerNoun.map(String::trim).filter(s -> !s.isBlank());
+    }
+
+    /**
+     * The shape before the elytra (every caller before 2026-12-19): scored, worn by hits, footered by its slot's noun.
+     */
+    public ArmorDefinition(String id, String displayName, Rarity rarity, String material, ArmorSlot slot,
+                           double defense, List<String> flavor, Optional<String> craftResult, Optional<String> set,
+                           List<ArmorSetBonus> setBonus) {
+        this(id, displayName, rarity, material, slot, defense, flavor, craftResult, set, setBonus,
+                false, Wear.HIT, Optional.empty());
     }
 
     /** The shape without a set (every caller before B1), so existing callers and tests keep compiling. */
