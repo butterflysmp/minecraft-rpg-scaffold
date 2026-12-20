@@ -60,9 +60,11 @@ class GildedWeaponsContentTest {
      * put Ben's flame in fire.png and raised the icon's ascent to 8 ON PURPOSE (D3): restated to the hash that build
      * printed. Then 989455fa20676cda14b30d94376c141a27e35503 (pack/d-fire-flame-art), until pack/e-slingshot-rest
      * (2026-12-14) put Ben's slingshot picture on the Slingshot at rest ON PURPOSE (R6): restated to the hash that build
-     * printed.
+     * printed. Then 382ea14fc7708d369098c1f8b902b1c74f0febef (pack/e-slingshot-rest), until the Blast Fungus item piece
+     * (2026-12-20) added Ben's Blast Fungus picture, its model and item definition ON PURPOSE (G7): restated to the hash
+     * that build printed.
      */
-    static final String PACK_SHA1 = "382ea14fc7708d369098c1f8b902b1c74f0febef";
+    static final String PACK_SHA1 = "66ad5c7350423898a116248d98333e78a4ff758a";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(

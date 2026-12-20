@@ -44,8 +44,27 @@ public record WeaponDefinition(
         Optional<RangerSpec> ranger,
         // S11 (the seat's brief, 2026-12-06): a DEV weapon, authored dev_item: true. Never listed in the Catalogue
         // (CatalogueListing.isDevItem), as a dev accessory is not. It declares no recipe; that is its content's business.
-        boolean devItem
+        boolean devItem,
+        // THE BLAST FUNGUS ITEM PIECE (2026-12-20; Ben: "I also have a texture for it so it doesn't look odd"): the pack
+        // model a weapon that is NOT a Ranger weapon wears, authored model:, minted as rpg:weapon/<model>
+        // (paper's WeaponModel). Empty wears its material's own look. A Ranger weapon names its model in its RangerSpec.
+        Optional<String> model
 ) implements GearDefinition {
+
+    /** The pattern a {@link #model} must match: a file name in the pack, lower case, digits and underscores. */
+    public static final java.util.regex.Pattern MODEL_NAME = java.util.regex.Pattern.compile("[a-z0-9_]+");
+
+    /** The shape before {@code model} (2026-12-20): every caller written before it, which wears its material's look. */
+    public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
+                            WeaponClass weaponClass, String material, double attackDamage,
+                            double attackSpeed, double sweep, int quiverSize, int reloadTicks,
+                            List<TriggerBinding> triggers, List<String> flavor,
+                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            double soulHarvesting, Optional<RangerSpec> ranger, boolean devItem) {
+        this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed, sweep, quiverSize,
+                reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem,
+                Optional.empty());
+    }
 
     /** The shape before {@code dev_item} (S11, 2026-12-06): every caller written before it, which mints no dev weapon. */
     public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
@@ -263,6 +282,8 @@ public record WeaponDefinition(
         validateSneakCharge(id, weaponClass, triggers);
         ranger =ranger == null ? Optional.empty() : ranger;
         validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, ammo, triggers, ranger);
+        model = model == null ? Optional.empty() : model;
+        validateModel(id, model, ranger);
         triggers = List.copyOf(triggers);
         // Optional authored prose for the tooltip -- absent is empty, never null.
         flavor = flavor == null ? List.of() : List.copyOf(flavor);
@@ -282,6 +303,27 @@ public record WeaponDefinition(
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
                 sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance,
                 soulHarvesting, Optional.empty());
+    }
+
+    /**
+     * THE MODEL A WEAPON THAT IS NOT A RANGER WEAPON NAMES (2026-12-20, the Blast Fungus item piece). Refused: a blank
+     * one; one that is not a pack file name ({@link #MODEL_NAME}); and one on a Ranger weapon, whose model is its
+     * {@link RangerSpec}'s (a slingshot's only, B3). That the pack holds the named model is a test
+     * ({@code WeaponModelsPackTest}), not a load rule, as it is for the slingshot's: the pack is the jar's, fixed at build.
+     */
+    private static void validateModel(String id, Optional<String> model, Optional<RangerSpec> ranger) {
+        if (model.isEmpty()) return;
+        String name = model.get();
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("weapon '" + id + "' has a blank model; leave model: out to wear its material's look");
+        }
+        if (!MODEL_NAME.matcher(name).matches()) {
+            throw new IllegalArgumentException("weapon '" + id + "' model '" + name
+                    + "' is not a pack file name (lower case letters, digits and underscores)");
+        }
+        if (ranger.isPresent()) {
+            throw new IllegalArgumentException("weapon '" + id + "' is a Ranger weapon; its model: is its ranger spec's");
+        }
     }
 
     /**

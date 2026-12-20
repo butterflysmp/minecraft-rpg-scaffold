@@ -211,6 +211,8 @@ public final class WeaponItems {
             BowModels.modelOf(weapon).ifPresent(meta::setItemModel);
             // S4 (2026-12-06): a slingshot wears its own wind-up frames (SlingshotItems).
             SlingshotItems.modelOf(weapon).ifPresent(meta::setItemModel);
+            // 2026-12-20 (the Blast Fungus item piece): a weapon that is not a Ranger weapon wears its own model: (WeaponModel).
+            WeaponModel.modelOf(weapon).ifPresent(meta::setItemModel);
             // Ben, 2026-12-19: every durable weapon carries its RARITY's maximum as its own (GearItems.applyDurability); a
             // slingshot stays a stick and is durable because it is a slingshot (W1, 2026-12-12, until then its authored
             // max_damage). Before applyLore and before remint's carry, which reads this maximum (GearItems.carryWear).

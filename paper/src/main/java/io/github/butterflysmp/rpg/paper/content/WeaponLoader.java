@@ -161,7 +161,8 @@ public final class WeaponLoader {
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
             "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting",
             "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks", "dev_item",
-            // B3 (2026-12-12): a slingshot's BORROWED pack model (RangerSpec.model).
+            // B3 (2026-12-12): a slingshot's BORROWED pack model (RangerSpec.model). Since 2026-12-20 also, on a weapon
+            // with no ranger_type, its own pack model (WeaponDefinition.model).
             "model");
 
     /**
@@ -477,6 +478,11 @@ public final class WeaponLoader {
         // is a key on the weapon. Refused here, by name, when a Ranger weapon declares none: the record holds each type's
         // shapes (WeaponDefinition.validateRanger), and RangerSpec's javadoc says why the missing type is refused here.
         Optional<io.github.butterflysmp.rpg.core.weapon.RangerSpec> ranger = rangerSpec(id, weaponClass, s);
+        // THE BLAST FUNGUS ITEM PIECE (2026-12-20): a weapon with no ranger_type may name its own pack model, worn as
+        // rpg:weapon/<model> (WeaponModel). With a ranger_type, model: is the slingshot's borrowed one, read above.
+        Optional<String> model = ranger.isEmpty() && s.contains("model")
+                ? Optional.of(String.valueOf(s.get("model")).trim().toLowerCase(java.util.Locale.ROOT))
+                : Optional.empty();
 
         // S11 (2026-12-06): a dev weapon, kept out of the Catalogue. A boolean or nothing, as an accessory's dev_item is.
         if (s.contains("dev_item") && !s.isBoolean("dev_item")) {
@@ -487,7 +493,7 @@ public final class WeaponLoader {
 
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material,
                 attackDamage, attackSpeed, sweep, quiverSize, reloadTicks, bindings, flavor,
-                craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem);
+                craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem, model);
     }
 
     /**
@@ -509,9 +515,8 @@ public final class WeaponLoader {
             if (s.contains("draw_ticks") || s.contains("charge_fan") || s.contains("wind_ticks")) {
                 throw new IllegalArgumentException("weapon '" + id + "' declares a bow's draw or a slingshot's wind-up but no ranger_type");
             }
-            if (s.contains("model")) {
-                throw new IllegalArgumentException("weapon '" + id + "' declares model: but no ranger_type; model is a slingshot's");
-            }
+            // model: with no ranger_type is no longer refused here (2026-12-20, the Blast Fungus item piece): it is the
+            // weapon's own pack model (WeaponDefinition.model), read by the caller. It refused "model is a slingshot's".
             return Optional.empty();
         }
         // B3 (2026-12-12): the slingshot whose pack model this one wears. RangerSpec refuses it on anything else, and blank.
