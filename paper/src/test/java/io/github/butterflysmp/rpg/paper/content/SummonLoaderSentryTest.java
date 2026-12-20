@@ -54,10 +54,13 @@ class SummonLoaderSentryTest {
      * <p>RESTATED 2026-12-19 (the seat's brief for the Blaze Lantern's polish): scale 0.5 -> 1.0 (B1, BEN), bolt_speed
      * 1.2 -> 1.8 (B2, BEN), + the bolt body fire_charge at 0.6 (B3, SEAT PLACEHOLDERS) and + the ride's fireball (B5: 60,
      * 3 and 100 BEN's; 1.8, 24, fire_charge, 2.0 and the three visuals SEAT PLACEHOLDERS).
+     *
+     * <p>RESTATED 2026-12-19 (the seat's brief for the blaze's burst range): the sentry's range 24 -> 35, BEN: "change the
+     * range of the blaze lanterns 3 shot burst attack to 35 blocks". The fireball's own range stays 24.
      */
     static SummonDefinition shippedBlaze() {
         return new SummonDefinition("blaze_lantern_blaze", "blaze", "{owner}'s Blaze", 160, 30, OptionalDouble.of(1.0),
-                new SummonDefinition.Sentry(3, 50, 4, 20, 12, 24, 1.8, 4, 1.5, 2.0, 0.6, 16,
+                new SummonDefinition.Sentry(3, 50, 4, 20, 12, 35, 1.8, 4, 1.5, 2.0, 0.6, 16,
                         "blaze_lantern_bolt_trail", "blaze_lantern_shot",
                         java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, false,
                                 java.util.Optional.of(new SummonDefinition.Fly(0.11, 0.19)),
@@ -120,7 +123,9 @@ class SummonLoaderSentryTest {
         refuses(with(BLAZE, "burst_shots", "2.5"), "must be a whole number of shots");
         refuses(with(BLAZE, "scale", "big"), "'scale' is not a number");
         refuses(with(BLAZE, "scale", "0"), "scale must be more than 0");
-        refuses(with(BLAZE, "prefer_radius", "30"), "is beyond its range");   // the record's own refusal reaches the file
+        // the record's own refusal reaches the file. 2026-12-19: 40 (was 30), since the shipped range is now 35 (Ben: "change
+        // the range of the blaze lanterns 3 shot burst attack to 35 blocks") and 30 is no longer beyond it.
+        refuses(with(BLAZE, "prefer_radius", "40"), "is beyond its range");
     }
 
     @Test

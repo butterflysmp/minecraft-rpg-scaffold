@@ -384,7 +384,9 @@ class MiniGolemGateArithmeticTest {
         int g = (int) v().guardRadius(), r = (int) v().boltRange();
         int[] golemReach = {-g - r, 15 + r, -g - r, g + r};
         assertEquals(List.of(-28, 35, -28, 28), List.of(golemReach[0], golemReach[1], golemReach[2], golemReach[3]));
-        int br = (int) summon("blaze_lantern_blaze").sentry().range();
+        // FROZEN 2026-12-19: the Blaze's range when this gate ran, 24, a frozen literal. The shipped file now reads 35 (Ben:
+        // "change the range of the blaze lanterns 3 shot burst attack to 35 blocks"); this gate's reach is not re-derived.
+        int br = 24;
         int[] blazeReach = {-4 - br, 4 + br, -4 - br, 4 + br};
         assertEquals(List.of(-28, 28, -28, 28), List.of(blazeReach[0], blazeReach[1], blazeReach[2], blazeReach[3]));
         var box = SelfTestVoid.parse("-28 -28 48 28 -8 8").orElseThrow();

@@ -145,6 +145,27 @@ class BlazeLanternContentTest {
     }
 
     /**
+     * The seat's brief for the blaze's burst range (2026-12-19). BEN, verbatim: "change the range of the blaze lanterns 3
+     * shot burst attack to 35 blocks". The SHIPPED file through the real loader: the sentry's range (its targeting and its
+     * bolts' flight) is 35, and the ridden fireball's range stays 24, each read by name. The bolt's flight is EXECUTED.
+     */
+    @Test
+    void theBurstReaches35_andTheFireballStill24() {
+        SummonDefinition blaze = loadedBlaze();
+        SummonDefinition.Sentry s = blaze.sentry();
+        assertEquals(35.0, s.range(), 0.0, "BEN: the 3 shot burst's range");
+        assertEquals(24.0, blaze.ride().orElseThrow().fireball().orElseThrow().range(), 0.0,
+                "ride.fireball.range: SEAT PLACEHOLDER, unmoved");
+        int ticks = s.boltLifetimeTicks();
+        double flown = ticks * s.boltSpeed();
+        System.out.println("burst range 35 at bolt_speed " + s.boltSpeed() + ": " + ticks + " ticks, " + flown + " blocks");
+        assertEquals(20, ticks, "35 / 1.8 = " + (35 / 1.8) + ": a real remainder rounds up");
+        assertEquals(36.0, flown, 1e-9, "the farthest a bolt flies");
+        assertEquals(12.0, s.preferRadius(), 0.0, "prefer_radius unmoved (BEN)");
+        assertEquals(16.0, s.teleportBack(), 0.0, "teleport_back unmoved");
+    }
+
+    /**
      * Amendment 1 to the Blaze Lantern's polish (the seat, 2026-12-19): the ridden fireball's three visual ids, READ from
      * the shipped file through the real loader, each name a shipped visual file, in the walk above's shape. Nothing else
      * checks them: a typo would show only in a running game.
