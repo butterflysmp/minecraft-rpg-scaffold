@@ -488,6 +488,16 @@ public final class EnchantEffectLine {
                 }
                 yield voidPullLine(v.everyAt(level), v.reachAt(level));
             }
+            // SOUL SIPHON (the seat's brief of 2026-12-20, F6): built from the file's two numbers, the chance and the level's
+            // extra souls, in Unbreaking's form for a chance (the nearest enchant with one): "20% chance on a kill: +3 souls".
+            // WORDING: SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN. "soul" at 1 is CC'S CALL ("+1 souls" otherwise).
+            case SOUL_SIPHON -> {
+                if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.SoulSiphon s)) {
+                    yield "unknown enchant -- grants nothing";
+                }
+                long souls = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole souls
+                yield number(s.chancePercent()) + "% chance on a kill: +" + souls + (souls == 1 ? " soul" : " souls");
+            }
             // FOCUSED BEAM (B5): the level's beam damage and its range, as authored (the gear score scales it in play).
             // WORDING: SEAT PLACEHOLDER 2026-11-24, OPEN FOR BEN.
             case FOCUSED_BEAM -> {

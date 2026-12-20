@@ -287,7 +287,8 @@ class GateFourthUpdateNumbersTest {
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
         inDoc("`" + GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
         assertEquals(GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 76 visuals, ", " 73 visuals, "),   // RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 fireball visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
+                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 76 visuals, ", " 73 visuals, ")
+                        .replace(" 51 enchants, ", " 50 enchants, "),   // RESTATED 2026-12-20 (Soul Siphon, update 6: + soul_siphon, 50 -> 51 enchants)   // RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 fireball visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the armour, weapon and visual counts moved from the gate's line");
     }
 

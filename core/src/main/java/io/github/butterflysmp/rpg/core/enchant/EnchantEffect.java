@@ -428,7 +428,16 @@ public enum EnchantEffect {
      * The rules are {@link io.github.butterflysmp.rpg.core.summon.SoulBond}; the seam is the Paper handle's one
      * {@code applyNow}. Read once at the cast, as Empower is.
      */
-    SOUL_BOND;
+    SOUL_BOND,
+
+    /**
+     * SOUL SIPHON (the seat's brief of 2026-12-20; Ben: "Add Soul Siphon enchant from the old repo to Undead weapons
+     * specifically"): on a counted kill, a chance for EXTRA WHOLE SOULS. Content token {@code soul_siphon}. Its
+     * {@code value_by_level} is the extra souls; its file's {@code soul_siphon:} block carries the chance
+     * ({@link EnchantBehaviour.SoulSiphon}), the way Radiant Pulse's block carries its radius beside its heal. The rule is
+     * {@code core.souls.SoulSiphon}, read off the MAIN HAND in the same pass as soul harvesting.
+     */
+    SOUL_SIPHON;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

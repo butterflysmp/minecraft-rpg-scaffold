@@ -374,6 +374,17 @@ public final class EnchantLoader {
                         : new IllegalArgumentException("enchant '" + id + "' void_pull: " + ex.getMessage(), ex);
             }
         }
+        // soul_siphon (the seat's brief of 2026-12-20, F2): chance_percent REQUIRED, named when missing, validated by the
+        // record (above 0, at most 100). The extra souls are the file's value_by_level, as Radiant Pulse's heal is.
+        if (name.equals("soul_siphon")) {
+            try {
+                return new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.SoulSiphon(
+                        requiredDouble(b, "chance_percent", id));
+            } catch (IllegalArgumentException ex) {
+                throw ex.getMessage().startsWith("enchant '") ? ex
+                        : new IllegalArgumentException("enchant '" + id + "' soul_siphon: " + ex.getMessage(), ex);
+            }
+        }
         // radiant_pulse (the Healing Tome's, the seat's T1, 2026-12-01): radius and interval_ticks REQUIRED and validated by
         // the record (radius > 0, interval >= 1), named here when missing; the look optional, each particle a real one. No
         // element and no weapon: it sits on an accessory. Its heal is the file's value_by_level.
@@ -620,7 +631,7 @@ public final class EnchantLoader {
     /** Every behaviour block a file may declare, one at most (B1). */
     private static final java.util.List<String> BEHAVIOUR_BLOCKS = java.util.List.of("shockwave", "airburst", "shatter",
             "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat",
-            "radiant_pulse", "blink", "void_pull");
+            "radiant_pulse", "blink", "void_pull", "soul_siphon");
 
     /**
      * FOCUSED BEAM'S WEAPON, refused by name (the seat's brief of 2026-11-24): the enchant must be weapon-specific, its

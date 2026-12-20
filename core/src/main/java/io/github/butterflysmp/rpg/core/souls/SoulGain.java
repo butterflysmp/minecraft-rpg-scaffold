@@ -27,7 +27,16 @@ public final class SoulGain {
     }
 
     public static Result apply(ResourcePool pool, UUID killer, double harvesting) {
-        int amount = Souls.perKill(harvesting);
+        return apply(pool, killer, harvesting, 0);
+    }
+
+    /**
+     * SOUL SIPHON (the seat's brief of 2026-12-20, F3): the kill's own {@code floor(harvesting)} PLUS {@code extra} whole
+     * souls ({@link SoulSiphon.Roll#extra}), in ONE gain, so the max clamps the sum. {@code extra} 0 is the kill alone.
+     */
+    public static Result apply(ResourcePool pool, UUID killer, double harvesting, int extra) {
+        if (extra < 0) throw new IllegalArgumentException("extra souls are 0 or more, was " + extra);
+        int amount = Souls.perKill(harvesting) + extra;
         double max = pool.max(killer, Souls.RESOURCE);
         if (amount <= 0) {
             double now = pool.current(killer, Souls.RESOURCE);

@@ -84,8 +84,26 @@ class SoulsWiringSignatureTest {
         assertEquals(0, count(c, "elementBaseSources"));
         assertEquals(1, count(c, "fromFragments.sources(AccessoryStat.MAX_SOULS)),"));
         assertEquals(1, count(c, "fromFragments.sources(AccessoryStat.SOUL_HARVESTING)));"));
-        assertEquals(1, count(c, "io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken("));
+        // CHANGED 2026-12-20 (Soul Siphon, update 6): 1 -> 2, the second the siphon read's below, on the same main hand.
+        assertEquals(2, count(c, "io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken("));
         assertEquals(1, count(c, "player.getInventory().getItemInMainHand())),"));
+    }
+
+    /**
+     * SOUL SIPHON (the seat's brief of 2026-12-20, F4): read once a pass, right after the one souls reconcile, off the MAIN
+     * HAND, under the harvesting's own two conditions (a minted weapon, not broken).
+     */
+    @Test
+    void theLoopReadsSoulSiphonOffTheSameMainHandRightAfterTheReconcile() throws IOException {
+        List<String> c = code(Path.of("health", "PlayerHealthSystem.java"));
+        int reconcile = at(c, "souls.reconcile(id, player.getName(),");
+        int hand = at(c, "org.bukkit.inventory.ItemStack siphonHand = player.getInventory().getItemInMainHand();");
+        int siphon = at(c, "souls.siphon(id, io.github.butterflysmp.rpg.paper.souls.SoulSiphonItems.held(siphonHand,");
+        assertTrue(reconcile > 0 && reconcile < hand && hand < siphon && siphon - reconcile < 12,
+                "reconcile, the hand, the siphon, together: " + reconcile + " " + hand + " " + siphon);
+        assertEquals(1, count(c, "souls.siphon(id,"), "once a pass");
+        assertEquals(1, count(c, "WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find).isPresent(),"));
+        assertEquals(1, count(c, "io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(siphonHand), keys, enchants));"));
     }
 
     /**

@@ -124,6 +124,8 @@ public final class BehaviourBlocks {
             case EnchantBehaviour.Blink ignored -> Optional.empty();   // the Blink Tome's, likewise accessory-only
             // Voidpiercer (2026-12-18): CONDITIONAL, as T8's are: a pull on every Nth arrow, no damage, so no line moves.
             case EnchantBehaviour.VoidPull ignored -> Optional.empty();
+            // Soul Siphon (2026-12-20): CONDITIONAL, on a kill, and it moves souls, never damage: no ability line moves.
+            case EnchantBehaviour.SoulSiphon ignored -> Optional.empty();
         };
     }
 

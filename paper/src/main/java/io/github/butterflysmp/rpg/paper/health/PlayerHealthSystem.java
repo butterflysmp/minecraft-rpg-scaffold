@@ -533,6 +533,12 @@ public final class PlayerHealthSystem implements HealthListener {
                                         io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(
                                                 player.getInventory().getItemInMainHand())),
                                 fromFragments.sources(AccessoryStat.SOUL_HARVESTING)));                              // U2
+                // SOUL SIPHON (the seat's brief of 2026-12-20, F4): the SAME main hand as the harvesting above, in the SAME
+                // pass, under the same two conditions (a minted weapon, not broken), kept beside the stat for the kill.
+                org.bukkit.inventory.ItemStack siphonHand = player.getInventory().getItemInMainHand();
+                souls.siphon(id, io.github.butterflysmp.rpg.paper.souls.SoulSiphonItems.held(siphonHand,
+                        WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find).isPresent(),
+                        io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(siphonHand), keys, enchants));
             }
 
 

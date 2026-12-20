@@ -471,12 +471,29 @@ class GateFifthUpdateNumbersTest {
 
     // ---- R0 ----
 
+    /**
+     * THE MAIN LINE GATE-fifth-update's R0 READ ON ITS OWN HEAD, FROZEN with the gate: asserted ONLY against the gate's
+     * document. SPLIT 2026-12-20 (Soul Siphon, update 6: + soul_siphon): this head loads 51 enchants
+     * ({@link GateSolarDivergenceNumbersTest#MAIN_DEV}); the gate read 50.
+     */
+    static final String GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV = "Loaded 35 abilities, 76 visuals, 5 statuses, 7 elements,"
+            + " 50 enchants, 28 pools, 8 fragments, 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories,"
+            + " 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes";
+
+    /**
+     * R0: every content line of a dev boot at this head. SPLIT 2026-12-20 (Soul Siphon, update 6), as the fourth update's
+     * was: every line but the main one is still the gate's; the main line is checked live against MAIN_DEV, and the gate's
+     * document keeps its own head's, {@link #GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV}.
+     */
     @Test
     void r0_theDevLoadedLines_atThisHead() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         dev.forEach(l -> System.out.println("G5DEV " + l));
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        for (String l : dev) inDoc("`" + l + "`");
+        for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
+        inDoc("`" + GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
+        assertEquals(GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV, dev.getLast().replace(" 51 enchants, ", " 50 enchants, "),
+                "control: only the enchant count moved from the gate's own head");
     }
 
     @Test
