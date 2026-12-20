@@ -19,6 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * value below is a count of level-ups, or of milestone levels, written as a list and walked. A test that
  * re-derived the formula would agree with a mutated one. The rungs Ben named are also pinned as
  * literals, because the counting loop and the function could share a misreading.
+ *
+ * <p><b>Max health since 2026-12-20</b> (Ben's "Steps of +1", 500 at level 50) is a literal per level, written out
+ * in {@link #MAX_HEALTH_BY_LEVEL}, not counted: the old rule (+5 a level-up, +10 for the last, 250) was simple
+ * enough to count in a loop, and seven bands counted by a loop would be the code's own table again.
  */
 class LevelBonusTest {
 
@@ -33,22 +37,44 @@ class LevelBonusTest {
         return milestones.stream().filter(m -> m <= level).count();
     }
 
-    /** Ben: "every level gives +5 and only the level 49 -> 50 gives +10". Level-ups are 2..level. */
-    private static double healthCountedByLevelUp(int level) {
-        double total = 0;
-        for (int levelUp = 2; levelUp <= level; levelUp++) {
-            total += levelUp == 50 ? 10 : 5;
-        }
-        return total;
-    }
+    /**
+     * Ben, 2026-12-20: "I want a max player (level 50) to have 500 Max Health without any other source ... Level 2
+     * should still give +5 health and over the levels the +health should increase till it reaches 500", in "Steps of
+     * +1": levels 2-7 +5, 8-14 +6, 15-21 +7, 22-28 +8, 29-34 +9, 35-41 +10, 42-50 +11.
+     *
+     * <p>WRITTEN OUT BY HAND, one cell per level, index 0 is level 1. Never computed by a table or a loop, so a
+     * misreading in {@link LevelBonus}'s band table cannot be shared by this list.
+     */
+    private static final double[] MAX_HEALTH_BY_LEVEL = {
+            0,                                          // 1
+            5, 10, 15, 20, 25, 30,                      // 2..7    +5
+            36, 42, 48, 54, 60, 66, 72,                 // 8..14   +6
+            79, 86, 93, 100, 107, 114, 121,             // 15..21  +7
+            129, 137, 145, 153, 161, 169, 177,          // 22..28  +8
+            186, 195, 204, 213, 222, 231,               // 29..34  +9
+            241, 251, 261, 271, 281, 291, 301,          // 35..41  +10
+            312, 323, 334, 345, 356, 367, 378, 389, 400 // 42..50  +11
+    };
+
+    /** The level-up INTO each level 2..50 pays this much, written out: index 0 is the level-up into level 2. */
+    private static final List<Integer> REWARD_BY_LEVEL_UP = List.of(
+            5, 5, 5, 5, 5, 5,                 // 2..7
+            6, 6, 6, 6, 6, 6, 6,              // 8..14
+            7, 7, 7, 7, 7, 7, 7,              // 15..21
+            8, 8, 8, 8, 8, 8, 8,              // 22..28
+            9, 9, 9, 9, 9, 9,                 // 29..34
+            10, 10, 10, 10, 10, 10, 10,       // 35..41
+            11, 11, 11, 11, 11, 11, 11, 11, 11 // 42..50
+    );
 
     @Test
     void theWholeGridOneToFiftyMatchesBensWords() {
+        assertEquals(PlayerLevel.ACTIVE_CAP, MAX_HEALTH_BY_LEVEL.length, "one literal per level");
         for (int level = 1; level <= PlayerLevel.ACTIVE_CAP; level++) {
             LevelBonus bonus = LevelBonus.at(level);
             String at = "level " + level;
             assertEquals(level, bonus.level(), at);
-            assertEquals(healthCountedByLevelUp(level), bonus.maxHealth(), at + " max health");
+            assertEquals(MAX_HEALTH_BY_LEVEL[level - 1], bonus.maxHealth(), 0.0, at + " max health");
             assertEquals(reached(REGEN_LEVELS, level) / 5.0, bonus.healthRegenPerSecond(), at + " regen");
             assertEquals(reached(DEFENSE_LEVELS, level), bonus.defense(), at + " defense");
             assertEquals(reached(CRIT_LEVELS, level) / 100.0, bonus.critChance(), at + " crit chance");
@@ -56,12 +82,53 @@ class LevelBonusTest {
     }
 
     @Test
+    void everyLevelUpPaysBensStepForItsBand() {
+        assertEquals(PlayerLevel.ACTIVE_CAP - 1, REWARD_BY_LEVEL_UP.size(), "one reward per level-up, 2..50");
+        for (int level = 2; level <= PlayerLevel.ACTIVE_CAP; level++) {
+            assertEquals((double) REWARD_BY_LEVEL_UP.get(level - 2),
+                    LevelBonus.at(level).maxHealth() - LevelBonus.at(level - 1).maxHealth(), 0.0,
+                    "the level-up into level " + level);
+        }
+    }
+
+    /** The seven band edges, by name: the last level of each band and the first of the next. */
+    @Test
+    void theSevenBandEdgesAreWhereBenPutThem() {
+        assertEquals(5.0, gain(2), "level 2 still gives +5 (Ben)");
+        assertEquals(5.0, gain(7), "levels 2-7: +5");
+        assertEquals(6.0, gain(8), "levels 8-14: +6");
+        assertEquals(6.0, gain(14));
+        assertEquals(7.0, gain(15), "levels 15-21: +7");
+        assertEquals(7.0, gain(21));
+        assertEquals(8.0, gain(22), "levels 22-28: +8");
+        assertEquals(8.0, gain(28));
+        assertEquals(9.0, gain(29), "levels 29-34: +9");
+        assertEquals(9.0, gain(34));
+        assertEquals(10.0, gain(35), "levels 35-41: +10");
+        assertEquals(10.0, gain(41));
+        assertEquals(11.0, gain(42), "levels 42-50: +11");
+        assertEquals(11.0, gain(50));
+    }
+
+    private static double gain(int level) {
+        return LevelBonus.at(level).maxHealth() - LevelBonus.at(level - 1).maxHealth();
+    }
+
+    /** Ben, 2026-12-20: "I want a max player (level 50) to have 500 Max Health without any other source". */
+    @Test
+    void levelFiftyGrantsFourHundredSoTheBaseHundredMakesFiveHundred() {
+        assertEquals(400.0, LevelBonus.at(50).maxHealth(), 0.0, "Ben: 'level 50 ... 500 Max Health'");
+        assertEquals(500.0, io.github.butterflysmp.rpg.core.combat.stat.CombatantStats.DEFAULT_PLAYER_BASE
+                + LevelBonus.at(50).maxHealth(), 0.0, "the player's base 100 plus the level's 400");
+    }
+
+    @Test
     void theRungsBenNamedArePinnedAsLiterals() {
         assertEquals(0.0, LevelBonus.at(1).maxHealth(), "level 1 grants nothing");
         assertEquals(5.0, LevelBonus.at(2).maxHealth());
-        assertEquals(240.0, LevelBonus.at(49).maxHealth(), "48 level-ups of +5");
-        assertEquals(250.0, LevelBonus.at(50).maxHealth(), "Ben: 'for a total of +250'");
-        assertEquals(10.0, LevelBonus.at(50).maxHealth() - LevelBonus.at(49).maxHealth(), "49 -> 50 pays +10");
+        assertEquals(389.0, LevelBonus.at(49).maxHealth());
+        assertEquals(400.0, LevelBonus.at(50).maxHealth(), "Ben, 2026-12-20: 500 Max Health at level 50");
+        assertEquals(11.0, LevelBonus.at(50).maxHealth() - LevelBonus.at(49).maxHealth(), "49 -> 50 pays +11");
 
         assertEquals(0.0, LevelBonus.at(9).healthRegenPerSecond());
         assertEquals(0.2, LevelBonus.at(10).healthRegenPerSecond(), "+1 HP per 5 seconds, from level 10");
@@ -95,7 +162,9 @@ class LevelBonusTest {
     @Test
     void theOtherFourBonusesAreUnchangedAtOneTwoTenThirtyAndTheCap() {
         int[] levels = {1, 2, 10, 30, PlayerLevel.ACTIVE_CAP};
-        double[] maxHealth = {0.0, 5.0, 45.0, 145.0, 250.0};
+        // Max health moved on 2026-12-20 (Ben: "Steps of +1", 500 at level 50); it was {0, 5, 45, 145, 250}. The
+        // other three columns are unchanged by that ruling.
+        double[] maxHealth = {0.0, 5.0, 48.0, 195.0, 400.0};
         double[] regen = {0.0, 0.0, 0.2, 1.0, 1.8};
         double[] defense = {0.0, 0.0, 2.0, 6.0, 10.0};
         double[] crit = {0.0, 0.0, 0.01, 0.03, 0.05};
@@ -143,7 +212,7 @@ class LevelBonusTest {
     @Test
     void sourcesCarryOneLevelKeyPerStatAndNothingAtLevelOne() {
         LevelBonus top = LevelBonus.at(50);
-        assertEquals(Map.of("level", 250.0), top.sources(AccessoryStat.MAX_HEALTH));
+        assertEquals(Map.of("level", 400.0), top.sources(AccessoryStat.MAX_HEALTH), "Ben, 2026-12-20: 500 at level 50");
         assertEquals(Map.of("level", 1.8), top.sources(AccessoryStat.HEALTH_REGEN));
         assertEquals(Map.of("level", 10.0), top.sources(AccessoryStat.DEFENSE));
         assertEquals(Map.of("level", 0.05), top.sources(AccessoryStat.CRIT_CHANCE));

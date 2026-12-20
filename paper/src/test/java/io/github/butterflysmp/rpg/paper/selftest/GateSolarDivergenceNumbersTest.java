@@ -153,7 +153,9 @@ class GateSolarDivergenceNumbersTest {
 
     /** His custom maximum: the player base and his level's bonus (no gear, no accessory, no fragment). */
     static double hisMax() {
-        return CombatantStats.DEFAULT_PLAYER_BASE + LevelBonus.at(hisLevel()).maxHealth();
+        // FROZEN 2026-12-20: level 50's +250 as this gate was run, under the old rule (+5 a level-up, +10 for the last);
+        // the live rule (Ben, 2026-12-20, "Steps of +1") gives +400. GateThirdUpdateNumbersTest prices through this too.
+        return CombatantStats.DEFAULT_PLAYER_BASE + 250.0;
     }
 
     @Test

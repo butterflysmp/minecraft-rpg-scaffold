@@ -21,8 +21,11 @@ import java.util.Map;
  * weapon hits only; it is gone with every carrier that existed only for it (the seat's V1).
  *
  * <ul>
- *   <li><b>Max health:</b> +5 per level-up, and the 49 &rarr; 50 level-up pays +10. L1 0, L2 5, L49 240,
- *       L50 250. Custom HP, the unit every gear file authors in.</li>
+ *   <li><b>Max health:</b> a reward per level-up that grows in steps of +1, from +5 (levels 2-7) to +11 (levels
+ *       42-50), so L1 0, L2 5, L50 400, and a level-50 player has 500 with his base 100 (Ben, 2026-12-20; the
+ *       table is {@code MAX_HEALTH_BANDS}). Custom HP, the unit every gear file authors in.
+ *       <br><i>The rule it replaced, kept as a record:</i> from 2026-09-29 to 2026-12-20 it was +5 per level-up and
+ *       +10 for the 49 &rarr; 50 level-up, L49 240, L50 250 (Ben: "for a total of +250"), so 350 at level 50.</li>
  *   <li><b>Health regen:</b> +1 HP per 5 seconds at each of levels 10, 15, ..., 50 -- nine steps. The
  *       engine's unit is HP per SECOND, so a step is {@code 1 / 5.0}.</li>
  *   <li><b>Defense:</b> +1 point at each of levels 5, 10, ..., 50 -- ten steps.</li>
@@ -66,10 +69,47 @@ public record LevelBonus(int level, double maxHealth, double healthRegenPerSecon
         return at(PlayerLevel.effectiveLevel(lifetimeXp));
     }
 
-    /** +5 per level-up from 2 to 49, and +10 for the 49 -> 50 level-up. */
+    /**
+     * One band of the max-health table: every level-up INTO a level up to and including {@code lastLevel} (and above
+     * the band before it) pays {@code reward} Max Health. (A {@code record} is a small immutable value class: Java
+     * writes its constructor, fields and getters.)
+     */
+    private record HealthBand(int lastLevel, int reward) {}
+
+    /**
+     * Ben, 2026-12-20: <i>"I want a max player (level 50) to have 500 Max Health without any other source. I want the
+     * level rewards to slightly increase over time to fill this. Level 2 should still give +5 health and over the
+     * levels the +health should increase till it reaches 500"</i>, and asked how it should grow, <i>"Steps of +1"</i>:
+     * levels 2-7 +5, 8-14 +6, 15-21 +7, 22-28 +8, 29-34 +9, 35-41 +10, 42-50 +11. The 49 level-ups sum to 400, so a
+     * level-50 player has his base 100 plus 400. Whole numbers throughout, so the sum is exact.
+     *
+     * <p>ONE TABLE, READ TOP TO BOTTOM: the first band whose {@code lastLevel} reaches a level-up pays it. The last
+     * band ends at {@link PlayerLevel#ACTIVE_CAP}; {@link #at} refuses anything above it before this is read.
+     */
+    private static final java.util.List<HealthBand> MAX_HEALTH_BANDS = java.util.List.of(
+            new HealthBand(7, 5),
+            new HealthBand(14, 6),
+            new HealthBand(21, 7),
+            new HealthBand(28, 8),
+            new HealthBand(34, 9),
+            new HealthBand(41, 10),
+            new HealthBand(50, 11));
+
+    /** The sum of the table's reward for every level-up 2..level. Level 1 is 0: nothing is paid for being level 1. */
     private static double maxHealth(int level) {
-        int fivePointLevelUps = Math.min(level, 49) - 1;
-        return 5 * fivePointLevelUps + (level >= 50 ? 10 : 0);
+        int total = 0;
+        for (int levelUp = 2; levelUp <= level; levelUp++) {
+            total += rewardForLevelUpInto(levelUp);
+        }
+        return total;
+    }
+
+    /** The table's reward for the level-up INTO {@code level}: the first band that reaches it. */
+    private static int rewardForLevelUpInto(int level) {
+        for (HealthBand band : MAX_HEALTH_BANDS) {
+            if (level <= band.lastLevel()) return band.reward();
+        }
+        throw new IllegalStateException("no max-health band reaches level " + level);
     }
 
     /** Levels 10, 15, ..., 50: one step at 10, and one more every 5 levels after. */
