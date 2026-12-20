@@ -16,22 +16,27 @@ class LevelBonusLinesTest {
         assertEquals(List.of(), LevelBonusLines.totals(LevelBonus.at(1)));
     }
 
+    /** Max health per Ben's "Steps of +1" (2026-12-20): 2-7 +5, 8-14 +6, 15-21 +7, ..., 42-50 +11. */
     @Test
     void eachLevelUpNamesOnlyWhatMoved() {
-        assertEquals(List.of("+5 Max Health"), LevelBonusLines.gainedAt(2));
+        assertEquals(List.of("+5 Max Health"), LevelBonusLines.gainedAt(2), "Ben: 'Level 2 should still give +5'");
         assertEquals(List.of("+5 Max Health", "+1 Defense"), LevelBonusLines.gainedAt(5));
-        assertEquals(List.of("+5 Max Health", "+1 Health Regen/5s", "+1 Defense",
+        assertEquals(List.of("+5 Max Health"), LevelBonusLines.gainedAt(7), "the last +5 level-up");
+        assertEquals(List.of("+6 Max Health"), LevelBonusLines.gainedAt(8), "the first +6 level-up");
+        assertEquals(List.of("+6 Max Health", "+1 Health Regen/5s", "+1 Defense",
                 "+1% Crit Chance"), LevelBonusLines.gainedAt(10), "the first level every stat moves");
-        assertEquals(List.of("+5 Max Health", "+1 Health Regen/5s", "+1 Defense"),
+        assertEquals(List.of("+7 Max Health", "+1 Health Regen/5s", "+1 Defense"),
                 LevelBonusLines.gainedAt(15));
-        assertEquals(List.of("+10 Max Health", "+1 Health Regen/5s", "+1 Defense",
-                "+1% Crit Chance"), LevelBonusLines.gainedAt(50), "the 49 -> 50 level-up pays +10");
+        assertEquals(List.of("+11 Max Health"), LevelBonusLines.gainedAt(42), "the first +11 level-up");
+        assertEquals(List.of("+11 Max Health", "+1 Health Regen/5s", "+1 Defense",
+                "+1% Crit Chance"), LevelBonusLines.gainedAt(50), "the 49 -> 50 level-up pays +11");
     }
 
     @Test
     void theTotalsAtFiftyAreBensTotals() {
-        assertEquals(List.of("+250 Max Health", "+9 Health Regen/5s", "+10 Defense",
-                "+5% Crit Chance"), LevelBonusLines.totals(LevelBonus.at(50)));
+        assertEquals(List.of("+400 Max Health", "+9 Health Regen/5s", "+10 Defense",
+                "+5% Crit Chance"), LevelBonusLines.totals(LevelBonus.at(50)),
+                "Ben, 2026-12-20: 500 Max Health at level 50, the base 100 plus +400; the other three unchanged");
     }
 
     /**

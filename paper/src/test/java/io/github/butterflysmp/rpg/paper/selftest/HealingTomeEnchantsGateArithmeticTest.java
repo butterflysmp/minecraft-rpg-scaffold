@@ -89,7 +89,9 @@ class HealingTomeEnchantsGateArithmeticTest {
             List<HealthChange> changes = new ArrayList<>();
             CombatantStats stats = at(1, changes);
             int before = changes.size();
-            stats.reconcileMaxModifiers(BEN, LevelBonus.at(row[0]).sources(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_HEALTH));
+            // FROZEN 2026-12-20: the level's max as this gate was run, under the old rule (+5 a level-up: 20 at 5, 40 at 9);
+            // the live rule (Ben, 2026-12-20, "Steps of +1") gives 20 and 42.
+            stats.reconcileMaxModifiers(BEN, java.util.Map.of(LevelBonus.SOURCE, (double) row[1]));
             assertEquals("100.000/" + f(100 + row[1]), f(stats.current(BEN)) + "/" + f(stats.max(BEN)), "level " + row[0]);
             assertTrue(changes.subList(before, changes.size()).stream().noneMatch(c -> c.kind() == HealthChange.Kind.DAMAGE),
                     "a max raise is no wound");
