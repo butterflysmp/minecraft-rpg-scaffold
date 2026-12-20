@@ -5629,3 +5629,8 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **RESTACK by the seat:** `git rebase --onto ccaad45e 150fe753` in a scratch worktree. range-diff `=` for both; patch ids equal (`00db5ed9f7a73c26`, `b9f0b61369ec3d98`); `docs/PLAYTEST.md` 122 lines at the tip (121 + the mage line), 0 conflict markers, the corrected hunt sentence present once; blobs 0 CR. Lease pushes: `u5/l-blaze-range` `040edb85` -> `6bbd5479521963fde37475ea5a1bf75db3ea4b37`; `u5/m-mage-ranges` `2b7bbe51` -> `a99253451cf1e4a250afa650cccdb84bf4c70535`. Wire and the three PRs read back (#623 base `u5/j-bed-teleport`; #622 base `u5/k-regen-loop`; #624 base `u5/l-blaze-range`). Scratch worktree removed.
 - **OWED:** CI on `ccaad45e`, `6bbd5479`, `a9925345`.
 - **No helper is running.** Update 5 is thirteen PRs, one line, none booted; stop 4 still open; Ben's two range questions still open.
+
+### 2026-12-20, 01:39 (clock read). CI GREEN ON THE TOP THREE OF UPDATE 5
+
+- **Read at 01:39, each by its full sha, pull_request and push both completed success:** `ccaad45e` (#623), `6bbd5479` (#622), `a9925345` (#624). These are the heads the wire showed after the restack.
+- **Update 5 stands at thirteen PRs in one line, #612 to #624, every head green on CI, none booted.** No helper running. Waiting on Ben: his two range questions, and his word that the contents are complete (stop 4) before any gate is designed.
