@@ -60,15 +60,16 @@ import java.util.function.LongSupplier;
  * ({@link #onQuit} cancels it) or if its body throws.
  *
  * <p><b>Amendment 1 (2026-12-19): only a DEAD player is unpaid, and every kind of unpaid or odd step is named.</b> The
- * server log carries six lines ({@link RegenLines}), each once per stretch:
+ * server log carries seven lines since amendment 3 ({@link RegenLines}), each once per stretch:
  * <ul>
  *   <li>{@code REGEN idle} / {@code REGEN resumed}: he read dead; nothing paid, the store untouched. A death writes one
  *       pair.</li>
  *   <li>{@code REGEN untracked} / {@code REGEN tracked}: he read alive but not valid. He IS paid (the first version of
  *       this fix withheld pay here too, and a living player whose {@code valid} flag stayed false would have stopped
  *       regenerating with one log line as the only sign).</li>
- *   <li>{@code REGEN unpaid} / {@code REGEN paid}: he was alive and hurt and the step paid nothing (the store did not
- *       track him, or the rate or his current gave nothing). A step at full health is not unpaid.</li>
+ *   <li>{@code REGEN unpaid} / {@code REGEN paid} or {@code REGEN full}: he was alive and hurt and the step paid
+ *       nothing (the store did not track him, or the rate gave nothing). A step at full health is not unpaid, and since
+ *       amendment 3 it closes an open unpaid stretch with {@code REGEN full}; a store at zero opens none.</li>
  * </ul>
  * So a future freeze is named by exactly one of: {@code idle}, {@code untracked} (which pays, so it cannot freeze him
  * alone), {@code unpaid}, or NO line at all, which means the step itself never ran.
@@ -91,7 +92,7 @@ public final class HealthRegenSystem {
     static final int REGEN_PERIOD_TICKS = 20;
 
     private final Scheduler scheduler;
-    /** Where a crashed repeating loop is reported (OnlinePlayerTaskTarget.loopFailed), and the six REGEN lines. */
+    /** Where a crashed repeating loop is reported (OnlinePlayerTaskTarget.loopFailed), and the seven REGEN lines. */
     private final java.util.logging.Logger log;
     private final CombatantStats stats;
 
@@ -154,7 +155,13 @@ public final class HealthRegenSystem {
         start(player);
     }
 
-    /** Drop the handle and the stretches on logout so nothing leaks across sessions. */
+    /**
+     * Drop the handle and the stretches on logout, so nothing leaks across sessions -- after a CLEAN quit. If the quit
+     * handler threw above this call, the loop still stops itself at its next step (he is offline), but his three
+     * stretch counters stay in the map until he rejoins, when {@link #onJoin} replaces them. They are NOT removed in the
+     * loop's {@code onStop}: a respawn's replacement runs that {@code onStop}, and must keep the death's stretch.
+     * (Amendment 3, 2026-12-19.)
+     */
     public void onQuit(UUID playerId) {
         TaskHandle task = tasks.remove(playerId);
         if (task != null) task.cancel();
@@ -225,12 +232,24 @@ public final class HealthRegenSystem {
             double rate = stats.healthRegenValue(id);
             double current = stats.current(id);
             double max = stats.max(id);
+            // Amendment 3, N5: a store at ZERO is not "hurt and unpaid". He is dead by our store and the game's death
+            // follows: PlayerHealthSystem.onChange queues the vanilla setHealth(0) on his scheduler, so one step can land
+            // in that gap. Write nothing, open nothing. Pay is unchanged: healAmount already pays 0 at current <= 0.
+            if (current <= 0) return true;
             double healed = HealthRegen.healAmount(rate, saturated, REGEN_PERIOD_TICKS, current, max);
             if (healed <= 0) {
-                // N2: a hurt, living player paid nothing -- named once per stretch. At full health it is not unpaid,
-                // and a full step neither opens nor closes a stretch.
-                if (current < max && stretch.unpaid++ == 0) {
-                    log.info(RegenLines.unpaid(player.getName(), true, rate, current, max, saturated, tick.getAsLong()));
+                // N2: a hurt, living player paid nothing -- named once per stretch. At full health it is not unpaid.
+                if (current < max) {
+                    if (stretch.unpaid++ == 0) {
+                        log.info(RegenLines.unpaid(player.getName(), true, rate, current, max, saturated,
+                                tick.getAsLong()));
+                    }
+                } else if (stretch.unpaid > 0) {
+                    // Amendment 3, N4 (the seat reversing its own ruling): a full-health step CLOSES an open unpaid
+                    // stretch that ended by another route (a potion, a respawn's refill). Left open, the NEXT unpaid
+                    // stretch for him would write nothing.
+                    log.info(RegenLines.full(player.getName(), stretch.unpaid, tick.getAsLong()));
+                    stretch.unpaid = 0;
                 }
                 return true;
             }

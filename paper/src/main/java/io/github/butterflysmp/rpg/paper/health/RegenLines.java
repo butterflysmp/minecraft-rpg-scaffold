@@ -3,10 +3,18 @@ package io.github.butterflysmp.rpg.paper.health;
 import java.util.Locale;
 
 /**
- * The two server-log lines the regeneration loop writes (Ben's regeneration bug, 2026-12-19, R4), built from plain
- * values so a test pins them word for word. {@code HealthRegenSystem} writes each at most once per stretch of skipped
- * steps: {@code idle} at the first skipped step, {@code resumed} at the first step after it that is not skipped. A
- * death therefore writes one pair; an {@code idle} line with {@code dead=false} is the moment being looked for.
+ * The seven server-log lines the regeneration loop writes (Ben's regeneration bug, 2026-12-19; R4, then amendments 1 and
+ * 3), built from plain values so a test pins them word for word. {@code HealthRegenSystem} writes each at most once per
+ * stretch:
+ * <ul>
+ *   <li>{@code idle} / {@code resumed}: he read DEAD (nothing paid). Written only for a dead player since amendment 1,
+ *       so an {@code idle} line always says {@code dead=true}. A death writes one pair.</li>
+ *   <li>{@code untracked} / {@code tracked}: alive but not valid. He is still paid.</li>
+ *   <li>{@code unpaid}, closed by {@code paid} (a paid step) or {@code full} (a full-health step, amendment 3): alive
+ *       and hurt, and the step paid nothing. A store at zero opens none.</li>
+ * </ul>
+ * What names the hunted moment on the live server is a {@code LOOP stopped} line with {@code dead=false}, a
+ * {@code REGEN untracked}, a {@code REGEN unpaid}, or a freeze with NO line at all (the step itself never ran).
  */
 final class RegenLines {
 
@@ -53,5 +61,13 @@ final class RegenLines {
     /** N2: the first paid step after an unpaid stretch, with how many steps it held. */
     static String paid(String player, int unpaidSteps, long tick) {
         return String.format(Locale.ROOT, "REGEN paid player=%s unpaid_steps=%d tick=%d", player, unpaidSteps, tick);
+    }
+
+    /**
+     * Amendment 3, N4: the first full-health step after an unpaid stretch that ended by another route (a potion, a
+     * respawn's refill), with how many steps it held. Without it the stretch stayed open and the next one wrote nothing.
+     */
+    static String full(String player, int unpaidSteps, long tick) {
+        return String.format(Locale.ROOT, "REGEN full player=%s unpaid_steps=%d tick=%d", player, unpaidSteps, tick);
     }
 }

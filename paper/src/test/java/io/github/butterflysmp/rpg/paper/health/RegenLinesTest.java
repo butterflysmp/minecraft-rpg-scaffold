@@ -38,4 +38,9 @@ class RegenLinesTest {
                 RegenLines.unpaid("Tester", false, 0.0, 0.0, 0.0, true, 3L));
         assertEquals("REGEN paid player=Tester unpaid_steps=7 tick=152", RegenLines.paid("Tester", 7, 152L));
     }
+
+    @Test
+    void theFullLine() {
+        assertEquals("REGEN full player=Tester unpaid_steps=3 tick=440", RegenLines.full("Tester", 3, 440L));
+    }
 }

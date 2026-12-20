@@ -268,6 +268,51 @@ class HealthRegenSystemTest {
                 lines().getFirst(), "word for word");
     }
 
+    /**
+     * Amendment 3, N4: an unpaid stretch that ends by ANOTHER route (a potion, a respawn's refill) is closed by the first
+     * full-health step with {@code REGEN full}, so the NEXT unpaid stretch writes its own line instead of being
+     * swallowed by one that never closed.
+     */
+    @Test
+    void aFullHealthStepClosesAnOpenUnpaidStretchSoTheNextOneIsNamed() {
+        stats.reconcileHealthRegenModifiers(HIM, java.util.Map.of("test-drain", -1.0));
+        double rate = stats.healthRegenValue(HIM);
+        assertTrue(rate <= 0, "the control: nothing to pay: " + rate);
+        State s = new State();
+        regen.onJoin(player(HIM, "Tester", s));
+        clock.advance(40);                              // unpaid at 20 and 40
+        stats.setCurrent(HIM, 100.0, HIM, true);        // topped up by another route
+        clock.advance(20);                              // full at 60: closes the stretch
+        stats.setCurrent(HIM, 40.0, HIM, true);         // hurt again, rate still nothing
+        clock.advance(40);                              // unpaid at 80 and 100: a NEW stretch, named
+        assertEquals(List.of(
+                RegenLines.unpaid("Tester", true, rate, 40.0, 100.0, true, 20),
+                "REGEN full player=Tester unpaid_steps=2 tick=60",
+                RegenLines.unpaid("Tester", true, rate, 40.0, 100.0, true, 80)), lines());
+        assertEquals(40.0, stats.current(HIM), "who is paid is unchanged: nothing paid at rate 0");
+    }
+
+    /**
+     * Amendment 3, N5: a tracked store at ZERO while vanilla still reads him alive (the one-step gap before our queued
+     * setHealth(0) lands) is not "hurt and unpaid": no line, no pay. A later ordinary unpaid step still writes its line.
+     */
+    @Test
+    void aStoreAtZeroOpensNoUnpaidStretch() {
+        stats.reconcileHealthRegenModifiers(HIM, java.util.Map.of("test-drain", -1.0));
+        double rate = stats.healthRegenValue(HIM);
+        stats.setCurrent(HIM, 0.0, HIM, true);
+        assertEquals(0.0, stats.current(HIM), "the control: the store reads zero");
+        State s = new State();                          // isDead() false: vanilla has not caught up
+        regen.onJoin(player(HIM, "Tester", s));
+        clock.advance(40);
+        assertEquals(List.of(), lines(), "no line at zero");
+        assertEquals(0.0, stats.current(HIM), "no pay at zero");
+        stats.setCurrent(HIM, 40.0, HIM, true);
+        clock.advance(20);
+        assertEquals(List.of(RegenLines.unpaid("Tester", true, rate, 40.0, 100.0, true, 60)), lines(),
+                "a later ordinary unpaid step is still named");
+    }
+
     /** N2: when the store does not track him, the unpaid line reads NO store value (current and max throw). */
     @Test
     void anUntrackedStoreIsUnpaidWithZerosAndNoThrow() {
