@@ -6062,3 +6062,31 @@ is being built: update 6's contents are Ben's to name.
 - **The lesson, for section 9:** a boundary found by walking up to it says nothing about what lies past it. Test one
   size ABOVE before writing "from here on".
 - **Open:** CI on `ebd06529` and `9771dc27` not yet read. No builder is running. Update 6 has no piece being built.
+
+### 2026-12-20, 09:18 (clock read). CI GREEN ON #631 AND #632. BEN: UPDATE 6 OPENS WITH TWELVE ENCHANTING CHANGES. NOTHING BUILT YET; THE SEAT IS READING
+
+- **CI (READ 09:10):** `ebd06529` (#631) and `9771dc27` (#632): pull_request success, push success, each.
+- **Ben, verbatim, 2026-12-20:**
+
+> Next up in the queue, I want to do some more polish to enchanting
+> 1. The 4 dyes change to their respective colors of stained glass panes.
+> 2. Those same glass panes remain grey until an item is put into the enchanting slot
+> 3. Armor's First and Second column become common enchants as well. Affected columns should reroll
+> 4. Move Chronos and Expanded Quiver to the common enchant pool for armor
+> 5. Add Soul Siphon enchant from the old repo to Undead weapons specifically
+> 6. Add Looting Enchant into the Common enchant pool for weapons
+> 7. Make every weapon and armor item that uses durability unbreakable. This does not include tools and the elytra
+> 8. Add Mending into the pool of common enchants for tools
+> 9. Remove unbreaking from the pool of common enchants for non tools
+> 10. Change the "Enchanting" item lore to say "Place an item into the empty slot to enchant it." second row "Use XP to enchant and upgrade your item." third row "Each item has four columns and up to 3 enchants in each." fourth row "Enchants are randomly pulled from specific pools."
+> 11. Change the "Bookshelf Power" item name color to lime
+> 12. Change the "Bookshelf Power" item lore to say: "Place bookshelves in a ring around the table for a discount." second row "Each Bookshelf is 1% off. Caps at 30%." third row
+> Both #10 and #12 the lore text should be in light grey text.
+
+- **Read by the seat so far:** none of the twelve is a pure number change (each adds or removes behaviour, an enchant
+  or words), so none is queued for the Sonnet piece. Item 12's "third row" names no text. Items 3 and 7 change saved
+  items, on his own words ("Affected columns should reroll"; "Make every ... unbreakable").
+- **Launched:** one searcher (Haiku, read-only) to map the enchanting screen, the column pools, durability and the
+  saved-item conversions. The seat reads the old game's Soul Siphon itself. Then the seat brings Ben the decisions
+  that are his (the numbers and words of Looting, Mending and Soul Siphon; what a reroll does with spent XP; what
+  item 12's third row says) before any brief is written.
