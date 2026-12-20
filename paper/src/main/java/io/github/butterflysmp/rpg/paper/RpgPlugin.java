@@ -760,7 +760,7 @@ public final class RpgPlugin extends JavaPlugin {
         this.popups = new DamagePopupManager(scheduler, new PacketDamagePopupSender(), elements, fakeEntityIds);
         // Fourth consumer: mob death. Also a pure seam consumer (no bind). Wired LAST so the displays
         // above render the final state before it kills the mob on the reachedZero transition.
-        this.mobDeath = new MobDeathSystem(scheduler);
+        this.mobDeath = new MobDeathSystem(getLogger());
         // F20: a tracked mob's vanilla health mirrors the store after EVERY write (PLAN-mob-scaling.md §7).
         // Before mobDeath, though order does not matter for correctness: the mirror skips the killing
         // change, so it can never revive what mobDeath is about to kill.

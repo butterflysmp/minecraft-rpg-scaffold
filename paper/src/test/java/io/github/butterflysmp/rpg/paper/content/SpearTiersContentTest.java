@@ -176,8 +176,8 @@ class SpearTiersContentTest {
         List<List<String>> iron = pools(weapons.find("iron_spear").orElseThrow(), roster);
         assertEquals(List.of("lunge"), iron.get(0), "the weapon slot: Lunge (2026-12-14, ench/b-lunge; it was empty in PR A)");
         assertEquals(List.of("kinetic_tremors"), iron.get(1), "the unique slot: the kinetic element's, as the sword's");
-        assertEquals(List.of("sharpness", "unbreaking"), iron.get(2).stream().sorted().toList(),
-                "the normal slots: the tier sword's sharpness and unbreaking");
+        assertEquals(List.of("critical", "looting", "sharpness", "unbreaking"), iron.get(2).stream().sorted().toList(),
+                "the normal slots: the tier sword's sharpness and unbreaking, + critical, + looting (2026-12-20, update 6)");
     }
 
     private static List<List<String>> pools(WeaponDefinition w, List<EnchantRoll.Rollable> roster) {

@@ -41,10 +41,15 @@ class FireKillWiringSignatureTest {
         int cooks = at(c, "boolean cooks = FireKill.cooks(change);");
         int during = at(c, "credit.during(mob.getUniqueId(), killer, () -> {");
         int die = at(c, "FireKill.die(cooks, fireOf(mob), () -> {");
-        int dies = at(c, "mob.setHealth(0);");
-        assertTrue(cooks > 0 && cooks < during && during + 1 == die && die + 1 == dies,
-                cooks + " " + during + " " + die + " " + dies);
-        assertEquals(1, count(c, "setHealth(0)"), "the one death, and it is FireKill's");
+        // RESTATED 2026-12-20 (the seat's Looting brief, amendments 1 and 2): the death is two arms, both inside
+        // FireKill.die: an uncredited death keeps setHealth(0) exactly, a credited one dies by kill(source). Our fire-kill
+        // rule is unchanged (N2): the same cooks, the same body, around both. It was the one line "mob.setHealth(0);".
+        int dies = at(c, "if (killer == null) mob.setHealth(0);");
+        int kills = at(c, "else mob.kill(byPlayer(killer));");
+        assertTrue(cooks > 0 && cooks < during && during + 1 == die && die + 1 == dies && dies + 1 == kills,
+                cooks + " " + during + " " + die + " " + dies + " " + kills);
+        assertEquals(1, count(c, "setHealth(0)"), "the one uncredited death, and it is FireKill's");
+        assertEquals(1, count(c, ".kill("), "the one credited death, and it is FireKill's");
     }
 
     @Test

@@ -77,13 +77,24 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                                 boolean guaranteed,
                                 io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
                                 List<String> abilityDescription,
-                                boolean rollable) {
+                                boolean rollable,
+                                List<GearClass> gearClasses) {
+
+    /**
+     * {@code class:} AS A LIST (the seat's brief of 2026-12-20, L1, for Looting): the classes an enchant may roll on when
+     * its file names SEVERAL, e.g. {@code class: [melee, ranger, mage, summoner]}; EMPTY for every file that names one class
+     * or {@code universal}, which {@link #gearClass} carries as before. Non-empty only with {@code gearClass} null, two or
+     * more distinct classes, and an effect in {@link #CLASS_LIST_EFFECTS}. The roll reads it ({@code EnchantRollItems.roster},
+     * one entry per class, as B6 made one entry per weapon); {@link #allows} answers for both shapes.
+     */
+    public static final java.util.Set<EnchantEffect> CLASS_LIST_EFFECTS = java.util.EnumSet.of(EnchantEffect.LOOTING);
 
     /**
      * EVERY ENCHANT BEFORE 2026-12-20 IS ROLLABLE: the record's shape until then, with {@code rollable} true. {@code
      * rollable} (YAML {@code rollable: false}; Ben, 2026-12-20, of Chronos and Expanded Quiver: <i>"On second thought,
      * remove them from being rolable entirely for now."</i>): false keeps a loaded enchant out of EVERY roll pool, for
      * every gear, while its effect, its name and an item that already carries it keep working.
+     * And every enchant before 2026-12-20 names one class or {@code universal}, no class list (Looting's, L1).
      */
     public EnchantDefinition(String id, String displayName, int maxLevel, EnchantEffect effect, GearClass gearClass,
                              List<Integer> valueByLevel, String icon,
@@ -92,7 +103,30 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                              boolean guaranteed, io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
                              List<String> abilityDescription) {
         this(id, displayName, maxLevel, effect, gearClass, valueByLevel, icon, requires, element, weapons, behaviour,
-                guaranteed, armorSlot, abilityDescription, true);
+                guaranteed, armorSlot, abilityDescription, true, List.of());
+    }
+
+    /**
+     * The shape with {@code rollable} and no class list (one class or {@code universal}): the armour line's 15 components,
+     * kept for its callers when Looting's class list joined it (2026-12-20).
+     */
+    public EnchantDefinition(String id, String displayName, int maxLevel, EnchantEffect effect, GearClass gearClass,
+                             List<Integer> valueByLevel, String icon,
+                             io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires requires, String element,
+                             List<String> weapons, io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour behaviour,
+                             boolean guaranteed, io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
+                             List<String> abilityDescription, boolean rollable) {
+        this(id, displayName, maxLevel, effect, gearClass, valueByLevel, icon, requires, element, weapons, behaviour,
+                guaranteed, armorSlot, abilityDescription, rollable, List.of());
+    }
+
+    /**
+     * May this enchant sit on gear of {@code held}? The class list when the file names one ({@link #gearClasses}), else
+     * {@link #gearClass} (null is universal: yes to everything).
+     */
+    public boolean allows(GearClass held) {
+        if (!gearClasses.isEmpty()) return gearClasses.contains(held);
+        return gearClass == null || gearClass == held;
     }
 
     /**
@@ -280,6 +314,32 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             throw new IllegalArgumentException("enchant '" + id + "' has effect: " + token(effect) + " and names no"
                     + " weapon:; it is a first-column tool enchant, so it must name the tools that carry it");
         }
+        // L1 (the seat's brief of 2026-12-20): class: AS A LIST. Absent is none (an empty list). A list names two or more
+        // distinct classes with no single class beside it, and only on an effect whose mechanism never reads the class
+        // (CLASS_LIST_EFFECTS): every other effect's reader gates on gearClass() alone, and would read a list's null as
+        // universal. It names no weapon: and no armor_slot: (slot 0 is one weapon's or one piece's).
+        gearClasses = gearClasses == null ? List.of() : List.copyOf(gearClasses);
+        if (!gearClasses.isEmpty()) {
+            if (gearClass != null) {
+                throw new IllegalArgumentException("enchant '" + id + "' has both a class and a class list; a list names every class");
+            }
+            if (gearClasses.size() < 2) {
+                throw new IllegalArgumentException("enchant '" + id + "' has a class list of " + gearClasses.size()
+                        + "; one class is written class: <name>");
+            }
+            if (new java.util.HashSet<>(gearClasses).size() != gearClasses.size()) {
+                throw new IllegalArgumentException("enchant '" + id + "' names a class twice in class: " + gearClasses);
+            }
+            if (!CLASS_LIST_EFFECTS.contains(effect)) {
+                throw new IllegalArgumentException("enchant '" + id + "' has effect: " + (effect == null ? "none" : token(effect))
+                        + " and a class list; only " + CLASS_LIST_EFFECTS + " may name several classes, because every other"
+                        + " effect gates its value on one class");
+            }
+            if (!weapons.isEmpty() || armorSlot != null) {
+                throw new IllegalArgumentException("enchant '" + id + "' has a class list and names a weapon: or an"
+                        + " armor_slot:; slot 0 belongs to one weapon or one piece, so it names one class");
+            }
+        }
         String weapon = weapons.size() == 1 ? weapons.get(0) : null;   // the rules below are about one weapon
         // E1 (the seat, 2026-11-25): armor_slot: places an enchant in slot 0 of that slot's armor pieces. Refused with
         // weapon: (slot 0 has one owner) and on any class but armor (only armor has an armor slot). CC'S CALL: refused
@@ -397,11 +457,14 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // THE TOOL ENCHANTS (the seat's brief of 2026-12-17): carried as vanilla's own enchantment by a tool of ours,
             // written by the tool's render (ToolItems.applyLore) and by nothing else, so only class: tool can carry them.
             case SILK_TOUCH, FORTUNE, EFFICIENCY -> Gate.TOOL_ONLY;
+            // LOOTING (the seat's brief of 2026-12-20): carried as vanilla's own enchantment by a WEAPON of ours, written by
+            // the weapon's render (WeaponItems.applyLore), which every weapon class reaches, the summoner's included.
+            case LOOTING -> Gate.WEAPON_ONLY;
         };
         boolean curved = switch (effect) {
             // The tool enchants' curve is THE VANILLA LEVEL our level N writes (the seat's amendment 1, ruling 2), so they
             // share the curve rules below, and one more: requireVanillaLevels.
-            case SILK_TOUCH, FORTUNE, EFFICIENCY -> true;
+            case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> true;
             case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
         };
@@ -414,7 +477,11 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         } else {
             requireNoCurve(id, effect, valueByLevel);
         }
-        requireGate(id, effect, gearClass, gate);
+        if (gearClasses.isEmpty()) {
+            requireGate(id, effect, gearClass, gate);
+        } else {
+            for (GearClass c : gearClasses) requireGate(id, effect, c, gate);   // L1: every class the list names
+        }
         requireBehaviour(id, effect, maxLevel, behaviour);
         // G1 (2026-11-24): only a weapon-specific enchant may be guaranteed; one that names no weapon has no slot 0 to be
         // guaranteed in, and would otherwise read as guaranteed while rolling as any other.
@@ -461,7 +528,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     }
 
     /** Which gates an effect's mechanism can actually be read through. See {@link #requireGate}. */
-    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY, TOOL_ONLY }
+    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY, TOOL_ONLY, WEAPON_ONLY }
 
     /**
      * THE TOOL ENCHANTS' CURVE (the seat's amendment 1, ruling 2, 2026-12-17): each entry is the VANILLA level our level
@@ -473,8 +540,10 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     private static void requireVanillaLevels(String id, EnchantEffect effect, List<Integer> valueByLevel) {
         java.util.Optional<io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried> carried =
                 io.github.butterflysmp.rpg.core.enchant.CarriedVanillaToolEnchants.Carried.of(effect);
-        if (carried.isEmpty()) return;
-        int max = carried.get().vanillaMaxLevel();
+        // LOOTING (2026-12-20): the same rule, against vanilla's looting maximum (CarriedVanillaLooting).
+        if (carried.isEmpty() && effect != EnchantEffect.LOOTING) return;
+        int max = carried.isPresent() ? carried.get().vanillaMaxLevel()
+                : io.github.butterflysmp.rpg.core.enchant.CarriedVanillaLooting.VANILLA_MAX_LEVEL;
         for (int i = 0; i < valueByLevel.size(); i++) {
             int value = valueByLevel.get(i);
             if (value < 1 || value > max) {
@@ -611,6 +680,14 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                             + " else carries it" + (gearClass == null
                                     ? " (universal would put it in every weapon's pool, inert)"
                                     : ", was class: " + gearClass.name().toLowerCase());
+            // LOOTING (2026-12-20): written onto a weapon by the weapon's own render, which only a weapon reaches. Universal
+            // is refused: it would put the enchant in the pool of armour, shields and tools, where nothing carries it.
+            case WEAPON_ONLY -> gearClass == GearClass.MELEE || gearClass == GearClass.RANGER
+                    || gearClass == GearClass.MAGE || gearClass == GearClass.SUMMONER ? null
+                    : "must name weapon classes (melee, ranger, mage, summoner) -- it is carried as vanilla's own"
+                            + " enchantment by a weapon of ours, and nothing else carries it" + (gearClass == null
+                                    ? " (universal would put it in every pool, inert off a weapon)"
+                                    : ", was class: " + gearClass.name().toLowerCase());
         };
 
         if (complaint != null) {
@@ -710,7 +787,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // SOUL SIPHON (2026-12-20): its soul_siphon: block carries the chance, one for every level, so any max_level fits it.
             case SOUL_SIPHON -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.SoulSiphon
                     ? maxLevel : -1;
-            case SILK_TOUCH, FORTUNE, EFFICIENCY -> null;
+            case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> null;
             case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {
@@ -757,7 +834,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
 
     /** True when this enchant is gated on no class at all and applies to whatever it sits on. */
     public boolean isUniversal() {
-        return gearClass == null;
+        return gearClass == null && gearClasses.isEmpty();   // a class list is not universal (L1, 2026-12-20)
     }
 
     /** True when this enchant is UNIQUE (U1): it rolls only in slot 0, only on gear of its {@code element}. */

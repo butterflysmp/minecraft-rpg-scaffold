@@ -138,8 +138,10 @@ class UnbreakingDurabilityContentTest {
             assertFalse(after.isEmpty(), g.id() + " would be left with an empty normal slot");
             if (after.size() < NORMAL_SLOTS && LOSE_UNBREAKING.contains(g.id())) one.add(g.id());
         }
-        assertEquals(new TreeSet<>(List.of("blast_fungus", "blaze_kings_staff", "bone_club", "broken_bottle",
-                "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff", "living_lantern")),
+        // RESTATED 2026-12-20 (Looting and Critical, update 6): NONE. Each of the ten below was a weapon, and Looting is now a
+        // second normal candidate on every weapon, so none is left with one. It was: blast_fungus, blaze_kings_staff,
+        // bone_club, broken_bottle, crystal_shard_staff, cursed_emerald, flint_staff, knell_beam, lapis_staff, living_lantern.
+        assertEquals(new TreeSet<String>(),
                 one,   // RESTATED 2026-12-12 (W3): - slingshot, - gilded_slingshot, which keep unbreaking now. (B7 had added gilded_slingshot.)
                 "the items U1 leaves with ONE normal candidate");
     }

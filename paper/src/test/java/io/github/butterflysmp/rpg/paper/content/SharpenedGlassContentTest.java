@@ -101,7 +101,7 @@ class SharpenedGlassContentTest {
                 ids(EnchantRoll.weaponPoolFor(bottle.id(), ShippedDurability.has(bottle), melee, roster)));
         assertEquals(List.of("kinetic_tremors"),
                 ids(EnchantRoll.uniquePoolFor(bottle.gearElement(), ShippedDurability.has(bottle), melee, roster)));
-        assertEquals(List.of("sharpness"),   // 2026-12-11 (U1): - unbreaking, a glass bottle has no durability
+        assertEquals(List.of("critical", "looting", "sharpness"),   // 2026-12-20 (update 6): + critical, + looting. 2026-12-11 (U1): - unbreaking, a glass bottle has no durability
                 ids(EnchantRoll.normalPoolFor(ShippedDurability.has(bottle), melee, roster)));
 
         assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor(sword.id(), ShippedDurability.has(sword), melee, roster)));

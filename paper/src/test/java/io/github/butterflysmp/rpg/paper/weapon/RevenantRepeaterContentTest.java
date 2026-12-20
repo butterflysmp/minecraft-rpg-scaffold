@@ -184,7 +184,8 @@ class RevenantRepeaterContentTest {
         List<String> boltorWithout = List.of(boltor.getFirst().replace("deft_hands, ", "").replace("extended_mag, ", ""));
         assertEquals(boltorWithout.getFirst(), mine.getFirst(), "every other normal enchant as on the Boltor");
         // CHANGED 2026-12-20 (Soul Siphon, update 6; Ben: "Those two, Elemental column"): its unique pool was empty.
-        assertEquals(List.of("Pool: power, unbreaking", "Unique pool: soul_siphon", "Weapon pool: "), mine, "the pools, whole");
+        // CHANGED 2026-12-20 (Looting and Critical, update 6): + looting, in every weapon's Common pool.
+        assertEquals(List.of("Pool: looting, power, unbreaking", "Unique pool: soul_siphon", "Weapon pool: "), mine, "the pools, whole");
     }
 
     /** Loot only (BEN: "Yes"): no recipe and no loot or dev source names it; controls find one that is named. */

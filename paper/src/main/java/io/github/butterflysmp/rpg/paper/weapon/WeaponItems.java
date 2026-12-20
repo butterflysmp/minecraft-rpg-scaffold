@@ -313,6 +313,9 @@ public final class WeaponItems {
         // LUNGE (the seat's N2, 2026-12-14): vanilla's own lunge, carried at our active Lunge level and only on the weapons
         // it names, from the SAME state the lines above render, so the enchant line and the lunge cannot disagree.
         VanillaLungeItems.sync(meta, weapon, state, adapters.enchants().all());
+        // LOOTING (the seat's brief of 2026-12-20): vanilla's own looting, carried at the vanilla level our active Looting
+        // writes, from the same state. AFTER the lunge, whose sync clears the shared hide flag when it carries nothing.
+        VanillaLootingItems.sync(meta, weapon, state, adapters.enchants().all());
     }
 
     /**

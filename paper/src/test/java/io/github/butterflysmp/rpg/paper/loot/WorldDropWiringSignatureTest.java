@@ -121,9 +121,13 @@ class WorldDropWiringSignatureTest {
         assertFalse(death.contains("getKiller"), "vanilla's lastHurtByPlayer is not our credit");
         String system = code(Path.of("health", "MobDeathSystem.java"));
         // 2026-12-18: the death runs inside FireKill.die (a fire kill dies alight), still inside the credit.
+        // RESTATED 2026-12-20 (the seat's Looting brief, amendments 1 and 2): two deaths, both inside the credit. An
+        // uncredited death keeps setHealth(0); a credited one dies by kill(source), its player named.
         assertEquals(1, count(system, "credit.during(mob.getUniqueId(), killer, () -> {\n"
-                + "            FireKill.die(cooks, fireOf(mob), () -> {\n                mob.setHealth(0);\n            });\n        });"));
+                + "            FireKill.die(cooks, fireOf(mob), () -> {\n                if (killer == null) mob.setHealth(0);\n"
+                + "                else mob.kill(byPlayer(killer));\n            });\n        });"));
         assertEquals(1, count(system, "mob.setHealth(0)"), "no death outside the credit");
+        assertEquals(1, count(system, "mob.kill("), "no death outside the credit");
     }
 
     /** The three hooks are registered on RpgListeners, at the priorities the javadocs give, each handing to the service. */

@@ -187,9 +187,9 @@ class CrystalShardStaffContentTest {
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
         var staff = staff(new ArrayList<>());
         var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(staff);
-        assertEquals(List.of("attunement"),
+        assertEquals(List.of("attunement", "looting"),   // RESTATED 2026-12-20 (Looting and Critical, update 6): + looting, in every weapon's Common pool
                 EnchantRoll.normalPoolFor(ShippedDurability.has(staff), gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
-        assertEquals(List.of("attunement", "unbreaking"),   // the control: the class filter alone still holds both
+        assertEquals(List.of("attunement", "looting", "unbreaking"),   // the control: the class filter alone still holds all three (+ looting, 2026-12-20)
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
     }
 }

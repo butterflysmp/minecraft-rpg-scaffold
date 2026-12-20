@@ -142,7 +142,7 @@ class DrummingBeatContentTest {
                 ids(EnchantRoll.weaponPoolFor(club.id(), ShippedDurability.has(club), melee, roster)));
         assertEquals(List.of("kinetic_tremors"),
                 ids(EnchantRoll.uniquePoolFor(club.gearElement(), ShippedDurability.has(club), melee, roster)));
-        assertEquals(List.of("sharpness"),   // 2026-12-11 (U1): - unbreaking, a bone has no durability
+        assertEquals(List.of("critical", "looting", "sharpness"),   // 2026-12-20 (update 6): + critical, + looting. 2026-12-11 (U1): - unbreaking, a bone has no durability
                 ids(EnchantRoll.normalPoolFor(ShippedDurability.has(club), melee, roster)));
 
         assertEquals(List.of(), ids(EnchantRoll.weaponPoolFor(sword.id(), ShippedDurability.has(sword), melee, roster)));

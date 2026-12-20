@@ -186,14 +186,15 @@ class SwordTiersContentTest {
     @Test
     void aTierSwordIsOfferedSharpnessAndUnbreakingOnly() {
         EnchantRegistry enchants = new EnchantLoader(quiet(new ArrayList<>())).loadAll(content().resolve("enchants").toFile());
-        List<EnchantRoll.Rollable> roster = new ArrayList<>();
-        for (EnchantDefinition d : enchants.all()) roster.add(new EnchantRoll.Rollable(d.id(), d.gearClass()));
+        // 2026-12-20 (update 6): production's roster, not one Rollable per definition off gearClass(): Looting's class: is a
+        // LIST, which gearClass() carries as null, and a hand-built roster would read it as universal.
+        List<EnchantRoll.Rollable> roster = io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.roster(enchants.all());
         assertTrue(roster.size() >= 10, "the control: the whole roster loaded, " + roster.size());
         WeaponRegistry weapons = shippedWeapons(new ArrayList<>());
         for (String id : List.of("iron_sword", "netherite_sword")) {
             GearClass gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(weapons.find(id).orElseThrow());
             List<String> pool = EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList();
-            assertEquals(List.of("sharpness", "unbreaking"), pool, id);
+            assertEquals(List.of("critical", "looting", "sharpness", "unbreaking"), pool, id);   // 2026-12-20 (update 6): + critical, + looting
         }
     }
 }
