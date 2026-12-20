@@ -5953,3 +5953,65 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **OWED, next base, a builder:** fix `scripts/check-absorbed.sh` (no here-string over the history), and read
   `scripts/check-crlf.sh`, which also uses `<<<`. The merge-procedure skill names the script, so the fix is stop 6
   only if the procedure's text changes; the script's own fix is a normal PR.
+
+### 2026-12-20, 08:42 (clock read). BEN RULES: PURE NUMBER CHANGES ARE BATCHED INTO ONE PIECE PER UPDATE AND BUILT BY SONNET. (Written while the chain ran; appended after it.)
+
+- **Ben asked (verbatim):** "Would it save a significant ammount of tokens to give the builders the ability to call a
+  lower model up for very small changes, for example the number changes, or even just have lower model called directly
+  for those kinds of changes?"
+- **The seat's answer, with its basis:** the harness's per-helper figure (`subagent_tokens` in this session's
+  transcript; what it counts of re-read context is unknown to the seat): the five number-change builders of update 5
+  used 156336 (drop rates), 171911 (blaze range), 203659 (level health), 222608 (blast sizes), 276657 (mage ranges),
+  sum 1031171; feature builders 187091 to 365763. So a number change costs a builder nearly a small feature: the cost
+  is the fixed overhead (rules, brief, finding the pinned tests, the full suite). A builder calling a lower model saves
+  nothing; Sonnet as the builder saves some (ratio unknown to the seat, no percentage given); batching saves more.
+  The seat recommended both and asked: "Do you want pure number changes batched into one piece per update and built
+  by Sonnet?"
+- **BEN'S RULING (verbatim, 2026-12-20):** "yes let's do that"
+- **What the seat does from update 6 on:** collects pure number changes (the value of numbers that already exist; no new
+  behaviour) as Ben asks for them, each recorded here with his words on the day; briefs them as ONE piece to ONE
+  Sonnet builder (`general-purpose`, `model: sonnet`, worktree) late in the update or when he asks for them sooner;
+  no gate rows (his ruling of the same day); unit tests pin the new values; CI; the seat's one read from origin; his
+  "good to merge". Told to him: the risk (Sonnet misses a pinned test or a stale comment more often) and that a number
+  change may land later in the update.
+- **OWED:** the roles table in `RULEBOOK.md` gains this row (his ruling is the word stop 6 needs), and the
+  `gate-tiers.md` PR carries both rulings.
+
+### 2026-12-20, 08:55 (clock read). UPDATE 5 IS MERGED: 20 SQUASHES, MASTER `a2189441`; NOTES PR #631; THE BUNDLE; THE SEAT'S THREE PRs RE-HOMED
+
+**Ben's word: "good to merge when ready."** The seat ran the merge procedure itself.
+
+- **The chain (EXECUTED, scratch `merge5/chain.sh`, `CARRY_CI=1`):** three starts (08:11:06, 08:33:27, 08:38:00; the
+  two STOPs at #618 are the entry above), "STOP: chain complete" 08:49:58. 20 squashes on `5f77add2`, each one parent,
+  each tree EQUAL to its PR's original tree, each subject the one given (re-read by the seat from the wire after the
+  chain: 20 commits, 0 merges, 0 tree or subject mismatches). #611 on its own green checks; 18 under Ben's CI-carried
+  rule; #626 waited for its rebased head's checks (a cancelled, superseded run on the original). 0 re-runs.
+- **`master` = `a2189441631338d06cd96548e069ee0bb7886fb8`, tree `e7bf194caebb2dd022c9251df17aa5dc92d017a9`**, EQUAL to
+  the approval's required final tree. Master's own push run: `completed success`, read before the bundle.
+- **The squashes:** #611 `dabd0773`, #612 `9cbf5d7e`, #613 `4b18fd2d`, #614 `ceefad3d`, #615 `390adf4a`, #616 `44187b39`, #617 `bd5ba515`, #618 `5a58038f`, #619 `c24a8307`, #620 `d70725bd`, #621 `05d1a3f0`, #623 `6c4391a2`, #622 `9910c0db`, #624 `eafdacc9`, #625 `e7577aeb`, #626 `e7b1f5a0`, #627 `c61a5a45`, #628 `e9ae963f`, #629 `a3b424eb`, #630 `a2189441`.
+- **Absorbed verdicts, counted BEFORE the delete in a separate command:** 20 files, 20 `control: PASS`, 20
+  `ABSORBED`, each naming its own squash; 0 other verdicts. #611 to #617 from the script, #618 to #630 from the piped
+  copy (each comment says so).
+- **Clean-up:** #564 pointed at `master` first (read back: `master OPEN`); the 20 branches deleted on origin in one
+  push (20 "deleted"; wire 24 heads before, 4 after; 0 of the 20 closed unmerged). Locally: 19 clean helper worktrees
+  removed (0 dirty, 0 failed), 20 branches deleted. Left alone: `wt-notes3`, `wt-u4`, `rpg-12b`, `rpg-batch-surveys`.
+  The main working tree is on `docs/fifth-update-notes`.
+- **Notes: PR #631, `docs/fifth-update-notes` `73822371` on `master`**, LIGHT: 140 lines appended to
+  `GATE-fifth-update.md` (its first 1180 lines byte-identical; blob 0 CR), sections A, B, C. Before the push the seat
+  ran the two tests that read the document (`GateFifthUpdateCommandTest` 11, `GateFifthUpdateNumbersTest` 23): 0
+  failures. Title read back from the remote. Left open as the next base. CI when this was written: in progress.
+- **The live bundle (EXECUTED, `./scripts/live-bundle.sh`, exit 0, 08:50:54 to 08:52:59) on `a2189441`:** plugin jar
+  SHA-256 `74cc9b4a8368aca3db01c93a5900d2267c4867b710a062f8410f1eb0e8c379e3` (4415796 bytes), CHANGED. Pack sha1
+  `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes, UNCHANGED; `custom.jar` and the PacketEvents jar
+  byte-identical to the last bundle's (`diff` of `BUNDLE.txt`: the commit, the build, the settings file's hash and the
+  plugin jar's hash, nothing else). Ben swaps the plugin jar only. Ben was told, with the path.
+- **Re-homed onto #631 (scratch `merge5/rehome-seat.sh`; #564's base moved first; every commit `=`; wire EQUAL):**
+  `docs/seat-handoff` `aac7e079` -> `1806ec3d` (202 of 202), `docs/merge-ci-carried` `1917b135` -> `9093f55f` (1 of
+  1), `docs/seat-helpers` `6aad153b` -> `c8058ee3` (1 of 1). Wire: 5 heads. Open PRs: #564, #566, #567, #631.
+- **Ben was given patch notes in his own layout** (General Changes, Voidren Armor Set, Defense Rework, Blaze Lantern
+  Polish, Weapon Changes, Party Polish, Bug Fixes), with two cautions: the regeneration cause is unknown, and `/p`
+  loses to another plugin that owns it.
+
+**STILL OPEN.** Everything in the notes' section C. FIRST for the next base: `scripts/check-absorbed.sh`'s here-string.
+Then the `gate-tiers.md` PR and the roles row for Ben's two rulings of today. Scorch and Ignite wait on Ben. No stack
+is being built: update 6's contents are Ben's to name.
