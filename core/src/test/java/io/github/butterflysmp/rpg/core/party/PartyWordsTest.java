@@ -1,9 +1,13 @@
 package io.github.butterflysmp.rpg.core.party;
 
 import io.github.butterflysmp.rpg.core.party.PartyBook.Outcome;
+import io.github.butterflysmp.rpg.core.party.PartyWords.Member;
 import io.github.butterflysmp.rpg.core.party.PartyWords.Msg;
 import io.github.butterflysmp.rpg.core.party.PartyWords.Tone;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,14 +17,14 @@ class PartyWordsTest {
 
     @Test
     void theBriefsWordsAndColoursWordForWord() {
-        assertEquals(new Msg("Usage: /party <create|invite|join|leave|disband|kick>", Tone.YELLOW), PartyWords.USAGE);
+        assertEquals(new Msg("Usage: /party <create|invite|join|list|leave|disband|kick>", Tone.YELLOW), PartyWords.USAGE);
         assertEquals(new Msg("You are already in a party.", Tone.RED), PartyWords.create(Outcome.ALREADY_IN_PARTY));
         assertEquals(new Msg("Party created. Use /party invite <player> to invite members.", Tone.GREEN),
                 PartyWords.create(Outcome.CREATED));
         assertEquals("Player not found: Zed", PartyWords.playerNotFound("Zed").text());
         assertEquals("You can't invite yourself.", PartyWords.invite(Outcome.INVITE_SELF, "Ben").text());
-        assertEquals("Only the party leader can invite members. Try /party create first.",
-                PartyWords.invite(Outcome.NOT_LEADER_INVITE, "Ann").text());
+        assertEquals(new Msg("Only the party leader can invite members.", Tone.RED),
+                PartyWords.invite(Outcome.NOT_LEADER_INVITE, "Ann"));
         assertEquals("Ann is already in a party.", PartyWords.invite(Outcome.TARGET_IN_PARTY, "Ann").text());
         assertEquals(new Msg("Invited Ann.", Tone.GREEN), PartyWords.invite(Outcome.INVITED, "Ann"));
         assertEquals(new Msg("Ben has invited you to their party. Use /party join Ben to accept.", Tone.GOLD),
@@ -54,5 +58,59 @@ class PartyWordsTest {
     @Test
     void anOutcomeACommandCannotGetIsAnError() {
         assertThrows(IllegalArgumentException.class, () -> PartyWords.create(Outcome.KICKED));
+    }
+
+    // ---- 2026-12-19 (Ben: "inviting a player ... while not in a party automatically creates a party", "Add a /party
+    //      list command that shows all players currently in your party"); every line a SEAT PLACEHOLDER 2026-12-19
+
+    @Test
+    void anInviteThatMadeThePartySaysSoThenTheInviteLine() {
+        assertEquals(List.of(new Msg("Party created.", Tone.GREEN), new Msg("Invited Ann.", Tone.GREEN)),
+                PartyWords.inviteLines(Outcome.CREATED_AND_INVITED, "Ann"));
+        assertEquals(List.of(new Msg("Invited Ann.", Tone.GREEN)), PartyWords.inviteLines(Outcome.INVITED, "Ann"),
+                "a leader's invite: the one line, unchanged");
+        assertEquals(List.of(new Msg("You can't invite yourself.", Tone.RED)),
+                PartyWords.inviteLines(Outcome.INVITE_SELF, "Ben"));
+        assertEquals(List.of(new Msg("Ann is already in a party.", Tone.RED)),
+                PartyWords.inviteLines(Outcome.TARGET_IN_PARTY, "Ann"));
+        assertEquals(List.of(new Msg("Only the party leader can invite members.", Tone.RED)),
+                PartyWords.inviteLines(Outcome.NOT_LEADER_INVITE, "Ann"));
+    }
+
+    @Test
+    void theListOfOne() {
+        assertEquals(List.of(new Msg("Party (1/6):", Tone.GOLD), new Msg("- Ben (leader)", Tone.YELLOW)),
+                PartyWords.list(Optional.of(List.of(new Member("Ben", true, true))), PartyBook.MAX_SIZE));
+    }
+
+    @Test
+    void theListOfAFullSixInTheirOrder() {
+        var six = List.of(new Member("Ben", true, true), new Member("Ann", false, true), new Member("Cid", false, false),
+                new Member("Dee", false, true), new Member("Eve", false, true), new Member("Fox", false, false));
+        assertEquals(List.of(
+                new Msg("Party (6/6):", Tone.GOLD),
+                new Msg("- Ben (leader)", Tone.YELLOW),
+                new Msg("- Ann", Tone.YELLOW),
+                new Msg("- Cid (offline)", Tone.YELLOW),
+                new Msg("- Dee", Tone.YELLOW),
+                new Msg("- Eve", Tone.YELLOW),
+                new Msg("- Fox (offline)", Tone.YELLOW)), PartyWords.list(Optional.of(six), 6));
+    }
+
+    @Test
+    void anOfflineLeaderWhoIsNotFirstCarriesBothTagsInOrder() {
+        var three = List.of(new Member("Ann", false, true), new Member("Sam", true, false), new Member("Cid", false, true));
+        assertEquals(List.of(
+                new Msg("Party (3/6):", Tone.GOLD),
+                new Msg("- Ann", Tone.YELLOW),
+                new Msg("- Sam (leader) (offline)", Tone.YELLOW),
+                new Msg("- Cid", Tone.YELLOW)), PartyWords.list(Optional.of(three), 6));
+    }
+
+    @Test
+    void inNoPartyTheListIsTheExistingLineAndNothingElse() {
+        assertEquals(List.of(new Msg("You are not in a party.", Tone.RED)), PartyWords.list(Optional.empty(), 6));
+        assertEquals(PartyWords.leave(Outcome.NOT_IN_PARTY), PartyWords.list(Optional.empty(), 6).get(0),
+                "reused, not re-worded");
     }
 }

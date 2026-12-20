@@ -21,7 +21,8 @@ import java.util.function.LongSupplier;
  *   <li><b>P-1.</b> A party is a leader and members in JOIN ORDER (the leader is one of them, and a field). In memory
  *       only: a restart forgets every party.</li>
  *   <li><b>P-2.</b> {@link #create}: refused if he is in one. A party of one is a party.</li>
- *   <li><b>P-3.</b> {@link #invite}: leader only, not himself, the target in no party, the party below
+ *   <li><b>P-3.</b> {@link #invite}: leader only (one in NO party is first made the leader of his own, 2026-12-19),
+ *       not himself, the target in no party, the party below
  *       {@link #MAX_SIZE} (Ben: "Max Party size will be 6"); it lasts {@link #INVITE_TICKS}. {@link #join}: a live invite
  *       from that leader, he in no party, and the party below six AT THE JOIN. The caller checks the target is online.</li>
  *   <li><b>P-4.</b> {@link #leave}: any member; a leaving leader is succeeded by a random ONLINE member, else a random
@@ -58,7 +59,7 @@ public final class PartyBook {
     /** Every answer a command can get. */
     public enum Outcome {
         CREATED, ALREADY_IN_PARTY,
-        INVITED, NOT_LEADER_INVITE, INVITE_SELF, TARGET_IN_PARTY, PARTY_FULL,
+        INVITED, CREATED_AND_INVITED, NOT_LEADER_INVITE, INVITE_SELF, TARGET_IN_PARTY, PARTY_FULL,
         JOINED, NO_INVITE,
         LEFT, LEFT_DISBANDED, NOT_IN_PARTY,
         KICKED, NOT_LEADER_KICK, NO_SUCH_MEMBER, KICK_SELF,
@@ -143,21 +144,32 @@ public final class PartyBook {
 
     public synchronized Result create(UUID player) {
         if (partyOf.containsKey(player)) return Result.of(Outcome.ALREADY_IN_PARTY);
-        Party p = new Party(nextId++, player, List.of(player));
-        put(p);
-        invites.remove(player);
+        Party p = newParty(player);
         return done(Outcome.CREATED, p, Optional.empty(), Kind.CREATED, player, Set.of(player));
     }
 
     // ------------------------------------------------------------------------------------------------ P-3
 
+    /**
+     * An invite. From a player in NO party it first makes him one, exactly as {@link #create} does, and answers
+     * {@link Outcome#CREATED_AND_INVITED} (Ben, 2026-12-19: "inviting a player via the /p invite command while not in a
+     * party automatically creates a party"). ONE decision under the lock: the self and target-in-party refusals come
+     * first, so a refused invite leaves no party behind and publishes nothing.
+     */
     public synchronized Result invite(UUID leader, UUID target) {
+        if (!partyOf.containsKey(leader)) {
+            if (leader.equals(target)) return Result.of(Outcome.INVITE_SELF);
+            if (partyOf.containsKey(target)) return Result.of(Outcome.TARGET_IN_PARTY);
+            Party made = newParty(leader);
+            record(leader, target, made);
+            return done(Outcome.CREATED_AND_INVITED, made, Optional.empty(), Kind.CREATED, leader, Set.of(leader));
+        }
         Party p = led(leader);
         if (p == null) return Result.of(Outcome.NOT_LEADER_INVITE);
         if (leader.equals(target)) return Result.of(Outcome.INVITE_SELF);
         if (partyOf.containsKey(target)) return Result.of(Outcome.TARGET_IN_PARTY);
         if (p.members().size() >= MAX_SIZE) return Result.of(Outcome.PARTY_FULL);
-        invites.computeIfAbsent(target, k -> new HashMap<>()).put(leader, new Invite(leader, p.id(), now.getAsLong()));
+        record(leader, target, p);
         return new Result(Outcome.INVITED, Optional.of(p), Optional.empty());
     }
 
@@ -234,6 +246,18 @@ public final class PartyBook {
     }
 
     // ------------------------------------------------------------------------------------------------ internals
+
+    /** A party of one, him its leader; his own pending invites are spent. The caller publishes the CREATED change. */
+    private Party newParty(UUID player) {
+        Party p = new Party(nextId++, player, List.of(player));
+        put(p);
+        invites.remove(player);
+        return p;
+    }
+
+    private void record(UUID leader, UUID target, Party p) {
+        invites.computeIfAbsent(target, k -> new HashMap<>()).put(leader, new Invite(leader, p.id(), now.getAsLong()));
+    }
 
     private Party led(UUID leader) {
         Long id = partyOf.get(leader);

@@ -75,13 +75,92 @@ class PartyBookTest {
 
     @Test
     void inviteRefusals() {
-        assertEquals(Outcome.NOT_LEADER_INVITE, book.invite(A, B).outcome(), "no party: not a leader");
         party(A, B);
         assertEquals(Outcome.NOT_LEADER_INVITE, book.invite(B, C).outcome(), "a member is not the leader");
         assertEquals(Outcome.INVITE_SELF, book.invite(A, A).outcome());
         assertEquals(Outcome.TARGET_IN_PARTY, book.invite(A, B).outcome());
         book.create(C);
         assertEquals(Outcome.TARGET_IN_PARTY, book.invite(A, C).outcome());
+    }
+
+    // ---- an invite with no party makes one (Ben, 2026-12-19: "inviting a player via the /p invite command while not in
+    //      a party automatically creates a party")
+
+    @Test
+    void aPartylessInviteMakesHimAPartyHeLeadsAndTheInviteIsLive() {
+        party(C);
+        book.invite(C, A);   // an invite A holds, from C: making his own party spends it, as create does
+        changes.clear();
+        var r = book.invite(A, B);
+        assertEquals(Outcome.CREATED_AND_INVITED, r.outcome());
+        Party made = partyOf(A);
+        assertEquals(new Party(made.id(), A, List.of(A)), made, "a party of one, he leads it");
+        assertEquals(Optional.of(made), r.party());
+        assertTrue(book.hasInvite(B, A), "the invite is live");
+        assertFalse(book.hasInvite(A, C), "his own pending invites are dropped, as at create");
+        assertEquals(1, changes.size(), "ONE change");
+        Change c = changes.get(0);
+        assertEquals(new Change(PartyBook.Kind.CREATED, made.id(), A, Optional.empty(), Optional.of(made), Set.of(A)), c,
+                "the fields create publishes");
+        assertTrue(book.partyOf(B).isEmpty(), "the target is only invited");
+    }
+
+    @Test
+    void theMadePartyPublishesWhatCreatePublishes() {
+        // Two books, one by create-then-invite, one by the invite alone: the same change, field for field.
+        List<Change> byCreate = new ArrayList<>();
+        PartyBook other = new PartyBook(() -> now, n -> 0, byCreate::add);
+        other.create(A);
+        book.invite(A, B);
+        assertEquals(byCreate, changes);
+    }
+
+    @Test
+    void theTargetCanJoinTheMadeParty() {
+        assertEquals(Outcome.CREATED_AND_INVITED, book.invite(A, B).outcome());
+        assertEquals(Outcome.JOINED, book.join(B, A).outcome());
+        assertEquals(new Party(partyOf(A).id(), A, List.of(A, B)), partyOf(B));
+    }
+
+    @Test
+    void aPartylessInviteOfHimselfMakesNothing() {
+        assertEquals(Outcome.INVITE_SELF, book.invite(A, A).outcome());
+        assertTrue(book.partyOf(A).isEmpty());
+        assertEquals(0, book.parties().size());
+        assertEquals(List.of(), changes);
+    }
+
+    @Test
+    void aPartylessInviteOfSomeoneInAPartyMakesNothing() {
+        party(B);
+        changes.clear();
+        assertEquals(Outcome.TARGET_IN_PARTY, book.invite(A, B).outcome());
+        assertTrue(book.partyOf(A).isEmpty());
+        assertEquals(1, book.parties().size(), "only B's");
+        assertEquals(List.of(), changes);
+        assertFalse(book.hasInvite(B, A));
+    }
+
+    @Test
+    void aMemberWhoIsNotTheLeaderIsRefusedAndNothingIsMade() {
+        party(A, B);
+        changes.clear();
+        assertEquals(Outcome.NOT_LEADER_INVITE, book.invite(B, C).outcome());
+        assertEquals(1, book.parties().size());
+        assertEquals(A, partyOf(B).leader(), "still A's member");
+        assertFalse(book.hasInvite(C, B));
+        assertEquals(List.of(), changes);
+    }
+
+    @Test
+    void aLeadersInviteIsAsBefore() {
+        party(A);
+        changes.clear();
+        var r = book.invite(A, B);
+        assertEquals(Outcome.INVITED, r.outcome());
+        assertEquals(1, book.parties().size());
+        assertTrue(book.hasInvite(B, A));
+        assertEquals(List.of(), changes, "an invite alone changes no party");
     }
 
     @Test

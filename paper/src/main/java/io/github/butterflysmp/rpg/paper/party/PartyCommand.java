@@ -32,7 +32,12 @@ import java.util.UUID;
  *   /party leave
  *   /party disband
  *   /party kick &lt;player&gt;       a member by name, online or not (tab: his party's members but him)
+ *   /party list                 his party's members, in order, with (leader) and (offline)
  * </pre>
+ *
+ * <p>Every form also answers to {@code /p}: an alias passed at the one registration point in {@code RpgPlugin}, not a
+ * second tree (Ben, 2026-12-19). An invite from a player in no party makes him one: the book's one decision
+ * ({@link PartyBook#invite}), asked once.
  */
 public final class PartyCommand {
 
@@ -70,6 +75,7 @@ public final class PartyCommand {
                 .then(Commands.literal("join").executes(ctx -> say(ctx, PartyWords.USAGE))
                         .then(Commands.argument("leader", StringArgumentType.word()).suggests(online)
                                 .executes(ctx -> as(ctx, me -> join(book, me, StringArgumentType.getString(ctx, "leader"))))))
+                .then(Commands.literal("list").executes(ctx -> as(ctx, me -> list(book, me))))
                 .then(Commands.literal("leave").executes(ctx -> as(ctx, me -> leave(book, me))))
                 .then(Commands.literal("disband").executes(ctx -> as(ctx, me -> disband(book, me))))
                 .then(Commands.literal("kick").executes(ctx -> say(ctx, PartyWords.USAGE))
@@ -84,8 +90,18 @@ public final class PartyCommand {
         Player target = Bukkit.getPlayerExact(name);
         if (target == null) return tell(me, PartyWords.playerNotFound(name));
         var r = book.invite(me.getUniqueId(), target.getUniqueId());
-        tell(me, PartyWords.invite(r.outcome(), target.getName()));
-        if (r.outcome() == Outcome.INVITED) tell(target, PartyWords.invitedTarget(me.getName()));
+        for (PartyWords.Msg line : PartyWords.inviteLines(r.outcome(), target.getName())) tell(me, line);
+        if (r.outcome() == Outcome.INVITED || r.outcome() == Outcome.CREATED_AND_INVITED) {
+            tell(target, PartyWords.invitedTarget(me.getName()));
+        }
+        return 1;
+    }
+
+    /** His party as the book holds it, told to him alone; "not in a party" when he is in none. */
+    private static int list(PartyBook book, Player me) {
+        var members = book.partyOf(me.getUniqueId()).map(p -> p.members().stream()
+                .map(m -> new PartyWords.Member(PartyService.name(m), m.equals(p.leader()), book.online(m))).toList());
+        for (PartyWords.Msg line : PartyWords.list(members, PartyBook.MAX_SIZE)) tell(me, line);
         return 1;
     }
 
