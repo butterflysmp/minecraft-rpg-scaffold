@@ -492,7 +492,8 @@ class GateFifthUpdateNumbersTest {
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
         inDoc("`" + GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
-        assertEquals(GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV, dev.getLast().replace(" 53 enchants, ", " 50 enchants, "),   // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting, + critical, 51 -> 53 enchants)
+        assertEquals(GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV, dev.getLast().replace(" 53 enchants, ", " 50 enchants, ").replace("Loaded 32 abilities, ", "Loaded 35 abilities, ").replace(" 24 pools, ", " 28 pools, "),   // RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools)
+                  // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting, + critical, 51 -> 53 enchants)
                 "control: only the enchant count moved from the gate's own head");
     }
 

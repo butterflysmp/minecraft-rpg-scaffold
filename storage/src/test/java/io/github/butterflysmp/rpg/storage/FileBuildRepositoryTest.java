@@ -113,6 +113,7 @@ class FileBuildRepositoryTest {
     void aFileWithNoStampIsStampedToOne() throws IOException {
         write("""
                 {"playerId": "%s", "cells": []}""".formatted(PLAYER));
-        assertEquals(1, repo().load(PLAYER).join().orElseThrow().schemaVersion());
+        // 2 since Update 6 piece one (2026-12-20): the v1 -> v2 step (Kinetic cells dropped) runs on from the stamp.
+        assertEquals(2, repo().load(PLAYER).join().orElseThrow().schemaVersion());
     }
 }

@@ -1275,6 +1275,10 @@ public final class RpgListeners implements Listener {
             convergeStone(joined, profile);
             // THE MIRROR (2026-11-22): drawn from the held weapon once the star is in place.
             io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(joined, adapters);
+            // UPDATE 6, K2 (2026-12-20): a profile the v5 -> v6 step reset from the removed Kinetic element is told once,
+            // here on his own thread, and the pending id is cleared.
+            io.github.butterflysmp.rpg.paper.profile.ElementResetNotice.deliver(joined, profile, profiles,
+                    plugin.getLogger(), Bukkit.getCurrentTick());
         }));
     }
 

@@ -576,6 +576,14 @@ public final class ProfileService {
         return profile(playerId).flatMap(PlayerProfile::fightReturn);
     }
 
+    /**
+     * He has been told his element was reset (Update 6, K2, 2026-12-20; {@code ElementResetNotice}): clear the pending
+     * notice and write it through, so the next login does not tell him again. {@link #setFightReturn}'s contract.
+     */
+    public boolean clearElementReset(UUID playerId) {
+        return update(playerId, PlayerProfile::withoutElementReset, "element reset notice clear");
+    }
+
     /** The shared body of the two stone setters: the same shape as every setter above, written once. */
     private boolean update(UUID playerId, java.util.function.UnaryOperator<PlayerProfile> change, String what) {
         CompletableFuture<PlayerProfile> loading = profiles.get(playerId);
