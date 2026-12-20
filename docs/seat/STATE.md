@@ -5896,3 +5896,15 @@ Ben's choices, each the option's own label, 2026-12-19:
   (model: `merge4\rehome-seat.sh`).
 - **NEXT, on Ben's "good to merge":** write `approval.txt`, a STATE entry, then `CARRY_CI=1 bash merge5/chain.sh`;
   then retarget/re-home, delete the 20 branches, the notes PR, the live bundle (say whether the pack changed).
+
+### 2026-12-20, 08:10 (clock read). BEN'S "GOOD TO MERGE" FOR UPDATE 5. THE CHAIN STARTS
+
+- **Ben, verbatim (typed, to "Good to merge Update 5 (pull requests #611 and #612 to #630) into master?"):** "good to
+  merge when ready. Give me a patch notes like sumary just like the last update but in this format:" followed by his
+  own pasted layout (headings "General Changes", a rework heading, a polish heading, "Bug Fixes"; one plain line per
+  change, bug lines beginning "Fixed a bug where").
+- `merge5\approval.txt` written with his words. The chain (`CARRY_CI=1 bash merge5/chain.sh`) starts now: 20 squashes
+  in the table's order, each tree checked against the original, master's final tree required to be
+  `e7bf194caebb2dd022c9251df17aa5dc92d017a9`. A step that does not go as written is a STOP and a report.
+- Owed after it: re-home #564/#566/#567, delete the 20 branches (retarget first), the notes PR, the live bundle,
+  the patch notes in his format.
