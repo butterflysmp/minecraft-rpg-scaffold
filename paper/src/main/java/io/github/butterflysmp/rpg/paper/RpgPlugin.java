@@ -813,6 +813,9 @@ public final class RpgPlugin extends JavaPlugin {
                 durability,
                 // What repairs what (content/repair.yml), read by the anvil screen.
                 repairs);
+        // The nameplate's second bind (Ben's bug report, 2026-12-20): the summon store exists only now, and a body it owns
+        // is never given a mob gear score. Before registerEvents and the loaded-mob sweep, so no seed runs without it.
+        this.nameplates.bindSummons(adapters.summons());
 
         // core takes a tick supplier, not Bukkit, so it stays unit-testable.
         this.cooldowns = new CooldownTracker(Bukkit::getCurrentTick);
