@@ -6889,3 +6889,37 @@ is being built: update 6's contents are Ben's to name.
 - **The class builder was RESUMED with both amendments (order: k's commit, l rebased onto it with one lease, l's
   commit).** The join waits for it, because both amendments touch `FakeWorld`, one of the join's conflict files.
 - **Writers now: one.**
+
+### 2026-12-20, 14:16 (clock read). THE TWO FOLLOW-UPS ARE UP AND READ; THE JOIN BUILDER IS LAUNCHED
+
+- **Wire (READ):** `u6/k-shatter-step` = `81bbcde6` (one follow-up on `98a6c0fc`, plain push); `u6/l-purify` =
+  `1c7b1510` on `4db267b9` on `81bbcde6` (the rebase pushed with the one lease; `git range-diff` READ BY THE SEAT: the
+  only difference is one added arm, `case EffectSpec.Purify p -> false`, in the new exhaustive `OwnScoreUse` switch,
+  which the compiler demanded). PR #644 head `81bbcde6`, #645 head `1c7b1510`, both OPEN, bases unchanged.
+  **CI (READ): both heads pull_request success, push success.** 0 frozen files, 0 `flavor:` lines in both follow-ups.
+- **#644's follow-up, READ BY THE SEAT, every changed main line: no defect seen.** `TrailPath`: `MAX_STEP 8.0` (a
+  longer step ends the path, nothing laid), `MAX_LENGTH 32.0`, the under-way test against `previousFeet`;
+  `PaperCombatWorld.groundBelow` returns the point when the chunk is not loaded (the builder READ in the jar that
+  `getBlockAt().getType()` loads); `OwnScoreUse` + `CastExecutor.ownScoreFor` at the three sites. One note for the
+  tidy piece (T10): `ownScoreFor` asks `ability.onHit()` only.
+- **#645's follow-up, READ BY THE SEAT, every changed main line: no defect seen.** New port
+  `CombatWorld.followBody(bodyId, interval, link, gone)`: found once in the cast's world, then each link re-arms on
+  the `LivingEntity`'s own scheduler; `combatant()` and `scheduleOn()` untouched. A new `Scheduler.onEntityLater`
+  overload with a retired callback (the old form unchanged). `PURIFY heal-ended ... reason=<dead|gone>`.
+  **THE BUILDER'S CALL, ACCEPTED:** `Regimens.died(id)` from `RpgListeners.onPlayerDeath`: without it a player who
+  died and respawned inside one interval would have been healed on (a player keeps his entity object across a
+  respawn); the seat had ruled "does not get the chain back".
+- **P-A4, the builder's READ: every summon (wolf, golem, the lantern's blaze, the Eye) is bootstrapped into the
+  health stats by `SummonService`, so the heal lands. No STOP.** On the Eye the heal changes nothing (it is at max).
+- **The builder's other reads:** the second dash takes the keys and facing at the second press; no main code can
+  reset a cooldown inside the window; an emptied Active slot shows "Nothing is equipped in that slot." and "(empty)".
+  **A NEW STALE FROZEN ROW:** `GATE-recovery-chronos.yml` row CH5 clicks Solar Lance into the Fire Mage's Right slot.
+  The frozen `solar_grenade` casts are exactly two (BC2A, SH4R2); BC2B depends on BC2A's field.
+- **The builder's word:** k: core 4085 / storage 150 / paper 4492; l: core 4096 / storage 155 / paper 4497, 0
+  failures; ten mutations red; sweep CLEAN with its control line (2991 files, 0 MIXED).
+- **THE JOIN BUILDER IS LAUNCHED (Opus, own worktree; `u6\brief-join.final.md`):** line A (c `2b350104`, d
+  `b3a2aa0e`, i `616690d8`, m `7408d69b`) rebased onto l `1c7b1510`; a full verify at each of the four heads; leases
+  named per branch. `git merge-tree` against the new tip (READ): the same nine conflict files, and six main files
+  merge clean (`Scheduler` and `PaperScheduler` are new to that list).
+- **OPEN FOR BEN, asked, unanswered:** overlapping trails burning 20 a second.
+- **Writers now: one** (the join). The tidy piece (`u6\tidy-queue.md`, T1 to T10) follows it.
