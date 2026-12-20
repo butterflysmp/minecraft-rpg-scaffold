@@ -6245,3 +6245,26 @@ is being built: update 6's contents are Ben's to name.
 - **The cap, said plainly:** the armour builder, the Looting and Critical builder and this amendment are three
   writers at once for a short while, one over the rule book's two. The Blast Fungus piece waits for a free slot.
   `u6/e-looting-critical` was branched from `aa013f62`; the seat restacks it onto the amended tip.
+
+### 2026-12-20, 10:10 (clock read). THE LOOTING BUILDER STOPPED (RIGHTLY): THE NORMAL GAME NEVER SEES OUR KILLER. THE SEAT RULES THE DEATH ROUTE
+
+- **The builder's STOP (its word, READ from the 26.3 server jar with javap; nothing built, nothing pushed):** every mob
+  here dies in `MobDeathSystem.onChange` by `setKiller(killer)` then `setHealth(0)`, which is `die(generic)`: a source
+  with no causing entity. Both of the normal game's Looting readers (`EnchantedCountIncreaseFunction`,
+  `LootItemRandomChanceWithEnchantedBonusCondition`) take the level from the loot context's ATTACKING_ENTITY only, so
+  a carried Looting reads 0 on every route. `LivingEntity.kill(org.bukkit.damage.DamageSource)` exists in the pinned
+  Paper API and calls `die(source)` directly. What a level gives (read from the jar's loot data): up to one more of a
+  mob's counted drops per level; rare drops 2.5% -> 3.5 / 4.5 / 5.5%; equipment drops +1 / 2 / 3%; 52 of 111 entity
+  tables use it.
+- **THE SEAT'S ERROR in the brief:** L5's example gave the base crit chance as 5%. It is `Crit.BASE_CHANCE = 0.15`
+  (the builder's READ). Critical therefore gives 20 / 25 / 30% on a bare base. Ben was never told a base figure.
+  Sharpened Glass already uses `CRIT_CHANCE` with `[5, 10, 15]`, so Critical is content alone.
+- **THE SEAT'S RULING (mechanism; sent as amendment 1):** route (a). A mob with a credited player killer dies by
+  `kill(source)` with that player as the causing entity; the hand-awarded kill statistic is removed in the same change
+  so a kill counts once; no second loot roll. The builder first READS `die(DamageSource)` and tables every difference
+  from today. **Pre-ruled as accepted:** Looting applying, the kill statistic, kill advancement triggers,
+  `killedEntity`. **A STOP if anything else a player can notice changes** (a drop not explained by Looting, a second
+  XP drop, a death message, a reaction, anything counted twice). It also lists every listener of ours that reads a
+  death's source or cause. A death with no credited player keeps today's path. FULL.
+- **To tell Ben:** the ruling, that kills may newly count for the normal game's kill advancements, and Critical's
+  true figures.
