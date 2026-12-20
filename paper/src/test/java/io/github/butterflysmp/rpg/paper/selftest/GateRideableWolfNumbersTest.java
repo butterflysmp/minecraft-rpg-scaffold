@@ -348,7 +348,7 @@ class GateRideableWolfNumbersTest {
                 java.nio.charset.StandardCharsets.UTF_8).replace("\r", "");
         assertTrue(md.contains("`" + GATE_RIDEABLE_WOLF_OWN_HEAD_VISUALS + "`"), "the gate's document keeps its own head's figure");
         var loaded = new VisualLoader(quiet()).loadAll(CONTENT.resolve("visuals").toFile());
-        assertEquals(73, loaded.size(), "this head's visuals (RESTATED 2026-12-18, K1: + the five skreel_spear_* cues, 68 -> 73; 2026-12-18, R2: + voidren_eye_beam; 2026-12-08: + bone_club_fracture)");
+        assertEquals(76, loaded.size(), "this head's visuals (RESTATED 2026-12-19, the Blaze Lantern polish: + the three blaze_lantern_fireball_* cues, 73 -> 76; RESTATED 2026-12-18, K1: + the five skreel_spear_* cues, 68 -> 73; 2026-12-18, R2: + voidren_eye_beam; 2026-12-08: + bone_club_fracture)");
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_bite.yml").isFile());
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_leap.yml").isFile());
     }

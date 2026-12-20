@@ -50,13 +50,25 @@ class SummonLoaderSentryTest {
      * Exactly the numbers the file declares, each with whose it is (the summon file's comments). RESTATED 2026-12-17 (the
      * seat's brief "J", J4): + the ride, speed 7.0, step 1.0, notice 60, no knock-off, fly rise 0.11 and sink 0.19 (SEAT
      * PLACEHOLDERS 2026-12-17); until then the fourteen-number sentry, with no ride.
+     *
+     * <p>RESTATED 2026-12-19 (the seat's brief for the Blaze Lantern's polish): scale 0.5 -> 1.0 (B1, BEN), bolt_speed
+     * 1.2 -> 1.8 (B2, BEN), + the bolt body fire_charge at 0.6 (B3, SEAT PLACEHOLDERS) and + the ride's fireball (B5: 60,
+     * 3 and 100 BEN's; 1.8, 24, fire_charge, 2.0 and the three visuals SEAT PLACEHOLDERS).
      */
     static SummonDefinition shippedBlaze() {
-        return new SummonDefinition("blaze_lantern_blaze", "blaze", "{owner}'s Blaze", 160, 30, OptionalDouble.of(0.5),
-                new SummonDefinition.Sentry(3, 50, 4, 20, 12, 24, 1.2, 4, 1.5, 2.0, 0.6, 16,
+        return new SummonDefinition("blaze_lantern_blaze", "blaze", "{owner}'s Blaze", 160, 30, OptionalDouble.of(1.0),
+                new SummonDefinition.Sentry(3, 50, 4, 20, 12, 24, 1.8, 4, 1.5, 2.0, 0.6, 16,
                         "blaze_lantern_bolt_trail", "blaze_lantern_shot",
                         java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, false,
-                                java.util.Optional.of(new SummonDefinition.Fly(0.11, 0.19))))));
+                                java.util.Optional.of(new SummonDefinition.Fly(0.11, 0.19)),
+                                java.util.Optional.of(shippedFireball()))),
+                        java.util.Optional.of(new SummonDefinition.BoltBody("fire_charge", 0.6))));
+    }
+
+    /** B5 (2026-12-19): the shipped ride.fireball, every value. */
+    static SummonDefinition.Fireball shippedFireball() {
+        return new SummonDefinition.Fireball(60, 3, 100, 1.8, 24, "fire_charge", 2.0, "blaze_lantern_fireball_trail",
+                "blaze_lantern_fireball_cast", "blaze_lantern_fireball_burst");
     }
 
     @Test

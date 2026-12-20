@@ -62,7 +62,8 @@ class SummonSentryWiringTest {
         assertTrue(!bolt.contains("primaryHit"), "never an enchant hit (B4)");
         String sentry = flat(PAPER.resolve("summon/SummonSentryGoal.java"));
         assertTrue(sentry.contains("SummonBolt.launch(ctx, summon, body, from, aim, def.boltSpeed(), def.boltLifetimeTicks(),"
-                + " def.boltTrail(), def.shotVisual(), summon.damage(), summon.authoredDamage());"), "the sentry sends its whole damage");
+                + " def.boltTrail(), def.shotVisual(), summon.damage(), summon.authoredDamage(), def.boltBody());"),   // RESTATED 2026-12-19 (B3): + its bolt body
+                "the sentry sends its whole damage");
         assertEquals(0, sentry.split("applyDamageAs\\(", -1).length - 1, "and makes no damage call of its own");
         assertTrue(!sentry.contains("ProjectileFlight.launch("), "nor a second launch");
     }
@@ -122,7 +123,7 @@ class SummonSentryWiringTest {
         }
         assertEquals(List.of(), named);
         // 2026-12-01: ls paper/.../paper/summon/*.java | wc -l = 8 (SummonBolt, S1/G5; SummonVanguardGoal); ls core/.../core/summon/*.java | wc -l = 14 (SummonVanguard; SummonDrops).
-        assertEquals(40, read, "control: the summon code was walked");   // RESTATED 2026-12-19 (the Voidren set): 40, core summon 23 (+ SetSummon), paper summon 17 (+ ArmorSummonDriver). RESTATED 2026-12-19 (the dismiss): 38, core summon 22 (+ SummonDismiss), paper summon 16. RESTATED 2026-12-18 (R2): 37, core summon 21 (+ SummonWatcher), paper summon 16 (+ SummonWatcherGoal). RESTATED 2026-12-17 (the seat's brief "L"): 35, core summon 20 (+ RideHeadroom), paper summon 15. 2026-12-08 (Soul Bond): paper summon 15 (+ RideableWeapons), core 19 (+ SoulBond); 32 before. 2026-12-08 (summoner enchants): paper summon 14 (+ SummonEnchantItems), core 18 (+ SummonEnchants); 30 before. 2026-12-08: paper summon 13 (+ SummonBites, SummonLeaps, SummonRides, BiteSweep), core 17 (+ SummonBite, SummonLeap, SummonRide)
+        assertEquals(41, read, "control: the summon code was walked");   // RESTATED 2026-12-19 (the Blaze Lantern polish): 41, core summon 24 (+ SummonFireball), paper summon 17. RESTATED 2026-12-19 (the Voidren set): 40, core summon 23 (+ SetSummon), paper summon 17 (+ ArmorSummonDriver). RESTATED 2026-12-19 (the dismiss): 38, core summon 22 (+ SummonDismiss), paper summon 16. RESTATED 2026-12-18 (R2): 37, core summon 21 (+ SummonWatcher), paper summon 16 (+ SummonWatcherGoal). RESTATED 2026-12-17 (the seat's brief "L"): 35, core summon 20 (+ RideHeadroom), paper summon 15. 2026-12-08 (Soul Bond): paper summon 15 (+ RideableWeapons), core 19 (+ SoulBond); 32 before. 2026-12-08 (summoner enchants): paper summon 14 (+ SummonEnchantItems), core 18 (+ SummonEnchants); 30 before. 2026-12-08: paper summon 13 (+ SummonBites, SummonLeaps, SummonRides, BiteSweep), core 17 (+ SummonBite, SummonLeap, SummonRide)
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "blaze_lantern_blaze.yml"))
                 .toLowerCase().contains("blaze"), "control: the needle matches where the name IS (content)");
     }

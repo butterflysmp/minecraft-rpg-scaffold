@@ -183,7 +183,8 @@ class GateSolarDivergenceNumbersTest {
     // RESTATED 2026-12-18 (Ben: + buckler): 1 shields became 2 (+ buckler).
     // RESTATED 2026-12-19 (the Voidren set): 32 armor became 36 (+ the four voidren pieces).
     // RESTATED 2026-12-19 (the Voidren Eye weapon deleted): 45 weapons became 44 (- voidren_eye).
-    static final String MAIN_DEV = "Loaded 35 abilities, 73 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
+    // RESTATED 2026-12-19 (the Blaze Lantern polish, B5: + blaze_lantern_fireball_trail, _cast, _burst): 73 visuals became 76.
+    static final String MAIN_DEV = "Loaded 35 abilities, 76 visuals, 5 statuses, 7 elements, 50 enchants, 28 pools, 8 fragments,"
             + " 7 aspects, 44 weapons, 2 shields, 36 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
 
@@ -191,7 +192,7 @@ class GateSolarDivergenceNumbersTest {
     void r0e_theDevOnMainLoadedLine_35Abilities() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         assertEquals(MAIN_DEV, dev.getLast());
-        assertTrue(dev.getLast().replace("Loaded 35 abilities", "Loaded 34 abilities").replace(" 73 visuals, ", " 67 visuals, ").startsWith("Loaded 34 abilities, 67 visuals"),   // RESTATED 2026-12-18 (K1): 68 -> 73 undone here too
+        assertTrue(dev.getLast().replace("Loaded 35 abilities", "Loaded 34 abilities").replace(" 76 visuals, ", " 67 visuals, ").startsWith("Loaded 34 abilities, 67 visuals"),   // RESTATED 2026-12-18 (K1): 68 -> 73 undone here too; RESTATED 2026-12-19 (B5): 76 -> 67
                 "control: only the abilities count moved from GATE-second-update's reading, and the visuals R2 added (RESTATED 2026-12-18: 68 -> 67 undone here)");
         String loot = dev.stream().filter(l -> l.startsWith("Loaded loot 'cascade'")).findFirst().orElseThrow();
         // RESTATED 2026-12-18 (F11, the reward): the live tail is this head's (+ dragon_fight); the gate's own is below.

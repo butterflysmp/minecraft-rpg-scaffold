@@ -136,6 +136,49 @@ class BlazeLanternContentTest {
         assertTrue(new File(CONTENT, "visuals/flint_trail.yml").isFile(), "control: the walk finds a shipped visual");
     }
 
+    /** The SHIPPED summon file through the real loader (not {@link SummonLoaderSentryTest#shippedBlaze}'s copy). */
+    private static SummonDefinition loadedBlaze() {
+        Logger log = Logger.getLogger("BlazeLanternContentTest-" + System.nanoTime());
+        log.setUseParentHandlers(false);
+        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+                .loadAll(new File(CONTENT, "summons")).find("blaze_lantern_blaze").orElseThrow();
+    }
+
+    /**
+     * Amendment 1 to the Blaze Lantern's polish (the seat, 2026-12-19): the ridden fireball's three visual ids, READ from
+     * the shipped file through the real loader, each name a shipped visual file, in the walk above's shape. Nothing else
+     * checks them: a typo would show only in a running game.
+     */
+    @Test
+    void theFireballsVisualsExist_asShippedVisualFiles() {
+        SummonDefinition.Fireball f = loadedBlaze().ride().orElseThrow().fireball().orElseThrow();
+        for (String id : List.of(f.trail(), f.castVisual(), f.burstVisual())) {
+            assertTrue(new File(CONTENT, "visuals/" + id + ".yml").isFile(), id);
+        }
+        assertFalse(new File(CONTENT, "visuals/blaze_lantern_fireball_burts.yml").isFile(),
+                "control: a misspelt id names no file");
+    }
+
+    /**
+     * Amendment 1: the shipped {@code bolt_item} and {@code ride.fireball.item} resolve to a real item. The display marker
+     * at runtime ({@code PaperCombatWorld.spawnDisplayMarker}) asks {@code Material.matchMaterial(id)} for non-null AND
+     * {@code isItem()}; an unknown id falls back to blaze powder with one warning. Only the first half can run here:
+     * {@code isItem()} reaches {@code Material.asItemType}, which needs a server's registry (EXECUTED 2026-12-19: an
+     * {@code ExceptionInInitializerError}, "No RegistryAccess implementation found"). So the second half is pinned
+     * against the Paper API's own {@code Material} constant, {@code FIRE_CHARGE}, an item in vanilla.
+     */
+    @Test
+    void bothFireChargesResolveToARealItem_byTheMarkersOwnLookup() {
+        SummonDefinition blaze = loadedBlaze();
+        String bolt = blaze.sentry().boltBody().orElseThrow().item();
+        String fireball = blaze.ride().orElseThrow().fireball().orElseThrow().item();
+        for (String id : List.of(bolt, fireball)) {
+            assertEquals(org.bukkit.Material.FIRE_CHARGE, org.bukkit.Material.matchMaterial(id),
+                    "'" + id + "' resolves by spawnDisplayMarker's lookup, to the fire charge");
+        }
+        assertEquals(null, org.bukkit.Material.matchMaterial("fire_chrage"), "control: a made-up id does not resolve");
+    }
+
     /** M7, EXECUTED: health and damage scale by the cast score / 100, the score read at the cast and fixed. */
     @Test
     void healthAndDamageScaleByTheCastScore() {

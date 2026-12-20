@@ -88,7 +88,10 @@ class BlazeLanternGateArithmeticTest {
         SummonStore.Summon s = SummonStore.Summon.cast(new UUID(1, 1), "blaze_lantern", new UUID(1, 2), blaze(), SCORE, "fire");
         assertEquals("192.000", f(s.health()), "SUMMON spawn health=, SUMMONPROBE 192.000/192.000");
         assertEquals("36.000", f(s.damage()), "SUMMON spawn damage= and every SUMMON hit sent=");
-        assertEquals("0.500", f(blaze().scale().getAsDouble()), "SUMMONPROBE scale=");
+        // FROZEN 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B1; Ben: "Increase the blaze Lanterns blaze
+        // size to normal"): the file now authors 1.0; this gate's SUMMONPROBE read 0.500, kept as the literal it read.
+        assertEquals("0.500", f(0.5), "SUMMONPROBE scale= (the gate's reading)");
+        assertEquals("1.000", f(blaze().scale().getAsDouble()), "this head's scale, B1");
         assertEquals(GearScore.scaledDamage(160, SCORE), s.health());
 
         AtomicLong tick = new AtomicLong(1000);
@@ -179,7 +182,10 @@ class BlazeLanternGateArithmeticTest {
         int read = indexes(st, "PROBE b3 16").get(1);
         int at = ticksBetween(st, use, read);
         assertEquals(20, at);
-        int earliestH1 = 0 + (int) Math.ceil(5.7 / s.boltSpeed()) - 1, latestH1 = 2 + (int) Math.ceil(5.7 / s.boltSpeed()) + 1;
+        // FROZEN 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B2; Ben: "36 blocks a second"): the file now
+        // authors bolt_speed 1.8; this gate was read at 1.2, kept as the literal it stood on.
+        double boltSpeedAtBoot = 1.2;
+        int earliestH1 = 0 + (int) Math.ceil(5.7 / boltSpeedAtBoot) - 1, latestH1 = 2 + (int) Math.ceil(5.7 / boltSpeedAtBoot) + 1;
         assertEquals(4, earliestH1);
         assertEquals(8, latestH1);
         assertTrue(latestH1 + 2 * s.shotGapTicks() < at, "the third hit is in before the read");

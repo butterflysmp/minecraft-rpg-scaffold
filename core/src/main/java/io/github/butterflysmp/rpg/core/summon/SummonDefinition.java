@@ -206,7 +206,15 @@ public record SummonDefinition(String id, String entity, String name, double hea
      *                    may ({@link SummonRide#refusesDismount}). Not authored: true, today's behaviour.
      */
     public record Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff,
-                       java.util.Optional<Fly> fly) {
+                       java.util.Optional<Fly> fly, java.util.Optional<Fireball> fireball) {
+        /**
+         * A ride with no fireball: every ride before 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5).
+         */
+        public Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff,
+                    java.util.Optional<Fly> fly) {
+            this(speed, stepHeight, noticeTicks, canBeKnockedOff, fly, java.util.Optional.empty());
+        }
+
         /**
          * A ride that does not author {@code can_be_knocked_off}: he can be knocked off, as before the setting existed.
          * (A record may declare extra constructors; each must hand every field to the main one with {@code this(...)}.)
@@ -222,6 +230,7 @@ public record SummonDefinition(String id, String entity, String name, double hea
 
         public Ride {
             if (fly == null) throw new IllegalArgumentException("ride.fly must be present or empty, not null");
+            if (fireball == null) throw new IllegalArgumentException("ride.fireball must be present or empty, not null");
             if (!(speed > 0 && Double.isFinite(speed))) {
                 throw new IllegalArgumentException("ride.speed must be more than 0, was " + speed);
             }
@@ -256,6 +265,72 @@ public record SummonDefinition(String id, String entity, String name, double hea
     }
 
     /**
+     * THE RIDDEN FIREBALL (the seat's brief for the Blaze Lantern's polish, B5, 2026-12-19; Ben: "Replacing it on the left
+     * click is a new attack, shoots a big fire ball that bursts on impact dealing damage with a 3 block radius", and his
+     * answers "60 (Recommended)" and "5 seconds, no mana (Recommended)"). Only a SENTRY's ride may have one
+     * ({@link #checkGuard} refuses it on a guard's). Present, his left click while he rides the body throws it
+     * ({@link SummonFireball#click}); absent, a ridden click is what it is unridden. NAME THE QUANTITY, each:
+     *
+     * @param damage        AUTHORED damage to EACH body in the burst, before the gear score (BEN: 60), scaled as the
+     *                      summon's own damage is ({@link SummonFireball#damage})
+     * @param radius        BLOCKS: the half-extent of the burst's nearby query about the point it ends at (BEN: 3)
+     * @param cooldownTicks TICKS between two throws, its own clock per body (BEN: 100, "5 seconds"); at least 1
+     * @param speed         BLOCKS PER TICK the fireball flies (SEAT PLACEHOLDER 2026-12-19: the bolts' 1.8)
+     * @param range         BLOCKS: how far it is aimed, and so how long it flies ({@link #lifetimeTicks}) (SEAT PLACEHOLDER
+     *                      2026-12-19: the bolts' 24)
+     * @param item          an ITEM id: the body drawn as it flies, an item display (SEAT PLACEHOLDER 2026-12-19)
+     * @param bodyScale     the item display's scale, more than 0 (SEAT PLACEHOLDER 2026-12-19)
+     * @param trail         a visual id, drawn each tick of its flight after the first
+     * @param castVisual    a visual id, played once at the origin as it leaves
+     * @param burstVisual   a visual id, played once where it bursts
+     */
+    public record Fireball(double damage, double radius, int cooldownTicks, double speed, double range, String item,
+                           double bodyScale, String trail, String castVisual, String burstVisual) {
+        public Fireball {
+            positiveKey("ride.fireball.damage", damage);
+            positiveKey("ride.fireball.radius", radius);
+            if (cooldownTicks < 1) {
+                throw new IllegalArgumentException("ride.fireball.cooldown_ticks must be at least 1, was " + cooldownTicks);
+            }
+            positiveKey("ride.fireball.speed", speed);
+            positiveKey("ride.fireball.range", range);
+            positiveKey("ride.fireball.body_scale", bodyScale);
+            named("ride.fireball.item", item);
+            named("ride.fireball.trail", trail);
+            named("ride.fireball.cast_visual", castVisual);
+            named("ride.fireball.burst_visual", burstVisual);
+        }
+
+        /** How many ticks it flies before it ends at its range: {@link #flightTicks}, as a bolt's lifetime. */
+        public int lifetimeTicks() {
+            return flightTicks(range, speed);
+        }
+    }
+
+    /**
+     * A SENTRY'S BOLT BODY (the seat's brief for the Blaze Lantern's polish, B3, 2026-12-19; Ben: "add a small fireball
+     * visual that follows the particles"): an ITEM carried by the bolt as an item display at {@code scale}, beside the
+     * trail. Optional on a sentry; absent, a bolt is a trail only, as every bolt was before.
+     *
+     * @param item  an item id (SEAT PLACEHOLDER 2026-12-19 for the blaze: fire_charge)
+     * @param scale the display's scale, more than 0 (SEAT PLACEHOLDER 2026-12-19 for the blaze: 0.6)
+     */
+    public record BoltBody(String item, double scale) {
+        public BoltBody {
+            named("bolt_item", item);
+            positiveKey("bolt_scale", scale);
+        }
+    }
+
+    private static void positiveKey(String key, double v) {
+        if (!(v > 0 && Double.isFinite(v))) throw new IllegalArgumentException(key + " must be more than 0, was " + v);
+    }
+
+    private static void named(String key, String v) {
+        if (v == null || v.isBlank()) throw new IllegalArgumentException(key + " is required");
+    }
+
+    /**
      * THE SENTRY (the Blaze Lantern brief's M2 to M5; the seat, 2026-12-01). Whose each number is:
      * <ul>
      *   <li>{@code shots} 3, {@code burstEveryTicks} 50 (counted from the burst's FIRST shot), {@code lostSightTicks} 20
@@ -274,14 +349,29 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * <p>{@code ride} (the seat's brief "J", J1, 2026-12-17): the sentry's OPTIONAL ride block, the guard's four keys plus a
      * REQUIRED {@link Fly}. Absent, it cannot be mounted, as every sentry before. The fourteen-number constructor is a
      * sentry with no ride.
+     *
+     * <p>{@code boltBody} (the seat's brief for the Blaze Lantern's polish, B3, 2026-12-19): the sentry's OPTIONAL bolt body,
+     * {@code bolt_item} and {@code bolt_scale} in the file, both or neither. Absent, a bolt is its trail only, as before.
+     * The fifteen-value constructor is a sentry with no bolt body.
      */
     public record Sentry(int shots, int burstEveryTicks, int shotGapTicks, int lostSightTicks, double preferRadius,
                          double range, double boltSpeed, double followRadius, double hoverHeight, double hoverStandoff,
                          double hoverSpeed, double teleportBack, String boltTrail, String shotVisual,
-                         java.util.Optional<Ride> ride) implements Kind {
+                         java.util.Optional<Ride> ride, java.util.Optional<BoltBody> boltBody) implements Kind {
 
         public Sentry {
             if (ride == null) throw new IllegalArgumentException("a sentry's ride must be present or empty, not null");
+            if (boltBody == null) throw new IllegalArgumentException("a sentry's bolt body must be present or empty, not null");
+        }
+
+        /** A sentry with no bolt body: every sentry before 2026-12-19. */
+        public Sentry(int shots, int burstEveryTicks, int shotGapTicks, int lostSightTicks, double preferRadius,
+                      double range, double boltSpeed, double followRadius, double hoverHeight, double hoverStandoff,
+                      double hoverSpeed, double teleportBack, String boltTrail, String shotVisual,
+                      java.util.Optional<Ride> ride) {
+            this(shots, burstEveryTicks, shotGapTicks, lostSightTicks, preferRadius, range, boltSpeed, followRadius,
+                    hoverHeight, hoverStandoff, hoverSpeed, teleportBack, boltTrail, shotVisual, ride,
+                    java.util.Optional.empty());
         }
 
         /** A sentry with no ride: every sentry before 2026-12-17. */
@@ -434,6 +524,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
         if (g.ride().flatMap(Ride::fly).isPresent()) {
             throw new IllegalArgumentException("summon '" + id + "' ride declares a fly block, which only a sentry's ride"
                     + " has; this summon is a guard");
+        }
+        // B5 (2026-12-19), CC'S CALL: the ridden fireball is a sentry's, as the fly is (a guard's ridden click is its bite).
+        if (g.ride().flatMap(Ride::fireball).isPresent()) {
+            throw new IllegalArgumentException("summon '" + id + "' ride declares a fireball block, which only a sentry's"
+                    + " ride has; this summon is a guard");
         }
     }
 

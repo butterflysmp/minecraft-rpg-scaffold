@@ -70,38 +70,48 @@ class SummonRideWiringTest {
     }
 
     /**
-     * J3 (the seat's brief "J", 2026-12-17): RIDDEN, THE SENTRY GOAL STANDS DOWN WHOLE, by the wolf's seam (R4 above): the
-     * first statement of its tick asks the store for a rider, drops the held target and the burst in progress, and returns
-     * before the owner is read, before decide, the teleport, the burst, the hover write and the look.
+     * J3 (the seat's brief "J", 2026-12-17) PINNED THAT, RIDDEN, THE SENTRY GOAL STOOD DOWN WHOLE: its first statement asked
+     * the store for a rider, dropped the held target and the burst in progress, and returned before decide. REWRITTEN
+     * 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B4; Ben: "1. While riding the Blaze Lantern, it's main 3
+     * round burst attack auto fires", and his answer "Nearest mob (Recommended)"): RIDDEN, IT DECIDES AND SHOOTS, AND
+     * NEVER TELEPORTS, HOVERS OR TURNS. The rider is read once, after the owner and before decide; nothing returns between
+     * it and the shot; the teleport asks {@code !ridden}; and the ONE {@code if (ridden) return;} stands after the shot and
+     * before the hover write and the look. Nothing drops the held target or the burst on a rider any more.
      */
     @Test
-    void j3_theSentryGoalStandsDownWhileRidden_asTheFirstThingItsTickDoes() throws IOException {
+    void j3_b4_theSentryGoalRidden_decidesAndShoots_andNeverTeleportsHoversOrTurns() throws IOException {
         List<String> l = lines("summon", "SummonSentryGoal.java");
         int tick = at(l, "@Override public void tick() {");
-        int yield = at(l, "if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // J3: ridden, it stands down whole, before decide");
-        assertEquals(tick + 1, yield, "J3: the first statement");
-        assertEquals("held = Optional.empty();   // no target held", l.get(yield + 1));
-        // RESTATED 2026-12-17 (the seat's brief "K", K3): the comment read "a burst in progress ends; lastStart is kept (CC'S
-        // CALL)" while the clock was the goal's private field. It is now the store's one clock per body, still kept.
-        assertEquals("burst = Optional.empty();   // a burst in progress ends; the store's burst clock is kept (K3)", l.get(yield + 2));
-        assertEquals("return;", l.get(yield + 3), "J3: it returns");
-        assertEquals("}", l.get(yield + 4));
         int owner = at(l, "Player owner = Bukkit.getPlayer(summon.owner());");
-        assertEquals(yield + 5, owner, "nothing between the stand-down and today's tick");
-        for (String later : List.of(
-                "SummonSentry.Decision d = SummonSentry.decide(def, him, at, directed, held, candidates, now);",
-                "body.teleport(new Location(body.getWorld(), to.x(), to.y(), to.z(), body.getLocation().getYaw(), 0));",
-                "SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now);",
-                "body.setVelocity(new Vector(v.x(), v.y(), v.z()));",
-                "if (target != null) body.lookAt(target); else body.lookAt(owner);")) {
-            assertTrue(yield < at(l, later), "J3: after the stand-down: " + later);
+        assertEquals(tick + 1, owner, "the owner first, as unridden");
+        int ridden = at(l, "boolean ridden = ctx.summons().riderOf(body.getUniqueId()).isPresent();   // B4: ridden, it moves and turns nothing");
+        assertEquals(owner + 2, ridden, "after the owner's check");
+        int decide = at(l, "SummonSentry.Decision d = SummonSentry.decide(def, him, at, directed, held, candidates, now);");
+        int clear = at(l, "if (d.clearDirected()) ctx.summons().clearDirected(body.getUniqueId());");
+        int teleport = at(l, "if (d.teleport() && !ridden) {   // B4: never put back while he rides it");
+        int held = at(l, "held = d.held();");
+        int slot = at(l, "ctx.summons().setCurrent(body.getUniqueId(), held.map(h -> new SummonGuard.Held(h.id(),");
+        int step = at(l, "SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now);");
+        int shoot = at(l, "shoot(owner, victim, step.fire().get(), step.lastStart(), now);");
+        int stop = at(l, "if (ridden) return;   // B4: ridden, the ride loop alone moves and turns the body: no hover, no look");
+        int hover = at(l, "body.setVelocity(new Vector(v.x(), v.y(), v.z()));");
+        int look = at(l, "if (target != null) body.lookAt(target); else body.lookAt(owner);");
+        assertTrue(ridden < decide && decide < clear && clear < teleport && teleport < held && held < slot && slot < step
+                && step < shoot && shoot < stop && stop < hover && stop < look, "B4's order");
+        for (int i = ridden + 1; i < stop; i++) {
+            assertTrue(!l.get(i).startsWith("if (ridden") && !l.get(i).equals("return;"),
+                    "nothing returns on a rider before the shot: line " + i + ": " + l.get(i));
         }
-        // RESTATED 2026-12-17 (K3): this read assertEquals(2, code(l, "lastStart = ")), the private field's declaration and
-        // the burst step's write. The clock moved to the store; the one remaining hit is the local read from it, and the
-        // stand-down still writes no clock (SaddleBurstWiringTest pins the read and the write).
-        assertEquals(1, code(l, "lastStart = "),
-                "J3, CC'S CALL, K3: the stand-down writes no burst clock; the one hit is the tick's read from the store");
-        assertEquals(0, code(l.subList(yield, yield + 5), "burstBegan("), "the stand-down keeps the store's clock");
+        assertEquals(1, code(l, "riderOf("), "the rider is read once");
+        assertEquals(3, code(l, "ridden"), "three lines: declared once, asked by the teleport and by the one stop: "
+                + l.stream().filter(s -> s.contains("ridden")).toList());
+        assertEquals(0, code(l.subList(tick, l.size()), "held = Optional.empty();") + code(l.subList(tick, l.size()), "burst = Optional.empty();"),
+                "a mount drops neither the held target nor the burst (only the two fields' initialisers, above the tick, say so)");
+        assertEquals(0, code(l, "setTarget("), "never Mob#setTarget");
+        // K3: the goal reads the store's one clock and writes it only when a burst of its own began (carried from
+        // SaddleBurstWiringTest's k3 goal test, deleted 2026-12-19 with the saddle burst).
+        assertEquals(1, code(l, "lastStart = "), "the one local, read from the store");
+        at(l, "if (step.lastStart() != lastStart) ctx.summons().burstBegan(body.getUniqueId(), step.lastStart());   // K3: a goal burst began");
     }
 
     @Test
