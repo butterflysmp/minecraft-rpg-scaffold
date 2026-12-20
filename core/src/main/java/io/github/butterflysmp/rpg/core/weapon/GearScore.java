@@ -210,8 +210,14 @@ public final class GearScore {
      *
      * <p><b>ONLY the authored figure comes through here.</b> Enchant damage is a different source on
      * a different reconcile call ({@code CombatantStats.reconcileEnchantDamageModifiers}, fed from
-     * {@code DamageEnchantItems}), so gear score does not multiply an enchant, and the armour side
-     * below is scaled before its Protection composes for exactly the same symmetry.
+     * {@code DamageEnchantItems}), so gear score does not multiply an enchant. (Until 2026-12-20 this
+     * went on: "and the armour side below is scaled before its Protection composes for exactly the same
+     * symmetry.")
+     *
+     * <p><b>2026-12-20: THE ARMOUR SIDE NO LONGER MIRRORS THIS.</b> Ben's Defense rework, change 2:
+     * "Protection: added BEFORE the gear score multiply, so it scales". An armour piece's Protection is
+     * now multiplied by the piece's score, inside {@link #armorDefense}. The weapon side above is
+     * unchanged: an enchant's damage still arrives unscaled.
      *
      * <p><b>Not attack SPEED, not crit, not sweep share.</b> Those are feel; this is power.
      */
@@ -275,7 +281,7 @@ public final class GearScore {
      * exact quotient, and only a tooltip trims it.
      *
      * @param authored   the piece's authored {@code defense:} (or vanilla's points for a material no content covers)
-     * @param protection the piece's own {@code DEFENSE} enchant total, UNSCALED as authored
+     * @param protection the piece's own {@code DEFENSE} enchant total as authored; this function scales it with the piece
      * @param score      the piece's score ({@link #pieceScore}); clamped on the way in
      */
     public static double armorDefense(double authored, double protection, int score) {

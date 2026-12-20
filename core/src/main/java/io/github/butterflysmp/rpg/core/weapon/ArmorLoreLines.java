@@ -286,7 +286,8 @@ public final class ArmorLoreLines {
 
     /**
      * IS THE DEFENSE LINE SHOWN (the seat's brief E9, 2026-12-19: "A piece with 0 Defense shows no Defense line")? Only when
-     * the number it would print, the piece's effective Defense (its authored figure scaled, plus its own Protection), is
+     * the number it would print, the piece's effective Defense ({@code GearScore.armorDefense}: its authored figure and its own
+     * Protection, scaled together since 2026-12-20; until then the authored figure scaled, plus its own Protection), is
      * above 0. Every one of the 36 pieces before the elytra authors a Defense above 0, and a score never scales one to 0
      * (the floor is 100), so each still shows its line; an elytra shows one only when its Protection gives it Defense.
      */
