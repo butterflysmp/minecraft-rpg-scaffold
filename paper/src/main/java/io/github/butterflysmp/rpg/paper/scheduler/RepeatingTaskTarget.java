@@ -42,4 +42,17 @@ public interface RepeatingTaskTarget {
      * @param cause     what the body threw. {@code Error} is NOT routed here; see {@link RepeatingTask}
      */
     void loopFailed(String loopName, RuntimeException cause);
+
+    /**
+     * A step found this target inactive, and {@link RepeatingTask} is about to stop the loop for good. Called once, just
+     * BEFORE the stop (so before {@code onStop}), and only from that branch: never on a cancel, a body's own "done" or a
+     * throw. (Ben's regeneration bug, 2026-12-19, R5: the server names the moment a per-player loop ended.)
+     *
+     * <p><b>A {@code default} that does nothing, unlike {@link #loopFailed}</b>, because nothing here is a failure: a mob
+     * dying ends its loops by design, thousands of times a session. Only a target with something worth saying overrides
+     * it ({@code EntityTaskTarget}, for an online player). It must only REPORT: the loop stops whatever it does.
+     *
+     * @param loopName what the loop is, as given to {@code RepeatingTask.start}
+     */
+    default void stoppedInactive(String loopName) { }
 }
