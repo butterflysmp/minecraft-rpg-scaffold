@@ -6145,3 +6145,21 @@ is being built: update 6's contents are Ben's to name.
   Looting (6: three levels, each a vanilla level); Mending (8: 2 / 3 / 4 durability per XP point, tools and the elytra).
 - **OPEN FOR BEN, to ask:** whether a Revenant Repeater or Soul Knife a player already holds should gain Soul Siphon
   (its Elemental column was rolled empty and stays so unless converted).
+
+### 2026-12-20, 09:49 (clock read). BEN: TWO MORE ANSWERS, AND A NEW ENCHANT, CRITICAL
+
+- **Ben's answers, verbatim (dialog):**
+  - Held Revenant Repeaters and Soul Knives gaining Soul Siphon in their empty Elemental column: **"Yes, add it
+    (Recommended)"** (the option: at the player's next login, locked, to unlock with XP like any other).
+  - Mending, the XP picked up once the tool is full: **"It goes to you as normal (Recommended)"** (only the XP needed
+    for the repair is used up).
+- **Ben was told** the six pieces, their order, the eight placeholders (the grey panes' missing name, armour's four
+  white panes, "lime" as the Enchanting name's green, one lore for the Enchanting item, "Current discount: N%", one
+  fresh roll for a removed Unbreaking, the undiscounted refund, the refund message), that the same enchant in two
+  columns never adds up, and that Soul Siphon may do nothing alone.
+- **Ben, verbatim, a new request:** "Add a new enchant to melee weapons under common, critical - adds 5/10/15% crit
+  chance". **READ BY THE SEAT:** `EnchantEffect.CRIT_CHANCE` already exists; crit chance is a stat on a player
+  (`Crit.BASE_CHANCE`, `CombatantStats.reconcileCritChanceModifiers`); Sharpness is the melee Common enchant
+  (`class: melee`, `[5, 10, 15]`). It is a new enchant, not a number change. **The seat folds it into the Looting
+  piece** (both add an enchant to weapons' Common pools and move the same pool pins).
+- **The held-weapon Soul Siphon fill goes into the unbreakable piece's conversion step** (the same ladder).
