@@ -6540,3 +6540,23 @@ is being built: update 6's contents are Ben's to name.
   else hops as today. On this Paper server that is always, so every beam resolves in the tick it is fired; on Folia
   later it hops only at a real region border. Projectiles are not touched (they travel). Behaviour players feel, and
   it reverses a recorded ruling: **Ben's decision, asked.** Not a number change: it gets gate rows.
+
+### 2026-12-20, 11:27 (clock read). BEN: "yes" TO INSTANT BEAMS; THE LINE IS ONE (a -> b -> f -> e -> g); THE UNBREAKABLE BUILDER STARTS
+
+- **Ben, to "Do you want beams to hit instantly at any range, as described?": "yes".** The brief is written
+  (`u6\brief-instant-beams.md`, 61 lines; branch `u6/i-instant-beams`): the chunk-column walk stays; a new port
+  method (`CombatWorld.continueAt`) runs the next segment at once when this thread owns that column
+  (`Bukkit.isOwnedByCurrentRegion`), else hops as today; `stepRay` and `stepSweep` only; projectiles, wind-ups and
+  the volley's spacing untouched; it must READ unloaded columns, recursion depth, `PendingWork`, the orb seam and
+  the hit-to-hurt path, and EXECUTE the seat's delay arithmetic. **QUEUED** (two writers are running).
+- **CI (READ):** `4a866b71` (#634) and `6ec32b94` (#636): pull_request success, push success (after the re-run).
+- **EXECUTED BY THE SEAT:** `./mvnw -B clean verify` on `u6/g-fungus-item` as rebased onto `6ec32b94` (`55f4ef8f`):
+  BUILD SUCCESS; core 4055 run, 0 failures, 1 skipped; storage 138, 0; paper 4474, 0. Range-diff `=`. Pushed with a
+  lease (`9f94dc78` -> `55f4ef8f`); #637's base retargeted to `u6/e-looting-critical`; both read back.
+- **The line on the wire:** a `7e50bdda` -> b `bdcfe992` -> f `4a866b71` -> e `6ec32b94` -> g `55f4ef8f`. PR bases:
+  #633 on `docs/number-change-rule`, #635 on a, #634 on b, #636 on f, #637 on e.
+- **Launched:** the unbreakable builder (Opus, worktree; `u6\brief-unbreakable.md`, 66 lines; branch
+  `u6/c-unbreakable` from `55f4ef8f`, base `u6/g-fungus-item`). Two writers: Artifacts (on the OLD g `9f94dc78`; its
+  branch moves onto the line when it reports) and unbreakable.
+- **Queued, in order as slots free:** Mending (on unbreakable); the three class pieces; instant beams; the Blast
+  Fungus follow-up (`u6\amend-fungus-item-2.md`); the number piece (`u6\number-queue.md`, Sonnet).
