@@ -5569,3 +5569,11 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **The evidence re-checked by the seat:** all 9 of the account's `HEALTH SAVE` lines from 03:31:00 to 03:40:30 read `state=live` (counted), so the frozen figure is the store's own.
 - **One stale comment, reported by the builder and RULED:** the comment above `healthRegen.onRespawn` in `RpgListeners.onPlayerRespawn` says the call usually does nothing; since N3 it always replaces. **Amendment 2 sent to builder K** (by message; comment only, one commit, the full suite because tests scan that file's text, plain push).
 - **OWED, unchanged:** the restack of `u5/l-blaze-range` (#622) and `u5/m-mage-ranges` onto the final tip of `u5/k-regen-loop`; builder M has not reported.
+
+### 2026-12-20, 00:02 (clock read). USAGE LIMIT: THE SEAT STOPPED BOTH BUILDERS ITSELF; WHERE THINGS STAND
+
+- **Stopped by the seat (TaskStop), so neither is cut off mid-step:** builder K (amendment 2, the one stale comment in `RpgListeners.onPlayerRespawn`; just started) and builder M (the five mage ranges; it was waiting on its own final suite and had not reported). Their agent worktrees keep whatever they had: `.claude/worktrees/agent-ae0e0a5fcdf65015c` (K) and `.claude/worktrees/agent-af0d4dc391fc37bc7` (M).
+- **The wire at the stop:** aab85ebe u5/k-regen-loop;23a50170 u5/l-blaze-range; (no `u5/m-mage-ranges` line means M pushed nothing).
+- **CI on `aab85ebe` (#623 with amendment 1):** pull_request in_progress  | push in_progress .
+- **TO RESUME:** (1) read the wire; (2) resume K with amendment 2 (the message is in the transcript; comment only) and M from its worktree (brief `u5/brief-mage-ranges.final.md`), or restart each from scratch; (3) read CI on #623; (4) when both land, restack `u5/l-blaze-range` (#622) and `u5/m-mage-ranges` onto the tip of `u5/k-regen-loop` and retarget their PR bases; (5) Ben's open question: Cursed Emerald and Lapis Staff at 35 as written, or 32 so the whole beam is drawn.
+- **Update 5 is still open** (stop 4): no gate designed, nothing booted, nothing merged.
