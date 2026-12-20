@@ -620,6 +620,133 @@ class GearScoreTest {
         }
     }
 
+    // --- the drop's score: never below the player's own (Ben, 2026-12-19) ---------------------
+    //
+    // Ben: "when a player gets an item with a random gearscore, the gearscore of that item should be no
+    // lower than the players." GearScore.dropScore composes over roll; roll itself is untouched, so every
+    // row above (and every past gate's row that calls roll) still reads the band's own arithmetic.
+
+    /** The draw that lands in cell {@code k} of a band {@code width} wide: the cell's middle, never its edge. */
+    private static double cell(int k, int width) {
+        return (k + 0.5) / width;
+    }
+
+    private static final int WIDTH = 2 * GearScoreBand.SPREAD + 1;
+
+    /** The 21 results of the shipped band at one average, in draw order. */
+    private static int[] dropsAt(int average) {
+        int[] out = new int[WIDTH];
+        for (int k = 0; k < WIDTH; k++) {
+            out[k] = GearScore.dropScore(average, GearScoreBand.SPREAD, GearScoreBand.SKEW, cell(k, WIDTH));
+        }
+        return out;
+    }
+
+    /** The 21 draw cells really are 21 distinct offsets: the instrument's own control. */
+    @Test
+    void theTwentyOneCellsAreTheBandsTwentyOneValues() {
+        assertEquals(21, WIDTH);
+        for (int k = 0; k < WIDTH; k++) {
+            assertEquals(250 - 5 + k, GearScore.roll(250, GearScoreBand.SPREAD, GearScoreBand.SKEW, cell(k, WIDTH)),
+                    "cell " + k);
+        }
+    }
+
+    /**
+     * *** THE WHOLE GRID: EVERY AVERAGE 0 TO 500, EVERY ONE OF THE 21 DRAWS. ***
+     *
+     * <p>Never below {@code min(max(average, 100), 400)}: his own score, raised to the floor below 100 and
+     * held to the soft cap above 400 (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the soft cap wins). And
+     * never above 400.
+     */
+    @Test
+    void aDropIsNeverBelowThePlayersScoreAtAnyAverageOrDraw() {
+        for (int average = 0; average <= 500; average++) {
+            int floor = Math.min(Math.max(average, GearScore.MIN), GearScore.SOFT_CAP);
+            int[] drops = dropsAt(average);
+            for (int k = 0; k < WIDTH; k++) {
+                assertTrue(drops[k] >= floor,
+                        "average " + average + ", cell " + k + ": rolled " + drops[k] + ", below " + floor);
+                assertTrue(drops[k] <= GearScore.SOFT_CAP,
+                        "average " + average + ", cell " + k + ": rolled " + drops[k] + ", above the soft cap");
+            }
+        }
+    }
+
+    /**
+     * At 200 the 21 results exactly: the six draws that would land 195..200 are RAISED to 200 (not
+     * re-spread), and the other fifteen are 201..215. The expected drop above the average is PRINTED from
+     * the executed grid, not derived.
+     */
+    @Test
+    void atTwoHundredTheTwentyOneDropsAreSixTwoHundredsThenTwoHundredOneToTwoFifteen() {
+        int[] drops = dropsAt(200);
+        assertArrayEquals(new int[] {200, 200, 200, 200, 200, 200,
+                201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215}, drops);
+
+        int above = 0;
+        int aboveBefore = 0;
+        for (int k = 0; k < WIDTH; k++) {
+            above += drops[k] - 200;
+            aboveBefore += GearScore.roll(200, GearScoreBand.SPREAD, GearScoreBand.SKEW, cell(k, WIDTH)) - 200;
+        }
+        System.out.println("GS-FLOOR expected drop above the average at 200: " + above + "/" + WIDTH
+                + " = " + ((double) above / WIDTH) + " (unfloored: " + aboveBefore + "/" + WIDTH
+                + " = " + ((double) aboveBefore / WIDTH) + ")");
+        assertEquals(120, above, "the floored band's sum above the average");
+        assertEquals(105, aboveBefore, "the unfloored band's: 21 * 5");
+    }
+
+    /**
+     * The table the seat asked for: at each average, the lowest and highest result and how many of the 21
+     * draws land on the floor ({@code min(max(average, 100), 400)}). Each row is {average, low, high, on floor}.
+     */
+    @Test
+    void theFloorTableAtNineAverages() {
+        int[][] rows = {
+                {0, 100, 100, 21},
+                {20, 100, 100, 21},
+                {99, 100, 114, 7},
+                {100, 100, 115, 6},
+                {200, 200, 215, 6},
+                {386, 386, 400, 6},
+                {395, 395, 400, 6},
+                {400, 400, 400, 21},
+                {450, 400, 400, 21},
+        };
+        for (int[] row : rows) {
+            int average = row[0];
+            int floor = Math.min(Math.max(average, GearScore.MIN), GearScore.SOFT_CAP);
+            int[] drops = dropsAt(average);
+            int low = Integer.MAX_VALUE;
+            int high = Integer.MIN_VALUE;
+            int onFloor = 0;
+            for (int d : drops) {
+                low = Math.min(low, d);
+                high = Math.max(high, d);
+                if (d == floor) onFloor++;
+            }
+            System.out.println("GS-FLOOR average=" + average + " low=" + low + " high=" + high
+                    + " onFloor=" + onFloor + "/" + WIDTH);
+            assertArrayEquals(new int[] {row[1], row[2], row[3]}, new int[] {low, high, onFloor},
+                    "average " + average + ": {low, high, on floor}");
+        }
+    }
+
+    /** Above the soft cap the cap wins over his own score (SEAT PLACEHOLDER, OPEN FOR BEN). */
+    @Test
+    void aboveTheSoftCapTheCapWinsOverThePlayersScore() {
+        assertEquals(400, GearScore.dropScore(450, GearScoreBand.SPREAD, GearScoreBand.SKEW, 0.0));
+        assertEquals(400, GearScore.dropScore(500, GearScoreBand.SPREAD, GearScoreBand.SKEW, Math.nextDown(1.0)));
+    }
+
+    /** The draw is still refused outside [0, 1): the new function does not swallow roll's guard. */
+    @Test
+    void aDropScoreStillRefusesABadDraw() {
+        assertThrows(IllegalArgumentException.class,
+                () -> GearScore.dropScore(200, GearScoreBand.SPREAD, GearScoreBand.SKEW, 1.0));
+    }
+
     /** A draw outside {@code [0, 1)} is a programming error and is refused loudly. */
     @Test
     void aDrawOutsideTheUnitIntervalIsRefused() {

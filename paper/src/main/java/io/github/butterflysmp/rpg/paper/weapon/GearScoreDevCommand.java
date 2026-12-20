@@ -114,14 +114,16 @@ public final class GearScoreDevCommand {
         // THE WHOLE BAND IS REPORTED, NOT ONE DRAW FROM IT -- the range is what a gate row predicts
         // against, and a single sampled roll could not be told from a band that collapsed. Ben ruled
         // average-5 to average+15; both ends print clamped, so the floor and the soft cap are visible
-        // exactly where they start to bite.
+        // exactly where they start to bite. Since 2026-12-19 the ends are GearScore.dropScore's, the
+        // band never below the average (Ben: "no lower than the players").
         player.sendMessage(Component.text("Next drop rolls in: ", NamedTextColor.AQUA)
-                .append(Component.text(GearScore.roll(average, GearScoreBand.SPREAD,
-                                GearScoreBand.SKEW, 0.0) + ".." + GearScore.roll(average,
+                .append(Component.text(GearScore.dropScore(average, GearScoreBand.SPREAD,
+                                GearScoreBand.SKEW, 0.0) + ".." + GearScore.dropScore(average,
                                 GearScoreBand.SPREAD, GearScoreBand.SKEW, Math.nextDown(1.0)),
                         NamedTextColor.WHITE))
                 .append(Component.text("  (band spread " + GearScoreBand.SPREAD + ", skew "
-                                + GearScoreBand.SKEW + " -- RULED: average-5 to average+15, clamped)",
+                                + GearScoreBand.SKEW + " -- RULED: average-5 to average+15, never below"
+                                + " the average, clamped)",
                         NamedTextColor.DARK_GRAY)));
         return 1;
     }

@@ -133,7 +133,8 @@ public final class GearScoreItems {
      * {@code GearItems.gearClassOf}, so the caller passes the definition's own class rather than
      * guessing from the material.
      *
-     * <p>The draw is HERE, at the impure call site, and the band is {@code GearScore.roll} in core.
+     * <p>The draw is HERE, at the impure call site, and the band is {@code GearScore.dropScore} in core:
+     * {@code GearScore.roll}, never below the player's own score (Ben, 2026-12-19).
      * {@code ThreadLocalRandom} for {@code EnchantRollItems}' reason: this runs on whichever thread
      * owns the player, many at once once Folia is on, and {@code Math.random()} is a synchronized
      * global.
@@ -155,7 +156,8 @@ public final class GearScoreItems {
         if (!GearScore.carriesScore(GearItems.gearClassOf(definition), declaredUnscored(definition))) return;
         if (read(item, adapters.keys()).isPresent()) return;
 
-        int rolled = GearScore.roll(averageOf(player, adapters.keys(), adapters.weapons(), adapters.armor()),
+        // Never below his own score (Ben, 2026-12-19): dropScore is roll, raised to the average, clamped.
+        int rolled = GearScore.dropScore(averageOf(player, adapters.keys(), adapters.weapons(), adapters.armor()),
                 GearScoreBand.SPREAD, GearScoreBand.SKEW,
                 ThreadLocalRandom.current().nextDouble());
         // *** WRITE AND RE-RENDER IN ONE editMeta. THE PAIRING IS THE POINT. ***
