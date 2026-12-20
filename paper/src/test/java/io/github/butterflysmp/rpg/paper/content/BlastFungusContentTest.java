@@ -95,8 +95,9 @@ class BlastFungusContentTest {
         assertNull(p.homing());
         assertNull(p.body());
         assertEquals(List.of(new EffectSpec.Visual("fungus_blast"),
-                new EffectSpec.Burst(2.25, List.of(new EffectSpec.Damage(55, "nature")))), a.onHit(),
-                "BEN 2026-12-20: \"4.5 diameter for the small ones\", \"Normal Blast Fungus too\": radius 2.25 (was 3)");
+                new EffectSpec.Burst(2.25, List.of(new EffectSpec.Damage(55, "nature")), true)), a.onHit(),
+                "BEN 2026-12-20: \"4.5 diameter for the small ones\", \"Normal Blast Fungus too\": radius 2.25 (was 3);"
+                        + " and \"Yes, walls block it\": needs_sight true");
     }
 
     private static List<Path> files(String dir) throws IOException {

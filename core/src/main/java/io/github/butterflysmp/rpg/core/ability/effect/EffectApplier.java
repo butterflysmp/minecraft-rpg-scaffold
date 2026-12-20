@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.core.ability.effect;
 
 import io.github.butterflysmp.rpg.core.Vec3;
+import io.github.butterflysmp.rpg.core.combat.BurstSight;
 import io.github.butterflysmp.rpg.core.combat.Caster;
 import io.github.butterflysmp.rpg.core.combat.CombatWorld;
 import io.github.butterflysmp.rpg.core.combat.Combatant;
@@ -289,7 +290,8 @@ public final class EffectApplier {
 
             // Inline, on this very frame. Scheduling it -- even at delay 0 -- would put
             // the splash a tick behind the visual, because Paper clamps 0 up to 1.
-            case EffectSpec.Burst b -> applyToNearby(b.effects(), caster, origin, b.radius(), MobHostility.PvpPath.BURST);
+            case EffectSpec.Burst b -> applyToNearby(b.effects(), caster, origin, b.radius(), MobHostility.PvpPath.BURST,
+                    b.needsSight());
 
             // A field, not a blast. Its first pulse lands one interval in; anything that
             // should happen at the moment of impact belongs in a Burst.
@@ -411,7 +413,10 @@ public final class EffectApplier {
         for (EffectSpec spec : onHit) {
             switch (spec) {
                 case EffectSpec.Visual v -> world.present(at, v.visualId());
-                case EffectSpec.Burst b -> applyToNearby(b.effects(), caster, at, b.radius(), MobHostility.PvpPath.FUSED_BURST);
+                // needs_sight (Ben, 2026-12-20: "Yes, walls block it"): the Blast Fungus's chunks and Cluster Bombs' big and
+                // split blasts all arrive here, and each burst says for itself whether a wall stops it.
+                case EffectSpec.Burst b -> applyToNearby(b.effects(), caster, at, b.radius(), MobHostility.PvpPath.FUSED_BURST,
+                        b.needsSight());
                 default -> throw new IllegalStateException("a fused detonation carries visuals and bursts only (FusedPayload),"
                         + " got " + spec.getClass().getSimpleName());
             }
@@ -420,8 +425,19 @@ public final class EffectApplier {
 
     private void applyToNearby(List<EffectSpec.Targeted> effects, Caster caster,
                                Vec3 origin, double radius, MobHostility.PvpPath path) {
+        applyToNearby(effects, caster, origin, radius, path, false);
+    }
+
+    /**
+     * {@code needsSight} (a burst's {@code needs_sight}, 2026-12-20): a body the sides table admits is hit only if
+     * {@link BurstSight#reaches} finds one clear line to it from {@code origin}, asked here, on the thread that ran the
+     * search. False asks nothing, and every body in the radius is hit as before.
+     */
+    private void applyToNearby(List<EffectSpec.Targeted> effects, Caster caster,
+                               Vec3 origin, double radius, MobHostility.PvpPath path, boolean needsSight) {
         applyToEach(effects, caster, world.combatantsNear(origin, radius).stream()
-                .filter(c -> MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), path)).toList(), origin);
+                .filter(c -> MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), path))
+                .filter(c -> !needsSight || BurstSight.reaches(world, origin, c.state())).toList(), origin);
     }
 
     /**

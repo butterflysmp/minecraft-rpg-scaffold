@@ -256,7 +256,8 @@ public final class AspectApplication {
         }
 
         private EffectSpec.Burst rewriteBurst(EffectSpec.Burst b) {
-            return new EffectSpec.Burst(dbl(AspectField.BURST_RADIUS, b.radius()), rewriteAll(b.effects()));
+            // needs_sight (2026-12-20) is no aspect's field: it is carried across as authored.
+            return new EffectSpec.Burst(dbl(AspectField.BURST_RADIUS, b.radius()), rewriteAll(b.effects()), b.needsSight());
         }
 
         private List<EffectSpec.Targeted> rewriteAll(List<EffectSpec.Targeted> effects) {

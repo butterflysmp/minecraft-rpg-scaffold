@@ -95,9 +95,11 @@ public final class BehaviourCasts {
     /**
      * The BIG chunk's detonation (F9): the weapon's own on_hit with every burst's radius replaced by {@code radius} and
      * every damage inside it replaced by {@code amount} in {@code element}; every other effect (the blast visual) kept as
-     * authored. What the executor sets off and what the tooltip's first Cluster Bombs row reads.
+     * authored. What the executor sets off and what the tooltip's first Cluster Bombs row reads. Each rewritten burst
+     * takes {@code needsSight}, the {@code cluster_bombs:} block's own (Ben, 2026-12-20: "Yes, walls block it").
      */
-    public static List<EffectSpec> clusterBig(List<EffectSpec> onHit, double amount, String element, double radius) {
+    public static List<EffectSpec> clusterBig(List<EffectSpec> onHit, double amount, String element, double radius,
+                                              boolean needsSight) {
         List<EffectSpec> out = new ArrayList<>(onHit.size());
         for (EffectSpec effect : onHit) {
             if (effect instanceof EffectSpec.Burst b) {
@@ -105,7 +107,7 @@ public final class BehaviourCasts {
                 for (EffectSpec.Targeted t : b.effects()) {
                     inner.add(t instanceof EffectSpec.Damage ? new EffectSpec.Damage(amount, element) : t);
                 }
-                out.add(new EffectSpec.Burst(radius, inner));
+                out.add(new EffectSpec.Burst(radius, inner, needsSight));
             } else {
                 out.add(effect);
             }

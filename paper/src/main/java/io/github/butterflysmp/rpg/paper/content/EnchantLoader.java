@@ -237,6 +237,21 @@ public final class EnchantLoader {
     }
 
     /**
+     * {@code cluster_bombs:}'s {@code needs_sight} (Ben, 2026-12-20: "Yes, walls block it"): {@code true} or absent (the
+     * burst default, false). A MECHANICAL key, refused by name when it is not a YAML boolean, as {@link #guaranteed}.
+     */
+    private static boolean needsSight(ConfigurationSection b, String id) {
+        if (!b.contains("needs_sight")) {
+            return io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Burst.DEFAULT_NEEDS_SIGHT;
+        }
+        if (!b.isBoolean("needs_sight")) {
+            throw new IllegalArgumentException("enchant '" + id + "' cluster_bombs: needs_sight: '" + b.get("needs_sight")
+                    + "'; it must be true or false");
+        }
+        return b.getBoolean("needs_sight");
+    }
+
+    /**
      * THE BEHAVIOUR BLOCK (the seat's B1, 2026-11-23), read for the effect that names it: today {@code shockwave:}. The
      * record ({@code EnchantDefinition.requireBehaviour}) refuses a behavioural effect without its block, a stat effect
      * with one, and levels that disagree with {@code max_level}; this method refuses a block whose own keys are missing
@@ -421,7 +436,7 @@ public final class EnchantLoader {
                         clusterWeapon(id, weapon), requiredDoubles(b, "damage_by_level", id), element,
                         requiredDouble(b, "radius", id), b.getString("item"), requiredInt(b, "split_count", id),
                         requiredDouble(b, "split_distance", id), requiredInt(b, "split_fuse_ticks", id),
-                        requiredDouble(b, "split_lift", id));
+                        requiredDouble(b, "split_lift", id), needsSight(b, id));
                 default -> throw new IllegalStateException("unreachable: " + name);
             };
         } catch (IllegalArgumentException ex) {
