@@ -1241,7 +1241,11 @@ for 18 minutes. The seat stopped the three frozen processes (its own), the chain
 08:33:27 skipped #611 to #617 as merged and froze at the same place. **Executed:** the script's search reads
 `git log --format='%H %T'` through a here-string; at 798 and 799 commits (65435 and 65517 bytes) Git Bash's bash 5.3.9
 reads it, and at 800 commits (65599 bytes) it never does (`timeout 15`, exit 124); the same 800 lines through a pipe
-are read. master reached 800 commits at #618's squash. **The seat's ruling for this merge:** the last 13 verdicts
+are read. master reached 800 commits at #618's squash. *(Corrected the same day: the seat first wrote, here and to
+Ben, that the script would hang on every run from then on. That was an inference from those three sizes and it is
+wrong. A builder sent to fix the script ran it at 812 commits and it answered in a second; by its execution the
+here-string is undelivered only when its length is 65536 to 65663 bytes, which a history of exactly 800 commits is
+and one of 801 is not. The builder stopped, changing nothing.)* **The seat's ruling for this merge:** the last 13 verdicts
 (#618 to #630) come from a scratch copy of the script with two lines changed (the here-string becomes
 `printf '%s\n' "$HISTORY" | awk`; the repo path comes from a variable), under a 300-second limit. Before use the copy
 printed byte-identical output to the script on a 799-commit base, for an absorbed branch (exit 0) and for one not yet
@@ -1298,9 +1302,11 @@ plugin jar swapped and nothing else. Ben was told.
   and, to "Do you want pure number changes batched into one piece per update and built by Sonnet?", "yes let's do
   that". Owed: a PR to `.claude/rules/gate-tiers.md` and a row in the seat's roles table. Until then the seat's log
   carries them.
-- **OWED, FIRST, for the next base: `scripts/check-absorbed.sh` hangs in Git Bash now that master's history has 800
-  commits** (section B). Its search must not pass the history through a here-string. `scripts/check-crlf.sh` also
-  uses one and is to be read for the same limit.
+- **OWED, small, folded into the next piece that touches `scripts/`: `scripts/check-absorbed.sh` hung in Git Bash at
+  exactly 800 commits of history and works again from 801** (section B, with its correction). Its search should not
+  pass the history through a here-string, so that no base can land in that window. `scripts/check-crlf.sh` also uses
+  two here-strings, each on one short record. *(This bullet first said the script hangs from 800 commits on and put
+  the fix first for the next base. Both were the seat's error.)*
 - **OWED, for the next base:** the two unexecuted cells of #628's nameplate test; `needs_sight` on an effect that is
   not a burst is silently ignored; the next-tick heal after `/kill`; `OnlinePlayerTaskTarget` repeats a private record
   of the profile autosave; the nameplate and health-reconcile loops have no running guard; a broken armour piece's
