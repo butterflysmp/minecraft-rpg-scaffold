@@ -7028,3 +7028,96 @@ is being built: update 6's contents are Ben's to name.
   `PurifyTest` rows, `docs/LIVE-SERVER.md` against the nine names.
 - **UPDATE 6: #633 to #646, one line, every head green on CI, none booted. Writers: none. Reviewers: none.**
   Waiting on Ben: his word that Update 6 is complete (stop 4), and the overlapping-trails question.
+
+### 2026-12-20, 18:43 (clock read). BEN BRINGS BACK THE SCORCH / IGNITE / WITHER REWORK: "tell me your plan before changing anything". THE SEAT READ THE CODE; NOTHING IS BUILT
+
+- **Ben first asked for the context message again** ("I must've missed the message for the scorch and ignite rework
+  could you find it and paste it?"). Found in this session's transcript (written 2026-12-20 03:55), pasted to him word
+  for word, with two Update 6 additions (the Ember Step trail scorches; Purify removes Scorch).
+- **Ben's task, verbatim (2026-12-20, typed as one message):**
+
+  ```
+  TASK: rework Scorch, Ignite and Wither. Read the current implementation first,
+  then tell me your plan before changing anything.
+
+  SCORCH (burn pool, replaces the current rule)
+  - Each fire-element hit adds 30% of its damage to a burn pool on the victim.
+    Use the hit's damage after Defense and including crits, not clamped to the
+    victim's remaining health.
+  - Once a second, deal (pool / seconds remaining) and subtract it from the pool.
+    Duration is 6 seconds; first tick 1 second after the hit.
+  - A new fire hit adds to the pool and resets the duration to 6 seconds.
+  - Remove the 5%-of-max-health rule and the half-the-hit cap.
+  - Burn ticks do not apply Defense again (it was already counted at the hit).
+  - Unchanged: water/rain/splash bottle clears the pool and blocks Scorch, kill
+    credit to the most recent applier, vanilla fire damage off while scorched,
+    cooked food on a fire kill.
+
+  IGNITE
+  - Trigger unchanged: any mob that dies while scorched, 1 second later,
+    4-block radius, 4-link chain limit, a wet body does not ignite.
+  - Blast damage = the dead mob's unspent pool, with a minimum of 10% of its
+    max health. Replaces the flat 6.
+  - The blast is still fire damage: reduced by Defense, and it adds 30% of what
+    it deals to each survivor's pool.
+
+  WITHER
+  - Same pool rule: 40% of the hit, paid every 2 seconds over 10 seconds
+    (5 ticks). No blast. Existing immunities unchanged.
+
+  MANA BURN (my call)
+  - +10/20/30% applies to what goes into the pool (30% becomes 33/36/39%) and
+    to the blast's minimum. Do not apply it a second time to the blast itself.
+
+  CONFIG
+  - Make these tunable without a code change: Scorch share (30%), Scorch
+    duration (6s), Wither share (40%), Wither duration (10s), blast minimum
+    (10%), blast radius, chain limit.
+
+  CHECK AND REPORT BACK
+  - Can any mob apply Scorch or Wither to a player today?
+  - Does the hit damage you're using include every bonus (enchants, class, level)?
+  - Anything else in the code that reads the old Scorch cap or the flat 6.
+  ```
+
+- **READ BY THE SEAT at `u6/n-tidy` `02aaedf8` (the tip of Update 6):**
+  - **The rule today:** `core/combat/Scorch` (`RATE_PER_SECOND 0.05`, `PERIOD_TICKS 20`, `DEFAULT_DURATION_TICKS 120`,
+    `CAP_FRACTION 0.5`, `UNDECLARED_CAP 2.0`, `stacksFor`), `Wither` (period 40, rate 0.05, cap 0.5, duration 200),
+    `DotRates.damagePerTick = min(rate x max health, cap)`, `Ignite` (`DELAY_TICKS 20`, `MAX_CHAIN_DEPTH 4`,
+    `RADIUS 4.0`, `DAMAGE 6.0`; the blast is `applyDamage(damage, applier, NORMAL, DefenseRule.APPLIES, "fire",
+    chained(depth))`, players excluded by `PvpPath.IGNITE_SPLASH`).
+  - **Where a hit starts a burn:** `BukkitCombatant.applyNow` -> `ctx.stats().damage(...)` returns
+    `DamageOutcome(dealt, newCurrent)` -> `ElementAccrual.forHit(..., outcome, declaredMagnitude)` (refuses when
+    `newCurrent <= 0`) -> `ScorchStatus.apply(stacks, cap, applier, duration, element, depth, stampPercent)` or
+    `ctx.wither().apply(...)`. **`outcome.dealt()` is the figure Ben asks for:** `CombatantStats.damage` computes
+    `dealt = BYPASSED ? amount : Defense.applyDefense(amount, defense)` and returns it BEFORE `state.damage(dealt)`
+    clamps health; `amount` already carries the crit (`declaredMagnitude = amount / crit.multiplier()` is the
+    pre-crit figure the old cap used). So: after Defense, with the crit, not clamped. Today it only feeds `stacksFor`.
+  - **The tick:** `DotStatus` (`Active{remaining, cap, applierId, element}`; a re-hit sets `remaining = duration` and
+    `cap = max`), `burnOnce = rates.damagePerTick(maxHealth, cap) * tickFactor` (Mana Burn's stamp), dealt by
+    `EntityScorchSink.deal` with `DefenseRule.BYPASSED` and `HitAccrual.inert()`. Trace `DOTTICK ... sent= cap=`.
+  - **The death:** `RpgListeners` (around `adapters.scorch().applier/depth/stamp` then `forget`, wet check,
+    `Ignite.detonate(..., depth, stamp)`); and `BukkitCombatant` ignites a mob that a fire hit KILLS while it was not
+    yet scorched (`!wasScorched && dealt > 0 && newCurrent <= 0 && accruesScorch`).
+  - **A second route:** `CombatantHandle.applyStatus(statusId, duration, applier, sourceDamage)` (`cap =
+    sourceDamage`, else `UNDECLARED_CAP`). No shipped content applies `scorch` or `withering` by a status effect
+    (the seat's grep: only `elements/fire.yml` and `elements/wither.yml` name them); `/rpg apply` reaches it.
+  - **Mana Burn:** `BehaviourHits.scorchStamp` sums `scorch_boost.percent_by_level [10, 20, 30]` onto the hit's
+    `HitAccrual`; today it multiplies each tick and the blast.
+- **THE THREE CHECKS:**
+  1. **No mob can apply Scorch or Wither to a player.** Mob hits on players carry no element (`RpgListeners`' two
+     mob-hit sites pass `null`); every custom mob and the dragon are `void`; `mob_elements.yml` has one row
+     (`enderman: void`) and is not read for hits. The Ignite blast never lands on a player. **A PLAYER can:** a fire
+     or wither hit of another player's lands on a non-allied player on the paths `PvpPath` marks `landsToday`
+     (swing, ray, projectile, cone, burst, area, implosion), and the burn tick (`STATUS_TICK`) lands too.
+  2. **Yes.** The pool will be taken from `outcome.dealt()`, the number the health system subtracts: after score,
+     damage enchants, class bonus, charge, the crit and the hit-chain factor (`EffectApplier`), after a player
+     victim's damage reductions, after Defense. NOT confirmed by the seat: where the LEVEL bonus enters the sum
+     (it is not a term of `HitDamage.hitBase`); whatever the hit deals is what is used, so it cannot be left out.
+  3. **Other readers of the old cap and the flat 6:** the status route above and `UNDECLARED_CAP`; `Scorch.stacksFor`
+     / `DAMAGE_PER_STACK`; `DotTick`'s `cap=` field; 83 test files name scorch / ignite / `DotRates` / `DOTTICK`;
+     36 selftest scenarios and gate documents name `DOTTICK` or `cap=` (frozen: they go stale, they are not edited);
+     tooltips name no burn number (`smolder.yml`, `solar_flare.yml` say "and scorches"); `docs/PLAYTEST.md` 2 lines.
+- **THE SEAT'S PLAN, PUT TO BEN (not built until he says so):** one FULL piece on Update 6's tip (`core/**/combat`),
+  core tests first; the seven tunables in `content/statuses/scorch.yml` and `withering.yml`; readings and
+  placeholders listed in the message to him.
