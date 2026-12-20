@@ -6642,3 +6642,20 @@ is being built: update 6's contents are Ben's to name.
   `u6\brief-mending.md`, 60 lines; branch `u6/d-mending` from `2b350104`, base `u6/c-unbreakable`). Two writers:
   the class changes and Mending.
 - **The two lines:** g -> c -> d; and g -> h -> j -> k -> l. Queued: instant beams, the number piece, the tidy piece.
+
+### 2026-12-20, 12:09 (clock read). #639 REVIEWED: NO BLOCKING DEFECT
+
+- **The review of #639 (Sonnet, read-only; it ran javap on the server jar and no test), its word:** no way found for
+  a player to lose an enchant or level they should keep, to be refunded twice, or to be converted twice. `stepTwo`
+  removes only Unbreaking; the active-index arithmetic holds for every position; the replacement draw is clamped
+  and cannot repeat an enchant in its column or draw a non-rollable one; armour from stamp 0 is refunded once
+  (step 1's fresh roll never holds Unbreaking); Soul Siphon reaches only the two undead weapons; the server's
+  `isDamageableItem` is false with the unbreakable component, so the normal game wears nothing.
+- **Its one behaviour finding is the one already told to Ben:** a piece not yet converted (taken from a chest
+  mid-session) still wears, can break, and is repaired by the Anvil until the next join, `/rpg refresh`, the table or
+  the grindstone. Nothing is lost. No pickup route converts.
+- **For the gate, not for a fix:** the wear clear, the hidden flag and a stick's `setUnbreakable(false)` are proven
+  on a proxy meta only; no boot has read them on a real item. Recorded in `u6\tidy-queue.md` (T5).
+- **Not reached by it:** the three new test files line by line; every re-mint route carrying the stamp; the normal
+  game's other uses of an unbreakable item (smithing, villagers, dispensers).
+- **CI on `2b350104` (READ):** pull_request completed success | push completed success
