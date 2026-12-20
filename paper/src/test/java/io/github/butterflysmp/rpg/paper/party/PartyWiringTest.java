@@ -48,12 +48,55 @@ class PartyWiringTest {
         List<String> cmd = lines(ROOT.resolve(Path.of("party", "PartyCommand.java")));
         assertTrue(has(cmd, "return Commands.literal(\"party\")"));
         assertTrue(has(cmd, ".requires(s -> s.getSender().hasPermission(Permissions.PARTY))"));
-        for (String verb : List.of("create", "invite", "join", "leave", "disband", "kick")) {
+        for (String verb : List.of("create", "invite", "join", "list", "leave", "disband", "kick")) {
             assertTrue(cmd.stream().anyMatch(l -> l.contains(".then(Commands.literal(\"" + verb + "\")")), verb);
         }
+        assertEquals(1, cmd.stream().filter(l -> l.contains("Commands.literal(\"party\")")).count(), "one root");
         List<String> plugin = lines(ROOT.resolve("RpgPlugin.java"));
-        assertTrue(has(plugin, "io.github.butterflysmp.rpg.paper.party.PartyCommand.build(parties), \"Parties\"));"),
-                "registered in the one COMMANDS handler");
+        assertEquals(1, plugin.stream().filter(l -> l.contains("PartyCommand.build(parties)")).count(),
+                "registered once, in the one COMMANDS handler");
+    }
+
+    /** Ben, 2026-12-19: "Add the ability to abreviate the party in /party commands to just /p". */
+    @Test
+    void pIsAnAliasOfTheOneNodePassedAtTheOneRegistrationPointAndNowhereElse() throws IOException {
+        List<String> plugin = lines(ROOT.resolve("RpgPlugin.java"));
+        assertTrue(has(plugin, "io.github.butterflysmp.rpg.paper.party.PartyCommand.build(parties), \"Parties\", List.of(\"p\")));"),
+                "the alias rides the one register call of the one node");
+        // Nowhere else: no other file under paper/src/main passes "p" as a label, and the command builds no second root.
+        long elsewhere;
+        try (var files = Files.walk(ROOT)) {
+            elsewhere = files.filter(p -> p.toString().endsWith(".java")).filter(p -> !p.endsWith("RpgPlugin.java"))
+                    .flatMap(p -> {
+                        try {
+                            return lines(p).stream();
+                        } catch (IOException e) {
+                            throw new java.io.UncheckedIOException(e);
+                        }
+                    }).filter(l -> l.contains("List.of(\"p\")") || l.contains("literal(\"p\")")).count();
+        }
+        assertEquals(0, elsewhere, "no second /p tree");
+        assertEquals(1, plugin.stream().filter(l -> l.contains("List.of(\"p\")")).count(), "passed once");
+    }
+
+    @Test
+    void listIsAnArmOfTheOneNodeAndAsksForHisOwnParty() throws IOException {
+        List<String> cmd = lines(ROOT.resolve(Path.of("party", "PartyCommand.java")));
+        assertTrue(has(cmd, ".then(Commands.literal(\"list\").executes(ctx -> as(ctx, me -> list(book, me))))"));
+        assertTrue(has(cmd, "var members = book.partyOf(me.getUniqueId()).map(p -> p.members().stream()"),
+                "his own party, by his id");
+        assertTrue(has(cmd, ".map(m -> new PartyWords.Member(PartyService.name(m), m.equals(p.leader()), book.online(m))).toList());"));
+        assertTrue(has(cmd, "for (PartyWords.Msg line : PartyWords.list(members, PartyBook.MAX_SIZE)) tell(me, line);"));
+    }
+
+    @Test
+    void anInviteAsksTheBookOnceAndSaysEveryLineItAnswered() throws IOException {
+        List<String> cmd = lines(ROOT.resolve(Path.of("party", "PartyCommand.java")));
+        assertEquals(1, cmd.stream().filter(l -> l.contains("book.invite(")).count(), "ONE ask: no create-then-invite pair");
+        assertEquals(1, cmd.stream().filter(l -> l.contains("book.create(")).count(), "create only in the create arm");
+        assertTrue(has(cmd, "for (PartyWords.Msg line : PartyWords.inviteLines(r.outcome(), target.getName())) tell(me, line);"));
+        assertTrue(has(cmd, "if (r.outcome() == Outcome.INVITED || r.outcome() == Outcome.CREATED_AND_INVITED) {"),
+                "the target is told for both");
     }
 
     @Test

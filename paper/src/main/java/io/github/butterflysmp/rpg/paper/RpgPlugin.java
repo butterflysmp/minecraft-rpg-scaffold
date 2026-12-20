@@ -1335,8 +1335,12 @@ public final class RpgPlugin extends JavaPlugin {
                     devServer));
             event.registrar().register(rpg, "RPG commands");
             // /party, its own top-level command (the seat's C), beside /rpg in this one handler; its labels are logged (R0).
+            // /p is its ALIAS (Ben, 2026-12-19: "abreviate the party in /party commands to just /p"): the registrar copies
+            // the one node under "p" (PaperBrigadier.copyLiteral: requirement, executes and children, READ), so bare /p,
+            // every arm and tab completion are /party's. An alias never displaces another plugin's command, and then "p"
+            // is missing from the labels logged here.
             getLogger().info("Party command /party registered as " + event.registrar().register(
-                    io.github.butterflysmp.rpg.paper.party.PartyCommand.build(parties), "Parties"));
+                    io.github.butterflysmp.rpg.paper.party.PartyCommand.build(parties), "Parties", List.of("p")));
             // /pylon place|remove (W6), its own top-level command beside /party; its labels are logged (R0).
             getLogger().info("Pylon command /pylon registered as " + event.registrar().register(
                     io.github.butterflysmp.rpg.paper.waypoint.PylonCommand.build(waypoints), "Place or remove your Pylon"));
