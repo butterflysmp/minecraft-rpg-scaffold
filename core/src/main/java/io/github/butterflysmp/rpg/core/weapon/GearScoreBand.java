@@ -23,6 +23,23 @@ package io.github.butterflysmp.rpg.core.weapon;
  * the wearer's current average -- and the question of whether it should was put to Ben rather than
  * answered by whoever picked the spread. It skews.
  *
+ * <h2>NEVER BELOW THE PLAYER'S OWN SCORE (Ben, 2026-12-19)</h2>
+ *
+ * <p>Ben: <i>"when a player gets an item with a random gearscore, the gearscore of that item should be
+ * no lower than the players."</i> So an acquired item's score is {@code GearScore.dropScore}: the band
+ * above, with any draw below the average RAISED to the average (not re-spread), then the drop clamp,
+ * which still wins (a player above the soft cap gets 400: SEAT PLACEHOLDER, OPEN FOR BEN). Neither
+ * constant below moves. With the shipped band, 6 of the 21 draws land exactly on the average and the
+ * other 15 are +1 to +15, so <b>the expected drop is 120/21, about +5.71 above the average, against +5
+ * before</b>, EXECUTED at an average of 200 by
+ * {@code GearScoreTest.atTwoHundredTheTwentyOneDropsAreSixTwoHundredsThenTwoHundredOneToTwoFifteen},
+ * which prints {@code 120/21 = 5.714285714285714 (unfloored: 105/21 = 5.0)}. The paragraph above saying
+ * the expected drop is 5 points above the average describes {@code GearScore.roll}, the band's own
+ * arithmetic, and is kept as that.
+ *
+ * <p>The simulated climb figure below, already STALE since 2026-12-12, is stale for this reason too: the
+ * floor changes every step of the walk it measured.
+ *
  * <h2>*** HOW LONG THE CLIMB TAKES -- SIMULATED, NOT DERIVED. STALE SINCE 2026-12-12. ***</h2>
  *
  * <p><b>STALE, 2026-12-12, by this paragraph's own invalidator below:</b> the player's number moved

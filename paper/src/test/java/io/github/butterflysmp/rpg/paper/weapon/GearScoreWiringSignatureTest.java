@@ -314,6 +314,46 @@ class GearScoreWiringSignatureTest {
         assertTrue(add < stamp + 12, "and the two must be the same give, not two unrelated sites");
     }
 
+    // --- never below his own score (Ben, 2026-12-19) ------------------------------------------
+
+    private static final Path DEV_COMMAND = Path.of(
+            "src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper", "weapon",
+            "GearScoreDevCommand.java");
+
+    /** The code lines (comments filtered out) of {@code text}, joined: so prose naming a call is not the call. */
+    private static String code(String text) {
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n")) {
+            if (!isComment(line)) out.append(line).append('\n');
+        }
+        return out.toString();
+    }
+
+    /**
+     * *** THE STAMP ASKS {@code GearScore.dropScore}, AND NEVER THE UNFLOORED {@code GearScore.roll}. ***
+     *
+     * <p>Ben, 2026-12-19: "the gearscore of that item should be no lower than the players." Every random
+     * score in the game comes through {@code stampOnAcquire}; calling {@code roll} there directly would
+     * drop the floor with every core row still green.
+     */
+    @Test
+    void theStampAsksTheFlooredDropScoreAndNotTheBareRoll() throws IOException {
+        String stamp = code(body(read(SCORE_ITEMS, 150), "public static void stampOnAcquire("));
+        assertTrue(stamp.contains("int rolled = GearScore.dropScore(averageOf(player, adapters.keys(), adapters.weapons(), adapters.armor()),"),
+                "the stamp must band through dropScore, on the average read one line above");
+        assertFalse(stamp.contains("GearScore.roll("), "and must not call the unfloored roll itself");
+    }
+
+    /** The dev readout's range is dropScore's too, so "Next drop rolls in" tells the truth. */
+    @Test
+    void theDevReadoutPrintsTheFlooredRange() throws IOException {
+        String dev = code(String.join("\n", read(DEV_COMMAND, 150)));
+        assertTrue(dev.contains(".append(Component.text(GearScore.dropScore(average, GearScoreBand.SPREAD,"),
+                "the low end is dropScore's");
+        assertTrue(dev.contains("+ \"..\" + GearScore.dropScore(average,"), "and so is the high end");
+        assertFalse(dev.contains("GearScore.roll("), "the readout must not print the unfloored band");
+    }
+
     // --- the command gate ---------------------------------------------------------------------
 
     /**

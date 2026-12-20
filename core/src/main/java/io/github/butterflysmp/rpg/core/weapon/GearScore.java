@@ -512,4 +512,28 @@ public final class GearScore {
         int offset = (int) Math.floor(draw * width);
         return clampDrop(average + skew - spread + offset);
     }
+
+    /**
+     * *** THE SCORE A FRESHLY ACQUIRED ITEM GETS: THE ROLL, NEVER BELOW THE PLAYER'S OWN SCORE. ***
+     *
+     * <p>Ben, 2026-12-19: <i>"when a player gets an item with a random gearscore, the gearscore of that
+     * item should be no lower than the players."</i> So a draw that {@link #roll} lands below his average
+     * is RAISED to his average; the draws are not re-spread (the seat's reading of "no lower than"). With
+     * the shipped band, 6 of the 21 draws land exactly on his score and the other 15 are +1 to +15.
+     *
+     * <p>The drop clamp still wins over the floor: a player below {@link #MIN} still gets {@link #MIN}, as
+     * {@link #roll} already gives him, and a player above {@link #SOFT_CAP} gets {@link #SOFT_CAP}, not his
+     * own score (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the soft cap wins).
+     *
+     * <p>{@link #roll} itself is unchanged and stays the band's own arithmetic. Every production roll
+     * ({@code GearScoreItems.stampOnAcquire}) and the dev readout ask this instead.
+     *
+     * @param average the player's current average, from {@link #averageOf}
+     * @param spread  as {@link #roll}
+     * @param skew    as {@link #roll}
+     * @param draw    as {@link #roll}, refused outside {@code [0, 1)} by it
+     */
+    public static int dropScore(int average, int spread, int skew, double draw) {
+        return clampDrop(Math.max(average, roll(average, spread, skew, draw)));
+    }
 }
