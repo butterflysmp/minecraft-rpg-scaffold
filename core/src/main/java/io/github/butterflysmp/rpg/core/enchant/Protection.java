@@ -46,17 +46,21 @@ public final class Protection {
         return bonusPoints > NONE;
     }
 
-    /**
+    /*
+     * *** RETIRED 2026-12-20 (the Defense rework): effectiveDefense(base, bonus) was the plain sum
+     * {@code base + bonus}, with the base already scaled by the piece's score and the bonus not. Ben's
+     * change 2 ("Protection: added BEFORE the gear score multiply, so it scales") moved the composition
+     * into ONE function, {@code GearScore.armorDefense(authored, protection, score)}, which both the stat
+     * and the tooltip call; no caller is left on this one. Its javadoc, kept as the record: ***
+     *
      * A piece's effective Defense with its own Protection applied: {@code base + bonus}.
      *
      * <p>PER PIECE, not per set. Each piece carries its own enchant and contributes its own total,
      * and the four totals are summed by the reconciler into one Defense stat -- which is how
-     * Protection stacks across a set without this method ever knowing a set exists.
+     * Protection stacks across a set without this method ever knowing a set exists. (STILL TRUE of
+     * armorDefense, 2026-12-20.)
      *
      * <p>Worked: a diamond chestplate is {@code 8 -> 11 / 14 / 17} at I / II / III; a full diamond
-     * set at III is {@code 20 -> 56}.
+     * set at III is {@code 20 -> 56}. (Vanilla's points, before A1 2026-11-25.)
      */
-    public static double effectiveDefense(double basePoints, double bonusPoints) {
-        return basePoints + bonusPoints;
-    }
 }

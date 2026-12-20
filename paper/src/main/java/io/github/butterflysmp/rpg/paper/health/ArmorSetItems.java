@@ -40,7 +40,10 @@ public final class ArmorSetItems {
             ItemStack item = equipment.getItem(EquipmentSlot.valueOf(slot.name()));
             worn.put(slot, new ArmorSetDecision.Worn(ArmorDefenseSource.resolve(armor, ArmorItems.armorId(item, keys),
                     DefenseModifierItems.tokenOf(item), slot),
-                    io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(item)));   // D3': the real read; it still counts
+                    io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(item),   // D3': the real read; it still counts
+                    // The Defense rework (Ben, 2026-12-20): the piece's score as its Defense reads it, so a set's Defense
+                    // bonus is multiplied by the average of its worn pieces' scores ("the set's average gear score / 100").
+                    DefenseModifierItems.pieceScore(item, keys, armor)));
         }
         return ArmorSetDecision.active(worn);
     }

@@ -121,9 +121,13 @@ class GearScoreWiringSignatureTest {
     @Test
     void armourDefenseIsSCALEDPerPiece() throws IOException {
         List<String> lines = read(DEFENSE, 150);
-        assertTrue(indexOf(lines, "double scaled = GearScore.scaledDefense(authored,") > 0
+        // NEEDLES MOVED 2026-12-20 (the Defense rework; Ben: "Per piece: Defense = (base + 25 + Protection) x score/100 -
+        // 25"): the piece's Defense is GearScore.armorDefense(authored, protection, score), at the piece's own score. The
+        // needle was "double scaled = GearScore.scaledDefense(authored,".
+        assertTrue(indexOf(lines, "double contributed = GearScore.armorDefense(authored, bonus, score);") > 0
+                        && indexOf(lines, "int score = pieceScore(piece, keys, armor);") > 0
                         && indexOf(lines, "double authored = ArmorDefenseSource.authored(armor, ArmorItems.armorId(piece, keys),") > 0,
-                "each piece's AUTHORED defense (A1, 2026-11-25; it was the material's points) must be scaled by that piece's own score");
+                "each piece's AUTHORED defense (A1, 2026-11-25; it was the material's points) must go through the one rule at that piece's own score");
     }
 
     /**
@@ -164,7 +168,9 @@ class GearScoreWiringSignatureTest {
         List<String> lines = read(DEFENSE, 150);
 
         int native_ = indexOf(lines, "nativeArmor += vanilla;");
-        int scaled = indexOf(lines, "double scaled = GearScore.scaledDefense(authored,");   // A1, 2026-11-25: was (vanilla,
+        // NEEDLE MOVED 2026-12-20 (the Defense rework): the scaled figure is the one rule's, "double contributed =
+        // GearScore.armorDefense(". It was "double scaled = GearScore.scaledDefense(authored," (A1, 2026-11-25: was (vanilla,).
+        int scaled = indexOf(lines, "double contributed = GearScore.armorDefense(authored, bonus, score);");
         assertTrue(native_ > 0, "the native sum must still accumulate the raw vanilla points");
         assertTrue(scaled > 0, "and the scaled figure must be computed separately");
         assertTrue(native_ < scaled,
@@ -177,6 +183,9 @@ class GearScoreWiringSignatureTest {
             assertTrue(!line.contains("nativeArmor += authored"), "A1: the native sum is vanilla's, never the authored Defense");
             assertTrue(!line.contains("nativeArmor += scaled"),
                     "nativeArmor must never accumulate the scaled figure. Found: " + line.trim());
+            // 2026-12-20 (the Defense rework): nor the one rule's figure, nor anything the score touches.
+            assertTrue(!line.contains("nativeArmor += contributed") && !(line.contains("nativeArmor") && line.contains("GearScore.")),
+                    "nativeArmor must never accumulate a scored figure. Found: " + line.trim());
         }
     }
 

@@ -17,6 +17,8 @@ flavor:
   - "Salvaged from something that did not survive the fall."
 
 # THE SET BONUS (B1): all four of this file's pieces worn. FLAT (Ben: "No it's flat").
+# 2026-12-20, THE ONE EXCEPTION: a defense entry is multiplied by the four worn pieces' average gear score / 100
+# (Ben's Defense rework: "+80 and +160 at 400"; ArmorSetContributions, GearScore.setDefense). Every other type is still flat.
 # Added to the Defense stat after the pieces' scaled Defense; never to the native armor the bar cancels.
 set_bonus:
   - type: defense

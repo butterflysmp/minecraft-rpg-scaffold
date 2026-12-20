@@ -20,6 +20,8 @@ flavor:
   - "Cut from a single lattice, and cold to the touch."
 
 # THE SET BONUS (B1): all four of this file's pieces worn. FLAT (Ben: "No it's flat").
+# 2026-12-20, THE ONE EXCEPTION: a defense entry is multiplied by the four worn pieces' average gear score / 100
+# (Ben's Defense rework: "+80 and +160 at 400"; ArmorSetContributions, GearScore.setDefense). Every other type is still flat.
 # Added to the Defense stat after the pieces' scaled Defense; never to the native armor the bar cancels.
 set_bonus:
   - type: defense
@@ -30,7 +32,7 @@ pieces:
   # defense: IS THE PIECE'S DEFENSE. (Rewritten 2026-11-25, the seat's A1.)
   #
   # This number is what a worn piece contributes to the Defense stat, scaled by the piece's own gear
-  # score (GearScore.scaledDefense: x score/100). DefenseModifierItems reads it through
+  # score (GearScore.armorDefense since 2026-12-20: (defense + 25 + Protection) x score/100 - 25; it was x score/100). DefenseModifierItems reads it through
   # ArmorDefenseSource, by the piece's tag and then by its MATERIAL, so an untagged diamond helmet off
   # a mob reads this same 15 at the base score (A3). Editing it buffs or nerfs the piece.
   #

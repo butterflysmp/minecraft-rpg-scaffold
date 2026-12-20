@@ -95,6 +95,12 @@ public final class ArmorLoreLines {
     public static final String SET_BONUS_HEADER = "Set Bonus (4 pieces):";
 
     /**
+     * The words after a {@code defense} set-bonus entry's number, Ben's (2026-12-20): "Every piece says '+20 Defense,
+     * scales with gear score' (Netherite +40)". ONE constant, so the line and its tests cannot drift apart.
+     */
+    public static final String SCALES_WITH_GEAR_SCORE = ", scales with gear score";
+
+    /**
      * A2 (the seat, 2026-12-03): the header over one TIER of a set's bonus, by the count its entries need. The existing
      * header's own wording with the count put in, so a set whose entries all need four (every set before A2) renders
      * {@link #SET_BONUS_HEADER} byte for byte. "1 piece", singular, for a count of one. Wording SEAT PLACEHOLDER
@@ -127,6 +133,13 @@ public final class ArmorLoreLines {
      * moves by and the suffix is the sheet's. Leather's authored 2 per five seconds reads {@code "+2 Health Regen/5s"};
      * golden's authored 2 per SECOND (its strength, unchanged) reads {@code "+10 Mana Regen/5s"}. The other types stay
      * in their authored unit, which is the engine's.
+     *
+     * <p><b>A {@code defense} ENTRY SAYS IT SCALES (Ben, 2026-12-20).</b> Its STAT is multiplied by the set's average gear
+     * score / 100 ({@code ArmorSetContributions.of}, {@link GearScore#setDefense}), but a tooltip is static and knows only
+     * its own piece. Ben's ruling, "Base number, with words (Recommended)": "Every piece says '+20 Defense, scales with gear
+     * score' (Netherite +40)". So the line prints the AUTHORED number and {@link #SCALES_WITH_GEAR_SCORE}, the same on every
+     * piece at every score; the stats sheet shows the real total. (From dd571833 until this ruling a SEAT PLACEHOLDER
+     * printed the bonus at the piece's own score, through a second, score-taking form of this function, now retired.)
      */
     public static String setBonusLine(ArmorSetBonus bonus) {
         String value = bonusValue(bonus.value());
@@ -135,7 +148,7 @@ public final class ArmorLoreLines {
             case MANA_REGEN -> regenLine(bonus.engineValue(), AccessoryStat.MANA_REGEN);
             case MAX_SUMMONS -> value + " Max Summons";
             case MAX_HEALTH -> value + " Max Health";
-            case DEFENSE -> value + " Defense";
+            case DEFENSE -> value + " Defense" + SCALES_WITH_GEAR_SCORE;
             // Q3: the PERCENT, since the resolved number depends on the weapon held. Wording a SEAT PLACEHOLDER.
             case QUIVER_SIZE_PERCENT -> "+" + trimNumber(bonus.value()) + "% Quiver Size";
             // C1 (2026-12-07): the PERCENT off the held weapon's authored reload. Wording SEAT PLACEHOLDER 2026-12-07.
@@ -273,7 +286,8 @@ public final class ArmorLoreLines {
 
     /**
      * IS THE DEFENSE LINE SHOWN (the seat's brief E9, 2026-12-19: "A piece with 0 Defense shows no Defense line")? Only when
-     * the number it would print, the piece's effective Defense (its authored figure scaled, plus its own Protection), is
+     * the number it would print, the piece's effective Defense ({@code GearScore.armorDefense}: its authored figure and its own
+     * Protection, scaled together since 2026-12-20; until then the authored figure scaled, plus its own Protection), is
      * above 0. Every one of the 36 pieces before the elytra authors a Defense above 0, and a score never scales one to 0
      * (the floor is 100), so each still shows its line; an elytra shows one only when its Protection gives it Defense.
      */

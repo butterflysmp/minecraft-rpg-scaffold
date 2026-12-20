@@ -22,19 +22,55 @@ public final class ArmorSetDecision {
 
     private ArmorSetDecision() {}
 
-    /** What one slot holds: the definition it resolved to (empty: nothing of ours, or nothing), and whether it is broken. */
-    public record Worn(Optional<ArmorDefinition> piece, boolean broken) {}
+    /**
+     * What one slot holds: the definition it resolved to (empty: nothing of ours, or nothing), whether it is broken, and
+     * (the Defense rework, 2026-12-20) the piece's score as its Defense reads it ({@link GearScore#pieceScore}), clamped
+     * here. A Worn built without a score reads {@link GearScore#ABSENT}, which is every piece before the rework.
+     */
+    public record Worn(Optional<ArmorDefinition> piece, boolean broken, int score) {
+
+        public Worn {
+            score = GearScore.clamp(score);
+        }
+
+        /** The shape before the Defense rework: a piece at {@link GearScore#ABSENT}. */
+        public Worn(Optional<ArmorDefinition> piece, boolean broken) {
+            this(piece, broken, GearScore.ABSENT);
+        }
+    }
 
     /**
      * A set with at least one live entry: its id (the tier), how many of its pieces are worn, and ONLY its live entries
      * ({@link ArmorSetBonus#live}). Before A2 this carried the whole bonus list, which was the live list, because every
      * entry needed all four pieces.
+     *
+     * <p>THE DEFENSE REWORK (Ben, 2026-12-20): it also carries {@code scores}, the score of each of its worn pieces (each
+     * counted in its own slot, as {@code worn} counts them), so a {@code defense} bonus can be multiplied by their
+     * average ({@link GearScore#setDefense}). A broken piece still counts toward the set (Ben), so its score counts in the
+     * average too.
      */
-    public record ActiveSet(String id, int worn, List<ArmorSetBonus> bonuses) {
+    public record ActiveSet(String id, int worn, List<ArmorSetBonus> bonuses, List<Integer> scores) {
+
+        public ActiveSet {
+            scores = List.copyOf(scores);
+        }
+
+        /** The shape before the Defense rework: every worn piece at {@link GearScore#ABSENT}. */
+        public ActiveSet(String id, int worn, List<ArmorSetBonus> bonuses) {
+            this(id, worn, bonuses, java.util.Collections.nCopies(worn, GearScore.ABSENT));
+        }
 
         /** The shape before A2: a full set. */
         public ActiveSet(String id, List<ArmorSetBonus> bonuses) {
             this(id, ArmorSetBonus.FULL_SET, bonuses);
+        }
+
+        /** The mean of {@link #scores}, unrounded; {@link GearScore#ABSENT} when there are none. */
+        public double averageScore() {
+            if (scores.isEmpty()) return GearScore.ABSENT;
+            double sum = 0;
+            for (int s : scores) sum += s;
+            return sum / scores.size();
         }
     }
 
@@ -48,6 +84,7 @@ public final class ArmorSetDecision {
     public static List<ActiveSet> active(Map<ArmorSlot, Worn> worn) {
         Map<String, Integer> count = new java.util.LinkedHashMap<>();
         Map<String, ArmorDefinition> any = new java.util.HashMap<>();
+        Map<String, List<Integer>> scores = new java.util.HashMap<>();
         for (ArmorSlot slot : ArmorSlot.values()) {
             Worn w = worn.get(slot);
             if (w == null || w.piece().isEmpty()) continue;
@@ -55,11 +92,13 @@ public final class ArmorSetDecision {
             if (piece.slot() != slot || piece.set().isEmpty()) continue;
             count.merge(piece.set().get(), 1, Integer::sum);
             any.putIfAbsent(piece.set().get(), piece);
+            // The Defense rework (2026-12-20): the pieces this set counts, and only those, are the ones it averages.
+            scores.computeIfAbsent(piece.set().get(), s -> new java.util.ArrayList<>()).add(w.score());
         }
         List<ActiveSet> active = new java.util.ArrayList<>();
         count.forEach((set, n) -> {
             List<ArmorSetBonus> live = ArmorSetBonus.live(any.get(set).setBonus(), n);
-            if (!live.isEmpty()) active.add(new ActiveSet(set, n, live));
+            if (!live.isEmpty()) active.add(new ActiveSet(set, n, live, scores.get(set)));
         });
         return List.copyOf(active);
     }

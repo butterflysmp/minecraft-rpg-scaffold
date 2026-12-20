@@ -110,7 +110,9 @@ class ArmorDurabilityWiringTest {
                     scanner + ": a broken piece's enchant source is absent, so it is removed as if unequipped");
         }
         List<String> s = code(Path.of("health", "ArmorSetItems.java"));
-        assertTrue(at(s, "io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(item)));") > 0,
+        // NEEDLE MOVED 2026-12-20 (the Defense rework): the Worn gained the piece's score after the flag, so the flag's line
+        // now ends in a comma. It was "...isBroken(item)));".
+        assertTrue(at(s, "io.github.butterflysmp.rpg.paper.weapon.ArmorDurability.isBroken(item),") > 0,
                 "the set decision is handed the real broken flag");
     }
 

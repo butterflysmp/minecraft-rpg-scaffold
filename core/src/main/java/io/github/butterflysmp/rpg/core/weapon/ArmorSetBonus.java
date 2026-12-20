@@ -6,6 +6,10 @@ import java.util.Locale;
  * One entry of a tier file's {@code set_bonus:} list (the seat's B1, 2026-11-25): what wearing all four pieces of that
  * tier grants. FLAT (B4, Ben: "No it's flat"): no entry scales with gear score.
  *
+ * <p><b>ONE EXCEPTION SINCE 2026-12-20: a {@code defense} entry.</b> Ben's Defense rework, change 3: "Set bonus Defense
+ * (Diamond +20, Netherite +40): multiplied by the set's average gear score / 100 (+80 and +160 at 400)." It is
+ * multiplied in {@code ArmorSetContributions.of}, through {@code GearScore.setDefense}. Every other type is still flat.
+ *
  * <p><b>THE TYPE ENUM IS THE ONLY STAT NAME IN JAVA.</b> Which set grants what, and how much, is content.
  *
  * <p><b>ONE UNIT CONVERSION, HERE.</b> {@code health_regen} is authored in the per-5-seconds unit Ben used ("+2 regen,

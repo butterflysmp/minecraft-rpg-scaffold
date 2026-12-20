@@ -157,7 +157,7 @@ class ArmorLoreLinesTest {
         assertEquals("+1 Max Summons", ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.MAX_SUMMONS, 1)));
         assertEquals("+100 Max Health",
                 ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.MAX_HEALTH, 100)));
-        assertEquals("+40 Defense", ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 40)));
+        assertEquals("+40 Defense, scales with gear score", ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 40)));
         assertEquals("+50% Quiver Size",   // Q3: the PERCENT, since the resolved number depends on the weapon
                 ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.QUIVER_SIZE_PERCENT, 50)));
         // Mutation: print the ENGINE value unconverted (0.4 for leather's regen) -> "+0.4 ..." -> reddens.

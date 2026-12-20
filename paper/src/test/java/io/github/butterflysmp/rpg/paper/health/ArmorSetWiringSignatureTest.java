@@ -72,6 +72,23 @@ class ArmorSetWiringSignatureTest {
                 "the set bonus never reaches the native armor the bar cancels");
     }
 
+    /**
+     * THE DEFENSE REWORK (Ben, 2026-12-20: "Set bonus Defense ... multiplied by the set's average gear score / 100"): each
+     * slot's Worn is handed the piece's score as its Defense reads it, the one door the scan uses, so the set's average is
+     * over the scores the pieces' own Defense is read at. The average itself is core's (DefenseReworkTest).
+     */
+    @Test
+    void theSetDecisionIsHandedEachPiecesScore() throws IOException {
+        List<String> s = code(Path.of("health", "ArmorSetItems.java"));
+        assertTrue(s.size() > 30, "control: the file was read, " + s.size() + " lines");
+        int worn = at(s, "worn.put(slot, new ArmorSetDecision.Worn(ArmorDefenseSource.resolve(armor, ArmorItems.armorId(item, keys),");
+        int score = at(s, "DefenseModifierItems.pieceScore(item, keys, armor)));");
+        assertTrue(worn > 0 && score > worn && score - worn <= 3,
+                "the Worn's third argument is the piece's score: worn=" + worn + " score=" + score);
+        List<String> d = code(Path.of("health", "DefenseModifierItems.java"));
+        assertEquals(1, count(d, "int score = pieceScore(piece, keys, armor);"), "and the scan reads the same door");
+    }
+
     @Test
     void bothSummonCapReadersPassTheWornSetsGrant() throws IOException {
         List<String> s = code(Path.of("summon", "SummonService.java"));

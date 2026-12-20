@@ -104,7 +104,7 @@ public final class ArmorLore {
      * whole invariant about. It is also what lets the boot gate read the expected number off the
      * screen BEFORE taking a hit.
      *
-     * <p>Composed through {@link Protection#effectiveDefense}, the same function
+     * <p>Composed through {@code GearScore.armorDefense} (until 2026-12-20 {@code Protection.effectiveDefense}), the same function
      * {@code DefenseModifierItems.scan} calls, so the two cannot drift.
      * {@code Protection.NONE} makes the unenchanted case an exact identity -- which is why the
      * one-argument overload above changes nothing and the golden stays green.
@@ -157,8 +157,12 @@ public final class ArmorLore {
         // its value: this line and the action bar's field report the SAME STAT, so a player
         // glancing between them must not see two colours, and a compile-time reference is what
         // makes that true rather than merely true today.
-        double effectiveDefense = Protection.effectiveDefense(
-                GearScore.scaledDefense(armor.defense(), GearScore.orAbsent(shownScore)), protectionPoints);
+        // THE DEFENSE REWORK (Ben, 2026-12-20): "Per piece: Defense = (base + 25 + Protection) x score/100 - 25", through
+        // GearScore.armorDefense, the ONE function DefenseModifierItems.scan also calls, at the score the scan reads
+        // (GearScore.pieceScore: an unscored piece reads 100 whatever its PDC holds). It was Protection.effectiveDefense(
+        // GearScore.scaledDefense(defense, score), protection) until that day.
+        int pieceScore = GearScore.pieceScore(armor.unscored(), score);
+        double effectiveDefense = GearScore.armorDefense(armor.defense(), protectionPoints, pieceScore);
         if (ArmorLoreLines.showsDefense(effectiveDefense)) {
             stats.add(GearLore.plain(ArmorLoreLines.DEFENSE_LABEL, NamedTextColor.GRAY)
                     .append(GearLore.plain(ArmorLoreLines.defenseValue(effectiveDefense), StatsBarText.DEFENSE_COLOR)));
@@ -176,6 +180,10 @@ public final class ArmorLore {
         // A2 (2026-12-03): ONE HEADER PER TIER, lowest count first, each tier's lines under it. A set whose entries all
         // need four has one tier and renders exactly as before (the header is SET_BONUS_HEADER). The assembler places the blank above the block (O2, 2026-12-12);
         // none between tiers (CC'S CALL; the alternative, a blank between tiers, is one line longer).
+        //
+        // THE DEFENSE ENTRY (Ben, 2026-12-20, "Base number, with words (Recommended)"): its line is the AUTHORED number and
+        // ", scales with gear score", the same at every score, so the piece's score is not passed here. From dd571833
+        // until that ruling a SEAT PLACEHOLDER passed it and printed the bonus at this piece's own score.
         if (!armor.setBonus().isEmpty()) {
             ArmorLoreLines.setBonusTiers(armor.setBonus()).forEach((pieces, entries) -> {
                 setBonus.add(GearLore.plain(ArmorLoreLines.setBonusHeader(pieces), NamedTextColor.GOLD));

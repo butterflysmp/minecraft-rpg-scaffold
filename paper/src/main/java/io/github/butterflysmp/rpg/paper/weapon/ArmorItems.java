@@ -166,7 +166,7 @@ public final class ArmorItems {
         // The tooltip shows the EFFECTIVE Defense, composed from the same state the enchant block
         // below is rendered from -- so the "Defense: 17" line and the "Protection III" line beneath
         // it can never disagree, and neither can disagree with the reconcile scan, which composes
-        // through the same Protection.effectiveDefense.
+        // through the same GearScore.armorDefense (Protection.effectiveDefense until 2026-12-20).
         // Protection composes INTO the Defense line; Growth adds a line of its own. One entry per
         // flat-stat enchant, so Slice 2b's Mana Bank is a second element here and nothing else.
         meta.lore(tooltip(armor, state, adapters.enchants(), GearScoreItems.readMeta(meta, adapters.keys())));

@@ -3,7 +3,6 @@ package io.github.butterflysmp.rpg.paper.weapon;
 import io.github.butterflysmp.rpg.core.combat.HitDamage;
 import io.github.butterflysmp.rpg.core.enchant.Growth;
 import io.github.butterflysmp.rpg.core.enchant.ManaBank;
-import io.github.butterflysmp.rpg.core.enchant.Protection;
 import io.github.butterflysmp.rpg.core.mob.MobScaling;
 import io.github.butterflysmp.rpg.core.progression.LevelBonus;
 import io.github.butterflysmp.rpg.core.weapon.ArmorDefinition;
@@ -26,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * through the shipped renderer at the row's staged state.
  */
 class TrueTooltipsGateArithmeticTest {
+
+    /** FROZEN 2026-12-20: a piece's Defense as GATE-true-tooltips ran it (scaledDefense, then effectiveDefense's plain sum), before the Defense rework. Not the live rule. */
+    private static double frozenDefense(double authored, int score, double protection) {
+        return authored * score / 100.0 + protection;
+    }
 
     private static String sent(double v) {
         return String.format(Locale.ROOT, "%.3f", v);
@@ -72,8 +76,9 @@ class TrueTooltipsGateArithmeticTest {
         assertEquals("Crit Chance: +25%", line(c, "broken_bottle", "sharpened_glass", 3, 100, "Crit Chance"));
         assertEquals("Crit Chance: +15%", line(c, "broken_bottle", "sharpened_glass", 1, 100, "Crit Chance"));
         // The armor figures, by the reconcile's own functions.
-        assertEquals(25.0, Protection.effectiveDefense(GearScore.scaledDefense(16, 100), 9));
-        assertEquals(19.0, Protection.effectiveDefense(GearScore.scaledDefense(16, 100), 3));
+        // FROZEN 2026-12-20 (the Defense rework retired both functions): the gate ran at authored x score / 100 + Protection.
+        assertEquals(25.0, frozenDefense(16, 100, 9));
+        assertEquals(19.0, frozenDefense(16, 100, 3));
         assertEquals(30.0, Growth.contribution(30));
         assertEquals(30.0, ManaBank.contribution(30));
         ArmorDefinition helmet = c.armor().stream().filter(a -> a.id().equals("iron_helmet")).findFirst().orElseThrow();

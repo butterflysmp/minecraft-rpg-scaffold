@@ -53,7 +53,7 @@ public final class Growth {
 
     /**
      * A piece's contribution to max health. Trivially the bonus itself -- unlike
-     * {@link Protection#effectiveDefense}, there is no per-piece base to add it to, because a piece
+     * {@code GearScore.armorDefense} (until 2026-12-20 {@code Protection.effectiveDefense}), there is no per-piece base to add it to, because a piece
      * of armor has no max health of its own.
      *
      * <p>It exists anyway rather than the caller using the raw number, so that the ONE place a

@@ -78,6 +78,11 @@ class GateThirdUpdateNumbersTest {
     static SummonDefinition.Fly fly() { return blaze().ride().orElseThrow().fly().orElseThrow(); }
     static SummonDefinition.Sentry sentry() { return (SummonDefinition.Sentry) blaze().kind(); }
 
+    /** FROZEN 2026-12-20: GearScore.scaledDefense as GATE-third-update ran it, before the Defense rework. Not the live rule. */
+    private static double frozenScaledDefense(double authored, int score) {
+        return authored * score / 100.0;
+    }
+
     private static String f(double v) {
         return String.format(Locale.ROOT, "%.3f", v);
     }
@@ -730,8 +735,9 @@ class GateThirdUpdateNumbersTest {
     /** AR1: the golden leggings' Defense at a score, the figure his Defense rises by (the line's score= read on the boot). */
     @Test
     void ar1_theLeggingsDefense_7AtScore100() {
-        assertEquals("7.000", f(GearScore.scaledDefense(7, 100)));
-        assertTrue(GearScore.scaledDefense(7, 120) > GearScore.scaledDefense(7, 100), "it moves with the score");
+        // FROZEN 2026-12-20 (the Defense rework retired GearScore.scaledDefense): the gate ran at authored x score / 100.
+        assertEquals("7.000", f(frozenScaledDefense(7, 100)));
+        assertTrue(frozenScaledDefense(7, 120) > frozenScaledDefense(7, 100), "it moves with the score");
     }
 
     // ------------------------------------------------------------------------------------------------ R0

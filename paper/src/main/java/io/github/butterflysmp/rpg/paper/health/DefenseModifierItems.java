@@ -2,7 +2,6 @@ package io.github.butterflysmp.rpg.paper.health;
 
 import com.google.common.collect.Multimap;
 import io.github.butterflysmp.rpg.core.enchant.EnchantEffect;
-import io.github.butterflysmp.rpg.core.enchant.Protection;
 import io.github.butterflysmp.rpg.core.weapon.GearScore;
 import io.github.butterflysmp.rpg.core.weapon.ArmorDefenseSource;
 import io.github.butterflysmp.rpg.core.weapon.ArmorRegistry;
@@ -163,12 +162,18 @@ public final class DefenseModifierItems {
             // alternative is 0. See PLAN-armor-sets.md.
             double authored = ArmorDefenseSource.authored(armor, ArmorItems.armorId(piece, keys),
                     tokenOf(piece), ArmorSlot.valueOf(slot.name())).orElse(vanilla);
-            double scaled = GearScore.scaledDefense(authored,
-                    GearScore.orAbsent(GearScoreItems.read(piece, keys)));
+            // THE PIECE'S SCORE (the Defense rework, 2026-12-20): its stamp, or 100 when it carries none, or 100 when its
+            // definition DECLARES it unscored (the elytra) whatever its PDC holds -- the tooltip's rule, so the two agree.
+            int score = pieceScore(piece, keys, armor);
 
             // Plus whatever this piece's own Protection grants. ONE decode per slot, the hoist
             // ShieldBlock.resolve already models, and the reason the enchant registry is a
             // parameter rather than something read per-enchant.
+            //
+            // *** OVERTURNED FOR ARMOUR, 2026-12-20 (Ben's Defense rework, change 2: "Protection: added BEFORE the gear
+            // score multiply, so it scales (+9 per piece at score 100 becomes +36 per piece at score 400)"). The bonus is
+            // now composed INSIDE GearScore.armorDefense, before the score multiplies. The weapon side is untouched. The
+            // paragraph below is kept as the ruling that stood until that day. ***
             //
             // THE BONUS ARRIVES UNSCALED, DELIBERATELY, AND IT IS THE SAME SYMMETRY AS THE WEAPON
             // SIDE. Gear score multiplies the AUTHORED figure; an enchant is a separate source on a
@@ -179,10 +184,25 @@ public final class DefenseModifierItems {
             double bonus = EnchantValues.totalFor(
                     EnchantItems.read(piece, keys), enchants, EnchantEffect.DEFENSE);
 
-            double contributed = Protection.effectiveDefense(scaled, bonus);
+            // THE ONE RULE (Ben, 2026-12-20): "Per piece: Defense = (base + 25 + Protection) x score/100 - 25". The same
+            // function ArmorLore prints the piece's Defense line from, so the stat and the tooltip cannot drift.
+            double contributed = GearScore.armorDefense(authored, bonus, score);
             if (contributed > 0) defense.put(slot.name(), contributed);
         }
         return new Worn(defense, nativeArmor);
+    }
+
+    /**
+     * The score an armour piece's Defense reads at (the Defense rework, 2026-12-20): {@link GearScore#pieceScore} over
+     * the piece's stamp and whether its own definition (by its {@code armor_id} tag) declares it unscored. A piece with
+     * no definition by tag (an untagged mob drop, a turtle helmet) declares nothing, so it reads its stamp, which it does
+     * not carry: 100. One door for the scan, the set decision ({@code ArmorSetItems}) and every Protection line shown
+     * on a piece (the enchanting table, {@code /rpg enchant}).
+     */
+    public static int pieceScore(ItemStack piece, Keys keys, ArmorRegistry armor) {
+        boolean unscored = armor != null && ArmorItems.armorId(piece, keys).flatMap(armor::find)
+                .map(io.github.butterflysmp.rpg.core.weapon.ArmorDefinition::unscored).orElse(false);
+        return GearScore.pieceScore(unscored, GearScoreItems.read(piece, keys));
     }
 
     /** The item's material as a content token (diamond_helmet), or null for an empty slot. */

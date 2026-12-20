@@ -210,8 +210,14 @@ public final class GearScore {
      *
      * <p><b>ONLY the authored figure comes through here.</b> Enchant damage is a different source on
      * a different reconcile call ({@code CombatantStats.reconcileEnchantDamageModifiers}, fed from
-     * {@code DamageEnchantItems}), so gear score does not multiply an enchant, and the armour side
-     * below is scaled before its Protection composes for exactly the same symmetry.
+     * {@code DamageEnchantItems}), so gear score does not multiply an enchant. (Until 2026-12-20 this
+     * went on: "and the armour side below is scaled before its Protection composes for exactly the same
+     * symmetry.")
+     *
+     * <p><b>2026-12-20: THE ARMOUR SIDE NO LONGER MIRRORS THIS.</b> Ben's Defense rework, change 2:
+     * "Protection: added BEFORE the gear score multiply, so it scales". An armour piece's Protection is
+     * now multiplied by the piece's score, inside {@link #armorDefense}. The weapon side above is
+     * unchanged: an enchant's damage still arrives unscaled.
      *
      * <p><b>Not attack SPEED, not crit, not sweep share.</b> Those are feel; this is power.
      */
@@ -219,15 +225,24 @@ public final class GearScore {
         return scaled(authoredAttackDamage, score);
     }
 
-    /**
-     * An armour piece's own vanilla armour points, scaled by that piece's score.
+    /*
+     * *** RETIRED 2026-12-20 (the Defense rework): this door was {@code scaledDefense(authored, score)}, an armour
+     * piece's authored Defense times its score over 100, and {@link #armorDefense} replaces it for armour. Its javadoc
+     * is kept here, as a plain comment, as the record of the two rulings it carried. ***
+     *
+     * <p>An armour piece's own vanilla armour points, scaled by that piece's score.
      *
      * <p><b>THE MATERIAL'S POINTS, NEVER THE PIECE'S TOTAL.</b> {@code Protection.effectiveDefense}
      * adds an enchant's bonus on top, and that bonus must arrive unscaled -- the weapon side above
      * scales the authored figure and not the enchant, and these two are the same ruling seen from two
      * ends.
      *
-     * <p><b>AND NEVER THE NATIVE SUM.</b> {@code DefenseModifierItems.Worn} carries a second number
+     * <p><b>OVERTURNED FOR ARMOUR, 2026-12-20 (Ben's Defense rework, his change 2: "Protection: added BEFORE the gear
+     * score multiply, so it scales (+9 per piece at score 100 becomes +36 per piece at score 400)").</b> Protection now
+     * scales with the piece's score, inside {@link #armorDefense}. The WEAPON side is untouched: an enchant's damage
+     * still arrives unscaled there. The paragraph above is kept as the ruling that stood until that day.
+     *
+     * <p><b>AND NEVER THE NATIVE SUM. (STANDS, 2026-12-20: the rework touches no native armour number.)</b> {@code DefenseModifierItems.Worn} carries a second number
      * -- what the vanilla {@code armor} attribute actually HOLDS -- which {@code ArmorBarOverride}
      * cancels before refilling the bar from damage reduction. Scaling that would make the
      * cancellation over-subtract, the attribute land negative, and Minecraft clamp it to zero: <b>the
@@ -236,8 +251,72 @@ public final class GearScore {
      * already recorded in {@code DefenseModifierItems}' own javadoc, for the enchant that caused it
      * the first time.
      */
-    public static double scaledDefense(double authoredArmorPoints, int score) {
-        return scaled(authoredArmorPoints, score);
+
+    /**
+     * Ben, 2026-12-20: <i>"1. Gear score: each armour piece gets +25 Defense per 100 gear score above 100."</i> The 25 in
+     * {@link #armorDefense}'s {@code (authored + 25 + protection) x score / 100 - 25}, written once: both of its uses are
+     * this constant, so they cannot disagree.
+     */
+    public static final double ARMOR_DEFENSE_STEP = 25;
+
+    /**
+     * *** A WORN ARMOUR PIECE'S DEFENSE: {@code (authored + 25 + protection) x score / 100 - 25}. THE ONE RULE. ***
+     *
+     * <p>Ben, 2026-12-20: <i>"At gear score 400 a full set of any armor should be 4 times more effective than it's 100
+     * gearscore counter part."</i> His design's rule, verbatim: <i>"Per piece: Defense = (base + 25 + Protection) x
+     * score/100 - 25"</i>, from <i>"1. Gear score: each armour piece gets +25 Defense per 100 gear score above 100."</i>
+     * and <i>"2. Protection: added BEFORE the gear score multiply, so it scales"</i>. The 25 is
+     * {@link #ARMOR_DEFENSE_STEP}.
+     *
+     * <p><b>BOTH DOORS CALL THIS AND NOTHING ELSE</b>: the stat ({@code DefenseModifierItems.scan}) and the tooltip's
+     * Defense line ({@code ArmorLore}), so the number a player reads and the number that mitigates cannot drift.
+     *
+     * <p><b>AT SCORE 100 IT IS {@code authored + protection}, EXACTLY TODAY'S NUMBER</b>, so an unstamped piece (which
+     * reads {@link #ABSENT}) and every piece at the baseline keep their Defense. A piece with authored 0 and no score
+     * (the elytra) reads its Protection and nothing else. Why the four-piece total is exactly four times as effective at
+     * 400: Defense acts as {@code 100 / (100 + D)}, and four pieces' {@code 4 x 25 = 100} make each piece's
+     * {@code (authored + 25 + protection)} a share of {@code 100 + D} that the score multiplies whole.
+     *
+     * <p>No rounding inside: whole inputs at a whole multiple of 100 give whole numbers; any other score gives the
+     * exact quotient, and only a tooltip trims it.
+     *
+     * @param authored   the piece's authored {@code defense:} (or vanilla's points for a material no content covers)
+     * @param protection the piece's own {@code DEFENSE} enchant total as authored; this function scales it with the piece
+     * @param score      the piece's score ({@link #pieceScore}); clamped on the way in
+     */
+    public static double armorDefense(double authored, double protection, int score) {
+        return (authored + ARMOR_DEFENSE_STEP + protection) * clamp(score) / BASELINE - ARMOR_DEFENSE_STEP;
+    }
+
+    /**
+     * What a {@code DEFENSE} enchant's points really add on a piece at {@code score}: {@code points x score / 100}. The
+     * difference {@link #armorDefense} makes, shown on the enchant's own lines (the enchanting hover, its feedback,
+     * {@code /rpg enchant show}). Ben: "+9 per piece at score 100 becomes +36 per piece at score 400".
+     */
+    public static double protectionOnPiece(double points, int score) {
+        return scaled(points, score);
+    }
+
+    /**
+     * A set's {@code defense}-type bonus, multiplied by the AVERAGE of the scores of that set's worn pieces over 100.
+     * Ben, 2026-12-20: <i>"3. Set bonus Defense (Diamond +20, Netherite +40): multiplied by the set's average gear score /
+     * 100 (+80 and +160 at 400)."</i> Only Defense: no other set bonus comes through here. No rounding.
+     *
+     * @param authored     the bonus as authored ({@code value:})
+     * @param averageScore the mean of the worn pieces' clamped scores ({@code ArmorSetDecision.ActiveSet.averageScore})
+     */
+    public static double setDefense(double authored, double averageScore) {
+        return authored * averageScore / BASELINE;
+    }
+
+    /**
+     * The score an armour piece's Defense is read at: its stamp through {@link #orAbsent}, or {@link #ABSENT} when its
+     * definition DECLARES it unscored (the elytra), whatever its PDC holds -- the rule the tooltip already kept
+     * ({@code ArmorLore}: "A piece that DECLARES itself unscored ... shows none, whatever its PDC holds"), now the stat's
+     * too, so a hand-stamped elytra cannot pick up the step.
+     */
+    public static int pieceScore(boolean declaredUnscored, OptionalInt stamp) {
+        return declaredUnscored ? ABSENT : orAbsent(stamp);
     }
 
     /**

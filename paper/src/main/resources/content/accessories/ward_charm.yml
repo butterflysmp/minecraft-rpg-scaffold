@@ -1,7 +1,8 @@
 # A universal accessory: worn in any of slots 1-3, by any class.
 #
 # Roster and numbers RULED by Ben, 2026-09-24 (PLAN-accessories.md, RULINGS Q2) -- not derived.
-# Scale: Protection I is +3 defense.
+# Scale: Protection I is +3 defense. (2026-12-20: on a piece at score 100. Protection now scales with the piece's score, +12
+# at 400; this charm's +3 stays flat, Ben: "We will cover this later".)
 
 display_name: "Ward Charm"
 rarity: uncommon

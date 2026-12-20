@@ -105,7 +105,8 @@ class GearScoreTest {
         double authored = 19.0;
         assertEquals(authored, GearScore.scaledDamage(authored, GearScore.ABSENT), 0.0,
                 "GS 100 is the identity. If this is not exact, every existing weapon changes.");
-        assertEquals(8.0, GearScore.scaledDefense(8.0, GearScore.ABSENT), 0.0);
+        // THE DEFENSE REWORK (Ben, 2026-12-20): armour reads GearScore.armorDefense, which at ABSENT is authored + Protection.
+        assertEquals(8.0, GearScore.armorDefense(8.0, 0, GearScore.ABSENT), 0.0);
     }
 
     // --- the scale -----------------------------------------------------------------------------
@@ -139,11 +140,12 @@ class GearScoreTest {
     }
 
     @Test
-    void defenseScalesByTheSameArithmeticAsDamage() {
-        // A diamond chestplate's own 8 vanilla points.
-        assertEquals(27.2, GearScore.scaledDefense(8.0, 340), 1e-9);
-        assertEquals(GearScore.scaledDamage(8.0, 340), GearScore.scaledDefense(8.0, 340), 0.0,
-                "one arithmetic behind two named doors -- two literals cannot drift if there is one");
+    void defenseScalesByBensRuleNotByDamagesArithmetic() {
+        // RESTATED 2026-12-20 (the Defense rework). Until then armour Defense scaled by the same arithmetic as damage,
+        // 8 at 340 reading 27.2. Ben: "Per piece: Defense = (base + 25 + Protection) x score/100 - 25", so 8 at 340 is
+        // (8 + 25) x 3.4 - 25 = 87.2. Damage is unchanged.
+        assertEquals(87.2, GearScore.armorDefense(8.0, 0, 340), 1e-9);
+        assertEquals(27.2, GearScore.scaledDamage(8.0, 340), 1e-9, "the weapon side is untouched");
     }
 
     /** A hand-edited PDC can neither zero a weapon nor push it past the ceiling. */

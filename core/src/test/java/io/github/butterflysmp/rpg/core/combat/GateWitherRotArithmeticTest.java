@@ -24,6 +24,11 @@ class GateWitherRotArithmeticTest {
         return MobScaling.maxHealth(ZOMBIE_BASE, false, true, 500);
     }
 
+    /** FROZEN 2026-12-20: GearScore.scaledDefense as GATE-wither-rot ran it, before the Defense rework. Not the live rule. */
+    private static double frozenScaledDefense(double authored, int score) {
+        return authored * score / 100.0;
+    }
+
     /** One mob at full, struck once for {@code damage} through the store, Defense APPLIED: its health after. */
     static double struck(double max, double damage) {
         CombatantStats stats = new CombatantStats();
@@ -36,7 +41,8 @@ class GateWitherRotArithmeticTest {
     /** WR1: the chestplate staged at score 100 reads Defense 18 (Ben's), and its score line is the stamp's own text. */
     @Test
     void wr1_theChestplateAt100ReadsDefense18AndItsScoreLine() {
-        assertEquals(18, io.github.butterflysmp.rpg.core.weapon.GearScore.scaledDefense(18, 100), 1e-9);
+        // FROZEN 2026-12-20 (the Defense rework retired GearScore.scaledDefense): the gate ran at its rule, authored x score / 100.
+        assertEquals(18, frozenScaledDefense(18, 100), 1e-9);
         assertEquals("Gear Score: 100", io.github.butterflysmp.rpg.core.weapon.GearLoreLines.SCORE_LABEL
                 + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.scoreValue(100));
     }
