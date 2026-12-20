@@ -44,13 +44,19 @@ public final class ArmorConsistency {
     /** The live check: the server's armor read from its item registry. Returns the number of problems. */
     public static int check(ArmorRegistry armor, Logger log) {
         if (armor.size() == 0) return warnEmpty(log);
-        return check(armor, serverArmor(), log);
+        return check(armor, serverArmor(), serverWearable(armor), log);
     }
 
     /** The decision with the server's side supplied, so a test can stage it. */
     static int check(ArmorRegistry armor, Map<String, ArmorSlot> serverArmor, Logger log) {
+        return check(armor, serverArmor, Map.of(), log);
+    }
+
+    /** The same, with the wearables of no armour points (the elytra) supplied. */
+    static int check(ArmorRegistry armor, Map<String, ArmorSlot> serverArmor, Map<String, ArmorSlot> serverWearable,
+                     Logger log) {
         if (armor.size() == 0) return warnEmpty(log);
-        List<String> problems = ArmorCoverage.problems(serverArmor, armor.all(), EXCLUDED);
+        List<String> problems = ArmorCoverage.problems(serverArmor, serverWearable, armor.all(), EXCLUDED);
         for (String problem : problems) log.warning("ArmorConsistency: " + problem);
         if (!problems.isEmpty()) {
             log.warning(problems.size() + " armor coverage problem(s). The server is still running.");
@@ -76,6 +82,33 @@ public final class ArmorConsistency {
             if (material.isLegacy() || !material.isItem()) continue;
             for (ArmorSlot slot : ArmorSlot.values()) {
                 if (DefenseModifierItems.vanillaArmorPoints(material.asItemType(), EquipmentSlot.valueOf(slot.name())) > 0) {
+                    found.put(material.name().toLowerCase(Locale.ROOT), slot);
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * THE ELYTRA (2026-12-19): for each material a content piece names, the armour slot the server lets it be worn in by
+     * its default {@code equippable} component, when it grants no armour points ({@link #serverArmor} already has every
+     * one that does). READ, 26.3: {@code Items.ELYTRA} is equippable in the chest with no armour modifier, so without this
+     * its piece would be reported as "not armor the server has". Only the materials content names are asked, so a
+     * wearable nobody authored is never in the map. No material is named here.
+     *
+     * <p>EXPERIMENTAL API, as {@code EquipmentReads.armorSlotOf}: {@code getDefaultData} and {@code Equippable} are
+     * {@code @ApiStatus.Experimental} in the pinned paper-api. Re-check on every Paper bump.
+     */
+    static Map<String, ArmorSlot> serverWearable(ArmorRegistry armor) {
+        Map<String, ArmorSlot> found = new LinkedHashMap<>();
+        for (var piece : armor.all()) {
+            Material material = Material.matchMaterial(piece.material());
+            if (material == null || material.isLegacy() || !material.isItem()) continue;
+            io.papermc.paper.datacomponent.item.Equippable equippable = material.asItemType()
+                    .getDefaultData(io.papermc.paper.datacomponent.DataComponentTypes.EQUIPPABLE);
+            if (equippable == null) continue;
+            for (ArmorSlot slot : ArmorSlot.values()) {
+                if (equippable.slot() == EquipmentSlot.valueOf(slot.name())) {
                     found.put(material.name().toLowerCase(Locale.ROOT), slot);
                 }
             }

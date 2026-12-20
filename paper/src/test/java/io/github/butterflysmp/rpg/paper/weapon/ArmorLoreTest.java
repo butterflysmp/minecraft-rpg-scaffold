@@ -72,13 +72,41 @@ class ArmorLoreTest {
         // with nothing failing.)
     }
 
+    /**
+     * REPLACED 2026-12-19 (the elytra; the seat's E9: "A piece with 0 Defense shows no Defense line"). Until then this row
+     * was {@code aPieceDeclaringNoDefenseStillShowsTheLineRatherThanHidingIt} and pinned "Defense: 0", on the argument that a
+     * mis-authored zero should be visible. The elytra is the first piece whose zero is AUTHORED (BEN: "None"). THE COST,
+     * stated: a MISSING {@code defense:} key defaults to 0 in ArmorLoader and now shows no line either, so the tooltip no
+     * longer tells the two apart; for shipped content ArmorLoaderTest.everyShippedPieceAuthorsBensDefense pins every number.
+     */
     @Test
-    void aPieceDeclaringNoDefenseStillShowsTheLineRatherThanHidingIt() {
-        // Hiding the line at zero would make a mis-authored piece look like one with no stat rather
-        // than one with a zero stat, and those want telling apart.
+    void aPieceWithZeroDefenseShowsNoDefenseLine_andOneWithProtectionShowsItsPoints() {
         List<Component> lore = ArmorLore.build(armor(Rarity.COMMON, ArmorSlot.FEET, 0, List.of()));
-        assertEquals("Defense: 0", plain(lore.get(0)));
-        // Mutation: gate the stat line on defense > 0 -> reddens.
+        assertTrue(lore.stream().map(ArmorLoreTest::plain).noneMatch(l -> l.startsWith("Defense")), lore.toString());
+        assertEquals("Common Boots", plain(last(lore)));
+        // With Protection the piece contributes Defense (Protection.effectiveDefense is flat), so the line is shown.
+        List<Component> protectedLore = ArmorLore.build(armor(Rarity.COMMON, ArmorSlot.FEET, 0, List.of()), 4.0);
+        assertEquals("Defense: 4", plain(protectedLore.get(0)));
+        // Mutation: show the line unconditionally again -> the first assertion reddens.
+    }
+
+    private static ArmorDefinition elytra() {
+        return new ArmorDefinition("elytra", "Elytra", Rarity.RARE, "elytra", ArmorSlot.CHEST, 0, List.of(),
+                java.util.Optional.of("elytra"), java.util.Optional.empty(), List.of(), true, ArmorDefinition.Wear.GLIDE,
+                java.util.Optional.of("Elytra"));
+    }
+
+    /** E9: the elytra's whole tooltip, unenchanted and with a stamp a dev command could write: no score, no Defense. */
+    @Test
+    void theElytrasTooltip_isItsFooterAlone_evenWithAStamp() {
+        List<String> plainLore = ArmorLore.build(elytra(), 0.0, List.of(), java.util.OptionalInt.of(500)).stream()
+                .map(ArmorLoreTest::plain).toList();
+        System.out.println("ELYTRA TOOLTIP " + plainLore);
+        assertEquals(List.of("", "Rare Elytra"), plainLore, "the assembler's blank above the footer, then the footer");
+        assertEquals(List.of("", "Rare Chestplate"), ArmorLore.build(new ArmorDefinition("elytra", "Elytra", Rarity.RARE,
+                        "elytra", ArmorSlot.CHEST, 0, List.of())).stream().map(ArmorLoreTest::plain).toList(),
+                "control: with no footer_noun the slot's noun is used");
+        // Mutation (8): footerNoun ignores the piece's own word -> "Rare Chestplate" -> reddens.
     }
 
     @Test

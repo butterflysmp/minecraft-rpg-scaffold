@@ -69,6 +69,7 @@ public final class ShippedDurability {
             Map.entry("diamond_spear", 1561),   // 2026-12-14: read from the regenerated 26.3 reports, as diamond_sword
             Map.entry("diamond_sword", 1561),
             Map.entry("echo_shard", 0),
+            Map.entry("elytra", 432),   // 2026-12-19: READ, javap on the 26.3 server jar, Items.ELYTRA: durability(432)
             Map.entry("emerald", 0),
             Map.entry("glass_bottle", 0),
             Map.entry("golden_axe", 32),

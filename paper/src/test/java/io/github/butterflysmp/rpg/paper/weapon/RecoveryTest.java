@@ -192,7 +192,7 @@ class RecoveryTest {
                     roster), a.id() + ": slot 1");
             checked++;
         }
-        assertEquals(36, checked, "the control: every shipped piece was asked (RESTATED 2026-12-19: + voidren, 32 -> 36; 2026-12-03: + wither_rot)");
+        assertEquals(37, checked, "the control: every shipped piece was asked (RESTATED 2026-12-19: + the elytra, 36 -> 37; RESTATED 2026-12-19: + voidren, 32 -> 36; 2026-12-03: + wither_rot)");
         for (GearClass weapon : List.of(GearClass.MELEE, GearClass.MAGE, GearClass.RANGER, GearClass.SUMMONER, GearClass.SHIELD)) {
             assertFalse(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, weapon, roster).stream()
                     .anyMatch(x -> x.enchantId().equals("recovery")), "never in a " + weapon + " pool");

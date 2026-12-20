@@ -1,0 +1,40 @@
+# THE ELYTRA, ONE OF OUR ITEMS (the seat's brief E1 to E10, 2026-12-19).
+#
+# Ben, verbatim, 2026-12-19: "Next I want the elytra to become one of our items.
+# 1. Rare item
+# 2. This might already be the case but support for repairing it in our anvil with phantom membrane"
+# His answers to the seat's four questions, each as chosen:
+#   "None (Recommended)"                 0 Defense, as in the normal game: wearing it gives up the chestplate's Defense and
+#                                        any 4-piece set bonus
+#   "Enchants only"                      it rolls chest armour enchants, has no gear score and never counts toward his
+#                                        own gear score (no seat in the best five)
+#   "Gliding only (Recommended)"         1 durability a second in the air, as in the normal game; a hit does not wear it;
+#                                        it stops gliding at 1 durability left and never breaks
+#   "Convert them all (Recommended)"     every elytra becomes ours when it enters an inventory or its owner logs in; it
+#                                        keeps the same share of its bar, loses any normal-game enchantments, rolls ours
+#
+# A STANDALONE PIECE: one `piece:`, no `pieces:`, no `set_bonus:` (ArmorLoader's standalone form). It belongs to NO set, so
+# it never counts toward or completes one.
+#
+# Its id IS its material, so an UNTAGGED elytra (one from an End ship, or held before this update) resolves to this piece
+# too, by the one armour lookup, until arrival converts it.
+#
+# Its repair row is in repair.yml (elytra: [phantom_membrane], BEN). Its durability is Rare's (durability.yml); the normal
+# game's is 432 (READ, the 26.3 server jar, Items.ELYTRA).
+#
+# NO flavor: a flair line is Ben's alone, and he gave none. NO recipe and no loot source of ours: the normal game's End
+# ships are the source.
+
+rarity: rare                        # BEN ("Rare item")
+
+piece:
+  slot: chest                       # the normal game's: the elytra is worn in the chest
+  id: elytra
+  material: elytra
+  display_name: "Elytra"            # the normal game's own name
+  defense: 0                        # BEN ("None"): a 0 Defense piece shows no Defense line
+  craft_result: elytra              # BEN ("Convert them all"): an untagged elytra arriving in an inventory becomes this
+  unscored: true                    # BEN ("Enchants only"): no gear score, no seat in the best five
+  wear: glide                       # BEN ("Gliding only"): a hit wears it nothing; the normal game's glide wear is floored
+                                    # at 1 use left, our Unbreaking applied
+  footer_noun: "Elytra"             # the footer reads "Rare Elytra", never "Rare Chestplate"

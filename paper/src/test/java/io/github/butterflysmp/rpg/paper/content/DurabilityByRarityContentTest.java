@@ -86,7 +86,7 @@ class DurabilityByRarityContentTest {
         System.out.println("DURABILITY COUNTS durable=" + durable + " not=" + notDurable.size() + " (accessories "
                 + accessories + ") total=" + gear.size() + " byKindAndRarity=" + byKind);
         System.out.println("DURABILITY NOT DURABLE " + notDurable);
-        assertEquals(98, durable, "the durable shipped items, executed");   // RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces, diamond armour, durable: 94 -> 98
+        assertEquals(99, durable, "the durable shipped items, executed");   // RESTATED 2026-12-19 (the elytra, Rare, 432 vanilla): 98 -> 99. RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces, diamond armour, durable: 94 -> 98
         assertEquals(23, notDurable.size(), "the shipped items with no durability: 13 weapons and 10 accessories, executed");   // RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
         assertEquals(10, accessories, "CONTROL: every accessory file loaded, the dev ones included");
     }

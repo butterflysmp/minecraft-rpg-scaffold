@@ -152,5 +152,5 @@ class CataloguePreDiscoveredTest {
     // RESTATED 2026-12-18 (Ben: + buckler), common, listed: COMMON 65 -> 66, TOTAL 111 -> 112.
     // RESTATED 2026-12-19 (the Voidren set, V1): + the four voidren pieces, rare, listed: RARE 9 -> 13, TOTAL 112 -> 116.
     // RESTATED 2026-12-19 (the Voidren Eye weapon deleted): - voidren_eye, epic, was listed: EPIC 4 -> 3, TOTAL 116 -> 115.
-    private static final int COMMON = 66, UNCOMMON = 30, RARE = 13, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 115;
+    private static final int COMMON = 66, UNCOMMON = 30, RARE = 14, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 116;   // RESTATED 2026-12-19 (the elytra, Rare: + 1): RARE 13 -> 14, TOTAL 115 -> 116
 }

@@ -199,7 +199,7 @@ class ManaBatteryTest {
                     roster), a.id() + ": slot 1");
             checked++;
         }
-        assertEquals(36, checked, "the control: every shipped piece was asked (RESTATED 2026-12-19: + voidren, 32 -> 36; 2026-12-03: + wither_rot)");
+        assertEquals(37, checked, "the control: every shipped piece was asked (RESTATED 2026-12-19: + the elytra, 36 -> 37; RESTATED 2026-12-19: + voidren, 32 -> 36; 2026-12-03: + wither_rot)");
         assertFalse(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.MELEE, roster).stream()
                 .anyMatch(x -> x.enchantId().equals("mana_battery")), "and never in a weapon's pool");
     }

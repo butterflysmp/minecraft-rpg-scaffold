@@ -106,7 +106,8 @@ class ToolDurabilityWiringTest {
         assertTrue(has(wear, ": ToolWear.decide(ours, current, amount, max.getAsInt(), unbreaking,"));
         assertTrue(has(wear, "if (decision.action() == ToolWear.Action.CANCEL) cancel.run();"));
         assertTrue(has(wear, "if (decision.action() == ToolWear.Action.SET) setDamage.accept(decision.amount());"));
-        assertTrue(has(wear, "if (decision.tellPlayer() && player != null && !weapon) ToolBrokenNotice.notify(player, cooldowns);"));
+        // RESTATED 2026-12-19 (the elytra, E5): the tool notice is not said for a glide piece, which has the armour's; was "&& !weapon)".
+        assertTrue(has(wear, "if (decision.tellPlayer() && player != null && !weapon && !glide) ToolBrokenNotice.notify(player, cooldowns);"));
         int decided = at(wear, "ToolWear.Decision decision = ");
         assertTrue(wear.subList(decided, wear.size()).stream().noneMatch(line -> line.contains("return;")),
                 "no return between the decision and the notice can skip it");

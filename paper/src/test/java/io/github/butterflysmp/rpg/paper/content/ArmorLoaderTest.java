@@ -48,6 +48,9 @@ class ArmorLoaderTest {
     private static final List<String> SHIPPED_TIERS =
             List.of("chainmail", "copper", "diamond", "golden", "iron", "leather", "netherite", "voidren", "wither_rot");   // voidren: 2026-12-19 (V1)
 
+    /** The STANDALONE files that ship, one piece each (the elytra, 2026-12-19). Compared with what is discovered. */
+    private static final List<String> SHIPPED_STANDALONE = List.of("elytra");
+
     @TempDir
     Path dir;
 
@@ -109,10 +112,13 @@ class ArmorLoaderTest {
                 .map(f -> f.getName().substring(0, f.getName().length() - 4))
                 .sorted()
                 .toList();
-        assertEquals(SHIPPED_TIERS, discovered,
+        List<String> expected = new java.util.ArrayList<>(SHIPPED_TIERS);
+        expected.addAll(SHIPPED_STANDALONE);
+        assertEquals(expected.stream().sorted().toList(), discovered,
                 "the shipped tiers changed; update SHIPPED_TIERS and the roster count deliberately");
 
-        assertEquals(discovered.size() * ArmorSlot.values().length, registry.size(),
+        // 2026-12-19 (the elytra): every TIER yields four, every STANDALONE file one. 9 x 4 + 1 = 37.
+        assertEquals(SHIPPED_TIERS.size() * ArmorSlot.values().length + SHIPPED_STANDALONE.size(), registry.size(),
                 "every shipped tier must yield all four slots -- a short count means a tier was "
                         + "skipped, and its own warning will say which");
         // Mutation: point the loader at a nonexistent directory -> the non-empty assertion reddens.
@@ -140,6 +146,7 @@ class ArmorLoaderTest {
                 assertTrue(piece.material().startsWith("diamond_"), piece.id() + " is on diamond (BEN)");
                 continue;
             }
+            // The elytra (2026-12-19) is a standalone piece of no set; its id is its material too, checked below.
             assertEquals(piece.material(), piece.id(),
                     "an armor piece's id is its material token, not its filename");
         }
@@ -175,7 +182,9 @@ class ArmorLoaderTest {
             }
         }
         assertEquals(36, checked, "the control: nine sets of four were each read (2026-12-03: + wither_rot; 2026-12-19: + voidren, 32 before)");
-        assertEquals(36, registry.size(), "and no piece ships outside Ben's table (2026-12-19: 36, + voidren's four; 32 before)");
+        assertEquals(0.0, registry.find("elytra").orElseThrow().defense(), 0.0, "the elytra: BEN, \"None\" (2026-12-19)");
+        assertEquals(37, registry.size(), "and no piece ships outside Ben's table (RESTATED 2026-12-19: 36 -> 37, + the elytra;"
+                + " 2026-12-19: 36, + voidren's four; 32 before)");
         // Mutation: swap leather's 8 and 7 in the content file -> reddens on the chestplate row.
     }
 
@@ -343,6 +352,12 @@ class ArmorLoaderTest {
                         "wither_rot_bolt", "wither_rot_strike"), 4));
         int checked = 0;
         for (ArmorDefinition piece : registry.all()) {
+            if (piece.id().equals("elytra")) {   // 2026-12-19: a standalone piece of NO set, so no bonus
+                assertEquals(java.util.Optional.empty(), piece.set(), "the elytra belongs to no set");
+                assertEquals(List.of(), piece.setBonus());
+                checked++;
+                continue;
+            }
             // The tier is the id's prefix up to the slot noun (wither_rot_helmet -> wither_rot; diamond_helmet -> diamond).
             String tier = piece.id().substring(0, piece.id().lastIndexOf('_'));
             assertEquals(java.util.Optional.of(tier), piece.set(), piece.id() + ": its set is its tier file");
@@ -362,7 +377,8 @@ class ArmorLoaderTest {
             assertEquals(expected == null ? List.of() : List.of(expected), piece.setBonus(), piece.id());
             checked++;
         }
-        assertEquals(36, checked, "the control: every shipped piece was read (2026-12-03: + wither_rot; 2026-12-19: + voidren, 32 before)");
+        assertEquals(37, checked, "the control: every shipped piece was read (RESTATED 2026-12-19: 36 -> 37, + the elytra;"
+                + " 2026-12-03: + wither_rot; 2026-12-19: + voidren, 32 before)");
         assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50)),
                 registry.find("chainmail_helmet").orElseThrow().setBonus(),
                 "chainmail's 50% off the reload (C1, 2026-12-07; +50% quiver from Q3, 2026-11-25, until then)");

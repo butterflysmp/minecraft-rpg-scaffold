@@ -73,6 +73,7 @@ class RepairContentTest {
         ITEMS.put("crossbow", List.of("string"));
         ITEMS.put("stick", List.of("string"));
         ITEMS.put("shears", List.of("iron_ingot"));
+        ITEMS.put("elytra", List.of("phantom_membrane"));   // 2026-12-19 (the elytra, E7): BEN, and VANILLA too
     }
 
     @TempDir
@@ -112,7 +113,7 @@ class RepairContentTest {
         RepairTable t = shipped();
         assertEquals(FAMILIES, t.families(), "the families, in file order");
         assertEquals(ITEMS, t.items(), "the item rows, in file order");
-        assertEquals(List.of("INFO Loaded repair: 9 families, 5 items, 23 materials"), lines);
+        assertEquals(List.of("INFO Loaded repair: 9 families, 6 items, 24 materials"), lines);
     }
 
     /** Every row's line in the file says which it is: VANILLA, or SEAT PLACEHOLDER. Read off the file's own text. */
@@ -129,7 +130,7 @@ class RepairContentTest {
             assertTrue(line.contains(placeholder ? "# SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN" : "# VANILLA"),
                     name + ": " + line);
         }
-        assertEquals(14, rows, "CONTROL: every row of both kinds was read");
+        assertEquals(15, rows, "CONTROL: every row of both kinds was read (RESTATED 2026-12-19: + elytra, 14 -> 15)");
     }
 
     /**
@@ -174,7 +175,7 @@ class RepairContentTest {
             }
         }
         System.out.println("REPAIR COUNTS durable=" + durable + " not=" + notDurable + " rows=" + byRow);
-        assertEquals(98, durable, "the durable shipped items, executed (DurabilityByRarityContentTest's 98; RESTATED 2026-12-19: 94 -> 98, + the four voidren pieces)");
+        assertEquals(99, durable, "the durable shipped items, executed (DurabilityByRarityContentTest's 99; RESTATED 2026-12-19: 98 -> 99, + the elytra; RESTATED 2026-12-19: 94 -> 98, + the four voidren pieces)");
         assertEquals(23, notDurable, "and the 23 with none");   // RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
         TreeSet<String> allRows = new TreeSet<>(t.items().keySet());
         t.families().keySet().forEach(f -> allRows.add(f + "*"));
@@ -225,7 +226,7 @@ class RepairContentTest {
         RepairTable t = new RepairLoader(log(), RepairContentTest::isItem).load(f, jar);
         assertEquals(FAMILIES, t.families(), "a refused file falls back to the jar's copy");
         assertEquals(2, lines.size(), String.valueOf(lines));
-        assertEquals("INFO Loaded repair from the jar's own copy: 9 families, 5 items, 23 materials", lines.get(1));
+        assertEquals("INFO Loaded repair from the jar's own copy: 9 families, 6 items, 24 materials", lines.get(1));
         return lines.get(0);
     }
 

@@ -52,10 +52,14 @@ public final class ToolDurability {
      */
     public static void floorVanillaWear(ItemStack item, int amount, IntConsumer setDamage, Runnable cancel,
                                         Player player, Keys keys, CooldownTracker cooldowns,
+                                        io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor,
                                         java.util.function.BooleanSupplier chargedHit) {
         OptionalInt max = WeaponDurability.maxOf(item);
         if (max.isEmpty()) return;
-        boolean ours = ToolItems.toolId(item, keys).isPresent();
+        // THE ELYTRA (BEN, 2026-12-19: "Gliding only"): a glide piece of ours (ArmorWear.floorsVanillaWear, core) is floored
+        // here exactly as a tool is, its own Unbreaking rolled; its crossing tells him with the ARMOUR notice.
+        boolean glide = ArmorDurability.floorsVanillaWear(item, keys, armor);
+        boolean ours = ToolItems.toolId(item, keys).isPresent() || glide;
         boolean weapon = !ours && WeaponItems.weaponId(item, keys).isPresent();
         int current = WeaponDurability.damageOf(item);
         // T1 (amendment 1): OUR Unbreaking, read off THE TOOL's own stack, rolled per point the way ShieldDurability draws.
@@ -70,7 +74,8 @@ public final class ToolDurability {
         if (decision.action() == ToolWear.Action.CANCEL) cancel.run();
         if (decision.action() == ToolWear.Action.SET) setDamage.accept(decision.amount());
         if (decision.tellPlayer() && player != null && weapon) BrokenNotice.notify(player, cooldowns);
-        if (decision.tellPlayer() && player != null && !weapon) ToolBrokenNotice.notify(player, cooldowns);
+        if (decision.tellPlayer() && player != null && !weapon && !glide) ToolBrokenNotice.notify(player, cooldowns);
+        if (decision.tellPlayer() && player != null && glide) ArmorBrokenNotice.notify(player, cooldowns);
     }
 
     /** Is this use of {@code item} by {@code player} refused: a broken tool of ours, outside creative? */

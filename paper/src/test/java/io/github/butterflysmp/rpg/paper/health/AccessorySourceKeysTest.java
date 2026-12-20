@@ -108,8 +108,8 @@ class AccessorySourceKeysTest {
             others.add(io.github.butterflysmp.rpg.core.build.FragmentSlots.sourceKey(slot));
         }
         others.add(io.github.butterflysmp.rpg.core.progression.LevelBonus.SOURCE);
-        File[] tiers = new File("src/main/resources/content/armor").listFiles((d, n) -> n.endsWith(".yml"));
-        assertTrue(tiers != null && tiers.length == 9, "control: the nine shipped tiers are found (RESTATED 2026-12-19: + voidren, 8 -> 9; 2026-12-03: + wither_rot)");
+        File[] tiers = new File("src/main/resources/content/armor").listFiles((d, n) -> n.endsWith(".yml") && !n.equals("elytra.yml"));   // 2026-12-19: the elytra is a piece of no set, so no set key
+        assertTrue(tiers != null && tiers.length == 9, "control: the nine shipped tiers are found (2026-12-19: elytra.yml, a standalone piece, is not a tier and is filtered out; RESTATED 2026-12-19: + voidren, 8 -> 9; 2026-12-03: + wither_rot)");
         assertTrue(others.contains("level") && others.contains("accessory:0") && others.contains("CHEST"),
                 "control: the level, accessory and slot keys are in the list");
         for (File f : Objects.requireNonNull(tiers)) {

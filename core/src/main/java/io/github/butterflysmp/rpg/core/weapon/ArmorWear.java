@@ -38,6 +38,32 @@ public final class ArmorWear {
     }
 
     /**
+     * THE ELYTRA (Ben, 2026-12-19: "Gliding only"): does a qualifying hit wear THIS piece? Only a piece worn by hits
+     * ({@link ArmorDefinition.Wear#HIT}, every piece before the elytra). A glide piece takes nothing from a hit.
+     */
+    public static boolean wearsOnHit(ArmorDefinition piece) {
+        return piece.wear() == ArmorDefinition.Wear.HIT;
+    }
+
+    /**
+     * Is the normal game's own wear on this piece CANCELLED (D4', ours replaces it)? Yes for a hit-worn piece, as before;
+     * no for a glide piece, whose normal-game wear is the only wear it has.
+     */
+    public static boolean cancelsVanillaWear(ArmorDefinition piece) {
+        return piece.wear() == ArmorDefinition.Wear.HIT;
+    }
+
+    /**
+     * Is the normal game's own wear on this piece let through the tools' floor ({@link ToolWear#decide} with {@code ours}
+     * true: never below 1 use left, our Unbreaking rolled)? Exactly the glide pieces. The paper side passes this as
+     * {@code ToolWear.decide}'s {@code ours}; a piece for which it answered no would be left to the normal game, which
+     * takes it to 0 left and destroys it.
+     */
+    public static boolean floorsVanillaWear(ArmorDefinition piece) {
+        return piece.wear() == ArmorDefinition.Wear.GLIDE;
+    }
+
+    /**
      * One piece's new damage after a qualifying hit, or empty when it does not wear: it has no durability, it is
      * already broken, or Unbreaking spared it.
      *

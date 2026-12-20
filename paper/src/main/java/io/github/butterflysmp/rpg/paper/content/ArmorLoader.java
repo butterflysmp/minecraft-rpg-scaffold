@@ -62,10 +62,24 @@ public final class ArmorLoader {
 
     public ArmorLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon,
                        java.util.function.Predicate<String> isLoadedElement) {
+        this(log, isLoadedSummon, isLoadedElement, YamlConfiguration::loadConfiguration);
+    }
+
+    /**
+     * How one file is read. Production always reads with {@code YamlConfiguration.loadConfiguration}; this
+     * package-private form exists so a test can hand in a reader that THROWS (the seat's amendment 1, 2026-12-19,
+     * ArmorStandaloneLoaderTest), which is the only way the "could not be loaded" arm below is ever exercised.
+     */
+    ArmorLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon,
+                java.util.function.Predicate<String> isLoadedElement,
+                java.util.function.Function<File, YamlConfiguration> reader) {
         this.log = log;
         this.isLoadedSummon = isLoadedSummon;
         this.isLoadedElement = isLoadedElement;
+        this.reader = reader;
     }
+
+    private final java.util.function.Function<File, YamlConfiguration> reader;
 
     public ArmorRegistry loadAll(File armorDir) {
         ArmorRegistry registry = new ArmorRegistry();
@@ -76,21 +90,35 @@ public final class ArmorLoader {
         int skippedFiles = 0;
         int skippedPieces = 0;
         for (File f : files) {
+            // 0 means "not read": the file's load itself threw, so what it defines is not known.
+            int defines = 0;
             try {
-                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(f);
-                for (ArmorDefinition piece : parseTier(tierOf(f), yaml)) {
+                // THE LOAD IS INSIDE THE GUARD (the seat's amendment 1, 2026-12-19): a file whose read throws costs
+                // that file, never the whole armour load at enable. It sat here until #618 moved it out to count the
+                // pieces; the count is now taken after the read, inside the same try.
+                YamlConfiguration yaml = reader.apply(f);
+                // A STANDALONE file (piece:) defines one piece; a tier file (pieces:) four. Decided before parsing, so
+                // the warning names what THIS file cost.
+                defines = yaml.contains(PIECE) ? 1 : ArmorSlot.values().length;
+                List<ArmorDefinition> parsed = yaml.contains(PIECE) ? List.of(parseStandalone(tierOf(f), yaml))
+                        : parseTier(tierOf(f), yaml);
+                for (ArmorDefinition piece : parsed) {
                     registry.register(piece);
                 }
             } catch (RuntimeException ex) {
                 skippedFiles++;
-                skippedPieces += ArmorSlot.values().length;
+                // An unread file is COUNTED as a tier's four in the tally, as the base did (CC's call): the tally
+                // names a loss, and four is the most one file can cost. Its own warning says the count is not known.
+                skippedPieces += defines == 0 ? ArmorSlot.values().length : defines;
                 // Naming the piece count is the point of this message. "Skipping malformed armor
                 // 'diamond.yml'" understates the loss by a factor of four, and a roster that is
                 // four pieces short does not look broken from in-game -- it looks like a tier
                 // nobody has authored yet.
-                log.warning("Skipping malformed armor tier '" + f.getName() + "': " + ex.getMessage()
-                        + " -- this file defines " + ArmorSlot.values().length
-                        + " pieces, and ALL of them are now missing.");
+                String cost = defines == 0
+                        ? " -- this file could not be read, so the pieces it defines are not known; ALL of them are now missing."
+                        : defines == 1 ? " -- this file defines 1 piece, and it is now missing."
+                        : " -- this file defines " + defines + " pieces, and ALL of them are now missing.";
+                log.warning("Skipping malformed armor tier '" + f.getName() + "': " + ex.getMessage() + cost);
             }
         }
         if (skippedFiles > 0) {
@@ -147,12 +175,80 @@ public final class ArmorLoader {
                 throw new IllegalArgumentException("armor tier '" + tier + "' is missing its '"
                         + key + "' piece");
             }
-            parsed.add(parsePiece(tier, slot, piece, rarity, flavor, setBonus));
+            parsed.add(parsePiece(tier, slot, piece, rarity, flavor, setBonus, Optional.of(tier)));
         }
         // "A set with fewer than four pieces" (B1) cannot load: the slot walk above refuses the tier at the first
         // missing slot, so every set that reaches the registry has exactly one piece per slot.
         return parsed;
     }
+
+    /** The key of a STANDALONE file's one piece (the elytra, 2026-12-19), beside a tier file's {@link #PIECES}. */
+    static final String PIECE = "piece";
+
+    /** The key, inside a standalone {@link #PIECE}, naming the one slot it is worn in. */
+    static final String SLOT = "slot";
+
+    /**
+     * A STANDALONE FILE: ONE PIECE THAT BELONGS TO NO SET (the elytra, Ben, 2026-12-19: "the elytra to become one of our
+     * items"). Beside the four-piece tier, not instead of it: a file holding {@code piece:} is this form, and every other
+     * file is still a tier, refused whole without all four slots.
+     *
+     * <pre>
+     *   rarity: rare          # top level, as in a tier file; so is flavor:
+     *   piece:
+     *     slot: chest         # head, chest, legs or feet: REQUIRED
+     *     material: elytra    # and every key a tier's piece takes (id, display_name, defense, craft_result, ...)
+     * </pre>
+     *
+     * <p>Refused WHOLE, each naming the file and the key: {@code piece:} beside {@code pieces:} (which form is it?), a
+     * {@code set_bonus:} (a piece of no set has no set to give a bonus), a {@code piece:} that is not a section, and a
+     * {@code slot:} that is missing or not one of the four. The piece's {@code set} is EMPTY, so {@code ArmorSetDecision}
+     * skips it and it never counts toward, or completes, any set.
+     */
+    private ArmorDefinition parseStandalone(String file, ConfigurationSection s) {
+        if (s.contains(PIECES)) {
+            throw new IllegalArgumentException("armor file '" + file + "' has both '" + PIECE + ":' and '" + PIECES
+                    + ":'; a standalone piece is one '" + PIECE + ":' and a tier is four '" + PIECES + ":'");
+        }
+        if (s.contains(SET_BONUS)) {
+            throw new IllegalArgumentException("armor file '" + file + "' is a standalone '" + PIECE + ":' with a '"
+                    + SET_BONUS + ":'; a piece of no set has no set bonus");
+        }
+        ConfigurationSection piece = s.getConfigurationSection(PIECE);
+        if (piece == null) {
+            throw new IllegalArgumentException("armor file '" + file + "' has a '" + PIECE
+                    + ":' that is not a section of keys");
+        }
+        String slotToken = piece.getString(SLOT);
+        if (slotToken == null || slotToken.isBlank()) {
+            throw new IllegalArgumentException("armor file '" + file + "' piece has no '" + SLOT + ":'; it must be one of "
+                    + slotTokens());
+        }
+        ArmorSlot slot = null;
+        for (ArmorSlot candidate : ArmorSlot.values()) {
+            if (candidate.name().equalsIgnoreCase(slotToken.trim())) slot = candidate;
+        }
+        if (slot == null) {
+            throw new IllegalArgumentException("armor file '" + file + "' piece has unknown '" + SLOT + ": " + slotToken
+                    + "'; it must be one of " + slotTokens());
+        }
+        Rarity rarity = rarity(s.getString("rarity", "common"), file);
+        if (s.isString("flavor")) {
+            log.warning("Armor file '" + file + "' has a scalar 'flavor:'; it must be a YAML list "
+                    + "(one '- ' item per line). Ignoring it.");
+        }
+        return parsePiece(file, slot, piece, rarity, s.getStringList("flavor"), List.of(), Optional.empty());
+    }
+
+    /** {@code [head, chest, legs, feet]}, for a refusal. */
+    private static List<String> slotTokens() {
+        return Arrays.stream(ArmorSlot.values()).map(x -> x.name().toLowerCase(java.util.Locale.ROOT)).toList();
+    }
+
+    /** The elytra's three keys on a piece (2026-12-19): each absent is the value every piece before it had. */
+    static final String UNSCORED = "unscored";
+    static final String WEAR = "wear";
+    static final String FOOTER_NOUN = "footer_noun";
 
     /** The key of a tier's set bonus list. */
     static final String SET_BONUS = "set_bonus";
@@ -313,7 +409,8 @@ public final class ArmorLoader {
     static final String PIECE_ID = "id";
 
     private ArmorDefinition parsePiece(String tier, ArmorSlot slot, ConfigurationSection s,
-                                       Rarity rarity, List<String> flavor, List<ArmorSetBonus> setBonus) {
+                                       Rarity rarity, List<String> flavor, List<ArmorSetBonus> setBonus,
+                                       Optional<String> set) {
         // The material is REQUIRED and has no default, unlike every other loader's material key.
         // It cannot have one: it is also the id, so a default would give two tiers the same id and
         // the second would be refused by the registry as a duplicate -- a confusing way to report a
@@ -332,6 +429,9 @@ public final class ArmorLoader {
         // inventing a number the file never asked for. (Until 2026-11-25 ArmorConsistency then reported the
         // mismatch against vanilla; under A1 the authored number IS the Defense, so a missing key is a piece
         // worth 0, and the tooltip's "Defense: 0" is the only signal.)
+        // 2026-12-19 (the elytra, E9: "A piece with 0 Defense shows no Defense line"): THAT SIGNAL IS GONE. A missing key now
+        // reads in game as a piece with no Defense line, like the elytra's authored 0. What still catches it for shipped
+        // content is ArmorLoaderTest.everyShippedPieceAuthorsBensDefense, which pins every shipped piece's number.
         double defense = s.getDouble("defense", 0.0);
 
         // THE CLAIM IS READ FROM THIS SLOT'S SECTION, never from the tier file's top level.
@@ -359,8 +459,30 @@ public final class ArmorLoader {
             }
         }
 
+        // THE ELYTRA'S THREE KEYS (2026-12-19), read on any piece, each absent as every piece before it:
+        //   unscored: true      carries no gear score and takes no seat (BEN: "Enchants only")       default false
+        //   wear: glide         worn by the normal game's gliding, never by a hit (BEN: "Gliding only")  default hit
+        //   footer_noun: "..."  the footer's kind word, in place of the slot's noun                   default the slot's
+        // A non-boolean unscored and an unknown wear are refused by name, never read as the default.
+        if (s.contains(UNSCORED) && !s.isBoolean(UNSCORED)) {
+            throw new IllegalArgumentException("armor tier '" + tier + "' piece '"
+                    + slot.name().toLowerCase(java.util.Locale.ROOT) + "' has an '" + UNSCORED
+                    + ":' that is not true/false: " + s.get(UNSCORED));
+        }
+        boolean unscored = s.getBoolean(UNSCORED, false);
+        ArmorDefinition.Wear wear = ArmorDefinition.Wear.HIT;
+        if (s.contains(WEAR)) {
+            wear = ArmorDefinition.Wear.fromToken(s.getString(WEAR));
+            if (wear == null) {
+                throw new IllegalArgumentException("armor tier '" + tier + "' piece '"
+                        + slot.name().toLowerCase(java.util.Locale.ROOT) + "' has unknown '" + WEAR + ": "
+                        + s.get(WEAR) + "'; it must be hit or glide");
+            }
+        }
+        Optional<String> footerNoun = Optional.ofNullable(s.getString(FOOTER_NOUN));
+
         return new ArmorDefinition(id, displayName, rarity, material, slot, defense, flavor,
-                craftResult, Optional.of(tier), setBonus);
+                craftResult, set, setBonus, unscored, wear, footerNoun);
     }
 
     /** Unknown rarity throws, which the caller turns into a named, skipped file. */
