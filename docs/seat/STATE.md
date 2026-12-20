@@ -5378,3 +5378,11 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **#617 is LIGHT:** one review, after the boot.
 - **Brief E filled** (base `u5/f-gear-score-floor` `ff76a36d`) and **builder E launched** (Opus, worktree): branch `u5/g-elytra`.
 - **Gate rows owed, added:** the floor (`/rpg gearscore show` reads "Next drop rolls in: <his score>.."; several gives, none below his score); the Blaze rows as entry 148.
+
+### 2026-12-19, 21:53 (clock read). BEN ASKS FOR THE MOB DROP RATES, THEN RULES THREE; BRIEF D DRAFTED, QUEUED
+
+- **Ben:** "Of all the items that drop from mobs, give me the drop rates". Answered from `content/loot/world/drops.yml` and `loot/cascade.yml` READ at `ff76a36d`: skeleton Bone Club 0.025; blaze Blaze Lantern 0.025; Piglin Brute Piglin Belt 0.15; barter Blast Fungus 0.05 (the seat's placeholder of 2026-12-15, still open); the dragon's reward (Plume 0.02, else one epic). Told: player-credited kills only, the exact vanilla type, never our own mobs, a summon rolls nothing, no Looting.
+- **Ben, verbatim, 2026-12-19:** "decrease the chance of the piglin belt to 2.5%" / "decrease the chance of the bone club to 1 in 100" / "decrease the chance of the blaze lantern to 1 in 100".
+- **The seat's reading, to be told to Ben:** the three `mob_death` rules only (brute 0.15 to 0.025; skeleton 0.025 to 0.01; blaze 0.025 to 0.01). The chest rules for the same items stay (Bone Club 20% in dungeon chests; Piglin Belt 10% in bastion chests).
+- **Brief D** drafted (scratch `u5/brief-drop-rates.md`, 62 lines, counted; base placeholders unfilled): branch `u5/h-drop-rates`, expected LIGHT. **QUEUED** behind the elytra: both may touch `docs/PLAYTEST.md` and past gates' number tests.
+- CI on `ff76a36d` (#617 restacked): to be read at the next entry.
