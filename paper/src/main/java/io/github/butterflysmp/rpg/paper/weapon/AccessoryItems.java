@@ -56,14 +56,18 @@ public final class AccessoryItems {
             // first active at its starts_at and every later one LOCKED. GuaranteedEnchant BUILDS that state; nothing is
             // drawn, rolled or unlocked. The eight declare none and take neither branch below, so their mint is byte for
             // byte what it was.
-            if (accessory.enchantable()) EnchantItems.write(meta, GuaranteedEnchant.minted(accessory.enchants()), keys);
+            if (accessory.enchantable()) {
+                EnchantItems.write(meta, GuaranteedEnchant.minted(accessory.enchants()), keys);
+                stampMinted(meta, keys);   // amendment 1, A1: a minted accessory is new, so it is never converted
+            }
             refreshLore(meta, accessory, adapters);
         });
         return item;
     }
 
     /**
-     * Re-mint against the current definition. Only the id tag is carried: an accessory has no wear,
+     * Re-mint against the current definition. The id tag is carried, and (amendment 1, 2026-12-20) an enchantable
+     * accessory's bought levels and its conversion stamp ({@link #carryLadder}). An accessory has no wear,
      * no enchants and no score, so {@code GearItems.carryInstanceData}'s other four carries have
      * nothing to move -- and calling it anyway would invite a future carry (a score, say) onto a kind
      * ruled out of it.
@@ -81,10 +85,31 @@ public final class AccessoryItems {
                 List<AccessoryEnchant> declared = current.enchants();
                 EnchantItems.write(meta, honoured(declared, EnchantItems.read(oldMeta, adapters.keys()), adapters),
                         adapters.keys());
+                carryLadder(oldMeta, meta, adapters.keys());   // amendment 1, A1: AFTER the mint's stamp, which it replaces
                 refreshLore(meta, current, adapters);
             }
         });
         return fresh;
+    }
+
+    /**
+     * AN ENCHANTABLE ACCESSORY'S CONVERSION STAMP AT MINT (amendment 1, A1, the seat, 2026-12-20): a minted accessory is
+     * NEW, so it is stamped at the current step and never converted. META-LEVEL so a test drives it (amendment 2).
+     */
+    public static void stampMinted(ItemMeta meta, Keys keys) {
+        EnchantConversionItems.stamp(meta, io.github.butterflysmp.rpg.core.enchant.EnchantConversion.CURRENT_STEP, keys);
+    }
+
+    /**
+     * THE LADDER'S CARRY ON A RE-MINT (amendment 1, A1): the old accessory's conversion stamp, and ABSENT STAYS ABSENT.
+     * The re-mint calls {@link #mint}, which stamps the fresh meta; so an old accessory with no stamp has that stamp
+     * REMOVED here, and is still due its one conversion. The accessory's only carry beyond its id tag: the reasoning on
+     * {@link #remint} about not calling {@code carryInstanceData} stands.
+     */
+    public static void carryLadder(ItemMeta from, ItemMeta to, Keys keys) {
+        Integer step = from.getPersistentDataContainer().get(keys.enchantStep, PersistentDataType.INTEGER);
+        if (step != null) EnchantConversionItems.stamp(to, step, keys);
+        else EnchantConversionItems.unstamp(to, keys);
     }
 
     /**

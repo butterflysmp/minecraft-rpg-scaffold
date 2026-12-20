@@ -393,9 +393,11 @@ public final class GrindstoneMenu extends Menu {
             ItemStack item = getInventory().getItem(slot);
             GearDefinition gear = resolve(item);
             if (gear == null) continue;
-            if (EnchantConversionItems.convertIfDue(item, gear, viewer, adapters).isPresent()) {
-                getInventory().setItem(slot, GearItems.remint(item, gear, adapters));
-                any = true;
+            java.util.Optional<io.github.butterflysmp.rpg.core.enchant.EnchantConversion.Result> converted = EnchantConversionItems.convertIfDue(item, gear, viewer, adapters);
+            if (converted.isPresent()) {
+                getInventory().setItem(slot, GearItems.remint(item, gear, adapters));   // written back, stamp and all
+                // Amendment 1, A3: only a change he can see voids the press; a stamp-only conversion lets it go on.
+                if (converted.get().changed()) any = true;
             }
         }
         return any;

@@ -52,9 +52,40 @@ public final class EnchantConversionItems {
         return step == null ? 0 : step;
     }
 
-    /** Stamp {@code meta} at {@code step}. Called by the roll (a new item) and by a conversion. */
+    /** Stamp {@code meta} at {@code step}. Called by the roll (a new item), the accessory mint, and a conversion. */
     public static void stamp(ItemMeta meta, int step, Keys keys) {
         meta.getPersistentDataContainer().set(keys.enchantStep, PersistentDataType.INTEGER, step);
+    }
+
+    /** Remove the stamp: the accessory re-mint's "absent stays absent" ({@code AccessoryItems.carryLadder}). */
+    public static void unstamp(ItemMeta meta, Keys keys) {
+        meta.getPersistentDataContainer().remove(keys.enchantStep);
+    }
+
+    /**
+     * IS THIS META DUE A CONVERSION: core's four conditions read off the meta. META-LEVEL so a test drives it over a proxy
+     * meta (amendment 2, 2026-12-20: no unit test can build an ItemStack here).
+     */
+    public static boolean dueFor(ItemMeta meta, boolean holderKnown, Keys keys) {
+        if (meta == null) return false;
+        String raw = meta.getPersistentDataContainer().get(keys.enchantData, PersistentDataType.STRING);
+        return EnchantConversion.due(stepOf(meta, keys), EnchantItems.isRolled(meta, keys), EnchantCodec.readable(raw),
+                holderKnown);
+    }
+
+    /**
+     * Write a conversion's result onto {@code meta}: the stamp always, the new state only where a step changed it (a piece
+     * no step touched keeps its blob byte for byte), and then {@code redraw}, the item's lore function, which every
+     * enchant write is followed by (T9). {@code convertIfDue} passes {@code GearItems.refreshLore}; a test passes a
+     * counter, since no test can render lore without a server.
+     */
+    public static void writeConverted(ItemMeta meta, EnchantConversion.Result result, Keys keys,
+                                      java.util.function.Consumer<ItemMeta> redraw) {
+        stamp(meta, result.toStep(), keys);
+        if (result.changed()) {
+            EnchantItems.write(meta, result.state(), keys);
+            redraw.accept(meta);
+        }
     }
 
     /**
@@ -69,24 +100,14 @@ public final class EnchantConversionItems {
         Keys keys = adapters.keys();
         ItemMeta read = item.getItemMeta();
         int stamped = stepOf(read, keys);
-        String raw = read.getPersistentDataContainer().get(keys.enchantData, PersistentDataType.STRING);
-        if (!EnchantConversion.due(stamped, EnchantItems.isRolled(item, keys), EnchantCodec.readable(raw), holder != null)) {
-            return Optional.empty();
-        }
+        if (!dueFor(read, holder != null, keys)) return Optional.empty();
         boolean armour = GearItems.gearClassOf(definition) == GearClass.ARMOR;
         EnchantConversion.Result result = EnchantConversion.convert(stamped, EnchantItems.read(read, keys), armour,
                 () -> EnchantRollItems.freshRoll(item, definition, adapters));
 
         // THE ITEM FIRST (see the class note): the new state where a step changed it, and the stamp always. A piece whose
         // state no step touched keeps its blob byte for byte.
-        boolean changed = !result.state().equals(EnchantItems.read(read, keys));
-        item.editMeta(meta -> {
-            stamp(meta, result.toStep(), keys);
-            if (changed) {
-                EnchantItems.write(meta, result.state(), keys);
-                GearItems.refreshLore(meta, definition, adapters);   // every write redraws (T9); the caller re-mints too
-            }
-        });
+        item.editMeta(meta -> writeConverted(meta, result, keys, m -> GearItems.refreshLore(m, definition, adapters)));
 
         if (result.refundPoints() > 0) {
             refund(holder, result.refundPoints());
@@ -94,7 +115,8 @@ public final class EnchantConversionItems {
             holder.sendMessage(Component.text(EnchantConversion.chatLine(definition.displayName(), result.refundPoints()),
                     NamedTextColor.GRAY));
         }
-        adapters.log().info(EnchantConversion.logLine(holder.getName(), definition.id(), result));
+        // Amendment 1, A4: a stamp-only conversion (every item at a player's first login) logs nothing.
+        if (result.logged()) adapters.log().info(EnchantConversion.logLine(holder.getName(), definition.id(), result));
         return Optional.of(result);
     }
 

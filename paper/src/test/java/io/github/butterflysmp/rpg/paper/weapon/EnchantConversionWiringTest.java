@@ -76,12 +76,13 @@ class EnchantConversionWiringTest {
                 if (count(flat(PAPER.relativize(p)), "enchantStep") > 0) users.add(p.getFileName().toString());
             }
         }
-        assertEquals(List.of("Keys.java", "EnchantConversionItems.java", "GearItems.java"),
+        // RESTATED 2026-12-20 (amendment 1, A1): + AccessoryItems, whose mint stamps and whose remint carries.
+        assertEquals(List.of("Keys.java", "EnchantConversionItems.java", "GearItems.java", "AccessoryItems.java"),
                 users.stream().sorted((a, b) -> order(a) - order(b)).toList());
     }
 
     private static int order(String file) {
-        return List.of("Keys.java", "EnchantConversionItems.java", "GearItems.java").indexOf(file);
+        return List.of("Keys.java", "EnchantConversionItems.java", "GearItems.java", "AccessoryItems.java").indexOf(file);
     }
 
     /**
@@ -111,8 +112,13 @@ class EnchantConversionWiringTest {
     void theHolderIsPassedToCoresDue() throws IOException {
         String conv = body(flat(Path.of("weapon", "EnchantConversionItems.java")),
                 "public static Optional<EnchantConversion.Result> convertIfDue(ItemStack item, GearDefinition definition, Player holder,");
-        assertEquals(1, count(conv, "EnchantConversion.due(stamped, EnchantItems.isRolled(item, keys), EnchantCodec.readable(raw), holder != null)"), conv);
-        assertTrue(conv.indexOf("EnchantConversion.due(") < conv.indexOf("item.editMeta("), "decided before anything is written");
+        // RESTATED 2026-12-20 (amendment 2): the four conditions moved into the meta-level dueFor, which
+        // EnchantLadderCarryTest drives as behaviour; this pins that convertIfDue passes the holder to it.
+        assertEquals(1, count(conv, "if (!dueFor(read, holder != null, keys)) return Optional.empty();"), conv);
+        assertTrue(conv.indexOf("dueFor(") < conv.indexOf("item.editMeta("), "decided before anything is written");
+        String dueFor = body(flat(Path.of("weapon", "EnchantConversionItems.java")),
+                "public static boolean dueFor(ItemMeta meta, boolean holderKnown, Keys keys)");
+        assertEquals(1, count(dueFor, "EnchantConversion.due(stepOf(meta, keys), EnchantItems.isRolled(meta, keys), EnchantCodec.readable(raw), holderKnown);"), dueFor);
     }
 
     /**
@@ -137,6 +143,24 @@ class EnchantConversionWiringTest {
         assertTrue(strip.indexOf("if (convertTray()) {") >= 0
                 && strip.indexOf("if (convertTray()) {") < strip.indexOf("GrindstoneRefund.points(tray)"), "before the strip is priced");
         assertEquals(1, count(grind, "EnchantConversionItems.convertIfDue(item, gear, viewer, adapters)"));
+    }
+
+    /**
+     * AMENDMENT 1, A3 AND A4 (the seat, 2026-12-20): only a conversion that CHANGED the columns voids the table's click or
+     * the grindstone's press; a stamp-only one lets it go on. And only a changed or refunding one is logged. Which results
+     * are changed and logged is core's, executed in EnchantConversionTest; this pins that the three sites ask it.
+     */
+    @Test
+    void onlyAVisibleChangeVoidsTheActionOrIsLogged() throws IOException {
+        String menu = body(flat(Path.of("menu", "EnchantMenu.java")), "private boolean convertInputIfDue()");
+        assertEquals(1, count(menu, "return converted.get().changed();"), menu);
+        assertEquals(0, count(menu, "return true;"), "no other way to void the click");
+        String tray = body(flat(Path.of("menu", "GrindstoneMenu.java")), "private boolean convertTray()");
+        assertEquals(1, count(tray, "if (converted.get().changed()) any = true;"), tray);
+        assertEquals(1, count(tray, "any = true"), "no other way to void the press");
+        String conv = flat(Path.of("weapon", "EnchantConversionItems.java"));
+        assertEquals(1, count(conv, "if (result.logged()) adapters.log().info(EnchantConversion.logLine(holder.getName(), definition.id(), result));"));
+        assertEquals(1, count(conv, "adapters.log()"), "the one log call is the guarded one");
     }
 
     /**

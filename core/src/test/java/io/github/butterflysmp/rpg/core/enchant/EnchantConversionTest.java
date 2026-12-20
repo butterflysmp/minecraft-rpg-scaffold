@@ -154,6 +154,38 @@ class EnchantConversionTest {
                 EnchantConversion.logLine("Ben", "iron_sword", none));
     }
 
+    /**
+     * AMENDMENT 1, A3 AND A4 (the seat, 2026-12-20): a conversion that changed only the stamp is NOT a change the player
+     * can see: it voids no click and logs nothing. One that changed the columns, or refunded, is and does.
+     */
+    @Test
+    void aStampOnlyConversionIsUnchangedAndUnlogged_aRerollIsChangedAndLogged() {
+        Result stampOnly = EnchantConversion.convert(0, CHRONOS_CHEST, false, () -> FRESH);
+        assertFalse(stampOnly.changed(), "a weapon, tool, shield or accessory: stamp only");
+        assertFalse(stampOnly.logged(), "and nothing is logged");
+
+        Result reroll = EnchantConversion.convert(0, CHRONOS_CHEST, true, () -> FRESH);
+        assertTrue(reroll.changed());
+        assertTrue(reroll.logged());
+
+        // A helmet whose first two columns were empty: nothing removed, nothing refunded, but new columns he can see.
+        EnchantState helmet = new EnchantState(List.of(EnchantSlot.empty(), EnchantSlot.empty(),
+                slot(c("protection", 0)), slot(c("growth", 0))));
+        Result filled = EnchantConversion.convert(0, helmet, true, () -> FRESH);
+        assertEquals(List.of(), filled.removed());
+        assertEquals(0, filled.refundPoints());
+        assertTrue(filled.changed(), "the columns changed, so the click is void");
+        assertTrue(filled.logged(), "and it is logged");
+
+        // An armour piece whose fresh roll equals what it holds: nothing he can see changed.
+        Result same = EnchantConversion.convert(0, FRESH, true, () -> FRESH);
+        assertFalse(same.changed());
+        assertFalse(same.logged());
+
+        assertFalse(EnchantConversion.convert(1, CHRONOS_CHEST, true, () -> FRESH).changed(), "already current");
+        // Mutations: changed always true -> the first assertion reddens; logged() ignores changed -> "filled" reddens.
+    }
+
     @Test
     void theCodecSaysWhichBlobsItReads() {
         assertTrue(EnchantCodec.readable("v1;chronos=3:0"));

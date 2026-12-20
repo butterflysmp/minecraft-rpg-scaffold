@@ -79,8 +79,13 @@ public final class EnchantItems {
      */
     public static boolean isRolled(ItemStack item, Keys keys) {
         if (item == null || !item.hasItemMeta()) return false;
-        Byte flag = item.getItemMeta().getPersistentDataContainer()
-                .get(keys.enchantRolled, PersistentDataType.BYTE);
+        return isRolled(item.getItemMeta(), keys);
+    }
+
+    /** {@link #isRolled(ItemStack, Keys)} on a meta: the conversion ladder's read, which a test drives without a server. */
+    public static boolean isRolled(ItemMeta meta, Keys keys) {
+        if (meta == null) return false;
+        Byte flag = meta.getPersistentDataContainer().get(keys.enchantRolled, PersistentDataType.BYTE);
         return flag != null && flag == 1;
     }
 

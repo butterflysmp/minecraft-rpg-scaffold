@@ -47,11 +47,21 @@ public final class EnchantConversion {
 
     /**
      * What converting did: the step the item was at and the step it is at now, its new state, every candidate removed,
-     * and the XP points owed back for them.
+     * the XP points owed back for them, and whether the state the player sees CHANGED (amendment 1, A3: a stamp-only
+     * conversion, {@code changed} false, voids no click and logs nothing).
      */
-    public record Result(int fromStep, int toStep, EnchantState state, List<Removed> removed, int refundPoints) {
+    public record Result(int fromStep, int toStep, EnchantState state, List<Removed> removed, int refundPoints,
+                         boolean changed) {
         public Result {
             removed = List.copyOf(removed);
+        }
+
+        /**
+         * IS IT LOGGED (amendment 1, A4): only when a step changed the state or refunded something. A stamp-only
+         * conversion is every player's first login for every item he holds, and writes nothing.
+         */
+        public boolean logged() {
+            return changed || refundPoints > 0;
         }
     }
 
@@ -79,13 +89,13 @@ public final class EnchantConversion {
         if (state == null) throw new IllegalArgumentException("state required");
         if (freshRoll == null) throw new IllegalArgumentException("a fresh roll is required");
         int from = Math.max(0, stamped);
-        if (from >= CURRENT_STEP) return new Result(stamped, stamped, state, List.of(), 0);
+        if (from >= CURRENT_STEP) return new Result(stamped, stamped, state, List.of(), 0, false);
         EnchantState now = state;
         List<Removed> removed = new ArrayList<>();
         for (int step = from + 1; step <= CURRENT_STEP; step++) {
             now = applyStep(step, now, armour, freshRoll, removed);
         }
-        return new Result(from, CURRENT_STEP, now, removed, refundFor(removed));
+        return new Result(from, CURRENT_STEP, now, removed, refundFor(removed), !now.equals(state));
     }
 
     /** ONE STEP. Each step is named here; a step with no case is a build that forgot to write it, and it throws. */
@@ -134,7 +144,7 @@ public final class EnchantConversion {
     }
 
     /**
-     * THE SERVER LOG LINE, one per converted item, refund or not: the player, the item id, the steps, each removed
+     * THE SERVER LOG LINE, one per converted item whose result is {@link Result#logged()} (amendment 1, A4): the player, the item id, the steps, each removed
      * candidate with its column and level, and the points refunded. The shape a gate reads.
      */
     public static String logLine(String player, String itemId, Result result) {

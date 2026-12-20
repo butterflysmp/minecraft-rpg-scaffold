@@ -37,7 +37,10 @@ class TooltipRedrawSitesTest {
 
     private static final Pattern WRITE = Pattern.compile(
             "(EnchantItems|GearScoreItems)\\.(write|clear)\\(|^\\s*write\\(meta, rolled,");
-    private static final Pattern REDRAW = Pattern.compile("refreshLore\\(|remint\\(|finishEnchant\\(");
+    // + "redraw.accept(" 2026-12-20 (amendment 2 to the armour piece): EnchantConversionItems.writeConverted is META-LEVEL so a
+    // test drives it, and takes the lore function as a parameter named redraw; its one caller passes GearItems.refreshLore,
+    // pinned in EnchantConversionWiringTest, and EnchantLadderCarryTest executes that redraw runs after every changed write.
+    private static final Pattern REDRAW = Pattern.compile("refreshLore\\(|remint\\(|finishEnchant\\(|redraw\\.accept\\(");
 
     record Site(String where, boolean redraws) {}
 

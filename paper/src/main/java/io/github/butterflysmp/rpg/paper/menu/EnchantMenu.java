@@ -435,17 +435,18 @@ public final class EnchantMenu extends Menu {
      * VIEWER, and re-minted into the input slot, so the columns shown are the converted ones. A third writer of
      * {@code INPUT_SLOT} beside the click's re-mint and {@code returnEverything}; {@link #render} still never writes it.
      *
-     * @return true when it converted (the caller's click, if any, is then void: it was aimed at the old columns)
+     * @return true when the conversion CHANGED the columns (the caller's click, if any, is then void: it was aimed at the
+     *         old columns). A stamp-only conversion returns false and the click goes on (amendment 1, A3). Either way a
+     *         converted item is re-minted and written back here, so its stamp never rests on the slot's mirror.
      */
     private boolean convertInputIfDue() {
         ItemStack placed = getInventory().getItem(INPUT_SLOT);
         if (placed == null || placed.getType().isAir() || placed.getAmount() != 1) return false;
-        if (EnchantConversionItems.convertIfDue(placed, viewer, weapons, shields, armor, tools, adapters).isEmpty()) {
-            return false;
-        }
+        java.util.Optional<io.github.butterflysmp.rpg.core.enchant.EnchantConversion.Result> converted = EnchantConversionItems.convertIfDue(placed, viewer, weapons, shields, armor, tools, adapters);
+        if (converted.isEmpty()) return false;
         PlacedGear gear = resolveGear(placed);
         if (gear != null) getInventory().setItem(INPUT_SLOT, gear.remint(placed, adapters));
-        return true;
+        return converted.get().changed();
     }
 
     @Override
