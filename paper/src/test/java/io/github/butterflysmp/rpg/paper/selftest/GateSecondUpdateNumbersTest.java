@@ -183,8 +183,9 @@ class GateSecondUpdateNumbersTest {
     // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting.yml, + critical.yml): 51 enchants became 53.
     // RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools): 35 abilities became 32, 28 pools 24.
     // RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9.
+    // RESTATED 2026-12-20 (Purify, update 6 piece three: - lingering_sun): 7 aspects became 6.
     static final String MAIN_DEV = "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 53 enchants, 24 pools, 9 fragments,"
-            + " 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+            + " 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /**
      * RN1: on a dev boot the loot line names the dev table. RESTATED 2026-12-18 (F11, the reward): this head's tail lists

@@ -52,7 +52,27 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
 
     /** Acts on the world rather than a victim. Always runs. */
     sealed interface Untargeted extends EffectSpec
-            permits Area, Burst, Implosion, ThrowEmbers, Visual, AmmoImpact, Trail {}
+            permits Area, Burst, Implosion, ThrowEmbers, Visual, AmmoImpact, Trail, Purify {}
+
+    /**
+     * PURIFY (Update 6, 2026-12-20; Ben: "Removes any negative status effects and heals for 10/s for 10 seconds to you and
+     * every ally in range 8 blocks"). On the caster and every ally within {@code radius} of him at the cast
+     * ({@link Purification#isAlly}): the body's harmful statuses, harmful vanilla effects and fire are removed (its own
+     * {@code CombatantHandle.cleanse}), {@code visual} is drawn on it, and it is healed {@code heal} every
+     * {@code intervalTicks}, {@code heals} times, the first one interval after the cast. FLAT: never gear score, level, a
+     * stat or a crit. A second Purify restarts a body's heals and never stacks ({@link Purification.Regimens}).
+     */
+    record Purify(double radius, double heal, int heals, int intervalTicks, String visual) implements Untargeted {
+        public Purify {
+            if (!(radius > 0)) throw new IllegalArgumentException("Effect 'purify' radius must be > 0, got: " + radius);
+            if (!(heal >= 0)) throw new IllegalArgumentException("Effect 'purify' heal must be >= 0, got: " + heal);
+            if (heals < 1) throw new IllegalArgumentException("Effect 'purify' heals must be 1 or more, got: " + heals);
+            if (intervalTicks < 1) {
+                throw new IllegalArgumentException("Effect 'purify' heal_interval_ticks must be 1 or more, got: " + intervalTicks);
+            }
+            if (visual != null && visual.isBlank()) visual = null;
+        }
+    }
 
     /**
      * A BURNING TRAIL ALONG THE PATH THE CASTER ACTUALLY TRAVELS (Update 6, 2026-12-20; Ben, of the Ember Step fragment:

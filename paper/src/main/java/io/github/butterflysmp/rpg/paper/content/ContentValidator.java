@@ -660,7 +660,7 @@ public final class ContentValidator {
     }
 
     /**
-     * Descends into Area.effects() and Burst.effects(). solar_grenade nests its
+     * Descends into Area.effects() and Burst.effects(). solar_grenade (deleted 2026-12-20) nested its
      * status_id inside one of them, so a walk over only the top-level on_hit list
      * would check the visual, miss the status entirely, and pass while validating
      * nothing that matters.
@@ -936,6 +936,11 @@ public final class ContentValidator {
                 }
             }
             // Update 6 (2026-12-20): the Ember Step trail names a visual, checked as an implosion's is, and nests damage.
+            case EffectSpec.Purify purify -> {
+                if (purify.visual() != null && visuals.find(purify.visual()).isEmpty()) {
+                    problems.add(ownerLabel + " names purify visual '" + purify.visual() + "', which no visual defines");
+                }
+            }
             case EffectSpec.Trail trail -> {
                 if (trail.visual() != null && visuals.find(trail.visual()).isEmpty()) {
                     problems.add(ownerLabel + " names trail visual '" + trail.visual() + "', which no visual defines");

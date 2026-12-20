@@ -308,6 +308,61 @@ public final class EffectApplier {
 
             // The Ember Step trail (Update 6, 2026-12-20): followed on the caster's thread, burned at each mark's own place.
             case EffectSpec.Trail t -> startTrail(t, caster, origin);
+
+            // Purify (Update 6, 2026-12-20): cleanse and heal him and his allies, read here on his thread.
+            case EffectSpec.Purify p -> purify(p, caster, origin);
+        }
+    }
+
+    /**
+     * PURIFY (Update 6, 2026-12-20; {@link Purification}). Runs on the caster's thread at the cast. He is reached first,
+     * then every body {@link CombatWorld#combatantsNear} finds within the radius that {@link Purification#isAlly} admits,
+     * each once. Each is cleansed (its own handle, which hops to its own thread), shown {@code visual}, and given a fresh
+     * heal chain. One {@code PURIFY cast} line names how many and of which kinds.
+     */
+    private void purify(EffectSpec.Purify p, Caster caster, Vec3 origin) {
+        UUID casterId = caster.id();
+        Vec3 feet = world.combatant(casterId).map(c -> c.state().position()).orElse(origin);
+        java.util.List<Combatant> reached = new java.util.ArrayList<>();
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        world.combatant(casterId).ifPresent(self -> {
+            if (Purification.isAlly(casterId, feet, p.radius(), self, true) && seen.add(casterId)) reached.add(self);
+        });
+        for (Combatant c : world.combatantsNear(feet, p.radius())) {
+            if (seen.contains(c.id())) continue;
+            if (!Purification.isAlly(casterId, feet, p.radius(), c, world.allegiance().allied(casterId, c.id()))) continue;
+            seen.add(c.id());
+            reached.add(c);
+        }
+        java.util.List<Purification.AllyKind> kinds = reached.stream().map(c -> Purification.kindOf(casterId, c)).toList();
+        world.traceNamed(casterId, (name, tick) -> Purification.castLine(name, kinds, tick));
+        for (Combatant c : reached) {
+            c.handle().cleanse(casterId);
+            if (p.visual() != null) world.present(c.state().position(), p.visual());
+            long chain = world.purifyRegimens().start(c.id());
+            world.scheduleOn(c.id(), p.intervalTicks(), () -> purifyHeal(p, casterId, c.id(), chain, 1));
+        }
+    }
+
+    /**
+     * One heal of a Purify chain, on the healed body's own thread ({@link CombatWorld#scheduleOn} put it there; a body that
+     * has left runs nothing). A chain a later Purify replaced stops here, unhealed; so does one whose body is dead.
+     */
+    private void purifyHeal(EffectSpec.Purify p, UUID casterId, UUID bodyId, long chain, int n) {
+        Purification.Regimens regimens = world.purifyRegimens();
+        if (!regimens.current(bodyId, chain)) return;
+        java.util.Optional<Combatant> body = world.combatant(bodyId);
+        if (body.isEmpty() || !body.get().state().alive()) {
+            regimens.end(bodyId, chain);
+            return;
+        }
+        body.get().handle().applyHeal(p.heal());
+        world.traceNamed(casterId, bodyId, (caster, target, tick) ->
+                Purification.healLine(caster, target, n, p.heals(), p.heal(), tick));
+        if (n < p.heals()) {
+            world.scheduleOn(bodyId, p.intervalTicks(), () -> purifyHeal(p, casterId, bodyId, chain, n + 1));
+        } else {
+            regimens.end(bodyId, chain);
         }
     }
 

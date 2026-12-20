@@ -41,6 +41,7 @@ public final class OwnScoreUse {
             case EffectSpec.ThrowEmbers t -> t.burst() != null && uses(t.burst());
             case EffectSpec.Visual v -> false;
             case EffectSpec.AmmoImpact a -> false;
+            case EffectSpec.Purify p -> false;   // heals and cleanses; deals no damage (Update 6 piece three, 2026-12-20)
         };
     }
 }

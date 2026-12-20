@@ -104,6 +104,19 @@ public final class ImmobilizeStatus {
     }
 
     /**
+     * END IT NOW (Update 6, 2026-12-20: Purify's cleanse). Sets the countdown to 0, so the task's NEXT tick takes its
+     * expiry arm: the speed modifier is released there, on the body's own thread, exactly as a natural expiry releases it.
+     * It never cancels the task, so the on-thread property this class records is kept. Call it on the body's own thread
+     * (the countdown is a plain field the task reads there). Returns whether an immobilize was running.
+     */
+    public boolean end(UUID id) {
+        Active a = active.get(id);
+        if (a == null || !a.task.isRunning()) return false;
+        a.remaining = 0;
+        return true;
+    }
+
+    /**
      * True while {@code id} has a live immobilize on this instance. Two instances use it:
      * {@code ctx.immobilize()} (Rooted) and {@code ctx.freeze()} (Freeze), so the Freeze
      * listeners read {@code ctx.freeze().isImmobilized(id)} as their "is this mob frozen?" flag.

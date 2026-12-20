@@ -1,0 +1,40 @@
+# Purify -- the Fire Mage's second Active (Update 6, piece three, 2026-12-20). Ben: "Fire Mage add a new Active called
+# Purify - Removes any negative status effects and heals for 10/s for 10 seconds to you and every ally in range 8 blocks".
+# His choices: cooldown 30 seconds and 40 mana; allies are "Party members and summons"; it removes "Ours and the normal
+# game's" harmful effects, and puts out fire.
+#
+# On the caster and every ALLY within 8 blocks of him at the cast (Purification.isAlly: himself, his party's players, and
+# the summons of any of them; never a stranger, a stranger's summon or a mob):
+#   - CLEANSED (BukkitCombatant.cleanse, on that body's own thread): Scorch, Withering, Freeze, Rooted and Soaked; every
+#     vanilla effect the server classes HARMFUL (the effect's own category, read from the server, not a list here); fire.
+#   - HEALED 10, ten times, one a second, the first a second after the cast (CC's call, as an area's first pulse). FLAT:
+#     no gear score, level, stat or crit. It stays on him wherever he goes. A second Purify RESTARTS the ten heals and
+#     never stacks (the seat's call).
+# Logged under /rpg mobtrace: PURIFY cast (one per cast), PURIFY cleanse (one per body), PURIFY heal (one per heal).
+# The id of this ability is its filename: purify.
+
+id: purify
+display_name: "<gold>Purify</gold>"   # SEAT PLACEHOLDER 2026-12-20: gold
+element: fire
+cooldown_ticks: 600          # Ben: 30 seconds
+
+# SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN: the build menu's line.
+description:
+  - "Cleanse yourself and allies within 8 blocks, and heal 10 a second for 10 seconds."
+
+cost:
+  resource: mana
+  amount: 40                 # Ben
+
+cast:
+  type: self
+
+on_hit:
+  - type: visual
+    visual_id: recall_cast   # SEAT PLACEHOLDER 2026-12-20: its one sound (item.firecharge.use), at the caster
+  - type: purify
+    radius: 8                # Ben: 8 blocks
+    heal: 10                 # Ben: 10 a second
+    heals: 10                # Ben: for 10 seconds
+    heal_interval_ticks: 20  # a second
+    visual: crystal_motes    # SEAT PLACEHOLDER 2026-12-20: drawn on the caster and on each ally

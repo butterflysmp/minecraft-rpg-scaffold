@@ -342,6 +342,12 @@ public final class PaperCombatWorld implements CombatWorld {
         return ctx.allegiance();
     }
 
+    /** Purify's heal chains (Update 6): the one store per server, held by the adapter context. */
+    @Override
+    public io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens() {
+        return ctx.purifyRegimens();
+    }
+
     /** A pulse line (Z10), while {@code /rpg mobtrace} is on: the target's entity type (or {@code gone}) and the tick. */
     @Override
     public void tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine line) {

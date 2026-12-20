@@ -110,7 +110,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.paper.hud.ActionBarNotices notices,
                              io.github.butterflysmp.rpg.core.combat.DamageReductions reductions,
                              io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability,
-                             io.github.butterflysmp.rpg.core.anvil.RepairTable repairs) {
+                             io.github.butterflysmp.rpg.core.anvil.RepairTable repairs,
+                             io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -185,7 +186,10 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 durability,
                 // WHAT REPAIRS WHAT IN THE ANVIL (Ben, 2026-12-19: "The item's own material"): content/repair.yml, loaded once
                 // at enable; read by the anvil screen.
-                repairs);
+                repairs,
+                // WHICH PURIFY HEAL CHAIN IS CURRENT ON EACH BODY (Update 6, 2026-12-20): a chain outlives its cast, and a second
+                // Purify must find the first to restart it, so one per server, on the orb's pattern.
+                new io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens());
     }
 
     /**

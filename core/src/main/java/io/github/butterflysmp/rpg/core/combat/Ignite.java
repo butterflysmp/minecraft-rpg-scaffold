@@ -155,7 +155,7 @@ public final class Ignite {
      * Blast radius, in blocks.
      *
      * <p><b>ADOPTED 2026-09-10</b>, on the gate. Chosen to sit IN FAMILY with the blasts that already ship rather than to
-     * invent a feel: {@code solar_grenade}'s burst is 4.0,
+     * invent a feel: {@code solar_grenade} (deleted 2026-12-20)'s burst is 4.0,
      * {@code rekindle}'s thrown embers are 4.0 (Rekindle, since renamed Recall; those embers are now
      * {@code fragment_ember_cache}'s, still 4.0), {@code ember_staff} (deleted 2026-11) is 3.5 and
      * {@code emberblade} (deleted 2026-11) is 3.0. Reusing the prevailing number means a player who has felt a grenade
@@ -174,7 +174,7 @@ public final class Ignite {
      * <p><b>So raising this past 20 changes the mechanism's CHARACTER, not just its number</b> --
      * every blast becomes lethal to a full-health mob, and a single ignition clears a pack unaided.
      * If it is ever raised that far, the propagation argument above has to be re-made rather than
-     * inherited. 6.0 is {@code solar_grenade}'s burst damage.
+     * inherited. 6.0 is {@code solar_grenade} (deleted 2026-12-20)'s burst damage.
      */
     public static final double DAMAGE = 6.0;
 
@@ -182,7 +182,7 @@ public final class Ignite {
      * The visual played at the blast.
      *
      * <p><b>ITS OWN VISUAL, AND THE POINT IS TO REMOVE A COUPLING RATHER THAN TO ADD POLISH.</b> This
-     * pointed at {@code solar_detonation}, which is authored for {@code solar_grenade} and already
+     * pointed at {@code solar_detonation}, which is authored for {@code solar_grenade} (deleted 2026-12-20) and already
      * shared with {@code emberblade} (deleted 2026-11) and {@code ember_staff} (deleted 2026-11) -- so tuning the cascade's bang would
      * have re-tuned three weapons' fireballs, and tuning theirs would have re-tuned the cascade. A
      * shared visual is a coupling this repo names; this one is now cut.
@@ -226,7 +226,7 @@ public final class Ignite {
      * </ul>
      *
      * <b>The cost, stated because it is real:</b> a player can stand safely inside a cascade that a
-     * {@code solar_grenade} would have hurt them with. That inconsistency is defensible only while
+     * {@code solar_grenade} (deleted 2026-12-20) would have hurt them with. That inconsistency is defensible only while
      * the reason above is written down.
      *
      * @param world     the world to schedule and fan out against

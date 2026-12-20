@@ -3,6 +3,11 @@
 # The default loadout is a PLACEHOLDER (section 4), drawn from the three abilities the removed Mage kit granted.
 # solar_lance is also a Ranger Active; one ability in two pools is allowed, and its cooldown is shared
 # (keyed by ability id, section 2.6).
+#
+# UPDATE 6, PIECE THREE (2026-12-20; Ben: "Fire Mage remove Solar Lance and Solar Grenade", "Fire Mage add a new Active
+# called Purify"): the actives and the default are Shatter Step and Purify. Solar Grenade (deleted) and its aspect
+# Lingering Sun (deleted) are gone; Solar Lance stays an ability, offered by the Fire Ranger only. A saved Fire Mage
+# slot that named any of the three is emptied by BuildMigrations' v3 -> v4 step.
 
 class: mage
 element: fire
@@ -15,8 +20,7 @@ ultimates:
   - smolder
 actives:
   - shatter_step     # Ember Step until 2026-12-20 (Update 6)
-  - solar_grenade
-  - solar_lance
+  - purify           # Update 6 (2026-12-20), Ben's
 # PLACEHOLDER -- Ben designs. Slice 4's fragments (PLAN-build-system.md section 2.3): the same five
 # placeholders in both cells, so each cell can fill its four slots. One of each (ruling 11). Update 6 (2026-12-20)
 # added a sixth, the Fire Mage's own Ember Step.
@@ -28,11 +32,11 @@ fragments:
   - fragment_ward
   - fragment_ember_step   # Update 6 (2026-12-20): Shatter Step's burning trail, Fire Mage only
 # PLACEHOLDER -- Ben designs. Slice 5's aspects (PLAN-build-system.md section 2.4): each targets one of
-# THIS pool's abilities (the loader refuses one that does not). Two slots; the same aspect twice is refused.
+# THIS pool's abilities (the loader refuses one that does not). Two slots; the same aspect twice is refused. Since
+# Update 6 piece three (2026-12-20) ONE aspect: Lingering Sun went with Solar Grenade, and Purify has none.
 aspects:
   - second_step      # Update 6 (2026-12-20): replaces cinder_wake, removed by Ben
-  - lingering_sun
 
 default:
   ultimate: smolder
-  actives: [shatter_step, solar_grenade]    # left, right
+  actives: [shatter_step, purify]    # left, right (Update 6: Ben's two)

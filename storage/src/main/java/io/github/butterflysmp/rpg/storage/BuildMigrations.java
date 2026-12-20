@@ -2,7 +2,7 @@ package io.github.butterflysmp.rpg.storage;
 
 /**
  * Brings a loaded {@link PlayerBuild} up to the current schema. v1 is the first shape; v2 (Update 6) drops the
- * removed Kinetic cells; v3 (Update 6, piece two) carries Ember Step to Shatter Step and empties Cinder Wake. It refuses a NEWER version, the rule every store here follows: an older server must not load a
+ * removed Kinetic cells; v3 (Update 6, piece two) carries Ember Step to Shatter Step and empties Cinder Wake; v4 (Update 6, piece three) empties the Fire Mage's Solar Grenade, Solar Lance and Lingering Sun. It refuses a NEWER version, the rule every store here follows: an older server must not load a
  * file a newer one wrote and then write its losses back.
  */
 public final class BuildMigrations {
@@ -35,7 +35,14 @@ public final class BuildMigrations {
         if (build.schemaVersion() < 3) {
             build = new PlayerBuild(3, build.playerId(), build.cells().stream().map(BuildMigrations::shatterStep).toList());
         }
-        // v3 -> v4: add the next step here.
+        // v3 -> v4: PURIFY (Update 6, piece three; the seat's P4, 2026-12-20; Ben: "Fire Mage remove Solar Lance and Solar
+        // Grenade"). In the FIRE MAGE's cell an Active naming solar_grenade or solar_lance is EMPTIED, and an Aspect naming
+        // lingering_sun is EMPTIED, in place (K2's call, as Cinder Wake's). Solar Grenade and Lingering Sun no longer exist, so
+        // they are emptied in any cell; Solar Lance stays an ability (the Fire Ranger's), so only the Fire Mage loses it.
+        if (build.schemaVersion() < 4) {
+            build = new PlayerBuild(4, build.playerId(), build.cells().stream().map(BuildMigrations::purify).toList());
+        }
+        // v4 -> v5: add the next step here.
         return build;
     }
 
@@ -46,6 +53,21 @@ public final class BuildMigrations {
     static final String RENAMED_EMBER_STEP = "ember_step";
     static final String SHATTER_STEP = "shatter_step";
     static final String REMOVED_CINDER_WAKE = "cinder_wake";
+
+    /** The v3 -&gt; v4 step's ids (Update 6, 2026-12-20): historical, never read from content. */
+    static final String REMOVED_SOLAR_GRENADE = "solar_grenade";
+    static final String REMOVED_LINGERING_SUN = "lingering_sun";
+    static final String FIRE_MAGE_LOSES_SOLAR_LANCE = "solar_lance";
+
+    private static CellLoadout purify(CellLoadout cell) {
+        boolean fireMage = "mage".equals(cell.classId()) && "fire".equals(cell.elementId());
+        java.util.List<String> actives = cell.actives().stream()
+                .map(id -> REMOVED_SOLAR_GRENADE.equals(id) || (fireMage && FIRE_MAGE_LOSES_SOLAR_LANCE.equals(id)) ? null : id)
+                .toList();
+        java.util.List<String> aspects = cell.aspects().stream()
+                .map(id -> REMOVED_LINGERING_SUN.equals(id) ? null : id).toList();
+        return new CellLoadout(cell.classId(), cell.elementId(), cell.ultimate(), actives, aspects, cell.fragments());
+    }
 
     private static CellLoadout shatterStep(CellLoadout cell) {
         // Stream.toList keeps a null element, so an empty slot stays empty in its place.

@@ -160,8 +160,12 @@ class ScorchContentInvariantTest {
      * pattern finds an inline map's {@code element: fire} only when the map ends after it, so
      * {@code { type: damage, amount: 10, element: fire, gear_score: own }} would have been missed (measured: the first run
      * read 21 with it inline). Predicted 22 for the block form.
+     *
+     * <p><b>22 -> 19 on 2026-12-20, Purify (update 6 piece three): -3.</b> {@code solar_grenade} was deleted (Ben: "Fire
+     * Mage remove Solar Lance and Solar Grenade"), with its three fire sites: its direct {@code damage 8}, its burst's
+     * {@code damage 6} and its field's {@code damage 2}. Purify deals nothing. Predicted 19 before the run.
      */
-    private static final int KNOWN_FIRE_DAMAGE_SITES = 22;
+    private static final int KNOWN_FIRE_DAMAGE_SITES = 19;
 
     /**
      * An EFFECT-LEVEL `element: fire`, block or inline-map. INDENTED on purpose: a bare

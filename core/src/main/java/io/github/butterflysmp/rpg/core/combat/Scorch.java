@@ -99,7 +99,7 @@ package io.github.butterflysmp.rpg.core.combat;
  *       number itself.</li>
  *   <li><b>The {@code max(1, ...)} FLOOR is separately CONTENT-UNREACHABLE, and is KEPT.</b> It can
  *       only matter for {@code dealt} in {@code (0, 2)}, and nothing produces that today: the
- *       smallest authored fire amount is {@code 2} ({@code solar_grenade}'s field tick), and the
+ *       smallest authored fire amount is {@code 2} ({@code solar_grenade} (deleted 2026-12-20)'s field tick), and the
  *       mitigation route below needs a scorchable target with defense > 0, which does not exist --
  *       every mob is defense 0 and nothing can scorch a player. <b>A content author writing
  *       {@code amount: 1} reaches it immediately</b>, so it owes forward cover rather than
@@ -292,7 +292,7 @@ public final class Scorch {
      *
      * <b>THE RULE THAT FIXED THIS VALUE IS RETIRED, AND THE VALUE STAYS AT 2.0.</b> It read: <i>"an
      * undeclared cap must never exceed the SMALLEST DECLARED one, so an author who forgets cannot get
-     * a stronger scorch than an author who declares"</i>, and 2.0 is {@code solar_grenade}'s field
+     * a stronger scorch than an author who declares"</i>, and 2.0 is {@code solar_grenade} (deleted 2026-12-20)'s field
      * tick, the smallest authored fire damage in shipped content.
      *
      * <p><b>That rule compared two AUTHORING ROUTES, and the content pass deleted one of them.</b> It
@@ -318,7 +318,7 @@ public final class Scorch {
      *
      * <p><b>NOT LOWERED TO 1.0 TO KEEP THE OLD COMPARISON TRUE.</b> That would change LIVE behaviour
      * -- the dev apply command's burn on anything above 20 max health, halved -- to satisfy a rule
-     * with no live instances. And {@code solar_grenade}'s field was NOT raised to 4 to satisfy it
+     * with no live instances. And {@code solar_grenade} (deleted 2026-12-20)'s field was NOT raised to 4 to satisfy it
      * either: that is a balance change to shipped content smuggled in as invariant maintenance, and
      * whether the field should hit for 4 is decided watching a grenade.
      *
@@ -377,7 +377,7 @@ public final class Scorch {
      * <b>THE FLOOR-TO-ZERO ARM WAS DELIBERATE, AND WIRING ACCRUAL FALSIFIED IT.</b> This method
      * previously returned 0 below {@code DAMAGE_PER_STACK}, on the argument that rounding would let
      * every glancing hit scorch. Sound while nothing called it. The moment accrual was wired it landed
-     * on shipped content: {@code solar_grenade}'s field tick declares {@code amount: 2}, and against an
+     * on shipped content: {@code solar_grenade} (deleted 2026-12-20)'s field tick declares {@code amount: 2}, and against an
      * armoured target {@code Defense.applyDefense(2, 20) = 1.67} -- which floored to 0 stacks, and
      * {@code ScorchStatus.apply} early-returns on {@code stacks <= 0}. <b>The lingering field stopped
      * scorching armoured targets entirely</b>, on shipped content, discoverable only in game.

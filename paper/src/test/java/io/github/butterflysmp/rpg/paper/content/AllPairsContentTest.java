@@ -70,7 +70,10 @@ class AllPairsContentTest {
     static {
         // RESTATED 2026-12-20 (Shatter Step, update 6 piece two, on Ben's words): ember_step became shatter_step, cinder_wake
         // became second_step, and fragment_ember_step joined. Was 6c8db945ed542636bfd5e9dd4f975e4c93832e3cafb400873bd19ff4c81aceb6.
-        UNTOUCHED.put("builds/mage_fire.yml", "5f43f5442f964b465fa04434aced41502e8a802db519495494289df96517904c");
+        // RESTATED 2026-12-20 (Purify, update 6 piece three, on Ben's words): Solar Grenade and Solar Lance left the actives
+        // and the default, Purify joined, and Lingering Sun left the aspects. Was
+        // 5f43f5442f964b465fa04434aced41502e8a802db519495494289df96517904c.
+        UNTOUCHED.put("builds/mage_fire.yml", "c66f3c11d7ef1495381f939814e6957a85bbadf54912bb16fdc50b729ff2d0b9");
         // 2026-12-15 (the Melee ultimate's groundwork, A6): melee.yml gained ultimate_damage_reduction, the number's one home, on
         // the seat's brief; its cell lists are unchanged. Was 837fa33cb42da62390f20e50349ae1e2eeda07bf9f5d224bbf0c9e4aab4ab580.
         UNTOUCHED.put("builds/melee.yml", "532ab7b2a16b4532eb066f7f42bacc5f024684f53d9445ce4c08de43a6864ced");

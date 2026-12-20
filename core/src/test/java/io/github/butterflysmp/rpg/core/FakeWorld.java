@@ -491,6 +491,14 @@ public final class FakeWorld implements CombatWorld {
         return allegiance;
     }
 
+    /** Purify's heal chains (Update 6): one store for this fake, as production holds one per server. */
+    public final io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens regimens =
+            new io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens();
+
+    @Override public io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens() {
+        return regimens;
+    }
+
     /** Every pulse line, with the tick it was written on (the adapter's two additions, faked: type "dummy"). */
     public record TracedPulse(io.github.butterflysmp.rpg.core.combat.PulseLine line, long tick) {
         public String text() {
@@ -1223,6 +1231,9 @@ public final class FakeWorld implements CombatWorld {
             damageCalls++;
         }
         @Override public void applyHeal(double a) { health += a; }
+        /** Whose Purify cleansed this body, in order (Update 6). What it removed is paper-side and not modelled here. */
+        public final List<UUID> cleansedBy = new ArrayList<>();
+        @Override public void cleanse(UUID casterId) { cleansedBy.add(casterId); }
         @Override public void applyKnockback(Vec3 d, double s) {
             lastKnockbackDir = d;
             lastKnockbackStrength = s;

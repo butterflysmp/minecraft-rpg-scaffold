@@ -204,6 +204,14 @@ public interface CombatantHandle {
 
     void applyHeal(double amount);
 
+    /**
+     * PURIFY'S CLEANSE (Update 6, 2026-12-20): end every harmful thing on this body, on its own thread: our statuses
+     * (Scorch, Withering, Freeze, Rooted, Soaked), the normal game's harmful effects (by the effect's own category), and
+     * fire. The adapter writes one {@code PURIFY cleanse} line naming what it removed. {@code casterId} is whose Purify it
+     * was, for that line. Abstract: every statuses store is paper-side, so a fake records the call and nothing more.
+     */
+    void cleanse(UUID casterId);
+
     void applyKnockback(Vec3 direction, double strength);
 
     /**

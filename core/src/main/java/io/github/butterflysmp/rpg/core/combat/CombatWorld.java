@@ -153,6 +153,12 @@ public interface CombatWorld {
     io.github.butterflysmp.rpg.core.party.Allegiance allegiance();
 
     /**
+     * WHICH PURIFY HEAL CHAIN IS CURRENT ON EACH BODY (Update 6, 2026-12-20): one store per server, so a second Purify,
+     * from anyone, restarts a body's heals rather than stacking them. Abstract, as {@link #allegiance} is.
+     */
+    io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens();
+
+    /**
      * A pulse trace line (Z10), written while trace is on. The adapter adds the target's type and the tick
      * ({@link PulseLine#format}).
      */
