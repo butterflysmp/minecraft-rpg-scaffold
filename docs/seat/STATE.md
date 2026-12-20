@@ -6980,3 +6980,26 @@ is being built: update 6's contents are Ben's to name.
 - **Left, said by the builder:** frozen `GATE-third-update.md` still cites the old test name
   `r0_thePackLine_unchanged`; two other orphaned javadocs; helpers named `classItem` / `classAccessory`.
 - **Writers now: one.**
+
+### 2026-12-20, 15:31 (clock read). #646'S FOLLOW-UP IS UP AND READ; ITS REVIEW IS RUNNING; EVERYTHING BEN ASKED FOR IN UPDATE 6 IS BUILT
+
+- **Wire (READ):** `u6/n-tidy` = `02aaedf8` on `3b952cd9` on m `c4781a4d` (plain push). PR #646 head `02aaedf8`, base
+  `u6/m-numbers`, OPEN, `Tier: FULL (reason 1)`. CI on `3b952cd9`: pull_request success, push success. CI on
+  `02aaedf8`: in progress when read.
+- **The follow-up, READ BY THE SEAT (three files; the main change is in `CastExecutor` only): no defect seen.**
+  `ownScoreFor` reads the own score when `on_hit` OR, for a dash, `dash.onLand()` carries an OWN damage; a javadoc
+  line on `landVanillaShot` (the own score is not carried there).
+- **The builder's word:** three new rows through the real `AbilityService` and `CastExecutor` (the landing priced by
+  the own 250, read once at the cast; a landing with no OWN damage reads zero times; an aspect's `add_on_land` is
+  seen); four mutations red, one of them the PRICE and not only the read count; `ShatterStepContentTest`'s text walk
+  covers all 331 content files, so a `gear_score: own` on a summon or a shot trigger turns it red (shown by a
+  temporary edit to `bone_whistle.yml`, restored byte for byte). READ by it: no shipped weapon has a `type: vanilla`
+  trigger at this head, and a summon's hit is a number from its file, not an `EffectSpec.Damage`. Suite core 4142 /
+  storage 155 / paper 4522, 0 failures; sweep CLEAN with its control line.
+- **A first-pass review of #646 is launched (Sonnet, read-only, by SHA; `u6\review-tidy.md`), kept small: is "nothing
+  a player feels changes" true.**
+- **UPDATE 6 AS BUILT: FOURTEEN PULL REQUESTS IN ONE LINE, #633 to #646, none booted.** Every item of Ben's messages
+  of 2026-12-20 (the twelve enchanting changes and Critical; the Blast Fungus item; Artifacts; the class changes; the
+  two balance numbers; instant beams) has a pull request. **Stop 4: no gate is written until Ben says Update 6 is
+  complete.** Asked; unanswered. Also asked, unanswered: overlapping trails at 20 a second.
+- **Writers now: none.** One reviewer.
