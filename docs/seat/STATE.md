@@ -5835,3 +5835,9 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **The gate now, the builder's word for what it executed:** 41 AUTO rows; waits 3376 ticks; 169 distinct commands (88 new to any boot); R0f `938 scenarios across 101 gates`; `./mvnw -B clean verify` BUILD SUCCESS, core 4020 (1 skipped), storage 138, paper 4413, 0 failures; seven mutations red; sweep CLEAN (2951 files, 0 MIXED).
 - **Carried into the boot request to Ben:** planned damage 0.000; ONE ask (the fireball with each of the blaze's shots); the run leaves his dev respawn point forced at the pad (the pad stays), his food, statistics, possibly advancements, and one level-up chat line; UNREAD: his sword on the Eye, the chat format, gliding, drop chances, a chunk stuck to a wall face, a second player, anything only his screen shows.
 - **Nothing booted. The seat asks Ben for his "ready" next.**
+
+### 2026-12-20, 07:35 (clock read). BEN'S "ready" FOR THE BOOT OF GATE-fifth-update (STOP 1 PASSED). THE CHECKLIST BEGINS
+
+- **Ben, 2026-12-20, typed to the seat, in answer to "Are you ready for me to boot the dev server for this gate?":** *"ready"*.
+- **The seat's approval (C1):** the code of #612 to #629 and the gate #630 at `0bb7ec8f9306885a0ea885c779e97e9068f67af4`, each read from origin (the entries above); CI green on that head.
+- The boot follows `.claude/rules/booting.md` and the gate's C1 to C15, each ticked in the readings. Boot command: `./scripts/dev-server.sh --refresh-content`, its console fed from a file. Scratch: `boot5`.
