@@ -6382,3 +6382,42 @@ is being built: update 6's contents are Ben's to name.
   written in the test; the first real reading of an accessory levelling at the table is the gate's.
 - **For the gate:** a row that places an enchantable accessory in the table, buys one level, and reads no
   `ENCHANT-CONVERT` line on the second click.
+
+### 2026-12-20, 10:57 (clock read). #636 (LOOTING AND CRITICAL) IS UP; BEN OPENS THE CLASS CHANGES (KINETIC, SHATTER STEP, PURIFY)
+
+- **PR #636, `u6/e-looting-critical` `5870130d` on `u6/f-soul-siphon` (built on `aa013f62`), `Tier: FULL (reasons 1 and
+  5)`** (READ from GitHub; tree `2feef2b4`; 46 files). CI in progress when read. CI on #635 `39990a41`: green.
+- **READ BY THE SEAT:** `MobDeathSystem` (a credited kill is `mob.kill(PLAYER_ATTACK source, the player as causing and
+  direct entity)`, an uncredited one `setHealth(0)`; both hand statistics and the scheduler hop removed; a `LOOTING
+  kill player= mob= level=` line), core `CarriedVanillaLooting`, `VanillaLootingItems.sync` (the normal game's Looting
+  carried at the active level, hidden, the HIDE flag shared with the lunge), `looting.yml` (`class: [melee, ranger,
+  mage, summoner]`, `[1, 2, 3]`), `critical.yml` (`class: melee`, `[5, 10, 15]`). No defect seen in those; the loader
+  change and 26 restated tests go to the reviewer.
+- **The builder's word:** `class:` may now be a list (refused: empty, `universal` in a list, unknown, repeated, on any
+  effect but looting); all 44 weapons roll Looting, the 18 melee ones Critical; Critical and Sharpened Glass SUM
+  (30 points; bare I / II / III is 20 / 25 / 30%); a projectile landing after a weapon switch reads the NEW main
+  hand; held items are not converted; two mutations first stayed green and their tests were widened. Suite: core
+  4036, storage 138, paper 4442, 0 failures; sweep CLEAN. Placeholders: icons `rabbit_foot`, `lightning_rod`; the
+  line "more drops from mobs, as vanilla's Looting I".
+- **Launched:** a first-pass reviewer for #636 (Sonnet, read-only; `u6\review-looting-critical.md`, aimed at the
+  death path). The Blast Fungus builder is resumed with amendment 1. With #635's amendment, two writers.
+- **Ben, verbatim:** "Next up, some class changes 1. Remove the Kinetic element and it's place holders 2. Fire mage
+  change Ember Step to Shatter Step and remove it's fire damage. It does kinetic damage now 3. Fire Mage add a
+  Fragment that leaves a burning trail behind Shatter Step. This should be called Ember Step and Scorch enemies hit.
+  4. Fire Mage add an Aspect that allows you to recast Shatter Step quickly to dash again. 5. Fire Mage remove Solar
+  Lance and Solar Grenade 6. Fire Mage add a new Active called Purify - Removes any negative status effects and heals
+  for 10/s for 10 seconds to you and every ally in range 8 blocks 7. Fire Mage Increase the damage of Shatter Step to
+  40 damage and scales with gearscore"
+- **READ BY THE SEAT:** Kinetic is a pickable class element (four `*_kinetic` builds, three placeholder abilities)
+  AND the damage type of 31 weapons; a player's element is `PlayerProfile.elementId`, chosen in the Nexus; Fire
+  Ranger also uses Solar Lance (and Searing Lance); only Fire Mage uses Solar Grenade; Lingering Sun changes only
+  Solar Grenade.
+- **Ben's answers (two dialogs), verbatim:** Kinetic players: **"Reset to no element (Recommended)"**. Purify:
+  **"30 seconds, 40 mana (Recommended)"**; allies **"Party members and summons (Recommended)"**; removes **"Ours and
+  the normal game's (Recommended)"**. The recast: **"Within 3 seconds, free (Recommended)"** (he has not named the
+  Aspect). The trail: **"5 second burn, 10 damage per second, scales with gear score"**. Cinder Wake: **"Remove it
+  (Recommended)"**. Shatter Step's scaling: **"Your gear score, like weapons (Recommended)"**.
+- **Drafted, queued:** `u6\mid-fire-mage.md`: three stacked pieces (Kinetic removed with the reset; Shatter Step,
+  the Ember Step fragment, the recast Aspect, Cinder Wake removed; Purify, with Solar Grenade and Lingering Sun
+  deleted and Solar Lance left to Fire Ranger). SEAT PLACEHOLDERS: the Aspect's name "Second Step"; the reset's chat
+  line; a 2-block-wide trail; names' colours, looks, sounds, descriptions.
