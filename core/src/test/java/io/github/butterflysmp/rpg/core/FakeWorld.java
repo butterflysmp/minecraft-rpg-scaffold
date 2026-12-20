@@ -525,8 +525,12 @@ public final class FakeWorld implements CombatWorld {
                 .orElse(GearScore.BASELINE);
     }
 
+    /** How many times {@link #ownScoreOf} was asked (the seat's S-A3, 2026-12-20: it is read only for a cast that uses it). */
+    public int ownScoreReads;
+
     /** The dummy's OWN gear score (Update 6), read live off it as {@link #triggerScoreOf} reads the held one. */
     @Override public int ownScoreOf(UUID combatantId) {
+        ownScoreReads++;
         return entities.stream()
                 .filter(d -> d.id().equals(combatantId))
                 .findFirst()

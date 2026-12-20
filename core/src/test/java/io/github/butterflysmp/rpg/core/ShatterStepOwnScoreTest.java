@@ -87,6 +87,90 @@ class ShatterStepOwnScoreTest {
         assertEquals(100.0, 1000 - victim.health, EPS, "40 at the HELD 250; reading the own 400 would deal 160");
     }
 
+    // --- 2026-12-20, the seat's S-A3: the own score is read ONLY for a cast whose effects use it -----------------------
+
+    /** A cast with no {@code gear_score: own} damage never asks for the own score (a walk of the whole inventory). */
+    @Test
+    void aCastWithNoOwnDamageNeverReadsTheOwnScore() {
+        var world = new FakeWorld();
+        var caster = new FakeWorld.Dummy(Vec3.ZERO);
+        var victim = new FakeWorld.Dummy(new Vec3(5, 0, 0));
+        victim.health = 1000;
+        world.entities.add(caster);
+        world.entities.add(victim);
+        caster.ownScore = 400;
+        caster.triggerScore = 250;
+        cast(world, caster, dash(List.of(new EffectSpec.Damage(40, "kinetic"))));
+        assertEquals(0, world.ownScoreReads);
+        assertEquals(100.0, 1000 - victim.health, EPS, "and the hit is still priced by the held 250");
+    }
+
+    /** Shatter Step's own damage: read once, at the cast, and used (40 at 250 is 100). */
+    @Test
+    void shatterStepReadsItOnceAndUsesIt() {
+        var world = new FakeWorld();
+        var caster = new FakeWorld.Dummy(Vec3.ZERO);
+        var victim = new FakeWorld.Dummy(new Vec3(5, 0, 0));
+        victim.health = 1000;
+        world.entities.add(caster);
+        world.entities.add(victim);
+        caster.ownScore = 250;
+        caster.triggerScore = 333;
+        cast(world, caster, dash(List.of(new EffectSpec.Damage(40, "kinetic", EffectSpec.ScoredBy.OWN))));
+        assertEquals(1, world.ownScoreReads);
+        assertEquals(100.0, 1000 - victim.health, EPS);
+    }
+
+    /**
+     * A dash whose own effects read only the held item, with the Ember Step FRAGMENT's trail appended by
+     * {@code AspectApplication}: the derived definition carries the own damage, so it is read once, and every trail tick
+     * is priced by it (25 at 250, five ticks).
+     */
+    @Test
+    void theEmberStepFragmentsTrailMakesTheCastReadIt() {
+        var world = new FakeWorld();
+        world.boxSearch = true;
+        var caster = new FakeWorld.Dummy(Vec3.ZERO);
+        var victim = new FakeWorld.Dummy(new Vec3(3, 0, 0));
+        victim.health = 1000;
+        world.entities.add(caster);
+        world.entities.add(victim);
+        caster.ownScore = 250;
+        caster.triggerScore = 333;
+        AbilityDefinition base = dash(List.of(new EffectSpec.Visual("solar_detonation")));
+        var fragment = new io.github.butterflysmp.rpg.core.build.FragmentDefinition("fragment_ember_step", "Ember Step",
+                "fire_charge", List.of(), java.util.Map.of(), "shatter_step", List.of(emberTrail()));
+        AbilityDefinition derived = io.github.butterflysmp.rpg.core.build.AspectApplication.deriveUncached(base, List.of(),
+                List.of(fragment));
+        cast(world, caster, derived);
+        assertEquals(1, world.ownScoreReads);
+        for (double x : new double[] {2.3, 4.4, 6.3, 6.5, 6.6}) {
+            caster.moveTo(new Vec3(x, 0, 0));
+            world.advanceTicks(1);
+        }
+        world.advanceTicks(200);
+        assertEquals(1, world.ownScoreReads, "never again for a tick: the trail reads the cast's frozen score");
+        assertEquals(5 * 25.0, 1000 - victim.health, EPS);
+    }
+
+    /** NESTED: an own damage inside a burst on a self cast is seen, read once and used. */
+    @Test
+    void anOwnDamageNestedInABurstIsSeen() {
+        var world = new FakeWorld();
+        var caster = new FakeWorld.Dummy(Vec3.ZERO);
+        var victim = new FakeWorld.Dummy(new Vec3(2, 0, 0));
+        victim.health = 1000;
+        world.entities.add(caster);
+        world.entities.add(victim);
+        caster.ownScore = 250;
+        caster.triggerScore = 333;
+        var def = new AbilityDefinition("nova", "Nova", "kinetic", 160, ResourceCost.FREE, new CastSpec.Self(),
+                List.of(new EffectSpec.Burst(5, List.of(new EffectSpec.Damage(40, "kinetic", EffectSpec.ScoredBy.OWN)))));
+        cast(world, caster, def);
+        assertEquals(1, world.ownScoreReads);
+        assertEquals(100.0, 1000 - victim.health, EPS, "40 at the own 250");
+    }
+
     // --- the trail ------------------------------------------------------------------------------------------------
 
     /** The Ember Step fragment's trail as content authors it: 2 wide, 5 s, a tick a second, the look every 5 ticks. */

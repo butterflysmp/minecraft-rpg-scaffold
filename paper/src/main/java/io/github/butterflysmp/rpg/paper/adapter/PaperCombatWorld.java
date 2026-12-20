@@ -455,6 +455,10 @@ public final class PaperCombatWorld implements CombatWorld {
         int bottom = (int) Math.floor(at.y() - maxDrop);
         int bx = (int) Math.floor(at.x());
         int bz = (int) Math.floor(at.z());
+        // S-A1 (2026-12-20): NEVER LOAD A CHUNK FOR A MARK. World#getBlockAt(..).getType() reads Level.getBlockState, which
+        // calls getChunk(x >> 4, z >> 4, FULL, true): the `true` loads it (READ in the 26.3 server jar with javap). A chunk
+        // that is not loaded is "no ground found": the mark draws at its own point.
+        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) return at;
         for (int y = top; y >= bottom; y--) {
             if (world.getBlockAt(bx, y, bz).getType().isSolid()) return new Vec3(at.x(), y + 1.0, at.z());
         }

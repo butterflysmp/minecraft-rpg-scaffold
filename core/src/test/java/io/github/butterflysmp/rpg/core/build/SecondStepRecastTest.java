@@ -162,6 +162,52 @@ class SecondStepRecastTest {
         assertTrue(r.tracker().isReady(HIM, "shatter_step"));
     }
 
+    // --- 2026-12-20, the seat's S-A4: the rows with a cooldown reduction (30%) ---------------------------------------
+
+    /** Him, wearing {@code percent} cooldown reduction (0..100, as the stat reads). */
+    private static CombatantSnapshot him(double percent) {
+        return new CombatantSnapshot(HIM, Vec3.ZERO, 1.62, true, MobHostility.Side.PLAYER, 0.0, 0.0, 0.0, 0.0, 1.0, percent);
+    }
+
+    private static AbilityService.CastResult firstDashAt30(Rig r) {
+        return r.service().cast(him(30), "shatter_step", FORWARD, Set.of("shatter_step"), d -> d,
+                CooldownReduction.Kind.ACTIVE, SECOND_STEP.cooldownHoldTicks("shatter_step"));
+    }
+
+    /**
+     * AT 30%: the first dash stamps the REDUCED cooldown plus the whole window, 112 + 60 = 172 (the hold is not reduced);
+     * an unused window leaves it ready at 172. EXECUTED (CooldownReduction.start has floors), not predicted.
+     */
+    @Test
+    void at30Percent_theFirstDashStamps112Plus60_andAnUnusedWindowIsReadyAt172() {
+        Rig r = rig();
+        assertInstanceOf(AbilityService.CastResult.Success.class, firstDashAt30(r));
+        assertEquals(172, r.tracker().ticksRemaining(HIM, "shatter_step"));
+        assertEquals(List.of("COOLDOWN start player=him key=shatter_step base=160 reduction=30 ticks=172 kind=active tick=1000"),
+                r.heard());
+        r.tick().set(1171);
+        assertFalse(r.tracker().isReady(HIM, "shatter_step"));
+        r.tick().set(1172);
+        assertTrue(r.tracker().isReady(HIM, "shatter_step"), "ready at 172");
+    }
+
+    /** AT 30%: a repeat at tick d stamps 112 from d (the reduced cooldown, no hold). */
+    @Test
+    void at30Percent_aRepeatStamps112FromItself() {
+        Rig r = rig();
+        firstDashAt30(r);
+        r.tick().set(1025);
+        assertInstanceOf(AbilityService.CastResult.Success.class,
+                r.service().recastRepeat(him(30), "shatter_step", FORWARD, d -> d, CooldownReduction.Kind.ACTIVE));
+        assertEquals(112, r.tracker().ticksRemaining(HIM, "shatter_step"));
+        assertEquals("COOLDOWN start player=him key=shatter_step base=160 reduction=30 ticks=112 kind=active tick=1025",
+                r.heard().get(1));
+        r.tick().set(1136);
+        assertFalse(r.tracker().isReady(HIM, "shatter_step"));
+        r.tick().set(1137);
+        assertTrue(r.tracker().isReady(HIM, "shatter_step"), "ready at 1025 + 112");
+    }
+
     /** The control: a cast with no hold stamps 160, as every other ability does. */
     @Test
     void theControl_noHoldStampsTheCooldownAlone() {

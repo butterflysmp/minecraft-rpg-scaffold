@@ -374,6 +374,10 @@ class StoneLoreTest {
      */
     // RESTATED 2026-12-20 (Shatter Step, update 6 piece two): Cinder Wake was removed on Ben's word; Restless Quake is the
     // shipped aspect that now moves a cooldown, as Cinder Wake did.
+    // 2026-12-20 (the seat's S-A4): NO shipped aspect now moves a stone ACTIVE's cooldown, so no Active pair can be
+    // restored. Read over every `field:` line of content/aspects/*.yml at u6/k-shatter-step: keen_arc damage.amount,
+    // lingering_sun area and status duration, restless_quake cooldown_ticks (its target is the ULTIMATE placeholder), and
+    // searing_lance damage.amount. Second Step holds the cooldown by its window and does not modify cooldown_ticks.
     @Test
     void theStoneTheCastAndTheBuildScreenAgreeUnderAShippedAspect() {
         Logger log = quietLog();

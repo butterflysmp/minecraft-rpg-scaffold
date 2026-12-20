@@ -94,6 +94,74 @@ class TrailPathTest {
         assertFalse(path.done());
     }
 
+    // --- 2026-12-20, the seat's S-A1 and S-A2 (the first-pass review) ---------------------------------------------
+
+    /** S-A1: a teleport inside the follow window (1000 blocks in a tick) ends the path and lays nothing along the jump. */
+    @Test
+    void aTeleportEndsThePathAndLaysNothingAlongIt() {
+        TrailPath path = new TrailPath(x(0), 2.0);
+        assertEquals(List.of(), path.step(x(1000)), "no mark along the jump, none at its far side");
+        assertTrue(path.done());
+        assertEquals(0.0, path.walked(), EPS);
+        assertEquals(List.of(), path.step(x(1001)), "and nothing after it");
+    }
+
+    /** S-A1: a teleport mid-dash ends it where it was: nothing past the last point the dash reached. */
+    @Test
+    void aTeleportMidDashEndsItWhereItWas() {
+        TrailPath path = new TrailPath(x(0), 2.0);
+        List<TrailPath.Mark> marks = follow(path, x(2.3), x(4.6), x(500));
+        assertTrue(path.done());
+        assertEquals(4.6, path.walked(), EPS);
+        assertTrue(marks.stream().allMatch(m -> m.at().x() <= 4.6 + EPS), "nothing along the jump");
+    }
+
+    /** S-A1: a step just under MAX_STEP (7.9) is walked as a step of the dash. */
+    @Test
+    void aStepJustUnderTheBoundIsWalked() {
+        TrailPath path = new TrailPath(x(0), 2.0);
+        assertEquals(7, path.step(x(7.9)).size(), "marks at 1..7");
+        assertFalse(path.done());
+        assertEquals(7.9, path.walked(), EPS);
+    }
+
+    /** S-A1: a path fed 3-block steps stops at 32 walked, with its end covered. */
+    @Test
+    void thePathStopsAt32Walked() {
+        TrailPath path = new TrailPath(x(0), 2.0);
+        List<TrailPath.Mark> marks = new ArrayList<>(path.start());
+        int steps = 0;
+        while (!path.done() && steps < 20) {
+            steps++;
+            marks.addAll(path.step(x(3.0 * steps)));
+        }
+        assertTrue(path.done());
+        assertEquals(11, steps, "30 walked after ten steps; the eleventh reaches 32 and ends it");
+        assertEquals(32.0, path.walked(), EPS);
+        assertEquals(32.0, marks.get(marks.size() - 1).at().x(), EPS, "the last mark lies at 32, none past it");
+        assertTrue(marks.stream().allMatch(m -> m.at().x() <= 32.0 + EPS));
+    }
+
+    /** S-A2: a blocked dash, then a sprint away (0.28 a tick): the trail does not follow the walk. */
+    @Test
+    void aBlockedDashThenASprintLaysNothingPastTheOrigin() {
+        TrailPath path = new TrailPath(x(0), 2.0);
+        List<TrailPath.Mark> marks = new ArrayList<>(path.start());
+        for (int i = 1; i <= TrailPath.MAX_FOLLOW_TICKS; i++) marks.addAll(path.step(x(0.28 * i)));
+        assertTrue(path.done());
+        assertEquals(List.of(0.0), marks.stream().map(m -> m.at().x()).toList(), "the origin mark only");
+    }
+
+    /** S-A2: a dash that starts moving on its second tick still has its marks from the origin on: no gap at the start. */
+    @Test
+    void aDashThatStartsLateStillHasMarksFromTheOrigin() {
+        TrailPath path = new TrailPath(x(0), 2.0);
+        List<TrailPath.Mark> marks = follow(path, x(0.2), x(2.5), x(4.8), x(4.9), x(5.0));
+        assertTrue(path.done());
+        assertEquals(List.of(0.0, 1.0, 2.0, 3.0, 4.0, 5.0), roundAll(marks.stream().map(m -> m.at().x()).toList()),
+                "the walk starts at the origin, not at the feet of the tick before the dash moved");
+    }
+
     private static List<Double> roundAll(List<Double> xs) {
         return xs.stream().map(v -> Math.round(v * 1e6) / 1e6).toList();
     }
