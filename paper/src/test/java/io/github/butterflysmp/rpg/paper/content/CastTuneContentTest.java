@@ -80,7 +80,7 @@ class CastTuneContentTest {
         for (Want w : List.of(
                 new Want("large_sparks", "Large Sparks", "flint_staff", Quantity.DAMAGE, List.of(4.0, 8.0, 12.0)),
                 new Want("sharp_crystals", "Sharp Crystals", "crystal_shard_staff", Quantity.DAMAGE, List.of(3.0, 6.0, 9.0)),
-                new Want("polished_scepter", "Polished Scepter", "lapis_staff", Quantity.RANGE, List.of(4.0, 8.0, 12.0)),
+                new Want("polished_scepter", "Polished Scepter", "lapis_staff", Quantity.RANGE, List.of(10.0, 20.0, 30.0)),
                 new Want("echo_beam", "Echo Beam", "cursed_emerald", Quantity.SHOTS, List.of(4.0, 5.0, 6.0)),
                 new Want("early_toll", "Early Toll", "knell_beam", Quantity.WINDUP, List.of(2.0, 4.0, 8.0)))) {
             EnchantDefinition d = one(w.id());
@@ -111,10 +111,11 @@ class CastTuneContentTest {
             assertEquals(new double[]{24, 28, 32}[i], damage(tunedAt("large_sparks", "flint_staff", level)), "20 + 4/8/12");
             assertEquals(new double[]{19, 22, 25}[i], damage(tunedAt("sharp_crystals", "crystal_shard_staff", level)),
                     "16 + 3/6/9");
+            // BEN 2026-12-20: "increase the range per level to +10/20/30" (was 4/8/12: 39/43/47).
             // BEN 2026-12-19: "Increase the range of the ... lapis staff ... to 35 blocks" (was 26 + 4/8/12 = 30/34/38)
-            assertEquals(new double[]{39, 43, 47}[i],
+            assertEquals(new double[]{45, 55, 65}[i],
                     assertInstanceOf(CastSpec.Ray.class, tunedAt("polished_scepter", "lapis_staff", level).cast()).range(),
-                    "35 + 4/8/12");
+                    "35 + 10/20/30");
             assertEquals(new int[]{4, 5, 6}[i],
                     assertInstanceOf(CastSpec.Volley.class, tunedAt("echo_beam", "cursed_emerald", level).cast()).shots());
             CastSpec.Volley knell = assertInstanceOf(CastSpec.Volley.class, tunedAt("early_toll", "knell_beam", level).cast());
@@ -130,7 +131,7 @@ class CastTuneContentTest {
         String[][] want = {
                 {"large_sparks", "+4 damage", "+8 damage", "+12 damage"},
                 {"sharp_crystals", "+3 damage", "+6 damage", "+9 damage"},
-                {"polished_scepter", "+4 blocks of range", "+8 blocks of range", "+12 blocks of range"},
+                {"polished_scepter", "+10 blocks of range", "+20 blocks of range", "+30 blocks of range"},
                 {"echo_beam", "volleys of 4 shots", "volleys of 5 shots", "volleys of 6 shots"},
                 {"early_toll", "-0.1s wind-up", "-0.2s wind-up", "-0.4s wind-up"}};
         for (String[] row : want) {

@@ -68,8 +68,8 @@ class FocusedBeamContentTest {
         assertTrue(f.isWeaponSpecific());
         assertEquals(null, f.element(), "weapon-specific, never also unique");
         assertEquals(EnchantEffect.FOCUSED_BEAM, f.effect());
-        assertEquals(new EnchantBehaviour.FocusedBeam("cursed_emerald", 48, List.of(108.0, 162.0, 216.0), "kinetic"),
-                f.behaviour(), "Ben's 48 and 108/162/216; kinetic, the Cursed Emerald's");
+        assertEquals(new EnchantBehaviour.FocusedBeam("cursed_emerald", 96, List.of(108.0, 162.0, 216.0), "kinetic"),
+                f.behaviour(), "Ben's 96 (2026-12-20, was 48) and 108/162/216; kinetic, the Cursed Emerald's");
         assertEquals(3, f.maxLevel());
         assertEquals("ender_eye", f.icon(), "SEAT PLACEHOLDER (B7)");
     }
@@ -111,7 +111,7 @@ class FocusedBeamContentTest {
         EnchantDefinition f = shipped();
         for (int level = 1; level <= 3; level++) {
             assertEquals("after the wind-up, fires one beam of " + new String[]{"108", "162", "216"}[level - 1]
-                    + " damage reaching 48 blocks", EnchantEffectLine.bare(f, level, GearClass.MAGE), "level " + level);
+                    + " damage reaching 96 blocks", EnchantEffectLine.bare(f, level, GearClass.MAGE), "level " + level);
         }
     }
 
@@ -121,7 +121,7 @@ class FocusedBeamContentTest {
         List<String> lines = Files.readString(Path.of("src/main/resources/content/enchants/focused_beam.yml"),
                 StandardCharsets.UTF_8).replace("\r", "").lines().map(l -> l.replaceAll("\\s+#.*$", "")).toList();
         for (String want : List.of("display_name: \"Focused Beam\"", "effect: focused_beam", "weapon: cursed_emerald",
-                "max_level: 3", "focused_beam:", "  range: 48", "  damage_by_level: [108, 162, 216]", "  element: kinetic")) {
+                "max_level: 3", "focused_beam:", "  range: 96", "  damage_by_level: [108, 162, 216]", "  element: kinetic")) {
             assertTrue(lines.contains(want), "focused_beam.yml holds '" + want + "': " + lines);
         }
     }
@@ -134,16 +134,16 @@ class FocusedBeamContentTest {
     @Test
     void aMalformedFocusedBeamIsRefusedByName(@TempDir Path dir) throws IOException {
         String head = "display_name: \"F\"\nmax_level: 3\neffect: focused_beam\nclass: universal\n";
-        String good = "focused_beam:\n  range: 48\n  damage_by_level: [108, 162, 216]\n  element: kinetic\n";
+        String good = "focused_beam:\n  range: 96\n  damage_by_level: [108, 162, 216]\n  element: kinetic\n";
         Files.writeString(dir.resolve("good.yml"), head + "weapon: cursed_emerald\n" + good);
         Files.writeString(dir.resolve("plain_ray.yml"), head + "weapon: boltor\n" + good);
         Files.writeString(dir.resolve("projectile.yml"), head + "weapon: breacher\n" + good);
         Files.writeString(dir.resolve("unbound.yml"), head + good);
         Files.writeString(dir.resolve("two_levels.yml"), head + "weapon: cursed_emerald\n"
                 + good.replace("[108, 162, 216]", "[108, 162]"));
-        Files.writeString(dir.resolve("zero_range.yml"), head + "weapon: cursed_emerald\n" + good.replace("range: 48", "range: 0"));
+        Files.writeString(dir.resolve("zero_range.yml"), head + "weapon: cursed_emerald\n" + good.replace("range: 96", "range: 0"));
         Files.writeString(dir.resolve("negative_range.yml"), head + "weapon: cursed_emerald\n"
-                + good.replace("range: 48", "range: -48"));
+                + good.replace("range: 96", "range: -48"));
         List<String> warnings = new ArrayList<>();
         EnchantRegistry r = EnchantLoader.withWeapons(capturing(warnings), ELEMENTS::contains, weapons()::find, false)
                 .loadAll(dir.toFile());

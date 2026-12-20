@@ -10,7 +10,7 @@
 # 1 or more): a press costs the volley's 40 mana and its 30-tick cooldown and plays its 20-tick wind-up, all as authored in
 # cursed_emerald.yml and none copied here; then, IN PLACE of the six bolts, ONE ray leaves along his aim as it is at the
 # wind-up's end (the same read the plain volley's first bolt makes). That ray is the volley's own inner ray, read from the
-# weapon at run time (its beam, emerald_beam), with its range replaced by 48 and never piercing: it stops at the first
+# weapon at run time (its beam, emerald_beam), with its range replaced by 96 (2026-12-20; was 48) and never piercing: it stops at the first
 # mob. It carries the weapon's own on_hit with its damage replaced by the level's 108 / 162 / 216 kinetic (a primary hit:
 # the gear score scales it, the hit visual rides as authored, and it counts once for Kinetic Tremors).
 #
@@ -19,6 +19,7 @@
 # volley it was designed for (W1). The loader refuses it, by name, on a weapon whose right click is not a volley of rays.
 # 2026-12-19: the plain volley's inner ray is 35, no longer 32 (BEN: "Increase the range of the Cursed emerald ... to 35
 # blocks"). This beam's 48 is its own and unchanged.
+# 2026-12-20, Ben: "Cursed Emerald Focused beam increase the range to 96 blocks". The beam's range is now 96 (was 48).
 display_name: "Focused Beam"               # BEN: "Focused Beam"
 icon: ender_eye                            # SEAT PLACEHOLDER 2026-11-24 (B7)
 max_level: 3                               # BEN: three damages, so three levels
@@ -29,6 +30,6 @@ ability_description:                       # T7 (2026-11-26): replaces the Curse
   - "Channel, then loose one focused"
   - "beam down your line of sight."
 focused_beam:
-  range: 48                                # BEN: "increase the range to 48 blocks" (its scope, this beam only: SEAT'S READING, OPEN FOR BEN)
+  range: 96                                # BEN 2026-12-20: "Cursed Emerald Focused beam increase the range to 96 blocks" (was 48, "increase the range to 48 blocks"; its scope, this beam only: SEAT'S READING, OPEN FOR BEN)
   damage_by_level: [108, 162, 216]         # BEN: "1. 108/162/216"
   element: kinetic                         # the Cursed Emerald's element
