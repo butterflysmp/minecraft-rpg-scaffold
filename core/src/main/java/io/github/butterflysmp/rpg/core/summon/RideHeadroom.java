@@ -11,6 +11,11 @@ import java.util.function.Predicate;
  * carry his suffocation box into a suffocating block. Pure: the world read ("is this box blocked?") is paper's
  * ({@code SummonRides.blocked}); the box and the choice are here.
  *
+ * <p>2026-12-19 (the seat's brief for the Blaze Lantern's polish, B1; Ben: "Increase the blaze Lanterns blaze size to
+ * normal"): the blaze is FULL scale since, no longer half; "half scale" above is kept as the record of L. The guard is
+ * unaffected, because its box is built from the RIDER's eye and width ({@code SummonRides.headroom}), never from the
+ * body's scale.
+ *
  * <p><b>L1: A FLOWN RIDE ONLY.</b> {@link #applies} is true only for a ride with a {@code fly} block. The wolf's ride is
  * never asked, so a ground mount under a low ceiling behaves as a vanilla horse does.
  *

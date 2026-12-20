@@ -430,7 +430,9 @@ public final class SummonLoader {
      * B5 (2026-12-19): a sentry's optional {@code ride.fireball}, or none. Present, a section declaring every one of
      * {@link #FIREBALL_NUMBERS} and {@link #FIREBALL_NAMES} and nothing else; each refusal names its key. The range checks
      * are {@link SummonDefinition.Fireball}'s, so a bad number is refused with its message and the file skipped. The three
-     * visual ids are checked against the shipped visuals as every summon visual is, by the content tests.
+     * visual ids are checked against the shipped visual files, as every summon visual is, by the content tests, not here
+     * ({@code BlazeLanternContentTest.theFireballsVisualsExist_asShippedVisualFiles}); the item id by
+     * {@code BlazeLanternContentTest.bothFireChargesResolveToARealItem_byTheMarkersOwnLookup}.
      */
     static java.util.Optional<SummonDefinition.Fireball> fireball(ConfigurationSection r) {
         if (!r.contains(FIREBALL_KEY)) return java.util.Optional.empty();

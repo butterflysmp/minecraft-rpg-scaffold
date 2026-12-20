@@ -104,13 +104,13 @@ public final class SummonStore {
 
     /**
      * THE BURST CLOCK (the seat's brief "K", K3, 2026-12-17; Ben: "Same numbers ridden or not, as the wolf's bite is"): the
-     * tick each body's last burst BEGAN, ONE per body, shared by the sentry goal's own bursts and the saddle's. A burst of
-     * either kind may begin only {@code burst_every_ticks} after the last of either kind began. Until K3 this was the goal's
+     * tick each body's last burst BEGAN, ONE per body, the sentry goal's (until 2026-12-19 shared with the saddle's, now
+     * gone). A burst may begin only {@code burst_every_ticks} after the last began. Until K3 this was the goal's
      * private {@code lastStart}. Gone with the body ({@link #forget}).
      */
     private final Map<UUID, Long> lastBurst = new HashMap<>();
     // 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B4 and B5): the saddle's burst is gone, so the goal's
-    // bursts alone start this clock, ridden or not. The javadoc above is kept as the record of K3.
+    // bursts alone start this clock, ridden or not.
 
     /**
      * THE FIREBALL CLOCK (the seat's brief for the Blaze Lantern's polish, B5, 2026-12-19; Ben: "5 seconds, no mana"): the
@@ -207,7 +207,8 @@ public final class SummonStore {
     }
 
     /**
-     * K3: the tick this body's last burst began, either kind; {@link SummonSentry#NEVER} when it never burst, so the first
+     * K3: the tick this body's last burst began (the sentry goal's; since 2026-12-19 no other kind of burst exists, the
+     * saddle's being gone); {@link SummonSentry#NEVER} when it never burst, so the first
      * may begin at once. The goal hands this to {@link SummonSentry#burst} as its {@code lastStart}.
      */
     public synchronized long lastBurst(UUID body) {
