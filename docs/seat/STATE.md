@@ -6855,3 +6855,37 @@ is being built: update 6's contents are Ben's to name.
   (`CastExecutor`, `CombatWorld`, `PaperCombatWorld`, `RpgListeners`). Line A (c, d, i, m) is rebased onto l; line B
   does not move, so a follow-up on k or l stays possible. Each new head must build on its own.
 - **Writers now: none.** Two reviewers.
+
+### 2026-12-20, 13:47 (clock read). #644 AND #645 REVIEWED: FIVE POINTS RULED FOR CHANGE, ONE OPEN FOR BEN; THE CLASS BUILDER RESUMED
+
+- **CI on `f12eddd3` after the re-run (READ):** pull_request success, push success.
+- **#645's review (Sonnet, read-only, ran nothing; the HARMFUL list unchecked by it):** no defect in who is reached,
+  the cleanse, the migration, the removals. **THE SEAT'S OWN QUESTION, its word: nothing of ours puts a HARMFUL
+  potion effect on a player** (the only appliers: the unused `kind: potion` status, Withering's look, and two
+  beneficial ones), so the sweep breaks no mechanism of ours.
+  - **RULED FOR CHANGE (`u6\amend-purify-1.md`), both READ BY THE SEAT in `PaperCombatWorld` / `PaperScheduler`:**
+    P-A1 the heal chain re-resolves the body through the CAST's world (`world.getEntity`), so a body that changes
+    world loses the rest of its heals silently: the chain must follow the body. P-A2 a chain whose next link never
+    runs (the body removed) leaves its `Regimens` entry for ever (`onEntityLater` passes no retired callback): it must
+    be forgotten. P-A3 a `PURIFY heal-ended` line. P-A4 PROVE the heal lands on a wolf, golem and blaze (Ben ruled
+    summons); a no-op is a STOP. P-A5 comments, the PR text, the full list of frozen `solar_grenade` steps.
+  - Recorded, no change: a summon's Rooted/Soaked ends at the next tick; the heal is credited to the healed body.
+- **#644's review (Sonnet, read-only, ran nothing):** no defect in the recast's rules (never a third dash; free; the
+  stamps: unused window = first stamp + reduced + 60; repeat at d = d + reduced), in who the trail hits, threading,
+  the own-score capture, Shatter Step's hit (kinetic: no Scorch), the migration.
+  - **RULED FOR CHANGE (`u6\amend-shatter-step-1.md`):** S-A1 `TrailPath.step` has no bound on one step (the seat
+    READ `walk`): a teleport inside the 30 follow ticks (pearl, chorus fruit, Blink Tome) lays a mark per block along
+    the jump, each with about twenty scheduled beats and a `getBlockAt`. Two mechanism bounds, the seat's:
+    `MAX_STEP 8.0` (a longer step ends the path, laying nothing) and `MAX_LENGTH 32.0`; and `groundBelow` must not
+    load a chunk. S-A2 the under-way test measured from the ORIGIN, so a blocked dash followed by a sprint grew a
+    trail along the walk: tick to tick. S-A3 `ownScoreOf` (a walk of the whole inventory) ran on every cast, every
+    melee swing and every volley shot: read only when the effects carry a `ScoredBy.OWN` damage. S-A4 two missing
+    test rows (the 30% stamps; a lore agreement pair). S-A5 the PR text.
+  - **OPEN FOR BEN, NOT BUILT:** a dash and its Second Step each lay a trail with its own once-a-second guard, so a
+    mob in both takes 20 a second. His number was 10 a second. Asked.
+  - Recorded, no change: the hold stays if the aspect is unequipped inside the window; the `COOLDOWN` line's `ticks`
+    includes the hold (GATE NOTE); the stone's lore reads 8.0 s while the live line counts from 11; marks in mid-air;
+    a trail tick is priced like an area's (class bonus, the cast's crit: GATE NOTE for the damage sum).
+- **The class builder was RESUMED with both amendments (order: k's commit, l rebased onto it with one lease, l's
+  commit).** The join waits for it, because both amendments touch `FakeWorld`, one of the join's conflict files.
+- **Writers now: one.**
