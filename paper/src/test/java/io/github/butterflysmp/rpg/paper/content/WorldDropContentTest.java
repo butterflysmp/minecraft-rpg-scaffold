@@ -26,6 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): SIXTEEN rules. Ben, verbatim: "1 in 40 from blazes for the
  * Blaze lantern" (mob_death:blaze, blaze_lantern, 0.025). The fifteen of 2026-12-15 are unchanged and kept in order.
+ *
+ * <p>RESTATED 2026-12-19 (u5/h-drop-rates): THREE MOB RATES LOWERED, still sixteen rules in the same order. Ben, verbatim:
+ * "decrease the chance of the piglin belt to 2.5%" (mob_death:piglin_brute, clump_of_gold, 0.15 -> 0.025), "decrease the
+ * chance of the bone club to 1 in 100" (mob_death:skeleton, bone_club, 0.025 -> 0.01), "decrease the chance of the blaze
+ * lantern to 1 in 100" (mob_death:blaze, blaze_lantern, 0.025 -> 0.01). The chest rules for the same items do not move.
  */
 class WorldDropContentTest {
 
@@ -37,7 +42,8 @@ class WorldDropContentTest {
 
     /** The seat's table, as values: kind, on, item, chance. */
     private static final List<WorldDropRule> SEAT = List.of(
-            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("skeleton"), "bone_club", 0.025),
+            // RESTATED 2026-12-19 (Ben: "decrease the chance of the bone club to 1 in 100"): was 0.025.
+            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("skeleton"), "bone_club", 0.01),
             new WorldDropRule(WorldDropKind.CHEST, List.of("simple_dungeon"), "bone_club", 0.20),
             new WorldDropRule(WorldDropKind.CHEST, SHIPWRECK, "broken_bottle", 0.35),
             new WorldDropRule(WorldDropKind.CHEST, List.of("buried_treasure"), "broken_bottle", 0.45),
@@ -47,13 +53,22 @@ class WorldDropContentTest {
             new WorldDropRule(WorldDropKind.CHEST, List.of("desert_pyramid"), "mana_necklace", 0.20),
             new WorldDropRule(WorldDropKind.CHEST, List.of("buried_treasure"), "mana_necklace", 0.20),
             new WorldDropRule(WorldDropKind.CHEST, SHIPWRECK, "mana_necklace", 0.10),
-            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("piglin_brute"), "clump_of_gold", 0.15),
+            // RESTATED 2026-12-19 (Ben: "decrease the chance of the piglin belt to 2.5%"): was 0.15. The chest rule below
+            // for the same item stays 0.10.
+            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("piglin_brute"), "clump_of_gold", 0.025),
             new WorldDropRule(WorldDropKind.CHEST, BASTION, "clump_of_gold", 0.10),
             new WorldDropRule(WorldDropKind.CHEST, List.of("stronghold_library"), "healing_tome", 0.20),
             new WorldDropRule(WorldDropKind.CHEST, List.of("end_city_treasure"), "blink_tome", 0.20),
             new WorldDropRule(WorldDropKind.CHEST, List.of("stronghold_library"), "blink_tome", 0.10),
             // RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): the sixteenth rule.
-            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("blaze"), "blaze_lantern", 0.025));
+            // RESTATED 2026-12-19 (Ben: "decrease the chance of the blaze lantern to 1 in 100"): was 0.025.
+            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("blaze"), "blaze_lantern", 0.01));
+
+    /** ADDED 2026-12-19: Ben's words of 2026-12-19, verbatim, for each lowered mob_death rule, by item. */
+    private static final Map<String, String> LOWERED_2026_12_19 = Map.of(
+            "clump_of_gold", "decrease the chance of the piglin belt to 2.5%",
+            "bone_club", "decrease the chance of the bone club to 1 in 100",
+            "blaze_lantern", "decrease the chance of the blaze lantern to 1 in 100");
 
     private final List<String> lines = WorldDropFixtures.newLines();
 
@@ -83,6 +98,23 @@ class WorldDropContentTest {
                 + " mob_death:skeleton]"), lines);
     }
 
+    /**
+     * ADDED 2026-12-19 (u5/h-drop-rates, the seat's B): the sixteen rules as the loader read them, PRINTED (kind, keys,
+     * item, chance) so a reader sees the shipped values, and each of the three mob items held to ONE mob_death rule.
+     */
+    @Test
+    void theSixteenAsLoaded_printed_andOneMobRuleEachForTheThree() {
+        List<WorldDropRule> rules = shipped();
+        for (WorldDropRule r : rules) {
+            System.out.println("WORLDDROP-RULE kind=" + r.kind().key() + " on=" + r.on() + " item=" + r.item()
+                    + " chance=" + r.chance());
+        }
+        for (String item : LOWERED_2026_12_19.keySet()) {
+            assertEquals(1, rules.stream().filter(r -> r.kind() == WorldDropKind.MOB_DEATH && r.item().equals(item))
+                    .count(), item);
+        }
+    }
+
     /** Each shipped rule, at each of its keys, alone: lands just under its chance, misses at it. */
     @Test
     void eachShippedRuleLandsAndMissesAtItsEdge() {
@@ -95,25 +127,49 @@ class WorldDropContentTest {
         }
     }
 
-    /** The skeleton's Bone Club is 1 in 40: a draw of 0.02 lands it (at 1 in 80, 0.0125, it would not). */
+    /**
+     * The skeleton's Bone Club is 1 in 100: a draw of 0.009 lands it and 0.01 misses (WorldDrops lands strictly BELOW the
+     * chance). RESTATED 2026-12-19 (Ben: "decrease the chance of the bone club to 1 in 100"): was theSkeletonIsOneInForty,
+     * landing at 0.02; that draw now MISSES, which is the assertion that tells the two rates apart.
+     */
     @Test
-    void theSkeletonIsOneInForty() {
-        List<WorldDropRule> got = WorldDrops.decide(shipped(),
-                new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true), one(0.02));
+    void theSkeletonIsOneInAHundred() {
+        WorldDropEvent skeleton = new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true);
+        List<WorldDropRule> got = WorldDrops.decide(shipped(), skeleton, one(0.009));
         assertEquals(List.of("bone_club"), got.stream().map(WorldDropRule::item).toList());
+        assertEquals(List.of(), WorldDrops.decide(shipped(), skeleton, one(0.01)));
+        assertEquals(List.of(), WorldDrops.decide(shipped(), skeleton, one(0.02)), "0.02 landed at the old 1 in 40");
+    }
+
+    /**
+     * ADDED 2026-12-19 (Ben: "decrease the chance of the piglin belt to 2.5%"): a Piglin Brute's death lands the Piglin
+     * Belt (clump_of_gold) at a draw of 0.0249 and misses at 0.025; 0.1, which landed at the old 15%, now misses.
+     */
+    @Test
+    void thePiglinBruteIsTwoAndAHalfPercent() {
+        WorldDropEvent brute = new WorldDropEvent(WorldDropKind.MOB_DEATH, "piglin_brute", false, true);
+        assertEquals(List.of("clump_of_gold"), WorldDrops.decide(shipped(), brute, one(0.0249)).stream()
+                .map(WorldDropRule::item).toList());
+        assertEquals(List.of(), WorldDrops.decide(shipped(), brute, one(0.025)));
+        assertEquals(List.of(), WorldDrops.decide(shipped(), brute, one(0.1)), "0.1 landed at the old 15%");
     }
 
     /**
      * ADDED 2026-12-18 (Ben: Blaze Lantern from blazes): "1 in 40 from blazes for the Blaze lantern". A blaze's death,
      * credited to a player, lands ONLY the Lantern at a draw of 0.02 (at 1 in 80, 0.0125, it would not), misses at 0.025,
      * and takes one draw: the blaze is no other rule's source.
+     *
+     * <p>RESTATED 2026-12-19 (Ben: "decrease the chance of the blaze lantern to 1 in 100"): was theBlazeIsOneInForty_...
+     * It lands at 0.009 and misses at 0.01; 0.02, which landed at the old 1 in 40, now misses. Still one draw, the Lantern
+     * alone. The paragraph above is kept as the record.
      */
     @Test
-    void theBlazeIsOneInForty_theLanternAlone() {
+    void theBlazeIsOneInAHundred_theLanternAlone() {
         WorldDropEvent blaze = new WorldDropEvent(WorldDropKind.MOB_DEATH, "blaze", false, true);
-        assertEquals(List.of("blaze_lantern"), WorldDrops.decide(shipped(), blaze, one(0.02)).stream()
+        assertEquals(List.of("blaze_lantern"), WorldDrops.decide(shipped(), blaze, one(0.009)).stream()
                 .map(WorldDropRule::item).toList());
-        assertEquals(List.of(), WorldDrops.decide(shipped(), blaze, one(0.025)));
+        assertEquals(List.of(), WorldDrops.decide(shipped(), blaze, one(0.01)));
+        assertEquals(List.of(), WorldDrops.decide(shipped(), blaze, one(0.02)), "0.02 landed at the old 1 in 40");
         assertEquals(List.of("blaze_lantern"), WorldDrops.decide(shipped(), blaze, WorldDrops.EVERY_RULE_LANDS).stream()
                 .map(WorldDropRule::item).toList());
     }
@@ -218,6 +274,15 @@ class WorldDropContentTest {
                     : "BEN 2026-12-15: \""), ruled);
             boolean barter = "barter".equals(m.get("source"));
             assertEquals(barter, ruled.startsWith("SEAT PLACEHOLDER 2026-12-15, OPEN FOR BEN"), ruled);
+            // ADDED 2026-12-19 (u5/h-drop-rates): the three lowered MOB rules lead with Ben's words of 2026-12-19 (the
+            // earlier ruling is kept inside the same string, as "(was ...)"); every other rule carries none.
+            String lowered = "mob_death".equals(m.get("source")) ? LOWERED_2026_12_19.get(String.valueOf(m.get("item")))
+                    : null;
+            if (lowered != null) {
+                assertTrue(ruled.startsWith("BEN 2026-12-19: \"" + lowered + "\" (was "), ruled);
+            } else {
+                assertFalse(ruled.contains("2026-12-19"), ruled);
+            }
         }
         assertTrue(Files.readString(new File(DIR, "drops.yml").toPath(), StandardCharsets.UTF_8)
                 .contains("Chainmail is not touched"));

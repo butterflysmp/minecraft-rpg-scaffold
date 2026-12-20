@@ -23,6 +23,8 @@
 # 2026-12-18 (u4/h-blaze-lantern-drop): NOW ONE SOURCE. Ben, verbatim: "1 in 40 from blazes for the Blaze lantern". A
 # blaze's death with our kill credit naming a player rolls it at 0.025 (loot/world/drops.yml, its mob_death:blaze rule).
 # Still no recipe and no cascade table. The line above is kept as the record. No key here changed.
+# 2026-12-19 (u5/h-drop-rates): NOW 0.01. Ben, verbatim: "decrease the chance of the blaze lantern to 1 in 100". The
+# mob_death:blaze rule rolls it at 0.01; the "1 in 40" and "0.025" above are kept as the record. No key here changed.
 #
 # SEAT PLACEHOLDERS 2026-12-01, OPEN FOR BEN: the flavor, both ability names and both descriptions (their numbers are
 # real: the summon file's, at score 100).

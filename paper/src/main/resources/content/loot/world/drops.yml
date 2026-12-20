@@ -7,6 +7,9 @@
 # "no", and a summon's body takes only a mob's hit), and RpgListeners.onSummonDeathDrops (HIGHEST) clears a summon's
 # drops after this roll (HIGH) in any case. A summon carries summon_owner, NOT mob_id, so the mob_id clause below is
 # not what excludes it. The "fifteen rules" above and "Every item NOT named here" below are kept as the record.
+# 2026-12-19 (u5/h-drop-rates): THREE MOB RATES LOWERED, Ben's words in each rule's ruled: string. mob_death:skeleton
+# bone_club 0.025 -> 0.01, mob_death:blaze blaze_lantern 0.025 -> 0.01, mob_death:piglin_brute clump_of_gold 0.15 ->
+# 0.025. No chest or barter rule moved. The "1 in 40" and "0.025" above are kept as the record.
 #
 # A rule:
 #   source:      mob_death | chest | barter
@@ -27,8 +30,8 @@ rules:
   - source: mob_death
     applies_to: [skeleton]
     item: bone_club
-    chance: 0.025
-    ruled: 'BEN 2026-12-15: "Bone Club - 1 in 40 chance to drop from skeletons."'
+    chance: 0.01
+    ruled: 'BEN 2026-12-19: "decrease the chance of the bone club to 1 in 100" (was 0.025, BEN 2026-12-15: "Bone Club - 1 in 40 chance to drop from skeletons.")'
 
   - source: chest
     applies_to: [simple_dungeon]
@@ -86,8 +89,8 @@ rules:
   - source: mob_death
     applies_to: [piglin_brute]
     item: clump_of_gold
-    chance: 0.15
-    ruled: 'BEN 2026-12-15: "Piglin Belt - 15% chance from Piglin Brutes." (clump_of_gold is the Piglin Belt''s id)'
+    chance: 0.025
+    ruled: 'BEN 2026-12-19: "decrease the chance of the piglin belt to 2.5%" (was 0.15, BEN 2026-12-15: "Piglin Belt - 15% chance from Piglin Brutes.") (clump_of_gold is the Piglin Belt''s id)'
 
   - source: chest
     applies_to: [bastion_bridge, bastion_hoglin_stable, bastion_other, bastion_treasure]
@@ -116,5 +119,5 @@ rules:
   - source: mob_death
     applies_to: [blaze]
     item: blaze_lantern
-    chance: 0.025
-    ruled: 'BEN 2026-12-18: "1 in 40 from blazes for the Blaze lantern"'
+    chance: 0.01
+    ruled: 'BEN 2026-12-19: "decrease the chance of the blaze lantern to 1 in 100" (was 0.025, BEN 2026-12-18: "1 in 40 from blazes for the Blaze lantern")'

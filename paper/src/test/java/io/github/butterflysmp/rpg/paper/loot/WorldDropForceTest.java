@@ -122,7 +122,8 @@ class WorldDropForceTest {
         List<WorldDropRule> skeleton = WorldDrops.decide(shipped,
                 new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true), s.draw());
         assertEquals(List.of("bone_club"), skeleton.stream().map(WorldDropRule::item).toList());
-        assertEquals(0.025, skeleton.getFirst().chance(), 0.0);
+        // RESTATED 2026-12-19 (Ben: "decrease the chance of the bone club to 1 in 100"): was 0.025.
+        assertEquals(0.01, skeleton.getFirst().chance(), 0.0);
         assertEquals(List.of(), WorldDrops.decide(shipped,
                 new WorldDropEvent(WorldDropKind.MOB_DEATH, "stray", false, true), s.draw()));
         assertEquals(List.of(), WorldDrops.decide(shipped,
@@ -146,7 +147,15 @@ class WorldDropForceTest {
                         WorldDropService.Found.COMMAND, r.chance())).toList());
         WorldDropRule club = WorldDrops.decide(shipped, new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true),
                 WorldDrops.EVERY_RULE_LANDS).getFirst();
+        // RESTATED 2026-12-19 (u5/h-drop-rates): GATE-second-update's LT2 line was read at the skeleton's chance of THAT
+        // day, 0.025, so the gate's line keeps it as a FROZEN literal (the gate's number, dated 2026-12-17), no longer
+        // read from the shipped rule. The shipped rule now prints Ben's 2026-12-19 chance, asserted on the next line.
+        final double gateSecondUpdateSkeletonChance = 0.025;   // FROZEN: GATE-second-update, 2026-12-17
         assertEquals("WORLDDROP kind=mob_death key=skeleton item=bone_club player=NAME found=named chance=0.025",
+                WorldDropService.traceLine(WorldDropKind.MOB_DEATH, "skeleton", club.item(), "NAME",
+                        WorldDropService.Found.NAMED, gateSecondUpdateSkeletonChance));
+        // ADDED 2026-12-19 (Ben: "decrease the chance of the bone club to 1 in 100"): the same line off today's file.
+        assertEquals("WORLDDROP kind=mob_death key=skeleton item=bone_club player=NAME found=named chance=0.01",
                 WorldDropService.traceLine(WorldDropKind.MOB_DEATH, "skeleton", club.item(), "NAME",
                         WorldDropService.Found.NAMED, club.chance()));
     }

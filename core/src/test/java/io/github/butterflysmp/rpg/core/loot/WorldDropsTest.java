@@ -15,6 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * W8 (the seat's loot brief, 2026-12-15): THE DECISION, over plain values. The fifteen rules are the seat's table, typed
  * here as values; {@code WorldDropContentTest} (paper) holds the SHIPPED file to the same table and runs these edges on
  * what the loader read. Each rule is its own roll: land when the draw is BELOW its chance, miss at the chance itself.
+ *
+ * <p>NOTE 2026-12-19 (u5/h-drop-rates): FIFTEEN IS THE TABLE OF 2026-12-15 AND IS NOT THE SHIPPED FILE. The shipped file
+ * has sixteen rules since 2026-12-18 and, since Ben's words of 2026-12-19, the skeleton's bone_club at 0.01, the blaze's
+ * blaze_lantern at 0.01 and the piglin brute's clump_of_gold at 0.025; {@code WorldDropContentTest} holds those. The
+ * values here test the arithmetic of the decision and are left at the 2026-12-15 table on purpose.
  */
 class WorldDropsTest {
 
@@ -87,7 +92,10 @@ class WorldDropsTest {
         }
     }
 
-    /** The skeleton's edge, named: 1 in 40 is 0.025, and 1 in 80 (0.0125) would land nothing at 0.02. */
+    /**
+     * The skeleton's edge, named: 1 in 40 is 0.025, and 1 in 80 (0.0125) would land nothing at 0.02. (2026-12-19: the
+     * 2026-12-15 table's rate, not the shipped one, which is 1 in 100; see the class note.)
+     */
     @Test
     void theSkeletonsBoneClubIsOneInForty() {
         List<String> got = items(WorldDrops.decide(FIFTEEN, death("skeleton", false), draws(0.0249)));
