@@ -180,11 +180,15 @@ public final class ArmorLore {
         // A2 (2026-12-03): ONE HEADER PER TIER, lowest count first, each tier's lines under it. A set whose entries all
         // need four has one tier and renders exactly as before (the header is SET_BONUS_HEADER). The assembler places the blank above the block (O2, 2026-12-12);
         // none between tiers (CC'S CALL; the alternative, a blank between tiers, is one line longer).
+        //
+        // THE DEFENSE ENTRY (Ben, 2026-12-20, "Base number, with words (Recommended)"): its line is the AUTHORED number and
+        // ", scales with gear score", the same at every score, so the piece's score is not passed here. From dd571833
+        // until that ruling a SEAT PLACEHOLDER passed it and printed the bonus at this piece's own score.
         if (!armor.setBonus().isEmpty()) {
             ArmorLoreLines.setBonusTiers(armor.setBonus()).forEach((pieces, entries) -> {
                 setBonus.add(GearLore.plain(ArmorLoreLines.setBonusHeader(pieces), NamedTextColor.GOLD));
                 for (var entry : entries) {
-                    setBonus.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry, pieceScore), NamedTextColor.GRAY));
+                    setBonus.add(GearLore.plain(ArmorLoreLines.setBonusLine(entry), NamedTextColor.GRAY));
                 }
             });
         }

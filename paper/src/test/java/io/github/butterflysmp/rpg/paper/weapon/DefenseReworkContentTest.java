@@ -73,16 +73,36 @@ class DefenseReworkContentTest {
         assertTrue(lore(c, "leather_helmet", EnchantState.empty(), 250).contains("Defense: 50"));
     }
 
-    /** The set-bonus line shows the Defense bonus at the piece's own score (SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN). */
+    /**
+     * The set-bonus line shows the AUTHORED Defense and Ben's words, whatever the piece's score (Ben, 2026-12-20: "Base
+     * number, with words (Recommended)": "Every piece says '+20 Defense, scales with gear score' (Netherite +40)"). Each
+     * expected line is matched WHOLE (a list element), so a line that lost or gained its suffix fails.
+     */
     @Test
-    void theSetBonusLineScalesWithThePiecesOwnScore() {
+    void theSetBonusLineShowsTheBaseNumberWithBensWords() {
         TrueTooltipsConsistencyTest.Content c = TrueTooltipsConsistencyTest.load();
-        assertTrue(lore(c, "diamond_helmet", EnchantState.empty(), 100).contains("+20 Defense"));
-        assertTrue(lore(c, "diamond_helmet", EnchantState.empty(), 400).contains("+80 Defense"));
-        assertTrue(lore(c, "netherite_boots", EnchantState.empty(), 400).contains("+160 Defense"));
-        assertTrue(lore(c, "iron_helmet", EnchantState.empty(), 400).contains("+100 Max Health"), "Ben: \"No, keep +100\"");
-        assertTrue(TrueTooltipsConsistencyTest.plain(ArmorLore.build(piece(c, "diamond_helmet"))).contains("+20 Defense"),
-                "with no item, the authored value");
+        for (int score : new int[]{100, 400}) {
+            List<String> diamond = lore(c, "diamond_helmet", EnchantState.empty(), score);
+            assertTrue(diamond.contains("+20 Defense, scales with gear score"), score + ": " + diamond);
+            List<String> netherite = lore(c, "netherite_boots", EnchantState.empty(), score);
+            assertTrue(netherite.contains("+40 Defense, scales with gear score"), score + ": " + netherite);
+        }
+        assertTrue(TrueTooltipsConsistencyTest.plain(ArmorLore.build(piece(c, "diamond_helmet")))
+                .contains("+20 Defense, scales with gear score"), "with no item, the same line");
+    }
+
+    /** Every other bonus type's line is exactly as it was: no suffix (iron's Max Health, leather's regen). */
+    @Test
+    void aNonDefenseSetLineCarriesNoSuffix() {
+        TrueTooltipsConsistencyTest.Content c = TrueTooltipsConsistencyTest.load();
+        for (int score : new int[]{100, 400}) {
+            List<String> iron = lore(c, "iron_helmet", EnchantState.empty(), score);
+            assertTrue(iron.contains("+100 Max Health"), "Ben: \"No, keep +100\" " + iron);
+            List<String> leather = lore(c, "leather_helmet", EnchantState.empty(), score);
+            assertTrue(leather.contains("+2 Health Regen/5s"), score + ": " + leather);
+            for (String line : iron) assertTrue(!line.contains("scales with gear score"), line);
+            for (String line : leather) assertTrue(!line.contains("scales with gear score"), line);
+        }
     }
 
     /** Protection's own line says what that level really adds on THIS piece: value x score / 100. */

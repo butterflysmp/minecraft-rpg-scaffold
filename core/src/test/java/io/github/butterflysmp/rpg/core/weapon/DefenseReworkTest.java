@@ -387,17 +387,21 @@ class DefenseReworkTest {
         assertEquals(GearScore.HARD_CAP, new ArmorSetDecision.Worn(Optional.empty(), false, 9000).score(), "clamped");
     }
 
-    /** The static set-bonus line on a piece's tooltip shows the Defense bonus at THAT piece's own score (SEAT PLACEHOLDER). */
+    /**
+     * The static set-bonus line shows a Defense entry's AUTHORED number and Ben's words (Ben, 2026-12-20: "Base number,
+     * with words (Recommended)"). The line knows no score, so it is the same on every piece; the STAT still multiplies by
+     * the set's average score ({@code theSetBonusScalesByTheAverageOfItsPiecesScores}).
+     */
     @Test
-    void theSetBonusLineShowsTheDefenseAtThePiecesOwnScore() {
-        ArmorSetBonus diamond = new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 20);
-        ArmorSetBonus netherite = new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 40);
-        assertEquals("+20 Defense", ArmorLoreLines.setBonusLine(diamond, 100));
-        assertEquals("+80 Defense", ArmorLoreLines.setBonusLine(diamond, 400));
-        assertEquals("+160 Defense", ArmorLoreLines.setBonusLine(netherite, 400));
-        assertEquals("+50 Defense", ArmorLoreLines.setBonusLine(diamond, 250));
-        assertEquals("+20 Defense", ArmorLoreLines.setBonusLine(diamond), "with no item, the authored value");
+    void theSetBonusLineShowsTheBaseNumberWithBensWords() {
+        assertEquals("+20 Defense, scales with gear score",
+                ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 20)));
+        assertEquals("+40 Defense, scales with gear score",
+                ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.DEFENSE, 40)));
+        assertEquals(", scales with gear score", ArmorLoreLines.SCALES_WITH_GEAR_SCORE, "ONE named constant");
         assertEquals("+100 Max Health",
-                ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.MAX_HEALTH, 100), 400), "untouched");
+                ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.MAX_HEALTH, 100)), "no suffix");
+        assertEquals("+1 Max Summons",
+                ArmorLoreLines.setBonusLine(new ArmorSetBonus(ArmorSetBonus.Type.MAX_SUMMONS, 1)), "no suffix");
     }
 }
