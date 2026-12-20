@@ -80,15 +80,23 @@ class HealthRegenSystemTest {
 
     /** His entity scheduler as a CLOCK: a task lands {@code delay} ticks ahead and fires only when the clock passes it. */
     static final class Clock implements Scheduler {
-        private record Due(long at, long seq, Runnable run) {}
+        private record Due(long at, long seq, Entity on, Runnable run) {}
         private final PriorityQueue<Due> queue = new PriorityQueue<>(Comparator.comparingLong(Due::at).thenComparingLong(Due::seq));
         final List<Entity> scheduledOn = new ArrayList<>();
+        private final List<Entity> retired = new ArrayList<>();
         long now;
         long seq;
 
         @Override public void onEntityLater(Entity entity, Runnable task, long delayTicks) {
             scheduledOn.add(entity);
-            queue.add(new Due(now + Math.max(1L, delayTicks), seq++, task));
+            if (retired.contains(entity)) return;   // Paper refuses a retired scheduler; PaperScheduler drops the answer
+            queue.add(new Due(now + Math.max(1L, delayTicks), seq++, entity, task));
+        }
+
+        /** His scheduler retired (PlayerList.remove at his quit): his pending tasks never run, and new ones are refused. */
+        void retire(Entity entity) {
+            retired.add(entity);
+            queue.removeIf(d -> d.on() == entity);
         }
         void advance(int ticks) {
             long to = now + ticks;
@@ -202,17 +210,25 @@ class HealthRegenSystemTest {
         assertTrue(records.stream().allMatch(r -> r.getLevel() == Level.INFO), "logged at INFO, always");
     }
 
-    /** R4: a second stretch writes a second pair; an idle line names a not-valid moment that is not a death. */
+    /**
+     * N1 (amendment 1, 2026-12-19): ALIVE BUT NOT VALID IS PAID. Only a dead player is unpaid. The stretch is named once
+     * by {@code REGEN untracked} and closed once by {@code REGEN tracked}; a later death still writes the idle pair.
+     */
     @Test
-    void aSecondStretchWritesASecondPairAndNamesANotValidMoment() {
+    void aliveButNotValidIsPaidAndNamedOncePerStretch() {
         State s = new State();
         regen.onJoin(player(HIM, "Tester", s));
         s.valid = false;               // alive, not valid: the moment nobody has found by reading
         s.mode = GameMode.CREATIVE;
         s.world = "world_the_end";
-        double held = stats.current(HIM);
+        double before = stats.current(HIM);
+        double pay = oneWindow();
         clock.advance(20);
-        assertEquals(held, stats.current(HIM), "R3: nothing paid while he is not valid");
+        assertEquals(before + pay, stats.current(HIM), "N1: paid while alive and not valid");
+        double before2 = stats.current(HIM);
+        double pay2 = oneWindow();
+        clock.advance(20);
+        assertEquals(before2 + pay2, stats.current(HIM), "and again: a stretch of two steps");
         s.valid = true;
         clock.advance(20);
         s.dead = true;
@@ -220,16 +236,146 @@ class HealthRegenSystemTest {
         s.dead = false;
         clock.advance(20);
         assertEquals(List.of(
-                "REGEN idle player=Tester dead=false valid=false health=20.000 mode=creative world=world_the_end tick=20",
-                "REGEN resumed player=Tester idle_steps=1 tick=40",
-                "REGEN idle player=Tester dead=true valid=true health=20.000 mode=creative world=world_the_end tick=60",
-                "REGEN resumed player=Tester idle_steps=2 tick=100"), lines());
+                "REGEN untracked player=Tester health=20.000 mode=creative world=world_the_end tick=20",
+                "REGEN tracked player=Tester untracked_steps=2 tick=60",
+                "REGEN idle player=Tester dead=true valid=true health=20.000 mode=creative world=world_the_end tick=80",
+                "REGEN resumed player=Tester idle_steps=2 tick=120"), lines());
+    }
+
+    /**
+     * N2: a step that pays nothing to a hurt, living player says so ONCE per stretch, with the store's numbers; the first
+     * paid step after it says so once. A step at full health writes nothing.
+     */
+    @Test
+    void anUnpaidStretchIsNamedOnceAndClosedByTheFirstPaidStep() {
+        stats.reconcileHealthRegenModifiers(HIM, java.util.Map.of("test-drain", -1.0));
+        double rate = stats.healthRegenValue(HIM);
+        assertTrue(rate <= 0, "the control: his rate reads nothing to pay: " + rate);
+        State s = new State();
+        regen.onJoin(player(HIM, "Tester", s));
+        double held = stats.current(HIM);
+        clock.advance(60);
+        assertEquals(held, stats.current(HIM), "nothing paid");
+        stats.reconcileHealthRegenModifiers(HIM, java.util.Map.of());
+        double pay = oneWindow();
+        clock.advance(20);
+        assertEquals(held + pay, stats.current(HIM), "the control: paid once the rate is back");
+        assertEquals(List.of(
+                RegenLines.unpaid("Tester", true, rate, held, 100.0, true, 20),
+                "REGEN paid player=Tester unpaid_steps=3 tick=80"), lines());
+        assertEquals(String.format(java.util.Locale.ROOT,
+                "REGEN unpaid player=Tester tracks=true rate=%.3f current=40.000 max=100.000 saturated=true tick=20", rate),
+                lines().getFirst(), "word for word");
+    }
+
+    /** N2: when the store does not track him, the unpaid line reads NO store value (current and max throw). */
+    @Test
+    void anUntrackedStoreIsUnpaidWithZerosAndNoThrow() {
+        stats.clear(HIM);
+        assertTrue(!stats.tracks(HIM), "the control: not tracked");
+        State s = new State();
+        regen.onJoin(player(HIM, "Tester", s));
+        clock.advance(40);
+        assertEquals(List.of("REGEN unpaid player=Tester tracks=false rate=0.000 current=0.000 max=0.000 saturated=true"
+                + " tick=20"), lines(), "once, and the loop did not throw");
+        assertEquals(1, clock.pending(), "still armed");
+    }
+
+    /** N2: a step at full health is not unpaid and writes nothing. */
+    @Test
+    void aStepAtFullHealthWritesNothing() {
+        stats.setCurrent(HIM, 100.0, HIM, true);
+        assertEquals(stats.max(HIM), stats.current(HIM), "the control: full");
+        State s = new State();
+        regen.onJoin(player(HIM, "Tester", s));
+        clock.advance(100);
+        assertEquals(List.of(), lines());
+    }
+
+    /** D (log volume): an ordinary join, hurt or full, writes nothing; an ordinary death writes exactly two lines. */
+    @Test
+    void anOrdinaryJoinWritesNothingAndAnOrdinaryDeathWritesTwoLines() {
+        State s = new State();
+        regen.onJoin(player(HIM, "Tester", s));
+        clock.advance(200);
+        assertEquals(0, lines().size(), "an ordinary join: no line");
+        s.dead = true;
+        s.valid = false;
+        s.health = 0.0;
+        clock.advance(100);
+        s.dead = false;
+        s.valid = true;
+        s.health = 20.0;
+        stats.register(HIM, 100.0, true);   // PlayerHealthSystem.onRespawn: re-registered full
+        regen.onRespawn(player(HIM, "Tester", s));   // N3 replaces the loop: the stretch must survive the replacement
+        clock.advance(200);
+        assertEquals(List.of(
+                "REGEN idle player=Tester dead=true valid=false health=0.000 mode=survival world=world tick=220",
+                "REGEN resumed player=Tester idle_steps=5 tick=320"), lines(), "one death: exactly one pair");
+    }
+
+    /** Steps the store makes over {@code ticks}, in windows of one period, as a count of paid windows. */
+    private int paidWindowsOver(int periods) {
+        int paid = 0;
+        for (int i = 0; i < periods; i++) {
+            double before = stats.current(HIM);
+            double pay = oneWindow();
+            clock.advance(HealthRegenSystem.REGEN_PERIOD_TICKS);
+            double moved = stats.current(HIM) - before;
+            if (moved == pay) paid++;
+            else if (moved != 0.0) throw new AssertionError("moved " + moved + " in one period, one window is " + pay);
+        }
+        return paid;
+    }
+
+    /**
+     * N3 and B: A REJOIN AFTER A SKIPPED QUIT. His quit handler threw above {@code healthRegen.onQuit}, so the old
+     * handle is left in the map reading running, and his old scheduler is retired, so its step never comes. The rejoin
+     * must still start exactly one loop.
+     */
+    @Test
+    void aRejoinAfterASkippedQuitStartsExactlyOneLoop() {
+        State first = new State();
+        Player old = player(HIM, "Tester", first);
+        regen.onJoin(old);
+        clock.advance(25);
+        first.online = false;
+        clock.retire(old);            // PlayerList.remove retires his scheduler; onQuit never ran
+        assertEquals(1, regen.running(), "the control: the stale handle is still in the map");
+
+        State second = new State();
+        regen.onJoin(player(HIM, "Tester", second));
+        assertEquals(1, regen.running());
+        assertEquals(5, paidWindowsOver(5), "exactly one loop pays, every period");
+        assertEquals(1, clock.pending());
+    }
+
+    /** N3 and B: join, two respawns while alive, a join again: each replaces, and exactly one loop pays each period. */
+    @Test
+    void joinsAndRespawnsInAnyOrderLeaveExactlyOneLoop() {
+        State s = new State();
+        Player p = player(HIM, "Tester", s);
+        regen.onJoin(p);
+        clock.advance(7);
+        regen.onRespawn(p);
+        clock.advance(3);
+        regen.onRespawn(p);
+        regen.onJoin(p);
+        regen.onJoin(p);
+        assertEquals(1, regen.running());
+        assertEquals(6, paidWindowsOver(6), "one window per period: never two loops");
+        // A quit then removes it, and nothing pays afterwards.
+        regen.onQuit(HIM);
+        s.online = false;
+        assertEquals(0, regen.running());
+        assertEquals(0, paidWindowsOver(3));
     }
 
     /**
      * D: onQuit cancels the loop and removes the handle at once; a rejoin starts exactly ONE loop, which pays exactly
      * one window per period. The rejoin lands BEFORE the old loop's pending step, the ordering that would let a stale
-     * handle refuse the new loop.
+     * handle refuse the new loop. Since amendment 1 (N3) each of the three starts at tick 25 REPLACES the one before, so
+     * the surviving loop is the last one and its first step is at 45, as before: all three start on the same tick.
      */
     @Test
     void onQuitCancelsAndRemovesAndARejoinStartsExactlyOneLoop() {

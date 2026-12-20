@@ -23,4 +23,35 @@ final class RegenLines {
     static String resumed(String player, int idleSteps, long tick) {
         return String.format(Locale.ROOT, "REGEN resumed player=%s idle_steps=%d tick=%d", player, idleSteps, tick);
     }
+
+    /**
+     * Amendment 1, N1: the first step of a stretch where he is ALIVE but not valid. He is still paid; this only names
+     * the moment.
+     */
+    static String untracked(String player, double health, String mode, String world, long tick) {
+        return String.format(Locale.ROOT, "REGEN untracked player=%s health=%.3f mode=%s world=%s tick=%d",
+                player, health, mode, world, tick);
+    }
+
+    /** N1: the first step after an untracked stretch, with how many steps it held. */
+    static String tracked(String player, int untrackedSteps, long tick) {
+        return String.format(Locale.ROOT, "REGEN tracked player=%s untracked_steps=%d tick=%d",
+                player, untrackedSteps, tick);
+    }
+
+    /**
+     * N2: the first step of a stretch that paid nothing to a hurt, living player, with the store's numbers. When the
+     * store does not track him the caller passes zeros: {@code current} and {@code max} throw for an untracked id.
+     */
+    static String unpaid(String player, boolean tracks, double rate, double current, double max, boolean saturated,
+                         long tick) {
+        return String.format(Locale.ROOT,
+                "REGEN unpaid player=%s tracks=%b rate=%.3f current=%.3f max=%.3f saturated=%b tick=%d",
+                player, tracks, rate, current, max, saturated, tick);
+    }
+
+    /** N2: the first paid step after an unpaid stretch, with how many steps it held. */
+    static String paid(String player, int unpaidSteps, long tick) {
+        return String.format(Locale.ROOT, "REGEN paid player=%s unpaid_steps=%d tick=%d", player, unpaidSteps, tick);
+    }
 }

@@ -4,7 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** R4 (Ben's regeneration bug, 2026-12-19): the two {@code REGEN} lines, word for word, from plain values. */
+/**
+ * R4 (Ben's regeneration bug, 2026-12-19) and amendment 1's N1 and N2: the six {@code REGEN} lines, word for word, from
+ * plain values.
+ */
 class RegenLinesTest {
 
     @Test
@@ -18,5 +21,21 @@ class RegenLinesTest {
     @Test
     void theResumedLine() {
         assertEquals("REGEN resumed player=Tester idle_steps=7 tick=72140", RegenLines.resumed("Tester", 7, 72140L));
+    }
+
+    @Test
+    void theUntrackedAndTrackedLines() {
+        assertEquals("REGEN untracked player=Tester health=17.250 mode=adventure world=world_the_end tick=900",
+                RegenLines.untracked("Tester", 17.25, "adventure", "world_the_end", 900L));
+        assertEquals("REGEN tracked player=Tester untracked_steps=4 tick=980", RegenLines.tracked("Tester", 4, 980L));
+    }
+
+    @Test
+    void theUnpaidAndPaidLines() {
+        assertEquals("REGEN unpaid player=Tester tracks=true rate=0.000 current=86.041 max=124.000 saturated=false tick=12",
+                RegenLines.unpaid("Tester", true, 0.0, 86.0412, 124.0, false, 12L));
+        assertEquals("REGEN unpaid player=Tester tracks=false rate=0.000 current=0.000 max=0.000 saturated=true tick=3",
+                RegenLines.unpaid("Tester", false, 0.0, 0.0, 0.0, true, 3L));
+        assertEquals("REGEN paid player=Tester unpaid_steps=7 tick=152", RegenLines.paid("Tester", 7, 152L));
     }
 }

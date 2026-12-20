@@ -59,13 +59,23 @@ import java.util.function.LongSupplier;
  * moment it was is NOT known. So it runs on {@link OnlinePlayerTaskTarget} instead, and ends only at his quit
  * ({@link #onQuit} cancels it) or if its body throws.
  *
- * <p>A step on a tick when he is dead or not valid pays nothing and touches nothing, and the server log names the
- * stretch: {@code REGEN idle ...} at its first skipped step, {@code REGEN resumed ...} at the first step after it
- * ({@link RegenLines}). A death writes one pair; an {@code idle} line with {@code dead=false} is the moment nobody has
- * found by reading.
+ * <p><b>Amendment 1 (2026-12-19): only a DEAD player is unpaid, and every kind of unpaid or odd step is named.</b> The
+ * server log carries six lines ({@link RegenLines}), each once per stretch:
+ * <ul>
+ *   <li>{@code REGEN idle} / {@code REGEN resumed}: he read dead; nothing paid, the store untouched. A death writes one
+ *       pair.</li>
+ *   <li>{@code REGEN untracked} / {@code REGEN tracked}: he read alive but not valid. He IS paid (the first version of
+ *       this fix withheld pay here too, and a living player whose {@code valid} flag stayed false would have stopped
+ *       regenerating with one log line as the only sign).</li>
+ *   <li>{@code REGEN unpaid} / {@code REGEN paid}: he was alive and hurt and the step paid nothing (the store did not
+ *       track him, or the rate or his current gave nothing). A step at full health is not unpaid.</li>
+ * </ul>
+ * So a future freeze is named by exactly one of: {@code idle}, {@code untracked} (which pays, so it cannot freeze him
+ * alone), {@code unpaid}, or NO line at all, which means the step itself never ran.
  *
- * <p>Three entry points still call {@code start}: join, respawn, and (through it) a restart after a body that threw.
- * {@code start} returns early while a loop is running, which after a death it normally is.
+ * <p>Two entry points call {@code start}: join and respawn. Since amendment 1 (N3) {@code start} ALWAYS cancels and
+ * replaces any existing handle, running or not, because a handle can read running while its next step never comes
+ * (see {@code start}). A join or a respawn therefore leaves exactly one fresh loop.
  */
 public final class HealthRegenSystem {
 
@@ -81,7 +91,7 @@ public final class HealthRegenSystem {
     static final int REGEN_PERIOD_TICKS = 20;
 
     private final Scheduler scheduler;
-    /** Where a crashed repeating loop is reported (OnlinePlayerTaskTarget.loopFailed), and the two REGEN lines. */
+    /** Where a crashed repeating loop is reported (OnlinePlayerTaskTarget.loopFailed), and the six REGEN lines. */
     private final java.util.logging.Logger log;
     private final CombatantStats stats;
 
@@ -93,7 +103,7 @@ public final class HealthRegenSystem {
      */
     private final Map<UUID, TaskHandle> tasks = new ConcurrentHashMap<>();
 
-    /** The server's tick, for the two {@code REGEN} lines. */
+    /** The server's tick, for the {@code REGEN} lines. */
     private final LongSupplier tick;
 
     public HealthRegenSystem(Scheduler scheduler, CombatantStats stats, java.util.logging.Logger log) {
@@ -113,61 +123,121 @@ public final class HealthRegenSystem {
         return tasks.size();
     }
 
-    /** Start this player's regeneration on join. */
+    /**
+     * Each player's open stretches, kept per PLAYER rather than per loop so a respawn that replaces his loop (N3) does
+     * not cut a stretch in half: the dead stretch a death opens is closed by the replacing loop's first step, and a
+     * death still writes one {@code idle}/{@code resumed} pair. A join starts fresh; a quit drops it.
+     */
+    private final Map<UUID, Stretches> stretches = new ConcurrentHashMap<>();
+
+    /** Three counters of consecutive steps; each is 0 when its stretch is closed. Touched only on his own thread. */
+    private static final class Stretches {
+        int idle;        // he read dead: unpaid by design (R3)
+        int untracked;   // alive but not valid: paid, and named (N1)
+        int unpaid;      // alive and hurt, and the step paid nothing (N2)
+    }
+
+    /** Start this player's regeneration on join, with fresh stretches. */
     public void onJoin(Player player) {
+        stretches.put(player.getUniqueId(), new Stretches());
         start(player);
     }
 
     /**
-     * After a death. Since 2026-12-19 the loop normally survives the death (it runs while he is online), so this
-     * usually finds it running and does nothing. It stays because it is the one door that restarts a loop whose body
-     * threw: {@code RepeatingTask} stops such a loop and frees its handle, and without a door a player whose loop
-     * threw would not regenerate again until he relogged.
+     * After a death. Since amendment 1 (2026-12-19, N3) this REPLACES his loop rather than finding it running and doing
+     * nothing: a handle can read running while its next step will never come, so the respawn is a door that always
+     * leaves exactly one fresh loop. His stretches are kept, so the death's {@code idle} line still gets its
+     * {@code resumed}.
      */
     public void onRespawn(Player player) {
+        stretches.computeIfAbsent(player.getUniqueId(), k -> new Stretches());
         start(player);
     }
 
-    /** Drop the handle on logout so nothing leaks across sessions. */
+    /** Drop the handle and the stretches on logout so nothing leaks across sessions. */
     public void onQuit(UUID playerId) {
         TaskHandle task = tasks.remove(playerId);
         if (task != null) task.cancel();
+        stretches.remove(playerId);
     }
 
+    /**
+     * ALWAYS REPLACES (amendment 1, N3, 2026-12-19). Until then this returned early while an existing handle read
+     * running. But a handle can read running while its next step never comes: {@code EntityScheduler.schedule} refuses
+     * once his scheduler is retired and {@code PaperScheduler} drops the answer, and {@code healthRegen.onQuit} is the
+     * last line of a long quit handler, so a throw above it leaves the old handle in the map. A rejoin then started
+     * nothing. Now any existing handle, running or not, is cancelled and removed, and a new loop starts.
+     *
+     * <p><b>THE ORDER IS LOAD-BEARING.</b> The old loop's {@code onStop} is {@code tasks.remove(id)}, by id. So the old
+     * handle is removed and cancelled FIRST, which runs that {@code onStop} while the map holds nothing for him, and
+     * only then is the new handle put. A cancelled loop never runs {@code onStop} again ({@code RepeatingTask}'s
+     * {@code stopped} guard), so no later step of it can remove the new handle.
+     */
     private void start(Player player) {
         UUID id = player.getUniqueId();
-        TaskHandle existing = tasks.get(id);
-        if (existing != null && existing.isRunning()) return;
+        TaskHandle old = tasks.remove(id);
+        if (old != null) old.cancel();
+        Stretches stretch = stretches.computeIfAbsent(id, k -> new Stretches());
 
         OnlinePlayerTaskTarget target = new OnlinePlayerTaskTarget(player, scheduler, log);
-        int[] idleSteps = {0};   // this loop's current stretch of skipped steps; only its own thread touches it
         TaskHandle task = RepeatingTask.start(target, REGEN_PERIOD_TICKS, "health-regen", () -> {
-            // R3 (2026-12-19): dead or not valid (the death screen, or a moment nobody has found yet) -- pay nothing,
-            // read and write nothing in the store, and keep the loop. The first skipped step of a stretch says so.
-            if (player.isDead() || !player.isValid()) {
-                if (idleSteps[0]++ == 0) {
-                    log.info(RegenLines.idle(player.getName(), player.isDead(), player.isValid(), player.getHealth(),
+            // R3, narrowed by amendment 1's N1 (2026-12-19): ONLY A DEAD PLAYER IS UNPAID. Pay nothing, read and write
+            // nothing in the store, keep the loop. The first skipped step of a stretch says so.
+            if (player.isDead()) {
+                if (stretch.idle++ == 0) {
+                    log.info(RegenLines.idle(player.getName(), true, player.isValid(), player.getHealth(),
                             player.getGameMode().name().toLowerCase(Locale.ROOT), player.getWorld().getName(),
                             tick.getAsLong()));
                 }
                 return true;
             }
-            if (idleSteps[0] > 0) {
-                log.info(RegenLines.resumed(player.getName(), idleSteps[0], tick.getAsLong()));
-                idleSteps[0] = 0;
+            if (stretch.idle > 0) {
+                log.info(RegenLines.resumed(player.getName(), stretch.idle, tick.getAsLong()));
+                stretch.idle = 0;
             }
 
-            // Not yet bootstrapped: skip rather than throw. current/max THROW for an untracked id.
-            // Health registers synchronously in PlayerHealthSystem.onJoin, so this is the edge.
-            if (!stats.tracks(id)) return true;
+            // N1: ALIVE BUT NOT VALID IS STILL PAID. isValid() is isAlive() && valid, and a living player whose valid
+            // flag stays false must still regenerate. The stretch is only named, once, and closed, once.
+            if (!player.isValid()) {
+                if (stretch.untracked++ == 0) {
+                    log.info(RegenLines.untracked(player.getName(), player.getHealth(),
+                            player.getGameMode().name().toLowerCase(Locale.ROOT), player.getWorld().getName(),
+                            tick.getAsLong()));
+                }
+            } else if (stretch.untracked > 0) {
+                log.info(RegenLines.tracked(player.getName(), stretch.untracked, tick.getAsLong()));
+                stretch.untracked = 0;
+            }
 
             // The tier gate, and the loop's only read of live player state. Vanilla owns the drain
             // that eventually flips this false; nothing here writes it.
             boolean saturated = player.getSaturation() > 0;
 
-            double healed = HealthRegen.healAmount(stats.healthRegenValue(id), saturated,
-                    REGEN_PERIOD_TICKS, stats.current(id), stats.max(id));
-            if (healed <= 0) return true;   // full, dead, or a mob's rate -- pay nothing, emit nothing
+            // Not yet bootstrapped: skip rather than throw. current/max THROW for an untracked id, so the N2 line
+            // prints zeros for them. Health registers synchronously in PlayerHealthSystem.onJoin, so this is the edge.
+            if (!stats.tracks(id)) {
+                if (stretch.unpaid++ == 0) {
+                    log.info(RegenLines.unpaid(player.getName(), false, 0.0, 0.0, 0.0, saturated, tick.getAsLong()));
+                }
+                return true;
+            }
+
+            double rate = stats.healthRegenValue(id);
+            double current = stats.current(id);
+            double max = stats.max(id);
+            double healed = HealthRegen.healAmount(rate, saturated, REGEN_PERIOD_TICKS, current, max);
+            if (healed <= 0) {
+                // N2: a hurt, living player paid nothing -- named once per stretch. At full health it is not unpaid,
+                // and a full step neither opens nor closes a stretch.
+                if (current < max && stretch.unpaid++ == 0) {
+                    log.info(RegenLines.unpaid(player.getName(), true, rate, current, max, saturated, tick.getAsLong()));
+                }
+                return true;
+            }
+            if (stretch.unpaid > 0) {
+                log.info(RegenLines.paid(player.getName(), stretch.unpaid, tick.getAsLong()));
+                stretch.unpaid = 0;
+            }
 
             // Through the ordinary heal seam, so the heart bar, the popup filter and every other
             // HealthChange consumer see regeneration exactly as they see any other heal. Self-dealt:
@@ -176,8 +246,8 @@ public final class HealthRegenSystem {
             return true; // never done: runs until the player quits (a death no longer ends it, 2026-12-19)
         }, () -> tasks.remove(id));
 
-        // start() only SCHEDULES the first tick, so the task cannot have stopped -- and its onStop
-        // cannot have run this remove -- before we store the handle. Same ordering as StatsBarSystem.
+        // start() only SCHEDULES the first tick, so the new task cannot have stopped -- and its onStop cannot have run
+        // this remove -- before we store the handle. The OLD handle was cancelled above, before this put (N3).
         tasks.put(id, task);
     }
 }
