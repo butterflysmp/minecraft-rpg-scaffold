@@ -6923,3 +6923,31 @@ is being built: update 6's contents are Ben's to name.
   merge clean (`Scheduler` and `PaperScheduler` are new to that list).
 - **OPEN FOR BEN, asked, unanswered:** overlapping trails burning 20 a second.
 - **Writers now: one** (the join). The tidy piece (`u6\tidy-queue.md`, T1 to T10) follows it.
+
+### 2026-12-20, 14:40 (clock read). THE TWO LINES ARE JOINED: UPDATE 6 IS ONE LINE OF THIRTEEN PULL REQUESTS; THE TIDY BUILDER IS LAUNCHED
+
+- **THE LINE, READ BY THE SEAT from the wire (each branch an ancestor of the next; commits per branch in brackets):**
+  `docs/number-change-rule` `9771dc27` -> a `7e50bdda` #633 [1] -> b `bdcfe992` #635 [2] -> f `4a866b71` #634 [2] ->
+  e `6ec32b94` #636 [1] -> g `55f4ef8f` #637 [1] -> h `009c335c` #638 [1] -> j `3f69152c` #640 [1] -> k `81bbcde6`
+  #644 [2] -> l `1c7b1510` #645 [2] -> **c `1c339845` #639 [1] -> d `26f1119c` #641 [1] -> i `a4b9fe08` #642 [1] ->
+  m `c4781a4d` #643 [1]**. The four in bold are the join's.
+- **The join, checked by the seat:** `git range-diff` (the seat's own run): commits 1 and 4 `=`, 2 and 3 `!`. For each of
+  the four, the `+`/`-` lines of the patch OUTSIDE tests, `FakeWorld` and `docs/PLAYTEST.md` hash the SAME before and
+  after (the seat's own comparison): no game code changed in the move. PR bases READ: #639 on `u6/l-purify`, #641 on
+  `u6/c-unbreakable`, #642 on `u6/d-mending`, #643 on `u6/i-instant-beams`, all OPEN.
+  **CI (READ): all four new heads pull_request success, push success.**
+- **The join builder's word:** nine files resolved, the brief's nine and no others (seven at Mending, two at Instant
+  beams); each count pin read from a failing run and accounted (startup line: line B's 32 abilities / 24 pools / 9
+  fragments / 6 aspects with 53 enchants at c', 54 from d' on; `FakeWorld`'s collections 46 at c' and d', 47 from i'
+  on); the six main files both lines touched hold each line's change in separate members; a full verify at EACH head:
+  c' core 4111 / storage 155 / paper 4506; d' 4124 / 155 / 4515; i' and m' 4136 / 155 / 4517, 0 failures; sweep CLEAN
+  with its control line (3004 files, 0 MIXED). Each push with its named lease; no other branch moved.
+- **Left by the join for the tidy piece:** a stale dated comment above `WhisperVoidPullShotTest`'s pin (T11); an
+  orphaned javadoc in `CastExecutor` (T12). **Stale LOCAL branch names** in four old helper worktrees (c, d, i, m sit
+  on the old shas there): harmless, origin is the record; do not push from them.
+- **THE TIDY BUILDER IS LAUNCHED (Opus, own worktree; `u6\brief-tidy.md`, 64 lines; T1 to T4, T6 to T12):** branch
+  `u6/n-tidy` from m `c4781a4d`. No behaviour a player feels; log, warning and dev-label text only. T5 is a gate note,
+  not builder work.
+- **With the tidy piece Update 6's built content is: #633 to #645 and the tidy PR.** Ben has NOT said Update 6 is
+  complete. OPEN FOR BEN, asked, unanswered: overlapping trails burning 20 a second.
+- **Writers now: one.**
