@@ -51,7 +51,8 @@ import static io.github.butterflysmp.rpg.paper.menu.EnchantMenuLayout.INPUT_SLOT
 /**
  * The enchant table: what a player sees instead of vanilla enchanting.
  *
- * <p>Place a weapon in the input slot and its enchant slots render as three columns of candidates.
+ * <p>Place a weapon in the input slot and its enchant slots render as four columns of candidates (three columns until
+ * 2026-11-23; corrected here 2026-12-20), up to three a column, under a coloured pane each.
  * Every candidate shows its REAL identity in every state -- icon, name, level, and what it actually
  * does on the weapon it is sitting on -- including a locked one. The table exists so a player can
  * decide what to spend on, and a locked candidate rendered as "???" removes the informed choice the
@@ -455,49 +456,56 @@ public final class EnchantMenu extends Menu {
         PlacedGear gear = resolveGear(placed);
 
         // THE COLUMN HEADERS (Ben, 2026-12-19), painted on EVERY repaint and BEFORE the early return below, so they are
-        // there with or without gear in the input, for the reason Back is painted above it.
+        // there with or without gear in the input, for the reason Back is painted above it. GREY while no gear resolves
+        // (Ben, 2026-12-20): the null class is EnchantMenuLayout.headerShown's grey header.
         renderHeaders(gear == null ? null : gear.gearClass());
 
-        if (gear == null) {
-            // 2026-11-23: the input moved to the top row (Ben's 3), so "below" became false. The new wording is a SEAT
-            // PLACEHOLDER 2026-11-23, OPEN FOR BEN.
-            getInventory().setItem(INFO_SLOT, MenuIcons.icon(Material.ENCHANTING_TABLE,
-                    MenuIcons.name("Enchanting"),
-                    List.of(MenuIcons.line("Place a weapon, shield, armor piece or tool in the", NamedTextColor.GRAY),
-                            MenuIcons.line("empty slot at the top to see the enchants it can carry.", NamedTextColor.GRAY),
-                            MenuIcons.blank(),
-                            MenuIcons.line("Unlocks are paid for in XP.", NamedTextColor.DARK_GRAY))));
-            return;
-        }
+        // THE "Enchanting" ITEM (Ben's four rows, 2026-12-20): ONE lore, painted before the early return, so it reads the same
+        // with and without gear in the slot. Until 2026-12-20 it had one lore for each (SEAT PLACEHOLDER 2026-12-20).
+        getInventory().setItem(INFO_SLOT, enchantingIcon());
 
-        getInventory().setItem(INFO_SLOT, MenuIcons.icon(Material.ENCHANTING_TABLE,
-                MenuIcons.name("Enchanting"),
-                List.of(MenuIcons.line("Click a candidate to unlock it,", NamedTextColor.GRAY),
-                        MenuIcons.line("to make it active, or to level it.", NamedTextColor.GRAY),
-                        MenuIcons.blank(),
-                        MenuIcons.line("Swapping keeps the level you paid for.",
-                                NamedTextColor.DARK_GRAY))));
+        if (gear == null) return;
 
         renderCandidates(stateOf(gear, placed), gear.gearClass());
     }
 
+    /** The "Enchanting" item: its name and material unchanged, its lore {@link EnchantMenuLayout#enchantingLore}. */
+    private ItemStack enchantingIcon() {
+        return MenuIcons.icon(Material.ENCHANTING_TABLE, MenuIcons.name("Enchanting"),
+                infoLines(EnchantMenuLayout.enchantingLore()));
+    }
+
+    /** An info item's line, in its own colour, italic off ({@code MenuIcons.line}). */
+    private static Component infoLine(EnchantMenuLayout.InfoLine line) {
+        return MenuIcons.line(line.text(), line.color());
+    }
+
+    private static List<Component> infoLines(List<EnchantMenuLayout.InfoLine> lines) {
+        List<Component> out = new ArrayList<>(lines.size());
+        for (EnchantMenuLayout.InfoLine line : lines) out.add(infoLine(line));
+        return out;
+    }
+
     /**
-     * THE FOUR COLUMN HEADERS (Ben, 2026-12-19): a dye on row 2 above each column, named in the dye's colour, with
-     * {@link EnchantMenuLayout#headerFor}'s lore (SEAT PLACEHOLDERS, OPEN FOR BEN). A display item, never a cell:
-     * {@link EnchantMenuLayout#cellAt} answers empty on row 2, so {@link #onClick} does nothing with a click on one, by the
-     * same line every filler slot already takes.
+     * THE FOUR COLUMN HEADERS (Ben, 2026-12-19): a stained glass pane on row 2 above each column (a dye until 2026-12-20),
+     * named in the pane's colour, with {@link EnchantMenuLayout#headerFor}'s lore (SEAT PLACEHOLDERS, OPEN FOR BEN); and
+     * while the input slot is empty, a GREY pane with no name and no lore ({@link EnchantMenuLayout#headerShown}, Ben's
+     * "remain grey until an item is put into the enchanting slot"). Every repaint runs this, so placing gear colours them
+     * and taking it out greys them, without reopening. A display item, never a cell: {@link EnchantMenuLayout#cellAt}
+     * answers empty on row 2, so {@link #onClick} does nothing with a click on one, by the same line every filler slot
+     * already takes.
      */
     private void renderHeaders(GearClass heldClass) {
         for (int slot = 0; slot < EnchantMenuLayout.SLOTS; slot++) {
-            EnchantMenuLayout.Header header = EnchantMenuLayout.headerFor(slot, heldClass);
+            EnchantMenuLayout.Header header = EnchantMenuLayout.headerShown(slot, heldClass);
             List<Component> lore = new ArrayList<>();
             for (int i = 0; i < header.lore().size(); i++) {
                 // The column's own sentence in gray, the rule shared by every header in dark gray (CC's call).
                 boolean last = i == header.lore().size() - 1;
                 lore.add(MenuIcons.line(header.lore().get(i), last ? NamedTextColor.DARK_GRAY : NamedTextColor.GRAY));
             }
-            getInventory().setItem(header.rawSlot(), MenuIcons.icon(Material.valueOf(header.dye().material()),
-                    MenuIcons.line(header.name(), header.dye().color()), lore));
+            getInventory().setItem(header.rawSlot(), MenuIcons.icon(Material.valueOf(header.material()),
+                    MenuIcons.line(header.name(), header.nameColor()), lore));
         }
     }
 
@@ -534,14 +542,12 @@ public final class EnchantMenu extends Menu {
      * measurement against a known maximum, where a bare "0%" was not.
      */
     private ItemStack bookshelfIcon() {
-        // clampPower, not bookshelfPower directly: the percentage shown and the percentage charged
-        // come out of ONE expression, so the number here cannot drift from the number on the cells.
+        // The words are EnchantMenuLayout's (Ben's, 2026-12-20: the name lime, three rows in light grey). Its discount row
+        // is clampPower, not bookshelfPower directly: the percentage shown and the percentage charged come out of ONE
+        // expression, so the number here cannot drift from the number on the cells.
         ItemStack icon = MenuIcons.icon(Material.BOOKSHELF,
-                MenuIcons.line("Bookshelf Power " + bookshelfPower + "/" + EnchantCost.MAX_POWER,
-                        NamedTextColor.DARK_GRAY),
-                List.of(MenuIcons.line(EnchantCost.clampPower(bookshelfPower)
-                                + "% off unlocks and level-ups.", NamedTextColor.DARK_GRAY),
-                        MenuIcons.line("Shelves in a ring around the table.", NamedTextColor.DARK_GRAY)));
+                infoLine(EnchantMenuLayout.bookshelfName(bookshelfPower)),
+                infoLines(EnchantMenuLayout.bookshelfLore(bookshelfPower)));
 
         // THE STACK SIZE IS THE READOUT AT A GLANCE, AND THE ZERO EDGE IS WHY IT IS CLAMPED.
         //
@@ -587,7 +593,7 @@ public final class EnchantMenu extends Menu {
      * core's {@code EnchantHoverLines}, SEAT PLACEHOLDERS); this method only turns each line's role into a colour.
      *
      * <p>THE NAME IS ITS COLUMN'S COLOUR, WHATEVER ITS STATE (Ben, 2026-12-19: "I want the name of the enchant in the lore to
-     * match the color of the dye the enchant is located under", "Both places"): {@link EnchantMenuLayout#columnDye}, the one
+     * match the color of the dye the enchant is located under", "Both places"): {@link EnchantMenuLayout#columnPane}, the one
      * mapping. Until 2026-12-19 it was dark gray when locked, green when active and white otherwise; the glint (equipped)
      * and the status line carry the state now.
      *
@@ -608,7 +614,7 @@ public final class EnchantMenu extends Menu {
                         placedPieceScore()),
                 bookshelfPower);
 
-        Component title = MenuIcons.line(lines.get(0).text(), EnchantMenuLayout.columnDye(slot, heldClass).color());
+        Component title = MenuIcons.line(lines.get(0).text(), EnchantMenuLayout.columnPane(slot, heldClass).color());
         List<Component> lore = new ArrayList<>();
         for (io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Line line : lines.subList(1, lines.size())) {
             lore.add(line.role() == io.github.butterflysmp.rpg.core.enchant.EnchantHoverLines.Role.BLANK

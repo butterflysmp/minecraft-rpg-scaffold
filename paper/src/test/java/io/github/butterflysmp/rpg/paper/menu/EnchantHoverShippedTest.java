@@ -228,7 +228,8 @@ class EnchantHoverShippedTest {
         assertFalse(screen.contains("EnchantCost.xpPoints("), "the menu prices nothing outside EnchantCharge.price");
         assertFalse(cell.contains("EnchantCost.xpPoints("), "the cell prices nothing outside EnchantCharge.price");
         // V2: the screen's name takes its column's colour, never its state's.
-        assertTrue(screen.contains("MenuIcons.line(lines.get(0).text(), EnchantMenuLayout.columnDye(slot, heldClass).color())"),
+        // columnDye until 2026-12-20 (update 6, the enchanting screen piece: Ben's panes), renamed columnPane.
+        assertTrue(screen.contains("MenuIcons.line(lines.get(0).text(), EnchantMenuLayout.columnPane(slot, heldClass).color())"),
                 "the cell's name is its column's colour");
     }
 
