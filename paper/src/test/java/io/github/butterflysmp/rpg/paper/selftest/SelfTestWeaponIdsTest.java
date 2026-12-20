@@ -225,6 +225,14 @@ class SelfTestWeaponIdsTest {
             "fourth-update#VE3 CMD voidren_eye", "fourth-update#VE3 HOLD voidren_eye");
 
     /**
+     * THE FOURTH, ADDED 2026-12-20 (gate/fifth-update, the one gate of update 5): GATE-fifth-update.md's VS5 reads the
+     * REFUSAL of {@code rpg give voidren_eye} (#614 deleted the weapon). Pinned EXACTLY, step by step, like the first
+     * three: the one give, and nothing else unresolved in that gate.
+     */
+    static final String VOIDREN_EYE_REFUSAL_GATE = "fifth-update";
+    static final List<String> VOIDREN_EYE_REFUSAL_GATE_STEPS = List.of("fifth-update#VS5 CMD voidren_eye");
+
+    /**
      * Every breach, over the given gates: each unresolved step of a gate with no exemption, and each pinned gate whose
      * unresolved steps are not EXACTLY its pinned list. Empty when every id resolves or is pinned. (Extracted 2026-12-19
      * from {@link #everyWeaponIdAScenarioNamesShips} so a fixture can prove the pins are not a blanket.)
@@ -235,11 +243,13 @@ class SelfTestWeaponIdsTest {
         List<String> deletionGate = new ArrayList<>();
         List<String> emberStaffGate = new ArrayList<>();
         List<String> voidrenEyeGate = new ArrayList<>();
+        List<String> voidrenEyeRefusalGate = new ArrayList<>();
         for (var gate : gates.entrySet()) {
             List<String> found = unresolved(gate.getValue(), weapons, other, seen);
             if (gate.getKey().equals(DELETION_GATE)) deletionGate.addAll(found);
             else if (gate.getKey().equals(EMBER_STAFF_GATE)) emberStaffGate.addAll(found);
             else if (gate.getKey().equals(VOIDREN_EYE_GATE)) voidrenEyeGate.addAll(found);
+            else if (gate.getKey().equals(VOIDREN_EYE_REFUSAL_GATE)) voidrenEyeRefusalGate.addAll(found);
             else bad.addAll(found);
         }
         if (gates.containsKey(DELETION_GATE) && !DELETION_GATE_STEPS.equals(deletionGate)) {
@@ -254,6 +264,10 @@ class SelfTestWeaponIdsTest {
             bad.add("the fourth update's gate names voidren_eye in exactly the give and hold of VE1 to VE3, and nothing "
                     + "else unresolved: " + voidrenEyeGate);
         }
+        if (gates.containsKey(VOIDREN_EYE_REFUSAL_GATE) && !VOIDREN_EYE_REFUSAL_GATE_STEPS.equals(voidrenEyeRefusalGate)) {
+            bad.add("the fifth update's gate names voidren_eye in exactly VS5's give, and nothing else unresolved: "
+                    + voidrenEyeRefusalGate);
+        }
         return bad;
     }
 
@@ -263,8 +277,9 @@ class SelfTestWeaponIdsTest {
         Set<String> other = fileNamedGearIds();
         List<String> seen = new ArrayList<>();
         Map<String, List<Scenario>> gates = shipped().gates();
-        assertTrue(gates.keySet().containsAll(List.of(DELETION_GATE, EMBER_STAFF_GATE, VOIDREN_EYE_GATE)),
-                "CONTROL: the three pinned gates ship, so each pin is compared, not skipped: " + gates.keySet());
+        assertTrue(gates.keySet().containsAll(List.of(DELETION_GATE, EMBER_STAFF_GATE, VOIDREN_EYE_GATE,
+                        VOIDREN_EYE_REFUSAL_GATE)),
+                "CONTROL: the four pinned gates ship, so each pin is compared, not skipped: " + gates.keySet());
         assertEquals(List.of(), breaches(gates, weapons, other, seen), "scenario steps naming a weapon that does not "
                 + "ship; each would fail on a server, not in the build");
         // THE POSITIVE CONTROL: the scan saw the steps. Every GIVE, HOLD (not stone/empty), PROBE_INVENTORY and

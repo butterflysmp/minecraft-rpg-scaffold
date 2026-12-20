@@ -87,5 +87,5 @@ class ClickLabelLintTest {
     static final List<String> OWED = List.of(
             "LINT tomes#TB3 CLICK_LABEL_PREFIX click \"Blink\" is a prefix of \"Blink Tome\", which the row put in the menu (shift_click bottom blink_tome)",
             "LINT tomes#TB3 CLICK_LABEL_PREFIX click \"Blink\" is a prefix of \"Blink Tome\", which the row put in the menu (shift_click bottom blink_tome)");
-    static final List<String> UNJUDGED = List.of("iron_helmet");   // an armour tier piece: its name lives in the tier file
+    static final List<String> UNJUDGED = List.of("diamond_helmet", "elytra", "iron_helmet");   // armour pieces: their names live in the armour files. RESTATED 2026-12-20 (GATE-fifth-update DF4 and EL3 shift-click diamond_helmet and elytra; "iron_helmet" was this line's value)
 }
