@@ -710,7 +710,9 @@ class ContentValidatorTest {
         assertEquals(8, trigger.ability().cost().amount(), 1e-9, "BEN 2026-12-12: 10 -> 8");
 
         var cast = assertInstanceOf(CastSpec.Ray.class, trigger.ability().cast());
-        assertEquals(26.0, cast.range(), 1e-9, "26 blocks, not the schema's 30-block default");
+        assertEquals(35.0, cast.range(), 1e-9,
+                "BEN 2026-12-19: \"Increase the range of the ... lapis staff ... to 35 blocks\" (was cfde822's 26); not the"
+                        + " schema's 30-block default");
         assertEquals("lapis_beam", cast.beam(), "a ray that draws nothing is not this weapon");
 
         assertEquals(List.of(new EffectSpec.Visual("lapis_cast")), trigger.ability().onCast(),

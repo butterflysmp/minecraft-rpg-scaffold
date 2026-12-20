@@ -206,6 +206,13 @@ class CursedEmeraldContentTest {
      * then tuning back down, would leave this green with the reasoning gone. So the row also
      * requires the FILE to still carry its why -- the number and the argument travel together or the
      * next reader inherits a magic constant.
+     *
+     * <p><b>2026-12-19: BEN OVERRULED THE 32.</b> Verbatim: "Increase the range of the Cursed emerald, lapis staff,
+     * living lantern, and crystal shard staff to 35 blocks". The row now pins 35, and in the same style requires the
+     * FILE to carry the dated override (his words, that they overrule the 32, and that the caster's client does not
+     * draw the last 3 blocks), while the 32's measurement and ruling stay in the file as the record. The frozen
+     * {@code GATE-cursed-emerald.md} stagings were taken at 32 and are history. THE METHOD KEEPS ITS OLD NAME because
+     * that frozen gate cites it by name twice; a rename would leave the gate pointing at nothing.
      */
     @Test
     void theRayRangeIs32AndTheFileSaysWHY() throws IOException {
@@ -215,19 +222,24 @@ class CursedEmeraldContentTest {
         assertEquals(2, volley.intervalTicks());
 
         var ray = assertInstanceOf(CastSpec.Ray.class, volley.of());
-        assertEquals(32.0, ray.range(), 1e-9,
-                "RULED 32, not the plan's 64. If this is being changed, GATE-cursed-emerald.md's "
-                        + "CE4 and CE8 stagings move with it -- both are distance-dependent");
+        assertEquals(35.0, ray.range(), 1e-9,
+                "BEN 2026-12-19: 35, overruling the measured 32 (and never the plan's 64)");
 
         String source = Files.readString(
                 contentRoot().resolve("weapons").resolve("cursed_emerald.yml"), StandardCharsets.UTF_8);
+        assertTrue(source.contains("BEN, verbatim: \"Increase the range of the Cursed emerald, lapis staff, living lantern,"),
+                "the file must carry BEN'S WORDS for the 35, verbatim, where the number sits");
+        assertTrue(source.contains("HIS WORDS OVERRULE THE 32: range 32 -> 35"),
+                "and that they OVERRULE the measured ruling: a 35 without it reads as an oversight against the paragraphs above");
+        assertTrue(source.contains("from the caster's eye each beam's last 3 blocks"),
+                "and the CONSEQUENCE, which is the part a future reader would otherwise rediscover");
         assertTrue(source.contains("32 BLOCKS"),
                 "the file must still record WHAT WAS MEASURED. A number without its reason is a "
                         + "magic constant the next reader will 'improve'");
         assertTrue(source.contains("VISIBLE REACH EQUALS REAL REACH"),
-                "and the RULING the number implements, which is the part that survives a retune");
-        // Mutation: delete the range comment block from the yml -> this reddens while the value
-        // still reads 32, which is the whole point of asserting on the source text as well.
+                "and the RULING the 32 implemented, kept as the record the override is read against");
+        // Mutation: delete the dated override paragraph from the yml -> this reddens while the value
+        // still reads 35, which is the whole point of asserting on the source text as well.
     }
 
     /**

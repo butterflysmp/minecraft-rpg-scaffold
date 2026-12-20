@@ -32,7 +32,7 @@
 # absence was a choice. 0.0 is cfde822's value. It simply does not matter here.
 #
 # `count: 1` is per SAMPLE POINT, not per beam -- one dust at each of the ~104 points down a
-# 26-block shot. cfde822 spawned 1 per point too.
+# 26-block shot. cfde822 spawned 1 per point too. (2026-12-19: the shot is 35 blocks now, BEN; about 140 points.)
 
 steps:
   - type: particle

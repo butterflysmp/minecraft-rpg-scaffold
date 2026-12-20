@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * AIRBURST FLAMES THROUGH THE REAL CAST PATH (the seat's brief of 2026-11-23, PR E), on the Living Lantern's own shot
- * (copied from {@code living_lantern.yml}: speed 0.35, gravity 0, lifetime 80, homing 0.45 / 0 / 7, 45 fire) and the
+ * (copied from {@code living_lantern.yml}: speed 0.35, gravity 0, lifetime 100 (BEN 2026-12-19: 35 blocks; was 80), homing 0.45 / 0 / 7, 45 fire) and the
  * enchant's numbers (Ben's 14 and 14 blocks, three bursts, 25 / 30 / 35; the seat's 0.7 a tick and 12 degrees).
  */
 class AirburstTest {
@@ -33,7 +33,7 @@ class AirburstTest {
 
     private static AbilityDefinition lantern() {
         return new AbilityDefinition("living_lantern", "Lantern's Breath", "fire", 0, ResourceCost.FREE,
-                new CastSpec.Projectile(0.35, 0.0, 80, null, null, new CastSpec.Homing(0.45, 0, 7)),
+                new CastSpec.Projectile(0.35, 0.0, 100, null, null, new CastSpec.Homing(0.45, 0, 7)),
                 List.of(new EffectSpec.Visual("lantern_hit"), new EffectSpec.Damage(45, "fire")));
     }
 
@@ -67,7 +67,8 @@ class AirburstTest {
     void theTravelTicksAreFortyAndTwenty() {
         assertEquals(40, EnchantBehaviour.Airburst.ticksToTravel(14, 0.35));
         assertEquals(20, EnchantBehaviour.Airburst.ticksToTravel(14, 0.7));
-        assertEquals(80, EnchantBehaviour.Airburst.ticksToTravel(28, 0.35), "the lantern's own reach, as a control");
+        // BEN 2026-12-19: the lantern reaches 35 (was 28 -> 80); 35 / 0.35 is exactly 100.0 in doubles (EXECUTED, jshell)
+        assertEquals(100, EnchantBehaviour.Airburst.ticksToTravel(35, 0.35), "the lantern's own reach, as a control");
         assertEquals(3, EnchantBehaviour.Airburst.ticksToTravel(2.1, 0.7), "2.1 / 0.7 is a hair above 3 in doubles");
     }
 
