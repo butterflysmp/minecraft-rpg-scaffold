@@ -1,0 +1,32 @@
+# A BEHAVIOUR fragment (Update 6, 2026-12-20; Ben: a fragment "Ember Step" leaves a burning trail that Scorches). Offered
+# to the Fire Mage only (builds/mage_fire.yml), and active only while Shatter Step is equipped.
+#
+# Shatter Step leaves a trail along the path the dash ACTUALLY travelled (shorter when a wall stops it), followed on the
+# caster's own thread and burned at each mark's own place (EffectSpec.Trail). Ben's numbers: it burns 5 seconds, and a mob
+# in it takes 10 FIRE damage a second, scaled by the caster's own gear score (10 at 100, 25 at 250, 40 at 400), struck at
+# most once a second however many marks it stands in. Mobs only: never a player, a summon or the caster.
+#
+# SCORCH IS NOT LISTED, AND IS NOT MISSING: the fire damage accrues it, because fire declares applies_status in
+# content/elements/fire.yml (ElementAccrual), as Ember Step's own fire hit did.
+#
+# The trail is a tick of damage over time, not a hit (as an area's pulse is).
+# The id of this fragment is its filename: fragment_ember_step.
+
+display_name: "<gold>Ember Step</gold>"
+icon: fire_charge            # SEAT PLACEHOLDER 2026-12-20 (CC's call): blaze_powder is Ember Cache's
+description: ["Shatter Step leaves a burning trail that Scorches."]   # SEAT PLACEHOLDER 2026-12-20
+target: shatter_step
+add_on_hit:
+  - type: trail
+    width: 2.0                   # SEAT PLACEHOLDER 2026-12-20: 1 block either side of the path
+    duration_ticks: 100          # Ben: 5 seconds
+    tick_interval: 20            # Ben: a second
+    visual: ember_trail          # SEAT PLACEHOLDER 2026-12-20: one flame per block of the trail, at the ground
+    visual_interval_ticks: 5     # SEAT PLACEHOLDER 2026-12-20: every 5 ticks while it burns
+    effects:
+      # Block form, not an inline map: ScorchContentInvariantTest finds a fire damage by `element: fire` ending its line or
+      # its map, and `{ ..., element: fire, gear_score: own }` would hide this site from it.
+      - type: damage
+        amount: 10               # Ben: 10 a second at 100, 40 at 400
+        element: fire
+        gear_score: own

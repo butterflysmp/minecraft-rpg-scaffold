@@ -435,6 +435,33 @@ public final class PaperCombatWorld implements CombatWorld {
     }
 
     /**
+     * Update 6 (2026-12-20): his OWN gear score, the best-five figure his sidebar shows ({@code GearScoreItems.averageOf}),
+     * read on his own thread where {@link #triggerScoreOf} reads the held one. Anything that is not a player: the baseline.
+     */
+    @Override
+    public int ownScoreOf(UUID combatantId) {
+        if (!(world.getEntity(combatantId) instanceof Player player)) return GearScore.BASELINE;
+        Regions.requireOwned(player);
+        return GearScoreItems.averageOf(player, ctx.keys(), ctx.weapons(), ctx.armor());
+    }
+
+    /**
+     * Update 6 (2026-12-20): the top of the first solid block at or below {@code at}, at most {@code maxDrop} down; {@code at}
+     * itself when none. Read on the region that owns {@code at} (the trail's mark task is scheduled there).
+     */
+    @Override
+    public Vec3 groundBelow(Vec3 at, double maxDrop) {
+        int top = (int) Math.floor(at.y());
+        int bottom = (int) Math.floor(at.y() - maxDrop);
+        int bx = (int) Math.floor(at.x());
+        int bz = (int) Math.floor(at.z());
+        for (int y = top; y >= bottom; y--) {
+            if (world.getBlockAt(bx, y, bz).getType().isSolid()) return new Vec3(at.x(), y + 1.0, at.z());
+        }
+        return at;
+    }
+
+    /**
      * B2 (2026-11-23): the behaviours of the MINTED WEAPON in his main hand, read where {@link #triggerScoreOf} reads the
      * score, on his own thread. Anything that is not a minted weapon (an empty hand, a shield, a tool) gives none.
      */

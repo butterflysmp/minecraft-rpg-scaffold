@@ -2,7 +2,7 @@ package io.github.butterflysmp.rpg.storage;
 
 /**
  * Brings a loaded {@link PlayerBuild} up to the current schema. v1 is the first shape; v2 (Update 6) drops the
- * removed Kinetic cells. It refuses a NEWER version, the rule every store here follows: an older server must not load a
+ * removed Kinetic cells; v3 (Update 6, piece two) carries Ember Step to Shatter Step and empties Cinder Wake. It refuses a NEWER version, the rule every store here follows: an older server must not load a
  * file a newer one wrote and then write its losses back.
  */
 public final class BuildMigrations {
@@ -28,10 +28,31 @@ public final class BuildMigrations {
                     .filter(cell -> !REMOVED_KINETIC.equals(cell.elementId()))
                     .toList());
         }
-        // v2 -> v3: add the next step here.
+        // v2 -> v3: SHATTER STEP (Update 6, piece two; the seat's S1 and S5, 2026-12-20). Ember Step's id moved with its name,
+        // so a saved Active naming ember_step is CARRIED to shatter_step in the same slot; Cinder Wake was removed, so a
+        // saved Aspect naming it is EMPTIED (a null slot, which the store keeps as one; the hole LoadoutResolution would
+        // show anyway, made explicit). Every other id, slot and cell rides through.
+        if (build.schemaVersion() < 3) {
+            build = new PlayerBuild(3, build.playerId(), build.cells().stream().map(BuildMigrations::shatterStep).toList());
+        }
+        // v3 -> v4: add the next step here.
         return build;
     }
 
     /** The class element the v1 -&gt; v2 step removes (Update 6, 2026-12-20). A historical id, never read from content. */
     static final String REMOVED_KINETIC = "kinetic";
+
+    /** The v2 -&gt; v3 step's ids (Update 6, 2026-12-20): historical, never read from content. */
+    static final String RENAMED_EMBER_STEP = "ember_step";
+    static final String SHATTER_STEP = "shatter_step";
+    static final String REMOVED_CINDER_WAKE = "cinder_wake";
+
+    private static CellLoadout shatterStep(CellLoadout cell) {
+        // Stream.toList keeps a null element, so an empty slot stays empty in its place.
+        java.util.List<String> actives = cell.actives().stream()
+                .map(id -> RENAMED_EMBER_STEP.equals(id) ? SHATTER_STEP : id).toList();
+        java.util.List<String> aspects = cell.aspects().stream()
+                .map(id -> REMOVED_CINDER_WAKE.equals(id) ? null : id).toList();
+        return new CellLoadout(cell.classId(), cell.elementId(), cell.ultimate(), actives, aspects, cell.fragments());
+    }
 }

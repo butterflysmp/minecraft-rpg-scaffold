@@ -56,8 +56,11 @@ class ChronosModifierItemsTest {
     @Test
     void theKindIsTheSlots() throws IOException {
         List<String> stone = code("build", "StoneCaster.java");
-        assertEquals(1, stone.stream().filter(l -> l.contains(
-                "io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ofSlot(slot));")).count());
+        // RESTATED 2026-12-20 (Shatter Step, update 6 piece two): the stone now names the slot's kind TWICE, for the ordinary
+        // cast and for Second Step's repeat recast (AbilityService.recastRepeat); before it, once. A source pin: it cannot see
+        // a guard placed in front of either call.
+        assertEquals(2, stone.stream().filter(l -> l.contains(
+                "io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ofSlot(slot)")).count());
         List<String> cmd = code("command", "RpgCommand.java");
         assertEquals(1, cmd.stream().filter(l -> l.contains(".flatMap(loadout -> loadout.slotOf(abilityId))")).count());
         assertEquals(1, cmd.stream().filter(l -> l.contains(

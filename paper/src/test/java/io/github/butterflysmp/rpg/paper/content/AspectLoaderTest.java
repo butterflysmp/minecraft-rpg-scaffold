@@ -230,9 +230,10 @@ class AspectLoaderTest {
                 new Loadout("solar_flare", "recall", "solar_lance"), List.of(),
                 List.of("searing_lance", "updraft")));
         pools.register(new PoolDefinition(new CellKey("mage", "fire"), "Fire Mage",
-                List.of("smolder"), List.of("ember_step", "solar_grenade", "solar_lance"),
-                new Loadout("smolder", "ember_step", "solar_grenade"), List.of(),
-                List.of("cinder_wake", "lingering_sun")));
+                List.of("smolder"), List.of("shatter_step", "solar_grenade", "solar_lance"),
+                new Loadout("smolder", "shatter_step", "solar_grenade"), List.of(),
+                // RESTATED 2026-12-20 (Shatter Step, update 6 piece two): cinder_wake removed, second_step added, on Ben's words.
+                List.of("second_step", "lingering_sun")));
         pools.register(new PoolDefinition(new CellKey("melee", "fire"), "Fire Melee",
                 List.of("ultimate_placeholder_melee"),
                 List.of("active_placeholder_melee_thrust", "active_placeholder_melee"),
@@ -253,6 +254,9 @@ class AspectLoaderTest {
                 // U5: the name, the cost and the 200 are BEN'S; the radius is the seat's placeholder, marked on one line.
                 assertTrue(text.contains("SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN") && text.contains("\"8. Thrash\""),
                         f.getName());
+            } else if (f.getName().equals("second_step.yml")) {
+                // Update 6 (2026-12-20): the rule and its 3 seconds are BEN'S; the name and the description are the seat's.
+                assertTrue(text.contains("SEAT PLACEHOLDER 2026-12-20") && text.contains("window_ticks: 60"), f.getName());
             } else {
                 assertTrue(text.contains("# PLACEHOLDER -- Ben designs"), f.getName());
             }

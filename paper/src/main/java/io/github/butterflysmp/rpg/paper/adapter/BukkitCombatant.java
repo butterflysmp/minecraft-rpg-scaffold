@@ -192,7 +192,7 @@ public final class BukkitCombatant {
 
         /**
          * The one custom-damage path -- BOTH basic attacks (weapon swings) and ability payloads
-         * (Ember Step, Ember Cache's embers) land here (via EffectApplier). It drains CUSTOM HP, the source of
+         * (Shatter Step and its Ember Step trail, Ember Cache's embers) land here (via EffectApplier). It drains CUSTOM HP, the source of
          * truth, and fires the {@code HealthChange} seam that drives the nameplate / hearts / (later)
          * the popup and death. It does NOT deal vanilla damage: vanilla health is a puppet, not truth.
          *

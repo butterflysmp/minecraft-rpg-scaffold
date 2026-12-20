@@ -108,6 +108,10 @@ class FragmentLoaderTest {
             String text = Files.readString(f.toPath());
             if (f.getName().equals("fragment_ember_cache.yml")) {
                 assertTrue(text.contains("ruling 27") && !text.contains("PLACEHOLDER"), f.getName());
+            } else if (f.getName().equals("fragment_ember_step.yml")) {
+                // Update 6 (2026-12-20): the trail's numbers are BEN'S; its width, look, icon and description are the seat's.
+                assertTrue(text.contains("SEAT PLACEHOLDER 2026-12-20") && text.contains("duration_ticks: 100"),
+                        f.getName() + " must carry the seat's placeholder marker, so a grep finds it");
             } else if (U2_FRAGMENTS.contains(f.getName())) {
                 // U2 (2026-11-29): the name and the number are BEN'S; only the icon and the description are the seat's.
                 assertTrue(text.contains("# SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN: the icon and the description."),

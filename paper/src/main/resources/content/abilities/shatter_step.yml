@@ -1,0 +1,38 @@
+# Shatter Step -- the Fire Mage's dash (Update 6, 2026-12-20). It was Ember Step until that day; Ben: Ember Step becomes
+# Shatter Step and does kinetic damage, 40, scaling with gear score. The id moved with the name, and a saved loadout that
+# named ember_step is carried to shatter_step by BuildMigrations' v2 -> v3 step. The dash itself (distance, speed, lift),
+# its cooldown and its cost are Ember Step's, unchanged.
+#
+# Applied to each MOB the dash sweeps through (players are spared -- mob-only): the damage and the knockback per mob; the
+# visual once, at the launch point. The damage is KINETIC, so it accrues no Scorch (kinetic declares no applies_status);
+# the fire and the Scorch belong to the Ember Step fragment's trail now.
+#
+# gear_score: own (Update 6): the 40 is scaled by the CASTER'S OWN gear score (the best-five figure his sidebar shows),
+# read at the cast. 40 at 100, 100 at 250, 160 at 400 (GearScore.scaledDamage: authored x score / 100, the score clamped
+# to 100..HARD_CAP). Every other damage in content is scaled by the held item, as before.
+# The id of this ability is its filename: shatter_step.
+
+id: shatter_step
+display_name: "<white>Shatter Step</white>"   # SEAT PLACEHOLDER 2026-12-20: white, the Kinetic element's colour
+element: fire                # its cell's element: a Fire Mage ability. Its HIT is kinetic, below.
+cooldown_ticks: 160          # Ember Step's, unchanged
+
+cost:
+  resource: mana
+  amount: 30                 # Ember Step's, unchanged
+
+cast:
+  type: dash
+  distance: 12               # intended length on flat ground; the swept hit-line
+  speed: 2.3                 # horizontal impulse
+  lift: 0.3                  # upward arc so ground friction doesn't eat the dash
+
+on_hit:
+  - type: damage
+    amount: 40               # Ben, 2026-12-20
+    element: kinetic         # Ben, 2026-12-20
+    gear_score: own          # Ben: "scaling with gear score", the caster's own
+  - type: knockback
+    strength: 1.0
+  - type: visual
+    visual_id: solar_detonation   # SEAT PLACEHOLDER 2026-12-20: Ember Step's hit visual, kept until Ben gives a look

@@ -902,7 +902,7 @@ public sealed interface CastSpec {
      * resolver can produce either without core learning what a Player is.
      */
     enum DashDirection {
-        /** Ember Step: the way the player is moving (WASD), or facing when stationary. */
+        /** Shatter Step (Ember Step until 2026-12-20): the way the player is moving (WASD), or facing when stationary. */
         MOVEMENT_ELSE_FORWARD,
         /**
          * Recall: the reverse of facing, ALWAYS -- a straight backpedal, ignoring WASD. Also {@code recall_updraft}'s

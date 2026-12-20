@@ -122,6 +122,8 @@ class PoolLoaderTest {
         assertTrue(pool.fragments().contains("fragment_ember_cache"));
     }
 
+    // RESTATED 2026-12-20 (Shatter Step, update 6 piece two): Ember Step became shatter_step and Cinder Wake second_step, on
+    // Ben's words; every ember_step and cinder_wake in this file was renamed with them.
     @Test
     void theBundledFireMagePoolLoads() throws IOException {
         copyBundled("mage_fire.yml");
@@ -130,7 +132,7 @@ class PoolLoaderTest {
 
         assertTrue(warnings.isEmpty(), warningText());
         PoolDefinition pool = registry.find("mage", "fire").orElseThrow();
-        assertEquals("ember_step", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_1));
+        assertEquals("shatter_step", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_1));
         assertEquals("solar_grenade", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_2));
         assertEquals("smolder", pool.defaultLoadout().idFor(LoadoutSlot.ULTIMATE));
     }
@@ -223,7 +225,7 @@ class PoolLoaderTest {
         PoolRegistry registry = load(BUNDLED_ABILITY);
         assertTrue(warnings.isEmpty(), warningText());
         assertEquals(List.of("searing_lance", "updraft"), registry.find("ranger", "fire").orElseThrow().aspects());
-        assertEquals(List.of("cinder_wake", "lingering_sun"), registry.find("mage", "fire").orElseThrow().aspects());
+        assertEquals(List.of("second_step", "lingering_sun"), registry.find("mage", "fire").orElseThrow().aspects());
         assertEquals(List.of("keen_arc", "restless_quake"), registry.find("melee", "fire").orElseThrow().aspects());
     }
 
@@ -235,14 +237,14 @@ class PoolLoaderTest {
                 element: fire
                 ultimates: [solar_flare]
                 actives: [recall, solar_lance]
-                aspects: [searing_lance, cinder_wake]
+                aspects: [searing_lance, second_step]
                 default:
                   ultimate: solar_flare
                   actives: [recall, solar_lance]
                 """);
         PoolRegistry registry = load(BUNDLED_ABILITY);
         assertEquals(0, registry.size());
-        assertTrue(warningText().contains("cinder_wake") && warningText().contains("ember_step"),
+        assertTrue(warningText().contains("second_step") && warningText().contains("shatter_step"),
                 "names the aspect and its target: " + warningText());
         assertFalse(warningText().contains("searing_lance ("), "and not the legal one: " + warningText());
     }
@@ -429,11 +431,11 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [smolder]
-                actives: [ember_step, solar_grenade]
+                actives: [shatter_step, solar_grenade]
                 fragments: [fragment_vigor, fragment_ember_cache]
                 default:
                   ultimate: smolder
-                  actives: [ember_step, solar_grenade]
+                  actives: [shatter_step, solar_grenade]
                 """);
         assertEquals(0, load(BUNDLED_ABILITY).size());
         assertTrue(warningText().contains("fragment_ember_cache") && warningText().contains("recall"), warningText());
@@ -465,10 +467,10 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [smolder]
-                actives: [ember_step, solar_grenade]
+                actives: [shatter_step, solar_grenade]
                 default:
                   ultimate: smolder
-                  actives: [ember_step, solar_lance]
+                  actives: [shatter_step, solar_lance]
                 """);
         assertEquals(0, load(BUNDLED_ABILITY).size());
         assertTrue(warningText().contains("solar_lance"), warningText());
@@ -480,10 +482,10 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [solar_grenade]
-                actives: [ember_step, solar_grenade]
+                actives: [shatter_step, solar_grenade]
                 default:
                   ultimate: solar_grenade
-                  actives: [ember_step, solar_grenade]
+                  actives: [shatter_step, solar_grenade]
                 """);
         assertEquals(0, load(BUNDLED_ABILITY).size());
         assertTrue(warningText().contains("both an ultimate and an active"), warningText());
@@ -495,10 +497,10 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [smolder]
-                actives: [ember_step, solar_grenade]
+                actives: [shatter_step, solar_grenade]
                 default:
                   ultimate: smolder
-                  actives: [ember_step]
+                  actives: [shatter_step]
                 """);
         assertEquals(0, load(BUNDLED_ABILITY).size());
         assertTrue(warningText().contains("exactly 2"), warningText());

@@ -21,8 +21,11 @@ import java.util.UUID;
  */
 public record PlayerBuild(int schemaVersion, UUID playerId, List<CellLoadout> cells) {
 
-    /** 2 since Update 6 (2026-12-20): the v1 -&gt; v2 step drops every Kinetic cell ({@code BuildMigrations}). */
-    public static final int CURRENT_SCHEMA_VERSION = 2;
+    /**
+     * 2 since Update 6 (2026-12-20): the v1 -&gt; v2 step drops every Kinetic cell. 3 since Update 6's piece two: the
+     * v2 -&gt; v3 step carries Ember Step to Shatter Step and empties Cinder Wake ({@code BuildMigrations}).
+     */
+    public static final int CURRENT_SCHEMA_VERSION = 3;
 
     public PlayerBuild {
         Objects.requireNonNull(playerId, "playerId");

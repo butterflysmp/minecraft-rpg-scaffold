@@ -114,6 +114,7 @@ class FileBuildRepositoryTest {
         write("""
                 {"playerId": "%s", "cells": []}""".formatted(PLAYER));
         // 2 since Update 6 piece one (2026-12-20): the v1 -> v2 step (Kinetic cells dropped) runs on from the stamp.
-        assertEquals(2, repo().load(PLAYER).join().orElseThrow().schemaVersion());
+        // 3 since Update 6 piece two (2026-12-20): the v2 -> v3 step (Ember Step carried to Shatter Step) runs on too.
+        assertEquals(3, repo().load(PLAYER).join().orElseThrow().schemaVersion());
     }
 }

@@ -209,6 +209,22 @@ public interface CombatWorld {
     int triggerScoreOf(UUID combatantId);
 
     /**
+     * THE COMBATANT'S OWN GEAR SCORE (Update 6, 2026-12-20): for a player the best-five figure a weapon and four armour
+     * seats give ({@code GearScoreItems.averageOf}), the score his sidebar shows; {@code GearScore.BASELINE} for anything
+     * else. A READ, legal only on the thread that owns this combatant, read where {@link #triggerScoreOf} is read and
+     * frozen onto the {@code Caster} the same way. Abstract, for {@link #triggerScoreOf}'s reason.
+     */
+    int ownScoreOf(UUID combatantId);
+
+    /**
+     * THE GROUND UNDER A POINT (Update 6, 2026-12-20, for the Ember Step trail's look, "at the ground"): the top of the
+     * first solid block at or below {@code at}, no more than {@code maxDrop} blocks down, as a point with {@code at}'s x
+     * and z; {@code at} itself when there is none in reach. A READ of blocks: legal only on the region that owns
+     * {@code at}, so a caller asks it from a task scheduled there.
+     */
+    Vec3 groundBelow(Vec3 at, double maxDrop);
+
+    /**
      * THE BEHAVIOURAL ENCHANTS ACTIVE ON THE WEAPON {@code combatantId} HOLDS NOW (the seat's B2, 2026-11-23): each
      * enchant that is the active candidate of its slot at level 1 or more and whose file declares a behaviour. Empty for
      * an empty hand, a non-weapon, a mob, and an id this world does not know. Read where {@link #triggerScoreOf} is read,

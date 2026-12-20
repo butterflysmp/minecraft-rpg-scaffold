@@ -66,14 +66,14 @@ class LoadoutResolutionTest {
     @Test
     void aSavedLoadoutNamingTheDeletedPlaceholderReadsAnEmptyUltimateAndNamesItOnce() {
         PoolDefinition fireMage = new PoolDefinition(new CellKey("mage", "fire"), "Fire Mage",
-                List.of("smolder"), List.of("ember_step", "solar_grenade", "solar_lance"),
-                new Loadout("smolder", "ember_step", "solar_grenade"));
-        Optional<Saved> saved = Optional.of(new Saved("ultimate_placeholder_mage", "solar_lance", "ember_step"));
+                List.of("smolder"), List.of("shatter_step", "solar_grenade", "solar_lance"),
+                new Loadout("smolder", "shatter_step", "solar_grenade"));
+        Optional<Saved> saved = Optional.of(new Saved("ultimate_placeholder_mage", "solar_lance", "shatter_step"));
 
         Equipped e = LoadoutResolution.resolve(fireMage, saved);
         assertEquals(Optional.empty(), e.idFor(LoadoutSlot.ULTIMATE));
         assertEquals(Optional.of("solar_lance"), e.idFor(LoadoutSlot.ACTIVE_1));
-        assertEquals(Optional.of("ember_step"), e.idFor(LoadoutSlot.ACTIVE_2));
+        assertEquals(Optional.of("shatter_step"), e.idFor(LoadoutSlot.ACTIVE_2));
         assertEquals(List.of(new LoadoutResolution.Unoffered(LoadoutSlot.ULTIMATE, "ultimate_placeholder_mage")),
                 LoadoutResolution.unoffered(fireMage, saved));
 

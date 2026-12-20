@@ -680,7 +680,10 @@ final class AbilitySchema {
         return switch (type) {
             // element is a plain content id now -- carried, not resolved. ContentValidator
             // checks it against the loaded element set at boot; a bad value warns, never skips.
-            case "damage" -> new EffectSpec.Damage(num(m, type, "amount"), str(m, type, "element"));
+            // gear_score (Update 6, 2026-12-20): which score scales the amount, `held` (the default, every damage before
+            // it) or `own` (the caster's best-five score; Shatter Step and its trail). An unknown word is refused by name.
+            case "damage" -> new EffectSpec.Damage(num(m, type, "amount"), str(m, type, "element"),
+                    word(m, type, "gear_score", "held", EffectSpec.ScoredBy.class));
             // The basic melee hit: no literal amount -- deals the caster's ATTACK_DAMAGE stat (the
             // weapon's declared attack_damage, as a MAIN_HAND modifier). element is identity, as for damage.
             case "weapon_damage" -> new EffectSpec.WeaponDamage(str(m, type, "element"),   // FR2: optional, 1.0 absent
@@ -716,6 +719,15 @@ final class AbilitySchema {
                     parseBurst(mapOf(m, type, "burst")),
                     strOrNull(m, "visual"),    // optional boom/flash at detonation
                     strOrNull(m, "trail"));    // optional per-tick flame trail along the arc
+            // The Ember Step trail (Update 6, 2026-12-20): see EffectSpec.Trail. width, duration_ticks, tick_interval and
+            // effects required; visual optional, and visual_interval_ticks with it (the damage interval when absent).
+            case "trail" -> new EffectSpec.Trail(
+                    num(m, type, "width"),
+                    (int) num(m, type, "duration_ticks"),
+                    (int) num(m, type, "tick_interval"),
+                    strOrNull(m, "visual"),
+                    (int) numOr(m, type, "visual_interval_ticks", num(m, type, "tick_interval")),
+                    parseNestedEffects(m, type));
             // The void implosion (2026-11-17): core's reusable shape, named by a use. See EffectSpec.Implosion.
             case "implosion" -> parseImplosion(m, type);
             // The Whisper of the Void's pull (R1, 2026-12-18): the shape above, carried by every Nth arrow. See EffectSpec.ShotPull.

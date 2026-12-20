@@ -935,6 +935,15 @@ public final class ContentValidator {
                     checkEffect(nested, ownerLabel, problems);
                 }
             }
+            // Update 6 (2026-12-20): the Ember Step trail names a visual, checked as an implosion's is, and nests damage.
+            case EffectSpec.Trail trail -> {
+                if (trail.visual() != null && visuals.find(trail.visual()).isEmpty()) {
+                    problems.add(ownerLabel + " names trail visual '" + trail.visual() + "', which no visual defines");
+                }
+                for (EffectSpec.Targeted nested : trail.effects()) {
+                    checkEffect(nested, ownerLabel, problems);
+                }
+            }
             case EffectSpec.Burst burst -> {
                 for (EffectSpec.Targeted nested : burst.effects()) {
                     checkEffect(nested, ownerLabel, problems);

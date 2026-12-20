@@ -193,7 +193,7 @@ public final class EffectApplier {
                 // must carry an unscaled attribute, and very nearly bought a re-scoping of 12c to
                 // fix a defect that does not exist.
                 double amount = HitDamage.dealt(
-                        HitDamage.hitBase(GearScore.scaledDamage(d.amount(), caster.triggerScore()),
+                        HitDamage.hitBase(GearScore.scaledDamage(d.amount(), d.scoredBy().scoreOf(caster)),
                                 caster.enchantDamagePercent(), caster.classDamageBonus()),
                         caster.chargeScale(), caster.critMultiplier());
                 if (amount > 0 && target.state().alive()) {
@@ -305,6 +305,9 @@ public final class EffectApplier {
 
             // The void implosion, named from content: inline on this frame, like a Burst. See implode().
             case EffectSpec.Implosion im -> implode(im, caster, origin);
+
+            // The Ember Step trail (Update 6, 2026-12-20): followed on the caster's thread, burned at each mark's own place.
+            case EffectSpec.Trail t -> startTrail(t, caster, origin);
         }
     }
 
@@ -335,7 +338,7 @@ public final class EffectApplier {
             if (im.damage() != null) {
                 double share = im.shape().share(Math.sqrt(origin.distanceSquared(c.state().position())));
                 if (share > 0) {
-                    applyTargeted(new EffectSpec.Damage(im.damage().amount() * share, im.damage().element()),
+                    applyTargeted(im.damage().withAmount(im.damage().amount() * share),
                             caster, c, origin);
                 }
             }
@@ -497,6 +500,65 @@ public final class EffectApplier {
         if (next <= area.durationTicks()) {
             world.schedule(origin, area.tickInterval(),
                     () -> tickArea(area, caster, origin, next));
+        }
+    }
+
+    /** How far below a trail's mark its look and its burn search for the ground (blocks). CC'S CALL, 2026-12-20. */
+    public static final double TRAIL_GROUND_DROP = 3.0;
+
+    /**
+     * THE EMBER STEP TRAIL ({@link EffectSpec.Trail}; Update 6, 2026-12-20). The origin's mark is laid now; the rest of
+     * the path is FOLLOWED, one step a tick, by a task on the CASTER's own thread (the only thread that may read where he
+     * is), until {@link TrailPath} says it ended. Every mark is then its own task scheduled AT the mark, so each read of
+     * the blocks and bodies there runs on the region that owns them, a mark across a chunk border included (the seat's A3
+     * (3)). The {@code Caster} is the one frozen at the cast, its own score included, so every tick is priced by the cast.
+     * A tick is damage over time, not a hit ({@link Caster#asNotAHit}, as an area's is).
+     */
+    private void startTrail(EffectSpec.Trail trail, Caster caster, Vec3 origin) {
+        TrailPath path = new TrailPath(origin, trail.width());
+        TrailGuard guard = new TrailGuard(trail.tickInterval());
+        Caster burn = caster.asNotAHit();
+        layMarks(path.start(), trail, burn, guard);
+        world.scheduleOn(burn.id(), 1, () -> followTrail(path, trail, burn, guard));
+    }
+
+    /** One step of the path, on the caster's thread. A caster who has gone ends it: the task does not run. */
+    private void followTrail(TrailPath path, EffectSpec.Trail trail, Caster burn, TrailGuard guard) {
+        Combatant self = world.combatant(burn.id()).orElse(null);
+        if (self == null) return;
+        layMarks(path.step(self.state().position()), trail, burn, guard);
+        if (!path.done()) world.scheduleOn(burn.id(), 1, () -> followTrail(path, trail, burn, guard));
+    }
+
+    private void layMarks(List<TrailPath.Mark> marks, EffectSpec.Trail trail, Caster burn, TrailGuard guard) {
+        int beat = trail.beatTicks();
+        for (TrailPath.Mark mark : marks) {
+            world.schedule(mark.at(), beat, () -> burnMark(mark, null, trail, burn, guard, beat));
+        }
+    }
+
+    /**
+     * One beat of one mark, on the region that owns it. The ground is found on its first beat and kept. The look is
+     * drawn once per beat whoever stands there; a burning mark, on a damage beat, strikes each body in its box that the
+     * dash line's sides admit (mobs; never a player, a summon or the caster) and that the cast's guard lets through.
+     */
+    private void burnMark(TrailPath.Mark mark, Vec3 ground, EffectSpec.Trail trail, Caster burn, TrailGuard guard,
+                          int elapsed) {
+        Vec3 at = ground != null ? ground : world.groundBelow(mark.at(), TRAIL_GROUND_DROP);
+        if (trail.visual() != null) world.present(at, trail.visual());
+        if (mark.burns() && elapsed % trail.tickInterval() == 0) {
+            long tick = world.currentTick();
+            for (Combatant c : world.combatantsNear(at, trail.width() / 2)) {
+                if (c.id().equals(burn.id())) continue;
+                if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
+                        world.allegiance().allied(burn.id(), c.id()), MobHostility.PvpPath.DASH_LINE)) continue;
+                if (!guard.claim(c.id(), tick)) continue;
+                for (EffectSpec.Targeted t : trail.effects()) applyTargeted(t, burn, c, at);
+            }
+        }
+        int next = elapsed + trail.beatTicks();
+        if (next <= trail.durationTicks()) {
+            world.schedule(mark.at(), trail.beatTicks(), () -> burnMark(mark, at, trail, burn, guard, next));
         }
     }
 }

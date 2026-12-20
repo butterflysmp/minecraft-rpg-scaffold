@@ -119,7 +119,7 @@ class ScorchTest {
     void oneStackPerTwoDamageDEALT() {
         assertEquals(10, Scorch.stacksFor(20), "the Flint Staff's 20 damage is ten stacks");
         assertEquals(1, Scorch.stacksFor(2), "exactly two damage is exactly one stack");
-        assertEquals(4, Scorch.stacksFor(8), "ember_step's 8");
+        assertEquals(4, Scorch.stacksFor(8), "8: Ember Step's fire hit until it became Shatter Step (2026-12-20), kept as the figure");
         // Mutation: change DAMAGE_PER_STACK -> every row reddens.
     }
 
