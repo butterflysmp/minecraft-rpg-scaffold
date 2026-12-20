@@ -6301,3 +6301,32 @@ is being built: update 6's contents are Ben's to name.
 - **Owed:** `u6/e-looting-critical` is being built on `aa013f62`; the seat restacks it onto `2c5b6358` when it lands.
   #634's body still says the held-weapon question is Ben's; he has answered "Yes, add it", and it is built in the
   unbreakable piece's conversion, not here.
+
+### 2026-12-20, 10:31 (clock read). #635 (ARMOUR) IS UP AND READ; ITS REVIEW AND THE BLAST FUNGUS BUILDER ARE LAUNCHED
+
+- **CI on #634 `2c5b6358`:** pull_request success, push success (READ 10:30).
+- **PR #635, `u6/b-armour-common` `39990a41` on `u6/a-enchant-screen` `7e50bdda`, `Tier: FULL (reason 2)`** (READ from
+  GitHub; tree `dab83ec4`; 34 files). CI when read: pull_request in_progress  | push in_progress .
+- **READ BY THE SEAT, every changed main line:** `EnchantRoll.kindOf(slot, gearClass)` is NORMAL for armour; new loader
+  key `rollable:` (absent = true), refused beside guaranteed, weapon, element and armor_slot; `chronos.yml` and
+  `expanded_quiver.yml` lose `armor_slot:` and gain `rollable: false`; new INTEGER key `enchant_step`; core
+  `EnchantConversion` (CURRENT_STEP 1, a `switch` ladder, `due` needs holder + rolled + readable v1 + a lower stamp,
+  step 1 replaces armour's columns 0 and 1 from one fresh roll, refund = list price per level of every removed
+  candidate); `EnchantConversionItems.convertIfDue` writes the item, then refunds by `setLevel`/`setExp`, then chat
+  and one `ENCHANT-CONVERT` log line; callers `GearRefresher`, the enchanting table (on placing and before a click)
+  and the grindstone; the stamp is set at roll and carried by `GearItems.carryEnchants`. **No defect found in the read.**
+- **The builder's word:** no price paid is recorded anywhere, so the refund is the full list price (352 / 910 / 2920;
+  III = 4182); the refund cannot count toward the player level (READ in the server jar: `setLevel` raises no
+  PlayerExpChangeEvent). **A gap, reported not fixed:** armour taken from a chest after login stays unconverted until
+  the next login, `/rpg refresh`, table or grindstone. A table click or grindstone press that converts does nothing
+  else. 37 armour pieces share one seven-enchant pool. Mutations red then green (one source pin first stayed green
+  and was widened). Suite: core 4033, storage 138, paper 4429, 0 failures; sweep CLEAN. `GATE-recovery-chronos`'s CH1
+  pool and rollstats rows are now stale (frozen; not edited). A gate cannot stage an unconverted piece with
+  `/rpg give` (it stamps): **the gate will need a way to make an unstamped item** (the seat's to rule).
+- **Launched:** a first-pass reviewer for #635 (Sonnet, read-only; `u6\review-armour-common.md`, aimed at a double
+  refund, a lost enchant and a dropped stamp), and the Blast Fungus builder (Opus, worktree), `u6/g-fungus-item` from
+  `u6/b-armour-common` `39990a41`, brief `u6\brief-fungus-item.md` (61 lines). With the Looting and Critical builder,
+  two builders: the cap.
+- **Drafted, not launched:** `u6\mid-unbreakable.md` (25 lines; step 2 of the ladder: Unbreaking off held weapons,
+  armour and shields with the refund and one fresh roll, damage cleared, Soul Siphon filled into held undead
+  weapons) and `u6\mid-mending.md` (19 lines). Both need the two lines joined first: b, then f, then e.
