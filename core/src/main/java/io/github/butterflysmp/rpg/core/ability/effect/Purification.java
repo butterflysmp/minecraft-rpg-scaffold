@@ -64,25 +64,46 @@ public final class Purification {
      * different bodies run on different threads (each on its own body's), and a cast starts them from the caster's.
      */
     public static final class Regimens {
-        private final Map<UUID, Long> current = new HashMap<>();
+        /** A body's live chain, and whether the body has died since it began (P-A1, 2026-12-20). */
+        private record Entry(long chain, boolean died) {}
+
+        private final Map<UUID, Entry> current = new HashMap<>();
         private long next = 1;
 
         /** A new chain on {@code body}; every earlier chain on it is now stale. Returns the new chain's number. */
         public synchronized long start(UUID body) {
             long chain = next++;
-            current.put(body, chain);
+            current.put(body, new Entry(chain, false));
             return chain;
         }
 
         /** Is {@code chain} still the one healing {@code body}? */
         public synchronized boolean current(UUID body, long chain) {
-            Long now = current.get(body);
-            return now != null && now == chain;
+            Entry now = current.get(body);
+            return now != null && now.chain() == chain;
         }
 
         /** {@code chain} is over (its last heal, or its body gone): forget it, unless a newer chain has replaced it. */
         public synchronized void end(UUID body, long chain) {
-            current.remove(body, chain);
+            Entry now = current.get(body);
+            if (now != null && now.chain() == chain) current.remove(body);
+        }
+
+        /**
+         * {@code body} DIED (the seat's P-A1, 2026-12-20: a player who dies and respawns inside the ten seconds does NOT
+         * get the chain back). Its live chain is marked, so its next link ends it as a death even when the body it finds
+         * is alive again: a respawn inside one interval would otherwise carry on healing. Paper calls this from the
+         * player's death; a mob's death removes it, which ends its chain as gone. A later Purify starts a fresh chain.
+         */
+        public synchronized void died(UUID body) {
+            Entry now = current.get(body);
+            if (now != null) current.put(body, new Entry(now.chain(), true));
+        }
+
+        /** Has {@code body} died since {@code chain} began on it? */
+        public synchronized boolean diedDuring(UUID body, long chain) {
+            Entry now = current.get(body);
+            return now != null && now.chain() == chain && now.died();
         }
 
         /** Bodies with a live chain. The bound for tests. */
@@ -99,6 +120,15 @@ public final class Purification {
             names.append(k.token());
         }
         return "PURIFY cast player=" + caster + " allies=" + kinds.size() + " kinds=" + names + " tick=" + tick;
+    }
+
+    /**
+     * {@code PURIFY heal-ended player=<caster> target=<body> n=<landed>/<heals> reason=<dead|gone> tick=<n>} (the seat's
+     * P-A3, 2026-12-20): one per chain that ends before its last heal. A chain a later Purify replaced writes none.
+     */
+    public static String endedLine(String caster, String target, int landed, int heals, String reason, long tick) {
+        return "PURIFY heal-ended player=" + caster + " target=" + target + " n=" + landed + "/" + heals + " reason="
+                + reason + " tick=" + tick;
     }
 
     /** {@code PURIFY heal player=<caster> target=<body> n=<k>/<heals> amount=<a> tick=<n>}, one per heal tick. */

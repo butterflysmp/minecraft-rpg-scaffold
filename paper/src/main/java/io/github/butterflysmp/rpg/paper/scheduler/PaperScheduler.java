@@ -27,6 +27,12 @@ public final class PaperScheduler implements Scheduler {
         entity.getScheduler().runDelayed(plugin, t -> task.run(), null, Math.max(1L, delayTicks));
     }
 
+    /** P-A2 (2026-12-20): runDelayed answers null when the entity is already retired, and then runs neither. */
+    @Override
+    public boolean onEntityLater(Entity entity, Runnable task, Runnable retired, long delayTicks) {
+        return entity.getScheduler().runDelayed(plugin, t -> task.run(), retired, Math.max(1L, delayTicks)) != null;
+    }
+
     @Override
     public void onRegion(Location location, Runnable task) {
         Bukkit.getRegionScheduler().execute(plugin, location, task);

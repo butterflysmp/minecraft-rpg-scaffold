@@ -202,7 +202,15 @@ public final class FakeWorld implements CombatWorld {
                 .toList();
     }
 
+    /**
+     * Bodies that are alive on the server but in ANOTHER WORLD (the seat's P-A1, 2026-12-20): this world's
+     * {@link #combatant} and {@link #scheduleOn} do not find them, as {@code PaperCombatWorld}'s {@code getEntity} does
+     * not; {@link #followBody} still does, as an entity's own scheduler follows it. The fake's equivalent of a second world.
+     */
+    public final java.util.Set<UUID> elsewhere = new java.util.HashSet<>();
+
     @Override public Optional<Combatant> combatant(UUID id) {
+        if (elsewhere.contains(id)) return Optional.empty();
         return entities.stream()
                 .filter(d -> d.id().equals(id))
                 .findFirst()
@@ -451,6 +459,38 @@ public final class FakeWorld implements CombatWorld {
         queue.add(new Scheduled(entityDue(delayTicks), serverPhases, seq++, () -> {
             if (combatant(combatantId).isEmpty()) return;   // the entity went; the task does not run
             task.run();
+        }));
+    }
+
+    /**
+     * {@link CombatWorld#followBody} at the fidelity of {@code PaperScheduler}'s entity scheduler with a retired callback:
+     * the first link needs the body in THIS world (production finds it with {@code getEntity}); every later one finds it
+     * ANYWHERE on the server ({@link #elsewhere} included). A body removed from {@link #entities} before a link it was
+     * owed runs {@code gone} instead, once, and nothing more (the retired callback). Counts in {@link #followGone}.
+     */
+    @Override public void followBody(UUID bodyId, int intervalTicks, java.util.function.Predicate<Combatant> link,
+                                     Runnable gone) {
+        if (intervalTicks < 1) throw new IllegalArgumentException("followBody requires intervalTicks >= 1, got " + intervalTicks);
+        if (combatant(bodyId).isEmpty()) {
+            followGone++;
+            gone.run();
+            return;
+        }
+        followLink(bodyId, intervalTicks, link, gone);
+    }
+
+    /** How many times a {@link #followBody} chain's {@code gone} ran. */
+    public int followGone;
+
+    private void followLink(UUID bodyId, int intervalTicks, java.util.function.Predicate<Combatant> link, Runnable gone) {
+        queue.add(new Scheduled(entityDue(intervalTicks), serverPhases, seq++, () -> {
+            Optional<Combatant> body = entities.stream().filter(d -> d.id().equals(bodyId)).findFirst().map(FakeWorld::pair);
+            if (body.isEmpty()) {
+                followGone++;
+                gone.run();
+                return;
+            }
+            if (link.test(body.get())) followLink(bodyId, intervalTicks, link, gone);
         }));
     }
 

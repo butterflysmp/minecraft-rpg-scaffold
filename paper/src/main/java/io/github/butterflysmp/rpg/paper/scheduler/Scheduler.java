@@ -28,6 +28,19 @@ public interface Scheduler {
      */
     void onEntityLater(Entity entity, Runnable task, long delayTicks);
 
+    /**
+     * {@link #onEntityLater} with a RETIRED callback (the seat's P-A2, 2026-12-20, for Purify's heal chain): when the
+     * entity is removed before the delay ends, {@code retired} runs instead of {@code task}. Returns {@code false} when
+     * the entity is already gone, and then NEITHER runs: the caller cleans up itself. The entity's own scheduler follows
+     * it across worlds, so the task runs wherever the entity then is.
+     *
+     * <p>The default, for a test scheduler, defers to the three-argument form and never retires.
+     */
+    default boolean onEntityLater(Entity entity, Runnable task, Runnable retired, long delayTicks) {
+        onEntityLater(entity, task, delayTicks);
+        return true;
+    }
+
     /** Run on the thread that owns this location's region. Use for block/world edits. */
     void onRegion(Location location, Runnable task);
 

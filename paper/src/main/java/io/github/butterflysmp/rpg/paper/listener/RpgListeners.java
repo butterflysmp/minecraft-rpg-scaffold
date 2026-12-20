@@ -3521,6 +3521,9 @@ public final class RpgListeners implements Listener {
         if (spearPounces != null) spearPounces.clear(event.getPlayer(), io.github.butterflysmp.rpg.core.weapon.PounceCharges.Reason.DEATH);
         // A7 (the Melee ultimate's groundwork, 2026-12-15): his reduction does not outlive his death, a fight's DOWN included.
         adapters.reductions().close(event.getPlayer().getUniqueId());
+        // P-A1 (Purify's amendment, 2026-12-20): his heal chain ends with his death, a fight's DOWN included; a respawn
+        // inside one interval does not bring it back (Purification.Regimens.died).
+        adapters.purifyRegimens().died(event.getPlayer().getUniqueId());
     }
 
     /**

@@ -305,6 +305,33 @@ public final class PaperCombatWorld implements CombatWorld {
      * to schedule into. {@code onEntityLater} passes a null retired-runnable, so an entity that
      * goes between now and the delay simply never runs the task.
      */
+    /**
+     * PURIFY'S HEAL CHAIN, FOLLOWED (the seat's P-A1 and P-A2, 2026-12-20). The body is found in THIS world once, at the
+     * cast (an ally within 8 blocks is here); after that the chain holds the Bukkit ENTITY itself and re-arms on its own
+     * scheduler, never through {@code world.getEntity}. That scheduler follows the entity into another world: Paper's
+     * {@code Entity.setRemoved} does not retire it for a player or on CHANGED_DIMENSION, and {@code Entity.restoreFrom}
+     * hands a mob's {@code CraftEntity} (and so its scheduler) to its copy in the new world (both READ with javap in the
+     * 26.3 server jar). A removal (a quit, a summon's death or despawn) retires it, and then {@code gone} runs.
+     * {@link #combatant} and {@link #scheduleOn} are unchanged for every other caller.
+     */
+    @Override
+    public void followBody(UUID bodyId, int intervalTicks, java.util.function.Predicate<Combatant> link, Runnable gone) {
+        if (!(world.getEntity(bodyId) instanceof LivingEntity living)) {
+            gone.run();
+            return;
+        }
+        followLink(living, intervalTicks, link, gone);
+    }
+
+    /** One link on the entity's own scheduler: it reads the body where it IS, and arms the next if the link asks. */
+    private void followLink(LivingEntity living, int intervalTicks, java.util.function.Predicate<Combatant> link,
+                            Runnable gone) {
+        Runnable run = () -> {
+            if (link.test(BukkitCombatant.of(living, ctx))) followLink(living, intervalTicks, link, gone);
+        };
+        if (!ctx.scheduler().onEntityLater(living, run, gone, intervalTicks)) gone.run();
+    }
+
     @Override
     public void scheduleOn(UUID combatantId, int delayTicks, Runnable task) {
         Entity entity = world.getEntity(combatantId);

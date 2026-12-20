@@ -159,6 +159,19 @@ public interface CombatWorld {
     io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens();
 
     /**
+     * A LINK EVERY {@code intervalTicks} ON A BODY'S OWN THREAD, WHEREVER THE BODY GOES (the seat's P-A1 and P-A2,
+     * 2026-12-20, for Purify's heal chain). Unlike {@link #scheduleOn}, which this world resolves and which drops a body
+     * that has left it, the chain follows the BODY: into another world, through a portal, across a teleport. Each link is
+     * handed the body as it is found where it now is, read on its own thread, and returns {@code true} to run again one
+     * interval later. {@code gone} runs, once, instead of a link the body can no longer receive: it was removed (a quit,
+     * a summon's death or despawn) before the link, or it is not in this world now, at the first. After {@code gone},
+     * nothing more runs. {@link #scheduleOn} and {@link #combatant} are unchanged for every other caller.
+     *
+     * <p>Abstract, as {@link #allegiance} is: a fixture that does not decide how its bodies are followed cannot compile.
+     */
+    void followBody(UUID bodyId, int intervalTicks, java.util.function.Predicate<Combatant> link, Runnable gone);
+
+    /**
      * A pulse trace line (Z10), written while trace is on. The adapter adds the target's type and the tick
      * ({@link PulseLine#format}).
      */

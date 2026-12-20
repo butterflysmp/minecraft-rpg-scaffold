@@ -61,6 +61,12 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
      * {@code CombatantHandle.cleanse}), {@code visual} is drawn on it, and it is healed {@code heal} every
      * {@code intervalTicks}, {@code heals} times, the first one interval after the cast. FLAT: never gear score, level, a
      * stat or a crit. A second Purify restarts a body's heals and never stacks ({@link Purification.Regimens}).
+     *
+     * <p>THE CHAIN FOLLOWS THE BODY (the seat's P-A1 and P-A2, 2026-12-20; {@code CombatWorld.followBody}): each heal
+     * runs on the body's own thread, wherever it then is, another world included. It ENDS EARLY when the body is dead at a
+     * heal or has died since the chain began (a respawn inside one interval does not bring it back), or when the body is
+     * removed before its next heal (a quit, a summon's death or despawn); either way the chain is forgotten and one
+     * {@code PURIFY heal-ended} line says why.
      */
     record Purify(double radius, double heal, int heals, int intervalTicks, String visual) implements Untargeted {
         public Purify {

@@ -52,4 +52,32 @@ class PurifyWiringTest {
         assertTrue(!body.contains("PotionEffectType.POISON") && !body.contains("PotionEffectType.SLOWNESS"),
                 "no hand-written list of effects");
     }
+
+    private static String main(String... path) throws IOException {
+        Path p = Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper");
+        for (String part : path) p = p.resolve(part);
+        return Files.readString(p);
+    }
+
+    private static int count(String text, String line) {
+        return text.split(java.util.regex.Pattern.quote(line), -1).length - 1;
+    }
+
+    /**
+     * THE CHAIN'S PAPER WIRING (the seat's P-A1 and P-A2, 2026-12-20). Core drives the chain against a fake
+     * ({@code PurifyTest}); these three joints are paper-side and need a server, so they are SOURCE PINS, blind as above
+     * to a guard placed in front of a pinned line: the follow re-arms on the ENTITY's own scheduler with a retired
+     * callback and cleans up when the entity is already gone; the scheduler hands Paper the retired callback; a
+     * player's death marks his chain.
+     */
+    @Test
+    void theChainFollowsTheEntityAndIsForgottenWhenItGoes() throws IOException {
+        String world = main("adapter", "PaperCombatWorld.java");
+        assertEquals(1, count(world, "if (!ctx.scheduler().onEntityLater(living, run, gone, intervalTicks)) gone.run();"));
+        assertEquals(1, count(world, "if (link.test(BukkitCombatant.of(living, ctx))) followLink(living, intervalTicks, link, gone);"));
+        assertEquals(1, count(main("scheduler", "PaperScheduler.java"),
+                "return entity.getScheduler().runDelayed(plugin, t -> task.run(), retired, Math.max(1L, delayTicks)) != null;"));
+        assertEquals(1, count(main("listener", "RpgListeners.java"),
+                "adapters.purifyRegimens().died(event.getPlayer().getUniqueId());"));
+    }
 }

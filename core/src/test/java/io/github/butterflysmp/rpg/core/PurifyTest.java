@@ -147,6 +147,8 @@ class PurifyTest {
         s.world.advanceTicks(400);
         assertEquals(70 + 100, s.partner.health, EPS, "two from the first, then ten from the second; never both");
         assertEquals(0, s.world.regimens.tracked());
+        assertTrue(s.world.namedLines.stream().noneMatch(l -> l.startsWith("PURIFY heal-ended")),
+                "P-A3: a recast that replaces a chain writes no heal-ended line");
     }
 
     /** A body that dies stops being healed, and its chain is forgotten. */
@@ -160,6 +162,77 @@ class PurifyTest {
         s.world.advanceTicks(400);
         assertEquals(0, s.partner.health, EPS, "no heal lands on a dead body");
         assertEquals(0, s.world.regimens.tracked());
+        // P-A3 (2026-12-20): the early end is written once, with the heals that landed.
+        assertEquals(List.of("PURIFY heal-ended player=Dummy target=body1 n=1/10 reason=dead tick=40"),
+                s.world.namedLines.stream().filter(l -> l.startsWith("PURIFY heal-ended")).toList());
+    }
+
+    // --- 2026-12-20, the seat's amendment to Purify (P-A1, P-A2, P-A3) -------------------------------------------------
+
+    /**
+     * P-A1: THE CHAIN FOLLOWS THE BODY INTO ANOTHER WORLD. After two heals the partner walks through a portal: this
+     * world no longer finds him ({@link FakeWorld#elsewhere}, the fake's second world), and the other eight still land.
+     */
+    @Test
+    void theHealFollowsTheBodyIntoAnotherWorld() {
+        var s = new Scene();
+        cast(s.world, s.caster);
+        s.world.advanceTicks(50);                       // heals at 20 and 40
+        assertEquals(70, s.partner.health, EPS);
+        s.world.elsewhere.add(s.partner.snapshot().id());
+        assertTrue(s.world.combatant(s.partner.snapshot().id()).isEmpty(), "the control: this world no longer finds him");
+        s.world.advanceTicks(400);
+        assertEquals(150, s.partner.health, EPS, "all ten heals, eight of them in the other world");
+        assertEquals(0, s.world.regimens.tracked());
+        assertTrue(s.world.namedLines.stream().noneMatch(l -> l.startsWith("PURIFY heal-ended")),
+                String.join("\n", s.world.namedLines));
+    }
+
+    /**
+     * P-A2: A BODY REMOVED MID-CHAIN (a quit, a summon's death or despawn) never receives its next link; the chain leaves
+     * Regimens all the same, and says so once (P-A3).
+     */
+    @Test
+    void aBodyRemovedMidChainIsForgotten() {
+        var s = new Scene();
+        cast(s.world, s.caster);
+        s.world.advanceTicks(30);                       // one heal, at 20
+        s.world.entities.remove(s.partner);
+        s.world.advanceTicks(400);
+        assertEquals(0, s.world.regimens.tracked(), "the removed partner's chain is forgotten too");
+        assertEquals(1, s.world.followGone, "the next link never ran: its gone did, once");
+        assertEquals(List.of("PURIFY heal-ended player=Dummy target=body-1 n=1/10 reason=gone tick=40"),
+                s.world.namedLines.stream().filter(l -> l.startsWith("PURIFY heal-ended")).toList());
+    }
+
+    /** P-A1: a player who dies and respawns inside one interval does NOT get the chain back (paper calls died()). */
+    @Test
+    void aRespawnInsideOneIntervalDoesNotBringTheChainBack() {
+        var s = new Scene();
+        cast(s.world, s.caster);
+        s.world.advanceTicks(20);                       // one heal: 60
+        s.partner.health = 0;                           // he dies at 25 ...
+        s.world.regimens.died(s.partner.snapshot().id());
+        s.partner.health = 100;                         // ... and respawns before the link at 40
+        s.world.advanceTicks(400);
+        assertEquals(100, s.partner.health, EPS, "no heal after the death, alive or not");
+        assertEquals(0, s.world.regimens.tracked());
+        assertEquals(List.of("PURIFY heal-ended player=Dummy target=body1 n=1/10 reason=dead tick=40"),
+                s.world.namedLines.stream().filter(l -> l.startsWith("PURIFY heal-ended")).toList());
+    }
+
+    /** A Purify after the death starts a fresh chain: died() marks the chain that was running, not the body for good. */
+    @Test
+    void aPurifyAfterTheDeathHealsAgain() {
+        var s = new Scene();
+        cast(s.world, s.caster);
+        s.world.advanceTicks(20);
+        s.world.regimens.died(s.partner.snapshot().id());
+        s.partner.health = 50;
+        s.world.advanceTicks(30);                       // tick 50: the marked chain ended at 40
+        cast(s.world, s.caster);
+        s.world.advanceTicks(400);
+        assertEquals(150, s.partner.health, EPS, "ten heals from the new chain");
     }
 
     /** The rule alone, at the edge: 8 inclusive, 8.01 not; a dead ally is not reached. */
