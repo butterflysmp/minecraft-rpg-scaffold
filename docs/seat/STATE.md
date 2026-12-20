@@ -6797,3 +6797,22 @@ is being built: update 6's contents are Ben's to name.
 - **Queued (`u6\tidy-queue.md` T7, T8), at the TIP, so the number builder's base does not move:** the stale
   sentences; a -z and a diagonal ownership row; the two javadoc notes.
 - **CI on `616690d8` (READ):** pull_request success, push success.
+
+### 2026-12-20, 13:08 (clock read). #643 (THE NUMBER PIECE) IS UP AND READ: THE FIRST BATCHED, SONNET-BUILT NUMBER CHANGE
+
+- **PR #643, `u6/m-numbers` = `7408d69b` on `u6/i-instant-beams` `616690d8`, first body line
+  `Tier: LIGHT (number change)`** (READ: five files; CI in progress when read; the five blobs carry 0 CR).
+- **READ BY THE SEAT, the WHOLE diff:** `focused_beam.yml` `range: 48` -> `96`; `polished_scepter.yml`
+  `value_by_level: [4, 8, 12]` -> `[10, 20, 30]`; one dated line of Ben's words in each; `FocusedBeamContentTest`,
+  `CastTuneContentTest` (45 / 55 / 65 on the staff's 35; the "+10 / +20 / +30 blocks of range" strings) and two
+  `TrueTooltipsCoreTest` fixtures restated. No key, no code, no word added. A pure number change. No defect seen.
+  No gate rows, by Ben's rule; no first-pass review (LIGHT).
+- **The builder's word (SONNET):** each old value put back turns three tests red; suite core 4095 / storage 138 /
+  paper 4494, 0 failures; sweep verdict CLEAN, **its control line NOT read by the builder** (said by it); it did not
+  read `gate-tiers.md` section 1a (a path-conversion error in its shell) and worked from the brief. It walked into
+  the uncommitted-revert trap once (`git checkout --` on a file with uncommitted work), saw it by the next red run,
+  and re-applied.
+- **THE COST, for Ben's question of this morning (the tool's own per-helper figure):** this builder used about 88
+  thousand tokens for BOTH changes. Update 5's five number changes used 156 to 277 thousand EACH, on Opus.
+- **The class builder has pushed `u6/k-shatter-step` = `98a6c0fc`** (seen on the wire; no report yet).
+- **Writers now: one** (the class changes). The tidy piece waits for the join, because it touches both lines.
