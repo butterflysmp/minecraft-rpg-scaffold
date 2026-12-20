@@ -5,6 +5,13 @@
 # region that owns the chunk it is reading. A 30-block ray is therefore one or two
 # ticks depending on aim: down an axis it crosses fewer planes than diagonally.
 #
+# 2026-12-20, INSTANT BEAMS: THE TWO PARAGRAPHS ABOVE ARE HISTORY. Ben typed "yes" to "Do you
+# want beams to hit instantly at any range, as described?". The line is still split at every
+# chunk plane and each segment is still traced on its own, but the next segment is traced in the
+# SAME tick whenever this thread owns its chunk column, which on Paper is always. So this ray
+# deals its damage in the tick it is cast, whatever the aim. A tick per segment survives only
+# as the Folia path.
+#
 # Known, deliberately unfixed: a mob whose centre sits across a chunk plane is
 # invisible to the segment walking past it. Pinned by the core test
 # rayMissesAnEntityWhoseCentreLiesAcrossAChunkPlane. It will look like a bug.

@@ -268,6 +268,17 @@ class ContentValidatorTest {
         // RESTATED 2026-12-20 (Purify, update 6 piece three): solar_grenade.yml is deleted, and with it the rooted_TEMP
         // burst fixture, so rooted.yml is no longer staged (scorch.yml only, size 1, as this note predicted). The shipped
         // ability is now purify.yml, whose two visuals (its sound, and the purify effect's own) must resolve.
+        //
+        // WHAT THIS ROW NO LONGER DOES (Update 6 tidy, T9, 2026-12-20; the seat's review of #645): it stages NO status
+        // nested in a burst from shipped files. purify.yml's on_hit is a visual and a purify effect and names no status,
+        // so scorch.yml is loaded here and referenced by nothing; with solar_grenade.yml gone, no shipped ability file
+        // is parsed by this row with a status inside a burst. The nested-status shape is covered by FIXTURE rows in
+        // this file, built by hand and not from shipped YAML:
+        //   danglingStatusIdNestedInsideAnAreaIsReported    a dangling status inside an area, reported
+        //   danglingStatusIdNestedInsideABurstIsReported    a dangling status inside a burst, reported
+        //   resolvedReferencesProduceNoProblems             a status inside an AREA that resolves, silent
+        //   aSlamWhoseReferencesResolveIsSILENT             a status inside a slam's burst (on_land) that resolves, silent
+        // No row here has a RESOLVING status inside an on_hit burst; the two silent rows are the area and the slam.
         var abilities = new AbilityLoader(log).loadAll(copyBundled(dir, "abilities", "purify.yml"));
         var visuals = new VisualLoader(log).loadAll(copyBundled(dir, "visuals", "recall_cast.yml", "crystal_motes.yml"));
         var statuses = new StatusLoader(log).loadAll(copyBundled(dir, "statuses", "scorch.yml"));

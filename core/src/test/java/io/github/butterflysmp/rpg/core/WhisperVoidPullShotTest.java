@@ -322,6 +322,9 @@ class WhisperVoidPullShotTest {
         // RESTATED 2026-12-20 (Purify's amendment, the seat's P-A1): 46, FakeWorld gained `elsewhere` (bodies in another
         // world, which its combatant() does not find). Empty in both runs here, so it compares equal.
         // 2026-12-20, INSTANT BEAMS: 45, for `continuedAt` (every continueAt the ray walk asked); FakeWorld now has 46.
+        // 2026-12-20, ON THE JOINED LINE (Update 6 tidy, T11): 47, FakeWorld's 48 such fields, less `entities`. The two
+        // notes above were each counted on its own branch; joined, the line has both `elsewhere` (Purify) and
+        // `continuedAt` (the beams), so neither note's figure is the one asserted below.
         assertEquals(47, compared, "every collection and map the fake world declares");
         assertEquals(List.of("void_implosion"), carrying.presented, "the pull's visual, and nothing else drawn");
         assertEquals(List.of(), plain.presented);

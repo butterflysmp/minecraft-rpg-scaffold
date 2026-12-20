@@ -341,9 +341,21 @@ triggers:
       # chunk column costs a tick, so at 96 blocks: vertical 0 ticks (still hitscan), axis-aligned
       # 5-6, 45 degrees 8-10 -- 0.25 to 0.50s from click to damage, AIM-DEPENDENT.
       #
+      # 2026-12-20, INSTANT BEAMS: THE PARAGRAPH ABOVE IS HISTORY, kept as the record of what was
+      # ruled then. Ben, asked "Do you want beams to hit instantly at any range, as described?" (the
+      # Boltor was named in the description), typed "yes". A ray is still traced one chunk column at
+      # a time, but the next column is traced in the SAME tick whenever this thread owns it, which on
+      # Paper is always. So the bolt deals its damage in the tick it is fired, at any range and any
+      # aim, and its beam is drawn one tick after the damage, all of it at once. The tick per column
+      # survives only as the Folia path (CastExecutor.stepRay, CombatWorld.continueAt).
+      #
       # A CONSEQUENCE: BOLTS OVERLAP IN FLIGHT, 16 ticks between shots against a 5-10 tick walk, so
       # up to two are in the air at once. Nothing in the schema warns about this, and
       # CastSpec.minimumCooldownTicks returns 0 for a Ray -- there is no in-flight guard to trip.
+      #
+      # 2026-12-20, INSTANT BEAMS: THAT CONSEQUENCE IS HISTORY TOO. On Paper every bolt has resolved
+      # in the tick it was fired, so none is in flight when the next is pressed. minimumCooldownTicks
+      # still returns 0 for a Ray.
       #
       # RANGE IS UNVALIDATED, AND THIS SLICE DOES NOT ADD THE GUARD. CastSpec.Ray has no compact
       # constructor and ContentValidator checks only `beam`, so negative, zero and NaN are all

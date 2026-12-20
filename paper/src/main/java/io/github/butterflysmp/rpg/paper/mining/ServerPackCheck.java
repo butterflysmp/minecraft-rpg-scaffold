@@ -1,7 +1,11 @@
 package io.github.butterflysmp.rpg.paper.mining;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 /**
  * L2 (the seat's Playtest part 2, 2026-12-11): THE SERVER'S OWN PACK, CHECKED AT ENABLE.
@@ -27,6 +31,36 @@ public final class ServerPackCheck {
     /** What the server says it sends. {@code hash} is empty when {@code resource-pack-sha1} is. */
     public record ServerPack(String url, String hash, boolean required) {}
 
+    /**
+     * T1 (Update 6 tidy, 2026-12-20): EVERY ITEM DEFINITION THE PACK CARRIES ({@link PackBytes#FILES}' entries
+     * {@code assets/rpg/items/<key>.json}), each beside the name the none-set warning gives it, in the warning's order.
+     * {@code ServerPackCheckTest} holds these keys equal to the pack's own list, so a pack item added without a name
+     * here turns that test red. Until this piece the warning named five items by hand, and the two gilded skins and the
+     * Blast Fungus were missing. The Gilded Slingshot wears the Slingshot's model ({@code gilded_slingshot.yml}).
+     *
+     * <p>An EMPTY name is art the warning leaves out: the mining patches. The command that places them,
+     * {@code /rpg mining}, exists only on a dev server, and this warning is written only off one. The old warning left
+     * them out too.
+     */
+    static final Map<String, String> PACK_ITEMS = new LinkedHashMap<>();   // a map that keeps the order it was filled in
+    static {
+        for (String patch : List.of("crack", "iron_patch_small", "iron_patch_medium", "iron_patch_large",
+                "iron_patch_extra_large", "spot")) PACK_ITEMS.put("mining/" + patch, "");
+        PACK_ITEMS.put("waypoint/pylon", "the Pylon marker");
+        PACK_ITEMS.put("waypoint/rift", "the Rift marker");
+        PACK_ITEMS.put("bow/short_bow", "the Short Bow");
+        PACK_ITEMS.put("bow/withered_shortbow", "the Withered Shortbow");
+        PACK_ITEMS.put("bow/gilded_bow", "the Gilded Bow");
+        PACK_ITEMS.put("crossbow/gilded_crossbow", "the Gilded Crossbow");
+        PACK_ITEMS.put("slingshot/slingshot", "the Slingshot, the Gilded Slingshot");
+        PACK_ITEMS.put("weapon/blast_fungus", "the Blast Fungus");
+    }
+
+    /** The named items, in order, as the none-set warning lists them. */
+    static String namedItems() {
+        return PACK_ITEMS.values().stream().filter(name -> !name.isEmpty()).collect(Collectors.joining(", "));
+    }
+
     public static void report(Optional<ServerPack> server, String ourSha1, boolean devServer, Logger log) {
         String hash = server.map(s -> s.hash() == null || s.hash().isBlank() ? "absent"
                 : s.hash().equalsIgnoreCase(ourSha1) ? "match" : "differs").orElse("absent");
@@ -36,8 +70,8 @@ public final class ServerPackCheck {
 
         if (server.isEmpty()) {
             log.warning("PACK the server sends no resource pack (resource-pack in server.properties is empty). Without"
-                    + " it a player sees the missing-texture cube (magenta and black) on the Pylon marker, the Rift"
-                    + " marker, the Short Bow, the Withered Shortbow and the Slingshot. This jar's pack is"
+                    + " it a player sees the missing-texture cube (magenta and black) on each of these: "
+                    + namedItems() + ". This jar's pack is"
                     + " plugins/Rpg/pack/rpg-pack.zip, sha1 " + ourSha1 + ". How to set it: docs/LIVE-SERVER.md.");
             return;
         }

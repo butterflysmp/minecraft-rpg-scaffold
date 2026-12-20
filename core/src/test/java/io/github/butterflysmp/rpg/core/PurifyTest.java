@@ -186,6 +186,38 @@ class PurifyTest {
         assertEquals(0, s.world.regimens.tracked());
         assertTrue(s.world.namedLines.stream().noneMatch(l -> l.startsWith("PURIFY heal-ended")),
                 String.join("\n", s.world.namedLines));
+        // T10 (Update 6 tidy, 2026-12-20): EACH OF THOSE EIGHT LINES NAMES THE BODY IT HEALED. The link is handed the
+        // body where it now is, and names it from that; a lookup by id in the cast's world finds nobody there, and on
+        // the server that printed target=gone beside a heal that had just landed. Log text only.
+        List<String> heals = s.world.namedLines.stream().filter(l -> l.startsWith("PURIFY heal ")).toList();
+        assertEquals(30, heals.size(), "CONTROL: ten heal lines each for the caster, the partner and his summon");
+        List<String> partners = heals.stream().filter(l -> l.contains(" target=body1 ")).toList();
+        assertEquals(10, partners.size(), "the partner's ten name him, the eight in the other world too:\n"
+                + String.join("\n", heals));
+        assertEquals("PURIFY heal player=Dummy target=body1 n=3/10 amount=10.000 tick=60", partners.get(2),
+                "the first heal in the other world, whole");
+        assertTrue(heals.stream().noneMatch(l -> l.contains("target=gone")), "and none says the healed body is gone");
+        // CONTROL: the id form (HUNGER's, and a chain's `gone`) still cannot find a body that is in another world.
+        s.world.traceNamed(s.caster.snapshot().id(), s.partner.snapshot().id(), (caster, target, tick) -> "ID " + target);
+        assertEquals("ID gone", s.world.namedLines.get(s.world.namedLines.size() - 1));
+    }
+
+    /**
+     * T10 (Update 6 tidy, 2026-12-20): THE LINK'S OTHER LINE NAMES ITS BODY TOO. A partner who dies in the other world
+     * ends his chain with {@code reason=dead}, and that line names him from the body the link was handed. A lookup by id
+     * in the cast's world would say {@code target=gone}, which is the word for a body that was REMOVED.
+     */
+    @Test
+    void aDeathInAnotherWorldIsNamedFromTheBodyTheLinkWasHanded() {
+        var s = new Scene();
+        cast(s.world, s.caster);
+        s.world.advanceTicks(30);                       // one heal, at 20
+        s.world.elsewhere.add(s.partner.snapshot().id());
+        s.partner.health = 0;                           // dead there: the next link, at 40, is handed a dead body
+        s.world.advanceTicks(400);
+        assertEquals(0, s.world.followGone, "CONTROL: the link ran (the body was followed); its `gone` did not");
+        assertEquals(List.of("PURIFY heal-ended player=Dummy target=body1 n=1/10 reason=dead tick=40"),
+                s.world.namedLines.stream().filter(l -> l.startsWith("PURIFY heal-ended")).toList());
     }
 
     /**

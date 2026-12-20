@@ -626,11 +626,13 @@ public final class RpgPlugin extends JavaPlugin {
 
         // And again on content/accessories, which the accessories slice adds -- the newest directory,
         // so the likeliest to arrive empty on an existing run/ folder (saveResource never
-        // overwrites; boot with --refresh-content). SIX is the expected count: three universals, a
-        // Quiver, a Scroll, and the Gauntlet nobody can wear yet (ruling Q1).
+        // overwrites; boot with --refresh-content). The warning names NO expected count (Update 6 tidy, T2,
+        // 2026-12-20): it said "Expected 6" from the accessories slice (three universals, a Quiver, a Scroll and a
+        // Gauntlet) long after more shipped. Ten files ship at this head, five Artifacts and five accessories (a
+        // live server loads four of them), and the "Loaded ..." line above already prints the count that did load.
         if (accessoryRegistry.size() == 0) {
             getLogger().warning("No accessories loaded from content/accessories -- /rpg give can mint"
-                    + " none, and the Equipment screen has nothing to equip. Expected 6.");
+                    + " none, and the Equipment screen has nothing to equip.");
         }
 
         // A2 (2026-11-25): the armor content COVERS the server's armor -- every armor material (bar the turtle

@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Read off the SHIPPED content, through the loaders the server uses, so a file edit reddens a row here.
  */
-class GildedWeaponsContentTest {
+public class GildedWeaponsContentTest {
 
     private static final Set<String> ELEMENTS = Set.of("fire", "kinetic", "nature", "undead", "void", "water", "wither");
     private static final Path CONTENT = Path.of("src", "main", "resources", "content");
@@ -63,8 +63,11 @@ class GildedWeaponsContentTest {
      * printed. Then 382ea14fc7708d369098c1f8b902b1c74f0febef (pack/e-slingshot-rest), until the Blast Fungus item piece
      * (2026-12-20) added Ben's Blast Fungus picture, its model and item definition ON PURPOSE (G7): restated to the hash
      * that build printed.
+     *
+     * <p>PUBLIC since 2026-12-20 (Update 6 tidy, T1), and this class with it: this is the hash's ONE home, and the gate
+     * numbers tests' pack line is built from it ({@code GateSecondUpdateNumbersTest.THIS_HEADS_PACK_LINE}).
      */
-    static final String PACK_SHA1 = "66ad5c7350423898a116248d98333e78a4ff758a";
+    public static final String PACK_SHA1 = "66ad5c7350423898a116248d98333e78a4ff758a";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(

@@ -112,7 +112,7 @@ class AccessoryLoreLinesTest {
 
     @Test
     void theModifierOrderIsTheStatOrder_notTheAuthoredOrder() {
-        AccessoryDefinition a = AccessoryFixtures.universal("a", Map.of(
+        AccessoryDefinition a = AccessoryFixtures.accessory("a", Map.of(
                 AccessoryStat.DEFENSE, 1.0, AccessoryStat.MAX_HEALTH, 2.0));
         assertEquals(List.of("+2 Max Health", "+1 Defense"), AccessoryLoreLines.modifiers(a, "x"),
                 "stable across loads: a YAML map's order is the file's, the tooltip's is the enum's");

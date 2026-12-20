@@ -123,6 +123,13 @@ public final class PaperCombatWorld implements CombatWorld {
      * segment is its entire range -- CastSpec.Ray defaults to 30 blocks -- and no
      * single thread owns all of it. That call is the Folia defect on combatantsNear.
      *
+     * 2026-12-20 (Update 6 tidy, T7): THE TWO SENTENCES ABOVE ABOUT A RAY ARE HISTORY, and were
+     * before INSTANT BEAMS: CastExecutor.stepRay hands this method one chunk column's segment at
+     * a time, never a ray's whole range, so each call lies inside one region. What INSTANT BEAMS
+     * changed (Ben: "yes", to "Do you want beams to hit instantly at any range, as described?")
+     * is WHEN the next segment is traced: in the same tick when this thread owns its column,
+     * which on Paper is always ({@link #continueAt}), and a tick later only on the Folia path.
+     *
      * One trace covers blocks and entities together, so a grenade cannot pass
      * through a wall to reach someone standing behind it.
      */
@@ -856,6 +863,20 @@ public final class PaperCombatWorld implements CombatWorld {
         String type = target == null ? "gone"
                 : Bukkit.isOwnedByCurrentRegion(target) ? target.getType().key().value() : "?";
         ctx.log().info(line.line(p == null ? casterId.toString() : p.getName(), type, Bukkit.getCurrentTick()));
+    }
+
+    /**
+     * T10 (Update 6 tidy, 2026-12-20): the two-party form for a body the caller was HANDED. Its type is read from the
+     * entity that combatant was built on, wherever it now is, never from {@code world.getEntity}: Purify's heal link
+     * runs on the body's own scheduler, in whichever world the body is in, and this world's lookup named it "gone".
+     */
+    @Override
+    public void traceNamed(java.util.UUID casterId, Combatant body,
+                           io.github.butterflysmp.rpg.core.combat.CombatWorld.NamedPair line) {
+        if (!ctx.mobTrace().getAsBoolean()) return;
+        org.bukkit.entity.Player p = org.bukkit.Bukkit.getPlayer(casterId);
+        ctx.log().info(line.line(p == null ? casterId.toString() : p.getName(), BukkitCombatant.typeOf(body),
+                Bukkit.getCurrentTick()));
     }
 
     /** U4: through the souls service's own gain and store (SoulSink, bound at enable). */

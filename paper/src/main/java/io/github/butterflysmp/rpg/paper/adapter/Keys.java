@@ -513,7 +513,8 @@ public final class Keys {
     /**
      * Marks an item as THE Ability Stone (PLAN-build-system.md section 2.5), exactly as {@link #nexus}
      * marks the star: the key is the identity, NEVER the material. The stone is an {@code ECHO_SHARD}, the
-     * same material as the three universal accessories and the dev weapon {@code volley_stone} (deleted 2026-11), so a
+     * same material as three accessories (the Ward, Keen and Mending Charms; "universal accessories" until the
+     * Artifact rename of 2026-12-20) and the dev weapon {@code volley_stone} (deleted 2026-11), so a
      * material test would make a Ward Charm cast (section 2.5.2).
      *
      * <p>Named for the ITEM's system, not {@code ability_*}: the deleted {@code ability_stone} weapon and the

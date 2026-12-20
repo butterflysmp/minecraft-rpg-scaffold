@@ -821,15 +821,20 @@ class GateThirdUpdateNumbersTest {
                 "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }
 
-    /** R0: the pack this head serves, unchanged by the stack (no resourcepack file moved, READ by git diff). */
+    /**
+     * R0: the pack THIS head serves, and the gate's own line kept in its document. RENAMED 2026-12-20 (Update 6 tidy, T1)
+     * from {@code r0_thePackLine_unchanged}: when it was written no resourcepack file had moved since the gate (READ by
+     * git diff then), and Update 6's Blast Fungus picture moved it, so "unchanged" no longer says what the row proves.
+     * No assertion changed. {@code GATE-third-update.md} cites the row by its old name; that file is frozen and keeps it.
+     */
     @Test
-    void r0_thePackLine_unchanged() throws Exception {
+    void r0_thePackLine_thisHeadsAndTheGatesOwn() throws Exception {
         var built = io.github.butterflysmp.rpg.paper.mining.PackBytes.fromJar();
         String line = io.github.butterflysmp.rpg.paper.mining.PackBytes.line("pack/rpg-pack.zip", built);
         // RESTATED 2026-12-20 (the Blast Fungus item piece; Ben: "I also have a texture for it"): the pack gained his Blast
         // Fungus picture, its model and item definition, so this head's line moved. The gate's own line, which it keeps,
         // is the one before; the gate file is unchanged.
-        assertEquals("PACK file=pack/rpg-pack.zip sha1=66ad5c7350423898a116248d98333e78a4ff758a bytes=32864", line);
+        assertEquals(GateSecondUpdateNumbersTest.THIS_HEADS_PACK_LINE, line);
         assertTrue(GateThirdUpdateCommandTest.doc().contains(
                 "`PACK file=pack/rpg-pack.zip sha1=382ea14fc7708d369098c1f8b902b1c74f0febef bytes=31826`"));
     }

@@ -50,6 +50,16 @@ public final class BukkitCombatant {
     }
 
     /**
+     * The body's type as the PLAYERHIT trace names it ("zombie", "player"), read from the entity {@link #of} wrapped
+     * (T10, 2026-12-20): for a trace line about a body the caller was handed. "?" for a combatant this class did not
+     * build. An entity's type never changes, so this reads no state a thread could race on.
+     */
+    static String typeOf(Combatant combatant) {
+        // `instanceof Handle h` is a pattern match: it tests the type and names the cast value `h` in one step.
+        return combatant.handle() instanceof Handle h ? h.entity().getType().key().value() : "?";
+    }
+
+    /**
      * ONE VOID TICK ON {@code entity} (S7, Soul Bond, 2026-12-08): the same hit {@code RpgListeners.onPlayerVoidTick} dealt
      * through {@code applyDamage(amount, himself, crit, defense)}, told to the seam as the void, so it stays his while he rides.
      */

@@ -355,6 +355,10 @@ public final class EffectApplier {
      * replaced stops here, unhealed and silent (the new chain's lines say it). A body that is dead, or that DIED since the
      * chain began ({@link Purification.Regimens#died}: a respawn inside one interval does not bring the chain back), ends
      * it with a {@code PURIFY heal-ended ... reason=dead} line.
+     *
+     * <p>Both lines name the target from {@code body}, the combatant this link was handed (T10, 2026-12-20), not by a
+     * lookup of {@code bodyId} in the cast's world: in another world that lookup finds nobody and printed
+     * {@code target=gone} beside a heal that had just landed. {@link #purifyGone} has no body, and keeps the id form.
      */
     private boolean purifyHeal(EffectSpec.Purify p, UUID casterId, UUID bodyId, long chain,
                                java.util.concurrent.atomic.AtomicInteger landed, Combatant body) {
@@ -363,13 +367,13 @@ public final class EffectApplier {
         if (!body.state().alive() || regimens.diedDuring(bodyId, chain)) {
             regimens.end(bodyId, chain);
             int n = landed.get();
-            world.traceNamed(casterId, bodyId, (caster, target, tick) ->
+            world.traceNamed(casterId, body, (caster, target, tick) ->
                     Purification.endedLine(caster, target, n, p.heals(), "dead", tick));
             return false;
         }
         body.handle().applyHeal(p.heal());
         int n = landed.incrementAndGet();
-        world.traceNamed(casterId, bodyId, (caster, target, tick) ->
+        world.traceNamed(casterId, body, (caster, target, tick) ->
                 Purification.healLine(caster, target, n, p.heals(), p.heal(), tick));
         if (n < p.heals()) return true;
         regimens.end(bodyId, chain);
