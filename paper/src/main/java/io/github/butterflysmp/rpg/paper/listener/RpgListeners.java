@@ -3372,6 +3372,26 @@ public final class RpgListeners implements Listener {
                 net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(event.message()));
     }
 
+    /**
+     * A PLAYER'S LEVEL IN CHAT (Ben, 2026-12-19): {@code <Name [Lv N]> message}, N his EFFECTIVE level, the number his
+     * sidebar shows. Sets the renderer and nothing else: it never cancels and never sends the message itself, so the
+     * signed message goes out as Paper sends it, with our line as its unsigned content.
+     *
+     * <p><b>THE THREAD.</b> Paper's ASYNC chat thread for a typed line. The level is read ONCE, here, through
+     * {@code ProfileService.profile}: a {@code ConcurrentHashMap} of futures and an immutable {@code PlayerProfile}, no
+     * Bukkit call. A player whose profile is not loaded keeps the server's default rendering, untouched.
+     *
+     * <p><b>BESIDE {@link #onSelfTestChat}.</b> This runs at NORMAL, that one at MONITOR, so this sets the renderer
+     * first; that one reads {@code event.message()}, which a renderer does not change, so neither disturbs the other.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onLevelChat(io.papermc.paper.event.player.AsyncChatEvent event) {
+        Optional<io.github.butterflysmp.rpg.storage.PlayerProfile> profile = profiles.profile(event.getPlayer().getUniqueId());
+        if (profile.isEmpty()) return;
+        int level = io.github.butterflysmp.rpg.core.progression.PlayerLevel.effectiveLevel(profile.get().lifetimeXp());
+        event.renderer(io.github.butterflysmp.rpg.paper.profile.LevelChat.renderer(level));
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         // BEFORE EVERYTHING: a running selftest restores the inventory, XP and position it changed, and

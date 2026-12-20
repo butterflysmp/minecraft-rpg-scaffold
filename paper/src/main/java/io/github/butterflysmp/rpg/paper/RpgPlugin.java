@@ -930,6 +930,10 @@ public final class RpgPlugin extends JavaPlugin {
                 stats, profiles, getLogger()::info, Bukkit::getCurrentTick, resources);   // M5: his mana in the same restore
         this.healthSystem.bindArrivals(healthArrivals);
         profiles.bindLiveFields(healthArrivals::liveFields);
+        // A LEVEL-UP, TOLD TO THE WHOLE SERVER (Ben, 2026-12-19): the line by the server's broadcast, the sound to him
+        // alone, one LEVELUP trace line. Always logged: one line per level-up, and a gate reads it without typing anything.
+        profiles.bindLevelUps(new io.github.butterflysmp.rpg.paper.profile.LevelUpAnnouncer(
+                io.github.butterflysmp.rpg.paper.profile.LevelUpAnnouncer.bukkit(), getLogger()::info, Bukkit::getCurrentTick));
         // THE TIMED SAVE'S PULLS (the seat's S1, 2026-12-11): his live souls and his quiver into the cache before a flush
         // writes, by the calls his quit makes, forgetting nothing. The souls service is read at each flush (it is bound
         // into the health system above).
