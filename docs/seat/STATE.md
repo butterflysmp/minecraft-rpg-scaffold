@@ -6330,3 +6330,39 @@ is being built: update 6's contents are Ben's to name.
 - **Drafted, not launched:** `u6\mid-unbreakable.md` (25 lines; step 2 of the ladder: Unbreaking off held weapons,
   armour and shields with the refund and one fresh roll, damage cleared, Soul Siphon filled into held undead
   weapons) and `u6\mid-mending.md` (19 lines). Both need the two lines joined first: b, then f, then e.
+
+### 2026-12-20, 10:37 (clock read). THE REVIEW OF #635 FOUND A REAL DEFECT (ACCESSORIES LOSE THE STAMP); THE FUNGUS BUILDER STOPPED ON THE SEAT'S ERROR; BEN OPENS THE ARTIFACT REWORK
+
+- **Ben, verbatim:** "Next in queue I have a rework to accessories, specifically class accessories. 1. Class accessories
+  are being turned into Artifacts. Every class has one artifact slot and 3 Accessory slots. classes no longer
+  discriminate what accessories you can use in any way 2. I want all current class accessories to be turned into
+  Artifacts. It should say so in the last line of it's lore as well example "Common Artifact""
+- **READ BY THE SEAT:** four slots already (slot 0 the class slot, three universal); five `slot: class` accessories
+  (three mage, one melee, one ranger), five universal; today's footers "Rare Mage Tome" / "Uncommon Universal
+  Accessory"; `canEquip` locks slot 0 for a classless player and refuses another class's accessory; a class
+  accessory under another class is "inactive".
+- **Ben's answers (dialog), verbatim:** the other accessories' last line: **""Uncommon Accessory" (Recommended)"**;
+  a player with no class and the Artifact slot: **"Yes, open to everyone (Recommended)"**.
+- **Drafted, queued:** `u6\mid-artifacts.md` (H1 to H11): class gates nothing; "<Rarity> Artifact" and "<Rarity>
+  Accessory"; slot and refusal words as SEAT PLACEHOLDERS; a STOP if saved data or an effect needs a new rule.
+- **THE REVIEW OF #635 (Sonnet, read-only, executed nothing), its word:** (1) HIGH: an enchantable accessory is minted
+  rolled and unstamped, and `AccessoryItems.remint` carries only the id tag, so it is due on every click: every
+  click on an accessory at the enchanting table is voided, and one log line is written per accessory per login. No
+  refund is doubled. (2) an unstamped armour piece built by raw NBT converts and refunds. (3) the blob is
+  re-encoded. (4) the dev ROLLSTATS label. (5) INFERRED: the once-only guarantee rests on inventory stacks being
+  live mirrors. Read and found sound: the ladder's arithmetic, the stamp at roll and its carry on the other four
+  kinds, the order (item written before XP), the refund route, `rollable`, the changed tests it read.
+- **READ BY THE SEAT:** finding 1 is so (`AccessoryItems.remint` at `39990a41` carries `accessoryId` alone; the mint
+  writes the enchant state with no stamp). **The seat's own read of #635 missed it**, and the brief's "accessories
+  stamped, unchanged" was the seat's untested claim.
+- **Amendment 1 to #635, sent:** accessories are stamped at mint and carry the stamp; a behaviour test for every
+  gear kind (minted is not due; unstamped is due once and not after that kind's re-mint); a stamp-only conversion
+  voids no click and logs nothing; the builder READS the mirror semantics in the server jar and STOPs if a stack is
+  a copy. Finding 2 is left: it is how a gate will stage an unconverted piece.
+- **THE FUNGUS BUILDER'S STOP, and THE SEAT'S ERROR:** the brief's G3 (and the seat's message to Ben) said a player
+  without the pack sees the placeholder item. With an `item_model` he sees the missing-model cube (the builder's READ
+  of the client jar; the repo's own docs say the same of the slingshot and bows). The live server requires the pack.
+  Its other readings: popped chorus fruit is a plain item with no use of its own; held Blast Fungi re-mint at join;
+  the one-tick mushroom is INFERRED to be the client predicting a block item's placement, which a plain item cures.
+  **Ruled (a):** the model as the slingshot's, G3 corrected. `u6\amend-fungus-item-1.md` is written and is SENT WHEN
+  A BUILDER SLOT FREES (two are writing: Looting and Critical, and #635's amendment).
