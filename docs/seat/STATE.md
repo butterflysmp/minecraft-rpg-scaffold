@@ -5257,3 +5257,14 @@ built).
 Damage on the pieces; no enchant reaches the Eye; a spectator keeps his Eye; an unscored piece counts 100; nothing in
 the game tells a player a click dismisses a summon. UNREAD until a boot: the dismiss's click order; vanilla's own
 shoves on the Eye; the Loaded line's `44 weapons`.
+
+### 2026-12-19, 20:06 (clock read). CI ON #614 GREEN; BEN ASKS FOR PARTY POLISH; BRIEF P OUT
+
+- **CI on #614 `c0185b3d`** (READ 20:04): `pull_request completed success`, `push completed success`. The wire: master `5f77add2`, `u5/a` `3f43985d`, `u5/b` `e0eaae5f`, `u5/c` `c0185b3d`. Ben was told of #614 (stop 10) before this request.
+- **Ben, 2026-12-19, verbatim:** "Some polish to parties next / 1. Add the ability to abreviate the party in /party commands to just /p / 2. inviting a player via the /p invite command while not in a party automatically creates a party / 3. Add a /party list command that shows all players currently in your party" (three numbered lines, joined here with slashes).
+- **READ by the seat at `c0185b3d`:** `/party` is one Brigadier node registered once in `RpgPlugin`; no command in the repo has an alias; `PartyBook.invite` answers `NOT_LEADER_INVITE` for both "in no party" and "member, not leader"; `create` publishes a `CREATED` change; an offline member stays listed until the offline timer.
+- **Brief P** (scratch `u5/brief-party-polish.md`, never committed): branch `u5/d-party-polish` on `c0185b3d`, PR base `u5/c-voidren-eye-deleted`. `/p` as a registrar alias of the one node; the auto-create as ONE decision inside `PartyBook`; `/party list` built from a pure core function.
+- **Tier RULED by the seat: FULL (reason 5).** A command alias is a mechanism no shipped code uses; only a boot shows the labels the registrar grants.
+- **SEAT PLACEHOLDERS 2026-12-19, OPEN FOR BEN:** a failed invite (unknown name, himself, target already in a party) makes no party; the inviter is told `Party created.` then `Invited <name>.`; the non-leader line loses "Try /party create first." (it can now only reach a player already in a party); the list reads `Party (3/6):` in gold then `- <name>` lines in yellow with `(leader)` and `(offline)` tags; `list` joins the usage line after `join`; existing messages keep saying `/party`.
+- **For the gate's writer:** an invite's success needs a second online player, so every two-player rule is held by unit tests only; one-player rows are possible for the labels line, bare `/p`, `/p list` with no party, `/p invite <himself>`, and `/p create` then `/p list`.
+- Builder P launched (Opus, worktree).
