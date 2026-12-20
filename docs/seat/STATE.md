@@ -5577,3 +5577,12 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **CI on `aab85ebe` (#623 with amendment 1):** pull_request in_progress  | push in_progress .
 - **TO RESUME:** (1) read the wire; (2) resume K with amendment 2 (the message is in the transcript; comment only) and M from its worktree (brief `u5/brief-mage-ranges.final.md`), or restart each from scratch; (3) read CI on #623; (4) when both land, restack `u5/l-blaze-range` (#622) and `u5/m-mage-ranges` onto the tip of `u5/k-regen-loop` and retarget their PR bases; (5) Ben's open question: Cursed Emerald and Lapis Staff at 35 as written, or 32 so the whole beam is drawn.
 - **Update 5 is still open** (stop 4): no gate designed, nothing booted, nothing merged.
+
+### 2026-12-20, 01:14 (clock read). BEN: "resume". BOTH BUILDERS RESUMED; CI GREEN ON #623'S AMENDMENT 1
+
+- **Ben, verbatim:** "resume".
+- **The wire (read 01:13):** unchanged since the stop: `u5/k-regen-loop` `aab85ebe`, `u5/l-blaze-range` `23a50170`, no `u5/m-mage-ranges`; master `5f77add2`.
+- **CI on `aab85ebe` (#623, amendment 1):** pull_request and push both completed success.
+- **Builder K resumed** in its worktree (one modified file, the comment in `RpgListeners.java`): finish amendment 2.
+- **Builder M resumed** in its worktree (24 modified files, nothing committed or pushed). **Told to reconcile first:** prove no mutation is still applied, and account for every file outside M1 to M8. The seat saw six content files the brief did not name (`enchants/focused_beam.yml`, `enchants/polished_scepter.yml`, four `visuals/` files for the emerald and lapis beams and impacts): a change there that a player sees or feels beyond the five ranges is NOT pre-ruled, is to be reverted, and comes back as a proposal.
+- **Ben's question still open:** Cursed Emerald and Lapis Staff at 35 as written, or 32.
