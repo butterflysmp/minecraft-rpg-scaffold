@@ -5279,3 +5279,11 @@ shoves on the Eye; the Loaded line's `44 weapons`.
 - **First-pass review launched** (Sonnet, read-only, from origin).
 - **For the gate's writer (the builder's D):** a `CMD p list` step goes through `Player#performCommand`, so through the alias; his chat lines are copied to `REPLY` lines in the server log. UNREAD until a boot: the labels granted, bare `/p`, tab completion, anything with two players.
 - **Stack:** #612 `3f43985d`, #613 `e0eaae5f`, #614 `c0185b3d`, #615 `ad8e83c1`. None booted. No gate until Ben says update 5 is complete (stop 4).
+
+### 2026-12-19, 20:23 (clock read). #615 REVIEWED: NO DEFECT FOUND; STANDS AS BUILT
+
+- **First-pass review of #615 `ad8e83c1`** (Sonnet, read-only, from origin; it ran no test): **no defect found.** READ by it: no path of `invite` makes a party and then refuses; the lock covers the whole decision; the snapshot is published before the listener and the return, through the same `done` that `create` uses; one `CREATED` change with `create`'s fields; the only switches over `Outcome` are in `PartyWords`, and `inviteLines` never hands the new outcome to the throwing default; the book is asked once; `/party list` can only show a momentarily stale tag; `GATE-parties.yml`'s rows are unaffected.
+- **CI on `ad8e83c1` at this read:** pull_request in_progress  | push completed success.
+- **RULED: #615 stands as built at `ad8e83c1`.**
+- **GAPS, OWED to the gate's writer:** the alias copy (requirement, bare `/p`, tab completion) and the labels granted are read only by a boot; `list`'s leader and offline flags are held by source text in the command, so a row should read `/p create` then `/p list` and expect `- <Ben> (leader)`; the order the two invite lines arrive in, and "unknown name makes no party" (held by code order in the command), need a second player or `/p invite Nobody` then `/p list` (expect "You are not in a party.").
+- No helper is running.
