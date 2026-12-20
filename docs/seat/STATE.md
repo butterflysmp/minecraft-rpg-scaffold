@@ -6498,3 +6498,24 @@ is being built: update 6's contents are Ben's to name.
   writers are running (the joiner, Artifacts); it goes when one finishes. `u6/h-artifacts` then moves onto it.
 - **CI (READ):** `9f94dc78` (#637) pull_request success, push success; `831067a7` (#636) pull_request success, push
   success.
+
+### 2026-12-20, 11:23 (clock read). THE TWO LINES ARE JOINED (a -> b -> f -> e); BEN QUEUES TWO NUMBER CHANGES
+
+- **The join, by the Looting builder on the seat's task (READ from GitHub):** `u6/f-soul-siphon` = `4a866b71` (its two
+  commits `f7cbc249`, `4a866b71` on `bdcfe992`); `u6/e-looting-critical` = `6ec32b94` on `4a866b71`. Range-diff:
+  f's first commit `!` (one pin and a dated paragraph), its second `=`; e `!`. **READ BY THE SEAT, e's changed
+  lines:** `EnchantDefinition` now ends `rollable, gearClasses` with the 14- and 15-argument constructors kept;
+  the loader passes both; `TrueTooltipsConsistencyTest` re-pinned. **The builder's word:** three files conflicted;
+  the tooltip-case pin is 2544 at f and 2916 at e, each READ FROM THE RUN; loaded-enchant counts merged at 53;
+  `rollable: false` beside a class list is allowed on purpose, with a test and a mutation; suite at f's tip core
+  4044 / storage 138 / paper 4450, at e's tip core 4050 / storage 138 / paper 4469, 0 failures; sweep CLEAN.
+- **By the seat:** #634's base retargeted to `u6/b-armour-common` (read back). CI on `6ec32b94`: the push run failed
+  on the known Maven download (`wget: Failed to fetch`), re-run; the pull_request run and both of `4a866b71`'s were in
+  progress. `u6/g-fungus-item` rebased in scratch onto `6ec32b94` (`9f94dc78` -> `55f4ef8f`, no conflict; six files
+  in common); **NOT PUSHED**: the seat is running `./mvnw -B clean verify` on it first (rebase and build).
+- **Ben, verbatim:** "Some balance changes 1. Cursed Emerald Focused beam increase the range to 96 blocks 2. Lapis
+  Staff Polished Scepter increase the range per level to +10/20/30"
+- **READ BY THE SEAT:** both are the value of a number that exists: `focused_beam.yml` `range: 48`;
+  `polished_scepter.yml` `value_by_level: [4, 8, 12]` (the staff's 35 becomes 45 / 55 / 65). **Queued** as Update
+  6's number-change piece (`u6\number-queue.md`), one Sonnet builder, no gate rows. To tell Ben: the client draws a
+  beam's particles to 32 blocks.
