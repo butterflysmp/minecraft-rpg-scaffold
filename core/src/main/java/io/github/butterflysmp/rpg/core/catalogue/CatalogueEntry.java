@@ -18,7 +18,7 @@ import java.util.Optional;
  * @param rarity      the gear's rarity
  * @param category    one of the seven categories
  * @param gearClass   the class the gear declares, or empty when its kind declares none (armor, shields, tools, and a
- *                    universal accessory); such an entry matches only "All" on the class filter
+ *                    an accessory that is not an Artifact); such an entry matches only "All" on the class filter
  * @param element     the element the gear declares, or empty when its kind declares none (only a weapon declares one);
  *                    such an entry matches only "All" on the element filter
  */

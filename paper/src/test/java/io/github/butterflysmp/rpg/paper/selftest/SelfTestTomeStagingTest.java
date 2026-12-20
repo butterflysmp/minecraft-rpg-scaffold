@@ -147,7 +147,7 @@ class SelfTestTomeStagingTest {
         assertTrue(cls.contains("BuildRules.elementAfterClassPick("));
         assertTrue(cls.contains("run.profiles().setCell(id, classId, element)"));
         String acc = between(d, "private Optional<String> stageAccessory(Player p, String a) {", "\n    }\n");
-        assertTrue(acc.contains("AccessorySlots.canEquip(slot, def.get(), profileClass)"));
+        assertTrue(acc.contains("AccessorySlots.canEquip(slot, def.get());"));   // 2026-12-20, Artifacts: no class argument
         assertTrue(acc.contains("service.write(id, slot, text,"));
         assertTrue(acc.contains("service.write(id, slot, null,"));
         assertTrue(acc.contains("return Optional.of(\"slot \" + slot + \" is occupied; clear it first\");"),

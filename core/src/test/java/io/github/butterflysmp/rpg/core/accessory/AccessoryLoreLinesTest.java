@@ -74,33 +74,39 @@ class AccessoryLoreLinesTest {
 
     @Test
     void theFooterNounAndTheSheetLine() {
-        // O3 (2026-12-12): the slot line ("Universal accessory", "Ranger class accessory") is no longer printed; the footer
-        // names the class and type instead.
-        assertEquals("Universal Accessory", AccessoryLoreLines.footerNoun(AccessoryFixtures.wardCharm()));
-        assertEquals("Ranger Quiver", AccessoryLoreLines.footerNoun(AccessoryFixtures.fletchersQuiver()));
+        // ARTIFACTS, 2026-12-20: the footer's noun is "Artifact" or "Accessory" (BEN: "It should say so in the last line of
+        // it's lore as well example \"Common Artifact\""; and he chose "Uncommon Accessory" for the rest). Until then, from
+        // O3 of 2026-12-12, it named the class and the type ("Ranger Quiver") or "Universal Accessory".
+        assertEquals("Accessory", AccessoryLoreLines.footerNoun(AccessoryFixtures.wardCharm()));
+        assertEquals("Artifact", AccessoryLoreLines.footerNoun(AccessoryFixtures.fletchersQuiver()));
         assertEquals("Ward Charm: +3 Defense", AccessoryLoreLines.sheetLine("Ward Charm",
-                AccessoryFixtures.wardCharm(), true, "x"));
-        assertEquals("Sage's Scroll: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Sage's Scroll",
-                AccessoryFixtures.sagesScroll(), false, "Magic"));
+                AccessoryFixtures.wardCharm(), "x"));
+        assertEquals("Sage's Scroll: +20 Max Mana, +3 Magic Damage, -3% Crit Chance", AccessoryLoreLines.sheetLine(
+                "Sage's Scroll", AccessoryFixtures.sagesScroll(), "Magic"),
+                "an Artifact's line is its stats, for every wearer: \"inactive (requires Mage)\" is gone (2026-12-20)");
         assertEquals("Accessories", AccessoryLoreLines.SHEET_HEADER);
     }
 
-    /** Ruling Q4: the sheet block, in the shape Ben approved -- header, then one line per slot. */
+    /**
+     * Ruling Q4: the sheet block, in the shape Ben approved -- header, then one line per slot. 2026-12-20: no slot is ever
+     * "inactive" now, so a worn Artifact reads its stats whatever the wearer's class (until then a ranger read "Sage's
+     * Scroll: inactive (requires Mage)" here).
+     */
     @Test
-    void theSheetBlock_activeInactiveUnreadableAndEmpty() {
+    void theSheetBlock_activeUnreadableAndEmpty() {
         java.util.List<AccessoryDefinition> worn = java.util.Arrays.asList(
                 AccessoryFixtures.sagesScroll(), AccessoryFixtures.wardCharm(), null, null);
-        List<String> block = AccessoryLoreLines.sheetBlock(worn, List.of(true, true, true, false), "ranger",
+        List<String> block = AccessoryLoreLines.sheetBlock(worn, List.of(true, true, true, false),
                 d -> d.id().equals("ward_charm") ? "Ward Charm" : "Sage's Scroll",
                 d -> "Magic");
         assertEquals(List.of(
                 "Accessories",
-                "Sage's Scroll: inactive (requires Mage)",
+                "Sage's Scroll: +20 Max Mana, +3 Magic Damage, -3% Crit Chance",
                 "Ward Charm: +3 Defense",
                 "Slot 2: unreadable (kept, contributes nothing)"), block);
 
         assertEquals(List.of(), AccessoryLoreLines.sheetBlock(java.util.Arrays.asList(null, null, null, null),
-                List.of(false, false, false, false), "ranger", d -> "", d -> ""),
+                List.of(false, false, false, false), d -> "", d -> ""),
                 "nothing worn: no block at all, not a header over nothing");
     }
 
@@ -114,15 +120,14 @@ class AccessoryLoreLinesTest {
 
     /**
      * H11 and K13, since 2026-12-01: neither tome carries a behaviour (the seat's T6 and B7: each ability is an enchant), so
-     * the sheet line is its enchant parts, and the inactive wording is unchanged. The Blink's lines are its enchant's
-     * ({@code BlinksTest.b8_*}); this file's behaviour lines were deleted with AccessoryBehaviour.
+     * the sheet line is its enchant parts (the inactive wording was deleted 2026-12-20, with the class gate). The Blink's
+     * lines are its enchant's ({@code BlinksTest.b8_*}); this file's behaviour lines were deleted with AccessoryBehaviour.
      */
     @Test
     void theTomesSheetLine_isItsEnchantParts() {
         AccessoryDefinition tome = AccessoryFixtures.blinkTome();
-        assertEquals("Blink Tome: Blink I", AccessoryLoreLines.sheetLine("Blink Tome", tome, true, "Magic", List.of("Blink I")));
-        assertEquals("Blink Tome: inactive (requires Mage)", AccessoryLoreLines.sheetLine("Blink Tome", tome, false, "Magic"));
-        assertEquals("Mage Tome", AccessoryLoreLines.footerNoun(tome), "O3: the footer's noun, where the slot line stood");
+        assertEquals("Blink Tome: Blink I", AccessoryLoreLines.sheetLine("Blink Tome", tome, "Magic", List.of("Blink I")));
+        assertEquals("Artifact", AccessoryLoreLines.footerNoun(tome), "2026-12-20: was \"Mage Tome\" (O3)");
         assertEquals(List.of(), AccessoryLoreLines.modifiers(tome, "Magic"), "it carries no modifier line");
     }
 }

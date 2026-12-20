@@ -30,7 +30,7 @@ class AccessoryEnchantsTest {
 
     private static AccessoryDefinition necklace(List<AccessoryEnchant> enchants, Map<AccessoryStat, Double> modifiers) {
         return new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "echo_shard",
-                AccessorySlotKind.UNIVERSAL, null, null, modifiers, List.of(), enchants);
+                AccessorySlotKind.ACCESSORY, null, null, modifiers, List.of(), enchants);
     }
 
     private static String refusal(Runnable r) {
@@ -135,7 +135,7 @@ class AccessoryEnchantsTest {
     void e5_aWornNecklaceContributesItsValueUnderItsSlotsKey_andTwoCopiesEachContribute() {
         AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
         List<AccessoryDefinition> slots = Arrays.asList(null, n, null, n);
-        AccessoryContributions c = AccessoryContributions.of(slots, "mage", enchants(Map.of(1, 10.0, 3, 30.0)));
+        AccessoryContributions c = AccessoryContributions.of(slots, enchants(Map.of(1, 10.0, 3, 30.0)));
         assertEquals(Map.of("accessory:1", 10.0, "accessory:3", 30.0), c.sources(AccessoryStat.MAX_MANA),
                 "two copies: each slot is its own source (E5, OPEN FOR BEN)");
         // Mutation: drop the enchanted loop -> reddens (empty map).
@@ -146,10 +146,10 @@ class AccessoryEnchantsTest {
         AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
         // Slot 0 is the CLASS slot; a universal item there is not honoured, enchant included.
         List<AccessoryDefinition> slots = Arrays.asList(n, null, null, null);
-        AccessoryContributions c = AccessoryContributions.of(slots, "mage", enchants(Map.of(0, 10.0)));
+        AccessoryContributions c = AccessoryContributions.of(slots, enchants(Map.of(0, 10.0)));
         assertEquals(Map.of(), c.sources(AccessoryStat.MAX_MANA));
         // And nothing worn: an entry with no definition beside it contributes nothing either.
-        AccessoryContributions none = AccessoryContributions.of(Arrays.asList(null, null, null, null), "mage",
+        AccessoryContributions none = AccessoryContributions.of(Arrays.asList(null, null, null, null),
                 enchants(Map.of(2, 10.0)));
         assertEquals(Map.of(), none.sources(AccessoryStat.MAX_MANA));
     }
@@ -157,16 +157,16 @@ class AccessoryEnchantsTest {
     @Test
     void e5_theTwoArgumentFormIsUnchangedForTheEight() {
         List<AccessoryDefinition> slots = Arrays.asList(null, AccessoryFixtures.wardCharm(), null, null);
-        assertEquals(AccessoryContributions.of(slots, "mage").byStat(),
-                AccessoryContributions.of(slots, "mage", enchants(Map.of())).byStat());
-        assertEquals(Map.of("accessory:1", 3.0), AccessoryContributions.of(slots, "mage").sources(AccessoryStat.DEFENSE));
+        assertEquals(AccessoryContributions.of(slots).byStat(),
+                AccessoryContributions.of(slots, enchants(Map.of())).byStat());
+        assertEquals(Map.of("accessory:1", 3.0), AccessoryContributions.of(slots).sources(AccessoryStat.DEFENSE));
     }
 
     @Test
     void e5_theSheetLineNamesTheEnchantSource() {
         AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
         List<String> block = AccessoryLoreLines.sheetBlock(Arrays.asList(null, n, null, null),
-                List.of(false, true, false, false), "mage", a -> "Mana Necklace", a -> "",
+                List.of(false, true, false, false), a -> "Mana Necklace", a -> "",
                 List.of(List.of(), List.of(List.of("Mana Bank II", "+20 Max Mana")), List.of(), List.of()));
         assertEquals(List.of("Accessories", "Mana Necklace: Mana Bank II, +20 Max Mana"), block);
     }

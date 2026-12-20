@@ -13,8 +13,8 @@ import java.util.Map;
 
 /**
  * What a player's worn accessories contribute to each stat, keyed by the source name the
- * reconcilers use -- the pure half of the accessory scanner. The paper half reads the store and the
- * profile, and hands this the four slots.
+ * reconcilers use -- the pure half of the accessory scanner. The paper half reads the store and hands
+ * this the four slots. (Until 2026-12-20 it read the profile's class too; class gates nothing now.)
  *
  * <p>A record: an immutable value with its fields fixed at construction.
  *
@@ -98,33 +98,35 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
     }
 
     /**
-     * What the four slots contribute for a player whose profile class is {@code profileClass}.
+     * What the four slots contribute, for any wearer.
      *
      * <p>{@code slots} has one entry per slot index; a {@code null} entry is an empty slot, or one
      * whose stored item could not be read -- either way it contributes nothing.
      *
-     * <p>A slot contributes only when (1) its accessory is of the slot's kind -- a class item that
-     * somehow sits in a universal slot is not honoured -- and (2) for a class accessory, the profile's
-     * class is the accessory's class, EXACTLY ({@link AccessorySlots#contributes}, ruling A1).
+     * <p>A slot contributes when its item is of the slot's kind -- an Artifact that somehow sits in an Accessory slot is
+     * not honoured -- and for no other reason. 2026-12-20 (Ben: "classes no longer discriminate what accessories you can
+     * use in any way"): there is no class input, so every worn Artifact contributes whoever wears it; until then a class
+     * item contributed only when the profile's class was its own (ruling A1).
      * {@link AccessoryStat#CLASS_DAMAGE} becomes a {@link ClassGrant}, not a flat modifier, so that
-     * {@code ClassDamageModifiers.matching} can still gate it on the held weapon (ruling Q3).
+     * {@code ClassDamageModifiers.matching} still says WHICH damage it moves: the held weapon's, when that weapon is of the
+     * Artifact's class (ruling Q3).
      */
-    public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass) {
-        return of(slots, profileClass, java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
+    public static AccessoryContributions of(List<AccessoryDefinition> slots) {
+        return of(slots, java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
     }
 
     /**
-     * {@link #of(List, String)} with each slot's GUARANTEED ENCHANT value beside it (the seat's E5, 2026-11-30):
+     * {@link #of(List)} with each slot's GUARANTEED ENCHANT value beside it (the seat's E5, 2026-11-30):
      * {@code enchantStats.get(slot)} is what that slot's enchant grants, per stat, already computed by the one function
      * armor's Mana Bank uses ({@code WearerStatEnchants} in paper, which holds the curve). It contributes under the slot's
-     * own source key, by the SAME gate as a modifier: the item is of the slot's kind and, for a class item, the class
-     * matches. An enchantable accessory declares no modifiers (E1), so the key carries one source only.
+     * own source key, by the SAME gate as a modifier: the item is of the slot's kind. An enchantable accessory declares
+     * no modifiers (E1), so the key carries one source only.
      *
-     * <p>Two copies of one universal worn in two slots (PLAN-accessories Q2): two keys, so EACH contributes.
+     * <p>Two copies of one accessory worn in two slots (PLAN-accessories Q2): two keys, so EACH contributes.
      */
-    public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass,
+    public static AccessoryContributions of(List<AccessoryDefinition> slots,
                                             List<Map<AccessoryStat, Double>> enchantStats) {
-        return of(slots, profileClass, enchantStats, java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
+        return of(slots, enchantStats, java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
     }
 
     /**
@@ -132,10 +134,10 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
      * slot's item and its level ({@code Accessories.wornEnchants}); a slot that contributes adds it, at the max of every
      * such slot, by the SAME gate as a modifier.
      */
-    public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass,
+    public static AccessoryContributions of(List<AccessoryDefinition> slots,
                                             List<Map<AccessoryStat, Double>> enchantStats,
                                             List<Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer>> enchantBehaviours) {
-        return of(slots, profileClass, enchantStats, enchantBehaviours,
+        return of(slots, enchantStats, enchantBehaviours,
                 java.util.Collections.nCopies(AccessorySlots.COUNT, Map.of()));
     }
 
@@ -144,7 +146,7 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
      * enchants by ID, with their levels on that item, in column order ({@code Accessories.WornEnchants.behaviourIds}); a
      * contributing slot with any becomes one {@link EnchantedSlot}, by the SAME gate as a modifier.
      */
-    public static AccessoryContributions of(List<AccessoryDefinition> slots, String profileClass,
+    public static AccessoryContributions of(List<AccessoryDefinition> slots,
                                             List<Map<AccessoryStat, Double>> enchantStats,
                                             List<Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer>> enchantBehaviours,
                                             List<Map<String, Integer>> enchantIds) {
@@ -172,8 +174,7 @@ public record AccessoryContributions(Map<AccessoryStat, Map<String, Double>> byS
         for (int slot = 0; slot < AccessorySlots.COUNT; slot++) {
             AccessoryDefinition accessory = slots.get(slot);
             if (accessory == null) continue;
-            if (accessory.slot() != AccessorySlots.kindOf(slot)) continue;
-            if (!AccessorySlots.contributes(accessory, profileClass)) continue;
+            if (accessory.slot() != AccessorySlots.kindOf(slot)) continue;   // the only gate: no class (2026-12-20)
             String key = sourceKey(slot);
             for (Map.Entry<AccessoryStat, Double> modifier : accessory.modifiers().entrySet()) {
                 if (modifier.getKey() == AccessoryStat.CLASS_DAMAGE) {

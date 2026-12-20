@@ -27,9 +27,9 @@ import java.util.logging.Logger;
  * display_name: "&lt;gold&gt;Fletcher's Quiver&lt;/gold&gt;"
  * rarity: rare
  * material: shulker_shell        # one of AccessoryDefinition.MATERIALS
- * slot: class                    # universal | class
- * class: ranger                  # class items only: melee | ranger | mage
- * type: quiver                   # class items only: gauntlet | quiver | scroll
+ * slot: artifact                 # accessory | artifact (until 2026-12-20: universal | class)
+ * class: ranger                  # Artifacts only: melee | ranger | mage (which damage class_damage moves)
+ * type: quiver                   # Artifacts only: gauntlet | quiver | scroll | tome
  * modifiers:
  *   class_damage: 3
  *   crit_chance: 0.05
@@ -247,7 +247,7 @@ public final class AccessoryLoader {
         AccessorySlotKind slot = AccessorySlotKind.fromName(slotToken);
         if (slot == null) {
             throw new IllegalArgumentException("accessory '" + id + "' has slot '" + slotToken
-                    + "'; expected universal or class");
+                    + "'; expected accessory or artifact");
         }
 
         WeaponClass accessoryClass = null;

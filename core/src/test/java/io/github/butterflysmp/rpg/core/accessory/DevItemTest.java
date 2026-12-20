@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DevItemTest {
 
     private static AccessoryDefinition charm(boolean devItem) {
-        return new AccessoryDefinition("x", "X", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.UNIVERSAL, null, null,
+        return new AccessoryDefinition("x", "X", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.ACCESSORY, null, null,
                 Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of(), devItem);
     }
 
@@ -30,7 +30,7 @@ class DevItemTest {
         assertFalse(charm(false).devItem(), "declared false, carried false");
         assertFalse(AccessoryFixtures.wardCharm().devItem(), "the nine-argument form: not a dev item");
         assertFalse(AccessoryFixtures.healingTome().devItem(), "the ten-argument form: not a dev item");
-        assertFalse(new AccessoryDefinition("x", "X", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.UNIVERSAL, null,
+        assertFalse(new AccessoryDefinition("x", "X", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.ACCESSORY, null,
                 null, Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of()).devItem(),
                 "the eleven-argument form: not a dev item");
     }

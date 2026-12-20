@@ -105,7 +105,7 @@ class DevAccessoriesTest {
     @Test
     void d1_aDevItemThatIsNotABooleanIsRefusedByName() throws IOException {
         Files.writeString(dir.resolve("odd.yml"), "display_name: \"X\"\nrarity: uncommon\nmaterial: echo_shard\n"
-                + "slot: universal\nmodifiers:\n  defense: 3\ndev_item: maybe\n", StandardCharsets.UTF_8);
+                + "slot: accessory\nmodifiers:\n  defense: 3\ndev_item: maybe\n", StandardCharsets.UTF_8);
         AccessoryRegistry r = new AccessoryLoader(capturing(), MANA, id -> Optional.empty(), true)
                 .loadAll(dir.toFile(), id -> false);
         assertTrue(r.find("odd").isEmpty(), "refused");

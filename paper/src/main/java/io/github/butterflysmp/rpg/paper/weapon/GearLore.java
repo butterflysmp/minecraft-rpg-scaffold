@@ -195,7 +195,7 @@ public final class GearLore {
 
     /**
      * WHAT KIND OF GEAR THIS IS, the footer's noun: a weapon's class and "Weapon" ("Ranged Weapon"), an armor piece's slot
-     * ("Chestplate"), "Shield", a tool's kind ("Pickaxe"), an accessory's class and type ("Mage Tome"). An exhaustive switch over the sealed kinds: a sixth
+     * ("Chestplate"), "Shield", a tool's kind ("Pickaxe"), an accessory's kind ("Artifact", "Accessory"). An exhaustive switch over the sealed kinds: a sixth
      * kind is a compile error here until it is given a noun.
      */
     public static String footerNoun(GearDefinition gear) {
@@ -206,7 +206,7 @@ public final class GearLore {
             case io.github.butterflysmp.rpg.core.weapon.ShieldDefinition shield -> "Shield";
             case io.github.butterflysmp.rpg.core.weapon.ToolDefinition tool ->
                     io.github.butterflysmp.rpg.core.weapon.ToolLoreLines.kindNoun(tool.kind());
-            // O3 (the seat, 2026-12-12; BEN: "Rarity & Class & Type"): "Mage Tome", "Universal Accessory". It was "Accessory".
+            // 2026-12-20 (BEN: "Common Artifact", "Uncommon Accessory"): "Artifact" or "Accessory". O3 (2026-12-12) had "Mage Tome".
             case io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition accessory ->
                     io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines.footerNoun(accessory);
         };

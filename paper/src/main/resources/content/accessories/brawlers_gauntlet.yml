@@ -1,4 +1,5 @@
-# The MELEE class accessory -- worn only in slot 0, only by a profile whose class is melee.
+# An ARTIFACT (until 2026-12-20, the melee class accessory): worn only in slot 0, the Artifact slot, by any player,
+# with a class or without (Ben, 2026-12-20: "classes no longer discriminate what accessories you can use in any way").
 #
 # WEARABLE SINCE THE FIRE MELEE CELL SHIPPED (PLAN-melee-class.md, slice M1). Until then it was RULED
 # unwearable (PLAN-accessories.md, RULINGS Q1: no melee pool, so no profile could be melee); that header
@@ -7,7 +8,7 @@
 # class_damage reaches a MELEE WEAPON's hits only. A stone cast carries none of it, and that is RULED
 # too: Actives are gear-blind BY DESIGN (Ben, 2026-09-29, Q6; the plan's F1, closed as ruled behaviour).
 #
-# Numbers RULED by Ben, 2026-09-24 (RULINGS Q2) -- not derived. Stronger than a universal, with a
+# Numbers RULED by Ben, 2026-09-24 (RULINGS Q2) -- not derived. Stronger than an accessory, with a
 # drawback. class_damage is FLAT and applies only while a melee weapon is held (RULINGS Q3); the
 # drawback passes the 4x bound (4 x 10 = 40 < the 100 mana base).
 
@@ -18,7 +19,7 @@ rarity: rare
 # the smithing input is the ingot not the scrap, and no villager buys it.
 material: netherite_scrap
 
-slot: class
+slot: artifact
 class: melee
 type: gauntlet
 

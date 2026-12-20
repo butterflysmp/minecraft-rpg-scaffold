@@ -1,6 +1,5 @@
 package io.github.butterflysmp.rpg.paper.menu;
 
-import io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines;
 import io.github.butterflysmp.rpg.core.accessory.AccessorySlots;
 import io.github.butterflysmp.rpg.core.equipment.ArmorPlacement;
 import io.github.butterflysmp.rpg.core.equipment.ArmorPlacement.Gesture;
@@ -12,12 +11,9 @@ import io.github.butterflysmp.rpg.paper.accessory.Accessories;
 import io.github.butterflysmp.rpg.paper.accessory.AccessoryService;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.nexus.NexusItems;
-import io.github.butterflysmp.rpg.paper.profile.ProfileService;
 import io.github.butterflysmp.rpg.paper.vault.VaultCodec;
 import io.github.butterflysmp.rpg.paper.weapon.AccessoryItems;
 import io.github.butterflysmp.rpg.storage.PlayerAccessories;
-import io.github.butterflysmp.rpg.storage.PlayerProfile;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -30,7 +26,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -68,14 +63,13 @@ import java.util.function.Supplier;
 public final class EquipmentMenu extends Menu {
 
     private final AdapterContext adapters;
-    private final ProfileService profiles;
     private final Supplier<Menu> hub;
 
-    public EquipmentMenu(Player viewer, AdapterContext adapters, ProfileService profiles,
-                         Supplier<Menu> hub) {
+    // 2026-12-20: no ProfileService any more. It was read only for the class the class slot was gated on, and class
+    // gates nothing now (Ben: "classes no longer discriminate what accessories you can use in any way").
+    public EquipmentMenu(Player viewer, AdapterContext adapters, Supplier<Menu> hub) {
         super(viewer, EquipmentMenuLayout.SIZE, MenuIcons.line("Equipment", NamedTextColor.DARK_GRAY));
         this.adapters = adapters;
-        this.profiles = profiles;
         this.hub = hub;
         render();
     }
@@ -297,10 +291,10 @@ public final class EquipmentMenu extends Menu {
         Optional<AccessoryDefinition> def = definitionOf(moving);
         if (def.isEmpty()) return false;
 
-        // A class item aims at slot 0; a universal at the first EMPTY of 1..3, in order.
+        // An Artifact aims at slot 0; an accessory at the first EMPTY of 1..3, in order.
         int target = -1;
-        if (def.get().slot() == io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.CLASS) {
-            if (stored.get().item(AccessorySlots.CLASS_SLOT).isEmpty()) target = AccessorySlots.CLASS_SLOT;
+        if (def.get().slot() == io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.ARTIFACT) {
+            if (stored.get().item(AccessorySlots.ARTIFACT_SLOT).isEmpty()) target = AccessorySlots.ARTIFACT_SLOT;
         } else {
             for (int i = 1; i < AccessorySlots.COUNT; i++) {
                 if (stored.get().item(i).isEmpty()) { target = i; break; }
@@ -379,7 +373,7 @@ public final class EquipmentMenu extends Menu {
     private Optional<AccessoryDefinition> definitionOf(ItemStack item) {
         Optional<String> id = AccessoryItems.accessoryId(item, adapters.keys());
         if (id.isEmpty()) {
-            say("Only accessories go in these slots.");
+            say("Only accessories and Artifacts go in these slots.");   // SEAT PLACEHOLDER 2026-12-20
             return Optional.empty();
         }
         Optional<AccessoryDefinition> def = adapters.accessories().registry().find(id.get());
@@ -388,17 +382,14 @@ public final class EquipmentMenu extends Menu {
     }
 
     private boolean equipAllowed(int index, AccessoryDefinition def) {
-        return switch (AccessorySlots.canEquip(index, def, profileClass())) {
+        // 2026-12-20: the kind alone decides; the class-slot lock and the wrong-class refusal were deleted with their
+        // outcomes. Both lines below are SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN.
+        return switch (AccessorySlots.canEquip(index, def)) {
             case OK -> true;
-            case CLASS_SLOT_LOCKED -> { say("The class slot is locked: choose a class first."); yield false; }
             case WRONG_SLOT_KIND -> {
-                say(index == AccessorySlots.CLASS_SLOT
-                        ? "This slot takes a class accessory."
-                        : "These slots take universal accessories; a class accessory goes in the top one.");
-                yield false;
-            }
-            case WRONG_CLASS -> {
-                say("That accessory is for " + AccessorySlots.classToken(def.accessoryClass()) + ".");
+                say(index == AccessorySlots.ARTIFACT_SLOT
+                        ? "This slot takes an Artifact."
+                        : "These slots take accessories; an Artifact goes in the top one.");
                 yield false;
             }
         };
@@ -450,7 +441,6 @@ public final class EquipmentMenu extends Menu {
         UUID id = viewer.getUniqueId();
         Accessories accessories = adapters.accessories();
         Optional<PlayerAccessories> stored = accessories.service().accessories(id);
-        String profileClass = profileClass();
         for (int index = 0; index < AccessorySlots.COUNT; index++) {
             int slot = EquipmentMenuLayout.ACCESSORY_SLOTS.get(index);
             if (stored.isEmpty()) {
@@ -463,7 +453,7 @@ public final class EquipmentMenu extends Menu {
             }
             Optional<String> text = stored.get().item(index);
             if (text.isEmpty()) {
-                getInventory().setItem(slot, emptyAccessorySlot(index, profileClass));
+                getInventory().setItem(slot, emptyAccessorySlot(index));
                 continue;
             }
             Optional<AccessoryDefinition> def = readable(index);
@@ -474,36 +464,26 @@ public final class EquipmentMenu extends Menu {
                         List.of(MenuIcons.line("Kept, not deleted. Contributes nothing.", NamedTextColor.DARK_GRAY))));
                 continue;
             }
-            ItemStack shown = item.get().clone();
-            if (!AccessorySlots.contributes(def.get(), profileClass)) {
-                shown.editMeta(meta -> {
-                    List<Component> lore = new ArrayList<>(meta.lore() == null ? List.of() : meta.lore());
-                    lore.add(MenuIcons.line("Inactive — requires class: "
-                            + AccessoryLoreLines.className(def.get()), NamedTextColor.RED));
-                    meta.lore(lore);
-                });
-            }
-            getInventory().setItem(slot, shown);
+            // 2026-12-20: no "Inactive -- requires class" line: every worn Artifact and accessory contributes.
+            getInventory().setItem(slot, item.get().clone());
         }
     }
 
-    private ItemStack emptyAccessorySlot(int index, String profileClass) {
-        if (index == AccessorySlots.CLASS_SLOT) {
-            return AccessorySlots.hasClass(profileClass)
-                    ? MenuIcons.icon(Material.ORANGE_STAINED_GLASS_PANE,
-                            MenuIcons.line("Class accessory slot", NamedTextColor.GOLD), List.of())
-                    : MenuIcons.icon(Material.BARRIER,
-                            MenuIcons.line("Choose a class to unlock", NamedTextColor.RED), List.of());
+    /**
+     * An empty slot's icon. 2026-12-20: the Artifact slot is open to every player, with a class or without (Ben: "Yes,
+     * open to everyone"), so it is never the "Choose a class to unlock" barrier now. Both names SEAT PLACEHOLDER
+     * 2026-12-20, OPEN FOR BEN; the pane and the colour are the class slot's and the universal slots', unchanged.
+     */
+    private ItemStack emptyAccessorySlot(int index) {
+        if (index == AccessorySlots.ARTIFACT_SLOT) {
+            return MenuIcons.icon(Material.ORANGE_STAINED_GLASS_PANE,
+                    MenuIcons.line("Artifact slot", NamedTextColor.GOLD), List.of());
         }
         return MenuIcons.icon(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                MenuIcons.name("Universal accessory slot"), List.of());
+                MenuIcons.name("Accessory slot"), List.of());
     }
 
     // --- helpers ----------------------------------------------------------------------------------
-
-    private String profileClass() {
-        return profiles.profile(viewer.getUniqueId()).map(PlayerProfile::archetypeId).orElse(null);
-    }
 
     private static EquipmentSlot bukkitSlot(ArmorSlot armor) {
         return switch (armor) {

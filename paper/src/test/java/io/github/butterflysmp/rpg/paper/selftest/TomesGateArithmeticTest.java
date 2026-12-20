@@ -62,7 +62,7 @@ class TomesGateArithmeticTest {
                         "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
                         "\"you teleport up to 16 blocks to safety and turn invisible for 6s.\" [gray]",
                         "\"Casting or attacking ends the invisibility.\" [gray]", "\"Cooldown: 60.0s | Charges: 1\" [dark_gray]",
-                        "\"\" []", "\"Rare Mage Tome\" [blue]"),
+                        "\"\" []", "\"Rare Artifact\" [blue]"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 styled(AccessoryLore.build(tome, GuaranteedEnchant.minted(tome.enchants()), r())));
     }
 
@@ -85,7 +85,7 @@ class TomesGateArithmeticTest {
                         "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
                         "\"you teleport up to 28 blocks to safety and turn invisible for 12s.\" [gray]",
                         "\"Casting or attacking ends the invisibility.\" [gray]", "\"Cooldown: 60.0s | Charges: 1\" [dark_gray]",
-                        "\"\" []", "\"Rare Mage Tome\" [blue]"),
+                        "\"\" []", "\"Rare Artifact\" [blue]"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 styled(AccessoryLore.build(tome, at(tome.enchants(), 1, 3, 3), r())));
     }
 
@@ -98,7 +98,7 @@ class TomesGateArithmeticTest {
         assertEquals(List.of("\"Radiant Pulse III\" [yellow]", "\"Pulsar III\" [white]", "\"Overflow III\" [white]",
                         "\"Refund III\" [white]", "\"\" []", "\"Radiant Pulse Passive\" [gold, yellow]",
                         "\"Heals allies within 8 blocks for 45\" [gray]", "\"and heals you for 60.\" [gray]",
-                        "\"Cooldown: 9.0s\" [dark_gray]", "\"\" []", "\"Rare Mage Tome\" [blue]"),
+                        "\"Cooldown: 9.0s\" [dark_gray]", "\"\" []", "\"Rare Artifact\" [blue]"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 styled(AccessoryLore.build(tome, at(tome.enchants(), 3, 3, 3, 3), r())));
     }
 

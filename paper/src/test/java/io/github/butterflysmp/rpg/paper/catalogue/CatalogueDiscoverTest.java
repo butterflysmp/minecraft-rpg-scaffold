@@ -31,7 +31,7 @@ class CatalogueDiscoverTest {
     private static final List<GearDefinition> GEAR = List.of(
             new ArmorDefinition("iron_helmet", "Iron Helmet", Rarity.COMMON, "iron_helmet", ArmorSlot.HEAD, 10, List.of()),
             new ToolDefinition("iron_pickaxe", "Iron Pickaxe", Rarity.COMMON, "iron_pickaxe", ToolKind.PICKAXE, List.of()),
-            new AccessoryDefinition("keen_charm", "Keen Charm", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.UNIVERSAL,
+            new AccessoryDefinition("keen_charm", "Keen Charm", Rarity.UNCOMMON, "echo_shard", AccessorySlotKind.ACCESSORY,
                     null, null, Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of(), true));
 
     private final List<String> lines = new ArrayList<>();

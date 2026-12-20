@@ -1307,9 +1307,7 @@ public final class RpgCommand {
 
         StatsSheet.build(values.get()).forEach(player::sendMessage);
         // Ruling Q4: the accessories' own lines, under the totals they feed.
-        AccessorySheet.lines(player.getUniqueId(), adapters.accessories(),
-                profiles.profile(player.getUniqueId()).map(PlayerProfile::archetypeId).orElse(null))
-                .forEach(player::sendMessage);
+        AccessorySheet.lines(player.getUniqueId(), adapters.accessories()).forEach(player::sendMessage);
         // And the current cell's fragments (slice 4), under the accessories.
         io.github.butterflysmp.rpg.paper.hud.FragmentSheet.lines(player.getUniqueId(), adapters.stones(),
                 profiles.profile(player.getUniqueId())).forEach(player::sendMessage);

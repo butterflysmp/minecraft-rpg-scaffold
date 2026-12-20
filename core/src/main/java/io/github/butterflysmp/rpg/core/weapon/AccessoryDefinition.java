@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * One accessory, as authored in {@code content/accessories/<id>.yml} -- the fifth gear kind.
  *
- * <p>An accessory is worn in one of a player's four accessory slots (one class, three universal) and
+ * <p>An accessory is worn in one of a player's four accessory slots (one Artifact slot, three Accessory slots) and
  * adds stat modifiers, drawbacks included. It lives in no equipment slot, so nothing vanilla reads
  * it: its stats are read from THIS definition by the accessory scanner, never from the item. That is
  * load-bearing -- the all-slot scanners read their keys off any equipped stack, main hand included,
@@ -29,15 +29,15 @@ import java.util.Set;
  * <h2>What the constructor refuses -- each a named, skipped file in the boot log</h2>
  *
  * <ul>
- *   <li>A class accessory with no {@code class} or {@code type}, a universal one with either, or a
+ *   <li>An Artifact (until 2026-12-20, a class accessory) with no {@code class} or {@code type}, an accessory with either, or a
  *       type whose class disagrees with {@code class} (melee wears gauntlets, ranger a quiver, mage a
  *       scroll -- {@link AccessoryType} holds the table).
  *   <li>A material outside {@link #MATERIALS}. The allowlist is the plan's §3.7: each is inert --
  *       not wearable, not ammunition, not food, not placeable, no use action, and not bought by any
  *       villager (measured in the 26.1.2 trade table). {@code ARROW} is therefore refused, which
  *       matters because {@code QuiverAmmo.consume} re-checks only the material.
- *   <li>No modifiers, a zero or non-finite one, or {@link AccessoryStat#CLASS_DAMAGE} on a universal
- *       accessory (a universal item has no class to grant damage to).
+ *   <li>No modifiers, a zero or non-finite one, or {@link AccessoryStat#CLASS_DAMAGE} on an
+ *       accessory that is not an Artifact (it names no class whose damage the stat would move).
  * </ul>
  *
  * <p><b>Negatives are NOT checked here</b>: one bound needs the max-mana base, which lives outside
@@ -136,18 +136,18 @@ public record AccessoryDefinition(
         material = material.toLowerCase(Locale.ROOT);
         if (slot == null) {
             throw new IllegalArgumentException("accessory '" + id + "' has no slot"
-                    + " (universal or class)");
+                    + " (accessory or artifact)");
         }
         switch (slot) {
-            case UNIVERSAL -> {
+            case ACCESSORY -> {
                 if (accessoryClass != null || type != null) {
-                    throw new IllegalArgumentException("accessory '" + id + "' is slot: universal and"
-                            + " must not name a class or a type -- those are for slot: class");
+                    throw new IllegalArgumentException("accessory '" + id + "' is slot: accessory and"
+                            + " must not name a class or a type -- those are for slot: artifact");
                 }
             }
-            case CLASS -> {
+            case ARTIFACT -> {
                 if (accessoryClass == null || type == null) {
-                    throw new IllegalArgumentException("accessory '" + id + "' is slot: class and"
+                    throw new IllegalArgumentException("accessory '" + id + "' is slot: artifact and"
                             + " must name both a class (melee, ranger, mage) and a type"
                             + " (gauntlet, quiver, scroll, tome)");
                 }
@@ -209,10 +209,10 @@ public record AccessoryDefinition(
                         + modifier.getKey() + ": " + amount + "; every modifier must be a finite,"
                         + " non-zero number");
             }
-            if (modifier.getKey() == AccessoryStat.CLASS_DAMAGE && slot != AccessorySlotKind.CLASS) {
+            if (modifier.getKey() == AccessoryStat.CLASS_DAMAGE && slot != AccessorySlotKind.ARTIFACT) {
                 throw new IllegalArgumentException("accessory '" + id + "' grants class_damage but is"
-                        + " slot: universal; class damage is granted to the accessory's own class, so"
-                        + " only a class accessory may carry it");
+                        + " slot: accessory; class damage moves the damage of the class an Artifact names, so"
+                        + " only an Artifact may carry it");
             }
         }
         modifiers = modifiers.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(modifiers));

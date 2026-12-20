@@ -433,7 +433,7 @@ public record Scenario(String gate, String row, List<Step> steps) {
         /**
          * {@code "<class token>"} ({@code melee}, {@code ranger}, {@code mage} or {@code none}): set his PROFILE class
          * through the Build screen's own write ({@code BuildRules.elementAfterClassPick}, then
-         * {@code ProfileService.setCell}, then the stone's lore), the class a class accessory is gated on (ruling A1). The
+         * {@code ProfileService.setCell}, then the stone's lore). (Until 2026-12-20 a class accessory was gated on it; nothing is.) The
          * run's restore puts his cell back. Logs {@code STAGE class found=<c> set=<c> element=<e> ok=<bool>}. H15, the
          * Healing Tome's gate.
          */

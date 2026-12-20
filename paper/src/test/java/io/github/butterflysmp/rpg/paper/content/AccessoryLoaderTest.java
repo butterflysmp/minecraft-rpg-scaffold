@@ -58,7 +58,7 @@ class AccessoryLoaderTest {
     }
 
     private static final String UNIVERSAL = "display_name: \"X\"\nrarity: uncommon\nmaterial: echo_shard\n"
-            + "slot: universal\n";
+            + "slot: accessory\n";
 
     private void assertRefused(AccessoryRegistry registry, String id, String because) {
         assertTrue(registry.find(id).isEmpty(), id + " must not load");
@@ -101,7 +101,7 @@ class AccessoryLoaderTest {
         assertEquals("Healing Tome", tome.displayName());
         assertEquals(Rarity.RARE, tome.rarity());
         assertEquals("book", tome.material());
-        assertEquals(AccessorySlotKind.CLASS, tome.slot());
+        assertEquals(AccessorySlotKind.ARTIFACT, tome.slot());
         assertEquals(WeaponClass.MAGE, tome.accessoryClass());
         assertEquals(AccessoryType.TOME, tome.type());
         assertEquals(Map.of(), tome.modifiers(), "Ben: it's only the healing pulse");
@@ -117,7 +117,7 @@ class AccessoryLoaderTest {
         assertEquals("Blink Tome", blink.displayName());
         assertEquals(Rarity.RARE, blink.rarity());
         assertEquals("book", blink.material());
-        assertEquals(AccessorySlotKind.CLASS, blink.slot());
+        assertEquals(AccessorySlotKind.ARTIFACT, blink.slot());
         assertEquals(WeaponClass.MAGE, blink.accessoryClass());
         assertEquals(AccessoryType.TOME, blink.type());
         assertEquals(Map.of(), blink.modifiers(), "Ben: no other stats");
@@ -135,7 +135,7 @@ class AccessoryLoaderTest {
         assertEquals(name, def.displayName());
         assertEquals(Rarity.UNCOMMON, def.rarity());
         assertEquals("echo_shard", def.material());
-        assertEquals(AccessorySlotKind.UNIVERSAL, def.slot());
+        assertEquals(AccessorySlotKind.ACCESSORY, def.slot());
         assertEquals(modifiers, def.modifiers());
     }
 
@@ -145,7 +145,7 @@ class AccessoryLoaderTest {
         assertEquals(name, def.displayName());
         assertEquals(Rarity.RARE, def.rarity());
         assertEquals(material, def.material());
-        assertEquals(AccessorySlotKind.CLASS, def.slot());
+        assertEquals(AccessorySlotKind.ARTIFACT, def.slot());
         assertEquals(cls, def.accessoryClass());
         assertEquals(type, def.type());
         assertEquals(modifiers, def.modifiers());
@@ -191,17 +191,23 @@ class AccessoryLoaderTest {
 
     @Test
     void theDefinitionsOwnRulesArriveAsNamedSkippedFiles() throws IOException {
-        assertRefused(load("arrowy", "display_name: \"A\"\nmaterial: arrow\nslot: universal\n"
+        assertRefused(load("arrowy", "display_name: \"A\"\nmaterial: arrow\nslot: accessory\n"
                 + "modifiers:\n  defense: 1\n"), "arrowy", "must be one of");
-        assertRefused(load("mismatch", "display_name: \"M\"\nmaterial: shulker_shell\nslot: class\n"
+        assertRefused(load("mismatch", "display_name: \"M\"\nmaterial: shulker_shell\nslot: artifact\n"
                 + "class: mage\ntype: quiver\nmodifiers:\n  defense: 1\n"), "mismatch", "belongs to");
         assertRefused(load("classy", UNIVERSAL + "class: ranger\nmodifiers:\n  defense: 1\n"),
-                "classy", "slot: universal");
+                "classy", "slot: accessory");
         assertRefused(load("noslot", "display_name: \"N\"\nmaterial: echo_shard\nmodifiers:\n  defense: 1\n"),
-                "noslot", "expected universal or class");
+                "noslot", "expected accessory or artifact");
+        // 2026-12-20: the tokens of before Artifacts name no kind now. A data folder's stale copy that still says one is a
+        // named skipped file, never a silently different item (the live server's content follows the jar).
+        assertRefused(load("oldclass", "display_name: \"O\"\nmaterial: shulker_shell\nslot: class\n"
+                + "class: ranger\ntype: quiver\nmodifiers:\n  defense: 1\n"), "oldclass", "expected accessory or artifact");
+        assertRefused(load("olduniversal", "display_name: \"U\"\nmaterial: echo_shard\nslot: universal\n"
+                + "modifiers:\n  defense: 1\n"), "olduniversal", "expected accessory or artifact");
     }
 
-    private static final String TOME = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: class\nclass: mage\ntype: tome\n";
+    private static final String TOME = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: artifact\nclass: mage\ntype: tome\n";
 
     /**
      * B7 (the seat, 2026-12-01): THE `behaviour:` BLOCK IS GONE. Every accessory ability is an enchant, AccessoryBehaviour

@@ -51,7 +51,7 @@ class TomesGate2ArithmeticTest {
                         "\"When a hostile mob targeting you comes within 5 blocks,\" [gray]",
                         "\"you teleport up to 16 blocks to safety and turn invisible for 6s.\" [gray]",
                         "\"Casting or attacking ends the invisibility.\" [gray]", "\"Cooldown: 60.0s | Charges: 3\" [dark_gray]",
-                        "\"\" []", "\"Rare Mage Tome\" [blue]"),
+                        "\"\" []", "\"Rare Artifact\" [blue]"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 TomesGateArithmeticTest.styled(AccessoryLore.build(tome, TomesGateArithmeticTest.at(tome.enchants(), 3, 0, 0),
                         TomesGateArithmeticTest.r())));
         var blink = TomesGateArithmeticTest.r().find("blink").orElseThrow();

@@ -45,7 +45,7 @@ class ClumpOfGoldCoreTest {
     @Test
     void g4_theClumpsShape_rawGold_universal_threeColumns_onlyTheFirstStarts() {
         AccessoryDefinition c = new AccessoryDefinition("clump_of_gold", "Clump of Gold", Rarity.COMMON, "raw_gold",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of(), CLUMP);
+                AccessorySlotKind.ACCESSORY, null, null, Map.of(), List.of(), CLUMP);
         assertEquals("raw_gold", c.material());
         EnchantState minted = GuaranteedEnchant.minted(c.enchants());
         assertEquals(1, minted.activeLevel("one_of_us"));

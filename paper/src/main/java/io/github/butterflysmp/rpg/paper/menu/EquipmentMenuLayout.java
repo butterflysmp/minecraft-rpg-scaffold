@@ -16,8 +16,8 @@ import java.util.Set;
  * <pre>
  *   col:   0  1  2  3  4  5  6  7  8
  *   row 0  .  C  A  .  .  .  .  .  .      C = "Accessories" label (1)  A = "Armour" label (2)
- *   row 1  .  0  H  .  .  R  R  R  .      0 = the CLASS accessory slot (10)
- *   row 2  .  1  B  .  .  R  R  R  .      1/2/3 = the universal accessory slots (19, 28, 37)
+ *   row 1  .  0  H  .  .  R  R  R  .      0 = the Artifact slot (10)
+ *   row 2  .  1  B  .  .  R  R  R  .      1/2/3 = the Accessory slots (19, 28, 37)
  *   row 3  .  2  L  .  .  R  R  R  .      H/B/L/F = head, chest, legs, feet (11, 20, 29, 38)
  *   row 4  .  3  F  .  .  R  R  R  .      R = RESERVED for Slice C (see below)
  *   row 5  .  .  .  .  .  .  .  .  .      back 48, close 49
@@ -48,7 +48,7 @@ final class EquipmentMenuLayout {
     static final int LEGS_SLOT = 29;
     static final int FEET_SLOT = 38;
 
-    /** Accessory slot index i sits at ACCESSORY_SLOTS.get(i); index 0 is the class slot. */
+    /** Accessory slot index i sits at ACCESSORY_SLOTS.get(i); index 0 is the Artifact slot. */
     static final List<Integer> ACCESSORY_SLOTS = List.of(10, 19, 28, 37);
 
     static final int BACK_SLOT = 48;
@@ -95,7 +95,7 @@ final class EquipmentMenuLayout {
         };
     }
 
-    /** The accessory index (0 = class) a screen slot shows, if it is one. */
+    /** The accessory index (0 = the Artifact slot) a screen slot shows, if it is one. */
     static OptionalInt accessoryIndexAt(int slot) {
         int index = ACCESSORY_SLOTS.indexOf(slot);
         return index < 0 ? OptionalInt.empty() : OptionalInt.of(index);

@@ -61,15 +61,22 @@ class AccessoryPassiveLinesTest {
         assertEquals("Passive", AccessoryLoreLines.PASSIVE_LABEL);
     }
 
-    // ---- O3: the footer's noun ----
+    // ---- the footer's noun: O3 (2026-12-12) gave "<Class> <Type>" or "Universal Accessory"; ARTIFACTS (2026-12-20) ----
 
+    /**
+     * *** THE FOOTER'S NOUN. The row the footer mutation must redden. *** BEN, 2026-12-20: "I want all current class
+     * accessories to be turned into Artifacts. It should say so in the last line of it's lore as well example \"Common
+     * Artifact\""; for the rest he chose "Uncommon Accessory" (rarity and the word Accessory). These supersede his "Rarity &
+     * Class & Type" of 2026-12-12: no class or type word is left in any footer.
+     */
     @Test
-    void theFooterNoun_classAndType_orUniversalAccessory() {
-        assertEquals("Mage Tome", AccessoryLoreLines.footerNoun(AccessoryFixtures.healingTome()));
-        assertEquals("Ranger Quiver", AccessoryLoreLines.footerNoun(AccessoryFixtures.fletchersQuiver()));
-        assertEquals("Mage Scroll", AccessoryLoreLines.footerNoun(AccessoryFixtures.sagesScroll()));
-        assertEquals("Melee Gauntlet", AccessoryLoreLines.footerNoun(
+    void theFooterNoun_isArtifactOrAccessory_andNamesNoClass() {
+        assertEquals("Artifact", AccessoryLoreLines.footerNoun(AccessoryFixtures.healingTome()));
+        assertEquals("Artifact", AccessoryLoreLines.footerNoun(AccessoryFixtures.fletchersQuiver()));
+        assertEquals("Artifact", AccessoryLoreLines.footerNoun(AccessoryFixtures.sagesScroll()));
+        assertEquals("Artifact", AccessoryLoreLines.footerNoun(
                 AccessoryFixtures.classItem("g", AccessoryType.GAUNTLET, Map.of(AccessoryStat.DEFENSE, 1.0))));
-        assertEquals("Universal Accessory", AccessoryLoreLines.footerNoun(AccessoryFixtures.wardCharm()));
+        assertEquals("Accessory", AccessoryLoreLines.footerNoun(AccessoryFixtures.wardCharm()));
+        // Mutation: footerNoun answers "Accessory" for every kind -> the first row reddens.
     }
 }

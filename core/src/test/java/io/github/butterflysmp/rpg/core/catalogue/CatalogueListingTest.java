@@ -53,12 +53,12 @@ class CatalogueListingTest {
     }
 
     static AccessoryDefinition universal(String id, String name, Rarity rarity, boolean devItem) {
-        return new AccessoryDefinition(id, name, rarity, "echo_shard", AccessorySlotKind.UNIVERSAL, null, null,
+        return new AccessoryDefinition(id, name, rarity, "echo_shard", AccessorySlotKind.ACCESSORY, null, null,
                 Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of(), devItem);
     }
 
     static AccessoryDefinition classAccessory(String id, String name, AccessoryType type) {
-        return new AccessoryDefinition(id, name, Rarity.RARE, "shulker_shell", AccessorySlotKind.CLASS,
+        return new AccessoryDefinition(id, name, Rarity.RARE, "shulker_shell", AccessorySlotKind.ARTIFACT,
                 type.weaponClass(), type, Map.of(AccessoryStat.CLASS_DAMAGE, 3.0), List.of());
     }
 

@@ -1,4 +1,4 @@
-# A universal accessory: worn in any of slots 1-3, by any class.
+# An accessory (until 2026-12-20, "universal"): worn in any of slots 1-3, the Accessory slots, by any player.
 #
 # Roster and numbers RULED by Ben, 2026-09-24 (PLAN-accessories.md, RULINGS Q2) -- not derived.
 # Scale: Protection I is +3 defense. (2026-12-20: on a piece at score 100. Protection now scales with the piece's score, +12
@@ -12,7 +12,7 @@ rarity: uncommon
 # any minted item. See AccessoryDefinition.MATERIALS.
 material: echo_shard
 
-slot: universal
+slot: accessory
 
 modifiers:
   defense: 3

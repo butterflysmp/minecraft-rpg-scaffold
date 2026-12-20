@@ -75,7 +75,7 @@ class ManaNecklaceContentTest {
         assertEquals("Mana Necklace", n.displayName());
         assertEquals(Rarity.COMMON, n.rarity(), "Ben: \"7. Common\"");
         assertEquals("lapis_lazuli", n.material(), "Ben: \"9. Lapis Lazuli material\"");
-        assertEquals(AccessorySlotKind.UNIVERSAL, n.slot(), "Ben: \"6. Any class\"");
+        assertEquals(AccessorySlotKind.ACCESSORY, n.slot(), "Ben: \"6. Any class\"");
         assertNull(n.accessoryClass());
         assertEquals(Map.of(), n.modifiers(), "Ben: \"3. The enchants are the only thing right now\"");
         // M8 (the seat, 2026-11-30): Mana Battery joins, locked, in column 2 (Ben: "First Column Mana Bank, second Mana
@@ -100,7 +100,7 @@ class ManaNecklaceContentTest {
         List<String> atI = AccessoryLore.build(n, GuaranteedEnchant.minted(n.enchants().get(0)), enchants).stream()
                 .map(c -> PlainTextComponentSerializer.plainText().serialize(c)).toList();
         assertEquals(List.of("Mana Bank I", "", "Mana: +10", "",
-                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Universal Accessory"), atI);
+                "A deep blue stone on a fine chain.", "It holds what you spend.", "", "Common Accessory"), atI);   // 2026-12-20, Artifacts: was "Common Universal Accessory"
         List<String> atIII = AccessoryLore.build(n, io.github.butterflysmp.rpg.core.enchant.EnchantState.guaranteed("mana_bank", 3),
                 enchants).stream().map(c -> PlainTextComponentSerializer.plainText().serialize(c)).toList();
         assertEquals("Mana Bank III", atIII.get(0));

@@ -151,7 +151,7 @@ class BlinkTomeEnchantsTest {
     @Test
     void b1_aModifierWithoutBlinkIsRefusedByName() throws IOException {
         for (java.io.File f : dir.toFile().listFiles()) f.delete();
-        String head = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: class\nclass: mage\ntype: tome\nenchants:\n";
+        String head = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: artifact\nclass: mage\ntype: tome\nenchants:\n";
         Files.writeString(dir.resolve("ok_tome.yml"), head + "  - id: blink\n    starts_at: 1\n  - id: mirage\n    starts_at: 0\n");
         Files.writeString(dir.resolve("bad_tome.yml"), head + "  - id: radiant_pulse\n    starts_at: 1\n"
                 + "  - id: blink_range\n    starts_at: 0\n");
@@ -195,7 +195,7 @@ class BlinkTomeEnchantsTest {
         assertEquals("Blink Tome", t.displayName());
         assertEquals(Rarity.RARE, t.rarity());
         assertEquals("book", t.material());
-        assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.CLASS, t.slot());
+        assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.ARTIFACT, t.slot());
         assertEquals(WeaponClass.MAGE, t.accessoryClass());
         assertEquals(AccessoryType.TOME, t.type());
         assertEquals(Map.of(), t.modifiers());
@@ -231,14 +231,14 @@ class BlinkTomeEnchantsTest {
         assertEquals(List.of("Blink I", "", "Blink Passive", "When a hostile mob targeting you comes within 5 blocks,",
                         "you teleport up to 16 blocks to safety and turn invisible for 6s.",
                         "Casting or attacking ends the invisibility.", "Cooldown: 60.0s | Charges: 1",
-                        "", "Rare Mage Tome"),
+                        "", "Rare Artifact"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 plain(AccessoryLore.build(tome(), GuaranteedEnchant.minted(tome().enchants()), r)));
         // T4: the modifiers' own lines ("+6s Blink invisibility", "+12 blocks Blink range") are no longer printed.
         assertEquals(List.of("Blink III", "Mirage III", "Displacement III", "", "Blink Passive",
                         "When a hostile mob targeting you comes within 5 blocks,",
                         "you teleport up to 28 blocks to safety and turn invisible for 12s.",
                         "Casting or attacking ends the invisibility.", "Cooldown: 60.0s | Charges: 3",
-                        "", "Rare Mage Tome"),
+                        "", "Rare Artifact"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 plain(AccessoryLore.build(tome(), at(3, 3, 3), r)));
     }
 

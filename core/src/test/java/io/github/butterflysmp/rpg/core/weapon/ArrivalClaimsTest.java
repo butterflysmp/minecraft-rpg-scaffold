@@ -139,7 +139,7 @@ class ArrivalClaimsTest {
     @Test
     void exactlyWeaponsArmourToolsAndShieldsClaimByCraftResult_andAnAccessoryDoesNot() {
         AccessoryDefinition accessory = new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON,
-                "echo_shard", io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.UNIVERSAL, null, null,
+                "echo_shard", io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.ACCESSORY, null, null,
                 java.util.Map.of(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.MAX_MANA, 10.0), List.of());
         assertTrue(ArrivalClaims.claimsByCraftResult(IRON), "a weapon");
         assertTrue(ArrivalClaims.claimsByCraftResult(IRON_HELMET), "an armour piece");
