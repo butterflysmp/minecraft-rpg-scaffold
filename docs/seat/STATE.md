@@ -5464,3 +5464,15 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **First-pass review of #620 launched** (Sonnet, read-only; brief `u5/review-level-chat.md`: threads, the renderer, the level-up path, who hears and sees, the tests).
 - **Brief J filled** (base `u5/i-level-chat` `fce48a50`) and **builder J launched** (Opus, worktree): branch `u5/j-bed-teleport`.
 - **OPEN FOR BEN (told):** the effective level (nothing announced past 50); `/rpg playerxp` announces nothing; the tab list and name tag are not built.
+
+### 2026-12-19, 22:50 (clock read). #620 REVIEWED: NO DEFECT; SIX LOW FINDINGS RULED
+
+- **First-pass review of #620 (Sonnet, read-only, from origin; javap on the pinned 26.3 jar), its word:** NO DEFECT against the brief. READ by it: the chat handler's reads are safe off the main thread (`profile(UUID)` is a `ConcurrentHashMap` of completed futures holding immutable records); the renderer's lambda runs once per message and reads only its captured int; a non-default renderer goes out through `sendMessageChanged` -> `withUnsignedContent`, so the message stays signed and reportable; the listener fires once per gain with the final effective level, never past 50, never from `setLifetimeXp`; `addLifetimeXp`'s one main caller is the synchronous `onPlayerExpChange`; `Player#playSound` sends to that player's connection only; `Bukkit.broadcast` reaches every holder of `bukkit.broadcast.user` and the console. Not javap-read by it: `getUniqueId` (treated as a final field).
+- **Its findings, RULED by the seat:**
+  1. A non-default renderer changes the chat type to `paper:raw`: the client's own decoration of the line is replaced by ours, so anything the normal format gave the name (hover, click) may be gone; and `.color(WHITE)` recolours the display name's root only. STANDS (Ben asked for this line); **what the client shows is unread until a boot, told to Ben.**
+  2. The renderer is set without checking for another plugin's. STANDS (nothing in this repo sets one).
+  3. `addLifetimeXp`'s javadoc still says "Touches no Bukkit API" (CONFIRMED by the seat: the line is present at `fce48a50`); it now reaches `Bukkit.broadcast` through the bound listener, safe only because its one caller is on the server thread. **OWED for a later base** (a comment; builder J is stacked on this branch).
+  4. The chat tag uses the display name, the level-up line the account name. STANDS (they differ only if another plugin sets a display name); told to Ben.
+  5. A throwing broadcast skips the sound and the trace; state is already written. STANDS.
+  6. Tests: the sound key, volume and pitch are held by a source scan only; the scan's method-body reader stops at the first closing brace line. STANDS; OWED a note for the gate's writer (the sound is an ask or a try-it item, not a reading).
+- **CI on `fce48a50` at this read:** pull_request completed success | push completed success.
