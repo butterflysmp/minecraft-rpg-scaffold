@@ -13,7 +13,7 @@ of the 18 has been booted.
 
 **WHAT THIS BRANCH ADDS:** this document; its scenario `paper/src/main/resources/selftest/GATE-fifth-update.yml` and its
 `index.yml` line; `GateFifthUpdateCommandTest` and `GateFifthUpdateNumbersTest`; the shared tests' counts (100 to 101 gates,
-897 to 937 scenarios, and `ClickLabelLintTest`'s list of ids no weapon file names, which gains `diamond_helmet` and
+897 to 938 scenarios (937 before amendment 1 added VS3), and `ClickLabelLintTest`'s list of ids no weapon file names, which gains `diamond_helmet` and
 `elytra`; and `SelfTestWeaponIdsTest`'s fourth pinned gate, VS5's one give of the deleted `voidren_eye`, pinned exactly as the last gate's VE rows are); one dated block in `docs/PLAYTEST.md`. **No driver and no probe is added** (the brief allowed two read-only
 probes; no row needed one). No other main source changes.
 
@@ -21,7 +21,7 @@ probes; no row needed one). No other main source changes.
 Every AUTO reading is a reading of the SERVER, never of the client.
 
 **BEN'S TIME (an ESTIMATE from the scenario's own waits, `GateFifthUpdateNumbersTest.bensTime_theWaitsClock`, EXECUTED):**
-`/rpg selftest fifth-update`: **The waits sum to 3292 ticks** (164.6 s), by family:
+`/rpg selftest fifth-update`: **The waits sum to 3376 ticks** (168.8 s; 3292 before amendment 1 added VS3), by family:
 
 | family | ticks |
 |---|---|
@@ -31,7 +31,7 @@ Every AUTO reading is a reading of the SERVER, never of the client.
 | LC | 42 |
 | BL | 599 |
 | SD | 165 |
-| VS | 319 |
+| VS | 403 |
 | DF | 224 |
 | EL | 145 |
 | GF | 60 |
@@ -48,7 +48,9 @@ row starts, **about 5 minutes of Ben's time** (the margin is an ESTIMATE; the wa
 **THE ASK: ONE, ASK1, inside BL3,** while he rides the blaze, after its bursts have fired and before he is dismounted. A
 `tell:` first: *"You are riding the blaze now. Watch its shots at the zombie in front of you for a few seconds: a question
 about them comes next."* Then the seat's question, word for word: **"Did you see a small fireball flying with each of the
-blaze's shots?"** (`ask: "1 3600 words … Answer: yes, or no."`). Nothing else is asked of him. No row asks anything of his
+blaze's shots?"** (the step is `ask: "1 3600 words Did you see a small fireball flying with each of the blaze's shots?"`,
+ending at the question mark: the `words` mode appends its own answer instruction, READ by the reviewer; amendment 1, A4,
+2026-12-20). Nothing else is asked of him. No row asks anything of his
 hands.
 
 ## THE ONE BOOT: ONE COMMAND
@@ -63,7 +65,8 @@ No frozen scenario is run by this boot, and none is edited.
 
 - **His respawn point** is left FORCED at the pad's middle block, F (BT1 and BT3 each run `spawnpoint @s ~ ~ ~` there; the
   snapshot does not save a respawn point). If he dies after the run, he wakes on the selftest pad, not at his bed or the
-  world spawn, until he sleeps in a bed or sets one.
+  world spawn, until he sleeps in a bed or sets one. The pad is not removed at a run's end (READ by the seat), so F is a
+  standable block.
 - **His food level and exhaustion** (only saturation is put back). LH2 and RG1 pin his saturation at 0, so regeneration's
   own exhaustion and vanilla's can lower his food bar.
 - **His quiver** (not captured by the snapshot; no row here shoots a bow, so it should not move: INFERRED).
@@ -85,10 +88,13 @@ holds a claim, it says so.
 
 - **#612, dismiss:** a right weapon in the OFF hand, an empty hand, another player's click, and the mounted dismiss. WHY:
   his hands and a second player. Held by `SummonDismissTest` and `SummonDismissWiringTest`.
-- **#613, VS3 (his own sword on the Eye): UNREAD.** WHY, READ (javap, the pinned server jar's `Guardian.hurtServer`,
-  offsets 0 to 60): a guardian that is not moving deals vanilla THORNS (2.0) to a melee attacker BEFORE `Monster.hurtServer`
-  runs, and our "cannot be hurt" is enforced only after it (`BukkitCombatant`). A driven sword hit on the Eye would therefore
-  price a hit ON HIM that no test executes. Held by `SetSummonTest` and `ArmorSummonDriverWiringTest`. **Also unread for
+- **#613, VS3s (his own sword on the Eye): UNREAD.** WHY, READ (javap, the pinned 26.3 server jar's `Guardian.hurtServer`,
+  offsets 0 to 63): a guardian that is not moving calls THORNS (2.0) on a living DIRECT attacker before `Monster.hurtServer`
+  runs. That thorns event IS cancelled before any pricing: `RpgListeners.onSummonDealtThorns` (LOWEST) cancels every THORNS
+  event whose damager is a summon (`SummonWorldDamage.refusesDealt`; READ by the seat, the reviewer and CC; amendment 1,
+  A3). It stays unread because that cancel is the ONLY thing between a sword click and a hit on him, no test executes
+  its failure's price, and the seat adds no priced row to this gate. VS3 reads "cannot be hurt" with no attacker instead.
+  Held by `SetSummonTest` and `ArmorSummonDriverWiringTest`. **Also unread for
   #613:** the Eye's plate text (`[n]` absent): the server reports no plate text to the log; VS1 binds the seed line
   (`gs=-`) that the plate is built from (READ, `MobNameplateManager`, #628). Held by `SummonNameplateScoreTest`.
 - **#614:** the dragon's reward of three epics. WHY: the fight. Held by `VoidrenEyeDeletedTest` and
@@ -177,8 +183,8 @@ Each pattern was searched over `docs/gates/` and the scenarios, and each search'
 
 - Every wait is a real wait on his own scheduler; a row's ticks are the file's own waits
   (`GateSolarDivergenceNumbersTest.clock`). **A non-wait step costs no server tick** (READ, `SelfTestRun.advance`).
-- **No clause here binds a tick count** except RG1's "exactly five" steps in a 100-tick wait (the loop's period is 20, and
-  100 / 20 is whole, so the count does not depend on the phase). The ticks a line carries are REPORTED.
+- **No clause here binds a tick count** except RG1's count of four or five steps in a 100-tick wait (the loop's period is 20,
+  so five firings, or four when one lands on a probe's own tick; never six: amendment 1, A2). The ticks a line carries are REPORTED.
 
 ## WHAT BEN TYPES
 
@@ -296,199 +302,202 @@ C15. **THE WHOLE-RUN CLAUSE, read from the log after `/stop`, over every line fr
   epic pool now holds three, #614: READ, `content/loot/cascade.yml`). **0 `Skipping malformed` lines.**
 - **R0g, THE PACK:** `[Rpg] ` then the PACK line above. `[Rpg] PACK server=none required=false hash=absent`; 0 `[Rpg]`
   WARNING lines beginning `PACK`.
-- **R0f, THE SELFTEST COUNT:** exactly one `[Rpg] Selftest: dev server, 937 scenarios across 101 gates [melee-cell, …,
-  fourth-update, fifth-update]`: 897 across 100 before it, plus this gate's 40 rows (its setup is not a scenario;
+- **R0f, THE SELFTEST COUNT:** exactly one `[Rpg] Selftest: dev server, 938 scenarios across 101 gates [melee-cell, …,
+  fourth-update, fifth-update]`: 897 across 100 before it, plus this gate's 41 rows (its setup is not a scenario;
   `GateFifthUpdateNumbersTest.r0_theSelftestCount`, EXECUTED).
 - **R0i, NAMED ABSENCES, before his join:** **0** lines matching `WARN]|Refusing|Skipping|SEVERE`; **0** `[Rpg]` WARN;
   **0** stack traces naming our package; **0** `DRIVE`, `SUMMON`, `LEVELUP`, `CHANNEL` lines. **A prediction no test
   executes.**
 - **R0k, THE PARSE CHECK** (booting.md step 5a), **STATED BY COUNT**: every command of the table below, in its order,
-  bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row (168 console lines between the
-  brackets, 170 in all). **PREDICTED:** 2 `[Server]` lines; **exactly 1 parse reply** after `Done`, the control's
+  bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row (170 console lines between the
+  brackets, 172 in all; 168 and 170 before amendment 1 added VS3's two commands). **PREDICTED:** 2 `[Server]` lines; **exactly 1 parse reply** after `Done`, the control's
   (`Expected double`); **0** of our rows a parse error (their replies REPORTED: each of ours that needs a player answers
   `Players only.` or its like). **A parse error on any form is an R0 failure: STOP.**
 - **If R0 fails, STOP. No other reading is readable.**
 
-### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (167), AND HOW EACH IS CHECKED
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (169), AND HOW EACH IS CHECKED
 
 Counted from the file: `tr -d '\r' < GATE-fifth-update.yml | grep -E '^\s+- cmd: ' | sed -E "s/^\s+- cmd: //;
-s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 167 (106 vanilla, 61 ours: `rpg …`, `p …`, `party …`,
+s/^\"(.*)\"$/\1/; s/^'(.*)'$/\1/" | LC_ALL=C sort -u | wc -l` = 169 (108 vanilla, 61 ours: `rpg …`, `p …`, `party …`,
 `anvil`, `enchanting`, `rifts`; `GateFifthUpdateCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim`
 asserts the count). "NEW TO ANY BOOT": no other scenario file sends the string (`comm -23` against the 100 others, 1441
-strings, EXECUTED 2026-12-20): 86.
+strings, EXECUTED 2026-12-20, recounted after amendment 1): 88 (86 before VS3's two `damage` commands).
 
 <!-- PARSE-TABLE-BEGIN -->
 | # | the command (verbatim) | the console line |
 |---|---|---|
 | C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
 | 1 | `anvil` | `anvil` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 2 | `enchanting` | `enchanting` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 3 | `execute align xz positioned ~-1.5 ~ ~0.5 run tp @e[tag=b4,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~-1.5 ~ ~0.5 run tp @e[tag=b4,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 4 | `execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
-| 5 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=f1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=f1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 6 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=z3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=z3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 7 | `execute align xz positioned ~10.5 ~ ~2.5 run tp @e[tag=f2,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~2.5 run tp @e[tag=f2,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 8 | `execute align xz positioned ~10.5 ~ ~6.5 run tp @e[tag=f3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~6.5 run tp @e[tag=f3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 9 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 10 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 11 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..16,limit=1,sort=nearest] ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..16,limit=1,sort=nearest] ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
-| 12 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` |
-| 13 | `execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=b2,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=b2,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 14 | `execute align xz positioned ~30.5 ~ ~0.5 run tp @e[tag=z1,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~30.5 ~ ~0.5 run tp @e[tag=z1,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 15 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m1,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m1,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 16 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m2,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m2,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 17 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m3,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m3,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 18 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m4,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m4,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 19 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m5,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m5,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 20 | `execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m6,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m6,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 21 | `execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m7,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m7,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 22 | `execute align xz positioned ~42.5 ~ ~0.5 run tp @e[tag=z2,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~42.5 ~ ~0.5 run tp @e[tag=z2,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 23 | `execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=e6,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=e6,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
-| 24 | `execute positioned ~-2 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=4,dy=3,dz=4]` | `execute if entity @s run execute positioned ~-2 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=4,dy=3,dz=4]` — **NEW TO ANY BOOT** |
-| 25 | `fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:air` | `execute if entity @s run fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:air` — **NEW TO ANY BOOT** |
-| 26 | `fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:stone` | `execute if entity @s run fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:stone` — **NEW TO ANY BOOT** |
-| 27 | `fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:air` | `execute if entity @s run fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:air` — **NEW TO ANY BOOT** |
-| 28 | `fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:stone` | `execute if entity @s run fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:stone` — **NEW TO ANY BOOT** |
-| 29 | `gamerule fall_damage false` | `execute if entity @s run gamerule fall_damage false` |
-| 30 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
-| 31 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
-| 32 | `give @s minecraft:phantom_membrane 1` | `execute if entity @s run give @s minecraft:phantom_membrane 1` — **NEW TO ANY BOOT** |
-| 33 | `item replace entity @s armor.chest from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.chest from entity @s weapon.mainhand` |
-| 34 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
-| 35 | `item replace entity @s armor.feet from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.feet from entity @s weapon.mainhand` |
-| 36 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
-| 37 | `item replace entity @s armor.head from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.head from entity @s weapon.mainhand` |
-| 38 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
-| 39 | `item replace entity @s armor.legs from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.legs from entity @s weapon.mainhand` |
-| 40 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
-| 41 | `item replace entity @s weapon.mainhand from entity @s armor.head` | `execute if entity @s run item replace entity @s weapon.mainhand from entity @s armor.head` — **NEW TO ANY BOOT** |
-| 42 | `item replace entity @s weapon.mainhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:air` |
-| 43 | `item replace entity @s weapon.mainhand with minecraft:elytra` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:elytra` — **NEW TO ANY BOOT** |
-| 44 | `item replace entity @s weapon.mainhand with minecraft:elytra[damage=216]` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:elytra[damage=216]` — **NEW TO ANY BOOT** |
-| 45 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
-| 46 | `kill @e[tag=b1,distance=..48]` | `execute if entity @s run kill @e[tag=b1,distance=..48]` |
-| 47 | `kill @e[tag=b2,distance=..48]` | `execute if entity @s run kill @e[tag=b2,distance=..48]` — **NEW TO ANY BOOT** |
-| 48 | `kill @e[tag=b3,distance=..48]` | `execute if entity @s run kill @e[tag=b3,distance=..48]` |
-| 49 | `kill @e[tag=b4,distance=..48]` | `execute if entity @s run kill @e[tag=b4,distance=..48]` — **NEW TO ANY BOOT** |
-| 50 | `kill @e[tag=c1,distance=..48]` | `execute if entity @s run kill @e[tag=c1,distance=..48]` |
-| 51 | `kill @e[tag=c2,distance=..48]` | `execute if entity @s run kill @e[tag=c2,distance=..48]` |
-| 52 | `kill @e[tag=c3,distance=..48]` | `execute if entity @s run kill @e[tag=c3,distance=..48]` — **NEW TO ANY BOOT** |
-| 53 | `kill @e[tag=e6,distance=..48]` | `execute if entity @s run kill @e[tag=e6,distance=..48]` — **NEW TO ANY BOOT** |
-| 54 | `kill @e[tag=f1,distance=..48]` | `execute if entity @s run kill @e[tag=f1,distance=..48]` — **NEW TO ANY BOOT** |
-| 55 | `kill @e[tag=f2,distance=..48]` | `execute if entity @s run kill @e[tag=f2,distance=..48]` — **NEW TO ANY BOOT** |
-| 56 | `kill @e[tag=f3,distance=..48]` | `execute if entity @s run kill @e[tag=f3,distance=..48]` — **NEW TO ANY BOOT** |
-| 57 | `kill @e[tag=m1,distance=..48]` | `execute if entity @s run kill @e[tag=m1,distance=..48]` — **NEW TO ANY BOOT** |
-| 58 | `kill @e[tag=m2,distance=..48]` | `execute if entity @s run kill @e[tag=m2,distance=..48]` — **NEW TO ANY BOOT** |
-| 59 | `kill @e[tag=m3,distance=..48]` | `execute if entity @s run kill @e[tag=m3,distance=..48]` — **NEW TO ANY BOOT** |
-| 60 | `kill @e[tag=m4,distance=..48]` | `execute if entity @s run kill @e[tag=m4,distance=..48]` |
-| 61 | `kill @e[tag=m5,distance=..48]` | `execute if entity @s run kill @e[tag=m5,distance=..48]` |
-| 62 | `kill @e[tag=m6,distance=..48]` | `execute if entity @s run kill @e[tag=m6,distance=..48]` |
-| 63 | `kill @e[tag=m7,distance=..48]` | `execute if entity @s run kill @e[tag=m7,distance=..48]` |
-| 64 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
-| 65 | `kill @e[tag=z1,distance=..48]` | `execute if entity @s run kill @e[tag=z1,distance=..48]` |
-| 66 | `kill @e[tag=z2,distance=..48]` | `execute if entity @s run kill @e[tag=z2,distance=..48]` — **NEW TO ANY BOOT** |
-| 67 | `kill @e[tag=z3,distance=..48]` | `execute if entity @s run kill @e[tag=z3,distance=..48]` — **NEW TO ANY BOOT** |
-| 68 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
-| 69 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
-| 70 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
-| 71 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
-| 72 | `p create` | `p create` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 73 | `p disband` | `p disband` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 74 | `p invite BaronVonYeetus` | `p invite BaronVonYeetus` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 75 | `p invite nobody_g5` | `p invite nobody_g5` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 76 | `p leave` | `p leave` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 77 | `p list` | `p list` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 78 | `party list` | `party list` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 79 | `rifts` | `rifts` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 80 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
-| 81 | `rpg durability set 0` | `rpg durability set 0` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 82 | `rpg durability set 1364` | `rpg durability set 1364` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 83 | `rpg durability set 683` | `rpg durability set 683` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 84 | `rpg enchant active 0 0` | `rpg enchant active 0 0` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 85 | `rpg enchant candidate 0 cluster_bombs` | `rpg enchant candidate 0 cluster_bombs` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 86 | `rpg enchant candidate 0 protection` | `rpg enchant candidate 0 protection` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 87 | `rpg enchant clear` | `rpg enchant clear` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 88 | `rpg enchant level 0 0 1` | `rpg enchant level 0 0 1` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 89 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 90 | `rpg enchant show` | `rpg enchant show` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 91 | `rpg gearscore set 100` | `rpg gearscore set 100` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 92 | `rpg gearscore set 200` | `rpg gearscore set 200` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 93 | `rpg gearscore set 400` | `rpg gearscore set 400` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 94 | `rpg gearscore show` | `rpg gearscore show` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 95 | `rpg give blast_fungus` | `rpg give blast_fungus` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 96 | `rpg give blaze_lantern` | `rpg give blaze_lantern` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 97 | `rpg give bone_whistle` | `rpg give bone_whistle` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 98 | `rpg give crystal_shard_staff` | `rpg give crystal_shard_staff` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 99 | `rpg give cursed_emerald` | `rpg give cursed_emerald` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 100 | `rpg give diamond_boots` | `rpg give diamond_boots` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 101 | `rpg give diamond_chestplate` | `rpg give diamond_chestplate` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 102 | `rpg give diamond_helmet` | `rpg give diamond_helmet` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 103 | `rpg give diamond_leggings` | `rpg give diamond_leggings` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 104 | `rpg give elytra` | `rpg give elytra` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 105 | `rpg give iron_sword` | `rpg give iron_sword` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 106 | `rpg give knell_beam` | `rpg give knell_beam` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 107 | `rpg give lapis_staff` | `rpg give lapis_staff` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 108 | `rpg give leather_boots` | `rpg give leather_boots` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 109 | `rpg give leather_chestplate` | `rpg give leather_chestplate` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 110 | `rpg give leather_helmet` | `rpg give leather_helmet` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 111 | `rpg give leather_leggings` | `rpg give leather_leggings` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 112 | `rpg give living_lantern` | `rpg give living_lantern` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 113 | `rpg give shield` | `rpg give shield` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 114 | `rpg give voidren_boots` | `rpg give voidren_boots` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 115 | `rpg give voidren_chestplate` | `rpg give voidren_chestplate` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 116 | `rpg give voidren_eye` | `rpg give voidren_eye` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 117 | `rpg give voidren_helmet` | `rpg give voidren_helmet` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 118 | `rpg give voidren_leggings` | `rpg give voidren_leggings` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 119 | `rpg heal 1000000` | `rpg heal 1000000` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 120 | `rpg mana refill` | `rpg mana refill` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 121 | `rpg maxsummons reset` | `rpg maxsummons reset` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 122 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 123 | `rpg playerxp set @s 13 levels` | `rpg playerxp set @s 13 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 124 | `rpg playerxp set @s 14 levels` | `rpg playerxp set @s 14 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 125 | `rpg playerxp set @s 15 levels` | `rpg playerxp set @s 15 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 126 | `rpg playerxp set @s 41 levels` | `rpg playerxp set @s 41 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 127 | `rpg playerxp set @s 42 levels` | `rpg playerxp set @s 42 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 128 | `rpg playerxp set @s 50 levels` | `rpg playerxp set @s 50 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 129 | `rpg playerxp set @s 7 levels` | `rpg playerxp set @s 7 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 130 | `rpg playerxp set @s 8 levels` | `rpg playerxp set @s 8 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
-| 131 | `rpg stats` | `rpg stats` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 132 | `spawnpoint @s ~ ~ ~` | `execute if entity @s run spawnpoint @s ~ ~ ~` — **NEW TO ANY BOOT** |
-| 133 | `summon experience_orb ~ ~ ~ {Value:1700,NoAI:1b}` | `execute if entity @s run summon experience_orb ~ ~ ~ {Value:1700,NoAI:1b}` — **NEW TO ANY BOOT** |
-| 134 | `summon zombie ~-2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~-2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 135 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 136 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 137 | `summon zombie ~10 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 138 | `summon zombie ~10 ~ ~6 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~6 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 139 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 140 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 141 | `summon zombie ~2.15 ~ ~-2.5 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2.15 ~ ~-2.5 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 142 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 143 | `summon zombie ~30 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~30 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 144 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 145 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 146 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 147 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 148 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 149 | `summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 150 | `summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 151 | `summon zombie ~42 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~42 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 152 | `summon zombie ~6 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 153 | `summon zombie ~9.95 ~ ~-2.4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~9.95 ~ ~-2.4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 154 | `summon zombie ~9.95 ~ ~3.3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~9.95 ~ ~3.3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 155 | `tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s1` | `execute if entity @s run tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s1` — **NEW TO ANY BOOT** |
-| 156 | `tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s2` | `execute if entity @s run tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s2` |
-| 157 | `tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s3` | `execute if entity @s run tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s3` — **NEW TO ANY BOOT** |
-| 158 | `time set 18000` | `execute if entity @s run time set 18000` |
-| 159 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
-| 160 | `tp @s ~ ~ ~ -90 90` | `execute if entity @s run tp @s ~ ~ ~ -90 90` — **NEW TO ANY BOOT** |
-| 161 | `tp @s ~0.6 ~ ~ -90 0` | `execute if entity @s run tp @s ~0.6 ~ ~ -90 0` |
-| 162 | `tp @s ~10 ~ ~ -90 0` | `execute if entity @s run tp @s ~10 ~ ~ -90 0` |
-| 163 | `weather clear` | `execute if entity @s run weather clear` |
-| 164 | `xp query @s levels` | `execute if entity @s run xp query @s levels` |
-| 165 | `xp query @s points` | `execute if entity @s run xp query @s points` |
-| 166 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
-| 167 | `xp set @s 30 levels` | `execute if entity @s run xp set @s 30 levels` |
+| 2 | `damage @e[type=minecraft:guardian,distance=..8,limit=1,sort=nearest] 4 minecraft:fall` | `execute if entity @s run damage @e[type=minecraft:guardian,distance=..8,limit=1,sort=nearest] 4 minecraft:fall` — **NEW TO ANY BOOT** |
+| 3 | `damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall` | `execute if entity @s run damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall` — **NEW TO ANY BOOT** |
+| 4 | `enchanting` | `enchanting` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 5 | `execute align xz positioned ~-1.5 ~ ~0.5 run tp @e[tag=b4,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~-1.5 ~ ~0.5 run tp @e[tag=b4,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 6 | `execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
+| 7 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=f1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=f1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 8 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=z3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=z3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 9 | `execute align xz positioned ~10.5 ~ ~2.5 run tp @e[tag=f2,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~2.5 run tp @e[tag=f2,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 10 | `execute align xz positioned ~10.5 ~ ~6.5 run tp @e[tag=f3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~6.5 run tp @e[tag=f3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 11 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 12 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b3,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=b3,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 13 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..16,limit=1,sort=nearest] ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:blaze,distance=..16,limit=1,sort=nearest] ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
+| 14 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] ~ ~ ~ -90 0` |
+| 15 | `execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=b2,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~3.5 ~ ~0.5 run tp @e[tag=b2,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 16 | `execute align xz positioned ~30.5 ~ ~0.5 run tp @e[tag=z1,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~30.5 ~ ~0.5 run tp @e[tag=z1,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 17 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m1,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m1,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 18 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m2,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m2,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 19 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m3,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m3,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 20 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m4,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m4,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 21 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m5,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=m5,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 22 | `execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m6,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m6,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 23 | `execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m7,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=m7,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 24 | `execute align xz positioned ~42.5 ~ ~0.5 run tp @e[tag=z2,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~42.5 ~ ~0.5 run tp @e[tag=z2,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 25 | `execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=e6,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=e6,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 26 | `execute positioned ~-2 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=4,dy=3,dz=4]` | `execute if entity @s run execute positioned ~-2 ~-1 ~-2 run kill @e[type=minecraft:experience_orb,dx=4,dy=3,dz=4]` — **NEW TO ANY BOOT** |
+| 27 | `fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:air` | `execute if entity @s run fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:air` — **NEW TO ANY BOOT** |
+| 28 | `fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:stone` | `execute if entity @s run fill ~1 ~ ~-2 ~1 ~2 ~2 minecraft:stone` — **NEW TO ANY BOOT** |
+| 29 | `fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:air` | `execute if entity @s run fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:air` — **NEW TO ANY BOOT** |
+| 30 | `fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:stone` | `execute if entity @s run fill ~8 ~ ~-1 ~10 ~2 ~-1 minecraft:stone` — **NEW TO ANY BOOT** |
+| 31 | `gamerule fall_damage false` | `execute if entity @s run gamerule fall_damage false` |
+| 32 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 33 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 34 | `give @s minecraft:phantom_membrane 1` | `execute if entity @s run give @s minecraft:phantom_membrane 1` — **NEW TO ANY BOOT** |
+| 35 | `item replace entity @s armor.chest from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.chest from entity @s weapon.mainhand` |
+| 36 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 37 | `item replace entity @s armor.feet from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.feet from entity @s weapon.mainhand` |
+| 38 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 39 | `item replace entity @s armor.head from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.head from entity @s weapon.mainhand` |
+| 40 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 41 | `item replace entity @s armor.legs from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.legs from entity @s weapon.mainhand` |
+| 42 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 43 | `item replace entity @s weapon.mainhand from entity @s armor.head` | `execute if entity @s run item replace entity @s weapon.mainhand from entity @s armor.head` — **NEW TO ANY BOOT** |
+| 44 | `item replace entity @s weapon.mainhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:air` |
+| 45 | `item replace entity @s weapon.mainhand with minecraft:elytra` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:elytra` — **NEW TO ANY BOOT** |
+| 46 | `item replace entity @s weapon.mainhand with minecraft:elytra[damage=216]` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:elytra[damage=216]` — **NEW TO ANY BOOT** |
+| 47 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
+| 48 | `kill @e[tag=b1,distance=..48]` | `execute if entity @s run kill @e[tag=b1,distance=..48]` |
+| 49 | `kill @e[tag=b2,distance=..48]` | `execute if entity @s run kill @e[tag=b2,distance=..48]` — **NEW TO ANY BOOT** |
+| 50 | `kill @e[tag=b3,distance=..48]` | `execute if entity @s run kill @e[tag=b3,distance=..48]` |
+| 51 | `kill @e[tag=b4,distance=..48]` | `execute if entity @s run kill @e[tag=b4,distance=..48]` — **NEW TO ANY BOOT** |
+| 52 | `kill @e[tag=c1,distance=..48]` | `execute if entity @s run kill @e[tag=c1,distance=..48]` |
+| 53 | `kill @e[tag=c2,distance=..48]` | `execute if entity @s run kill @e[tag=c2,distance=..48]` |
+| 54 | `kill @e[tag=c3,distance=..48]` | `execute if entity @s run kill @e[tag=c3,distance=..48]` — **NEW TO ANY BOOT** |
+| 55 | `kill @e[tag=e6,distance=..48]` | `execute if entity @s run kill @e[tag=e6,distance=..48]` — **NEW TO ANY BOOT** |
+| 56 | `kill @e[tag=f1,distance=..48]` | `execute if entity @s run kill @e[tag=f1,distance=..48]` — **NEW TO ANY BOOT** |
+| 57 | `kill @e[tag=f2,distance=..48]` | `execute if entity @s run kill @e[tag=f2,distance=..48]` — **NEW TO ANY BOOT** |
+| 58 | `kill @e[tag=f3,distance=..48]` | `execute if entity @s run kill @e[tag=f3,distance=..48]` — **NEW TO ANY BOOT** |
+| 59 | `kill @e[tag=m1,distance=..48]` | `execute if entity @s run kill @e[tag=m1,distance=..48]` — **NEW TO ANY BOOT** |
+| 60 | `kill @e[tag=m2,distance=..48]` | `execute if entity @s run kill @e[tag=m2,distance=..48]` — **NEW TO ANY BOOT** |
+| 61 | `kill @e[tag=m3,distance=..48]` | `execute if entity @s run kill @e[tag=m3,distance=..48]` — **NEW TO ANY BOOT** |
+| 62 | `kill @e[tag=m4,distance=..48]` | `execute if entity @s run kill @e[tag=m4,distance=..48]` |
+| 63 | `kill @e[tag=m5,distance=..48]` | `execute if entity @s run kill @e[tag=m5,distance=..48]` |
+| 64 | `kill @e[tag=m6,distance=..48]` | `execute if entity @s run kill @e[tag=m6,distance=..48]` |
+| 65 | `kill @e[tag=m7,distance=..48]` | `execute if entity @s run kill @e[tag=m7,distance=..48]` |
+| 66 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 67 | `kill @e[tag=z1,distance=..48]` | `execute if entity @s run kill @e[tag=z1,distance=..48]` |
+| 68 | `kill @e[tag=z2,distance=..48]` | `execute if entity @s run kill @e[tag=z2,distance=..48]` — **NEW TO ANY BOOT** |
+| 69 | `kill @e[tag=z3,distance=..48]` | `execute if entity @s run kill @e[tag=z3,distance=..48]` — **NEW TO ANY BOOT** |
+| 70 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 71 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 72 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 73 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 74 | `p create` | `p create` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 75 | `p disband` | `p disband` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 76 | `p invite BaronVonYeetus` | `p invite BaronVonYeetus` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 77 | `p invite nobody_g5` | `p invite nobody_g5` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 78 | `p leave` | `p leave` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 79 | `p list` | `p list` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 80 | `party list` | `party list` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 81 | `rifts` | `rifts` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 82 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
+| 83 | `rpg durability set 0` | `rpg durability set 0` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 84 | `rpg durability set 1364` | `rpg durability set 1364` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 85 | `rpg durability set 683` | `rpg durability set 683` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 86 | `rpg enchant active 0 0` | `rpg enchant active 0 0` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 87 | `rpg enchant candidate 0 cluster_bombs` | `rpg enchant candidate 0 cluster_bombs` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 88 | `rpg enchant candidate 0 protection` | `rpg enchant candidate 0 protection` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 89 | `rpg enchant clear` | `rpg enchant clear` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 90 | `rpg enchant level 0 0 1` | `rpg enchant level 0 0 1` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 91 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 92 | `rpg enchant show` | `rpg enchant show` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 93 | `rpg gearscore set 100` | `rpg gearscore set 100` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 94 | `rpg gearscore set 200` | `rpg gearscore set 200` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 95 | `rpg gearscore set 400` | `rpg gearscore set 400` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 96 | `rpg gearscore show` | `rpg gearscore show` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 97 | `rpg give blast_fungus` | `rpg give blast_fungus` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 98 | `rpg give blaze_lantern` | `rpg give blaze_lantern` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 99 | `rpg give bone_whistle` | `rpg give bone_whistle` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 100 | `rpg give crystal_shard_staff` | `rpg give crystal_shard_staff` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 101 | `rpg give cursed_emerald` | `rpg give cursed_emerald` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 102 | `rpg give diamond_boots` | `rpg give diamond_boots` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 103 | `rpg give diamond_chestplate` | `rpg give diamond_chestplate` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 104 | `rpg give diamond_helmet` | `rpg give diamond_helmet` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 105 | `rpg give diamond_leggings` | `rpg give diamond_leggings` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 106 | `rpg give elytra` | `rpg give elytra` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 107 | `rpg give iron_sword` | `rpg give iron_sword` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 108 | `rpg give knell_beam` | `rpg give knell_beam` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 109 | `rpg give lapis_staff` | `rpg give lapis_staff` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 110 | `rpg give leather_boots` | `rpg give leather_boots` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 111 | `rpg give leather_chestplate` | `rpg give leather_chestplate` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 112 | `rpg give leather_helmet` | `rpg give leather_helmet` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 113 | `rpg give leather_leggings` | `rpg give leather_leggings` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 114 | `rpg give living_lantern` | `rpg give living_lantern` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 115 | `rpg give shield` | `rpg give shield` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 116 | `rpg give voidren_boots` | `rpg give voidren_boots` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 117 | `rpg give voidren_chestplate` | `rpg give voidren_chestplate` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 118 | `rpg give voidren_eye` | `rpg give voidren_eye` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 119 | `rpg give voidren_helmet` | `rpg give voidren_helmet` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 120 | `rpg give voidren_leggings` | `rpg give voidren_leggings` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 121 | `rpg heal 1000000` | `rpg heal 1000000` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 122 | `rpg mana refill` | `rpg mana refill` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 123 | `rpg maxsummons reset` | `rpg maxsummons reset` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 124 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 125 | `rpg playerxp set @s 13 levels` | `rpg playerxp set @s 13 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 126 | `rpg playerxp set @s 14 levels` | `rpg playerxp set @s 14 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 127 | `rpg playerxp set @s 15 levels` | `rpg playerxp set @s 15 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 128 | `rpg playerxp set @s 41 levels` | `rpg playerxp set @s 41 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 129 | `rpg playerxp set @s 42 levels` | `rpg playerxp set @s 42 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 130 | `rpg playerxp set @s 50 levels` | `rpg playerxp set @s 50 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 131 | `rpg playerxp set @s 7 levels` | `rpg playerxp set @s 7 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 132 | `rpg playerxp set @s 8 levels` | `rpg playerxp set @s 8 levels` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) — **NEW TO ANY BOOT** |
+| 133 | `rpg stats` | `rpg stats` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
+| 134 | `spawnpoint @s ~ ~ ~` | `execute if entity @s run spawnpoint @s ~ ~ ~` — **NEW TO ANY BOOT** |
+| 135 | `summon experience_orb ~ ~ ~ {Value:1700,NoAI:1b}` | `execute if entity @s run summon experience_orb ~ ~ ~ {Value:1700,NoAI:1b}` — **NEW TO ANY BOOT** |
+| 136 | `summon zombie ~-2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~-2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 137 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 138 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 139 | `summon zombie ~10 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~2 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 140 | `summon zombie ~10 ~ ~6 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~6 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["f3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 141 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 142 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 143 | `summon zombie ~2.15 ~ ~-2.5 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2.15 ~ ~-2.5 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 144 | `summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~3 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["b2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 145 | `summon zombie ~30 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~30 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 146 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 147 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 148 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 149 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m4","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 150 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m5","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 151 | `summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 152 | `summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["m7","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 153 | `summon zombie ~42 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~42 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["z2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 154 | `summon zombie ~6 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e6","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 155 | `summon zombie ~9.95 ~ ~-2.4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~9.95 ~ ~-2.4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 156 | `summon zombie ~9.95 ~ ~3.3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~9.95 ~ ~3.3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["c1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 157 | `tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s1` | `execute if entity @s run tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s1` — **NEW TO ANY BOOT** |
+| 158 | `tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s2` | `execute if entity @s run tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s2` |
+| 159 | `tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s3` | `execute if entity @s run tag @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] add s3` — **NEW TO ANY BOOT** |
+| 160 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 161 | `tp @s ~ ~ ~ -90 0` | `execute if entity @s run tp @s ~ ~ ~ -90 0` |
+| 162 | `tp @s ~ ~ ~ -90 90` | `execute if entity @s run tp @s ~ ~ ~ -90 90` — **NEW TO ANY BOOT** |
+| 163 | `tp @s ~0.6 ~ ~ -90 0` | `execute if entity @s run tp @s ~0.6 ~ ~ -90 0` |
+| 164 | `tp @s ~10 ~ ~ -90 0` | `execute if entity @s run tp @s ~10 ~ ~ -90 0` |
+| 165 | `weather clear` | `execute if entity @s run weather clear` |
+| 166 | `xp query @s levels` | `execute if entity @s run xp query @s levels` |
+| 167 | `xp query @s points` | `execute if entity @s run xp query @s points` |
+| 168 | `xp set @s 0 points` | `execute if entity @s run xp set @s 0 points` |
+| 169 | `xp set @s 30 levels` | `execute if entity @s run xp set @s 30 levels` |
 <!-- PARSE-TABLE-END -->
+
 
 
 ## THE COORDINATE TABLE
@@ -518,15 +527,14 @@ the pad's whole interior. Every figure is from F's centre; a body's figure is it
 | the Blast Fungus's chunks at rest | (0, 0), (0, ±0.721) | BF1, BF2 | yes |
 | the Cluster Bomb's big chunk and splits at rest | (6.65, 0); (9.15, 0), (5.40, ±2.165) | CB1 | yes |
 | the LC2 orb | (0, 0) | LC2 | yes |
+| the Eye and the wolf, the two `damage` commands' bodies | within 8 of F | VS3 | yes |
 
 **ACTING RADII:** each blast's box (2.55 around a chunk, 3.55 around the big chunk) lies inside the box: **yes** (the widest
 reach, F's chunks to x -2.55, is the pad's west edge, half a block past the preflight's -2 cell; no body stands there).
 The fireball's 3 around f1: yes. The mage weapons' 35 along +x from F: yes (to x 35). The Eye's beam acts only on a mob
 that targets him (e6, 6 east): yes. **THE BLAZE'S SENTRY RANGE, 35 FROM THE BLAZE, DOES NOT FIT THE PAD** (z ±13, x -2):
-it reaches 22 blocks past the pad's sides. **OPEN FOR THE SEAT** (as `GATE-blaze-lantern` was RULED for its 24): the setup
-kills wild zombies, skeletons, spiders and creepers within 64, natural spawns are off, and the rows stage the only target
-in reach; a wild body outside the pad within 35 of the blaze would be a target the rows did not stage. The check cannot
-cover what stands outside the preflight.
+it reaches 22 blocks past the pad's sides. **RULED (amendment 1, A5):** *the seat, 2026-12-20: accepted as written. The pad's floor is Y 200, so a body on the ground is out of the blaze's 35 unless terrain rises to within 35 blocks of the pad; the setup's kills and the spawn gamerules cover the rest; every BL prediction names its victim by tag, so a stray target would be SEEN in the lines, not mistaken for the staged one.* The check cannot cover what stands
+outside the preflight.
 
 ## SAFETY — PLANNED DAMAGE TO BEN: 0.000; TWO RISKS, NONE PRICED ABOVE 0.000 BY AN EXECUTION
 
@@ -547,11 +555,19 @@ cover what stands outside the preflight.
   Eye's push moves it AWAY from him. The same body was run by the last gate's VE2 (6 east) and by `GATE-tomes-2` TB3R. His
   level is 13 and he wears the four Voidren pieces (Defense 14 / 18 / 12 / 10 at their scores). S-3: no score is seeded on
   it; it is a vanilla zombie.
+- **VS3's two `damage` commands (amendment 1, A3): NO FAILURE PRICE ON HIM, and why.** Each selects ONE body by TYPE
+  (`type=minecraft:guardian`, `type=minecraft:wolf`, `distance=..8,limit=1`), so neither can select him (a player) or a
+  zombie; `GateFifthUpdateCommandTest.vs3_…` asserts they are the file's only `damage` commands. Neither has a `by`
+  clause, so the hit has no attacker: `Guardian.hurtServer`'s thorns fire only on a LIVING DIRECT entity (javap, offsets
+  27 to 60, READ), and there is none. A hurt summon turns on no one: its vanilla goals are all removed at the spawn and it
+  is untamed with attack 0 (`SummonService`'s spawn, `removeAllGoals`, READ), and its own hits land on the MOB side only
+  (`MobHostility`, READ). The hits are `minecraft:fall`, a world cause, priced on the summon's share of its own maximum.
 - **HIS OWN SUMMONS, READ, each can do nothing to him:** the blaze, the wolf and the Eye are summons; `MobHostility.harms`
   lets a SUMMON's damage land only on the MOB side (READ), so their bolts, bites, beams, the fireball's burst and the
   Eye's beam skip him. **His own casts:** the Blast Fungus's bursts never take the caster (`EffectApplier`'s "Everything in
-  radius except the caster", READ); the mage weapons' rays and projectiles hit only mobs (`LiveTargets`, READ). **VS3 (a
-  sword on the Eye) is UNREAD** because a vanilla guardian's thorns would reach him (above).
+  radius except the caster", READ); the mage weapons' rays and projectiles hit only mobs (`LiveTargets`, READ). **VS3s (a
+  sword on the Eye) is UNREAD** because a guardian's thorns on its attacker are stopped only by `onSummonDealtThorns`'
+  cancel, whose failure no test prices (above).
 - **He is never left mounted, in a menu, in a party or off the ground:** BL3 and BL4 end with `sneak` on the floor after a
   `probe_ride` (`theRides_noTeleportInTheSaddle_aProbeRideBeforeTheSneak`); every menu row ends with `close`; every PT row
   ends in no party; the run's end ejects him from any summon and removes it.
@@ -564,6 +580,21 @@ NAMED FIELDS.** `B.MH`, `B.R` and `B.D` are HIS OWN base maximum health, regener
 READ IN THE ROW from the server (a fragment or anything else of his can add to them; the rows bind the DIFFERENCE the
 feature makes, never his base). `SELF customHP=<current>/<max>` is `probe_self`'s line; the `rpg stats` sheet's
 `Max Health` and `Defense` rows are its reply.
+
+**WHERE EACH PREDICTED LITERAL FIELD COMES FROM (amendment 1, A1, 2026-12-20).** EXECUTED through their writers
+(`GateFifthUpdateNumbersTest.a1_theLiteralFields_throughTheirWriters`, and `a1_rg1_theHealedLine_isSelfDealt` for
+`HEALED`): `HEALED` (`SelfTestRun.healedLine`; its `dealer=self` is tied to two source lines the test reads),
+`SUMMON spawn`, `SUMMON hit` (BL2, BL3, BL4, VS6), `SUMMON shot`, `SUMMON fireball`, `SUMMON fireball-burst`,
+`SUMMON fireball-refused` and `SUMMON removed` with `cause=dismiss`, `cause=unequip` and `cause=clear` (`SummonTrace`),
+`LEVELUP` (`LevelWords.traceLine`), `DRIVE mount` and `RIDEPROBE … vehicle=none` (`SelfTestRide`), `MANA`
+(`SelfTestDrivers.manaLine`), `ENCHANTS` (`SelfTestEnchantProbe.line`) and `PLAYERHIT` (`TracedHit.line`).
+READ only, each written inline in a Bukkit-bound method no unit test can call, with the file it was read from:
+`SELF` (`SelfTestDrivers`, `probe_self`), `REGEN rate=` (`SelfTestDrivers.probeRegen`), `SUMMONPROBE` (`SelfTestDrivers`,
+`probe_summon`), `ENTITIES` (`SelfTestDrivers`, `probe_entities`), `ARMOR` and `HELDID` (`SelfTestDrivers`), `TARGET`
+(`SelfTestDrivers`, `probe_target`), `DRIVE attack` (`SelfTestDrivers`, `attack`), `MOBSEED`
+(`MobNameplateManager.seedLine`, package-private to `paper.health`), `SUMMON sentry` (`SummonTrace.sentry`, which needs
+a sentry decision no fixture here builds), `CHANNEL` (`WaypointService`'s bed lines), `ARRIVAL` (`RpgListeners`) and
+the whole-run `REGEN` and `LOOP` lines (`RegenLines`, quoted in C15).
 
 ### LH1 — HIS MAXIMUM HEALTH AT LEVELS 1, 7, 8, 14, 15, 41, 42 AND 50 (#626, FULL)
 
@@ -600,10 +631,15 @@ pays as the maximum rises; at saturation 0, each step's amount is RG1's). **Not 
 `probe_regen`, level 50, 10 ticks, `probe_regen`, `probe_self`, **100 ticks**, `probe_self`, `probe_regen`.
 **Predicted:** the first `REGEN rate=` reads B.R (at level 1 the level adds 0); the second and third read **B.R + 1.800**
 (`LevelBonus.at(50)`, 9 steps of 0.2; EXECUTED, `rg1_theRateAtLevel50_andOneStepsHeal_hungry`), each `saturation=0.0`.
-Between the two `SELF` lines of the 100-tick wait: **exactly five `HEALED` lines** (the loop's period is 20 ticks), each
-`HEALED amount=<B.R + 1.800> … dealer=none`; with B.R = 0.2 (his base, no fragment) that is `HEALED amount=2.000` (x1 for
-one second: `(B.R + 1.800) x 1 x 1`; saturated it would be 10.000). The second `SELF`'s current is the first's plus their
-sum. **Named absences in the row:** no `REGEN untracked`, no `REGEN unpaid`, no `LOOP stopped`.
+Between the two `SELF` lines of the 100-tick wait: **at least four and at most five `HEALED` lines** (amendment 1, A2: the
+loop re-arms every 20 ticks and a non-wait step takes no tick, so five firings, or four when one lands on a probe's own
+tick, where the order within the tick decides; never six; `a2_rg1_fourOrFiveHeals_inTheHundredTickWait`), each of the one
+amount, `HEALED amount=<B.R + 1.800> after=<c>/<m> dealer=self` (amendment 1, A1: the loop heals with HIM as the dealer,
+`stats.heal(id, healed, id, true)`, and the run writes `self` for him; EXECUTED through `SelfTestRun.healedLine`,
+`a1_rg1_theHealedLine_isSelfDealt`). With B.R = 0.2 (his base, no fragment) that is
+`HEALED amount=2.000 after=<c>/<m> dealer=self`, and `HEALED amount=2.000` (x1 for one second: `(B.R + 1.800) x 1 x 1`;
+saturated it would be 10.000). **THE BINDING CLAUSE:** the second `SELF`'s current EQUALS the first's plus the sum of
+the `HEALED` amounts between them. **Named absences in the row:** no `REGEN untracked`, no `REGEN unpaid`, no `LOOP stopped`.
 **If the rule is deleted** (the loop stopped): 0 `HEALED` lines and an unchanged current. **Witness:** AUTO.
 **RG2 is UNREAD** (above): `REGEN idle` is written only for a dead or invalid player.
 
@@ -641,8 +677,18 @@ Ben's (a client's drawing; `docs/PLAYTEST.md`).
 
 **Ben, 2026-12-19:** *"change the range of the blaze lanterns 3 shot burst attack to 35 blocks"*.
 
-**Staging:** as BL1; then z1 alone, NoAI, 30 east (the blaze hovers within 4 of him, so its distance to z1 is over 24, at
-most 35); 100 ticks; then z1 killed and z2 alone at 42 east (over 35 from any point the blaze holds); 120 ticks.
+**Staging:** as BL1; then z1 alone, NoAI, 30 east; 100 ticks; then z1 killed and z2 alone at 42 east; 120 ticks; a
+`probe_summon` after each wait.
+**WHAT THE TWO DISTANCE CLAIMS REST ON (amendment 1, A5; READ, `SummonSentry` and `SummonSentryGoal`).** The sentry measures
+its range from the BLAZE (`distance(summonAt, …) > def.range()`), not from him. An unridden sentry NEVER moves toward a
+target: its only movement is the hover velocity toward ITS ONE PLACE, `hoverPoint`, 2.0 beside him (`hover_standoff`) on
+the side it already is and 1.5 above his feet (`hover_height`), at most 0.6 a tick, and a teleport back to that point
+beyond 16 of him (`teleport_back`); the goal's own words: "It NEVER chases: its only movement is toward the point beside
+HIM". He does not move in the row, so at rest the blaze is 2.5 from his feet (the hover point). **Bound:** both
+`SUMMONPROBE weapon=blaze_lantern` lines after the waits read `dist_him=` at most 3.00 (2.5 and a margin for the hover's
+approach, an ESTIMATE of the margin). With the blaze within 3 of F, z1 (30 east) is 27 to 33 from it: over 24, at most 35;
+z2 (42 east) is at least 39 from it: out of reach. For z1 the `SUMMON sentry … dist=` field is the row's own witness; for
+z2, the steering above bounds the blaze during the 120 ticks (READ) and the second `SUMMONPROBE` binds where it is.
 **Predicted:** a `SUMMON sentry … target=<z1> … dist=<d>` with d over 24, at most 35; `SUMMON shot … victim=<z1> n=1/3`;
 and at least one `SUMMON hit … victim=<z1> authored=30.000 score=100 sent=30.000 crit=none class=0 level=0` (30 a shot x
 100 / 100, EXECUTED, `bl_theBlazesNumbers_fromItsFile`); z1's `PROBE` health under 1000. Then **0** `SUMMON sentry` lines
@@ -720,6 +766,32 @@ guardian gs=- source=summon`; four `ARMOR slot=… item=voidren_…` lines; `ENT
 refused` line; two `SUMMONPROBE` lines, the Eye's (`weapon=armorset:voidren … entity=guardian scale=0.147`, EXECUTED from
 its file) and the wolf's; the wolf's `MOBSEED … wolf gs=- source=passive` (unchanged). **If the rule is deleted** (the Eye
 takes a slot): a refusal at max summons. **Witness:** AUTO.
+
+### VS3 — THE EYE TAKES NO DAMAGE; THE WOLF, THE CONTROL, DOES (#613; amendment 1, A3, 2026-12-20)
+
+**Ben, 2026-12-19,** of the Eye: *"Cannot be hurt (Recommended)"*.
+
+**Staging:** as VS2 (the four pieces at 100, 20 ticks, then the Bone Whistle pressed, so the row casts and may read its
+summons); 20 ticks; `probe_summon`; then `damage @e[type=minecraft:guardian,distance=..8,limit=1,sort=nearest] 4
+minecraft:fall` on the Eye's body and the SAME on the wolf's (`type=minecraft:wolf`), each `minecraft:fall` with NO `by`
+clause (no attacker); 10 ticks; `probe_summon`; the pieces off.
+**WHY `minecraft:fall` AND NOT the bare form (READ, javap of the pinned 26.3 jar's `CraftEventFactory`):** a `/damage`
+with no `by` and no block reaches the entity-less branch, where `generic` maps to `CUSTOM`, and `CUSTOM` on a summon with
+no mob behind it is REFUSED for every summon (`SummonWorldDamage.treatment`: `AS_BEFORE`, then `decide`: refused): the
+wolf would refuse it too, and the control would be dead. `fall` maps to `FALL`, a `LANDS` cause (#601's world causes), so
+the wolf (tracked, can be hurt, carrying no one) is `WORLD_HIT`, and the Eye (`can_be_hurt: false` in
+`content/armor/voidren.yml`) is `REFUSED` at LOWEST (`RpgListeners.onSummonDamaged`). Both outcomes EXECUTED through
+`SummonWorldDamage.decide` (`a3_vs3_theFallIsTakenByTheWolf_refusedByTheEye`). The Eye's body is tracked by our health
+like every summon (`SummonService`'s spawn, `bootstrapIfAbsent`, READ), so its `health=` is a number, not `untracked`.
+**Predicted:** two `SUMMONPROBE` lines before the hits and two after (READ, `SelfTestDrivers`' `probe_summon`: one line
+per summon he owns, `health=<current>/<max>` for a tracked body). The Eye's (`weapon=armorset:voidren`) `health=` is the
+SAME in both reads, and `alive=true`. The wolf's (`weapon=bone_whistle`) `health=` is LOWER in the second read than in
+the first, `alive=true`: **the positive control** (without it, "unchanged" could mean the command reached no summon).
+The wolf's figure is REPORTED, not bound: its price before its Defense is EXECUTED as a player's share of its own maximum,
+4 / 20 x 160 = 32 (`DamageScale.toCustom`, the reroute's own call for a summon's world hit), so 128.000/160.000 if no
+other term applies (INFERRED: its Defense is not executed here). The replies to the two `damage` commands are REPORTED,
+not read (a scripted hit on a summon may reply `Target is invulnerable to the given damage type` and still land).
+**If the rule is deleted** (the Eye can be hurt): the Eye's `health=` falls as the wolf's does. **Witness:** AUTO.
 
 ### VS4 — ONE PIECE OFF (#613)
 
@@ -972,7 +1044,8 @@ channel's move check reads his position each tick, as the frozen `GATE-pylons` P
 - **LC2's orb carries `NoAI:1b`** only so `MOB_ACT_UNSTAGED` reads it as frozen; an orb has no AI.
 - **GF1 mints shields** by `rpg give`: the only give route that rolls, and a shield fills no seat, so the average stays 200.
 - **PT3 sends his in-game name**, as the frozen `GATE-parties` and `GATE-pylons` scenarios already do.
-- **The blaze's 35-block sentry range does not fit the pad:** OPEN FOR THE SEAT (THE COORDINATE TABLE).
+- **The blaze's 35-block sentry range does not fit the pad:** RULED by the seat, 2026-12-20, no change (THE COORDINATE
+  TABLE).
 
 ## THE BOOT'S READINGS
 

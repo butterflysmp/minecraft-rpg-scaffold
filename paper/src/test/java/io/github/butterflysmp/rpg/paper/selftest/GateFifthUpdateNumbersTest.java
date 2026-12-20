@@ -41,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GateFifthUpdateNumbersTest {
 
+    /** The scenario's waits, recounted from the file (amendment 1: VS3 added). */
+    static final long TOTAL_WAITS = 3376;
+
     private static final Path CONTENT = Path.of("src", "main", "resources", "content");
 
     private static Logger quiet() {
@@ -121,7 +124,119 @@ class GateFifthUpdateNumbersTest {
         double rate = HealthRegen.BASE_PER_SECOND + LevelBonus.at(50).healthRegenPerSecond();
         assertEquals("2.000", f(HealthRegen.healAmount(rate, false, 20, 100.0, 500.0)));
         assertEquals("10.000", f(HealthRegen.healAmount(rate, true, 20, 100.0, 500.0)));
-        inDoc("B.R + 1.800", "`HEALED amount=2.000`", "10.000", "five `HEALED` lines");
+        inDoc("B.R + 1.800", "`HEALED amount=2.000`", "10.000");
+    }
+
+    /**
+     * AMENDMENT 1, A1 (the seat, 2026-12-20): RG1's HEALED line is SELF-dealt. The line's shape is EXECUTED through the
+     * run's own formatter ({@code SelfTestRun.healedLine}); the two facts that make its dealer "self" are each a line of
+     * main source, read here so a change to either reds this test: the regeneration loop heals with HIM as the dealer, and
+     * the run writes "self" when the dealer is the player.
+     */
+    @Test
+    void a1_rg1_theHealedLine_isSelfDealt() throws IOException {
+        assertEquals("HEALED amount=2.000 after=302.000/500.000 dealer=self",
+                SelfTestRun.healedLine(2.0, 302.0, 500.0, "self"));
+        String regen = Files.readString(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper",
+                "health", "HealthRegenSystem.java"), StandardCharsets.UTF_8);
+        assertTrue(regen.contains("stats.heal(id, healed, id, true);"), "the loop heals with HIM as the dealer");
+        String run = Files.readString(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper",
+                "selftest", "SelfTestRun.java"), StandardCharsets.UTF_8);
+        assertTrue(run.contains("change.dealer().equals(player.getUniqueId()) ? \"self\""), "the run writes self for him");
+        inDoc("`HEALED amount=2.000 after=<c>/<m> dealer=self`");
+        assertFalse(predictions().contains("dealer=none"), "no HEALED prediction names dealer=none");
+    }
+
+    /**
+     * AMENDMENT 1, A2: RG1's count. The loop re-arms every 20 ticks and a non-wait step takes no tick, so a 100-tick wait
+     * between the two SELF reads holds five firings, or four when one lands on a probe's own tick; never six.
+     */
+    @Test
+    void a2_rg1_fourOrFiveHeals_inTheHundredTickWait() throws IOException {
+        List<String> st = GateFifthUpdateCommandTest.steps("RG1");
+        int first = st.indexOf("PROBE_SELF ");
+        assertEquals("WAIT 100", st.get(first + 1), st.toString());
+        assertEquals("PROBE_SELF ", st.get(first + 2), st.toString());
+        int period = 20;
+        assertEquals(5, 100 / period);
+        assertEquals(0, 100 % period, "whole periods: five, or four at a shared tick, never six");
+        inDoc("at least four and at most five `HEALED` lines");
+        assertFalse(predictions().contains("exactly five"), "the old count is gone");
+    }
+
+    /**
+     * AMENDMENT 1, A1: every other literal field the gate predicts on a line whose writer is a static formatter, EXECUTED
+     * through that formatter. The writers no test can call (inline in a Bukkit-bound method) are marked READ in the gate.
+     */
+    @Test
+    void a1_theLiteralFields_throughTheirWriters() throws IOException {
+        java.util.UUID him = new java.util.UUID(1, 1), body = new java.util.UUID(1, 2), v = new java.util.UUID(1, 3);
+        io.github.butterflysmp.rpg.core.Vec3 at = new io.github.butterflysmp.rpg.core.Vec3(0, 0, 0);
+        var blaze = new io.github.butterflysmp.rpg.core.summon.SummonStore.Summon(him, "blaze_lantern", body,
+                "blaze_lantern_blaze", 100, 160.0, 30.0, 30.0, "fire");
+        String spawn = io.github.butterflysmp.rpg.core.summon.SummonTrace.spawn(blaze, at);
+        assertTrue(spawn.contains(" summon=blaze_lantern_blaze score=100 "), spawn);
+        String hit = io.github.butterflysmp.rpg.core.summon.SummonTrace.hit(blaze, at, v, 30.0, 30.0, "fire", 0);
+        assertTrue(hit.contains(" authored=30.000 score=100 sent=30.000 crit=none class=0 level=0 "), hit);
+        String shot = io.github.butterflysmp.rpg.core.summon.SummonTrace.shot(blaze, at, v, 1, 3, 0, at, 0);
+        assertTrue(shot.contains(" victim=" + v + " n=1/3 "), shot);
+        String ball = io.github.butterflysmp.rpg.core.summon.SummonTrace.fireball(blaze, at, -90f, 0f, at, 0);
+        assertTrue(ball.contains(" yaw=-90.00 pitch=0.00 "), ball);
+        String burst = io.github.butterflysmp.rpg.core.summon.SummonTrace.fireballBurst(blaze, at, 2, 60.0, 0);
+        assertTrue(burst.contains(" victims=2 amount=60.000 "), burst);
+        String big = io.github.butterflysmp.rpg.core.summon.SummonTrace.hit(blaze, at, v, 60.0, 60.0, "fire", 0);
+        assertTrue(big.contains(" authored=60.000 score=100 sent=60.000 "), big);
+        assertTrue(io.github.butterflysmp.rpg.core.summon.SummonTrace.fireballRefused(blaze, at, 80, 0).contains(" remaining=80 "));
+        var eye = new io.github.butterflysmp.rpg.core.summon.SummonStore.Summon(him, "armorset:voidren", body,
+                "voidren_eye_guardian", 175, 160.0, 77.0, 77.0, "void");
+        String beam = io.github.butterflysmp.rpg.core.summon.SummonTrace.hit(eye, at, v, 44.0, 77.0, "void", 0);
+        assertTrue(beam.contains(" weapon=armorset:voidren ") && beam.contains(
+                " authored=44.000 score=175 sent=77.000 crit=none class=0 level=0 "), beam);
+        var wolf = new io.github.butterflysmp.rpg.core.summon.SummonStore.Summon(him, "bone_whistle", body,
+                "bone_whistle_wolf", 100, 160.0, 23.0, 23.0, "kinetic");
+        for (var c : List.of(io.github.butterflysmp.rpg.core.summon.SummonRemoval.DISMISS,
+                io.github.butterflysmp.rpg.core.summon.SummonRemoval.UNEQUIP,
+                io.github.butterflysmp.rpg.core.summon.SummonRemoval.CLEAR)) {
+            String r = io.github.butterflysmp.rpg.core.summon.SummonTrace.removed(wolf, at, c);
+            assertTrue(r.startsWith("SUMMON removed owner=" + him + " weapon=bone_whistle body=" + body + " "), r);
+            assertTrue(r.endsWith(" cause=" + c.token()), r);
+        }
+        assertEquals(List.of("dismiss", "unequip", "clear"), List.of(
+                io.github.butterflysmp.rpg.core.summon.SummonRemoval.DISMISS.token(),
+                io.github.butterflysmp.rpg.core.summon.SummonRemoval.UNEQUIP.token(),
+                io.github.butterflysmp.rpg.core.summon.SummonRemoval.CLEAR.token()));
+        assertTrue(io.github.butterflysmp.rpg.core.progression.LevelWords.traceLine("him", 7, 8, 5)
+                .equals("LEVELUP player=him from=7 to=8 tick=5"));
+        assertTrue(SelfTestRide.mountLine("blaze_lantern", body, false, body, 0)
+                .startsWith("DRIVE mount weapon=blaze_lantern body=" + body + " cancelled=false vehicle=" + body));
+        assertTrue(SelfTestRide.probeNoneLine("blaze_lantern", null).endsWith(" vehicle=none"));
+        assertTrue(SelfTestDrivers.manaLine(50.0, 100.0, 3).startsWith("MANA current=50.000 max=100.000 "));
+        assertTrue(SelfTestEnchantProbe.line("0", "elytra", "ELYTRA", "armor:elytra", Map.of(), 683, false)
+                .contains(" item=elytra material=ELYTRA gear=armor:elytra vanilla=none damage=683 "));
+        assertTrue(new io.github.butterflysmp.rpg.core.combat.TracedHit(him, "blast_fungus/use", v, "fire", 55.0, false, 100)
+                .line("zombie").contains(" target=" + v + " zombie element=fire sent=55.000 "));
+        inDoc("EXECUTED through their writers (`GateFifthUpdateNumbersTest.a1_theLiteralFields_throughTheirWriters`");
+    }
+
+    /**
+     * AMENDMENT 1, A3: VS3's control. A bare FALL hit (no attacker) is a world cause a summon TAKES, and the Eye refuses
+     * every cause; the wolf's price before its Defense is a player's share of its own max: 4 / 20 x 160 = 32.
+     */
+    @Test
+    void a3_vs3_theFallIsTakenByTheWolf_refusedByTheEye() throws IOException {
+        var fall = org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL;
+        var custom = org.bukkit.event.entity.EntityDamageEvent.DamageCause.CUSTOM;
+        assertEquals(io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.WORLD_HIT,
+                io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(fall, false, false, true, true),
+                "the wolf (tracked, can be hurt, carries no one) takes a bare FALL");
+        assertEquals(io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.REFUSED,
+                io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(fall, false, false, true, false),
+                "the Eye (cannot be hurt) refuses it");
+        assertEquals(io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.Outcome.REFUSED,
+                io.github.butterflysmp.rpg.paper.summon.SummonWorldDamage.decide(custom, false, false, true, true),
+                "WHY NOT generic: /damage's generic is CUSTOM, which the wolf refuses too: a dead control");
+        assertEquals("32.000", f(io.github.butterflysmp.rpg.core.combat.DamageScale.toCustom(4.0, 160.0, Double.NaN, true)));
+        inDoc("4 / 20 x 160 = 32", "`minecraft:fall`", "NO `by` clause");
     }
 
     @Test
@@ -391,9 +506,9 @@ class GateFifthUpdateNumbersTest {
     void r0_theSelftestCount() throws IOException {
         var l = GateFifthUpdateCommandTest.loaded();
         int scenarios = l.gates().values().stream().mapToInt(List::size).sum() - l.gates().size();
-        assertEquals(937, scenarios);
+        assertEquals(938, scenarios);
         assertEquals(101, l.gates().size());
-        inDoc("937 scenarios across 101 gates");
+        inDoc("938 scenarios across 101 gates");
     }
 
     // ---- Ben's time ----
@@ -412,6 +527,7 @@ class GateFifthUpdateNumbersTest {
             total += t;
         }
         System.out.println("G5CLOCK total=" + total + " " + fam);
+        assertEquals(TOTAL_WAITS, total, "amendment 1: the sum of waits, recounted from the file");
         inDoc("The waits sum to " + total + " ticks");
         for (var e : fam.entrySet()) inDoc("| " + e.getKey() + " | " + e.getValue() + " |");
     }

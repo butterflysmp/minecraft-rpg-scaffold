@@ -462,9 +462,9 @@ class SelfTestScenariosTest {
         // + 12 (its setup, AR1, AR2, AR3, AR4, TE1, TE2, TE3, HR1, BZ1, BW1, ASK1) = 959. 849 was this line's value.
         // Then GATE-fourth-update.md (gate/fourth-update, 2026-12-19): 100 gates, 997 keys, 100 setups, so 897. Control: 959
         // + 38 (its setup and its 37 rows, DU1 to HS2) = 997. 860 was this line's value.
-        // Then GATE-fifth-update.md (gate/fifth-update, 2026-12-20): 101 gates, 1038 keys, 101 setups, so 937. Control: 997
-        // + 41 (its setup and its 40 rows, LH1 to BT3) = 1038. 897 was this line's value.
-        assertEquals(937, loaded.rows());
+        // Then GATE-fifth-update.md (gate/fifth-update, 2026-12-20): 101 gates, 1039 keys, 101 setups, so 938 (RECOUNTED 2026-12-20, amendment 1: VS3 added).
+        // Control: 997 + 42 (its setup and its 41 rows, LH1 to BT3) = 1039. 897, then 937, were this line's value.
+        assertEquals(938, loaded.rows());
     }
 
     /**

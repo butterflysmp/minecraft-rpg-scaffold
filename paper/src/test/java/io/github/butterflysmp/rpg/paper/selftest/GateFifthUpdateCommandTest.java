@@ -28,8 +28,13 @@ class GateFifthUpdateCommandTest {
     static final String GATE = "fifth-update";
     static final Path DOC = Path.of("..", "docs", "gates", "GATE-fifth-update.md");
     static final List<String> ROWS = List.of("LH1", "LH2", "RG1", "LC2", "BL1", "BL2", "BL3", "BL4", "SD1", "SD2", "SD3",
-            "VS1", "VS2", "VS4", "VS5", "VS6", "DF1", "DF2", "DF3", "DF4", "DF5", "EL1", "EL2", "EL3", "EL4", "GF1", "MR1",
+            "VS1", "VS2", "VS3", "VS4", "VS5", "VS6", "DF1", "DF2", "DF3", "DF4", "DF5", "EL1", "EL2", "EL3", "EL4", "GF1", "MR1",
             "MR2", "MR3", "MR4", "MR5", "MR6", "BF1", "BF2", "CB1", "PT1", "PT2", "PT3", "BT1", "BT3");
+
+    /** AMENDMENT 1, A3: VS3's two hits, no attacker (no by clause), a world cause (FALL), one body each by type. */
+    static final List<String> VS3_HITS = List.of(
+            "CMD damage @e[type=minecraft:guardian,distance=..8,limit=1,sort=nearest] 4 minecraft:fall",
+            "CMD damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall");
 
     static ScenarioLoader.Loaded loaded() {
         ScenarioLoader.Loaded l = ScenarioLoader.load(path -> GateFifthUpdateCommandTest.class.getClassLoader()
@@ -63,8 +68,8 @@ class GateFifthUpdateCommandTest {
 
     /** The name Ben types finds the file in the loader's own case, and every step parsed (no refusal). */
     @Test
-    void typedAlone_setupThenTheFortyRows_theFileFoundInTheLoadersCase() {
-        assertEquals(40, ROWS.size());
+    void typedAlone_setupThenTheFortyOneRows_theFileFoundInTheLoadersCase() {
+        assertEquals(41, ROWS.size());
         List<String> expected = new ArrayList<>(List.of(GATE + "#setup"));
         ROWS.forEach(r -> expected.add(GATE + "#" + r));
         assertEquals(expected, queue(GATE));
@@ -111,7 +116,10 @@ class GateFifthUpdateCommandTest {
     @Test
     void safety_nothingIsAimedAtHim_everyMobNoAiButE6_noLavaFireOrWater() {
         for (String s : all()) {
-            assertFalse(s.startsWith("CMD damage") || s.startsWith("CMD rpg damage") || s.startsWith("CMD kill @s"), s);
+            // AMENDMENT 1, A3 (2026-12-20): the ONLY vanilla damage commands are VS3's two, by type and distance, never
+            // @s and never with a by clause (VS3 is asserted exactly below).
+            if (s.startsWith("CMD damage")) assertTrue(VS3_HITS.contains(s), s);
+            assertFalse(s.startsWith("CMD rpg damage") || s.startsWith("CMD kill @s"), s);
             assertFalse(s.startsWith("CMD rpg mobdamage") || s.startsWith("CMD effect "), s);
             assertFalse(s.contains("lava") || s.contains("minecraft:fire") || s.contains("minecraft:water"), s);
             if (s.startsWith("CMD summon zombie")) {
@@ -127,6 +135,28 @@ class GateFifthUpdateCommandTest {
         assertEquals(0, all().stream().filter(s -> s.startsWith("SPAWN ")).count(), "no spawn step");
         assertEquals(0, all().stream().filter(s -> s.startsWith("ATTACK ")).filter(s -> !s.matches("ATTACK s[123]")).count(),
                 "the only driven melee: the three dismiss rows, on his own wolf");
+    }
+
+    /**
+     * AMENDMENT 1, A3 (2026-12-20): VS3, CANNOT BE HURT WITH NO ATTACKER. The set worn and the Whistle pressed (the row
+     * casts, so it may read its summons), a SUMMONPROBE, the two FALL hits (the Eye's, then the wolf's: the positive
+     * control), a wait, a SUMMONPROBE; exactly these two damage commands in the whole file, and none at him.
+     */
+    @Test
+    void vs3_theEyeAndTheWolf_oneFallHitEach_betweenTwoSummonProbes() {
+        assertEquals(VS3_HITS, all().stream().filter(s -> s.startsWith("CMD damage")).toList());
+        List<String> st = steps("VS3");
+        int use = st.indexOf("USE ");
+        int eye = st.indexOf(VS3_HITS.get(0));
+        int wolf = st.indexOf(VS3_HITS.get(1));
+        assertTrue(use > 0 && eye > use && wolf == eye + 1, st.toString());
+        assertEquals("PROBE_SUMMON 16", st.get(eye - 1), "the first read, just before the hits");
+        assertTrue(st.get(wolf + 1).startsWith("WAIT "), st.toString());
+        assertEquals("PROBE_SUMMON 16", st.get(wolf + 2), "the second read, after the wait");
+        for (String slot : List.of("head", "chest", "legs", "feet")) {
+            assertTrue(st.indexOf("CMD item replace entity @s armor." + slot + " from entity @s weapon.mainhand") < use, slot);
+        }
+        assertTrue(st.contains("HOLD bone_whistle"), "the Whistle pressed: the wolf, the control");
     }
 
     /** ONE ask, in BL3, while he is mounted: after the mount and the bursts' wait, before the dismount. */
@@ -223,6 +253,9 @@ class GateFifthUpdateCommandTest {
         Matcher m = Pattern.compile("THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS \\((\\d+)\\)").matcher(md);
         assertTrue(m.find());
         assertEquals(Integer.parseInt(m.group(1)), sent.size());
+        // AMENDMENT 1 (2026-12-20): RECOUNTED from the file after VS3: 169 (108 vanilla, 61 ours); 167 was the value.
+        assertEquals(169, sent.size());
+        assertEquals(61, sent.stream().filter(c -> !vanilla(c)).count());
         assertEquals(List.of(), sent.stream().filter(c -> !table.contains("`" + c + "`")).toList());
         assertEquals(List.of(), sent.stream().filter(GateFifthUpdateCommandTest::vanilla)
                 .filter(c -> !table.contains("`execute if entity @s run " + c + "`")).toList());

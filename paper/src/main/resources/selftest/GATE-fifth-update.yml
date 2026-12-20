@@ -278,7 +278,7 @@ BL3:
   - probe_ride: blaze_lantern
   - probe_summon: "16"
   - probe: "z3 16"
-  - ask: "1 3600 words Did you see a small fireball flying with each of the blaze's shots? Answer: yes, or no."
+  - ask: "1 3600 words Did you see a small fireball flying with each of the blaze's shots?"
   - probe_ride: blaze_lantern
   - sneak: "on"
   - wait: 2
@@ -565,6 +565,69 @@ VS2:
   - wait: 1
   - use: ""
   - wait: 20
+  - probe_summon: "16"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - wait: 10
+
+# VS3 (#613, amendment 1 A3): CANNOT BE HURT, WITH NO ATTACKER. VS2's staging (the set at 100, then the Whistle), then
+# one vanilla FALL hit (minecraft:fall, NO by clause: no attacker, so no guardian thorns) on the Eye's body and the same
+# on the wolf's. The Eye's SUMMONPROBE health= is the same in both reads; the wolf's is LOWER (the positive control: FALL
+# is a world cause a summon takes, SummonWorldDamage.treatment).
+VS3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "rpg playerxp set @s 13 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - hold: empty
+  - cmd: "rpg give voidren_helmet"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "item replace entity @s armor.head from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give voidren_chestplate"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give voidren_leggings"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give voidren_boots"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "item replace entity @s armor.feet from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 20
+  - probe_entities: "guardian 16"
+  - hold: empty
+  - cmd: "rpg give bone_whistle"
+  - wait: 2
+  - hold: bone_whistle
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - probe_summon: "16"
+  - cmd: "damage @e[type=minecraft:guardian,distance=..8,limit=1,sort=nearest] 4 minecraft:fall"
+  - cmd: "damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall"
+  - wait: 10
   - probe_summon: "16"
   - cmd: "item replace entity @s armor.head with minecraft:air"
   - cmd: "item replace entity @s armor.chest with minecraft:air"
