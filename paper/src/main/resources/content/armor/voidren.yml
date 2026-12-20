@@ -3,7 +3,7 @@
 # Ben, verbatim, 2026-12-19: "Bring the Voidren armor set over from the old repo and move the voidren heart summon weapon
 # into the set bonus again. This means the weapon will not exist anymore. There is no copies of it on the test server or
 # the live server so no need to worry about what happens to it." The seat read "the voidren heart summon weapon" as the
-# Voidren Eye weapon (voidren_eye.yml); Ben answered its four questions without correcting that. Each answer, as chosen:
+# Voidren Eye weapon (voidren_eye.yml, deleted 2026-12); Ben answered its four questions without correcting that. Each answer, as chosen:
 #   "Rare, Wither Rot's Defense (Recommended)"   Rare, on diamond pieces, Defense 14 / 18 / 12 / 10
 #   "Command only for now (Recommended)"         like Wither Rot today, only /rpg give; he places the set in loot later
 #   "Cannot be hurt (Recommended)"               as in the old game: the Eye is there whenever all four pieces are worn,
@@ -12,6 +12,8 @@
 # And of the Eye, 2026-12-18, standing: "1. Not ridable  2. Small about an 8th of a block tall"; it beams "Only mobs
 # attacking me". The Eye itself is voidren_eye_guardian.yml, the same file the Voidren Eye weapon summons; this PR changes
 # none of its numbers, its look or its sound. (The weapon still ships here; a later piece deletes it.)
+# 2026-12-19, the next piece: the Voidren Eye weapon is deleted (deleted 2026-12), so this set is the one thing that
+# keeps the Eye; the two sentences above are kept as the record.
 #
 # ON DIAMOND ITEMS, WITH IDS OF THEIR OWN (Wither Rot's A1 form). diamond.yml's pieces hold the diamond materials as their
 # ids, so these cannot. An UNTAGGED diamond piece (crafted, smithed, arriving from the world) is still plain DIAMOND and

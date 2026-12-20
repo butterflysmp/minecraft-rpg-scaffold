@@ -73,7 +73,9 @@ class FightRewardContentTest {
         want.put(Rarity.LEGENDARY, List.of("dragons_plume"));
         // RESTATED 2026-12-18 (K1: + skreel_spear, K3; Ben: "This will drop from the dragon fight as well"): was
         // [knell_beam, whisper_of_the_void, voidren_eye].
-        want.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void", "voidren_eye", "skreel_spear"));
+        // RESTATED 2026-12-19 (the Voidren Eye weapon deleted; Ben: "This means the weapon will not exist anymore"): was
+        // [knell_beam, whisper_of_the_void, voidren_eye, skreel_spear].
+        want.put(Rarity.EPIC, List.of("knell_beam", "whisper_of_the_void", "skreel_spear"));
         assertEquals(want, dragonFight(false).pools());
         assertFalse(dragonFight(false).pools().containsKey(Rarity.RARE), "no rare pool");
         assertEquals(List.of("dragons_plume"), dragonFight(false).pools().get(Rarity.LEGENDARY), "the legendary pool");
@@ -136,8 +138,9 @@ class FightRewardContentTest {
         }
         String perItem = each.toString();
         System.out.println("F11 ODDS per item " + perItem);
-        assertEquals("dragons_plume 2.000 knell_beam 24.500 whisper_of_the_void 24.500 voidren_eye 24.500"
-                + " skreel_spear 24.500", perItem);
+        // RESTATED 2026-12-19 (the Voidren Eye weapon deleted): three epics again, READ off this test's run ("F11 ODDS per item"). Was
+        // "dragons_plume 2.000 knell_beam 24.500 whisper_of_the_void 24.500 voidren_eye 24.500 skreel_spear 24.500".
+        assertEquals("dragons_plume 2.000 knell_beam 32.667 whisper_of_the_void 32.667 skreel_spear 32.667", perItem);
     }
 
     /**

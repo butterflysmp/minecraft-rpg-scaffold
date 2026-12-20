@@ -140,7 +140,7 @@ class VoidrenSetContentTest {
             assertFalse(SetSummon.isSetKey(w.id()), w.id());
             assertFalse(w.id().contains(":"), w.id());
         }
-        assertTrue(weapons.find("voidren_eye").isPresent(), "the weapon still ships in this PR");
+        assertTrue(weapons.find("voidren_eye").isEmpty(), "the weapon is deleted (2026-12-19, the next piece), and the set key never was its id");
         assertFalse(SetSummon.key("voidren").equals("voidren_eye"));
     }
 }

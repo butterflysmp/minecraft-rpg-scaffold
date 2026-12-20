@@ -175,7 +175,7 @@ class RepairContentTest {
         }
         System.out.println("REPAIR COUNTS durable=" + durable + " not=" + notDurable + " rows=" + byRow);
         assertEquals(98, durable, "the durable shipped items, executed (DurabilityByRarityContentTest's 98; RESTATED 2026-12-19: 94 -> 98, + the four voidren pieces)");
-        assertEquals(24, notDurable, "and the 24 with none");
+        assertEquals(23, notDurable, "and the 23 with none");   // RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
         TreeSet<String> allRows = new TreeSet<>(t.items().keySet());
         t.families().keySet().forEach(f -> allRows.add(f + "*"));
         assertEquals(allRows, rowsUsed, "every row is asked by at least one DURABLE shipped item");

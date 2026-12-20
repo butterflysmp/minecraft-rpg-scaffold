@@ -225,3 +225,5 @@ legendary 0.02, epic **1.0**, the epic the guaranteed last tier (a SEAT PLACEHOL
 `FightLoader`'s always-gives check, not Ben's number). This is the first shipped source whose guaranteed last tier is not
 rare. What is given, **EXECUTED** (`FightRewardContentTest`): legendary 2.000%, epic 98.000%; per item dragons_plume
 2.000%, knell_beam 32.667%, whisper_of_the_void 32.667%, voidren_eye 32.667%. The Loaded line does not move.
+
+*2026-12-19 (update 5): the Voidren Eye weapon (`voidren_eye`) is deleted and leaves the epic pool, which holds knell_beam, whisper_of_the_void and skreel_spear (added 2026-12-18), 32.667% each, EXECUTED (`FightRewardContentTest`); the tiers do not move.*

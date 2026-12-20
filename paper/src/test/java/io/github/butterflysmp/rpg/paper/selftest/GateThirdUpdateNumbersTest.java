@@ -792,7 +792,7 @@ class GateThirdUpdateNumbersTest {
         assertTrue(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 49 enchants, ")
                 && GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 42 weapons, "), "the gate's own head's figures");
         assertEquals(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 45 weapons, ", " 42 weapons, ").replace(" 73 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 36 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor)
+                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 73 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 36 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons)
                 "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }
 
