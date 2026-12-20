@@ -133,6 +133,71 @@ class SoulSiphonServiceTest {
         assertEquals(30.0, r.souls.current(HIM));
     }
 
+    /**
+     * AMENDMENT 1, A1 (the seat, 2026-12-20): an UNSEEDED killer rolls nothing. His gain is refused (the seed would
+     * overwrite it), so a {@code paid=true} line would log a pay that never reached his pool. No draw, no siphon line,
+     * nothing gained; the gain line as before (before == after).
+     */
+    @Test
+    void anUnseededKillerRollsNothingAndLogsNoSiphonLine() {
+        Rig r = new Rig(4);
+        UUID unseeded = new UUID(0, 45);
+        r.souls.siphon(unseeded, SIPHON_III);
+        r.next[0] = 0.1;
+        assertEquals(false, r.souls.isSeeded(unseeded), "the fixture's killer must be unseeded");
+        r.souls.onKill(unseeded, "Ann", "zombie", 1.0);
+        assertEquals(0, r.draws.get(), "no draw for an unseeded killer");
+        assertEquals(0.0, r.souls.current(unseeded));
+        assertEquals(1, r.lines.size(), "the gain line alone: " + r.lines);
+        assertEquals(true, r.lines.get(0).startsWith("SOULS gain player=Ann "), r.lines.get(0));
+        assertEquals(true, r.lines.get(0).contains(" before=0 after=0 "), r.lines.get(0));
+    }
+
+    /**
+     * AMENDMENT 1, A3 (the seat, 2026-12-20): the WIRING half of "a kill that does not count rolls nothing". {@code onKill}
+     * asks the roll with COUNTS and relies on {@link SoulKills} returning first on any other verdict; this drives the REAL
+     * door with a summon's killing blow (a real SummonStore, inside the blow) for an owner with Soul Siphon III kept and a
+     * draw that would pay: no draw, no siphon line, nothing gained, the skip line alone.
+     */
+    @Test
+    void aSummonsKillingBlowReachesNoDrawThroughTheDoor() {
+        Rig r = new Rig(4);
+        r.souls.siphon(HIM, SIPHON_III);
+        r.next[0] = 0.0;
+        org.bukkit.NamespacedKey tag = new org.bukkit.NamespacedKey("rpg", "summon_owner");
+        io.github.butterflysmp.rpg.core.summon.SummonStore summons = new io.github.butterflysmp.rpg.core.summon.SummonStore();
+        UUID victimId = new UUID(0, 46);
+        org.bukkit.persistence.PersistentDataContainer pdc = (org.bukkit.persistence.PersistentDataContainer)
+                java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                        new Class<?>[]{org.bukkit.persistence.PersistentDataContainer.class}, (p, m, a) -> switch (m.getName()) {
+                            case "has" -> false;   // the victim is NOT a summon: the verdict is the blow's, SUMMON_KILL
+                            default -> throw new UnsupportedOperationException(m.getName());
+                        });
+        org.bukkit.entity.Zombie victim = (org.bukkit.entity.Zombie) java.lang.reflect.Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{org.bukkit.entity.Zombie.class}, (p, m, a) -> switch (m.getName()) {
+                    case "getType" -> org.bukkit.entity.EntityType.ZOMBIE;
+                    case "getUniqueId" -> victimId;
+                    case "getPersistentDataContainer" -> pdc;
+                    default -> throw new UnsupportedOperationException(m.getName());
+                });
+        org.bukkit.entity.Player killer = (org.bukkit.entity.Player) java.lang.reflect.Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{org.bukkit.entity.Player.class}, (p, m, a) -> switch (m.getName()) {
+                    case "getUniqueId" -> HIM;
+                    case "getName" -> "Ben";
+                    default -> throw new UnsupportedOperationException(m.getName());
+                });
+        SoulKills door = new SoulKills(r.stats, summons, tag, r.souls, r.lines::add, () -> true, r.tick::get);
+        summons.blowStarted(victimId);
+        try {
+            door.onCreditedKill(killer, victim);
+        } finally {
+            summons.blowEnded(victimId);
+        }
+        assertEquals(0, r.draws.get(), "a summon's kill draws nothing");
+        assertEquals(4.0, r.souls.current(HIM), "nothing gained");
+        assertEquals(List.of("SOULS skip player=Ben victim=zombie reason=summon_kill tick=7000"), r.lines);
+    }
+
     /** Quit forgets what the pass kept. */
     @Test
     void quitForgetsTheSiphon() {

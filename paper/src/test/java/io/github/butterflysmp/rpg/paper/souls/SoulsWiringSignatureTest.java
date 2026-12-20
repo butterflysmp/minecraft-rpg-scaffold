@@ -101,9 +101,32 @@ class SoulsWiringSignatureTest {
         int siphon = at(c, "souls.siphon(id, io.github.butterflysmp.rpg.paper.souls.SoulSiphonItems.held(siphonHand,");
         assertTrue(reconcile > 0 && reconcile < hand && hand < siphon && siphon - reconcile < 12,
                 "reconcile, the hand, the siphon, together: " + reconcile + " " + hand + " " + siphon);
-        assertEquals(1, count(c, "souls.siphon(id,"), "once a pass");
+        // CHANGED 2026-12-20 (amendment 1, A2): the needle names the loop's read, since onRespawn's clear is a siphon call too.
+        assertEquals(1, count(c, "souls.siphon(id, io.github.butterflysmp.rpg.paper.souls.SoulSiphonItems.held("), "once a pass");
         assertEquals(1, count(c, "WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find).isPresent(),"));
         assertEquals(1, count(c, "io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(siphonHand), keys, enchants));"));
+    }
+
+    /**
+     * AMENDMENT 1, A2 (the seat, 2026-12-20): a respawn's register zeroes his harvesting until the restarted loop's first
+     * pass, so the kept siphon is dropped in onRespawn, within two code lines of that register (H3 owns the line right
+     * after it: HealthArrivalsWiringSignatureTest) and before the loop restarts.
+     */
+    @Test
+    void aRespawnDropsTheKeptSiphonBesideTheStatsReset() throws IOException {
+        List<String> c = code(Path.of("health", "PlayerHealthSystem.java"));
+        int respawn = at(c, "public void onRespawn(Player player) {");
+        int register = -1;
+        for (int i = respawn; i < c.size(); i++) {
+            if (c.get(i).contains("stats.register(id, CombatantStats.DEFAULT_PLAYER_BASE, true);")) { register = i; break; }
+        }
+        String clearLine = "if (souls != null) souls.siphon(id, io.github.butterflysmp.rpg.core.souls.SoulSiphon.Held.NONE);";
+        int clear = at(c, clearLine);
+        int loop = -1;
+        for (int i = respawn; i < c.size(); i++) if (c.get(i).contains("startReconcileLoop(player);")) { loop = i; break; }
+        assertTrue(respawn > 0 && respawn < register && register < clear && clear < loop && clear - register <= 2,
+                "onRespawn, its register, the clear, the loop: " + respawn + " " + register + " " + clear + " " + loop);
+        assertEquals(1, count(c, clearLine), "once, in onRespawn only");
     }
 
     /**

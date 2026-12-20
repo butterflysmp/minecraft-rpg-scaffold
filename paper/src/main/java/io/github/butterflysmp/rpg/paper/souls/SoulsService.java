@@ -124,13 +124,18 @@ public final class SoulsService {
     public SoulGain.Result onKill(UUID killer, String killerName, String victim, double harvesting) {
         // SOUL SIPHON (F3): only a kill SoulKillRule judged COUNTS reaches here (SoulKills returns before it on any other
         // verdict), so the roll is asked with COUNTS. One draw when his main hand had it active last pass; its line first.
-        java.util.Optional<SoulSiphon.Roll> siphon = SoulSiphon.roll(SoulKillRule.Verdict.COUNTS,
-                siphons.getOrDefault(killer, SoulSiphon.Held.NONE), draw);
-        if (siphon.isPresent() && trace.getAsBoolean()) log.accept(Souls.siphonLine(killerName, siphon.get(), tick.getAsLong()));
-        int extra = siphon.map(SoulSiphon.Roll::extra).orElse(0);
-        SoulGain.Result r = seeded.contains(killer)
-                ? SoulGain.apply(pool, killer, harvesting, extra)
-                : new SoulGain.Result(current(killer), current(killer), pool.max(killer, Souls.RESOURCE));
+        // AMENDMENT 1, A1 (the seat, 2026-12-20): only a SEEDED killer rolls. An unseeded one's gain is refused, so a
+        // paid=true line there would log a pay that never reached his pool: no draw, no siphon line, extra 0.
+        SoulGain.Result r;
+        if (seeded.contains(killer)) {
+            java.util.Optional<SoulSiphon.Roll> siphon = SoulSiphon.roll(SoulKillRule.Verdict.COUNTS,
+                    siphons.getOrDefault(killer, SoulSiphon.Held.NONE), draw);
+            if (siphon.isPresent() && trace.getAsBoolean()) log.accept(Souls.siphonLine(killerName, siphon.get(), tick.getAsLong()));
+            int extra = siphon.map(SoulSiphon.Roll::extra).orElse(0);
+            r = SoulGain.apply(pool, killer, harvesting, extra);
+        } else {
+            r = new SoulGain.Result(current(killer), current(killer), pool.max(killer, Souls.RESOURCE));
+        }
         if (trace.getAsBoolean()) {
             log.accept(Souls.gainLine(killerName, victim, harvesting, r.before(), r.after(), r.max(), tick.getAsLong()));
         }
