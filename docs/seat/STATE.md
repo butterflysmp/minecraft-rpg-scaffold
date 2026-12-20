@@ -6617,3 +6617,28 @@ is being built: update 6's contents are Ben's to name.
   follow-up, so no branch below is restacked):** the "Expected 6" accessories warning is stale; stale "universal" /
   "class slot" words in tests and comments; the Folia comments owed in `MobDeathSystem`; the ROLLSTATS label.
 - **CI (READ):** `009c335c` (#638) pull_request success, push success.
+
+### 2026-12-20, 12:05 (clock read). #639 (UNBREAKABLE GEAR) IS UP AND READ; ITS REVIEWER AND THE MENDING BUILDER START
+
+- **PR #639, `u6/c-unbreakable` = `2b350104` on `u6/g-fungus-item` `55f4ef8f`, `Tier: FULL (reason 2)`** (READ from
+  GitHub: tree `287fe9c3`, 30 files; none under `docs/gates` or the selftest resources). CI in progress when read.
+- **READ BY THE SEAT, every changed main line:** core `UnbreakableGear.of` (weapons and shields true; armour unless
+  its wear is GLIDE; tools and accessories false); `GearItems.applyDurability` -> `makeUnbreakable` (own maximum
+  cleared, damage reset, the normal game's flag and HIDE_UNBREAKABLE only when the material has a maximum);
+  `WeaponDurability.maxOf` answers none for a flagged item; `EnchantRollItems.has` drops durability for unbreakable
+  gear; `EnchantConversion.CURRENT_STEP = 2` and `stepTwo` (each Unbreaking recorded as removed, replaced in place by
+  one locked draw from that column's pool less what the column offers, or deleted with the active index shifted when
+  the pool is empty; an active Unbreaking leaves nothing active; Soul Siphon added, locked, to an empty Elemental
+  column whose pool holds it); `clearWearAtStepTwo` guarded by the step crossed and the gear. No defect seen. The
+  join re-mint makes a held piece unbreakable by itself (the mint), whether or not the conversion is due.
+- **The builder's word:** 17 mutations, 16 red; the one that stayed green is a redundant guard (idempotence is the
+  loop bound, and a second test pins the fixpoint); counts over 118 shipped gear: 30 keep durability (29 tools and
+  the elytra), 69 lose it, Unbreaking left 69 pools; tooltip cases 2916 -> 2502, read from the run; the Anvil
+  refuses unbreakable gear as it refuses a staff; six repair rows KEPT for pieces not yet converted; the old wear
+  paths KEPT (a piece in a chest still wears until an inventory route sees it); a removed candidate at level 0
+  refunds 0; suite core 4070 / storage 138 / paper 4483, 0 failures; sweep CLEAN.
+- **Launched:** a first-pass reviewer for #639 (Sonnet, read-only; `u6\review-unbreakable.md`: aimed at a lost
+  enchant, a double refund, a second conversion, an illegal state). **The Mending builder** (Opus, worktree;
+  `u6\brief-mending.md`, 60 lines; branch `u6/d-mending` from `2b350104`, base `u6/c-unbreakable`). Two writers:
+  the class changes and Mending.
+- **The two lines:** g -> c -> d; and g -> h -> j -> k -> l. Queued: instant beams, the number piece, the tidy piece.
