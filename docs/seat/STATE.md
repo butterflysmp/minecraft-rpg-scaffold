@@ -6421,3 +6421,32 @@ is being built: update 6's contents are Ben's to name.
   the Ember Step fragment, the recast Aspect, Cinder Wake removed; Purify, with Solar Grenade and Lingering Sun
   deleted and Solar Lance left to Fire Ranger). SEAT PLACEHOLDERS: the Aspect's name "Second Step"; the reset's chat
   line; a 2-block-wide trail; names' colours, looks, sounds, descriptions.
+
+### 2026-12-20, 11:03 (clock read). #636 REVIEWED (NO BLOCKING DEFECT) AND RESTACKED; #635'S FIX IS PUSHED AND READ; THE TWO LINES ARE BEING JOINED
+
+- **The review of #636 (Sonnet, read-only, executed nothing), its word:** no blocking defect in the death path or the
+  loader. `kill(source)` is `setHealth(0)` then `die(source)`: the old path with a different source; it raises no
+  damage event, `die` guards a second death, and a cancelled death now earns no statistic. Each statistic is awarded
+  once (the old hand award did double `MOB_KILLS`; READ in the 26.1.2 and 26.3 jars). Fight, wave, shot and summon
+  listeners still clear drops. Low findings: Looting reads the main hand at the death (a swap before the killing
+  tick counts); the Folia hop is gone (the normal game writes to the killer from the mob's thread; our line reads
+  his main hand there); the PR's table omitted the `PLAYER_KILLED_ENTITY` trigger now carrying a player source
+  (which advancements change: NOT READ); the wiring tests pin source text.
+- **The seat's rulings:** nothing is rebuilt. The three points are added to #636's description by the seat (read
+  back). **Owed:** a comment at both Folia sites in the next piece that touches `MobDeathSystem`; the advancement
+  list is unread. **To tell Ben:** the main-hand-at-death rule.
+- **Restack, by the seat:** `u6/e-looting-critical` rebased from `aa013f62` onto `2c5b6358`: `5870130d` -> `831067a7`,
+  range-diff `=`, equal patch-id, no file in common with the amendment; pushed with a lease; wire read back. CI on
+  the old tip `5870130d` was green (pull_request and push).
+- **#635's fix: `u6/b-armour-common` = `bdcfe992`** (parent `39990a41`; READ from GitHub; CI in progress when read).
+  **READ BY THE SEAT, every changed main line:** the accessory mint stamps; `carryLadder` carries the stamp or removes
+  the mint's (absent stays absent); core `Result.changed` and `logged()`; both menus void only on `changed`; the log
+  line only when `logged()`; `writeConverted` and `dueFor` are meta-level. No defect found. **The builder's word:**
+  12 mutations (one first stayed green: with one step the carried stamp equalled the mint's; a later-step case was
+  added); a helmet that gains columns with nothing removed counts as changed; the ROLLSTATS label was left (four
+  lines, not one); one existing guard's pattern was widened (`TooltipRedrawSitesTest`, site count unchanged at 12).
+  Suite: core 4034, storage 138, paper 4436, 0 failures; sweep CLEAN.
+- **Joining the lines:** the Looting builder is rebasing f (two commits) and e (one) onto `bdcfe992`, resolving the
+  shared pins from the run, with the seat's explicit leave to push those two branches with a lease. The line will
+  be a -> b -> f -> e; unbreakable and Mending go on top. A second line stays parallel for now: g (Blast Fungus, on
+  `39990a41`), then Artifacts, then the three class pieces.
