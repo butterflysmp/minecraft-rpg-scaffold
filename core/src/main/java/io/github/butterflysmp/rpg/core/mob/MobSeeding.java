@@ -66,4 +66,17 @@ public final class MobSeeding {
     public static boolean isCustom(MobRegistry mobs, String mobId) {
         return mobId != null && mobs.find(mobId).isPresent();
     }
+
+    /**
+     * Whether a mob is given a mob gear score (Ben's bug report, 2026-12-20: <i>"Blaze Lantern summoned in the nether has
+     * the 200 gs in it's name"</i>). A HOSTILE mob is (M7); a passive one never is; and a SUMMON's body never is, whatever
+     * kind of entity it is. A summon's health and hit are its owner's weapon's, fixed at the cast, so a score rolled from
+     * where it stands names nothing about it, and printed as {@code [200]} before its name it says something false.
+     *
+     * @param hostile whether the body is a hostile kind ({@code MobClassifier.isHostile})
+     * @param summon  whether the summon store owns the body
+     */
+    public static boolean scored(boolean hostile, boolean summon) {
+        return hostile && !summon;
+    }
 }

@@ -67,6 +67,8 @@ public final class MobNameplateManager implements HealthListener {
     private final MobRegistry mobs;
     private final Map<UUID, Nameplate> nameplates = new ConcurrentHashMap<>();
     private CombatantStats stats;
+    /** Who owns which summon body ({@link #bindSummons}): a body it owns is never given a mob gear score. */
+    private io.github.butterflysmp.rpg.core.summon.SummonStore summons;
     /**
      * Where a hostile mob's score comes from when it carries none. The M3 seam: one field of the
      * interface type, one implementation. A boss or activity source replaces this, and a stored score
@@ -96,6 +98,16 @@ public final class MobNameplateManager implements HealthListener {
     /** Wire the store; called once in onEnable after the store is built (breaks the listener/store cycle). */
     public void bind(CombatantStats stats) {
         this.stats = stats;
+    }
+
+    /**
+     * The summon store, which OWNS a summon's body from its pre-spawn consumer on ({@code SummonService.spawn}'s
+     * {@code store().place}), so {@link #seed} can ask it at the add (Ben's bug report, 2026-12-20). Wired once in onEnable,
+     * as {@link #bind} is, after the AdapterContext that builds the store and before any listener or the loaded-mob sweep
+     * can seed: this manager is built before that context exists (see the constructor).
+     */
+    public void bindSummons(io.github.butterflysmp.rpg.core.summon.SummonStore summons) {
+        this.summons = summons;
     }
 
     // --- HealthListener: rebuild the cached text on a mob health change -----------------------------
@@ -143,7 +155,7 @@ public final class MobNameplateManager implements HealthListener {
      *   <li><b>Which base</b> -- {@link MobSeeding}: a CUSTOM mob's content definition, keyed by its own
      *       {@code mob_id} tag and never by its type (the Knell is a wither skeleton; ordinary wither
      *       skeletons stay ordinary), else the vanilla attribute.
-     *   <li><b>Which score</b> -- {@link #gearScoreOf}, hostile mobs only (M7, M21).
+     *   <li><b>Which score</b> -- {@link #scoringOf}, hostile mobs only (M7, M21), and never a summon's body.
      *   <li><b>How much</b> -- {@link MobScaling}: x5 unless custom (M1, M4), x GS/100 if hostile (M2).
      * </ol>
      *
@@ -166,29 +178,20 @@ public final class MobNameplateManager implements HealthListener {
         if (io.github.butterflysmp.rpg.paper.fight.FightCopies.isCopy(mob)) return null;
         String mobId = mob.getPersistentDataContainer().get(keys.mobId, PersistentDataType.STRING);
         boolean custom = MobSeeding.isCustom(mobs, mobId);
-        boolean hostile = MobClassifier.isHostile(mob);
-
-        OptionalInt score = OptionalInt.empty();
-        String source = "passive";                    // a passive mob's PDC is never read or written (M7)
-        if (hostile) {
-            Integer stored = storedGearScore(mob);
-            if (stored != null) {
-                score = OptionalInt.of(stored);
-                source = "stored";
-            } else {
-                score = OptionalInt.of(rollAndStore(mob));
-                source = "rolled";
-            }
-        }
+        Scoring scoring = scoringOf(mob);
+        OptionalInt score = scoring.score();
+        String source = scoring.source();
 
         // A STAGED mob (the Phage) seeds from its stage, read off the live mob (PLAN-dragon-mobs.md step R1). The
         // stage tag is written in the same pre-spawn consumer as mob_id, so it is here before this first seed.
         int stage = mobId == null ? 1 : MobBodyApplier.stageOf(mob, mobs.find(mobId).orElse(null), keys, log);
         double base = MobSeeding.maxHealth(mobs, mobId, stage, maxHealthOf(mob));
-        double max = MobScaling.maxHealth(base, custom, hostile, score.orElse(0));
+        // scoring.scored(), not the kind's hostility: for every body but a summon's they are the same, and a summon's
+        // figures here are never used (its health was bootstrapped before the add, and bootstrapIfAbsent keeps it).
+        double max = MobScaling.maxHealth(base, custom, scoring.scored(), score.orElse(0));
         // Slice 2: melee is priced HERE, once, so onMobMeleeAttack's read of the stat is already M16's
         // vanilla x 5 x GS/100. The attribute itself is only read, never written (M9's attack mirror).
-        double attack = MobScaling.attackDamage(attackDamageOf(mob), custom, hostile, score.orElse(0));
+        double attack = MobScaling.attackDamage(attackDamageOf(mob), custom, scoring.scored(), score.orElse(0));
         HealthState state = stats.bootstrapIfAbsent(mob.getUniqueId(), max, attack, false);
         // F20: the seed is the one store write the HealthChange seam does not carry. A fresh store is at
         // FULL (F1), while vanilla health comes from the entity's NBT and can be anything, so vanilla is
@@ -196,6 +199,37 @@ public final class MobNameplateManager implements HealthListener {
         // idempotent and runs again on every melee rider and every /rpg mobdamage.
         MobVanillaMirror.apply(mob, state.current(), state.max());
         return new Seeded(state, score, source);
+    }
+
+    /** What {@link #scoringOf} decided: whether the mob is scored, its score (empty when not), and why. */
+    record Scoring(boolean scored, OptionalInt score, String source) {}
+
+    /**
+     * {@link #seed}'s score, decided ONCE here, so every caller of the seed (the add event, a chunk load, the melee rider,
+     * {@code /rpg mobdamage}) inherits it. A mob is scored when {@link MobSeeding#scored} says so: a hostile kind, and not a
+     * summon's body.
+     *
+     * <p><b>A SUMMON'S BODY IS NEVER SCORED</b> (Ben's bug report, 2026-12-20: <i>"Blaze Lantern summoned in the nether has
+     * the 200 gs in it's name"</i>). The Blaze Lantern's body is a blaze and the Voidren Eye's a guardian, both
+     * {@code Enemy}, so before this they were rolled a score from where they stood and showed it as {@code [200]}. It is
+     * decided by asking the SUMMON STORE, not the {@code summonOwner} tag: the store owns the body from the pre-spawn
+     * consumer on ({@code SummonService.spawn}'s {@code store().place}), so it is true at the add, while the tag is written
+     * only AFTER the add (D7), so an add-time seed could not see it. The store goes on owning it for every later seed until
+     * its removal, which also takes the body away. Nothing is read from or written to a summon's data container.
+     *
+     * <p>The source is {@code summon} for a hostile kind the store owns, and {@code passive} for every other unscored body,
+     * as before (the wolf's and the golem's MOBSEED lines are unchanged).
+     */
+    Scoring scoringOf(LivingEntity mob) {
+        boolean hostile = MobClassifier.isHostile(mob);
+        boolean summon = summons.owns(mob.getUniqueId());
+        if (!MobSeeding.scored(hostile, summon)) {
+            // a passive mob's PDC is never read or written (M7), and neither is a summon's
+            return new Scoring(false, OptionalInt.empty(), hostile ? "summon" : "passive");
+        }
+        Integer stored = storedGearScore(mob);
+        if (stored != null) return new Scoring(true, OptionalInt.of(stored), "stored");
+        return new Scoring(true, OptionalInt.of(rollAndStore(mob)), "rolled");
     }
 
     /**
