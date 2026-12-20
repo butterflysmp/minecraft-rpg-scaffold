@@ -33,6 +33,13 @@ public final class ChannelBook {
     /** How often the countdown is said, ticks. */
     public static final int ANNOUNCE_EVERY_TICKS = 20;
 
+    /**
+     * HIS BED (Ben, 2026-12-19: "add the ability to teleport to your bed via the rifts and pylons menu"): a channel to his
+     * bed is an ordinary channel whose waypoint is this id. The same wait, move limit and countdown as a pylon's. Negative,
+     * so no waypoint can have it: {@link WaypointBook} issues ids from 1 upward ({@code nextId}, its only issuer).
+     */
+    public static final long BED = -1L;
+
     /** Why a channel ended without sending him. */
     public enum Why { MOVED, DAMAGED, DIED, QUIT, GONE, NOT_ALLOWED }
 

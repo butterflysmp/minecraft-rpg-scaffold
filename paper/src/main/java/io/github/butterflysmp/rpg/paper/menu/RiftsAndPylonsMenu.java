@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.menu;
 
 import io.github.butterflysmp.rpg.core.waypoint.WaypointBook.Kind;
+import io.github.butterflysmp.rpg.core.waypoint.WaypointBook.Place;
 import io.github.butterflysmp.rpg.core.waypoint.WaypointBook.Waypoint;
 import io.github.butterflysmp.rpg.core.waypoint.WaypointWords;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -21,8 +22,9 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * THE RIFTS AND PYLONS SCREEN (the seat's W6, 2026-12-03; Ben: "The tab can be called Rifts and Pylons"). It lists the
- * Rifts he may use, then the pylons he may use, each with its name, where it is, the time left and the uses left; a click
+ * THE RIFTS AND PYLONS SCREEN (the seat's W6, 2026-12-03; Ben: "The tab can be called Rifts and Pylons"). It lists his
+ * bed first when he has one (Ben, 2026-12-19: "First in the list"), then the Rifts he may use, then the pylons he may
+ * use, each with its name, where it is, the time left and the uses left (his bed: where it is only); a click
  * starts the channel and closes the screen. Two buttons: place my pylon here (saying it replaces his current one, when he
  * has one) and remove my pylon.
  *
@@ -39,6 +41,8 @@ public final class RiftsAndPylonsMenu extends Menu {
     private final Supplier<Menu> hub;
     private final Optional<WaypointService> service;
     private List<Waypoint> shown = List.of();
+    /** What each entry cell holds, in order: his bed first when he has one, then {@link #shown}. */
+    private List<RiftsAndPylonsLayout.Entry> entries = List.of();
 
     public RiftsAndPylonsMenu(Player viewer, AdapterContext adapters, Supplier<Menu> hub) {
         super(viewer, RiftsAndPylonsLayout.SIZE, MenuIcons.line("Rifts and Pylons", NamedTextColor.DARK_GRAY));
@@ -84,8 +88,14 @@ public final class RiftsAndPylonsMenu extends Menu {
             return;
         }
         OptionalInt index = RiftsAndPylonsLayout.entryIndexOf(slot);
-        if (index.isEmpty() || index.getAsInt() >= shown.size()) return;
-        s.startChannel(viewer, shown.get(index.getAsInt()).id());
+        if (index.isEmpty() || index.getAsInt() >= entries.size()) return;
+        RiftsAndPylonsLayout.Entry entry = entries.get(index.getAsInt());
+        if (entry.bed()) {
+            s.startBedChannel(viewer);
+            viewer.closeInventory();
+            return;
+        }
+        s.startChannel(viewer, shown.get(entry.waypoint()).id());
         viewer.closeInventory();
         return;
     }
@@ -107,6 +117,14 @@ public final class RiftsAndPylonsMenu extends Menu {
         return lines;
     }
 
+    /**
+     * His bed's lore (Ben, 2026-12-19): where it is, and what a click does. No time left and no uses left: it has
+     * neither (Ben: "Nothing: free, any time"). SEAT PLACEHOLDER wording, the pylon's own two lines.
+     */
+    static List<String> bedLines(Place bed) {
+        return List.of("Where: " + WaypointWords.where(bed), "Click to travel: stand still for 15 s");
+    }
+
     /** The place button's lore: what it costs, and what it replaces when he has one. SEAT PLACEHOLDER wording. */
     static List<String> placeLines(Optional<Waypoint> his) {
         List<String> lines = new ArrayList<>();
@@ -120,12 +138,20 @@ public final class RiftsAndPylonsMenu extends Menu {
     private void render() {
         long now = Bukkit.getCurrentTick();
         shown = service.map(s -> s.usableBy(viewer)).orElse(List.of());
+        // His bed, by the cheap read (no chunk loaded): checked again, validated, at the channel's end.
+        Optional<Place> bed = service.flatMap(s -> s.bedOf(viewer))
+                .map(l -> new Place(l.getWorld().getName(), l.getX(), l.getY(), l.getZ()));
+        entries = RiftsAndPylonsLayout.order(bed.isPresent(), shown.size());
         int cells = RiftsAndPylonsLayout.ENTRY_SLOTS.size();
         for (int i = 0; i < cells; i++) {
-            getInventory().setItem(RiftsAndPylonsLayout.ENTRY_SLOTS.get(i), i < shown.size() ? iconFor(shown.get(i), now)
-                    : null);
+            ItemStack icon = null;
+            if (i < entries.size()) {
+                RiftsAndPylonsLayout.Entry e = entries.get(i);
+                icon = e.bed() ? bedIcon(bed.orElseThrow()) : iconFor(shown.get(e.waypoint()), now);
+            }
+            getInventory().setItem(RiftsAndPylonsLayout.ENTRY_SLOTS.get(i), icon);
         }
-        if (shown.isEmpty()) {
+        if (entries.isEmpty()) {
             getInventory().setItem(4, MenuIcons.icon(Material.BARRIER,
                     MenuIcons.line("No Rift or Pylon you can use", NamedTextColor.GRAY), List.of()));
         }
@@ -148,6 +174,12 @@ public final class RiftsAndPylonsMenu extends Menu {
         return MenuIcons.icon(rift ? Material.END_PORTAL_FRAME : Material.CRYING_OBSIDIAN,
                 MenuIcons.line(WaypointService.name(w), rift ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE),
                 gray(entryLines(w, now)));
+    }
+
+    /** His bed: a red bed, "Your Bed" in yellow (SEAT PLACEHOLDER colour, 2026-12-19). */
+    private static ItemStack bedIcon(Place bed) {
+        return MenuIcons.icon(Material.RED_BED, MenuIcons.line(WaypointWords.BED_NAME, NamedTextColor.YELLOW),
+                gray(bedLines(bed)));
     }
 
     private static List<Component> gray(List<String> lines) {

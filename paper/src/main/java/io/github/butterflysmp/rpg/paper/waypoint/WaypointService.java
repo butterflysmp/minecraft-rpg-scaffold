@@ -179,9 +179,95 @@ public final class WaypointService {
         bar(player, WaypointWords.CHANNELING);
         trace(String.format(Locale.ROOT, "CHANNEL start player=%s waypoint=%d kind=%s at=%s %.3f %.3f %.3f replaced=%s"
                         + " tick=%d", player.getName(), waypointId, kindName(w.get()), at.getWorld().getName(), at.getX(),
-                at.getY(), at.getZ(), replaced.map(c -> String.valueOf(c.waypoint())).orElse("none"),
+                at.getY(), at.getZ(), replaced.map(c -> label(c.waypoint())).orElse("none"),
                 Bukkit.getCurrentTick()));
         return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------ his bed
+
+    /**
+     * HIS BED (Ben, 2026-12-19: "add the ability to teleport to your bed via the rifts and pylons menu"): where he would
+     * respawn, or empty when he has no respawn point or it is in a fight world. A respawn anchor counts (SEAT PLACEHOLDER:
+     * "your bed" is wherever he would respawn), as does a point set by {@code /spawnpoint}.
+     *
+     * <p>READ, the pinned jars ({@code CraftPlayer.getRespawnLocation(boolean)}): with {@code validate} false it reads only
+     * the saved point (its block, no chunk loaded, nothing checked); with {@code validate} true it runs vanilla's
+     * {@code findRespawnAndUseSpawnBlock(level, config, false)}: the chunk is loaded SYNCHRONOUSLY, the bed or charged
+     * anchor must still stand, and the place returned is where he would stand up beside it, or nothing when it is broken
+     * or blocked. The {@code false} there means no anchor charge is spent; nothing is said to him. The screen reads the
+     * cheap form, and so does the click; the end of the channel reads the validating one (the brief's B6).
+     *
+     * @param validate load and check the bed (a synchronous chunk load): only at the channel's end
+     */
+    public Optional<Location> bedOf(Player player, boolean validate) {
+        Location bed = player.getRespawnLocation(validate);
+        if (bed == null || bed.getWorld() == null || FightWorlds.isFightWorld(bed.getWorld())) return Optional.empty();
+        return Optional.of(bed);
+    }
+
+    /** The screen's read of his bed: the cheap one, no chunk loaded. */
+    public Optional<Location> bedOf(Player player) {
+        return bedOf(player, false);
+    }
+
+    /**
+     * The screen's click on his bed: his channel to it starts now, replacing any he had. Refused inside a fight, as a
+     * pylon's is, then when he has no bed. Free: no mana, no cooldown, no use (Ben: "Nothing: free, any time"). False when
+     * refused.
+     */
+    public boolean startBedChannel(Player player) {
+        if (FightWorlds.isFightWorld(player.getWorld())) {
+            tell(player, WaypointWords.IN_A_FIGHT);
+            return false;
+        }
+        if (bedOf(player).isEmpty()) {
+            tell(player, WaypointWords.BED_GONE_AT_START);
+            return false;
+        }
+        Location at = player.getLocation();
+        Optional<ChannelBook.Channel> replaced = channels.start(player.getUniqueId(), ChannelBook.BED, atOf(at));
+        bar(player, WaypointWords.CHANNELING);
+        trace(String.format(Locale.ROOT, "CHANNEL start player=%s waypoint=bed kind=bed at=%s %.3f %.3f %.3f replaced=%s"
+                        + " tick=%d", player.getName(), at.getWorld().getName(), at.getX(), at.getY(), at.getZ(),
+                replaced.map(c -> label(c.waypoint())).orElse("none"), Bukkit.getCurrentTick()));
+        return true;
+    }
+
+    /**
+     * 300 ticks stood still, to his bed: the bed is read AGAIN, validated; gone, broken or blocked refuses him. Else he is
+     * sent beside it, his facing kept, by the pylon's own send. The waypoint book is never touched: no use is held.
+     */
+    private void completeBed(Player p) {
+        Optional<Location> bed = bedOf(p, true);
+        if (bed.isEmpty()) {
+            bar(p, WaypointWords.BED_GONE_AT_END);
+            trace(String.format(Locale.ROOT, "CHANNEL refused player=%s waypoint=bed why=bed-gone tick=%d", p.getName(),
+                    Bukkit.getCurrentTick()));
+            return;
+        }
+        Location to = bed.get();
+        trace(String.format(Locale.ROOT, "CHANNEL complete player=%s waypoint=bed kind=bed bed=%s %.3f %.3f %.3f tick=%d",
+                p.getName(), to.getWorld().getName(), to.getX(), to.getY(), to.getZ(), Bukkit.getCurrentTick()));
+        Location here = p.getLocation();
+        Location dest = new Location(to.getWorld(), to.getX(), to.getY(), to.getZ(), here.getYaw(), here.getPitch());
+        p.teleportAsync(dest).whenComplete((ok, err) -> ctx.scheduler().onEntity(p, () -> {
+            if (err != null || !Boolean.TRUE.equals(ok)) {
+                bar(p, WaypointWords.SEND_FAILED);
+                trace(String.format(Locale.ROOT, "CHANNEL failed player=%s waypoint=bed why=%s tick=%d", p.getName(),
+                        err != null ? "error" : "refused", Bukkit.getCurrentTick()));
+                return;
+            }
+            bar(p, WaypointWords.teleportedTo(WaypointWords.BED_ARRIVAL));
+            Location now = p.getLocation();
+            trace(String.format(Locale.ROOT, "CHANNEL sent player=%s waypoint=bed to=%s %.3f %.3f %.3f tick=%d",
+                    p.getName(), now.getWorld().getName(), now.getX(), now.getY(), now.getZ(), Bukkit.getCurrentTick()));
+        }));
+    }
+
+    /** A channel's waypoint in a trace: its id, or {@code bed}. */
+    static String label(long waypoint) {
+        return waypoint == ChannelBook.BED ? "bed" : String.valueOf(waypoint);
     }
 
     /** Every tick: the book's clock, then each channel's step. */
@@ -195,15 +281,21 @@ public final class WaypointService {
             }
             Optional<ChannelBook.Channel> c = channels.of(id);
             if (c.isEmpty()) continue;
-            Optional<Waypoint> w = book.find(c.get().waypoint());
-            boolean allowed = w.isPresent() && WaypointBook.mayUse(w.get(), id, ctx.allegiance());
-            ChannelBook.Step step = channels.step(id, atOf(p.getLocation()), w.isPresent(), allowed);
+            // His bed is read at the click and at the end, never each tick (reading it may touch the world), and the book
+            // is never asked about it: for a bed channel the waypoint is live and he is allowed.
+            boolean bed = c.get().waypoint() == ChannelBook.BED;
+            Optional<Waypoint> w = bed ? Optional.empty() : book.find(c.get().waypoint());
+            boolean allowed = bed || (w.isPresent() && WaypointBook.mayUse(w.get(), id, ctx.allegiance()));
+            ChannelBook.Step step = channels.step(id, atOf(p.getLocation()), bed || w.isPresent(), allowed);
             switch (step) {
                 case ChannelBook.Step.Continue k -> {
                     if (k.announce()) bar(p, WaypointWords.countdown(k.secondsLeft()));
                 }
                 case ChannelBook.Step.Cancelled k -> cancelled(p, k.why(), k.waypoint());
-                case ChannelBook.Step.Complete k -> complete(p, k.waypoint());
+                case ChannelBook.Step.Complete k -> {
+                    if (k.waypoint() == ChannelBook.BED) completeBed(p);
+                    else complete(p, k.waypoint());
+                }
                 case ChannelBook.Step.None k -> { }
             }
         }
@@ -227,16 +319,16 @@ public final class WaypointService {
     private void cancel(UUID id, ChannelBook.Why why, Player tellTo) {
         channels.cancel(id).ifPresent(c -> {
             if (tellTo != null) cancelled(tellTo, why, c.waypoint());
-            else trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%d why=%s tick=%d",
-                    PartyService.name(id), c.waypoint(), why, Bukkit.getCurrentTick()));
+            else trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%s why=%s tick=%d",
+                    PartyService.name(id), label(c.waypoint()), why, Bukkit.getCurrentTick()));
         });
     }
 
     private void cancelled(Player p, ChannelBook.Why why, long waypoint) {
         Msg line = WaypointWords.cancelled(why);
         if (line != null) bar(p, line);
-        trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%d why=%s tick=%d", p.getName(), waypoint, why,
-                Bukkit.getCurrentTick()));
+        trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%s why=%s tick=%d", p.getName(),
+                label(waypoint), why, Bukkit.getCurrentTick()));
     }
 
     /** 300 ticks stood: allowed again and a use held, then he is sent; spent on arrival, released on a failure. */
@@ -357,8 +449,8 @@ public final class WaypointService {
         java.util.List<String> did = new java.util.ArrayList<>();
         channels.cancel(player).ifPresent(c -> {
             did.add("channel");
-            trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%d why=SELFTEST tick=%d",
-                    PartyService.name(player), c.waypoint(), Bukkit.getCurrentTick()));
+            trace(String.format(Locale.ROOT, "CHANNEL cancel player=%s waypoint=%s why=SELFTEST tick=%d",
+                    PartyService.name(player), label(c.waypoint()), Bukkit.getCurrentTick()));
         });
         if (book.removePylon(player)) did.add("pylon");
         if (book.rift().filter(r -> r.owner().equals(player)).isPresent() && book.removeRift()) did.add("rift");

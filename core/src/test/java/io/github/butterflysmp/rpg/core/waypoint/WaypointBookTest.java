@@ -57,6 +57,20 @@ class WaypointBookTest {
         return changes.stream().map(WaypointBook.Change::event).toList();
     }
 
+    /** His bed's channel id ({@link ChannelBook#BED}) is never a waypoint's: every id issued is 1 or more, and new. */
+    @Test
+    void everyIdIssuedIsPositiveAndNeverTheBeds() {
+        List<Long> ids = new ArrayList<>();
+        ids.add(book.openRift(A, true).orElseThrow().id());
+        for (int i = 0; i < 50; i++) ids.add(book.placePylon(i % 2 == 0 ? A : B, HERE).now().id());
+        book.removeRift();
+        ids.add(book.openRift(C, false).orElseThrow().id());
+        assertEquals(1L, ids.getFirst(), "the first id is 1");
+        for (int i = 1; i < ids.size(); i++) assertTrue(ids.get(i) > ids.get(i - 1), "each id is new and larger");
+        assertFalse(ids.contains(ChannelBook.BED));
+        assertTrue(book.find(ChannelBook.BED).isEmpty());
+    }
+
     // ---- W1: the pylon, one per player, Ben's numbers
 
     @Test
