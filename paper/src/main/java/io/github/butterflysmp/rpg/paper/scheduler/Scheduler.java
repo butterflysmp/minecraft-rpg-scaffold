@@ -46,6 +46,20 @@ public interface Scheduler {
 
     void onRegionLater(Location location, Runnable task, long delayTicks);
 
+    /**
+     * Whether the thread running NOW may touch chunk column ({@code chunkX}, {@code chunkZ}) of {@code world}: when it
+     * may, work there can run inline instead of hopping (INSTANT BEAMS, 2026-12-20: the ray walk's
+     * {@code PaperCombatWorld.continueAt}). On Paper the server's main thread owns every column; on Folia only that
+     * column's region thread does.
+     *
+     * <p>The default is {@code false}, the safe answer: "not owned" only ever costs a hop, as every hop did before this
+     * existed. {@link PaperScheduler} answers it for real; {@link InlineScheduler} and the test schedulers keep the
+     * default.
+     */
+    default boolean ownsChunk(org.bukkit.World world, int chunkX, int chunkZ) {
+        return false;
+    }
+
     /** Global state not tied to a region: scoreboards, plugin-wide counters. */
     void onGlobal(Runnable task);
 

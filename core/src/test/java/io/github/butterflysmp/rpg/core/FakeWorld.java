@@ -424,6 +424,27 @@ public final class FakeWorld implements CombatWorld {
     /** Every point {@link #schedule} was asked to run a task at, in order (Update 6: a trail's marks run where they lie). */
     public final List<Vec3> scheduledNear = new ArrayList<>();
 
+    /**
+     * WHICH COLUMNS THIS THREAD OWNS, for {@link #continueAt} (INSTANT BEAMS, 2026-12-20). Asked of the point the caller
+     * hands over. The default owns every column, as the server's main thread does on Paper (READ:
+     * {@code TickThread.isTickThreadFor(Level, int, int)} returns {@code isTickThread()} on the pinned 26.3 jar), so a ray
+     * walks its whole range on the cast frame. A test that stages the Folia path sets it to {@code near -> false}; a
+     * mixed staging owns some columns and not others.
+     */
+    public java.util.function.Predicate<Vec3> ownsColumnAt = near -> true;
+
+    /** Every point {@link #continueAt} was asked about, in order, with whether it ran inline. */
+    public record Continued(Vec3 near, boolean inline) {}
+    public final List<Continued> continuedAt = new ArrayList<>();
+
+    /** Inline when {@link #ownsColumnAt} says so; otherwise exactly {@code schedule(near, 1, task)}, one tick later. */
+    @Override public void continueAt(Vec3 near, Runnable task) {
+        boolean inline = ownsColumnAt.test(near);
+        continuedAt.add(new Continued(near, inline));
+        if (inline) task.run();
+        else schedule(near, 1, task);
+    }
+
     /** {@link #schedule} with a handle: its sequence number, which {@link #cancelScheduled} takes OUT of the queue. */
     @Override public long scheduleCancellable(Vec3 near, int delayTicks, Runnable task) {
         long handle = seq;

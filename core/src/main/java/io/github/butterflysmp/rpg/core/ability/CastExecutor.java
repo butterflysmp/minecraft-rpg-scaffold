@@ -1502,6 +1502,13 @@ public final class CastExecutor {
      * inline. So a ray that never leaves its column is still hitscan. Every segment after
      * the first costs a tick, which means A RAY IS NO LONGER HITSCAN in general, and its
      * cost varies with aim -- a diagonal crosses more planes than an axis-aligned shot.
+     *
+     * 2026-12-20, INSTANT BEAMS (Ben: "yes", to "Do you want beams to hit instantly at any
+     * range, as described?"): THE PARAGRAPH ABOVE IS HISTORY. The column walk stays; the
+     * hand-off between columns is now CombatWorld.continueAt, which runs the next segment
+     * NOW when this thread owns its column and costs a tick only when it does not. On Paper
+     * the main thread owns every column, so a ray of any range resolves, and its whole beam
+     * is drawn, in the tick it is fired. The per-tick cost survives only as the Folia path.
      */
     /**
      * How far from the ray's ORIGIN the beam starts being drawn. The first blocks are skipped.
@@ -1541,10 +1548,13 @@ public final class CastExecutor {
     private void launchRay(AbilityDefinition ability, Caster caster, Aim aim, CastSpec.Ray ray) {
         String beam = ray.beam();
         List<Vec3> endpoints = ChunkTraversal.segmentEndpoints(aim.origin(), aim.direction(), ray.range());
+        // THE RAY'S OWN START, frozen as values for its RAY trace line (INSTANT BEAMS, 2026-12-20): where and on which
+        // tick it was fired, so the line can say how far it reached and how many ticks the walk took.
+        RayShot shot = new RayShot(aim.origin(), world.currentTick());
         if (ray.sweeps()) {
             // The Knell Beam's ray (pierce or tolerance, 2026-11-21): its own walk, below. Every other ray goes on to
             // stepRay, unchanged: the first body or block ends it, on castRay.
-            stepSweep(ability, caster, ray, aim.origin(), aim.pointAt(BEAM_ORIGIN_GAP), endpoints, 0, Set.of());
+            stepSweep(ability, caster, ray, aim.origin(), aim.pointAt(BEAM_ORIGIN_GAP), endpoints, 0, Set.of(), shot);
             return;
         }
         // THE GAP BOUNDARY IS COMPUTED ONCE, HERE, AND THREADED UNCHANGED. This is the whole of the
@@ -1552,7 +1562,48 @@ public final class CastExecutor {
         // direction is available to stepRay -- so a gap derived per segment would be derived from a
         // chunk plane instead of from the muzzle. Two implementations that do exactly that, and why
         // they are wrong, are recorded at stepRay's call to presentAlong.
-        stepRay(ability, caster, beam, aim.origin(), aim.pointAt(BEAM_ORIGIN_GAP), endpoints, 0);
+        stepRay(ability, caster, beam, aim.origin(), aim.pointAt(BEAM_ORIGIN_GAP), endpoints, 0, shot);
+    }
+
+    /**
+     * Where a ray was fired from and on which tick (INSTANT BEAMS, 2026-12-20). Values only, threaded through the walk
+     * unchanged like {@code beamStart}, for {@link #rayLine}. A {@code record} is a small class whose fields are fixed
+     * when it is made.
+     */
+    private record RayShot(Vec3 origin, long firedTick) {}
+
+    /**
+     * A point INSIDE the column the NEXT segment lies in: that segment's midpoint (INSTANT BEAMS, 2026-12-20, the
+     * brief's I3). Not {@code to}: {@code to} lies ON a chunk plane, and a plane coordinate belongs to the column on its
+     * POSITIVE side ({@code columnOf}). Travelling {@code +x} that is the next column; travelling {@code -x} it is the
+     * column just walked, so asking about {@code to} would ask the wrong region.
+     *
+     * <pre>
+     *   +x, to = 16.0, next = 32.0: columnOf(16.0) = 1, midpoint 24.0 -> 1   the same
+     *   -x, to = 32.0, next = 16.0: columnOf(32.0) = 2, midpoint 24.0 -> 1   to would ask column 2
+     * </pre>
+     */
+    private static Vec3 insideNextColumn(Vec3 to, Vec3 next) {
+        return to.add(next.subtract(to).scale(0.5));
+    }
+
+    /**
+     * THE RAY TRACE LINE (INSTANT BEAMS, 2026-12-20, the brief's I8): one line per ray when its walk ends, under
+     * {@code /rpg mobtrace} (through {@link CombatWorld#traceNamed}), beside PLAYERHIT. {@code fired} is the tick the ray
+     * was fired on and {@code tick} the tick its walk ended on; {@code length} is the blocks from its origin to where it
+     * ended (the body, the block, the orb, or its range); {@code planes} is the chunk planes the walk crossed, so
+     * {@code columns = planes + 1}. On Paper {@code tick} equals {@code fired} at any range: a gate reads that.
+     */
+    public static String rayLine(String player, String source, long fired, long tick, double length, int planes) {
+        return "RAY player=" + player + " source=" + source + " fired=" + fired + " tick=" + tick
+                + " waited=" + (tick - fired) + " length=" + num(length) + " planes=" + planes
+                + " columns=" + (planes + 1);
+    }
+
+    private void traceRay(AbilityDefinition ability, Caster caster, RayShot shot, Vec3 end, int index) {
+        double length = end.subtract(shot.origin()).length();
+        world.traceNamed(caster.id(), (name, tick) ->
+                rayLine(name, ability.id(), shot.firedTick(), tick, length, index));
     }
 
     /**
@@ -1565,7 +1616,7 @@ public final class CastExecutor {
      * would have to be threaded through these calls.
      */
     private void stepRay(AbilityDefinition ability, Caster caster, String beam, Vec3 from,
-                         Vec3 beamStart, List<Vec3> endpoints, int index) {
+                         Vec3 beamStart, List<Vec3> endpoints, int index, RayShot shot) {
         Vec3 to = endpoints.get(index);
 
         Optional<RayHit> hit = world.castRay(from, to, caster.id(), MobHostility.ENGINE_ATTACKER);
@@ -1596,6 +1647,18 @@ public final class CastExecutor {
         // THE CHUNK-COLUMN WALK EXISTS TO PREVENT -- see launchRay above and CombatWorld.castRay.
         // The walk is not in the way of the beam; it is what makes a one-hop beam segment legal at
         // all, because a segment bounded by chunk planes lies inside one region by construction.
+        //
+        // 2026-12-20, INSTANT BEAMS: THE TWO PARAGRAPHS ABOVE ARE KEPT AS THE RECORD AND ARE NO
+        // LONGER THE RULING. Players reported that beams felt wrong; Ben: "I believe this is because
+        // the old server beam weapons hit instantly no matter how far where as this server has a
+        // slight delay when crossing chunk borders", and "yes" to beams hitting instantly at any
+        // range. The delay is removed WITHOUT making the ray one trace, which is why the warning
+        // above still holds and is not broken: every segment is still bounded by chunk planes and
+        // traced on its own, and only the hand-off at the bottom of this method changed, from
+        // schedule(to, 1, ...) to continueAt. continueAt runs the next segment inline ONLY when this
+        // thread owns the column that segment lies in, and otherwise hops a tick as before. On Paper
+        // the main thread owns every column, so the whole ray resolves and is drawn in one tick; on
+        // Folia a segment in a column this thread does not own still waits for its region.
         //
         // DRAW TO WHERE THE RAY ACTUALLY REACHED, NOT TO THE SEGMENT'S FAR END. castRay traces
         // [from, to] and a hit lands at hit.point() SOMEWHERE INSIDE that, so a beam drawn from-to
@@ -1669,10 +1732,12 @@ public final class CastExecutor {
         }
 
         if (atOrb.isPresent()) {
+            traceRay(ability, caster, shot, atOrb.get(), index);
             orbShots(ability, beam, caster, orb.get());
             return;
         }
         if (hit.isPresent()) {
+            traceRay(ability, caster, shot, hit.get().point(), index);
             // THE ONE TABLE: a summon never reaches here (Q3: castRay passes through it). What this reads is PvpPath.RAY,
             // PLAYER -> PLAYER: if Ben ever rules the ray spared, the ray still ends on him and lands untargeted.
             Combatant body = hit.get().combatant();
@@ -1685,18 +1750,25 @@ public final class CastExecutor {
         boolean lastSegment = index == endpoints.size() - 1;
         if (lastSegment) {
             // A clean miss still goes off at the end of the aim, as it always has.
+            traceRay(ability, caster, shot, to, index);
             detonate(ability, caster, null, to);
             return;
         }
 
         // beamStart rides across the region hop unchanged. It is a frozen Vec3, never a handle, so
         // it obeys the same rule as everything else threaded through this walk.
-        world.schedule(to, 1, () -> stepRay(ability, caster, beam, to, beamStart, endpoints, index + 1));
+        // 2026-12-20, INSTANT BEAMS: continueAt, not schedule(to, 1, ...). It runs the next segment NOW when this thread
+        // owns the column it lies in (on Paper, always), and otherwise exactly as schedule(.., 1, ..) did. It is asked
+        // about a point INSIDE that column (insideNextColumn), never about `to`, which lies on the plane.
+        world.continueAt(insideNextColumn(to, endpoints.get(index + 1)),
+                () -> stepRay(ability, caster, beam, to, beamStart, endpoints, index + 1, shot));
     }
 
     /**
      * One chunk column of a PIERCING or TOLERANT ray (the seat's brief of 2026-11-21, the Knell Beam, rulings 1 and 2).
-     * Mirrors {@link #stepRay}: trace, act, or hand the next segment to the region that owns it.
+     * Mirrors {@link #stepRay}: trace, act, or hand the next segment to the region that owns it (since 2026-12-20,
+     * INSTANT BEAMS, through {@code continueAt}: inline when this thread owns the next column, so on Paper the whole
+     * sweep resolves in the tick it is fired).
      *
      * <ul>
      *   <li>The segment is clipped at the first block; nothing beyond it is struck.</li>
@@ -1713,7 +1785,7 @@ public final class CastExecutor {
      * </ul>
      */
     private void stepSweep(AbilityDefinition ability, Caster caster, CastSpec.Ray ray, Vec3 from, Vec3 beamStart,
-                           List<Vec3> endpoints, int index, Set<UUID> struck) {
+                           List<Vec3> endpoints, int index, Set<UUID> struck, RayShot shot) {
         Vec3 to = endpoints.get(index);
         RaySweep sweep = world.sweepRay(from, to, caster.id(), ray.tolerance());
         Vec3 segmentEnd = sweep.blockAt().orElse(to);
@@ -1750,11 +1822,15 @@ public final class CastExecutor {
 
         boolean lastSegment = index == endpoints.size() - 1;
         if (stopped || lastSegment) {
+            traceRay(ability, caster, shot, drawTo, index);
             if (struckNow.isEmpty()) detonate(ability, caster, null, segmentEnd);
             return;
         }
         Set<UUID> carried = Set.copyOf(struckNow);
-        world.schedule(to, 1, () -> stepSweep(ability, caster, ray, to, beamStart, endpoints, index + 1, carried));
+        // 2026-12-20, INSTANT BEAMS: continueAt, as stepRay's hand-off (see there). `carried` is a value either way, so a
+        // body met by two segments in the same tick still takes the on_hit once.
+        world.continueAt(insideNextColumn(to, endpoints.get(index + 1)),
+                () -> stepSweep(ability, caster, ray, to, beamStart, endpoints, index + 1, carried, shot));
     }
 
     /**
