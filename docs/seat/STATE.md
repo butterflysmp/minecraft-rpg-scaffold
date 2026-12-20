@@ -5782,3 +5782,9 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **Its LOW items, the seat's rulings:** (1) a chunk resting against a wall starts its lines ON that block's face; a mob flush against the same face gives a line nearly parallel to it, and vanilla's clip could read the start as inside. The builder EXECUTED vanilla's traversal from both faces and the wall-floor edge with small offsets and read clear, but not that exact flush case. **OWED to the gate's writer: a row with a mob standing flush against the wall on the thrower's side, and one with a mob in a doorway (a touch detonation beside a block).** No amendment. (2) the short constructors default the flag to false: intended; noted. (3) `needs_sight` on a non-burst effect is ignored, as every unknown effect key is: OWED for a later base with the other unknown-key items.
 - **CI on `99c2726d` when read:** pull_request in_progress  | push completed failure.
 - **State of the stack:** eighteen pull requests, #612 to #629, top `u5/r-fungus-walls` `99c2726d`. No builder, searcher or reviewer is running. Stop 4 stands (Ben has not said Update 5's contents are complete). The Scorch and Ignite rework waits on Ben.
+
+### 2026-12-20, 04:44 (clock read). BEN CLOSES UPDATE 5: STOP 4 IS PASSED; THE SEAT DESIGNS ITS ONE GATE
+
+- **Ben, verbatim, to "Is Update 5's content complete, so I can design its gate, or is there more to add first?":** "yes update 5 is complete"
+- **So:** Update 5 is #612 to #629 (eighteen pieces), top `u5/r-fungus-walls` `99c2726d`. The Scorch and Ignite rework is NOT in it (nothing built; it waits on what Ben brings back). The two range questions and the Crystal Shard question stay as built unless he answers.
+- **Next:** the seat writes the gate's brief (one gate branch last in the stack, one scenario, at most ONE ask, no planned damage to Ben above 20.000), a builder writes it, a review, then stop 1 (Ben's "ready") before any boot.
