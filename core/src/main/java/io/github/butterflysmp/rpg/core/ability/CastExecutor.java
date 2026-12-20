@@ -1097,7 +1097,7 @@ public final class CastExecutor {
                                io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ClusterBombs bombs) {
         double amount = bombs.damageAt(active.level());
         List<io.github.butterflysmp.rpg.core.ability.effect.EffectSpec> bigOnHit =
-                BehaviourCasts.clusterBig(ability.onHit(), amount, bombs.element(), bombs.radius());
+                BehaviourCasts.clusterBig(ability.onHit(), amount, bombs.element(), bombs.radius(), bombs.needsSight());
         Caster bigCaster = caster.withPayloadDamage(amount);
         String item = bombs.item() != null ? bombs.item() : spec.item();
         Vec3 heading = io.github.butterflysmp.rpg.core.combat.ClusterSplit.heading(aim.direction(), aim.right());

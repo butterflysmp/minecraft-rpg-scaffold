@@ -694,9 +694,12 @@ final class AbilitySchema {
                     (int) numOr(m, type, "amplifier", 0));
             case "visual" -> new EffectSpec.Visual(str(m, type, "visual_id"));
             // A blast: lands once, on the detonation frame. Contrast 'area', a field.
+            // needs_sight (optional, default false; Ben, 2026-12-20: "Yes, walls block it", for the Blast Fungus): a body
+            // is hit only if a line from the centre to it is clear of blocks (core BurstSight).
             case "burst" -> new EffectSpec.Burst(
                     num(m, type, "radius"),
-                    parseNestedEffects(m, type));
+                    parseNestedEffects(m, type),
+                    boolOr(m, type, "needs_sight", EffectSpec.Burst.DEFAULT_NEEDS_SIGHT));
             case "area" -> new EffectSpec.Area(
                     num(m, type, "radius"),
                     (int) num(m, type, "duration_ticks"),
@@ -799,6 +802,12 @@ final class AbilitySchema {
 
     /** A nested burst section ({@code radius} + Targeted {@code effects}), for delayed_burst. */
     private static EffectSpec.Burst parseBurst(Map<?, ?> burst) {
+        // needs_sight is the `type: burst` effect's key only (2026-12-20): a nested burst (a delayed_burst's, a
+        // throw_embers') is landed by arms that never ask it, so it is refused here rather than read and ignored.
+        if (burst.get("needs_sight") != null) {
+            throw new IllegalArgumentException("Effect 'burst' field 'needs_sight' is read only on a `type: burst` effect,"
+                    + " not on a nested burst");
+        }
         return new EffectSpec.Burst(num(burst, "burst", "radius"), parseNestedEffects(burst, "burst"));
     }
 
@@ -856,6 +865,17 @@ final class AbilitySchema {
 
     private static double numOr(Map<?, ?> m, String type, String k, double fallback) {
         return m.get(k) == null ? fallback : num(m, type, k);
+    }
+
+    /** An optional {@code true} or {@code false}: absent is {@code fallback}; anything else is refused by name. */
+    private static boolean boolOr(Map<?, ?> m, String type, String k, boolean fallback) {
+        Object v = m.get(k);
+        if (v == null) return fallback;
+        if (!(v instanceof Boolean b)) {
+            throw new IllegalArgumentException(
+                    "Effect '" + type + "' field '" + k + "' must be true or false, got: " + v);
+        }
+        return b;
     }
 
     private static String str(Map<?, ?> m, String type, String k) {

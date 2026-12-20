@@ -38,6 +38,10 @@ cluster_bombs:
   # meant diameters, he chose "Diameters: smaller blasts". 6.5 blocks across is a radius of 3.25. It was 5, his own
   # (BEN 2026-11-26: "make the blast size of the big bomb 5 blocks").
   radius: 3.25
+  # BEN 2026-12-20: "Yes, walls block it": the BIG blast hits a mob only if a line from its centre to the mob is clear of
+  # blocks (feet, middle or eye, any one: SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN). The three small ones follow
+  # blast_fungus.yml's own burst, which says the same.
+  needs_sight: true
   item: red_mushroom_block                 # SEAT PLACEHOLDER 2026-11-26: the big chunk's body. No scale: an item body has none (CC'S CALL)
   split_count: 3                           # BEN: "splits into 3", "in a triangle shape"
   split_distance: 2.5                      # SEAT PLACEHOLDER 2026-11-26: each comes to rest about 2.5 blocks out (on level ground)

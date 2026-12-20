@@ -121,14 +121,27 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
      *
      * Nested effects are Targeted only, for the same reason Area's are: it forbids a
      * Burst of Bursts, and a Visual that would present once per victim.
+     *
+     * <p>{@code needsSight} (content key {@code needs_sight}, optional, default {@link #DEFAULT_NEEDS_SIGHT} = false; Ben,
+     * 2026-12-20: "Yes, walls block it", for the Blast Fungus): when true, a body in the radius is hit only if one of its
+     * three sight lines from the blast's centre is clear of blocks ({@link io.github.butterflysmp.rpg.core.combat.BurstSight}).
+     * When false the burst hits every body in its radius, walls or not, exactly as every burst did before.
      */
-    record Burst(double radius, List<Targeted> effects) implements Untargeted {
+    record Burst(double radius, List<Targeted> effects, boolean needsSight) implements Untargeted {
+
+        /** A burst that does not say {@code needs_sight} goes through walls, as every burst did before 2026-12-20. */
+        public static final boolean DEFAULT_NEEDS_SIGHT = false;
 
         public Burst {
             if (radius <= 0) {
                 throw new IllegalArgumentException("Effect 'burst' radius must be > 0, got: " + radius);
             }
             effects = List.copyOf(effects);
+        }
+
+        /** A burst with no {@code needs_sight}: {@link #DEFAULT_NEEDS_SIGHT}. */
+        public Burst(double radius, List<Targeted> effects) {
+            this(radius, effects, DEFAULT_NEEDS_SIGHT);
         }
     }
 

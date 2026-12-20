@@ -409,10 +409,22 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
      * split, each going off as the weapon's own chunk (its on_hit, its 55, its radius 3).
      *
      * <p>{@code item} is the big chunk's body (null: the weapon's own item).
+     *
+     * <p>{@code needsSight} (the block's {@code needs_sight}, optional, default false; Ben, 2026-12-20: "Yes, walls block
+     * it"): the BIG blast's burst needs a clear line to each body it hits, as {@code EffectSpec.Burst#needsSight}. The
+     * split chunks are the weapon's own and follow the weapon's burst.
      */
     record ClusterBombs(String weaponId, List<Double> damageByLevel, String element, double radius, String item,
-                        int splitCount, double splitDistance, int splitFuseTicks, double splitLift)
+                        int splitCount, double splitDistance, int splitFuseTicks, double splitLift, boolean needsSight)
             implements EnchantBehaviour {
+
+        /** A block with no {@code needs_sight}: the big blast goes through walls, as the burst default. */
+        public ClusterBombs(String weaponId, List<Double> damageByLevel, String element, double radius, String item,
+                            int splitCount, double splitDistance, int splitFuseTicks, double splitLift) {
+            this(weaponId, damageByLevel, element, radius, item, splitCount, splitDistance, splitFuseTicks, splitLift,
+                    io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Burst.DEFAULT_NEEDS_SIGHT);
+        }
+
         public ClusterBombs {
             if (weaponId == null || weaponId.isBlank()) throw new IllegalArgumentException("cluster_bombs needs its weapon id");
             damageByLevel = positive("damage_by_level", damageByLevel);

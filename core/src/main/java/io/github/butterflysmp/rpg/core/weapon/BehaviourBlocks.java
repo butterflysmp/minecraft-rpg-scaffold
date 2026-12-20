@@ -109,7 +109,7 @@ public final class BehaviourBlocks {
                         || BehaviourCasts.clusterBombs(ability.id(), p, one).isEmpty()) yield Optional.empty();
                 yield Optional.of(rows(
                         row(BehaviourCasts.clusterBig(ability.onHit(), bombs.damageAt(active.level()), bombs.element(),
-                                bombs.radius()), attack, OptionalInt.empty()),
+                                bombs.radius(), bombs.needsSight()), attack, OptionalInt.empty()),
                         row(ability.onHit(), attack, OptionalInt.of(bombs.splitCount()))));
             }
             // A CAST TUNE changes the cast itself (CastTunes.tune, before this is asked): no block of its own.

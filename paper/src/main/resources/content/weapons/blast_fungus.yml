@@ -82,6 +82,11 @@ triggers:
         # 2026-11-26: "3 block blast radius"). This ONE number sizes both this weapon's chunks and the Cluster Bombs' three
         # small ones (CastExecutor.splitCluster detonates them with this on_hit).
         radius: 2.25
+        # BEN 2026-12-20: asked "Do you want a wall to block the blast?", he chose "Yes, walls block it": a mob is hit only
+        # if a line from the blast's centre to it is clear of blocks (to its feet, its middle or its eye, any one: SEAT
+        # PLACEHOLDER 2026-12-20, OPEN FOR BEN). It gates this weapon's chunks and the Cluster Bombs' three small ones,
+        # which go off with this on_hit; the big one says it in cluster_bombs.yml.
+        needs_sight: true
         effects:
           - type: damage
             amount: 55                     # BEN: "55x3 damage", scaled by the gear score, as every literal
