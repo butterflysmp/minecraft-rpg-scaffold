@@ -5547,3 +5547,16 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **First-pass review of #623 launched** (Sonnet, read-only; scratch `u5/review-regen-loop.md`, 21 lines counted); its question 2 asks for the trigger in the old code.
 - **CI at this read:** #623 `ff1c6040`: pull_request completed success | push completed success. #622 `23a50170`: pull_request completed success | push completed success.
 - **Running now: one builder** (M, mage ranges) **and one reviewer** (#623).
+
+### 2026-12-19, 23:39 (clock read). #623 REVIEWED: NO DEFECT, NO TRIGGER FOUND; AMENDMENT 1 SENT (THREE GAPS)
+
+- **First-pass review of #623** (`ff1c6040`, Sonnet, read-only, its own javap under scratch `u5/r623/`): **no defect in the change; the trigger NOT found by reading.** It confirmed by bytecode: the scheduler phase of a tick runs before the levels and the connections, so a respawn packet is handled after that tick's steps; `PlayerRespawnEvent` fires inside `PlayerList.respawn`, and the remove, re-add and `setHealth` all happen in the same call, so no step lands mid-respawn; a death and a respawn inside one period leave the old loop correct. A stale `onStop` removing a newer handle: impossible as the code stands.
+- **Its findings, RULED by the seat:**
+  - (1, MEDIUM) the new guard also withholds pay while `!isValid()`, so a living player stuck not-valid would still not regenerate, with one log line as the only sign: **ACCEPTED, amendment N1** (only a dead player is unpaid; alive-and-not-valid is paid and logged).
+  - (2, MEDIUM) a loop that runs and pays nothing is neither fixed nor logged: for THE OBSERVED incident the seat's read rules it out (the store tracked him at 86.041 of 124 and no content can take the rate to 0), but as a class it is real: **ACCEPTED as a log line, amendment N2** (`REGEN unpaid`, once per stretch).
+  - (3, LOW, pre-existing) a quit handler that throws above `healthRegen.onQuit` leaves a handle reading running whose step never comes, and `start`'s early return then gives the rejoined player no loop, which a respawn does not repair; (4, LOW, pre-existing) `arm()` cannot tell that a schedule was refused: **ACCEPTED for this loop, amendment N3** (`start` always cancels and replaces). The engine-wide "arm rejected" log is NOT built here: OWED for a later base.
+  - (5, LOW) `health-reconcile` keeps no handle and can double: STANDS (idempotent; it now logs its stops). (6, INFO) 3 to 6 `LOOP stopped` lines a death: STANDS; the line to hunt is the one with `dead=false`.
+- **Mana, READ by the seat:** no `RepeatingTask` under `health/` or `hud/` pays mana, so mana rising during the frozen minutes says nothing about which per-player loops were alive.
+- **Amendment 1 sent to builder K** (scratch `u5/amend-regen-loop-1.md`, 31 lines counted; the wire read `ff1c6040` first): N1, N2, N3, tests first, six mutations, one new commit, plain push. **After it lands the seat restacks** `u5/l-blaze-range` (#622) and `u5/m-mage-ranges` onto the new tip.
+- **With the amendment a future freeze is named by exactly one of:** `REGEN idle` (he read dead), `REGEN untracked` (alive, not valid), `REGEN unpaid` (ran, paid nothing), or no line at all (the step never ran).
+- **Running now: two builders** (K on amendment 1; M, mage ranges, on its final suite).
