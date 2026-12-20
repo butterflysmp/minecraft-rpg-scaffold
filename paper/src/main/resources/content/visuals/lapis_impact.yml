@@ -12,6 +12,7 @@
 #
 # NOTE: it plays on a MISS too. stepRay detonates at the end of the aim when nothing is struck, so
 # a beam that hits nothing bursts 26 blocks out in mid-air. cfde822 had the same property.
+# 2026-12-19: 35 blocks out now (BEN: the staff's range 26 -> 35), 3 past the 32 the caster's client draws.
 #
 # `speed` is authored explicitly on both particle steps. It is INERT on the DUST (see
 # lapis_beam.yml) and REAL on the END_ROD, where 0.05 is what makes the rods drift outward rather

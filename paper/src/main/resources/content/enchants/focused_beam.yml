@@ -17,6 +17,8 @@
 # NAME THE QUANTITY: it reads the Cursed Emerald's VOLLEY OF RAYS (wind-up 20, inner ray range 32: authored, present) and
 # replaces its shots, its range and its damage; the eligibility half is `weapon: cursed_emerald`, the one weapon whose
 # volley it was designed for (W1). The loader refuses it, by name, on a weapon whose right click is not a volley of rays.
+# 2026-12-19: the plain volley's inner ray is 35, no longer 32 (BEN: "Increase the range of the Cursed emerald ... to 35
+# blocks"). This beam's 48 is its own and unchanged.
 display_name: "Focused Beam"               # BEN: "Focused Beam"
 icon: ender_eye                            # SEAT PLACEHOLDER 2026-11-24 (B7)
 max_level: 3                               # BEN: three damages, so three levels

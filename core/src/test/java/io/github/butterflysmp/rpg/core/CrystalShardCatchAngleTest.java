@@ -41,7 +41,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CrystalShardCatchAngleTest {
 
-    static final double SPEED = 3.0;
+    // SEAT PLACEHOLDER 2026-12-19: 3.0 -> 3.5 (BEN 2026-12-19: "Increase the range of the ... crystal shard staff to 35
+    // blocks", in his half second). CrystalShardStaffContentTest pins the same. The prose below that says 3.0 is the record
+    // of the 2026-11-21 placeholder; the prints now name SPEED.
+    static final double SPEED = 3.5;
     static final double GRAVITY = 0.0;
     static final int LIFETIME = 10;   // Ben, 2026-11-22 (was the seat's 7): CrystalShardStaffContentTest pins the same
     static final double LERP = 0.45;
@@ -133,9 +136,9 @@ class CrystalShardCatchAngleTest {
         for (double l : new double[] {0.18, 0.3, 0.45, 0.65, 1.0}) {
             lerps.append(String.format(Locale.ROOT, " lerp %.2f -> %.1f deg;", l, widest(SPEED, LIFETIME, l)));
         }
-        System.out.printf(Locale.ROOT, "CATCH-COMPARE at %.0f blocks: speed 3.0 lerp %.2f -> %.1f deg; speed 3.0 old"
-                + " lerp 0.18 -> %.1f deg; old speed 1.1 lerp 0.18 -> %.1f deg; at speed 3.0:%s%n", DISTANCE, LERP, now,
-                fastOldTurn, old, lerps);
+        System.out.printf(Locale.ROOT, "CATCH-COMPARE at %.0f blocks: speed %.1f lerp %.2f -> %.1f deg; speed %.1f old"
+                + " lerp 0.18 -> %.1f deg; old speed 1.1 lerp 0.18 -> %.1f deg; at speed %.1f:%s%n", DISTANCE, SPEED, LERP,
+                now, SPEED, fastOldTurn, old, SPEED, lerps);
         assertTrue(old > fastOldTurn, "the slow shard has more ticks to turn: " + old + " vs " + fastOldTurn);
         assertTrue(now > fastOldTurn, "the raised turn widens the catch: " + now + " vs " + fastOldTurn);
     }

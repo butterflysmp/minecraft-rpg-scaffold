@@ -93,7 +93,7 @@ class FocusedBeamContentTest {
         assertEquals(3, v.shots()); // Ben, 2026-11-24: "decrease the normal volley count to 3"
         assertEquals(2, v.intervalTicks());
         CastSpec.Ray ray = assertInstanceOf(CastSpec.Ray.class, v.of());
-        assertEquals(32.0, ray.range());
+        assertEquals(35.0, ray.range(), "BEN 2026-12-19: \"Increase the range of the Cursed emerald ... to 35 blocks\" (was 32)");
         assertEquals("emerald_beam", ray.beam());
         assertEquals(false, ray.pierce());
         assertEquals(2, ability.onHit().size());

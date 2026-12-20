@@ -97,13 +97,18 @@ class LivingLanternContentTest {
     /**
      * BEN'S 28 BLOCKS OF REACH, AS THE ENGINE CAPS IT: by LIFETIME (ProjectileFlight has no distance cap). Homing keeps the
      * velocity's length, so travel is speed x ticks whatever it chases: 0.35 x 80 = 28.0. Executed here, not predicted.
+     *
+     * <p><b>2026-12-19: 35 BLOCKS.</b> BEN, verbatim: "Increase the range of the Cursed emerald, lapis staff, living
+     * lantern, and crystal shard staff to 35 blocks". 0.35 x 100 = 35.0, five seconds of flight. The method keeps its
+     * name because the frozen {@code GATE-enchant-columns.md} and {@code PLAN-enchant-columns.md} cite it.
      */
     @Test
     void theReachIsTwentyEightBlocksOfTravel() {
         CastSpec.Projectile shot = (CastSpec.Projectile) breath(lantern(new ArrayList<>())).cast();
-        assertEquals(80, shot.maxLifetimeTicks());
+        assertEquals(100, shot.maxLifetimeTicks(), "BEN 2026-12-19: 35 blocks (was 80, his 28)");
         assertEquals(0.0, shot.gravity(), 0.0, "no gravity, so no speed is gained or lost falling");
-        assertEquals(28.0, shot.speed() * shot.maxLifetimeTicks(), 1e-9, "Ben: reach 28 blocks");
+        assertEquals(0.35, shot.speed(), 0.0, "Ben: \"7 blocks a second is fine\", unchanged");
+        assertEquals(35.0, shot.speed() * shot.maxLifetimeTicks(), 1e-9, "BEN 2026-12-19: reach 35 blocks");
     }
 
     /** Each SEAT PLACEHOLDER, pinned (2026-11-22's kept, 2026-11-23's new). */
@@ -115,7 +120,8 @@ class LivingLanternContentTest {
         assertEquals(WeaponClass.MAGE, w.weaponClass());
         AbilityDefinition a = breath(w);
         assertEquals("Lantern's Breath", a.displayName(), "kept by the brief");
-        assertEquals(new CastSpec.Projectile(0.35, 0.0, 80, "lantern_front", null, new CastSpec.Homing(0.45, 0, 7), null),
+        // lifetime 100: BEN 2026-12-19, 35 blocks at his 0.35 (was 80)
+        assertEquals(new CastSpec.Projectile(0.35, 0.0, 100, "lantern_front", null, new CastSpec.Homing(0.45, 0, 7), null),
                 a.cast(), "no body, the cone's front reused as the trail, the old repo's 0.45 turn, seeking from the muzzle");
         assertEquals(List.of(new EffectSpec.Visual("lantern_cast")), a.onCast());
         assertEquals(List.of(new EffectSpec.Visual("lantern_hit"), new EffectSpec.Damage(45, "fire")), a.onHit(),

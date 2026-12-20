@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * BEN'S AIRBURST, 2026-11-23: "I want the Airburst Flames to seek as well" and, asked what his second change meant, "B":
  * "Split after 6 blocks into 3 pieces; pieces keep their 14." Through the real cast path on the Living Lantern's own shot
- * (copied from {@code living_lantern.yml}: 0.35 a tick, lifetime 80, homing 0.45 / 0 / 7, 45 fire) and the enchant's
+ * (copied from {@code living_lantern.yml}: 0.35 a tick, lifetime 100 (BEN 2026-12-19: 35 blocks; was 80), homing 0.45 / 0 / 7, 45 fire) and the enchant's
  * numbers as committed: travel 6, three bursts 12 degrees apart at 0.7 a tick for 14 blocks, 25 / 30 / 35, and the bursts'
  * own homing block (SEAT PLACEHOLDER 2026-11-23: the lantern's 0.45 / 0 / 7).
  */
@@ -37,7 +37,7 @@ class AirburstSeekTest {
 
     private static AbilityDefinition lantern() {
         return new AbilityDefinition("living_lantern/right_click", "Lantern's Breath", "fire", 0, ResourceCost.FREE,
-                new CastSpec.Projectile(0.35, 0.0, 80, null, null, new CastSpec.Homing(0.45, 0, 7)),
+                new CastSpec.Projectile(0.35, 0.0, 100, null, null, new CastSpec.Homing(0.45, 0, 7)),
                 List.of(new EffectSpec.Visual("lantern_hit"), new EffectSpec.Damage(45, "fire")));
     }
 

@@ -59,7 +59,7 @@ class HomingAimPointTest {
     record Flight(String name, double speed, double gravity, int lifetime, double lerp, double activation, double seek) {}
 
     static final Flight REPEATER = new Flight("revenant_repeater", 1.25, 0.0, 26, 0.45, 0.0, 6.0);
-    static final Flight LANTERN = new Flight("living_lantern", 0.35, 0.0, 80, 0.45, 0.0, 7.0);
+    static final Flight LANTERN = new Flight("living_lantern", 0.35, 0.0, 100, 0.45, 0.0, 7.0);   // 100: BEN 2026-12-19, 35 blocks (was 80)
     static final Flight PLUME = new Flight("dragons_plume", 2.5, 0.05, 120, 0.65, 15.0, 10.0);
 
     // ---------------------------------------------------------------- H1: the aim point, one pure function

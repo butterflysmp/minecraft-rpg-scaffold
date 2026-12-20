@@ -3,6 +3,8 @@
 #
 # WHAT IT DOES (core CastTunes): the staff's own Lapis Beam, its ray's authored 26 lengthened by 4 / 8 / 12 blocks (30 / 34 /
 # 38). Damage, mana and cooldown are lapis_staff.yml's.
+# 2026-12-19: the staff's authored range is 35 (BEN: "Increase the range of the ... lapis staff ... to 35 blocks"), so
+# the three levels now reach 39 / 43 / 47. This enchant's numbers are unchanged.
 #
 # IT SHARES SLOT 0 WITH LAPIS CRYSTAL, so only one of the two acts at a time: activating this one in the table makes the
 # crystal's left click go away (that swap, through the table, is the fix Ben asked for). An orb thrown BEFORE the swap still

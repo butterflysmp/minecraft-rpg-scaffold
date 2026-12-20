@@ -189,7 +189,13 @@ triggers:
         # operator caught it. It is corrected here and in boltor.yml; the density consequence --
         # that judging such a beam needs an observer at distance -- is GATE-boltor.md row 2, which
         # is NOT RUN.
-        range: 32
+        #
+        # > DATED NOTE, 2026-12-19. BEN, verbatim: "Increase the range of the Cursed emerald, lapis staff, living lantern,
+        # > and crystal shard staff to 35 blocks". HIS WORDS OVERRULE THE 32: range 32 -> 35. The paragraphs above are
+        # > kept as the record of why it was 32. THE CLIENT CAP IS UNCHANGED, so "visible reach equals real reach" no
+        # > longer holds: from the caster's eye each beam's last 3 blocks (and, on a miss, its end burst) lie beyond what
+        # > his client draws. The seat told Ben this before the build; he may still change it.
+        range: 35
         beam: emerald_beam
 
     # on_hit FIRES PER SHOT, so this is six impacts and six damage numbers, not one. (Three of each since 2026-11-24.)
@@ -202,6 +208,8 @@ triggers:
     # At range 32 those bursts land AT THE CAP EDGE, so they are marginally visible rather than
     # certainly invisible -- which is a different situation from the one the plan reasoned about at
     # 64 blocks, and is re-derived rather than carried forward. GATE row CE8 is what settles it.
+    # > DATED NOTE, 2026-12-19 (BEN: range 35): the paragraph above is the record of range 32. The miss bursts now land
+    # > 35 blocks out, 3 PAST THE CAP EDGE, so from the caster's eye they are beyond what his client draws.
     on_hit:
       - type: visual
         visual_id: emerald_impact

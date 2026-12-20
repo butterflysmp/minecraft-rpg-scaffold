@@ -32,6 +32,8 @@
 # so they are MARGINALLY visible -- which is neither the plan's answer nor its opposite, and is why
 # gate row CE8 exists rather than the reasoning being carried forward with the number changed under
 # it.
+# > DATED NOTE, 2026-12-19: the range is 35 (BEN), so a miss now bursts 3 blocks PAST the caster's cap edge. The
+# > paragraph above is the record of range 32.
 #
 # `speed` is authored explicitly on both steps. It is INERT on the DUST (see emerald_beam.yml) and
 # REAL on HAPPY_VILLAGER, where 0.0 keeps the motes at the impact point rather than drifting.

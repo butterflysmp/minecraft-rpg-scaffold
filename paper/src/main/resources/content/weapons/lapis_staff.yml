@@ -10,6 +10,10 @@
 #   LAPIS_STAFF_MANA_COST    = 10
 #   LAPIS_STAFF_RANGE        = 26.0
 #
+# > DATED NOTE, 2026-12-19: the range is no longer cfde822's 26. BEN: "Increase the range of the ... lapis staff ...
+# > to 35 blocks" -- see `range` below. The other three were already Ben's own since 2026-12-12; this list is the record
+# > of the port, and the paragraph below compares the port's numbers.
+#
 # THE SHAPE AGAINST THE FLINT STAFF, WHICH IS THE POINT OF IT: 21 damage vs 20, 10 mana vs 5,
 # 20 ticks vs 24, and 26 blocks of near-instant reach against 40 ticks of flight. Pricier per
 # shot, faster to repeat, and it arrives now instead of later. NEITHER IS REBALANCED -- these are
@@ -82,7 +86,9 @@ triggers:
     # lapis_beam.yml where they can be retuned without a rebuild.
     cast:
       type: ray
-      range: 26
+      # BEN 2026-12-19: "Increase the range of the Cursed emerald, lapis staff, living lantern, and crystal shard staff
+      # to 35 blocks" (was cfde822's 26). The client draws particles to 32 blocks, so the caster does not see the last 3.
+      range: 35
       beam: lapis_beam
     on_hit:
       - type: visual

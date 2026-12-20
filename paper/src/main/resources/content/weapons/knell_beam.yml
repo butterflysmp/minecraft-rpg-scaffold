@@ -13,6 +13,7 @@
 # than the old 1.0.
 # SEAT PLACEHOLDERS 2026-11-21, each marked where it sits: the tolerance, damage, mana, range, rarity, material, the
 # names, the description, the single flash at the click, the visuals and sounds, and piercing every body.
+# 2026-12-19: the RANGE is no longer a placeholder: BEN, "Decrease the range of the Knell beam to 35 blocks" (was 40).
 #
 # The old weapon (github.com/CreaperCrusher/Butterfly-SMP at cfde822, KnellBeamListener): Epic, echo_shard, "Knell's
 # Toll"; aim frozen at the click; a dark purple line at tick 0 and 3 ticks before the fire; after 12 ticks a cyan beam
@@ -62,7 +63,10 @@ triggers:
         flash_at: [0]                      # SEAT PLACEHOLDER 2026-11-21: ONE flash, at the click, as Ben ruled the mob's
       of:
         type: ray
-        range: 40                          # SEAT PLACEHOLDER 2026-11-21: the old weapon's, and the mob's
+        # BEN 2026-12-19: "Decrease the range of the Knell beam to 35 blocks" (was 40, a SEAT PLACEHOLDER 2026-11-21: the
+        # old weapon's, and the mob's). The Knell MOB keeps its 40 (content/mobs/knell.yml). The client draws particles to
+        # 32 blocks, so the caster does not see the line's last 3.
+        range: 35
         beam: knell_toll_line              # SEAT PLACEHOLDER 2026-11-21: the old cyan, the mob's beam dust
         pierce: true                       # SEAT PLACEHOLDER 2026-11-21: it strikes every body the line crosses; a cap is Ben's
         tolerance: 0.3                     # SEAT PLACEHOLDER 2026-11-21: BEN wants more accuracy than the old 1.0; no number given

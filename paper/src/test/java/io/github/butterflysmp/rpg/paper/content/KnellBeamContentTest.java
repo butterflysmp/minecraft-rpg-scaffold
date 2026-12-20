@@ -102,7 +102,8 @@ class KnellBeamContentTest {
         assertEquals(18.0, a.cost().amount(), 0.0, "BEN 2026-12-12: 13 -> 18");
         CastSpec.Volley v = (CastSpec.Volley) a.cast();
         assertEquals(new CastSpec.Volley.Warning("knell_warning", List.of(0)), v.warning(), "one flash, at the click");
-        assertEquals(new CastSpec.Ray(40, "knell_toll_line", true, 0.3), v.of(), "range 40, pierce, tolerance 0.3");
+        assertEquals(new CastSpec.Ray(35, "knell_toll_line", true, 0.3), v.of(),
+                "range 35 (BEN 2026-12-19: \"Decrease the range of the Knell beam to 35 blocks\"; was 40), pierce, tolerance 0.3");
         assertEquals(List.of(new EffectSpec.Visual("knell_toll_cast")), a.onCast());
         assertEquals(List.of(new EffectSpec.Visual("knell_toll_hit"), new EffectSpec.Damage(63, "void")), a.onHit());
     }

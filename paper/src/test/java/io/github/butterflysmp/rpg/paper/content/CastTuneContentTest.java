@@ -111,9 +111,10 @@ class CastTuneContentTest {
             assertEquals(new double[]{24, 28, 32}[i], damage(tunedAt("large_sparks", "flint_staff", level)), "20 + 4/8/12");
             assertEquals(new double[]{19, 22, 25}[i], damage(tunedAt("sharp_crystals", "crystal_shard_staff", level)),
                     "16 + 3/6/9");
-            assertEquals(new double[]{30, 34, 38}[i],
+            // BEN 2026-12-19: "Increase the range of the ... lapis staff ... to 35 blocks" (was 26 + 4/8/12 = 30/34/38)
+            assertEquals(new double[]{39, 43, 47}[i],
                     assertInstanceOf(CastSpec.Ray.class, tunedAt("polished_scepter", "lapis_staff", level).cast()).range(),
-                    "26 + 4/8/12");
+                    "35 + 4/8/12");
             assertEquals(new int[]{4, 5, 6}[i],
                     assertInstanceOf(CastSpec.Volley.class, tunedAt("echo_beam", "cursed_emerald", level).cast()).shots());
             CastSpec.Volley knell = assertInstanceOf(CastSpec.Volley.class, tunedAt("early_toll", "knell_beam", level).cast());

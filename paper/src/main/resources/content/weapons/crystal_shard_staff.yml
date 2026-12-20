@@ -52,7 +52,13 @@ triggers:
       # SEAT PLACEHOLDER 2026-11-21: "fast hitting". The old shard flew 1.1 blocks a tick. At 3.0 a shard cannot pass
       # through a mob between ticks: ProjectileFlight.step traces the whole segment it travelled each tick
       # (PaperCombatWorld.castRay is one World#rayTrace over that segment's length), READ, our source.
-      speed: 3.0
+      # SEAT PLACEHOLDER 2026-12-19: 3.0 -> 3.5. BEN 2026-12-19: "Increase the range of the Cursed emerald, lapis staff,
+      # living lantern, and crystal shard staff to 35 blocks", and his "half a second is fine" (2026-11-22) holds, so the
+      # lifetime stays 10 and the speed carries the reach: 10 x 3.5 = 35.0 (EXECUTED, jshell: 10 steps of position +
+      # velocity end 35.000000000000000 blocks out along x). THE ALTERNATIVE NOT TAKEN, OPEN FOR BEN: keep 3.0 and fly
+      # 12 ticks, 36 blocks in 0.6 s. The homing's turn a tick is the same at either speed (the steer keeps the length),
+      # so its tightest circle widens with the speed, 3.25 -> 3.80 blocks of radius (EXECUTED, jshell).
+      speed: 3.5
       gravity: 0                       # SEAT PLACEHOLDER 2026-11-21: the old shard was gravity-less
       # SEAT PLACEHOLDER 2026-11-21: the old range was 20 blocks. There is no range key, only a lifetime: 7 ticks at
       # 3.0 is 21 blocks of path, the first lifetime that reaches 20. A shard that reaches it unspent resolves in the air
@@ -60,6 +66,7 @@ triggers:
       # BEN, 2026-11-22, verbatim: "Can we also increase the range of it", and to the seat's offer of 30 blocks in half
       # a second, "half a second is fine". 7 -> 10: 10 ticks at 3.0 is 30 blocks of path (one 3-block ray a tick,
       # ProjectileFlight.step), 0.5 s. The speed is unchanged; the paragraph above is kept as the record of the 7.
+      # 2026-12-19: the lifetime STAYS 10 (Ben's half second); the speed above is now 3.5, so 10 ticks is 35 blocks.
       max_lifetime_ticks: 10
       item: amethyst_shard             # Ben: "Keep the item". The old body was a dropped amethyst_shard
       trail: crystal_trail             # SEAT PLACEHOLDER 2026-11-21: the old end_rod and violet dust trail
@@ -76,8 +83,12 @@ triggers:
       # WHAT THE TURN BUYS AT 3.0, from CrystalShardCatchAngleTest: at 10 blocks the old 0.18 caught a mob only 3.0 degrees
       # off the aim line (1.5 unsteered; 9.0 for the old 1.1 speed), so fast and homing pulled against each other. 0.45
       # catches 9.5, about the old staff's 9.
+      # > DATED NOTE, 2026-12-19: AT 3.5 THE SAME 0.45 CATCHES 5.5 DEGREES AT 10 BLOCKS, not 9.5 (CrystalShardCatchAngleTest,
+      # > EXECUTED at both speeds: 3.0 hits to 9.5 and misses at 10.0; 3.5 hits to 5.5 and misses at 6.0). The faster shard
+      # > is past a mob sooner and has fewer ticks to turn. The alternative above (3.0 for 12 ticks) keeps the 9.5. OPEN FOR
+      # > BEN. The paragraph above is the record at 3.0.
       homing:
-        lerp: 0.45                     # SEAT PLACEHOLDER 2026-11-21: at speed 3.0 the old 0.18 caught 3.0 degrees at 10 blocks; 0.45 catches about the old staff's 9; Ben has been asked
+        lerp: 0.45                     # SEAT PLACEHOLDER 2026-11-21: at speed 3.0 the old 0.18 caught 3.0 degrees at 10 blocks; 0.45 catches about the old staff's 9; Ben has been asked. At 3.5 (2026-12-19) it catches 5.5
         activation_blocks: 0
         search_radius: 18
     on_hit:

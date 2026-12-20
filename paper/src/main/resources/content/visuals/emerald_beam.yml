@@ -19,6 +19,8 @@
 # measured that PARTICLES STOP RENDERING AT 32 BLOCKS on the client -- so cursed_emerald.yml's
 # range was ruled to 32 to match, on the principle that visible reach equals real reach. A longer
 # range would draw only its near half here while the ray still hit at full distance.
+# > DATED NOTE, 2026-12-19: the beam is now 35 blocks (BEN: "Increase the range of the Cursed emerald ... to 35
+# > blocks"); its last 3 blocks are past the caster's 32. The paragraph above is the record of the 32.
 #
 # `speed` IS INERT FOR DUST -- it is Bukkit's `extra` and DUST ignores it entirely. Authored anyway,
 # per the standing rule that an OMITTED speed means 1.0 and not 0.0, so the next reader is not left

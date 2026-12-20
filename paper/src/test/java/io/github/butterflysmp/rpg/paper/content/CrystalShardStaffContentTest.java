@@ -42,9 +42,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CrystalShardStaffContentTest {
 
     /** The flight numbers {@code CrystalShardCatchAngleTest} also carries. Change one, change both. */
-    static final double SPEED = 3.0;
+    // SEAT PLACEHOLDER 2026-12-19 (was the seat's 3.0): BEN 2026-12-19, "Increase the range of the ... crystal shard staff
+    // to 35 blocks", in his half second: 10 x 3.5 = 35.0.
+    static final double SPEED = 3.5;
     static final double GRAVITY = 0.0;
-    static final int LIFETIME = 10;   // Ben, 2026-11-22: 30 blocks in half a second (was the seat's 7)
+    static final int LIFETIME = 10;   // Ben, 2026-11-22: half a second (was the seat's 7); 35 blocks at 3.5 since 2026-12-19
     static final double LERP = 0.45;   // SEAT PLACEHOLDER 2026-11-21, raised from the old 0.18
     static final double ACTIVATION = 0.0;
     static final double SEARCH_RADIUS = 18.0;
@@ -114,6 +116,7 @@ class CrystalShardStaffContentTest {
         assertEquals(SPEED, p.speed(), 0.0);
         assertEquals(GRAVITY, p.gravity(), 0.0);
         assertEquals(LIFETIME, p.maxLifetimeTicks());
+        assertEquals(35.0, p.speed() * p.maxLifetimeTicks(), 0.0, "BEN 2026-12-19: 35 blocks of path");
         assertEquals("amethyst_shard", p.item(), "the body is the old shard item");
         assertEquals("crystal_trail", p.trail());
         assertEquals(new CastSpec.Homing(LERP, ACTIVATION, SEARCH_RADIUS), p.homing(), "homing kept");
