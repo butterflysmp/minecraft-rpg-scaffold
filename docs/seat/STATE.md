@@ -6450,3 +6450,32 @@ is being built: update 6's contents are Ben's to name.
   shared pins from the run, with the seat's explicit leave to push those two branches with a lease. The line will
   be a -> b -> f -> e; unbreakable and Mending go on top. A second line stays parallel for now: g (Blast Fungus, on
   `39990a41`), then Artifacts, then the three class pieces.
+
+### 2026-12-20, 11:16 (clock read). #637 (THE BLAST FUNGUS ITEM AND BEN'S TEXTURE) IS UP, READ AND RESTACKED; THE ARTIFACTS BUILDER STARTS
+
+- **PR #637, `u6/g-fungus-item` on `u6/b-armour-common`, `Tier: FULL (reason 5)`** (READ from GitHub: built as
+  `3fb90a8d` on `39990a41`, tree `aefd99d1`, 24 files). CI on #635's fix `bdcfe992`: pull_request success, push
+  success.
+- **READ BY THE SEAT, every changed main line and the pack files:** `material: popped_chorus_fruit`, `model:
+  blast_fungus`; `WeaponDefinition.model` (a 21st component, a 20-argument constructor for old callers; refuses a
+  blank name, a name outside `[a-z0-9_]+`, and a model on a Ranger weapon); the loader no longer throws for `model:`
+  without `ranger_type`; `WeaponModel.modelOf` gives `rpg:weapon/<model>`, set in `WeaponItems.mint`; three pack
+  files listed in `PackBytes.FILES`. No defect found. **EXECUTED by the seat:** the PNG's blob at the head hashes to
+  `fa1d1c7b…a6e89` (SHA-256), 333 bytes, equal to the scratch copy of Ben's file. The commit's text names no person,
+  path or address (the one match of the seat's pattern was the git author header).
+- **The builder's word:** popped chorus fruit is a plain item with no use (READ in the 26.3 jar); held Blast Fungi
+  re-mint at the join and keep id, enchants, step and gear score (a proxy-meta test; the real-item joint cannot run
+  without a server); one in a chest changes only once it is in an inventory at a join; `MintedMushroomUse` stays
+  while a red-mushroom one can exist anywhere; pack sha1 `382ea14f…` (31826 bytes) -> `66ad5c73…` (32864), so the
+  live server's pack must be swapped; five frozen gates' number tests restated for the pack line (no gate file
+  edited); 12 mutations, all red; suite core 4038, storage 138, paper 4434, 0 failures; sweep CLEAN.
+  **Its finding, not fixed:** `ServerPackCheck`'s warning lists five pack items and omits the two gilded skins and
+  now the Blast Fungus (a pinned list, quoted by `GATE-playtest.md`). **Owed:** the seat's ruling on it.
+- **Restack, by the seat:** `3fb90a8d` -> **`9f94dc78`** on `bdcfe992` (no file in common with the fix; range-diff
+  `=`; equal patch-id); pushed with a lease; wire read back.
+- **Launched:** a first-pass reviewer for #637 (Sonnet, read-only; `u6\review-fungus-item.md`: can the new material
+  be crafted, smelted or fed away; the pack paths; held items; restated tests). **The Artifacts builder** (Opus,
+  worktree; `u6\brief-artifacts.md`, 68 lines; branch `u6/h-artifacts` from `9f94dc78`, base `u6/g-fungus-item`).
+  Two writers: the joiner (f and e onto `bdcfe992`) and Artifacts.
+- **The lines now:** a -> b -> (f -> e, being joined); and b -> g -> h. They join after the first: g and h move onto
+  e, by the seat if clean, by a builder if a test conflicts.
