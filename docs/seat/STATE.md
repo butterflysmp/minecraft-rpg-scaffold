@@ -5296,3 +5296,13 @@ shoves on the Eye; the Loaded line's `44 weapons`.
 - **The seat's reading, to be told to Ben:** "Replacing it on the left click" replaces the RIDDEN left click only; unridden, the left click stays Mark. "Normal" size is `scale: 1.0`.
 - **Not Ben's yet (to be asked):** what the automatic burst aims at while he rides; the fireball's damage; its cooldown and cost; the new bolt speed.
 - A read-only searcher (Haiku, Explore) is mapping the ridden burst, the stand-down, the bolt, the fireball body, area damage, scale, the tests that pin today's numbers, the Living Lantern, the selftest and the tooltip. The brief waits on it and on Ben's answers. The piece stacks on `u5/d-party-polish` `ad8e83c1`.
+
+### 2026-12-19, 20:37 (clock read). BEN RULES THE BLAZE LANTERN'S FOUR NUMBERS (dialog answers)
+
+Ben's choices, each the option's own label, 2026-12-19:
+- **What the automatic burst aims at while he rides:** "Nearest mob (Recommended)" (it picks its own target exactly as it does unridden; it fires nothing when no mob is around).
+- **The big fireball's damage to each mob in the burst:** "60 (Recommended)" (to every mob within 3 blocks of the impact; grows with gear score like the bolts).
+- **How often, and the cost:** "5 seconds, no mana (Recommended)" (its own 5 second cooldown, separate from the automatic burst; free).
+- **Bolt speed:** "36 blocks a second (Recommended)" (`bolt_speed` 1.2 to 1.8 blocks a tick; reach stays 24 blocks).
+- So in content: fireball damage 60, radius 3 (his message), cooldown 100 ticks, no cost; `bolt_speed: 1.8`; `scale: 1.0`. Still the seat's reading, told to Ben and not contradicted: the fireball replaces the RIDDEN left click only; unridden it stays Mark.
+- The brief waits on the searcher.
