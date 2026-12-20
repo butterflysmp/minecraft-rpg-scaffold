@@ -105,10 +105,11 @@ class EnchantQuantityGateTest {
         RollPools roll = RollPools.load();
         assertTrue(roll.roster().contains(new EnchantRoll.Rollable("deft_hands",
                 io.github.butterflysmp.rpg.core.weapon.GearClass.RANGER, EnchantRoll.Requires.RELOAD)), roll.roster().toString());
-        // 2026-12-07 (E1): expanded_quiver is a leggings enchant, class armor, no requirement, on the legs slot-0 pool.
-        assertTrue(roll.roster().stream().anyMatch(r -> r.enchantId().equals("expanded_quiver")
-                && r.gearClass() == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR
-                && r.requires() == EnchantRoll.Requires.NONE && "armor_slot:legs".equals(r.weapon())), roll.roster().toString());
+        // 2026-12-07 (E1): expanded_quiver was a leggings enchant, class armor, no requirement, on the legs slot-0 pool.
+        // RESTATED 2026-12-20 (update 6; Ben: "remove them from being rolable entirely for now"): rollable: false, so it is
+        // in no roster entry at all, and neither is chronos.
+        assertTrue(roll.roster().stream().noneMatch(r -> r.enchantId().equals("expanded_quiver")
+                || r.enchantId().equals("chronos")), roll.roster().toString());
         // 2026-12-11 (U1): + durability, the fifth quantity; a crossbow (465) and a wooden sword (59) both have it.
         assertEquals(new EnchantRoll.Has(true, true, true, false, true),
                 ShippedDurability.has(roll.weapons().find("boltor").orElseThrow()));

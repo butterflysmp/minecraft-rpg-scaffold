@@ -108,6 +108,12 @@ public final class GearItems {
         if (rolled != null) {
             to.getPersistentDataContainer().set(keys.enchantRolled, PersistentDataType.BYTE, rolled);
         }
+        // THE CONVERSION STEP (2026-12-20, EnchantConversion's ladder) rides with the enchants it describes. Absent stays
+        // absent: a mint writes none, so an old item re-minted is still an old item and still converts once.
+        Integer step = from.getPersistentDataContainer().get(keys.enchantStep, PersistentDataType.INTEGER);
+        if (step != null) {
+            to.getPersistentDataContainer().set(keys.enchantStep, PersistentDataType.INTEGER, step);
+        }
     }
 
     /**

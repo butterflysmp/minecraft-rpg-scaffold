@@ -63,6 +63,11 @@ public final class GearRefresher {
             ItemStack item = contents[slot];
             if (item == null) continue;
 
+            // THE CONVERSION LADDER (2026-12-20, update 6): a held item below the current step is converted and its
+            // removed enchants' XP given back to THIS player, IN PLACE and before the re-mint below, which then renders
+            // the new state. Once: the stamp it writes is carried by every re-mint after.
+            EnchantConversionItems.convertIfDue(item, player, weapons, shields, armor, tools, adapters);
+
             ItemStack rebuilt = rebuild(item, keys.weaponId, weapons, adapters);
             if (rebuilt == null) rebuilt = rebuild(item, keys.shieldId, shields, adapters);
             if (rebuilt == null) rebuilt = rebuild(item, keys.armorId, armor, adapters);

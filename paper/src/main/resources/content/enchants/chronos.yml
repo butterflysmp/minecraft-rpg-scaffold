@@ -26,11 +26,18 @@
 # refuses without a `weapon:`).
 #
 # The gear score does NOT move these numbers.
+#
+# NOT ROLLABLE, 2026-12-20 (update 6). BEN, VERBATIM: "Move Chronos and Expanded Quiver to the common enchant pool for
+# armor", then, asked which pieces could roll them: "On second thought, remove them from being rolable entirely for now."
+# So `rollable: false`: Chronos is in no pool of any gear. Its effect and its name stay, and a chestplate that still
+# carries it keeps working until its owner's next login converts it (armour's columns 0 and 1 reroll, the XP refunded).
+# `armor_slot: chest` is REMOVED: the loader refuses it beside `rollable: false`, and armour's column 0 is a Common
+# column now. The paragraph above about armor_slot is kept as the record of how it rolled until 2026-12-20.
 display_name: "Chronos"
 # SEAT PLACEHOLDER 2026-11-28, OPEN FOR BEN. Cosmetic, and it defaults to enchanted_book when absent.
 icon: clock
 max_level: 3
 effect: cooldown_reduction
 class: armor
-armor_slot: chest
+rollable: false                    # BEN, 2026-12-20: "remove them from being rolable entirely for now"
 value_by_level: [10, 20, 30]

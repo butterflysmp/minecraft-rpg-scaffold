@@ -90,11 +90,26 @@ public final class EnchantRoll {
      */
     public enum Kind { WEAPON, UNIQUE, NORMAL }
 
-    /** The kind of slot {@code slot} is: 0 weapon-specific, 1 unique, 2 and 3 normal (W2). The one place that says so. */
+    /**
+     * The kind of slot {@code slot} is on a WEAPON, SHIELD or TOOL: 0 weapon-specific, 1 unique, 2 and 3 normal (W2). Gear
+     * of a known class asks {@link #kindOf(int, GearClass)}, which is the one place armour differs.
+     */
     public static Kind kindOf(int slot) {
         if (slot == WEAPON_SLOT) return Kind.WEAPON;
         if (slot == UNIQUE_SLOT) return Kind.UNIQUE;
         return Kind.NORMAL;
+    }
+
+    /**
+     * THE KIND OF SLOT {@code slot} IS ON GEAR OF CLASS {@code gearClass}. ARMOUR'S FOUR COLUMNS ARE ALL NORMAL (Ben,
+     * 2026-12-20: <i>"Armor's First and Second column become common enchants as well. Affected columns should reroll"</i>),
+     * the elytra included (its class is ARMOR). Every other class, and null, keeps {@link #kindOf(int)}'s columns. The ONE
+     * place a column's kind depends on the gear: the roll ({@link #poolForSlot}), the table's headers and the tooltip's
+     * colours all ask here.
+     */
+    public static Kind kindOf(int slot, GearClass gearClass) {
+        if (gearClass == GearClass.ARMOR) return Kind.NORMAL;
+        return kindOf(slot);
     }
 
     /**
@@ -346,10 +361,13 @@ public final class EnchantRoll {
         }
     }
 
-    /** The pool slot {@code slot} draws from: {@link #kindOf} decides which of the three. */
+    /**
+     * The pool slot {@code slot} draws from: {@link #kindOf(int, GearClass)} decides which of the three, so on ARMOUR every
+     * slot draws the normal pool (2026-12-20).
+     */
     public static List<Rollable> poolForSlot(int slot, String gearId, Optional<String> element, Has held,
                                              GearClass heldClass, List<Rollable> roster) {
-        return switch (kindOf(slot)) {
+        return switch (kindOf(slot, heldClass)) {
             case WEAPON -> weaponPoolFor(gearId, held, heldClass, roster);
             case UNIQUE -> uniquePoolFor(element, held, heldClass, roster);
             case NORMAL -> normalPoolFor(held, heldClass, roster);

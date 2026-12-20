@@ -33,7 +33,7 @@ class TooltipRedrawSitesTest {
      *  RECOUNTED 2026-11-30 from this scan's own T9 lines on feat/accessory-enchants: 11, the two new ones
      *  AccessoryItems.mint (a declared enchant's minted state) and AccessoryItems.remint (its honoured level), each read
      *  and each followed by refreshLore. */
-    static final int EXPECTED_SITES = 11;
+    static final int EXPECTED_SITES = 12;   // RECOUNTED 2026-12-20 (update 6): + EnchantConversionItems.convertIfDue's write, read and followed by refreshLore (11 -> 12)
 
     private static final Pattern WRITE = Pattern.compile(
             "(EnchantItems|GearScoreItems)\\.(write|clear)\\(|^\\s*write\\(meta, rolled,");

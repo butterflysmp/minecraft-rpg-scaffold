@@ -102,9 +102,24 @@ public final class EnchantRollItems {
         // column and Efficiency in its normal ones). Relying on the neighbour would have worked for three gear kinds and
         // silently skipped the fourth -- and this render is also what writes a tool's carried vanilla enchantments.
         item.editMeta(meta -> {
+            // A NEW ITEM IS ROLLED UNDER TODAY'S RULES, so it is stamped at the current conversion step and is never
+            // converted (2026-12-20, the seat's ladder; EnchantConversion).
+            EnchantConversionItems.stamp(meta, io.github.butterflysmp.rpg.core.enchant.EnchantConversion.CURRENT_STEP,
+                    adapters.keys());
             EnchantItems.write(meta, rolled, adapters.keys());
             GearItems.refreshLore(meta, definition, adapters);
         });
+    }
+
+    /**
+     * THE ORDINARY ROLL OF {@code item} UNDER TODAY'S RULES, written nowhere (2026-12-20): what a conversion step that
+     * rerolls takes its columns from ({@code EnchantConversionItems}). The same call {@link #rollOnAcquire} makes, with
+     * the held item's own durability, so a converted column is drawn exactly as a new item's would be.
+     */
+    public static EnchantState freshRoll(ItemStack item, GearDefinition definition, AdapterContext adapters) {
+        GearClass gearClass = GearItems.gearClassOf(definition);
+        return EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides, durable(item)), gearClass, roster(adapters),
+                adapters.enchants().candidates(), () -> ThreadLocalRandom.current().nextDouble());
     }
 
     /**
@@ -226,6 +241,9 @@ public final class EnchantRollItems {
     public static List<Rollable> roster(java.util.Collection<EnchantDefinition> enchants) {
         List<Rollable> roster = new ArrayList<>();
         for (EnchantDefinition definition : enchants) {
+            // rollable: false (2026-12-20; Ben, of Chronos and Expanded Quiver: "remove them from being rolable entirely for
+            // now") is in NO pool: the roster is what every pool is built from, so leaving it out here is the whole rule.
+            if (!definition.rollable()) continue;
             List<String> keys = definition.armorSlot() != null
                     ? List.of(EnchantRoll.armorSlotPool(definition.armorSlot()))
                     : definition.weapons();

@@ -215,15 +215,15 @@ public final class EnchantMenuLayout {
      * enchant", "No piece enchant", "No unique enchant") would have contradicted the header over them. Index 0 reads "No
      * unique enchant" for every kind, its lore line by kind (armour's piece-specific E1 pool keeps its own line); index 1
      * reads "No elemental enchant" for every kind. These replace the seat's placeholders of 2026-11-23 and 2026-11-25.
+     * (2026-12-20, update 6: armour has no index 0 or 1 marker at all now; its four columns are Common.)
      *
      * @param gearClass the placed gear's class, or null for none (the weapon's words)
      */
     public static Optional<EmptyMarker> emptyMarkerFor(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass gearClass) {
-        boolean armor = gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR;
-        return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
-            case WEAPON -> Optional.of(armor
-                    ? new EmptyMarker("No unique enchant", "Nothing is tied to this armor slot yet.")
-                    : new EmptyMarker("No unique enchant", "Nothing is tied to this weapon yet."));
+        // 2026-12-20 (update 6): ARMOUR'S FOUR COLUMNS ARE COMMON (kindOf(slot, ARMOR) is NORMAL), so armour shows no
+        // marker in any column; its piece-specific line ("Nothing is tied to this armor slot yet.") went with the column.
+        return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot, gearClass)) {
+            case WEAPON -> Optional.of(new EmptyMarker("No unique enchant", "Nothing is tied to this weapon yet."));
             case UNIQUE -> Optional.of(new EmptyMarker("No elemental enchant",
                     "Nothing is tied to this item's element yet."));
             case NORMAL -> Optional.empty();
@@ -283,7 +283,8 @@ public final class EnchantMenuLayout {
         if (gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY) {
             return slot == 0 ? ColumnPane.YELLOW : ColumnPane.WHITE;
         }
-        return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
+        // 2026-12-20 (update 6): by the GEAR's columns, so all four of armour's are white (Common).
+        return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot, gearClass)) {
             case WEAPON -> ColumnPane.YELLOW;
             case UNIQUE -> ColumnPane.BLUE;
             case NORMAL -> ColumnPane.WHITE;
@@ -408,8 +409,8 @@ public final class EnchantMenuLayout {
      * with info about what that column is"</i>). Its NAME and COLOUR are Ben's (a dye until 2026-12-20, a stained glass pane since: {@link #columnPane}); its lore lines are SEAT PLACEHOLDERS
      * 2026-12-19, OPEN FOR BEN:
      * <ul>
-     *   <li>"Unique Enchants": "Enchants only this item can roll." (armour in the input: "Enchants only this armor slot can
-     *       roll.")</li>
+     *   <li>"Unique Enchants": "Enchants only this item can roll." (until 2026-12-20, armour in the input read "Enchants
+     *       only this armor slot can roll."; since then armour's four headers are all "Common Enchants")</li>
      *   <li>"Elemental Enchants": "Enchants tied to this item's element."</li>
      *   <li>"Common Enchants": "Enchants any gear of this class can roll."</li>
      *   <li>then, on every header, {@link #HEADER_LAST_LINE}.</li>
@@ -424,13 +425,14 @@ public final class EnchantMenuLayout {
             return Header.of(headerSlotFor(slot), columnPane(slot, gearClass), slot == 0 ? "Unique Enchants" : "Common Enchants",
                     java.util.List.of(ACCESSORY_HEADER_LINE, HEADER_LAST_LINE));
         }
-        boolean armor = gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR;
         String name;
         String line;
-        switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
+        // 2026-12-20 (update 6): by the GEAR's columns, so armour's four are all "Common Enchants" with the Common line;
+        // its piece-specific line ("Enchants only this armor slot can roll.") went with the column.
+        switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot, gearClass)) {
             case WEAPON -> {
                 name = "Unique Enchants";
-                line = armor ? "Enchants only this armor slot can roll." : "Enchants only this item can roll.";
+                line = "Enchants only this item can roll.";
             }
             case UNIQUE -> {
                 name = "Elemental Enchants";

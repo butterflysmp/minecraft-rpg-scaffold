@@ -190,13 +190,14 @@ class ManaBatteryTest {
             assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
                     EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
-            assertEquals(a.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.CHEST ? List.of("chronos")   // 2026-11-28: + chronos (T1)
-                            : a.slot() == io.github.butterflysmp.rpg.core.weapon.ArmorSlot.LEGS ? List.of("expanded_quiver")   // 2026-12-07 (E1)
-                            : List.of(),
-                    EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(a), new EnchantRoll.Has(false, false, false, false, true),
-                    GearClass.ARMOR, roster).stream().map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ": slot 0");
-            assertEquals(List.of(), EnchantRoll.uniquePoolFor(a.gearElement(), new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR,
-                    roster), a.id() + ": slot 1");
+            // RESTATED 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well"):
+            // slots 0 and 1 draw this same pool now, so mana_battery can roll in all four columns. Until then slot 0 held
+            // chronos (chest) or expanded_quiver (legs), both unrollable since, and slot 1 nothing.
+            for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
+                assertTrue(EnchantRoll.poolForSlot(slot, EnchantRollItems.slotZeroKey(a), a.gearElement(),
+                        new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
+                        .anyMatch(x -> x.enchantId().equals("mana_battery")), a.id() + ": slot " + slot);
+            }
             checked++;
         }
         assertEquals(37, checked, "the control: every shipped piece was asked (RESTATED 2026-12-19: + the elytra, 36 -> 37; RESTATED 2026-12-19: + voidren, 32 -> 36; 2026-12-03: + wither_rot)");

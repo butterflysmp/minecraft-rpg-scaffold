@@ -64,29 +64,99 @@ class ArmorPoolsTest {
     }
 
     @Test
-    void everyShippedArmorPieceHasTwoEmptyColumnsAndTheFiveNormals() {
+    void everyShippedArmorPiecesFourColumnsAreTheOneCommonPool() {   // "...HasTwoEmptyColumnsAndTheFiveNormals" until 2026-12-20
         List<String> warnings = new ArrayList<>();
         EnchantRegistry r = enchants(Path.of("src", "main", "resources", "content", "enchants").toFile(), warnings);
         assertEquals(50, r.all().size(), "2026-12-18 (R1): + voidpiercer, 50 (RESTATED: 49 -> 50; ls content/enchants/*.yml | wc -l = 50); 2026-12-17: + silk_touch, + fortune, + efficiency, 49 (RESTATED: 46 -> 49; ls content/enchants/*.yml | wc -l = 49); 2026-12-14: + lunge, 46 (RESTATED: 45 -> 46; ls content/enchants/*.yml | wc -l = 46); 2026-12-12 (P1): + piercing, 45 (RESTATED: 44 -> 45; ls content/enchants/*.yml | wc -l); 2026-12-12: + heavy_shots, 44 (RESTATED, B7: 43 -> 44; ls content/enchants/*.yml | wc -l); 2026-12-08: + soul_bond, 43 (ls content/enchants/*.yml | wc -l); 2026-12-08: + empower, + thick_skin, 42 (ls content/enchants/*.yml | wc -l); 2026-12-07: + extended_mag, 40 (ls content/enchants/*.yml | wc -l); 2026-12-01: + blink, + mirage, + blink_range, 39 (ls content/enchants/*.yml | wc -l); 2026-12-01: + radiant_pulse, + pulsar, + overflow, + refund, 36 (ls content/enchants/*.yml | wc -l); 2026-11-30: + one_of_us, 32 (ls content/enchants/*.yml | wc -l); 2026-11-28: + soul_bank, 31 (ls content/enchants/*.yml | wc -l); 2026-11-28: + chronos, 30 (ls content/enchants/*.yml | wc -l); 2026-11-28: + recovery, 29 (ls content/enchants/*.yml | wc -l); 2026-11-27: + mana_battery, 28 (ls content/enchants/*.yml | wc -l); 2026-11-26: + fast_and_fungal, + cluster_bombs, + drumming_beat, 27 (ls content/enchants/*.yml | wc -l; 26 at 921c953c, 24 at fcfbefbb); CONTROL: the 24 shipped enchants loaded (2026-11-25: + sharpened_glass, 23 at 9a6ed020): " + warnings);
         var roster = EnchantRollItems.roster(r.all());
         var armor = new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor"));
         int checked = 0;
+        // RESTATED 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well", and of
+        // Chronos and Expanded Quiver, "remove them from being rolable entirely for now"): EVERY COLUMN OF EVERY SHIPPED
+        // PIECE, the elytra included, is the one normal pool below. Until then slot 0 was the armor-slot pool (chronos on a
+        // chestplate, expanded_quiver on leggings) and slot 1 the (always empty) element pool.
+        List<String> common = List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking");
+        java.util.Map<ArmorSlot, Integer> bySlot = new java.util.EnumMap<>(ArmorSlot.class);
         for (ArmorDefinition piece : armor.all()) {
-            String key = EnchantRollItems.slotZeroKey(piece);
-            assertEquals(EnchantRoll.armorSlotPool(piece.slot()), key, piece.id() + ": slot 0 rolls by its armor slot");
-            // 2026-11-28 (Chronos, T1; Ben: "Chestplate only"): the first piece-specific enchant ships, on chestplates.
-            // 2026-12-07 (E1; Ben: Expanded Quiver moves to leggings): expanded_quiver on leggings.
-            assertEquals(piece.slot() == ArmorSlot.CHEST ? List.of("chronos")
-                            : piece.slot() == ArmorSlot.LEGS ? List.of("expanded_quiver") : List.of(),
-                    ids(EnchantRoll.weaponPoolFor(key, new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster)),
-                    piece.id() + ": slot 0, piece-specific: chronos on a chestplate, expanded_quiver on leggings, none elsewhere");
-            assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(piece.gearElement(), new EnchantRoll.Has(false, false, false, false, true),
-                    GearClass.ARMOR, roster)), piece.id() + ": slot 1, element-specific: armor has no element (E2)");
-            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
-                    ids(EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster)), piece.id());
+            var has = ShippedDurability.has(piece);
+            assertTrue(has.durability(), piece.id() + ": every shipped piece is durable, so unbreaking is in its pool");
+            for (int column = 0; column < EnchantRoll.SLOTS; column++) {
+                assertEquals(common, ids(EnchantRoll.poolForSlot(column, EnchantRollItems.slotZeroKey(piece), piece.gearElement(),
+                        has, GearClass.ARMOR, roster)), piece.id() + " column " + column);
+            }
+            bySlot.merge(piece.slot(), 1, Integer::sum);
             checked++;
         }
         assertEquals(37, checked, "the control: every shipped piece was asked (RESTATED 2026-12-19: + the elytra, 36 -> 37; RESTATED 2026-12-19: + voidren, 32 -> 36; 2026-12-03: + wither_rot)");
+        assertEquals(java.util.Map.of(ArmorSlot.HEAD, 9, ArmorSlot.CHEST, 10, ArmorSlot.LEGS, 9, ArmorSlot.FEET, 9), bySlot,
+                "the control: head, chest (the elytra among them), legs and feet were each asked");
+    }
+
+    /**
+     * B2 (2026-12-20; Ben: "On second thought, remove them from being rolable entirely for now."): NEITHER CHRONOS NOR
+     * EXPANDED QUIVER IS IN ANY POOL OF ANY SHIPPED GEAR, in any column. Both still load (their effects stay).
+     */
+    @Test
+    void neitherChronosNorExpandedQuiverIsInAnyPoolOfAnyShippedGear() {
+        EnchantRegistry r = enchants(Path.of("src", "main", "resources", "content", "enchants").toFile(), new ArrayList<>());
+        assertTrue(r.find("chronos").isPresent() && r.find("expanded_quiver").isPresent(), "both still load");
+        assertTrue(!r.find("chronos").orElseThrow().rollable() && !r.find("expanded_quiver").orElseThrow().rollable());
+        var roster = EnchantRollItems.roster(r.all());
+        assertTrue(roster.stream().anyMatch(x -> x.enchantId().equals("protection")), "the control: the roster is not empty");
+        var gear = new ArrayList<io.github.butterflysmp.rpg.core.weapon.GearDefinition>();
+        gear.addAll(new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor")).all());
+        gear.addAll(new WeaponLoader(quiet(new ArrayList<>()))
+                .loadAll(Path.of("src", "main", "resources", "content", "weapons").toFile()).all());
+        gear.addAll(new ShieldLoader(quiet(new ArrayList<>()))
+                .loadAll(Path.of("src", "main", "resources", "content", "shields").toFile()).all());
+        int asked = 0;
+        for (var g : gear) {
+            var cls = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(g);
+            for (int column = 0; column < EnchantRoll.SLOTS; column++) {
+                List<String> pool = ids(EnchantRoll.poolForSlot(column, EnchantRollItems.slotZeroKey(g), g.gearElement(),
+                        EnchantRoll.Has.EVERY, cls, roster));
+                assertTrue(!pool.contains("chronos") && !pool.contains("expanded_quiver"), g.id() + " column " + column + ": " + pool);
+                asked++;
+            }
+        }
+        // READ off this test's first run, 2026-12-20: 83 pieces of gear (37 armour, the weapons, the shields) x 4 columns.
+        assertEquals(332, asked, "the control: every shipped weapon, shield and armour piece's four pools were asked");
+        // Mutation: drop the roster's rollable filter -> chronos is a normal armour enchant again (it has no armor_slot) ->
+        // reddens on the first armour piece.
+    }
+
+    /**
+     * B2's key (2026-12-20): {@code rollable: false} loads beside {@code class: armor} alone, and is refused, by name, beside
+     * every key that places an enchant in a pool, and when it is not a boolean. Only this test exercises those arms.
+     */
+    @Test
+    void theLoaderRefusesRollableFalseBesideAPoolKeyOrAsANonBoolean() throws IOException {
+        String stat = "display_name: \"V\"\nmax_level: 3\neffect: defense\nvalue_by_level: [1, 2, 3]\n";
+        String[][] bad = {
+                {stat + "class: armor\nrollable: false\narmor_slot: head\n", "armor_slot"},
+                {stat + "class: armor\nrollable: false\nelement: fire\n", "element"},
+                {stat + "class: armor\nrollable: maybe\n", "true or false"},
+                {"display_name: \"V\"\nmax_level: 3\neffect: damage\nvalue_by_level: [1, 2, 3]\nclass: melee\nrollable: false\n"
+                        + "weapon: iron_sword\n", "weapon"},
+                {"display_name: \"V\"\nmax_level: 3\neffect: damage\nvalue_by_level: [1, 2, 3]\nclass: melee\nrollable: false\n"
+                        + "weapon: iron_sword\nguaranteed: true\n", "guaranteed"},
+        };
+        for (String[] row : bad) {
+            Path one = Files.createTempDirectory(dir, "bad");
+            Files.writeString(one.resolve("v.yml"), row[0], StandardCharsets.UTF_8);
+            List<String> warnings = new ArrayList<>();
+            assertEquals(0, enchants(one.toFile(), warnings).all().size(), "refused: " + row[0].replace('\n', '|'));
+            assertTrue(warnings.stream().anyMatch(w -> w.contains("Skipping malformed enchant") && w.contains("rollable")
+                    && w.contains(row[1])), row[1] + ": " + warnings);
+        }
+        // POSITIVE CONTROL: rollable: false alone loads, and is in no pool; rollable: true is every enchant before it.
+        Path good = Files.createTempDirectory(dir, "good");
+        Files.writeString(good.resolve("v.yml"), stat + "class: armor\nrollable: false\n", StandardCharsets.UTF_8);
+        Files.writeString(good.resolve("w.yml"), stat + "class: armor\nrollable: true\n", StandardCharsets.UTF_8);
+        EnchantRegistry r = enchants(good.toFile(), new ArrayList<>());
+        assertEquals(2, r.all().size());
+        assertEquals(List.of("w"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, GearClass.ARMOR,
+                EnchantRollItems.roster(r.all()))));
     }
 
     private void write(String name, String yaml) throws IOException {

@@ -128,11 +128,16 @@ class EnchantRollWeaponTest {
 
     @Test
     void gearThatIsNotAWeaponRollsSlotZeroEmpty() {
-        EnchantState state = EnchantRoll.roll("iron_chestplate", Optional.empty(), Has.NOTHING, GearClass.ARMOR, ROSTER,
+        // 2026-12-20 (update 6): a SHIELD. Armour's four columns are all Common now, so it fills slot 0 (below).
+        EnchantState state = EnchantRoll.roll("iron_shield", Optional.empty(), Has.NOTHING, GearClass.SHIELD, ROSTER,
                 ALWAYS_THREE, () -> 0.0);
         assertEquals(List.of(), ids(state.slots().get(0)));
         assertEquals(List.of(), ids(state.slots().get(1)));
         assertEquals(List.of("unbreaking"), ids(state.slots().get(2)), "the control");
+        EnchantState armour = EnchantRoll.roll("iron_chestplate", Optional.empty(), Has.NOTHING, GearClass.ARMOR, ROSTER,
+                ALWAYS_THREE, () -> 0.0);
+        assertEquals(List.of("unbreaking"), ids(armour.slots().get(0)), "armour: column 0 draws the normal pool");
+        assertEquals(List.of("unbreaking"), ids(armour.slots().get(1)), "armour: column 1 draws the normal pool");
     }
 
     /** Over 2,000 seeded rolls: every candidate's kind is its slot's kind, and every kind was rolled at least once. */

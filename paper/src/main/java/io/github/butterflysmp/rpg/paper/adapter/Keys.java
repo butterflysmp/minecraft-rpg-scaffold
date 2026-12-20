@@ -346,6 +346,16 @@ public final class Keys {
     public final NamespacedKey enchantRolled;
 
     /**
+     * THE CONVERSION STEP an item's enchants are at (an INTEGER; ABSENT MEANS 0), the seat's mechanism ruling of
+     * 2026-12-20 for update 6: {@code core/enchant/EnchantConversion}'s ladder. Stamped with
+     * {@code EnchantConversion.CURRENT_STEP} when an item is rolled ({@code EnchantRollItems.rollOnAcquire}) and when it is
+     * converted ({@code EnchantConversionItems}); carried by every re-mint beside {@link #enchantRolled}
+     * ({@code GearItems.carryEnchants}). It is what makes a conversion, and its XP refund, happen exactly once. A mint
+     * never writes it: a re-mint calls mint, so a stamp there would mark every old item converted without converting it.
+     */
+    public final NamespacedKey enchantStep;
+
+    /**
      * How many rounds a quiver weapon currently holds (an INTEGER). Per ITEM, and the first PDC value
      * in this repository that CHANGES IN PLAY -- every other per-item key here is written once at
      * acquisition and then only carried.
@@ -590,6 +600,7 @@ public final class Keys {
         this.waypointMarker = new NamespacedKey(plugin, "waypoint_marker");
         this.enchantData = new NamespacedKey(plugin, "enchant_data");
         this.enchantRolled = new NamespacedKey(plugin, "enchant_rolled");
+        this.enchantStep = new NamespacedKey(plugin, "enchant_step");
         this.quiverLoaded = new NamespacedKey(plugin, "quiver_loaded");
         this.quiverCapacity = new NamespacedKey(plugin, "quiver_capacity");
         this.quiverReloadStartedAt = new NamespacedKey(plugin, "quiver_reload_started_at");

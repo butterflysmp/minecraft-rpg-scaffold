@@ -197,7 +197,22 @@ public final class EnchantLoader {
                 s.getString("icon", EnchantDefinition.DEFAULT_ICON),
                 requires(s.getString("requires"), id),
                 element, weapons, behaviour(s, id, weapon), guaranteed(s, id),
-                armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id));
+                armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id), rollable(s, id));
+    }
+
+    /**
+     * {@code rollable: false} or absent (true), 2026-12-20 (Ben, of Chronos and Expanded Quiver: "On second thought, remove
+     * them from being rolable entirely for now."). False keeps the enchant out of every roll pool; it still loads, names,
+     * renders and acts. A MECHANICAL key, refused by name when it is not a YAML boolean, as {@link #guaranteed}; the record
+     * refuses it beside {@code guaranteed: true}, {@code weapon:}, {@code element:} and {@code armor_slot:}.
+     */
+    private static boolean rollable(ConfigurationSection s, String id) {
+        if (!s.contains("rollable")) return true;
+        if (!s.isBoolean("rollable")) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares rollable: '" + s.get("rollable")
+                    + "'; it must be true or false");
+        }
+        return s.getBoolean("rollable");
     }
 
     /**

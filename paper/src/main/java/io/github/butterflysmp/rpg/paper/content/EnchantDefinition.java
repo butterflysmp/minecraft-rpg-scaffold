@@ -76,7 +76,24 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                                 io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour behaviour,
                                 boolean guaranteed,
                                 io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
-                                List<String> abilityDescription) {
+                                List<String> abilityDescription,
+                                boolean rollable) {
+
+    /**
+     * EVERY ENCHANT BEFORE 2026-12-20 IS ROLLABLE: the record's shape until then, with {@code rollable} true. {@code
+     * rollable} (YAML {@code rollable: false}; Ben, 2026-12-20, of Chronos and Expanded Quiver: <i>"On second thought,
+     * remove them from being rolable entirely for now."</i>): false keeps a loaded enchant out of EVERY roll pool, for
+     * every gear, while its effect, its name and an item that already carries it keep working.
+     */
+    public EnchantDefinition(String id, String displayName, int maxLevel, EnchantEffect effect, GearClass gearClass,
+                             List<Integer> valueByLevel, String icon,
+                             io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires requires, String element,
+                             List<String> weapons, io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour behaviour,
+                             boolean guaranteed, io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
+                             List<String> abilityDescription) {
+        this(id, displayName, maxLevel, effect, gearClass, valueByLevel, icon, requires, element, weapons, behaviour,
+                guaranteed, armorSlot, abilityDescription, true);
+    }
 
     /**
      * THE WEAPONS A WEAPON-SLOT ENCHANT BELONGS TO, AS ONE ID (the seat's B6, 2026-12-12, widened {@code weapon:} from one
@@ -274,6 +291,25 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         if (armorSlot != null && element != null) {
             throw new IllegalArgumentException("enchant '" + id + "' declares both armor_slot: and element: " + element
                     + "; a piece-specific enchant is never also unique");
+        }
+        // rollable: false (2026-12-20) keeps an enchant out of every pool. Each key below names a pool or a place in one, so
+        // with rollable: false it contradicts itself: refused by name rather than loaded as an enchant that says two things.
+        if (!rollable && guaranteed) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares rollable: false and guaranteed: true; a"
+                    + " guaranteed enchant is always offered, and one that is not rollable is never offered");
+        }
+        if (!rollable && !weapons.isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares rollable: false and weapon: " + named(weapons)
+                    + "; weapon: places it in a pool it can never be rolled from");
+        }
+        if (!rollable && element != null) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares rollable: false and element: " + element
+                    + "; element: places it in a pool it can never be rolled from");
+        }
+        if (!rollable && armorSlot != null) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares rollable: false and armor_slot: "
+                    + armorSlot.name().toLowerCase(java.util.Locale.ROOT)
+                    + "; armor_slot: places it in a pool it can never be rolled from");
         }
         if (armorSlot != null && gearClass != GearClass.ARMOR) {
             throw new IllegalArgumentException("enchant '" + id + "' declares armor_slot: but class: "

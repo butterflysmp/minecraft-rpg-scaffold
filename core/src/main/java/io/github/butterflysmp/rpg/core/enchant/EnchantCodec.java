@@ -150,6 +150,16 @@ public final class EnchantCodec {
         return java.util.Optional.of(encode(capped));
     }
 
+    /**
+     * IS {@code raw} A STRING OF THIS GRAMMAR'S VERSION (2026-12-20, the conversion ladder): true for a {@code v1} string,
+     * false for null, blank, or any other version. A conversion rewrites only a string this build reads; one of another
+     * version is carried raw, as {@link #recapped} carries it.
+     */
+    public static boolean readable(String raw) {
+        if (raw == null || raw.isBlank()) return false;
+        return VERSION.equals(raw.split(Pattern.quote(String.valueOf(SLOT)), -1)[0]);
+    }
+
     private static EnchantSlot decodeSlot(String raw) {
         int split = raw.indexOf(ACTIVE);
         // No active-index separator at all: not a slot this grammar can read. An empty slot loses

@@ -1,0 +1,151 @@
+package io.github.butterflysmp.rpg.core.enchant;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * THE CONVERSION LADDER: what happens, once, to the enchants of gear a player ALREADY HOLDS when an update changes the
+ * rules they were rolled under (the seat's mechanism ruling, 2026-12-20, for update 6).
+ *
+ * <p>Each change is a numbered STEP. An item records the last step applied to it in one integer key (paper's
+ * {@code Keys.enchantStep}; absent means 0). A newly rolled item is stamped with {@link #CURRENT_STEP} and so is never
+ * converted; an item below it has each missing step applied IN ORDER, then is stamped. Stamping is what makes a
+ * conversion, and its refund, happen exactly once. The next piece of update 6 adds step 2 here: one more case in
+ * {@link #applyStep}, and {@link #CURRENT_STEP} moves to 2.
+ *
+ * <h2>STEP 1 (Ben, 2026-12-20)</h2>
+ *
+ * <i>"Armor's First and Second column become common enchants as well. Affected columns should reroll"</i>, and, asked what
+ * happens to XP spent on a removed enchant, <i>"Give the XP back (Recommended)"</i>. On an ARMOUR piece (the elytra
+ * included) columns 0 and 1 are replaced by a fresh roll's columns 0 and 1 (the ordinary roll: locked candidates,
+ * nothing active), and every level the player had unlocked in them is refunded. Columns 2 and 3 are not touched. Any
+ * other gear passes through step 1 unchanged (and is stamped by the caller).
+ *
+ * <h2>THE REFUND: LIST PRICE, IN FULL</h2>
+ *
+ * Nothing records what a player actually paid ({@link GrindstoneRefund}'s class note: the table charges and writes no
+ * ledger). So, SEAT PLACEHOLDER 2026-12-20: every level unlocked refunds its full undiscounted price,
+ * {@code EnchantCost.xpPoints(rung, 0)} for each rung {@code 1..level} INCLUSIVE (352, then 910, then 2920 points: 4182 for
+ * a level III). It is NOT the grindstone's 35%: this is giving back what a removal took, not a strip.
+ *
+ * <p>Pure, so every rule above is unit-tested; the item read, the write, the XP grant and the chat line are paper's
+ * ({@code EnchantConversionItems}).
+ */
+public final class EnchantConversion {
+
+    private EnchantConversion() {}
+
+    /** The step a newly rolled item is stamped with, and the one every held item is brought up to. */
+    public static final int CURRENT_STEP = 1;
+
+    /** Step 1 rerolls this many leading columns of an armour piece: columns 0 and 1 (Ben's "First and Second column"). */
+    public static final int STEP_ONE_COLUMNS = 2;
+
+    /** One candidate a step took off the item: its column, its id and the level it had (0 for a locked one). */
+    public record Removed(int column, String enchantId, int level) {}
+
+    /**
+     * What converting did: the step the item was at and the step it is at now, its new state, every candidate removed,
+     * and the XP points owed back for them.
+     */
+    public record Result(int fromStep, int toStep, EnchantState state, List<Removed> removed, int refundPoints) {
+        public Result {
+            removed = List.copyOf(removed);
+        }
+    }
+
+    /**
+     * IS THIS ITEM DUE A CONVERSION. All four must hold: a player holds it to be refunded ({@code holderKnown}: with no
+     * player, the item is left unconverted AND unstamped until one does, B6); it has been rolled (an item that was never
+     * rolled has no columns to convert); its enchant blob is one this build reads ({@code readable}: a blob of another
+     * version is carried raw and never rewritten); and its stamp is below {@link #CURRENT_STEP}.
+     */
+    public static boolean due(int stamped, boolean rolled, boolean readable, boolean holderKnown) {
+        return holderKnown && rolled && readable && stamped < CURRENT_STEP;
+    }
+
+    /**
+     * Apply every step above {@code stamped}, in order, up to {@link #CURRENT_STEP}. An item already at (or above: a later
+     * build's) the current step comes back unchanged with nothing removed, and {@code freshRoll} is never called.
+     *
+     * @param stamped   the item's recorded step; absent is 0, and a negative one reads as 0
+     * @param state     the item's enchant state as read
+     * @param armour    whether the gear's class is ARMOR (the elytra included)
+     * @param freshRoll the ordinary roll of this piece, under the rules as they are NOW; called at most once per step
+     *                  that rerolls
+     */
+    public static Result convert(int stamped, EnchantState state, boolean armour, Supplier<EnchantState> freshRoll) {
+        if (state == null) throw new IllegalArgumentException("state required");
+        if (freshRoll == null) throw new IllegalArgumentException("a fresh roll is required");
+        int from = Math.max(0, stamped);
+        if (from >= CURRENT_STEP) return new Result(stamped, stamped, state, List.of(), 0);
+        EnchantState now = state;
+        List<Removed> removed = new ArrayList<>();
+        for (int step = from + 1; step <= CURRENT_STEP; step++) {
+            now = applyStep(step, now, armour, freshRoll, removed);
+        }
+        return new Result(from, CURRENT_STEP, now, removed, refundFor(removed));
+    }
+
+    /** ONE STEP. Each step is named here; a step with no case is a build that forgot to write it, and it throws. */
+    private static EnchantState applyStep(int step, EnchantState state, boolean armour, Supplier<EnchantState> freshRoll,
+                                          List<Removed> removed) {
+        return switch (step) {
+            case 1 -> stepOne(state, armour, freshRoll, removed);
+            default -> throw new IllegalStateException("no conversion step " + step + " is written");
+        };
+    }
+
+    /** Step 1: an armour piece's columns 0 and 1 rolled afresh; anything else unchanged. */
+    private static EnchantState stepOne(EnchantState state, boolean armour, Supplier<EnchantState> freshRoll,
+                                        List<Removed> removed) {
+        if (!armour) return state;
+        EnchantState fresh = freshRoll.get();
+        List<EnchantSlot> slots = new ArrayList<>(state.slots());
+        // An item rolled with fewer columns than two (none ships) gains the empty ones it lacks, so column 1 has a place.
+        while (slots.size() < STEP_ONE_COLUMNS) slots.add(EnchantSlot.empty());
+        for (int column = 0; column < STEP_ONE_COLUMNS; column++) {
+            for (EnchantCandidate c : slots.get(column).candidates()) {
+                removed.add(new Removed(column, c.enchantId(), c.level()));
+            }
+            slots.set(column, column < fresh.slots().size() ? fresh.slots().get(column) : EnchantSlot.empty());
+        }
+        return new EnchantState(slots);
+    }
+
+    /**
+     * THE REFUND for {@code removed}: every level each had unlocked, at full list price, summed. A locked candidate (level
+     * 0) adds nothing. INCLUSIVE rungs, for the reason {@link GrindstoneRefund} gives at length.
+     */
+    public static int refundFor(List<Removed> removed) {
+        int total = 0;
+        for (Removed r : removed) {
+            for (int rung = 1; rung <= r.level(); rung++) total += EnchantCost.xpPoints(rung, 0);
+        }
+        return total;
+    }
+
+    /**
+     * THE CHAT LINE to the player, for a conversion that paid a refund (SEAT PLACEHOLDER 2026-12-20, the seat's words).
+     */
+    public static String chatLine(String itemName, int refundPoints) {
+        return "Enchants changed on your " + itemName + ". Refunded " + refundPoints + " XP.";
+    }
+
+    /**
+     * THE SERVER LOG LINE, one per converted item, refund or not: the player, the item id, the steps, each removed
+     * candidate with its column and level, and the points refunded. The shape a gate reads.
+     */
+    public static String logLine(String player, String itemId, Result result) {
+        StringBuilder removed = new StringBuilder("[");
+        for (int i = 0; i < result.removed().size(); i++) {
+            Removed r = result.removed().get(i);
+            if (i > 0) removed.append(", ");
+            removed.append(r.enchantId()).append('=').append(r.level()).append("@col").append(r.column());
+        }
+        removed.append(']');
+        return "ENCHANT-CONVERT player=" + player + " item=" + itemId + " step=" + result.fromStep() + "->"
+                + result.toStep() + " removed=" + removed + " refunded=" + result.refundPoints();
+    }
+}

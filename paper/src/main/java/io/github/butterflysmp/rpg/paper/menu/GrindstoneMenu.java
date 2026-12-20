@@ -15,6 +15,7 @@ import io.github.butterflysmp.rpg.paper.scheduler.TaskHandle;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryRefusals;
 import io.github.butterflysmp.rpg.paper.weapon.AccessoryItems;
 import io.github.butterflysmp.rpg.paper.weapon.ArmorItems;
+import io.github.butterflysmp.rpg.paper.weapon.EnchantConversionItems;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
 import io.github.butterflysmp.rpg.paper.weapon.GearItems;
 import io.github.butterflysmp.rpg.paper.weapon.ShieldItems;
@@ -319,6 +320,16 @@ public final class GrindstoneMenu extends Menu {
         // ONLY LIME ACTS. Gray and yellow are silent no-ops -- the button has already said why.
         if (!GrindstoneButton.acts(face)) return;
 
+        // THE CONVERSION LADDER FIRST (2026-12-20, update 6; the seat's B6: "Where a player is known, convert and refund").
+        // A tray item not yet converted is converted, its removed enchants refunded IN FULL to the viewer, and the press is
+        // void: the strip's 35% would otherwise be priced on enchants the conversion takes back at 100%. He presses again.
+        if (convertTray()) {
+            rearm();
+            refreshConfirm();
+            viewer.updateInventory();
+            return;
+        }
+
         List<EnchantState> tray = trayStates();
         int refund = GrindstoneRefund.points(tray);
 
@@ -373,6 +384,21 @@ public final class GrindstoneMenu extends Menu {
             changed++;
         }
         return changed;
+    }
+
+    /** Convert every tray item that is due (2026-12-20), re-minting each; true when any was. */
+    private boolean convertTray() {
+        boolean any = false;
+        for (int slot : GrindstoneMenuLayout.INPUT_SLOTS) {
+            ItemStack item = getInventory().getItem(slot);
+            GearDefinition gear = resolve(item);
+            if (gear == null) continue;
+            if (EnchantConversionItems.convertIfDue(item, gear, viewer, adapters).isPresent()) {
+                getInventory().setItem(slot, GearItems.remint(item, gear, adapters));
+                any = true;
+            }
+        }
+        return any;
     }
 
     /** Every tray item's enchant state, in index order. Empty cells contribute nothing. */
