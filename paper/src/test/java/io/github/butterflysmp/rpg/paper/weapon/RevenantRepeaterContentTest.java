@@ -174,7 +174,8 @@ class RevenantRepeaterContentTest {
         List<String> mine = pools(all.find("revenant_repeater").orElseThrow(), all);
         List<String> boltor = pools(all.find("boltor").orElseThrow(), all);
         System.out.println("RR1 POOLS " + mine + " BOLTOR " + boltor);
-        assertEquals(new EnchantRoll.Has(false, false, true, false, true), ShippedDurability.has(all.find("revenant_repeater").orElseThrow()));
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): durability false, every weapon being unbreakable.
+        assertEquals(new EnchantRoll.Has(false, false, true, false, false), ShippedDurability.has(all.find("revenant_repeater").orElseThrow()));
         assertFalse(mine.getFirst().contains("expanded_quiver") || mine.getFirst().contains("deft_hands"), mine.getFirst());
         // 2026-12-07 (the seat's E1): Expanded Quiver rolls on leggings, on no weapon, so Deft Hands is the control alone.
         assertTrue(boltor.getFirst().contains("deft_hands") && !boltor.getFirst().contains("expanded_quiver"),
@@ -185,7 +186,8 @@ class RevenantRepeaterContentTest {
         assertEquals(boltorWithout.getFirst(), mine.getFirst(), "every other normal enchant as on the Boltor");
         // CHANGED 2026-12-20 (Soul Siphon, update 6; Ben: "Those two, Elemental column"): its unique pool was empty.
         // CHANGED 2026-12-20 (Looting and Critical, update 6): + looting, in every weapon's Common pool.
-        assertEquals(List.of("Pool: looting, power, unbreaking", "Unique pool: soul_siphon", "Weapon pool: "), mine, "the pools, whole");
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): - unbreaking, which rolls only on tools and the elytra now.
+        assertEquals(List.of("Pool: looting, power", "Unique pool: soul_siphon", "Weapon pool: "), mine, "the pools, whole");
     }
 
     /** Loot only (BEN: "Yes"): no recipe and no loot or dev source names it; controls find one that is named. */

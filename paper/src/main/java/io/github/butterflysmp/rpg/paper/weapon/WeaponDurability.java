@@ -52,9 +52,22 @@ public final class WeaponDurability {
      */
     public static OptionalInt maxOf(ItemStack item) {
         if (item == null) return OptionalInt.empty();
-        Integer own = item.getItemMeta() instanceof Damageable damageable && damageable.hasMaxDamage()
+        org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+        Integer own = meta instanceof Damageable damageable && damageable.hasMaxDamage()
                 ? damageable.getMaxDamage() : null;
-        return maximum(own, () -> item.getType().getMaxDurability());
+        return maximum(meta != null && meta.isUnbreakable(), own, () -> item.getType().getMaxDurability());
+    }
+
+    /**
+     * {@link #maximum(Integer, java.util.function.IntSupplier)}, but NONE for a stack marked unbreakable (update 6, Ben,
+     * 2026-12-20: weapons, armour and shields are unbreakable, {@code GearItems.makeUnbreakable}). Its material still has a
+     * maximum (a sword's default component), so without this every reader here (the wear, the broken gates, the anvil's
+     * repair side, the Unbreaking roll's {@code EnchantRollItems.durable}) would still see one. The normal game agrees:
+     * {@code ItemStack.isDamageableItem} is false for it (READ, 26.3 server jar).
+     */
+    public static OptionalInt maximum(boolean unbreakable, Integer own, java.util.function.IntSupplier material) {
+        if (unbreakable) return OptionalInt.empty();
+        return maximum(own, material);
     }
 
     /**

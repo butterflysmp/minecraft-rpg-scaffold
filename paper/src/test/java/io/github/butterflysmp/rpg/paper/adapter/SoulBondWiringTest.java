@@ -116,8 +116,8 @@ class SoulBondWiringTest {
     @Test
     void s2_everyRollAsksTheRideQuantity_andThePluginBindsIt() throws IOException {
         String items = flat(Path.of("weapon", "EnchantRollItems.java"));
-        assertEquals(6, count(items, "has(definition, adapters.rideable()::rides, "),   // 2026-12-11 (U1): + the durability argument, which EnchantRollDurabilityWiringTest pins; RESTATED 2026-12-20 (update 6): + freshRoll (5 -> 6)
-                "rollOnAcquire, freshRoll, normalPoolFor, uniquePoolFor, weaponPoolFor, rollStats");
+        assertEquals(7, count(items, "has(definition, adapters.rideable()::rides, "),   // 2026-12-11 (U1): + the durability argument, which EnchantRollDurabilityWiringTest pins; RESTATED 2026-12-20 (update 6): + freshRoll (5 -> 6); RESTATED 2026-12-20 (unbreakable gear): + poolForColumn (6 -> 7)
+                "rollOnAcquire, freshRoll, normalPoolFor, uniquePoolFor, weaponPoolFor, rollStats, poolForColumn");
         assertEquals(0, count(items, "has(definition),"), "no roll in main uses the one-argument form");
         String plugin = flat(Path.of("RpgPlugin.java"));
         assertEquals(1, count(plugin, "adapters.rideable().bind(weaponId -> weapons.find(weaponId)"

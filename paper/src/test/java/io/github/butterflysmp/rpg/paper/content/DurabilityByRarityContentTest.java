@@ -57,11 +57,17 @@ class DurabilityByRarityContentTest {
         List<GearDefinition> gear = gear();
         TreeMap<String, Integer> byKind = new TreeMap<>();
         TreeSet<String> notDurable = new TreeSet<>();
+        TreeSet<String> madeUnbreakable = new TreeSet<>();
         int durable = 0;
         int accessories = 0;
         for (GearDefinition g : gear) {
             int material = ShippedDurability.materialMaxOf(g);
-            boolean wasDurable = Durability.isDurable(material) || SLINGSHOTS.contains(g.id());
+            // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
+            // unbreakable. This does not include tools and the elytra"; shields: "Yes, unbreakable (Recommended)"): durable
+            // now means it was durable before AND is not unbreakable gear, which leaves the tools and the elytra.
+            boolean before = Durability.isDurable(material) || SLINGSHOTS.contains(g.id());
+            boolean wasDurable = before && !GearItems.unbreakable(g);
+            if (before && GearItems.unbreakable(g)) madeUnbreakable.add(g.id());
             OptionalInt minted = GearItems.maximumAtMint(g, material, ShippedDurability.TABLE);
             System.out.println("DURABILITY " + g.id() + " " + g.getClass().getSimpleName() + " " + g.rarity() + " "
                     + g.material() + " " + material + " -> " + (minted.isPresent() ? minted.getAsInt() : "none"));
@@ -86,8 +92,13 @@ class DurabilityByRarityContentTest {
         System.out.println("DURABILITY COUNTS durable=" + durable + " not=" + notDurable.size() + " (accessories "
                 + accessories + ") total=" + gear.size() + " byKindAndRarity=" + byKind);
         System.out.println("DURABILITY NOT DURABLE " + notDurable);
-        assertEquals(99, durable, "the durable shipped items, executed");   // RESTATED 2026-12-19 (the elytra, Rare, 432 vanilla): 98 -> 99. RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces, diamond armour, durable: 94 -> 98
-        assertEquals(23, notDurable.size(), "the shipped items with no durability: 13 weapons and 10 accessories, executed");   // RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
+        System.out.println("DURABILITY MADE UNBREAKABLE " + madeUnbreakable.size() + " " + madeUnbreakable);
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): 99 -> 30 durable (the 29 tools, shears among them, and the
+        // elytra); 23 -> 92 with none (+ the 69 weapons, armour pieces and shields that had durability until today).
+        // RESTATED 2026-12-19 (the elytra, Rare, 432 vanilla): 98 -> 99. RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces, diamond armour, durable: 94 -> 98
+        assertEquals(30, durable, "the durable shipped items, executed");
+        assertEquals(69, madeUnbreakable.size(), "the shipped items that lose their durability today, executed");
+        assertEquals(92, notDurable.size(), "the shipped items with no durability: 82 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
         assertEquals(10, accessories, "CONTROL: every accessory file loaded, the dev ones included");
     }
 
@@ -127,16 +138,24 @@ class DurabilityByRarityContentTest {
         System.out.println("DURABILITY GRID cells=" + cells + " old maxima=" + olds.size());
     }
 
-    /** E: a looted diamond sword arriving part-worn, executed through rescale (diamond_sword 1561; Ben's numbers). */
+    /**
+     * E: a looted part-worn item arriving, executed through rescale. RESTATED 2026-12-20 (unbreakable gear, update 6): the
+     * diamond sword (1561) this read until then is unbreakable now, minted with no maximum, and arrives with no wear at all
+     * ({@code GearItems.carryWear} carries none onto it); the same arithmetic is read on a diamond pickaxe, a tool, which
+     * keeps its durability.
+     */
     @Test
     void e_aPartWornLootedDiamondSwordArrives() {
         GearDefinition sword = gear().stream().filter(g -> g.id().equals("diamond_sword")).findFirst().orElseThrow();
-        int oldMax = ShippedDurability.materialMaxOf(sword);
-        int newMax = ShippedDurability.maxOf(sword);
+        assertEquals(0, ShippedDurability.maxOf(sword), "the sword has no durability: nothing to arrive worn");
+        GearDefinition pickaxe = gear().stream().filter(g -> g.id().equals("diamond_pickaxe")).findFirst().orElseThrow();
+        int oldMax = ShippedDurability.materialMaxOf(pickaxe);
+        int newMax = ShippedDurability.maxOf(pickaxe);
         assertEquals(1561, oldMax);
+        assertTrue(newMax > 0, "a tool keeps its rarity's maximum");
         for (int d : new int[] {0, 400, 780, 1000, 1559, 1560}) {
             int got = Durability.rescale(d, oldMax, newMax);
-            System.out.println("ARRIVAL diamond_sword " + sword.rarity() + " " + d + "/" + oldMax + " -> " + got + "/" + newMax
+            System.out.println("ARRIVAL diamond_pickaxe " + pickaxe.rarity() + " " + d + "/" + oldMax + " -> " + got + "/" + newMax
                     + " (" + (newMax - got) + " uses left)");
         }
     }

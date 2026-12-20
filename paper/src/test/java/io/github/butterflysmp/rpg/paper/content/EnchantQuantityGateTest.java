@@ -79,7 +79,24 @@ class EnchantQuantityGateTest {
             }
         }
         assertEquals(roll.weapons().size(), compared, "every shipped weapon compared");
-        assertEquals(new TreeMap<>(CHANGED), changed);
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Remove unbreaking from the pool of common enchants for non
+        // tools"): EVERY shipped weapon now loses unbreaking (UnbreakableGearPoolsContentTest holds that), so the map is
+        // compared with unbreaking taken out of both sides, and every weapon is asserted to have lost it.
+        for (WeaponDefinition w : roll.weapons().all()) {
+            assertTrue(changed.getOrDefault(w.id(), "").contains("unbreaking"), w.id() + " loses unbreaking");
+        }
+        assertEquals(withoutUnbreaking(CHANGED), withoutUnbreaking(changed));
+    }
+
+    /** {@code rows} with unbreaking taken out of every row, and a row left with nothing dropped. */
+    private static Map<String, String> withoutUnbreaking(Map<String, String> rows) {
+        Map<String, String> out = new TreeMap<>();
+        rows.forEach((id, lost) -> {
+            String rest = String.join(",", java.util.Arrays.stream(lost.split(","))
+                    .filter(s -> !s.equals("unbreaking") && !s.isEmpty()).toList());
+            if (!rest.isEmpty()) out.put(id, rest);
+        });
+        return out;
     }
 
     /** Where the requirement is declared: in the two enchant files, and nowhere else does an enchant declare one. */
@@ -110,10 +127,11 @@ class EnchantQuantityGateTest {
         // in no roster entry at all, and neither is chronos.
         assertTrue(roll.roster().stream().noneMatch(r -> r.enchantId().equals("expanded_quiver")
                 || r.enchantId().equals("chronos")), roll.roster().toString());
-        // 2026-12-11 (U1): + durability, the fifth quantity; a crossbow (465) and a wooden sword (59) both have it.
-        assertEquals(new EnchantRoll.Has(true, true, true, false, true),
+        // 2026-12-11 (U1): + durability, the fifth quantity; a crossbow (465) and a wooden sword (59) both had it.
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): neither has it now, every weapon being unbreakable; a tool does.
+        assertEquals(new EnchantRoll.Has(true, true, true, false, false),
                 ShippedDurability.has(roll.weapons().find("boltor").orElseThrow()));
-        assertEquals(new EnchantRoll.Has(false, false, true, false, true),   // ruling K: a sword has a wielder's hit
+        assertEquals(new EnchantRoll.Has(false, false, true, false, false),   // ruling K: a sword has a wielder's hit
                 ShippedDurability.has(roll.weapons().find("wooden_sword").orElseThrow()));
         // U1: the roster carries unbreaking's new requirement, and nothing else gained one.
         assertTrue(roll.roster().contains(new EnchantRoll.Rollable("unbreaking", null, EnchantRoll.Requires.DURABILITY)),

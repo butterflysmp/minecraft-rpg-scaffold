@@ -66,8 +66,10 @@ class SlingshotDurabilityTest {
     void w2_bothSlingshotsAreDurableAtTheirRaritysNumberAndNoOtherStickIs() {
         var table = ShippedDurability.TABLE;
         assertEquals(0, ShippedDurability.materialMaxOf(weapon("slingshot")), "a stick has no vanilla maximum");
-        assertEquals(OptionalInt.of(596), GearItems.maximumAtMint(weapon("slingshot"), 0, table), "common");
-        assertEquals(OptionalInt.of(988), GearItems.maximumAtMint(weapon("gilded_slingshot"), 0, table), "uncommon");
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
+        // unbreakable"): neither slingshot has a maximum now (was 596 common and 988 uncommon from 2026-12-19).
+        assertEquals(OptionalInt.empty(), GearItems.maximumAtMint(weapon("slingshot"), 0, table), "unbreakable");
+        assertEquals(OptionalInt.empty(), GearItems.maximumAtMint(weapon("gilded_slingshot"), 0, table), "unbreakable");
         List<String> others = new ArrayList<>();
         for (WeaponDefinition w : C.weapons()) {
             if (w.id().endsWith("slingshot")) continue;
@@ -115,11 +117,13 @@ class SlingshotDurabilityTest {
             assertTrue(loaded.find(id).isPresent(), id + " loads: " + warnings);
         }
         var table = ShippedDurability.TABLE;
-        assertEquals(596, ShippedDurability.maxOf(loaded.find("slingshot").orElseThrow()), "common's, not the 384");
-        assertEquals(988, ShippedDurability.maxOf(loaded.find("gilded_slingshot").orElseThrow()), "uncommon's, not the 384");
-        assertEquals(596, ShippedDurability.maxOf(loaded.find("bow").orElseThrow()), "common's, not the 500");
-        assertEquals(table.maximumOf(io.github.butterflysmp.rpg.core.weapon.Rarity.COMMON),
-                ShippedDurability.maxOf(loaded.find("control").orElseThrow()), "CONTROL: the same number without the key");
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): every weapon is minted with no maximum, the key or not (was
+        // 596, 988 and 596, their rarities', from 2026-12-19). The warning below is unchanged.
+        assertEquals(0, ShippedDurability.maxOf(loaded.find("slingshot").orElseThrow()), "none, not the 384");
+        assertEquals(0, ShippedDurability.maxOf(loaded.find("gilded_slingshot").orElseThrow()), "none, not the 384");
+        assertEquals(0, ShippedDurability.maxOf(loaded.find("bow").orElseThrow()), "none, not the 500");
+        assertTrue(table.maximumOf(io.github.butterflysmp.rpg.core.weapon.Rarity.COMMON) > 0, "CONTROL: the table has a number to give");
+        assertEquals(0, ShippedDurability.maxOf(loaded.find("control").orElseThrow()), "CONTROL: the same none without the key");
         List<String> expected = new ArrayList<>();
         for (String id : List.of("bow", "gilded_slingshot", "slingshot")) {
             expected.add("weapon '" + id + "' declares max_damage:, which is ignored: every durable item's maximum is its"
@@ -142,7 +146,8 @@ class SlingshotDurabilityTest {
         var roster = EnchantRollItems.roster(C.enchants().all());
         for (String id : List.of("slingshot", "gilded_slingshot")) {
             WeaponDefinition w = weapon(id);
-            assertTrue(ShippedDurability.of(w), id + " is durable");
+            // RESTATED 2026-12-20 (unbreakable gear, update 6): neither is durable now, and neither offers Unbreaking anywhere.
+            assertFalse(ShippedDurability.of(w), id + " is unbreakable");
             List<List<String>> slots = new ArrayList<>();
             for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
                 slots.add(EnchantRoll.poolForSlot(slot, EnchantRollItems.slotZeroKey(w), w.gearElement(),
@@ -151,8 +156,9 @@ class SlingshotDurabilityTest {
             }
             System.out.println("W3 POOLS " + id + " slot0=" + slots.get(0) + " slot1=" + slots.get(1)
                     + " slot2=" + slots.get(2) + " slot3=" + slots.get(3));
-            assertTrue(slots.get(2).contains("unbreaking"), id + " slot 2: " + slots.get(2));
-            assertTrue(slots.get(3).contains("unbreaking"), id + " slot 3: " + slots.get(3));
+            assertFalse(slots.get(2).contains("unbreaking"), id + " slot 2: " + slots.get(2));
+            assertFalse(slots.get(3).contains("unbreaking"), id + " slot 3: " + slots.get(3));
+            assertTrue(slots.get(2).contains("power"), "CONTROL: slot 2 is the ranger pool: " + slots.get(2));
             assertFalse(slots.get(0).contains("unbreaking"), "CONTROL: not in the weapon slot");
         }
     }
@@ -230,8 +236,10 @@ class SlingshotDurabilityTest {
         assertTrue(durability >= 0, "the mint writes it");
         assertEquals(1, count(items, call));
         assertTrue(durability < items.indexOf("applyLore(meta, weapon, adapters);"), "before the lore");
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): the write is in the meta-level form, which a weapon leaves at
+        // makeUnbreakable before reaching it.
         String apply = body(flat(Path.of("weapon", "GearItems.java")),
-                "public static void applyDurability(ItemMeta meta, GearDefinition definition, Material material, DurabilityTable table)");
+                "public static void applyDurability(ItemMeta meta, GearDefinition definition, int materialMaximum, DurabilityTable table)");
         assertTrue(apply.indexOf("damageable.setMaxDamage(max.getAsInt());") >= 0, apply);
         assertTrue(apply.indexOf("damageable.setMaxDamage(max.getAsInt());") < apply.indexOf("damageable.setDamage(0);"),
                 "the maximum first: setDamage checks against it");
@@ -243,7 +251,8 @@ class SlingshotDurabilityTest {
         String wd = flat(Path.of("weapon", "WeaponDurability.java"));
         String maxOf = body(wd, "public static OptionalInt maxOf(ItemStack item)");
         assertEquals(1, count(maxOf, "damageable.hasMaxDamage() ? damageable.getMaxDamage() : null"), maxOf);
-        assertEquals(1, count(maxOf, "return maximum(own, () -> item.getType().getMaxDurability());"), maxOf);
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): the unbreakable flag first, then the same rule.
+        assertEquals(1, count(maxOf, "return maximum(meta != null && meta.isUnbreakable(), own, () -> item.getType().getMaxDurability());"), maxOf);
         assertEquals(1, count(body(wd, "public static boolean isBroken(ItemStack item)"), "maxOf(item)"));
         assertEquals(1, count(body(wd, "private static void wearOnce("), "maxOf(held)"));
         assertEquals(1, count(body(wd, "private static int write("), "maxOf(item)"));

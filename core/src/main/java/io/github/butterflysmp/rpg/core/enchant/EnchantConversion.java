@@ -2,6 +2,8 @@ package io.github.butterflysmp.rpg.core.enchant;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 /**
@@ -11,8 +13,8 @@ import java.util.function.Supplier;
  * <p>Each change is a numbered STEP. An item records the last step applied to it in one integer key (paper's
  * {@code Keys.enchantStep}; absent means 0). A newly rolled item is stamped with {@link #CURRENT_STEP} and so is never
  * converted; an item below it has each missing step applied IN ORDER, then is stamped. Stamping is what makes a
- * conversion, and its refund, happen exactly once. The next piece of update 6 adds step 2 here: one more case in
- * {@link #applyStep}, and {@link #CURRENT_STEP} moves to 2.
+ * conversion, and its refund, happen exactly once. Step 2 joined on 2026-12-20 (unbreakable gear) as one more
+ * case in {@link #applyStep}, and {@link #CURRENT_STEP} moved to 2.
  *
  * <h2>STEP 1 (Ben, 2026-12-20)</h2>
  *
@@ -21,6 +23,26 @@ import java.util.function.Supplier;
  * included) columns 0 and 1 are replaced by a fresh roll's columns 0 and 1 (the ordinary roll: locked candidates,
  * nothing active), and every level the player had unlocked in them is refunded. Columns 2 and 3 are not touched. Any
  * other gear passes through step 1 unchanged (and is stamped by the caller).
+ *
+ * <h2>STEP 2 (Ben, 2026-12-20)</h2>
+ *
+ * <i>"Make every weapon and armor item that uses durability unbreakable. This does not include tools and the elytra"</i>;
+ * <i>"Remove unbreaking from the pool of common enchants for non tools"</i>; the XP, <i>"Give the XP back
+ * (Recommended)"</i>; and asked whether held Revenant Repeaters and Soul Knives gain Soul Siphon, <i>"Yes, add it
+ * (Recommended)"</i>. On UNBREAKABLE gear ({@link Gear#unbreakable}, core's {@code UnbreakableGear}: a weapon, a shield, an
+ * armour piece worn by hits):
+ * <ul>
+ *   <li>every Unbreaking candidate in any column is removed, and every level unlocked in it refunded (the same refund as
+ *       step 1). SEAT PLACEHOLDER 2026-12-20: each is replaced IN ITS PLACE by ONE fresh draw from that column's pool
+ *       ({@link Gear#poolOf}, the rules as they are now), never an enchant the column already offers and never Unbreaking,
+ *       locked at no level; when nothing is left to draw, the place is left out. Everything else in the column is kept with
+ *       its level, and the active one stays active (an active Unbreaking leaves none active);</li>
+ *   <li>an Elemental column ({@link EnchantRoll#UNIQUE_SLOT}) that offers nothing gains {@link #SOUL_SIPHON}, locked,
+ *       when its pool offers it: the Revenant Repeater and the Soul Knife, the two undead weapons. One that offers anything
+ *       is unchanged.</li>
+ * </ul>
+ * A tool, the elytra and an accessory pass step 2 unchanged. The item's damage is cleared by paper
+ * ({@code EnchantConversionItems.convertIfDue}), since an enchant state carries none.
  *
  * <h2>THE REFUND: LIST PRICE, IN FULL</h2>
  *
@@ -37,10 +59,33 @@ public final class EnchantConversion {
     private EnchantConversion() {}
 
     /** The step a newly rolled item is stamped with, and the one every held item is brought up to. */
-    public static final int CURRENT_STEP = 1;
+    public static final int CURRENT_STEP = 2;   // 1 until 2026-12-20, when step 2 (unbreakable gear) was added
 
     /** Step 1 rerolls this many leading columns of an armour piece: columns 0 and 1 (Ben's "First and Second column"). */
     public static final int STEP_ONE_COLUMNS = 2;
+
+    /** The enchant step 2 adds to an undead weapon's empty Elemental column: its content file's name. */
+    public static final String SOUL_SIPHON = "soul_siphon";
+
+    /**
+     * WHAT THE STEPS NEED TO KNOW ABOUT THE PIECE (a record is a small immutable value class with these fields).
+     *
+     * @param armour      the gear's class is ARMOR (the elytra included): step 1 rerolls it
+     * @param unbreakable the gear is unbreakable ({@code UnbreakableGear.of}): step 2 converts it
+     * @param poolOf      the enchant ids column {@code c} may offer under the rules as they are now (step 2's replacements)
+     * @param draws       uniform draws in [0, 1), one per replacement
+     */
+    public record Gear(boolean armour, boolean unbreakable, IntFunction<List<String>> poolOf, DoubleSupplier draws) {
+        public Gear {
+            if (poolOf == null) throw new IllegalArgumentException("a column pool is required");
+            if (draws == null) throw new IllegalArgumentException("draws are required");
+        }
+
+        /** Gear step 2 leaves alone (a tool, the elytra, an accessory): only {@code armour} matters. */
+        public static Gear untouchedByStepTwo(boolean armour) {
+            return new Gear(armour, false, column -> List.of(), () -> 0.0);
+        }
+    }
 
     /** One candidate a step took off the item: its column, its id and the level it had (0 for a locked one). */
     public record Removed(int column, String enchantId, int level) {}
@@ -86,25 +131,76 @@ public final class EnchantConversion {
      *                  that rerolls
      */
     public static Result convert(int stamped, EnchantState state, boolean armour, Supplier<EnchantState> freshRoll) {
+        return convert(stamped, state, Gear.untouchedByStepTwo(armour), freshRoll);
+    }
+
+    /** {@link #convert(int, EnchantState, boolean, Supplier)} for gear step 2 may change: what paper calls. */
+    public static Result convert(int stamped, EnchantState state, Gear gear, Supplier<EnchantState> freshRoll) {
         if (state == null) throw new IllegalArgumentException("state required");
+        if (gear == null) throw new IllegalArgumentException("the gear is required");
         if (freshRoll == null) throw new IllegalArgumentException("a fresh roll is required");
         int from = Math.max(0, stamped);
         if (from >= CURRENT_STEP) return new Result(stamped, stamped, state, List.of(), 0, false);
         EnchantState now = state;
         List<Removed> removed = new ArrayList<>();
         for (int step = from + 1; step <= CURRENT_STEP; step++) {
-            now = applyStep(step, now, armour, freshRoll, removed);
+            now = applyStep(step, now, gear, freshRoll, removed);
         }
         return new Result(from, CURRENT_STEP, now, removed, refundFor(removed), !now.equals(state));
     }
 
     /** ONE STEP. Each step is named here; a step with no case is a build that forgot to write it, and it throws. */
-    private static EnchantState applyStep(int step, EnchantState state, boolean armour, Supplier<EnchantState> freshRoll,
+    private static EnchantState applyStep(int step, EnchantState state, Gear gear, Supplier<EnchantState> freshRoll,
                                           List<Removed> removed) {
         return switch (step) {
-            case 1 -> stepOne(state, armour, freshRoll, removed);
+            case 1 -> stepOne(state, gear.armour(), freshRoll, removed);
+            case 2 -> stepTwo(state, gear, removed);
             default -> throw new IllegalStateException("no conversion step " + step + " is written");
         };
+    }
+
+    /** Step 2: on unbreakable gear, Unbreaking out (each replaced by one fresh draw), and Soul Siphon into an empty Elemental. */
+    private static EnchantState stepTwo(EnchantState state, Gear gear, List<Removed> removed) {
+        if (!gear.unbreakable()) return state;
+        List<EnchantSlot> slots = new ArrayList<>(state.slots());
+        for (int column = 0; column < slots.size(); column++) {
+            EnchantSlot slot = slots.get(column);
+            int at = indexOf(slot, Unbreaking.ID);
+            if (at < 0) continue;
+            EnchantCandidate gone = slot.candidates().get(at);
+            removed.add(new Removed(column, gone.enchantId(), gone.level()));
+            List<EnchantCandidate> kept = new ArrayList<>(slot.candidates());
+            // The draw is from the column's pool less every enchant the column offers now (Unbreaking among them).
+            List<String> pool = new ArrayList<>(gear.poolOf().apply(column));
+            for (EnchantCandidate offered : kept) pool.remove(offered.enchantId());
+            pool.remove(Unbreaking.ID);
+            int active = slot.activeIndex();
+            if (active == at) active = EnchantSlot.NONE;
+            if (pool.isEmpty()) {
+                kept.remove(at);
+                if (active > at) active--;
+            } else {
+                int index = (int) (gear.draws().getAsDouble() * pool.size());
+                kept.set(at, new EnchantCandidate(pool.get(Math.max(0, Math.min(index, pool.size() - 1))), 0));
+            }
+            slots.set(column, new EnchantSlot(kept, active));
+        }
+        if (gear.poolOf().apply(EnchantRoll.UNIQUE_SLOT).contains(SOUL_SIPHON)) {
+            while (slots.size() <= EnchantRoll.UNIQUE_SLOT) slots.add(EnchantSlot.empty());
+            if (slots.get(EnchantRoll.UNIQUE_SLOT).candidates().isEmpty()) {
+                slots.set(EnchantRoll.UNIQUE_SLOT,
+                        new EnchantSlot(List.of(new EnchantCandidate(SOUL_SIPHON, 0)), EnchantSlot.NONE));
+            }
+        }
+        return new EnchantState(slots);
+    }
+
+    /** The index of {@code enchantId} among the slot's candidates, or -1. */
+    private static int indexOf(EnchantSlot slot, String enchantId) {
+        for (int i = 0; i < slot.candidates().size(); i++) {
+            if (slot.candidates().get(i).enchantId().equals(enchantId)) return i;
+        }
+        return -1;
     }
 
     /** Step 1: an armour piece's columns 0 and 1 rolled afresh; anything else unchanged. */

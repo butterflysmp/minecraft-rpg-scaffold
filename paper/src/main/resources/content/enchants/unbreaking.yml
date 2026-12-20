@@ -32,4 +32,8 @@ class: universal
 # BEN, 2026-12-11: "Unbreaking shouldn't be available on magic weapons as they don't have durability". THE SEAT'S U1: the
 # rule is his reason, so it is never OFFERED on an item whose material has no durability (max durability 0: a stick, a
 # blaze rod, a bone, a lantern), whatever its class. An item that already carries it keeps it (U4).
+# SINCE 2026-12-20 (update 6; BEN: "Remove unbreaking from the pool of common enchants for non tools"): every weapon,
+# armour piece and shield is unbreakable and minted with no durability, so `durability` is met only by the tools and the
+# elytra (EnchantRollItems.has asks the gear too, for a piece minted before then). A held piece's Unbreaking is removed
+# and refunded once, by step 2 of the conversion ladder (EnchantConversion).
 requires: durability

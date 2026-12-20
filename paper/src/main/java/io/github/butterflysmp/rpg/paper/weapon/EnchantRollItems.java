@@ -283,11 +283,26 @@ public final class EnchantRollItems {
      * answer durability at all; tests now go through {@code ShippedDurability.has}, which supplies the measured fact.
      */
     public static EnchantRoll.Has has(GearDefinition definition, java.util.function.Predicate<String> rides, boolean durable) {
+        // U2 OF UPDATE 6 (Ben, 2026-12-20: "Remove unbreaking from the pool of common enchants for non tools"): unbreakable
+        // gear (GearItems.unbreakable: every weapon, shield and hit-worn armour piece) has no durability, WHATEVER the item
+        // says. Decided here, from the definition, because a held item minted before update 6 still carries a maximum until
+        // its next re-mint, and the conversion's fresh rolls and the dev pool commands read the held item.
+        boolean durability = durable && !GearItems.unbreakable(definition);
         if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
             return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
-                    rides.test(weapon.id()), durable);
+                    rides.test(weapon.id()), durability);
         }
-        return new EnchantRoll.Has(false, false, false, false, durable);
+        return new EnchantRoll.Has(false, false, false, false, durability);
+    }
+
+    /**
+     * THE ENCHANT IDS COLUMN {@code column} OF THIS GEAR MAY OFFER under the rules as they are now: {@link EnchantRoll#poolForSlot}
+     * with the same {@link #has} the roll uses. Step 2 of the conversion ladder draws its replacements from it.
+     */
+    public static List<String> poolForColumn(int column, GearDefinition definition, boolean durable, AdapterContext adapters) {
+        GearClass gearClass = GearItems.gearClassOf(definition);
+        return ids(EnchantRoll.poolForSlot(column, slotZeroKey(definition), definition.gearElement(),
+                has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters)));
     }
 
     /**

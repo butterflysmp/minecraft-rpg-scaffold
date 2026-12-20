@@ -303,9 +303,13 @@ class GateSecondUpdateNumbersTest {
         String gate = Files.readString(Path.of("..", "docs", "gates", "GATE-second-update.md"), StandardCharsets.UTF_8);
         assertTrue(gate.contains("`" + SW1_GATE_MAXIMUM + "/" + SW1_GATE_MAXIMUM + " uses left (damage 0)`"),
                 "the gate's own SW1a reads the frozen figure");
-        assertEquals(OptionalInt.of(SW1_LIVE_MAXIMUM),
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
+        // unbreakable. This does not include tools and the elytra"): the live slingshot has NO maximum now, so a re-run of
+        // SW1 on today's build would read "slingshot has no durability -- it can never break." (RpgCommand's /rpg
+        // durability), not 596. The gate's frozen 384 above is untouched; SW1_LIVE_MAXIMUM is the 2026-12-19 reading, kept.
+        assertEquals(OptionalInt.empty(),
                 GearItems.maximumAtMint(weapon("slingshot"), 0, io.github.butterflysmp.rpg.paper.content.ShippedDurability.TABLE),
-                "the live slingshot: a stick (no vanilla maximum), durable as a slingshot, at common's number");
+                "the live slingshot: unbreakable, no maximum (was " + SW1_LIVE_MAXIMUM + " from 2026-12-19 to 2026-12-20)");
     }
 
     @Test

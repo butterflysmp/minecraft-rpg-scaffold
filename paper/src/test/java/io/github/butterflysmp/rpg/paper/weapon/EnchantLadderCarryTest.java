@@ -259,8 +259,11 @@ class EnchantLadderCarryTest {
         assertEquals(1, count(mint, "stampMinted(meta, keys);"), "the mint reaches the stamp");
         assertTrue(mint.indexOf("if (accessory.enchantable()) {") < mint.indexOf("stampMinted("), "in the enchantable branch");
         String conv = flat(Path.of("weapon", "EnchantConversionItems.java"));
-        assertEquals(1, count(conv, "item.editMeta(meta -> writeConverted(meta, result, keys, m -> GearItems.refreshLore(m, definition, adapters)));"),
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): the same write, now in a block beside step 2's item half.
+        assertEquals(1, count(conv, "writeConverted(meta, result, keys, m -> GearItems.refreshLore(m, definition, adapters));"),
                 "convertIfDue writes through writeConverted, with the real lore function as its redraw");
+        assertEquals(1, count(conv, "clearWearAtStepTwo(meta, result, definition, materialMaximum);"),
+                "and step 2's item half in the same meta edit");
         assertTrue(remint.indexOf("mint(current, adapters)") < remint.indexOf("carryLadder("),
                 "the carry runs after the mint's stamp, which it replaces");
     }

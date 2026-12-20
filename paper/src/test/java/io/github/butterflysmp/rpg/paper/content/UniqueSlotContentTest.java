@@ -193,7 +193,21 @@ class UniqueSlotContentTest {
             after.add(g.id() + "=" + String.join(",", pool));
         }
         after.sort(null);
-        assertEquals(MASTER_POOLS, after);
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Remove unbreaking from the pool of common enchants for non
+        // tools"): master's snapshot with unbreaking taken out of every unbreakable gear's row (every weapon, shield and
+        // hit-worn armour piece). The tools' and the elytra's rows are master's exactly.
+        java.util.Set<String> unbreakable = new java.util.HashSet<>();
+        for (GearDefinition g : l.gear()) if (GearItems.unbreakable(g)) unbreakable.add(g.id());
+        List<String> expected = new ArrayList<>();
+        for (String row : MASTER_POOLS) {
+            String id = row.substring(0, row.indexOf('='));
+            if (!unbreakable.contains(id)) { expected.add(row); continue; }
+            String pool = row.substring(row.indexOf('=') + 1);
+            expected.add(id + "=" + String.join(",", java.util.Arrays.stream(pool.split(","))
+                    .filter(s -> !s.isEmpty() && !s.equals("unbreaking")).toList()));
+        }
+        assertEquals(82, unbreakable.size(), "CONTROL: 44 weapons, 2 shields and 36 hit-worn armour pieces");
+        assertEquals(expected, after);
     }
 
     /** U5 over every shipped gear: a weapon's accessor returns its element; every other kind, empty. */

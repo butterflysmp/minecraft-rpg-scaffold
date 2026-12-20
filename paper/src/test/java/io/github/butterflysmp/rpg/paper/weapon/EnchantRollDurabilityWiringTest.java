@@ -84,7 +84,11 @@ class EnchantRollDurabilityWiringTest {
         // Every has() call in the file, counted: 1 (the roll) + 3 (the pool reads) + 1 (the tally), and its own declaration.
         // RESTATED 2026-12-20 (update 6, the conversion ladder): + freshRoll, the roll a conversion step takes its columns
         // from, which passes durable(item) exactly as rollOnAcquire does (5 -> 6).
-        assertEquals(6, count(items, "has(definition, adapters.rideable()::rides, "), "six calls");
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): + poolForColumn, the pool step 2 of the conversion draws a
+        // replacement from, which passes the fact it is given (6 -> 7).
+        assertEquals(7, count(items, "has(definition, adapters.rideable()::rides, "), "seven calls");
+        assertEquals(1, count(body(items, "public static List<String> poolForColumn(int column, GearDefinition definition, boolean durable, AdapterContext adapters)"),
+                "has(definition, adapters.rideable()::rides, durable)"), "poolForColumn passes the fact it is given");
         assertEquals(2, count(items, "has(definition, adapters.rideable()::rides, durable(item))"), "rollOnAcquire and freshRoll");
         assertEquals(0, count(items, "::rides, true)") + count(items, "::rides, false)"), "no call passes a literal");
     }
@@ -111,10 +115,15 @@ class EnchantRollDurabilityWiringTest {
         // second, the one read the wear and the broken gate make.
         assertEquals(1, count(durable, "return item != null && WeaponDurability.maxOf(item).isPresent();"), durable);
         String maxOf = body(flat(Path.of("weapon", "WeaponDurability.java")), "public static OptionalInt maxOf(ItemStack item)");
-        assertEquals(1, count(maxOf, "return maximum(own, () -> item.getType().getMaxDurability());"), maxOf);
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): maxOf answers none for a stack marked unbreakable, through the
+        // three-argument maximum (UnbreakableMintTest executes it).
+        assertEquals(1, count(maxOf, "return maximum(meta != null && meta.isUnbreakable(), own, () -> item.getType().getMaxDurability());"), maxOf);
         String has = body(items, "public static EnchantRoll.Has has(GearDefinition definition, java.util.function.Predicate<String> rides, boolean durable)");
-        assertEquals(1, count(has, "rides.test(weapon.id()), durable);"), "a weapon's fifth quantity is the fact: " + has);
-        assertEquals(1, count(has, "return new EnchantRoll.Has(false, false, false, false, durable);"),
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Remove unbreaking from the pool of common enchants for non
+        // tools"): the fifth quantity is the fact AND the gear not being unbreakable (UnbreakableGearPoolsContentTest).
+        assertEquals(1, count(has, "boolean durability = durable && !GearItems.unbreakable(definition);"), has);
+        assertEquals(1, count(has, "rides.test(weapon.id()), durability);"), "a weapon's fifth quantity is the fact: " + has);
+        assertEquals(1, count(has, "return new EnchantRoll.Has(false, false, false, false, durability);"),
                 "armour, shields and tools carry the fact too, never NOTHING: " + has);
     }
 
