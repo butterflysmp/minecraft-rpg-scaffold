@@ -9,6 +9,8 @@
 # each going off 40 ticks after the throw, or at once within 0.7 of a living entity). NOTHING HERE IS TAKEN FROM A
 # DELETED DEV WEAPON; nothing cites one.
 #
+# (2026-12-20: the radius is now 2.25, Ben's 4.5 across; see the burst's `radius:` below. The line under this is kept as
+# the record of 2026-11-26.)
 # BEN'S: class mage, rarity uncommon, element nature, a red mushroom, 55 a blast x 3, radius 3, 30 mana, 140 ticks (7 s,
 # on the 4-tick grid), and "Keep" the old fuse: 40 ticks from the throw, a chunk RESTS where it lands, and goes off at once
 # on touching a mob in flight (fuse_ticks: core FuseRules, the seat's F1). Mobs only ("Correct"): the burst is
@@ -74,7 +76,12 @@ triggers:
       - type: visual
         visual_id: fungus_blast            # SEAT PLACEHOLDER 2026-11-26: no block is broken or set alight (READ: F3)
       - type: burst
-        radius: 3                          # BEN: "3 block blast radius"
+        # BEN 2026-12-20, of the Cluster Bombs: "Change it to 6.5 diameter for the big one and 4.5 diameter for the small
+        # ones"; he chose "Diameters: smaller blasts", and asked whether the small size applies to this weapon's own chunk
+        # too, he chose "Normal Blast Fungus too". 4.5 blocks across is a radius of 2.25. It was 3, his own (BEN
+        # 2026-11-26: "3 block blast radius"). This ONE number sizes both this weapon's chunks and the Cluster Bombs' three
+        # small ones (CastExecutor.splitCluster detonates them with this on_hit).
+        radius: 2.25
         effects:
           - type: damage
             amount: 55                     # BEN: "55x3 damage", scaled by the gear score, as every literal

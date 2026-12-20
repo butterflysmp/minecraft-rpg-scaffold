@@ -27,7 +27,8 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * CLUSTER BOMBS AS SHIPPED (the seat's F9, F10, 2026-11-26): Ben's 55 / 80 / 105 and radius 5, three splits, the
+ * CLUSTER BOMBS AS SHIPPED (the seat's F9, F10, 2026-11-26): Ben's 55 / 80 / 105 and radius 5 (3.25 since 2026-12-20, his
+ * 6.5 across), three splits, the
  * Blast Fungus's and NOT guaranteed; the loader refuses it, by name, on a weapon whose right click is not fused; and slot
  * 0 of a fresh Blast Fungus offers Fast and Fungal FIRST and Cluster Bombs beside it (only one is ever ACTIVE).
  */
@@ -66,9 +67,10 @@ class ClusterBombsContentTest {
         assertFalse(c.guaranteed(), "BEN: \"No its not guaranteed\"");
         var b = assertInstanceOf(EnchantBehaviour.ClusterBombs.class, c.behaviour());
         assertEquals(List.of(55.0, 80.0, 105.0), b.damageByLevel(), "BEN");
-        assertEquals(5.0, b.radius(), "BEN: \"make the blast size of the big bomb 5 blocks\"");
+        assertEquals(3.25, b.radius(), "BEN 2026-12-20: \"Change it to 6.5 diameter for the big one\", \"Diameters: smaller"
+                + " blasts\": radius 3.25 (was 5, his \"make the blast size of the big bomb 5 blocks\")");
         assertEquals(3, b.splitCount(), "BEN: splits into 3");
-        assertEquals(2.5, b.splitDistance());
+        assertEquals(2.5, b.splitDistance(), "SEAT PLACEHOLDER 2026-11-26, unmoved by Ben's 2026-12-20 blast sizes");
         assertEquals(20, b.splitFuseTicks());
         assertEquals("nature", b.element());
     }

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * THE BLAST FUNGUS AS SHIPPED (the seat's brief of 2026-11-26, via Ben; PLAN-blast-fungus.md). Ben's numbers (55 a blast x
- * 3, radius 3, 30 mana, 140 ticks), the kept fuse (40 from the throw, rests, early on a mob), mage / uncommon / nature / a
+ * 3, radius 3, 30 mana, 140 ticks; the radius is 2.25 since 2026-12-20 and the mana 20 since 2026-12-12), the kept fuse (40 from the throw, rests, early on a mob), mage / uncommon / nature / a
  * red mushroom, outside the tiers, in no loot source (F12), and F11's decisions for a minted red mushroom.
  */
 class BlastFungusContentTest {
@@ -75,7 +75,10 @@ class BlastFungusContentTest {
         assertEquals(1, f.triggers().size(), "one trigger, the right click");
     }
 
-    /** Ben's 55 x 3, radius 3, 30 mana, 7 s; the kept fuse; the three chunks are the flight's spread (F5). */
+    /**
+     * Ben's 55 x 3, radius 3 (2.25 since 2026-12-20: his 4.5 across), 30 mana (20 since 2026-12-12), 7 s; the kept fuse;
+     * the three chunks are the flight's spread (F5).
+     */
     @Test
     void theRightClickIsThreeFusedChunksEachABurstOf55() {
         AbilityDefinition a = fungus(new ArrayList<>()).trigger("right_click").orElseThrow().ability();
@@ -92,7 +95,8 @@ class BlastFungusContentTest {
         assertNull(p.homing());
         assertNull(p.body());
         assertEquals(List.of(new EffectSpec.Visual("fungus_blast"),
-                new EffectSpec.Burst(3, List.of(new EffectSpec.Damage(55, "nature")))), a.onHit());
+                new EffectSpec.Burst(2.25, List.of(new EffectSpec.Damage(55, "nature")))), a.onHit(),
+                "BEN 2026-12-20: \"4.5 diameter for the small ones\", \"Normal Blast Fungus too\": radius 2.25 (was 3)");
     }
 
     private static List<Path> files(String dir) throws IOException {
