@@ -7003,3 +7003,28 @@ is being built: update 6's contents are Ben's to name.
   two balance numbers; instant beams) has a pull request. **Stop 4: no gate is written until Ben says Update 6 is
   complete.** Asked; unanswered. Also asked, unanswered: overlapping trails at 20 a second.
 - **Writers now: none.** One reviewer.
+
+### 2026-12-20, 15:34 (clock read). #646 IS REVIEWED: NO DEFECT; CI GREEN ON ITS HEAD; UPDATE 6 IS FOURTEEN PULL REQUESTS, ALL GREEN, NONE BOOTED
+
+- **CI on `02aaedf8` (READ): pull_request success, push success.** Wire (READ): `u6/n-tidy` = `02aaedf8`.
+- **First-pass review of #646 (Sonnet, read-only, by SHA; it ran nothing): no defect that changes what a player
+  feels.** Read and found sound by it: the Caster `commit` builds is the one the landing applies `dash.onLand()` with;
+  `charges` only moved; `ElementResetNotice.pending` has the same conditions and order, and `isOnline()` is asked at
+  the same moment; `PACK_ITEMS` is read only by the none-set WARNING; `rollStatsLines` has one main caller; the shared
+  pack line is the same sha1 and byte count the five `Gate*NumbersTest` files each held; `CombatWorld` has two
+  implementers (`PaperCombatWorld`, `FakeWorld`) and both carry the new `traceNamed`.
+- **Its one observable difference, RULED NO CHANGE:** the body form of `traceNamed` names a body by its type always,
+  so a `PURIFY heal-ended ... reason=dead` line (and a heal line) for a body the world can no longer find prints its
+  type (`target=zombie`) where the id form printed `target=gone`. Log text under `/rpg mobtrace` only, and the type is
+  the more useful word. **GATE NOTE: a Purify row predicts the TYPE in `target=`, never `gone`, on the heal and dead
+  lines; `reason=gone` lines (`purifyGone`) keep the id form.**
+- **What the reviewer did NOT reach (the tests), checked by the seat with its own commands:** removed `assert` lines
+  in the whole test diff: 6, each replaced by an equal one (five pack-line literals -> `THIS_HEADS_PACK_LINE`, one
+  `universal(` -> `accessory(`); control: 77 added `assert` lines found by the same pattern. Removed test methods: 3,
+  each a rename with its new name present. `@Test` count base -> head: core 4121 -> 4127, paper 4516 -> 4521,
+  storage 155 -> 155. No assertion deleted or loosened that this scan can see (it cannot see an assertion whose
+  ARGUMENTS were weakened in place on a line that kept the word `assert` in both versions other than those six).
+- **Not read by anyone but the builder:** the brace helper in `ElementResetNoticeTest`, the new `InstantBeamTest` and
+  `PurifyTest` rows, `docs/LIVE-SERVER.md` against the nine names.
+- **UPDATE 6: #633 to #646, one line, every head green on CI, none booted. Writers: none. Reviewers: none.**
+  Waiting on Ben: his word that Update 6 is complete (stop 4), and the overlapping-trails question.
