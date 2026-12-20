@@ -5586,3 +5586,10 @@ Ben's choices, each the option's own label, 2026-12-19:
 - **Builder K resumed** in its worktree (one modified file, the comment in `RpgListeners.java`): finish amendment 2.
 - **Builder M resumed** in its worktree (24 modified files, nothing committed or pushed). **Told to reconcile first:** prove no mutation is still applied, and account for every file outside M1 to M8. The seat saw six content files the brief did not name (`enchants/focused_beam.yml`, `enchants/polished_scepter.yml`, four `visuals/` files for the emerald and lapis beams and impacts): a change there that a player sees or feels beyond the five ranges is NOT pre-ruled, is to be reverted, and comes back as a proposal.
 - **Ben's question still open:** Cursed Emerald and Lapis Staff at 35 as written, or 32.
+
+### 2026-12-20, 01:21 (clock read). #623 AMENDMENT 2 LANDED (`150fe753`): THE COMMENT ONLY
+
+- **`u5/k-regen-loop` `150fe753a49a1c5c47fad26f9e4f7437d9fc6897`** on `aab85ebe` (wire and parent READ; numstat 3/2 in `RpgListeners.java` alone; **0 non-comment changed lines, counted by the seat**; PR #623's head read back as `150fe753`). CI in progress at this read.
+- **The builder's word, not the seat's:** core 3986 / storage 138 / paper 4353, 0 failures; sweep CLEAN. The resumed run took about seven minutes by the harness's clock, which is short for a full suite plus the sweep: **the seat relies on CI for this commit, not on that report.**
+- **#623 is now three commits** (`ff1c6040`, `aab85ebe`, `150fe753`). Its first-pass review read `ff1c6040`; amendment 1 was read by the seat only. **OWED: a second first-pass review of `ff1c6040..150fe753`** (FULL, and the amendment changed the loop's lifecycle).
+- **Restack of #622 and the mage ranges onto `150fe753`: held until builder M reports**, so its own wire check does not trip on a moved base.
