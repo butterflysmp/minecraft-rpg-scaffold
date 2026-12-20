@@ -1050,3 +1050,131 @@ channel's move check reads his position each tick, as the frozen `GATE-pylons` P
 ## THE BOOT'S READINGS
 
 *(None. The gate is NOT RUN.)*
+
+### THE BOOT OF `0bb7ec8f`, 2026-12-20: RUN. 41 OF 41 ROWS RAN; NO ROW FAILED, NONE VOID; 28 SAME TO THE LETTER, 13 SAME IN WHAT THEY TEST WITH A WRONG WORD IN THE PREDICTION; 0 DAMAGE TO BEN
+
+**Appended by the seat after the boot. Nothing above this heading was changed.** The lines above that say the gate is
+not run were true until this boot. The seat booted and read it itself; every figure here is from the boot's own log
+(`run/logs/latest.log`, 523579 bytes, 4035 lines, copied before anything else was read) unless it says otherwise.
+
+**Ben's "ready":** asked "Are you ready for me to boot the dev server for this gate?", he typed *"ready"*.
+
+#### THE CHECKLIST (C1 to C15), ticked
+
+| step | what it printed |
+|---|---|
+| C1 | the seat's approval of `0bb7ec8f` from origin (amendment 1 read line by line); Ben's "ready" |
+| C2 | `git ls-remote --heads origin gate/fifth-update` = `0bb7ec8f9306885a0ea885c779e97e9068f67af4` = `git rev-parse HEAD`; `u5/r-fungus-walls` `99c2726dcf136dfb5bd3c71f90ec305343bacae5`; `master` `5f77add2977cfd464b48adb739cf2e5d39f270cc`; `git status --porcelain` 0 lines; tree `dab8c67325577b4c10b2061f15522174d77cbefc`; CI on both heads: success, success |
+| C3 | `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 2951 files in the WORKING TREE (tracked + untracked, ignores honoured): 67 LF, 2884 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.` |
+| C4 | `java.exe` count 1, pid 24184, IntelliJ's Maven helper (its command line read), not a server and left alone; `tail` 0 |
+| C5 | the baseline log copied, 341428 = 341428 bytes, `[Rpg] Build: bee33253` |
+| C6 | `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-20-pre-fifth-update`: world 196 = 196 files, 207456639 bytes without `session.lock`; `plugins\Rpg` 339 = 339; his profile 405 bytes, SHA-256 `4cba5af912fa8e34b807dc38a283c97d9bc9661cad0dfcc4aff8e2e888e15912`, `lifetimeXp` 712607 |
+| C7 | before: difficulty "normal"; `fall_damage = 1b`, `spawn_mobs = 0b`, `spawn_phantoms = 1b`, `keep_inventory = 0b`, `immediate_respawn = 0b`; `raining = 0b`, `thundering = 0b`; his player data: NO `respawn` key, `foodLevel = 16`, `foodExhaustionLevel = 1.36...`, `XpLevel = 61`, `XpTotal = 6236`, `playerGameType = 0` |
+| C8 | the boot command was `./scripts/dev-server.sh --refresh-content`; the data folder's `drops.yml` carries 0.01, 0.025, 0.01; 0 `voidren_eye` weapon file |
+| C9 | "BOOTING NOW" in its own message; the boot command went out in the next turn, started by a 40-second timer and by no word of Ben's |
+| C10 | start mark 07:39:55.280; the deployed jar 07:42:03.516; `latest.log`'s first line 07:42:04; `Done (5.965s)!` at 07:42:09 in that log |
+| C11 | R0 read at 07:42:20 with 0 `joined the game` lines; "R0 PASSED" sent (read at 07:42:37, still 0); his first `joined the game` 07:43:02 |
+| C12 | `SELFTEST RUN CAPTURED armour=4 offhand=0 class=mage ...`; `RUN RESTORED xp=712607 cell=mage/fire gamemode=SURVIVAL ... armour=4 offhand=0 summons=0 fused=0 ...` |
+| C13 | 07:43:09 his `issued server command: /rpg selftest fifth-update`; `SELFTEST RUN START fifth-update rows=41 selftest=0bb7ec8f` |
+| C14 | his `/stop` 07:47:23, `Stopping server`, `Disabling Rpg`, the I/O pools awaited; `java.exe` 1 (the same pid 24184); the feeder (pid 1884, the seat's own) stopped, then the `tail` count 0. After: difficulty "normal"; the game rules file 0 lines different from before (`fall_damage = 1b`, `spawn_mobs = 0b`, `spawn_phantoms = 1b`); `raining = 0b`, `thundering = 0b`. His profile after: 405 bytes, `61096f5d...`, `lifetimeXp` 712607; moved: `lastSeenEpochMillis`, `health` 350.0 to 458.0 (his maximum is 500 now); `mana` did not move. His player data: `respawn` now set, forced, overworld (the pad's F, as this file says); `foodLevel = 16` still, `foodExhaustionLevel = 2.41...`; `XpLevel = 61`, `XpTotal = 6236`; statistics 17 keys moved; the advancements file differs. **His saved inventory differs by seven items, and that is his own hand after the run:** `RUN RESTORED ... armour=4`, then the statistics read `minecraft:custom/minecraft:drop` 1581 to 1588 and `minecraft:dropped` +1 each for bone, lantern, crossbow and the four copper armour pieces. No `DRIVE drop` step exists in the run (0). |
+| C15 | over the run's 3818 lines: **0** `LOOP stopped name=.* dead=false` (0 `LOOP stopped` of any kind); **0** `REGEN untracked player=`; **0** `REGEN unpaid player=`. Positive control: exactly **3** `REGEN rate=` lines |
+
+#### PART A: EVERY LINE SAME
+
+- **R0a, R0b:** once each.
+- **R0c:** `[Rpg] Build: 0bb7ec8f`, once; not dirty.
+- **R0d:** 13 of 13 pairs EQUAL: the scenario (63202 bytes) and the twelve classes named above.
+- **R0e:** each of the 14 predicted lines found whole, once each; 0 `Skipping malformed`; the reward clause once.
+- **R0f:** one `Selftest: dev server, 938 scenarios across 101 gates [...]`, the exact head and tail.
+- **R0g:** `PACK server=none required=false hash=absent` once; 0 PACK warnings.
+- **R0i:** 0 warning lines, 0 `[Rpg]` warnings, 0 stack traces, 0 exceptions, 0 row lines before his join (control: 156
+  `INFO]` lines, 42 `[Rpg]` messages).
+- **R0k:** 172 lines fed (the two brackets, the control, 169 commands). 2 `[Server] PARSECHECK` lines; exactly 1 parse
+  failure, the control's (`Expected double`, `<--[HERE]` once); 0 `Unknown or incomplete command`, 0 `Incorrect
+  argument`. The two bracket lines printed AFTER the replies, so the clause was read by counts over the whole pre-join
+  log and not "between the brackets". The 169 console lines were compared with the scenario's 169 distinct commands:
+  no difference either way.
+
+#### PART B: THE ROWS
+
+Whole run: 42 `START`, 42 `DONE` (setup and 41 rows), 4106 ticks; **0 `HURT` lines; 0 warnings, 0 exceptions, 0 stack
+traces.** B.MH = 100 (setup, level 13: `SELF customHP=166.000/166.000`), B.D = 2, B.R = 0.200. Every summoned test
+zombie read `MOBSEED ... zombie gs=100 source=rolled max=5000` (ruling 2).
+
+| row | reading | verdict |
+|---|---|---|
+| LH1 | `SELF` and the sheet's `Max Health` at levels 1, 7, 8, 14, 15, 41, 42, 50: 100, 130, 136, 172, 179, 401, 412, 500; 0 `LEVELUP`, 0 `reached Level` | SAME |
+| LH2 | `SELF customHP=100.000/100.000` then, at level 50, `SELF customHP=100.000/500.000`; 0 `HEALED` between them | SAME: not filled |
+| RG1 | `REGEN rate=0.200 saturation=0.0 customHP=100.000/100.000`; `REGEN rate=2.000 saturation=0.0 customHP=100.000/500.000`; five `HEALED amount=2.000 after=<102..110>.000/500.000 dealer=self`; second `SELF` 110.000 = 100.000 + 10.000; `REGEN rate=2.000 ... 110.000/500.000` | SAME (five of "four or five") |
+| LC2 | one `LEVELUP player=<him> from=7 to=8`; the `reached Level 8!` broadcast [gold, yellow, gray, aqua, gray] | SAME |
+| BL1 | `MOBSEED <id> blaze gs=- source=summon max=160`; `SUMMON spawn ... weapon=blaze_lantern ... score=100 health=160.000 damage=30.000`; `SUMMONPROBE ... entity=blaze scale=1.000` | SAME |
+| BL2 | `SUMMON sentry ... target=<z1> ... dist=30.104 ... reason=acquired:nearest`; bursts `n=1/3`..`3/3` at ticks 1668 and 1718; six `SUMMON hit ... authored=30.000 score=100 sent=30.000 crit=none class=0 level=0`; z1 `customHP=4760.000/5000.000`; both `SUMMONPROBE ... dist_him=2.50`; 0 sentry, shot or hit lines naming z2 (at 42); z2 `customHP=5000.000/5000.000` | SAME in the clause; **the health figures are of 5000, predicted of 1000 (ruling 2)** |
+| BL3 | `DRIVE mount weapon=blaze_lantern body=<the blaze> cancelled=true vehicle=<the blaze> tick=1994`; `RIDEPROBE ... vehicle=<the blaze> passengers=[<him>] ... body_at=106.500 201.000 -3.500` at ticks 2015 and 2135, the same; full bursts at ticks 2043, 2093 and 2143 while mounted (one more begun at 1993, one at 2193); twelve `SUMMON hit ... authored=30.000 score=100 sent=30.000`; z3 `4640.000/5000.000`; **ASK1 `answer="yes"`**; after the sneak `RIDEPROBE ... vehicle=none passengers=[]`; `SELF customHP=100.000/100.000 at=106.50 202.03 -3.50 onGround=false fall=0.768` | SAME in what it tests; **`cancelled=true` for the predicted `cancelled=false`, and `onGround=false` for the predicted `onGround=true` (rulings 3 and 4)** |
+| BL4 | `SUMMON fireball ... yaw=-90.00 pitch=0.00 aim=130.50 202.53 -3.50`; `SUMMON fireball-burst ... at=114.20 202.53 -3.50 victims=2 amount=60.000`; one `SUMMON hit ... victim=<f1> authored=60.000 score=100 sent=60.000` and one on f2; f3 `5000.000/5000.000`; second click `SUMMON fireball-refused ... remaining=79` | SAME (the ridden blaze's own burst also put five 30.000 hits on f1 in the row: #616's automatic fire, counted by no clause) |
+| SD1 | holding `iron_sword`: `DRIVE attack Player#attack target=<the wolf> wolf d=2.086 charge=1.000 attack_damage=23.000`; 0 `cause=dismiss`; the wolf `alive=true health=160.000/160.000` before and after | SAME |
+| SD2 | holding `blaze_lantern`: `DRIVE attack Player#attack target=<the wolf>`; 0 `cause=dismiss`; `alive=true health=160.000/160.000` | SAME (ruling 7) |
+| SD3 | holding `bone_whistle`: `SUMMON removed ... weapon=bone_whistle body=<s3> ... cause=dismiss`; `MANA current=100.000 max=100.000` before and after; `SUMMONPROBE none store=0`; the second press: no `SUMMON spawn`, `SUMMONPROBE none store=0` | SAME |
+| VS1 | `MOBSEED <id> guardian gs=- source=summon max=160`; `SUMMON spawn ... weapon=armorset:voidren ... summon=voidren_eye_guardian score=100 health=160.000 damage=44.000`; four `ARMOR slot=... item=diamond_<piece> damage=0 max=1365`; `ENTITIES GUARDIAN count=1`; `SUMMON removed ... weapon=armorset:voidren ... cause=unequip` | SAME in what it tests; **`item=diamond_...` for the predicted `item=voidren_...` (ruling 5)** |
+| VS2 | `SUMMON spawn ... weapon=bone_whistle`, 0 `SUMMON refused`; the Eye's `SUMMONPROBE ... entity=guardian scale=0.147`; the wolf's `MOBSEED <id> wolf gs=- source=passive` | SAME |
+| VS3 | the Eye: `Target is invulnerable to the given damage type` [red], `health=160.000/160.000 alive=true` before and after; the wolf (control): `Applied 4.0 damage to <him>'s Wolf`, `health=160.000/160.000` then `128.000/160.000` | SAME, and the reported figure too |
+| VS4 | `ENTITIES GUARDIAN count=1`; `SUMMON removed ... cause=unequip`; `count=0` | SAME |
+| VS5 | `Unknown weapon, shield, armor, tool or accessory: voidren_eye` [red]; `HELDID slot=0 item=empty offhand=empty` | SAME |
+| VS6 | `SUMMON spawn ... weapon=armorset:voidren ... score=175 health=280.000 damage=77.000`; two `SUMMON hit ... weapon=armorset:voidren ... victim=<e6> authored=44.000 score=175 sent=77.000 crit=none class=0 level=0 element=void` (ticks 2921 and 2981); `TARGET tag=e6 ... target=self` | SAME |
+| DF1 | sheet `Defense 2` then `94`; lore `Gear Score: 100`, `Defense: 15`, `Set Bonus (4 pieces):`, `+20 Defense, scales with gear score` | SAME (2 + 92) |
+| DF2 | `Defense 670`; lore `Gear Score: 400`, `Defense: 135` | SAME (2 + 668) |
+| DF3 | `Defense 229` | SAME (2 + 227) |
+| DF4 | `Slot 0: Protection unlocked to III.`; `Slot 0 active: Protection III (+36 Defense).`; lore `Protection III` [yellow], `Defense: 171`; `Defense 706`; the cell: `Current: +36 Defense`, `Next: none. This is its highest level.`, `I: +12 Defense`, `II: +24 Defense`, `III: +36 Defense` [white], `Equipped.` [green], `Right click to unequip.` | SAME (2 + 704) |
+| DF5 | `Defense 398` | SAME (2 + 396) |
+| EL1 | `ARRIVAL minted ... material=elytra weapon=elytra wear=0 vanilla_enchants=0 score=null via=slot-change`; `ENCHANTS ... item=elytra material=ELYTRA gear=armor:elytra vanilla=none damage=0`; lore `""`, `Rare Elytra` [blue], no `Gear Score:` and no `Defense:`; `1365/1365 uses left (damage 0)`; enchants rolled in slots 0, 2 and 3; `Held: no stamp (reads 100)` | SAME |
+| EL2 | `ARRIVAL minted ... wear=216 ...`; `ENCHANTS ... damage=683`; `682/1365 uses left (damage 683)` | SAME |
+| EL3 | `1/1365 uses left (damage 1364) -- BROKEN`; slot 24 `Uses 1 x phantom membrane. Durability after: 343/1365.`; slot 31 `YELLOW_DYE` `Arming... 3` then `LIME_DYE` `Repair to 343/1365 -- 1 x phantom membrane`; `Repaired to 343/1365, using 1 x phantom membrane.` [gray]; `ITEMS material=phantom_membrane count=0`; `ENCHANTS ... damage=1022`; `30 experience levels`, `0 experience points` before and after | SAME in what it tests; **`material=phantom_membrane` for the predicted `material=PHANTOM_MEMBRANE` (ruling 6)** |
+| EL4 | `ARMOR slot=CHEST item=elytra damage=0 max=1365`, the other three `diamond_<piece> max=988`; `Defense 2` then `50` | SAME (2 + 48) |
+| GF1 | twice `Gear Score: 200  over 5 seats` and `Next drop rolls in: 200..215  (...)`; 17 shield lores, scores 200 200 200 202 203 203 204 204 205 207 208 209 209 210 211 211 212 | SAME |
+| MR1 | Cursed Emerald, m1 at 34: three `PLAYERHIT ... source=cursed_emerald/right_click target=<m1> ... sent=27.000`; `4919.000/5000.000` | SAME in the clause; of 5000 (ruling 2) |
+| MR2 | Lapis Staff: one `PLAYERHIT ... source=lapis_staff/right_click ... sent=34.000`; `4966.000/5000.000` | as MR1 |
+| MR3 | Knell Beam: one `PLAYERHIT ... source=knell_beam/right_click ... element=void sent=126.000 crit=true`; `4874.000/5000.000` | as MR1 |
+| MR4 | Living Lantern: one `PLAYERHIT ... source=living_lantern/right_click ... element=fire sent=45.000`, 5 s after the cast; `4955.000/5000.000` | as MR1 |
+| MR5 | Crystal Shard Staff: one `PLAYERHIT ... source=crystal_shard_staff/right_click ... sent=16.000`; `4984.000/5000.000` | as MR1 |
+| MR6 | at 37: 0 `PLAYERHIT` in the row; m6 (Knell) and m7 (Lapis) `customHP=5000.000/5000.000` | SAME in the clause; of 5000 (ruling 2) |
+| BF1 | three chunks at rest, three `PLAYERHIT ... source=blast_fungus/right_click target=<b1> ... sent=55.000`; b1 `5000.000` to `4835.000/5000.000`; b2 at 3.000: none, `5000.000/5000.000`; his `SELF customHP=100.000/100.000` | SAME in the clause (165 off b1, 0 off b2); of 5000 (ruling 2) |
+| BF2 | `BLOCKS STONE count=15`; b3 behind the wall: 0 `PLAYERHIT`, `5000.000/5000.000`; b4 in the open at the same 2.000: three `PLAYERHIT ... sent=55.000`, `4835.000/5000.000`; `BLOCKS STONE count=0` | as BF1 |
+| CB1 | `active: cluster_bombs I (throws one big chunk of 55 damage in 3.25 blocks that splits into 3 of the usual)`; `BLOCKS STONE count=9`; the big blast: one `PLAYERHIT ... target=<c1> ... sent=55.000`, `4945.000/5000.000`; c2 and c3: none, `5000.000/5000.000` after the big blast and after the three small ones; `BLOCKS STONE count=0` | as BF1 |
+| PT1 | `Party created. Use /party invite <player> to invite members.` [green]; twice `Party (1/6):` [gold] and `- <him> (leader)` [yellow]; `The party has been disbanded.` [yellow] | SAME |
+| PT2 | `Player not found: nobody_g5` [red]; `You are not in a party.` [red] | SAME |
+| PT3 | `You can't invite yourself.` [red]; `You are not in a party.` [red] | SAME |
+| BT1 | `Set spawn point to 104, 201, -4 ...`; slot 0 `RED_BED` `Your Bed`, lore `Where: world 104 201 -4`, `Click to travel: stand still for 15 s`; `CHANNEL start ... waypoint=bed kind=bed at=world 114.500 201.000 -3.500` (tick 4631); the bar counts 14s down; `CHANNEL complete ... waypoint=bed kind=bed bed=world 104.500 201.100 -3.500` (tick 4931); `CHANNEL sent ... to=world 104.500 201.100 -3.500`; bar `Teleported to your Bed` [green]; `SELF ... at=104.50 201.00 -3.50` | SAME |
+| BT3 | `CHANNEL start ... waypoint=bed kind=bed` (tick 4972); moved 0.6; `CHANNEL cancel ... waypoint=bed why=MOVED` (tick 4993); the red cancelled-because-you-moved bar; 0 `CHANNEL complete` in the row; both `SELF ... at=115.10 201.00 -3.50`, 15 s apart | SAME |
+
+#### THE SEAT'S RULINGS ON THIS BOOT
+
+1. **NOTHING FAILED AND NO ROW IS VOID. NO SECOND BOOT IS OWED.** In each of the 13 rows marked above, the clause that
+   tests the feature read as predicted; what differs is a word of the prediction, and in every case the game is right.
+   By the failed-clause rule none is re-run.
+2. **THE SEAT WAS WRONG: TEN ROWS PREDICT A TEST ZOMBIE'S HEALTH OUT OF 1000, AND IT IS OUT OF 5000** (BL2, MR1 to MR6,
+   BF1, BF2, CB1). A zombie summoned with `max_health` 1000 is seeded at five times that:
+   `MOBSEED ... zombie gs=100 source=rolled max=5000`. This is not new: the fourth update's boot reads
+   `customHP=5000.000/5000.000` for the same summon, in this repo. Every DIFFERENCE read as predicted (165 off b1 and
+   b4, 55 off c1, 0 off every mob that must not be hit), and "under 1000" reads as "under its full 5000". The miss is
+   the builder's, the reviewer's and the seat's: the seat approved the rows.
+3. **BL3's `cancelled=false` WAS A WRONG PREDICTION.** The line reads `cancelled=true vehicle=<the blaze>`, and the two
+   `RIDEPROBE` lines read him as its passenger. `vehicle=` is the discriminator: the fourth update's RF1, a REFUSED
+   mount, also read `cancelled=true`, with `vehicle=none`.
+4. **BL3's `onGround=true` WAS READ TOO SOON.** The `SELF` line is two ticks after the sneak; he is at y 202.03, dropping
+   the 1.2 blocks from the blaze's back (`fall=0.768`). BL4's reads the same. Every other `SELF` in the run reads
+   `onGround=true`, and there is no `HURT` line.
+5. **VS1's `item=voidren_...` WAS A WRONG PREDICTION.** READ at this head: the probe's `itemId` prints a weapon id, and
+   otherwise the material, so an armour piece prints `diamond_helmet` whatever set it is. That the four pieces are the
+   Voidren set is read from `SUMMON spawn ... weapon=armorset:voidren` and from `max=1365` (Rare; EL4's plain diamond
+   pieces read `max=988`).
+6. **EL3's `material=PHANTOM_MEMBRANE`:** the line prints lower case. Letter case only.
+7. **SD2 AND SD3 EACH CARRY `DRIVE attack NO_DAMAGE_EVENT attack_damage=0.000`.** It is the driver's note that a click
+   with a 0-damage item raises no damage event. SD3 dismissed the wolf under the same note, so SD2's "not dismissed" is
+   a live negative and not a click that never arrived.
+8. **ASK1: Ben answered "yes"** (56 ticks), to "Did you see a small fireball flying with each of the blaze's shots?".
+9. **THE REGENERATION TRIGGER IS STILL UNKNOWN.** C15 read 0 of the three naming lines in this run, with its control at
+   exactly 3. That is a reading of four minutes on the bench, not of the live server.
+10. **WHAT THE RUN LEFT MOVED, as this file said:** his respawn point (unset before, the pad's F now), exhaustion, the
+    statistics, the advancements file, one chat broadcast. His saved health is 458 of his new 500.
+11. **STILL UNREAD BY ANY BOOT, as the UNREAD list above says:** his own sword on the Eye, the level in chat with a
+    second player, a successful invite, gliding, the drop chances, a chunk stuck to a wall, and everything a client
+    draws but the one thing ASK1 asked.
