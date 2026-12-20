@@ -6519,3 +6519,24 @@ is being built: update 6's contents are Ben's to name.
   `polished_scepter.yml` `value_by_level: [4, 8, 12]` (the staff's 35 becomes 45 / 55 / 65). **Queued** as Update
   6's number-change piece (`u6\number-queue.md`), one Sonnet builder, no gate rows. To tell Ben: the client draws a
   beam's particles to 32 blocks.
+
+### 2026-12-20, 11:24 (clock read). BEN ASKS WHY BEAMS FEEL DELAYED; THE SEAT READS THE CAUSE; ONE QUESTION PUT TO HIM
+
+- **Ben, verbatim:** "Another thing to queue. Several accounts from players have said that there is something wrong
+  with the feeling of beam weapons. I believe this is because the old server beam weapons hit instantly no matter how
+  far where as this server has a slight delay when crossing chunk borders. I want to know what we can do about this"
+- **READ BY THE SEAT at `6ec32b94` (he is right):** `CastExecutor.launchRay` cuts a ray at every chunk plane
+  (`ChunkTraversal.segmentEndpoints`) and `stepRay` / `stepSweep` trace ONE chunk column per tick: the next segment is
+  `world.schedule(to, 1, ...)`, which is `PaperScheduler.onRegionLater` (`runDelayed`, at least 1 tick). So a hit
+  lands one tick (0.05 s) later for every chunk border between caster and target: by the seat's arithmetic
+  (range x (|cos| + |sin|) / 16, NOT measured in game) up to 3 or 4 ticks at 35 blocks, 6 to 9 at 96, and 1 tick at
+  5 blocks when a border lies between. It varies with where the caster stands. The beam's particles are drawn
+  segment by segment on the same walk. Every `type: ray` goes this way: Lapis Staff, the Cursed Emerald's volley and
+  Focused Beam, Knell Beam (`stepSweep`), Boltor and Locust (range 96).
+- **It was deliberate:** `stepRay`'s comment records the operator's reasoning of 2026-09 ("The slight delay doesn't
+  matter, especially in combat.") and that the walk exists so a segment lies in one Folia region.
+- **A way that keeps the Folia rule (the seat's mechanism, not built):** the next segment runs AT ONCE when the
+  current thread owns the next column's region (`Bukkit.isOwnedByCurrentRegion`, READ in paper-api 26.3: present),
+  else hops as today. On this Paper server that is always, so every beam resolves in the tick it is fired; on Folia
+  later it hops only at a real region border. Projectiles are not touched (they travel). Behaviour players feel, and
+  it reverses a recorded ruling: **Ben's decision, asked.** Not a number change: it gets gate rows.
