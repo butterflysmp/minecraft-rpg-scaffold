@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.profile;
 
+import io.github.butterflysmp.rpg.core.progression.LevelWords;
 import io.github.butterflysmp.rpg.core.progression.PlayerLevel;
 import io.github.butterflysmp.rpg.storage.PlayerProfile;
 import io.github.butterflysmp.rpg.storage.PlayerRepository;
@@ -361,7 +362,31 @@ public final class ProfileService {
                 return null;
             });
         }
+        // THE LEVEL-UP ANNOUNCEMENT (Ben, 2026-12-19): ONE per gain, the EFFECTIVE level before against after, carrying
+        // the final level. After the cache and the save, so a listener that throws cannot cost the gain. Called on this
+        // method's own thread: the PlayerExpChangeEvent handler's, the server thread.
+        java.util.OptionalInt up = LevelWords.announcedLevel(before, after);
+        if (up.isPresent()) levelUps.levelledUp(playerId, PlayerLevel.effectiveLevel(before), up.getAsInt());
         return OptionalLong.of(after);
+    }
+
+    /**
+     * Told when a gain raises a player's EFFECTIVE level ({@link LevelWords#announcedLevel}). Bound once by
+     * {@code RpgPlugin} to {@code LevelUpAnnouncer}; nothing is told until bound. {@link #setLifetimeXp} never tells it:
+     * an operator setting a level is not a player levelling up (SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN).
+     */
+    @FunctionalInterface
+    public interface LevelUps {
+        /** Runs on the thread that called {@link #addLifetimeXp}. */
+        void levelledUp(UUID playerId, int fromEffectiveLevel, int toEffectiveLevel);
+    }
+
+    /** Volatile: bound once in onEnable, read on every gain. */
+    private volatile LevelUps levelUps = (id, from, to) -> { };
+
+    /** {@link LevelUps}: bound once by {@code RpgPlugin}, beside {@link #bindLiveFields}. */
+    public void bindLevelUps(LevelUps levelUps) {
+        this.levelUps = java.util.Objects.requireNonNull(levelUps);
     }
 
     /**
