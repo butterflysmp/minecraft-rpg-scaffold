@@ -6688,3 +6688,22 @@ is being built: update 6's contents are Ben's to name.
   untouched content would move.
 - **The builder's finding worth keeping:** an ability's damage today scales with the gear score of the ITEM IN THE
   MAIN HAND at the cast (`triggerScore`), never the caster's own score.
+
+### 2026-12-20, 12:33 (clock read). #640 REVIEWED: NO BLOCKING DEFECT; ONE FACT FOR THE LIVE SERVER (NO ROLLBACK PAST A SCHEMA BUMP)
+
+- **The review of #640 (Sonnet, read-only; it ran nothing), its word:** no saved field damaged or lost. A
+  non-kinetic profile changes only its stamp; a kinetic one changes only its element (to none) and gains the
+  pending notice; all other `with*` setters carry the new field; a file without the field reads as no notice.
+  The build step keeps every non-kinetic cell whole. No saved data can still name a deleted placeholder ability
+  (only the dropped cells named them). The notice is sent on the player's own thread, to that join's own player,
+  from exactly one call site; a quit before it keeps it pending. Element none with a class is a state the game
+  already handles.
+- **FOR THE LIVE SERVER (the repo's own rule, restated because this update bumps both schemas):** the previous jar
+  REFUSES a schema-6 profile and a schema-2 build file (`IllegalStateException`; the player has no profile for the
+  session). **Once Update 6's jar has run, rolling back to Update 5's jar locks out every player who joined.** Told
+  to Ben; to be said again with the bundle. The same holds on the dev server after the gate's boot.
+- **The notice is at-least-once, never zero:** the line is sent, then the clear is written; a failed write or a
+  crash between them sends it again at the next login. Accepted.
+- **The migration is in memory until the first save** (the notice's clear, autosave or quit); idempotent, harmless.
+- **Queued for the tidy piece (T6):** the two source pins on the notice's wiring are bounded by order only.
+- **Not reached by it:** it ran no suite; the five `Gate*NumbersTest` restatements were not read line by line.
