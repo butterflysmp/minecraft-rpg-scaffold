@@ -6090,3 +6090,43 @@ is being built: update 6's contents are Ben's to name.
   saved-item conversions. The seat reads the old game's Soul Siphon itself. Then the seat brings Ben the decisions
   that are his (the numbers and words of Looting, Mending and Soul Siphon; what a reroll does with spent XP; what
   item 12's third row says) before any brief is written.
+
+### 2026-12-20, 09:30 (clock read). THE SEARCH IS BACK; BEN'S EIGHT ANSWERS ON THE ENCHANTING POLISH. NOTHING BUILT YET
+
+- **The searcher's map (its word; Haiku, read-only):** input slot 4; headers at 10/12/14/16 from `EnchantMenuLayout`
+  (`ColumnDye`, `headerFor`), painted by `EnchantMenu.renderHeaders`, shown even with no item; armour's column 1 is the
+  `armor_slot` pool (chronos on chest, expanded_quiver on legs, nothing on head and feet), column 2 has NO pool on any
+  armour, tool or shield (no element), columns 3-4 the normal pool (growth, mana_bank, mana_battery, protection,
+  recovery, soul_bank, unbreaking); `requires: durability` is `WeaponDurability.maxOf(item).isPresent()`; max is set
+  at mint by `GearItems.applyDurability`; conversions of held gear run on re-mint (`GearRefresher` at join, table
+  writes, arrival, craft) and the blob's only marker is `v1`; no reroll operation exists; `GrindstoneRefund` is the
+  one refund; the undead element is on `revenant_repeater` and `soul_knife` only; no Looting, Mending or Soul Siphon
+  exists; the bookshelf rule is 1% a shelf, cap 30 (`EnchantCost.MAX_POWER`).
+- **READ BY THE SEAT:** two columns may offer the same enchant and `EnchantState.effective()` takes the highest,
+  never the sum (`EnchantRoll` javadoc); Chronos is read from the chest slot and Expanded Quiver from the leggings;
+  `CooldownReduction.MAX_PERCENT = 90`; souls exist here (`core/souls`), a kill pays `Souls.perKill(harvesting)`.
+  From the old game (`CreaperCrusher/Butterfly-SMP` at `cfde8222`, by `gh api`, into scratch `u6\old`): Soul Siphon
+  "Chance to harvest extra souls on kill.", 20% (`SOUL_SIPHON_CHANCE_PCT`), souls {1, 3, 5}; Looting {1, 2, 3},
+  "Increases mob drops."; Mending {2, 4, 6} durability per xp, "XP repairs your gear."
+- **Ben's answers, verbatim, 2026-12-20 (dialog; each question as asked is in the transcript):**
+  - Which pieces roll Chronos and Expanded Quiver once they are Common: **"On second thought, remove them from
+    being rolable entirely for now."** (This replaces his item 4.)
+  - XP spent on an enchant this update removes: **"Give the XP back (Recommended)"**.
+  - Shields: **"Yes, unbreakable (Recommended)"**.
+  - The elytra's enchants: **"Unbreaking and Mending"**.
+  - Looting: **"Each level should equal a Vanilla level"**.
+  - Mending: **"Three levels, 2/3/4 durability per xp point picked up. xp Picked up DOES NOT go to your XP resource
+    but DOES count toward your player level"**.
+  - Item 12's third row: **"The current discount (Recommended)"** (asked as: a third row reading "Current discount: N%").
+  - Soul Siphon: **"Those two, Elemental column (Recommended)"** (the Revenant Repeater and the Soul Knife; the old
+    game's numbers: 20% on a kill, 1 / 3 / 5 extra souls).
+- **The seat's plan (build order is Ben's to change):** six pieces on `docs/number-change-rule` `9771dc27`.
+  `u6/a-enchant-screen` (his 1, 2, 10, 11, 12); `u6/b` armour's four Common columns, Chronos and Expanded Quiver
+  unrollable, the reroll and the refund (3, 4 as replaced); `u6/c` unbreakable weapons, armour and shields, and
+  Unbreaking on tools and the elytra only (7, 9); Looting (6); Mending (8); `u6/f-soul-siphon` (5). a and f start
+  now, in parallel; the rest follow in one line.
+- **SEAT PLACEHOLDERS so far, to be listed to Ben:** with no item in the slot the four panes are grey and carry no
+  name; armour shows four white "Common Enchants" panes; "lime" is read as the colour the "Enchanting" name already
+  has; the Enchanting item shows his four rows with or without an item; a removed Unbreaking is replaced by one fresh
+  roll and the rest of its column is kept; the refund is the full undiscounted price unless the price paid is
+  recorded; Mending's XP is used up only while it repairs, and what is left over reaches the player.
