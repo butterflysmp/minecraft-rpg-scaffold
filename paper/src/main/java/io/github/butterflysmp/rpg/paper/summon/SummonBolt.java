@@ -2,12 +2,15 @@ package io.github.butterflysmp.rpg.paper.summon;
 
 import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.combat.Caster;
+import io.github.butterflysmp.rpg.core.combat.Combatant;
 import io.github.butterflysmp.rpg.core.combat.CritState;
 import io.github.butterflysmp.rpg.core.combat.DefenseRule;
 import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.combat.ProjectileFlight;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
-import io.github.butterflysmp.rpg.core.summon.SummonBite;
+import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
+import io.github.butterflysmp.rpg.core.summon.SummonFireball;
+import io.github.butterflysmp.rpg.core.summon.SummonSentry;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -18,6 +21,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -35,6 +39,11 @@ import java.util.UUID;
  *
  * <p><b>THE HIT</b> is the wolf's call with the amount the caller prices: {@code applyDamageAs(SUMMON, amount, owner,
  * NORMAL, APPLIES, the weapon's element, HitAccrual.weapon())}. Owner credited, no crit, never an enchant "hit".
+ *
+ * <p><b>2026-12-19 (the seat's brief for the Blaze Lantern's polish).</b> B3: a sentry that authors a bolt body flies it
+ * with its bolts ({@link SummonSentry#boltLook}: an item display carried by the existing marker); a bolt with none flies
+ * as before. B5: the saddle's bolt ({@code saddle}, K2 and K6) is REMOVED with the saddle burst; the ridden fireball
+ * ({@link #fireball}) takes its place, and its burst lands the SAME damage call on each body.
  */
 final class SummonBolt {
 
@@ -49,27 +58,18 @@ final class SummonBolt {
     /**
      * Fly one bolt from {@code from} toward {@code aim} at {@code speed} blocks a tick, for {@code lifetimeTicks}; on a mob,
      * the hit of {@code amount}, traced with {@code authored} beside what was sent. {@code shotVisual} plays at the origin
-     * as it leaves; null plays nothing. Returns false (and flies nothing) when the aim is the origin.
+     * as it leaves; null plays nothing. Returns false (and flies nothing) when the aim is the origin. No bolt body.
      */
     static boolean launch(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
                           int lifetimeTicks, String trail, String shotVisual, double amount, double authored) {
-        return fly(ctx, summon, body, from, aim, speed, lifetimeTicks, trail, shotVisual, amount, authored, false);   // K6: a goal's bolt, never spared
+        return launch(ctx, summon, body, from, aim, speed, lifetimeTicks, trail, shotVisual, amount, authored,
+                Optional.empty());   // B3: no bolt body, the look every bolt had before
     }
 
-    /**
-     * K2 and the seat's ruling of K6 (2026-12-17, SEAT PLACEHOLDER, open for Ben): A SADDLE'S BOLT, the same flight and the
-     * same hit as {@link #launch}, but a strike on a body the saddle's bite would spare ({@link SummonBite#boltSpares}: a
-     * passive body) deals it NOTHING (no damage, no element, no hit line) and writes one {@code SUMMON bolt-spared} line.
-     * The bolt is spent there. The flight itself ({@code ProjectileFlight}) is untouched.
-     */
-    static boolean saddle(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
-                          int lifetimeTicks, String trail, String shotVisual, double amount, double authored) {
-        return fly(ctx, summon, body, from, aim, speed, lifetimeTicks, trail, shotVisual, amount, authored, true);   // K6: from the saddle
-    }
-
-    private static boolean fly(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
-                               int lifetimeTicks, String trail, String shotVisual, double amount, double authored,
-                               boolean fromSaddle) {
+    /** B3: as above, carrying {@code boltBody} (empty: none) with the trail. */
+    static boolean launch(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim, double speed,
+                          int lifetimeTicks, String trail, String shotVisual, double amount, double authored,
+                          Optional<SummonDefinition.BoltBody> boltBody) {
         Vec3 along = aim.subtract(from);
         if (along.lengthSquared() < 1e-12) return false;
         Vec3 velocity = along.normalize().scale(speed);
@@ -78,27 +78,41 @@ final class SummonBolt {
         Caster caster = Caster.of(BukkitCombatant.of(body, ctx).state());
         UUID bodyId = body.getUniqueId();
         ProjectileFlight.launch(world, caster, MobHostility.Side.SUMMON, from, velocity, 0.0, lifetimeTicks,
-                new ProjectileFlight.Look(trail, null), null, () -> ctx.summons().owns(bodyId),
+                SummonSentry.boltLook(trail, boltBody), null, () -> ctx.summons().owns(bodyId),
                 (struck, point) -> {
                     if (struck == null) return;
-                    if (SummonBite.boltSpares(fromSaddle, struck.state().passive(), struck.id())) {   // K6: spent, and nothing dealt
-                        ctx.log().info(SummonTrace.boltSpared(summon, vec(Bukkit.getEntity(bodyId)), struck.id(), Bukkit.getCurrentTick()));
-                        return;
-                    }
-                    struck.handle().applyDamageAs(MobHostility.Side.SUMMON, amount,
-                            summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
-                    Entity self = Bukkit.getEntity(bodyId);   // FOLIA DEBT: read off the body's region; correct on Paper
-                    Location at = self == null ? null : self.getLocation();
-                    ctx.log().info(SummonTrace.hit(summon, at == null ? null : new Vec3(at.getX(), at.getY(), at.getZ()),
-                            struck.id(), authored, amount, summon.element(), Bukkit.getCurrentTick()));
+                    hit(ctx, summon, bodyId, struck, amount, authored);
                 });
         return true;
     }
 
-    /** The body's feet, or null when it is gone (the line then reads {@code at=unknown}). FOLIA DEBT, as the hit's read. */
-    private static Vec3 vec(Entity self) {
-        if (self == null) return null;
-        Location at = self.getLocation();
-        return new Vec3(at.getX(), at.getY(), at.getZ());
+    /**
+     * B5, THE RIDDEN FIREBALL'S FLIGHT AND BURST: core flies it and decides who is in the burst
+     * ({@link SummonFireball#fly}); here one {@code SUMMON fireball-burst} line, then the bolt's own hit on each body,
+     * once, with the fireball's amount ({@link SummonFireball#damage}) and its authored figure. It ends when the body is no
+     * longer owned, as a bolt does. Returns false (and flies nothing) when the aim is the origin.
+     */
+    static boolean fireball(AdapterContext ctx, SummonStore.Summon summon, Mob body, Vec3 from, Vec3 aim,
+                            SummonDefinition.Fireball fireball) {
+        PaperCombatWorld world = new PaperCombatWorld(body.getWorld(), ctx);
+        Caster caster = Caster.of(BukkitCombatant.of(body, ctx).state());
+        UUID bodyId = body.getUniqueId();
+        double amount = SummonFireball.damage(summon, fireball);
+        return SummonFireball.fly(world, caster, from, aim, fireball, () -> ctx.summons().owns(bodyId),
+                (point, struck, victims) -> {
+                    ctx.log().info(SummonTrace.fireballBurst(summon, point, victims.size(), amount, Bukkit.getCurrentTick()));
+                    for (Combatant victim : victims) hit(ctx, summon, bodyId, victim, amount, fireball.damage());
+                });
+    }
+
+    /** THE ONE HIT (M6): a bolt's on the body it struck, and the fireball's on each body in its burst. */
+    private static void hit(AdapterContext ctx, SummonStore.Summon summon, UUID bodyId, Combatant struck, double amount,
+                            double authored) {
+        struck.handle().applyDamageAs(MobHostility.Side.SUMMON, amount,
+                summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
+        Entity self = Bukkit.getEntity(bodyId);   // FOLIA DEBT: read off the body's region; correct on Paper
+        Location at = self == null ? null : self.getLocation();
+        ctx.log().info(SummonTrace.hit(summon, at == null ? null : new Vec3(at.getX(), at.getY(), at.getZ()),
+                struck.id(), authored, amount, summon.element(), Bukkit.getCurrentTick()));
     }
 }

@@ -109,6 +109,15 @@ public final class SummonStore {
      * private {@code lastStart}. Gone with the body ({@link #forget}).
      */
     private final Map<UUID, Long> lastBurst = new HashMap<>();
+    // 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B4 and B5): the saddle's burst is gone, so the goal's
+    // bursts alone start this clock, ridden or not. The javadoc above is kept as the record of K3.
+
+    /**
+     * THE FIREBALL CLOCK (the seat's brief for the Blaze Lantern's polish, B5, 2026-12-19; Ben: "5 seconds, no mana"): the
+     * tick each body last threw its ridden fireball, ONE per body, its OWN: it never reads or writes the burst clock above.
+     * Gone with the body ({@link #forget}), so the map is bounded by the owned bodies.
+     */
+    private final Map<UUID, Long> lastFireball = new HashMap<>();
 
     /** L4: the bodies whose leap flight is running now (from the launch to its end). */
     private final Set<UUID> flights = new HashSet<>();
@@ -138,6 +147,7 @@ public final class SummonStore {
         lastBite.remove(body);
         lastLeap.remove(body);
         lastBurst.remove(body);
+        lastFireball.remove(body);
         flights.remove(body);
         UUID rider = riderOf.remove(body);
         if (rider != null) rides.remove(rider);
@@ -205,20 +215,36 @@ public final class SummonStore {
         return last == null ? SummonSentry.NEVER : last;
     }
 
-    /**
-     * K3: ticks before a burst of either kind may begin on this body; 0 when it may. Ready when {@code now - last >= every},
-     * exactly {@link SummonSentry#burst}'s start rule, so the goal and the saddle cannot disagree.
-     */
-    public synchronized long burstRemaining(UUID body, long now, int everyTicks) {
-        Long last = lastBurst.get(body);
-        return last == null ? 0 : Math.max(0, last + everyTicks - now);
-    }
+    // REMOVED 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): burstRemaining, which only the saddle's
+    // burst asked. The goal reads the clock by lastBurst and SummonSentry.burst's own start rule, as before.
 
-    /** K3: a burst of either kind began on this body at {@code now}. Only an owned body keeps a clock; false for any other. */
+    /** K3: a burst began on this body at {@code now}. Only an owned body keeps a clock; false for any other. */
     public synchronized boolean burstBegan(UUID body, long now) {
         if (!byBody.containsKey(body)) return false;
         lastBurst.put(body, now);
         return true;
+    }
+
+    /**
+     * B5: ticks before this body may throw its ridden fireball again; 0 when it may. A body that never threw may throw now.
+     * Ready when {@code now - last >= cooldown}, so a throw at 1000 with cooldown 100 allows the next at 1100, not 1099.
+     * Reads ONLY the fireball clock.
+     */
+    public synchronized long fireballRemaining(UUID body, long now, int cooldownTicks) {
+        Long last = lastFireball.get(body);
+        return last == null ? 0 : Math.max(0, last + cooldownTicks - now);
+    }
+
+    /** B5: this body threw its fireball at {@code now}. Only an owned body keeps a clock; false for any other. */
+    public synchronized boolean fireballThrown(UUID body, long now) {
+        if (!byBody.containsKey(body)) return false;
+        lastFireball.put(body, now);
+        return true;
+    }
+
+    /** B5's bound, for its test: how many bodies have a fireball clock. Never more than the owned bodies. */
+    public synchronized int fireballClocks() {
+        return lastFireball.size();
     }
 
     /** K3's bound, for its test: how many bodies have a burst clock. Never more than the owned bodies. */
@@ -288,6 +314,7 @@ public final class SummonStore {
         lastBite.clear();
         lastLeap.clear();
         lastBurst.clear();
+        lastFireball.clear();
         flights.clear();
         rides.clear();
         riderOf.clear();

@@ -165,32 +165,34 @@ public final class SummonTrace {
         return String.format(Locale.ROOT, "SUMMON bite-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
     }
 
+    // REMOVED 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): the saddle burst's three lines,
+    // SUMMON burst-refused (K4), SUMMON saddle-shot (K8) and SUMMON bolt-spared (K6). The saddle burst is replaced by the
+    // ridden fireball, whose three lines follow.
+
     /**
-     * A SADDLE CLICK ON THE BURST CLOCK (the seat's brief "K", K4, 2026-12-17), in the shape of {@link #biteRefused}: the
-     * identity fields and the ticks left on the body's ONE burst clock. The click is consumed; no Mark.
+     * ONE RIDDEN FIREBALL THROWN (B5, 2026-12-19): the identity fields, whose {@code at=} is where it leaves (the blaze's
+     * eye); his {@code yaw} and {@code pitch} at the click's tick; the point it is aimed at, its range out; the tick.
      */
-    public static String burstRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
-        return String.format(Locale.ROOT, "SUMMON burst-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
+    public static String fireball(SummonStore.Summon s, Vec3 from, float yaw, float pitch, Vec3 aim, long tick) {
+        return String.format(Locale.ROOT, "SUMMON fireball %s yaw=%.2f pitch=%.2f aim=%.2f %.2f %.2f tick=%d",
+                where(s, from), yaw, pitch, aim.x(), aim.y(), aim.z(), tick);
     }
 
     /**
-     * ONE SADDLE BOLT (K8): its own kind, {@code saddle-shot}, so a gate tells it from the goal's {@code SUMMON shot}, which
-     * names a victim this one has none of. {@code at=} is where it leaves (the blaze's eye); {@code n/shots}; {@code burst=}
-     * the tick of the click; his {@code yaw} and {@code pitch} at THIS bolt's tick; and the aim point it flies toward.
+     * ONE FIREBALL'S BURST (B5): the identity fields, whose {@code at=} is the point it burst at; how many bodies it hit
+     * (0 is still written); the amount each was sent; the tick. Each hit follows as an ordinary {@link #hit} line.
      */
-    public static String saddleShot(SummonStore.Summon s, Vec3 from, int n, int shots, long burst, float yaw, float pitch,
-                                    Vec3 aim, long tick) {
-        return String.format(Locale.ROOT, "SUMMON saddle-shot %s n=%d/%d burst=%d yaw=%.2f pitch=%.2f aim=%.2f %.2f %.2f"
-                + " tick=%d", where(s, from), n, shots, burst, yaw, pitch, aim.x(), aim.y(), aim.z(), tick);
+    public static String fireballBurst(SummonStore.Summon s, Vec3 point, int victims, double amount, long tick) {
+        return String.format(Locale.ROOT, "SUMMON fireball-burst %s victims=%d amount=%.3f tick=%d", where(s, point),
+                victims, amount, tick);
     }
 
     /**
-     * A SADDLE BOLT THAT STOPPED ON A BODY IT SPARES (the seat's ruling of K6, 2026-12-17): the identity fields, the body
-     * spared, and why. It took nothing: no damage, no element, no hit line. {@code at=} is the blaze's feet when read.
+     * A RIDDEN CLICK ON THE FIREBALL'S CLOCK (B5), in the shape of {@link #biteRefused}: the identity fields and the ticks
+     * left on the body's fireball clock. The click is consumed; no Mark; the player is shown nothing.
      */
-    public static String boltSpared(SummonStore.Summon s, Vec3 at, UUID victim, long tick) {
-        return String.format(Locale.ROOT, "SUMMON bolt-spared %s victim=%s reason=passive tick=%d", where(s, at), victim,
-                tick);
+    public static String fireballRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
+        return String.format(Locale.ROOT, "SUMMON fireball-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
     }
 
     /**

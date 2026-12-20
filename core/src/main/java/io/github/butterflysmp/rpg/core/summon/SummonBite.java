@@ -136,6 +136,10 @@ public final class SummonBite {
      * K6, THE SEAT'S RULING (2026-12-17, SEAT PLACEHOLDER, open for Ben): a bolt that left FROM THE SADDLE and stopped on a
      * body the saddle's bite would spare (aimed at nothing, so every passive body) deals it nothing. A goal's own bolt is
      * never spared here: it still lands on a passive body in its path, as before.
+     *
+     * <p>2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): no bolt leaves the saddle any more; the ridden
+     * fireball's burst asks this with {@code fromSaddle} true, for the body it struck and for every body in the blast
+     * ({@link SummonFireball#victims}).
      */
     public static boolean boltSpares(boolean fromSaddle, boolean passive, UUID body) {
         return fromSaddle && spares(passive, body, null);

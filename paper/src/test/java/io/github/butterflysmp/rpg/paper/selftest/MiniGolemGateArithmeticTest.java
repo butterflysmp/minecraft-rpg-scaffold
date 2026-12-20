@@ -165,8 +165,13 @@ class MiniGolemGateArithmeticTest {
         assertEquals(List.of(u, u + 5, u + 9, u + 51, u + 55), shots(u, u + 1, u + 56),
                 "case b, the other parity: the boot of 6c024c70's A, A + 5, A + 9, A + 51, A + 55");
         // S1: every shot from the scaled eye. The Blaze's feet at his + 1.5 (202.50 on the pad); its unscaled eye 1.53.
-        double eye = summon("blaze_lantern_blaze").eyeHeight((double) 1.53f);
+        // FROZEN 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B1; Ben: "Increase the blaze Lanterns blaze
+        // size to normal"): this row was read at scale 0.5, kept as the literal it stood on. At this head's 1.0 the eye is
+        // the unscaled 1.53, so a shot would leave at 204.03 (pinned below).
+        double eye = (double) 1.53f * 0.5;
         assertEquals("203.26", String.format(Locale.ROOT, "%.2f", 202.50 + eye), "every SUMMON shot at= y, the first too");
+        assertEquals("204.03", String.format(Locale.ROOT, "%.2f",
+                202.50 + summon("blaze_lantern_blaze").eyeHeight((double) 1.53f)), "this head's, at scale 1.0");
         // The row's own waits: (a) the mob 10 ticks after the cast; both read after the second burst's second shot.
         List<String> a = steps("BL3RA");
         int cast = a.indexOf("USE ");

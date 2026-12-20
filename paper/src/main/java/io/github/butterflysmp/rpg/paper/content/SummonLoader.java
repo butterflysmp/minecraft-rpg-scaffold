@@ -48,10 +48,11 @@ import java.util.logging.Logger;
  *   name: "{owner}'s Blaze"
  *   health: 160                   # authored; x gear score / 100 at the cast
  *   damage: 30                    # PER SHOT; x gear score / 100 at the cast
- *   scale: 0.5
+ *   scale: 1.0                    # 0.5 until 2026-12-19 (Ben: "Increase the blaze Lanterns blaze size to normal")
  *   burst_shots: 3                # and burst_every_ticks, shot_gap_ticks, lost_sight_ticks, prefer_radius, range,
  *   ...                           # bolt_speed, follow_radius, hover_height, hover_standoff, hover_speed,
- *                                 # teleport_back, bolt_trail, shot_visual
+ *                                 # teleport_back, bolt_trail, shot_visual; optionally bolt_item and bolt_scale (B3), and
+ *                                 # a ride with fly and, optionally, fireball (B5)
  * </pre>
  */
 public final class SummonLoader {
@@ -66,6 +67,25 @@ public final class SummonLoader {
             "hover_standoff", "hover_speed", "teleport_back");
 
     static final List<String> SENTRY_VISUALS = List.of("bolt_trail", "shot_visual");
+
+    /**
+     * B3 (the seat's brief for the Blaze Lantern's polish, 2026-12-19): a SENTRY's optional bolt body, BOTH OR NEITHER:
+     * {@code bolt_item} an item id, {@code bolt_scale} a number more than 0 ({@link SummonDefinition.BoltBody}). One
+     * without the other is refused by name. Another kind declaring either is refused as foreign ({@link #foreign}).
+     */
+    static final List<String> SENTRY_BOLT_BODY = List.of("bolt_item", "bolt_scale");
+
+    /**
+     * B5 (2026-12-19): a SENTRY's ride's optional {@code ride.fireball} block and its keys, EVERY ONE REQUIRED when the block
+     * is present (no default is invented): five numbers ({@code cooldown_ticks} a whole number of ticks, at least 1; the
+     * rest more than 0), the item id, and three visual ids. A guard's ride refuses the block by name.
+     */
+    static final String FIREBALL_KEY = "fireball";
+
+    static final List<String> FIREBALL_NUMBERS = List.of("damage", "radius", "cooldown_ticks", "speed", "range",
+            "body_scale");
+
+    static final List<String> FIREBALL_NAMES = List.of("item", "trail", "cast_visual", "burst_visual");
 
     /**
      * A GUARD's OPTIONAL BLOCKS (the seat's brief "THE RIDEABLE BONE WHISTLE WOLF", 2026-12-08): each is a section, read only
@@ -147,6 +167,7 @@ public final class SummonLoader {
         java.util.Set<String> sentry = new java.util.HashSet<>(SENTRY_REQUIRED);
         sentry.addAll(SENTRY_VISUALS);
         sentry.add("ride");   // J1 (2026-12-17): a sentry may declare a ride, which must fly
+        sentry.addAll(SENTRY_BOLT_BODY);   // B3 (2026-12-19): and a bolt body
         OWN.put("sentry", java.util.Set.copyOf(sentry));
         java.util.Set<String> vanguard = new java.util.HashSet<>(VANGUARD_REQUIRED);
         vanguard.addAll(VANGUARD_VISUALS);
@@ -274,7 +295,27 @@ public final class SummonLoader {
                 s.getInt("shot_gap_ticks"), s.getInt("lost_sight_ticks"), s.getDouble("prefer_radius"),
                 s.getDouble("range"), s.getDouble("bolt_speed"), s.getDouble("follow_radius"),
                 s.getDouble("hover_height"), s.getDouble("hover_standoff"), s.getDouble("hover_speed"),
-                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual"), ride(s, true)), silent);
+                s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual"), ride(s, true),
+                boltBody(s)), silent);
+    }
+
+    /**
+     * B3 (2026-12-19): a sentry's optional bolt body, {@link #SENTRY_BOLT_BODY}, both or neither. {@code bolt_item} must be
+     * text (an item id; an unknown one is drawn as {@code spawnDisplayMarker}'s fallback, warned once), {@code bolt_scale} a
+     * number; the range checks are {@link SummonDefinition.BoltBody}'s.
+     */
+    static java.util.Optional<SummonDefinition.BoltBody> boltBody(ConfigurationSection s) {
+        boolean item = s.contains("bolt_item"), scale = s.contains("bolt_scale");
+        if (!item && !scale) return java.util.Optional.empty();
+        if (!item) throw new IllegalArgumentException("'bolt_scale' is declared without 'bolt_item'; a bolt body declares both");
+        if (!scale) throw new IllegalArgumentException("'bolt_item' is declared without 'bolt_scale'; a bolt body declares both");
+        if (!s.isString("bolt_item")) {
+            throw new IllegalArgumentException("'bolt_item' must name an item, was " + s.get("bolt_item"));
+        }
+        if (!s.isInt("bolt_scale") && !s.isDouble("bolt_scale")) {
+            throw new IllegalArgumentException("'bolt_scale' is not a number, was " + s.get("bolt_scale"));
+        }
+        return java.util.Optional.of(new SummonDefinition.BoltBody(s.getString("bolt_item"), s.getDouble("bolt_scale")));
     }
 
     /**
@@ -355,12 +396,17 @@ public final class SummonLoader {
         if (!flies && r.contains(FLY_KEY)) {
             throw new IllegalArgumentException("'ride." + FLY_KEY + "' is a sentry's; a guard's ride does not fly");
         }
+        if (!flies && r.contains(FIREBALL_KEY)) {   // B5 (2026-12-19)
+            throw new IllegalArgumentException("'ride." + FIREBALL_KEY + "' is a sentry's; a guard's ride throws none");
+        }
         for (String key : r.getKeys(false)) {
-            if (flies && FLY_KEY.equals(key)) continue;
+            if (flies && (FLY_KEY.equals(key) || FIREBALL_KEY.equals(key))) continue;
             if (!RIDE_KEYS.contains(key) && !KNOCK_OFF_KEY.equals(key)) {
-                // K12 (2026-12-17): a sentry's ride also declares fly, so its refusal names it; a guard's reads as before
+                // K12 (2026-12-17): a sentry's ride also declares fly, so its refusal names it; a guard's reads as before.
+                // B5 (2026-12-19): and, optionally, a fireball.
                 throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS
-                        + (flies ? ", " + FLY_KEY : "") + " and, optionally, " + KNOCK_OFF_KEY);
+                        + (flies ? ", " + FLY_KEY : "") + " and, optionally, " + KNOCK_OFF_KEY
+                        + (flies ? " and " + FIREBALL_KEY : ""));
             }
         }
         if (r.contains(KNOCK_OFF_KEY) && !r.isBoolean(KNOCK_OFF_KEY)) {
@@ -377,7 +423,46 @@ public final class SummonLoader {
         }
         return java.util.Optional.of(new SummonDefinition.Ride(r.getDouble("speed"), r.getDouble("step_height"),
                 r.getInt("notice_ticks"), r.getBoolean(KNOCK_OFF_KEY, true),
-                flies ? java.util.Optional.of(fly(r)) : java.util.Optional.empty()));
+                flies ? java.util.Optional.of(fly(r)) : java.util.Optional.empty(), fireball(r)));
+    }
+
+    /**
+     * B5 (2026-12-19): a sentry's optional {@code ride.fireball}, or none. Present, a section declaring every one of
+     * {@link #FIREBALL_NUMBERS} and {@link #FIREBALL_NAMES} and nothing else; each refusal names its key. The range checks
+     * are {@link SummonDefinition.Fireball}'s, so a bad number is refused with its message and the file skipped. The three
+     * visual ids are checked against the shipped visuals as every summon visual is, by the content tests.
+     */
+    static java.util.Optional<SummonDefinition.Fireball> fireball(ConfigurationSection r) {
+        if (!r.contains(FIREBALL_KEY)) return java.util.Optional.empty();
+        ConfigurationSection f = r.getConfigurationSection(FIREBALL_KEY);
+        if (f == null) {
+            throw new IllegalArgumentException("'ride." + FIREBALL_KEY + "' must be a section of " + FIREBALL_NUMBERS
+                    + " and " + FIREBALL_NAMES);
+        }
+        for (String key : f.getKeys(false)) {
+            if (!FIREBALL_NUMBERS.contains(key) && !FIREBALL_NAMES.contains(key)) {
+                throw new IllegalArgumentException("'ride.fireball." + key + "' is not a fireball key; the fireball declares"
+                        + " only " + FIREBALL_NUMBERS + " and " + FIREBALL_NAMES);
+            }
+        }
+        for (String key : FIREBALL_NUMBERS) {
+            if (!f.isInt(key) && !f.isDouble(key)) {
+                throw new IllegalArgumentException("'ride.fireball." + key + "' is missing or not a number; it has no default");
+            }
+        }
+        if (!f.isInt("cooldown_ticks")) {
+            throw new IllegalArgumentException("'ride.fireball.cooldown_ticks' must be a whole number of ticks, was "
+                    + f.get("cooldown_ticks"));
+        }
+        for (String key : FIREBALL_NAMES) {
+            if (!f.isString(key)) {
+                throw new IllegalArgumentException("'ride.fireball." + key + "' is missing; it names "
+                        + (key.equals("item") ? "an item" : "a visual"));
+            }
+        }
+        return java.util.Optional.of(new SummonDefinition.Fireball(f.getDouble("damage"), f.getDouble("radius"),
+                f.getInt("cooldown_ticks"), f.getDouble("speed"), f.getDouble("range"), f.getString("item"),
+                f.getDouble("body_scale"), f.getString("trail"), f.getString("cast_visual"), f.getString("burst_visual")));
     }
 
     /**

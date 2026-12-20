@@ -114,8 +114,13 @@ class GateThirdUpdateNumbersTest {
     static final double BLAZE_HEIGHT = 1.8;
     static final double PLAYER_VEHICLE_ATTACHMENT = 0.6;
     static final double PLAYER_EYE = 1.62;
-    /** A11: read from the shipped {@code blaze_lantern_blaze.yml}, as the wolf's is, never a literal. */
-    static final double BLAZE_SCALE = blaze().scale().orElseThrow();
+    /**
+     * A11: read from the shipped {@code blaze_lantern_blaze.yml}, as the wolf's is, never a literal. FROZEN 2026-12-19 (the
+     * seat's brief for the Blaze Lantern's polish, B1; Ben: "Increase the blaze Lanterns blaze size to normal"): the file
+     * now authors 1.0, and this gate's rows were written and read at 0.5, so 0.5 is kept here as the literal the frozen
+     * gate stands on. The scale 1.0's seat is {@code BlazeLanternGateArithmeticTest}'s.
+     */
+    static final double BLAZE_SCALE = 0.5;
     static final double BLAZE_BOX = BLAZE_HEIGHT * BLAZE_SCALE;
     static final double SEAT_ABOVE_BODY = BLAZE_BOX - PLAYER_VEHICLE_ATTACHMENT;
     /** INFERRED (the builder of #579's READ, not re-read): a falling blaze's vertical x 0.6 in {@code Blaze.aiStep}. */
@@ -574,7 +579,10 @@ class GateThirdUpdateNumbersTest {
     /** BZ1 (e): the burst's three bolts at 0, 4 and 8; each sends 36.000 (authored 30 x 120/100; crit, class and level none). */
     @Test
     void bz1_theBurst_0_4_8_andEachBoltSends36() {
-        assertEquals(List.of(0L, 4L, 8L), SummonSentry.saddleShotTicks(sentry()));
+        // FROZEN 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): SummonSentry.saddleShotTicks is removed
+        // with the saddle burst (Ben: "Replacing it on the left click is a new attack"); this gate's 0, 4, 8 is kept as
+        // the literal it was read at, and the goal's own spacing still gives it.
+        assertEquals(List.of(0L, 4L, 8L), List.of(0L, (long) sentry().shotGapTicks(), 2L * sentry().shotGapTicks()));
         UUID him = new UUID(0, 1), body = new UUID(0, 2), z1 = new UUID(0, 3);
         SummonStore.Summon s = SummonStore.Summon.cast(him, "blaze_lantern", body, blaze(), 120, "fire");
         assertEquals("36.000", f(s.damage()));
@@ -597,7 +605,10 @@ class GateThirdUpdateNumbersTest {
         UUID him = new UUID(0, 1), body = new UUID(0, 2);
         store.place(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze(), 120, "fire"));
         assertTrue(store.burstBegan(body, 1000 + first));
-        assertEquals(39, store.burstRemaining(body, 1000 + second, sentry().burstEveryTicks()));
+        // FROZEN 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): SummonStore.burstRemaining is removed
+        // with the saddle burst; its arithmetic (last start + every - now, floored at 0) is restated here on the store's
+        // own clock, so this gate's 39 still stands on the read it was taken at.
+        assertEquals(39, Math.max(0L, store.lastBurst(body) + sentry().burstEveryTicks() - (1000 + second)));
     }
 
     /** BZ1 (h): the cow's click comes after the clock (0 remaining); (j): the last read is 50 past it with room. */
@@ -611,7 +622,8 @@ class GateThirdUpdateNumbersTest {
         UUID him = new UUID(0, 1), body = new UUID(0, 2);
         store.place(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze(), 120, "fire"));
         store.burstBegan(body, first);
-        assertEquals(0, store.burstRemaining(body, cow, sentry().burstEveryTicks()));
+        // FROZEN 2026-12-19 (B5): burstRemaining's arithmetic restated, as in bz1_theSecondClick_remaining39.
+        assertEquals(0, Math.max(0L, store.lastBurst(body) + sentry().burstEveryTicks() - cow));
         int off = st.indexOf("SNEAK on");
         assertTrue(c[st.size() - 1] - cow >= sentry().burstEveryTicks() + 50, "the goal's next shot is waited for");
         assertTrue(c[off] > cow, "dismounted after the cow's click");
@@ -792,7 +804,7 @@ class GateThirdUpdateNumbersTest {
         assertTrue(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 49 enchants, ")
                 && GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 42 weapons, "), "the gate's own head's figures");
         assertEquals(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 73 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 36 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons)
+                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 76 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 36 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 visuals, 73 -> 76)
                 "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }
 

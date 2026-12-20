@@ -193,11 +193,15 @@ class SummonLoaderRideTest {
         SummonDefinition blaze = loader().loadAll(SUMMONS.toFile()).find("blaze_lantern_blaze").orElseThrow();
         assertEquals(List.of(), warnings);
         SummonDefinition.Ride ride = blaze.ride().orElseThrow();
-        assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60, false, Optional.of(new SummonDefinition.Fly(0.11, 0.19))), ride);
+        // RESTATED 2026-12-19 (the seat's brief for the Blaze Lantern's polish): + the ride's fireball (B5), and the scale
+        // 0.5 -> 1.0 (B1; Ben: "Increase the blaze Lanterns blaze size to normal"). The ride's own four numbers and its fly
+        // are J4's, unchanged.
+        assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60, false, Optional.of(new SummonDefinition.Fly(0.11, 0.19)),
+                Optional.of(SummonLoaderSentryTest.shippedFireball())), ride);
         assertEquals(0.11, ride.fly().orElseThrow().rise(), 0.0);
         assertEquals(0.19, ride.fly().orElseThrow().sink(), 0.0);
-        assertEquals(Optional.of(0.5), blaze.scale().isPresent() ? Optional.of(blaze.scale().getAsDouble()) : Optional.empty(),
-                "its scale: 0.5 stays");
+        assertEquals(Optional.of(1.0), blaze.scale().isPresent() ? Optional.of(blaze.scale().getAsDouble()) : Optional.empty(),
+                "its scale: 1.0 since 2026-12-19 (J4 read 0.5)");
         assertEquals(3, blaze.sentry().shots(), "a sentry still, every other number unchanged (SummonLoaderSentryTest)");
     }
 

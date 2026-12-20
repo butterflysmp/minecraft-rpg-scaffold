@@ -129,7 +129,7 @@ public final class SummonService {
         Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id());
         if (body.isEmpty()) return Optional.empty();
         if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost
-        if (rides.burst(player, body.get())) return Optional.empty();   // K1: a ridden sentry's click IS its burst: no ray, order or cost
+        if (rides.fireball(player, body.get())) return Optional.empty();   // B5: a ridden sentry's click IS its fireball: no ray, order or cost
         org.bukkit.Location eye = player.getEyeLocation();
         org.bukkit.util.RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),
                 org.bukkit.FluidCollisionMode.NEVER, true, 0.0, e -> {

@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.core.summon;
 
 import io.github.butterflysmp.rpg.core.Vec3;
+import io.github.butterflysmp.rpg.core.combat.ProjectileFlight;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
 
 import java.util.ArrayList;
@@ -248,18 +249,23 @@ public final class SummonSentry {
         return new BurstStep(Optional.empty(), Optional.empty(), lastStart, Optional.empty());
     }
 
-    // ------------------------------------------------------------------------------------------------ the saddle's burst (K)
+    // ------------------------------------------------------------------------------------------------ the bolt's look (B3)
 
     /**
-     * K2 (the seat's brief "K", 2026-12-17; Ben: "Its 3-bolt burst"): the ticks after his click at which each saddle bolt
-     * leaves, {@code k x shot_gap_ticks} for {@code k} from 0 to {@code shots - 1}. The first is the click's own tick. The
-     * shipped blaze: 0, 4, 8.
+     * B3 (the seat's brief for the Blaze Lantern's polish, 2026-12-19; Ben: "add a small fireball visual that follows the
+     * particles"): WHAT A SUMMON'S BOLT LOOKS LIKE IN FLIGHT. Its trail always; and, when the sentry authors a bolt body, an
+     * ITEM carried at that scale, which {@code ProjectileFlight} draws as an item display ({@code spawnDisplayMarker}). No
+     * bolt body: the trail alone, exactly the look every bolt had before ({@code new Look(trail, null)}).
      */
-    public static List<Long> saddleShotTicks(SummonDefinition.Sentry def) {
-        List<Long> out = new ArrayList<>(def.shots());
-        for (int k = 0; k < def.shots(); k++) out.add((long) k * def.shotGapTicks());
-        return List.copyOf(out);
+    public static ProjectileFlight.Look boltLook(String trail, java.util.Optional<SummonDefinition.BoltBody> body) {
+        return body.map(b -> new ProjectileFlight.Look(trail, b.item(), null, b.scale()))
+                .orElseGet(() -> new ProjectileFlight.Look(trail, null));
     }
+
+    // ------------------------------------------------------------------------------------------------ his look (K2, B5)
+    // REMOVED 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): saddleShotTicks, the saddle burst's
+    // schedule (0, 4, 8 for the shipped blaze). The saddle burst is replaced by the ridden fireball; look and saddleAim
+    // below aim the fireball now.
 
     /**
      * K2: HIS LOOK, a unit vector from his yaw and pitch in degrees, by the same arithmetic as Bukkit's
@@ -274,7 +280,10 @@ public final class SummonSentry {
         return new Vec3(-level * Math.sin(yaw), -Math.sin(pitch), level * Math.cos(yaw));
     }
 
-    /** K2: where one saddle bolt flies: from the blaze's eye along HIS look at that bolt's tick, {@code range} blocks out. */
+    /**
+     * K2: where one saddle bolt flew: from the blaze's eye along HIS look at that bolt's tick, {@code range} blocks out.
+     * Since B5 (2026-12-19) it aims the ridden fireball, along his look at the click's tick, its {@code range} out.
+     */
     public static Vec3 saddleAim(Vec3 from, double yawDegrees, double pitchDegrees, double range) {
         return from.add(look(yawDegrees, pitchDegrees).scale(range));
     }

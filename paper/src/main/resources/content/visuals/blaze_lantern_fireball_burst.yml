@@ -1,0 +1,24 @@
+# The Blaze Lantern's ridden fireball bursting, played once where it ends: a mob struck, a block struck, or the end of its
+# range (the seat's brief for the Blaze Lantern's polish, B5, 2026-12-19: "an explosion puff with flame and a generic
+# explode sound"). EVERY STEP IS A SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN. Id is the filename:
+# blaze_lantern_fireball_burst.
+#
+# Shaped from ignite_blast (EXPLOSION puffs) and ember_burst (a FLAME flash and entity.generic.explode), both shipped;
+# EXPLOSION and FLAME take no data object (checked at load, VisualLoader.particle()). Sized for a 3-block burst: fewer
+# puffs than ignite_blast's 6 across its 4 blocks. A drawing only: the damage is the summon's, and nothing here hurts.
+
+steps:
+  - type: particle
+    particle: EXPLOSION
+    count: 3
+    spread: 0.8
+    speed: 0.0
+  - type: particle
+    particle: FLAME
+    count: 20
+    spread: 1.0
+    speed: 0.05
+  - type: sound
+    key: entity.generic.explode
+    volume: 1.0
+    pitch: 1.1

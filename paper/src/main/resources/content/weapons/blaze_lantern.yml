@@ -26,6 +26,14 @@
 #
 # SEAT PLACEHOLDERS 2026-12-01, OPEN FOR BEN: the flavor, both ability names and both descriptions (their numbers are
 # real: the summon file's, at score 100).
+#
+# 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B6). Ben, verbatim: "1. While riding the Blaze Lantern,
+# it's main 3 round burst attack auto fires. 2. Replacing it on the left click is a new attack, shoots a big fire ball that
+# bursts on impact dealing damage with a 3 block radius 3. Increase the blaze Lanterns blaze size to normal"; his answers
+# "60 (Recommended)" and "5 seconds, no mana (Recommended)". The right click's first line no longer says "small"; the left
+# click's saddle line (K9, "While riding it: your blaze fires its burst where you look.") is replaced by two lines about
+# the fireball. Both are SEAT PLACEHOLDERS 2026-12-19, OPEN FOR BEN; their numbers are the summon file's ride.fireball
+# (60 at score 100, 3 blocks, 100 ticks). No key here changed.
 id: blaze_lantern
 display_name: "Blaze Lantern"
 element: fire
@@ -38,7 +46,7 @@ triggers:
   right_click:
     name: "Kindle the Blaze"                        # SEAT PLACEHOLDER 2026-12-01
     description:                                    # SEAT PLACEHOLDER 2026-12-01 wording; the numbers are the summon file's
-      - "Summons a small blaze beside you: 160 health."
+      - "Summons a blaze beside you: 160 health."   # SEAT PLACEHOLDER 2026-12-19 (B6; was "Summons a small blaze beside you: 160 health.")
       - "It fires 3 bolts of 30 fire damage every 2.5s"
       - "(x gear score / 100). Recast to summon it anew."
     cooldown_ticks: 400                             # BEN: "20 second cooldown"
@@ -53,7 +61,8 @@ triggers:
     description:                                    # SEAT PLACEHOLDER 2026-12-01
       - "Turns your blaze's fire on the mob you point at"
       - "(up to 32 blocks). It does not leave your side."
-      - "While riding it: your blaze fires its burst where you look."   # SEAT PLACEHOLDER 2026-12-17 (K9)
+      - "While riding it: hurls a fireball where you look,"   # SEAT PLACEHOLDER 2026-12-19 (B6; where K9's line stood)
+      - "60 fire damage within 3 blocks, every 5s."           # SEAT PLACEHOLDER 2026-12-19 (B6): ride.fireball's numbers
     cast:
       type: direct_summon
       reach: 32                                     # SEAT PLACEHOLDER 2026-12-01 (the whistle's)

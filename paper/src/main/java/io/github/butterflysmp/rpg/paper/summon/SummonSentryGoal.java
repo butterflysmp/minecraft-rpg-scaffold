@@ -78,7 +78,8 @@ public final class SummonSentryGoal implements Goal<Mob> {
     private Optional<SummonSentry.Held> held = Optional.empty();
     private Optional<SummonSentry.Burst> burst = Optional.empty();
     // K3 (the seat's brief "K", 2026-12-17): the burst clock is no longer a field here. It is the store's ONE per body
-    // (SummonStore.lastBurst), shared with the saddle's burst, read and written on each tick below.
+    // (SummonStore.lastBurst), read and written on each tick below. Since 2026-12-19 (B5) the saddle's burst is gone, so
+    // only this goal starts it, ridden or not.
 
     SummonSentryGoal(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Sentry def, Mob body,
                      double scaledEye) {
@@ -112,21 +113,19 @@ public final class SummonSentryGoal implements Goal<Mob> {
     }
 
     /**
-     * J3 (the seat's brief "J", 2026-12-17): RIDDEN, IT STANDS DOWN WHOLE, as the wolf's goal does (R4): no decision, no
-     * teleport back, no target held, no burst begun or continued, no hover velocity and no {@code lookAt}; the ride loop
-     * alone moves the body. A burst in progress at the mount ends here, silently (no {@code burst-end} line). The burst
-     * clock is KEPT across the ride (J3's CC'S CALL), and since K3 (2026-12-17) it is the store's ONE clock per body, which
-     * the saddle's burst also starts: after he gets off, the goal's next burst waits out {@code burst_every_ticks} from the
-     * last burst of EITHER kind. Off, the goal carries on as before on its next tick.
+     * J3 (the seat's brief "J", 2026-12-17) STOOD THE GOAL DOWN WHOLE WHILE IT WAS RIDDEN. That is REPLACED, 2026-12-19
+     * (the seat's brief for the Blaze Lantern's polish, B4; Ben: "1. While riding the Blaze Lantern, it's main 3 round
+     * burst attack auto fires", and his answer "Nearest mob (Recommended)"): RIDDEN, IT STILL CHOOSES AND SHOOTS, and does
+     * nothing that moves or turns the body. Every tick, ridden or not: the candidates, {@link SummonSentry#decide} by the
+     * same rules, the order cleared when decide says, the held target and the guard's current-target slot, the burst on the
+     * store's one clock, and {@link #shoot}. ONLY UNRIDDEN: the teleport back, the hover velocity and the {@code lookAt}
+     * (there is no {@code Mob#setTarget} anywhere in this goal); ridden, the ride loop alone moves and turns it. A mount or
+     * a dismount therefore neither ends a burst nor drops the held target.
      */
     @Override public void tick() {
-        if (ctx.summons().riderOf(body.getUniqueId()).isPresent()) {   // J3: ridden, it stands down whole, before decide
-            held = Optional.empty();   // no target held
-            burst = Optional.empty();   // a burst in progress ends; the store's burst clock is kept (K3)
-            return;
-        }
         Player owner = Bukkit.getPlayer(summon.owner());
         if (owner == null || !owner.isOnline() || !owner.getWorld().equals(body.getWorld())) return;   // the backstop's
+        boolean ridden = ctx.summons().riderOf(body.getUniqueId()).isPresent();   // B4: ridden, it moves and turns nothing
         long now = Bukkit.getCurrentTick();
         Vec3 him = vec(owner.getLocation());
         Vec3 at = vec(body.getLocation());
@@ -134,7 +133,7 @@ public final class SummonSentryGoal implements Goal<Mob> {
         List<SummonSentry.Candidate> candidates = candidates(owner, directed);
         SummonSentry.Decision d = SummonSentry.decide(def, him, at, directed, held, candidates, now);
         if (d.clearDirected()) ctx.summons().clearDirected(body.getUniqueId());
-        if (d.teleport()) {
+        if (d.teleport() && !ridden) {   // B4: never put back while he rides it
             Vec3 to = SummonSentry.hoverPoint(def, him, at);
             body.teleport(new Location(body.getWorld(), to.x(), to.y(), to.z(), body.getLocation().getYaw(), 0));
             body.setVelocity(new Vector());
@@ -163,6 +162,8 @@ public final class SummonSentryGoal implements Goal<Mob> {
             shoot(owner, victim, step.fire().get(), step.lastStart(), now);
         }
 
+        if (ridden) return;   // B4: ridden, the ride loop alone moves and turns the body: no hover, no look
+
         // M4: the hover, target or not. Never toward the target.
         if (!d.teleport()) {
             Vec3 v = SummonSentry.hoverVelocity(def, him, vec(body.getLocation()));
@@ -181,7 +182,7 @@ public final class SummonSentryGoal implements Goal<Mob> {
         if (aim.subtract(from).lengthSquared() < 1e-12) return;
         ctx.log().info(SummonTrace.shot(summon, from, victim.getUniqueId(), n, def.shots(), burstStart, aim, now));
         SummonBolt.launch(ctx, summon, body, from, aim, def.boltSpeed(), def.boltLifetimeTicks(), def.boltTrail(),
-                def.shotVisual(), summon.damage(), summon.authoredDamage());
+                def.shotVisual(), summon.damage(), summon.authoredDamage(), def.boltBody());   // B3: its bolt body, if any
     }
 
     /**

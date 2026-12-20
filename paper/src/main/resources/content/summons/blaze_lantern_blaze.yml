@@ -8,19 +8,28 @@
 # Every distance a targeting rule reads is FROM THE BLAZE (SEAT PLACEHOLDER, OPEN FOR BEN); follow, snap-back and the
 # hover are from HIM. Its goal runs on every other server tick (READ), so "more than a second" is decided at the first
 # goal tick past 20 unseen: 22 ticks after it was last seen (addendum 1).
+#
+# 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B1 to B5). Ben, verbatim: "Next I want to do some polish on
+# the Blaze Lantern. 1. While riding the Blaze Lantern, it's main 3 round burst attack auto fires. 2. Replacing it on the
+# left click is a new attack, shoots a big fire ball that bursts on impact dealing damage with a 3 block radius 3. Increase
+# the blaze Lanterns blaze size to normal 4. Increase speed of his projectiles and add a small fireball visual that follows
+# the particles"; and his answers: the burst while ridden aims at the "Nearest mob (Recommended)"; the fireball deals
+# "60 (Recommended)" to each mob in the burst; "5 seconds, no mana (Recommended)"; the bolts fly "36 blocks a second
+# (Recommended)". So: scale 1.0 (was 0.5), bolt_speed 1.8 (was 1.2; range stays 24, so a bolt flies 14 ticks, 25.2 blocks at
+# most), a bolt body (bolt_item, bolt_scale), and ride.fireball. The lines below that say otherwise are kept as the record.
 kind: sentry
 entity: blaze
 name: "{owner}'s Blaze"         # SEAT PLACEHOLDER 2026-12-01
 health: 160                     # BEN
 damage: 30                      # BEN: PER SHOT ("The shots should be 30 not 25")
-scale: 0.5                      # BEN: "50% instead of 60"
+scale: 1.0                      # BEN, 2026-12-19: "Increase the blaze Lanterns blaze size to normal" (was 0.5: "50% instead of 60")
 burst_shots: 3                  # BEN
 burst_every_ticks: 50           # BEN: "2.5s", counted from the burst's first shot
 shot_gap_ticks: 4               # SEAT PLACEHOLDER 2026-12-01
 lost_sight_ticks: 20            # BEN: "more than a second"
 prefer_radius: 12               # BEN
-range: 24                       # SEAT PLACEHOLDER 2026-12-01: a bolt flies 24 blocks (20 ticks at 1.2)
-bolt_speed: 1.2                 # SEAT PLACEHOLDER 2026-12-01: the old game's, blocks a tick
+range: 24                       # SEAT PLACEHOLDER 2026-12-01: a bolt flies 24 blocks (20 ticks at 1.2; 14 ticks at 1.8)
+bolt_speed: 1.8                 # BEN, 2026-12-19: "36 blocks a second" (was 1.2, the old game's), blocks a tick
 follow_radius: 4                # SEAT PLACEHOLDER 2026-12-01
 hover_height: 1.5               # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: its feet 1.5 above his, so its body is at his head
 hover_standoff: 2.0             # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: 2 beside him, level, on the side it is already
@@ -28,11 +37,15 @@ hover_speed: 0.6                # CC'S CALL, SEAT PLACEHOLDER 2026-12-01: its fa
 teleport_back: 16               # SEAT PLACEHOLDER 2026-12-01: beyond 16 of him it is put back beside him, target or not
 bolt_trail: blaze_lantern_bolt_trail   # SEAT PLACEHOLDER 2026-12-01
 shot_visual: blaze_lantern_shot        # SEAT PLACEHOLDER 2026-12-01
+bolt_item: fire_charge          # SEAT PLACEHOLDER 2026-12-19 (B3): "a small fireball visual that follows the particles"
+bolt_scale: 0.6                 # SEAT PLACEHOLDER 2026-12-19 (B3): the item display's scale
 ride:                           # THE RIDE (the seat's brief "J", J1 to J5, 2026-12-17). Ben: "It's time to make the Blaze
                                 # Lantern a ridable summon", "1. Same right click with an empty hand to mount." and "2. WASD
                                 # to move around. Hold space to float upwards (should be about the same speed as a normal
                                 # blaze flying up)". Getting off in the air: "Normal fall damage". While he rides it the
                                 # blaze stands down whole: it fires nothing, holds no target and does not hover.
+                                # 2026-12-19 (B4): NO LONGER. Ridden, it chooses and fires its burst on its own, at the
+                                # nearest mob as it does unridden; it still never moves, hovers or turns itself.
   speed: 7.0                    # SEAT PLACEHOLDER 2026-12-17: the wolf's, blocks a second
   step_height: 1.0              # SEAT PLACEHOLDER 2026-12-17: the loader requires one; the wolf's
   notice_ticks: 60              # SEAT PLACEHOLDER 2026-12-17: the wolf's
@@ -48,3 +61,14 @@ ride:                           # THE RIDE (the seat's brief "J", J1 to J5, 2026
                                 # written velocity, not the fall: a blaze's own aiStep multiplies a falling velocity by 0.6
                                 # before it moves (READ), so it should sink about 0.114 a tick, a vanilla blaze's simulated
                                 # fall. INFERRED; unread until a boot.
+  fireball:                     # B5 (2026-12-19): his left click while riding throws it (no cost); unridden, it is Mark.
+    damage: 60                  # BEN: "60 (Recommended)", to EACH mob in the burst; x gear score / 100 as the bolts' 30
+    radius: 3                   # BEN: "bursts on impact dealing damage with a 3 block radius"
+    cooldown_ticks: 100         # BEN: "5 seconds, no mana (Recommended)"; its own clock, not the burst's
+    speed: 1.8                  # SEAT PLACEHOLDER 2026-12-19: the bolts', blocks a tick
+    range: 24                   # SEAT PLACEHOLDER 2026-12-19: the bolts'; it bursts where its range ends (14 ticks)
+    item: fire_charge           # SEAT PLACEHOLDER 2026-12-19: its body, an item display
+    body_scale: 2.0             # SEAT PLACEHOLDER 2026-12-19: "big"
+    trail: blaze_lantern_fireball_trail        # SEAT PLACEHOLDER 2026-12-19
+    cast_visual: blaze_lantern_fireball_cast   # SEAT PLACEHOLDER 2026-12-19
+    burst_visual: blaze_lantern_fireball_burst # SEAT PLACEHOLDER 2026-12-19

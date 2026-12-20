@@ -1,11 +1,9 @@
 package io.github.butterflysmp.rpg.core.summon;
 
 import io.github.butterflysmp.rpg.core.Vec3;
-import io.github.butterflysmp.rpg.core.summon.SummonSentry.BurstStep;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
 
@@ -16,13 +14,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * THE SADDLE'S BURST, DECIDED (the seat's brief "K", K2, K3, K5 and the ruling of K6, 2026-12-17; Ben: "Left click with the
  * Blaze Lantern while riding it shoots it's main fireball attack", and his choice "Its 3-bolt burst"). Every figure here is
- * EXECUTED; none is predicted. The shipped file's schedule is executed through the real loader in paper's
- * {@code SaddleBurstWiringTest}.
+ * EXECUTED; none is predicted.
+ *
+ * <p>2026-12-19 (the seat's brief for the Blaze Lantern's polish, B4 and B5; Ben: "1. While riding the Blaze Lantern, it's
+ * main 3 round burst attack auto fires. 2. Replacing it on the left click is a new attack, shoots a big fire ball"): THE
+ * SADDLE BURST IS GONE, and with it the code five tests here pinned. DELETED: K3's three tests of the goal and the saddle
+ * sharing one clock ({@code SummonStore.burstRemaining}, removed: only the goal starts a burst now), K2's schedule test
+ * ({@code SummonSentry.saddleShotTicks}, removed) and K5's test ({@code SummonRide.rideStands}, removed). KEPT: the burst
+ * clock's ownership (the goal still writes it), his look and the aim (they aim the fireball now), and K6's sparing rule
+ * (the fireball's burst spares by it). The fireball's own tests are {@code SummonFireballTest}.
  */
 class SummonSaddleBurstTest {
 
     private static final SummonDefinition.Sentry S = SummonSentryTest.sentry();   // shots 3, every 50, gap 4
-    private static final UUID HIM = new UUID(11, 1), BODY = new UUID(11, 2), TARGET = new UUID(11, 3);
+    private static final UUID HIM = new UUID(11, 1), BODY = new UUID(11, 2);
 
     private static SummonStore owned() {
         SummonStore store = new SummonStore();
@@ -31,53 +36,7 @@ class SummonSaddleBurstTest {
         return store;
     }
 
-    /** The goal's own use of the store's clock, as {@code SummonSentryGoal.tick} writes it: read, step, write back on a start. */
-    private static BurstStep goalTick(SummonStore store, Optional<SummonSentry.Burst> running, long now) {
-        long lastStart = store.lastBurst(BODY);
-        BurstStep step = SummonSentry.burst(S, running, lastStart, Optional.of(TARGET), true, now);
-        if (step.lastStart() != lastStart) store.burstBegan(BODY, step.lastStart());
-        return step;
-    }
-
-    // ---- K3: one clock, either kind ----
-
-    @Test
-    void k3_aGoalBurst_thenASaddleClickInside50_isRefused_andAllowedAt50() {
-        SummonStore store = owned();
-        assertEquals(SummonSentry.NEVER, store.lastBurst(BODY), "never burst: the goal may start at once");
-        assertEquals(0, store.burstRemaining(BODY, 1000, 50), "and so may the saddle");
-        BurstStep first = goalTick(store, Optional.empty(), 1000);
-        assertEquals(Optional.of(1), first.fire(), "the goal's burst begins at 1000");
-        assertEquals(1000, store.lastBurst(BODY), "and the store holds its start");
-        assertEquals(40, store.burstRemaining(BODY, 1010, 50), "a saddle click 10 later: 40 left, refused");
-        assertEquals(1, store.burstRemaining(BODY, 1049, 50), "at 49: 1 left");
-        assertEquals(0, store.burstRemaining(BODY, 1050, 50), "at 50: allowed");
-    }
-
-    @Test
-    void k3_aSaddleBurst_thenTheGoalInside50_waits_andStartsAt50() {
-        SummonStore store = owned();
-        assertTrue(store.burstBegan(BODY, 2000), "the saddle's click begins a burst at 2000");
-        for (long now = 2000; now < 2050; now += 2) {   // the goal runs on alternate ticks (addendum 1)
-            BurstStep step = goalTick(store, Optional.empty(), now);
-            assertEquals(Optional.empty(), step.fire(), "the goal waits out the saddle's burst: " + now);
-            assertEquals(2000, store.lastBurst(BODY), "and does not move the clock: " + now);
-        }
-        BurstStep at50 = goalTick(store, Optional.empty(), 2050);
-        assertEquals(Optional.of(1), at50.fire(), "at 50 the goal begins its own");
-        assertEquals(2050, store.lastBurst(BODY));
-        assertEquals(50, store.burstRemaining(BODY, 2050, 50), "and the saddle now waits on the goal's");
-    }
-
-    /** Read item 4: he fired a saddle burst, got off 10 ticks later; the goal's first tick off waits the other 40. */
-    @Test
-    void k3_afterADismount10TicksOnTheGoalsFirstTickWaitsTheOther40() {
-        SummonStore store = owned();
-        store.burstBegan(BODY, 3000);
-        assertEquals(Optional.empty(), goalTick(store, Optional.empty(), 3010).fire());
-        assertEquals(40, store.burstRemaining(BODY, 3010, 50), "40 left on its first tick after the dismount");
-        assertEquals(Optional.of(1), goalTick(store, Optional.empty(), 3050).fire(), "its first burst: 3050");
-    }
+    // ---- K3: the clock ----
 
     @Test
     void k3_theClockIsAnOwnedBodysAndGoesWithIt() {
@@ -91,14 +50,7 @@ class SummonSaddleBurstTest {
         assertEquals(SummonSentry.NEVER, store.lastBurst(BODY));
     }
 
-    // ---- K2: the schedule and the aim ----
-
-    @Test
-    void k2_theSaddlesShotsLeaveAt0_4_8() {
-        assertEquals(List.of(0L, 4L, 8L), SummonSentry.saddleShotTicks(S));
-        assertEquals(List.of(0L, 7L), SummonSentry.saddleShotTicks(new SummonDefinition.Sentry(2, 50, 7, 20, 12, 24, 1.2, 4,
-                1.5, 2.0, 0.6, 16, "t", "v")), "control: the count and the gap are the definition's");
-    }
+    // ---- K2: the aim ----
 
     /**
      * EXECUTED values, never predicted: each taken from jshell (openjdk 26.0.1) on the same expression, 2026-12-17, and
@@ -141,29 +93,10 @@ class SummonSaddleBurstTest {
         assertEquals(10.0, down.x(), 0.0);
         assertEquals(46.0, down.y(), 0.0, "straight down: 24 below the eye");
         assertEquals(-4.999999999999998, down.z(), 0.0);
-        assertTrue(down.subtract(from).lengthSquared() > 1e-12, "never the origin, so SummonBolt flies it");
+        assertTrue(down.subtract(from).lengthSquared() > 1e-12, "never the origin, so the flight flies it");
     }
 
-    // ---- K5: the ride a burst began in ----
-
-    @Test
-    void k5_theRestOfTheBurstFiresOnlyWhileTheSameRideStands() {
-        SummonStore store = owned();
-        long serial = store.mounted(BODY, HIM, SummonRide.Input.NONE).orElseThrow();
-        assertTrue(SummonRide.rideStands(store.riding(HIM), BODY, serial, true, true), "the same ride: fire");
-        assertFalse(SummonRide.rideStands(store.riding(HIM), BODY, serial, false, true), "the body ended");
-        assertFalse(SummonRide.rideStands(store.riding(HIM), BODY, serial, true, false), "he is not its passenger");
-        assertFalse(SummonRide.rideStands(store.riding(HIM), BODY, serial + 1, true, true), "another ride's serial");
-        assertFalse(SummonRide.rideStands(store.riding(HIM), new UUID(11, 8), serial, true, true), "another body");
-        store.dismounted(HIM);
-        assertFalse(SummonRide.rideStands(store.riding(HIM), BODY, serial, true, true), "he got off: the ride is gone");
-        long again = store.mounted(BODY, HIM, SummonRide.Input.NONE).orElseThrow();
-        assertFalse(SummonRide.rideStands(store.riding(HIM), BODY, serial, true, true),
-                "on again before the next bolt: a new serial, so the old burst's bolts do not fire");
-        assertTrue(SummonRide.rideStands(store.riding(HIM), BODY, again, true, true), "control: the new ride stands");
-    }
-
-    // ---- K6, the seat's ruling: what a saddle's bolt spares ----
+    // ---- K6, the seat's ruling: what a saddle's bolt spared, and the fireball's burst spares ----
 
     @Test
     void k6_aSaddlesBoltSparesAPassiveBody_aGoalsDoesNot_andNeitherSparesAHostileOne() {

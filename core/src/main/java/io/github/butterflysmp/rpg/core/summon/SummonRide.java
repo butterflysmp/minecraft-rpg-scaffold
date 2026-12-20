@@ -17,17 +17,8 @@ public final class SummonRide {
 
     private SummonRide() {}
 
-    /**
-     * K5 (the seat's brief "K", 2026-12-17): DOES THE RIDE A SADDLE BURST BEGAN IN STILL STAND? Each later bolt asks before
-     * it leaves. True only while his ride is still the one the click was made in (the same {@code body} and the same
-     * {@code serial}: a dismount drops it, a new mount is a new serial), the body is valid, and he is still its passenger.
-     * The ride loop ends itself on the same facts (R7).
-     */
-    public static boolean rideStands(Optional<SummonStore.Riding> now, java.util.UUID body, long serial,
-                                     boolean bodyValid, boolean heIsAboard) {
-        return now.isPresent() && now.get().body().equals(body) && now.get().serial() == serial && bodyValid
-                && heIsAboard;
-    }
+    // REMOVED 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): rideStands, K5's question, which only the
+    // saddle burst's later bolts asked. The saddle burst is replaced by the ridden fireball, which is one throw.
 
     /** Ticks in a second: {@code ride.speed} is authored in blocks a second, and a velocity is blocks a tick. */
     public static final double TICKS_PER_SECOND = 20.0;

@@ -1,0 +1,12 @@
+# The Blaze Lantern's ridden fireball leaving the blaze, played once at its eye as it is thrown (the seat's brief for the
+# Blaze Lantern's polish, B5, 2026-12-19: "a blaze-shoot sound"). SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN. Id is the
+# filename: blaze_lantern_fireball_cast.
+#
+# The key is vanilla's blaze shot, already shipped in blaze_lantern_shot.yml, blaze_fireball_cast.yml and flint_cast.yml.
+# Louder and lower than the bolt's (0.6 / 1.5): one big throw, not three small ones.
+
+steps:
+  - type: sound
+    key: entity.blaze.shoot
+    volume: 1.0
+    pitch: 0.8

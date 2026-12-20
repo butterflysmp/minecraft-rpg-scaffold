@@ -1,0 +1,19 @@
+# The Blaze Lantern's ridden fireball in flight, drawn once per tick at its live position after its launch frame (the
+# seat's brief for the Blaze Lantern's polish, B5, 2026-12-19: "a heavier flame trail"). EVERY STEP IS A SEAT PLACEHOLDER
+# 2026-12-19, OPEN FOR BEN. Id is the filename: blaze_lantern_fireball_trail.
+#
+# Its own file, not blaze_lantern_bolt_trail or solar_flare_trail: a shared visual is a coupling invisible at both ends.
+# Heavier than the bolt's (FLAME 2, spread 0.05): more flame, wider, and a little smoke, as flint_trail and
+# solar_flare_trail carry; both particles are shipped in those files.
+
+steps:
+  - type: particle
+    particle: FLAME
+    count: 5
+    spread: 0.2
+    speed: 0.0
+  - type: particle
+    particle: SMOKE
+    count: 1
+    spread: 0.15
+    speed: 0.0
