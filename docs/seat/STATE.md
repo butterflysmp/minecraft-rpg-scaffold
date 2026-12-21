@@ -7623,3 +7623,20 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
 - R3: nearest is straight-line 3D, tie as `ChannelAggro`. R4: a body with a valid living target keeps it. R5: the Knell's walk toward a far target is READ, not inferred, before it is relied on.
 
 **The builder's W5 reading, for Ben (its word):** every wave Phage now splits into two stage-1 children at death (before, only one that had grown to 5 did); the cap of 24 rises by one net per split; children count toward the cap only, never a group's 25%. A stage 5 as authored: 3 blocks tall, 160 health x GS/100, half a creeper's speed, blast reach 6 and 150 damage at the centre x GS/100.
+
+### 2026-12-21, 12:16 (clock read). BEN: FRAGMENTATION, A NEW UNIQUE ENCHANT ON THE CRYSTAL SHARD STAFF; BRIEF WRITTEN, QUEUED
+
+**Ben, as typed:** "A new Unique enchantment for the Crystal Shard Staff, Fragmentation - Crystals split on impact hitting all targets in a 3 block radius dealing 4/8/12 damage"
+
+**His four answers (dialog, as chosen):**
+- The struck mob: "Only the others (Recommended)".
+- Scaling: "Yes, with gear score (Recommended)" (4 / 8 / 12 at score 100, 16 / 32 / 48 at 400, as the staff's 16).
+- Walls: "Yes, walls block it (Recommended)".
+- Staffs already held: "Yes, add it (Recommended)" (locked, at next login). His word for that change to saved items, and for nothing wider.
+
+**READ at `origin/master`:** the staff's hit is `damage: 16, element: kinetic` from a homing projectile; its one unique today is `sharp_crystals` (`guaranteed: true`, cast tune +3 / 6 / 9).
+
+**The seat's placeholders (each dated 2026-12-21, OPEN FOR BEN):** a crystal that ends on a block does not split; the enchant is `guaranteed: true` like Sharp Crystals; any authored sentence uses only his words; the icon (`amethyst_shard`); each fragment hit reuses `crystal_impact`, no new sound.
+**The seat's rulings:** priced by the staff's own damage path with the amount replaced, every term named, Sharp Crystals never added to a fragment; held staffs converted by update 6's Soul Siphon route.
+
+**Queue for a free builder slot, in this order:** (1) Shatter Step on every Mage element (`u7\mid-shatter-step-all-mages.md`), (2) Fragmentation (`u7\mid-fragmentation.md`). Both fight builders are still working at this entry's time.
