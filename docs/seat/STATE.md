@@ -7721,3 +7721,25 @@ Also move fortune to common enchant pool"
 **Pushed (guard and action in separate commands):** the wire read `u7/b-fight-waves` at `297b67be` before; `git push --force-with-lease=u7/b-fight-waves:297b67be` printed `+ 297b67be...074c4ac2 (forced update)`; the wire reads `074c4ac2` after. PR #653's base moved to `u7/c-fight-immune`; read back OPEN, head `074c4ac2`, title unchanged.
 **The line of update 7 now:** #651 `u7/a-armour-tooltip-colour` `cbd0be74` (on #650) -> #652 `u7/c-fight-immune` `43223452` -> #653 `u7/b-fight-waves` `074c4ac2`. The two builders at work (`u7/e-fragmentation`, `u7/d-shatter-step-all-mages`) both started from `43223452` and are rebased onto the tip by the seat when they are in.
 **CI on #652's `43223452`:** pull_request completed success | push completed success. CI on `074c4ac2` has just started.
+
+### 2026-12-21, 12:43 (clock read). BEN: FRIENDS, A NEW FEATURE; TWO BRIEFS WRITTEN, QUEUED
+
+**Ben, as typed:** "I want to add a new feature, Friends. /Friend add,list,remove,accept,deny"
+
+**His four answers (dialog, as chosen):**
+- What being friends does, two picked of four: "List shows who is online" and "Friends can't hurt each other". NOT picked: join and leave notices; anything about party invites.
+- Saving: "Saved; offline players too" (a request to anyone who has ever joined; "They see it the next time they log in."). His word for the new saved data.
+- Request life: "Until answered (Recommended)".
+- Short form and limit: "/f, limit of 50".
+
+**READ at `origin/master`:** parties are `core/party/PartyBook` and `PartyWords`, `paper/party/PartyCommand` and `PartyService`, not saved; `Allegiance.allied` is asked by things that harm AND things that help.
+
+**The seat's rulings and placeholders (each placeholder dated 2026-12-21, OPEN FOR BEN):**
+- Two pieces. (1) The book, the five commands, saving, the login reminder. (2) "Friends can't hurt each other", on top of it.
+- Requests are SAVED too: his two chosen options disagree ("or the server restarts" against "They see it the next time they log in"), and the second cannot hold otherwise. To be told to him.
+- The limit counts friends plus your unanswered sent requests (placeholder). Nobody is told when denied or removed (placeholder). Every line a player reads is a placeholder, listed by the builder for Ben.
+- A friendship is one fact about two players: one document behind a new storage port, never written twice into two player records; the builder STOPs if `storage/` or invariant 3 says otherwise.
+- Names resolve without any network lookup: online, then the book's last-known names, then the server's cache.
+- Harm only: `allied` keeps meaning party; a new harm question spares friends; every caller is classed HARM or HELP in a table; an unclear caller is a STOP. Purify and the Healing Tome still help party only (his ruling of 2026-12-20 stands).
+
+**Mid files:** `u7\mid-friends.md` (51 lines), `u7\mid-friends-spare.md`. **Queue for a free builder slot:** Friends piece 1 (disjoint from everything in flight), Smelting Touch with Fortune (after Fragmentation), Friends piece 2 (after piece 1), the number piece, the tidy piece.
