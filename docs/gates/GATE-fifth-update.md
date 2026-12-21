@@ -1178,3 +1178,149 @@ zombie read `MOBSEED ... zombie gs=100 source=rolled max=5000` (ruling 2).
 11. **STILL UNREAD BY ANY BOOT, as the UNREAD list above says:** his own sword on the Eye, the level in chat with a
     second player, a successful invite, gliding, the drop chances, a chunk stuck to a wall, and everything a client
     draws but the one thing ASK1 asked.
+
+## NOTES AFTER THE MERGE OF UPDATE 5 (#611, #612 TO #630)
+
+*Appended 2026-12-20 by the seat (the lead session). Nothing above this heading is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-20)
+
+**GATE-fifth-update: RUN on `0bb7ec8f` (readings `cfb414a9`). PART A every line SAME. 41 of 41 rows ran. No clause
+FAILED and no row is VOID.** 28 rows read SAME to the letter. 13 rows read SAME in the clause that tests and carry a
+wrong word in the prediction, each the gate's error and each approved by the seat: ten rows give a test zombie's
+health out of 1000 where the server seeds it out of 5000; BL3 predicted `cancelled=false` for a handled mount and
+`onGround=true` two ticks after a dismount; VS1 predicted an armour id where the probe prints the material; EL3
+predicted a material in capitals. The game was right in each, so by the failed-clause rule no second boot was owed.
+ASK1 was answered "yes". 0 `HURT` lines: no damage to Ben. CI on the readings commit read `completed success` on both
+runs before the seat asked for the merge.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+Ben's word: **"good to merge when ready."**, to the seat's question "Good to merge Update 5 (pull requests #611 and
+#612 to #630) into master?". Twenty squashes on `5f77add2`, in the stack's order, each a single-parent commit whose
+tree equals its PR's original head's tree and whose subject is the one given (read by the chain after each squash, and
+again by the seat from the wire after the chain: 20 commits, 0 merges, 0 tree or subject mismatches):
+
+| PR | squash | tree |
+|---|---|---|
+| #611 | `dabd0773` | `a9ffff9e` |
+| #612 | `9cbf5d7e` | `c20e1bfc` |
+| #613 | `4b18fd2d` | `7f79c887` |
+| #614 | `ceefad3d` | `8e8dbc8c` |
+| #615 | `390adf4a` | `dcde1525` |
+| #616 | `44187b39` | `4aed8496` |
+| #617 | `bd5ba515` | `8f5710a9` |
+| #618 | `5a58038f` | `0391fe10` |
+| #619 | `c24a8307` | `336cc557` |
+| #620 | `d70725bd` | `5b890e30` |
+| #621 | `05d1a3f0` | `f95534a0` |
+| #623 | `6c4391a2` | `43ca6b2e` |
+| #622 | `9910c0db` | `21056329` |
+| #624 | `eafdacc9` | `80f0e2a3` |
+| #625 | `e7577aeb` | `17354345` |
+| #626 | `e7b1f5a0` | `19769496` |
+| #627 | `c61a5a45` | `cca07736` |
+| #628 | `e9ae963f` | `08ba9fc9` |
+| #629 | `a3b424eb` | `b4848c9d` |
+| #630 | `a2189441` | `e7bf194c` |
+
+`master` is `a2189441631338d06cd96548e069ee0bb7886fb8`; its tree `e7bf194caebb2dd022c9251df17aa5dc92d017a9` equals
+`gate/fifth-update`'s at `cfb414a9`, the required final tree of the seat's merge approval. #611 needed no rebase (its
+base was master's tip). Each of the other 19 was rebased onto the squash below it (`git range-diff`: every commit `=`;
+the tree EQUAL before and after), with its base moved to `master` before the rebased head was pushed. #623 was
+squashed before #622: that is the stack's order.
+
+**BEN'S CI-CARRIED RULE (2026-12-17) was used for 18 of the 20.** #611 was squashed on green checks read on its own
+head. #626's original head carried one cancelled, superseded run beside its two green ones, so its CI was not carried:
+the chain waited for the rebased head's own checks (`build COMPLETED SUCCESS` twice). After the last squash the push
+run on `a2189441` read `completed success` before the bundle was built.
+
+**THE CHAIN STOPPED TWICE, AT #618, AND THE CAUSE IS IN `scripts/check-absorbed.sh`.** The chain started at 08:11:06.
+After #618's squash (master `5a58038f`, tree EQUAL) the absorbed check printed its two header lines and nothing more
+for 18 minutes. The seat stopped the three frozen processes (its own), the chain printed its STOP, and a restart at
+08:33:27 skipped #611 to #617 as merged and froze at the same place. **Executed:** the script's search reads
+`git log --format='%H %T'` through a here-string; at 798 and 799 commits (65435 and 65517 bytes) Git Bash's bash 5.3.9
+reads it, and at 800 commits (65599 bytes) it never does (`timeout 15`, exit 124); the same 800 lines through a pipe
+are read. master reached 800 commits at #618's squash. *(Corrected the same day: the seat first wrote, here and to
+Ben, that the script would hang on every run from then on. That was an inference from those three sizes and it is
+wrong. A builder sent to fix the script ran it at 812 commits and it answered in a second; by its execution the
+here-string is undelivered only when its length is 65536 to 65663 bytes, which a history of exactly 800 commits is
+and one of 801 is not. The builder stopped, changing nothing.)* **The seat's ruling for this merge:** the last 13 verdicts
+(#618 to #630) come from a scratch copy of the script with two lines changed (the here-string becomes
+`printf '%s\n' "$HISTORY" | awk`; the repo path comes from a variable), under a 300-second limit. Before use the copy
+printed byte-identical output to the script on a 799-commit base, for an absorbed branch (exit 0) and for one not yet
+squashed (INCONCLUSIVE, exit 2). Each of those 13 PR comments says so. The third start, 08:38:00, ran to "STOP: chain
+complete" at 08:49:58. The seat's first attempt at the copy changed nothing (a quoting error); its own printed counts
+showed that before anything was run with it. **All 20 PR conversations carry a verdict with its control line: 20 of
+20 `control: PASS` and `ABSORBED` at the PR's own squash, counted before the delete.** No CI re-run, no untracked file.
+
+**Squash subjects were given explicitly for all 20**, built from the titles as read from the remote with the
+"(Ben, date)" and "(NOT BOOTED)" tails dropped; #630's says what the boot read. **The bodies** were drafted by two
+helpers from each PR's body, its diff, the seat's log and the readings; the seat read all 20, checked a sample of
+their claims against the code at each head, and made four small wording edits. **The one review a LIGHT PR owes after
+the boot** was done by the seat from origin for #611, #614, #617, #619, #622, #624 and #625: no defect.
+
+**Clean-up:** #564 was pointed at `master` first (read back: `master OPEN`); then the 20 branches were deleted on
+origin in one push (20 "deleted" lines; the wire read 24 heads before and 4 after; 0 of the 20 PRs closed unmerged).
+
+**The live bundle was built on `a2189441`** by `./scripts/live-bundle.sh` (the seat ran it, 2026-12-20, 08:50:54 to
+08:52:59, exit 0): plugin jar SHA-256 `74cc9b4a8368aca3db01c93a5900d2267c4867b710a062f8410f1eb0e8c379e3` (4415796
+bytes), CHANGED from update 4's `96a22e47`. **Pack sha1 `382ea14fc7708d369098c1f8b902b1c74f0febef`, 31826 bytes,
+UNCHANGED** (zip SHA-256 `f8a74525...`, the same as the last bundle's). `custom.jar` and the PacketEvents jar are
+byte-identical to the last bundle's; Paper (`26.3.build.273-stable`) and PacketEvents (`2.14.0`) are its pins.
+`SERVER-SETTINGS.txt` differs only in the build id on its first line (READ, by `diff`). So the live server needs the
+plugin jar swapped and nothing else. Ben was told.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+- **READ BY NO BOOT, and Ben's to try on the live server:** the level in a chat line, a second player seeing a
+  level-up line, and its sound; a successful party invite, a join, a kick; gliding on the elytra, its wear and its stop
+  at 1 use left, and the login conversion of a worn one; any roll at the new drop chances; a Blast Fungus chunk stuck
+  to a wall with a mob flush against it, and a mob in a doorway; his own sword on the Voidren Eye; a crafted or dropped
+  item under the gear score floor; a bed teleport from a real bed, and a broken bed; a dismiss with the weapon in the
+  off hand or by a rider; everything only a client draws (the full-size blaze, the fireball's look, the set-bonus
+  line, the last 3 blocks of a 35-block beam).
+- **THE REGENERATION BUG'S CAUSE IS STILL UNKNOWN.** #623 removes the way the loop could stop for good and adds the
+  log lines that will name the cause on the live server: a `LOOP stopped` line with `dead=false`, a `REGEN untracked`
+  line, a `REGEN unpaid` line, or health that stops rising with none of them.
+- **Told to Ben, not answered (each ships as built):** Cursed Emerald and Lapis Staff at 35 with the last 3 blocks of
+  the beam not drawn, or at 32; the Crystal Shard Staff at speed 3.5 (35 blocks in half a second, weaker homing) or
+  its old speed reaching 36 in 0.6 s; the Cluster Bombs hover saying "in 3.25 blocks"; lava and fall damage reduced by
+  Defense; if another plugin on the live server owns `/p`, ours is silently not added. Level Defense and the Ward
+  Charm stay flat on his word: "We will cover this later".
+- **Corrected to Ben on 2026-12-20:** the seat had said a mob at the Cluster Bombs big chunk's centre is caught by
+  none of the three small blasts. Executed by the builder: it is caught by all three, by 0.05 of a block; a mob 2
+  blocks out toward one small chunk is caught by one of the three, where it was three.
+- **SEAT PLACEHOLDERS, OPEN FOR BEN:** the four Voidren piece names and the set's tooltip line, and the Eye taking no
+  summon slot; every new party line; the Blaze Lantern's bolt item and scale, the ridden fireball's speed, range (24),
+  item, scale and visuals, its three tooltip lines, the silent refused click, the burst at the end of range; the gear
+  score floor losing to the soft cap of 400; the elytra's 1-use-left notice; the barter's 0.05 for the Blast Fungus;
+  the level stopping at 50 in chat and `/rpg playerxp` telling nobody; "Your Bed" and its lore; `split_distance` 2.5;
+  a returning player keeping his saved health under the new level table; Protection showing a decimal; a broken
+  armour piece counting in the set's average; the three-line wall rule and what counts as solid.
+- **BEN'S TWO RULINGS ON THE PROCESS, 2026-12-20, not yet in any rules file:** "Skip gates for pure number changes";
+  and, to "Do you want pure number changes batched into one piece per update and built by Sonnet?", "yes let's do
+  that". Owed: a PR to `.claude/rules/gate-tiers.md` and a row in the seat's roles table. Until then the seat's log
+  carries them.
+- **OWED, small, folded into the next piece that touches `scripts/`: `scripts/check-absorbed.sh` hung in Git Bash at
+  exactly 800 commits of history and works again from 801** (section B, with its correction). Its search should not
+  pass the history through a here-string, so that no base can land in that window. `scripts/check-crlf.sh` also uses
+  two here-strings, each on one short record. *(This bullet first said the script hangs from 800 commits on and put
+  the fix first for the next base. Both were the seat's error.)*
+- **OWED, for the next base:** the two unexecuted cells of #628's nameplate test; `needs_sight` on an effect that is
+  not a burst is silently ignored; the next-tick heal after `/kill`; `OnlinePlayerTaskTarget` repeats a private record
+  of the profile autosave; the nameplate and health-reconcile loops have no running guard; a broken armour piece's
+  tooltip still prints its Defense; `addLifetimeXp`'s javadoc says it touches no Bukkit API; `bone_club.yml`'s stale
+  "ONLY BY /rpg give" comment; a dated note on GATE-second-update's LT1 readout row.
+- **OWED, for the next gate's writer:** a test zombie summoned with `max_health` 1000 is seeded at 5000; the armour
+  probe prints the material, never an armour id; a `SELF` line two ticks after a dismount is mid-air; a handled mount
+  reads `cancelled=true`, and `vehicle=` is the clause that discriminates; a `mount` step needs `hold: empty`.
+- **NOT IN THIS UPDATE:** the Scorch and Ignite rework. Ben took a summary to another chat on 2026-12-20; nothing is
+  built until he brings back what he wants.
+- **OWED, carried and still waiting for Ben:** PR #566 (his CI-carried merge rule, used again here);
+  `.claude/rules/gate-rows.md` lists `weaponLevelDamage` as a term of every weapon hit; `CLAUDE.md` says Java 25 while
+  the dev server runs Java 26.
+- Ben's dev world after this boot: his respawn point is the test pad (it was unset; the pad stays in place);
+  difficulty "normal"; his profile's `lifetimeXp` 712607. After the restore he dropped seven items by hand; a later
+  gate's carried state reads his inventory fresh.
+- Whether Ben's live server now runs this master is not known to the seat: he updates it himself.
