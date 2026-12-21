@@ -446,13 +446,15 @@ class SummonSentryTest {
                 30, "fire");
         Decision d = decide(Optional.empty(), Optional.of(new Held(A, false, NOW - 2)), List.of(mob(A, 18), mob(C, 11)));
         String line = SummonTrace.sentry(s, B, d, OptionalDouble.of(11), 1234);
-        assertEquals("SUMMON sentry owner=00000000-0000-0001-0000-000000000001 weapon=blaze_lantern"
+        TraceLines.assertLineThenNoItem("SUMMON sentry owner=00000000-0000-0001-0000-000000000001 weapon=blaze_lantern"
                 + " body=00000000-0000-0001-0000-000000000002 at=0.00 1.50 2.00 target=" + C + " directed=false"
                 + " dist=11.000 dropped=- order_dropped=- last_seen=1000 dropped_seen=- reason=switched:nearer tick=1234",
                 line);
         Decision sight = decide(Optional.empty(), Optional.of(new Held(A, false, 1000)), List.of(blind(A, 6)), 1022);
         assertTrue(SummonTrace.sentry(s, B, sight, OptionalDouble.empty(), 1022)
-                .endsWith(" dist=- dropped=sight order_dropped=- last_seen=- dropped_seen=1000 reason=dropped:sight tick=1022"),
+                // SUMMON COPIES (2026-12-20, C5): the line now ends with the item token, after every older field.
+                .endsWith(" dist=- dropped=sight order_dropped=- last_seen=- dropped_seen=1000 reason=dropped:sight tick=1022"
+                        + " item=-"),
                 "BL5's witness: tick - dropped_seen = 22");
     }
 

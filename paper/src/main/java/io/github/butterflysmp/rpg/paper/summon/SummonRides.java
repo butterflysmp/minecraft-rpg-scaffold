@@ -329,7 +329,8 @@ public final class SummonRides {
 
     /**
      * S3: he switched hotbar slots ({@code PlayerItemHeldEvent}, his thread). If he rides and the item now held is the
-     * weapon his ride was cast from, its sweep is re-derived. Anything else: nothing.
+     * weapon his ride was cast from (since summon copies, 2026-12-20: that very copy, by its hidden id), its sweep is
+     * re-derived. Anything else: nothing.
      */
     public void heldChanged(Player him, org.bukkit.inventory.ItemStack now) {
         Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
@@ -338,6 +339,8 @@ public final class SummonRides {
         if (summon.isEmpty()) return;
         if (io.github.butterflysmp.rpg.paper.weapon.WeaponItems.weaponId(now, ctx.keys())
                 .filter(summon.get().weaponId()::equals).isEmpty()) return;
+        // SUMMON COPIES (C4, 2026-12-20): and it is THE COPY that cast the body he rides, not another copy of its weapon.
+        if (SummonItemIds.read(now, ctx.keys()).filter(summon.get().itemId()::equals).isEmpty()) return;
         sweep(him, r.get().body(), Bukkit.getCurrentTick());
     }
 

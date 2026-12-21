@@ -72,7 +72,10 @@ class SaddleFireballWiringTest {
     @Test
     void b5_inTheSaddleASentrysClickIsTheFireball_beforeTheRayTheChargeAndTheOrder() throws IOException {
         List<String> s = lines("summon", "SummonService.java");
-        int body = at(s, "Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id());");
+        // SUMMON COPIES (2026-12-20, C4): the body is the HELD COPY's own summon, by the main hand's hidden id.
+        int body = at(s, "Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id(),");
+        assertEquals("SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse(\"\"));",
+                s.get(body + 1), "the held copy's id");
         int bite = at(s, "if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost");
         int fireball = at(s, "if (rides.fireball(player, body.get())) return Optional.empty();   // B5: a ridden sentry's click IS its fireball: no ray, order or cost");
         int ray = at(s, "org.bukkit.util.RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),");

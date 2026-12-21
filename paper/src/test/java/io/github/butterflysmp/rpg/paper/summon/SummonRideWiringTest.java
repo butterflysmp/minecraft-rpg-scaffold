@@ -211,7 +211,10 @@ class SummonRideWiringTest {
     @Test
     void inTheSaddleTheWhistlesClickIsTheBite_beforeTheRay_withNoOrderOrCost() throws IOException {
         List<String> s = lines("summon", "SummonService.java");
-        int body = at(s, "Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id());");
+        // SUMMON COPIES (2026-12-20, C4): the body is the HELD COPY's own summon, by the main hand's hidden id.
+        int body = at(s, "Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id(),");
+        assertEquals("SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse(\"\"));",
+                s.get(body + 1), "the held copy's id");
         int bite = at(s, "if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost");
         int ray = at(s, "org.bukkit.util.RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),");
         int charge = at(s, bite, "CastResult charged = charge.get();");
@@ -270,7 +273,10 @@ class SummonRideWiringTest {
         assertEquals("ctx.summons().takeEjecting(rider.getUniqueId());", l.get(set + 2), "nothing outlives the eject");
 
         List<String> s = lines("summon", "SummonService.java");
-        int riding = at(s, "if (riding != null && store().bodyOf(owner.getUniqueId(), weaponId).filter(riding.getUniqueId()::equals).isPresent()) {");
+        // SUMMON COPIES (2026-12-20): "the body it replaces" is this item's own slot, else the body the cap evicted.
+        int replacing = at(s, "Optional<UUID> replacing = store().slotBody(owner.getUniqueId(), weaponId, itemId).or(() -> evict);");
+        int riding = at(s, "if (riding != null && replacing.filter(riding.getUniqueId()::equals).isPresent()) {");
+        assertEquals(replacing + 1, riding);
         int feet = at(s, "at = new Location(feet.getWorld(), feet.getX(), feet.getY(), feet.getZ(), owner.getLocation().getYaw(), 0);");
         int spawn = at(s, "Mob body = (Mob) at.getWorld().spawn(at, type.getEntityClass(), e -> {");
         int replaced = at(s, "replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));");

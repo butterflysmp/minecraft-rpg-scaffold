@@ -310,6 +310,14 @@ public final class Keys {
     public final NamespacedKey summonOwner;
 
     /**
+     * THE SUMMON WEAPON'S OWN ID (summon copies, Ben 2026-12-20: "Yes, stamp a hidden ID"): STRING, a random UUID, in a
+     * summon weapon ITEM's container. Stamped by {@code SummonItemIds.stamp} the first time that item's summon cast is
+     * allowed and is about to spawn (never at mint, at join, or on a refused cast), so two copies of one weapon each keep
+     * their own summon. Nothing a player sees reads it. Carried across a re-mint by {@code GearItems.carryInstanceData}.
+     */
+    public final NamespacedKey summonItem;
+
+    /**
      * THE WAYPOINT MARKER'S TAG (the seat's W5, 2026-12-03): a display carrying it (LONG, its waypoint's id) is a pylon's
      * or the Rift's marker. Set only by {@code WaypointMarkers}, on non-persistent displays; any found at enable is an
      * orphan and is removed.
@@ -598,6 +606,7 @@ public final class Keys {
         this.ultimateFloatDrag = new NamespacedKey(plugin, "ultimate_float_drag");
         this.nameplateOptOut = new NamespacedKey(plugin, "nameplate_opt_out");
         this.summonOwner = new NamespacedKey(plugin, "summon_owner");
+        this.summonItem = new NamespacedKey(plugin, "summon_item");
         this.waypointMarker = new NamespacedKey(plugin, "waypoint_marker");
         this.enchantData = new NamespacedKey(plugin, "enchant_data");
         this.enchantRolled = new NamespacedKey(plugin, "enchant_rolled");

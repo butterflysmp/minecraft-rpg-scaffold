@@ -255,9 +255,9 @@ class SummonRideTest {
                 SummonTrace.rideDismount(him, body, SummonRide.Dismount.SNEAK, 704));
         SummonStore.Summon s = summon(new UUID(8, 1), new UUID(8, 2));
         String head = "owner=00000000-0000-0008-0000-000000000001 weapon=bone_whistle body=00000000-0000-0008-0000-000000000002";
-        assertEquals("SUMMON leap-refused " + head + " at=1.00 64.00 3.00 reason=cooldown remaining=17 tick=705",
+        TraceLines.assertLineThenNoItem("SUMMON leap-refused " + head + " at=1.00 64.00 3.00 reason=cooldown remaining=17 tick=705",
                 SummonTrace.leapRefused(s, new Vec3(1, 64, 3), SummonLeap.Refusal.COOLDOWN, 17, 705));
-        assertEquals("SUMMON bite-refused " + head + " at=1.00 64.00 3.00 remaining=23 tick=706",
+        TraceLines.assertLineThenNoItem("SUMMON bite-refused " + head + " at=1.00 64.00 3.00 remaining=23 tick=706",
                 SummonTrace.biteRefused(s, new Vec3(1, 64, 3), 23, 706));
     }
 }

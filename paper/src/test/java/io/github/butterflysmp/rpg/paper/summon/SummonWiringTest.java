@@ -62,25 +62,35 @@ class SummonWiringTest {
     void theCapIsDecidedBeforeTheCharge() throws IOException {
         List<String> c = code(Path.of("summon", "SummonService.java"));
         int cast = at(c, "public CastResult cast(Player player,", 0);
-        int decide = at(c, "SummonCap.Verdict verdict = SummonCap.decide(weapon.id(), store().liveWeapons(", cast);
+        // RESTATED 2026-12-20 (summon copies): the cap decides over the held copy's id and his live summons in order,
+        // and the stamp (C1) comes after the charge's success and before the spawn, never on a refusal.
+        int decide = at(c, "SummonCap.Decision decision = SummonCap.decide(weapon.id(), heldItem, store().live(", cast);
         int gate = at(c, "if (!verdict.charges()) {", decide);
         int refused = at(c, "return new CastResult.SummonRefused(notice(verdict, max));", gate);
         int charge = at(c, "CastResult charged = charge.get();", refused);
-        int spawn = at(c, "if (charged instanceof CastResult.Success) spawn(", charge);
-        assertTrue(cast > 0 && decide > cast && gate > decide && refused > gate && charge > refused && spawn > charge
-                && spawn < end(c, cast), "decide, refuse uncharged, then charge, then spawn on success");
+        int success = at(c, "if (charged instanceof CastResult.Success) {", charge);
+        int stamp = at(c, "String itemId = SummonItemIds.stamp(player, ctx.keys());", success);
+        int spawn = at(c, "spawn(player, weapon.id(), itemId, decision.replaces(),", stamp);
+        assertTrue(cast > 0 && decide > cast && gate > decide && refused > gate && charge > refused && success > charge
+                && stamp == success + 1 && spawn == stamp + 1 && spawn < end(c, cast),
+                "decide, refuse uncharged, then charge, then on success the stamp and the spawn: " + List.of(decide, gate,
+                        refused, charge, success, stamp, spawn));
+        assertEquals(stamp, at(c, "SummonItemIds.stamp(", 0), "C1: no stamp before it (none at the cap, none on a refusal)");
+        assertEquals(-1, at(c, "SummonItemIds.stamp(", stamp + 1), "C1: and none after it: the one stamp in the service");
     }
 
     @Test
     void theBodyIsSetUpBeforeItIsAddedAndTaggedAfter() throws IOException {
         List<String> c = code(Path.of("summon", "SummonService.java"));
         // RESTATED 2026-12-19 (V4): package-private, was "private void spawn(Player owner,".
-        int spawn = at(c, "void spawn(Player owner,", 0);
+        // RESTATED 2026-12-20 (summon copies): the body of the one spawn path is the LONG form (item and evict); the short
+        // form, a set's, only delegates to it. And the place hands the store the cap's evicted body.
+        int spawn = at(c, "void spawn(Player owner, String weaponId, String itemId, Optional<UUID> evict,", 0);
         int open = at(c, "Mob body = (Mob) at.getWorld().spawn(at, type.getEntityClass(), e -> {", spawn);
         int close = at(c, "});", open);
         for (String step : List.of("mob.setPersistent(false);", "Bukkit.getMobGoals().removeAllGoals(mob);",
                 "t.setTamed(false);", "t.setOwner(null);", "if (attack != null) attack.setBaseValue(0.0);",
-                "replaced[0] = store().place(placed[0]);",
+                "replaced[0] = store().place(placed[0], evict);",
                 "ctx.stats().bootstrapIfAbsent(mob.getUniqueId(), placed[0].health(), 0.0, false);")) {
             int s = at(c, step, open);
             assertTrue(s > open && s < close, "inside the pre-add consumer: " + step);

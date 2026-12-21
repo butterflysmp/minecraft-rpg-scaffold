@@ -228,16 +228,16 @@ class SummonVanguardTest {
     void theTraceLines_byNamedFields() {
         SummonStore.Summon s = SummonStore.Summon.cast(new UUID(1, 1), "w", new UUID(1, 2), DEF, 120, "kinetic");
         Vec3 at = new Vec3(1, 2, 3);
-        assertEquals("SUMMON stance owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
+        TraceLines.assertLineThenNoItem("SUMMON stance owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
                         + " at=1.00 2.00 3.00 stance=charge from=screen target=" + A + " directed=false dist_him=11.500 tick=77",
                 SummonTrace.stance(s, at, Stance.SCREEN, Stance.CHARGE, Optional.of(A), false, OptionalDouble.of(11.5), 77));
-        assertEquals("SUMMON stance owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
+        TraceLines.assertLineThenNoItem("SUMMON stance owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
                         + " at=1.00 2.00 3.00 stance=idle from=charge target=none directed=false dist_him=- tick=78",
                 SummonTrace.stance(s, at, Stance.CHARGE, Stance.IDLE, Optional.empty(), false, OptionalDouble.empty(), 78));
-        assertEquals("SUMMON bolt owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
+        TraceLines.assertLineThenNoItem("SUMMON bolt owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
                         + " at=1.00 2.00 3.00 victim=" + A + " aim=4.00 5.00 6.00 dist=15.000 tick=79",
                 SummonTrace.bolt(s, at, A, new Vec3(4, 5, 6), 15, 79));
-        assertEquals("SUMMON knockup owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
+        TraceLines.assertLineThenNoItem("SUMMON knockup owner=00000000-0000-0001-0000-000000000001 weapon=w body=00000000-0000-0001-0000-000000000002"
                         + " at=1.00 2.00 3.00 victim=" + A + " strength=0.400 tick=80",
                 SummonTrace.knockUp(s, at, A, 0.4, 80));
         assertTrue(SummonTrace.hit(s, at, A, 25.0, 30.0, "kinetic", 81).contains(" authored=25.000 score=120 sent=30.000 "),

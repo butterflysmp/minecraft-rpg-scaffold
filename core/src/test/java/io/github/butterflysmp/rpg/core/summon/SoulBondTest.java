@@ -147,7 +147,7 @@ class SoulBondTest {
                 Optional.empty(), Optional.empty()));
         SummonStore.Summon s = SummonStore.Summon.cast(him, "bone_whistle", body, wolf, 100, "kinetic",
                 new SummonEnchants.AtCast(0, 0, 30));
-        assertEquals("SUMMON bond-reduced owner=00000000-0000-0000-0000-000000000001 weapon=bone_whistle"
+        TraceLines.assertLineThenNoItem("SUMMON bond-reduced owner=00000000-0000-0000-0000-000000000001 weapon=bone_whistle"
                 + " body=00000000-0000-0000-0000-000000000002 at=1.00 2.00 3.00 percent=30 in=10.000 out=7.000 tick=5",
                 SummonTrace.bondReduced(s, new io.github.butterflysmp.rpg.core.Vec3(1, 2, 3), 10.0, 7.0, 5));
     }

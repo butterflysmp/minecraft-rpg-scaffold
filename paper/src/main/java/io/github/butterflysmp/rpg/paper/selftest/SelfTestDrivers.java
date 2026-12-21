@@ -755,7 +755,10 @@ final class SelfTestDrivers {
                     // GATE-blaze-lantern (2026-12-01): which body and its size, as the server holds them. LAST, so every
                     // older field reads as before. The scale is the attribute's VALUE (what the body is drawn at).
                     + " entity=" + (body == null ? "unknown" : body.getType().getKey().getKey())
-                    + " scale=" + scaleOf(body));
+                    + " scale=" + scaleOf(body)
+                    // SUMMON COPIES (C6, 2026-12-20): which copy cast it, so a gate can tell two copies' summons apart (one
+                    // line per summon of his, as before). LAST, so every older field reads as before.
+                    + " " + io.github.butterflysmp.rpg.core.summon.SummonTrace.itemToken(s.itemId()));
         }
         if (n == 0) run.log("SUMMONPROBE none owner=" + p.getUniqueId() + " store=" + adapters.summons().all().size());
         return Optional.empty();

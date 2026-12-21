@@ -23,9 +23,22 @@ public final class SummonTrace {
                 : head + String.format(Locale.ROOT, " at=%.2f %.2f %.2f", at.x(), at.y(), at.z());
     }
 
+    /**
+     * SUMMON COPIES' C5 (2026-12-20): which copy cast it, {@code item=<the id's first 8 characters>}, or {@code item=-}
+     * when no item did (a set's summon). Public, so the refused line (which has no summon) prints the same token.
+     */
+    public static String itemToken(String itemId) {
+        return "item=" + (itemId == null || itemId.isEmpty() ? "-" : itemId.substring(0, Math.min(8, itemId.length())));
+    }
+
+    /** C5: the token, LAST on every line that prints {@code weapon=}, so no older token moves. */
+    private static String item(SummonStore.Summon s) {
+        return " " + itemToken(s.itemId());
+    }
+
     public static String spawn(SummonStore.Summon s, Vec3 at) {
         return String.format(Locale.ROOT, "SUMMON spawn %s summon=%s score=%d health=%.3f damage=%.3f", where(s, at),
-                s.summonId(), s.score(), s.health(), s.damage());
+                s.summonId(), s.score(), s.health(), s.damage()) + item(s);
     }
 
     /**
@@ -38,7 +51,7 @@ public final class SummonTrace {
         return "SUMMON target " + where(s, at) + " target=" + d.target().map(UUID::toString).orElse("none")
                 + " why=" + d.why().name().toLowerCase(Locale.ROOT)
                 + d.dropped().map(x -> " dropped=" + x.name().toLowerCase(Locale.ROOT)).orElse("")
-                + " reason=" + d.reason() + " tick=" + tick;
+                + " reason=" + d.reason() + " tick=" + tick + item(s);
     }
 
     /**
@@ -56,7 +69,7 @@ public final class SummonTrace {
                 + " order_dropped=" + d.orderDropped().map(SummonSentry.Reason::token).orElse("-")
                 + " last_seen=" + d.held().map(h -> Long.toString(h.lastSeen())).orElse("-")
                 + " dropped_seen=" + (d.droppedSeen().isPresent() ? Long.toString(d.droppedSeen().getAsLong()) : "-")
-                + " reason=" + d.reason() + " tick=" + tick;
+                + " reason=" + d.reason() + " tick=" + tick + item(s);
     }
 
     /**
@@ -70,19 +83,19 @@ public final class SummonTrace {
         return "SUMMON stance " + where(s, at) + " stance=" + to.token() + " from=" + from.token()
                 + " target=" + target.map(UUID::toString).orElse("none") + " directed=" + directed
                 + " dist_him=" + (distHim.isPresent() ? String.format(Locale.ROOT, "%.3f", distHim.getAsDouble()) : "-")
-                + " tick=" + tick;
+                + " tick=" + tick + item(s);
     }
 
     /** One vanguard bolt leaving it (G5): from where ({@code at}), at whom, aimed where, the distance from it, the tick. */
     public static String bolt(SummonStore.Summon s, Vec3 at, UUID victim, Vec3 aim, double dist, long tick) {
         return String.format(Locale.ROOT, "SUMMON bolt %s victim=%s aim=%.2f %.2f %.2f dist=%.3f tick=%d", where(s, at),
-                victim, aim.x(), aim.y(), aim.z(), dist, tick);
+                victim, aim.x(), aim.y(), aim.z(), dist, tick) + item(s);
     }
 
     /** One knock-up (G6): its melee hit's victim and the declared strength sent to the knockback call. */
     public static String knockUp(SummonStore.Summon s, Vec3 at, UUID victim, double strength, long tick) {
         return String.format(Locale.ROOT, "SUMMON knockup %s victim=%s strength=%.3f tick=%d", where(s, at), victim,
-                strength, tick);
+                strength, tick) + item(s);
     }
 
     /**
@@ -94,7 +107,7 @@ public final class SummonTrace {
     public static String beam(SummonStore.Summon s, Vec3 at, UUID victim, SummonWatcher.Why why, double distHim,
                               long tick) {
         return String.format(Locale.ROOT, "SUMMON beam %s victim=%s why=%s dist_him=%.3f tick=%d", where(s, at), victim,
-                why.token(), distHim, tick);
+                why.token(), distHim, tick) + item(s);
     }
 
     /**
@@ -104,20 +117,20 @@ public final class SummonTrace {
     public static String push(SummonStore.Summon s, Vec3 at, UUID victim, java.util.Optional<Vec3> push, long tick) {
         String what = push.map(p -> String.format(Locale.ROOT, "push=%.3f %.3f %.3f", p.x(), p.y(), p.z()))
                 .orElse("push=none reason=immovable");
-        return String.format(Locale.ROOT, "SUMMON push %s victim=%s %s tick=%d", where(s, at), victim, what, tick);
+        return String.format(Locale.ROOT, "SUMMON push %s victim=%s %s tick=%d", where(s, at), victim, what, tick) + item(s);
     }
 
     /** One bolt leaving the Blaze (M5): shot n of the burst that began at {@code burst}, and where it was aimed. */
     public static String shot(SummonStore.Summon s, Vec3 at, UUID victim, int n, int shots, long burst, Vec3 aim,
                               long tick) {
         return String.format(Locale.ROOT, "SUMMON shot %s victim=%s n=%d/%d burst=%d aim=%.2f %.2f %.2f tick=%d",
-                where(s, at), victim, n, shots, burst, aim.x(), aim.y(), aim.z(), tick);
+                where(s, at), victim, n, shots, burst, aim.x(), aim.y(), aim.z(), tick) + item(s);
     }
 
     /** A burst cut short (M5): its target dead, gone, dropped or switched; the unfired shots are fired at nobody. */
     public static String burstEnd(SummonStore.Summon s, Vec3 at, SummonSentry.Burst b, int shots, long tick) {
         return String.format(Locale.ROOT, "SUMMON burst_end %s victim=%s fired=%d/%d burst=%d tick=%d", where(s, at),
-                b.target(), b.fired(), shots, b.start(), tick);
+                b.target(), b.fired(), shots, b.start(), tick) + item(s);
     }
 
     /**
@@ -127,7 +140,7 @@ public final class SummonTrace {
      */
     public static String bite(SummonStore.Summon s, Vec3 at, boolean ridden, double yaw, int hits, long tick) {
         return String.format(Locale.ROOT, "SUMMON bite %s ridden=%b yaw=%.2f hits=%d tick=%d", where(s, at), ridden, yaw,
-                hits, tick);
+                hits, tick) + item(s);
     }
 
     /**
@@ -138,7 +151,7 @@ public final class SummonTrace {
     public static String leap(SummonStore.Summon s, Vec3 from, boolean ridden, double yaw, double travel, int ticks,
                               double speed, long tick) {
         return String.format(Locale.ROOT, "SUMMON leap %s ridden=%b yaw=%.2f travel=%.3f ticks=%d speed=%.4f tick=%d",
-                where(s, from), ridden, yaw, travel, ticks, speed, tick);
+                where(s, from), ridden, yaw, travel, ticks, speed, tick) + item(s);
     }
 
     /**
@@ -147,7 +160,7 @@ public final class SummonTrace {
      */
     public static String leapEnd(SummonStore.Summon s, Vec3 at, double travelled, SummonLeap.End reason, long tick) {
         return String.format(Locale.ROOT, "SUMMON leap-end %s travelled=%.3f reason=%s tick=%d", where(s, at), travelled,
-                reason.token(), tick);
+                reason.token(), tick) + item(s);
     }
 
     /**
@@ -157,12 +170,13 @@ public final class SummonTrace {
      */
     public static String leapRefused(SummonStore.Summon s, Vec3 at, SummonLeap.Refusal reason, long remaining, long tick) {
         return String.format(Locale.ROOT, "SUMMON leap-refused %s reason=%s remaining=%d tick=%d", where(s, at),
-                reason.token(), remaining, tick);
+                reason.token(), remaining, tick) + item(s);
     }
 
     /** A SADDLE BITE ON ITS CLOCK (the seat's R10, 2026-12-08): the identity fields and the ticks left before it may bite. */
     public static String biteRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
-        return String.format(Locale.ROOT, "SUMMON bite-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
+        return String.format(Locale.ROOT, "SUMMON bite-refused %s remaining=%d tick=%d", where(s, at), remaining, tick)
+                + item(s);
     }
 
     // REMOVED 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5): the saddle burst's three lines,
@@ -175,7 +189,7 @@ public final class SummonTrace {
      */
     public static String fireball(SummonStore.Summon s, Vec3 from, float yaw, float pitch, Vec3 aim, long tick) {
         return String.format(Locale.ROOT, "SUMMON fireball %s yaw=%.2f pitch=%.2f aim=%.2f %.2f %.2f tick=%d",
-                where(s, from), yaw, pitch, aim.x(), aim.y(), aim.z(), tick);
+                where(s, from), yaw, pitch, aim.x(), aim.y(), aim.z(), tick) + item(s);
     }
 
     /**
@@ -184,7 +198,7 @@ public final class SummonTrace {
      */
     public static String fireballBurst(SummonStore.Summon s, Vec3 point, int victims, double amount, long tick) {
         return String.format(Locale.ROOT, "SUMMON fireball-burst %s victims=%d amount=%.3f tick=%d", where(s, point),
-                victims, amount, tick);
+                victims, amount, tick) + item(s);
     }
 
     /**
@@ -192,7 +206,8 @@ public final class SummonTrace {
      * left on the body's fireball clock. The click is consumed; no Mark; the player is shown nothing.
      */
     public static String fireballRefused(SummonStore.Summon s, Vec3 at, long remaining, long tick) {
-        return String.format(Locale.ROOT, "SUMMON fireball-refused %s remaining=%d tick=%d", where(s, at), remaining, tick);
+        return String.format(Locale.ROOT, "SUMMON fireball-refused %s remaining=%d tick=%d", where(s, at), remaining, tick)
+                + item(s);
     }
 
     /**
@@ -254,7 +269,7 @@ public final class SummonTrace {
      */
     public static String bondReduced(SummonStore.Summon s, Vec3 at, double in, double out, long tick) {
         return String.format(Locale.ROOT, "SUMMON bond-reduced %s percent=%.0f in=%.3f out=%.3f tick=%d", where(s, at),
-                s.enchants().bond(), in, out, tick);
+                s.enchants().bond(), in, out, tick) + item(s);
     }
 
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
@@ -269,12 +284,13 @@ public final class SummonTrace {
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, double sent, String element,
                              long tick) {
         return String.format(Locale.ROOT, "SUMMON hit %s victim=%s authored=%.3f score=%d sent=%.3f crit=none class=0"
-                + " level=0 element=%s tick=%d", where(s, at), victim, authored, s.score(), sent, element, tick);   // X2: the server tick
+                + " level=0 element=%s tick=%d", where(s, at), victim, authored, s.score(), sent, element, tick)   // X2: the server tick
+                + item(s);
     }
 
     public static String teleport(SummonStore.Summon s, Vec3 to, Vec3 from) {
         return String.format(Locale.ROOT, "SUMMON teleport %s from=%.2f %.2f %.2f", where(s, to), from.x(), from.y(),
-                from.z());
+                from.z()) + item(s);
     }
 
     /**
@@ -288,10 +304,10 @@ public final class SummonTrace {
     }
 
     public static String removed(SummonStore.Summon s, Vec3 at, SummonRemoval cause) {
-        return "SUMMON removed " + where(s, at) + " cause=" + cause.token();
+        return "SUMMON removed " + where(s, at) + " cause=" + cause.token() + item(s);
     }
 
     public static String goalsRestored(SummonStore.Summon s, Vec3 at, int foreign) {
-        return "SUMMON goals restored " + where(s, at) + " foreign=" + foreign;
+        return "SUMMON goals restored " + where(s, at) + " foreign=" + foreign + item(s);
     }
 }

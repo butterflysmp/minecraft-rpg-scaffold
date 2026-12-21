@@ -26,16 +26,21 @@ public final class SummonDismiss {
     public static final long SWING_WINDOW_TICKS = 1;
 
     /**
-     * M1, THE RULE.
+     * M1, THE RULE, and since summon copies (Ben, 2026-12-20: "Each copy commands, recasts and dismisses its own summon")
+     * the item's id too: the item in his main hand must be THE copy that cast it. Another copy of the same weapon, or a
+     * copy never stamped, does not dismiss it; a summon no item cast (a set's) is never dismissed by an item.
      *
      * @param summon           the store's record for the clicked body; empty when the body is no summon of ours
      * @param clicker          who clicked
      * @param mainHandWeaponId the weapon id of the item in his MAIN hand; empty when it is no weapon of ours (or nothing)
+     * @param mainHandItemId   that item's hidden summon id; empty when it was never stamped
      */
-    public static boolean dismisses(Optional<SummonStore.Summon> summon, UUID clicker, Optional<String> mainHandWeaponId) {
-        if (summon.isEmpty() || mainHandWeaponId.isEmpty()) return false;
+    public static boolean dismisses(Optional<SummonStore.Summon> summon, UUID clicker, Optional<String> mainHandWeaponId,
+                                    Optional<String> mainHandItemId) {
+        if (summon.isEmpty() || mainHandWeaponId.isEmpty() || mainHandItemId.isEmpty()) return false;
         SummonStore.Summon s = summon.get();
-        return s.owner().equals(clicker) && s.weaponId().equals(mainHandWeaponId.get());
+        return s.owner().equals(clicker) && s.weaponId().equals(mainHandWeaponId.get())
+                && !s.itemId().isEmpty() && s.itemId().equals(mainHandItemId.get());
     }
 
     /**

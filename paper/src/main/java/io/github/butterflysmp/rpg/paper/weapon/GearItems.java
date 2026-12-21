@@ -348,9 +348,10 @@ public final class GearItems {
     }
 
     /**
-     * The FIVE things a re-mint carries forward, in the order all three kinds carried them: the id
-     * tag, then wear, then the enchant container, then the quiver, then the gear score. Everything
-     * NOT copied here is DISPLAY and is rebuilt from current content.
+     * The SEVEN things a re-mint carries forward, in the order all three kinds carried them: the id
+     * tag, then wear, then the enchant container, then the quiver, then the gear score, then the
+     * trim, then a summon weapon's hidden id (summon copies, 2026-12-20; the count read FIVE beside a
+     * list of six before it). Everything NOT copied here is DISPLAY and is rebuilt from current content.
      *
      * <p>(It said FOUR until the gear-score slice. <b>A line that carries a count is itself a line</b>
      * -- the count and the list move in the same edit or the file contradicts itself, which is this
@@ -382,6 +383,9 @@ public final class GearItems {
         QuiverItems.carry(from, to, keys);
         GearScoreItems.carry(from, to, keys);
         carryTrim(from, to);
+        // SUMMON COPIES (2026-12-20): a summon weapon's hidden id. Lost here, a re-minted copy would own no summon and
+        // could neither command nor dismiss the one it cast.
+        io.github.butterflysmp.rpg.paper.summon.SummonItemIds.carry(from, to, keys);
     }
 
     /**

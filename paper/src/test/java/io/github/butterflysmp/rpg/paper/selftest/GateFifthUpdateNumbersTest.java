@@ -199,7 +199,8 @@ class GateFifthUpdateNumbersTest {
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.CLEAR)) {
             String r = io.github.butterflysmp.rpg.core.summon.SummonTrace.removed(wolf, at, c);
             assertTrue(r.startsWith("SUMMON removed owner=" + him + " weapon=bone_whistle body=" + body + " "), r);
-            assertTrue(r.endsWith(" cause=" + c.token()), r);
+            // SUMMON COPIES (2026-12-20, C5): the cause is now followed by the item token, last; this wolf no item cast.
+            assertTrue(r.endsWith(" cause=" + c.token() + " item=-"), r);
         }
         assertEquals(List.of("dismiss", "unequip", "clear"), List.of(
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.DISMISS.token(),

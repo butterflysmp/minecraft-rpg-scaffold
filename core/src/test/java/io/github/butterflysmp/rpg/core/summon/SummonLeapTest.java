@@ -295,9 +295,9 @@ class SummonLeapTest {
     void theTraceLinesReadByNamedFields() {
         SummonStore.Summon s = summon(new UUID(8, 1), new UUID(8, 2));
         String head = "owner=00000000-0000-0008-0000-000000000001 weapon=bone_whistle body=00000000-0000-0008-0000-000000000002";
-        assertEquals("SUMMON leap " + head + " at=1.00 64.00 3.00 ridden=false yaw=-90.00 travel=5.500 ticks=14"
+        TraceLines.assertLineThenNoItem("SUMMON leap " + head + " at=1.00 64.00 3.00 ridden=false yaw=-90.00 travel=5.500 ticks=14"
                 + " speed=0.3929 tick=500", SummonTrace.leap(s, new Vec3(1, 64, 3), false, -90, 5.5, 14, 5.5 / 14, 500));
-        assertEquals("SUMMON leap-end " + head + " at=6.50 64.00 3.00 travelled=5.500 reason=landed tick=514",
+        TraceLines.assertLineThenNoItem("SUMMON leap-end " + head + " at=6.50 64.00 3.00 travelled=5.500 reason=landed tick=514",
                 SummonTrace.leapEnd(s, new Vec3(6.5, 64, 3), 5.5, SummonLeap.End.LANDED, 514));
     }
 }
