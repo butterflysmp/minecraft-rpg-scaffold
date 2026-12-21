@@ -247,14 +247,22 @@ public final class EnchantRollItems {
             List<String> keys = definition.armorSlot() != null
                     ? List.of(EnchantRoll.armorSlotPool(definition.armorSlot()))
                     : definition.weapons();
-            if (keys.isEmpty()) {
-                roster.add(new Rollable(definition.id(), definition.gearClass(), definition.requires(),
-                        definition.element(), null, definition.guaranteed()));
-                continue;
-            }
-            for (String key : keys) {
-                roster.add(new Rollable(definition.id(), definition.gearClass(), definition.requires(),
-                        definition.element(), key, definition.guaranteed()));
+            // ONE ROLLABLE PER CLASS (L1, 2026-12-20; Looting names melee, ranger, mage and summoner): an enchant whose class:
+            // is a list is one entry per class it names, each gated on that class, so each class's pool finds it exactly once
+            // and core's roll is unchanged, as B6 did for weapons. Every other enchant is its one class (null: universal).
+            List<GearClass> classes = definition.gearClasses().isEmpty()
+                    ? java.util.Collections.singletonList(definition.gearClass())
+                    : definition.gearClasses();
+            for (GearClass gearClass : classes) {
+                if (keys.isEmpty()) {
+                    roster.add(new Rollable(definition.id(), gearClass, definition.requires(),
+                            definition.element(), null, definition.guaranteed()));
+                    continue;
+                }
+                for (String key : keys) {
+                    roster.add(new Rollable(definition.id(), gearClass, definition.requires(),
+                            definition.element(), key, definition.guaranteed()));
+                }
             }
         }
         return roster;

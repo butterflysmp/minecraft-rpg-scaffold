@@ -3,13 +3,15 @@ package io.github.butterflysmp.rpg.paper.health;
 import io.github.butterflysmp.rpg.core.combat.FireKill;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthChange;
 import io.github.butterflysmp.rpg.core.combat.stat.HealthListener;
-import io.github.butterflysmp.rpg.paper.scheduler.Scheduler;
 import org.bukkit.Bukkit;
-import org.bukkit.Statistic;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+
+import java.util.logging.Logger;
 
 /**
  * The death consumer on the {@link HealthChange} seam: when a MOB's custom HP crosses to 0 it finally
@@ -50,13 +52,42 @@ import org.bukkit.entity.Player;
  *
  * Scope: MOB death only. A player reaching 0 is skipped ({@code targetIsPlayer}) and still sits at the
  * half-heart floor, alive -- the respawn lifecycle is its own follow-up pass.
+ *
+ * <p><b>2026-12-20, THE FULLER CHANGE ABOVE WAS TAKEN</b> (the seat's Looting brief, amendments 1 and 2; Ben chose "Both,
+ * as the normal game"). A mob with a CREDITED player killer now dies by {@code kill(source)}, a {@code PLAYER_ATTACK}
+ * source whose causing and direct entity are that player, so vanilla's loot table reads the player's main hand (Looting)
+ * and vanilla credits the kill. {@code setKiller} still runs first: the loot table's {@code killed_by_player} condition and
+ * the XP drop read last-hurt-by-player, as before. A death with NO credited player keeps {@code setHealth(0)} exactly.
+ * The hand-awarded statistics were REMOVED in the same change, as the paragraph above requires: in 26.3 vanilla awards
+ * {@code MOB_KILLS} through last-hurt-by-player (READ, {@code LivingEntity.die}'s kill credit and
+ * {@code ServerPlayer.awardKillScore}), so it was counted twice before this change (INFERRED, not measured), and
+ * {@code KILL_ENTITY} through the source's player ({@code Player.killedEntity}). The 2026-08-28 note above that the
+ * statistics sat at zero is kept as the record; it was measured before 26.3.
  */
 public final class MobDeathSystem implements HealthListener {
 
-    private final Scheduler scheduler;
+    /** For the Looting kill line (L7); never null. */
+    private final Logger log;
 
-    public MobDeathSystem(Scheduler scheduler) {
-        this.scheduler = scheduler;
+    public MobDeathSystem(Logger log) {
+        this.log = java.util.Objects.requireNonNull(log);
+    }
+
+    /**
+     * L7 (the seat's brief of 2026-12-20): the line a player-credited kill writes when the weapon in the killer's main hand
+     * carries vanilla's Looting, naming the level vanilla's loot table then reads. Pure, so a test pins its shape.
+     */
+    static String lootingLine(String player, String mobType, int level) {
+        return "LOOTING kill player=" + player + " mob=" + mobType + " level=" + level;
+    }
+
+    /**
+     * THE SOURCE A CREDITED KILL DIES BY (amendment 1, M2): {@code PLAYER_ATTACK}, the player as causing AND direct
+     * entity. Paper refuses a causing entity without a direct one (READ, {@code CraftDamageSourceBuilder.build}). Needs a
+     * running server; the call site is pinned by {@code CreditedKillWiringSignatureTest}.
+     */
+    private static DamageSource byPlayer(Player killer) {
+        return DamageSource.builder(DamageType.PLAYER_ATTACK).withCausingEntity(killer).withDirectEntity(killer).build();
     }
 
     /** W3: the credited killer, readable by a death handler while {@code setHealth(0)} raises the death. */
@@ -91,10 +122,8 @@ public final class MobDeathSystem implements HealthListener {
         // Kill credit: an online player dealer gets the drops and XP orbs. Resolved exactly as
         // DamagePopupManager does -- a mob or offline dealer simply leaves the kill uncredited.
         Player killer = change.dealerIsPlayer() ? Bukkit.getPlayer(change.dealer()) : null;
-        // The mob's type, read HERE on the thread that owns it. The statistic below is awarded after
-        // a hop, by which point the mob is dead and reading anything off it would be a use-after-free
-        // dressed as a getter.
-        EntityType killedType = mob.getType();
+        // setKiller still runs for a credited kill (2026-12-20): last-hurt-by-player is what vanilla's killed_by_player
+        // loot condition and the XP drop read, and what vanilla's kill credit (awardKillScore) names.
         if (killer != null) mob.setKiller(killer);
 
         // THE ONE CREDIT, HANDED ON (the seat's S4, 2026-11-28): the souls gain reads THIS killer, never a second notion of
@@ -112,40 +141,25 @@ public final class MobDeathSystem implements HealthListener {
         // A FIRE KILL DIES ALIGHT (Ben's bug, 2026-12-18; SEAT PLACEHOLDER, OPEN FOR BEN): a fire-element killing hit
         // sets an unlit mob alight immediately before setHealth(0), so vanilla's loot table cooks its food. The rule and
         // its restore (a death that does not happen puts the fire back) are core's FireKill.
+        //
+        // 2026-12-20 (the seat's Looting brief, amendments 1 and 2): A CREDITED KILL DIES BY ITS PLAYER. kill(source) is
+        // setHealth(0) followed by die(source), with no damage event (READ, CraftLivingEntity.kill), so the rider above is
+        // still bypassed; the source names the player, so vanilla's loot table reads his main hand (Looting, L2) and
+        // vanilla awards the kill statistics. An UNCREDITED death keeps setHealth(0), i.e. die(generic), exactly as before.
+        // THE HAND-AWARDED STATISTICS ARE GONE (N3): vanilla now awards MOB_KILLS (awardKillScore, off last-hurt-by-player,
+        // which it already did before this change) and KILL_ENTITY (Player.killedEntity, off the source), each once.
         boolean cooks = FireKill.cooks(change);
+        if (killer != null) {
+            // L7: the level vanilla's loot table is about to read, off the same main hand, on the same thread it reads it.
+            int looting = killer.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.LOOTING);
+            if (looting > 0) log.info(lootingLine(killer.getName(), mob.getType().getKey().getKey(), looting));
+        }
         credit.during(mob.getUniqueId(), killer, () -> {
             FireKill.die(cooks, fireOf(mob), () -> {
-                mob.setHealth(0);
+                if (killer == null) mob.setHealth(0);
+                else mob.kill(byPlayer(killer));
             });
         });
-
-        // THE KILL STATISTIC, which setHealth(0) does not award.
-        //
-        // setKiller sets the mob's lastHurtByPlayer, and that is what vanilla consults for drops, XP
-        // orbs and advancement criteria -- which is why all three already worked (the advancement half
-        // measured, not assumed; see the class javadoc). The statistics are the ONE thing that does not
-        // come from there: vanilla awards them from the killer resolved off the DamageSource, and
-        // setHealth(0) carries no player-attributed source at all. So the stats page showed a zero kill
-        // count for a player who had visibly killed things, which is the boot observation this fixes --
-        // and it is the only gap, not one symptom of a broader one.
-        //
-        // Both, because they are separate counters and the stats page shows both: MOB_KILLS is the
-        // total line, KILL_ENTITY the per-type breakdown. Awarding one leaves the other wrong.
-        //
-        // No double-count: the increment is the SOLE credit, precisely because the setHealth(0) path
-        // awards nothing (measured -- the counter sat at zero). If this ever becomes a real
-        // player-attributed kill (see the DamageSource note in the class javadoc), this block must go
-        // in the same change, or every kill counts twice.
-        if (killer != null) {
-            // Hopped onto the KILLER's thread. This is a write to player state, and onChange runs on
-            // the MOB's thread -- fine on Paper, a cross-region write on Folia the moment a kill comes
-            // from something that is not a melee swing (a lingering Area, a projectile whose shooter
-            // has walked away). The mob's type was captured above, before it died.
-            scheduler.onEntity(killer, () -> {
-                killer.incrementStatistic(Statistic.MOB_KILLS);
-                killer.incrementStatistic(Statistic.KILL_ENTITY, killedType);
-            });
-        }
     }
 
     /**

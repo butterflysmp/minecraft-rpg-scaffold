@@ -172,6 +172,16 @@ public final class EnchantEffectLine {
                     + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(vanillaLevel(definition, level));
             case EFFICIENCY -> "digs faster with the right tool, as vanilla's Efficiency "
                     + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(vanillaLevel(definition, level));
+            // LOOTING (the seat's brief of 2026-12-20, L6): Fortune's pattern, with its own name and the vanilla level our
+            // level writes (CarriedVanillaLooting). WORDING: SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN. Inert off the classes
+            // it names, which only /rpg enchant can reach (the roll offers it only to them).
+            case LOOTING -> !definition.allows(heldClass)
+                    ? "inert: Looting is carried by weapons, not on " + GearClassLabel.describe(heldClass)
+                    : "more drops from mobs, as vanilla's Looting "
+                            + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(
+                                    io.github.butterflysmp.rpg.core.enchant.CarriedVanillaLooting.level(java.util.List.of(
+                                            new io.github.butterflysmp.rpg.core.enchant.CarriedVanillaLooting.Source(level, true,
+                                                    definition.valueByLevel()))));
             case BLOCK_DR -> {
                 // The gate is enforced at the content boundary (a BLOCK_DR enchant must be
                 // class: shield), so the only way to be holding one on the wrong gear is the dev

@@ -125,10 +125,10 @@ class VanillaBowsContentTest {
     void eachPoolHoldsOnlyWhatTheWeaponHas() {
         RollPools roll = RollPools.load();
         // 2026-12-07 (Q2): no expanded_quiver: a bow has no quiver on its item (it moves to the leggings, E1).
-        assertEquals(List.of("deft_hands", "power", "unbreaking"),
+        assertEquals(List.of("deft_hands", "looting", "power", "unbreaking"),   // 2026-12-20 (update 6): + looting, every weapon
                 roll.after(roll.weapons().find("bow").orElseThrow()));
         // 2026-12-07 (E1): no expanded_quiver either: it rolls on leggings, on no weapon.
-        assertEquals(List.of("deft_hands", "extended_mag", "power", "unbreaking"),   // 2026-12-07 (M1): + extended_mag, a magazine
+        assertEquals(List.of("deft_hands", "extended_mag", "looting", "power", "unbreaking"),   // 2026-12-20 (update 6): + looting, every weapon. 2026-12-07 (M1): + extended_mag, a magazine
                 roll.after(roll.weapons().find("crossbow").orElseThrow()),
                 "PR F (2026-12-05): a reload gives it deft_hands; it held only power and unbreaking until then");
     }

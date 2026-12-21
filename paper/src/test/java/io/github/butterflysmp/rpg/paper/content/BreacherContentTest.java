@@ -196,12 +196,13 @@ class BreacherContentTest {
     @Test
     void theEnchantPoolAndEachQuantity() {
         EnchantRegistry enchants = new EnchantLoader(collecting(new ArrayList<>())).loadAll(dir("enchants"));
-        List<EnchantRoll.Rollable> roster = new ArrayList<>();
-        for (EnchantDefinition d : enchants.all()) roster.add(new EnchantRoll.Rollable(d.id(), d.gearClass()));
+        // 2026-12-20 (update 6): production's roster, not one Rollable per definition off gearClass(): Looting's class: is a
+        // LIST, which gearClass() carries as null, and a hand-built roster would read it as universal.
+        List<EnchantRoll.Rollable> roster = io.github.butterflysmp.rpg.paper.weapon.EnchantRollItems.roster(enchants.all());
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
         WeaponDefinition w = breacher(new ArrayList<>());
         var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(w);
-        assertEquals(List.of("deft_hands", "extended_mag", "power", "unbreaking"),   // 2026-12-07 (E1): - expanded_quiver; (M1): + extended_mag
+        assertEquals(List.of("deft_hands", "extended_mag", "looting", "power", "unbreaking"),   // 2026-12-20 (update 6): + looting. 2026-12-07 (E1): - expanded_quiver; (M1): + extended_mag
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
         // Each quantity the pool moves exists on this weapon, non-zero:
         assertTrue(w.hasQuiver() && w.quiverSize() == 2, "its magazine (Extended Mag's quantity, M1)");

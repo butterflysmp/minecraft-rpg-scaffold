@@ -437,7 +437,15 @@ public enum EnchantEffect {
      * ({@link EnchantBehaviour.SoulSiphon}), the way Radiant Pulse's block carries its radius beside its heal. The rule is
      * {@code core.souls.SoulSiphon}, read off the MAIN HAND in the same pass as soul harvesting.
      */
-    SOUL_SIPHON;
+    SOUL_SIPHON,
+
+    /**
+     * LOOTING (the seat's brief of 2026-12-20; Ben: "Add Looting Enchant into the Common enchant pool for weapons", "Each
+     * level should equal a Vanilla level"). Content token {@code looting}. CARRIED as vanilla's own
+     * {@code minecraft:looting} on the weapon at the vanilla level its {@code value_by_level} writes for the active level
+     * ({@link CarriedVanillaLooting}), so vanilla's loot tables do the arithmetic at the death. Nothing of ours reads it.
+     */
+    LOOTING;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

@@ -1,0 +1,18 @@
+# CRITICAL (the seat's brief of 2026-12-20, L5, and its amendment 1, M5). Ben, verbatim: "Add a new enchant to melee
+# weapons under common, critical - adds 5/10/15% crit chance".
+#
+# WHAT IT DOES (`effect: crit_chance`, core CritChanceEnchant, K9's wiring, as Sharpened Glass): while it is ACTIVE on the
+# weapon in the MAIN HAND, +5 / +10 / +15 percentage POINTS of crit chance, FLAT, added to whatever the player has.
+#
+# NAME THE QUANTITY: a player's crit chance, a probability in [0, 1] whose base is Crit.BASE_CHANCE = 0.15, so on a bare
+# base it reads 20 / 25 / 30%; Crit.chance clamps the sum at 1.0. CritChanceEnchantItems sums every active crit_chance
+# enchant on the held weapon (EnchantValues.totalFor: a SUM over distinct ids), so on a Broken Bottle with Sharpened Glass
+# III also active the two add (+30 points). ELIGIBILITY: all 18 shipped melee weapons author a left_click (READ,
+# 2026-12-20), and a player's cast rolls crit once at its snapshot (Crit, BukkitCombatant.snapshot), so a melee hit can
+# crit; the stats sheet's "Crit Chance" row shows the summed chance, rounded (StatsSheetLines).
+display_name: "Critical"               # BEN: "critical"
+icon: lightning_rod                    # SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN: a material no other enchant file uses
+max_level: 3                           # BEN: three values
+effect: crit_chance                    # K9: the existing crit-chance effect
+class: melee                           # BEN: "to melee weapons under common"
+value_by_level: [5, 10, 15]            # BEN: "adds 5/10/15% crit chance", percentage points

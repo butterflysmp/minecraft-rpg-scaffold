@@ -473,7 +473,7 @@ class GateFifthUpdateNumbersTest {
 
     /**
      * THE MAIN LINE GATE-fifth-update's R0 READ ON ITS OWN HEAD, FROZEN with the gate: asserted ONLY against the gate's
-     * document. SPLIT 2026-12-20 (Soul Siphon, update 6: + soul_siphon): this head loads 51 enchants
+     * document. SPLIT 2026-12-20 (Soul Siphon, update 6: + soul_siphon): this head loads 51 enchants (53 since Looting and Critical, 2026-12-20)
      * ({@link GateSolarDivergenceNumbersTest#MAIN_DEV}); the gate read 50.
      */
     static final String GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV = "Loaded 35 abilities, 76 visuals, 5 statuses, 7 elements,"
@@ -492,7 +492,7 @@ class GateFifthUpdateNumbersTest {
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
         inDoc("`" + GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
-        assertEquals(GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV, dev.getLast().replace(" 51 enchants, ", " 50 enchants, "),
+        assertEquals(GATE_FIFTH_UPDATE_OWN_HEAD_MAIN_DEV, dev.getLast().replace(" 53 enchants, ", " 50 enchants, "),   // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting, + critical, 51 -> 53 enchants)
                 "control: only the enchant count moved from the gate's own head");
     }
 

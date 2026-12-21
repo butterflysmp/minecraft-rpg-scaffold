@@ -176,7 +176,12 @@ public final class EnchantLoader {
     }
 
     private EnchantDefinition parse(String id, ConfigurationSection s) {
-        GearClass gearClass = gearClass(s.getString("class"), id, effect(s.getString("effect"), id));
+        // L1 (2026-12-20): class: may be a LIST of classes. A list of one reads as that one class; a list of two or more is
+        // carried as the record's class list, with no single class (the record holds which effects may name one).
+        java.util.List<GearClass> classList = classList(s, id, effect(s.getString("effect"), id));
+        GearClass gearClass = classList.size() == 1 ? classList.get(0)
+                : classList.isEmpty() ? gearClass(s.getString("class"), id, effect(s.getString("effect"), id)) : null;
+        if (classList.size() == 1) classList = java.util.List.of();
         String element = element(s.getString("element"), id);
         java.util.List<String> weapons = weapons(s, id, gearClass);
         // A behaviour names one weapon (the record refuses more); the behaviour block reads that one, or none.
@@ -197,7 +202,7 @@ public final class EnchantLoader {
                 s.getString("icon", EnchantDefinition.DEFAULT_ICON),
                 requires(s.getString("requires"), id),
                 element, weapons, behaviour(s, id, weapon), guaranteed(s, id),
-                armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id), rollable(s, id));
+                armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id), rollable(s, id), classList);
     }
 
     /**
@@ -213,6 +218,34 @@ public final class EnchantLoader {
                     + "'; it must be true or false");
         }
         return s.getBoolean("rollable");
+    }
+
+    /**
+     * {@code class:} AS A YAML LIST (the seat's brief of 2026-12-20, L1, the way {@code weapon:} takes one id or a list):
+     * empty when {@code class:} is a scalar (read by {@link #gearClass} as before). Each entry is a class by the same parser
+     * as the scalar, refused BY NAME when it is not one: {@code universal} inside a list (universal is every class, so it
+     * is written alone), an unknown name, a non-string, and an empty list. {@code accessory} by {@link #gearClass}'s own
+     * refusal.
+     */
+    private static java.util.List<GearClass> classList(ConfigurationSection s, String id, EnchantEffect effect) {
+        if (!s.isList("class")) return java.util.List.of();
+        java.util.List<?> raw = s.getList("class");
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares class: [] with no class in it");
+        }
+        java.util.List<GearClass> out = new java.util.ArrayList<>(raw.size());
+        for (Object entry : raw) {
+            if (!(entry instanceof String text)) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares class: entry '" + entry
+                        + "', which is not a class name");
+            }
+            if (UNIVERSAL.equalsIgnoreCase(text.trim())) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares universal inside a class list; universal"
+                        + " is every class, so it is written alone");
+            }
+            out.add(gearClass(text.trim(), id, effect));
+        }
+        return out;
     }
 
     /**
