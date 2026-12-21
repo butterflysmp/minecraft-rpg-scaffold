@@ -7562,3 +7562,37 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
 - **Owed for #651 as a LIGHT PR:** one boot with nobody logged in and one review after it. The play boot runs
   master, not this head, so it does not count.
 - Builders running: 0. The dev server is running for Ben.
+
+### 2026-12-21, 11:59 (clock read). BEN'S FIVE DRAGON-FIGHT CHANGES, FROM HIS PLAY BOOT; THE MAGE'S HEAL FOUND; TWO BUILDERS LAUNCHED
+
+**Ben's words, as typed, while playing the play boot of master `d29350c1`:**
+- "what is the command to start a Dragon Fight test?" (answered from `FightCommand`: `/rpg fight enter waves`, and the other forms.)
+- "There's several changes that need to happen before the dragon fight is ready 1. The dragon fight mobs are intened to be gear score 350 2. I'm not certain why but the Mage was being healed while I was fight it. I think this might be from the Healing Tome 3. Homing weapons should not target the mage while it is immortal"
+- "Another thing is, the wave mobs spawn too far away to agro the player when they're in the mage's storm circle"
+- "One more small change, Phages should spawn at their largest size"
+
+**The Mage's heal: the seat's READ of his fight's log (a scratch copy, `play7\live-copy.log`; his name and id never leave scratch).**
+- NOT the Healing Tome: `RadiantPulse.isAlly` admits only a PLAYER or a SUMMON the allegiance port calls allied (READ at `origin/master`).
+- EXECUTED: a walk of all 117 `FIGHTHIT target=mage` lines. The second Mage's health was higher than the last hit left it 12 times, by exactly 600.0 (once 1200.0). Each follows a `DRAGONBREATH apply ... affected=[WITHER_SKELETON...]` line (27 such applications, counted with the pattern `DRAGONBREATH apply` then `WITHER_SKELETON`). The first Mage (no breath on it) had no jump.
+- INFERRED, given to the builder to confirm: the breath cloud is vanilla Instant Damage, which heals an undead mob; the Mage is `base_entity: wither_skeleton`; `RpgListeners.healTrackedMob` reroutes the vanilla heal in proportion (600 = 10% of 6000).
+- Also read in that log: `FIGHT waves on start=first_slow_close gs=100`; his hits on the dragon refused `why=mage-alive`.
+
+**Ben's four answers (dialog, as chosen):**
+- What the breath affects: "Players only (Recommended)".
+- Which mobs are gear score 350: "All of them (Recommended)" (waves, Endermen, the Mage, the dragon). Told to him before he chose, as the seat's arithmetic: Mage 6000 to about 21000, dragon 20000 to about 70000. READ after: `MobScaling.maxHealth` is base x gs/100 for a custom hostile mob, so 21000 and 70000 exactly, and attacks x3.5.
+- Homing and the dragon while it cannot be hurt: "Yes, skip both (Recommended)".
+- How wave mobs reach him: "They hunt the nearest player (Recommended)".
+
+**The seat's rulings (mechanism):**
+- 350 is a pure number change at two sites (`dragon.yml` `waves.gear_score`, `FightInstance.MAGE_GEAR_SCORE`): queued in scratch `u7\number-queue.md` for the update's one Sonnet-built number piece. No gate rows (his rule of 2026-12-20).
+- "Wave mobs" read as the GROUP bodies; the fodder Endermen keep his ruling of 2026-11-19 (vanilla aggro, or the channel). Said to him as the seat's reading.
+- The hunt's re-check period, 20 ticks: `SEAT PLACEHOLDER 2026-12-21`, content, OPEN FOR BEN.
+- Phages: a content key `stage_at_spawn: last` in the waves block; `/rpg spawn phage` stays at 1.
+- Homing asks the SAME core decision the gate uses, through a port; other automatic pickers are listed by the builder, not changed.
+
+**Launched (Opus, own worktrees, both from `u7/a-armour-tooltip-colour` `cbd0be74`, both `Tier: FULL`, `paper/**/fight/**`):**
+- `u7/b-fight-waves`: the hunt and the Phage stage. Brief `u7\brief-fight-waves.md` (76 lines).
+- `u7/c-fight-immune`: the breath and the homing pick. Brief `u7\brief-fight-immune.md` (78 lines).
+- They touch different files by the briefs' section 6; the seat restacks `c` onto `b` when both are in.
+
+**Still running:** the play boot (task `b732811ne`), Ben logged in. **Owed:** #651's LIGHT boot and review; the number piece; the gate for update 7.
