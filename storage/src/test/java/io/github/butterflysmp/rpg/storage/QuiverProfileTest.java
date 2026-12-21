@@ -100,7 +100,7 @@ class QuiverProfileTest {
         String json = Files.readString(dir.resolve(plain.playerId() + ".json"));
         assertFalse(json.contains("quiver"), "an untouched profile writes no key: " + json);
         assertEquals(0, repo.load(plain.playerId()).join().orElseThrow().quiver());
-        assertEquals(5, PlayerProfile.CURRENT_SCHEMA_VERSION, "no bump");
+        assertEquals(6, PlayerProfile.CURRENT_SCHEMA_VERSION, "no bump");   // 6 since Update 6 piece one (2026-12-20): the v5 -> v6 Kinetic reset step. This field itself still bumped nothing.
         repo.save(plain.withQuiver(12)).join();
         assertTrue(Files.readString(dir.resolve(plain.playerId() + ".json")).contains("\"quiver\": 12"));
     }

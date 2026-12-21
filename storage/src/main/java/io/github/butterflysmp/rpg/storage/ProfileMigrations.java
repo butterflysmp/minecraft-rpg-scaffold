@@ -11,6 +11,9 @@ public final class ProfileMigrations {
 
     private ProfileMigrations() {}
 
+    /** The class element the v5 -&gt; v6 step removes (Update 6, 2026-12-20). A historical id, never read from content. */
+    static final String REMOVED_KINETIC = "kinetic";
+
     /**
      * @throws IllegalStateException if the profile was written by a newer server
      *         than this one. Refusing is deliberate: loading it would silently
@@ -167,7 +170,20 @@ public final class ProfileMigrations {
         if (profile.schemaVersion() < 5) {
             profile = profile.withSchemaVersion(5);
         }
-        // v5 -> v6: add the next step here.
+        // v5 -> v6: KINETIC IS NO LONGER A CLASS ELEMENT (Update 6, the seat's K2, 2026-12-20; Ben: "Remove the Kinetic
+        // element and it's place holders", and his answer "Reset to no element"). Its four builds are deleted, so a
+        // profile naming it names a cell with no pool. His class stays, his element becomes NONE, and he picks again in
+        // the Nexus. The id is recorded as pending so his next login tells him (ElementResetNotice), and clears it.
+        // Kinetic stays a DAMAGE type; this reads only the profile's class-element field.
+        //
+        // THE STAMP IS WHAT MAKES IT ONCE: a profile stamped 6 is never reset by this step again.
+        if (profile.schemaVersion() < 6) {
+            if (REMOVED_KINETIC.equals(profile.elementId())) {
+                profile = profile.withElementResetFrom(REMOVED_KINETIC);
+            }
+            profile = profile.withSchemaVersion(6);
+        }
+        // v6 -> v7: add the next step here.
 
         return profile;
     }

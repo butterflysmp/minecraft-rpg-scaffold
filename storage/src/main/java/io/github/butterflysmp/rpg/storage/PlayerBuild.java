@@ -21,7 +21,8 @@ import java.util.UUID;
  */
 public record PlayerBuild(int schemaVersion, UUID playerId, List<CellLoadout> cells) {
 
-    public static final int CURRENT_SCHEMA_VERSION = 1;
+    /** 2 since Update 6 (2026-12-20): the v1 -&gt; v2 step drops every Kinetic cell ({@code BuildMigrations}). */
+    public static final int CURRENT_SCHEMA_VERSION = 2;
 
     public PlayerBuild {
         Objects.requireNonNull(playerId, "playerId");

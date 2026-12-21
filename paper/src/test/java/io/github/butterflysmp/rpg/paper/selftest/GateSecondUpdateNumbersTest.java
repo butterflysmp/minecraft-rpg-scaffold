@@ -181,7 +181,8 @@ class GateSecondUpdateNumbersTest {
     // RESTATED 2026-12-19 (the elytra, E2: + content/armor/elytra.yml, one standalone piece): 36 armor became 37.
     // RESTATED 2026-12-20 (Soul Siphon, update 6: + content/enchants/soul_siphon.yml): 50 enchants became 51.
     // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting.yml, + critical.yml): 51 enchants became 53.
-    static final String MAIN_DEV = "Loaded 35 abilities, 76 visuals, 5 statuses, 7 elements, 53 enchants, 28 pools, 8 fragments,"
+    // RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools): 35 abilities became 32, 28 pools 24.
+    static final String MAIN_DEV = "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 53 enchants, 24 pools, 8 fragments,"
             + " 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /**

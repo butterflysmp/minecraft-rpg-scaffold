@@ -152,7 +152,7 @@ class PlayerProfileMigrationTest {
 
         PlayerProfile migrated = ProfileMigrations.migrate(v3);
 
-        assertEquals(5, migrated.schemaVersion(), "the chain runs on: v3 -> v4 (this step) -> v5 (the stone step, also a bare stamp)");
+        assertEquals(6, migrated.schemaVersion(), "the chain runs on: v3 -> v4 (this step) -> v5 (the stone step, also a bare stamp) -> v6 (Update 6, 2026-12-20: the Kinetic reset, which leaves a fire profile alone)");
         assertFalse(migrated.vaultMigrated(),
                 "the step sets no value -- absent already means NOT MIGRATED, which is correct");
         assertEquals(3, migrated.nexusSlot(),
@@ -177,7 +177,7 @@ class PlayerProfileMigrationTest {
 
         PlayerProfile after = ProfileMigrations.migrate(migratedAtV3);
 
-        assertEquals(5, after.schemaVersion(), "the chain runs on to v5");
+        assertEquals(6, after.schemaVersion(), "the chain runs on to v6 (Update 6, 2026-12-20)");
         assertTrue(after.vaultMigrated(), "the flag is data, not something a stamp step rewrites");
     }
 
@@ -193,7 +193,7 @@ class PlayerProfileMigrationTest {
 
         PlayerProfile migrated = ProfileMigrations.migrate(v4);
 
-        assertEquals(5, migrated.schemaVersion());
+        assertEquals(6, migrated.schemaVersion(), "to 5, then on to 6 by Update 6's Kinetic reset (2026-12-20)");
         assertNull(migrated.stoneSlotOrNull(), "the step sets no slot -- absent means never chosen");
         assertNull(migrated.stoneEnabledOrNull(), "the step sets no toggle");
         assertTrue(migrated.stoneEnabled(), "and absent reads as ON (ruling 13)");

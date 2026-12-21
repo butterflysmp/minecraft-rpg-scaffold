@@ -285,15 +285,16 @@ class PoolLoaderTest {
         java.util.Arrays.sort(names);
         List<String> grid = new ArrayList<>(List.of("melee.yml", "ranger.yml"));
         for (String c : List.of("mage", "melee", "ranger", "summoner")) {
-            for (String e : List.of("fire", "kinetic", "nature", "undead", "void", "water", "wither")) grid.add(c + "_" + e + ".yml");
+            // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element): kinetic is not in the grid.
+            for (String e : List.of("fire", "nature", "undead", "void", "water", "wither")) grid.add(c + "_" + e + ".yml");
         }
         java.util.Collections.sort(grid);
-        assertEquals(30, grid.size(), "CONTROL: 28 cells and two class files");
+        assertEquals(26, grid.size(), "CONTROL: 24 cells and two class files (28 until 2026-12-20, Update 6 piece one)");
         assertEquals(grid, List.of(names));
         for (String name : names) copyBundled(name);
         PoolRegistry registry = load(BUNDLED_ABILITY);
         assertTrue(warnings.isEmpty(), warningText());
-        assertEquals(28, registry.size());
+        assertEquals(24, registry.size());   // was 28 until 2026-12-20 (Update 6 piece one)
     }
 
     /**

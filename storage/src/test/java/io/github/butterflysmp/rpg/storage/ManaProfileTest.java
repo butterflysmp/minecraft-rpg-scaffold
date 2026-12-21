@@ -101,7 +101,7 @@ class ManaProfileTest {
         String json = Files.readString(dir.resolve(plain.playerId() + ".json"));
         assertFalse(json.contains("mana"), "an untouched profile writes no key: " + json);
         assertEquals(OptionalDouble.empty(), repo.load(plain.playerId()).join().orElseThrow().savedMana());
-        assertEquals(5, PlayerProfile.CURRENT_SCHEMA_VERSION, "no bump");
+        assertEquals(6, PlayerProfile.CURRENT_SCHEMA_VERSION, "no bump");   // 6 since Update 6 piece one (2026-12-20): the v5 -> v6 Kinetic reset step. This field itself still bumped nothing.
         repo.save(plain.withSavedMana(50.0)).join();
         assertTrue(Files.readString(dir.resolve(plain.playerId() + ".json")).contains("\"mana\": 50.0"));
     }
