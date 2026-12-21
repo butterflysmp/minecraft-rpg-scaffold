@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import io.github.butterflysmp.rpg.core.Vec3;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -43,6 +44,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -54,7 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GateSixthUpdateNumbersTest {
 
     /** The scenario's waits, recounted from the file. */
-    static final long TOTAL_WAITS = 5389;
+    static final long TOTAL_WAITS = 5853;   // 5389 until amendment 1 (2026-12-21): BP1 +20, BP4 and BP6 +160 each, SH3 +124
 
     private static final Path CONTENT = Path.of("src", "main", "resources", "content");
     private static final UUID HIM = new UUID(6, 1);
@@ -146,6 +148,7 @@ class GateSixthUpdateNumbersTest {
                 "immune: wither_skeleton, wither", "radius 4.0", "min_health_share 0.10");
         Map<Double, String> bodies = new LinkedHashMap<>();
         bodies.put(1000.0, "5000.000");
+        bodies.put(20.0, "100.000");
         bodies.put(1001.0, "5005.000");
         bodies.put(200.0, "1000.000");
         bodies.put(7.0, "35.000");
@@ -272,14 +275,115 @@ class GateSixthUpdateNumbersTest {
         double added = BurnPool.added(0.30, pct, 20.0);
         assertEquals("7.200", f(added));
         inDoc("`BURN add victim=zombie status=scorch dealt=20.000 share=0.360 added=7.200 pool=7.200 ticks=6");
-        Ignite.Price v8 = Ignite.price(added, 0.10, pct, zombieMax(1000.0));
-        assertEquals("IGNITE victim=zombie pool=7.200 floor=600.000 damage=600.000 depth=1 tick=0", Ignite.traceLine("zombie", v8, 1, 0));
+        Ignite.Price v8 = Ignite.price(added, 0.10, pct, zombieMax(20.0));   // AMENDMENT 1 (C): v8 is max 100
+        assertEquals("100.000", f(zombieMax(20.0)));
+        assertTrue(zombieMax(20.0) - 20.0 > 0, "one bolt of 20 must not kill v8");
+        assertEquals("IGNITE victim=zombie pool=7.200 floor=12.000 damage=12.000 depth=1 tick=0", Ignite.traceLine("zombie", v8, 1, 0));
         Ignite.Price k8 = Ignite.price(added, 0.10, pct, zombieMax(2.0));
         assertEquals("IGNITE victim=zombie pool=7.200 floor=1.200 damage=7.200 depth=1 tick=0", Ignite.traceLine("zombie", k8, 1, 0));
         assertEquals("9.360", f(added * 1.30), "control: what a second boost of the pool would print, at level III's 30");
         assertEquals("8.640", f(added * 1.20), "control: what a second boost would print at this level's 20");
-        inDoc("`IGNITE victim=zombie pool=7.200 floor=600.000 damage=600.000 depth=1",
+        assertNotEquals("10.000", f(v8.damage()), "the floor is Mana Burn's boosted one, not the bare 10%");
+        inDoc("`IGNITE victim=zombie pool=7.200 floor=12.000 damage=12.000 depth=1",
                 "`IGNITE victim=zombie pool=7.200 floor=1.200 damage=7.200 depth=1", "not 8.640");
+    }
+
+    // ---- AMENDMENT 1 (B, the seat, 2026-12-21): no body is killed by command while scorched ----
+
+    /**
+     * BP4's n4 and BP6's nb6 each take the blast's burn, and each is killed only after its last payment (left=0): a spent
+     * pool ends the status (DotStatus.apply's tick returns !spent, so RepeatingTask.step stops it and onStop removes the
+     * entry; isActive reads task.isRunning()), so the kill blasts nothing. The bystanders' six payments, executed.
+     */
+    @Test
+    void bp4_bp6_theBystandersPayments_toLeftZero() throws IOException {
+        List<String> n4 = payments(BurnPool.EMPTY.add(BurnPool.added(0.30, 0, 11.0), 6));
+        assertEquals(List.of("sent=0.550 pool=2.750 left=5", "sent=0.550 pool=2.200 left=4", "sent=0.550 pool=1.650 left=3",
+                "sent=0.550 pool=1.100 left=2", "sent=0.550 pool=0.550 left=1", "sent=0.550 pool=0.000 left=0"), n4);
+        List<String> nb6 = payments(BurnPool.EMPTY.add(BurnPool.added(0.30, 0, 6.0), 6));
+        assertEquals(List.of("sent=0.300 pool=1.500 left=5", "sent=0.300 pool=1.200 left=4", "sent=0.300 pool=0.900 left=3",
+                "sent=0.300 pool=0.600 left=2", "sent=0.300 pool=0.300 left=1", "sent=0.300 pool=0.000 left=0"), nb6);
+        for (String s : n4) inDoc(s);
+        for (String s : nb6) inDoc(s);
+    }
+
+    /**
+     * Each kill of a body that took fire comes after the pool's last payment, by the file's own waits, for every bolt
+     * flight up to FLIGHT ticks (INFERRED bound: a 1.4-a-tick bolt reaches a body 6 blocks off in about 5; a bolt that took
+     * longer has fallen, and the row's own BURN add would be missing). Clocks from the press: the stone and the staff
+     * resolve one tick late (+1); Ignite's blast lands DELAY_TICKS after the death; a pool pays every PERIOD_TICKS.
+     */
+    @Test
+    void noBodyIsKilledWhileScorched_theWaitsCoverTheLastPayment() throws IOException {
+        int flight = 30;
+        int six = 6 * Scorch.PERIOD_TICKS;
+        // BP1: v1's pool from the hit; the kill 160 after the press.
+        assertTrue(1 + flight + six < 160);
+        // BP2: v2's first payment, then six more after bolt 2's reset; the kill 31 + 150 after bolt 1.
+        assertTrue(1 + flight + Scorch.PERIOD_TICKS + six < 31 + 150);
+        // BP4: bolt 2 kills s4, the blast lands DELAY_TICKS later and scorches n4; the kill 200 after bolt 2.
+        assertTrue(1 + flight + Ignite.DELAY_TICKS + six < 200);
+        // BP6: the bolt kills k6, the blast scorches nb6; the kill 200 after the press.
+        assertTrue(1 + flight + Ignite.DELAY_TICKS + six < 200);
+        // SH3: every mark is laid by the swing + 14 (the 9-block step at the swing + 14 ends the path); a mark burns at
+        // ages 20 to 100; the last burn resets e3's pool to six payments. The kill 260 after the swing.
+        int lastLaid = 14;
+        assertTrue(lastLaid + 100 + six < 260, "e3's last payment " + (lastLaid + 100 + six) + " is before its kill at 260");
+        inDoc("no body is killed by command while scorched, except BP8's v8, which is the row's own reading");
+    }
+
+    /** SH3's step off the trail: 9 blocks in one tick ends a TrailPath with NO walk and NO mark, ended or not. */
+    @Test
+    void sh3_aNineBlockStep_endsTheTrail_andLaysNoMark() throws IOException {
+        assertEquals(8.0, io.github.butterflysmp.rpg.core.ability.effect.TrailPath.MAX_STEP, 0.0);
+        // Under way (the dash's steps), then the step: nothing laid on it, and the path is done.
+        var path = new io.github.butterflysmp.rpg.core.ability.effect.TrailPath(new Vec3(0.5, 0, 0.5), 2.0);
+        path.start();
+        Vec3 at = new Vec3(0.5, 0, 0.5);
+        for (int i = 0; i < 3; i++) {
+            at = at.add(new Vec3(2.3, 0, 0));
+            assertFalse(path.step(at).isEmpty() && i == 0, "the dash lays marks");
+        }
+        double walked = path.walked();
+        // align xz puts him on his block's z + 9.5: from z 0.5 (the dash's line), the smallest such step is 8.5 + his x drift.
+        var off = path.step(at.add(new Vec3(0, 0, 9.0)));
+        assertTrue(path.done(), "a step over MAX_STEP ends the path");
+        assertEquals(List.of(), off.stream().filter(m -> m.at().z() > 1.5).toList(), "no mark is laid at or toward the far side");
+        assertEquals(walked, path.walked(), 0.0, "the step is not walked");
+        assertTrue(path.step(at.add(new Vec3(0, 0, 9.0))).isEmpty(), "an ended path lays nothing more");
+        // And a path that had already ended (two slow steps after the dash) lays nothing on the step either.
+        var ended = new io.github.butterflysmp.rpg.core.ability.effect.TrailPath(new Vec3(0.5, 0, 0.5), 2.0);
+        Vec3 e = new Vec3(0.5, 0, 0.5);
+        for (int i = 0; i < 3; i++) ended.step(e = e.add(new Vec3(2.3, 0, 0)));
+        ended.step(e);
+        ended.step(e);
+        assertTrue(ended.done(), "two slow steps end it");
+        assertTrue(ended.step(e.add(new Vec3(0, 0, 9.0))).isEmpty());
+        inDoc("9 blocks south of where he landed", "more than `TrailPath.MAX_STEP` (8.0)");
+        // e3's five trail burns add 3.000 each; whatever the order of a burn and a payment in one tick, the payments sum to
+        // the pool's adds and end at left=0.
+        assertEquals("15.000", f(5 * BurnPool.added(0.30, 0, 10.0)));
+        inDoc("their `sent=` sum to 15.000");
+    }
+
+    /** IB1 stages the Ranger class: the class term is the equipped +N Ranger Damage grants, and he wears none. */
+    @Test
+    void ib1_theRangerClassTerm_isZero_withNothingEquipped() throws IOException {
+        var desired = io.github.butterflysmp.rpg.core.weapon.ClassDamageModifiers.matching(
+                io.github.butterflysmp.rpg.core.weapon.WeaponClass.RANGER, Map.of());
+        assertEquals(Map.of(), desired);
+        double sent = 19.0 * 100 / 100.0 * 1.0 + desired.values().stream().mapToDouble(Double::doubleValue).sum();
+        assertEquals("19.000", f(sent));
+        inDoc("class term 0 (`ClassDamageModifiers.matching`: the Ranger's grants from equipped gear, and none is equipped)");
+    }
+
+    /** PU2's wound: a player's share of the wolf's own max, before its Defense (none authored on the summon). */
+    @Test
+    void pu2_theWolfsWound() throws IOException {
+        assertEquals("32.000", f(io.github.butterflysmp.rpg.core.combat.DamageScale.toCustom(4.0, 160.0, Double.NaN, true)));
+        inDoc("4 / 20 x 160 = 32.000", "below `160.000`");
+        // The old 40 would have priced 320 on a 160 wolf: the row's wolf would have died before Purify.
+        assertEquals("320.000", f(io.github.butterflysmp.rpg.core.combat.DamageScale.toCustom(40.0, 160.0, Double.NaN, true)));
     }
 
     // ---- SC: summon copies (#648) ----

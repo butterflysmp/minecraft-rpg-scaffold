@@ -3,8 +3,8 @@
 #   /rpg selftest sixth-update
 # SURVIVAL (the run refuses any other mode, SelfTestGuard), on the pad, at night (18000), weather clear, difficulty normal,
 # no natural spawns, fall damage OFF; each put back by the run's restore. EVERY ROW STAGES ITSELF (return, clear_inventory,
-# clear_state, accessory clear), except SC3, SC5 and SC4, which run only right after the row before them (after:) and read
-# its two wolves. PLANNED DAMAGE TO HIM: 0.000. Every staged mob is NoAI. ONE ASK, FG2, while he holds the Blast Fungus.
+# off-hand clear, clear_state, accessory clear); no row runs after another (no after:): every SC row casts its own wolves.
+# PLANNED DAMAGE TO HIM: 0.000. Every staged mob is NoAI. ONE ASK, FG2, while he holds the Blast Fungus.
 #
 # BP: the burn pool (#647), FIRST. FG: the Blast Fungus item (#637) and THE ASK. SC: summon copies (#648). SH: Shatter Step
 # (#644). PU: Purify (#645). IB: instant beams (#642). UB: unbreakable gear (#639). MD: Mending (#641). EN: the enchanting
@@ -46,6 +46,7 @@ BP1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -73,7 +74,7 @@ BP1:
   - aim: "v1"
   - wait: 1
   - use: right_click
-  - wait: 140
+  - wait: 160
   - probe: "v1 16"
   - cmd: "kill @e[tag=v1,distance=..16]"
 
@@ -83,6 +84,7 @@ BP2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -125,6 +127,7 @@ BP3:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -153,11 +156,12 @@ BP3:
 
 # BP4 (#647): IGNITE ON A SCORCHED BODY KILLED BY A FIRE HIT. s4 (6, 0), max 35: bolt 1 (pool 6), the first tick (pool 5,
 # health 14), bolt 2 kills: IGNITE pool=11.000 floor=3.500 damage=11.000 depth=1. A second later n4 (6, 2) takes the blast:
-# BURN add dealt=11.000 added=3.300. f4 (6, -5), 5 off, takes nothing.
+# BURN add dealt=11.000 added=3.300, paid in six 0.550s to left=0 before n4 is killed (no body killed while scorched). f4 (6, -5), 5 off, takes nothing.
 BP4:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -196,7 +200,7 @@ BP4:
   - aim: "s4"
   - wait: 1
   - use: right_click
-  - wait: 40
+  - wait: 200
   - probe: "n4 16"
   - probe: "f4 16"
   - cmd: "kill @e[tag=n4,distance=..16]"
@@ -209,6 +213,7 @@ BP5:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -240,11 +245,12 @@ BP5:
   - cmd: "kill @e[tag=d5,distance=..16]"
 
 # BP6 (#647): AN UNSCORCHED BODY KILLED OUTRIGHT BY ONE FIRE HIT. k6 (6, 0), max 10: IGNITE pool=6.000 floor=1.000
-# damage=6.000 depth=1; nb6 (6, 2) takes it: BURN add dealt=6.000 added=1.800.
+# damage=6.000 depth=1; nb6 (6, 2) takes it: BURN add dealt=6.000 added=1.800, paid in six 0.300s to left=0 before nb6 is killed.
 BP6:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -274,18 +280,19 @@ BP6:
   - aim: "k6"
   - wait: 1
   - use: right_click
-  - wait: 40
+  - wait: 200
   - probe: "nb6 16"
   - cmd: "kill @e[tag=nb6,distance=..16]"
   - cmd: "kill @e[tag=k6,distance=..16]"
 
-# BP8 (#647): MANA BURN II ON THE BOLT. v8 (6, 0), max 5000: BURN add share=0.360 added=7.200; killed before its first tick:
-# IGNITE pool=7.200 floor=600.000 damage=600.000. Then k8 (6, 0), max 10, unscorched, killed by the bolt: IGNITE
-# pool=7.200 floor=1.200 damage=7.200 (no second boost: not 9.360).
+# BP8 (#647): MANA BURN II ON THE BOLT. v8 (6, 0), max 100: BURN add share=0.360 added=7.200; killed before its first tick:
+# IGNITE pool=7.200 floor=12.000 damage=12.000 (v8 is the row's own reading). Then k8 (6, 0), max 10, unscorched, killed by the bolt: IGNITE
+# pool=7.200 floor=1.200 damage=7.200 (no second boost: not 8.640).
 BP8:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -311,7 +318,7 @@ BP8:
   - wait: 2
   - cmd: "rpg enchant show"
   - cmd: "rpg mana refill"
-  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v8","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v8","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}'
   - wait: 1
   - cmd: "execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=v8,distance=..16,limit=1] ~ ~ ~ 90 0"
   - wait: 10
@@ -338,6 +345,7 @@ FG1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -363,6 +371,7 @@ FG2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -382,6 +391,7 @@ SC1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -425,6 +435,7 @@ SC2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -508,6 +519,7 @@ SC3:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -591,6 +603,7 @@ SC4:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -683,6 +696,7 @@ SC5:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -724,6 +738,7 @@ SC6:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -764,6 +779,7 @@ SH1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -836,12 +852,13 @@ SH1:
   - probe: "e1 32"
   - cmd: "kill @e[tag=e1,distance=..32]"
 
-# SH2 (#644): SECOND STEP. The Aspect slotted. Press, a second press 31 ticks later (free: no MANA drop), a third press 21
+# SH2 (#644): SECOND STEP. The Aspect slotted. Press, a second press 30 ticks later (free: no MANA drop), a third press 20
 # after that (refused). COOLDOWN start ticks=220 after the first, ticks=160 after the second, none after the third.
 SH2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -932,11 +949,12 @@ SH2:
 
 # SH3 (#644): THE EMBER STEP FRAGMENT. e3 (6, 1) on the line takes the trail's fire (PLAYERHIT element=fire sent=10.000,
 # each with a BURN add dealt=10.000 added=3.000), five, 20 apart; o3 (6, 3) takes nothing. 14 ticks after the press, before
-# any mark's first burn, he is put 4 blocks south of where he landed, off the trail (SAFETY).
+# any mark's first burn, he is put 9 blocks south of where he landed (more than TrailPath.MAX_STEP 8.0, so the path ends and lays nothing), off the trail (SAFETY). e3 is killed only after its pool is spent (left=0): 0 IGNITE in the row.
 SH3:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1004,10 +1022,10 @@ SH3:
   - wait: 1
   - swing: ""
   - wait: 14
-  - cmd: "execute align xz positioned ~0.5 ~ ~4.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "execute align xz positioned ~0.5 ~ ~9.5 run tp @s ~ ~ ~ -90 0"
   - wait: 2
   - probe_self: ""
-  - wait: 120
+  - wait: 244
   - probe: "e3 32"
   - probe: "o3 32"
   - cmd: "kill @e[tag=e3,distance=..48]"
@@ -1020,6 +1038,7 @@ PU1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1073,6 +1092,7 @@ PU2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1115,7 +1135,7 @@ PU2:
   - wait: 1
   - cmd: "execute align xz positioned ~5.5 ~ ~2.5 run tp @e[tag=z2,distance=..16,limit=1] ~ ~ ~ 90 0"
   - wait: 10
-  - cmd: "damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 40 minecraft:fall"
+  - cmd: "damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall"
   - wait: 2
   - probe_summon: "16"
   - stone: ""
@@ -1136,8 +1156,10 @@ IB1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
+  - class: "ranger"
   - cmd: "rpg playerxp set @s 1 levels"
   - wait: 10
   - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
@@ -1171,6 +1193,7 @@ IB2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -1208,6 +1231,7 @@ UB1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1319,6 +1343,7 @@ UB2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1346,6 +1371,7 @@ UB3:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1373,6 +1399,7 @@ MD1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 13 levels"
@@ -1413,6 +1440,7 @@ EN1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 13 levels"
@@ -1427,6 +1455,7 @@ EN2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 13 levels"
@@ -1458,6 +1487,7 @@ EN3:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - hold: empty
@@ -1478,6 +1508,7 @@ EN4:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - hold: empty
@@ -1492,6 +1523,7 @@ EN5:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1511,12 +1543,13 @@ EN5:
   - wait: 20
   - cmd: "rpg stats"
 
-# EN6 (#636): LOOTING III on an iron sword, active: probe_enchants reads vanilla=looting:3; one driven hit kills l6 (2, 0),
+# EN6 (#636): LOOTING III on an iron sword, active: probe_enchants reads vanilla=[looting:3]; one driven hit kills l6 (2, 0),
 # max 10: LOOTING kill player=<him> mob=zombie level=3.
 EN6:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - cmd: "rpg playerxp set @s 1 levels"
@@ -1552,6 +1585,7 @@ AR1:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "mage"
@@ -1581,6 +1615,7 @@ AR2:
   - return: ""
   - wait: 2
   - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
   - clear_state: ""
   - accessory: "clear"
   - class: "none"

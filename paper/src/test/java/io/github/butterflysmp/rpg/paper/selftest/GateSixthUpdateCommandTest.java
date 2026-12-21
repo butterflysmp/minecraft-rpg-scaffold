@@ -33,7 +33,7 @@ class GateSixthUpdateCommandTest {
             "EN3", "EN4", "EN5", "EN6", "AR1", "AR2");
 
     /** PU2's one hit: no attacker (no by clause), a world cause (FALL), one body by type. The file's only damage command. */
-    static final String PU2_HIT = "CMD damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 40 minecraft:fall";
+    static final String PU2_HIT = "CMD damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall";
 
     static ScenarioLoader.Loaded loaded() {
         ScenarioLoader.Loaded l = ScenarioLoader.load(path -> GateSixthUpdateCommandTest.class.getClassLoader()
@@ -108,9 +108,13 @@ class GateSixthUpdateCommandTest {
             assertFalse(st.stream().anyMatch(x -> x.startsWith("AFTER ")), row + " chains on no row");
             assertEquals("RETURN ", st.get(0), row);
             assertTrue(st.get(1).startsWith("WAIT "), row);
-            assertEquals(List.of("CLEAR_INVENTORY ", "CLEAR_STATE ", "ACCESSORY clear"), st.subList(2, 5), row);
+            // AMENDMENT 1 (A, the seat, 2026-12-21): clear_inventory empties slots 0 to 35 only, so the off hand is emptied
+            // too, or an earlier row's crit charm (CritModifierItems reads every EquipmentSlot) rides into this one.
+            assertEquals(List.of("CLEAR_INVENTORY ", OFFHAND_CLEAR, "CLEAR_STATE ", "ACCESSORY clear"), st.subList(2, 6), row);
         }
     }
+
+    static final String OFFHAND_CLEAR = "CMD item replace entity @s weapon.offhand with minecraft:air";
 
     /** Nothing aimed at him; every summoned mob NoAI; no lava, fire or water; one damage command, PU2's, on his wolf. */
     @Test
@@ -170,12 +174,47 @@ class GateSixthUpdateCommandTest {
     void sh3_offTheTrailBeforeAnyMarksFirstBurn() {
         List<String> st = steps("SH3");
         int swing = st.indexOf("SWING ");
-        int tp = st.indexOf("CMD execute align xz positioned ~0.5 ~ ~4.5 run tp @s ~ ~ ~ -90 0");
+        int tp = st.indexOf(SH3_OFF_THE_TRAIL);
         assertTrue(swing > 0 && tp > swing, st.toString());
         long waits = st.subList(swing, tp).stream().filter(s -> s.startsWith("WAIT ")).mapToLong(s -> Long.parseLong(s.substring(5))).sum();
         assertEquals(14, waits);
         assertTrue(waits + 2 < 20, "the stone decides one tick late and the dash runs a tick after: the earliest mark is laid "
                 + "at the press + 2, so its first burn is at the press + 22");
+    }
+
+    /**
+     * AMENDMENT 1 (D, the seat, 2026-12-21): the step off the trail is 9 blocks south, more than TrailPath.MAX_STEP (8.0),
+     * so the path ends with no walk whether or not the dash had ended. align xz puts him on z + 9.5 of his block's floor,
+     * so the step is more than 8.5 whatever his z was inside the block (GateSixthUpdateNumbersTest executes the path).
+     */
+    static final String SH3_OFF_THE_TRAIL = "CMD execute align xz positioned ~0.5 ~ ~9.5 run tp @s ~ ~ ~ -90 0";
+
+    /**
+     * AMENDMENT 1 (B, the seat, 2026-12-21): no body is killed by command while scorched, except BP8's v8 (the row's own
+     * reading). A scorched body's death blasts whatever killed it (RpgListeners.onEntityDeath), and a spent pool ends the
+     * status (DotStatus: the tick returns !spent, so RepeatingTask stops). So every kill of a body that took fire waits out
+     * its pool: these are the waits between the row's last fire and the kill, against the pool's last payment
+     * (GateSixthUpdateNumbersTest.noBodyIsKilledWhileScorched_theWaitsCoverTheLastPayment).
+     */
+    @Test
+    void theScorchedBodiesAreKilledOnlyAfterTheirPools() {
+        assertEquals(200, waitsBetween("BP4", "USE right_click", 2, "CMD kill @e[tag=n4,distance=..16]"));
+        assertEquals(200, waitsBetween("BP6", "USE right_click", 1, "CMD kill @e[tag=nb6,distance=..16]"));
+        assertEquals(260, waitsBetween("SH3", "SWING ", 1, "CMD kill @e[tag=e3,distance=..48]"));
+        assertEquals(160, waitsBetween("BP1", "USE right_click", 1, "CMD kill @e[tag=v1,distance=..16]"));
+        assertEquals(150, waitsBetween("BP2", "USE right_click", 2, "CMD kill @e[tag=v2,distance=..16]"));
+        assertEquals(10, waitsBetween("BP8", "USE right_click", 1, "CMD kill @e[tag=v8,distance=..16]"),
+                "v8 is killed while scorched ON PURPOSE: its blast is the row's reading");
+    }
+
+    /** The waits from the n-th occurrence of {@code from} to the first {@code to} after it. */
+    static long waitsBetween(String row, String from, int nth, String to) {
+        List<String> st = steps(row);
+        int i = -1;
+        for (int k = 0; k < nth; k++) i = st.subList(i + 1, st.size()).indexOf(from) + i + 1;
+        int j = st.subList(i, st.size()).indexOf(to) + i;
+        assertTrue(i >= 0 && j > i, row + " " + st);
+        return st.subList(i, j).stream().filter(s -> s.startsWith("WAIT ")).mapToLong(s -> Long.parseLong(s.substring(5))).sum();
     }
 
     /** Every `...Test` the gate names is a test file at this head, in some module. */

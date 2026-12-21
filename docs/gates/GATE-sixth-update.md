@@ -27,15 +27,15 @@ and no probe is added** (the brief allowed two read-only probes; no row needed o
 Every AUTO reading is a reading of the SERVER, never of the client.
 
 **BEN'S TIME (an ESTIMATE from the scenario's own waits, `GateSixthUpdateNumbersTest.bensTime_theWaitsClock`, EXECUTED):**
-`/rpg selftest sixth-update`: **The waits sum to 5389 ticks** (269.5 s), by family:
+`/rpg selftest sixth-update`: **The waits sum to 5853 ticks** (292.65 s; 5389 before amendment 1 of 2026-12-21, whose waits out of BP1's, BP4's, BP6's and SH3's pools added 464), by family:
 
 | family | ticks |
 |---|---|
 | setup | 40 |
-| BP | 1157 |
+| BP | 1497 |
 | FG | 102 |
 | SC | 2355 |
-| SH | 497 |
+| SH | 621 |
 | PU | 556 |
 | IB | 92 |
 | UB | 310 |
@@ -43,8 +43,8 @@ Every AUTO reading is a reading of the SERVER, never of the client.
 | EN | 150 |
 | AR | 52 |
 
-A non-wait step costs no tick, so the run itself is about 4.5 minutes; with his login, the typing, the one answer and the
-row starts, **about 8 minutes of Ben's time** (the margin is an ESTIMATE; the waits are executed). Under the brief's 15
+A non-wait step costs no tick, so the run itself is about 5 minutes; with his login, the typing, the one answer and the
+row starts, **about 8.5 minutes of Ben's time** (the margin is an ESTIMATE; the waits are executed). Under the brief's 15
 minutes. **SC is the largest family, and why:** the two copies of a Bone Whistle share ONE 400-tick cooldown (READ,
 `bone_whistle.yml` `cooldown_ticks: 400`, and `the whistle's cooldown, 400, shared by the two copies`), no command clears a
 cooldown alone, and every row stages itself, so SC1 to SC4 each wait it out once or twice.
@@ -104,6 +104,10 @@ holds a claim, it says so.
     staging four pre-wounded bodies inside each other's 4 blocks is a second scenario's worth of rows; the brief made it
     optional. Held by `IgniteTest` and `IgniteOnHitTest`.
   - **A burn on a player** (PvP). WHY: a hit on him. Held by `BurnPoolTest`.
+  - **Wither's pool from a real wither-element hit** (40% of what the hit dealt; amendment 1, G). BP3 reads the pool's
+    shape through the dev route's undeclared basis of 2.0 only. WHY: no wither-element weapon is staged. Held by
+    `DotStatusTest` (a wither hit that dealt 80 puts 32 in the pool, five payments 40 apart), `BurnPoolTest` and
+    `BurnPoolWiringTest`.
   - **A corpse ignites nothing** (#647's second commit). WHY: needs two fire hits in one tick. Held by `IgniteOnHitTest`.
 - **#648, summon copies:** a copy dropped and picked up by another player; a copy in a chest; the first cast's item not
   flickering (a client's drawing). WHY: a second player; his hands; the client. Held by `SummonCopiesTest` and
@@ -325,12 +329,12 @@ row marked **NEW TO ANY BOOT** is sent by no other scenario file at this head (b
 |---|---|---|
 | C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
 | 1 | `build` | `build` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
-| 2 | `damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 40 minecraft:fall` | `execute if entity @s run damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 40 minecraft:fall` — **NEW TO ANY BOOT** |
+| 2 | `damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall` | `execute if entity @s run damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall` |
 | 3 | `effect clear @s minecraft:slowness` | `execute if entity @s run effect clear @s minecraft:slowness` — **NEW TO ANY BOOT** |
 | 4 | `effect give @s minecraft:slowness 60 0 true` | `execute if entity @s run effect give @s minecraft:slowness 60 0 true` — **NEW TO ANY BOOT** |
 | 5 | `enchanting` | `enchanting` (ours; from the console its reply is REPORTED: `Players only.` or its like, never a parse error) |
 | 6 | `execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
-| 7 | `execute align xz positioned ~0.5 ~ ~4.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~4.5 run tp @s ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
+| 7 | `execute align xz positioned ~0.5 ~ ~9.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~9.5 run tp @s ~ ~ ~ -90 0` — **NEW TO ANY BOOT** |
 | 8 | `execute align xz positioned ~18.5 ~ ~1.5 run tp @e[tag=e2b,distance=..24,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~18.5 ~ ~1.5 run tp @e[tag=e2b,distance=..24,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
 | 9 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=l6,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=l6,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
 | 10 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=u1,distance=..16,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=u1,distance=..16,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
@@ -477,7 +481,7 @@ row marked **NEW TO ANY BOOT** is sent by no other scenario file at this head (b
 | 151 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["t5","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["t5","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
 | 152 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
 | 153 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v2","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
-| 154 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v8","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v8","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 154 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v8","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v8","selftest"],attributes:[{id:"minecraft:max_health",base:20.0}],Health:20.0f}` — **NEW TO ANY BOOT** |
 | 155 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["w3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["w3","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
 | 156 | `summon zombie ~6 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e1","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
 | 157 | `summon zombie ~6 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e2a","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~1 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["e2a","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
@@ -516,7 +520,7 @@ parse table's own rows).
 | SH3 o3 | (6, 3) | yes |
 | **SH1's dash:** start F, due east, distance 12 (`shatter_step.yml` `distance: 12`) | lands near (12, 0) | yes |
 | **SH2's two dashes:** start F, east; the second from the first's landing, east | near (12, 0), then near (24, 0) | yes |
-| **SH3's dash:** start F, east; then put 4 south of where he landed | near (12, 0), then near (12, 4) | yes |
+| **SH3's dash:** start F, east; then put 9 south of where he landed (amendment 1, D) | near (12, 0), then near (12, 9) | yes |
 | the dash's hit line, 1.5 each side (`CastExecutor.DASH_HIT_RADIUS`), and the trail, 1.0 each side | x 0 to 24, z -1.5 to 1.5 | yes |
 | PU2's wolf, put 3 east of him; z2 | (11, 0); (13, 2) | yes |
 | Purify's reach: 8 around his stand (8, 0) | x 0 to 16, z -8 to 8 | yes |
@@ -547,7 +551,8 @@ position of his eye inside a chunk). The `RAY` line's `planes=` reports the coun
      PvpPath.IGNITE_SPLASH)`, and `IGNITE_SPLASH` is `(false, true)`: it never lands on a player (READ, `Ignite.detonate`
      and `MobHostility`). **And by geometry:** every blast here is at (6, 0), his stand is 6.00 from it, and the reach is
      4 (`n4 is 2.00 from s4, f4 5.00, and his stand 6.00`, `GateSixthUpdateNumbersTest.bp4_…`, EXECUTED). Two
-     independent guards; BP8's 600 blast is behind both.
+     independent guards; the largest blast of the run, BP8's v8 at 12.000 (amendment 1, C: v8 is max 100), is behind
+     both.
   2. **A fire hit of HIS starts no pool on HIM.** His bolt is a projectile that hits mobs only (`LiveTargets`, READ); and a
      pool is started only on a body the hit dealt to, never on its applier: an allegiance with the same id is allied, so
      `MobHostility.harms` refuses it on every path (READ). `/rpg apply` and every other dev route here are aimed at a mob
@@ -555,20 +560,49 @@ position of his eye inside a chunk). The `RAY` line's `planes=` reports the coun
      (READ, `DotTick`).
   3. **The Ember Step trail does not burn its caster.** `EffectApplier.burnMark` skips `burn.id()`, the caster, by id, and
      then asks `MobHostility.harms(…, PvpPath.DASH_LINE)`, and `DASH_LINE` is `(false, true)`: players are spared (READ).
-     **And by staging:** SH3 puts him 4 blocks south of his landing 14 ticks after the press, before any mark's first burn
-     at age 20 (the earliest mark is laid at the press + 2), so no mark can reach him
-     (`GateSixthUpdateCommandTest.sh3_offTheTrailBeforeAnyMarksFirstBurn`).
-- **THE DASH'S OWN HIT (SH1 to SH3), A RISK, NOT PRICED BY AN EXECUTION.** The dash's hit set is
-  `world.combatantsNear(midpoint, reach / 2 + 1.5)`, which skips `caster.id()` and then asks `MobHostility.harms(…,
-  PvpPath.DASH_LINE)` (READ, `CastExecutor`'s dash and `SweptLine`). **Its price if both of those failed together would be
-  40.000** (`sent = 40 x 100/100 …`, below) at his level 1 with no armour, the same guard structure as the Blast Fungus
-  burst the last gate ran under "never takes the caster". **THIS IS ABOVE THE BRIEF'S 20.000 BOUND IF THE FAILURE IS
-  PRICED WITHOUT THE TWO GUARDS: CC'S CALL, OPEN FOR THE SEAT** (see CC'S CALLS). SH4 (a teleport ending the trail) is
-  UNREAD for exactly this reason: it would stand him on a live trail.
-- **PU2's one `damage` command:** `damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 40 minecraft:fall`
+     **Those two are the SAME two guards as the dash's own hit (below), so they are not a second belt. THE BELT IS
+     GEOMETRY (amendment 1, D):** SH3 puts him `9 blocks south of where he landed` 14 ticks after the press, which is more than `TrailPath.MAX_STEP` (8.0). `TrailPath.step`'s first branch, READ: `if (moved > MAX_STEP) { // S-A1: a
+     teleport. The path ends where it was; nothing is laid along the jump or at its far side. end(out); return out; }`.
+     So the path ends with no walk whether or not it had already ended, and every mark lies on the dash's line, 1.0 each
+     side, 9 from his new stand (`sh3_aNineBlockStep_endsTheTrail_andLaysNoMark`, EXECUTED on a TrailPath; and
+     `GateSixthUpdateCommandTest.sh3_offTheTrailBeforeAnyMarksFirstBurn`: the step comes before any mark's first burn at
+     age 20).
+- **THE DASH'S OWN HIT (SH1 to SH3), A RISK, NOT PRICED BY AN EXECUTION; ACCEPTED BY THE SEAT, 2026-12-21.** The dash's
+  hit set is `world.combatantsNear(midpoint, reach / 2 + 1.5)`, which skips `caster.id()` and then asks
+  `MobHostility.harms(…, PvpPath.DASH_LINE)` (READ, `CastExecutor`'s dash and `SweptLine`). **Its price if both of those
+  failed together would be 40.000** (`sent = 40 x 100/100 …`, below) of his 100 at level 1 with no armour: it does not
+  kill. With the trail's belt above built, a failure of both guards costs him the dash's 40.000 and nothing from the
+  trail. The seat's ruling is under CC'S CALLS. SH4 (a teleport ending the trail) stays UNREAD: it would stand him on a
+  live trail.
+- **NO BODY IS KILLED BY COMMAND WHILE SCORCHED (amendment 1, B).** A scorched body's death blasts, whatever killed it, a
+  `kill` command included (READ, `RpgListeners.onEntityDeath`: `if (!adapters.scorch().isScorched(id)) return;` then the
+  blast). **A spent pool ends the status** (READ: `DotStatus.apply`'s tick ends `return !na.pool.spent();`, so
+  `RepeatingTask.step` stops the task and its `onStop` removes the entry, and `DotStatus.isActive`, which
+  `ScorchStatus.isScorched` is, reads `task.isRunning()`). So `no body is killed by command while scorched, except BP8's v8, which is the row's own reading`.
+  Row by row, the 24 tagged kills
+  (`GateSixthUpdateCommandTest.theScorchedBodiesAreKilledOnlyAfterTheirPools` and
+  `GateSixthUpdateNumbersTest.noBodyIsKilledWhileScorched_theWaitsCoverTheLastPayment`, EXECUTED with a bolt flight of up
+  to 30 ticks):
+  - BP1 v1, 160 after the press (its last payment at most hit + 120); BP2 v2, 181 after bolt 1 (at most hit + 140); BP3
+    w3 (Wither, which never blasts; its last payment 200 after the apply, killed at 210) and i3 (immune: no pool).
+  - BP4 n4, 200 after bolt 2 (its six payments end by the death + 20 + 120); f4 (never in a blast's reach); s4 (already
+    dead).
+  - BP5 d5 (already dead, killed by its own payment). BP6 nb6, 200 after the press; k6 (already dead).
+  - **BP8 v8, 10 after the press, while scorched, ON PURPOSE: its blast is the row's reading,** and nothing stands within
+    4 of it (k8 is summoned 60 later, after the blast at 20). k8 (already dead, by the bolt).
+  - SC3 t3, SC5 t5, SH1 e1, SH2 e2a and e2b, PU2 z2, IB1 r1, IB2 r2, UB1 u1 and EN6 l6: no fire reaches them (kinetic
+    dashes, a wolf's order, two kinetic rays, a sword); EN6's l6 dies by the sword.
+  - SH3 e3, 260 after the press (every mark is laid by the press + 14, burns at ages 20 to 100, and the last burn's pool
+    is paid by + 120: at most + 234); o3 (never burned).
+  - The setup's `kill @e[tag=selftest,…]` runs before any row.
+  **No blast is left pending at a row's end:** every Ignite in the run lands 20 after its death, inside the row's own
+  waits (BP4's s4, BP5's d5, BP6's k6, BP8's v8 and k8).
+- **PU2's one `damage` command:** `damage @e[type=minecraft:wolf,distance=..8,limit=1,sort=nearest] 4 minecraft:fall`
   selects ONE body by TYPE, so it cannot select him; it has no `by` clause, so the hit has no attacker and the wolf turns
   on no one (its vanilla goals are removed at the spawn and its hits land on the MOB side only: `SummonService`'s spawn and
-  `MobHostility`, READ). The last gate's VS3 sent the same form.
+  `MobHostility`, READ). The last gate's VS3 sent the same form, at the same 4. **The first draft of this gate sent 40,
+  which a summon prices at 40 / 20 x 160 = 320 (`DamageScale.toCustom`, EXECUTED): the wolf would have died before
+  Purify. Found by amendment 1's F; see PU2.**
 - **PU1's slowness** (`effect give @s minecraft:slowness 60 0 true`) deals no damage; Purify removes it, and the row clears
   it after.
 - **HIS OWN SUMMONS, READ, each can do nothing to him:** the wolves and the Mini Golem are summons; `MobHostility.harms` lets
@@ -582,11 +616,11 @@ position of his eye inside a chunk). The `RAY` line's `planes=` reports the coun
 
 ## PART B — THE ROWS (AUTO, SURVIVAL, ON THE PAD, TYPED ALONE)
 
-**Every row** begins `return`, `wait: 2`, `clear_inventory`, `clear_state` (every cooldown cleared and every summon
+**Every row** begins `return`, `wait: 2`, `clear_inventory`, `item replace entity @s weapon.offhand with minecraft:air` (amendment 1, A: `clear_inventory` empties slots 0 to 35 only, so an earlier row's `rpg critchance -1` charm would ride in his off hand into this one, and `CritModifierItems` reads every slot), `clear_state` (every cooldown cleared and every summon
 removed, `SUMMON removed … cause=clear`), `accessory: "clear"`
 (`GateSixthUpdateCommandTest.everyRowStagesItself_fromAClearedCooldown`), so **every row begins from a cleared cooldown**.
 **Every body** is a NoAI zombie (BP3's immune body a NoAI wither skeleton) with its real max health read from its
-`MOBSEED … max=` line: `base 1000.0 is max 5000.000`, `base 1001.0 is max 5005.000`, `base 200.0 is max 1000.000`, `base
+`MOBSEED … max=` line: `base 1000.0 is max 5000.000`, `base 20.0 is max 100.000`, `base 1001.0 is max 5005.000`, `base 200.0 is max 1000.000`, `base
 7.0 is max 35.000`, `base 4.75 is max 23.750`, `base 2.0 is max 10.000` (`MobScaling.maxHealth` at the overworld's 100,
 `bp_theShippedStatuses_andTheBodies`, EXECUTED). **A mob's Defense is 0** (READ, `MobSeeding`), so a hit's `dealt` is what
 it was sent. Night and a NoAI body: no daylight burn (gate-rows).
@@ -647,12 +681,12 @@ type and `statuses/withering.yml`; REPORTED word for word), and **0 `BURN add` l
 
 **Ben, 2026-12-20:** *"with a minimum of 10% of its max health"* (READ, `Ignite`'s javadoc).
 **Staging:** s4 at (6, 0), max 35; n4 at (6, 2) and f4 at (6, -5), each max 1000. Bolt 1 (s4 to 15), the first payment
-(to 14), bolt 2 kills it.
+(to 14), bolt 2 kills it. n4 is killed 200 ticks after bolt 2, after its own pool is spent (amendment 1, B), so its kill blasts nothing.
 **Predicted:** exactly ONE `IGNITE victim=zombie pool=11.000 floor=3.500 damage=11.000 depth=1 …` in the row (the unspent 5
 plus bolt 2's 6; the floor is 10% of 35); about 20 ticks later, n4's `BURN add victim=zombie status=scorch dealt=11.000
 share=0.300 added=3.300 pool=3.300 ticks=6 …` (its Defense 0: the blast's 11 is its `dealt`)
 (`bp4_aScorchedBodyKilledByTheSecondBolt`, EXECUTED). f4, 5 blocks off, takes nothing: its `PROBE … customHP=` reads
-`1000.000/1000.000`. `n4 is 2.00 from s4, f4 5.00, and his stand 6.00`.
+`1000.000/1000.000`. `n4 is 2.00 from s4, f4 5.00, and his stand 6.00`. **Then n4's six `DOTTICK … status=scorch` lines, 20 apart from 20 after its `BURN add`:** `sent=0.550 pool=2.750 left=5`, `sent=0.550 pool=2.200 left=4`, `sent=0.550 pool=1.650 left=3`, `sent=0.550 pool=1.100 left=2`, `sent=0.550 pool=0.550 left=1`, `sent=0.550 pool=0.000 left=0`, the last before n4's kill (`bp4_bp6_theBystandersPayments_toLeftZero`, EXECUTED). **Still exactly ONE `IGNITE` in the row.**
 **If the rule is deleted:** the old flat `6.000` blast, no `pool=`/`floor=`.
 **Witness:** AUTO.
 
@@ -666,10 +700,10 @@ floor=2.375 damage=2.375 depth=1 …` (`bp5_killedByAPayment_theFloorWins`, EXEC
 
 ### BP6 — AN UNSCORCHED BODY KILLED OUTRIGHT (#647)
 
-**Staging:** k6 at (6, 0), max 10; nb6 at (6, 2), max 1000. One bolt kills k6.
+**Staging:** k6 at (6, 0), max 10; nb6 at (6, 2), max 1000. One bolt kills k6. nb6 is killed 200 ticks after the press, after its pool is spent (amendment 1, B).
 **Predicted:** ONE `IGNITE victim=zombie pool=6.000 floor=1.000 damage=6.000 depth=1 …` (30% of the killing hit); then
 nb6's `BURN add victim=zombie status=scorch dealt=6.000 share=0.300 added=1.800 pool=1.800 ticks=6 …`
-(`bp6_anUnscorchedBodyKilledOutright`, EXECUTED).
+(`bp6_anUnscorchedBodyKilledOutright`, EXECUTED); then nb6's six payments, `sent=0.300 pool=1.500 left=5`, `sent=0.300 pool=1.200 left=4`, `sent=0.300 pool=0.900 left=3`, `sent=0.300 pool=0.600 left=2`, `sent=0.300 pool=0.300 left=1`, `sent=0.300 pool=0.000 left=0`, the last before nb6's kill (`bp4_bp6_theBystandersPayments_toLeftZero`, EXECUTED). **Exactly ONE `IGNITE` in the row.**
 **If the rule is deleted:** no blast from an unscorched kill.
 **Witness:** AUTO.
 
@@ -678,11 +712,11 @@ nb6's `BURN add victim=zombie status=scorch dealt=6.000 share=0.300 added=1.800 
 **Ben:** *"Do not apply it a second time to the blast itself"* (READ, `Ignite.price`'s javadoc).
 **Staging:** Mana Burn at level II on the Flint Staff (`rpg enchant candidate 0 large_sparks` first, locked and inactive, so
 slot 1 can be added; then `candidate 1 mana_burn`, `level 1 0 2`, `active 1 0`; `rpg enchant show` REPORTED). v8 at (6, 0),
-max 5000: one bolt, then `kill` 10 ticks later, before its first payment. Then k8 at (6, 0), max 10, unscorched, killed by
+max 100 (`base 20.0`, amendment 1, C; one bolt of 20 leaves it 80): one bolt, then `kill` 10 ticks later, before its first payment, WHILE SCORCHED ON PURPOSE (its blast is the reading). Then k8 at (6, 0), max 10, unscorched, killed by
 one bolt. Nothing else stands within 4 of either.
 **Predicted:** v8's `BURN add victim=zombie status=scorch dealt=20.000 share=0.360 added=7.200 pool=7.200 ticks=6 …`
 (Mana Burn's 10 / 20 / 30 make the share 0.330 / 0.360 / 0.390); on its death `IGNITE victim=zombie pool=7.200
-floor=600.000 damage=600.000 depth=1 …`; k8's `IGNITE victim=zombie pool=7.200 floor=1.200 damage=7.200 depth=1 …`, the
+floor=12.000 damage=12.000 depth=1 …` (0.10 x 1.2 x 100: the floor wins, and 12.000 is not the bare 10.000, so Mana Burn's boost of the floor is read); k8's `IGNITE victim=zombie pool=7.200 floor=1.200 damage=7.200 depth=1 …`, the
 pool `not 8.640` (what a second boost would print) (`bp8_manaBurnTwo_boostsTheShare_andTheFloor_butNotThePoolTwice`,
 EXECUTED).
 **If the rule is deleted:** k8's `pool=8.640`.
@@ -800,14 +834,27 @@ hold-end player=<him> reason=stone_cooldown …`, REPORTED.
 ### SH3 — THE EMBER STEP FRAGMENT: A TRAIL OF FIRE (#644)
 
 **Staging:** as SH1, Fragment 1 Ember Step (`fragment_ember_step.yml`: damage 10 fire at his own score, 100 ticks, one
-burn every 20, the trail 2 wide). e3 at (6, 1), o3 at (6, 3). One press; 14 ticks later he is put 4 south of his landing
-(SAFETY).
+burn every 20, the trail 2 wide). e3 at (6, 1), o3 at (6, 3). One press; 14 ticks later he is put 9 south of his landing
+(amendment 1, D; SAFETY); e3 and o3 are killed 260 ticks after the press, after e3's pool is spent (amendment 1, B).
+**THE DASH'S LENGTH IN TICKS (READ, and what it is not):** the dash is a velocity IMPULSE, not a move of fixed length:
+`CastExecutor.dash` applies `drive x speed + (0, lift, 0)` once (`shatter_step.yml` `speed: 2.3`, `lift: 0.3`), and the
+server's own physics carries him; `distance: 12` is only the swept hit-line, which is resolved in the cast's tick. So no
+code gives the tick he lands: it is REPORTED by the `SELF … at=` line after the dash. The trail's path follows his feet a
+tick at a time from the cast (the press + 1) and ends at two slow steps (`TrailPath.SLOW_STEPS_TO_END`, steps under 0.6)
+or at 30 steps (`MAX_FOLLOW_TICKS`). **The 9-block step at the press + 14 meets either case and ends the path either way:**
+if the path already ended (INFERRED the likelier: a 2.3 impulse with 0.3 of lift is a few ticks of flight, then two slow
+steps), it lays nothing more; if it had not, `moved > MAX_STEP` ends it with no walk and no mark
+(`sh3_aNineBlockStep_endsTheTrail_andLaysNoMark`, EXECUTED for both cases).
 **Predicted:** the dash's `PLAYERHIT caster=<him> source=shatter_step … element=kinetic sent=40.000` on e3; then the trail's
 burns on e3: `PLAYERHIT … element=fire sent=10.000`, each with a `BURN add victim=zombie status=scorch dealt=10.000
 share=0.300 added=3.000 …` (the trail is fire): `five burns, at mark ages 20, 40, 60, 80 and 100`
 (`sh_theDashsHit_theTrail_andTheTwoCooldowns`, EXECUTED). **The trail writes no line of its own** (READ, `TrailPath`); its
 burns are read by their `PLAYERHIT`s. **o3, 3 off the line, takes nothing:** its `PROBE … customHP=` reads
-`5005.000/5005.000`.
+`5005.000/5005.000`. **e3's burn is paid out before its kill:** its `DOTTICK … status=scorch` lines end with one reading
+`pool=0.000 left=0`, written before the kill, and their `sent=` sum to 15.000 (five adds of 3.000:
+`sh3_aNineBlockStep_endsTheTrail_andLaysNoMark`, EXECUTED). Their COUNT is REPORTED, not bound: a trail burn and a payment
+can fall in one tick, in an order no code fixes, so the count is 9 or 10; the sum is the same either way. **NAMED
+ABSENCE: 0 `IGNITE` lines in the row.**
 **If the rule is deleted:** no `element=fire` hits.
 **Witness:** AUTO.
 
@@ -827,18 +874,31 @@ n=10/10 amount=10.000 …`, 20 apart (READ: the amount does not scale, and the l
 
 ### PU2 — PURIFY ON HIS WOLF (#645)
 
-**Staging:** as PU1; his Bone Whistle's wolf, put 3 east of him (11, 0), wounded by one world `minecraft:fall` hit of 40
+**Staging:** as PU1; his Bone Whistle's wolf, put 3 east of him (11, 0), wounded by one world `minecraft:fall` hit of 4
 with no attacker (SAFETY); z2, a NoAI zombie at (13, 2), within 8. One stone right click.
-**Predicted:** `PURIFY cast player=<him> allies=2 kinds=self,summon …`; ten `PURIFY heal … target=wolf n=1/10 … n=10/10
-amount=10.000 …` (and his own ten); **0 `PURIFY` lines naming a zombie**; no `PURIFY heal-ended` (READ: written only for
-`dead` or `gone`). The wolf's `SUMMONPROBE … health=` before and after REPORTED.
+**Predicted:** **the wound (amendment 1, F):** the `SUMMONPROBE … health=` read before the cast is **below `160.000`**:
+a `fall` on a summon with no mob behind it is a `WORLD_HIT` (`SummonWorldDamage.decide`, READ), priced by
+`RpgListeners.onEnvironmentalDamage`'s reroute as a player's share of the summon's own max,
+`4 / 20 x 160 = 32.000` (`DamageScale.toCustom`, `pu2_theWolfsWound`, EXECUTED), then landed with Defense applying.
+`128.000/160.000` if its Defense is 0 (INFERRED: no summon file authors a Defense; not executed), so the bound is
+"below `160.000`". Then `PURIFY cast player=<him> allies=2 kinds=self,summon …`; ten `PURIFY heal … target=wolf n=1/10
+… n=10/10 amount=10.000 …` (and his own ten); **0 `PURIFY` lines naming a zombie**; no `PURIFY heal-ended` (READ: written
+only for `dead` or `gone`). **After the ten heals the wolf's `health=` is ABOVE the before figure** (100 of heals against a
+32 wound: `160.000/160.000` if a heal stops at the max, INFERRED).
 **If the rule is deleted:** no `target=wolf`.
 **Witness:** AUTO.
 
 ### IB1 — THE BOLTOR, INSTANT (#642, FULL)
 
 **Ben, 2026-12-20:** *"yes"*, to *"Do you want beams to hit instantly at any range, as described?"* (#646's body).
-**Staging:** `rpg give boltor`, score 100, `rpg rounds 8`, the crit charm; r1 at (34, 0); `rotate @s -90 0`, `use: ""`.
+**Staging:** **class Ranger** (`class: "ranger"`, staged in the row, amendment 1, E: it was a leftover Mage from PU2),
+level 1, `rpg give boltor` (`class: ranger`), score 100, `rpg rounds 8`, the crit charm; r1 at (34, 0); `rotate @s -90 0`,
+`use: ""`. **The sum:** `sent = 19 x 100/100 x 1.0 (no damage enchant: rpg enchant clear) + class term 0
+(`ClassDamageModifiers.matching`: the Ranger's grants from equipped gear, and none is equipped) x 1.0 (no crit)` =
+19.000 (`ib1_theRangerClassTerm_isZero_withNothingEquipped`, EXECUTED). READ: the class term is
+`CombatantSnapshot.classDamageBonus`, "the sum of their equipped `+N <Class> Damage` gear whose class matches the class of
+the weapon they are HOLDING" (`ClassDamageModifiers.matching`, `ClassDamageModifierItems`); his own class adds nothing to
+it, so the term is 0 for any class he could stage here; Ranger is staged so the row rests on no leftover.
 **Predicted (writer READ, `CastExecutor.rayLine`):** `RAY player=<him> source=boltor/right_click fired=<T> tick=<T> waited=0
 length=… planes=<n> columns=<n+1>` with `fired=` equal to `tick=`, `waited=0` and `planes=` at least 2; the hit
 `PLAYERHIT caster=<him> source=boltor/right_click … element=kinetic sent=19.000 crit=false …` (`attack_damage 19`, the ray
@@ -946,7 +1006,7 @@ Held by `ArmorPoolsTest`.
 
 ### EN5 — CRITICAL II ON THE SHEET (#636)
 
-**Staging:** an `iron_sword`, score 100, level 1; `rpg stats`; Critical II staged and active (`candidate 0 critical`,
+**Staging:** his off hand EMPTY (the row start's off-hand clear, amendment 1, A: an earlier row's `rpg critchance -1` charm left there reads 0% and 0%); an `iron_sword`, score 100, level 1; `rpg stats`; Critical II staged and active (`candidate 0 critical`,
 `level 0 0 2`, `active 0 0`); `rpg stats`.
 **Predicted:** the sheet's `Crit Chance` line reads `Crit Chance 15% before, 25% after (base 15 + level 1's 0 + Critical II's
 10)` (`en5_criticalTwo_onTheSheet`, EXECUTED through `StatsSheetLines.critChance`).
@@ -984,13 +1044,14 @@ Healing Tome "Rare Artifact", the Mana Necklace "Common Accessory" (`ar_theFoote
 
 ## CC'S CALLS
 
-1. **The dash's failure price (SAFETY).** Shatter Step's own hit would price 40.000 on him only if the caster's id-skip and
-   `DASH_LINE` failed together. The brief bounds a row's FAILURE price at 20.000. CC read the bound as the seat applied it
-   to the last gate's Blast Fungus burst (55 a chunk, behind "never takes the caster"): the guards that exclude him by
-   construction count, and their failure is listed as a risk. **SH1 to SH3 are built; the seat rules.** If the seat rules
-   the other way, SH1 to SH3 go UNREAD with SH4.
+1. **The dash's failure price (SAFETY). RULED BY THE SEAT, 2026-12-21 (amendment 1): SH1 to SH3 STAY.** Shatter Step's
+   own hit would price 40.000 of his 100 at level 1 only if the caster's id skip and `DASH_LINE` failed together. The seat
+   accepted that price: it needs two guards to fail together, it does not kill, and the seat tells Ben so before he says
+   "ready". With the trail's geometric belt built (SH3's 9-block step), a failure of both guards costs him the dash's
+   40.000 and nothing from the trail. (CC's first draft had left this open, reading the brief's 20.000 bound as the seat
+   applied it to the last gate's Blast Fungus burst.)
 2. **SC rows stage their own two wolves**, at 400 ticks each, rather than chaining SC3 to SC5 on SC2's wolves (the lint's
-   `SELF_STAGED` refuses a chain): SC is 2355 of the run's 5389 ticks.
+   `SELF_STAGED` refuses a chain): SC is 2355 of the run's 5853 ticks.
 3. **Purify's stand is (8, 0)**, not F, so its radius 8 fits the pad (F is 2 from the west edge).
 4. **Mana Burn's slot:** a candidate in slot 0 (`large_sparks`, locked, inactive) before `mana_burn` in slot 1, as
    GATE-mage-guaranteed MB3 staged it; Critical and Looting go in slot 0 (the dev command checks no pool).
