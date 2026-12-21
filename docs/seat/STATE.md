@@ -7596,3 +7596,17 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
 - They touch different files by the briefs' section 6; the seat restacks `c` onto `b` when both are in.
 
 **Still running:** the play boot (task `b732811ne`), Ben logged in. **Owed:** #651's LIGHT boot and review; the number piece; the gate for update 7.
+
+### 2026-12-21, 12:03 (clock read). BEN: SHATTER STEP ON EVERY MAGE ELEMENT; BRIEF WRITTEN, QUEUED BEHIND THE TWO FIGHT BUILDERS
+
+**Ben, as typed:** "Another small change, Shatter step should be available on all mage elements"
+
+**His two answers (dialog, as chosen):**
+- How it joins the five other elements: "Replaces a placeholder, equipped (Recommended)" (takes the first placeholder Active's place, equipped by default on left click).
+- Which extras they get: "Second Step only (Recommended)" (Ember Step's fire trail stays Fire Mage only).
+
+**READ at `origin/master`:** the five non-fire Mage builds each list `placeholder_active_a_<element>` and `_b_`, `aspects: []`; `shatter_step.yml` carries a top-level `element: fire` with a kinetic hit.
+
+**The seat's rulings:** listed per cell (a class-wide `mage.yml` only if the loader expects it: the builder STOPs first); the ability's own `element: fire` is read and reported, never changed; a saved build holding the removed placeholder must fall to the slot's default by the EXISTING rule, or the builder STOPs (stop 7).
+
+**Not launched:** two builders are running (`u7/b-fight-waves`, `u7/c-fight-immune`), the limit. Mid file `u7\mid-shatter-step-all-mages.md`; it is assembled on the line's tip when a builder slot frees.
