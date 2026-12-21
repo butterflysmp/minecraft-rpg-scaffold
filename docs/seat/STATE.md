@@ -7758,3 +7758,15 @@ Also move fortune to common enchant pool"
 - A first-pass reviewer for #654 (Sonnet, read-only, at `85f457f3` against `43223452`; brief `u7\review-shatter-step.md`).
 - **Friends piece 1** (Opus, own worktree, `u7/g-friends` from `074c4ac2`, PR base `u7/b-fight-waves`, brief `u7\brief-friends.md`, 83 lines, scratch prefix `fd-`). The brief tells it to append its PLAYTEST lines at the file's end and to leave the restack to the seat.
 **Building:** Fragmentation (`u7/e-fragmentation`), Friends piece 1. **Queue:** Smelting Touch with Fortune (after Fragmentation), Friends piece 2 (after piece 1), the number piece, the tidy piece (`u7\tidy-queue.md`).
+
+### 2026-12-21, 12:46 (clock read). #654'S FIRST-PASS REVIEW: NO DEFECT
+
+**The reviewer's word (Sonnet, read-only at `85f457f3` against `43223452`; it ran nothing):** none that breaks Ben's rulings.
+- `migrate` runs each step on the running stamp: a v3 file runs v4 then v5, a v4 file runs v5 only, a v5 file runs nothing; the new step cannot run twice or be skipped. A stamp above 5 is refused, as an older jar refuses a 5.
+- `everyMageDashes` carries every field; a Fire Mage, a Ranger or Summoner water cell is returned as the same object; a null class or element cannot reach it (the `CellLoadout` constructor throws first, before this PR).
+- `load` migrates in memory and does not write back; the only saves pass the already migrated build; no path in main saves a build that did not load through `migrate`.
+- The five cells read `[shatter_step, placeholder_active_b_<e>]`, default the same, `aspects: [second_step]`; no `purify`, no `fragment_ember_step`; `mage_fire.yml` and `abilities/shatter_step.yml` not in the diff. `second_step.yml` names the ability by id and has no element field.
+- Tests: stamps 4 to 5; `PurifyBuildMigrationTest.theStepRunsOnceByTheStamp` now compares cells (a small weakening the new test covers); the `mage` arm split from `summoner` in `AllPairsContentTest`; nothing deleted. Nothing under gates, selftest, `.claude` or `CLAUDE.md`; no `flavor`; no main code outside `storage/`.
+**Two observations, neither a defect:** a hand-edited v4 cell `[shatter_step, placeholder_a]` comes out `[shatter_step, empty]` by the house's keep-first rule (no shipped pool could save it); the helper's name reads oddly.
+**Not checked by the reviewer:** the picker and `PoolLoader` in full (that a non-fire Mage's picker shows the aspect and nothing gates on the caster's element is INFERRED from the content tests); whether a frozen gate or scenario names a Mage's `placeholder_active_a_<e>` (the gate-numbers tests are in the suite the seat is running on `184b22fc`). For the gate's writer: a Water Mage casting Shatter Step and Second Step is a row.
+**Seat's ruling:** nothing to correct on #654 before the gate. Its push waits on the seat's build.
