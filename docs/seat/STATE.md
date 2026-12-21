@@ -7672,3 +7672,18 @@ Also move fortune to common enchant pool"
 **What nobody has checked but the builder:** that removing from the event's list is what stops vanilla applying the effect (its javap read), and the threading claim about `PaperScheduler.ownsChunk`. **Owed to the gate:** a real cloud on a real Mage (no `MOBHEAL ... reason=MAGIC` on him, `removed=[WITHER_SKELETON]`), and a homing shot near an immortal Mage.
 **CI on `43223452` at this entry:** pull_request completed success | push in_progress .
 **Seat's ruling:** nothing to correct on #652. It waits for the update's gate.
+
+### 2026-12-21, 12:26 (clock read). THE SHATTER STEP BUILDER STOPPED ON SAVED BUILDS; BEN RULED; FRAGMENTATION BUILDER LAUNCHED
+
+**The builder's STOP (its word, brief S5; nothing built or pushed; its worktree branch `u7/d-shatter-step-all-mages` sits clean at `43223452`):**
+- `LoadoutResolution` (core) gives a saved slot whose id its pool no longer offers as EMPTY, and by its own javadoc never falls back to the default slot by slot; `LoadoutResolutionTest` pins it. `Stones.equippedFor` logs `BUILD unoffered ... reads=empty kept=file` and writes nothing.
+- Update 6's precedent (`BuildMigrations`, `PlayerBuild.CURRENT_SCHEMA_VERSION = 4`) EMPTIED the removed Fire Mage picks; it did not default them.
+- `BuildPickerMenu` saves a loadout seeded with the equipped abilities when a fragment or aspect is chosen, so a non-fire Mage who touched the Build screen has `placeholder_active_a_<element>` saved.
+- **The seat's brief presumed the existing rule might give the default. It does not.**
+- Its other readings: a class file `mage.yml` does not fit (class-wide ids are appended after the cell's own, defaults and aspects stay per cell, an id in both is refused), so listing per cell stands; an Active's own top-level `element` is read by nothing a player feels (only `/rpg`'s ability list shows "(fire)"), so no STOP there; no placeholder file is orphaned; `second_step` loads in six pools.
+
+**Ben's answer (dialog, as chosen):** "Swap in Shatter Step (Recommended)". The option read: "At the update, every saved non-fire Mage build that has the removed placeholder equipped gets Shatter Step in that slot instead. This rewrites those saved builds, so it needs your word." His word for that one change to saved builds (stop 7), and nothing wider.
+
+**The seat's ruling, to be sent when a builder slot frees:** one `BuildMigrations` step, v4 to v5, that rewrites `placeholder_active_a_<element>` to `shatter_step` in a saved loadout's Active slots for class mage and the five non-fire elements only; other classes' cells that list the same placeholder are untouched; run twice, unchanged the second time. The piece becomes `Tier: FULL` (a migration).
+
+**Launched:** the Fragmentation builder (Opus, `u7/e-fragmentation`, from `u7/c-fight-immune` `43223452`, brief `u7\brief-fragmentation.md`, 74 lines). **Still building:** `u7/b-fight-waves` (in its final checks, by its notification). Two builders: the limit. **Queue:** the Shatter Step resume, then Smelting Touch with Fortune (after Fragmentation), then the number piece.
