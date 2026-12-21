@@ -392,7 +392,7 @@ class WeaponLoreTest {
         List<Component> lore = WeaponLore.blocks(rareFireSword(), elementsWithFire(), java.util.OptionalInt.empty(),
                 java.util.OptionalInt.empty(), java.util.OptionalInt.empty(),
                 io.github.butterflysmp.rpg.core.weapon.ItemEnchantTerms.NONE)
-                .withEnchants(EnchantLore.lines(state, enchants)).lines();
+                .withEnchants(EnchantLore.lines(state, enchants, io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)).lines();
 
         assertEquals("Unbreaking III", textOf(lore.get(1)), "the enchant names close the HEAD, under the element");
         assertEquals("Rare Melee Weapon", textOf(lore.get(lore.size() - 1)),
@@ -411,7 +411,7 @@ class WeaponLoreTest {
         List<Component> applied = WeaponLore.blocks(rareFireSword(), elementsWithFire(), java.util.OptionalInt.empty(),
                 java.util.OptionalInt.empty(), java.util.OptionalInt.empty(),
                 io.github.butterflysmp.rpg.core.weapon.ItemEnchantTerms.NONE)
-                .withEnchants(EnchantLore.lines(EnchantState.empty(), new EnchantRegistry())).lines();
+                .withEnchants(EnchantLore.lines(EnchantState.empty(), new EnchantRegistry(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)).lines();
 
         assertEquals(textLines(base), textLines(applied));
         // Mutation: Tooltip.lines adds a blank before the first block -> every plain weapon grows a leading empty line

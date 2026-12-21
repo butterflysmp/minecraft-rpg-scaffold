@@ -279,7 +279,7 @@ public final class WeaponItems {
                                           java.util.OptionalInt score, EnchantState state,
                                           io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
         return WeaponLore.blocks(weapon, elements, loaded, capacity, score, ItemEnchantTermsReader.of(state, weapon, enchants))
-                .withEnchants(EnchantLore.lines(state, enchants)).lines();
+                .withEnchants(EnchantLore.lines(state, enchants, GearItems.gearClassOf(weapon))).lines();
     }
 
     private static void applyLore(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters) {

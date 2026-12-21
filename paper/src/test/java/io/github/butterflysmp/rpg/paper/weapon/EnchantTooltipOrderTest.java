@@ -68,7 +68,7 @@ class EnchantTooltipOrderTest {
     void bensOrder_uniqueElementalCommonCommon() {
         List<String> ids = List.of("unique_one", "elemental_one", "common_one", "common_two");
         for (int[] order : new int[][] {{0, 1, 2, 3}, {3, 2, 1, 0}, {2, 0, 3, 1}}) {
-            List<Component> lines = EnchantLore.lines(equipped(ids, order), null);
+            List<Component> lines = EnchantLore.lines(equipped(ids, order), null, GearClass.MELEE);
             assertEquals(List.of("Unique_one I", "Elemental_one I", "Common_one I", "Common_two I"), texts(lines),
                     "equipped in the order " + java.util.Arrays.toString(order));
             assertEquals(List.of(NamedTextColor.YELLOW, NamedTextColor.BLUE, NamedTextColor.WHITE, NamedTextColor.WHITE),
@@ -83,7 +83,7 @@ class EnchantTooltipOrderTest {
     @Test
     void anEnchantInTwoColumnsPrintsOnceInItsFirstColumnsColour() {
         EnchantState state = equipped(List.of("alpha", "twice", "beta", "twice"), 3, 2, 1, 0);
-        List<Component> lines = EnchantLore.lines(state, null);
+        List<Component> lines = EnchantLore.lines(state, null, GearClass.MELEE);
         assertEquals(List.of("Alpha I", "Twice I", "Beta I"), texts(lines));
         assertEquals(List.of(NamedTextColor.YELLOW, NamedTextColor.BLUE, NamedTextColor.WHITE), colours(lines),
                 "'twice' sits in columns 1 and 3: blue, column 1's");
@@ -95,7 +95,7 @@ class EnchantTooltipOrderTest {
     void anUnequippedColumnIsSkipped() {
         EnchantState state = equipped(List.of("a", "b", "c", "d"), 0, 2, 3);
         assertEquals(List.of(NamedTextColor.YELLOW, NamedTextColor.WHITE, NamedTextColor.WHITE),
-                colours(EnchantLore.lines(state, null)));
+                colours(EnchantLore.lines(state, null, GearClass.MELEE)));
     }
 
     /** "Unique and three common": on an accessory, yellow then white, white, white. Every other class keeps the kinds'. */

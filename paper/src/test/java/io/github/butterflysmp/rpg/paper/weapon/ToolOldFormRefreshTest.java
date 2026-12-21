@@ -67,7 +67,7 @@ class ToolOldFormRefreshTest {
         // then ToolLore.build, then EnchantLore.applied. Still a SET of the whole lore.
         assertTrue(apply.contains("meta.lore(tooltip(tool, state, adapters.enchants()));"), "a SET of the whole lore, not an append: " + apply);
         String tooltip = body(code("weapon/ToolItems.java"), "public static List<Component> tooltip(");
-        assertTrue(tooltip.contains("return ToolLore.blocks(tool).withEnchants(EnchantLore.lines(state, enchants)).lines();"), tooltip);
+        assertTrue(tooltip.contains("return ToolLore.blocks(tool).withEnchants(EnchantLore.lines(state, enchants, GearItems.gearClassOf(tool))).lines();"), tooltip);
 
         String carried = body(code("weapon/GearItems.java"), "public static void carryInstanceData(");
         assertFalse(carried.toLowerCase().contains("lore"), "the carry moves no lore: " + carried);

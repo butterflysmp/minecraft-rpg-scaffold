@@ -62,7 +62,7 @@ class EnchantLoreTest {
         // What boot gate step 3 reads off the screen: upright, roman (and grey until 2026-12-19). Arabic or a missing
         // numeral is the difference between a tooltip that reads like Minecraft and one that reads
         // like a debug line.
-        List<Component> lines = EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking());
+        List<Component> lines = EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE);
 
         assertEquals(List.of("Unbreaking III"), textLines(lines));
         // Gray until 2026-12-19; now its column's dye colour (Ben): Unbreaking sits in column 0, yellow.
@@ -82,7 +82,7 @@ class EnchantLoreTest {
         renamed.register(new EnchantDefinition(UNBREAKING, "Everlasting", 3, EnchantEffect.DURABILITY, null, List.of()));
 
         assertEquals(List.of("Everlasting III"),
-                textLines(EnchantLore.lines(active(UNBREAKING, 3), renamed)));
+                textLines(EnchantLore.lines(active(UNBREAKING, 3), renamed, io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)));
     }
 
     @Test
@@ -95,8 +95,8 @@ class EnchantLoreTest {
                 .addCandidate(0, UNBREAKING).withLevel(0, 0, 3)
                 .addCandidate(0, "sharpness").withLevel(0, 1, 2);
 
-        assertEquals(List.of(), EnchantLore.lines(unlockedButInactive, registryWithUnbreaking()));
-        assertEquals(List.of(), EnchantLore.lines(EnchantState.empty(), registryWithUnbreaking()));
+        assertEquals(List.of(), EnchantLore.lines(unlockedButInactive, registryWithUnbreaking(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE));
+        assertEquals(List.of(), EnchantLore.lines(EnchantState.empty(), registryWithUnbreaking(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE));
         // Mutation: walk slots().candidates() instead of effective() -> two lines -> reddens.
     }
 
@@ -110,7 +110,7 @@ class EnchantLoreTest {
                 .addCandidate(1, UNBREAKING).withLevel(1, 0, 3).withActive(1, 0);
 
         assertEquals(List.of("Unbreaking III"),
-                textLines(EnchantLore.lines(twice, registryWithUnbreaking())));
+                textLines(EnchantLore.lines(twice, registryWithUnbreaking(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)));
         // Mutation: render per active SLOT rather than per effective enchant -> two lines, one of
         // them a level the seam will not apply -> reddens.
     }
@@ -122,7 +122,7 @@ class EnchantLoreTest {
         // enchant that silently skips durability while showing nothing is a far worse bug than one
         // with an ugly name -- so the tooltip fails soft and keeps telling the truth.
         assertEquals(List.of("Unbreaking III"),
-                textLines(EnchantLore.lines(active(UNBREAKING, 3), new EnchantRegistry())),
+                textLines(EnchantLore.lines(active(UNBREAKING, 3), new EnchantRegistry(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)),
                 "an empty registry still renders the id, title-cased");
         // Mutation: return an empty list for an unknown id -> an enchant that WORKS and is
         // INVISIBLE -> reddens.
@@ -134,7 +134,7 @@ class EnchantLoreTest {
         EnchantRegistry mending = new EnchantRegistry();
         mending.register(new EnchantDefinition("mending", "Mending", 1, EnchantEffect.DURABILITY, null, List.of()));
 
-        assertEquals(List.of("Mending"), textLines(EnchantLore.lines(active("mending", 1), mending)));
+        assertEquals(List.of("Mending"), textLines(EnchantLore.lines(active("mending", 1), mending, io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)));
     }
 
     @Test
@@ -144,7 +144,7 @@ class EnchantLoreTest {
         // prepended them at index 0, above the element ("Unbreaking III", "", "Kinetic", "Melee Damage: 7").
         Tooltip base = new Tooltip(List.of(Component.text("Kinetic")), List.of(Component.text("Melee Damage: 7")),
                 List.of(), List.of(), List.of(), List.of());
-        List<Component> out = base.withEnchants(EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking())).lines();
+        List<Component> out = base.withEnchants(EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE)).lines();
 
         assertEquals(List.of("Kinetic", "Unbreaking III", "", "Melee Damage: 7"), textLines(out));
         // Mutation: Tooltip.withEnchants puts the names before the HEAD -> "Unbreaking III" leads -> reddens.
@@ -169,7 +169,7 @@ class EnchantLoreTest {
         // that contract by imitating it: same base, same state, twice, same answer.
         Tooltip base = new Tooltip(List.of(Component.text("Kinetic")), List.of(), List.of(), List.of(), List.of(),
                 List.of());
-        List<Component> enchantLines = EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking());
+        List<Component> enchantLines = EnchantLore.lines(active(UNBREAKING, 3), registryWithUnbreaking(), io.github.butterflysmp.rpg.core.weapon.GearClass.MELEE);
 
         List<Component> once = base.withEnchants(enchantLines).lines();
         List<Component> twice = base.withEnchants(enchantLines).lines();

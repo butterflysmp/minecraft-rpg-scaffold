@@ -68,7 +68,8 @@ class TooltipOrderTest {
     }
 
     private static List<String> enchantNames(EnchantState state) {
-        return EnchantLore.lines(state, content().enchants()).stream()
+        // The TEXT only: the class chooses the colour and nothing this test reads (null colours as a weapon).
+        return EnchantLore.lines(state, content().enchants(), null).stream()
                 .map(TooltipOrderTest::plain).toList();
     }
 

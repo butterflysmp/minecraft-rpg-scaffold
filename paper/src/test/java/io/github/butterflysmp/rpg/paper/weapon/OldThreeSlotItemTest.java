@@ -46,7 +46,7 @@ class OldThreeSlotItemTest {
     @Test
     void heldItsTooltipShowsItsActiveEnchantsAsBefore() {
         EnchantState old = EnchantCodec.decode(OLD);
-        List<String> lore = EnchantLore.lines(old, registry()).stream()
+        List<String> lore = EnchantLore.lines(old, registry(), GearClass.MELEE).stream()
                 .map(PlainTextComponentSerializer.plainText()::serialize).toList();
         assertEquals(List.of("Sharpness II", "Unbreaking III"), lore);
     }

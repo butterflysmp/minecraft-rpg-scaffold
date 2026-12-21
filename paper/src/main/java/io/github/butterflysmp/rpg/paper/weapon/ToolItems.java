@@ -125,7 +125,7 @@ public final class ToolItems {
      */
     public static List<Component> tooltip(ToolDefinition tool, EnchantState state,
                                           io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants) {
-        return ToolLore.blocks(tool).withEnchants(EnchantLore.lines(state, enchants)).lines();
+        return ToolLore.blocks(tool).withEnchants(EnchantLore.lines(state, enchants, GearItems.gearClassOf(tool))).lines();
     }
 
     private static void applyLore(ItemMeta meta, ToolDefinition tool, AdapterContext adapters) {

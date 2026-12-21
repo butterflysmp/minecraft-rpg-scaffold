@@ -58,8 +58,9 @@ public final class EnchantLore {
      * silently works while showing nothing is a worse bug than one with an ugly name. Same
      * fail-soft instinct as {@code WeaponLore.elementLine} for an unknown element.
      *
-     * @param gearClass the gear's class, which only the colour reads: an ACCESSORY's columns are "Unique and three common"
-     *                  (Ben, 2026-12-19). Null for gear with no class to tell.
+     * @param gearClass the gear's class ({@code GearItems.gearClassOf}), which only the colour reads: an ACCESSORY's columns
+     *                  are "Unique and three common" (Ben, 2026-12-19), ARMOUR's four are Common, all white (2026-12-20).
+     *                  Every shipped caller passes its item's real class (2026-12-21); null colours as a weapon.
      */
     public static List<Component> lines(EnchantState state, EnchantRegistry enchants, GearClass gearClass) {
         List<Component> lines = new ArrayList<>();
@@ -79,10 +80,11 @@ public final class EnchantLore {
         return lines;
     }
 
-    /** Every gear kind but an accessory: {@link #lines(EnchantState, EnchantRegistry, GearClass)} with no class. */
-    public static List<Component> lines(EnchantState state, EnchantRegistry enchants) {
-        return lines(state, enchants, null);
-    }
+    // A two-argument lines(state, enchants), which passed NO class, was deleted 2026-12-21 (update 7, piece A). Every kind's
+    // tooltip but an accessory's called it, so each was coloured as a weapon is: an armour piece showed yellow and blue in
+    // columns 0 and 1 (Ben: "the enchants on armor appear Yellow and Blue from the first and second column in the tool tip
+    // of the item even though we changed the columns for armor to all common"). Every caller now passes its item's real
+    // class, GearItems.gearClassOf, the class the enchanting screen asks columnPane with.
 
     /**
      * The first column where {@code enchantId} takes effect: the first slot whose active candidate is it, unlocked -- the
