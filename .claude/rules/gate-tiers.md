@@ -47,6 +47,30 @@ Otherwise it is **LIGHT**.
 Anyone may raise a PR to FULL, with one line saying why. **To lower one, the seat recommends it
 with its reason and Ben rules it**, dated, in the PR body. Ben is not asked to judge the code.
 
+### 1a. A pure number change gets no gate rows, on any path
+
+**Ben, 2026-12-20: "Skip gates for pure number changes".**
+
+A PR is a **pure number change** when all it changes in the game is the VALUE of numbers that
+already exist: a range, a chance, a radius, a damage or health figure, a duration, a cooldown.
+It adds no behaviour, no key, no item and no code path.
+
+- **It gets no gate rows and waits for no gate boot, even when the number lives under a path on
+  list 1** (a table in `LevelBonus.java`, for example). Its first body line is
+  `Tier: LIGHT (number change)`, and it needs what section 2 asks of any LIGHT PR.
+- **A unit test pins every new value** on the shipped file or table. That test stands where the
+  row would have been.
+- **It is NOT a pure number change, and section 1 decides its tier, when** the new value turns
+  something on or off (a 0 that disables, a first non-zero); a loader or the code refuses or
+  clamps it; it moves saved player data; or it needs any change beyond the value, its comment,
+  a tooltip's figure and the tests that pin it. *(These four limits are the seat's wording of
+  Ben's rule, 2026-12-20, and his to change.)*
+- **A row that wounds Ben is still bound by SAFETY** (`gate-rows.md`) whenever a later gate
+  stages one with the new number.
+
+*In update 5 this would have covered #619, #622, #624, #625 and #626. The gate carried MR1 to
+MR6, BF1, CB1, LH1, LH2 and the range clause of BL2 for them, and no row of that gate failed.*
+
 ### 2. What a LIGHT PR needs
 
 - CI green on the PR's head: the build, `check-jar.sh`, `check-tests.sh`.
@@ -82,7 +106,8 @@ Everything it needs today (`booting.md`, `gate-rows.md`), with four limits on th
 
 ### 4. The record, and the review of this rule
 
-- The first line of every PR body is `Tier: LIGHT` or `Tier: FULL (reason <n>)`.
+- The first line of every PR body is `Tier: LIGHT`, `Tier: LIGHT (number change)` or
+  `Tier: FULL (reason <n>)`.
 - **After ten stacks, count the defects found in game that a LIGHT PR let through.** For each,
   add the path it lived in to list 1. If there are none, this rule stands; if LIGHT PRs keep
   leaking, widen list 1 until they stop.

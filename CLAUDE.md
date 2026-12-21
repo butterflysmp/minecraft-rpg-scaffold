@@ -259,7 +259,11 @@ the opposite because the material suggests it.**
   one review after the boot, and his "good to merge" kept. His 3 is the failed-clause rule.
   **To lower a PR's tier, the seat recommends it and Ben rules it.**
   **2026-12-03: `paper/**/fight/**` joined the FULL list on Ben's word ("sure").**
-  *This is the pointer. The rule is `.claude/rules/gate-tiers.md`; the failed-clause rule is
+  **2026-12-20: a PR that only changes the VALUE of numbers that already exist gets no gate rows,
+  on any path, on Ben's word ("Skip gates for pure number changes"). A unit test pins each new
+  value, and its body opens `Tier: LIGHT (number change)`.**
+  *This is the pointer. The rule is `.claude/rules/gate-tiers.md` (the number change is its
+  section `### 1a. A pure number change gets no gate rows, on any path`); the failed-clause rule is
   `.claude/rules/gate-rows.md`, section `### A FAILED CLAUSE IS RE-RUN ONLY WHEN THE GAME WAS
   WRONG OR THE ROW WAS VOID`.*
 
