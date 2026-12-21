@@ -49,11 +49,19 @@ class EnchantRollArmorSlotTest {
         // Mutation: make armorSlotPool return the same key for every slot -> the chestplate row reddens.
     }
 
+    /**
+     * 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well"): armour's slot 0 is
+     * a Common column now, so the armor_slot pool above is asked by NO armour roll. The mechanism is kept (the seat's
+     * B2: "leave the mechanism"); an armor_slot enchant rolls nowhere. Until then this test read "aRolledHelmetCarriesIt
+     * InSlotZero".
+     */
     @Test
-    void aRolledHelmetCarriesItInSlotZero() {
+    void aRolledHelmetNoLongerCarriesItInAnySlot() {
         EnchantState rolled = EnchantRoll.roll(EnchantRoll.armorSlotPool(ArmorSlot.HEAD), java.util.Optional.empty(),
                 Has.NOTHING, GearClass.ARMOR, List.of(HEAD_ONLY, NORMAL), CandidateCascade.ONE, () -> 0.0);
-        assertEquals("visor", rolled.slots().get(0).candidates().get(0).enchantId());
-        assertTrue(rolled.slots().get(1).candidates().isEmpty(), "slot 1, element-specific: armor has none");
+        for (EnchantSlot slot : rolled.slots()) {
+            assertEquals(List.of("protection"), slot.candidates().stream().map(EnchantCandidate::enchantId).toList(),
+                    "every column the normal pool, the visor in none");
+        }
     }
 }

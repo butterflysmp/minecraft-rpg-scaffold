@@ -244,8 +244,9 @@ class EnchantRollTest {
 
     @Test
     void aRolledStateSurvivesTheWireGrammar() {
-        // Slots 0 and 1 empty (armor: no weapon pool, no element), slots 2-3 filled: an empty slot round-trips as ":-1".
-        EnchantState rolled = roll(GearClass.ARMOR, ROSTER, always(0.0));
+        // Slots 0 and 1 empty (a shield: no weapon pool, no element), slots 2-3 filled: an empty slot round-trips as ":-1".
+        // 2026-12-20 (update 6, armour's four Common columns): a SHIELD, not armour, whose columns 0 and 1 now fill.
+        EnchantState rolled = roll(GearClass.SHIELD, ROSTER, always(0.0));
         EnchantState decoded = EnchantCodec.decode(EnchantCodec.encode(rolled));
         assertEquals(rolled, decoded);
         assertTrue(EnchantCodec.encode(rolled).startsWith("v1;:-1;:-1;"), EnchantCodec.encode(rolled));

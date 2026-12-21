@@ -70,7 +70,10 @@ class ExpandedQuiverLeggingsTest {
         EnchantDefinition eq = shipped();
         assertEquals(EnchantEffect.QUIVER_SIZE, eq.effect());
         assertEquals(GearClass.ARMOR, eq.gearClass());
-        assertEquals(ArmorSlot.LEGS, eq.armorSlot());
+        // RESTATED 2026-12-20 (update 6; Ben: "remove them from being rolable entirely for now"): no armor_slot (was LEGS),
+        // and not rollable. Its effect, numbers and class are unchanged.
+        org.junit.jupiter.api.Assertions.assertNull(eq.armorSlot());
+        assertFalse(eq.rollable());
         assertEquals(List.of(6.0, 12.0, 18.0), eq.valueByLevel().stream().map(n -> n.doubleValue()).toList());
         assertEquals(EnchantRoll.Requires.NONE, eq.requires());
         assertEquals(3, eq.maxLevel());
@@ -102,20 +105,25 @@ class ExpandedQuiverLeggingsTest {
      * E1, the seat's pin: EVERY LEGGINGS SLOT-0 POOL IS EXACTLY [expanded_quiver], and NO WEAPON'S POOL, in any of its four
      * slots, holds it.
      */
+    /*
+     * RESTATED 2026-12-20 (update 6; Ben: "On second thought, remove them from being rolable entirely for now."): NO
+     * column of any armour piece holds it now, leggings included. Until then every leggings slot 0 was exactly
+     * [expanded_quiver]; the test was named everyLeggingsSlotZeroIsExactlyExpandedQuiver_andNoWeaponPoolHoldsIt.
+     */
     @Test
-    void everyLeggingsSlotZeroIsExactlyExpandedQuiver_andNoWeaponPoolHoldsIt() {
+    void noArmourColumnHoldsItAnyMore_andNoWeaponPoolHoldsIt() {
         var roster = EnchantRollItems.roster(enchants(CONTENT.resolve("enchants").toFile(), new ArrayList<>()).all());
         var armor = new ArmorLoader(into(new ArrayList<>())).loadAll(CONTENT.resolve("armor").toFile());
         int leggings = 0;
         for (ArmorDefinition piece : armor.all()) {
-            List<String> slotZero = EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(piece), new EnchantRoll.Has(false, false, false, false, true),
-                    GearClass.ARMOR, roster).stream().map(EnchantRoll.Rollable::enchantId).toList();
-            if (piece.slot() == ArmorSlot.LEGS) {
-                assertEquals(List.of("expanded_quiver"), slotZero, piece.id());
-                leggings++;
-            } else {
-                assertFalse(slotZero.contains("expanded_quiver"), piece.id());
+            for (int slot = 0; slot < EnchantRoll.SLOTS; slot++) {
+                List<String> pool = EnchantRoll.poolForSlot(slot, EnchantRollItems.slotZeroKey(piece), piece.gearElement(),
+                        new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
+                        .map(EnchantRoll.Rollable::enchantId).toList();
+                assertFalse(pool.contains("expanded_quiver"), piece.id() + " slot " + slot);
+                assertTrue(pool.contains("protection"), "the control: the column has its pool: " + piece.id());
             }
+            if (piece.slot() == ArmorSlot.LEGS) leggings++;
         }
         assertTrue(leggings >= 8, "the control: the shipped leggings were asked (" + leggings + ")");
         int asked = 0;

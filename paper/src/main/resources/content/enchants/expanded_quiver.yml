@@ -34,6 +34,13 @@
 # HISTORY: until 2026-12-07 this was `class: ranger`, `requires: quiver`, [1, 2, 3], read off the MAIN HAND into the
 # held weapon's magazine. A weapon already carrying it keeps the enchant on its item; nothing reads it there any more
 # (READ in the PR that moved it, with its test).
+#
+# NOT ROLLABLE, 2026-12-20 (update 6). BEN, VERBATIM: "Move Chronos and Expanded Quiver to the common enchant pool for
+# armor", then, asked which pieces could roll them: "On second thought, remove them from being rolable entirely for now."
+# So `rollable: false`: Expanded Quiver is in no pool of any gear. Its effect and its name stay, and leggings that still
+# carry it keep working until their owner's next login converts them (armour's columns 0 and 1 reroll, the XP refunded).
+# `armor_slot: legs` is REMOVED: the loader refuses it beside `rollable: false`, and armour's column 0 is a Common
+# column now. The paragraph above about armor_slot is kept as the record of how it rolled until 2026-12-20.
 display_name: "Expanded Quiver"
 # Cosmetic, and it DEFAULTS to enchanted_book when absent, so it is never a reason a working enchant
 # fails to load. Do not make it required.
@@ -41,5 +48,5 @@ icon: spectral_arrow
 max_level: 3
 effect: quiver_size
 class: armor
-armor_slot: legs
+rollable: false                    # BEN, 2026-12-20: "remove them from being rolable entirely for now"
 value_by_level: [6, 12, 18]

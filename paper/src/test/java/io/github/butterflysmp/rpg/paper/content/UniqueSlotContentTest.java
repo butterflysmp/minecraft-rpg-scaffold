@@ -328,7 +328,8 @@ class UniqueSlotContentTest {
                 for (int slot = 0; slot < 4; slot++) {
                     assertTrue(s.slots().get(slot).candidates().size() <= 4);
                     for (EnchantCandidate cand : s.slots().get(slot).candidates()) {
-                        List<String> allowed = switch (EnchantRoll.kindOf(slot)) {
+                        // RESTATED 2026-12-20 (update 6): by the GEAR's columns, so armour's four are all NORMAL.
+                        List<String> allowed = switch (EnchantRoll.kindOf(slot, cls)) {
                             case WEAPON -> weapon;
                             case UNIQUE -> unique;
                             case NORMAL -> normal;

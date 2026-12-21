@@ -82,7 +82,10 @@ class EnchantRollDurabilityWiringTest {
         String stats = body(items, "public static List<String> rollStats(GearDefinition definition, boolean durable, AdapterContext adapters, int n)");
         assertEquals(1, count(stats, "has(definition, adapters.rideable()::rides, durable)"), stats);
         // Every has() call in the file, counted: 1 (the roll) + 3 (the pool reads) + 1 (the tally), and its own declaration.
-        assertEquals(5, count(items, "has(definition, adapters.rideable()::rides, "), "five calls");
+        // RESTATED 2026-12-20 (update 6, the conversion ladder): + freshRoll, the roll a conversion step takes its columns
+        // from, which passes durable(item) exactly as rollOnAcquire does (5 -> 6).
+        assertEquals(6, count(items, "has(definition, adapters.rideable()::rides, "), "six calls");
+        assertEquals(2, count(items, "has(definition, adapters.rideable()::rides, durable(item))"), "rollOnAcquire and freshRoll");
         assertEquals(0, count(items, "::rides, true)") + count(items, "::rides, false)"), "no call passes a literal");
     }
 

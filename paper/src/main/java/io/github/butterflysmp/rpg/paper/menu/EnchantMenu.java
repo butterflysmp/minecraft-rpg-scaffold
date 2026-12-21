@@ -20,6 +20,7 @@ import io.github.butterflysmp.rpg.core.xp.XpCurve;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.content.EnchantDefinition;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantEffectLine;
+import io.github.butterflysmp.rpg.paper.weapon.EnchantConversionItems;
 import io.github.butterflysmp.rpg.paper.weapon.EnchantItems;
 import io.github.butterflysmp.rpg.paper.weapon.GearItems;
 import io.github.butterflysmp.rpg.core.accessory.AccessoryRefusals;
@@ -409,7 +410,8 @@ public final class EnchantMenu extends Menu {
             // The weapon has NOT landed yet: InventoryClickEvent fires before the place applies.
             // Repaint next tick, when the slot holds what the player thinks it holds. onEntityLater
             // is the sanctioned route and clamps a zero delay to one tick.
-            adapters.scheduler().onEntityLater(viewer, this::render, 1);
+            // 2026-12-20: converted first (the ladder), so the columns he sees are the ones he can click.
+            adapters.scheduler().onEntityLater(viewer, this::convertInputThenRender, 1);
         }
 
         // A candidate cell, or chrome. cellAt returns empty for filler, chrome, and every raw slot
@@ -419,6 +421,32 @@ public final class EnchantMenu extends Menu {
                 // click buys; see EnchantClickIntent.of.
                 .ifPresent(cell -> applyCandidateClick(cell.slot(), cell.candidate(),
                         EnchantClickIntent.buttonOf(click.click())));
+    }
+
+    /** After an item moves: convert what landed in the input, if it is due, then repaint. */
+    private void convertInputThenRender() {
+        convertInputIfDue();
+        render();
+    }
+
+    /**
+     * THE CONVERSION LADDER AT THE TABLE (2026-12-20, update 6; the seat's B6: "Where a player is known, convert and
+     * refund"). An item placed here that is below the current step is converted, its removed enchants' XP given to the
+     * VIEWER, and re-minted into the input slot, so the columns shown are the converted ones. A third writer of
+     * {@code INPUT_SLOT} beside the click's re-mint and {@code returnEverything}; {@link #render} still never writes it.
+     *
+     * @return true when the conversion CHANGED the columns (the caller's click, if any, is then void: it was aimed at the
+     *         old columns). A stamp-only conversion returns false and the click goes on (amendment 1, A3). Either way a
+     *         converted item is re-minted and written back here, so its stamp never rests on the slot's mirror.
+     */
+    private boolean convertInputIfDue() {
+        ItemStack placed = getInventory().getItem(INPUT_SLOT);
+        if (placed == null || placed.getType().isAir() || placed.getAmount() != 1) return false;
+        java.util.Optional<io.github.butterflysmp.rpg.core.enchant.EnchantConversion.Result> converted = EnchantConversionItems.convertIfDue(placed, viewer, weapons, shields, armor, tools, adapters);
+        if (converted.isEmpty()) return false;
+        PlacedGear gear = resolveGear(placed);
+        if (gear != null) getInventory().setItem(INPUT_SLOT, gear.remint(placed, adapters));
+        return converted.get().changed();
     }
 
     @Override
@@ -744,6 +772,14 @@ public final class EnchantMenu extends Menu {
         // resolveHeldGear does -- one resolver, one set of refusals, for weapons and shields alike.
         PlacedGear gear = resolveGear(input);
         if (gear == null) return;
+
+        // THE LADDER BEFORE ANY CLICK (2026-12-20): an item not yet converted is converted now and the click is void, because
+        // it was aimed at columns that no longer exist. He sees the new columns and clicks again. Nothing is charged.
+        if (convertInputIfDue()) {
+            render();
+            viewer.updateInventory();
+            return;
+        }
 
         EnchantState before = stateOf(gear, input);
         // Filler (an empty row, or an empty column's marker), not a refusal. A LEFT click on it is silent, as before; a

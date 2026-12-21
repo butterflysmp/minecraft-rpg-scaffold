@@ -106,7 +106,10 @@ class EnchantTooltipOrderTest {
                 colours(EnchantLore.lines(state, null, GearClass.ACCESSORY)));
         for (GearClass other : GearClass.values()) {
             if (other == GearClass.ACCESSORY) continue;
-            assertEquals(List.of(NamedTextColor.YELLOW, NamedTextColor.BLUE, NamedTextColor.WHITE, NamedTextColor.WHITE),
+            // RESTATED 2026-12-20 (update 6): armour's four columns are Common, so an armour enchant's name is white in each.
+            assertEquals(other == GearClass.ARMOR
+                            ? List.of(NamedTextColor.WHITE, NamedTextColor.WHITE, NamedTextColor.WHITE, NamedTextColor.WHITE)
+                            : List.of(NamedTextColor.YELLOW, NamedTextColor.BLUE, NamedTextColor.WHITE, NamedTextColor.WHITE),
                     colours(EnchantLore.lines(state, null, other)), other.name());
         }
     }

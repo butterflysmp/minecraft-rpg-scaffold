@@ -128,7 +128,12 @@ class EnchantMenuLayoutTest {
                 "WHITE_STAINED_GLASS_PANE");
         for (int slot = 0; slot < 4; slot++) {
             assertEquals(kinds.get(slot), EnchantMenuLayout.headerShown(slot, GearClass.MELEE).material(), "weapon " + slot);
-            assertEquals(kinds.get(slot), EnchantMenuLayout.headerShown(slot, GearClass.ARMOR).material(), "armour " + slot);
+            // RESTATED 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well"):
+            // all four of armour's panes are white, "Common Enchants" with the Common line.
+            assertEquals("WHITE_STAINED_GLASS_PANE", EnchantMenuLayout.headerShown(slot, GearClass.ARMOR).material(), "armour " + slot);
+            assertEquals("Common Enchants", EnchantMenuLayout.headerShown(slot, GearClass.ARMOR).name(), "armour " + slot);
+            assertEquals(List.of("Enchants any gear of this class can roll.", EnchantMenuLayout.HEADER_LAST_LINE),
+                    EnchantMenuLayout.headerShown(slot, GearClass.ARMOR).lore(), "armour " + slot);
             assertEquals(accessory.get(slot), EnchantMenuLayout.headerShown(slot, GearClass.ACCESSORY).material(),
                     "accessory " + slot);
             // With gear in the slot, the shown header IS headerFor's: the same name and lore it had as a dye.
@@ -229,7 +234,9 @@ class EnchantMenuLayoutTest {
         for (GearClass other : GearClass.values()) {
             if (other == GearClass.ACCESSORY) continue;
             for (int slot = 0; slot < 4; slot++) {
-                assertEquals(kinds.get(slot), EnchantMenuLayout.columnPane(slot, other), other + " slot " + slot);
+                // RESTATED 2026-12-20 (update 6): armour's four columns are Common, so white.
+                assertEquals(other == GearClass.ARMOR ? EnchantMenuLayout.ColumnPane.WHITE : kinds.get(slot),
+                        EnchantMenuLayout.columnPane(slot, other), other + " slot " + slot);
             }
         }
     }
@@ -240,10 +247,14 @@ class EnchantMenuLayoutTest {
         String last = "One enchant in each column can be equipped.";
         assertEquals(List.of("Enchants only this item can roll.", last), EnchantMenuLayout.headerFor(0, null).lore());
         assertEquals(List.of("Enchants only this item can roll.", last), EnchantMenuLayout.headerFor(0, GearClass.MELEE).lore());
-        assertEquals(List.of("Enchants only this armor slot can roll.", last),
-                EnchantMenuLayout.headerFor(0, GearClass.ARMOR).lore());
+        // RESTATED 2026-12-20 (update 6): armour's index 0 and 1 are Common columns (was "Enchants only this armor slot
+        // can roll." over index 0).
+        assertEquals(List.of("Enchants any gear of this class can roll.", last), EnchantMenuLayout.headerFor(0, GearClass.ARMOR).lore());
+        assertEquals(List.of("Enchants any gear of this class can roll.", last), EnchantMenuLayout.headerFor(1, GearClass.ARMOR).lore());
         for (GearClass kind : new GearClass[] {null, GearClass.ARMOR, GearClass.MAGE}) {
-            assertEquals(List.of("Enchants tied to this item's element.", last), EnchantMenuLayout.headerFor(1, kind).lore());
+            if (kind != GearClass.ARMOR) {
+                assertEquals(List.of("Enchants tied to this item's element.", last), EnchantMenuLayout.headerFor(1, kind).lore());
+            }
             assertEquals(List.of("Enchants any gear of this class can roll.", last), EnchantMenuLayout.headerFor(2, kind).lore());
             assertEquals(List.of("Enchants any gear of this class can roll.", last), EnchantMenuLayout.headerFor(3, kind).lore());
         }
@@ -268,17 +279,23 @@ class EnchantMenuLayoutTest {
         assertEquals(21, EnchantMenuLayout.rawSlotFor(1, 0), "column 4's first cell, under its header");
     }
 
-    /** An ARMOR piece's empty index 0 keeps its piece-specific lore line under the new name; every other kind the weapon's. */
+    /**
+     * RESTATED 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well"): an ARMOR
+     * piece shows NO empty marker in any column ("the 'no enchant' marker for an empty column 0 or 1 no longer applies
+     * to armour", the seat's B3); every other kind keeps the weapon's words. Until then armour's index 0 read "Nothing is
+     * tied to this armor slot yet.", and the test was armorsEmptySlotZeroReadsPieceAndEveryOtherKindKeepsTheWeaponsWords.
+     */
     @Test
-    void armorsEmptySlotZeroReadsPieceAndEveryOtherKindKeepsTheWeaponsWords() {
-        assertEquals(Optional.of(new EnchantMenuLayout.EmptyMarker("No unique enchant", "Nothing is tied to this armor slot yet.")),
-                EnchantMenuLayout.emptyMarkerFor(0, GearClass.ARMOR));
+    void armourShowsNoEmptyMarkerAndEveryOtherKindKeepsTheWeaponsWords() {
+        for (int slot = 0; slot < 4; slot++) {
+            assertEquals(Optional.empty(), EnchantMenuLayout.emptyMarkerFor(slot, GearClass.ARMOR), "armour slot " + slot);
+        }
         for (GearClass kind : GearClass.values()) {
             if (kind == GearClass.ARMOR) continue;
             assertEquals(EnchantMenuLayout.emptyMarkerFor(0), EnchantMenuLayout.emptyMarkerFor(0, kind), kind.name());
         }
-        assertEquals(EnchantMenuLayout.emptyMarkerFor(1), EnchantMenuLayout.emptyMarkerFor(1, GearClass.ARMOR),
-                "elemental: same words");
+        assertEquals(EnchantMenuLayout.emptyMarkerFor(1), EnchantMenuLayout.emptyMarkerFor(1, GearClass.SHIELD),
+                "elemental: same words on a shield");
     }
 
     // ---- no raw slot is two things --------------------------------------------------------------------------------

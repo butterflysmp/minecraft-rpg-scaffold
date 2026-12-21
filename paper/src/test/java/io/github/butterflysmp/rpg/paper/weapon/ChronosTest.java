@@ -57,14 +57,17 @@ class ChronosTest {
 
     /** T1: every field of the shipped file. */
     @Test
-    void theShippedFile_isAChestSlotArmorEnchantOfTenTwentyThirty() {
+    void theShippedFile_isAnUnrollableArmorEnchantOfTenTwentyThirty() {   // "..._isAChestSlot..." until 2026-12-20
         EnchantDefinition d = shipped().find("chronos").orElseThrow();
         assertEquals("Chronos", d.displayName());
         assertEquals(3, d.maxLevel());
         assertEquals(EnchantEffect.COOLDOWN_REDUCTION, d.effect());
         assertEquals(GearClass.ARMOR, d.gearClass());
         assertEquals(List.of(10, 20, 30), d.valueByLevel(), "BEN: percent");
-        assertEquals(ArmorSlot.CHEST, d.armorSlot(), "BEN: Chestplate only");
+        // RESTATED 2026-12-20 (update 6; Ben: "remove them from being rolable entirely for now"): no armor_slot (was
+        // CHEST, Ben's "Chestplate only"), and not rollable. Its effect and numbers are unchanged.
+        org.junit.jupiter.api.Assertions.assertNull(d.armorSlot());
+        assertFalse(d.rollable());
         assertEquals("clock", d.icon(), "SEAT PLACEHOLDER 2026-11-28");
         assertFalse(d.guaranteed(), "not needed: a one-candidate pool always offers it (T1's READ)");
         assertFalse(d.isUnique());
@@ -98,22 +101,21 @@ class ChronosTest {
      * control); no normal or unique pool holds it.
      */
     @Test
-    void theSlotZeroPools_chestplatesOnly() {
+    void theSlotZeroPools_holdNeitherChronosNorExpandedQuiver() {   // "..._chestplatesOnly" until 2026-12-20
         EnchantRegistry r = shipped();
         var roster = EnchantRollItems.roster(r.all());
         int chests = 0;
         int others = 0;
         for (ArmorDefinition a : armor()) {
-            List<String> zero = EnchantRoll.weaponPoolFor(EnchantRollItems.slotZeroKey(a), new EnchantRoll.Has(false, false, false, false, true),
-                    GearClass.ARMOR, roster).stream().map(EnchantRoll.Rollable::enchantId).toList();
-            if (a.slot() == ArmorSlot.CHEST) {
-                assertEquals(List.of("chronos"), zero, a.id());
-                chests++;
-            } else {
-                // 2026-12-07 (the seat's E1): leggings hold expanded_quiver; no other piece holds chronos.
-                assertEquals(a.slot() == ArmorSlot.LEGS ? List.of("expanded_quiver") : List.of(), zero, a.id() + ": the control");
-                others++;
-            }
+            // RESTATED 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well" and
+            // "remove them from being rolable entirely for now"): slot 0 of every piece is the Common pool now, and holds
+            // neither chronos nor expanded_quiver. Until then every chestplate's slot 0 was exactly [chronos].
+            List<String> zero = EnchantRoll.poolForSlot(0, EnchantRollItems.slotZeroKey(a), a.gearElement(),
+                    new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
+                    .map(EnchantRoll.Rollable::enchantId).toList();
+            assertFalse(zero.contains("chronos") || zero.contains("expanded_quiver"), a.id() + ": " + zero);
+            assertTrue(zero.contains("protection"), "the control: slot 0 has its pool: " + a.id());
+            if (a.slot() == ArmorSlot.CHEST) chests++; else others++;
             assertFalse(EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                     .anyMatch(x -> x.enchantId().equals("chronos")), "never a normal");
         }
@@ -127,7 +129,7 @@ class ChronosTest {
      * 500 times; of an iron helmet: slot 0 empty 500 times.
      */
     @Test
-    void fiveHundredRolls_everyChestplateOffersIt_noHelmetDoes() {
+    void fiveHundredRolls_noChestplateOffersIt_everyHelmetsSlotZeroIsCommon() {   // "..._everyChestplateOffersIt_noHelmetDoes" until 2026-12-20
         EnchantRegistry r = shipped();
         var roster = EnchantRollItems.roster(r.all());
         CandidateCascade cascade = new io.github.butterflysmp.rpg.paper.content.EnchantCandidatesLoader(LOG)
@@ -138,13 +140,15 @@ class ChronosTest {
         for (int i = 0; i < 500; i++) {
             EnchantState c = EnchantRoll.roll(EnchantRollItems.slotZeroKey(piece("iron_chestplate")), java.util.Optional.empty(),
                     new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster, cascade, random::nextDouble);
-            if (c.slots().getFirst().candidates().stream().anyMatch(x -> x.enchantId().equals("chronos"))) chest++;
+            // RESTATED 2026-12-20 (update 6): chronos is in no column now, and a helmet's slot 0 is never empty (the
+            // Common pool of seven, and the shipped cascade's last tier is chance 1.0). Until then: chronos 500, empty 500.
+            if (c.slots().stream().anyMatch(sl -> sl.candidates().stream().anyMatch(x -> x.enchantId().equals("chronos")))) chest++;
             EnchantState h = EnchantRoll.roll(EnchantRollItems.slotZeroKey(piece("iron_helmet")), java.util.Optional.empty(),
                     new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster, cascade, random::nextDouble);
-            if (h.slots().getFirst().candidates().isEmpty()) helmet++;
+            if (!h.slots().getFirst().candidates().isEmpty()) helmet++;
         }
-        assertEquals(500, chest);
-        assertEquals(500, helmet);
+        assertEquals(0, chest, "no chestplate offers chronos in any column");
+        assertEquals(500, helmet, "every helmet's slot 0 offers the Common pool");
     }
 
     private static List<String> lore(ArmorDefinition a, EnchantState s, EnchantRegistry r) {

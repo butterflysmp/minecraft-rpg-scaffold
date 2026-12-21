@@ -138,7 +138,8 @@ class EnchantRollUniqueTest {
 
     @Test
     void noElementGivesTheUniqueSlotNoCandidates() {
-        EnchantState state = EnchantRoll.roll("g", Optional.empty(), Has.EVERY, GearClass.ARMOR, ROSTER, ALWAYS_THREE, () -> 0.0);
+        // 2026-12-20 (update 6): a SHIELD, not armour, whose four columns are all Common now.
+        EnchantState state = EnchantRoll.roll("g", Optional.empty(), Has.EVERY, GearClass.SHIELD, ROSTER, ALWAYS_THREE, () -> 0.0);
         assertEquals(4, state.slots().size(), "no gear loses a slot");
         assertEquals(List.of(), state.slots().get(1).candidates());
         assertEquals(List.of("unbreaking"), ids(state.slots().get(2)), "the control: the normal slots still roll");
