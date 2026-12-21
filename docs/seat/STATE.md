@@ -7194,3 +7194,31 @@ is being built: update 6's contents are Ben's to name.
   GATE-wither-status WS1, WS2b; GATE-withered-shortbow WB3, WB4b; and every gate file quoting `cap=`.
 - **First-pass review launched (Sonnet, read-only, by SHA; `u6\review-burn-pool.md`):** the killing hit and the hold
   first, path by path. **Writers now: none.** One reviewer.
+
+### 2026-12-20, 22:10 (clock read). #647 IS REVIEWED: ONE BLAST PER DEATH ON TEN PATHS; FOUR CHANGES RULED (AMENDMENT 1); THE BUILDER IS RESUMED
+
+- **CI on `d39351a4` (READ): pull_request completed success | push completed success.**
+- **First-pass review (Sonnet, read-only, by SHA; it ran nothing).** Traced ten ways a scorched mob can die (fire hit,
+  other hit, burn tick, wither or bypassed damage, vanilla death, wet, a blast in a chain, a hit on a body another
+  hit already killed, an early return after the mark, a throw): one blast each, the wet body none, no leaked mark
+  or hold, every early return sits BEFORE the mark is set. Threading: all on the victim's thread, no new static
+  state, nothing on a packet thread. Pool arithmetic, the blast price, Mana Burn on the floor only, R1's figure
+  (post-Defense, with the crit, unclamped), the tracked-or-zero max health: read, sound.
+- **RULED FOR CHANGE, sent to the builder as one follow-up commit:**
+  - **A1 (finding 3):** a fire hit on a body already dead in the same tick prices a SECOND blast (older shape; the
+    floor makes it 10% of max health where it was a flat 6). Rule: a fire hit on a body that was not alive before
+    the hit sets no mark, has no kill share, blasts nothing. The decision moves into one pure static in core with
+    rows and mutations, which also gives R6 an executed test (finding 1: R6 had source-text pins only).
+  - **A2 (finding 4):** the mark is cleared first in the `finally`, so a throw from `summons().blowEnded` cannot
+    leak it.
+  - **A3 (finding 10; THE SEAT'S BRIEF WAS THE CAUSE):** R11 said a bad value is "refused", and that was built as
+    skipping the whole status file: one typo in a tunable and no fire hit burns anything. Ruled: a bad value falls
+    back to that ONE key's default with a `Refusing` WARN naming file, key, value and default. TELL BEN.
+  - **A4 (finding 9):** a row for `ticksFor` rounding up on the dev route. **A5:** PR text: the last link of a chain
+    is inert as before; R8's "has none" means 0; the rewritten gate-arithmetic tests guard no production code now.
+- **RECORDED, NO CHANGE:** the mark is a set, not a counter (no path re-enters a fire hit on the same victim inside
+  its own death chain); a throw from the health store loses that death's blast; a bad `share` has no upper bound
+  (Ben may want more than 1).
+- **Not read by the reviewer:** test bodies (names only), each `forget` caller (unchanged code), every fire source
+  reaching `applyNow` (unchanged code), `docs/PLAYTEST.md`.
+- **Writers now: one.**
