@@ -82,7 +82,8 @@ Everything else is kept on disk: players' profiles, vaults, builds, accessories 
 - **Minecraft Java Edition 26.3.** READ: the server jar's `version.json` says `"id": "26.3"`, protocol 777.
 - **To accept the pack** when the server asks. With `require-resource-pack=true`, saying no disconnects them. Without
   the pack, the Pylon and Rift markers, the Short Bow, the Withered Shortbow and the Slingshot show as a magenta and black
-  cube. READ: playtest-reads P8; the plugin's own WARNING names the same five.
+  cube. READ: playtest-reads P8; the plugin's own WARNING names the same five. Since 2026-12-20 the Blast Fungus does
+  too: it wears Ben's picture from the pack (the plugin's WARNING does not name it yet).
 - **To be on the whitelist** (setup step 6).
 
 ## The dev flag: never on a live server

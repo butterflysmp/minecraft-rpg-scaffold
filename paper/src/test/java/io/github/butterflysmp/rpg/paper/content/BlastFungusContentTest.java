@@ -30,7 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * THE BLAST FUNGUS AS SHIPPED (the seat's brief of 2026-11-26, via Ben; PLAN-blast-fungus.md). Ben's numbers (55 a blast x
  * 3, radius 3, 30 mana, 140 ticks; the radius is 2.25 since 2026-12-20 and the mana 20 since 2026-12-12), the kept fuse (40 from the throw, rests, early on a mob), mage / uncommon / nature / a
- * red mushroom, outside the tiers, in no loot source (F12), and F11's decisions for a minted red mushroom.
+ * red mushroom, outside the tiers, in no loot source (F12), and F11's decisions for a minted red mushroom. (2026-12-20: it
+ * is carried in popped_chorus_fruit and wears Ben's picture; F11 stays for a red-mushroom one not yet re-minted.)
  */
 class BlastFungusContentTest {
 
@@ -71,8 +72,36 @@ class BlastFungusContentTest {
         assertEquals(WeaponClass.MAGE, f.weaponClass());
         assertEquals(Rarity.UNCOMMON, f.rarity());
         assertEquals("nature", f.element());
-        assertEquals("red_mushroom", f.material());
+        // RESTATED 2026-12-20 (the Blast Fungus item piece; BEN: "something that isn't place-able"): was "red_mushroom".
+        assertEquals("popped_chorus_fruit", f.material(), "SEAT PLACEHOLDER 2026-12-20: an item that cannot be placed");
         assertEquals(1, f.triggers().size(), "one trigger, the right click");
+    }
+
+    /**
+     * BEN 2026-12-20: "I also have a texture for it so it doesn't look odd. use Blast Fungus.png". It names its own pack
+     * model, worn as rpg:weapon/blast_fungus; it is not a Ranger weapon, so neither bow nor slingshot model applies.
+     */
+    @Test
+    void itWearsBensPictureThroughThePack() {
+        WeaponDefinition f = fungus(new ArrayList<>());
+        assertEquals(Optional.of("blast_fungus"), f.model());
+        assertEquals(Optional.of(org.bukkit.NamespacedKey.fromString("rpg:weapon/blast_fungus")),
+                io.github.butterflysmp.rpg.paper.weapon.WeaponModel.modelOf(f));
+        assertEquals(Optional.empty(), io.github.butterflysmp.rpg.paper.weapon.SlingshotItems.modelOf(f));
+        assertEquals(Optional.empty(), io.github.butterflysmp.rpg.paper.weapon.BowModels.modelOf(f));
+    }
+
+    /**
+     * BEN'S PICTURE IS IN THE PACK BYTE FOR BYTE: his "Blast Fungus.png", 333 bytes, SHA-256 fa1d1c7b..., copied as
+     * blast_fungus.png and never re-encoded (the seat's brief, 2026-12-20).
+     */
+    @Test
+    void bensPictureIsInThePackByteForByte() throws Exception {
+        Path png = Path.of("src/main/resources/resourcepack/assets/rpg/textures/item/weapon/blast_fungus.png");
+        byte[] bytes = Files.readAllBytes(png);
+        assertEquals(333, bytes.length);
+        assertEquals("fa1d1c7bbaad71193a7fdc1f3cd1e1da52cda6831ca67ffb0e25352e735a6e89",
+                java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes)));
     }
 
     /**

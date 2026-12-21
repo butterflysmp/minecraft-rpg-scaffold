@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.weapon.WeaponDefinition;
 import io.github.butterflysmp.rpg.paper.mining.PackBytes;
 import io.github.butterflysmp.rpg.paper.weapon.BowModels;
 import io.github.butterflysmp.rpg.paper.weapon.SlingshotItems;
+import io.github.butterflysmp.rpg.paper.weapon.WeaponModel;
 import org.bukkit.NamespacedKey;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * G4 (pack/b-gilded-bow-skin, 2026-12-13): CONTENT AND PACK AGREE FOR EVERY WEAPON'S LOOK. Every item model a shipped
- * weapon mints with ({@link BowModels}, {@link SlingshotItems}: the two mint sites in {@code WeaponItems.mint}) has its
+ * weapon mints with ({@link BowModels}, {@link SlingshotItems} and, since 2026-12-20, {@link WeaponModel}: the three mint sites in
+ * {@code WeaponItems.mint}) has its
  * item definition in the pack; every {@code rpg:} model that definition reaches, through models and their parents, is
  * in the pack; every {@code rpg:} picture those models name is in the pack. "In the pack" means BOTH in the tree and in
  * {@link PackBytes#FILES}, the list the zip is built from: a file in the tree and not in the list is never sent.
@@ -56,8 +58,13 @@ class WeaponModelsPackTest {
         return all;
     }
 
-    /** The model a weapon mints with: WeaponItems.mint sets BowModels' and then SlingshotItems', so the later one wins. */
+    /**
+     * The model a weapon mints with: WeaponItems.mint sets BowModels', then SlingshotItems', then (2026-12-20, the Blast
+     * Fungus item piece) WeaponModel's, so the later one wins.
+     */
     private static Optional<NamespacedKey> mintedModel(WeaponDefinition w) {
+        Optional<NamespacedKey> own = WeaponModel.modelOf(w);
+        if (own.isPresent()) return own;
         Optional<NamespacedKey> slingshot = SlingshotItems.modelOf(w);
         return slingshot.isPresent() ? slingshot : BowModels.modelOf(w);
     }
@@ -131,7 +138,9 @@ class WeaponModelsPackTest {
         // RESTATED 2026-12-13 (pack/c-gilded-crossbow-skin, X6): + the Gilded Crossbow's definition, its 5 models, its 5 pictures.
         // RESTATED 2026-12-14 (pack/e-slingshot-rest, R5): + the Slingshot's at-rest model and Ben's picture, reached through
         // both slingshots (the Gilded Slingshot borrows the definition); the definitions themselves are unchanged.
+        // RESTATED 2026-12-20 (the Blast Fungus item piece): + the Blast Fungus's definition, its model and Ben's picture.
         assertEquals(Map.of(
+                "blast_fungus", "assets/rpg/items/weapon/blast_fungus.json",
                 "gilded_crossbow", "assets/rpg/items/crossbow/gilded_crossbow.json",
                 "gilded_bow", "assets/rpg/items/bow/gilded_bow.json",
                 "short_bow", "assets/rpg/items/bow/short_bow.json",
@@ -148,7 +157,8 @@ class WeaponModelsPackTest {
                 "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_1.json",
                 "assets/rpg/models/item/crossbow/gilded_crossbow_pulling_2.json",
                 "assets/rpg/models/item/crossbow/gilded_crossbow_arrow.json",
-                "assets/rpg/models/item/slingshot/slingshot.json"), models);
+                "assets/rpg/models/item/slingshot/slingshot.json",
+                "assets/rpg/models/item/weapon/blast_fungus.json"), models);
         assertEquals(Set.of(
                 "assets/rpg/textures/item/bow/gilded_bow.png",
                 "assets/rpg/textures/item/bow/gilded_bow_pulling_0.png",
@@ -159,7 +169,8 @@ class WeaponModelsPackTest {
                 "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_1.png",
                 "assets/rpg/textures/item/crossbow/gilded_crossbow_pulling_2.png",
                 "assets/rpg/textures/item/crossbow/gilded_crossbow_arrow.png",
-                "assets/rpg/textures/item/slingshot/slingshot.png"), pictures);
+                "assets/rpg/textures/item/slingshot/slingshot.png",
+                "assets/rpg/textures/item/weapon/blast_fungus.png"), pictures);
         assertTrue(vanillaRefs > 0, "CONTROL: the walk met vanilla's own models (the short bows' and the slingshot's frames)");
     }
 

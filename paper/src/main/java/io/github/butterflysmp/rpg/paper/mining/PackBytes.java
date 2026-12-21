@@ -118,6 +118,12 @@ public final class PackBytes {
             "assets/rpg/items/slingshot/slingshot.json",
             "assets/rpg/models/item/slingshot/slingshot.json",
             "assets/rpg/textures/item/slingshot/slingshot.png",
+            // THE BLAST FUNGUS (the Blast Fungus item piece, 2026-12-20): BEN'S ART, his 16x16 "Blast Fungus.png" copied
+            // byte for byte as blast_fungus.png. Its item definition and model are vanilla's popped_chorus_fruit ones with
+            // only the names changed, so it is held as that flat item is (WeaponModel: rpg:weapon/<model>).
+            "assets/rpg/items/weapon/blast_fungus.json",
+            "assets/rpg/models/item/weapon/blast_fungus.json",
+            "assets/rpg/textures/item/weapon/blast_fungus.png",
             // THE ICON FONT, rpg:icons (pack/a-fire-icon, 2026-12-13): U+E000 is Fire's damage-number mark. SEAT PLACEHOLDER
             // art, an 8x8 white flame Ben will redraw; white because a bitmap glyph is multiplied by its text's colour, so
             // fire.yml's <gold> paints it (playtest-reads, I2). ElementIconsPackTest binds the font to the content.

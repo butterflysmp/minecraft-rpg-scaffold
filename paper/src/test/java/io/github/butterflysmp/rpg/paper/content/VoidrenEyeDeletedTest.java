@@ -96,7 +96,9 @@ class VoidrenEyeDeletedTest {
         }
         assertTrue(read > 100, "CONTROL: the walk read the content (" + read + ")");
         assertEquals(List.of(), naming);
-        assertEquals(List.of(), chorus);
+        // RESTATED 2026-12-20 (the Blast Fungus item piece; Ben: "something that isn't place-able"): the Blast Fungus is
+        // now carried in popped chorus fruit, the one line that names it. Was List.of(): the Eye's material was no content's.
+        assertEquals(List.of("blast_fungus.yml: material: popped_chorus_fruit"), chorus);
         assertTrue("    summon: voidren_eye_guardian".matches(".*\\bvoidren_eye\\b(?!_).*") == false
                         && "      epic: [knell_beam, voidren_eye]".matches(".*\\bvoidren_eye\\b(?!_).*"),
                 "CONTROL: the needle skips the summon's id and finds the weapon's");

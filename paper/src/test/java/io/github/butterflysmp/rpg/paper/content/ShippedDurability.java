@@ -109,6 +109,9 @@ public final class ShippedDurability {
             Map.entry("netherite_shovel", 2031),
             Map.entry("netherite_spear", 2031),   // 2026-12-14: read from the regenerated 26.3 reports, as netherite_sword
             Map.entry("netherite_sword", 2031),
+            // 2026-12-20 (the Blast Fungus item piece): READ, javap on the 26.3 server jar, Items.POPPED_CHORUS_FRUIT is
+            // registerItem(key), a plain Item on a bare Item.Properties(): no durability.
+            Map.entry("popped_chorus_fruit", 0),
             Map.entry("prismarine_crystals", 0),
             Map.entry("pumpkin_seeds", 0),
             Map.entry("raw_gold", 0),
