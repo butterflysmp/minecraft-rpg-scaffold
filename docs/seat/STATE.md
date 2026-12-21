@@ -7321,3 +7321,29 @@ is being built: update 6's contents are Ben's to name.
   `SUMMON removed`; the same `item=` before and after an enchant or `/rpg gearscore set`; an unstamped give shows
   `item=-` on its refusal. A staged item needs no id: the first cast stamps it.
 - **Writers: none. Reviewers: one.**
+
+### 2026-12-20, 23:19 (clock read). #648 IS REVIEWED: NO DEFECT IN A RULED BEHAVIOUR; NO AMENDMENT; CI GREEN; UPDATE 6 IS SIXTEEN PULL REQUESTS, NONE BOOTED
+
+- **CI on `c578ff73` (READ): pull_request success, push success.**
+- **First-pass review (Sonnet, read-only, by SHA; it ran nothing): no defect that breaks a ruled behaviour.**
+  - The hand: `summons.cast` is reached only from `WeaponFire.attempt`, which resolves the weapon from the MAIN hand;
+    its two callers are main-hand only; charge and stamp run in one tick. No off-hand, queued or command route.
+  - The cap: every case as ruled; no input replaces a different weapon's summon or the set summon, or raises the
+    live count above the limit. The store: no divergence between its two maps; an evicted body leaves the world by
+    the same `discard(REPLACE)` as a same-slot replace, and a ridden one ejects the rider first.
+  - Orders and dismiss as ruled; no two-argument `bodyOf` left in main code outside `ArmorSummonDriver` (set keys)
+    and the selftest drivers. Quit, death and world change remove every body of the owner. Traces: `item=` last on
+    every line, old tokens in their old order. Two items with one id act as one copy.
+- **ITS FOUR FINDINGS, RULED NO CHANGE:**
+  - F1: a left click on copy A's wolf with copy B does not dismiss and falls through as an ordinary swing, and B's
+    own left click fires. As any other weapon in hand does today. The seat READ `MobHostility`: a PLAYER's hit on a
+    SUMMON does not harm (`case SUMMON -> false`), so the wolf is not hurt. TELL BEN.
+  - F2 (inferred): the first cast rewrites the held stack once (a possible one-time re-equip bob). Gate note.
+  - F3: an upgrade onto a different weapon would carry the id. The seat READ the two recipes naming a summon
+    weapon: both MINT from plain ingredients; no summon weapon is an upgrade of another item. Unreachable.
+  - F4: older than this PR (a throw inside the spawn after `place`).
+- **The seat READ what the reviewer left:** `GearScoreDevCommand` edits the held stack in place then `lookup.remint`
+  (the carrying route).
+- **HELD BY SOURCE-TEXT PINS ONLY (owed to the gate):** the stamp on a real item; `dismiss` passing the id; the
+  evicted body leaving the world with `cause=replace`; a recast from the saddle.
+- **UPDATE 6: #633 to #648, one line, every head green on CI, none booted. Writers: none. Reviewers: none.**
