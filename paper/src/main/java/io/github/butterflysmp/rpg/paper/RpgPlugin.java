@@ -261,6 +261,8 @@ public final class RpgPlugin extends JavaPlugin {
     private MobNameplateManager nameplates;
     private io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar;
     private io.github.butterflysmp.rpg.paper.party.PartyService parties;
+    /** FRIENDS (the seat's brief K6, 2026-12-21): the one live book, loaded once at enable, saved after each change. */
+    private io.github.butterflysmp.rpg.paper.friend.FriendService friends;
 
     /** Pylons and the Rift (the seat's brief of 2026-12-03): the book, the channel and the markers. */
     private io.github.butterflysmp.rpg.paper.waypoint.WaypointService waypoints;
@@ -1032,6 +1034,15 @@ public final class RpgPlugin extends JavaPlugin {
         getLogger().info("Catalogue: " + adapters.catalogue().get().map(c -> c.listing().size()).orElse(0)
                 + " entries listed of " + catalogueGear.size() + " gear definitions");
 
+        // FRIENDS (the seat's brief K6, 2026-12-21): ONE server-wide file, friends.json, beside players/, on the SAME
+        // storageIo for the vault's reason (one ordered queue, drained at disable, so the last book made is the last
+        // written). Loaded here, once, before any player can join; a bad file is set aside and said in one loud line.
+        this.friends = new io.github.butterflysmp.rpg.paper.friend.FriendService(
+                new io.github.butterflysmp.rpg.storage.FileFriendRepository(
+                        new File(getDataFolder(), "friends.json").toPath(), storageIo),
+                getLogger(), io.github.butterflysmp.rpg.paper.party.PartyService::name);
+        friends.load(SHUTDOWN_TIMEOUT_SECONDS);
+
         // THE registerEvents CALLS LIVE HERE AND NOWHERE ELSE: this one, and WeaponLeftClickListener's beside it. That one
         // is a class of its own by the seat's ruling (b) on S1 (2026-12-04, the 26.3 update), which kept it out of
         // RpgListeners. Until then this read "the one and only registerEvents call"; one registration POINT is the rule.
@@ -1221,6 +1232,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
+        listeners.bindFriends(friends);   // K4, K5: a join records his name and reminds him of waiting requests
         listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
         listeners.bindLaunches(ultimateWindows.launches());   // Solar Divergence part 2, PR 2: the jump, teleport, world, glide and join
         listeners.bindAttacks(ultimateWindows.attacks());   // Solar Divergence part 3 (R10): the teleport, world and mount
@@ -1354,6 +1366,10 @@ public final class RpgPlugin extends JavaPlugin {
             // /pylon place|remove (W6), its own top-level command beside /party; its labels are logged (R0).
             getLogger().info("Pylon command /pylon registered as " + event.registrar().register(
                     io.github.butterflysmp.rpg.paper.waypoint.PylonCommand.build(waypoints), "Place or remove your Pylon"));
+            // /friend (the seat's brief K2, 2026-12-21), its own top-level command; /f is its ALIAS exactly as /p is
+            // /party's (Ben: "/f, limit of 50"). Its labels are logged, so a missing "f" is seen at boot.
+            getLogger().info("Friend command /friend registered as " + event.registrar().register(
+                    io.github.butterflysmp.rpg.paper.friend.FriendCommand.build(friends), "Friends", List.of("f")));
             // /menu, NOT /rpg menu -- Ben's ruling, for reach. It is the door to the hub and the
             // ONLY route to it once a player turns the Nexus star off, which is why it ships in
             // the same slice as the toggle rather than after it.
